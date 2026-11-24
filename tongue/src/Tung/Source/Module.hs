@@ -20,7 +20,7 @@ import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
 import Tung.Core.Syntax (Definition (..), Plicity (..), Term (..))
-import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily)
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, shared)
 import Tung.Name qualified as Name
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
@@ -143,7 +143,9 @@ moduleEnvironment declarations compiled = do
     -- must retain the same definitions, including transitive dependencies.
     mergeGlobals definitions (span, _, path, program) =
       let imported = globals (sourceEnvironment program)
-          conflicts = Map.keys (Map.filter id (Map.intersectionWith (/=) definitions imported))
+          -- a definition that reached both maps through one import is one
+          -- object, so only independently loaded copies are walked.
+          conflicts = Map.keys (Map.filter id (Map.intersectionWith (\left right -> not (shared left right) && left /= right) definitions imported))
        in -- a family conflicteth with its eliminator; the family is named.
           case filter (isNothing . inducedFamily) conflicts ++ conflicts of
             symbol : _ -> refuse span ("conflicting definition of '" ++ symbolName symbol ++ "' in bring '" ++ path ++ "'")

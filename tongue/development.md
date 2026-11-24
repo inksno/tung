@@ -164,8 +164,10 @@ execution validateth it against the program's environment.
 declarations, calling `Source.Declaration` to check them; it inferreth no
 types and selecteth no instances. dependencies are computed once per
 declaration, source spans travel with declarations, and cached environments
-merge only after shared definitions agree. strongly connected declarations are
-grouped: all-type components are checked atomically, other cycles rejected, and
+merge only after shared definitions agree. a definition that reached both
+sides through one import is one object and is not walked. strongly connected
+declarations are grouped: all-type components are checked atomically, other
+cycles rejected, and
 `Inductive` owneth the joint and nested certificates of
 [inductive declarations](dependent.md#inductive-declarations-and-proofs).
 
@@ -188,6 +190,10 @@ beside the nearest `tung.yaml`, or beside the file without one.
   interfaces and primitives, then rebuildeth each environment from its
   imports' interfaces, sharing them. the format still storeth module and
   name: sharing is an optimisation, never the meaning of equality.
+- terms, levels, and plicities have written binary encodings with one tag
+  byte per constructor; other types derive theirs generically. generic
+  decoding walketh a tree of constructors for every node, which took most of
+  a cached load. a change to an encoding bumpeth `interfaceVersion`.
 - an unreadable interface is ignored, and a failed write leaveth the cache
   unchanged. an interface without checking references is rejected; reference
   keys must belong to the module and every referenced symbol must exist in the
@@ -547,12 +553,22 @@ each choice was weighed against an alternative.
   recognition and instance-pattern comparison are pure and run outside it.
 - the kernel's `Typing` monad keepeth explicit globals, because `Inductive`
   checketh constructors against two staged environments in one run.
-- `splitColumn`, `Parse`, and `Unify` stay whole: `splitColumn`'s steps
-  share the column, rows, scope, expected type, and recursion; the parser
-  shareth one result monad and its roles; metas, unification, and pruning share
-  one solver state.
+- `splitColumn` keepeth its preparation and its per-constructor branch in one
+  closure, as both read the column, rows, scope, recursion, and index
+  unification. its other steps, memo records, reverting, refining aliases,
+  rebinding quantified inputs, and splitting index fields, are top-level
+  functions that take only what they read.
+- `Parse` and `Unify` stay whole, as each is one mutually recursive group: the
+  grammar's declarations and expressions contain each other, and recovery
+  reparseth with the grammar; creating metas, unification, pruning, and
+  solving call one another, and even registering an instance goal or reading
+  a meta's type may solve postponed equations. only their state primitives
+  could move out, and the group would remain.
 - the parser's `Result` monad backtracketh by inspecting roles, so a
   transformer stack would not shrink it.
+- the runner and the compiler tests run with a 64 MB allocation area
+  (`-with-rtsopts=-A64m`). checking allocateth much and keepeth little, and
+  with the default area about a fifth of a cold check went to collection.
 - the concrete tree is built from the parser's marks rather than by a second
   grammar: the tidier, highlighting, and the editor read the one parse, and
   the abstract syntax stayeth the parser's own result.

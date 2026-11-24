@@ -98,6 +98,8 @@ executable tung
   import: warnings
   main-is: Main.hs
   hs-source-dirs: app
+  -- a larger allocation area halveth collection time while checking.
+  ghc-options: -with-rtsopts=-A64m
   default-language: Haskell2010
   build-depends:
       base >=4.20 && <5
@@ -126,7 +128,7 @@ test-suite tung-test
   type: exitcode-stdio-1.0
   main-is: Main.hs
   hs-source-dirs: test
-  ghc-options: -threaded
+  ghc-options: -threaded -with-rtsopts=-A64m
   default-extensions: MultilineStrings
   other-modules:
       Test.Class

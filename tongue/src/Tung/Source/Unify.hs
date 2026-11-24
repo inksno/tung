@@ -992,5 +992,5 @@ zonk term = do
   where
     -- a folded solution keepeth definitions by name; normalising it would
     -- inline every dictionary and proof it reacheth.
-    expand depth meta@Meta {} _ = normalised (\normal -> N.evaluateWith normal (N.openEnvironment depth) meta) >>= quoteFolded depth
+    expand depth meta@Meta {} _ = normalised (\normal -> N.evaluateGlued normal (N.openEnvironment depth) meta) >>= quoteFolded depth
     expand _ _ descend = descend

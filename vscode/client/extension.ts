@@ -69,7 +69,7 @@ const runFile = async (resource?: vscode.Uri) => {
     return;
   }
   const executable = await client
-    .sendRequest<string | undefined>("tung/executable")
+    .sendRequest<string | null>("tung/executable")
     .catch(() => undefined);
   if (!executable) {
     vscode.window.showErrorMessage(

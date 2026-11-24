@@ -50,6 +50,16 @@ and runtime erasure is separate.
   `t`. conversion accepteth identical folded terms, universe arguments
   included, and otherwise compareth both normal forms. folding changeth no
   equality. motives keep definitions folded.
+- an unfolding instantiateth the definition's universe arguments lazily, so
+  evaluation walketh only the parts of the body it reacheth: one method of a
+  dictionary, not every proof beside it. the kernel hath checked that a
+  stored body's levels are in range and solved.
+- an eliminator reduceth once on its whole spine, both when an application is
+  evaluated and when a stuck neutral is forced again. a shorter prefix is
+  stuck and a longer one waiteth on the same scrutinee, so reducing each
+  prefix in turn would only repeat the check. a neutral headed by a local or
+  an inert constant is never forced again. a host binding or a hole still
+  reduceth prefix by prefix, since either may compute at an exact arity.
 - display quotation unfoldeth a definition only to reach a constructor,
   literal, record, or variable, and showeth a stuck elimination equal to an
   enclosing definition applied to the eliminated child as that application.
@@ -706,7 +716,8 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   folded, so its hole is solved with the bizen's application, such as
   `#instance σ φ d`, not with the bizen's record. glued evaluation likewise
   yieldeth a solved hole's solution folded, so a later term that nameth the
-  hole keepeth it as written. forced, the record would carry every law's
+  hole keepeth it as written, and zonking writeth each solution into the
+  final term folded. forced, the record would carry every law's
   proof, and the kernel would recheck them all with the solution: over
   `effect`, a `hade` record ran to over a million nodes.
 - a candidate's requirements are solved recursively to depth 16, and a goal

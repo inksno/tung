@@ -114,10 +114,17 @@ evaluateGlued normaliser environment = \case
   Lambda plicity domain body -> do
     domainValue <- evaluateWith normaliser environment domain
     pure (VLambda plicity domainValue (Closure environment body))
-  Apply plicity function argument -> do
+  -- an eliminator reduceth once on its written spine, as 'forceStep' saith,
+  -- rather than once for each partial application.
+  term@Apply {} -> do
+    let (function, arguments) = termSpine term
     functionValue <- evaluateGlued normaliser environment function
-    argumentValue <- evaluateGlued normaliser environment argument
-    applyGlued normaliser plicity functionValue argumentValue
+    argumentValues <- traverse (traverse (evaluateGlued normaliser environment)) arguments
+    case functionValue of
+      VNeutral neutral@(NGlobal name _)
+        | Just definition@Definition {definitionBody = Eliminator {}} <- Map.lookup name (normalGlobals normaliser) ->
+            reduceSpine normaliser (Just definition) (applyNeutral neutral argumentValues)
+      _ -> applyGluedSpine normaliser functionValue argumentValues
   Let _ value body -> do
     valueValue <- evaluateGlued normaliser environment value
     evaluateGlued normaliser (valueValue : environment) body
@@ -139,7 +146,7 @@ evaluateGlued normaliser environment = \case
     -- global bodies are closed; the caller's local environment is irrelevant.
     transparent name levels term =
       let normalLevels = map normaliseLevel levels
-       in Right (VGlued name normalLevels [] (instantiateLevels normalLevels term >>= evaluateWith normaliser []))
+       in Right (VGlued name normalLevels [] (evaluateWith normaliser [] (instantiateCheckedLevels normalLevels term)))
 
 -- applying a folded definition extendeth its spine; its unfolding followeth
 -- lazily.
@@ -154,7 +161,10 @@ applySpine :: Normaliser -> Value -> [(Plicity, Value)] -> Either String Value
 applySpine normaliser = foldM (\function (plicity, argument) -> applyValueWith normaliser plicity function argument)
 
 applyGluedSpine :: Normaliser -> Value -> [(Plicity, Value)] -> Either String Value
-applyGluedSpine normaliser = foldM (\function (plicity, argument) -> applyGlued normaliser plicity function argument)
+applyGluedSpine normaliser function arguments = case function of
+  VGlued name levels spine unfolded ->
+    Right (VGlued name levels (spine ++ arguments) (unfolded >>= \value -> applySpine normaliser value arguments))
+  _ -> foldM (\function' (plicity, argument) -> applyGlued normaliser plicity function' argument) function arguments
 
 instantiate :: Globals -> Closure -> Value -> Either String Value
 instantiate = instantiateWith . closed
@@ -190,11 +200,23 @@ forceStep normaliser = \case
       Just solution -> do
         function <- evaluateWith normaliser [] solution
         foldM (applyValueWith normaliser Explicit) function arguments
-  VNeutral (NApply plicity function argument) -> do
-    headValue <- forceWith normaliser (VNeutral function)
-    case headValue of
-      VNeutral neutral -> reduceNeutral normaliser (NApply plicity neutral argument)
-      _ -> applyValueWith normaliser plicity headValue argument
+  -- a local or inert global never reduceth. an eliminator reduceth on its
+  -- whole spine as it would on each prefix in turn, since a prefix shorter
+  -- than its arity is stuck and a longer one waiteth on the same scrutinee.
+  VNeutral neutral@(NApply plicity function argument) -> case neutralHead neutral of
+    NLocal _ -> Right (VNeutral neutral)
+    NGlobal name _
+      | name `notElem` [naturalSuccessorId, integerPositiveId, integerNegativeId] ->
+          case Map.lookup name (normalGlobals normaliser) of
+            Just definition@Definition {definitionBody = Eliminator {}} -> reduceSpine normaliser (Just definition) neutral
+            Just Definition {definitionBody = Host {}} -> prefixes
+            _ -> Right (VNeutral neutral)
+    _ -> prefixes
+    where
+      prefixes =
+        forceWith normaliser (VNeutral function) >>= \case
+          VNeutral inner -> reduceNeutral normaliser (NApply plicity inner argument)
+          headValue -> applyValueWith normaliser plicity headValue argument
   VNeutral (NProject record name) -> project normaliser name (VNeutral record)
   VNeutral (NField index value) -> field normaliser index (VNeutral value)
   value -> Right value

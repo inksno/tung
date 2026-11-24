@@ -19,6 +19,7 @@ module Tung.Core.Syntax
     mapLevels,
     instantiateLevel,
     instantiateLevels,
+    instantiateCheckedLevels,
     termLevels,
     constraintLevels,
     eraseGlobalLevels,
@@ -245,6 +246,19 @@ instantiateLevel arguments = go
 
 instantiateLevels :: [Level] -> Term -> Either String Term
 instantiateLevels arguments = traverseLevels (instantiateLevel arguments)
+
+-- a checked definition's levels are in range and solved, so its body may be
+-- instantiated lazily: evaluation walketh only the parts it reacheth, such as
+-- one method of a dictionary rather than every proof beside it.
+instantiateCheckedLevels :: [Level] -> Term -> Term
+instantiateCheckedLevels arguments = mapLevels go
+  where
+    indexed = Seq.fromList arguments
+    go = \case
+      LParam index | Just level <- Seq.lookup index indexed -> level
+      LSucc level -> LSucc (go level)
+      LMax left right -> LMax (go left) (go right)
+      level -> level
 
 termLevels :: Term -> [Level]
 termLevels = getConst . traverseLevels (\level -> Const [level])

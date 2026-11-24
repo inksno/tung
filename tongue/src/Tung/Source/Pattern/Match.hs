@@ -543,18 +543,6 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
   _ <- inferCore scope term
   pure (term, used)
   where
-    -- each record carrieth the direct child records in their field order.
-    memoResult current hypotheses now =
-      Record [("below", Record [(childName child, localTerm current hypothesis) | (child, hypothesis) <- zip [0 ..] hypotheses]), ("now", now)]
-    memoNow ty =
-      E.force ty >>= \case
-        N.VRecordType [("below", _), ("now", now)] -> pure now
-        _ -> E.failure "invalid memoised motive"
-    -- peer methods retain descendant records but compute no source result.
-    memoMethod current _ [] hypotheses = pure (memoResult current (reverse hypotheses) (Record []))
-    memoMethod current ty (field : rest) hypotheses = do
-      (_, hypothesis, inner, next, wrap) <- methodField current ty field
-      wrap <$> memoMethod inner next rest (maybeToList hypothesis ++ hypotheses)
     constructorMethod unified generalised dependents indexLevels columnTy Split {..} constructor fields methodType = do
       let selected = filter keeps rows
           keeps row = case columnPattern index row of
@@ -569,7 +557,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
             IndexImpossible forced -> pure forced
             IndexUndecidable -> E.failure ("matching cannot decide whether " ++ symbolName constructor ++ " fiteth the indices")
       let fieldPatterns = [Map.lookup (depth scope + position) forced | position <- [0 .. length fields - 1]]
-      bindFields scope methodType fields fieldPatterns [] [] \current fieldLevels hypotheses branchType -> do
+      bindFields environment scope methodType fields fieldPatterns [] [] \current fieldLevels hypotheses branchType -> do
         let boundFields = map (columnValue current) fieldLevels
             recursiveFields = [field | field@(_, _, Just _) <- fields]
             childHypotheses = [(target, field, hypothesis) | ((_, _, Just target), (field, hypothesis)) <- zip recursiveFields hypotheses]
@@ -628,7 +616,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                     quantified = case scopeRecursions inner of
                       recursion : _ -> recursionQuantified recursion
                       [] -> []
-                    rebind entered ty = bindQuantified entered ty [(moved position, plicity) | (position, plicity) <- quantified] columns' rows'
+                    rebind entered ty = bindQuantified checker entered ty [(moved position, plicity) | (position, plicity) <- quantified] columns' rows'
                 case scopeRecursions inner of
                   Recursion {recursionName, recursionMemo = Just _} : _ -> do
                     now <- memoNow branchType
@@ -637,7 +625,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                     pure (memoBody body, used)
                   _ -> rebind inner branchType
               Nothing ->
-                revert current branchType dependents columns' rows' ((columnLevel (columns !! index), constructed) : refinedIndices) \entered result moved refined replacements ->
+                revert scope current branchType dependents columns' rows' ((columnLevel (columns !! index), constructed) : refinedIndices) \entered result moved refined replacements ->
                   let bindRecords inner ty [] = compileMatch checker inner moved refined ty
                       bindRecords inner ty ((name, _, target, _) : rest) = do
                         -- specialised metadata retaineth children beneath an
@@ -658,111 +646,154 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                             pure (Core.Lambda Explicit recordTerm body, used)
                           _ -> E.failure "invalid generalised motive"
                    in bindRecords entered result generalised
-    -- each reverted input and its direct-child evidence move together. old
-    -- context slots stay captured; visible definitions are rebuilt with checked
-    -- lets after the new telescope is bound, so aliases see the refined fields.
-    revert current ty [] columns' rows' replacements continue = do
-      refined <- forM rows' \row -> do
-        bindings <- forM (matchBindings row) \(name, value, annotation) ->
-          (name,,) <$> refineValue current replacements value <*> refineValue current replacements annotation
-        pure row {matchBindings = bindings}
-      recursions <- forM (scopeRecursions current) \recursion -> do
-        memo <- traverse (refineMemo current replacements) (recursionMemo recursion)
-        pure recursion {recursionMemo = memo}
-      refineAliases current {scopeRecursions = recursions} replacements \inner -> continue inner ty columns' refined replacements
-    revert current ty (dependent : rest) columns' rows' replacements continue = do
-      let name = scopeNames scope !! (depth scope - dependent - 1)
-      (domainTerm, domain, inner, resultType) <- bindInput "invalid reverted motive" Explicit name current ty
-      let level = depth current
-          moved = [if columnLevel == dependent then Column level domain Nothing else column | column@(Column columnLevel _ _) <- columns']
-          move old = if old == dependent then level else old
-          entered = inner {scopeRecursions = [recursion {recursionHypotheses = [(move field, move hypothesis) | (field, hypothesis) <- recursionHypotheses recursion]} | recursion <- scopeRecursions inner]}
-      first (Core.Lambda Explicit domainTerm) <$> revert entered resultType rest moved rows' ((dependent, N.VNeutral (N.NLocal level)) : replacements) continue
-    -- a reverted hidden record moveth with its descendant. quoted values are
-    -- substituted together, so aliases cannot retain stale index locals.
-    refineMemo current replacements memo@Memo {memoEntries} = do
-      entries <- forM memoEntries \(value, (target, level, path)) -> do
-        refined <- refineValue current replacements value
-        let moved = case lookup level replacements of
-              Just (N.VNeutral (N.NLocal new)) -> new
-              _ -> level
-        pure (refined, (target, moved, path))
-      pure memo {memoEntries = entries}
-    refineAliases current replacements continue = bindAliases current aliases
-      where
-        aliases =
-          [ (name, value)
-          | (position, (Just name, value)) <- zip [0 ..] (zip (scopeNames scope) (K.contextValues (scopeContext scope))),
-            name `notElem` catMaybes (take position (scopeNames scope)),
-            case value of
-              N.VNeutral (N.NLocal same) -> same /= depth scope - position - 1
-              _ -> True
-          ]
-        bindAliases entered [] = continue entered
-        -- folding keepeth every local the normal form mentioneth, and it
-        -- doth not normalise a large dictionary only to read its locals.
-        bindAliases entered ((name, value) : rest) = do
-          original <- quoteFolded entered value
-          let mentioned = mentionedLevels entered original
-          if not (any (`elem` map fst replacements) mentioned)
-            then bindAliases entered rest
-            else do
-              refined <- refineValue entered replacements value
-              term <- quote entered refined
-              ty <- inferCore entered term
-              annotation <- quote entered ty
-              first (Let annotation term) <$> bindAliases (define entered (Just name) refined ty) rest
-    refineValue current replacements value = do
-      term <- quote current value
-      let values = [fromMaybe (columnValue current old) (lookup old replacements) | old <- reverse [0 .. depth current - 1]]
-      E.evaluate (K.Context values (K.contextTypes (scopeContext current))) term
-    bindQuantified current ty [] columns' rows' = compileMatch checker current columns' rows' ty
-    bindQuantified current ty ((column, plicity) : rest) columns' rows' = do
-      (domainTerm, domain, inner, resultType) <- bindInput "invalid recursive motive" plicity Nothing current ty
-      -- the column index shifteth when the split column became fields.
-      let replaced = [if position == column then Column (depth current) domain Nothing else existing | (position, existing) <- zip [0 ..] columns']
-      first (Core.Lambda plicity domainTerm) <$> bindQuantified inner resultType rest replaced rows'
-    fieldPlicity (plicity, _, _) = plicity
-    -- a constrained field is split before its later fields and hypothesis,
-    -- so the remaining method type refineth their domains by ordinary beta
-    -- reduction. the rebuilt field is a transparent column for written rows.
-    bindFields current ty [] _ levels hypotheses continue = continue current (reverse levels) (reverse hypotheses) ty
-    bindFields current ty (field@(plicity, _, recursive) : rest) patterns levels hypotheses continue =
-      case patterns of
-        Just pattern@IndexConstructor {} : remaining -> do
-          (domainTerm, domain, afterField, next) <- bindInput "invalid eliminator method" plicity Nothing current ty
-          (body, used) <- splitField afterField (depth current) next pattern \inner value resultType -> do
-            annotation <- quote inner domain
-            term <- quote inner value
-            let fieldLevel = depth inner
-                rebound = define inner Nothing value domain
-            (entered, next', hypothesis, wrap) <-
-              if isJust recursive
-                then do
-                  (hypothesisTerm, _, entered, next') <- bindInput "invalid induction hypothesis" Explicit Nothing rebound resultType
-                  pure (entered, next', Just (depth rebound), Core.Lambda Explicit hypothesisTerm)
-                else pure (rebound, resultType, Nothing, id)
-            first (Let annotation term . wrap) <$> bindFields entered next' rest remaining (fieldLevel : levels) (maybe hypotheses (\level -> (fieldLevel, level) : hypotheses) hypothesis) continue
-          pure (Core.Lambda plicity domainTerm body, used)
-        _ -> do
-          (fieldLevel, hypothesis, inner, next, wrap) <- methodField current ty field
-          first wrap <$> bindFields inner next rest (drop 1 patterns) (fieldLevel : levels) (maybe hypotheses (\level -> (fieldLevel, level) : hypotheses) hypothesis) continue
-    splitField current target result (IndexConstructor wanted subpatterns) continue = do
-      let domain = contextType current target
-      Split {..} <- columnFamily environment domain
-      unless (null splitIndices) (E.failure "an index pattern cannot match a value of an indexed family")
-      levels <- E.freshUniverses splitEliminator
-      parameterTerms <- traverse (quote current) splitParameters
-      annotation <- quote current domain
-      resultTerm <- quoteFolded current result
-      let motive = Core.Lambda Explicit annotation (abstractLevels (depth current) [target] resultTerm)
-      (prefix, prefixType) <- eliminatorPrefix current Split {..} levels parameterTerms motive (columnValue current target) Nothing
-      ((applied, _), used) <-
-        applyMethods environment current splitInfo (prefix, prefixType) (own Split {..}) (trivialMethod current)
-      pure (Apply Explicit applied (localTerm current target), used)
-      where
-        own Split {splitLevels, splitParameters} constructor fields methodType =
-          let patterns = if constructor == wanted then map Just subpatterns else []
-           in bindFields current methodType fields patterns [] [] \inner fieldLevels _ branchType ->
-                continue inner (constructorValue constructor splitLevels splitParameters (zip (map fieldPlicity fields) (map (columnValue inner) fieldLevels))) branchType
-    splitField _ _ _ IndexVariable {} _ = E.failure "invalid forced index field"
+
+-- each record carrieth the direct child records in their field order.
+memoResult :: Scope -> [Int] -> Term -> Term
+memoResult current hypotheses now =
+  Record [("below", Record [(childName child, localTerm current hypothesis) | (child, hypothesis) <- zip [0 ..] hypotheses]), ("now", now)]
+
+-- the goal beneath a memoised motive's child records.
+memoNow :: N.Value -> Elaboration N.Value
+memoNow ty =
+  E.force ty >>= \case
+    N.VRecordType [("below", _), ("now", now)] -> pure now
+    _ -> E.failure "invalid memoised motive"
+
+-- peer methods retain descendant records but compute no source result.
+memoMethod :: Scope -> N.Value -> [(Plicity, Term, Maybe SymbolId)] -> [Int] -> Elaboration Term
+memoMethod current _ [] hypotheses = pure (memoResult current (reverse hypotheses) (Record []))
+memoMethod current ty (field : rest) hypotheses = do
+  (_, hypothesis, inner, next, wrap) <- methodField current ty field
+  wrap <$> memoMethod inner next rest (maybeToList hypothesis ++ hypotheses)
+
+-- each reverted input and its direct-child evidence move together. old
+-- context slots stay captured; visible definitions are rebuilt with checked
+-- lets after the new telescope is bound, so aliases see the refined fields.
+-- the reverted inputs are levels of `outer`, the scope at the split.
+revert :: Scope -> Scope -> N.Value -> [Int] -> [Column] -> [MatchRow] -> [(Int, N.Value)] -> (Scope -> N.Value -> [Column] -> [MatchRow] -> [(Int, N.Value)] -> Elaboration (Term, Set.Set Int)) -> Elaboration (Term, Set.Set Int)
+revert outer current ty [] columns' rows' replacements continue = do
+  refined <- forM rows' \row -> do
+    bindings <- forM (matchBindings row) \(name, value, annotation) ->
+      (name,,) <$> refineValue current replacements value <*> refineValue current replacements annotation
+    pure row {matchBindings = bindings}
+  recursions <- forM (scopeRecursions current) \recursion -> do
+    memo <- traverse (refineMemo current replacements) (recursionMemo recursion)
+    pure recursion {recursionMemo = memo}
+  refineAliases outer current {scopeRecursions = recursions} replacements \inner -> continue inner ty columns' refined replacements
+revert outer current ty (dependent : rest) columns' rows' replacements continue = do
+  let name = scopeNames outer !! (depth outer - dependent - 1)
+  (domainTerm, domain, inner, resultType) <- bindInput "invalid reverted motive" Explicit name current ty
+  let level = depth current
+      moved = [if columnLevel == dependent then Column level domain Nothing else column | column@(Column columnLevel _ _) <- columns']
+      move old = if old == dependent then level else old
+      entered = inner {scopeRecursions = [recursion {recursionHypotheses = [(move field, move hypothesis) | (field, hypothesis) <- recursionHypotheses recursion]} | recursion <- scopeRecursions inner]}
+  first (Core.Lambda Explicit domainTerm) <$> revert outer entered resultType rest moved rows' ((dependent, N.VNeutral (N.NLocal level)) : replacements) continue
+
+-- a reverted hidden record moveth with its descendant. quoted values are
+-- substituted together, so aliases cannot retain stale index locals.
+refineMemo :: Scope -> [(Int, N.Value)] -> Memo -> Elaboration Memo
+refineMemo current replacements memo@Memo {memoEntries} = do
+  entries <- forM memoEntries \(value, (target, level, path)) -> do
+    refined <- refineValue current replacements value
+    let moved = case lookup level replacements of
+          Just (N.VNeutral (N.NLocal new)) -> new
+          _ -> level
+    pure (refined, (target, moved, path))
+  pure memo {memoEntries = entries}
+
+-- each definition visible in `outer` that mentioneth a reverted input is
+-- rebound by a checked let to its refined value.
+refineAliases :: Scope -> Scope -> [(Int, N.Value)] -> (Scope -> Elaboration (Term, Set.Set Int)) -> Elaboration (Term, Set.Set Int)
+refineAliases outer current replacements continue = bindAliases current aliases
+  where
+    aliases =
+      [ (name, value)
+      | (position, (Just name, value)) <- zip [0 ..] (zip (scopeNames outer) (K.contextValues (scopeContext outer))),
+        name `notElem` catMaybes (take position (scopeNames outer)),
+        case value of
+          N.VNeutral (N.NLocal same) -> same /= depth outer - position - 1
+          _ -> True
+      ]
+    bindAliases entered [] = continue entered
+    -- folding keepeth every local the normal form mentioneth, and it
+    -- doth not normalise a large dictionary only to read its locals.
+    bindAliases entered ((name, value) : rest) = do
+      original <- quoteFolded entered value
+      let mentioned = mentionedLevels entered original
+      if not (any (`elem` map fst replacements) mentioned)
+        then bindAliases entered rest
+        else do
+          refined <- refineValue entered replacements value
+          term <- quote entered refined
+          ty <- inferCore entered term
+          annotation <- quote entered ty
+          first (Let annotation term) <$> bindAliases (define entered (Just name) refined ty) rest
+
+-- a value with each reverted input replaced by its refinement.
+refineValue :: Scope -> [(Int, N.Value)] -> N.Value -> Elaboration N.Value
+refineValue current replacements value = do
+  term <- quote current value
+  let values = [fromMaybe (columnValue current old) (lookup old replacements) | old <- reverse [0 .. depth current - 1]]
+  E.evaluate (K.Context values (K.contextTypes (scopeContext current))) term
+
+-- recursion rebindeth its quantified inputs after a constructor's fields,
+-- then compileth the rest of the match.
+bindQuantified :: ExpressionChecker -> Scope -> N.Value -> [(Int, Plicity)] -> [Column] -> [MatchRow] -> Elaboration (Term, Set.Set Int)
+bindQuantified checker current ty [] columns' rows' = compileMatch checker current columns' rows' ty
+bindQuantified checker current ty ((column, plicity) : rest) columns' rows' = do
+  (domainTerm, domain, inner, resultType) <- bindInput "invalid recursive motive" plicity Nothing current ty
+  -- the column index shifteth when the split column became fields.
+  let replaced = [if position == column then Column (depth current) domain Nothing else existing | (position, existing) <- zip [0 ..] columns']
+  first (Core.Lambda plicity domainTerm) <$> bindQuantified checker inner resultType rest replaced rows'
+
+fieldPlicity :: (Plicity, Term, Maybe SymbolId) -> Plicity
+fieldPlicity (plicity, _, _) = plicity
+
+-- a constrained field is split before its later fields and hypothesis,
+-- so the remaining method type refineth their domains by ordinary beta
+-- reduction. the rebuilt field is a transparent column for written rows.
+bindFields :: K.Environment -> Scope -> N.Value -> [(Plicity, Term, Maybe SymbolId)] -> [Maybe IndexPattern] -> [Int] -> [(Int, Int)] -> (Scope -> [Int] -> [(Int, Int)] -> N.Value -> Elaboration (Term, Set.Set Int)) -> Elaboration (Term, Set.Set Int)
+bindFields _ current ty [] _ levels hypotheses continue = continue current (reverse levels) (reverse hypotheses) ty
+bindFields environment current ty (field@(plicity, _, recursive) : rest) patterns levels hypotheses continue =
+  case patterns of
+    Just pattern@IndexConstructor {} : remaining -> do
+      (domainTerm, domain, afterField, next) <- bindInput "invalid eliminator method" plicity Nothing current ty
+      (body, used) <- splitField environment afterField (depth current) next pattern \inner value resultType -> do
+        annotation <- quote inner domain
+        term <- quote inner value
+        let fieldLevel = depth inner
+            rebound = define inner Nothing value domain
+        (entered, next', hypothesis, wrap) <-
+          if isJust recursive
+            then do
+              (hypothesisTerm, _, entered, next') <- bindInput "invalid induction hypothesis" Explicit Nothing rebound resultType
+              pure (entered, next', Just (depth rebound), Core.Lambda Explicit hypothesisTerm)
+            else pure (rebound, resultType, Nothing, id)
+        first (Let annotation term . wrap) <$> bindFields environment entered next' rest remaining (fieldLevel : levels) (maybe hypotheses (\level -> (fieldLevel, level) : hypotheses) hypothesis) continue
+      pure (Core.Lambda plicity domainTerm body, used)
+    _ -> do
+      (fieldLevel, hypothesis, inner, next, wrap) <- methodField current ty field
+      first wrap <$> bindFields environment inner next rest (drop 1 patterns) (fieldLevel : levels) (maybe hypotheses (\level -> (fieldLevel, level) : hypotheses) hypothesis) continue
+
+-- a field whose index pattern nameth a constructor is split at once by its
+-- own family's eliminator, before the later fields are bound.
+splitField :: K.Environment -> Scope -> Int -> N.Value -> IndexPattern -> (Scope -> N.Value -> N.Value -> Elaboration (Term, Set.Set Int)) -> Elaboration (Term, Set.Set Int)
+splitField environment current target result (IndexConstructor wanted subpatterns) continue = do
+  let domain = contextType current target
+  Split {..} <- columnFamily environment domain
+  unless (null splitIndices) (E.failure "an index pattern cannot match a value of an indexed family")
+  levels <- E.freshUniverses splitEliminator
+  parameterTerms <- traverse (quote current) splitParameters
+  annotation <- quote current domain
+  resultTerm <- quoteFolded current result
+  let motive = Core.Lambda Explicit annotation (abstractLevels (depth current) [target] resultTerm)
+  (prefix, prefixType) <- eliminatorPrefix current Split {..} levels parameterTerms motive (columnValue current target) Nothing
+  ((applied, _), used) <-
+    applyMethods environment current splitInfo (prefix, prefixType) (own Split {..}) (trivialMethod current)
+  pure (Apply Explicit applied (localTerm current target), used)
+  where
+    own Split {splitLevels, splitParameters} constructor fields methodType =
+      let patterns = if constructor == wanted then map Just subpatterns else []
+       in bindFields environment current methodType fields patterns [] [] \inner fieldLevels _ branchType ->
+            continue inner (constructorValue constructor splitLevels splitParameters (zip (map fieldPlicity fields) (map (columnValue inner) fieldLevels))) branchType
+splitField _ _ _ _ IndexVariable {} _ = E.failure "invalid forced index field"

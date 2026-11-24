@@ -6,6 +6,7 @@ module Tung.Identity
   ( ModuleId (..),
     SymbolId (SymbolId, symbolModule, symbolName),
     internSymbols,
+    shared,
     inductionSymbol,
     inducedFamily,
     modelSymbol,
@@ -61,6 +62,8 @@ instance Ord SymbolId where
 same :: (Eq a) => a -> a -> Bool
 same left right = shared left right || left == right
 
+-- the same heap object. a false answer proveth nothing, since evaluation and
+-- collection may copy a value.
 shared :: a -> a -> Bool
 shared left right = isTrue# (reallyUnsafePtrEquality# left right)
 
