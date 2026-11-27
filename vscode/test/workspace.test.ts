@@ -6,8 +6,23 @@ import test, { type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 import { CompilerBridge, emptySyntax } from "../server/checker.ts";
 import type { SourceToken } from "../server/syntax.ts";
-import { WorkspaceIndex } from "../server/workspace.ts";
+import { resolveLibraryPaths, WorkspaceIndex } from "../server/workspace.ts";
 import { compiler } from "./compiler.ts";
+
+test("library paths keep pinned roots before configured and inherited roots", () => {
+  const pinned = path.resolve("pinned");
+  const configured = path.resolve("configured");
+  const inherited = path.resolve("inherited");
+  assert.deepEqual(
+    resolveLibraryPaths(
+      [pinned],
+      [configured, inherited],
+      [inherited, pinned].join(path.delimiter),
+    ),
+    [pinned, configured, inherited],
+  );
+  assert.deepEqual(resolveLibraryPaths([], [], undefined), []);
+});
 
 const fixture = async (context: TestContext, files: Record<string, string>) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-workspace-"));

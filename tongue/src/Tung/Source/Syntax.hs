@@ -32,6 +32,7 @@ module Tung.Source.Syntax
     Row (..),
     ClassMember (..),
     unshown,
+    declaredNames,
     repeatedNames,
     freeNames,
     sketch,
@@ -225,6 +226,17 @@ unshown :: Declaration -> Declaration
 unshown = \case
   ShownDeclaration declaration -> unshown declaration
   declaration -> declaration
+
+-- the source names a top-level declaration introduceth, each marked when it
+-- nameth a constructor.
+declaredNames :: Declaration -> [(String, Bool)]
+declaredNames declaration = case unshown declaration of
+  Declaration {declarationName} -> [(declarationName, False)]
+  HostDeclaration {hostName} -> [(hostName, False)]
+  AssumptionDeclaration {assumptionName} -> [(assumptionName, False)]
+  InductiveDeclaration {inductiveName, inductiveConstructors} -> (inductiveName, False) : [(constructorName constructor, True) | constructor <- inductiveConstructors]
+  ClassDeclaration {classDeclarationName, classDeclarationMembers} -> (classDeclarationName, False) : [(member, False) | ClassMember member _ <- classDeclarationMembers]
+  _ -> []
 
 -- every constructor stateth its type, as in a GADT.
 data ConstructorDeclaration = ConstructorDeclaration

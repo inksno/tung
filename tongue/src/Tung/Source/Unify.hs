@@ -167,13 +167,8 @@ modify' = lift . State.modify'
 recordName :: SourceSpan -> SymbolId -> Elaboration ()
 recordName span symbol = do
   globals <- currentGlobals
-  let namesType = maybe False (sorted . definitionType) (Map.lookup symbol globals)
+  let namesType = maybe False (returnsSort . definitionType) (Map.lookup symbol globals)
   modify' (\state -> state {resolvedNames = (span, symbol, namesType) : resolvedNames state})
-  where
-    sorted = \case
-      Pi _ _ result -> sorted result
-      Sort _ -> True
-      _ -> False
 
 -- the names resolved so far, oldest first.
 takeNames :: Elaboration [(SourceSpan, SymbolId, Bool)]
@@ -606,12 +601,9 @@ blockedComputation context value = do
       (N.NField _ value, _) -> changing (N.VNeutral value)
       (N.NGlobal name _, arguments) -> case definitionBody <$> Map.lookup name globals of
         Just (Eliminator family)
-          | Right info@InductiveInfo {..} <- inductiveInfo globals family -> do
-              methods <- fromEither (inductiveMethods globals info)
-              let arity = inductiveParameterCount + length inductiveFamilies + length methods + length inductiveIndexPlicities + 1
-              case drop (arity - 1) arguments of
-                (_, scrutinee) : _ -> changing scrutinee
-                _ -> pure False
+          | Right (_, _, arity) <- eliminatorCounts globals family,
+            (_, scrutinee) : _ <- drop (arity - 1) arguments ->
+              changing scrutinee
         Just (Host "literal_case" _) | length arguments >= 6 -> anyM containsMeta (map snd (take 2 (drop 2 arguments)))
         Just (Host key _)
           | Just _ <- pureOperation key,
@@ -841,12 +833,6 @@ unassigned identity = do
 -- the holes in a term that are still unsolved.
 openHoles :: Term -> Elaboration (Set.Set Int)
 openHoles term = Set.fromList <$> filterM (fmap (isNothing . metaSolution) . entry) (termHoles term)
-
--- the holes a term mentioneth. a quoted term mentioneth only unsolved ones.
-termHoles :: Term -> [Int]
-termHoles = \case
-  Meta target arguments -> target : concatMap termHoles arguments
-  other -> concatMap (termHoles . snd) (children other)
 
 patternDomains :: Int -> Map.Map Int Int -> N.Value -> [(Plicity, N.Value)] -> Elaboration (Maybe [(Plicity, Term)])
 patternDomains depth mapping = go 0

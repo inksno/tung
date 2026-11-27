@@ -21,7 +21,6 @@ import Tung.Identity (SymbolId (..))
 import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
 import Tung.Source.Instance (solveInstances)
-import Tung.Source.Render (renderTermIn)
 import Tung.Source.Unify qualified as E
 import Tung.Token (SourceFailure (..))
 
@@ -55,7 +54,8 @@ elaborateHolesReport program@SourceProgram {..} action = (finish =<< checked, re
       pure (term, annotation, references)
     finish ((term, annotation, references), constraints) = do
       -- folded solutions bring each global instantiation's constraints once.
-      folded <- Error.fromString (traverse (uncurry instantiated) (nubOrd (concatMap constants [term, annotation])))
+      let constants = [(name, levels) | Global name levels <- concatMap subterms [term, annotation]]
+      folded <- Error.fromString (traverse (uncurry instantiated) (nubOrd constants))
       result <- Error.fromString (K.generalise term annotation (constraints ++ concat folded))
       pure (result, reportHoles report, references)
     instantiated name levels = case Map.lookup name (globals programEnvironment) of
@@ -75,11 +75,6 @@ runWithHoles SourceProgram {globalNames} base action =
     Right ((result, report), constraints) -> ((,constraints) <$> result, report)
   where
     render = renderTermIn base (briefName globalNames)
-
-constants :: Term -> [(SymbolId, [Level])]
-constants = \case
-  Global name levels -> [(name, levels)]
-  term -> concatMap (constants . snd) (children term)
 
 -- a hole's goal and its named locals, outermost first. generated locals,
 -- whose names start with `#`, are omitted.

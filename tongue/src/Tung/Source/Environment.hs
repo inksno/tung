@@ -12,6 +12,7 @@ module Tung.Source.Environment
     NameBinding (..),
     ClassInfo (..),
     lookupName,
+    resolveVisible,
     bindingSymbol,
     displayName,
     briefName,
@@ -28,6 +29,7 @@ module Tung.Source.Environment
     exportNames,
     reexportNames,
     typeOfName,
+    renderTermIn,
     renderClosed,
     sorryAssumptions,
     axiomAssumptions,
@@ -40,16 +42,20 @@ module Tung.Source.Environment
 where
 
 import Control.Monad (foldM, forM_)
+import Control.Monad.Trans.State.Strict (evalStateT)
+import Data.Functor.Identity (Identity (..))
 import Data.List (intercalate, isPrefixOf, nub)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
+import GHC.Generics (Generic)
 import Tung.Core.Check qualified as K
+import Tung.Core.Normalise qualified as N
+import Tung.Core.Render (renderTermWith)
 import Tung.Core.Syntax
-import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, modelledHost)
-import Tung.Name qualified as Name
+import Tung.Core.Universe qualified as U
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, lastQualifiedSegment, modelledHost)
 import Tung.Source.Error qualified as Error
-import Tung.Source.Render (renderTermIn)
 import Tung.Token (SourceFailure, SourceSpan)
 
 data SourceProgram = SourceProgram
@@ -68,7 +74,7 @@ data SourceProgram = SourceProgram
     -- and whether the global nameth a type.
     programNames :: [(SourceSpan, SymbolId, Bool)]
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 -- only this module's new definitions are walked. imported definition bodies
 -- and map subtrees remain shared with their checked modules.
@@ -148,14 +154,14 @@ data Hole = Hole
     -- named locals, outermost first, with their types.
     holeContext :: [(String, String)]
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 data NameBinding
   = FreshName SymbolId Int
   | FixedName SymbolId [Level]
   | -- a bare name shown by several imports; qualification selecteth one.
     AmbiguousName [String]
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 -- visible names and the instances registered for each class family. every
 -- class hath an entry, so membership also identifieth dictionary types.
@@ -163,7 +169,7 @@ data Names = Names
   { nameTable :: Map.Map String NameBinding,
     nameClasses :: Map.Map SymbolId ClassInfo
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 -- a class is a one-constructor family. its implicit fields hold parent
 -- dictionaries; its explicit fields are the members, in declaration order.
@@ -185,7 +191,7 @@ data ClassInfo = ClassInfo
     -- inputs stay unknown, as lean's `default_instance` is.
     classFallbacks :: [SymbolId]
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 mergeClass :: ClassInfo -> ClassInfo -> ClassInfo
 mergeClass left right =
@@ -218,6 +224,11 @@ defaultPriority = 1000
 
 lookupName :: String -> Names -> Maybe NameBinding
 lookupName name = Map.lookup name . nameTable
+
+resolveVisible :: String -> Names -> Either String SymbolId
+resolveVisible name names = case lookupName name names of
+  Just (AmbiguousName modules) -> Left (ambiguousName name modules)
+  binding -> maybe (Left ("unknown name '" ++ name ++ "'")) Right (binding >>= bindingSymbol)
 
 -- imported identities print through a visible qualified alias; local and
 -- primitive identities retain their bare names. aliases never change equality.
@@ -292,7 +303,7 @@ reexportNames = foldM reexport
               current
                 { programExports =
                     programExports
-                      { nameTable = Map.insert (Name.lastQualifiedSegment name) binding (nameTable programExports),
+                      { nameTable = Map.insert (lastQualifiedSegment name) binding (nameTable programExports),
                         nameClasses = maybe id (Map.insertWith mergeClass identity) (Map.lookup identity (nameClasses globalNames)) (nameClasses programExports)
                       }
                 }
@@ -309,7 +320,7 @@ sorryAssumptions program@SourceProgram {..} =
     definitions = globals programEnvironment
     -- definitions may refer to themselves, so the search walketh backwards
     -- from `sorry` through the users of each definition.
-    users = Map.fromListWith (++) [(used, [user]) | (user, Definition {definitionBody}) <- Map.toList definitions, Just term <- [sourceBody definitionBody], used <- nub (termGlobals term)]
+    users = Map.fromListWith (++) [(used, [user]) | (user, Definition {definitionBody}) <- Map.toList definitions, Just term <- [sourceBody definitionBody], used <- nub [symbol | Global symbol _ <- subterms term]]
     reach seen [] = seen
     reach seen (symbol : rest)
       | symbol `Set.member` seen = reach seen rest
@@ -332,6 +343,52 @@ axiomAssumptions program@SourceProgram {..} =
     Just Definition {definitionType, definitionBody = Assumption} <- [Map.lookup symbol (globals programEnvironment)]
   ]
 
+-- partially apply the globals and names once to share the accessor index
+-- across a batch of goals or proof dependencies. failed or unnamed projections
+-- keep their core spelling; display never changeth a typing result.
+renderTermIn :: Globals -> (SymbolId -> String) -> K.Context -> [String] -> Term -> String
+renderTermIn definitions display = \context names term -> renderTermWith display names (walk (Just context) term)
+  where
+    accessors =
+      Map.fromList
+        [ ((symbol {symbolName = family}, index), symbol)
+        | (symbol, Definition {definitionBody = Transparent body}) <- Map.toList definitions,
+          (family, '.' : field) <- [break (== '.') (symbolName symbol)],
+          not (null family),
+          not (null field),
+          Field index (Local 0) <- [result body]
+        ]
+    result (Lambda _ _ body) = result body
+    result term = term
+    typed = either (const Nothing) Just . (`evalStateT` U.universes [])
+    walk context = \case
+      Pi plicity domain codomain -> Pi plicity (walk context domain) (walk (under context domain) codomain)
+      Lambda plicity domain body -> Lambda plicity (walk context domain) (walk (under context domain) body)
+      Let annotation value body ->
+        let inner = do
+              current <- context
+              ty <- typed (K.evaluate definitions current annotation)
+              evaluated <- typed (K.evaluate definitions current value)
+              pure (K.Context (evaluated : K.contextValues current) (ty : K.contextTypes current))
+         in Let (walk context annotation) (walk context value) (walk inner body)
+      Field index value ->
+        let receiver = walk context value
+         in fromMaybe (Field index receiver) do
+              current <- context
+              ty <- typed (K.inferTerm definitions current value)
+              N.VNeutral neutral <- either (const Nothing) Just (N.forceWith (N.closed definitions) ty)
+              let (headTerm, arguments) = N.neutralSpine neutral
+              N.NGlobal family levels <- pure headTerm
+              accessor <- Map.lookup (family, index) accessors
+              arguments' <- traverse (either (const Nothing) Just . N.quoteFoldedWith (N.closed definitions) (K.contextDepth current) . snd) arguments
+              pure (Apply Explicit (foldl (Apply Implicit) (Global accessor levels) arguments') receiver)
+      term -> runIdentity (mapChildren (\_ -> Identity . walk context) term)
+    -- the context is forced only at a projection, so ordinary display doth
+    -- not evaluate binder domains or build the accessor index.
+    under context domain = do
+      current <- context
+      K.bind current <$> typed (K.evaluate definitions current domain)
+
 -- a closed term in the program's display names.
 renderClosed :: SourceProgram -> Term -> String
 renderClosed SourceProgram {..} = renderTermIn (globals programEnvironment) (displayName globalNames) K.emptyContext []
@@ -343,15 +400,10 @@ sourceBody = \case
   Fixpoint _ term -> Just term
   _ -> Nothing
 
-termGlobals :: Term -> [SymbolId]
-termGlobals = \case
-  Global symbol _ -> [symbol]
-  term -> concatMap (termGlobals . snd) (children term)
-
 typeOfName :: SourceProgram -> String -> Either String String
-typeOfName program@SourceProgram {..} name = case lookupName name globalNames of
-  Just (AmbiguousName modules) -> Left (ambiguousName name modules)
-  binding -> maybe (Left ("unknown name '" ++ name ++ "'")) (Right . renderClosed program . definitionType) (binding >>= bindingSymbol >>= (`Map.lookup` globals programEnvironment))
+typeOfName program@SourceProgram {..} name = do
+  symbol <- resolveVisible name globalNames
+  maybe (Left ("unknown name '" ++ name ++ "'")) (Right . renderClosed program . definitionType) (Map.lookup symbol (globals programEnvironment))
 
 sourceDefinitions :: SourceProgram -> [(SymbolId, K.Inferred)]
 sourceDefinitions = reverse . checkedDefinitions

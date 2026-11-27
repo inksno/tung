@@ -9,6 +9,7 @@ module Tung.Primitive
     hostBindings,
     hostDataSchemas,
     hostArity,
+    literalTypeNames,
     primitiveTypeNames,
     opaqueTypeFamilyNames,
     hostTypeId,
@@ -28,6 +29,7 @@ module Tung.Primitive
     rightConstructorId,
     findForeignBinding,
     HostValue (..),
+    hostConstructor,
     pureOperation,
     modelSource,
     naturalZeroId,
@@ -36,7 +38,6 @@ module Tung.Primitive
     integerNegativeId,
     listName,
     oneName,
-    requestName,
   )
 where
 
@@ -45,8 +46,7 @@ import Data.List (find)
 import Data.Map.Strict qualified as Map
 import GHC.TypeLits (Natural)
 import Text.Read (readMaybe)
-import Tung.Identity (ModuleId (..), SymbolId (..))
-import Tung.Name (importNamespace)
+import Tung.Identity (ModuleId (..), SymbolId (..), importNamespace)
 import Tung.Token (unicodeScalar)
 
 -- host types are first order, except that an argument may be a function.
@@ -110,20 +110,18 @@ hostDataSchemas =
   [ schema oneData [] [("only", [])],
     schema twoData [] [("yea", []), ("nay", [])],
     schema optionData ["a"] [("none", []), ("some", [a])],
-    schema listData ["a"] [("empty", []), ("‥", [a, app listData [a]])],
+    schema listData ["a"] [("empty", []), ("‥", [a, listType a])],
     schema productData ["a", "b"] [("⸴", [a, b])],
     schema sumData ["a", "b"] [("inject₀", [a]), ("inject₁", [b])],
-    schema tableData ["a", "b"] [("from_list", [app listData [app productData [a, b]]])],
-    schema processResultData [] [("process_outcome", [HostCon "ℤ", text, text])],
-    schema requestData [] [("request", [text, text, headers, text])],
-    schema responseData [] [("response", [HostCon "ℕ", headers, text])]
+    schema tableData ["a", "b"] [("from_list", [listType (HostApp productName [a, b])])],
+    schema processResultData [] [("process_outcome", [integerType, textType, textType])],
+    schema requestData [] [("request", [textType, textType, headers, textType])],
+    schema responseData [] [("response", [naturalType, headers, textType])]
   ]
   where
     a = HostVar "a"
     b = HostVar "b"
-    text = HostCon "string"
-    headers = app tableData [text, text]
-    app dataType = HostApp (canonicalDataTypeName dataType)
+    headers = HostApp (canonicalDataTypeName tableData) [textType, textType]
     schema dataType variables constructors =
       let name = canonicalDataTypeName dataType
           result = if null variables then HostCon name else HostApp name (map HostVar variables)
@@ -135,8 +133,11 @@ hostDataSchemas =
 opaqueTypeFamilyNames :: [String]
 opaqueTypeFamilyNames = ["effect", "task"]
 
+literalTypeNames :: [String]
+literalTypeNames = ["ℕ", "ℤ", "float", "unicode", "string"]
+
 primitiveTypeNames :: [String]
-primitiveTypeNames = ["ℕ", "ℤ", "float", "unicode", "string"] ++ opaqueTypeFamilyNames
+primitiveTypeNames = literalTypeNames ++ opaqueTypeFamilyNames
 
 hostTypeId :: String -> Maybe SymbolId
 hostTypeId name = dataTypeId <$> find matches hostData
@@ -189,14 +190,22 @@ productName = canonicalDataTypeName productData
 oneName = canonicalDataTypeName oneData
 twoName = canonicalDataTypeName twoData
 
-requestName :: String
-requestName = canonicalDataTypeName requestData
+naturalType, integerType, floatType, textType, oneType :: HostType
+naturalType = HostCon "ℕ"
+integerType = HostCon "ℤ"
+floatType = HostCon "float"
+textType = HostCon "string"
+oneType = HostCon oneName
+
+listType, optionType :: HostType -> HostType
+listType value = HostApp listName [value]
+optionType value = HostApp optionName [value]
 
 canonicalDataTypeName :: HostData -> String
 canonicalDataTypeName HostData {hostDataSource, hostDataName} = importNamespace hostDataSource ++ "~" ++ hostDataName
 
 constructorId :: HostData -> String -> SymbolId
-constructorId HostData {hostDataSource, hostDataName} name = SymbolId (SourceModule hostDataSource) (hostDataName ++ "@" ++ name)
+constructorId HostData {hostDataSource} = SymbolId (SourceModule hostDataSource)
 
 dataTypeId :: HostData -> SymbolId
 dataTypeId HostData {hostDataSource, hostDataName} = SymbolId (SourceModule hostDataSource) hostDataName
@@ -205,7 +214,10 @@ hostArity :: HostBinding -> Int
 hostArity = length . hostArguments . hostSignature
 
 findForeignBinding :: String -> Maybe HostBinding
-findForeignBinding key = find ((== key) . hostName) hostBindings
+findForeignBinding key = Map.lookup key foreignBindings
+
+foreignBindings :: Map.Map String HostBinding
+foreignBindings = Map.fromList [(hostName binding, binding) | binding <- hostBindings]
 
 hostBindings :: [HostBinding]
 hostBindings =
@@ -214,37 +226,30 @@ hostBindings =
          -- effects: actions that only the runner performeth.
          effect "effect_pure" ["a"] [variable "a"] (action (variable "a")),
          effect "effect_bind" ["a", "b"] [action (variable "a"), HostArrow [variable "a"] (action (variable "b"))] (action (variable "b")),
-         effect "write" [] [text] (action one),
-         effect "read" [] [] (action (option text)),
-         effect "random" [] [] (action float),
-         effect "unix_time" [] [] (action integer),
-         effect "sleep" [] [natural] (action one),
+         effect "write" [] [textType] (action oneType),
+         effect "read" [] [] (action (optionType textType)),
+         effect "random" [] [] (action floatType),
+         effect "unix_time" [] [] (action integerType),
+         effect "sleep" [] [naturalType] (action oneType),
          effect "fork" ["a"] [action (variable "a")] (action (task (variable "a"))),
-         effect "wait" ["a"] [task (variable "a")] (action (option (variable "a"))),
-         effect "wait_for" ["a"] [task (variable "a"), natural] (action (option (variable "a"))),
-         effect "strike" ["a"] [task (variable "a")] (action one),
-         effect "read_file" [] [text] (action (outcome text)),
-         effect "write_file" [] [text, text] (action (outcome one)),
-         effect "append_file" [] [text, text] (action (outcome one)),
-         effect "arguments" [] [] (action (list text)),
-         effect "environment" [] [text] (action (option text)),
-         effect "exit" ["a"] [natural] (action (variable "a")),
-         effect "run_process" [] [text, list text] (action (outcome (HostCon (canonicalDataTypeName processResultData)))),
-         effect "serve" [] [natural, HostArrow [HostCon (canonicalDataTypeName requestData)] (action (HostCon (canonicalDataTypeName responseData)))] (action text)
+         effect "wait" ["a"] [task (variable "a")] (action (optionType (variable "a"))),
+         effect "wait_for" ["a"] [task (variable "a"), naturalType] (action (optionType (variable "a"))),
+         effect "strike" ["a"] [task (variable "a")] (action oneType),
+         effect "read_file" [] [textType] (action (outcome textType)),
+         effect "write_file" [] [textType, textType] (action (outcome oneType)),
+         effect "append_file" [] [textType, textType] (action (outcome oneType)),
+         effect "arguments" [] [] (action (listType textType)),
+         effect "environment" [] [textType] (action (optionType textType)),
+         effect "exit" ["a"] [naturalType] (action (variable "a")),
+         effect "run_process" [] [textType, listType textType] (action (outcome (HostCon (canonicalDataTypeName processResultData)))),
+         effect "serve" [] [naturalType, HostArrow [HostCon (canonicalDataTypeName requestData)] (action (HostCon (canonicalDataTypeName responseData)))] (action textType)
        ]
   where
-    natural = HostCon "ℕ"
-    integer = HostCon "ℤ"
-    float = HostCon "float"
-    text = HostCon "string"
-    one = HostCon (canonicalDataTypeName oneData)
     variable = HostVar
     action value = HostApp "effect" [value]
     task value = HostApp "task" [value]
-    outcome value = HostApp (canonicalDataTypeName sumData) [text, value]
+    outcome value = HostApp (canonicalDataTypeName sumData) [textType, value]
     effect name variables arguments result = HostBinding name (HostSignature variables arguments result)
-    list value = HostApp (canonicalDataTypeName listData) [value]
-    option value = HostApp (canonicalDataTypeName optionData) [value]
 
 -- a value crosseth the host boundary in this shape. each runtime convertth its
 -- own representation, so pure operations have one meaning everywhere.
@@ -259,6 +264,16 @@ data HostValue
   | HostPair HostValue HostValue
   | HostList [HostValue]
   deriving (Eq, Show)
+
+hostConstructor :: HostValue -> Maybe (SymbolId, [HostValue])
+hostConstructor = \case
+  HostTruth truth -> Just (if truth then yeaConstructorId else nayConstructorId, [])
+  HostOption Nothing -> Just (noneConstructorId, [])
+  HostOption (Just value) -> Just (someConstructorId, [value])
+  HostPair first second -> Just (productConstructorId, [first, second])
+  HostList [] -> Just (emptyConstructorId, [])
+  HostList (first : rest) -> Just (consConstructorId, [first, HostList rest])
+  _ -> Nothing
 
 -- the total pure operations of the catalogue. a partial result is an option:
 -- division by zero, a negative natural, a non-scalar code point, an infinite
@@ -310,25 +325,25 @@ eraseBinding = \case
     )
 
 natural :: Codec Natural
-natural = Codec (HostCon "ℕ") HostNatural \case HostNatural value -> Just value; _ -> Nothing
+natural = Codec naturalType HostNatural \case HostNatural value -> Just value; _ -> Nothing
 
 integer :: Codec Integer
-integer = Codec (HostCon "ℤ") HostInteger \case HostInteger value -> Just value; _ -> Nothing
+integer = Codec integerType HostInteger \case HostInteger value -> Just value; _ -> Nothing
 
 float :: Codec Double
-float = Codec (HostCon "float") HostFloat \case HostFloat value -> Just value; _ -> Nothing
+float = Codec floatType HostFloat \case HostFloat value -> Just value; _ -> Nothing
 
 unicode :: Codec Char
 unicode = Codec (HostCon "unicode") HostUnicode \case HostUnicode value -> Just value; _ -> Nothing
 
 text :: Codec String
-text = Codec (HostCon "string") HostText \case HostText value -> Just value; _ -> Nothing
+text = Codec textType HostText \case HostText value -> Just value; _ -> Nothing
 
 truth :: Codec Bool
 truth = Codec (HostCon twoName) HostTruth \case HostTruth value -> Just value; _ -> Nothing
 
 optionCodec :: Codec a -> Codec (Maybe a)
-optionCodec inner = Codec (HostApp optionName [codecType inner]) (HostOption . fmap (encodeHost inner)) \case
+optionCodec inner = Codec (optionType (codecType inner)) (HostOption . fmap (encodeHost inner)) \case
   HostOption value -> traverse (decodeHost inner) value
   _ -> Nothing
 
@@ -339,7 +354,7 @@ pairCodec left right = Codec (HostApp productName [codecType left, codecType rig
   _ -> Nothing
 
 listCodec :: Codec a -> Codec [a]
-listCodec inner = Codec (HostApp listName [codecType inner]) (HostList . map (encodeHost inner)) \case
+listCodec inner = Codec (listType (codecType inner)) (HostList . map (encodeHost inner)) \case
   HostList values -> traverse (decodeHost inner) values
   _ -> Nothing
 

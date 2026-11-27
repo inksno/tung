@@ -18,7 +18,7 @@ import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..))
 import Tung.Format.Layout (Doc (..), Out (..), Tag (..), layout, render)
 import Tung.Format.Shorten (shorten)
 import Tung.Source.Parse (parseProgram, sourceTree)
-import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..))
+import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..), pieceToken)
 import Tung.Token qualified as T
 
 formatSource :: String -> Either String String
@@ -48,10 +48,8 @@ data Piece = Piece
   }
 
 piece :: Leaf -> Piece
-piece Leaf {..} = Piece (maybe "" T.pieceText leafPiece) (leafPiece >>= token) (comments leafLeading) (listToMaybe (comments leafTrailing)) [] []
+piece Leaf {..} = Piece (maybe "" T.pieceText leafPiece) (leafPiece >>= T.pieceToken) (comments leafLeading) (listToMaybe (comments leafTrailing)) [] []
   where
-    token T.Piece {pieceKind = T.Lexeme lexeme} = Just lexeme
-    token _ = Nothing
     comments pieces = [dropWhileEnd isSpace (T.pieceText comment) | comment@T.Piece {pieceKind = T.Comment _} <- pieces]
 
 -- a bracket's inside is its items, each with the separator that endeth it:

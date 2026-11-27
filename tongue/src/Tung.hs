@@ -4,11 +4,11 @@ module Tung
   ( Token (..),
     SourceSpan (..),
     SourceFailure (..),
-    LocatedToken (..),
     Piece (..),
     PieceKind (..),
     Placement (..),
     lexPieces,
+    tokenSpan,
     Tree (..),
     Leaf (..),
     NodeKind (..),
@@ -25,13 +25,11 @@ module Tung
     modelSymbol,
     Project (..),
     formatSource,
-    highlightSource,
     SourceSyntax (..),
     DeclarationSummary (..),
     ImportSummary (..),
     sourceSyntaxSummary,
     lexTokens,
-    lexLocatedTokens,
     keywordNames,
     languageMetadata,
     renderFileDiagnostic,
@@ -54,15 +52,28 @@ module Tung
   )
 where
 
+import Data.List (intercalate)
 import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..), treeSpan, treeText)
 import Tung.Diagnostic
 import Tung.Editor (editorSession)
 import Tung.Format (formatSource)
-import Tung.Highlight (DeclarationSummary (..), ImportSummary (..), SourceSyntax (..), highlightSource, sourceSyntaxSummary)
+import Tung.Highlight (DeclarationSummary (..), ImportSummary (..), SourceSyntax (..), sourceSyntaxSummary)
 import Tung.Identity
 import Tung.Library (axiomPolicy, cacheDirectory, findManifest, proofAxiomPolicy, readLibraryImportFiles, readLibraryImports, resolveLibraryRoots)
-import Tung.Metadata (languageMetadata)
 import Tung.Primitive
 import Tung.Project
 import Tung.Source.Parse (sourceTree)
-import Tung.Token (LocatedToken (..), Piece (..), PieceKind (..), Placement (..), SourceFailure (..), SourceSpan (..), Token (..), keywordNames, lexLocatedTokens, lexPieces, lexTokens)
+import Tung.Token (Piece (..), PieceKind (..), Placement (..), SourceFailure (..), SourceSpan (..), Token (..), keywordNames, lexPieces, lexTokens, specialNameChars, tokenSpan)
+
+-- compiler-owned language metadata consumed by editor and documentation tools.
+languageMetadata :: String
+languageMetadata =
+  "{\"keywords\":["
+    ++ intercalate "," (map json keywordNames)
+    ++ "],\"primitiveTypes\":["
+    ++ intercalate "," (map json primitiveTypeNames)
+    ++ "],\"specialNameChars\":"
+    ++ json specialNameChars
+    ++ "}\n"
+  where
+    json value = "\"" ++ concatMap (\c -> if c `elem` "\"\\" then ['\\', c] else [c]) value ++ "\""

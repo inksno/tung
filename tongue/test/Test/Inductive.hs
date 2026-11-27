@@ -1,14 +1,10 @@
 -- source declarations exercise the same inductive kernel through elaboration.
 module Test.Inductive (group) where
 
-import Control.Monad (forM_)
-import Data.List (isInfixOf)
 import Data.Map.Strict qualified as Map
-import Test.Harness (Test, expectEq)
-import Test.Harness qualified as Harness
+import Test.Harness (Test, evalOkWith, expectEq)
 import Test.Support
-import Tung.Core
-import Tung.Source (SourceProgram, inferSourceExpression, sourceDefinitions, sourceEnvironment)
+import Tung.Source (SourceProgram, inferSourceExpression)
 
 group :: IO [Test]
 group = do
@@ -19,18 +15,17 @@ group = do
 tests :: [Test]
 tests =
   [ sameNormal "source natural induction computeth" naturalSource naturalFold "(zero next) next",
-    expectEq "polymorphic constructors accept ordinary and higher-universe elements" (Right ()) $ do
-      program <-
-        compile
-          ( naturalSource
-              ++ listSource
-              ++ """
-                 let lower:nat list ≔ zero cons @nat (empty @nat)
-                 let higher:* list ≔ * cons @* (empty @*)
+    accepts "polymorphic constructors accept ordinary and higher-universe elements" $
+      compile
+        ( naturalSource
+            ++ listSource
+            ++ """
+               let lower:nat list ≔ zero cons @nat (empty @nat)
+               let higher:* list ≔ * cons @* (empty @*)
 
-                 """
-          )
-      forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd),
+               """
+        )
+        >>= validateDefinitions,
     sameNormal "source indexed induction preserveth the result index" (naturalSource ++ vectorSource) vectorFold vectorOne,
     sameNormal "a constructor index is unified with each constructor's index" (naturalSource ++ vectorSource ++ vectorHead) ("(" ++ vectorOne ++ ") head") "zero",
     accepts "same successors have same predecessors" $
@@ -50,12 +45,8 @@ tests =
           )
       inferSourceExpression program "(natural_tag:bool tag)",
     sameNormal "source identity transport computeth on reflexivity" (naturalSource ++ identitySource ++ transportSource) "transport" "{F:[nat, *] ^ {value:(zero F) ^ value}}",
-    expectEq "types and constructors share one namespace" (Right [True, True]) $
-      traverse
-        collision
-        [ "let nat ≔ * " ++ naturalSource,
-          "let zero ≔ * " ++ naturalSource
-        ],
+    rejectContaining "a type and a prior let share one namespace" "top-level name repeateth" (compile ("let nat ≔ * " ++ naturalSource)),
+    rejectContaining "a constructor and a prior let share one namespace" "top-level name repeateth" (compile ("let zero ≔ * " ++ naturalSource)),
     rejectContaining "only a type or class can be unbuilt" "cannot be unbuilt" $
       compile (naturalSource ++ "let origin ≔ zero let bad ≔ unbuild origin "),
     rejectContaining "a transparent alias cannot hide negative source recursion" "strictly positive" $
@@ -100,14 +91,8 @@ mutualTests example =
         reversedResult <- sameNormalIn reversed "(zero_even from_even) parent" "zero_even"
         pure (basicResults ++ parameterisedResults ++ [indexedResult, reversedResult])
     )
-    : ( do
-          actual <- Harness.evaluateSource (indexedSource ++ "yield 1 depth (0 to_one (0 to_two initial))") Map.empty
-          expectEq "the runner dispatcheth mutual hypotheses across distinct index telescopes" "eval ok: 2" actual
-      )
-    : ( do
-          actual <- Harness.evaluateSource (example ++ deep ++ "yield (((" ++ evenTwo ++ ") from_even) from_odd) deep") Map.empty
-          expectEq "the runner followeth descendants across a mutual family" "eval ok: 2" actual
-      )
+    : evalOkWith "the runner dispatcheth mutual hypotheses across distinct index telescopes" (indexedSource ++ "yield 1 depth (0 to_one (0 to_two initial))") Map.empty "eval ok: 2"
+    : evalOkWith "the runner followeth descendants across a mutual family" (example ++ deep ++ "yield (((" ++ evenTwo ++ ") from_even) from_odd) deep") Map.empty "eval ok: 2"
     : reject "an auxiliary unit result cannot justify a sibling call" (compile (example ++ "type unit: * { only: unit } let bad:[even,unit] ≔ { zero_even ^ only, o from_odd ^ o bad }"))
     : [ rejectContaining label reason (compile source)
       | (label, reason, source) <-
@@ -154,19 +139,13 @@ mutualTests example =
 nestedTests :: String -> [Test]
 nestedTests example =
   [ normalisesAll "nested induction, patterns, and automatic descendants compute" (compile example) [("leaf count", "1"), ("fork count", "3"), ("fork first", "leaf"), ("fork children", "leaf ‥ @rose (leaf ‥ @rose (empty @rose))"), ("leaf height", "1"), ("fork height", "2")],
-    do
-      actual <- Harness.evaluateSource (example ++ "\nyield fork count") Map.empty
-      expectEq "the runner executes the same nested induction rules" "eval ok: 3" actual,
-    do
-      actual <- Harness.evaluateSource (example ++ "\nyield fork height") Map.empty
-      expectEq "the runner followeth children through ordinary containers" "eval ok: 2" actual,
+    evalOkWith "the runner executes the same nested induction rules" (example ++ "\nyield fork count") Map.empty "eval ok: 3",
+    evalOkWith "the runner followeth children through ordinary containers" (example ++ "\nyield fork height") Map.empty "eval ok: 2",
     accepts "nested mutual root declarations retain ordinary list fields" $
       compile (listSource ++ "type a:* { make:[b list, a] } type b:* { wrap:[a, b] }"),
     accepts "container aliases expose nested occurrences" $
       compile (listSource ++ "let children:[α:*, *] ≔ α list type rose:* { node:[rose children, rose] }"),
-    expectEq "automatic recursion may use the second container parameter" (Right True) $ do
-      program <- compile "type pair:[α:*, β:*, *] { both:[α, β, α pair β] } type tree:* { tip:tree, node:[ℕ pair tree, tree] } let depth:[tree,ℕ] ≔ { tip ^ 0, (_ both t) node ^ (t depth) next }"
-      sameNormalIn program "((0 both tip) node) depth" "1",
+    sameNormal "automatic recursion may use the second container parameter" "type pair:[α:*, β:*, *] { both:[α, β, α pair β] } type tree:* { tip:tree, node:[ℕ pair tree, tree] } let depth:[tree,ℕ] ≔ { tip ^ 0, (_ both t) node ^ (t depth) next }" "((0 both tip) node) depth" "1",
     normalisesAll
       "distinct nested specialisations sharing constructor identities compute"
       (compile (listSource ++ layered))
@@ -272,11 +251,4 @@ compile :: String -> Either String SourceProgram
 compile = compileAs "inductive_example.tung"
 
 sameNormal :: String -> String -> String -> String -> Test
-sameNormal label source actual expected = expectEq label (Right True) $ do
-  program <- compile source
-  sameNormalIn program actual expected
-
-collision :: String -> Either String Bool
-collision source = case compile source of
-  Left message -> Right ("top-level name repeateth" `isInfixOf` message)
-  Right _ -> Right False
+sameNormal label source = normalisesTo label (compile source)

@@ -15,12 +15,12 @@ module Tung.Core.Universe
   )
 where
 
-import Data.Foldable (asum)
+import Data.Foldable (asum, traverse_)
 import Data.List qualified as List
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
-import Tung.Core.Syntax (Constraint (..), Level (..), constraintLevels, instantiateLevel)
+import Tung.Core.Syntax (Constraint (..), Level (..), constraintLevels, instantiateLevel, traverseConstraint, validLevel)
 
 data Atom = Zero | Parameter Int | Meta Int
   deriving stock (Eq, Ord)
@@ -114,11 +114,12 @@ constrain constraint current@Universes {..}
     allClauses = Set.union universeClauses (Set.fromList clauses)
     -- the new single edges join the last solution's edges, and every clause
     -- of several alternatives is searched from that solution.
-    extend (assignment, graph) = do
-      let new = [Edge atom Zero 0 | atom <- Set.toList atoms, atom /= Zero] ++ concat [clause | clause@[_] <- clauses]
-          extended = addEdges new graph
-      solution <- potentials (Map.union assignment (Map.fromSet (const 0) atoms)) extended new
-      search solution extended (List.sortOn length [clause | clause <- Set.toList allClauses, length clause /= 1])
+    extend previous =
+      extendSolution
+        previous
+        (Set.union universeAtoms atoms)
+        ([Edge atom Zero 0 | atom <- Set.toList (Set.difference atoms universeAtoms), atom /= Zero] ++ concat [clause | clause@[_] <- clauses])
+        (List.sortOn length [clause | clause <- Set.toList allClauses, length clause /= 1])
 
 -- an atom the assignment doth not mention taketh the value of zero, which keepeth
 -- every other constraint satisfied.
@@ -200,15 +201,16 @@ simplifyClauses = List.sortOn length . Set.toList . Set.fromList . mapMaybe simp
 -- that holdeth now. every alternative is still tried on failure. a seed only
 -- starteth the search nearer a solution; feasibility doth not depend on it.
 solveFrom :: Map.Map Atom Integer -> Set.Set Atom -> [[Edge]] -> [Edge] -> Maybe Solution
-solveFrom seed atoms clauses initial = do
-  solution <- potentials (Map.union (Map.restrictKeys seed atoms) (Map.fromSet (const 0) atoms)) graph fixed
-  search solution graph choices
+solveFrom seed atoms clauses initial =
+  extendSolution (seed, Map.empty) atoms (initial ++ [Edge atom Zero 0 | atom <- Set.toList atoms, atom /= Zero] ++ concat units) choices
   where
     (units, choices) = List.partition ((== 1) . length) clauses
-    -- shifting a solution so Zero = 0 then maketh every other atom a natural.
-    nonnegative = [Edge atom Zero 0 | atom <- Set.toList atoms, atom /= Zero]
-    fixed = initial ++ nonnegative ++ concat units
-    graph = addEdges fixed Map.empty
+
+extendSolution :: Solution -> Set.Set Atom -> [Edge] -> [[Edge]] -> Maybe Solution
+extendSolution (seed, graph) atoms new choices = do
+  let extended = addEdges new graph
+  solution <- potentials (Map.union (Map.restrictKeys seed atoms) (Map.fromSet (const 0) atoms)) extended new
+  search solution extended choices
 
 -- branch on the first violated clause; a clause no alternative can satisfy
 -- endeth the branch.
@@ -252,18 +254,7 @@ potentials initial graph = passes (Map.size initial + 1) initial
 
 -- the arguments are checked and indexed once per partial application.
 instantiateConstraint :: [Level] -> Constraint -> Either String Constraint
-instantiateConstraint arguments = \constraint -> do
-  checked
-  case constraint of
-    LevelEqual left right -> LevelEqual <$> replace left <*> replace right
-    LevelBelow left right -> LevelBelow <$> replace left <*> replace right
+instantiateConstraint arguments = \constraint -> checked >> traverseConstraint (fmap normaliseLevel . instantiate) constraint
   where
-    checked = mapM_ checkArgument arguments
+    checked = traverse_ (validLevel Nothing True) arguments
     instantiate = instantiateLevel arguments
-    replace = fmap normaliseLevel . instantiate
-    checkArgument = \case
-      LParam index | index < 0 -> Left "unbound universe parameter"
-      LMeta index | index < 0 -> Left "unresolved universe inference hole"
-      LSucc level -> checkArgument level
-      LMax left right -> checkArgument left >> checkArgument right
-      _ -> Right ()

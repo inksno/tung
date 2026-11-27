@@ -59,9 +59,8 @@ constructorView environment value =
   E.force value <&> N.constructorForm <&> \case
     N.VNeutral neutral
       | (N.NGlobal constructor _, arguments) <- N.neutralSpine neutral,
-        Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor (globals environment),
-        Just Definition {definitionBody = TypeConstructor info} <- Map.lookup owner (globals environment) ->
-          Just (constructor, map snd (drop (inductiveParameterCount info) arguments))
+        Just (parameters, _) <- constructorInfo (globals environment) constructor ->
+          Just (constructor, map snd (drop parameters arguments))
     _ -> Nothing
 
 -- the result indices of a constructor applied to the family parameters and

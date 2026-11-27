@@ -11,11 +11,22 @@ module Tung.Core.Syntax
     InductiveInfo (..),
     inductiveInfo,
     inductiveMethods,
+    eliminatorCounts,
+    constructorInfo,
+    constructorRule,
+    etaFamily,
+    etaConstructorFields,
     Globals,
     children,
+    subterms,
     mapChildren,
     mapDefinitionSymbols,
     traverseScoped,
+    traverseLevelAtoms,
+    mapLevelAtoms,
+    traverseConstraint,
+    mapConstraint,
+    validLevel,
     mapLevels,
     instantiateLevel,
     instantiateLevels,
@@ -27,6 +38,8 @@ module Tung.Core.Syntax
     abstractTerms,
     freeIndices,
     termReferences,
+    termHoles,
+    returnsSort,
     termTelescope,
     termSpine,
     applyArguments,
@@ -38,7 +51,9 @@ import Data.Functor.Const (Const (..))
 import Data.Functor.Identity (Identity (..))
 import Data.List (findIndex)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (isNothing)
 import Data.Sequence qualified as Seq
+import GHC.Generics (Generic)
 import Tung.Core.Literal (HostLiteral (..))
 import Tung.Identity (SymbolId)
 
@@ -51,7 +66,7 @@ data Level
   deriving stock (Eq, Ord, Show)
 
 data Constraint = LevelEqual Level Level | LevelBelow Level Level
-  deriving stock (Eq, Ord, Show)
+  deriving stock (Eq, Ord, Show, Generic)
 
 data Plicity = Explicit | Implicit
   deriving stock (Eq, Ord, Show)
@@ -86,7 +101,7 @@ data Definition = Definition
     definitionType :: Term,
     definitionBody :: DefinitionBody
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 -- primitive constants are introduced together by checked inductive declarations.
 -- constructor field types are scoped over parameters and preceding fields.
@@ -108,7 +123,7 @@ data DefinitionBody
   | -- a `fast` declaration with its inputs before the effect, whose body may
     -- name it. conversion never unfoldeth it; the runner doth.
     Fixpoint Int Term
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 -- group order fixeth the shared recursor prefix; constructors remain per-family.
 -- a recursive field endeth in any group member, directly or after function inputs.
@@ -122,7 +137,7 @@ data InductiveInfo = InductiveInfo
     -- by its constructor's fields. both evaluators execute these terms.
     inductiveRules :: [Term]
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 type Globals = Map.Map SymbolId Definition
 
@@ -138,6 +153,54 @@ inductiveMethods _ InductiveInfo {inductiveFamilies = [_], inductiveConstructorI
 inductiveMethods globals info = concat <$> traverse methods (inductiveFamilies info)
   where
     methods = fmap inductiveConstructorInfo . inductiveInfo globals
+
+-- the inductive metadata, shared prefix length, and total eliminator arity.
+eliminatorCounts :: Globals -> SymbolId -> Either String (InductiveInfo, Int, Int)
+eliminatorCounts globals family = do
+  info@InductiveInfo {..} <- inductiveInfo globals family
+  methods <- inductiveMethods globals info
+  let prefixCount = inductiveParameterCount + length inductiveFamilies + length methods
+  pure (info, prefixCount, prefixCount + length inductiveIndexPlicities + 1)
+
+-- a constructor's uniform parameter count and field metadata.
+constructorInfo :: Globals -> SymbolId -> Maybe (Int, [(Plicity, Term, Maybe SymbolId)])
+constructorInfo globals constructor
+  | Just Definition {definitionBody = DataConstructor owner index} <- Map.lookup constructor globals,
+    Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveConstructorInfo}} <- Map.lookup owner globals,
+    (selected, fields) : _ <- drop index inductiveConstructorInfo,
+    selected == constructor =
+      Just (inductiveParameterCount, fields)
+  | otherwise = Nothing
+
+-- the constructor's field metadata and checked computation rule in a target.
+constructorRule :: Globals -> SymbolId -> InductiveInfo -> SymbolId -> Maybe ([(Plicity, Term, Maybe SymbolId)], Term)
+constructorRule globals family InductiveInfo {..} constructor
+  | Just Definition {definitionBody = DataConstructor owner index} <- Map.lookup constructor globals,
+    Just row <- if owner == family then Just index else findIndex ((== constructor) . fst) inductiveConstructorInfo,
+    row >= 0,
+    ((selected, fields), rule) : _ <- drop row (zip inductiveConstructorInfo inductiveRules),
+    selected == constructor =
+      Just (fields, rule)
+  | otherwise = Nothing
+
+-- a family with one constructor, no indices, and no field that nameth a
+-- family of its group hath η, as lean's structures: each of its values
+-- equaleth its constructor applied to its fields. a recursive family is
+-- excluded, since eliminating a neutral child would unfold without end.
+etaFamily :: Globals -> SymbolId -> Maybe (SymbolId, Int, Int)
+etaFamily globals family = case definitionBody <$> Map.lookup family globals of
+  Just (TypeConstructor InductiveInfo {inductiveFamilies = [_], inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)], inductiveParameterCount})
+    | all (\(_, _, recursive) -> isNothing recursive) fields -> Just (constructor, inductiveParameterCount, length fields)
+  _ -> Nothing
+
+-- the fields of a saturated constructor application of an η family.
+etaConstructorFields :: Globals -> SymbolId -> [(Plicity, a)] -> Maybe [a]
+etaConstructorFields globals constructor arguments
+  | Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor globals,
+    Just (_, parameters, count) <- etaFamily globals owner,
+    length arguments == parameters + count =
+      Just (map snd (drop parameters arguments))
+  | otherwise = Nothing
 
 mapSymbols :: (SymbolId -> SymbolId) -> Term -> Term
 mapSymbols f = runIdentity . traverseScoped visit
@@ -174,6 +237,13 @@ termTelescope = \case
   Pi plicity domain codomain -> let (rest, result) = termTelescope codomain in ((plicity, domain) : rest, result)
   term -> ([], term)
 
+-- whether a term is a sort, or a product ending in one.
+returnsSort :: Term -> Bool
+returnsSort = \case
+  Sort _ -> True
+  Pi _ _ codomain -> returnsSort codomain
+  _ -> False
+
 -- application inputs stay in written order, with their original plicities.
 termSpine :: Term -> (Term, [(Plicity, Term)])
 termSpine = go []
@@ -195,6 +265,10 @@ shiftTerm amount = runIdentity . traverseScoped move
 -- and its parent. every term traversal is built from these two functions.
 children :: Term -> [(Int, Term)]
 children = getConst . mapChildren (\binders child -> Const [(binders, child)])
+
+-- every node of a term in pre-order.
+subterms :: Term -> [Term]
+subterms term = term : concatMap (subterms . snd) (children term)
 
 mapChildren :: (Applicative f) => (Int -> Term -> f Term) -> Term -> f Term
 mapChildren f = \case
@@ -230,19 +304,41 @@ traverseLevels f = traverseScoped visit
 mapLevels :: (Level -> Level) -> Term -> Term
 mapLevels f = runIdentity . traverseLevels (Identity . f)
 
+traverseLevelAtoms :: (Applicative f) => (Level -> f Level) -> Level -> f Level
+traverseLevelAtoms f = \case
+  LSucc level -> LSucc <$> traverseLevelAtoms f level
+  LMax left right -> LMax <$> traverseLevelAtoms f left <*> traverseLevelAtoms f right
+  atom -> f atom
+
+mapLevelAtoms :: (Level -> Level) -> Level -> Level
+mapLevelAtoms f = runIdentity . traverseLevelAtoms (Identity . f)
+
+traverseConstraint :: (Applicative f) => (Level -> f Level) -> Constraint -> f Constraint
+traverseConstraint f = \case
+  LevelEqual left right -> LevelEqual <$> f left <*> f right
+  LevelBelow left right -> LevelBelow <$> f left <*> f right
+
+mapConstraint :: (Level -> Level) -> Constraint -> Constraint
+mapConstraint f = runIdentity . traverseConstraint (Identity . f)
+
+validLevel :: Maybe Int -> Bool -> Level -> Either String ()
+validLevel bound holes =
+  fmap (const ()) . traverseLevelAtoms \case
+    LParam index | index < 0 || maybe False (index >=) bound -> Left "unbound universe parameter"
+    LMeta index | index < 0 || not holes -> Left "unresolved universe inference hole"
+    atom -> Right atom
+
 -- template holes are forbidden; supplied levels remain untouched, including
 -- inference holes introduced by a caller.
 -- the arguments are indexed once, so a partial application shareth them.
 instantiateLevel :: [Level] -> Level -> Either String Level
-instantiateLevel arguments = go
+instantiateLevel arguments = traverseLevelAtoms \case
+  LParam index -> maybe (Left "unbound universe parameter") Right (Seq.lookup index indexed)
+  LMeta _ -> Left "unresolved universe inference hole"
+  LZero -> Right LZero
+  atom -> Right atom
   where
     indexed = Seq.fromList arguments
-    go = \case
-      LParam index -> maybe (Left "unbound universe parameter") Right (Seq.lookup index indexed)
-      LMeta _ -> Left "unresolved universe inference hole"
-      LSucc level -> LSucc <$> go level
-      LMax left right -> LMax <$> go left <*> go right
-      LZero -> Right LZero
 
 instantiateLevels :: [Level] -> Term -> Either String Term
 instantiateLevels arguments = traverseLevels (instantiateLevel arguments)
@@ -251,21 +347,18 @@ instantiateLevels arguments = traverseLevels (instantiateLevel arguments)
 -- instantiated lazily: evaluation walketh only the parts it reacheth, such as
 -- one method of a dictionary rather than every proof beside it.
 instantiateCheckedLevels :: [Level] -> Term -> Term
-instantiateCheckedLevels arguments = mapLevels go
+instantiateCheckedLevels arguments = mapLevels (mapLevelAtoms replace)
   where
     indexed = Seq.fromList arguments
-    go = \case
+    replace = \case
       LParam index | Just level <- Seq.lookup index indexed -> level
-      LSucc level -> LSucc (go level)
-      LMax left right -> LMax (go left) (go right)
-      level -> level
+      atom -> atom
 
 termLevels :: Term -> [Level]
 termLevels = getConst . traverseLevels (\level -> Const [level])
 
 constraintLevels :: Constraint -> [Level]
-constraintLevels (LevelEqual left right) = [left, right]
-constraintLevels (LevelBelow left right) = [left, right]
+constraintLevels = getConst . traverseConstraint (\level -> Const [level])
 
 -- search keys ignore global instantiations, but retain written sort levels.
 eraseGlobalLevels :: Term -> Term
@@ -298,10 +391,18 @@ abstractTerms targets body = (abstracted, [position `elem` found | position <- [
 
 -- the globals a term nameth, and the host types of its literals.
 termReferences :: Term -> [SymbolId]
-termReferences = \case
-  Global symbol _ -> [symbol]
-  Literal symbol _ -> [symbol]
-  term -> concatMap (termReferences . snd) (children term)
+termReferences term =
+  [ symbol
+  | subterm <- subterms term,
+    symbol <- case subterm of
+      Global name _ -> [name]
+      Literal name _ -> [name]
+      _ -> []
+  ]
+
+-- the inference holes a term mentioneth.
+termHoles :: Term -> [Int]
+termHoles term = [target | Meta target _ <- subterms term]
 
 -- free de bruijn indices, measured outside the term's own binders.
 freeIndices :: Term -> [Int]

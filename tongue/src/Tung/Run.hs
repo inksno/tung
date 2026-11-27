@@ -27,9 +27,8 @@ import Control.Monad (foldM, unless, void, when, (>=>))
 import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.Except (ExceptT (..), runExceptT, throwE)
 import Data.Bifunctor (first)
-import Data.Functor ((<&>))
 import Data.IORef (atomicModifyIORef', newIORef, readIORef)
-import Data.List (findIndex, intercalate, sortOn)
+import Data.List (intercalate, sortOn)
 import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust)
@@ -44,10 +43,9 @@ import System.Process (readProcessWithExitCode)
 import System.Timeout (timeout)
 import Tung.Core.Check qualified as K
 import Tung.Core.Host (matchMain)
-import Tung.Core.Literal (constructedLiteral, coreConstructor, literalConstructor, literalTypeNames, literalValue, renderLiteral, valueLiteral)
+import Tung.Core.Literal (constructedLiteral, literalConstructor, literalTypeNames, literalValue, renderLiteral, valueLiteral)
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..))
-import Tung.Name (lastQualifiedSegment)
+import Tung.Identity (SymbolId (..), lastQualifiedSegment)
 import Tung.Primitive
   ( HostBinding (..),
     HostSignature (HostSignature, hostVariables),
@@ -55,11 +53,11 @@ import Tung.Primitive
     consConstructorId,
     emptyConstructorId,
     findForeignBinding,
+    hostConstructor,
     integerNegativeId,
     integerPositiveId,
     leftConstructorId,
     naturalSuccessorId,
-    nayConstructorId,
     noneConstructorId,
     onlyConstructorId,
     processResultConstructorId,
@@ -70,7 +68,6 @@ import Tung.Primitive
     rightConstructorId,
     someConstructorId,
     tableConstructorId,
-    yeaConstructorId,
   )
 import Tung.Primitive qualified as Primitive
 import Tung.Source (SourceProgram, sourceEnvironment, sourceGlobal)
@@ -215,12 +212,14 @@ runYield host program inferred = do
   let environment@(K.Environment globals) = sourceEnvironment program
   case K.validate environment inferred >> evaluate (runtimeGlobals globals) [] (K.inferredTerm inferred) of
     Left message -> pure (Left message)
-    Right value@(REffect _) ->
-      runExceptT (execute host value) <&> \case
-        Right result -> Right result
-        Left (Failure message) -> Left message
-        Left (Exit status) -> Left ("exited with status " ++ show status)
+    Right value@(REffect _) -> executionOutcome "exited with status " <$> runExceptT (execute host value)
     Right value -> pure (settled value)
+
+executionOutcome :: String -> Either Stop a -> Either String a
+executionOutcome exitPrefix = \case
+  Right result -> Right result
+  Left (Failure message) -> Left message
+  Left (Exit status) -> Left (exitPrefix ++ show status)
 
 -- haskell shareth each delayed computation. a failed one keepeth its failure
 -- until inspected, just as an unused argument keepeth its value unevaluated.
@@ -281,14 +280,14 @@ execute host = \case
 perform :: (Monad m) => HostIO m -> String -> [Runtime] -> Execution m Runtime
 perform host key arguments = case (key, arguments) of
   ("write", [text -> Just value]) -> lift (hostWrite host value) >>= runtime >> pure only
-  ("read", []) -> option . either (const Nothing) (Just . textValue) <$> lift (hostRead host)
+  ("read", []) -> option . fmap textValue . rightToMaybe <$> lift (hostRead host)
   ("random", []) -> RLiteral . FloatBits . castDoubleToWord64 <$> lift (hostRandom host)
   ("unix_time", []) -> RLiteral . IntegerValue <$> lift (hostUnixTime host)
   ("sleep", [natural -> Just milliseconds]) -> lift (hostSleep host milliseconds) >> pure only
-  ("fork", [action]) -> RTask <$> lift (hostFork host (taskOutcome <$> runExceptT (execute host action)))
+  ("fork", [action]) -> RTask <$> lift (hostFork host (executionOutcome "task exited with status " <$> runExceptT (execute host action)))
   -- a failed or cancelled task hath no result.
-  ("wait", [RTask handle]) -> option . either (const Nothing) Just <$> lift (hostWait host handle)
-  ("wait_for", [RTask handle, natural -> Just milliseconds]) -> option . (>>= either (const Nothing) Just) <$> lift (hostWaitFor host handle milliseconds)
+  ("wait", [RTask handle]) -> option . rightToMaybe <$> lift (hostWait host handle)
+  ("wait_for", [RTask handle, natural -> Just milliseconds]) -> option . (>>= rightToMaybe) <$> lift (hostWaitFor host handle milliseconds)
   ("strike", [RTask handle]) -> lift (hostCancel host handle) >> pure only
   ("read_file", [text -> Just path]) -> outcome textValue <$> lift (hostReadFile host path)
   ("write_file", [text -> Just path, text -> Just value]) -> outcome (const only) <$> lift (hostWriteFile host path value)
@@ -298,7 +297,7 @@ perform host key arguments = case (key, arguments) of
   ("exit", [natural -> Just status]) -> throwE (Exit status)
   ("run_process", [text -> Just command, inputs]) -> do
     texts <- runtime (maybe (Left "process arguments must be string") Right (listed inputs >>= traverse text))
-    outcome (\(status, output, errors) -> RConstructor (coreConstructor processResultConstructorId) [RLiteral (IntegerValue status), textValue output, textValue errors])
+    outcome (\(status, output, errors) -> RConstructor processResultConstructorId [RLiteral (IntegerValue status), textValue output, textValue errors])
       <$> lift (hostRunProcess host command texts)
   -- serving endeth with a message when the transport or a handler faileth.
   ("serve", [natural -> Just port, handler]) ->
@@ -310,11 +309,8 @@ perform host key arguments = case (key, arguments) of
       respond request = runtime (apply handler (requestValue request)) >>= execute host >>= runtime . responseOf
   _ -> throwE (Failure ("invalid runtime host call '" ++ key ++ "'"))
   where
-    taskOutcome = \case
-      Right value -> Right value
-      Left (Failure message) -> Left message
-      Left (Exit status) -> Left ("task exited with status " ++ show status)
-    outcome success = either (\message -> RConstructor (coreConstructor leftConstructorId) [textValue message]) (\value -> RConstructor (coreConstructor rightConstructorId) [success value])
+    rightToMaybe = either (const Nothing) Just
+    outcome success = either (\message -> RConstructor leftConstructorId [textValue message]) (\value -> RConstructor rightConstructorId [success value])
 
 runtime :: (Monad m) => Either String a -> Execution m a
 runtime = either (throwE . Failure) pure
@@ -333,33 +329,33 @@ textValue :: String -> Runtime
 textValue = RLiteral . TextValue
 
 only :: Runtime
-only = RConstructor (coreConstructor onlyConstructorId) []
+only = RConstructor onlyConstructorId []
 
 option :: Maybe Runtime -> Runtime
-option = maybe (RConstructor (coreConstructor noneConstructorId) []) (RConstructor (coreConstructor someConstructorId) . pure)
+option = maybe (RConstructor noneConstructorId []) (RConstructor someConstructorId . pure)
 
 list :: [Runtime] -> Runtime
-list = foldr (\value rest -> RConstructor (coreConstructor consConstructorId) [value, rest]) (RConstructor (coreConstructor emptyConstructorId) [])
+list = foldr (\value rest -> RConstructor consConstructorId [value, rest]) (RConstructor emptyConstructorId [])
 
 listed :: Runtime -> Maybe [Runtime]
 listed = \case
   RConstructor constructor []
-    | constructor == coreConstructor emptyConstructorId -> Just []
+    | constructor == emptyConstructorId -> Just []
   RConstructor constructor [value, rest]
-    | constructor == coreConstructor consConstructorId -> (value :) <$> listed rest
+    | constructor == consConstructorId -> (value :) <$> listed rest
   _ -> Nothing
 
 pair :: Runtime -> Runtime -> Runtime
-pair left right = RConstructor (coreConstructor productConstructorId) [left, right]
+pair left right = RConstructor productConstructorId [left, right]
 
 -- headers cross the boundary as a text table of pairs.
 headerTable :: [(Text.Text, Text.Text)] -> Runtime
-headerTable headers = RConstructor (coreConstructor tableConstructorId) [list [pair (textValue (Text.unpack name)) (textValue (Text.unpack value)) | (name, value) <- headers]]
+headerTable headers = RConstructor tableConstructorId [list [pair (textValue (Text.unpack name)) (textValue (Text.unpack value)) | (name, value) <- headers]]
 
 requestValue :: Web.Request -> Runtime
 requestValue Web.Request {..} =
   RConstructor
-    (coreConstructor requestConstructorId)
+    requestConstructorId
     [ textValue (Text.unpack requestMethod),
       textValue (Text.unpack requestTarget),
       headerTable requestHeaders,
@@ -369,11 +365,11 @@ requestValue Web.Request {..} =
 responseOf :: Runtime -> Either String Web.Response
 responseOf = \case
   RConstructor constructor [natural -> Just status, RConstructor table [rows], text -> Just body]
-    | constructor == coreConstructor responseConstructorId,
-      table == coreConstructor tableConstructorId -> do
+    | constructor == responseConstructorId,
+      table == tableConstructorId -> do
         pairs <- maybe (Left "web response inholdeth a non-string header") pure do
           entries <- listed rows
-          traverse (\case RConstructor product [text -> Just name, text -> Just value] | product == coreConstructor productConstructorId -> Just (Text.pack name, Text.pack value); _ -> Nothing) entries
+          traverse (\case RConstructor product [text -> Just name, text -> Just value] | product == productConstructorId -> Just (Text.pack name, Text.pack value); _ -> Nothing) entries
         unless (all (\(name, value) -> Web.validHeaderName name && Web.validHeaderValue value) pairs) (Left "invalid response header")
         pure (Web.Response status pairs (Text.pack body))
   _ -> Left "web handler returned an invalid response"
@@ -385,12 +381,10 @@ toHostValue = \case
   value -> HostList <$> (listed value >>= traverse toHostValue)
 
 fromHostValue :: HostValue -> Runtime
-fromHostValue = \case
-  HostTruth truth -> RConstructor (coreConstructor (if truth then yeaConstructorId else nayConstructorId)) []
-  HostOption value -> option (fromHostValue <$> value)
-  HostPair left right -> pair (fromHostValue left) (fromHostValue right)
-  HostList values -> list (map fromHostValue values)
-  value -> maybe RErased RLiteral (valueLiteral value)
+fromHostValue value
+  | Just literal <- valueLiteral value = RLiteral literal
+  | Just (constructor, fields) <- hostConstructor value = RConstructor constructor (map fromHostValue fields)
+  | otherwise = RErased
 
 -- this lazy table evaluateth each global at most once. a fixpoint's body
 -- may name its own entry, so a call of it is an effect that unfoldeth the body
@@ -403,17 +397,19 @@ runtimeGlobals globals = table
     table = Lazy.mapWithKey global globals
     global name Definition {definitionBody} = case definitionBody of
       Transparent term -> evaluate table [] term
+      EliminationTarget _ term -> evaluate table [] term
       Fixpoint arity term ->
         let body = evaluate table [] term
          in curried arity \inputs -> pure (REffect (DFast (body >>= \function -> traverse inspected inputs >>= foldM apply function)))
-      EliminationTarget _ term -> evaluate table [] term
       TypeConstructor _ -> pure RErased
       -- number constructors work on literals.
       DataConstructor _ _
         | Just literal <- constructedLiteral name [] -> pure (RLiteral literal)
         | name `elem` [naturalSuccessorId, integerPositiveId, integerNegativeId] ->
-            pure (RFunction \case RLiteral field | Just literal <- constructedLiteral name [field] -> pure (RLiteral literal); RFailure message -> Left message; _ -> Left "a number constructor of a non-literal")
-      DataConstructor owner index -> constructor name owner index
+            pure (RFunction (inspected >=> \case RLiteral field | Just literal <- constructedLiteral name [field] -> pure (RLiteral literal); _ -> Left "a number constructor of a non-literal"))
+      DataConstructor _ _ -> do
+        (parameters, fields) <- maybe (Left "invalid runtime constructor metadata") Right (constructorInfo globals name)
+        curried (parameters + length fields) (pure . RConstructor name . drop parameters)
       Eliminator family -> eliminator name family
       Host key _ | key `elem` Primitive.opaqueTypeFamilyNames ++ literalTypeNames -> pure RErased
       Host "sorry" _ -> pure (RFunction \_ -> pure (RFailure "reached sorry"))
@@ -425,20 +421,11 @@ runtimeGlobals globals = table
             _ -> Left "invalid runtime literal case"
         _ -> Left "invalid runtime literal case"
       Host key _ -> host key
-    constructor name owner index = do
-      (parameters, fields) <- constructorInfo owner index
-      curried (parameters + length fields) (pure . RConstructor name . drop parameters)
-    constructorInfo owner index = case definitionBody <$> Map.lookup owner globals of
-      Just (TypeConstructor InductiveInfo {inductiveParameterCount, inductiveConstructorInfo})
-        | (_, fields) : _ <- drop index inductiveConstructorInfo -> pure (inductiveParameterCount, fields)
-      _ -> Left "invalid runtime constructor metadata"
     -- both evaluators execute the same checked constructor rule. runtime
     -- constructors have already discarded their original uniform parameters.
     eliminator name family = do
-      info@InductiveInfo {..} <- inductiveInfo globals family
-      groupMethods <- inductiveMethods globals info
-      let prefixSize = inductiveParameterCount + length inductiveFamilies + length groupMethods
-          indexCount = length inductiveIndexPlicities
+      (info, prefixSize, total) <- eliminatorCounts globals family
+      let indexCount = total - prefixSize - 1
           induct arguments = do
             let (prefix, rest) = splitAt prefixSize arguments
             scrutinee <- case drop indexCount rest of
@@ -446,16 +433,12 @@ runtimeGlobals globals = table
               _ -> Left "invalid runtime induction arguments"
             case literalView scrutinee of
               RConstructor constructorName values
-                | Just Definition {definitionBody = DataConstructor owner index} <- Map.lookup constructorName globals,
-                  Just row <- if owner == family then Just index else findIndex ((== constructorName) . fst) inductiveConstructorInfo,
-                  row >= 0,
-                  ((selected, fields), rule) : _ <- drop row (zip inductiveConstructorInfo inductiveRules),
-                  selected == constructorName,
+                | Just (fields, rule) <- constructorRule globals family info constructorName,
                   length fields == length values ->
                     evaluate table (reverse (prefix ++ values)) rule
               RFailure message -> Left message
               _ -> Left ("induction " ++ show name ++ " received a non-constructor")
-      curried (prefixSize + indexCount + 1) induct
+      curried total induct
     literalView = \case
       RLiteral literal | Just (constructor, fields) <- literalConstructor literal -> RConstructor constructor (map RLiteral fields)
       value -> value
@@ -495,9 +478,8 @@ evaluate table environment = \case
   RecordType _ -> pure RErased
   Record fields -> pure (RRecord [(name, delayed (evaluate table environment field)) | (name, field) <- fields])
   Project record name ->
-    evaluate table environment record >>= \case
+    evaluate table environment record >>= inspected >>= \case
       RRecord fields | Just value <- lookup name fields -> pure value
-      RFailure message -> Left message
       _ -> Left ("runtime projection of a missing field '" ++ name ++ "'")
   Field index value ->
     evaluate table environment value >>= inspected >>= \case

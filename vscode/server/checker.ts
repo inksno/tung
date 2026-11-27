@@ -152,25 +152,21 @@ class CompilerBridge {
     return Boolean(this.findExecutable());
   }
   check(document: SourceDocument, texts: [string, string][], version = 0) {
-    return this.request(
-      "check",
-      document.text,
+    return this.request("check", {
+      source: document.text,
       texts,
-      "",
       version,
-      documentPath(document.uri),
-    );
+      path: toFilePath(document.uri),
+    });
   }
   names(document: SourceDocument, texts: [string, string][], version = 0) {
     return mapResult(
-      this.request(
-        "names",
-        document.text,
+      this.request("names", {
+        source: document.text,
         texts,
-        "",
         version,
-        documentPath(document.uri),
-      ),
+        path: toFilePath(document.uri),
+      }),
       (result): SourceNames | undefined =>
         result.kind === "names" ? result : undefined,
     );
@@ -181,14 +177,13 @@ class CompilerBridge {
     name: string,
     version = 0,
   ) {
-    return this.request(
-      "type",
-      document.text,
+    return this.request("type", {
+      source: document.text,
       texts,
       name,
       version,
-      documentPath(document.uri),
-    );
+      path: toFilePath(document.uri),
+    });
   }
   proof(
     document: SourceDocument,
@@ -197,37 +192,44 @@ class CompilerBridge {
     version = 0,
     allowedAxioms?: string[],
   ) {
-    return this.request(
-      "proof",
-      document.text,
+    return this.request("proof", {
+      source: document.text,
       texts,
       name,
       version,
-      documentPath(document.uri),
+      path: toFilePath(document.uri),
       allowedAxioms,
-    );
+    });
   }
   format(source: string, version = 0) {
-    return mapResult(
-      this.request("format", source, [], "", version),
-      (result) => (result.kind === "format" ? result.source : undefined),
+    return mapResult(this.request("format", { source, version }), (result) =>
+      result.kind === "format" ? result.source : undefined,
     );
   }
   highlight(source: string, version = 0) {
     return mapResult(
-      this.request("highlight", source, [], "", version),
+      this.request("highlight", { source, version }),
       (result): SourceSyntax | undefined =>
         result.kind === "highlight" ? result : undefined,
     );
   }
   request<Command extends CompilerCommand>(
     command: Command,
-    source: string,
-    texts: [string, string][],
-    name: string,
-    version: number,
-    path?: string,
-    allowedAxioms?: string[],
+    {
+      source = "",
+      texts = [],
+      name = "",
+      version = 0,
+      path: filePath,
+      allowedAxioms,
+    }: {
+      source?: string;
+      texts?: [string, string][];
+      name?: string;
+      version?: number;
+      path?: string;
+      allowedAxioms?: string[];
+    } = {},
   ): Running<ResultOf<Command>> {
     const executable = this.findExecutable();
     if (!executable) {
@@ -256,7 +258,7 @@ class CompilerBridge {
         name,
         source,
         texts,
-        path,
+        filePath,
         allowedAxioms,
       ),
     );
@@ -452,8 +454,9 @@ const findFile = (root: string, predicate: (file: string) => boolean) => {
 };
 const isObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
-const isStrings = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === "string");
+const isString = (value: unknown): value is string => typeof value === "string";
+const isList = (value: unknown, check: (item: unknown) => boolean) =>
+  Array.isArray(value) && value.every(check);
 const isRange = (start: unknown, end: unknown) =>
   Number.isSafeInteger(start) &&
   Number.isSafeInteger(end) &&
@@ -462,109 +465,94 @@ const isRange = (start: unknown, end: unknown) =>
 const isDiagnostic = (value: unknown): value is CompilerDiagnostic =>
   isObject(value) &&
   ["parse", "type", "goal"].includes(value.kind as string) &&
-  (value.path === undefined || typeof value.path === "string") &&
+  (value.path === undefined || isString(value.path)) &&
   isRange(value.start, value.end) &&
-  typeof value.message === "string";
+  isString(value.message);
 const isRole = (value: unknown): value is SourceRole =>
   Array.isArray(value) &&
   value.length === 4 &&
   isRange(value[0], value[1]) &&
-  typeof value[2] === "string" &&
-  isStrings(value[3]);
+  isString(value[2]) &&
+  isList(value[3], isString);
 const isProofDependency = (value: unknown): value is ProofDependency =>
   isObject(value) &&
   isObject(value.symbol) &&
-  typeof value.symbol.module === "string" &&
-  typeof value.symbol.name === "string" &&
-  typeof value.name === "string" &&
-  typeof value.type === "string" &&
+  isString(value.symbol.module) &&
+  isString(value.symbol.name) &&
+  isString(value.name) &&
+  isString(value.type) &&
   ["sorry", "axiom", "host"].includes(value.kind as string) &&
-  (value.kind === "host"
-    ? typeof value.host === "string"
-    : value.host === undefined);
+  (value.kind === "host" ? isString(value.host) : value.host === undefined);
 const isResult = (value: unknown): value is CompilerResult => {
   if (!isObject(value)) return false;
   switch (value.kind) {
     case "check":
-      return (
-        Array.isArray(value.diagnostics) &&
-        value.diagnostics.every(isDiagnostic)
-      );
+      return isList(value.diagnostics, isDiagnostic);
     case "type":
-      return typeof value.type === "string";
+      return isString(value.type);
     case "proof":
       return (
         isObject(value.audit) &&
-        typeof value.audit.name === "string" &&
-        typeof value.audit.type === "string" &&
-        Array.isArray(value.audit.dependencies) &&
-        value.audit.dependencies.every(isProofDependency) &&
+        isString(value.audit.name) &&
+        isString(value.audit.type) &&
+        isList(value.audit.dependencies, isProofDependency) &&
         typeof value.verified === "boolean" &&
-        typeof value.message === "string" &&
-        typeof value.report === "string"
+        isString(value.message) &&
+        isString(value.report)
       );
     case "format":
-      return typeof value.source === "string";
+      return isString(value.source);
     case "highlight":
       return (
-        Array.isArray(value.roles) &&
-        value.roles.every(isRole) &&
-        Array.isArray(value.tokens) &&
-        value.tokens.every(
-          (token) =>
-            Array.isArray(token) &&
-            isRange(token[0], token[1]) &&
-            typeof token[2] === "string",
+        isList(value.roles, isRole) &&
+        isList(
+          value.tokens,
+          (t) => Array.isArray(t) && isRange(t[0], t[1]) && isString(t[2]),
         ) &&
-        Array.isArray(value.declarations) &&
-        value.declarations.every(
-          (declaration) =>
-            isObject(declaration) &&
-            typeof declaration.kind === "string" &&
-            isRange(declaration.start, declaration.end) &&
-            Number.isSafeInteger(declaration.headerEnd) &&
-            typeof declaration.shown === "boolean",
+        isList(
+          value.declarations,
+          (d) =>
+            isObject(d) &&
+            isString(d.kind) &&
+            isRange(d.start, d.end) &&
+            Number.isSafeInteger(d.headerEnd) &&
+            typeof d.shown === "boolean",
         ) &&
-        Array.isArray(value.imports) &&
-        value.imports.every(
-          (entry) =>
-            isObject(entry) &&
-            typeof entry.path === "string" &&
-            isRange(entry.start, entry.end),
+        isList(
+          value.imports,
+          (i) => isObject(i) && isString(i.path) && isRange(i.start, i.end),
         ) &&
-        Array.isArray(value.scopes) &&
-        value.scopes.every(
-          (row) =>
-            Array.isArray(row) &&
-            row.length === 4 &&
-            row.every(Number.isSafeInteger),
+        isList(
+          value.scopes,
+          (r) =>
+            Array.isArray(r) && r.length === 4 && r.every(Number.isSafeInteger),
         )
       );
     case "names":
       return (
         isObject(value.files) &&
-        Object.values(value.files).every((file) => typeof file === "string") &&
-        Array.isArray(value.resolved) &&
-        value.resolved.every(
-          (entry) =>
-            Array.isArray(entry) &&
-            isRange(entry[0], entry[1]) &&
-            typeof entry[2] === "string" &&
-            typeof entry[3] === "string" &&
-            typeof entry[4] === "boolean",
+        Object.values(value.files).every(isString) &&
+        isList(
+          value.resolved,
+          (e) =>
+            Array.isArray(e) &&
+            isRange(e[0], e[1]) &&
+            isString(e[2]) &&
+            isString(e[3]) &&
+            typeof e[4] === "boolean",
         ) &&
-        Array.isArray(value.visible) &&
-        value.visible.every(
-          (entry) =>
-            Array.isArray(entry) &&
-            typeof entry[0] === "string" &&
-            typeof entry[1] === "string" &&
-            typeof entry[2] === "string" &&
-            typeof entry[3] === "boolean",
+        isList(
+          value.visible,
+          (e) =>
+            Array.isArray(e) &&
+            isString(e[0]) &&
+            isString(e[1]) &&
+            isString(e[2]) &&
+            typeof e[3] === "boolean",
         )
       );
     case "error":
-      return typeof value.message === "string";
+      return isString(value.message);
     default:
       return false;
   }
@@ -576,12 +564,10 @@ const isCompilerResponse = (value: unknown): value is CompilerResponse =>
   (value.id as number) > 0 &&
   Number.isSafeInteger(value.version) &&
   isResult(value.result);
-// a file document nameth its path, so the session can reuse the project's
-// interface cache.
-const documentPath = (uri: string | undefined) => {
-  if (!uri?.startsWith("file:")) return undefined;
+// a file uri's filesystem path, or undefined for non-file uris.
+const toFilePath = (uri: string | null | undefined) => {
   try {
-    return fileURLToPath(uri);
+    return uri?.startsWith("file:") ? fileURLToPath(uri) : undefined;
   } catch {
     return undefined;
   }
@@ -592,9 +578,9 @@ const sessionRequest = (
   id: number,
   version: number,
   command: CompilerCommand,
-  name: string,
-  source: string,
-  texts: [string, string][],
+  name = "",
+  source = "",
+  texts: [string, string][] = [],
   path?: string,
   allowedAxioms?: string[],
 ) =>
@@ -609,7 +595,7 @@ const sessionRequest = (
     ...(path === undefined ? {} : { path }),
     ...(allowedAxioms === undefined ? {} : { allowedAxioms }),
   }) + "\n";
-export { CompilerBridge, emptyNames, emptySyntax, sessionRequest };
+export { CompilerBridge, emptyNames, emptySyntax, sessionRequest, toFilePath };
 export type {
   CompilerDiagnostic,
   CompilerResult,

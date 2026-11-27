@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | a bounded, one-request-per-connection http/1.1 transport.
 module Tung.Web
@@ -40,7 +41,7 @@ serve port respond = Socket.withSocketsDo (bracket (openSocket port) Socket.clos
   where
     loop listener = do
       (connection, _) <- Socket.accept listener
-      outcome <- tryIOException (handleConnection respond connection `finally` Socket.close connection)
+      outcome <- try @IOException (handleConnection respond connection `finally` Socket.close connection)
       case outcome of
         Left _ -> loop listener
         Right Nothing -> loop listener
@@ -74,15 +75,15 @@ readRequest connection = runExceptT do
   pure Request {requestMethod = method, requestTarget = target, requestHeaders = headers, requestBody = bodyText}
 
 receiveHead :: Socket.Socket -> ByteString.ByteString -> IO (Either String (ByteString.ByteString, ByteString.ByteString))
-receiveHead connection buffered
-  | ByteString.length buffered > headLimit = pure (Left "http request headers are too large")
-  | otherwise = case ByteString.breakSubstring headEnd buffered of
-      (headBytes, rest)
-        | not (ByteString.null rest) ->
-            if ByteString.length headBytes > headLimit
-              then pure (Left "http request headers are too large")
-              else pure (Right (headBytes, ByteString.drop (ByteString.length headEnd) rest))
-      _ -> do
+receiveHead connection buffered = case ByteString.breakSubstring headEnd buffered of
+  (headBytes, rest)
+    | not (ByteString.null rest) ->
+        if ByteString.length headBytes > headLimit
+          then pure (Left "http request headers are too large")
+          else pure (Right (headBytes, ByteString.drop (ByteString.length headEnd) rest))
+  _
+    | ByteString.length buffered > headLimit -> pure (Left "http request headers are too large")
+    | otherwise -> do
         chunk <- SocketBytes.recv connection 4096
         if ByteString.null chunk
           then pure (Left "http request ended before its headers")
@@ -215,6 +216,3 @@ headEnd = "\r\n\r\n"
 headLimit, bodyLimit :: Int
 headLimit = 64 * 1024
 bodyLimit = 8 * 1024 * 1024
-
-tryIOException :: IO a -> IO (Either IOException a)
-tryIOException = try

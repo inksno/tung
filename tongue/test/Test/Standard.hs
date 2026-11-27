@@ -7,9 +7,8 @@ import Data.List (intercalate, isPrefixOf, nub, sort)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, listToMaybe)
 import Data.Set qualified as Set
-import System.Directory (doesDirectoryExist, listDirectory)
-import System.FilePath (takeBaseName, takeDirectory, takeExtension, (</>))
-import Test.Harness (Test, expectEq)
+import System.FilePath (takeBaseName, takeDirectory)
+import Test.Harness (Test, expectEq, filesWithExtension, typeErrWith, typeOkWith)
 import Test.Harness qualified as Harness
 import Test.QuickCheck qualified as QuickCheck
 import Test.Support (Library, accepts, compileAs, compileWith, eraseLevels, libraryModule, loadLibrary, normalisesAll, normalisesTo, rejectContaining, sameNormalIn)
@@ -561,23 +560,13 @@ registryCase :: [(FilePath, String)] -> IO Test
 registryCase registeredFiles = case lookup "often.tung" [(name, path) | (path, name) <- registeredFiles] of
   Nothing -> pure (pure (Just "the declared library lacks often.tung"))
   Just groundPath -> do
-    files <- discover (takeDirectory groundPath)
+    files <- filesWithExtension ".tung" (takeDirectory groundPath)
     let registered = sort (nub (map fst registeredFiles))
-        actual = sort (filter ((== ".tung") . takeExtension) files)
+        actual = sort files
     pure . pure $
       if registered == actual
         then Nothing
         else Just ("library registry differs from source tree: " ++ intercalate ", " (registered `symmetricDifference` actual))
-
-discover :: FilePath -> IO [FilePath]
-discover directory = do
-  entries <- listDirectory directory
-  concat <$> traverse visit entries
-  where
-    visit entry = do
-      let path = directory </> entry
-      isDirectory <- doesDirectoryExist path
-      if isDirectory then discover path else pure [path]
 
 symmetricDifference :: (Eq a) => [a] -> [a] -> [a]
 symmetricDifference left right = filter (`notElem` right) left ++ filter (`notElem` left) right
@@ -595,27 +584,20 @@ noUmbrellaDependencyCase files = listToMaybe . catMaybes <$> traverse checkModul
           | otherwise -> Nothing
 
 groundEffectExportsCase :: Map.Map String String -> Test
-groundEffectExportsCase imports =
-  pure $ case Harness.checkSource False source imports of
-    "type ok" -> Nothing
-    actual -> Just ("ground effect exports: " ++ actual)
-  where
-    source =
-      "bring often.tung "
+groundEffectExportsCase =
+  typeOkWith
+    "ground effect exports"
+    ( "bring often.tung "
         ++ "let echo:𝟙 effect ≔ read bind { _ ^ >{then, 'a' write_line, random, 0 sleep, only pure} } "
         ++ "let task:(ℤ task) effect ≔ (+1 pure) fork"
+    )
 
 systemExplicitCase :: Map.Map String String -> Test
-systemExplicitCase imports =
-  pure $ case Harness.checkSource False "bring often.tung let args ≔ arguments" imports of
-    actual | "type error:" `isPrefixOf` actual -> Nothing
-    actual -> Just ("ground unexpectedly exports system effects: " ++ actual)
+systemExplicitCase = typeErrWith "ground doth not export system effects" "bring often.tung let args ≔ arguments"
 
 runnerEffectsCase :: Map.Map String String -> Test
 runnerEffectsCase imports =
-  pure $ case Harness.checkSource True source imports of
-    "type ok" -> Nothing
-    actual -> Just ("runner effects: " ++ actual)
+  expectEq "runner effects" "type ok" (Harness.checkSource True source imports)
   where
     source =
       "bring often.tung bring effect/clock.tung bring effect/process.tung bring effect/system.tung bring web/server.tung bring type/list.tung bring type/optional.tung "

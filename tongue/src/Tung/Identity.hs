@@ -11,17 +11,24 @@ module Tung.Identity
     inducedFamily,
     modelSymbol,
     modelledHost,
+    importAlias,
+    importNamespace,
+    lastQualifiedSegment,
   )
 where
 
 import Data.Bits (xor)
 import Data.Char (ord)
+import Data.List (stripPrefix)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (fromMaybe)
 import GHC.Exts (isTrue#, reallyUnsafePtrEquality#)
+import GHC.Generics (Generic)
+import System.FilePath (stripExtension, takeFileName)
 
 -- primitive definitions belong to no source file.
 data ModuleId = RootModule | SourceModule FilePath | PrimitiveModule
-  deriving stock (Eq, Ord, Show)
+  deriving stock (Eq, Ord, Show, Generic)
 
 -- an identity carrieth a hash of its name, computed once when it is built.
 -- global lookups compare identities constantly; equal hashes are rare, so
@@ -82,9 +89,7 @@ inductionSymbol :: SymbolId -> SymbolId
 inductionSymbol family = family {symbolName = inductionPrefix ++ symbolName family}
 
 inducedFamily :: SymbolId -> Maybe SymbolId
-inducedFamily symbol = case splitAt (length inductionPrefix) (symbolName symbol) of
-  (prefix, name) | prefix == inductionPrefix, not (null name) -> Just symbol {symbolName = name}
-  _ -> Nothing
+inducedFamily = stripSymbolPrefix inductionPrefix
 
 -- the structural model of a host binding. it is the same function, so goals
 -- print it under the binding's name; the space keepeth it out of source.
@@ -92,8 +97,11 @@ modelSymbol :: SymbolId -> SymbolId
 modelSymbol host = host {symbolName = modelPrefix ++ symbolName host}
 
 modelledHost :: SymbolId -> Maybe SymbolId
-modelledHost symbol = case splitAt (length modelPrefix) (symbolName symbol) of
-  (prefix, name) | prefix == modelPrefix, not (null name) -> Just symbol {symbolName = name}
+modelledHost = stripSymbolPrefix modelPrefix
+
+stripSymbolPrefix :: String -> SymbolId -> Maybe SymbolId
+stripSymbolPrefix prefix symbol = case stripPrefix prefix (symbolName symbol) of
+  Just name@(_ : _) -> Just symbol {symbolName = name}
   _ -> Nothing
 
 modelPrefix :: String
@@ -101,3 +109,14 @@ modelPrefix = "model "
 
 inductionPrefix :: String
 inductionPrefix = "unbuild "
+
+importNamespace :: String -> String
+importNamespace path = fromMaybe path (stripExtension ".tung" path)
+
+importAlias :: String -> Maybe String -> String
+importAlias path = fromMaybe (takeWhile (/= '.') (takeFileName path))
+
+lastQualifiedSegment :: String -> String
+lastQualifiedSegment name = case break (== '~') (reverse name) of
+  (member, '~' : namespace) | not (null namespace), not (null member) -> reverse member
+  _ -> name

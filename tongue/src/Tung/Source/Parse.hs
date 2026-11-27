@@ -128,8 +128,8 @@ data Recovery = Recovery
 recover :: String -> Recovery
 recover source = walk tokens
   where
-    lexed = located source
-    tokens = fromRight (map locatedToken (lexLocatedPrefix source)) lexed
+    lexed = lexTokensDetailed source
+    tokens = fromRight (lexTokenPrefix source) lexed
     boundary = recoveryHead source
     walk [] = Recovery [] Nothing [] Seq.empty
     walk input@(TYield : _) = case marked DeclarationNode yielded input of
@@ -167,10 +167,11 @@ sourceTree = (\(tree, _, _) -> tree) . sourceSyntax
 sourceSyntax :: String -> (Tree, [SourceRole], [(SourceSpan, SourceSpan)])
 sourceSyntax source = (concreteTree (lexPieces source) [(kind, span) | MarkNode kind span <- marks], lexical ++ [role | MarkRole role <- marks], [(binder, scope) | MarkScope binder scope <- marks])
   where
-    marks = toList case program (map locatedToken (lexLocatedPrefix source)) of
+    prefix = lexTokenPrefix source
+    marks = toList case program prefix of
       Result (Right _) found -> found
       Result (Left _) _ -> recoveredMarks (recover source)
-    lexical = [SourceRole span "keyword" [] | LocatedToken span token <- lexLocatedPrefix source, token `elem` [TAt, TKindStar]]
+    lexical = [SourceRole span "keyword" [] | token <- prefix, token `elem` [TAt, TKindStar], Just span <- [tokenSpan token]]
 
 program :: [Token] -> Result ([(Maybe SourceSpan, Declaration)], Maybe Expression)
 program tokens = do
@@ -180,10 +181,10 @@ program tokens = do
     _ -> (found, Nothing) <$ whole (pure . ((),)) rest
 
 parseExpression :: String -> Either String Expression
-parseExpression source = first failureMessage (located source >>= resultEither . whole expression)
+parseExpression source = first failureMessage (lexTokensDetailed source >>= resultEither . whole expression)
 
 located :: String -> Either SourceFailure [Token]
-located = fmap (map locatedToken) . lexLocatedTokensDetailed
+located = lexTokensDetailed
 
 whole :: Parser a -> [Token] -> Result a
 whole parser tokens = do

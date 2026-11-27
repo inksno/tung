@@ -1,13 +1,10 @@
 -- recursion selection useth checked bindings, including aliases and shadowing.
 module Test.Recursion (group) where
 
-import Control.Monad (forM_)
 import Data.Map.Strict qualified as Map
-import Test.Harness (Test, expectEq)
-import Test.Harness qualified as Harness
+import Test.Harness (Test, evalOkWith)
 import Test.Support
-import Tung.Core (validate)
-import Tung.Source (SourceProgram, sourceDefinitions, sourceEnvironment)
+import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
@@ -21,21 +18,15 @@ group = do
 -- library measure recursion retaineth checked decrease proofs and dependent results.
 wellFoundedTests :: Library -> String -> [Test]
 wellFoundedTests library example =
-  expectEq
+  normalisesAll
     "measure recursion computeth for direct, computed and rebuilt inputs"
-    (Right (replicate 5 True))
-    ( do
-        program <- compile example
-        forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-        traverse
-          (uncurry (sameNormalIn program))
-          [ ("three count", "three"),
-            ("three add (zero after)", "three after"),
-            ("three shifted", "three"),
-            ("(three pack) unpack_count", "three"),
-            ("(three pack) selfsame", "(reflect:(three pack) = (three pack))")
-          ]
-    )
+    (compile example >>= validateDefinitions)
+    [ ("three count", "three"),
+      ("three add (zero after)", "three after"),
+      ("three shifted", "three"),
+      ("(three pack) unpack_count", "three"),
+      ("(three pack) selfsame", "(reflect:(three pack) = (three pack))")
+    ]
     : [ rejectContaining label "cannot unify" (compile (example ++ source))
       | (label, source) <-
           [ ("a callback cannot recurse at the same measure", "let bad:[n:unary, unary] ≔ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ (m after) recur step }} n"),
@@ -48,17 +39,11 @@ wellFoundedTests library example =
 -- the library's well-founded `under` on `ℕ` serveth numeric and size measures.
 boundedTests :: Library -> [Test]
 boundedTests library =
-  [ expectEq
+  [ normalisesAll
       "under measures count down by two and over list manyhood"
-      (Right [True, True])
-      ( do
-          program <- compile ""
-          traverse (uncurry (sameNormalIn program)) [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")]
-      ),
-    ( do
-        actual <- Harness.evaluateSource (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty
-        expectEq "the runner computeth library measure recursion" "eval ok: 6" actual
-    ),
+      (compile "")
+      [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
+    evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
     rejectContaining "a number is not under itself" "cannot unify" (compile "let bad: [n: ℕ, n under n] ≔ n under_next"),
     rejectContaining "a list is not under its own manyhood" "cannot unify" (compile "let bad: [x: ℕ, l: ℕ list, ((x ‥ l) manyhood) under ((x ‥ l) manyhood)] ≔ x ‥_manyhood_under l")
   ]
@@ -90,28 +75,19 @@ boundedTests library =
 
 functionRecursionTests :: Library -> String -> [Test]
 functionRecursionTests library example =
-  expectEq
+  normalisesAll
     "function descendants and partial recursive calls retain checked induction evidence"
-    (Right (replicate 8 True))
-    ( do
-        program <- compileFunctions example
-        forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-        traverse
-          (uncurry (sameNormalIn program))
-          [ ("sample depth", "2"),
-            ("sample deep_accumulate 4", "6"),
-            ("3 accumulate 4", "7"),
-            ("leaf depth", "1"),
-            ("sample proof", "(reflect:sample = sample)"),
-            ("fan_sample fan_depth", "2"),
-            ("rose_sample height", "2"),
-            ("2 retain reflect", "0")
-          ]
-    )
-    : ( do
-          actual <- Harness.evaluateSource (example ++ "yield sample deep_accumulate 4") Map.empty
-          expectEq "the runner computeth pointwise descendant records" "eval ok: 6" actual
-      )
+    (compileFunctions example >>= validateDefinitions)
+    [ ("sample depth", "2"),
+      ("sample deep_accumulate 4", "6"),
+      ("3 accumulate 4", "7"),
+      ("leaf depth", "1"),
+      ("sample proof", "(reflect:sample = sample)"),
+      ("fan_sample fan_depth", "2"),
+      ("rose_sample height", "2"),
+      ("2 retain reflect", "0")
+    ]
+    : evalOkWith "the runner computeth pointwise descendant records" (example ++ "yield sample deep_accumulate 4") Map.empty "eval ok: 6"
     : [ reject label (compileFunctions (example ++ source))
       | (label, source) <-
           [ ("an unrelated function cannot supply descendant evidence", "let bad:[x:tree, other:[ℕ,tree], ℕ] ≔ match x {tip ^ 0, _ node children ^ (0 other) bad other}"),
@@ -128,26 +104,17 @@ functionRecursionTests library example =
 
 indexRecursionTests :: Library -> String -> [Test]
 indexRecursionTests library example =
-  expectEq
+  normalisesAll
     "constructor-index recursion retaineth fixed domains, dependent results, and quantified inputs"
-    (Right (replicate 6 True))
-    ( do
-        program <- compileIndex (example ++ vectorSource ++ nonemptyDefinitions)
-        forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-        traverse
-          (uncurry (sameNormalIn program))
-          [ (grown ++ " depth", "2"),
-            (grown ++ " copy", "(reflect:" ++ grown ++ " = " ++ grown ++ ")"),
-            (grown ++ " accumulate 3", "5"),
-            ("0 shifted " ++ grown, "2"),
-            (vectorPair ++ " unempty_length", "2"),
-            (vectorPair ++ " unempty_copy", vectorPair)
-          ]
-    )
-    : ( do
-          actual <- Harness.evaluateSource (example ++ "yield " ++ grown ++ " accumulate 3") Map.empty
-          expectEq "the runner computeth recursive hypotheses at constructor indices" "eval ok: 5" actual
-      )
+    (compileIndex (example ++ vectorSource ++ nonemptyDefinitions) >>= validateDefinitions)
+    [ (grown ++ " depth", "2"),
+      (grown ++ " copy", "(reflect:" ++ grown ++ " = " ++ grown ++ ")"),
+      (grown ++ " accumulate 3", "5"),
+      ("0 shifted " ++ grown, "2"),
+      (vectorPair ++ " unempty_length", "2"),
+      (vectorPair ++ " unempty_copy", vectorPair)
+    ]
+    : evalOkWith "the runner computeth recursive hypotheses at constructor indices" (example ++ "yield " ++ grown ++ " accumulate 3") Map.empty "eval ok: 5"
     : [ reject label (compileIndex (example ++ source))
       | (label, source) <-
           [ ("a recursive call must pass the child's matching index leaf", "let bad:[k:ℕ, x:(k next) tag, ℕ] ≔ match x { one_case ^ 0, child grow ^ 1 bad child }"),
@@ -180,28 +147,19 @@ indexRecursionTests library example =
 
 indexMemoTests :: String -> [Test]
 indexMemoTests example =
-  expectEq
+  normalisesAll
     "indexed descendant records retain indices, dependent results, and joint targets"
-    (Right (replicate 8 True))
-    ( do
-        program <- compileMemo (example ++ aliases ++ nested ++ mutual)
-        forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-        traverse
-          (uncurry (sameNormalIn program))
-          [ (chain3 ++ " depth", "3"),
-            (chain3 ++ " copy", chain3),
-            (chain3 ++ " named_depth", "3"),
-            ("3 accumulate " ++ chain3 ++ " 4", "7"),
-            ("((((stop up) down) up) down) laps", "2"),
-            ("0 turns (((stop up) down) up)", "1"),
-            ("((leaf cons nil) node) height", "1"),
-            ("(0 to_one 2 (2 to_two @0 initial)) count", "1")
-          ]
-    )
-    : ( do
-          actual <- Harness.evaluateSource (example ++ "yield 3 accumulate " ++ chain3 ++ " 4") Map.empty
-          expectEq "the runner computeth indexed descendant records" "eval ok: 7" actual
-      )
+    (compileMemo (example ++ aliases ++ nested ++ mutual) >>= validateDefinitions)
+    [ (chain3 ++ " depth", "3"),
+      (chain3 ++ " copy", chain3),
+      (chain3 ++ " named_depth", "3"),
+      ("3 accumulate " ++ chain3 ++ " 4", "7"),
+      ("((((stop up) down) up) down) laps", "2"),
+      ("0 turns (((stop up) down) up)", "1"),
+      ("((leaf cons nil) node) height", "1"),
+      ("(0 to_one 2 (2 to_two @0 initial)) count", "1")
+    ]
+    : evalOkWith "the runner computeth indexed descendant records" (example ++ "yield 3 accumulate " ++ chain3 ++ " 4") Map.empty "eval ok: 7"
     : [ reject label (compileMemo (example ++ source))
       | (label, source) <-
           [ ("a constructor-shaped memo call must pass the matching leaf", "let bad:[k:ℕ,x:(k next) cycle,ℕ] ≔ match x {stop up ^ 0,(child down) up ^ 1 bad child}"),
@@ -252,9 +210,7 @@ indexMemoTests example =
 
 positiveTests :: [Test]
 positiveTests =
-  [ expectEq label (Right True) do
-      program <- compile source
-      sameNormalIn program actual expected
+  [ normalisesTo label (compile source) actual expected
   | (label, source, actual, expected) <-
       [ ( "the input the first row matcheth is split first",
           "let sub:[nat, nat, nat] ≔ {m, zero ^ m, zero, _ next ^ zero, j next, k next ^ j sub k} ",

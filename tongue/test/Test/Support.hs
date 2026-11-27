@@ -3,8 +3,10 @@ module Test.Support
   ( level,
     sort,
     reject,
+    rejectAll,
     rejectContaining,
     accepts,
+    validateDefinitions,
     normalisesTo,
     normalisesAll,
     eraseLevels,
@@ -27,6 +29,7 @@ where
 
 import Control.Monad.Trans.State.Strict (State, gets, modify', runState, state)
 import Data.Either (isLeft)
+import Data.Foldable (traverse_)
 import Data.Functor.Identity (Identity (..))
 import Data.List (isInfixOf)
 import Data.Map.Strict qualified as Map
@@ -36,7 +39,7 @@ import Test.Compile (checkStandardModule, compileProject, compileProjectWith, co
 import Test.Harness (Test, expect, expectEq)
 import Tung.Core
 import Tung.Run (HostIO (..), Request, Response, Runtime, runMain)
-import Tung.Source (SourceProgram, normaliseSourceExpression)
+import Tung.Source (SourceProgram, normaliseSourceExpression, sourceDefinitions, sourceEnvironment)
 
 level :: Int -> Level
 level n = iterate LSucc LZero !! n
@@ -47,14 +50,21 @@ sort = Sort . level
 reject :: String -> Either String a -> Test
 reject label = expect label . isLeft
 
-rejectContaining :: String -> String -> Either String a -> Test
-rejectContaining label expected result = expect (label ++ ": " ++ message) (isLeft result && expected `isInfixOf` message)
+rejectAll :: String -> [String] -> Either String a -> Test
+rejectAll label fragments result = expect (label ++ ": " ++ message) (isLeft result && all (`isInfixOf` message) fragments)
   where
     message = either id (const "unexpected acceptance") result
+
+rejectContaining :: String -> String -> Either String a -> Test
+rejectContaining label expected = rejectAll label [expected]
 
 -- a source that checketh, whatever it yieldeth.
 accepts :: String -> Either String a -> Test
 accepts label result = expectEq label (Right ()) (() <$ result)
+
+-- recheck every source definition in a compiled program with the kernel.
+validateDefinitions :: SourceProgram -> Either String SourceProgram
+validateDefinitions program = program <$ traverse_ (validate (sourceEnvironment program) . snd) (sourceDefinitions program)
 
 -- in a checked program, an expression normaliseth to another.
 normalisesTo :: String -> Either String SourceProgram -> String -> String -> Test

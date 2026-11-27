@@ -72,10 +72,11 @@ tests library example =
       extended "type by_manyhood: [ℤ, *] { by_manyhood_of: [n: ℤ, n by_manyhood] } let bad ≔ (+1 by_manyhood_of).n ",
     rejectContaining "an accessor's hidden name cannot be written" "hath no field 'name'" $
       extended "let bad ≔ someone wight.name ",
-    expectEq "an importer projecteth a shown type's fields" (Right True) do
-      let shown = withModules [("people.tung", "show type wight: * { wight_of: [name: string, eld: ℤ, wight] } ")] library
-      program <- compileWith shown "importer.tung" "bring people.tung let someone: wight ≔ 'tung' wight_of +1 let name: string ≔ someone.name "
-      sameNormalIn program "name" "'tung'",
+    normalisesTo
+      "an importer projecteth a shown type's fields"
+      (compileWith (withModules [("people.tung", "show type wight: * { wight_of: [name: string, eld: ℤ, wight] } ")] library) "importer.tung" "bring people.tung let someone: wight ≔ 'tung' wight_of +1 let name: string ≔ someone.name ")
+      "name"
+      "'tung'",
     expectEq "the runner projecteth fields" (Right (Right 0, "tung")) $
       compileWith library "dependent_fields.tung" (example ++ "bring type/one.tung let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ someone.name write ")
         >>= (`runSimulated` [])
@@ -83,10 +84,5 @@ tests library example =
   where
     extended = compiled . (example ++)
     compiled source = compileWith library "dependent_fields.tung" ("bring is.tung " ++ source)
-    computes label expression expected = expectEq label (Right True) do
-      program <- compiled example
-      sameNormalIn program expression expected
-
-    computesSource label source expressions = expectEq label (Right (replicate (length expressions) True)) do
-      program <- compiled source
-      traverse (uncurry (sameNormalIn program)) expressions
+    computes label = normalisesTo label (compiled example)
+    computesSource label source = normalisesAll label (compiled source)

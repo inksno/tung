@@ -78,54 +78,54 @@ the library's modules form layers. a module importeth only from its own
 layer or an earlier one, and the `layering` test group refuseth a module
 without a layer:
 
-| layer       | modules                                                                                                                                        |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| foundations | `Tung.Token`, `Tung.Concrete`, `Tung.Identity`, `Tung.Name`, `Tung.Primitive`, `Tung.Web`                                                      |
-| core        | `Tung.Core` and `Tung.Core.*`: core terms, normalisation, universes, inductive families, and kernel checking                                   |
-| source      | `Tung.Source` and `Tung.Source.*`: parsing, elaboration, instance search, patterns, modules, and interfaces                                    |
-| runner      | `Tung.Run`: erased evaluation and effect execution                                                                                             |
-| clients     | `Tung`, `Tung.Format` and `Tung.Format.*`, `Tung.Highlight`, `Tung.Project`, `Tung.Library`, `Tung.Diagnostic`, `Tung.Editor`, `Tung.Metadata` |
+| layer       | modules                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| foundations | `Tung.Token`, `Tung.Concrete`, `Tung.Identity`, `Tung.Primitive`, `Tung.Web`                                                  |
+| core        | `Tung.Core` and `Tung.Core.*`: core terms, normalisation, universes, inductive families, and kernel checking                  |
+| source      | `Tung.Source` and `Tung.Source.*`: parsing, elaboration, instance search, patterns, modules, and interfaces                   |
+| runner      | `Tung.Run`: erased evaluation and effect execution                                                                            |
+| clients     | `Tung`, `Tung.Format` and `Tung.Format.*`, `Tung.Highlight`, `Tung.Project`, `Tung.Library`, `Tung.Diagnostic`, `Tung.Editor` |
 
-| module                         | responsibility                                                                                      |
-| ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `Tung.Token`                   | lexical syntax, lossless pieces, and utf-16 source locations                                        |
-| `Tung.Concrete`                | the lossless concrete syntax tree from pieces and parser marks                                      |
-| `Tung.Primitive`               | one host catalogue, nominal constructor identities, and pure operations                             |
-| `Tung.Core.Syntax`             | core terms, binder-aware traversals, product telescopes, and application spines                     |
-| `Tung.Core.Check`              | independent kernel checking and checked environments                                                |
-| `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                     |
-| `Tung.Core.Normalise`          | glued normalisation by evaluation, conversion and display quotation                                 |
-| `Tung.Core.Universe`           | universe constraints and exact entailment                                                           |
-| `Tung.Core.Render`             | source-style core rendering, with visible aliases for diagnostics                                   |
-| `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                           |
-| `Tung.Core.Literal`            | literal types and host value conversion                                                             |
-| `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                   |
-| `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                    |
-| `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals  |
-| `Tung.Source.Environment`      | checked module state, checking references, name visibility, exports, and class registries           |
-| `Tung.Source.Proof`            | dependency closure, assumption auditing, and axiom policy checking                                  |
-| `Tung.Source.Render`           | type-directed field names in source types, goals, and proof audits                                  |
-| `Tung.Source.Module`           | import graphs, namespaces, and declaration scheduling                                               |
-| `Tung.Source.Cache`            | checked module interfaces on disk                                                                   |
-| `Tung.Source.Error`            | structured source failures, locations, and diagnostic context                                       |
-| `Tung.Source.Instance`         | dictionary goals, candidate selection, and inherited instance search                                |
-| `Tung.Source.Pattern`          | structural and course-of-values recursion lowering; facade for pattern compilation                  |
-| `Tung.Source.Pattern.Match`    | pattern matrices, coverage, row splitting, and literal rows                                         |
-| `Tung.Source.Pattern.Index`    | index unification and refined motives for indexed splits                                            |
-| `Tung.Source.Pattern.Common`   | match types, family splits, binder walks, and memo records                                          |
-| `Tung.Source.Scope`            | lexical contexts, local binding transitions, and a stack of active recursion evidence               |
-| `Tung.Source.Expression`       | bidirectional expression checking, application, field access, matches, and local definitions        |
-| `Tung.Source.Elaborate`        | one declaration's elaboration run, checking references, goal rendering, and the unsolved-hole check |
-| `Tung.Source.Declaration`      | lets, host bindings, types, classes, bizens, and law proofs                                         |
-| `Tung.Source`                  | public source facade: snapshot and cached import compilation, audits, and expression queries        |
-| `Tung.Run`                     | erased evaluation, effect execution, and the process host                                           |
-| `Tung.Format`                  | the canonical tidier: a document built from the concrete tree                                       |
-| `Tung.Format.Shorten`          | token rewrites before layout: η-expansions, redundant parentheses, and nested products              |
-| `Tung.Format.Layout`           | the wadler–leijen layout to the line limit, and case-row alignment                                  |
-| `Tung.Highlight`               | roles, tokens, declarations, imports, and rows of one parse for editors                             |
-| `Tung.Project`, `Tung.Library` | project loading and manifest resolution                                                             |
-| `Tung.Diagnostic`              | source failures, goals, and the proof report as command-line and editor clients print them          |
-| `Tung.Editor`                  | the editor session protocol                                                                         |
+| module                         | responsibility                                                                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `Tung.Token`                   | lexical syntax, lossless pieces, and utf-16 source locations                                         |
+| `Tung.Concrete`                | the lossless concrete syntax tree from pieces and parser marks                                       |
+| `Tung.Identity`                | nominal module and symbol identities, symbol sharing, and import namespaces                          |
+| `Tung.Primitive`               | one host catalogue, nominal constructor identities, and pure operations                              |
+| `Tung.Core.Syntax`             | core terms, binder-aware traversals, product telescopes, and application spines                      |
+| `Tung.Core.Check`              | independent kernel checking and checked environments                                                 |
+| `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                      |
+| `Tung.Core.Normalise`          | glued normalisation by evaluation, conversion and display quotation                                  |
+| `Tung.Core.Universe`           | universe constraints and exact entailment                                                            |
+| `Tung.Core.Render`             | source-style core rendering, with visible aliases for diagnostics                                    |
+| `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                            |
+| `Tung.Core.Literal`            | literal types and host value conversion                                                              |
+| `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                    |
+| `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                     |
+| `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals   |
+| `Tung.Source.Environment`      | checked module state, checking references, visibility, exports, class registries, and source display |
+| `Tung.Source.Proof`            | dependency closure, assumption auditing, and axiom policy checking                                   |
+| `Tung.Source.Module`           | import graphs, namespaces, and declaration scheduling                                                |
+| `Tung.Source.Cache`            | checked module interfaces on disk                                                                    |
+| `Tung.Source.Error`            | structured source failures, locations, and diagnostic context                                        |
+| `Tung.Source.Instance`         | dictionary goals, candidate selection, and inherited instance search                                 |
+| `Tung.Source.Pattern`          | structural and course-of-values recursion lowering; facade for pattern compilation                   |
+| `Tung.Source.Pattern.Match`    | pattern matrices, coverage, row splitting, and literal rows                                          |
+| `Tung.Source.Pattern.Index`    | index unification and refined motives for indexed splits                                             |
+| `Tung.Source.Pattern.Common`   | match types, family splits, binder walks, and memo records                                           |
+| `Tung.Source.Scope`            | lexical contexts, local binding transitions, and a stack of active recursion evidence                |
+| `Tung.Source.Expression`       | bidirectional expression checking, application, field access, matches, and local definitions         |
+| `Tung.Source.Elaborate`        | one declaration's elaboration run, checking references, goal rendering, and the unsolved-hole check  |
+| `Tung.Source.Declaration`      | lets, host bindings, types, classes, bizens, and law proofs                                          |
+| `Tung.Source`                  | public source facade: snapshot and cached import compilation, audits, and expression queries         |
+| `Tung.Run`                     | erased evaluation, effect execution, and the process host                                            |
+| `Tung.Format`                  | the canonical tidier: a document built from the concrete tree                                        |
+| `Tung.Format.Shorten`          | token rewrites before layout: η-expansions, redundant parentheses, and nested products               |
+| `Tung.Format.Layout`           | the wadler–leijen layout to the line limit, and case-row alignment                                   |
+| `Tung.Highlight`               | roles, tokens, declarations, imports, and rows of one parse for editors                              |
+| `Tung.Project`, `Tung.Library` | project loading and manifest resolution                                                              |
+| `Tung.Diagnostic`              | source failures, goals, and the proof report as command-line and editor clients print them           |
+| `Tung.Editor`                  | the editor session protocol                                                                          |
 
 `Tung` exposeth source services, diagnostics, the editor session, metadata,
 and library and project loading; `Tung.Core` the checked core. source

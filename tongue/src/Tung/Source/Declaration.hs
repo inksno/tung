@@ -148,10 +148,7 @@ lowerSurplus kept inferred@K.Inferred {..}
   | inferredUniverses <= kept = Right inferred
   | otherwise = do
       let levels = map LParam [0 .. kept - 1] ++ replicate (inferredUniverses - kept) LZero
-          constraint = \case
-            LevelEqual left right -> LevelEqual <$> instantiateLevel levels left <*> instantiateLevel levels right
-            LevelBelow left right -> LevelBelow <$> instantiateLevel levels left <*> instantiateLevel levels right
-      K.Inferred kept <$> traverse constraint inferredConstraints <*> instantiateLevels levels inferredTerm <*> instantiateLevels levels inferredType
+      K.Inferred kept <$> traverse (traverseConstraint (instantiateLevel levels)) inferredConstraints <*> instantiateLevels levels inferredTerm <*> instantiateLevels levels inferredType
 
 -- a top-level annotation is a type, checked with the references it useth.
 elaborateSignature :: SourceProgram -> Expression -> Checking (K.Inferred, Set.Set SymbolId)

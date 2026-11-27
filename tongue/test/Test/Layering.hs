@@ -4,14 +4,14 @@ module Test.Layering (group) where
 
 import Data.Char (isSpace)
 import Data.List (intercalate, isPrefixOf, stripPrefix)
-import System.Directory (doesDirectoryExist, doesFileExist, listDirectory)
-import System.FilePath (dropExtension, makeRelative, splitDirectories, takeExtension, (</>))
-import Test.Harness (Test, expectEq)
+import System.Directory (doesFileExist)
+import System.FilePath (dropExtension, makeRelative, splitDirectories, (</>))
+import Test.Harness (Test, expectEq, filesWithExtension)
 
 group :: IO [Test]
 group = do
   root <- sourceRoot
-  files <- haskellFiles root
+  files <- filesWithExtension ".hs" root
   modules <- traverse (\file -> (moduleName root file,) . imports <$> readFile file) files
   pure
     [ expectEq "every library module hath a layer" [] [name | (name, _) <- modules, Nothing <- [layer name]],
@@ -22,11 +22,11 @@ group = do
 -- runner, and the clients that present them.
 layer :: String -> Maybe Int
 layer name
-  | name `elem` ["Tung.Token", "Tung.Concrete", "Tung.Identity", "Tung.Name", "Tung.Primitive", "Tung.Web"] = Just 0
+  | name `elem` ["Tung.Token", "Tung.Concrete", "Tung.Identity", "Tung.Primitive", "Tung.Web"] = Just 0
   | within "Tung.Core" = Just 1
   | within "Tung.Source" = Just 2
   | name == "Tung.Run" = Just 3
-  | within "Tung.Format" || name `elem` ["Tung", "Tung.Highlight", "Tung.Project", "Tung.Library", "Tung.Diagnostic", "Tung.Editor", "Tung.Metadata"] = Just 4
+  | within "Tung.Format" || name `elem` ["Tung", "Tung.Highlight", "Tung.Project", "Tung.Library", "Tung.Diagnostic", "Tung.Editor"] = Just 4
   | otherwise = Nothing
   where
     within prefix = name == prefix || (prefix ++ ".") `isPrefixOf` name
@@ -48,11 +48,6 @@ sourceRoot :: IO FilePath
 sourceRoot = do
   inPackage <- doesFileExist ("src" </> "Tung.hs")
   pure (if inPackage then "src" else "tongue" </> "src")
-
-haskellFiles :: FilePath -> IO [FilePath]
-haskellFiles directory = do
-  entries <- map (directory </>) <$> listDirectory directory
-  concat <$> traverse (\entry -> doesDirectoryExist entry >>= \nested -> if nested then haskellFiles entry else pure [entry | takeExtension entry == ".hs"]) entries
 
 moduleName :: FilePath -> FilePath -> String
 moduleName root = intercalate "." . splitDirectories . dropExtension . makeRelative root

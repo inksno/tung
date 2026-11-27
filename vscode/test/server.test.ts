@@ -4,7 +4,7 @@ import { once } from "node:events";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 import {
   createMessageConnection,
@@ -26,9 +26,70 @@ import type {
 // lsp results are deliberately heterogeneous in this integration harness.
 // deno-lint-ignore no-explicit-any
 type LspTestResult = any;
-test("server implementeth the editor workflow over stdio", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-lsp-"));
+const tempRoot = (context: TestContext, prefix: string) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+};
+const startServer = async (
+  context: TestContext,
+  root: string,
+  {
+    executablePath = process.env.TUNG_EXECUTABLE,
+    capabilities = {},
+    clearLibraryPath = true,
+  }: {
+    executablePath?: string;
+    capabilities?: object;
+    clearLibraryPath?: boolean;
+  } = {},
+) => {
+  const server = childProcess.spawn(
+    process.execPath,
+    [path.join(__dirname, "..", "server", "main.js"), "--stdio"],
+    {
+      stdio: ["pipe", "pipe", "pipe"],
+      env: clearLibraryPath ? { ...process.env, TUNG_PATH: "" } : process.env,
+    },
+  );
+  context.after(() => server.kill());
+  let stderr = "";
+  server.stderr.on("data", (chunk) => (stderr += chunk));
+  const connection = createMessageConnection(
+    new StreamMessageReader(server.stdout),
+    new StreamMessageWriter(server.stdin),
+  );
+  context.after(() => connection.dispose());
+  const semanticRefresh = requestQueue(
+    connection,
+    "workspace/semanticTokens/refresh",
+  );
+  connection.listen();
+  const rootUri = pathToFileURL(root).href;
+  const initialized = await connection.sendRequest<LspTestResult>(
+    "initialize",
+    {
+      processId: process.pid,
+      rootUri,
+      workspaceFolders: [{ uri: rootUri, name: "fixture" }],
+      initializationOptions: { executablePath },
+      capabilities,
+    },
+  );
+  connection.sendNotification("initialized", {});
+  const request = (method: string, params?: object) =>
+    connection.sendRequest<LspTestResult>(method, params);
+  const shutdown = async () => {
+    await connection.sendRequest("shutdown");
+    connection.sendNotification("exit");
+    await once(server, "exit");
+    connection.dispose();
+    return stderr;
+  };
+  return { connection, request, initialized, semanticRefresh, shutdown };
+};
+test("server implementeth the editor workflow over stdio", async (context) => {
+  const root = tempRoot(context, "tung-lsp-");
   const depPath = path.join(root, "dep.tung");
   const mainPath = path.join(root, "main.tung");
   const depText =
@@ -39,35 +100,10 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   fs.writeFileSync(mainPath, mainText);
   const depUri = pathToFileURL(depPath).href;
   const mainUri = pathToFileURL(mainPath).href;
-  const server = childProcess.spawn(
-    process.execPath,
-    [path.join(__dirname, "..", "server", "main.js"), "--stdio"],
-    { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, TUNG_PATH: "" } },
-  );
-  context.after(() => server.kill());
-  let stderr = "";
-  server.stderr.on("data", (chunk) => (stderr += chunk));
-  const connection = createMessageConnection(
-    new StreamMessageReader(server.stdout),
-    new StreamMessageWriter(server.stdin),
-  );
-  const semanticRefresh = requestQueue(
-    connection,
-    "workspace/semanticTokens/refresh",
-  );
-  connection.listen();
-  const request = (method: string, params: object) =>
-    connection.sendRequest<LspTestResult>(method, params);
-  const initialized = await connection.sendRequest<LspTestResult>(
-    "initialize",
-    {
-      processId: process.pid,
-      rootUri: pathToFileURL(root).href,
-      workspaceFolders: [{ uri: pathToFileURL(root).href, name: "fixture" }],
-      initializationOptions: { executablePath: process.env.TUNG_EXECUTABLE },
+  const { connection, request, initialized, semanticRefresh, shutdown } =
+    await startServer(context, root, {
       capabilities: { workspace: { semanticTokens: { refreshSupport: true } } },
-    },
-  );
+    });
   const capabilities = initialized.capabilities;
   assert.equal(capabilities.textDocumentSync.change, 2);
   for (const capability of [
@@ -85,7 +121,6 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   }
   assert.equal(capabilities.semanticTokensProvider.full, true);
   assert.equal(capabilities.semanticTokensProvider.range, true);
-  connection.sendNotification("initialized", {});
   const cleanDepDiagnostics = nextDiagnostics(connection, depUri);
   connection.sendNotification("textDocument/didOpen", {
     textDocument: {
@@ -573,18 +608,13 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     textDocument: { uri: mainUri },
   });
   await Promise.all([clearedRootGoals, clearedImportError]);
-  await connection.sendRequest("shutdown");
-  connection.sendNotification("exit");
-  await once(server, "exit");
-  connection.dispose();
-  assert.equal(stderr, "");
+  assert.equal(await shutdown(), "");
 });
 test(
   "proof reports are discarded when an unsaved import changeth during checking",
   { timeout: 10000 },
   async (context) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-proof-lsp-"));
-    context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const root = tempRoot(context, "tung-proof-lsp-");
     const marker = path.join(root, "started");
     const release = path.join(root, "release");
     const executable = path.join(root, "tung");
@@ -618,28 +648,13 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
 `,
     );
     fs.chmodSync(executable, 0o755);
-    const server = childProcess.spawn(
-      process.execPath,
-      [path.join(__dirname, "..", "server", "main.js"), "--stdio"],
-      { stdio: ["pipe", "pipe", "pipe"] },
-    );
-    context.after(() => server.kill());
-    const connection = createMessageConnection(
-      new StreamMessageReader(server.stdout),
-      new StreamMessageWriter(server.stdin),
-    );
-    context.after(() => connection.dispose());
-    connection.listen();
     const uri = pathToFileURL(path.join(root, "main.tung")).href;
     const depUri = pathToFileURL(path.join(root, "dep.tung")).href;
     fs.writeFileSync(path.join(root, "dep.tung"), "show let exported:ℤ ≔ +1");
-    await connection.sendRequest("initialize", {
-      processId: process.pid,
-      rootUri: pathToFileURL(root).href,
-      capabilities: {},
-      initializationOptions: { executablePath: executable },
+    const { connection, request, shutdown } = await startServer(context, root, {
+      executablePath: executable,
+      clearLibraryPath: false,
     });
-    connection.sendNotification("initialized", {});
     for (const [documentUri, text] of [
       [depUri, "show let exported:ℤ ≔ +1"],
       [uri, "bring dep.tung\nlet proved:ℤ ≔ exported"],
@@ -656,7 +671,7 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
     const watcher = fs.watch(root);
     context.after(() => watcher.close());
     const started = once(watcher, "change");
-    const proof = connection.sendRequest<LspTestResult>("tung/checkProof", {
+    const proof = request("tung/checkProof", {
       textDocument: { uri },
       name: "proved",
     });
@@ -666,7 +681,7 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
       textDocument: { uri: depUri, version: 2 },
       contentChanges: [{ text: "show let exported:ℤ ≔ +2" }],
     });
-    await connection.sendRequest("textDocument/documentSymbol", {
+    await request("textDocument/documentSymbol", {
       textDocument: { uri: depUri },
     });
     fs.writeFileSync(release, "");
@@ -674,15 +689,12 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
       kind: "error",
       message: "the proof source or its imports changed; check the proof again",
     });
-    await connection.sendRequest("shutdown");
-    connection.sendNotification("exit");
-    await once(server, "exit");
+    await shutdown();
   },
 );
 
 test("server resolveth a nested project's git-pinned library", async (context) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-lsp-library-"));
-  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const root = tempRoot(context, "tung-lsp-library-");
   const repository = path.join(root, "library");
   const project = path.join(root, "project");
   fs.mkdirSync(repository);
@@ -716,35 +728,17 @@ test("server resolveth a nested project's git-pinned library", async (context) =
   const source = "bring value.tung let answer:ℤ ≔ value";
   fs.writeFileSync(mainPath, source);
   const uri = pathToFileURL(mainPath).href;
-  const server = childProcess.spawn(
-    process.execPath,
-    [path.join(__dirname, "..", "server", "main.js"), "--stdio"],
-    { stdio: ["pipe", "pipe", "pipe"], env: { ...process.env, TUNG_PATH: "" } },
-  );
-  context.after(() => server.kill());
-  const connection = createMessageConnection(
-    new StreamMessageReader(server.stdout),
-    new StreamMessageWriter(server.stdin),
-  );
-  connection.listen();
-  await connection.sendRequest("initialize", {
-    processId: process.pid,
-    rootUri: pathToFileURL(root).href,
-    workspaceFolders: [{ uri: pathToFileURL(root).href, name: "fixture" }],
-    initializationOptions: { executablePath: process.env.TUNG_EXECUTABLE },
-    capabilities: {},
-  });
-  connection.sendNotification("initialized", {});
+  const { connection, request, shutdown } = await startServer(context, root);
   const diagnostics = nextDiagnostics(connection, uri);
   connection.sendNotification("textDocument/didOpen", {
     textDocument: { uri, languageId: "tung", version: 1, text: source },
   });
   assert.deepEqual((await diagnostics).diagnostics, []);
-  assert.equal(await connection.sendRequest("tung/libraryPath"), "");
-  const definition = await connection.sendRequest<LspTestResult>(
-    "textDocument/definition",
-    { textDocument: { uri }, position: positionOf(source, "value", 1) },
-  );
+  assert.equal(await request("tung/libraryPath"), "");
+  const definition = await request("textDocument/definition", {
+    textDocument: { uri },
+    position: positionOf(source, "value", 1),
+  });
   assert.equal(
     definition.uri,
     pathToFileURL(
@@ -760,10 +754,7 @@ test("server resolveth a nested project's git-pinned library", async (context) =
       ),
     ).href,
   );
-  await connection.sendRequest("shutdown");
-  connection.sendNotification("exit");
-  await once(server, "exit");
-  connection.dispose();
+  await shutdown();
 });
 type DiagnosticWaiter = (params: PublishDiagnosticsParams) => void;
 const diagnosticWaiters = new WeakMap<

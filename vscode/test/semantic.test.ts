@@ -1,27 +1,18 @@
 import assert from "node:assert/strict";
-import * as path from "node:path";
 import test from "node:test";
 import {
-  CompilerBridge,
   emptySyntax,
-  SourceRole,
-  SourceSyntax,
+  type SourceRole,
+  type SourceSyntax,
 } from "../server/checker.ts";
 import { buildHighlightRanges } from "../server/highlight.ts";
 import { WorkspaceIndex } from "../server/workspace.ts";
+import { compiler } from "./compiler.ts";
 
 const withRoles = (roles: SourceRole[]): SourceSyntax => ({
   ...emptySyntax,
   roles,
 });
-
-const compiler = new CompilerBridge();
-compiler.configure(
-  path.resolve(__dirname, "../../../tongue"),
-  [],
-  process.env.TUNG_EXECUTABLE,
-);
-test.after(() => compiler.dispose());
 const sourceLabels = async (source: string) => {
   const uri = "file:///highlight_test.tung";
   const document = { uri, getText: () => source };

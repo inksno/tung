@@ -251,7 +251,7 @@ specialiseNested globals peers families@(first : _) = do
     levels = map LParam [0 .. inductiveUniverses declaration - 1]
     rootNames = Map.keys peers
     wrap constructor body = foldr (\(_, domain) result -> constructor Implicit domain result) body parameters
-    parameterContext = foldM (\context (_, domain) -> K.bind context <$> K.evaluate globals context domain) K.emptyContext parameters
+    parameterContext = bindTelescope globals K.emptyContext parameters
     rewriteDeclaration family = do
       constructors <- forM (inductiveConstructors (familyDeclaration family)) \(name, annotation) -> do
         -- check the original signature before any parameter is specialised:
@@ -290,12 +290,12 @@ specialiseNested globals peers families@(first : _) = do
       (Global name _, _) | Just family <- Map.lookup name peers -> validateOccurrence depth family term
       _ -> traverse_ (\(binders, child) -> validateRootArguments (depth + binders) child) (children term)
     validateOccurrence depth family term = do
-      let args = snd (termSpine term)
+      let (headTerm, args) = termSpine term
           expected = map fst (familyParameters family ++ familyIndices family)
       unless (map fst args == expected) (K.failure "inductive result requireth every parameter and index")
       when (any (containsFamilies rootNames . snd) args) (K.failure "inductive family cannot occur inside its arguments")
       unless (map snd (take parameterCount args) == [Local (depth - position - 1) | position <- [0 .. parameterCount - 1]]) (K.failure "nested recursive parameters must remain uniform")
-      case fst (termSpine term) of
+      case headTerm of
         Global _ actual -> do
           unless (length actual == length levels) (K.failure "wrong number of inductive universe arguments")
           traverse_ K.oblige (zipWith LevelEqual actual levels)
@@ -394,14 +394,12 @@ opaqueRecursors = foldr (Map.adjust (\definition -> definition {definitionBody =
 checkRules :: Globals -> [(SymbolId, SymbolId)] -> K.Typing ()
 checkRules _ [] = pure ()
 checkRules globals members@((first, firstRecursor) : _) = do
-  firstInfo <- lift (inductiveInfo globals first)
-  methods <- lift (inductiveMethods globals firstInfo)
+  (firstInfo, count, _) <- lift (eliminatorCounts globals first)
   recursor <- maybe (K.failure "missing inductive recursor") pure (Map.lookup firstRecursor globals)
   let parameters = inductiveParameterCount firstInfo
-      count = parameters + length members + length methods
       prefix = take count (fst (termTelescope (definitionType recursor)))
       opaque = opaqueRecursors globals (map snd members)
-  context <- foldM (\current (_, domain) -> K.bind current <$> K.evaluate opaque current domain) K.emptyContext prefix
+  context <- bindTelescope opaque K.emptyContext prefix
   forM_ (zip [parameters ..] members) \(motive, (family, _)) -> do
     info <- lift (inductiveInfo globals family)
     definition <- maybe (K.failure "missing inductive target") pure (Map.lookup family globals)
@@ -434,20 +432,31 @@ checkRules globals members@((first, firstRecursor) : _) = do
           expected = applyArguments (localAt depth motive) (indices ++ [(Explicit, value)])
       K.checkTerm opaque fieldContext rule expected
 
+bindTelescope :: Globals -> K.Context -> Telescope -> K.Typing K.Context
+bindTelescope globals = foldM (\current (_, domain) -> K.bind current <$> K.evaluate globals current domain)
+
+checkMatchingTelescope :: Globals -> (Plicity -> Plicity -> K.Typing ()) -> String -> Telescope -> Telescope -> K.Typing K.Context
+checkMatchingTelescope globals checkPlicity mismatch = go K.emptyContext
+  where
+    go context [] [] = pure context
+    go context ((expectedPlicity, expected) : rest) ((actualPlicity, actual) : remaining) = do
+      checkPlicity expectedPlicity actualPlicity
+      expectedValue <- K.evaluate globals context expected
+      actualValue <- K.evaluate globals context actual
+      K.convert globals context actualValue expectedValue
+      go (K.bind context actualValue) rest remaining
+    go _ _ _ = K.failure mismatch
+
 sharedParameters :: Globals -> Family -> Family -> K.Typing ()
 sharedParameters globals left right = do
-  unless (length (familyParameters left) == length (familyParameters right)) (K.failure "mutual inductive families require shared parameters")
-  compareDomains K.emptyContext (familyParameters left) (familyParameters right)
+  _ <-
+    checkMatchingTelescope
+      globals
+      (\expected actual -> unless (expected == actual) (K.failure "mutual inductive parameter visibility must agree"))
+      "mutual inductive families require shared parameters"
+      (familyParameters left)
+      (familyParameters right)
   K.oblige (LevelEqual (familySort left) (familySort right))
-  where
-    compareDomains _ [] [] = pure ()
-    compareDomains context ((plicity, domain) : rest) ((other, annotation) : remaining) = do
-      unless (plicity == other) (K.failure "mutual inductive parameter visibility must agree")
-      expected <- K.evaluate globals context domain
-      actual <- K.evaluate globals context annotation
-      K.convert globals context actual expected
-      compareDomains (K.bind context expected) rest remaining
-    compareDomains _ _ _ = K.failure "mutual inductive families require shared parameters"
 
 checkConstructor :: Globals -> Map.Map SymbolId Family -> Family -> (SymbolId, Term) -> K.Typing Constructor
 checkConstructor globals peers family@Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familySort = targetLevel} (name, annotation) = do
@@ -456,19 +465,17 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
   let (binders, result) = termTelescope normal
       (inherited, fields) = splitAt inductiveParameters binders
   unless (length inherited == inductiveParameters) (K.failure "constructor is missing uniform parameters")
-  parameterContext <- inherit K.emptyContext parameters inherited
+  parameterContext <-
+    checkMatchingTelescope
+      globals
+      (\_ actual -> unless (actual == Implicit) (K.failure "constructor uniform parameters must be implicit"))
+      "constructor uniform parameters do not match family"
+      parameters
+      inherited
   (fieldContext, classified) <- mapAccumM checkField parameterContext fields
   resultIndices <- familyApplication globals peers family fieldContext result
   pure (Constructor name inductiveName normal classified resultIndices)
   where
-    inherit context [] [] = pure context
-    inherit context ((_, expected) : remaining) ((plicity, actual) : rest) = do
-      unless (plicity == Implicit) (K.failure "constructor uniform parameters must be implicit")
-      expectedValue <- K.evaluate globals context expected
-      actualValue <- K.evaluate globals context actual
-      K.convert globals context actualValue expectedValue
-      inherit (K.bind context actualValue) remaining rest
-    inherit _ _ _ = K.failure "constructor uniform parameters do not match family"
     checkField context (plicity, domain) = do
       level <- K.checkType globals context domain
       K.oblige (LevelBelow level targetLevel)
@@ -479,7 +486,7 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
           then do
             let (inputs, result) = termTelescope domain
             when (any (containsFamilies (Map.keys peers) . snd) inputs) (K.failure "inductive occurrence must be strictly positive")
-            inputContext <- foldM (\current (_, input) -> K.bind current <$> K.evaluate globals current input) context inputs
+            inputContext <- bindTelescope globals context inputs
             peer <- case fst (termSpine result) of
               Global name _ | Just member <- Map.lookup name peers -> pure member
               _ -> K.failure "inductive occurrence must be a direct saturated family application"
@@ -526,13 +533,13 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
     levels = map LParam [0 .. inductiveUniverses - 1]
     motives = Map.fromList [(inductiveName (familyDeclaration family), (parameterCount + index, LParam (inductiveUniverses + index))) | (index, family) <- zip [0 ..] families]
     parameterLevels = [0 .. parameterCount - 1]
-    motiveType family depth mapping [] = do
-      self <- familyTerm family depth mapping
-      (_, resultLevel) <- motiveOf (inductiveName (familyDeclaration family))
-      pure (Pi Explicit self (Sort resultLevel))
-    motiveType family depth mapping ((plicity, domain) : rest) = do
-      moved <- renameTerm mapping depth domain
-      Pi plicity moved <$> motiveType family (depth + 1) (mapping ++ [depth]) rest
+    overIndices family finish = go
+      where
+        go depth mapping [] = Pi Explicit (familyTerm family depth mapping) <$> finish depth mapping
+        go depth mapping ((plicity, domain) : rest) = do
+          moved <- renameTerm mapping depth domain
+          Pi plicity moved <$> go (depth + 1) (mapping ++ [depth]) rest
+    motiveType family depth mapping = overIndices family (\_ _ -> Sort . snd <$> motiveOf (inductiveName (familyDeclaration family))) depth mapping
     methodType depth Constructor {..} = fields depth parameterLevels constructorFields
       where
         fields current mapping [] = do
@@ -559,17 +566,13 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
               Pi Explicit hypothesis <$> fields (current + 2) extended remaining
             Nothing -> fields (current + 1) extended remaining
           pure (Pi plicity moved remainder)
-    indexBinders depth mapping [] = do
-      (motiveLevel, _) <- motiveOf (inductiveName (familyDeclaration target))
-      self <- familyTerm target depth mapping
-      let indexValues = zipWith (\(plicity, _) level -> (plicity, localAt (depth + 1) level)) indices (drop parameterCount mapping)
-          result = applyArguments (localAt (depth + 1) motiveLevel) (indexValues ++ [(Explicit, Local 0)])
-      pure (Pi Explicit self result)
-    indexBinders depth mapping ((plicity, domain) : rest) = do
-      moved <- renameTerm mapping depth domain
-      Pi plicity moved <$> indexBinders (depth + 1) (mapping ++ [depth]) rest
+    indexBinders =
+      overIndices target \depth mapping -> do
+        (motiveLevel, _) <- motiveOf (inductiveName (familyDeclaration target))
+        let indexValues = zipWith (\(plicity, _) level -> (plicity, localAt (depth + 1) level)) indices (drop parameterCount mapping)
+        pure (applyArguments (localAt (depth + 1) motiveLevel) (indexValues ++ [(Explicit, Local 0)]))
     familyTerm family depth mapping =
-      pure (applyArguments (Global (inductiveName (familyDeclaration family)) levels) (zipWith (\(plicity, _) level -> (plicity, localAt depth level)) (familyParameters family ++ familyIndices family) mapping))
+      applyArguments (Global (inductiveName (familyDeclaration family)) levels) (zipWith (\(plicity, _) level -> (plicity, localAt depth level)) (familyParameters family ++ familyIndices family) mapping)
     motiveOf family = maybe (Left "missing inductive family motive") Right (Map.lookup family motives)
     moveArgument mapping depth = traverse (renameTerm mapping depth)
 
@@ -623,14 +626,10 @@ renameTerm mapping depth = traverseScoped renameLocal
     renameLocal _ _ descend = descend
 
 containsFamilies :: [SymbolId] -> Term -> Bool
-containsFamilies names = \case
-  Global name _ | name `elem` names -> True
-  term -> any (containsFamilies names . snd) (children term)
+containsFamilies names term = not (null [() | Global name _ <- subterms term, name `elem` names])
 
 selfUniverses :: SymbolId -> Term -> [[Level]]
-selfUniverses name = \case
-  Global identity levels | identity == name -> [levels]
-  term -> concatMap (selfUniverses name . snd) (children term)
+selfUniverses name term = [levels | Global identity levels <- subterms term, identity == name]
 
 replaceFamilyUniverses :: [SymbolId] -> [Level] -> Term -> Term
 replaceFamilyUniverses families levels = runIdentity . traverseScoped replace

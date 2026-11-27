@@ -1,7 +1,6 @@
 -- source examples are checked again by the independent dependent kernel.
 module Test.Source (group) where
 
-import Control.Monad (forM_)
 import Data.Either (isLeft)
 import Data.List (sortOn)
 import Data.Map.Strict qualified as Map
@@ -19,9 +18,7 @@ group = do
 
 shadowingTests :: [Test]
 shadowingTests =
-  [ expectEq label (Right True) do
-      program <- compile source
-      sameNormalIn program actual expected
+  [ normalisesTo label (compile source) actual expected
   | (label, source, actual, expected) <-
       [ ("a header binder may share its declaration's name", "let identity:[identity:ℤ, ℤ] ≔ identity", "+1 identity", "+1"),
         ("a lambda binder may share its declaration's name", "let identity: [@α: *, α, α] ≔ {identity ^ identity}", "+1 identity", "+1"),
@@ -39,9 +36,7 @@ elaborationTests =
     expectEq "definitions retain their source identities" (Right [SymbolId sourceModule "alias", SymbolId sourceModule "identity"]) $ do
       program <- compileSource sourceModule (aliasSource ++ identitySource)
       pure (map fst (sourceDefinitions program)),
-    expectEq "source definitions carry kernel-checked judgements" (Right ()) $ do
-      program <- compile (aliasSource ++ identitySource)
-      forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd),
+    accepts "source definitions carry kernel-checked judgements" (compile (aliasSource ++ identitySource) >>= validateDefinitions),
     expectEq "a source universe inhabiteth a larger universe" (Right True) $ do
       result <- inferIn "" "*"
       pure case (inferredTerm result, inferredType result) of
@@ -145,10 +140,11 @@ assumptionTests =
 -- branch equations come from an ordinary dependent library function.
 inspectTests :: Library -> [Test]
 inspectTests library =
-  [ expectEq "inspect retaineth computed branch equations and reduceth" (Right True) do
-      program <- compile "let remembered:[b:two,two] ≔ (b flip) inspect @two @{_ ^ two} {yea, known ^ (let k:(b flip) = yea ≔ known yield nay), nay, known ^ (let k:(b flip) = nay ≔ known yield yea)}"
-      forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-      sameNormalIn program "yea remembered" "yea",
+  [ normalisesTo
+      "inspect retaineth computed branch equations and reduceth"
+      (compile "let remembered:[b:two,two] ≔ (b flip) inspect @two @{_ ^ two} {yea, known ^ (let k:(b flip) = yea ≔ known yield nay), nay, known ^ (let k:(b flip) = nay ≔ known yield yea)}" >>= validateDefinitions)
+      "yea remembered"
+      "yea",
     rejectContaining "inspect's equation nameth only its own branch" "cannot unify yea with nay" (compile "let wrong:[b:two,two] ≔ b inspect @two @{_ ^ two} {yea,known ^ (let k:b = nay ≔ known yield nay), nay,_ ^ yea}"),
     normalisesTo "inspect inferreth a result with a written motive" (compile "let swap ≔ {b:two ^ b inspect @two @{_ ^ two} {yea,known ^ nay, nay,known ^ yea}}") "yea swap" "nay",
     normalisesAll

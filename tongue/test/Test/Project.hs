@@ -2,14 +2,13 @@
 module Test.Project (group) where
 
 import Control.Exception (evaluate)
-import Data.List (isInfixOf)
 import Data.Map.Strict qualified as Map
 import System.Directory (canonicalizePath, createDirectoryIfMissing, createFileLink)
 import System.FilePath (takeDirectory, (</>))
 import System.Mem.StableName (makeStableName)
 import Test.Compile (compileProject, compileProjectWith)
-import Test.Harness (Test, expect, expectEq, withDirectory)
-import Test.Support (equalitySource)
+import Test.Harness (Test, expectEq, withDirectory)
+import Test.Support (equalitySource, rejectContaining)
 import Tung (ModuleId (..), Project (..), loadEditorProject, loadProjectFile)
 import Tung.Core (HostLiteral (..), Level (LParam), SymbolId (..), Term (Global, Literal))
 import Tung.Source (DependencyKind (..), ProofDependency (..), auditDependencies, auditProof, cacheKeys, compileImports, loadInterfaces, normaliseSourceExpression, saveInterfaces, sourceEnvironment, sourceExports, sourceGlobal, sourceSnapshot, typeOfName, verifyProof)
@@ -67,57 +66,48 @@ localImportPaths = withDirectory \root -> do
   result <- loadProjectFile [] mainPath
   expectEq
     "retaineth owning filesystem paths"
-    (Just (canonicalMain, canonicalDep))
-    ( either
-        (const Nothing)
-        (\Project {projectPath, projectImportPaths} -> fmap (\dep -> (projectPath, dep)) (Map.lookup "dep.tung" projectImportPaths))
-        result
-    )
+    (Right (Just (canonicalMain, canonicalDep)))
+    ((\Project {projectPath, projectImportPaths} -> (projectPath,) <$> Map.lookup "dep.tung" projectImportPaths) <$> result)
 
 moduleRootImport :: Test
 moduleRootImport = withDirectory \root -> do
-  let project = root </> "project"
-      modules = root </> "modules"
-      source = "show let shared ≔ +7"
+  let source = "show let shared ≔ +7"
   writeProject root [("project/main.tung", "bring shared.tung"), ("modules/shared.tung", source)]
-  result <- loadProjectFile [modules] (project </> "main.tung")
-  expectEq "loadeth an import from a module root" (Just source) (either (const Nothing) (Map.lookup "shared.tung" . projectImports) result)
+  result <- loadProjectFile [root </> "modules"] (root </> "project/main.tung")
+  expectEq "loadeth an import from a module root" (Right (Just source)) (Map.lookup "shared.tung" . projectImports <$> result)
 
 localShadowsModuleRoot :: Test
 localShadowsModuleRoot = withDirectory \root -> do
-  let project = root </> "project"
-      modules = root </> "modules"
-      localSource = "show let shared ≔ +2"
+  let localSource = "show let shared ≔ +2"
   writeProject
     root
     [ ("project/main.tung", "bring shared.tung"),
       ("project/shared.tung", localSource),
       ("modules/shared.tung", "show let shared ≔ +1")
     ]
-  result <- loadProjectFile [modules] (project </> "main.tung")
-  expectEq "local use precedeth a module root" (Just localSource) (either (const Nothing) (Map.lookup "shared.tung" . projectImports) result)
+  result <- loadProjectFile [root </> "modules"] (root </> "project/main.tung")
+  expectEq "local use precedeth a module root" (Right (Just localSource)) (Map.lookup "shared.tung" . projectImports <$> result)
 
 ambiguousModuleRoots :: Test
 ambiguousModuleRoots = withDirectory \root -> do
-  let project = root </> "project"
-      left = root </> "left"
-      right = root </> "right"
   writeProject
     root
     [ ("project/main.tung", "bring shared.tung"),
       ("left/shared.tung", "show let left ≔ +1"),
       ("right/shared.tung", "show let right ≔ +2")
     ]
-  result <- loadProjectFile [left, right] (project </> "main.tung")
-  expect "rejecteth duplicate module-root matches" (either (isInfixOf "ambiguous bring 'shared.tung'") (const False) result)
+  loadProjectFile [root </> "left", root </> "right"] (root </> "project/main.tung")
+    >>= rejectContaining "rejecteth duplicate module-root matches" "ambiguous bring 'shared.tung'"
 
 missingImport :: Test
-missingImport = withProject [("main.tung", "bring missing.tung")] "main.tung" \result ->
-  expect "reporteth the owner of a missing use" (either (isInfixOf "from '") (const False) result)
+missingImport =
+  withProject [("main.tung", "bring missing.tung")] "main.tung" $
+    rejectContaining "reporteth the owner of a missing use" "from '"
 
 ambiguousRelativeImport :: Test
-ambiguousRelativeImport = withProject files "main.tung" \result ->
-  expect "rejecteth one use spelling for two files" (either (isInfixOf "ambiguous bring 'shared.tung'") (const False) result)
+ambiguousRelativeImport =
+  withProject files "main.tung" $
+    rejectContaining "rejecteth one use spelling for two files" "ambiguous bring 'shared.tung'"
   where
     files =
       [ ("main.tung", "bring left/a.tung bring right/b.tung"),
@@ -129,19 +119,10 @@ ambiguousRelativeImport = withProject files "main.tung" \result ->
 
 canonicalAlias :: Test
 canonicalAlias = withDirectory \root -> do
-  let mainPath = root </> "main.tung"
-      sourcePath = root </> "source.tung"
-      aliasPath = root </> "alias.tung"
-  writeProject
-    root
-    [ ("main.tung", "bring source.tung bring alias.tung"),
-      ("source.tung", "show let value ≔ +1")
-    ]
-  createFileLink sourcePath aliasPath
-  result <- loadProjectFile [] mainPath
-  expect
-    "rejecteth two import paths for one canonical file"
-    (either (isInfixOf "resolveth to the same file") (const False) result)
+  writeProject root [("main.tung", "bring source.tung bring alias.tung"), ("source.tung", "show let value ≔ +1")]
+  createFileLink (root </> "source.tung") (root </> "alias.tung")
+  loadProjectFile [] (root </> "main.tung")
+    >>= rejectContaining "rejecteth two import paths for one canonical file" "resolveth to the same file"
 
 -- the editor's load readeth an unsaved text before the file, and leaveth out
 -- a missing or ambiguous bring for checking to report at its span.

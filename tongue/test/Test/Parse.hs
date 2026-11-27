@@ -1,11 +1,8 @@
 -- declaration and expression syntax, application order, and malformed separators.
 module Test.Parse (group) where
 
-import Control.Monad (filterM)
 import Data.List (sortOn)
-import System.Directory (doesDirectoryExist, listDirectory)
-import System.FilePath (takeExtension, (</>))
-import Test.Harness (Test, expectEq, integerSource, parseErr, parseOk, propertyTest)
+import Test.Harness (Test, expectEq, filesWithExtension, integerSource, parseErr, parseOk, propertyTest)
 import Test.QuickCheck qualified as QuickCheck
 import Tung (Leaf (..), NodeKind (..), Piece (..), PieceKind (..), SourceFailure (..), SourceSpan (..), SourceSyntax (..), Token (..), Tree (..), sourceSyntaxSummary, sourceTree, treeText)
 import Tung.Source (Declaration (..), parseExpression, parseProgram, parseSource, recoverSnapshot, sketch, sourceSnapshot)
@@ -218,7 +215,7 @@ recoveryCases =
 -- separators.
 treeCorpus :: Test
 treeCorpus = do
-  files <- concat <$> traverse tungFiles ["../library", "../byspel"]
+  files <- concat <$> traverse (filesWithExtension ".tung") ["../library", "../byspel"]
   problems <- concat <$> traverse check files
   pure (if null problems then Nothing else Just (unlines (take 8 problems)))
   where
@@ -255,13 +252,6 @@ treeCorpus = do
     separator = \case
       TreeLeaf Leaf {leafPiece = Just Piece {pieceKind = Lexeme token}} -> token `elem` [TComma, TSemicolon]
       _ -> False
-
-tungFiles :: FilePath -> IO [FilePath]
-tungFiles directory = do
-  entries <- map (directory </>) <$> listDirectory directory
-  nested <- filterM doesDirectoryExist entries
-  deeper <- concat <$> traverse tungFiles nested
-  pure ([entry | entry <- entries, takeExtension entry == ".tung"] ++ deeper)
 
 brokenTree :: Test
 brokenTree =

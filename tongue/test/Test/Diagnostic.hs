@@ -4,6 +4,7 @@ module Test.Diagnostic (group) where
 
 import Data.Aeson (Value, eitherDecode, encode, object, (.=))
 import Data.Map.Strict qualified as Map
+import Data.Maybe (mapMaybe)
 import Test.Compile (compileProjectDetailed)
 import Test.Harness (Test, expectEq)
 import Test.Support (equalitySource)
@@ -19,7 +20,7 @@ group = pure (tokenCases ++ diagnosticCases ++ importedCases ++ importFailureCas
 
 tokenCases :: [Test]
 tokenCases =
-  [ expectEq ("located tokens " ++ show source) (Right spans) (map locatedSpan <$> lexLocatedTokens source)
+  [ expectEq ("located tokens " ++ show source) (Right spans) (mapMaybe tokenSpan <$> lexTokens source)
   | (source, spans) <-
       [ ("", []),
         (" # comment\n /* comment */ ", []),

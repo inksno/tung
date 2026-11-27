@@ -1,13 +1,12 @@
 -- host value types, literals, and pure host functions in the dependent path.
 module Test.Literal (group) where
 
-import Control.Monad (forM_)
 import Data.Map.Strict qualified as Map
 import Test.Compile (compileProject)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
-import Tung.Source (SourceProgram, inferSourceExpression, sourceDefinitions, sourceEnvironment, sourceGlobal)
+import Tung.Source (SourceProgram, inferSourceExpression, sourceEnvironment, sourceGlobal)
 
 group :: IO [Test]
 group = do
@@ -17,16 +16,10 @@ group = do
 
 numericIndexTests :: [Test]
 numericIndexTests =
-  expectEq
+  normalisesAll
     "numeric constructor indices solve their implicit fields in both directions"
-    (Right [True, True, True])
-    ( do
-        program <- compiled ""
-        forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-        traverse
-          (uncurry (sameNormalIn program))
-          [("natural_value natural_read", "1"), ("positive_value positive_read", "2"), ("negative_value negative_read", "2")]
-    )
+    (compiled "" >>= validateDefinitions)
+    [("natural_value natural_read", "1"), ("positive_value positive_read", "2"), ("negative_value negative_read", "2")]
     : [ rejectContaining label "cannot unify" (compiled source)
       | (label, source) <-
           [ ("zero cannot inhabit a successor index", "let bad:0 natural_index ≔ natural_case"),
@@ -63,9 +56,10 @@ tests compiled example =
     computes "integers convert to string" "+42 to_string" "'42'",
     computes "float addition computeth" "0.5 ⊕ 0.25" "0.75",
     computes "a float floor is an integer" "-2.5 ⌊" "-3 some",
-    expectEq "non-finite floats have no integer floor" (Right [True, True, True]) do
-      program <- extended "let divide_float:[float,float,float] ≔ 'divide_float' foreign "
-      traverse (\number -> sameNormalIn program ("(" ++ number ++ " divide_float 0.0) ⌊") "(none:ℤ optional)") ["1.0", "-1.0", "0.0"],
+    normalisesAll
+      "non-finite floats have no integer floor"
+      (extended "let divide_float:[float,float,float] ≔ 'divide_float' foreign ")
+      [(("(" ++ number ++ " divide_float 0.0) ⌊"), "(none:ℤ optional)") | number <- ["1.0", "-1.0", "0.0"]],
     computes "string joineth" "'tu' join 'ng'" "'tung'",
     computes "string splitteth off its first scalar" "'tung' behead" "(`t ⸴ 'ung') some",
     computes "empty string hath no first scalar" "'' behead" "(none : (unicode ∧ string) optional)",
@@ -75,15 +69,15 @@ tests compiled example =
     computes "a natural becometh an integer" "2 to_integer" "+2",
     computes "a negative integer is no natural" "-1 to_natural" "(none : ℕ optional)",
     computes "an operation on a variable stayeth neutral" "{n:ℤ ^ n + +0}" "{n:ℤ ^ n + +0}",
-    expectEq "a natural is 0 or succeedeth another, and recursion on it computeth" (Right True) do
-      program <- extended "let double:[n: ℕ, ℕ] ≔ match n { 0 ^ 0, m next ^ ((m double) next) next } let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } "
-      results <- traverse (\(expression, expected) -> sameNormalIn program expression expected) [("3 double", "6"), ("2 small", "'two'"), ("3 small", "'other'")]
-      pure (and results),
+    normalisesAll
+      "a natural is 0 or succeedeth another, and recursion on it computeth"
+      (extended "let double:[n: ℕ, ℕ] ≔ match n { 0 ^ 0, m next ^ ((m double) next) next } let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } ")
+      [("3 double", "6"), ("2 small", "'two'"), ("3 small", "'other'")],
     expectEq "the runner readeth a literal as its constructors" (Right (Right 0, "two")) $
       extended "let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (1 next) small $ write "
         >>= (`runSimulated` []),
-    expectEq "a type may be chosen by an integer comparison" (Right True) $
-      True <$ extended "let six:(+0 by_manyhood) ≔ 'six' ",
+    accepts "a type may be chosen by an integer comparison" $
+      extended "let six:(+0 by_manyhood) ≔ 'six' ",
     rejectContaining "the comparison decideth the chosen type" "cannot unify" $
       extended "let wrong:(+0 by_manyhood) ≔ +6 ",
     rejectContaining "a float literal is not an integer" "cannot unify" $
@@ -98,9 +92,7 @@ tests compiled example =
   ]
   where
     extended = compiled . (example ++)
-    computes label expression expected = expectEq label (Right True) do
-      program <- compiled example
-      sameNormalIn program expression expected
+    computes label = normalisesTo label (compiled example)
 
 subjectReductionTests :: [Test]
 subjectReductionTests =

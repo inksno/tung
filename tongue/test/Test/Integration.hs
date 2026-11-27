@@ -8,7 +8,7 @@ import Control.Exception (IOException, SomeException, bracket, finally, try)
 import Control.Monad (filterM, when)
 import Data.ByteString qualified as ByteString
 import Data.ByteString.Char8 qualified as Char8
-import Data.List (isPrefixOf, sort)
+import Data.List (sort)
 import Data.Map.Strict qualified as Map
 import Network.Socket qualified as Socket
 import Network.Socket.ByteString qualified as SocketBytes
@@ -17,7 +17,7 @@ import System.FilePath (takeExtension)
 import System.IO.Error (isDoesNotExistError)
 import System.Process (readProcess)
 import System.Timeout qualified as Timeout
-import Test.Harness (Test, checkFileSource, evaluateSource, runMainSource)
+import Test.Harness (Test, checkFileSource, evalOkWith, expectEq, expectPrefix, runMainSource)
 import Tung (readLibraryImports)
 
 group :: IO [Test]
@@ -46,25 +46,18 @@ tungFiles directory = do
 runnableFileCase :: Imports -> FilePath -> Test
 runnableFileCase imports path = do
   source <- readFile path
-  pure $ case checkFileSource source imports of
-    "type ok" -> Nothing
-    actual -> Just ("byspel " ++ path ++ ": " ++ actual)
+  expectEq ("byspel " ++ path) "type ok" (checkFileSource source imports)
 
 mainEntry :: Imports -> Test
-mainEntry imports = do
-  actual <- runMainSource "bring often.tung let main:𝟙 effect ≔ only pure" imports
-  pure $ if actual == "ok 0" then Nothing else Just ("main entry: " ++ actual)
+mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ≔ only pure" imports >>= expectEq "main entry" "ok 0"
 
 rejectedMain :: Imports -> Test
-rejectedMain imports = do
-  actual <- runMainSource "bring often.tung let main:𝟙 effect ≔ missing" imports
-  pure $ if "type error:" `isPrefixOf` actual then Nothing else Just ("rejected main reached evaluation: " ++ actual)
+rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ≔ missing" imports >>= expectPrefix "rejected main" "type error:"
 
 fibonacciSampleResult :: Imports -> Test
 fibonacciSampleResult imports = do
   source <- readFile "../benchmark/fibonacci.tung"
-  actual <- evaluateSource (source ++ "\nyield 20 fibonacci") imports
-  pure $ if actual == "eval ok: 6765" then Nothing else Just ("fibonacci 20: " ++ actual)
+  evalOkWith "fibonacci 20" (source ++ "\nyield 20 fibonacci") imports "eval ok: 6765"
 
 fileRoundTrip :: Imports -> Test
 fileRoundTrip imports = do
@@ -78,9 +71,7 @@ fileRoundTrip imports = do
           ++ ("(' ' ‥ ('world' ‥ empty)) each { part ^ " ++ file ++ " file~append part $ void }, ")
           ++ (file ++ " file~read}")
   removeIfPresent path
-  actual <- evaluateSource source imports
-  removeIfPresent path
-  pure $ if actual == "eval ok: ('hello world' inject₁)" then Nothing else Just ("file round trip: " ++ actual)
+  evalOkWith "file round trip" source imports "eval ok: ('hello world' inject₁)" `finally` removeIfPresent path
 
 webServerRoundTrip :: Imports -> Test
 webServerRoundTrip imports = do
@@ -126,13 +117,11 @@ webServerRoundTrip imports = do
       | otherwise -> Just ("web server returned " ++ show bytes)
 
 unusedPort :: IO Integer
-unusedPort = Socket.withSocketsDo $ bracket open Socket.close $ \listener -> do
+unusedPort = withSocket \listener -> do
   Socket.bind listener (Socket.SockAddrInet 0 loopback)
   Socket.getSocketName listener >>= \case
     Socket.SockAddrInet port _ -> pure (toInteger port)
     _ -> fail "expected an ipv4 test socket"
-  where
-    open = Socket.socket Socket.AF_INET Socket.Stream Socket.defaultProtocol
 
 requestEventually :: MVar (Either SomeException String) -> Integer -> IO (Either String ByteString.ByteString)
 requestEventually completed port =
@@ -147,12 +136,13 @@ requestEventually completed port =
       | otherwise -> pure (Left ("web server request failed: " ++ show exception))
 
 requestOnce :: Integer -> IO ByteString.ByteString
-requestOnce port = Socket.withSocketsDo $ bracket open Socket.close $ \connection -> do
+requestOnce port = withSocket \connection -> do
   Socket.connect connection (Socket.SockAddrInet (fromInteger port) loopback)
   SocketBytes.sendAll connection (Char8.pack "POST /echo HTTP/1.1\r\nHost: localhost\r\nContent-Length: 16\r\n\r\nhello from tung\n")
   receiveAll connection ByteString.empty
-  where
-    open = Socket.socket Socket.AF_INET Socket.Stream Socket.defaultProtocol
+
+withSocket :: (Socket.Socket -> IO a) -> IO a
+withSocket = Socket.withSocketsDo . bracket (Socket.socket Socket.AF_INET Socket.Stream Socket.defaultProtocol) Socket.close
 
 receiveAll :: Socket.Socket -> ByteString.ByteString -> IO ByteString.ByteString
 receiveAll connection received =

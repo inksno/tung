@@ -13,7 +13,7 @@ module Tung.Concrete
   )
 where
 
-import Data.List (sortOn)
+import Data.List (partition, sortOn)
 import Data.Maybe (isJust)
 import Data.Ord (Down (..))
 import Tung.Token
@@ -103,7 +103,7 @@ brackets = fst . go Nothing
 
 leafToken :: Tree -> Maybe Token
 leafToken = \case
-  TreeLeaf Leaf {leafPiece = Just Piece {pieceKind = Lexeme token}} -> Just token
+  TreeLeaf Leaf {leafPiece} -> leafPiece >>= pieceToken
   _ -> Nothing
 
 -- wrap each run of siblings that a mark covereth exactly, outermost first.
@@ -114,7 +114,7 @@ nest marks trees = go marks trees
     go _ [] = []
     go pending (tree : rest) = case treeSpan tree of
       Nothing -> tree : go pending rest
-      Just SourceSpan {spanStart = start} ->
+      Just (SourceSpan start treeEnd) ->
         let here = [mark | mark@(_, SourceSpan markStart _) <- pending, markStart == start]
             later = [mark | mark@(_, SourceSpan markStart _) <- pending, markStart > start]
          in case [(mark, covered, after) | mark@(_, SourceSpan _ end) <- here, Just (covered, after) <- [coverTo end (tree : rest)]] of
@@ -122,13 +122,12 @@ nest marks trees = go marks trees
                 let inner = [mark | mark@(_, SourceSpan markStart markEnd) <- drop 1 here ++ later, markStart >= start, markEnd <= end, mark /= (kind, SourceSpan start end)]
                     outer = [mark | mark@(_, SourceSpan markStart _) <- later, markStart >= end]
                  in TreeNode kind (nest inner covered) : go outer after
-              [] -> descend (filter (within tree) later) tree : go (filter (not . within tree) later) rest
+              [] ->
+                let (inner, outer) = partition (\(_, SourceSpan s e) -> s >= start && e <= treeEnd) later
+                 in descend inner tree : go outer rest
     descend inner = \case
       TreeNode kind children -> TreeNode kind (nest inner children)
       leaf -> leaf
-    within tree (_, SourceSpan start end) = case treeSpan tree of
-      Just SourceSpan {spanStart, spanEnd} -> start >= spanStart && end <= spanEnd
-      Nothing -> False
     -- the siblings whose last token endeth exactly at the mark's end.
     coverTo end = walk []
       where

@@ -1,12 +1,10 @@
 -- lists at every universe use ordinary constructors and structural induction.
 module Test.List (group) where
 
-import Control.Monad (forM_)
-import Data.Either (isLeft)
-import Test.Harness (Test, expect, expectEq)
+import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
-import Tung.Source (SourceProgram, normaliseSourceExpression, sourceDefinitions, sourceEnvironment)
+import Tung.Source (normaliseSourceExpression, sourceEnvironment)
 
 group :: IO [Test]
 group = do
@@ -26,12 +24,12 @@ tests source =
         ++ constructors
         ++ "\n",
     same "supplied and inferred implicit list elements agree" "" values "zero ‥ @nat ((zero next) ‥ @nat (∅ @nat))",
-    expectEq "append computeth at value and type levels" (Right [True, True]) $
-      traverse
-        (uncurry (equalIn (extended "")))
-        [ ("(>{‥, zero, ∅}) · (>{‥, zero next, ∅})", values),
-          ("(>{‥, nat, ∅}) · (>{‥, bool, ∅})", types)
-        ],
+    normalisesAll
+      "append computeth at value and type levels"
+      (extended "")
+      [ ("(>{‥, zero, ∅}) · (>{‥, zero next, ∅})", values),
+        ("(>{‥, nat, ∅}) · (>{‥, bool, ∅})", types)
+      ],
     same "map computeth from the ordinary list eliminator" "" (values ++ " map next") ">{‥, zero next, (zero next) next, ∅}",
     same "map can turn type constructors into types" "" (constructors ++ " map {F:[*, *] ^ nat F}") ">{‥, nat list, nat, ∅}",
     same "fold replaceth constructors by its supplied methods" "" (values ++ " gather zero {_, rest ^ rest next}") "(zero next) next",
@@ -54,13 +52,10 @@ tests source =
     rejected "a list cannot put its universe inside itself" "let bad ≔ (let U ≔ * yield U ‥ @U (∅ @U)) "
   ]
   where
-    extended "" = compile (source ++ naturalSource)
-    extended suffix = compile (source ++ naturalSource ++ suffix)
-    checked label suffix = expectEq label (Right ()) $ do
-      program <- extended suffix
-      forM_ (sourceDefinitions program) (validate (sourceEnvironment program) . snd)
-    same label suffix actual expected = expectEq label (Right True) (equalIn (extended suffix) actual expected)
-    rejected label suffix = expect label (isLeft (extended suffix))
+    extended suffix = compileAs "dependent_list.tung" (source ++ naturalSource ++ suffix)
+    checked label suffix = accepts label (extended suffix >>= validateDefinitions)
+    same label suffix = normalisesTo label (extended suffix)
+    rejected label = reject label . extended
 
 naturalSource, openAppend, indexed, values, types, constructors :: String
 naturalSource =
@@ -79,9 +74,3 @@ indexed =
 values = ">{‥, zero, zero next, ∅}"
 types = ">{‥, nat, bool, ∅}"
 constructors = ">{‥, list, {α:* ^ α}, ∅ @([*, *])}"
-
-compile :: String -> Either String SourceProgram
-compile = compileAs "dependent_list.tung"
-
-equalIn :: Either String SourceProgram -> String -> String -> Either String Bool
-equalIn result actual expected = result >>= \program -> sameNormalIn program actual expected

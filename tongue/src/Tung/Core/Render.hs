@@ -9,11 +9,10 @@ module Tung.Core.Render
 where
 
 import Data.List (find, intercalate)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isJust)
 import Tung.Core.Literal (renderLiteral)
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..))
-import Tung.Name (lastQualifiedSegment)
+import Tung.Identity (SymbolId (..), lastQualifiedSegment)
 
 -- the names of the enclosing binders, innermost first.
 renderTermWith :: (SymbolId -> String) -> [String] -> Term -> String
@@ -36,7 +35,7 @@ render display names = \case
   Let _ value body ->
     let name = fresh names Nothing
      in "(let " ++ name ++ " ≔ " ++ render display names value ++ " yield " ++ render display (name : names) body ++ ")"
-  term@Apply {} -> case spine term [] of
+  term@Apply {} -> case explicitSpine term of
     (Global symbol _, value : rest)
       | Just field <- accessorField symbol ->
           application (atom display names value ++ "." ++ field) rest
@@ -61,8 +60,9 @@ atom display names = \case
   term@(Pi {}) -> render display names term
   term@(Lambda {}) -> render display names term
   term@(Apply {})
-    | (_, []) <- spine term [] -> render display names term
-    | (Global symbol _, [_]) <- spine term [], Just _ <- accessorField symbol -> render display names term
+    | (headTerm, arguments) <- explicitSpine term,
+      null arguments || (case (headTerm, arguments) of (Global symbol _, [_]) -> isJust (accessorField symbol); _ -> False) ->
+        render display names term
   term -> "(" ++ render display names term ++ ")"
 
 -- source names contain no dot; `type.field` is a hidden generated accessor.
@@ -73,10 +73,10 @@ accessorField symbol = case break (== '.') (symbolName symbol) of
   _ -> Nothing
 
 -- explicit arguments only, in order.
-spine :: Term -> [Term] -> (Term, [Term])
-spine (Apply Explicit function argument) arguments = spine function (argument : arguments)
-spine (Apply Implicit function _) arguments = spine function arguments
-spine function arguments = (function, arguments)
+explicitSpine :: Term -> (Term, [Term])
+explicitSpine term =
+  let (function, arguments) = termSpine term
+   in (function, [argument | (Explicit, argument) <- arguments])
 
 -- `[@α: *, x: α, α]`. a binder that nothing mentioneth printeth only its type.
 bracket :: (SymbolId -> String) -> [String] -> [String] -> Term -> String
@@ -86,7 +86,7 @@ bracket display names items = \case
         name = fresh names (Just domain)
         written = render display names domain
         -- an unnamed implicit input of a non-type is a requirement.
-        requirement = not used && not (sorted domain)
+        requirement = not used && not (returnsSort domain)
         item = case plicity of
           Implicit | requirement -> "@: " ++ written
           Implicit -> "@" ++ name ++ ": " ++ written
@@ -102,20 +102,13 @@ lambda display names binders = \case
      in lambda display (name : names) (((if plicity == Implicit then "@" else "") ++ name) : binders) body
   body -> "{" ++ intercalate ", " (reverse binders) ++ " ^ " ++ render display names body ++ "}"
 
--- a type or a type function, such as `[*, *]`.
-sorted :: Term -> Bool
-sorted = \case
-  Sort _ -> True
-  Pi _ _ codomain -> sorted codomain
-  _ -> False
-
 -- type binders take greek letters, others latin ones; a name in scope is
 -- never reused.
 fresh :: [String] -> Maybe Term -> String
 fresh names domain = fromMaybe "a" (find (`notElem` names) candidates)
   where
     candidates
-      | maybe False sorted domain = greek ++ [letter ++ show index | index <- [1 :: Int ..], letter <- greek]
+      | maybe False returnsSort domain = greek ++ [letter ++ show index | index <- [1 :: Int ..], letter <- greek]
       | otherwise = latin ++ [letter ++ show index | index <- [1 :: Int ..], letter <- latin]
     greek = map pure "αβγδεϝζηθικλμνξοπϙρστυφχψω"
     latin = map pure "abcde"

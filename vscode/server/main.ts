@@ -45,14 +45,12 @@ import {
   tokenModifiers,
   tokenTypes,
 } from "./highlight.ts";
-import {
-  readDeclaredLibraryPaths,
-  resolveLibraryPaths,
-} from "./library-paths.ts";
 import { languageNames } from "./syntax.ts";
 import {
   type Completion,
+  readDeclaredLibraryPaths,
   type Referent,
+  resolveLibraryPaths,
   toFilePath,
   uniqueByKey,
   WorkspaceIndex,
@@ -372,6 +370,10 @@ connection.onCompletion(
     );
   }),
 );
+const markdownHover = (range: Range, value: string): Hover => ({
+  range,
+  contents: { kind: MarkupKind.Markdown, value },
+});
 connection.onHover(
   navigation(
     async ({ textDocument, position }, cancellation): Promise<Hover | null> => {
@@ -380,16 +382,13 @@ connection.onHover(
       const goal =
         open && diagnostics.goalAt(textDocument.uri, open.offsetAt(position));
       if (open && goal) {
-        return {
-          range: {
+        return markdownHover(
+          {
             start: open.positionAt(goal.start),
             end: open.positionAt(goal.end),
           },
-          contents: {
-            kind: MarkupKind.Markdown,
-            value: `\`\`\`tung\n${goal.message}\n\`\`\``,
-          },
-        };
+          `\`\`\`tung\n${goal.message}\n\`\`\``,
+        );
       }
       const { token, definition } = workspace.resolveAt(
         textDocument.uri,
@@ -404,35 +403,21 @@ connection.onHover(
         const typeText = inferred
           ? `\n\n**inferred type**\n\n\`\`\`tung\n${definition.bareName}: ${inferred}\n\`\`\``
           : "";
-        return {
-          range: nameRange(token),
-          contents: {
-            kind: MarkupKind.Markdown,
-            value: `${docText}\`\`\`tung\n${definition.detail}\n\`\`\`\n\n${roleDescription(
-              definition,
-            )}${typeText}`,
-          },
-        };
+        return markdownHover(
+          nameRange(token),
+          `${docText}\`\`\`tung\n${definition.detail}\n\`\`\`\n\n${roleDescription(
+            definition,
+          )}${typeText}`,
+        );
       }
       const help =
         token.kind === "keyword" ? keywordHelp.get(token.text) : undefined;
-      if (help) {
-        return {
-          range: tokenRange(token),
-          contents: { kind: MarkupKind.Markdown, value: help },
-        };
-      }
+      if (help) return markdownHover(tokenRange(token), help);
       const primitive = workspace
         .primitiveCompletions()
         .find(({ label }) => label === token.text);
       return primitive
-        ? {
-            range: nameRange(token),
-            contents: {
-              kind: MarkupKind.Markdown,
-              value: primitive.definition.detail,
-            },
-          }
+        ? markdownHover(nameRange(token), primitive.definition.detail)
         : null;
     },
   ),

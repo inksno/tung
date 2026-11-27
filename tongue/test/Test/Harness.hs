@@ -25,6 +25,7 @@ module Test.Harness
     checkFileSource,
     integerSource,
     withDirectory,
+    filesWithExtension,
   )
 where
 
@@ -44,7 +45,7 @@ import System.FilePath ((</>))
 import System.IO (hFlush, stdout)
 import System.IO.Unsafe (unsafePerformIO)
 import System.Process (env, proc, readCreateProcessWithExitCode)
-import Test.Compile (compileProjectDetailed, compileYieldWith, loadStandard, shareStandard, standardSources)
+import Test.Compile (compileProjectDetailed, compileYieldWith, filesWithExtension, loadStandard, shareStandard, standardSources)
 import Test.QuickCheck qualified as QuickCheck
 import Test.QuickCheck.Random qualified as QuickCheck
 import Text.Read (readMaybe)

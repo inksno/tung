@@ -20,8 +20,8 @@ import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
 import Tung.Core.Syntax (Definition (..), Plicity (..), Term (..))
-import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, shared)
-import Tung.Name qualified as Name
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, lastQualifiedSegment, shared)
+import Tung.Identity qualified as Identity
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
 import Tung.Source.Error qualified as Error
@@ -112,7 +112,7 @@ recoverModule check owner declarations compiled = do
 moduleEnvironment :: [(Maybe SourceSpan, Declaration)] -> Map.Map String SourceProgram -> Either CompileFailure SourceProgram
 moduleEnvironment declarations compiled = do
   imports <- forM [(span, path, alias) | (span, ImportDeclaration path alias) <- declarations] \(span, path, alias) ->
-    (span,Name.importAlias path alias,path,) <$> bring span path compiled
+    (span,Identity.importAlias path alias,path,) <$> bring span path compiled
   -- every namespace nameth one module, including when an import is repeated.
   foldM_ claimNamespace Map.empty imports
   definitions <- foldM mergeGlobals H.primitiveDefinitions imports
@@ -267,7 +267,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
           | current `Set.member` seen = go' seen rest
           | otherwise = go' (Set.insert current seen) (Map.findWithDefault [] current nameDependencies ++ rest)
     -- a bizen's dictionary needeth bizens of every ancestor class.
-    parentsOf = Map.union (Map.fromList [(classDeclarationName, [name | Parameter {parameterName = Nothing, parameterType} <- classDeclarationParameters, Just name <- [lastSegment <$> headName parameterType]]) | ClassDeclaration classDeclarationName classDeclarationParameters _ <- map unshown declarations]) importedParents
+    parentsOf = Map.union (Map.fromList [(classDeclarationName, [name | Parameter {parameterName = Nothing, parameterType} <- classDeclarationParameters, Just name <- [lastQualifiedSegment <$> headName parameterType]]) | ClassDeclaration classDeclarationName classDeclarationParameters _ <- map unshown declarations]) importedParents
     ancestors className = go' Set.empty (Map.findWithDefault [] className parentsOf)
       where
         go' _ [] = []
@@ -287,19 +287,14 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       ClassDeclaration {..} -> map parameterType classDeclarationParameters ++ [ty | ClassMember _ ty <- classDeclarationMembers]
       InstanceDeclaration {..} -> instanceType : concat [maybe [] pure declarationAnnotation ++ [declarationBody] | Declaration {..} <- instanceMembers]
       _ -> []
-    instanceClass InstanceDeclaration {instanceType} = lastSegment <$> written instanceType
+    instanceClass InstanceDeclaration {instanceType} = lastQualifiedSegment <$> written instanceType
       where
         written = \case
           Product _ result -> written result
           other -> headName other
     instanceClass _ = Nothing
-    lastSegment = Name.lastQualifiedSegment
 
 defines :: Declaration -> [String]
-defines declaration = case unshown declaration of
-  Declaration {declarationName} -> [declarationName]
-  HostDeclaration {hostName} -> [hostName]
-  AssumptionDeclaration {assumptionName} -> [assumptionName]
-  InductiveDeclaration {inductiveName, inductiveConstructors} -> inductiveName : map constructorName inductiveConstructors
-  ClassDeclaration {classDeclarationName, classDeclarationMembers} -> classDeclarationName : (classDeclarationName ++ "_make") : [member | ClassMember member _ <- classDeclarationMembers]
-  _ -> []
+defines declaration =
+  map fst (declaredNames declaration)
+    ++ [classDeclarationName ++ "_make" | ClassDeclaration {classDeclarationName} <- [unshown declaration]]

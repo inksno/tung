@@ -36,6 +36,8 @@ module Tung.Core.Check
     generaliseTerms,
     assume,
     defineInferred,
+    requireNew,
+    validateTypeAnnotation,
     openObligations,
     Checking (..),
     inferTermWith,
@@ -51,9 +53,11 @@ import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
 import Data.Containers.ListUtils (nubOrd)
 import Data.Foldable (foldlM, traverse_)
+import Data.Functor.Const (Const (..))
 import Data.List (sort)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
+import GHC.Generics (Generic)
 import Tung.Core.Literal (literalType)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Render (renderMismatch)
@@ -64,7 +68,7 @@ import Tung.Identity (ModuleId (..), SymbolId (..))
 -- only independently checked definitions enter this environment. sequential
 -- insertion and unique identities prevent recursive unfolding and postulates.
 newtype Environment = Environment Globals
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 emptyEnvironment :: Environment
 emptyEnvironment = Environment Map.empty
@@ -75,7 +79,7 @@ data Inferred = Inferred
     inferredTerm :: Term,
     inferredType :: Term
   }
-  deriving stock (Eq, Show)
+  deriving stock (Eq, Show, Generic)
 
 type Typing = StateT U.Universes (Either String)
 
@@ -91,20 +95,18 @@ contextDepth :: Context -> Int
 contextDepth = length . contextTypes
 
 infer :: Environment -> Term -> Either String Inferred
-infer environment@(Environment globals) term = do
-  rejectMetas term
-  traverse_ (validLevel Nothing True) (termLevels term)
-  (ty, U.universeConstraints -> constraints) <- runStateT (inferTerm globals emptyContext term) (U.universes [])
-  annotation <- N.quote globals 0 ty
-  result <- generalise term annotation constraints
-  result <$ validate environment result
+infer environment@(Environment globals) term =
+  judgement environment term [] (inferTerm globals emptyContext term >>= lift . N.quote globals 0)
 
 check :: Environment -> Term -> Term -> Either String Inferred
-check environment@(Environment globals) term annotation = do
-  rejectMetas term
-  rejectMetas annotation
-  traverse_ (validLevel Nothing True) (termLevels term ++ termLevels annotation)
-  (_, U.universeConstraints -> constraints) <- runStateT (checkType globals emptyContext annotation >> checkTerm globals emptyContext term annotation) (U.universes [])
+check environment@(Environment globals) term annotation =
+  judgement environment term [annotation] (annotation <$ (checkType globals emptyContext annotation >> checkTerm globals emptyContext term annotation))
+
+judgement :: Environment -> Term -> [Term] -> Typing Term -> Either String Inferred
+judgement environment term extra action = do
+  traverse_ rejectMetas (term : extra)
+  traverse_ (validLevel Nothing True) (concatMap termLevels (term : extra))
+  (annotation, U.universeConstraints -> constraints) <- runStateT action (U.universes [])
   result <- generalise term annotation constraints
   result <$ validate environment result
 
@@ -120,10 +122,7 @@ define environment@(Environment globals) name annotation body = do
 assume :: Environment -> SymbolId -> Inferred -> Either String Environment
 assume environment@(Environment globals) name signature@Inferred {..} = do
   requireNew globals name
-  validate environment signature
-  N.normalise globals 0 inferredType >>= \case
-    Sort _ -> pure ()
-    _ -> Left "an axiom annotation is not a type"
+  validateTypeAnnotation environment "an axiom annotation is not a type" signature
   pure (Environment (Map.insert name (Definition inferredUniverses inferredConstraints inferredTerm Assumption) globals))
 
 defineInferred :: Environment -> SymbolId -> Inferred -> Either String Environment
@@ -135,6 +134,13 @@ defineInferred environment@(Environment globals) name result = do
 -- each identity is defined once.
 requireNew :: Globals -> SymbolId -> Either String ()
 requireNew globals name = when (Map.member name globals) (Left "duplicate definition")
+
+validateTypeAnnotation :: Environment -> String -> Inferred -> Either String ()
+validateTypeAnnotation environment@(Environment globals) message signature@Inferred {..} = do
+  validate environment signature
+  N.normalise globals 0 inferredType >>= \case
+    Sort _ -> pure ()
+    _ -> Left message
 
 insertChecked :: Globals -> SymbolId -> Inferred -> Environment
 insertChecked globals name Inferred {..} =
@@ -337,9 +343,7 @@ checkTermWith operations@Checking {..} context term annotation = do
   convertCheck context actual expected
 
 rejectMetas :: Term -> Either String ()
-rejectMetas = \case
-  Meta _ _ -> Left "unresolved term inference hole in core"
-  term -> traverse_ (rejectMetas . snd) (children term)
+rejectMetas term = unless (null (termHoles term)) (Left "unresolved term inference hole in core")
 
 convert :: Globals -> Context -> N.Value -> N.Value -> Typing ()
 convert globals context@Context {contextTypes} actual expected = do
@@ -390,32 +394,16 @@ convert globals context@Context {contextTypes} actual expected = do
     unitTyped current term = do
       universes <- get
       pure case runStateT (inferTerm globals current term) universes >>= N.quote globals (contextDepth current) . fst of
-        Right ty | (Global family _, _) <- termSpine ty, Just (_, _, 0) <- N.etaFamily globals family -> True
+        Right ty | (Global family _, _) <- termSpine ty, Just (_, _, 0) <- etaFamily globals family -> True
         _ -> False
     etaTerm term = case termSpine term of
-      (Global constructor _, arguments)
-        | Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor globals,
-          Just (_, parameters, count) <- N.etaFamily globals owner,
-          length arguments == parameters + count ->
-            Just (map snd (drop parameters arguments))
+      (Global constructor _, arguments) -> etaConstructorFields globals constructor arguments
       _ -> Nothing
 
 canonicalFields :: [(String, a)] -> Bool
 canonicalFields fields = and (zipWith (<) names (drop 1 names))
   where
     names = map fst fields
-
-mapConstraint :: (Level -> Level) -> Constraint -> Constraint
-mapConstraint f (LevelEqual left right) = LevelEqual (f left) (f right)
-mapConstraint f (LevelBelow left right) = LevelBelow (f left) (f right)
-
-validLevel :: Maybe Int -> Bool -> Level -> Either String ()
-validLevel bound holes = \case
-  LParam index | index < 0 || maybe False (index >=) bound -> Left "unbound universe parameter"
-  LMeta index | index < 0 || not holes -> Left "unresolved universe inference hole"
-  LSucc level -> validLevel bound holes level
-  LMax left right -> validLevel bound holes left >> validLevel bound holes right
-  _ -> Right ()
 
 -- direct hole equations are substituted; max constraints are retained rather
 -- than choosing one of their branches. exported constraints qualify generalised
@@ -451,19 +439,12 @@ generaliseTerms terms constraints = do
         | (index, level) : _ <- [(index, level) | (LMeta index, level) <- [(left, right), (right, left)], LMeta index `Set.notMember` levelAtoms level] ->
             Map.insert index level substitution
       _ -> substitution
-    replace substitution = \case
+    replace substitution = mapLevelAtoms \case
       LMeta index | Just level <- Map.lookup index substitution -> replace substitution level
-      LSucc level -> LSucc (replace substitution level)
-      LMax left right -> LMax (replace substitution left) (replace substitution right)
-      level -> level
-    rename names = \case
+      atom -> atom
+    rename names = mapLevelAtoms \case
       LMeta index -> LParam (names Map.! index)
-      LSucc level -> LSucc (rename names level)
-      LMax left right -> LMax (rename names left) (rename names right)
-      level -> level
+      atom -> atom
 
 levelAtoms :: Level -> Set.Set Level
-levelAtoms = \case
-  LSucc level -> levelAtoms level
-  LMax left right -> Set.union (levelAtoms left) (levelAtoms right)
-  level -> Set.singleton level
+levelAtoms = getConst . traverseLevelAtoms (Const . Set.singleton)

@@ -8,21 +8,22 @@ module Tung.Token
     Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TFunction, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt),
     closingBracket,
     isClosingBracket,
+    isKeywordToken,
     SourceSpan (..),
-    LocatedToken (..),
     Piece (..),
     PieceKind (..),
     Placement (..),
+    pieceToken,
     lexPieces,
     tokenSpan,
     consumedSpan,
     SourceFailure (..),
     lexTokens,
-    lexLocatedTokens,
-    lexLocatedTokensDetailed,
-    lexLocatedPrefix,
+    lexTokensDetailed,
+    lexTokenPrefix,
     keywordNames,
     specialNameChars,
+    escapeChars,
     unicodeScalar,
   )
 where
@@ -32,11 +33,11 @@ import Control.Monad (void)
 import Data.Bifunctor (first)
 import Data.Char (chr, isSpace, ord)
 import Data.Either (fromRight)
-import Data.IntMap.Strict qualified as IntMap
 import Data.List (mapAccumL)
 import Data.List.NonEmpty qualified as NE
 import Data.Maybe (fromMaybe, isJust)
 import Data.Void (Void)
+import GHC.Generics (Generic)
 import GHC.TypeLits (Natural)
 import Text.Megaparsec (Parsec)
 import Text.Megaparsec qualified as M
@@ -47,7 +48,7 @@ data SourceSpan = SourceSpan
   { spanStart :: !Int,
     spanEnd :: !Int
   }
-  deriving (Eq, Ord, Show)
+  deriving stock (Eq, Ord, Show, Generic)
 
 data SourceFailure = SourceFailure
   { failureSpan :: Maybe SourceSpan,
@@ -179,39 +180,27 @@ consumedSpan (Token (Just (TokenCursor (SourceSpan start _) _ finalEnd)) _ : _) 
    in Just (SourceSpan start end)
 consumedSpan _ _ = Nothing
 
-withoutTokenSpan :: Token -> Token
-withoutTokenSpan (Token _ kind) = Token Nothing kind
-
-data LocatedToken = LocatedToken
-  { locatedSpan :: !SourceSpan,
-    locatedToken :: !Token
-  }
-  deriving (Eq, Show)
-
 type Lexer = Parsec Void String
 
 lexTokens :: String -> Either String [Token]
-lexTokens = fmap (map (withoutTokenSpan . locatedToken)) . lexLocatedTokens
-
-lexLocatedTokens :: String -> Either String [LocatedToken]
-lexLocatedTokens = first failureMessage . lexLocatedTokensDetailed
+lexTokens = first failureMessage . lexTokensDetailed
 
 -- the strict lexer accepteth only a source that lexeth whole; its failure
 -- message cometh from the same rules run strictly.
-lexLocatedTokensDetailed :: String -> Either SourceFailure [LocatedToken]
-lexLocatedTokensDetailed source
+lexTokensDetailed :: String -> Either SourceFailure [Token]
+lexTokensDetailed source
   | all ((/= Unlexed) . pieceKind) pieces = Right (piecesTokens pieces)
   | otherwise = case M.parse (spaceConsumer *> many (lexeme rawTokenParser) <* M.eof) "source" source of
       Left err ->
-        let offset = utf16Offsets source IntMap.! M.errorOffset (NE.head (M.bundleErrors err))
+        let offset = utf16Length (take (M.errorOffset (NE.head (M.bundleErrors err))) source)
          in Left (SourceFailure (Just (SourceSpan offset offset)) (M.errorBundlePretty err))
       Right _ -> Left (SourceFailure Nothing "the lexers disagree; this is a compiler fault")
   where
     pieces = lexPieces source
 
 -- recovery readeth the complete tokens before an unfinished literal or comment.
-lexLocatedPrefix :: String -> [LocatedToken]
-lexLocatedPrefix = piecesTokens . takeWhile ((/= Unlexed) . pieceKind) . lexPieces
+lexTokenPrefix :: String -> [Token]
+lexTokenPrefix = piecesTokens . takeWhile ((/= Unlexed) . pieceKind) . lexPieces
 
 -- every character of a source belongeth to one piece, in order, so the pieces'
 -- texts join to the source. where no rule accepteth a character, the rest of
@@ -232,13 +221,14 @@ data PieceKind = Lexeme Token | Space | Comment Placement | Unlexed
 data Placement = Leading | Trailing
   deriving (Eq, Show)
 
+pieceToken :: Piece -> Maybe Token
+pieceToken Piece {pieceKind = Lexeme token} = Just token
+pieceToken _ = Nothing
+
 lexPieces :: String -> [Piece]
-lexPieces source = snd (mapAccumL place (False, False) (map locate raw))
+lexPieces source = snd (mapAccumL step (source, 0, False, False) raw)
   where
     raw = fromRight [] (M.parse (concat <$> many (M.try ((: []) <$> piece) M.<|> unlexed)) "source" source)
-    offsets = utf16Offsets source
-    offset = (offsets IntMap.!)
-    locate (start, finish, kind) = Piece (SourceSpan (offset start) (offset finish)) (take (finish - start) (drop start source)) kind
     unlexed = do
       start <- M.getOffset
       _ <- M.choice [void (C.string "/*" *> M.takeRest), void M.anySingle <* M.takeWhileP Nothing (/= '\n')]
@@ -249,25 +239,26 @@ lexPieces source = snd (mapAccumL place (False, False) (map locate raw))
       kind <- M.choice [Space <$ C.space1, Comment Leading <$ lineComment, Comment Leading <$ blockComment, Lexeme <$> rawTokenParser]
       finish <- M.getOffset
       pure (start, finish, kind)
-    -- the state is whether a token came before, and whether this is still its line.
-    place (afterToken, sameLine) current@Piece {pieceKind, pieceText} = case pieceKind of
-      Lexeme _ -> ((True, True), current)
-      Space -> ((afterToken, sameLine && '\n' `notElem` pieceText), current)
-      Comment _ | afterToken && sameLine -> ((afterToken, False), current {pieceKind = Comment Trailing})
-      _ -> ((afterToken, False), current)
+    -- slice each piece in order while tracking utf-16 offsets and trailing comments.
+    step (remaining, position, afterToken, sameLine) (start, finish, kind) =
+      let (text, rest) = splitAt (finish - start) remaining
+          end = position + utf16Length text
+          (afterToken', sameLine', placed) = case kind of
+            Lexeme _ -> (True, True, kind)
+            Space -> (afterToken, sameLine && '\n' `notElem` text, kind)
+            Comment _ | afterToken && sameLine -> (afterToken, False, Comment Trailing)
+            _ -> (afterToken, False, kind)
+       in ((rest, end, afterToken', sameLine'), Piece (SourceSpan position end) text placed)
 
 -- the tokens of the pieces, each knowing the end of the token before it.
-piecesTokens :: [Piece] -> [LocatedToken]
+piecesTokens :: [Piece] -> [Token]
 piecesTokens pieces = zipWith attach (0 : map (spanEnd . fst) lexemes) lexemes
   where
-    finalEnd = case [span | Piece span _ (Lexeme _) <- pieces] of
+    finalEnd = case reverse lexemes of
+      (span, _) : _ -> spanEnd span
       [] -> 0
-      spans -> spanEnd (last spans)
     lexemes = [(span, token) | Piece span _ (Lexeme token) <- pieces]
-    attach previous (span, Token _ kind) = LocatedToken span (Token (Just (TokenCursor span previous finalEnd)) kind)
-
-utf16Offsets :: String -> IntMap.IntMap Int
-utf16Offsets source = IntMap.fromList (zip [0 ..] (scanl (+) 0 (map utf16Width source)))
+    attach previous (span, Token _ kind) = Token (Just (TokenCursor span previous finalEnd)) kind
 
 -- a character outside the basic plane is a surrogate pair.
 utf16Width :: Char -> Int
@@ -352,17 +343,12 @@ textCharParser =
       M.satisfy (\codePoint -> codePoint /= '\'' && isUnicodeScalar codePoint)
     ]
 
+escapeChars :: [(Char, Char)]
+escapeChars = [('n', '\n'), ('r', '\r'), ('t', '\t'), ('\'', '\''), ('\\', '\\')]
+
 escapedCodePointParser :: Lexer Char
-escapedCodePointParser = do
-  _ <- C.char '\\'
-  M.choice
-    [ '\n' <$ C.char 'n',
-      '\r' <$ C.char 'r',
-      '\t' <$ C.char 't',
-      '\'' <$ C.char '\'',
-      '\\' <$ C.char '\\',
-      decimalEscapeParser
-    ]
+escapedCodePointParser =
+  C.char '\\' *> M.choice ([value <$ C.char code | (code, value) <- escapeChars] ++ [decimalEscapeParser])
 
 decimalEscapeParser :: Lexer Char
 decimalEscapeParser = do
@@ -418,6 +404,9 @@ lexeme = L.lexeme spaceConsumer
 -- `effect`, the type of actions, is lexed as a name but presented as a keyword.
 keywordNames :: [String]
 keywordNames = map fst keywordTokens ++ ["effect"]
+
+isKeywordToken :: Token -> Bool
+isKeywordToken token = token `elem` map snd keywordTokens
 
 keywordOrIdent :: String -> Token
 -- only a standalone star is kind syntax; names such as ‥ remain whole.

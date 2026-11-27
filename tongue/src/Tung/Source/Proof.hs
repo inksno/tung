@@ -55,7 +55,7 @@ auditDependencies (ProofAudit _ _ dependencies) = dependencies
 -- types and bodies also findeth holes hidden in annotations.
 auditProof :: SourceProgram -> String -> Either String ProofAudit
 auditProof program@SourceProgram {globalNames} name = do
-  symbol <- resolve program name
+  symbol <- resolveVisible name globalNames
   definition <- findDefinition symbol
   reached <- walk Set.empty [symbol]
   let dependencies =
@@ -110,7 +110,7 @@ verifyProof program strict allowed audited = do
   unless (null problems) (Left (intercalate "\n" problems))
   where
     allow name = do
-      symbol <- resolve program name
+      symbol <- resolveVisible name (globalNames program)
       case Map.lookup symbol (globals (sourceEnvironment program)) of
         Just Definition {definitionBody = Assumption} -> Right symbol
         _ -> Left ("allowed name '" ++ name ++ "' is not an axiom")
@@ -122,11 +122,6 @@ auditVerified :: SourceProgram -> Bool -> Either String (Maybe [String]) -> Stri
 auditVerified program strict policy name = do
   audit <- auditProof program name
   pure (audit, policy >>= \allowed -> verifyProof program strict allowed audit)
-
-resolve :: SourceProgram -> String -> Either String SymbolId
-resolve SourceProgram {globalNames} name = case lookupName name globalNames of
-  Just (AmbiguousName namespaces) -> Left (ambiguousName name namespaces)
-  binding -> maybe (Left ("unknown name '" ++ name ++ "'")) Right (binding >>= bindingSymbol)
 
 definitionReferences :: Definition -> [SymbolId]
 definitionReferences Definition {definitionType, definitionBody} = termReferences definitionType ++ body definitionBody

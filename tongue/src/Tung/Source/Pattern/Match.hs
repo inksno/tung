@@ -155,10 +155,7 @@ projectRows environment groups defaults rows = catMaybes <$> traverse project ro
     -- omitted implicit patterns and explicit patterns cannot be misaligned.
     align = \case
       PConstructor constructor subpatterns -> do
-        fields <- maybe (E.failure "missing constructor fields") pure do
-          Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor (globals environment)
-          Definition {definitionBody = TypeConstructor info} <- Map.lookup owner (globals environment)
-          lookup constructor (inductiveConstructorInfo info)
+        (_, fields) <- maybe (E.failure "missing constructor fields") pure (constructorInfo (globals environment) constructor)
         assigned <- assignFields fields subpatterns >>= traverse align
         pure (PConstructor constructor (zip [plicity | (plicity, _, _) <- fields] assigned))
       PNamed name pattern -> PNamed name <$> align pattern

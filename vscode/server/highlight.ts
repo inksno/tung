@@ -1,6 +1,6 @@
 // compiler roles and workspace resolution supply semantic highlighting.
 import type { SourceRole } from "./checker.ts";
-import { lastQualifiedSegment } from "./syntax.ts";
+import { lastQualifiedSegment, linePositions } from "./syntax.ts";
 
 const tokenTypes = [
   "keyword",
@@ -54,21 +54,14 @@ const buildHighlightRanges = (
     ([, , role, modifiers]) =>
       role === "import" || modifiers.includes("constructor"),
   );
-  const lineStarts = [0];
-  for (const newline of source.matchAll(/\r\n|\r|\n/g)) {
-    lineStarts.push(newline.index + newline[0].length);
-  }
-  let line = 0;
+  const at = linePositions(source);
   const ranges: HighlightRange[] = [];
   for (const [start, end, role, originalModifiers] of roles) {
     // compiler ranges are ordered UTF-16 offsets, matching the lsp encoding.
-    while (line + 1 < lineStarts.length && lineStarts[line + 1] <= start)
-      line++;
     const token: HighlightToken = {
       text: source.slice(start, end),
       offset: start,
-      line,
-      char: start - lineStarts[line],
+      ...at(start),
     };
     if (token.text === "_" || role === "plain") continue;
     const namesType = checkedType(start);

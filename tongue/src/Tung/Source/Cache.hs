@@ -1,5 +1,3 @@
-{-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE StandaloneDeriving #-}
 {-# OPTIONS_GHC -Wno-orphans #-}
 
 -- | checked module interfaces on disk. a key hasheth a module's source, the
@@ -24,7 +22,6 @@ import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Word (Word64, Word8)
-import GHC.Generics (Generic)
 import Numeric (showHex)
 import System.Directory (createDirectoryIfMissing, doesFileExist, getModificationTime, renameFile)
 import System.Environment (getExecutablePath)
@@ -37,32 +34,6 @@ import Tung.Source.Environment
 import Tung.Source.Parse (SourceSnapshot (..))
 import Tung.Source.Syntax (Declaration (..))
 import Tung.Token (SourceSpan (..))
-
-deriving stock instance Generic ModuleId
-
-deriving stock instance Generic SourceSpan
-
-deriving stock instance Generic Constraint
-
-deriving stock instance Generic InductiveInfo
-
-deriving stock instance Generic DefinitionBody
-
-deriving stock instance Generic Definition
-
-deriving stock instance Generic Environment
-
-deriving stock instance Generic Inferred
-
-deriving stock instance Generic NameBinding
-
-deriving stock instance Generic Names
-
-deriving stock instance Generic ClassInfo
-
-deriving stock instance Generic Hole
-
-deriving stock instance Generic SourceProgram
 
 instance Binary ModuleId
 

@@ -139,14 +139,7 @@ snapshotVisible compiled source modules = own ++ imported
     (declarations, _, _) = recoverSnapshot source
     reached = reachable compiled modules declarations
     available = [entry | entry@(_, ImportDeclaration path _) <- declarations, Map.member path reached]
-    own = [(name, SymbolId RootModule name, constructor) | (_, declaration) <- declarations, (name, constructor) <- defined (unshown declaration)]
-    defined = \case
-      Declaration {declarationName} -> [(declarationName, False)]
-      HostDeclaration {hostName} -> [(hostName, False)]
-      AssumptionDeclaration {assumptionName} -> [(assumptionName, False)]
-      InductiveDeclaration {inductiveName, inductiveConstructors} -> (inductiveName, False) : [(constructorName constructor, True) | constructor <- inductiveConstructors]
-      ClassDeclaration {classDeclarationName, classDeclarationMembers} -> (classDeclarationName, False) : [(member, False) | ClassMember member _ <- classDeclarationMembers]
-      _ -> []
+    own = [(name, SymbolId RootModule name, constructor) | (_, declaration) <- declarations, (name, constructor) <- declaredNames declaration]
     imported = case Modules.moduleEnvironment available reached of
       Left _ -> []
       Right SourceProgram {globalNames, programEnvironment} ->

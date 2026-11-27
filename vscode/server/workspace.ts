@@ -3,9 +3,10 @@
 // before a request, and text and file changes invalidate models and caches.
 // a written name resolveth as checking resolved it, else to a local binder
 // in scope, else through the module's visible names; nothing is guessed.
+import * as childProcess from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import type { Location, Position, Range } from "vscode-languageserver/node";
 import {
   analyzeDocument,
@@ -20,6 +21,7 @@ import {
 import {
   emptyNames,
   emptySyntax,
+  toFilePath,
   type SourceNames,
   type SourceSyntax,
 } from "./checker.ts";
@@ -481,12 +483,56 @@ const realPath = (file: string | undefined) => {
     return undefined;
   }
 };
-const toFilePath = (uri: string | null | undefined) => {
-  try {
-    return uri?.startsWith("file:") ? fileURLToPath(uri) : undefined;
-  } catch {
-    return undefined;
-  }
+const resolveLibraryPaths = (
+  declared: string[],
+  configured: unknown,
+  inherited: string | undefined,
+): string[] => {
+  const settings = Array.isArray(configured)
+    ? configured.filter(
+        (entry): entry is string => typeof entry === "string" && Boolean(entry),
+      )
+    : [];
+  const environment = inherited?.split(path.delimiter).filter(Boolean) || [];
+  return [
+    ...new Set(
+      [...declared, ...settings, ...environment].map((root) =>
+        path.resolve(root),
+      ),
+    ),
+  ];
 };
-export { toFilePath, uniqueByKey, WorkspaceIndex };
+const readDeclaredLibraryPaths = (
+  executable: string | undefined,
+  projects: string[],
+): string[] => {
+  if (!executable) return [];
+  const roots: string[] = [];
+  for (const project of projects) {
+    try {
+      const output = childProcess.execFileSync(
+        executable,
+        ["--library-paths", project],
+        { encoding: "utf8", timeout: 60_000 },
+      );
+      roots.push(...output.split(/\r?\n/u).filter(Boolean));
+    } catch (error) {
+      const output =
+        error && typeof error === "object" && "stdout" in error
+          ? String(error.stdout).trim()
+          : "";
+      throw new Error(
+        `cannot resolve libraries for ${project}: ${output || String(error)}`,
+      );
+    }
+  }
+  return roots;
+};
+export {
+  readDeclaredLibraryPaths,
+  resolveLibraryPaths,
+  toFilePath,
+  uniqueByKey,
+  WorkspaceIndex,
+};
 export type { Completion, PrimitiveDefinition, Referent };

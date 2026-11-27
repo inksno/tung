@@ -12,33 +12,37 @@ const closeForOpen = new Map([
 ]);
 const closingDelimiters = new Set(closeForOpen.values());
 
-// the compiler's UTF-16 token spans, with lsp line and character positions.
-const sourceTokens = (text: string, syntax: SourceSyntax) => {
-  const lineStarts = [0];
+// UTF-16 offset to zero-based line and character, advancing monotonically when
+// queried in order.
+const linePositions = (text: string) => {
+  const starts = [0];
   for (const newline of text.matchAll(/\r\n|\r|\n/g)) {
-    lineStarts.push(newline.index + newline[0].length);
+    starts.push(newline.index + newline[0].length);
   }
   let line = 0;
-  const lineOf = (offset: number) => {
-    while (line > 0 && lineStarts[line] > offset) line -= 1;
-    while (line + 1 < lineStarts.length && lineStarts[line + 1] <= offset)
-      line += 1;
-    return line;
+  return (offset: number) => {
+    while (line > 0 && starts[line] > offset) line -= 1;
+    while (line + 1 < starts.length && starts[line + 1] <= offset) line += 1;
+    return { line, char: offset - starts[line] };
   };
+};
+
+// the compiler's UTF-16 token spans, with lsp line and character positions.
+const sourceTokens = (text: string, syntax: SourceSyntax) => {
+  const at = linePositions(text);
   return syntax.tokens.map(([offset, endOffset, kind], index) => {
-    const startLine = lineOf(offset);
-    const char = offset - lineStarts[startLine];
-    const endLine = lineOf(endOffset);
+    const start = at(offset);
+    const end = at(endOffset);
     return {
       index,
       kind,
       text: text.slice(offset, endOffset),
       offset,
-      line: startLine,
-      char,
+      line: start.line,
+      char: start.char,
       endOffset,
-      endLine,
-      endChar: endOffset - lineStarts[endLine],
+      endLine: end.line,
+      endChar: end.char,
     };
   });
 };
@@ -104,6 +108,7 @@ export {
   findOpening,
   languageNames,
   lastQualifiedSegment,
+  linePositions,
   sourceTokens,
   tokenDepths,
 };

@@ -7,8 +7,8 @@ import Control.Applicative ((<|>))
 import Control.Monad (guard)
 import Data.Bifunctor (bimap)
 import Data.List (nub)
-import Data.Maybe (isJust, listToMaybe)
-import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..))
+import Data.Maybe (isJust, listToMaybe, maybeToList)
+import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..), pieceToken)
 import Tung.Token qualified as T
 
 shorten :: String -> String
@@ -156,9 +156,7 @@ wholeExpression before after =
     ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TClass, TInstance, TAxiom, TImport, TYield]
 
 lexemes :: T.Piece -> [Token]
-lexemes = \case
-  T.Piece {T.pieceKind = T.Lexeme token} -> [token]
-  _ -> []
+lexemes = maybeToList . T.pieceToken
 
 spaceOrLexeme :: T.Piece -> Bool
 spaceOrLexeme = \case

@@ -10,6 +10,7 @@ module Test.Compile
     loadStandard,
     shareStandard,
     checkStandardModule,
+    filesWithExtension,
   )
 where
 
@@ -94,11 +95,12 @@ shareStandard = do
 -- checking dependeth only on the compiler library's sources, so interfaces
 -- outlive a rebuild that changed only the tests.
 libraryBuild :: IO String
-libraryBuild = show . foldl' (\hash character -> (hash `xor` ord character) * 16777619) (2166136261 :: Int) . concat <$> (traverse readFile . sort =<< sources "src")
-  where
-    sources directory = do
-      entries <- map (directory </>) <$> listDirectory directory
-      concat <$> traverse (\entry -> doesDirectoryExist entry >>= \nested -> if nested then sources entry else pure [entry | takeExtension entry == ".hs"]) entries
+libraryBuild = show . foldl' (\hash character -> (hash `xor` ord character) * 16777619) (2166136261 :: Int) . concat <$> (traverse readFile . sort =<< filesWithExtension ".hs" "src")
+
+filesWithExtension :: String -> FilePath -> IO [FilePath]
+filesWithExtension extension directory = do
+  entries <- map (directory </>) <$> listDirectory directory
+  concat <$> traverse (\entry -> doesDirectoryExist entry >>= \nested -> if nested then filesWithExtension extension entry else pure [entry | takeExtension entry == extension]) entries
 
 sharedVariable :: String
 sharedVariable = "TUNG_TEST_INTERFACES"

@@ -12,7 +12,6 @@ module Tung.Core.Literal
     literalValue,
     valueLiteral,
     hostTypeSymbol,
-    coreConstructor,
     renderLiteral,
     literalConstructor,
     constructedLiteral,
@@ -27,7 +26,8 @@ import GHC.Float (castDoubleToWord64, castWord64ToDouble)
 import GHC.Generics (Generic)
 import GHC.TypeLits (Natural)
 import Tung.Identity (ModuleId (..), SymbolId (..))
-import Tung.Primitive (HostValue (..), hostTypeId, integerNegativeId, integerPositiveId, naturalSuccessorId, naturalZeroId, primitiveTypeNames)
+import Tung.Primitive (HostValue (..), hostTypeId, integerNegativeId, integerPositiveId, literalTypeNames, naturalSuccessorId, naturalZeroId, primitiveTypeNames)
+import Tung.Token (escapeChars)
 
 -- floats are stored by bit pattern, so equality is reflexive even for NaN.
 data HostLiteral
@@ -69,9 +69,6 @@ constructedLiteral constructor fields = case fields of
     | constructor == integerNegativeId -> Just (IntegerValue (negate (toInteger value) - 1))
   _ -> Nothing
 
-literalTypeNames :: [String]
-literalTypeNames = ["string", "ℕ", "ℤ", "float", "unicode"]
-
 literalValue :: HostLiteral -> HostValue
 literalValue = \case
   TextValue x -> HostText x
@@ -96,11 +93,6 @@ hostTypeSymbol name
   | name `elem` primitiveTypeNames = Just (SymbolId PrimitiveModule name)
   | otherwise = hostTypeId name
 
--- the ordinary checker qualifieth a constructor with its type, as `optional@some`;
--- the core nameth it alone. names never contain `@`.
-coreConstructor :: SymbolId -> SymbolId
-coreConstructor (SymbolId owner name) = SymbolId owner (drop 1 (dropWhile (/= '@') name))
-
 -- a literal as source spelleth it.
 renderLiteral :: HostLiteral -> String
 renderLiteral = \case
@@ -110,4 +102,4 @@ renderLiteral = \case
   FloatBits x -> show (castWord64ToDouble x)
   UnicodeValue x -> '`' : fromMaybe (if isControl x then "\\" ++ show (ord x) ++ ";" else [x]) (escaped x)
   where
-    escaped character = lookup character [('\n', "\\n"), ('\r', "\\r"), ('\t', "\\t"), ('\'', "\\'"), ('\\', "\\\\")]
+    escaped character = (\code -> ['\\', code]) <$> lookup character [(value, code) | (code, value) <- escapeChars]

@@ -27,7 +27,7 @@ import Data.Set qualified as Set
 import System.FilePath (splitDirectories)
 import Tung.Core.Check qualified as K
 import Tung.Core.Inductive qualified as I
-import Tung.Core.Literal (coreConstructor, hostTypeSymbol, literalTypeNames)
+import Tung.Core.Literal (hostTypeSymbol, literalTypeNames)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol)
@@ -75,14 +75,10 @@ literalCaseSymbol = SymbolId PrimitiveModule "literal_case"
 -- operation. only a pure operation can have one.
 defineHost :: K.Environment -> SymbolId -> String -> Maybe SymbolId -> K.Inferred -> Either String K.Environment
 defineHost environment@(K.Environment globals) name key model signature@K.Inferred {..} = do
-  when (Map.member name globals) (Left "duplicate definition")
+  K.requireNew globals name
   HostBinding {hostSignature} <- maybe (Left ("unknown host key '" ++ key ++ "'")) pure (findForeignBinding key)
   when (any (isHost key . definitionBody) (Map.elems globals)) (Left ("host key '" ++ key ++ "' is already bound"))
-  K.validate environment signature
-  sort <- N.normalise globals 0 inferredType
-  case sort of
-    Sort _ -> pure ()
-    _ -> Left "host annotation is not a type"
+  K.validateTypeAnnotation environment "host annotation is not a type" signature
   -- validation checked the annotation; raw normalisation is now safe.
   ty <- N.normalise globals 0 inferredTerm
   unless (matches hostSignature ty) (Left ("host key '" ++ key ++ "' requireth a different type"))
@@ -124,7 +120,6 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
       Just _ | Set.member name seen -> pure seen
       Just HostDataSchema {..} -> do
         let invalid = Left ("host data '" ++ name ++ "' requireth its catalogued constructors")
-            constructors = [(coreConstructor constructor, signature) | (constructor, signature) <- hostDataConstructors]
         symbol <- maybe invalid pure (hostTypeSymbol name)
         Definition {definitionType, definitionBody} <- maybe invalid pure (Map.lookup symbol globals)
         info <- case definitionBody of
@@ -135,11 +130,11 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
         unless
           ( inductiveParameterCount info == length hostDataParameters
               && null (inductiveIndexPlicities info)
-              && sort actualConstructors == sort (map fst constructors)
+              && sort actualConstructors == sort (map fst hostDataConstructors)
               && parameterKinds (length hostDataParameters) normal
           )
           invalid
-        forM_ constructors \(constructor, signature) -> do
+        forM_ hostDataConstructors \(constructor, signature) -> do
           index <- maybe invalid pure (elemIndex constructor actualConstructors)
           Definition {definitionType, definitionBody} <- maybe invalid pure (Map.lookup constructor globals)
           case definitionBody of
@@ -147,7 +142,7 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
             _ -> invalid
           normal <- N.normalise globals 0 definitionType
           unless (matches signature normal) invalid
-        types (Set.insert name seen) (concatMap (\(_, HostSignature {..}) -> hostArguments ++ [hostResult]) constructors)
+        types (Set.insert name seen) (concatMap (\(_, HostSignature {..}) -> hostArguments ++ [hostResult]) hostDataConstructors)
     parameterKinds 0 (Sort _) = True
     parameterKinds count (Pi Explicit (Sort _) result) | count > 0 = parameterKinds (count - 1) result
     parameterKinds _ _ = False
@@ -158,7 +153,7 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
 -- type. conversion never unfoldeth it, so normalisation terminateth.
 defineFixpoint :: K.Environment -> SymbolId -> K.Inferred -> Either String K.Environment
 defineFixpoint (K.Environment globals) name result@K.Inferred {..} = do
-  when (Map.member name globals) (Left "duplicate definition")
+  K.requireNew globals name
   -- validation readeth no arity; the inputs are counted once the type is checked.
   let environment arity = K.Environment (Map.insert name (Definition inferredUniverses inferredConstraints inferredType (Fixpoint arity inferredTerm)) globals)
   K.validate (environment 0) result
@@ -196,10 +191,9 @@ matches HostSignature {..} = quantified [] hostVariables
       HostVar variable | Local index <- actual -> fmap (+ depth) (elemIndex variable bound) == Just index
       HostCon typeName | Global symbol _ <- actual -> hostTypeSymbol typeName == Just symbol
       HostApp typeName arguments
-        | (Global symbol _, actuals) <- spine actual [],
+        | (Global symbol _, actuals) <- termSpine actual,
+          all ((== Explicit) . fst) actuals,
           length arguments == length actuals ->
-            hostTypeSymbol typeName == Just symbol && and (zipWith (hostType bound depth) arguments actuals)
+            hostTypeSymbol typeName == Just symbol && and (zipWith (hostType bound depth) arguments (map snd actuals))
       HostArrow arguments result -> function bound depth arguments result actual
       _ -> False
-    spine (Apply Explicit function argument) arguments = spine function (argument : arguments)
-    spine term arguments = (term, arguments)

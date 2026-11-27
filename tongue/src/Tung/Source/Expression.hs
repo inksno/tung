@@ -65,10 +65,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
             Nothing -> E.failure ("unknown name '" ++ name ++ "'")
     (term,) <$> inferCore scope term
   Induce name -> do
-    family <- case lookupName name names of
-      Just (AmbiguousName modules) -> E.failure (ambiguousName name modules)
-      Just binding | Just family <- bindingSymbol binding -> pure family
-      _ -> E.failure ("unknown name '" ++ name ++ "'")
+    family <- E.fromEither (resolveVisible name names)
     term <- case Map.lookup (inductionSymbol family) (globals environment) of
       Just Definition {definitionUniverses, definitionBody = Eliminator _} ->
         Global (inductionSymbol family) <$> E.freshLevels definitionUniverses

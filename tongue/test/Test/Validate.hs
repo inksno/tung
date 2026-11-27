@@ -2,7 +2,7 @@
 module Test.Validate (group) where
 
 import Data.Map.Strict qualified as Map
-import Test.Harness (Test, checkSource)
+import Test.Harness (Test, checkSource, expect, expectEq)
 import Tung.Source (snapshotImportPaths, sourceSnapshot)
 
 group :: IO [Test]
@@ -55,10 +55,8 @@ validationCase :: String -> Bool -> String -> Test
 validationCase name shouldPass source =
   let imports = Map.fromList [(path, "") | path <- snapshotImportPaths (sourceSnapshot source)]
       result = checkSource False source (Map.difference imports libraryPaths)
-   in pure $ case (shouldPass, result) of
-        (True, "type ok") -> Nothing
-        (True, message) -> Just (name ++ ": unexpected rejection: " ++ message)
-        (False, "type ok") -> Just (name ++ ": unexpected acceptance")
-        _ -> Nothing
+   in if shouldPass
+        then expectEq name "type ok" result
+        else expect (name ++ ": unexpected acceptance") (result /= "type ok")
   where
     libraryPaths = Map.fromList [(path, ()) | path <- ["type/list.tung", "often.tung", "is.tung"]]

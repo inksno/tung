@@ -29,14 +29,13 @@ module Tung.Core.Normalise
 where
 
 import Control.Monad (foldM, zipWithM)
-import Data.List (find, findIndex)
+import Data.List (find)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isNothing)
-import Tung.Core.Literal (constructedLiteral, coreConstructor, literalConstructor, literalType, literalValue, valueLiteral)
+import Tung.Core.Literal (constructedLiteral, literalConstructor, literalType, literalValue, valueLiteral)
 import Tung.Core.Syntax
 import Tung.Core.Universe (normaliseLevel)
 import Tung.Identity (SymbolId (..))
-import Tung.Primitive (HostBinding (..), HostSignature (..), HostType (..), HostValue (..), consConstructorId, emptyConstructorId, findForeignBinding, integerNegativeId, integerPositiveId, listName, naturalSuccessorId, nayConstructorId, noneConstructorId, productConstructorId, pureOperation, someConstructorId, yeaConstructorId)
+import Tung.Primitive (HostBinding (..), HostSignature (..), HostType (..), HostValue (..), consConstructorId, emptyConstructorId, findForeignBinding, hostConstructor, integerNegativeId, integerPositiveId, listName, naturalSuccessorId, pureOperation)
 
 data Value
   = VSort Level
@@ -136,7 +135,7 @@ evaluateGlued normaliser environment = \case
       Nothing -> Right (VNeutral (NMeta identity argumentValues))
       Just solution -> do
         function <- evaluateGlued normaliser [] solution
-        foldM (applyGlued normaliser Explicit) function argumentValues
+        applyGluedSpine normaliser function [(Explicit, argument) | argument <- argumentValues]
   Literal name value -> Right (VLiteral name value)
   RecordType fields -> VRecordType <$> traverse (traverse (evaluateGlued normaliser environment)) fields
   Record fields -> VRecord <$> traverse (traverse (evaluateGlued normaliser environment)) fields
@@ -148,23 +147,17 @@ evaluateGlued normaliser environment = \case
       let normalLevels = map normaliseLevel levels
        in Right (VGlued name normalLevels [] (evaluateWith normaliser [] (instantiateCheckedLevels normalLevels term)))
 
--- applying a folded definition extendeth its spine; its unfolding followeth
--- lazily.
-applyGlued :: Normaliser -> Plicity -> Value -> Value -> Either String Value
-applyGlued normaliser plicity function argument = case function of
-  VGlued name levels spine unfolded ->
-    Right (VGlued name levels (spine ++ [(plicity, argument)]) (unfolded >>= \value -> applyValueWith normaliser plicity value argument))
-  _ -> applyValueWith normaliser plicity function argument
-
 -- a value applied to a spine of arguments.
 applySpine :: Normaliser -> Value -> [(Plicity, Value)] -> Either String Value
 applySpine normaliser = foldM (\function (plicity, argument) -> applyValueWith normaliser plicity function argument)
 
+-- applying a folded definition extendeth its spine; its unfolding followeth lazily.
 applyGluedSpine :: Normaliser -> Value -> [(Plicity, Value)] -> Either String Value
-applyGluedSpine normaliser function arguments = case function of
-  VGlued name levels spine unfolded ->
-    Right (VGlued name levels (spine ++ arguments) (unfolded >>= \value -> applySpine normaliser value arguments))
-  _ -> foldM (\function' (plicity, argument) -> applyGlued normaliser plicity function' argument) function arguments
+applyGluedSpine _ function [] = Right function
+applyGluedSpine normaliser (VGlued name levels spine unfolded) arguments =
+  Right (VGlued name levels (spine ++ arguments) (unfolded >>= \value -> applySpine normaliser value arguments))
+applyGluedSpine normaliser function ((plicity, argument) : rest) =
+  applyValueWith normaliser plicity function argument >>= \next -> applyGluedSpine normaliser next rest
 
 instantiate :: Globals -> Closure -> Value -> Either String Value
 instantiate = instantiateWith . closed
@@ -199,7 +192,7 @@ forceStep normaliser = \case
       Nothing -> Right (VNeutral (NMeta identity arguments))
       Just solution -> do
         function <- evaluateWith normaliser [] solution
-        foldM (applyValueWith normaliser Explicit) function arguments
+        applySpine normaliser function [(Explicit, argument) | argument <- arguments]
   -- a local or inert global never reduceth. an eliminator reduceth on its
   -- whole spine as it would on each prefix in turn, since a prefix shorter
   -- than its arity is stuck and a longer one waiteth on the same scrutinee.
@@ -236,32 +229,17 @@ field normaliser index value =
   forceWith normaliser value >>= \case
     VNeutral neutral
       | (NGlobal constructor _, arguments) <- neutralSpine neutral,
-        Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
-        Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount}} <- Map.lookup owner (normalGlobals normaliser) ->
-          case drop (inductiveParameterCount + index) arguments of
+        Just (parameters, _) <- constructorInfo (normalGlobals normaliser) constructor ->
+          case drop (parameters + index) arguments of
             (_, argument) : _ -> Right argument
             [] -> Left "field of an unsaturated constructor"
       | otherwise -> Right (VNeutral (NField index neutral))
     _ -> Left "field of a non-constructor value"
 
--- a family with one constructor, no indices, and no field that nameth a
--- family of its group hath η, as lean's structures: each of its values
--- equaleth its constructor applied to its fields. a recursive family is
--- excluded, since eliminating a neutral child would unfold without end.
-etaFamily :: Globals -> SymbolId -> Maybe (SymbolId, Int, Int)
-etaFamily globals family = case definitionBody <$> Map.lookup family globals of
-  Just (TypeConstructor InductiveInfo {inductiveFamilies = [_], inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)], inductiveParameterCount})
-    | all (\(_, _, recursive) -> isNothing recursive) fields -> Just (constructor, inductiveParameterCount, length fields)
-  _ -> Nothing
-
 -- the fields of a saturated constructor application of an η family.
 etaFields :: Globals -> Neutral -> Maybe [Value]
 etaFields globals neutral = case neutralSpine neutral of
-  (NGlobal constructor _, arguments)
-    | Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor globals,
-      Just (_, parameters, count) <- etaFamily globals owner,
-      length arguments == parameters + count ->
-        Just (map snd (drop parameters arguments))
+  (NGlobal constructor _, arguments) -> etaConstructorFields globals constructor arguments
   _ -> Nothing
 
 -- induction reduceth on constructors and, for an η family, on any neutral
@@ -321,9 +299,7 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
                 function <- evaluateGlued normaliser [] (Global symbol levels)
                 applyGluedSpine normaliser function arguments
               Nothing -> stuck
-    Just Definition {definitionBody = Eliminator family} -> do
-      info <- inductiveInfo (normalGlobals normaliser) family
-      eliminate levels family info arguments
+    Just Definition {definitionBody = Eliminator family} -> eliminate levels family arguments
     _ -> stuck
   _ -> stuck
   where
@@ -338,9 +314,9 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
             (NGlobal constructor _, fields) <- neutralSpine constructed ->
               case [field | (Explicit, field) <- fields] of
                 []
-                  | constructor == coreConstructor emptyConstructorId -> Right (Just (HostList []))
+                  | constructor == emptyConstructorId -> Right (Just (HostList []))
                 [first, rest]
-                  | constructor == coreConstructor consConstructorId -> do
+                  | constructor == consConstructorId -> do
                       head' <- decode element first
                       tail' <- decode ty rest
                       Right case (head', tail') of
@@ -363,14 +339,13 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
           forceWith normaliser ty >>= \case
             VNeutral neutral
               | (NGlobal family levels, arguments) <- neutralSpine neutral,
-                let symbol = coreConstructor constructor,
-                Just Definition {definitionType, definitionBody = DataConstructor owner _} <- Map.lookup symbol (normalGlobals normaliser),
+                Just Definition {definitionType, definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
                 owner == family -> do
                   annotation <- instantiateLevels levels definitionType >>= evaluateWith normaliser []
                   let parameters = [(Implicit, parameter) | (_, parameter) <- arguments]
                   fieldType <- foldM instantiateProduct annotation parameters
                   fields <- encodeFields fieldType writtenFields
-                  pure (VNeutral (applyNeutral (NGlobal symbol levels) (parameters ++ fields)))
+                  pure (VNeutral (applyNeutral (NGlobal constructor levels) (parameters ++ fields)))
             _ -> Left "invalid checked host result family"
       | otherwise = Left "invalid checked host result value"
     encodeFields ty [] =
@@ -384,19 +359,8 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
           remaining <- instantiateWith normaliser codomain field
           ((plicity, field) :) <$> encodeFields remaining rest
         _ -> Left "extra checked host result fields"
-    hostConstructor = \case
-      HostTruth truth -> Just (if truth then yeaConstructorId else nayConstructorId, [])
-      HostOption Nothing -> Just (noneConstructorId, [])
-      HostOption (Just value) -> Just (someConstructorId, [value])
-      HostPair first second -> Just (productConstructorId, [first, second])
-      HostList [] -> Just (emptyConstructorId, [])
-      HostList (first : rest) -> Just (consConstructorId, [first, HostList rest])
-      _ -> Nothing
-    eliminate levels family info@InductiveInfo {..} arguments = do
-      groupMethods <- inductiveMethods (normalGlobals normaliser) info
-      let motiveCount = length inductiveFamilies
-          prefixCount = inductiveParameterCount + motiveCount + length groupMethods
-          total = prefixCount + length inductiveIndexPlicities + 1
+    eliminate levels family arguments = do
+      (info@InductiveInfo {..}, prefixCount, total) <- eliminatorCounts (normalGlobals normaliser) family
       if length arguments < total
         then stuck
         else do
@@ -412,11 +376,7 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
           case scrutinee of
             VNeutral value -> case neutralSpine value of
               (NGlobal constructor _, constructorArguments)
-                | Just Definition {definitionBody = DataConstructor owner index} <- Map.lookup constructor (normalGlobals normaliser),
-                  Just row <- if owner == family then Just index else findIndex ((== constructor) . fst) inductiveConstructorInfo,
-                  row >= 0,
-                  ((selected, fields), rule) : _ <- drop row (zip inductiveConstructorInfo inductiveRules),
-                  selected == constructor,
+                | Just (fields, rule) <- constructorRule (normalGlobals normaliser) family info constructor,
                   length constructorArguments == inductiveConstructorParameterCount + length fields ->
                     fire rule (map snd (drop inductiveConstructorParameterCount constructorArguments))
               (headValue, _)
@@ -494,9 +454,7 @@ quoteDisplayWith normaliser depth value =
     refold (context, currentDepth, neutral) = case neutralSpine neutral of
       (NGlobal eliminator _, arguments)
         | Just Definition {definitionBody = Eliminator family} <- Map.lookup eliminator (normalGlobals normaliser),
-          Right info@InductiveInfo {..} <- inductiveInfo (normalGlobals normaliser) family,
-          Right methods <- inductiveMethods (normalGlobals normaliser) info,
-          let arity = inductiveParameterCount + length inductiveFamilies + length methods + length inductiveIndexPlicities + 1,
+          Right (_, _, arity) <- eliminatorCounts (normalGlobals normaliser) family,
           length arguments >= arity -> do
             let (eliminated, extra) = splitAt arity arguments
                 (_, child) = last eliminated
