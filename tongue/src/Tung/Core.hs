@@ -7,6 +7,7 @@ module Tung.Core
     Term (..),
     HostLiteral (..),
     children,
+    subterms,
     mapChildren,
     SymbolId (..),
     ModuleId (..),
@@ -32,5 +33,5 @@ where
 
 import Tung.Core.Check
 import Tung.Core.Inductive
-import Tung.Core.Syntax (HostLiteral (..), children, mapChildren)
+import Tung.Core.Syntax (HostLiteral (..), children, mapChildren, subterms)
 import Tung.Identity (inductionSymbol)

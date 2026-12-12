@@ -1,6 +1,7 @@
 -- closed examples exercise dependent typing independently of source elaboration.
 module Test.Core (group) where
 
+import Control.Monad (foldM)
 import Data.Either (isRight)
 import Test.Harness (Test, expect, expectEq, propertyTest)
 import Test.QuickCheck qualified as QuickCheck
@@ -85,6 +86,19 @@ kernelTests =
       let assumptions = inferredConstraints result
       pure (inferredUniverses result, universeEntails assumptions (LevelEqual (LParam 0) (LParam 1)), universeEntails assumptions (LevelEqual (LParam 0) (LParam 2))),
     expectEq "the kernel independently accepteth a constrained universe judgement" (Right ()) (validate emptyEnvironment constrained),
+    expectEq "a value's own universe holes take their least values; a type keepeth its holes" (Right [(0, [], Just lowered), (1, [LevelBelow (level 2) (LParam 0)], Nothing)]) $ do
+      environment <- defineInductive emptyEnvironment (InductiveDeclaration (name "wrap") (name "wrap_induction") 0 2 [LevelBelow (LSucc (LParam 1)) (LParam 0)] (Sort (LParam 0)) [(name "wrap_make", Pi Explicit (Sort (LParam 1)) (Global (name "wrap") [LParam 0, LParam 1]))])
+      value <- infer environment (passing [LMeta 0, LMeta 1])
+      family <- infer environment (Global (name "wrap") [LMeta 0, level 1])
+      pure [(inferredUniverses result, inferredConstraints result, term) | (result, term) <- [(value, Just (inferredTerm value)), (family, Nothing)]],
+    -- `tower` is thirty nested `double`s; its normal form hath 2^30 nodes, so
+    -- only a comparison that leaveth equal parts folded endeth.
+    expectEq "conversion compareth folded parts and unfoldeth only the pair that differeth" (Right ()) $ do
+      start <- carrierEnvironment
+      environment <- foldM (\current (symbol, annotation, body) -> define current (name symbol) (Just annotation) body) start folding
+      let pair a b = Apply Explicit (Apply Explicit (Global (name "pair") []) a) b
+          tower = Global (name "tower") []
+      () <$ check environment (Lambda Explicit (pair tower carrier) (Local 0)) (Pi Explicit (pair tower (Apply Explicit (Global (name "same") []) carrier)) (pair tower carrier)),
     reject "the kernel requireth evidence for universe is" (validate emptyEnvironment constrained {inferredConstraints = []}),
     reject "the kernel rejecteth unresolved holes" (validate emptyEnvironment constrained {inferredTerm = Sort (LMeta 0)}),
     reject "the kernel rejecteth unresolved term inference holes" (validate emptyEnvironment (Inferred 0 [] (Meta 0 []) (sort 0))),
@@ -94,6 +108,18 @@ kernelTests =
   ]
   where
     constrained = Inferred 2 [LevelEqual (LSucc (LParam 0)) (LParam 1)] (Sort (LParam 0)) (Sort (LParam 1))
+    -- the identity's type lacketh the wrapper's levels; only `1 + 1 <= ?0` boundeth ?0.
+    passing levels = Apply Explicit (Lambda Explicit (Global (name "wrap") levels) identity) (Apply Explicit (Global (name "wrap_make") levels) (sort 0))
+    lowered = passing [level 2, level 1]
+    carrierEnvironment = defineInductive emptyEnvironment (InductiveDeclaration (name "carrier") (name "carrier_induction") 0 0 [] (sort 0) [(name "value", Global (name "carrier") [])])
+    carrier = Global (name "carrier") []
+    endo = Pi Explicit (sort 0) (sort 0)
+    folding =
+      [ ("double", endo, Lambda Explicit (sort 0) (Pi Explicit (Local 0) (Local 1))),
+        ("same", endo, Lambda Explicit (sort 0) (Local 0)),
+        ("pair", Pi Explicit (sort 0) endo, Lambda Explicit (sort 0) (Lambda Explicit (sort 0) (Pi Explicit (Local 1) (Local 1)))),
+        ("tower", sort 0, iterate (Apply Explicit (Global (name "double") [])) carrier !! 30)
+      ]
 
 universeTests :: [Test]
 universeTests =

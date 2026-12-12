@@ -42,6 +42,8 @@ group = do
       ++ moduleCases library
       ++ groupCases library
       ++ setCases library
+      ++ rationalCases library
+      ++ realCases library
       ++ numberCases library
       ++ [oneDataTypeCase (nub (map fst files))]
 
@@ -125,6 +127,140 @@ setCases library =
       let distribute:[@α:*, @:α order_total, a:α set, b:α set, c:α set, (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ≔ a ⋏_⋎ b c
       let least:[@α:*, @:α order_total, a:α set, (set~empty ⋎ a) = a] ≔ a ⟂_⋎
       let equal_sound:[@α:*, @:α order_total, a:α set, b:α set, (a ≍ b) = yea, a = b] ≔ a ≍_= b
+      """
+
+-- canonical rationals prove their field, order, and metric laws with no axioms.
+rationalCases :: Library -> [Test]
+rationalCases library =
+  [ expectEq "rational field, order, and margin laws have no holes or axioms" (Right ()) do
+      program <- compile laws
+      audits <- traverse (Source.auditProof program) ["add_associate", "distribute", "divide_back", "order_sound", "equal_sound", "margin"]
+      mapM_ (Source.verifyProof program True (Just [])) audits,
+    normalisesAll
+      "rationals reduce to lowest terms and compute field and floor operations"
+      (compile "")
+      [ ("+6 ratio 7", "+3 ratio 3"),
+        ("((-6) ratio 7) numerator", "-3"),
+        ("((-6) ratio 7) denominator", "4"),
+        ("(+1 ratio 1) + (+1 ratio 2)", "+5 ratio 5"),
+        ("(+2 ratio 2) ÷ (+4 ratio 8)", "+3 ratio 1"),
+        ("((-7) ratio 2) floor", "-3"),
+        ("(+6 ratio 2) exact_ℤ", "+2 some"),
+        ("((-5) ratio 3) to_string", "'-5/4'")
+      ],
+    rejectContaining "the raw rational constructor stayeth private" "unknown name 'reduced'" $
+      compile "let bad ≔ +1 reduced 0 only",
+    rejectContaining "distinct reduced rationals cannot be proved identical" "cannot unify" $
+      compile "let bad: (+1 ratio 1) = (+1 ratio 2) ≔ reflect",
+    rejectContaining "dividing by zero hath no cancellation proof" "cannot unify" $
+      compile "let bad: (((+1 to_ℚ) ÷ zero) · zero) = (+1 to_ℚ) ≔ (+1 to_ℚ) ÷_· zero reflect"
+  ]
+  where
+    compile source = compileWith library "rational_test.tung" (imports ++ "\n" ++ source)
+    imports =
+      """
+      bring class/algebra/total/division_ring.tung
+      bring class/algebra/total/field.tung
+      bring class/algebra/total/hath_add.tung
+      bring class/algebra/total/hath_divide.tung
+      bring class/algebra/total/hath_multiply.tung
+      bring class/algebra/total/hath_zero.tung
+      bring class/algebra/total/monoid_add.tung
+      bring class/algebra/total/semigroup_add.tung
+      bring class/algebra/total/semiring.tung
+      bring class/equal_to_is.tung
+      bring class/hath_equal.tung
+      bring class/hath_to_string.tung
+      bring class/order/hath_at_most.tung
+      bring class/order/order_partial.tung
+      bring is.tung
+      bring type/integer.tung
+      bring type/natural.tung
+      bring type/optional.tung
+      bring type/rational.tung
+      bring type/string/building.tung
+      bring type/two.tung
+      """
+    laws =
+      """
+      let add_associate: [a: ℚ, b: ℚ, c: ℚ, (a + (b + c)) = ((a + b) + c)] ≔ a +_+ b c
+      let distribute: [a: ℚ, b: ℚ, c: ℚ, (a · (b + c)) = ((a · b) + (a · c))] ≔ a ·_+ b c
+      let divide_back: [a: ℚ, b: ℚ, p: b ≠ zero, ((a ÷ b) · b) = a] ≔ a ÷_· b p
+      let order_sound: [a: ℚ, b: ℚ, (a ≤ b) = yea, (b ≤ a) = yea, a = b] ≔ a ≤_= b
+      let equal_sound: [a: ℚ, b: ℚ, (a ≍ b) = yea, a = b] ≔ a ≍_= b
+      let margin: [a: ℚ, b: ℚ, [k: ℕ, (a ≤ (b + (k unit))) = yea], (a ≤ b) = yea] ≔ a ≤_by_margin b
+      """
+
+-- regular cauchy reals prove constructive order, apartness, field, and limit
+-- laws with no axioms, and distributive-lattice laws from extend alone.
+realCases :: Library -> [Test]
+realCases library =
+  [ expectEq "constructive real ring, apartness, field, and limit theorems use no axioms" (Right ()) do
+      program <- compile laws
+      audits <- traverse (Source.auditProof program) ["order_transit", "add_associate", "distribute", "cotransitive", "tight", "reciprocal", "archimedean_bound", "completeness"]
+      mapM_ (Source.verifyProof program True (Just [])) audits,
+    expectEq "real sequence extensionality and lattice laws use extend alone" (Right ()) do
+      program <- compile latticeLaws
+      audits <- traverse (Source.auditProof program) ["join_swap", "distribute_lattice", "multiply_swap"]
+      mapM_ (Source.verifyProof program True (Just ["extend"])) audits,
+    normalisesAll
+      "real and complex operations compute rational approximations"
+      (compile "")
+      [ ("(((+1 ratio 1) to_ℝ) + ((+1 ratio 2) to_ℝ)) approximate 0", "+5 ratio 5"),
+        ("(((+2 ratio 2) to_ℝ) · ((+3 ratio 3) to_ℝ)) approximate 0", "+1 ratio 1"),
+        ("((+2 from_ℤ) inverse ((1 below_at reflect) inject₁)) approximate 0", "+1 ratio 1"),
+        ("(((3 real~from_ℕ) +i (4 real~from_ℕ)) ‖) approximate 0", "25 rational~from_ℕ")
+      ],
+    rejectContaining "the raw real constructor stayeth private" "unknown name 'regular_of'" $
+      compile "let bad ≔ {_: ℕ ^ zero} regular_of",
+    rejectContaining "reals claim no decidable partial order" "order_partial" $
+      compile "let need_order: [@α: *, @: α order_partial, α, α] ≔ {a ^ a} let bad ≔ need_order @ℝ (zero @ℝ)",
+    rejectContaining "reals claim no unguarded total division" "hath_÷" $
+      compile "let bad ≔ (one @ℝ) ÷ (zero @ℝ)",
+    rejectContaining "real inverse requireth apartness from zero" "cannot unify" $
+      compile "let bad: (zero @ℝ) under zero ≔ 0 below_at reflect",
+    rejectContaining "a non-regular sequence cannot build a real" "cannot unify" $
+      compile "let bad: ℝ ≔ {n: ℕ ^ n rational~from_ℕ} from_sequence {_, _ ^ reflect}"
+  ]
+  where
+    compile source = compileWith library "real_test.tung" (imports ++ "\n" ++ source)
+    imports =
+      """
+      bring class/algebra/total/hath_add.tung
+      bring class/algebra/total/hath_divide.tung
+      bring class/algebra/total/hath_multiply.tung
+      bring class/algebra/total/hath_one.tung
+      bring class/algebra/total/hath_subtract.tung
+      bring class/algebra/total/hath_zero.tung
+      bring class/hath_length.tung
+      bring class/order/lattice_distributive.tung
+      bring class/order/order_partial.tung
+      bring class/order/semilattice_lower.tung
+      bring class/order/semilattice_upper.tung
+      bring is.tung
+      bring type/complex.tung
+      bring type/integer.tung
+      bring type/or.tung
+      bring type/rational.tung
+      bring type/real.tung
+      bring type/two.tung
+      """
+    laws =
+      """
+      let order_transit: [a: ℝ, b: ℝ, c: ℝ, a at_most b, b at_most c, a at_most c] ≔ a at_most_transit b c
+      let add_associate: [a: ℝ, b: ℝ, c: ℝ, (a + (b + c)) ≈ ((a + b) + c)] ≔ a +_+_≈ b c
+      let distribute: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a · c))] ≔ a ·_+_≈ b c
+      let cotransitive: [a: ℝ, b: ℝ, c: ℝ, a under c, (a under b) ∨ (b under c)] ≔ a under_split b c
+      let tight: [a: ℝ, b: ℝ, (a apart b) ¬, a ≈ b] ≔ a apart_tight b
+      let reciprocal: [a: ℝ, p: a apart zero, (a · (a inverse p)) ≈ one] ≔ a ·_inverse_≈ p
+      let archimedean_bound: [a: ℝ, (a ‖) at_most ((a cap) real~from_ℕ)] ≔ a archimedean
+      let completeness: [s: [ℕ, ℝ], ok: s cauchy, n: ℕ, (((n s) -+ (s limit ok)) ‖) at_most ((n rational~unit) to_ℝ)] ≔ s limit_converge ok n
+      """
+    latticeLaws =
+      """
+      let join_swap: [a: ℝ, b: ℝ, (a ⋎ b) = (b ⋎ a)] ≔ a ⋎_swap b
+      let distribute_lattice: [a: ℝ, b: ℝ, c: ℝ, (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ≔ a ⋏_⋎ b c
+      let multiply_swap: [a: ℝ, b: ℝ, (a · b) = (b · a)] ≔ a ·_swap b
       """
 
 -- each ℕ host operation computeth natively on literals and unfoldeth its
@@ -348,6 +484,22 @@ lawCases library =
         bring type/integer.tung
         bring is.tung
         let divided: ((+7 % -2) is_some) = yea ≔ +7 %_some -2 {k ^ match k {}}
+        """,
+    -- `≤`'s inputs are unified while its dictionary waiteth on the carrier,
+    -- which only its type input fixeth; instance search then filleth it.
+    accepts "a law over a member is unified while the member's dictionary waiteth" $
+      compileWith
+        library
+        "order_member_test.tung"
+        """
+        bring class/algebra/total/hath_one.tung
+        bring class/equal_to_is.tung
+        bring class/order/hath_at_most.tung
+        bring class/order/order_partial.tung
+        bring type/integer.tung
+        bring type/two.tung
+        bring is.tung
+        let own: ((one @ℤ) ≤ one) = yea ≔ one ≤_reflect
         """,
     rejectContaining "an empty vector hath no head" "cannot unify" $
       compileWith library "vector_test.tung" "bring type/vector.tung m let bad: ℤ ≔ m~empty m~head",

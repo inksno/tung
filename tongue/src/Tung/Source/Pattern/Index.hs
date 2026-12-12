@@ -42,10 +42,30 @@ indexPattern :: K.Environment -> N.Value -> Elaboration (Maybe IndexPattern)
 indexPattern environment value =
   E.force value >>= \case
     N.VNeutral (N.NLocal level) -> pure (Just (IndexVariable level))
+    -- an eta-expanded variable `λ a. f a` is the variable `f`.
+    lambda@N.VLambda {} ->
+      etaContract maxBound lambda <&> \case
+        Just (N.NLocal level) -> Just (IndexVariable level)
+        _ -> Nothing
     forced ->
       constructorView environment forced >>= \case
         Just (constructor, fields) -> fmap (IndexConstructor constructor) . sequence <$> traverse (indexPattern environment) fields
         Nothing -> pure Nothing
+
+-- the neutral a lambda is the eta expansion of, if any: its body applieth that
+-- neutral to the bound variable last. a binder is entered as a level that no
+-- scope reacheth, counting down from the largest, so the contracted neutral
+-- is a plain local only when no bound variable remaineth in it.
+etaContract :: Int -> N.Value -> Elaboration (Maybe N.Neutral)
+etaContract fresh value =
+  E.force value >>= \case
+    N.VNeutral neutral -> pure (Just neutral)
+    N.VLambda plicity _ closure ->
+      E.instantiate closure (N.VNeutral (N.NLocal fresh)) >>= etaContract (fresh - 1) <&> \case
+        Just (N.NApply applied function (N.VNeutral (N.NLocal bound)))
+          | applied == plicity, bound == fresh -> Just function
+        _ -> Nothing
+    _ -> pure Nothing
 
 patternLeaves :: IndexPattern -> [Int]
 patternLeaves = \case
@@ -190,13 +210,13 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
         N.VPi actual domain codomain
           | plicity : rest <- plicities,
             actual == plicity -> do
-              domainTerm <- quote current domain
+              domainTerm <- quoteFolded current domain
               let indexLevel = depth current
               (inner, next) <- bindDomain current Nothing domain codomain
               Core.Lambda plicity domainTerm <$> bindIndices reverted goalLevel inner next rest (indexLevel : indexLevels)
           | [] <- plicities,
             actual == Explicit -> do
-              domainTerm <- quote current domain
+              domainTerm <- quoteFolded current domain
               generalised <- eval current (Pi Explicit domainTerm (Sort goalLevel))
               caseTerm <- unify reverted current (zip (reverse indexLevels) indexPatterns) [] generalised
               pure (Core.Lambda Explicit domainTerm (Apply Explicit (shiftTerm 1 caseTerm) (Local 0)))
@@ -205,7 +225,7 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
     unify reverted current [] substitution result =
       E.force result >>= \case
         N.VPi Explicit valueDomain _ -> do
-          valueDomainTerm <- quote current valueDomain
+          valueDomainTerm <- quoteFolded current valueDomain
           let valueLevel = depth current
               replace outer
                 | outer == level = N.VNeutral (N.NLocal valueLevel)
@@ -223,8 +243,8 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
       split@Split {splitLevels = _, splitInfo = info, splitParameters = parameters, splitIndices = indices, splitEliminator = eliminator} <- columnFamily environment targetType
       unless (null indices) (E.failure "an index pattern cannot match a value of an indexed family")
       fresh <- E.freshUniverses eliminator
-      parameterTerms' <- traverse (quote current) parameters
-      targetTypeTerm <- quote current targetType
+      parameterTerms' <- traverse (quoteFolded current) parameters
+      targetTypeTerm <- quoteFolded current targetType
       resultTerm <- quoteFolded current result
       -- splitting an earlier index must also refine the domains of later
       -- indices and constructor fields. revert their telescope before the
@@ -254,7 +274,7 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
     trivial reverted current result =
       E.force result >>= \case
         N.VPi Explicit valueDomain _ -> do
-          valueDomainTerm <- quote current valueDomain
+          valueDomainTerm <- quoteFolded current valueDomain
           -- reverted inputs may raise the goal's universe. the trivial type
           -- must inhabit that same universe, rather than the final result's.
           goal <- quoteFolded (extend current Nothing valueDomain) =<< eval scope reverted
@@ -272,7 +292,7 @@ bindMethod current ty (field : rest) levels continue = do
 -- inputs before it.
 revert :: Scope -> [Int] -> Term -> Elaboration Term
 revert scope dependents goal = do
-  domains <- traverse (quote scope . contextType scope) dependents
+  domains <- traverse (quoteFolded scope . contextType scope) dependents
   let abstracted position = abstractLevels (depth scope) (take position dependents)
   pure (foldr (Pi Explicit) (abstractLevels (depth scope) dependents goal) (zipWith abstracted [0 ..] domains))
 

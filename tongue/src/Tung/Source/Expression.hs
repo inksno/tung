@@ -99,7 +99,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
       Just domainExpression -> inferAnnotation environment names scope domainExpression
     let current = extend scope binderName domainValue
     (bodyTerm, bodyType) <- inferExpression environment names current (Lambda remaining body)
-    codomain <- quote current bodyType
+    codomain <- quoteFolded current bodyType
     pure (Core.Lambda binderPlicity domain bodyTerm, N.VPi binderPlicity domainValue (N.Closure (K.contextValues context) codomain))
   Application function arguments
     | Just lambda <- placeholderLambda function arguments -> inferExpression environment names scope lambda
@@ -199,6 +199,9 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
     Just _ -> motiveInputs names scope functionType (length explicitArguments)
     Nothing -> pure Nothing
   (term, ty, deferred) <- go motive False 0 function functionType explicitArguments implicitArguments []
+  -- dictionaries are chosen before the application meeteth its context, so
+  -- later equations do not wait on them.
+  solveDeterminedInstances environment names
   let (late, early) = partition (\(_, _, _, afterGoal) -> afterGoal) (reverse deferred)
   -- a postponed case function is checked once later arguments have fixed
   -- its input type, then filleth the hole that stood for it.
@@ -355,7 +358,9 @@ checkExpression environment names scope expression expected = E.force expected >
         N.VPi Implicit domain codomain | binderPlicity == Explicit -> introduceImplicit domain codomain
         N.VPi plicity domain codomain -> do
           unless (plicity == binderPlicity) (E.failure "implicit and explicit lambda arguments do not match")
-          domainTerm <- quote scope domain
+          -- a binder's domain is an annotation; its normal form would unfold
+          -- every definition in a slot's type.
+          domainTerm <- quoteFolded scope domain
           forM_ binderAnnotation \annotation -> do
             (_, actual) <- inferAnnotation environment names scope annotation
             E.unify (scopeContext scope) actual domain
@@ -382,7 +387,7 @@ checkExpression environment names scope expression expected = E.force expected >
       _ -> inferred expected
     -- an omitted implicit binder shifteth the context but introduceth no name.
     introduceImplicit domain codomain = do
-      domainTerm <- quote scope domain
+      domainTerm <- quoteFolded scope domain
       (current, resultType) <- bindDomain scope Nothing domain codomain
       Core.Lambda Implicit domainTerm <$> checkExpression environment names current expression resultType
     inferred expected = do
@@ -414,7 +419,7 @@ checkAscription :: K.Environment -> Names -> Scope -> Expression -> Expression -
 checkAscription environment names scope body annotation expected checkBody =
   E.force expected >>= \case
     N.VPi Implicit domain codomain | not (writtenImplicit annotation) -> do
-      domainTerm <- quote scope domain
+      domainTerm <- quoteFolded scope domain
       (current, resultType) <- bindDomain scope Nothing domain codomain
       Core.Lambda Implicit domainTerm <$> checkAscription environment names current body annotation resultType checkBody
     expected -> do
@@ -457,7 +462,9 @@ localDefinitions :: K.Environment -> Names -> Scope -> [Declaration] -> (Scope -
 localDefinitions _ _ scope [] body = body scope
 localDefinitions environment names scope (Declaration {..} : remaining) body = do
   (value, ty) <- inferDefinition environment names scope declarationName declarationAnnotation declarationBody
-  annotation <- quote scope ty
+  -- the stored annotation nameth its definitions: the normal form of an
+  -- unannotated let's type, such as one over rational products, may be huge.
+  annotation <- quoteFolded scope ty
   actual <- eval scope value
   (bodyTerm, resultType) <- localDefinitions environment names (define scope (Just declarationName) actual ty) remaining body
   pure (Let annotation value bodyTerm, resultType)

@@ -113,7 +113,7 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
     (position, Just Split {splitIndices, splitParameters}) -> do
       patterns <- traverse (indexPattern environment) splitIndices
       let structuralLevel = fst (explicitInputs !! position)
-      parameterLevels <- concat <$> traverse (fmap (mentionedLevels scope) . quote scope) splitParameters
+      parameterLevels <- concat <$> traverse (mentionedAmong scope (concatMap patternLeaves (catMaybes patterns))) splitParameters
       pure case sequence patterns of
         Just patterns
           | let leaves = concatMap patternLeaves patterns,
@@ -133,11 +133,14 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
           Left failure -> select (previous <|> Just failure) rest
       compile position deep = do
         let (structuralLevel, structuralType) = explicitInputs !! position
-        dependencies <- freeIndices <$> quote scope structuralType
         when (any (\(level, plicity, _) -> plicity == Implicit && level > structuralLevel) clauseInputs) (E.failure "implicit inputs after the structural input are not supported")
+        split@Split {..} <- columnFamily environment structuralType
+        -- a family is inert, so its application nameth the locals its
+        -- parameters and indices name.
+        dependencies <- concat <$> traverse (mentionedAmong scope [level | (level, _, _) <- clauseInputs]) (splitParameters ++ splitIndices)
         let indexPatterns = patternsAt position
             indexLevels = concatMap patternLeaves indexPatterns
-            fixed level plicity = level < structuralLevel && level `notElem` indexLevels && (plicity == Implicit || (depth scope - level - 1) `elem` dependencies)
+            fixed level plicity = level < structuralLevel && level `notElem` indexLevels && (plicity == Implicit || level `elem` dependencies)
             role level
               | level == structuralLevel = Structural
               | level `elem` indexLevels = Index level
@@ -151,9 +154,8 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
             columnOf level = length [() | (other, Explicit, _) <- clauseInputs, other < level, other `notElem` indexLevels]
         -- matching and recursion share index abstraction and the quantified
         -- input telescope; no second annotation walk is needed.
-        split@Split {..} <- columnFamily environment structuralType
         levels <- E.freshUniverses splitEliminator
-        parameters <- traverse (quote scope) splitParameters
+        parameters <- traverse (quoteFolded scope) splitParameters
         resultMotive <- unifiedMotive environment scope structuralLevel split levels parameters indexPatterns (map fst quantified) clauseResult
         (motive, memo) <-
           if deep
@@ -196,7 +198,7 @@ memoisedMotive environment scope structuralType resultMotive = do
     families -> forM families \family -> (family,) <$> E.fromEither (inductiveInfo (globals environment) family)
   levels <- E.freshUniverses splitEliminator
   belowLevel <- E.freshLevel
-  parameterTerms <- traverse (quote scope) splitParameters
+  parameterTerms <- traverse (quoteFolded scope) splitParameters
   let parameterPrefix = foldl (Apply Implicit) (Global splitEliminator levels) parameterTerms
   parameterType <- inferCore scope parameterPrefix
   ((prefix, prefixType), domains) <- foldM (supplySort belowLevel) ((parameterPrefix, parameterType), []) targets
@@ -227,7 +229,7 @@ memoisedMotive environment scope structuralType resultMotive = do
     telescope current ty inputs finish =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quote current domain
+          annotation <- quoteFolded current domain
           (inner, next) <- bindDomain current Nothing domain codomain
           Core.Lambda plicity annotation <$> telescope inner next (inputs ++ [(plicity, depth current)]) finish
         N.VSort _ -> finish current [(plicity, localTerm current level) | (plicity, level) <- inputs]
@@ -258,7 +260,7 @@ memoisedMotive environment scope structuralType resultMotive = do
     childRecord root plicities result target current ty field hypothesis =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quote current domain
+          annotation <- quoteFolded current domain
           (inner, next) <- bindDomain current Nothing domain codomain
           let apply term = Apply plicity (shiftTerm 1 term) (Local 0)
           Pi plicity annotation <$> childRecord root plicities result target inner next (apply field) (apply hypothesis)

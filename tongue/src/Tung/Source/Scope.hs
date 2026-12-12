@@ -17,6 +17,7 @@ module Tung.Source.Scope
     depth,
     localTerm,
     mentionedLevels,
+    mentionedAmong,
     quote,
     quoteFolded,
     eval,
@@ -114,6 +115,17 @@ localTerm scope level = Local (depth scope - level - 1)
 -- the levels a term's free indices name in the scope.
 mentionedLevels :: Scope -> Term -> [Int]
 mentionedLevels scope = map (\index -> depth scope - index - 1) . freeIndices
+
+-- the candidates among the locals a value's normal form nameth. its folded
+-- form nameth each of them too, for a definition is closed, so the normal
+-- form, which for a real number holdeth its whole regularity proof, is built
+-- only when the folded form nameth a candidate.
+mentionedAmong :: Scope -> [Int] -> N.Value -> Elaboration [Int]
+mentionedAmong scope candidates value = do
+  folded <- among <$> quoteFolded scope value
+  if null folded then pure [] else among <$> quote scope value
+  where
+    among = filter (`elem` candidates) . mentionedLevels scope
 
 quote :: Scope -> N.Value -> Elaboration Term
 quote scope = E.quote (depth scope)

@@ -314,6 +314,61 @@ rejectionTests =
           let assoc:[@α:*, a:α lst, b:α lst, c:α lst, (a app (b app c)) = ((a app b) app c)] ≔
             match a { nil ^ sorry, first cons leftover ^ sorry }
           """,
+    expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: ℕ, (a twice) is~= (a add a)]", "[ℕ, ℕ]"]) do
+      program <-
+        compile
+          """
+          let endo:[α:*, *] ≔ [α, α]
+          let add:[a:ℕ, b:ℕ, ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
+          let twice:[n:ℕ, ℕ] ≔ n add n
+          let doubled:[n:ℕ, (n twice) = (n add n)] ≔ reflect
+          let step: ℕ endo ≔ {n ^ n twice}
+          """
+      traverse (typeOfName program) ["doubled", "step"],
+    -- `e` dependeth on `n`, so the match reverteth it; each method's domain
+    -- is the goal at a constructor, which keepeth `twice` folded.
+    expectEq "a match's reverted inputs keep definitions folded" (Right 1) $ do
+      program <-
+        compile
+          """
+          let add:[a:ℕ, b:ℕ, ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
+          let twice:[n:ℕ, ℕ] ≔ n add n
+          let kept:[n:ℕ, e:(n twice) = (n twice), (n twice) = (n twice)] ≔ match n { 0 ^ e, m next ^ e }
+          """
+      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "unbuild ℕ"]),
+    expectEq "a case function's input domains keep definitions folded" (Right 1) $ do
+      program <-
+        compile
+          """
+          let add:[a:ℕ, b:ℕ, ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
+          let twice:[n:ℕ, ℕ] ≔ n add n
+          let given:[n:ℕ, f:[m:ℕ, (m twice) = (m twice), ℕ], ℕ] ≔ n f reflect
+          let kept:[n:ℕ, ℕ] ≔ n given { 0, _ ^ 0, m next, _ ^ m }
+          """
+      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "unbuild ℕ"]),
+    expectEq "a constructor's field keepeth definitions folded" (Right "[@a: ℕ, (a twice) is~= (a twice), a kept]") $ do
+      program <-
+        compile
+          """
+          let add:[a:ℕ, b:ℕ, ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
+          let twice:[n:ℕ, ℕ] ≔ n add n
+          type kept: [n: ℕ, *] { keep: [e: (n twice) = (n twice), n kept] }
+          """
+      typeOfName program "keep",
+    -- `?m twice = b twice` fixeth `?m` as `b` by the inputs; unfolded, `twice`
+    -- hideth `?m` under a stuck match and the hole stayeth unknown.
+    accepts "two applications of one definition are unified by their inputs before unfolding" $
+      compile
+        """
+        let add:[a:ℕ, b:ℕ, ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
+        let twice:[n:ℕ, ℕ] ≔ n add n
+        let proof_of:[@m:ℕ, e:(m twice) = (m twice), ℕ] ≔ m
+        let chosen:[b:ℕ, e:(b twice) = (b twice), (e proof_of) = b] ≔ reflect
+        """,
+    accepts "an eta-expanded local index is matched as the local" $
+      compile "let use:[f:[ℕ, ℕ], g:[ℕ, ℕ], e:{n ^ n f} = {n ^ n g}, f = g] ≔ match e { reflect ^ reflect }",
+    rejectContaining "a lambda that is no eta-expanded local is no index variable" "each index of an indexed family" $
+      compile "let use:[f:[ℕ, ℕ], g:[ℕ, ℕ], e:{n ^ n f} = {n ^ (n g) next}, f = g] ≔ match e { reflect ^ reflect }",
     expectEq "goals show fields, chained fields, and calls through fields" (Right ["p.age = p.age", "h.child.age = h.child.age", "(x f).age = (x f).age", "(x h.run y) = (x h.run y)"]) $
       map holeGoal . reverse . sourceHoles
         <$> compile

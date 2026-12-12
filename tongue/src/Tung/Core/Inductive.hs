@@ -461,7 +461,7 @@ sharedParameters globals left right = do
 checkConstructor :: Globals -> Map.Map SymbolId Family -> Family -> (SymbolId, Term) -> K.Typing Constructor
 checkConstructor globals peers family@Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familySort = targetLevel} (name, annotation) = do
   K.checkType globals K.emptyContext annotation
-  normal <- lift (N.normalise globals 0 annotation)
+  normal <- lift (constructorShape globals (Map.keys peers) inductiveParameters annotation)
   let (binders, result) = termTelescope normal
       (inherited, fields) = splitAt inductiveParameters binders
   unless (length inherited == inductiveParameters) (K.failure "constructor is missing uniform parameters")
@@ -496,6 +496,23 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
           else pure Nothing
       value <- K.evaluate globals context domain
       pure (K.bind context value, (plicity, domain, recursive))
+
+-- a constructor's signature is stored as a declared type is: a field that
+-- nameth no family of the group keepeth its definitions folded, so a field
+-- `valid: at regular_holdeth` is not unfolded into the rational computation
+-- it nameth. uniform parameters, the result, and every field that nameth a
+-- group family are normalised, since parameter matching and positivity read
+-- their structure. a folded field hideth no family, for every definition it
+-- nameth was checked before the group.
+constructorShape :: Globals -> [SymbolId] -> Int -> Term -> Either String Term
+constructorShape globals families parameters annotation = do
+  let normaliser = N.closed globals
+  signature <- N.evaluateGlued normaliser [] annotation >>= N.quoteSignatureWith normaliser 0
+  let go depth (Pi plicity domain codomain)
+        | depth >= parameters, not (containsFamilies families domain) = Pi plicity domain <$> go (depth + 1) codomain
+        | otherwise = Pi plicity <$> N.normalise globals depth domain <*> go (depth + 1) codomain
+      go depth result = N.normalise globals depth result
+  go 0 signature
 
 -- a family occurrence is a saturated application of the family, never inside
 -- its own parameters or indices.

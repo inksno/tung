@@ -41,8 +41,8 @@ show let inspect
   ≔ a f reflect
 
 ## function extensionality: a function that agreeth with another at every
-## input is the same as it.
+## input is the same as it, also when its result type dependeth on the input.
 ## it is a listed assumption, as in agda and lean, where it is not provable
 ## from equality unbuilding alone.
-show axiom extend: [@α: *, @β: *, @f: [α, β], @g: [α, β], [a: α, (a f) = (a g)],
-  f = g]
+show axiom extend: [@α: *, @β: [α, *], @f: [a: α, a β], @g: [a: α, a β],
+  [a: α, (a f) = (a g)], f = g]

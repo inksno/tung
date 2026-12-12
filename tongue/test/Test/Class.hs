@@ -6,7 +6,7 @@ import Test.Compile (compileProject)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
-import Tung.Source (SourceProgram, sorryAssumptions, typeOfName)
+import Tung.Source (SourceProgram, sorryAssumptions, sourceDefinitions, typeOfName)
 
 group :: IO [Test]
 group = do
@@ -241,7 +241,13 @@ selectionTests =
 
 constructionTests :: [Test]
 constructionTests =
-  [ normalisesTo
+  [ -- the hole for `keep`'s dictionary sitteth under `a`, so its solution is
+    -- `λ a. #instance_n`; applied to `a`, it must not force the record.
+    expectEq "a dictionary found under a binder stayeth folded in the final term" (Right ["#instance_0", "#instance_0"]) $ do
+      program <- compiled "class stable:[α:*, *] { let keep:[α, α] } bizen: ℕ stable { let keep:[x:] ≔ x } let twice:[a: ℕ, ℕ] ≔ (a keep) keep"
+      let globals term = [symbolName name | Global name _ <- subterms term, symbolName name `notElem` ["ℕ", "keep"]]
+      pure [name | (symbol, result) <- sourceDefinitions program, symbolName symbol == "twice", name <- globals (inferredTerm result)],
+    normalisesTo
       "a bizen may reuse an ordinary dictionary defined before its class"
       (compiled "let dictionary ≔ 7 tag_make class tag:* { let value:ℕ } let read_value:[dictionary:tag, ℕ] ≔ value bizen:tag { let value ≔ dictionary read_value } let answer:ℕ ≔ value")
       "answer"

@@ -22,6 +22,7 @@ module Tung.Source.Unify
     instantiate,
     quote,
     quoteFolded,
+    quoteSignature,
     resolver,
     force,
     ensurePi,
@@ -59,7 +60,7 @@ import Control.Monad.Trans.State.Strict qualified as State
 import Data.Either (isRight)
 import Data.Functor ((<&>))
 import Data.Functor.Const (Const (..))
-import Data.List (find)
+import Data.List (find, partition)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, isJust, isNothing)
 import Data.Set qualified as Set
@@ -193,7 +194,7 @@ addInstanceGoal goal = modify' (\state -> state {instanceGoals = goal : instance
 -- the unsolved holes in a new instance goal's type are carriers.
 markCarriers :: K.Context -> N.Value -> Elaboration ()
 markCarriers context ty = do
-  term <- quote (K.contextDepth context) ty
+  term <- quoteFolded (K.contextDepth context) ty
   modify' (\state -> state {carriers = Set.union (Set.fromList (termHoles term)) (carriers state)})
 
 recordHole :: HoleSite -> Elaboration ()
@@ -313,6 +314,17 @@ quote depth value = normalised \normal -> N.quoteWith normal depth value
 quoteFolded :: Int -> N.Value -> Elaboration Term
 quoteFolded depth value = normalised \normal -> N.quoteFoldedWith normal depth value
 
+-- a value whose head is a solved hole, as the solution applied glued.
+glued :: N.Value -> Elaboration N.Value
+glued value = normalised (`N.solvedGluedWith` value) >>= maybe (pure value) glued
+
+quoteSignature :: Int -> N.Value -> Elaboration Term
+quoteSignature depth value = normalised \normal -> N.quoteSignatureWith normal depth value
+
+-- whether two values quote alike with definitions kept by name.
+foldedEqual :: Int -> N.Value -> N.Value -> Elaboration Bool
+foldedEqual depth left right = normalised \normal -> N.foldedEqualWith normal depth left right
+
 force :: N.Value -> Elaboration N.Value
 force value = normalised (`N.forceWith` value)
 
@@ -323,7 +335,8 @@ operations =
       K.liftCheck = fromEither,
       K.evaluateCheck = evaluate,
       K.argumentCheck = evaluateGlued,
-      K.quoteCheck = quote,
+      -- an inferred codomain keepeth its definitions folded.
+      K.quoteCheck = quoteFolded,
       K.instantiateCheck = instantiate,
       K.forceCheck = force,
       K.convertCheck = unify,
@@ -354,9 +367,12 @@ newMetaWithout K.Context {..} excluded expected = do
       values = map (fst . snd) telescope
       mapping = Map.fromList (zip (map fst telescope) [0 ..])
   domains <- forM (zip [0 ..] telescope) \(position, (_, (_, ty))) ->
-    quote originalDepth ty >>= fromEither . rename originalDepth position (Map.filter (< position) mapping)
-  annotation <- quote originalDepth expected >>= fromEither . rename originalDepth (length telescope) mapping
-  kind <- infer K.emptyContext (foldr (Pi Explicit) annotation domains) >>= force
+    quoteFolded originalDepth ty >>= fromEither . rename originalDepth position (Map.filter (< position) mapping)
+  annotation <- quoteFolded originalDepth expected >>= fromEither . rename originalDepth (length telescope) mapping
+  -- the domains are the context's own types, so only the target is checked;
+  -- inferring the whole telescope would recheck every captured type.
+  inner <- foldM (\current domain -> K.bind current <$> evaluate current domain) K.emptyContext domains
+  kind <- infer inner annotation >>= force
   case kind of
     N.VSort _ -> pure ()
     _ -> failure "term inference hole requireth a type"
@@ -429,16 +445,116 @@ unifyOrPostpone context left right = do
   unless solved (modify' \state -> state {nextEquation = nextEquation state + 1, pendingEquations = Equation (nextEquation state) context left right : pendingEquations state})
 
 unifyNow :: K.Context -> N.Value -> N.Value -> Elaboration Bool
-unifyNow context left right = do
+unifyNow context waitingLeft waitingRight = do
+  -- a side that waited on a hole is read as the hole's solution applied
+  -- glued: forced, `(u + u) + a` from a solved motive would unfold `+` into
+  -- the rational implementation, and both sides be compared there.
+  left <- glued waitingLeft
+  right <- glued waitingRight
   -- two applications of one constant with the same folded arguments are
   -- equal without unfolding either, which mattereth for a host operation
   -- whose model unfoldeth deeply.
   same <- case (constantHead left, constantHead right) of
-    (Just one, Just other) | one == other -> do
-      let depth = K.contextDepth context
-      (==) <$> quoteFolded depth left <*> quoteFolded depth right
+    (Just one, Just other) | one == other -> foldedEqual (K.contextDepth context) left right
     _ -> pure False
-  if same then pure True else unifyForced context left right
+  if same
+    then pure True
+    else do
+      spines <- sameSpines left right
+      if spines then pure True else unifyForced context left right
+  where
+    -- two applications of one definition are equal when their levels and
+    -- inputs are, as lean trieth first; only when those differ is either
+    -- unfolded. the attempt is kept when every equation it leaveth waiting
+    -- hath a bizen requirement's unfilled dictionary as one side: instance
+    -- search fixeth it once the types beside it are known, and dictionaries
+    -- are coherent, so no guess is made. a side computing on a hole is
+    -- unified by its inputs only against a computation stuck on a local, as
+    -- `?m twice = b twice`, which unfolding never decideth; against anything
+    -- else the equation waiteth, as `?y erase = right erase` doth until later
+    -- inputs fix `?y`, for `right erase` computeth and equating the inputs
+    -- would be a guess.
+    sameSpines left right =
+      currentGlobals >>= \globals -> case (constantSpine globals left, constantSpine globals right) of
+        (Just (name, levels, spine), Just (other, otherLevels, otherSpine))
+          | name == other,
+            length levels == length otherLevels,
+            map fst spine == map fst otherSpine -> do
+              firstNew <- nextEquation <$> get
+              before <- solutionVersion <$> get
+              outcome <- speculate do
+                mapM_ (kernel . K.oblige) (zipWith LevelEqual levels otherLevels)
+                zipWithM_ (\(_, one) (_, another) -> unifyOrPostpone context one another) spine otherSpine
+                -- an earlier input may wait on a hole that a later one solved.
+                waiting <- pendingEquations <$> get
+                let (fresh, older) = partition (\(Equation number _ _ _) -> number >= firstNew) waiting
+                modify' \state -> state {pendingEquations = older}
+                mapM_ (\(Equation _ current one another) -> unifyOrPostpone current one another) (reverse fresh)
+                Inference {pendingEquations, instanceGoals, solutionVersion} <- get
+                let dictionaries = [identity | InstanceGoal {goalHole = N.VNeutral (N.NMeta identity _)} <- instanceGoals]
+                    onDictionary value =
+                      force value <&> \case
+                        N.VNeutral neutral -> maybe False (`elem` dictionaries) (dictionaryHole neutral)
+                        _ -> False
+                settled <- and <$> sequence [(||) <$> onDictionary one <*> onDictionary another | Equation number _ one another <- pendingEquations, number >= firstNew]
+                pure (settled, solutionVersion /= before)
+              case outcome of
+                Just ((True, solved), keep) -> do
+                  guess <- if solved then guessing globals left right else pure False
+                  if guess then pure False else True <$ keep
+                _ -> pure False
+        _ -> pure False
+    -- only an attempt that solved a hole can have guessed.
+    guessing globals left right =
+      (,) <$> stuckOn globals left <*> stuckOn globals right <&> \case
+        (Just True, Just False) -> False
+        (Just False, Just True) -> False
+        (Just True, _) -> True
+        (_, Just True) -> True
+        _ -> False
+    -- whether a side is a computation stuck on a hole, other than a
+    -- requirement's dictionary, or stuck on a local.
+    stuckOn globals value =
+      force value >>= \case
+        forced@(N.VNeutral neutral)
+          | (headValue, _) <- N.neutralSpine neutral,
+            isNothing (dictionaryHole headValue) ->
+              blockedComputation context forced <&> \case
+                True -> Just True
+                False
+                  | N.NGlobal name _ <- headValue, Just Definition {definitionBody} <- Map.lookup name globals, computes definitionBody -> Just False
+                  | otherwise -> Nothing
+        _ -> pure Nothing
+    computes = \case
+      Eliminator {} -> True
+      Host {} -> True
+      _ -> False
+
+-- a constant applied to its inputs, folded or neutral. a stuck eliminator
+-- or host computation is no constant spine: it may wait on a hole, and its
+-- inputs are not determined by its result.
+constantSpine :: Globals -> N.Value -> Maybe (SymbolId, [Level], [(Plicity, N.Value)])
+constantSpine globals = \case
+  N.VGlued name levels spine _ -> Just (name, levels, spine)
+  N.VNeutral neutral
+    | (N.NGlobal name levels, spine) <- N.neutralSpine neutral,
+      not (computes name) ->
+        Just (name, levels, spine)
+  _ -> Nothing
+  where
+    computes name = case definitionBody <$> Map.lookup name globals of
+      Just Eliminator {} -> True
+      Just Host {} -> True
+      _ -> False
+
+-- the hole a dictionary is, itself or through parent projections. an
+-- application stuck on a hole is a computation, not a dictionary.
+dictionaryHole :: N.Neutral -> Maybe Int
+dictionaryHole = \case
+  N.NMeta identity _ -> Just identity
+  N.NField _ inner -> dictionaryHole inner
+  N.NProject inner _ -> dictionaryHole inner
+  _ -> Nothing
 
 -- the constant at the head of a folded definition or a neutral application.
 constantHead :: N.Value -> Maybe (SymbolId, [Level])
@@ -474,7 +590,8 @@ unifyForced context left right = do
   where
     depth = K.contextDepth context
     variable = N.VNeutral (N.NLocal depth)
-    quotedEqual one other = (==) <$> quote depth one <*> quote depth other
+    -- equal folded forms have equal normal forms, which are far larger.
+    quotedEqual one other = foldedEqual depth one other >>= \same -> if same then pure True else (==) <$> quote depth one <*> quote depth other
     rigid value = case value of
       N.VNeutral _ -> isNothing (metaSpine value)
       _ -> False
@@ -509,7 +626,14 @@ unifyForced context left right = do
         if solved then pure True else abstracted identity arguments actual actual expected
       _ -> do
         blocked <- (||) <$> blockedComputation context actual <*> blockedComputation context expected
-        if blocked then quotedEqual actual expected else structure actual expected
+        if blocked then blockedEqual actual expected else structure actual expected
+    -- a blocked side's normal form keepeth the hole it waiteth on. a side
+    -- whose folded form hath no hole cannot gain one by unfolding, so the
+    -- equation waiteth without normalising either side, which for rational
+    -- arithmetic on variables is huge.
+    blockedEqual actual expected = do
+      holes <- traverse (fmap (not . null . termHoles) . quoteFolded depth) [actual, expected]
+      if and holes then quotedEqual actual expected else pure False
     -- η for a family with one constructor and no indices: its constructor
     -- applied to fields equaleth a rigid value by those fields; two
     -- applications of the constructor are compared by congruence.
@@ -569,19 +693,76 @@ unifyForced context left right = do
     -- values are equal, which only their types can tell.
     congruent left right = orUnit left right do
       display <- displaySymbol <$> get
-      failure =<< renderMismatchWith display depth <$> quote depth left <*> quote depth right
+      -- both sides are forced at the head and keep their parts folded: normal
+      -- forms of rational arithmetic on variables run to millions of nodes.
+      failure =<< renderMismatchWith display depth <$> quoteFolded depth left <*> quoteFolded depth right
+    -- a value of a fieldless family is its constructor or stuck, so another
+    -- shape answereth without inference; a local's type is read first.
     orUnit left right otherwise = do
-      unit <- (&&) <$> unitTyped left <*> unitTyped right
+      globals <- currentGlobals
+      let (first', second') = case right of
+            N.VNeutral (N.NLocal _) -> (right, left)
+            _ -> (left, right)
+      unit <-
+        if all (mayBeUnit globals) [left, right]
+          then unitTyped first' >>= \known -> if known then unitTyped second' else pure False
+          else pure False
       if unit then pure True else otherwise
-    -- inference here only decideth; its effects are not kept.
+    mayBeUnit globals = \case
+      N.VNeutral neutral -> case N.neutralSpine neutral of
+        (N.NGlobal name _, _)
+          | Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup name globals ->
+              maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals owner)
+        _ -> True
+      N.VGlued {} -> True
+      _ -> False
+    -- a neutral side's type is its head's type instantiated by the inputs
+    -- it holdeth. otherwise inference decideth, keeping no effect; the folded
+    -- term hath the same type and is far smaller than the normal form.
     unitTyped value =
-      quote depth value >>= \term ->
-        speculate (infer context term >>= force) >>= \case
-          Just (N.VNeutral neutral, _)
-            | (N.NGlobal family _, _) <- N.neutralSpine neutral ->
-                currentGlobals <&> \globals -> maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals family)
-          _ -> pure False
+      spineType context value >>= \case
+        Just ty -> force ty >>= fieldless
+        Nothing ->
+          quoteFolded depth value >>= \term ->
+            speculate (infer context term >>= force) >>= \case
+              Just (ty, _) -> fieldless ty
+              Nothing -> pure False
+    fieldless = \case
+      N.VNeutral neutral
+        | (N.NGlobal family _, _) <- N.neutralSpine neutral ->
+            currentGlobals <&> \globals -> maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals family)
+      _ -> pure False
     sameFields fields others = True <$ zipWithM_ (unify context) (map snd fields) (map snd others)
+
+-- the type of a neutral application whose head is a local or a global, read
+-- from the head's type instantiated by the inputs the value holdeth, so no
+-- input is quoted or inferred again.
+spineType :: K.Context -> N.Value -> Elaboration (Maybe N.Value)
+spineType context value = do
+  globals <- currentGlobals
+  let depth = K.contextDepth context
+      headed = case value of
+        N.VGlued name levels spine _ -> Just (Left (name, levels), spine)
+        N.VNeutral neutral -> case N.neutralSpine neutral of
+          (N.NGlobal name levels, spine) -> Just (Left (name, levels), spine)
+          (N.NLocal level, spine) | level < depth -> Just (Right level, spine)
+          _ -> Nothing
+        _ -> Nothing
+  headType <- case headed of
+    Just (Left (name, levels), spine)
+      | Just Definition {definitionType} <- Map.lookup name globals ->
+          either (const (pure Nothing)) (fmap (Just . (,spine)) . evaluateGlued K.emptyContext) (instantiateLevels levels definitionType)
+    Just (Right level, spine) -> pure (Just (K.contextTypes context !! (depth - level - 1), spine))
+    _ -> pure Nothing
+  case headType of
+    Just (ty, spine) -> foldM apply (Just ty) spine
+    Nothing -> pure Nothing
+  where
+    apply (Just ty) (plicity, argument) =
+      force ty >>= \case
+        N.VPi expected _ codomain | expected == plicity -> Just <$> instantiate codomain argument
+        _ -> pure Nothing
+    apply Nothing _ = pure Nothing
 
 metaSpine :: N.Value -> Maybe (Int, [(Plicity, N.Value)])
 metaSpine (N.VNeutral neutral)
@@ -592,10 +773,12 @@ metaSpine _ = Nothing
 -- eliminators, projections, and native computations are not injective. a
 -- meta in their inspected input may change the whole head after solving;
 -- postpone its equation instead of equating the computation's arguments.
+-- the value is forced already, and each inspected input is forced once on
+-- the way down: forcing a stuck computation again re-reduceth its spine.
 blockedComputation :: K.Context -> N.Value -> Elaboration Bool
 blockedComputation context value = do
   globals <- currentGlobals
-  force value >>= \case
+  case value of
     N.VNeutral neutral -> case N.neutralSpine neutral of
       (N.NProject record _, _) -> changing (N.VNeutral record)
       (N.NField _ value, _) -> changing (N.VNeutral value)
@@ -619,7 +802,7 @@ blockedComputation context value = do
       case metaSpine actual of
         Just _ -> pure True
         _ -> blockedComputation context actual
-    containsMeta = fmap (not . null . termHoles) . quote (K.contextDepth context)
+    containsMeta = fmap (not . null . termHoles) . quoteFolded (K.contextDepth context)
 
 -- a pattern solution abstracts every distinct rigid argument, including extra
 -- applications after the captured telescope. it is checked before committing.
@@ -802,7 +985,7 @@ assign identity candidate = do
   acyclic identity candidate
   firstNewEquation <- nextEquation <$> get
   modify' (\state -> state {checkingSolutions = Set.insert identity (checkingSolutions state)})
-  trial (K.checkTermWith operations K.emptyContext candidate (metaType meta)) >>= \case
+  trial (evaluate K.emptyContext (metaType meta) >>= checkSolution K.emptyContext candidate) >>= \case
     Left problem -> do
       blockers <- (<>) <$> openHoles candidate <*> openHoles (metaType meta)
       if Set.null blockers then raise problem else pure (Left (blockers, Just problem))
@@ -817,9 +1000,32 @@ assign identity candidate = do
           modify' (\state -> state {metaEntries = Map.insert identity (latest {metaSolution = Just candidate}) (metaEntries state), checkingSolutions = Set.delete identity (checkingSolutions state), solutionVersion = solutionVersion state + 1})
           pure (Right ())
   where
+    -- a definition's body hath no hole, so the folded sides name every hole.
     equationHoles (Equation _ context left right) = do
       let depth = K.contextDepth context
-      (<>) <$> (quote depth left >>= openHoles) <*> (quote depth right >>= openHoles)
+      (<>) <$> (quoteFolded depth left >>= openHoles) <*> (quoteFolded depth right >>= openHoles)
+
+-- a solution's lambdas are checked against the hole's own telescope: each
+-- domain is equated with the hole's domain, and the body is checked under it.
+-- inferring the lambdas' type instead would quote the rest of the telescope at
+-- every binder, quadratic in a context that a deep match hath grown. every
+-- solution's domains come from that telescope, which was checked when the hole
+-- was made, and the kernel rechecketh the final term.
+checkSolution :: K.Context -> Term -> N.Value -> Elaboration ()
+checkSolution context candidate expected = case candidate of
+  Lambda plicity domain body ->
+    force expected >>= \case
+      N.VPi expectedPlicity expectedDomain codomain | plicity == expectedPlicity -> do
+        domainValue <- evaluate context domain
+        unify context domainValue expectedDomain
+        bodyType <- instantiate codomain (N.VNeutral (N.NLocal (K.contextDepth context)))
+        checkSolution (K.bind context expectedDomain) body bodyType
+      _ -> inferred
+  _ -> inferred
+  where
+    inferred = do
+      actual <- infer context candidate
+      unify context actual expected
 
 -- a hole is solved once, and not while its solution is being checked.
 unassigned :: Int -> Elaboration MetaEntry
@@ -841,7 +1047,7 @@ patternDomains depth mapping = go 0
     go position ty ((plicity, argument) : rest) =
       force ty >>= \case
         N.VPi expected domain codomain | plicity == expected -> do
-          domainTerm <- quote depth domain
+          domainTerm <- quoteFolded depth domain
           case rename depth position (Map.filter (< position) mapping) domainTerm of
             Left _ -> pure Nothing
             Right renamed -> do

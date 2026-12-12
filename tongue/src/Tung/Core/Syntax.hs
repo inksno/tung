@@ -266,9 +266,12 @@ shiftTerm amount = runIdentity . traverseScoped move
 children :: Term -> [(Int, Term)]
 children = getConst . mapChildren (\binders child -> Const [(binders, child)])
 
--- every node of a term in pre-order.
+-- every node of a term in pre-order. each node is consed once onto the rest,
+-- since nested appends would copy it once per enclosing node.
 subterms :: Term -> [Term]
-subterms term = term : concatMap (subterms . snd) (children term)
+subterms term = go term []
+  where
+    go current rest = current : foldr (go . snd) rest (children current)
 
 mapChildren :: (Applicative f) => (Int -> Term -> f Term) -> Term -> f Term
 mapChildren f = \case

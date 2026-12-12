@@ -47,9 +47,36 @@ and runtime erasure is separate.
   folded and unfoldeth only when forced. public results are forced at the
   head, except an application's argument, which only instantiateth the
   codomain and stayeth folded, so checking `t manyhood` computeth no closed
-  `t`. conversion accepteth identical folded terms, universe arguments
-  included, and otherwise compareth both normal forms. folding changeth no
-  equality. motives keep definitions folded.
+  `t`. folding changeth no equality. motives, inferred codomains, hole
+  telescopes, stored annotations, lambda domains, the domains of a match's
+  methods and reverted inputs, a case function's input domains, the binders
+  of a built motive or trivial method, the parameters a split passeth to its
+  eliminator, a match's bound fields and scrutinees, refined aliases, the
+  term whose type decideth a fieldless family's eta rule, and the two sides
+  of a type mismatch message keep definitions folded. a method's domain may
+  be the whole goal, whose normal form unfoldeth every definition in it: one rational lemma's grew to 1.8 million nodes, and one real field's
+  type to 46 million. the holes an equation or a requirement's type nameth,
+  and the inputs a match reverteth, are read from folded forms too: a
+  definition is closed, so its unfolding addeth no hole and no local. whether
+  a parameter nameth an index local, or a structural input's type nameth an
+  input, is read from the folded form first, and from the normal form only
+  when the folded one nameth it: a real parameter such as `zero @ℝ` holdeth
+  its whole regularity proof in normal form.
+- a declared type is stored as written, as lean's are: a definition whose
+  value is a type former unfoldeth, so a telescope, a class, and a family shew
+  their heads, and every other definition stayeth by name. a lemma about
+  rational products thus keepeth `a · b` rather than the case trees of `·`,
+  `ℤ`, and `ℕ` beneath it, which made one such type 77,857 nodes instead of
+  35, and every use unify them.
+- kernel conversion compareth the two folded quotations by structure, as
+  lean's kernel compareth arguments before it unfoldeth, so equal parts of
+  two large applications are never unfolded. a pair that differeth, the
+  smallest whose parts are not equal by congruence, hath both heads unfolded
+  and is compared again; a pair that unfolding leaveth unchanged is compared
+  by normal forms. two occurrences of one constant agree by structure only
+  when their levels are already equal, since a definition's levels may vanish
+  when it unfoldeth; others unfold, and normal forms oblige the levels of what
+  remaineth.
 - an unfolding instantiateth the definition's universe arguments lazily, so
   evaluation walketh only the parts of the body it reacheth: one method of a
   dictionary, not every proof beside it. the kernel hath checked that a
@@ -79,6 +106,17 @@ and runtime erasure is separate.
   getteth a fresh level hole; direct hole equations are solved, and remaining
   holes become universe parameters qualified by their constraints. a program
   needing a relation inference cannot find is rejected.
+- a value's hole that its type lacketh taketh its least value, the maximum of
+  its lower bounds or zero, when every constraint with it on the right is a
+  plain lower bound, as `a + 1 ≤ ?u`. every other constraint hath it only on
+  the left, where a smaller level still holdeth, so the substitution keepeth
+  exactly the relations among the remaining atoms. otherwise each proof would
+  export the parameters of every constant it useth and each user would copy
+  them: one rational lemma had grown 692,672 parameters. a type or type
+  family keepeth every hole, since its unfolding appeareth in other types,
+  where a fixed level could fail a later conversion. a hole under a maximum on
+  the right also stayeth a parameter: lowering it would strengthen the
+  constraint.
 - maximum constraints keep their alternatives: inference never guesseth a
   branch. generalisation discardeth tautologies by the same canonical atom
   comparison as insertion.
@@ -234,6 +272,12 @@ term inference useth a typed higher-order pattern fragment. a hole applied to
 distinct rigid locals is solved by abstraction, after local definitions are
 substituted; occurs and scope checks reject cyclic or escaping solutions.
 
+- a hole's telescope is the types of the locals it captureth, which are
+  already checked, so a new hole checketh only its target. a candidate's
+  lambdas are checked against that telescope, each domain equated with the
+  hole's, rather than by inferring their type, which would quote the rest of
+  the telescope at every binder: quadratic in a context that nested matches
+  have grown to sixty locals.
 - a candidate is checked before assignment. one whose check would leave a
   pending equation, as a dictionary projection before search fixeth the
   dictionary, or whose check faileth while it or its hole's type still holdeth
@@ -249,8 +293,29 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   quotation, so a bizen's parent dictionary stayeth `#instance_n`. because
   folded solutions name constants the elaborator never instantiated,
   generalisation addeth the instantiated universe constraints of every constant
-  in the final term. two applications of one constant are compared by folded
-  arguments before unfolding.
+  in the final term.
+- two applications of one constant, folded or neutral, are first unified by
+  their universe arguments and inputs, as lean's lazy delta reduction doth;
+  only when that faileth or leaveth an equation waiting is either side
+  unfolded. inputs whose equations waited are retried once the later inputs
+  are unified, and an equation may still wait when one side is a bizen
+  requirement's unfilled dictionary, itself or a parent projection of it:
+  instance search filleth it once the types beside it are known, and
+  dictionaries are coherent. so `one ≤_reflect` against `(one ≤ one) = yea`
+  over `ℚ` fixeth the carrier through `≤`'s type input. the attempt may fix a
+  hole through a definition that is not injective: `?a + 0 = b + 0` fixeth
+  `?a` as `b` though another solution may exist, a guess lean and rocq also
+  make. an annotation or `@` argument chooseth otherwise. a side whose forced
+  form is a computation stuck on such a hole is unified by its inputs only
+  against a computation stuck on a local, as `?m twice = b twice`, which
+  unfolding never decideth; against anything else the equation waiteth, so
+  `?y erase = right erase` waiteth until a later input fixeth `?y`, since
+  `right erase` computeth. a stuck eliminator or host computation is no
+  constant application at all, for its result determineth no input.
+- a side whose head is a solved hole is read as the solution applied glued,
+  as lean's instantiation substituteth syntax: forced, a solved motive
+  `{q ^ (u + u) + q}` applied would unfold `+` into the rational
+  implementation, and both sides would be compared there.
 - a numeric literal meeting a constructor application exposeth its outer
   constructor in either orientation: `2` against `?n next` solveth `?n` as
   `1`, and integers use `nonnegative` and `next_negative` likewise. fields
@@ -266,6 +331,13 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   while an annotation is settled, two applied holes `?f a = ?g b` split too.
   general higher-order unification is unsupported; remaining equations need
   annotations or explicit `@` arguments.
+- an equation with a side stuck on a hole, as an eliminator, projection, or
+  native operation of a hole, is not split, since none of these is
+  injective. it holdeth at once only when both sides quote alike, folded or
+  else normal, and otherwise waiteth. a stuck side's normal form keepeth its
+  hole, and a side whose folded form hath no hole cannot gain one, so such a
+  pair waiteth without either side being normalised: for rational arithmetic
+  on variables the normal form unfoldeth every model's case tree.
 - every term hole must vanish before the kernel check; universe holes may
   still generalise under valid constraints.
 
@@ -305,6 +377,13 @@ let transport: [@α: *, @a: α, @b: α, proof: α identity a b,
 - every constructor stateth its type, as in a GADT, and returneth a saturated
   application of its family with unchanged parameters. fields must fit the
   family's universe.
+- a constructor's signature is stored as a declared type is: a field that
+  nameth no group family keepeth its definitions folded, so `valid: at
+regular_holdeth` is not unfolded into the rational computation it nameth,
+  which made checking `_real` run for minutes. uniform parameters, the result,
+  and every field naming a group family are normalised, since parameter
+  matching and positivity read their structure; a folded field hideth no
+  family, for every definition it nameth was checked before the group.
 - a recursive field is a group family, or a function ending in one whose
   inputs mention no group family, as `[ξ, φ freer α]`; it must occur strictly
   positively, after aliases are normalised. recursive occurrences supply every
@@ -426,6 +505,10 @@ patterns, and structural recursion.
   row's goal nameth the row's constructor, as agda's `with` doth. instance
   goals with known class arguments are solved first, so a dictionary inside
   the scrutinee is compared. the match is then applied to the scrutinee.
+  the scrutinee's normal form is built only when the expected type's normal
+  form nameth the scrutinee's head constant, for otherwise it cannot occur:
+  forced, `a under_split c b ab` unfoldeth into a match on `ab` whose cases
+  are the whole proof of `under_split`, which made one match run for minutes.
 - when no occurrence is found, the replaced type is ill-typed, or reinstating
   the scrutinee doth not restore the expected type, and for constructor and
   literal scrutinees, the scrutinee is bound first as a transparent local.
@@ -465,7 +548,8 @@ patterns, and structural recursion.
 - an indexed family is matched when each index of the scrutinee's type is a
   distinct local. the motive abstracteth indices with the value, and each input
   whose type mentioneth them is reverted and rebound by name in each branch at
-  that branch's indices.
+  that branch's indices. an eta-expanded local `λ a. f a` is the local `f`, so
+  `{n ^ n f} = {n ^ n g}` from `extend` is matched as `f = g`.
 - an index may be a constructor over distinct locals, as `n s` in
   `α vec (n s)` or `b ‥ empty` in `(a ‥ empty) = (b ‥ empty)`. the split then
   unifieth it with each constructor's index by large elimination, without the
@@ -677,9 +761,11 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 
 ### instance search
 
-- an omitted implicit argument whose type applieth a class is a goal, solved
-  after the declaration's unification and before the kernel check. a supplied
-  `@` argument bypasseth search.
+- an omitted implicit argument whose type applieth a class is a goal. a goal
+  whose input heads are known is solved as soon as its application is
+  elaborated, as lean doth, so a later equation meeteth the dictionary rather
+  than its hole; other goals are solved after the declaration's unification
+  and before the kernel check. a supplied `@` argument bypasseth search.
 - an annotation is closed, so its goals are settled before the body: goals
   with known input heads are solved, and stuck equations are split by
   first-order approximation, against a rigid application and then between two
@@ -717,9 +803,13 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   `#instance σ φ d`, not with the bizen's record. glued evaluation likewise
   yieldeth a solved hole's solution folded, so a later term that nameth the
   hole keepeth it as written, and zonking writeth each solution into the
-  final term folded. forced, the record would carry every law's
-  proof, and the kernel would recheck them all with the solution: over
-  `effect`, a `hade` record ran to over a million nodes.
+  final term folded. a folded quotation meeting a solved hole quoteth its
+  solution folded, and applying a solution such as `λ a. #instance_n` to its
+  input evaluateth the body glued, so neither forceth the dictionary.
+  forced, the record would carry every law's proof, and the kernel would
+  recheck them all with the solution: over `effect`, a `hade` record ran to
+  over a million nodes, and in the rational `ring` bizen a parent `semiring`
+  dictionary to 1.2 million.
 - a candidate's requirements are solved recursively to depth 16, and a goal
   repeating an ancestor faileth. a requirement with unknown inputs is first
   fixed by the one unifying local requirement of its class, as a parent

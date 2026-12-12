@@ -7,6 +7,12 @@ planned work in priority order. current behaviour belongeth to the
 
 ## dependent language
 
+- reject a wrong proof over rational arithmetic quickly. a correct one
+  checketh in seconds, but deciding that two unequal terms on variables
+  differ unfoldeth both into the rational, integer, and natural case trees:
+  a flipped `yea_transport` in `real.tung` took minutes, and a bound over
+  `subtract_ℚ` where `(a -) + b` was meant took about 400 s. lean cacheth
+  weak head forms and definitional-equality results, which tung doth not.
 - universe levels stay fully implicit; there is no level syntax. report an
   inconsistent universe as the source `*` occurrences and definitions that
   would make a universe contain itself, and show inferred universe signatures

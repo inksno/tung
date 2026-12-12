@@ -84,8 +84,10 @@ classFamily names ty =
           pure (Just family)
     _ -> pure Nothing
 
--- goals are solved after the declaration's ordinary unification, so their
--- types are as specific as the program maketh them.
+-- a goal whose class argument is known is solved as soon as its application
+-- is elaborated (see 'solveDeterminedInstances'); the goals left here wait for
+-- the declaration's ordinary unification, so their types are as specific as
+-- the program maketh them.
 -- a goal waiteth while the head of an input parameter of its class is still
 -- unknown, as rocq's `!` mode doth; output parameters (`* out`) are found by
 -- the search. a waiting goal may still be fixed by a local requirement or by
@@ -111,8 +113,11 @@ solveInstances environment names = E.repeatProgress do
             E.addInstanceGoal goal
             pure more
 
--- goals whose class argument is known are solved now, so a computed match
--- scrutinee can be compared with its goal. other goals keep waiting.
+-- goals whose class argument is known are solved now, as lean solveth an
+-- application's instances when the application is elaborated: an equation
+-- that meeteth a dictionary then seeth its fields rather than a hole, and a
+-- computed match scrutinee can be compared with its goal. other goals keep
+-- waiting.
 solveDeterminedInstances :: K.Environment -> Names -> Elaboration ()
 solveDeterminedInstances environment names = E.repeatProgress do
   (ready, waiting) <- takeReadyGoals names

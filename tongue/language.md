@@ -493,7 +493,7 @@ let symmetry: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔
 ```
 
 `is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `transport`,
-`inspect`, function extensionality as the axiom `extend`, the type negation
+`inspect`, dependent function extensionality as the axiom `extend`, the type negation
 `α ¬`, which is `[α, 𝟘]`, and `a ≠ b`, which is `(a = b) ¬`.
 
 computation includeth η. a function equaleth the lambda that applieth it, and a

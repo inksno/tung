@@ -211,7 +211,7 @@ wrapInputs :: [(Int, Plicity, N.Value)] -> Term -> Elaboration Term
 wrapInputs inputs term = foldrM wrap term inputs
   where
     wrap (level, plicity, domain) body = do
-      annotation <- E.quote level domain
+      annotation <- E.quoteFolded level domain
       pure (Core.Lambda plicity annotation body)
 
 -- consume one product spine for ordinary and recursive case functions.
@@ -259,7 +259,7 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
     bindScrutinees current (scrutinee : remaining) columns goal continue = do
       (term, ty) <- inferTerm checker current scrutinee
       value <- eval current term >>= E.force
-      annotation <- quote current ty
+      annotation <- quoteFolded current ty
       let level = depth current
       case value of
         N.VNeutral (N.NLocal local) -> bindScrutinees current remaining (Column local ty Nothing : columns) goal continue
@@ -286,27 +286,39 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
     -- the goal over a new input in place of each occurrence of a stuck
     -- computation. constructors and literals are not abstracted, nor is a
     -- goal that doth not mention the value or would be ill-typed without it.
-    -- occurrences match up to universe levels; reinstating the scrutinee
-    -- equateth those levels and confirmeth that the goal is unchanged.
+    -- occurrences are found in normal forms, so `match a f` reacheth the `a f`
+    -- inside an unfolded `sift`. the normal form of a computed scrutinee
+    -- unfoldeth every definition it nameth, such as a whole proof by match,
+    -- so it is built only when the goal's normal form nameth the scrutinee's
+    -- head; otherwise the goal cannot mention it. occurrences match up to
+    -- universe levels; reinstating the scrutinee equateth those levels and
+    -- confirmeth that the goal is unchanged.
     generalise current value ty goal = do
       if not (computation value)
         then pure Nothing
         else do
           settleInstances checker
-          pattern <- quote current value
           goalTerm <- quote current goal
-          let (abstracted, found) = abstractTerms [pattern] goalTerm
-              inner = extend current Nothing ty
-          if not (or found)
-            then pure Nothing
-            else
-              E.speculate (abstraction inner abstracted) >>= traverse (\(result, keep) -> result <$ keep)
+          found <-
+            if namesHead goalTerm
+              then (`occurrences` goalTerm) <$> quote current value
+              else pure Nothing
+          case found of
+            Nothing -> pure Nothing
+            Just abstracted -> E.speculate (abstraction (extend current Nothing ty) abstracted) >>= traverse (\(result, keep) -> result <$ keep)
       where
         abstraction inner abstracted = do
           requireUniverse inner =<< inferCore inner abstracted
           reinstated <- eval (define current Nothing value ty) abstracted
           E.unify (scopeContext current) reinstated goal
           eval inner abstracted
+        occurrences pattern goalTerm = case abstractTerms [pattern] goalTerm of
+          (abstracted, found) | or found -> Just abstracted
+          _ -> Nothing
+        namesHead goalTerm = case value of
+          N.VNeutral neutral
+            | (N.NGlobal name _, _) <- N.neutralSpine neutral -> or [True | Global other _ <- subterms goalTerm, other == name]
+          _ -> True
     computation = \case
       N.VNeutral neutral -> case N.neutralSpine neutral of
         (N.NGlobal name _, _) | Just Definition {definitionBody = DataConstructor {}} <- Map.lookup name (globals environment) -> False
@@ -381,18 +393,20 @@ compileMatch checker@ExpressionChecker {checkerEnvironment = environment} scope 
                 compileMatch checker current (spliceAt index fieldColumns columns) rows' expected
   where
     bindAll current [] = checkTerm checker current (matchBody row) expected
+    -- a binding's type and value keep definitions folded: a field's type such
+    -- as `at regular_holdeth` would unfold into the computation it nameth.
     bindAll current ((name, value, ty, written) : rest) = do
-      annotation <- quote current ty
+      annotation <- quoteFolded current ty
       -- the local is named at the binding's own depth, past earlier lets.
-      valueTerm <- maybe (quote current value) (pure . shiftTerm (depth current - depth scope)) written
+      valueTerm <- maybe (quoteFolded current value) (pure . shiftTerm (depth current - depth scope)) written
       Let annotation valueTerm <$> bindAll (define current (Just name) value ty) rest
     -- transparent constructor columns already have known fields. decomposing
     -- them needeth no eliminator and cannot introduce unreachable cases.
     bindKnown current [] fields continue = continue current (reverse fields)
     bindKnown current (value : rest) fields continue = do
-      term <- quote current value
+      term <- quoteFolded current value
       ty <- inferCore current term
-      annotation <- quote current ty
+      annotation <- quoteFolded current ty
       let level = depth current
       known <- constructorView environment value
       first (Let annotation term) <$> bindKnown (define current Nothing value ty) rest (Column level ty known : fields) continue
@@ -424,7 +438,7 @@ splitLiteral checker scope columns rows expected index literal = do
       literalTy = N.VNeutral (N.NGlobal (literalType literal) [])
       value = columnValue scope level
   E.unify (scopeContext scope) ty literalTy
-  kind <- inferCore scope =<< quote scope expected
+  kind <- inferCore scope =<< quoteFolded scope expected
   resultLevel <- requireUniverse scope kind
   -- an accepting row's names bind the column; the column becometh a wildcard.
   let accept row@MatchRow {..} = case unnamed (matchPatterns !! index) of
@@ -440,8 +454,8 @@ splitLiteral checker scope columns rows expected index literal = do
   when (or [True | PConstructor {} <- map (columnPattern index) rows]) (E.failure "a constructor pattern cannot match a literal type")
   (yes, yesUsed) <- compileMatch checker scope columns (mapMaybe accept rows) expected
   (no, noUsed) <- compileMatch checker scope columns (filter reject rows) expected
-  result <- quote scope expected
-  typeTerm <- quote scope ty
+  result <- quoteFolded scope expected
+  typeTerm <- quoteFolded scope ty
   let chosen = applyArguments (Global H.literalCaseSymbol [resultLevel]) [(Implicit, typeTerm), (Implicit, result), (Explicit, localTerm scope level), (Explicit, Core.Literal (literalType literal) literal), (Explicit, yes), (Explicit, no)]
   pure (chosen, Set.union yesUsed noUsed)
 
@@ -452,12 +466,11 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
   let Column level ty _ = columns !! index
   Split {..} <- columnFamily environment ty
   levels <- E.freshUniverses splitEliminator
-  parameterTerms <- traverse (quote scope) splitParameters
+  parameterTerms <- traverse (quoteFolded scope) splitParameters
   -- indices that are distinct locals are abstracted in place. otherwise each
   -- index is a constructor pattern over distinct locals, unified by large
   -- elimination: the motive computeth the goal where the constructors agree.
   patterns <- traverse (indexPattern environment) splitIndices
-  parameterLevels <- concat <$> traverse (fmap (mentionedLevels scope) . quote scope) splitParameters
   let simple = [indexLevel | Just (IndexVariable indexLevel) <- patterns]
       inPlace = length simple == length splitIndices && length (nub simple) == length simple && level `notElem` simple
   unified <-
@@ -474,7 +487,8 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
   let indexLevels = maybe simple (concatMap patternLeaves) unified
   -- an index variable that a parameter also useth would need axiom K, which
   -- stayeth unprovable.
-  when (any (`elem` parameterLevels) indexLevels) (E.failure "matching would equate an index with a parameter, which needeth axiom K")
+  parameterLevels <- concat <$> traverse (mentionedAmong scope indexLevels) splitParameters
+  unless (null parameterLevels) (E.failure "matching would equate an index with a parameter, which needeth axiom K")
   generalised <- case recursive of
     Nothing -> memoRecords scope (columnValue scope level)
     Just _ -> pure []
@@ -721,15 +735,17 @@ refineAliases outer current replacements continue = bindAliases current aliases
         then bindAliases entered rest
         else do
           refined <- refineValue entered replacements value
-          term <- quote entered refined
+          term <- quoteFolded entered refined
           ty <- inferCore entered term
-          annotation <- quote entered ty
+          annotation <- quoteFolded entered ty
           first (Let annotation term) <$> bindAliases (define entered (Just name) refined ty) rest
 
--- a value with each reverted input replaced by its refinement.
+-- a value with each reverted input replaced by its refinement. the value is
+-- quoted folded: a definition's unfolding mentioneth no local its folded
+-- application lacketh, and a let-bound proof's normal form is far larger.
 refineValue :: Scope -> [(Int, N.Value)] -> N.Value -> Elaboration N.Value
 refineValue current replacements value = do
-  term <- quote current value
+  term <- quoteFolded current value
   let values = [fromMaybe (columnValue current old) (lookup old replacements) | old <- reverse [0 .. depth current - 1]]
   E.evaluate (K.Context values (K.contextTypes (scopeContext current))) term
 
@@ -756,8 +772,8 @@ bindFields environment current ty (field@(plicity, _, recursive) : rest) pattern
     Just pattern@IndexConstructor {} : remaining -> do
       (domainTerm, domain, afterField, next) <- bindInput "invalid eliminator method" plicity Nothing current ty
       (body, used) <- splitField environment afterField (depth current) next pattern \inner value resultType -> do
-        annotation <- quote inner domain
-        term <- quote inner value
+        annotation <- quoteFolded inner domain
+        term <- quoteFolded inner value
         let fieldLevel = depth inner
             rebound = define inner Nothing value domain
         (entered, next', hypothesis, wrap) <-
@@ -780,8 +796,8 @@ splitField environment current target result (IndexConstructor wanted subpattern
   Split {..} <- columnFamily environment domain
   unless (null splitIndices) (E.failure "an index pattern cannot match a value of an indexed family")
   levels <- E.freshUniverses splitEliminator
-  parameterTerms <- traverse (quote current) splitParameters
-  annotation <- quote current domain
+  parameterTerms <- traverse (quoteFolded current) splitParameters
+  annotation <- quoteFolded current domain
   resultTerm <- quoteFolded current result
   let motive = Core.Lambda Explicit annotation (abstractLevels (depth current) [target] resultTerm)
   (prefix, prefixType) <- eliminatorPrefix current Split {..} levels parameterTerms motive (columnValue current target) Nothing

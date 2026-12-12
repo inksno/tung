@@ -227,7 +227,9 @@ kernelChecking globals =
       liftCheck = lift,
       evaluateCheck = evaluate globals,
       argumentCheck = \Context {contextValues} -> lift . N.evaluateGlued (N.closed globals) contextValues,
-      quoteCheck = \depth -> lift . N.quote globals depth,
+      -- a closure is evaluated again where it is used, so an inferred
+      -- codomain keepeth its definitions folded, as in elaboration.
+      quoteCheck = \depth -> lift . N.quoteFoldedWith (N.closed globals) depth,
       instantiateCheck = \closure -> lift . N.instantiate globals closure,
       forceCheck = pure,
       convertCheck = convert globals,
@@ -347,16 +349,47 @@ rejectMetas term = unless (null (termHoles term)) (Left "unresolved term inferen
 
 convert :: Globals -> Context -> N.Value -> N.Value -> Typing ()
 convert globals context@Context {contextTypes} actual expected = do
-  -- identical folded terms are definitionally equal, including their levels.
-  -- other comparisons use the complete normal forms below.
   leftFolded <- lift (N.quoteFoldedWith (N.closed globals) depth actual)
   rightFolded <- lift (N.quoteFoldedWith (N.closed globals) depth expected)
-  unless (leftFolded == rightFolded) do
-    left <- lift (N.quote globals depth actual)
-    right <- lift (N.quote globals depth expected)
-    compareTerms context left right
+  compareFolded context leftFolded rightFolded
   where
     depth = length contextTypes
+    -- folded terms are compared by structure, as lean's kernel compareth
+    -- arguments before it unfoldeth: equal parts of two large applications
+    -- are never unfolded. a pair that differeth hath its heads unfolded and is
+    -- compared again; only a pair that unfolding leaveth unchanged is
+    -- normalised whole.
+    compareFolded current left right = unless (left == right) do
+      universes <- get
+      case runStateT (structural current left right) universes of
+        Right ((), after) -> put after
+        Left _ -> do
+          leftValue <- evaluate globals current left
+          rightValue <- evaluate globals current right
+          let quoteAs quotation = lift . quotation globals (contextDepth current)
+          leftHead <- quoteAs (N.quoteFoldedWith . N.closed) leftValue
+          rightHead <- quoteAs (N.quoteFoldedWith . N.closed) rightValue
+          if leftHead /= left || rightHead /= right
+            then compareFolded current leftHead rightHead
+            else do
+              normalLeft <- quoteAs N.quote leftValue
+              normalRight <- quoteAs N.quote rightValue
+              compareTerms current normalLeft normalRight
+    -- congruence alone: any other difference faileth, and the enclosing pair
+    -- is unfolded.
+    structural _ left right | left == right = pure ()
+    structural _ (Sort left) (Sort right) = oblige (LevelEqual left right)
+    -- a definition's levels may not matter once it unfoldeth, so they must
+    -- already be equal; any other pair is unfolded.
+    structural _ (Global left ls) (Global right rs) | left == right, map U.normaliseLevel ls == map U.normaliseLevel rs = pure ()
+    structural current (Pi lp ld lc) (Pi rp rd rc) | lp == rp = compareFolded current ld rd >> under current ld \inner -> compareFolded inner lc rc
+    structural current (Lambda lp ld lb) (Lambda rp rd rb) | lp == rp = compareFolded current ld rd >> under current ld \inner -> compareFolded inner lb rb
+    structural current (Apply lp lf la) (Apply rp rf ra) | lp == rp = structural current lf rf >> compareFolded current la ra
+    structural current (RecordType left) (RecordType right) | map fst left == map fst right = zipWithM_ (compareFolded current) (map snd left) (map snd right)
+    structural current (Record left) (Record right) | map fst left == map fst right = zipWithM_ (compareFolded current) (map snd left) (map snd right)
+    structural current (Project left ln) (Project right rn) | ln == rn = structural current left right
+    structural current (Field li left) (Field ri right) | li == ri = structural current left right
+    structural _ _ _ = lift (Left "folded terms differ")
     -- the context groweth under each binder, so a value's type is known
     -- where only its type can decide.
     compareTerms _ (Sort left) (Sort right) = oblige (LevelEqual left right)
@@ -407,10 +440,14 @@ canonicalFields fields = and (zipWith (<) names (drop 1 names))
 
 -- direct hole equations are substituted; max constraints are retained rather
 -- than choosing one of their branches. exported constraints qualify generalised
--- parameters and are rechecked at every global application.
+-- parameters and are rechecked at every global application. a value's holes
+-- that its type lacketh take their least values, so a proof doth not export
+-- the parameters of every constant it useth. a type or type family keepeth
+-- them all, since its unfolding appeareth in other types.
 generalise :: Term -> Term -> [Constraint] -> Either String Inferred
 generalise term annotation constraints = do
-  (universes, assumptions, terms) <- generaliseTerms [term, annotation] constraints
+  let kept = if returnsSort annotation then [term, annotation] else [annotation]
+  (universes, assumptions, terms) <- generaliseKeeping kept [term, annotation] constraints
   case terms of
     [body, ty] -> pure (Inferred universes assumptions body ty)
     _ -> Left "invalid universe generalisation result"
@@ -418,11 +455,25 @@ generalise term annotation constraints = do
 -- a mutually scoped declaration group shareth one universe substitution. this
 -- keepeth family signatures, constructor fields, and self references aligned.
 generaliseTerms :: [Term] -> [Constraint] -> Either String (Int, [Constraint], [Term])
-generaliseTerms terms constraints = do
+generaliseTerms terms = generaliseKeeping terms terms
+
+-- holes outside the kept terms are lowered where 'U.leastHoles' alloweth;
+-- every other hole becometh a parameter.
+generaliseKeeping :: [Term] -> [Term] -> [Constraint] -> Either String (Int, [Constraint], [Term])
+generaliseKeeping kept terms constraints = do
   unless (U.satisfiable constraints) (Left "inconsistent universe constraints")
   let substitution = foldl solve Map.empty constraints
-      resolve = U.normaliseLevel . replace substitution
-      solved = nubOrd [constraint | original <- constraints, let constraint = mapConstraint resolve original, not (U.trivial constraint)]
+      equated = U.normaliseLevel . replace substitution
+      reduced = nubOrd [constraint | original <- constraints, let constraint = mapConstraint equated original, not (U.trivial constraint)]
+      holesOf levels = Set.fromList [index | LMeta index <- Set.toList (Set.unions (map levelAtoms levels))]
+      keptHoles = holesOf (map equated (concatMap termLevels kept))
+      candidates = holesOf (map equated (concatMap termLevels terms) ++ concatMap constraintLevels reduced) `Set.difference` keptHoles
+      least = U.leastHoles candidates reduced
+      lower = mapLevelAtoms \case
+        LMeta index | Just level <- Map.lookup index least -> level
+        atom -> atom
+      resolve = U.normaliseLevel . lower . equated
+      solved = nubOrd [constraint | original <- reduced, let constraint = mapConstraint (U.normaliseLevel . lower) original, not (U.trivial constraint)]
       levels = map resolve (concatMap termLevels terms) ++ concatMap constraintLevels solved
       atoms = Set.unions (map levelAtoms levels)
       parameters = [index | LParam index <- Set.toList atoms]

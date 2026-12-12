@@ -47,7 +47,7 @@ elaborateHolesReport program@SourceProgram {..} action = (finish =<< checked, re
       unless (null remaining) (E.failure "a bizen requirement hath a type that is still unknown; add an annotation")
       open <- E.unsolved
       unless (null open) (E.failure "a type is still unknown; write the polymorphic parameters, as [@α: *, x: α, α], or add an annotation")
-      annotation <- E.quote 0 ty
+      annotation <- E.quoteSignature 0 ty
       term <- E.zonk term
       annotation <- E.zonk annotation
       references <- E.takeReferences

@@ -14,6 +14,26 @@ spelling of its class name.
   alone; a lattice requireth both and swallowing.
 - integers provide exact euclidean division. floats expose IEEE operations
   without claiming exact field or total-order laws.
+- `type/rational.tung` keepeth `ℚ` as a signed numerator and a denominator step
+  in lowest terms, certified by unit evidence that their greatest common divisor
+  is `1`. `ratio` reduceth by `greatest_common_divisor`, coprime divisibility
+  (`euclid`) maketh equal cross-products identical (`cross_=`), and `ℚ`
+  inhabiteth `≍_to_=`, `order_total`, `ring`, `division_ring`, `field`,
+  `hath_‖ ℚ`, and `hath_to_string`, beside `exact_ℤ`, `floor`, `unit`, and
+  `≤_by_margin`.
+- `type/real_sequence.tung` and `type/real.tung` keep `ℝ` in `*` as bishop-style
+  regular cauchy sequences of rationals with modulus `(m unit) + (n unit)`,
+  certified by unit evidence so `sequence_=` lifteth pointwise rational identity
+  through `extend`. a dedekind cut over `[ℚ, *]` would rise a world and could
+  not state completeness at one level. `ℝ` inhabiteth `hath_+`, `hath_zero`,
+  `hath_-`, `hath_·`, `hath_one`, `hath_‖ ℝ`, and `lattice_distributive` in `=`,
+  while `type/real.tung` stateth constructive order `at_most`, equivalence `≈`,
+  tight order `under`, and tight apartness `apart`, with the ring and field laws
+  up to `≈` (`inverse`, `divide`, `·_inverse_≈`), cotransitivity
+  (`under_split`), tightness (`apart_tight`), the archimedean bound
+  (`archimedean`), and cauchy completeness (`cauchy`, `limit`,
+  `limit_converge`). `(ℝ complex)` gaineth `+`, `zero`, `-`, `·`, `one`, and
+  squared length `‖` from those bizens without claiming unguarded division.
 - `powerset` is a characteristic function `[α, 𝟚]`; its pointwise `·` is
   intersection, and `upper` giveth union. `set` and `table` are finite,
   list-backed collections ([sets](#sets)).
@@ -185,16 +205,18 @@ spelling of its class name.
 
 proved theorems:
 
-| file                     | theorems                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| `group_multiply.tung`    | `one_alone`, `/_alone`, `·_strike`, `strike_·`, `/_/`, `one_/`, `/_over_·`, `/·_strike`   |
-| `group_add.tung`         | `zero_alone`, `-_alone`, `+_strike`, `strike_+`, `-_-`, `zero_-`, `-_over_+`, `-+_strike` |
-| `ring.tung`              | `-_·`, `·_-`, `-_·_-`, `one_-_·`                                                          |
-| `module.tung`            | `zero_∘`, `∘_zero`, `-_∘`, `∘_-`, `one_-_∘`                                               |
-| `category.tung`          | `identity_alone`                                                                          |
-| `groupoid.tung`          | `invert_alone`, `invert_invert`, `identity_invert`, `invert_over_▷`                       |
-| `type/natural.tung`      | `next_inject`, `next_+`, `strike_+`, `+_∸`, `·_swap`, `under_self`, `≤_≭`                 |
-| `type/list_theorem.tung` | `map_manyhood`, `manyhood_·`, `reverse_manyhood`                                          |
+| file                     | theorems                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `group_multiply.tung`    | `one_alone`, `/_alone`, `·_strike`, `strike_·`, `/_/`, `one_/`, `/_over_·`, `/·_strike`                        |
+| `group_add.tung`         | `zero_alone`, `-_alone`, `+_strike`, `strike_+`, `-_-`, `zero_-`, `-_over_+`, `-+_strike`                      |
+| `ring.tung`              | `-_·`, `·_-`, `-_·_-`, `one_-_·`                                                                               |
+| `module.tung`            | `zero_∘`, `∘_zero`, `-_∘`, `∘_-`, `one_-_∘`                                                                    |
+| `category.tung`          | `identity_alone`                                                                                               |
+| `groupoid.tung`          | `invert_alone`, `invert_invert`, `identity_invert`, `invert_over_▷`                                            |
+| `type/natural.tung`      | `next_inject`, `next_+`, `strike_+`, `+_∸`, `·_swap`, `under_self`, `≤_≭`                                      |
+| `type/rational.tung`     | `cross_=`, `ratio_=`, `≤_+`, `‖_+`, `‖_·`, `unit_twofold`, `unit_scale`, `≤_by_margin`                         |
+| `type/real.tung`         | `at_most_transit`, `≈_linear`, `+_+_≈`, `·_+_≈`, `under_split`, `apart_tight`, `·_inverse_≈`, `limit_converge` |
+| `type/list_theorem.tung` | `map_manyhood`, `manyhood_·`, `reverse_manyhood`                                                               |
 
 `group_homomorphism.tung` defineth `homomorphic`, `kernel`, and `image` for
 `group_·` and proveth `one_f` and `/_f`; that the kernel is a normal subgroup
@@ -311,10 +333,12 @@ or a declaration applying a chosen bizen's law.
 
 every assumption is a listed `axiom`:
 
-- `extend` in [`is.tung`](is.tung), function extensionality, serveth
-  function-carrier laws, the freer and powerset laws, which compare
-  continuations and characteristic functions, the kleisli laws, and effect proofs
-  comparing bound continuations.
+- `extend` in [`is.tung`](is.tung), dependent function extensionality,
+  serveth function-carrier laws, the freer and powerset laws, which compare
+  continuations and characteristic functions, the kleisli laws, effect proofs
+  comparing bound continuations, and `sequence_=` with the distributive-lattice
+  laws on `ℝ`; every `ℚ` law and the `≈`, `at_most`, `under`, `apart`,
+  `inverse`, `divide`, and `limit` theorems on `ℝ` use no axioms.
 - [`effect.tung`](effect.tung) assumeth the monad laws of the host's `effect_pure`
   and `effect_bind`: `effect_pure_bind`, `effect_bind_pure`, and `effect_bind_bind`,
   from which the functor, applicative, and monad laws of `effect` follow. effects
@@ -363,16 +387,16 @@ bag is tracked in [`todo.md`](../todo.md).
 [purescript prelude](https://pursuit.purescript.org/packages/purescript-prelude/6.0.1/docs/Prelude)
 informeth the small surface; the mapping is approximate:
 
-| purescript family                 | library counterpart                               | boundary                                                               |
-| --------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `eq`, `ord`, lattice              | equality, order, semilattice, and lattice classes | raw comparison, order laws, and lattice laws remain distinct           |
-| `semigroup`, `monoid`, `group`    | `semigroup_·`, `monoid_·`, `group_·` and `_+`     | `lower` and `upper` carriers remain distinct                           |
-| `semiring`, `ring`, `field`       | arithmetic and euclidean classes                  | IEEE float division doth not claim exact algebra                       |
-| `functor`, `applicative`, `monad` | collection classes                                | product applicative and monad require a monoid for the first component |
-| `foldable`, `traversable`         | `catamorphism`, `traverse`                        | applicative evidence belongeth to each polymorphic traversal           |
-| `optional`, `either`, `tuple`     | `optional`, `∨`, `∧`                              | sums and products are library inductives                               |
-| `effect`                          | `effect`                                          | a primitive type; `effect.tung` supplieth its monad bizens             |
-| `array`, `map`, `set`             | `list`, `table`, `set`, `powerset`                | a packed random-access array is absent                                 |
+| purescript family                 | library counterpart                               | boundary                                                                           |
+| --------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `eq`, `ord`, lattice              | equality, order, semilattice, and lattice classes | raw comparison, order laws, and lattice laws remain distinct                       |
+| `semigroup`, `monoid`, `group`    | `semigroup_·`, `monoid_·`, `group_·` and `_+`     | `lower` and `upper` carriers remain distinct                                       |
+| `semiring`, `ring`, `field`       | arithmetic and euclidean classes                  | IEEE float division doth not claim exact algebra; `ℚ` is a field and `ℝ` up to `≈` |
+| `functor`, `applicative`, `monad` | collection classes                                | product applicative and monad require a monoid for the first component             |
+| `foldable`, `traversable`         | `catamorphism`, `traverse`                        | applicative evidence belongeth to each polymorphic traversal                       |
+| `optional`, `either`, `tuple`     | `optional`, `∨`, `∧`                              | sums and products are library inductives                                           |
+| `effect`                          | `effect`                                          | a primitive type; `effect.tung` supplieth its monad bizens                         |
+| `array`, `map`, `set`             | `list`, `table`, `set`, `powerset`                | a packed random-access array is absent                                             |
 
 [purescript traversable](https://pursuit.purescript.org/packages/purescript-foldable-traversable/docs/Data.Traversable)
 informeth the `functor` and `catamorphism` parents. tung copieth neither its open

@@ -12,10 +12,12 @@ module Tung.Core.Universe
     entails,
     entailsAll,
     instantiateConstraint,
+    leastHoles,
   )
 where
 
 import Data.Foldable (asum, traverse_)
+import Data.Graph (flattenSCC, stronglyConnComp)
 import Data.List qualified as List
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing, mapMaybe)
@@ -30,7 +32,10 @@ data Edge = Edge Atom Atom Integer
   deriving stock (Eq, Ord)
 
 normaliseLevel :: Level -> Level
-normaliseLevel = foldl1 LMax . map rebuild . Map.toAscList . levelAtoms
+normaliseLevel = atomsLevel . levelAtoms
+
+atomsLevel :: Map.Map Atom Integer -> Level
+atomsLevel = foldl1 LMax . map rebuild . Map.toAscList
   where
     rebuild (atom, offset) = iterate LSucc (base atom) !! fromInteger offset
     base = \case
@@ -251,6 +256,43 @@ potentials initial graph = passes (Map.size initial + 1) initial
        in if candidate < Map.findWithDefault 0 target distances
             then (Map.insert target candidate distances, Set.insert target changed)
             else (distances, changed)
+
+-- the least value of each candidate hole, as a level over the other atoms. a
+-- clause with a candidate on its right must be a lower bound of it alone, as
+-- `a + 1 <= ?u`; any other right occurrence keepeth the hole out. every other
+-- clause hath the candidates only on its left, where a smaller value still
+-- satisfieth it. substitution therefore projecteth a satisfiable set onto the
+-- remaining atoms, and a hole without a lower bound becometh zero.
+leastHoles :: Set.Set Int -> [Constraint] -> Map.Map Int Level
+leastHoles candidates constraints = Map.map rebuild (List.foldl' assign Map.empty components)
+  where
+    clauses = [clause | constraint <- constraints, clause <- split constraint, not (tautology clause)]
+    split = \case
+      LevelBelow left right -> below left right
+      LevelEqual left right -> below left right ++ below right left
+    below left right = [(atom, offset, levelAtoms right) | (atom, offset) <- Map.toList (levelAtoms left)]
+    tautology (atom, offset, right) = maybe (atom == Zero && any (>= offset) (Map.elems right)) (>= offset) (Map.lookup atom right)
+    -- 'Nothing' marketh a hole that may not be lowered.
+    bounds = Map.fromListWith (liftA2 (++)) (concatMap classify clauses)
+    classify (atom, offset, right) = case Map.toList right of
+      [(Meta hole, shift)]
+        | atom == Zero -> [(hole, Just [(Zero, max 0 (offset - shift))])]
+        | offset >= shift -> [(hole, Just [(atom, offset - shift)])]
+      _ -> [(hole, Nothing) | Meta hole <- Map.keys right]
+    lowered = Map.fromList [(hole, lowers) | hole <- Set.toList candidates, Just lowers <- [Map.findWithDefault (Just []) hole bounds]]
+    -- a component's lower bounds come after it in this order. a cycle of
+    -- lower bounds is zero-weight in a satisfiable set, so its holes are equal.
+    components = stronglyConnComp [(hole, hole, [other | (Meta other, _) <- lowers, Map.member other lowered]) | (hole, lowers) <- Map.toList lowered]
+    assign known component =
+      let members = flattenSCC component
+          inside = Set.fromList (map Meta members)
+          value = Map.unionsWith max (Map.singleton Zero 0 : [Map.map (+ offset) (atomValue known atom) | hole <- members, (atom, offset) <- lowered Map.! hole, Set.notMember atom inside])
+       in List.foldl' (\current hole -> Map.insert hole value current) known members
+    atomValue known = \case
+      Meta hole | Just value <- Map.lookup hole known -> value
+      atom -> Map.singleton atom 0
+    -- a lower bound may dominate the zero every value starteth from.
+    rebuild = normaliseLevel . atomsLevel
 
 -- the arguments are checked and indexed once per partial application.
 instantiateConstraint :: [Level] -> Constraint -> Either String Constraint

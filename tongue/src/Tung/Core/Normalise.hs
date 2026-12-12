@@ -21,6 +21,9 @@ module Tung.Core.Normalise
     applyValueWith,
     quoteWith,
     quoteFoldedWith,
+    quoteSignatureWith,
+    solvedGluedWith,
+    foldedEqualWith,
     quoteDisplayWith,
     forceWith,
     etaFamily,
@@ -31,10 +34,11 @@ where
 import Control.Monad (foldM, zipWithM)
 import Data.List (find)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (isNothing)
 import Tung.Core.Literal (constructedLiteral, literalConstructor, literalType, literalValue, valueLiteral)
 import Tung.Core.Syntax
 import Tung.Core.Universe (normaliseLevel)
-import Tung.Identity (SymbolId (..))
+import Tung.Identity (SymbolId (..), shared)
 import Tung.Primitive (HostBinding (..), HostSignature (..), HostType (..), HostValue (..), consConstructorId, emptyConstructorId, findForeignBinding, hostConstructor, integerNegativeId, integerPositiveId, listName, naturalSuccessorId, pureOperation)
 
 data Value
@@ -156,6 +160,10 @@ applyGluedSpine :: Normaliser -> Value -> [(Plicity, Value)] -> Either String Va
 applyGluedSpine _ function [] = Right function
 applyGluedSpine normaliser (VGlued name levels spine unfolded) arguments =
   Right (VGlued name levels (spine ++ arguments) (unfolded >>= \value -> applySpine normaliser value arguments))
+-- a lambda's body is evaluated glued too: a solved hole `λ a. #instance_n`
+-- applied to its input yieldeth the folded dictionary, not its record.
+applyGluedSpine normaliser (VLambda expected _ (Closure environment body)) ((plicity, argument) : rest)
+  | plicity == expected = evaluateGlued normaliser (argument : environment) body >>= \next -> applyGluedSpine normaliser next rest
 applyGluedSpine normaliser function ((plicity, argument) : rest) =
   applyValueWith normaliser plicity function argument >>= \next -> applyGluedSpine normaliser next rest
 
@@ -511,18 +519,25 @@ quoteShaped normaliser foldImplicit unfold refold = go
                   Nothing -> applied context depth name levels spine
               _ -> applied context depth name levels spine
       | otherwise =
-          forceWith normaliser value >>= \case
-            VSort level -> Right (Sort (normaliseLevel level))
-            VPi plicity domain codomain -> binder context depth (Pi plicity) domain codomain
-            VLambda plicity domain body -> binder context depth (Lambda plicity) domain body
-            VNeutral neutral ->
-              refold (context, depth, neutral) >>= \case
-                Just (name, levels, spine) -> applied context depth name levels spine
-                Nothing -> neutralTerm context depth neutral
-            VLiteral name literal -> Right (Literal name literal)
-            VRecordType fields -> RecordType <$> traverse (traverse (go context depth)) fields
-            VRecord fields -> Record <$> traverse (traverse (go context depth)) fields
-            VGlued {} -> Left "a forced value is still folded"
+          solved value >>= \case
+            Just solution -> go context depth solution
+            Nothing -> forced context depth value
+    -- a solved hole is quoted as its solution folded, as 'evaluateGlued'
+    -- yieldeth it; forced, a dictionary would become its bizen's whole record.
+    solved = solvedGluedWith normaliser
+    forced context depth value =
+      forceWith normaliser value >>= \case
+        VSort level -> Right (Sort (normaliseLevel level))
+        VPi plicity domain codomain -> binder context depth (Pi plicity) domain codomain
+        VLambda plicity domain body -> binder context depth (Lambda plicity) domain body
+        VNeutral neutral ->
+          refold (context, depth, neutral) >>= \case
+            Just (name, levels, spine) -> applied context depth name levels spine
+            Nothing -> neutralTerm context depth neutral
+        VLiteral name literal -> Right (Literal name literal)
+        VRecordType fields -> RecordType <$> traverse (traverse (go context depth)) fields
+        VRecord fields -> Record <$> traverse (traverse (go context depth)) fields
+        VGlued {} -> Left "a forced value is still folded"
     applied context depth name levels spine =
       foldM (\function (plicity, argument) -> Apply plicity function <$> argumentTerm context depth plicity argument) (Global name (map normaliseLevel levels)) spine
     -- implicit arguments, such as dictionaries, are not shown, so they stay
@@ -544,6 +559,88 @@ quoteShaped normaliser foldImplicit unfold refold = go
       NMeta identity arguments -> Meta identity <$> traverse (go context depth) arguments
       NProject record name -> (`Project` name) <$> neutralTerm context depth record
       NField index value -> Field index <$> neutralTerm context depth value
+
+-- quotation for a declared type. a definition whose value is a type former
+-- unfoldeth, so a telescope, a class, and a family shew their heads; every
+-- other definition stayeth by name, as it was written. a stored type is
+-- therefore as large as its source, not as its normal form.
+-- a solved hole applied to its spine, as its solution evaluated and applied
+-- glued, so the definitions the solution nameth stay folded.
+solvedGluedWith :: Normaliser -> Value -> Either String (Maybe Value)
+solvedGluedWith normaliser = \case
+  VNeutral neutral
+    | (NMeta identity arguments, rest) <- neutralSpine neutral ->
+        resolveMeta normaliser identity >>= traverse \solution -> do
+          function <- evaluateGlued normaliser [] solution
+          applyGluedSpine normaliser function ([(Explicit, argument) | argument <- arguments] ++ rest)
+  _ -> Right Nothing
+
+quoteSignatureWith :: Normaliser -> Int -> Value -> Either String Term
+quoteSignatureWith normaliser = quoteShaped normaliser False (Just former) (const (pure Nothing)) []
+  where
+    former _ _ = \case
+      VSort {} -> True
+      VPi {} -> True
+      VRecordType {} -> True
+      VNeutral neutral
+        | (NGlobal name _, _) <- neutralSpine neutral -> case definitionBody <$> Map.lookup name (normalGlobals normaliser) of
+            Just Eliminator {} -> False
+            Just DataConstructor {} -> False
+            Just (Host key _) -> isNothing (pureOperation key)
+            _ -> True
+      _ -> False
+
+-- whether two values have the same folded quotation, walking both at once so
+-- a difference stoppeth the walk; a shared value is equal without a walk.
+-- a folded definition against a forced value is compared by quotation.
+foldedEqualWith :: Normaliser -> Int -> Value -> Value -> Either String Bool
+foldedEqualWith normaliser = go
+  where
+    go depth left right
+      | depth < 0 = Left "negative quotation depth"
+      | shared left right = Right True
+    go depth (VGlued name levels spine _) (VGlued otherName otherLevels otherSpine _) =
+      pure (name == otherName && map normaliseLevel levels == map normaliseLevel otherLevels && length spine == length otherSpine)
+        `andThen` spines depth spine otherSpine
+    go depth left@VGlued {} right = quoted depth left right
+    go depth left right@VGlued {} = quoted depth left right
+    go depth left right = do
+      actual <- forceWith normaliser left
+      expected <- forceWith normaliser right
+      case (actual, expected) of
+        (VSort level, VSort other) -> Right (normaliseLevel level == normaliseLevel other)
+        (VPi plicity domain codomain, VPi otherPlicity otherDomain otherCodomain) -> binder depth plicity domain codomain otherPlicity otherDomain otherCodomain
+        (VLambda plicity domain body, VLambda otherPlicity otherDomain otherBody) -> binder depth plicity domain body otherPlicity otherDomain otherBody
+        (VNeutral neutral, VNeutral other) -> neutrals depth neutral other
+        (VLiteral name literal, VLiteral otherName otherLiteral) -> Right (name == otherName && literal == otherLiteral)
+        (VRecordType fields, VRecordType others) -> records depth fields others
+        (VRecord fields, VRecord others) -> records depth fields others
+        (VGlued {}, _) -> Left "a forced value is still folded"
+        (_, VGlued {}) -> Left "a forced value is still folded"
+        _ -> Right False
+    quoted depth left right = (==) <$> quoteFoldedWith normaliser depth left <*> quoteFoldedWith normaliser depth right
+    andThen first rest = first >>= \same -> if same then rest else Right False
+    spines depth spine otherSpine = allM (\((plicity, value), (otherPlicity, other)) -> pure (plicity == otherPlicity) `andThen` go depth value other) (zip spine otherSpine)
+    records depth fields others = pure (map fst fields == map fst others) `andThen` allM (uncurry (go depth)) (zip (map snd fields) (map snd others))
+    binder depth plicity domain (Closure environment body) otherPlicity otherDomain (Closure otherEnvironment otherBody) =
+      pure (plicity == otherPlicity) `andThen` go depth domain otherDomain `andThen` do
+        let variable = VNeutral (NLocal depth)
+        inner <- evaluateGlued normaliser (variable : environment) body
+        otherInner <- evaluateGlued normaliser (variable : otherEnvironment) otherBody
+        go (depth + 1) inner otherInner
+    neutrals depth = curry \case
+      (NLocal level, NLocal other)
+        | level < 0 || level >= depth || other < 0 || other >= depth -> Left "neutral local outside quotation scope"
+        | otherwise -> Right (level == other)
+      (NGlobal name levels, NGlobal otherName otherLevels) -> Right (name == otherName && map normaliseLevel levels == map normaliseLevel otherLevels)
+      (NApply plicity function argument, NApply otherPlicity otherFunction otherArgument) ->
+        pure (plicity == otherPlicity) `andThen` neutrals depth function otherFunction `andThen` go depth argument otherArgument
+      (NMeta identity arguments, NMeta otherIdentity otherArguments) ->
+        pure (identity == otherIdentity && length arguments == length otherArguments) `andThen` allM (uncurry (go depth)) (zip arguments otherArguments)
+      (NProject record name, NProject otherRecord otherName) -> pure (name == otherName) `andThen` neutrals depth record otherRecord
+      (NField index value, NField otherIndex other) -> pure (index == otherIndex) `andThen` neutrals depth value other
+      _ -> Right False
+    allM predicate = foldr (\item rest -> predicate item `andThen` rest) (Right True)
 
 normalise :: Globals -> Int -> Term -> Either String Term
 normalise globals depth term

@@ -125,7 +125,9 @@ dependentInputs scope targets =
     include found level = do
       let position = depth scope - level - 1
           context = scopeContext scope
-      mentioned <- mentionedLevels scope <$> quote scope (K.contextTypes context !! position)
+      -- a folded type nameth every local its normal form doth, for a
+      -- definition is closed; one it nameth besides is reverted harmlessly.
+      mentioned <- mentionedLevels scope <$> quoteFolded scope (K.contextTypes context !! position)
       bound <- E.force (K.contextValues context !! position)
       pure case bound of
         N.VNeutral (N.NLocal same)
@@ -138,7 +140,9 @@ bindInput :: String -> Plicity -> Maybe String -> Scope -> N.Value -> Elaboratio
 bindInput problem plicity name current ty =
   E.force ty >>= \case
     N.VPi actual domain codomain | actual == plicity -> do
-      domainTerm <- quote current domain
+      -- a method's domain may be the whole goal; its normal form would
+      -- unfold every definition in it.
+      domainTerm <- quoteFolded current domain
       (inner, next) <- bindDomain current name domain codomain
       pure (domainTerm, domain, inner, next)
     _ -> E.failure problem
@@ -233,7 +237,7 @@ eliminatorPrefix scope Split {..} levels parameters motive target memo = do
     constantMotive current ty trivial =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quote current domain
+          annotation <- quoteFolded current domain
           (inner, next) <- bindDomain current Nothing domain codomain
           Core.Lambda plicity annotation <$> constantMotive inner next trivial
         N.VSort _ -> quote current trivial
@@ -243,7 +247,7 @@ trivialMethod :: Scope -> N.Value -> [(Plicity, Term, Maybe SymbolId)] -> Elabor
 trivialMethod current ty [] =
   E.force ty >>= \case
     N.VPi Explicit domain _ -> do
-      annotation <- quote current domain
+      annotation <- quoteFolded current domain
       pure (Core.Lambda Explicit annotation (Local 0))
     _ -> E.failure "invalid trivial eliminator method"
 trivialMethod current ty (field : rest) = do
