@@ -208,7 +208,10 @@ searchInstance = searchInstanceAmong Nothing
 searchInstanceAmong :: Maybe [SymbolId] -> K.Environment -> Names -> SearchMode -> [Term] -> K.Context -> N.Value -> Elaboration Term
 searchInstanceAmong restriction environment names mode ancestors context goal = do
   when (length ancestors > 16) (E.failure "instance search is too deep")
-  current <- E.quote (K.contextDepth context) goal
+  -- the goal is keyed folded: its normal form may unfold a relation in it,
+  -- as `ℝ quotient ≈`, into rational arithmetic on variables, which is huge.
+  -- a repetition that only the normal forms show is stopped by the depth.
+  current <- E.quoteFolded (K.contextDepth context) goal
   -- global universe instantiations do not distinguish repeated goals;
   -- sort arguments remain significant to the kernel's constraints.
   let key = eraseGlobalLevels current

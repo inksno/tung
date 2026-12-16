@@ -17,7 +17,6 @@ bring class/order/semilattice_upper_bounded.tung
 bring is.tung
 bring type/accessible.tung
 bring type/and.tung
-bring type/optional.tung
 bring type/two.tung
 bring type/zero.tung
 
@@ -67,11 +66,11 @@ let divide: [ℕ, ℕ, ℕ ∧ ℕ] ≔ {
   n next, e ^ e divide_step (n divide e)
 }
 
-let divide_leftover: [ℕ, ℕ, (ℕ ∧ ℕ) optional]
-  ≔ 'divide_leftover_natural' foreign {
-    _, 0      ^ none,
-    n, e next ^ (n divide e) some
-  }
+## dividing by `0` giveth the quotient `0` and the dividend as leftover.
+let divide_leftover: [ℕ, ℕ, ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {
+  n, 0      ^ 0 ⸴ n,
+  n, e next ^ n divide e
+}
 
 let to_string: [ℕ, string] ≔ 'natural_to_string' foreign
 
@@ -427,28 +426,18 @@ let lemma_divide_bound: [a: ℕ, b: ℕ, b bound (a divide b)] ≔ match a {
   a′ next ^ b lemma_divide_step_bound (a′ divide b) (a′ lemma_divide_bound b)
 }
 
-## the quotient and leftover of `n % (e next)` as a bare pair.
-let lemma_%_pair
-  : [a: ℕ, b: ℕ, c: ℕ, d: ℕ, divided: (a % (b next)) = ((c ⸴ d) some),
-    (a divide b) = (c ⸴ d)]
-  ≔ {m: (ℕ ∧ ℕ) optional ^ match m {
-    none    ^ a divide b,
-    e′ some ^ e′
-  }} leibnitz divided
-
 ## the quotient and leftover of dividing by `e next` rebuild the dividend tale.
 show let %_rebuild
-  : [n: ℕ, e: ℕ, q: ℕ, r: ℕ, divided: (n % (e next)) = ((q ⸴ r) some),
+  : [n: ℕ, e: ℕ, q: ℕ, r: ℕ, divided: (n % (e next)) = (q ⸴ r),
     ((q · (e next)) + r) = n]
-  ≔ (n lemma_%_pair e q r divided) transport @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(n
-    rebuild e) (n lemma_divide_rebuild e)
+  ≔ divided rewrite @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(n rebuild e)
+    (n lemma_divide_rebuild e)
 
 ## the leftover of dividing by `e next` is at most `e`.
 show let %_leftover
-  : [n: ℕ, e: ℕ, q: ℕ, r: ℕ, divided: (n % (e next)) = ((q ⸴ r) some),
-    (r ≤ e) = yea]
-  ≔ (n lemma_%_pair e q r divided) transport @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(e
-    bound) (n lemma_divide_bound e)
+  : [n: ℕ, e: ℕ, q: ℕ, r: ℕ, divided: (n % (e next)) = (q ⸴ r), (r ≤ e) = yea]
+  ≔ divided rewrite @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(e bound)
+    (n lemma_divide_bound e)
 
 ## taking away at most `e` and adding it back giveth `e`.
 show let ∸_+: [a: ℕ, b: ℕ, below: (b ≤ a) = yea, ((a ∸ b) + b) = a]

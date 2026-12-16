@@ -23,28 +23,9 @@ bring type/set_list_theorem.tung
 bring type/two.tung
 bring type/zero.tung
 
-# unit evidence maketh the invariant proof unique, without proof
-# irrelevance.
-let holds: [b: 𝟚, *] ≔ b if 𝟙 𝟘
-
-let holds_from: [b: 𝟚, p: b = yea, b holds] ≔ match b {
-  yea ^ only,
-  nay ^ match p {}
-}
-
-let holds_to: [b: 𝟚, p: b holds, b = yea] ≔ match b {
-  yea ^ reflect,
-  nay ^ match p {}
-}
-
-let holds_unique: [b: 𝟚, p: b holds, q: b holds, p = q] ≔ match b {
-  yea ^ match p, q { only, only ^ reflect },
-  nay ^ match p {}
-}
-
 # the hidden carrier accepteth only lists certified by its fixed invariant.
 type _set: [α: *, valid: [α list, 𝟚], *] {
-  ordered: [l: α list, (l valid) holds, α _set valid]
+  ordered: [l: α list, (l valid) holdeth, α _set valid]
 }
 
 ## a finite set in the canonical order of one lawful total-order dictionary.
@@ -55,15 +36,15 @@ show let to_list: [@α: *, @: α order_total, a… ordered _: α set, α list] �
 
 let members_sorted
   : [@α: *, @: α order_total, s: α set, ((s to_list) sorted) = yea]
-  ≔ match s { a… ordered proof ^ (a… sorted) holds_to proof }
+  ≔ match s { a… ordered proof ^ (a… sorted) holdeth_to proof }
 
 show let empty: [@α: *, @: α order_total, α set] ≔ list~empty ordered only
 
 ## put a member while preserving canonical order and uniqueness.
 show let put: [@α: *, @: α order_total, a… ordered proof: α set, a: α, α set]
   ≔ (a… set_list~put a) ordered
-    (((a… set_list~put a) sorted) holds_from
-      (a… put_sorted a ((a… sorted) holds_to proof)))
+    (((a… set_list~put a) sorted) holdeth_from
+      (a… put_sorted a ((a… sorted) holdeth_to proof)))
 
 show let onesome: [@α: *, @: α order_total, a: α, α set] ≔ empty put a
 
@@ -76,8 +57,8 @@ show let from_list: [@α: *, @: α order_total, α list, α set] ≔ {
 show let keep
   : [@α: *, @: α order_total, a… ordered proof: α set, predicate: [α, 𝟚], α set]
   ≔ (a… sift predicate) ordered
-    (((a… sift predicate) sorted) holds_from
-      (a… sift_sorted predicate ((a… sorted) holds_to proof)))
+    (((a… sift predicate) sorted) holdeth_from
+      (a… sift_sorted predicate ((a… sorted) holdeth_to proof)))
 
 show let rid: [@α: *, @: α order_total, s: α set, b: α, α set]
   ≔ s keep {a ^ (a set_list~equal b) if nay yea}
@@ -100,8 +81,8 @@ let list_identity
   : [@α: *, @: α order_total, a: α set, b: α set,
     equal: (a to_list) = (b to_list), a = b]
   ≔ match a, b {
-    a… ordered left, m ordered right ^ match equal {
-      reflect ^ (a… ordered) leibnitz ((a… sorted) holds_unique left right)
+    a… ordered former, m ordered latter ^ match equal {
+      reflect ^ (a… ordered) leibnitz ((a… sorted) holdeth_unique former latter)
     }
   }
 
@@ -114,10 +95,11 @@ show let extensionality
       (b members_sorted) equal_members)
 
 let join
-  : [@α: *, @: α order_total, a… ordered left: α set, r ordered _: α set, α set]
+  : [@α: *, @: α order_total, a… ordered former: α set, r ordered _: α set,
+    α set]
   ≔ (a… set_list~join r) ordered
-    (((a… set_list~join r) sorted) holds_from
-      (a… join_sorted r ((a… sorted) holds_to left)))
+    (((a… set_list~join r) sorted) holdeth_from
+      (a… join_sorted r ((a… sorted) holdeth_to former)))
 
 let meet: [@α: *, @: α order_total, a: α set, b: α set, α set] ≔ a keep (b ∋)
 
@@ -125,15 +107,16 @@ let ∋_join
   : [@α: *, @: α order_total, a: α set, b: α set, c: α,
     ((a join b) ∋ c) = ((a ∋ c) ⋎ (b ∋ c))]
   ≔ match a, b {
-    a… ordered left, r ordered right ^
-      a… join_inhold r c ((a… sorted) holds_to left) ((r sorted) holds_to right)
+    a… ordered former, r ordered latter ^
+      a… join_inhold r c ((a… sorted) holdeth_to former)
+        ((r sorted) holdeth_to latter)
   }
 
 let ∋_meet
   : [@α: *, @: α order_total, a: α set, b: α set, c: α,
     ((a meet b) ∋ c) = ((a ∋ c) ⋏ (b ∋ c))]
   ≔ match a {
-    a… ordered proof ^ a… sift_inhold (b ∋) c ((a… sorted) holds_to proof)
+    a… ordered proof ^ a… sift_inhold (b ∋) c ((a… sorted) holdeth_to proof)
   }
 
 # set equality followeth from the corresponding boolean membership laws.

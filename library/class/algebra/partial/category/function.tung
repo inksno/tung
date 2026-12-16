@@ -1,0 +1,29 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/adjunction.tung
+bring class/algebra/partial/category/functor.tung category_functor
+bring class/algebra/partial/category/limit.tung
+bring class/algebra/partial/semigroupoid.tung
+bring class/functor.tung
+bring combinator.tung
+bring is.tung
+bring type/and.tung
+
+## currying: pairing with `ρ` is left adjoint to functions from `ρ`. the
+## unit pairth a value with each `ρ`, and the counit applieth a function to
+## the `ρ` beside it, so the transposes curry and uncurry.
+show let ∧_⊣_→: [@ρ: *, (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r ⸴ a}}
+  (adjunction_of @→ @→ @(ρ ∧) @(ρ →)) {r ⸴ f ^ r f} {@α, @β, f ^ reflect} {
+    @α, @β, f ^ {p: ρ ∧ (ρ → α) ^ match p { _ ⸴ _ ^ reflect }} extend
+  } {@α ^ {p: ρ ∧ α ^ match p { _ ⸴ _ ^ reflect }} extend} {
+    @β ^ {f: ρ → β ^ reflect} extend
+  }
+
+## functions from `ρ` keep limits, being a right adjoint: a limit of a
+## diagram of types, each of its morphisms taken after a function from `ρ`,
+## is a limit of the diagram followed by `(ρ →)`.
+show let →_keep_limit
+  : [@ρ: *, @➝: [*, *, *], @: ➝ category, @δ: [*, *], @diagram: ➝ ⇒ → δ, @λ: *,
+    p: [@α: *, λ → (α δ)], limiting: p limit @➝ @→ @δ,
+    ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: *,
+      (ρ → λ) → (ρ → (α δ))]) limit @_ @_ @_ @_ @_ @▷_⇒]
+  ≔ ∧_⊣_→ keep_limit p limiting

@@ -1,45 +1,66 @@
-# a tour of tung. each section addeth one idea. run it with
-# `tung byspel/walkthrough.tung`; check it with `tung --check
-# byspel/walkthrough.tung`.
-# `#` beginneth a comment. `##` before a declaration documenteth it.
+# a tour of tung.
+# each section addeth one idea.
+# run it with `tung byspel/walkthrough.tung`;
+# check it with `tung --check byspel/walkthrough.tung`;
+# tidy it with `tung --tidy byspel/walkthrough.tung`.
+# `#` beginneth a line comment.
+# `/* … */` is a long comment.
+# `##` is a documented comment.
 # 0. modules
-# `bring` bringeth in a library module. its names are usable bare, or
-# qualified by the module's last name: `list~empty`. a second word after the
-# path chooseth another qualifier, as `hashmap` here.
+# `bring` bringeth a library module in.
+# its names are usable bare,
+# or qualified by the module's last name: `list~empty`.
+# a second word after the path chooseth another qualifier,
+# as `hashmap` here.
+# a `tung.yaml` file nameth the libraries a project useth.
 bring effect/fallible.tung
 bring is.tung
 bring often.tung
 bring singal.tung
 bring type/and.tung
+bring type/equivalent.tung
 bring type/hade.tung
 bring type/list.tung
 bring type/optional.tung
 bring type/or.tung
+bring type/path.tung
+bring type/raise.tung
 bring type/table.tung hashmap
+bring type/truncate.tung
+
+# a declaration is private to its file.
+# `show` exporteth it, so a file that bringeth this one may use it.
+show let answer: ℕ ≔ 42
 
 # 1. values
-# `let name ≔ value` defineth a name. `:` writeth its type.
-let count: ℕ ≔ 42 # a natural number, never below zero
-
+# `let name ≔ value` defineth a name.
+# `:` annotateth its type.
 let tale: ℤ ≔ -7 # a whole number always hath a sign: +7 or -7
 
 let half: float ≔ 0.5
 
 let letter: unicode ≔ `λ
 
-let message: string ≔ 'hello!'
+let message: string ≔ 'hello!\n\tsaid tung' # `\n` and `\t` are escapes
 
 let truth: 𝟚 ≔ yea # 𝟚 hath two values, yea and nay
 
-# 2. calling functions
-# the second word of a sequence is the function: `a f b` calleth f with a
-# and b. so `+2 + +3` is `+` applied to `+2` and `+3`.
+# numbers have no size limit.
+let huge: ℕ ≔ 1267650600228229401496703205376 · 1000
+
+# `∸` subtracteth naturals, stopping at zero.
+let floor: ℕ ≔ 3 ∸ 5 # 0
+
+# 2. call functions
+# the second word in a sequence is the function:
+# `a f b` calleth f with a and b.
+# so `+2 + +3` is `+` applied to `+2` and `+3`.
 let five: ℤ ≔ +2 + +3
 
 # brackets group as usual.
 let nine: ℤ ≔ (+2 + +1) · +3
 
-# `$` passeth the outcome on to the next function: `a f $ g` is `g (f a)`.
+# `$` passeth the outcome on to the next function: `a f $ g` is `(a f) g`.
 let shown: string ≔ +2 + +3 $ to_string
 
 # `<{f, a, b, c}` foldeth from the left: `(a f b) f c`.
@@ -47,29 +68,33 @@ let shown: string ≔ +2 + +3 $ to_string
 let ten: ℤ ≔ <{+, +1, +2, +3, +4}
 
 # 3. functions
-# a function type is written in brackets: `[ℤ, ℤ]` taketh an ℤ and giveth an
-# ℤ. a slot with a name, `a:`, bindeth that input in the body.
+# a function type is written in brackets:
+# `[ℤ, ℤ]` taketh an ℤ and giveth an ℤ.
+# a slot with a name, `a:`, bindeth that input in the body.
 let twofold: [a: ℤ, ℤ] ≔ a + a
 
 # a slot without a name is supplied by a lambda `{input ^ outcome}`.
-let triple: [ℤ, ℤ] ≔ {a ^ (a + a) + a}
+let threefold: [ℤ, ℤ] ≔ {a ^ (a + a) + a}
 
-# `_` as an input maketh a function of it: `_ + +1` is `{a ^ a + +1}`.
+# `_` as an input maketh a function of it: `_ + +1` is `{a ^ a + +1}`,
+# and `_ · _` is `{a, b ^ a · b}`.
 let one_more: [ℤ, ℤ] ≔ _ + +1
 
-# a slot's type or the outcome may be left out when it can be inferred.
-let quadruple: [a: ℤ] ≔ a twofold $ twofold
+let times: [ℤ, ℤ, ℤ] ≔ _ · _
 
-# functions take their inputs one at a time, so giving fewer inputs maketh a
-# new function.
+# a slot's type or the outcome may be left out when it can be inferred.
+let fourfold: [a: ℤ] ≔ a twofold $ twofold
+
+# functions take their inputs one at a time,
+# so giving fewer inputs maketh a new function.
 let add_two: [ℤ, ℤ] ≔ +2 +
 
 # `function` writeth a whole function, with its type, as one expression.
 let add_three ≔ function a: ℤ, ℤ ^ a + +3
 
 # 4. type inputs
-# `@α: *` is a type input: `*` is the type of types. the function below
-# worketh for every type α, and α is inferred at each call.
+# `@α: *` is a type input: `*` is the type of types.
+# the function below worketh for every type α, and α is inferred at each call.
 let identity: [@α: *, a: α, α] ≔ a
 
 let singal: [@α: *, @β: *, a: α, _: β, α] ≔ a
@@ -78,6 +103,11 @@ let greeting: string ≔ 'hello' singal +42
 
 # a type input may also be given explicitly with `@`.
 let explicit_greeting: string ≔ 'hello' singal @string @ℤ +42
+
+# an input may itself ask for a function that worketh for every type.
+let both_kept: [f: [@α: *, α, α], ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
+
+let kept: ℤ ∧ string ≔ identity both_kept
 
 # 5. local definitions
 # `( let … yield outcome )` defineth names that only the outcome seeth.
@@ -103,6 +133,13 @@ let both: [𝟚, 𝟚, 𝟚] ≔ {
   nay, _   ^ nay
 }
 
+# patterns may nest, and strings match exactly.
+let reply: [string optional, string] ≔ {
+  'hi' some ^ 'hello',
+  _ some    ^ 'pardon?',
+  none      ^ 'silence'
+}
+
 # 7. recursion
 # a function may call itself on a smaller part of its input. `n next`
 # matcheth a natural above zero and nameth the one below it, so each call
@@ -112,18 +149,24 @@ let factorial: [ℕ, ℕ] ≔ {
   n next ^ (n next) · (n factorial)
 }
 
+# `unbuild` is a type's own induction: an outcome type, then one method for
+# each constructor, given its fields and the outcome for each smaller part.
+let tally: [@α: *, l: α list, ℕ] ≔ {_: α list ^ ℕ} unbuild list 0 {
+  _, _, n ^ n next
+} l
+
 # 8. new types
 # `type` declareth a type and its constructors. each constructor hath a type
 # that endeth in the type itself.
 type shape: * {
-  circle: [float, shape],
+  disc: [float, shape],
   rectangle: [float, float, shape]
 }
 
-# `turn` is a full turn of the circle, 6.28…; a circle's area is half a
-# turn times its radius squared.
+# `turn` is a full turn of the circle, 6.28…; a disc's area is half a turn
+# times its radius squared.
 let area: [shape, float] ≔ {
-  r circle      ^ ((turn · r) · r) · 0.5,
+  r disc        ^ ((turn · r) · r) · 0.5,
   w rectangle h ^ w · h
 }
 
@@ -139,6 +182,21 @@ type row: [α: *, ℕ, *] {
 
 let first: [@α: *, @n: ℕ, a more _: α row (n next), α] ≔ a
 
+# types that name each other form one group.
+type even: * {
+  zero_even: even,
+  from_odd: [odd, even]
+}
+
+type odd: * { from_even: [even, odd] }
+
+# `*` is the type of types. its level is inferred: `𝟚` is in `*`, and a type
+# that holdeth types is one level higher. `* @u` writeth a level where
+# inference cannot tell what is meant. a type keepeth its level, so `raise`
+# putteth it higher: its type is `[α: * @u, * @(u ⊔ v)]`, and each use
+# chooseth `v`. raised, `𝟚` standeth beside `*` in one list of types.
+let types: (* @1) list ≔ >{‥, *, 𝟚 raise, list~empty}
+
 # 9. fields
 # a type with one constructor whose inputs have names hath fields, read
 # with `.`. a changed value is built anew.
@@ -148,7 +206,7 @@ let someone: wight ≔ 'tung' wight_of 1
 
 let older: wight ≔ someone.name wight_of (someone.eld + 1)
 
-# 10. lists, optional, and words
+# 10. lists, optional, and tables
 # `‥` putteth a value before a list; `>{‥, …, list~empty}` writeth a whole
 # list. `list~empty` is qualified because tables have an `empty` too.
 let tales: ℤ list ≔ >{‥, +1, +2, +3, list~empty}
@@ -170,14 +228,33 @@ class hath_describe: [α: *, *] {
 
 bizen: shape hath_describe {
   let describe ≔ {
-    _ circle      ^ 'circle',
+    _ disc        ^ 'disc',
     _ rectangle _ ^ 'rectangle'
   }
 }
 
-# `@: α hath_describe` asketh that α hath a bizen; the caller's is passed in.
-let describe_twice: [@α: *, @: α hath_describe, a: α, string]
+# `@_: α hath_describe` asketh that α hath a bizen, which search findeth.
+# `@: α hath_describe` asketh the same, but no call may pass one in.
+let describe_twice: [@α: *, @_: α hath_describe, a: α, string]
   ≔ (a describe) · (a describe)
+
+# a bizen may have inputs and requirements of its own: a list is
+# describable when its values are.
+bizen: [@α: *, @: α hath_describe, (α list) hath_describe] {
+  let describe ≔ {
+    list~empty ^ 'nothing',
+    a ‥ _      ^ 'a list beginning with a ' · (a describe)
+  }
+}
+
+let shapes: string ≔ >{‥, 1.0 disc, list~empty} describe
+
+# a bizen's dictionary is a value, and `hath_describe_make` buildeth another.
+# a call passeth one as any `@` argument, in place of the bizen that search
+# would find; `@_` leaveth `α` to inference.
+let plainly: shape hath_describe ≔ {_ ^ 'a shape'} hath_describe_make
+
+let shape_plainly: string ≔ (1.0 disc) describe_twice @_ @plainly
 
 # 12. proofs
 # `a = b` is the type of proofs that a and b are the same. `reflect` proveth
@@ -202,20 +279,104 @@ bizen: 𝟚 hath_gainsay {
 }
 
 # a proof about every natural useth recursion: the call on `n` proveth the
-# smaller case, and `leibnitz` applieth `next` to both of its sides.
+# smaller case, and `leibnitz` applieth `next` to both of its sides. it is
+# qualified, `is~leibnitz`, since `type/path.tung` showeth one for paths.
 let zero_+: [m: ℕ, (0 + m) = m] ≔ match m {
   0      ^ reflect,
-  n next ^ next leibnitz (n zero_+)
+  n next ^ next is~leibnitz (n zero_+)
 }
 
+# matching a proof on `reflect` maketh its two sides one, so an equation
+# may be turned round.
+let turned: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔ match p {
+  reflect ^ reflect
+}
+
+# `α ¬` sayeth that α cannot hold. no constructor maketh `yea = nay`, so the
+# match needeth no rows.
+let yea_not_nay: yea ≠ nay ≔ {p ^ match p {}}
+
+# a value of a type with one constructor is that constructor of its fields,
+# so a pair taken apart and put back is the same pair.
+let swap: [@α: *, @β: *, α ∧ β, β ∧ α] ≔ {a ⸴ b ^ b ⸴ a}
+
+let swap_swap: [@α: *, @β: *, p: α ∧ β, ((p swap) swap) = p] ≔ reflect
+
 # `sorry` standeth in for any value or proof not yet written, and
-# `axiom name: type` assumeth one. `--check` listeth both, and
-# `--no-sorry` refuseth them. `tung --name zero_+ byspel/walkthrough.tung`
-# listeth what one proof reacheth; `--no-axiom` also refuseth any `axiom`.
-# 13. effects
-# an effect is an action that the runner performeth, such as writing. building
-# an
-# effect doth nothing; only `main` is performed.
+# `axiom name: type` assumeth one. `--check` showeth what each `sorry` must
+# be, and listeth both; `--no-sorry` refuseth them.
+# `tung --name zero_+ byspel/walkthrough.tung` listeth what one proof
+# reacheth; `--no-axiom` also refuseth any `axiom`.
+# 13. paths
+# the interval `𝕀` runneth from `0` to `1`. a path is a function of a point
+# of the interval: `α path a b` is the type of paths from `a` to `b` along a
+# line of types `α: [𝕀, *]`, and `i p` is the path `p` at the point `i`.
+# `type/path.tung` nameth a path along a type that standeth still
+# `α path_constant a b`, which is `{_ ^ α} path a b`.
+let still: ℕ path_constant 3 3 ≔ {_ ^ 3}
+
+# functions with a path between their values at every input have a path
+# between them.
+let extensionality
+  : [@α: *, @β: *, @f: [α, β], @g: [α, β],
+    h: [a: α, β path_constant (a f) (a g)], [α, β] path_constant f g]
+  ≔ {i ^ {a ^ i (a h)}}
+
+# `compose` filleth in an open box: here it goeth along `p` from `a` and
+# standeth still on one side, so it walketh `p` backwards.
+let backwards
+  : [@α: *, @a: α, @b: α, p: α path_constant a b, α path_constant b a]
+  ≔ {i ^ {j ^ {
+    i = 0 ^ j p,
+    i = 1 ^ a
+  }} compose 0 1 a}
+
+# an equation becometh a path, and a path an equation.
+let four: ℤ path_constant (+2 + +2) +4 ≔ two_and_two =_to_path
+
+# `α coerce r s a` carrieth `a` along a line of types `α` from point `r` to
+# point `s`.
+let carried: ℕ ≔ {_ ^ ℕ} coerce 0 1 5
+
+# 14. univalence
+# `α ≃ β` is an equivalence: a function from α to β that hath an inverse.
+# `≃_to_path` turneth it into a path between the types, so equivalent types
+# are the same type.
+let 𝟚_path: * path_constant 𝟚 𝟚 ≔ ≃_reflect ≃_to_path
+
+let carried_truth: 𝟚 ≔ 𝟚_path coerce 0 1 yea
+
+# `path_to_≃` turneth the path back into an equivalence, and each undoeth
+# the other. `univalence` is the pair as one equivalence: the equivalences
+# between two types are the paths between them.
+let 𝟚_again: 𝟚 ≃ 𝟚 ≔ 𝟚_path path_to_≃
+
+let 𝟚_univalence: (𝟚 ≃ 𝟚) ≃ (* path_constant 𝟚 𝟚) ≔ univalence
+
+# 15. higher inductive types
+# a constructor may build a path rather than a value. a circle is a point
+# `base` and a path `loop` from it back to itself.
+type circle: * {
+  base: circle,
+  loop: circle path_constant base base
+}
+
+# a match giveth `loop` a row that nameth its point `i`. at each end of the
+# path the row must give what `base` giveth, here `0`.
+let around: [circle, ℕ] ≔ {
+  base   ^ 0,
+  i loop ^ 0
+}
+
+# `α truncate` keepeth only that α hath a value, not which one: `squash`
+# joineth any two, so they are all equal.
+let held: ℤ truncate ≔ (+1 inside) map {a ^ a + +1}
+
+let all_one: (+1 inside) = (+2 inside) ≔ squash_=
+
+# 16. effects
+# an effect is an action that the runner performeth, such as writing.
+# building an effect doth nothing; only `main` is performed.
 # `then` doth two effects in order.
 let greet: [name: string, 𝟙 effect] ≔ ('hello, ' write) then (name write_line)
 
@@ -237,7 +398,7 @@ let unwrap: 𝟙 effect ≔ >{then,
   (5 factorial) to_string $ write_line
 }
 
-# 14. failure and state
+# 17. failure and state
 # `ε fallible α` is an effect that may stop with a failure `ε`; `bind` skippeth
 # the rest after a failure, and `handle` recovereth.
 let checked_eld: [n: ℕ, string fallible ℕ] ≔ match n ≤ 150 {
@@ -262,17 +423,23 @@ let counted: ℕ hade effect ℕ ≔ >{then,
 let count_report: 𝟙 effect
   ≔ (counted hade~unwrap 10) bind {p ^ p project₀ $ to_string $ write_line}
 
-# 15. tasks
-# `fork` startetth an effect alongside; `wait` taketh its outcome as `optional`.
+# 18. tasks
+# `fork` starteth an effect alongside; `wait` taketh its outcome as `optional`.
 let background: 𝟙 effect ≔ (seven pure) fork $ bind wait $ bind {
   n some ^ n to_string $ write_line,
   none   ^ 'cancelled' write_line
 }
 
+# 19. host bindings
+# `foreign` bindeth an operation of the host that runneth tung, by its key,
+# as the library bindeth writing: `let write: [string, 𝟙 effect] ≔ 'write'
+# foreign`. each key is bound once, and its type must be the host's.
+# `host_tales.tung` bindeth its own.
 # `main` is where a program beginneth.
 let main: 𝟙 effect ≔ >{then,
   unwrap,
   message write_line,
+  shapes write_line,
   elds_report,
   count_report,
   background,

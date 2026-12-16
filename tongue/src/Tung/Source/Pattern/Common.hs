@@ -74,6 +74,8 @@ data PatternTree
   | -- another name for the whole column, whether from a repeated pattern or
     -- a recursive input rebound to the value matched at each step.
     PNamed String PatternTree
+  | -- a path constructor's pattern at a point, which nameth the point.
+    PPoint (Maybe String) PatternTree
 
 data MatchRow = MatchRow
   { matchRowId :: Int,

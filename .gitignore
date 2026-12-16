@@ -1,5 +1,6 @@
 build
 dist-newstyle
+cabal.project.local
 .tung/
 node_modules/
 .DS_Store

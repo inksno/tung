@@ -1,9 +1,12 @@
+{-# LANGUAGE PatternSynonyms #-}
+
 -- | explicit dependent terms. local variables use de bruijn indices; universe
 -- parameters and inference holes are distinct from term variables.
 module Tung.Core.Syntax
   ( Level (..),
     Constraint (..),
-    Plicity (..),
+    Plicity (Explicit, Implicit, Searched),
+    writable,
     Term (..),
     HostLiteral (..),
     Definition (..),
@@ -14,6 +17,8 @@ module Tung.Core.Syntax
     eliminatorCounts,
     constructorInfo,
     constructorRule,
+    pathEnds,
+    pathDimension,
     etaFamily,
     etaConstructorFields,
     Globals,
@@ -22,8 +27,8 @@ module Tung.Core.Syntax
     mapChildren,
     mapDefinitionSymbols,
     traverseScoped,
-    traverseLevelAtoms,
     mapLevelAtoms,
+    levelAtoms,
     traverseConstraint,
     mapConstraint,
     validLevel,
@@ -44,6 +49,8 @@ module Tung.Core.Syntax
     termSpine,
     applyArguments,
     shiftTerm,
+    substituteTerm,
+    substituteLocals,
   )
 where
 
@@ -52,7 +59,9 @@ import Data.Functor.Identity (Identity (..))
 import Data.List (findIndex)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isNothing)
+import Data.Ord (comparing)
 import Data.Sequence qualified as Seq
+import Data.Set qualified as Set
 import GHC.Generics (Generic)
 import Tung.Core.Literal (HostLiteral (..))
 import Tung.Identity (SymbolId)
@@ -68,8 +77,37 @@ data Level
 data Constraint = LevelEqual Level Level | LevelBelow Level Level
   deriving stock (Eq, Ord, Show, Generic)
 
-data Plicity = Explicit | Implicit
-  deriving stock (Eq, Ord, Show)
+-- an implicit input may be written at a call, or, as `@: class` declareth,
+-- only found by search. as lean's binder information, that difference is
+-- no part of identity: equality and order ignore it, and `Implicit`
+-- matcheth both.
+data Plicity = Explicit | Hidden Bool
+  deriving stock (Show)
+
+pattern Implicit :: Plicity
+pattern Implicit <- Hidden _
+  where
+    Implicit = Hidden False
+
+-- | `@: class`: an implicit input that no call writeth.
+pattern Searched :: Plicity
+pattern Searched = Hidden True
+
+{-# COMPLETE Explicit, Implicit #-}
+
+instance Eq Plicity where
+  left == right = compare left right == EQ
+
+instance Ord Plicity where
+  compare = comparing \case
+    Explicit -> False
+    Implicit -> True
+
+-- | whether a call may write this input.
+writable :: Plicity -> Bool
+writable = \case
+  Hidden searched -> not searched
+  Explicit -> True
 
 -- both types and values use this syntax. binder names are absent from identity.
 -- term metas are temporary elaboration syntax; the kernel rejecteth every one.
@@ -93,7 +131,47 @@ data Term
   | -- the field at an index of a value of a one-constructor family without
     -- indices, counting implicit fields, as lean's primitive projections.
     Field Int Term
-  deriving stock (Eq, Show)
+  | -- the interval of cartesian cubical type theory, `𝕀`, is no type: it is
+    -- only the domain of a product or lambda, so an interval variable is
+    -- bound by a function or a path. its points are its endpoints and its
+    -- variables.
+    Interval
+  | IntervalZero
+  | IntervalOne
+  | -- a dependent path type: the family is scoped over one interval
+    -- variable, then the endpoints at zero and one.
+    Path Term Term Term
+  | -- a path's body is scoped over one interval variable.
+    PathLambda Term
+  | -- a path at an interval value, with the endpoints of the path's type, so
+    -- a stuck path at zero or one computeth to its endpoint. conversion
+    -- ignoreth the endpoints, which typing fixeth.
+    PathApply Term Term Term Term
+  | -- coercion along a line of types scoped over one interval variable,
+    -- from one point to another, of a value of the line at the first.
+    Coerce Term Term Term Term
+  | -- a formal coercion, as a coercion is written, along a line of an
+    -- indexed family whose parameters stay put and whose indices move. it
+    -- is a value of the family that eliminators compute on; only
+    -- coercion maketh it, so it hath no source form.
+    Carry Term Term Term Term
+  | -- homogeneous composition in a type from one point to another. each
+    -- case is a face, the equations between points that must hold, and a
+    -- side scoped over the composition's interval variable; then the base,
+    -- which each side at the first point equaleth on its face.
+    Compose Term Term Term [([(Term, Term)], Term)] Term
+  | -- a glue type: the base type, then cases of a face, a type, and an
+    -- equivalence from that type to the base. on a case's face it is that
+    -- case's type.
+    Glue Term [([(Term, Term)], Term, Term)]
+  | -- a value of a glue type, written as the glue type's base and cases,
+    -- each case with its value on its face, then the base value, which
+    -- each case's equivalence taketh its value to.
+    GlueIn Term [([(Term, Term)], Term, Term, Term)] Term
+  | -- a value of a glue type, written as the glue type's base and cases,
+    -- taken to the base.
+    Unglue Term [([(Term, Term)], Term, Term)] Term
+  deriving stock (Eq, Ord, Show)
 
 data Definition = Definition
   { definitionUniverses :: Int,
@@ -183,6 +261,24 @@ constructorRule globals family InductiveInfo {..} constructor
       Just (fields, rule)
   | otherwise = Nothing
 
+-- a path constructor's ends: its type endeth in a path of its family rather
+-- than in the family, its ends scoped over its parameters and fields.
+pathEnds :: Globals -> SymbolId -> Maybe (Term, Term)
+pathEnds globals constructor = case Map.lookup constructor globals of
+  Just Definition {definitionType, definitionBody = DataConstructor {}}
+    | Path _ left right <- snd (termTelescope definitionType) -> Just (left, right)
+  _ -> Nothing
+
+-- how many paths a constructor's type nesteth: one for a path constructor,
+-- two for a square, and none for a point constructor.
+pathDimension :: Globals -> SymbolId -> Int
+pathDimension globals constructor = case Map.lookup constructor globals of
+  Just Definition {definitionType, definitionBody = DataConstructor {}} -> go (snd (termTelescope definitionType))
+  _ -> 0
+  where
+    go (Path line _ _) = 1 + go line
+    go _ = 0
+
 -- a family with one constructor, no indices, and no field that nameth a
 -- family of its group hath η, as lean's structures: each of its values
 -- equaleth its constructor applied to its fields. a recursive family is
@@ -261,6 +357,21 @@ shiftTerm amount = runIdentity . traverseScoped move
     move bound (Local index) _ | index >= bound = pure (Local (index + amount))
     move _ _ descend = descend
 
+-- a binder's body with its innermost local replaced by a term of the scope
+-- outside the binder.
+substituteTerm :: Term -> Term -> Term
+substituteTerm value = substituteLocals \case
+  0 -> value
+  index -> Local (index - 1)
+
+-- each free local replaced by the term the function giveth for its index,
+-- in the scope where the term standeth.
+substituteLocals :: (Int -> Term) -> Term -> Term
+substituteLocals value = runIdentity . traverseScoped replace
+  where
+    replace bound (Local index) _ | index >= bound = pure (shiftTerm bound (value (index - bound)))
+    replace _ _ descend = descend
+
 -- | each immediate subterm, in order, with the number of binders between it
 -- and its parent. every term traversal is built from these two functions.
 children :: Term -> [(Int, Term)]
@@ -284,10 +395,24 @@ mapChildren f = \case
   Record fields -> Record <$> traverse (traverse (f 0)) fields
   Project record name -> (`Project` name) <$> f 0 record
   Field index value -> Field index <$> f 0 value
+  Path family left right -> Path <$> f 1 family <*> f 0 left <*> f 0 right
+  PathLambda body -> PathLambda <$> f 1 body
+  PathApply path interval left right -> PathApply <$> f 0 path <*> f 0 interval <*> f 0 left <*> f 0 right
+  Coerce family from to value -> Coerce <$> f 1 family <*> f 0 from <*> f 0 to <*> f 0 value
+  Carry family from to value -> Carry <$> f 1 family <*> f 0 from <*> f 0 to <*> f 0 value
+  Compose ty from to cases base -> Compose <$> f 0 ty <*> f 0 from <*> f 0 to <*> traverse (\(face, side) -> (,) <$> faceTerms face <*> f 1 side) cases <*> f 0 base
+  Glue base cases -> Glue <$> f 0 base <*> traverse (\(face, ty, equivalence) -> (,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence) cases
+  GlueIn base cases value -> GlueIn <$> f 0 base <*> traverse (\(face, ty, equivalence, side) -> (,,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence <*> f 0 side) cases <*> f 0 value
+  Unglue base cases value -> Unglue <$> f 0 base <*> traverse (\(face, ty, equivalence) -> (,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence) cases <*> f 0 value
+  term@Interval -> pure term
+  term@IntervalZero -> pure term
+  term@IntervalOne -> pure term
   term@Local {} -> pure term
   term@Global {} -> pure term
   term@Sort {} -> pure term
   term@Literal {} -> pure term
+  where
+    faceTerms = traverse (\(left, right) -> (,) <$> f 0 left <*> f 0 right)
 
 -- visit a node before its children, carrying the number of enclosing binders.
 -- use the lazy default descent at most once; replacements are not revisited.
@@ -315,6 +440,10 @@ traverseLevelAtoms f = \case
 
 mapLevelAtoms :: (Level -> Level) -> Level -> Level
 mapLevelAtoms f = runIdentity . traverseLevelAtoms (Identity . f)
+
+-- the zero, parameters, and holes that a level is built from.
+levelAtoms :: Level -> Set.Set Level
+levelAtoms = getConst . traverseLevelAtoms (Const . Set.singleton)
 
 traverseConstraint :: (Applicative f) => (Level -> f Level) -> Constraint -> f Constraint
 traverseConstraint f = \case

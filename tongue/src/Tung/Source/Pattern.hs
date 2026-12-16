@@ -309,18 +309,32 @@ recursiveCall checker scope Recursion {..} arguments = do
       value <- case structural of
         [argument] -> inferStructural argument
         _ -> E.failure "invalid recursive call"
-      (hypothesis, childArguments) <- case value of
+      (hypothesis, childArguments, points) <- case value of
         N.VNeutral neutral
           | (N.NLocal level, arguments) <- N.neutralSpine neutral,
             Just hypothesis <- lookup level recursionHypotheses ->
-              pure (hypothesis, arguments)
+              pure (hypothesis, arguments, [])
+          | Just (level, points) <- pathChild neutral [],
+            Just hypothesis <- lookup level recursionHypotheses ->
+              pure (hypothesis, [], points)
         _ -> refuse "a recursive call must pass a direct child of the matched input"
       checkIndices value
-      -- a function child's hypothesis first taketh the child's inputs.
+      -- a function child's hypothesis first taketh the child's inputs, and
+      -- a path child's, a path over the motive, the child's points.
       arguments <- traverse (traverse (quote scope)) childArguments
-      let term = applyArguments (localTerm scope hypothesis) arguments
+      term <- foldM pathAt (applyArguments (localTerm scope hypothesis) arguments) points
       ty <- inferCore scope term
       applyTerm checker scope term ty rest []
+    -- a path field at points, innermost first, as `j (i q)`.
+    pathChild neutral points = case neutral of
+      N.NPathApply inner point _ _ -> pathChild inner (point : points)
+      N.NLocal level | not (null points) -> Just (level, points)
+      _ -> Nothing
+    pathAt term point = do
+      ty <- inferCore scope term
+      E.force ty >>= \case
+        N.VPath _ left right -> PathApply term <$> quote scope (N.VIntervalValue point) <*> quote scope left <*> quote scope right
+        _ -> E.failure "invalid path hypothesis"
     -- both kinds of evidence require the declaration's entire index shape.
     -- a supplied leaf denoteth the matched part, not the full index.
     checkIndices value =

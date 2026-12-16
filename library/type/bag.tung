@@ -1,0 +1,162 @@
+bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_multiply.tung
+bring class/functor.tung
+bring class/hath_equal.tung
+bring class/hath_inhold.tung
+bring class/hath_manyhood.tung
+bring class/hath_to_string.tung
+bring class/order/hath_at_most.tung
+bring class/order/order_total.tung
+bring is.tung
+bring type/and.tung
+bring type/list.tung
+bring type/natural.tung
+bring type/one.tung
+bring type/set_list.tung
+bring type/string/building.tung
+bring type/two.tung
+
+# the hidden carrier accepteth only entries whose values strictly increase.
+# an entry `a ⸴ k` counteth `a` `k next` times, so no count is zero.
+type _bag: [α: *, valid: [(α ∧ ℕ) list, 𝟚], *] {
+  counted: [l: (α ∧ ℕ) list, (l valid) holdeth, α _bag valid]
+}
+
+let keys_sorted: [@α: *, @: α order_total, l: (α ∧ ℕ) list, 𝟚]
+  ≔ (l map project₀) sorted
+
+## a finite bag: each value with how many times it is held, in the canonical
+## order of one lawful total-order dictionary, so two bags holding the same
+## values the same number of times are one value however they were built.
+show let bag: [α: *, @: α order_total, *] ≔ α _bag keys_sorted
+
+## put `a` among the entries: count it once more, or give it a new entry in
+## its place.
+let put_entry: [@α: *, @: α order_total, (α ∧ ℕ) list, α, (α ∧ ℕ) list] ≔ {
+  list~empty,       a ^ (a ⸴ 0) ‥ list~empty,
+  (b ⸴ k) ‥ entry…, a ^
+    (a ≤ b) if
+      ((b ≤ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
+      ((b ⸴ k) ‥ (entry… put_entry a))
+}
+
+let lemma_map_if
+  : [@α: *, @β: *, c: 𝟚, a…: α list, b…: α list, f: [α, β],
+    ((c if a… b…) map f) = (c if (a… map f) (b… map f))]
+  ≔ match c {
+    yea ^ reflect,
+    nay ^ reflect
+  }
+
+## putting into the entries putteth into their values.
+let lemma_put_keys
+  : [@α: *, @: α order_total, entry…: (α ∧ ℕ) list, a: α,
+    ((entry… put_entry a) map project₀) =
+      ((entry… map project₀) set_list~put a)]
+  ≔ match entry… {
+    list~empty         ^ reflect,
+    (b ⸴ k) ‥ leftover ^ >{transit,
+      (a ≤ b) lemma_map_if
+        ((b ≤ a) if ((b ⸴ (k next)) ‥ leftover)
+          ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover))) ((b ⸴ k) ‥ (leftover put_entry a))
+        project₀,
+      {c ^ (a ≤ b) if c (b ‥ ((leftover put_entry a) map project₀))} leibnitz
+        ((b ≤ a) lemma_map_if ((b ⸴ (k next)) ‥ leftover)
+          ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover)) project₀),
+      {
+        c ^
+          (a ≤ b) if
+            ((b ≤ a) if (b ‥ (leftover map project₀))
+              (a ‥ (b ‥ (leftover map project₀)))) (b ‥ c)
+      } leibnitz (leftover lemma_put_keys a)
+    }
+  }
+
+## the bag holding nothing.
+show let empty: [@α: *, @: α order_total, α bag] ≔ list~empty counted only
+
+## put `a` once more into the bag.
+show let put
+  : [@α: *, @: α order_total, entry… counted proof: α bag, a: α, α bag]
+  ≔ (entry… put_entry a) counted
+    (((entry… put_entry a) keys_sorted) holdeth_from
+      (((entry… lemma_put_keys a) symmetry) rewrite @(α list) @((entry… map
+        project₀) set_list~put a) @((entry… put_entry a) map project₀) @{
+          l ^ (l sorted) = yea
+        }
+        ((entry… map project₀) put_sorted a
+          ((entry… keys_sorted) holdeth_to proof))))
+
+## a bag holding `a` once.
+show let onesome: [@α: *, @: α order_total, a: α, α bag] ≔ empty put a
+
+## the bag of a list's values, each as often as the list holdeth it.
+show let from_list: [@α: *, @: α order_total, α list, α bag] ≔ {
+  list~empty       ^ empty,
+  first ‥ leftover ^ (leftover from_list) put first
+}
+
+## each value with how many times the bag holdeth it, in increasing order.
+show let to_list
+  : [@α: *, @: α order_total, entry… counted _: α bag, (α ∧ ℕ) list]
+  ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
+
+let count_entry: [@α: *, @: α order_total, (α ∧ ℕ) list, α, ℕ] ≔ {
+  list~empty,       _ ^ 0,
+  (b ⸴ k) ‥ entry…, a ^ (a set_list~equal b) if (k next) (entry… count_entry a)
+}
+
+## how many times the bag holdeth `a`.
+show let count: [@α: *, @: α order_total, entry… counted _: α bag, a: α, ℕ]
+  ≔ entry… count_entry a
+
+bizen: [@α: *, @: α order_total, (α bag) hath_∋ α] {
+  let ∋: [b:, a:] ≔ ((b count a) ≍ 0) if nay yea
+}
+
+let total: [@α: *, (α ∧ ℕ) list, ℕ] ≔ {
+  list~empty   ^ 0,
+  (_ ⸴ k) ‥ a… ^ (k next) + (a… total)
+}
+
+## how many values the bag holdeth, counting each as often as it is held.
+bizen: [@α: *, @: α order_total, (α bag) hath_manyhood] {
+  let manyhood: [entry… counted _:] ≔ entry… total
+}
+
+let same_entries: [@α: *, @: α order_total, (α ∧ ℕ) list, (α ∧ ℕ) list, 𝟚] ≔ {
+  list~empty,   list~empty   ^ yea,
+  (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^
+    ((a set_list~equal b) if (k ≍ m) nay) if (a… same_entries b…) nay,
+  _, _ ^ nay
+}
+
+## two bags are equal when they hold the same values the same number of
+## times; their canonical entries make this independent of how they were
+## built.
+bizen: [@α: *, @: α order_total, (α bag) hath_≍] {
+  let ≍: [a counted _:, b counted _:] ≔ a same_entries b
+}
+
+let repeat_string: [s: string, ℕ, string] ≔ {
+  0      ^ '',
+  k next ^ (', ' · s) · (s repeat_string k)
+}
+
+## each entry after the first, as `, a` once for each time it is held.
+let rest_string: [@α: *, @: α hath_to_string, (α ∧ ℕ) list, string] ≔ {
+  list~empty   ^ '',
+  (a ⸴ k) ‥ a… ^ ((a to_string) repeat_string (k next)) · (a… rest_string)
+}
+
+let entries_string: [@α: *, @: α hath_to_string, (α ∧ ℕ) list, string] ≔ {
+  list~empty   ^ '',
+  (a ⸴ k) ‥ a… ^
+    ((a to_string) · ((a to_string) repeat_string k)) · (a… rest_string)
+}
+
+## a bag is written as its values in increasing order, each as often as it
+## is held: the bag of `2`, `1`, `2` is `{1, 2, 2}`.
+bizen: [@α: *, @: α order_total, @: α hath_to_string, (α bag) hath_to_string] {
+  let to_string: [entry… counted _:] ≔ ('{' · (entry… entries_string)) · '}'
+}

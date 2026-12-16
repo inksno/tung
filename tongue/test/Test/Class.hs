@@ -102,7 +102,20 @@ tests example =
     -- of each dictionary, which a caller's dictionary is not.
     normalisesTo "a named requirement is shared with the caller" (compiled (sharing "@basis:α base")) "concrete" "reflect @unit @only",
     rejectContaining "a parent is not the caller's dictionary" "cannot unify" $
-      compiled (sharing "@:α base")
+      compiled (sharing "@:α base"),
+    -- the law's `tag` is the grandparent's through `middle`'s parent field;
+    -- the written one is the bizen itself, which that field unfoldeth to.
+    accepts "a parent's projection meeteth the bizen it holdeth" $
+      compiled
+        """
+        type unit:* { only:unit }
+        class base:[α:*, *] { let tag:α }
+        class middle:[α:*, @:α base, *] { let mark:α }
+        class child:[α:*, @:α middle, *] { let law:(tag:α) = tag }
+        bizen:unit base { let tag ≔ only }
+        bizen:unit middle { let mark ≔ only }
+        bizen:unit child { let law ≔ reflect @unit @(tag:unit) }
+        """
   ]
   where
     extended = compiled . (example ++)
@@ -152,6 +165,23 @@ selectionTests =
         let pointwise:[@α:*, @β:*, x:α, @f:[α, β], @g:[α, β], each:[a:α, (a f) = (a g)], (x f) = (x g)] ≔ x each
         let probe:[x:ℤ, k:[ℤ, [ℤ, ℤ], ℤ], (x {p ^ p k same}) = (x {p ^ p k same})] ≔ x pointwise {p ^ reflect}
         """,
+    -- a written `@d` filleth an `@_:` requirement in place of search, and
+    -- an `@:` requirement is still searched; an accessor's dictionary is `@_:`.
+    normalisesAll
+      "a written argument filleth a requirement that a call may write"
+      ( compiled
+          """
+          class tag:[α:*, *] { let value:ℤ }
+          class other:[α:*, *] { let other_value:ℤ }
+          bizen:ℤ tag { let value ≔ +0 }
+          bizen:ℤ other { let other_value ≔ +5 }
+          let read:[@α:*, @:α other, @_:α tag, ℤ] ≔ value @α
+          let given:ℤ tag ≔ +1 tag_make
+          """
+      )
+      [("read @ℤ", "+0"), ("read @ℤ @given", "+1"), ("read @_ @given", "+1"), ("value @ℤ @given", "+1"), ("value @ℤ @_", "+0")],
+    rejectContaining "no call writeth an `@:` requirement" "a written `@` argument hath no implicit input left to fill" $
+      compiled "class tag:[α:*, *] { let value:ℤ } let read:[@α:*, @:α tag, ℤ] ≔ value @α let given:ℤ tag ≔ +1 tag_make let wrong:ℤ ≔ read @ℤ @given",
     normalisesTo
       "the innermost local dictionary outranketh a global instance"
       (compiled "class tag:[α:*, *] { let value:ℤ } bizen:ℤ tag { let value ≔ +0 } let choose:[outer:ℤ tag, inner:ℤ tag, ℤ] ≔ value @ℤ")

@@ -141,7 +141,7 @@ mutualModuleTests =
            ]
        ]
   where
-    expected = CompileFailure CheckFailure Nothing (Just (SourceSpan 4 5)) "declaration cycle: a -> b"
+    expected = CompileFailure CheckFailure Nothing (Just (SourceSpan 4 5)) "declaration cycle: a -> b" []
     mutual =
       ( "mutual.tung",
         """
@@ -204,7 +204,7 @@ cachedTests =
       sameNormalIn program "answer" "a~value"
   ]
   where
-    expected = CompileFailure CheckFailure Nothing (Just (SourceSpan 19 20)) "conflicting definition of 'tag' in bring 'b.tung'"
+    expected = CompileFailure CheckFailure Nothing (Just (SourceSpan 19 20)) "conflicting definition of 'tag' in bring 'b.tung'" []
     inhabited = "show type tag:* { only:tag }"
     cache dependency source = do
       left <- compileProject (SourceModule "a.tung") "bring dep.tung show let value:tag ≔ only" (Map.singleton "dep.tung" inhabited)

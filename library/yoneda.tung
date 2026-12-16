@@ -18,6 +18,11 @@ show let natural: [@φ: [*, *], @: φ functor, @α: *, n: φ yoneda α, *]
 ## the transformation that a value giveth: tweak it by each function.
 show let lift: [@φ: [*, *], @: φ functor, @α: *, a: α φ, φ yoneda α] ≔ a map
 
+## the transformation that a value giveth is natural.
+show let lift_natural
+  : [@φ: [*, *], @: φ functor, @α: *, a: α φ, (a lift) natural]
+  ≔ {@β, @γ, f, g ^ a map_map f g}
+
 ## the value that a transformation determineth: its image of `identity`.
 show let unlift: [@φ: [*, *], @α: *, n: φ yoneda α, α φ] ≔ identity n
 
@@ -26,8 +31,8 @@ show let unlift_lift
   : [@φ: [*, *], @: φ functor, @α: *, a: α φ, ((a lift) unlift) = a]
   ≔ a map_identity
 
-## a natural transformation is the lift of its own value, at every input.
+## a natural transformation is the lift of its own value.
 show let lift_unlift
   : [@φ: [*, *], @: φ functor, @α: *, n: φ yoneda α, natural_n: n natural,
-    @β: *, f: [α, β], (f ((n unlift) lift)) = (f n)]
-  ≔ identity natural_n f
+    ((n unlift) lift) = @(φ yoneda α) n]
+  ≔ {@β ^ (identity natural_n) extend} extend_implicit

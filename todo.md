@@ -5,56 +5,75 @@ planned work in priority order. current behaviour belongeth to the
 [dependent.md](tongue/dependent.md), and workflow to
 [development.md](tongue/development.md).
 
+## cubical kernel
+
+the kernel becometh a cartesian cubical type theory, as ABCFHL, redtt, and
+cooltt have, so function extensionality and univalence are theorems and
+higher inductive types give quotients. the interval, faces with diagonals,
+dependent paths, coercion, homogeneous composition with sides typed on
+their faces, formal composition in every family and formal coercion in
+indexed families with eliminators computing on both, so that `=` is an
+ordinary indexed family with kan operations, glue types, composition in
+universes, higher inductive types with path constructors of any dimension
+in indexed and mutual families and with `match` rows, their source syntax,
+the univalence theorem, and running all of it, are done, as
+[dependent.md](tongue/dependent.md#paths) saith. each later stage keepeth
+every library module checking. the chosen source names are `coerce` for
+`coe`, with `transport` its case from zero to one, replacing `is.tung`'s,
+`compose` for `hcom`, its filler being a composition to a variable point, a system's
+cases written `{i = 1 ^ u, j = k ^ v}`, `glue`, `englue`, and
+`unglue`, `≃` for equivalence, `≃_to_path` and `univalence`; a higher
+inductive type's path constructor is one whose result is a path of the
+family, and `=` and `reflect` stay.
+
+- extend the logical boundary in [dependent.md](tongue/dependent.md) with
+  each stage, and keep axiom K unprovable: univalence refuteth it.
+
 ## dependent language
 
-- reject a wrong proof over rational arithmetic quickly. a correct one
-  checketh in seconds, but deciding that two unequal terms on variables
-  differ unfoldeth both into the rational, integer, and natural case trees:
-  a flipped `yea_transport` in `real.tung` took minutes, and a bound over
-  `subtract_ℚ` where `(a -) + b` was meant took about 400 s. lean cacheth
-  weak head forms and definitional-equality results, which tung doth not.
-- universe levels stay fully implicit; there is no level syntax. report an
-  inconsistent universe as the source `*` occurrences and definitions that
-  would make a universe contain itself, and show inferred universe signatures
-  in hover and `--name` in that form.
-- report when a shown name's inferred universe constraints change, beside the
-  module interface cache, since importers depend on them.
-- fix an earlier field's hole as seen from a later field. in `⊣`, the left
-  triangle's `identity` waiteth on its category; splitting
-  `?➝ (α φ) = ➝₁ (α φ)` is rejected because, retried in the right triangle's
-  context, the hole's solution readeth one variable off (`➝₁` for `➝₀`),
-  as if a term of the shorter context were reused unshifted. it showeth only
-  when a right triangle followeth another triangle, and a written
-  `identity @➝₁` in the first avoideth it, so the library nameth `@➝₁` and
-  `@➝₀`.
+- weigh cumulative universes, as rocq's, if `raise` becometh common: a type
+  in `* @u` would also be in `* @v` for `u ≤ v`, with no `wrap`. kernel
+  conversion, unification, and instance search would then compare
+  universes by `≤` in a direction rather than by equality, a function's
+  domain staying invariant; a declared type's parameters would need an
+  inferred variance; and coercion, composition, and glue in universes must
+  agree at every level. it is consistent and predicative, but undoeth
+  lean's symmetric conversion, which tung keepeth.
+- show an inferred universe parameter in hover and `--name` by a fresh
+  name, as `* @u`, rather than at its least number, as `* @0`: a shown
+  signature written back fixeth each inferred level, where its source `*`
+  was polymorphic.
 
 ## self-hosting
 
 the haskell stage stayeth authoritative until its tung port matcheth every
 tracked `.tung` file and stage test input against an exact oracle.
 
-- port the active lexer first, with a token dump command as its oracle. token
-  spans must match exactly in utf-16 units.
-- port the parser with well-founded recursion from `type/accessible.tung`.
-  recursive descent over a token list is not structural; fuel is a
-  stopgap, not the design.
-- port the tidier after them, since it readeth tokens, comments, and the
+- port the parser with well-founded recursion from `type/accessible.tung`,
+  reading the pieces of `self/token.tung`, the lexer's port. recursive
+  descent over a token list is not structural; fuel is a stopgap, not the
+  design.
+- port the tidier after it, since it readeth tokens, comments, and the
   parse. `tung --tidy-stdin` is its oracle: a differential test runneth the
   port on all tracked `.tung` files and the tidy test inputs and compareth
   bytes.
 
 ## tooling and maintainability
 
-- reduce repeated normalisation and allocation in large proof checks; instance
-  search is the next measured cost after universe solving. preserve inferred
-  universe constraints and kernel rechecking.
-- pin a hackage index state for cabal in ci. keep local dependency refresh
-  separate from ci checks.
+- reduce repeated normalisation and allocation in large proof checks,
+  preserving inferred universe constraints and kernel rechecking. measured on
+  `real.tung` on 2026-12-15, the profile is flat: elaboration's unification
+  taketh about a quarter, the kernel's recheck about half, its folded
+  conversion a fifth, and identity comparison in global lookups a tenth.
+  lean's kernel remembereth pairs found equal; tung's would have to keep a
+  pair's universe obligations, which a trial undone droppeth.
 
 ## release
 
-- add windows ci jobs beside ubuntu and macos. handle executable suffixes,
-  temporary paths, path separators, and the makefile's shell commands.
+- run the windows ci jobs, which have never run, and fix what they find. the
+  runner and tests read and write utf-8 with line feeds, library module
+  names use `/`, and the makefile nameth the installed runner with its
+  suffix; the editor and tidy checks still run only on ubuntu.
 - build and test runner and extension artefacts from a clean checkout. check
   that the installed runner resolveth a git-pinned library through `tung.yaml`
   and that the packaged extension connecteth to the installed compiler.
@@ -71,18 +90,6 @@ tracked `.tung` file and stage test input against an exact oracle.
   requirements and incompatible duplicates.
 - define how same-named shown items from different packages affect
   qualify-if-needed lookup.
-
-## library
-
-these tasks belong to [`library/`](library/).
-
-- add first, last, and reversed monoid carriers without burdening the core monoid
-  class.
-- implement the order-insensitive bag as an opaque, ordered list of distinct
-  positive-count pairs, sorted by value. keep its constructor private and
-  publish only the type. require `order_total` smart constructors to preserve
-  strict order and omit zero counts. equality and rendering must be
-  independent of the order in which values were added. quotient types are not required.
 
 ## deferred gates
 

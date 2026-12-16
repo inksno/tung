@@ -49,6 +49,8 @@ bizen: effect functor {
   let map: [doing:, tweak:] ≔ doing effect_bind (tweak ▷ effect_pure)
 
   let map_identity: [m:] ≔ m effect_bind_pure
+
+  let map_map: [m:, f:, g:] ≔ m map_map f g
 }
 
 bizen: effect applicative {

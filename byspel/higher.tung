@@ -1,0 +1,48 @@
+bring type/path.tung
+
+## a higher inductive type hath path constructors: constructors whose type
+## endeth in a path of their own type, between ends built from earlier
+## constructors and from recursive fields.
+type circle: * {
+  base: circle,
+  loop: circle path_constant base base
+}
+
+## a path constructor's row nameth its point first, and its body is a path
+## between the point rows' results: here `loop` twice.
+let double: [circle, circle] ≔ {
+  base   ^ base,
+  i loop ^ i (loop transit loop)
+}
+
+## `unbuild` taketh the same method as a path over the motive.
+let around: [circle, ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+
+## induction computeth on a path constructor at every point.
+let doubled
+  : (circle path_constant base base) path_constant {i ^ (i loop) double}
+    (loop transit loop)
+  ≔ {_ ^ loop transit loop}
+
+## a suspension hath a meridian from north to south for each value.
+type suspension: [α: *, *] {
+  north: α suspension,
+  south: α suspension,
+  meridian: [a: α, (α suspension) path_constant north south]
+}
+
+## the two ends meet at the base, and every meridian goeth once around.
+let wind: [@α: *, s: α suspension, circle] ≔ {_: α suspension ^ circle} unbuild
+  suspension base base {_ ^ loop} s
+
+## a sphere's surface is a square whose sides all stand still at the pole; its
+## row nameth both points.
+type sphere: * {
+  pole: sphere,
+  surface: (sphere path_constant pole pole) path_constant {_ ^ pole} {_ ^ pole}
+}
+
+let flat: [sphere, ℕ] ≔ {
+  pole          ^ 0,
+  j (i surface) ^ 0
+}

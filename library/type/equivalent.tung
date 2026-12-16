@@ -1,0 +1,211 @@
+bring type/path.tung
+
+# equivalences `α ≃ β`, the primitive that glue types compute with, and
+# univalence: an equivalence is a path of types, along which transport is
+# the equivalence's function.
+## the function an equivalence taketh from `α` to `β`.
+show let forth: [@α: *, @β: *, e: α ≃ β, α, β] ≔ match e {
+  f equivalent _ _ _ _ ^ f
+}
+
+## the function an equivalence taketh from `β` back to `α`: the centre of
+## each fibre.
+show let back: [@α: *, @β: *, e: α ≃ β, β, α] ≔ match e {
+  _ equivalent g _ _ _ ^ g
+}
+
+## every type is equivalent to itself by the identity, whose fibre over `b`
+## is contracted to `b` along its own path.
+show let ≃_reflect: [@β: *, β ≃ β] ≔ {a ^ a} equivalent {b ^ b} singal {
+  b, a, p ^ p
+} {b, a, p ^ p meet}
+
+## univalence: the path of types that is `α` glued along `e` at zero and
+## `β` at one.
+show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, * path_constant α β] ≔ {i ^ {
+  i = 0 ^ e,
+  i = 1 ^ ≃_reflect
+} glue β}
+
+## transport along the path of an equivalence is its function. the steps
+## that transport taketh in `β` only stand still up to a path, which moveth
+## their first point to their last.
+show let ≃_to_path_transport
+  : [@α: *, @β: *, e: α ≃ β, a: α,
+    β path_constant ((e ≃_to_path) transport a) (a (e forth))]
+  ≔ {
+    k ^ {_ ^ {}} compose k 1
+      ({_ ^ {}} compose k 1 ({_ ^ β} coerce k 1 (a (e forth))))
+  }
+
+let lemma_forth_to_path_first
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
+    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
+    s: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
+    q: [b: β, β path_constant b ((b h) f)],
+    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
+    t: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p], b: β, a: α,
+    p: β path_constant b (a f), i: 𝕀, j: 𝕀, k: 𝕀, α]
+  ≔ {l ^ {
+    i = 0 ^ l (b d (j (b d (b h) (b q))) (j (b s (b h) (b q)))),
+    i = 1 ^ l (b d a p),
+    j = 0 ^ l (b d (i (b d a p)) (i (b s a p))),
+    j = 1 ^ l (b d (i (b e a p)) (i (b t a p)))
+  }} compose 0 k (b g)
+
+let lemma_forth_to_path_second
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
+    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
+    s: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
+    q: [b: β, β path_constant b ((b h) f)],
+    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
+    t: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p], b: β, a: α,
+    p: β path_constant b (a f), i: 𝕀, j: 𝕀, m: 𝕀, β]
+  ≔ {k ^ {
+    i = 0 ^ m (k (b s (j (b d (b h) (b q))) (j (b s (b h) (b q))))),
+    i = 1 ^ m (k (b s a p)),
+    j = 0 ^ m (k (b s (i (b d a p)) (i (b s a p)))),
+    j = 1 ^ m (k (b s (i (b e a p)) (i (b t a p)))),
+    m = 0 ^ b,
+    m = 1 ^ (f lemma_forth_to_path_first g c d s h q e t b a p i j k) f
+  }} compose 0 1 (m (b c))
+
+let lemma_forth_to_path
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
+    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
+    s: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
+    q: [b: β, β path_constant b ((b h) f)],
+    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
+    t: [b: β, a: α, p: β path_constant b (a f),
+      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p],
+    (α ≃ β) path_constant (f equivalent g c d s) (f equivalent h q e t)]
+  ≔ {
+    j ^
+      f equivalent {b ^ j (b d (b h) (b q))} {b ^ j (b s (b h) (b q))} {
+        b, a, p ^ {i ^ f lemma_forth_to_path_first g c d s h q e t b a p i j 1}
+      } {b, a, p ^ {i ^ f lemma_forth_to_path_second g c d s h q e t b a p i j}}
+  }
+
+## two equivalences whose functions are joined are joined: being an
+## equivalence is a proposition. with one function, the second's centre and
+## contraction are reached along the first's contraction, as a contractible
+## type's contractions are joined; a path of functions is then followed by
+## induction.
+show let forth_to_path
+  : [@α: *, @β: *, x: α ≃ β, y: α ≃ β,
+    r: [α, β] path_constant (x forth) (y forth), (α ≃ β) path_constant x y]
+  ≔ match x {
+    f equivalent g c d s ^ match y {
+      _ equivalent h q e t ^
+        r induction {
+          k, _ ^
+            [h: [β, α], q: [b: β, β path_constant b ((b h) k)],
+              e: [b: β, a: α, p: β path_constant b (a k),
+                α path_constant (b h) a],
+              t: [b: β, a: α, p: β path_constant b (a k),
+                {i ^ β path_constant b ((i (b e a p)) k)} path (b q) p],
+              (α ≃ β) path_constant (f equivalent g c d s)
+                (k equivalent h q e t)]
+        } (f lemma_forth_to_path g c d s) h q e t
+    }
+  }
+
+let lemma_inverse_side
+  : [@α: *, @β: *, f: [α, β], g: [β, α],
+    g_f: [a: α, α path_constant ((a f) g) a], b: β, x: α,
+    p: β path_constant b (x f), i: 𝕀, k: 𝕀, α]
+  ≔ {l ^ {
+    i = 0 ^ b g,
+    i = 1 ^ l (x g_f)
+  }} compose 0 k ((i p) g)
+
+let lemma_inverse_middle
+  : [@α: *, @β: *, f: [α, β], g: [β, α],
+    g_f: [a: α, α path_constant ((a f) g) a], b: β, x: α,
+    p: β path_constant b (x f), y: α, q: β path_constant b (y f), i: 𝕀, j: 𝕀, α]
+  ≔ {k ^ {
+    i = 0 ^ f lemma_inverse_side g g_f b x p k 1,
+    i = 1 ^ f lemma_inverse_side g g_f b y q k 1
+  }} compose 0 j (b g)
+
+let lemma_inverse_square
+  : [@α: *, @β: *, f: [α, β], g: [β, α],
+    g_f: [a: α, α path_constant ((a f) g) a], b: β, x: α,
+    p: β path_constant b (x f), y: α, q: β path_constant b (y f), i: 𝕀, j: 𝕀, α]
+  ≔ {k ^ {
+    i = 0 ^ f lemma_inverse_side g g_f b x p j k,
+    i = 1 ^ f lemma_inverse_side g g_f b y q j k,
+    j = 0 ^ b g,
+    j = 1 ^ k ((f lemma_inverse_middle g g_f b x p y q i 1) g_f)
+  }} compose 1 0 (f lemma_inverse_middle g g_f b x p y q i j)
+
+## functions that undo each other are an equivalence: each fibre is
+## contracted to `b g` along squares that `g_f` filleth and `f_g` moveth
+## into `β`.
+show let inverse_to_≃
+  : [@α: *, @β: *, f: [α, β], g: [β, α],
+    f_g: [b: β, β path_constant ((b g) f) b],
+    g_f: [a: α, α path_constant ((a f) g) a], α ≃ β]
+  ≔ f equivalent g {b ^ (b f_g) symmetry} {
+    b, a, p ^ {
+      i ^ f lemma_inverse_middle g g_f b (b g) ((b f_g) symmetry) a p i 1
+    }
+  } {b, a, p ^ {i ^ {j ^ {k ^ {
+    i = 0 ^ k ((j ((b f_g) symmetry)) f_g),
+    i = 1 ^ k ((j p) f_g),
+    j = 0 ^ k (b f_g),
+    j = 1 ^
+      k
+        (((f lemma_inverse_middle g g_f b (b g) ((b f_g) symmetry) a p i 1) f)
+          f_g)
+  }} compose 0 1 ((f lemma_inverse_square g g_f b (b g) ((b f_g) symmetry) a p i j) f)}}}
+
+## a path of types is an equivalence by coercion along it, whose function is
+## transport. it is the inverse of `≃_to_path` on both sides, by
+## `≃_to_path_to_≃` and `path_to_≃_to_path`, so the two make `univalence`.
+show let path_to_≃: [@α: *, @β: *, p: * path_constant α β, α ≃ β]
+  ≔ p coerce_≃ 0 1
+
+## the path of the identity equivalence is the path that standeth still: a
+## glue type whose third case holdeth at the end.
+show let ≃_reflect_≃_to_path
+  : [@α: *,
+    (* path_constant α α) path_constant (≃_reflect ≃_to_path) (α singal)]
+  ≔ {j ^ {i ^ {
+    i = 0 ^ ≃_reflect,
+    i = 1 ^ ≃_reflect,
+    j = 1 ^ ≃_reflect
+  } glue α}}
+
+## an equivalence made a path and back is itself, since transport along the
+## path is its function.
+show let ≃_to_path_to_≃
+  : [@α: *, @β: *, e: α ≃ β, (α ≃ β) path_constant ((e ≃_to_path) path_to_≃) e]
+  ≔ ((e ≃_to_path) path_to_≃) forth_to_path e {
+    i ^ {a ^ i (e ≃_to_path_transport a)}
+  }
+
+## a path of types made an equivalence and back is itself: by induction it
+## is the path that standeth still, whose equivalence is joined to
+## `≃_reflect`.
+show let path_to_≃_to_path
+  : [@α: *, @β: *, p: * path_constant α β,
+    (* path_constant α β) path_constant ((p path_to_≃) ≃_to_path) p]
+  ≔ p induction {
+    γ, r ^ (* path_constant α γ) path_constant ((r path_to_≃) ≃_to_path) r
+  }
+    ((≃_to_path leibnitz
+      (((α singal) path_to_≃) forth_to_path ≃_reflect {
+        i ^ {a ^ {_ ^ α} coerce i 1 a}
+      })) transit ≃_reflect_≃_to_path)
+
+## univalence: the equivalences between two types are the paths between
+## them. the paths lie in the universe above the types, which `≃` joineth
+## since each of its sides hath its own universe.
+show let univalence: [@α: *, @β: *, (α ≃ β) ≃ (* path_constant α β)]
+  ≔ ≃_to_path inverse_to_≃ path_to_≃ path_to_≃_to_path ≃_to_path_to_≃

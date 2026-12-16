@@ -64,6 +64,14 @@ test("compiler roles keep types, header binders and application positions consis
   assert.deepEqual(labels("*"), ["keyword:", "keyword:"]);
   assert(labels(":").every((label) => label === undefined));
 });
+test("a written level's names are universe parameters", async () => {
+  const labels = await sourceLabels(
+    "let pair:[α:* @u, β:* @v, * @(u ⊔ v)] ≔ [α, β]",
+  );
+  assert.deepEqual(labels("u"), ["typeParameter:", "typeParameter:"]);
+  assert.deepEqual(labels("v"), ["typeParameter:", "typeParameter:"]);
+  assert.deepEqual(labels("@"), ["keyword:", "keyword:", "keyword:"]);
+});
 test("names bound by value slots stay terms inside later types", async () => {
   const source =
     "type =:[@α:*, a:α, α, *] { reflect:a = a }\n" +

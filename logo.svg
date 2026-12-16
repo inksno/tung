@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg">
+
+    <g stroke="black" stroke-width=".5" fill="none" stroke-linecap="square">
+        <path d="M2 6 l0 -2A2 2 0 0 1 6 4l0 2" />
+        <path d="M4 2 l0 4" />
+        <path d="M3 6l2 0" />
+    </g>
+</svg>

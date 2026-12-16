@@ -59,16 +59,16 @@ auditProof program@SourceProgram {globalNames} name = do
   definition <- findDefinition symbol
   reached <- walk Set.empty [symbol]
   let dependencies =
-        [ ProofDependency identity (label identity) (render (definitionType entry)) kind
+        [ ProofDependency identity (label identity) (render identity entry) kind
         | identity <- Set.toList reached,
           Just entry <- [Map.lookup identity definitions],
           Just kind <- [dependency (definitionBody entry)]
         ]
-  pure (ProofAudit name (render (definitionType definition)) (sortOn ordering dependencies))
+  pure (ProofAudit name (render symbol definition) (sortOn ordering dependencies))
   where
     definitions = globals (sourceEnvironment program)
     visible = Set.fromList [symbol | binding <- Map.elems (nameTable globalNames), Just symbol <- [bindingSymbol binding]]
-    render = renderClosed program
+    render = renderSignature program
     findDefinition symbol = maybe (Left ("missing checked definition '" ++ label symbol ++ "'")) Right (Map.lookup symbol definitions)
     walk seen [] = Right seen
     walk seen (symbol : rest)

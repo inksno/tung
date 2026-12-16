@@ -1,0 +1,33 @@
+bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_one.tung
+bring class/algebra/total/monoid_multiply.tung
+bring class/algebra/total/semigroup_multiply.tung
+bring is.tung
+bring type/optional.tung
+
+## a value that `·` keepeth when it cometh first: the leftmost `some`
+## winneth, and `none` is `one`.
+show type _first: [α: *, *] { first: [α optional, α _first] }
+
+bizen: [@α: *, (α _first) semigroup_·] {
+  let ·: [a first:, b:] ≔ match a {
+    none   ^ b,
+    c some ^ (c some) first
+  }
+
+  let ·_·: [a first:, _:, _:] ≔ match a {
+    none   ^ reflect,
+    _ some ^ reflect
+  }
+}
+
+bizen: [@α: *, (α _first) monoid_·] {
+  let one ≔ none first
+
+  let one_·: [_:] ≔ reflect
+
+  let ·_one: [a first:] ≔ match a {
+    none   ^ reflect,
+    _ some ^ reflect
+  }
+}

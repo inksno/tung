@@ -88,11 +88,11 @@ let lemma_≤_shift_-+
   ≔ (
     let raw: (((a -) + c) ≤ ((a -) + (a + e))) = yea
       ≔ (a -) ≤_+ (a -) c (a + e) ((a -) ≤_reflect) below
-    let left_eq: ((a -) + c) = (a -+ c) ≔ (a ring~-+_+ c) symmetry
-    let right_eq: ((a -) + (a + e)) = e
-      ≔ ((a ring~-+_+ (a + e)) symmetry) transit (a -+_+_right e)
-    yield ((a -+ c) ≤ _) yea_transport right_eq
-      ({q ^ q ≤ ((a -) + (a + e))} yea_transport left_eq raw)
+    let former_eq: ((a -) + c) = (a -+ c) ≔ (a ring~-+_+ c) symmetry
+    let latter_eq: ((a -) + (a + e)) = e
+      ≔ ((a ring~-+_+ (a + e)) symmetry) transit (a -+_+_latter e)
+    yield ((a -+ c) ≤ _) yea_transport latter_eq
+      ({q ^ q ≤ ((a -) + (a + e))} yea_transport former_eq raw)
   )
 
 let lemma_‖_shift_former
@@ -129,7 +129,7 @@ let lemma_+_≤_strike
       ({q ^ q ≤ ((b + c) + (c -))} yea_transport (a unshift) shifted)
   )
 
-let lemma_left_+_≤_strike
+let lemma_former_+_≤_strike
   : [c: ℚ, a: ℚ, b: ℚ, below: ((c + a) ≤ (c + b)) = yea, (a ≤ b) = yea]
   ≔ a lemma_+_≤_strike b c
     (((a + c) ≤ _) yea_transport (c semiring~+_swap b)
@@ -179,11 +179,11 @@ let lemma_ℕ_≤_+: [a: ℕ, c: ℕ, (a ≤ (c + a)) = yea] ≔ match a {
   a′ next ^ a′ lemma_ℕ_≤_+ c
 }
 
-let lemma_ℕ_≤_+_right: [a: ℕ, b: ℕ, (a ≤ (a + b)) = yea]
+let lemma_ℕ_≤_+_latter: [a: ℕ, b: ℕ, (a ≤ (a + b)) = yea]
   ≔ (a ≤ _) yea_transport (b semiring~+_swap a) (a lemma_ℕ_≤_+ b)
 
 let lemma_≤_twofold_step: [n: ℕ, (n ≤ (n twofold_step)) = yea]
-  ≔ n lemma_ℕ_≤_+_right (n next)
+  ≔ n lemma_ℕ_≤_+_latter (n next)
 
 let lemma_≤_prod_step_former: [s: ℕ, n: ℕ, (s ≤ (s prod_step n)) = yea]
   ≔ s lemma_ℕ_≤_+ ((s next) · n)
@@ -195,7 +195,7 @@ let lemma_≤_prod_step_latter: [s: ℕ, n: ℕ, (n ≤ (s prod_step n)) = yea]
       ((n′ next) ≤ _) yea_transport (((s prod_step n′) next_+ s) symmetry)
         (n′ ≤_yea_transit (s prod_step n′) ((s prod_step n′) + s)
           (s lemma_≤_prod_step_latter n′)
-          ((s prod_step n′) lemma_ℕ_≤_+_right s))
+          ((s prod_step n′) lemma_ℕ_≤_+_latter s))
   }
 
 let lemma_lift_next_·
@@ -205,7 +205,7 @@ let lemma_lift_next_·
   ≔ q ≤_yea_transit ((c rational~from_ℕ) · u) (((c next) rational~from_ℕ) · u)
     bounded
     ((c rational~from_ℕ) ·_≤_nonnegative ((c next) rational~from_ℕ) u
-      (c from_ℕ_≤ (c next) (c lemma_ℕ_≤_+_right 1)) nonneg)
+      (c from_ℕ_≤ (c next) (c lemma_ℕ_≤_+_latter 1)) nonneg)
 
 let lemma_modulus_nonnegative: [m: ℕ, n: ℕ, (zero ≤ (m modulus n)) = yea] ≔ {
   q ^ q ≤ (m modulus n)
@@ -330,7 +330,7 @@ show let ≈_reflect: [a: ℝ, a ≈ a]
 
 ## propositional identity implieth real equivalence `≈`.
 show let =_to_≈: [a: ℝ, b: ℝ, equal: a = b, a ≈ b]
-  ≔ equal transport @ℝ @a @b @(a ≈ _) (a ≈_reflect)
+  ≔ equal rewrite @ℝ @a @b @(a ≈ _) (a ≈_reflect)
 
 ## real equivalence is symmetric.
 show let ≈_swap: [a: ℝ, b: ℝ, eq: a ≈ b, b ≈ a] ≔ {
@@ -491,24 +491,24 @@ let lemma_·_-+_ℚ: [a: ℚ, b: ℚ, c: ℚ, ((c · a) -+ (c · b)) = (c · (a 
 let lemma_product_≤_nonnegative
   : [a: ℚ, b: ℚ, c: ℚ, d: ℚ, ab: (a ≤ b) = yea, cd: (c ≤ d) = yea,
     na: (zero ≤ a) = yea, nd: (zero ≤ d) = yea, ((a · c) ≤ (b · d)) = yea]
-  ≔ (a · c) ≤_yea_transit (a · d) (b · d) (c left_·_≤_nonnegative d a cd na)
+  ≔ (a · c) ≤_yea_transit (a · d) (b · d) (c nonnegative_·_≤ d a cd na)
     (a ·_≤_nonnegative b d ab nd)
 
-let lemma_scale_·_left
+let lemma_scale_·_former
   : [c: ℕ, d: ℕ, u: ℚ,
     ((c rational~from_ℕ) · ((d rational~from_ℕ) · u)) =
       (((c · d) rational~from_ℕ) · u)]
   ≔ ((c rational~from_ℕ) ·_· (d rational~from_ℕ) u) transit
     ((_ · u) leibnitz (c from_ℕ_· d))
 
-let lemma_scale_·_right
+let lemma_scale_·_latter
   : [c: ℕ, d: ℕ, u: ℚ,
     (((c rational~from_ℕ) · u) · (d rational~from_ℕ)) =
       (((c · d) rational~from_ℕ) · u)]
   ≔ >{transit,
     ((c rational~from_ℕ) ·_· u (d rational~from_ℕ)) symmetry,
     ((c rational~from_ℕ) · _) leibnitz (u field~·_swap (d rational~from_ℕ)),
-    c lemma_scale_·_left d u
+    c lemma_scale_·_former d u
   }
 
 let lemma_add_bridge_rev
@@ -551,13 +551,13 @@ let lemma_mul_bridge
     let two_um_nonneg: (zero ≤ ((2 rational~from_ℕ) · u_m)) = yea ≔ {
       q ^ q ≤ ((2 rational~from_ℕ) · u_m)
     } yea_transport ((2 rational~from_ℕ) semiring~·_zero)
-      (zero left_·_≤_nonnegative u_m (2 rational~from_ℕ) (m unit_nonnegative)
+      (zero nonnegative_·_≤ u_m (2 rational~from_ℕ) (m unit_nonnegative)
         (0 from_ℕ_≤ 2 reflect))
     let first_term
       : ((((a_i -+ a_m) ‖) · (b_i ‖)) ≤ (((2 · (b cap)) rational~from_ℕ) · u_m))
         = yea
       ≔ ((((a_i -+ a_m) ‖) · (b_i ‖)) ≤ _) yea_transport
-        (2 lemma_scale_·_right (b cap) u_m)
+        (2 lemma_scale_·_latter (b cap) u_m)
         (((a_i -+ a_m) ‖) lemma_product_≤_nonnegative
           ((2 rational~from_ℕ) · u_m) (b_i ‖) ((b cap) rational~from_ℕ) a_diff
           (b approximate_≤_cap i) ((a_i -+ a_m) ‖_nonnegative)
@@ -566,7 +566,7 @@ let lemma_mul_bridge
       : (((a_m ‖) · ((b_i -+ b_m) ‖)) ≤ ((((a cap) · 2) rational~from_ℕ) · u_m))
         = yea
       ≔ (((a_m ‖) · ((b_i -+ b_m) ‖)) ≤ _) yea_transport
-        ((a cap) lemma_scale_·_left 2 u_m)
+        ((a cap) lemma_scale_·_former 2 u_m)
         ((a_m ‖) lemma_product_≤_nonnegative ((a cap) rational~from_ℕ)
           ((b_i -+ b_m) ‖) ((2 rational~from_ℕ) · u_m) (a approximate_≤_cap m)
           b_diff (a_m ‖_nonnegative) two_um_nonneg)
@@ -720,7 +720,7 @@ show let ‖_≈: [a: ℝ, b: ℝ, eq: a ≈ b, (a ‖) ≈ (b ‖)] ≔ {
       ((a approximate n) ‖_‖ (b approximate n)) (n eq)
 }
 
-let lemma_·_≈_right: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b · c)]
+let lemma_·_≈_latter: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b · c)]
   ≔ (a · c) lemma_≈_from_bound (b · c)
     (((a mul_bridge_bound c) + (2 · (c cap))) + (b mul_bridge_bound c)) {
       m ^ (
@@ -741,7 +741,7 @@ let lemma_·_≈_right: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b ·
           : ((((a_m -+ b_m) ‖) · (c_m ‖)) ≤
             (((2 · (c cap)) rational~from_ℕ) · u_m)) = yea
           ≔ ((((a_m -+ b_m) ‖) · (c_m ‖)) ≤ _) yea_transport
-            (2 lemma_scale_·_right (c cap) u_m)
+            (2 lemma_scale_·_latter (c cap) u_m)
             (((a_m -+ b_m) ‖) lemma_product_≤_nonnegative
               ((2 rational~from_ℕ) · u_m) (c_m ‖) ((c cap) rational~from_ℕ)
               diff_two (c approximate_≤_cap m) ((a_m -+ b_m) ‖_nonnegative)
@@ -775,19 +775,19 @@ let lemma_·_≈_right: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b ·
 
 ## multiplication preserveth `≈` on both sides.
 show let ·_≈: [a: ℝ, b: ℝ, c: ℝ, d: ℝ, ab: a ≈ b, cd: c ≈ d, (a · c) ≈ (b · d)]
-  ≔ (a · c) ≈_transit (b · c) (b · d) (a lemma_·_≈_right b c ab)
+  ≔ (a · c) ≈_transit (b · c) (b · d) (a lemma_·_≈_latter b c ab)
     ((b · c) ≈_transit (c · b) (b · d) (b lemma_·_swap_≈ c)
-      ((c · b) ≈_transit (d · b) (b · d) (c lemma_·_≈_right d b cd)
+      ((c · b) ≈_transit (d · b) (b · d) (c lemma_·_≈_latter d b cd)
         (d lemma_·_swap_≈ b)))
 
-let lemma_left_+_-+_same: [c: ℚ, a: ℚ, b: ℚ, ((c + a) -+ (c + b)) = (a -+ b)]
+let lemma_former_+_-+_same: [c: ℚ, a: ℚ, b: ℚ, ((c + a) -+ (c + b)) = (a -+ b)]
   ≔ >{transit,
     c -+_+_both c a b,
     (_ + (a -+ b)) leibnitz (c -+_strike),
     (a -+ b) zero_+
   }
 
-let lemma_right_+_-+_same: [a: ℚ, b: ℚ, c: ℚ, ((a + c) -+ (b + c)) = (a -+ b)]
+let lemma_latter_+_-+_same: [a: ℚ, b: ℚ, c: ℚ, ((a + c) -+ (b + c)) = (a -+ b)]
   ≔ >{transit,
     a -+_+_both b c c,
     ((a -+ b) + _) leibnitz (c -+_strike),
@@ -853,13 +853,13 @@ show let +_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a + (b + c)) ≈ ((a + b) + c)]
         ≔ {q ^ (((a_m + bc_m) -+ q) ‖) ≤ ((3 rational~from_ℕ) · u_m)}
         yea_transport (a_m +_+ b_m c_m)
         ({q ^ (q ‖) ≤ ((3 rational~from_ℕ) · u_m)} yea_transport
-          ((a_m lemma_left_+_-+_same bc_m (b_m + c_m)) symmetry)
+          ((a_m lemma_former_+_-+_same bc_m (b_m + c_m)) symmetry)
           (b lemma_add_bridge c m))
       let p₃
         : (((((a_m + b_m) + c_m) -+ (ab_m + c_m)) ‖) ≤
           ((3 rational~from_ℕ) · u_m)) = yea
         ≔ {q ^ (q ‖) ≤ ((3 rational~from_ℕ) · u_m)} yea_transport
-        (((a_m + b_m) lemma_right_+_-+_same ab_m c_m) symmetry)
+        (((a_m + b_m) lemma_latter_+_-+_same ab_m c_m) symmetry)
         (a lemma_add_bridge_rev b m)
       let p₄ ≔ (a + b) lemma_add_bridge_rev c m
       yield ((a + (b + c)) approximate m) lemma_bound_4 (a_m + bc_m)
@@ -868,7 +868,7 @@ show let +_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a + (b + c)) ≈ ((a + b) + c)]
     )
   }
 
-## `zero` is the left additive identity up to `≈`.
+## `zero` as the former term is an additive identity up to `≈`.
 show let zero_+_≈: [a: ℝ, (zero + a) ≈ a]
   ≔ (zero + a) lemma_≈_from_bound a 2 {
     m ^ (
@@ -880,11 +880,11 @@ show let zero_+_≈: [a: ℝ, (zero + a) ≈ a]
     )
   }
 
-## `zero` is the right additive identity up to `≈`.
+## `zero` as the latter term is an additive identity up to `≈`.
 show let +_zero_≈: [a: ℝ, (a + zero) ≈ a]
   ≔ (a + zero) ≈_transit (zero + a) a (a lemma_+_swap_≈ zero) (a zero_+_≈)
 
-## flipping is the right additive inverse up to `≈`.
+## a real plus its flipping is `zero` up to `≈`.
 show let +_-_≈: [a: ℝ, (a + (a -)) ≈ zero] ≔ {
   n ^ (
     let i ≔ n twofold_step
@@ -896,11 +896,11 @@ show let +_-_≈: [a: ℝ, (a + (a -)) ≈ zero] ≔ {
   )
 }
 
-## flipping is the left additive inverse up to `≈`.
+## a real's flipping plus the real is `zero` up to `≈`.
 show let -_+_≈: [a: ℝ, ((a -) + a) ≈ zero]
   ≔ ((a -) + a) ≈_transit (a + (a -)) zero ((a -) lemma_+_swap_≈ a) (a +_-_≈)
 
-## `one` is the left multiplicative identity up to `≈`.
+## `one` as the former factor is a multiplicative identity up to `≈`.
 show let one_·_≈: [a: ℝ, (one · a) ≈ a]
   ≔ (one · a) lemma_≈_from_bound a 2 {
     m ^ (
@@ -913,7 +913,7 @@ show let one_·_≈: [a: ℝ, (one · a) ≈ a]
     )
   }
 
-## `one` is the right multiplicative identity up to `≈`.
+## `one` as the latter factor is a multiplicative identity up to `≈`.
 show let ·_one_≈: [a: ℝ, (a · one) ≈ a]
   ≔ (a · one) ≈_transit (one · a) a (a lemma_·_swap_≈ one) (a one_·_≈)
 
@@ -935,13 +935,13 @@ show let ·_·_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b · c)) ≈ ((a · b) · c)
           let bc_u_nonneg: (zero ≤ ((bc_bound rational~from_ℕ) · u_m)) = yea ≔ {
             q ^ q ≤ ((bc_bound rational~from_ℕ) · u_m)
           } yea_transport ((bc_bound rational~from_ℕ) semiring~·_zero)
-            (zero left_·_≤_nonnegative u_m (bc_bound rational~from_ℕ)
+            (zero nonnegative_·_≤ u_m (bc_bound rational~from_ℕ)
               (m unit_nonnegative) (0 from_ℕ_≤ bc_bound reflect))
           let p₂_raw
             : (((a_m ‖) · ((bc_m -+ (b_m · c_m)) ‖)) ≤
               ((((a cap) · bc_bound) rational~from_ℕ) · u_m)) = yea
             ≔ (((a_m ‖) · ((bc_m -+ (b_m · c_m)) ‖)) ≤ _) yea_transport
-              ((a cap) lemma_scale_·_left bc_bound u_m)
+              ((a cap) lemma_scale_·_former bc_bound u_m)
               ((a_m ‖) lemma_product_≤_nonnegative ((a cap) rational~from_ℕ)
                 ((bc_m -+ (b_m · c_m)) ‖) ((bc_bound rational~from_ℕ) · u_m)
                 (a approximate_≤_cap m) (b lemma_mul_bridge c m)
@@ -962,7 +962,7 @@ show let ·_·_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b · c)) ≈ ((a · b) · c)
             : (((((a_m · b_m) -+ ab_m) ‖) · (c_m ‖)) ≤
               (((ab_bound · (c cap)) rational~from_ℕ) · u_m)) = yea
             ≔ (((((a_m · b_m) -+ ab_m) ‖) · (c_m ‖)) ≤ _) yea_transport
-              (ab_bound lemma_scale_·_right (c cap) u_m)
+              (ab_bound lemma_scale_·_latter (c cap) u_m)
               ((((a_m · b_m) -+ ab_m) ‖) lemma_product_≤_nonnegative
                 ((ab_bound rational~from_ℕ) · u_m) (c_m ‖)
                 ((c cap) rational~from_ℕ) (a lemma_mul_bridge_rev b m)
@@ -986,7 +986,7 @@ show let ·_·_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b · c)) ≈ ((a · b) · c)
         )
       }
 
-## multiplication distributeth over addition on the left up to `≈`.
+## multiplication distributeth over a sum as its latter factor up to `≈`.
 show let ·_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a · c))]
   ≔ (a · (b + c)) lemma_≈_from_bound ((a · b) + (a · c))
     ((((a mul_bridge_bound (b + c)) + ((a cap) · 3)) +
@@ -1003,13 +1003,13 @@ show let ·_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a ·
           let three_u_nonneg: (zero ≤ ((3 rational~from_ℕ) · u_m)) = yea ≔ {
             q ^ q ≤ ((3 rational~from_ℕ) · u_m)
           } yea_transport ((3 rational~from_ℕ) semiring~·_zero)
-            (zero left_·_≤_nonnegative u_m (3 rational~from_ℕ)
-              (m unit_nonnegative) (0 from_ℕ_≤ 3 reflect))
+            (zero nonnegative_·_≤ u_m (3 rational~from_ℕ) (m unit_nonnegative)
+              (0 from_ℕ_≤ 3 reflect))
           let p₂_raw
             : (((a_m ‖) · ((bc_m -+ (b_m + c_m)) ‖)) ≤
               ((((a cap) · 3) rational~from_ℕ) · u_m)) = yea
             ≔ (((a_m ‖) · ((bc_m -+ (b_m + c_m)) ‖)) ≤ _) yea_transport
-              ((a cap) lemma_scale_·_left 3 u_m)
+              ((a cap) lemma_scale_·_former 3 u_m)
               ((a_m ‖) lemma_product_≤_nonnegative ((a cap) rational~from_ℕ)
                 ((bc_m -+ (b_m + c_m)) ‖) ((3 rational~from_ℕ) · u_m)
                 (a approximate_≤_cap m) (b lemma_add_bridge c m)
@@ -1058,7 +1058,7 @@ show let ·_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a ·
         )
       }
 
-## multiplication distributeth over addition on the right up to `≈`.
+## multiplication distributeth over a sum as its former factor up to `≈`.
 show let +_·_≈: [a: ℝ, b: ℝ, c: ℝ, ((a + b) · c) ≈ ((a · c) + (b · c))]
   ≔ ((a + b) · c) ≈_transit (c · (a + b)) ((a · c) + (b · c))
     ((a + b) lemma_·_swap_≈ c)
@@ -1105,7 +1105,7 @@ show let under_at_most_¬: [a: ℝ, b: ℝ, ab: a under b, ba: b at_most a, 𝟘
       let three_le_two: (((u_k + u_k) + u_k) ≤ (u_k + u_k)) = yea
         ≔ (k margin_three) ≤_yea_transit (a_k -+ b_k) (u_k + u_k) gap diff_le
       let u_le_zero: (u_k ≤ zero) = yea
-        ≔ (u_k + u_k) lemma_left_+_≤_strike u_k zero
+        ≔ (u_k + u_k) lemma_former_+_≤_strike u_k zero
           ((((u_k + u_k) + u_k) ≤ _) yea_transport
             (((u_k + u_k) +_zero) symmetry) three_le_two)
       yield k lemma_above_unit_nonzero zero u_le_zero reflect
@@ -1152,7 +1152,7 @@ show let under_split
           ((k margin_three) ≤_yea_transit (a_k -+ c_k)
             (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k)) gap upper_km)
       let uk_le: (u_k ≤ (((a_m -+ c_m) + u_m) + u_m)) = yea
-        ≔ (u_k + u_k) lemma_left_+_≤_strike u_k (((a_m -+ c_m) + u_m) + u_m)
+        ≔ (u_k + u_k) lemma_former_+_≤_strike u_k (((a_m -+ c_m) + u_m) + u_m)
           sand_le
       let eight_eq
         : (((((m margin_three) + (m margin_three)) + u_m) + u_m) = u_k)
@@ -1179,20 +1179,20 @@ show let under_split
       yield ((m margin_three) ≤ (a_m -+ b_m)) inspect @𝟚 @{
         flag ^ (a under b) ∨ (b under c)
       } {
-        yea, left_gap ^ (m below_at left_gap) inject₀,
-        nay, not_left ^ (
+        yea, former_gap ^ (m below_at former_gap) inject₀,
+        nay, not_former ^ (
           let ab_le: ((a_m -+ b_m) ≤ (m margin_three)) = yea
-            ≔ (m margin_three) ≤_flip (a_m -+ b_m) not_left
+            ≔ (m margin_three) ≤_flip (a_m -+ b_m) not_former
           let both_le
             : (((m margin_three) + (m margin_three)) ≤
               ((m margin_three) + (b_m -+ c_m))) = yea
             ≔ ((m margin_three) + (m margin_three)) ≤_yea_transit
               ((a_m -+ b_m) + (b_m -+ c_m)) ((m margin_three) + (b_m -+ c_m))
               sum_gap ((a_m -+ b_m) +_≤ (m margin_three) (b_m -+ c_m) ab_le)
-          let right_gap: ((m margin_three) ≤ (b_m -+ c_m)) = yea
-            ≔ (m margin_three) lemma_left_+_≤_strike (m margin_three)
+          let latter_gap: ((m margin_three) ≤ (b_m -+ c_m)) = yea
+            ≔ (m margin_three) lemma_former_+_≤_strike (m margin_three)
               (b_m -+ c_m) both_le
-          yield (m below_at right_gap) inject₁
+          yield (m below_at latter_gap) inject₁
         )
       }
     )
@@ -1344,7 +1344,7 @@ show let ≈_under_≈
   ≔ a′ at_most_under_transit a b′ (a ≈_at_most_latter a′ aa′)
     (a under_at_most_transit b b′ ab (b ≈_at_most_former b′ bb′))
 
-## addition on the right preserveth tight order `under`.
+## adding the same latter term preserveth tight order `under`.
 show let +_under: [a: ℝ, b: ℝ, c: ℝ, ab: a under b, (a + c) under (b + c)]
   ≔ match ab {
     k below_at gap ^ (
@@ -1382,7 +1382,7 @@ show let +_under: [a: ℝ, b: ℝ, c: ℝ, ab: a under b, (a + c) under (b + c)]
         ≔ (u_k ≤ _) yea_transport
           ((((a_i -+ b_i) +_+ u_i u_i) symmetry) transit
             (((a_i -+ b_i) + _) leibnitz (m unit_twofold)))
-          ((u_k + u_k) lemma_left_+_≤_strike u_k (((a_i -+ b_i) + u_i) + u_i)
+          ((u_k + u_k) lemma_former_+_≤_strike u_k (((a_i -+ b_i) + u_i) + u_i)
             sand_le)
       let four_eq: (((m margin_three) + u_m) = ((4 rational~from_ℕ) · u_m))
         ≔ ((_ + u_m) leibnitz (u_m lemma_three_·)) transit (3 lemma_step_· u_m)
@@ -1397,7 +1397,7 @@ show let +_under: [a: ℝ, b: ℝ, c: ℝ, ab: a under b, (a + c) under (b + c)]
             four_le_nine uk_le)
       yield m below_at
         (((m margin_three) ≤ _) yea_transport
-          ((a_i lemma_right_+_-+_same b_i c_i) symmetry) gap_bi)
+          ((a_i lemma_latter_+_-+_same b_i c_i) symmetry) gap_bi)
     )
   }
 
@@ -1479,18 +1479,27 @@ let lemma_zero_under_tail
     yield u_k lemma_+_≤_strike a_m (u_k + u_k) three_le
   )
 
+## a nonnegative rational hath a nonnegative reciprocal; `zero`'s is `zero`.
 let lemma_recip_nonneg
-  : [q: ℚ, nonneg: (zero ≤ q) = yea, nz: q ≠ zero, (zero ≤ (one ÷ q)) = yea]
-  ≔ (zero ≤ (one ÷ q)) inspect @𝟚 @{c ^ c = yea} {
-    yea, _   ^ reflect,
-    nay, neg ^ (
-      let le_z: ((one ÷ q) ≤ zero) = yea ≔ zero ≤_flip (one ÷ q) neg
-      let one_le_z: ((one @ℚ) ≤ zero) = yea ≔ {r ^ r ≤ zero} yea_transport
-        (one ÷_· q nz)
-        ((((one ÷ q) · q) ≤ _) yea_transport (q semiring~zero_·)
-          ((one ÷ q) ·_≤_nonnegative zero q le_z nonneg))
-      yield match one_le_z {}
-    )
+  : [q: ℚ, nonneg: (zero ≤ q) = yea, (zero ≤ (one ÷ q)) = yea]
+  ≔ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ≤ (one ÷ q)) = yea} {
+    yea, known ^ {r ^ zero ≤ (one ÷ r)} yea_transport
+      ((q ≍_= zero known) symmetry)
+      ((zero ≤) yea_transport ((one ÷_zero) symmetry) (zero ≤_reflect)),
+    nay, known ^ (zero ≤ (one ÷ q)) inspect @𝟚 @{c ^ c = yea} {
+      yea, _   ^ reflect,
+      nay, neg ^ (
+        let nz: q ≠ zero ≔ {
+          equal ^ match (known symmetry) transit ((_ ≍ zero) leibnitz equal) {}
+        }
+        let le_z: ((one ÷ q) ≤ zero) = yea ≔ zero ≤_flip (one ÷ q) neg
+        let one_le_z: ((one @ℚ) ≤ zero) = yea ≔ {r ^ r ≤ zero} yea_transport
+          (one ÷_· q nz)
+          ((((one ÷ q) · q) ≤ _) yea_transport (q semiring~zero_·)
+            ((one ÷ q) ·_≤_nonnegative zero q le_z nonneg))
+        yield match one_le_z {}
+      )
+    }
   }
 
 let lemma_above_unit_recip
@@ -1500,11 +1509,11 @@ let lemma_above_unit_recip
     let nz ≔ k lemma_above_unit_nonzero q above
     let q_nonneg: (zero ≤ q) = yea
       ≔ zero ≤_yea_transit (k unit) q (k unit_nonnegative) above
-    let r_nonneg ≔ q lemma_recip_nonneg q_nonneg nz
+    let r_nonneg ≔ q lemma_recip_nonneg q_nonneg
     let c ≔ (k next) rational~from_ℕ
     let one_le_cq: (one ≤ (c · q)) = yea ≔ {r ^ r ≤ (c · q)} yea_transport
       (k lemma_scale_unit_one)
-      ((k unit) left_·_≤_nonnegative q c above (0 from_ℕ_≤ (k next) reflect))
+      ((k unit) nonnegative_·_≤ q c above (0 from_ℕ_≤ (k next) reflect))
     let scaled: ((one · (one ÷ q)) ≤ ((c · q) · (one ÷ q))) = yea
       ≔ one ·_≤_nonnegative (c · q) (one ÷ q) one_le_cq r_nonneg
     let cancel_q: (((c · q) · (one ÷ q)) = c) ≔ >{transit,
@@ -1523,7 +1532,7 @@ let lemma_recip_‖
     let nz ≔ k lemma_above_unit_nonzero q above
     let q_nonneg: (zero ≤ q) = yea
       ≔ zero ≤_yea_transit (k unit) q (k unit_nonnegative) above
-    let r_nonneg ≔ q lemma_recip_nonneg q_nonneg nz
+    let r_nonneg ≔ q lemma_recip_nonneg q_nonneg
     let norm_eq: (((one ÷ q) ‖) = (one ÷ q))
       ≔ (_ if (one ÷ q) ((one ÷ q) -)) leibnitz r_nonneg
     yield {r ^ r ≤ ((k next) rational~from_ℕ)} yea_transport (norm_eq symmetry)
@@ -1661,7 +1670,7 @@ let lemma_positive_inverse_step
             : ((((a_i -+ a_m) ‖) · (r_m ‖)) ≤
               (((2 · (k next)) rational~from_ℕ) · u_m)) = yea
             ≔ ((((a_i -+ a_m) ‖) · (r_m ‖)) ≤ _) yea_transport
-              (2 lemma_scale_·_right (k next) u_m)
+              (2 lemma_scale_·_latter (k next) u_m)
               (((a_i -+ a_m) ‖) lemma_product_≤_nonnegative
                 ((2 rational~from_ℕ) · u_m) (r_m ‖) ((k next) rational~from_ℕ)
                 tail_diff (k lemma_recip_‖ a_i ai_above)
@@ -1750,7 +1759,7 @@ let lemma_flip_mul_flip_≈: [a: ℝ, r: ℝ, (a · (r -)) ≈ ((a -) · r)]
       )
     }
 
-## right multiplicative inverse law up to `≈` for any real apart from `zero`.
+## a real times its inverse is `one` up to `≈` for any real apart from `zero`.
 show let ·_inverse_≈
   : [a: ℝ, apart_zero: a apart zero, (a · (a inverse apart_zero)) ≈ one]
   ≔ match apart_zero {
@@ -1763,7 +1772,8 @@ show let ·_inverse_≈
     pos inject₁ ^ a lemma_·_positive_inverse_≈ pos
   }
 
-## left multiplicative inverse law up to `≈` for any real apart from `zero`.
+## a real's inverse times the real is `one` up to `≈` for any real apart from
+## `zero`.
 show let inverse_·_≈
   : [a: ℝ, apart_zero: a apart zero, ((a inverse apart_zero) · a) ≈ one]
   ≔ ((a inverse apart_zero) · a) ≈_transit (a · (a inverse apart_zero)) one
@@ -1838,16 +1848,16 @@ let lemma_limit_rearrange
       : (((u_a + u_q) + ((u_b + u_c) + (u_p + u_p))) =
         ((u_a + (u_b + u_c)) + (u_q + (u_p + u_p))))
       ≔ u_a +_trade u_q (u_b + u_c) (u_p + u_p)
-    let left_grp: (((u_a + (u_b + u_c)) + u_c) = ((u_a + u_b) + (u_c + u_c)))
+    let former_grp: (((u_a + (u_b + u_c)) + u_c) = ((u_a + u_b) + (u_c + u_c)))
       ≔ ((_ + u_c) leibnitz (u_a +_+ u_b u_c)) transit
         (((u_a + u_b) +_+ u_c u_c) symmetry)
-    let right_grp: (((u_q + (u_p + u_p)) + u_q) = ((u_p + u_p) + (u_q + u_q)))
+    let latter_grp: (((u_q + (u_p + u_p)) + u_q) = ((u_p + u_p) + (u_q + u_q)))
       ≔ ((_ + u_q) leibnitz (u_q semiring~+_swap (u_p + u_p))) transit
         (((u_p + u_p) +_+ u_q u_q) symmetry)
     yield >{transit,
       first_pair lemma_ℚ_+_both (u_q semiring~+_swap u_c),
       (u_a + (u_b + u_c)) +_trade (u_q + (u_p + u_p)) u_c u_q,
-      left_grp lemma_ℚ_+_both right_grp
+      former_grp lemma_ℚ_+_both latter_grp
     }
   )
 

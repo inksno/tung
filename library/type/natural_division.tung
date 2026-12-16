@@ -13,7 +13,6 @@ bring is.tung
 bring type/and.tung
 bring type/natural.tung
 bring type/natural_binomial.tung
-bring type/optional.tung
 bring type/or.tung
 bring type/two.tung
 bring type/zero.tung
@@ -52,7 +51,7 @@ show let ∣_·: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, a ∣ (b · c)] ≔ ma
 
 ## dividing a tale is dividing any tale the same as it.
 let lemma_∣_=: [d: ℕ, @a: ℕ, @b: ℕ, equal: a = b, held: d ∣ a, d ∣ b]
-  ≔ equal transport @ℕ @a @b @(d ∣) held
+  ≔ equal rewrite @ℕ @a @b @(d ∣) held
 
 ## adding one tale to both sides keepeth the difference.
 let lemma_+_∸_+: [a: ℕ, b: ℕ, c: ℕ, ((a + c) ∸ (b + c)) = (a ∸ b)] ≔ match c {
@@ -82,49 +81,26 @@ show let ∣_strike: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, both: a ∣ (b + c
       }
   }
 
-let lemma_first: [(ℕ ∧ ℕ) optional, ℕ] ≔ {
-  none         ^ 0,
-  (q ⸴ _) some ^ q
-}
-
-let lemma_second: [(ℕ ∧ ℕ) optional, ℕ] ≔ {
-  none         ^ 0,
-  (_ ⸴ r) some ^ r
-}
-
-## dividing by `b next` always yieldeth an outcome, which conversion seeth
-## but matching cannot, so `none` is ruled out through `is_some`. each lemma
-## is stated for any outcome `m` of the division, then for the division itself.
-let lemma_some: [@ζ: *, a: ℕ, b: ℕ, gone: (a % (b next)) = none, ζ]
-  ≔ match gone transport @((ℕ ∧ ℕ) optional) @(a % (b next)) @none @{
-    m ^ (m is_some) = yea
-  } reflect {}
-
+## a division's outcome is a pair, which matching taketh apart only when it is
+## built, so each lemma is stated for any outcome `m` of the division, then for
+## the division itself.
 let lemma_leftover_≤_at
-  : [a: ℕ, b: ℕ, m: (ℕ ∧ ℕ) optional, (a % (b next)) = m,
-    ((m lemma_second) ≤ b) = yea]
-  ≔ match m {
-    none         ^ {_ ^ reflect},
-    (q ⸴ r) some ^ a %_leftover b q r
-  }
+  : [a: ℕ, b: ℕ, m: ℕ ∧ ℕ, (a % (b next)) = m, ((m project₁) ≤ b) = yea]
+  ≔ match m { q ⸴ r ^ a %_leftover b q r }
 
 ## the leftover of dividing `a` by `b next` is at most `b`.
-let lemma_leftover_≤: [a: ℕ, b: ℕ, (((a % (b next)) lemma_second) ≤ b) = yea]
+let lemma_leftover_≤: [a: ℕ, b: ℕ, (((a % (b next)) project₁) ≤ b) = yea]
   ≔ a lemma_leftover_≤_at b (a % (b next)) reflect
 
 let lemma_rebuild_at
-  : [a: ℕ, b: ℕ, m: (ℕ ∧ ℕ) optional, (a % (b next)) = m,
-    (((m lemma_first) · (b next)) + (m lemma_second)) = a]
-  ≔ match m {
-    none         ^ a lemma_some b,
-    (q ⸴ r) some ^ a %_rebuild b q r
-  }
+  : [a: ℕ, b: ℕ, m: ℕ ∧ ℕ, (a % (b next)) = m,
+    (((m project₀) · (b next)) + (m project₁)) = a]
+  ≔ match m { q ⸴ r ^ a %_rebuild b q r }
 
 ## the quotient and leftover of dividing `a` by `b next` rebuild `a`.
 let lemma_rebuild
   : [a: ℕ, b: ℕ,
-    ((((a % (b next)) lemma_first) · (b next)) + ((a % (b next)) lemma_second))
-      = a]
+    ((((a % (b next)) project₀) · (b next)) + ((a % (b next)) project₁)) = a]
   ≔ a lemma_rebuild_at b (a % (b next)) reflect
 
 ## euclid's division with `f` steps to spare: `a` and `0` give `a`, and `a`
@@ -133,7 +109,7 @@ let lemma_euclid: [f: ℕ, a: ℕ, b: ℕ, ℕ] ≔ match f {
   0       ^ a,
   f′ next ^ match b {
     0       ^ a,
-    b′ next ^ f′ lemma_euclid (b′ next) ((a % (b′ next)) lemma_second)
+    b′ next ^ f′ lemma_euclid (b′ next) ((a % (b′ next)) project₁)
   }
 }
 
@@ -144,9 +120,9 @@ show let greatest_common_divisor: [a: ℕ, b: ℕ, ℕ] ≔ b lemma_euclid a b
 ## a divisor of `b next` divideth `q · (b next)`.
 let lemma_∣_quotient
   : [a: ℕ, b: ℕ, d: ℕ, divisor: d ∣ (b next),
-    d ∣ (((a % (b next)) lemma_first) · (b next))]
-  ≔ d lemma_∣_= ((b next) ·_swap ((a % (b next)) lemma_first))
-    (d ∣_· (b next) ((a % (b next)) lemma_first) divisor)
+    d ∣ (((a % (b next)) project₀) · (b next))]
+  ≔ d lemma_∣_= ((b next) ·_swap ((a % (b next)) project₀))
+    (d ∣_· (b next) ((a % (b next)) project₀) divisor)
 
 let lemma_euclid_∣
   : [f: ℕ, a: ℕ, b: ℕ, fits: (b ≤ f) = yea,
@@ -159,13 +135,13 @@ let lemma_euclid_∣
     f′ next ^ match b {
       0       ^ (a ∣_reflect) ⸴ (a ∣_zero),
       b′ next ^ (
-        let r ≔ (a % (b′ next)) lemma_second
+        let r ≔ (a % (b′ next)) project₁
         let g ≔ f′ lemma_euclid (b′ next) r
         let below ≔ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
         yield match f′ lemma_euclid_∣ (b′ next) r below {
           on_b ⸴ on_r ^
             (g lemma_∣_= (a lemma_rebuild b′)
-              (g ∣_+ (((a % (b′ next)) lemma_first) · (b′ next)) r
+              (g ∣_+ (((a % (b′ next)) project₀) · (b′ next)) r
                 (a lemma_∣_quotient b′ g on_b) on_r)) ⸴ on_b
         }
       )
@@ -183,10 +159,10 @@ let lemma_∣_euclid
     f′ next ^ match b {
       0       ^ on_a,
       b′ next ^ (
-        let r ≔ (a % (b′ next)) lemma_second
+        let r ≔ (a % (b′ next)) project₁
         let below ≔ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
         let on_r
-          ≔ d ∣_strike (((a % (b′ next)) lemma_first) · (b′ next)) r
+          ≔ d ∣_strike (((a % (b′ next)) project₀) · (b′ next)) r
             (a lemma_∣_quotient b′ d on_b)
             (d lemma_∣_= ((a lemma_rebuild b′) symmetry) on_a)
         yield f′ lemma_∣_euclid (b′ next) r d below on_b on_r
@@ -207,10 +183,10 @@ show let ∣_greatest_common_divisor
   ≔ b lemma_∣_euclid a b d (b ≤_reflect) on_a on_b
 
 ## the quotient of dividing `a` by `b next`.
-let quotient: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) lemma_first
+let quotient: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) project₀
 
 ## the leftover of dividing `a` by `b next`.
-let leftover: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) lemma_second
+let leftover: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) project₁
 
 ## `a` is at most `c + a`.
 let lemma_≤_+: [a: ℕ, c: ℕ, (a ≤ (c + a)) = yea] ≔ match a {
@@ -223,7 +199,7 @@ let lemma_∣_≤_at
   ≔ match k {
     0       ^ match ({c ^ c ≍ 0} leibnitz made) {},
     k′ next ^
-      made transport @ℕ @((a · k′) + a) @(b next) @{c ^ (a ≤ c) = yea}
+      made rewrite @ℕ @((a · k′) + a) @(b next) @{c ^ (a ≤ c) = yea}
         (a lemma_≤_+ (a · k′))
   }
 
@@ -260,7 +236,7 @@ let divides: [d: ℕ, n: ℕ, 𝟚] ≔ match d {
 
 let lemma_divides_yea: [d: ℕ, n: ℕ, known: (d divides n) = yea, d ∣ n]
   ≔ match d {
-    0      ^ ((n ≍_= 0 known) symmetry) transport @ℕ @0 @n @(0 ∣) (0 ∣_zero),
+    0      ^ ((n ≍_= 0 known) symmetry) rewrite @ℕ @0 @n @(0 ∣) (0 ∣_zero),
     e next ^ n lemma_leftover_∣ e known
   }
 
@@ -269,7 +245,7 @@ let lemma_divides_nay: [d: ℕ, n: ℕ, known: (d divides n) = nay, (d ∣ n) ¬
     0 ^ {
       held ^ match held {
         k divided made ^ match (((((k zero_·) symmetry) transit made) symmetry)
-          transport @ℕ @n @0 @{c ^ (c ≍ 0) = nay} known) {}
+          rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} known) {}
       }
     },
     e next ^ {
@@ -353,15 +329,14 @@ let lemma_search_least
     0       ^ e none_below above ((e next) ≤_yea_transit n d below cover),
     f′ next ^ (
       let cover′: (n ≤ ((d next) + f′)) = yea
-        ≔ ((d next_+ f′) symmetry) transport @ℕ @((d + f′) next) @((d next) +
-          f′) @{c ^ (n ≤ c) = yea} cover
+        ≔ ((d next_+ f′) symmetry) rewrite @ℕ @((d + f′) next) @((d next) + f′)
+          @{c ^ (n ≤ c) = yea} cover
       let none_below′
         : [apart: (d ∣ n) ¬, e′: ℕ, above′: 1 under e′,
           below′: e′ under (d next), (e′ ∣ n) ¬]
         ≔ (e′ ≍ d) inspect @𝟚 @{_ ^ (e′ ∣ n) ¬} {
           yea, same ^
-            ((e′ ≍_= d same) symmetry) transport @ℕ @d @e′ @{c ^ (c ∣ n) ¬}
-              apart,
+            ((e′ ≍_= d same) symmetry) rewrite @ℕ @d @e′ @{c ^ (c ∣ n) ¬} apart,
           nay, apart′ ^ e′ none_below above′ (e′ ≤_≭ d below′ apart′)
         }
       let decided: [e under ((f′ next) search d n), (e ∣ n) ¬]
@@ -402,7 +377,7 @@ let lemma_least_divisor_alone
     yield match e {
       0 ^ match held {
         k divided made ^ match (((((k zero_·) symmetry) transit made) symmetry)
-          transport @ℕ @p @0 @{c ^ (c ≍ 0) = nay} p_apart) {}
+          rewrite @ℕ @p @0 @{c ^ (c ≍ 0) = nay} p_apart) {}
       },
       e′ next ^ match e′ {
         0       ^ reflect inject₀,
@@ -439,7 +414,7 @@ show let ∣_!: [k: ℕ, n: ℕ, positive: 0 under k, below: (k ≤ n) = yea, k 
     0      ^ (0 under_self (1 ≤_yea_transit k 0 positive below)) initial,
     m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
       yea, same ^
-        ((k ≍_= (m next) same) symmetry) transport @ℕ @(m next) @k @{
+        ((k ≍_= (m next) same) symmetry) rewrite @ℕ @(m next) @k @{
           c ^ c ∣ ((m !) · (m next))
         }
           ((m next) lemma_∣_= ((m next) ·_swap (m !))
@@ -498,8 +473,8 @@ let lemma_descent
               (r″ next) zero) {
                 one inject₀  ^ match ({c ^ c ≍ 1} leibnitz one) {},
                 same inject₁ ^
-                  (p under_self
-                    (same transport @ℕ @d @p @{c ^ c under p} below)) initial
+                  (p under_self (same rewrite @ℕ @d @p @{c ^ c under p} below))
+                    initial
               },
             nay, apart ^ (
               let on_sum: p ∣ (((s · d) · b) + (t · b))

@@ -72,7 +72,7 @@ compileImportsAt check compiled modules = foldM (compileImport []) compiled
 
 -- a check failure at an import or declaration of the module being compiled.
 refuse :: Maybe SourceSpan -> String -> Either CompileFailure a
-refuse span = Left . CompileFailure CheckFailure Nothing span
+refuse span message = Left (CompileFailure CheckFailure Nothing span message [])
 
 -- an absent source is a fault in the importing module.
 bring :: Maybe SourceSpan -> String -> Map.Map String a -> Either CompileFailure a
@@ -128,13 +128,14 @@ moduleEnvironment declarations compiled = do
       -- imported and local names shadow primitive types.
       primitives = Map.fromList [(symbolName symbol, FreshName symbol (definitionUniverses definition)) | (symbol, definition) <- Map.toList H.primitiveDefinitions, symbol /= H.sorrySymbol, isNothing (inducedFamily symbol)]
       references = Map.unionsWith Set.union [programReferences program | (_, _, _, program) <- imports]
+      levelNames = Map.unions [programLevelNames program | (_, _, _, program) <- imports]
   -- bizens of one pattern from two imports would make selection depend on
   -- bring order. registration compareth only the bizens a module seeth, so
   -- those from different modules are compared again here.
   forM_ (Map.toList instances) \(family, ClassInfo {classInstances}) ->
     forM_ (take 1 [(left, right) | (index, left) <- zip [0 :: Int ..] classInstances, right <- drop (index + 1) classInstances, symbolModule left /= symbolModule right, sameInstance (K.Environment definitions) left right]) \(left, right) ->
       refuse Nothing ("bizens of class '" ++ symbolName family ++ "' from " ++ owner left ++ " and " ++ owner right ++ " have the same type")
-  pure (SourceProgram (K.Environment definitions) [] (Names (Map.unions [qualified, Map.map resolve alternatives, primitives]) instances) Set.empty (Names Map.empty instances) [] references [])
+  pure (SourceProgram (K.Environment definitions) [] (Names (Map.unions [qualified, Map.map resolve alternatives, primitives]) instances) Set.empty (Names Map.empty instances) [] references [] Map.empty levelNames)
   where
     owner symbol = case symbolModule symbol of
       SourceModule path -> "'" ++ path ++ "'"
@@ -213,7 +214,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
             (before, found : after) -> (found :) <$> go (before ++ after)
             (_, []) -> Left (cycleError (concatMap groupEntries remaining))
     cycleError entries =
-      CompileFailure CheckFailure Nothing (fst =<< listToMaybe entries) ("declaration cycle: " ++ intercalate " -> " (map (label . snd) entries))
+      CompileFailure CheckFailure Nothing (fst =<< listToMaybe entries) ("declaration cycle: " ++ intercalate " -> " (map (label . snd) entries)) []
     label declaration = case defines declaration of
       name : _ -> name
       [] -> maybe "declaration" ("bizen " ++) (instanceClass declaration)

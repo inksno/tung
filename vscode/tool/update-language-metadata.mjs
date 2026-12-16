@@ -18,6 +18,7 @@ const metadata = JSON.parse(result.stdout);
 if (
   !Array.isArray(metadata.keywords) ||
   !Array.isArray(metadata.primitiveTypes) ||
+  !Array.isArray(metadata.primitiveFunctions) ||
   typeof metadata.specialNameChars !== "string"
 ) {
   throw new Error(`${executable} returned invalid language metadata`);

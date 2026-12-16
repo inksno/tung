@@ -4,6 +4,7 @@ module Tung.Source.Elaborate
   ( elaborateHoles,
     elaborateHolesReport,
     runWithHoles,
+    universalLevels,
   )
 where
 
@@ -56,17 +57,47 @@ elaborateHolesReport program@SourceProgram {..} action = (finish =<< checked, re
       -- folded solutions bring each global instantiation's constraints once.
       let constants = [(name, levels) | Global name levels <- concatMap subterms [term, annotation]]
       folded <- Error.fromString (traverse (uncurry instantiated) (nubOrd constants))
-      result <- Error.fromString (K.generalise term annotation (constraints ++ concat folded))
+      result <- Error.fromString (K.generalise (Map.size programLevels) term annotation (constraints ++ concat folded))
+      universalLevels programLevels (K.inferredConstraints result)
       pure (result, reportHoles report, references)
     instantiated name levels = case Map.lookup name (globals programEnvironment) of
       Just definition -> traverse (U.instantiateConstraint levels) (definitionConstraints definition)
       Nothing -> Right []
 
+-- a written level holdeth for every level, as lean's universe names do: a
+-- constraint among written levels alone would hold for only some of them. one
+-- that also nameth an inferred level qualifieth that level instead.
+universalLevels :: Map.Map String Int -> [Constraint] -> Either SourceFailure ()
+universalLevels levels constraints = case filter (all written . concatMap (Set.toList . levelAtoms) . constraintLevels) constraints of
+  [] -> Right ()
+  constraint : _ -> Error.failure ("a written level holdeth for every level, but this declaration needeth " ++ shown constraint)
+  where
+    names = Map.fromList [(index, name) | (name, index) <- Map.toList levels]
+    written = \case
+      LParam index -> Map.member index names
+      LZero -> True
+      _ -> False
+    shown = \case
+      LevelEqual left right -> level left ++ " = " ++ level right
+      LevelBelow left right -> level left ++ " ≤ " ++ level right
+    level = \case
+      LZero -> "0"
+      LParam index -> Map.findWithDefault "?" index names
+      LMax left right -> "(" ++ level left ++ " ⊔ " ++ level right ++ ")"
+      LSucc inner -> case raised 1 inner of
+        (LZero, count) -> show count
+        (base, count) -> level base ++ " + " ++ show (count :: Int)
+      LMeta _ -> "?"
+    raised count = \case
+      LSucc inner -> raised (count + 1) inner
+      base -> (base, count)
+
 -- the exception is caught inside inference so goal rendering can read its last
 -- metavariable solutions. rejected speculative trials have already rolled back.
 runWithHoles :: SourceProgram -> Globals -> Elaboration a -> (Either SourceFailure (a, [Constraint]), Report)
-runWithHoles SourceProgram {globalNames} base action =
+runWithHoles SourceProgram {globalNames, programLevels} base action =
   case E.runElaboration (displayName globalNames) base do
+    E.nameLevels programLevels
     result <- E.recover action
     holes <- nubBy (\left right -> holeSpan left == holeSpan right) <$> (E.takeHoles >>= traverse (renderHole base render))
     names <- nubOrd <$> E.takeNames
@@ -90,7 +121,7 @@ renderHole base render E.HoleSite {..} = do
       outer count = K.Context (drop count (K.contextValues holeContext)) (drop count (K.contextTypes holeContext))
       shown count value =
         let current = outer count
-         in either (const "?") (render current (drop count names)) (N.quoteDisplayWith (N.Normaliser resolve base) (depthNow - count) value)
+         in either (const "?") (render current (drop count names)) (N.quoteDisplayWith (N.openNormaliser resolve base) (depthNow - count) value)
       goal = shown 0 holeGoal
       context = [(name, shown (position + 1) (K.contextTypes holeContext !! position)) | (position, name) <- zip [0 ..] holeNames]
   pure (Hole holeSpan goal [(name, ty) | (Just name, ty) <- reverse context, take 1 name /= "#"])

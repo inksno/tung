@@ -19,6 +19,7 @@ import Data.Foldable (traverse_)
 import Data.Functor.Identity (Identity (..))
 import Data.List (elemIndex, find, nub)
 import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 import Data.Traversable (mapAccumM)
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
@@ -90,8 +91,31 @@ inferInductives environment raw@(first : _) = do
         traverse_ checkPlaceholders arguments
     )
     families
-  (universes, assumptions, generalised) <- K.generaliseTerms terms (nub (concatMap inductiveConstraints raw))
-  declarations <- assemble universes assumptions families raw generalised
+  -- every hole first becometh a parameter, so building the group findeth the
+  -- levels its fields need of each sort.
+  (opened, openedAssumptions, openedTerms) <- K.generaliseKeeping terms terms (nub (concatMap inductiveConstraints raw))
+  opening <- assemble opened openedAssumptions families raw openedTerms
+  (_, U.universeConstraints -> bounds) <- runStateT (build environment opening) (U.universes openedAssumptions)
+  -- then a family's sort taketh the least level its fields allow, as in lean,
+  -- so `𝟚` or `ℝ` hath no level and `list` only its parameter's. a level is
+  -- kept when a parameter, index, or field nameth it; a reference to the group
+  -- itself nameth only its sort.
+  -- a level written as a parameter stayeth one.
+  let group = families ++ concatMap (map fst . inductiveConstructors) raw
+      written = maximum (0 : [index + 1 | level <- concatMap termLevels terms ++ concatMap (concatMap constraintLevels . inductiveConstraints) raw, LParam index <- Set.toList (levelAtoms level)])
+      reopen = mapLevelAtoms \case
+        LParam index | index >= written -> LMeta index
+        atom -> atom
+      reopened = [declaration {inductiveType = mapLevels reopen inductiveType, inductiveConstructors = map (fmap (mapLevels reopen)) inductiveConstructors} | declaration@InductiveDeclaration {..} <- opening]
+      own = [constraint | constraint <- openedAssumptions ++ bounds, all (\case LParam index -> index < opened; _ -> True) (concatMap (Set.toList . levelAtoms) (constraintLevels constraint))]
+      kept InductiveDeclaration {..} =
+        ( case termTelescope inductiveType of
+            (binders, Sort _) -> map snd binders
+            _ -> [inductiveType]
+        )
+          ++ map (replaceFamilyUniverses group [] . snd) inductiveConstructors
+  (universes, assumptions, generalised) <- K.generaliseKeeping (concatMap kept reopened) (concatMap signatures reopened) (nub (map (mapConstraint reopen) own))
+  declarations <- assemble universes assumptions families reopened generalised
   (K.Environment built, U.universeConstraints -> obligations) <- runStateT (build environment declarations) (U.universes assumptions)
   info <- inductiveInfo built (inductiveName first)
   let constraints = nub obligations
@@ -111,14 +135,21 @@ inferInductives environment raw@(first : _) = do
       let count = length (inductiveConstructors declaration)
           (constructors, following) = splitAt count remaining
           canonical = map LParam [0 .. universes - 1]
-          replace = replaceFamilyUniverses families canonical
+          -- a path constructor's ends name earlier constructors, which share
+          -- the group's universes.
+          replace = replaceFamilyUniverses (families ++ concatMap (map fst . inductiveConstructors) raw) canonical
           updated = declaration {inductiveUniverses = universes, inductiveConstraints = assumptions, inductiveType = replace family, inductiveConstructors = zip (map fst (inductiveConstructors declaration)) (map replace constructors)}
       unless (length constructors == count) (Left "missing inductive constructor signature")
       (updated :) <$> assemble universes assumptions families rest following
     assemble _ _ _ _ _ = Left "missing inductive family signature"
+    -- a self reference passeth on each of the group's levels: a hole, or a
+    -- level the source wrote, which is a parameter.
     checkPlaceholders levels = do
-      let identities = [identity | LMeta identity <- levels]
-      unless (length identities == length levels && length identities == length (nub identities)) (Left "inductive self references requireth distinct inference placeholders")
+      let placeholder = \case
+            LMeta _ -> True
+            LParam _ -> True
+            _ -> False
+      unless (all placeholder levels && length levels == length (nub levels)) (Left "inductive self references requireth distinct inference placeholders or written levels")
 
 declaredNames :: InductiveDeclaration -> [SymbolId]
 declaredNames InductiveDeclaration {..} = inductiveName : inductiveEliminator : map fst inductiveConstructors
@@ -151,7 +182,10 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
     -- inductive-recursive kinds are outside this strictly positive fragment.
     when (containsFamilies families inductiveType) (K.failure "inductive family signatures cannot depend on their group")
     K.checkType globals K.emptyContext inductiveType
-    normal <- lift (N.normalise globals 0 inductiveType)
+    -- the signature nameth no family of the group, so its domains stay folded:
+    -- `type inverse_of: [s: ℝ quotient ≈, *]` would otherwise unfold `≈`
+    -- into the whole computation of real equivalence.
+    normal <- lift (N.normaliseSignature globals inductiveType)
     let (binders, result) = termTelescope normal
         (parameters, indices) = splitAt inductiveParameters binders
     unless (length parameters == inductiveParameters) (K.failure "inductive parameter count exceedeth family signature")
@@ -169,7 +203,11 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
       (translated, targets) <- specialiseNested staged peers headers
       if null targets
         then finishInductives globals headers staged peers
-        else buildWithNested False environment (translated ++ map nestedDeclaration targets) >>= restoreNested globals headers targets
+        else do
+          -- a nested container's private family hath no path constructors,
+          -- so a higher inductive type is not nested.
+          when (any (isPathResult . snd . termTelescope . snd) (concatMap inductiveConstructors translated)) (K.failure "a path constructor's type cannot recur through a container")
+          buildWithNested False environment (translated ++ map nestedDeclaration targets) >>= restoreNested globals headers targets
     else finishInductives globals headers staged peers
 
 finishInductives :: Globals -> [Family] -> Globals -> Map.Map SymbolId Family -> K.Typing K.Environment
@@ -179,11 +217,21 @@ finishInductives _ headers@(header : _) staged peers = do
       universes = inductiveUniverses first
       constraints = nub (concatMap (inductiveConstraints . familyDeclaration) headers)
       entry = Definition universes constraints
-  checked <- forM headers \family@Family {familyDeclaration = InductiveDeclaration {inductiveConstructors}} ->
-    traverse (checkConstructor staged peers family) inductiveConstructors
+      insertConstructor environment (index, Constructor {..}) = Map.insert constructorName (entry constructorType (DataConstructor constructorFamily index)) environment
+  -- each constructor is checked with the earlier ones known, so a path
+  -- constructor's ends may name them.
+  (_, checked) <-
+    mapAccumM
+      ( \current family@Family {familyDeclaration = InductiveDeclaration {inductiveConstructors}} ->
+          mapAccumM
+            (\inner (index, declared) -> (\constructor -> (insertConstructor inner (index, constructor), constructor)) <$> checkConstructor inner peers family declared)
+            current
+            (zip [0 ..] inductiveConstructors)
+      )
+      staged
+      headers
   let familyGlobals = foldl (\environment (family, own) -> Map.insert (inductiveName (familyDeclaration family)) (familyDefinition families family own []) environment) staged (zip headers checked)
       constructorGlobals = foldl insertConstructor familyGlobals (concatMap (zip [0 ..]) checked)
-      insertConstructor environment (index, Constructor {..}) = Map.insert constructorName (entry constructorType (DataConstructor constructorFamily index)) environment
       constructors = concat checked
   recursors <- forM headers \family@Family {familyDeclaration = InductiveDeclaration {..}} -> do
     annotation <- lift (generateRecursor headers constructors family)
@@ -253,12 +301,21 @@ specialiseNested globals peers families@(first : _) = do
     wrap constructor body = foldr (\(_, domain) result -> constructor Implicit domain result) body parameters
     parameterContext = bindTelescope globals K.emptyContext parameters
     rewriteDeclaration family = do
-      constructors <- forM (inductiveConstructors (familyDeclaration family)) \(name, annotation) -> do
-        -- check the original signature before any parameter is specialised:
-        -- an erased or phantom container parameter must not hide ill typing.
-        lift (K.checkType globals K.emptyContext annotation)
-        normal <- lift (lift (N.normalise globals 0 annotation))
-        (name,) <$> rewrite 0 normal
+      let InductiveDeclaration {inductiveName = owner, inductiveConstructors = declared} = familyDeclaration family
+      -- each signature is checked with the earlier constructors known, as
+      -- a path constructor's ends may name them.
+      (_, constructors) <-
+        mapAccumM
+          ( \current (index, (name, annotation)) -> do
+              -- check the original signature before any parameter is specialised:
+              -- an erased or phantom container parameter must not hide ill typing.
+              lift (K.checkType current K.emptyContext annotation)
+              normal <- lift (lift (N.normalise current 0 annotation))
+              rewritten <- rewrite 0 normal
+              pure (Map.insert name (Definition (inductiveUniverses declaration) (inductiveConstraints declaration) annotation (DataConstructor owner index)) current, (name, rewritten))
+          )
+          globals
+          (zip [0 ..] declared)
       pure (familyDeclaration family) {inductiveConstructors = constructors}
     rewrite depth term = case termSpine term of
       (Global name _, _) | Just family <- Map.lookup name peers -> do
@@ -400,10 +457,12 @@ checkRules globals members@((first, firstRecursor) : _) = do
       prefix = take count (fst (termTelescope (definitionType recursor)))
       opaque = opaqueRecursors globals (map snd members)
   context <- bindTelescope opaque K.emptyContext prefix
-  forM_ (zip [parameters ..] members) \(motive, (family, _)) -> do
+  forM_ (zip [parameters ..] members) \(motive, (family, eliminator)) -> do
     info <- lift (inductiveInfo globals family)
     definition <- maybe (K.failure "missing inductive target") pure (Map.lookup family globals)
+    own <- maybe (K.failure "missing inductive recursor") pure (Map.lookup eliminator globals)
     let levels = map LParam [0 .. definitionUniverses definition - 1]
+        recursorLevels = map LParam [0 .. definitionUniverses own - 1]
     unless (length (inductiveConstructorInfo info) == length (inductiveRules info)) (K.failure "missing inductive computation rule")
     forM_ (zip (inductiveConstructorInfo info) (inductiveRules info)) \((constructor, fields), rule) -> do
       fieldContext <-
@@ -428,9 +487,26 @@ checkRules globals members@((first, firstRecursor) : _) = do
             _ -> K.failure "invalid nested target carrier"
         _ -> pure (applyArguments (Global constructor levels) (shared ++ values))
       resultType <- K.inferTerm opaque fieldContext value >>= lift . N.quote opaque depth
-      let indices = drop (inductiveConstructorParameterCount info) (snd (termSpine resultType))
-          expected = applyArguments (localAt depth motive) (indices ++ [(Explicit, value)])
-      K.checkTerm opaque fieldContext rule expected
+      case resultType of
+        -- a path constructor's rule is a path over the motive along it,
+        -- between the recursor at its ends, at each point of an end that
+        -- is a path. the recursor computeth there by the other rules, so
+        -- they must give the methods' ends.
+        Path {} -> do
+          let indicesOf ty = drop (inductiveConstructorParameterCount info) (snd (termSpine ty))
+              prefixAt at = [(if level < parameters then Implicit else Explicit, localAt at level) | level <- [0 .. count - 1]]
+              under term left right = PathApply (shiftTerm 1 term) (Local 0) (shiftTerm 1 left) (shiftTerm 1 right)
+              expected at term = \case
+                Path line left right -> Path (expected (at + 1) (under term left right) line) (lifted at left (substituteTerm IntervalZero line)) (lifted at right (substituteTerm IntervalOne line))
+                ty -> applyArguments (localAt at motive) (indicesOf ty ++ [(Explicit, term)])
+              lifted at term = \case
+                Path line left right -> PathLambda (lifted (at + 1) (under term left right) line)
+                ty -> applyArguments (Global eliminator recursorLevels) (prefixAt at ++ indicesOf ty ++ [(Explicit, term)])
+          K.checkTerm globals fieldContext rule (expected depth value resultType)
+        _ -> do
+          let indices = drop (inductiveConstructorParameterCount info) (snd (termSpine resultType))
+              expected = applyArguments (localAt depth motive) (indices ++ [(Explicit, value)])
+          K.checkTerm opaque fieldContext rule expected
 
 bindTelescope :: Globals -> K.Context -> Telescope -> K.Typing K.Context
 bindTelescope globals = foldM (\current (_, domain) -> K.bind current <$> K.evaluate globals current domain)
@@ -461,7 +537,7 @@ sharedParameters globals left right = do
 checkConstructor :: Globals -> Map.Map SymbolId Family -> Family -> (SymbolId, Term) -> K.Typing Constructor
 checkConstructor globals peers family@Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familySort = targetLevel} (name, annotation) = do
   K.checkType globals K.emptyContext annotation
-  normal <- lift (constructorShape globals (Map.keys peers) inductiveParameters annotation)
+  normal <- lift (constructorShape globals (Map.keys peers) annotation)
   let (binders, result) = termTelescope normal
       (inherited, fields) = splitAt inductiveParameters binders
   unless (length inherited == inductiveParameters) (K.failure "constructor is missing uniform parameters")
@@ -473,7 +549,15 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
       parameters
       inherited
   (fieldContext, classified) <- mapAccumM checkField parameterContext fields
-  resultIndices <- familyApplication globals peers family fieldContext result
+  resultIndices <- case result of
+    -- a path constructor's result is a path in its own family, constant
+    -- along the path; its ends are checked as the recursor's methods take
+    -- them.
+    Path {} -> do
+      let (dimension, innermost) = pathDepth result
+      when (any (< dimension) (freeIndices innermost)) (K.failure "a path constructor's path must stay in its own type")
+      familyApplication globals peers family fieldContext (shiftTerm (negate dimension) innermost)
+    _ -> familyApplication globals peers family fieldContext result
   pure (Constructor name inductiveName normal classified resultIndices)
   where
     checkField context (plicity, domain) = do
@@ -485,12 +569,17 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
         if containsFamilies (Map.keys peers) domain
           then do
             let (inputs, result) = termTelescope domain
+                -- a path field is a path, or a path of paths, in a group
+                -- family, constant along each path.
+                (dimension, innermost) = pathDepth result
             when (any (containsFamilies (Map.keys peers) . snd) inputs) (K.failure "inductive occurrence must be strictly positive")
+            when (dimension > 0 && not (null inputs)) (K.failure "a path field cannot take inputs")
+            when (any (< dimension) (freeIndices innermost)) (K.failure "a path field must stay in its own type")
             inputContext <- bindTelescope globals context inputs
-            peer <- case fst (termSpine result) of
+            peer <- case fst (termSpine innermost) of
               Global name _ | Just member <- Map.lookup name peers -> pure member
               _ -> K.failure "inductive occurrence must be a direct saturated family application"
-            familyApplication globals peers peer inputContext result
+            familyApplication globals peers peer inputContext (shiftTerm (negate dimension) innermost)
             let Family {familyDeclaration = InductiveDeclaration {inductiveName = target}} = peer
             pure (Just target)
           else pure Nothing
@@ -500,16 +589,17 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
 -- a constructor's signature is stored as a declared type is: a field that
 -- nameth no family of the group keepeth its definitions folded, so a field
 -- `valid: at regular_holdeth` is not unfolded into the rational computation
--- it nameth. uniform parameters, the result, and every field that nameth a
--- group family are normalised, since parameter matching and positivity read
+-- it nameth, nor a uniform parameter `s: ℝ quotient ≈` into real
+-- equivalence: parameters are matched by conversion. the result and every
+-- field that nameth a group family are normalised, since positivity readeth
 -- their structure. a folded field hideth no family, for every definition it
 -- nameth was checked before the group.
-constructorShape :: Globals -> [SymbolId] -> Int -> Term -> Either String Term
-constructorShape globals families parameters annotation = do
+constructorShape :: Globals -> [SymbolId] -> Term -> Either String Term
+constructorShape globals families annotation = do
   let normaliser = N.closed globals
   signature <- N.evaluateGlued normaliser [] annotation >>= N.quoteSignatureWith normaliser 0
   let go depth (Pi plicity domain codomain)
-        | depth >= parameters, not (containsFamilies families domain) = Pi plicity domain <$> go (depth + 1) codomain
+        | not (containsFamilies families domain) = Pi plicity domain <$> go (depth + 1) codomain
         | otherwise = Pi plicity <$> N.normalise globals depth domain <*> go (depth + 1) codomain
       go depth result = N.normalise globals depth result
   go 0 signature
@@ -557,19 +647,27 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
           moved <- renameTerm mapping depth domain
           Pi plicity moved <$> go (depth + 1) (mapping ++ [depth]) rest
     motiveType family depth mapping = overIndices family (\_ _ -> Sort . snd <$> motiveOf (inductiveName (familyDeclaration family))) depth mapping
-    methodType depth Constructor {..} = fields depth parameterLevels constructorFields
+    methodType depth Constructor {..} = fields depth parameterLevels [] constructorFields
       where
-        fields current mapping [] = do
-          (motiveLevel, _) <- motiveOf constructorFamily
-          resultIndices <- traverse (moveArgument mapping current) constructorIndices
-          let values = zipWith (\(plicity, _, _) level -> (plicity, localAt current level)) constructorFields (drop parameterCount mapping)
-              inherited = [(Implicit, localAt current level) | level <- parameterLevels]
-              self = applyArguments (Global constructorName levels) (inherited ++ values)
-          pure (applyArguments (localAt current motiveLevel) (resultIndices ++ [(Explicit, self)]))
-        fields current mapping ((plicity, domain, recursive) : remaining) = do
+        -- `hypotheses` giveth the binder level of each recursive field's
+        -- hypothesis, by the field's position in the constructor's type.
+        -- a point constructor's method giveth the motive at the
+        -- constructor; a path constructor's is a path over the motive along
+        -- it, between its ends as the methods take them.
+        fields current mapping hypotheses [] =
+          let self =
+                applyArguments
+                  (Global constructorName levels)
+                  ([(Implicit, localAt current level) | level <- parameterLevels] ++ zipWith (\(plicity, _, _) level -> (plicity, localAt current level)) constructorFields (drop parameterCount mapping))
+           in over current mapping [] hypotheses self (snd (termTelescope constructorType))
+        fields current mapping hypotheses ((plicity, domain, recursive) : remaining) = do
           moved <- renameTerm mapping current domain
           let extended = mapping ++ [current]
           remainder <- case recursive of
+            -- a path field's hypothesis is a path over the motive along it.
+            Just _ | ([], Path {}) <- termTelescope domain -> do
+              hypothesis <- over (current + 1) mapping [] hypotheses (Local 0) domain
+              Pi Explicit hypothesis <$> fields (current + 2) extended (hypotheses ++ [(length mapping, current + 1)]) remaining
             Just family -> do
               -- the hypothesis for a function field `k` is `[inputs, motive (inputs k)]`.
               movedField <- renameTerm mapping (current + 1) domain
@@ -580,9 +678,59 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
               (motiveLevel, _) <- motiveOf family
               let conclusion = applyArguments (localAt (current + 1 + inputCount) motiveLevel) (drop parameterCount familyArguments ++ [(Explicit, applied)])
                   hypothesis = foldr (uncurry Pi) conclusion inputs
-              Pi Explicit hypothesis <$> fields (current + 2) extended remaining
-            Nothing -> fields (current + 1) extended remaining
+                  direct = [(length mapping, current + 1) | null inputs]
+              Pi Explicit hypothesis <$> fields (current + 2) extended (hypotheses ++ direct) remaining
+            Nothing -> fields (current + 1) extended hypotheses remaining
           pure (Pi plicity moved remainder)
+    -- the motive at a value of a group family, or along a path of one, at
+    -- each point, a path over the motive between the path's ends as the
+    -- methods take them. `intervals` holdeth the constructor levels bound
+    -- by the paths passed so far.
+    over current mapping intervals hypotheses term ty = case ty of
+      Path line left right -> do
+        let inner = current + 1
+        applied <- PathApply (shiftTerm 1 term) (Local 0) <$> renameTerm mapping inner left <*> renameTerm mapping inner right
+        Path
+          <$> over inner (mapping ++ [current]) (intervals ++ [length mapping]) hypotheses applied line
+          <*> boundary current mapping intervals hypotheses left
+          <*> boundary current mapping intervals hypotheses right
+      _ -> do
+        family <- case fst (termSpine ty) of
+          Global name _ -> pure name
+          _ -> Left "missing inductive family"
+        (motiveLevel, _) <- motiveOf family
+        resultIndices <- traverse (moveArgument mapping current) (drop parameterCount (snd (termSpine ty)))
+        pure (applyArguments (localAt current motiveLevel) (resultIndices ++ [(Explicit, term)]))
+    -- a path's end, over the parameters and fields, as the recursor taketh
+    -- it: a recursive or path field is its hypothesis, a constructor is its
+    -- method applied to its fields, each recursive one followed by its own
+    -- end so taken, and a path or a path's application is taken at each
+    -- point.
+    boundary current mapping intervals hypotheses term = case term of
+      PathLambda body -> PathLambda <$> boundary (current + 1) (mapping ++ [current]) (intervals ++ [length mapping]) hypotheses body
+      PathApply path at left right ->
+        PathApply
+          <$> boundary current mapping intervals hypotheses path
+          <*> renameTerm mapping current at
+          <*> boundary current mapping intervals hypotheses left
+          <*> boundary current mapping intervals hypotheses right
+      _ -> case termSpine term of
+        (Local index, [])
+          | Just level <- lookup (length mapping - index - 1) hypotheses -> pure (localAt current level)
+          | (length mapping - index - 1) `elem` intervals -> renameTerm mapping current term
+        (Global name _, arguments)
+          | Just methodIndex <- elemIndex name (map constructorNameOf constructors),
+            Constructor {constructorFields = known} <- constructors !! methodIndex,
+            length arguments == parameterCount + length known -> do
+              values <- zipWithM (end current mapping intervals hypotheses) known (drop parameterCount arguments)
+              pure (applyArguments (localAt current (parameterCount + length families + methodIndex)) (concat values))
+        _ -> Left "a path constructor's ends must be built from constructors, recursive fields, and their paths"
+    end current mapping intervals hypotheses (plicity, _, recursive) (_, argument) = do
+      moved <- renameTerm mapping current argument
+      case recursive of
+        Nothing -> pure [(plicity, moved)]
+        Just _ -> (\taken -> [(plicity, moved), (Explicit, taken)]) <$> boundary current mapping intervals hypotheses argument
+    constructorNameOf Constructor {constructorName = name} = name
     indexBinders =
       overIndices target \depth mapping -> do
         (motiveLevel, _) <- motiveOf (inductiveName (familyDeclaration target))
@@ -604,6 +752,11 @@ generateRule families@(firstFamily : _) constructors Constructor {..} = do
         mapping = parameterLevels ++ [prefixCount .. prefixCount + position - 1]
     case recursive of
       Nothing -> pure [(plicity, field)]
+      -- a path field's hypothesis is the recursor at each point of it.
+      Just _ | ([], Path {}) <- termTelescope domain -> do
+        moved <- renameTerm mapping depth domain
+        hypothesis <- lifted depth field moved
+        pure [(plicity, field), (Explicit, hypothesis)]
       Just target -> do
         family <- maybe (Left "missing recursive target") pure (Map.lookup target peers)
         moved <- renameTerm mapping depth domain
@@ -618,6 +771,14 @@ generateRule families@(firstFamily : _) constructors Constructor {..} = do
         pure [(plicity, field), (Explicit, hypothesis)]
   pure (applyArguments (localAt depth (parameterCount + length families + methodIndex)) arguments)
   where
+    lifted current term = \case
+      Path line left right -> PathLambda <$> lifted (current + 1) (PathApply (shiftTerm 1 term) (Local 0) (shiftTerm 1 left) (shiftTerm 1 right)) line
+      ty -> do
+        family <- case fst (termSpine ty) of
+          Global name _ | Just family <- Map.lookup name peers -> pure family
+          _ -> Left "missing recursive target"
+        let common = [(if level < parameterCount then Implicit else Explicit, localAt current level) | level <- [0 .. prefixCount - 1]]
+        pure (applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (common ++ drop parameterCount (snd (termSpine ty)) ++ [(Explicit, term)]))
     first = familyDeclaration firstFamily
     parameterCount = inductiveParameters first
     prefixCount = parameterCount + length families + length constructors
@@ -653,3 +814,13 @@ replaceFamilyUniverses families levels = runIdentity . traverseScoped replace
   where
     replace _ (Global identity _) _ | identity `elem` families = pure (Global identity levels)
     replace _ _ descend = descend
+
+isPathResult :: Term -> Bool
+isPathResult Path {} = True
+isPathResult _ = False
+
+-- how many paths a type nesteth, and the type within them, scoped under
+-- each path's point.
+pathDepth :: Term -> (Int, Term)
+pathDepth (Path line _ _) = let (depth, innermost) = pathDepth line in (depth + 1, innermost)
+pathDepth term = (0, term)

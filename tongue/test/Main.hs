@@ -1,5 +1,7 @@
 module Main where
 
+import GHC.IO.Encoding (setLocaleEncoding, utf8)
+import System.IO (hSetEncoding, hSetNewlineMode, noNewlineTranslation, stderr, stdin, stdout)
 import Test.Class qualified as Class
 import Test.Core qualified as Core
 import Test.CoreInductive qualified as CoreInductive
@@ -21,6 +23,7 @@ import Test.Match qualified as Match
 import Test.Module qualified as Module
 import Test.Name qualified as Name
 import Test.Parse qualified as Parse
+import Test.Path qualified as Path
 import Test.Program qualified as Program
 import Test.Project qualified as Project
 import Test.Recursion qualified as Recursion
@@ -34,7 +37,10 @@ import Test.Validate qualified as Validate
 -- failures. core groups check kernel terms directly; the groups after
 -- them check source declarations through elaboration.
 main :: IO ()
-main =
+main = do
+  -- library sources are utf-8 whatever the locale saith.
+  setLocaleEncoding utf8
+  mapM_ (\handle -> hSetEncoding handle utf8 >> hSetNewlineMode handle noNewlineTranslation) [stdin, stdout, stderr]
   runGroups
     [ ("harness", HarnessTests.group),
       ("layering", Layering.group),
@@ -62,6 +68,7 @@ main =
       ("field", Field.group),
       ("recursion", Recursion.group),
       ("source", Source.group),
+      ("path", Path.group),
       ("diagnostic", Diagnostic.group),
       ("integration", Integration.group)
     ]

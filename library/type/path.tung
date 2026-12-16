@@ -1,24 +1,162 @@
-bring _foreign.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/hath_to_string.tung
-bring effect/file.tung
-bring type/one.tung
-bring type/or.tung
-bring type/string/building.tung
+# paths over the interval `𝕀`. `α path a b`, with `α: [𝕀, *]`, is the type
+# of paths from `a: 0 α` to `b: 1 α`; a path is a function of an interval
+# variable whose ends are definitional, and `i p` is `p` at `i`.
+## a path along a type that standeth still: `α path_constant a b` is
+## `{_ ^ α} path a b`.
+show let path_constant: [α: *, a: α, b: α, *] ≔ {_ ^ α} path a b
 
-## a path kept distinct from arbitrary string at api boundaries.
-show type _path: * { path: [string, _path] }
+## the path that standeth still at `a`.
+show let singal: [@α: *, a: α, α path_constant a a] ≔ {_ ^ a}
 
-bizen: _path hath_to_string {
-  let to_string: [t path:] ≔ t
-}
+## the square of `p` at the meet of two points: at `i` it is the path from
+## `a` to `i p` along `p`, so it standeth still at `a` where `i` is zero and
+## is `p` where `i` is one. the side where `i` is one fireth `p` up from `a`
+## at each point of the composition.
+show let meet
+  : [@α: *, @a: α, @b: α, p: α path_constant a b,
+    {i ^ α path_constant a (i p)} path (a singal) p]
+  ≔ {i ^ {j ^ {k ^ {
+    i = 0 ^ a,
+    j = 0 ^ a,
+    i = 1 ^ {l ^ {
+      k = 0 ^ a,
+      k = 1 ^ l p
+    }} compose 0 j a,
+    j = 1 ^ {l ^ {
+      k = 0 ^ a,
+      k = 1 ^ l p
+    }} compose 0 i a
+  }} compose 0 1 a}}
 
-show let join: [t₀ path: _path, t₁ path: _path, _path] ≔ t₀ · '/' $ · t₁ $ path
+## the square of `p` at the join of two points: at `i` it is the path from
+## `i p` to `b` along `p`, so it is `p` where `i` is zero and standeth still
+## at `b` where `i` is one. it composeth down from one, as `meet` composeth
+## up from zero.
+show let join
+  : [@α: *, @a: α, @b: α, p: α path_constant a b,
+    {i ^ α path_constant (i p) b} path p (b singal)]
+  ≔ {i ^ {j ^ {k ^ {
+    i = 0 ^ {l ^ {
+      k = 0 ^ l p,
+      k = 1 ^ b
+    }} compose 1 j b,
+    j = 0 ^ {l ^ {
+      k = 0 ^ l p,
+      k = 1 ^ b
+    }} compose 1 i b,
+    i = 1 ^ b,
+    j = 1 ^ b
+  }} compose 1 0 b}}
 
-show let read: [t path: _path, (string ∨ string) effect] ≔ t file~read
+## path induction: what holdeth of `a` with the path standing still holdeth
+## of every end with its path, carried along `p` and `p meet`.
+show let induction
+  : [@α: *, @a: α, @b: α, p: α path_constant a b,
+    drive: [c: α, α path_constant a c, *], a drive (a singal), b drive p]
+  ≔ {i ^ (i p) drive (i (p meet))} transport
 
-show let write: [t path: _path, contents: string, (string ∨ 𝟙) effect]
-  ≔ t file~write contents
+## a path read backwards: at `i` it composeth `a` along `p` where `i` is
+## zero and standeth still where `i` is one.
+show let symmetry
+  : [@α: *, @a: α, @b: α, p: α path_constant a b, α path_constant b a]
+  ≔ {i ^ {j ^ {
+    i = 0 ^ j p,
+    i = 1 ^ a
+  }} compose 0 1 a}
 
-show let append: [t path: _path, contents: string, (string ∨ 𝟙) effect]
-  ≔ t file~append contents
+## a path read backwards twice is the path, by a square that standeth still
+## where the composition's own side would.
+show let symmetry_symmetry
+  : [@α: *, @a: α, @b: α, p: α path_constant a b,
+    (α path_constant a b) path_constant ((p symmetry) symmetry) p]
+  ≔ p induction {
+    c, q ^ (α path_constant a c) path_constant ((q symmetry) symmetry) q
+  } {k ^ {i ^ {j ^ {
+    i = 0 ^ {m ^ {
+      j = 0 ^ a,
+      j = 1 ^ a,
+      k = 1 ^ a
+    }} compose 0 1 a,
+    i = 1 ^ a,
+    k = 1 ^ a
+  }} compose 0 1 a}}
+
+## a function keepeth paths: the image of a path.
+show let leibnitz
+  : [@α: *, @β: *, @a: α, @b: α, f: [α, β], p: α path_constant a b,
+    β path_constant (a f) (b f)]
+  ≔ {i ^ (i p) f}
+
+## function extensionality: functions with a path between their values at
+## every input have a path between them, also when the result type dependeth
+## on the input.
+show let extend
+  : [@α: *, @β: [α, *], @f: [a: α, a β], @g: [a: α, a β],
+    h: [a: α, (a β) path_constant (a f) (a g)], [a: α, a β] path_constant f g]
+  ≔ {i ^ {a ^ i (a h)}}
+
+## function extensionality for implicit inputs, as `extend` is for explicit
+## ones.
+show let extend_implicit
+  : [@α: *, @β: [α, *], @f: [@a: α, a β], @g: [@a: α, a β],
+    h: [@a: α, (a β) path_constant (f @a) (g @a)],
+    [@a: α, a β] path_constant f g]
+  ≔ {i ^ {@a ^ i (h @a)}}
+
+## the path over `p` from a value to its transport along `p`.
+show let transport_fill
+  : [@α: *, @β: *, p: * path_constant α β, a: α, p path a (p transport a)]
+  ≔ {i ^ p coerce 0 i a}
+
+## paths join end to end: the composition of `p` with `q` above it.
+show let transit
+  : [@α: *, @a: α, @b: α, @c: α, p: α path_constant a b, q: α path_constant b c,
+    α path_constant a c]
+  ≔ {i ^ {j ^ {
+    i = 0 ^ a,
+    i = 1 ^ j q
+  }} compose 0 1 (i p)}
+
+## a path that standeth still, joined before `q`, is `q`.
+show let singal_transit
+  : [@α: *, @a: α, @b: α, q: α path_constant a b,
+    (α path_constant a b) path_constant ((a singal) transit q) q]
+  ≔ {k ^ {i ^ {j ^ {
+    i = 0 ^ a,
+    i = 1 ^ j q,
+    k = 1 ^ j (i (q meet))
+  }} compose 0 1 a}}
+
+## a path that standeth still, joined after `p`, is `p`.
+show let transit_singal
+  : [@α: *, @a: α, @b: α, p: α path_constant a b,
+    (α path_constant a b) path_constant (p transit (b singal)) p]
+  ≔ {k ^ {i ^ {j ^ {
+    i = 0 ^ a,
+    i = 1 ^ b,
+    k = 1 ^ i p
+  }} compose 0 1 (i p)}}
+
+## joining paths is associative, by induction on the last path.
+show let transit_transit
+  : [@α: *, @a: α, @b: α, @c: α, @d: α, p: α path_constant a b,
+    q: α path_constant b c, r: α path_constant c d,
+    (α path_constant a d) path_constant ((p transit q) transit r)
+      (p transit (q transit r))]
+  ≔ r induction {
+    e, s ^
+      (α path_constant a e) path_constant ((p transit q) transit s)
+        (p transit (q transit s))
+  }
+    (((p transit q) transit_singal) transit
+      (((p transit) leibnitz (q transit_singal)) symmetry))
+
+## the square that `transit` filleth: its sides are `p` and `p transit q`,
+## and its ends `a` standing still and `q`.
+show let transit_square
+  : [@α: *, @a: α, @b: α, @c: α, p: α path_constant a b, q: α path_constant b c,
+    {i ^ α path_constant (i p) (i (p transit q))} path (a singal) q]
+  ≔ {i ^ {k ^ {j ^ {
+    i = 0 ^ a,
+    i = 1 ^ j q
+  }} compose 0 k (i p)}}

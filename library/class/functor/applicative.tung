@@ -10,7 +10,7 @@ show class applicative: [φ: [*, *], @: φ functor, *] {
   let apply: [@α: *, @β: *, α φ, [α, β] φ, β φ]
 
   let apply_identity_pure: [@α: *, a: α φ,
-    (a apply ((identity @→ @α) pure)) = a]
+    (a apply ((identity @→ @_ @α) pure)) = a]
 
   let pure_apply_pure: [@α: *, @β: *, a: α, f: [α, β],
     ((a pure) apply (f pure)) = ((a f) pure)]

@@ -28,6 +28,8 @@ module Tung.Core
     universeNormalise,
     universeSatisfiable,
     universeEntails,
+    universeConflict,
+    universeLeast,
   )
 where
 

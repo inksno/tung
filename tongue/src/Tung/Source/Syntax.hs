@@ -35,10 +35,12 @@ module Tung.Source.Syntax
     declaredNames,
     repeatedNames,
     freeNames,
+    levelNames,
     sketch,
   )
 where
 
+import Data.Containers.ListUtils (nubOrd)
 import Data.List (intercalate)
 import Data.Maybe (fromMaybe)
 import Data.Set qualified as Set
@@ -157,6 +159,7 @@ data Binder = Binder
   }
   deriving stock (Eq, Show)
 
+-- `a` or `@a`; `@_` leaveth an implicit input to inference or search.
 data Argument = Argument
   { argumentPlicity :: Plicity,
     argumentExpression :: Expression
@@ -270,20 +273,43 @@ subexpressions = \case
       _ -> []
 
 -- names an expression useth but doth not bind. in a pattern, a name is a use
--- only when the supplied predicate recogniseth a constructor; any other name bindeth.
+-- only when the supplied predicate recogniseth a constructor; any other name
+-- bindeth. in a `compose`, `fill`, `glue`, or `englue` system, a face's
+-- equation useth its interval values and bindeth nothing.
 freeNames :: (String -> Bool) -> Set.Set String -> Expression -> Set.Set String
 freeNames isConstructor = go
   where
     go bound = \case
+      -- a written level nameth no value.
+      Application Universe _ -> Set.empty
       Name name -> if name `Set.member` bound then Set.empty else Set.singleton name
       Induce name -> if name `Set.member` bound then Set.empty else Set.singleton name
       Product parameters result -> binders bound [(parameterName, [parameterType]) | Parameter {parameterName, parameterType} <- parameters] result
       Lambda lambdaBinders body ->
         binders bound [(binderName, maybe [] pure binderAnnotation) | Binder {binderName, binderAnnotation} <- lambdaBinders] body
+      Application (Name name) (Argument Explicit (Lambda [Binder {binderPlicity = Explicit, binderName, binderAnnotation}] (Cases rows)) : arguments)
+        | name == "compose",
+          name `Set.notMember` bound ->
+            let inner = maybe bound (`Set.insert` bound) binderName
+             in Set.insert name
+                  $ Set.unions
+                  $ maybe [] (pure . go bound) binderAnnotation
+                    ++ map (systemRow inner) rows
+                    ++ [go bound argumentExpression | Argument {argumentExpression} <- arguments]
+      Application (Name name) (Argument Explicit (Cases rows) : arguments)
+        | name `elem` ["glue", "englue"],
+          name `Set.notMember` bound ->
+            Set.insert name . Set.unions $ map (systemRow bound) rows ++ [go bound argumentExpression | Argument {argumentExpression} <- arguments]
       Block declarations result -> locals bound declarations result
       Cases rows -> Set.unions (map (row bound) rows)
       Match scrutinees rows -> Set.unions (map (go bound) scrutinees ++ map (row bound) rows)
       expression -> Set.unions (map (go bound) (subexpressions expression))
+    systemRow inner Row {rowPatterns, rowBody} =
+      Set.unions (go inner rowBody : map (face inner) rowPatterns)
+    face inner = \case
+      Application (Name "=") [Argument Explicit left, Argument Explicit right]
+        | "=" `Set.notMember` inner -> Set.union (go inner left) (go inner right)
+      expression -> go inner expression
     binders bound [] result = go bound result
     -- every annotation and local right-hand side seeth only earlier binders.
     binders bound ((name, annotations) : rest) result =
@@ -302,6 +328,19 @@ freeNames isConstructor = go
         | otherwise -> (Set.empty, Set.singleton name)
       Application function arguments -> foldMap patternNames (function : map argumentExpression arguments)
       _ -> (Set.empty, Set.empty)
+
+-- the level names written after `* @`, in order of first occurrence. the
+-- function of `u + 1` or `u ⊔ v` is an operator, not a level name.
+levelNames :: Expression -> [String]
+levelNames = nubOrd . go
+  where
+    go = \case
+      Application Universe arguments -> concatMap (atoms . argumentExpression) arguments
+      expression -> concatMap go (subexpressions expression)
+    atoms = \case
+      Name name -> [name]
+      Application _ arguments -> concatMap (atoms . argumentExpression) arguments
+      _ -> []
 
 -- a fully parenthesised, location-free rendering for tests: an application
 -- printeth its function first, as `(f a @t b)`.
@@ -323,7 +362,7 @@ sketch = \case
   Induce name -> "unbuild " ++ name
   Inferred -> "?"
   where
-    parameter Parameter {..} = (if parameterPlicity == Implicit then "@" else "") ++ maybe "" (++ ": ") parameterName ++ sketch parameterType
+    parameter Parameter {..} = (if parameterPlicity == Implicit then "@" else "") ++ maybe (if parameterPlicity == Implicit then ": " else "") (++ ": ") parameterName ++ sketch parameterType
     binder Binder {..} = (if binderPlicity == Implicit then "@" else "") ++ fromMaybe "_" binderName ++ maybe "" ((": " ++) . sketch) binderAnnotation
     argument Argument {..} = (if argumentPlicity == Implicit then "@" else "") ++ sketch argumentExpression
     row Row {..} = intercalate ", " (map sketch rowPatterns) ++ " ^ " ++ sketch rowBody

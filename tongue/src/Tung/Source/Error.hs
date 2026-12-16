@@ -23,7 +23,8 @@ data CompileFailure = CompileFailure
   { failureKind :: FailureKind,
     failurePath :: Maybe String,
     failureSpan :: Maybe Token.SourceSpan,
-    failureText :: String
+    failureText :: String,
+    failureRelated :: [(Token.SourceSpan, String)]
   }
   deriving stock (Eq, Show)
 
@@ -31,13 +32,13 @@ data FailureKind = ParseFailure | CheckFailure
   deriving stock (Eq, Show)
 
 fromString :: Either String a -> Either Token.SourceFailure a
-fromString = first (Token.SourceFailure Nothing)
+fromString = first (Token.sourceFailure Nothing)
 
 toString :: Either Token.SourceFailure a -> Either String a
 toString = first Token.failureMessage
 
 failure :: String -> Either Token.SourceFailure a
-failure = Left . Token.SourceFailure Nothing
+failure = Left . Token.sourceFailure Nothing
 
 inContext :: String -> Either Token.SourceFailure a -> Either Token.SourceFailure a
 inContext prefix = first (\failure -> failure {Token.failureMessage = prefix ++ Token.failureMessage failure})
@@ -48,4 +49,4 @@ atSpan :: Token.SourceSpan -> Either Token.SourceFailure a -> Either Token.Sourc
 atSpan span = first (\failure -> failure {Token.failureSpan = Token.failureSpan failure <|> Just span})
 
 compilationFailure :: FailureKind -> Either Token.SourceFailure a -> Either CompileFailure a
-compilationFailure kind = first (\Token.SourceFailure {..} -> CompileFailure kind Nothing failureSpan failureMessage)
+compilationFailure kind = first (\Token.SourceFailure {..} -> CompileFailure kind Nothing failureSpan failureMessage failureRelated)

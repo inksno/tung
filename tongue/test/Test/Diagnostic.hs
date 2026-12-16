@@ -16,7 +16,7 @@ diagnose :: String -> Map.Map String String -> Maybe Diagnostic
 diagnose source imports = either (Just . failureDiagnostic source imports) (const Nothing) (compileProjectDetailed Map.empty RootModule source imports)
 
 group :: IO [Test]
-group = pure (tokenCases ++ diagnosticCases ++ importedCases ++ importFailureCases ++ acceptedCases ++ unlocatedCases ++ encodedCases ++ [literalFailure, renderedFile])
+group = pure (tokenCases ++ diagnosticCases ++ importedCases ++ importFailureCases ++ acceptedCases ++ unlocatedCases ++ encodedCases ++ [literalFailure, universeFailure, renderedFile])
 
 tokenCases :: [Test]
 tokenCases =
@@ -38,6 +38,7 @@ diagnosticCases =
         ("term after type alias", "let count:* ≔ ℤ let value:string ≔ ℤ", TypeDiagnostic, SourceSpan 35 36),
         ("term after data declaration", "type item: * { value: item } let other:string ≔ value", TypeDiagnostic, SourceSpan 48 53),
         ("unicode source offset", "let 😀 ≔ 1 let value:string ≔ 😀", TypeDiagnostic, SourceSpan 30 32),
+        ("written universe level", "let u: *1 ≔ *", ParseDiagnostic, SourceSpan 7 9),
         ("lexer eof position", "\n  'unterminated", ParseDiagnostic, SourceSpan 16 16),
         ("lexer unicode eof position", "'😀", ParseDiagnostic, SourceSpan 3 3),
         ("parser retaineth the later failure position", "let value ≔ 1 let other ≔ )", ParseDiagnostic, SourceSpan 26 27),
@@ -94,19 +95,28 @@ literalFailure :: Test
 literalFailure =
   expectEq
     "diagnostic string cannot be mistaken for an encoded location"
-    (Left (CompileFailure CheckFailure Nothing (Just (SourceSpan 4 7)) "in let 'bad': unknown host key '\31\&bad offsets\31\&'"))
+    (Left (CompileFailure CheckFailure Nothing (Just (SourceSpan 4 7)) "in let 'bad': unknown host key '\31\&bad offsets\31\&'" []))
     (compileProjectDetailed Map.empty RootModule "let bad:ℤ ≔ '\\31;bad offsets\\31;' foreign" Map.empty)
+
+-- a universe that would contain itself nameth the written `*` it came from,
+-- by line and column.
+universeFailure :: Test
+universeFailure =
+  expectEq
+    "an inconsistent universe nameth its written universe"
+    (Just "type error: in let 'bad': inconsistent universe constraints: a universe would contain itself through these universes:\n  2:20: `*`")
+    (diagnosticMessage <$> diagnose "\nlet bad ≔ (let U ≔ * yield U {α: U ^ α})" Map.empty)
 
 unlocatedCases :: [Test]
 unlocatedCases =
   [ expectEq
       "an unlocated failure's message cannot supply its span"
       (Diagnostic TypeDiagnostic Nothing (SourceSpan 0 1) "type error: unknown name 'value' at source:9:4:")
-      (failureDiagnostic "\n  let value ≔ 1" Map.empty (CompileFailure CheckFailure Nothing Nothing "unknown name 'value' at source:9:4:")),
+      (failureDiagnostic "\n  let value ≔ 1" Map.empty (CompileFailure CheckFailure Nothing Nothing "unknown name 'value' at source:9:4:" [])),
     expectEq
       "an unlocated imported failure useth its empty owning source"
       (Diagnostic ParseDiagnostic (Just "dep.tung") (SourceSpan 0 0) "parse error: source:9:4: invalid input")
-      (failureDiagnostic "bring dep.tung" (Map.singleton "dep.tung" "") (CompileFailure ParseFailure (Just "dep.tung") Nothing "source:9:4: invalid input"))
+      (failureDiagnostic "bring dep.tung" (Map.singleton "dep.tung" "") (CompileFailure ParseFailure (Just "dep.tung") Nothing "source:9:4: invalid input" []))
   ]
 
 encodedCases :: [Test]

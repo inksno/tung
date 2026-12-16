@@ -12,10 +12,11 @@ module Tung.Primitive
     literalTypeNames,
     primitiveTypeNames,
     opaqueTypeFamilyNames,
+    builtInTypeNames,
+    builtInFunctionNames,
+    syntaxBuiltInNames,
     hostTypeId,
     onlyConstructorId,
-    yeaConstructorId,
-    nayConstructorId,
     emptyConstructorId,
     consConstructorId,
     noneConstructorId,
@@ -34,6 +35,9 @@ module Tung.Primitive
     modelSource,
     naturalZeroId,
     naturalSuccessorId,
+    equivalenceId,
+    equivalenceConstructorId,
+    coerceEquivalenceId,
     integerPositiveId,
     integerNegativeId,
     listName,
@@ -139,6 +143,19 @@ literalTypeNames = ["ℕ", "ℤ", "float", "unicode", "string"]
 primitiveTypeNames :: [String]
 primitiveTypeNames = literalTypeNames ++ opaqueTypeFamilyNames
 
+-- built-in spellings known to source checking and the editor: primitive types,
+-- the interval, path, equivalence, and glue types, and cubical operations.
+builtInTypeNames :: [String]
+builtInTypeNames = primitiveTypeNames ++ ["𝕀", "path", "≃", "glue"]
+
+builtInFunctionNames :: [String]
+builtInFunctionNames = ["coerce", "transport", "compose", "equivalent", "coerce_≃", "englue", "unglue"]
+
+-- built-ins that have no global definition, as `𝕀` liveth in no universe
+-- and `compose`, `fill`, `glue`, and `englue` take face systems.
+syntaxBuiltInNames :: [String]
+syntaxBuiltInNames = ["𝕀", "compose", "glue", "englue", "unglue"]
+
 hostTypeId :: String -> Maybe SymbolId
 hostTypeId name = dataTypeId <$> find matches hostData
   where
@@ -146,6 +163,14 @@ hostTypeId name = dataTypeId <$> find matches hostData
 
 -- `ℕ` is primitive but structural: `0` and `n next` are its
 -- constructors, and a literal is a compact chain of them.
+-- `≃` and its one constructor, whose fields are a function and the
+-- contractible fibres that glue types compute with.
+equivalenceId, equivalenceConstructorId, coerceEquivalenceId :: SymbolId
+equivalenceId = SymbolId PrimitiveModule "≃"
+equivalenceConstructorId = SymbolId PrimitiveModule "equivalent"
+-- coercion along a line between two points, as an equivalence.
+coerceEquivalenceId = SymbolId PrimitiveModule "coerce_≃"
+
 naturalZeroId, naturalSuccessorId :: SymbolId
 naturalZeroId = SymbolId PrimitiveModule "0"
 naturalSuccessorId = SymbolId PrimitiveModule "next"
@@ -369,7 +394,7 @@ pureBindings =
       UnaryBinding "flip_integer" integer integer negate,
       BinaryBinding "subtract_natural" natural natural natural \a b -> if b > a then 0 else a - b,
       BinaryBinding "multiply_integer" integer integer integer (*),
-      BinaryBinding "divide_leftover_integer" integer integer (optionCodec (pairCodec integer integer)) \a b -> if b == 0 then Nothing else Just (euclidean a b),
+      BinaryBinding "divide_leftover_integer" integer integer (pairCodec integer integer) \a b -> if b == 0 then (0, a) else euclidean a b,
       BinaryBinding "add_float" float float float (+),
       BinaryBinding "subtract_float" float float float (-),
       BinaryBinding "multiply_float" float float float (*),
@@ -401,7 +426,7 @@ pureBindings =
       BinaryBinding "at_most_natural" natural natural truth (<=),
       BinaryBinding "add_natural" natural natural natural (+),
       BinaryBinding "multiply_natural" natural natural natural (*),
-      BinaryBinding "divide_leftover_natural" natural natural (optionCodec (pairCodec natural natural)) \a b -> if b == 0 then Nothing else Just (a `div` b, a `mod` b),
+      BinaryBinding "divide_leftover_natural" natural natural (pairCodec natural natural) \a b -> if b == 0 then (0, a) else (a `div` b, a `mod` b),
       UnaryBinding "natural_to_string" natural text show
     ]
   where

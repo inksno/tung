@@ -1,12 +1,12 @@
 # tung
 
-tung is a functional programming with
+tung is a functional programming language with
 
 - infix notation,
 - lazy evaluation,
-- inductive type family
-- inductive types, and
-- predicative intensional dependent types.
+- inductive types and type families, and
+- predicative dependent types with cubical paths, as
+  [the design](tongue/dependent.md#logical-boundary) saith.
 
 ## install
 
@@ -24,7 +24,7 @@ set `PREFIX` or `BIN_DIR` to choose another place.
 | -------------------------------------- | ---------------------------------------------- |
 | `tung file.tung [arguments...]`        | runneth `main` with the arguments              |
 | `tung --check file.tung`               | checketh a module, or a program and its `main` |
-| `tung --check --no-sorry file.tung`    | also faileth when a proof assumeth `sorry`     |
+| `tung --no-sorry --check file.tung`    | also faileth when a proof assumeth `sorry`     |
 | `tung --name name file.tung`           | printeth a name's type and its assumptions     |
 | `tung --tidy file.tung [more.tung...]` | tidieth files in place                         |
 

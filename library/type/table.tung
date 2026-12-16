@@ -52,6 +52,17 @@ bizen: [@α: *, (α table) functor] {
         list reflect {
           first, _, proof ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz proof }
         } entries)
+
+  let map_map: [@β:, @γ:, @δ:, entries from_list:, f:, g:]
+    ≔ from_list leibnitz
+      ({
+        l: (α ∧ β) list ^ <{functor~map, l, _ functor~map f, _ functor~map g} =
+          (l functor~map (_ functor~map (f ▷ g)))
+      } unbuild list reflect {
+        first, _, proof ^ match first {
+          a ⸴ b ^ ((a ⸴ (b f $ g)) ‥) leibnitz proof
+        }
+      } entries)
 }
 
 bizen: [@α: *, (α table) hath_sift] {

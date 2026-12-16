@@ -1,0 +1,53 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/isomorphism.tung
+bring class/algebra/partial/semigroupoid.tung
+bring class/functor.tung
+bring combinator.tung
+bring is.tung
+
+## `α (φ ⨾ χ)` wrappeth `(α φ) χ`: the functor `φ`, then `χ`, in the order
+## they apply. a wrap keepeth instance search on a type maker of its own; a
+## definition `{α ^ (α φ) χ}` would match every type function, so a search
+## that faileth would try it without end.
+show type ⨾: [φ: [*, *], χ: [*, *], α: *, *] { wrap: [(α φ) χ, α (φ ⨾ χ)] }
+
+## the value a composite wrappeth.
+show let unwrap: [@φ: [*, *], @χ: [*, *], @α: *, a wrap: α (φ ⨾ χ), (α φ) χ] ≔ a
+
+## wrapping is an isomorphism of types.
+show let wrap_≅: [@φ: [*, *], @χ: [*, *], @α: *, ((α φ) χ) ≅ (α (φ ⨾ χ)) @→]
+  ≔ wrap isomorphism_of unwrap reflect
+    ({c: α (φ ⨾ χ) ^ match c { _ wrap ^ reflect }} extend)
+
+## `φ`'s map, named apart from the composite's.
+let lemma_map: [@φ: [*, *], @: φ functor, @α: *, @β: *, a: α φ, f: [α, β], β φ]
+  ≔ a map f
+
+let lemma_map_identity
+  : [@φ: [*, *], @: φ functor, @α: *, a: α φ, (a map identity) = a]
+  ≔ a map_identity
+
+let lemma_map_map
+  : [@φ: [*, *], @: φ functor, @α: *, @β: *, @γ: *, a: α φ, f: [α, β],
+    g: [β, γ], ((a map f) map g) = (a map (f ▷ g))]
+  ≔ a map_map f g
+
+## a functor after a functor is a functor: it mappeth inside both.
+bizen: [@φ: [*, *], @: φ functor, @χ: [*, *], @: χ functor, (φ ⨾ χ) functor] {
+  let map: [@α: *, @β: *, a wrap:, f:]
+    ≔ (a (lemma_map @χ) {b: α φ ^ b (lemma_map @φ) f}) wrap
+
+  let map_identity: [@α: *, a wrap:]
+    ≔ wrap leibnitz
+      (({h: [α φ, α φ] ^ a (lemma_map @χ) h} leibnitz
+        ({b: α φ ^ b (lemma_map_identity @φ)} extend)) transit
+        (a (lemma_map_identity @χ)))
+
+  let map_map: [@α: *, @β: *, @γ: *, a wrap:, f:, g:]
+    ≔ wrap leibnitz
+      ((a (lemma_map_map @χ) {b: α φ ^ b (lemma_map @φ) f} {
+        b: β φ ^ b (lemma_map @φ) g
+      }) transit
+        ({h: [α φ, γ φ] ^ a (lemma_map @χ) h} leibnitz
+          ({b: α φ ^ b (lemma_map_map @φ) f g} extend)))
+}

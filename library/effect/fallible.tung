@@ -155,6 +155,8 @@ bizen: [@ε: *, (ε fallible) functor] {
   let map ≔ map
 
   let map_identity ≔ map_identity
+
+  let map_map ≔ map_map
 }
 
 bizen: [@ε: *, (ε fallible) applicative] {

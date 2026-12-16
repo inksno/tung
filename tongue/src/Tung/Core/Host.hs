@@ -31,14 +31,14 @@ import Tung.Core.Literal (hostTypeSymbol, literalTypeNames)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol)
-import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, modelSource, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
+import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), coerceEquivalenceId, equivalenceConstructorId, equivalenceId, findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, modelSource, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
 
 -- primitive types and `sorry` precede every module. host value types live in
 -- the base universe, so literals carry no levels. `sorry` inhabiteth every type;
 -- it is the one reported assumption, and running it faileth.
 primitiveDefinitions :: Globals
 primitiveDefinitions =
-  Map.union numberDefinitions . Map.fromList $
+  Map.union (Map.unions [numberDefinitions, pathDefinitions, equivalenceDefinitions]) . Map.fromList $
     [(SymbolId PrimitiveModule name, Definition 0 [] (Sort LZero) (Host name Nothing)) | name <- literalTypeNames, name `notElem` ["ℕ", "ℤ"]]
       ++ [(SymbolId PrimitiveModule name, Definition 1 [] (Pi Explicit (Sort (LParam 0)) (Sort (LParam 0))) (Host name Nothing)) | name <- opaqueTypeFamilyNames]
       ++ [ (sorrySymbol, Definition 1 [] (Pi Implicit (Sort (LParam 0)) (Local 0)) (Host "sorry" Nothing)),
@@ -66,9 +66,125 @@ numberDefinitions = family integer [(integerPositiveId, fromNatural), (integerNe
         Right (K.Environment extended) -> extended
         Left message -> error ("invalid primitive " ++ symbolName name ++ ": " ++ message)
 
-sorrySymbol, literalCaseSymbol :: SymbolId
+sorrySymbol, literalCaseSymbol, pathSymbol, transportSymbol, coerceSymbol :: SymbolId
 sorrySymbol = SymbolId PrimitiveModule "sorry"
 literalCaseSymbol = SymbolId PrimitiveModule "literal_case"
+pathSymbol = SymbolId PrimitiveModule "path"
+transportSymbol = SymbolId PrimitiveModule "transport"
+coerceSymbol = SymbolId PrimitiveModule "coerce"
+
+-- `path: [α: [𝕀, *], 0 α, 1 α, *]` nameth the kernel's dependent path
+-- type, `coerce: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α, s α]` its coercion, and
+-- `transport: [α: [𝕀, *], 0 α, 1 α]` coercion from zero to one, so each is
+-- written as any other application. they are ordinary checked definitions,
+-- not trusted constants.
+pathDefinitions :: Globals
+pathDefinitions = case foldM define K.emptyEnvironment [(pathSymbol, pathBody, pathType), (transportSymbol, transportBody, transportType), (coerceSymbol, coerceBody, coerceType)] of
+  Right (K.Environment defined) -> defined
+  Left message -> error ("invalid cubical primitive: " ++ message)
+  where
+    define environment (name, body, ty) = K.defineInferred environment name (K.Inferred 1 [] body ty)
+    family = Pi Explicit Interval (Sort (LParam 0))
+    at index point = Apply Explicit (Local index) point
+    pathType = Pi Explicit family (Pi Explicit (at 0 IntervalZero) (Pi Explicit (at 1 IntervalOne) (Sort (LParam 0))))
+    pathBody = Lambda Explicit family (Lambda Explicit (at 0 IntervalZero) (Lambda Explicit (at 1 IntervalOne) (Path (at 3 (Local 0)) (Local 1) (Local 0))))
+    transportType = Pi Explicit family (Pi Explicit (at 0 IntervalZero) (at 1 IntervalOne))
+    transportBody = Lambda Explicit family (Lambda Explicit (at 0 IntervalZero) (Coerce (at 2 (Local 0)) IntervalZero IntervalOne (Local 0)))
+    coerceType = Pi Explicit family (Pi Explicit Interval (Pi Explicit Interval (Pi Explicit (at 2 (Local 1)) (at 3 (Local 1)))))
+    coerceBody = Lambda Explicit family (Lambda Explicit Interval (Lambda Explicit Interval (Lambda Explicit (at 2 (Local 1)) (Coerce (at 4 (Local 0)) (Local 2) (Local 1) (Local 0)))))
+
+-- `α ≃ β` is an equivalence as glue types compute with it: a function with
+-- contractible fibres, each fibre over `b` a point `a` with a path from `b`
+-- to `a f`. its one constructor `equivalent` taketh the function, the
+-- centre of each fibre, the centre's path, and the contraction of every
+-- fibre to the centre, as a path of points and the square of their paths:
+--
+-- > function: [α, β], center: [β, α],
+-- > center_path: [b: β, {_ ^ β} path b ((b center) function)],
+-- > contract: [b: β, a: α, p: {_ ^ β} path b (a function), {_ ^ α} path (b center) a],
+-- > contract_path: [b: β, a: α, p: {_ ^ β} path b (a function),
+-- >   {i ^ {_ ^ β} path b ((i (b contract a p)) function)} path (b center_path) p]
+equivalenceDefinitions :: Globals
+equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >>= \environment -> K.defineInferred environment coerceEquivalenceId coerceEquivalence of
+  Right (K.Environment defined) -> defined
+  Left message -> error ("invalid primitive ≃: " ++ message)
+  where
+    -- each side hath its own universe, so an equivalence may join a type
+    -- with one a universe higher, as univalence's doth.
+    first = Sort (LParam 0)
+    second = Sort (LParam 1)
+    declaration = I.InductiveDeclaration equivalenceId (inductionSymbol equivalenceId) 2 2 [] (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1))))) [(equivalenceConstructorId, constructor)]
+    apply function argument = Apply Explicit function argument
+    function = Pi Explicit (Local 1) (Local 1)
+    center = Pi Explicit (Local 1) (Local 3)
+    centerPath = Pi Explicit (Local 2) (Path (Local 4) (Local 0) (apply (Local 2) (apply (Local 1) (Local 0))))
+    contract = Pi Explicit (Local 3) (Pi Explicit (Local 5) (Pi Explicit (Path (Local 6) (Local 1) (apply (Local 4) (Local 0))) (Path (Local 8) (apply (Local 4) (Local 2)) (Local 1))))
+    contractPath =
+      Pi Explicit (Local 4) . Pi Explicit (Local 6) . Pi Explicit (Path (Local 7) (Local 1) (apply (Local 5) (Local 0))) $
+        Path
+          (Path (Local 9) (Local 3) (apply (Local 7) (PathApply (apply (apply (apply (Local 4) (Local 3)) (Local 2)) (Local 1)) (Local 0) (apply (Local 6) (Local 3)) (Local 2))))
+          (apply (Local 4) (Local 2))
+          (Local 0)
+    result = apply (apply (Global equivalenceId [LParam 0, LParam 1]) (Local 6)) (Local 5)
+    constructor = Pi Implicit first . Pi Implicit second . Pi Explicit function . Pi Explicit center . Pi Explicit centerPath . Pi Explicit contract . Pi Explicit contractPath $ result
+
+-- `coerce_≃: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α ≃ s α]` is coercion from `r` to
+-- `s` as an equivalence, after ABCFHL: its function is the coercion, and each
+-- later field is the identity equivalence's, coerced from `r` to `s` along
+-- the line of that field's type for coercion to each point. coercion from a
+-- point to itself is the identity, so at `r` each line is the identity
+-- equivalence's field type. it is an ordinary checked definition, which
+-- composition in a universe glueth by.
+coerceEquivalence :: K.Inferred
+coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
+  where
+    level = LParam 0
+    signature = pi line \α -> pi interval \r -> pi interval \s -> equivalence (α `at` r) (α `at` s)
+    body = lam line \α -> lam interval \r -> lam interval \s ->
+      let ty = (α `at`)
+          start = ty r
+          -- each field for coercion to `j`.
+          function j = lam start \x -> coerce ty r j x
+          center j = coerce (\k -> pi (ty k) \_ -> start) r j (lam start id)
+          centerPath j =
+            coerce (\k -> pi (ty k) \b -> path (const (ty k)) b (function k `apply` (center k `apply` b))) r j $
+              lam start \b -> pathLam (const b)
+          contractType k b a = pi (path (const (ty k)) b (function k `apply` a)) \_ -> path (const start) (center k `apply` b) a
+          contract j = coerce (\k -> pi (ty k) \b -> pi start \a -> contractType k b a) r j (lam start \b -> lam start \a -> lam (path (const start) b a) id)
+          contractPath j =
+            coerce
+              ( \k -> pi (ty k) \b -> pi start \a -> pi (path (const (ty k)) b (function k `apply` a)) \p ->
+                  path (\i -> path (const (ty k)) b (function k `apply` pathApply (contract k `apply` b `apply` a `apply` p) i (center k `apply` b) a)) (centerPath k `apply` b) p
+              )
+              r
+              j
+              (lam start \b -> lam start \a -> lam (path (const start) b a) \p -> meet start b a p)
+       in foldl apply (const (Global equivalenceConstructorId [level, level]) `implicit` start `implicit` ty s) (map ($ s) [function, center, centerPath, contract, contractPath])
+    -- terms built by levels: a builder taketh the depth it standeth at.
+    var bound depth = Local (depth - bound - 1)
+    binder former domain scope depth = former (domain depth) (scope (var depth) (depth + 1))
+    scoped scope depth = scope (var depth) (depth + 1)
+    lam = binder (Lambda Explicit)
+    pi = binder (Pi Explicit)
+    line = pi interval \_ -> const (Sort level)
+    interval = const Interval
+    at function point depth = Apply Explicit (function depth) (point depth)
+    apply = at
+    implicit function argument depth = Apply Implicit (function depth) (argument depth)
+    equivalence first second depth = Apply Explicit (Apply Explicit (Global equivalenceId [level, level]) (first depth)) (second depth)
+    path family left right depth = Path (scoped family depth) (left depth) (right depth)
+    pathLam scope depth = PathLambda (scoped scope depth)
+    pathApply p point left right depth = PathApply (p depth) (point depth) (left depth) (right depth)
+    coerce family from to value depth = Coerce (scoped family depth) (from depth) (to depth) (value depth)
+    compose ty from to cases base depth = Compose (ty depth) (from depth) (to depth) [([(left depth, right depth) | (left, right) <- face], scoped side depth) | (face, side) <- cases] (base depth)
+    zero = const IntervalZero
+    one = const IntervalOne
+    -- the square of `p` at the meet of two points, as `type/path.tung`'s
+    -- `meet` buildeth it: standing at `b` where either point is zero, and
+    -- filling `p` up to the other where one is one.
+    meet ty b a p = pathLam \i -> pathLam \j ->
+      let fill target = \k -> compose ty zero target [([(k, zero)], const b), ([(k, one)], \l -> pathApply p l b a)] b
+       in compose ty zero one [([(i, zero)], const b), ([(j, zero)], const b), ([(i, one)], fill j), ([(j, one)], fill i)] b
 
 -- a model is a checked tung definition of the same type that conversion
 -- unfoldeth when an input is not a literal; the runner keepeth the native

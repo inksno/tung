@@ -55,10 +55,16 @@ function run(args, input = "", timeout = 30000) {
     child.stdout.setEncoding("utf8").on("data", (chunk) => (output += chunk));
     child.stderr.setEncoding("utf8").on("data", (chunk) => (error += chunk));
     child.on("error", reject);
+    // a note, as of changed universe constraints after a library edit, is
+    // printed once and is no failure.
     child.on("close", (status, signal) =>
       signal
         ? reject(new Error(`${args.join(" ")} stopped by ${signal}`))
-        : resolve({ output, error, status }),
+        : resolve({
+            output,
+            error: error.replace(/^note: .*\n/gm, ""),
+            status,
+          }),
     );
     child.stdin.end(input);
   });

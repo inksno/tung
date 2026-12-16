@@ -8,6 +8,8 @@ bring class/algebra/total/ring.tung
 bring class/algebra/total/semiring.tung
 bring ideal.tung
 bring is.tung
+bring type/quotient.tung
+bring type/truth.tung
 
 ## a function between rings that keepeth sums and products.
 show type homomorphic: [@α: *, @domain: α ring, @β: *, @codomain: β ring,
@@ -63,10 +65,8 @@ show let kernel_ideal
     }
   }
 
-## the first isomorphism theorem, without quotient types: two values have
-## one image exactly when their difference lieth in the kernel. so the map
-## from the kernel's cosets to the image is well defined (`fibre_kernel`) and
-## injective (`kernel_fibre`).
+## two values have one image exactly when their difference lieth in the
+## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
   : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
     b: α, equal: (a f) = (b f), f kernel ((a -) + b)]
@@ -89,3 +89,24 @@ show let kernel_fibre
     let flipped: (((a f) -) = ((b f) -)) ≔ (b f) -_alone ((a f) -) undone
     yield >{transit, ((a f) -_-) symmetry, (_ -) leibnitz flipped, (b f) -_-}
   )
+
+## `a` and `b` lie in one coset of the kernel.
+show let coset: [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], a: α, b: α, *]
+  ≔ f kernel ((a -) + b)
+
+## the first isomorphism theorem: `f` leaveth the quotient by the kernel's
+## cosets for a set `β` (`induced`), sending a coset to the image of any
+## member, and doth so injectively (`induced_injective`), so the quotient is
+## isomorphic to the image.
+show let induced
+  : [@α: *, @: α ring, @β: *, @: β ring, β_set: β set, f: [α, β],
+    hom: f homomorphic, α quotient (f coset), β]
+  ≔ β_set out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_path}
+
+show let induced_injective
+  : [@α: *, @: α ring, @β: *, @: β ring, β_set: β set, f: [α, β],
+    hom: f homomorphic, s: α quotient (f coset), t: α quotient (f coset),
+    (s (β_set induced f hom)) = (t (β_set induced f hom)), s = t]
+  ≔ {_, _ ^ {_ ^ squash =_proposition} function_proposition} induction₂ {
+    a, b, equal ^ a relate_= b (f fibre_kernel hom a b equal)
+  } s t

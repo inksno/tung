@@ -52,6 +52,11 @@ bizen: [@α: *, (α ∨) functor] {
     _ inject₀;
     _ inject₁ ^ reflect
   }
+
+  let map_map ≔ {
+    _ inject₀, _, _;
+    _ inject₁, _, _ ^ reflect
+  }
 }
 
 bizen: [@α: *, (α ∨) applicative] {

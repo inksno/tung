@@ -26,11 +26,12 @@ and formula check.
 | command                 | purpose                                                               |
 | ----------------------- | --------------------------------------------------------------------- |
 | `make build`            | buildeth the compiler and editor                                      |
-| `make test`             | runneth compiler, byspel, prose, editor, and formula checks           |
+| `make test`             | runneth compiler, byspel, port, prose, editor, and formula checks     |
 | `make check`            | runneth `make test`, `make tidy-check`, and `git diff --check`        |
 | `make tidy-check`       | checketh ormolu and canonical tung tidying without changing files     |
 | `make compiler-test`    | testeth parsing, typing, evaluation, library modules, and integration |
 | `make byspel-test`      | runneth the deterministic byspels and checketh their results          |
+| `make self-test`        | compareth each tung port of a compiler stage with its haskell oracle  |
 | `make editor-test`      | runneth the VS Code extension tests                                   |
 | `make compiler-install` | installeth the runner in `~/.local/bin` by default                    |
 | `make benchmark`        | runneth repeatable compiler and evaluator workloads                   |
@@ -39,8 +40,12 @@ the `tung-vscode` workspace hath `npm test` (`TUNG_EXECUTABLE` nameth another
 compiler), `npm run update:metadata` and `npm run check:metadata` for the
 generated language names, `npm run package`, `npm run install:extension`, and
 `npm run setup`, which testeth and installeth. ci runneth the compiler, byspel,
-editor, prose, and formula checks as separate jobs on pushes and pull
-requests; the homebrew workflow also testeth formula installation.
+port, editor, prose, and formula checks as separate jobs on pushes and pull
+requests, and the compiler and byspel checks on windows too, whose jobs run
+the makefile in git's bash with line endings kept; the homebrew workflow also testeth formula installation. ci
+solveth haskell dependencies at the hackage index state that
+`HACKAGE_INDEX_STATE` in `.github/workflows/test.yml` nameth, written to an
+ignored `tongue/cabal.project.local`; a local build useth its own index.
 
 ## repository layout
 
@@ -52,6 +57,7 @@ requests; the homebrew workflow also testeth formula installation.
 | `Formula/`   | homebrew formula                                                 |
 | `tung.yaml`  | local and git-pinned library dependencies                        |
 | `byspel/`    | checked examples, including the walkthrough and checker fixtures |
+| `self/`      | tung ports of compiler stages and their oracles' edge cases      |
 | `benchmark/` | compiler and evaluator workloads                                 |
 
 ## compiler stages
@@ -97,6 +103,7 @@ without a layer:
 | `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                      |
 | `Tung.Core.Normalise`          | glued normalisation by evaluation, conversion and display quotation                                  |
 | `Tung.Core.Universe`           | universe constraints and exact entailment                                                            |
+| `Tung.Core.Interval`           | cartesian interval points, solved faces, and their substitutions                                     |
 | `Tung.Core.Render`             | source-style core rendering, with visible aliases for diagnostics                                    |
 | `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                            |
 | `Tung.Core.Literal`            | literal types and host value conversion                                                              |
@@ -185,8 +192,9 @@ beside the nearest `tung.yaml`, or beside the file without one.
   compiler's path and modification time, so an edited module, every module
   reaching it, and a rebuilt compiler all miss. a module whose imports are
   missing or unparsed hath no key.
-- an interface holdeth only the module's own definitions, exports, and
-  resolved checking references. loading interneth identities across decoded
+- an interface holdeth only the module's own definitions, exports, resolved
+  checking references, and written level names, which display alone useth.
+  loading interneth identities across decoded
   interfaces and primitives, then rebuildeth each environment from its
   imports' interfaces, sharing them. the format still storeth module and
   name: sharing is an optimisation, never the meaning of equality.
@@ -199,6 +207,14 @@ beside the nearest `tung.yaml`, or beside the file without one.
   keys must belong to the module and every referenced symbol must exist in the
   rebuilt environment. loading trusteth checked output and doth not rerun the
   kernel.
+- beside the interfaces, `recordUniverses` keepeth each imported module's
+  shown names with their universe parameter counts and inferred constraints,
+  one record per module path. a command-line check compareth every reached
+  import with its record and printeth a `note:` on standard error for each
+  shown name present in both whose parameters or constraints changed, since
+  importers were checked against them and no source spelleth them. it then
+  recordeth the new ones, so the note appeareth once. the editor neither
+  compareth nor recordeth. the byspel runner ignoreth `note:` lines.
 
 an editor session, in `Tung.Editor`, reuseth compiled imports by transitive
 interface key: an edited import invalidateth its dependants only. the session cacheth the last
@@ -287,14 +303,19 @@ and `sourceHoles` returneth a checked module's goals.
 ## runtime and host catalogue
 
 normalisation keepeth universes and dependent terms for conversion. `Run`
-eraseth types and implementeth the [evaluation rules](language.md#application)
+keepeth types only as kernel values, `RKernel`, and implementeth the
+[evaluation rules](language.md#application)
 with haskell thunks shared by delayed arguments, lets, globals, fields,
 eliminator methods, and recursive hypotheses; a failure is an `RFailure` value
 that faileth when inspected. `settled` computeth a value fully where the
 language requireth it, and `execute` keepeth bind and `fast` unfoldings in
 tail position. a fixpoint's global entry nameth itself through the lazy
 table; a full application of it is a `DFast` effect, so its body unfoldeth only
-when performed. effects reach the host only through `HostIO`: `ioHost` is the
+when performed. a `Machine` paireth that table, whose entries take the
+universe levels of each use, with the kernel's normaliser: types and the
+cubical forms are evaluated by `kernel`, and `toKernel` and `fromKernel`
+carry values across as the [runner rule](dependent.md#paths) saith, so
+`Run` hath no cubical rules of its own. effects reach the host only through `HostIO`: `ioHost` is the
 process host and useth `Tung.Web` for servers, and tests use the simulated
 host in `Test.Support`. `runYield` validateth its `Inferred`
 judgement with the kernel before erasure; `runMain` and validation share one
@@ -307,7 +328,12 @@ binding paireth a native function with private typed codecs, so one entry
 deriveth its signature and its erased applicator and GHC checketh native types;
 nominal schemas are still validated when keys are bound. polymorphic effect
 signatures stay separate. a host data type's identity is its library path
-and name, with no shape matching or built-in bizen.
+and name, with no shape matching or built-in bizen. it also listeth the
+built-in spellings: the primitive types with `𝕀` and `path`, the cubical
+operations, and those of them that are syntax rather than globals (`𝕀`,
+`compose`, `glue`, `englue`, `unglue`). `--language-metadata` giveth the editor the first two
+lists, and the source snapshot offereth each unshadowed one as a
+`<primitive>` name.
 
 ## test machinery
 
@@ -337,7 +363,14 @@ and name, with no shape matching or built-in bizen.
 - executable tests compare byspel output and exit status exactly; `word_count`
   receiveth a real file. one check first fileth the interfaces of every
   library module the byspels bring, then the byspels run side by side, each
-  within its own time limit.
+  within its own time limit. a `note:` line on standard error is no failure.
+- `tool/self.test.mjs` runneth each tung port of a compiler stage beside its
+  oracle and compareth their output exactly. `self/token.tung`, the lexer's
+  port, and `tung --pieces` each print every piece of a source, its utf-16
+  span and kind, with a literal's value; they are compared on every tracked
+  tung file and on `self/edges.txt`, which holdeth unlexed rests, unclosed
+  literals and comments, wrong escapes, astral characters, and every space
+  the lexer knoweth. one check first fileth the port's imports.
 
 ## tidying
 

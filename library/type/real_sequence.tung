@@ -28,24 +28,6 @@ bring type/rational.tung
 bring type/two.tung
 bring type/zero.tung
 
-# unit evidence maketh the regularity certificate unique by `extend`.
-let holdeth: [b: 𝟚, *] ≔ b if 𝟙 𝟘
-
-let holdeth_from: [b: 𝟚, p: b = yea, b holdeth] ≔ match b {
-  yea ^ only,
-  nay ^ match p {}
-}
-
-let holdeth_to: [b: 𝟚, p: b holdeth, b = yea] ≔ match b {
-  yea ^ reflect,
-  nay ^ match p {}
-}
-
-let holdeth_unique: [b: 𝟚, p: b holdeth, q: b holdeth, p = q] ≔ match b {
-  yea ^ match p, q { only, only ^ reflect },
-  nay ^ match p {}
-}
-
 let lemma_ℚ_+_both
   : [@a: ℚ, @a′: ℚ, @b: ℚ, @b′: ℚ, p: a = a′, q: b = b′, (a + b) = (a′ + b′)]
   ≔ ((_ + b) leibnitz p) transit ((a′ +) leibnitz q)
@@ -274,7 +256,7 @@ let lemma_·_-+_ℚ: [a: ℚ, b: ℚ, c: ℚ, ((c · a) -+ (c · b)) = (c · (a 
 let lemma_product_≤_nonnegative
   : [a: ℚ, b: ℚ, c: ℚ, d: ℚ, ab: (a ≤ b) = yea, cd: (c ≤ d) = yea,
     na: (zero ≤ a) = yea, nd: (zero ≤ d) = yea, ((a · c) ≤ (b · d)) = yea]
-  ≔ (a · c) ≤_yea_transit (a · d) (b · d) (c left_·_≤_nonnegative d a cd na)
+  ≔ (a · c) ≤_yea_transit (a · d) (b · d) (c nonnegative_·_≤ d a cd na)
     (a ·_≤_nonnegative b d ab nd)
 
 let multiply_regular

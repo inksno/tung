@@ -216,6 +216,16 @@ test("library modules do not become an implicit prelude", async (context) => {
   assert(!labels.has("offered"));
   assert(!labels.has("hidden"));
   assert(labels.has("ℤ"));
+  // the cubical primitives are built in too: `𝕀` and `path` as types, and
+  // the operations as functions with help text.
+  const roleOf = (name: string) =>
+    completions.find(({ label }) => label === name)?.definition;
+  assert.equal(roleOf("𝕀")?.role, "type");
+  assert.equal(roleOf("path")?.role, "type");
+  for (const name of ["coerce", "transport", "compose"]) {
+    assert.equal(roleOf(name)?.role, "function");
+    assert(roleOf(name)?.documentation);
+  }
 });
 test("library module paths keep their exact file names", async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-module-paths-"));

@@ -8,30 +8,27 @@ bring class/order/hath_at_most.tung
 bring class/order/order_total.tung
 bring is.tung
 bring type/and.tung
-bring type/optional.tung
 bring type/two.tung
 bring type/zero.tung
 
 ## euclidean division, whose leftover lieth between zero and the divisor's
-## length. dividing by any divisor but zero yieldeth an outcome; dividing by
-## zero may yield none, which the other laws skip.
+## length. dividing by zero giveth the quotient zero and the dividend as
+## leftover, as in lean, so the quotient and leftover rebuild every dividend;
+## only the leftover's bounds need a divisor other than zero.
 show class euclidean: [α: *, @: α ring, @: α hath_%, @: α order_total, *] {
-  let %_some: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
-    ((dividend % divisor) is_some) = yea]
+  let %_zero: [dividend: α, (dividend % zero) = (zero ⸴ dividend)]
 
-  let %_·_+: [dividend: α, divisor: α, (match dividend % divisor {
-    none                       ^ dividend,
-    (quotient ⸴ leftover) some ^ (quotient · divisor) + leftover
-  }) = dividend]
+  let %_·_+: [dividend: α, divisor: α,
+    (match dividend % divisor {
+      quotient ⸴ leftover ^ (quotient · divisor) + leftover
+    }) = dividend]
 
-  let %_nonnegative: [dividend: α, divisor: α, (match dividend % divisor {
-    none                ^ yea,
-    (_ ⸴ leftover) some ^ zero ≤ leftover
-  }) = yea]
+  let %_nonnegative: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
+    (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea]
 
-  let %_bounded: [dividend: α, divisor: α, (match dividend % divisor {
-    none                ^ yea,
-    (_ ⸴ leftover) some ^
-      (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))
-  }) = yea]
+  let %_bounded: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
+    (match dividend % divisor {
+      _ ⸴ leftover ^
+        (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))
+    }) = yea]
 }

@@ -24,12 +24,15 @@ bizen: [@φ: [*, *], (φ yoneda_co) functor] {
   let map: [b wrap f:, g:] ≔ b wrap (f ▷ g)
 
   let map_identity ≔ {_ wrap _ ^ reflect}
+
+  let map_map ≔ {_ wrap _, _, _ ^ reflect}
 }
 
 ## lifting a value and taking it back giveth the value. the other way holdeth
 ## only after `unlift`: `(b map f) wrap identity` and `b wrap f` are
-## different values with one meaning, and tung hath no quotient types to
-## identify them.
+## different values with one meaning. a set quotient would identify them,
+## but a value leaveth a quotient only for a set, so `unlift` would then
+## need `α φ` to be one.
 show let unlift_lift
   : [@φ: [*, *], @: φ functor, @α: *, a: α φ, ((a lift) unlift) = a]
   ≔ a map_identity

@@ -1,5 +1,6 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/isomorphism.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
@@ -34,4 +35,31 @@ show let factor_self
           (u ▷ _) leibnitz map_identity,
           u ▷_identity
         }) symmetry)
+  }
+
+## two universal morphisms from `ξ` to `φ` reach isomorphic objects: each
+## factoreth through the other, and both round trips factor a universal
+## morphism through itself.
+show let unique
+  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @: ➝₀ category, @: ➝₁ category,
+    @: ➝₀ ⇒ ➝₁ φ, @ξ: *, @α: *, @β: *, u: ξ ➝₁ (α φ), v: ξ ➝₁ (β φ),
+    u_universal: u universal @➝₀, v_universal: v universal @➝₀, α ≅ β @➝₀]
+  ≔ match u_universal, v_universal {
+    u_factor universal_of u_through _, v_factor universal_of v_through _ ^ (
+      let there: α ➝₀ β ≔ v u_factor
+      let again: β ➝₀ α ≔ u v_factor
+      yield there isomorphism_of again
+        (u factor_self u_universal (there ▷ again) >{transit,
+          (u ▷ _) leibnitz (there (map_▷ @➝₀ @➝₁ @φ) again),
+          u ▷_▷ (there (map @➝₀ @➝₁ @φ)) (again (map @➝₀ @➝₁ @φ)),
+          (_ ▷ (again (map @➝₀ @➝₁ @φ))) leibnitz (v u_through),
+          u v_through
+        })
+        (v factor_self v_universal (again ▷ there) >{transit,
+          (v ▷ _) leibnitz (again (map_▷ @➝₀ @➝₁ @φ) there),
+          v ▷_▷ (again (map @➝₀ @➝₁ @φ)) (there (map @➝₀ @➝₁ @φ)),
+          (_ ▷ (there (map @➝₀ @➝₁ @φ))) leibnitz (u v_through),
+          v u_through
+        })
+    )
   }

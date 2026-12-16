@@ -43,7 +43,8 @@ show let inhold_tail
     sorted: ((a ‥ a…) sorted) = yea, member: (a… inhold c) = yea,
     ((a ‥ a…) inhold c) = yea]
   ≔ ((_ if (a ≤ c) (a… inhold c)) leibnitz
-    (a tight_right c (a sorted_tight_member a… c sorted member))) transit member
+    (a tight_latter c (a sorted_tight_member a… c sorted member))) transit
+    member
 
 ## pointwise membership sufficeth for being a subset of a sorted list.
 show let subset_by
@@ -96,10 +97,10 @@ show let subset_antisymmetry
 
 ## mutual subsets among canonical lists give equality.
 show let subset_=
-  : [@α: *, @: α order_total, a…: α list, b…: α list, left: (a… sorted) = yea,
-    right: (b… sorted) = yea, forth: (a… subset b…) = yea,
+  : [@α: *, @: α order_total, a…: α list, b…: α list, former: (a… sorted) = yea,
+    latter: (b… sorted) = yea, forth: (a… subset b…) = yea,
     back: (b… subset a…) = yea, a… = b…]
-  ≔ a… extensionality b… left right {
+  ≔ a… extensionality b… former latter {
     a ^ (a… inhold a) inspect @𝟚 @(_ = (b… inhold a)) {
       yea, member ^ (a… subset_member b… a forth member) symmetry,
       nay, absent ^ (b… inhold a) inspect @𝟚 @(nay =) {

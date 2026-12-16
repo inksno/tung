@@ -105,13 +105,13 @@ show let sift_·
 show let sift_kept
   : [@α: *, first: α, leftover: α list, p: [α, 𝟚], kept: (first p) = yea,
     ((first ‥ leftover) sift p) = (first ‥ (leftover sift p))]
-  ≔ (kept symmetry) transport reflect
+  ≔ (kept symmetry) rewrite reflect
 
 ## a dropped first member is gone.
 show let sift_dropped
   : [@α: *, first: α, leftover: α list, p: [α, 𝟚], dropped: (first p) = nay,
     ((first ‥ leftover) sift p) = (leftover sift p)]
-  ≔ (dropped symmetry) transport reflect
+  ≔ (dropped symmetry) rewrite reflect
 
 ## sifting twice by one predicate is sifting once.
 show let sift_sift
@@ -120,7 +120,7 @@ show let sift_sift
     empty            ^ reflect,
     first ‥ leftover ^ (first p) inspect {
       yea, kept ^
-        (kept symmetry) transport ((first ‥) leibnitz (leftover sift_sift p)),
+        (kept symmetry) rewrite ((first ‥) leibnitz (leftover sift_sift p)),
       nay, _ ^ leftover sift_sift p
     }
   }
@@ -203,7 +203,7 @@ show let ‥_manyhood
 ## `manyhood`.
 show let ‥_manyhood_under
   : [@α: *, a: α, a…: α list, (a… manyhood) under ((a ‥ a…) manyhood)]
-  ≔ ((a ‥_manyhood a…) symmetry) transport ((a… manyhood) under_next)
+  ≔ ((a ‥_manyhood a…) symmetry) rewrite ((a… manyhood) under_next)
 
 ## mapping keepeth a list's manyhood.
 show let map_manyhood

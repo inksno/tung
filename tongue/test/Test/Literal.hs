@@ -48,9 +48,9 @@ tests :: (String -> Either String SourceProgram) -> String -> [Test]
 tests compiled example =
   [ computes "integer addition computeth during checking" "+2 + +2" "+4",
     computes "integer arithmetic composeth" "(+7 · +6) subtract +2" "+40",
-    computes "division is euclidean for a negative divisor" "+7 divide_leftover -2" "(-3 ⸴ +1) some",
-    computes "division is euclidean for a negative dividend" "-7 divide_leftover +2" "(-4 ⸴ +1) some",
-    computes "division by zero hath no result" "+5 divide_leftover +0" "(none : (ℤ ∧ ℤ) optional)",
+    computes "division is euclidean for a negative divisor" "+7 divide_leftover -2" "-3 ⸴ +1",
+    computes "division is euclidean for a negative dividend" "-7 divide_leftover +2" "-4 ⸴ +1",
+    computes "division by zero giveth zero and the dividend" "+5 divide_leftover +0" "+0 ⸴ +5",
     computes "a comparison yieldeth yea for true" "+1 ≤ +2" "yea",
     computes "a comparison yieldeth nay for false" "+2 ≍ +3" "nay",
     computes "integers convert to string" "+42 to_string" "'42'",
@@ -96,11 +96,11 @@ tests compiled example =
 
 subjectReductionTests :: [Test]
 subjectReductionTests =
-  [ expectEq "a comparison preserveth its higher-universe result" (Right (Global (SymbolId (SourceModule "type/two.tung") "yea") [level 1])) do
+  [ expectEq "a comparison result retaineth its checked type" (Right (Global (SymbolId (SourceModule "type/two.tung") "yea") [])) do
       program <- hostEncodingProgram
       comparison <- maybe (Left "missing comparison") Right (sourceGlobal program "compare")
       let one = Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 1)
-          term = Apply Explicit (Apply Explicit (Global comparison [level 1]) one) one
+          term = Apply Explicit (Apply Explicit (Global comparison []) one) one
       inferred <- infer (sourceEnvironment program) term
       preserve program inferred,
     expectEq "nested optional and product results retain their checked type" (Right ()) do
@@ -119,8 +119,7 @@ subjectReductionTests =
       validate environment inferred {inferredTerm = normal}
       pure normal
 
--- canonical host families allow independent universe parameters; checking a
--- normal form must preserve the original judgement, not specialise its levels.
+-- checking a host result's normal form must preserve the original judgement.
 hostEncodingProgram :: Either String SourceProgram
 hostEncodingProgram =
   compileProject
@@ -131,7 +130,7 @@ hostEncodingProgram =
     bring type/and.tung
     bring type/list.tung
     let compare:[ℤ,ℤ,𝟚] ≔ 'equal_integer' foreign
-    let divide:[ℤ,ℤ,(ℤ ∧ ℤ) optional] ≔ 'divide_leftover_integer' foreign
+    let divide:[ℤ,ℤ,ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign
     let scalars:[string,unicode list] ≔ 'string_to_list' foreign
     """
     ( Map.fromList

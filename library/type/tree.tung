@@ -37,61 +37,59 @@ bizen: [@α: *, @β: *, (α tree β) hath_manyhood] {
 }
 
 let make
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
-  ≔ <{+, left weight, right weight, 1} node key value left right
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+  ≔ <{+, low weight, high weight, 1} node key value low high
 
 # rotations keep the order of keys; an absent child leaveth the node as is.
-let onefold_left
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
-  ≔ match right {
-    leaf                   ^ key make value left right,
-    _ node k v inner outer ^ k make v (key make value left inner) outer
+let onefold_high
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+  ≔ match high {
+    leaf                   ^ key make value low high,
+    _ node k v inner outer ^ k make v (key make value low inner) outer
   }
 
-let twofold_left
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
-  ≔ match right {
+let twofold_high
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+  ≔ match high {
     _ node k v (_ node ik iv il ir) outer ^
-      ik make iv (key make value left il) (k make v ir outer),
-    _ ^ key onefold_left value left right
+      ik make iv (key make value low il) (k make v ir outer),
+    _ ^ key onefold_high value low high
   }
 
-let onefold_right
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
-  ≔ match left {
-    leaf                   ^ key make value left right,
-    _ node k v outer inner ^ k make v outer (key make value inner right)
+let onefold_low
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+  ≔ match low {
+    leaf                   ^ key make value low high,
+    _ node k v outer inner ^ k make v outer (key make value inner high)
   }
 
-let twofold_right
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
-  ≔ match left {
+let twofold_low
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+  ≔ match low {
     _ node k v outer (_ node ik iv il ir) ^
-      ik make iv (k make v outer il) (key make value ir right),
-    _ ^ key onefold_right value left right
+      ik make iv (k make v outer il) (key make value ir high),
+    _ ^ key onefold_low value low high
   }
 
 # one side may outweigh the other by at most three times; a heavier side is
 # rotated, singly when its outer child is heavier, and doubly otherwise.
 let balance
-  : [@α: *, @β: *, key: α, value: β, left: α tree β, right: α tree β, α tree β]
+  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
   ≔ (
-    let l ≔ left weight
-    let r ≔ right weight
-    yield ((l + r) ≤ 1) if (key make value left right)
-      (((3 · l) < r) if (match right {
+    let l ≔ low weight
+    let r ≔ high weight
+    yield ((l + r) ≤ 1) if (key make value low high)
+      (((3 · l) < r) if (match high {
         _ node _ _ inner outer ^
           ((inner weight) < (2 · (outer weight))) if
-            (key onefold_left value left right)
-            (key twofold_left value left right),
-        leaf ^ key make value left right
-      }) (((3 · r) < l) if (match left {
+            (key onefold_high value low high) (key twofold_high value low high),
+        leaf ^ key make value low high
+      }) (((3 · r) < l) if (match low {
         _ node _ _ outer inner ^
           ((inner weight) < (2 · (outer weight))) if
-            (key onefold_right value left right)
-            (key twofold_right value left right),
-        leaf ^ key make value left right
-      }) (key make value left right)))
+            (key onefold_low value low high) (key twofold_low value low high),
+        leaf ^ key make value low high
+      }) (key make value low high)))
   )
 
 ## the value at a key, if present.
@@ -129,10 +127,10 @@ let behead: [@α: *, @β: *, t: α tree β, <{∧, α, β, α tree β} optional]
   }
 
 # two trees whose keys are ordered one before the other, joined.
-let glue: [@α: *, @β: *, left: α tree β, right: α tree β, α tree β]
-  ≔ match right behead {
-    none                      ^ left,
-    ((k ⸴ v) ⸴ leftover) some ^ k balance v left leftover
+let glue: [@α: *, @β: *, low: α tree β, high: α tree β, α tree β]
+  ≔ match high behead {
+    none                      ^ low,
+    ((k ⸴ v) ⸴ leftover) some ^ k balance v low leftover
   }
 
 ## the tree without a key.

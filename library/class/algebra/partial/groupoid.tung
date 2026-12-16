@@ -30,7 +30,8 @@ show let invert_invert
 
 ## `identity` is its own inverse.
 show let identity_invert
-  : [@➝: [*, *, *], @: ➝ groupoid, @α: *, ((identity @➝ @α) invert) = identity]
+  : [@➝: [*, *, *], @: ➝ groupoid, @α: *,
+    ((identity @➝ @_ @α) invert) = identity]
   ≔ (identity invert_alone identity (identity identity_▷)) symmetry
 
 ## the inverse of a composite is the composite of the inverses, turned

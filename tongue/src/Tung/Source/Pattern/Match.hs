@@ -32,6 +32,7 @@ import Data.Set qualified as Set
 import GHC.TypeLits qualified
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
+import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (literalType)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
@@ -65,6 +66,7 @@ unnamed = \case
 refutable :: PatternTree -> Bool
 refutable = \case
   PConstructor {} -> True
+  PPoint {} -> True
   PLiteral _ -> True
   _ -> False
 
@@ -97,12 +99,45 @@ resolvePattern environment names = \case
     let constructor = constructorNamed environment names name
     forM_ ((,) <$> expressionSpan pattern <*> constructor) (uncurry E.recordName)
     pure (maybe (PVariable (bindingName (Just name))) (`PConstructor` []) constructor)
+  -- a path constructor's pattern taketh its fields, then its points, as a
+  -- path is applied: `i loop` and `a squash b i` are paths at `i`.
+  Application function@(Name name) arguments
+    | Just constructor <- constructorNamed environment names name,
+      pathDimension (globals environment) constructor > 0,
+      Just (_, fields) <- constructorInfo (globals environment) constructor,
+      length [() | Argument {argumentPlicity = Explicit} <- arguments] > length [() | (Explicit, _, _) <- fields] -> do
+        forM_ (expressionSpan function) (`E.recordName` constructor)
+        let explicitFields = length [() | (Explicit, _, _) <- fields]
+            split (taken, rest) argument@Argument {argumentPlicity}
+              | argumentPlicity == Explicit && length [() | Argument {argumentPlicity = Explicit} <- taken] >= explicitFields = (taken, rest ++ [argument])
+              | null rest = (taken ++ [argument], rest)
+              | otherwise = (taken, rest ++ [argument])
+            (fieldArguments, pointArguments) = foldl split ([], []) arguments
+        inner <- PConstructor constructor <$> traverse argumentPattern fieldArguments
+        foldM point inner pointArguments
   Application function@(Name name) arguments
     | Just constructor <- constructorNamed environment names name -> do
         forM_ (expressionSpan function) (`E.recordName` constructor)
-        PConstructor constructor <$> traverse (\Argument {..} -> (argumentPlicity,) <$> resolvePattern environment names argumentExpression) arguments
+        PConstructor constructor <$> traverse argumentPattern arguments
+  -- a path pattern applied at a point, as `i (a squash b)`.
+  Application function [argument] ->
+    resolvePattern environment names function >>= \case
+      inner | pathPattern inner -> point inner argument
+      _ -> E.failure "a pattern application must name a constructor"
   Application _ _ -> E.failure "a pattern application must name a constructor"
   _ -> E.failure "unsupported pattern"
+  where
+    argumentPattern Argument {..} = (argumentPlicity,) <$> resolvePattern environment names argumentExpression
+    point inner = \case
+      Argument {argumentPlicity = Explicit, argumentExpression = Wildcard} -> pure (PPoint Nothing inner)
+      Argument {argumentPlicity = Explicit, argumentExpression = Name name}
+        | isNothing (constructorNamed environment names name) -> pure (PPoint (bindingName (Just name)) inner)
+      _ -> E.failure "a path pattern's point is a name"
+    pathPattern = \case
+      PConstructor constructor _ -> pathDimension (globals environment) constructor > 0
+      PPoint _ _ -> True
+      PNamed _ inner -> pathPattern inner
+      _ -> False
 
 -- `{}` hath one input, of an empty family.
 naturalPattern :: GHC.TypeLits.Natural -> PatternTree
@@ -128,6 +163,7 @@ matchRows environment names rows = do
       PConstructor _ subpatterns -> concatMap (variables . snd) subpatterns
       PLiteral _ -> []
       PNamed _ pattern -> variables pattern
+      PPoint name pattern -> maybeToList name ++ variables pattern
 
 -- validate the written matrix before recursive clauses project its columns.
 requireRowArity :: [Row] -> Elaboration ()
@@ -159,6 +195,7 @@ projectRows environment groups defaults rows = catMaybes <$> traverse project ro
         assigned <- assignFields fields subpatterns >>= traverse align
         pure (PConstructor constructor (zip [plicity | (plicity, _, _) <- fields] assigned))
       PNamed name pattern -> PNamed name <$> align pattern
+      PPoint name pattern -> PPoint name <$> align pattern
       pattern -> pure pattern
 
 -- the inputs are aligned by projectRows. two patterns of one value require
@@ -177,6 +214,8 @@ intersectPattern left right =
               pure (named (PConstructor constructor fields) (leftNames ++ rightNames))
         (PLiteral literal, PLiteral other)
           | literal == other -> Just (named (PLiteral literal) (leftNames ++ rightNames))
+        (PPoint point inner, PPoint other otherInner)
+          | point == other || isNothing point || isNothing other -> (\merged -> named (PPoint (maybe other Just point) merged) (leftNames ++ rightNames)) <$> intersectPattern inner otherInner
         _ -> Nothing
 
 -- explicit patterns fill explicit fields; omitted implicit fields are wildcards.
@@ -288,9 +327,11 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
     -- goal that doth not mention the value or would be ill-typed without it.
     -- occurrences are found in normal forms, so `match a f` reacheth the `a f`
     -- inside an unfolded `sift`. the normal form of a computed scrutinee
-    -- unfoldeth every definition it nameth, such as a whole proof by match,
-    -- so it is built only when the goal's normal form nameth the scrutinee's
-    -- head; otherwise the goal cannot mention it. occurrences match up to
+    -- unfoldeth every definition it nameth, such as a whole proof by match
+    -- or the coercion that `extend` becometh, so it is built only when the
+    -- goal's normal form hath a subterm with the scrutinee's head: the same
+    -- global, or the same former, such as a coercion or a composition;
+    -- otherwise the goal cannot mention it. occurrences match up to
     -- universe levels; reinstating the scrutinee equateth those levels and
     -- confirmeth that the goal is unchanged.
     generalise current value ty goal = do
@@ -316,9 +357,21 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
           (abstracted, found) | or found -> Just abstracted
           _ -> Nothing
         namesHead goalTerm = case value of
-          N.VNeutral neutral
-            | (N.NGlobal name _, _) <- N.neutralSpine neutral -> or [True | Global other _ <- subterms goalTerm, other == name]
+          N.VNeutral neutral -> case fst (N.neutralSpine neutral) of
+            N.NLocal _ -> True
+            N.NMeta {} -> True
+            headed -> any (sameHead headed) (subterms goalTerm)
           _ -> True
+        sameHead = \cases
+          (N.NGlobal name _) (Global other _) -> name == other
+          (N.NProject _ name) (Project _ other) -> name == other
+          (N.NField index _) (Field other _) -> index == other
+          N.NPathApply {} PathApply {} -> True
+          N.NCoerce {} Coerce {} -> True
+          N.NCarry {} Carry {} -> True
+          N.NCompose {} Compose {} -> True
+          N.NUnglue {} Unglue {} -> True
+          _ _ -> False
     computation = \case
       N.VNeutral neutral -> case N.neutralSpine neutral of
         (N.NGlobal name _, _) | Just Definition {definitionBody = DataConstructor {}} <- Map.lookup name (globals environment) -> False
@@ -387,7 +440,7 @@ compileMatch checker@ExpressionChecker {checkerEnvironment = environment} scope 
             else do
               Split {splitInfo} <- columnFamily environment ty
               fields <- maybe (E.failure "missing constructor fields") pure (lookup constructor (inductiveConstructorInfo splitInfo))
-              let selected = [candidate | candidate <- rows, case columnPattern index candidate of PConstructor name _ -> name == constructor; _ -> True]
+              let selected = [candidate | candidate <- rows, case columnPattern index candidate of PConstructor name _ -> name == constructor; PPoint {} -> False; _ -> True]
               rows' <- traverse (expandConstructorRow index fields (columnValue scope level) ty) selected
               bindKnown scope values [] \current fieldColumns ->
                 compileMatch checker current (spliceAt index fieldColumns columns) rows' expected
@@ -555,11 +608,66 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
   pure (term, used)
   where
     constructorMethod unified generalised dependents indexLevels columnTy Split {..} constructor fields methodType = do
-      let selected = filter keeps rows
+      let dimension = pathDimension (globals environment) constructor
+          selected = filter keeps rows
           keeps row = case columnPattern index row of
             PConstructor name _ -> name == constructor
+            PPoint _ inner -> pointed inner == Just constructor
             PLiteral _ -> False
             _ -> True
+          pointed = \case
+            PConstructor name _ -> Just name
+            PPoint _ inner -> pointed inner
+            PNamed _ inner -> pointed inner
+            _ -> Nothing
+          -- a row's points, from the first applied, and its constructor
+          -- pattern without them.
+          rowPoints pattern = case pattern of
+            PPoint name inner -> rowPoints inner ++ [name]
+            _ -> []
+          stripPoints row =
+            let (aliases, pattern) = unnamed (matchPatterns row !! index)
+                strip = \case
+                  PPoint _ inner -> strip inner
+                  other -> other
+             in row {matchPatterns = spliceAt index [foldr PNamed (strip pattern) aliases] (matchPatterns row)}
+          -- the name of each point, as the rows that split it give it.
+          pathRowPoints = do
+            let written = [rowPoints pattern | row <- selected, let pattern = columnPattern index row, refutable pattern]
+            forM_ written \given -> do
+              when (null given) (E.failure ("a pattern of the path constructor " ++ symbolName constructor ++ " taketh its points, as `i " ++ symbolName constructor ++ "`"))
+              unless (length given == dimension) (E.failure ("a pattern of " ++ symbolName constructor ++ " taketh " ++ show dimension ++ " points"))
+            forM [0 .. dimension - 1] \position -> case nub [name | given <- written, Just name <- [given !! position]] of
+              [] -> pure Nothing
+              [name] -> pure (Just name)
+              _ -> E.failure ("the rows of " ++ symbolName constructor ++ " must name each point alike")
+          -- each point of a path, bound in turn; the body at each end must be
+          -- the path's end there.
+          bindPoints current ty [] continue = continue current [] ty
+          bindPoints current ty (name : rest) continue =
+            E.force ty >>= \case
+              N.VPath family left right -> do
+                let level = depth current
+                    inner = extend current name N.VInterval
+                next <- E.instantiate family (N.VNeutral (N.NLocal level))
+                (body, used) <- bindPoints inner next rest \here levels goal -> continue here (level : levels) goal
+                forM_ [(I.Zero, left), (I.One, right)] \(point, end) -> do
+                  actual <- E.evaluate (K.atPoint (scopeContext current) point) body
+                  E.unify (scopeContext current) actual end
+                pure (PathLambda body, used)
+              _ -> E.failure "a path constructor's method must be a path"
+          -- the constructor applied at each point.
+          atPoints here value ty = \case
+            [] -> pure value
+            level : rest ->
+              E.force ty >>= \case
+                N.VPath family left right -> do
+                  term <- quote here value
+                  ends <- (,) <$> quote here left <*> quote here right
+                  applied <- eval here (PathApply term (localTerm here level) (fst ends) (snd ends))
+                  next <- E.instantiate family (N.VNeutral (N.NLocal level))
+                  atPoints here applied next rest
+                _ -> E.failure "a path constructor applied beyond its paths"
       forced <- case unified of
         Nothing -> pure Map.empty
         Just indexPatterns -> do
@@ -573,6 +681,76 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
             recursiveFields = [field | field@(_, _, Just _) <- fields]
             childHypotheses = [(target, field, hypothesis) | ((_, _, Just target), (field, hypothesis)) <- zip recursiveFields hypotheses]
             memoBody = memoResult current [hypothesis | (_, _, hypothesis) <- childHypotheses]
+        let proceed here goal constructed selectedRows = do
+              -- the constructed value's own type carrieth its refined indices.
+              constructedType <-
+                if null indexLevels
+                  then pure columnTy
+                  else quote here constructed >>= inferCore here
+              -- each index input named in scope seeth the constructor's index.
+              refinedIndices <- case unified of
+                Nothing
+                  | not (null indexLevels) ->
+                      familyOf environment constructedType <&> \case
+                        Just Split {splitIndices = refined} -> zip indexLevels refined
+                        Nothing -> []
+                Just indexPatterns -> matchedIndexBindings environment Split {..} indexPatterns constructor boundFields
+                _ -> pure []
+              -- a later index's type may itself depend on an earlier index.
+              -- infer the refined value's type rather than retain its old domain.
+              refinements <- forM [(name, value) | (indexLevel, value) <- refinedIndices, Just name <- [scopeNames scope !! (depth scope - indexLevel - 1)]] \(name, value) ->
+                (name,value,) <$> (inferCore here =<< quote here value)
+              rows' <- map (\row -> row {matchBindings = matchBindings row ++ refinements}) <$> traverse (expandConstructorRow index fields constructed constructedType) selectedRows
+              fieldColumns <- forM fieldLevels \fieldLevel -> do
+                known <- constructorView environment (columnValue here fieldLevel)
+                pure (Column fieldLevel (contextType here fieldLevel) known)
+              let columns' = spliceAt index fieldColumns columns
+              case recursive of
+                Just (_, _, enter) -> do
+                  -- peer hypotheses serve joint induction. a source function
+                  -- can recurse only on children of its own structural family.
+                  let ownHypotheses =
+                        [ hypothesis
+                        | ((_, _, target), hypothesis) <- zip recursiveFields hypotheses,
+                          target == inducedFamily splitEliminator
+                        ]
+                  -- recursion rebindeth quantified inputs after the fields. their
+                  -- columns move by the number of fields that replaced the split column.
+                  let inner = enter here ownHypotheses
+                      moved position = if position < index then position else position + length fields - 1
+                      quantified = case scopeRecursions inner of
+                        recursion : _ -> recursionQuantified recursion
+                        [] -> []
+                      rebind entered ty = bindQuantified checker entered ty [(moved position, plicity) | (position, plicity) <- quantified] columns' rows'
+                  case scopeRecursions inner of
+                    Recursion {recursionName, recursionMemo = Just _} : _ -> do
+                      now <- memoNow goal
+                      let entries = [(N.VNeutral (N.NLocal field), (target, hypothesis, [])) | (target, field, hypothesis) <- childHypotheses]
+                      (body, used) <- rebind (remember recursionName entries inner) now
+                      pure (memoBody body, used)
+                    _ -> rebind inner goal
+                Nothing ->
+                  revert scope here goal dependents columns' rows' ((columnLevel (columns !! index), constructed) : refinedIndices) \entered result moved refined replacements ->
+                    let bindRecords inner ty [] = compileMatch checker inner moved refined ty
+                        bindRecords inner ty ((name, _, target, _) : rest) = do
+                          -- specialised metadata retaineth children beneath an
+                          -- ordinary container whose eliminator hath no such IH.
+                          info <- E.fromEither (inductiveInfo (globals environment) target)
+                          specialised <- maybe (E.failure "missing memo constructor") pure (lookup constructor (inductiveConstructorInfo info))
+                          let children = [(childTarget, field) | ((_, _, Just childTarget), field) <- zip specialised fieldLevels]
+                          E.force ty >>= \case
+                            N.VPi Explicit recordType codomain -> do
+                              recordTerm <- quote inner recordType
+                              let recordLevel = depth inner
+                                  known =
+                                    (constructed, (target, recordLevel, []))
+                                      : [(columnValue here field, (childTarget, recordLevel, ["below", childName child])) | (child, (childTarget, field)) <- zip [0 ..] children]
+                              entries <- forM known \(value, place) -> (,place) <$> refineValue inner replacements value
+                              (afterRecord, resultType) <- bindDomain inner Nothing recordType codomain
+                              (body, used) <- bindRecords (remember name entries afterRecord) resultType rest
+                              pure (Core.Lambda Explicit recordTerm body, used)
+                            _ -> E.failure "invalid generalised motive"
+                     in bindRecords entered result generalised
         possible <- case unified of
           Just indexPatterns -> constructorPossible environment Split {..} indexPatterns constructor boundFields
           Nothing -> pure True
@@ -587,76 +765,21 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
             pure (case recursive of Just (_, Just _, _) -> memoBody trivial; _ -> trivial, Set.empty)
           else do
             when (null selected) (E.failure ("the match is not exhaustive: missing " ++ symbolName constructor))
-            let constructed = constructorValue constructor splitLevels splitParameters (zip (map fieldPlicity fields) boundFields)
-            -- the constructed value's own type carrieth its refined indices.
-            constructedType <-
-              if null indexLevels
-                then pure columnTy
-                else quote current constructed >>= inferCore current
-            -- each index input named in scope seeth the constructor's index.
-            refinedIndices <- case unified of
-              Nothing
-                | not (null indexLevels) ->
-                    familyOf environment constructedType <&> \case
-                      Just Split {splitIndices = refined} -> zip indexLevels refined
-                      Nothing -> []
-              Just indexPatterns -> matchedIndexBindings environment Split {..} indexPatterns constructor boundFields
-              _ -> pure []
-            -- a later index's type may itself depend on an earlier index.
-            -- infer the refined value's type rather than retain its old domain.
-            refinements <- forM [(name, value) | (indexLevel, value) <- refinedIndices, Just name <- [scopeNames scope !! (depth scope - indexLevel - 1)]] \(name, value) ->
-              (name,value,) <$> (inferCore current =<< quote current value)
-            rows' <- map (\row -> row {matchBindings = matchBindings row ++ refinements}) <$> traverse (expandConstructorRow index fields constructed constructedType) selected
-            fieldColumns <- forM fieldLevels \fieldLevel -> do
-              known <- constructorView environment (columnValue current fieldLevel)
-              pure (Column fieldLevel (contextType current fieldLevel) known)
-            let columns' = spliceAt index fieldColumns columns
-            case recursive of
-              Just (_, _, enter) -> do
-                -- peer hypotheses serve joint induction. a source function
-                -- can recurse only on children of its own structural family.
-                let ownHypotheses =
-                      [ hypothesis
-                      | ((_, _, target), hypothesis) <- zip recursiveFields hypotheses,
-                        target == inducedFamily splitEliminator
-                      ]
-                -- recursion rebindeth quantified inputs after the fields. their
-                -- columns move by the number of fields that replaced the split column.
-                let inner = enter current ownHypotheses
-                    moved position = if position < index then position else position + length fields - 1
-                    quantified = case scopeRecursions inner of
-                      recursion : _ -> recursionQuantified recursion
-                      [] -> []
-                    rebind entered ty = bindQuantified checker entered ty [(moved position, plicity) | (position, plicity) <- quantified] columns' rows'
-                case scopeRecursions inner of
-                  Recursion {recursionName, recursionMemo = Just _} : _ -> do
-                    now <- memoNow branchType
-                    let entries = [(N.VNeutral (N.NLocal field), (target, hypothesis, [])) | (target, field, hypothesis) <- childHypotheses]
-                    (body, used) <- rebind (remember recursionName entries inner) now
-                    pure (memoBody body, used)
-                  _ -> rebind inner branchType
-              Nothing ->
-                revert scope current branchType dependents columns' rows' ((columnLevel (columns !! index), constructed) : refinedIndices) \entered result moved refined replacements ->
-                  let bindRecords inner ty [] = compileMatch checker inner moved refined ty
-                      bindRecords inner ty ((name, _, target, _) : rest) = do
-                        -- specialised metadata retaineth children beneath an
-                        -- ordinary container whose eliminator hath no such IH.
-                        info <- E.fromEither (inductiveInfo (globals environment) target)
-                        specialised <- maybe (E.failure "missing memo constructor") pure (lookup constructor (inductiveConstructorInfo info))
-                        let children = [(childTarget, field) | ((_, _, Just childTarget), field) <- zip specialised fieldLevels]
-                        E.force ty >>= \case
-                          N.VPi Explicit recordType codomain -> do
-                            recordTerm <- quote inner recordType
-                            let recordLevel = depth inner
-                                known =
-                                  (constructed, (target, recordLevel, []))
-                                    : [(columnValue current field, (childTarget, recordLevel, ["below", childName child])) | (child, (childTarget, field)) <- zip [0 ..] children]
-                            entries <- forM known \(value, place) -> (,place) <$> refineValue inner replacements value
-                            (afterRecord, resultType) <- bindDomain inner Nothing recordType codomain
-                            (body, used) <- bindRecords (remember name entries afterRecord) resultType rest
-                            pure (Core.Lambda Explicit recordTerm body, used)
-                          _ -> E.failure "invalid generalised motive"
-                   in bindRecords entered result generalised
+            let built = constructorValue constructor splitLevels splitParameters (zip (map fieldPlicity fields) boundFields)
+            if dimension == 0
+              then proceed current branchType built selected
+              else do
+                -- a path constructor's method is a path: its rows see the
+                -- constructor at points that the method's paths bind, and
+                -- an input whose type nameth the matched value is reverted
+                -- beneath them. a record of every descendant is not built
+                -- along a path.
+                unless (null generalised && isNothing (recursive >>= \(_, memo, _) -> memo)) (E.failure "a match on a type with path constructors cannot carry records of its descendants")
+                points <- pathRowPoints
+                builtType <- quote current built >>= inferCore current
+                bindPoints current branchType points \here levels goal -> do
+                  value <- atPoints here built builtType levels
+                  proceed here goal value (map stripPoints selected)
 
 -- each record carrieth the direct child records in their field order.
 memoResult :: Scope -> [Int] -> Term -> Term

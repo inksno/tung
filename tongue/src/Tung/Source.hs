@@ -17,6 +17,7 @@ module Tung.Source
     cacheKeys,
     compilerBuild,
     loadInterfaces,
+    recordUniverses,
     saveInterfaces,
     CompileFailure (..),
     FailureKind (..),
@@ -59,11 +60,13 @@ where
 import Data.Either (fromRight)
 import Data.List (sortOn)
 import Data.Map.Strict qualified as Map
+import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Identity (ModuleId (..), SymbolId (..))
-import Tung.Source.Cache (cacheKeys, compilerBuild, loadInterfaces, saveInterfaces)
+import Tung.Primitive (syntaxBuiltInNames)
+import Tung.Source.Cache (cacheKeys, compilerBuild, loadInterfaces, recordUniverses, saveInterfaces)
 import Tung.Source.Declaration (insertDeclarations, recoverDeclarations)
 import Tung.Source.Elaborate (elaborateHoles, elaborateHolesReport)
 import Tung.Source.Environment
@@ -131,22 +134,27 @@ reachable compiled modules declarations = foldl load compiled [path | (_, Import
     load done path = fromRight done (compileImports done modules [path])
 
 -- the names a source may write at its top level, without checking it: its own
--- declarations, then its imports' names, each marked when it nameth a
--- constructor. a failed import contributeth nothing.
+-- declarations, then its imports' names and unshadowed built-ins, each marked
+-- when it nameth a constructor. a failed import contributeth nothing.
 snapshotVisible :: Map.Map String SourceProgram -> SourceSnapshot -> Map.Map String SourceSnapshot -> [(String, SymbolId, Bool)]
-snapshotVisible compiled source modules = own ++ imported
+snapshotVisible compiled source modules = own ++ imported ++ builtIns
   where
     (declarations, _, _) = recoverSnapshot source
     reached = reachable compiled modules declarations
     available = [entry | entry@(_, ImportDeclaration path _) <- declarations, Map.member path reached]
     own = [(name, SymbolId RootModule name, constructor) | (_, declaration) <- declarations, (name, constructor) <- declaredNames declaration]
-    imported = case Modules.moduleEnvironment available reached of
+    environment = Modules.moduleEnvironment available reached
+    imported = case environment of
       Left _ -> []
       Right SourceProgram {globalNames, programEnvironment} ->
         [ (name, symbol, isConstructor (Map.lookup symbol (globals programEnvironment)))
         | (name, binding) <- Map.toList (nameTable globalNames),
           Just symbol <- [bindingSymbol binding]
         ]
+    shadowed =
+      Set.fromList [name | (name, _, _) <- own]
+        `Set.union` either (const Set.empty) (Map.keysSet . nameTable . globalNames) environment
+    builtIns = [(name, SymbolId PrimitiveModule name, False) | name <- syntaxBuiltInNames, Set.notMember name shadowed]
     isConstructor = \case
       Just Definition {definitionBody = DataConstructor _ _} -> True
       _ -> False

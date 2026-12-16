@@ -2,15 +2,11 @@ bring class/algebra/partial/semigroupoid.tung
 bring often.tung
 bring type/and.tung
 bring type/list.tung
-bring type/optional.tung
 
 let can_divide
   : [@α: *, @: α hath_%, @: α hath_zero, @: α hath_≍, divisor: α, dividend: α,
     𝟚]
-  ≔ match dividend % divisor {
-    none                ^ nay,
-    (_ ⸴ leftover) some ^ leftover ≍ zero
-  }
+  ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {
   fizz: _fizzbuzz,

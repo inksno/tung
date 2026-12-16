@@ -9,16 +9,22 @@ import Control.Monad (unless)
 import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe)
+import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitFailure, exitWith)
 import System.FilePath ((</>))
+import System.IO (hPutStrLn, hSetEncoding, hSetNewlineMode, noNewlineTranslation, stderr, stdin, stdout)
 import Tung
 import Tung.Run qualified as Run
 import Tung.Source qualified as Source
 
 main :: IO ()
 main = do
+  -- sources and output are utf-8 with line feeds on every system, whatever
+  -- the locale or console saith.
+  setLocaleEncoding utf8
+  mapM_ (\handle -> hSetEncoding handle utf8 >> hSetNewlineMode handle noNewlineTranslation) [stdin, stdout, stderr]
   arguments <- getArgs
   (strict, allowed, args) <- either (\message -> putStrLn message >> exitFailure) pure (commandOptions arguments)
   case args of
@@ -30,6 +36,7 @@ main = do
     ["--library-paths"] -> getCurrentDirectory >>= listLibraryPaths
     ["--library-paths", path] -> listLibraryPaths path
     ["--check", path] -> checkFile strict path
+    ["--pieces", path] -> readFile path >>= putStr . concatMap ((++ "\n") . renderPiece) . lexPieces
     ["--tidy-stdin"] -> getContents >>= either (\message -> putStrLn ("tidy error: " ++ message) >> exitFailure) putStr . formatSource
     "--tidy" : paths | not (null paths) -> mapM formatFile paths >>= \results -> unless (and results) exitFailure
     ["--help"] -> putStr usage
@@ -61,7 +68,7 @@ withProject base load failed action =
     Right roots ->
       load roots >>= \case
         Left message -> projectFailure message
-        Right project@Project {projectPath, projectSource, projectImports, projectSnapshot, projectImportSnapshots} -> do
+        Right project@Project {projectPath, projectSource, projectImports, projectImportPaths, projectSnapshot, projectImportSnapshots} -> do
           -- imports reuse checked interfaces; newly checked ones are saved.
           directory <- cacheDirectory projectPath
           keys <- (`Source.cacheKeys` projectImportSnapshots) <$> Source.compilerBuild
@@ -69,7 +76,12 @@ withProject base load failed action =
           let failure known problem = failed project (failureDiagnostic projectSource projectImports problem) (Source.recoverSnapshotHoles known (SourceModule projectPath) projectSnapshot projectImportSnapshots)
           case imported of
             Left problem -> failure available problem
-            Right reached -> either (failure reached) (action . fst) (Source.compileSnapshot reached (SourceModule projectPath) projectSnapshot projectImportSnapshots)
+            Right reached -> do
+              -- a module that bringeth a shown name was checked against its
+              -- universe constraints, which no source spelleth.
+              changed <- Source.recordUniverses directory reached
+              mapM_ (\(path, name) -> hPutStrLn stderr ("note: " ++ Map.findWithDefault path path projectImportPaths ++ ": the inferred universe constraints of shown '" ++ name ++ "' changed, and modules that bring it depend on them")) changed
+              either (failure reached) (action . fst) (Source.compileSnapshot reached (SourceModule projectPath) projectSnapshot projectImportSnapshots)
 
 -- a file's failure is reported in the file that raised it.
 withProgram :: FilePath -> (Source.SourceProgram -> IO ()) -> IO ()
@@ -182,6 +194,7 @@ usage =
          tung --name <name> <file.tung>
          tung --tidy <file.tung>...
          tung --tidy-stdin
+         tung --pieces <file.tung>
          tung --language-metadata
          tung --library-paths [project-path]
 
@@ -189,5 +202,6 @@ usage =
   --no-sorry before a command rejecteth any reachable sorry.
   --allow-axiom <name> may precede --name repeatedly; --no-axiom alloweth none.
   without either option, --name useth the nearest tung.yaml proof policy.
+  --pieces printeth each lexed piece's utf-16 span and kind, one per line.
 
   """

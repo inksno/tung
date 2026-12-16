@@ -7,6 +7,12 @@ on:
 permissions:
   contents: read
 
+# ci solveth dependencies against a fixed hackage index, so a new upload
+# cannot change a run's build plan. local builds keep their own index;
+# raise this date in its own change after checking that it still solveth.
+env:
+  HACKAGE_INDEX_STATE: "2026-09-25T01:47:07Z"
+
 concurrency:
   group: test-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,20 +22,33 @@ jobs:
     name: ${{ matrix.check }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    # the makefile's recipes are posix shell, which windows runneth in git's
+    # bash.
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
         include:
           - { check: compiler, target: compiler-test, os: ubuntu-latest }
           - { check: compiler, target: compiler-test, os: macos-latest }
+          - { check: compiler, target: compiler-test, os: windows-latest }
           - { check: byspel, target: byspel-test, os: ubuntu-latest }
           - { check: byspel, target: byspel-test, os: macos-latest }
+          - { check: byspel, target: byspel-test, os: windows-latest }
+          - { check: self, target: self-test, os: ubuntu-latest }
           - { check: editor, target: editor-test, os: ubuntu-latest }
           - { check: tidy, target: tidy-check, os: ubuntu-latest }
           - { check: prose, target: prose-test, os: ubuntu-latest }
           - { check: formula, target: formula-check, os: ubuntu-latest }
 
     steps:
+      # sources and expected outputs end lines with a line feed alone.
+      - name: keep line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - name: check out source
         uses: actions/checkout@v6
 
@@ -46,15 +65,24 @@ jobs:
           sdk=$(DEVELOPER_DIR=$developer xcrun --sdk macosx --show-sdk-path)
           sudo ln -sfn "$sdk" /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
 
+      - name: set up make
+        if: runner.os == 'Windows'
+        run: choco install make --no-progress -y
+
       - name: set up haskell
-        if: matrix.check == 'compiler' || matrix.check == 'editor' || matrix.check == 'byspel' || matrix.check == 'tidy'
+        if: matrix.check == 'compiler' || matrix.check == 'editor' || matrix.check == 'byspel' || matrix.check == 'self' || matrix.check == 'tidy'
         uses: haskell-actions/setup@v2
         with:
           ghc-version: 9.12.4
           cabal-version: 3.16.1.0
 
+      - name: pin the hackage index
+        if: matrix.check == 'compiler' || matrix.check == 'editor' || matrix.check == 'byspel' || matrix.check == 'self' || matrix.check == 'tidy'
+        run: |
+          printf 'index-state: hackage.haskell.org %s\n' "$HACKAGE_INDEX_STATE" > tongue/cabal.project.local
+
       - name: set up node
-        if: matrix.check == 'editor' || matrix.check == 'prose' || matrix.check == 'byspel'
+        if: matrix.check == 'editor' || matrix.check == 'prose' || matrix.check == 'byspel' || matrix.check == 'self'
         uses: actions/setup-node@v6
         with:
           node-version: 26.4.0
@@ -62,7 +90,7 @@ jobs:
 
       - name: set up ormolu
         if: matrix.check == 'tidy'
-        run: cabal install ormolu --install-method=copy --installdir="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        run: cabal install ormolu --index-state="hackage.haskell.org $HACKAGE_INDEX_STATE" --install-method=copy --installdir="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: set up ruby
         if: matrix.check == 'formula'

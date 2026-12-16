@@ -15,6 +15,22 @@ paths, and library comments.
   word may yet be replaced by its common term; once replaced, do not bring
   the old word back.
 
+a name never saith `left` or `right`: those name a side of the page, which
+a reader of a right-to-left script seeth the other way round. name the
+order or the role instead:
+
+- an operand or a side of a law is `former` or `latter`, as
+  `lemma_ℕ_≤_⋎_former`, or the name spelleth the expression in term order,
+  as `zero_+_≈` and `+_zero_≈` or `·_≤_nonnegative` and `nonnegative_·_≤`.
+- a search tree's children are `low` and `high`, by their keys.
+- of two functors or maps between two places, one goeth `forth` and the
+  other `back`, as an adjunction's `forth` and `back`.
+- a direction of folding or association is the order of its terms, as
+  `<{` and `>{`.
+
+prose may still use a fixed term of the literature, as `left adjoint`, beside
+the name.
+
 a name useth the plain verb, as `gather`, `flip`, and `sift`, unless it
 must tell the agent, the patient, or the event apart. an agent adjective,
 describing the one who doeth, taketh `-and`; and an event

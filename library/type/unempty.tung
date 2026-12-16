@@ -49,6 +49,9 @@ bizen: unempty functor {
       ({l: α list ^ (l functor~map identity) = l} unbuild list reflect {
         head, _, proof ^ (head ‥) leibnitz proof
       } leftover)
+
+  let map_map: [@α:, @β:, @γ:, first ‥′ leftover:, f:, g:]
+    ≔ ((first f $ g) ‥′) leibnitz (leftover functor~map_map f g)
 }
 
 bizen: [@α: *, (α unempty) semigroup_·] {
@@ -133,7 +136,7 @@ let bind_to_list
     b ‥′ b…′ ^
       ((b…′ map f) gather_to_list (b f)) transit
         ((((b f) to_list) ·) leibnitz
-          (monad~flat leibnitz (b…′ map_map f to_list)))
+          (monad~flat leibnitz (b…′ list_theorem~map_map f to_list)))
   }
 
 let lemma_bind_bind

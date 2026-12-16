@@ -8,18 +8,22 @@ module Tung.Source.Expression
   )
 where
 
-import Control.Monad (forM_, unless)
+import Control.Monad (forM, forM_, unless, when)
+import Data.Foldable (traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
+import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (literalType)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
+import Tung.Core.Universe qualified as U
 import Tung.Identity (inductionSymbol)
+import Tung.Primitive (equivalenceId)
 import Tung.Source.Environment
 import Tung.Source.Instance (classFamily, implicitArgument, settleAnnotation, solveDeterminedInstances)
 import Tung.Source.Pattern qualified as Patterns
@@ -52,6 +56,8 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
       _ -> pure ()
     recordWritten span inner term
     pure result
+  expression
+    | intervalName names scope expression -> E.failure "the interval 𝕀 is only the input of a function"
   Name name -> do
     term <- case elemIndex (Just name) locals of
       Just index -> pure (Local index)
@@ -74,9 +80,20 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
   Universe -> do
     level <- E.freshLevel
     pure (Sort level, N.VSort (LSucc level))
+  Application Universe arguments -> do
+    level <- writtenLevel names scope arguments
+    pure (Sort level, N.VSort (LSucc level))
   Product parameters result -> productTerm scope parameters
     where
       productTerm current [] = inferExpression environment names current result
+      -- a product over the interval taketh its result's universe.
+      productTerm current (Parameter {..} : remaining)
+        | intervalName names current parameterType = do
+            recordInterval parameterType
+            let inner = extend current parameterName N.VInterval
+            (codomain, codomainType) <- productTerm inner remaining
+            codomainLevel <- requireUniverse inner codomainType
+            pure (Pi parameterPlicity Interval codomain, N.VSort codomainLevel)
       productTerm current (Parameter {..} : remaining) = do
         (domain, domainType) <- inferExpression environment names current parameterType
         -- a slot's known requirements are found before later slots add
@@ -96,13 +113,44 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
   Lambda (Binder {..} : remaining) body -> do
     (domain, domainValue) <- case binderAnnotation of
       Nothing -> E.freshLevel >>= E.newMeta context . N.VSort
-      Just domainExpression -> inferAnnotation environment names scope domainExpression
+      Just domainExpression
+        | intervalName names scope domainExpression -> recordInterval domainExpression >> pure (Interval, N.VInterval)
+        | otherwise -> inferAnnotation environment names scope domainExpression
     let current = extend scope binderName domainValue
     (bodyTerm, bodyType) <- inferExpression environment names current (Lambda remaining body)
     codomain <- quoteFolded current bodyType
     pure (Core.Lambda binderPlicity domain bodyTerm, N.VPi binderPlicity domainValue (N.Closure (K.contextValues context) codomain))
   Application function arguments
     | Just lambda <- placeholderLambda function arguments -> inferExpression environment names scope lambda
+  Application function@(Name name) (Argument Explicit sides : arguments)
+    | name == "compose",
+      primitiveName name names scope -> do
+        (points, base) <- compositionArguments arguments
+        (baseTerm, ty) <- inferExpression environment names scope base
+        composition environment names scope function name sides points baseTerm ty
+  Application function@(Name "glue") [Argument Explicit (Cases rows), Argument Explicit base]
+    | primitiveName "glue" names scope -> do
+        recordPrimitive "glue" True function
+        (baseTerm, baseType) <- inferExpression environment names scope base
+        level <- requireUniverse scope baseType
+        let row Row {rowPatterns, rowBody} = do
+              face <- systemFace environment names scope rowPatterns
+              (inner, _) <- onFace scope face (N.VSort level)
+              let restricted = scopeContext inner
+              (ty, _) <- E.newMeta restricted (N.VSort level)
+              equivalence <- E.evaluate restricted (Core.Apply Explicit (Core.Apply Explicit (Global equivalenceId [level, level]) ty) baseTerm)
+              (face,ty,) <$> checkExpression environment names inner rowBody equivalence
+        cases <- traverse row rows
+        let term = Glue baseTerm cases
+        (term,) <$> inferCore scope term
+  Application function@(Name "unglue") [Argument Explicit value]
+    | primitiveName "unglue" names scope -> do
+        recordPrimitive "unglue" False function
+        (valueTerm, ty) <- inferExpression environment names scope value
+        forced <- E.force ty
+        quoteFolded scope forced >>= \case
+          Glue baseTerm cases | N.VGlue base _ <- forced -> pure (Unglue baseTerm cases valueTerm, base)
+          _ -> E.failure "'unglue' taketh a value of a glue type"
   Application (Name name) arguments
     | Nothing <- elemIndex (Just name) locals,
       Just recursion <- recursiveBinding name scope ->
@@ -136,7 +184,10 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     levels <- E.freshLevels (definitionUniverses (snd accessor))
     let function = Global (fst accessor) levels
     functionType <- inferCore scope function
-    value <- eval scope term
+    -- the value only instantiateth the field's type, so it stayeth folded:
+    -- `(s lemma_inverse_of z).law` forced would name the quotient
+    -- eliminator `lemma_inverse_of` is stuck in.
+    value <- evalArgument scope term
     let project applied current =
           E.force current >>= \case
             N.VPi Implicit domain codomain -> do
@@ -213,8 +264,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
   where
     checkDeferred (expression, domain, hole, _) = do
       checked <- checkExpression environment names scope expression domain
-      value <- eval scope checked
-      E.unify context hole value
+      E.fillChecked context hole checked (eval scope checked)
     -- after the written arguments, a pending requirement is still searched.
     go _ _ _ term ty [] [] deferred =
       E.force ty >>= \case
@@ -228,28 +278,44 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
         _ -> pure (term, ty, deferred)
     go motive open position term ty explicit implicit deferred =
       E.force ty >>= \case
+        -- a path is applied at an interval value, naming its type's endpoints.
+        N.VPath family left right
+          | argument : rest <- explicit -> do
+              argumentTerm <- checkExpression environment names scope (argumentExpression argument) N.VInterval
+              resultType <- evalArgument scope argumentTerm >>= E.instantiate family
+              leftTerm <- quoteFolded scope left
+              rightTerm <- quoteFolded scope right
+              go Nothing False (position + 1) (PathApply term argumentTerm leftTerm rightTerm) resultType rest implicit deferred
         N.VPi plicity domain codomain -> do
-          -- a written `@x` filleth the next implicit input that instance search
-          -- doth not fill.
-          requirement <- isRequirement names plicity domain
+          -- written `@x` fill implicit inputs in declaration order, except
+          -- those that `@: class` declareth, which only search filleth.
+          let fills = not (null implicit) && writable plicity
           let afterGoal = plicity == Explicit && open && maybe False ((position `elem`) . snd) motive
           (argumentTerm, argumentValue, nextExplicit, nextImplicit, nextDeferred, omitted) <- case (plicity, explicit, implicit) of
             (Explicit, arg : rest, _) -> supplied domain arg afterGoal rest implicit deferred
-            (Implicit, _, arg : rest) | not requirement -> supplied domain arg False explicit rest deferred
+            (Implicit, _, arg : rest) | fills -> supplied domain arg False explicit rest deferred
             (Implicit, _, _) -> do
               (argumentTerm, argumentValue) <- implicitArgument names (scopeContext scope) domain
               pure (argumentTerm, argumentValue, explicit, implicit, deferred, True)
             _ -> E.failure "explicit argument required before a later implicit argument"
           resultType <- E.instantiate codomain argumentValue
           -- only an omitted family is found from the goal.
-          let opened = open || omitted && maybe False ((== position) . fst) motive
+          let opened = open || omitted && maybe False ((position `elem`) . fst) motive
           go motive opened (position + 1) (Apply plicity term argumentTerm) resultType nextExplicit nextImplicit nextDeferred
         neutral@(N.VNeutral (N.NMeta _ _))
           | null implicit -> do
               (domain, codomain) <- E.ensurePi Explicit neutral
               go Nothing False position term (N.VPi Explicit domain codomain) explicit implicit deferred
           | otherwise -> E.failure "implicit parameter order requireth a function annotation"
+        _
+          | null explicit,
+            _ : _ <- implicit ->
+              E.failure "a written `@` argument hath no implicit input left to fill"
         _ -> E.failure "application requireth a function"
+    -- `@_` leaveth its input to inference or search.
+    supplied domain Argument {argumentPlicity = Implicit, argumentExpression = Wildcard} _ explicit implicit deferred = do
+      (term, value) <- implicitArgument names (scopeContext scope) domain
+      pure (term, value, explicit, implicit, deferred, True)
     supplied domain argument afterGoal explicit implicit deferred = do
       let expression = argumentExpression argument
       waiting <- if afterGoal then pure True else unknownCaseInput expression domain
@@ -276,14 +342,18 @@ isRequirement names plicity domain
   | otherwise = pure False
 
 -- a function whose result applieth one of its own implicit type families,
--- as `transport` applieth its property, is a motive function, as lean's
+-- as `rewrite` applieth its predicate, is a motive function, as lean's
 -- `elab_as_elim` nameth it. the explicit inputs whose types mention the family
 -- are checked after the result meeteth the expected type, so occurrence
--- abstraction findeth the family in the goal rather than in an input. a family
--- that a requirement mentioneth is a class carrier, found by instance search.
--- the result holdeth the family's position in the telescope and the positions
--- of those inputs.
-motiveInputs :: Names -> Scope -> N.Value -> Int -> Elaboration (Maybe (Int, [Int]))
+-- abstraction findeth the family in the goal rather than in an input. a result
+-- that only mentioneth families, as `map₂`'s `γ quotient relation″` doth, or
+-- the rest of a function type left unapplied, learneth them from the goal the
+-- same way, as lean propagateth the expected type first: an input whose type
+-- nameth `relation″` would otherwise fix it by unifying with an unfolded
+-- relation. a family that a requirement mentioneth is a class carrier, found
+-- by instance search. the result holdeth the families' positions in the
+-- telescope and the positions of those inputs.
+motiveInputs :: Names -> Scope -> N.Value -> Int -> Elaboration (Maybe ([Int], [Int]))
 motiveInputs names scope functionType explicitCount = walk 0 explicitCount functionType [] Set.empty []
   where
     base = depth scope
@@ -292,7 +362,7 @@ motiveInputs names scope functionType explicitCount = walk 0 explicitCount funct
         N.VPi plicity domain codomain -> do
           requirement <- isRequirement names plicity domain
           if remaining == 0 && (plicity == Explicit || not requirement)
-            then pure Nothing
+            then learnt position ty families carriers inputs
             else do
               mentioned <- if null families then pure Set.empty else mentions position domain
               family <- if plicity == Implicit && not requirement then isFamily position domain else pure False
@@ -309,8 +379,15 @@ motiveInputs names scope functionType explicitCount = walk 0 explicitCount funct
             let motive = level - base,
             motive `elem` families,
             Set.notMember motive carriers ->
-              pure (Just (motive, reverse [position | (position, mentioned) <- inputs, Set.member motive mentioned]))
-        _ -> pure Nothing
+              pure (Just ([motive], reverse [position | (position, mentioned) <- inputs, Set.member motive mentioned]))
+        _ -> learnt position ty families carriers inputs
+    learnt position ty families carriers inputs
+      | null families = pure Nothing
+      | otherwise = do
+          mentioned <- mentions position ty
+          let found = [family | family <- families, Set.member family mentioned, Set.notMember family carriers]
+              waiting = reverse [input | (input, inputMentions) <- inputs, any (`Set.member` inputMentions) found]
+          pure if null found || null waiting then Nothing else Just (found, waiting)
     -- the telescope positions a domain mentioneth.
     mentions position domain = do
       term <- E.quoteFolded (base + position) domain
@@ -335,6 +412,7 @@ checkExpression environment names scope (Located span inner) expected = E.locate
   pure term
 checkExpression environment names scope expression expected = E.force expected >>= check
   where
+    check N.VInterval = checkInterval environment names scope expression
     check expected = case expression of
       -- `sorry` standeth for a settled expected type itself, without an
       -- inference hole.
@@ -367,10 +445,52 @@ checkExpression environment names scope expression expected = E.force expected >
           (current, resultType) <- bindDomain scope binderName domain codomain
           bodyTerm <- checkExpression environment names current (Lambda remaining body) resultType
           pure (Core.Lambda plicity domainTerm bodyTerm)
+        -- a lambda against a path type is a path; its body at each end must
+        -- be that end of the type.
+        N.VPath family left right | binderPlicity == Explicit -> do
+          intervalAnnotation names scope "a path's" binderAnnotation
+          let current = extend scope binderName N.VInterval
+          resultType <- E.instantiate family (N.VNeutral (N.NLocal (depth scope)))
+          bodyTerm <- checkExpression environment names current (Lambda remaining body) resultType
+          let endpoint point expectedEnd = do
+                actual <- E.evaluate (K.atPoint (scopeContext scope) point) bodyTerm
+                E.unify (scopeContext scope) actual expectedEnd
+          endpoint I.Zero left
+          endpoint I.One right
+          pure (PathLambda bodyTerm)
         _ -> inferred expected
       Lambda [] body -> checkExpression environment names scope body expected
       Application function arguments
         | Just lambda <- placeholderLambda function arguments -> checkExpression environment names scope lambda expected
+      -- a composition's base hath the expected type.
+      Application function@(Name name) (Argument Explicit sides : arguments)
+        | name == "compose",
+          primitiveName name names scope -> do
+            (points, base) <- compositionArguments arguments
+            baseTerm <- checkExpression environment names scope base expected
+            fst <$> composition environment names scope function name sides points baseTerm expected
+        | name `elem` ["glue", "unglue"],
+          primitiveName name names scope -> do
+            (term, actual) <- inferExpression environment names scope expression
+            specialise names scope term actual expected
+      -- a glued value's sides are in its glue type's cases, its base value in
+      -- the base. the kernel checketh that each side is the base value on its
+      -- face.
+      Application function@(Name "englue") [Argument Explicit (Cases rows), Argument Explicit value]
+        | primitiveName "englue" names scope,
+          N.VGlue base cases <- expected -> do
+            recordPrimitive "englue" False function
+            unless (length rows == length cases) (E.failure "a glued value hath one side for each case of its glue type")
+            baseTerm <- quoteFolded scope base
+            valueTerm <- checkExpression environment names scope value base
+            sides <- forM (zip rows cases) \(Row {rowPatterns, rowBody}, (_, caseType, equivalence)) -> do
+              face <- systemFace environment names scope rowPatterns
+              (inner, sideType) <- onFace scope face caseType
+              (face,,,) <$> quoteFolded scope caseType <*> quoteFolded scope equivalence <*> checkExpression environment names inner rowBody sideType
+            let term = GlueIn baseTerm sides valueTerm
+            actual <- inferCore scope term
+            specialise names scope term actual expected
+        | primitiveName "englue" names scope -> E.failure "'englue' taketh a system and a base value, against a glue type"
       -- a written type with holes learnth from the expected type before the body
       -- is checked. a polymorphic annotation is specialised instead.
       Ascription body annotation -> checkAscription environment names scope body annotation expected (checkExpression environment names)
@@ -392,24 +512,142 @@ checkExpression environment names scope expression expected = E.force expected >
       Core.Lambda Implicit domainTerm <$> checkExpression environment names current expression resultType
     inferred expected = do
       (term, actual) <- case expression of
+        Application Universe _ -> inferExpression environment names scope expression
         Application function arguments
           | not (recursiveApplication scope function) -> inferApplication environment names scope (Just expected) function arguments
         _ -> inferExpression environment names scope expression
       specialise names scope term actual expected
 
+-- `𝕀` nameth the interval where no local or import shadoweth it.
+intervalName :: Names -> Scope -> Expression -> Bool
+intervalName names scope = \case
+  Name "𝕀" -> primitiveName "𝕀" names scope
+  _ -> False
+
+recordInterval :: Expression -> Elaboration ()
+recordInterval = recordPrimitive "𝕀" True
+
+-- a written built-in, and whether it nameth a type, for the editor.
+recordPrimitive :: String -> Bool -> Expression -> Elaboration ()
+recordPrimitive name namesType expression =
+  forM_ (expressionSpan expression) \span -> E.recordResolved span (K.SymbolId K.PrimitiveModule name) namesType
+
+-- a written binder type where only an interval variable may be bound.
+intervalAnnotation :: Names -> Scope -> String -> Maybe Expression -> Elaboration ()
+intervalAnnotation names scope owner annotation = forM_ annotation \written -> do
+  unless (intervalName names scope written) (E.failure (owner ++ " input is an interval variable, of type 𝕀"))
+  recordInterval written
+
+-- a spelling of the core, as `𝕀` and `compose`, that no local, active
+-- recursion, or import shadoweth.
+primitiveName :: String -> Names -> Scope -> Bool
+primitiveName name names scope = Just name `notElem` scopeNames scope && isNothing (lookupName name names) && isNothing (recursiveBinding name scope)
+
+-- `{i ^ {j = 1 ^ u, j = k ^ v}} compose r s a` composeth `a` in its type
+-- `α` from `r` to `s`. each row's patterns are equations between interval
+-- values, and the row's face is where they all hold. each side is a value
+-- of `α` over `i` that at `r` is `a` on its face, and sides agree where both
+-- faces hold. a face may not name `i`. the path that at `j` composeth from
+-- `r` to `j`, from `a` to the composition, is `{j ^ … compose r j a}`.
+composition :: K.Environment -> Names -> Scope -> Expression -> String -> Expression -> (Expression, Expression) -> Term -> N.Value -> Elaboration (Term, N.Value)
+composition environment names scope function name sides (from, to) base ty = case sides of
+  Lambda [Binder {binderPlicity = Explicit, binderName, binderAnnotation}] (Cases rows) -> do
+    recordPrimitive name False function
+    intervalAnnotation names scope "a system's" binderAnnotation
+    let current = extend scope binderName N.VInterval
+    cases <- traverse (row current) rows
+    tyTerm <- quoteFolded scope ty
+    fromTerm <- checkInterval environment names scope from
+    term <- (\toTerm -> Compose tyTerm fromTerm toTerm cases base) <$> checkInterval environment names scope to
+    (term,) <$> inferCore scope term
+  _ -> E.failure ("'" ++ name ++ "' taketh a system, as `{i ^ {j = 0 ^ a, j = 1 ^ b}}`, first")
+  where
+    row current Row {rowPatterns, rowBody} = do
+      face <- systemFace environment names current rowPatterns
+      (inner, sideType) <- onFace current face ty
+      side <- checkExpression environment names inner rowBody sideType
+      (,side) <$> traverse (\(left, right) -> (,) <$> outer left <*> outer right) face
+    outer term = do
+      when (0 `elem` freeIndices term) (E.failure "a face cannot name its system's own variable")
+      pure (substituteTerm IntervalZero term)
+
+-- a system row's scope and expected type where its face holdeth: a side
+-- need only be typed there. an impossible face leaveth both, as its side is
+-- never used.
+onFace :: Scope -> [(Term, Term)] -> N.Value -> Elaboration (Scope, N.Value)
+onFace scope face expected =
+  K.faceWith E.operations context face >>= \case
+    Nothing -> pure (scope, expected)
+    Just solved -> do
+      inner <- K.restrictWith E.operations context solved
+      restricted <- quoteFolded scope expected >>= E.evaluate inner
+      pure (scope {scopeContext = inner}, restricted)
+  where
+    context = scopeContext scope
+
+-- a system row's face: equations between interval values, where all hold.
+systemFace :: K.Environment -> Names -> Scope -> [Expression] -> Elaboration [(Term, Term)]
+systemFace environment names scope = traverse \case
+  Application (Name "=") [Argument Explicit left, Argument Explicit right]
+    | Just "=" `notElem` scopeNames scope -> (,) <$> point left <*> point right
+  _ -> E.failure "a system's case is a face, as `j = 1` or `j = k`"
+  where
+    point expression = checkExpression environment names scope expression N.VInterval
+
+-- a composition's two points and base after its system.
+compositionArguments :: [Argument] -> Elaboration ((Expression, Expression), Expression)
+compositionArguments = \case
+  [Argument Explicit from, Argument Explicit to, Argument Explicit base] -> pure ((from, to), base)
+  _ -> E.failure "'compose' taketh a system, the two points it goeth between, and a base"
+
+-- an interval value: a variable, `0`, or `1`. no function yieldeth an
+-- interval value, so these spellings are read by the expected interval,
+-- whatever they name elsewhere.
+checkInterval :: K.Environment -> Names -> Scope -> Expression -> Elaboration Term
+checkInterval environment names scope = \case
+  LiteralExpression (NaturalValue 0) -> pure IntervalZero
+  LiteralExpression (NaturalValue 1) -> pure IntervalOne
+  expression -> do
+    (term, actual) <- inferExpression environment names scope expression
+    E.unify (scopeContext scope) actual N.VInterval
+    pure term
+
+-- `* @u` writeth a universe's level: a level name of the declaration's type,
+-- a natural number, `u + n`, or `u ⊔ v`.
+writtenLevel :: Names -> Scope -> [Argument] -> Elaboration Level
+writtenLevel names Scope {scopeNames} = \case
+  [Argument Implicit level] -> U.normaliseLevel <$> written level
+  _ -> E.failure "`*` taketh one written level, as `* @u`; a universe so written is applied in parentheses, as `(* @u) f`"
+  where
+    written = \case
+      Located span inner -> E.located span (written inner)
+      Name name
+        | Just name `elem` scopeNames || isJust (lookupName name names) -> E.failure ("'" ++ name ++ "' nameth a value; a level name is a fresh name")
+        | otherwise -> E.namedLevel name >>= maybe (E.failure ("the level '" ++ name ++ "' is not written in this declaration's type")) pure
+      LiteralExpression (NaturalValue count) -> pure (raise count LZero)
+      Application (Name "+") [Argument Explicit level, Argument Explicit (LiteralExpression (NaturalValue count))] -> raise count <$> written level
+      Application (Name "⊔") [Argument Explicit left, Argument Explicit right] -> LMax <$> written left <*> written right
+      _ -> E.failure "a written level is a level name, a natural number, `u + n`, or `u ⊔ v`"
+    raise count level = iterate LSucc level !! fromIntegral count
+
 -- a written name, a field, or the family after `unbuild` that checking
--- resolved to a global. an omitted implicit binder may wrap the term.
+-- resolved to a global. an omitted implicit binder may wrap the term. a
+-- written `*` and a written global's universes are where their universe
+-- holes came from, for an inconsistency to name.
 recordWritten :: SourceSpan -> Expression -> Term -> Elaboration ()
 recordWritten span expression term = case expression of
-  Name _ -> forM_ (global term) (E.recordName span)
-  Induce name -> forM_ (global term) (E.recordName (trailingSpan span name))
-  Projection _ field -> forM_ (global term) (E.recordName (trailingSpan span field))
+  Name name -> forM_ (global term) \(symbol, levels) -> do
+    E.recordName span symbol
+    traverse_ (E.recordLevelOrigin span ("a universe of '" ++ name ++ "'")) levels
+  Induce name -> forM_ (global term) (E.recordName (trailingSpan span name) . fst)
+  Projection _ field -> forM_ (global term) (E.recordName (trailingSpan span field) . fst)
+  Universe | Sort level <- term -> E.recordLevelOrigin span "`*`" level
   _ -> pure ()
   where
     global = \case
       Core.Lambda _ _ body -> global body
       other -> case fst (termSpine other) of
-        Global symbol _ -> Just symbol
+        Global symbol levels -> Just (symbol, levels)
         _ -> Nothing
 
 -- ordinary and recursive bodies share ascription checking. omitted implicit
@@ -453,7 +691,31 @@ specialise names scope = go
               (argumentTerm, argumentValue) <- implicitArgument names (scopeContext scope) domain
               resultType <- E.instantiate codomain argumentValue
               go (Apply Implicit term argumentTerm) resultType expected
-        actual -> term <$ E.unify (scopeContext scope) actual expected
+        actual -> do
+          target <- E.force expected
+          converted <- convert term actual target
+          case converted of
+            Just written -> do
+              ty <- E.infer (scopeContext scope) written
+              written <$ E.unify (scopeContext scope) ty expected
+            Nothing -> term <$ E.unify (scopeContext scope) actual expected
+    -- a path standeth where a function over the interval is expected, as
+    -- that function, and a function over the interval where a path is, its
+    -- ends being checked. both are applied alike, so the tidier may reduce
+    -- `{i ^ i p}` to `p`.
+    convert term actual target = case (actual, target) of
+      (N.VPath _ left right, N.VPi Explicit domain _) ->
+        E.force domain >>= \case
+          N.VInterval -> do
+            leftTerm <- shiftTerm 1 <$> quoteFolded scope left
+            rightTerm <- shiftTerm 1 <$> quoteFolded scope right
+            pure (Just (Core.Lambda Explicit Interval (PathApply (shiftTerm 1 term) (Local 0) leftTerm rightTerm)))
+          _ -> pure Nothing
+      (N.VPi Explicit domain _, N.VPath {}) ->
+        E.force domain >>= \case
+          N.VInterval -> pure (Just (PathLambda (Apply Explicit (shiftTerm 1 term) (Local 0))))
+          _ -> pure Nothing
+      _ -> pure Nothing
     -- an unknown expected type receiveth an instance, as in hindley-milner.
     shouldSpecialise (N.VPi Implicit _ _) = False
     shouldSpecialise _ = True

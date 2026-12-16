@@ -140,9 +140,9 @@ tests library example =
     rejectContaining "a model is checked against the binding's type" "cannot unify" $
       compile "let plus:[ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {a, b ^ +1} ",
     -- the model shareth the binding's checked type, so its universe
-    -- parameters agree even when the annotation nameth several families.
-    accepts "a model's annotation may name several universe-polymorphic families" $
-      compileWith library "type/natural.tung" (prelude ++ "bring type/and.tung let divide:[ℕ, ℕ, (ℕ ∧ ℕ) optional] ≔ 'divide_leftover_natural' foreign {_, _ ^ none} "),
+    -- parameters agree with the family the annotation nameth.
+    accepts "a model's annotation may name a universe-polymorphic family" $
+      compileWith library "type/natural.tung" (prelude ++ "bring type/and.tung let divide:[ℕ, ℕ, ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
     -- only the library file whose model is tested may give one, so a wrong
     -- model elsewhere cannot make a proof contradict a computation.
     rejectContaining "a model belongeth to its catalogued library file" "belongeth to type/natural.tung" $

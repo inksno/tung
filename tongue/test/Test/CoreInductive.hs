@@ -1,13 +1,14 @@
 -- induction exerciseth computation, indexed motives, and the kernel boundary.
 module Test.CoreInductive (group) where
 
+import Control.Monad (foldM)
 import Data.Either (isLeft, isRight)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
 
 group :: IO [Test]
-group = pure (tests ++ mutualTests ++ nestedTests)
+group = pure (tests ++ mutualTests ++ nestedTests ++ higherTests)
 
 tests :: [Test]
 tests =
@@ -24,6 +25,34 @@ tests =
       let motive = Lambda Explicit natural (sort 1)
           method = Lambda Explicit natural (Lambda Explicit (sort 1) (sort 0))
       normalise environment (apply Explicit (global "natural_induction" [level 2]) [motive, sort 0, method, zero]),
+    -- a parameter's type nameth no family, so it stayeth folded: `big`'s
+    -- body hath 2^30 nodes in normal form, as `s: ℝ quotient ≈` normalised
+    -- unfolded `≈` into the whole of real equivalence.
+    expectEq "a family's parameter types stay folded" (Right ()) $ do
+      start <- naturalEnvironment >>= \environment -> define environment (symbol "twice") (Just (Pi Explicit (sort 0) (sort 0))) (Lambda Explicit (sort 0) (Pi Explicit (Local 0) (Local 1)))
+      related <- defineInductive start (InductiveDeclaration (symbol "related") (symbol "related_induction") 1 0 [] (Pi Explicit (Pi Explicit natural (sort 0)) (sort 0)) [])
+      environment <- define related (symbol "big") (Just (Pi Explicit natural (sort 0))) (Lambda Explicit natural (iterate (Apply Explicit (global "twice" [])) natural !! 30))
+      let parameter = Apply Explicit (global "related" []) (global "big" [])
+      () <$ defineInductive environment (InductiveDeclaration (symbol "holder") (symbol "holder_induction") 1 0 [] (Pi Explicit parameter (sort 0)) [(symbol "hold", Pi Implicit parameter (Apply Explicit (global "holder" []) (Local 0)))]),
+    -- an earlier field only instantiateth a later one's type, so it stayeth a
+    -- projection of the folded value. forced, `boxes_at n` is an induction
+    -- stuck on `n`, and quoting it quoteth its step, which runneth 2^60
+    -- steps, as `(s lemma_inverse_of z).value` forced quoted every method of
+    -- the quotient eliminator its definition is stuck in.
+    expectEq "a dependent field's type nameth the folded earlier field" (Right ()) $ do
+      start <- boxEnvironment
+      environment <- foldM (\current (symbol', annotation, body) -> define current (symbol symbol') (Just annotation) body) start boxDefinitions
+      let at = Apply Explicit (global "boxes_at" []) (Local 0)
+      () <$ check environment (Lambda Explicit natural (Field 1 at)) (Pi Explicit natural (Apply Explicit (global "witness" []) (Field 0 at))),
+    -- the arguments of two `forget` applications differ, and learning so by
+    -- normal forms would run `slow`'s 2^60 steps; they are a trial, so
+    -- `forget` unfoldeth instead, as two reals with equal sequences meet
+    -- under `approximate` despite their regularity proofs.
+    expectEq "differing arguments of one head unfold the head before normalising" (Right ()) $ do
+      start <- boxEnvironment
+      environment <- foldM (\current (symbol', annotation, body) -> define current (symbol symbol') (Just annotation) body) start (namedBoxDefinitions ++ [("forget", Pi Explicit box (sort 0), Lambda Explicit box natural)])
+      let forgotten argument = Apply Explicit (global "forget" []) (Apply Explicit (global "boxes_at" []) argument)
+      () <$ check environment (Lambda Explicit natural (Apply Explicit (Apply Implicit (global "witness_make" []) (forgotten (Local 0))) zero)) (Pi Explicit natural (Apply Explicit (global "witness" []) (forgotten (successor (Local 0))))),
     expectEq "indexed induction retaineth the constructor result index" (Right vectorOne) $ do
       environment <- vectorEnvironment
       normalise environment vectorReconstruction,
@@ -93,30 +122,29 @@ tests =
       inferred <- inferInductive environment (symbol "inferred_box") (symbol "inferred_box_induction") 1 (Pi Implicit (Sort (LMeta 0)) (Sort (LMeta 0))) [(symbol "inferred_box_make", Pi Implicit (Sort (LMeta 0)) (Pi Explicit (Local 0) (Apply Implicit (global "inferred_box" [LMeta 0]) (Local 1))))] []
       result <- infer inferred (global "inferred_box" [level 0])
       validate inferred result,
-    expectEq
-      "inferred field constraints reach the family, constructor, and eliminator"
-      (Right [(name, True, True) | name <- ["universe_field", "universe_field_make", "universe_field_induction"]])
-      $ do
-        environment <-
-          inferInductive
-            emptyEnvironment
-            (symbol "universe_field")
-            (symbol "universe_field_induction")
-            0
-            (Sort (LMeta 0))
-            [(symbol "universe_field_make", Pi Explicit (Sort (LMeta 1)) (global "universe_field" [LMeta 0, LMeta 1]))]
-            []
-        traverse
-          ( \(name, extra) -> do
-              inferred <- infer environment (global name ([LMeta 0, LMeta 1] ++ extra))
-              infer environment (global name ([level 2, level 1] ++ extra)) >>= validate environment
-              pure
-                ( name,
-                  universeEntails (inferredConstraints inferred) (LevelBelow (LSucc (LParam 1)) (LParam 0)),
-                  isLeft (infer environment (global name ([level 1, level 1] ++ extra)))
-                )
-          )
-          [("universe_field", []), ("universe_field_make", []), ("universe_field_induction", [LZero])],
+    -- the family's sort is the least level above its field, as in lean, so
+    -- the family taketh only the field's level.
+    expectEq "an inferred family's sort is the least level its fields allow" (Right (Sort (LSucc (LParam 0)), [])) do
+      environment <-
+        inferInductive
+          emptyEnvironment
+          (symbol "universe_field")
+          (symbol "universe_field_induction")
+          0
+          (Sort (LMeta 0))
+          [(symbol "universe_field_make", Pi Explicit (Sort (LMeta 1)) (global "universe_field" [LMeta 0, LMeta 1]))]
+          []
+      mapM_ (\(name, levels) -> infer environment (global name levels) >>= validate environment) [("universe_field_make", [level 1]), ("universe_field_induction", [level 1, LZero])]
+      inferred <- infer environment (global "universe_field" [LMeta 0])
+      pure (inferredType inferred, inferredConstraints inferred),
+    -- a level the source wrote is a parameter, passed on by self references;
+    -- inference keepeth it, though no field nameth it.
+    expectEq "a written level in a self reference stayeth a parameter" (Right (2, Pi Explicit (Sort (LParam 0)) (Sort (LMax (LParam 0) (LParam 1))))) do
+      let lifted = Pi Explicit (Sort (LParam 0)) (Sort (LMax (LParam 0) (LParam 1)))
+      environment <- inferInductive emptyEnvironment (symbol "lifted") (symbol "lifted_induction") 1 lifted [(symbol "lifted_up", Pi Implicit (Sort (LParam 0)) (Pi Explicit (Local 0) (Apply Explicit (global "lifted" [LParam 0, LParam 1]) (Local 1))))] []
+      infer environment (global "lifted_up" [LParam 0, LParam 1]) >>= validate environment
+      inferred <- infer environment (global "lifted" [LParam 0, LParam 1])
+      pure (inferredUniverses inferred, inferredType inferred),
     rejectContaining "inductive inference cannot rewrite concrete self universes" "inference placeholders" $
       inferInductive emptyEnvironment (symbol "concrete") (symbol "concrete_induction") 0 (sort 0) [(symbol "concrete_make", global "concrete" [level 1])] []
   ]
@@ -191,6 +219,23 @@ mutualTests =
       mutual owner 1 (Pi Implicit (sort 0) (sort 0)) [(constructor, Pi Implicit (sort 0) (Pi Explicit (Apply Implicit (global peer []) (Local 0)) (Apply Implicit (global owner []) (Local 1))))]
     mutual name parameters annotation constructors =
       InductiveDeclaration (symbol name) (inductionSymbol (symbol name)) parameters 0 [] annotation [(symbol constructor, ty) | (constructor, ty) <- constructors]
+
+-- a path constructor's method is a path between the point methods' ends.
+higherTests :: [Test]
+higherTests =
+  [ expectEq "induction on a path constructor at a point is its method there" (normalise' (PathLambda (PathApply loop (Local 0) base base))) $
+      normalise' (PathLambda (apply Explicit (global "circle_induction" [level 0]) [Lambda Explicit circle circle, base, loop, PathApply loop (Local 0) base base])),
+    rejectAll "a path constructor's ends are built from constructors and recursive fields" ["built from constructors, recursive fields, and their paths"] $
+      defineInductive emptyEnvironment (circleWith [("base", circle), ("loop", Pi Explicit (Pi Explicit (RecordType []) circle) (Path circle (Apply Explicit (Local 0) (Record [])) base))]),
+    rejectAll "a path constructor's ends name only earlier constructors" ["unknown definition"] $
+      defineInductive emptyEnvironment (circleWith [("loop", Path circle base base), ("base", circle)])
+  ]
+  where
+    circle = global "circle" []
+    base = global "base" []
+    loop = global "loop" []
+    normalise' term = defineInductive emptyEnvironment (circleWith [("base", circle), ("loop", Path circle base base)]) >>= \environment -> normalise environment term
+    circleWith constructors = InductiveDeclaration (symbol "circle") (symbol "circle_induction") 0 0 [] (sort 0) [(symbol name, ty) | (name, ty) <- constructors]
 
 naturalEnvironment :: Either String Environment
 naturalEnvironment = defineInductive emptyEnvironment naturalDeclaration
@@ -292,6 +337,38 @@ badDeclaration field = InductiveDeclaration (symbol "bad") (symbol "bad_inductio
 
 apply :: Plicity -> Term -> [Term] -> Term
 apply plicity = foldl (Apply plicity)
+
+-- `witness α` holdeth a value of `α`; a `box` holdeth a type and a
+-- witness of it.
+boxEnvironment :: Either String Environment
+boxEnvironment = do
+  start <- naturalEnvironment
+  witnesses <- defineInductive start (InductiveDeclaration (symbol "witness") (symbol "witness_induction") 1 0 [] (Pi Explicit (sort 0) (sort 0)) [(symbol "witness_make", Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (global "witness" []) (Local 1))))])
+  defineInductive witnesses (InductiveDeclaration (symbol "box") (symbol "box_induction") 0 0 [] (sort 1) [(symbol "put", Pi Explicit (sort 0) (Pi Explicit (Apply Explicit (global "witness" []) (Local 0)) box))])
+
+-- `slow` reacheth `zero` after 2^60 steps. `boxes_at` nameth it only under a
+-- binder in its step, which checking never evaluateth and quoting doth.
+boxDefinitions :: [(String, Term, Term)]
+boxDefinitions =
+  [ ("double", Pi Explicit natural natural, Lambda Explicit natural (naturalInduction naturalMotive zero (Lambda Explicit natural (Lambda Explicit natural (successor (successor (Local 0))))) (Local 0))),
+    ("boxes_at", Pi Explicit natural box, boxesAt slow)
+  ]
+
+slow :: Term
+slow = naturalInduction naturalMotive zero (Lambda Explicit natural (Lambda Explicit natural (Local 0))) (iterate (Apply Explicit (global "double" [])) (successor zero) !! 60)
+
+boxesAt :: Term -> Term
+boxesAt value = Lambda Explicit natural (apply Explicit (global "natural_induction" [level 1]) [Lambda Explicit natural box, holding natural zero, Lambda Explicit natural (Lambda Explicit box (holding later (Lambda Explicit natural value))), Local 0])
+  where
+    holding ty field = apply Explicit (global "put" []) [ty, apply Explicit (Apply Implicit (global "witness_make" []) ty) [field]]
+    later = Pi Explicit natural natural
+
+-- as 'boxDefinitions', with `slow` named, so a folded quotation keepeth it.
+namedBoxDefinitions :: [(String, Term, Term)]
+namedBoxDefinitions = [definition | definition@("double", _, _) <- boxDefinitions] ++ [("slow", natural, slow), ("boxes_at", Pi Explicit natural box, boxesAt (global "slow" []))]
+
+box :: Term
+box = global "box" []
 
 global :: String -> [Level] -> Term
 global name = Global (symbol name)

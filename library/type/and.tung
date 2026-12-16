@@ -44,6 +44,8 @@ bizen: [@α: *, (α ∧) functor] {
   let map: [thing:, f:] ≔ thing bimap identity f
 
   let map_identity: [_ ⸴ _:] ≔ reflect
+
+  let map_map: [_ ⸴ _:, _:, _:] ≔ reflect
 }
 
 bizen: [@α: *, @: α monoid_·, (α ∧) applicative] {

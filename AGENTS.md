@@ -11,7 +11,7 @@ per audience; other documents link to it.
 | document                                             | audience | purpose                                                 |
 | ---------------------------------------------------- | -------- | ------------------------------------------------------- |
 | [`readme.md`](readme.md)                             | people   | install, run, and find the next step                    |
-| [`byspel/walkthrough.tung`](byspel/walkthrough.tung) | people   | a checked tour of the ordinary language                 |
+| [`byspel/walkthrough.tung`](byspel/walkthrough.tung) | people   | a checked tour of every language feature                |
 | [`vscode/readme.md`](vscode/readme.md)               | people   | editor setup and features                               |
 | [`AGENTS.md`](AGENTS.md)                             | agents   | workflow, writing rules, and test gates                 |
 | [`naming.md`](naming.md)                             | agents   | word choice and the words that differ from common terms |
@@ -92,20 +92,21 @@ three syntax facts cause frequent mistakes:
 
 ## change and test boundaries
 
-| change                                  | required follow-up                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| syntax or tokens                        | parser marks, tidier, diagnostics, language document, byspels, tests, and `vscode/` grammar      |
-| type, effect, class, or bizen semantics | type and evaluator regressions, library checking, and language document                          |
-| core or source checking                 | core and source test groups, their byspels, and `tongue/dependent.md`                            |
-| runtime or host surface                 | primitive or host catalogue, `library/_foreign.tung`, exact evaluator tests, and runner boundary |
-| public library api                      | doc comments, library tests, and a realistic byspel when useful                                  |
-| editor behaviour                        | `vscode/` compiler roles and navigation model, typescript checks, and editor tests               |
+| change                                  | required follow-up                                                                                            |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| syntax or tokens                        | parser marks, tidier, diagnostics, language document, byspels, tests, `vscode/` grammar, and the lexer's port |
+| type, effect, class, or bizen semantics | type and evaluator regressions, library checking, and language document                                       |
+| core or source checking                 | core and source test groups, their byspels, and `tongue/dependent.md`                                         |
+| runtime or host surface                 | primitive or host catalogue, `library/_foreign.tung`, exact evaluator tests, and runner boundary              |
+| public library api                      | doc comments, library tests, and a realistic byspel when useful                                               |
+| editor behaviour                        | `vscode/` compiler roles and navigation model, typescript checks, and editor tests                            |
 
 before handoff:
 
 - run `make compiler-test` for compiler or library work;
 - run `make editor-test` after editor, tidier, or syntax work;
 - run `make byspel-test` after runner or checker changes;
+- run `make self-test` after lexer or `self/` changes;
 - run `make prose-test` after prose changes;
 - run `git diff --check`;
 - report every check that could not run.

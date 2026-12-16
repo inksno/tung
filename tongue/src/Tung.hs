@@ -8,6 +8,7 @@ module Tung
     PieceKind (..),
     Placement (..),
     lexPieces,
+    renderPiece,
     tokenSpan,
     Tree (..),
     Leaf (..),
@@ -63,7 +64,7 @@ import Tung.Library (axiomPolicy, cacheDirectory, findManifest, proofAxiomPolicy
 import Tung.Primitive
 import Tung.Project
 import Tung.Source.Parse (sourceTree)
-import Tung.Token (Piece (..), PieceKind (..), Placement (..), SourceFailure (..), SourceSpan (..), Token (..), keywordNames, lexPieces, lexTokens, specialNameChars, tokenSpan)
+import Tung.Token (Piece (..), PieceKind (..), Placement (..), SourceFailure (..), SourceSpan (..), Token (..), keywordNames, lexPieces, lexTokens, renderPiece, specialNameChars, tokenSpan)
 
 -- compiler-owned language metadata consumed by editor and documentation tools.
 languageMetadata :: String
@@ -71,7 +72,9 @@ languageMetadata =
   "{\"keywords\":["
     ++ intercalate "," (map json keywordNames)
     ++ "],\"primitiveTypes\":["
-    ++ intercalate "," (map json primitiveTypeNames)
+    ++ intercalate "," (map json builtInTypeNames)
+    ++ "],\"primitiveFunctions\":["
+    ++ intercalate "," (map json builtInFunctionNames)
     ++ "],\"specialNameChars\":"
     ++ json specialNameChars
     ++ "}\n"

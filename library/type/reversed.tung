@@ -1,0 +1,24 @@
+bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_one.tung
+bring class/algebra/total/monoid_multiply.tung
+bring class/algebra/total/semigroup_multiply.tung
+bring is.tung
+
+## a value whose `·` taketh its two sides the other way round: `a · b` is
+## `b · a` in `α`.
+show type _reversed: [α: *, *] { reversed: [α, α _reversed] }
+
+bizen: [@α: *, @: α semigroup_·, (α _reversed) semigroup_·] {
+  let ·: [a reversed:, b reversed:] ≔ (b · a) reversed
+
+  let ·_·: [a reversed:, b reversed:, c reversed:]
+    ≔ reversed leibnitz ((c ·_· b a) symmetry)
+}
+
+bizen: [@α: *, @: α monoid_·, (α _reversed) monoid_·] {
+  let one ≔ one reversed
+
+  let one_·: [a reversed:] ≔ reversed leibnitz (a ·_one)
+
+  let ·_one: [a reversed:] ≔ reversed leibnitz (a monoid_multiply~one_·)
+}

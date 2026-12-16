@@ -10,10 +10,13 @@ bring type/zero.tung
 ## an inverse on both sides: `a ÷ b` is `a` multiplied by that inverse, so
 ## dividing undoeth multiplying and multiplying undoeth dividing. when
 ## multiplication swappeth, the one law giveth the other; here it need not.
-## dividing by `zero` is left unsaid: a law for it would make `zero` and `one`
-## the same.
+## dividing by `zero` giveth `zero`, as in lean and isabelle, so `÷` is total
+## and a theorem needeth no nonzero divisor where the zero case also holdeth.
+## the cancelling laws still need one.
 show class division_ring: [α: *, @: α ring, @: α hath_÷, *] {
   let one_not_zero: one ≠ zero
+
+  let ÷_zero: [dividend: α, (dividend ÷ zero) = zero]
 
   let ÷_·: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
     ((dividend ÷ divisor) · divisor) = dividend]

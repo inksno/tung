@@ -14,7 +14,12 @@ module Tung.Source.Unify
     fromEither,
     freshLevel,
     freshLevels,
+    nameLevels,
+    namedLevel,
     freshUniverses,
+    provisional,
+    oblige,
+    recordLevelOrigin,
     newMeta,
     newMetaWithout,
     evaluate,
@@ -27,11 +32,13 @@ module Tung.Source.Unify
     force,
     ensurePi,
     unify,
+    fillChecked,
     approximate,
     approximateFlexible,
     zonk,
     unsolved,
     infer,
+    operations,
     attempt,
     located,
     probe,
@@ -46,6 +53,7 @@ module Tung.Source.Unify
     recordHole,
     takeHoles,
     takeReferences,
+    recordResolved,
     recordName,
     takeNames,
   )
@@ -57,15 +65,17 @@ import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.Except (ExceptT, catchE, runExceptT, throwE, withExceptT)
 import Control.Monad.Trans.State.Strict (State, StateT, runState, runStateT)
 import Control.Monad.Trans.State.Strict qualified as State
+import Data.Containers.ListUtils (nubOrd)
 import Data.Either (isRight)
 import Data.Functor ((<&>))
 import Data.Functor.Const (Const (..))
-import Data.List (find, partition)
+import Data.List (find, isPrefixOf, partition, sortOn)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, isJust, isNothing)
 import Data.Set qualified as Set
 import Data.Traversable (mapAccumM)
 import Tung.Core.Check qualified as K
+import Tung.Core.Interval qualified as I
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Render (renderMismatchWith)
 import Tung.Core.Syntax
@@ -118,7 +128,15 @@ data Inference = Inference
     -- each written name resolved to a global, by its span, and whether that
     -- global nameth a type, newest first. speculative trials roll them back
     -- with their solutions.
-    resolvedNames :: [(SourceSpan, SymbolId, Bool)]
+    resolvedNames :: [(SourceSpan, SymbolId, Bool)],
+    -- the written `*` or global that each universe hole came from, by the
+    -- hole's index, for an inconsistency to name.
+    levelOrigins :: Map.Map Int (SourceSpan, String),
+    -- while one equation is unified, the depth of its context and the pairs
+    -- of hole-free sides already found unequal, with their failure.
+    unequal :: Maybe (Int, Map.Map (Int, Term, Term) SourceFailure),
+    -- the declaration's written level names, each a rigid universe parameter.
+    levelNames :: Map.Map String Int
   }
 
 -- a `sorry` with its source span, context, local names (innermost first),
@@ -147,7 +165,7 @@ runElaboration display globals action =
   let ((result, _), constraints) = runState (runStateT (runExceptT action) initial) (U.universes [])
    in (,U.universeConstraints constraints) <$> result
   where
-    initial = Inference display globals 0 0 0 Map.empty [] Set.empty 0 0 Map.empty False [] Set.empty [] Set.empty []
+    initial = Inference display globals 0 0 0 Map.empty [] Set.empty 0 0 Map.empty False [] Set.empty [] Set.empty [] Map.empty Nothing Map.empty
 
 -- recover a diagnostic within the same inference state, without producing a
 -- checked term. callers may render the goals already encountered.
@@ -163,13 +181,17 @@ put = lift . State.put
 modify' :: (Inference -> Inference) -> Elaboration ()
 modify' = lift . State.modify'
 
+recordResolved :: SourceSpan -> SymbolId -> Bool -> Elaboration ()
+recordResolved span symbol namesType =
+  modify' (\state -> state {resolvedNames = (span, symbol, namesType) : resolvedNames state})
+
 -- a global nameth a type when its type, after its inputs, is a sort; the
 -- editor coloureth a name by it, which syntax alone cannot tell.
 recordName :: SourceSpan -> SymbolId -> Elaboration ()
 recordName span symbol = do
   globals <- currentGlobals
   let namesType = maybe False (returnsSort . definitionType) (Map.lookup symbol globals)
-  modify' (\state -> state {resolvedNames = (span, symbol, namesType) : resolvedNames state})
+  recordResolved span symbol namesType
 
 -- the names resolved so far, oldest first.
 takeNames :: Elaboration [(SourceSpan, SymbolId, Bool)]
@@ -224,12 +246,14 @@ speculate :: Elaboration a -> Elaboration (Maybe (a, Elaboration ()))
 speculate = fmap (either (const Nothing) Just) . trial
 
 -- retain a rejected candidate's reason for source diagnostics, without
--- committing its metavariable or universe state.
+-- committing its metavariable or universe state. pairs found unequal stay
+-- known, since their sides have no hole for the trial to have solved.
 trial :: Elaboration a -> Elaboration (Either SourceFailure (a, Elaboration ()))
 trial action = do
   inference <- get
   constraints <- lift (lift State.get)
   let ((result, inference'), constraints') = runState (runStateT (runExceptT action) inference) constraints
+  put inference {unequal = unequal inference'}
   pure ((,put inference' >> lift (lift (State.put constraints'))) <$> result)
 
 -- shared fixed-point scheduling. each phase retaineth its own queue and
@@ -260,6 +284,34 @@ freshLevel = do
 freshLevels :: Int -> Elaboration [Level]
 freshLevels count = replicateM count freshLevel
 
+nameLevels :: Map.Map String Int -> Elaboration ()
+nameLevels names = modify' (\state -> state {levelNames = names})
+
+-- a written level name is the universe parameter its declaration gave it.
+namedLevel :: String -> Elaboration (Maybe Level)
+namedLevel name = fmap LParam . Map.lookup name . levelNames <$> get
+
+recordLevelOrigin :: SourceSpan -> String -> Level -> Elaboration ()
+recordLevelOrigin span what = \case
+  LMeta index -> modify' (\state -> state {levelOrigins = Map.insertWith (\_ older -> older) index (span, what) (levelOrigins state)})
+  _ -> pure ()
+
+-- a universe constraint of the source. when no assignment meeteth it, the
+-- failure nameth where the holes of a least conflicting set were written.
+oblige :: Constraint -> Elaboration ()
+oblige constraint = do
+  current <- lift (lift State.get)
+  unless (U.hasConstraint constraint current || U.trivial constraint) case U.constrain constraint current of
+    Just constrained -> lift (lift (State.put constrained))
+    Nothing -> do
+      origins <- levelOrigins <$> get
+      let holes = [index | held <- constraint : U.conflict constraint current, level <- constraintLevels held, LMeta index <- Set.toList (levelAtoms level)]
+          related = sortOn fst (nubOrd [origin | index <- holes, Just origin <- [Map.lookup index origins]])
+          message
+            | null related = "inconsistent universe constraints"
+            | otherwise = "inconsistent universe constraints: a universe would contain itself through these universes:"
+      raise (SourceFailure Nothing message related)
+
 -- fresh universe levels for each of a global's universe parameters.
 freshUniverses :: SymbolId -> Elaboration [Level]
 freshUniverses symbol =
@@ -283,9 +335,14 @@ resolver = do
 currentGlobals :: Elaboration Globals
 currentGlobals = inferenceGlobals <$> get
 
+-- a definition known only while its declaration group is elaborated, as an
+-- earlier constructor that a later one's path nameth.
+provisional :: SymbolId -> Definition -> Elaboration ()
+provisional name definition = modify' \state -> state {inferenceGlobals = Map.insert name definition (inferenceGlobals state)}
+
 -- the hole solutions and definitions that normalisation readeth.
 normaliser :: Elaboration N.Normaliser
-normaliser = N.Normaliser <$> resolver <*> currentGlobals
+normaliser = N.openNormaliser <$> resolver <*> currentGlobals
 
 -- run a normalisation with the current hole solutions and definitions.
 normalised :: (N.Normaliser -> Either String a) -> Elaboration a
@@ -340,7 +397,7 @@ operations =
       K.instantiateCheck = instantiate,
       K.forceCheck = force,
       K.convertCheck = unify,
-      K.constrainCheck = kernel . K.oblige,
+      K.constrainCheck = oblige,
       K.inferMetaCheck = inferMeta,
       K.definitionCheck = \name -> Map.lookup name <$> currentGlobals
     }
@@ -444,13 +501,52 @@ unifyOrPostpone context left right = do
   solved <- unifyNow context left right
   unless solved (modify' \state -> state {nextEquation = nextEquation state + 1, pendingEquations = Equation (nextEquation state) context left right : pendingEquations state})
 
+-- an equation's first call remembereth, until it returneth, which pairs of
+-- its parts were unequal: unfolding `(a -) + (a + e)` against
+-- `(a -) + (a + c)` copieth `a + e` and `a + c` into every field of the
+-- rational, integer, and natural models, and each copy would be compared
+-- again, as lean's definitional-equality cache avoideth.
 unifyNow :: K.Context -> N.Value -> N.Value -> Elaboration Bool
 unifyNow context waitingLeft waitingRight = do
+  outer <- unequal <$> get
+  let base = maybe depth fst outer
+      close = when (isNothing outer) (modify' \state -> state {unequal = Nothing})
+  when (isNothing outer) (modify' \state -> state {unequal = Just (depth, Map.empty)})
   -- a side that waited on a hole is read as the hole's solution applied
   -- glued: forced, `(u + u) + a` from a solved motive would unfold `+` into
   -- the rational implementation, and both sides be compared there.
   left <- glued waitingLeft
   right <- glued waitingRight
+  -- the sides are quoted only to look up a pair while some are remembered,
+  -- or to remember one that failed: a correct proof rarely faileth, and
+  -- quoting every equation's sides took most of `real.tung`'s check.
+  let unfolding = isJust (constantHead left) || isJust (constantHead right)
+      quoted = (depth,,) <$> quoteFolded depth left <*> quoteFolded depth right
+  known <- maybe Map.empty snd . unequal <$> get
+  key <- if unfolding && not (Map.null known) then Just <$> quoted else pure Nothing
+  result <- case key >>= (`Map.lookup` known) of
+    Just problem -> close >> raise problem
+    Nothing -> catchE (unifyUnremembered context left right) \problem -> do
+      -- only a mismatch is a fact about the sides; a universe conflict
+      -- dependeth on the constraints so far.
+      when (unfolding && "cannot unify" `isPrefixOf` failureMessage problem) do
+        pair@(_, one, other) <- maybe quoted pure key
+        when (remembered base [one, other]) $
+          modify' \state -> state {unequal = fmap (Map.insert pair problem) <$> unequal state}
+      close
+      raise problem
+  close
+  pure result
+  where
+    depth = K.contextDepth context
+    -- a pair is remembered when a side may unfold, neither side hath a hole,
+    -- and neither nameth a local bound inside the equation: two binders at
+    -- one depth may have different types, and a fieldless type's values are
+    -- all equal. a pair never remembered is never found.
+    remembered base sides = all (null . termHoles) sides && all (>= depth - base) (concatMap freeIndices sides)
+
+unifyUnremembered :: K.Context -> N.Value -> N.Value -> Elaboration Bool
+unifyUnremembered context left right = do
   -- two applications of one constant with the same folded arguments are
   -- equal without unfolding either, which mattereth for a host operation
   -- whose model unfoldeth deeply.
@@ -460,9 +556,50 @@ unifyNow context waitingLeft waitingRight = do
   if same
     then pure True
     else do
-      spines <- sameSpines left right
-      if spines then pure True else unifyForced context left right
+      spines <- sameSpines left right >>= \same -> if same then pure True else sameField left right
+      if spines
+        then pure True
+        else
+          meeting left right >>= \case
+            Just (one, other) -> unifyNow context one other
+            Nothing ->
+              meetingField left right >>= \case
+                Just (one, other) -> unifyNow context one other
+                Nothing -> unifyForced context left right
   where
+    -- two projections of one field of folded values are equal when the
+    -- values are, as two applications of one definition are; forced, each
+    -- is a field of the eliminator its value is stuck in.
+    sameField one other = case (one, other) of
+      (N.VGluedField index record _, N.VGluedField otherIndex otherRecord _)
+        | index == otherIndex ->
+            speculate (unifyNow context record otherRecord) >>= \case
+              Just (True, keep) -> True <$ keep
+              _ -> pure False
+      _ -> pure False
+    -- a folded definition meeteth a folded field where it unfoldeth to one,
+    -- as an accessor `inverse_of.value` doth.
+    meetingField one other = case (one, other) of
+      (N.VGluedField index _ _, N.VGlued {}) -> fmap (one,) <$> reachField index other
+      (N.VGlued {}, N.VGluedField index _ _) -> fmap (,other) <$> reachField index one
+      _ -> pure Nothing
+    reachField index value = case value of
+      N.VGluedField other _ _ | other == index -> pure (Just value)
+      _ -> normalised (`N.unfoldOnceWith` value) >>= maybe (pure Nothing) (reachField index)
+    -- a folded side that unfoldeth, one definition at a time, to the other
+    -- side's constant meeteth it there, as lean's lazy delta reduction doth:
+    -- two routes to one bizen are then equal without either dictionary, and
+    -- the proofs of its laws, being taken apart.
+    meeting left right = case (constantHead left, constantHead right) of
+      (Just (one, _), Just (other, _))
+        | one /= other ->
+            reach one right >>= \case
+              Just unfolded -> pure (Just (left, unfolded))
+              Nothing -> fmap (,right) <$> reach other left
+      _ -> pure Nothing
+    reach name value = case constantHead value of
+      Just (head, _) | head == name -> pure (Just value)
+      _ -> normalised (`N.unfoldOnceWith` value) >>= maybe (pure Nothing) (reach name)
     -- two applications of one definition are equal when their levels and
     -- inputs are, as lean trieth first; only when those differ is either
     -- unfolded. the attempt is kept when every equation it leaveth waiting
@@ -483,7 +620,7 @@ unifyNow context waitingLeft waitingRight = do
               firstNew <- nextEquation <$> get
               before <- solutionVersion <$> get
               outcome <- speculate do
-                mapM_ (kernel . K.oblige) (zipWith LevelEqual levels otherLevels)
+                mapM_ oblige (zipWith LevelEqual levels otherLevels)
                 zipWithM_ (\(_, one) (_, another) -> unifyOrPostpone context one another) spine otherSpine
                 -- an earlier input may wait on a hole that a later one solved.
                 waiting <- pendingEquations <$> get
@@ -569,8 +706,18 @@ unifyForced context left right = do
   expected <- force right
   case (actual, expected) of
     (N.VSort u, N.VSort v) -> do
-      unless (u == v) (kernel (K.oblige (LevelEqual u v)))
+      unless (u == v) (oblige (LevelEqual u v))
       pure True
+    (N.VInterval, N.VInterval) -> pure True
+    (N.VIntervalValue point, N.VIntervalValue other) | point == other -> pure True
+    (N.VPath family left right, N.VPath otherFamily otherLeft otherRight) -> do
+      scoped unifyOrPostpone line family otherFamily
+      unifyOrPostpone context left otherLeft
+      True <$ unifyOrPostpone context right otherRight
+    (N.VPathLambda body, N.VPathLambda otherBody) -> True <$ scoped unifyOrPostpone line body otherBody
+    -- η: a path lambda equaleth a rigid path at the same variable.
+    (N.VPathLambda body, other) | rigid other -> pathEta body other False
+    (other, N.VPathLambda body) | rigid other -> pathEta body other True
     (N.VPi p domain body, N.VPi q otherDomain otherBody) | p == q -> binders domain body otherDomain otherBody
     (N.VLambda p domain body, N.VLambda q otherDomain otherBody) | p == q -> binders domain body otherDomain otherBody
     -- η: a lambda equaleth a rigid function applied to the same input.
@@ -585,16 +732,50 @@ unifyForced context left right = do
         left == right -> do
           same <- quotedEqual actual expected
           if same then pure True else flexible actual expected
-      | otherwise -> flexible actual expected
+      | otherwise -> do
+          pairs <- alikeStuck actual expected
+          case pairs of
+            Just levels ->
+              speculate (mapM_ (oblige . uncurry LevelEqual) levels) >>= \case
+                Just ((), keep) -> True <$ keep
+                Nothing -> flexible actual expected
+            Nothing -> flexible actual expected
     _ -> flexible actual expected
   where
     depth = K.contextDepth context
     variable = N.VNeutral (N.NLocal depth)
+    line = K.bindInterval context
+    -- two closures' bodies at the next variable, equated under its binder.
+    scoped equate inner body otherBody = do
+      a <- instantiate body variable
+      b <- instantiate otherBody variable
+      equate inner a b
+    -- a side found from one value and a side from the other, in their order.
+    oriented flipped inner one other = True <$ if flipped then unify inner other one else unify inner one other
+    sameNeutral one other = True <$ unify context (N.VNeutral one) (N.VNeutral other)
+    faceOf (face, _, _) = face
     -- equal folded forms have equal normal forms, which are far larger.
     quotedEqual one other = foldedEqual depth one other >>= \same -> if same then pure True else (==) <$> quote depth one <*> quote depth other
     rigid value = case value of
       N.VNeutral _ -> isNothing (metaSpine value)
       _ -> False
+    -- two computations stuck alike, each a field of a value or an eliminator,
+    -- whose folded forms differ only in universe levels, as two occurrences
+    -- of one relation lifted out of a quotient whose types are universe
+    -- polymorphic. congruence would open their methods' closures node by
+    -- node, each global's levels in a trial of its own.
+    alikeStuck one other = do
+      globals <- currentGlobals
+      let stuck = \case
+            N.VNeutral (N.NField _ _) -> True
+            N.VNeutral neutral
+              | (N.NGlobal name _, _) <- N.neutralSpine neutral,
+                Just Definition {definitionBody = Eliminator {}} <- Map.lookup name globals ->
+                  True
+            _ -> False
+      if rigid one && rigid other && stuck one && stuck other
+        then normalised \normal -> N.foldedAlikeWith normal depth one other
+        else pure Nothing
     eta plicity domain body other flipped = do
       blocked <- blockedComputation context other
       if blocked
@@ -602,14 +783,17 @@ unifyForced context left right = do
         else do
           lambdaSide <- instantiate body variable
           otherSide <- normalised \normal -> N.applyValueWith normal plicity other variable
-          let current = K.bind context domain
-          if flipped then unify current otherSide lambdaSide else unify current lambdaSide otherSide
-          pure True
+          oriented flipped (K.bind context domain) lambdaSide otherSide
+    -- the expansion taketh its endpoints from the lambda.
+    pathEta body other flipped = do
+      lambdaSide <- instantiate body variable
+      left <- instantiate body (N.VIntervalValue I.Zero)
+      right <- instantiate body (N.VIntervalValue I.One)
+      otherSide <- normalised \normal -> N.pathApplyWith normal other (I.Variable depth) left right
+      oriented flipped line lambdaSide otherSide
     binders domain body otherDomain otherBody = do
       unifyOrPostpone context domain otherDomain
-      a <- instantiate body variable
-      b <- instantiate otherBody variable
-      True <$ unifyOrPostpone (K.bind context domain) a b
+      True <$ scoped unifyOrPostpone (K.bind context domain) body otherBody
     -- a hole is solved by the unforced other side, so the solution keepeth
     -- its definitions folded.
     flexible actual expected = case (metaSpine actual, metaSpine expected) of
@@ -643,9 +827,7 @@ unifyForced context left right = do
             N.VNeutral neutral -> N.etaFields globals neutral
             _ -> Nothing
           byFields constructed other flipped = do
-            let project index value = do
-                  projected <- force (N.VNeutral (N.NField index other))
-                  if flipped then unify context projected value else unify context value projected
+            let project index value = force (N.VNeutral (N.NField index other)) >>= oriented flipped context value
             zipWithM_ project [0 ..] constructed
             pure True
       case (fields actual, fields expected) of
@@ -667,16 +849,41 @@ unifyForced context left right = do
     congruent (N.VNeutral (N.NGlobal name levels)) (N.VNeutral (N.NGlobal otherName otherLevels))
       | name == otherName,
         length levels == length otherLevels = do
-          mapM_ (kernel . K.oblige) (zipWith LevelEqual levels otherLevels)
+          mapM_ oblige (zipWith LevelEqual levels otherLevels)
           pure True
     congruent (N.VRecordType fields) (N.VRecordType others) | map fst fields == map fst others = sameFields fields others
     congruent (N.VRecord fields) (N.VRecord others) | map fst fields == map fst others = sameFields fields others
-    congruent (N.VNeutral (N.NField index value)) (N.VNeutral (N.NField otherIndex otherValue)) | index == otherIndex = do
-      unify context (N.VNeutral value) (N.VNeutral otherValue)
-      pure True
-    congruent (N.VNeutral (N.NProject record name)) (N.VNeutral (N.NProject otherRecord otherName)) | name == otherName = do
-      unify context (N.VNeutral record) (N.VNeutral otherRecord)
-      pure True
+    congruent (N.VNeutral (N.NField index value)) (N.VNeutral (N.NField otherIndex otherValue)) | index == otherIndex = sameNeutral value otherValue
+    congruent (N.VNeutral (N.NCoerce family from to value)) (N.VNeutral (N.NCoerce otherFamily otherFrom otherTo otherValue))
+      | from == otherFrom,
+        to == otherTo = do
+          scoped unify line family otherFamily
+          True <$ unify context value otherValue
+    congruent (N.VNeutral (N.NCarry family from to value)) (N.VNeutral (N.NCarry otherFamily otherFrom otherTo otherValue))
+      | from == otherFrom,
+        to == otherTo = do
+          scoped unify line family otherFamily
+          True <$ unify context value otherValue
+    congruent (N.VNeutral (N.NCompose ty from to cases base)) (N.VNeutral (N.NCompose otherTy otherFrom otherTo otherCases otherBase))
+      | from == otherFrom,
+        to == otherTo,
+        map fst cases == map fst otherCases = do
+          unify context ty otherTy
+          zipWithM_ (\(_, side) (_, other) -> scoped unify line side other) cases otherCases
+          True <$ unify context base otherBase
+    congruent (N.VNeutral (N.NPathApply path point _ _)) (N.VNeutral (N.NPathApply otherPath otherPoint _ _)) | point == otherPoint = sameNeutral path otherPath
+    congruent (N.VGlue base cases) (N.VGlue otherBase otherCases)
+      | map faceOf cases == map faceOf otherCases = do
+          unify context base otherBase
+          True <$ zipWithM_ (\(_, ty, equivalence) (_, otherTy, otherEquivalence) -> unify context ty otherTy >> unify context equivalence otherEquivalence) cases otherCases
+    congruent (N.VGlueIn base cases value) (N.VGlueIn otherBase otherCases otherValue)
+      | map (\(face, _, _, _) -> face) cases == map (\(face, _, _, _) -> face) otherCases = do
+          unify context base otherBase
+          zipWithM_ (\(_, _, _, side) (_, _, _, other) -> unify context side other) cases otherCases
+          True <$ unify context value otherValue
+    congruent (N.VNeutral (N.NUnglue _ cases value)) (N.VNeutral (N.NUnglue _ otherCases otherValue))
+      | map faceOf cases == map faceOf otherCases = sameNeutral value otherValue
+    congruent (N.VNeutral (N.NProject record name)) (N.VNeutral (N.NProject otherRecord otherName)) | name == otherName = sameNeutral record otherRecord
     congruent (N.VLiteral name value) (N.VLiteral otherName otherValue)
       | name == otherName,
         value == otherValue =
@@ -715,6 +922,7 @@ unifyForced context left right = do
               maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals owner)
         _ -> True
       N.VGlued {} -> True
+      N.VGluedField {} -> True
       _ -> False
     -- a neutral side's type is its head's type instantiated by the inputs
     -- it holdeth. otherwise inference decideth, keeping no effect; the folded
@@ -825,8 +1033,42 @@ solvePattern context identity arguments right = do
           maybe (pure False) (settle identity . foldr (uncurry Lambda) renamed) domains
     _ -> pure False
 
+-- a hole that stood for an input checked later is filled by that input's
+-- term, which was checked against the hole's own type, so it is not checked
+-- again: inferring it anew would unfold a relation in its type, as `≈`, into
+-- real arithmetic. the kernel rechecketh the final term. a hole solved
+-- meanwhile, or no longer over distinct locals, is unified with the value,
+-- which is evaluated only then: evaluating a proof runneth it.
+fillChecked :: K.Context -> N.Value -> Term -> Elaboration N.Value -> Elaboration ()
+fillChecked context hole term value = do
+  forced <- force hole
+  filled <- case metaSpine forced of
+    Just (identity, arguments) -> do
+      meta <- entry identity
+      variables <- rigidLevels (map snd arguments)
+      case variables of
+        Just levels
+          | isNothing (metaSolution meta),
+            length arguments == metaArity meta -> do
+              let depth = K.contextDepth context
+                  mapping = Map.fromList (zip levels [0 ..])
+              body <- prune depth mapping term
+              acyclic identity body
+              case rename depth (length levels) mapping body of
+                Left _ -> pure False
+                Right renamed -> do
+                  ty <- evaluate K.emptyContext (metaType meta)
+                  patternDomains depth mapping ty arguments >>= \case
+                    Nothing -> pure False
+                    Just domains -> do
+                      modify' \state -> state {metaEntries = Map.insert identity (meta {metaSolution = Just (foldr (uncurry Lambda) renamed domains)}) (metaEntries state), solutionVersion = solutionVersion state + 1}
+                      True <$ retry
+        _ -> pure False
+    Nothing -> pure False
+  unless filled (value >>= unify context hole)
+
 -- a hole of function type applied to inputs that are not all distinct
--- locals, as a property `?p b` meeting the goal of `transport`, is solved by
+-- locals, as a predicate `?p b` meeting the goal of `rewrite`, is solved by
 -- abstracting those inputs from the other side, as lean's `▸` doth. the side
 -- is searched as written first and as a normal form second, so `first p`
 -- is found inside `(first ‥ rest) sift p`. every abstracted input must
@@ -1099,9 +1341,11 @@ retry :: Elaboration ()
 retry = do
   Inference {..} <- get
   unless (retryingEquations || not (Set.null checkingSolutions) || retriedVersion == solutionVersion) do
-    modify' (\state -> state {retryingEquations = True})
+    -- a waiting equation hath its own context, whose locals the current
+    -- equation's remembered pairs do not name.
+    modify' (\state -> state {retryingEquations = True, unequal = Nothing})
     loop
-    modify' (\state -> state {retryingEquations = False})
+    modify' (\state -> state {retryingEquations = False, unequal})
   where
     loop = repeatProgress do
       Inference {pendingEquations, solutionVersion = before} <- get

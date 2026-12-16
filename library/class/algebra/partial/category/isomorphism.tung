@@ -1,0 +1,67 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/semigroupoid.tung
+bring is.tung
+
+## an isomorphism between `α` and `β` in the category `➝`: a morphism `forth`
+## and a morphism `back` that undo each other on both sides.
+show type ≅: [@➝: [*, *, *], @category: ➝ category, α: *, β: *, *] {
+  isomorphism_of: [forth: α ➝ β, back: β ➝ α,
+    forth_back: (forth ▷ back) = (identity @➝ @_ @α),
+    back_forth: (back ▷ forth) = (identity @➝ @_ @β), α ≅ β @➝]
+}
+
+## the morphism an isomorphism taketh from `α` to `β`.
+show let forth: [@➝: [*, *, *], @: ➝ category, @α: *, @β: *, i: α ≅ β @➝, α ➝ β]
+  ≔ match i { f isomorphism_of _ _ _ ^ f }
+
+## the morphism an isomorphism taketh from `β` back to `α`.
+show let back: [@➝: [*, *, *], @: ➝ category, @α: *, @β: *, i: α ≅ β @➝, β ➝ α]
+  ≔ match i { _ isomorphism_of g _ _ ^ g }
+
+## every object is isomorphic to itself by `identity`.
+show let ≅_reflect: [@➝: [*, *, *], @: ➝ category, @α: *, α ≅ α @➝]
+  ≔ identity isomorphism_of identity (identity identity_▷) (identity identity_▷)
+
+## an isomorphism turned around is an isomorphism.
+show let ≅_symmetry
+  : [@➝: [*, *, *], @: ➝ category, @α: *, @β: *, i: α ≅ β @➝, β ≅ α @➝]
+  ≔ match i { f isomorphism_of g f_g g_f ^ g isomorphism_of f g_f f_g }
+
+## two isomorphisms in a row compose to an isomorphism.
+show let ≅_transit
+  : [@➝: [*, *, *], @: ➝ category, @α: *, @β: *, @γ: *, i: α ≅ β @➝,
+    j: β ≅ γ @➝, α ≅ γ @➝]
+  ≔ match i, j {
+    f isomorphism_of g f_g g_f, h isomorphism_of k h_k k_h ^
+      (f ▷ h) isomorphism_of (k ▷ g) >{transit,
+        (f ▷ h) ▷_▷ k g,
+        (_ ▷ g) leibnitz ((f ▷_▷ h k) symmetry),
+        {e ^ (f ▷ e) ▷ g} leibnitz h_k,
+        (_ ▷ g) leibnitz (f ▷_identity),
+        f_g
+      } >{transit,
+        (k ▷ g) ▷_▷ f h,
+        (_ ▷ h) leibnitz ((k ▷_▷ g f) symmetry),
+        {e ^ (k ▷ e) ▷ h} leibnitz g_f,
+        (_ ▷ h) leibnitz (k ▷_identity),
+        k_h
+      }
+  }
+
+## a functor taketh an isomorphism to an isomorphism.
+show let ≅_map
+  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
+    @: ➝₀ ⇒ ➝₁ φ, @α: *, @β: *, i: α ≅ β @➝₀, (α φ) ≅ (β φ) @➝₁]
+  ≔ match i {
+    f isomorphism_of g f_g g_f ^
+      (f (map @➝₀ @➝₁ @φ)) isomorphism_of (g (map @➝₀ @➝₁ @φ)) >{transit,
+        (f (map_▷ @➝₀ @➝₁ @φ) g) symmetry,
+        (map @➝₀ @➝₁ @φ) leibnitz f_g,
+        map_identity @➝₀ @➝₁ @φ
+      } >{transit,
+        (g (map_▷ @➝₀ @➝₁ @φ) f) symmetry,
+        (map @➝₀ @➝₁ @φ) leibnitz g_f,
+        map_identity @➝₀ @➝₁ @φ
+      }
+  }

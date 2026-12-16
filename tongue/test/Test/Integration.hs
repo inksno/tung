@@ -63,7 +63,8 @@ fileRoundTrip :: Imports -> Test
 fileRoundTrip imports = do
   directory <- getTemporaryDirectory
   let path = directory ++ "/tung-file-effect-test~txt"
-      file = "'" ++ path ++ "'"
+      -- a windows path's separators are escapes in a string literal.
+      file = "'" ++ concatMap (\character -> if character == '\\' then "\\\\" else [character]) path ++ "'"
       -- `each` appendeth in list order.
       source =
         "bring often.tung bring effect/file.tung bring type/list.tung yield >{then, "

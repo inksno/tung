@@ -9,10 +9,27 @@ show class ⇒: [➝₀: [*, *, *], ➝₁: [*, *, *], @category₀: ➝₀ cate
   @category₁: ➝₁ category, φ: [*, *], *] {
     let map: [@α: *, @β: *, α ➝₀ β, (α φ) ➝₁ (β φ)]
 
-    let map_identity: [@α: *, ((identity @➝₀ @α) map) = identity]
+    let map_identity: [@α: *, ((identity @➝₀ @_ @α) map) = identity]
 
     let map_▷: [@α: *, @β: *, @γ: *, f: α ➝₀ β, g: β ➝₀ γ,
       ((f ▷ g) map) = ((f map) ▷ (g map))]
+  }
+
+## `φ` and then `χ` is a functor: it mappeth an arrow by both. it is a value,
+## not a bizen, since a bizen over `{α ^ (α φ) χ}` would match every type
+## function; a use passeth it, as `a ⇛ @_ @_ @_ @_ @▷_⇒`.
+show let ▷_⇒
+  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @: ➝₀ category,
+    @: ➝₁ category, @: ➝₂ category, @φ: [*, *], @χ: [*, *], @φ_⇒: ➝₀ ⇒ ➝₁ φ,
+    @χ_⇒: ➝₁ ⇒ ➝₂ χ, ➝₀ ⇒ ➝₂ {α: * ^ (α φ) χ}]
+  ≔ {f ^ (f map @_ @_ @_ @φ_⇒) map @_ @_ @_ @χ_⇒} ⇒_make {
+    @α ^
+      ((_ map @_ @_ @_ @χ_⇒) leibnitz (map_identity @_ @_ @_ @φ_⇒ @α)) transit
+        (map_identity @_ @_ @_ @χ_⇒ @(α φ))
+  } {
+    f, g ^
+      ((_ map @_ @_ @_ @χ_⇒) leibnitz (f map_▷ @_ @_ @_ @φ_⇒ g)) transit
+        ((f map @_ @_ @_ @φ_⇒) map_▷ @_ @_ @_ @χ_⇒ (g map @_ @_ @_ @φ_⇒))
   }
 
 ## `a` is a natural transformation from `φ` to `χ` when its arrow at each
@@ -20,7 +37,7 @@ show class ⇒: [➝₀: [*, *, *], ➝₁: [*, *, *], @category₀: ➝₀ cate
 ## taking `a` and then mapping it.
 show let ⇛
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
-    @χ: [*, *], @: ➝₀ ⇒ ➝₁ φ, @: ➝₀ ⇒ ➝₁ χ, a: [@α: *, (α φ) ➝₁ (α χ)], *]
+    @χ: [*, *], @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₀ ⇒ ➝₁ χ, a: [@α: *, (α φ) ➝₁ (α χ)], *]
   ≔ [@α: *, @β: *, f: α ➝₀ β,
     ((f map: (α φ) ➝₁ (β φ)) ▷ a) = (a ▷ (f map: (α χ) ➝₁ (β χ)))]
 

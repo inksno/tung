@@ -5,7 +5,7 @@ syntax, names, libraries, the runner, and command-line output.
 [`dependent.md`](dependent.md) owneth checking algorithms and the logical
 boundary; [`development.md`](development.md) owneth implementation and
 commands. [`byspel/walkthrough.tung`](../byspel/walkthrough.tung) is the
-checked introduction.
+checked introduction to every feature.
 
 ## keywords
 
@@ -173,9 +173,48 @@ fully; [effects](#effects) compute host inputs and results fully.
 ## declarations and types
 
 types and values share one expression syntax. `*` is a universe with an
-inferred level; universes are predicative and levels are never written.
+inferred level; universes are predicative and not cumulative, and there is no
+separate universe of propositions. when no levels can be inferred, as for
+`let U ≔ * yield U {α: U ^ α}`, the error nameth by line and column each
+written `*` and global whose universe would contain itself. hover and
+`--name` show a type as source writeth it: each universe at the least level
+its constraints allow, so `let u: * ≔ *` showeth `u: * @1` and
+`[@α: *, α, α]` showeth `[@α: * @0, α, α]`, and a written level by its
+name. a name spelt `*` and digits, as `*1`, is a parse error. a declared
+type liveth in the least universe its constructors' fields allow, so `𝟚`
+and `ℕ` are in `* @0` alone, and `α list` is in the universe of `α`. the
+[logical boundary](dependent.md#logical-boundary) nameth the type theory.
 `[*, *]` is a function from types to types. transparent definitions unfold
 when types are compared.
+
+### written levels
+
+a level is written only where inference cannot say what is meant, as an
+implicit argument of `*`: `* @u` is the universe at level `u`. a level is a
+level name, a natural number, `u + n`, or `u ⊔ v`, the greater of two;
+operators group only by parentheses, as `* @((u ⊔ v) + 1)`. a universe so
+written is applied in parentheses, as `(* @u) list`, since `* @u list` would
+give `*` a second argument.
+
+```tung
+show type raise: [α: * @u, * @(u ⊔ v)] { wrap: [α, α raise] }
+let bigger: * @1 ≔ 𝟚 raise
+let types ≔ (* @u) list
+```
+
+a level name is fresh: it nameth no value in scope. it is bound by its
+first occurrence in the declaration's type, a class's parameters and
+members, or the body of a `let` without a type; the rest of the
+declaration may name only those. a type group
+shareth its names. a written level holdeth for every level, so a
+declaration that would need `u = 0`, `u = v`, or `u ≤ 0` of written levels
+alone is rejected. `raise`, from `type/raise.tung`, nameth `v` in no
+field, so each use chooseth it: `𝟚 raise` is in `* @1` where `* @1` is
+wanted. with `*` alone, `raise` would live in the universe of `α`, and
+`types` would hold only types of `* @0`. hover showeth `raise` as
+`[* @u, * @(u ⊔ v)]`, and a level inferred over written ones as their
+least combination, as `* @(u + 1)`; a universe with no least level showeth
+as `*`.
 
 ### let declarations
 
@@ -223,25 +262,34 @@ associativity, so write `α → (β → γ)`, and may be passed unapplied, as in
 
 ### implicit arguments and polymorphism
 
-`@name: type` bindeth an implicit input; `@: type` requireth unnamed evidence.
+an implicit input is written one of three ways:
+
+- `@name: type` bindeth an implicit input that the body may name;
+- `@_: type` is one that the body doth not name;
+- `@: type` is one that only [instance search](#classes-bizens-and-laws)
+  filleth: no call writeth it.
+
 type parameters are `@α: *`, a unary type constructor `@φ: [*, *]`; they may
 also range over values.
 
 calls may supply implicit inputs: written `@` arguments fill implicit
-parameters in declaration order, even after value arguments, and a function
-without one rejecteth `@`. omitted inputs are inferred or found by
-[instance search](#classes-bizens-and-laws). a supplied input must have its
-declared type, even when unused.
+parameters in declaration order, even after value arguments, skipping those
+written `@:`, and a function without one rejecteth `@`. `@_` leaveth its input
+to inference or search. omitted inputs are inferred, or searched when their
+type applieth a class. a supplied input must have its declared type, even when
+unused.
 
 ```tung
 let f: [@α: *, @β: *, a: α, _: β, α] ≔ a
 'x' f empty
 'x' f @string empty
 'x' f @string @(string list) empty
+'x' f @_ @(string list) empty
 ```
 
-type inputs are erased before evaluation; implicit value inputs stay runtime
-arguments. declared parameters are in scope in the body and may be forwarded
+type inputs carry no data at run time: the runner keepeth them only for
+coercion and composition, which compute by types. implicit value inputs stay
+runtime arguments. declared parameters are in scope in the body and may be forwarded
 as `@α`.
 
 quantifiers may occur at any rank; higher rank needeth annotations:
@@ -449,8 +497,17 @@ bizen: 𝟚 hath_≍ {
   same arguments shareth it. an anonymous `@: parent` is a parent: each
   dictionary carrieth its own, so laws of two dictionaries over one parent
   class cannot be joined. an output parameter is written without `@`.
-- `@: α hath_≍` requireth a dictionary. requirements may interleave with
-  implicit parameters but name only preceding ones.
+- `@: α hath_≍` requireth a dictionary that search findeth, and `@_: α hath_≍`
+  or `@d: α hath_≍` one that a call may also pass as an `@` argument.
+  requirements may interleave with implicit parameters but name only
+  preceding ones.
+- a dictionary is a value, so a definition may build one where a bizen
+  cannot, as `▷_⇒` doth for two functors composed, and a call passeth it:
+  `e ⇛ @_ @_ @_ @_ @▷_⇒`.
+- a member's accessor taketh the class's parameters, then the dictionary as
+  `@_:`, then the member's own inputs. a header requirement is `@:` there, so
+  `identity @➝ @_ @α` nameth the category, leaveth the dictionary to search,
+  and nameth the object.
 - a member is `let name: type` without a body. a law is a member whose type
   requireth a proof; it hath no separate syntax, is no rewrite rule, and is
   never evaluated when unused. laws concern the methods actually supplied.
@@ -492,9 +549,11 @@ let symmetry: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔
   match p {reflect ^ reflect}
 ```
 
-`is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `transport`,
-`inspect`, dependent function extensionality as the axiom `extend`, the type negation
-`α ¬`, which is `[α, 𝟘]`, and `a ≠ b`, which is `(a = b) ¬`.
+`is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
+`inspect`, `=_to_path`, `path_to_=`, and `=_to_path_to_=` between equalities and
+[paths](#paths), dependent function extensionality `extend`, which it
+proveth through paths, the type negation `α ¬`, which is `[α, 𝟘]`, and
+`a ≠ b`, which is `(a = b) ¬`.
 
 computation includeth η. a function equaleth the lambda that applieth it, and a
 value of a type with one constructor, no indices, and no field of its own type
@@ -513,6 +572,217 @@ let swap_swap: [@α: *, @β: *, p: α ∧ β, ((p swap) swap) = p] ≔ reflect
   with `reached axiom 'name'`.
 - checking accepteth both; [`--name`](#proof-checking) auditeth them. the
   [logical boundary](dependent.md#logical-boundary) stateth what this entaileth.
+
+## paths
+
+the core is cubical, in the cartesian style; it hath paths, coercion,
+composition, and glue types, so univalence is a theorem. the interval
+`𝕀` runneth from `0` to `1`. it is no type: it is only the input of a
+function, as `[𝕀, α]`, or of a path. an interval value is a variable, `0`,
+or `1`; there is no meet, join, or reversal of interval values.
+
+`α path a b`, with `α: [𝕀, *]`, is the type of paths from `a: 0 α` to
+`b: 1 α`. a path is a lambda checked against a path type, and `i p` is the
+path `p` at `i`. a path at `0` or `1` is that end, whatever the path, so the
+ends of a path type are definitional:
+
+```tung
+let extensionality
+  : [@α: *, @β: *, @f: [α, β], @g: [α, β], h: [a: α, {_ ^ β} path (a f) (a g)],
+    {_ ^ [α, β]} path f g]
+  ≔ {i ^ {a ^ i (a h)}}
+let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
+  ≔ {i ^ i (i f)}
+```
+
+`type/path.tung` nameth a path along a type that standeth still:
+`α path_constant a b` is `{_ ^ α} path a b`, so a square is
+`(α path_constant a b) path_constant p q`. a line that moveth, as
+`{i ^ α path_constant (i p) (i q)}`, is written as a lambda.
+
+- a path lambda's body at `0` and at `1` must be the type's ends.
+- a path standeth where a function `[𝕀, α]` is expected, and such a function
+  standeth where a path between its own ends is expected.
+- `𝕀` written as a value or annotation, an interval value where another type
+  is expected, and any other value where an interval value is expected are
+  rejected.
+- `α coerce r s a`, with `α: [𝕀, *]`, `r` and `s` interval values, and
+  `a: r α`, carrieth `a` to `s α`. from a point to itself it is `a`. along a
+  constant line of a type without parameters, as `ℕ`, or of a universe, it
+  is `a`; along a line of functions it coerceth the result at the input
+  carried back; along a line of paths it composeth at each point; along a
+  path of types `{i ^ i p}` it coerceth. along a line of a family without
+  indices, as `{i ^ (i p) list}`, it taketh a constructor to the same
+  constructor, each field coerced along its type: `a ‥ rest` becometh
+  `(p transport a) ‥ ({i ^ (i p) list} transport rest)`. along a line of
+  an indexed family the moved constructor is then carried along its
+  indices by a formal coercion, which printeth as `carry` and hath no
+  source form; a match on it computeth by coercing the match's results.
+  an indexed family without parameters carrieth every value so, a path
+  constructor at its points too. so
+  `{i ^ a = (i p)} transport reflect` is no `reflect`, but a match of it
+  that giveth `3` for `reflect` giveth `3`. a line of a type variable, and
+  a family's value that is no constructor or formal form, stay stuck. `α transport a` is `α coerce 0 1 a`, and
+  `{i ^ α coerce 0 i a}` is the path over `α` from `a` to `α transport a`.
+- `{i ^ {j = 0 ^ u, j = k ^ v}} compose r s a` composeth `a` from the
+  interval value `r` to `s`. each case of the system is a face: its
+  equations between interval values, as `j = 0` or `j = k`, all of which
+  must hold, as in `{j = 1, k = 0 ^ u}`. each side is a value of `a`'s type
+  over `i` on its face, where the face's equations hold, that at `i = r` is
+  `a`, and two sides agree where both faces hold; a face never nameth `i`. from a point to itself the
+  composition is `a`, and where a face holdeth it is that side at `s`. a
+  path is reversed and two paths are joined by composition:
+
+  ```tung
+  let symmetry: [@α: *, @a: α, @b: α, p: {_ ^ α} path a b, {_ ^ α} path b a]
+    ≔ {i ^ {j ^ {
+      i = 0 ^ j p,
+      i = 1 ^ a
+    }} compose 0 1 a}
+  let transit
+    : [@α: *, @a: α, @b: α, @c: α, p: {_ ^ α} path a b, q: {_ ^ α} path b c,
+      {_ ^ α} path a c]
+    ≔ {i ^ {j ^ {
+      i = 0 ^ a,
+      i = 1 ^ j q
+    }} compose 0 1 (i p)}
+  ```
+
+- reversing a path twice is the path only up to a square, not by
+  computation, since the interval hath no reversal. `type/path.tung` proveth
+  that square, and the squares that a meet and a join of interval values
+  would give, by composition.
+- a composition's second point may be a variable, so
+  `{j ^ sides compose r j a}` is the path that at `j` composeth from `r` to
+  `j`: it is `a` at `r`, and its ends are `sides compose r 0 a` and
+  `sides compose r 1 a`. so `{i ^ {k ^ … compose 0 k (i p)}}` is the
+  square that `transit` filleth.
+- `compose` without its two points and a base is rejected.
+- a composition in a function type composeth at each input, in a path type
+  at each point, and in a record each field. in a family with one
+  constructor, no indices, and no recursive field it composeth each field,
+  so with `type box: [α: *, *] { put: [α, α box] }`,
+  `{i ^ {j = 0 ^ (i p) put}} compose 0 1 (a put)` is
+  `({i ^ {j = 0 ^ i p}} compose 0 1 a) put`. in any other family without
+  indices the composition stayeth as it is written where no face holdeth,
+  even `{_ ^ {j = 0 ^ 3}} compose 0 1 3`, and a match on it composeth the
+  match's results: with `size` matching `none` to `0` and `_ some` to `1`,
+  `({_ ^ {j = 0 ^ a some}} compose 0 1 (a some)) size` is
+  `{_ ^ {j = 0 ^ 1}} compose 0 1 1`. coercion along such a family carrieth
+  the composition's base and sides. in a type variable it stayeth stuck. a
+  face that nameth `i`, a case that is no equation, and sides that disagree
+  are rejected.
+- `α ≃ β` is an equivalence: a function `f: [α, β]` whose every fibre is
+  contractible. `α` and `β` may lie in different universes, and `α ≃ β`
+  lieth in the greater; it is given as `f equivalent g g_path contract contract_path`.
+  `b g` is the centre of the fibre over `b`, `b g_path` a path from `b` to
+  `(b g) f`, `b contract a p` a path from `b g` to any point `a` of the
+  fibre with `p: {_ ^ β} path b (a f)`, and `b contract_path a p` the square
+  between `b g_path` and `p` over it. `type/equivalent.tung` giveth `forth`,
+  `back`, and `≃_reflect`; `f inverse_to_≃ g f_g g_f` is an equivalence of
+  functions that undo each other, and `x forth_to_path y r` joineth two
+  equivalences whose functions `r` joineth.
+- `{j = 0 ^ e, j = k ^ f} glue β` is a glue type: each case of the system
+  is a face and an equivalence from some type to `β`, and where a face
+  holdeth the glue type is that case's type. a case need only be an
+  equivalence on its face, and two cases agree where both faces hold.
+  univalence, `type/equivalent.tung`'s `≃_to_path`, is a glue type:
+
+  ```tung
+  show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, * path_constant α β] ≔ {i ^ {
+    i = 0 ^ e,
+    i = 1 ^ ≃_reflect
+  } glue β}
+  ```
+
+- `{j = 0 ^ a, j = k ^ c} englue b`, checked against a glue type with a case
+  for each side, is a value of it: `b` is of the base, each side is of its
+  case's type on its face, and the case's function taketh the side to `b`
+  there. `g unglue` taketh `g` of a glue type to its base: where a face
+  holdeth it applieth that case's function, and of a glued value it is `b`.
+  a glued value without a glue type expected, one with the wrong number of
+  sides, and `unglue` of any other value are rejected.
+- coercion and composition in a glue type go through each case's
+  equivalence, so transport along `e ≃_to_path` is `e`'s function: along
+  `{i ^ [i (e ≃_to_path), β]}`, transport of a function precomposeth `e`'s
+  `back`. the steps that transport taketh stand still only up to a path,
+  which `≃_to_path_transport` giveth: in `bool`, transport along
+  `flip ≃_to_path` of `yea` is `nay` under two compositions without cases,
+  `{_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 nay)`.
+- a composition in a universe is a glue type: the base glued along each
+  side by coercion back along it. so paths of types join and reverse, and
+  transport along a joined path is transport along each:
+  `((e ≃_to_path) transit (e ≃_to_path)) transport a` is `e`'s function
+  applied twice, under compositions without cases. `α coerce_≃ r s` is coercion from `r`
+  to `s` along `α: [𝕀, *]` as an equivalence `r α ≃ s α`.
+- univalence is proved: `p path_to_≃`, coercion along a path of types as an
+  equivalence, undoeth `≃_to_path` on both sides, by `≃_to_path_to_≃` and
+  `path_to_≃_to_path`, and `univalence: (α ≃ β) ≃ (* path_constant α β)` is
+  the pair as one equivalence, whose right side lieth a universe above its
+  left.
+- a higher inductive type hath path constructors, whose type endeth in a
+  path of their own type between ends built from earlier constructors and
+  recursive fields:
+
+  ```tung
+  type circle: * {
+    base: circle,
+    loop: {_ ^ circle} path base base
+  }
+  let around: [circle, ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+  ```
+
+  `unbuild` taketh a path constructor's method as a path over the motive
+  between the point methods' results, so `{_ ^ 0}` above goeth from `0` to
+  `0`, and `(i loop) around` computeth to `0` at every `i`. a recursive
+  field that is an end is taken by its hypothesis.
+
+- a path constructor's result may be a path of paths: a square, or any
+  higher cube, whose ends are paths built from constructors, recursive
+  fields, interval variables, and path lambdas. a field that is a path of
+  the family, as `p` and `q` in a square's `[a, b, p, q, …]`, is a
+  recursive field whose hypothesis is a path over the motive. a path
+  constructor may build an indexed family, whose method's path lieth over
+  the motive at the constructor's indices, and a mutual group, whose ends
+  may hold a peer's fields. nested recursion through a container, a path
+  field that taketh inputs or is no path of its own type, and an end that
+  nameth a later constructor or is built otherwise are rejected.
+  [`type/quotient.tung`](../library/type/quotient.tung) is the set quotient,
+  whose `squash` is a square.
+- `match` and case functions give a path constructor a row that nameth its
+  points before it, one for each dimension:
+
+  ```tung
+  let around: [circle, ℕ] ≔ {base ^ 0, i loop ^ 0}
+  let map: [@α: *, @β: *, f: [α, β], t: α truncate, β truncate] ≔ match t {
+    a inside       ^ (a f) inside,
+    i (a squash b) ^ i ((f map a) squash (f map b))
+  }
+  ```
+
+  `j (i surface)` nameth a square's two points, and a row may recur
+  through a path field at a point, as `f map (k p)` in
+  `j (i (a flat b p q))`. the row's body at each
+  end must be the point rows' result there, so `{base ^ 0, i loop ^ 1}` is
+  rejected. the result may depend on the matched value, and an input whose
+  type nameth it, as `t: c tag`, is carried into each row at the row's
+  points. a path constructor's row without its points, with too few, rows
+  of one constructor that name the points apart, a match on such a type
+  that must keep records of every descendant, and an index pattern that
+  matcheth a value of such a type by its constructors are rejected.
+  [`higher.tung`](../byspel/higher.tung) hath a suspension and a sphere, and
+  [`type/truncate.tung`](../library/type/truncate.tung) the propositional
+  truncation.
+
+- the runner computeth coercion, composition, glue, and path constructors
+  by the kernel's rules, keeping the types they read. a program's interval
+  values are `0` and `1`, so each face is true or false, and a formal
+  composition that keepeth no case is observed as its base. transport along
+  `e ≃_to_path` runneth `e`'s function. an effect or a task inside a value
+  that a coercion taketh apart faileth.
+- `path`, `coerce`, `transport`, `compose`, `glue`, `englue`,
+  `unglue`, `≃`, `equivalent`, `coerce_≃`, and `𝕀` are primitive names, so a local or
+  an imported name shadoweth them.
 
 ## effects
 
@@ -650,7 +920,7 @@ the root manifest may restrict axioms:
 ```yaml
 dependencies: {}
 proof:
-  axioms: [is~extend]
+  axioms: [effect~effect_pure_bind]
 ```
 
 - an absent policy alloweth every axiom; `axioms: []` alloweth none.

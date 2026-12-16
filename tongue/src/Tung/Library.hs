@@ -352,10 +352,12 @@ discover root relative = do
   entries <- attempt ("cannot list library root '" ++ directory ++ "'") (listDirectory directory)
   concat <$> traverse visit (sort entries)
   where
+    -- a module's name is its bring path, whose separator is `/` on every
+    -- system.
     visit entry
       | entry == ".git" || entry == ".tung" = pure []
       | otherwise = do
-          let name = relative </> entry
+          let name = if null relative then entry else relative ++ "/" ++ entry
           directory <- lift (doesDirectoryExist (root </> name))
           if directory
             then discover root name

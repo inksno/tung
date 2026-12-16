@@ -17,6 +17,8 @@ bizen: bare functor {
   let map: [a wrap:, f:] ≔ (a f) wrap
 
   let map_identity: [_ wrap:] ≔ reflect
+
+  let map_map: [_ wrap:, _:, _:] ≔ reflect
 }
 
 bizen: bare applicative {

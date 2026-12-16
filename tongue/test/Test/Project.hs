@@ -10,8 +10,8 @@ import Test.Compile (compileProject, compileProjectWith)
 import Test.Harness (Test, expectEq, withDirectory)
 import Test.Support (equalitySource, rejectContaining)
 import Tung (ModuleId (..), Project (..), loadEditorProject, loadProjectFile)
-import Tung.Core (HostLiteral (..), Level (LParam), SymbolId (..), Term (Global, Literal))
-import Tung.Source (DependencyKind (..), ProofDependency (..), auditDependencies, auditProof, cacheKeys, compileImports, loadInterfaces, normaliseSourceExpression, saveInterfaces, sourceEnvironment, sourceExports, sourceGlobal, sourceSnapshot, typeOfName, verifyProof)
+import Tung.Core (HostLiteral (..), SymbolId (..), Term (Global, Literal))
+import Tung.Source (DependencyKind (..), ProofDependency (..), auditDependencies, auditProof, cacheKeys, compileImports, loadInterfaces, normaliseSourceExpression, recordUniverses, saveInterfaces, sourceEnvironment, sourceExports, sourceGlobal, sourceSnapshot, typeOfName, verifyProof)
 
 group :: IO [Test]
 group =
@@ -27,6 +27,7 @@ group =
       canonicalAlias,
       editorProject,
       interfaceRoundTrip,
+      universeRecord,
       interfaceProofAudit,
       interfaceKeys
     ]
@@ -152,6 +153,21 @@ writeProject root = mapM_ \(path, source) -> do
   createDirectoryIfMissing True (takeDirectory target)
   writeFile target source
 
+-- a shown name whose universe constraints change is reported once; a body
+-- that keepeth them, or a name not shown, is not.
+universeRecord :: Test
+universeRecord = withDirectory \root -> do
+  let record source = either (const (pure [("failed", "")])) (recordUniverses root) (compileImports Map.empty (Map.singleton "a.tung" (sourceSnapshot source)) ["a.tung"])
+  outcomes <-
+    traverse
+      record
+      [ "show let wrap: [α: *, *] ≔ α let hidden: [α: *, *] ≔ α",
+        "show let wrap: [α: *, *] ≔ [α, α] let hidden: [α: *, *] ≔ *",
+        "show let wrap: [α: *, *] ≔ *",
+        "show let wrap: [α: *, *] ≔ *"
+      ]
+  expectEq "changed universe constraints of shown names" [[], [], [("a.tung", "wrap")], []] outcomes
+
 -- interfaces preserve private bodies, class registries, re-exports, and nominal
 -- identities. repeated references share one symbol after checking and loading.
 interfaceRoundTrip :: Test
@@ -218,7 +234,7 @@ interfaceRoundTrip = withDirectory \root -> do
       let answer:shared~two ≔ shared~a shared~keep
       let number:ℤ ≔ shared~number
       """
-    expected = [Global (SymbolId (SourceModule "b.tung") "one") [LParam 0], Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 7), Global (SymbolId (SourceModule "c.tung") "one") [LParam 0], Literal (SymbolId PrimitiveModule "ℕ") (NaturalValue 1)]
+    expected = [Global (SymbolId (SourceModule "b.tung") "one") [], Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 7), Global (SymbolId (SourceModule "c.tung") "one") [], Literal (SymbolId PrimitiveModule "ℕ") (NaturalValue 1)]
     shared programs = case references programs of
       Nothing -> pure False
       Just symbols -> do

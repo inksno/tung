@@ -62,6 +62,12 @@ and runtime erasure is separate.
   input, is read from the folded form first, and from the normal form only
   when the folded one nameth it: a real parameter such as `zero @ℝ` holdeth
   its whole regularity proof in normal form.
+- a field of a folded value stayeth folded too, as lean's projection of a
+  stuck term doth, and a field's type is instantiated by the folded earlier
+  fields. `(s lemma_inverse_of z).value` forced is a field of the quotient
+  eliminator its definition is stuck in, and quoting that quoteth every
+  method closure; the type of `.law`, which nameth `.value`, so quoted did
+  not finish.
 - a declared type is stored as written, as lean's are: a definition whose
   value is a type former unfoldeth, so a telescope, a class, and a family shew
   their heads, and every other definition stayeth by name. a lemma about
@@ -71,12 +77,21 @@ and runtime erasure is separate.
 - kernel conversion compareth the two folded quotations by structure, as
   lean's kernel compareth arguments before it unfoldeth, so equal parts of
   two large applications are never unfolded. a pair that differeth, the
-  smallest whose parts are not equal by congruence, hath both heads unfolded
+  smallest whose parts are not equal by congruence, first meeteth where one
+  side, unfolded a definition at a time, reacheth the other's head, as lean's
+  lazy delta reduction doth: `s inverse z` meeteth `(s lemma_inverse_of
+z).value` in one step, while forcing both reacheth the quotient eliminator
+  beneath and quoteth every method. otherwise it hath both heads unfolded
   and is compared again; a pair that unfolding leaveth unchanged is compared
   by normal forms. two occurrences of one constant agree by structure only
   when their levels are already equal, since a definition's levels may vanish
   when it unfoldeth; others unfold, and normal forms oblige the levels of what
-  remaineth.
+  remaineth. the arguments of two applications of one head are compared as a
+  trial that unfoldeth but never normaliseth; when it faileth, the head
+  unfoldeth instead. `(p + q) to_ℝ` and `(p to_ℝ) + (q to_ℝ)` have equal
+  sequences but different regularity proofs, which `approximate` discardeth,
+  and normalising both proofs to learn that they differ took tens of
+  gigabytes. lean spareth that work by proof irrelevance, which tung lacketh.
 - an unfolding instantiateth the definition's universe arguments lazily, so
   evaluation walketh only the parts of the body it reacheth: one method of a
   dictionary, not every proof beside it. the kernel hath checked that a
@@ -101,22 +116,71 @@ and runtime erasure is separate.
 ### universes
 
 - `Sort u : Sort (u + 1)`, and a product of domain `Sort u` and codomain
-  `Sort v` inhabiteth `Sort (max u v)`.
-- levels are never written. each surface `*` and global universe argument
-  getteth a fresh level hole; direct hole equations are solved, and remaining
-  holes become universe parameters qualified by their constraints. a program
-  needing a relation inference cannot find is rejected.
-- a value's hole that its type lacketh taketh its least value, the maximum of
-  its lower bounds or zero, when every constraint with it on the right is a
-  plain lower bound, as `a + 1 ≤ ?u`. every other constraint hath it only on
-  the left, where a smaller level still holdeth, so the substitution keepeth
-  exactly the relations among the remaining atoms. otherwise each proof would
-  export the parameters of every constant it useth and each user would copy
-  them: one rational lemma had grown 692,672 parameters. a type or type
-  family keepeth every hole, since its unfolding appeareth in other types,
-  where a fixed level could fail a later conversion. a hole under a maximum on
-  the right also stayeth a parameter: lowering it would strengthen the
-  constraint.
+  `Sort v` inhabiteth `Sort (max u v)`. universes are not cumulative, and
+  there is no separate sort of propositions, as the
+  [logical boundary](#logical-boundary) saith.
+- a level is inferred unless written. each surface `*` and global universe
+  argument getteth a fresh level hole; direct hole equations are solved, and
+  remaining holes become universe parameters qualified by their constraints.
+  a program needing a relation inference cannot find is rejected.
+- `* @u` writeth a level, as lean's `Sort u` doth, where inference cannot
+  say what is meant. a declaration's level names are its first universe
+  parameters, numbered in order of first occurrence in its type: a let's
+  annotation, or its body when it hath none, a type's signature, a class's
+  parameters and members, or a bizen's type. a mutual group shareth one
+  numbering, and generalisation numbereth holes after the written levels,
+  even in a member that nameth only some of them. elaboration keepeth a
+  written level rigid, so no equation solveth it and no hole lowering
+  toucheth it, and a self reference passeth it on in its place. a written
+  level holdeth for every level, as lean's universe names do: an exported
+  constraint among written levels and zero alone, as `u = v` or `u ≤ 0`,
+  is rejected, since it would hold for only some of them; one that also
+  nameth an inferred level qualifieth that level. a level name is fresh,
+  neither a local nor a visible global, and nameth no value, so dependency
+  order ignoreth it.
+- display writeth a type as source would. each definition a declaration
+  maketh, its constructors and eliminator too, keepeth the written names of
+  its first parameters, in the module interface with it. a written level
+  showeth by name; an inferred one at its least level, a number when the
+  declaration wrote none and otherwise its least value over the written
+  ones by the hole lowering below, as `* @(u + 1)`. a universe whose
+  inferred level hath no least value showeth as `*`, which is what source
+  would write.
+- a definition's hole that its type lacketh taketh its least value, the
+  maximum of its lower bounds or zero, when every constraint with it on the
+  right is a plain lower bound, as `a + 1 ≤ ?u`. every other constraint hath
+  it only on the left, where a smaller level still holdeth, so the
+  substitution keepeth exactly the relations among the remaining atoms.
+  otherwise each proof would export the parameters of every constant it useth
+  and each user would copy them: one rational lemma had grown 692,672
+  parameters. a hole under a maximum on the right stayeth a parameter:
+  lowering it would strengthen the constraint.
+- the same holdeth for a definition whose value is a type. since universes
+  are not cumulative, a hole that fixeth the type's own sort is equated with
+  its type's level and stayeth. a lowered hole fixeth a level inside the
+  unfolding: `let types ≔ * list` holdeth only types of the least universe,
+  and `let types ≔ (* @u) list` keepeth `u`.
+  keeping such holes gave each occurrence of `≈` on reals over a dozen fresh
+  levels, and two unfoldings of one relation then differed in every global's
+  levels, so unification of them took minutes.
+- an inductive family's sort is the least level its constructors' fields
+  allow, as lean inferreth it: the group is first built with every hole a
+  parameter, which giveth each field's bound on its family's sort, and a hole
+  that no parameter, index, or field nameth then taketh its least value. a
+  reference to the group nameth only its sort. `𝟚` and `ℝ` thus live in
+  `Sort 0` alone, `list` hath only its element type's level, and a family
+  with a field `content: *` hath that field's level and liveth one above it.
+  a level written as a parameter stayeth one. keeping every hole had given
+  `ℝ` one level, `≈` three, and a relation lifted out of `ℝ quotient ≈` about
+  eight, so two unfoldings of one relation differed in levels alone.
+- since universes are not cumulative, a type is raised to a higher universe
+  by an explicit lift whose own level is free, as lean's `ULift` and agda's
+  `Lift`: `type/raise.tung` declareth
+  `raise: [α: * @u, * @(u ⊔ v)] { wrap: [α, α raise] }`. no field nameth
+  `v`, so only a written level keepeth it; each use chooseth it.
+  rocq's cumulativity would raise a type without a lift, but maketh
+  conversion and unification directed; tung keepeth lean's symmetric
+  conversion.
 - maximum constraints keep their alternatives: inference never guesseth a
   branch. generalisation discardeth tautologies by the same canonical atom
   comparison as insertion.
@@ -140,16 +204,376 @@ and runtime erasure is separate.
   that solution with its own edges and searcheth the disjunctive clauses from
   there; only when that faileth is the whole set solved again, from the last
   assignment, so no satisfiable set is rejected.
+- a source obligation that no assignment meeteth nameth where its conflict
+  was written. elaboration remembereth the written `*` or global name each
+  universe hole came from. junker's quickxplain then findeth the least held
+  constraints that conflict with the new one, by halving candidates, so its
+  searches number about the conflict's size times the logarithm of the set.
+  the failure carrieth the origins of that set's holes as related sites,
+  which diagnostics render as `line:column` lines. a hole made only by
+  inference hath no origin, and a conflict of such holes alone keepeth the
+  plain message.
 - the kernel rechecketh generalised terms with rigid parameters and proveth
   every generated obligation from the declared assumptions.
 
+### paths
+
+the core is becoming a cartesian cubical type theory after
+[ABCFHL](https://arxiv.org/abs/1712.01800), as
+[redtt](https://github.com/RedPRL/redtt) and
+[cooltt](https://github.com/RedPRL/cooltt) are; [`todo.md`](../todo.md)
+giveth the remaining stages. [paths](language.md#paths) giveth the source
+syntax.
+
+- the interval hath the points zero and one and its variables, with no
+  operations: no meet, join, or reversal, so there are no connections, and
+  squares that de morgan cubical type theory buildeth from them are built by
+  composition. `Tung.Core.Interval` keepeth a point and a face.
+- a face is a conjunction of equations between points, as `i = 0` or the
+  diagonal `i = j`. `Tung.Core.Interval` solveth it by union of classes: a
+  class with both endpoints maketh the face impossible, and otherwise each
+  variable mappeth to the least point of its class, an endpoint if the class
+  hath one, else its least variable. that substitution is the face's normal
+  form, so equal faces are equal values and quote to equal equations; a face
+  with no equations left holdeth.
+- the interval `Interval` is no type: it is only the domain of a product or
+  lambda, and a product over it inhabiteth its result's universe. functions
+  out of the interval are kan, since coercion and composition act on them
+  pointwise. the interval is no let annotation or record field type, and a
+  record field whose value is an interval value is rejected, so an interval
+  value never leaveth a function or path.
+- an interval variable is an ordinary neutral local whose type is the
+  interval, so holes capture it, pattern unification solveth over it, and η
+  treateth it as any local. the endpoints are the only other interval
+  values.
+- `Path family left right` bindeth an interval variable in its family, which
+  must be a type; the path type inhabiteth the family's universe. `left` must
+  have the family's type at zero and `right` at one. the primitive
+  `path: [α: [𝕀, *], 0 α, 1 α, *]` is a checked transparent definition whose
+  body is this term.
+- `PathLambda body` bindeth an interval variable. its type is its body's type
+  over that variable, from the body at zero to the body at one; the endpoints
+  are evaluated glued.
+- `PathApply path point left right` applieth a path at a point and nameth
+  the endpoints of the path's type, which the kernel checketh against that
+  type. at zero or one it computeth to the named endpoint whatever the path,
+  so a variable path at an endpoint reduceth; a path lambda is instantiated;
+  any other path is a stuck neutral that keepeth the endpoints. conversion
+  and folded equality ignore the named endpoints, which typing fixeth.
+- conversion compareth path types, path lambdas, and stuck path applications
+  by structure under a fresh interval variable, and hath path η: a path
+  lambda equaleth any path whose application at a fresh variable equaleth its
+  body. the expansion taketh its endpoints from the lambda.
+- elaboration checketh an interval value against the interval: `0` and `1`
+  are read as the endpoints wherever an interval value is expected, since no
+  function yieldeth an interval value. `𝕀` is read as the interval where no
+  local or import shadoweth it, and only as a function input's type.
+- a lambda checked against a path type is a path lambda; its body at each end
+  is unified with the type's end. an application whose function's type
+  forceth to a path type applieth the path at its next explicit input,
+  checked as an interval value, and nameth the type's folded ends.
+- a path checked where a function over the interval is expected becometh the
+  lambda that applieth it, and such a function checked where a path is
+  expected becometh the path lambda that applieth it, whose ends the expected
+  type then fixeth. the tidier's η-reduction of `{i ^ i p}` to `p` thus
+  keepeth its meaning.
+- the unifier compareth interval values as points, path types and path
+  lambdas under a fresh interval variable, and stuck path applications by
+  their paths at equal points, with path η against a rigid side.
+- `Coerce family from to value` is cartesian coercion, `coe`: it taketh
+  `value`, of the family at `from`, to the family at `to`. the family is
+  scoped over one interval variable; both points are checked as interval
+  values. no face is needed, since coercion goeth between any two points.
+  the primitive `coerce: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α, s α]` is a checked
+  transparent definition whose body is this term, and
+  `transport: [α: [𝕀, *], 0 α, 1 α]` is coercion from zero to one.
+- coercion computeth after ABCFHL. from a point to itself it is the value,
+  whatever the line. otherwise the line's type former at a fresh variable
+  chooseth the rule, and a level that no context hath serveth as that
+  variable, distinct from every point the rule meeteth. a universe line, and
+  a line of a family without parameters or indices or of a host value type,
+  keepeth the value: such a line is constant whatever is substituted, so the
+  rule is stable. a product over the interval coerceth its result
+  pointwise. any other product from `r` to `s` taketh an input `x` of its
+  domain at `s`, carrieth it to each point `k` by coercion from `s` to `k`
+  along the domain, and coerceth the function's result at the input carried
+  to `r` along the codomain at the carried inputs. a record type coerceth
+  each field along its line. a line of path types
+  `i ↦ Path (A i) (a i) (b i)` taketh a path `p` to the path that at `j` is
+  the composition from `r` to `s` along `i ↦ A i j` of `p` at `j`, whose
+  cases are `a` where `j` is zero and `b` where `j` is one. a line of an
+  indexed family without parameters carrieth every value formally, as the
+  next rule saith, so a constructor, a path constructor at its points, and
+  their ends agree. a line of any other family, whose parameters may move,
+  taketh a constructor applied in full
+  to the same constructor at the parameters at `s`: each
+  field is coerced along its type at the moving parameters and at the
+  earlier fields carried from `r` to each point, and a field whose type
+  nameth no earlier field taketh its line from the parameters alone. in an
+  indexed family the moved constructor's own indices `J k`, at the fields
+  moved to each point `k`, need not be the line's indices `I k`, so it is
+  then carried formally from zero to one along the line at the parameters
+  at `s` whose indices at `j` are the composition from `r` to `s`, along
+  the index telescope at the parameters at each point, of `I r`, whose
+  sides are `J k` where `j` is zero and `I k` where `j` is one. the
+  telescope composeth as a record's fields, an index whose type nameth an
+  earlier one along its type at the earlier ones composed. such a line
+  taketh a formal composition to the composition at `s` of the base
+  coerced, its sides coerced at each point, as cavallo and harper give. it
+  taketh a formal coercion from `a` to `b` along indices `x ↦ K x` through
+  the square `Q x i`, the composition from `r` to `i` along the index
+  telescope of `K x` whose side is `I k` where `x` is `b`: the value is
+  coerced along `i ↦ Q a i`, then carried formally from `a` to `b` along
+  `x ↦ Q x s`. any other line, as a neutral type, and a family's value that
+  is none of these, is stuck as a neutral that keepeth its line, points, and
+  value.
+- a formal coercion `carry`, after cavallo and harper's `fcoe` and cubical
+  agda's `transpX`, is a coercion along a line of an indexed family whose
+  parameters stay put. the kernel typeth it as a coercion whose line, at a
+  fresh point and at zero, is one indexed family with convertible
+  parameters. from a point to itself it is its value; otherwise it is a
+  neutral that only an eliminator taketh apart. coercion along a family
+  without parameters maketh it of any value, and coercion pushing into a
+  constructor of an indexed family with parameters maketh it, whether or
+  not they move, since a rule that pushed only when they move would not
+  be stable: a substitution that stilleth them would turn the pushed
+  fields into fields coerced along a still line, which are not the fields
+  themselves. whether a family hath parameters no substitution changeth. it hath no source form, and printeth as
+  `α carry r s a`.
+- the rules build their lines as functions of the interval value, a closure
+  form beside the term closure: evaluation hath no depth from which to name
+  a fresh variable, and quotation and folded equality apply such a line to a
+  fresh local.
+- conversion and the unifier compare stuck coercions by equal points, their
+  lines under a fresh interval variable, and their values.
+- a check under a face runneth in a restricted context: each variable that
+  the face's substitution mappeth becometh its point there, which may be
+  another variable, and every value and type of the context is quoted and
+  evaluated again, so a let's value that nameth a substituted variable
+  computeth. a quoted context value nameth only variables, since evaluation
+  inlineth a let's value. a face that cannot hold needeth no check.
+- `Compose type from to cases base` is homogeneous composition, `hcom`,
+  from the point `from` to the point `to`. each case is a face, written as
+  its equations, and a side scoped over the composition's interval variable.
+  `type` must be a type and `base` of it. each side must have `type` over the
+  variable only on its face, in the context restricted to the face, as in
+  ABCFHL; a side whose face cannot hold needeth no type. under each case's
+  face the side at `from` must equal the base, and under the meet of two
+  cases' faces the two sides must be equal.
+- composition computeth after ABCFHL. a case whose face cannot hold is
+  dropped. from a point to itself the composition is its base; otherwise a
+  case whose face holdeth giveth its side at `to`, before any rule of the
+  type. otherwise each side is restricted to its face before a rule readeth
+  it, since it is typed only there, and the forced type chooseth: a product composeth its result
+  at each input, the sides applied there; a path type composeth the family
+  at each point `j`, the sides and base applied at `j`, with the type's ends
+  as two more cases where `j` is zero and one; a record type composeth each
+  field, the sides projected. a family with η, which hath one constructor,
+  no indices, and no recursive field, composeth each field, the sides
+  projected: a field whose type nameth an earlier field is composed
+  heterogeneously along its type at the earlier fields composed to each
+  point, and any other homogeneously in its type. in any other family
+  without indices the composition is formal, named `composed` in these
+  documents, after cavallo and harper, and it printeth as the `compose` it
+  came from: a neutral that keepeth the type, the points, the cases without
+  a repeated face, and the base. it is formal even when its base and sides
+  are one constructor or one literal, since an eliminator computeth on it:
+  were `{_ ^ {j = 0 ^ 3}} compose 0 1 3` the literal `3`, a face that later
+  holdeth would give an eliminator's method at `3`, which the rule below
+  turneth into a composition in the motive, and these differ without
+  regularity. any other type is stuck as the same neutral.
+- an eliminator computeth on a formal composition of its own family: the
+  eliminator applied to `compose^{r→s}(M; φ ↦ N)` is the composition from
+  `r` to `s` along the motive at `compose^{r→k}(M; φ ↦ N)` for each point
+  `k`, of the eliminator applied to `M`, whose sides are the eliminator
+  applied to each `N` restricted to its face. in an indexed family the
+  motive taketh the composition's indices first. an eliminator computeth on
+  a formal coercion `carry^{r→s}_{x.I x}(M)` as coercion from `r` to `s`
+  along the motive at `I k` and `carry^{r→k}_{x.I x}(M)`, of the eliminator
+  applied to `M` at `I r`. any later arguments are applied to the result. a
+  composition whose type is another family, or one at a point from which
+  the composition is its base, is not this case.
+- composition in a universe from `r` to `s` is, after ABCFHL, the glue type
+  of the base with a case for each side, its type the side at `s` and its
+  equivalence coercion along the side from `s` to `r`, and a case where `r`
+  equaleth `s`, the base itself by coercion along the constant line. so
+  where a face holdeth it is that side at `s`, and from a point to itself
+  it is the base.
+- `coerce_≃: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α ≃ s α]` is coercion from `r` to
+  `s` as an equivalence, an ordinary definition that the kernel checketh
+  before any module, as it doth `path`, `coerce`, and `transport`.
+  applied in full it is a folded value, as a transparent definition is: it
+  is quoted, and folded equality compareth it, by its inputs, and it
+  unfoldeth only when a field is read. so a type composed in a universe
+  quoteth as large as its source. after ABCFHL, its function is coercion
+  from `r`, and its other fields are the identity equivalence's at `r`,
+  coerced along the line of their types for the function that coerceth
+  from `r` to each point; the function there is coercion to that point,
+  which is the identity at `r`, so each line beginneth at the identity's
+  field type. the identity's contraction of a fibre's path is the square of
+  the path at the meet of two points, built by composition as
+  `type/path.tung`'s `meet` is.
+- coercion along a line of glue types readeth the line at a fresh
+  variable and restricteth it to points; every later step taketh fresh
+  variables below that one, since a restricted value would read a fresh
+  variable of the same level as the one it replaced.
+- heterogeneous composition along a line of types from `r` to `s`, which
+  coercion's path rule useth, coerceth the base from `r` to `s` and each
+  side from its own point to `s`, and composeth the results in the line's
+  type at `s`.
+- conversion compareth compositions by equal points and face terms, their
+  types, their sides under a fresh interval variable, and their bases. sides
+  are compared everywhere, though they matter only on their faces, so
+  conversion is incomplete there; the unifier compareth stuck compositions
+  alike. evaluation keepeth a glue term's parts folded, so a `coerce_≃` in
+  them unfoldeth only when read.
+- partial elements are not first-class, by design: a system existeth only
+  inside `compose`, `glue`, and `englue`, and a face is never a variable,
+  as in the cartesian cubical type theory of angiuli, brunerie, coquand,
+  favonia, harper, and licata. univalence, higher inductive types, and
+  canonicity need no more. a type of partial elements in a universe would
+  let coercion build an element of `1 α` from the empty system at `0 α`,
+  so it would need a sort of types without composition, as cubical agda's.
+- elaboration readeth `sides compose r s base` where no local or import
+  shadoweth `compose`, and rejecteth it with other inputs after its system. `sides` is a lambda `{i ^ …}` over a
+  case function whose rows are systems' cases: each pattern is an equation
+  `r = s` between interval values, and a row's face is where all its
+  equations hold. a point is checked as an interval value under `i` and must
+  not name `i`. each side is checked at the base's type, which a checked
+  `compose` taketh from the expected type. `compose` goeth from `r` to `s`,
+  and since `s` may be a variable, the filler from `r` is the path
+  `{j ^ sides compose r j base}`, with no form of its own. the kernel's
+  rule then checketh agreement, through the unifier.
+- `≃` is a primitive inductive family `[*, *, *]`, with a universe level
+  for each side and its result in their maximum, whose one constructor
+  `equivalent` hath five fields, as `Tung.Core.Host` giveth them: the
+  function `f`, the centre of each fibre, the centre's path, each fibre's
+  point contracted to the centre, and its path contracted to the centre's
+  path. a fibre over `b` is a point `a` with a path from `b` to `a f`. the
+  kernel readeth the fields by index, so it dependeth on no library type.
+- `Glue base cases` is a glue type. each case is a face, written as its
+  equations, a type, and an equivalence. `base` must be a type; under each
+  case's face, in a restricted context, the case's type must be in the
+  base's universe and its equivalence of `≃` at that universe on both
+  sides from the
+  case's type to `base`; under the meet of two cases' faces their types and
+  equivalences must be equal. a glue type inhabiteth the base's universe.
+  a case is typed only on its face, unlike a composition's side.
+- `GlueIn base cases value` is a glued value, each case a face, a type, an
+  equivalence, and a side. `value` must be of `base`; under each face the
+  side must be of the case's type and the equivalence's function applied to
+  it must equal `value`; sides agree under meets. its type is the glue type
+  of `base` and the cases without their sides. `Unglue base cases value`
+  taketh `value`, of that glue type, to `base`.
+- evaluation droppeth a case whose face cannot hold. a glue type with a case
+  whose face holdeth is that case's type, and a glued value that case's
+  side. `Unglue` of a value under a holding face applieth that case's
+  function to it; of a glued value it is the base value; otherwise it is a
+  stuck neutral that keepeth the glue type's base and cases.
+- a value is restricted to a face by substituting its interval variables
+  by their points and computing again each stuck form that the
+  substitution unblocketh: applications, projections, path applications,
+  coercions, compositions, and unglues. a term closure substituteth its
+  environment before it runneth, and a native line its result, running
+  with fresh variables below every replaced one: a replaced variable may be
+  a probe, which the running rule would otherwise take for its own fresh
+  variable. the glue rules use it to compute a case's parts only on its
+  face, and composition to read a side on its face.
+- coercion along a line of glue types computeth after ABCFHL. the line is
+  probed at a fresh variable. the value is unglued with the cases at `r`
+  and composed heterogeneously along the base's line, with a side for each
+  case whose face nameth no line variable: the value restricted to that
+  face, coerced along the case's type, and taken to the base. then under
+  each case's face at `s`, a fibre of its equivalence over that composition
+  is extended from the partial fibres already known, where a constant face
+  holdeth or `r` equaleth `s`, by composing the fibre's centre along its
+  contraction. the base value is composed from zero to one along each
+  fibre's path, the known faces standing still, and glued with the fibres'
+  points.
+- composition in a glue type composeth each case's value in its type under
+  its face, and composeth the base value, unglued, with the sides unglued
+  on their faces and each case's composition taken to the base by its
+  function as further sides; the result is glued with the cases'
+  compositions.
+- conversion compareth glue types, glued values, and stuck unglues by
+  structure with equal faces, and hath glue η: a glued value equaleth any
+  value whose unglue equaleth its base value and which equaleth each side
+  under its face. the unifier compareth glue forms by structure alone.
+- elaboration readeth `cases glue base`, `cases glued value`, and
+  `value unglue` where no local or import shadoweth those names. `cases` is
+  a case function whose rows are systems' cases, as for `compose` but
+  without a variable of its own. a glue type's base is inferred, and each
+  case is checked, in the context restricted to its face, as an equivalence
+  from a hole of the base's universe to the base. a glued value is checked
+  only against an expected glue type with as many cases: its value against
+  the base and each side, restricted to its face, against its case's type;
+  the kernel checketh the sides' images. `unglue` inferreth its value's
+  type, which must force to a glue type.
+- the runner runneth a path lambda as a function of a point and a path at
+  zero or one as that end of its type. it hath no rules of its own for
+  types or the cubical forms: a type, an interval point, and every
+  coercion, composition, glue form, and path constructor are evaluated by
+  the kernel's normaliser, with the runner's environment carried across.
+  a runtime value crosseth as the kernel holdeth it: a literal as itself,
+  a constructor with placeholders for its discarded parameters, since the
+  kernel's rules read a family's parameters from the line, a function or a
+  path as a native closure, which the kernel applieth with either
+  plicity, and an effect, a task, or a failure as a constant that no
+  global nameth, which standeth inert and is a failure when it returneth.
+  a kernel value returneth as a literal, a record, a function, or a path;
+  a neutral headed by a constructor, a fixpoint, or a host operation is run
+  by the runner's own entry for that head, and any other, as a type or a
+  formal coercion, stayeth a kernel value, which an eliminator, a field,
+  or a projection hand back to the kernel. a program's interval values are
+  zero and one, so every face of a composition it reacheth is true or
+  false; a formal composition left with no case is observed as its base,
+  which its filler joineth to it, as any observation of a set must agree.
+
 ### logical boundary
 
-the pure core is a fragment of predicative intensional dependent type theory
-with universe polymorphism, strictly positive inductive families, and closed
-records. `Sort 0` is an ordinary data universe, not an impredicative `Prop`,
-and inference never permitteth `Sort u : Sort u`. recursion goeth through
-checked eliminators; runtime effect loops do not reduce in conversion.
+the pure core is a fragment of cartesian cubical type theory, as ABCFHL,
+redtt, and cooltt have, with glue types, univalence, and composition in
+universes. along each axis:
+
+- universes are predicative: `Sort u : Sort (u + 1)`, a product inhabiteth
+  the maximum of its parts' universes, and inference never permitteth
+  `Sort u : Sort u`.
+- universes are not cumulative: conversion compareth levels exactly, so a
+  type in `Sort u` is not in `Sort (u + 1)`. universe polymorphism standeth
+  in for cumulativity, as in lean and agda: each `*` hath an inferred
+  level, and a declaration is generalised over its levels.
+- there is one hierarchy of universes and no separate sort of
+  propositions. `Sort 0` is an ordinary data universe, not an impredicative
+  `Prop` or a strict `SProp`. a proposition such as `a = b` is a type
+  there, its proofs are values, they are not definitionally irrelevant,
+  and matching on a proof may compute data without restriction. only
+  structure eta maketh the values of a fieldless family, as `𝟙`, equal.
+- equality is intensional: there is no equality reflection, and
+  conversion is decided by evaluation. the inductive `=` hath no axiom K,
+  which univalence would refute; the cubical paths give function
+  extensionality, through which `is.tung` proveth it for `=`.
+- the cubical part hath a cartesian interval, without meet, join, or
+  reversal; faces with diagonals; dependent paths; coercion between any two
+  points; homogeneous composition; glue types and univalence; composition
+  in universes; and formal composition in families and formal coercion in
+  indexed families, which eliminators compute on, as [paths](#paths) saith.
+  there is no regularity, so coercion along a line that standeth still is
+  the value only up to a path. univalence is a theorem: the library
+  proveth that `≃_to_path` and coercion along a path of types undo each
+  other, that being an equivalence is a proposition, and so that
+  `(α ≃ β) ≃ ({_ ^ *} path α β)`; `≃` hath a universe for each side, so
+  it joineth a universe and the one above without cumulativity. higher inductive
+  types have path constructors of any dimension, in indexed and mutual
+  families, as [higher inductive types](#higher-inductive-types) saith, so
+  set truncations and set quotients are types. partial elements are not
+  first-class: a system existeth only inside `compose`, `glue`,
+  and `englue`, so a face is never a variable. canonicity is
+  not proved: a closed value of a family should be a
+  constructor, a formal composition, or a formal coercion, as in cavallo
+  and harper's computational type theory.
+- inductive families are strictly positive, with generated eliminators;
+  records are closed. recursion goeth through checked eliminators, and
+  runtime effect loops do not reduce in conversion.
 
 `sorry: [@α: *, α]` can inhabit an empty type, so the language with
 unrestricted `sorry` is inconsistent as a proof system, and a runtime failure
@@ -251,13 +675,33 @@ normalisation.
 - arguments are checked in order, except a case function `{rows}` whose input
   type is still a hole: a hole standeth for it, later arguments are checked,
   and then the case function is checked against the fixed type. so
-  `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } transport p only` learneth its input type from
+  `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its input type from
   `p`. a lambda whose body matcheth inside a larger expression is not
   postponed and needeth a binder annotation.
+- an input checked after later ones filleth the hole that stood for it with
+  its checked term, which is not checked or evaluated again, as the kernel
+  rechecketh the final term: inferring it anew would meet its type's
+  relation unfolded, and evaluating a proof runneth it, as `real~·_zero`'s
+  chain of real identities.
+- with an expected type, a function whose result nameth an omitted implicit
+  family, a parameter whose type endeth in a sort, learneth the family from
+  the goal before the explicit inputs whose types mention it are checked, as
+  lean propagateth the expected type first. when the result applieth the
+  family, as `rewrite`'s property, occurrence abstraction thus findeth it in
+  the goal, as lean's `elab_as_elim`. when the result or the unapplied rest of
+  the function's type only mentioneth it, as `map₂`'s `γ quotient relation″`,
+  the goal fixeth it by name: from an input, `?r a a` meeting `a = a` would be
+  solved by abstraction as `{_, b ^ b = b}`, and `?r x y` meeting `x ≈ y`
+  would meet `≈` unfolded and search the normal forms of real arithmetic. a
+  family that a requirement mentioneth is a class carrier, found by instance
+  search instead.
 - an expected implicit product introduceth its binders before any expression
   that doth not bind them itself, as in agda, so a polymorphic name meeteth a
   polymorphic type. a polymorphic value checked against any other type, even
-  an unknown one, is specialised.
+  an unknown one, is specialised. so an equation between polymorphic
+  functions nameth its type, as `f = @[@a: α, a β] g` in `is.tung`'s
+  `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
+  input.
 - an ascription with holes first learneth from the expected type. a header
   binding its own implicit slots, as a local `[@α:, a:, f:] ≔ …`, is unified
   with the expected type first; when they agree the body is checked against the
@@ -312,6 +756,38 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   `?y erase = right erase` waiteth until a later input fixeth `?y`, since
   `right erase` computeth. a stuck eliminator or host computation is no
   constant application at all, for its result determineth no input.
+- two applications of different constants are not forced at once: a folded
+  side is first unfolded one definition at a time, each unfolding keeping the
+  definitions it nameth folded, until its head is the other side's constant,
+  and the two are compared there; only when neither side reacheth the other's
+  constant are both forced. so `#instance_n` against a parent projection of
+  another bizen's dictionary meeteth at `#instance_n`, without either
+  dictionary, nor the proofs of its laws, being taken apart; those proofs may
+  compute far, as one through `extend` doth.
+- while one equation is unified, a pair of sides found unequal is
+  remembered, and meeting it again faileth at once, as lean's
+  definitional-equality cache doth. unfolding `(a -) + (a + e)` against
+  `(a -) + (a + c)` copieth `a + e` and `a + c` into every field of the
+  rational, integer, and natural models, and comparing each copy afresh
+  took minutes. a pair is remembered only when a side may unfold, its
+  mismatch is no universe conflict, neither side hath a hole, and neither
+  nameth a local bound inside the equation, since two binders at one depth
+  may have different types and every value of a fieldless type is equal.
+  a waiting equation retried meanwhile hath its own context and its own
+  record, and a trial undone keepeth the pairs it found, which hold
+  whatever it solved. the sides are quoted only to remember a failure or to
+  look a pair up while some are remembered: quoting every equation's sides
+  doubled `real.tung`'s check, whose correct proofs rarely fail.
+- two rigid sides each stuck as a field or an eliminator are first compared
+  folded and blind to universe levels, a glued definition being unfolded
+  only against a side that is not the same call; when they agree, the level
+  pairs they differ in are obliged in one trial, as lean equateth the level
+  holes of two occurrences of one constant. two unfoldings of a relation lifted out
+  of `ℝ quotient ≈` are stuck eliminators whose universe-polymorphic globals,
+  as `quotient` and `=`, carry fresh level holes at each use, and congruence
+  would open their methods' closures node by node, each global's levels in a
+  trial of its own; without this comparison `real_quotient.tung` doth not
+  finish. when the levels conflict, ordinary unification proceedeth.
 - a side whose head is a solved hole is read as the solution applied glued,
   as lean's instantiation substituteth syntax: forced, a solved motive
   `{q ^ (u + u) + q}` applied would unfold `+` into the rational
@@ -356,7 +832,7 @@ type identity: [α: *, a: α, α, *] {
   refl: α identity a a
 }
 
-let transport: [@α: *, @a: α, @b: α, proof: α identity a b,
+let rewrite: [@α: *, @a: α, @b: α, proof: α identity a b,
   family: [α, *], value: a family, b family] ≔
   {c, _ ^ c family} unbuild identity @α @a value b proof
 ```
@@ -380,10 +856,13 @@ let transport: [@α: *, @a: α, @b: α, proof: α identity a b,
 - a constructor's signature is stored as a declared type is: a field that
   nameth no group family keepeth its definitions folded, so `valid: at
 regular_holdeth` is not unfolded into the rational computation it nameth,
-  which made checking `_real` run for minutes. uniform parameters, the result,
-  and every field naming a group family are normalised, since parameter
-  matching and positivity read their structure; a folded field hideth no
-  family, for every definition it nameth was checked before the group.
+  which made checking `_real` run for minutes. the family's signature and its
+  uniform parameters stay folded too, since they name no group family and
+  parameters are matched by conversion: normalising `type inverse_of: [s: ℝ
+quotient ≈, *]` unfolded `≈` into real equivalence and outgrew 12 GB. the
+  result and every field naming a group family are normalised, since
+  positivity readeth their structure; a folded field hideth no family, for
+  every definition it nameth was checked before the group.
 - a recursive field is a group family, or a function ending in one whose
   inputs mention no group family, as `[ξ, φ freer α]`; it must occur strictly
   positively, after aliases are normalised. recursive occurrences supply every
@@ -397,7 +876,7 @@ regular_holdeth` is not unfolded into the rational computation it nameth,
   arbitrary recursive lets remain errors; source patterns compile to
   eliminators.
 - the identity family above giveth intensional equality and path induction:
-  `transport` computeth to its value on `refl`. there is no equality
+  `rewrite` computeth to its value on `refl`. there is no equality
   reflection or proof irrelevance.
 
 ### mutual groups
@@ -456,6 +935,117 @@ regular_holdeth` is not unfolded into the rational computation it nameth,
   metadata nameth its target, since a container head alone cannot identify its
   specialisation.
 
+### higher inductive types
+
+[`higher.tung`](../byspel/higher.tung) showeth a circle, a suspension, and a
+sphere; [`type/truncate.tung`](../library/type/truncate.tung) the
+propositional truncation; and [`type/quotient.tung`](../library/type/quotient.tung)
+the set quotient.
+
+- a path constructor is a constructor whose result, after its fields, is a
+  path type of its own family, `{_ ^ D args} path l r`, or a path of such
+  paths: a square `{_ ^ {_ ^ D args} path a b} path l r` hath dimension
+  two, and each further layer one more. the innermost type is an
+  application of the family at the unchanged parameters and at any
+  indices, and no layer's line may name an interval variable: "a path
+  constructor's path must stay in its own type".
+- a path field is a field whose type is such a path of the family. it is
+  recursive, taketh no inputs, and must stay in its own type; a field
+  that taketh inputs and returneth a path of the family is rejected as "a
+  path field cannot take inputs".
+- an indexed family may have path constructors, as may a mutual group. a
+  family reached through a container, which nested recursion specialiseth
+  into a private target, may not: "a path constructor's type cannot recur
+  through a container" is reported after specialisation.
+- constructors are checked in written order, each with the earlier ones
+  known, so the ends `l` and `r` may name earlier constructors; a later one
+  is unknown. elaboration likewise maketh each constructor's elaborated
+  signature a provisional definition for those after it, its universe holes
+  abstracted and supplied again by its name, and joint generalisation giveth
+  every constructor named in an end the group's universe vector. the
+  nested-container check that runneth first checketh each signature in the
+  same order.
+- an end is built from earlier constructors, point or path, applied to the
+  parameters, the indices, and ends; from recursive fields, path fields
+  included, and a mutual peer's fields inside a constructor's arguments;
+  and, at dimension two and above, from path lambdas, path applications,
+  and the interval variables those lambdas bind. any other end, as a
+  function field applied, is rejected: "a path constructor's ends must be
+  built from constructors, recursive fields, and their paths".
+- the method of a path constructor taketh its fields and hypotheses as a
+  point constructor's doth. a path field's hypothesis is a dependent path
+  over the motive between the field's ends taken, a path of paths for a
+  path field of a square's type. the method is a dependent path, layered
+  as the constructor's result, over the motive at the constructor's
+  indices: `{i ^ (i (c fields)) motive} path ⟦l⟧ ⟦r⟧` at dimension one.
+  `⟦e⟧` is an end taken by the recursor: a recursive field becometh its
+  hypothesis, a point constructor its method applied to its fields, each
+  recursive one followed by its own end taken, a path constructor its
+  method so applied and then to its points, and path lambdas,
+  applications, and interval variables stay.
+- induction applied to a path constructor at its points is the method at
+  those points, whose type's ends are the recursor applied to the ends,
+  lifted through each layer. at zero or one a path application is already
+  that end, so the point rules compute it, and they agree with the
+  method's ends: the rule check checketh the rule against the path from
+  the recursor at `l` to the recursor at `r` with the recursors
+  transparent, at each layer, so the point rules must give `⟦l⟧` and
+  `⟦r⟧`.
+- coercion along a line of a family without indices, whose parameters may
+  move, taketh a path constructor at its points, after cavallo and harper,
+  to the composition from `s` back to `r` of the constructor at its fields
+  moved to `s`, at the same points, with a pair of sides for each layer:
+  where that layer's point is zero or one, at each point `k`, the
+  constructor's end there, its fields moved to `k`, coerced from `k` to
+  `s`. so where a point is an end it is that end coerced. a family without
+  parameters coerceth by the constant rule, and an indexed family without
+  parameters by the formal one. in an indexed family with parameters a
+  path constructor's ends lie at its own indices `J k`, not the line's, so
+  the composition is formal in its indices as well, as cavallo and harper's
+  `fcom` is. the square `R y x` is the composition from `y` to `x`, along
+  the index telescope at the parameters at each point, of `J y`, whose side
+  is `I x` where `y` is `r`: so `R y y` is `J y` and `R r x` is `I x`. each
+  side coerceth its end at `y` along `x ↦ R y x` to `s` and carrieth it
+  formally from `y` to `r` along `y ↦ R y s`, and the base, the constructor
+  at its fields moved to `s`, is carried from `s` to `r` alike; the
+  composition is at `I s`, which `R r s` is. where a point is an end the
+  side's carriage is from `r` to itself, so the result is that end coerced
+  along the line itself, as the point rule computeth it. a carriage along
+  a line that standeth still is not its value without regularity, which is
+  why the sides move with the composition rather than stand at `s`.
+- `match` and case functions give a path constructor a row whose pattern
+  nameth its points before it, the outer point first: `i loop`,
+  `j (i surface)`, or `i (a squash b)`; trailing points, as
+  `a squash b i`, are read alike. the row's body is checked at the
+  constructor's points as variables, and the method bindeth them as path
+  lambdas. each end of the body must unify with the result of the point
+  rows at that end, which the match compileth first. a variable or `_` row
+  that covereth a path constructor giveth its body at every point, so it
+  must agree at the ends too.
+- a path constructor's row without its points, as `loop ^ …`, is rejected:
+  "a pattern of the path constructor loop taketh its points, as `i loop`";
+  so is one with another number of points. rows of one path constructor
+  must bind each point to one name: "the rows of loop must name each point
+  alike", since an interval variable cannot be renamed by a `let`. an
+  input whose type nameth the matched value is reverted beneath the
+  method's points, so it is bound at the constructor at those points. a
+  match on a type with a path constructor that must carry generalised
+  records or a memo is rejected: "a match on a type with path constructors
+  cannot carry records of its descendants".
+- an index pattern that matcheth a value of a type with path constructors
+  by its constructors, as `t: base tag` matched by `d tagged`, is rejected:
+  "an index pattern cannot match a value of a type with path
+  constructors". unification would eliminate the index into types, which
+  needeth a path of types for each path constructor, and path constructors
+  join constructors, so equal indices need not be one constructor.
+- a recursive call in a path constructor's row may pass a recursive point
+  field, as `f map a` in `i (a squash b)`, or a path field at points, as
+  `f map (k p)` in `j (i (a flat b p q))`: the call is the field's
+  hypothesis, a path over the motive, at the same points. a path built in
+  the row, as `k (i (a flat b p q))`, is no direct child and is rejected.
+- the runner runneth a path constructor through the kernel, so at zero or
+  one it is that end, as any path there.
+
 ## pattern matching and recursion
 
 [`match.tung`](../byspel/match.tung) showeth case functions, `match`, nested
@@ -506,9 +1096,13 @@ patterns, and structural recursion.
   goals with known class arguments are solved first, so a dictionary inside
   the scrutinee is compared. the match is then applied to the scrutinee.
   the scrutinee's normal form is built only when the expected type's normal
-  form nameth the scrutinee's head constant, for otherwise it cannot occur:
-  forced, `a under_split c b ab` unfoldeth into a match on `ab` whose cases
-  are the whole proof of `under_split`, which made one match run for minutes.
+  form hath a subterm with the scrutinee's head, for otherwise it cannot
+  occur: the same constant, or the same former, such as a coercion, a formal
+  coercion, a composition, a projection, or a path application. forced,
+  `a under_split c b ab` unfoldeth into a match on `ab` whose cases are the
+  whole proof of `under_split`, which made one match run for minutes, and
+  `same extend` is a formal coercion whose normal form unfoldeth every
+  rational field that its line composeth.
 - when no occurrence is found, the replaced type is ill-typed, or reinstating
   the scrutinee doth not restore the expected type, and for constructor and
   literal scrutinees, the scrutinee is bound first as a transparent local.
@@ -714,11 +1308,13 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   then one explicit field per member in order; its eliminator is
   `unbuild name`.
 - each member becometh a global accessor
-  `member:[@parameters, @dictionary:(parameters name), type]`, a core
+  `member:[@parameters, @_:(parameters name), type]`, a core
   projection `Field index dictionary` built from and checked against the
   constructor. it reduceth only on a constructor application and is otherwise
   a neutral `NField`, compared structurally. members are ordinary globals and
-  cannot repeat another name.
+  cannot repeat another name. an accessor's header requirements are `@:`,
+  since search findeth them wherever the class is applied; its other
+  parameters and its dictionary may be written.
 - each parent becometh an inherited instance `name_parent_i` projecting the
   parent dictionary.
 - member types use the ordinary elaborator; a law is a member whose type
@@ -734,9 +1330,14 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 
 ### requirements and bizens
 
-- `@:type` is an anonymous implicit slot of any product; when its type applieth
-  a class, an omitted argument is found by search. its names must already be
-  in scope, and in a header it lowereth to a lambda before bare slots.
+- `@:type` is an anonymous implicit slot of any product that no call writeth;
+  `@_:type` and `@name:type` are implicit slots that a call may write. when a
+  slot's type applieth a class, an omitted argument is found by search. its
+  names must already be in scope, and in a header it lowereth to a lambda
+  before bare slots.
+- the core keepeth an implicit binder's `@:` mark as lean keepeth binder
+  information: equality and order of terms ignore it, and the interface
+  storeth it.
 - a bizen's type is implicit slots ending in a class application, or the
   application alone; explicit slots are rejected.
 - `bizen:type { let member ≔ body … }` lowereth members to local bindings and
@@ -765,7 +1366,10 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   whose input heads are known is solved as soon as its application is
   elaborated, as lean doth, so a later equation meeteth the dictionary rather
   than its hole; other goals are solved after the declaration's unification
-  and before the kernel check. a supplied `@` argument bypasseth search.
+  and before the kernel check. a written `@d` bypasseth search: written `@`
+  arguments fill the implicit slots not marked `@:` in declaration order,
+  whatever their types, and `@_` leaveth its slot to inference or search. an
+  argument with no slot left is rejected.
 - an annotation is closed, so its goals are settled before the body: goals
   with known input heads are solved, and stuck equations are split by
   first-order approximation, against a rigid application and then between two
@@ -811,7 +1415,10 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   over a million nodes, and in the rational `ring` bizen a parent `semiring`
   dictionary to 1.2 million.
 - a candidate's requirements are solved recursively to depth 16, and a goal
-  repeating an ancestor faileth. a requirement with unknown inputs is first
+  repeating an ancestor faileth. goals are compared folded: the normal form of
+  `(ℝ quotient ≈) hath_+` unfoldeth `≈` into rational arithmetic on a
+  variable, which is huge. a repetition that only normal forms show is
+  stopped by the depth. a requirement with unknown inputs is first
   fixed by the one unifying local requirement of its class, as a parent
   projection from `ρ module μ` to `μ group_+` findeth its ring. a parent path
   tried at once taketh the first unifying local requirement instead. bizens are
@@ -895,7 +1502,7 @@ every name.
   library tests compare those models with their native operations on
   generated literals, and the kernel trusteth that agreement as it trusteth
   the native operation. a model written anywhere else is rejected: proved by
-  induction and carried to a literal by `transport`, a wrong model would
+  induction and carried to a literal by `rewrite`, a wrong model would
   contradict the native computation. module identity is the bring path, so a
   project file at that path, which shadoweth the library's, replaceth the
   trusted model too, as it would a host data type; the proof audit still
@@ -923,11 +1530,23 @@ every name.
 
 ## proof construction
 
-`is.tung` defineth identity as an ordinary indexed family; `transport`,
+`is.tung` defineth identity as an ordinary indexed family; `rewrite`,
 `leibnitz`, and `transit` prove substitution and composition without kernel
 rules. `inspect` passeth a matched value and its branch equation to a case
 function; a constant result family may need a written motive. function
-extensionality is the axiom `extend`.
+extensionality `extend` is a theorem through paths: `=_to_path` matcheth
+`reflect` to the path that standeth still, a path of functions is a path at
+each input, and `path_to_=` coerceth `reflect` along `{i ^ a = (i p)}`. that
+coercion carrieth `reflect` formally, so a proof built with `extend` is no
+`reflect` by computation, but an eliminator computeth on it by coercion in
+its motive, and matching on it still unifieth its sides. so `=` stayeth an
+ordinary indexed family whose eliminator computeth on `reflect`, rather than
+a swan identity type, and `=_to_path_to_=` proveth that an equality made a
+path and back is itself. [`type/path.tung`](../library/type/path.tung) proveth
+path induction, `induction`, by coercion along a path and its `meet`
+square; the meet and join squares by compositions whose sides are fillers;
+and reversing twice and `transit`'s units and associativity by squares and
+induction.
 
 well-founded recursion is library code in
 [`type/accessible.tung`](../library/type/accessible.tung):

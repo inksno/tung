@@ -8,11 +8,14 @@ boundaries and their comparison with purescript and mathlib. the
 
 `often.tung` re-publisheth common modules; it is an ordinary import, not a
 prelude. each public class liveth below `class/`, in a file named by the ascii
-spelling of its class name.
+spelling of its class name. a file there without a class holdeth theory over
+the classes beside it, as `class/algebra/partial/category/` doth.
 
 - partial and total order are separate. lower and upper semilattices stand
   alone; a lattice requireth both and swallowing.
-- integers provide exact euclidean division. floats expose IEEE operations
+- naturals and integers provide exact euclidean division. dividing by zero
+  giveth the quotient zero and the dividend as leftover, as lean's
+  `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
   without claiming exact field or total-order laws.
 - `type/rational.tung` keepeth `ℚ` as a signed numerator and a denominator step
   in lowest terms, certified by unit evidence that their greatest common divisor
@@ -34,6 +37,19 @@ spelling of its class name.
   (`archimedean`), and cauchy completeness (`cauchy`, `limit`,
   `limit_converge`). `(ℝ complex)` gaineth `+`, `zero`, `-`, `·`, `one`, and
   squared length `‖` from those bizens without claiming unguarded division.
+- `type/real_quotient.tung` giveth the real line for proofs, `ℝ quotient ≈`:
+  `+` and `·` are lifted by `map₂` and `-` by `map`, each through its `≈`
+  congruence, and `inside_+` and `inside_·` hold by `reflect`. each ring law
+  that `type/real.tung` proveth up to `≈` holdeth there in `=`, through
+  `induction_path` and `path_to_=`, so `ℝ quotient ≈` inhabiteth `ring`, and
+  `·_swap` holdeth. it hath no `division_ring`, whose `÷` is total and whose
+  `÷_zero` would decide whether a real is zero. its order is lifted through
+  `truth`: `at_most` is a proposition already, while `under` and `apart` are
+  truncated, as what showeth them is a step. `inverse` taketh a proof that a
+  real is `apart` from `zero`; a real hath one inverse at most, so it is
+  found from any witness the truncation hideth. no order bizen is given.
+  `approximate` doth not respect `≈`, so the sequences stay for computing and
+  nothing printeth a quotient real.
 - `powerset` is a characteristic function `[α, 𝟚]`; its pointwise `·` is
   intersection, and `upper` giveth union. `set` and `table` are finite,
   list-backed collections ([sets](#sets)).
@@ -63,6 +79,17 @@ spelling of its class name.
 - `monad` stateth `bind_bind`, binding's associativity, beside its unit laws.
   `type/kleisli.tung` wrappeth `[α, β φ]` as `α (φ kleisli) β`, a category for
   any monad: `▷` bindeth and `pure` is `identity`.
+- [`type/dual.tung`](type/dual.tung) wrappeth `β ➝ α` as `α (➝ dual) β`, the
+  dual category, which composeth the other way round. it is a semigroupoid,
+  category, and groupoid when `➝` is, and every functor is a functor between
+  the duals of its categories. its operations take morphisms apart by
+  `unwrap`, not by matching, so they compute on morphisms not yet known to be
+  wrapped, and `wrap_unwrap` closeth the laws. `≅_unwrap` turneth an
+  isomorphism of the dual into one of `➝`.
+- [`type/composite.tung`](type/composite.tung) wrappeth `(α φ) χ` as
+  `α (φ ⨾ χ)`, `φ` then `χ` in the order they apply, a functor when both are, so the category laws
+  reach it through the generic `→ ⇒ → φ` bizen; `wrap_≅` showeth the wrap an
+  isomorphism of types.
 - [`class/algebra/partial/category/functor.tung`](class/algebra/partial/category/functor.tung)
   nameth category theory's parts by arrows: a category's morphisms are `➝`,
   a functor is `⇒`, and a natural transformation `⇛`. two categories are
@@ -73,35 +100,61 @@ spelling of its class name.
   `➝₀ category` and `➝₁ category` before a functor between them, and every
   functor there shareth those dictionaries: the laws of `φ` and `χ` join, as
   an adjunction's transposes need.
-  `functor` is the case where both are functions. `a ⇛ @➝₀` stateth that a
+  `functor` is the case where both are functions: `class/functor.tung`
+  giveth every `φ functor` a `→ ⇒ → φ` bizen, its laws by `extend`, so the
+  category laws reach every functor on types. `a ⇛ @➝₀` stateth that a
   family of morphisms `[@α: *, (α φ) ➝₁ (α χ)]` is natural; `identity_⇛` and
   `▷_⇛` show that identities are natural and naturality composeth. the source
   category appeareth only in the functors' requirements, so it is given with
   `@`; at concrete types the target category and the functors may need it
   too, as `identity_⇛ @→ @→`.
-- `category/` holdeth no class, so it standeth outside `class/`:
-  `universal.tung`, `limit.tung`, `limit_co.tung`, `limit_along.tung`,
-  `adjunction.tung`, `kan.tung`, and `kan_co.tung` state universal properties
-  over the functors
-  of `functor.tung` as types whose one constructor carrieth the factoring, its
-  law, and its uniqueness. a dual taketh the suffix `_co`, as `yoneda_co` doth.
+- `class/algebra/partial/category/` holdeth category theory past the class
+  `category`, beside `functor.tung`: `universal.tung`, `limit.tung`,
+  `adjunction.tung`, and `kan.tung` declare no class but state
+  universal properties over the functors of `functor.tung` as types whose one
+  constructor carrieth the factoring, its law, and its uniqueness. a dual
+  taketh the suffix `_co`, as `yoneda_co` doth. `limit_co` and `kan_co` live
+  in `limit.tung` and `kan.tung`, as they are no types of their own but
+  `limit` and `kan` over the duals of `type/dual.tung`, so a colimit's cocone
+  and a left kan extension's transformation are written wrapped, and
+  `unique_co` is `unique` followed by `≅_unwrap`.
   `u universal @➝₀` is a universal morphism from `ξ` to `φ`, and `through`
   stateth a factoring; `p limit @➝₀` is a limit of the diagram `φ` whose
-  `cone` is `p`, and `p limit_co @➝₀` a colimit whose `cone_co` is `p`;
+  `cone` is `p`, and `p limit_co @➝₀` a colimit whose cocone is `p`;
   `φ ⊣ χ @➝₀ @➝₁` is an adjunction by unit, counit, their naturality, and
   both triangle laws. `e kan` is a right kan extension of `φ` along `κ` and
   `u kan_co` a left one, so `kan` paireth with `limit`, a limit being a right
   kan extension along the functor to one object. `factor_self` showeth for
-  universal morphisms, limits, and colimits that a morphism through which the
-  universal one factoreth itself is `identity`. a composite of two functors on
-  types is no application, so a composite is written as two `map`s, and
-  `along_⇛` and `⇛_along` state naturality out of and into `κ` followed by
-  another functor; likewise `q limit_along` is a limit of the diagram `δ`
-  followed by `χ`, over `cone_along`. `adjunction.tung` showeth the
-  adjunction's transposes `transpose₀` into `➝₀` and `transpose₁` into `➝₁`,
-  their round trips, and `transpose₀_▷` and `transpose₁_▷`, from which
-  `keep_limit` followeth: a limit `p` of `δ`, mapped by the right adjoint `χ`,
-  is a `limit_along`, so right adjoints keep limits. a category or functor
+  universal morphisms and limits that a morphism through which the
+  universal one factoreth itself is `identity`, and `unique` that two of them
+  over one diagram or functor reach isomorphic objects.
+  [`isomorphism.tung`](class/algebra/partial/category/isomorphism.tung) giveth
+  `α ≅ β @➝`, a morphism `forth` and a morphism `back` that undo each other,
+  with `≅_reflect`, `≅_symmetry`, `≅_transit`, and `≅_map`, by which a
+  functor keepeth an isomorphism. the composite of two functors between
+  arbitrary categories is the type function `{α ^ (α κ) γ}`, and `▷_⇒` in
+  `functor.tung` is its dictionary, a value that a use passeth as an `@`
+  argument, as `e ⇛ @_ @_ @_ @_ @▷_⇒` stateth naturality out of `κ`
+  followed by `ρ` and `q limit @_ @_ @_ @_ @_ @▷_⇒` a limit of the diagram
+  `δ` followed by `χ`; search findeth the two functors' dictionaries. a definition cannot be a bizen's subject: it
+  unifieth with every type function, so a search that faileth would try it
+  without end; and a wrap such as `⨾` cannot stand in for it, as `➝` hath no
+  morphisms of a wrapped object. `adjunction.tung` showeth the adjunction's
+  transposes `transpose₀` into `➝₀` and `transpose₁` into `➝₁`, their round
+  trips, and `transpose₀_▷` and `transpose₁_▷`, from which `keep_limit`
+  followeth: a limit `p` of `δ`, mapped by the functor back `χ`, is a limit
+  of `δ` followed by `χ`, so a functor back keepeth limits. `unit` taketh an
+  adjunction's unit, and `unit_universal` showeth each unit a universal
+  morphism from its object to the functor back, factoring by `transpose₁`.
+  the functors' dictionaries are `functor_forth` and `functor_back`, and
+  the triangle laws `triangle_forth` and `triangle_back`.
+  `transpose₀` is defined through `unit`, so the two agree without a match.
+  [`function.tung`](class/algebra/partial/category/function.tung) stateth these for
+  functions: `∧_⊣_→` is currying, pairing with `ρ` left adjoint to `(ρ →)`,
+  whose `transpose₀` curryeth, and `→_keep_limit` followeth from
+  `keep_limit`: functions from `ρ` keep every limit of types. every object of
+  a category here is a type, so a diagram over two objects, and with it the
+  pair as a product, hath no statement. a category or functor
   that search cannot determine from
   the arguments is given with `@`, as `(map @➝₀ @➝₁ @φ)`; an undetermined one
   may make checking run long rather than fail.
@@ -118,6 +171,10 @@ spelling of its class name.
   `σ hade bare` is pure state and `σ hade effect` may perform effects. it
   showeth `hade`, `wrap`, `unwrap`, `get`, `put`, `tweak`, and `lift`; its
   `map`, `flat`, and `bind` are reached through the class bizens.
+- `type/raise.tung`: `α raise` wrappeth one value of `α` in any universe at
+  or above `α`'s, since universes are not cumulative. it showeth `raise`,
+  `wrap`, and `unwrap`, and is the one library type with a written level,
+  `[α: * @u, * @(u ⊔ v)]`: no field nameth `v`, so inference would drop it.
 - `type/vector.tung`: `α vector n` is a list of exactly `n` values, so
   `head` and `tail` need no `optional`, `at` taketh an `n natural_below` from
   `type/natural_below.tung` (the tales below `n`), and `zip` paireth two lists of one
@@ -127,9 +184,9 @@ spelling of its class name.
   `greatest_common_divisor` by euclid's division, with `greatest_common_divisor_∣` and
   `∣_greatest_common_divisor` as its defining laws. it counteth down `b` steps rather
   than recursion on a wellfounded relation, whose unfolding would carry a
-  accessibility proof other than the recursive call's own. conversion seeth
-  that dividing by `b next` yieldeth an outcome but matching cannot, so its
-  lemmas take that outcome and its equation as inputs. `∣_≤` boundeth a divisor
+  accessibility proof other than the recursive call's own. matching taketh
+  apart a division's pair only once it is built, so its lemmas take that
+  outcome and its equation as inputs. `∣_≤` boundeth a divisor
   of a tale above zero, and `∣_decide` decideth `a ∣ b` by the leftover.
   `p prime` is `1 under p` with every divisor `1` or `p`. a search over a
   truth-valued test, not over `∣_decide`'s proofs, findeth `least_divisor`,
@@ -160,14 +217,15 @@ spelling of its class name.
   laws from the [effect assumptions](#assumptions).
 - `yoneda.tung` stateth the yoneda lemma for a functor on types: `lift` and
   `unlift` convert between `α φ` and `φ yoneda α`, the transformations from
-  functions out of `α`. `unlift_lift` followeth from `map_identity`;
-  `lift_unlift` needeth the transformation's `natural` proof and holdeth at
-  each input, since function extensionality reacheth no implicit inputs.
-  `functor` hath no composition law, so naturality is not proved.
+  functions out of `α`. `unlift_lift` followeth from `map_identity`, and
+  `lift_natural`, that a lift is natural, from `map_map`; `lift_unlift`
+  needeth the transformation's `natural` proof and stateth one equation of
+  transformations, by `extend` and `extend_implicit`.
 - `yoneda_co.tung` is the dual: `φ yoneda_co α` keepeth a hidden `β φ` beside a
   function `[β, α]`, a functor for any `φ` whose mapping composeth the
   function. `unlift` needeth `φ functor`; `unlift_lift` holdeth, and the other
-  round trip only after `unlift`, since tung hath no quotient types.
+  round trip only after `unlift`, since it keepeth its hidden value, not a
+  quotient of it.
 - `type/accessible.tung` provideth well-founded recursion, and
   `wellfounded_recur_by` lifteth it through a computed measure with an
   explicit dependent motive and a decrease proof per call. `type/natural.tung`
@@ -196,7 +254,10 @@ spelling of its class name.
 - numbers multiply with `·`, and lists, strings, sets, `optional`, `unempty`,
   functions, and the `lower` and `upper` wrappers combine with `·` too. `…·`
   foldeth a collection in the multiplicative family and `…+` in the additive family. boolean
-  conjunction is `𝟚 lower` and disjunction `𝟚 upper`.
+  conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` and `last`
+  wrappers of `α optional` keep the first or last value that is not `none`,
+  and `reversed` swappeth the operands of any `monoid_·`. each wrapper is its
+  own type, so the core monoid class nameth none of them.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
   and `hath_-` and stateth `+_-` and `-_+` itself; a derived bizen maketh every
   ring a `group_+`, so a ring reacheth `+` through one dictionary path, as
@@ -218,13 +279,14 @@ proved theorems:
 | `type/real.tung`         | `at_most_transit`, `≈_linear`, `+_+_≈`, `·_+_≈`, `under_split`, `apart_tight`, `·_inverse_≈`, `limit_converge` |
 | `type/list_theorem.tung` | `map_manyhood`, `manyhood_·`, `reverse_manyhood`                                                               |
 
-`group_homomorphism.tung` defineth `homomorphic`, `kernel`, and `image` for
-`group_·` and proveth `one_f` and `/_f`; that the kernel is a normal subgroup
+`group_homomorphism.tung` defineth `homomorphic`, `kernel`, `fibre`, and
+`image` for `group_·` and proveth `one_f` and `/_f`; the image is the
+truncated fibre, so it is a proposition and keepeth no witness; that the kernel is a normal subgroup
 (`kernel_one`, `kernel_·`, `kernel_/`, `kernel_turn`); that the image is a
-subgroup (`image_one`, `image_·`, `image_/`); and the first isomorphism
-theorem in coset form, `(a f) = (b f)` exactly when `a /· b` lieth in the
-kernel (`fibre_kernel`, `kernel_fibre`). without quotient types, the quotient
-group is the kernel-coset relation.
+subgroup (`image_one`, `image_·`, `image_/`); that `(a f) = (b f)` exactly
+when `a /· b` lieth in the kernel (`fibre_kernel`, `kernel_fibre`); and the
+first isomorphism theorem: for a set `β`, `f` leaveth `α quotient (f coset)`
+(`induced`) injectively (`induced_injective`).
 
 `ideal.tung` defineth `p ideal` for a part `p: [α, *]` of a ring: a record
 that `zero` lieth in `p` (`zero_in`), that `p` is closed under sums (`+_in`)
@@ -237,9 +299,9 @@ would end the parameters and make `p` an index. `whole_ideal` and
 `ring_homomorphism.tung` defineth `f homomorphic` for rings, a record that
 `f` keepeth sums (`+_f`) and products (`·_f`), and `kernel`, the part `f`
 sendeth to `zero`. it proveth `zero_f` and `-_f`; that the kernel is an ideal
-(`kernel_ideal`); and the first isomorphism theorem in coset form,
-`(a f) = (b f)` exactly when `(a -) + b` lieth in the kernel (`fibre_kernel`,
-`kernel_fibre`). a homomorphism need not keep `one`, so the kernel of the
+(`kernel_ideal`); that `(a f) = (b f)` exactly when `(a -) + b` lieth in
+the kernel (`fibre_kernel`, `kernel_fibre`); and the first isomorphism
+theorem, `induced` and `induced_injective` as for groups. a homomorphism need not keep `one`, so the kernel of the
 zero map, the whole ring, is an ideal too.
 
 ## naming and style
@@ -282,9 +344,66 @@ and [proof checking](../tongue/language.md#proof-checking) auditeth a theorem
 or a declaration applying a chosen bizen's law.
 
 - [`is.tung`](is.tung) proveth `leibnitz`, `symmetry`, `transit`, and
-  `transport` for `=` by matching `reflect`, and defineth the type
+  `rewrite` for `=` by matching `reflect`, and defineth the type
   negation `α ¬` as `[α, 𝟘]` and `a ≠ b` as `(a = b) ¬`, so a proof of either
-  is applied or matched away as any function into `𝟘`.
+  is applied or matched away as any function into `𝟘`. `=_to_path` and
+  `path_to_=` turn an equality into a path and back, so dependent function
+  extensionality `extend` for `=`, and `extend_implicit` for implicit
+  inputs, follow from `type/path.tung`'s. it
+  serveth function-carrier laws, the freer and powerset laws, which compare
+  continuations and characteristic functions, the kleisli laws, effect
+  proofs comparing bound continuations, and `sequence_=` with the
+  distributive-lattice laws on `ℝ`. its proof coerceth along `=`, which
+  stayeth stuck, so a proof built with it doth not compute to `reflect`.
+- [`type/path.tung`](type/path.tung) giveth paths their lemmas:
+  `path_constant`, a path along a type that standeth still, `singal`,
+  the squares `meet` and `join` that a de morgan interval would give by its
+  meet and join, path induction `induction`, `symmetry` and `transit` by
+  composition, `leibnitz`, dependent function extensionality `extend` and
+  `extend_implicit`,
+  `transport_fill`, the path over a path of types from a value to its
+  transport, and `transit_square`, the filler
+  between `p` and `p transit q`. the interval is cartesian, so reversing
+  twice is the path only up to a square, `symmetry_symmetry`, and
+  `transit`'s units `singal_transit` and `transit_singal` and its
+  associativity `transit_transit` are squares too, proved by composition
+  and induction. `leibnitz`, `symmetry`, `transit`, `extend`, and
+  `extend_implicit` share their names with `is.tung`'s for `=`: the two
+  equalities differ, `=` computing on `reflect` and paths giving
+  extensionality and univalence, and no one name can serve both, so a
+  module that bringeth both writeth `is~leibnitz` or `path~leibnitz`.
+- [`type/truncate.tung`](type/truncate.tung) giveth the propositional
+  truncation `α truncate`, a higher inductive type whose `squash` joineth
+  any two values, so `squash_=` maketh them equal. `out` leaveth it for a
+  type whose values are all joined; through it `truncate` is a functor,
+  applicative, and monad, each law holding by `squash_=`. a match on a
+  truncation giveth `squash` a row whose body is a path between the
+  `inside` rows' results, so no function readeth back which value it held.
+- [`type/quotient.tung`](type/quotient.tung) giveth the set quotient
+  `α quotient r` of `α` by a relation `r: [α, α, *]`: `inside` taketh a
+  value in, `relate` joineth related values, and the square `squash` maketh
+  it a set. `relate_=` maketh related values equal; `α set` is the type of
+  proofs that `α` is a set; `out` leaveth a quotient for a set by a
+  function that respecteth the relation; and `map` mappeth one quotient to
+  another by a function that taketh related values to related ones, `map₂`
+  likewise for two arguments, each respected on its own side, through
+  `function_set`, which maketh functions into a set a set. `induction`
+  proveth a family of propositions of every value from the values brought
+  inside; `induction_path`, `induction_path₂`, and `induction_path₃` are its
+  common case, two functions into a set joined at every value, so a law
+  proved up to the relation of one, two, or three values holdeth in the
+  quotient as a path, and in `=` through `path_to_=`.
+- [`type/equivalent.tung`](type/equivalent.tung) giveth the primitive
+  equivalence `≃` its `forth` and `back`, the identity `≃_reflect`, and
+  univalence `≃_to_path`, a glue type, with `≃_to_path_transport`, the path
+  from transport along it to the equivalence's function. `inverse_to_≃`
+  maketh functions that undo each other an equivalence, and
+  `forth_to_path` joineth equivalences whose functions are joined, since
+  being an equivalence is a proposition. `path_to_≃` is coercion along a
+  path of types as an equivalence; `≃_to_path_to_≃` and
+  `path_to_≃_to_path` prove that it undoeth `≃_to_path` on both sides, and
+  `univalence` is the pair as one equivalence,
+  `(α ≃ β) ≃ (* path_constant α β)`, whose sides lie in two universes.
 - list, non-empty list, sum, option, and table mapping laws, finite boolean
   arithmetic, and finite bounds reduce by cases or induction; generic min/max
   idempotence holdeth for either comparison result.
@@ -316,10 +435,19 @@ or a declaration applying a chosen bizen's law.
   `unicode`, and `string` from sound equality, and sets from their `≍_to_=`.
 - `division_ring` stateth that `one` is not `zero` and that every divisor
   but `zero` hath an inverse on both sides: `÷` undoeth multiplying and
-  multiplying undoeth `÷`. a law for dividing by `zero` would make `zero` and
-  `one` the same. `field` is a division ring whose multiplication swappeth.
-  `euclidean` stateth by `%_some` that dividing by every divisor but `zero`
-  yieldeth an outcome, so a `%` that always yieldeth none is not euclidean.
+  multiplying undoeth `÷`. `÷_zero` stateth that dividing by `zero` giveth
+  `zero`, as lean's `inv_zero`, so `÷` is total and a theorem whose zero case
+  also holdeth, such as a nonnegative rational's reciprocal being
+  nonnegative, needeth no nonzero divisor. only the cancelling laws `÷_·`
+  and `·_÷` need one. `ℚ` provideth it by inverting `zero` to `zero`; `ℝ`
+  hath no total `÷`, as equality with `zero` is not decidable there.
+  `field` is a division ring whose multiplication swappeth.
+  `euclidean` stateth by `%_zero` that dividing by `zero` giveth `zero` and
+  the dividend, as lean's `ediv_zero` and `emod_zero`. the quotient and
+  leftover rebuild every dividend by `%_·_+`; only `%_nonnegative` and
+  `%_bounded` need a divisor other than `zero`, as lean's `emod_nonneg`. a
+  `%` that never divideth keepeth `%_zero` and `%_·_+` but breaketh
+  `%_bounded`.
 - [`class/equal_to_is.tung`](class/equal_to_is.tung) stateth that boolean
   equality agreeth with identity, as lean's `LawfulBEq`: `≍_=` turneth
   `(a ≍ b) = yea` into `a = b`, and `≍_reflect` giveth `(a ≍ a) = yea`. `𝟙`,
@@ -331,14 +459,10 @@ or a declaration applying a chosen bizen's law.
 
 ### assumptions
 
-every assumption is a listed `axiom`:
+every assumption is a listed `axiom`, and every `ℚ` and `ℝ` law useth
+none. the axioms left are about opaque host types, which paths do not
+reach:
 
-- `extend` in [`is.tung`](is.tung), dependent function extensionality,
-  serveth function-carrier laws, the freer and powerset laws, which compare
-  continuations and characteristic functions, the kleisli laws, effect proofs
-  comparing bound continuations, and `sequence_=` with the distributive-lattice
-  laws on `ℝ`; every `ℚ` law and the `≈`, `at_most`, `under`, `apart`,
-  `inverse`, `divide`, and `limit` theorems on `ℝ` use no axioms.
 - [`effect.tung`](effect.tung) assumeth the monad laws of the host's `effect_pure`
   and `effect_bind`: `effect_pure_bind`, `effect_bind_pure`, and `effect_bind_bind`,
   from which the functor, applicative, and monad laws of `effect` follow. effects
@@ -365,8 +489,10 @@ invariant. membership useth the same dictionary, not arbitrary list membership
 or a separate boolean comparison.
 
 an invariant certificate is unit evidence when the boolean check holdeth and
-empty otherwise; its uniqueness is proved by cases, without proof
-irrelevance. sorted lists with the same members are identical, which giveth
+empty otherwise: `b holdeth` in [`type/one.tung`](type/one.tung), which
+`set`, `ℚ`, and `ℝ` share, with `holdeth_from`, `holdeth_to`, and
+`holdeth_unique`, which proveth two certificates the same by structure eta
+on `𝟙`, without proof irrelevance. sorted lists with the same members are identical, which giveth
 set extensionality and every set algebra law without `sorry` or new axioms.
 `type/set_list.tung`, `type/set_list_theorem.tung`, and
 `type/set_list_order.tung` hold the list algorithms, preservation proofs,
@@ -379,8 +505,15 @@ that insertion order and repetition do not matter.
 `table` still exposeth its raw `from_list` constructor and may hold
 duplicate keys; `set~from_list`, a smart constructor, and `table~from_list`
 stay distinct by qualification. a set needeth a decidable total order, while
-`powerset` keepeth its unrestricted predicate. the planned order-insensitive
-bag is tracked in [`todo.md`](../todo.md).
+`powerset` keepeth its unrestricted predicate.
+
+`bag` is the order-insensitive collection of a type with a decidable total
+order. its private constructor holdeth pairs of a value and its count less
+one, sorted strictly by value, with a proof of that order; a stored `0`
+meaneth one copy, so no entry hath a zero count. only `empty`, `put`,
+`onesome`, and `from_list` build a bag, so equality, `count`, `manyhood`,
+`to_list`, and rendering such as `{1, 2, 2}` do not depend on the order in
+which values were added. it needeth no set quotient.
 
 ## comparisons
 
@@ -406,5 +539,6 @@ lean and mathlib inform algebraic boundaries and finite collections: a
 [multiset](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Multiset/Defs.html)
 keepeth repetition without order, and a
 [finite set](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Finset/Defs.html)
-paireth a multiset with a proof of no duplicates. tung hath no quotient types,
-so `set` keepeth a canonical sorted list instead.
+paireth a multiset with a proof of no duplicates. `set` keepeth a canonical
+sorted list, which computeth and is compared by value, rather than a
+quotient of lists.

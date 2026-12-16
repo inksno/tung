@@ -56,6 +56,11 @@ bizen: optional functor {
     none   ^ reflect,
     _ some ^ reflect
   }
+
+  let map_map ≔ {
+    none,   _, _ ^ reflect,
+    _ some, _, _ ^ reflect
+  }
 }
 
 bizen: optional applicative {

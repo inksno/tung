@@ -44,13 +44,17 @@ instance ToJSON Diagnostic where
 
 -- a compile failure, located in the module that raised it. an
 -- unlocated infrastructure failure useth the start of that module's source.
+-- each related place followeth on its own line, as `line:column: what`.
 failureDiagnostic :: String -> Map.Map String String -> CompileFailure -> Diagnostic
-failureDiagnostic source imports CompileFailure {failureKind, failurePath, failureSpan, failureText} =
+failureDiagnostic source imports CompileFailure {failureKind, failurePath, failureSpan, failureText, failureRelated} =
   let owner = maybe source (\path -> Map.findWithDefault source path imports) failurePath
       (kind, prefix) = case failureKind of
         ParseFailure -> (ParseDiagnostic, "parse error: ")
         CheckFailure -> (TypeDiagnostic, "type error: ")
-   in Diagnostic kind failurePath (fromMaybe (SourceSpan 0 (min 1 (utf16Length owner))) failureSpan) (prefix ++ failureText)
+      related (SourceSpan start _, what) =
+        let (line, column) = sourcePosition owner start
+         in "\n  " ++ show line ++ ":" ++ show column ++ ": " ++ what
+   in Diagnostic kind failurePath (fromMaybe (SourceSpan 0 (min 1 (utf16Length owner))) failureSpan) (prefix ++ failureText ++ concatMap related failureRelated)
 
 renderFileDiagnostic :: FilePath -> String -> Diagnostic -> String
 renderFileDiagnostic path source Diagnostic {diagnosticSpan = SourceSpan start end, diagnosticMessage} =

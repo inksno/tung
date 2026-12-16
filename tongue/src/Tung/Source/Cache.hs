@@ -7,6 +7,7 @@ module Tung.Source.Cache
   ( cacheKeys,
     compilerBuild,
     loadInterfaces,
+    recordUniverses,
     saveInterfaces,
   )
 where
@@ -14,6 +15,7 @@ where
 import Control.Exception (SomeException, evaluate, try)
 import Control.Monad (guard, join, unless, void)
 import Data.Binary (Binary (..), decodeFileOrFail, encodeFile, getWord8, putWord8)
+import Data.Binary.Get (ByteOffset)
 import Data.Bits (xor)
 import Data.Char (ord)
 import Data.Either (fromRight)
@@ -82,8 +84,16 @@ instance Binary Level where
       _ -> fail "invalid level"
 
 instance Binary Plicity where
-  put plicity = put (plicity == Implicit)
-  get = (\implicit -> if implicit then Implicit else Explicit) <$> get
+  put = \case
+    Explicit -> putWord8 0
+    Searched -> putWord8 2
+    Implicit -> putWord8 1
+  get =
+    getWord8 >>= \case
+      0 -> pure Explicit
+      1 -> pure Implicit
+      2 -> pure Searched
+      _ -> fail "invalid plicity"
 
 instance Binary Term where
   put = \case
@@ -100,6 +110,18 @@ instance Binary Term where
     Record fields -> putWord8 10 >> put fields
     Project record name -> putWord8 11 >> put record >> put name
     Field index value -> putWord8 12 >> put index >> put value
+    Interval -> putWord8 13
+    IntervalZero -> putWord8 14
+    IntervalOne -> putWord8 15
+    Path family left right -> putWord8 16 >> put family >> put left >> put right
+    PathLambda body -> putWord8 17 >> put body
+    PathApply path at left right -> putWord8 18 >> put path >> put at >> put left >> put right
+    Coerce family from to value -> putWord8 19 >> put family >> put from >> put to >> put value
+    Compose ty from to cases base -> putWord8 20 >> put ty >> put from >> put to >> put cases >> put base
+    Glue base cases -> putWord8 21 >> put base >> put cases
+    GlueIn base cases value -> putWord8 22 >> put base >> put cases >> put value
+    Unglue base cases value -> putWord8 23 >> put base >> put cases >> put value
+    Carry family from to value -> putWord8 24 >> put family >> put from >> put to >> put value
   get =
     getWord8 >>= \case
       0 -> Local <$> get
@@ -115,6 +137,18 @@ instance Binary Term where
       10 -> Record <$> get
       11 -> Project <$> get <*> get
       12 -> Field <$> get <*> get
+      13 -> pure Interval
+      14 -> pure IntervalZero
+      15 -> pure IntervalOne
+      16 -> Path <$> get <*> get <*> get
+      17 -> PathLambda <$> get
+      18 -> PathApply <$> get <*> get <*> get <*> get
+      19 -> Coerce <$> get <*> get <*> get <*> get
+      20 -> Compose <$> get <*> get <*> get <*> get <*> get
+      21 -> Glue <$> get <*> get
+      22 -> GlueIn <$> get <*> get <*> get
+      23 -> Unglue <$> get <*> get <*> get
+      24 -> Carry <$> get <*> get <*> get <*> get
       _ -> fail "invalid term"
 
 -- the hash is rebuilt from the name when an identity is read.
@@ -148,18 +182,19 @@ interfacePath directory key = directory </> key <.> "interface"
 
 -- an interface holdeth the module's own definitions, exports, and resolved
 -- source references. imports supply the transitive environment and references.
-data Interface = Interface (Map.Map SymbolId Definition) Names (Map.Map SymbolId (Set.Set SymbolId))
+-- each own definition's written level names travel for display.
+data Interface = Interface (Map.Map SymbolId Definition) Names (Map.Map SymbolId (Set.Set SymbolId)) (Map.Map SymbolId [String])
 
 -- source references must survive type computation. keys and decoding both
 -- reject an interface without that provenance.
 interfaceVersion :: Word8
-interfaceVersion = 6
+interfaceVersion = 12
 
 instance Binary Interface where
-  put (Interface own exports references) = put interfaceVersion >> put own >> put exports >> put references
+  put (Interface own exports references levelNames) = put interfaceVersion >> put own >> put exports >> put references >> put levelNames
   get = do
     version <- get
-    if version == interfaceVersion then Interface <$> get <*> get <*> get else fail "unsupported interface format"
+    if version == interfaceVersion then Interface <$> get <*> get <*> get <*> get else fail "unsupported interface format"
 
 -- every module whose interface, and whose imports' interfaces, are on disk.
 -- an unreadable file is ignored.
@@ -169,8 +204,8 @@ loadInterfaces directory modules keys = do
   -- binary decoding doth not preserve pointers. seed one pool from all keys
   -- before walking bodies, so self references and imported identities share
   -- the same keys without traversing rebuilt transitive environments.
-  let intern = internSymbols (Map.unions (H.primitiveDefinitions : [own | Interface own _ _ <- Map.elems read']))
-      interfaces = Map.map (\(Interface own exports references) -> Interface (Map.mapKeysMonotonic intern (Map.map (mapDefinitionSymbols intern) own)) (internNames intern exports) (Map.mapKeysMonotonic intern (Map.map (Set.mapMonotonic intern) references))) read'
+  let intern = internSymbols (Map.unions (H.primitiveDefinitions : [own | Interface own _ _ _ <- Map.elems read']))
+      interfaces = Map.map (\(Interface own exports references levelNames) -> Interface (Map.mapKeysMonotonic intern (Map.map (mapDefinitionSymbols intern) own)) (internNames intern exports) (Map.mapKeysMonotonic intern (Map.map (Set.mapMonotonic intern) references)) (Map.mapKeysMonotonic intern levelNames)) read'
       -- a lazy map, so each environment shareth its imports' environments.
       programs = Lazy.mapWithKey (rebuild programs) interfaces
   pure (Map.mapMaybe id programs)
@@ -183,15 +218,16 @@ loadInterfaces directory modules keys = do
       decodeFileOrFail file >>= \case
         Left _ -> pure []
         Right interface -> [(path, interface)] <$ evaluate interface
-    rebuild programs path (Interface own exports references) = do
+    rebuild programs path (Interface own exports references levelNames) = do
       imports <- Map.lookup path modules >>= importsOf
       imported <- traverse (\path -> join (Map.lookup path programs)) imports
       let environments = map (globals . programEnvironment) imported
           definitions = Map.unions (own : H.primitiveDefinitions : environments)
           allReferences = Map.unionsWith Set.union (references : map programReferences imported)
+          allLevelNames = Map.unions (levelNames : map programLevelNames imported)
       guard (Map.keysSet references `Set.isSubsetOf` Map.keysSet own)
       guard (Set.unions (Map.elems references) `Set.isSubsetOf` Map.keysSet definitions)
-      pure (SourceProgram (Environment definitions) [] exports Set.empty exports [] allReferences [])
+      pure (SourceProgram (Environment definitions) [] exports Set.empty exports [] allReferences [] Map.empty allLevelNames)
 
 -- each newly checked interface is written beside the others; a failure to
 -- write leaveth the cache as it was.
@@ -206,9 +242,49 @@ saveInterfaces directory keys programs = do
           Environment globals = programEnvironment program
           own = Map.filterWithKey (\symbol _ -> symbolModule symbol == SourceModule path) globals
           references = Map.restrictKeys (programReferences program) (Map.keysSet own)
+          levelNames = Map.restrictKeys (programLevelNames program) (Map.keysSet own)
       present <- doesFileExist file
       unless present $
-        void (try (encodeFile temporary (Interface own (programExports program) references) >> renameFile temporary file) :: IO (Either SomeException ()))
+        void (try (encodeFile temporary (Interface own (programExports program) references levelNames) >> renameFile temporary file) :: IO (Either SomeException ()))
+
+-- the universe parameters and inferred constraints of each name a module
+-- showeth. a shown name's constraints are part of what its importers were
+-- checked against, though no source spelleth them.
+type ShownUniverses = Map.Map String (Int, [Constraint])
+
+shownUniverses :: String -> SourceProgram -> ShownUniverses
+shownUniverses path program =
+  Map.fromList
+    [ (name, (definitionUniverses definition, sort (definitionConstraints definition)))
+    | (name, FreshName symbol _) <- Map.toList (nameTable (programExports program)),
+      symbolModule symbol == SourceModule path,
+      Just definition <- [Map.lookup symbol globals]
+    ]
+  where
+    Environment globals = programEnvironment program
+
+-- each newly checked module's shown universes are compared with those last
+-- recorded for its path beside the interfaces, then recorded. the result is
+-- each module and shown name, kept under that name, whose universe
+-- parameters or constraints changed. an unreadable record is no change, and a
+-- failure to write leaveth the old record.
+recordUniverses :: FilePath -> Map.Map String SourceProgram -> IO [(String, String)]
+recordUniverses directory programs = do
+  createDirectoryIfMissing True directory
+  concat <$> traverse record (Map.toList programs)
+  where
+    record (path, program) = do
+      let file = directory </> fingerprint path <.> "universes"
+          temporary = file <.> "partial"
+          current = shownUniverses path program
+      present <- doesFileExist file
+      previous <-
+        if present
+          then either (const Map.empty) (either (const Map.empty) id) <$> (try (decodeFileOrFail file) :: IO (Either SomeException (Either (ByteOffset, String) ShownUniverses)))
+          else pure Map.empty
+      unless (previous == current) $
+        void (try (encodeFile temporary current >> renameFile temporary file) :: IO (Either SomeException ()))
+      pure [(path, name) | (name, True) <- Map.toList (Map.intersectionWith (/=) previous current)]
 
 -- the running compiler's identity: its path and modification time.
 compilerBuild :: IO String

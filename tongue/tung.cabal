@@ -36,6 +36,7 @@ library
     , Tung.Core.Check
     , Tung.Core.Host
     , Tung.Core.Inductive
+    , Tung.Core.Interval
     , Tung.Core.Literal
     , Tung.Core.Normalise
     , Tung.Core.Render
@@ -154,6 +155,7 @@ test-suite tung-test
     , Test.Program
     , Test.Project
     , Test.Recursion
+    , Test.Path
     , Test.Source
     , Test.Standard
     , Test.Support

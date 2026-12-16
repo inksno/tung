@@ -416,9 +416,12 @@ connection.onHover(
       const primitive = workspace
         .primitiveCompletions()
         .find(({ label }) => label === token.text);
-      return primitive
-        ? markdownHover(nameRange(token), primitive.definition.detail)
-        : null;
+      if (!primitive) return null;
+      const { detail, documentation } = primitive.definition;
+      return markdownHover(
+        nameRange(token),
+        documentation ? `${documentation}\n\n${detail}` : detail,
+      );
     },
   ),
 );

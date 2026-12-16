@@ -98,7 +98,7 @@ let lemma_pigeonhole
         ≔ i under_transit t (t next) below (t under_next)
       let top_alone: [i: ℕ, below: i under t, same: (i f) = (t f), 𝟘]
         ≔ t under_self
-          ((i inject t (i up below) (t under_next) same) transport @ℕ @i @t @{
+          ((i inject t (i up below) (t under_next) same) rewrite @ℕ @i @t @{
             c ^ c under t
           } below)
       let g: [ℕ, ℕ] ≔ {i ^ ((i f) ≍ m) if (t f) (i f)}

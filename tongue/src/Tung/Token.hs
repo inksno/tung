@@ -15,9 +15,11 @@ module Tung.Token
     Placement (..),
     pieceToken,
     lexPieces,
+    renderPiece,
     tokenSpan,
     consumedSpan,
     SourceFailure (..),
+    sourceFailure,
     lexTokens,
     lexTokensDetailed,
     lexTokenPrefix,
@@ -31,11 +33,11 @@ where
 import Control.Applicative (many, some)
 import Control.Monad (void)
 import Data.Bifunctor (first)
-import Data.Char (chr, isSpace, ord)
+import Data.Char (chr, isDigit, isSpace, ord)
 import Data.Either (fromRight)
 import Data.List (mapAccumL)
 import Data.List.NonEmpty qualified as NE
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (fromMaybe, isJust, listToMaybe)
 import Data.Void (Void)
 import GHC.Generics (Generic)
 import GHC.TypeLits (Natural)
@@ -52,9 +54,15 @@ data SourceSpan = SourceSpan
 
 data SourceFailure = SourceFailure
   { failureSpan :: Maybe SourceSpan,
-    failureMessage :: String
+    failureMessage :: String,
+    -- other places that the message nameth, each with what it is there.
+    failureRelated :: [(SourceSpan, String)]
   }
   deriving (Eq, Show)
+
+-- a failure that nameth no other place.
+sourceFailure :: Maybe SourceSpan -> String -> SourceFailure
+sourceFailure span message = SourceFailure span message []
 
 -- every suffix of the token stream carrieth its cursor boundary. span recovery
 -- never walks the remaining input, including at end of input.
@@ -182,19 +190,29 @@ consumedSpan _ _ = Nothing
 
 type Lexer = Parsec Void String
 
+-- `*` followed by decimal digits, as hover and `--name` number universes.
+writtenLevel :: String -> Bool
+writtenLevel = \case
+  '*' : digits@(_ : _) -> all isDigit digits
+  _ -> False
+
 lexTokens :: String -> Either String [Token]
 lexTokens = first failureMessage . lexTokensDetailed
 
 -- the strict lexer accepteth only a source that lexeth whole; its failure
--- message cometh from the same rules run strictly.
+-- message cometh from the same rules run strictly. a name spelt as a
+-- numbered universe, as `*1`, is refused: displays number universes, and
+-- source writeth a level as an implicit argument, `* @1`.
 lexTokensDetailed :: String -> Either SourceFailure [Token]
 lexTokensDetailed source
+  | Piece span _ _ : _ <- [piece | piece@Piece {pieceKind = Lexeme (TIdent name)} <- pieces, writtenLevel name] =
+      Left (sourceFailure (Just span) "a universe's level is written as an implicit argument, as `* @1`, or left to inference, as `*`")
   | all ((/= Unlexed) . pieceKind) pieces = Right (piecesTokens pieces)
   | otherwise = case M.parse (spaceConsumer *> many (lexeme rawTokenParser) <* M.eof) "source" source of
       Left err ->
         let offset = utf16Length (take (M.errorOffset (NE.head (M.bundleErrors err))) source)
-         in Left (SourceFailure (Just (SourceSpan offset offset)) (M.errorBundlePretty err))
-      Right _ -> Left (SourceFailure Nothing "the lexers disagree; this is a compiler fault")
+         in Left (sourceFailure (Just (SourceSpan offset offset)) (M.errorBundlePretty err))
+      Right _ -> Left (sourceFailure Nothing "the lexers disagree; this is a compiler fault")
   where
     pieces = lexPieces source
 
@@ -250,6 +268,28 @@ lexPieces source = snd (mapAccumL step (source, 0, False, False) raw)
             _ -> (afterToken, False, kind)
        in ((rest, end, afterToken', sameLine'), Piece (SourceSpan position end) text placed)
 
+-- one line per piece for `--pieces`, the oracle of the lexer's tung port:
+-- its utf-16 span and kind, with a literal's value as written or as code
+-- points.
+renderPiece :: Piece -> String
+renderPiece Piece {pieceSpan = SourceSpan start end, pieceText, pieceKind} = unwords (show start : show end : kind)
+  where
+    kind = case pieceKind of
+      Space -> ["space"]
+      Comment Leading -> ["comment", "leading"]
+      Comment Trailing -> ["comment", "trailing"]
+      Unlexed -> ["unlexed"]
+      Lexeme token@(Token _ lexeme) -> case lexeme of
+        KTIdent _ -> ["name"]
+        KTNatural value -> ["natural", show value]
+        KTInteger value -> ["integer", show value]
+        KTFloat _ -> ["float", pieceText]
+        KTUnicode value -> ["unicode", show (ord value)]
+        KTText value -> "text" : map (show . ord) value
+        KTBraceKeyword marker -> ["brace", marker]
+        KTKindStar -> ["star"]
+        _ -> fromMaybe [] (listToMaybe ([["keyword", name] | (name, keyword) <- keywordTokens, keyword == token] ++ [["symbol", [character]] | (character, symbol) <- symbolTokens, symbol == token]))
+
 -- the tokens of the pieces, each knowing the end of the token before it.
 piecesTokens :: [Piece] -> [Token]
 piecesTokens pieces = zipWith attach (0 : map (spanEnd . fst) lexemes) lexemes
@@ -287,23 +327,25 @@ specialOpenParser = M.try do
   pure (TBraceKeyword marker)
 
 singleTokenParser :: Lexer Token
-singleTokenParser =
-  M.choice
-    [ TLParen <$ C.char '(',
-      TRParen <$ C.char ')',
-      TLBracket <$ C.char '[',
-      TRBracket <$ C.char ']',
-      TLBrace <$ C.char '{',
-      TRBrace <$ C.char '}',
-      TColon <$ C.char ':',
-      TComma <$ C.char ',',
-      TSemicolon <$ C.char ';',
-      TDot <$ C.char '.',
-      TMapsTo <$ C.char '^',
-      TEquals <$ C.char '≔',
-      TDollar <$ C.char '$',
-      TAt <$ C.char '@'
-    ]
+singleTokenParser = M.choice [token <$ C.char character | (character, token) <- symbolTokens]
+
+symbolTokens :: [(Char, Token)]
+symbolTokens =
+  [ ('(', TLParen),
+    (')', TRParen),
+    ('[', TLBracket),
+    (']', TRBracket),
+    ('{', TLBrace),
+    ('}', TRBrace),
+    (':', TColon),
+    (',', TComma),
+    (';', TSemicolon),
+    ('.', TDot),
+    ('^', TMapsTo),
+    ('≔', TEquals),
+    ('$', TDollar),
+    ('@', TAt)
+  ]
 
 -- an integer literal always hath a sign: `+3`, `-3`, `+0`. unsigned digits
 -- are a natural number.

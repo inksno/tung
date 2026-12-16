@@ -77,7 +77,7 @@ resultEither (Result value _) = value
 type Parser a = [Token] -> Result (a, [Token])
 
 failAt :: [Token] -> String -> Result a
-failAt tokens message = Result (Left (SourceFailure (listToMaybe tokens >>= tokenSpan) message)) Seq.empty
+failAt tokens message = Result (Left (sourceFailure (listToMaybe tokens >>= tokenSpan) message)) Seq.empty
 
 -- a failure without tokens of its own is reported at the given ones.
 liftAt :: [Token] -> Either String a -> Result a
@@ -532,7 +532,10 @@ applicationPartsUntil stop = go []
     go accumulated tokens@(token : _)
       | stopsExpression token || stop token = finish accumulated tokens
       | otherwise = do
-          (argument, rest) <- parseArgument tokens
+          (argument, rest) <- case (accumulated, tokens) of
+            -- `* @u` writeth a universe's level: its names are levels.
+            ([Argument Explicit Universe], TAt : level) -> first (Argument Implicit) <$> levelRoles (atom level)
+            _ -> parseArgument tokens
           go (argument : accumulated) rest
     finish [] rest = failAt rest "expected an expression"
     finish accumulated rest = pure (reverse accumulated, rest)
@@ -649,12 +652,13 @@ bracket tokens = localTerms productNames tokens do
 
 parameter :: Parser Parameter
 parameter (TAt : token@(TIdent name) : TColon : rest) = namedParameter Implicit token name rest
--- `@:class` is an anonymous requirement: an instance-searched implicit slot.
+-- `@:class` is a requirement that only search filleth: no call writeth it.
+-- `@_:class` is one a call may write and the body doth not name.
 parameter (TAt : TColon : rest) = do
   (ty, remaining) <- typeRoles (expression rest)
   markClass ty
-  pure (Parameter Implicit Nothing ty, remaining)
-parameter tokens@(TAt : _) = failAt tokens "implicit parameters require '@name:type' or '@:requirement'"
+  pure (Parameter Searched Nothing ty, remaining)
+parameter tokens@(TAt : _) = failAt tokens "implicit parameters require '@name:type', '@_:type', or '@:requirement'"
 parameter (token@(TIdent name) : TColon : rest) = namedParameter Explicit token name rest
 parameter tokens = first (Parameter Explicit Nothing) <$> typeRoles (expression tokens)
 
@@ -867,6 +871,11 @@ mapRoles f (Result value marks) = Result value (fmap mark marks)
 typeRoles :: Result a -> Result a
 typeRoles = mapRoles \case
   SourceRole span role modifiers | role `elem` ["term", "call"], "local" `notElem` modifiers -> SourceRole span "type" modifiers
+  role -> role
+
+levelRoles :: Result a -> Result a
+levelRoles = mapRoles \case
+  SourceRole span "term" _ -> SourceRole span "typeParameter" []
   role -> role
 
 headerRoles :: Result a -> Result a

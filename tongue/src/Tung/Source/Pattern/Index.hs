@@ -19,7 +19,7 @@ module Tung.Source.Pattern.Index
   )
 where
 
-import Control.Monad (foldM, unless, zipWithM)
+import Control.Monad (foldM, unless, when, zipWithM)
 import Data.Functor ((<&>))
 import Data.Functor.Identity (Identity (..))
 import Data.List (elemIndex)
@@ -242,6 +242,10 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
       let targetType = contextType current target
       split@Split {splitLevels = _, splitInfo = info, splitParameters = parameters, splitIndices = indices, splitEliminator = eliminator} <- columnFamily environment targetType
       unless (null indices) (E.failure "an index pattern cannot match a value of an indexed family")
+      -- path constructors join constructors, so equal indices need not be
+      -- the same constructor, and the motive would need a path of types.
+      when (any ((> 0) . pathDimension (globals environment) . fst) (inductiveConstructorInfo info)) $
+        E.failure "an index pattern cannot match a value of a type with path constructors"
       fresh <- E.freshUniverses eliminator
       parameterTerms' <- traverse (quoteFolded current) parameters
       targetTypeTerm <- quoteFolded current targetType

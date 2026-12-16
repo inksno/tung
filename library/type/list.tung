@@ -87,6 +87,10 @@ bizen: list functor {
 
   let map_identity: [@α:, a:] ≔ {a…: α list ^ (a… map identity) = a…} unbuild
     list reflect {first, _, proof ^ (first ‥) leibnitz proof} a
+
+  let map_map: [@α:, @β:, @γ:, a:, f:, g:] ≔ {
+    a…: α list ^ <{map, a…, f, g} = (a… map (f ▷ g))
+  } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} a
 }
 
 let apply: [@α: *, @β: *, α list, [α, β] list, β list] ≔ {

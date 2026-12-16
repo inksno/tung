@@ -9,8 +9,9 @@ import Control.Monad (foldM, forM_, unless, when)
 import Control.Monad.Trans.Except (ExceptT (..), except, mapExceptT, runExceptT)
 import Control.Monad.Trans.Writer.Strict (Writer, runWriter, writer)
 import Data.Bifunctor (first)
+import Data.Containers.ListUtils (nubOrd)
 import Data.Functor.Identity (Identity (..))
-import Data.List (intercalate, uncons)
+import Data.List (elemIndex, intercalate, nub, uncons)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, isJust)
 import Data.Set qualified as Set
@@ -78,20 +79,49 @@ runWithHoles program base = ExceptT . writer . Elaborate.runWithHoles program ba
 checkDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
 checkDeclarations _ program [] = pure program
 checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (checkDeclaration owner program declaration)
-checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span do
+checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
   let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], name <- inductiveName : map constructorName inductiveConstructors]
       plain = [(span, unshown declaration) | (span, declaration) <- declarations]
   defined <- insertInductives owner program plain
   withFields <- foldM (insertFields owner) defined (map snd plain)
   pure (exportNames shownNames withFields)
 
+-- a declaration's written level names are its first universe parameters, in
+-- order of first occurrence in its type; a type group shareth them. the rest
+-- of the declaration may name only those, as lean's universe names are its
+-- header's. a let without a type nameth them in its body.
+withLevels :: [Declaration] -> SourceProgram -> (SourceProgram -> Checking SourceProgram) -> Checking SourceProgram
+withLevels declarations program check = do
+  checked <- check program {programLevels = Map.fromList (zip names [0 ..])}
+  -- every definition the declaration made, its constructors and eliminators
+  -- too, hath the written levels first, which display nameth.
+  let made = Map.keysSet (globals (programEnvironment checked)) `Set.difference` Map.keysSet (globals (programEnvironment program))
+  pure
+    checked
+      { programLevels = Map.empty,
+        programLevelNames = if null names then programLevelNames checked else Map.union (Map.fromSet (const names) made) (programLevelNames checked)
+      }
+  where
+    names = nubOrd (concatMap (concatMap levelNames . header . unshown) declarations)
+    header = \case
+      Declaration {declarationAnnotation, declarationBody} -> [fromMaybe declarationBody declarationAnnotation]
+      InductiveDeclaration {inductiveSignature} -> [inductiveSignature]
+      ClassDeclaration {classDeclarationParameters, classDeclarationMembers} -> map parameterType classDeclarationParameters ++ [ty | ClassMember _ ty <- classDeclarationMembers]
+      InstanceDeclaration {instanceType} -> [instanceType]
+      AssumptionDeclaration {assumptionAnnotation} -> [assumptionAnnotation]
+      HostDeclaration {hostAnnotation} -> [hostAnnotation]
+      _ -> []
+
 -- a shown declaration exporteth every name it introduceth.
 checkDeclaration :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
-checkDeclaration owner program = \case
+checkDeclaration owner program declaration = withLevels [declaration] program \program -> checkNamed owner program declaration
+
+checkNamed :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
+checkNamed owner program = \case
   ImportDeclaration {} -> pure program
   declaration@ClassDeclaration {} -> insertClass owner program declaration
   declaration@InstanceDeclaration {} -> insertInstance owner program declaration
-  ShownDeclaration declaration -> exportIntroduced program <$> checkDeclaration owner program declaration
+  ShownDeclaration declaration -> exportIntroduced program <$> checkNamed owner program declaration
   ReExportDeclaration names -> fromSource (reexportNames program names)
   declaration@InductiveDeclaration {} -> insertInductive owner program declaration >>= \defined -> insertFields owner defined declaration
   declaration@AssumptionDeclaration {} -> insertAssumption owner program declaration
@@ -207,7 +237,9 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
         uniform = uniformParameters name constructors annotation
     (signature, references) <- elaborateSignature program annotation
     fromString (K.validate programEnvironment signature)
-    normal <- fromString (N.normalise (globals programEnvironment) 0 (K.inferredTerm signature))
+    -- folded, as the core keepeth it: a parameter `s: ℝ quotient ≈` would
+    -- otherwise unfold into real equivalence only to count the indices.
+    normal <- fromString (N.normaliseSignature (globals programEnvironment) (K.inferredTerm signature))
     let info = InductiveInfo families (length uniform) (length uniform) (drop (length uniform) (map fst (fst (termTelescope normal)))) [] []
         definition = Definition (K.inferredUniverses signature) (K.inferredConstraints signature) (K.inferredTerm signature) (TypeConstructor info)
     pure ((span, name, constructors, family, uniform, signature, definition), references)
@@ -215,8 +247,10 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
       headerReferences = Set.unions referenceSets
   let provisional = K.Environment (Map.union (Map.fromList [(family, definition) | (_, _, _, family, _, _, definition) <- signatures]) (globals programEnvironment))
   ((raw, references), constraints) <- runWithHoles program (globals provisional) do
+    -- a written level stayeth the parameter it is; the core keepeth it.
+    let written = Map.size programLevels
     staged <- for signatures \(span, name, constructors, family, uniform, signature, _) -> do
-      levels <- E.freshLevels (K.inferredUniverses signature)
+      levels <- (map LParam [0 .. written - 1] ++) <$> E.freshLevels (K.inferredUniverses signature - written)
       rawSignature <- E.fromEither (instantiateLevels levels (K.inferredTerm signature))
       pure (span, name, constructors, family, uniform, levels, rawSignature)
     let names = foldl (\names (_, name, _, family, _, levels, _) -> insertName name (FixedName family levels) names) globalNames staged
@@ -225,7 +259,7 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
     raw <- for staged \(span, _, constructors, family, uniform, levels, rawSignature) -> maybe id E.located span do
       inferCore emptyScope (Global family levels)
       (scope, domains) <- bindUniform emptyScope uniform rawSignature
-      checked <- mapM (elaborateConstructor provisional names scope domains) constructors
+      (_, checked) <- mapAccumM (elaborateConstructor provisional scope domains family levels) names (zip [0 ..] constructors)
       pure (family, length uniform, rawSignature, checked)
     -- a constructor annotation may use a class, as a law useth a parent's
     -- members; its dictionaries are found among the constructor's own fields.
@@ -237,6 +271,7 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
     references <- E.takeReferences
     pure (checked, Set.union headerReferences references)
   environment <- fromString (I.inferInductives programEnvironment [I.InductiveDeclaration family (inductionSymbol family) parameters 0 constraints signature constructors | (family, parameters, signature, constructors) <- raw])
+  fromSource (Elaborate.universalLevels programLevels (concat [definitionConstraints definition | family <- families, Just definition <- [Map.lookup family (globals environment)]]))
   let definitions = globals environment
       register current name = case Map.lookup (SymbolId owner name) definitions of
         Just definition -> pure (bindLocal name (FreshName (SymbolId owner name) (definitionUniverses definition)) current)
@@ -247,10 +282,18 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
     context = case [inductiveName | (_, InductiveDeclaration {inductiveName}) <- declarations] of
       [name] -> "in type '" ++ name ++ "': "
       names -> "in mutual types '" ++ intercalate "', '" names ++ "': "
-    elaborateConstructor environment names scope domains ConstructorDeclaration {..} = do
+    -- a later constructor's path may name an earlier constructor.
+    elaborateConstructor environment scope domains family levels names (index, ConstructorDeclaration {..}) = do
       (annotation, kind) <- inferExpression environment names scope constructorAnnotation
       requireUniverse scope kind
-      pure (SymbolId owner constructorName, foldr (Pi Implicit) annotation domains)
+      let identity = SymbolId owner constructorName
+          signature = foldr (Pi Implicit) annotation domains
+          -- its universe holes become parameters, and its name supplieth
+          -- the same holes, so each use hath the signature as elaborated.
+          holes = nub (levels ++ [atom | level <- termLevels signature, atom@LMeta {} <- Set.toList (levelAtoms level)])
+          template = mapLevels (mapLevelAtoms \atom -> maybe atom LParam (elemIndex atom holes)) signature
+      E.provisional identity (Definition (length holes) [] template (DataConstructor family index))
+      pure (insertName constructorName (FixedName identity holes) names, (identity, signature))
 
 -- named explicit fields of an unindexed one-constructor type use the same
 -- checked projections as class members. all constructor fields, including
@@ -260,7 +303,8 @@ insertFields owner program InductiveDeclaration {inductiveName, inductiveConstru
   | let family = SymbolId owner inductiveName,
     Just Definition {definitionType, definitionBody = TypeConstructor InductiveInfo {inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals (programEnvironment program)) = do
       checked <- maybe (failure "missing type constructor") pure (Map.lookup constructor (globals (programEnvironment program)))
-      let accessors = projections Explicit (map fst (fst (termTelescope definitionType))) family checked
+      let plicities = map fst (fst (termTelescope definitionType))
+          accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities family checked
           -- nested brackets extend the same telescope; a later field name
           -- shadoweth an earlier one, just as in its constructor's type.
           named = Map.fromList [(field, accessor) | (Parameter Explicit (Just field) _, accessor) <- zip (fields constructorAnnotation) accessors, field /= "_"]
@@ -308,10 +352,12 @@ bindUniform scope parameters signature = first fst <$> mapAccumM bind (scope, si
   where
     bind (current, rest) Parameter {parameterName} =
       eval current rest >>= E.force >>= \case
+        -- quoted folded, as they are evaluated again: a parameter `s: ℝ
+        -- quotient ≈`, normalised, unfoldeth `≈` into real equivalence.
         N.VPi _ domain codomain -> do
-          domainTerm <- quote current domain
+          domainTerm <- quoteFolded current domain
           (inner, next) <- bindDomain current parameterName domain codomain
-          result <- quote inner next
+          result <- quoteFolded inner next
           pure ((inner, result), domainTerm)
         _ -> E.failure "uniform inductive parameters requireth a product signature"
 
@@ -356,7 +402,10 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- each accessor is built from the checked constructor, not elaborated
   -- again: its type is the field's type, with earlier fields projected.
   checked <- maybe (failure "missing class constructor") pure (Map.lookup constructorSymbol (globals (programEnvironment registered)))
-  let accessors = projections Implicit (map parameterPlicity parameters) familySymbol checked
+  -- a header requirement is found wherever the class is applied, so no
+  -- call writeth it; the dictionary is written as `@_: class`.
+  let plicities = map parameterPlicity parameters
+      accessors = projections Implicit [if plicity == Explicit then Implicit else Searched | plicity <- plicities] plicities familySymbol checked
       define current (name, inferred) =
         let identity = SymbolId owner name
          in bindLocal name (FreshName identity (K.inferredUniverses inferred)) <$> defineAccessor current (identity, inferred)
@@ -388,10 +437,10 @@ insertClass _ _ _ = failure "expected class declaration"
 
 -- one accessor per field: replace earlier fields by projections from the
 -- same value. data values are explicit inputs; class dictionaries are implicit.
--- constructor parameters are implicit, while the family keepeth its own
--- parameter plicities. de bruijn indices avoid generated source binders.
-projections :: Plicity -> [Plicity] -> SymbolId -> Definition -> [K.Inferred]
-projections valuePlicity parameterPlicities family Definition {definitionUniverses, definitionConstraints, definitionType} =
+-- the accessor taketh the family's parameters with the given plicities, while
+-- the family keepeth its own. de bruijn indices avoid generated source binders.
+projections :: Plicity -> [Plicity] -> [Plicity] -> SymbolId -> Definition -> [K.Inferred]
+projections valuePlicity accessorPlicities parameterPlicities family Definition {definitionUniverses, definitionConstraints, definitionType} =
   [ K.Inferred definitionUniverses definitionConstraints (wrap Core.Lambda (Field index (Local 0))) (wrap Pi (project index field))
   | (index, (_, field)) <- zip [0 ..] fields
   ]
@@ -400,7 +449,7 @@ projections valuePlicity parameterPlicities family Definition {definitionUnivers
     (parameters, fields) = splitAt parameterCount (fst (termTelescope definitionType))
     levels = map LParam [0 .. definitionUniverses - 1]
     valueType = foldl (\function (plicity, index) -> Apply plicity function (Local index)) (Global family levels) (zip parameterPlicities (reverse [0 .. parameterCount - 1]))
-    wrap binder body = foldr (binder Implicit . snd) (binder valuePlicity valueType body) parameters
+    wrap binder body = foldr (\(plicity, (_, domain)) -> binder plicity domain) (binder valuePlicity valueType body) (zip accessorPlicities parameters)
     -- field `index` seeth the parameters and earlier fields; under the
     -- accessor it seeth the parameters and the projected value.
     project index =

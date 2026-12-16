@@ -14,7 +14,7 @@ import Tung.Source (DependencyKind (..), Hole (..), ProofDependency (..), Source
 group :: IO [Test]
 group = do
   library <- loadLibrary ["is.tung"]
-  pure (elaborationTests ++ shadowingTests ++ implicitInferenceTests ++ delayedComputationTests ++ assumptionTests ++ inspectTests library ++ proofAuditTests ++ recoveryTests ++ rejectionTests)
+  pure (elaborationTests ++ shadowingTests ++ implicitInferenceTests ++ delayedComputationTests ++ assumptionTests ++ inspectTests library ++ proofAuditTests ++ recoveryTests ++ rejectionTests ++ writtenLevelTests)
 
 shadowingTests :: [Test]
 shadowingTests =
@@ -299,8 +299,13 @@ rejectionTests =
     rejectContaining "a let whose type is undetermined is rejected" "write the polymorphic parameters" (compile "let unknown ≔ {x ^ x}"),
     rejectContaining "an inferred slot type without a use is rejected" "write the polymorphic parameters" (compile "let identity: [x:] ≔ x"),
     -- `?f x` is pruned to `?f`, so the type function is solved.
-    expectEq "a hole drops a local that its solution cannot see" (Right "[@α: *, @β: [*, *], α β, α β]") $
+    expectEq "a hole drops a local that its solution cannot see" (Right "[@α: * @0, @β: [* @0, * @0], α β, α β]") $
       compile "let lift:[@a:*, @f:[*, *], x: a f, a f] ≔ x let twice:[@a:*, @f:[*, *], x: a f, a f] ≔ (x lift) lift" >>= (`typeOfName` "twice"),
+    -- a shown signature writeth each universe at the least level its
+    -- constraints allow; a type that storeth a universe lieth one above it.
+    expectEq "a signature showeth each universe at its least level" (Right ["* @1", "[* @0, * @0, * @0]", "* @1", "[* @0, * @1]"]) $
+      compile "let u: * ≔ * let pair: [*, *, *] ≔ {a, b ^ a} type wrap: [*] { wrap_of: [α: *, wrap] } let higher: [*, *] ≔ {_ ^ [α: *, α]}"
+        >>= \program -> traverse (typeOfName program) ["u", "pair", "wrap", "higher"],
     accepts "reflect proveth an equation that holdeth by computation" $
       compile ("let one: ℕ ≔ 1 let checked: one = 1 ≔ reflect"),
     rejectContaining "reflect cannot prove unequal values" "cannot unify 1 with 2" $
@@ -365,6 +370,26 @@ rejectionTests =
         let proof_of:[@m:ℕ, e:(m twice) = (m twice), ℕ] ≔ m
         let chosen:[b:ℕ, e:(b twice) = (b twice), (e proof_of) = b] ≔ reflect
         """,
+    -- the goal fixeth `r` before the input is checked; from the input,
+    -- abstracting `?r a a` in `a = a` would give `{_, b ^ b = b}`, which the
+    -- goal's relation is not.
+    accepts "a result that nameth an omitted family learneth it from the goal first" $
+      compile
+        """
+        type kept: [α: *, r: [α, α, *], *] { keep: [α kept r] }
+        let make: [@α: *, @r: [α, α, *], x: α, p: [a: α, a r a], α kept r] ≔ keep
+        let reflexive: [a: ℕ, a = a] ≔ reflect
+        let made: ℕ kept {a, b ^ a = b} ≔ 0 make {a ^ a reflexive}
+        """,
+    -- each unfolding of `grow` copieth the pair its inputs already failed
+    -- on; compared afresh, thirty of them would take 2³⁰ steps.
+    rejectContaining "a pair found unequal is not compared again" "cannot unify v0 with v1" $
+      let grown local = iterate (\inner -> "(" ++ inner ++ " grow)") local !! 30
+       in compile
+            ( "type tree: * { leaf: tree, node: [l: tree, r: tree, tree] }\n"
+                ++ "let grow: [t: tree, tree] ≔ t node t\n"
+                ++ ("let same: [a: tree, b: tree, " ++ grown "a" ++ " = " ++ grown "b" ++ "] ≔ reflect")
+            ),
     accepts "an eta-expanded local index is matched as the local" $
       compile "let use:[f:[ℕ, ℕ], g:[ℕ, ℕ], e:{n ^ n f} = {n ^ n g}, f = g] ≔ match e { reflect ^ reflect }",
     rejectContaining "a lambda that is no eta-expanded local is no index variable" "each index of an indexed family" $
@@ -400,9 +425,9 @@ rejectionTests =
     expectEq "a sorry recordeth its goal and named context" (Right [("α", [("α", "*"), ("b", "α box"), ("a", "α")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[α:*, *] {boxed:[α, α box]} let unbox:[@α:*, b:α box, α] ≔ match b { a boxed ^ sorry }",
-    expectEq "matching a proof rewriteth its index" (Right "[@α: *, @a: α, @b: α, a is~= b, b is~= a]") $
+    expectEq "matching a proof rewriteth its index" (Right "[@α: * @0, @a: α, @b: α, a is~= b, b is~= a]") $
       compile ("let symmetry: [@α: *, @x: α, @y: α, p: x = y, y = x] ≔ match p { reflect ^ reflect }") >>= (`typeOfName` "symmetry"),
-    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@α: *, @a: α, @b: α, a is~= b, b is~= a]") $
+    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@α: * @0, @a: α, @b: α, a is~= b, b is~= a]") $
       compile ("let symmetry: [@α: *, @x: α, @y: α, reflect: x = y, y = x] ≔ reflect") >>= (`typeOfName` "symmetry")
   ]
 
@@ -422,6 +447,29 @@ sourceModule = SourceModule "example.tung"
 
 compile :: String -> Either String SourceProgram
 compile = compileWithEquality "example.tung"
+
+-- `* @u` writeth a level, a universe parameter of its declaration that
+-- inference neither lowereth nor equateth with another, as lean's are.
+writtenLevelTests :: [Test]
+writtenLevelTests =
+  [ -- inferred, `raise` would take the least sort `u`, and `types` `[* @0, * @0]`.
+    expectEq "a written level is a parameter that inference keepeth" (Right [(2, Pi Explicit (Sort (LParam 0)) (Sort (LMax (LParam 0) (LParam 1)))), (1, Sort (LSucc (LParam 0)))]) do
+      program <- compile (raise ++ " let raised ≔ raise let types ≔ [* @u, * @u]")
+      pure [(inferredUniverses result, inferredType result) | name <- ["raised", "types"], (symbol, result) <- sourceDefinitions program, symbolName symbol == name],
+    -- an inferred level over written ones is their least combination.
+    expectEq "a signature nameth its written levels" (Right ["[* @u, * @(u ⊔ v)]", "* @((u + 1) ⊔ (v + 1))", "[@α: * @u, @β: * @0, α, β, α]"]) do
+      program <- compile (raise ++ " let above: * @((u ⊔ v) + 1) ≔ [* @u, * @v] let first: [@α: * @u, @β: *, α, β, α] ≔ {a, _ ^ a}")
+      traverse (typeOfName program) ["raise", "above", "first"],
+    accepts "a raise putteth a type in a higher universe" (compile (raise ++ " type unit: * { only: unit } let raised: * @1 ≔ unit raise let small: * @0 ≔ unit")),
+    rejectContaining "a written level holdeth for every level" "needeth u = v" (compile "let same: [α: * @u, * @v] ≔ α"),
+    rejectContaining "a field cannot pin a written level" "needeth u ≤ 0" (compile "type small: [α: * @u, * @0] { make: [α, α small] }"),
+    rejectContaining "a level name is fresh" "'u' nameth a value" (compile "let bad: [u: *, * @u] ≔ u"),
+    rejectContaining "a level is named in its declaration's type" "the level 'w' is not written" (compile "let bad: * @1 ≔ * @w"),
+    rejectContaining "a written level is built from names, numbers, + n, and ⊔" "a written level is" (compile "let bad: * @(u + u) ≔ *"),
+    rejectContaining "a written universe is applied in parentheses" "`*` taketh one written level" (compile "let bad: * @u @v ≔ *")
+  ]
+  where
+    raise = "type raise: [α: * @u, * @(u ⊔ v)] { wrap: [α, α raise] }"
 
 inferIn :: String -> String -> Either String Inferred
 inferIn source expression = compile source >>= (`inferSourceExpression` expression)

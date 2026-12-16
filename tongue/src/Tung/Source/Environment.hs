@@ -30,7 +30,7 @@ module Tung.Source.Environment
     reexportNames,
     typeOfName,
     renderTermIn,
-    renderClosed,
+    renderSignature,
     sorryAssumptions,
     axiomAssumptions,
     sourceDefinitions,
@@ -51,7 +51,7 @@ import Data.Set qualified as Set
 import GHC.Generics (Generic)
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
-import Tung.Core.Render (renderTermWith)
+import Tung.Core.Render (renderTermLevelled, renderTermWith)
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
 import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, lastQualifiedSegment, modelledHost)
@@ -72,7 +72,13 @@ data SourceProgram = SourceProgram
     programReferences :: Map.Map SymbolId (Set.Set SymbolId),
     -- each written name that checking resolved to a global, by its span,
     -- and whether the global nameth a type.
-    programNames :: [(SourceSpan, SymbolId, Bool)]
+    programNames :: [(SourceSpan, SymbolId, Bool)],
+    -- the level names the declaration being checked writeth, as `* @u`, each
+    -- with the universe parameter it is; empty between declarations.
+    programLevels :: Map.Map String Int,
+    -- each checked definition's written level names, by universe parameter
+    -- index, for display; a definition without them is absent.
+    programLevelNames :: Map.Map SymbolId [String]
   }
   deriving stock (Eq, Show, Generic)
 
@@ -85,7 +91,8 @@ internProgram imported program@SourceProgram {..} =
       checkedDefinitions = [(intern symbol, checked symbol) | (symbol, _) <- checkedDefinitions],
       globalNames = internNames intern globalNames,
       programExports = internNames intern programExports,
-      programReferences = Map.union (Map.mapKeysMonotonic intern (Map.map (Set.mapMonotonic intern) ownReferences)) inheritedReferences
+      programReferences = Map.union (Map.mapKeysMonotonic intern (Map.map (Set.mapMonotonic intern) ownReferences)) inheritedReferences,
+      programLevelNames = Map.mapKeys intern programLevelNames
     }
   where
     definitions = globals programEnvironment
@@ -347,7 +354,10 @@ axiomAssumptions program@SourceProgram {..} =
 -- across a batch of goals or proof dependencies. failed or unnamed projections
 -- keep their core spelling; display never changeth a typing result.
 renderTermIn :: Globals -> (SymbolId -> String) -> K.Context -> [String] -> Term -> String
-renderTermIn definitions display = \context names term -> renderTermWith display names (walk (Just context) term)
+renderTermIn definitions display = renderTermInWith (renderTermWith display) definitions
+
+renderTermInWith :: ([String] -> Term -> String) -> Globals -> K.Context -> [String] -> Term -> String
+renderTermInWith shown definitions = \context names term -> shown names (walk (Just context) term)
   where
     accessors =
       Map.fromList
@@ -393,6 +403,55 @@ renderTermIn definitions display = \context names term -> renderTermWith display
 renderClosed :: SourceProgram -> Term -> String
 renderClosed SourceProgram {..} = renderTermIn (globals programEnvironment) (displayName globalNames) K.emptyContext []
 
+-- a definition's type as source writeth it. hover and `--name` show it. a
+-- written level showeth by its name, as `* @u`; every other universe at the
+-- least level its constraints allow, as `* @0` or, over written levels,
+-- `* @(u + 1)`. a universe with no least level showeth as `*`.
+renderSignature :: SourceProgram -> SymbolId -> Definition -> String
+renderSignature SourceProgram {..} symbol Definition {definitionUniverses, definitionConstraints, definitionType} =
+  renderTermInWith (renderTermLevelled (displayName globalNames) universe) (globals programEnvironment) K.emptyContext [] definitionType
+  where
+    names = Map.findWithDefault [] symbol programLevelNames
+    written = length names
+    universe level = maybe "*" (("* @" ++) . levelText names) (least level)
+    least level
+      | null names = Just (raise (U.parameterLevel (U.leastParameters definitionUniverses definitionConstraints) level) LZero)
+      | otherwise =
+          let lowered = U.normaliseLevel (mapLevelAtoms substitute level)
+           in if any (\case LMeta _ -> True; _ -> False) (Set.toList (levelAtoms lowered)) then Nothing else Just lowered
+    -- an inferred parameter is a hole whose least value is over the written ones.
+    holes = U.leastHoles (Set.fromList [written .. definitionUniverses - 1]) (map (mapConstraint (mapLevelAtoms opened)) definitionConstraints)
+    opened = \case
+      LParam index | index >= written -> LMeta index
+      atom -> atom
+    substitute = \case
+      LParam index | index >= written -> Map.findWithDefault (LMeta index) index holes
+      atom -> atom
+    raise count level = iterate LSucc level !! fromIntegral count
+
+-- a level as `* @` writeth it: a name, a number, `(u + n)`, or `(a ⊔ b)`.
+levelText :: [String] -> Level -> String
+levelText names level = case [term atom offset | (atom, offset) <- Map.toList kept] of
+  [] -> "0"
+  first : rest -> foldl (\left right -> "(" ++ left ++ " ⊔ " ++ right ++ ")") first rest
+  where
+    terms = \case
+      LSucc inner -> [(atom, offset + 1) | (atom, offset) <- terms inner]
+      LMax left right -> terms left ++ terms right
+      atom -> [(atom, 0 :: Int)]
+    greatest = Map.fromListWith max (terms level)
+    -- zero is shown only when no named level reacheth it.
+    kept = case Map.lookup LZero greatest of
+      Just offset | any (>= offset) (Map.elems (Map.delete LZero greatest)) -> Map.delete LZero greatest
+      _ -> greatest
+    term atom offset = case (atom, offset) of
+      (LZero, _) -> show offset
+      (_, 0) -> name atom
+      _ -> "(" ++ name atom ++ " + " ++ show offset ++ ")"
+    name = \case
+      LParam index | (found : _) <- drop index names -> found
+      _ -> "?"
+
 -- the checked body of a source `let` or `fast` declaration.
 sourceBody :: DefinitionBody -> Maybe Term
 sourceBody = \case
@@ -403,7 +462,7 @@ sourceBody = \case
 typeOfName :: SourceProgram -> String -> Either String String
 typeOfName program@SourceProgram {..} name = do
   symbol <- resolveVisible name globalNames
-  maybe (Left ("unknown name '" ++ name ++ "'")) (Right . renderClosed program . definitionType) (Map.lookup symbol (globals programEnvironment))
+  maybe (Left ("unknown name '" ++ name ++ "'")) (Right . renderSignature program symbol) (Map.lookup symbol (globals programEnvironment))
 
 sourceDefinitions :: SourceProgram -> [(SymbolId, K.Inferred)]
 sourceDefinitions = reverse . checkedDefinitions

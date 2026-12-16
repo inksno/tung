@@ -281,8 +281,8 @@ importCases =
     expectEq "a unit effect main is runnable" "type ok" (checkSource True (effectPrelude ++ "let main:𝟙 effect ≔ only pure") unitModule),
     expectEq "main's effect type may be inferred" "type ok" (checkSource True (effectPrelude ++ "let main ≔ only pure") unitModule),
     runnableErr "main is not a function" (effectPrelude ++ "let main:[_: 𝟙, 𝟙 effect] ≔ { _ ^ only pure }"),
-    expectEq "reporteth a source type" (Right "[@α: *, α, α]") (inspectType "show let identity: [@α: *, x: α, α] ≔ x" Map.empty "identity"),
-    expectEq "type display showeth an effect result" (Right "[@α: *, α, α effect]") (inspectType (effectPrelude ++ "let wrap: [@α: *, x: α, α effect] ≔ x pure") unitModule "wrap"),
+    expectEq "reporteth a source type" (Right "[@α: * @0, α, α]") (inspectType "show let identity: [@α: *, x: α, α] ≔ x" Map.empty "identity"),
+    expectEq "type display showeth an effect result" (Right "[@α: * @0, α, α effect]") (inspectType (effectPrelude ++ "let wrap: [@α: *, x: α, α effect] ≔ x pure") unitModule "wrap"),
     expectEq "reporteth an unknown inspected name" (Left "unknown name 'missing'") (inspectType "let answer ≔ +42" Map.empty "missing")
   ]
   where
@@ -400,7 +400,7 @@ boundCases imports =
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
-  [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring type/optional.tung bring type/and.tung let divide_with_leftover:[@a:*, @:a euclidean, x: a, y: a, (a ∧ a) optional] ≔ x % y let value:(ℤ ∧ ℤ) optional ≔ -5 divide_with_leftover +3" imports,
+  [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring type/and.tung let divide_with_leftover:[@a:*, @:a euclidean, x: a, y: a, a ∧ a] ≔ x % y let value:ℤ ∧ ℤ ≔ -5 divide_with_leftover +3" imports,
     typeOkWith "float retaineth raw numeric and comparison operations" "bring often.tung let sum:float ≔ 1.0 + 2.0 let quotient:float ≔ 1.0 ÷ 2.0 let compared:𝟚 ≔ 1.0 ≤ 2.0" imports,
     typeErrWith "float doth not claim exact semiring laws" "bring often.tung let twice:[@a:*, @:a semiring, x: a, a] ≔ x + x let bad:float ≔ 1.0 twice" imports,
     typeErrWith "float doth not claim partial-order laws" "bring often.tung let reflect:[@a:*, @:a order_partial, x: a, 𝟚] ≔ x ≤ x let bad:𝟚 ≔ 1.0 reflect" imports

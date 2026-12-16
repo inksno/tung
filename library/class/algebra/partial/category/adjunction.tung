@@ -1,17 +1,18 @@
-bring category/limit.tung
-bring category/limit_along.tung
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/limit.tung
+bring class/algebra/partial/category/universal.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## an adjunction `φ ⊣ χ`: `φ` from `➝₀` to `➝₁` is left adjoint to `χ` from
-## `➝₁` back to `➝₀`. the unit taketh each object into `χ` after `φ`, the
-## counit taketh `φ` after `χ` back, both are natural, and following one by
-## the other through either functor is `identity`.
+## an adjunction `φ ⊣ χ`: `φ` from `➝₀` forth to `➝₁` is adjoint to `χ` from
+## `➝₁` back to `➝₀`, `φ` called the left adjoint and `χ` the right one. the
+## unit taketh each object into `χ` after `φ`, the counit taketh `φ` after `χ`
+## back, both are natural, and following one by the other through either
+## functor is `identity`.
 show type ⊣: [@➝₀: [*, *, *], @➝₁: [*, *, *], φ: [*, *], χ: [*, *],
-  @category₀: ➝₀ category, @category₁: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ,
-  @right: ➝₁ ⇒ ➝₀ χ, *] {
+  @category₀: ➝₀ category, @category₁: ➝₁ category, @forth: ➝₀ ⇒ ➝₁ φ,
+  @back: ➝₁ ⇒ ➝₀ χ, *] {
     adjunction_of: [unit: [@α: *, α ➝₀ ((α φ) χ)],
       counit: [@β: *, ((β χ) φ) ➝₁ β],
       unit_⇛: [@α: *, @β: *, f: α ➝₀ β,
@@ -20,20 +21,26 @@ show type ⊣: [@➝₀: [*, *, *], @➝₁: [*, *, *], φ: [*, *], χ: [*, *],
       counit_⇛: [@α: *, @β: *, f: α ➝₁ β,
         (((f (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @β)) =
           ((counit @α) (▷ @➝₁) f)],
-      left_triangle: [@α: *,
-        (((unit @α) (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @(α φ))) =
-          (identity @➝₁)],
-      right_triangle: [@β: *,
-        ((unit @(β χ)) (▷ @➝₀) ((counit @β) (map @➝₁ @➝₀ @χ))) =
-          (identity @➝₀)], φ ⊣ χ @➝₀ @➝₁]
+      triangle_forth: [@α: *,
+        (((unit @α) (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @(α φ))) = identity],
+      triangle_back: [@β: *,
+        ((unit @(β χ)) (▷ @➝₀) ((counit @β) (map @➝₁ @➝₀ @χ))) = identity],
+      φ ⊣ χ @➝₀ @➝₁]
   }
+
+## an adjunction's unit at `α`.
+show let unit
+  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    α ➝₀ ((α φ) χ)]
+  ≔ match a { u adjunction_of _ _ _ _ _ ^ u @α }
 
 ## `a transpose₁ f` turneth `f: α ➝₀ (β χ)` into `(α φ) ➝₁ β`: `f` mapped by
 ## `φ`, then the counit.
 show let transpose₁
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, f: α ➝₀ (β χ), (α φ) ➝₁ β]
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, f: α ➝₀ (β χ), (α φ) ➝₁ β]
   ≔ match a {
     _ adjunction_of counit _ _ _ _ ^ (f (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @β)
   }
@@ -42,19 +49,17 @@ show let transpose₁
 ## `g` mapped by `χ`.
 show let transpose₀
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, g: (α φ) ➝₁ β, α ➝₀ (β χ)]
-  ≔ match a {
-    unit adjunction_of _ _ _ _ _ ^ (unit @α) (▷ @➝₀) (g (map @➝₁ @➝₀ @χ))
-  }
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, g: (α φ) ➝₁ β, α ➝₀ (β χ)]
+  ≔ ((a unit): α ➝₀ ((α φ) χ)) (▷ @➝₀) (g (map @➝₁ @➝₀ @χ))
 
 ## turning `g` into `➝₀` and back giveth `g`.
 show let transpose₀_transpose₁
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, g: (α φ) ➝₁ β, (a transpose₁ (a transpose₀ g)) = g]
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, g: (α φ) ➝₁ β, (a transpose₁ (a transpose₀ g)) = g]
   ≔ match a {
-    unit adjunction_of counit _ counit_⇛ left_triangle _ ^ (
+    unit adjunction_of counit _ counit_⇛ triangle_forth _ ^ (
       let up ≔ (unit @α) (map @➝₀ @➝₁ @φ)
       let back ≔ (g (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)
       yield >{transit,
@@ -63,7 +68,7 @@ show let transpose₀_transpose₁
         (up (▷_▷ @➝₁) back (counit @β)) symmetry,
         (up (▷ @➝₁) _) leibnitz (g counit_⇛),
         up (▷_▷ @➝₁) (counit @(α φ)) g,
-        (_ (▷ @➝₁) g) leibnitz (left_triangle @α),
+        (_ (▷ @➝₁) g) leibnitz (triangle_forth @α),
         g (identity_▷ @➝₁)
       }
     )
@@ -72,10 +77,10 @@ show let transpose₀_transpose₁
 ## turning `f` into `➝₁` and back giveth `f`.
 show let transpose₁_transpose₀
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, f: α ➝₀ (β χ), (a transpose₀ (a transpose₁ f)) = f]
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, f: α ➝₀ (β χ), (a transpose₀ (a transpose₁ f)) = f]
   ≔ match a {
-    unit adjunction_of counit unit_⇛ _ _ right_triangle ^ (
+    unit adjunction_of counit unit_⇛ _ _ triangle_back ^ (
       let across ≔ (f (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ)
       let down ≔ (counit @β) (map @➝₁ @➝₀ @χ)
       yield >{transit,
@@ -84,7 +89,7 @@ show let transpose₁_transpose₀
         (unit @α) (▷_▷ @➝₀) across down,
         (_ (▷ @➝₀) down) leibnitz ((f unit_⇛) symmetry),
         (f (▷_▷ @➝₀) (unit @(β χ)) down) symmetry,
-        (f (▷ @➝₀) _) leibnitz (right_triangle @β),
+        (f (▷ @➝₀) _) leibnitz (triangle_back @β),
         f (▷_identity @➝₀)
       }
     )
@@ -93,8 +98,8 @@ show let transpose₁_transpose₀
 ## turning into `➝₁` keepeth composition with a mapped morphism.
 show let transpose₁_▷
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, @γ: *, f: α ➝₀ (β χ), k: β ➝₁ γ,
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, @γ: *, f: α ➝₀ (β χ), k: β ➝₁ γ,
     (a transpose₁ (f (▷ @➝₀) (k (map @➝₁ @➝₀ @χ)))) =
       ((a transpose₁ f) (▷ @➝₁) k)]
   ≔ match a {
@@ -114,8 +119,8 @@ show let transpose₁_▷
 ## turning into `➝₀` keepeth composition with `k`, which it mappeth by `χ`.
 show let transpose₀_▷
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    @α: *, @β: *, @γ: *, g: (α φ) ➝₁ β, k: β ➝₁ γ,
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    @β: *, @γ: *, g: (α φ) ➝₁ β, k: β ➝₁ γ,
     (a transpose₀ (g (▷ @➝₁) k)) =
       ((a transpose₀ g) (▷ @➝₀) (k (map @➝₁ @➝₀ @χ)))]
   ≔ match a {
@@ -128,39 +133,38 @@ show let transpose₀_▷
 let lemma_keep_cone
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @χ: [*, *], @δ: [*, *],
     @: ➝₀ category, @: ➝₁ category, @: ➝₂ category, @diagram: ➝₂ ⇒ ➝₁ δ,
-    @right: ➝₁ ⇒ ➝₀ χ, @λ: *, p: [@α: *, λ ➝₁ (α δ)], p_cone: p cone @➝₂ @➝₁ @δ,
-    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) cone_along @➝₀
-      @➝₁ @➝₂ @δ @χ]
+    @_: ➝₁ ⇒ ➝₀ χ, @λ: *, p: [@α: *, λ ➝₁ (α δ)], p_cone: p cone @➝₂ @➝₁ @δ,
+    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) cone @_ @_ @_
+      @▷_⇒]
   ≔ {
     @α, @β, f ^
       (((p @α) (map_▷ @➝₁ @➝₀ @χ) (f (map @➝₂ @➝₁ @δ))) symmetry) transit
         ((map @➝₁ @➝₀ @χ) leibnitz (f p_cone))
   }
 
-## right adjoints keep limits: a limit `p` of the diagram `δ`, mapped by the
-## right adjoint `χ`, is a limit of `δ` followed by `χ`. a cone `c` there,
-## turned into `➝₁`, is a cone over `δ`; its factoring, turned back, factoreth
-## `c`.
+## a functor back keepeth limits: a limit `p` of the diagram `δ`, mapped by
+## `χ`, is a limit of `δ` followed by `χ`. a cone `c` there, turned into `➝₁`,
+## is a cone over `δ`; its factoring, turned back, factoreth `c`.
 show let keep_limit
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @φ: [*, *], @χ: [*, *],
-    @δ: [*, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category,
-    @left: ➝₀ ⇒ ➝₁ φ, @right: ➝₁ ⇒ ➝₀ χ, @diagram: ➝₂ ⇒ ➝₁ δ, a: φ ⊣ χ @➝₀ @➝₁,
-    @λ: *, p: [@α: *, λ ➝₁ (α δ)], limiting: p limit @➝₂ @➝₁ @δ,
-    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) limit_along
-      @➝₀ @➝₁ @➝₂ @δ @χ]
+    @δ: [*, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category, @_: ➝₀ ⇒ ➝₁ φ,
+    @_: ➝₁ ⇒ ➝₀ χ, @diagram: ➝₂ ⇒ ➝₁ δ, a: φ ⊣ χ @➝₀ @➝₁, @λ: *,
+    p: [@α: *, λ ➝₁ (α δ)], limiting: p limit @➝₂ @➝₁ @δ,
+    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) limit @_ @_ @_
+      @_ @_ @▷_⇒]
   ≔ match limiting {
     p_cone limit_of factor factor_▷ alone ^ (
       let lower: [@μ: *, c: [@α: *, μ ➝₀ ((α δ) χ)], [@α: *, (μ φ) ➝₁ (α δ)]]
         ≔ {@α ^ a transpose₁ (c @α)}
       let lower_cone
-        : [@μ: *, c: [@α: *, μ ➝₀ ((α δ) χ)],
-          c_cone: c cone_along @➝₀ @➝₁ @➝₂ @δ @χ, (c lower) cone @➝₂ @➝₁ @δ]
+        : [@μ: *, c: [@α: *, μ ➝₀ ((α δ) χ)], c_cone: c cone @_ @_ @_ @▷_⇒,
+          (c lower) cone @➝₂ @➝₁ @δ]
         ≔ {
           @α, @β, f ^
             ((a transpose₁_▷ (c @α) (f (map @➝₂ @➝₁ @δ))) symmetry) transit
               ((a transpose₁ _) leibnitz (f c_cone))
         }
-      yield (p lemma_keep_cone p_cone) limit_along_of {
+      yield (p lemma_keep_cone p_cone) limit_of {
         @μ, c, c_cone ^ a transpose₀ ((c lower) factor (c lower_cone c_cone))
       } {
         @μ, c, c_cone, @α ^ >{transit,
@@ -185,4 +189,17 @@ show let keep_limit
         }
       }
     )
+  }
+
+## each unit is a universal morphism from `α` to the functor back `χ`: a
+## morphism `f` into an object of `χ` factoreth through it by its transpose,
+## and by nothing else.
+show let unit_universal
+  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
+    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
+    ((a unit): α ➝₀ ((α φ) χ)) universal @➝₁ @➝₀ @χ]
+  ≔ {@β, f ^ a transpose₁ f} universal_of {@β, f ^ a transpose₁_transpose₀ f} {
+    @β, f, g, factoring ^
+      ((a transpose₀_transpose₁ g) symmetry) transit
+        ((a transpose₁ _) leibnitz factoring)
   }

@@ -194,6 +194,8 @@ bizen: [@σ: *, @φ: [*, *], @: φ monad, (σ hade φ) functor] {
   let map ≔ map
 
   let map_identity ≔ map_identity
+
+  let map_map ≔ map_map
 }
 
 bizen: [@σ: *, @φ: [*, *], @: φ monad, (σ hade φ) applicative] {

@@ -16,9 +16,11 @@ BENCH_RUNS ?= 3
 BENCH_SIZE ?= 1000
 # the built compiler's path, looked up by the shell when a recipe runneth.
 TUNG = "$$(cd "$(TONGUE_DIR)" && $(CABAL) list-bin exe:tung)"
+# windows runneth only a file named with its executable suffix.
+EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 
 .PHONY: all setup build test check benchmark install \
-	compiler-build compiler-test compiler-install runner-check prose-test byspel-test tidy-check \
+	compiler-build compiler-test compiler-install runner-check prose-test byspel-test self-test tidy-check \
 	editor-deps editor-build editor-test language-metadata extension-package extension-install formula-check
 
 all: build
@@ -28,7 +30,7 @@ setup: test install
 
 build: compiler-build editor-build
 
-test: prose-test formula-check compiler-test byspel-test editor-test
+test: prose-test formula-check compiler-test byspel-test self-test editor-test
 
 check: test tidy-check
 	@printf 'checking whitespace in the working tree\n'
@@ -69,6 +71,11 @@ byspel-test: compiler-build
 	@printf 'checking and running byspels\n'
 	@TUNG_EXECUTABLE=$(TUNG) $(NODE) --test tool/byspel.test.mjs
 
+# each tung port of a compiler stage against the stage's haskell oracle.
+self-test: compiler-build
+	@printf 'checking the tung ports against the compiler\n'
+	@TUNG_EXECUTABLE=$(TUNG) $(NODE) --test tool/self.test.mjs
+
 $(NPM_STAMP): package.json package-lock.json vscode/package.json
 	@$(NPM) ci
 	@touch "$@"
@@ -94,15 +101,15 @@ extension-install: extension-package
 	@$(CODE) --install-extension "$(ROOT)/vscode/dist/tung-vscode.vsix" --force
 
 compiler-install: compiler-build
-	@printf 'installing tung runner at %s\n' "$(BIN_DIR)/tung"
+	@printf 'installing tung runner at %s\n' "$(BIN_DIR)/tung$(EXE)"
 	@mkdir -p "$(BIN_DIR)"
-	@install -m 755 $(TUNG) "$(BIN_DIR)/tung"
+	@install -m 755 $(TUNG) "$(BIN_DIR)/tung$(EXE)"
 	@$(MAKE) --no-print-directory runner-check
 
 runner-check:
 	@printf 'checking installed tung runner\n'
-	@printf '%s\n' 'let identity: [@α: *, value: α, α] ≔ value' | (cd /tmp && "$(BIN_DIR)/tung" --check-stdin) | grep -qx 'type ok'
-	@printf '%s\n' ' let value ≔ 1 ' | (cd /tmp && "$(BIN_DIR)/tung" --tidy-stdin) | grep -qx 'let value ≔ 1'
+	@printf '%s\n' 'let identity: [@α: *, value: α, α] ≔ value' | (cd "$${TMPDIR:-/tmp}" && "$(BIN_DIR)/tung$(EXE)" --check-stdin) | grep -qx 'type ok'
+	@printf '%s\n' ' let value ≔ 1 ' | (cd "$${TMPDIR:-/tmp}" && "$(BIN_DIR)/tung$(EXE)" --tidy-stdin) | grep -qx 'let value ≔ 1'
 	@if ! printf '%s' ":$$PATH:" | grep -Fq ':$(BIN_DIR):'; then \
 		printf 'add %s to path to run: tung filename.tung\n' "$(BIN_DIR)"; \
 	fi

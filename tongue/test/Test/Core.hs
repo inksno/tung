@@ -9,7 +9,7 @@ import Test.Support
 import Tung.Core
 
 group :: IO [Test]
-group = pure (typingTests ++ reductionTests ++ globalTests ++ kernelTests ++ universeTests)
+group = pure (typingTests ++ reductionTests ++ globalTests ++ kernelTests ++ pathTests ++ universeTests)
 
 typingTests :: [Test]
 typingTests =
@@ -65,9 +65,11 @@ globalTests =
     expectEq "folded carriers retain global universe arguments" (Right [True, False]) $ do
       environment <- defineInductive emptyEnvironment (InductiveDeclaration (name "carrier") (name "carrier_induction") 0 1 [] (Sort (LParam 0)) [(name "value", Global (name "carrier") [LParam 0])])
       pure [isRight (check environment (Global (name "value") [level 0]) (Global (name "carrier") [level index])) | index <- [0, 1]],
-    expectEq "constrained globals accept universe inference holes" (Right 3) $ do
+    -- the body's own level is the maximum of the annotation's, so `maximum`
+    -- keepeth only those two.
+    expectEq "constrained globals accept universe inference holes" (Right 2) $ do
       environment <- define emptyEnvironment (name "maximum") (Just maximumAnnotation) (Sort (LMeta 0))
-      inferredUniverses <$> infer environment (Global (name "maximum") [LMeta 0, LMeta 1, LMeta 2]),
+      inferredUniverses <$> infer environment (Global (name "maximum") [LMeta 0, LMeta 1]),
     reject "unknown definitions are rejected" (infer emptyEnvironment (Global (name "unknown") [])),
     reject "self-reference cannot define a recursive global" (define emptyEnvironment (name "loop") Nothing (Global (name "loop") [])),
     reject "definitions cannot replace an existing identity" $ do
@@ -81,10 +83,9 @@ globalTests =
 kernelTests :: [Test]
 kernelTests =
   [ expectEq "inference generaliseth universe holes" (Right 1) (inferredUniverses <$> infer emptyEnvironment (Sort (LMeta 0))),
-    expectEq "maximum inference doth not guess an is branch" (Right (3, False, False)) $ do
+    expectEq "maximum inference doth not guess an is branch" (Right (2, Sort (LMax (LParam 0) (LParam 1)), False)) $ do
       result <- check emptyEnvironment (Sort (LMeta 0)) maximumAnnotation
-      let assumptions = inferredConstraints result
-      pure (inferredUniverses result, universeEntails assumptions (LevelEqual (LParam 0) (LParam 1)), universeEntails assumptions (LevelEqual (LParam 0) (LParam 2))),
+      pure (inferredUniverses result, inferredTerm result, universeEntails (inferredConstraints result) (LevelEqual (LParam 0) (LParam 1))),
     expectEq "the kernel independently accepteth a constrained universe judgement" (Right ()) (validate emptyEnvironment constrained),
     expectEq "a value's own universe holes take their least values; a type keepeth its holes" (Right [(0, [], Just lowered), (1, [LevelBelow (level 2) (LParam 0)], Nothing)]) $ do
       environment <- defineInductive emptyEnvironment (InductiveDeclaration (name "wrap") (name "wrap_induction") 0 2 [LevelBelow (LSucc (LParam 1)) (LParam 0)] (Sort (LParam 0)) [(name "wrap_make", Pi Explicit (Sort (LParam 1)) (Global (name "wrap") [LParam 0, LParam 1]))])
@@ -120,6 +121,119 @@ kernelTests =
         ("pair", Pi Explicit (sort 0) endo, Lambda Explicit (sort 0) (Lambda Explicit (sort 0) (Pi Explicit (Local 1) (Local 1)))),
         ("tower", sort 0, iterate (Apply Explicit (Global (name "double") [])) carrier !! 30)
       ]
+
+-- paths of cubical type theory. the binders are `α`, `a`, `b`, and a path
+-- `p` from `a` to `b`, so an interval variable bound inside is `Local 0`.
+pathTests :: [Test]
+pathTests =
+  [ expectEq "a constant path is reflexivity" (Right (Pi Explicit (sort 0) (Pi Explicit (Local 0) (Path (Local 2) (Local 0) (Local 0))))) $
+      inferredType <$> infer emptyEnvironment (Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (PathLambda (Local 1)))),
+    expectEq "a path at an endpoint is that endpoint" (Right (overPath (Local 2))) $
+      normalise emptyEnvironment (overPath (PathApply (Local 0) IntervalZero (Local 2) (Local 1))),
+    expectEq "paths prove function extensionality" (Right ()) $
+      () <$ check emptyEnvironment extensionality extensionalityType,
+    rejectContaining "the interval is not a type" "not a type" (infer emptyEnvironment (Lambda Explicit IntervalZero (Local 0))),
+    rejectContaining "an interval variable doth not leave its path" "record field" (infer emptyEnvironment (PathLambda (Record [("a", Local 0)]))),
+    reject "a path's endpoints are its body's" $
+      check emptyEnvironment (Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (PathLambda (Local 2))))) (Pi Explicit (sort 0) (Pi Explicit (Local 0) (Pi Explicit (Local 1) (Path (Local 3) (Local 1) (Local 0))))),
+    rejectContaining "a path is applied at an interval value" "interval value is required" (infer emptyEnvironment (overPath (PathApply (Local 0) (Local 2) (Local 2) (Local 1)))),
+    reject "a path application nameth its type's endpoints" (infer emptyEnvironment (overPath (PathApply (Local 0) IntervalZero (Local 1) (Local 1)))),
+    rejectContaining "only a path is applied at an interval value" "requireth a path" (infer emptyEnvironment (overPath (PathLambda (PathApply (Local 3) (Local 0) (Local 3) (Local 3))))),
+    expectEq "coercion from a point to itself is the value" (Right (overLine (Local 0))) $
+      normalise emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) (Local 1) (Local 0))),
+    expectEq "coercion along a line of a universe is the value" (Right (Lambda Explicit (sort 0) (Local 0))) $
+      normalise emptyEnvironment (Lambda Explicit (sort 0) (Coerce (sort 0) IntervalZero IntervalOne (Local 0))),
+    expectEq "coercion along a line of type variables stayeth stuck" (Right (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) IntervalZero (Local 0)))) $
+      normalise emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) IntervalZero (Local 0))),
+    expectEq "coercion of a record coerceth each field" (Right (overRecord (Record [("a", Coerce (Local 2) IntervalZero IntervalOne (Project (Local 0) "a"))]))) $
+      normalise emptyEnvironment (overRecord (Coerce (RecordType [("a", Local 2)]) IntervalZero IntervalOne (Local 0))),
+    expectEq "coercion of a function carrieth its input back along the domain" (Right (overFunction (Lambda Explicit (Apply Explicit (Local 2) IntervalOne) (Coerce (Local 3) IntervalZero IntervalOne (Apply Explicit (Local 1) (Coerce (Apply Explicit (Local 4) (Local 0)) IntervalOne IntervalZero (Local 0))))))) $
+      normalise emptyEnvironment (overFunction (Coerce (Pi Explicit (Apply Explicit (Local 3) (Local 0)) (Local 3)) IntervalZero IntervalOne (Local 0))),
+    expectEq "coercion along a line of path types composeth at each point" (Right (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalZero)], Coerce (Local 6) (Local 0) IntervalOne (Local 4)), ([(Local 0, IntervalOne)], Coerce (Local 6) (Local 0) IntervalOne (Local 3))] (Coerce (Local 5) IntervalZero IntervalOne (at 1 (Local 0))))))) $
+      normalise emptyEnvironment (overPath (Coerce (Path (Local 5) (Local 3) (Local 2)) IntervalZero IntervalOne (Local 0))),
+    rejectContaining "coercion's value is of the line at its first point" "cannot unify" (infer emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) IntervalZero IntervalOne (Local 0)))),
+    rejectContaining "coercion's points are interval values" "interval value is required" (infer emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 0) (Local 1) (Local 0)))),
+    accepts "a formal coercion goeth along a line of an indexed family whose parameters stay put" (infer pointed (overPoint (Carry (Apply Explicit (Apply Explicit (Global point []) (Local 5)) (PathApply (Local 2) (Local 0) (Local 4) (Local 3))) IntervalZero IntervalOne (Local 0)))),
+    expectEq "a formal coercion from a point to itself is its value" (Right (overPoint (Local 0))) $
+      normalise pointed (overPoint (Carry (Apply Explicit (Apply Explicit (Global point []) (Local 5)) (PathApply (Local 2) (Local 0) (Local 4) (Local 3))) IntervalZero IntervalZero (Local 0))),
+    rejectContaining
+      "a formal coercion's line keepeth its family's parameters"
+      "cannot unify"
+      ( infer pointed . Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (Apply Explicit (Local 0) IntervalZero) . Lambda Explicit (Apply Explicit (Apply Explicit (Global point []) (Apply Explicit (Local 1) IntervalZero)) (Local 0)) $
+          Carry (Apply Explicit (Apply Explicit (Global point []) (Apply Explicit (Local 3) (Local 0))) (Coerce (Apply Explicit (Local 4) (Local 0)) IntervalZero (Local 0) (Local 2))) IntervalZero IntervalOne (Local 0)
+      ),
+    rejectContaining "a formal coercion's line is a family's" "indexed family" (infer emptyEnvironment (overLine (Carry (Apply Explicit (Local 3) (Local 0)) (Local 1) IntervalZero (Local 0)))),
+    expectEq "a composition from a point to itself is its base" (Right (overPath (Local 2))) $
+      normalise emptyEnvironment (overPath (Compose (Local 3) IntervalOne IntervalOne [] (Local 2))),
+    expectEq "a composition whose face holdeth is its side at the second point" (Right (overPath (Local 1))) $
+      normalise emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([], at 1 (Local 0))] (Local 2))),
+    expectEq "a composition droppeth a case whose equations cannot hold" (Right (overPath (Compose (Local 3) IntervalZero IntervalOne [] (Local 2)))) $
+      normalise emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([(IntervalZero, IntervalOne)], Local 2)] (Local 2))),
+    expectEq "a composition of functions composeth at each input" (Right (overFunctions (Lambda Explicit (Local 1) (Compose (Local 2) IntervalZero IntervalOne [] (Apply Explicit (Local 1) (Local 0)))))) $
+      normalise emptyEnvironment (overFunctions (Compose (Pi Explicit (Local 1) (Local 2)) IntervalZero IntervalOne [] (Local 0))),
+    expectEq "a composition of paths composeth at each point, its ends as sides" (Right (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalZero)], Local 4), ([(Local 0, IntervalOne)], Local 3)] (at 1 (Local 0)))))) $
+      normalise emptyEnvironment (overPath (Compose (Path (Local 4) (Local 2) (Local 1)) IntervalZero IntervalOne [] (Local 0))),
+    expectEq "a composition of records composeth each field" (Right (overRecord (Record [("a", Compose (Local 1) IntervalZero IntervalOne [] (Project (Local 0) "a"))]))) $
+      normalise emptyEnvironment (overRecord (Compose (RecordType [("a", Local 1)]) IntervalZero IntervalOne [] (Local 0))),
+    -- under paths' variables `j` and `k`, the side `p` at `j` starteth at
+    -- the base `p` at `k` only where `j` is `k`.
+    accepts "a face may equate two variables" (infer emptyEnvironment (overPath (PathLambda (PathLambda (Compose (Local 5) IntervalZero IntervalOne [([(Local 1, Local 0)], at 3 (Local 2))] (at 2 (Local 0))))))),
+    rejectContaining "a side at the first point is the base on its face" "cannot unify" (infer emptyEnvironment (overPath (PathLambda (PathLambda (Compose (Local 5) IntervalZero IntervalOne [([(Local 1, IntervalZero)], at 3 (Local 2))] (at 2 (Local 0))))))),
+    -- under `j` zero, the let's value `p` at `j` is `a`.
+    accepts "a face substituteth into a let's value" (infer emptyEnvironment (overPath (PathLambda (Let (Local 4) (at 1 (Local 0)) (Compose (Local 5) IntervalZero IntervalOne [([(Local 1, IntervalZero)], Local 1)] (Local 4)))))),
+    -- under a path's variable `j`, two sides on `j` one that both start at `a`.
+    accepts "sides that agree where both faces hold compose" (infer emptyEnvironment (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalOne)], at 2 (Local 0)), ([(Local 0, IntervalOne)], at 2 (Local 0))] (Local 3))))),
+    rejectContaining "sides agree where both faces hold" "cannot unify" (infer emptyEnvironment (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalOne)], at 2 (Local 0)), ([(Local 0, IntervalOne)], Local 4)] (Local 3))))),
+    rejectContaining "a side hath the composition's type on its face" "cannot unify" (infer emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([], Local 1)] (Local 2)))),
+    accepts "a side whose face cannot hold needeth no type" (infer emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([(IntervalZero, IntervalOne)], Local 1)] (Local 2)))),
+    -- under `α`, `e: α ≃ α`, `j: 𝕀`, and `a: α`, where `≃` standeth in for
+    -- the primitive with only its function, the field that glue readeth.
+    expectEq "a glue type is its case's type where that case's face holdeth" (Right (overGlue (Local 3))) $
+      normalise primitives (overGlue (Glue (Local 3) [([], Local 3, Local 2)])),
+    expectEq "a glue type droppeth a case whose face cannot hold" (Right (overGlue (Glue (Local 3) []))) $
+      normalise primitives (overGlue (Glue (Local 3) [([(IntervalZero, IntervalOne)], Local 3, Local 2)])),
+    accepts "a glue type's case is an equivalence on its face" (infer primitives (overGlue (Glue (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 2)]))),
+    rejectContaining "a glue type's case is an equivalence to its base" "cannot unify" (infer primitives (overGlue (Glue (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 3)]))),
+    rejectContaining "a glued value's side is its base value under the equivalence" "cannot unify" (infer primitives (overGlue (GlueIn (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 2, Local 0)] (Local 0)))),
+    expectEq "unglue at a true face applieth the equivalence's function" (Right (overGlue (Apply Explicit (Field 0 (Local 2)) (Local 0)))) $
+      normalise primitives (overGlue (Unglue (Local 3) [([], Local 3, Local 2)] (Local 0)))
+  ]
+  where
+    equivalence = SymbolId PrimitiveModule "≃"
+    -- `≃` hath a universe for each side, as the primitive doth.
+    first = Sort (LParam 0)
+    second = Sort (LParam 1)
+    primitives =
+      either error id . defineInductive emptyEnvironment $
+        InductiveDeclaration equivalence (inductionSymbol equivalence) 2 2 [] (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1))))) [(SymbolId PrimitiveModule "equivalent", Pi Implicit first (Pi Implicit second (Pi Explicit (Pi Explicit (Local 1) (Local 1)) (Apply Explicit (Apply Explicit (Global equivalence [LParam 0, LParam 1]) (Local 2)) (Local 1)))))]
+    overGlue = Lambda Explicit (sort 0) . Lambda Explicit (Apply Explicit (Apply Explicit (Global equivalence [LZero, LZero]) (Local 0)) (Local 0)) . Lambda Explicit Interval . Lambda Explicit (Local 2)
+    -- `point: [α: *, α, *]`, whose one constructor `at: [a: α, α point a]`
+    -- is at its field.
+    point = name "point"
+    pointed =
+      either error id . defineInductive emptyEnvironment $
+        InductiveDeclaration point (inductionSymbol point) 1 0 [] (Pi Explicit (sort 0) (Pi Explicit (Local 0) (sort 0))) [(name "at", Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (Apply Explicit (Global point []) (Local 1)) (Local 0))))]
+    -- binders `α`, `a: α`, `b: α`, `p: {_ ^ α} path a b`, and `x: α point a`.
+    overPoint = overPath . Lambda Explicit (Apply Explicit (Apply Explicit (Global point []) (Local 3)) (Local 2))
+    -- binders `α`, then `r: r{a: α}`.
+    overRecord = Lambda Explicit (sort 0) . Lambda Explicit (RecordType [("a", Local 0)])
+    -- binders `α: [𝕀, *]`, `j: 𝕀`, and `a: α j`.
+    overLine = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit Interval . Lambda Explicit (Apply Explicit (Local 1) (Local 0))
+    -- binders `π: [𝕀, *]`, `β`, and `f: [0 π, β]`.
+    overFunction = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Apply Explicit (Local 1) IntervalZero) (Local 1))
+    -- binders `α` and `f: [α, α]`.
+    overFunctions = Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Local 0) (Local 1))
+    pathType = Path (Local 3) (Local 1) (Local 0)
+    overPath body = Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Lambda Explicit pathType body)))
+    -- `p` at an interval value, under the given number of interval binders.
+    at depth point = PathApply (Local depth) point (Local (depth + 2)) (Local (depth + 1))
+    -- `[α, β, f, g, h: [a: α, (a f) = (a g)], f = g]`.
+    endo depth = Pi Explicit (Local depth) (Local depth)
+    pointwise = Pi Explicit (Local 3) (Path (Local 4) (Apply Explicit (Local 2) (Local 0)) (Apply Explicit (Local 1) (Local 0)))
+    extensionalityType = Pi Explicit (sort 0) (Pi Explicit (sort 0) (Pi Explicit (endo 1) (Pi Explicit (endo 2) (Pi Explicit pointwise (Path (endo 5) (Local 2) (Local 1))))))
+    extensionality =
+      Lambda Explicit (sort 0) . Lambda Explicit (sort 0) . Lambda Explicit (endo 1) . Lambda Explicit (endo 2) . Lambda Explicit pointwise . PathLambda $
+        Lambda Explicit (Local 5) (PathApply (Apply Explicit (Local 2) (Local 0)) (Local 1) (Apply Explicit (Local 4) (Local 0)) (Apply Explicit (Local 3) (Local 0)))
 
 universeTests :: [Test]
 universeTests =
@@ -159,6 +273,20 @@ universeTests =
       all (\assignment -> evalLevel assignment expression == evalLevel assignment (universeNormalise expression)) assignments,
     propertyTest "bounded witnesses prevent false universe rejection" $ QuickCheck.forAll constraintGenerator $ \constraints ->
       not (any (\assignment -> all (satisfies assignment) constraints) assignments) || universeSatisfiable constraints,
+    -- a satisfiable set that a new constraint breaketh keepeth only a
+    -- conflict that each of its members is needed for.
+    propertyTest "a universe conflict is least" $
+      QuickCheck.forAll constraintGenerator $ \constraints ->
+        QuickCheck.forAll singleConstraintGenerator $ \added ->
+          let found = universeConflict constraints added
+              conflicting held = not (universeSatisfiable (added : held))
+              without index = take index found ++ drop (index + 1) found
+           in universeSatisfiable constraints && conflicting constraints QuickCheck.==>
+                conflicting found && all (\index -> not (conflicting (without index))) [0 .. length found - 1],
+    -- the levels a signature is shown at satisfy its constraints.
+    propertyTest "a shown universe assignment satisfieth its constraints" $
+      QuickCheck.forAll constraintGenerator $ \constraints ->
+        universeSatisfiable constraints QuickCheck.==> all (satisfies (map fromInteger (universeLeast 2 constraints))) constraints,
     propertyTest "bounded universe solving agreeth with every model" $
       QuickCheck.forAll constraintGenerator $ \constraints ->
         QuickCheck.forAll singleConstraintGenerator $ \conclusion ->

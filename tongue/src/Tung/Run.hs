@@ -43,9 +43,11 @@ import System.Process (readProcessWithExitCode)
 import System.Timeout (timeout)
 import Tung.Core.Check qualified as K
 import Tung.Core.Host (matchMain)
-import Tung.Core.Literal (constructedLiteral, literalConstructor, literalTypeNames, literalValue, renderLiteral, valueLiteral)
+import Tung.Core.Interval qualified as I
+import Tung.Core.Literal (constructedLiteral, literalConstructor, literalType, literalTypeNames, literalValue, renderLiteral, valueLiteral)
+import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..), lastQualifiedSegment)
+import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment)
 import Tung.Primitive
   ( HostBinding (..),
     HostSignature (HostSignature, hostVariables),
@@ -147,6 +149,8 @@ ioHost arguments = do
 
 data Runtime
   = RFunction (Runtime -> Either String Runtime)
+  | -- a path, a function of an interval point.
+    RPath (Runtime -> Either String Runtime)
   | RConstructor SymbolId [Runtime]
   | RLiteral HostLiteral
   | RRecord [(String, Runtime)]
@@ -156,6 +160,9 @@ data Runtime
     RFailure String
   | REffect Effect
   | RTask Int
+  | -- a value that the kernel computeth: a type, an interval point, or a
+    -- formal form, such as a formal coercion in an indexed family.
+    RKernel N.Value
 
 -- an effect describeth an action. building or composing one performeth nothing.
 data Effect
@@ -197,7 +204,7 @@ checkedMain caller program = do
 runMain :: (Monad m) => HostIO m -> SourceProgram -> Either String (m (Either String Integer))
 runMain host program = do
   (globals, name) <- checkedMain "program" program
-  value <- Lazy.findWithDefault (Left "main is missing") name (runtimeGlobals globals)
+  value <- maybe (Left "main is missing") ($ []) (Lazy.lookup name (machineTable (runtimeMachine globals)))
   pure do
     outcome <- runExceptT (execute host value)
     pure case outcome of
@@ -210,7 +217,7 @@ runMain host program = do
 runYield :: (Monad m) => HostIO m -> SourceProgram -> K.Inferred -> m (Either String Runtime)
 runYield host program inferred = do
   let environment@(K.Environment globals) = sourceEnvironment program
-  case K.validate environment inferred >> evaluate (runtimeGlobals globals) [] (K.inferredTerm inferred) of
+  case K.validate environment inferred >> evaluate (runtimeMachine globals) [] (K.inferredTerm inferred) of
     Left message -> pure (Left message)
     Right value@(REffect _) -> executionOutcome "exited with status " <$> runExceptT (execute host value)
     Right value -> pure (settled value)
@@ -250,13 +257,26 @@ renderRuntime = \case
     [] -> constructorName name
     shown -> "(" ++ unwords (map renderRuntime shown) ++ " " ++ constructorName name ++ ")"
   RFunction _ -> "<function>"
+  RPath _ -> "<path>"
   RErased -> "<erased>"
   RFailure _ -> "<failure>"
   REffect _ -> "<effect>"
   RTask _ -> "<task>"
+  RKernel _ -> "<value>"
   where
     erased = \case
       RErased -> True
+      RKernel value -> kind value
+      _ -> False
+    kind = \case
+      N.VSort _ -> True
+      N.VPi {} -> True
+      N.VRecordType _ -> True
+      N.VInterval -> True
+      N.VIntervalValue _ -> True
+      N.VPath {} -> True
+      N.VGlue {} -> True
+      N.VNeutral neutral | (N.NGlobal _ _, _) <- N.neutralSpine neutral -> True
       _ -> False
     constructorName = lastQualifiedSegment . symbolName
 
@@ -386,44 +406,59 @@ fromHostValue value
   | Just (constructor, fields) <- hostConstructor value = RConstructor constructor (map fromHostValue fields)
   | otherwise = RErased
 
+-- the runner's table of globals, and the kernel's normaliser for what the
+-- runner cannot compute alone: types, which coercion and composition read,
+-- and the cubical operations that compute by them.
+data Machine = Machine
+  { -- each entry taketh the universe levels that its use nameth.
+    machineTable :: Lazy.Map SymbolId ([Level] -> Either String Runtime),
+    machineKernel :: N.Normaliser
+  }
+
 -- this lazy table evaluateth each global at most once. a fixpoint's body
 -- may name its own entry, so a call of it is an effect that unfoldeth the body
 -- when performed. its inputs are then evaluated to their outer form, so a
 -- loop's accumulator holdeth no chain of pending computations, and a
 -- self-call outside any bind loopeth only when performed.
-runtimeGlobals :: Globals -> Lazy.Map SymbolId (Either String Runtime)
-runtimeGlobals globals = table
+runtimeMachine :: Globals -> Machine
+runtimeMachine globals = machine
   where
-    table = Lazy.mapWithKey global globals
+    machine = Machine (Lazy.mapWithKey global globals) (N.closed globals)
+    shared value = const value
     global name Definition {definitionBody} = case definitionBody of
-      Transparent term -> evaluate table [] term
-      EliminationTarget _ term -> evaluate table [] term
+      Transparent term -> shared (evaluate machine [] term)
+      EliminationTarget _ term -> shared (evaluate machine [] term)
       Fixpoint arity term ->
-        let body = evaluate table [] term
-         in curried arity \inputs -> pure (REffect (DFast (body >>= \function -> traverse inspected inputs >>= foldM apply function)))
-      TypeConstructor _ -> pure RErased
+        let body = evaluate machine [] term
+         in shared (curried arity \inputs -> pure (REffect (DFast (body >>= \function -> traverse inspected inputs >>= foldM apply function))))
+      TypeConstructor _ -> kernelGlobal name
       -- number constructors work on literals.
       DataConstructor _ _
-        | Just literal <- constructedLiteral name [] -> pure (RLiteral literal)
+        | Just literal <- constructedLiteral name [] -> shared (pure (RLiteral literal))
         | name `elem` [naturalSuccessorId, integerPositiveId, integerNegativeId] ->
-            pure (RFunction (inspected >=> \case RLiteral field | Just literal <- constructedLiteral name [field] -> pure (RLiteral literal); _ -> Left "a number constructor of a non-literal"))
-      DataConstructor _ _ -> do
-        (parameters, fields) <- maybe (Left "invalid runtime constructor metadata") Right (constructorInfo globals name)
-        curried (parameters + length fields) (pure . RConstructor name . drop parameters)
+            shared (pure (RFunction (inspected >=> \case RLiteral field | Just literal <- constructedLiteral name [field] -> pure (RLiteral literal); _ -> Left "a number constructor of a non-literal")))
+      DataConstructor _ _
+        -- a path constructor is the kernel's, which taketh it to its ends.
+        | isJust (pathEnds globals name) -> kernelGlobal name
+        | otherwise -> shared do
+            (parameters, fields) <- maybe (Left "invalid runtime constructor metadata") Right (constructorInfo globals name)
+            curried (parameters + length fields) (pure . RConstructor name . drop parameters)
       Eliminator family -> eliminator name family
-      Host key _ | key `elem` Primitive.opaqueTypeFamilyNames ++ literalTypeNames -> pure RErased
-      Host "sorry" _ -> pure (RFunction \_ -> pure (RFailure "reached sorry"))
-      Assumption -> pure (RFailure ("reached axiom '" ++ symbolName name ++ "'"))
-      Host "literal_case" _ -> curried 6 \case
+      Host key _ | key `elem` Primitive.opaqueTypeFamilyNames ++ literalTypeNames -> kernelGlobal name
+      Host "sorry" _ -> shared (pure (RFunction \_ -> pure (RFailure "reached sorry")))
+      Assumption -> shared (pure (RFailure ("reached axiom '" ++ symbolName name ++ "'")))
+      Host "literal_case" _ -> shared $ curried 6 \case
         [_, _, actual, expected, yes, no] ->
           traverse inspected [actual, expected] >>= \case
             [RLiteral actual, RLiteral expected] -> inspected (if actual == expected then yes else no)
             _ -> Left "invalid runtime literal case"
         _ -> Left "invalid runtime literal case"
-      Host key _ -> host key
+      Host key _ -> shared (host key)
+    kernelGlobal name levels = pure (RKernel (N.VNeutral (N.NGlobal name levels)))
     -- both evaluators execute the same checked constructor rule. runtime
     -- constructors have already discarded their original uniform parameters.
-    eliminator name family = do
+    -- a formal form, which no runtime constructor is, the kernel eliminateth.
+    eliminator name family = \levels -> do
       (info, prefixSize, total) <- eliminatorCounts globals family
       let indexCount = total - prefixSize - 1
           induct arguments = do
@@ -435,7 +470,8 @@ runtimeGlobals globals = table
               RConstructor constructorName values
                 | Just (fields, rule) <- constructorRule globals family info constructorName,
                   length fields == length values ->
-                    evaluate table (reverse (prefix ++ values)) rule
+                    evaluate machine (reverse (prefix ++ values)) rule
+              RKernel _ -> foldM (kernelApply machine Explicit) (RKernel (N.VNeutral (N.NGlobal name levels))) arguments
               RFailure message -> Left message
               _ -> Left ("induction " ++ show name ++ " received a non-constructor")
       curried total induct
@@ -462,33 +498,122 @@ curried arity body = go arity []
     go 0 arguments = body (reverse arguments)
     go remaining arguments = pure (RFunction \argument -> go (remaining - 1) (argument : arguments))
 
-evaluate :: Lazy.Map SymbolId (Either String Runtime) -> [Runtime] -> Term -> Either String Runtime
-evaluate table environment = \case
+evaluate :: Machine -> [Runtime] -> Term -> Either String Runtime
+evaluate machine environment term = case term of
   Local index -> case drop index environment of
     value : _ -> pure value
     [] -> Left "unbound runtime local"
-  Global name _ -> Lazy.findWithDefault (Left "unknown runtime global") name table
-  Sort _ -> pure RErased
-  Pi {} -> pure RErased
-  Lambda _ _ body -> pure (RFunction \argument -> evaluate table (argument : environment) body)
-  Apply _ function argument -> evaluate table environment function >>= (`apply` delayed (evaluate table environment argument))
-  Let _ value body -> evaluate table (delayed (evaluate table environment value) : environment) body
+  Global name levels -> maybe (Left "unknown runtime global") ($ levels) (Lazy.lookup name (machineTable machine))
+  Lambda _ _ body -> pure (RFunction \argument -> evaluate machine (argument : environment) body)
+  Apply plicity function argument ->
+    evaluate machine environment function >>= \case
+      RKernel value -> kernelApply machine plicity (RKernel value) (delayed (evaluate machine environment argument))
+      value -> apply value (delayed (evaluate machine environment argument))
+  Let _ value body -> evaluate machine (delayed (evaluate machine environment value) : environment) body
   Meta {} -> Left "runtime term inholdeth an inference hole"
   Literal _ value -> pure (RLiteral value)
-  RecordType _ -> pure RErased
-  Record fields -> pure (RRecord [(name, delayed (evaluate table environment field)) | (name, field) <- fields])
+  Record fields -> pure (RRecord [(name, delayed (evaluate machine environment field)) | (name, field) <- fields])
   Project record name ->
-    evaluate table environment record >>= inspected >>= \case
+    evaluate machine environment record >>= inspected >>= \case
       RRecord fields | Just value <- lookup name fields -> pure value
+      value@(RKernel _) -> kernel machine [value] (Project (Local 0) name)
       _ -> Left ("runtime projection of a missing field '" ++ name ++ "'")
   Field index value ->
-    evaluate table environment value >>= inspected >>= \case
+    evaluate machine environment value >>= inspected >>= \case
       RConstructor _ fields | field : _ <- drop index fields -> inspected field
+      kernelValue@(RKernel _) -> kernel machine [kernelValue] (Field index (Local 0))
       _ -> Left "runtime field of a non-constructor"
+  PathLambda body -> pure (RPath \argument -> evaluate machine (argument : environment) body)
+  -- a path at an end is that end of its type, whatever the path. a program
+  -- reacheth only the ends, since its interval values are points; a
+  -- variable cometh only from the kernel, which computeth a path there.
+  PathApply path at left right ->
+    evaluate machine environment at >>= inspected >>= \case
+      RKernel (N.VIntervalValue I.Zero) -> evaluate machine environment left
+      RKernel (N.VIntervalValue I.One) -> evaluate machine environment right
+      point ->
+        evaluate machine environment path >>= \case
+          RKernel _ -> kernel machine environment term
+          path -> apply path point
+  -- types, interval points, coercion, composition, and glue compute in the
+  -- kernel, which keepeth the types that the runner would erase.
+  _ -> kernel machine environment term
 
 apply :: Runtime -> Runtime -> Either String Runtime
 apply function argument = case function of
   RFunction body -> body argument
+  RPath body -> body argument
   RErased -> pure RErased
   RFailure message -> Left message
   _ -> Left "runtime application of a non-function"
+
+-- a term evaluated by the kernel, its environment carried across.
+kernel :: Machine -> [Runtime] -> Term -> Either String Runtime
+kernel machine environment term = N.evaluateWith (machineKernel machine) (map (toKernel machine) environment) term >>= fromKernel machine
+
+kernelApply :: Machine -> Plicity -> Runtime -> Runtime -> Either String Runtime
+kernelApply machine plicity function argument = N.applyValueWith (machineKernel machine) plicity (toKernel machine function) (toKernel machine argument) >>= fromKernel machine
+
+-- a runtime value as the kernel holdeth it. a constructor's discarded
+-- parameters return as placeholders, since the kernel's rules read a
+-- family's parameters from its type; a function is a native closure that
+-- the kernel may apply with either plicity. an effect, a task, or a
+-- failure is held as a constant that no global nameth, which standeth
+-- inert, as `sorry` doth, and is a failure when it returneth.
+toKernel :: Machine -> Runtime -> N.Value
+toKernel machine = \case
+  RLiteral literal -> N.VLiteral (literalType literal) literal
+  RConstructor name fields
+    | Just (parameters, types) <- constructorInfo (N.normalGlobals (machineKernel machine)) name ->
+        N.VNeutral (N.applyNeutral (N.NGlobal name []) (replicate parameters (Implicit, placeholder) ++ zip [plicity | (plicity, _, _) <- types] (map (toKernel machine) fields)))
+  RFunction function -> N.VLambda Explicit placeholder (native function)
+  RPath path -> N.VPathLambda (native path)
+  RRecord fields -> N.VRecord [(name, toKernel machine field) | (name, field) <- fields]
+  RKernel value -> value
+  RFailure message -> unheld message
+  RConstructor name _ -> unheld ("the constructor '" ++ symbolName name ++ "' entered a type's computation without its metadata")
+  RErased -> unheld "an erased value entered a type's computation"
+  REffect _ -> unheld "an effect entered a type's computation"
+  RTask _ -> unheld "a task entered a type's computation"
+  where
+    placeholder = N.VSort LZero
+    native function = N.Native (N.Line \_ argument -> toKernel machine <$> (fromKernel machine argument >>= function))
+
+unheld :: String -> N.Value
+unheld message = N.VNeutral (N.NGlobal (SymbolId RootModule message) [])
+
+-- a kernel value as the runner holdeth it. a constructor, a fixpoint, or a
+-- host operation that the kernel leaveth applied is run by the runner's own
+-- entry; a type or a formal form stayeth the kernel's.
+fromKernel :: Machine -> N.Value -> Either String Runtime
+fromKernel machine value =
+  N.forceWith normaliser value >>= \case
+    N.VLiteral _ literal -> pure (RLiteral literal)
+    N.VLambda _ _ closure -> pure (RFunction (across closure))
+    N.VPathLambda closure -> pure (RPath (across closure))
+    N.VRecord fields -> pure (RRecord [(name, delayed (fromKernel machine field)) | (name, field) <- fields])
+    -- a program's interval values are points, so a composition's faces
+    -- are each true or false. a formal composition with no case left is
+    -- observed as its base, which its filler joineth to it.
+    N.VNeutral (N.NCompose _ _ _ [] base) -> fromKernel machine base
+    N.VNeutral neutral
+      | (N.NGlobal name levels, arguments) <- N.neutralSpine neutral,
+        Just Definition {definitionBody} <- Map.lookup name (N.normalGlobals normaliser),
+        runnable name definitionBody,
+        Just entry <- Lazy.lookup name (machineTable machine) -> do
+          function <- entry levels
+          foldM (\applied (_, argument) -> apply applied (delayed (fromKernel machine argument))) function arguments
+    N.VNeutral neutral
+      | (N.NGlobal name _, _) <- N.neutralSpine neutral,
+        Map.notMember name (N.normalGlobals normaliser) ->
+          pure (RFailure (symbolName name))
+    forced -> pure (RKernel forced)
+  where
+    normaliser = machineKernel machine
+    across closure argument = N.instantiateWith normaliser closure (toKernel machine argument) >>= fromKernel machine
+    runnable name = \case
+      DataConstructor {} -> not (isJust (pathEnds (N.normalGlobals normaliser) name))
+      Fixpoint {} -> True
+      Host key _ -> key == "sorry" || isJust (findForeignBinding key)
+      Assumption -> True
+      _ -> False

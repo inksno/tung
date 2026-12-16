@@ -100,6 +100,8 @@ bizen: [@φ: [*, *], (φ freer) functor] {
   let map: [program:, tweak:] ≔ program map tweak
 
   let map_identity ≔ lemma_map_identity
+
+  let map_map ≔ map_map
 }
 
 bizen: [@φ: [*, *], (φ freer) applicative] {

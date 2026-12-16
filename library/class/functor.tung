@@ -1,4 +1,6 @@
 bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/functor.tung category_functor
+bring class/algebra/partial/semigroupoid.tung
 bring combinator.tung
 bring is.tung
 bring type/one.tung
@@ -7,6 +9,9 @@ show class functor: [φ: [*, *], *] {
   let map: [@α: *, @β: *, α φ, [α, β], β φ]
 
   let map_identity: [@α: *, af: α φ, (af map identity) = af]
+
+  let map_map: [@α: *, @β: *, @γ: *, af: α φ, f: [α, β], g: [β, γ],
+    <{map, af, f, g} = (af map (f ▷ g))]
 }
 
 ## a function from `ρ` mappeth its outcome: `(ρ →)` is the reader.
@@ -14,6 +19,20 @@ bizen: [@ρ: *, (ρ →) functor] {
   let map: [a:, f:, r:] ≔ (r a) f
 
   let map_identity: [_:] ≔ reflect
+
+  let map_map: [_:, _:, _:] ≔ reflect
+}
+
+## a functor on types is a functor of the category of functions, so the
+## category laws reach every functor.
+bizen: [@φ: [*, *], @: φ functor, → ⇒ → φ] {
+  let map: [f:, af:] ≔ af map f
+
+  let map_identity: [@α: *] ≔ {af: α φ ^ af map_identity} extend
+
+  let map_▷: [@α: *, @β: *, @γ: *, f:, g:] ≔ {
+    af: α φ ^ (af map_map f g) symmetry
+  } extend
 }
 
 show let void: [@φ: [*, *], @: φ functor, @α: *, af: α φ, 𝟙 φ]
