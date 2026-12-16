@@ -2,7 +2,7 @@ bring _foreign.tung
 bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_subtract.tung
-bring singal.tung
+bring constant.tung
 bring type/float.tung
 
 show class elementary: [α: *, @: α hath_÷, *] {

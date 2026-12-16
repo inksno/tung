@@ -60,7 +60,7 @@ let multiply: [ℕ, ℕ, ℕ] ≔ 'multiply_natural' foreign {
 let divide_step: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℕ ∧ ℕ]
   ≔ (r ≍ e) if ((q next) ⸴ 0) (q ⸴ (r next))
 
-## the quotient and leftover of dividing a tale by `e next`.
+## the quotient and leftover of dividing a number by `e next`.
 let divide: [ℕ, ℕ, ℕ ∧ ℕ] ≔ {
   0,      _ ^ 0 ⸴ 0,
   n next, e ^ e divide_step (n divide e)
@@ -86,7 +86,7 @@ bizen: ℕ hath_+ {
   let + ≔ add
 }
 
-## subtracting that stoppeth at zero: `2 ∸ 3` is `0`. ℕ hath no flipping,
+## subtracting that stoppeth at zero: `2 ∸ 3` is `0`. ℕ hath no negation,
 ## so it hath no `-+`.
 show let ∸: [ℕ, ℕ, ℕ] ≔ subtract
 
@@ -292,18 +292,18 @@ bizen: ℕ semilattice_upper_bounded {
 show let next_inject: [@a: ℕ, @b: ℕ, reflect: (a next) = (b next), a = b]
   ≔ reflect
 
-## adding to a tale's next is the next of the sum.
+## adding to a number's next is the next of the sum.
 show let next_+: [a: ℕ, b: ℕ, ((a next) + b) = ((a + b) next)]
   ≔ a lemma_next_+ b
 
 ## the same sums with one right term have the same left terms.
-show let +_strike: [a: ℕ, b: ℕ, c: ℕ, equal: (b + a) = (c + a), b = c]
+show let +_cancel: [a: ℕ, b: ℕ, c: ℕ, equal: (b + a) = (c + a), b = c]
   ≔ match a {
     0       ^ equal,
-    a′ next ^ a′ +_strike b c (equal next_inject)
+    a′ next ^ a′ +_cancel b c (equal next_inject)
   }
 
-## adding and then taking away the same tale giveth the tale back.
+## adding and then taking away the same number giveth the number back.
 show let +_∸: [a: ℕ, b: ℕ, ((a + b) ∸ b) = a] ≔ match b {
   0       ^ reflect,
   b′ next ^ a +_∸ b′
@@ -316,7 +316,7 @@ let lemma_+_turn: [a: ℕ, b: ℕ, c: ℕ, ((a + b) + c) = ((a + c) + b)] ≔ >{
   a lemma_+_+ c b
 }
 
-## multiplying by a tale's next addeth one more copy.
+## multiplying by a number's next addeth one more copy.
 show let next_·: [a: ℕ, b: ℕ, ((a next) · b) = ((a · b) + b)] ≔ match b {
   0       ^ reflect,
   b′ next ^
@@ -339,7 +339,7 @@ let lemma_≤_next: [a: ℕ, (a ≤ (a next)) = yea] ≔ match a {
   a′ next ^ a′ lemma_≤_next
 }
 
-## every tale is under its next.
+## every number is under its next.
 show let under_next: [a: ℕ, a under (a next)] ≔ a lemma_≤_reflect
 
 ## being under goeth through.
@@ -349,7 +349,7 @@ show let under_transit: [a: ℕ, b: ℕ, c: ℕ, a under b, b under c, a under c
       (b ≤_yea_transit (b next) c (b lemma_≤_next) d₁)
 }
 
-## no tale is under itself.
+## no number is under itself.
 show let under_self: [a: ℕ, a under a, 𝟘] ≔ match a {
   0       ^ {},
   a′ next ^ a′ under_self
@@ -376,7 +376,7 @@ let rebuild: [n: ℕ, e: ℕ, q ⸴ r: ℕ ∧ ℕ, *] ≔ ((q · (e next)) + r)
 ## `p` holdeth a leftover at most `e`.
 let bound: [e: ℕ, _ ⸴ r: ℕ ∧ ℕ, *] ≔ (r ≤ e) = yea
 
-## a tale at most `b` that is not `b` is under it.
+## a number at most `b` that is not `b` is under it.
 show let ≤_≭
   : [a: ℕ, b: ℕ, below: (a ≤ b) = yea, apart: (a ≍ b) = nay, a under b]
   ≔ match a, b {
@@ -426,7 +426,8 @@ let lemma_divide_bound: [a: ℕ, b: ℕ, b bound (a divide b)] ≔ match a {
   a′ next ^ b lemma_divide_step_bound (a′ divide b) (a′ lemma_divide_bound b)
 }
 
-## the quotient and leftover of dividing by `e next` rebuild the dividend tale.
+## the quotient and leftover of dividing by `e next` rebuild the dividend
+## number.
 show let %_rebuild
   : [n: ℕ, e: ℕ, q: ℕ, r: ℕ, divided: (n % (e next)) = (q ⸴ r),
     ((q · (e next)) + r) = n]
@@ -447,7 +448,7 @@ show let ∸_+: [a: ℕ, b: ℕ, below: (b ≤ a) = yea, ((a ∸ b) + b) = a]
     a′ next, b′ next ^ next leibnitz (a′ ∸_+ b′ below)
   }
 
-## taking away never groweth a tale.
+## taking away never groweth a number.
 show let ∸_≤: [a: ℕ, b: ℕ, ((a ∸ b) ≤ a) = yea] ≔ match a, b {
   _,       0       ^ a lemma_≤_reflect,
   0,       _ next  ^ reflect,
@@ -461,10 +462,10 @@ show let zero_∸: [a: ℕ, (0 ∸ a) = 0] ≔ match a {
   _ next ^ reflect
 }
 
-## a tale taken from itself leaveth zero.
-show let ∸_strike: [a: ℕ, (a ∸ a) = 0] ≔ match a {
+## a number taken from itself leaveth zero.
+show let ∸_cancel: [a: ℕ, (a ∸ a) = 0] ≔ match a {
   0       ^ reflect,
-  a′ next ^ a′ ∸_strike
+  a′ next ^ a′ ∸_cancel
 }
 
 ## taking away twice is taking away the sum.

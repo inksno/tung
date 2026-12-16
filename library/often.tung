@@ -18,9 +18,9 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
 bring class/functor/monad.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
 bring class/hath_from_string.tung
-bring class/hath_inhold.tung
 bring class/hath_to_string.tung
 bring class/order/complement.tung
 bring class/order/hath_at_most.tung
@@ -95,7 +95,7 @@ show write, write_line, read
 
 show random
 
-show fork, wait, strike, wait_for, sleep
+show fork, wait, cancel, wait_for, sleep
 
 show ≍, ≭
 

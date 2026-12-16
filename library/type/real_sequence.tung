@@ -12,7 +12,7 @@ bring class/algebra/total/semigroup_add.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
 bring class/equal_to_is.tung
-bring class/hath_length.tung
+bring class/hath_norm.tung
 bring class/order/hath_at_most.tung
 bring class/order/lattice.tung
 bring class/order/lattice_distributive.tung
@@ -79,27 +79,27 @@ show let sequence_=
     }
   }
 
-let singal_regular: [q: ℚ, {_: ℕ ^ q} regular] ≔ {
+let constant_regular: [q: ℚ, {_: ℕ ^ q} regular] ≔ {
   m, n ^ (
     let zero_mod: (zero ≤ (m modulus n)) = yea ≔ {r ^ r ≤ (m modulus n)}
       yea_transport ((zero @ℚ) +_zero)
       (zero ≤_+ (m unit) zero (n unit) (m unit_nonnegative)
         (n unit_nonnegative))
-    yield {r ^ (r ‖) ≤ (m modulus n)} yea_transport ((q -+_strike) symmetry)
+    yield {r ^ (r ‖) ≤ (m modulus n)} yea_transport ((q -+_cancel) symmetry)
       zero_mod
   )
 }
 
-## embed an exact rational as a singal regular sequence.
-show let to_ℝ: [q: ℚ, ℝ] ≔ {_: ℕ ^ q} from_sequence (q singal_regular)
+## embed an exact rational as a constant regular sequence.
+show let to_ℝ: [q: ℚ, ℝ] ≔ {_: ℕ ^ q} from_sequence (q constant_regular)
 
 ## embed an integer as a real number.
 show let from_ℤ: [a: ℤ, ℝ] ≔ (a to_ℚ) to_ℝ
 
-## embed a tale as a real number.
+## embed a number as a real number.
 show let from_ℕ: [n: ℕ, ℝ] ≔ (n rational~from_ℕ) to_ℝ
 
-let flip_regular: [a: ℝ, {n: ℕ ^ (a approximate n) -} regular] ≔ {
+let negate_regular: [a: ℝ, {n: ℕ ^ (a approximate n) -} regular] ≔ {
   m, n ^ (
     let a_m ≔ a approximate m
     let a_n ≔ a approximate n
@@ -116,19 +116,20 @@ let flip_regular: [a: ℝ, {n: ℕ ^ (a approximate n) -} regular] ≔ {
   )
 }
 
-let flip_ℝ: [a: ℝ, ℝ] ≔ {n ^ (a approximate n) -} from_sequence (a flip_regular)
+let negate_ℝ: [a: ℝ, ℝ] ≔ {n ^ (a approximate n) -} from_sequence
+  (a negate_regular)
 
-## the twofold step `(n + n) next`, halving `n unit`.
-show let twofold_step: [n: ℕ, ℕ] ≔ (n + n) next
+## the double step `(n + n) next`, halving `n unit`.
+show let double_step: [n: ℕ, ℕ] ≔ (n + n) next
 
 let add_regular
   : [a: ℝ, b: ℝ,
-    {n: ℕ ^ (a approximate (n twofold_step)) + (b approximate (n twofold_step))}
+    {n: ℕ ^ (a approximate (n double_step)) + (b approximate (n double_step))}
       regular]
   ≔ {
     m, n ^ (
-      let i ≔ m twofold_step
-      let j ≔ n twofold_step
+      let i ≔ m double_step
+      let j ≔ n double_step
       let a_i ≔ a approximate i
       let a_j ≔ a approximate j
       let b_i ≔ b approximate i
@@ -145,7 +146,7 @@ let add_regular
           (a approximate_regular i j) (b approximate_regular i j)
       let mod_eq: ((i modulus j) + (i modulus j)) = (m modulus n)
         ≔ ((i unit) +_trade (j unit) (i unit) (j unit)) transit
-          ((m unit_twofold) lemma_ℚ_+_both (n unit_twofold))
+          ((m unit_double) lemma_ℚ_+_both (n unit_double))
       yield (((a_i + b_i) -+ (a_j + b_j)) ‖) ≤_yea_transit
         (((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) (m modulus n) split_norm
         (((((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) ≤ _) yea_transport mod_eq
@@ -154,20 +155,19 @@ let add_regular
   }
 
 let add_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ {
-  n ^ (a approximate (n twofold_step)) + (b approximate (n twofold_step))
+  n ^ (a approximate (n double_step)) + (b approximate (n double_step))
 } from_sequence (a add_regular b)
 
-let subtract_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ (a flip_ℝ) add_ℝ b
+let subtract_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ (a negate_ℝ) add_ℝ b
 
-let length_regular: [a: ℝ, {n: ℕ ^ (a approximate n) ‖} regular] ≔ {
+let norm_regular: [a: ℝ, {n: ℕ ^ (a approximate n) ‖} regular] ≔ {
   m, n ^
     ((((a approximate m) ‖) -+ ((a approximate n) ‖)) ‖) ≤_yea_transit
       (((a approximate m) -+ (a approximate n)) ‖) (m modulus n)
       ((a approximate m) ‖_‖ (a approximate n)) (a approximate_regular m n)
 }
 
-let length_ℝ: [a: ℝ, ℝ] ≔ {n ^ (a approximate n) ‖} from_sequence
-  (a length_regular)
+let norm_ℝ: [a: ℝ, ℝ] ≔ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
 
 let min_regular
   : [a: ℝ, b: ℝ, {n: ℕ ^ (a approximate n) ⋏ (b approximate n)} regular]
@@ -195,10 +195,10 @@ let max_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ {n ^ (a approximate n) ⋎ (b approximate
 
 let cap_step: [a: ℝ, ℕ] ≔ ((a approximate 0) ceiling_ℕ) + 1
 
-## a tale bound (`≥ 2`) on every rational approximation of `a`.
+## a number bound (`≥ 2`) on every rational approximation of `a`.
 show let cap: [a: ℝ, ℕ] ≔ (a cap_step) next
 
-## every rational approximation of `a` hath length at most `(a cap) from_ℕ`.
+## every rational approximation of `a` hath norm at most `(a cap) from_ℕ`.
 show let approximate_≤_cap
   : [a: ℝ, n: ℕ, (((a approximate n) ‖) ≤ ((a cap) rational~from_ℕ)) = yea]
   ≔ (
@@ -206,7 +206,7 @@ show let approximate_≤_cap
     let aₙ ≔ a approximate n
     let split_norm: ((aₙ ‖) ≤ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))) = yea ≔ {
       r ^ (r ‖) ≤ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))
-    } yea_transport (a₀ +_-+_strike aₙ) (a₀ ‖_+ (a₀ -+ aₙ))
+    } yea_transport (a₀ +_-+_cancel aₙ) (a₀ ‖_+ (a₀ -+ aₙ))
     let u₀_one: ((0 unit) ≤ one) = yea ≔ {r ^ r ≤ one} yea_transport
       (zero_unit symmetry) (one ≤_reflect)
     let mod_two: ((0 modulus n) ≤ (2 rational~from_ℕ)) = yea
@@ -352,7 +352,7 @@ bizen: ℝ hath_zero {
 }
 
 bizen: ℝ hath_- {
-  let - ≔ flip_ℝ
+  let - ≔ negate_ℝ
 
   let -+ ≔ subtract_ℝ
 }
@@ -366,7 +366,7 @@ bizen: ℝ hath_one {
 }
 
 bizen: ℝ hath_‖ ℝ {
-  let ‖ ≔ length_ℝ
+  let ‖ ≔ norm_ℝ
 }
 
 bizen: ℝ semilattice_lower {
@@ -431,8 +431,8 @@ bizen: ℝ lattice_distributive {
 show let +_swap: [a: ℝ, b: ℝ, (a + b) = (b + a)]
   ≔ (a + b) sequence_= (b + a) {
     n ^
-      (a approximate (n twofold_step)) semiring~+_swap
-        (b approximate (n twofold_step))
+      (a approximate (n double_step)) semiring~+_swap
+        (b approximate (n double_step))
   }
 
 ## multiplication on `ℝ` swappeth in identity `=`.
@@ -450,11 +450,11 @@ show let ·_swap: [a: ℝ, b: ℝ, (a · b) = (b · a)]
     )
   }
 
-## flipping twice on `ℝ` giveth the value back in identity `=`.
+## negation twice on `ℝ` giveth the value back in identity `=`.
 show let -_-: [a: ℝ, ((a -) -) = a]
   ≔ ((a -) -) sequence_= a {n ^ (a approximate n) group_add~-_-}
 
-## `zero` on `ℝ` is its own flipping in identity `=`.
+## `zero` on `ℝ` is its own negation in identity `=`.
 show let zero_-: ((zero @ℝ) -) = zero
   ≔ ((zero @ℝ) -) sequence_= zero {_ ^ group_add~zero_- @ℚ}
 

@@ -1,3 +1,4 @@
+bring constant.tung
 # a tour of tung.
 # each section addeth one idea.
 # run it with `tung byspel/walkthrough.tung`;
@@ -16,7 +17,6 @@
 bring effect/fallible.tung
 bring is.tung
 bring often.tung
-bring singal.tung
 bring type/and.tung
 bring type/equivalent.tung
 bring type/hade.tung
@@ -35,7 +35,7 @@ show let answer: ℕ ≔ 42
 # 1. values
 # `let name ≔ value` defineth a name.
 # `:` annotateth its type.
-let tale: ℤ ≔ -7 # a whole number always hath a sign: +7 or -7
+let number: ℤ ≔ -7 # a whole number always hath a sign: +7 or -7
 
 let half: float ≔ 0.5
 
@@ -71,7 +71,7 @@ let ten: ℤ ≔ <{+, +1, +2, +3, +4}
 # a function type is written in brackets:
 # `[ℤ, ℤ]` taketh an ℤ and giveth an ℤ.
 # a slot with a name, `a:`, bindeth that input in the body.
-let twofold: [a: ℤ, ℤ] ≔ a + a
+let double: [a: ℤ, ℤ] ≔ a + a
 
 # a slot without a name is supplied by a lambda `{input ^ outcome}`.
 let threefold: [ℤ, ℤ] ≔ {a ^ (a + a) + a}
@@ -83,7 +83,7 @@ let one_more: [ℤ, ℤ] ≔ _ + +1
 let times: [ℤ, ℤ, ℤ] ≔ _ · _
 
 # a slot's type or the outcome may be left out when it can be inferred.
-let fourfold: [a: ℤ] ≔ a twofold $ twofold
+let fourfold: [a: ℤ] ≔ a double $ double
 
 # functions take their inputs one at a time,
 # so giving fewer inputs maketh a new function.
@@ -97,12 +97,12 @@ let add_three ≔ function a: ℤ, ℤ ^ a + +3
 # the function below worketh for every type α, and α is inferred at each call.
 let identity: [@α: *, a: α, α] ≔ a
 
-let singal: [@α: *, @β: *, a: α, _: β, α] ≔ a
+let constant: [@α: *, @β: *, a: α, _: β, α] ≔ a
 
-let greeting: string ≔ 'hello' singal +42
+let greeting: string ≔ 'hello' constant +42
 
 # a type input may also be given explicitly with `@`.
-let explicit_greeting: string ≔ 'hello' singal @string @ℤ +42
+let explicit_greeting: string ≔ 'hello' constant @string @ℤ +42
 
 # an input may itself ask for a function that worketh for every type.
 let both_kept: [f: [@α: *, α, α], ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
@@ -209,12 +209,12 @@ let older: wight ≔ someone.name wight_of (someone.eld + 1)
 # 10. lists, optional, and tables
 # `‥` putteth a value before a list; `>{‥, …, list~empty}` writeth a whole
 # list. `list~empty` is qualified because tables have an `empty` too.
-let tales: ℤ list ≔ >{‥, +1, +2, +3, list~empty}
+let numbers: ℤ list ≔ >{‥, +1, +2, +3, list~empty}
 
-let twofolded: ℤ list ≔ tales map twofold
+let doubled: ℤ list ≔ numbers map double
 
 # `optional` holdeth `some` value or `none`.
-let found: ℤ optional ≔ tales find (+2 ≤)
+let found: ℤ optional ≔ numbers find (+2 ≤)
 
 # a table mappeth keys to values.
 let elds: string hashmap~table ℕ ≔ hashmap~empty hashmap~put 'tung' 1
@@ -434,7 +434,7 @@ let background: 𝟙 effect ≔ (seven pure) fork $ bind wait $ bind {
 # `foreign` bindeth an operation of the host that runneth tung, by its key,
 # as the library bindeth writing: `let write: [string, 𝟙 effect] ≔ 'write'
 # foreign`. each key is bound once, and its type must be the host's.
-# `host_tales.tung` bindeth its own.
+# `host_numbers.tung` bindeth its own.
 # `main` is where a program beginneth.
 let main: 𝟙 effect ≔ >{then,
   unwrap,

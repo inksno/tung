@@ -6,7 +6,7 @@
 show let path_constant: [α: *, a: α, b: α, *] ≔ {_ ^ α} path a b
 
 ## the path that standeth still at `a`.
-show let singal: [@α: *, a: α, α path_constant a a] ≔ {_ ^ a}
+show let constant: [@α: *, a: α, α path_constant a a] ≔ {_ ^ a}
 
 ## the square of `p` at the meet of two points: at `i` it is the path from
 ## `a` to `i p` along `p`, so it standeth still at `a` where `i` is zero and
@@ -14,7 +14,7 @@ show let singal: [@α: *, a: α, α path_constant a a] ≔ {_ ^ a}
 ## at each point of the composition.
 show let meet
   : [@α: *, @a: α, @b: α, p: α path_constant a b,
-    {i ^ α path_constant a (i p)} path (a singal) p]
+    {i ^ α path_constant a (i p)} path (a constant) p]
   ≔ {i ^ {j ^ {k ^ {
     i = 0 ^ a,
     j = 0 ^ a,
@@ -34,7 +34,7 @@ show let meet
 ## up from zero.
 show let join
   : [@α: *, @a: α, @b: α, p: α path_constant a b,
-    {i ^ α path_constant (i p) b} path p (b singal)]
+    {i ^ α path_constant (i p) b} path p (b constant)]
   ≔ {i ^ {j ^ {k ^ {
     i = 0 ^ {l ^ {
       k = 0 ^ l p,
@@ -52,8 +52,8 @@ show let join
 ## of every end with its path, carried along `p` and `p meet`.
 show let induction
   : [@α: *, @a: α, @b: α, p: α path_constant a b,
-    drive: [c: α, α path_constant a c, *], a drive (a singal), b drive p]
-  ≔ {i ^ (i p) drive (i (p meet))} transport
+    motive: [c: α, α path_constant a c, *], a motive (a constant), b motive p]
+  ≔ {i ^ (i p) motive (i (p meet))} transport
 
 ## a path read backwards: at `i` it composeth `a` along `p` where `i` is
 ## zero and standeth still where `i` is one.
@@ -118,9 +118,9 @@ show let transit
   }} compose 0 1 (i p)}
 
 ## a path that standeth still, joined before `q`, is `q`.
-show let singal_transit
+show let constant_transit
   : [@α: *, @a: α, @b: α, q: α path_constant a b,
-    (α path_constant a b) path_constant ((a singal) transit q) q]
+    (α path_constant a b) path_constant ((a constant) transit q) q]
   ≔ {k ^ {i ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ j q,
@@ -128,9 +128,9 @@ show let singal_transit
   }} compose 0 1 a}}
 
 ## a path that standeth still, joined after `p`, is `p`.
-show let transit_singal
+show let transit_constant
   : [@α: *, @a: α, @b: α, p: α path_constant a b,
-    (α path_constant a b) path_constant (p transit (b singal)) p]
+    (α path_constant a b) path_constant (p transit (b constant)) p]
   ≔ {k ^ {i ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ b,
@@ -148,14 +148,14 @@ show let transit_transit
       (α path_constant a e) path_constant ((p transit q) transit s)
         (p transit (q transit s))
   }
-    (((p transit q) transit_singal) transit
-      (((p transit) leibnitz (q transit_singal)) symmetry))
+    (((p transit q) transit_constant) transit
+      (((p transit) leibnitz (q transit_constant)) symmetry))
 
 ## the square that `transit` filleth: its sides are `p` and `p transit q`,
 ## and its ends `a` standing still and `q`.
 show let transit_square
   : [@α: *, @a: α, @b: α, @c: α, p: α path_constant a b, q: α path_constant b c,
-    {i ^ α path_constant (i p) (i (p transit q))} path (a singal) q]
+    {i ^ α path_constant (i p) (i (p transit q))} path (a constant) q]
   ≔ {i ^ {k ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ j q

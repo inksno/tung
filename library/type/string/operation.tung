@@ -5,8 +5,8 @@ bring class/algebra/total/semigroup_multiply.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
 bring class/hath_equal.tung
-bring class/hath_manyhood.tung
 bring class/order/complement.tung
 bring class/order/semilattice_upper.tung
 bring type/list.tung
@@ -22,8 +22,8 @@ show let is_empty_string: [t: string, 𝟚] ≔ match t behead_string {
 }
 
 ## count unicode code points, not bytes or utf-16 units.
-bizen: string hath_manyhood {
-  let manyhood: [t:] ≔ t string_to_list $ manyhood
+bizen: string hath_cardinality {
+  let cardinality: [t:] ≔ t string_to_list $ cardinality
 }
 
 show let take_string: [t: string, count: ℕ, string]
@@ -39,7 +39,7 @@ show let prepend_string: [character: unicode, t: string, string]
   ≔ character ‥ (t string_to_list) $ list_to_string
 
 show let append_string: [t: string, character: unicode, string]
-  ≔ t string_to_list $ · (character onesome) $ list_to_string
+  ≔ t string_to_list $ · (character singleton) $ list_to_string
 
 let split_unicode_by
   : [l: unicode list, sheds: [unicode, 𝟚], (unicode list) list]

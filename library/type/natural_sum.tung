@@ -7,7 +7,7 @@ bring class/algebra/total/semiring.tung
 bring is.tung
 bring type/natural.tung
 
-## `n Σ f` addeth the values of `f` at the tales below `n`, the lowest first.
+## `n Σ f` addeth the values of `f` at the numbers below `n`, the lowest first.
 show let Σ: [@α: *, @: α monoid_+, n: ℕ, f: [ℕ, α], α] ≔ match n {
   0      ^ zero,
   m next ^ (m Σ f) + (m f)
@@ -70,7 +70,7 @@ show let Σ_·
       ((m Σ f) +_· (m f) c) transit ((_ + ((m f) · c)) leibnitz (m Σ_· f c))
   }
 
-## the tales up to `n`, added twice, make `n · (n next)`.
+## the numbers up to `n`, added twice, make `n · (n next)`.
 let lemma_gauss
   : [n: ℕ, (((n next) Σ {i ^ i}) + ((n next) Σ {i ^ i})) = (n · (n next))]
   ≔ match n {
@@ -83,7 +83,7 @@ let lemma_gauss
     }
   }
 
-## gauss's sum: twice the tales up to `n` is `n · (n next)`.
+## gauss's sum: twice the numbers up to `n` is `n · (n next)`.
 show let gauss: [n: ℕ, (((n next) Σ {i ^ i}) · 2) = (n · (n next))]
   ≔ ((_ + ((n next) Σ {i ^ i})) leibnitz (((n next) Σ {i ^ i}) zero_+)) transit
     (n lemma_gauss)

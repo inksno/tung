@@ -44,7 +44,7 @@ show let inspect
 ## an equality is a path: matching on `reflect` leaveth the path that
 ## standeth still.
 show let =_to_path: [@α: *, @a: α, @b: α, reflect: a = b, α path_constant a b]
-  ≔ a path~singal
+  ≔ a path~constant
 
 ## a path is an equality: `reflect` is coerced along the path.
 show let path_to_=: [@α: *, @a: α, @b: α, p: α path_constant a b, a = b] ≔ {

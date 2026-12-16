@@ -8,8 +8,8 @@ bring class/functor/applicative.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_inhold.tung
 bring combinator.tung
 bring is.tung
 bring type/list.tung
@@ -21,7 +21,7 @@ bring type/two.tung
 show type unempty: [α: *, *] { ‥′: [α, α list, α unempty] }
 
 ## build a one-member unempty list.
-show let onesome: [@α: *, a: α, α unempty] ≔ a ‥′ empty
+show let singleton: [@α: *, a: α, α unempty] ≔ a ‥′ empty
 
 ## expose a unempty list as an ordinary list.
 show let to_list: [@α: *, (first ‥′ leftover): α unempty, α list]
@@ -67,7 +67,7 @@ bizen: [@α: *, (α unempty) semigroup_·] {
 }
 
 bizen: unempty applicative {
-  let pure ≔ onesome
+  let pure ≔ singleton
 
   let apply: [first ‥′ leftover:, f ‥′ f…:]
     ≔ (first f) ‥′ ((leftover map f) · ((first ‥ leftover) apply f…))
@@ -92,7 +92,7 @@ bizen: unempty applicative {
     ≔ ((a f) ‥′) leibnitz
       ({
         a…: [α, β] list ^
-          ((a list~onesome) applicative~apply a…) = (a… map (a ▶))
+          ((a list~singleton) applicative~apply a…) = (a… map (a ▶))
       } unbuild list reflect {head, _, proof ^ ((a head) ‥) leibnitz proof} f…)
 }
 
@@ -106,7 +106,7 @@ bizen: unempty monad {
   let pure_bind: [_:, _:] ≔ reflect
 
   let map_pure_flat: [first ‥′ leftover:]
-    ≔ leftover gather_onesomes (first onesome)
+    ≔ leftover gather_singletons (first singleton)
 
   let bind_bind ≔ lemma_bind_bind
 }
@@ -166,16 +166,17 @@ let lemma_·_·
     first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_· l₁ l₂)
   }
 
-## gathering onesome lists appendeth every member to the initial value.
-let gather_onesomes
+## gathering singleton lists appendeth every member to the initial value.
+let gather_singletons
   : [@α: *, l: α list, start: α unempty,
-    (l map onesome $ gather₁ start ·) =
+    (l map singleton $ gather₁ start ·) =
       (match start { first ‥′ leftover ^ first ‥′ (leftover · l) })]
   ≔ match l, start {
     empty, first ‥′ leftover ^
       ((first ‥′) leibnitz (leftover lemma_·_empty)) symmetry,
     followand ‥ tail, first ‥′ leftover ^
-      (tail gather_onesomes ((first ‥′ leftover) · (followand onesome))) transit
+      (tail gather_singletons ((first ‥′ leftover) · (followand singleton)))
+        transit
         ((first ‥′) leibnitz
           ((leftover lemma_·_· (followand ‥ empty) tail) symmetry))
   }

@@ -54,8 +54,8 @@ show let lift₄
 
 show let keep_first
   : [@φ: [*, *], @: φ applicative, @α: *, @β: *, a: α φ, b: β φ, α φ]
-  ≔ a lift₂ b singal
+  ≔ a lift₂ b constant
 
 show let keep_other
   : [@φ: [*, *], @: φ applicative, @α: *, @β: *, a: α φ, b: β φ, β φ]
-  ≔ a lift₂ b (singal flip)
+  ≔ a lift₂ b (constant flip)

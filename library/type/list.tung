@@ -12,9 +12,9 @@ bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_inhold.tung
-bring class/hath_manyhood.tung
 bring class/order/hath_at_most.tung
 bring combinator.tung
 bring is.tung
@@ -31,13 +31,13 @@ show type list: [α: *, *] {
   ‥: [α, α list, α list]
 }
 
-let inhold: [@α: *, @: α hath_≍, α list, α, 𝟚] ≔ {
+let contain: [@α: *, @: α hath_≍, α list, α, 𝟚] ≔ {
   empty,            _ ^ nay,
-  first ‥ leftover, a ^ (a ≍ first) if yea (leftover inhold a)
+  first ‥ leftover, a ^ (a ≍ first) if yea (leftover contain a)
 }
 
 bizen: [@α: *, @: α hath_≍, (α list) hath_∋ α] {
-  let ∋ ≔ inhold
+  let ∋ ≔ contain
 }
 
 ## `count` integers from start.
@@ -53,7 +53,7 @@ show let till: [start: ℤ, stop: ℤ, ℤ list] ≔ match (start -+ stop) to_�
 }
 
 ## build a one-member list.
-show let onesome: [@α: *, a: α, α list] ≔ a ‥ empty
+show let singleton: [@α: *, a: α, α list] ≔ a ‥ empty
 
 let append: [@α: *, α list, α list, α list] ≔ {
   empty,            m ^ m,
@@ -239,8 +239,8 @@ bizen: list hath_traverse {
   let traverse ≔ traverse
 }
 
-bizen: [@α: *, (α list) hath_manyhood] {
-  let manyhood: [a…:] ≔ a… gather₁ 0 {n, _ ^ n + 1}
+bizen: [@α: *, (α list) hath_cardinality] {
+  let cardinality: [a…:] ≔ a… gather₁ 0 {n, _ ^ n + 1}
 }
 
 show let reverse: [@α: *, a…: α list, α list]

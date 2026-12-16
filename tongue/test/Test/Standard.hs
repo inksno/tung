@@ -92,14 +92,14 @@ setCases library =
         ("left ⋎ right", "left"),
         ("left ⋏ right", "left"),
         ("set~empty ⋎ left", "left"),
-        ("(left set~∖ (yea set~onesome)) to_list", "nay ‥ list~empty")
+        ("(left set~∖ (yea set~singleton)) to_list", "nay ‥ list~empty")
       ],
     rejectContaining "finite sets need a lawful element order" "order_total" $
       compile "type token:* { only:token } let bad:token set ≔ set~empty",
     rejectContaining "the raw finite set constructor stayeth private" "unknown name 'ordered'" $
       compile "let bad ≔ list~empty ordered",
     rejectContaining "distinct finite sets cannot be proved identical" "cannot unify" $
-      compile "let bad:(yea set~onesome) = (nay set~onesome) ≔ reflect"
+      compile "let bad:(yea set~singleton) = (nay set~singleton) ≔ reflect"
   ]
   where
     compile source = compileWith library "set_test.tung" (imports ++ "\n" ++ source)
@@ -108,7 +108,7 @@ setCases library =
       bring type/set.tung
       bring type/list.tung
       bring type/two.tung
-      bring class/hath_inhold.tung
+      bring class/hath_contain.tung
       bring class/hath_equal.tung
       bring class/order/order_total.tung
       bring class/order/semilattice_lower.tung
@@ -230,11 +230,28 @@ realCases library =
       compile "let bad: ℝ ≔ {n: ℕ ^ n rational~from_ℕ} from_sequence {_, _ ^ reflect}",
     expectEq "the real quotient's ring laws hold in = and use no axioms" (Right ()) do
       program <- compile quotientLaws
-      audits <- traverse (Source.auditProof program) ["add_swap", "flip_multiply", "inside_add"]
+      audits <- traverse (Source.auditProof program) ["add_swap", "negate_multiply", "inside_add"]
+      mapM_ (Source.verifyProof program True (Just [])) audits,
+    normalisesAll
+      "rational distance and inner product compute"
+      (compile spaces)
+      [ ("(1 rational~from_ℕ) distance (4 rational~from_ℕ)", "3 rational~from_ℕ"),
+        ("(4 rational~from_ℕ) distance (1 rational~from_ℕ)", "3 rational~from_ℕ"),
+        ("(2 rational~from_ℕ) inner (3 rational~from_ℕ)", "6 rational~from_ℕ")
+      ],
+    expectEq "rational distance and inner product laws use no axioms" (Right ()) do
+      program <- compile (spaces ++ spaceLaws)
+      audits <- traverse (Source.auditProof program) ["distance_alone", "inner_alone"]
       mapM_ (Source.verifyProof program True (Just [])) audits
   ]
   where
     compile source = compileWith library "real_test.tung" (imports ++ "\n" ++ source)
+    spaces = "bring class/algebra/total/hath_inner.tung\nbring class/hath_distance.tung\n"
+    spaceLaws =
+      """
+      let distance_alone: [a: ℚ, b: ℚ, at_zero: (a distance b) = zero, a = b] ≔ a distance_zero b at_zero
+      let inner_alone: [a: ℚ, at_zero: (a inner a) = zero, a = zero] ≔ a inner_zero at_zero
+      """
     -- `+_swap` and `-_·` reach the quotient's `ring` bizen; `inside_add`
     -- computeth through `map₂`.
     quotientLaws =
@@ -244,7 +261,7 @@ realCases library =
       bring type/quotient.tung
       bring type/real_quotient.tung
       let add_swap: [a: ℝ quotient ≈, b: ℝ quotient ≈, (a + b) = (b + a)] ≔ a semiring~+_swap b
-      let flip_multiply: [a: ℝ quotient ≈, b: ℝ quotient ≈, ((a -) · b) = ((a · b) -)] ≔ a -_· b
+      let negate_multiply: [a: ℝ quotient ≈, b: ℝ quotient ≈, ((a -) · b) = ((a · b) -)] ≔ a -_· b
       let inside_add: [a: ℝ, b: ℝ, ((a inside) + (b inside)) = ((a + b) inside)] ≔ reflect
       """
     imports =
@@ -255,7 +272,7 @@ realCases library =
       bring class/algebra/total/hath_one.tung
       bring class/algebra/total/hath_subtract.tung
       bring class/algebra/total/hath_zero.tung
-      bring class/hath_length.tung
+      bring class/hath_norm.tung
       bring class/order/lattice_distributive.tung
       bring class/order/order_partial.tung
       bring class/order/semilattice_lower.tung
@@ -301,7 +318,7 @@ numberCases library =
       compileWith library "counting_test.tung" (counting ++ theorems),
     rejectContaining "a wrong sum is rejected" "cannot unify" $
       compileWith library "counting_test.tung" (counting ++ "let bad: (4 Σ {i ^ i}) = 7 ≔ reflect"),
-    rejectContaining "no tale reacheth the diagonal subset" "cannot unify" $
+    rejectContaining "no number reacheth the diagonal subset" "cannot unify" $
       compileWith library "counting_test.tung" (counting ++ "let bad: [f: [ℕ, ℕ powerset], a: ℕ, (a f) = (f diagonal ∁)] ≔ reflect")
   ]
   where
@@ -443,7 +460,7 @@ quotientCases library =
     accepts "quotient induction joineth every value from the values brought inside" $
       compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, (ℕ quotient {_, _ ^ 𝟙}) path_constant s (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ a relate 0 only} s",
     rejectContaining "quotient induction needeth a path at every value brought inside" "cannot unify" $
-      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, (ℕ quotient {_, _ ^ 𝟙}) path_constant s (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ singal} s"
+      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, (ℕ quotient {_, _ ^ 𝟙}) path_constant s (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ constant} s"
   ]
   where
     compile source = compileWith library "quotient_test.tung" ("bring often.tung bring type/one.tung bring type/path.tung bring type/quotient.tung " ++ source)
@@ -515,7 +532,7 @@ carrierCases library =
         ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) ≍ ((+1 ‥ (+2 ‥ (+2 ‥ list~empty))) bag~from_list)", "yea"),
         ("((+1 ‥ (+1 ‥ list~empty)) bag~from_list) ≍ ((+1 ‥ list~empty) bag~from_list)", "nay"),
         ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) bag~count +2", "2"),
-        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) manyhood", "3")
+        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) cardinality", "3")
       ],
     rejectContaining "the bag's raw constructor stayeth private" "unknown name 'counted'" $
       bagCompile "let bad: ℤ bag ≔ list~empty counted only",
@@ -524,7 +541,7 @@ carrierCases library =
   ]
   where
     compile source = compileWith library "carrier_test.tung" ("bring often.tung bring type/first.tung bring type/last.tung bring type/list.tung bring type/optional.tung bring type/reversed.tung " ++ source)
-    bagCompile source = compileWith library "bag_test.tung" ("bring often.tung bring class/hath_manyhood.tung bring type/bag.tung bring type/list.tung bring type/one.tung " ++ source)
+    bagCompile source = compileWith library "bag_test.tung" ("bring often.tung bring class/hath_cardinality.tung bring type/bag.tung bring type/list.tung bring type/one.tung " ++ source)
 
 -- a relation with nothing smaller is well-founded, and recursion on it runneth
 -- the step once.
@@ -992,7 +1009,7 @@ primitiveCatalogueCase imports = pure $ case traverse Source.parseSource (Map.el
               else
                 -- the evaluator performeth an argumentless binding as an effect.
                 if any (argumentless . hostSignature) hostBindings
-                  then Just "host catalogue inholdeth an argumentless binding that is not an effect"
+                  then Just "host catalogue containeth an argumentless binding that is not an effect"
                   else Nothing
   where
     argumentless HostSignature {hostArguments, hostResult} = null hostArguments && not (isEffect hostResult)
@@ -1045,7 +1062,7 @@ classLayoutCase files = listToMaybe . catMaybes <$> traverse checkModule files
     classPrefix = "class/"
     -- module paths keep the documented ascii spellings of symbolic terms.
     asciiName = concatMap (\character -> maybe [character] id (lookup character spellings))
-    spellings = [('+', "add"), ('-', "subtract"), ('÷', "divide"), ('%', "divide_leftover"), ('·', "multiply"), ('≤', "at_most"), ('≍', "equal"), ('=', "is"), ('∋', "inhold"), ('⇒', "functor"), ('‖', "length")]
+    spellings = [('+', "add"), ('-', "subtract"), ('÷', "divide"), ('%', "divide_leftover"), ('·', "multiply"), ('≤', "at_most"), ('≍', "equal"), ('=', "is"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]
 
 classNames :: Source.Declaration -> [String]
 classNames (Source.ClassDeclaration name _ _) = [name]

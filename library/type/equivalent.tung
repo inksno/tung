@@ -16,7 +16,7 @@ show let back: [@α: *, @β: *, e: α ≃ β, β, α] ≔ match e {
 
 ## every type is equivalent to itself by the identity, whose fibre over `b`
 ## is contracted to `b` along its own path.
-show let ≃_reflect: [@β: *, β ≃ β] ≔ {a ^ a} equivalent {b ^ b} singal {
+show let ≃_reflect: [@β: *, β ≃ β] ≔ {a ^ a} equivalent {b ^ b} constant {
   b, a, p ^ p
 } {b, a, p ^ p meet}
 
@@ -175,7 +175,7 @@ show let path_to_≃: [@α: *, @β: *, p: * path_constant α β, α ≃ β]
 ## glue type whose third case holdeth at the end.
 show let ≃_reflect_≃_to_path
   : [@α: *,
-    (* path_constant α α) path_constant (≃_reflect ≃_to_path) (α singal)]
+    (* path_constant α α) path_constant (≃_reflect ≃_to_path) (α constant)]
   ≔ {j ^ {i ^ {
     i = 0 ^ ≃_reflect,
     i = 1 ^ ≃_reflect,
@@ -200,7 +200,7 @@ show let path_to_≃_to_path
     γ, r ^ (* path_constant α γ) path_constant ((r path_to_≃) ≃_to_path) r
   }
     ((≃_to_path leibnitz
-      (((α singal) path_to_≃) forth_to_path ≃_reflect {
+      (((α constant) path_to_≃) forth_to_path ≃_reflect {
         i ^ {a ^ {_ ^ α} coerce i 1 a}
       })) transit ≃_reflect_≃_to_path)
 

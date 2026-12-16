@@ -146,7 +146,7 @@ show let handle: [@α: *, @β: *, α optional, β, [α, β], β] ≔ {
   a some, _, f ^ a f
 }
 
-## true when an option inholdeth a value.
+## true when an option containeth a value.
 show let is_some: [@α: *, α optional, 𝟚] ≔ {
   none   ^ nay,
   _ some ^ yea

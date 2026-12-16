@@ -36,4 +36,4 @@ bizen: [@φ: [*, *], @: φ functor, → ⇒ → φ] {
 }
 
 show let void: [@φ: [*, *], @: φ functor, @α: *, af: α φ, 𝟙 φ]
-  ≔ af map (only singal)
+  ≔ af map (only constant)

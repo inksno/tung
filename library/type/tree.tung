@@ -3,8 +3,8 @@ bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/functor.tung
+bring class/hath_cardinality.tung
 bring class/hath_equal.tung
-bring class/hath_manyhood.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
@@ -16,7 +16,7 @@ bring type/three.tung
 bring type/two.tung
 
 ## a finite table kept as a weight-balanced search tree, ordered by its keys.
-## each node holdeth its weight, the tale of its entries.
+## each node holdeth its weight, the number of its entries.
 show type tree: [α: *, β: *, *] {
   leaf: α tree β,
   node: [ℕ, α, β, α tree β, α tree β, α tree β]
@@ -24,7 +24,7 @@ show type tree: [α: *, β: *, *] {
 
 show let empty: [@α: *, @β: *, α tree β] ≔ leaf
 
-show let onesome: [@α: *, @β: *, key: α, value: β, α tree β]
+show let singleton: [@α: *, @β: *, key: α, value: β, α tree β]
   ≔ 1 node key value leaf leaf
 
 let weight: [@α: *, @β: *, α tree β, ℕ] ≔ {
@@ -32,8 +32,8 @@ let weight: [@α: *, @β: *, α tree β, ℕ] ≔ {
   n node _ _ _ _ ^ n
 }
 
-bizen: [@α: *, @β: *, (α tree β) hath_manyhood] {
-  let manyhood ≔ weight
+bizen: [@α: *, @β: *, (α tree β) hath_cardinality] {
+  let cardinality ≔ weight
 }
 
 let make
@@ -48,7 +48,7 @@ let onefold_high
     _ node k v inner outer ^ k make v (key make value low inner) outer
   }
 
-let twofold_high
+let double_high
   : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
   ≔ match high {
     _ node k v (_ node ik iv il ir) outer ^
@@ -63,7 +63,7 @@ let onefold_low
     _ node k v outer inner ^ k make v outer (key make value inner high)
   }
 
-let twofold_low
+let double_low
   : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
   ≔ match low {
     _ node k v outer (_ node ik iv il ir) ^
@@ -82,12 +82,12 @@ let balance
       (((3 · l) < r) if (match high {
         _ node _ _ inner outer ^
           ((inner weight) < (2 · (outer weight))) if
-            (key onefold_high value low high) (key twofold_high value low high),
+            (key onefold_high value low high) (key double_high value low high),
         leaf ^ key make value low high
       }) (((3 · r) < l) if (match low {
         _ node _ _ outer inner ^
           ((inner weight) < (2 · (outer weight))) if
-            (key onefold_low value low high) (key twofold_low value low high),
+            (key onefold_low value low high) (key double_low value low high),
         leaf ^ key make value low high
       }) (key make value low high)))
   )
@@ -108,7 +108,7 @@ show let lookup
 show let put
   : [@α: *, @: α order_total, @β: *, t: α tree β, key: α, value: β, α tree β]
   ≔ match t {
-    leaf           ^ key onesome value,
+    leaf           ^ key singleton value,
     n node k v l r ^ match key compare k {
       fore ^ k balance v (l put key value) r,
       mid  ^ n node key value l r,

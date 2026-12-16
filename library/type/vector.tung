@@ -1,4 +1,4 @@
-bring class/hath_manyhood.tung
+bring class/hath_cardinality.tung
 bring is.tung
 bring mockingbird.tung
 bring type/and.tung
@@ -7,8 +7,9 @@ bring type/list_theorem.tung
 bring type/natural.tung
 bring type/natural_below.tung
 
-## a list of exactly `n` values. its manyhood is in its type, so `head` needeth
-## no `optional` and `zip` taketh lists of one manyhood.
+## a list of exactly `n` values. its cardinality is in its type, so `head`
+## needeth
+## no `optional` and `zip` taketh lists of one cardinality.
 show type vector: [α: *, ℕ, *] {
   empty: α vector 0,
   ‥: [@n: ℕ, α, α vector n, α vector (n next)]
@@ -22,7 +23,7 @@ show let tail: [@α: *, @n: ℕ, a…: α vector (n next), α vector n] ≔ matc
   _ ‥ leftover ^ leftover
 }
 
-## the value at a place below the manyhood.
+## the value at a place below the cardinality.
 show let at: [@α: *, @n: ℕ, a…: α vector n, i: n natural_below, α]
   ≔ match a…, i {
     a ‥ _,        least   ^ a,
@@ -35,21 +36,21 @@ show let to_list: [@α: *, @n: ℕ, α vector n, α list] ≔ {
   a ‥ leftover ^ a list~‥ (leftover to_list)
 }
 
-## the list keepeth the manyhood.
-show let to_list_manyhood
-  : [@α: *, @n: ℕ, a…: α vector n, ((a… to_list) manyhood) = n]
+## the list keepeth the cardinality.
+show let to_list_cardinality
+  : [@α: *, @n: ℕ, a…: α vector n, ((a… to_list) cardinality) = n]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^
-      (a ‥_manyhood (leftover to_list)) transit
-        (next leibnitz (leftover to_list_manyhood))
+      (a ‥_cardinality (leftover to_list)) transit
+        (next leibnitz (leftover to_list_cardinality))
   }
 
-## an ordinary list, measured by its manyhood.
-show let from_list: [@α: *, a…: α list, α vector (a… manyhood)] ≔ match a… {
+## an ordinary list, measured by its cardinality.
+show let from_list: [@α: *, a…: α list, α vector (a… cardinality)] ≔ match a… {
   list~empty        ^ empty,
   a list~‥ leftover ^
-    ((a ‥_manyhood leftover) symmetry) rewrite (a ‥ (leftover from_list))
+    ((a ‥_cardinality leftover) symmetry) rewrite (a ‥ (leftover from_list))
 }
 
 ## each value sent through `f`.
@@ -65,7 +66,7 @@ show let map_identity: [@α: *, @n: ℕ, a…: α vector n, (a… map identity) 
     a ‥ leftover ^ (a ‥ _) leibnitz (leftover map_identity)
   }
 
-## pair the values of two lists of one manyhood.
+## pair the values of two lists of one cardinality.
 show let zip: [@α: *, @β: *, @n: ℕ, α vector n, β vector n, (α ∧ β) vector n]
   ≔ {
     empty,  empty  ^ empty,

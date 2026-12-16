@@ -355,7 +355,7 @@ well-founded recursion is library code in `type/accessible.tung`:
 `wellfounded_recur_by` taketh a result motive, a measure, a
 well-foundedness proof, a step, and an input, and the step's recursive call
 requireth a smaller-measure proof. `type/natural.tung` provideth
-`under_wellfounded` and `type/list_theorem.tung` `‥_manyhood_under` for list
+`under_wellfounded` and `type/list_theorem.tung` `‥_cardinality_under` for list
 tails; [`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
 
 ## types
@@ -825,7 +825,7 @@ this sequencing:
 - both provide `lift` and `unwrap`, which giveth the step beneath; qualify
   them when both are imported.
 
-tasks are opaque: `fork`, `wait`, `wait_for`, and `strike` control them.
+tasks are opaque: `fork`, `wait`, `wait_for`, and `cancel` control them.
 
 ## host bindings
 

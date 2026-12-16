@@ -6,7 +6,7 @@ bring class/algebra/total/hath_one.tung
 bring class/algebra/total/hath_subtract.tung
 bring class/algebra/total/hath_zero.tung
 bring class/elementary.tung
-bring class/hath_length.tung
+bring class/hath_norm.tung
 
 show type complex: [α: *, *] { +i: [α, α, α complex] }
 

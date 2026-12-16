@@ -105,25 +105,25 @@ accepted :: [(String, String)]
 accepted =
   [ ("literal annotation", "let answer:ℤ ≔ +42"),
     ("an annotated function value checks its own binder", "let identity:[@a:*, a, a] ≔ { x ^ x } let answer:ℤ ≔ +1 identity"),
-    ("sorry hath any type", "let tale:ℤ ≔ sorry let word:string ≔ sorry let f:[@a:*, a, a] ≔ sorry"),
+    ("sorry hath any type", "let number:ℤ ≔ sorry let word:string ≔ sorry let f:[@a:*, a, a] ≔ sorry"),
     ("effect is a primitive unary type constructor", "let wrap:[@a:*, x: a effect, a effect] ≔ x let nested:[(ℤ effect) effect, (ℤ effect) effect] ≔ { x ^ x }"),
     ("second-position header pattern binds an argument", "type _box: [a:*, *] { box: [a, a _box] } let unbox:[@a:*, x box: a _box, a] ≔ x let answer:ℤ ≔ (+1 box) unbox"),
-    ("second-position header pattern binds several fields", "type _pair: * { pair: [ℤ, string, _pair] } let first:[tale pair word: _pair, ℤ] ≔ tale let answer:ℤ ≔ (+1 pair 'x') first"),
+    ("second-position header pattern binds several fields", "type _pair: * { pair: [ℤ, string, _pair] } let first:[number pair word: _pair, ℤ] ≔ number let answer:ℤ ≔ (+1 pair 'x') first"),
     ("law types may match distinct arguments", "bring is.tung type _box: [a:*, *] { box: [a, a _box] } class identity:[a:*, *] { let rule:[left:a _box, right:a _box, match left, right { x box, y box ^ x = y }] }"),
     ("bare argument after named prefix is supplied by the body", "bring often.tung let add_after:[x: ℤ, ℤ, ℤ] ≔ { y ^ x + y } let answer:ℤ ≔ +1 add_after +2"),
     ("an inferred result followeth a written slot type", "let identity: [x: ℤ] ≔ x let answer:ℤ ≔ +1 identity"),
     ("inferred and written slot types mix", "bring often.tung let add_after: [x:, y: ℤ, ℤ] ≔ x + y let answer:ℤ ≔ +1 add_after +2"),
     ("an inferred slot with a written result", "let identity: [x:, ℤ] ≔ x let answer:ℤ ≔ +1 identity"),
-    ("local alias constraineth its captured parameter", "bring often.tung let add_one: [x:] ≔ (let y ≔ x let tale:ℤ ≔ y yield tale + +1) let outcome:ℤ ≔ +2 add_one"),
-    ("inlocal function remaineth polymorphic", "let keep: [x: ℤ] ≔ (let identity:[@α:*, y:α, α] ≔ y let tale:ℤ ≔ +1 identity let word:string ≔ 'x' identity yield x)"),
+    ("local alias constraineth its captured parameter", "bring often.tung let add_one: [x:] ≔ (let y ≔ x let number:ℤ ≔ y yield number + +1) let outcome:ℤ ≔ +2 add_one"),
+    ("inlocal function remaineth polymorphic", "let keep: [x: ℤ] ≔ (let identity:[@α:*, y:α, α] ≔ y let number:ℤ ≔ +1 identity let word:string ≔ 'x' identity yield x)"),
     ("constructor variables remain linked through composition", "type _box: [a:*, *] { box: [a, a _box] } let lift:[@a:*, @f:[*, *], x: a f, a f] ≔ x let twice: [x: ℤ _box, ℤ _box] ≔ (x lift) lift let good:ℤ _box ≔ (+1 box) twice"),
     ("annotated global function may call itself", "bring often.tung let factorial:[ℕ, ℕ] ≔ { 0 ^ 1, n next ^ (n next) · (n factorial) } let answer:ℕ ≔ 5 factorial"),
     ("annotated local initializer seeth its preceding binding", "let answer:string ≔ (let value ≔ +1 let value:string ≔ match value { +0 ^ 'zero', _ ^ 'other' } yield value)"),
     ("arbitrary term type ascription", "bring often.tung let answer ≔ (+1 + +2: ℤ)"),
-    ("polymorphic term type ascription is reusable", "let identity ≔ ({ x ^ x }: [@a:*, a, a]) let tale:ℤ ≔ +1 identity let word:string ≔ 'x' identity"),
+    ("polymorphic term type ascription is reusable", "let identity ≔ ({ x ^ x }: [@a:*, a, a]) let number:ℤ ≔ +1 identity let word:string ≔ 'x' identity"),
     ("ascribed anonymous function remaineth recursive", "bring often.tung let factorial ≔ ({ 0 ^ 1, n next ^ (n next) · (n factorial) }: [ℕ, ℕ]) let answer:ℕ ≔ 5 factorial"),
     ("type ascription preserveth a constraint", equalPrelude ++ "let alike:[@a:*, @:a hath_≍, x: a, y: a, 𝟚] ≔ (x ≍ y: 𝟚)"),
-    ("declared type parameters remain inferred at calls", "let constant:[@a:*, @b:*, x:a, _:b, a] ≔ x let tale:ℤ ≔ +1 constant 'x' let word:string ≔ 'x' constant +1"),
+    ("declared type parameters remain inferred at calls", "let constant:[@a:*, @b:*, x:a, _:b, a] ≔ x let number:ℤ ≔ +1 constant 'x' let word:string ≔ 'x' constant +1"),
     ("explicit type arguments select declaration order around value arguments", "type list: [a:*, *] { empty: a list } let f:[@a:*, @b:*, x:a, _:b, a] ≔ x let explicit:string ≔ 'a' f @string @(string list) empty"),
     ("declared type parameters are in scope in the body", "let id:[@a:*, x:a, a] ≔ x let forward:[@a:*, x:a, a] ≔ x id @a let answer:ℤ ≔ +1 forward @ℤ"),
     ("outer parameter scopes a local annotation", "let id:[@a:*, x:a, a] ≔ (let y:a ≔ x yield y)"),
@@ -143,7 +143,7 @@ accepted =
     ("explicit polymorphic ascription retaineth its quantifier", polymorphicPrelude ++ "let good ≔ ({x ^ x}:[@t1:*, t1, t1]) both"),
     ("quantified alias accepteth higher-kinded parameters", "type _box: [a:*, *] { box: [a, a _box] } let ⇒:[f:[*, *], g:[*, *], *] ≔ [@a:*, a f, a g] let lift:_box ⇒ _box ≔ {x ^ x}"),
     ("nested quantifiers shadow outer type variables", "let first:[@a:*, x:a, [@a:*, a, a]] ≔ {y ^ y} let good:ℤ ≔ +1 (('x' first):[@b:*, b, b])"),
-    ("subscripted type variable", "let id:[@a₀:*, x: a₀, a₀] ≔ x let tale:ℤ ≔ +1 id let word:string ≔ 'x' id"),
+    ("subscripted type variable", "let id:[@a₀:*, x: a₀, a₀] ≔ x let number:ℤ ≔ +1 id let word:string ≔ 'x' id"),
     ("half application of a class member", "bring often.tung let half ≔ +1 %"),
     ("type alias is transparent", "let count:* ≔ ℤ let answer:count ≔ +42"),
     ("type alias accepteth higher-kinded parameters", "type _box: [a:*, *] { box: [a, a _box] } let applied:[f:[*, *], a:*, *] ≔ a f let value:_box applied ℤ ≔ +1 box"),
@@ -198,8 +198,8 @@ rejected =
     ("polymorphic alias cannot merge a free and a bound variable", "let alias:[a:*, *] ≔ [@b:*, b, a] let bad:[@a:*, x:a, a alias] ≔ {y ^ y}"),
     ("a bare slot bindeth no name", "let bad:[ℤ, ℤ] ≔ +1"),
     ("a later local function shadoweth an earlier one in application", "let foo:[x: string, string] ≔ x let foo:[x: ℤ, ℤ] ≔ x + +1 let bad:string ≔ 'x' foo"),
-    ("captured local alias cannot become polymorphic", "let bad: [x:] ≔ (let y ≔ x let tale:ℤ ≔ y yield tale + +1) yield 'oops' bad"),
-    ("nested function cannot generalise a captured variable", "let bad: [x:] ≔ (let capture: [_:] ≔ x let tale:ℤ ≔ +0 capture let word:string ≔ +0 capture yield tale)"),
+    ("captured local alias cannot become polymorphic", "let bad: [x:] ≔ (let y ≔ x let number:ℤ ≔ y yield number + +1) yield 'oops' bad"),
+    ("nested function cannot generalise a captured variable", "let bad: [x:] ≔ (let capture: [_:] ≔ x let number:ℤ ≔ +0 capture let word:string ≔ +0 capture yield number)"),
     ("constructor unification cannot change a nominal head", "type _box: [a:*, *] { box: [a, a _box] } type optional: [a:*, *] { some: [a, a optional] } let lift:[@a:*, @f:[*, *], x: a f, a f] ≔ x let twice: [x:] ≔ (x lift) lift let bad:ℤ optional ≔ (+1 box) twice"),
     ("GADT branch cannot return a wrong indexed type", "type tag: [a:*, *] { integer: ℤ tag, textual: string tag } let wrong:[@a:*, x:a tag, a] ≔ match x { integer ^ 'no', textual ^ 'yes' }"),
     ("existential constructor field cannot escape its branch", "type packed: * { pack: [@a:*, a, packed] } let leak:[@a:*, x:packed, a] ≔ match x { pack value ^ value }"),
@@ -513,7 +513,7 @@ coverageCases =
        ]
 
 polymorphicPrelude :: String
-polymorphicPrelude = "type pair: * { pair_of: [tale: ℤ, word: string, pair] } let both:[f:[@a:*, a, a], pair] ≔ (+1 f) pair_of ('x' f) "
+polymorphicPrelude = "type pair: * { pair_of: [number: ℤ, word: string, pair] } let both:[f:[@a:*, a, a], pair] ≔ (+1 f) pair_of ('x' f) "
 
 boolData, optionData, boxData, equalPrelude, classHierarchy, inheritedMethodHierarchy, parentDictionaryConstraint, effectPrelude :: String
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "

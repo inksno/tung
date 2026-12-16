@@ -22,20 +22,20 @@ libraryTests library =
   [ normalisesAll
       "a path's lemmas compute at its ends"
       (compileWith library "example.tung" "bring type/path.tung")
-      [ ("0 ((3 singal) symmetry)", "3"),
-        ("1 (next leibnitz (3 singal))", "4"),
-        ("1 ((3 singal) symmetry)", "3"),
-        ("0 ((ℕ singal) transport_fill 3)", "3"),
-        ("1 ((ℕ singal) transport_fill 3)", "3"),
-        ("0 ((3 singal) transit (3 singal))", "3"),
-        ("1 ((3 singal) transit (3 singal))", "3"),
-        ("1 (0 ((3 singal) transit_square (3 singal)))", "3"),
-        ("1 ({_ ^ {_ ^ ℕ} path 3 3} transport (3 singal))", "3"),
-        ("1 (0 ((3 singal) meet))", "3"),
-        ("0 (1 ((3 singal) join))", "3"),
-        ("1 ((3 singal) symmetry_symmetry)", "3 singal"),
-        ("1 ((3 singal) singal_transit)", "3 singal"),
-        ("1 ((3 singal) transit_singal)", "3 singal")
+      [ ("0 ((3 constant) symmetry)", "3"),
+        ("1 (next leibnitz (3 constant))", "4"),
+        ("1 ((3 constant) symmetry)", "3"),
+        ("0 ((ℕ constant) transport_fill 3)", "3"),
+        ("1 ((ℕ constant) transport_fill 3)", "3"),
+        ("0 ((3 constant) transit (3 constant))", "3"),
+        ("1 ((3 constant) transit (3 constant))", "3"),
+        ("1 (0 ((3 constant) transit_square (3 constant)))", "3"),
+        ("1 ({_ ^ {_ ^ ℕ} path 3 3} transport (3 constant))", "3"),
+        ("1 (0 ((3 constant) meet))", "3"),
+        ("0 (1 ((3 constant) join))", "3"),
+        ("1 ((3 constant) symmetry_symmetry)", "3 constant"),
+        ("1 ((3 constant) constant_transit)", "3 constant"),
+        ("1 ((3 constant) transit_constant)", "3 constant")
       ],
     accepts
       "path induction proveth reversing twice and associativity"
@@ -336,8 +336,8 @@ glueTests library =
       )
       [ ("((flip ≃_to_path) transit (flip ≃_to_path)) transport yea", formal (up 6) "yea"),
         ("((flip ≃_to_path) symmetry) transport yea", formal (up 3 ++ down) "nay"),
-        ("((bool singal) transit (flip ≃_to_path)) transport yea", formal (up 4) "nay"),
-        ("((flip ≃_to_path) transit (bool singal)) transport nay", formal (up 4) "yea"),
+        ("((bool constant) transit (flip ≃_to_path)) transport yea", formal (up 4) "nay"),
+        ("((flip ≃_to_path) transit (bool constant)) transport nay", formal (up 4) "yea"),
         ("(((flip ≃_to_path) transit (flip ≃_to_path)) transit (flip ≃_to_path)) transport yea", formal (up 10) "nay"),
         ("yea (((flip ≃_to_path) coerce_≃ 0 1) forth)", formal (up 2) "nay"),
         ("nay (((flip ≃_to_path) coerce_≃ 0 1) back)", formal (up 1 ++ down) "yea")

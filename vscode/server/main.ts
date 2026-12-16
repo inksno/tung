@@ -113,7 +113,7 @@ const keywordHelp = new Map([
   ],
   [
     "unbuild",
-    "name the eliminator of a type or class: `drive unbuild name methods target` performeth structural induction.",
+    "name the eliminator of a type or class: `motive unbuild name methods target` performeth structural induction.",
   ],
   ["class", "declare a class and its members."],
   [

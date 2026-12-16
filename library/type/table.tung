@@ -3,9 +3,9 @@ bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_inhold.tung
-bring class/hath_manyhood.tung
 bring is.tung
 bring type/and.tung
 bring type/list.tung
@@ -17,7 +17,7 @@ show type table: [α: *, β: *, *] { from_list: [(α ∧ β) list, α table β] 
 
 show let empty: [@α: *, @β: *, α table β] ≔ list~empty from_list
 
-show let onesome: [@α: *, @β: *, key: α, value: β, α table β]
+show let singleton: [@α: *, @β: *, key: α, value: β, α table β]
   ≔ key ⸴ value $ ‥ list~empty $ from_list
 
 show let entries: [@α: *, @β: *, l from_list: α table β, (α ∧ β) list] ≔ l
@@ -70,8 +70,8 @@ bizen: [@α: *, (α table) hath_sift] {
     ≔ l sift (project₁ ▷ predicate) $ from_list
 }
 
-bizen: [@α: *, @β: *, (α table β) hath_manyhood] {
-  let manyhood: [t:] ≔ (t entries) manyhood
+bizen: [@α: *, @β: *, (α table β) hath_cardinality] {
+  let cardinality: [t:] ≔ (t entries) cardinality
 }
 
 show let join

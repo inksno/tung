@@ -487,7 +487,7 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
       when declarationFixpoint (failure "a bizen member is a let, not fast")
       when (Map.member declarationName definitions) (failure ("bizen member repeateth '" ++ declarationName ++ "'"))
       pure (Map.insert declarationName (maybe declarationBody (Ascription declarationBody) declarationAnnotation) definitions)
-    member _ _ = failure "a bizen inholdeth only let definitions"
+    member _ _ = failure "a bizen containeth only let definitions"
     writtenNames (Product parameters result) = map parameterName parameters ++ writtenNames result
     writtenNames _ = []
     -- private spellings cannot collide with present or later source names;

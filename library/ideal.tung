@@ -10,7 +10,7 @@ bring is.tung
 bring type/one.tung
 
 ## a two-sided ideal of a ring: a part `p` that holdeth `zero`, is closed
-## under sums and flipping, and taketh in every product with a factor in it,
+## under sums and negation, and taketh in every product with a factor in it,
 ## from either side.
 show type ideal: [@α: *, @ring: α ring, p: [α, *], *] {
   ideal_of: [zero_in: (zero @α) p, +_in: [a: α, b: α, a p, b p, (a + b) p],

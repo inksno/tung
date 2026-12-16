@@ -28,11 +28,11 @@ show type fibre: [@α: *, @β: *, f: [α, β], b: β, *] {
 show let image: [@α: *, @β: *, f: [α, β], b: β, *] ≔ (f fibre b) truncate
 
 ## a homomorphism sendeth `one` to `one`: `(one f) · (one f) = one f`, and
-## outstriking one `one f` leaveth `one`.
+## cancelling one `one f` leaveth `one`.
 show let one_f
   : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
     ((one @α) f) = one]
-  ≔ ((one @α) f) strike_· ((one @α) f) one >{transit,
+  ≔ ((one @α) f) cancel_· ((one @α) f) one >{transit,
     ((one @α) hom one) symmetry,
     f leibnitz ((one @α) ·_one),
     (((one @α) f) one_·) symmetry

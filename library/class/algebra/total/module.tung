@@ -41,25 +41,25 @@ bizen: [@ρ: *, @: ρ ring, ρ module ρ] {
 }
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth
-## `b = zero` by outstriking.
+## `b = zero` by cancelling.
 show let zero_∘: [@ρ: *, @μ: *, @: ρ module μ, a: μ, ((zero @ρ) ∘ a) = zero] ≔ (
-  let twofolded: ((((zero @ρ) ∘ a) + ((zero @ρ) ∘ a)) = ((zero @ρ) ∘ a))
+  let doubled: ((((zero @ρ) ∘ a) + ((zero @ρ) ∘ a)) = ((zero @ρ) ∘ a))
     ≔ ((+_∘ @ρ @μ zero zero a) symmetry) transit
       ((_ ∘ a) leibnitz (zero_+ @ρ zero))
-  yield ((zero @ρ) ∘ a) +_strike ((zero @ρ) ∘ a) zero
-    (twofolded transit ((zero_+ @μ ((zero @ρ) ∘ a)) symmetry))
+  yield ((zero @ρ) ∘ a) +_cancel ((zero @ρ) ∘ a) zero
+    (doubled transit ((zero_+ @μ ((zero @ρ) ∘ a)) symmetry))
 )
 
 ## every scalar sendeth `zero` to `zero`.
 show let ∘_zero: [@ρ: *, @μ: *, @: ρ module μ, r: ρ, (r ∘ (zero @μ)) = zero] ≔ (
-  let twofolded: (((r ∘ (zero @μ)) + (r ∘ (zero @μ))) = (r ∘ (zero @μ)))
+  let doubled: (((r ∘ (zero @μ)) + (r ∘ (zero @μ))) = (r ∘ (zero @μ)))
     ≔ ((∘_+ @ρ @μ r zero zero) symmetry) transit
       ((r ∘) leibnitz (zero_+ @μ zero))
-  yield (r ∘ (zero @μ)) +_strike (r ∘ (zero @μ)) zero
-    (twofolded transit ((zero_+ @μ (r ∘ (zero @μ))) symmetry))
+  yield (r ∘ (zero @μ)) +_cancel (r ∘ (zero @μ)) zero
+    (doubled transit ((zero_+ @μ (r ∘ (zero @μ))) symmetry))
 )
 
-## a flipped scalar flippeth the outcome.
+## a negated scalar negateth the outcome.
 show let -_∘
   : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, ((r -) ∘ a) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_alone ((r -) ∘ a) >{transit,
@@ -68,7 +68,7 @@ show let -_∘
     a zero_∘
   }
 
-## scaling a flipped value flippeth the outcome.
+## scaling a negated value negateth the outcome.
 show let ∘_-
   : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, (r ∘ (a -)) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_alone (r ∘ (a -)) >{transit,
@@ -77,7 +77,7 @@ show let ∘_-
     r ∘_zero
   }
 
-## the flipped unit scalar flippeth.
+## the negated unit scalar negateth.
 show let one_-_∘
   : [@ρ: *, @μ: *, @: ρ module μ, a: μ, (((one @ρ) -) ∘ a) = (a -)]
   ≔ (one -_∘ a) transit (- leibnitz (a one_∘))

@@ -69,7 +69,7 @@ tests library example =
     rejectContaining "a type of two constructors hath no fields" "hath no field 'x'" $
       extended "type either: * { left: [x: ℤ, either], right: [x: ℤ, either] } let bad ≔ (+1 left).x ",
     rejectContaining "an indexed type hath no fields" "hath no field 'n'" $
-      extended "type by_manyhood: [ℤ, *] { by_manyhood_of: [n: ℤ, n by_manyhood] } let bad ≔ (+1 by_manyhood_of).n ",
+      extended "type by_cardinality: [ℤ, *] { by_cardinality_of: [n: ℤ, n by_cardinality] } let bad ≔ (+1 by_cardinality_of).n ",
     rejectContaining "an accessor's hidden name cannot be written" "hath no field 'name'" $
       extended "let bad ≔ someone wight.name ",
     normalisesTo

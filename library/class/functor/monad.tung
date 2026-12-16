@@ -34,4 +34,4 @@ show let bind
   ≔ a map f $ flat
 
 show let then: [@φ: [*, *], @: φ monad, @α: *, @β: *, a: α φ, b: β φ, β φ]
-  ≔ a bind (b singal)
+  ≔ a bind (b constant)

@@ -11,53 +11,53 @@ bring type/two.tung
 ## every member of the first list belongeth to the other.
 show let subset: [@α: *, @: α order_total, α list, α list, 𝟚] ≔ {
   empty,        _ ^ yea,
-  a ‥ leftover, m ^ (m inhold a) if (leftover subset m) nay
+  a ‥ leftover, m ^ (m contain a) if (leftover subset m) nay
 }
 
 ## a subset keepeth successful ordered search, even before sorting.
 show let subset_member
   : [@α: *, @: α order_total, a…: α list, b…: α list, c: α,
-    beneath: (a… subset b…) = yea, member: (a… inhold c) = yea,
-    (b… inhold c) = yea]
+    beneath: (a… subset b…) = yea, member: (a… contain c) = yea,
+    (b… contain c) = yea]
   ≔ match a… {
     empty        ^ match member {},
-    a ‥ leftover ^ (c ≤ a) inspect @𝟚 @{_ ^ (b… inhold c) = yea} {
+    a ‥ leftover ^ (c ≤ a) inspect @𝟚 @{_ ^ (b… contain c) = yea} {
       yea, below ^ (
         let head
-          ≔ (((_ if (a ≤ c) (leftover inhold c)) leibnitz below) symmetry)
+          ≔ (((_ if (a ≤ c) (leftover contain c)) leibnitz below) symmetry)
             transit member
-        yield (b… inhold) yea_transport (a ≤_= c head below)
-          ((b… inhold a) yea_if_former (leftover subset b…) beneath)
+        yield (b… contain) yea_transport (a ≤_= c head below)
+          ((b… contain a) yea_if_former (leftover subset b…) beneath)
       ),
       nay, below ^
         leftover subset_member b… c
-          ((b… inhold a) yea_if_latter (leftover subset b…) beneath)
-          ((((_ if (a ≤ c) (leftover inhold c)) leibnitz below) symmetry)
+          ((b… contain a) yea_if_latter (leftover subset b…) beneath)
+          ((((_ if (a ≤ c) (leftover contain c)) leibnitz below) symmetry)
             transit member)
     }
   }
 
 ## a member of a sorted tail remaineth a member after its first member.
-show let inhold_tail
+show let contain_tail
   : [@α: *, @: α order_total, a: α, a…: α list, c: α,
-    sorted: ((a ‥ a…) sorted) = yea, member: (a… inhold c) = yea,
-    ((a ‥ a…) inhold c) = yea]
-  ≔ ((_ if (a ≤ c) (a… inhold c)) leibnitz
+    sorted: ((a ‥ a…) sorted) = yea, member: (a… contain c) = yea,
+    ((a ‥ a…) contain c) = yea]
+  ≔ ((_ if (a ≤ c) (a… contain c)) leibnitz
     (a tight_latter c (a sorted_tight_member a… c sorted member))) transit
     member
 
 ## pointwise membership sufficeth for being a subset of a sorted list.
 show let subset_by
   : [@α: *, @: α order_total, a…: α list, b…: α list, sorted: (a… sorted) = yea,
-    members: [a: α, member: (a… inhold a) = yea, (b… inhold a) = yea],
+    members: [a: α, member: (a… contain a) = yea, (b… contain a) = yea],
     (a… subset b…) = yea]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
       (_ if (leftover subset b…) nay) leibnitz
-        (a members (a inhold_first leftover)),
+        (a members (a contain_first leftover)),
       leftover subset_by b… (a sorted_tail leftover sorted) {
-        b, member ^ b members (a inhold_tail leftover b sorted member)
+        b, member ^ b members (a contain_tail leftover b sorted member)
       }
     }
   }
@@ -78,9 +78,9 @@ show let subset_transit
     a ‥ leftover ^ >{transit,
       (_ if (leftover subset n) nay) leibnitz
         (b… subset_member n a latter
-          ((b… inhold a) yea_if_former (leftover subset b…) first)),
+          ((b… contain a) yea_if_former (leftover subset b…) first)),
       leftover subset_transit b… n
-        ((b… inhold a) yea_if_latter (leftover subset b…) first) latter
+        ((b… contain a) yea_if_latter (leftover subset b…) first) latter
     }
   }
 
@@ -101,9 +101,9 @@ show let subset_=
     latter: (b… sorted) = yea, forth: (a… subset b…) = yea,
     back: (b… subset a…) = yea, a… = b…]
   ≔ a… extensionality b… former latter {
-    a ^ (a… inhold a) inspect @𝟚 @(_ = (b… inhold a)) {
+    a ^ (a… contain a) inspect @𝟚 @(_ = (b… contain a)) {
       yea, member ^ (a… subset_member b… a forth member) symmetry,
-      nay, absent ^ (b… inhold a) inspect @𝟚 @(nay =) {
+      nay, absent ^ (b… contain a) inspect @𝟚 @(nay =) {
         yea, member ^ match (absent symmetry) transit (b… subset_member a… a
           back member) {},
         nay, _ ^ reflect

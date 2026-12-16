@@ -1,4 +1,4 @@
-## a recursive field may use an ordinary, already checked inholder.
+## a recursive field may use an ordinary, already checked container.
 type list: [α: *, *] {
   empty: α list,
   ‥: [α, α list, α list]
@@ -22,7 +22,7 @@ let count: [rose, ℕ] ≔ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {xs: rose list ^ nex
   head: rose ^ {head_below: ℕ ^ {tail: rose list ^ head_below add}}
 }
 
-## recursion may follow a child through its ordinary inholder.
+## recursion may follow a child through its ordinary container.
 let height: [rose, ℕ] ≔ {
   empty node   ^ 1,
   (a ‥ _) node ^ (a height) next

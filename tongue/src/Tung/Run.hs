@@ -308,7 +308,7 @@ perform host key arguments = case (key, arguments) of
   -- a failed or cancelled task hath no result.
   ("wait", [RTask handle]) -> option . rightToMaybe <$> lift (hostWait host handle)
   ("wait_for", [RTask handle, natural -> Just milliseconds]) -> option . (>>= rightToMaybe) <$> lift (hostWaitFor host handle milliseconds)
-  ("strike", [RTask handle]) -> lift (hostCancel host handle) >> pure only
+  ("cancel", [RTask handle]) -> lift (hostCancel host handle) >> pure only
   ("read_file", [text -> Just path]) -> outcome textValue <$> lift (hostReadFile host path)
   ("write_file", [text -> Just path, text -> Just value]) -> outcome (const only) <$> lift (hostWriteFile host path value)
   ("append_file", [text -> Just path, text -> Just value]) -> outcome (const only) <$> lift (hostAppendFile host path value)
@@ -387,7 +387,7 @@ responseOf = \case
   RConstructor constructor [natural -> Just status, RConstructor table [rows], text -> Just body]
     | constructor == responseConstructorId,
       table == tableConstructorId -> do
-        pairs <- maybe (Left "web response inholdeth a non-string header") pure do
+        pairs <- maybe (Left "web response containeth a non-string header") pure do
           entries <- listed rows
           traverse (\case RConstructor product [text -> Just name, text -> Just value] | product == productConstructorId -> Just (Text.pack name, Text.pack value); _ -> Nothing) entries
         unless (all (\(name, value) -> Web.validHeaderName name && Web.validHeaderValue value) pairs) (Left "invalid response header")
@@ -510,7 +510,7 @@ evaluate machine environment term = case term of
       RKernel value -> kernelApply machine plicity (RKernel value) (delayed (evaluate machine environment argument))
       value -> apply value (delayed (evaluate machine environment argument))
   Let _ value body -> evaluate machine (delayed (evaluate machine environment value) : environment) body
-  Meta {} -> Left "runtime term inholdeth an inference hole"
+  Meta {} -> Left "runtime term containeth an inference hole"
   Literal _ value -> pure (RLiteral value)
   Record fields -> pure (RRecord [(name, delayed (evaluate machine environment field)) | (name, field) <- fields])
   Project record name ->

@@ -36,7 +36,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   (`under_split`), tightness (`apart_tight`), the archimedean bound
   (`archimedean`), and cauchy completeness (`cauchy`, `limit`,
   `limit_converge`). `(ℝ complex)` gaineth `+`, `zero`, `-`, `·`, `one`, and
-  squared length `‖` from those bizens without claiming unguarded division.
+  squared norm `‖` from those bizens without claiming unguarded division.
 - `type/real_quotient.tung` giveth the real line for proofs, `ℝ quotient ≈`:
   `+` and `·` are lifted by `map₂` and `-` by `map`, each through its `≈`
   congruence, and `inside_+` and `inside_·` hold by `reflect`. each ring law
@@ -55,7 +55,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   list-backed collections ([sets](#sets)).
 - `tree` is a finite table kept as a weight-balanced search tree, needing only
   a total order on keys. logarithmic paths require ordered, balanced trees
-  with correct stored weights: `empty`, `onesome`, `put`, and `rid` keep these
+  with correct stored weights: `empty`, `singleton`, `put`, and `rid` keep these
   invariants, while the public `node` constructor may break them. `entries`
   and `keys` follow stored order.
 - `bifunctor` mappeth both sides of products and sums.
@@ -177,8 +177,8 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `[α: * @u, * @(u ⊔ v)]`: no field nameth `v`, so inference would drop it.
 - `type/vector.tung`: `α vector n` is a list of exactly `n` values, so
   `head` and `tail` need no `optional`, `at` taketh an `n natural_below` from
-  `type/natural_below.tung` (the tales below `n`), and `zip` paireth two lists of one
-  manyhood. the manyhood is an index after the value type, so `vector n` is
+  `type/natural_below.tung` (the numbers below `n`), and `zip` paireth two lists of one
+  cardinality. the cardinality is an index after the value type, so `vector n` is
   no `[*, *]` application and hath no functor bizen; `map` is a plain function.
 - `type/natural_division.tung`: `a ∣ b` when some `k` hath `a · k = b`, and
   `greatest_common_divisor` by euclid's division, with `greatest_common_divisor_∣` and
@@ -187,7 +187,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   accessibility proof other than the recursive call's own. matching taketh
   apart a division's pair only once it is built, so its lemmas take that
   outcome and its equation as inputs. `∣_≤` boundeth a divisor
-  of a tale above zero, and `∣_decide` decideth `a ∣ b` by the leftover.
+  of a number above zero, and `∣_decide` decideth `a ∣ b` by the leftover.
   `p prime` is `1 under p` with every divisor `1` or `p`. a search over a
   truth-valued test, not over `∣_decide`'s proofs, findeth `least_divisor`,
   with `least_divisor_∣`, `least_divisor_least`, and `least_divisor_prime`.
@@ -198,7 +198,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   needeth neither bézout nor the uniqueness of division. a fact that holdeth
   for some value is a function with laws, as `least_divisor`, since the
   library hath no dependent pair.
-- `type/natural_sum.tung` showeth `n Σ f`, the sum of `f` at the tales below
+- `type/natural_sum.tung` showeth `n Σ f`, the sum of `f` at the numbers below
   `n` in any `monoid_+`, with `Σ_first`, `Σ_agree`, and, in a semiring, `Σ_+`
   and `Σ_·`. `gauss` stateth `((n next) Σ {i ^ i}) · 2 = n · (n next)`.
 - `type/natural_binomial.tung` showeth `power` in any `monoid_·`, `!`, and
@@ -208,7 +208,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   a commutative semiring class would carry it further.
 - `type/natural_below.tung` showeth `pigeonhole`: no `f` from
   `(n next) natural_below` to `n natural_below` is injective. it is proved for
-  functions on tales, the last tale's value taking the place of whichever tale
+  functions on numbers, the last number's value taking the place of whichever number
   went to the greatest place, and `clamp` carrieth it to `natural_below`.
 - `diagonal.tung` stateth lawvere's fixed point theorem pointwise: when `a f`
   is `f diagonal g`, `a (a f)` is a fixed point of `g`. `cantor` followeth
@@ -230,8 +230,8 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `wellfounded_recur_by` lifteth it through a computed measure with an
   explicit dependent motive and a decrease proof per call. `type/natural.tung`
   showeth `under`, the strict order as a relation, with `under_wellfounded`;
-  `type/list_theorem.tung` showeth `‥_manyhood` and `‥_manyhood_under`,
-  since `manyhood` is a left fold and a tail's size is not below its list's
+  `type/list_theorem.tung` showeth `‥_cardinality` and `‥_cardinality_under`,
+  since `cardinality` is a left fold and a tail's size is not below its list's
   by conversion alone. the
   [language document](../tongue/language.md#local-blocks-and-recursion) giveth
   the call notation.
@@ -268,16 +268,16 @@ proved theorems:
 
 | file                     | theorems                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `group_multiply.tung`    | `one_alone`, `/_alone`, `·_strike`, `strike_·`, `/_/`, `one_/`, `/_over_·`, `/·_strike`                        |
-| `group_add.tung`         | `zero_alone`, `-_alone`, `+_strike`, `strike_+`, `-_-`, `zero_-`, `-_over_+`, `-+_strike`                      |
+| `group_multiply.tung`    | `one_alone`, `/_alone`, `·_cancel`, `cancel_·`, `/_/`, `one_/`, `/_over_·`, `/·_cancel`                        |
+| `group_add.tung`         | `zero_alone`, `-_alone`, `+_cancel`, `cancel_+`, `-_-`, `zero_-`, `-_over_+`, `-+_cancel`                      |
 | `ring.tung`              | `-_·`, `·_-`, `-_·_-`, `one_-_·`                                                                               |
 | `module.tung`            | `zero_∘`, `∘_zero`, `-_∘`, `∘_-`, `one_-_∘`                                                                    |
 | `category.tung`          | `identity_alone`                                                                                               |
 | `groupoid.tung`          | `invert_alone`, `invert_invert`, `identity_invert`, `invert_over_▷`                                            |
-| `type/natural.tung`      | `next_inject`, `next_+`, `strike_+`, `+_∸`, `·_swap`, `under_self`, `≤_≭`                                      |
-| `type/rational.tung`     | `cross_=`, `ratio_=`, `≤_+`, `‖_+`, `‖_·`, `unit_twofold`, `unit_scale`, `≤_by_margin`                         |
+| `type/natural.tung`      | `next_inject`, `next_+`, `cancel_+`, `+_∸`, `·_swap`, `under_self`, `≤_≭`                                      |
+| `type/rational.tung`     | `cross_=`, `ratio_=`, `≤_+`, `‖_+`, `‖_·`, `unit_double`, `unit_scale`, `≤_by_margin`                          |
 | `type/real.tung`         | `at_most_transit`, `≈_linear`, `+_+_≈`, `·_+_≈`, `under_split`, `apart_tight`, `·_inverse_≈`, `limit_converge` |
-| `type/list_theorem.tung` | `map_manyhood`, `manyhood_·`, `reverse_manyhood`                                                               |
+| `type/list_theorem.tung` | `map_cardinality`, `cardinality_·`, `reverse_cardinality`                                                      |
 
 `group_homomorphism.tung` defineth `homomorphic`, `kernel`, `fibre`, and
 `image` for `group_·` and proveth `one_f` and `/_f`; the image is the
@@ -290,7 +290,7 @@ first isomorphism theorem: for a set `β`, `f` leaveth `α quotient (f coset)`
 
 `ideal.tung` defineth `p ideal` for a part `p: [α, *]` of a ring: a record
 that `zero` lieth in `p` (`zero_in`), that `p` is closed under sums (`+_in`)
-and flipping (`-_in`), and that it taketh in a product with a factor in it
+and negation (`-_in`), and that it taketh in a product with a factor in it
 from the left (`·_in`) and the right (`in_·`), so an ideal is two-sided. the
 ring dictionary is the named parameter `@ring`, since an unnamed `@:` slot
 would end the parameters and make `p` an index. `whole_ideal` and
@@ -313,11 +313,12 @@ zero map, the whole ring, is an ideal too.
   of a non-member. a class with laws, or combining lawful parents, is named for
   its structure, as `monoid_+` or `order_total`.
 - declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module
-  paths keep ascii spellings: `+`, `-`, `·`, `÷`, `%`, `≤`, `≍`, `=`, `∋`, and
-  `⇒` are `add`, `subtract`, `multiply`, `divide`, `divide_leftover`,
-  `at_most`, `equal`, `is`, `inhold`, and `functor`, so `hath_+` liveth in
-  `hath_add.tung`, `≍_to_=` in `equal_to_is.tung`, and `⇒` in
-  `category/functor.tung`.
+  paths keep ascii spellings: `+`, `-`, `·`, `÷`, `%`, `≤`, `≍`, `=`, `∋`,
+  `⇒`, and `‖` are `add`, `subtract`, `multiply`, `divide`,
+  `divide_leftover`, `at_most`, `equal`, `is`, `contain`, `functor`, and
+  `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
+  `equal_to_is.tung`, `⇒` in `category/functor.tung`, and `hath_‖` in
+  `hath_norm.tung`.
 - a shown name is read qualified, so it repeateth no module name:
   `type/integer.tung` showeth `to_ℕ`, read `integer~to_ℕ`. a host binding
   taketh that name directly, with no second alias.
@@ -356,7 +357,7 @@ or a declaration applying a chosen bizen's law.
   distributive-lattice laws on `ℝ`. its proof coerceth along `=`, which
   stayeth stuck, so a proof built with it doth not compute to `reflect`.
 - [`type/path.tung`](type/path.tung) giveth paths their lemmas:
-  `path_constant`, a path along a type that standeth still, `singal`,
+  `path_constant`, a path along a type that standeth still, `constant`,
   the squares `meet` and `join` that a de morgan interval would give by its
   meet and join, path induction `induction`, `symmetry` and `transit` by
   composition, `leibnitz`, dependent function extensionality `extend` and
@@ -365,7 +366,7 @@ or a declaration applying a chosen bizen's law.
   transport, and `transit_square`, the filler
   between `p` and `p transit q`. the interval is cartesian, so reversing
   twice is the path only up to a square, `symmetry_symmetry`, and
-  `transit`'s units `singal_transit` and `transit_singal` and its
+  `transit`'s units `constant_transit` and `transit_constant` and its
   associativity `transit_transit` are squares too, proved by composition
   and induction. `leibnitz`, `symmetry`, `transit`, `extend`, and
   `extend_implicit` share their names with `is.tung`'s for `=`: the two
@@ -414,7 +415,7 @@ or a declaration applying a chosen bizen's law.
   by induction on structural operation models;
   [`type/integer.tung`](type/integer.tung) proveth the ℤ order, ring, and
   euclidean laws from sign cases and ℕ laws. ℕ division is modelled by
-  recursion on the dividend tale and ℤ division by sign cases of ℕ division; the
+  recursion on the dividend number and ℤ division by sign cases of ℕ division; the
   leftover of a dividend `m next_negative` is turned to `e ∸ r`, so it is never
   negative. tests compare every model with its native operation and reject
   false and ill-founded list proofs.
@@ -511,7 +512,7 @@ stay distinct by qualification. a set needeth a decidable total order, while
 order. its private constructor holdeth pairs of a value and its count less
 one, sorted strictly by value, with a proof of that order; a stored `0`
 meaneth one copy, so no entry hath a zero count. only `empty`, `put`,
-`onesome`, and `from_list` build a bag, so equality, `count`, `manyhood`,
+`singleton`, and `from_list` build a bag, so equality, `count`, `cardinality`,
 `to_list`, and rendering such as `{1, 2, 2}` do not depend on the order in
 which values were added. it needeth no set quotient.
 

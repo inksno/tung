@@ -70,7 +70,7 @@ data Value
     -- eliminator its definition is stuck in, and quoting that quoteth every
     -- method.
     VGluedField Int Value (Either String Value)
-  | -- the type of an interval variable, which no universe inholdeth.
+  | -- the type of an interval variable, which no universe containeth.
     VInterval
   | -- an interval value that is no variable; a variable is a neutral local,
     -- as 'intervalValue' keepeth it.

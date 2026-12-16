@@ -1,4 +1,4 @@
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_negate.tung
 bring class/order/hath_at_most.tung
 bring type/float.tung
 bring type/integer.tung

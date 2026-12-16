@@ -259,7 +259,7 @@ hostBindings =
          effect "fork" ["a"] [action (variable "a")] (action (task (variable "a"))),
          effect "wait" ["a"] [task (variable "a")] (action (optionType (variable "a"))),
          effect "wait_for" ["a"] [task (variable "a"), naturalType] (action (optionType (variable "a"))),
-         effect "strike" ["a"] [task (variable "a")] (action oneType),
+         effect "cancel" ["a"] [task (variable "a")] (action oneType),
          effect "read_file" [] [textType] (action (outcome textType)),
          effect "write_file" [] [textType, textType] (action (outcome oneType)),
          effect "append_file" [] [textType, textType] (action (outcome oneType)),
@@ -320,7 +320,7 @@ modelSource key = fst <$> find ((key `elem`) . snd) modelSources
   where
     modelSources =
       [ ("type/natural.tung", ["equal_natural", "at_most_natural", "add_natural", "subtract_natural", "multiply_natural", "divide_leftover_natural"]),
-        ("type/integer.tung", ["natural_to_integer", "integer_to_natural", "add_integer", "subtract_integer", "multiply_integer", "equal_integer", "at_most_integer", "flip_integer", "divide_leftover_integer"]),
+        ("type/integer.tung", ["natural_to_integer", "integer_to_natural", "add_integer", "subtract_integer", "multiply_integer", "equal_integer", "at_most_integer", "negate_integer", "divide_leftover_integer"]),
         ("type/unicode.tung", ["equal_unicode", "at_most_unicode"]),
         ("type/string/building.tung", ["equal_string", "at_most_string", "join_string"])
       ]
@@ -391,7 +391,7 @@ pureBindings =
       UnaryBinding "integer_to_natural" integer (optionCodec natural) \a -> if a >= 0 then Just (fromInteger a) else Nothing,
       BinaryBinding "add_integer" integer integer integer (+),
       BinaryBinding "subtract_integer" integer integer integer (-),
-      UnaryBinding "flip_integer" integer integer negate,
+      UnaryBinding "negate_integer" integer integer negate,
       BinaryBinding "subtract_natural" natural natural natural \a b -> if b > a then 0 else a - b,
       BinaryBinding "multiply_integer" integer integer integer (*),
       BinaryBinding "divide_leftover_integer" integer integer (pairCodec integer integer) \a b -> if b == 0 then (0, a) else euclidean a b,

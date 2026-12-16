@@ -31,13 +31,13 @@ type scoreline: * {
     away_points: ℤ, scoreline]
 }
 
-type outstruck_game: * {
-  call_off: [home: team, away: team, reason: string, outstruck_game]
+type cancelled_game: * {
+  call_off: [home: team, away: team, reason: string, cancelled_game]
 }
 
 type match_outcome: * {
   finished: [scoreline, match_outcome],
-  outstruck: [outstruck_game, match_outcome]
+  cancelled: [cancelled_game, match_outcome]
 }
 
 type standing: * { stand: [team: team, played: ℤ, points: ℤ, standing] }
@@ -72,7 +72,7 @@ let scoreline_of: [g: game, string ∨ scoreline]
 
 let settle: [g: game, match_outcome] ≔ match g scoreline_of {
   line inject₁   ^ line finished,
-  reason inject₀ ^ (g.home call_off g.away reason) outstruck
+  reason inject₀ ^ (g.home call_off g.away reason) cancelled
 }
 
 let delay_of: [luck: float, ℕ] ≔ match (luck · 30.0) ⌊ $ bind to_ℕ {
@@ -84,7 +84,7 @@ let start: [g: game, (match_outcome task) effect]
   ≔ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
 
 let add_outcome: [standing, match_outcome, standing] ≔ {
-  s, _ outstruck ^ s,
+  s, _ cancelled ^ s,
   s, line
     finished ^ match s.team equal_team line.home, s.team equal_team line.away {
       yea, _   ^ s.team stand (s.played + +1) (s.points + line.home_points),
@@ -107,7 +107,7 @@ let print_outcome: [match_outcome, 𝟙 effect] ≔ {
     ' ' write,
     line.away to_string $ write_line
   },
-  c outstruck ^ >{then,
+  c cancelled ^ >{then,
     c.home to_string $ write,
     ' - ' write,
     c.away to_string $ write,

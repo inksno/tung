@@ -40,9 +40,9 @@ let to_integer: [ℕ, ℤ] ≔ 'natural_to_integer' foreign
 let to_natural: [ℤ, ℕ optional] ≔ 'integer_to_natural' foreign
 
 ## a type may depend on a computed comparison.
-let by_manyhood: [n: ℤ, *] ≔ match n ≤ +0 {
+let by_cardinality: [n: ℤ, *] ≔ match n ≤ +0 {
   yea ^ string,
   nay ^ ℤ
 }
 
-let five: (+1 by_manyhood) ≔ +2 + +3
+let five: (+1 by_cardinality) ≔ +2 + +3

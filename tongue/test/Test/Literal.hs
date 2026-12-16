@@ -10,9 +10,9 @@ import Tung.Source (SourceProgram, inferSourceExpression, sourceEnvironment, sou
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "host_tales.tung"
+  example <- exampleSource "host_numbers.tung"
   library <- loadLibrary ["type/one.tung", "type/optional.tung", "type/and.tung", "type/two.tung"]
-  pure (tests (compileWith library "dependent_tales.tung") example ++ numericIndexTests ++ subjectReductionTests)
+  pure (tests (compileWith library "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
 
 numericIndexTests :: [Test]
 numericIndexTests =
@@ -77,9 +77,9 @@ tests compiled example =
       extended "let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (1 next) small $ write "
         >>= (`runSimulated` []),
     accepts "a type may be chosen by an integer comparison" $
-      extended "let six:(+0 by_manyhood) ≔ 'six' ",
+      extended "let six:(+0 by_cardinality) ≔ 'six' ",
     rejectContaining "the comparison decideth the chosen type" "cannot unify" $
-      extended "let wrong:(+0 by_manyhood) ≔ +6 ",
+      extended "let wrong:(+0 by_cardinality) ≔ +6 ",
     rejectContaining "a float literal is not an integer" "cannot unify" $
       extended "let wrong:ℤ ≔ 1.5 ",
     rejectContaining "an unsigned literal is not an integer" "cannot unify" $

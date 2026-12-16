@@ -9,6 +9,6 @@ show let plus: [nat, nat, nat] ≔ {
 }
 
 ## private: not visible to importers.
-let twofold: [a: nat, nat] ≔ a plus a
+let double: [a: nat, nat] ≔ a plus a
 
-show let four: nat ≔ ((zero next) next) twofold
+show let four: nat ≔ ((zero next) next) double

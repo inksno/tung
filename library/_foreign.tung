@@ -25,7 +25,7 @@ show let random: float effect ≔ 'random' foreign
 show let sleep: [ℕ, 𝟙 effect] ≔ 'sleep' foreign
 
 ## a task runneth its effect concurrently. waiting yieldeth none for an
-## outstruck task, and `wait_for` yieldeth none after its timeout in
+## cancelled task, and `wait_for` yieldeth none after its timeout in
 ## milliseconds.
 show let fork: [@α: *, α effect, (α task) effect] ≔ 'fork' foreign
 
@@ -33,7 +33,7 @@ show let wait: [@α: *, α task, (α optional) effect] ≔ 'wait' foreign
 
 show let wait_for: [@α: *, α task, ℕ, (α optional) effect] ≔ 'wait_for' foreign
 
-show let strike: [@α: *, α task, 𝟙 effect] ≔ 'strike' foreign
+show let cancel: [@α: *, α task, 𝟙 effect] ≔ 'cancel' foreign
 
 show let add_float: [float, float, float] ≔ 'add_float' foreign
 

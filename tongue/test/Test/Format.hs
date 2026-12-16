@@ -155,14 +155,14 @@ cases =
       """
     ),
     ( "a wide member or axiom without a body keepeth its annotation beside the name",
-      "class laws: [α: *, *] { let regroup: [a: α, b: α, c: α, d: α, ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_tales: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
+      "class laws: [α: *, *] { let regroup: [a: α, b: α, c: α, d: α, ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
       """
       class laws: [α: *, *] {
         let regroup: [a: α, b: α, c: α, d: α,
           ((a + b) + (c + d)) = ((a + c) + (b + d))]
       }
 
-      axiom regroup_tales: [a: ℕ, b: ℕ, c: ℕ, d: ℕ,
+      axiom regroup_numbers: [a: ℕ, b: ℕ, c: ℕ, d: ℕ,
         ((a + b) + (c + d)) = ((a + c) + (b + d))]
 
       """

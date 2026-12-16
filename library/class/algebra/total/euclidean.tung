@@ -12,7 +12,7 @@ bring type/two.tung
 bring type/zero.tung
 
 ## euclidean division, whose leftover lieth between zero and the divisor's
-## length. dividing by zero giveth the quotient zero and the dividend as
+## norm. dividing by zero giveth the quotient zero and the dividend as
 ## leftover, as in lean, so the quotient and leftover rebuild every dividend;
 ## only the leftover's bounds need a divisor other than zero.
 show class euclidean: [α: *, @: α ring, @: α hath_%, @: α order_total, *] {

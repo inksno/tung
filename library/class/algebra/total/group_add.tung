@@ -6,7 +6,7 @@ bring class/algebra/total/semigroup_add.tung
 bring is.tung
 bring type/two.tung
 
-## an additive group: a monoid whose every value hath a flipping on both sides.
+## an additive group: a monoid whose every value hath a negation on both sides.
 show class group_+: [α: *, @: α monoid_+, @: α hath_-, *] {
   let +_-: [a: α, (a + (a -)) = zero]
 
@@ -34,7 +34,7 @@ show let zero_alone
   : [@α: *, @: α group_+, e: α, leaving: [a: α, (e + a) = a], e = zero]
   ≔ ((e +_zero) symmetry) transit (zero leaving)
 
-## a value that undoeth `a` from the left is its flipping.
+## a value that undoeth `a` from the left is its negation.
 show let -_alone
   : [@α: *, @: α group_+, a: α, b: α, undoing: (b + a) = zero, b = (a -)]
   ≔ >{transit,
@@ -46,7 +46,7 @@ show let -_alone
   }
 
 ## the same sums with one left term have the same right terms.
-show let strike_+
+show let cancel_+
   : [@α: *, @: α group_+, a: α, b: α, c: α, equal: (a + b) = (a + c), b = c]
   ≔ >{transit,
     (b zero_+) symmetry,
@@ -59,7 +59,7 @@ show let strike_+
   }
 
 ## the same sums with one right term have the same left terms.
-show let +_strike
+show let +_cancel
   : [@α: *, @: α group_+, a: α, b: α, c: α, equal: (b + a) = (c + a), b = c]
   ≔ >{transit,
     (b +_zero) symmetry,
@@ -71,15 +71,15 @@ show let +_strike
     c +_zero
   }
 
-## the flipping of a flipping is the value.
+## the negation of a negation is the value.
 show let -_-: [@α: *, @: α group_+, a: α, ((a -) -) = a]
   ≔ ((a -) -_alone a (a +_-)) symmetry
 
-## `zero` is its own flipping.
+## `zero` is its own negation.
 show let zero_-: [@α: *, @: α group_+, (zero -) = zero]
   ≔ (zero -_alone zero (zero zero_+)) symmetry
 
-## the flipping of a sum is the sum of the flippings, turned around.
+## the negation of a sum is the sum of the negations, turned around.
 show let -_over_+
   : [@α: *, @: α group_+, a: α, b: α, ((a + b) -) = ((b -) + (a -))]
   ≔ ((a + b) -_alone ((b -) + (a -)) >{transit,
@@ -91,5 +91,5 @@ show let -_over_+
   }) symmetry
 
 ## a value less itself is `zero`.
-show let -+_strike: [@α: *, @: α group_+, a: α, (a -+ a) = zero]
+show let -+_cancel: [@α: *, @: α group_+, a: α, (a -+ a) = zero]
   ≔ (a -+_+ a) transit (a -_+)

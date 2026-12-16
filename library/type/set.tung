@@ -2,9 +2,9 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_inhold.tung
-bring class/hath_manyhood.tung
 bring class/order/hath_at_most.tung
 bring class/order/lattice.tung
 bring class/order/lattice_distributive.tung
@@ -46,7 +46,7 @@ show let put: [@α: *, @: α order_total, a… ordered proof: α set, a: α, α 
     (((a… set_list~put a) sorted) holdeth_from
       (a… put_sorted a ((a… sorted) holdeth_to proof)))
 
-show let onesome: [@α: *, @: α order_total, a: α, α set] ≔ empty put a
+show let singleton: [@α: *, @: α order_total, a: α, α set] ≔ empty put a
 
 ## sort and rid duplicates; this is a function, not a raw constructor.
 show let from_list: [@α: *, @: α order_total, α list, α set] ≔ {
@@ -64,17 +64,17 @@ show let rid: [@α: *, @: α order_total, s: α set, b: α, α set]
   ≔ s keep {a ^ (a set_list~equal b) if nay yea}
 
 show let ∖: [@α: *, @: α order_total, a: α set, b: α set, α set]
-  ≔ a keep {c ^ ((b to_list) inhold c) if nay yea}
+  ≔ a keep {c ^ ((b to_list) contain c) if nay yea}
 
 show let to_powerset: [@α: *, @: α order_total, a… ordered _: α set, α powerset]
-  ≔ a… inhold
+  ≔ a… contain
 
 bizen: [@α: *, @: α order_total, (α set) hath_∋ α] {
-  let ∋: [s:, a:] ≔ (s to_list) inhold a
+  let ∋: [s:, a:] ≔ (s to_list) contain a
 }
 
-bizen: [@α: *, @: α order_total, (α set) hath_manyhood] {
-  let manyhood: [s:] ≔ (s to_list) manyhood
+bizen: [@α: *, @: α order_total, (α set) hath_cardinality] {
+  let cardinality: [s:] ≔ (s to_list) cardinality
 }
 
 let list_identity
@@ -108,7 +108,7 @@ let ∋_join
     ((a join b) ∋ c) = ((a ∋ c) ⋎ (b ∋ c))]
   ≔ match a, b {
     a… ordered former, r ordered latter ^
-      a… join_inhold r c ((a… sorted) holdeth_to former)
+      a… join_contain r c ((a… sorted) holdeth_to former)
         ((r sorted) holdeth_to latter)
   }
 
@@ -116,7 +116,7 @@ let ∋_meet
   : [@α: *, @: α order_total, a: α set, b: α set, c: α,
     ((a meet b) ∋ c) = ((a ∋ c) ⋏ (b ∋ c))]
   ≔ match a {
-    a… ordered proof ^ a… sift_inhold (b ∋) c ((a… sorted) holdeth_to proof)
+    a… ordered proof ^ a… sift_contain (b ∋) c ((a… sorted) holdeth_to proof)
   }
 
 # set equality followeth from the corresponding boolean membership laws.

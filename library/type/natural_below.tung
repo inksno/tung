@@ -6,14 +6,14 @@ bring type/natural.tung
 bring type/two.tung
 bring type/zero.tung
 
-## the tales below `n`: `least` is `0`, and `after` steppeth up while the
+## the numbers below `n`: `least` is `0`, and `after` steppeth up while the
 ## bound steppeth with it, so `0 natural_below` hath no value.
 show type natural_below: [ℕ, *] {
   least: [@n: ℕ, (n next) natural_below],
   after: [@n: ℕ, n natural_below, (n next) natural_below]
 }
 
-## the tale a value below a bound nameth.
+## the number a value below a bound nameth.
 show let to_natural: [@n: ℕ, n natural_below, ℕ] ≔ {
   least   ^ 0,
   i after ^ (i to_natural) next
@@ -26,14 +26,14 @@ show let to_natural_under: [@n: ℕ, i: n natural_below, (i to_natural) under n]
     j after ^ j to_natural_under
   }
 
-## the tale `k`, bounded below a bound it lieth under.
+## the number `k`, bounded below a bound it lieth under.
 show let bound: [n: ℕ, k: ℕ, below: k under n, n natural_below] ≔ match n, k {
   0,      _      ^ match below {},
   _ next, 0      ^ least,
   m next, j next ^ (m bound j below) after
 }
 
-## bounding a tale and naming it again giveth the tale back.
+## bounding a number and naming it again giveth the number back.
 show let bound_to_natural
   : [n: ℕ, k: ℕ, below: k under n, ((n bound k below) to_natural) = k]
   ≔ match n, k {
@@ -42,13 +42,13 @@ show let bound_to_natural
     m next, j next ^ next leibnitz (m bound_to_natural j below)
   }
 
-## the greatest tale below `n next`.
+## the greatest number below `n next`.
 show let last: [n: ℕ, (n next) natural_below] ≔ match n {
   0      ^ least,
   m next ^ (m last) after
 }
 
-## values that name one tale are one value.
+## values that name one number are one value.
 let lemma_to_natural_inject
   : [@n: ℕ, i: n natural_below, j: n natural_below,
     same: (i to_natural) = (j to_natural), i = j]
@@ -60,7 +60,7 @@ let lemma_to_natural_inject
       after leibnitz (i′ lemma_to_natural_inject j′ (same next_inject))
   }
 
-## the tale `k` below `n next`, or `0` when `k` is above `n`.
+## the number `k` below `n next`, or `0` when `k` is above `n`.
 let clamp: [n: ℕ, k: ℕ, (n next) natural_below] ≔ match n, k {
   _,      0      ^ least,
   0,      _ next ^ least,
@@ -76,16 +76,17 @@ let lemma_clamp_to_natural
     m next, j next ^ next leibnitz (m lemma_clamp_to_natural j below)
   }
 
-## tales that are not equal compare `nay`.
+## numbers that are not equal compare `nay`.
 let lemma_≭: [a: ℕ, b: ℕ, apart: a ≠ b, (a ≍ b) = nay]
   ≔ (a ≍ b) inspect @𝟚 @{c ^ c = nay} {
     yea, same ^ ((a ≍_= b same) apart) initial,
     nay, _    ^ reflect
   }
 
-## the pigeonhole principle on tales: no `f` taketh the tales up to `n` to
-## tales under `n`, different tales to different tales. the last tale's value
-## taketh the place of whichever tale went to the greatest place.
+## the pigeonhole principle on numbers: no `f` taketh the numbers up to `n` to
+## numbers under `n`, different numbers to different numbers. the last number's
+## value
+## taketh the place of whichever number went to the greatest place.
 let lemma_pigeonhole
   : [n: ℕ, f: [ℕ, ℕ], into: [i: ℕ, i under (n next), (i f) under n],
     inject: [i: ℕ, j: ℕ, i under (n next), j under (n next), (i f) = (j f),

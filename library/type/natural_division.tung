@@ -17,13 +17,13 @@ bring type/or.tung
 bring type/two.tung
 bring type/zero.tung
 
-## `a` divideth `b`: some tale `k` hath `a · k = b`.
+## `a` divideth `b`: some number `k` hath `a · k = b`.
 show type ∣: [a: ℕ, b: ℕ, *] { divided: [k: ℕ, made: (a · k) = b, a ∣ b] }
 
-## every tale divideth itself.
+## every number divideth itself.
 show let ∣_reflect: [a: ℕ, a ∣ a] ≔ 1 divided (a ·_one)
 
-## every tale divideth zero.
+## every number divideth zero.
 show let ∣_zero: [a: ℕ, a ∣ 0] ≔ 0 divided reflect
 
 ## divisibility goeth through.
@@ -33,7 +33,7 @@ show let ∣_transit: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, other: b ∣ c, a
       (k · l) divided >{transit, a ·_· k l, (_ · l) leibnitz made, made′}
   }
 
-## a divisor of two tales divideth their sum.
+## a divisor of two numbers divideth their sum.
 show let ∣_+: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, other: a ∣ c, a ∣ (b + c)]
   ≔ match first, other {
     k divided made, l divided made′ ^
@@ -44,16 +44,16 @@ show let ∣_+: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, other: a ∣ c, a ∣ (
       }
   }
 
-## a divisor of a tale divideth what it is multiplied by.
+## a divisor of a number divideth what it is multiplied by.
 show let ∣_·: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, a ∣ (b · c)] ≔ match first {
   k divided made ^ (k · c) divided ((a ·_· k c) transit ((_ · c) leibnitz made))
 }
 
-## dividing a tale is dividing any tale the same as it.
+## dividing a number is dividing any number the same as it.
 let lemma_∣_=: [d: ℕ, @a: ℕ, @b: ℕ, equal: a = b, held: d ∣ a, d ∣ b]
   ≔ equal rewrite @ℕ @a @b @(d ∣) held
 
-## adding one tale to both sides keepeth the difference.
+## adding one number to both sides keepeth the difference.
 let lemma_+_∸_+: [a: ℕ, b: ℕ, c: ℕ, ((a + c) ∸ (b + c)) = (a ∸ b)] ≔ match c {
   0       ^ reflect,
   c′ next ^ a lemma_+_∸_+ b c′
@@ -68,8 +68,8 @@ let lemma_·_∸: [a: ℕ, m: ℕ, n: ℕ, (a · (m ∸ n)) = ((a · m) ∸ (a �
       (a lemma_·_∸ m′ n′) transit (((a · m′) lemma_+_∸_+ (a · n′) a) symmetry)
   }
 
-## a divisor of a tale and of a sum with it divideth the other summand.
-show let ∣_strike: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, both: a ∣ (b + c), a ∣ c]
+## a divisor of a number and of a sum with it divideth the other summand.
+show let ∣_cancel: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, both: a ∣ (b + c), a ∣ c]
   ≔ match first, both {
     k divided made, l divided made′ ^
       (l ∸ k) divided >{transit,
@@ -113,7 +113,7 @@ let lemma_euclid: [f: ℕ, a: ℕ, b: ℕ, ℕ] ≔ match f {
   }
 }
 
-## the greatest common divisor of two tales. each step's leftover is under its
+## the greatest common divisor of two numbers. each step's leftover is under its
 ## divisor, so `b` steps suffice.
 show let greatest_common_divisor: [a: ℕ, b: ℕ, ℕ] ≔ b lemma_euclid a b
 
@@ -162,7 +162,7 @@ let lemma_∣_euclid
         let r ≔ (a % (b′ next)) project₁
         let below ≔ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
         let on_r
-          ≔ d ∣_strike (((a % (b′ next)) project₀) · (b′ next)) r
+          ≔ d ∣_cancel (((a % (b′ next)) project₀) · (b′ next)) r
             (a lemma_∣_quotient b′ d on_b)
             (d lemma_∣_= ((a lemma_rebuild b′) symmetry) on_a)
         yield f′ lemma_∣_euclid (b′ next) r d below on_b on_r
@@ -170,13 +170,13 @@ let lemma_∣_euclid
     }
   }
 
-## the greatest common divisor divideth both tales.
+## the greatest common divisor divideth both numbers.
 show let greatest_common_divisor_∣
   : [a: ℕ, b: ℕ,
     ((a greatest_common_divisor b) ∣ a) ∧ ((a greatest_common_divisor b) ∣ b)]
   ≔ b lemma_euclid_∣ a b (b ≤_reflect)
 
-## every divisor of both tales divideth the greatest common divisor.
+## every divisor of both numbers divideth the greatest common divisor.
 show let ∣_greatest_common_divisor
   : [a: ℕ, b: ℕ, d: ℕ, on_a: d ∣ a, on_b: d ∣ b,
     d ∣ (a greatest_common_divisor b)]
@@ -203,11 +203,11 @@ let lemma_∣_≤_at
         (a lemma_≤_+ (a · k′))
   }
 
-## a divisor of a tale above zero is at most it.
+## a divisor of a number above zero is at most it.
 show let ∣_≤: [a: ℕ, b: ℕ, held: a ∣ (b next), (a ≤ (b next)) = yea]
   ≔ match held { k divided made ^ a lemma_∣_≤_at b k made }
 
-## no `d` divideth a tale under it other than zero.
+## no `d` divideth a number under it other than zero.
 let lemma_∣_under
   : [d: ℕ, r: ℕ, held: d ∣ r, below: r under d, apart: (r ≍ 0) = nay, 𝟘]
   ≔ match r {
@@ -251,7 +251,7 @@ let lemma_divides_nay: [d: ℕ, n: ℕ, known: (d divides n) = nay, (d ∣ n) ¬
     e next ^ {
       held ^
         (e next) lemma_∣_under (n leftover e)
-          ((e next) ∣_strike ((n quotient e) · (e next)) (n leftover e)
+          ((e next) ∣_cancel ((n quotient e) · (e next)) (n leftover e)
             (n lemma_∣_quotient e (e next) ((e next) ∣_reflect))
             ((e next) lemma_∣_= ((n lemma_rebuild e) symmetry) held))
           (n lemma_leftover_≤ e) known
@@ -268,27 +268,27 @@ show let ∣_decide: [a: ℕ, b: ℕ, (a ∣ b) ∨ ((a ∣ b) ¬)]
 ## `p` is prime: it is above `1`, and its only divisors are `1` and itself.
 show let prime: [p: ℕ, *] ≔ (1 under p) ∧ [d: ℕ, d ∣ p, (d = 1) ∨ (d = p)]
 
-## a divisor of a tale other than zero is at most it.
+## a divisor of a number other than zero is at most it.
 let lemma_∣_≤_≭: [a: ℕ, b: ℕ, held: a ∣ b, apart: (b ≍ 0) = nay, (a ≤ b) = yea]
   ≔ match b {
     0       ^ match apart {},
     b′ next ^ a ∣_≤ b′ held
   }
 
-## a tale above zero is not zero.
+## a number above zero is not zero.
 let lemma_≭_zero: [a: ℕ, positive: 0 under a, (a ≍ 0) = nay] ≔ match a {
   0      ^ match positive {},
   _ next ^ reflect
 }
 
-## a tale that is not at most `b` is above it.
+## a number that is not at most `b` is above it.
 let lemma_≤_flip: [a: ℕ, b: ℕ, above: (a ≤ b) = nay, b under a] ≔ match a, b {
   0,       _       ^ match above {},
   _ next,  0       ^ reflect,
   a′ next, b′ next ^ a′ lemma_≤_flip b′ above
 }
 
-## the least of `d` and the `f` tales after it that divideth `n`, or `n` when
+## the least of `d` and the `f` numbers after it that divideth `n`, or `n` when
 ## none of them doth.
 let search: [f: ℕ, d: ℕ, n: ℕ, ℕ] ≔ match f {
   0       ^ n,
@@ -357,7 +357,7 @@ let lemma_search_least
 ## the least divisor of `n` divideth `n`.
 show let least_divisor_∣: [n: ℕ, (n least_divisor) ∣ n] ≔ n lemma_search_∣ 2 n
 
-## no tale above `1` and under `n least_divisor` divideth `n`.
+## no number above `1` and under `n least_divisor` divideth `n`.
 show let least_divisor_least
   : [n: ℕ, e: ℕ, above: 1 under e, below: e under (n least_divisor), (e ∣ n) ¬]
   ≔ n lemma_search_least 2 n (n lemma_≤_+ 2) {
@@ -395,7 +395,7 @@ let lemma_least_divisor_alone
     }
   )
 
-## the least divisor of a tale above `1` is prime.
+## the least divisor of a number above `1` is prime.
 show let least_divisor_prime: [n: ℕ, above: 1 under n, (n least_divisor) prime]
   ≔ (n lemma_search_above 2 n reflect above) ⸴
     (n lemma_least_divisor_alone above)
@@ -408,7 +408,7 @@ let lemma_!_above: [n: ℕ, 0 under (n !)] ≔ match n {
       ((m !) lemma_≤_+ ((m !) · m))
 }
 
-## every tale from `1` up to `n` divideth `n !`.
+## every number from `1` up to `n` divideth `n !`.
 show let ∣_!: [k: ℕ, n: ℕ, positive: 0 under k, below: (k ≤ n) = yea, k ∣ (n !)]
   ≔ match n {
     0      ^ (0 under_self (1 ≤_yea_transit k 0 positive below)) initial,
@@ -424,7 +424,7 @@ show let ∣_!: [k: ℕ, n: ℕ, positive: 0 under k, below: (k ≤ n) = yea, k 
     }
   }
 
-## a prime above `n`: the least divisor of `n ! + 1`, which no tale from `1`
+## a prime above `n`: the least divisor of `n ! + 1`, which no number from `1`
 ## up to `n` divideth.
 show let prime_above: [n: ℕ, ℕ] ≔ ((n !) next) least_divisor
 
@@ -440,7 +440,7 @@ show let prime_above_above: [n: ℕ, n under (n prime_above)] ≔ (
   yield (p ≤ n) inspect @𝟚 @{_ ^ n under p} {
     yea, below ^ (
       let one: p ∣ 1
-        ≔ p ∣_strike (n !) 1
+        ≔ p ∣_cancel (n !) 1
           (p ∣_! n (0 under_transit 1 p reflect p_above) below)
           (((n !) next) least_divisor_∣)
       yield (1 under_self (2 ≤_yea_transit p 1 p_above (p ∣_≤ 0 one))) initial
@@ -488,7 +488,7 @@ let lemma_descent
                 (t ≤_yea_transit (r″ next) f′ (p lemma_leftover_≤ (r″ next))
                   fits) apart
                 (t under_transit d p (p lemma_leftover_≤ (r″ next)) below)
-                (p ∣_strike ((s · d) · b) (t · b) on_part on_sum)
+                (p ∣_cancel ((s · d) · b) (t · b) on_part on_sum)
             )
           }
         )
@@ -514,7 +514,7 @@ let lemma_euclid_apart
           ≔ p ∣_· (q · p) b (a lemma_∣_quotient p′ p (p ∣_reflect))
         yield r lemma_descent p b r primality (r ≤_reflect) positive
           (a lemma_leftover_≤ p′)
-          (p ∣_strike ((q · p) · b) (r · b) on_part on_sum)
+          (p ∣_cancel ((q · p) · b) (r · b) on_part on_sum)
       )
     }
   )

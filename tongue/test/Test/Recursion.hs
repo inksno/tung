@@ -40,18 +40,18 @@ wellFoundedTests library example =
 boundedTests :: Library -> [Test]
 boundedTests library =
   [ normalisesAll
-      "under measures count down by two and over list manyhood"
+      "under measures count down by two and over list cardinality"
       (compile "")
       [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
     evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
     rejectContaining "a number is not under itself" "cannot unify" (compile "let bad: [n: ℕ, n under n] ≔ n under_next"),
-    rejectContaining "a list is not under its own manyhood" "cannot unify" (compile "let bad: [x: ℕ, l: ℕ list, ((x ‥ l) manyhood) under ((x ‥ l) manyhood)] ≔ x ‥_manyhood_under l")
+    rejectContaining "a list is not under its own cardinality" "cannot unify" (compile "let bad: [x: ℕ, l: ℕ list, ((x ‥ l) cardinality) under ((x ‥ l) cardinality)] ≔ x ‥_cardinality_under l")
   ]
   where
     compile extra = compileWith library "under.tung" (prelude ++ extra)
     prelude =
       """
-      bring class/hath_manyhood.tung
+      bring class/hath_cardinality.tung
       bring often.tung
       bring type/accessible.tung
       bring type/list.tung
@@ -65,10 +65,10 @@ boundedTests library =
             (k next) next ^ (k recur (k under_transit (k next) ((k next) next) (k under_next) ((k next) under_next))) + 1
           }} n
       let total: [l:ℕ list, ℕ] ≔
-        {_:ℕ list ^ ℕ} wellfounded_recur_by manyhood under_wellfounded
+        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality under_wellfounded
           {l, recur ^ match l {
             empty ^ 0,
-            x ‥ leftover ^ x + (leftover recur (x ‥_manyhood_under leftover))
+            x ‥ leftover ^ x + (leftover recur (x ‥_cardinality_under leftover))
           }} l
 
       """
@@ -315,7 +315,7 @@ positiveTests =
         -- an indexed structural input whose indices are earlier inputs.
         ("recursion may match an indexed value whose index is an implicit input", vector ++ "let length:[@α:*, @n:nat, v:α vec n, nat] ≔ match v { nil ^ zero, _ cons _ t ^ (t length) next }", pair ++ " length", two),
         ("an indexed recursion's result may mention the index", vector ++ "let map:[@α:*, @β:*, @n:nat, v:α vec n, f:[α, β], β vec n] ≔ match v { nil ^ nil, k cons a t ^ k cons (a f) (t map f) }", pair ++ " map {x ^ x next}", "(zero next) cons @nat (zero next) ((zero cons @nat (zero next) (nil @nat)))"),
-        ("an explicit index input is refined in each branch", vector ++ "let manyhood:[@α:*, n:nat, v:α vec n, nat] ≔ match v { nil ^ n, k cons _ t ^ (k manyhood t) next }", two ++ " manyhood " ++ pair, two)
+        ("an explicit index input is refined in each branch", vector ++ "let cardinality:[@α:*, n:nat, v:α vec n, nat] ≔ match v { nil ^ n, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two)
       ]
   ]
 
@@ -324,8 +324,8 @@ rejectionTests =
   [ reject label (compile source)
   | (label, source) <-
       [ ("a shadowing value is not the former child", count "(let n ≔ zero yield n count)"),
-        ("an explicit index argument must be the child's index", vector ++ "let manyhood:[@α:*, n:nat, v:α vec n, nat] ≔ match v { nil ^ n, k cons _ t ^ (zero manyhood t) next }"),
-        ("an index input cannot be matched by a constructor", vector ++ "let manyhood:[@α:*, n:nat, v:α vec n, nat] ≔ { zero, nil ^ zero, _, k cons _ t ^ (k manyhood t) next }"),
+        ("an explicit index argument must be the child's index", vector ++ "let cardinality:[@α:*, n:nat, v:α vec n, nat] ≔ match v { nil ^ n, k cons _ t ^ (zero cardinality t) next }"),
+        ("an index input cannot be matched by a constructor", vector ++ "let cardinality:[@α:*, n:nat, v:α vec n, nat] ≔ { zero, nil ^ zero, _, k cons _ t ^ (k cardinality t) next }"),
         ("a recursive lambda cannot ignore a wrong binder annotation", "let count:[nat,nat] ≔ {x:string ^ match x {zero ^ zero, n next ^ (n count) next}}"),
         ("a rebuilt matched input is not a descendant", count "(n next) count"),
         ( "an inner child is not an outer induction hypothesis",

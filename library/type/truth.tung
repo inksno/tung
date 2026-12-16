@@ -60,12 +60,12 @@ let lemma_collapse_holdeth
   }
 
 ## a path made again from `≍` alone, so that it is the same for every path
-## between the two values, as `lemma_collapse_singal` showeth.
+## between the two values, as `lemma_collapse_constant` showeth.
 let lemma_collapse
   : [@α: *, @: α ≍_to_=, a: α, b: α, α path_constant a b, α path_constant a b]
   ≔ {p ^ a lemma_collapse_held b (a lemma_collapse_holdeth b p)}
 
-let lemma_collapse_singal
+let lemma_collapse_constant
   : [@α: *, @: α ≍_to_=, a: α, b: α, p: α path_constant a b,
     q: α path_constant a b,
     (α path_constant a b) path_constant (a lemma_collapse b p)
@@ -78,8 +78,8 @@ let lemma_collapse_singal
 ## every path is moved to the path made again from `≍`, which forgetteth it.
 show let ≍_to_=_set: [@α: *, @: α ≍_to_=, α set] ≔ {
   a, b, p, q ^ {j ^ {i ^ {k ^ {
-    i = 0 ^ k (a lemma_collapse a (a singal)),
-    i = 1 ^ k (j (a lemma_collapse_singal b p q)),
+    i = 0 ^ k (a lemma_collapse a (a constant)),
+    i = 1 ^ k (j (a lemma_collapse_constant b p q)),
     j = 0 ^ k (a lemma_collapse (i p) (i (p meet))),
     j = 1 ^ k (a lemma_collapse (i q) (i (q meet)))
   }} compose 0 1 a}}

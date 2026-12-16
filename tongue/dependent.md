@@ -46,7 +46,7 @@ and runtime erasure is separate.
 - evaluation is glued. a transparent global applied to arguments stayeth
   folded and unfoldeth only when forced. public results are forced at the
   head, except an application's argument, which only instantiateth the
-  codomain and stayeth folded, so checking `t manyhood` computeth no closed
+  codomain and stayeth folded, so checking `t cardinality` computeth no closed
   `t`. folding changeth no equality. motives, inferred codomains, hole
   telescopes, stored annotations, lambda domains, the domains of a match's
   methods and reverted inputs, a case function's input domains, the binders
@@ -1448,7 +1448,7 @@ induction; conversion addeth no rewrite for it and inferreth no splits.
 ## effects and host bindings
 
 [`effect_loop.tung`](../byspel/effect_loop.tung) showeth host bindings, bounded
-repetition, and an effect loop; [`host_tales.tung`](../byspel/host_tales.tung)
+repetition, and an effect loop; [`host_numbers.tung`](../byspel/host_numbers.tung)
 bindeth pure operations and [`host_effects.tung`](../byspel/host_effects.tung)
 useth files, tasks, and strings.
 

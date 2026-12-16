@@ -23,17 +23,17 @@ show let kernel: [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], a: α, *]
   ≔ (a f) = zero
 
 ## a homomorphism sendeth `zero` to `zero`: `(zero f) + (zero f) = zero f`,
-## and outstriking one `zero f` leaveth `zero`.
+## and cancelling one `zero f` leaveth `zero`.
 show let zero_f
   : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic,
     ((zero @α) f) = zero]
-  ≔ ((zero @α) f) strike_+ ((zero @α) f) zero >{transit,
+  ≔ ((zero @α) f) cancel_+ ((zero @α) f) zero >{transit,
     ((zero @α) hom.+_f zero) symmetry,
     f leibnitz ((zero @α) +_zero),
     (((zero @α) f) +_zero) symmetry
   }
 
-## a homomorphism sendeth a flipping to the flipping.
+## a homomorphism sendeth a negation to the negation.
 show let -_f
   : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
     ((a -) f) = ((a f) -)]
@@ -44,7 +44,7 @@ show let -_f
   }
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
-## flipping, and taketh in every product with a factor in it.
+## negation, and taketh in every product with a factor in it.
 show let kernel_ideal
   : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic,
     (f kernel) ideal]
@@ -86,8 +86,8 @@ show let kernel_fibre
       ((a -) hom.+_f b) symmetry,
       in_kernel
     }
-    let flipped: (((a f) -) = ((b f) -)) ≔ (b f) -_alone ((a f) -) undone
-    yield >{transit, ((a f) -_-) symmetry, (_ -) leibnitz flipped, (b f) -_-}
+    let negated: (((a f) -) = ((b f) -)) ≔ (b f) -_alone ((a f) -) undone
+    yield >{transit, ((a f) -_-) symmetry, (_ -) leibnitz negated, (b f) -_-}
   )
 
 ## `a` and `b` lie in one coset of the kernel.

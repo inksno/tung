@@ -16,7 +16,7 @@ show class group_·: [α: *, @: α monoid_·, *] {
 ## `a /· b` inverteth `a`, then multiplieth by `b`.
 show let /·: [@α: *, @: α group_·, a: α, b: α, α] ≔ (a /) · b
 
-show let /·_strike: [@α: *, @: α group_·, a: α, (a /· a) = one] ≔ a /_·
+show let /·_cancel: [@α: *, @: α group_·, a: α, (a /· a) = one] ≔ a /_·
 
 ## a value that leaveth every value alone is `one`.
 show let one_alone
@@ -35,7 +35,7 @@ show let /_alone
   }
 
 ## the same products with one left factor have the same right factors.
-show let ·_strike
+show let ·_cancel
   : [@α: *, @: α group_·, a: α, b: α, c: α, equal: (a · b) = (a · c), b = c]
   ≔ >{transit,
     (b one_·) symmetry,
@@ -48,7 +48,7 @@ show let ·_strike
   }
 
 ## the same products with one right factor have the same left factors.
-show let strike_·
+show let cancel_·
   : [@α: *, @: α group_·, a: α, b: α, c: α, equal: (b · a) = (c · a), b = c]
   ≔ >{transit,
     (b ·_one) symmetry,

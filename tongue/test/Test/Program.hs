@@ -54,7 +54,7 @@ integerTerms = binary ++ nested
 
 languagePrograms :: [(String, String, String)]
 languagePrograms =
-  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@α: *, x: α, α] ≔ x let choose:[@α:*, @β:*, x:α, _:β, α] ≔ x let hath_+: [x:, y:count, count] ≔ x + y let tale:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ tale hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
+  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@α: *, x: α, α] ≔ x let choose:[@α:*, @β:*, x:α, _:β, α] ≔ x let hath_+: [x:, y:count, count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
     ("checked field access", "type pair: * { pair_of: [left: ℤ, right: ℤ, pair] } let value ≔ +1 pair_of +2 yield value.right", "eval ok: +2"),
     ("checked exhaustive match", "type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield match nay { yea ^ +1, nay ^ +2 }", "eval ok: +2"),
     ("checked ℤ match", "yield match +1 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +20"),
@@ -65,7 +65,7 @@ languagePrograms =
       """
       type nat:* { zero:nat, next:[nat,nat] }
       let +:[ℤ,ℤ,ℤ] ≔ 'add_integer' foreign
-      let tale:[nat,ℤ] ≔ { zero ^ +0, n next ^ (n tale) + +1 }
+      let number:[nat,ℤ] ≔ { zero ^ +0, n next ^ (n number) + +1 }
       let deep:[x:nat,nat] ≔ match x,x {
         zero,_ ^ zero,
         zero next,_ ^ zero next,
@@ -75,7 +75,7 @@ languagePrograms =
           (k next) next ^ (k next) local
         } yield m local) next
       }
-      yield (((((zero next) next) next) next) deep) tale
+      yield (((((zero next) next) next) next) deep) number
       """,
       "eval ok: +4"
     ),

@@ -49,8 +49,8 @@ let difference: [ℕ, ℕ, ℤ] ≔ {
   }
 }
 
-## the flipping of a natural, as an integer.
-let flip_ℕ: [ℕ, ℤ] ≔ {
+## the negation of a natural, as an integer.
+let negate_ℕ: [ℕ, ℤ] ≔ {
   0      ^ 0 nonnegative,
   k next ^ k next_negative
 }
@@ -63,14 +63,14 @@ let add: [ℤ, ℤ, ℤ] ≔ 'add_integer' foreign {
 }
 
 let subtract: [ℤ, ℤ, ℤ] ≔ 'subtract_integer' foreign {
-  a, n nonnegative   ^ a add (n flip_ℕ),
+  a, n nonnegative   ^ a add (n negate_ℕ),
   a, n next_negative ^ a add ((n next) nonnegative)
 }
 
 let multiply: [ℤ, ℤ, ℤ] ≔ 'multiply_integer' foreign {
   m nonnegative,   n nonnegative   ^ (m · n) nonnegative,
-  m nonnegative,   n next_negative ^ (m · (n next)) flip_ℕ,
-  m next_negative, n nonnegative   ^ ((m next) · n) flip_ℕ,
+  m nonnegative,   n next_negative ^ (m · (n next)) negate_ℕ,
+  m next_negative, n nonnegative   ^ ((m next) · n) negate_ℕ,
   m next_negative, n next_negative ^ ((m next) · (n next)) nonnegative
 }
 
@@ -174,7 +174,7 @@ let lemma_+_swap: [a: ℤ, b: ℤ, (a + b) = (b + a)] ≔ match a, b {
 
 let lemma_zero_·: [a: ℤ, (+0 · a) = +0] ≔ match a {
   m nonnegative   ^ nonnegative leibnitz (m zero_· @ℕ),
-  m next_negative ^ flip_ℕ leibnitz ((m next) zero_· @ℕ)
+  m next_negative ^ negate_ℕ leibnitz ((m next) zero_· @ℕ)
 }
 
 let lemma_·_zero: [a: ℤ, (a · +0) = +0] ≔ match a {
@@ -184,7 +184,7 @@ let lemma_·_zero: [a: ℤ, (a · +0) = +0] ≔ match a {
 
 let lemma_one_·: [a: ℤ, (+1 · a) = a] ≔ match a {
   m nonnegative   ^ nonnegative leibnitz (m one_·),
-  m next_negative ^ flip_ℕ leibnitz ((m next) one_·)
+  m next_negative ^ negate_ℕ leibnitz ((m next) one_·)
 }
 
 let difference_self: [a: ℕ, (a difference a) = +0] ≔ match a {
@@ -192,14 +192,14 @@ let difference_self: [a: ℕ, (a difference a) = +0] ≔ match a {
   a′ next ^ a′ difference_self
 }
 
-## flipping turneth the sign. it computeth natively on literals; the model
+## negation turneth the sign. it computeth natively on literals; the model
 ## below is what proofs unfold.
-let flip: [ℤ, ℤ] ≔ 'flip_integer' foreign {
-  n nonnegative   ^ n flip_ℕ,
+let negate: [ℤ, ℤ] ≔ 'negate_integer' foreign {
+  n nonnegative   ^ n negate_ℕ,
   n next_negative ^ (n next) nonnegative
 }
 
-let lemma_+_flip: [a: ℤ, (a add (a flip)) = +0] ≔ match a {
+let lemma_+_negate: [a: ℤ, (a add (a negate)) = +0] ≔ match a {
   0 nonnegative        ^ reflect,
   (m next) nonnegative ^ (m next) difference_self,
   n next_negative      ^ (n next) difference_self
@@ -304,14 +304,14 @@ let trade_outer
   ≔ (reflect lemma_ℕ_+_both (c lemma_ℕ_+_swap d)) transit (a trade b d c)
 
 ## adding the same natural to both sides keepeth a difference.
-let difference_strike
+let difference_cancel
   : [a: ℕ, b: ℕ, c: ℕ, ((a + c) difference (b + c)) = (a difference b)]
   ≔ match c {
     0       ^ reflect,
-    c′ next ^ a difference_strike b c′
+    c′ next ^ a difference_cancel b c′
   }
 
-let flip_difference: [a: ℕ, (a flip_ℕ) = (0 difference a)] ≔ match a {
+let negate_difference: [a: ℕ, (a negate_ℕ) = (0 difference a)] ≔ match a {
   0      ^ reflect,
   _ next ^ reflect
 }
@@ -322,12 +322,12 @@ let lemma_·_nonnegative
   ≔ match b, a {
     0,       _ ^ (((a · c) difference _) leibnitz (c lemma_ℕ_zero_·)) symmetry,
     b′ next, 0 ^
-      (((b′ next) · c) flip_difference) transit
+      (((b′ next) · c) negate_difference) transit
         (((_ difference ((b′ next) · c)) leibnitz (c lemma_ℕ_zero_·)) symmetry),
     b′ next, a′ next ^
       (a′ lemma_·_nonnegative b′ c) transit
         (((a′ next_· c) difference_both (b′ next_· c)) transit
-          ((a′ · c) difference_strike (b′ · c) c) $ symmetry)
+          ((a′ · c) difference_cancel (b′ · c) c) $ symmetry)
   }
 
 let lemma_·_negative
@@ -336,7 +336,7 @@ let lemma_·_negative
       ((b · (c next)) difference (a · (c next)))]
   ≔ match b, a {
     0, _ ^
-      ((a · (c next)) flip_difference) transit
+      ((a · (c next)) negate_difference) transit
         (((_ difference (a · (c next))) leibnitz ((c next) lemma_ℕ_zero_·))
           symmetry),
     b′ next, 0 ^
@@ -345,7 +345,7 @@ let lemma_·_negative
     b′ next, a′ next ^
       (a′ lemma_·_negative b′ c) transit
         (((b′ next_· (c next)) difference_both (a′ next_· (c next))) transit
-          ((b′ · (c next)) difference_strike (a′ · (c next)) (c next))
+          ((b′ · (c next)) difference_cancel (a′ · (c next)) (c next))
           $ symmetry)
   }
 
@@ -364,7 +364,7 @@ let lemma_·_differences
           ((b · (d′ next)) lemma_ℕ_zero_+)) symmetry),
     d′ next, c′ next ^ >{transit,
       a lemma_·_differences b c′ d′,
-      (((a · c′) + (b · d′)) difference_strike ((a · d′) + (b · c′)) (a + b))
+      (((a · c′) + (b · d′)) difference_cancel ((a · d′) + (b · c′)) (a + b))
         symmetry,
       (((a · c′) trade a (b · d′) b) difference_both
         ((a · d′) trade a (b · c′) b)) symmetry
@@ -538,12 +538,12 @@ bizen: ℤ order_total {
 }
 
 ## the sign cases of euclidean division, from the natural quotient `q` and
-## leftover `r` of the dividend tale's size by the divisor's size `e next`. a
+## leftover `r` of the dividend number's size by the divisor's size `e next`. a
 ## dividend `m next_negative`, which is `-(m + 1)`, turneth its leftover
 ## around to `e ∸ r`, so the leftover is never negative.
 let over_over: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q nonnegative) ⸴ (r nonnegative)
 
-let over_under: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q flip_ℕ) ⸴ (r nonnegative)
+let over_under: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q negate_ℕ) ⸴ (r nonnegative)
 
 let under_over: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ]
   ≔ (q next_negative) ⸴ ((e ∸ r) nonnegative)
@@ -770,7 +770,7 @@ bizen: ℤ monoid_· {
 
   let ·_one: [a:] ≔ match a {
     m nonnegative   ^ nonnegative leibnitz (m ·_one),
-    m next_negative ^ flip_ℕ leibnitz ((m next) ·_one)
+    m next_negative ^ negate_ℕ leibnitz ((m next) ·_one)
   }
 }
 
@@ -787,18 +787,18 @@ bizen: ℤ semiring {
 }
 
 bizen: ℤ hath_- {
-  let - ≔ flip
+  let - ≔ negate
 
   let -+: [b:, a:] ≔ a subtract b
 }
 
 bizen: ℤ ring {
-  let +_- ≔ lemma_+_flip
+  let +_- ≔ lemma_+_negate
 
-  let -_+: [a:] ≔ ((a flip) +_swap a) transit (a lemma_+_flip)
+  let -_+: [a:] ≔ ((a negate) +_swap a) transit (a lemma_+_negate)
 
   let -+_+: [b:, a:] ≔ match b {
-    m nonnegative   ^ a lemma_+_swap (m flip_ℕ),
+    m nonnegative   ^ a lemma_+_swap (m negate_ℕ),
     m next_negative ^ a lemma_+_swap ((m next) nonnegative)
   }
 }

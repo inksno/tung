@@ -1,0 +1,33 @@
+bring class/algebra/total/field.tung
+bring class/algebra/total/group_add.tung
+bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_zero.tung
+bring class/algebra/total/module.tung
+bring class/algebra/total/ring.tung
+bring class/order/hath_at_most.tung
+bring class/order/order_total.tung
+bring is.tung
+bring type/two.tung
+
+## an inner product space: a module `μ` over a totally ordered field `ρ`
+## with an `inner` product of two values into `ρ`. the product is the same
+## both ways, linear in its former value, and so in its latter too, and a
+## value's product with itself is never below `zero` and is `zero` only for
+## `zero`. the laws are the real ones; a complex inner product, which
+## conjugateth when the values swap, needeth a field with conjugation.
+show class hath_inner: [ρ: * out, μ: *, @: ρ field, @: ρ order_total,
+  @: μ group_+, @: ρ module μ, *] {
+    let inner: [μ, μ, ρ]
+
+    let inner_swap: [a: μ, b: μ, (a inner b) = (b inner a)]
+
+    let +_inner: [a: μ, b: μ, c: μ,
+      ((a + b) inner c) = ((a inner c) + (b inner c))]
+
+    let ∘_inner: [r: ρ, a: μ, b: μ, ((r ∘ a) inner b) = (r · (a inner b))]
+
+    let inner_nonnegative: [a: μ, (zero ≤ (a inner a)) = yea]
+
+    let inner_zero: [a: μ, at_zero: (a inner a) = zero, a = zero]
+  }

@@ -9,7 +9,7 @@ bring class/algebra/total/semiring.tung
 bring is.tung
 bring type/two.tung
 
-## a semiring with flipping. `ring` reacheth `+` only through `semiring`;
+## a semiring with negation. `ring` reacheth `+` only through `semiring`;
 ## the bizen below maketh every ring a `group_+` through that same addition,
 ## so laws about a ring and its additive group share one dictionary.
 show class ring: [α: *, @: α semiring, @: α hath_-, *] {
@@ -54,7 +54,7 @@ bizen: 𝟚 ring {
   let -+_+: [_:, _:] ≔ reflect
 }
 
-## a flipped left factor flippeth the product.
+## a negated left factor negateth the product.
 show let -_·: [@α: *, @: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
   ≔ (a · b) group_add~-_alone ((a -) · b) >{transit,
     ((a -) +_· a b) symmetry,
@@ -62,7 +62,7 @@ show let -_·: [@α: *, @: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
     b zero_·
   }
 
-## a flipped right factor flippeth the product.
+## a negated right factor negateth the product.
 show let ·_-: [@α: *, @: α ring, a: α, b: α, (a · (b -)) = ((a · b) -)]
   ≔ (a · b) group_add~-_alone (a · (b -)) >{transit,
     (a ·_+ (b -) b) symmetry,
@@ -70,10 +70,10 @@ show let ·_-: [@α: *, @: α ring, a: α, b: α, (a · (b -)) = ((a · b) -)]
     a ·_zero
   }
 
-## two flippings in a product strike each other.
+## two negations in a product cancel each other.
 show let -_·_-: [@α: *, @: α ring, a: α, b: α, ((a -) · (b -)) = (a · b)]
   ≔ >{transit, (a -) ·_- b, - leibnitz (a -_· b), (a · b) group_add~-_-}
 
-## the flipped unit flippeth.
+## the negated unit negateth.
 show let one_-_·: [@α: *, @: α ring, a: α, ((one -) · a) = (a -)]
   ≔ (one -_· a) transit (- leibnitz (a one_·))

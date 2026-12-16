@@ -109,7 +109,7 @@ tests =
     reject "uniform parameters cannot change in constructor results" $ do
       environment <- naturalEnvironment
       defineInductive environment vectorDeclaration {inductiveUniverses = 0, inductiveType = Pi Implicit (sort 0) (Pi Explicit natural (sort 0)), inductiveConstructors = [(symbol "vector_empty", Pi Implicit (sort 0) (apply Explicit (Apply Implicit (global "vector" []) natural) [zero]))]},
-    reject "recursive family arguments cannot inhold that family" $ do
+    reject "recursive family arguments cannot contain that family" $ do
       environment <- naturalEnvironment
       let family argument = Apply Explicit (global "nested" []) argument
           declaration = InductiveDeclaration (symbol "nested") (symbol "nested_induction") 0 0 [] (Pi Explicit (sort 0) (sort 0)) [(symbol "nested_make", Pi Explicit (family (family natural)) (family natural))]

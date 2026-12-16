@@ -1,9 +1,9 @@
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/functor.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_inhold.tung
-bring class/hath_manyhood.tung
 bring class/hath_to_string.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_total.tung
@@ -88,7 +88,7 @@ show let put
           ((entry… keys_sorted) holdeth_to proof))))
 
 ## a bag holding `a` once.
-show let onesome: [@α: *, @: α order_total, a: α, α bag] ≔ empty put a
+show let singleton: [@α: *, @: α order_total, a: α, α bag] ≔ empty put a
 
 ## the bag of a list's values, each as often as the list holdeth it.
 show let from_list: [@α: *, @: α order_total, α list, α bag] ≔ {
@@ -120,8 +120,8 @@ let total: [@α: *, (α ∧ ℕ) list, ℕ] ≔ {
 }
 
 ## how many values the bag holdeth, counting each as often as it is held.
-bizen: [@α: *, @: α order_total, (α bag) hath_manyhood] {
-  let manyhood: [entry… counted _:] ≔ entry… total
+bizen: [@α: *, @: α order_total, (α bag) hath_cardinality] {
+  let cardinality: [entry… counted _:] ≔ entry… total
 }
 
 let same_entries: [@α: *, @: α order_total, (α ∧ ℕ) list, (α ∧ ℕ) list, 𝟚] ≔ {

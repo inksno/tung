@@ -19,7 +19,7 @@ show let power: [@α: *, @: α monoid_·, a: α, n: ℕ, α] ≔ match n {
   m next ^ (a power m) · a
 }
 
-## `n !` multiplieth the tales from `1` up to `n`.
+## `n !` multiplieth the numbers from `1` up to `n`.
 show let !: [n: ℕ, ℕ] ≔ match n {
   0      ^ 1,
   m next ^ (m !) · (m next)
@@ -69,7 +69,7 @@ let lemma_∸_next
     m′ next, j′ next ^ m′ lemma_∸_next j′ below
   }
 
-## a tale whose next is not at most `b` is at least `b`.
+## a number whose next is not at most `b` is at least `b`.
 let lemma_≤_nay: [a: ℕ, b: ℕ, above: ((a next) ≤ b) = nay, (b ≤ a) = yea]
   ≔ match a, b {
     _,       0       ^ reflect,

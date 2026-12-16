@@ -7,7 +7,7 @@ bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/functor/monad.tung
-bring class/hath_manyhood.tung
+bring class/hath_cardinality.tung
 bring is.tung
 bring type/and.tung
 bring type/list.tung
@@ -185,72 +185,74 @@ show let map_replicate
     m next ^ ((a f) ‥) leibnitz (a map_replicate m f)
   }
 
-## counting from a tale's next endeth one higher.
-let lemma_manyhood_next
+## counting from a number's next endeth one higher.
+let lemma_cardinality_next
   : [@α: *, a…: α list, m: ℕ,
     (a… gather₁ (m next) {k, _ ^ k + 1}) = ((a… gather₁ m {k, _ ^ k + 1}) next)]
   ≔ match a… {
     empty        ^ reflect,
-    _ ‥ leftover ^ leftover lemma_manyhood_next (m + 1)
+    _ ‥ leftover ^ leftover lemma_cardinality_next (m + 1)
   }
 
-## a list with one more member hath one more in manyhood.
-show let ‥_manyhood
-  : [@α: *, a: α, a…: α list, ((a ‥ a…) manyhood) = ((a… manyhood) next)]
-  ≔ a… lemma_manyhood_next 0
+## a list with one more member hath one more in cardinality.
+show let ‥_cardinality
+  : [@α: *, a: α, a…: α list, ((a ‥ a…) cardinality) = ((a… cardinality) next)]
+  ≔ a… lemma_cardinality_next 0
 
-## a tail is under its list in manyhood, for wellfounded recursion by
-## `manyhood`.
-show let ‥_manyhood_under
-  : [@α: *, a: α, a…: α list, (a… manyhood) under ((a ‥ a…) manyhood)]
-  ≔ ((a ‥_manyhood a…) symmetry) rewrite ((a… manyhood) under_next)
+## a tail is under its list in cardinality, for wellfounded recursion by
+## `cardinality`.
+show let ‥_cardinality_under
+  : [@α: *, a: α, a…: α list, (a… cardinality) under ((a ‥ a…) cardinality)]
+  ≔ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) under_next)
 
-## mapping keepeth a list's manyhood.
-show let map_manyhood
-  : [@α: *, @β: *, a…: α list, f: [α, β], ((a… map f) manyhood) = (a… manyhood)]
+## mapping keepeth a list's cardinality.
+show let map_cardinality
+  : [@α: *, @β: *, a…: α list, f: [α, β],
+    ((a… map f) cardinality) = (a… cardinality)]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
-      (a f) ‥_manyhood (leftover map f),
-      next leibnitz (leftover map_manyhood f),
-      (a ‥_manyhood leftover) symmetry
+      (a f) ‥_cardinality (leftover map f),
+      next leibnitz (leftover map_cardinality f),
+      (a ‥_cardinality leftover) symmetry
     }
   }
 
-## the manyhood of an appended list is the sum of the manyhoods.
-show let manyhood_·
+## the cardinality of an appended list is the sum of the cardinalities.
+show let cardinality_·
   : [@α: *, a…: α list, b…: α list,
-    ((a… · b…) manyhood) = ((a… manyhood) + (b… manyhood))]
+    ((a… · b…) cardinality) = ((a… cardinality) + (b… cardinality))]
   ≔ match a… {
-    empty        ^ ((b… manyhood) zero_+) symmetry,
+    empty        ^ ((b… cardinality) zero_+) symmetry,
     a ‥ leftover ^ >{transit,
-      a ‥_manyhood (leftover · b…),
-      next leibnitz (leftover manyhood_· b…),
-      ((leftover manyhood) next_+ (b… manyhood)) symmetry,
-      (_ + (b… manyhood)) leibnitz ((a ‥_manyhood leftover) symmetry)
+      a ‥_cardinality (leftover · b…),
+      next leibnitz (leftover cardinality_· b…),
+      ((leftover cardinality) next_+ (b… cardinality)) symmetry,
+      (_ + (b… cardinality)) leibnitz ((a ‥_cardinality leftover) symmetry)
     }
   }
 
-## reversing keepeth a list's manyhood.
-show let reverse_manyhood
-  : [@α: *, a…: α list, ((a… reverse) manyhood) = (a… manyhood)]
+## reversing keepeth a list's cardinality.
+show let reverse_cardinality
+  : [@α: *, a…: α list, ((a… reverse) cardinality) = (a… cardinality)]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
-      manyhood leibnitz ((a ‥ empty) reverse_· leftover),
-      (leftover reverse) manyhood_· (a ‥ empty),
-      (_ + 1) leibnitz (leftover reverse_manyhood),
-      (a ‥_manyhood leftover) symmetry
+      cardinality leibnitz ((a ‥ empty) reverse_· leftover),
+      (leftover reverse) cardinality_· (a ‥ empty),
+      (_ + 1) leibnitz (leftover reverse_cardinality),
+      (a ‥_cardinality leftover) symmetry
     }
   }
 
-## repeating a value count times giveth a list of that manyhood.
-show let replicate_manyhood: [@α: *, a: α, m: ℕ, ((a replicate m) manyhood) = m]
+## repeating a value count times giveth a list of that cardinality.
+show let replicate_cardinality
+  : [@α: *, a: α, m: ℕ, ((a replicate m) cardinality) = m]
   ≔ match m {
     0       ^ reflect,
     m′ next ^
-      (a ‥_manyhood (a replicate m′)) transit
-        (next leibnitz (a replicate_manyhood m′))
+      (a ‥_cardinality (a replicate m′)) transit
+        (next leibnitz (a replicate_cardinality m′))
   }
 
 ## the first count members, appended to the rest, give the list back.
@@ -282,15 +284,16 @@ show let map_flat
       (a map_· (a…′ flat) f) transit (((a map f) · _) leibnitz (a…′ map_flat f))
   }
 
-## dropping count members leaveth the manyhood less that count.
-show let drop_manyhood
-  : [@α: *, a…: α list, m: ℕ, ((a… drop m) manyhood) = ((a… manyhood) ∸ m)]
+## dropping count members leaveth the cardinality less that count.
+show let drop_cardinality
+  : [@α: *, a…: α list, m: ℕ,
+    ((a… drop m) cardinality) = ((a… cardinality) ∸ m)]
   ≔ match a…, m {
     _,       0       ^ reflect,
     empty,   _ next  ^ reflect,
     a ‥ a…′, m′ next ^
-      (a…′ drop_manyhood m′) transit
-        ((_ ∸ (m′ next)) leibnitz ((a ‥_manyhood a…′) symmetry))
+      (a…′ drop_cardinality m′) transit
+        ((_ ∸ (m′ next)) leibnitz ((a ‥_cardinality a…′) symmetry))
   }
 
 ## a repeated value may be appended at either end.

@@ -8,8 +8,8 @@ show let ▶: [@α: *, @β: *, a: α, f: [α, β], β] ≔ a f
 
 show let ◀: [@α: *, @β: *, f: [α, β], a: α, β] ≔ a f
 
-show let singal: [@α: *, @β: *, a: α, _: β, α] ≔ a
+show let constant: [@α: *, @β: *, a: α, _: β, α] ≔ a
 
 show let flip: [@α: *, @β: *, @γ: *, f: [α, β, γ], b: β, a: α, γ] ≔ a f b
 
-show let twofold: [@α: *, @β: *, a: α, f: [α, α, β], β] ≔ a f a
+show let double: [@α: *, @β: *, a: α, f: [α, α, β], β] ≔ a f a
