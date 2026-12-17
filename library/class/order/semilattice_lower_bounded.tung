@@ -5,20 +5,20 @@ bring type/three.tung
 bring type/two.tung
 
 ## an infimum semilattice with a greatest value.
-show class semilattice_bounded_upper: [α: *, @: α semilattice_lower, *] {
+show class semilattice_lower_bounded: [α: *, @: α semilattice_lower, *] {
   let ⊤: α
 
   let ⊤_⋏: [a: α, (⊤ ⋏ a) = a]
 }
 
-bizen: [@β: *, @: β semilattice_bounded_upper, @α: *,
-  (α → β) semilattice_bounded_upper] {
+bizen: [@β: *, @: β semilattice_lower_bounded, @α: *,
+  (α → β) semilattice_lower_bounded] {
     let ⊤: [_:] ≔ ⊤
 
     let ⊤_⋏: [f:] ≔ {a ^ (a f) ⊤_⋏} extend
   }
 
-bizen: 𝟚 semilattice_bounded_upper {
+bizen: 𝟚 semilattice_lower_bounded {
   let ⊤ ≔ yea
 
   let ⊤_⋏ ≔ {
@@ -27,7 +27,7 @@ bizen: 𝟚 semilattice_bounded_upper {
   }
 }
 
-bizen: 𝟛 semilattice_bounded_upper {
+bizen: 𝟛 semilattice_lower_bounded {
   let ⊤ ≔ aft
 
   let ⊤_⋏ ≔ {

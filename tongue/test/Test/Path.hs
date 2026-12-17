@@ -292,7 +292,7 @@ glueTests library =
           type bool: * { yea: bool, nay: bool }
           let not: [bool, bool] ≔ {yea ^ nay, nay ^ yea}
           let twice: [b: bool, {_ ^ bool} path ((b not) not) b] ≔ match b {yea ^ {_ ^ yea}, nay ^ {_ ^ nay}}
-          let flip: bool ≃ bool ≔ not inverse_to_≃ not twice twice
+          let flip: bool ≃ bool ≔ not invert_to_≃ not twice twice
           let there: {_ ^ bool ≃ bool} path ((flip ≃_to_path) path_to_≃) flip ≔ flip ≃_to_path_to_≃
           let back: [p: {_ ^ *} path bool bool, {_ ^ {_ ^ *} path bool bool} path ((p path_to_≃) ≃_to_path) p] ≔ p path_to_≃_to_path
           let moved: {_ ^ bool} path (yea (flip forth)) nay ≔ {_ ^ nay}
@@ -309,7 +309,7 @@ glueTests library =
           bring type/equivalent.tung
           type bool: * { yea: bool, nay: bool }
           let not: [bool, bool] ≔ {yea ^ nay, nay ^ yea}
-          let wrong: bool ≃ bool ≔ not inverse_to_≃ not {b ^ {_ ^ b}} {b ^ {_ ^ b}}
+          let wrong: bool ≃ bool ≔ not invert_to_≃ not {b ^ {_ ^ b}} {b ^ {_ ^ b}}
           """
       ),
     accepts
@@ -373,7 +373,7 @@ glueTests library =
             "type bool: * { yea: bool, nay: bool }",
             "let not: [bool, bool] ≔ {yea ^ nay, nay ^ yea}",
             "let twice: [b: bool, {_ ^ bool} path ((b not) not) b] ≔ match b {yea ^ {_ ^ yea}, nay ^ {_ ^ nay}}",
-            "let flip: bool ≃ bool ≔ not inverse_to_≃ not twice twice",
+            "let flip: bool ≃ bool ≔ not invert_to_≃ not twice twice",
             "yield yea (((flip (univalence forth)) (univalence back)) forth)"
           ]
       ),

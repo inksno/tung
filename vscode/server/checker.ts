@@ -1,4 +1,5 @@
-// persistent bridge to the authoritative haskell checker; responses carry request versions.
+// persistent bridge to the authoritative haskell checker; responses carry
+// request versions. `Tung.Editor`'s header owneth the session protocol.
 import * as childProcess from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";

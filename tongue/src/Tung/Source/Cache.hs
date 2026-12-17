@@ -1,8 +1,39 @@
 {-# OPTIONS_GHC -Wno-orphans #-}
 
--- | checked module interfaces on disk. a key hasheth a module's source, the
--- keys of its imports, and the compiler build, so an interface is reused only
--- when nothing it was checked from hath changed.
+-- | checked module interfaces on disk, in `.tung/cache` beside the nearest
+-- `tung.yaml`, or beside the file without one.
+--
+-- a module's key hasheth its source text, path, imports' keys, and the running
+-- compiler's path and modification time, so an edited module, every module
+-- reaching it, and a rebuilt compiler all miss. a module whose imports are
+-- missing or unparsed hath no key.
+--
+-- an interface holdeth only the module's own definitions, exports, resolved
+-- checking references, and written level names, which display alone useth.
+-- loading interneth identities across decoded interfaces and primitives, then
+-- rebuildeth each environment from its imports' interfaces, sharing them. the
+-- format still storeth module and name: sharing is an optimisation, never the
+-- meaning of equality.
+--
+-- terms, levels, and plicities have written binary encodings with one tag byte
+-- per constructor; other types derive theirs generically. generic decoding
+-- walketh a tree of constructors for every node, which took most of a cached
+-- load. a change to an encoding bumpeth `interfaceVersion`.
+--
+-- an unreadable interface is ignored, and a failed write leaveth the cache
+-- unchanged. an interface without checking references is rejected; reference
+-- keys must belong to the module and every referenced symbol must exist in the
+-- rebuilt environment. loading trusteth checked output and doth not rerun the
+-- kernel.
+--
+-- beside the interfaces, `recordUniverses` keepeth each imported module's
+-- shown names with their universe parameter counts and inferred constraints,
+-- one record per module path. a command-line check compareth every reached
+-- import with its record and printeth a `note:` on standard error for each
+-- shown name present in both whose parameters or constraints changed, since
+-- importers were checked against them and no source spelleth them. it then
+-- recordeth the new ones, so the note appeareth once. the editor neither
+-- compareth nor recordeth, and the byspel runner ignoreth `note:` lines.
 module Tung.Source.Cache
   ( cacheKeys,
     compilerBuild,

@@ -1,6 +1,14 @@
--- | assumption auditing over checked declarations. imports and cached
--- interfaces carry the core graph and resolved checking references, so no
--- source-level name search is needed.
+-- | assumption auditing over checked declarations. imports and cached interfaces
+-- carry the core graph and resolved checking references, so no source-level
+-- name search is needed.
+--
+-- `Unify` collecteth the references, `Elaborate` returneth them with each
+-- checked result, `Declaration` attacheth them to inserted symbols, and
+-- `Module` and `Cache` preserve them across imports. `auditProof` traverseth
+-- them beside checked types and bodies; `verifyProof` applieth the axiom
+-- policy and, when strict, refuseth `sorry`. `Tung.Diagnostic.proofReport`
+-- rendereth one report for `--name` and the editor, whose `proof` command is
+-- always strict. auditing addeth no kernel typing or conversion rule.
 module Tung.Source.Proof
   ( DependencyKind (..),
     ProofDependency (..),

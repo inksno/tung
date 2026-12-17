@@ -41,7 +41,7 @@ show let choose_zero: [n: ℕ, (n choose 0) = 1] ≔ match n {
 }
 
 ## there is no way to choose more things than there are.
-show let choose_above: [n: ℕ, k: ℕ, above: n under k, (n choose k) = 0]
+show let choose_above: [n: ℕ, k: ℕ, above: n below k, (n choose k) = 0]
   ≔ match n, k {
     _,      0      ^ match above {},
     0,      _ next ^ reflect,
@@ -49,7 +49,7 @@ show let choose_above: [n: ℕ, k: ℕ, above: n under k, (n choose k) = 0]
       ((_ + (m choose (j next))) leibnitz (m choose_above j above)) transit
         ((0 + _) leibnitz
           (m choose_above (j next)
-            (m under_transit j (j next) above (j under_next))))
+            (m below_transit j (j next) above (j below_next))))
   }
 
 ## there is one way to choose every thing.
@@ -57,12 +57,12 @@ show let choose_self: [n: ℕ, (n choose n) = 1] ≔ match n {
   0      ^ reflect,
   m next ^
     ((_ + (m choose (m next))) leibnitz (m choose_self)) transit
-      ((1 + _) leibnitz (m choose_above (m next) (m under_next)))
+      ((1 + _) leibnitz (m choose_above (m next) (m below_next)))
 }
 
 ## taking away a smaller `j` leaveth one more than taking away `j next`.
 let lemma_∸_next
-  : [m: ℕ, j: ℕ, below: j under m, (m ∸ j) = ((m ∸ (j next)) next)]
+  : [m: ℕ, j: ℕ, below: j below m, (m ∸ j) = ((m ∸ (j next)) next)]
   ≔ match m, j {
     0,       _       ^ match below {},
     _ next,  0       ^ reflect,
@@ -80,15 +80,19 @@ let lemma_≤_nay: [a: ℕ, b: ℕ, above: ((a next) ≤ b) = nay, (b ≤ a) = y
 ## the last two of three factors may swap places.
 let lemma_·_turn: [a: ℕ, b: ℕ, c: ℕ, ((a · b) · c) = ((a · c) · b)] ≔ >{transit,
   (a ·_· b c) symmetry,
-  (a · _) leibnitz (b ·_swap c),
+  (a · _) leibnitz (b ·_commute c),
   a ·_· c b
 }
 
 ## the first two of three summands may swap places.
 let lemma_+_inner: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = (b + (a + c))]
-  ≔ >{transit, a +_+ b c, (_ + c) leibnitz (a +_swap b), (b +_+ a c) symmetry}
+  ≔ >{transit,
+    a +_+ b c,
+    (_ + c) leibnitz (a +_commute b),
+    (b +_+ a c) symmetry
+  }
 
-## where `n choose (j next)` is not zero, `j` is under `n`, so
+## where `n choose (j next)` is not zero, `j` is below `n`, so
 ## `b power (n ∸ j)` hath one more `b` than `b power (n ∸ (j next))`.
 let lemma_choose_power
   : [n: ℕ, j: ℕ, r: ℕ, b: ℕ,
@@ -153,7 +157,7 @@ show let binomial
       let last: ((m next) with_b) = 0 ≔ >{transit,
         (_ · b) leibnitz
           ((_ · ((a power (m next)) · (b power (m ∸ (m next))))) leibnitz
-            (m choose_above (m next) (m under_next))),
+            (m choose_above (m next) (m below_next))),
         (_ · b) leibnitz
           (((a power (m next)) · (b power (m ∸ (m next)))) zero_·),
         b zero_·

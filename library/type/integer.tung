@@ -15,7 +15,7 @@ bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
@@ -29,13 +29,21 @@ bring type/two.tung
 ## `n nonnegative` and `n next_negative`, the latter being `-(n + 1)`. each
 ## binding with a body after `foreign` computeth natively on literals and, on
 ## other inputs, unfoldeth that structural model.
-## convert a natural to an integer.
-show let to_ℤ: [ℕ, ℤ] ≔ 'natural_to_integer' foreign nonnegative
+let ℕ_to_ℤ: [ℕ, ℤ] ≔ 'natural_to_integer' foreign nonnegative
 
-## convert a nonnegative integer to a natural.
-show let to_ℕ: [ℤ, ℕ optional] ≔ 'integer_to_natural' foreign {
+## a natural as an integer: `3 to @ℤ` is `+3`.
+bizen: ℕ hath_to ℤ {
+  let convert ≔ ℕ_to_ℤ
+}
+
+let ℤ_to_ℕ: [ℤ, ℕ optional] ≔ 'integer_to_natural' foreign {
   n nonnegative   ^ n some,
   _ next_negative ^ none
+}
+
+## a nonnegative integer as a natural, and none for a negative one.
+bizen: ℤ hath_to (ℕ optional) {
+  let convert ≔ ℤ_to_ℕ
 }
 
 ## `m - n` for naturals, as an integer.
@@ -164,12 +172,12 @@ let lemma_zero_+: [a: ℤ, (+0 + a) = a] ≔ match a {
   _ next_negative ^ reflect
 }
 
-let lemma_+_swap: [a: ℤ, b: ℤ, (a + b) = (b + a)] ≔ match a, b {
-  m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m +_swap n),
+let lemma_+_commute: [a: ℤ, b: ℤ, (a + b) = (b + a)] ≔ match a, b {
+  m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m +_commute n),
   _ nonnegative,   _ next_negative ^ reflect,
   _ next_negative, _ nonnegative   ^ reflect,
   m next_negative, n next_negative ^ {o ^ (o next) next_negative} leibnitz
-    (m +_swap n)
+    (m +_commute n)
 }
 
 let lemma_zero_·: [a: ℤ, (+0 · a) = +0] ≔ match a {
@@ -254,7 +262,7 @@ let lemma_+_+_differences
 ## `ℕ` laws at their `ℕ` statements, so each use needeth no annotation.
 let lemma_ℕ_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ a +_+ b c
 
-let lemma_ℕ_+_swap: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ a +_swap b
+let lemma_ℕ_+_commute: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ a +_commute b
 
 let lemma_ℕ_zero_+: [a: ℕ, (0 + a) = a] ≔ a zero_+
 
@@ -288,7 +296,7 @@ let trade: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b 
   ≔ (
     let inner: [(b + (c + d)) = (c + (b + d))] ≔ >{transit,
       b lemma_ℕ_+_+ c d,
-      (_ + d) leibnitz (b lemma_ℕ_+_swap c),
+      (_ + d) leibnitz (b lemma_ℕ_+_commute c),
       (c lemma_ℕ_+_+ b d) symmetry
     }
     yield >{transit,
@@ -301,7 +309,7 @@ let trade: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b 
 ## (a + b) + (c + d) regroupeth as (a + d) + (b + c).
 let trade_outer
   : [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + d) + (b + c))]
-  ≔ (reflect lemma_ℕ_+_both (c lemma_ℕ_+_swap d)) transit (a trade b d c)
+  ≔ (reflect lemma_ℕ_+_both (c lemma_ℕ_+_commute d)) transit (a trade b d c)
 
 ## adding the same natural to both sides keepeth a difference.
 let difference_cancel
@@ -541,23 +549,23 @@ bizen: ℤ order_total {
 ## leftover `r` of the dividend number's size by the divisor's size `e next`. a
 ## dividend `m next_negative`, which is `-(m + 1)`, turneth its leftover
 ## around to `e ∸ r`, so the leftover is never negative.
-let over_over: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q nonnegative) ⸴ (r nonnegative)
+let above_above: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q nonnegative) ⸴ (r nonnegative)
 
-let over_under: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q negate_ℕ) ⸴ (r nonnegative)
+let above_below: [q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ] ≔ (q negate_ℕ) ⸴ (r nonnegative)
 
-let under_over: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ]
+let below_above: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ]
   ≔ (q next_negative) ⸴ ((e ∸ r) nonnegative)
 
-let under_under: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ]
+let below_below: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℤ ∧ ℤ]
   ≔ ((q next) nonnegative) ⸴ ((e ∸ r) nonnegative)
 
 ## dividing by `+0` giveth the quotient `+0` and the dividend as leftover.
 let divide_leftover: [ℤ, ℤ, ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign {
   m,               0 nonnegative        ^ +0 ⸴ m,
-  m nonnegative,   (e next) nonnegative ^ (m % (e next)) over_over,
-  m nonnegative,   e next_negative      ^ (m % (e next)) over_under,
-  m next_negative, (e next) nonnegative ^ (m % (e next)) (e under_over),
-  m next_negative, e next_negative      ^ (m % (e next)) (e under_under)
+  m nonnegative,   (e next) nonnegative ^ (m % (e next)) above_above,
+  m nonnegative,   e next_negative      ^ (m % (e next)) above_below,
+  m next_negative, (e next) nonnegative ^ (m % (e next)) (e below_above),
+  m next_negative, e next_negative      ^ (m % (e next)) (e below_below)
 }
 
 bizen: ℤ hath_% {
@@ -587,13 +595,13 @@ let lemma_grown
     c next_· (b next),
     {e ^ ((c · (b next)) + e) next} leibnitz ((b ∸_+ d below) symmetry),
     next leibnitz ((c · (b next)) +_+ (b ∸ d) d),
-    {e ^ (e + d) next} leibnitz ((c · (b next)) +_swap (b ∸ d)),
+    {e ^ (e + d) next} leibnitz ((c · (b next)) +_commute (b ∸ d)),
     next leibnitz (((b ∸ d) +_+ (c · (b next)) d) symmetry),
     {e ^ ((b ∸ d) + e) next} leibnitz rebuild
   }
 
 ## `-((q + 1) · (e + 1)) + (e ∸ r)` is `-(m + 1)`.
-let lemma_rebuilt_under
+let lemma_rebuilt_below
   : [m: ℕ, e: ℕ, q: ℕ, r: ℕ, rebuild: ((q · (e next)) + r) = m,
     below: (r ≤ e) = yea,
     (((((q next) · (e next)) nonnegative) -) + ((e ∸ r) nonnegative)) =
@@ -609,14 +617,14 @@ let lemma_rebuilt_under
     (((m next) nonnegative) -) +_zero
   }
 
-let lemma_rebuilt_over_over
+let lemma_rebuilt_above_above
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    (m nonnegative) rebuilt ((e next) nonnegative) (p over_over)]
+    (m nonnegative) rebuilt ((e next) nonnegative) (p above_above)]
   ≔ match p { q ⸴ r ^ nonnegative leibnitz (m %_rebuild e q r divided) }
 
-let lemma_rebuilt_over_under
+let lemma_rebuilt_above_below
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    (m nonnegative) rebuilt (e next_negative) (p over_under)]
+    (m nonnegative) rebuilt (e next_negative) (p above_below)]
   ≔ match p {
     q ⸴ r ^
       ((_ + (r nonnegative)) leibnitz
@@ -624,25 +632,25 @@ let lemma_rebuilt_over_under
         (nonnegative leibnitz (m %_rebuild e q r divided))
   }
 
-let lemma_rebuilt_under_over
+let lemma_rebuilt_below_above
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    (m next_negative) rebuilt ((e next) nonnegative) (p (e under_over))]
+    (m next_negative) rebuilt ((e next) nonnegative) (p (e below_above))]
   ≔ match p {
     q ⸴ r ^
       ((_ + ((e ∸ r) nonnegative)) leibnitz
         (((q next) nonnegative) -_· ((e next) nonnegative))) transit
-        (m lemma_rebuilt_under e q r (m %_rebuild e q r divided)
+        (m lemma_rebuilt_below e q r (m %_rebuild e q r divided)
           (m %_leftover e q r divided))
   }
 
-let lemma_rebuilt_under_under
+let lemma_rebuilt_below_below
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    (m next_negative) rebuilt (e next_negative) (p (e under_under))]
+    (m next_negative) rebuilt (e next_negative) (p (e below_below))]
   ≔ match p {
     q ⸴ r ^
       ((_ + ((e ∸ r) nonnegative)) leibnitz
         (((q next) nonnegative) ·_- ((e next) nonnegative))) transit
-        (m lemma_rebuilt_under e q r (m %_rebuild e q r divided)
+        (m lemma_rebuilt_below e q r (m %_rebuild e q r divided)
           (m %_leftover e q r divided))
   }
 
@@ -671,22 +679,22 @@ let lemma_nonnegative
     (p f) leftover_nonnegative]
   ≔ match p { q ⸴ r ^ q kept r }
 
-let lemma_bounded_over_over
+let lemma_bounded_above_above
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    ((e next) nonnegative) bounded (p over_over)]
+    ((e next) nonnegative) bounded (p above_above)]
   ≔ match p { q ⸴ r ^ r lemma_<_next e (m %_leftover e q r divided) }
 
-let lemma_bounded_over_under
+let lemma_bounded_above_below
   : [m: ℕ, e: ℕ, p: ℕ ∧ ℕ, divided: (m % (e next)) = p,
-    (e next_negative) bounded (p over_under)]
+    (e next_negative) bounded (p above_below)]
   ≔ match p { q ⸴ r ^ r lemma_<_turned e (m %_leftover e q r divided) }
 
-let lemma_bounded_under_over
-  : [e: ℕ, p: ℕ ∧ ℕ, ((e next) nonnegative) bounded (p (e under_over))]
+let lemma_bounded_below_above
+  : [e: ℕ, p: ℕ ∧ ℕ, ((e next) nonnegative) bounded (p (e below_above))]
   ≔ match p { _ ⸴ r ^ (e ∸ r) lemma_<_next e (e ∸_≤ r) }
 
-let lemma_bounded_under_under
-  : [e: ℕ, p: ℕ ∧ ℕ, (e next_negative) bounded (p (e under_under))]
+let lemma_bounded_below_below
+  : [e: ℕ, p: ℕ ∧ ℕ, (e next_negative) bounded (p (e below_below))]
   ≔ match p { _ ⸴ r ^ (e ∸ r) lemma_<_turned e (e ∸_≤ r) }
 
 bizen: ℤ euclidean {
@@ -695,45 +703,45 @@ bizen: ℤ euclidean {
   let %_·_+: [dividend:, divisor:] ≔ match dividend, divisor {
     m,             0 nonnegative        ^ m zero_+,
     m nonnegative, (n next) nonnegative ^
-      m lemma_rebuilt_over_over n (m % (n next)) reflect,
+      m lemma_rebuilt_above_above n (m % (n next)) reflect,
     m nonnegative, n next_negative ^
-      m lemma_rebuilt_over_under n (m % (n next)) reflect,
+      m lemma_rebuilt_above_below n (m % (n next)) reflect,
     m next_negative, (n next) nonnegative ^
-      m lemma_rebuilt_under_over n (m % (n next)) reflect,
+      m lemma_rebuilt_below_above n (m % (n next)) reflect,
     m next_negative, n next_negative ^
-      m lemma_rebuilt_under_under n (m % (n next)) reflect
+      m lemma_rebuilt_below_below n (m % (n next)) reflect
   }
 
   let %_nonnegative: [dividend:, divisor:, nonzero:]
     ≔ match dividend, divisor, nonzero {
       _,             0 nonnegative,        k ^ match reflect k {},
       m nonnegative, (n next) nonnegative, _ ^
-        over_over lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
+        above_above lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
       m nonnegative, n next_negative, _ ^
-        over_under lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
+        above_below lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
       m next_negative, (n next) nonnegative, _ ^
-        (n under_over) lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
+        (n below_above) lemma_nonnegative {_, _ ^ reflect} (m % (n next)),
       m next_negative, n next_negative, _ ^
-        (n under_under) lemma_nonnegative {_, _ ^ reflect} (m % (n next))
+        (n below_below) lemma_nonnegative {_, _ ^ reflect} (m % (n next))
     }
 
   let %_bounded: [dividend:, divisor:, nonzero:]
     ≔ match dividend, divisor, nonzero {
       _,             0 nonnegative,        k ^ match reflect k {},
       m nonnegative, (n next) nonnegative, _ ^
-        m lemma_bounded_over_over n (m % (n next)) reflect,
+        m lemma_bounded_above_above n (m % (n next)) reflect,
       m nonnegative, n next_negative, _ ^
-        m lemma_bounded_over_under n (m % (n next)) reflect,
+        m lemma_bounded_above_below n (m % (n next)) reflect,
       m next_negative, (n next) nonnegative, _ ^
-        n lemma_bounded_under_over (m % (n next)),
+        n lemma_bounded_below_above (m % (n next)),
       m next_negative, n next_negative, _ ^
-        n lemma_bounded_under_under (m % (n next))
+        n lemma_bounded_below_below (m % (n next))
     }
 }
 
 ## string for people omiteth the `+` that an integer literal requireth.
-bizen: ℤ hath_to_string {
-  let to_string ≔ integer_to_string
+bizen: ℤ hath_to string {
+  let convert ≔ integer_to_string
 }
 
 bizen: ℤ hath_+ {
@@ -775,7 +783,7 @@ bizen: ℤ monoid_· {
 }
 
 bizen: ℤ semiring {
-  let +_swap ≔ lemma_+_swap
+  let +_commute ≔ lemma_+_commute
 
   let ·_+ ≔ lemma_·_+
 
@@ -793,7 +801,7 @@ bizen: ℤ hath_- {
 bizen: ℤ ring {
   let +_- ≔ lemma_+_negate
 
-  let -_+: [a:] ≔ ((a negate) +_swap a) transit (a lemma_+_negate)
+  let -_+: [a:] ≔ ((a negate) +_commute a) transit (a lemma_+_negate)
 }
 
 ## boolean equality of integers agreeth with `=`, by sign cases.

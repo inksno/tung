@@ -1,5 +1,11 @@
--- | pattern matrices lowered to eliminators: coverage, splitting, and
--- literal rows.
+-- | pattern matrices lowered to eliminators: coverage, splitting, and literal
+-- rows.
+--
+-- `splitColumn` keepeth its preparation and its per-constructor branch in one
+-- closure, as both read the column, rows, scope, recursion, and index
+-- unification. its other steps, memo records, reverting, refining aliases,
+-- rebinding quantified inputs, and splitting index fields, are top-level
+-- functions that take only what they read.
 module Tung.Source.Pattern.Match
   ( constructorBinder,
     constructorNamed,

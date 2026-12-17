@@ -8,9 +8,9 @@ bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semiring.tung
 bring class/hath_equal.tung
-bring class/hath_from_string.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
+bring type/optional.tung
 
 ## ieee floats keep their useful operations without claiming exact semiring
 ## laws.
@@ -42,10 +42,10 @@ bizen: float hath_≤ {
   let ≤ ≔ at_most_float
 }
 
-bizen: float hath_to_string {
-  let to_string ≔ float_to_string
+bizen: float hath_to string {
+  let convert ≔ float_to_string
 }
 
-bizen: float hath_from_string {
-  let from_string ≔ string_to_float
+bizen: string hath_to (float optional) {
+  let convert ≔ string_to_float
 }

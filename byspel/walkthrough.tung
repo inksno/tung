@@ -61,7 +61,8 @@ let five: ℤ ≔ +2 + +3
 let nine: ℤ ≔ (+2 + +1) · +3
 
 # `$` passeth the outcome on to the next function: `a f $ g` is `(a f) g`.
-let shown: string ≔ +2 + +3 $ to_string
+# `to` turneth a value into the type named after `@`.
+let shown: string ≔ +2 + +3 $ to @string
 
 # `<{f, a, b, c}` foldeth from the left: `(a f b) f c`.
 # `>{f, a, b, c}` foldeth from the right: `a f (b f c)`.
@@ -89,8 +90,9 @@ let fourfold: [a: ℤ] ≔ a double $ double
 # so giving fewer inputs maketh a new function.
 let add_two: [ℤ, ℤ] ≔ +2 +
 
-# `function` writeth a whole function, with its type, as one expression.
-let add_three ≔ function a: ℤ, ℤ ^ a + +3
+# `{a: ℤ ^ …}` writeth a whole function as one expression; its inputs may
+# carry their types.
+let add_three ≔ {a: ℤ ^ a + +3}
 
 # 4. type inputs
 # `@α: *` is a type input: `*` is the type of types.
@@ -382,7 +384,7 @@ let greet: [name: string, 𝟙 effect] ≔ ('hello, ' write) then (name write_li
 
 # `bind` passeth an effect's outcome to a function that chooseth the next
 # effect.
-let roll: 𝟙 effect ≔ random bind {luck ^ luck to_string $ write_line}
+let roll: 𝟙 effect ≔ random bind {luck ^ luck to @string $ write_line}
 
 # `fast` declareth an effect that may call itself without bound. this one
 # writeth back each line it readeth until input endeth.
@@ -394,8 +396,8 @@ fast echo: 𝟙 effect ≔ read bind {
 # `>{then, …}` doth many effects in order.
 let unwrap: 𝟙 effect ≔ >{then,
   'tung' greet,
-  seven to_string $ write_line,
-  (5 factorial) to_string $ write_line
+  seven to @string $ write_line,
+  (5 factorial) to @string $ write_line
 }
 
 # 17. failure and state
@@ -409,7 +411,7 @@ let checked_eld: [n: ℕ, string fallible ℕ] ≔ match n ≤ 150 {
 let elds_report: 𝟙 effect
   ≔ (200 checked_eld $ fallible~handle {_ ^ 0 pure} $ fallible~unwrap) bind {
     why inject₀ ^ why write_line,
-    n inject₁   ^ n to_string $ write_line
+    n inject₁   ^ n to @string $ write_line
   }
 
 # `σ hade φ α` readeth and changeth a state `σ` as it runneth in `φ`; over
@@ -421,12 +423,12 @@ let counted: ℕ hade effect ℕ ≔ >{then,
 }
 
 let count_report: 𝟙 effect
-  ≔ (counted hade~unwrap 10) bind {p ^ p project₀ $ to_string $ write_line}
+  ≔ (counted hade~unwrap 10) bind {p ^ p project₀ $ to @string $ write_line}
 
 # 18. tasks
 # `fork` starteth an effect alongside; `wait` taketh its outcome as `optional`.
 let background: 𝟙 effect ≔ (seven pure) fork $ bind wait $ bind {
-  n some ^ n to_string $ write_line,
+  n some ^ n to @string $ write_line,
   none   ^ 'cancelled' write_line
 }
 

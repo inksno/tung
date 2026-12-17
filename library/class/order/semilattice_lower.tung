@@ -11,7 +11,7 @@ show class semilattice_lower: [α: *, *] {
 
   let ⋏_swallow: [a: α, (a ⋏ a) = a]
 
-  let ⋏_swap: [a: α, b: α, (a ⋏ b) = (b ⋏ a)]
+  let ⋏_commute: [a: α, b: α, (a ⋏ b) = (b ⋏ a)]
 
   let ⋏_⋏: [a: α, b: α, c: α, ((a ⋏ b) ⋏ c) = (a ⋏ (b ⋏ c))]
 }
@@ -21,7 +21,7 @@ bizen: [@β: *, @: β semilattice_lower, @α: *, (α → β) semilattice_lower] 
 
   let ⋏_swallow: [f:] ≔ {a ^ (a f) ⋏_swallow} extend
 
-  let ⋏_swap: [f:, g:] ≔ {a ^ (a f) ⋏_swap (a g)} extend
+  let ⋏_commute: [f:, g:] ≔ {a ^ (a f) ⋏_commute (a g)} extend
 
   let ⋏_⋏: [f:, g:, h:] ≔ {a ^ (a f) ⋏_⋏ (a g) (a h)} extend
 }
@@ -38,7 +38,7 @@ show let ⋏_nay
     ((a ≤ b) if a b) = b]
   ≔ (_ if a b) leibnitz k
 
-show let lemma_⋏_swap
+show let ⋏_commute_total
   : [@α: *, @: α order_total, a: α, b: α, ((a ≤ b) if a b) = ((b ≤ a) if b a)]
   ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
@@ -60,7 +60,7 @@ bizen: [@α: *, @: α order_total, α semilattice_lower] {
     nay ^ reflect
   }
 
-  let ⋏_swap ≔ lemma_⋏_swap
+  let ⋏_commute ≔ ⋏_commute_total
 
   let ⋏_⋏: [a:, b:, c:] ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ c) inspect {

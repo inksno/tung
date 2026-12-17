@@ -15,6 +15,7 @@ bring class/functor/monad.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring combinator.tung
 bring is.tung
@@ -47,10 +48,11 @@ let count_up: [ℤ, ℕ, ℤ list] ≔ {
 }
 
 ## integer range from start up to stop, excluding stop.
-show let till: [start: ℤ, stop: ℤ, ℤ list] ≔ match (start -+ stop) to_ℕ {
-  none       ^ empty,
-  count some ^ start count_up count
-}
+show let till: [start: ℤ, stop: ℤ, ℤ list] ≔ match (start -+ stop) to @(ℕ
+  optional) {
+    none       ^ empty,
+    count some ^ start count_up count
+  }
 
 ## build a one-member list.
 show let singleton: [@α: *, a: α, α list] ≔ a ‥ empty

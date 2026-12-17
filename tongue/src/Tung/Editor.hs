@@ -1,8 +1,70 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | the editor session: one persistent process that answereth json requests
--- on standard input, one per line, with one response line each. requests run
--- concurrently and may be cancelled; responses never interleave.
+-- | the editor session: one persistent process that answereth json requests on
+-- standard input, one per line, with one response line each. requests run
+-- concurrently and may be cancelled; responses never interleave. messages are
+-- utf-8 json lines, one complete message per line with embedded newlines and
+-- control characters escaped. compiler and extension must share the protocol
+-- version.
+--
+-- the session reuseth compiled imports by transitive interface key: an edited
+-- import invalidateth its dependants only. it cacheth the last root result, an
+-- import failure included, until the root text or imports change, and each
+-- manifest's module roots until its text changeth, so a pinned checkout is not
+-- verified per request. highlighting needeth no compilation.
+--
+-- - requests carry `protocol: 1`, `id`, document `version`, `command`, `name`,
+--   `source`, and `texts`, which map open files' paths to their unsaved text;
+--   a file document also carrieth `path`. the session resolveth the document's
+--   brings by the command line's rules from `path`, or from its working
+--   directory, reading `texts` before files. the client allocateth unique
+--   increasing ids.
+-- - a request with `path` also loadeth and saveth interfaces in that project's
+--   `.tung/cache`.
+-- - responses carry `protocol: 1`, the request's `id` and `version`, and a
+--   `result` whose `kind` is `check`, `type`, `proof`, `format`, `highlight`,
+--   or `error`: `check` returneth `diagnostics`, `type` `type`, `format`
+--   `source`, and infrastructure errors `message`.
+-- - `highlight` returneth one parse's `roles`, `[start, end, role,
+--   modifiers]`; `tokens`, `[start, end, kind]`; `declarations`, each `let`,
+--   `fast`, `type`, `class`, `bizen`, or `axiom` with its keyword's `start`,
+--   `end`, `headerEnd` where the body beginneth, `shown`, and its last doc
+--   comment as `doc`; `imports` with `path`, `alias`, and the path's `start`
+--   and `end`; and `scopes`, `[start, end, scopeStart, scopeEnd]` for each
+--   local binder: a slot is seen by the later slots and the body, a
+--   declaration's header by the whole declaration, a block's let by the rest
+--   of its block, and a row's pattern by its row. offsets are utf-16 and cover
+--   broken regions too.
+-- - `names` returneth `files`, the canonical file of each bring path the
+--   document reacheth; `resolved`, `[start, end, module, name, type]` for each
+--   written name checking resolved to a global, from every declaration that
+--   checketh, even beside an error; and `visible`, `[written, module, name,
+--   constructor]` for each name the module may write at top level, from its
+--   own declarations and its imports' interfaces, without checking. `module`
+--   is `<root>`, `<primitive>`, or a bring path. `type` is whether the
+--   global's type, after its inputs, is a sort. elaboration recordeth a name
+--   where it resolveth one, and speculative trials roll the record back.
+-- - `proof` taketh `name` and optional `allowedAxioms`; without it the nearest
+--   manifest decideth. it returneth `audit` (`name`, `type`, `dependencies`),
+--   `verified`, `message`, and the cli `report`. a dependency hath a nominal
+--   `symbol` (`module`, `name`), display `name`, `type`, and `kind` (`sorry`,
+--   `axiom`, or `host`, with its catalogue key in `host`). checking errors
+--   return `error`; an audit failing its policy still returneth its
+--   dependencies with `verified: false`. clients never rebuild dependency
+--   graphs from source, and the language server discardeth a result if the
+--   root version or text, or the text of any module its names reached,
+--   changeth meanwhile.
+-- - diagnostics carry `kind` (`parse`, `type`, or `goal`), optional import
+--   `path`, utf-16 `start` and `end`, and `message`; an empty array is
+--   success. goals are informational, with their context in the message, and a
+--   failed check may return its error beside recoverable root goals.
+-- - locations come from source failures; an unlocated infrastructure failure
+--   useth the start of its file, and no client parseth error prose for one.
+-- - `cancel` nameth the target id; late replies to cancelled requests are
+--   ignored, and a response line is never interrupted.
+-- - a malformed request endeth the session. a malformed reply, unsupported
+--   version, or mismatched live reply settleth every pending request as an
+--   error and endeth it; the next request starteth a fresh session.
 module Tung.Editor (editorSession) where
 
 import Control.Concurrent (MVar, ThreadId, forkIO, killThread, modifyMVar, modifyMVar_, newEmptyMVar, newMVar, putMVar, takeMVar, withMVar)

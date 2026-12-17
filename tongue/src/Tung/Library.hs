@@ -1,6 +1,17 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- manifest libraries supply ordinary module roots without compiler-owned names.
+-- manifest libraries supply ordinary module roots without compiler-owned
+-- names. this module parseth the nearest `tung.yaml` and resolveth local paths
+-- and pinned git libraries recursively, caching checkouts under
+-- `.tung/libraries/`; matching pins share one checkout and local paths stay
+-- live. a pin may select one `subdir`. `tongue/language.md` defineth manifest
+-- syntax and conflict rules.
+--
+-- the flat `bring` namespace cannot tell two revisions of a library apart, and
+-- raw hashes have no version order, so the resolver never chooseth a newer pin
+-- or overrideth an exact one, and a library name resolveth to one local path
+-- throughout the graph. the compiler buildeth without the library; ci and
+-- local development resolve `library/` through the same manifest.
 module Tung.Library
   ( resolveLibraryRoots,
     findManifest,

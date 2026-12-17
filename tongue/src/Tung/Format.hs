@@ -1,12 +1,42 @@
--- | the canonical two-space tidier for the cli and editor. it parseth the
--- source first and refuseth what doth not parse. it shorteneth each redundant
--- η-expansion, `{a ^ a f}` to `f`, droppeth redundant parentheses, and
--- flatteneth a product's last item of bare slots into it. layout
--- then followeth only the tokens, their brackets, and the comments between
--- them: whitespace in the source never changeth the output, so each concrete
--- syntax tree hath one tidy form, and tidying is idempotent. `Shorten`
--- rewriteth the tokens, this module buildeth a document from the concrete
--- tree, and `Layout` layeth it out.
+-- | the canonical two-space tidier for the cli and editor. it parseth the source
+-- first and refuseth what doth not parse, reporting the error and changing
+-- nothing. `Shorten` rewriteth the tokens, this module buildeth a document
+-- from the concrete tree, and `Layout` layeth it out. layout followeth only
+-- the tokens, their brackets, and the comments between them: whitespace in the
+-- source never changeth the output, so each concrete syntax tree hath one tidy
+-- form, and tidying is idempotent. a final check refuseth output whose tokens
+-- differ from the shortened source's. range tidying is not offered, since a
+-- canonical form keepeth no source lines.
+--
+-- - the document walketh the concrete tree: declarations and a bracket's items
+--   are the nodes the parser marked, each with its separator; an unmarked
+--   inside is one item, and a row's `;` endeth each alternative.
+-- - one blank line parteth top-level declarations, and a class's or a bizen's
+--   members; consecutive `bring`s stay together, sorted by path, and a block's
+--   lets stand on consecutive lines. no other blank line surviveth.
+-- - a comment keepeth the lexer's attachment, a leading one at its item's
+--   indentation; this is the only layout read from the source.
+-- - a bracket fitteth its line or breaketh. a broken brace or parenthesis
+--   putteth each item on its own line two columns in and closeth on its own
+--   line; a broken square bracket filleth its slots and wrappeth between them.
+--   a broken block is indented from the line it beginneth on and closeth at
+--   that line's indentation, even when that line continueth a wrapped head.
+-- - a declaration body of several items or holding declarations, and a case
+--   block of several rows, always break. declaration and `match` bodies are
+--   padded, `{ … }`; other braces are not.
+-- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `≔ body`
+--   taketh its own line two columns in, and `: annotation` stayeth beside the
+--   name unless they do not fit together. without `≔`, as a class member or an
+--   axiom, `: annotation` always stayeth beside the name and wrappeth. a body
+--   opening a brace, a declaration block, or a `match` openeth it on the `≔`
+--   line, and the binding need fit only to that opening.
+-- - a row's `^`, and a `≔` outside a declaration, keep the left side and break
+--   before the right two columns in, unless it openeth a block. other terms
+--   fill their line and continue two columns in; a `match` head and a block-
+--   opening brace stay on the line before.
+-- - no line passeth 80 characters while a break remaineth; quoted text never
+--   breaketh, and a wide `#` or `##` comment wrappeth at its last fitting
+--   space.
 module Tung.Format (formatSource) where
 
 import Control.Applicative ((<|>))

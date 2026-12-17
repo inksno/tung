@@ -11,7 +11,7 @@ show class semilattice_upper: [α: *, *] {
 
   let ⋎_swallow: [a: α, (a ⋎ a) = a]
 
-  let ⋎_swap: [a: α, b: α, (a ⋎ b) = (b ⋎ a)]
+  let ⋎_commute: [a: α, b: α, (a ⋎ b) = (b ⋎ a)]
 
   let ⋎_⋎: [a: α, b: α, c: α, ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))]
 }
@@ -21,7 +21,7 @@ bizen: [@β: *, @: β semilattice_upper, @α: *, (α → β) semilattice_upper] 
 
   let ⋎_swallow: [f:] ≔ {a ^ (a f) ⋎_swallow} extend
 
-  let ⋎_swap: [f:, g:] ≔ {a ^ (a f) ⋎_swap (a g)} extend
+  let ⋎_commute: [f:, g:] ≔ {a ^ (a f) ⋎_commute (a g)} extend
 
   let ⋎_⋎: [f:, g:, h:] ≔ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
 }
@@ -47,7 +47,7 @@ bizen: [@α: *, @: α order_total, α semilattice_upper] {
     nay ^ reflect
   }
 
-  let ⋎_swap: [a:, b:] ≔ (a ≤ b) inspect {
+  let ⋎_commute: [a:, b:] ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
       yea, k₁ ^ (a ≤_= b k₀ k₁) symmetry,
       nay, _  ^ reflect

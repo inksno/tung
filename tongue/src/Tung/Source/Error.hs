@@ -1,5 +1,8 @@
--- | source locations remain separate from diagnostic text. kernel and NBE
--- failures acquire a location only when they cross the source boundary.
+-- | source locations remain separate from diagnostic text. elaboration keepeth
+-- the innermost failing expression's span, and declaration and import context
+-- preserve it. kernel and NBE failures acquire a location only when they cross
+-- the source boundary. string APIs render failures at exit; diagnostic APIs
+-- keep kind, module path, span, and text.
 module Tung.Source.Error
   ( CompileFailure (..),
     FailureKind (..),

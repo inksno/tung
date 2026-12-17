@@ -1,6 +1,6 @@
 bring class/order/lattice_bounded.tung
-bring class/order/semilattice_bounded_upper.tung
 bring class/order/semilattice_lower.tung
+bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper.tung
 bring class/order/semilattice_upper_bounded.tung
 bring is.tung

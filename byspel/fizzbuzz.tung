@@ -15,12 +15,12 @@ type _fizzbuzz: * {
   raw: [ℤ, _fizzbuzz]
 }
 
-bizen: _fizzbuzz hath_to_string {
-  let to_string ≔ {
+bizen: _fizzbuzz hath_to string {
+  let convert ≔ {
     fizz     ^ 'fizz',
     buzz     ^ 'buzz',
     fizzbuzz ^ 'fizzbuzz',
-    i raw    ^ i to_string
+    i raw    ^ i to @string
   }
 }
 
@@ -33,4 +33,4 @@ let to_fizzbuzz: [integer: ℤ, _fizzbuzz]
   }
 
 let main: 𝟙 effect
-  ≔ +0 till +32 $ map (to_fizzbuzz ▷ to_string) $ each write_line
+  ≔ +0 till +32 $ map (to_fizzbuzz ▷ (to @string)) $ each write_line

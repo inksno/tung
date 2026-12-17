@@ -129,7 +129,7 @@ accepted =
     ("outer parameter scopes a local annotation", "let id:[@a:*, x:a, a] ≔ (let y:a ≔ x yield y)"),
     ("explicit higher-kinded parameters remain usable", "type _box: [a:*, *] { box: [a, a _box] } let id:[@f:[*, *], @a:*, x:a f, a f] ≔ x let answer:ℤ _box ≔ (+1 box) id @_box @ℤ"),
     ("law may declare a local parameter", "bring is.tung class hath_≍:[a:*, *] { let rule:[@b:*, x:b, x = x] }"),
-    ("method quantifiers cannot capture instance parameters", "bring often.tung type product: [a:*, b:*, *] { pair: [a, b, a product b] } class mapper:[f:[*, *], *] { let map:[@a:*, @b:*, a f, [a, b], b f] } bizen:[@a:*, (a product) mapper] { let map: [x pair y:, f:] ≔ x pair (y f) } let good:ℤ product string ≔ (+1 pair +2) map to_string"),
+    ("method quantifiers cannot capture instance parameters", "bring often.tung type product: [a:*, b:*, *] { pair: [a, b, a product b] } class mapper:[f:[*, *], *] { let map:[@a:*, @b:*, a f, [a, b], b f] } bizen:[@a:*, (a product) mapper] { let map: [x pair y:, f:] ≔ x pair (y f) } let good:ℤ product string ≔ (+1 pair +2) map (to @string)"),
     ("instance parameter scopes explicit type inputs", "type _box: [a:*, *] { box: [a, a _box] } let id:[@a:*, x:a, a] ≔ x class hath_copy:[a:*, *] { let copy:[a, a] } bizen:[@a:*, (a _box) hath_copy] { let copy: [x box:] ≔ (x id @a) box } let answer:ℤ _box ≔ (+1 box) copy"),
     ("instance method annotation scopes its own parameters", "let id:[@a:*, x:a, a] ≔ x class owner:[a:*, *] { let copy:[@b:*, a, b, b] } bizen:ℤ owner { let copy:[@c:*, _:ℤ, x:c, c] ≔ x id @c } let answer:string ≔ +1 copy 'x'"),
     ("polymorphic argument accepteth explicit type input", "let call:[f:[@a:*, a, a], ℤ] ≔ +1 f @ℤ let id:[@a:*, x:a, a] ≔ x let answer:ℤ ≔ id call"),
@@ -343,8 +343,7 @@ importCases =
 tableAndSetCases :: Map.Map String String -> [Test]
 tableAndSetCases imports =
   [ typeOkWith "table, set, and powerset may qualify shared names" (source ++ qualifiedValues) imports,
-    typeErrWith "table, set, powerset, and list empty values are ambiguous bare" (source ++ "let bad ≔ empty") imports,
-    typeErrWith "table and set from_list names are ambiguous bare" (source ++ "let values:ℤ list ≔ list~empty let bad ≔ values from_list") imports
+    typeErrWith "table, set, powerset, and list empty values are ambiguous bare" (source ++ "let bad ≔ empty") imports
   ]
   where
     source = "bring type/integer.tung bring type/list.tung bring type/table.tung bring type/set.tung bring type/powerset.tung "
@@ -353,7 +352,7 @@ tableAndSetCases imports =
         ++ "let set_value:ℤ set ≔ set~empty "
         ++ "let powerset_value:ℤ powerset ≔ powerset~empty "
         ++ "let table_built:ℤ table string ≔ list~empty table~from_list "
-        ++ "let set_built:ℤ set ≔ list~empty set~from_list"
+        ++ "let set_built:ℤ set ≔ +1 set~singleton"
 
 orderCases :: Map.Map String String -> [Test]
 orderCases imports =
@@ -395,8 +394,8 @@ boundCases imports =
   where
     prefix = "bring often.tung bring type/list.tung bring type/natural.tung bring class/functor/catamorphism.tung "
     powersetPrefix = "bring often.tung bring type/list.tung bring type/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ all "
-    semilatticePrefix = "bring class/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:, _:] ≔ item let ⋏_swallow ≔ sorry let ⋏_swap ≔ sorry let ⋏_⋏ ≔ sorry } "
-    supremumPrefix = "bring class/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:, _:] ≔ item let ⋎_swallow ≔ sorry let ⋎_swap ≔ sorry let ⋎_⋎ ≔ sorry } "
+    semilatticePrefix = "bring class/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:, _:] ≔ item let ⋏_swallow ≔ sorry let ⋏_commute ≔ sorry let ⋏_⋏ ≔ sorry } "
+    supremumPrefix = "bring class/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:, _:] ≔ item let ⋎_swallow ≔ sorry let ⋎_commute ≔ sorry let ⋎_⋎ ≔ sorry } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =

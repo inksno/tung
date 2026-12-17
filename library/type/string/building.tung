@@ -5,6 +5,7 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
@@ -16,27 +17,41 @@ bring type/optional.tung
 bring type/two.tung
 bring type/unicode.tung
 
-show let string_to_list: [string, unicode list] ≔ 'string_to_list' foreign
+let string_to_list: [string, unicode list] ≔ 'string_to_list' foreign
 
-show let list_to_string: [unicode list, string] ≔ 'list_to_string' foreign
+let list_to_string: [unicode list, string] ≔ 'list_to_string' foreign
+
+## a string as its list of unicode scalars.
+bizen: string hath_to (unicode list) {
+  let convert ≔ string_to_list
+}
+
+## a list of unicode scalars as a string.
+bizen: (unicode list) hath_to string {
+  let convert ≔ list_to_string
+}
 
 ## a string is its list of unicode scalars. the host's `string` is opaque, so
 ## both round trips are listed assumptions; the laws below are proved from
 ## them and the list laws.
-show axiom list_string: [s: string, ((s string_to_list) list_to_string) = s]
+show axiom list_string: [s: string, ((s to @(unicode list)) to @string) = s]
 
 show axiom string_list: [l: unicode list,
-  ((l list_to_string) string_to_list) = l]
+  ((l to @string) to @(unicode list)) = l]
 
 show let equal_string: [string, string, 𝟚]
-  ≔ 'equal_string' foreign {a, b ^ (a string_to_list) ≍ (b string_to_list)}
+  ≔ 'equal_string' foreign {
+    a, b ^ (a to @(unicode list)) ≍ (b to @(unicode list))
+  }
 
 show let at_most_string: [string, string, 𝟚]
-  ≔ 'at_most_string' foreign {a, b ^ (a string_to_list) ≤ (b string_to_list)}
+  ≔ 'at_most_string' foreign {
+    a, b ^ (a to @(unicode list)) ≤ (b to @(unicode list))
+  }
 
 show let join_string: [string, string, string]
   ≔ 'join_string' foreign {
-    a, b ^ ((a string_to_list) · (b string_to_list)) list_to_string
+    a, b ^ ((a to @(unicode list)) · (b to @(unicode list))) to @string
   }
 
 bizen: string hath_≍ {
@@ -49,11 +64,11 @@ bizen: string hath_≤ {
 
 ## strings with one list of scalars are one string.
 let lemma_=
-  : [a: string, b: string, equal: (a string_to_list) = (b string_to_list),
-    a = b]
+  : [a: string, b: string,
+    equal: (a to @(unicode list)) = (b to @(unicode list)), a = b]
   ≔ >{transit,
     (a list_string) symmetry,
-    list_to_string leibnitz equal,
+    (to @string) leibnitz equal,
     b list_string
   }
 

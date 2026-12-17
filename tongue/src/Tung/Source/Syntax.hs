@@ -4,6 +4,7 @@
 
 -- | types and values share this source syntax. names remain readable until
 -- elaboration resolveth them to checked global identities or local indices.
+-- `freeNames` serveth scheduling and recursion detection.
 module Tung.Source.Syntax
   ( Expression (Located),
     pattern Name,

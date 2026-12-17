@@ -13,12 +13,12 @@ show class group_·: [α: *, @: α monoid_·, @: α hath_/, *] {
 }
 
 ## a value that leaveth every value alone is `one`.
-show let one_alone
+show let one_unique
   : [@α: *, @: α group_·, e: α, leaving: [a: α, (e · a) = a], e = one]
   ≔ ((e ·_one) symmetry) transit (one leaving)
 
 ## a value that undoeth `a` from the left is its inverse.
-show let /_alone
+show let /_unique
   : [@α: *, @: α group_·, a: α, b: α, undoing: (b · a) = one, b = (a /)]
   ≔ >{transit,
     (b ·_one) symmetry,
@@ -56,16 +56,16 @@ show let cancel_·
 
 ## the inverse of an inverse is the value.
 show let /_/: [@α: *, @: α group_·, a: α, ((a /) /) = a]
-  ≔ ((a /) /_alone a (a ·_/)) symmetry
+  ≔ ((a /) /_unique a (a ·_/)) symmetry
 
 ## `one` is its own inverse.
 show let one_/: [@α: *, @: α group_·, (one /) = one]
-  ≔ (one /_alone one (one one_·)) symmetry
+  ≔ (one /_unique one (one one_·)) symmetry
 
 ## the inverse of a product is the product of the inverses, turned around.
 show let /_over_·
   : [@α: *, @: α group_·, a: α, b: α, ((a · b) /) = ((b /) · (a /))]
-  ≔ ((a · b) /_alone ((b /) · (a /)) >{transit,
+  ≔ ((a · b) /_unique ((b /) · (a /)) >{transit,
     ((b /) ·_· (a /) (a · b)) symmetry,
     ((b /) · _) leibnitz ((a /) ·_· a b),
     {c ^ (b /) · (c · b)} leibnitz (a /_·),

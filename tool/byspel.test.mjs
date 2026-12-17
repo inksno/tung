@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 
 // every byspel checketh without `sorry`, as a program when it defineth
 // `main` and as a module otherwise. predictable output is compared exactly,
-// including examples whose task delays are random.
+// including examples whose task delays are random, with the exit status;
+// `word_count` receiveth a real file. one check first fileth the interfaces
+// of every library module the byspels bring, then the byspels run side by
+// side, each within its own time limit. a `note:` line on standard error is
+// no failure.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const executable = process.env.TUNG_EXECUTABLE;
 const byspels = fs

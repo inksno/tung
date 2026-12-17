@@ -185,8 +185,8 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     let function = Global (fst accessor) levels
     functionType <- inferCore scope function
     -- the value only instantiateth the field's type, so it stayeth folded:
-    -- `(s lemma_inverse_of z).law` forced would name the quotient
-    -- eliminator `lemma_inverse_of` is stuck in.
+    -- `(s lemma_reciprocate_of z).law` forced would name the quotient
+    -- eliminator `lemma_reciprocate_of` is stuck in.
     value <- evalArgument scope term
     let project applied current =
           E.force current >>= \case

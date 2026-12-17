@@ -1,5 +1,13 @@
--- | the tidier's layout: a document laid out to the line limit, and the
--- alignment of consecutive case rows in the laid-out lines.
+-- | the tidier's layout: a wadler–leijen document laid out to the line limit,
+-- and the alignment of consecutive case rows in the laid-out lines. a group
+-- lieth flat when its content to the next possible break fitteth, a comment
+-- endeth its line without breaking its group, and consecutive line breaks
+-- merge.
+--
+-- consecutive case rows of one indentation and column count align their
+-- columns and `^` when the result still fitteth. zero-width tags in the laid
+-- out lines mark a row's start, its column ends, and its `^` or `;`; a row
+-- whose patterns wrap is not aligned.
 module Tung.Format.Layout
   ( Doc (..),
     Tag (..),

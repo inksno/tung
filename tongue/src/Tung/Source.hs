@@ -1,6 +1,27 @@
 -- | the source boundary: parsing, elaboration, and checking. types and values
 -- share one syntax and namespace. only closed, kernel-checked definitions
--- enter a source program.
+-- enter a source program. this facade standeth over the acyclic layers
+-- `Expression`, `Elaborate`, and `Declaration`.
+--
+-- `compileImports` compileth reached modules once into a map of
+-- `SourceProgram` values; `compileSnapshot` reuseth it for a root module and
+-- returneth any yielded expression. both take parsed snapshots and return
+-- structured failures; test adapters live in `Test.Compile`.
+-- `compileImportsCached` is the one interface-cache path of the command line
+-- and the editor: it keepeth known modules, loadeth saved interfaces for the
+-- rest, checketh what remaineth, and saveth it, returning the modules
+-- available before checking so a failure can still recover goals.
+--
+-- a program holdeth a checked kernel environment and its visible and exported
+-- names; private definitions serve checked terms without becoming visible.
+-- `SourceProgram` is abstract: its environment, exports, and hole queries are
+-- functions, and its record labels cannot be used for updates. `Inferred`
+-- stayeth a raw, editable claim, so execution validateth it against the
+-- program's environment.
+--
+-- `recoverSnapshotHoles` provideth goals after an error, and the cli and
+-- editor show them beside the original diagnostic. proof auditing, type
+-- queries, and execution keep strict compilation.
 module Tung.Source
   ( SourceProgram,
     sourceEnvironment,

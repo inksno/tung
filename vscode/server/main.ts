@@ -125,10 +125,6 @@ const keywordHelp = new Map([
     "match",
     "match one or more values against exhaustive pattern rows; `;` joineth rows that share a result.",
   ],
-  [
-    "function",
-    "write an annotated function: inputs, a final result type, `^`, and the body.",
-  ],
   ["let", "bind a value, curried function, or type alias."],
   [
     "fast",

@@ -1,5 +1,7 @@
--- | one declaration's elaboration run: instance solving, goal rendering, and
--- the check that no hole remaineth.
+-- | one declaration's elaboration run: instance solving, goal rendering, and the
+-- check that no hole remaineth. each checked result carrieth the checking
+-- references `Unify` collected, and `elaborateHoles` rendereth goals after
+-- instance selection.
 module Tung.Source.Elaborate
   ( elaborateHoles,
     elaborateHolesReport,

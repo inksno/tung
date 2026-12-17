@@ -1,6 +1,7 @@
 bring _foreign.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
@@ -9,21 +10,28 @@ bring type/natural.tung
 bring type/optional.tung
 bring type/two.tung
 
+## a unicode scalar as its code point.
+bizen: unicode hath_to ℕ {
+  let convert ≔ unicode_to_natural
+}
+
+## the unicode scalar with a code point, and none for a number that nameth
+## none.
+bizen: ℕ hath_to (unicode optional) {
+  let convert ≔ natural_to_unicode
+}
+
 ## a unicode scalar is named by its code point. the host's `unicode` is
 ## opaque, so this round trip is a listed assumption; the laws below are
 ## proved from it and the `ℕ` laws.
 show axiom natural_unicode: [a: unicode,
-  ((a unicode_to_natural) natural_to_unicode) = (a some)]
+  ((a to @ℕ) to @(unicode optional)) = (a some)]
 
 show let equal: [unicode, unicode, 𝟚]
-  ≔ 'equal_unicode' foreign {
-    a, b ^ (a unicode_to_natural) ≍ (b unicode_to_natural)
-  }
+  ≔ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
 
 show let at_most: [unicode, unicode, 𝟚]
-  ≔ 'at_most_unicode' foreign {
-    a, b ^ (a unicode_to_natural) ≤ (b unicode_to_natural)
-  }
+  ≔ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
 
 bizen: unicode hath_≍ {
   let ≍ ≔ equal
@@ -34,17 +42,14 @@ bizen: unicode hath_≤ {
 }
 
 ## scalars with one code point are one scalar.
-let lemma_=
-  : [a: unicode, b: unicode,
-    equal: (a unicode_to_natural) = (b unicode_to_natural), a = b]
-  ≔ {
-    none   ^ a,
-    m some ^ m
-  } leibnitz >{transit,
-    (a natural_unicode) symmetry,
-    natural_to_unicode leibnitz equal,
-    b natural_unicode
-  }
+let lemma_=: [a: unicode, b: unicode, equal: (a to @ℕ) = (b to @ℕ), a = b] ≔ {
+  none   ^ a,
+  m some ^ m
+} leibnitz >{transit,
+  (a natural_unicode) symmetry,
+  (to @(unicode optional)) leibnitz equal,
+  b natural_unicode
+}
 
 bizen: unicode ≍_to_= {
   let ≍_=: [a:, b:, equal:]

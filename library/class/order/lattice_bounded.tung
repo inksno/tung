@@ -1,11 +1,11 @@
 bring class/order/lattice.tung
-bring class/order/semilattice_bounded_upper.tung
+bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper_bounded.tung
 bring type/three.tung
 bring type/two.tung
 
 ## a lattice with greatest and least values.
-show class lattice_bounded: [α: *, @: α lattice, @: α semilattice_bounded_upper,
+show class lattice_bounded: [α: *, @: α lattice, @: α semilattice_lower_bounded,
   @: α semilattice_upper_bounded, *] {}
 
 bizen: [@β: *, @: β lattice_bounded, @α: *, [α, β] lattice_bounded] {}

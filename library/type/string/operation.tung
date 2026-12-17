@@ -7,6 +7,7 @@ bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring class/order/complement.tung
 bring class/order/semilattice_upper.tung
 bring type/list.tung
@@ -15,31 +16,25 @@ bring type/optional.tung
 bring type/string/building.tung
 bring type/two.tung
 
-## true when string hath no unicode code points.
-show let is_empty_string: [t: string, 𝟚] ≔ match t behead_string {
-  none   ^ yea,
-  _ some ^ nay
-}
-
 ## count unicode code points, not bytes or utf-16 units.
 bizen: string hath_cardinality {
-  let cardinality: [t:] ≔ t string_to_list $ cardinality
+  let cardinality: [t:] ≔ t to @(unicode list) $ cardinality
 }
 
 show let take_string: [t: string, count: ℕ, string]
-  ≔ t string_to_list $ take count $ list_to_string
+  ≔ t to @(unicode list) $ take count $ to @string
 
 show let drop_string: [t: string, count: ℕ, string]
-  ≔ t string_to_list $ drop count $ list_to_string
+  ≔ t to @(unicode list) $ drop count $ to @string
 
 show let reverse_string: [t: string, string]
-  ≔ t string_to_list $ reverse $ list_to_string
+  ≔ t to @(unicode list) $ reverse $ to @string
 
 show let prepend_string: [character: unicode, t: string, string]
-  ≔ character ‥ (t string_to_list) $ list_to_string
+  ≔ character ‥ (t to @(unicode list)) $ to @string
 
 show let append_string: [t: string, character: unicode, string]
-  ≔ t string_to_list $ · (character singleton) $ list_to_string
+  ≔ t to @(unicode list) $ · (character singleton) $ to @string
 
 let split_unicode_by
   : [l: unicode list, sheds: [unicode, 𝟚], (unicode list) list]
@@ -66,12 +61,12 @@ let is_whitespace: [c: unicode, 𝟚] ≔ <{⋎,
 
 ## split string at each separator code point.
 show let split_string: [t: string, shedder: unicode, string list]
-  ≔ t string_to_list $ split_unicode shedder $ map list_to_string
+  ≔ t to @(unicode list) $ split_unicode shedder $ map (to @string)
 
 ## split string on runs of common ascii whitespace.
 show let words_string: [t: string, string list]
-  ≔ t string_to_list $ split_unicode_by is_whitespace $ map list_to_string
-    $ sift (is_empty_string ▷ ∁)
+  ≔ t to @(unicode list) $ split_unicode_by is_whitespace $ map (to @string)
+    $ sift (is_empty ▷ ∁)
 
 ## join string values with a separator between neighbours.
 show let join_with_string: [string list, string, string] ≔ {

@@ -82,17 +82,17 @@ setCases :: Library -> [Test]
 setCases library =
   [ expectEq "finite set laws have no holes or axioms" (Right ()) do
       program <- compile laws
-      audits <- traverse (Source.auditProof program) ["join_swap", "meet_swap", "join_associate", "distribute", "least", "equal_sound"]
+      audits <- traverse (Source.auditProof program) ["join_commute", "meet_commute", "join_associate", "distribute", "least", "equal_sound"]
       mapM_ (Source.verifyProof program True (Just [])) audits,
     normalisesAll
       "finite sets normalise order, repetition, and empty joins"
       (compile values)
       [ ("left", "right"),
-        ("left to_list", "nay ‥ (yea ‥ list~empty)"),
+        ("left to @(𝟚 list)", "nay ‥ (yea ‥ list~empty)"),
         ("left ⋎ right", "left"),
         ("left ⋏ right", "left"),
         ("set~empty ⋎ left", "left"),
-        ("(left set~∖ (yea set~singleton)) to_list", "nay ‥ list~empty")
+        ("(left set~∖ (yea set~singleton)) to @(𝟚 list)", "nay ‥ list~empty")
       ],
     rejectContaining "finite sets need a lawful element order" "order_total" $
       compile "type token:* { only:token } let bad:token set ≔ set~empty",
@@ -110,6 +110,7 @@ setCases library =
       bring type/two.tung
       bring class/hath_contain.tung
       bring class/hath_equal.tung
+      bring class/hath_to.tung
       bring class/order/order_total.tung
       bring class/order/semilattice_lower.tung
       bring class/order/semilattice_upper.tung
@@ -120,13 +121,13 @@ setCases library =
       """
     values =
       """
-      let left ≔ (yea ‥ (nay ‥ (yea ‥ list~empty))) set~from_list
+      let left ≔ (yea ‥ (nay ‥ (yea ‥ list~empty))) to @(𝟚 set)
       let right ≔ (set~empty set~put nay) set~put yea
       """
     laws =
       """
-      let join_swap:[@α:*, @:α order_total, a:α set, b:α set, (a ⋎ b) = (b ⋎ a)] ≔ a ⋎_swap b
-      let meet_swap:[@α:*, @:α order_total, a:α set, b:α set, (a ⋏ b) = (b ⋏ a)] ≔ a ⋏_swap b
+      let join_commute:[@α:*, @:α order_total, a:α set, b:α set, (a ⋎ b) = (b ⋎ a)] ≔ a ⋎_commute b
+      let meet_commute:[@α:*, @:α order_total, a:α set, b:α set, (a ⋏ b) = (b ⋏ a)] ≔ a ⋏_commute b
       let join_associate:[@α:*, @:α order_total, a:α set, b:α set, c:α set, ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))] ≔ a ⋎_⋎ b c
       let distribute:[@α:*, @:α order_total, a:α set, b:α set, c:α set, (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ≔ a ⋏_⋎ b c
       let least:[@α:*, @:α order_total, a:α set, (set~empty ⋎ a) = a] ≔ a ⟂_⋎
@@ -150,8 +151,8 @@ rationalCases library =
         ("(+4 ratio 8) /· (+2 ratio 2)", "+3 ratio 1"),
         ("zero /· (+2 ratio 2)", "+0 ratio 0"),
         ("((-7) ratio 2) floor", "-3"),
-        ("(+6 ratio 2) exact_ℤ", "+2 some"),
-        ("((-5) ratio 3) to_string", "'-5/4'")
+        ("(+6 ratio 2) to @(ℤ optional)", "+2 some"),
+        ("((-5) ratio 3) to @string", "'-5/4'")
       ],
     rejectContaining "the raw rational constructor stayeth private" "unknown name 'reduced'" $
       compile "let bad ≔ +1 reduced 0 only",
@@ -177,7 +178,7 @@ rationalCases library =
       bring class/algebra/total/semiring.tung
       bring class/equal_to_is.tung
       bring class/hath_equal.tung
-      bring class/hath_to_string.tung
+      bring class/hath_to.tung
       bring class/order/hath_at_most.tung
       bring class/order/order_partial.tung
       bring is.tung
@@ -210,15 +211,15 @@ realCases library =
       mapM_ (Source.verifyProof program True (Just [])) audits,
     expectEq "real sequence extensionality and lattice laws use no axioms" (Right ()) do
       program <- compile latticeLaws
-      audits <- traverse (Source.auditProof program) ["join_swap", "distribute_lattice", "multiply_swap"]
+      audits <- traverse (Source.auditProof program) ["join_commute", "distribute_lattice", "multiply_commute"]
       mapM_ (Source.verifyProof program True (Just [])) audits,
     normalisesAll
       "real and complex operations compute rational approximations"
       (compile "")
-      [ ("(((+1 ratio 1) to_ℝ) + ((+1 ratio 2) to_ℝ)) approximate 0", "+5 ratio 5"),
-        ("(((+2 ratio 2) to_ℝ) · ((+3 ratio 3) to_ℝ)) approximate 0", "+1 ratio 1"),
-        ("((+2 from_ℤ) inverse ((1 below_at reflect) inject₁)) approximate 0", "+1 ratio 1"),
-        ("(((3 real~from_ℕ) +i (4 real~from_ℕ)) ‖) approximate 0", "25 rational~from_ℕ")
+      [ ("(((+1 ratio 1) to @ℝ) + ((+1 ratio 2) to @ℝ)) approximate 0", "+5 ratio 5"),
+        ("(((+2 ratio 2) to @ℝ) · ((+3 ratio 3) to @ℝ)) approximate 0", "+1 ratio 1"),
+        ("((+2 to @ℝ) reciprocate ((1 below_at reflect) inject₁)) approximate 0", "+1 ratio 1"),
+        ("(((3 to @ℝ) +i (4 to @ℝ)) ‖) approximate 0", "25 to @ℚ")
       ],
     rejectContaining "the raw real constructor stayeth private" "unknown name 'regular_of'" $
       compile "let bad ≔ {_: ℕ ^ zero} regular_of",
@@ -226,24 +227,24 @@ realCases library =
       compile "let need_order: [@α: *, @: α order_partial, α, α] ≔ {a ^ a} let bad ≔ need_order @ℝ (zero @ℝ)",
     rejectContaining "reals claim no unguarded total reciprocal" "hath_/" $
       compile "let bad ≔ (zero @ℝ) /",
-    rejectContaining "real inverse requireth apartness from zero" "cannot unify" $
-      compile "let bad: (zero @ℝ) under zero ≔ 0 below_at reflect",
+    rejectContaining "a real reciprocal requireth apartness from zero" "cannot unify" $
+      compile "let bad: (zero @ℝ) below zero ≔ 0 below_at reflect",
     rejectContaining "a non-regular sequence cannot build a real" "cannot unify" $
-      compile "let bad: ℝ ≔ {n: ℕ ^ n rational~from_ℕ} from_sequence {_, _ ^ reflect}",
+      compile "let bad: ℝ ≔ {n: ℕ ^ n to @ℚ} from_sequence {_, _ ^ reflect}",
     expectEq "the real quotient's ring laws hold in = and use no axioms" (Right ()) do
       program <- compile quotientLaws
-      audits <- traverse (Source.auditProof program) ["add_swap", "negate_multiply", "inside_add"]
+      audits <- traverse (Source.auditProof program) ["add_commute", "negate_multiply", "inside_add"]
       mapM_ (Source.verifyProof program True (Just [])) audits,
     normalisesAll
       "rational distance and inner product compute"
       (compile spaces)
-      [ ("(1 rational~from_ℕ) distance (4 rational~from_ℕ)", "3 rational~from_ℕ"),
-        ("(4 rational~from_ℕ) distance (1 rational~from_ℕ)", "3 rational~from_ℕ"),
-        ("(2 rational~from_ℕ) inner (3 rational~from_ℕ)", "6 rational~from_ℕ")
+      [ ("(1 to @ℚ) distance (4 to @ℚ)", "3 to @ℚ"),
+        ("(4 to @ℚ) distance (1 to @ℚ)", "3 to @ℚ"),
+        ("(2 to @ℚ) inner (3 to @ℚ)", "6 to @ℚ")
       ],
     expectEq "rational distance and inner product laws use no axioms" (Right ()) do
       program <- compile (spaces ++ spaceLaws)
-      audits <- traverse (Source.auditProof program) ["distance_alone", "inner_alone"]
+      audits <- traverse (Source.auditProof program) ["distance_unique", "inner_unique"]
       mapM_ (Source.verifyProof program True (Just [])) audits
   ]
   where
@@ -251,10 +252,10 @@ realCases library =
     spaces = "bring class/algebra/total/hath_inner.tung\nbring class/hath_distance.tung\n"
     spaceLaws =
       """
-      let distance_alone: [a: ℚ, b: ℚ, at_zero: (a distance b) = zero, a = b] ≔ a distance_zero b at_zero
-      let inner_alone: [a: ℚ, at_zero: (a inner a) = zero, a = zero] ≔ a inner_zero at_zero
+      let distance_unique: [a: ℚ, b: ℚ, at_zero: (a distance b) = zero, a = b] ≔ a distance_zero b at_zero
+      let inner_unique: [a: ℚ, at_zero: (a inner a) = zero, a = zero] ≔ a inner_zero at_zero
       """
-    -- `+_swap` and `-_·` reach the quotient's `ring` bizen; `inside_add`
+    -- `+_commute` and `-_·` reach the quotient's `ring` bizen; `inside_add`
     -- computeth through `map₂`.
     quotientLaws =
       """
@@ -262,19 +263,20 @@ realCases library =
       bring class/algebra/total/semiring.tung
       bring type/quotient.tung
       bring type/real_quotient.tung
-      let add_swap: [a: ℝ quotient ≈, b: ℝ quotient ≈, (a + b) = (b + a)] ≔ a semiring~+_swap b
+      let add_commute: [a: ℝ quotient ≈, b: ℝ quotient ≈, (a + b) = (b + a)] ≔ a semiring~+_commute b
       let negate_multiply: [a: ℝ quotient ≈, b: ℝ quotient ≈, ((a -) · b) = ((a · b) -)] ≔ a -_· b
       let inside_add: [a: ℝ, b: ℝ, ((a inside) + (b inside)) = ((a + b) inside)] ≔ reflect
       """
     imports =
       """
       bring class/algebra/total/hath_add.tung
-      bring class/algebra/total/hath_divide.tung
       bring class/algebra/total/hath_multiply.tung
       bring class/algebra/total/hath_one.tung
       bring class/algebra/total/hath_negate.tung
+      bring class/algebra/total/hath_reciprocate.tung
       bring class/algebra/total/hath_zero.tung
       bring class/hath_norm.tung
+      bring class/hath_to.tung
       bring class/order/lattice_distributive.tung
       bring class/order/order_partial.tung
       bring class/order/semilattice_lower.tung
@@ -292,17 +294,17 @@ realCases library =
       let order_transit: [a: ℝ, b: ℝ, c: ℝ, a at_most b, b at_most c, a at_most c] ≔ a at_most_transit b c
       let add_associate: [a: ℝ, b: ℝ, c: ℝ, (a + (b + c)) ≈ ((a + b) + c)] ≔ a +_+_≈ b c
       let distribute: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a · c))] ≔ a ·_+_≈ b c
-      let cotransitive: [a: ℝ, b: ℝ, c: ℝ, a under c, (a under b) ∨ (b under c)] ≔ a under_split b c
+      let cotransitive: [a: ℝ, b: ℝ, c: ℝ, a below c, (a below b) ∨ (b below c)] ≔ a below_split b c
       let tight: [a: ℝ, b: ℝ, (a apart b) ¬, a ≈ b] ≔ a apart_tight b
-      let reciprocal: [a: ℝ, p: a apart zero, (a · (a inverse p)) ≈ one] ≔ a ·_inverse_≈ p
-      let archimedean_bound: [a: ℝ, (a ‖) at_most ((a cap) real~from_ℕ)] ≔ a archimedean
-      let completeness: [s: [ℕ, ℝ], ok: s cauchy, n: ℕ, (((n s) -+ (s limit ok)) ‖) at_most ((n rational~unit) to_ℝ)] ≔ s limit_converge ok n
+      let reciprocal: [a: ℝ, p: a apart zero, (a · (a reciprocate p)) ≈ one] ≔ a ·_reciprocate_≈ p
+      let archimedean_bound: [a: ℝ, (a ‖) at_most ((a cap) to @ℝ)] ≔ a archimedean
+      let completeness: [s: [ℕ, ℝ], ok: s cauchy, n: ℕ, (((n s) -+ (s limit ok)) ‖) at_most ((n rational~unit) to @ℝ)] ≔ s limit_converge ok n
       """
     latticeLaws =
       """
-      let join_swap: [a: ℝ, b: ℝ, (a ⋎ b) = (b ⋎ a)] ≔ a ⋎_swap b
+      let join_commute: [a: ℝ, b: ℝ, (a ⋎ b) = (b ⋎ a)] ≔ a ⋎_commute b
       let distribute_lattice: [a: ℝ, b: ℝ, c: ℝ, (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ≔ a ⋏_⋎ b c
-      let multiply_swap: [a: ℝ, b: ℝ, (a · b) = (b · a)] ≔ a ·_swap b
+      let multiply_commute: [a: ℝ, b: ℝ, (a · b) = (b · a)] ≔ a ·_commute b
       """
 
 -- each ℕ host operation computeth natively on literals and unfoldeth its
@@ -381,7 +383,7 @@ numberCases library =
       """
       let twice: ((5 Σ {i ^ i}) · 2) = (4 · 5) ≔ 4 gauss
       let cube: ((1 + 2) power 3) = (4 Σ {k ^ (3 choose k) · ((1 power k) · (2 power (3 ∸ k)))}) ≔ 1 binomial 2 3
-      let beyond: [n: ℕ, n under (n prime_above)] ≔ n prime_above_above
+      let beyond: [n: ℕ, n below (n prime_above)] ≔ n prime_above_above
       let split: [n: ℕ, a: ℕ, b: ℕ, held: (n prime_above) ∣ (a · b), ((n prime_above) ∣ a) ∨ ((n prime_above) ∣ b)] ≔ (n prime_above) euclid a b (n prime_above_prime) held
       let crowded: [f: [2 natural_below, 1 natural_below], inject: [i: 2 natural_below, j: 2 natural_below, (i f) = (j f), i = j], 𝟘] ≔ 1 pigeonhole f inject
       let missed: [f: [ℕ, ℕ powerset], a: ℕ, (a f) ≠ (f diagonal ∁)] ≔ f cantor a
@@ -404,7 +406,7 @@ yonedaCases library =
     rejectContaining "lifting doth not give the value under another function" "cannot unify" $
       compile "let bad: [a: ℤ optional, ({x ^ x + +1} (a lift)) = a] ≔ a unlift_lift",
     accepts "yoneda_co mappeth a type that hath no functor" $
-      compileCo "type twice: [α: *, *] { twice_of: [α, α, α twice] } let changed: twice yoneda_co string ≔ ((+1 twice_of +2) yoneda_co~lift) map to_string",
+      compileCo "type twice: [α: *, *] { twice_of: [α, α, α twice] } let changed: twice yoneda_co string ≔ ((+1 twice_of +2) yoneda_co~lift) map (to @string)",
     normalisesTo "yoneda_co unlifteth after composed changes" (compileCo "let changed ≔ (((+1 some) yoneda_co~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed yoneda_co~unlift" "+3 some",
     normalisesTo "a yoneda_co round trip computeth to the value" (compileCo "") "((+3 some) yoneda_co~lift) yoneda_co~unlift" "+3 some",
     rejectContaining "a yoneda_co is not the lift of its unlift without quotients" "cannot unify" $
@@ -532,11 +534,11 @@ carrierCases library =
     normalisesAll
       "a bag is the same however its values were added"
       (bagCompile "")
-      [ ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) to_string", "'{1, 2, 2}'"),
-        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) ≍ ((+1 ‥ (+2 ‥ (+2 ‥ list~empty))) bag~from_list)", "yea"),
-        ("((+1 ‥ (+1 ‥ list~empty)) bag~from_list) ≍ ((+1 ‥ list~empty) bag~from_list)", "nay"),
-        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) bag~count +2", "2"),
-        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) bag~from_list) cardinality", "3")
+      [ ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ bag)) to @string", "'{1, 2, 2}'"),
+        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ bag)) ≍ ((+1 ‥ (+2 ‥ (+2 ‥ list~empty))) to @(ℤ bag))", "yea"),
+        ("((+1 ‥ (+1 ‥ list~empty)) to @(ℤ bag)) ≍ ((+1 ‥ list~empty) to @(ℤ bag))", "nay"),
+        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ bag)) bag~count +2", "2"),
+        ("((+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ bag)) cardinality", "3")
       ],
     rejectContaining "the bag's raw constructor stayeth private" "unknown name 'counted'" $
       bagCompile "let bad: ℤ bag ≔ list~empty counted only",
@@ -668,7 +670,7 @@ lawCases library =
       compileWith library "ring_division_test.tung" (twoField "[_:] ≔ yea"),
     -- `zero` alone is an ideal of `ℤ`; a part without `zero` is none.
     accepts "zero alone is an ideal of the integers" $
-      compileWith library "ideal_test.tung" (integerIdeal "let zeros: {a: ℤ ^ a = +0} ideal ≔ zero_ideal"),
+      compileWith library "ideal_test.tung" (integerIdeal "let zeros: {a: ℤ ^ a = +0} ideal ≔ ideal_zero"),
     rejectContaining "a part without zero is no ideal" "cannot unify" $
       compileWith library "ideal_test.tung" (integerIdeal "let ones: {a: ℤ ^ a = +1} ideal ≔ reflect ideal_of sorry sorry sorry sorry"),
     -- the identity keepeth sums and products, so its kernel is an ideal; a
@@ -845,7 +847,7 @@ lawCases library =
         }
       }
       bizen: 𝟚 field {
-        let ·_swap: [a:, b:] ≔ match a, b {
+        let ·_commute: [a:, b:] ≔ match a, b {
           yea, yea ^ reflect,
           yea, nay ^ reflect,
           nay, yea ^ reflect,

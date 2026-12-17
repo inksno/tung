@@ -2,10 +2,18 @@
 
 -- | source lexer. a name containeth any non-space character not reserved by
 -- 'specialNameChars'; literals and comments are consumed before name parsing.
+--
+-- `lexPieces` covereth the source with pieces: tokens, spaces, comments, and
+-- unlexed runs, whose texts join to the source. a comment on the line of the
+-- token before it traileth that token; any other leadeth the next. where no
+-- rule accepteth a character, the rest of its line is one unlexed piece, or
+-- the rest of the source for an unfinished block comment, and lexing resumeth;
+-- the strict lexer and recovery read only the tokens before the first unlexed
+-- piece.
 module Tung.Token
   ( utf16Width,
     utf16Length,
-    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TFunction, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt),
+    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt),
     closingBracket,
     isClosingBracket,
     isKeywordToken,
@@ -90,7 +98,6 @@ data TokenKind
   | KTSorry
   | KTAxiom
   | KTInduce
-  | KTFunction
   | KTBraceKeyword String
   | KTLParen
   | KTRParen
@@ -132,7 +139,7 @@ pattern TFloat value <- Token _ (KTFloat value) where TFloat value = Token Nothi
 pattern TUnicode :: Char -> Token
 pattern TUnicode value <- Token _ (KTUnicode value) where TUnicode value = Token Nothing (KTUnicode value)
 
-pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TFunction, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt :: Token
+pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt :: Token
 pattern TLet <- Token _ KTLet where TLet = Token Nothing KTLet
 pattern TFix <- Token _ KTFix where TFix = Token Nothing KTFix
 pattern TExport <- Token _ KTExport where TExport = Token Nothing KTExport
@@ -146,7 +153,6 @@ pattern TMatch <- Token _ KTMatch where TMatch = Token Nothing KTMatch
 pattern TSorry <- Token _ KTSorry where TSorry = Token Nothing KTSorry
 pattern TAxiom <- Token _ KTAxiom where TAxiom = Token Nothing KTAxiom
 pattern TInduce <- Token _ KTInduce where TInduce = Token Nothing KTInduce
-pattern TFunction <- Token _ KTFunction where TFunction = Token Nothing KTFunction
 pattern TLParen <- Token _ KTLParen where TLParen = Token Nothing KTLParen
 pattern TRParen <- Token _ KTRParen where TRParen = Token Nothing KTRParen
 pattern TLBracket <- Token _ KTLBracket where TLBracket = Token Nothing KTLBracket
@@ -163,7 +169,7 @@ pattern TKindStar <- Token _ KTKindStar where TKindStar = Token Nothing KTKindSt
 pattern TDollar <- Token _ KTDollar where TDollar = Token Nothing KTDollar
 pattern TAt <- Token _ KTAt where TAt = Token Nothing KTAt
 
-{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TFunction, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt #-}
+{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TInstance, TMatch, TSorry, TAxiom, TInduce, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TEquals, TKindStar, TDollar, TAt #-}
 
 -- the token that closeth an opening bracket; a brace keyword openeth a brace.
 closingBracket :: Token -> Maybe Token
@@ -469,8 +475,7 @@ keywordTokens =
     ("match", TMatch),
     ("sorry", TSorry),
     ("axiom", TAxiom),
-    ("unbuild", TInduce),
-    ("function", TFunction)
+    ("unbuild", TInduce)
   ]
 
 isNameChar :: Char -> Bool

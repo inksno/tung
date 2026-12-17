@@ -2,6 +2,7 @@
 {-# LANGUAGE PatternSynonyms #-}
 
 -- | nominal module and symbol identities, shared by source lookup and the core.
+-- `internSymbols` reuseth definition keys through a pure table of identities.
 module Tung.Identity
   ( ModuleId (..),
     SymbolId (SymbolId, symbolModule, symbolName),

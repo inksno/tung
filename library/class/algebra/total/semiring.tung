@@ -9,7 +9,7 @@ bring is.tung
 bring type/two.tung
 
 show class semiring: [α: *, @: α monoid_+, @: α monoid_·, *] {
-  let +_swap: [a: α, b: α, (a + b) = (b + a)]
+  let +_commute: [a: α, b: α, (a + b) = (b + a)]
 
   let ·_+: [a: α, b: α, c: α, (a · (b + c)) = ((a · b) + (a · c))]
 
@@ -31,7 +31,7 @@ bizen: [@β: *, @: β semiring, @α: *, [α, β] semiring] {
 
   let +_zero: [f:] ≔ {a ^ (a f) +_zero} extend
 
-  let +_swap: [f:, g:] ≔ {a ^ (a f) +_swap (a g)} extend
+  let +_commute: [f:, g:] ≔ {a ^ (a f) +_commute (a g)} extend
 
   let ·_+: [f:, g:, h:] ≔ {a ^ (a f) ·_+ (a g) (a h)} extend
 
@@ -43,7 +43,7 @@ bizen: [@β: *, @: β semiring, @α: *, [α, β] semiring] {
 }
 
 bizen: 𝟚 semiring {
-  let +_swap ≔ {
+  let +_commute ≔ {
     nay, nay;
     nay, yea;
     yea, nay;

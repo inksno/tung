@@ -20,7 +20,7 @@ show class hath_inner: [ρ: * out, μ: *, @: ρ field, @: ρ order_total,
   @: μ group_+, @: ρ module μ, *] {
     let inner: [μ, μ, ρ]
 
-    let inner_swap: [a: μ, b: μ, (a inner b) = (b inner a)]
+    let inner_commute: [a: μ, b: μ, (a inner b) = (b inner a)]
 
     let +_inner: [a: μ, b: μ, c: μ,
       ((a + b) inner c) = ((a inner c) + (b inner c))]

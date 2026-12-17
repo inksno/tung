@@ -91,7 +91,8 @@ bizen: [@α: *, @: α semilattice_lower, @β: *, @: β semilattice_lower,
 
     let ⋏_swallow: [a₀ ⸴ b₀:] ≔ (a₀ ⋏_swallow) lemma_⸴_= (b₀ ⋏_swallow)
 
-    let ⋏_swap: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋏_swap a₁) lemma_⸴_= (b₀ ⋏_swap b₁)
+    let ⋏_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+      ≔ (a₀ ⋏_commute a₁) lemma_⸴_= (b₀ ⋏_commute b₁)
 
     let ⋏_⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
       ≔ (a₀ ⋏_⋏ a₁ a₂) lemma_⸴_= (b₀ ⋏_⋏ b₁ b₂)
@@ -103,7 +104,8 @@ bizen: [@α: *, @: α semilattice_upper, @β: *, @: β semilattice_upper,
 
     let ⋎_swallow: [a₀ ⸴ b₀:] ≔ (a₀ ⋎_swallow) lemma_⸴_= (b₀ ⋎_swallow)
 
-    let ⋎_swap: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋎_swap a₁) lemma_⸴_= (b₀ ⋎_swap b₁)
+    let ⋎_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+      ≔ (a₀ ⋎_commute a₁) lemma_⸴_= (b₀ ⋎_commute b₁)
 
     let ⋎_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
       ≔ (a₀ ⋎_⋎ a₁ a₂) lemma_⸴_= (b₀ ⋎_⋎ b₁ b₂)

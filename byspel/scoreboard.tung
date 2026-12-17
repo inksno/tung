@@ -12,8 +12,8 @@ type team: * {
   west: team
 }
 
-bizen: team hath_to_string {
-  let to_string ≔ {
+bizen: team hath_to string {
+  let convert ≔ {
     north ^ 'north',
     south ^ 'south',
     east  ^ 'east',
@@ -75,10 +75,11 @@ let settle: [g: game, match_outcome] ≔ match g scoreline_of {
   reason inject₀ ^ (g.home call_off g.away reason) cancelled
 }
 
-let delay_of: [luck: float, ℕ] ≔ match (luck · 30.0) ⌊ $ bind to_ℕ {
-  delay some ^ delay,
-  none       ^ 0
-}
+let delay_of: [luck: float, ℕ] ≔ match (luck · 30.0) ⌊ $ bind (to @(ℕ
+  optional)) {
+    delay some ^ delay,
+    none       ^ 0
+  }
 
 let start: [g: game, (match_outcome task) effect]
   ≔ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
@@ -99,29 +100,29 @@ let apply_outcome
 
 let print_outcome: [match_outcome, 𝟙 effect] ≔ {
   line finished ^ >{then,
-    line.home to_string $ write,
+    line.home to @string $ write,
     ' ' write,
-    line.home_score to_string $ write,
+    line.home_score to @string $ write,
     ' - ' write,
-    line.away_score to_string $ write,
+    line.away_score to @string $ write,
     ' ' write,
-    line.away to_string $ write_line
+    line.away to @string $ write_line
   },
   c cancelled ^ >{then,
-    c.home to_string $ write,
+    c.home to @string $ write,
     ' - ' write,
-    c.away to_string $ write,
+    c.away to @string $ write,
     ':cancelled:' write,
     c.reason write_line
   }
 }
 
 let print_standing: [s: standing, 𝟙 effect] ≔ >{then,
-  s.team to_string $ write,
+  s.team to @string $ write,
   ':' write,
-  s.points to_string $ write,
+  s.points to @string $ write,
   ' points from ' write,
-  s.played to_string $ write,
+  s.played to @string $ write,
   match s.played ≤ +1 {
     yea ^ ' game' write_line,
     nay ^ ' games' write_line

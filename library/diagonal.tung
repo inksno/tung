@@ -18,7 +18,7 @@ show let lawvere
   ≔ ({h ^ a h} leibnitz hit) symmetry
 
 ## no truth value is its own complement.
-let lemma_∁_fixed: [b: 𝟚, (b ∁) ≠ b] ≔ match b {
+let lemma_∁_≠: [b: 𝟚, (b ∁) ≠ b] ≔ match b {
   yea;
   nay ^ {}
 }
@@ -26,5 +26,5 @@ let lemma_∁_fixed: [b: 𝟚, (b ∁) ≠ b] ≔ match b {
 ## cantor's theorem: no `a f` is the subset of the values outside their own
 ## subset, so no `f` reacheth every subset of `α`.
 show let cantor: [@α: *, f: [α, α powerset], a: α, (a f) ≠ (f diagonal ∁)] ≔ {
-  hit ^ (a (a f)) lemma_∁_fixed (f lawvere ∁ a hit)
+  hit ^ (a (a f)) lemma_∁_≠ (f lawvere ∁ a hit)
 }

@@ -1,6 +1,6 @@
 bring _foreign.tung
 bring class/algebra/total/hath_multiply.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring effect/file.tung
 bring type/one.tung
 bring type/or.tung
@@ -9,8 +9,8 @@ bring type/string/building.tung
 ## a file path kept distinct from arbitrary strings at api boundaries.
 show type file_path: * { file_path_of: [string, file_path] }
 
-bizen: file_path hath_to_string {
-  let to_string: [t file_path_of:] ≔ t
+bizen: file_path hath_to string {
+  let convert: [t file_path_of:] ≔ t
 }
 
 show let join

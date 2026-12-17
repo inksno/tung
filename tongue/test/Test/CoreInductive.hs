@@ -37,7 +37,7 @@ tests =
     -- an earlier field only instantiateth a later one's type, so it stayeth a
     -- projection of the folded value. forced, `boxes_at n` is an induction
     -- stuck on `n`, and quoting it quoteth its step, which runneth 2^60
-    -- steps, as `(s lemma_inverse_of z).value` forced quoted every method of
+    -- steps, as `(s lemma_reciprocate_of z).value` forced quoted every method of
     -- the quotient eliminator its definition is stuck in.
     expectEq "a dependent field's type nameth the folded earlier field" (Right ()) $ do
       start <- boxEnvironment

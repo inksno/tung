@@ -16,13 +16,6 @@ show let ≤_flip
   : [@α: *, @: α order_total, a: α, b: α, k: (a ≤ b) = nay, (b ≤ a) = yea]
   ≔ {c ^ (c ≍ nay) ≤ (b ≤ a)} yea_transport k (a ≤_total b)
 
-## transitivity for comparisons known to hold.
-show let ≤_yea_transit
-  : [@α: *, @: α order_partial, a: α, b: α, c: α, k₀: (a ≤ b) = yea,
-    k₁: (b ≤ c) = yea, (a ≤ c) = yea]
-  ≔ (_ ≤ (a ≤ c)) yea_transport k₁
-    ({d ^ >{≤, d, b ≤ c, a ≤ c}} yea_transport k₀ (a ≤_transit b c))
-
 show let compare: [@α: *, @: α order_total, a: α, b: α, 𝟛]
   ≔ (a ≤ b) if ((b ≤ a) if mid fore) aft
 

@@ -3,6 +3,20 @@
 // before a request, and text and file changes invalidate models and caches.
 // a written name resolveth as checking resolved it, else to a local binder
 // in scope, else through the module's visible names; nothing is guessed.
+//
+// `WorkspaceIndex` owneth one pending or resolved syntax request per
+// document text and version, shared by navigation, checks, and
+// highlighting; edits cancel it, obsolete replies cannot refill the cache,
+// and every request awaiteth the syntax it needeth. a name resolveth to a
+// document's `Definition` or to a `PrimitiveDefinition`, which hath no
+// declaration, file, or range, so a feature that needeth a declaration
+// narroweth first. a pattern binder that nameth a visible constructor is
+// that constructor, and a field `type.field` is the named slot of its type's
+// constructor. navigation fetcheth names for open documents, and references
+// and rename for every document. a bring path's module is the file its
+// document's names report, matched to a document by real path; the editor
+// resolveth no bring itself. an edit forgetteth the names of documents that
+// reached the edited file, and a created or deleted file forgetteth all.
 import * as childProcess from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";

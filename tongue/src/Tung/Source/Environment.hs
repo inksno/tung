@@ -1,5 +1,10 @@
--- | checked module state, visible names, exports, and class registries.
--- import aliases change visibility, while kernel identities remain fixed.
+-- | checked module state, visible names, exports, and class registries. import
+-- aliases change visibility, while kernel identities remain fixed.
+--
+-- a newly checked module's own bodies, metadata, checking references, names,
+-- and registries are interned through `Tung.Identity.internSymbols`, and
+-- recorded results share those bodies; imported definitions are not walked
+-- again. `sourceHoles` returneth a checked module's goals.
 module Tung.Source.Environment
   ( SourceProgram (..),
     sourceEnvironment,

@@ -36,19 +36,19 @@ wellFoundedTests library example =
   where
     compile = compileWith library "dependent_wellfounded.tung"
 
--- the library's well-founded `under` on `ℕ` serveth numeric and size measures.
+-- the library's well-founded `below` on `ℕ` serveth numeric and size measures.
 boundedTests :: Library -> [Test]
 boundedTests library =
   [ normalisesAll
-      "under measures count down by two and over list cardinality"
+      "below measures count down by two and over list cardinality"
       (compile "")
       [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
     evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
-    rejectContaining "a number is not under itself" "cannot unify" (compile "let bad: [n: ℕ, n under n] ≔ n under_next"),
-    rejectContaining "a list is not under its own cardinality" "cannot unify" (compile "let bad: [x: ℕ, l: ℕ list, ((x ‥ l) cardinality) under ((x ‥ l) cardinality)] ≔ x ‥_cardinality_under l")
+    rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ, n below n] ≔ n below_next"),
+    rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ, l: ℕ list, ((x ‥ l) cardinality) below ((x ‥ l) cardinality)] ≔ x ‥_cardinality_below l")
   ]
   where
-    compile extra = compileWith library "under.tung" (prelude ++ extra)
+    compile extra = compileWith library "below.tung" (prelude ++ extra)
     prelude =
       """
       bring class/hath_cardinality.tung
@@ -58,17 +58,17 @@ boundedTests library =
       bring type/list_theorem.tung
       bring type/natural.tung
       let halve: [n:ℕ, ℕ] ≔
-        {_ ^ ℕ} wellfounded_recur_by {x ^ x} under_wellfounded
+        {_ ^ ℕ} wellfounded_recur_by {x ^ x} below_wellfounded
           {n, recur ^ match n {
             0 ^ 0,
             1 ^ 0,
-            (k next) next ^ (k recur (k under_transit (k next) ((k next) next) (k under_next) ((k next) under_next))) + 1
+            (k next) next ^ (k recur (k below_transit (k next) ((k next) next) (k below_next) ((k next) below_next))) + 1
           }} n
       let total: [l:ℕ list, ℕ] ≔
-        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality under_wellfounded
+        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality below_wellfounded
           {l, recur ^ match l {
             empty ^ 0,
-            x ‥ leftover ^ x + (leftover recur (x ‥_cardinality_under leftover))
+            x ‥ leftover ^ x + (leftover recur (x ‥_cardinality_below leftover))
           }} l
 
       """

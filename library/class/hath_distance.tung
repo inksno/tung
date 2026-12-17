@@ -21,7 +21,7 @@ show class hath_distance: [α: *, β: * out, @: β monoid_+, @: β order_total, 
 
   let distance_zero: [a: α, b: α, at_zero: (a distance b) = zero, a = b]
 
-  let distance_swap: [a: α, b: α, (a distance b) = (b distance a)]
+  let distance_commute: [a: α, b: α, (a distance b) = (b distance a)]
 
   let distance_triangle: [a: α, b: α, c: α,
     ((a distance c) ≤ ((a distance b) + (b distance c))) = yea]

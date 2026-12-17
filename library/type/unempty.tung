@@ -10,6 +10,7 @@ bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring combinator.tung
 bring is.tung
 bring type/list.tung
@@ -23,14 +24,19 @@ show type unempty: [α: *, *] { ‥′: [α, α list, α unempty] }
 ## build a one-member unempty list.
 show let singleton: [@α: *, a: α, α unempty] ≔ a ‥′ empty
 
-## expose a unempty list as an ordinary list.
-show let to_list: [@α: *, (first ‥′ leftover): α unempty, α list]
-  ≔ first ‥ leftover
+let to_list: [@α: *, (first ‥′ leftover): α unempty, α list] ≔ first ‥ leftover
 
-## make a unempty list when the input hath a first member.
-show let from_list: [@α: *, α list, (α unempty) optional] ≔ {
-  empty            ^ none,
-  first ‥ leftover ^ (first ‥′ leftover) some
+## an unempty list as an ordinary list.
+bizen: [@α: *, (α unempty) hath_to (α list)] {
+  let convert ≔ to_list
+}
+
+## an unempty list when the list hath a first member, and none otherwise.
+bizen: [@α: *, (α list) hath_to ((α unempty) optional)] {
+  let convert: [l:] ≔ match l {
+    empty            ^ none,
+    first ‥ leftover ^ (first ‥′ leftover) some
+  }
 }
 
 show let head: [@α: *, (first ‥′ _): α unempty, α] ≔ first

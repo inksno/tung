@@ -43,7 +43,7 @@ show let one_f
 show let /_f
   : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
     a: α, ((a /) f) = ((a f) /)]
-  ≔ (a f) /_alone ((a /) f) >{transit,
+  ≔ (a f) /_unique ((a /) f) >{transit,
     ((a /) hom a) symmetry,
     f leibnitz (a /_·),
     f one_f hom
@@ -136,7 +136,7 @@ show let kernel_fibre
       ((a /) hom b) symmetry,
       in_kernel
     }
-    let inverts: (((a f) /) = ((b f) /)) ≔ (b f) /_alone ((a f) /) undone
+    let inverts: (((a f) /) = ((b f) /)) ≔ (b f) /_unique ((a f) /) undone
     yield >{transit, ((a f) /_/) symmetry, / leibnitz inverts, (b f) /_/}
   )
 

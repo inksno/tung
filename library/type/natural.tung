@@ -9,7 +9,7 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
@@ -106,8 +106,8 @@ bizen: ℕ hath_% {
   let % ≔ divide_leftover
 }
 
-bizen: ℕ hath_to_string {
-  let to_string ≔ to_string
+bizen: ℕ hath_to string {
+  let convert ≔ to_string
 }
 
 ## the laws below are proved by induction on the structural models.
@@ -160,10 +160,11 @@ let lemma_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ match
   c′ next ^ next leibnitz (a lemma_+_+ b c′)
 }
 
-let lemma_+_swap: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ match b {
+let lemma_+_commute: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ match b {
   0       ^ (a lemma_zero_+) symmetry,
   b′ next ^
-    (next leibnitz (a lemma_+_swap b′)) transit ((b′ lemma_next_+ a) symmetry)
+    (next leibnitz (a lemma_+_commute b′)) transit
+      ((b′ lemma_next_+ a) symmetry)
 }
 
 ## (p + q) + (r + s) regroupeth as (p + r) + (q + s).
@@ -172,7 +173,7 @@ let lemma_+_trade
   ≔ (
     let inner: [(b + (c + d)) = (c + (b + d))] ≔ >{transit,
       b lemma_+_+ c d,
-      (_ + d) leibnitz (b lemma_+_swap c),
+      (_ + d) leibnitz (b lemma_+_commute c),
       (c lemma_+_+ b d) symmetry
     }
     yield >{transit,
@@ -245,7 +246,7 @@ bizen: ℕ monoid_· {
 }
 
 bizen: ℕ semiring {
-  let +_swap ≔ lemma_+_swap
+  let +_commute ≔ lemma_+_commute
 
   let ·_+ ≔ lemma_·_+
 
@@ -312,7 +313,7 @@ show let +_∸: [a: ℕ, b: ℕ, ((a + b) ∸ b) = a] ≔ match b {
 ## the last two of three summands may swap places.
 let lemma_+_turn: [a: ℕ, b: ℕ, c: ℕ, ((a + b) + c) = ((a + c) + b)] ≔ >{transit,
   (a lemma_+_+ b c) symmetry,
-  (a +) leibnitz (b lemma_+_swap c),
+  (a +) leibnitz (b lemma_+_commute c),
   a lemma_+_+ c b
 }
 
@@ -325,48 +326,48 @@ show let next_·: [a: ℕ, b: ℕ, ((a next) · b) = ((a · b) + b)] ≔ match b
 }
 
 ## multiplication is commutative.
-show let ·_swap: [a: ℕ, b: ℕ, (a · b) = (b · a)] ≔ match b {
+show let ·_commute: [a: ℕ, b: ℕ, (a · b) = (b · a)] ≔ match b {
   0       ^ (a lemma_zero_·) symmetry,
-  b′ next ^ ((_ + a) leibnitz (a ·_swap b′)) transit ((b′ next_· a) symmetry)
+  b′ next ^ ((_ + a) leibnitz (a ·_commute b′)) transit ((b′ next_· a) symmetry)
 }
 
-## `a` is under `b` when `a` is smaller: `(a next) ≤ b`. as a relation it is
+## `a` is below `b` when `a` is smaller: `(a next) ≤ b`. as a relation it is
 ## wellfounded, so recursion may follow it on a measure in `ℕ`.
-show let under: [a: ℕ, b: ℕ, *] ≔ ((a next) ≤ b) = yea
+show let below: [a: ℕ, b: ℕ, *] ≔ ((a next) ≤ b) = yea
 
 let lemma_≤_next: [a: ℕ, (a ≤ (a next)) = yea] ≔ match a {
   0       ^ reflect,
   a′ next ^ a′ lemma_≤_next
 }
 
-## every number is under its next.
-show let under_next: [a: ℕ, a under (a next)] ≔ a lemma_≤_reflect
+## every number is below its next.
+show let below_next: [a: ℕ, a below (a next)] ≔ a lemma_≤_reflect
 
-## being under goeth through.
-show let under_transit: [a: ℕ, b: ℕ, c: ℕ, a under b, b under c, a under c] ≔ {
+## being below goeth through.
+show let below_transit: [a: ℕ, b: ℕ, c: ℕ, a below b, b below c, a below c] ≔ {
   d₀, d₁ ^
     (a next) ≤_yea_transit b c d₀
       (b ≤_yea_transit (b next) c (b lemma_≤_next) d₁)
 }
 
-## no number is under itself.
-show let under_self: [a: ℕ, a under a, 𝟘] ≔ match a {
+## no number is below itself.
+show let below_self: [a: ℕ, a below a, 𝟘] ≔ match a {
   0       ^ {},
-  a′ next ^ a′ under_self
+  a′ next ^ a′ below_self
 }
 
-## everything under `n` is accessible, by induction on `n`.
-let lemma_under_accessible: [a: ℕ, b: ℕ, below: b under a, ℕ accessible under b]
+## everything below `n` is accessible, by induction on `n`.
+let lemma_below_accessible: [a: ℕ, b: ℕ, held: b below a, ℕ accessible below b]
   ≔ match a {
-    0       ^ match below {},
+    0       ^ match held {},
     a′ next ^ {
-      c: ℕ, q: c under b ^
-        a′ lemma_under_accessible c ((c next) ≤_yea_transit b a′ q below)
+      c: ℕ, q: c below b ^
+        a′ lemma_below_accessible c ((c next) ≤_yea_transit b a′ q held)
     } access
   }
 
-show let under_wellfounded: ℕ wellfounded under ≔ {
-  n ^ (n lemma_under_accessible) access
+show let below_wellfounded: ℕ wellfounded below ≔ {
+  n ^ (n lemma_below_accessible) access
 }
 
 ## `p` holdeth a quotient and leftover that rebuild `n` when dividing by `e
@@ -376,14 +377,13 @@ let rebuild: [n: ℕ, e: ℕ, q ⸴ r: ℕ ∧ ℕ, *] ≔ ((q · (e next)) + r)
 ## `p` holdeth a leftover at most `e`.
 let bound: [e: ℕ, _ ⸴ r: ℕ ∧ ℕ, *] ≔ (r ≤ e) = yea
 
-## a number at most `b` that is not `b` is under it.
-show let ≤_≭
-  : [a: ℕ, b: ℕ, below: (a ≤ b) = yea, apart: (a ≍ b) = nay, a under b]
+## a number at most `b` that is not `b` is below it.
+show let ≤_≭: [a: ℕ, b: ℕ, held: (a ≤ b) = yea, apart: (a ≍ b) = nay, a below b]
   ≔ match a, b {
     0,       0       ^ match apart {},
     0,       _ next  ^ reflect,
-    _ next,  0       ^ match below {},
-    a′ next, b′ next ^ a′ ≤_≭ b′ below apart
+    _ next,  0       ^ match held {},
+    a′ next, b′ next ^ a′ ≤_≭ b′ held apart
   }
 
 let lemma_divide_step_rebuild

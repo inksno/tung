@@ -4,7 +4,7 @@ bring class/functor.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/order_total.tung
 bring is.tung
@@ -90,16 +90,20 @@ show let put
 ## a bag holding `a` once.
 show let singleton: [@α: *, @: α order_total, a: α, α bag] ≔ empty put a
 
-## the bag of a list's values, each as often as the list holdeth it.
-show let from_list: [@α: *, @: α order_total, α list, α bag] ≔ {
+let from_list: [@α: *, @: α order_total, α list, α bag] ≔ {
   list~empty       ^ empty,
   first ‥ leftover ^ (leftover from_list) put first
 }
 
+## the bag of a list's values, each as often as the list holdeth it.
+bizen: [@α: *, @: α order_total, (α list) hath_to (α bag)] {
+  let convert ≔ from_list
+}
+
 ## each value with how many times the bag holdeth it, in increasing order.
-show let to_list
-  : [@α: *, @: α order_total, entry… counted _: α bag, (α ∧ ℕ) list]
-  ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
+bizen: [@α: *, @: α order_total, (α bag) hath_to ((α ∧ ℕ) list)] {
+  let convert: [entry… counted _:] ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
+}
 
 let count_entry: [@α: *, @: α order_total, (α ∧ ℕ) list, α, ℕ] ≔ {
   list~empty,       _ ^ 0,
@@ -144,19 +148,19 @@ let repeat_string: [s: string, ℕ, string] ≔ {
 }
 
 ## each entry after the first, as `, a` once for each time it is held.
-let rest_string: [@α: *, @: α hath_to_string, (α ∧ ℕ) list, string] ≔ {
+let rest_string: [@α: *, @: α hath_to string, (α ∧ ℕ) list, string] ≔ {
   list~empty   ^ '',
-  (a ⸴ k) ‥ a… ^ ((a to_string) repeat_string (k next)) · (a… rest_string)
+  (a ⸴ k) ‥ a… ^ ((a to @string) repeat_string (k next)) · (a… rest_string)
 }
 
-let entries_string: [@α: *, @: α hath_to_string, (α ∧ ℕ) list, string] ≔ {
+let entries_string: [@α: *, @: α hath_to string, (α ∧ ℕ) list, string] ≔ {
   list~empty   ^ '',
   (a ⸴ k) ‥ a… ^
-    ((a to_string) · ((a to_string) repeat_string k)) · (a… rest_string)
+    ((a to @string) · ((a to @string) repeat_string k)) · (a… rest_string)
 }
 
 ## a bag is written as its values in increasing order, each as often as it
 ## is held: the bag of `2`, `1`, `2` is `{1, 2, 2}`.
-bizen: [@α: *, @: α order_total, @: α hath_to_string, (α bag) hath_to_string] {
-  let to_string: [entry… counted _:] ≔ ('{' · (entry… entries_string)) · '}'
+bizen: [@α: *, @: α order_total, @: α hath_to string, (α bag) hath_to string] {
+  let convert: [entry… counted _:] ≔ ('{' · (entry… entries_string)) · '}'
 }

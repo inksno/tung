@@ -32,10 +32,30 @@ prose may still use a fixed term of the literature, as `left adjoint`, beside
 the name.
 
 a name useth the plain verb, as `gather`, `negate`, and `sift`, unless it
-must tell the agent, the patient, or the event apart. an agent adjective,
+must tell the agent, the patient, or the event apart. a proposition may take
+the verb's `-eth` form, as `p holdeth` and `q representeth u d`. an agent adjective,
 describing the one who doeth, taketh `-and`; and an event
 or an action taketh `-ing`. `-and` and `-ing` never stand for
 each other. a patient is named by its past participle, as `sifted`.
+
+## words for laws and relations
+
+one concept taketh one word across the library:
+
+- a law that an operation's operands trade places is `_commute`, as
+  `+_commute` and `distance_commute`; a law that a relation's sides trade
+  places is `_symmetry`, as `symmetry` for `=` and `≈_symmetry`.
+- a law that only one value hath a property is `_unique`, as `zero_unique`
+  and `factor_unique`.
+- the unary inverse of `·` where `+` standeth beside it is to reciprocate,
+  as `/`, `ℝ`'s `reciprocate`, and `ℚ`'s `reciprocate_ℚ`; an inverse with no
+  such pair, as in a groupoid or an equivalence, is to invert.
+- the strict order is `below`, and its converse `above`.
+- extensionality is `extend`.
+- a conversion between types is a `hath_to` bizen, whose member is
+  `convert`, and a call useth `to`, naming its target: `n to @ℤ`. a law
+  about one nameth `to` in term order, as `to_+`; a private helper behind
+  one is `a_to_b`, as `ℕ_to_ℤ`.
 
 ## placeholder names
 
@@ -60,7 +80,6 @@ rendereth a type.
 | -------------- | -------- | ------ |
 | absorb         | swallow  |        |
 | change         | tweak    |        |
-| commute        | swap     |        |
 | condition      | kilter   |        |
 | default        | fallback |        |
 | eliminate      | unbuild  |        |
@@ -74,7 +93,6 @@ rendereth a type.
 | language       | tongue   |        |
 | remainder      | leftover |        |
 | remove         | rid      |        |
-| rest           | leftover |        |
 | result         | outcome  |        |
 | second         | other    |        |
 | separate       | shed     |        |

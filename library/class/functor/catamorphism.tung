@@ -7,8 +7,8 @@ bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
-bring class/order/semilattice_bounded_upper.tung
 bring class/order/semilattice_lower.tung
+bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper.tung
 bring class/order/semilattice_upper_bounded.tung
 
@@ -29,7 +29,7 @@ show let gather_map
 
 ## combine every value with ⋏; an empty collection yieldeth ⊤.
 show let …⋏
-  : [@φ: [*, *], @: φ catamorphism, @α: *, @: α semilattice_bounded_upper,
+  : [@φ: [*, *], @: φ catamorphism, @α: *, @: α semilattice_lower_bounded,
     af: α φ, α]
   ≔ af gather₁ ⊤ ⋏
 

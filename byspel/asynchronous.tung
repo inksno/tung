@@ -14,4 +14,4 @@ let answer: ℤ effect
     })
 
 let main: 𝟙 effect
-  ≔ ('async' write_line) then (answer map to_string $ bind write_line)
+  ≔ ('async' write_line) then (answer map (to @string) $ bind write_line)

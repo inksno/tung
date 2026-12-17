@@ -1,8 +1,15 @@
--- | filesystem project loading is kept outside parsing and import semantics.
--- the loader resolveth relative imports into the flat source bundle consumed by the
--- checker, and rejecteth path collisions instead of silently choosing one file.
--- the editor's load readeth unsaved texts first and leaveth out a bring it
--- cannot resolve, so checking reporteth it at its span.
+-- | filesystem project loading is kept outside parsing and import semantics. the
+-- loader resolveth relative imports into the flat source bundle consumed by
+-- the checker, and rejecteth path collisions instead of silently choosing one
+-- file.
+--
+-- a `Project` holdeth the root text, reachable imported text, and file paths
+-- for diagnostics. each snapshot shareth its located parse between import
+-- discovery and compilation, and filesystem projects keep snapshots beside
+-- their text and owning paths. `loadEditorProject` readeth unsaved texts,
+-- keyed by canonical path, before files, and leaveth out a missing or
+-- ambiguous bring, so checking reporteth it at its span; the command line
+-- refuseth both.
 module Tung.Project
   ( Project (..),
     loadProjectFile,

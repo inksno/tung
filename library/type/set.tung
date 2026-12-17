@@ -5,6 +5,7 @@ bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
+bring class/hath_to.tung
 bring class/order/hath_at_most.tung
 bring class/order/lattice.tung
 bring class/order/lattice_distributive.tung
@@ -31,8 +32,12 @@ type _set: [α: *, valid: [α list, 𝟚], *] {
 ## a finite set in the canonical order of one lawful total-order dictionary.
 show let set: [α: *, @: α order_total, *] ≔ α _set sorted
 
+let to_list: [@α: *, @: α order_total, a… ordered _: α set, α list] ≔ a…
+
 ## the increasing list of distinct members.
-show let to_list: [@α: *, @: α order_total, a… ordered _: α set, α list] ≔ a…
+bizen: [@α: *, @: α order_total, (α set) hath_to (α list)] {
+  let convert ≔ to_list
+}
 
 let members_sorted
   : [@α: *, @: α order_total, s: α set, ((s to_list) sorted) = yea]
@@ -48,10 +53,14 @@ show let put: [@α: *, @: α order_total, a… ordered proof: α set, a: α, α 
 
 show let singleton: [@α: *, @: α order_total, a: α, α set] ≔ empty put a
 
-## sort and rid duplicates; this is a function, not a raw constructor.
-show let from_list: [@α: *, @: α order_total, α list, α set] ≔ {
+let from_list: [@α: *, @: α order_total, α list, α set] ≔ {
   list~empty       ^ empty,
   first ‥ leftover ^ (leftover from_list) put first
+}
+
+## a list sorted and rid of duplicates.
+bizen: [@α: *, @: α order_total, (α list) hath_to (α set)] {
+  let convert ≔ from_list
 }
 
 show let keep
@@ -66,8 +75,10 @@ show let rid: [@α: *, @: α order_total, s: α set, b: α, α set]
 show let ∖: [@α: *, @: α order_total, a: α set, b: α set, α set]
   ≔ a keep {c ^ ((b to_list) contain c) if nay yea}
 
-show let to_powerset: [@α: *, @: α order_total, a… ordered _: α set, α powerset]
-  ≔ a… contain
+## a finite set as the powerset member that holdeth its members.
+bizen: [@α: *, @: α order_total, (α set) hath_to (α powerset)] {
+  let convert: [a… ordered _:] ≔ a… contain
+}
 
 bizen: [@α: *, @: α order_total, (α set) hath_∋ α] {
   let ∋: [s:, a:] ≔ (s to_list) contain a
@@ -87,11 +98,11 @@ let list_identity
   }
 
 ## finite sets with the same members are identical.
-show let extensionality
+show let extend
   : [@α: *, @: α order_total, a: α set, b: α set,
     equal_members: [c: α, (a ∋ c) = (b ∋ c)], a = b]
   ≔ a list_identity b
-    ((a to_list) set_list_theorem~extensionality (b to_list) (a members_sorted)
+    ((a to_list) set_list_theorem~extend (b to_list) (a members_sorted)
       (b members_sorted) equal_members)
 
 let join
@@ -123,7 +134,7 @@ let ∋_meet
 let join_join
   : [@α: *, @: α order_total, a: α set, b: α set, c: α set,
     <{join, a, b, c} = >{join, a, b, c}]
-  ≔ <{join, a, b, c} extensionality >{join, a, b, c} {
+  ≔ <{join, a, b, c} extend >{join, a, b, c} {
     d ^ >{transit,
       (a join b) ∋_join c d,
       (_ ⋎ (c ∋ d)) leibnitz (a ∋_join b d),
@@ -134,9 +145,7 @@ let join_join
   }
 
 let empty_join: [@α: *, @: α order_total, a: α set, (empty join a) = a]
-  ≔ (empty join a) extensionality a {
-    b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)
-  }
+  ≔ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
 
 let implication_chain
   : [p: 𝟚, q: 𝟚, r: 𝟚, prove: [p = yea, q = yea, r = yea], (p ≤ (q ≤ r)) = yea]
@@ -187,20 +196,18 @@ bizen: [@α: *, @: α order_total, (α set) semilattice_lower] {
   let ⋏ ≔ meet
 
   let ⋏_swallow: [a:]
-    ≔ (a meet a) extensionality a {
-      b ^ (a ∋_meet a b) transit ((a ∋ b) ⋏_swallow)
-    }
+    ≔ (a meet a) extend a {b ^ (a ∋_meet a b) transit ((a ∋ b) ⋏_swallow)}
 
-  let ⋏_swap: [a:, b:]
-    ≔ (a meet b) extensionality (b meet a) {
+  let ⋏_commute: [a:, b:]
+    ≔ (a meet b) extend (b meet a) {
       c ^ >{transit,
         a ∋_meet b c,
-        (a ∋ c) ⋏_swap (b ∋ c),
+        (a ∋ c) ⋏_commute (b ∋ c),
         (b ∋_meet a c) symmetry
       }
     }
 
-  let ⋏_⋏: [a:, b:, c:] ≔ <{meet, a, b, c} extensionality >{meet, a, b, c} {
+  let ⋏_⋏: [a:, b:, c:] ≔ <{meet, a, b, c} extend >{meet, a, b, c} {
     d ^ >{transit,
       (a meet b) ∋_meet c d,
       (_ semilattice_lower~⋏ (c ∋ d)) leibnitz (a ∋_meet b d),
@@ -215,15 +222,13 @@ bizen: [@α: *, @: α order_total, (α set) semilattice_upper] {
   let ⋎ ≔ join
 
   let ⋎_swallow: [a:]
-    ≔ (a join a) extensionality a {
-      b ^ (a ∋_join a b) transit ((a ∋ b) ⋎_swallow)
-    }
+    ≔ (a join a) extend a {b ^ (a ∋_join a b) transit ((a ∋ b) ⋎_swallow)}
 
-  let ⋎_swap: [a:, b:]
-    ≔ (a join b) extensionality (b join a) {
+  let ⋎_commute: [a:, b:]
+    ≔ (a join b) extend (b join a) {
       c ^ >{transit,
         a ∋_join b c,
-        (a ∋ c) ⋎_swap (b ∋ c),
+        (a ∋ c) ⋎_commute (b ∋ c),
         (b ∋_join a c) symmetry
       }
     }
@@ -233,7 +238,7 @@ bizen: [@α: *, @: α order_total, (α set) semilattice_upper] {
 
 bizen: [@α: *, @: α order_total, (α set) lattice] {
   let ⋏_⋎_swallow: [a:, b:]
-    ≔ (a meet (a join b)) extensionality a {
+    ≔ (a meet (a join b)) extend a {
       c ^ >{transit,
         a ∋_meet (a join b) c,
         ((a ∋ c) ⋏ _) leibnitz (a ∋_join b c),
@@ -242,7 +247,7 @@ bizen: [@α: *, @: α order_total, (α set) lattice] {
     }
 
   let ⋎_⋏_swallow: [a:, b:]
-    ≔ (a join (a meet b)) extensionality a {
+    ≔ (a join (a meet b)) extend a {
       c ^ >{transit,
         a ∋_join (a meet b) c,
         ((a ∋ c) ⋎ _) leibnitz (a ∋_meet b c),
@@ -253,7 +258,7 @@ bizen: [@α: *, @: α order_total, (α set) lattice] {
 
 bizen: [@α: *, @: α order_total, (α set) lattice_distributive] {
   let ⋏_⋎: [a:, b:, c:]
-    ≔ (a meet (b join c)) extensionality ((a meet b) join (a meet c)) {
+    ≔ (a meet (b join c)) extend ((a meet b) join (a meet c)) {
       d ^ >{transit,
         a ∋_meet (b join c) d,
         ((a ∋ d) ⋏ _) leibnitz (b ∋_join c d),
@@ -265,7 +270,7 @@ bizen: [@α: *, @: α order_total, (α set) lattice_distributive] {
     }
 
   let ⋎_⋏: [a:, b:, c:]
-    ≔ (a join (b meet c)) extensionality ((a join b) meet (a join c)) {
+    ≔ (a join (b meet c)) extend ((a join b) meet (a join c)) {
       d ^ >{transit,
         a ∋_join (b meet c) d,
         ((a ∋ d) ⋎ _) leibnitz (b ∋_meet c d),
@@ -295,7 +300,7 @@ bizen: [@α: *, @: α order_total, (α set) monoid_·] {
   let one_· ≔ empty_join
 
   let ·_one: [a:]
-    ≔ (a join empty) extensionality a {
-      b ^ >{transit, a ∋_join empty b, (a ∋ b) ⋎_swap nay, (a ∋ b) ⟂_⋎}
+    ≔ (a join empty) extend a {
+      b ^ >{transit, a ∋_join empty b, (a ∋ b) ⋎_commute nay, (a ∋ b) ⟂_⋎}
     }
 }

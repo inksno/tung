@@ -1,5 +1,7 @@
--- shared assertions preserve the boundary between static evaluator rejection and
--- deliberate runtime failure from an unhandled effect.
+-- shared assertions preserve the boundary between static evaluator rejection
+-- and deliberate runtime failure from an unhandled effect. further library
+-- imports are compiled once per process; a test replacing a library source
+-- invalidateth that cache and its compiled dependants in both shared helpers.
 module Test.Harness
   ( Test,
     runGroups,

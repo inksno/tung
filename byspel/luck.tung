@@ -5,7 +5,7 @@ let fallback: float effect
   ≔ ('could not read a float; using 0.0' write_line) then (0.0 pure)
 
 let read_user: float effect ≔ read bind {
-  line some ^ match line from_string {
+  line some ^ match line to @(float optional) {
     value some ^ value pure,
     none       ^ fallback
   },

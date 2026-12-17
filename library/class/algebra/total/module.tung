@@ -62,7 +62,7 @@ show let ∘_zero: [@ρ: *, @μ: *, @: ρ module μ, r: ρ, (r ∘ (zero @μ)) =
 ## a negated scalar negateth the outcome.
 show let -_∘
   : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, ((r -) ∘ a) = ((r ∘ a) -)]
-  ≔ (r ∘ a) -_alone ((r -) ∘ a) >{transit,
+  ≔ (r ∘ a) -_unique ((r -) ∘ a) >{transit,
     ((r -) +_∘ r a) symmetry,
     (_ ∘ a) leibnitz (r group_add~-_+),
     a zero_∘
@@ -71,7 +71,7 @@ show let -_∘
 ## scaling a negated value negateth the outcome.
 show let ∘_-
   : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, (r ∘ (a -)) = ((r ∘ a) -)]
-  ≔ (r ∘ a) -_alone (r ∘ (a -)) >{transit,
+  ≔ (r ∘ a) -_unique (r ∘ (a -)) >{transit,
     (r ∘_+ (a -) a) symmetry,
     (r ∘) leibnitz (a group_add~-_+),
     r ∘_zero

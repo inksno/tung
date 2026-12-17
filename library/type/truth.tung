@@ -123,7 +123,7 @@ show let extend
     truth path_constant a b]
   ≔ (
     let u
-      ≔ (f inverse_to_≃ g {c ^ ((c g) f) b.proof_proposition c} {
+      ≔ (f invert_to_≃ g {c ^ ((c g) f) b.proof_proposition c} {
         c ^ ((c f) g) a.proof_proposition c
       }) ≃_to_path
     yield {

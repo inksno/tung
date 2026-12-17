@@ -2,6 +2,14 @@
 
 -- | explicit dependent terms. local variables use de bruijn indices; universe
 -- parameters and inference holes are distinct from term variables.
+--
+-- this module owneth pure core decomposition, application building, local
+-- shifting, and universe traversal and substitution. `mapChildren` owneth each
+-- constructor's binder increments; `traverseScoped` shareth preorder traversal
+-- with a lazy default descent and doth not revisit replacements, leaving
+-- local-index and error rules to callers. checking, induction, normalisation,
+-- and elaboration share these; constraint solving stayeth in `Universe` and
+-- semantic neutral spines in `Normalise`.
 module Tung.Core.Syntax
   ( Level (..),
     Constraint (..),

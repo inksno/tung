@@ -355,7 +355,7 @@ well-founded recursion is library code in `type/accessible.tung`:
 `wellfounded_recur_by` taketh a result motive, a measure, a
 well-foundedness proof, a step, and an input, and the step's recursive call
 requireth a smaller-measure proof. `type/natural.tung` provideth
-`under_wellfounded` and `type/list_theorem.tung` `‥_cardinality_under` for list
+`below_wellfounded` and `type/list_theorem.tung` `‥_cardinality_below` for list
 tails; [`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
 
 ## types
@@ -679,7 +679,7 @@ let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
   `(b g) f`, `b contract a p` a path from `b g` to any point `a` of the
   fibre with `p: {_ ^ β} path b (a f)`, and `b contract_path a p` the square
   between `b g_path` and `p` over it. `type/equivalent.tung` giveth `forth`,
-  `back`, and `≃_reflect`; `f inverse_to_≃ g f_g g_f` is an equivalence of
+  `back`, and `≃_reflect`; `f invert_to_≃ g f_g g_f` is an equivalence of
   functions that undo each other, and `x forth_to_path y r` joineth two
   equivalences whose functions `r` joineth.
 - `{j = 0 ^ e, j = k ^ f} glue β` is a glue type: each case of the system

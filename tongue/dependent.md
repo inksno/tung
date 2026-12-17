@@ -64,7 +64,7 @@ and runtime erasure is separate.
   its whole regularity proof in normal form.
 - a field of a folded value stayeth folded too, as lean's projection of a
   stuck term doth, and a field's type is instantiated by the folded earlier
-  fields. `(s lemma_inverse_of z).value` forced is a field of the quotient
+  fields. `(s lemma_reciprocate_of z).value` forced is a field of the quotient
   eliminator its definition is stuck in, and quoting that quoteth every
   method closure; the type of `.law`, which nameth `.value`, so quoted did
   not finish.
@@ -79,7 +79,7 @@ and runtime erasure is separate.
   two large applications are never unfolded. a pair that differeth, the
   smallest whose parts are not equal by congruence, first meeteth where one
   side, unfolded a definition at a time, reacheth the other's head, as lean's
-  lazy delta reduction doth: `s inverse z` meeteth `(s lemma_inverse_of
+  lazy delta reduction doth: `s reciprocate z` meeteth `(s lemma_reciprocate_of
 z).value` in one step, while forcing both reacheth the quotient eliminator
   beneath and quoteth every method. otherwise it hath both heads unfolded
   and is compared again; a pair that unfolding leaveth unchanged is compared
@@ -88,7 +88,7 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   when it unfoldeth; others unfold, and normal forms oblige the levels of what
   remaineth. the arguments of two applications of one head are compared as a
   trial that unfoldeth but never normaliseth; when it faileth, the head
-  unfoldeth instead. `(p + q) to_ℝ` and `(p to_ℝ) + (q to_ℝ)` have equal
+  unfoldeth instead. `(p + q) to @ℝ` and `(p to @ℝ) + (q to @ℝ)` have equal
   sequences but different regularity proofs, which `approximate` discardeth,
   and normalising both proofs to learn that they differ took tens of
   gigabytes. lean spareth that work by proof irrelevance, which tung lacketh.
@@ -189,30 +189,18 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   conclusion clause holdeth when every alternative of one assumption clause
   hath a weaker counterpart in it; otherwise the exact solver refuteth its
   negation, keeping disjunctions and both directions of equality.
-- the exact solver useth difference constraints with negative-cycle detection.
-  a new edge restarteth bellman-ford from the current feasible assignment,
-  which every older edge satisfieth: only the new edges are relaxed first,
-  then only the edges leaving a vertex that changed. it
-  accepteth an assignment satisfying every remaining clause before branching,
-  rejecteth a maximum clause whose every alternative contradicteth the fixed
-  graph, and skippeth clauses the assignment satisfieth. maximum constraints
-  may still need exponential search.
-- inconsistent constraints are rejected before normalisation proceedeth. the
-  checker keepeth the constraint set's atoms and simplified clauses, a
-  satisfying assignment, and the edges it was built on. a new constraint the
-  assignment satisfieth is accepted at once. a violated one first extendeth
-  that solution with its own edges and searcheth the disjunctive clauses from
-  there; only when that faileth is the whole set solved again, from the last
-  assignment, so no satisfiable set is rejected.
+- the exact solver decideth difference constraints with maximum
+  alternatives, so maximum constraints may still need exponential search.
+  inconsistent constraints are rejected before normalisation proceedeth, and
+  no satisfiable set is rejected. `Tung.Core.Universe` keepeth a satisfying
+  assignment and solveth each new constraint from it.
 - a source obligation that no assignment meeteth nameth where its conflict
   was written. elaboration remembereth the written `*` or global name each
-  universe hole came from. junker's quickxplain then findeth the least held
-  constraints that conflict with the new one, by halving candidates, so its
-  searches number about the conflict's size times the logarithm of the set.
-  the failure carrieth the origins of that set's holes as related sites,
-  which diagnostics render as `line:column` lines. a hole made only by
-  inference hath no origin, and a conflict of such holes alone keepeth the
-  plain message.
+  universe hole came from; the failure findeth the least held constraints
+  that conflict with the new one and carrieth the origins of their holes as
+  related sites, which diagnostics render as `line:column` lines. a hole
+  made only by inference hath no origin, and a conflict of such holes alone
+  keepeth the plain message.
 - the kernel rechecketh generalised terms with rigid parameters and proveth
   every generated obligation from the declared assumptions.
 
@@ -858,7 +846,7 @@ let rewrite: [@α: *, @a: α, @b: α, proof: α identity a b,
 regular_holdeth` is not unfolded into the rational computation it nameth,
   which made checking `_real` run for minutes. the family's signature and its
   uniform parameters stay folded too, since they name no group family and
-  parameters are matched by conversion: normalising `type inverse_of: [s: ℝ
+  parameters are matched by conversion: normalising `type reciprocate_of: [s: ℝ
 quotient ≈, *]` unfolded `≈` into real equivalence and outgrew 12 GB. the
   result and every field naming a group family are normalised, since
   positivity readeth their structure; a folded field hideth no family, for
@@ -1099,8 +1087,8 @@ patterns, and structural recursion.
   form hath a subterm with the scrutinee's head, for otherwise it cannot
   occur: the same constant, or the same former, such as a coercion, a formal
   coercion, a composition, a projection, or a path application. forced,
-  `a under_split c b ab` unfoldeth into a match on `ab` whose cases are the
-  whole proof of `under_split`, which made one match run for minutes, and
+  `a below_split c b ab` unfoldeth into a match on `ab` whose cases are the
+  whole proof of `below_split`, which made one match run for minutes, and
   `same extend` is a formal coercion whose normal form unfoldeth every
   rational field that its line composeth.
 - when no occurrence is found, the replaced type is ill-typed, or reinstating
@@ -1287,7 +1275,7 @@ useth plain, parameterised, chained, and dependent fields.
 re-exports, so two imports of one identity do not conflict. interning
 permitteth pointer comparison, with structural equality as fallback;
 correctness never dependeth on sharing.
-[development.md](development.md#projects-and-imports) owneth scheduling,
+the headers of `Tung.Source.Module` and `Tung.Source.Cache` own scheduling,
 interfaces, and caching; the [language reference](language.md#files-and-modules)
 owneth visibility and lookup.
 

@@ -3,6 +3,8 @@
 
 -- | kernel checking and universe generalisation. source elaboration reuseth
 -- these scoped operations; every completed term is independently rechecked.
+-- the `Typing` monad keepeth explicit globals, because `Tung.Core.Inductive`
+-- checketh constructors against two staged environments in one run.
 module Tung.Core.Check
   ( Level (..),
     Constraint (..),
@@ -345,7 +347,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
                                 N.VPi _ domain codomain
                                   | position == index -> pure domain
                                   -- an earlier field only instantiateth the rest,
-                                  -- so it stayeth folded, as `(s lemma_inverse_of
+                                  -- so it stayeth folded, as `(s lemma_reciprocate_of
                                   -- z).value` in the type of `.law`.
                                   | otherwise -> argumentCheck context (Field position value) >>= instantiateCheck codomain >>= (`walk` (position + 1))
                                 _ -> failCheck "invalid constructor type"
@@ -606,8 +608,8 @@ convert globals context@Context {contextTypes} actual expected = do
     -- two folded sides headed by different definitions meet where one,
     -- unfolded a definition at a time, reacheth the other's head, as lean's
     -- lazy delta reduction doth: `s inverse z` meeteth
-    -- `(s lemma_inverse_of z).value` after one step, while forcing both
-    -- would reach the eliminator `lemma_inverse_of` is stuck in and quote
+    -- `(s lemma_reciprocate_of z).value` after one step, while forcing both
+    -- would reach the eliminator `lemma_reciprocate_of` is stuck in and quote
     -- every method.
     meeting current left right = do
       let normaliser = N.closed globals

@@ -127,6 +127,7 @@ test-suite tung-test
   type: exitcode-stdio-1.0
   main-is: Main.hs
   hs-source-dirs: test
+  -- the runner's allocation area: checking allocateth much and keepeth little.
   ghc-options: -threaded -with-rtsopts=-A64m
   default-extensions: MultilineStrings
   other-modules:

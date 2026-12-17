@@ -22,8 +22,8 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   is `1`. `ratio` reduceth by `greatest_common_divisor`, coprime divisibility
   (`euclid`) maketh equal cross-products identical (`cross_=`), and `ℚ`
   inhabiteth `≍_to_=`, `order_total`, `ring`, `ring_division`, `field`,
-  `hath_‖ ℚ`, and `hath_to_string`, beside `exact_ℤ`, `floor`, `unit`, and
-  `≤_by_margin`.
+  `hath_‖ ℚ`, and `hath_to` from `ℕ` and `ℤ` and to `ℤ optional` and
+  `string`, beside `floor`, `unit`, and `≤_by_margin`.
 - `type/real_sequence.tung` and `type/real.tung` keep `ℝ` in `*` as bishop-style
   regular cauchy sequences of rationals with modulus `(m unit) + (n unit)`,
   certified by unit evidence so `sequence_=` lifteth pointwise rational identity
@@ -31,9 +31,9 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   not state completeness at one level. `ℝ` inhabiteth `hath_+`, `hath_zero`,
   `hath_-`, `hath_·`, `hath_one`, `hath_‖ ℝ`, and `lattice_distributive` in `=`,
   while `type/real.tung` stateth constructive order `at_most`, equivalence `≈`,
-  tight order `under`, and tight apartness `apart`, with the ring and field laws
-  up to `≈` (`inverse`, `divide`, `·_inverse_≈`), cotransitivity
-  (`under_split`), tightness (`apart_tight`), the archimedean bound
+  tight order `below`, and tight apartness `apart`, with the ring and field laws
+  up to `≈` (`reciprocate`, `divide`, `·_reciprocate_≈`), cotransitivity
+  (`below_split`), tightness (`apart_tight`), the archimedean bound
   (`archimedean`), and cauchy completeness (`cauchy`, `limit`,
   `limit_converge`). `(ℝ complex)` gaineth `+`, `zero`, `-`, `·`, `one`, and
   squared norm `‖` from those bizens without claiming unguarded division.
@@ -42,10 +42,10 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   congruence, and `inside_+` and `inside_·` hold by `reflect`. each ring law
   that `type/real.tung` proveth up to `≈` holdeth there in `=`, through
   `induction_path` and `path_to_=`, so `ℝ quotient ≈` inhabiteth `ring`, and
-  `·_swap` holdeth. it hath no `ring_division`, whose `/` is total and whose
+  `·_commute` holdeth. it hath no `ring_division`, whose `/` is total and whose
   `zero_/` would decide whether a real is zero. its order is lifted through
-  `truth`: `at_most` is a proposition already, while `under` and `apart` are
-  truncated, as what showeth them is a step. `inverse` taketh a proof that a
+  `truth`: `at_most` is a proposition already, while `below` and `apart` are
+  truncated, as what showeth them is a step. `reciprocate` taketh a proof that a
   real is `apart` from `zero`; a real hath one inverse at most, so it is
   found from any witness the truncation hideth. no order bizen is given.
   `approximate` doth not respect `≈`, so the sequences stay for computing and
@@ -70,7 +70,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `▷_continuous`.
 - `hath_distance` measureth a `distance` between values in a totally ordered
   additive monoid, with nonnegativity, `distance_self`, `distance_zero`,
-  `distance_swap`, and `distance_triangle`. `hath_inner` giveth a module over a
+  `distance_commute`, and `distance_triangle`. `hath_inner` giveth a module over a
   totally ordered field its `inner` product, with the real laws: swapping,
   linearity through `+_inner` and `∘_inner`, and positivity through
   `inner_nonnegative` and `inner_zero`. `ℚ` is a distance space by the norm of
@@ -202,7 +202,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   apart a division's pair only once it is built, so its lemmas take that
   outcome and its equation as inputs. `∣_≤` boundeth a divisor
   of a number above zero, and `∣_decide` decideth `a ∣ b` by the leftover.
-  `p prime` is `1 under p` with every divisor `1` or `p`. a search over a
+  `p prime` is `1 below p` with every divisor `1` or `p`. a search over a
   truth-valued test, not over `∣_decide`'s proofs, findeth `least_divisor`,
   with `least_divisor_∣`, `least_divisor_least`, and `least_divisor_prime`.
   euclid's theorem is `prime_above`, the least divisor of `n ! + 1`, which is
@@ -243,8 +243,8 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 - `type/accessible.tung` provideth well-founded recursion, and
   `wellfounded_recur_by` lifteth it through a computed measure with an
   explicit dependent motive and a decrease proof per call. `type/natural.tung`
-  showeth `under`, the strict order as a relation, with `under_wellfounded`;
-  `type/list_theorem.tung` showeth `‥_cardinality` and `‥_cardinality_under`,
+  showeth `below`, the strict order as a relation, with `below_wellfounded`;
+  `type/list_theorem.tung` showeth `‥_cardinality` and `‥_cardinality_below`,
   since `cardinality` is a left fold and a tail's size is not below its list's
   by conversion alone. the
   [language document](../tongue/language.md#local-blocks-and-recursion) giveth
@@ -282,18 +282,18 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 
 proved theorems:
 
-| file                     | theorems                                                                                                       |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `group_multiply.tung`    | `one_alone`, `/_alone`, `·_cancel`, `cancel_·`, `/_/`, `one_/`, `/_over_·`, `/·_cancel`                        |
-| `group_add.tung`         | `zero_alone`, `-_alone`, `+_cancel`, `cancel_+`, `-_-`, `zero_-`, `-_over_+`, `-+_cancel`                      |
-| `ring.tung`              | `-_·`, `·_-`, `-_·_-`, `one_-_·`                                                                               |
-| `module.tung`            | `zero_∘`, `∘_zero`, `-_∘`, `∘_-`, `one_-_∘`                                                                    |
-| `category.tung`          | `identity_alone`                                                                                               |
-| `groupoid.tung`          | `invert_alone`, `invert_invert`, `identity_invert`, `invert_over_▷`                                            |
-| `type/natural.tung`      | `next_inject`, `next_+`, `cancel_+`, `+_∸`, `·_swap`, `under_self`, `≤_≭`                                      |
-| `type/rational.tung`     | `cross_=`, `ratio_=`, `≤_+`, `‖_+`, `‖_·`, `unit_double`, `unit_scale`, `≤_by_margin`                          |
-| `type/real.tung`         | `at_most_transit`, `≈_linear`, `+_+_≈`, `·_+_≈`, `under_split`, `apart_tight`, `·_inverse_≈`, `limit_converge` |
-| `type/list_theorem.tung` | `map_cardinality`, `cardinality_·`, `reverse_cardinality`                                                      |
+| file                     | theorems                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `group_multiply.tung`    | `one_unique`, `/_unique`, `·_cancel`, `cancel_·`, `/_/`, `one_/`, `/_over_·`, `/·_cancel`                          |
+| `group_add.tung`         | `zero_unique`, `-_unique`, `+_cancel`, `cancel_+`, `-_-`, `zero_-`, `-_over_+`, `-+_cancel`                        |
+| `ring.tung`              | `-_·`, `·_-`, `-_·_-`, `one_-_·`                                                                                   |
+| `module.tung`            | `zero_∘`, `∘_zero`, `-_∘`, `∘_-`, `one_-_∘`                                                                        |
+| `category.tung`          | `identity_unique`                                                                                                  |
+| `groupoid.tung`          | `invert_unique`, `invert_invert`, `identity_invert`, `invert_over_▷`                                               |
+| `type/natural.tung`      | `next_inject`, `next_+`, `cancel_+`, `+_∸`, `·_commute`, `below_self`, `≤_≭`                                       |
+| `type/rational.tung`     | `cross_=`, `ratio_=`, `≤_+`, `‖_+`, `‖_·`, `unit_double`, `unit_scale`, `≤_by_margin`                              |
+| `type/real.tung`         | `at_most_transit`, `≈_linear`, `+_+_≈`, `·_+_≈`, `below_split`, `apart_tight`, `·_reciprocate_≈`, `limit_converge` |
+| `type/list_theorem.tung` | `map_cardinality`, `cardinality_·`, `reverse_cardinality`                                                          |
 
 `group_homomorphism.tung` defineth `homomorphic`, `kernel`, `fibre`, and
 `image` for `group_·` and proveth `one_f` and `/_f`; the image is the
@@ -309,8 +309,8 @@ that `zero` lieth in `p` (`zero_in`), that `p` is closed under sums (`+_in`)
 and negation (`-_in`), and that it taketh in a product with a factor in it
 from the left (`·_in`) and the right (`in_·`), so an ideal is two-sided. the
 ring dictionary is the named parameter `@ring`, since an unnamed `@:` slot
-would end the parameters and make `p` an index. `whole_ideal` and
-`zero_ideal` are the two ideals every ring hath.
+would end the parameters and make `p` an index. `ideal_whole` and
+`ideal_zero` are the two ideals every ring hath.
 
 `ring_homomorphism.tung` defineth `f homomorphic` for rings, a record that
 `f` keepeth sums (`+_f`) and products (`·_f`), and `kernel`, the part `f`
@@ -336,8 +336,22 @@ zero map, the whole ring, is an ideal too.
   `equal_to_is.tung`, `⇒` in `category/functor.tung`, and `hath_‖` in
   `hath_norm.tung`.
 - a shown name is read qualified, so it repeateth no module name:
-  `type/integer.tung` showeth `to_ℕ`, read `integer~to_ℕ`. a host binding
-  taketh that name directly, with no second alias.
+  `type/set.tung` showeth `put`, read `set~put`. a host binding taketh that
+  name directly, with no second alias.
+- a conversion between types is a bizen of `hath_to`, not a named function.
+  `ℕ hath_to ℤ` turneth a `ℕ` into a `ℤ`, and its bizen defineth `convert`.
+  a call useth `to`, whose first implicit input is the target, so it nameth
+  the target alone: `n to @ℤ`, `s to @(unicode list)`. the member's own
+  accessor taketh the class's inputs in class order, so `convert @ℤ` would
+  name the source. a conversion that may fail hath an optional target, as
+  `ℤ hath_to (ℕ optional)`. a conversion whose result type dependeth on its
+  input, as `vector~from_list`, stayeth a function, and a host binding in
+  `_foreign.tung` keepeth its host name.
+- in a module that declareth `hath_to` bizens, its bizens call the private
+  conversion helpers by name, not `to`: bizens of one class are not ordered
+  against each other, and a cycle through a class member is ordered by names
+  alone, so a bizen may be checked before the one whose `convert` it
+  reacheth.
 - a let whose body is one single-row lambda bindeth its inputs in the header:
   `let +_+: [f:, g:, h:] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
   stayeth only where a header would need a type the lambda inferreth, as a
@@ -413,7 +427,7 @@ or a declaration applying a chosen bizen's law.
 - [`type/equivalent.tung`](type/equivalent.tung) giveth the primitive
   equivalence `≃` its `forth` and `back`, the identity `≃_reflect`, and
   univalence `≃_to_path`, a glue type, with `≃_to_path_transport`, the path
-  from transport along it to the equivalence's function. `inverse_to_≃`
+  from transport along it to the equivalence's function. `invert_to_≃`
   maketh functions that undo each other an equivalence, and
   `forth_to_path` joineth equivalences whose functions are joined, since
   being an equivalence is a proposition. `path_to_≃` is coercion along a
@@ -461,7 +475,7 @@ or a declaration applying a chosen bizen's law.
   `hath_÷` remaineth for a division that is no reciprocal times a value:
   floats divide natively with one rounding, and `elementary` and complex
   division over floats use it.
-  `field` is a division ring whose multiplication swappeth.
+  `field` is a division ring whose multiplication commuteth.
   `euclidean` stateth by `%_zero` that dividing by `zero` giveth `zero` and
   the dividend, as lean's `ediv_zero` and `emod_zero`. the quotient and
   leftover rebuild every dividend by `%_·_+`; only `%_nonnegative` and
@@ -503,9 +517,9 @@ reach:
 
 `set` requireth one lawful `order_total` dictionary for its elements. its
 hidden carrier storeth an increasing list of distinct elements with a checked
-invariant: `from_list` sorteth and riddeth duplicates, `to_list` returneth
-canonical order, and insertion, filtering, union, and intersection preserve the
-invariant. membership useth the same dictionary, not arbitrary list membership
+invariant: a list turned `to @(α set)` is sorted and rid of duplicates,
+`to @(α list)` returneth canonical order, and insertion, filtering, union, and
+intersection preserve the invariant. membership useth the same dictionary, not arbitrary list membership
 or a separate boolean comparison.
 
 an invariant certificate is unit evidence when the boolean check holdeth and
@@ -523,17 +537,17 @@ sound equality without holes or axioms, and check canonical enumeration and
 that insertion order and repetition do not matter.
 
 `table` still exposeth its raw `from_list` constructor and may hold
-duplicate keys; `set~from_list`, a smart constructor, and `table~from_list`
-stay distinct by qualification. a set needeth a decidable total order, while
-`powerset` keepeth its unrestricted predicate.
+duplicate keys, while a list becometh a set only through `to @(α set)`. a set
+needeth a decidable total order, while `powerset` keepeth its unrestricted
+predicate.
 
 `bag` is the order-insensitive collection of a type with a decidable total
 order. its private constructor holdeth pairs of a value and its count less
 one, sorted strictly by value, with a proof of that order; a stored `0`
 meaneth one copy, so no entry hath a zero count. only `empty`, `put`,
-`singleton`, and `from_list` build a bag, so equality, `count`, `cardinality`,
-`to_list`, and rendering such as `{1, 2, 2}` do not depend on the order in
-which values were added. it needeth no set quotient.
+`singleton`, and `to @(α bag)` from a list build a bag, so equality, `count`,
+`cardinality`, its entries `to @((α ∧ ℕ) list)`, and rendering such as
+`{1, 2, 2}` do not depend on the order in which values were added. it needeth no set quotient.
 
 ## comparisons
 

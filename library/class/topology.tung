@@ -6,13 +6,13 @@ bring type/one.tung
 bring type/two.tung
 bring type/zero.tung
 
-## `a` lieth in some part of the family `u`.
-show type among: [@ι: *, @α: *, u: [ι, α, *], a: α, *] {
-  within: [i: ι, held: a (i u), u among a]
+## `a` lieth in some part of the family `f`.
+show type among: [@ι: *, @α: *, f: [ι, α, *], a: α, *] {
+  within: [i: ι, held: a (i f), f among a]
 }
 
-## the values in both `u` and `v`.
-show let meet: [@α: *, u: [α, *], v: [α, *], α, *] ≔ {a ^ (a u) ∧ (a v)}
+## the values in both `f` and `g`.
+show let meet: [@α: *, f: [α, *], g: [α, *], α, *] ≔ {a ^ (a f) ∧ (a g)}
 
 ## a topology on `α`: which parts of `α` are open. the whole and the empty
 ## part are open, two open parts meet in an open part, and any family of open
@@ -25,83 +25,83 @@ show class topology: [α: *, *] {
 
   let empty_open: {_ ^ 𝟘} open
 
-  let meet_open: [u: [α, *], v: [α, *], u open, v open, (u meet v) open]
+  let meet_open: [f: [α, *], g: [α, *], f open, g open, (f meet g) open]
 
-  let join_open: [@ι: *, u: [ι, α, *], each_open: [i: ι, (i u) open],
-    (u among) open]
+  let join_open: [@ι: *, f: [ι, α, *], each_open: [i: ι, (i f) open],
+    (f among) open]
 }
 
-## every value of `u` is a value of `v`.
-show let subset: [@α: *, u: [α, *], v: [α, *], *] ≔ [a: α, a u, a v]
+## every value of `f` is a value of `g`.
+show let subset: [@α: *, f: [α, *], g: [α, *], *] ≔ [a: α, a f, a g]
 
 ## every part lieth under itself.
-show let subset_reflect: [@α: *, u: [α, *], u subset u] ≔ {_, held ^ held}
+show let subset_reflect: [@α: *, f: [α, *], f subset f] ≔ {_, held ^ held}
 
 ## lying under goeth through.
 show let subset_transit
-  : [@α: *, u: [α, *], v: [α, *], w: [α, *], below_v: u subset v,
-    below_w: v subset w, u subset w]
-  ≔ {a, held ^ a below_w (a below_v held)}
+  : [@α: *, f: [α, *], g: [α, *], h: [α, *], below_g: f subset g,
+    below_h: g subset h, f subset h]
+  ≔ {a, held ^ a below_h (a below_g held)}
 
 ## a meet lieth under its former part.
-show let meet_subset_former: [@α: *, u: [α, *], v: [α, *], (u meet v) subset u]
+show let meet_subset_former: [@α: *, f: [α, *], g: [α, *], (f meet g) subset f]
   ≔ {_, held ^ held project₀}
 
 ## a meet lieth under its latter part.
-show let meet_subset_latter: [@α: *, u: [α, *], v: [α, *], (u meet v) subset v]
+show let meet_subset_latter: [@α: *, f: [α, *], g: [α, *], (f meet g) subset g]
   ≔ {_, held ^ held project₁}
 
 ## a part under both parts lieth under their meet.
 show let subset_meet
-  : [@α: *, u: [α, *], v: [α, *], w: [α, *], below_u: w subset u,
-    below_v: w subset v, w subset (u meet v)]
-  ≔ {a, held ^ (a below_u held) ⸴ (a below_v held)}
+  : [@α: *, f: [α, *], g: [α, *], h: [α, *], below_f: h subset f,
+    below_g: h subset g, h subset (f meet g)]
+  ≔ {a, held ^ (a below_f held) ⸴ (a below_g held)}
 
-## the values that `f` sendeth into `v`.
-show let preimage: [@α: *, @β: *, f: [α, β], v: [β, *], α, *] ≔ {a: α ^ (a f) v}
+## the values that `f` sendeth into `g`.
+show let preimage: [@α: *, @β: *, f: [α, β], g: [β, *], α, *] ≔ {a: α ^ (a f) g}
 
 ## the preimage by `identity` is the part.
-show let identity_preimage: [@α: *, v: [α, *], ((identity @α) preimage v) = v]
+show let identity_preimage: [@α: *, f: [α, *], ((identity @α) preimage f) = f]
   ≔ reflect
 
 ## the preimage by a composite is the preimage of the preimage.
 show let ▷_preimage
-  : [@α: *, @β: *, @γ: *, f: [α, β], g: [β, γ], w: [γ, *],
-    ((f ▷ g) preimage w) = >{preimage, f, g, w}]
+  : [@α: *, @β: *, @γ: *, f: [α, β], g: [β, γ], h: [γ, *],
+    ((f ▷ g) preimage h) = >{preimage, f, g, h}]
   ≔ reflect
 
 ## a preimage keepeth lying under.
 show let preimage_subset
-  : [@α: *, @β: *, f: [α, β], v: [β, *], w: [β, *], below: v subset w,
-    (f preimage v) subset (f preimage w)]
+  : [@α: *, @β: *, f: [α, β], g: [β, *], h: [β, *], below: g subset h,
+    (f preimage g) subset (f preimage h)]
   ≔ {a, held ^ (a f) below held}
 
 ## a preimage keepeth meets.
 show let preimage_meet
-  : [@α: *, @β: *, f: [α, β], v: [β, *], w: [β, *],
-    (f preimage (v meet w)) = ((f preimage v) meet (f preimage w))]
+  : [@α: *, @β: *, f: [α, β], g: [β, *], h: [β, *],
+    (f preimage (g meet h)) = ((f preimage g) meet (f preimage h))]
   ≔ reflect
 
 ## two open parts join to an open part, as a family over `𝟚`.
 show let either_open
-  : [@α: *, @: α topology, u: [α, *], v: [α, *], u_open: u open, v_open: v open,
-    ((_ if u v) among _) open]
-  ≔ (_ if u v) join_open {c ^ match c {
-    yea ^ u_open,
-    nay ^ v_open
+  : [@α: *, @: α topology, f: [α, *], g: [α, *], f_open: f open, g_open: g open,
+    ((_ if f g) among _) open]
+  ≔ (_ if f g) join_open {c ^ match c {
+    yea ^ f_open,
+    nay ^ g_open
   }}
 
 ## a function is continuous when the preimage of every open part is open.
 show let continuous: [@α: *, @: α topology, @β: *, @: β topology, f: [α, β], *]
-  ≔ [v: [β, *], v open, (f preimage v) open]
+  ≔ [g: [β, *], g open, (f preimage g) open]
 
 ## `identity` is continuous.
 show let identity_continuous: [@α: *, @: α topology, (identity @α) continuous]
-  ≔ {_, v_open ^ v_open}
+  ≔ {_, f_open ^ f_open}
 
 ## a continuous function after a continuous function is continuous.
 show let ▷_continuous
   : [@α: *, @: α topology, @β: *, @: β topology, @γ: *, @: γ topology,
     f: [α, β], g: [β, γ], f_continuous: f continuous,
     g_continuous: g continuous, (f ▷ g) continuous]
-  ≔ {w, w_open ^ (g preimage w) f_continuous (w g_continuous w_open)}
+  ≔ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}

@@ -66,7 +66,7 @@ data Value
     -- positions; every public evaluation result is forced at its head.
     VGlued SymbolId [Level] [(Plicity, Value)] (Either String Value)
   | -- a field of a folded value, with its projection computed only when
-    -- forced: `(s lemma_inverse_of z).value` forced is a field of the
+    -- forced: `(s lemma_reciprocate_of z).value` forced is a field of the
     -- eliminator its definition is stuck in, and quoting that quoteth every
     -- method.
     VGluedField Int Value (Either String Value)

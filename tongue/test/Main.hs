@@ -1,3 +1,24 @@
+-- the compiler test groups. a group is named once, here; its module exporteth
+-- only the action that buildeth its tests. `TUNG_TEST_GROUP` rejecteth unknown
+-- names and an empty explicit selection.
+--
+-- - a full run checketh the library once in the parent process and saveth its
+--   interfaces in `dist-newstyle/test-interfaces`; each group process
+--   beginneth from them, and a single selected group checketh what it needeth.
+--   their keys hash the compiler library's sources rather than the test
+--   executable, so a later run reuseth every interface whose module and
+--   library are unchanged, and removeth the rest. a module whose private names
+--   a test readeth is checked again from source.
+-- - a full run starteth one group process per processor, slowest groups first.
+--   `TUNG_TEST_JOBS` boundeth that count: the `standard` group peaketh near 6
+--   GB, so ci runneth two on ubuntu runners and one on macos runners.
+-- - the runner forceth each outcome before the next test, so checks keep no
+--   deferred work.
+-- - successful evaluation cases assert exact results; rejected cases exercise
+--   the compiler before execution.
+-- - `Test.Program` compareth generated checked programs with independent host
+--   results; the `core` groups test kernel rules directly and the groups after
+--   them source rules.
 module Main where
 
 import GHC.IO.Encoding (setLocaleEncoding, utf8)

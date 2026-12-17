@@ -26,12 +26,12 @@ bizen: 𝟚 group_+ {
 }
 
 ## a value that leaveth every value alone is `zero`.
-show let zero_alone
+show let zero_unique
   : [@α: *, @: α group_+, e: α, leaving: [a: α, (e + a) = a], e = zero]
   ≔ ((e +_zero) symmetry) transit (zero leaving)
 
 ## a value that undoeth `a` from the left is its negation.
-show let -_alone
+show let -_unique
   : [@α: *, @: α group_+, a: α, b: α, undoing: (b + a) = zero, b = (a -)]
   ≔ >{transit,
     (b +_zero) symmetry,
@@ -69,16 +69,16 @@ show let +_cancel
 
 ## the negation of a negation is the value.
 show let -_-: [@α: *, @: α group_+, a: α, ((a -) -) = a]
-  ≔ ((a -) -_alone a (a +_-)) symmetry
+  ≔ ((a -) -_unique a (a +_-)) symmetry
 
 ## `zero` is its own negation.
 show let zero_-: [@α: *, @: α group_+, (zero -) = zero]
-  ≔ (zero -_alone zero (zero zero_+)) symmetry
+  ≔ (zero -_unique zero (zero zero_+)) symmetry
 
 ## the negation of a sum is the sum of the negations, turned around.
 show let -_over_+
   : [@α: *, @: α group_+, a: α, b: α, ((a + b) -) = ((b -) + (a -))]
-  ≔ ((a + b) -_alone ((b -) + (a -)) >{transit,
+  ≔ ((a + b) -_unique ((b -) + (a -)) >{transit,
     ((b -) +_+ (a -) (a + b)) symmetry,
     ((b -) + _) leibnitz ((a -) +_+ a b),
     {c ^ (b -) + (c + b)} leibnitz (a -_+),

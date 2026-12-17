@@ -1,6 +1,21 @@
 {-# LANGUAGE GADTs #-}
 
--- | shared host ABI catalogues for the checker/runtime boundary.
+-- | the one host catalogue for the checker and runtime boundary: every host key,
+-- signature, constructor identity, and pure operation. `Tung.Core.Host`
+-- checketh each `foreign` binding against it, and normalisation and the runner
+-- share `pureOperation` over `HostValue`.
+--
+-- a pure binding paireth a native function with private typed codecs, so one
+-- entry deriveth its signature and its erased applicator and GHC checketh
+-- native types; nominal schemas are still validated when keys are bound.
+-- polymorphic effect signatures stay separate. a host data type's identity is
+-- its library path and name, with no shape matching or built-in bizen.
+--
+-- it also listeth the built-in spellings: the primitive types with `𝕀` and
+-- `path`, the cubical operations, and those of them that are syntax rather
+-- than globals (`𝕀`, `compose`, `glue`, `englue`, `unglue`). `--language-
+-- metadata` giveth the editor the first two lists, and the source snapshot
+-- offereth each unshadowed one as a `<primitive>` name.
 module Tung.Primitive
   ( HostBinding (..),
     HostSignature (..),

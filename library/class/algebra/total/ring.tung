@@ -46,7 +46,7 @@ bizen: 𝟚 ring {
 
 ## a negated left factor negateth the product.
 show let -_·: [@α: *, @: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
-  ≔ (a · b) group_add~-_alone ((a -) · b) >{transit,
+  ≔ (a · b) group_add~-_unique ((a -) · b) >{transit,
     ((a -) +_· a b) symmetry,
     (_ · b) leibnitz (a -_+),
     b zero_·
@@ -54,7 +54,7 @@ show let -_·: [@α: *, @: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
 
 ## a negated right factor negateth the product.
 show let ·_-: [@α: *, @: α ring, a: α, b: α, (a · (b -)) = ((a · b) -)]
-  ≔ (a · b) group_add~-_alone (a · (b -)) >{transit,
+  ≔ (a · b) group_add~-_unique (a · (b -)) >{transit,
     (a ·_+ (b -) b) symmetry,
     (a ·) leibnitz (b -_+),
     a ·_zero

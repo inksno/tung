@@ -22,7 +22,7 @@ show type limit: [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *],
         μ ➝₁ λ],
       factor_▷: [@μ: *, c: [@α: *, μ ➝₁ (α φ)], c_cone: c cone @➝₀ @➝₁ @φ,
         @α: *, ((c factor c_cone) ▷ (p @α)) = (c @α)],
-      factor_alone: [@μ: *, g: μ ➝₁ λ, h: μ ➝₁ λ,
+      factor_unique: [@μ: *, g: μ ➝₁ λ, h: μ ➝₁ λ,
         agree: [@α: *, (g ▷ (p @α)) = (h ▷ (p @α))], g = h], p limit @➝₀]
   }
 

@@ -19,7 +19,7 @@ show type universal: [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *],
   @α: *, u: ξ ➝₁ (α φ), *] {
     universal_of: [factor: [@β: *, f: ξ ➝₁ (β φ), α ➝₀ β],
       factor_through: [@β: *, f: ξ ➝₁ (β φ), u through (f factor) f],
-      factor_alone: [@β: *, f: ξ ➝₁ (β φ), g: α ➝₀ β, factoring: u through g f,
+      factor_unique: [@β: *, f: ξ ➝₁ (β φ), g: α ➝₀ β, factoring: u through g f,
         g = (f factor)], u universal @➝₀]
   }
 

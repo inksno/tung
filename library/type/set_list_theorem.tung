@@ -79,7 +79,7 @@ let tails_equal_first
   }
 
 ## sorted unique lists with the same members are identical.
-show let extensionality
+show let extend
   : [@α: *, @: α order_total, former_list: α list, latter_list: α list,
     former: (former_list sorted) = yea, latter: (latter_list sorted) = yea,
     equal_members: [a: α, (former_list contain a) = (latter_list contain a)],
@@ -106,7 +106,7 @@ show let extensionality
           head: α ^ ((a ‥ a…) contain c) = ((head ‥ b…) contain c)
         } (c equal_members)
       let tails
-        ≔ a… extensionality b… (a sorted_tail a… former)
+        ≔ a… extend b… (a sorted_tail a… former)
           (a sorted_tail b… latter_aligned)
           (a tails_equal_first a… b… former latter_aligned members_aligned)
       yield ((a ‥) leibnitz tails) transit ((_ ‥ b…) leibnitz heads)

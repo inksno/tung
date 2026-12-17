@@ -82,7 +82,7 @@ languagePrograms =
     ("checked annotated initializer seeth its preceding binding", "bring often.tung yield (let value:ℤ ≔ +1 let value:ℤ ≔ value + +1 yield value)", "eval ok: +2"),
     ("checked binders sharing a declaration's name", "let +:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign let keep:[keep:ℤ, ℤ] ≔ keep let outer:[ℤ, ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)} let value ≔ (let value ≔ +1 yield value) yield (+1 keep) + (value outer)", "eval ok: +2"),
     ("checked bizen member calleth sibling", "class linked:[a:*, *] { let first:[a, a] let second:[a, a] } bizen:ℤ linked { let first: [x:] ≔ x let second: [x:] ≔ x first } yield +7 second", "eval ok: +7"),
-    ("checked non-finite floor yieldeth none", "bring often.tung bring type/optional.tung let parsed:float optional ≔ 'Infinity' from_string yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
+    ("checked non-finite floor yieldeth none", "bring often.tung bring type/optional.tung let parsed:float optional ≔ 'Infinity' to yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
   ]
 
 booleanProductPrograms :: [(String, String, String)]
@@ -199,8 +199,8 @@ importCase (name, expected, modules) = do
 -- exact output.
 layeredPrograms :: [(String, String, String)]
 layeredPrograms =
-  [ ("hade handeth each step the state left by the last", "(>{then, tick, tick, get} hade~unwrap 10) bind {p ^ p project₀ $ to_string $ write}", "12"),
-    ("put replaceth and lift keepeth the state", "(>{then, 4 put, ('x' write) hade~lift, get} hade~unwrap 0) bind {p ^ p project₀ $ to_string $ write}", "x4"),
+  [ ("hade handeth each step the state left by the last", "(>{then, tick, tick, get} hade~unwrap 10) bind {p ^ p project₀ $ to @string $ write}", "12"),
+    ("put replaceth and lift keepeth the state", "(>{then, 4 put, ('x' write) hade~lift, get} hade~unwrap 0) bind {p ^ p project₀ $ to @string $ write}", "x4"),
     ("a failure skippeth every later effect", "(>{then, ('a' write) fallible~lift, ('stop' fail: string fallible 𝟙), ('b' write) fallible~lift} fallible~unwrap) bind unwrap", "astop"),
     ("handle runneth its handler only on a failure", "(>{then, ('a' write) fallible~lift, 'stop' fail} handle {e ^ (e write) fallible~lift} $ fallible~unwrap) bind unwrap", "astop!"),
     ("handle leaveth a result alone", "((('a' write) fallible~lift: 𝟙 fallible 𝟙) handle {_ ^ ('never' write) fallible~lift} $ fallible~unwrap) bind unwrap", "a!")

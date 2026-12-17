@@ -21,8 +21,7 @@ bring class/functor/bifunctor.tung
 bring class/functor/monad.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
-bring class/hath_from_string.tung
-bring class/hath_to_string.tung
+bring class/hath_to.tung
 bring class/order/complement.tung
 bring class/order/hath_at_most.tung
 bring class/order/lattice.tung
@@ -30,8 +29,8 @@ bring class/order/lattice_bounded.tung
 bring class/order/lattice_distributive.tung
 bring class/order/order_partial.tung
 bring class/order/order_total.tung
-bring class/order/semilattice_bounded_upper.tung
 bring class/order/semilattice_lower.tung
+bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper.tung
 bring class/order/semilattice_upper_bounded.tung
 bring combinator.tung
@@ -73,10 +72,10 @@ show hath_≤, order_partial, order_total
 
 show semilattice_lower, semilattice_upper, lattice, lattice_distributive
 
-show semilattice_bounded_upper, semilattice_upper_bounded, lattice_bounded,
+show semilattice_lower_bounded, semilattice_upper_bounded, lattice_bounded,
   complement
 
-show hath_to_string, hath_from_string
+show hath_to
 
 show hath_+, hath_zero, monoid_+, hath_·, hath_one, monoid_·, semiring
 
@@ -109,15 +108,9 @@ show +, zero, ·, one, -, /, ÷, %
 
 show sine, cosine, tangent, exponent, logarithm, ⌊
 
-show to_ℕ, to_ℤ
+show to
 
-show to_string
-
-show from_string
-
-show unicode_to_natural, natural_to_unicode
-
-show behead_string, string_to_list, list_to_string
+show behead_string
 
 show map
 

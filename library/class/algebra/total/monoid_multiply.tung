@@ -1,8 +1,8 @@
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_one.tung
 bring class/algebra/total/semigroup_multiply.tung
-bring class/order/semilattice_bounded_upper.tung
 bring class/order/semilattice_lower.tung
+bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper.tung
 bring class/order/semilattice_upper_bounded.tung
 bring is.tung
@@ -34,12 +34,12 @@ bizen: [@β: *, @: β monoid_·, @α: *, [α, β] monoid_·] {
   let ·_one: [f:] ≔ {a ^ (a f) ·_one} extend
 }
 
-bizen: [@α: *, @: α semilattice_bounded_upper, (α _lower) monoid_·] {
+bizen: [@α: *, @: α semilattice_lower_bounded, (α _lower) monoid_·] {
   let one ≔ ⊤ lower
 
   let one_·: [a lower:] ≔ lower leibnitz (a ⊤_⋏)
 
-  let ·_one: [a lower:] ≔ lower leibnitz ((a ⋏_swap ⊤) transit (a ⊤_⋏))
+  let ·_one: [a lower:] ≔ lower leibnitz ((a ⋏_commute ⊤) transit (a ⊤_⋏))
 }
 
 bizen: [@α: *, @: α semilattice_upper_bounded, (α _upper) monoid_·] {
@@ -47,5 +47,5 @@ bizen: [@α: *, @: α semilattice_upper_bounded, (α _upper) monoid_·] {
 
   let one_·: [a upper:] ≔ upper leibnitz (a ⟂_⋎)
 
-  let ·_one: [a upper:] ≔ upper leibnitz ((a ⋎_swap ⟂) transit (a ⟂_⋎))
+  let ·_one: [a upper:] ≔ upper leibnitz ((a ⋎_commute ⟂) transit (a ⟂_⋎))
 }

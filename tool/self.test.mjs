@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 
 // each stage's tung port must print exactly what its haskell oracle doth.
 // the lexer's port cutteth every tracked tung file, and the edge cases
-// beside it, into the pieces `tung --pieces` printeth.
+// beside it, into the pieces `tung --pieces` printeth: every piece of a
+// source, its utf-16 span and kind, with a literal's value. `self/edges.txt`
+// holdeth unlexed rests, unclosed literals and comments, wrong escapes,
+// astral characters, and every space the lexer knoweth. one check first
+// fileth the port's imports.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const executable = process.env.TUNG_EXECUTABLE;
 const sources = [

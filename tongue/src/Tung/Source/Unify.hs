@@ -1,7 +1,22 @@
 {-# LANGUAGE RankNTypes #-}
 
--- | typed contextual inference holes. solutions abstract a rigid telescope;
--- the independent kernel never accepteth these temporary terms.
+-- | typed contextual inference holes, in the elaboration monad. solutions
+-- abstract a rigid telescope; the independent kernel never accepteth these
+-- temporary terms. the monad liveth in the source layer, not the core, since
+-- it carrieth source spans and failures. the kernel environment stayeth an
+-- explicit argument, not monad state, because constructor recognition and
+-- instance-pattern comparison are pure and run outside the monad.
+--
+-- resolved checking references are collected here before inference or
+-- evaluation can erase them. `trial` snapshotteth holes, universes, and
+-- resolved references, and a failed trial restoreth all three. `recover`
+-- keepeth inference state so encountered holes show goals and contexts after
+-- failure, while speculative attempts still restore theirs.
+--
+-- the module stayeth whole, as one mutually recursive group: creating metas,
+-- unification, pruning, and solving call one another, and even registering an
+-- instance goal or reading a meta's type may solve postponed equations. only
+-- its state primitives could move out, and the group would remain.
 module Tung.Source.Unify
   ( Elaboration,
     termHoles,
@@ -578,7 +593,7 @@ unifyUnremembered context left right = do
               _ -> pure False
       _ -> pure False
     -- a folded definition meeteth a folded field where it unfoldeth to one,
-    -- as an accessor `inverse_of.value` doth.
+    -- as an accessor `reciprocate_of.value` doth.
     meetingField one other = case (one, other) of
       (N.VGluedField index _ _, N.VGlued {}) -> fmap (one,) <$> reachField index other
       (N.VGlued {}, N.VGluedField index _ _) -> fmap (,other) <$> reachField index one

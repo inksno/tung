@@ -1,0 +1,19 @@
+bring type/two.tung
+
+## a conversion: `α hath_to β` turneth an `α` into a `β`. a bizen defineth
+## `convert`; a call useth `to`, which nameth the target alone: `n to @ℤ`. a
+## conversion that may fail hath an optional target, as
+## `ℤ hath_to (ℕ optional)`.
+show class hath_to: [α: *, β: *, *] {
+  let convert: [α, β]
+}
+
+## `a` as a value of the type named after `@`.
+show let to: [@β: *, @α: *, @: α hath_to β, a: α, β] ≔ a convert
+
+bizen: 𝟚 hath_to string {
+  let convert ≔ {
+    yea ^ 'yea',
+    nay ^ 'nay'
+  }
+}

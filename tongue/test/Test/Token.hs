@@ -96,7 +96,6 @@ keywordToken = \case
   "sorry" -> TSorry
   "axiom" -> TAxiom
   "unbuild" -> TInduce
-  "function" -> TFunction
   name -> error ("missing keyword token in test: " ++ name)
 
 -- pieces cover the source exactly; a comment traileth the token on its line.

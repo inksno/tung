@@ -1,6 +1,18 @@
--- | the source parser reuseth the compiler lexer. annotations and bodies
--- pass through one expression parser. the tidier and highlighter read the
--- same parse.
+-- | the source parser reuseth the compiler lexer. annotations and bodies pass
+-- through one expression parser. the tidier and highlighter read the same
+-- parse. the parser's side channel carrieth roles and node marks:
+-- declarations, bracket items, case rows, and members.
+--
+-- `recover` is the one walk for diagnostics, highlighting, and the concrete
+-- tree: it keepeth complete declarations at unindented heads outside balanced
+-- delimiters, and a region between them is a broken node whose lines are
+-- parsed one by one for roles and marks only. unfinished delimiters, strings,
+-- and comments may limit it.
+--
+-- the module stayeth whole, as one mutually recursive group: the grammar's
+-- declarations and expressions contain each other, and recovery reparseth with
+-- the grammar. the `Result` monad backtracketh by inspecting roles, so a
+-- transformer stack would not shrink it.
 module Tung.Source.Parse
   ( SourceSnapshot (..),
     sourceSnapshot,
@@ -596,7 +608,6 @@ atomBase tokens = case tokens of
   TLBracket : rest -> scoped bracket rest
   TBraceKeyword marker : rest | marker `elem` ["<", ">"] -> composition marker rest
   TLBrace : rest -> lambda rest
-  TFunction : rest -> scoped function rest
   TLParen : rest@(keyword : _) | keyword `elem` [TLet, TFix, TImport, TExport] -> block rest
   TLParen : rest -> do
     (value, afterValue) <- expression rest
@@ -744,19 +755,6 @@ matchExpression tokens = do
       (parts, afterParts) <- applicationPartsUntil (== TLBrace) ts
       initial <- liftAt ts (application parts)
       dollarsUntil (== TLBrace) initial afterParts
-
--- `function params, result ^ body` is a lambda checked against its written
--- product. a bare slot bindeth an input that the body cannot name.
-function :: Parser Expression
-function tokens = do
-  (items, afterItems) <- closedItems TMapsTo "expected ',' or '^' after function item" parameter tokens
-  case reverse items of
-    Parameter Explicit Nothing result : reversed@(_ : _) -> do
-      let parameters = reverse reversed
-          binders = [Binder parameterPlicity (parameterName >>= bindingName) Nothing | Parameter {parameterPlicity, parameterName} <- parameters]
-      (body, remaining) <- expression afterItems
-      pure (Ascription (Lambda binders body) (Product parameters result), remaining)
-    _ -> failAt tokens "function requireth at least one input and a final result type"
 
 lambdaBinder :: Parser Binder
 lambdaBinder (TAt : rest) = binder Implicit rest

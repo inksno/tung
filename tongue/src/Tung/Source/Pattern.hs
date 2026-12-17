@@ -1,7 +1,10 @@
--- | pattern matrices and total recursion lower to dependent eliminators.
--- this module lowereth structural and course-of-values recursion and
--- re-exporteth the match api from `Pattern.Match`. general expressions are
--- delegated to the supplied checking operations.
+-- | pattern matrices and total recursion lower to dependent eliminators. this
+-- module lowereth structural and course-of-values recursion and re-exporteth
+-- the match api from `Pattern.Match`. general expressions are delegated to the
+-- checking operations of the supplied `ExpressionChecker`, which carrieth the
+-- environment and names its callbacks were built from. `Pattern.Common`
+-- holdeth the shared binder and memo helpers, breaking the cycle between
+-- matching and recursion. `tongue/dependent.md` owneth the algorithms.
 module Tung.Source.Pattern
   ( ExpressionChecker (..),
     constructorBinder,

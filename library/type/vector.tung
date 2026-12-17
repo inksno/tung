@@ -1,4 +1,5 @@
 bring class/hath_cardinality.tung
+bring class/hath_to.tung
 bring is.tung
 bring mockingbird.tung
 bring type/and.tung
@@ -30,20 +31,24 @@ show let at: [@α: *, @n: ℕ, a…: α vector n, i: n natural_below, α]
     _ ‥ leftover, j after ^ leftover at j
   }
 
-## the values as an ordinary list.
-show let to_list: [@α: *, @n: ℕ, α vector n, α list] ≔ {
+let to_list: [@α: *, @n: ℕ, α vector n, α list] ≔ {
   empty        ^ list~empty,
   a ‥ leftover ^ a list~‥ (leftover to_list)
 }
 
+## the values as an ordinary list.
+bizen: [@α: *, @n: ℕ, (α vector n) hath_to (α list)] {
+  let convert ≔ to_list
+}
+
 ## the list keepeth the cardinality.
-show let to_list_cardinality
-  : [@α: *, @n: ℕ, a…: α vector n, ((a… to_list) cardinality) = n]
+show let to_cardinality
+  : [@α: *, @n: ℕ, a…: α vector n, ((a… to @(α list)) cardinality) = n]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^
       (a ‥_cardinality (leftover to_list)) transit
-        (next leibnitz (leftover to_list_cardinality))
+        (next leibnitz (leftover to_cardinality))
   }
 
 ## an ordinary list, measured by its cardinality.

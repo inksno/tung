@@ -1,6 +1,8 @@
 // document model over the compiler's one parse of a buffer, complete or not:
 // its roles, tokens, declarations, docs, imports, and local scopes. it addeth
-// ownership; it never checketh types.
+// ownership; it never checketh types. a local the parser could not scope, in
+// broken source, keepeth to its declaration. lsp role names stay in the
+// protocol; `roleLabel` showeth them to people as tung terms.
 import type { Position, Range } from "vscode-languageserver/node";
 import { emptySyntax, type SourceRole, type SourceSyntax } from "./checker.ts";
 import {

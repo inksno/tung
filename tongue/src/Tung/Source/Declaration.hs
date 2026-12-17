@@ -1,4 +1,22 @@
 -- | top-level declarations: lets, host bindings, types, classes, and bizens.
+--
+-- types lower to inductive families, and classes to one-constructor dictionary
+-- families with accessor members; a bizen's members become local bindings and
+-- a dictionary constructor application. instance search resolveth requirements
+-- before kernel checking. matches become dependent eliminator applications,
+-- and structural and course-of-values recursion share the checked elimination
+-- rules. inductive metadata storeth target-labelled recursive fields and
+-- checked computation rules, generated and checked once by
+-- `Tung.Core.Inductive` and executed by normalisation and the runner. nested
+-- specialisation is temporary: only restored public families, their
+-- constructors and recursors, and private transparent target aliases enter the
+-- environment. interfaces keep the metadata and aliases, while exports keep
+-- only declared names. the checking references elaboration collected are
+-- attached to inserted symbols.
+--
+-- `recoverDeclarations` returneth goals apart from its checked result: failed
+-- groups and their dependants never enter the private recovery environment,
+-- and only fully checked imports provide names.
 module Tung.Source.Declaration
   ( insertDeclarations,
     recoverDeclarations,

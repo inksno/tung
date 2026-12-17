@@ -1,6 +1,13 @@
--- | import graphs, namespace assembly, and declaration scheduling.
--- declaration checking is supplied by elaboration; this module doth not
--- inspect metavariables, normalise terms, or select instances.
+-- | import graphs, namespace assembly, and declaration scheduling. declaration
+-- checking is supplied by elaboration; this module doth not inspect
+-- metavariables, normalise terms, or select instances.
+--
+-- dependencies are computed once per declaration, source spans travel with
+-- declarations, and cached environments merge only after shared definitions
+-- agree. a definition that reached both sides through one import is one object
+-- and is not walked. strongly connected declarations are grouped: all-type
+-- components are checked atomically, other cycles rejected, and
+-- `Tung.Core.Inductive` owneth the joint and nested certificates.
 module Tung.Source.Module
   ( compileProject,
     compileImports,

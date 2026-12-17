@@ -17,12 +17,14 @@ per audience; other documents link to it.
 | [`naming.md`](naming.md)                             | agents   | word choice and the words that differ from common terms |
 | [`tongue/language.md`](tongue/language.md)           | agents   | what a program author writeth and observeth             |
 | [`tongue/dependent.md`](tongue/dependent.md)         | agents   | checker algorithms, logic, and design decisions         |
-| [`tongue/development.md`](tongue/development.md)     | agents   | commands, modules, structural decisions, test machinery |
+| [`tongue/development.md`](tongue/development.md)     | agents   | commands, module boundaries, and structural decisions   |
 | [`library/reference.md`](library/reference.md)       | agents   | standard library design boundaries                      |
 | [`todo.md`](todo.md)                                 | agents   | planned work only, in priority order                    |
 
-`CLAUDE.md` importeth this file. module-local invariants live in comments
-beside the code, not in these documents.
+`CLAUDE.md` importeth this file. what concerneth one file, its
+representation, invariants, data flow, theorems, or internal decisions,
+liveth in comments in that file, not in these documents; a document keepeth
+what spanneth files.
 
 when prose disagreeth with behaviour, the implementation and tests decide. fix
 the prose in the owning document.

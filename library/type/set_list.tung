@@ -235,7 +235,7 @@ show let contain_‥
     nay, _ ^ reflect
   }
 
-let either_swap: [p: 𝟚, q: 𝟚, (p if yea q) = (q if yea p)] ≔ match p, q {
+let either_commute: [p: 𝟚, q: 𝟚, (p if yea q) = (q if yea p)] ≔ match p, q {
   yea, yea;
   yea, nay;
   nay, yea;
@@ -297,7 +297,7 @@ show let put_contain_if
                 ≔ (b tight a) both_yea (b above leftover) less
                   (b above_transit a leftover less above_a)
               yield (b contain_‥ (a ‥ leftover) d above_b) transit
-                ((d equal b) either_swap ((a ‥ leftover) contain d))
+                ((d equal b) either_commute ((a ‥ leftover) contain d))
             )
           },
         nay, after ^ (

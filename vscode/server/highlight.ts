@@ -1,4 +1,7 @@
 // compiler roles and workspace resolution supply semantic highlighting.
+// colouring taketh the parser's roles, except that a checked name is a type
+// exactly when its `type` saith so: a value written in an annotation, as
+// `zero` in `(zero · a) = zero`, is no type, which syntax cannot tell.
 import type { SourceRole } from "./checker.ts";
 import { lastQualifiedSegment, linePositions } from "./syntax.ts";
 

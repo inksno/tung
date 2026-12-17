@@ -2,7 +2,7 @@ bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/ring_division.tung
 bring is.tung
 
-## a division ring whose multiplication swappeth.
+## a division ring whose multiplication commuteth.
 show class field: [α: *, @: α ring_division, *] {
-  let ·_swap: [a: α, b: α, (a · b) = (b · a)]
+  let ·_commute: [a: α, b: α, (a · b) = (b · a)]
 }

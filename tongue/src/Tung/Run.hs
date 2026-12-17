@@ -2,9 +2,30 @@
 {-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE ViewPatterns #-}
 
--- | the runner. checked core terms are evaluated with types and
--- universe levels erased; effects are inert values until 'runMain' executeth them
--- through a replaceable host interface.
+-- | the runner. checked core terms are evaluated with types and universe levels
+-- erased; effects are inert values until 'runMain' executeth them through a
+-- replaceable host interface.
+--
+-- normalisation keepeth universes and dependent terms for conversion; the
+-- runner keepeth types only as kernel values, `RKernel`, and implementeth the
+-- evaluation rules of `tongue/language.md` with haskell thunks shared by
+-- delayed arguments, lets, globals, fields, eliminator methods, and recursive
+-- hypotheses. a failure is an `RFailure` value that faileth when inspected.
+-- `settled` computeth a value fully where the language requireth it, and
+-- `execute` keepeth bind and `fast` unfoldings in tail position. a fixpoint's
+-- global entry nameth itself through the lazy table of globals; a full
+-- application of it is a `DFast` effect, so its body unfoldeth only when
+-- performed.
+--
+-- a `Machine` paireth that table, whose entries take the universe levels of
+-- each use, with the kernel's normaliser: types and the cubical forms are
+-- evaluated by `kernel`, and `toKernel` and `fromKernel` carry values across
+-- as the runner rule in `tongue/dependent.md` saith, so the runner hath no
+-- cubical rules of its own. effects reach the host only through `HostIO`:
+-- `ioHost` is the process host and useth `Tung.Web` for servers, and tests use
+-- the simulated host in `Test.Support`. `runYield` validateth its `Inferred`
+-- judgement with the kernel before erasure; `runMain` and validation share one
+-- checked-main lookup.
 module Tung.Run
   ( HostIO (..),
     Runtime,

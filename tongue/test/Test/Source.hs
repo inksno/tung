@@ -47,9 +47,9 @@ elaborationTests =
     normal "type aliases use the same application syntax" aliasSource "* alias" (Sort LZero),
     normal "a named type may annotate an ordinary function" "let identity_type ≔ [α:*, x:α, α] let identity:identity_type ≔ {α ^ {x ^ x}}" "identity" explicitIdentity,
     normal "an anonymous function is checked against its product" "let identity:[α:*, α, α] ≔ {x ^ x}" "identity" explicitIdentity,
-    normal "function is a lambda checked against its written product" "let identity ≔ function α:*, x:α, α ^ x" "identity" explicitIdentity,
-    normal "function slots may be implicit" "let identity ≔ function @α:*, x:α, α ^ x" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
-    rejectContaining "function requireth an input before its result" "at least one input" (parseSource "let bad ≔ function * ^ *"),
+    normal "a lambda with typed binders inferreth its type" "let identity ≔ {α:*, x:α ^ x}" "identity" explicitIdentity,
+    normal "a lambda binder may be implicit" "let identity ≔ {@α:*, x:α ^ x}" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
+    normal "function is an ordinary name" "let function:[α:*, x:α, α] ≔ x" "function" explicitIdentity,
     normal "a local definition preserveth the outer type binding" "let local:[α:*, x:α, α] ≔ (let y:α ≔ x yield y)" "local" explicitIdentity,
     normal "a local type alias preserveth its surrounding implicit binder" "let identity:[@α:*, x:α, α] ≔ (let β ≔ α yield x)" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
     expectEq "lexical shadowing preserveth local capture beneath a binder" (Right [nested 1, nested 0]) $ do

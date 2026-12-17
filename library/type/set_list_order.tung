@@ -100,7 +100,7 @@ show let subset_=
   : [@α: *, @: α order_total, a…: α list, b…: α list, former: (a… sorted) = yea,
     latter: (b… sorted) = yea, forth: (a… subset b…) = yea,
     back: (b… subset a…) = yea, a… = b…]
-  ≔ a… extensionality b… former latter {
+  ≔ a… set_list_theorem~extend b… former latter {
     a ^ (a… contain a) inspect @𝟚 @(_ = (b… contain a)) {
       yea, member ^ (a… subset_member b… a forth member) symmetry,
       nay, absent ^ (b… contain a) inspect @𝟚 @(nay =) {

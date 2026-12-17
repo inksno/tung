@@ -24,7 +24,7 @@ let count_words: [content: string, string table ℤ] ≔ (
 let write_count: [entry: string ∧ ℤ, 𝟙 effect] ≔ >{then,
   (entry project₀) often~write,
   ':' often~write,
-  (entry project₁) to_string $ write_line
+  (entry project₁) to @string $ write_line
 }
 
 let main: 𝟙 effect ≔ arguments bind {

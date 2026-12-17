@@ -1,6 +1,34 @@
 -- | shortening rewriteth tokens before layout: η-expansions, redundant
 -- parentheses, and nested products, until none applieth, as one may expose
 -- another. each rewrite readeth the lexed pieces, so comments stay put.
+--
+-- - a lambda whose binders are its body's last arguments, in order, is
+--   η-expanded: `{a₁, …, aₙ ^ a₁ f a₂ … aₙ}` becometh `f`, and `{b ^ m tweak
+--   b}` becometh `(m tweak)`, parenthesised unless the lambda is a whole
+--   expression, as a let's body or a row's. its binders are distinct, bare,
+--   and not `_`; the rest is names and literals that never name a binder; no
+--   comment standeth inside; and the brace is not a `match`'s rows. a binder
+--   that is the first argument, as in `{b ^ b tweak m}`, is not shortened.
+--   conversion hath function η, so the two are one function.
+-- - an annotated or implicit binder keepeth its expansion, which may guide
+--   elaboration, as when `f`'s implicit inputs follow an explicit one;
+--   annotate a binder to keep an expansion.
+-- - the tidier readeth no names, so a binder may be a constructor. a one-row
+--   match on a constructor checketh only when it is its type's sole, nullary
+--   one, where `f` agreeth with the match on every input.
+-- - redundant parentheses are dropped where the parse cannot change: around
+--   one atom (a name, literal, `*`, `sorry`, or bracketed group), unless
+--   `@(…)` writeth an implicit argument or a `:` or `.` followeth; and around
+--   a run of atoms that is a whole expression, as a let's body, a row's, or an
+--   item. a pair holding `:`, `$`, a keyword, a projection, or a comment is
+--   kept.
+-- - a product whose last item is a product of bare slots is that product's
+--   rest: `[a: α, [β, γ]]` becometh `[a: α, β, γ]`, and `[[ℕ, *]]` becometh
+--   `[ℕ, *]`. an inner slot that is named or implicit keepeth the brackets: in
+--   a let's annotation it would bind its name in the body, and in a type's
+--   header a named slot may be a parameter where a nested one is an index. a
+--   product in any earlier position, as `[[ℤ, ℤ], ℤ]`, is a function input and
+--   is kept, as is one holding a comment.
 module Tung.Format.Shorten (shorten) where
 
 import Control.Applicative ((<|>))

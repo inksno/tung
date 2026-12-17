@@ -60,7 +60,7 @@ bizen: [@α: *, @: α order_total, α lattice_distributive] {
     nay, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^ (a ≤ c) inspect {
         yea, _ ^ (b ⋏_nay c k₀) symmetry,
-        nay, _ ^ ((b lemma_⋏_swap a) transit (a ⋏_yea b k₁)) symmetry
+        nay, _ ^ ((b ⋏_commute_total a) transit (a ⋏_yea b k₁)) symmetry
       },
       nay, k₁ ^ (a ≤ c) inspect {
         yea, k₂ ^ match (k₀ symmetry) transit (b ≤_yea_transit a c

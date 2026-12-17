@@ -162,7 +162,7 @@ show let reverse_reverse: [@α: *, a…: α list, ((a… reverse) reverse) = a�
     }
   }
 
-## mapping swappeth with reversing.
+## mapping commuteth with reversing.
 show let map_reverse
   : [@α: *, @β: *, a…: α list, f: [α, β],
     ((a… reverse) map f) = ((a… map f) reverse)]
@@ -199,11 +199,11 @@ show let ‥_cardinality
   : [@α: *, a: α, a…: α list, ((a ‥ a…) cardinality) = ((a… cardinality) next)]
   ≔ a… lemma_cardinality_next 0
 
-## a tail is under its list in cardinality, for wellfounded recursion by
+## a tail is below its list in cardinality, for wellfounded recursion by
 ## `cardinality`.
-show let ‥_cardinality_under
-  : [@α: *, a: α, a…: α list, (a… cardinality) under ((a ‥ a…) cardinality)]
-  ≔ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) under_next)
+show let ‥_cardinality_below
+  : [@α: *, a: α, a…: α list, (a… cardinality) below ((a ‥ a…) cardinality)]
+  ≔ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) below_next)
 
 ## mapping keepeth a list's cardinality.
 show let map_cardinality

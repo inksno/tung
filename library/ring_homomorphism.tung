@@ -37,7 +37,7 @@ show let zero_f
 show let -_f
   : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
     ((a -) f) = ((a f) -)]
-  ≔ (a f) -_alone ((a -) f) >{transit,
+  ≔ (a f) -_unique ((a -) f) >{transit,
     ((a -) hom.+_f a) symmetry,
     f leibnitz (a ring~-_+),
     f zero_f hom
@@ -86,7 +86,7 @@ show let kernel_fibre
       ((a -) hom.+_f b) symmetry,
       in_kernel
     }
-    let negated: (((a f) -) = ((b f) -)) ≔ (b f) -_alone ((a f) -) undone
+    let negated: (((a f) -) = ((b f) -)) ≔ (b f) -_unique ((a f) -) undone
     yield >{transit, ((a f) -_-) symmetry, (_ -) leibnitz negated, (b f) -_-}
   )
 

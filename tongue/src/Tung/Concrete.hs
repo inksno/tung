@@ -1,7 +1,12 @@
--- | the lossless concrete syntax tree. it endeth in the lexer's pieces, so
--- the tree's text is the source's text. brackets pair lexically; declarations,
--- items, and rows are the spans the parser marked; a region the parser could
--- not read is a broken node. the tidier and editor read this one tree.
+-- | the lossless concrete syntax tree. it endeth in the lexer's pieces, so the
+-- tree's text is the source's text. brackets pair lexically; declarations,
+-- items, and rows are the spans the parser marked, and each mark that covereth
+-- whole siblings nesteth them; a region the parser could not read is a broken
+-- node. the tidier and editor read this one tree.
+--
+-- the tree is built from the parser's marks rather than by a second grammar:
+-- the tidier, highlighting, and the editor read the one parse, and the
+-- abstract syntax stayeth the parser's own result.
 module Tung.Concrete
   ( Tree (..),
     Leaf (..),
