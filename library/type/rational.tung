@@ -52,6 +52,11 @@ let lemma_one_plus: [s: ℕ, (1 + s) = (s next)] ≔ match s {
 let coprime: [a: ℤ, step: ℕ, 𝟚]
   ≔ ((a size) greatest_common_divisor (1 + step)) ≍ 1
 
+# `ℚ` is a signed numerator and a denominator step in lowest terms, certified
+# by unit evidence that their greatest common divisor is `1`, so equal
+# rationals are identical without a quotient: `ratio` reduceth by
+# `greatest_common_divisor`, and coprime divisibility (`euclid`) maketh equal
+# cross-products identical (`cross_=`).
 type _rational: * {
   reduced: [numerator: ℤ, step: ℕ, (numerator coprime step) holdeth, _rational]
 }

@@ -114,7 +114,9 @@ let lemma_euclid: [f: ℕ, a: ℕ, b: ℕ, ℕ] ≔ match f {
 }
 
 ## the greatest common divisor of two numbers. each step's leftover is below its
-## divisor, so `b` steps suffice.
+## divisor, so `b` steps suffice. counting steps down keepeth the unfolding
+## plain, where recursion on a wellfounded relation would carry an
+## accessibility proof other than the recursive call's own.
 show let greatest_common_divisor: [a: ℕ, b: ℕ, ℕ] ≔ b lemma_euclid a b
 
 ## a divisor of `b next` divideth `q · (b next)`.
@@ -295,7 +297,10 @@ let search: [f: ℕ, d: ℕ, n: ℕ, ℕ] ≔ match f {
   f′ next ^ (d divides n) if d (f′ search (d next) n)
 }
 
-## the least divisor of `n` above `1`, or `n` when `n` is below `2`.
+## the least divisor of `n` above `1`, or `n` when `n` is below `2`. the
+## library hath no dependent pair, so a value that some fact holdeth of is a
+## function with laws, as this is with `least_divisor_∣`,
+## `least_divisor_least`, and `least_divisor_prime`.
 show let least_divisor: [n: ℕ, ℕ] ≔ n search 2 n
 
 let lemma_search_∣: [f: ℕ, d: ℕ, n: ℕ, (f search d n) ∣ n] ≔ match f {
@@ -520,7 +525,7 @@ let lemma_euclid_apart
   )
 
 ## euclid's lemma: a prime that divideth a product divideth one of its
-## factors.
+## factors. it needeth neither bézout nor the uniqueness of division.
 show let euclid
   : [p: ℕ, a: ℕ, b: ℕ, primality: p prime, held: p ∣ (a · b), (p ∣ a) ∨ (p ∣ b)]
   ≔ match p {

@@ -34,6 +34,13 @@ bring type/real_sequence.tung
 bring type/two.tung
 bring type/zero.tung
 
+# the order of `ℝ` and its laws up to `≈`: constructive order `at_most`,
+# equivalence `≈`, tight order `below`, and tight apartness `apart`, the ring
+# and field laws up to `≈`, cotransitivity (`below_split`), tightness
+# (`apart_tight`), the archimedean bound (`archimedean`), and cauchy
+# completeness (`cauchy`, `limit`, `limit_converge`). division taketh a proof
+# that the divisor is apart from `zero`, so `ℝ complex` gaineth `+`, `zero`,
+# `-`, `·`, `one`, and the squared norm `‖`, but no unguarded division.
 show ℝ
 
 show modulus, regular, from_sequence, approximate, approximate_regular,

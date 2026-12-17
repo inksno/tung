@@ -17,6 +17,9 @@ bring type/optional.tung
 bring type/two.tung
 bring type/unicode.tung
 
+# the host's `string` is opaque: string equality, order, and joining are
+# modelled by scalar lists, so their laws follow from the round trips
+# `list_string` and `string_list`.
 let string_to_list: [string, unicode list] ≔ 'string_to_list' foreign
 
 let list_to_string: [unicode list, string] ≔ 'list_to_string' foreign

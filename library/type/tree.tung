@@ -15,8 +15,12 @@ bring type/optional.tung
 bring type/three.tung
 bring type/two.tung
 
-## a finite table kept as a weight-balanced search tree, ordered by its keys.
-## each node holdeth its weight, the number of its entries.
+## a finite table kept as a weight-balanced search tree, ordered by its keys,
+## which need only a total order. each node holdeth its weight, the number of
+## its entries. `empty`, `singleton`, `put`, and `rid` keep the tree ordered
+## and balanced with correct weights, which logarithmic paths need; the public
+## `node` constructor may break them. `entries` and `keys` follow stored
+## order.
 show type tree: [α: *, β: *, *] {
   leaf: α tree β,
   node: [ℕ, α, β, α tree β, α tree β, α tree β]

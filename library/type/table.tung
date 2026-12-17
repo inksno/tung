@@ -12,7 +12,8 @@ bring type/list.tung
 bring type/optional.tung
 bring type/two.tung
 
-## a list-backed finite association table.
+## a list-backed finite association table. its constructor `from_list` is
+## public, so a table may hold duplicate keys.
 show type table: [α: *, β: *, *] { from_list: [(α ∧ β) list, α table β] }
 
 show let empty: [@α: *, @β: *, α table β] ≔ list~empty from_list

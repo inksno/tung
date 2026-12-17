@@ -9,8 +9,10 @@ bring type/natural.tung
 bring type/natural_below.tung
 
 ## a list of exactly `n` values. its cardinality is in its type, so `head`
-## needeth
-## no `optional` and `zip` taketh lists of one cardinality.
+## needeth no `optional`, `at` taketh an `n natural_below`, and `zip` taketh
+## lists of one cardinality. the cardinality is an index after the value
+## type, so `vector n` is no `[*, *]` application and hath no functor bizen;
+## `map` is a plain function.
 show type vector: [α: *, ℕ, *] {
   empty: α vector 0,
   ‥: [@n: ℕ, α, α vector n, α vector (n next)]

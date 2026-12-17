@@ -12,6 +12,7 @@ per audience; other documents link to it.
 | ---------------------------------------------------- | -------- | ------------------------------------------------------- |
 | [`readme.md`](readme.md)                             | people   | install, run, and find the next step                    |
 | [`byspel/walkthrough.tung`](byspel/walkthrough.tung) | people   | a checked tour of every language feature                |
+| [`book/keyword.md`](book/keyword.md)                 | people   | keywords, primitives, and common library names          |
 | [`vscode/readme.md`](vscode/readme.md)               | people   | editor setup and features                               |
 | [`AGENTS.md`](AGENTS.md)                             | agents   | workflow, writing rules, and test gates                 |
 | [`naming.md`](naming.md)                             | agents   | word choice and the words that differ from common terms |

@@ -25,7 +25,9 @@ show let yea_if_latter: [c: 𝟚, t: 𝟚, held: (c if t nay) = yea, t = yea]
   }
 
 ## boolean equality that agreeth with `=`, as lean's `LawfulBEq`: `≍`
-## yieldeth `yea` exactly for identical values.
+## yieldeth `yea` exactly for identical values. a structural `≍`, as of lists
+## or pairs, is proved from its components' `≍_to_=` and requireth that
+## alone, so its parent `≍` is the one the structural `≍` useth.
 show class ≍_to_=: [α: *, @: α hath_≍, *] {
   let ≍_=: [a: α, b: α, equal: (a ≍ b) = yea, a = b]
 

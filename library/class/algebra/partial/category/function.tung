@@ -8,6 +8,8 @@ bring combinator.tung
 bring is.tung
 bring type/and.tung
 
+# every object of a category here is a type, so a diagram over two objects,
+# and with it the pair as a product, hath no statement.
 ## currying: pairing with `ρ` is left adjoint to functions from `ρ`. the
 ## unit pairth a value with each `ρ`, and the counit applieth a function to
 ## the `ρ` beside it, so the transposes curry and uncurry.

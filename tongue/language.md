@@ -9,19 +9,9 @@ checked introduction to every feature.
 
 ## keywords
 
-| keyword | meaning                         | keyword    | meaning                       |
-| ------- | ------------------------------- | ---------- | ----------------------------- |
-| `let`   | declaration                     | `match`    | pattern match                 |
-| `fast`  | self-calling effect declaration | `unbuild`  | eliminator of a type or class |
-| `show`  | export                          | `function` | annotated function expression |
-| `bring` | import                          | `sorry`    | unfinished assumption         |
-| `yield` | result of a local block         | `axiom`    | named axiom                   |
-| `type`  | inductive family (data type)    | `foreign`  | foreign host binding          |
-| `class` | type class                      | `effect`   | primitive action type (io)    |
-| `bizen` | instance                        |            |                               |
-
-`fallback`, in `bizen fallback:`, marketh a default instance, and `out`, in
-`β: * out`, an output parameter; both are ordinary names elsewhere.
+[`book/keyword.md`](../book/keyword.md) listeth every keyword, each primitive
+name, and the common library names. `fallback` and `out` are keywords only in
+`bizen fallback:` and `β: * out`; elsewhere they are ordinary names.
 
 ## files and modules
 
@@ -243,13 +233,14 @@ a let's type must be determined: unknown types are never implicitly
 quantified, so write polymorphic parameters. every name in an annotation is
 already in scope or bound earlier in it.
 
-`function inputs, result ^ body` is a function expression with its own
-annotation, needing at least one input and a result. a let returning `*` is an
-ordinary transparent type function; it may take value inputs or requirements
-and be partially applied:
+`{binders ^ body}` is a function expression. a binder is `name`,
+`name: type`, `@name`, or `@name: type`; typed binders let it stand without an
+expected type, and `(body: type)` stateth its result. a let returning `*` is
+an ordinary transparent type function; it may take value inputs or
+requirements and be partially applied:
 
 ```tung
-let identity ≔ function @α: *, a: α, α ^ a
+let identity ≔ {@α: *, a: α ^ a}
 let powerset: [α: *, *] ≔ [α, 𝟚]
 let integer_type: * ≔ ℤ
 ```

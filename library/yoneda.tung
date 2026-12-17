@@ -4,10 +4,9 @@ bring class/functor.tung
 bring combinator.tung
 bring is.tung
 
-## the yoneda lemma for a functor `φ` on types: a natural transformation
-## from
-## each function out of `α` to `φ` is determined by one value of `α φ`, its
-## image of `identity`, and every such value giveth one.
+# the yoneda lemma for a functor `φ` on types: a natural transformation from
+# each function out of `α` to `φ` is determined by one value of `α φ`, its
+# image of `identity`, and every such value giveth one.
 ## a transformation from each function out of `α` to `φ`.
 show let yoneda: [φ: [*, *], α: *, *] ≔ [@β: *, [α, β], β φ]
 

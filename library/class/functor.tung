@@ -14,7 +14,9 @@ show class functor: [φ: [*, *], *] {
     <{map, af, f, g} = (af map (f ▷ g))]
 }
 
-## a function from `ρ` mappeth its outcome: `(ρ →)` is the reader.
+## a function from `ρ` mappeth its outcome: `(ρ →)` is the reader. a function
+## type is no application, so search cannot find `φ` from one: write
+## `map @(ρ →)`.
 bizen: [@ρ: *, (ρ →) functor] {
   let map: [a:, f:, r:] ≔ (r a) f
 

@@ -49,6 +49,12 @@ show let regular: [f: [ℕ, ℚ], *] ≔ [m: ℕ, n: ℕ, (f regular_step m n) =
 
 let regular_holdeth: [f: [ℕ, ℚ], *] ≔ [m: ℕ, n: ℕ, (f regular_step m n) holdeth]
 
+# `ℝ` lieth in `*` as bishop-style regular cauchy sequences of rationals,
+# certified by unit evidence, so `sequence_=` lifteth pointwise rational
+# identity through `extend`. a dedekind cut over `[ℚ, *]` would rise a world
+# and could not state completeness at one level. this module giveth `ℝ` its
+# operations and their laws in `=`; `real.tung` giveth its order and the laws
+# that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
 type _real: * { regular_of: [at: [ℕ, ℚ], valid: at regular_holdeth, _real] }
 
 ## a constructive real number, represented by a regular cauchy sequence of

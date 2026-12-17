@@ -2,6 +2,15 @@ bring class/algebra/partial/category.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
+# two categories are `➝₀` and `➝₁`, never two kinds of arrow. they are named
+# requirements of `⇒`, not parents, so a header requireth `➝₀ category` and
+# `➝₁ category` before a functor between them, and every functor there
+# shareth those dictionaries: the laws of two functors join, as an
+# adjunction's transposes need. `class/functor.tung` giveth every
+# `φ functor` a `→ ⇒ → φ` bizen, its laws by `extend`, so the category laws
+# reach every functor on types. a category or functor that search cannot
+# determine from the arguments is given with `@`, as `(map @➝₀ @➝₁ @φ)`; an
+# undetermined one may make checking run long rather than fail.
 ## a functor from the category `➝₀` to the category `➝₁`: `φ` mappeth each
 ## object, and `map` each arrow, keeping `identity` and composition.
 ## `functor` is the case where both categories are functions.
@@ -17,7 +26,9 @@ show class ⇒: [➝₀: [*, *, *], ➝₁: [*, *, *], @category₀: ➝₀ cate
 
 ## `φ` and then `χ` is a functor: it mappeth an arrow by both. it is a value,
 ## not a bizen, since a bizen over `{α ^ (α φ) χ}` would match every type
-## function; a use passeth it, as `a ⇛ @_ @_ @_ @_ @▷_⇒`.
+## function; a use passeth it, as `a ⇛ @_ @_ @_ @_ @▷_⇒`, and search findeth
+## the two functors' dictionaries. a wrap such as `⨾` cannot stand in for it,
+## as `➝` hath no morphisms of a wrapped object.
 show let ▷_⇒
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @: ➝₀ category,
     @: ➝₁ category, @: ➝₂ category, @φ: [*, *], @χ: [*, *], @φ_⇒: ➝₀ ⇒ ➝₁ φ,
@@ -34,7 +45,9 @@ show let ▷_⇒
 
 ## `a` is a natural transformation from `φ` to `χ` when its arrow at each
 ## object agreeth with mapping: mapping an arrow and then taking `a` is
-## taking `a` and then mapping it.
+## taking `a` and then mapping it. the source category appeareth only in the
+## functors' requirements, so it is given with `@`; at concrete types the
+## target category and the functors may need it too, as `identity_⇛ @→ @→`.
 show let ⇛
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
     @χ: [*, *], @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₀ ⇒ ➝₁ χ, a: [@α: *, (α φ) ➝₁ (α χ)], *]

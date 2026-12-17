@@ -24,6 +24,12 @@ bring type/set_list_theorem.tung
 bring type/two.tung
 bring type/zero.tung
 
+# a set storeth an increasing list of distinct elements in the order of one
+# lawful `order_total` dictionary, which membership useth too. sorted lists
+# with the same members are identical, which giveth extensionality and every
+# set algebra law without a quotient or an axiom. `set_list.tung`,
+# `set_list_theorem.tung`, and `set_list_order.tung` hold the list algorithms,
+# the preservation proofs, extensionality, and inclusion.
 # the hidden carrier accepteth only lists certified by its fixed invariant.
 type _set: [α: *, valid: [α list, 𝟚], *] {
   ordered: [l: α list, (l valid) holdeth, α _set valid]

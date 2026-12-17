@@ -6,6 +6,10 @@ bring type/one.tung
 bring type/two.tung
 bring type/zero.tung
 
+# openness is a type, not a proof-irrelevant claim, so two proofs that a part
+# is open may differ. the inner of a part, the join of every open part below
+# it, is not stated: that family is indexed by parts, one universe above the
+# parts that `join_open` joineth, and universes are predicative.
 ## `a` lieth in some part of the family `f`.
 show type among: [@ι: *, @α: *, f: [ι, α, *], a: α, *] {
   within: [i: ι, held: a (i f), f among a]

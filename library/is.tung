@@ -62,7 +62,9 @@ show let =_to_path_to_=
 ## function extensionality: a function that agreeth with another at every
 ## input is the same as it, also when its result type dependeth on the input.
 ## each equality becometh a path, a path of functions is a path at each
-## input, and the path becometh an equality again.
+## input, and the path becometh an equality again. the proof coerceth along
+## `=`, which stayeth stuck, so a proof built with it doth not compute to
+## `reflect`.
 show let extend
   : [@α: *, @β: [α, *], @f: [a: α, a β], @g: [a: α, a β],
     h: [a: α, (a f) = (a g)], f = g]

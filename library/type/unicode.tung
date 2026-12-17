@@ -10,6 +10,8 @@ bring type/natural.tung
 bring type/optional.tung
 bring type/two.tung
 
+# the host's `unicode` is opaque: scalar equality and order are modelled by
+# code points, so their laws follow from the round trip `natural_unicode`.
 ## a unicode scalar as its code point.
 bizen: unicode hath_to ℕ {
   let convert ≔ unicode_to_natural

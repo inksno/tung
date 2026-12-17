@@ -17,7 +17,10 @@ bring type/string/building.tung
 bring type/two.tung
 
 # the hidden carrier accepteth only entries whose values strictly increase.
-# an entry `a ⸴ k` counteth `a` `k next` times, so no count is zero.
+# an entry `a ⸴ k` counteth `a` `k next` times, so no count is zero. only
+# `empty`, `put`, `singleton`, and `to @(α bag)` build a bag, so equality,
+# `count`, `cardinality`, entries, and rendering do not hang on the order in
+# which values were added, and no set quotient is needed.
 type _bag: [α: *, valid: [(α ∧ ℕ) list, 𝟚], *] {
   counted: [l: (α ∧ ℕ) list, (l valid) holdeth, α _bag valid]
 }

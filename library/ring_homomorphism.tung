@@ -11,7 +11,8 @@ bring is.tung
 bring type/quotient.tung
 bring type/truth.tung
 
-## a function between rings that keepeth sums and products.
+## a function between rings that keepeth sums and products. it need not keep
+## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
 show type homomorphic: [@α: *, @domain: α ring, @β: *, @codomain: β ring,
   f: [α, β], *] {
     homomorphic_of: [+_f: [a: α, b: α, ((a + b) f) = ((a f) + (b f))],

@@ -87,9 +87,9 @@ let lemma_≭: [a: ℕ, b: ℕ, apart: a ≠ b, (a ≍ b) = nay]
   }
 
 ## the pigeonhole principle on numbers: no `f` taketh the numbers up to `n` to
-## numbers below `n`, different numbers to different numbers. the last number's
-## value
-## taketh the place of whichever number went to the greatest place.
+## numbers below `n`, different numbers to different numbers. the last
+## number's value taketh the place of whichever number went to the greatest
+## place.
 let lemma_pigeonhole
   : [n: ℕ, f: [ℕ, ℕ], into: [i: ℕ, i below (n next), (i f) below n],
     inject: [i: ℕ, j: ℕ, i below (n next), j below (n next), (i f) = (j f),

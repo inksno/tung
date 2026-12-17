@@ -1,5 +1,8 @@
 bring _foreign.tung
 
+## a division that is no reciprocal times a value: floats divide natively with
+## one rounding, and `elementary` and complex division over floats use it. a
+## lawful division is `/·` in a `ring_division`.
 show class hath_÷: [α: *, *] {
   let ÷: [α, α, α]
 }

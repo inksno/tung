@@ -5,6 +5,10 @@ bring class/algebra/partial/groupoid.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
+# the dual is a semigroupoid, category, and groupoid when `➝` is, and every
+# functor is a functor between the duals of its categories. its operations
+# take morphisms apart by `unwrap`, not by matching, so they compute on
+# morphisms not yet known to be wrapped, and `wrap_unwrap` closeth the laws.
 ## a morphism of the dual of the category `➝`: a morphism of `➝` turned
 ## around, so `α (➝ dual) β` wrappeth `β ➝ α`. a theorem about `➝ dual` is
 ## the dual theorem about `➝`.

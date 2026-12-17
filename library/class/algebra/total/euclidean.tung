@@ -14,7 +14,8 @@ bring type/zero.tung
 ## euclidean division, whose leftover lieth between zero and the divisor's
 ## norm. dividing by zero giveth the quotient zero and the dividend as
 ## leftover, as in lean, so the quotient and leftover rebuild every dividend;
-## only the leftover's bounds need a divisor other than zero.
+## only the leftover's bounds need a divisor other than zero. a `%` that never
+## divideth keepeth `%_zero` and `%_·_+` but breaketh `%_bounded`.
 show class euclidean: [α: *, @: α ring, @: α hath_%, @: α order_total, *] {
   let %_zero: [dividend: α, (dividend % zero) = (zero ⸴ dividend)]
 

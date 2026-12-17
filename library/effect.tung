@@ -8,6 +8,11 @@ bring combinator.tung
 bring is.tung
 bring type/one.tung
 
+# a free inductive `effect` cannot replace the assumptions below while `fast`
+# existeth: a fast declaration is sound only because every effect type is a
+# one-element set in the model, and a free inductive effect hath many
+# elements, so an unbounded self-call could build an ill-founded one. a lawful
+# looping effect would need coinduction.
 ## the host's effects form a monad. effects are opaque to conversion, so these
 ## three laws of `effect_pure` and `effect_bind` are listed assumptions; every
 ## effect law below is proved from them.

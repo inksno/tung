@@ -7,7 +7,10 @@ bring type/two.tung
 
 ## a decidable partial order. `≤_antisymmetry` speaketh of boolean equality,
 ## which the class doth not bind to `=`, so `≤_=` stateth antisymmetry in `=`
-## as well; without it any preorder with a lax `≍` would pass.
+## as well; without it any preorder with a lax `≍` would pass. a separate
+## `≍_to_=` requirement would not mend it: a parent is a dictionary field, so
+## two requirements reaching `≍` by different paths cannot be shown to share
+## it.
 show class order_partial: [α: *, @: α hath_≤, *] {
   let ≤_reflect: [a: α, (a ≤ a) = yea]
 

@@ -35,10 +35,3 @@
 | running            | its own runner                                                                         | compiled to c                                                        | extracted to ocaml or haskell                               | compiled through ghc or js                                            | not run                                           |
 | written in         | haskell                                                                                | lean and c++                                                         | ocaml                                                       | haskell                                                               | java                                              |
 | editor             | vs code                                                                                | vs code                                                              | vsrocq, coqide, proof general                               | emacs, vs code                                                        | intellij idea                                     |
-
-## where tung standeth
-
-- tung's interval is cartesian, as redtt's and cooltt's are; agda's is de
-  morgan.
-- tung keepeth an inductive `=` beside its paths, so a proof may match on
-  `reflect` as in lean or rocq, and still use univalence.

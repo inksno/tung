@@ -53,18 +53,9 @@ dependencies:
 
 - read and run the [walkthrough](byspel/walkthrough.tung): `tung byspel/walkthrough.tung`.
 - set up the [editor extension](vscode/readme.md).
-- a few keywords differ from other languages:
-
-  | tung      | meaning      | tung       | meaning             |
-  | --------- | ------------ | ---------- | ------------------- |
-  | `bring`   | import       | `bizen`    | instance            |
-  | `show`    | export       | `fallback` | default instance    |
-  | `yield`   | local result | `fast`     | self-calling effect |
-  | `unbuild` | eliminator   | `foreign`  | host binding        |
-
-  the [keyword table](tongue/language.md#keywords) listeth all
-  of them.
-
+- a few keywords differ from other languages, as `bring` for import and
+  `bizen` for instance. the [word list](book/keyword.md) giveth every
+  keyword and the names programs use most.
 - tung useth dependent types. the [design](tongue/dependent.md)
   explaineth its rules.
 
