@@ -1,6 +1,7 @@
 bring class/algebra/total/group_multiply.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_one.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/functor.tung

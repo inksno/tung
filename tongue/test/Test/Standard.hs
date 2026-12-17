@@ -138,7 +138,7 @@ rationalCases :: Library -> [Test]
 rationalCases library =
   [ expectEq "rational field, order, and margin laws have no holes or axioms" (Right ()) do
       program <- compile laws
-      audits <- traverse (Source.auditProof program) ["add_associate", "distribute", "divide_back", "order_sound", "equal_sound", "margin"]
+      audits <- traverse (Source.auditProof program) ["add_associate", "distribute", "reciprocate_back", "order_sound", "equal_sound", "margin"]
       mapM_ (Source.verifyProof program True (Just [])) audits,
     normalisesAll
       "rationals reduce to lowest terms and compute field and floor operations"
@@ -147,8 +147,8 @@ rationalCases library =
         ("((-6) ratio 7) numerator", "-3"),
         ("((-6) ratio 7) denominator", "4"),
         ("(+1 ratio 1) + (+1 ratio 2)", "+5 ratio 5"),
-        ("(+2 ratio 2) ÷ (+4 ratio 8)", "+3 ratio 1"),
-        ("(+2 ratio 2) ÷ zero", "+0 ratio 0"),
+        ("(+4 ratio 8) /· (+2 ratio 2)", "+3 ratio 1"),
+        ("zero /· (+2 ratio 2)", "+0 ratio 0"),
         ("((-7) ratio 2) floor", "-3"),
         ("(+6 ratio 2) exact_ℤ", "+2 some"),
         ("((-5) ratio 3) to_string", "'-5/4'")
@@ -157,18 +157,20 @@ rationalCases library =
       compile "let bad ≔ +1 reduced 0 only",
     rejectContaining "distinct reduced rationals cannot be proved identical" "cannot unify" $
       compile "let bad: (+1 ratio 1) = (+1 ratio 2) ≔ reflect",
-    rejectContaining "dividing by zero hath no cancellation proof" "cannot unify" $
-      compile "let bad: (((+1 to_ℚ) ÷ zero) · zero) = (+1 to_ℚ) ≔ (+1 to_ℚ) ÷_· zero reflect"
+    rejectContaining "zero hath no reciprocal" "cannot unify" $
+      compile "let bad: ((zero /) · zero) = (one @ℚ) ≔ zero /_· reflect"
   ]
   where
     compile source = compileWith library "rational_test.tung" (imports ++ "\n" ++ source)
     imports =
       """
-      bring class/algebra/total/division_ring.tung
+      bring class/algebra/total/ring_division.tung
       bring class/algebra/total/field.tung
       bring class/algebra/total/hath_add.tung
       bring class/algebra/total/hath_divide.tung
       bring class/algebra/total/hath_multiply.tung
+      bring class/algebra/total/hath_one.tung
+      bring class/algebra/total/hath_reciprocate.tung
       bring class/algebra/total/hath_zero.tung
       bring class/algebra/total/monoid_add.tung
       bring class/algebra/total/semigroup_add.tung
@@ -190,8 +192,8 @@ rationalCases library =
       """
       let add_associate: [a: ℚ, b: ℚ, c: ℚ, (a + (b + c)) = ((a + b) + c)] ≔ a +_+ b c
       let distribute: [a: ℚ, b: ℚ, c: ℚ, (a · (b + c)) = ((a · b) + (a · c))] ≔ a ·_+ b c
-      let divide_back: [a: ℚ, b: ℚ, p: b ≠ zero, ((a ÷ b) · b) = a] ≔ a ÷_· b p
-      let divide_zero: [a: ℚ, (a ÷ zero) = zero] ≔ a ÷_zero
+      let reciprocate_back: [a: ℚ, p: a ≠ zero, ((a /) · a) = one] ≔ a /_· p
+      let reciprocate_zero: (zero /) = (zero @ℚ) ≔ zero_/
       let order_sound: [a: ℚ, b: ℚ, (a ≤ b) = yea, (b ≤ a) = yea, a = b] ≔ a ≤_= b
       let equal_sound: [a: ℚ, b: ℚ, (a ≍ b) = yea, a = b] ≔ a ≍_= b
       let margin: [a: ℚ, b: ℚ, [k: ℕ, (a ≤ (b + (k unit))) = yea], (a ≤ b) = yea] ≔ a ≤_by_margin b
@@ -222,8 +224,8 @@ realCases library =
       compile "let bad ≔ {_: ℕ ^ zero} regular_of",
     rejectContaining "reals claim no decidable partial order" "order_partial" $
       compile "let need_order: [@α: *, @: α order_partial, α, α] ≔ {a ^ a} let bad ≔ need_order @ℝ (zero @ℝ)",
-    rejectContaining "reals claim no unguarded total division" "hath_÷" $
-      compile "let bad ≔ (one @ℝ) ÷ (zero @ℝ)",
+    rejectContaining "reals claim no unguarded total reciprocal" "hath_/" $
+      compile "let bad ≔ (zero @ℝ) /",
     rejectContaining "real inverse requireth apartness from zero" "cannot unify" $
       compile "let bad: (zero @ℝ) under zero ≔ 0 below_at reflect",
     rejectContaining "a non-regular sequence cannot build a real" "cannot unify" $
@@ -270,7 +272,7 @@ realCases library =
       bring class/algebra/total/hath_divide.tung
       bring class/algebra/total/hath_multiply.tung
       bring class/algebra/total/hath_one.tung
-      bring class/algebra/total/hath_subtract.tung
+      bring class/algebra/total/hath_negate.tung
       bring class/algebra/total/hath_zero.tung
       bring class/hath_norm.tung
       bring class/order/lattice_distributive.tung
@@ -479,13 +481,14 @@ groupCases library =
     rejectContaining "a map that turneth signs is no homomorphism" "cannot unify" $
       compile "bring group_homomorphism.tung let turn: [sign, sign] ≔ {plus ^ minus, minus ^ plus} let bad: turn homomorphic ≔ {_, _ ^ reflect}",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring is.tung bring class/algebra/total/group_multiply.tung bizen: 𝟚 group_· { let /: [a:] ≔ a let ·_/ ≔ {yea ^ reflect, nay ^ reflect} let /_· ≔ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring is.tung bring class/algebra/total/group_multiply.tung bring class/algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { let /: [a:] ≔ a } bizen: 𝟚 group_· { let ·_/ ≔ {yea ^ reflect, nay ^ reflect} let /_· ≔ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
     sign =
       """
       bring class/algebra/total/group_multiply.tung
+      bring class/algebra/total/hath_reciprocate.tung
       bring class/algebra/total/hath_multiply.tung
       bring class/algebra/total/hath_one.tung
       bring class/algebra/total/monoid_multiply.tung
@@ -496,7 +499,8 @@ groupCases library =
       bizen: sign hath_one { let one ≔ plus }
       bizen: sign semigroup_· { let ·_· ≔ {plus, _, _; minus, plus, _; minus, minus, plus; minus, minus, minus ^ reflect} }
       bizen: sign monoid_· { let one_· ≔ {plus; minus ^ reflect} let ·_one ≔ {plus; minus ^ reflect} }
-      bizen: sign group_· { let /: [a:] ≔ a let ·_/ ≔ {plus; minus ^ reflect} let /_· ≔ {plus; minus ^ reflect} }
+      bizen: sign hath_/ { let /: [a:] ≔ a }
+      bizen: sign group_· { let ·_/ ≔ {plus; minus ^ reflect} let /_· ≔ {plus; minus ^ reflect} }
 
       """
 
@@ -653,15 +657,15 @@ lawCases library =
           let ≤_= ≔ {_, _, _, _ ^ reflect}
         }
         """,
-    -- `𝟚` with `a ÷ yea` as `a` and `a ÷ nay` as `nay` is the two-element
-    -- field; a division that undoeth no multiplying is no division ring, nor
-    -- is one whose dividing by zero giveth other than zero.
+    -- `𝟚` with each value its own reciprocal is the two-element field; a
+    -- reciprocal that undoeth no multiplying is no division ring, nor is one
+    -- that giveth `zero` other than `zero`.
     accepts "𝟚 is a division ring and a field" $
-      compileWith library "field_test.tung" (twoField "[a:, b:] ≔ b if a nay"),
-    rejectContaining "a lax division maketh no division ring" "cannot unify" $
-      compileWith library "division_ring_test.tung" (twoField "[_:, _:] ≔ nay"),
-    rejectContaining "dividing by zero must give zero" "cannot unify" $
-      compileWith library "division_ring_test.tung" (twoField "[a:, _:] ≔ a"),
+      compileWith library "field_test.tung" (twoField "[a:] ≔ a"),
+    rejectContaining "a lax reciprocal maketh no division ring" "cannot unify" $
+      compileWith library "ring_division_test.tung" (twoField "[_:] ≔ nay"),
+    rejectContaining "the reciprocal of zero must be zero" "cannot unify" $
+      compileWith library "ring_division_test.tung" (twoField "[_:] ≔ yea"),
     -- `zero` alone is an ideal of `ℤ`; a part without `zero` is none.
     accepts "zero alone is an ideal of the integers" $
       compileWith library "ideal_test.tung" (integerIdeal "let zeros: {a: ℤ ^ a = +0} ideal ≔ zero_ideal"),
@@ -820,29 +824,24 @@ lawCases library =
         ++ ("let f: [ℤ, ℤ] ≔ " ++ function ++ "\n")
         ++ "let hom: f homomorphic ≔ {_, _ ^ reflect} homomorphic_of {_, _ ^ reflect} "
     integerIdeal declaration = "bring often.tung bring ideal.tung bring is.tung " ++ declaration
-    twoField division = "bizen: 𝟚 hath_÷ { let ÷: " ++ division ++ " }\n" ++ twoFieldLaws
+    twoField reciprocal = "bizen: 𝟚 hath_/ { let /: " ++ reciprocal ++ " }\n" ++ twoFieldLaws
     twoFieldLaws =
       """
-      bring class/algebra/total/division_ring.tung
+      bring class/algebra/total/ring_division.tung
       bring class/algebra/total/field.tung
-      bring class/algebra/total/hath_divide.tung
+      bring class/algebra/total/hath_reciprocate.tung
       bring type/two.tung
       bring is.tung
-      bizen: 𝟚 division_ring {
+      bizen: 𝟚 ring_division {
         let one_not_zero: [equal:] ≔ match equal {}
-        let ÷_zero: [dividend:] ≔ match dividend {
+        let zero_/ ≔ reflect
+        let ·_/: [a:, nonzero:] ≔ match a {
           yea ^ reflect,
-          nay ^ reflect
+          nay ^ match reflect nonzero {}
         }
-        let ÷_·: [dividend:, divisor:, nonzero:] ≔ match dividend, divisor {
-          yea, yea ^ reflect,
-          nay, yea ^ reflect,
-          _,   nay ^ match reflect nonzero {}
-        }
-        let ·_÷: [dividend:, divisor:, nonzero:] ≔ match dividend, divisor {
-          yea, yea ^ reflect,
-          nay, yea ^ reflect,
-          _,   nay ^ match reflect nonzero {}
+        let /_·: [a:, nonzero:] ≔ match a {
+          yea ^ reflect,
+          nay ^ match reflect nonzero {}
         }
       }
       bizen: 𝟚 field {
@@ -1062,7 +1061,7 @@ classLayoutCase files = listToMaybe . catMaybes <$> traverse checkModule files
     classPrefix = "class/"
     -- module paths keep the documented ascii spellings of symbolic terms.
     asciiName = concatMap (\character -> maybe [character] id (lookup character spellings))
-    spellings = [('+', "add"), ('-', "subtract"), ('÷', "divide"), ('%', "divide_leftover"), ('·', "multiply"), ('≤', "at_most"), ('≍', "equal"), ('=', "is"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]
+    spellings = [('+', "add"), ('-', "negate"), ('/', "reciprocate"), ('÷', "divide"), ('%', "divide_leftover"), ('·', "multiply"), ('≤', "at_most"), ('≍', "equal"), ('=', "is"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]
 
 classNames :: Source.Declaration -> [String]
 classNames (Source.ClassDeclaration name _ _) = [name]

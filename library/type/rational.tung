@@ -1,18 +1,18 @@
-bring class/algebra/total/division_ring.tung
 bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
-bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_divide_leftover.tung
 bring class/algebra/total/hath_inner.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/module.tung
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/ring.tung
+bring class/algebra/total/ring_division.tung
 bring class/algebra/total/semigroup_add.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
@@ -121,38 +121,38 @@ show let -+_+_both
   : [@α: *, @: α ring, a: α, b: α, c: α, d: α,
     ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
   ≔ >{transit,
-    (a + c) ring~-+_+ (b + d),
+    (a + c) -+_+ (b + d),
     (_ + (b + d)) leibnitz ((a -_over_+ c) transit ((c -) +_swap (a -))),
     (a -) +_trade (c -) b d,
-    (_ + ((c -) + d)) leibnitz ((a ring~-+_+ b) symmetry),
-    ((a -+ b) + _) leibnitz ((c ring~-+_+ d) symmetry)
+    (_ + ((c -) + d)) leibnitz ((a -+_+ b) symmetry),
+    ((a -+ b) + _) leibnitz ((c -+_+ d) symmetry)
   }
 
 show let -+_transit
   : [@α: *, @: α ring, a: α, b: α, c: α, ((a -+ b) + (b -+ c)) = (a -+ c)]
   ≔ >{transit,
-    (_ + (b -+ c)) leibnitz (a ring~-+_+ b),
-    (((a -) + b) + _) leibnitz (b ring~-+_+ c),
+    (_ + (b -+ c)) leibnitz (a -+_+ b),
+    (((a -) + b) + _) leibnitz (b -+_+ c),
     ((a -) +_+ b ((b -) + c)) symmetry,
     ((a -) +) leibnitz >{transit,
       b +_+ (b -) c,
       (_ + c) leibnitz (b ring~+_-),
       c zero_+
     },
-    (a ring~-+_+ c) symmetry
+    (a -+_+ c) symmetry
   }
 
 show let -+_negate: [@α: *, @: α ring, a: α, b: α, ((a -+ b) -) = (b -+ a)]
   ≔ >{transit,
-    (_ -) leibnitz (a ring~-+_+ b),
+    (_ -) leibnitz (a -+_+ b),
     (a -) -_over_+ b,
     ((b -) + _) leibnitz (a -_-),
-    (b ring~-+_+ a) symmetry
+    (b -+_+ a) symmetry
   }
 
 show let -+_+_latter: [@α: *, @: α ring, a: α, b: α, (a -+ (a + b)) = b]
   ≔ >{transit,
-    a ring~-+_+ (a + b),
+    a -+_+ (a + b),
     (a -) +_+ a b,
     (_ + b) leibnitz (a ring~-_+),
     b zero_+
@@ -169,10 +169,10 @@ let lemma_+_-+_same
 show let -+_·
   : [@α: *, @: α ring, a: α, b: α, c: α, ((a · c) -+ (b · c)) = ((a -+ b) · c)]
   ≔ >{transit,
-    (a · c) ring~-+_+ (b · c),
+    (a · c) -+_+ (b · c),
     (_ + (b · c)) leibnitz ((a -_· c) symmetry),
     ((a -) +_· b c) symmetry,
-    (_ · c) leibnitz ((a ring~-+_+ b) symmetry)
+    (_ · c) leibnitz ((a -+_+ b) symmetry)
   }
 
 # natural and integer arithmetic helpers for canonical fractions.
@@ -973,11 +973,6 @@ let add_ℚ: [a: ℚ, b: ℚ, ℚ]
 
 let negate_ℚ: [a: ℚ, ℚ] ≔ ((a numerator) -) ratio (a denominator_step)
 
-let subtract_ℚ: [a: ℚ, b: ℚ, ℚ]
-  ≔ ((((a numerator) -) · (b denominator_ℤ)) +
-    ((b numerator) · (a denominator_ℤ))) ratio
-    ((a denominator_step) prod_step (b denominator_step))
-
 let multiply_ℚ: [a: ℚ, b: ℚ, ℚ]
   ≔ ((a numerator) · (b numerator)) ratio
     ((a denominator_step) prod_step (b denominator_step))
@@ -1007,8 +1002,6 @@ bizen: ℚ hath_zero {
 
 bizen: ℚ hath_- {
   let - ≔ negate_ℚ
-
-  let -+ ≔ subtract_ℚ
 }
 
 bizen: ℚ hath_· {
@@ -1019,8 +1012,8 @@ bizen: ℚ hath_one {
   let one ≔ +1 to_ℚ
 }
 
-bizen: ℚ hath_÷ {
-  let ÷: [a:, b:] ≔ a · (b invert_ℚ)
+bizen: ℚ hath_/ {
+  let / ≔ invert_ℚ
 }
 
 let zero_representeth: (zero @ℚ) representeth +0 0 ≔ reflect
@@ -1159,31 +1152,13 @@ let negate_representeth
       (((a numerator) -) ratio (a denominator_step))
       (((a numerator) -) ratio_representeth (a denominator_step)) rep)
 
-let lemma_-+_ℚ_ratio
-  : [a: ℚ, b: ℚ,
-    (((((a numerator) -) · (b denominator_ℤ)) +
-      ((b numerator) · (a denominator_ℤ))) ratio
-      ((a denominator_step) prod_step (b denominator_step))) = (a -+ b)]
-  ≔ reflect
-
 let -+_representeth
   : [a: ℚ, u₁: ℤ, d₁: ℕ, b: ℚ, u₂: ℤ, d₂: ℕ, rep₁: a representeth u₁ d₁,
     rep₂: b representeth u₂ d₂,
     (a -+ b) representeth
       (((u₁ -) · ((d₂ next) to_ℤ)) + (u₂ · ((d₁ next) to_ℤ))) (d₁ prod_step d₂)]
-  ≔ (
-    let num
-      ≔ (((a numerator) -) · (b denominator_ℤ)) +
-        ((b numerator) · (a denominator_ℤ))
-    let step ≔ (a denominator_step) prod_step (b denominator_step)
-    yield (num ratio step) lemma_representeth_q (a -+ b)
-      (((u₁ -) · ((d₂ next) to_ℤ)) + (u₂ · ((d₁ next) to_ℤ))) (d₁ prod_step d₂)
-      (a lemma_-+_ℚ_ratio b)
-      (a lemma_add_representeth_at ((a numerator) -) (u₁ -) d₁ b u₂ d₂
-        (num ratio step) (num ratio_representeth step)
-        ((((a numerator) -_· ((d₁ next) to_ℤ)) transit (- leibnitz rep₁))
-          transit ((u₁ -_· (a denominator_ℤ)) symmetry)) rep₂)
-  )
+  ≔ (a -) add_representeth (u₁ -) d₁ b u₂ d₂ (a negate_representeth u₁ d₁ rep₁)
+    rep₂
 
 let lemma_multiply_representeth_at
   : [a: ℚ, u₁: ℤ, d₁: ℕ, b: ℚ, u₂: ℤ, d₂: ℕ, p: ℚ,
@@ -1650,21 +1625,6 @@ bizen: ℚ ring {
   )
 
   let -_+: [a:] ≔ ((a -) +_swap a) transit (a +_-)
-
-  let -+_+: [b:, a:]
-    ≔ (b -+ a) representeth_=
-      ((((b numerator) -) · (a denominator_ℤ)) +
-        ((a numerator) · (b denominator_ℤ)))
-      ((b denominator_step) prod_step (a denominator_step)) ((b -) + a)
-      ((((b numerator) -) · (a denominator_ℤ)) +
-        ((a numerator) · (b denominator_ℤ)))
-      ((b denominator_step) prod_step (a denominator_step))
-      (b -+_representeth (b numerator) (b denominator_step) a (a numerator)
-        (a denominator_step) (b self_representeth) (a self_representeth))
-      ((b -) add_representeth ((b numerator) -) (b denominator_step) a
-        (a numerator) (a denominator_step)
-        (b negate_representeth (b numerator) (b denominator_step)
-          (b self_representeth)) (a self_representeth)) reflect
 }
 
 let lemma_nay_yea: [@ζ: *, bad: nay = yea, ζ] ≔ match bad {}
@@ -1726,25 +1686,15 @@ let lemma_·_invert: [b: ℚ, b ≠ zero, (b · (b invert_ℚ)) = one] ≔ match
   n reduced s valid ^ n lemma_·_invert_sign s valid
 }
 
-bizen: ℚ division_ring {
+bizen: ℚ ring_division {
   let one_not_zero: [equal:] ≔ ({q: ℚ ^ q ≤ zero} leibnitz equal) lemma_nay_yea
 
-  ## `zero`'s inverse is `zero`, so dividing by it multiplieth by `zero`.
-  let ÷_zero: [dividend:] ≔ dividend semiring~·_zero
+  let zero_/ ≔ reflect
 
-  let ÷_·: [dividend:, divisor:, nonzero:] ≔ >{transit,
-    (dividend ·_· (divisor invert_ℚ) divisor) symmetry,
-    (dividend ·) leibnitz
-      (((divisor invert_ℚ) lemma_ℚ_·_swap divisor) transit
-        (divisor lemma_·_invert nonzero)),
-    dividend ·_one
-  }
+  let ·_/: [a:, nonzero:] ≔ a lemma_·_invert nonzero
 
-  let ·_÷: [dividend:, divisor:, nonzero:] ≔ >{transit,
-    (dividend ·_· divisor (divisor invert_ℚ)) symmetry,
-    (dividend ·) leibnitz (divisor lemma_·_invert nonzero),
-    dividend ·_one
-  }
+  let /_·: [a:, nonzero:]
+    ≔ ((a invert_ℚ) lemma_ℚ_·_swap a) transit (a lemma_·_invert nonzero)
 }
 
 bizen: ℚ field {
@@ -1820,7 +1770,7 @@ show let ≤_-+: [a: ℚ, b: ℚ, (a ≤ b) = (zero ≤ (a -+ b))] ≔ (
         ((b numerator) · (a denominator_ℤ)))
     ≔ ((_ + ((b numerator) · (a denominator_ℤ))) leibnitz
       ((a numerator) -_· (b denominator_ℤ))) transit
-      ((((a numerator) · (b denominator_ℤ)) ring~-+_+
+      ((((a numerator) · (b denominator_ℤ)) -+_+
         ((b numerator) · (a denominator_ℤ))) symmetry)
   yield >{transit,
     ((a numerator) · (b denominator_ℤ)) lemma_ℤ_≤_-+
@@ -1881,7 +1831,7 @@ let lemma_ℚ_nonnegative_·
   )
 
 let lemma_+_-+_cancel: [a: ℚ, b: ℚ, (a + (a -+ b)) = b] ≔ >{transit,
-  (a +) leibnitz (a ring~-+_+ b),
+  (a +) leibnitz (a -+_+ b),
   a +_+ (a -) b,
   (_ + b) leibnitz (a ring~+_-),
   b zero_+
@@ -1908,10 +1858,10 @@ show let +_≤
 ## negation reverseth ordering.
 show let -_≤: [a: ℚ, b: ℚ, below: (a ≤ b) = yea, ((b -) ≤ (a -)) = yea] ≔ (
   let diff_eq: ((b -) -+ (a -)) = (a -+ b) ≔ >{transit,
-    (b -) ring~-+_+ (a -),
+    (b -) -+_+ (a -),
     (_ + (a -)) leibnitz (b -_-),
     b +_swap (a -),
-    (a ring~-+_+ b) symmetry
+    (a -+_+ b) symmetry
   }
   yield ((b -) ≤_-+ (a -)) transit
     ((zero ≤ _) yea_transport (diff_eq symmetry)
@@ -2024,9 +1974,9 @@ let lemma_‖_diff_upper: [a: ℚ, b: ℚ, (((a ‖) -+ (b ‖)) ≤ ((a -+ b) �
       ≔ ((a ‖) -) ≤_+ ((a ‖) -) (b ‖) ((a ‖) + ((a -+ b) ‖))
         (((a ‖) -) ≤_reflect) b_bound
     let former_eq: (((a ‖) -) + (b ‖)) = ((a ‖) -+ (b ‖))
-      ≔ ((a ‖) ring~-+_+ (b ‖)) symmetry
+      ≔ ((a ‖) -+_+ (b ‖)) symmetry
     let latter_eq: (((a ‖) -) + ((a ‖) + ((a -+ b) ‖))) = ((a -+ b) ‖)
-      ≔ (((a ‖) ring~-+_+ ((a ‖) + ((a -+ b) ‖))) symmetry) transit
+      ≔ (((a ‖) -+_+ ((a ‖) + ((a -+ b) ‖))) symmetry) transit
         ((a ‖) -+_+_latter ((a -+ b) ‖))
     yield (((a ‖) -+ (b ‖)) ≤ _) yea_transport latter_eq
       ({q ^ q ≤ (((a ‖) -) + ((a ‖) + ((a -+ b) ‖)))} yea_transport former_eq
@@ -2153,9 +2103,9 @@ let lemma_≤_shift_-+
   ≔ (
     let raw: (((a -) + c) ≤ ((a -) + (a + e))) = yea
       ≔ (a -) ≤_+ (a -) c (a + e) ((a -) ≤_reflect) below
-    let former_eq: ((a -) + c) = (a -+ c) ≔ (a ring~-+_+ c) symmetry
+    let former_eq: ((a -) + c) = (a -+ c) ≔ (a -+_+ c) symmetry
     let latter_eq: ((a -) + (a + e)) = e
-      ≔ ((a ring~-+_+ (a + e)) symmetry) transit (a -+_+_latter e)
+      ≔ ((a -+_+ (a + e)) symmetry) transit (a -+_+_latter e)
     yield ((a -+ c) ≤ _) yea_transport latter_eq
       ({q ^ q ≤ ((a -) + (a + e))} yea_transport former_eq raw)
   )
@@ -2273,7 +2223,7 @@ show let unit_≤: [m: ℕ, n: ℕ, below: (m ≤ n) = yea, ((n unit) ≤ (m uni
       : ((-1 · ((m next) to_ℤ)) + (+1 · ((n next) to_ℤ))) =
         (((m next) to_ℤ) -+ ((n next) to_ℤ))
       ≔ ((((m next) to_ℤ) one_-_·) lemma_+_both (((n next) to_ℤ) one_·)) transit
-        ((((m next) to_ℤ) ring~-+_+ ((n next) to_ℤ)) symmetry)
+        ((((m next) to_ℤ) -+_+ ((n next) to_ℤ)) symmetry)
     let z_ok: (+0 ≤ (((m next) to_ℤ) -+ ((n next) to_ℤ))) = yea
       ≔ ((((m next) to_ℤ) lemma_ℤ_≤_-+ ((n next) to_ℤ)) symmetry) transit below
     let u_ok: (+0 ≤ ((-1 · ((m next) to_ℤ)) + (+1 · ((n next) to_ℤ)))) = yea
@@ -2447,8 +2397,8 @@ let lemma_exceedeth_unit_sign
             ((((m next) · ((s next) next)) to_ℤ) -+ ((1 · (s next)) to_ℤ))
           ≔ ((_ + (+1 · ((s next) to_ℤ))) leibnitz
             (((m next) to_ℤ) -_· (((s next) next) to_ℤ))) transit
-            (((((m next) · ((s next) next)) to_ℤ) ring~-+_+
-              ((1 · (s next)) to_ℤ)) symmetry)
+            (((((m next) · ((s next) next)) to_ℤ) -+_+ ((1 · (s next)) to_ℤ))
+              symmetry)
         let z_le
           : ((((m next) · ((s next) next)) to_ℤ) ≤ ((1 · (s next)) to_ℤ)) = yea
           ≔ ((((m next) · ((s next) next)) to_ℤ) lemma_ℤ_≤_-+
@@ -2544,7 +2494,7 @@ let lemma_‖_zero: [a: ℚ, at_zero: (a ‖) = zero, a = zero]
 # a difference of `zero` joineth its two values.
 let lemma_-+_zero: [a: ℚ, b: ℚ, at_zero: (a -+ b) = zero, a = b] ≔ (
   let undone: (a -) = (b -)
-    ≔ b -_alone (a -) (((a ring~-+_+ b) symmetry) transit at_zero)
+    ≔ b -_alone (a -) (((a -+_+ b) symmetry) transit at_zero)
   yield >{transit, (a -_-) symmetry, (_ -) leibnitz undone, b -_-}
 )
 
@@ -2581,7 +2531,7 @@ let lemma_square_nonnegative: [a: ℚ, (zero ≤ (a · a)) = yea]
             (a -_≤ zero (zero ≤_flip a held))))
   }
 
-# only `zero` squareth to `zero`: any other value divideth its square back.
+# only `zero` squareth to `zero`: any other value reciprocateth its square back.
 let lemma_square_zero: [a: ℚ, at_zero: (a · a) = zero, a = zero]
   ≔ (a ≍ zero) inspect @𝟚 @{_ ^ a = zero} {
     yea, held ^ a ≍_= zero held,
@@ -2594,10 +2544,11 @@ let lemma_square_zero: [a: ℚ, at_zero: (a · a) = zero, a = zero]
         } {}
       }
       yield >{transit,
-        (a ·_÷ a nonzero) symmetry,
-        (_ ÷ a) leibnitz at_zero,
-        (_ ÷ a) leibnitz ((a zero_·) symmetry),
-        zero ·_÷ a nonzero
+        (a ·_one) symmetry,
+        (a ·) leibnitz ((a ·_/ nonzero) symmetry),
+        a ·_· a (a /),
+        (_ · (a /)) leibnitz at_zero,
+        (a /) zero_·
       }
     )
   }

@@ -1,15 +1,15 @@
-bring class/algebra/total/division_ring.tung
 bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
-bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/ring.tung
+bring class/algebra/total/ring_division.tung
 bring class/algebra/total/semigroup_add.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
@@ -88,9 +88,9 @@ let lemma_≤_shift_-+
   ≔ (
     let raw: (((a -) + c) ≤ ((a -) + (a + e))) = yea
       ≔ (a -) ≤_+ (a -) c (a + e) ((a -) ≤_reflect) below
-    let former_eq: ((a -) + c) = (a -+ c) ≔ (a ring~-+_+ c) symmetry
+    let former_eq: ((a -) + c) = (a -+ c) ≔ (a -+_+ c) symmetry
     let latter_eq: ((a -) + (a + e)) = e
-      ≔ ((a ring~-+_+ (a + e)) symmetry) transit (a -+_+_latter e)
+      ≔ ((a -+_+ (a + e)) symmetry) transit (a -+_+_latter e)
     yield ((a -+ c) ≤ _) yea_transport latter_eq
       ({q ^ q ≤ ((a -) + (a + e))} yea_transport former_eq raw)
   )
@@ -482,10 +482,10 @@ let lemma_add_bridge
 
 let lemma_·_-+_ℚ: [a: ℚ, b: ℚ, c: ℚ, ((c · a) -+ (c · b)) = (c · (a -+ b))]
   ≔ >{transit,
-    (c · a) ring~-+_+ (c · b),
+    (c · a) -+_+ (c · b),
     (_ + (c · b)) leibnitz ((c ·_- a) symmetry),
     (c ·_+ (a -) b) symmetry,
-    (c ·) leibnitz ((a ring~-+_+ b) symmetry)
+    (c ·) leibnitz ((a -+_+ b) symmetry)
   }
 
 let lemma_product_≤_nonnegative
@@ -660,10 +660,10 @@ show let -_at_most: [a: ℝ, b: ℝ, ab: a at_most b, (b -) at_most (a -)] ≔ {
     let b_n ≔ b approximate n
     let e ≔ n modulus n
     let diff_eq: ((a_n -) -+ (b_n -)) = (b_n -+ a_n) ≔ >{transit,
-      (a_n -) ring~-+_+ (b_n -),
+      (a_n -) -+_+ (b_n -),
       (_ + (b_n -)) leibnitz (a_n group_add~-_-),
       a_n semiring~+_swap (b_n -),
-      (b_n ring~-+_+ a_n) symmetry
+      (b_n -+_+ a_n) symmetry
     }
     let negate_diff: (((a_n -) -+ (b_n -)) ≤ e) = yea ≔ {q ^ q ≤ e}
       yea_transport (diff_eq symmetry) (b_n lemma_≤_shift_-+ a_n e (n ab))
@@ -1447,13 +1447,13 @@ show let one_apart_zero: (one @ℝ) apart zero ≔ zero_under_one inject₁
 # constructive reciprocal (`inverse`), division (`divide`), archimedean bound,
 # and cauchy completeness (`cauchy`, `limit`, `limit_converge`).
 let lemma_zero_-+: [q: ℚ, (zero -+ q) = q] ≔ >{transit,
-  (zero @ℚ) ring~-+_+ q,
+  (zero @ℚ) -+_+ q,
   (_ + q) leibnitz (group_add~zero_- @ℚ),
   q zero_+
 }
 
 let lemma_-+_zero: [q: ℚ, (q -+ zero) = (q -)]
-  ≔ (q ring~-+_+ zero) transit ((q -) +_zero)
+  ≔ (q -+_+ zero) transit ((q -) +_zero)
 
 let lemma_zero_under_tail
   : [a: ℝ, k: ℕ,
@@ -1480,23 +1480,21 @@ let lemma_zero_under_tail
   )
 
 ## a nonnegative rational hath a nonnegative reciprocal; `zero`'s is `zero`.
-let lemma_recip_nonneg
-  : [q: ℚ, nonneg: (zero ≤ q) = yea, (zero ≤ (one ÷ q)) = yea]
-  ≔ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ≤ (one ÷ q)) = yea} {
-    yea, known ^ {r ^ zero ≤ (one ÷ r)} yea_transport
-      ((q ≍_= zero known) symmetry)
-      ((zero ≤) yea_transport ((one ÷_zero) symmetry) (zero ≤_reflect)),
-    nay, known ^ (zero ≤ (one ÷ q)) inspect @𝟚 @{c ^ c = yea} {
+let lemma_recip_nonneg: [q: ℚ, nonneg: (zero ≤ q) = yea, (zero ≤ (q /)) = yea]
+  ≔ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ≤ (q /)) = yea} {
+    yea, known ^ {r ^ zero ≤ (r /)} yea_transport ((q ≍_= zero known) symmetry)
+      ((zero ≤) yea_transport ((zero_/ @ℚ) symmetry) (zero ≤_reflect)),
+    nay, known ^ (zero ≤ (q /)) inspect @𝟚 @{c ^ c = yea} {
       yea, _   ^ reflect,
       nay, neg ^ (
         let nz: q ≠ zero ≔ {
           equal ^ match (known symmetry) transit ((_ ≍ zero) leibnitz equal) {}
         }
-        let le_z: ((one ÷ q) ≤ zero) = yea ≔ zero ≤_flip (one ÷ q) neg
+        let le_z: ((q /) ≤ zero) = yea ≔ zero ≤_flip (q /) neg
         let one_le_z: ((one @ℚ) ≤ zero) = yea ≔ {r ^ r ≤ zero} yea_transport
-          (one ÷_· q nz)
-          ((((one ÷ q) · q) ≤ _) yea_transport (q semiring~zero_·)
-            ((one ÷ q) ·_≤_nonnegative zero q le_z nonneg))
+          (q /_· nz)
+          ((((q /) · q) ≤ _) yea_transport (q semiring~zero_·)
+            ((q /) ·_≤_nonnegative zero q le_z nonneg))
         yield match one_le_z {}
       )
     }
@@ -1504,7 +1502,7 @@ let lemma_recip_nonneg
 
 let lemma_above_unit_recip
   : [k: ℕ, q: ℚ, above: ((k unit) ≤ q) = yea,
-    ((one ÷ q) ≤ ((k next) rational~from_ℕ)) = yea]
+    ((q /) ≤ ((k next) rational~from_ℕ)) = yea]
   ≔ (
     let nz ≔ k lemma_above_unit_nonzero q above
     let q_nonneg: (zero ≤ q) = yea
@@ -1514,48 +1512,46 @@ let lemma_above_unit_recip
     let one_le_cq: (one ≤ (c · q)) = yea ≔ {r ^ r ≤ (c · q)} yea_transport
       (k lemma_scale_unit_one)
       ((k unit) nonnegative_·_≤ q c above (0 from_ℕ_≤ (k next) reflect))
-    let scaled: ((one · (one ÷ q)) ≤ ((c · q) · (one ÷ q))) = yea
-      ≔ one ·_≤_nonnegative (c · q) (one ÷ q) one_le_cq r_nonneg
-    let cancel_q: (((c · q) · (one ÷ q)) = c) ≔ >{transit,
-      (c ·_· q (one ÷ q)) symmetry,
-      (c · _) leibnitz ((q field~·_swap (one ÷ q)) transit (one ÷_· q nz)),
+    let scaled: ((one · (q /)) ≤ ((c · q) · (q /))) = yea
+      ≔ one ·_≤_nonnegative (c · q) (q /) one_le_cq r_nonneg
+    let cancel_q: (((c · q) · (q /)) = c) ≔ >{transit,
+      (c ·_· q (q /)) symmetry,
+      (c · _) leibnitz (q ·_/ nz),
       c ·_one
     }
-    yield ((one ÷ q) ≤ _) yea_transport cancel_q
-      ({r ^ r ≤ ((c · q) · (one ÷ q))} yea_transport ((one ÷ q) one_·) scaled)
+    yield ((q /) ≤ _) yea_transport cancel_q
+      ({r ^ r ≤ ((c · q) · (q /))} yea_transport ((q /) one_·) scaled)
   )
 
 let lemma_recip_‖
   : [k: ℕ, q: ℚ, above: ((k unit) ≤ q) = yea,
-    (((one ÷ q) ‖) ≤ ((k next) rational~from_ℕ)) = yea]
+    (((q /) ‖) ≤ ((k next) rational~from_ℕ)) = yea]
   ≔ (
     let nz ≔ k lemma_above_unit_nonzero q above
     let q_nonneg: (zero ≤ q) = yea
       ≔ zero ≤_yea_transit (k unit) q (k unit_nonnegative) above
     let r_nonneg ≔ q lemma_recip_nonneg q_nonneg
-    let norm_eq: (((one ÷ q) ‖) = (one ÷ q))
-      ≔ (_ if (one ÷ q) ((one ÷ q) -)) leibnitz r_nonneg
+    let norm_eq: (((q /) ‖) = (q /)) ≔ (_ if (q /) ((q /) -)) leibnitz r_nonneg
     yield {r ^ r ≤ ((k next) rational~from_ℕ)} yea_transport (norm_eq symmetry)
       (k lemma_above_unit_recip q above)
   )
 
 let lemma_recip_-+_‖
   : [p: ℚ, q: ℚ, nz_p: p ≠ zero, nz_q: q ≠ zero,
-    (((one ÷ p) -+ (one ÷ q)) ‖) =
-      (((p -+ q) ‖) · (((one ÷ p) ‖) · ((one ÷ q) ‖)))]
+    (((p /) -+ (q /)) ‖) = (((p -+ q) ‖) · (((p /) ‖) · ((q /) ‖)))]
   ≔ (
-    let r_p ≔ one ÷ p
-    let r_q ≔ one ÷ q
+    let r_p ≔ p /
+    let r_q ≔ q /
     let prod_r ≔ r_p · r_q
     let q_cancel: (q · prod_r) = r_p ≔ >{transit,
       q field~·_swap prod_r,
       (r_p ·_· r_q q) symmetry,
-      (r_p · _) leibnitz (one ÷_· q nz_q),
+      (r_p · _) leibnitz (q /_· nz_q),
       r_p ·_one
     }
     let p_cancel: (p · prod_r) = r_q ≔ >{transit,
       p ·_· r_p r_q,
-      (_ · r_q) leibnitz ((p field~·_swap r_p) transit (one ÷_· p nz_p)),
+      (_ · r_q) leibnitz (p ·_/ nz_p),
       r_q one_·
     }
     let diff_eq: ((r_p -+ r_q) = ((q -+ p) · prod_r)) ≔ >{transit,
@@ -1572,7 +1568,7 @@ let lemma_recip_-+_‖
   )
 
 let positive_inverse_at: [a: ℝ, k: ℕ, n: ℕ, ℚ]
-  ≔ one ÷ (a approximate ((k prod_step k) prod_step n))
+  ≔ (a approximate ((k prod_step k) prod_step n)) /
 
 let lemma_positive_inverse_regular
   : [a: ℝ, k: ℕ,
@@ -1585,8 +1581,8 @@ let lemma_positive_inverse_regular
       let j ≔ s prod_step n
       let a_i ≔ a approximate i
       let a_j ≔ a approximate j
-      let r_i ≔ one ÷ a_i
-      let r_j ≔ one ÷ a_j
+      let r_i ≔ a_i /
+      let r_j ≔ a_j /
       let k_le_s: (k ≤ s) = yea ≔ k lemma_≤_prod_step_former k
       let ai_above
         ≔ a lemma_zero_under_tail k gap i
@@ -1650,15 +1646,14 @@ let lemma_positive_inverse_step
           let i ≔ s prod_step m
           let a_m ≔ a approximate m
           let a_i ≔ a approximate i
-          let r_m ≔ one ÷ a_i
+          let r_m ≔ a_i /
           let u_m ≔ m unit
           let p₁ ≔ a lemma_mul_bridge r m
           let ai_above
             ≔ a lemma_zero_under_tail k gap i
               (k ≤_yea_transit s i k_le_s (s lemma_≤_prod_step_former m))
           let nz_i ≔ k lemma_above_unit_nonzero a_i ai_above
-          let ai_rm: (a_i · r_m) = one
-            ≔ (a_i field~·_swap r_m) transit (one ÷_· a_i nz_i)
+          let ai_rm: (a_i · r_m) = one ≔ a_i ·_/ nz_i
           let diff_eq: ((a_m · r_m) -+ one) = ((a_m -+ a_i) · r_m)
             ≔ (((a_m · r_m) -+ _) leibnitz (ai_rm symmetry)) transit
               (a_m -+_· a_i r_m)
@@ -1896,7 +1891,7 @@ let lemma_limit_regular: [s: [ℕ, ℝ], ok: s cauchy, (s limit_at) regular] ≔
         ((u_m₂ + u_n₂) + (u_p + u_p)) ((sn_q -+ sn_n) ‖) (u_q + u_n₂)
         ((m₂ s) approximate_regular m₂ q)
         ({r ^ (r ‖) ≤ ((u_m₂ + u_n₂) + (u_p + u_p))} yea_transport
-          ((sm_q ring~-+_+ sn_q) symmetry) (p (m₂ ok n₂)))
+          ((sm_q -+_+ sn_q) symmetry) (p (m₂ ok n₂)))
         ((n₂ s) approximate_regular q n₂)
     let regroup_eq
       : ((((u_m₂ + u_q) + ((u_m₂ + u_n₂) + (u_p + u_p))) + (u_q + u_n₂)) =
@@ -1951,7 +1946,7 @@ show let limit_converge
       let sn_j ≔ (n s) approximate j
       let lim_j ≔ (j₂ s) approximate j₂
       yield {a ^ (a ‖) ≤ ((n unit) + (k modulus k))} yea_transport
-        (sn_j ring~-+_+ lim_j)
+        (sn_j -+_+ lim_j)
         (((sn_j -+ lim_j) ‖) ≤_by_margin ((n unit) + (k modulus k)) {
           r ^ (
             let p ≔ 2 prod_step r
@@ -1969,7 +1964,7 @@ show let limit_converge
                 ((u_n + u_j₂) + (u_p + u_p)) ((sj_q -+ lim_j) ‖) (u_q + u_j₂)
                 ((n s) approximate_regular j q)
                 ({a ^ (a ‖) ≤ ((u_n + u_j₂) + (u_p + u_p))} yea_transport
-                  ((sn_q ring~-+_+ sj_q) symmetry) (p (n ok j₂)))
+                  ((sn_q -+_+ sj_q) symmetry) (p (n ok j₂)))
                 ((j₂ s) approximate_regular q j₂)
             let regroup_eq
               ≔ (u_j lemma_limit_rearrange u_n u_j₂ u_p u_q) transit

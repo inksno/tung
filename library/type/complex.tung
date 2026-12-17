@@ -2,8 +2,9 @@ bring _foreign.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/elementary.tung
 bring class/hath_norm.tung
@@ -26,8 +27,6 @@ bizen: [@α: *, @: α hath_zero, (α complex) hath_zero] {
 
 bizen: [@α: *, @: α hath_-, (α complex) hath_-] {
   let -: [a +i b:] ≔ (a -) +i (b -)
-
-  let -+: [a +i b:, c +i d:] ≔ (a -+ c) +i (b -+ d)
 }
 
 bizen: [@α: *, @: α hath_+, @: α hath_-, @: α hath_·, (α complex) hath_·] {
@@ -37,6 +36,14 @@ bizen: [@α: *, @: α hath_+, @: α hath_-, @: α hath_·, (α complex) hath_·]
 bizen: [@α: *, @: α hath_one, @: α hath_zero, (α complex) hath_one] {
   let one ≔ one +i zero
 }
+
+bizen: [@α: *, @: α hath_+, @: α hath_-, @: α hath_·, @: α hath_/,
+  (α complex) hath_/] {
+    let /: [c +i d:] ≔ (
+      let e ≔ (c · c $ + (d · d)) /
+      yield (c · e) +i ((d -) · e)
+    )
+  }
 
 bizen: [@α: *, @: α hath_+, @: α hath_-, @: α hath_·, @: α hath_÷,
   (α complex) hath_÷] {

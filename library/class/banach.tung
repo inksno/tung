@@ -1,10 +1,10 @@
 bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
-bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/module.tung
 bring class/algebra/total/semiring.tung
@@ -22,7 +22,7 @@ let from_ℕ: [@ρ: *, @: ρ semiring, n: ℕ, ρ] ≔ match n {
 }
 
 # `1 / (n next)` in `ρ`.
-let unit: [@ρ: *, @: ρ field, n: ℕ, ρ] ≔ one ÷ ((n next) from_ℕ)
+let unit: [@ρ: *, @: ρ field, n: ℕ, ρ] ≔ ((n next) from_ℕ) /
 
 ## a sequence `s` is regular cauchy when `m s` and `n s` lie within
 ## `(m unit) + (n unit)` of each other, where `n unit` is `1 / (n next)`.

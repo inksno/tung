@@ -21,7 +21,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   in lowest terms, certified by unit evidence that their greatest common divisor
   is `1`. `ratio` reduceth by `greatest_common_divisor`, coprime divisibility
   (`euclid`) maketh equal cross-products identical (`cross_=`), and `ℚ`
-  inhabiteth `≍_to_=`, `order_total`, `ring`, `division_ring`, `field`,
+  inhabiteth `≍_to_=`, `order_total`, `ring`, `ring_division`, `field`,
   `hath_‖ ℚ`, and `hath_to_string`, beside `exact_ℤ`, `floor`, `unit`, and
   `≤_by_margin`.
 - `type/real_sequence.tung` and `type/real.tung` keep `ℝ` in `*` as bishop-style
@@ -42,8 +42,8 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   congruence, and `inside_+` and `inside_·` hold by `reflect`. each ring law
   that `type/real.tung` proveth up to `≈` holdeth there in `=`, through
   `induction_path` and `path_to_=`, so `ℝ quotient ≈` inhabiteth `ring`, and
-  `·_swap` holdeth. it hath no `division_ring`, whose `÷` is total and whose
-  `÷_zero` would decide whether a real is zero. its order is lifted through
+  `·_swap` holdeth. it hath no `ring_division`, whose `/` is total and whose
+  `zero_/` would decide whether a real is zero. its order is lifted through
   `truth`: `at_most` is a proposition already, while `under` and `apart` are
   truncated, as what showeth them is a step. `inverse` taketh a proof that a
   real is `apart` from `zero`; a real hath one inverse at most, so it is
@@ -68,6 +68,20 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   preimage of every open part is open; `identity` is continuous, and a
   continuous function after a continuous function is continuous by
   `▷_continuous`.
+- `hath_distance` measureth a `distance` between values in a totally ordered
+  additive monoid, with nonnegativity, `distance_self`, `distance_zero`,
+  `distance_swap`, and `distance_triangle`. `hath_inner` giveth a module over a
+  totally ordered field its `inner` product, with the real laws: swapping,
+  linearity through `+_inner` and `∘_inner`, and positivity through
+  `inner_nonnegative` and `inner_zero`. `ℚ` is a distance space by the norm of
+  a difference and an inner product space over itself by `·`. `banach` addeth a
+  norm and completeness: every regular cauchy sequence, whose terms `m` and `n`
+  lie within `(m unit) + (n unit)`, hath a `limit` that the `n`-th term lieth
+  within `n unit` of. `hilbert` is a banach space whose norm squared is a
+  value's inner product with itself. the scalar or measure type is an `out`
+  parameter, so search findeth it from the space. every class here wanteth a
+  decidable order, which the reals lack, so `banach` and `hilbert` have no
+  instance yet.
 - openness is a type, not a proof-irrelevant claim, so two proofs that a
   part is open may differ. the inner of a part, the join of every open part
   under it, is not stated: that family is indexed by parts, one universe above
@@ -242,14 +256,16 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 `monoid_·` requireth `semigroup_·` and `hath_one`.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`
-  with negation `-` (laws `+_-` and `-_+`). the multiplicative family is `semigroup_·`,
-  `monoid_·` with `one`, and `group_·` with inverse `/` (laws `·_/` and
-  `/_·`).
+  with negation `-` from `hath_-` (laws `+_-` and `-_+`). the multiplicative
+  family is `semigroup_·`, `monoid_·` with `one`, and `group_·` with inverse
+  `/` from `hath_/` (laws `·_/` and `/_·`). `hath_-` and `hath_/` each hold
+  one unary inverse and no binary form.
 - binary forms are named for what they do, left to right: `b -+ a` negateth
-  `b` then addeth `a`, so it is `a` less `b`, and `b /· a` inverteth `b` then
-  multiplieth by `a`. `-+` is a member of `hath_-` beside `-`, so integers and
-  floats subtract in one native step; `group_+` and `ring` prove `-+_+`, that
-  it equalleth `(b -) + a`. `ℕ` hath no negation, so its subtraction that
+  `b` then addeth `a`, so it is `a` less `b`, and `b /· a` reciprocateth `b` then
+  multiplieth by `a`. both are plain functions beside their classes, `-+` in
+  `hath_negate.tung` and `/·` in `hath_reciprocate.tung`, so no type defineth
+  them, and `-+_+` and `/·_·` unfold them by `reflect`. `group_add.tung` and
+  `group_multiply.tung` prove `-+_cancel` and `/·_cancel`. `ℕ` hath no negation, so its subtraction that
   stoppeth at zero is `∸`.
 - numbers multiply with `·`, and lists, strings, sets, `optional`, `unempty`,
   functions, and the `lower` and `upper` wrappers combine with `·` too. `…·`
@@ -313,8 +329,8 @@ zero map, the whole ring, is an ideal too.
   of a non-member. a class with laws, or combining lawful parents, is named for
   its structure, as `monoid_+` or `order_total`.
 - declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module
-  paths keep ascii spellings: `+`, `-`, `·`, `÷`, `%`, `≤`, `≍`, `=`, `∋`,
-  `⇒`, and `‖` are `add`, `subtract`, `multiply`, `divide`,
+  paths keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `≤`, `≍`, `=`,
+  `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`, `multiply`, `divide`,
   `divide_leftover`, `at_most`, `equal`, `is`, `contain`, `functor`, and
   `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
   `equal_to_is.tung`, `⇒` in `category/functor.tung`, and `hath_‖` in
@@ -434,14 +450,17 @@ or a declaration applying a chosen bizen's law.
   commutativity, associativity, swallowing, and both distributive laws by
   cases on comparisons. `𝟚` and `𝟛` prove `≤_=` by cases, `ℕ`, `ℤ`, lists,
   `unicode`, and `string` from sound equality, and sets from their `≍_to_=`.
-- `division_ring` stateth that `one` is not `zero` and that every divisor
-  but `zero` hath an inverse on both sides: `÷` undoeth multiplying and
-  multiplying undoeth `÷`. `÷_zero` stateth that dividing by `zero` giveth
-  `zero`, as lean's `inv_zero`, so `÷` is total and a theorem whose zero case
-  also holdeth, such as a nonnegative rational's reciprocal being
-  nonnegative, needeth no nonzero divisor. only the cancelling laws `÷_·`
-  and `·_÷` need one. `ℚ` provideth it by inverting `zero` to `zero`; `ℝ`
-  hath no total `÷`, as equality with `zero` is not decidable there.
+- `ring_division` requireth `hath_/` and stateth that `one` is not `zero`
+  and that every value but `zero` hath its reciprocal `/` on both sides
+  (`·_/` and `/_·`), so `b /· a` divideth `a` by `b`. `zero_/` stateth that
+  the reciprocal of `zero` is `zero`, as lean's `inv_zero`, so `/` is total
+  and a theorem whose zero case also holdeth, such as a nonnegative
+  rational's reciprocal being nonnegative, needeth no nonzero divisor. only
+  `·_/` and `/_·` need one. `ℚ` provideth it by inverting `zero` to `zero`;
+  `ℝ` hath no total `/`, as equality with `zero` is not decidable there.
+  `hath_÷` remaineth for a division that is no reciprocal times a value:
+  floats divide natively with one rounding, and `elementary` and complex
+  division over floats use it.
   `field` is a division ring whose multiplication swappeth.
   `euclidean` stateth by `%_zero` that dividing by `zero` giveth `zero` and
   the dividend, as lean's `ediv_zero` and `emod_zero`. the quotient and

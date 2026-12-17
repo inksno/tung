@@ -5,11 +5,10 @@ bring class/algebra/partial/category/universal.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## an adjunction `φ ⊣ χ`: `φ` from `➝₀` forth to `➝₁` is adjoint to `χ` from
-## `➝₁` back to `➝₀`, `φ` called the left adjoint and `χ` the right one. the
-## unit taketh each object into `χ` after `φ`, the counit taketh `φ` after `χ`
-## back, both are natural, and following one by the other through either
-## functor is `identity`.
+## an adjunction `φ ⊣ χ`: `φ` from `➝₀` to `➝₁` is left adjoint to `χ` from
+## `➝₁` back to `➝₀`. the unit taketh each object into `χ` after `φ`, the
+## counit taketh `φ` after `χ` back, both are natural, and following one by
+## the other through either functor is `identity`.
 show type ⊣: [@➝₀: [*, *, *], @➝₁: [*, *, *], φ: [*, *], χ: [*, *],
   @category₀: ➝₀ category, @category₁: ➝₁ category, @forth: ➝₀ ⇒ ➝₁ φ,
   @back: ➝₁ ⇒ ➝₀ χ, *] {
@@ -142,9 +141,10 @@ let lemma_keep_cone
         ((map @➝₁ @➝₀ @χ) leibnitz (f p_cone))
   }
 
-## a functor back keepeth limits: a limit `p` of the diagram `δ`, mapped by
-## `χ`, is a limit of `δ` followed by `χ`. a cone `c` there, turned into `➝₁`,
-## is a cone over `δ`; its factoring, turned back, factoreth `c`.
+## right adjoints keep limits: a limit `p` of the diagram `δ`, mapped by the
+## right adjoint `χ`, is a limit of `δ` followed by `χ`. a cone `c` there,
+## turned into `➝₁`, is a cone over `δ`; its factoring, turned back, factoreth
+## `c`.
 show let keep_limit
   : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @φ: [*, *], @χ: [*, *],
     @δ: [*, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category, @_: ➝₀ ⇒ ➝₁ φ,
@@ -191,7 +191,7 @@ show let keep_limit
     )
   }
 
-## each unit is a universal morphism from `α` to the functor back `χ`: a
+## each unit is a universal morphism from `α` to the right adjoint `χ`: a
 ## morphism `f` into an object of `χ` factoreth through it by its transpose,
 ## and by nothing else.
 show let unit_universal

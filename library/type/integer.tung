@@ -4,8 +4,8 @@ bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_divide_leftover.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
@@ -656,12 +656,12 @@ let lemma_<_next
     a′ next, b′ next ^ a′ lemma_<_next b′ below
   }
 
-## against a negative divisor `e next_negative`, `divisor -+ zero` is `0
-## + (e next)`.
+## against a negative divisor `e next_negative`, `divisor -+ zero` is `(e +
+## 0) next`.
 let lemma_<_turned
   : [a: ℕ, b: ℕ, below: (a ≤ b) = yea,
     ((a nonnegative) < ((b next_negative) -+ zero)) = yea]
-  ≔ (next leibnitz ((b zero_+) symmetry)) rewrite @ℕ @(b next) @((0 + b) next)
+  ≔ (next leibnitz ((b +_zero) symmetry)) rewrite @ℕ @(b next) @((b + 0) next)
     @{c ^ ((a nonnegative) < (c nonnegative)) = yea} (a lemma_<_next b below)
 
 let lemma_nonnegative
@@ -788,19 +788,12 @@ bizen: ℤ semiring {
 
 bizen: ℤ hath_- {
   let - ≔ negate
-
-  let -+: [b:, a:] ≔ a subtract b
 }
 
 bizen: ℤ ring {
   let +_- ≔ lemma_+_negate
 
   let -_+: [a:] ≔ ((a negate) +_swap a) transit (a lemma_+_negate)
-
-  let -+_+: [b:, a:] ≔ match b {
-    m nonnegative   ^ a lemma_+_swap (m negate_ℕ),
-    m next_negative ^ a lemma_+_swap ((m next) nonnegative)
-  }
 }
 
 ## boolean equality of integers agreeth with `=`, by sign cases.

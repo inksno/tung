@@ -1,17 +1,18 @@
 bring _foreign.tung
-bring class/algebra/total/division_ring.tung
 bring class/algebra/total/euclidean.tung
 bring class/algebra/total/field.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_divide.tung
 bring class/algebra/total/hath_divide_leftover.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung one_class
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung zero_class
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/ring.tung
+bring class/algebra/total/ring_division.tung
 bring class/algebra/total/semiring.tung
 bring class/elementary.tung
 bring class/functor.tung
@@ -79,7 +80,8 @@ show hath_to_string, hath_from_string
 
 show hath_+, hath_zero, monoid_+, hath_·, hath_one, monoid_·, semiring
 
-show hath_-, -+, ∸, ring, hath_÷, division_ring, field, hath_%, euclidean
+show hath_-, -+, ∸, ring, hath_/, /·, hath_÷, ring_division, field, hath_%,
+  euclidean
 
 show functor, bifunctor, applicative, monad, hath_∋
 
@@ -103,7 +105,7 @@ show ≤, <, compare, clamp, ⋏, ⋎, ⟂, ⊤
 
 show ∋
 
-show +, zero, ·, one, -, ÷, %
+show +, zero, ·, one, -, /, ÷, %
 
 show sine, cosine, tangent, exponent, logarithm, ⌊
 

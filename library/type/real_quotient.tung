@@ -1,7 +1,7 @@
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
@@ -43,8 +43,6 @@ bizen: (ℝ quotient ≈) hath_zero {
 
 bizen: (ℝ quotient ≈) hath_- {
   let - ≔ - map -_≈
-
-  let -+: [a:, b:] ≔ (a -) + b
 }
 
 bizen: (ℝ quotient ≈) hath_· {
@@ -147,8 +145,6 @@ bizen: (ℝ quotient ≈) ring {
     ≔ (quotient~squash induction_path {b ^ (b -) + b} {_ ^ zero} {
       b ^ ((b -) + b) relate zero (b -_+_≈)
     } a) path_to_=
-
-  let -+_+: [_:, _:] ≔ reflect
 }
 
 ## multiplication of reals is commutative.

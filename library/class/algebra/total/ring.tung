@@ -1,8 +1,8 @@
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semiring.tung
@@ -16,28 +16,20 @@ show class ring: [α: *, @: α semiring, @: α hath_-, *] {
   let +_-: [a: α, (a + (a -)) = zero]
 
   let -_+: [a: α, ((a -) + a) = zero]
-
-  let -+_+: [a: α, b: α, (a -+ b) = ((a -) + b)]
 }
 
 bizen: [@α: *, @: α ring, α group_+] {
   let +_-: [a:] ≔ a +_-
 
   let -_+: [a:] ≔ a -_+
-
-  let -+_+: [a:, b:] ≔ a -+_+ b
 }
 
 bizen: [@β: *, @: β ring, @α: *, [α, β] ring] {
   let -: [f:, a:] ≔ (a f) -
 
-  let -+: [f:, g:, a:] ≔ (a f) -+ (a g)
-
   let +_-: [f:] ≔ {a ^ (a f) +_-} extend
 
   let -_+: [f:] ≔ {a ^ (a f) -_+} extend
-
-  let -+_+: [f:, g:] ≔ {a ^ (a f) -+_+ (a g)} extend
 }
 
 bizen: 𝟚 ring {
@@ -50,8 +42,6 @@ bizen: 𝟚 ring {
     nay;
     yea ^ reflect
   }
-
-  let -+_+: [_:, _:] ≔ reflect
 }
 
 ## a negated left factor negateth the product.

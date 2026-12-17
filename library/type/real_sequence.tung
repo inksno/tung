@@ -2,8 +2,8 @@ bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_subtract.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/monoid_multiply.tung
@@ -104,10 +104,10 @@ let negate_regular: [a: ℝ, {n: ℕ ^ (a approximate n) -} regular] ≔ {
     let a_m ≔ a approximate m
     let a_n ≔ a approximate n
     let diff_eq: ((a_m -) -+ (a_n -)) = (a_n -+ a_m) ≔ >{transit,
-      (a_m -) ring~-+_+ (a_n -),
+      (a_m -) -+_+ (a_n -),
       (_ + (a_n -)) leibnitz (a_m group_add~-_-),
       a_m semiring~+_swap (a_n -),
-      (a_n ring~-+_+ a_m) symmetry
+      (a_n -+_+ a_m) symmetry
     }
     let norm_eq: (((a_m -) -+ (a_n -)) ‖) = ((a_m -+ a_n) ‖)
       ≔ (‖ leibnitz diff_eq) transit (a_n -+_‖_swap a_m)
@@ -157,8 +157,6 @@ let add_regular
 let add_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ {
   n ^ (a approximate (n double_step)) + (b approximate (n double_step))
 } from_sequence (a add_regular b)
-
-let subtract_ℝ: [a: ℝ, b: ℝ, ℝ] ≔ (a negate_ℝ) add_ℝ b
 
 let norm_regular: [a: ℝ, {n: ℕ ^ (a approximate n) ‖} regular] ≔ {
   m, n ^
@@ -247,10 +245,10 @@ show let mul_index: [a: ℝ, b: ℝ, n: ℕ, ℕ] ≔ (a scale_step b) prod_step
 
 let lemma_·_-+_ℚ: [a: ℚ, b: ℚ, c: ℚ, ((c · a) -+ (c · b)) = (c · (a -+ b))]
   ≔ >{transit,
-    (c · a) ring~-+_+ (c · b),
+    (c · a) -+_+ (c · b),
     (_ + (c · b)) leibnitz ((c ·_- a) symmetry),
     (c ·_+ (a -) b) symmetry,
-    (c ·) leibnitz ((a ring~-+_+ b) symmetry)
+    (c ·) leibnitz ((a -+_+ b) symmetry)
   }
 
 let lemma_product_≤_nonnegative
@@ -353,8 +351,6 @@ bizen: ℝ hath_zero {
 
 bizen: ℝ hath_- {
   let - ≔ negate_ℝ
-
-  let -+ ≔ subtract_ℝ
 }
 
 bizen: ℝ hath_· {

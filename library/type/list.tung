@@ -2,7 +2,7 @@ bring class/algebra/partial/category.tung
 bring class/algebra/partial/semigroupoid.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_subtract.tung
+bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/equal_to_is.tung
