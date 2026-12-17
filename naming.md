@@ -65,6 +65,13 @@ examples, documents, comments, and the names the checker invents when it
 rendereth a type.
 
 - a list is `a…`, `b…`; a matched value's fields are `a′`, `b′`.
+- numbering starteth at `₀`. values that share one role, as the terms of a
+  sum or the two sides of an equation, are `a₀`, `a₁`, `a₂`. a few values
+  that each come from the one before, as a predecessor or a doubled index,
+  are `a′`, `a″`, `a‴`, `a⁗` after `a`, and no mark is skipped: `a″` needeth
+  `a′`, so a lone derived value is `a′` however far it lieth from `a`. a lone
+  value taketh no mark. a subscript that counteth arguments, as `lift₂`, is a
+  count, not an index.
 - functions are `f`, `g`, `h`; types are greek, as `α`, `β`; a value never
   taketh a greek name. greek letters taken in order follow the old
   alphabet, with digamma and koppa: α β γ δ ε ϝ ζ η θ ι κ λ μ ν ξ ο π ϙ ρ σ

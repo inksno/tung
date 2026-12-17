@@ -505,7 +505,7 @@ runtimeMachine globals = machine
       curried (length hostVariables + Primitive.hostArity binding) \inputs -> do
         let arguments = drop (length hostVariables) inputs
         case (pureOperation key, key, arguments) of
-          (Just operation, _, _) -> do
+          (Just (_, operation), _, _) -> do
             values <- traverse settled arguments
             maybe (Left ("invalid runtime host call '" ++ key ++ "'")) (pure . fromHostValue) (traverse toHostValue values >>= operation)
           (_, "effect_pure", [value]) -> pure (REffect (DPure value))

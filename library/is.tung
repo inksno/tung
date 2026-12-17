@@ -24,6 +24,12 @@ show let symmetry: [@α: *, @a: α, @b: α, reflect: a = b, b = a] ≔ reflect
 show let transit: [@α: *, @a: α, @b: α, @c: α, reflect: a = b, q: b = c, a = c]
   ≔ q
 
+## equality is kept by applying a function of two inputs.
+show let leibnitz_both
+  : [@α: *, @β: *, @γ: *, @a: α, @a′: α, @b: β, @b′: β, f: [α, β, γ], p: a = a′,
+    q: b = b′, (a f b) = (a′ f b′)]
+  ≔ ((_ f b) leibnitz p) transit ((a′ f) leibnitz q)
+
 ## a predicate of one side holdeth for the other. the predicate is found by
 ## abstracting each occurrence of `b` in the expected type, or without one,
 ## each occurrence of `a` in the type of the other input.
@@ -46,16 +52,15 @@ show let inspect
 show let =_to_≡: [@α: *, @a: α, @b: α, reflect: a = b, a ≡ b] ≔ a path~constant
 
 ## a path is an equality: `reflect` is coerced along the path.
-show let path_to_=: [@α: *, @a: α, @b: α, p: a ≡ b, a = b] ≔ {i ^ a = (i p)}
-  coerce 0 1 reflect
+show let ≡_to_=: [@α: *, @a: α, @b: α, p: a ≡ b, a = b] ≔ {i ^ a = (i p)} coerce
+  0 1 reflect
 
 ## an equality made a path and back is itself. on `reflect` the coercion
 ## along the line that standeth still is `reflect` only up to the path that
 ## coerceth from each point to the end.
 show let =_to_≡_to_=
-  : [@α: *, @a: α, @b: α, reflect: a = b,
-    ((reflect =_to_≡) path_to_=) = reflect]
-  ≔ {k ^ {_ ^ a = a} coerce k 1 reflect} path_to_=
+  : [@α: *, @a: α, @b: α, reflect: a = b, ((reflect =_to_≡) ≡_to_=) = reflect]
+  ≔ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
 ## input is the same as it, also when its result type dependeth on the input.
@@ -66,7 +71,7 @@ show let =_to_≡_to_=
 show let extend
   : [@α: *, @β: [α, *], @f: [a: α, a β], @g: [a: α, a β],
     h: [a: α, (a f) = (a g)], f = g]
-  ≔ ({a ^ (a h) =_to_≡} path~extend) path_to_=
+  ≔ ({a ^ (a h) =_to_≡} path~extend) ≡_to_=
 
 ## function extensionality for implicit inputs, as `extend` is for explicit
 ## ones. the equation nameth its type, since a function with an implicit
@@ -74,4 +79,4 @@ show let extend
 show let extend_implicit
   : [@α: *, @β: [α, *], @f: [@a: α, a β], @g: [@a: α, a β],
     h: [@a: α, (f @a) = (g @a)], f = @[@a: α, a β] g]
-  ≔ ({@a ^ (h @a) =_to_≡} path~extend_implicit) path_to_=
+  ≔ ({@a ^ (h @a) =_to_≡} path~extend_implicit) ≡_to_=

@@ -44,8 +44,7 @@ data Constructor = Constructor
   { constructorName :: SymbolId,
     constructorFamily :: SymbolId,
     constructorType :: Term,
-    constructorFields :: [(Plicity, Term, Maybe SymbolId)],
-    constructorIndices :: [(Plicity, Term)]
+    constructorFields :: [(Plicity, Term, Maybe SymbolId)]
   }
 
 data Family = Family
@@ -549,7 +548,7 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
       parameters
       inherited
   (fieldContext, classified) <- mapAccumM checkField parameterContext fields
-  resultIndices <- case result of
+  case result of
     -- a path constructor's result is a path in its own family, constant
     -- along the path; its ends are checked as the recursor's methods take
     -- them.
@@ -558,7 +557,7 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
       when (any (< dimension) (freeIndices innermost)) (K.failure "a path constructor's path must stay in its own type")
       familyApplication globals peers family fieldContext (shiftTerm (negate dimension) innermost)
     _ -> familyApplication globals peers family fieldContext result
-  pure (Constructor name inductiveName normal classified resultIndices)
+  pure (Constructor name inductiveName normal classified)
   where
     checkField context (plicity, domain) = do
       level <- K.checkType globals context domain
@@ -606,7 +605,7 @@ constructorShape globals families annotation = do
 
 -- a family occurrence is a saturated application of the family, never inside
 -- its own parameters or indices.
-familyApplication :: Globals -> Map.Map SymbolId Family -> Family -> K.Context -> Term -> K.Typing [(Plicity, Term)]
+familyApplication :: Globals -> Map.Map SymbolId Family -> Family -> K.Context -> Term -> K.Typing ()
 familyApplication globals peers Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familyIndices = indices} context term = do
   let (headTerm, arguments) = termSpine term
       expectedPlicities = map fst (parameters ++ indices)
@@ -617,12 +616,10 @@ familyApplication globals peers Family {familyDeclaration = InductiveDeclaration
   traverse_ K.oblige (zipWith LevelEqual levels (map LParam [0 .. inductiveUniverses - 1]))
   unless (length arguments == length expectedPlicities && map fst arguments == expectedPlicities) (K.failure "inductive result requireth every parameter and index")
   when (any (containsFamilies (Map.keys peers) . snd) arguments) (K.failure "inductive family cannot occur inside its arguments")
-  let (actualParameters, resultIndices) = splitAt inductiveParameters arguments
-  forM_ (zip [0 ..] actualParameters) \(position, (_, argument)) -> do
+  forM_ (zip [0 ..] (take inductiveParameters arguments)) \(position, (_, argument)) -> do
     actual <- K.evaluate globals context argument
     expected <- K.evaluate globals context (Local (K.contextDepth context - position - 1))
     K.convert globals context actual expected
-  pure resultIndices
 
 -- generated signatures use stable binder levels while construction proceeds.
 -- original constructor levels map to field levels; induction hypotheses add

@@ -458,7 +458,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   -- under each case's face its value is in that case's type and the case's
   -- equivalence taketh it to the base value.
   GlueIn base cases inner -> do
-    let glue = Glue base [(face, ty, equivalence) | (face, ty, equivalence, _) <- cases]
+    let glue = Glue base (glueTypeCases cases)
     inferTermWith operations context glue
     evaluateCheck context base >>= checkValueWith operations context inner
     faced <- forM cases \(equations, ty, equivalence, side) -> do
@@ -552,21 +552,18 @@ checkTerm :: Globals -> Context -> Term -> Term -> Typing ()
 checkTerm globals = checkTermWith (kernelChecking globals)
 
 checkTermWith :: (Monad m) => Checking m -> Context -> Term -> Term -> m ()
-checkTermWith operations@Checking {..} context term annotation = do
-  actual <- inferTermWith operations context term
-  expected <- evaluateCheck context annotation
-  convertCheck context actual expected
+checkTermWith operations@Checking {..} context term annotation =
+  evaluateCheck context annotation >>= checkValueWith operations context term
 
 rejectMetas :: Term -> Either String ()
 rejectMetas term = unless (null (termHoles term)) (Left "unresolved term inference hole in core")
 
 convert :: Globals -> Context -> N.Value -> N.Value -> Typing ()
-convert globals context@Context {contextTypes} actual expected = do
-  leftFolded <- lift (N.quoteFoldedWith (N.closed globals) depth actual)
-  rightFolded <- lift (N.quoteFoldedWith (N.closed globals) depth expected)
+convert globals context actual expected = do
+  leftFolded <- folded context actual
+  rightFolded <- folded context expected
   compareFolded False context leftFolded rightFolded
   where
-    depth = length contextTypes
     -- folded terms are compared by structure, as lean's kernel compareth
     -- arguments before it unfoldeth: equal parts of two large applications
     -- are never unfolded. a pair that differeth hath its heads unfolded and is
@@ -581,30 +578,28 @@ convert globals context@Context {contextTypes} actual expected = do
       universes <- get
       case runStateT (structural trial current left right) universes of
         Right ((), after) -> put after
-        Left _ -> do
-          let quoteAs quotation = lift . quotation globals (contextDepth current)
-          met <- lift (meeting current left right)
-          case met of
+        Left _ ->
+          lift (meeting current left right) >>= \case
             Just (leftMet, rightMet) -> do
-              leftHead <- quoteAs (N.quoteFoldedWith . N.closed) leftMet
-              rightHead <- quoteAs (N.quoteFoldedWith . N.closed) rightMet
+              leftHead <- folded current leftMet
+              rightHead <- folded current rightMet
               compareFolded trial current leftHead rightHead
             Nothing -> forcedHeads trial current left right
     forcedHeads trial current left right = do
       leftValue <- evaluate globals current left
       rightValue <- evaluate globals current right
-      let quoteAs quotation = lift . quotation globals (contextDepth current)
-      leftHead <- quoteAs (N.quoteFoldedWith . N.closed) leftValue
-      rightHead <- quoteAs (N.quoteFoldedWith . N.closed) rightValue
+      leftHead <- folded current leftValue
+      rightHead <- folded current rightValue
       if leftHead /= left || rightHead /= right
         then compareFolded trial current leftHead rightHead
         else
           if trial
             then lift (Left "folded terms differ")
             else do
-              normalLeft <- quoteAs N.quote leftValue
-              normalRight <- quoteAs N.quote rightValue
+              normalLeft <- lift (N.quote globals (contextDepth current) leftValue)
+              normalRight <- lift (N.quote globals (contextDepth current) rightValue)
               compareTerms current normalLeft normalRight
+    folded current = lift . N.quoteFoldedWith (N.closed globals) (contextDepth current)
     -- two folded sides headed by different definitions meet where one,
     -- unfolded a definition at a time, reacheth the other's head, as lean's
     -- lazy delta reduction doth: `s inverse z` meeteth
@@ -674,7 +669,7 @@ convert globals context@Context {contextTypes} actual expected = do
     -- only their types can tell.
     compareTerms current a b = do
       unit <- (&&) <$> unitTyped current a <*> unitTyped current b
-      unless unit (failure (renderMismatch depth a b))
+      unless unit (failure (renderMismatch (contextDepth current) a b))
     -- structural congruence shared by folded and normal-form comparison.
     -- `spine` compareth elimination heads; `sub` compareth subterms.
     congruent _ _ _ (Sort left) (Sort right) = Just (oblige (LevelEqual left right))
@@ -701,13 +696,9 @@ convert globals context@Context {contextTypes} actual expected = do
             zipWithM_ (sub (bindInterval current)) (map snd lc) (map snd rc)
             sub current lb rb
     congruent _ sub current (Glue lb lc) (Glue rb rc) | faces lc == faces rc = Just (sub current lb rb >> glueCases sub current lc rc)
-    congruent _ sub current (GlueIn lb lc lv) (GlueIn rb rc rv)
-      | faces [(face, ty, equivalence) | (face, ty, equivalence, _) <- lc] == faces [(face, ty, equivalence) | (face, ty, equivalence, _) <- rc] =
-          Just do
-            sub current lb rb
-            glueCases sub current [(face, ty, equivalence) | (face, ty, equivalence, _) <- lc] [(face, ty, equivalence) | (face, ty, equivalence, _) <- rc]
-            zipWithM_ (\(_, _, _, left) (_, _, _, right) -> sub current left right) lc rc
-            sub current lv rv
+    congruent spine sub current (GlueIn lb lc lv) (GlueIn rb rc rv)
+      | Just glue <- congruent spine sub current (Glue lb (glueTypeCases lc)) (Glue rb (glueTypeCases rc)) =
+          Just (glue >> zipWithM_ (\(_, _, _, left) (_, _, _, right) -> sub current left right) lc rc >> sub current lv rv)
     congruent spine sub current (Unglue lb lc lv) (Unglue rb rc rv) | faces lc == faces rc = Just (sub current lb rb >> glueCases sub current lc rc >> spine current lv rv)
     congruent _ _ _ _ _ = Nothing
     faces cases = [face | (face, _, _) <- cases]
@@ -724,7 +715,7 @@ convert globals context@Context {contextTypes} actual expected = do
       _ -> Nothing
     glueEta current base cases inner other flipped = do
       let oriented left right = if flipped then compareTerms current right left else compareTerms current left right
-      oriented inner (Unglue base [(face, ty, equivalence) | (face, ty, equivalence, _) <- cases] other)
+      oriented inner (Unglue base (glueTypeCases cases) other)
       forM_ cases \(equations, _, _, side) -> do
         face <- faceWith (kernelChecking globals) current equations
         forM_ face \solved -> do

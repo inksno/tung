@@ -167,10 +167,13 @@ inferred level; universes are predicative and not cumulative, and there is no
 separate universe of propositions. when no levels can be inferred, as for
 `let U ≔ * yield U {α: U ^ α}`, the error nameth by line and column each
 written `*` and global whose universe would contain itself. hover and
-`--name` show a type as source writeth it: each universe at the least level
-its constraints allow, so `let u: * ≔ *` showeth `u: * @1` and
-`[@α: *, α, α]` showeth `[@α: * @0, α, α]`, and a written level by its
-name. a name spelt `*` and digits, as `*1`, is a parse error. a declared
+`--name` show a type as source writeth it, so a shown signature written back
+keepeth its polymorphism: a written level showeth by its name, and an
+inferred level that may stay free by a fresh name, `u`, `v`, and `w` in
+order of first occurrence, or `u₀`, `u₁`, … when there are more. a fresh
+name nameth no value, so `[@α: *, α, α]` showeth `[@α: * @u, α, α]` and
+`let u: * ≔ *` showeth `u: * @(v + 1)`. a name spelt `*` and digits, as
+`*1`, is a parse error. a declared
 type liveth in the least universe its constructors' fields allow, so `𝟚`
 and `ℕ` are in `* @0` alone, and `α list` is in the universe of `α`. the
 [logical boundary](dependent.md#logical-boundary) nameth the type theory.
@@ -202,9 +205,11 @@ alone is rejected. `raise`, from `type/raise.tung`, nameth `v` in no
 field, so each use chooseth it: `𝟚 raise` is in `* @1` where `* @1` is
 wanted. with `*` alone, `raise` would live in the universe of `α`, and
 `types` would hold only types of `* @0`. hover showeth `raise` as
-`[* @u, * @(u ⊔ v)]`, and a level inferred over written ones as their
-least combination, as `* @(u + 1)`; a universe with no least level showeth
-as `*`.
+`[* @u, * @(u ⊔ v)]`. an inferred level that a constraint keepeth from
+staying free showeth as its least value over the named levels:
+`quotient`'s sort, bounded by the levels of `α` and of its relation, as
+`[α: * @u, [α, α, * @v], * @(u ⊔ v)]`, and a level that a written level
+boundeth above as `* @0`. a universe with no least level showeth as `*`.
 
 ### let declarations
 

@@ -319,12 +319,13 @@ hostConstructor = \case
 -- division by zero, a negative natural, a non-scalar code point, an infinite
 -- floor, or unreadable text yieldeth none. integer division is euclidean.
 -- normalisation asketh for each host head it meeteth, so the catalogue is
--- looked up by key rather than searched.
-pureOperation :: String -> Maybe ([HostValue] -> Maybe HostValue)
+-- looked up by key rather than searched, and one lookup giveth the binding
+-- with its operation.
+pureOperation :: String -> Maybe (HostBinding, [HostValue] -> Maybe HostValue)
 pureOperation key = Map.lookup key pureOperations
 
-pureOperations :: Map.Map String ([HostValue] -> Maybe HostValue)
-pureOperations = Map.fromList [(hostName binding, operation) | (binding, operation) <- pureBindings]
+pureOperations :: Map.Map String (HostBinding, [HostValue] -> Maybe HostValue)
+pureOperations = Map.fromList [(hostName binding, entry) | entry@(binding, _) <- pureBindings]
 
 -- the library file whose model of a pure operation is trusted. library
 -- tests compare each such model with its native operation; a model written

@@ -281,8 +281,8 @@ importCases =
     expectEq "a unit effect main is runnable" "type ok" (checkSource True (effectPrelude ++ "let main:𝟙 effect ≔ only pure") unitModule),
     expectEq "main's effect type may be inferred" "type ok" (checkSource True (effectPrelude ++ "let main ≔ only pure") unitModule),
     runnableErr "main is not a function" (effectPrelude ++ "let main:[_: 𝟙, 𝟙 effect] ≔ { _ ^ only pure }"),
-    expectEq "reporteth a source type" (Right "[@α: * @0, α, α]") (inspectType "show let identity: [@α: *, x: α, α] ≔ x" Map.empty "identity"),
-    expectEq "type display showeth an effect result" (Right "[@α: * @0, α, α effect]") (inspectType (effectPrelude ++ "let wrap: [@α: *, x: α, α effect] ≔ x pure") unitModule "wrap"),
+    expectEq "reporteth a source type" (Right "[@α: * @u, α, α]") (inspectType "show let identity: [@α: *, x: α, α] ≔ x" Map.empty "identity"),
+    expectEq "type display showeth an effect result" (Right "[@α: * @u, α, α effect]") (inspectType (effectPrelude ++ "let wrap: [@α: *, x: α, α effect] ≔ x pure") unitModule "wrap"),
     expectEq "reporteth an unknown inspected name" (Left "unknown name 'missing'") (inspectType "let answer ≔ +42" Map.empty "missing")
   ]
   where

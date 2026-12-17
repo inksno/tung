@@ -95,13 +95,22 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
 - an unfolding instantiateth the definition's universe arguments lazily, so
   evaluation walketh only the parts of the body it reacheth: one method of a
   dictionary, not every proof beside it. the kernel hath checked that a
-  stored body's levels are in range and solved.
+  stored body's levels are in range and solved. no arguments, or the
+  definition's own parameters in order, replace nothing, so such a body is
+  used as it is.
 - an eliminator reduceth once on its whole spine, both when an application is
   evaluated and when a stuck neutral is forced again. a shorter prefix is
   stuck and a longer one waiteth on the same scrutinee, so reducing each
   prefix in turn would only repeat the check. a neutral headed by a local or
   an inert constant is never forced again. a host binding or a hole still
   reduceth prefix by prefix, since either may compute at an exact arity.
+- forcing tryeth a stuck neutral again only because a hole solved since it
+  was made may unblock it. the kernel's normaliser hath no holes, so there
+  forcing leaveth every neutral as it is: each was made by a rule that found
+  no step. evaluation forceth no eliminator's result either, since its rules
+  force what they give and a stuck result was just found stuck. checking
+  `real.tung` and its imports, these retries were about a quarter of all
+  work.
 - display quotation unfoldeth a definition only to reach a constructor,
   literal, record, or variable, and showeth a stuck elimination equal to an
   enclosing definition applied to the eliminated child as that application.
@@ -141,11 +150,17 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
 - display writeth a type as source would. each definition a declaration
   maketh, its constructors and eliminator too, keepeth the written names of
   its first parameters, in the module interface with it. a written level
-  showeth by name; an inferred one at its least level, a number when the
-  declaration wrote none and otherwise its least value over the written
-  ones by the hole lowering below, as `* @(u + 1)`. a universe whose
-  inferred level hath no least value showeth as `*`, which is what source
-  would write.
+  showeth by name. inferred levels are taken in order of first occurrence,
+  and each is held free when, with the written levels and those freed
+  before it held, the hole lowering below giveth every other inferred level
+  a least value under which each constraint is trivial for every value of
+  the held ones. a free level taketh a fresh name, one that nameth no
+  visible value: `u`, `v`, `w`, or `u₀`, `u₁`, … beyond three. any other
+  showeth as its least value over the held ones, as `* @(u ⊔ v)`, or as a
+  number when none is held. so a shown signature written back keepeth the
+  polymorphism its source `*` had, up to levels a constraint boundeth, which
+  no written level can express. a universe whose inferred level hath no
+  least value showeth as `*`, which is what source would write.
 - a definition's hole that its type lacketh taketh its least value, the
   maximum of its lower bounds or zero, when every constraint with it on the
   right is a plain lower bound, as `a + 1 ≤ ?u`. every other constraint hath

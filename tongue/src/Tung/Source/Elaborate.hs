@@ -25,6 +25,7 @@ import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
 import Tung.Source.Instance (solveInstances)
 import Tung.Source.Unify qualified as E
+import Tung.Source.Value qualified as V
 import Tung.Token (SourceFailure (..))
 
 -- universe holes are fresh across the complete declaration, including its
@@ -123,7 +124,7 @@ renderHole base render E.HoleSite {..} = do
       outer count = K.Context (drop count (K.contextValues holeContext)) (drop count (K.contextTypes holeContext))
       shown count value =
         let current = outer count
-         in either (const "?") (render current (drop count names)) (N.quoteDisplayWith (N.openNormaliser resolve base) (depthNow - count) value)
+         in either (const "?") (render current (drop count names)) (V.quoteDisplayWith (N.openNormaliser resolve base) (depthNow - count) value)
       goal = shown 0 holeGoal
       context = [(name, shown (position + 1) (K.contextTypes holeContext !! position)) | (position, name) <- zip [0 ..] holeNames]
   pure (Hole holeSpan goal [(name, ty) | (Just name, ty) <- reverse context, take 1 name /= "#"])

@@ -150,9 +150,10 @@ let lemma_zero_+: [a: ℕ, (0 + a) = a] ≔ match a {
   a′ next ^ next leibnitz (a′ lemma_zero_+)
 }
 
-let lemma_next_+: [a: ℕ, b: ℕ, ((a next) + b) = ((a + b) next)] ≔ match b {
+## adding to a number's next is the next of the sum.
+show let next_+: [a: ℕ, b: ℕ, ((a next) + b) = ((a + b) next)] ≔ match b {
   0       ^ reflect,
-  b′ next ^ next leibnitz (a lemma_next_+ b′)
+  b′ next ^ next leibnitz (a next_+ b′)
 }
 
 let lemma_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ match c {
@@ -163,8 +164,7 @@ let lemma_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ match
 let lemma_+_commute: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ match b {
   0       ^ (a lemma_zero_+) symmetry,
   b′ next ^
-    (next leibnitz (a lemma_+_commute b′)) transit
-      ((b′ lemma_next_+ a) symmetry)
+    (next leibnitz (a lemma_+_commute b′)) transit ((b′ next_+ a) symmetry)
 }
 
 ## (p + q) + (r + s) regroupeth as (p + r) + (q + s).
@@ -293,10 +293,6 @@ bizen: ℕ semilattice_upper_bounded {
 show let next_inject: [@a: ℕ, @b: ℕ, reflect: (a next) = (b next), a = b]
   ≔ reflect
 
-## adding to a number's next is the next of the sum.
-show let next_+: [a: ℕ, b: ℕ, ((a next) + b) = ((a + b) next)]
-  ≔ a lemma_next_+ b
-
 ## the same sums with one right term have the same left terms.
 show let +_cancel: [a: ℕ, b: ℕ, c: ℕ, equal: (b + a) = (c + a), b = c]
   ≔ match a {
@@ -339,6 +335,16 @@ let lemma_≤_next: [a: ℕ, (a ≤ (a next)) = yea] ≔ match a {
   0       ^ reflect,
   a′ next ^ a′ lemma_≤_next
 }
+
+## a number is at most a sum where it is the latter term.
+show let ≤_+_latter: [a: ℕ, b: ℕ, (a ≤ (b + a)) = yea] ≔ match a {
+  0       ^ reflect,
+  a′ next ^ a′ ≤_+_latter b
+}
+
+## a number is at most a sum where it is the former term.
+show let ≤_+_former: [a: ℕ, b: ℕ, (a ≤ (a + b)) = yea]
+  ≔ (a ≤ _) yea_transport (b lemma_+_commute a) (a ≤_+_latter b)
 
 ## every number is below its next.
 show let below_next: [a: ℕ, a below (a next)] ≔ a lemma_≤_reflect

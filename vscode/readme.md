@@ -31,8 +31,8 @@ the extension provideth:
 
 - syntax and semantic highlighting, folding, and selection ranges;
 - compiler-backed diagnostics and inferred types in hover, written as
-  source writeth them: a universe at its least level, as `* @0`, or by its
-  written name, as `* @u`;
+  source writeth them: a universe level by its written name or a fresh one,
+  as `* @u`, or at its least value when a constraint fixeth it, as `* @0`;
 - the goal and named context of each `sorry`, as information and in hover;
 - `Tung: Check Proof`, with the selected declaration's assumptions and project
   axiom policy;

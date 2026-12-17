@@ -3,7 +3,7 @@
 -- another. each rewrite readeth the lexed pieces, so comments stay put.
 --
 -- - a lambda whose binders are its body's last arguments, in order, is
---   η-expanded: `{a₁, …, aₙ ^ a₁ f a₂ … aₙ}` becometh `f`, and `{b ^ m tweak
+--   η-expanded: `{a₀, …, aₙ ^ a₀ f a₁ … aₙ}` becometh `f`, and `{b ^ m tweak
 --   b}` becometh `(m tweak)`, parenthesised unless the lambda is a whole
 --   expression, as a let's body or a row's. its binders are distinct, bare,
 --   and not `_`; the rest is names and literals that never name a binder; no
@@ -43,7 +43,7 @@ shorten :: String -> String
 shorten written = let once = shortenBrackets (shortenParens (shortenEta written)) in if once == written then written else shorten once
 
 -- a lambda whose binders are its body's last arguments is η-expanded:
--- `{a₁, …, aₙ ^ a₁ f a₂ … aₙ}` is `f`, and `{b ^ m tweak b}` is `m tweak`,
+-- `{a₀, …, aₙ ^ a₀ f a₁ … aₙ}` is `f`, and `{b ^ m tweak b}` is `m tweak`,
 -- parenthesised unless the lambda is a whole expression. its
 -- binders are distinct bare names, the rest is names and literals that never
 -- name a binder, and no comment standeth inside. an annotated binder keepeth
@@ -84,7 +84,7 @@ shortenEta = rewritePieces \before -> \case
           texts = map snd (drop offset written)
           free = all (`notElem` bound)
       case body of
-        -- every argument is a binder: `a₁ f a₂ … aₙ` is `f`.
+        -- every argument is a binder: `a₀ f a₁ … aₙ` is `f`.
         first : function@(TIdent _) : others
           | first : others == bound, free [function] -> Just [texts !! 1]
         _

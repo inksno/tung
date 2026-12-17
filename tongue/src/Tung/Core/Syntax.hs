@@ -28,6 +28,7 @@ module Tung.Core.Syntax
     pathEnds,
     pathDimension,
     etaFamily,
+    etaInfo,
     etaConstructorFields,
     Globals,
     children,
@@ -56,9 +57,9 @@ module Tung.Core.Syntax
     termTelescope,
     termSpine,
     applyArguments,
+    glueTypeCases,
     shiftTerm,
     substituteTerm,
-    substituteLocals,
   )
 where
 
@@ -293,7 +294,15 @@ pathDimension globals constructor = case Map.lookup constructor globals of
 -- excluded, since eliminating a neutral child would unfold without end.
 etaFamily :: Globals -> SymbolId -> Maybe (SymbolId, Int, Int)
 etaFamily globals family = case definitionBody <$> Map.lookup family globals of
-  Just (TypeConstructor InductiveInfo {inductiveFamilies = [_], inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)], inductiveParameterCount})
+  Just (TypeConstructor info) -> etaInfo info
+  _ -> Nothing
+
+-- the η shape that 'etaFamily' readeth from a family's metadata. a nested
+-- target's metadata never hath one: the target shareth its group with the
+-- family that nesteth it.
+etaInfo :: InductiveInfo -> Maybe (SymbolId, Int, Int)
+etaInfo = \case
+  InductiveInfo {inductiveFamilies = [_], inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)], inductiveParameterCount}
     | all (\(_, _, recursive) -> isNothing recursive) fields -> Just (constructor, inductiveParameterCount, length fields)
   _ -> Nothing
 
@@ -358,6 +367,10 @@ termSpine = go []
 applyArguments :: Term -> [(Plicity, Term)] -> Term
 applyArguments = foldl (\function (plicity, argument) -> Apply plicity function argument)
 
+-- a glued value's cases as its glue type's: each without its value.
+glueTypeCases :: [(face, ty, equivalence, side)] -> [(face, ty, equivalence)]
+glueTypeCases cases = [(face, ty, equivalence) | (face, ty, equivalence, _) <- cases]
+
 -- free locals move past the given number of new outer binders.
 shiftTerm :: Int -> Term -> Term
 shiftTerm amount = runIdentity . traverseScoped move
@@ -368,16 +381,11 @@ shiftTerm amount = runIdentity . traverseScoped move
 -- a binder's body with its innermost local replaced by a term of the scope
 -- outside the binder.
 substituteTerm :: Term -> Term -> Term
-substituteTerm value = substituteLocals \case
-  0 -> value
-  index -> Local (index - 1)
-
--- each free local replaced by the term the function giveth for its index,
--- in the scope where the term standeth.
-substituteLocals :: (Int -> Term) -> Term -> Term
-substituteLocals value = runIdentity . traverseScoped replace
+substituteTerm value = runIdentity . traverseScoped replace
   where
-    replace bound (Local index) _ | index >= bound = pure (shiftTerm bound (value (index - bound)))
+    replace bound (Local index) _
+      | index == bound = pure (shiftTerm bound value)
+      | index > bound = pure (Local (index - 1))
     replace _ _ descend = descend
 
 -- | each immediate subterm, in order, with the number of binders between it
@@ -485,9 +493,13 @@ instantiateLevels arguments = traverseLevels (instantiateLevel arguments)
 
 -- a checked definition's levels are in range and solved, so its body may be
 -- instantiated lazily: evaluation walketh only the parts it reacheth, such as
--- one method of a dictionary rather than every proof beside it.
+-- one method of a dictionary rather than every proof beside it. no levels, or
+-- a definition's own parameters in order, replace nothing, so the body is
+-- kept as it is.
 instantiateCheckedLevels :: [Level] -> Term -> Term
-instantiateCheckedLevels arguments = mapLevels (mapLevelAtoms replace)
+instantiateCheckedLevels arguments
+  | and (zipWith (==) arguments (map LParam [0 ..])) = id
+  | otherwise = mapLevels (mapLevelAtoms replace)
   where
     indexed = Seq.fromList arguments
     replace = \case

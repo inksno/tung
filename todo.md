@@ -5,30 +5,6 @@ planned work in priority order. current behaviour belongeth to the
 [dependent.md](tongue/dependent.md), and workflow to
 [development.md](tongue/development.md).
 
-## cubical kernel
-
-the kernel becometh a cartesian cubical type theory, as ABCFHL, redtt, and
-cooltt have, so function extensionality and univalence are theorems and
-higher inductive types give quotients. the interval, faces with diagonals,
-dependent paths, coercion, homogeneous composition with sides typed on
-their faces, formal composition in every family and formal coercion in
-indexed families with eliminators computing on both, so that `=` is an
-ordinary indexed family with kan operations, glue types, composition in
-universes, higher inductive types with path constructors of any dimension
-in indexed and mutual families and with `match` rows, their source syntax,
-the univalence theorem, and running all of it, are done, as
-[dependent.md](tongue/dependent.md#paths) saith. each later stage keepeth
-every library module checking. the chosen source names are `coerce` for
-`coe`, with `transport` its case from zero to one, replacing `is.tung`'s,
-`compose` for `hcom`, its filler being a composition to a variable point, a system's
-cases written `{i = 1 ^ u, j = k ^ v}`, `glue`, `englue`, and
-`unglue`, `≃` for equivalence, `≃_to_path` and `univalence`; a higher
-inductive type's path constructor is one whose result is a path of the
-family, and `=` and `reflect` stay.
-
-- extend the logical boundary in [dependent.md](tongue/dependent.md) with
-  each stage, and keep axiom K unprovable: univalence refuteth it.
-
 ## dependent language
 
 - weigh cumulative universes, as rocq's, if `raise` becometh common: a type
@@ -39,10 +15,6 @@ family, and `=` and `reflect` stay.
   inferred variance; and coercion, composition, and glue in universes must
   agree at every level. it is consistent and predicative, but undoeth
   lean's symmetric conversion, which tung keepeth.
-- show an inferred universe parameter in hover and `--name` by a fresh
-  name, as `* @u`, rather than at its least number, as `* @0`: a shown
-  signature written back fixeth each inferred level, where its source `*`
-  was polymorphic.
 
 ## self-hosting
 
@@ -62,11 +34,15 @@ tracked `.tung` file and stage test input against an exact oracle.
 
 - reduce repeated normalisation and allocation in large proof checks,
   preserving inferred universe constraints and kernel rechecking. measured on
-  `real.tung` on 2026-12-15, the profile is flat: elaboration's unification
-  taketh about a quarter, the kernel's recheck about half, its folded
-  conversion a fifth, and identity comparison in global lookups a tenth.
-  lean's kernel remembereth pairs found equal; tung's would have to keep a
-  pair's universe obligations, which a trial undone droppeth.
+  `real.tung` with its imports on 2026-12-17, after the kernel stopped
+  retrying stuck neutrals and unfoldings stopped copying bodies whose levels
+  stay: the kernel's recheck is under a third of the work, and checking each
+  hole solution by inferring it about a fifth. a polymorphic unfolding still
+  copieth the part of its body that evaluation reacheth, which evaluating
+  under a level substitution would spare, and identity comparison in global
+  lookups is still about a tenth. lean's kernel remembereth pairs found
+  equal; tung's would have to keep a pair's universe obligations, which a
+  trial undone droppeth.
 
 ## release
 

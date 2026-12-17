@@ -23,7 +23,6 @@ module Tung.Source.Unify
     metaSpine,
     runElaboration,
     recover,
-    kernel,
     failure,
     raise,
     fromEither,
@@ -33,7 +32,6 @@ module Tung.Source.Unify
     namedLevel,
     freshUniverses,
     provisional,
-    oblige,
     recordLevelOrigin,
     newMeta,
     newMetaWithout,
@@ -56,7 +54,6 @@ module Tung.Source.Unify
     operations,
     attempt,
     located,
-    probe,
     speculate,
     trial,
     repeatProgress,
@@ -81,7 +78,6 @@ import Control.Monad.Trans.Except (ExceptT, catchE, runExceptT, throwE, withExce
 import Control.Monad.Trans.State.Strict (State, StateT, runState, runStateT)
 import Control.Monad.Trans.State.Strict qualified as State
 import Data.Containers.ListUtils (nubOrd)
-import Data.Either (isRight)
 import Data.Functor ((<&>))
 import Data.Functor.Const (Const (..))
 import Data.List (find, isPrefixOf, partition, sortOn)
@@ -96,8 +92,9 @@ import Tung.Core.Render (renderMismatchWith)
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
 import Tung.Identity (SymbolId)
-import Tung.Primitive (HostBinding (..), HostSignature (..), findForeignBinding, pureOperation)
+import Tung.Primitive (HostBinding (..), HostSignature (..), pureOperation)
 import Tung.Source.Error qualified as Error
+import Tung.Source.Value qualified as V
 import Tung.Token (SourceFailure (..), SourceSpan)
 
 data MetaEntry = MetaEntry
@@ -218,13 +215,6 @@ takeReferences = checkedReferences <$> get
 recordReferences :: Term -> Elaboration ()
 recordReferences term = modify' (\state -> state {checkedReferences = Set.union (checkedReferences state) (Set.fromList (termReferences term))})
 
-kernel :: K.Typing a -> Elaboration a
-kernel action = do
-  constraints <- lift (lift State.get)
-  (result, constraints') <- either raise pure (Error.fromString (runStateT action constraints))
-  lift (lift (State.put constraints'))
-  pure result
-
 addInstanceGoal :: InstanceGoal -> Elaboration ()
 addInstanceGoal goal = modify' (\state -> state {instanceGoals = goal : instanceGoals state})
 
@@ -275,10 +265,6 @@ trial action = do
 -- progress rule; no last-resort search is moved before ordinary constraints.
 repeatProgress :: (Monad m) => m Bool -> m ()
 repeatProgress step = step >>= \progressed -> when progressed (repeatProgress step)
-
--- report whether an action would succeed, without keeping its effects.
-probe :: Elaboration a -> Elaboration Bool
-probe = fmap isRight . trial
 
 failure :: String -> Elaboration a
 failure = either raise pure . Error.failure
@@ -395,7 +381,7 @@ quoteSignature depth value = normalised \normal -> N.quoteSignatureWith normal d
 
 -- whether two values quote alike with definitions kept by name.
 foldedEqual :: Int -> N.Value -> N.Value -> Elaboration Bool
-foldedEqual depth left right = normalised \normal -> N.foldedEqualWith normal depth left right
+foldedEqual depth left right = normalised \normal -> V.foldedEqualWith normal depth left right
 
 force :: N.Value -> Elaboration N.Value
 force value = normalised (`N.forceWith` value)
@@ -789,7 +775,7 @@ unifyForced context left right = do
                   True
             _ -> False
       if rigid one && rigid other && stuck one && stuck other
-        then normalised \normal -> N.foldedAlikeWith normal depth one other
+        then normalised \normal -> V.foldedAlikeWith normal depth one other
         else pure Nothing
     eta plicity domain body other flipped = do
       blocked <- blockedComputation context other
@@ -1012,8 +998,7 @@ blockedComputation context value = do
               changing scrutinee
         Just (Host "literal_case" _) | length arguments >= 6 -> anyM containsMeta (map snd (take 2 (drop 2 arguments)))
         Just (Host key _)
-          | Just _ <- pureOperation key,
-            Just HostBinding {hostSignature = HostSignature {..}} <- findForeignBinding key,
+          | Just (HostBinding {hostSignature = HostSignature {..}}, _) <- pureOperation key,
             length arguments >= length hostVariables + length hostArguments ->
               anyM containsMeta (map snd (drop (length hostVariables) arguments))
         _ -> pure False

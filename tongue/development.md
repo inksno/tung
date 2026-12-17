@@ -100,7 +100,7 @@ without a layer:
 | `Tung.Core.Syntax`             | core terms, binder-aware traversals, product telescopes, and application spines                      |
 | `Tung.Core.Check`              | independent kernel checking and checked environments                                                 |
 | `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                      |
-| `Tung.Core.Normalise`          | glued normalisation by evaluation, conversion and display quotation                                  |
+| `Tung.Core.Normalise`          | glued normalisation by evaluation and quotation                                                      |
 | `Tung.Core.Universe`           | universe constraints and exact entailment                                                            |
 | `Tung.Core.Interval`           | cartesian interval points, solved faces, and their substitutions                                     |
 | `Tung.Core.Render`             | source-style core rendering, with visible aliases for diagnostics                                    |
@@ -109,6 +109,7 @@ without a layer:
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                    |
 | `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                     |
 | `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals   |
+| `Tung.Source.Value`            | folded value comparison for unification and display quotation for goals                              |
 | `Tung.Source.Environment`      | checked module state, checking references, visibility, exports, class registries, and source display |
 | `Tung.Source.Proof`            | dependency closure, assumption auditing, and axiom policy checking                                   |
 | `Tung.Source.Module`           | import graphs, namespaces, and declaration scheduling                                                |

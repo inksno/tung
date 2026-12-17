@@ -51,7 +51,7 @@ import Control.Monad.Trans.State.Strict (evalStateT)
 import Data.Functor.Identity (Identity (..))
 import Data.List (intercalate, isPrefixOf, nub)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, listToMaybe, mapMaybe)
+import Data.Maybe (fromMaybe, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import GHC.Generics (Generic)
 import Tung.Core.Check qualified as K
@@ -409,33 +409,56 @@ renderClosed :: SourceProgram -> Term -> String
 renderClosed SourceProgram {..} = renderTermIn (globals programEnvironment) (displayName globalNames) K.emptyContext []
 
 -- a definition's type as source writeth it. hover and `--name` show it. a
--- written level showeth by its name, as `* @u`; every other universe at the
--- least level its constraints allow, as `* @0` or, over written levels,
--- `* @(u + 1)`. a universe with no least level showeth as `*`.
+-- written level showeth by its name, as `* @u`. an inferred level that may
+-- stay free taketh a fresh name in order of first occurrence, as
+-- `[@α: * @u, α, α]`, so the signature written back keepeth each level its
+-- source `*` left polymorphic. any other inferred level showeth as its least
+-- value over the named ones, as `* @(u ⊔ v)`, or as a number when none is
+-- named, and a universe with no least level as `*`, which is what source
+-- would write.
 renderSignature :: SourceProgram -> SymbolId -> Definition -> String
 renderSignature SourceProgram {..} symbol Definition {definitionUniverses, definitionConstraints, definitionType} =
   renderTermInWith (renderTermLevelled (displayName globalNames) universe) (globals programEnvironment) K.emptyContext [] definitionType
   where
-    names = Map.findWithDefault [] symbol programLevelNames
-    written = length names
+    written = Map.findWithDefault [] symbol programLevelNames
+    inferred = [length written .. definitionUniverses - 1]
+    -- an inferred level is free when, held with the written ones and those
+    -- freed before it, every other inferred level hath a least value under
+    -- which each constraint holdeth for every value of the held ones.
+    free = foldl (\chosen index -> if fst (lowered (index : chosen)) then index : chosen else chosen) [] ordered
+    ordered = nub [index | level <- termLevels definitionType, LParam index <- Set.toList (levelAtoms level), index >= length written]
+    names = Map.fromList (zip [0 ..] written ++ zip (reverse free) (filter available fresh))
+    -- up to three levels are `u`, `v`, and `w`; more are numbered from `u₀`.
+    fresh = [[letter] | length free <= 3, letter <- "uvw"] ++ ['u' : map subscript (show index) | index <- [0 :: Int ..]]
+    subscript digit = "₀₁₂₃₄₅₆₇₈₉" !! (fromEnum digit - fromEnum '0')
+    -- a level name is fresh: it nameth no visible value.
+    available name = name `notElem` written && isNothing (lookupName name globalNames)
     universe level = maybe "*" (("* @" ++) . levelText names) (least level)
     least level
-      | null names = Just (raise (U.parameterLevel (U.leastParameters definitionUniverses definitionConstraints) level) LZero)
+      | null written && null free = Just (raise (U.parameterLevel (U.leastParameters definitionUniverses definitionConstraints) level) LZero)
       | otherwise =
-          let lowered = U.normaliseLevel (mapLevelAtoms substitute level)
-           in if any (\case LMeta _ -> True; _ -> False) (Set.toList (levelAtoms lowered)) then Nothing else Just lowered
-    -- an inferred parameter is a hole whose least value is over the written ones.
-    holes = U.leastHoles (Set.fromList [written .. definitionUniverses - 1]) (map (mapConstraint (mapLevelAtoms opened)) definitionConstraints)
-    opened = \case
-      LParam index | index >= written -> LMeta index
-      atom -> atom
-    substitute = \case
-      LParam index | index >= written -> Map.findWithDefault (LMeta index) index holes
-      atom -> atom
+          let shown = U.normaliseLevel (mapLevelAtoms (snd (lowered free)) level)
+           in if any hole (Set.toList (levelAtoms shown)) then Nothing else Just shown
+    -- with the given inferred levels held, each other one at its least value,
+    -- and whether every constraint without an unlowered level then holdeth.
+    lowered held =
+      let holes = Set.fromList [index | index <- inferred, index `notElem` held]
+          opened = \case
+            LParam index | Set.member index holes -> LMeta index
+            atom -> atom
+          values = U.leastHoles holes (map (mapConstraint (mapLevelAtoms opened)) definitionConstraints)
+          substitute = \case
+            LParam index | Set.member index holes -> Map.findWithDefault (LMeta index) index values
+            atom -> atom
+          closed = map (mapConstraint (U.normaliseLevel . mapLevelAtoms substitute)) definitionConstraints
+       in (all U.trivial (filter (not . any (any hole . Set.toList . levelAtoms) . constraintLevels) closed), substitute)
+    hole = \case
+      LMeta _ -> True
+      _ -> False
     raise count level = iterate LSucc level !! fromIntegral count
 
 -- a level as `* @` writeth it: a name, a number, `(u + n)`, or `(a ⊔ b)`.
-levelText :: [String] -> Level -> String
+levelText :: Map.Map Int String -> Level -> String
 levelText names level = case [term atom offset | (atom, offset) <- Map.toList kept] of
   [] -> "0"
   first : rest -> foldl (\left right -> "(" ++ left ++ " ⊔ " ++ right ++ ")") first rest
@@ -454,7 +477,7 @@ levelText names level = case [term atom offset | (atom, offset) <- Map.toList ke
       (_, 0) -> name atom
       _ -> "(" ++ name atom ++ " + " ++ show offset ++ ")"
     name = \case
-      LParam index | (found : _) <- drop index names -> found
+      LParam index | Just found <- Map.lookup index names -> found
       _ -> "?"
 
 -- the checked body of a source `let` or `fast` declaration.

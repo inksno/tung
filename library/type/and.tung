@@ -20,12 +20,6 @@ bring type/two.tung
 
 show type ∧: [α: *, β: *, *] { ⸴: [α, β, α ∧ β] }
 
-## the same components make the same pairs.
-let lemma_⸴_=
-  : [@α: *, @β: *, @a: α, @a′: α, @b: β, @b′: β, p: a = a′, q: b = b′,
-    (a ⸴ b) = (a′ ⸴ b′)]
-  ≔ ((_ ⸴ b) leibnitz p) transit ((a′ ⸴) leibnitz q)
-
 show let project₀: [@α: *, @β: *, a ⸴ _: α ∧ β, α] ≔ a
 
 show let project₁: [@α: *, @β: *, a ⸴ b: α ∧ β, β] ≔ b
@@ -89,43 +83,45 @@ bizen: [@α: *, @: α semilattice_lower, @β: *, @: β semilattice_lower,
   (α ∧ β) semilattice_lower] {
     let ⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋏ a₁) ⸴ (b₀ ⋏ b₁)
 
-    let ⋏_swallow: [a₀ ⸴ b₀:] ≔ (a₀ ⋏_swallow) lemma_⸴_= (b₀ ⋏_swallow)
+    let ⋏_swallow: [a₀ ⸴ b₀:]
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_swallow) (b₀ ⋏_swallow)
 
     let ⋏_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
-      ≔ (a₀ ⋏_commute a₁) lemma_⸴_= (b₀ ⋏_commute b₁)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_commute a₁) (b₀ ⋏_commute b₁)
 
     let ⋏_⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
-      ≔ (a₀ ⋏_⋏ a₁ a₂) lemma_⸴_= (b₀ ⋏_⋏ b₁ b₂)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋏ a₁ a₂) (b₀ ⋏_⋏ b₁ b₂)
   }
 
 bizen: [@α: *, @: α semilattice_upper, @β: *, @: β semilattice_upper,
   (α ∧ β) semilattice_upper] {
     let ⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋎ a₁) ⸴ (b₀ ⋎ b₁)
 
-    let ⋎_swallow: [a₀ ⸴ b₀:] ≔ (a₀ ⋎_swallow) lemma_⸴_= (b₀ ⋎_swallow)
+    let ⋎_swallow: [a₀ ⸴ b₀:]
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_swallow) (b₀ ⋎_swallow)
 
     let ⋎_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
-      ≔ (a₀ ⋎_commute a₁) lemma_⸴_= (b₀ ⋎_commute b₁)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_commute a₁) (b₀ ⋎_commute b₁)
 
     let ⋎_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
-      ≔ (a₀ ⋎_⋎ a₁ a₂) lemma_⸴_= (b₀ ⋎_⋎ b₁ b₂)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋎ a₁ a₂) (b₀ ⋎_⋎ b₁ b₂)
   }
 
 bizen: [@α: *, @: α lattice, @β: *, @: β lattice, (α ∧ β) lattice] {
   let ⋏_⋎_swallow: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
-    ≔ (a₀ ⋏_⋎_swallow a₁) lemma_⸴_= (b₀ ⋏_⋎_swallow b₁)
+    ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎_swallow a₁) (b₀ ⋏_⋎_swallow b₁)
 
   let ⋎_⋏_swallow: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
-    ≔ (a₀ ⋎_⋏_swallow a₁) lemma_⸴_= (b₀ ⋎_⋏_swallow b₁)
+    ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏_swallow a₁) (b₀ ⋎_⋏_swallow b₁)
 }
 
 bizen: [@α: *, @: α lattice_distributive, @β: *, @: β lattice_distributive,
   (α ∧ β) lattice_distributive] {
     let ⋏_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
-      ≔ (a₀ ⋏_⋎ a₁ a₂) lemma_⸴_= (b₀ ⋏_⋎ b₁ b₂)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎ a₁ a₂) (b₀ ⋏_⋎ b₁ b₂)
 
     let ⋎_⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
-      ≔ (a₀ ⋎_⋏ a₁ a₂) lemma_⸴_= (b₀ ⋎_⋏ b₁ b₂)
+      ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏ a₁ a₂) (b₀ ⋎_⋏ b₁ b₂)
   }
 
 show let uncurry: [@α: *, @β: *, @γ: *, a ⸴ b: α ∧ β, f: [α, β, γ], γ] ≔ a f b

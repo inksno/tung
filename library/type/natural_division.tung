@@ -190,19 +190,13 @@ let quotient: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) project₀
 ## the leftover of dividing `a` by `b next`.
 let leftover: [a: ℕ, b: ℕ, ℕ] ≔ (a % (b next)) project₁
 
-## `a` is at most `c + a`.
-let lemma_≤_+: [a: ℕ, c: ℕ, (a ≤ (c + a)) = yea] ≔ match a {
-  0       ^ reflect,
-  a′ next ^ a′ lemma_≤_+ c
-}
-
 let lemma_∣_≤_at
   : [a: ℕ, b: ℕ, k: ℕ, made: (a · k) = (b next), (a ≤ (b next)) = yea]
   ≔ match k {
     0       ^ match ({c ^ c ≍ 0} leibnitz made) {},
     k′ next ^
       made rewrite @ℕ @((a · k′) + a) @(b next) @{c ^ (a ≤ c) = yea}
-        (a lemma_≤_+ (a · k′))
+        (a ≤_+_latter (a · k′))
   }
 
 ## a divisor of a number above zero is at most it.
@@ -365,7 +359,7 @@ show let least_divisor_∣: [n: ℕ, (n least_divisor) ∣ n] ≔ n lemma_search
 ## no number above `1` and below `n least_divisor` divideth `n`.
 show let least_divisor_least
   : [n: ℕ, e: ℕ, above: 1 below e, below: e below (n least_divisor), (e ∣ n) ¬]
-  ≔ n lemma_search_least 2 n (n lemma_≤_+ 2) {
+  ≔ n lemma_search_least 2 n (n ≤_+_latter 2) {
     e′, above′, below′, _ ^
       e′ below_self ((e′ next) ≤_yea_transit 2 e′ below′ above′)
   } e above below
@@ -410,7 +404,7 @@ let lemma_!_above: [n: ℕ, 0 below (n !)] ≔ match n {
   0      ^ reflect,
   m next ^
     1 ≤_yea_transit (m !) (((m !) · m) + (m !)) (m lemma_!_above)
-      ((m !) lemma_≤_+ ((m !) · m))
+      ((m !) ≤_+_latter ((m !) · m))
 }
 
 ## every number from `1` up to `n` divideth `n !`.

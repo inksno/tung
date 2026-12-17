@@ -246,16 +246,16 @@ let lemma_+_differences
   }
 
 let lemma_+_+_differences
-  : [a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ, a₃: ℕ, b₃: ℕ,
-    ((a₁ difference b₁) + ((a₂ difference b₂) + (a₃ difference b₃))) =
-      (((a₁ difference b₁) + (a₂ difference b₂)) + (a₃ difference b₃))]
+  : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
+    ((a₀ difference b₀) + ((a₁ difference b₁) + (a₂ difference b₂))) =
+      (((a₀ difference b₀) + (a₁ difference b₁)) + (a₂ difference b₂))]
   ≔ >{transit,
-    ((a₁ difference b₁) + _) leibnitz (a₂ lemma_+_differences b₂ a₃ b₃),
-    a₁ lemma_+_differences b₁ (a₂ + a₃) (b₂ + b₃),
-    (_ difference (b₁ + (b₂ + b₃))) leibnitz (a₁ +_+ a₂ a₃ @ℕ),
-    (((a₁ + a₂) + a₃) difference _) leibnitz (b₁ +_+ b₂ b₃ @ℕ),
-    (a₁ + a₂) lemma_+_differences (b₁ + b₂) a₃ b₃ $ symmetry,
-    (_ + (a₃ difference b₃)) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂)
+    ((a₀ difference b₀) + _) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂),
+    a₀ lemma_+_differences b₀ (a₁ + a₂) (b₁ + b₂),
+    (_ difference (b₀ + (b₁ + b₂))) leibnitz (a₀ +_+ a₁ a₂ @ℕ),
+    (((a₀ + a₁) + a₂) difference _) leibnitz (b₀ +_+ b₁ b₂ @ℕ),
+    (a₀ + a₁) lemma_+_differences (b₀ + b₁) a₂ b₂ $ symmetry,
+    (_ + (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁)
       $ symmetry
   }
 
@@ -276,21 +276,6 @@ let lemma_ℕ_·_+: [a: ℕ, b: ℕ, c: ℕ, (a · (b + c)) = ((a · b) + (a · 
 let lemma_ℕ_+_·: [a: ℕ, b: ℕ, c: ℕ, ((a + b) · c) = ((a · c) + (b · c))]
   ≔ a +_· b c
 
-## the same summands give the same sums, and the same sides the same
-## differences.
-let lemma_ℕ_+_both
-  : [@a: ℕ, @a′: ℕ, @b: ℕ, @b′: ℕ, p: a = a′, q: b = b′, (a + b) = (a′ + b′)]
-  ≔ ((_ + b) leibnitz p) transit ((a′ +) leibnitz q)
-
-let lemma_+_both
-  : [@a: ℤ, @a′: ℤ, @b: ℤ, @b′: ℤ, p: a = a′, q: b = b′, (a + b) = (a′ + b′)]
-  ≔ ((_ + b) leibnitz p) transit ((a′ +) leibnitz q)
-
-let difference_both
-  : [@a: ℕ, @a′: ℕ, @b: ℕ, @b′: ℕ, p: a = a′, q: b = b′,
-    (a difference b) = (a′ difference b′)]
-  ≔ ((_ difference b) leibnitz p) transit ((a′ difference) leibnitz q)
-
 ## (a + b) + (c + d) regroupeth as (a + c) + (b + d).
 let trade: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ (
@@ -309,7 +294,8 @@ let trade: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b 
 ## (a + b) + (c + d) regroupeth as (a + d) + (b + c).
 let trade_outer
   : [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + d) + (b + c))]
-  ≔ (reflect lemma_ℕ_+_both (c lemma_ℕ_+_commute d)) transit (a trade b d c)
+  ≔ ((_ + _) leibnitz_both reflect (c lemma_ℕ_+_commute d)) transit
+    (a trade b d c)
 
 ## adding the same natural to both sides keepeth a difference.
 let difference_cancel
@@ -334,7 +320,7 @@ let lemma_·_nonnegative
         (((_ difference ((b′ next) · c)) leibnitz (c lemma_ℕ_zero_·)) symmetry),
     b′ next, a′ next ^
       (a′ lemma_·_nonnegative b′ c) transit
-        (((a′ next_· c) difference_both (b′ next_· c)) transit
+        ((difference leibnitz_both (a′ next_· c) (b′ next_· c)) transit
           ((a′ · c) difference_cancel (b′ · c) c) $ symmetry)
   }
 
@@ -352,8 +338,8 @@ let lemma_·_negative
         symmetry,
     b′ next, a′ next ^
       (a′ lemma_·_negative b′ c) transit
-        (((b′ next_· (c next)) difference_both (a′ next_· (c next))) transit
-          ((b′ · (c next)) difference_cancel (a′ · (c next)) (c next))
+        ((difference leibnitz_both (b′ next_· (c next)) (a′ next_· (c next)))
+          transit ((b′ · (c next)) difference_cancel (a′ · (c next)) (c next))
           $ symmetry)
   }
 
@@ -374,89 +360,91 @@ let lemma_·_differences
       a lemma_·_differences b c′ d′,
       (((a · c′) + (b · d′)) difference_cancel ((a · d′) + (b · c′)) (a + b))
         symmetry,
-      (((a · c′) trade a (b · d′) b) difference_both
+      (difference leibnitz_both ((a · c′) trade a (b · d′) b)
         ((a · d′) trade a (b · c′) b)) symmetry
     }
   }
 
 let lemma_·_·_differences
-  : [a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ, a₃: ℕ, b₃: ℕ,
-    ((a₁ difference b₁) · ((a₂ difference b₂) · (a₃ difference b₃))) =
-      (((a₁ difference b₁) · (a₂ difference b₂)) · (a₃ difference b₃))]
+  : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
+    ((a₀ difference b₀) · ((a₁ difference b₁) · (a₂ difference b₂))) =
+      (((a₀ difference b₀) · (a₁ difference b₁)) · (a₂ difference b₂))]
   ≔ (
     let nonnegative_part
-      : [((a₁ · ((a₂ · a₃) + (b₂ · b₃))) + (b₁ · ((a₂ · b₃) + (b₂ · a₃)))) =
-          ((((a₁ · a₂) + (b₁ · b₂)) · a₃) + (((a₁ · b₂) + (b₁ · a₂)) · b₃))]
+      : [((a₀ · ((a₁ · a₂) + (b₁ · b₂))) + (b₀ · ((a₁ · b₂) + (b₁ · a₂)))) =
+          ((((a₀ · a₁) + (b₀ · b₁)) · a₂) + (((a₀ · b₁) + (b₀ · a₁)) · b₂))]
       ≔ >{transit,
-        (a₁ lemma_ℕ_·_+ (a₂ · a₃) (b₂ · b₃)) lemma_ℕ_+_both
-          (b₁ lemma_ℕ_·_+ (a₂ · b₃) (b₂ · a₃)),
-        ((a₁ lemma_ℕ_·_· a₂ a₃) lemma_ℕ_+_both (a₁ lemma_ℕ_·_· b₂ b₃))
-          lemma_ℕ_+_both
-          ((b₁ lemma_ℕ_·_· a₂ b₃) lemma_ℕ_+_both (b₁ lemma_ℕ_·_· b₂ a₃)),
-        ((a₁ · a₂) · a₃) trade_outer ((a₁ · b₂) · b₃) ((b₁ · a₂) · b₃)
-          ((b₁ · b₂) · a₃),
-        ((a₁ · a₂) lemma_ℕ_+_· (b₁ · b₂) a₃) lemma_ℕ_+_both
-          ((a₁ · b₂) lemma_ℕ_+_· (b₁ · a₂) b₃) $ symmetry
+        (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂))
+          (b₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂)),
+        (_ + _) leibnitz_both
+          ((_ + _) leibnitz_both (a₀ lemma_ℕ_·_· a₁ a₂) (a₀ lemma_ℕ_·_· b₁ b₂))
+          ((_ + _) leibnitz_both (b₀ lemma_ℕ_·_· a₁ b₂) (b₀ lemma_ℕ_·_· b₁ a₂)),
+        ((a₀ · a₁) · a₂) trade_outer ((a₀ · b₁) · b₂) ((b₀ · a₁) · b₂)
+          ((b₀ · b₁) · a₂),
+        (_ + _) leibnitz_both ((a₀ · a₁) lemma_ℕ_+_· (b₀ · b₁) a₂)
+          ((a₀ · b₁) lemma_ℕ_+_· (b₀ · a₁) b₂) $ symmetry
       }
     let negative_part
-      : [((a₁ · ((a₂ · b₃) + (b₂ · a₃))) + (b₁ · ((a₂ · a₃) + (b₂ · b₃)))) =
-          ((((a₁ · a₂) + (b₁ · b₂)) · b₃) + (((a₁ · b₂) + (b₁ · a₂)) · a₃))]
+      : [((a₀ · ((a₁ · b₂) + (b₁ · a₂))) + (b₀ · ((a₁ · a₂) + (b₁ · b₂)))) =
+          ((((a₀ · a₁) + (b₀ · b₁)) · b₂) + (((a₀ · b₁) + (b₀ · a₁)) · a₂))]
       ≔ >{transit,
-        (a₁ lemma_ℕ_·_+ (a₂ · b₃) (b₂ · a₃)) lemma_ℕ_+_both
-          (b₁ lemma_ℕ_·_+ (a₂ · a₃) (b₂ · b₃)),
-        ((a₁ lemma_ℕ_·_· a₂ b₃) lemma_ℕ_+_both (a₁ lemma_ℕ_·_· b₂ a₃))
-          lemma_ℕ_+_both
-          ((b₁ lemma_ℕ_·_· a₂ a₃) lemma_ℕ_+_both (b₁ lemma_ℕ_·_· b₂ b₃)),
-        ((a₁ · a₂) · b₃) trade_outer ((a₁ · b₂) · a₃) ((b₁ · a₂) · a₃)
-          ((b₁ · b₂) · b₃),
-        ((a₁ · a₂) lemma_ℕ_+_· (b₁ · b₂) b₃) lemma_ℕ_+_both
-          ((a₁ · b₂) lemma_ℕ_+_· (b₁ · a₂) a₃) $ symmetry
+        (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂))
+          (b₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂)),
+        (_ + _) leibnitz_both
+          ((_ + _) leibnitz_both (a₀ lemma_ℕ_·_· a₁ b₂) (a₀ lemma_ℕ_·_· b₁ a₂))
+          ((_ + _) leibnitz_both (b₀ lemma_ℕ_·_· a₁ a₂) (b₀ lemma_ℕ_·_· b₁ b₂)),
+        ((a₀ · a₁) · b₂) trade_outer ((a₀ · b₁) · a₂) ((b₀ · a₁) · a₂)
+          ((b₀ · b₁) · b₂),
+        (_ + _) leibnitz_both ((a₀ · a₁) lemma_ℕ_+_· (b₀ · b₁) b₂)
+          ((a₀ · b₁) lemma_ℕ_+_· (b₀ · a₁) a₂) $ symmetry
       }
     yield >{transit,
-      ((a₁ difference b₁) · _) leibnitz (a₂ lemma_·_differences b₂ a₃ b₃),
-      a₁ lemma_·_differences b₁ ((a₂ · a₃) + (b₂ · b₃)) ((a₂ · b₃) + (b₂ · a₃)),
-      nonnegative_part difference_both negative_part,
-      ((a₁ · a₂) + (b₁ · b₂)) lemma_·_differences ((a₁ · b₂) + (b₁ · a₂)) a₃ b₃
+      ((a₀ difference b₀) · _) leibnitz (a₁ lemma_·_differences b₁ a₂ b₂),
+      a₀ lemma_·_differences b₀ ((a₁ · a₂) + (b₁ · b₂)) ((a₁ · b₂) + (b₁ · a₂)),
+      difference leibnitz_both nonnegative_part negative_part,
+      ((a₀ · a₁) + (b₀ · b₁)) lemma_·_differences ((a₀ · b₁) + (b₀ · a₁)) a₂ b₂
         $ symmetry,
-      (_ · (a₃ difference b₃)) leibnitz (a₁ lemma_·_differences b₁ a₂ b₂)
+      (_ · (a₂ difference b₂)) leibnitz (a₀ lemma_·_differences b₀ a₁ b₁)
         $ symmetry
     }
   )
 
 let lemma_·_+_differences
-  : [a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ, a₃: ℕ, b₃: ℕ,
-    ((a₁ difference b₁) · ((a₂ difference b₂) + (a₃ difference b₃))) =
-      (((a₁ difference b₁) · (a₂ difference b₂)) +
-        ((a₁ difference b₁) · (a₃ difference b₃)))]
+  : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
+    ((a₀ difference b₀) · ((a₁ difference b₁) + (a₂ difference b₂))) =
+      (((a₀ difference b₀) · (a₁ difference b₁)) +
+        ((a₀ difference b₀) · (a₂ difference b₂)))]
   ≔ >{transit,
-    ((a₁ difference b₁) · _) leibnitz (a₂ lemma_+_differences b₂ a₃ b₃),
-    a₁ lemma_·_differences b₁ (a₂ + a₃) (b₂ + b₃),
-    (((a₁ lemma_ℕ_·_+ a₂ a₃) lemma_ℕ_+_both (b₁ lemma_ℕ_·_+ b₂ b₃)) transit
-      ((a₁ · a₂) trade (a₁ · a₃) (b₁ · b₂) (b₁ · b₃))) difference_both
-      (((a₁ lemma_ℕ_·_+ b₂ b₃) lemma_ℕ_+_both (b₁ lemma_ℕ_·_+ a₂ a₃)) transit
-        ((a₁ · b₂) trade (a₁ · b₃) (b₁ · a₂) (b₁ · a₃))),
-    ((a₁ · a₂) + (b₁ · b₂)) lemma_+_differences ((a₁ · b₂) + (b₁ · a₂))
-      ((a₁ · a₃) + (b₁ · b₃)) ((a₁ · b₃) + (b₁ · a₃)) $ symmetry,
-    (a₁ lemma_·_differences b₁ a₂ b₂) lemma_+_both
-      (a₁ lemma_·_differences b₁ a₃ b₃) $ symmetry
+    ((a₀ difference b₀) · _) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂),
+    a₀ lemma_·_differences b₀ (a₁ + a₂) (b₁ + b₂),
+    difference leibnitz_both
+      (((_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ a₁ a₂) (b₀ lemma_ℕ_·_+ b₁ b₂))
+        transit ((a₀ · a₁) trade (a₀ · a₂) (b₀ · b₁) (b₀ · b₂)))
+      (((_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ b₁ b₂) (b₀ lemma_ℕ_·_+ a₁ a₂))
+        transit ((a₀ · b₁) trade (a₀ · b₂) (b₀ · a₁) (b₀ · a₂))),
+    ((a₀ · a₁) + (b₀ · b₁)) lemma_+_differences ((a₀ · b₁) + (b₀ · a₁))
+      ((a₀ · a₂) + (b₀ · b₂)) ((a₀ · b₂) + (b₀ · a₂)) $ symmetry,
+    (_ + _) leibnitz_both (a₀ lemma_·_differences b₀ a₁ b₁)
+      (a₀ lemma_·_differences b₀ a₂ b₂) $ symmetry
   }
 
 let lemma_+_·_differences
-  : [a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ, a₃: ℕ, b₃: ℕ,
-    (((a₁ difference b₁) + (a₂ difference b₂)) · (a₃ difference b₃)) =
-      (((a₁ difference b₁) · (a₃ difference b₃)) +
-        ((a₂ difference b₂) · (a₃ difference b₃)))]
+  : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
+    (((a₀ difference b₀) + (a₁ difference b₁)) · (a₂ difference b₂)) =
+      (((a₀ difference b₀) · (a₂ difference b₂)) +
+        ((a₁ difference b₁) · (a₂ difference b₂)))]
   ≔ >{transit,
-    (_ · (a₃ difference b₃)) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂),
-    (a₁ + a₂) lemma_·_differences (b₁ + b₂) a₃ b₃,
-    (((a₁ lemma_ℕ_+_· a₂ a₃) lemma_ℕ_+_both (b₁ lemma_ℕ_+_· b₂ b₃)) transit
-      ((a₁ · a₃) trade (a₂ · a₃) (b₁ · b₃) (b₂ · b₃))) difference_both
-      (((a₁ lemma_ℕ_+_· a₂ b₃) lemma_ℕ_+_both (b₁ lemma_ℕ_+_· b₂ a₃)) transit
-        ((a₁ · b₃) trade (a₂ · b₃) (b₁ · a₃) (b₂ · a₃))),
-    ((a₁ · a₃) + (b₁ · b₃)) lemma_+_differences ((a₁ · b₃) + (b₁ · a₃))
-      ((a₂ · a₃) + (b₂ · b₃)) ((a₂ · b₃) + (b₂ · a₃)) $ symmetry,
-    (a₁ lemma_·_differences b₁ a₃ b₃) lemma_+_both
-      (a₂ lemma_·_differences b₂ a₃ b₃) $ symmetry
+    (_ · (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁),
+    (a₀ + a₁) lemma_·_differences (b₀ + b₁) a₂ b₂,
+    difference leibnitz_both
+      (((_ + _) leibnitz_both (a₀ lemma_ℕ_+_· a₁ a₂) (b₀ lemma_ℕ_+_· b₁ b₂))
+        transit ((a₀ · a₂) trade (a₁ · a₂) (b₀ · b₂) (b₁ · b₂)))
+      (((_ + _) leibnitz_both (a₀ lemma_ℕ_+_· a₁ b₂) (b₀ lemma_ℕ_+_· b₁ a₂))
+        transit ((a₀ · b₂) trade (a₁ · b₂) (b₀ · a₂) (b₁ · a₂))),
+    ((a₀ · a₂) + (b₀ · b₂)) lemma_+_differences ((a₀ · b₂) + (b₀ · a₂))
+      ((a₁ · a₂) + (b₁ · b₂)) ((a₁ · b₂) + (b₁ · a₂)) $ symmetry,
+    (_ + _) leibnitz_both (a₀ lemma_·_differences b₀ a₂ b₂)
+      (a₁ lemma_·_differences b₁ a₂ b₂) $ symmetry
   }
 
 ## each integer is the difference of its parts: `m nonnegative` is

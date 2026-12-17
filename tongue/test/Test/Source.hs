@@ -299,11 +299,11 @@ rejectionTests =
     rejectContaining "a let whose type is undetermined is rejected" "write the polymorphic parameters" (compile "let unknown ≔ {x ^ x}"),
     rejectContaining "an inferred slot type without a use is rejected" "write the polymorphic parameters" (compile "let identity: [x:] ≔ x"),
     -- `?f x` is pruned to `?f`, so the type function is solved.
-    expectEq "a hole drops a local that its solution cannot see" (Right "[@α: * @0, @β: [* @0, * @0], α β, α β]") $
+    expectEq "a hole drops a local that its solution cannot see" (Right "[@α: * @u, @β: [* @u, * @v], α β, α β]") $
       compile "let lift:[@a:*, @f:[*, *], x: a f, a f] ≔ x let twice:[@a:*, @f:[*, *], x: a f, a f] ≔ (x lift) lift" >>= (`typeOfName` "twice"),
-    -- a shown signature writeth each universe at the least level its
-    -- constraints allow; a type that storeth a universe lieth one above it.
-    expectEq "a signature showeth each universe at its least level" (Right ["* @1", "[* @0, * @0, * @0]", "* @1", "[* @0, * @1]"]) $
+    -- a shown signature nameth each free level, skipping `u`, which nameth a
+    -- value here; a type that storeth a universe lieth one above it.
+    expectEq "a signature nameth each free universe level" (Right ["* @(v + 1)", "[* @v, * @w, * @v]", "* @(v + 1)", "[* @v, * @(w + 1)]"]) $
       compile "let u: * ≔ * let pair: [*, *, *] ≔ {a, b ^ a} type wrap: [*] { wrap_of: [α: *, wrap] } let higher: [*, *] ≔ {_ ^ [α: *, α]}"
         >>= \program -> traverse (typeOfName program) ["u", "pair", "wrap", "higher"],
     accepts "reflect proveth an equation that holdeth by computation" $
@@ -425,9 +425,9 @@ rejectionTests =
     expectEq "a sorry recordeth its goal and named context" (Right [("α", [("α", "*"), ("b", "α box"), ("a", "α")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[α:*, *] {boxed:[α, α box]} let unbox:[@α:*, b:α box, α] ≔ match b { a boxed ^ sorry }",
-    expectEq "matching a proof rewriteth its index" (Right "[@α: * @0, @a: α, @b: α, a is~= b, b is~= a]") $
+    expectEq "matching a proof rewriteth its index" (Right "[@α: * @u, @a: α, @b: α, a is~= b, b is~= a]") $
       compile ("let symmetry: [@α: *, @x: α, @y: α, p: x = y, y = x] ≔ match p { reflect ^ reflect }") >>= (`typeOfName` "symmetry"),
-    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@α: * @0, @a: α, @b: α, a is~= b, b is~= a]") $
+    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@α: * @u, @a: α, @b: α, a is~= b, b is~= a]") $
       compile ("let symmetry: [@α: *, @x: α, @y: α, reflect: x = y, y = x] ≔ reflect") >>= (`typeOfName` "symmetry")
   ]
 
@@ -456,10 +456,15 @@ writtenLevelTests =
     expectEq "a written level is a parameter that inference keepeth" (Right [(2, Pi Explicit (Sort (LParam 0)) (Sort (LMax (LParam 0) (LParam 1)))), (1, Sort (LSucc (LParam 0)))]) do
       program <- compile (raise ++ " let raised ≔ raise let types ≔ [* @u, * @u]")
       pure [(inferredUniverses result, inferredType result) | name <- ["raised", "types"], (symbol, result) <- sourceDefinitions program, symbolName symbol == name],
-    -- an inferred level over written ones is their least combination.
-    expectEq "a signature nameth its written levels" (Right ["[* @u, * @(u ⊔ v)]", "* @((u + 1) ⊔ (v + 1))", "[@α: * @u, @β: * @0, α, β, α]"]) do
+    -- a free inferred level taketh a name after the written ones.
+    expectEq "a signature nameth its written levels" (Right ["[* @u, * @(u ⊔ v)]", "* @((u + 1) ⊔ (v + 1))", "[@α: * @u, @β: * @v, α, β, α]"]) do
       program <- compile (raise ++ " let above: * @((u ⊔ v) + 1) ≔ [* @u, * @v] let first: [@α: * @u, @β: *, α, β, α] ≔ {a, _ ^ a}")
       traverse (typeOfName program) ["raise", "above", "first"],
+    -- a level that others bound below is their least combination; one that a
+    -- written level boundeth above cannot be named and taketh its least value.
+    expectEq "a bounded inferred level showeth its least value" (Right ["[α: * @u, [α, α, * @v], * @(u ⊔ v)]", "[* @w, * @0, * @w]"]) do
+      program <- compile "type related: [α: *, relation: [α, α, *], *] { make: [a: α, b: α, a relation b, α related relation] } type box: [α: * @w, β: *, * @w] { put: [α, β, α box β] }"
+      traverse (typeOfName program) ["related", "box"],
     accepts "a raise putteth a type in a higher universe" (compile (raise ++ " type unit: * { only: unit } let raised: * @1 ≔ unit raise let small: * @0 ≔ unit")),
     rejectContaining "a written level holdeth for every level" "needeth u = v" (compile "let same: [α: * @u, * @v] ≔ α"),
     rejectContaining "a field cannot pin a written level" "needeth u ≤ 0" (compile "type small: [α: * @u, * @0] { make: [α, α small] }"),
