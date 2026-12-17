@@ -112,6 +112,7 @@ of that file or of `often.tung`, which re-publisheth most of them.
 | `≃`                    | compiler                                        | `α ≃ β` is an equivalence between two types.                                                              |
 | `≍`                    | `class/hath_equal.tung`                         | boolean equality.                                                                                         |
 | `≠`                    | `is.tung`                                       | `a ≠ b` holdeth when `a = b` cannot.                                                                      |
+| `≡`                    | `type/path.tung`                                | `a ≡ b` is the type of paths from `a` to `b` along their type standing still.                             |
 | `≤`                    | `class/order/hath_at_most.tung`                 | boolean at most.                                                                                          |
 | `≭`                    | `class/hath_equal.tung`                         | boolean inequality.                                                                                       |
 | `⊤`                    | `class/order/semilattice_lower_bounded.tung`    | the greatest value.                                                                                       |

@@ -8,25 +8,21 @@ bring type/path.tung
 show type quotient: [α: *, relation: [α, α, *], *] {
   inside: [α, α quotient relation],
   relate: [a: α, b: α, a relation b,
-    (α quotient relation) path_constant (a inside) (b inside)],
-  squash: [a: α quotient relation, b: α quotient relation,
-    p: (α quotient relation) path_constant a b,
-    q: (α quotient relation) path_constant a b,
-    ((α quotient relation) path_constant a b) path_constant p q]
+    (a inside) ≡ @(α quotient relation) (b inside)],
+  squash: [a: α quotient relation, b: α quotient relation, p: a ≡ b, q: a ≡ b,
+    p ≡ q]
 }
 
 ## a type is a set when any two paths between two of its values are joined
 ## by a square.
-show let set: [α: *, *]
-  ≔ [a: α, b: α, p: α path_constant a b, q: α path_constant a b,
-    (α path_constant a b) path_constant p q]
+show let set: [α: *, *] ≔ [a: α, b: α, p: a ≡ b, q: a ≡ b, p ≡ q]
 
 ## a quotient is left for a set by a function that sendeth related values to
 ## joined ones.
 show let out
   : [@α: *, @relation: [α, α, *], @β: *, β_set: β set, f: [α, β],
-    respect: [a: α, b: α, a relation b, β path_constant (a f) (b f)],
-    t: α quotient relation, β]
+    respect: [a: α, b: α, a relation b, (a f) ≡ (b f)], t: α quotient relation,
+    β]
   ≔ {_: α quotient relation ^ β} unbuild quotient f respect {
     _, a, _, b, _, p, _, q ^ a β_set b p q
   } t
@@ -44,7 +40,7 @@ show let map
 show let relate_=
   : [@α: *, @relation: [α, α, *], a: α, b: α, r: a relation b,
     (a inside) = @(α quotient relation) (b inside)]
-  ≔ (a relate b r) path_to_=
+  ≔ (a relate b r) ≡_to_=
 
 ## functions into a set form a set.
 show let function_set: [@α: *, @β: *, β_set: β set, [α, β] set] ≔ {
@@ -57,7 +53,7 @@ show let function_set: [@α: *, @β: *, β_set: β set, [α, β] set] ≔ {
 ## holdeth of every value brought inside.
 show let induction
   : [@α: *, @relation: [α, α, *], @P: [α quotient relation, *],
-    P_prop: [q: α quotient relation, x: q P, y: q P, (q P) path_constant x y],
+    P_prop: [q: α quotient relation, x: q P, y: q P, x ≡ y],
     f: [a: α, (a inside) P], q: α quotient relation, q P]
   ≔ match q {
     a inside         ^ a f,
@@ -95,8 +91,8 @@ show let induction₂
   : [@α: *, @relation: [α, α, *],
     @P: [α quotient relation, α quotient relation, *],
     P_prop: [s: α quotient relation, t: α quotient relation, x: s P t, y: s P t,
-      (s P t) path_constant x y], f: [a: α, b: α, (a inside) P (b inside)],
-    s: α quotient relation, t: α quotient relation, s P t]
+      x ≡ y], f: [a: α, b: α, (a inside) P (b inside)], s: α quotient relation,
+    t: α quotient relation, s P t]
   ≔ {q ^ q P_prop t} induction {a ^ {v ^ (a inside) P_prop v} induction (a f) t}
   s
 
@@ -105,8 +101,7 @@ show let induction₃
   : [@α: *, @relation: [α, α, *],
     @P: [α quotient relation, α quotient relation, α quotient relation, *],
     P_prop: [s: α quotient relation, t: α quotient relation,
-      u: α quotient relation, x: s P t u, y: s P t u,
-      (s P t u) path_constant x y],
+      u: α quotient relation, x: s P t u, y: s P t u, x ≡ y],
     f: [a: α, b: α, c: α, (a inside) P (b inside) (c inside)],
     s: α quotient relation, t: α quotient relation, u: α quotient relation,
     s P t u]
@@ -119,8 +114,8 @@ show let induction₃
 show let induction_path
   : [@α: *, @relation: [α, α, *], @β: *, β_set: β set,
     f: [α quotient relation, β], g: [α quotient relation, β],
-    e: [a: α, β path_constant ((a inside) f) ((a inside) g)],
-    q: α quotient relation, β path_constant (q f) (q g)]
+    e: [a: α, ((a inside) f) ≡ ((a inside) g)], q: α quotient relation,
+    (q f) ≡ (q g)]
   ≔ {t, x, y ^ (t f) β_set (t g) x y} induction e q
 
 ## `induction_path` in two values of a quotient.
@@ -128,10 +123,8 @@ show let induction_path₂
   : [@α: *, @relation: [α, α, *], @β: *, β_set: β set,
     f: [α quotient relation, α quotient relation, β],
     g: [α quotient relation, α quotient relation, β],
-    e: [a: α, b: α,
-      β path_constant ((a inside) f (b inside)) ((a inside) g (b inside))],
-    s: α quotient relation, t: α quotient relation,
-    β path_constant (s f t) (s g t)]
+    e: [a: α, b: α, ((a inside) f (b inside)) ≡ ((a inside) g (b inside))],
+    s: α quotient relation, t: α quotient relation, (s f t) ≡ (s g t)]
   ≔ β_set induction_path {u ^ u f t} {u ^ u g t} {
     a ^ β_set induction_path {u ^ (a inside) f u} {u ^ (a inside) g u} (a e) t
   } s
@@ -142,10 +135,9 @@ show let induction_path₃
     f: [α quotient relation, α quotient relation, α quotient relation, β],
     g: [α quotient relation, α quotient relation, α quotient relation, β],
     e: [a: α, b: α, c: α,
-      β path_constant ((a inside) f (b inside) (c inside))
+      ((a inside) f (b inside) (c inside)) ≡
         ((a inside) g (b inside) (c inside))], s: α quotient relation,
-    t: α quotient relation, u: α quotient relation,
-    β path_constant (s f t u) (s g t u)]
+    t: α quotient relation, u: α quotient relation, (s f t u) ≡ (s g t u)]
   ≔ β_set induction_path {v ^ v f t u} {v ^ v g t u} {
     a ^
       β_set induction_path₂ {v, w ^ (a inside) f v w} {v, w ^ (a inside) g v w}
@@ -175,11 +167,9 @@ show let map₂
 show let out₂
   : [@α: *, @relation: [α, α, *], @β: *, @relation′: [β, β, *], @γ: *,
     γ_set: γ set, f: [α, β, γ],
-    former: [a: α, a′: α, b: β, a relation a′,
-      γ path_constant (a f b) (a′ f b)],
-    latter: [a: α, b: β, b′: β, b relation′ b′,
-      γ path_constant (a f b) (a f b′)], s: α quotient relation,
-    t: β quotient relation′, γ]
+    former: [a: α, a′: α, b: β, a relation a′, (a f b) ≡ (a′ f b)],
+    latter: [a: α, b: β, b′: β, b relation′ b′, (a f b) ≡ (a f b′)],
+    s: α quotient relation, t: β quotient relation′, γ]
   ≔ t
     ((γ_set function_set) out {a ^ γ_set out (a f) (a latter)} {
       a, a′, r ^ {

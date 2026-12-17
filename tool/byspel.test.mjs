@@ -47,6 +47,7 @@ south:0 points from 1 game
 east:1 points from 1 game
 west:1 points from 2 games
 `,
+  walkthrough: "hello, tung\n120\n6\nnay\ntoo old\n12\n7\n",
 };
 
 // a run that outlasteth its limit is stopped, and its test faileth.

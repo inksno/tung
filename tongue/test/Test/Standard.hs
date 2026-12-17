@@ -462,9 +462,9 @@ quotientCases library =
       compile "let first: [s: ℕ set, ℕ quotient {_, _ ^ 𝟙}, ℕ] ≔ {s, t ^ s out {a ^ a} {a, _, _ ^ {_ ^ a}} t}",
     normalisesAll "a binary map of quotients computeth on inside" (compile "let three: ℕ quotient {_, _ ^ 𝟙} ≔ 3 inside let four: ℕ quotient {_, _ ^ 𝟙} ≔ 4 inside let seven: ℕ quotient {_, _ ^ 𝟙} ≔ {a: ℕ, b: ℕ ^ a + b} map₂ {_, _, _, _ ^ only} {_, _, _, _ ^ only} three four let sum: ℕ quotient {_, _ ^ 𝟙} ≔ 7 inside") [("seven", "sum")],
     accepts "quotient induction joineth every value from the values brought inside" $
-      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, (ℕ quotient {_, _ ^ 𝟙}) path_constant s (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ a relate 0 only} s",
+      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, s ≡ (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ a relate 0 only} s",
     rejectContaining "quotient induction needeth a path at every value brought inside" "cannot unify" $
-      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, (ℕ quotient {_, _ ^ 𝟙}) path_constant s (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ constant} s"
+      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}, s ≡ (0 inside)] ≔ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ constant} s"
   ]
   where
     compile source = compileWith library "quotient_test.tung" ("bring often.tung bring type/one.tung bring type/path.tung bring type/quotient.tung " ++ source)

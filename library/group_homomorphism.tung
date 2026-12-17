@@ -152,7 +152,7 @@ show let coset
 show let induced
   : [@α: *, @: α group_·, @β: *, @: β group_·, β_set: β set, f: [α, β],
     hom: f homomorphic, α quotient (f coset), β]
-  ≔ β_set quotient~out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_path}
+  ≔ β_set quotient~out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_≡}
 
 show let induced_injective
   : [@α: *, @: α group_·, @β: *, @: β group_·, β_set: β set, f: [α, β],

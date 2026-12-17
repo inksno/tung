@@ -15,14 +15,14 @@
 
 ## equality
 
-|                         | tung                                                                  | lean 4                               | rocq                               | agda `--cubical`                   | arend                     |
-| ----------------------- | --------------------------------------------------------------------- | ------------------------------------ | ---------------------------------- | ---------------------------------- | ------------------------- |
-| equality                | inductive `=` without axiom K, and paths; each turneth into the other | inductive `Eq`; its proofs are equal | inductive `eq`; axiom K unprovable | `≡` is a path                      | `=` is a path             |
-| interval                | cartesian, with diagonals                                             | -                                    | -                                  | de morgan                          | `I`, with `coe` and `iso` |
-| function extensionality | theorem                                                               | theorem, from quotients              | axiom                              | theorem                            | theorem                   |
-| univalence              | theorem                                                               | refuted by proof irrelevance         | axiom, in the hott library         | theorem                            | theorem, from `iso`       |
-| quotients               | higher inductive                                                      | primitive `Quot`                     | setoids                            | higher inductive                   | higher inductive          |
-| higher inductive types  | path constructors of any dimension, in indexed and mutual families    | -                                    | -                                  | path constructors of any dimension | by interval constructors  |
+|                         | tung                                                                      | lean 4                               | rocq                               | agda `--cubical`                   | arend                     |
+| ----------------------- | ------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------- | ---------------------------------- | ------------------------- |
+| equality                | inductive `=` without axiom K, and paths `≡`; each turneth into the other | inductive `Eq`; its proofs are equal | inductive `eq`; axiom K unprovable | `≡` is a path                      | `=` is a path             |
+| interval                | cartesian, with diagonals                                                 | -                                    | -                                  | de morgan                          | `I`, with `coe` and `iso` |
+| function extensionality | theorem                                                                   | theorem, from quotients              | axiom                              | theorem                            | theorem                   |
+| univalence              | theorem                                                                   | refuted by proof irrelevance         | axiom, in the hott library         | theorem                            | theorem, from `iso`       |
+| quotients               | higher inductive                                                          | primitive `Quot`                     | setoids                            | higher inductive                   | higher inductive          |
+| higher inductive types  | path constructors of any dimension, in indexed and mutual families        | -                                    | -                                  | path constructors of any dimension | by interval constructors  |
 
 ## programs and proofs
 

@@ -43,20 +43,18 @@ show let inspect
 
 ## an equality is a path: matching on `reflect` leaveth the path that
 ## standeth still.
-show let =_to_path: [@α: *, @a: α, @b: α, reflect: a = b, α path_constant a b]
-  ≔ a path~constant
+show let =_to_≡: [@α: *, @a: α, @b: α, reflect: a = b, a ≡ b] ≔ a path~constant
 
 ## a path is an equality: `reflect` is coerced along the path.
-show let path_to_=: [@α: *, @a: α, @b: α, p: α path_constant a b, a = b] ≔ {
-  i ^ a = (i p)
-} coerce 0 1 reflect
+show let path_to_=: [@α: *, @a: α, @b: α, p: a ≡ b, a = b] ≔ {i ^ a = (i p)}
+  coerce 0 1 reflect
 
 ## an equality made a path and back is itself. on `reflect` the coercion
 ## along the line that standeth still is `reflect` only up to the path that
 ## coerceth from each point to the end.
-show let =_to_path_to_=
+show let =_to_≡_to_=
   : [@α: *, @a: α, @b: α, reflect: a = b,
-    ((reflect =_to_path) path_to_=) = reflect]
+    ((reflect =_to_≡) path_to_=) = reflect]
   ≔ {k ^ {_ ^ a = a} coerce k 1 reflect} path_to_=
 
 ## function extensionality: a function that agreeth with another at every
@@ -68,7 +66,7 @@ show let =_to_path_to_=
 show let extend
   : [@α: *, @β: [α, *], @f: [a: α, a β], @g: [a: α, a β],
     h: [a: α, (a f) = (a g)], f = g]
-  ≔ ({a ^ (a h) =_to_path} path~extend) path_to_=
+  ≔ ({a ^ (a h) =_to_≡} path~extend) path_to_=
 
 ## function extensionality for implicit inputs, as `extend` is for explicit
 ## ones. the equation nameth its type, since a function with an implicit
@@ -76,4 +74,4 @@ show let extend
 show let extend_implicit
   : [@α: *, @β: [α, *], @f: [@a: α, a β], @g: [@a: α, a β],
     h: [@a: α, (f @a) = (g @a)], f = @[@a: α, a β] g]
-  ≔ ({@a ^ (h @a) =_to_path} path~extend_implicit) path_to_=
+  ≔ ({@a ^ (h @a) =_to_≡} path~extend_implicit) path_to_=

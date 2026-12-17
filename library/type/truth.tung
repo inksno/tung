@@ -12,7 +12,7 @@ bring type/two.tung
 # relation that respecteth a quotient's relation may leave the quotient for
 # it.
 ## a type is a proposition when any two of its values are joined by a path.
-show let proposition: [α: *, *] ≔ [a: α, b: α, α path_constant a b]
+show let proposition: [α: *, *] ≔ [a: α, b: α, a ≡ b]
 
 ## a proposition is a set: the paths that it giveth from `a` to each point
 ## of two paths move both to a square.
@@ -42,37 +42,35 @@ show let function_proposition
 show let =_proposition: [@α: *, α_set: α set, @a: α, @b: α, (a = b) proposition]
   ≔ {
     e, e′ ^
-      ((((e =_to_path_to_=) =_to_path) path~symmetry) path~transit
-        (path_to_= path~leibnitz (a α_set b (e =_to_path) (e′ =_to_path))))
-        path~transit ((e′ =_to_path_to_=) =_to_path)
+      ((((e =_to_≡_to_=) =_to_≡) path~symmetry) path~transit
+        (≡_to_= path~leibnitz (a α_set b (e =_to_≡) (e′ =_to_≡)))) path~transit
+        ((e′ =_to_≡_to_=) =_to_≡)
   }
 
 ## the path that a lawful `≍` giveth between values it findeth equal.
 let lemma_collapse_held
-  : [@α: *, @: α ≍_to_=, a: α, b: α, (a ≍ b) holdeth, α path_constant a b]
-  ≔ {held ^ (a ≍_= b ((a ≍ b) holdeth_to held)) =_to_path}
+  : [@α: *, @: α ≍_to_=, a: α, b: α, (a ≍ b) holdeth, a ≡ b]
+  ≔ {held ^ (a ≍_= b ((a ≍ b) holdeth_to held)) =_to_≡}
 
 ## `≍` findeth the ends of a path equal.
 let lemma_collapse_holdeth
-  : [@α: *, @: α ≍_to_=, a: α, b: α, α path_constant a b, (a ≍ b) holdeth]
+  : [@α: *, @: α ≍_to_=, a: α, b: α, a ≡ b, (a ≍ b) holdeth]
   ≔ {
     p ^ {i ^ (a ≍ (i p)) holdeth} transport ((a ≍ a) holdeth_from (a ≍_reflect))
   }
 
 ## a path made again from `≍` alone, so that it is the same for every path
 ## between the two values, as `lemma_collapse_constant` showeth.
-let lemma_collapse
-  : [@α: *, @: α ≍_to_=, a: α, b: α, α path_constant a b, α path_constant a b]
-  ≔ {p ^ a lemma_collapse_held b (a lemma_collapse_holdeth b p)}
+let lemma_collapse: [@α: *, @: α ≍_to_=, a: α, b: α, a ≡ b, a ≡ b] ≔ {
+  p ^ a lemma_collapse_held b (a lemma_collapse_holdeth b p)
+}
 
 let lemma_collapse_constant
-  : [@α: *, @: α ≍_to_=, a: α, b: α, p: α path_constant a b,
-    q: α path_constant a b,
-    (α path_constant a b) path_constant (a lemma_collapse b p)
-      (a lemma_collapse b q)]
+  : [@α: *, @: α ≍_to_=, a: α, b: α, p: a ≡ b, q: a ≡ b,
+    (a lemma_collapse b p) ≡ (a lemma_collapse b q)]
   ≔ (a lemma_collapse_held b) path~leibnitz
     (((a ≍ b) holdeth_unique (a lemma_collapse_holdeth b p)
-      (a lemma_collapse_holdeth b q)) =_to_path)
+      (a lemma_collapse_holdeth b q)) =_to_≡)
 
 ## a type whose `≍` agreeth with `=` is a set, as hedberg's theorem saith:
 ## every path is moved to the path made again from `≍`, which forgetteth it.
@@ -89,8 +87,7 @@ show let ≍_to_=_set: [@α: *, @: α ≍_to_=, α set] ≔ {
 ## path is the path of its equivalence, and equivalences into a proposition
 ## are joined, since their functions are.
 show let path_proposition
-  : [@α: *, @β: *, β_proposition: β proposition,
-    (* path_constant α β) proposition]
+  : [@α: *, @β: *, β_proposition: β proposition, (α ≡ β) proposition]
   ≔ {
     u, v ^
       (((u path_to_≃_to_path) path~symmetry) path~transit
@@ -119,8 +116,7 @@ show type truth: * {
 ## truth values that imply each other are joined, along the path of types
 ## that their implications make an equivalence of.
 show let extend
-  : [a: truth, b: truth, f: [a.proof, b.proof], g: [b.proof, a.proof],
-    truth path_constant a b]
+  : [a: truth, b: truth, f: [a.proof, b.proof], g: [b.proof, a.proof], a ≡ b]
   ≔ (
     let u
       ≔ (f invert_to_≃ g {c ^ ((c g) f) b.proof_proposition c} {
@@ -137,19 +133,17 @@ show let extend
   )
 
 ## the proof that `a.proof` is a proposition, carried along `u` to `i`.
-let lemma_carry
-  : [a: truth, @β: *, u: * path_constant a.proof β, i: 𝕀, (i u) proposition]
-  ≔ {l ^ (l u) proposition} coerce 0 i a.proof_proposition
+let lemma_carry: [a: truth, @β: *, u: a.proof ≡ β, i: 𝕀, (i u) proposition] ≔ {
+  l ^ (l u) proposition
+} coerce 0 i a.proof_proposition
 
 ## the square between two paths of truth values over a square `σ` between
 ## their types: the proofs that the types are propositions fill it, since
 ## being a proposition is a proposition. `σ` is an input, so that checking
 ## the sides never unfoldeth how it was made.
 let lemma_square
-  : [a: truth, b: truth, p: truth path_constant a b, q: truth path_constant a b,
-    σ: (* path_constant a.proof b.proof) path_constant {i ^ (i p).proof} {
-      i ^ (i q).proof
-    }, (truth path_constant a b) path_constant p q]
+  : [a: truth, b: truth, p: a ≡ b, q: a ≡ b,
+    σ: {i ^ (i p).proof} ≡ @(a.proof ≡ b.proof) {i ^ (i q).proof}, p ≡ q]
   ≔ {j ^ {i ^ (i (j σ)) make ({k ^ {
     i = 0 ^
       k ((a lemma_carry (j σ) 0) proposition_proposition a.proof_proposition),

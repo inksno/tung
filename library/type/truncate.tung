@@ -9,19 +9,18 @@ bring type/path.tung
 # a function out of it must therefore send joined values to joined values.
 show type truncate: [α: *, *] {
   inside: [α, α truncate],
-  squash: [a: α truncate, b: α truncate, (α truncate) path_constant a b]
+  squash: [a: α truncate, b: α truncate, a ≡ b]
 }
 
 ## a truncation is left for a type whose values are all joined by paths:
 ## `joined` taketh each `squash` to the path between the two values reached.
 show let out
-  : [@α: *, @β: *, joined: [a: β, b: β, β path_constant a b], f: [α, β],
-    t: α truncate, β]
+  : [@α: *, @β: *, joined: [a: β, b: β, a ≡ b], f: [α, β], t: α truncate, β]
   ≔ {_: α truncate ^ β} unbuild truncate f {_, a, _, b ^ a joined b} t
 
 ## any two values of a truncation are equal.
 show let squash_=: [@α: *, @a: α truncate, @b: α truncate, a = b]
-  ≔ (a squash b) path_to_=
+  ≔ (a squash b) ≡_to_=
 
 bizen: truncate functor {
   let map: [t:, f:] ≔ squash out {a ^ (a f) inside} t

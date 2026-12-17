@@ -22,7 +22,7 @@ show let ≃_reflect: [@β: *, β ≃ β] ≔ {a ^ a} equivalent {b ^ b} constan
 
 ## univalence: the path of types that is `α` glued along `e` at zero and
 ## `β` at one.
-show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, * path_constant α β] ≔ {i ^ {
+show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, α ≡ β] ≔ {i ^ {
   i = 0 ^ e,
   i = 1 ^ ≃_reflect
 } glue β}
@@ -31,23 +31,20 @@ show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, * path_constant α β] ≔ 
 ## that transport taketh in `β` only stand still up to a path, which moveth
 ## their first point to their last.
 show let ≃_to_path_transport
-  : [@α: *, @β: *, e: α ≃ β, a: α,
-    β path_constant ((e ≃_to_path) transport a) (a (e forth))]
+  : [@α: *, @β: *, e: α ≃ β, a: α, ((e ≃_to_path) transport a) ≡ (a (e forth))]
   ≔ {
     k ^ {_ ^ {}} compose k 1
       ({_ ^ {}} compose k 1 ({_ ^ β} coerce k 1 (a (e forth))))
   }
 
 let lemma_forth_to_path_former
-  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
-    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
-    s: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
-    q: [b: β, β path_constant b ((b h) f)],
-    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
-    t: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p], b: β, a: α,
-    p: β path_constant b (a f), i: 𝕀, j: 𝕀, k: 𝕀, α]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, b ≡ ((b g) f)],
+    d: [b: β, a: α, p: b ≡ (a f), (b g) ≡ a],
+    s: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b d a p)) f)} path (b c) p],
+    h: [β, α], q: [b: β, b ≡ ((b h) f)],
+    e: [b: β, a: α, p: b ≡ (a f), (b h) ≡ a],
+    t: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b e a p)) f)} path (b q) p],
+    b: β, a: α, p: b ≡ (a f), i: 𝕀, j: 𝕀, k: 𝕀, α]
   ≔ {l ^ {
     i = 0 ^ l (b d (j (b d (b h) (b q))) (j (b s (b h) (b q)))),
     i = 1 ^ l (b d a p),
@@ -56,15 +53,13 @@ let lemma_forth_to_path_former
   }} compose 0 k (b g)
 
 let lemma_forth_to_path_latter
-  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
-    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
-    s: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
-    q: [b: β, β path_constant b ((b h) f)],
-    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
-    t: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p], b: β, a: α,
-    p: β path_constant b (a f), i: 𝕀, j: 𝕀, m: 𝕀, β]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, b ≡ ((b g) f)],
+    d: [b: β, a: α, p: b ≡ (a f), (b g) ≡ a],
+    s: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b d a p)) f)} path (b c) p],
+    h: [β, α], q: [b: β, b ≡ ((b h) f)],
+    e: [b: β, a: α, p: b ≡ (a f), (b h) ≡ a],
+    t: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b e a p)) f)} path (b q) p],
+    b: β, a: α, p: b ≡ (a f), i: 𝕀, j: 𝕀, m: 𝕀, β]
   ≔ {k ^ {
     i = 0 ^ m (k (b s (j (b d (b h) (b q))) (j (b s (b h) (b q))))),
     i = 1 ^ m (k (b s a p)),
@@ -75,15 +70,13 @@ let lemma_forth_to_path_latter
   }} compose 0 1 (m (b c))
 
 let lemma_forth_to_path
-  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, β path_constant b ((b g) f)],
-    d: [b: β, a: α, p: β path_constant b (a f), α path_constant (b g) a],
-    s: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b d a p)) f)} path (b c) p], h: [β, α],
-    q: [b: β, β path_constant b ((b h) f)],
-    e: [b: β, a: α, p: β path_constant b (a f), α path_constant (b h) a],
-    t: [b: β, a: α, p: β path_constant b (a f),
-      {i ^ β path_constant b ((i (b e a p)) f)} path (b q) p],
-    (α ≃ β) path_constant (f equivalent g c d s) (f equivalent h q e t)]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], c: [b: β, b ≡ ((b g) f)],
+    d: [b: β, a: α, p: b ≡ (a f), (b g) ≡ a],
+    s: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b d a p)) f)} path (b c) p],
+    h: [β, α], q: [b: β, b ≡ ((b h) f)],
+    e: [b: β, a: α, p: b ≡ (a f), (b h) ≡ a],
+    t: [b: β, a: α, p: b ≡ (a f), {i ^ b ≡ ((i (b e a p)) f)} path (b q) p],
+    (f equivalent g c d s) ≡ (f equivalent h q e t)]
   ≔ {
     j ^
       f equivalent {b ^ j (b d (b h) (b q))} {b ^ j (b s (b h) (b q))} {
@@ -98,46 +91,40 @@ let lemma_forth_to_path
 ## induction.
 show let forth_to_path
   : [@α: *, @β: *, former: α ≃ β, latter: α ≃ β,
-    r: [α, β] path_constant (former forth) (latter forth),
-    (α ≃ β) path_constant former latter]
+    r: (former forth) ≡ (latter forth), former ≡ latter]
   ≔ match former {
     f equivalent g c d s ^ match latter {
       _ equivalent h q e t ^
         r induction {
           k, _ ^
-            [h: [β, α], q: [b: β, β path_constant b ((b h) k)],
-              e: [b: β, a: α, p: β path_constant b (a k),
-                α path_constant (b h) a],
-              t: [b: β, a: α, p: β path_constant b (a k),
-                {i ^ β path_constant b ((i (b e a p)) k)} path (b q) p],
-              (α ≃ β) path_constant (f equivalent g c d s)
-                (k equivalent h q e t)]
+            [h: [β, α], q: [b: β, b ≡ ((b h) k)],
+              e: [b: β, a: α, p: b ≡ (a k), (b h) ≡ a],
+              t: [b: β, a: α, p: b ≡ (a k),
+                {i ^ b ≡ ((i (b e a p)) k)} path (b q) p],
+              (f equivalent g c d s) ≡ (k equivalent h q e t)]
         } (f lemma_forth_to_path g c d s) h q e t
     }
   }
 
 let lemma_invert_side
-  : [@α: *, @β: *, f: [α, β], g: [β, α],
-    g_f: [a: α, α path_constant ((a f) g) a], b: β, a: α,
-    p: β path_constant b (a f), i: 𝕀, k: 𝕀, α]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], g_f: [a: α, ((a f) g) ≡ a], b: β, a: α,
+    p: b ≡ (a f), i: 𝕀, k: 𝕀, α]
   ≔ {l ^ {
     i = 0 ^ b g,
     i = 1 ^ l (a g_f)
   }} compose 0 k ((i p) g)
 
 let lemma_invert_middle
-  : [@α: *, @β: *, f: [α, β], g: [β, α],
-    g_f: [a: α, α path_constant ((a f) g) a], b: β, a: α,
-    p: β path_constant b (a f), c: α, q: β path_constant b (c f), i: 𝕀, j: 𝕀, α]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], g_f: [a: α, ((a f) g) ≡ a], b: β, a: α,
+    p: b ≡ (a f), c: α, q: b ≡ (c f), i: 𝕀, j: 𝕀, α]
   ≔ {k ^ {
     i = 0 ^ f lemma_invert_side g g_f b a p k 1,
     i = 1 ^ f lemma_invert_side g g_f b c q k 1
   }} compose 0 j (b g)
 
 let lemma_invert_square
-  : [@α: *, @β: *, f: [α, β], g: [β, α],
-    g_f: [a: α, α path_constant ((a f) g) a], b: β, a: α,
-    p: β path_constant b (a f), c: α, q: β path_constant b (c f), i: 𝕀, j: 𝕀, α]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], g_f: [a: α, ((a f) g) ≡ a], b: β, a: α,
+    p: b ≡ (a f), c: α, q: b ≡ (c f), i: 𝕀, j: 𝕀, α]
   ≔ {k ^ {
     i = 0 ^ f lemma_invert_side g g_f b a p j k,
     i = 1 ^ f lemma_invert_side g g_f b c q j k,
@@ -149,9 +136,8 @@ let lemma_invert_square
 ## contracted to `b g` along squares that `g_f` filleth and `f_g` moveth
 ## into `β`.
 show let invert_to_≃
-  : [@α: *, @β: *, f: [α, β], g: [β, α],
-    f_g: [b: β, β path_constant ((b g) f) b],
-    g_f: [a: α, α path_constant ((a f) g) a], α ≃ β]
+  : [@α: *, @β: *, f: [α, β], g: [β, α], f_g: [b: β, ((b g) f) ≡ b],
+    g_f: [a: α, ((a f) g) ≡ a], α ≃ β]
   ≔ f equivalent g {b ^ (b f_g) symmetry} {
     b, a, p ^ {
       i ^ f lemma_invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1
@@ -169,24 +155,21 @@ show let invert_to_≃
 ## a path of types is an equivalence by coercion along it, whose function is
 ## transport. it is the inverse of `≃_to_path` on both sides, by
 ## `≃_to_path_to_≃` and `path_to_≃_to_path`, so the two make `univalence`.
-show let path_to_≃: [@α: *, @β: *, p: * path_constant α β, α ≃ β]
-  ≔ p coerce_≃ 0 1
+show let path_to_≃: [@α: *, @β: *, p: α ≡ β, α ≃ β] ≔ p coerce_≃ 0 1
 
 ## the path of the identity equivalence is the path that standeth still: a
 ## glue type whose third case holdeth at the end.
-show let ≃_reflect_≃_to_path
-  : [@α: *,
-    (* path_constant α α) path_constant (≃_reflect ≃_to_path) (α constant)]
-  ≔ {j ^ {i ^ {
+show let ≃_reflect_≃_to_path: [@α: *, (≃_reflect ≃_to_path) ≡ (α constant)] ≔ {
+  j ^ {i ^ {
     i = 0 ^ ≃_reflect,
     i = 1 ^ ≃_reflect,
     j = 1 ^ ≃_reflect
-  } glue α}}
+  } glue α}
+}
 
 ## an equivalence made a path and back is itself, since transport along the
 ## path is its function.
-show let ≃_to_path_to_≃
-  : [@α: *, @β: *, e: α ≃ β, (α ≃ β) path_constant ((e ≃_to_path) path_to_≃) e]
+show let ≃_to_path_to_≃: [@α: *, @β: *, e: α ≃ β, ((e ≃_to_path) path_to_≃) ≡ e]
   ≔ ((e ≃_to_path) path_to_≃) forth_to_path e {
     i ^ {a ^ i (e ≃_to_path_transport a)}
   }
@@ -195,11 +178,8 @@ show let ≃_to_path_to_≃
 ## is the path that standeth still, whose equivalence is joined to
 ## `≃_reflect`.
 show let path_to_≃_to_path
-  : [@α: *, @β: *, p: * path_constant α β,
-    (* path_constant α β) path_constant ((p path_to_≃) ≃_to_path) p]
-  ≔ p induction {
-    γ, r ^ (* path_constant α γ) path_constant ((r path_to_≃) ≃_to_path) r
-  }
+  : [@α: *, @β: *, p: α ≡ β, ((p path_to_≃) ≃_to_path) ≡ p]
+  ≔ p induction {γ, r ^ ((r path_to_≃) ≃_to_path) ≡ r}
     ((≃_to_path leibnitz
       (((α constant) path_to_≃) forth_to_path ≃_reflect {
         i ^ {a ^ {_ ^ α} coerce i 1 a}
@@ -208,5 +188,5 @@ show let path_to_≃_to_path
 ## univalence: the equivalences between two types are the paths between
 ## them. the paths lie in the universe above the types, which `≃` joineth
 ## since each of its sides hath its own universe.
-show let univalence: [@α: *, @β: *, (α ≃ β) ≃ (* path_constant α β)]
+show let univalence: [@α: *, @β: *, (α ≃ β) ≃ (α ≡ β)]
   ≔ ≃_to_path invert_to_≃ path_to_≃ path_to_≃_to_path ≃_to_path_to_≃

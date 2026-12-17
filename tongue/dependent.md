@@ -1522,14 +1522,14 @@ every name.
 `leibnitz`, and `transit` prove substitution and composition without kernel
 rules. `inspect` passeth a matched value and its branch equation to a case
 function; a constant result family may need a written motive. function
-extensionality `extend` is a theorem through paths: `=_to_path` matcheth
+extensionality `extend` is a theorem through paths: `=_to_≡` matcheth
 `reflect` to the path that standeth still, a path of functions is a path at
-each input, and `path_to_=` coerceth `reflect` along `{i ^ a = (i p)}`. that
+each input, and `≡_to_=` coerceth `reflect` along `{i ^ a = (i p)}`. that
 coercion carrieth `reflect` formally, so a proof built with `extend` is no
 `reflect` by computation, but an eliminator computeth on it by coercion in
 its motive, and matching on it still unifieth its sides. so `=` stayeth an
 ordinary indexed family whose eliminator computeth on `reflect`, rather than
-a swan identity type, and `=_to_path_to_=` proveth that an equality made a
+a swan identity type, and `=_to_≡_to_=` proveth that an equality made a
 path and back is itself. [`type/path.tung`](../library/type/path.tung) proveth
 path induction, `induction`, by coercion along a path and its `meet`
 square; the meet and join squares by compositions whose sides are fillers;

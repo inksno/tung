@@ -541,7 +541,7 @@ let symmetry: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔
 ```
 
 `is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
-`inspect`, `=_to_path`, `path_to_=`, and `=_to_path_to_=` between equalities and
+`inspect`, `=_to_≡`, `≡_to_=`, and `=_to_≡_to_=` between equalities and
 [paths](#paths), dependent function extensionality `extend`, which it
 proveth through paths, the type negation `α ¬`, which is `[α, 𝟘]`, and
 `a ≠ b`, which is `(a = b) ¬`.
@@ -586,10 +586,11 @@ let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
   ≔ {i ^ i (i f)}
 ```
 
-`type/path.tung` nameth a path along a type that standeth still:
-`α path_constant a b` is `{_ ^ α} path a b`, so a square is
-`(α path_constant a b) path_constant p q`. a line that moveth, as
-`{i ^ α path_constant (i p) (i q)}`, is written as a lambda.
+`type/path.tung` nameth a path along a type that standeth still: for `a`
+and `b` of type `α`, `a ≡ b` is `{_ ^ α} path a b`, so a square is `p ≡ q`.
+`α` is implicit and learnt from the ends; where they do not show it, as for
+lambdas or a constructor of a type with parameters, `a ≡ @α b` stateth it. a
+line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 
 - a path lambda's body at `0` and at `1` must be the type's ends.
 - a path standeth where a function `[𝕀, α]` is expected, and such a function
@@ -680,7 +681,7 @@ let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
   univalence, `type/equivalent.tung`'s `≃_to_path`, is a glue type:
 
   ```tung
-  show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, * path_constant α β] ≔ {i ^ {
+  show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, α ≡ β] ≔ {i ^ {
     i = 0 ^ e,
     i = 1 ^ ≃_reflect
   } glue β}
@@ -708,7 +709,7 @@ let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
   to `s` along `α: [𝕀, *]` as an equivalence `r α ≃ s α`.
 - univalence is proved: `p path_to_≃`, coercion along a path of types as an
   equivalence, undoeth `≃_to_path` on both sides, by `≃_to_path_to_≃` and
-  `path_to_≃_to_path`, and `univalence: (α ≃ β) ≃ (* path_constant α β)` is
+  `path_to_≃_to_path`, and `univalence: (α ≃ β) ≃ (α ≡ β)` is
   the pair as one equivalence, whose right side lieth a universe above its
   left.
 - a higher inductive type hath path constructors, whose type endeth in a

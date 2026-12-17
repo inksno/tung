@@ -23,7 +23,7 @@ bring type/zero.tung
 # `ℝ quotient ≈` is the real line for proofs: `+` and `·` are lifted by
 # `map₂` and `-` by `map`, each through its `≈` congruence, and `inside_+`
 # and `inside_·` hold by `reflect`. each ring law that `real.tung` proveth up
-# to `≈` holdeth here in `=`, through `induction_path` and `path_to_=`, so
+# to `≈` holdeth here in `=`, through `induction_path` and `≡_to_=`, so
 # `ℝ quotient ≈` is a `ring` whose `·` commuteth. it hath no
 # `ring_division`, whose `/` is total and whose `zero_/` would decide whether
 # a real is zero. its order is lifted through `truth`: `at_most` is a
@@ -80,40 +80,38 @@ bizen: (ℝ quotient ≈) semigroup_+ {
   let +_+: [a:, b:, c:]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ d + (e + f)} {
       d, e, f ^ (d + e) + f
-    } {d, e, f ^ (d + (e + f)) relate ((d + e) + f) (d +_+_≈ e f)} a b c)
-      path_to_=
+    } {d, e, f ^ (d + (e + f)) relate ((d + e) + f) (d +_+_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_+ {
   let zero_+: [a:]
     ≔ (quotient~squash induction_path (zero +) {b ^ b} {
       b ^ (zero + b) relate b (b zero_+_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 
   let +_zero: [a:]
     ≔ (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
       b ^ (b + zero) relate b (b +_zero_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semigroup_· {
   let ·_·: [a:, b:, c:]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e · f)} {
       d, e, f ^ (d · e) · f
-    } {d, e, f ^ (d · (e · f)) relate ((d · e) · f) (d ·_·_≈ e f)} a b c)
-      path_to_=
+    } {d, e, f ^ (d · (e · f)) relate ((d · e) · f) (d ·_·_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_· {
   let one_·: [a:]
     ≔ (quotient~squash induction_path (one ·) {b ^ b} {
       b ^ (one · b) relate b (b one_·_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 
   let ·_one: [a:]
     ≔ (quotient~squash induction_path {b ^ b · one} {b ^ b} {
       b ^ (b · one) relate b (b ·_one_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semiring {
@@ -121,48 +119,48 @@ bizen: (ℝ quotient ≈) semiring {
     ≔ (quotient~squash induction_path₂ + {c, d ^ d + c} {
       c, d ^
         (c + d) relate (d + c) ((c + d) =_to_≈ (d + c) (c real~+_commute d))
-    } a b) path_to_=
+    } a b) ≡_to_=
 
   let ·_+: [a:, b:, c:]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e + f)} {
       d, e, f ^ (d · e) + (d · f)
     } {d, e, f ^ (d · (e + f)) relate ((d · e) + (d · f)) (d ·_+_≈ e f)} a b c)
-      path_to_=
+      ≡_to_=
 
   let +_·: [a:, b:, c:]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) · f} {
       d, e, f ^ (d · f) + (e · f)
     } {d, e, f ^ ((d + e) · f) relate ((d · f) + (e · f)) (d +_·_≈ e f)} a b c)
-      path_to_=
+      ≡_to_=
 
   let zero_·: [a:]
     ≔ (quotient~squash induction_path (zero ·) {_ ^ zero} {
       b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
-    } a) path_to_=
+    } a) ≡_to_=
 
   let ·_zero: [a:]
     ≔ (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
       b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
-    } a) path_to_=
+    } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) ring {
   let +_-: [a:]
     ≔ (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
       b ^ (b + (b -)) relate zero (b +_-_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 
   let -_+: [a:]
     ≔ (quotient~squash induction_path {b ^ (b -) + b} {_ ^ zero} {
       b ^ ((b -) + b) relate zero (b -_+_≈)
-    } a) path_to_=
+    } a) ≡_to_=
 }
 
 ## multiplication of reals is commutative.
 show let ·_commute: [a: ℝ quotient ≈, b: ℝ quotient ≈, (a · b) = (b · a)]
   ≔ (quotient~squash induction_path₂ · {c, d ^ d · c} {
     c, d ^ (c · d) relate (d · c) ((c · d) =_to_≈ (d · c) (c real~·_commute d))
-  } a b) path_to_=
+  } a b) ≡_to_=
 
 # the order. a relation leaveth the quotient for `truth`, which is a set.
 # `at_most` is a proposition on `ℝ`, while `below` and `apart` carry the step
@@ -388,7 +386,7 @@ let lemma_reciprocate_of_proposition
           ((r ·) is~leibnitz (rl′ is~symmetry))) is~transit
           (((r ·_· s r′) is~transit ((_ · r′) is~leibnitz (r ·_commute s)))
             is~transit (((_ · r′) is~leibnitz rl) is~transit (r′ one_·)))
-      let path ≔ same =_to_path
+      let path ≔ same =_to_≡
       yield {
         i ^
           (i path) reciprocate_with

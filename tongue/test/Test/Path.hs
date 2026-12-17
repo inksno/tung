@@ -57,7 +57,7 @@ libraryTests library =
           "example.tung"
           """
           bring is.tung
-          let back: [@α: *, @a: α, @b: α, p: {_ ^ α} path a b, {_ ^ α} path b a] ≔ match p path_to_= { reflect ^ {_ ^ a} }
+          let back: [@α: *, @a: α, @b: α, p: {_ ^ α} path a b, {_ ^ α} path b a] ≔ match p ≡_to_= { reflect ^ {_ ^ a} }
           """
       ),
     rejectContaining
