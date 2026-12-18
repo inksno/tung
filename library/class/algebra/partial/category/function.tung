@@ -1,15 +1,22 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/adjunction.tung
+bring class/algebra/partial/category/dual.tung
 bring class/algebra/partial/category/functor.tung category_functor
 bring class/algebra/partial/category/limit.tung
+bring class/algebra/partial/category/product.tung
+bring class/algebra/partial/category/terminal.tung
+bring class/algebra/partial/category/triple.tung
 bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
+bring class/functor/applicative.tung
+bring class/functor/monad.tung
 bring combinator.tung
 bring is.tung
 bring type/and.tung
+bring type/one.tung
+bring type/or.tung
+bring type/zero.tung
 
-# every object of a category here is a type, so a diagram over two objects,
-# and with it the pair as a product, hath no statement.
 ## currying: pairing with `ρ` is left adjoint to functions from `ρ`. the
 ## unit pairth a value with each `ρ`, and the counit applieth a function to
 ## the `ρ` beside it, so the transposes curry and uncurry.
@@ -24,8 +31,104 @@ show let ∧_⊣_→: [@ρ: *, (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r 
 ## diagram of types, each of its morphisms taken after a function from `ρ`,
 ## is a limit of the diagram followed by `(ρ →)`.
 show let →_keep_limit
-  : [@ρ: *, @➝: [*, *, *], @: ➝ category, @δ: [*, *], @diagram: ➝ ⇒ → δ, @λ: *,
-    p: [@α: *, λ → (α δ)], limiting: p limit @➝ @→ @δ,
-    ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: *,
+  : [@ρ: *, @: ο: *, @➝: [ο, ο, *], @: ➝ category, @δ: [ο, *],
+    @diagram: ➝ ⇒ → δ, @λ: *, p: [@α: ο, λ → (α δ)], limiting: p limit @➝ @→ @δ,
+    ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: ο,
       (ρ → λ) → (ρ → (α δ))]) limit @_ @_ @_ @_ @_ @▷_⇒]
   ≔ ∧_⊣_→ keep_limit p limiting
+
+## `𝟙` is terminal among types: every type hath one function to it.
+show let 𝟙_terminal: 𝟙 terminal~terminal @→ ≔ {@α ^ one~terminal}
+  (terminal_of @→) {@α, f ^ {a: α ^ reflect} extend}
+
+## `𝟘` is initial among types: every type hath one function from it.
+show let 𝟘_terminal_co: 𝟘 terminal_co @→ ≔ {@α ^ initial wrap}
+  (terminal_of @(→ dual)) {
+    @α, f ^
+      ((f wrap_unwrap) symmetry) transit
+        (wrap leibnitz ({a: 𝟘 ^ match a {}} extend))
+  }
+
+## pairs are products of types: two functions from one type factor through
+## the projections by the function that pairth their outcomes.
+show let ∧_product: [@α: *, @β: *, (project₀ @α @β) product (project₁ @α @β) @→]
+  ≔ {f, g ^ {c ^ (c f) ⸴ (c g)}} (product_of @→) {f, g ^ reflect} {
+    f, g ^ reflect
+  } {
+    @γ, g, h, agree₀, agree₁ ^ {
+      c: γ ^
+        ({e ^ e ⸴ ((c g) project₁)} leibnitz ({e ^ c e} leibnitz agree₀))
+          transit
+          ({e ^ ((c h) project₀) ⸴ e} leibnitz ({e ^ c e} leibnitz agree₁))
+    } extend
+  }
+
+## sums are coproducts of types: two functions from `α` and `β` factor
+## through the injections by `either`.
+show let ∨_product_co
+  : [@α: *, @β: *, (inject₀ @α @β) product_co (inject₁ @α @β) @→]
+  ≔ {f, g ^ {c ^ c either (f unwrap) (g unwrap)} wrap} (product_of @(→ dual)) {
+    f, g ^ f wrap_unwrap
+  } {f, g ^ g wrap_unwrap} {
+    @γ, g, h, agree₀, agree₁ ^ >{transit,
+      (g wrap_unwrap) symmetry,
+      wrap leibnitz ({c: α ∨ β ^ match c {
+        a inject₀ ^ {e ^ a e} leibnitz (unwrap leibnitz agree₀),
+        b inject₁ ^ {e ^ b e} leibnitz (unwrap leibnitz agree₁)
+      }} extend),
+      h wrap_unwrap
+    }
+  }
+
+## a monad on types is a triple on functions: its `pure` and `flat` are
+## natural by its laws.
+show let monad_triple: [@φ: [*, *], @: φ monad, φ triple @→] ≔ {
+  @α ^ {a: α ^ a applicative~pure}
+} (triple_of @→ @φ) {@α ^ {m: (α φ) φ ^ m monad~flat}} {
+  @α, @β, f ^ {
+    a: α ^ >{transit,
+      (a pure_bind {b ^ (b f) applicative~pure}) symmetry,
+      (_ monad~flat) leibnitz
+        (((a applicative~pure) map_map f applicative~pure) symmetry),
+      ((a applicative~pure) functor~map f) map_pure_flat
+    }
+  } extend
+} {
+  @α, @β, f ^ {
+    m: (α φ) φ ^ >{transit,
+      (_ monad~flat) leibnitz
+        ((m functor~map _) leibnitz
+          (({
+            b: α φ ^
+              (((_ monad~flat) leibnitz (b map_map f applicative~pure))
+                symmetry) transit ((b functor~map f) map_pure_flat)
+          } extend) symmetry)),
+      (m bind_bind identity {b ^ (b f) applicative~pure}) symmetry,
+      {e ^ (e functor~map {b ^ (b f) applicative~pure}) monad~flat} leibnitz
+        ((_ monad~flat) leibnitz (m functor~map_identity)),
+      (_ monad~flat) leibnitz
+        (((m monad~flat) map_map f applicative~pure) symmetry),
+      ((m monad~flat) functor~map f) map_pure_flat
+    }
+  } extend
+} {
+  @α ^ {
+    m: α φ ^
+      ((_ monad~flat) leibnitz
+        (((m applicative~pure) functor~map_identity) symmetry)) transit
+        (m pure_bind identity)
+  } extend
+} {@α ^ {m: α φ ^ m map_pure_flat} extend} {
+  @α ^ {
+    m: ((α φ) φ) φ ^ >{transit,
+      (_ monad~flat) leibnitz (((m monad~flat) functor~map_identity) symmetry),
+      {e ^ (e functor~map identity) monad~flat} leibnitz
+        ((_ monad~flat) leibnitz ((m functor~map_identity) symmetry)),
+      m bind_bind identity identity,
+      (_ monad~flat) leibnitz
+        ((m functor~map _) leibnitz
+          ({b: (α φ) φ ^ (_ monad~flat) leibnitz (b functor~map_identity)}
+            extend))
+    }
+  } extend
+}

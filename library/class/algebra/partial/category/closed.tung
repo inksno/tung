@@ -1,0 +1,39 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/bifunctor.tung
+bring class/algebra/partial/category/monoidal.tung
+bring class/algebra/partial/semigroupoid.tung
+bring combinator.tung
+bring is.tung
+bring type/and.tung
+bring type/one.tung
+
+## a closed monoidal category: `α ⇨ β` holdeth the morphisms from `α` to
+## `β`, so a morphism from `α ⊗ γ` to `β` is exactly one from `γ` to
+## `α ⇨ β`, its `curry`, which `apply` undoeth. setting `α` beside is left
+## adjoint to `α ⇨`.
+show class closed: [@ο: *, ➝: [ο, ο, *], @category: ➝ category, ⊗: [ο, ο, ο],
+  ι: ο, @: ➝ monoidal ⊗ ι, ⇨: [ο, ο, ο], *] {
+    let apply: [@α: ο, @β: ο, (α ⊗ (α ⇨ β)) ➝ β]
+
+    let curry: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β, γ ➝ (α ⇨ β)]
+
+    let curry_apply: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β,
+      (((identity @➝ @_ @α) bimap (f curry)) ▷ apply) = f]
+
+    let curry_unique: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β, g: γ ➝ (α ⇨ β),
+      agree: (((identity @➝ @_ @α) bimap g) ▷ apply) = f, g = (f curry)]
+  }
+
+## functions are closed: a function from a pair is a function that returneth
+## a function.
+bizen: → closed ∧ 𝟙 → {
+  let apply ≔ {a ⸴ f ^ a f}
+
+  let curry: [f:] ≔ {c ^ {a ^ (a ⸴ c) f}}
+
+  let curry_apply: [_:] ≔ reflect
+
+  let curry_unique: [f:, g:, agree:] ≔ {
+    c ^ {a ^ {e ^ (a ⸴ c) e} leibnitz agree} extend
+  } extend
+}

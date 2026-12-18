@@ -277,7 +277,10 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
     raw <- for staged \(span, _, constructors, family, uniform, levels, rawSignature) -> maybe id E.located span do
       inferCore emptyScope (Global family levels)
       (scope, domains) <- bindUniform emptyScope uniform rawSignature
-      (_, checked) <- mapAccumM (elaborateConstructor provisional scope domains family levels) names (zip [0 ..] constructors)
+      -- a constructor taketh the parameters implicitly; one no call writeth
+      -- in the header, as `@: ο: *`, stayeth unwritten.
+      let plicities = [if writable parameterPlicity then Implicit else Searched | Parameter {parameterPlicity} <- uniform]
+      (_, checked) <- mapAccumM (elaborateConstructor provisional scope (zip plicities domains) family levels) names (zip [0 ..] constructors)
       pure (family, length uniform, rawSignature, checked)
     -- a constructor annotation may use a class, as a law useth a parent's
     -- members; its dictionaries are found among the constructor's own fields.
@@ -305,7 +308,7 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
       (annotation, kind) <- inferExpression environment names scope constructorAnnotation
       requireUniverse scope kind
       let identity = SymbolId owner constructorName
-          signature = foldr (Pi Implicit) annotation domains
+          signature = foldr (uncurry Pi) annotation domains
           -- its universe holes become parameters, and its name supplieth
           -- the same holes, so each use hath the signature as elaborated.
           holes = nub (levels ++ [atom | level <- termLevels signature, atom@LMeta {} <- Set.toList (levelAtoms level)])
@@ -345,9 +348,13 @@ uniformParameters :: String -> [ConstructorDeclaration] -> Expression -> [Parame
 uniformParameters family constructors (Product parameters _) =
   map snd (takeWhile uniform (zip [0 ..] parameters))
   where
-    uniform (index, Parameter {parameterPlicity, parameterName = Just name}) =
-      let position = length [() | Parameter {parameterPlicity = earlier} <- take index parameters, earlier == parameterPlicity]
-       in all (passes parameterPlicity position name . result . constructorAnnotation) constructors
+    -- an input that no call writeth, as `@: ο: *`, is fixed by the later
+    -- inputs' types and is never written in a result.
+    uniform (index, Parameter {parameterPlicity, parameterName = Just name})
+      | not (writable parameterPlicity) = True
+      | otherwise =
+          let position = length [() | Parameter {parameterPlicity = earlier} <- take index parameters, earlier == parameterPlicity, writable earlier]
+           in all (passes parameterPlicity position name . result . constructorAnnotation) constructors
     uniform _ = False
     result = \case
       Product _ codomain -> result codomain
@@ -393,7 +400,14 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- the class is applied, so every dictionary over the same arguments shareth
   -- it; an anonymous one is a parent, a field of each dictionary.
   unless (and [parameterPlicity parameter == Explicit | (parameter, True) <- zip parameters outputs]) (failure "an output parameter is written name:type out, without '@'")
-  unless (all (isClass program) [parameterType | Parameter {parameterPlicity = Implicit, parameterType} <- parameters]) (failure "an implicit class parameter is a requirement, written @name:class")
+  -- an implicit parameter that applieth no class, as `@ο: *` before
+  -- `➝: [ο, ο, *]`, is inferred where the class is applied, so a later
+  -- explicit parameter's type nameth it.
+  let inferable (index, Parameter {parameterPlicity = Implicit, parameterName = Just name, parameterType})
+        | not (isClass program parameterType) =
+            or [Set.member name (freeNames (const False) Set.empty later) | Parameter {parameterPlicity = Explicit, parameterType = later} <- drop (index + 1) parameters]
+      inferable _ = True
+  unless (all inferable (zip [0 :: Int ..] parameters)) (failure "an implicit class parameter is a requirement, written @name:class, or a type that a later explicit parameter's type nameth")
   unless (and [plicity == Implicit | Parameter plicity Nothing _ <- classDeclarationParameters]) (failure "a parent requirement is written @:parent")
   fromSource (repeated (localNames program) (classDeclarationName : [name | ClassMember name _ <- classDeclarationMembers]))
   -- member types may name earlier fields, including laws.

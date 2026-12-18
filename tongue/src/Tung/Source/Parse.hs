@@ -663,6 +663,10 @@ bracket tokens = localTerms productNames tokens do
 
 parameter :: Parser Parameter
 parameter (TAt : token@(TIdent name) : TColon : rest) = namedParameter Implicit token name rest
+-- `@: ο: *` is an input that no call writeth but the body nameth, as the
+-- object type that a category's arrow fixeth; inference filleth it, or
+-- search when its type applieth a class.
+parameter (TAt : TColon : token@(TIdent name) : TColon : rest) = namedParameter Searched token name rest
 -- `@:class` is a requirement that only search filleth: no call writeth it.
 -- `@_:class` is one a call may write and the body doth not name.
 parameter (TAt : TColon : rest) = do

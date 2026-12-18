@@ -389,9 +389,10 @@ numberCases library =
       let missed: [f: [ℕ, ℕ powerset], a: ℕ, (a f) ≠ (f diagonal ∁)] ≔ f cantor a
       """
 
--- the yoneda and yoneda_co round trips compute for `optional`; yoneda's
--- transformation direction needeth naturality, yoneda_co's other direction
--- needeth quotients, and false round trips are rejected.
+-- the yoneda and yoneda_co round trips compute for `optional`, a functor on
+-- the fallback category of functions; yoneda's transformation direction
+-- needeth naturality, yoneda_co's other direction needeth quotients, and
+-- false round trips are rejected.
 yonedaCases :: Library -> [Test]
 yonedaCases library =
   [ normalisesTo "lifting a value and taking it back computeth to the value" (compile "") "((+3 some) lift) unlift" "+3 some",
@@ -400,21 +401,20 @@ yonedaCases library =
     rejectContaining "the transformation direction needeth a naturality proof" "cannot unify" $
       compile "let bad: [n: optional yoneda ℤ, ((n unlift) lift) = @(optional yoneda ℤ) n] ≔ n lift_unlift reflect",
     accepts "a value's lift is natural" $
-      compile "let natural_lift: [a: ℤ optional, (a lift) natural @optional] ≔ a lift_natural",
+      compile "let natural_lift: [a: ℤ optional, (a lift) natural @→ @optional] ≔ a lift_natural",
     accepts "a natural transformation is the lift of its value, as one equation" $
       compile "let back: [n: optional yoneda ℤ, natural_n: n natural, ((n unlift) lift) = @(optional yoneda ℤ) n] ≔ n lift_unlift natural_n",
     rejectContaining "lifting doth not give the value under another function" "cannot unify" $
       compile "let bad: [a: ℤ optional, ({x ^ x + +1} (a lift)) = a] ≔ a unlift_lift",
     accepts "yoneda_co mappeth a type that hath no functor" $
-      compileCo "type twice: [α: *, *] { twice_of: [α, α, α twice] } let changed: twice yoneda_co string ≔ ((+1 twice_of +2) yoneda_co~lift) map (to @string)",
-    normalisesTo "yoneda_co unlifteth after composed changes" (compileCo "let changed ≔ (((+1 some) yoneda_co~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed yoneda_co~unlift" "+3 some",
-    normalisesTo "a yoneda_co round trip computeth to the value" (compileCo "") "((+3 some) yoneda_co~lift) yoneda_co~unlift" "+3 some",
+      compile "type twice: [α: *, *] { twice_of: [α, α, α twice] } let changed: twice yoneda_co string ≔ ((+1 twice_of +2) lift_co) map (to @string)",
+    normalisesTo "yoneda_co unlifteth after composed changes" (compile "let changed ≔ (((+1 some) lift_co) map {x ^ x + +1}) map {x ^ x + +1}") "changed unlift_co" "+3 some",
+    normalisesTo "a yoneda_co round trip computeth to the value" (compile "") "((+3 some) lift_co) unlift_co" "+3 some",
     rejectContaining "a yoneda_co is not the lift of its unlift without quotients" "cannot unify" $
-      compileCo "let bad: [c: optional yoneda_co ℤ, ((c yoneda_co~unlift) yoneda_co~lift) = c] ≔ reflect"
+      compile "let bad: [c: optional yoneda_co ℤ, ((c unlift_co) lift_co) = c] ≔ reflect"
   ]
   where
-    compile source = compileWith library "yoneda_test.tung" ("bring type/optional.tung bring often.tung bring yoneda.tung " ++ source)
-    compileCo source = compileWith library "coyoneda_test.tung" ("bring type/optional.tung bring often.tung bring yoneda_co.tung " ++ source)
+    compile source = compileWith library "yoneda_test.tung" ("bring type/optional.tung bring often.tung bring class/algebra/partial/category/yoneda.tung " ++ source)
 
 -- a truncation computeth on `inside`, joineth any two values, and giveth up
 -- a value only for a type whose values are all joined.
@@ -757,9 +757,9 @@ lawCases library =
           }
         """,
     -- the dual of functions composeth the other way round.
-    normalisesTo "dual morphisms compose the other way round" (categoryTest "type/dual.tung" (dualSource "let answer: ℤ ≔ " "")) "answer" "+3",
+    normalisesTo "dual morphisms compose the other way round" (categoryTest "class/algebra/partial/category/dual.tung" (dualSource "let answer: ℤ ≔ " "")) "answer" "+3",
     rejectContaining "a dual morphism doth not compose forwards" "cannot unify +3 with +4" $
-      categoryTest "type/dual.tung" (dualSource "let bad: (" ") = +4 ≔ reflect"),
+      categoryTest "class/algebra/partial/category/dual.tung" (dualSource "let bad: (" ") = +4 ≔ reflect"),
     -- a composite of functors mappeth inside both, and a functor search that
     -- faileth still faileth with the composite in scope.
     normalisesTo
@@ -782,9 +782,28 @@ lawCases library =
                  let map_▷: [@α: *, @β: *, @γ: *, _:, _:] ≔ {c: α pair ^ match c { a both b ^ reflect }} extend
                }
                """
-        )
+        ),
+    -- a bifunctor on types is a bifunctor of the category of functions; a
+    -- bimap that turneth a flag over keepeth no identity.
+    normalisesTo
+      "a bifunctor on types is a bifunctor of functions"
+      (categoryTest bifunctorPath "let answer: ℤ ∧ ℤ ≔ (+1 ⸴ +2) ({a ^ a + +1} (category_bifunctor~bimap @→ @→ @→ @∧) {b ^ b · +3})")
+      "answer"
+      "+2 ⸴ +6",
+    rejectContaining "a bimap that turneth a flag over keepeth no identity" "cannot unify" $
+      categoryTest
+        bifunctorPath
+        """
+        type flag: [α: *, β: *, *] { flag_of: [𝟚, α flag β] }
+        bizen: → category_bifunctor~bifunctor → → flag {
+          let bimap: [_:, _:, c:] ≔ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of }
+          let bimap_identity: [@α₀: *, @α₁: *] ≔ {c: α₀ flag α₁ ^ match c { _ flag_of ^ reflect }} extend
+          let bimap_▷: [@α₀: *, @α₁: *, @β₀: *, @β₁: *, @γ₀: *, @γ₁: *, _:, _:, _:, _:] ≔ {c: α₀ flag α₁ ^ match c { _ flag_of ^ reflect }} extend
+        }
+        """
   ]
   where
+    bifunctorPath = "class/algebra/partial/category/bifunctor.tung category_bifunctor"
     categoryTest path source =
       compileWith
         library
@@ -817,6 +836,7 @@ lawCases library =
       """
       bring class/algebra/partial/category.tung
       bring class/algebra/partial/category/functor.tung
+      bring class/algebra/partial/category/natural.tung
       bring combinator.tung
       bring is.tung
 

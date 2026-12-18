@@ -258,12 +258,17 @@ associativity, so write `α → (β → γ)`, and may be passed unapplied, as in
 
 ### implicit arguments and polymorphism
 
-an implicit input is written one of three ways:
+an implicit input is written one of four ways:
 
 - `@name: type` bindeth an implicit input that the body may name;
 - `@_: type` is one that the body doth not name;
 - `@: type` is one that only [instance search](#classes-bizens-and-laws)
-  filleth: no call writeth it.
+  filleth: no call writeth it;
+- `@: name: type` is one that no call writeth but the body nameth. inference
+  filleth it, or search when its type applieth a class. it bindeth a type
+  that a later input's type fixeth, as a category's objects in
+  `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, …]`, so a written `@` argument
+  still reacheth `➝`.
 
 type parameters are `@α: *`, a unary type constructor `@φ: [*, *]`; they may
 also range over values.
@@ -488,6 +493,10 @@ bizen: 𝟚 hath_≍ {
 ```
 
 - class parameters omit `@`; members may add their own implicit parameters.
+  an implicit class parameter that applieth no class, as `@ο: *` in
+  `category: [@ο: *, ➝: [ο, ο, *], …]`, is inferred where the class is
+  applied, so a later explicit parameter's type must name it; accessors and
+  constructors take it as `@: ο: *`.
 - a named requirement, as `@category₀: ➝₀ category`, is a parameter that
   search findeth wherever the class is applied, so every dictionary over the
   same arguments shareth it. an anonymous `@: parent` is a parent: each

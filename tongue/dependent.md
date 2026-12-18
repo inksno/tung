@@ -30,12 +30,14 @@ and runtime erasure is separate.
 - structure eta holdeth for a family with one constructor, no indices, and no
   field that nameth a family of its group, as lean's structures, and so for a
   fieldless one such as `𝟙`. a saturated constructor application equaleth any
-  term whose fields equal its fields, compared after the structural cases, and
-  an eliminator of such a family reduceth on a neutral that no hole blocketh by
-  passing its fields as `Field` projections. the unifier useth the rule only
-  against a rigid neutral, so a hole is still solved by assignment. a recursive
-  family is excluded, since eliminating its neutral child would unfold without
-  end.
+  term whose fields equal its fields, compared after the structural cases;
+  against another application, as `c g`, the kernel useth the rule and not
+  congruence of the two spines, which would compare `g` with the constructor
+  applied to a field. an eliminator of such a family reduceth on a neutral
+  that no hole blocketh by passing its fields as `Field` projections. the
+  unifier useth the rule only against a rigid neutral, so a hole is still
+  solved by assignment. a recursive family is excluded, since eliminating its
+  neutral child would unfold without end.
 - when such a family hath no fields, any two of its values are equal, as
   lean's unit-like structures, so `[a: 𝟙, b: 𝟙, a = b] ≔ reflect` holdeth.
   only types can tell this, so it is the last resort: where kernel conversion
@@ -676,11 +678,15 @@ normalisation.
   elaboration and instance search is an error asking for polymorphic
   parameters or an annotation.
 - arguments are checked in order, except a case function `{rows}` whose input
-  type is still a hole: a hole standeth for it, later arguments are checked,
-  and then the case function is checked against the fixed type. so
-  `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its input type from
-  `p`. a lambda whose body matcheth inside a larger expression is not
-  postponed and needeth a binder annotation.
+  type, or whose own type, is still a hole: a hole standeth for it, later
+  arguments are checked, and then the case function is checked against the
+  fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its input
+  type from `p`. one whose input the later arguments leave unknown waiteth
+  until the result meeteth the expected type, so the forth morphism of
+  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism_of …` learneth from the goal that
+  it is a function, where the category, a class carrier, is no motive. a
+  lambda whose body matcheth inside a larger expression is not postponed and
+  needeth a binder annotation.
 - an input checked after later ones filleth the hole that stood for it with
   its checked term, which is not checked or evaluated again, as the kernel
   rechecketh the final term: inferring it anew would meet its type's
@@ -709,7 +715,9 @@ normalisation.
   binding its own implicit slots, as a local `[@α:, a:, f:] ≔ …`, is unified
   with the expected type first; when they agree the body is checked against the
   expected type, so untyped slots have known types, and otherwise against the
-  written type, then specialised.
+  written type, then specialised. an expected type that is still a hole, as a
+  constructor's input before its result meeteth the goal, saith less than the
+  annotation, so the body is checked against the written type.
 - argument visibility and runtime relevance are separate: types are erased,
   while implicit values and dictionaries may remain at runtime.
 
@@ -852,7 +860,8 @@ let rewrite: [@α: *, @a: α, @b: α, proof: α identity a b,
   slots after it are indices, as in `type tag: [a: *, *] { integer: [ℤ, ℤ tag] }`.
   only parameters scope over constructor annotations. inherited constructor
   and eliminator parameters are implicit whatever their visibility in the
-  family.
+  family; one written `@: ο: *` stayeth one that no call writeth, and counteth
+  as a parameter, since no result can write it.
 - every constructor stateth its type, as in a GADT, and returneth a saturated
   application of its family with unchanged parameters. fields must fit the
   family's universe.
@@ -1303,7 +1312,9 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 
 - a class parameter is `name:type`, or a named implicit `@name:type`, which
   the family taketh as an implicit parameter, so a requirement there is found
-  where the class is applied. unnamed slots other than `@:parent` are
+  where the class is applied. a named implicit that applieth no class, as a
+  category's objects `@ο: *`, is inferred there instead, so a later explicit
+  parameter's type must name it. unnamed slots other than `@:parent` are
   rejected, an output parameter is explicit, and a class needeth a member or a
   parent.
 - a class is a one-constructor family `name` over its parameters. its
@@ -1315,9 +1326,10 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   projection `Field index dictionary` built from and checked against the
   constructor. it reduceth only on a constructor application and is otherwise
   a neutral `NField`, compared structurally. members are ordinary globals and
-  cannot repeat another name. an accessor's header requirements are `@:`,
-  since search findeth them wherever the class is applied; its other
-  parameters and its dictionary may be written.
+  cannot repeat another name. an accessor's header requirements and
+  inferred implicits are `@:`, since search or inference findeth them
+  wherever the class is applied; its other parameters and its dictionary may
+  be written.
 - each parent becometh an inherited instance `name_parent_i` projecting the
   parent dictionary.
 - member types use the ordinary elaborator; a law is a member whose type

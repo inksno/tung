@@ -1,0 +1,39 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/isomorphism.tung
+bring class/algebra/partial/category/natural.tung
+bring class/algebra/partial/semigroupoid.tung
+bring is.tung
+
+## an equivalence between the categories `➝₀` and `➝₁`: `φ` goeth forth and
+## `χ` back, and each round trip is naturally isomorphic to `identity`, by
+## the unit from `➝₀` and the counit back to `➝₁`.
+show type equivalence: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *],
+  φ: [ο₀, ο₁], χ: [ο₁, ο₀], @category₀: ➝₀ category, @category₁: ➝₁ category,
+  @forth: ➝₀ ⇒ ➝₁ φ, @back: ➝₁ ⇒ ➝₀ χ, *] {
+    equivalence_of: [unit: [@α: ο₀, α ≅ ((α φ) χ) @➝₀],
+      counit: [@β: ο₁, ((β χ) φ) ≅ β @➝₁],
+      unit_⇛: [@α: ο₀, @β: ο₀, f: α ➝₀ β,
+        (f (▷ @➝₀) ((unit @β) isomorphism~forth)) =
+          (((unit @α) isomorphism~forth) (▷ @➝₀)
+            ((f (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ)))],
+      counit_⇛: [@α: ο₁, @β: ο₁, f: α ➝₁ β,
+        (((f (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (▷ @➝₁)
+          ((counit @β) isomorphism~forth)) =
+          (((counit @α) isomorphism~forth) (▷ @➝₁) f)], φ equivalence χ @➝₀ @➝₁]
+  }
+
+## an equivalence turned around: the counit's isomorphisms turned around are
+## the unit, and the unit's the counit, natural by `back_⇛`.
+show let invert
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    e: φ equivalence χ @➝₀ @➝₁, χ equivalence φ @➝₁ @➝₀]
+  ≔ match e {
+    unit equivalence_of counit unit_⇛ counit_⇛ ^ {@β ^ (counit @β) ≅_symmetry}
+      equivalence_of {@α ^ (unit @α) ≅_symmetry}
+      (counit (back_⇛ @➝₁ @➝₁ @{β: ο₁ ^ (β χ) φ} @{β: ο₁ ^ β} @▷_⇒ @identity_⇒)
+        counit_⇛)
+      (unit (back_⇛ @➝₀ @➝₀ @{α: ο₀ ^ α} @{α: ο₀ ^ (α φ) χ} @identity_⇒ @▷_⇒)
+        unit_⇛)
+  }

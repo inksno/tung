@@ -14,13 +14,13 @@ bring is.tung
 ## a functor from the category `➝₀` to the category `➝₁`: `φ` mappeth each
 ## object, and `map` each arrow, keeping `identity` and composition.
 ## `functor` is the case where both categories are functions.
-show class ⇒: [➝₀: [*, *, *], ➝₁: [*, *, *], @category₀: ➝₀ category,
-  @category₁: ➝₁ category, φ: [*, *], *] {
-    let map: [@α: *, @β: *, α ➝₀ β, (α φ) ➝₁ (β φ)]
+show class ⇒: [@ο₀: *, @ο₁: *, ➝₀: [ο₀, ο₀, *], ➝₁: [ο₁, ο₁, *],
+  @category₀: ➝₀ category, @category₁: ➝₁ category, φ: [ο₀, ο₁], *] {
+    let map: [@α: ο₀, @β: ο₀, α ➝₀ β, (α φ) ➝₁ (β φ)]
 
-    let map_identity: [@α: *, ((identity @➝₀ @_ @α) map) = identity]
+    let map_identity: [@α: ο₀, ((identity @➝₀ @_ @α) map) = identity]
 
-    let map_▷: [@α: *, @β: *, @γ: *, f: α ➝₀ β, g: β ➝₀ γ,
+    let map_▷: [@α: ο₀, @β: ο₀, @γ: ο₀, f: α ➝₀ β, g: β ➝₀ γ,
       ((f ▷ g) map) = ((f map) ▷ (g map))]
   }
 
@@ -30,9 +30,10 @@ show class ⇒: [➝₀: [*, *, *], ➝₁: [*, *, *], @category₀: ➝₀ cate
 ## the two functors' dictionaries. a wrap such as `⨾` cannot stand in for it,
 ## as `➝` hath no morphisms of a wrapped object.
 show let ▷_⇒
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @: ➝₀ category,
-    @: ➝₁ category, @: ➝₂ category, @φ: [*, *], @χ: [*, *], @φ_⇒: ➝₀ ⇒ ➝₁ φ,
-    @χ_⇒: ➝₁ ⇒ ➝₂ χ, ➝₀ ⇒ ➝₂ {α: * ^ (α φ) χ}]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @: ο₂: *,
+    @➝₂: [ο₂, ο₂, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category,
+    @φ: [ο₀, ο₁], @χ: [ο₁, ο₂], @φ_⇒: ➝₀ ⇒ ➝₁ φ, @χ_⇒: ➝₁ ⇒ ➝₂ χ,
+    ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
   ≔ {f ^ (f map @_ @_ @_ @φ_⇒) map @_ @_ @_ @χ_⇒} ⇒_make {
     @α ^
       ((_ map @_ @_ @_ @χ_⇒) leibnitz (map_identity @_ @_ @_ @φ_⇒ @α)) transit
@@ -43,39 +44,7 @@ show let ▷_⇒
         ((f map @_ @_ @_ @φ_⇒) map_▷ @_ @_ @_ @χ_⇒ (g map @_ @_ @_ @φ_⇒))
   }
 
-## `a` is a natural transformation from `φ` to `χ` when its arrow at each
-## object agreeth with mapping: mapping an arrow and then taking `a` is
-## taking `a` and then mapping it. the source category appeareth only in the
-## functors' requirements, so it is given with `@`; at concrete types the
-## target category and the functors may need it too, as `identity_⇛ @→ @→`.
-show let ⇛
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
-    @χ: [*, *], @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₀ ⇒ ➝₁ χ, a: [@α: *, (α φ) ➝₁ (α χ)], *]
-  ≔ [@α: *, @β: *, f: α ➝₀ β,
-    ((f map: (α φ) ➝₁ (β φ)) ▷ a) = (a ▷ (f map: (α χ) ➝₁ (β χ)))]
-
-## taking `identity` at every object is natural.
-show let identity_⇛
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
-    @: ➝₀ ⇒ ➝₁ φ, ((identity @➝₁): [@α: *, (α φ) ➝₁ (α φ)]) ⇛ @➝₀]
-  ≔ {
-    @α, @β, f ^
-      ((f map: (α φ) ➝₁ (β φ)) ▷_identity) transit
-        (((f map: (α φ) ➝₁ (β φ)) identity_▷) symmetry)
-  }
-
-## two natural transformations compose to a natural transformation.
-show let ▷_⇛
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @: ➝₀ category, @: ➝₁ category, @φ: [*, *],
-    @χ: [*, *], @ψ: [*, *], @: ➝₀ ⇒ ➝₁ φ, @: ➝₀ ⇒ ➝₁ χ, @: ➝₀ ⇒ ➝₁ ψ,
-    a: [@α: *, (α φ) ➝₁ (α χ)], b: [@α: *, (α χ) ➝₁ (α ψ)], a_⇛: a ⇛ @➝₀,
-    b_⇛: b ⇛ @➝₀, ((a ▷ b): [@α: *, (α φ) ➝₁ (α ψ)]) ⇛ @➝₀]
-  ≔ {
-    @α, @β, f ^ >{transit,
-      (f map: (α φ) ➝₁ (β φ)) ▷_▷ a b,
-      (_ ▷ b) leibnitz (f a_⇛),
-      (a ▷_▷ (f map: (α χ) ➝₁ (β χ)) b) symmetry,
-      (a ▷ _) leibnitz (f b_⇛),
-      a ▷_▷ b (f map: (α ψ) ➝₁ (β ψ))
-    }
-  }
+## the identity functor: each object and each arrow to itself. it is a
+## value, as `▷_⇒` is.
+show let identity_⇒: [@: ο: *, @➝: [ο, ο, *], @: ➝ category, ➝ ⇒ ➝ {α: ο ^ α}]
+  ≔ {f ^ f} ⇒_make {@α ^ reflect} {f, g ^ reflect}

@@ -28,11 +28,31 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   constructors private, so equal contents are identical values, while
   `table` may hold duplicate keys. `tree` is a balanced table ordered by key.
 - `class/algebra/partial/category/` holdeth category theory past the class
-  `category`. `universal.tung`, `limit.tung`, `adjunction.tung`, and
-  `kan.tung` declare no class but state universal properties as types whose
-  one constructor carrieth the factoring, its law, and its uniqueness. a dual
-  is the same property over the duals of `type/dual.tung` and taketh the
-  suffix `_co`, as `limit_co` and `yoneda_co`.
+  `category`, one module for each concept with its dual beside it.
+  `universal.tung`, `limit.tung`, `terminal.tung`, `product.tung`,
+  `adjunction.tung`, `equivalence.tung`, `algebra.tung`, `triple.tung`, and
+  `kan.tung` declare no class but state structures as types whose one
+  constructor carrieth the data, its laws, and its uniqueness where it hath
+  one; a module owneth one data type, so each structure hath its own. a
+  structure over a composite functor, as an adjunction's triple over `▷_⇒`,
+  taketh the composite's dictionary as an `@` argument, since no bizen can
+  match a lambda; `monoidal.tung` and `closed.tung` are classes of one
+  category, and `⊗` is a `bifunctor`. `functor.tung` holdeth the class
+  `⇒`, `bifunctor.tung` the bifunctors of three categories, `natural.tung`
+  natural transformations, and `profunctor.tung` the profunctors on types.
+  `functor` and `class/functor/bifunctor.tung` are the cases on types, with
+  a value-first `map` and `bimap` that search findeth without an `@`
+  category, and each giveth a bizen of the general class on `→`. a
+  category's objects are values of a type `ο` that its arrow's kind fixeth,
+  `➝: [ο, ο, *]`, and a functor is `φ: [ο₀, ο₁]`; functions have types as
+  objects. `terminal` and `product` are stated directly, without a diagram. a
+  dual is the same property over the duals of `dual.tung` and taketh the
+  suffix `_co`, as `limit_co`, `triple_co`, and `yoneda_co`.
+- a monad of a category is a `triple`, since `monad` is the class of monads
+  on types; `category/function.tung` holdeth the category of functions'
+  instances, among them `monad_triple`. `category/yoneda.tung` is the yoneda
+  lemma for any category; on types the fallback category `→` is found, so
+  it serveth functors on types too.
 - fallible operations return `optional` or `string ∨ α`; nothing throweth.
 
 ## algebra

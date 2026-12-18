@@ -49,6 +49,13 @@ tests example =
         )
         >>= \program -> sameNormalIn program "yes pick" "zero",
     normalisesTo "a case function argument waiteth for a later argument to fix its input" (extended "let apply_to:[@α:*, @β:*, f:[α, β], a:α, β] ≔ a f let answer ≔ { yes ^ no, no ^ yes } apply_to yes ") "answer" "no",
+    -- a constructor's morphism in a category its result nameth is a hole
+    -- until the result meeteth the goal; a class carrier is no motive.
+    normalisesTo "a case function whose type is a hole waiteth for the goal" (extended (arrows ++ "let negation: bool arrow bool @to ≔ { yes ^ no, no ^ yes } arrow_of let answer ≔ match negation { f arrow_of ^ yes f } ")) "answer" "no",
+    accepts "an ascription whose expected type is a hole checketh its body against the annotation" $
+      extended (arrows ++ "let negation: bool arrow bool @to ≔ ({ yes ^ no, no ^ yes }: [bool, bool]) arrow_of "),
+    rejectContaining "a waiting case function is still checked against the goal" "cannot unify" $
+      extended (arrows ++ "let negation: bool arrow bool @to ≔ { yes ^ zero, no ^ zero } arrow_of "),
     accepts "a computed scrutinee is replaced in the goal by each row's constructor" $
       compiled
         ( example
@@ -109,6 +116,7 @@ tests example =
   ]
   where
     extended = compiled . (example ++)
+    arrows = "let to:[α:*, β:*, *] ≔ [α, β] class kept:[➝:[*, *, *], *] { let keep:[@α:*, α ➝ α] } bizen: to kept { let keep ≔ {a ^ a} } type arrow:[@➝:[*, *, *], @kept:➝ kept, α:*, β:*, *] { arrow_of:[α ➝ β, α arrow β @➝] } "
     tags = "type tag:[bool, *] { mark:yes tag, other:no tag } "
     two = "((zero next) next)"
     four = "((((zero next) next) next) next)"
@@ -291,8 +299,14 @@ etaTests =
     -- without fields, any two values are equal; only their types tell so.
     accepts "any two values of a fieldless family are equal" $
       compileAs "eta.tung" (families ++ "let units: [a: one, b: one, a = b] ≔ reflect let under: [f: [two, one], g: [two, one], b: two, (b f) = (b g)] ≔ reflect "),
+    -- the kernel meeteth an application of another head by η, not by its
+    -- spine.
+    accepts "an applied pair equaleth its fields on either side" $
+      compileAs "eta.tung" (families ++ "let applied: [@α: *, @β: *, @γ: *, f: [γ, α ∧ β], c: γ, (c f) = (((c f) first) ⸴ ((c f) second))] ≔ reflect let back: [@α: *, @β: *, @γ: *, f: [γ, α ∧ β], c: γ, (((c f) first) ⸴ ((c f) second)) = (c f)] ≔ reflect "),
     rejectContaining "a pair is not determined by its type" "cannot unify" $
       compileAs "eta.tung" (families ++ "let bad: [p: one ∧ two, q: one ∧ two, p = q] ≔ reflect "),
+    rejectContaining "an applied pair is not its fields swapped" "cannot unify" $
+      compileAs "eta.tung" (families ++ "let bad: [f: [one, two ∧ two], c: one, (c f) = (((c f) second) ⸴ ((c f) first))] ≔ reflect "),
     rejectContaining "a family of two constructors hath no η" "cannot unify" $
       compileAs "eta.tung" (families ++ "let bad: [a: two, a = yea] ≔ reflect "),
     rejectContaining "a recursive family hath no η" "cannot unify" $

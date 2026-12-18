@@ -32,7 +32,10 @@ group = do
 typeCompositionCases :: [Test]
 typeCompositionCases =
   [ typeOk "general type composition preserveth left and right association" "type pair: [a:*, b:*, *] {} type _box: [a:*, *] { box: a _box } let left:* ≔ <{pair, ℤ, string, unicode} let right:* ≔ >{pair, ℤ, string, unicode} let l:left _box ≔ (box:((ℤ pair string) pair unicode) _box) let r:right _box ≔ (box:(ℤ pair (string pair unicode)) _box)",
-    typeOk "explicit type inputs accept composition" "type pair: [a:*, b:*, *] {} let keep:[@a:*, x:ℤ, ℤ] ≔ x let value:ℤ ≔ +1 keep @>{pair, ℤ, string, unicode}"
+    typeOk "explicit type inputs accept composition" "type pair: [a:*, b:*, *] {} let keep:[@a:*, x:ℤ, ℤ] ≔ x let value:ℤ ≔ +1 keep @>{pair, ℤ, string, unicode}",
+    -- a constructor taketh its type's header inputs implicitly, and one no
+    -- call writeth stayeth unwritten, so `@→` reacheth the arrow.
+    typeOk "a constructor passeth an unwritten header input" "let →:[α:*, β:*, *] ≔ [α, β] type link:[@: ο:*, @➝:[ο, ο, *], α:ο, *] { link_of:[α link @➝] } let made:ℤ link @→ ≔ link_of @→ @ℤ"
   ]
 
 kindCases :: [Test]

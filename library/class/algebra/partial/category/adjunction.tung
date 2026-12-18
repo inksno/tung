@@ -9,37 +9,37 @@ bring is.tung
 ## `➝₁` back to `➝₀`. the unit taketh each object into `χ` after `φ`, the
 ## counit taketh `φ` after `χ` back, both are natural, and following one by
 ## the other through either functor is `identity`.
-show type ⊣: [@➝₀: [*, *, *], @➝₁: [*, *, *], φ: [*, *], χ: [*, *],
-  @category₀: ➝₀ category, @category₁: ➝₁ category, @forth: ➝₀ ⇒ ➝₁ φ,
-  @back: ➝₁ ⇒ ➝₀ χ, *] {
-    adjunction_of: [unit: [@α: *, α ➝₀ ((α φ) χ)],
-      counit: [@β: *, ((β χ) φ) ➝₁ β],
-      unit_⇛: [@α: *, @β: *, f: α ➝₀ β,
+show type ⊣: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *],
+  φ: [ο₀, ο₁], χ: [ο₁, ο₀], @category₀: ➝₀ category, @category₁: ➝₁ category,
+  @forth: ➝₀ ⇒ ➝₁ φ, @back: ➝₁ ⇒ ➝₀ χ, *] {
+    adjunction_of: [unit: [@α: ο₀, α ➝₀ ((α φ) χ)],
+      counit: [@β: ο₁, ((β χ) φ) ➝₁ β],
+      unit_⇛: [@α: ο₀, @β: ο₀, f: α ➝₀ β,
         (f (▷ @➝₀) (unit @β)) =
           ((unit @α) (▷ @➝₀) ((f (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ)))],
-      counit_⇛: [@α: *, @β: *, f: α ➝₁ β,
+      counit_⇛: [@α: ο₁, @β: ο₁, f: α ➝₁ β,
         (((f (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @β)) =
           ((counit @α) (▷ @➝₁) f)],
-      triangle_forth: [@α: *,
+      triangle_forth: [@α: ο₀,
         (((unit @α) (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @(α φ))) = identity],
-      triangle_back: [@β: *,
+      triangle_back: [@β: ο₁,
         ((unit @(β χ)) (▷ @➝₀) ((counit @β) (map @➝₁ @➝₀ @χ))) = identity],
       φ ⊣ χ @➝₀ @➝₁]
   }
 
 ## an adjunction's unit at `α`.
 show let unit
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    α ➝₀ ((α φ) χ)]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, α ➝₀ ((α φ) χ)]
   ≔ match a { u adjunction_of _ _ _ _ _ ^ u @α }
 
 ## `a transpose₁ f` turneth `f: α ➝₀ (β χ)` into `(α φ) ➝₁ β`: `f` mapped by
 ## `φ`, then the counit.
 show let transpose₁
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, f: α ➝₀ (β χ), (α φ) ➝₁ β]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, f: α ➝₀ (β χ), (α φ) ➝₁ β]
   ≔ match a {
     _ adjunction_of counit _ _ _ _ ^ (f (map @➝₀ @➝₁ @φ)) (▷ @➝₁) (counit @β)
   }
@@ -47,16 +47,17 @@ show let transpose₁
 ## `a transpose₀ g` turneth `g: (α φ) ➝₁ β` into `α ➝₀ (β χ)`: the unit, then
 ## `g` mapped by `χ`.
 show let transpose₀
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, g: (α φ) ➝₁ β, α ➝₀ (β χ)]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, g: (α φ) ➝₁ β, α ➝₀ (β χ)]
   ≔ ((a unit): α ➝₀ ((α φ) χ)) (▷ @➝₀) (g (map @➝₁ @➝₀ @χ))
 
 ## turning `g` into `➝₀` and back giveth `g`.
 show let transpose₀_transpose₁
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, g: (α φ) ➝₁ β, (a transpose₁ (a transpose₀ g)) = g]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, g: (α φ) ➝₁ β,
+    (a transpose₁ (a transpose₀ g)) = g]
   ≔ match a {
     unit adjunction_of counit _ counit_⇛ triangle_forth _ ^ (
       let up ≔ (unit @α) (map @➝₀ @➝₁ @φ)
@@ -75,9 +76,10 @@ show let transpose₀_transpose₁
 
 ## turning `f` into `➝₁` and back giveth `f`.
 show let transpose₁_transpose₀
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, f: α ➝₀ (β χ), (a transpose₀ (a transpose₁ f)) = f]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, f: α ➝₀ (β χ),
+    (a transpose₀ (a transpose₁ f)) = f]
   ≔ match a {
     unit adjunction_of counit unit_⇛ _ _ triangle_back ^ (
       let across ≔ (f (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ)
@@ -96,9 +98,9 @@ show let transpose₁_transpose₀
 
 ## turning into `➝₁` keepeth composition with a mapped morphism.
 show let transpose₁_▷
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, @γ: *, f: α ➝₀ (β χ), k: β ➝₁ γ,
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, @γ: ο₁, f: α ➝₀ (β χ), k: β ➝₁ γ,
     (a transpose₁ (f (▷ @➝₀) (k (map @➝₁ @➝₀ @χ)))) =
       ((a transpose₁ f) (▷ @➝₁) k)]
   ≔ match a {
@@ -117,9 +119,9 @@ show let transpose₁_▷
 
 ## turning into `➝₀` keepeth composition with `k`, which it mappeth by `χ`.
 show let transpose₀_▷
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    @β: *, @γ: *, g: (α φ) ➝₁ β, k: β ➝₁ γ,
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, @β: ο₁, @γ: ο₁, g: (α φ) ➝₁ β, k: β ➝₁ γ,
     (a transpose₀ (g (▷ @➝₁) k)) =
       ((a transpose₀ g) (▷ @➝₀) (k (map @➝₁ @➝₀ @χ)))]
   ≔ match a {
@@ -130,10 +132,11 @@ show let transpose₀_▷
 
 ## mapping by `χ` keepeth a cone over the diagram `δ`.
 let lemma_keep_cone
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @χ: [*, *], @δ: [*, *],
-    @: ➝₀ category, @: ➝₁ category, @: ➝₂ category, @diagram: ➝₂ ⇒ ➝₁ δ,
-    @_: ➝₁ ⇒ ➝₀ χ, @λ: *, p: [@α: *, λ ➝₁ (α δ)], p_cone: p cone @➝₂ @➝₁ @δ,
-    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) cone @_ @_ @_
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @: ο₂: *,
+    @➝₂: [ο₂, ο₂, *], @χ: [ο₁, ο₀], @δ: [ο₂, ο₁], @: ➝₀ category,
+    @: ➝₁ category, @: ➝₂ category, @diagram: ➝₂ ⇒ ➝₁ δ, @_: ➝₁ ⇒ ➝₀ χ, @λ: ο₁,
+    p: [@α: ο₂, λ ➝₁ (α δ)], p_cone: p cone @➝₂ @➝₁ @δ,
+    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: ο₂, (λ χ) ➝₀ ((α δ) χ)]) cone @_ @_ @_
       @▷_⇒]
   ≔ {
     @α, @β, f ^
@@ -146,18 +149,19 @@ let lemma_keep_cone
 ## turned into `➝₁`, is a cone over `δ`; its factoring, turned back, factoreth
 ## `c`.
 show let keep_limit
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @➝₂: [*, *, *], @φ: [*, *], @χ: [*, *],
-    @δ: [*, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category, @_: ➝₀ ⇒ ➝₁ φ,
-    @_: ➝₁ ⇒ ➝₀ χ, @diagram: ➝₂ ⇒ ➝₁ δ, a: φ ⊣ χ @➝₀ @➝₁, @λ: *,
-    p: [@α: *, λ ➝₁ (α δ)], limiting: p limit @➝₂ @➝₁ @δ,
-    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: *, (λ χ) ➝₀ ((α δ) χ)]) limit @_ @_ @_
-      @_ @_ @▷_⇒]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @: ο₂: *,
+    @➝₂: [ο₂, ο₂, *], @φ: [ο₀, ο₁], @χ: [ο₁, ο₀], @δ: [ο₂, ο₁], @: ➝₀ category,
+    @: ➝₁ category, @: ➝₂ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    @diagram: ➝₂ ⇒ ➝₁ δ, a: φ ⊣ χ @➝₀ @➝₁, @λ: ο₁, p: [@α: ο₂, λ ➝₁ (α δ)],
+    limiting: p limit @➝₂ @➝₁ @δ,
+    ({@α ^ (p @α) (map @➝₁ @➝₀ @χ)}: [@α: ο₂, (λ χ) ➝₀ ((α δ) χ)]) limit @_ @_
+      @_ @_ @_ @▷_⇒]
   ≔ match limiting {
     p_cone limit_of factor factor_▷ alone ^ (
-      let lower: [@μ: *, c: [@α: *, μ ➝₀ ((α δ) χ)], [@α: *, (μ φ) ➝₁ (α δ)]]
+      let lower: [@μ: ο₀, c: [@α: ο₂, μ ➝₀ ((α δ) χ)], [@α: ο₂, (μ φ) ➝₁ (α δ)]]
         ≔ {@α ^ a transpose₁ (c @α)}
       let lower_cone
-        : [@μ: *, c: [@α: *, μ ➝₀ ((α δ) χ)], c_cone: c cone @_ @_ @_ @▷_⇒,
+        : [@μ: ο₀, c: [@α: ο₂, μ ➝₀ ((α δ) χ)], c_cone: c cone @_ @_ @_ @▷_⇒,
           (c lower) cone @➝₂ @➝₁ @δ]
         ≔ {
           @α, @β, f ^
@@ -195,9 +199,9 @@ show let keep_limit
 ## morphism `f` into an object of `χ` factoreth through it by its transpose,
 ## and by nothing else.
 show let unit_universal
-  : [@➝₀: [*, *, *], @➝₁: [*, *, *], @φ: [*, *], @χ: [*, *], @: ➝₀ category,
-    @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁, @α: *,
-    ((a unit): α ➝₀ ((α φ) χ)) universal @➝₁ @➝₀ @χ]
+  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
+    a: φ ⊣ χ @➝₀ @➝₁, @α: ο₀, ((a unit): α ➝₀ ((α φ) χ)) universal @➝₁ @➝₀ @χ]
   ≔ {@β, f ^ a transpose₁ f} universal_of {@β, f ^ a transpose₁_transpose₀ f} {
     @β, f, g, factoring ^
       ((a transpose₀_transpose₁ g) symmetry) transit

@@ -255,11 +255,15 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
   solveDeterminedInstances environment names
   let (late, early) = partition (\(_, _, _, afterGoal) -> afterGoal) (reverse deferred)
   -- a postponed case function is checked once later arguments have fixed
-  -- its input type, then filleth the hole that stood for it.
-  forM_ early checkDeferred
-  unless (null late) do
+  -- its input type, then filleth the hole that stood for it. one whose input
+  -- they left unknown, as a constructor's morphism in a category the result
+  -- nameth, waiteth for the result to meet the goal.
+  waits <- mapM (\entry@(expression, domain, _, _) -> (,entry) <$> unknownCaseInput expression domain) early
+  forM_ [entry | (False, entry) <- waits] checkDeferred
+  let afterGoal = [entry | (True, entry) <- waits] ++ late
+  unless (null afterGoal) do
     forM_ goal (E.unify context ty)
-    forM_ late checkDeferred
+    forM_ afterGoal checkDeferred
   pure (term, ty)
   where
     checkDeferred (expression, domain, hole, _) = do
@@ -327,12 +331,13 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
           term <- checkExpression environment names scope expression domain
           value <- evalArgument scope term
           pure (term, value, explicit, implicit, deferred, False)
-    -- a case function cannot split an input whose type is still a hole.
+    -- a case function cannot split an input whose type is still a hole, nor
+    -- read inputs from a type that is one.
     unknownCaseInput expression domain = case expression of
       Cases _ ->
         E.force domain >>= \case
           N.VPi _ input _ -> isJust . E.metaSpine <$> E.force input
-          _ -> pure False
+          other -> pure (isJust (E.metaSpine other))
       _ -> pure False
 
 -- an implicit input whose type applieth a class, filled by instance search.
@@ -674,7 +679,11 @@ checkAscription environment names scope body annotation expected checkBody =
               specialise names scope term written expected
         written -> do
           E.unify (scopeContext scope) written expected
-          checkBody scope body expected
+          -- an expected type that still waiteth on a hole, as a constructor's
+          -- input before its result is known, saith less than the
+          -- annotation, which a case function needeth to read its inputs.
+          waiting <- isJust . E.metaSpine <$> E.force expected
+          checkBody scope body (if waiting then written else expected)
   where
     writtenImplicit = \case
       Product (Parameter {parameterPlicity = Implicit} : _) _ -> True

@@ -1,0 +1,67 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/bifunctor.tung
+bring class/algebra/partial/category/isomorphism.tung
+bring class/algebra/partial/semigroupoid.tung
+bring combinator.tung
+bring is.tung
+bring type/and.tung
+bring type/one.tung
+
+## a monoidal category: the bifunctor `⊗` setteth objects of `➝` beside
+## each other, and `ι` beside an object leaveth it as it is. the
+## isomorphisms that reassociate and drop `ι` are natural, and the two ways
+## to reassociate four objects, the pentagon, and to drop `ι` between two,
+## the triangle, agree.
+show class monoidal: [@ο: *, ➝: [ο, ο, *], @category: ➝ category, ⊗: [ο, ο, ο],
+  @: ➝ bifunctor ➝ ➝ ⊗, ι: ο, *] {
+    let ⊗_⊗: [@α: ο, @β: ο, @γ: ο, ((α ⊗ β) ⊗ γ) ≅ (α ⊗ (β ⊗ γ)) @➝]
+
+    let unit_⊗: [@α: ο, (ι ⊗ α) ≅ α @➝]
+
+    let ⊗_unit: [@α: ο, (α ⊗ ι) ≅ α @➝]
+
+    let ⊗_⊗_⇛: [@α₀: ο, @α₁: ο, @α₂: ο, @β₀: ο, @β₁: ο, @β₂: ο, f₀: α₀ ➝ β₀,
+      f₁: α₁ ➝ β₁, f₂: α₂ ➝ β₂,
+      (((f₀ bimap f₁) bimap f₂) ▷ ((⊗_⊗ @β₀ @β₁ @β₂) forth)) =
+        (((⊗_⊗ @α₀ @α₁ @α₂) forth) ▷ (f₀ bimap (f₁ bimap f₂)))]
+
+    let unit_⊗_⇛: [@α: ο, @β: ο, f: α ➝ β,
+      (((identity @➝ @_ @ι) bimap f) ▷ ((unit_⊗ @β) forth)) =
+        (((unit_⊗ @α) forth) ▷ f)]
+
+    let ⊗_unit_⇛: [@α: ο, @β: ο, f: α ➝ β,
+      ((f bimap (identity @➝ @_ @ι)) ▷ ((⊗_unit @β) forth)) =
+        (((⊗_unit @α) forth) ▷ f)]
+
+    let pentagon: [@α: ο, @β: ο, @γ: ο, @δ: ο,
+      (((⊗_⊗ @(α ⊗ β) @γ @δ) forth) ▷ ((⊗_⊗ @α @β @(γ ⊗ δ)) forth)) =
+        ((((⊗_⊗ @α @β @γ) forth) bimap (identity @➝ @_ @δ)) ▷
+          (((⊗_⊗ @α @(β ⊗ γ) @δ) forth) ▷
+            ((identity @➝ @_ @α) bimap ((⊗_⊗ @β @γ @δ) forth))))]
+
+    let triangle: [@α: ο, @β: ο,
+      (((⊗_⊗ @α @ι @β) forth) ▷ ((identity @➝ @_ @α) bimap ((unit_⊗ @β) forth)))
+        = (((⊗_unit @α) forth) bimap (identity @➝ @_ @β))]
+  }
+
+## functions with pairs and `𝟙` are monoidal: pairs reassociate and drop
+## `𝟙` by computation.
+bizen: → monoidal ∧ 𝟙 {
+  let ⊗_⊗ ≔ {(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism_of {
+    a ⸴ (b ⸴ c) ^ (a ⸴ b) ⸴ c
+  } reflect reflect
+
+  let unit_⊗ ≔ {_ ⸴ a ^ a} isomorphism_of (only ⸴) reflect reflect
+
+  let ⊗_unit ≔ {a ⸴ _ ^ a} isomorphism_of {a ^ a ⸴ only} reflect reflect
+
+  let ⊗_⊗_⇛: [_:, _:, _:] ≔ reflect
+
+  let unit_⊗_⇛: [_:] ≔ reflect
+
+  let ⊗_unit_⇛: [_:] ≔ reflect
+
+  let pentagon ≔ reflect
+
+  let triangle ≔ reflect
+}

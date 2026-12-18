@@ -128,8 +128,9 @@ bracket display names items = \case
         name = fresh names (Just domain)
         written = render display names domain
         -- an implicit input that nothing mentioneth is `@_`, or `@:` when
-        -- only search filleth it.
+        -- no call writeth it, named when a later type mentioneth it.
         item = case plicity of
+          Searched | used -> "@: " ++ name ++ ": " ++ written
           Searched -> "@: " ++ written
           Implicit | not used && not (returnsSort domain) -> "@_: " ++ written
           Implicit -> "@" ++ name ++ ": " ++ written

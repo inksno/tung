@@ -86,6 +86,7 @@ rendereth a type.
 | common term    | tung     | origin |
 | -------------- | -------- | ------ |
 | absorb         | swallow  |        |
+| category monad | triple   |        |
 | change         | tweak    |        |
 | condition      | kilter   |        |
 | default        | fallback |        |

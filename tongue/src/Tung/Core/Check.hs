@@ -62,6 +62,7 @@ import Data.Containers.ListUtils (nubOrd)
 import Data.Foldable (foldlM, traverse_)
 import Data.List (sort)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (isJust)
 import Data.Set qualified as Set
 import GHC.Generics (Generic)
 import Tung.Core.Interval qualified as I
@@ -639,14 +640,18 @@ convert globals context actual expected = do
     -- where only its type can decide.
     compareTerms _ (Local left) (Local right) | left == right = pure ()
     compareTerms _ (Global left ls) (Global right rs) | left == right, length ls == length rs = traverse_ oblige (zipWith LevelEqual ls rs)
-    compareTerms current left@(Apply lp lf la) right@(Apply rp rf ra) | lp == rp = do
-      -- applications of different values may still be equal by their type.
-      universes <- get
-      case runStateT (compareTerms current lf rf >> compareTerms current la ra) universes of
-        Right ((), after) -> put after
-        Left problem -> do
-          unit <- (&&) <$> unitTyped current left <*> unitTyped current right
-          unless unit (lift (Left problem))
+    -- a constructor applied to its fields meeteth an application of another
+    -- head by η below, as `(c g) project₀ ⸴ (c g) project₁` meeteth `c g`.
+    compareTerms current left@(Apply lp lf la) right@(Apply rp rf ra)
+      | lp == rp,
+        isJust (etaTerm left) == isJust (etaTerm right) = do
+          -- applications of different values may still be equal by their type.
+          universes <- get
+          case runStateT (compareTerms current lf rf >> compareTerms current la ra) universes of
+            Right ((), after) -> put after
+            Left problem -> do
+              unit <- (&&) <$> unitTyped current left <*> unitTyped current right
+              unless unit (lift (Left problem))
     compareTerms _ (Literal ln lv) (Literal rn rv) | ln == rn, lv == rv = pure ()
     compareTerms _ left right | intervalEnd left, left == right = pure ()
     compareTerms current left right | Just step <- congruent compareTerms compareTerms current left right = step

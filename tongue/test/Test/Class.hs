@@ -95,8 +95,30 @@ tests example =
       extended "class bad:[α:*, *] { let f:[α, α] let rule:[x:α, (x f) = yea] } ",
     rejectContaining "requirements precede bare slots" "must precede bare slots" $
       extended "let bad:[𝟚, @:𝟚 hath_≍, 𝟚] ≔ {x ^ x} ",
-    rejectContaining "an implicit class parameter is a requirement" "written @name:class" $
+    rejectContaining "an implicit class parameter is a requirement or a type a later one nameth" "written @name:class" $
       extended "class bad:[@α:*, *] { let f:[α, α] } ",
+    -- a category's objects are an implicit parameter that its arrow's kind
+    -- fixeth: functions have types as objects, `below` bits, and a written
+    -- `@` argument passeth the unwritten objects to reach the arrow.
+    normalisesTo
+      "an implicit class parameter is the objects of a later parameter"
+      ( compiled
+          """
+          let →:[α:*, β:*, *] ≔ [α, β]
+          class compose:[@ο:*, ➝:[ο, ο, *], *] { let then:[@α:ο, @β:ο, @γ:ο, α ➝ β, β ➝ γ, α ➝ γ] }
+          bizen fallback:→ compose { let then: [f:, g:, a:] ≔ (a f) g }
+          type bit:* { low:bit, high:bit }
+          type below:[bit, bit, *] { same:[@a:bit, a below a] }
+          bizen:below compose { let then ≔ {f, same ^ f} }
+          let twice:[@: ο:*, @➝:[ο, ο, *], @:➝ compose, @α:ο, f:α ➝ α, α ➝ α] ≔ f then f
+          let kept:high below high ≔ same twice @below
+          let value:ℤ ≔ +1 ({x ^ x} twice @→)
+          """
+      )
+      "value"
+      "+1",
+    rejectContaining "no call writeth a named input written `@:`" "a written `@` argument hath no implicit input left to fill" $
+      compiled "let →:[α:*, β:*, *] ≔ [α, β] let count:[@: ο:*, @➝:[ο, ο, *], @α:ο, ℤ] ≔ +1 let wrong:ℤ ≔ count @→ @ℤ @ℤ",
     -- a named requirement is a parameter found where the class is applied, so
     -- a law about it meeteth the caller's own dictionary; a parent is a field
     -- of each dictionary, which a caller's dictionary is not.

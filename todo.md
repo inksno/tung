@@ -43,6 +43,10 @@ tracked `.tung` file and stage test input against an exact oracle.
   lookups is still about a tenth. lean's kernel remembereth pairs found
   equal; tung's would have to keep a pair's universe obligations, which a
   trial undone droppeth.
+- make a hopeless instance search fail fast. on 2026-12-18 a goal
+  `➝₀ ⇒ ➝₀ {α ^ (α φ) χ}`, which no bizen can match, took 283 seconds to
+  reject in a constructor of `category/triple.tung` before its dictionary
+  was passed as `@▷_⇒`; the declaration then checked in a second.
 
 ## release
 

@@ -9,6 +9,7 @@
 # file's last name, as `list~empty`; a word after the path chooseth another
 # qualifier. a `tung.yaml` file nameth the libraries a project useth, and
 # `often.tung` bringeth the common names.
+bring class/algebra/partial/semigroupoid.tung
 bring effect/fallible.tung
 bring is.tung
 bring often.tung
@@ -226,6 +227,16 @@ let same: 𝟚 ≔ yea mirror_twice @_ @unmoved
 # a class may require another, as `[α: *, @: α hath_≍, *]`. `bizen 10:`
 # setteth a priority, `bizen fallback:` serveth when nothing else fitteth, and
 # `β: * out` marketh a class input that search findeth from the others.
+# an implicit class input may be one a later input's type fixeth: a
+# category's objects are values of a type `ο` that its arrow's kind fixeth, as
+# `semigroupoid: [@ο: *, ➝: [ο, ο, *], *]`. a signature bindeth such a type as
+# `@: ο: *`, which no call writeth, so `@→` still reacheth the arrow; on
+# functions `ο` is `*`.
+let thrice: [@: ο: *, @➝: [ο, ο, *], @: ➝ semigroupoid, @α: ο, f: α ➝ α, α ➝ α]
+  ≔ f ▷ (f ▷ f)
+
+let add_six: [ℤ, ℤ] ≔ add_two thrice @→
+
 # 12. proofs
 # `a = b` is the type of proofs that a and b are the same. `reflect` proveth
 # what computing both sides sheweth.
