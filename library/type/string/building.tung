@@ -103,12 +103,12 @@ bizen: string semigroup_· {
   let · ≔ join_string
 
   let ·_·: [a:, b:, c:] ≔ >{transit,
-    {l ^ ((a string_to_list) hath_multiply~· l) list_to_string} leibnitz
-      (((b string_to_list) hath_multiply~· (c string_to_list)) string_list),
+    {l ^ (l hath_multiply~· (c string_to_list)) list_to_string} leibnitz
+      (((a string_to_list) hath_multiply~· (b string_to_list)) string_list),
     list_to_string leibnitz
       ((a string_to_list) ·_· (b string_to_list) (c string_to_list)),
-    {l ^ (l hath_multiply~· (c string_to_list)) list_to_string} leibnitz
-      ((((a string_to_list) hath_multiply~· (b string_to_list)) string_list)
+    {l ^ ((a string_to_list) hath_multiply~· l) list_to_string} leibnitz
+      ((((b string_to_list) hath_multiply~· (c string_to_list)) string_list)
         symmetry)
   }
 }

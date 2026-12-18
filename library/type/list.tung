@@ -65,7 +65,7 @@ let append: [@α: *, α list, α list, α list] ≔ {
 bizen: [@α: *, (α list) semigroup_·] {
   let · ≔ append
 
-  let ·_·: [a:, b:, c:] ≔ {a… ^ (a… · (b · c)) = ((a… · b) · c)} unbuild list
+  let ·_·: [a:, b:, c:] ≔ {a… ^ ((a… · b) · c) = (a… · (b · c))} unbuild list
     reflect {first, _, proof ^ (first ‥) leibnitz proof} a
 }
 
@@ -113,7 +113,7 @@ let lemma_bind_·
     empty   ^ reflect,
     a ‥ a…′ ^
       (((a f) ·) leibnitz (a…′ lemma_bind_· b… f)) transit
-        ((a f) ·_· ((a…′ map f) flat) ((b… map f) flat))
+        (((a f) ·_· ((a…′ map f) flat) ((b… map f) flat)) symmetry)
   }
 
 ## binding twice is binding once to the bound continuation.

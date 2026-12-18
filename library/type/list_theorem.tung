@@ -39,7 +39,7 @@ show let ·_empty: [@α: *, a…: α list, (a… · empty) = a…] ≔ match a�
 ## appending is associative.
 show let ·_·
   : [@α: *, a…: α list, b…: α list, c…: α list,
-    (a… · (b… · c…)) = ((a… · b…) · c…)]
+    ((a… · b…) · c…) = (a… · (b… · c…))]
   ≔ match a… {
     empty            ^ reflect,
     first ‥ leftover ^ (first ‥) leibnitz (leftover ·_· b… c…)
@@ -139,7 +139,7 @@ show let reverse_onto
     empty            ^ reflect,
     first ‥ leftover ^ >{transit,
       leftover reverse_onto (first ‥ start),
-      (leftover reverse) ·_· (first ‥ empty) start,
+      ((leftover reverse) ·_· (first ‥ empty) start) symmetry,
       (_ · start) leibnitz ((leftover reverse_onto (first ‥ empty)) symmetry)
     }
   }
@@ -271,7 +271,8 @@ show let flat_·
   ≔ match a… {
     empty   ^ reflect,
     a ‥ a…′ ^
-      ((a ·) leibnitz (a…′ flat_· b…)) transit (a ·_· (a…′ flat) (b… flat))
+      ((a ·) leibnitz (a…′ flat_· b…)) transit
+        ((a ·_· (a…′ flat) (b… flat)) symmetry)
   }
 
 ## mapping a flattened list mappeth each inner list.

@@ -156,7 +156,7 @@ show let next_+: [a: ℕ, b: ℕ, ((a next) + b) = ((a + b) next)] ≔ match b {
   b′ next ^ next leibnitz (a next_+ b′)
 }
 
-let lemma_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ match c {
+let lemma_+_+: [a: ℕ, b: ℕ, c: ℕ, ((a + b) + c) = (a + (b + c))] ≔ match c {
   0       ^ reflect,
   c′ next ^ next leibnitz (a lemma_+_+ b c′)
 }
@@ -172,14 +172,14 @@ let lemma_+_trade
   : [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ (
     let inner: [(b + (c + d)) = (c + (b + d))] ≔ >{transit,
-      b lemma_+_+ c d,
+      (b lemma_+_+ c d) symmetry,
       (_ + d) leibnitz (b lemma_+_commute c),
-      (c lemma_+_+ b d) symmetry
+      c lemma_+_+ b d
     }
     yield >{transit,
-      (a lemma_+_+ b (c + d)) symmetry,
+      a lemma_+_+ b (c + d),
       (a +) leibnitz inner,
-      a lemma_+_+ c (b + d)
+      (a lemma_+_+ c (b + d)) symmetry
     }
   )
 
@@ -198,7 +198,7 @@ let lemma_·_+: [a: ℕ, b: ℕ, c: ℕ, (a · (b + c)) = ((a · b) + (a · c))]
     0       ^ reflect,
     c′ next ^
       ((_ + a) leibnitz (a lemma_·_+ b c′)) transit
-        (((a · b) lemma_+_+ (a · c′) a) symmetry)
+        ((a · b) lemma_+_+ (a · c′) a)
   }
 
 let lemma_+_·: [a: ℕ, b: ℕ, c: ℕ, ((a + b) · c) = ((a · c) + (b · c))]
@@ -209,10 +209,11 @@ let lemma_+_·: [a: ℕ, b: ℕ, c: ℕ, ((a + b) · c) = ((a · c) + (b · c))]
         ((a · c′) lemma_+_trade (b · c′) a b)
   }
 
-let lemma_·_·: [a: ℕ, b: ℕ, c: ℕ, (a · (b · c)) = ((a · b) · c)] ≔ match c {
+let lemma_·_·: [a: ℕ, b: ℕ, c: ℕ, ((a · b) · c) = (a · (b · c))] ≔ match c {
   0       ^ reflect,
   c′ next ^
-    (a lemma_·_+ (b · c′) b) transit ((_ + (a · b)) leibnitz (a lemma_·_· b c′))
+    ((_ + (a · b)) leibnitz (a lemma_·_· b c′)) transit
+      ((a lemma_·_+ (b · c′) b) symmetry)
 }
 
 bizen: ℕ order_partial {
@@ -308,9 +309,9 @@ show let +_∸: [a: ℕ, b: ℕ, ((a + b) ∸ b) = a] ≔ match b {
 
 ## the last two of three summands may swap places.
 let lemma_+_turn: [a: ℕ, b: ℕ, c: ℕ, ((a + b) + c) = ((a + c) + b)] ≔ >{transit,
-  (a lemma_+_+ b c) symmetry,
+  a lemma_+_+ b c,
   (a +) leibnitz (b lemma_+_commute c),
-  a lemma_+_+ c b
+  (a lemma_+_+ c b) symmetry
 }
 
 ## multiplying by a number's next addeth one more copy.

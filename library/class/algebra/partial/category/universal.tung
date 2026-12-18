@@ -50,13 +50,13 @@ show let unique
       yield there isomorphism_of again
         (u factor_self u_universal (there ▷ again) >{transit,
           (u ▷ _) leibnitz (there (map_▷ @➝₀ @➝₁ @φ) again),
-          u ▷_▷ (there (map @➝₀ @➝₁ @φ)) (again (map @➝₀ @➝₁ @φ)),
+          (u ▷_▷ (there (map @➝₀ @➝₁ @φ)) (again (map @➝₀ @➝₁ @φ))) symmetry,
           (_ ▷ (again (map @➝₀ @➝₁ @φ))) leibnitz (v u_through),
           u v_through
         })
         (v factor_self v_universal (again ▷ there) >{transit,
           (v ▷ _) leibnitz (again (map_▷ @➝₀ @➝₁ @φ) there),
-          v ▷_▷ (again (map @➝₀ @➝₁ @φ)) (there (map @➝₀ @➝₁ @φ)),
+          (v ▷_▷ (again (map @➝₀ @➝₁ @φ)) (there (map @➝₀ @➝₁ @φ))) symmetry,
           (_ ▷ (there (map @➝₀ @➝₁ @φ))) leibnitz (u v_through),
           v u_through
         })

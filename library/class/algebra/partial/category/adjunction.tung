@@ -63,9 +63,9 @@ show let transpose₀_transpose₁
       yield >{transit,
         (_ (▷ @➝₁) (counit @β)) leibnitz
           ((unit @α) (map_▷ @➝₀ @➝₁ @φ) (g (map @➝₁ @➝₀ @χ))),
-        (up (▷_▷ @➝₁) back (counit @β)) symmetry,
+        up (▷_▷ @➝₁) back (counit @β),
         (up (▷ @➝₁) _) leibnitz (g counit_⇛),
-        up (▷_▷ @➝₁) (counit @(α φ)) g,
+        (up (▷_▷ @➝₁) (counit @(α φ)) g) symmetry,
         (_ (▷ @➝₁) g) leibnitz (triangle_forth @α),
         g (identity_▷ @➝₁)
       }
@@ -84,9 +84,9 @@ show let transpose₁_transpose₀
       yield >{transit,
         ((unit @α) (▷ @➝₀) _) leibnitz
           ((f (map @➝₀ @➝₁ @φ)) (map_▷ @➝₁ @➝₀ @χ) (counit @β)),
-        (unit @α) (▷_▷ @➝₀) across down,
+        ((unit @α) (▷_▷ @➝₀) across down) symmetry,
         (_ (▷ @➝₀) down) leibnitz ((f unit_⇛) symmetry),
-        (f (▷_▷ @➝₀) (unit @(β χ)) down) symmetry,
+        f (▷_▷ @➝₀) (unit @(β χ)) down,
         (f (▷ @➝₀) _) leibnitz (triangle_back @β),
         f (▷_identity @➝₀)
       }
@@ -107,9 +107,9 @@ show let transpose₁_▷
       yield >{transit,
         (_ (▷ @➝₁) (counit @γ)) leibnitz
           (f (map_▷ @➝₀ @➝₁ @φ) (k (map @➝₁ @➝₀ @χ))),
-        (across (▷_▷ @➝₁) back (counit @γ)) symmetry,
+        across (▷_▷ @➝₁) back (counit @γ),
         (across (▷ @➝₁) _) leibnitz (k counit_⇛),
-        across (▷_▷ @➝₁) (counit @β) k
+        (across (▷_▷ @➝₁) (counit @β) k) symmetry
       }
     )
   }
@@ -124,7 +124,8 @@ show let transpose₀_▷
   ≔ match a {
     unit adjunction_of _ _ _ _ _ ^
       (((unit @α) (▷ @➝₀) _) leibnitz (g (map_▷ @➝₁ @➝₀ @χ) k)) transit
-        ((unit @α) (▷_▷ @➝₀) (g (map @➝₁ @➝₀ @χ)) (k (map @➝₁ @➝₀ @χ)))
+        (((unit @α) (▷_▷ @➝₀) (g (map @➝₁ @➝₀ @χ)) (k (map @➝₁ @➝₀ @χ)))
+          symmetry)
   }
 
 ## mapping by `χ` keepeth a cone over the diagram `δ`.

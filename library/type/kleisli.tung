@@ -21,7 +21,7 @@ bizen: [@: φ monad, (φ kleisli) semigroupoid] {
   let ▷: [f wrap:, g wrap:] ≔ {a ^ (a f) bind g} wrap
 
   let ▷_▷: [f wrap:, g wrap:, h wrap:]
-    ≔ wrap leibnitz ({a ^ ((a f) bind_bind g h) symmetry} extend)
+    ≔ wrap leibnitz ({a ^ (a f) bind_bind g h} extend)
 }
 
 ## `pure` is the identity arrow.

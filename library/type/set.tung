@@ -295,7 +295,7 @@ bizen: [@: α order_total, (α set) semilattice_upper_bounded] {
 bizen: [@: α order_total, (α set) semigroup_·] {
   let · ≔ join
 
-  let ·_·: [a:, b:, c:] ≔ (a join_join b c) symmetry
+  let ·_·: [a:, b:, c:] ≔ a join_join b c
 }
 
 bizen: [@: α order_total, (α set) monoid_·] {

@@ -79,17 +79,17 @@ let lemma_≤_nay: [a: ℕ, b: ℕ, above: ((a next) ≤ b) = nay, (b ≤ a) = y
 
 ## the last two of three factors may swap places.
 let lemma_·_turn: [a: ℕ, b: ℕ, c: ℕ, ((a · b) · c) = ((a · c) · b)] ≔ >{transit,
-  (a ·_· b c) symmetry,
+  a ·_· b c,
   (a · _) leibnitz (b ·_commute c),
-  a ·_· c b
+  (a ·_· c b) symmetry
 }
 
 ## the first two of three summands may swap places.
 let lemma_+_inner: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = (b + (a + c))]
   ≔ >{transit,
-    a +_+ b c,
+    (a +_+ b c) symmetry,
     (_ + c) leibnitz (a +_commute b),
-    (b +_+ a c) symmetry
+    b +_+ a c
   }
 
 ## where `n choose (j next)` is not zero, `j` is below `n`, so
@@ -106,7 +106,8 @@ let lemma_choose_power
     yea, below ^
       ({c ^ (n choose (j next)) · (r · (b power c))} leibnitz
         (n lemma_∸_next j below)) transit
-        (((n choose (j next)) · _) leibnitz (r ·_· (b power (n ∸ (j next))) b)),
+        (((n choose (j next)) · _) leibnitz
+          ((r ·_· (b power (n ∸ (j next))) b) symmetry)),
     nay, above ^ (
       let no_way ≔ n choose_above (j next) (j lemma_≤_nay n above)
       yield >{transit,
@@ -135,10 +136,11 @@ let lemma_term_next
       (m choose j) +_· (m choose (j next)) x,
       (_ + ((m choose (j next)) · x)) leibnitz
         ((((m choose j) · _) leibnitz (p lemma_·_turn a (b power (m ∸ j))))
-          transit ((m choose j) ·_· (p · (b power (m ∸ j))) a)),
+          transit (((m choose j) ·_· (p · (b power (m ∸ j))) a) symmetry)),
       (((a term b m j) · a) + _) leibnitz
         ((m lemma_choose_power j (p · a) b) transit
-          ((m choose (j next)) ·_· ((p · a) · (b power (m ∸ (j next)))) b))
+          (((m choose (j next)) ·_· ((p · a) · (b power (m ∸ (j next)))) b)
+            symmetry))
     }
   )
 

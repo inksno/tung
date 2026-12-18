@@ -49,14 +49,14 @@ show let unique
       yield there isomorphism_of again
         (p factor_self p_limit (there ▷ again) {
           @α ^ >{transit,
-            (there ▷_▷ again (p @α)) symmetry,
+            there ▷_▷ again (p @α),
             (there ▷ _) leibnitz (q p_▷ @μ q_cone @α),
             p q_▷ @λ p_cone @α
           }
         })
         (q factor_self q_limit (again ▷ there) {
           @α ^ >{transit,
-            (again ▷_▷ there (q @α)) symmetry,
+            again ▷_▷ there (q @α),
             (again ▷ _) leibnitz (p q_▷ @λ p_cone @α),
             q p_▷ @μ q_cone @α
           }

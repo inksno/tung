@@ -78,9 +78,9 @@ show let inside_·
 
 bizen: (ℝ quotient ≈) semigroup_+ {
   let +_+: [a:, b:, c:]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ d + (e + f)} {
-      d, e, f ^ (d + e) + f
-    } {d, e, f ^ (d + (e + f)) relate ((d + e) + f) (d +_+_≈ e f)} a b c) ≡_to_=
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) + f} {
+      d, e, f ^ d + (e + f)
+    } {d, e, f ^ ((d + e) + f) relate (d + (e + f)) (d +_+_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_+ {
@@ -97,9 +97,9 @@ bizen: (ℝ quotient ≈) monoid_+ {
 
 bizen: (ℝ quotient ≈) semigroup_· {
   let ·_·: [a:, b:, c:]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e · f)} {
-      d, e, f ^ (d · e) · f
-    } {d, e, f ^ (d · (e · f)) relate ((d · e) · f) (d ·_·_≈ e f)} a b c) ≡_to_=
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d · e) · f} {
+      d, e, f ^ d · (e · f)
+    } {d, e, f ^ ((d · e) · f) relate (d · (e · f)) (d ·_·_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_· {
@@ -384,8 +384,9 @@ let lemma_reciprocate_of_proposition
       let same: r = r′
         ≔ (((r ·_one) is~symmetry) is~transit
           ((r ·) is~leibnitz (rl′ is~symmetry))) is~transit
-          (((r ·_· s r′) is~transit ((_ · r′) is~leibnitz (r ·_commute s)))
-            is~transit (((_ · r′) is~leibnitz rl) is~transit (r′ one_·)))
+          ((((r ·_· s r′) is~symmetry) is~transit
+            ((_ · r′) is~leibnitz (r ·_commute s))) is~transit
+            (((_ · r′) is~leibnitz rl) is~transit (r′ one_·)))
       let path ≔ same =_to_≡
       yield {
         i ^

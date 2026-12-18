@@ -247,20 +247,20 @@ let lemma_+_differences
 
 let lemma_+_+_differences
   : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
-    ((a₀ difference b₀) + ((a₁ difference b₁) + (a₂ difference b₂))) =
-      (((a₀ difference b₀) + (a₁ difference b₁)) + (a₂ difference b₂))]
+    (((a₀ difference b₀) + (a₁ difference b₁)) + (a₂ difference b₂)) =
+      ((a₀ difference b₀) + ((a₁ difference b₁) + (a₂ difference b₂)))]
   ≔ >{transit,
-    ((a₀ difference b₀) + _) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂),
-    a₀ lemma_+_differences b₀ (a₁ + a₂) (b₁ + b₂),
-    (_ difference (b₀ + (b₁ + b₂))) leibnitz (a₀ +_+ a₁ a₂ @ℕ),
+    (_ + (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁),
+    (a₀ + a₁) lemma_+_differences (b₀ + b₁) a₂ b₂,
     (((a₀ + a₁) + a₂) difference _) leibnitz (b₀ +_+ b₁ b₂ @ℕ),
-    (a₀ + a₁) lemma_+_differences (b₀ + b₁) a₂ b₂ $ symmetry,
-    (_ + (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁)
+    (_ difference (b₀ + (b₁ + b₂))) leibnitz (a₀ +_+ a₁ a₂ @ℕ),
+    a₀ lemma_+_differences b₀ (a₁ + a₂) (b₁ + b₂) $ symmetry,
+    ((a₀ difference b₀) + _) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂)
       $ symmetry
   }
 
 ## `ℕ` laws at their `ℕ` statements, so each use needeth no annotation.
-let lemma_ℕ_+_+: [a: ℕ, b: ℕ, c: ℕ, (a + (b + c)) = ((a + b) + c)] ≔ a +_+ b c
+let lemma_ℕ_+_+: [a: ℕ, b: ℕ, c: ℕ, ((a + b) + c) = (a + (b + c))] ≔ a +_+ b c
 
 let lemma_ℕ_+_commute: [a: ℕ, b: ℕ, (a + b) = (b + a)] ≔ a +_commute b
 
@@ -268,7 +268,7 @@ let lemma_ℕ_zero_+: [a: ℕ, (0 + a) = a] ≔ a zero_+
 
 let lemma_ℕ_zero_·: [a: ℕ, (0 · a) = 0] ≔ a zero_·
 
-let lemma_ℕ_·_·: [a: ℕ, b: ℕ, c: ℕ, (a · (b · c)) = ((a · b) · c)] ≔ a ·_· b c
+let lemma_ℕ_·_·: [a: ℕ, b: ℕ, c: ℕ, ((a · b) · c) = (a · (b · c))] ≔ a ·_· b c
 
 let lemma_ℕ_·_+: [a: ℕ, b: ℕ, c: ℕ, (a · (b + c)) = ((a · b) + (a · c))]
   ≔ a ·_+ b c
@@ -280,14 +280,14 @@ let lemma_ℕ_+_·: [a: ℕ, b: ℕ, c: ℕ, ((a + b) · c) = ((a · c) + (b · 
 let trade: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ (
     let inner: [(b + (c + d)) = (c + (b + d))] ≔ >{transit,
-      b lemma_ℕ_+_+ c d,
+      (b lemma_ℕ_+_+ c d) symmetry,
       (_ + d) leibnitz (b lemma_ℕ_+_commute c),
-      (c lemma_ℕ_+_+ b d) symmetry
+      c lemma_ℕ_+_+ b d
     }
     yield >{transit,
-      (a lemma_ℕ_+_+ b (c + d)) symmetry,
+      a lemma_ℕ_+_+ b (c + d),
       (a +) leibnitz inner,
-      a lemma_ℕ_+_+ c (b + d)
+      (a lemma_ℕ_+_+ c (b + d)) symmetry
     }
   )
 
@@ -367,8 +367,8 @@ let lemma_·_differences
 
 let lemma_·_·_differences
   : [a₀: ℕ, b₀: ℕ, a₁: ℕ, b₁: ℕ, a₂: ℕ, b₂: ℕ,
-    ((a₀ difference b₀) · ((a₁ difference b₁) · (a₂ difference b₂))) =
-      (((a₀ difference b₀) · (a₁ difference b₁)) · (a₂ difference b₂))]
+    (((a₀ difference b₀) · (a₁ difference b₁)) · (a₂ difference b₂)) =
+      ((a₀ difference b₀) · ((a₁ difference b₁) · (a₂ difference b₂)))]
   ≔ (
     let nonnegative_part
       : [((a₀ · ((a₁ · a₂) + (b₁ · b₂))) + (b₀ · ((a₁ · b₂) + (b₁ · a₂)))) =
@@ -377,8 +377,10 @@ let lemma_·_·_differences
         (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂))
           (b₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂)),
         (_ + _) leibnitz_both
-          ((_ + _) leibnitz_both (a₀ lemma_ℕ_·_· a₁ a₂) (a₀ lemma_ℕ_·_· b₁ b₂))
-          ((_ + _) leibnitz_both (b₀ lemma_ℕ_·_· a₁ b₂) (b₀ lemma_ℕ_·_· b₁ a₂)),
+          ((_ + _) leibnitz_both ((a₀ lemma_ℕ_·_· a₁ a₂) symmetry)
+            ((a₀ lemma_ℕ_·_· b₁ b₂) symmetry))
+          ((_ + _) leibnitz_both ((b₀ lemma_ℕ_·_· a₁ b₂) symmetry)
+            ((b₀ lemma_ℕ_·_· b₁ a₂) symmetry)),
         ((a₀ · a₁) · a₂) trade_outer ((a₀ · b₁) · b₂) ((b₀ · a₁) · b₂)
           ((b₀ · b₁) · a₂),
         (_ + _) leibnitz_both ((a₀ · a₁) lemma_ℕ_+_· (b₀ · b₁) a₂)
@@ -391,20 +393,22 @@ let lemma_·_·_differences
         (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂))
           (b₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂)),
         (_ + _) leibnitz_both
-          ((_ + _) leibnitz_both (a₀ lemma_ℕ_·_· a₁ b₂) (a₀ lemma_ℕ_·_· b₁ a₂))
-          ((_ + _) leibnitz_both (b₀ lemma_ℕ_·_· a₁ a₂) (b₀ lemma_ℕ_·_· b₁ b₂)),
+          ((_ + _) leibnitz_both ((a₀ lemma_ℕ_·_· a₁ b₂) symmetry)
+            ((a₀ lemma_ℕ_·_· b₁ a₂) symmetry))
+          ((_ + _) leibnitz_both ((b₀ lemma_ℕ_·_· a₁ a₂) symmetry)
+            ((b₀ lemma_ℕ_·_· b₁ b₂) symmetry)),
         ((a₀ · a₁) · b₂) trade_outer ((a₀ · b₁) · a₂) ((b₀ · a₁) · a₂)
           ((b₀ · b₁) · b₂),
         (_ + _) leibnitz_both ((a₀ · a₁) lemma_ℕ_+_· (b₀ · b₁) b₂)
           ((a₀ · b₁) lemma_ℕ_+_· (b₀ · a₁) a₂) $ symmetry
       }
     yield >{transit,
-      ((a₀ difference b₀) · _) leibnitz (a₁ lemma_·_differences b₁ a₂ b₂),
-      a₀ lemma_·_differences b₀ ((a₁ · a₂) + (b₁ · b₂)) ((a₁ · b₂) + (b₁ · a₂)),
-      difference leibnitz_both nonnegative_part negative_part,
-      ((a₀ · a₁) + (b₀ · b₁)) lemma_·_differences ((a₀ · b₁) + (b₀ · a₁)) a₂ b₂
+      (_ · (a₂ difference b₂)) leibnitz (a₀ lemma_·_differences b₀ a₁ b₁),
+      ((a₀ · a₁) + (b₀ · b₁)) lemma_·_differences ((a₀ · b₁) + (b₀ · a₁)) a₂ b₂,
+      difference leibnitz_both nonnegative_part negative_part $ symmetry,
+      a₀ lemma_·_differences b₀ ((a₁ · a₂) + (b₁ · b₂)) ((a₁ · b₂) + (b₁ · a₂))
         $ symmetry,
-      (_ · (a₂ difference b₂)) leibnitz (a₀ lemma_·_differences b₀ a₁ b₁)
+      ((a₀ difference b₀) · _) leibnitz (a₁ lemma_·_differences b₁ a₂ b₂)
         $ symmetry
     }
   )
@@ -491,16 +495,16 @@ let through_parts
     latter congruence (a parts) (b parts) (c parts) $ symmetry
   }
 
-let lemma_+_+: [a: ℤ, b: ℤ, c: ℤ, (a + (b + c)) = ((a + b) + c)] ≔ {
-  d, e, h ^ d + (e + h)
-} through_parts {d, e, h ^ (d + e) + h} a b c
+let lemma_+_+: [a: ℤ, b: ℤ, c: ℤ, ((a + b) + c) = (a + (b + c))] ≔ {
+  d, e, h ^ (d + e) + h
+} through_parts {d, e, h ^ d + (e + h)} a b c
   ((a nonnegative_part) lemma_+_+_differences (a negative_part)
     (b nonnegative_part) (b negative_part) (c nonnegative_part)
     (c negative_part))
 
-let lemma_·_·: [a: ℤ, b: ℤ, c: ℤ, (a · (b · c)) = ((a · b) · c)] ≔ {
-  d, e, h ^ d · (e · h)
-} through_parts {d, e, h ^ (d · e) · h} a b c
+let lemma_·_·: [a: ℤ, b: ℤ, c: ℤ, ((a · b) · c) = (a · (b · c))] ≔ {
+  d, e, h ^ (d · e) · h
+} through_parts {d, e, h ^ d · (e · h)} a b c
   ((a nonnegative_part) lemma_·_·_differences (a negative_part)
     (b nonnegative_part) (b negative_part) (c nonnegative_part)
     (c negative_part))
@@ -582,9 +586,9 @@ let lemma_grown
   ≔ >{transit,
     c next_· (b next),
     {e ^ ((c · (b next)) + e) next} leibnitz ((b ∸_+ d below) symmetry),
-    next leibnitz ((c · (b next)) +_+ (b ∸ d) d),
+    next leibnitz (((c · (b next)) +_+ (b ∸ d) d) symmetry),
     {e ^ (e + d) next} leibnitz ((c · (b next)) +_commute (b ∸ d)),
-    next leibnitz (((b ∸ d) +_+ (c · (b next)) d) symmetry),
+    next leibnitz ((b ∸ d) +_+ (c · (b next)) d),
     {e ^ ((b ∸ d) + e) next} leibnitz rebuild
   }
 
@@ -599,8 +603,8 @@ let lemma_rebuilt_below
       (m lemma_grown e q r rebuild below),
     (_ + ((e ∸ r) nonnegative)) leibnitz
       (((e ∸ r) nonnegative) -_over_+ ((m next) nonnegative)),
-    ((((m next) nonnegative) -) +_+ (((e ∸ r) nonnegative) -)
-      ((e ∸ r) nonnegative)) symmetry,
+    (((m next) nonnegative) -) +_+ (((e ∸ r) nonnegative) -)
+      ((e ∸ r) nonnegative),
     ((((m next) nonnegative) -) + _) leibnitz (((e ∸ r) nonnegative) ring~-_+),
     (((m next) nonnegative) -) +_zero
   }

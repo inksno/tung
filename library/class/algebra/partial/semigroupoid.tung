@@ -10,7 +10,7 @@ show class semigroupoid: [@ο: *, ➝: [ο, ο, *], *] {
   let ▷: [@α: ο, @β: ο, @γ: ο, α ➝ β, β ➝ γ, α ➝ γ]
 
   let ▷_▷: [@α: ο, @β: ο, @γ: ο, @δ: ο, f: α ➝ β, g: β ➝ γ, h: γ ➝ δ,
-    (f ▷ (g ▷ h)) = ((f ▷ g) ▷ h)]
+    ((f ▷ g) ▷ h) = (f ▷ (g ▷ h))]
 }
 
 ## composition written from the other side: `g ◁ f` is `f ▷ g`.

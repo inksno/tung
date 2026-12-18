@@ -35,7 +35,7 @@ bizen: [@: ρ ring, ρ module ρ] {
 
   let +_∘: [r:, s:, a:] ≔ r +_· s a
 
-  let ·_∘: [r:, s:, a:] ≔ (r ·_· s a) symmetry
+  let ·_∘: [r:, s:, a:] ≔ r ·_· s a
 
   let one_∘: [a:] ≔ a one_·
 }

@@ -7,7 +7,7 @@ bring type/two.tung
 bring type/upper.tung
 
 show class semigroup_·: [α: *, @: α hath_·, *] {
-  let ·_·: [a: α, b: α, c: α, (a · (b · c)) = ((a · b) · c)]
+  let ·_·: [a: α, b: α, c: α, ((a · b) · c) = (a · (b · c))]
 }
 
 show _lower, _upper
@@ -23,15 +23,13 @@ bizen: [@: β semigroup_·, @α: *, [α, β] semigroup_·] {
 bizen: [@: α semilattice_lower, (α _lower) semigroup_·] {
   let ·: [a lower:, b lower:] ≔ (a ⋏ b) lower
 
-  let ·_·: [a lower:, b lower:, c lower:]
-    ≔ lower leibnitz ((a ⋏_⋏ b c) symmetry)
+  let ·_·: [a lower:, b lower:, c lower:] ≔ lower leibnitz (a ⋏_⋏ b c)
 }
 
 bizen: [@: α semilattice_upper, (α _upper) semigroup_·] {
   let ·: [a upper:, b upper:] ≔ (a ⋎ b) upper
 
-  let ·_·: [a upper:, b upper:, c upper:]
-    ≔ upper leibnitz ((a ⋎_⋎ b c) symmetry)
+  let ·_·: [a upper:, b upper:, c upper:] ≔ upper leibnitz (a ⋎_⋎ b c)
 }
 
 bizen: 𝟚 semigroup_· {

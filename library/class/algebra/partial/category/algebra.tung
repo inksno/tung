@@ -30,7 +30,7 @@ show let lambek
       let h ≔ (a (map @➝ @➝ @φ)) gather
       let h_a: (h ▷ a) = identity
         ≔ (a gather_unique (h ▷ a) >{transit,
-          a ▷_▷ h a,
+          (a ▷_▷ h a) symmetry,
           (_ ▷ a) leibnitz ((a (map @➝ @➝ @φ)) gather_▷),
           (_ ▷ a) leibnitz ((h (map_▷ @➝ @➝ @φ) a) symmetry)
         }) transit

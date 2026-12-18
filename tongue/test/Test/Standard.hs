@@ -191,7 +191,7 @@ rationalCases library =
       """
     laws =
       """
-      let add_associate: [a: ℚ, b: ℚ, c: ℚ, (a + (b + c)) = ((a + b) + c)] ≔ a +_+ b c
+      let add_associate: [a: ℚ, b: ℚ, c: ℚ, ((a + b) + c) = (a + (b + c))] ≔ a +_+ b c
       let distribute: [a: ℚ, b: ℚ, c: ℚ, (a · (b + c)) = ((a · b) + (a · c))] ≔ a ·_+ b c
       let reciprocate_back: [a: ℚ, p: a ≠ zero, ((a /) · a) = one] ≔ a /_· p
       let reciprocate_zero: (zero /) = (zero @ℚ) ≔ zero_/
@@ -292,7 +292,7 @@ realCases library =
     laws =
       """
       let order_transit: [a: ℝ, b: ℝ, c: ℝ, a at_most b, b at_most c, a at_most c] ≔ a at_most_transit b c
-      let add_associate: [a: ℝ, b: ℝ, c: ℝ, (a + (b + c)) ≈ ((a + b) + c)] ≔ a +_+_≈ b c
+      let add_associate: [a: ℝ, b: ℝ, c: ℝ, ((a + b) + c) ≈ (a + (b + c))] ≔ a +_+_≈ b c
       let distribute: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a · c))] ≔ a ·_+_≈ b c
       let cotransitive: [a: ℝ, b: ℝ, c: ℝ, a below c, (a below b) ∨ (b below c)] ≔ a below_split b c
       let tight: [a: ℝ, b: ℝ, (a apart b) ¬, a ≈ b] ≔ a apart_tight b

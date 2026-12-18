@@ -21,7 +21,7 @@ show let /_unique: [@: α group_·, a: α, b: α, undoing: (b · a) = one, b = (
   ≔ >{transit,
     (b ·_one) symmetry,
     (b ·) leibnitz ((a ·_/) symmetry),
-    b ·_· a (a /),
+    (b ·_· a (a /)) symmetry,
     (_ · (a /)) leibnitz undoing,
     (a /) one_·
   }
@@ -32,9 +32,9 @@ show let ·_cancel
   ≔ >{transit,
     (b one_·) symmetry,
     (_ · b) leibnitz ((a /_·) symmetry),
-    ((a /) ·_· a b) symmetry,
+    (a /) ·_· a b,
     ((a /) · _) leibnitz equal,
-    (a /) ·_· a c,
+    ((a /) ·_· a c) symmetry,
     (_ · c) leibnitz (a /_·),
     c one_·
   }
@@ -45,9 +45,9 @@ show let cancel_·
   ≔ >{transit,
     (b ·_one) symmetry,
     (b ·) leibnitz ((a ·_/) symmetry),
-    b ·_· a (a /),
+    (b ·_· a (a /)) symmetry,
     (_ · (a /)) leibnitz equal,
-    (c ·_· a (a /)) symmetry,
+    c ·_· a (a /),
     (c ·) leibnitz (a ·_/),
     c ·_one
   }
@@ -63,8 +63,8 @@ show let one_/: [@: α group_·, (one /) = one]
 ## the inverse of a product is the product of the inverses, turned around.
 show let /_over_·: [@: α group_·, a: α, b: α, ((a · b) /) = ((b /) · (a /))]
   ≔ ((a · b) /_unique ((b /) · (a /)) >{transit,
-    ((b /) ·_· (a /) (a · b)) symmetry,
-    ((b /) · _) leibnitz ((a /) ·_· a b),
+    (b /) ·_· (a /) (a · b),
+    ((b /) · _) leibnitz (((a /) ·_· a b) symmetry),
     {c ^ (b /) · (c · b)} leibnitz (a /_·),
     ((b /) · _) leibnitz (b one_·),
     b /_·

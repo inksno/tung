@@ -66,8 +66,8 @@ bizen: [@α: *, (α unempty) semigroup_·] {
   let ·_·: [first ‥′ leftover:, followand ‥′ middle:, last ‥′ end:]
     ≔ (first ‥′) leibnitz
       ({
-        l: α list ^ >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
-          = <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
+        l: α list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
+          = >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
       } unbuild list reflect {head, _, proof ^ (head ‥) leibnitz proof}
         leftover)
 }
@@ -130,8 +130,7 @@ let gather_to_list
     empty   ^ ((b to_list) lemma_·_empty) symmetry,
     c ‥ c…′ ^
       (c…′ gather_to_list (b · c)) transit
-        (((b to_list) lemma_·_· (c to_list) ((c…′ map to_list) monad~flat))
-          symmetry)
+        ((b to_list) lemma_·_· (c to_list) ((c…′ map to_list) monad~flat))
   }
 
 ## binding an unempty list is binding its list.
@@ -166,7 +165,7 @@ let lemma_·_empty: [@α: *, l: α list, (l · empty) = l] ≔ match l {
 
 let lemma_·_·
   : [@α: *, l₀: α list, l₁: α list, l₂: α list,
-    (l₀ · (l₁ · l₂)) = ((l₀ · l₁) · l₂)]
+    ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
   ≔ match l₀ {
     empty            ^ reflect,
     first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_· l₁ l₂)
@@ -183,8 +182,7 @@ let gather_singletons
     followand ‥ tail, first ‥′ leftover ^
       (tail gather_singletons ((first ‥′ leftover) · (followand singleton)))
         transit
-        ((first ‥′) leibnitz
-          ((leftover lemma_·_· (followand ‥ empty) tail) symmetry))
+        ((first ‥′) leibnitz (leftover lemma_·_· (followand ‥ empty) tail))
   }
 
 bizen: unempty catamorphism {

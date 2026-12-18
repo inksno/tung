@@ -147,6 +147,10 @@ checking it would not establish the law. the
 and [proof checking](../tongue/language.md#proof-checking) auditeth a theorem
 or a declaration applying a chosen bizen's law.
 
+- an associativity law equateth the form nested to the left with the form
+  nested to the right, in that order:
+  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⋏_⋏`, `▷_▷`, `⊗_⊗`, and
+  `bind_bind` do.
 - the library hath two equalities. `=` in `is.tung` computeth on `reflect`;
   paths in `type/path.tung` give function extensionality and univalence, and
   `is.tung` reacheth extensionality for `=` through them. a proof that

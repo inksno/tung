@@ -21,7 +21,7 @@ show let Σ_first
     0      ^ ((0 f) zero_+) transit (((0 f) +_zero) symmetry),
     m next ^
       ((_ + ((m next) f)) leibnitz (m Σ_first f)) transit
-        (((0 f) +_+ (m Σ {i ^ (i next) f}) ((m next) f)) symmetry)
+        ((0 f) +_+ (m Σ {i ^ (i next) f}) ((m next) f))
   }
 
 ## families that agree below `n` have one sum.
@@ -42,11 +42,11 @@ let lemma_+_trade
   : [@: α semiring, a: α, b: α, c: α, d: α,
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ >{transit,
-    (a +_+ b (c + d)) symmetry,
-    (a + _) leibnitz (b +_+ c d),
+    a +_+ b (c + d),
+    (a + _) leibnitz ((b +_+ c d) symmetry),
     (a + _) leibnitz ((_ + d) leibnitz (b +_commute c)),
-    (a + _) leibnitz ((c +_+ b d) symmetry),
-    a +_+ c (b + d)
+    (a + _) leibnitz (c +_+ b d),
+    (a +_+ c (b + d)) symmetry
   }
 
 ## summing two families together is adding their sums.
@@ -78,7 +78,7 @@ let lemma_gauss
     m next ^ >{transit,
       ((m next) Σ {i ^ i}) lemma_+_trade (m next) ((m next) Σ {i ^ i}) (m next),
       (_ + ((m next) + (m next))) leibnitz (m lemma_gauss),
-      (m · (m next)) +_+ (m next) (m next),
+      ((m · (m next)) +_+ (m next) (m next)) symmetry,
       (_ + (m next)) leibnitz ((_ + (m next)) leibnitz (m ·_commute (m next)))
     }
   }

@@ -30,23 +30,23 @@ show let unique
         let again ≔ q₀ p_factor q₁
         yield there isomorphism_of again
           ((there ▷ again) p_unique identity >{transit,
-            (there ▷_▷ again p₀) symmetry,
+            there ▷_▷ again p₀,
             (there ▷ _) leibnitz (q₀ p_▷₀ q₁),
             p₀ q_▷₀ p₁,
             (p₀ identity_▷) symmetry
           } >{transit,
-            (there ▷_▷ again p₁) symmetry,
+            there ▷_▷ again p₁,
             (there ▷ _) leibnitz (q₀ p_▷₁ q₁),
             p₀ q_▷₁ p₁,
             (p₁ identity_▷) symmetry
           })
           ((again ▷ there) q_unique identity >{transit,
-            (again ▷_▷ there q₀) symmetry,
+            again ▷_▷ there q₀,
             (again ▷ _) leibnitz (p₀ q_▷₀ p₁),
             q₀ p_▷₀ q₁,
             (q₀ identity_▷) symmetry
           } >{transit,
-            (again ▷_▷ there q₁) symmetry,
+            again ▷_▷ there q₁,
             (again ▷ _) leibnitz (p₀ q_▷₁ p₁),
             q₀ p_▷₁ q₁,
             (q₁ identity_▷) symmetry

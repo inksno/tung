@@ -47,14 +47,14 @@ show let ≅_transit
   ≔ match i, j {
     f isomorphism_of g f_g g_f, h isomorphism_of k h_k k_h ^
       (f ▷ h) isomorphism_of (k ▷ g) >{transit,
-        (f ▷ h) ▷_▷ k g,
-        (_ ▷ g) leibnitz ((f ▷_▷ h k) symmetry),
+        ((f ▷ h) ▷_▷ k g) symmetry,
+        (_ ▷ g) leibnitz (f ▷_▷ h k),
         {e ^ (f ▷ e) ▷ g} leibnitz h_k,
         (_ ▷ g) leibnitz (f ▷_identity),
         f_g
       } >{transit,
-        (k ▷ g) ▷_▷ f h,
-        (_ ▷ h) leibnitz ((k ▷_▷ g f) symmetry),
+        ((k ▷ g) ▷_▷ f h) symmetry,
+        (_ ▷ h) leibnitz (k ▷_▷ g f),
         {e ^ (k ▷ e) ▷ h} leibnitz g_f,
         (_ ▷ h) leibnitz (k ▷_identity),
         k_h

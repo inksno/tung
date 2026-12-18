@@ -36,7 +36,7 @@ show let -_unique
   ≔ >{transit,
     (b +_zero) symmetry,
     (b +) leibnitz ((a +_-) symmetry),
-    b +_+ a (a -),
+    (b +_+ a (a -)) symmetry,
     (_ + (a -)) leibnitz undoing,
     (a -) zero_+
   }
@@ -47,9 +47,9 @@ show let cancel_+
   ≔ >{transit,
     (b zero_+) symmetry,
     (_ + b) leibnitz ((a -_+) symmetry),
-    ((a -) +_+ a b) symmetry,
+    (a -) +_+ a b,
     ((a -) + _) leibnitz equal,
-    (a -) +_+ a c,
+    ((a -) +_+ a c) symmetry,
     (_ + c) leibnitz (a -_+),
     c zero_+
   }
@@ -60,9 +60,9 @@ show let +_cancel
   ≔ >{transit,
     (b +_zero) symmetry,
     (b +) leibnitz ((a +_-) symmetry),
-    b +_+ a (a -),
+    (b +_+ a (a -)) symmetry,
     (_ + (a -)) leibnitz equal,
-    (c +_+ a (a -)) symmetry,
+    c +_+ a (a -),
     (c +) leibnitz (a +_-),
     c +_zero
   }
@@ -78,8 +78,8 @@ show let zero_-: [@: α group_+, (zero -) = zero]
 ## the negation of a sum is the sum of the negations, turned around.
 show let -_over_+: [@: α group_+, a: α, b: α, ((a + b) -) = ((b -) + (a -))]
   ≔ ((a + b) -_unique ((b -) + (a -)) >{transit,
-    ((b -) +_+ (a -) (a + b)) symmetry,
-    ((b -) + _) leibnitz ((a -) +_+ a b),
+    (b -) +_+ (a -) (a + b),
+    ((b -) + _) leibnitz (((a -) +_+ a b) symmetry),
     {c ^ (b -) + (c + b)} leibnitz (a -_+),
     ((b -) + _) leibnitz (b zero_+),
     b -_+

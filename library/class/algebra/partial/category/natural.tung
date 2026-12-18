@@ -33,11 +33,11 @@ show let ▷_⇛
     b_⇛: b ⇛ @➝₀, ((a ▷ b): [@α: ο₀, (α φ) ➝₁ (α ψ)]) ⇛ @➝₀]
   ≔ {
     @α, @β, f ^ >{transit,
-      (f map: (α φ) ➝₁ (β φ)) ▷_▷ a b,
+      ((f map: (α φ) ➝₁ (β φ)) ▷_▷ a b) symmetry,
       (_ ▷ b) leibnitz (f a_⇛),
-      (a ▷_▷ (f map: (α χ) ➝₁ (β χ)) b) symmetry,
+      a ▷_▷ (f map: (α χ) ➝₁ (β χ)) b,
       (a ▷ _) leibnitz (f b_⇛),
-      a ▷_▷ b (f map: (α ψ) ➝₁ (β ψ))
+      (a ▷_▷ b (f map: (α ψ) ➝₁ (β ψ))) symmetry
     }
   }
 
@@ -91,11 +91,11 @@ show let beside_⇛
       let up ≔ (a @α) (map @➝₁ @➝₂ @ψ)
       let along ≔ (f (map @➝₀ @➝₁ @χ)) (map @➝₁ @➝₂ @ψ)
       yield >{transit,
-        across ▷_▷ down (b @(β χ)),
+        (across ▷_▷ down (b @(β χ))) symmetry,
         (_ ▷ (b @(β χ))) leibnitz (f (a ⇛_▷_⇒ @_ @_ @_ @_ @_ @ψ a_⇛)),
-        (up ▷_▷ along (b @(β χ))) symmetry,
+        up ▷_▷ along (b @(β χ)),
         (up ▷ _) leibnitz ((f (map @➝₀ @➝₁ @χ)) b_⇛),
-        up ▷_▷ (b @(α χ)) ((f (map @➝₀ @➝₁ @χ)) (map @➝₁ @➝₂ @ω))
+        (up ▷_▷ (b @(α χ)) ((f (map @➝₀ @➝₁ @χ)) (map @➝₁ @➝₂ @ω))) symmetry
       }
     )
   }
@@ -118,12 +118,13 @@ show let ▷_beside_▷
     yield >{transit,
       (_ ▷ ((b @(α χ′)) ▷ (b′ @(α χ′)))) leibnitz
         ((a @α) (map_▷ @➝₁ @➝₂ @ψ) (a′ @α)),
-      (first ▷_▷ other ((b @(α χ′)) ▷ (b′ @(α χ′)))) symmetry,
-      (first ▷ _) leibnitz (other ▷_▷ (b @(α χ′)) (b′ @(α χ′))),
+      first ▷_▷ other ((b @(α χ′)) ▷ (b′ @(α χ′))),
+      (first ▷ _) leibnitz ((other ▷_▷ (b @(α χ′)) (b′ @(α χ′))) symmetry),
       {e ^ first ▷ (e ▷ (b′ @(α χ′)))} leibnitz ((a′ @α) b_⇛),
       (first ▷ _) leibnitz
-        (((b @(α χ)) ▷_▷ ((a′ @α) (map @➝₁ @➝₂ @ω)) (b′ @(α χ′))) symmetry),
-      first ▷_▷ (b @(α χ)) (((a′ @α) (map @➝₁ @➝₂ @ω)) ▷ (b′ @(α χ′)))
+        ((b @(α χ)) ▷_▷ ((a′ @α) (map @➝₁ @➝₂ @ω)) (b′ @(α χ′))),
+      (first ▷_▷ (b @(α χ)) (((a′ @α) (map @➝₁ @➝₂ @ω)) ▷ (b′ @(α χ′))))
+        symmetry
     }
   )
 
@@ -146,10 +147,10 @@ show let back_⇛
       yield >{transit,
         ((down ▷ b′) identity_▷) symmetry,
         (_ ▷ (down ▷ b′)) leibnitz (((i @α) back_forth) symmetry),
-        (a′ ▷_▷ a (down ▷ b′)) symmetry,
-        (a′ ▷ _) leibnitz (a ▷_▷ down b′),
+        a′ ▷_▷ a (down ▷ b′),
+        (a′ ▷ _) leibnitz ((a ▷_▷ down b′) symmetry),
         (a′ ▷ _) leibnitz ((_ ▷ b′) leibnitz ((f forth_⇛) symmetry)),
-        (a′ ▷ _) leibnitz ((up ▷_▷ b b′) symmetry),
+        (a′ ▷ _) leibnitz (up ▷_▷ b b′),
         (a′ ▷ _) leibnitz ((up ▷ _) leibnitz ((i @β) forth_back)),
         (a′ ▷ _) leibnitz (up ▷_identity)
       }

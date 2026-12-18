@@ -30,7 +30,11 @@ show let ∣_zero: [a: ℕ, a ∣ 0] ≔ 0 divided reflect
 show let ∣_transit: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, other: b ∣ c, a ∣ c]
   ≔ match first, other {
     k divided made, l divided made′ ^
-      (k · l) divided >{transit, a ·_· k l, (_ · l) leibnitz made, made′}
+      (k · l) divided >{transit,
+        (a ·_· k l) symmetry,
+        (_ · l) leibnitz made,
+        made′
+      }
   }
 
 ## a divisor of two numbers divideth their sum.
@@ -46,7 +50,8 @@ show let ∣_+: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, other: a ∣ c, a ∣ (
 
 ## a divisor of a number divideth what it is multiplied by.
 show let ∣_·: [a: ℕ, b: ℕ, c: ℕ, first: a ∣ b, a ∣ (b · c)] ≔ match first {
-  k divided made ^ (k · c) divided ((a ·_· k c) transit ((_ · c) leibnitz made))
+  k divided made ^
+    (k · c) divided (((a ·_· k c) symmetry) transit ((_ · c) leibnitz made))
 }
 
 ## dividing a number is dividing any number the same as it.
@@ -481,7 +486,8 @@ let lemma_descent
                   (((_ · b) leibnitz ((p lemma_rebuild (r″ next)) symmetry))
                     transit ((s · d) +_· t b)) (p ∣_· p b (p ∣_reflect))
               let on_part: p ∣ ((s · d) · b)
-                ≔ p lemma_∣_= (((d · b) ·_commute s) transit (s ·_· d b))
+                ≔ p lemma_∣_=
+                  (((d · b) ·_commute s) transit ((s ·_· d b) symmetry))
                   (p ∣_· (d · b) s held)
               yield f′ lemma_descent p b t primality
                 (t ≤_yea_transit (r″ next) f′ (p lemma_leftover_≤ (r″ next))

@@ -58,7 +58,7 @@ show let lift_unlift
 ## object `β` to `α ➝ β` and each morphism to composing with it.
 show let hom_⇒: [@: ➝ category @ο, @α: ο, ➝ ⇒ → {β: ο ^ α ➝ β}] ≔ {
   g ^ {f ^ f ▷ g}
-} ⇒_make {@β ^ ▷_identity extend} {g, h ^ {f ^ f ▷_▷ g h} extend}
+} ⇒_make {@β ^ ▷_identity extend} {g, h ^ {f ^ (f ▷_▷ g h) symmetry} extend}
 
 ## `a` representeth `φ`: every value of `β φ` is `a` mapped by exactly one
 ## morphism from `α`. it is a universal morphism from `𝟙` to `φ`, so two
@@ -96,7 +96,9 @@ bizen: [@: ➝ category @ο, @φ: [ο, *], ➝ ⇒ → (φ yoneda_co @➝)] {
   } extend
 
   let map_▷: [@α: ο, @β: ο, @γ: ο, f:, g:] ≔ {
-    c: φ yoneda_co α @➝ ^ match c { b wrap e ^ (b wrap) leibnitz (e ▷_▷ f g) }
+    c: φ yoneda_co α @➝ ^ match c {
+      b wrap e ^ (b wrap) leibnitz ((e ▷_▷ f g) symmetry)
+    }
   } extend
 }
 

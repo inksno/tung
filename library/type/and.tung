@@ -65,7 +65,7 @@ bizen: [@: α monoid_·, (α ∧) monad] {
   let map_pure_flat: [a ⸴ b:] ≔ (_ ⸴ b) leibnitz (a ·_one)
 
   let bind_bind: [a ⸴ b:, f:, g:] ≔ match b f {
-    c ⸴ d ^ match d g { e ⸴ h ^ (_ ⸴ h) leibnitz ((a ·_· c e) symmetry) }
+    c ⸴ d ^ match d g { e ⸴ h ^ (_ ⸴ h) leibnitz (a ·_· c e) }
   }
 }
 

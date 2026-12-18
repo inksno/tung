@@ -3,7 +3,7 @@ bring is.tung
 bring type/two.tung
 
 show class semigroup_+: [α: *, @: α hath_+, *] {
-  let +_+: [a: α, b: α, c: α, (a + (b + c)) = ((a + b) + c)]
+  let +_+: [a: α, b: α, c: α, ((a + b) + c) = (a + (b + c))]
 }
 
 bizen: 𝟚 semigroup_+ {

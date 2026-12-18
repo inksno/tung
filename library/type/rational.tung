@@ -105,13 +105,13 @@ show let +_trade
   : [@: α semiring, a: α, b: α, c: α, d: α,
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ >{transit,
-    (a +_+ b (c + d)) symmetry,
+    a +_+ b (c + d),
     (a +) leibnitz >{transit,
-      b +_+ c d,
+      (b +_+ c d) symmetry,
       (_ + d) leibnitz (b +_commute c),
-      (c +_+ b d) symmetry
+      c +_+ b d
     },
-    a +_+ c (b + d)
+    (a +_+ c (b + d)) symmetry
   }
 
 show let -+_+_both
@@ -130,9 +130,9 @@ show let -+_transit
   ≔ >{transit,
     (_ + (b -+ c)) leibnitz (a -+_+ b),
     (((a -) + b) + _) leibnitz (b -+_+ c),
-    ((a -) +_+ b ((b -) + c)) symmetry,
+    (a -) +_+ b ((b -) + c),
     ((a -) +) leibnitz >{transit,
-      b +_+ (b -) c,
+      (b +_+ (b -) c) symmetry,
       (_ + c) leibnitz (b ring~+_-),
       c zero_+
     },
@@ -149,7 +149,7 @@ show let -+_negate: [@: α ring, a: α, b: α, ((a -+ b) -) = (b -+ a)]
 
 show let -+_+_latter: [@: α ring, a: α, b: α, (a -+ (a + b)) = b] ≔ >{transit,
   a -+_+ (a + b),
-  (a -) +_+ a b,
+  ((a -) +_+ a b) symmetry,
   (_ + b) leibnitz (a ring~-_+),
   b zero_+
 }
@@ -248,13 +248,13 @@ let lemma_ℤ_·_commute: [a: ℤ, b: ℤ, (a · b) = (b · a)] ≔ match a, b {
 let lemma_ℤ_·_trade
   : [a: ℤ, b: ℤ, c: ℤ, d: ℤ, ((a · b) · (c · d)) = ((a · c) · (b · d))]
   ≔ >{transit,
-    (a ·_· b (c · d)) symmetry,
+    a ·_· b (c · d),
     (a ·) leibnitz >{transit,
-      b ·_· c d,
+      (b ·_· c d) symmetry,
       (_ · d) leibnitz (b lemma_ℤ_·_commute c),
-      (c ·_· b d) symmetry
+      c ·_· b d
     },
-    a ·_· c (b · d)
+    (a ·_· c (b · d)) symmetry
   }
 
 let lemma_negate_size: [k: ℕ, (((k to @ℤ) -) size) = k] ≔ match k {
@@ -392,7 +392,7 @@ let lemma_∣_scale
   : [g: ℕ, h: ℕ, m: ℕ, q: ℕ, made: (g · q) = m, held: h ∣ q, (g · h) ∣ m]
   ≔ match held {
     u divided made_u ^
-      u divided >{transit, (g ·_· h u) symmetry, (g ·) leibnitz made_u, made}
+      u divided >{transit, g ·_· h u, (g ·) leibnitz made_u, made}
   }
 
 let lemma_∣_self_factor: [g′: ℕ, h: ℕ, held: ((g′ next) · h) ∣ (g′ next), h = 1]
@@ -400,7 +400,7 @@ let lemma_∣_self_factor: [g′: ℕ, h: ℕ, held: ((g′ next) · h) ∣ (g�
     k divided made_k ^
       h lemma_ℕ_·_one_both k
         (g′ lemma_ℕ_cancel_·_former (h · k) 1
-          ((((g′ next) ·_· h k) transit made_k) transit
+          (((((g′ next) ·_· h k) symmetry) transit made_k) transit
             (((g′ next) ·_one) symmetry)))
   }
 
@@ -553,7 +553,7 @@ let lemma_ratio_cross_at
         ≔ nonnegative leibnitz (made_d′ symmetry)
       yield >{transit,
         (num ·) leibnitz d_split,
-        num ·_· ((g′ next) to @ℤ) ((step′ next) to @ℤ),
+        (num ·_· ((g′ next) to @ℤ) ((step′ next) to @ℤ)) symmetry,
         (_ · ((step′ next) to @ℤ)) leibnitz
           (a lemma_with_sign_· (g′ next) q_m made_m)
       }
@@ -664,7 +664,7 @@ let lemma_∣_lift_product
     u divided made_qu ^
       u divided >{transit,
         (_ · u) leibnitz (made_d symmetry),
-        (p ·_· q u) symmetry,
+        p ·_· q u,
         (p ·) leibnitz made_qu,
         made_c
       }
@@ -703,13 +703,13 @@ let lemma_coprime_step
           ≔ p lemma_pred_next (p lemma_prime_nonzero p_above)
         let p_qt: ((p′ next) · (q · t)) = ((p′ next) · (a · c′)) ≔ >{transit,
           (_ · (q · t)) leibnitz p_eq,
-          p ·_· q t,
+          (p ·_· q t) symmetry,
           (_ · t) leibnitz made_d,
           made_ac,
           (a ·) leibnitz (made_c symmetry),
-          a ·_· p c′,
+          (a ·_· p c′) symmetry,
           (_ · c′) leibnitz (a natural~·_commute p),
-          (p ·_· a c′) symmetry,
+          p ·_· a c′,
           (_ · (a · c′)) leibnitz (p_eq symmetry)
         }
         let q_on_ac′: q ∣ (a · c′)
@@ -1051,27 +1051,26 @@ let lemma_add_representeth_at
       : (((s numerator) · (e₀ · e₁)) · (a_den · b_den)) =
         ((((u₀ · e₁) + (u₁ · e₀)) · (s denominator_ℤ)) · (a_den · b_den))
       ≔ >{transit,
-        ((s numerator) ·_· (e₀ · e₁) (a_den · b_den)) symmetry,
+        (s numerator) ·_· (e₀ · e₁) (a_den · b_den),
         ((s numerator) ·) leibnitz
           ((e₀ · e₁) lemma_ℤ_·_commute (a_den · b_den)),
-        (s numerator) ·_· (a_den · b_den) (e₀ · e₁),
+        ((s numerator) ·_· (a_den · b_den) (e₀ · e₁)) symmetry,
         (_ · (e₀ · e₁)) leibnitz raw′,
-        (((num₀ · b_den) + ((b numerator) · a_den)) ·_· (s denominator_ℤ)
-          (e₀ · e₁)) symmetry,
+        ((num₀ · b_den) + ((b numerator) · a_den)) ·_· (s denominator_ℤ)
+          (e₀ · e₁),
         (((num₀ · b_den) + ((b numerator) · a_den)) ·) leibnitz
           ((s denominator_ℤ) lemma_ℤ_·_commute (e₀ · e₁)),
-        ((num₀ · b_den) + ((b numerator) · a_den)) ·_· (e₀ · e₁)
-          (s denominator_ℤ),
+        (((num₀ · b_den) + ((b numerator) · a_den)) ·_· (e₀ · e₁)
+          (s denominator_ℤ)) symmetry,
         (_ · (s denominator_ℤ)) leibnitz >{transit,
           (num₀ · b_den) +_· ((b numerator) · a_den) (e₀ · e₁),
           (_ + _) leibnitz_both first_summand other_summand,
           ((u₀ · e₁) +_· (u₁ · e₀) (a_den · b_den)) symmetry
         },
-        (((u₀ · e₁) + (u₁ · e₀)) ·_· (a_den · b_den) (s denominator_ℤ))
-          symmetry,
+        ((u₀ · e₁) + (u₁ · e₀)) ·_· (a_den · b_den) (s denominator_ℤ),
         (((u₀ · e₁) + (u₁ · e₀)) ·) leibnitz
           ((a_den · b_den) lemma_ℤ_·_commute (s denominator_ℤ)),
-        ((u₀ · e₁) + (u₁ · e₀)) ·_· (s denominator_ℤ) (a_den · b_den)
+        (((u₀ · e₁) + (u₁ · e₀)) ·_· (s denominator_ℤ) (a_den · b_den)) symmetry
       }
     yield (((s numerator) ·) leibnitz (d₀ lemma_product_step_ℤ d₁)) transit
       (((s numerator) · (e₀ · e₁)) lemma_ℤ_cancel_·_positive
@@ -1112,20 +1111,20 @@ let lemma_negate_representeth_at
       : (((f numerator) · e) · (a denominator_ℤ)) =
         (((u -) · (f denominator_ℤ)) · (a denominator_ℤ))
       ≔ >{transit,
-        ((f numerator) ·_· e (a denominator_ℤ)) symmetry,
+        (f numerator) ·_· e (a denominator_ℤ),
         ((f numerator) ·) leibnitz (e lemma_ℤ_·_commute (a denominator_ℤ)),
-        (f numerator) ·_· (a denominator_ℤ) e,
+        ((f numerator) ·_· (a denominator_ℤ) e) symmetry,
         (_ · e) leibnitz raw,
-        (((a numerator) -) ·_· (f denominator_ℤ) e) symmetry,
+        ((a numerator) -) ·_· (f denominator_ℤ) e,
         (((a numerator) -) ·) leibnitz ((f denominator_ℤ) lemma_ℤ_·_commute e),
-        ((a numerator) -) ·_· e (f denominator_ℤ),
+        (((a numerator) -) ·_· e (f denominator_ℤ)) symmetry,
         (_ · (f denominator_ℤ)) leibnitz
           ((((a numerator) -_· e) transit (- leibnitz rep)) transit
             ((u -_· (a denominator_ℤ)) symmetry)),
-        ((u -) ·_· (a denominator_ℤ) (f denominator_ℤ)) symmetry,
+        (u -) ·_· (a denominator_ℤ) (f denominator_ℤ),
         ((u -) ·) leibnitz
           ((a denominator_ℤ) lemma_ℤ_·_commute (f denominator_ℤ)),
-        (u -) ·_· (f denominator_ℤ) (a denominator_ℤ)
+        ((u -) ·_· (f denominator_ℤ) (a denominator_ℤ)) symmetry
       }
     yield ((f numerator) · e) lemma_ℤ_cancel_·_positive
       ((u -) · (f denominator_ℤ)) (a denominator_step) scaled
@@ -1173,24 +1172,24 @@ let lemma_multiply_representeth_at
       : (((p numerator) · (e₀ · e₁)) · (a_den · b_den)) =
         (((u₀ · u₁) · (p denominator_ℤ)) · (a_den · b_den))
       ≔ >{transit,
-        ((p numerator) ·_· (e₀ · e₁) (a_den · b_den)) symmetry,
+        (p numerator) ·_· (e₀ · e₁) (a_den · b_den),
         ((p numerator) ·) leibnitz
           ((e₀ · e₁) lemma_ℤ_·_commute (a_den · b_den)),
-        (p numerator) ·_· (a_den · b_den) (e₀ · e₁),
+        ((p numerator) ·_· (a_den · b_den) (e₀ · e₁)) symmetry,
         (_ · (e₀ · e₁)) leibnitz raw′,
-        (((a numerator) · (b numerator)) ·_· (p denominator_ℤ) (e₀ · e₁))
-          symmetry,
+        ((a numerator) · (b numerator)) ·_· (p denominator_ℤ) (e₀ · e₁),
         (((a numerator) · (b numerator)) ·) leibnitz
           ((p denominator_ℤ) lemma_ℤ_·_commute (e₀ · e₁)),
-        ((a numerator) · (b numerator)) ·_· (e₀ · e₁) (p denominator_ℤ),
+        (((a numerator) · (b numerator)) ·_· (e₀ · e₁) (p denominator_ℤ))
+          symmetry,
         (_ · (p denominator_ℤ)) leibnitz
           ((((a numerator) lemma_ℤ_·_trade (b numerator) e₀ e₁) transit
             ((_ · _) leibnitz_both rep₀ rep₁)) transit
             (u₀ lemma_ℤ_·_trade a_den u₁ b_den)),
-        ((u₀ · u₁) ·_· (a_den · b_den) (p denominator_ℤ)) symmetry,
+        (u₀ · u₁) ·_· (a_den · b_den) (p denominator_ℤ),
         ((u₀ · u₁) ·) leibnitz
           ((a_den · b_den) lemma_ℤ_·_commute (p denominator_ℤ)),
-        (u₀ · u₁) ·_· (p denominator_ℤ) (a_den · b_den)
+        ((u₀ · u₁) ·_· (p denominator_ℤ) (a_den · b_den)) symmetry
       }
     yield (((p numerator) ·) leibnitz (d₀ lemma_product_step_ℤ d₁)) transit
       (((p numerator) · (e₀ · e₁)) lemma_ℤ_cancel_·_positive
@@ -1284,20 +1283,20 @@ bizen: ℚ order_partial {
           : (((b numerator) · (a denominator_ℤ)) · (c denominator_ℤ)) =
             (((b numerator) · (c denominator_ℤ)) · (a denominator_ℤ))
           ≔ >{transit,
-            ((b numerator) ·_· (a denominator_ℤ) (c denominator_ℤ)) symmetry,
+            (b numerator) ·_· (a denominator_ℤ) (c denominator_ℤ),
             ((b numerator) ·) leibnitz
               ((a denominator_ℤ) lemma_ℤ_·_commute (c denominator_ℤ)),
-            (b numerator) ·_· (c denominator_ℤ) (a denominator_ℤ)
+            ((b numerator) ·_· (c denominator_ℤ) (a denominator_ℤ)) symmetry
           }
         let ab″
           : ((((a numerator) · (c denominator_ℤ)) · (b denominator_ℤ)) ≤
             (((b numerator) · (c denominator_ℤ)) · (a denominator_ℤ))) = yea
           ≔ {k ^ k ≤ (((b numerator) · (c denominator_ℤ)) · (a denominator_ℤ))}
           yea_transport >{transit,
-            ((a numerator) ·_· (b denominator_ℤ) (c denominator_ℤ)) symmetry,
+            (a numerator) ·_· (b denominator_ℤ) (c denominator_ℤ),
             ((a numerator) ·) leibnitz
               ((b denominator_ℤ) lemma_ℤ_·_commute (c denominator_ℤ)),
-            (a numerator) ·_· (c denominator_ℤ) (b denominator_ℤ)
+            ((a numerator) ·_· (c denominator_ℤ) (b denominator_ℤ)) symmetry
           }
           (((((a numerator) · (b denominator_ℤ)) · (c denominator_ℤ)) ≤ _)
             yea_transport mid_swap ab′)
@@ -1306,10 +1305,10 @@ bizen: ℚ order_partial {
             (((c numerator) · (a denominator_ℤ)) · (b denominator_ℤ))) = yea
           ≔ ((((a numerator) · (c denominator_ℤ)) · (b denominator_ℤ)) ≤ _)
             yea_transport >{transit,
-              ((c numerator) ·_· (b denominator_ℤ) (a denominator_ℤ)) symmetry,
+              (c numerator) ·_· (b denominator_ℤ) (a denominator_ℤ),
               ((c numerator) ·) leibnitz
                 ((b denominator_ℤ) lemma_ℤ_·_commute (a denominator_ℤ)),
-              (c numerator) ·_· (a denominator_ℤ) (b denominator_ℤ)
+              ((c numerator) ·_· (a denominator_ℤ) (b denominator_ℤ)) symmetry
             }
             ((((a numerator) · (c denominator_ℤ)) · (b denominator_ℤ))
               ≤_yea_transit
@@ -1365,31 +1364,34 @@ bizen: ℚ monoid_+ {
       : ((n₀ · (e₁ · e₂)) + (((n₁ · e₂) + (n₂ · e₁)) · e₀)) =
         ((((n₀ · e₁) + (n₁ · e₀)) · e₂) + (n₂ · (e₀ · e₁)))
       ≔ >{transit,
-        (_ + _) leibnitz_both (n₀ ·_· e₁ e₂) ((n₁ · e₂) +_· (n₂ · e₁) e₀),
+        (_ + _) leibnitz_both ((n₀ ·_· e₁ e₂) symmetry)
+          ((n₁ · e₂) +_· (n₂ · e₁) e₀),
         (((n₀ · e₁) · e₂) + _) leibnitz
           ((_ + _) leibnitz_both >{transit,
-            (n₁ ·_· e₂ e₀) symmetry,
+            n₁ ·_· e₂ e₀,
             (n₁ ·) leibnitz (e₂ lemma_ℤ_·_commute e₀),
-            n₁ ·_· e₀ e₂
+            (n₁ ·_· e₀ e₂) symmetry
           } >{transit,
-            (n₂ ·_· e₁ e₀) symmetry,
+            n₂ ·_· e₁ e₀,
             (n₂ ·) leibnitz (e₁ lemma_ℤ_·_commute e₀)
           }),
-        ((n₀ · e₁) · e₂) +_+ ((n₁ · e₀) · e₂) (n₂ · (e₀ · e₁)),
+        (((n₀ · e₁) · e₂) +_+ ((n₁ · e₀) · e₂) (n₂ · (e₀ · e₁))) symmetry,
         (_ + (n₂ · (e₀ · e₁))) leibnitz (((n₀ · e₁) +_· (n₁ · e₀) e₂) symmetry)
       }
     let same_cross ≔ >{transit,
       (((n₀ · (e₁ · e₂)) + (((n₁ · e₂) + (n₂ · e₁)) · e₀)) ·) leibnitz
         (s₀ lemma_product_step_3_latter s₁ s₂),
-      (_ · _) leibnitz_both num_eq ((e₀ ·_· e₁ e₂) symmetry),
+      (_ · _) leibnitz_both num_eq (e₀ ·_· e₁ e₂),
       (((((n₀ · e₁) + (n₁ · e₀)) · e₂) + (n₂ · (e₀ · e₁))) ·) leibnitz
         ((s₀ lemma_product_step_3_former s₁ s₂) symmetry)
     }
-    yield (a + (b + c)) representeth_=
-      ((n₀ · (e₁ · e₂)) + (((n₁ · e₂) + (n₂ · e₁)) · e₀))
-      (s₀ product_step (s₁ product_step s₂)) ((a + b) + c)
-      ((((n₀ · e₁) + (n₁ · e₀)) · e₂) + (n₂ · (e₀ · e₁)))
-      ((s₀ product_step s₁) product_step s₂) rep_former rep_latter same_cross
+    yield
+      ((a + (b + c)) representeth_=
+        ((n₀ · (e₁ · e₂)) + (((n₁ · e₂) + (n₂ · e₁)) · e₀))
+        (s₀ product_step (s₁ product_step s₂)) ((a + b) + c)
+        ((((n₀ · e₁) + (n₁ · e₀)) · e₂) + (n₂ · (e₀ · e₁)))
+        ((s₀ product_step s₁) product_step s₂) rep_former rep_latter same_cross)
+      symmetry
   )
 
   let zero_+: [a:]
@@ -1464,13 +1466,15 @@ bizen: ℚ monoid_· {
           (b self_representeth)) (c self_representeth)
     let same_cross ≔ >{transit,
       ((n₀ · (n₁ · n₂)) ·) leibnitz (s₀ lemma_product_step_3_latter s₁ s₂),
-      (_ · _) leibnitz_both (n₀ ·_· n₁ n₂) ((e₀ ·_· e₁ e₂) symmetry),
+      (_ · _) leibnitz_both ((n₀ ·_· n₁ n₂) symmetry) (e₀ ·_· e₁ e₂),
       (((n₀ · n₁) · n₂) ·) leibnitz
         ((s₀ lemma_product_step_3_former s₁ s₂) symmetry)
     }
-    yield (a · (b · c)) representeth_= (n₀ · (n₁ · n₂))
-      (s₀ product_step (s₁ product_step s₂)) ((a · b) · c) ((n₀ · n₁) · n₂)
-      ((s₀ product_step s₁) product_step s₂) rep_former rep_latter same_cross
+    yield
+      ((a · (b · c)) representeth_= (n₀ · (n₁ · n₂))
+        (s₀ product_step (s₁ product_step s₂)) ((a · b) · c) ((n₀ · n₁) · n₂)
+        ((s₀ product_step s₁) product_step s₂) rep_former rep_latter same_cross)
+      symmetry
   )
 
   let one_·: [a:]
@@ -1558,15 +1562,14 @@ bizen: ℚ semiring {
           (n₀ lemma_ℤ_·_trade n₂ e₀ e₁),
         ((n₀ · e₀) ·_+ (n₁ · e₂) (n₂ · e₁)) symmetry,
         (_ · ((n₁ · e₂) + (n₂ · e₁))) leibnitz (n₀ lemma_ℤ_·_commute e₀),
-        (e₀ ·_· n₀ ((n₁ · e₂) + (n₂ · e₁))) symmetry,
+        e₀ ·_· n₀ ((n₁ · e₂) + (n₂ · e₁)),
         e₀ lemma_ℤ_·_commute (n₀ · ((n₁ · e₂) + (n₂ · e₁)))
       }
     let den_match ≔ >{transit,
       ((n₀ · ((n₁ · e₂) + (n₂ · e₁))) ·) leibnitz
         ((s₀ lemma_product_step_4 s₁ s₀ s₂) transit
-          ((e₀ lemma_ℤ_·_trade e₁ e₀ e₂) transit
-            ((e₀ ·_· e₀ (e₁ · e₂)) symmetry))),
-      (n₀ · ((n₁ · e₂) + (n₂ · e₁))) ·_· e₀ (e₀ · (e₁ · e₂)),
+          ((e₀ lemma_ℤ_·_trade e₁ e₀ e₂) transit (e₀ ·_· e₀ (e₁ · e₂)))),
+      ((n₀ · ((n₁ · e₂) + (n₂ · e₁))) ·_· e₀ (e₀ · (e₁ · e₂))) symmetry,
       (_ · (e₀ · (e₁ · e₂))) leibnitz (factor_latter symmetry),
       ((((n₀ · n₁) · (e₀ · e₂)) + ((n₀ · n₂) · (e₀ · e₁))) ·) leibnitz
         ((s₀ lemma_product_step_3_former s₁ s₂) symmetry)
@@ -1833,7 +1836,7 @@ let lemma_ℚ_nonnegative_·
 ## `a + (a -+ b)` giveth `b`.
 show let +_-+_cancel: [a: ℚ, b: ℚ, (a + (a -+ b)) = b] ≔ >{transit,
   (a +) leibnitz (a -+_+ b),
-  a +_+ (a -) b,
+  (a +_+ (a -) b) symmetry,
   (_ + b) leibnitz (a ring~+_-),
   b zero_+
 }
@@ -2161,19 +2164,19 @@ let lemma_⋏_diff_upper
         (b -+_≤_shift d e bd)
     let shifted_a: (((c ⋏ d) + (e -)) ≤ a) = yea
       ≔ (((c ⋏ d) + (e -)) ≤ _) yea_transport >{transit,
-        (a +_+ e (e -)) symmetry,
+        a +_+ e (e -),
         (a +) leibnitz (e ring~+_-),
         a +_zero
       } ((c ⋏ d) +_≤ (a + e) (e -) cd_a)
     let shifted_b: (((c ⋏ d) + (e -)) ≤ b) = yea
       ≔ (((c ⋏ d) + (e -)) ≤ _) yea_transport >{transit,
-        (b +_+ e (e -)) symmetry,
+        b +_+ e (e -),
         (b +) leibnitz (e ring~+_-),
         b +_zero
       } ((c ⋏ d) +_≤ (b + e) (e -) cd_b)
     let cd_ab: ((c ⋏ d) ≤ ((a ⋏ b) + e)) = yea ≔ {q ^ q ≤ ((a ⋏ b) + e)}
       yea_transport >{transit,
-        ((c ⋏ d) +_+ (e -) e) symmetry,
+        (c ⋏ d) +_+ (e -) e,
         ((c ⋏ d) +) leibnitz (e ring~-_+),
         (c ⋏ d) +_zero
       }
@@ -2556,7 +2559,7 @@ let lemma_square_zero: [a: ℚ, at_zero: (a · a) = zero, a = zero]
       yield >{transit,
         (a ·_one) symmetry,
         (a ·) leibnitz ((a ·_/ nonzero) symmetry),
-        a ·_· a (a /),
+        (a ·_· a (a /)) symmetry,
         (_ · (a /)) leibnitz at_zero,
         (a /) zero_·
       }
@@ -2572,7 +2575,7 @@ bizen: ℚ hath_inner ℚ {
 
   let +_inner: [a:, b:, c:] ≔ a +_· b c
 
-  let ∘_inner: [r:, a:, b:] ≔ (r ·_· a b) symmetry
+  let ∘_inner: [r:, a:, b:] ≔ r ·_· a b
 
   let inner_nonnegative: [a:] ≔ a lemma_square_nonnegative
 
