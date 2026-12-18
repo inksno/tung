@@ -16,7 +16,7 @@ show class semilattice_lower: [α: *, *] {
   let ⋏_⋏: [a: α, b: α, c: α, ((a ⋏ b) ⋏ c) = (a ⋏ (b ⋏ c))]
 }
 
-bizen: [@β: *, @: β semilattice_lower, @α: *, (α → β) semilattice_lower] {
+bizen: [@: β semilattice_lower, @α: *, (α → β) semilattice_lower] {
   let ⋏: [f:, g:, a:] ≔ (a f) ⋏ (a g)
 
   let ⋏_swallow: [f:] ≔ {a ^ (a f) ⋏_swallow} extend
@@ -28,18 +28,16 @@ bizen: [@β: *, @: β semilattice_lower, @α: *, (α → β) semilattice_lower] 
 
 ## for a total order, `a ⋏ b` is `a` when `a ≤ b` holdeth.
 show let ⋏_yea
-  : [@α: *, @: α order_total, a: α, b: α, k: (a ≤ b) = yea,
-    ((a ≤ b) if a b) = a]
+  : [@: α order_total, a: α, b: α, k: (a ≤ b) = yea, ((a ≤ b) if a b) = a]
   ≔ (_ if a b) leibnitz k
 
 ## for a total order, `a ⋏ b` is `b` when `a ≤ b` faileth.
 show let ⋏_nay
-  : [@α: *, @: α order_total, a: α, b: α, k: (a ≤ b) = nay,
-    ((a ≤ b) if a b) = b]
+  : [@: α order_total, a: α, b: α, k: (a ≤ b) = nay, ((a ≤ b) if a b) = b]
   ≔ (_ if a b) leibnitz k
 
 show let ⋏_commute_total
-  : [@α: *, @: α order_total, a: α, b: α, ((a ≤ b) if a b) = ((b ≤ a) if b a)]
+  : [@: α order_total, a: α, b: α, ((a ≤ b) if a b) = ((b ≤ a) if b a)]
   ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
       yea, k₁ ^ a ≤_= b k₀ k₁,
@@ -51,7 +49,7 @@ show let ⋏_commute_total
     }
   }
 
-bizen: [@α: *, @: α order_total, α semilattice_lower] {
+bizen: [@: α order_total, α semilattice_lower] {
   let ⋏: [a:, b:] ≔ (a ≤ b) if a b
 
   # each comparison outcome chooseth a, so matching on it proveth the law.

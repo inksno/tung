@@ -32,12 +32,12 @@ show type list: [α: *, *] {
   ‥: [α, α list, α list]
 }
 
-let contain: [@α: *, @: α hath_≍, α list, α, 𝟚] ≔ {
+let contain: [@: α hath_≍, α list, α, 𝟚] ≔ {
   empty,            _ ^ nay,
   first ‥ leftover, a ^ (a ≍ first) if yea (leftover contain a)
 }
 
-bizen: [@α: *, @: α hath_≍, (α list) hath_∋ α] {
+bizen: [@: α hath_≍, (α list) hath_∋ α] {
   let ∋ ≔ contain
 }
 
@@ -170,8 +170,7 @@ bizen: list hath_sift {
 }
 
 ## perform an effect for each member, in order.
-show let each
-  : [@α: *, @φ: [*, *], @: φ applicative, a…: α list, doing: [α, 𝟙 φ], 𝟙 φ]
+show let each: [@α: *, @: φ applicative, a…: α list, doing: [α, 𝟙 φ], 𝟙 φ]
   ≔ a… gather₁ (only pure) {done, a ^ done keep_other (a doing)}
 
 ## first list member, if present.
@@ -230,12 +229,10 @@ bizen: list catamorphism {
   let gather₁ ≔ gather₁
 }
 
-let traverse
-  : [@μ: [*, *], @: μ applicative, @α: *, @β: *, α list, [α, β μ], (β list) μ]
-  ≔ {
-    empty,            _ ^ empty pure,
-    first ‥ leftover, f ^ (first f) lift₂ (leftover traverse f) ‥
-  }
+let traverse: [@: μ applicative, @α: *, @β: *, α list, [α, β μ], (β list) μ] ≔ {
+  empty,            _ ^ empty pure,
+  first ‥ leftover, f ^ (first f) lift₂ (leftover traverse f) ‥
+}
 
 bizen: list hath_traverse {
   let traverse ≔ traverse
@@ -282,19 +279,18 @@ show let unzip: [@α: *, @β: *, pairs: (α ∧ β) list, (α list) ∧ (β list
 
 ## lists are the same when they have the same length and the same values in
 ## order.
-show let equal: [@α: *, @: α hath_≍, α list, α list, 𝟚] ≔ {
+show let equal: [@: α hath_≍, α list, α list, 𝟚] ≔ {
   empty,  empty  ^ yea,
   a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal b…) nay,
   _,      _      ^ nay
 }
 
-bizen: [@α: *, @: α hath_≍, (α list) hath_≍] {
+bizen: [@: α hath_≍, (α list) hath_≍] {
   let ≍ ≔ equal
 }
 
 let lemma_≍_=
-  : [@α: *, @: α ≍_to_=, a…: α list, b…: α list, held: (a… equal b…) = yea,
-    a… = b…]
+  : [@: α ≍_to_=, a…: α list, b…: α list, held: (a… equal b…) = yea, a… = b…]
   ≔ match a…, b… {
     empty,   empty   ^ reflect,
     a ‥ a…′, b ‥ b…′ ^
@@ -306,15 +302,14 @@ let lemma_≍_=
     _ ‥ _, empty ^ match held {}
   }
 
-let lemma_≍_reflect: [@α: *, @: α ≍_to_=, a…: α list, (a… equal a…) = yea]
-  ≔ match a… {
-    empty   ^ reflect,
-    a ‥ a…′ ^
-      (_ if (a…′ equal a…′) nay) yea_transport ((a ≍_reflect) symmetry)
-        (a…′ lemma_≍_reflect)
-  }
+let lemma_≍_reflect: [@: α ≍_to_=, a…: α list, (a… equal a…) = yea] ≔ match a… {
+  empty   ^ reflect,
+  a ‥ a…′ ^
+    (_ if (a…′ equal a…′) nay) yea_transport ((a ≍_reflect) symmetry)
+      (a…′ lemma_≍_reflect)
+}
 
-bizen: [@α: *, @: α ≍_to_=, (α list) ≍_to_=] {
+bizen: [@: α ≍_to_=, (α list) ≍_to_=] {
   let ≍_= ≔ lemma_≍_=
 
   let ≍_reflect ≔ lemma_≍_reflect

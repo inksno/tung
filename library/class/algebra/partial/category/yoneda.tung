@@ -19,68 +19,58 @@ show let yoneda: [@: ο: *, @➝: [ο, ο, *], φ: [ο, *], α: ο, *]
 
 ## `n` is natural when mapping its outcome agreeth with composing its input.
 show let natural
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    n: φ yoneda α @➝, *]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, n: φ yoneda α @➝, *]
   ≔ [@β: ο, @γ: ο, f: α ➝ β, g: β ➝ γ,
     ((f n) (g (category_functor~map @➝ @→ @φ))) = ((f ▷ g) n)]
 
 ## the transformation that a value giveth: map it by each morphism.
 show let lift
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    a: α φ, φ yoneda α @➝]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, a: α φ, φ yoneda α @➝]
   ≔ {@β, f ^ a (f (category_functor~map @➝ @→ @φ))}
 
 ## the transformation that a value giveth is natural.
 show let lift_natural
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    a: α φ, (a lift) natural]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, a: α φ, (a lift) natural]
   ≔ {
     @β, @γ, f, g ^
       ({e ^ a e} leibnitz (f (category_functor~map_▷ @➝ @→ @φ) g)) symmetry
   }
 
 ## the value that a transformation determineth: its image of `identity`.
-show let unlift
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @α: ο, n: φ yoneda α @➝,
-    α φ]
+show let unlift: [@: ➝ category @ο, @φ: [ο, *], @α: ο, n: φ yoneda α @➝, α φ]
   ≔ identity n
 
 ## lifting a value and taking it back giveth the value.
 show let unlift_lift
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    a: α φ, ((a lift) unlift) = a]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, a: α φ,
+    ((a lift) unlift) = a]
   ≔ {e ^ a e} leibnitz (category_functor~map_identity @➝ @→ @φ @_ @α)
 
 ## a natural transformation is the lift of its own value.
 show let lift_unlift
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    n: φ yoneda α @➝, natural_n: n natural,
-    ((n unlift) lift) = @(φ yoneda α @➝) n]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, n: φ yoneda α @➝,
+    natural_n: n natural, ((n unlift) lift) = @(φ yoneda α @➝) n]
   ≔ {
     @β ^ {f ^ (identity natural_n f) transit (n leibnitz (f identity_▷))} extend
   } extend_implicit
 
 ## the morphisms from `α`: a functor to the category of functions taking each
 ## object `β` to `α ➝ β` and each morphism to composing with it.
-show let hom_⇒
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, ➝ ⇒ → {β: ο ^ α ➝ β}]
-  ≔ {g ^ {f ^ f ▷ g}} ⇒_make {@β ^ ▷_identity extend} {
-    g, h ^ {f ^ f ▷_▷ g h} extend
-  }
+show let hom_⇒: [@: ➝ category @ο, @α: ο, ➝ ⇒ → {β: ο ^ α ➝ β}] ≔ {
+  g ^ {f ^ f ▷ g}
+} ⇒_make {@β ^ ▷_identity extend} {g, h ^ {f ^ f ▷_▷ g h} extend}
 
 ## `a` representeth `φ`: every value of `β φ` is `a` mapped by exactly one
 ## morphism from `α`. it is a universal morphism from `𝟙` to `φ`, so two
 ## objects that represent `φ` are isomorphic by `unique`.
 show let representeth
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    a: α φ, *]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, a: α φ, *]
   ≔ ({_ ^ a}: 𝟙 → (α φ)) universal @➝ @→ @φ
 
 ## `identity` representeth the morphisms from `α`: each morphism from `α` is
 ## `identity` followed by itself.
 show let identity_representeth
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο,
-    (identity @➝ @_ @α) representeth @➝ @_ @hom_⇒]
+  : [@: ➝ category @ο, @α: ο, (identity @➝ @_ @α) representeth @➝ @_ @hom_⇒]
   ≔ {f ^ only f} (universal_of @➝ @→ @_ @_ @_ @hom_⇒) {
     f ^ {o: 𝟙 ^ (only f) identity_▷} extend
   } {
@@ -96,20 +86,19 @@ show type yoneda_co: [@: ο: *, @➝: [ο, ο, *], φ: [ο, *], α: ο, *] {
   wrap: [@β: ο, β φ, β ➝ α, φ yoneda_co α @➝]
 }
 
-bizen: [@ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *],
-  ➝ ⇒ → (φ yoneda_co @➝)] {
-    let map: [g:, b wrap f:] ≔ b wrap (f ▷ g)
+bizen: [@: ➝ category @ο, @φ: [ο, *], ➝ ⇒ → (φ yoneda_co @➝)] {
+  let map: [g:, b wrap f:] ≔ b wrap (f ▷ g)
 
-    let map_identity: [@α: ο] ≔ {
-      c: φ yoneda_co α @➝ ^ match c {
-        b wrap f ^ (b wrap) leibnitz (f ▷_identity)
-      }
-    } extend
+  let map_identity: [@α: ο] ≔ {
+    c: φ yoneda_co α @➝ ^ match c {
+      b wrap f ^ (b wrap) leibnitz (f ▷_identity)
+    }
+  } extend
 
-    let map_▷: [@α: ο, @β: ο, @γ: ο, f:, g:] ≔ {
-      c: φ yoneda_co α @➝ ^ match c { b wrap e ^ (b wrap) leibnitz (e ▷_▷ f g) }
-    } extend
-  }
+  let map_▷: [@α: ο, @β: ο, @γ: ο, f:, g:] ≔ {
+    c: φ yoneda_co α @➝ ^ match c { b wrap e ^ (b wrap) leibnitz (e ▷_▷ f g) }
+  } extend
+}
 
 ## on types, a coyoneda is a `functor` whether or not `φ` is one.
 bizen: [@φ: [*, *], (φ yoneda_co @→) functor] {
@@ -122,13 +111,12 @@ bizen: [@φ: [*, *], (φ yoneda_co @→) functor] {
 
 ## a value with nothing yet to map.
 show let lift_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @α: ο, a: α φ,
-    φ yoneda_co α @➝]
+  : [@: ➝ category @ο, @φ: [ο, *], @α: ο, a: α φ, φ yoneda_co α @➝]
   ≔ a wrap identity
 
 ## map the hidden value by the waiting morphism.
 show let unlift_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
     b wrap f: φ yoneda_co α @➝, α φ]
   ≔ b (f (category_functor~map @➝ @→ @φ))
 
@@ -138,6 +126,6 @@ show let unlift_co
 ## but a value leaveth a quotient only for a set, so `unlift_co` would then
 ## need `α φ` to be one.
 show let unlift_lift_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο,
-    a: α φ, ((a lift_co) unlift_co) = a]
+  : [@: ➝ category @ο, @φ: [ο, *], @_: ➝ ⇒ → φ, @α: ο, a: α φ,
+    ((a lift_co) unlift_co) = a]
   ≔ {e ^ a e} leibnitz (category_functor~map_identity @➝ @→ @φ @_ @α)

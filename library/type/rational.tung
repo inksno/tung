@@ -102,7 +102,7 @@ let coprime_gcd
 
 # general semiring and ring rearrangements shared by `ℤ` and `ℚ`.
 show let +_trade
-  : [@α: *, @: α semiring, a: α, b: α, c: α, d: α,
+  : [@: α semiring, a: α, b: α, c: α, d: α,
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ >{transit,
     (a +_+ b (c + d)) symmetry,
@@ -115,7 +115,7 @@ show let +_trade
   }
 
 show let -+_+_both
-  : [@α: *, @: α ring, a: α, b: α, c: α, d: α,
+  : [@: α ring, a: α, b: α, c: α, d: α,
     ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
   ≔ >{transit,
     (a + c) -+_+ (b + d),
@@ -126,7 +126,7 @@ show let -+_+_both
   }
 
 show let -+_transit
-  : [@α: *, @: α ring, a: α, b: α, c: α, ((a -+ b) + (b -+ c)) = (a -+ c)]
+  : [@: α ring, a: α, b: α, c: α, ((a -+ b) + (b -+ c)) = (a -+ c)]
   ≔ >{transit,
     (_ + (b -+ c)) leibnitz (a -+_+ b),
     (((a -) + b) + _) leibnitz (b -+_+ c),
@@ -139,7 +139,7 @@ show let -+_transit
     (a -+_+ c) symmetry
   }
 
-show let -+_negate: [@α: *, @: α ring, a: α, b: α, ((a -+ b) -) = (b -+ a)]
+show let -+_negate: [@: α ring, a: α, b: α, ((a -+ b) -) = (b -+ a)]
   ≔ >{transit,
     (_ -) leibnitz (a -+_+ b),
     (a -) -_over_+ b,
@@ -147,16 +147,15 @@ show let -+_negate: [@α: *, @: α ring, a: α, b: α, ((a -+ b) -) = (b -+ a)]
     (b -+_+ a) symmetry
   }
 
-show let -+_+_latter: [@α: *, @: α ring, a: α, b: α, (a -+ (a + b)) = b]
-  ≔ >{transit,
-    a -+_+ (a + b),
-    (a -) +_+ a b,
-    (_ + b) leibnitz (a ring~-_+),
-    b zero_+
-  }
+show let -+_+_latter: [@: α ring, a: α, b: α, (a -+ (a + b)) = b] ≔ >{transit,
+  a -+_+ (a + b),
+  (a -) +_+ a b,
+  (_ + b) leibnitz (a ring~-_+),
+  b zero_+
+}
 
 show let -+_·
-  : [@α: *, @: α ring, a: α, b: α, c: α, ((a · c) -+ (b · c)) = ((a -+ b) · c)]
+  : [@: α ring, a: α, b: α, c: α, ((a · c) -+ (b · c)) = ((a -+ b) · c)]
   ≔ >{transit,
     (a · c) -+_+ (b · c),
     (_ + (b · c)) leibnitz ((a -_· c) symmetry),
@@ -166,7 +165,7 @@ show let -+_·
 
 ## a common former factor cometh out of a difference.
 show let ·_-+
-  : [@α: *, @: α ring, a: α, b: α, c: α, ((c · a) -+ (c · b)) = (c · (a -+ b))]
+  : [@: α ring, a: α, b: α, c: α, ((c · a) -+ (c · b)) = (c · (a -+ b))]
   ≔ >{transit,
     (c · a) -+_+ (c · b),
     (_ + (c · b)) leibnitz ((c ·_- a) symmetry),

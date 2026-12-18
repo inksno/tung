@@ -15,16 +15,15 @@ show let empty: [@α: *, α powerset] ≔ nay constant
 
 show let all: [@α: *, α powerset] ≔ yea constant
 
-show let singleton: [@α: *, @: α hath_≍, α, α powerset] ≔ ≍
+show let singleton: [@: α hath_≍, α, α powerset] ≔ ≍
 
 bizen: [@α: *, (α powerset) hath_∋ α] {
   let ∋: [p:, a:] ≔ a p
 }
 
-show let put: [@α: *, @: α hath_≍, s: α powerset, a: α, α powerset]
-  ≔ s ⋎ (a singleton)
+show let put: [@: α hath_≍, s: α powerset, a: α, α powerset] ≔ s ⋎ (a singleton)
 
-show let rid: [@α: *, @: α hath_≍, s: α powerset, a: α, α powerset]
+show let rid: [@: α hath_≍, s: α powerset, a: α, α powerset]
   ≔ s ⋏ (a singleton $ ∁)
 
 show let ∖: [@α: *, p₀: α powerset, p₁: α powerset, α powerset] ≔ p₀ ⋏ (p₁ ∁)

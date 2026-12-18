@@ -657,6 +657,15 @@ normalisation.
   `a ⸴ b: α ∧ β`: the lambda bindeth a hidden local the body matcheth. a
   bracket whose last slot bindeth, as `let f: [a:] ≔ a`, leaveth its result
   to inference.
+- a header requirement bindeth its inputs before any step readeth a bracket:
+  in a slot whose type applieth a visible class, each bare-name argument that
+  no visible name and no slot of the bracket bindeth becometh a slot with an
+  inferred type just before it, `@` arguments first as `@:` inputs, then the
+  rest as written ones. the rewrite is on source, so uniform parameters, a
+  bizen header's names, and lowered slots count the inputs as elaboration
+  doth; a let's lowered lambda gaineth binders at the same places. class
+  headers and members are not rewritten, since an input there would be a
+  class parameter or a dictionary field, nor are brackets inside a slot.
 - `function slots, result ^ body` elaborateth as `({binders ^ body} : [slots, result])`.
 - `{}` is the case function on an empty family and `match a {}` matcheth one.
   before a match decideth that no constructor fiteth, instance goals with known

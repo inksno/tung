@@ -88,7 +88,7 @@ show let preimage_meet
 
 ## two open parts join to an open part, as a family over `𝟚`.
 show let either_open
-  : [@α: *, @: α topology, f: [α, *], g: [α, *], f_open: f open, g_open: g open,
+  : [@: α topology, f: [α, *], g: [α, *], f_open: f open, g_open: g open,
     ((_ if f g) among _) open]
   ≔ (_ if f g) join_open {c ^ match c {
     yea ^ f_open,
@@ -96,16 +96,16 @@ show let either_open
   }}
 
 ## a function is continuous when the preimage of every open part is open.
-show let continuous: [@α: *, @: α topology, @β: *, @: β topology, f: [α, β], *]
+show let continuous: [@: α topology, @: β topology, f: [α, β], *]
   ≔ [g: [β, *], g open, (f preimage g) open]
 
 ## `identity` is continuous.
-show let identity_continuous: [@α: *, @: α topology, (identity @α) continuous]
-  ≔ {_, f_open ^ f_open}
+show let identity_continuous: [@: α topology, (identity @α) continuous] ≔ {
+  _, f_open ^ f_open
+}
 
 ## a continuous function after a continuous function is continuous.
 show let ▷_continuous
-  : [@α: *, @: α topology, @β: *, @: β topology, @γ: *, @: γ topology,
-    f: [α, β], g: [β, γ], f_continuous: f continuous,
-    g_continuous: g continuous, (f ▷ g) continuous]
+  : [@: α topology, @: β topology, @: γ topology, f: [α, β], g: [β, γ],
+    f_continuous: f continuous, g_continuous: g continuous, (f ▷ g) continuous]
   ≔ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}

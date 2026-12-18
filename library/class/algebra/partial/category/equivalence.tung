@@ -26,9 +26,9 @@ show type equivalence: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @�
 ## an equivalence turned around: the counit's isomorphisms turned around are
 ## the unit, and the unit's the counit, natural by `back_⇛`.
 show let invert
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
-    @χ: [ο₁, ο₀], @: ➝₀ category, @: ➝₁ category, @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ,
-    e: φ equivalence χ @➝₀ @➝₁, χ equivalence φ @➝₁ @➝₀]
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @χ: [ο₁, ο₀],
+    @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, e: φ equivalence χ @➝₀ @➝₁,
+    χ equivalence φ @➝₁ @➝₀]
   ≔ match e {
     unit equivalence_of counit unit_⇛ counit_⇛ ^ {@β ^ (counit @β) ≅_symmetry}
       equivalence_of {@α ^ (unit @α) ≅_symmetry}

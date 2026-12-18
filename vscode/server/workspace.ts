@@ -329,8 +329,13 @@ class WorkspaceIndex {
     const local = token.text.includes("~")
       ? undefined
       : findDefinition(model, token, token.offset);
-    // a pattern binder that nameth a visible constructor is that constructor.
-    if (local && !(local.role === "parameter" && visible?.[3])) {
+    // a pattern binder that nameth a visible constructor is that constructor,
+    // and a requirement input that nameth any visible name is that name.
+    if (
+      local &&
+      !(local.input && visible) &&
+      !(local.role === "parameter" && visible?.[3])
+    ) {
       return found(local);
     }
     return found(visible && this.definitionOf(model, visible[1], visible[2]));
@@ -455,11 +460,23 @@ const collectFiles = (root: string, result: string[]) => {
 };
 // what the cubical primitives do, as a hover sheweth it.
 const primitiveHelp = new Map([
-  ["𝕀", "the interval from `0` to `1`. it is only the input of a function or a path."],
-  ["path", "`α path a b`, with `α: [𝕀, *]`, is the type of paths from `a: 0 α` to `b: 1 α`."],
-  ["coerce", "`α coerce r s a`, with `a: r α`, carrieth `a` along `α` to `s α`."],
+  [
+    "𝕀",
+    "the interval from `0` to `1`. it is only the input of a function or a path.",
+  ],
+  [
+    "path",
+    "`α path a b`, with `α: [𝕀, *]`, is the type of paths from `a: 0 α` to `b: 1 α`.",
+  ],
+  [
+    "coerce",
+    "`α coerce r s a`, with `a: r α`, carrieth `a` along `α` to `s α`.",
+  ],
   ["transport", "`α transport a` is `α coerce 0 1 a`."],
-  ["compose", "`{i ^ {j = 0 ^ u, …}} compose r s a` composeth `a` from `r` to `s`, the sides fixing it on their faces."],
+  [
+    "compose",
+    "`{i ^ {j = 0 ^ u, …}} compose r s a` composeth `a` from `r` to `s`, the sides fixing it on their faces.",
+  ],
 ]);
 // a name the compiler resolveth to `<primitive>`, if the metadata listeth it.
 const primitiveNamed = (name: string): PrimitiveDefinition | undefined => {

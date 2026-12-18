@@ -20,20 +20,18 @@ show let wrap_≅: [@φ: [*, *], @χ: [*, *], @α: *, ((α φ) χ) ≅ (α (φ �
     ({c: α (φ ⨾ χ) ^ match c { _ wrap ^ reflect }} extend)
 
 ## `φ`'s map, named apart from the composite's.
-let lemma_map: [@φ: [*, *], @: φ functor, @α: *, @β: *, a: α φ, f: [α, β], β φ]
-  ≔ a map f
+let lemma_map: [@: φ functor, @α: *, @β: *, a: α φ, f: [α, β], β φ] ≔ a map f
 
-let lemma_map_identity
-  : [@φ: [*, *], @: φ functor, @α: *, a: α φ, (a map identity) = a]
+let lemma_map_identity: [@: φ functor, @α: *, a: α φ, (a map identity) = a]
   ≔ a map_identity
 
 let lemma_map_map
-  : [@φ: [*, *], @: φ functor, @α: *, @β: *, @γ: *, a: α φ, f: [α, β],
-    g: [β, γ], ((a map f) map g) = (a map (f ▷ g))]
+  : [@: φ functor, @α: *, @β: *, @γ: *, a: α φ, f: [α, β], g: [β, γ],
+    ((a map f) map g) = (a map (f ▷ g))]
   ≔ a map_map f g
 
 ## a functor after a functor is a functor: it mappeth inside both.
-bizen: [@φ: [*, *], @: φ functor, @χ: [*, *], @: χ functor, (φ ⨾ χ) functor] {
+bizen: [@: φ functor, @: χ functor, (φ ⨾ χ) functor] {
   let map: [@α: *, @β: *, a wrap:, f:]
     ≔ (a (lemma_map @χ) {b: α φ ^ b (lemma_map @φ) f}) wrap
 

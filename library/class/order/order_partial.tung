@@ -23,8 +23,8 @@ show class order_partial: [α: *, @: α hath_≤, *] {
 
 ## transitivity for comparisons known to hold.
 show let ≤_yea_transit
-  : [@α: *, @: α order_partial, a: α, b: α, c: α, k₀: (a ≤ b) = yea,
-    k₁: (b ≤ c) = yea, (a ≤ c) = yea]
+  : [@: α order_partial, a: α, b: α, c: α, k₀: (a ≤ b) = yea, k₁: (b ≤ c) = yea,
+    (a ≤ c) = yea]
   ≔ (_ ≤ (a ≤ c)) yea_transport k₁
     ({d ^ >{≤, d, b ≤ c, a ≤ c}} yea_transport k₀ (a ≤_transit b c))
 

@@ -43,7 +43,7 @@ show let head: [@α: *, (first ‥′ _): α unempty, α] ≔ first
 
 show let tail: [@α: *, (_ ‥′ leftover): α unempty, α list] ≔ leftover
 
-bizen: [@α: *, @: (α list) hath_∋ α, (α unempty) hath_∋ α] {
+bizen: [@: (α list) hath_∋ α, (α unempty) hath_∋ α] {
   let ∋: [thing:, a:] ≔ (thing to_list) ∋ a
 }
 
@@ -199,15 +199,15 @@ bizen: unempty hath_traverse {
 }
 
 ## equality followeth the lists underneath.
-show let equal: [@α: *, @: α hath_≍, α unempty, α unempty, 𝟚] ≔ {
+show let equal: [@: α hath_≍, α unempty, α unempty, 𝟚] ≔ {
   a ‥′ a…, b ‥′ b… ^ (a ‥ a…) ≍ (b ‥ b…)
 }
 
-bizen: [@α: *, @: α hath_≍, (α unempty) hath_≍] {
+bizen: [@: α hath_≍, (α unempty) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@α: *, @: α ≍_to_=, (α unempty) ≍_to_=] {
+bizen: [@: α ≍_to_=, (α unempty) ≍_to_=] {
   let ≍_=: [a ‥′ a…:, b ‥′ b…:, held:] ≔ match (a ‥ a…) ≍_= (b ‥ b…) held {
     reflect ^ reflect
   }

@@ -5,10 +5,13 @@ module Tung.Source.Expression
     checkExpression,
     inferDefinition,
     checkDefinition,
+    bindHeaderRequirements,
+    bindDefinitionRequirements,
   )
 where
 
 import Control.Monad (forM, forM_, unless, when)
+import Data.Bifunctor (first)
 import Data.Foldable (traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
@@ -40,6 +43,47 @@ type Elaboration = E.Elaboration
 patternChecker :: K.Environment -> Names -> Patterns.ExpressionChecker
 patternChecker environment names =
   Patterns.ExpressionChecker environment names (inferExpression environment names) (\scope annotation -> snd <$> inferAnnotation environment names scope annotation) (checkExpression environment names) (\scope -> applyTo environment names scope Nothing) (solveDeterminedInstances environment names)
+
+-- whether a slot type applieth a class, as `➝ category @ο`.
+appliesClass :: Names -> Expression -> Bool
+appliesClass names = \case
+  Application (Name name) _ -> maybe False (`Map.member` nameClasses names) (lookupName name names >>= bindingSymbol)
+  _ -> False
+
+-- a let's requirements bind their unbound inputs in its header, and the
+-- lambda the parser lowered from the header's first bracket bindeth them in
+-- its body at the same places, so the body nameth them as it nameth written
+-- slots. later brackets lower to nothing.
+bindDefinitionRequirements :: Names -> (String -> Bool) -> Expression -> Expression -> (Expression, Expression)
+bindDefinitionRequirements names known body = \case
+  Located span annotation -> first (Located span) (bindDefinitionRequirements names known body annotation)
+  Product written result ->
+    let bound = bindRequirementInputs known (appliesClass names) written
+        inputs = Set.fromList [name | Parameter {parameterName = Just name} <- bound]
+        rest = bindRequirementChain (\name -> Set.member name inputs || known name) (appliesClass names) result
+     in ( Product bound rest,
+          case body of
+            Lambda binders inner | length bound /= length written -> Lambda (interleave bound written binders) inner
+            _ -> body
+        )
+  annotation -> (annotation, body)
+  where
+    -- an input the header gained taketh a binder; a written slot keepeth
+    -- its own, until the lowered binders end.
+    interleave (new : news) olds@(old : rest) binders
+      | new == old = case binders of
+          binder : remaining -> binder : interleave news rest remaining
+          [] -> []
+      | otherwise = Binder (parameterPlicity new) (parameterName new) Nothing : interleave news olds binders
+    interleave _ _ _ = []
+
+-- a header's requirements bind their unbound inputs before anything readeth
+-- its brackets, so a type's uniform parameters and a bizen's written names
+-- count them as elaboration doth.
+bindHeaderRequirements :: Names -> Set.Set String -> Expression -> Expression
+bindHeaderRequirements names declared = bindRequirementChain known (appliesClass names)
+  where
+    known name = Set.member name declared || isJust (lookupName name names)
 
 inferAnnotation :: K.Environment -> Names -> Scope -> Expression -> Elaboration (Term, N.Value)
 inferAnnotation environment names scope expression = do
@@ -752,8 +796,10 @@ localDefinitions _ _ _ (declaration : _) _ = E.failure (kind ++ " must be top-le
 -- top-level and local lets share annotation and recursion checking. a visible
 -- outer binding, including active recursion evidence, still referreth to it.
 inferDefinition :: K.Environment -> Names -> Scope -> String -> Maybe Expression -> Expression -> Elaboration (Term, N.Value)
-inferDefinition environment names scope name written body =
-  let (annotated, source) = case (written, body) of
+inferDefinition environment names scope name declared declaredBody =
+  let known input = Just input `elem` scopeNames scope || isJust (lookupName input names)
+      (written, body) = maybe (Nothing, declaredBody) (first Just . bindDefinitionRequirements names known declaredBody) declared
+      (annotated, source) = case (written, body) of
         (Nothing, Ascription inner annotation) -> (Just annotation, inner)
         _ -> (written, body)
    in case annotated of

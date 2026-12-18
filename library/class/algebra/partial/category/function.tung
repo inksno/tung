@@ -31,8 +31,8 @@ show let ∧_⊣_→: [@ρ: *, (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r 
 ## diagram of types, each of its morphisms taken after a function from `ρ`,
 ## is a limit of the diagram followed by `(ρ →)`.
 show let →_keep_limit
-  : [@ρ: *, @: ο: *, @➝: [ο, ο, *], @: ➝ category, @δ: [ο, *],
-    @diagram: ➝ ⇒ → δ, @λ: *, p: [@α: ο, λ → (α δ)], limiting: p limit @➝ @→ @δ,
+  : [@ρ: *, @: ➝ category @ο, @δ: [ο, *], @diagram: ➝ ⇒ → δ, @λ: *,
+    p: [@α: ο, λ → (α δ)], limiting: p limit @➝ @→ @δ,
     ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: ο,
       (ρ → λ) → (ρ → (α δ))]) limit @_ @_ @_ @_ @_ @▷_⇒]
   ≔ ∧_⊣_→ keep_limit p limiting
@@ -82,7 +82,7 @@ show let ∨_product_co
 
 ## a monad on types is a triple on functions: its `pure` and `flat` are
 ## natural by its laws.
-show let monad_triple: [@φ: [*, *], @: φ monad, φ triple @→] ≔ {
+show let monad_triple: [@: φ monad, φ triple @→] ≔ {
   @α ^ {a: α ^ a applicative~pure}
 } (triple_of @→ @φ) {@α ^ {m: (α φ) φ ^ m monad~flat}} {
   @α, @β, f ^ {

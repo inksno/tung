@@ -29,9 +29,8 @@ bizen: [@ρ: *, (ρ →) monad] {
 }
 
 show let bind
-  : [@φ: [*, *], @: φ functor, @: φ monad, @α: *, @β: *, a: α φ, f: [α, β φ],
-    β φ]
+  : [@: φ functor, @: φ monad, @α: *, @β: *, a: α φ, f: [α, β φ], β φ]
   ≔ a map f $ flat
 
-show let then: [@φ: [*, *], @: φ monad, @α: *, @β: *, a: α φ, b: β φ, β φ]
+show let then: [@: φ monad, @α: *, @β: *, a: α φ, b: β φ, β φ]
   ≔ a bind (b constant)

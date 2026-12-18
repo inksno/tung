@@ -14,13 +14,13 @@ let step: [a: 𝟚, b: 𝟚, t: 𝟚, 𝟚] ≔ a if (b if t yea) nay
 ## lists compared lexicographically: the first values that differ decide, and
 ## a list goeth before its longer continuations. it useth `≤` alone, so the
 ## values' equality never reacheth `=` by a second path.
-show let at_most: [@α: *, @: α hath_≤, α list, α list, 𝟚] ≔ {
+show let at_most: [@: α hath_≤, α list, α list, 𝟚] ≔ {
   empty,  _      ^ yea,
   _ ‥ _,  empty  ^ nay,
   a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)
 }
 
-bizen: [@α: *, @: α order_total, (α list) hath_≤] {
+bizen: [@: α order_total, (α list) hath_≤] {
   let ≤ ≔ at_most
 }
 
@@ -101,8 +101,7 @@ let lemma_step_tail
     yea, yea ^ held
   }
 
-let lemma_≤_reflect
-  : [@α: *, @: α order_total, a…: α list, (a… at_most a…) = yea]
+let lemma_≤_reflect: [@: α order_total, a…: α list, (a… at_most a…) = yea]
   ≔ match a… {
     empty ^ reflect,
     a ‥ k ^
@@ -110,7 +109,7 @@ let lemma_≤_reflect
   }
 
 let lemma_≤_antisymmetry
-  : [@α: *, @: α order_total, a…: α list, b…: α list,
+  : [@: α order_total, a…: α list, b…: α list,
     >{≤, a… at_most b…, b… at_most a…, a… ≍ b…} = yea]
   ≔ match a…, b… {
     empty, empty ^ reflect,
@@ -122,7 +121,7 @@ let lemma_≤_antisymmetry
   }
 
 let lemma_≤_transit
-  : [@α: *, @: α order_total, a…: α list, b…: α list, n: α list,
+  : [@: α order_total, a…: α list, b…: α list, n: α list,
     >{≤, a… at_most b…, b… at_most n, a… at_most n} = yea]
   ≔ match a…, b…, n {
     empty, _,     _     ^ (b… at_most n) lemma_≤_yea,
@@ -136,7 +135,7 @@ let lemma_≤_transit
   }
 
 let lemma_≤_total
-  : [@α: *, @: α order_total, a…: α list, b…: α list,
+  : [@: α order_total, a…: α list, b…: α list,
     (((a… at_most b…) ≍ nay) ≤ (b… at_most a…)) = yea]
   ≔ match a…, b… {
     empty, _     ^ reflect,
@@ -147,8 +146,8 @@ let lemma_≤_total
   }
 
 let lemma_≤_=
-  : [@α: *, @: α order_total, a…: α list, b…: α list,
-    below: (a… at_most b…) = yea, above: (b… at_most a…) = yea, a… = b…]
+  : [@: α order_total, a…: α list, b…: α list, below: (a… at_most b…) = yea,
+    above: (b… at_most a…) = yea, a… = b…]
   ≔ match a…, b… {
     empty, empty ^ reflect,
     empty, _ ‥ _ ^ match above {},
@@ -168,7 +167,7 @@ let lemma_≤_=
     )
   }
 
-bizen: [@α: *, @: α order_total, (α list) order_partial] {
+bizen: [@: α order_total, (α list) order_partial] {
   let ≤_reflect ≔ lemma_≤_reflect
 
   let ≤_antisymmetry ≔ lemma_≤_antisymmetry
@@ -178,6 +177,6 @@ bizen: [@α: *, @: α order_total, (α list) order_partial] {
   let ≤_= ≔ lemma_≤_=
 }
 
-bizen: [@α: *, @: α order_total, (α list) order_total] {
+bizen: [@: α order_total, (α list) order_total] {
   let ≤_total ≔ lemma_≤_total
 }

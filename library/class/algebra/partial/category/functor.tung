@@ -30,10 +30,8 @@ show class ⇒: [@ο₀: *, @ο₁: *, ➝₀: [ο₀, ο₀, *], ➝₁: [ο₁
 ## the two functors' dictionaries. a wrap such as `⨾` cannot stand in for it,
 ## as `➝` hath no morphisms of a wrapped object.
 show let ▷_⇒
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @: ο₂: *,
-    @➝₂: [ο₂, ο₂, *], @: ➝₀ category, @: ➝₁ category, @: ➝₂ category,
-    @φ: [ο₀, ο₁], @χ: [ο₁, ο₂], @φ_⇒: ➝₀ ⇒ ➝₁ φ, @χ_⇒: ➝₁ ⇒ ➝₂ χ,
-    ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @: ➝₂ category @ο₂, @φ: [ο₀, ο₁],
+    @χ: [ο₁, ο₂], @φ_⇒: ➝₀ ⇒ ➝₁ φ, @χ_⇒: ➝₁ ⇒ ➝₂ χ, ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
   ≔ {f ^ (f map @_ @_ @_ @φ_⇒) map @_ @_ @_ @χ_⇒} ⇒_make {
     @α ^
       ((_ map @_ @_ @_ @χ_⇒) leibnitz (map_identity @_ @_ @_ @φ_⇒ @α)) transit
@@ -46,5 +44,6 @@ show let ▷_⇒
 
 ## the identity functor: each object and each arrow to itself. it is a
 ## value, as `▷_⇒` is.
-show let identity_⇒: [@: ο: *, @➝: [ο, ο, *], @: ➝ category, ➝ ⇒ ➝ {α: ο ^ α}]
-  ≔ {f ^ f} ⇒_make {@α ^ reflect} {f, g ^ reflect}
+show let identity_⇒: [@: ➝ category @ο, ➝ ⇒ ➝ {α: ο ^ α}] ≔ {f ^ f} ⇒_make {
+  @α ^ reflect
+} {f, g ^ reflect}

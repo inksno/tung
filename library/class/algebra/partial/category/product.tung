@@ -21,9 +21,8 @@ show type product: [@: ο: *, @➝: [ο, ο, *], @α: ο, @β: ο, @π: ο, p₀
 ## other, and each round trip factoreth the projections through themselves,
 ## as `identity` doth.
 show let unique
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, @β: ο, @π: ο, @ρ: ο,
-    @p₀: π ➝ α, @p₁: π ➝ β, @q₀: ρ ➝ α, @q₁: ρ ➝ β, p: p₀ product p₁ @➝,
-    q: q₀ product q₁ @➝, π ≅ ρ @➝]
+  : [@: ➝ category @ο, @α: ο, @β: ο, @π: ο, @ρ: ο, @p₀: π ➝ α, @p₁: π ➝ β,
+    @q₀: ρ ➝ α, @q₁: ρ ➝ β, p: p₀ product p₁ @➝, q: q₀ product q₁ @➝, π ≅ ρ @➝]
   ≔ match p, q {
     p_factor product_of p_▷₀ p_▷₁ p_unique, q_factor product_of q_▷₀ q_▷₁
       q_unique ^ (
@@ -59,13 +58,12 @@ show let unique
 ## morphisms from `α` and `β` to one object factor through `i₀` and `i₁` by
 ## exactly one morphism, wrapped.
 show let product_co
-  : [@: ο: *, @➝: [ο, ο, *], @α: ο, @β: ο, @σ: ο, i₀: α ➝ σ, i₁: β ➝ σ,
-    @: ➝ category, *]
+  : [@: ➝ category @ο, @α: ο, @β: ο, @σ: ο, i₀: α ➝ σ, i₁: β ➝ σ, *]
   ≔ (i₀ wrap) product (i₁ wrap) @(➝ dual)
 
 ## two coproducts of `α` and `β` are isomorphic, being products in the dual.
 show let unique_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, @β: ο, @σ: ο, @τ: ο,
-    @i₀: α ➝ σ, @i₁: β ➝ σ, @j₀: α ➝ τ, @j₁: β ➝ τ, p: i₀ product_co i₁ @➝,
-    q: j₀ product_co j₁ @➝, σ ≅ τ @➝]
+  : [@: ➝ category @ο, @α: ο, @β: ο, @σ: ο, @τ: ο, @i₀: α ➝ σ, @i₁: β ➝ σ,
+    @j₀: α ➝ τ, @j₁: β ➝ τ, p: i₀ product_co i₁ @➝, q: j₀ product_co j₁ @➝,
+    σ ≅ τ @➝]
   ≔ (p unique q) ≅_unwrap

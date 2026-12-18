@@ -28,7 +28,7 @@ show class module: [ρ: *, μ: *, @: ρ ring, @: μ group_+, *] {
 }
 
 ## every ring is a module over itself, acting by its own multiplication.
-bizen: [@ρ: *, @: ρ ring, ρ module ρ] {
+bizen: [@: ρ ring, ρ module ρ] {
   let ∘ ≔ ·
 
   let ∘_+: [r:, a:, b:] ≔ r ·_+ a b
@@ -42,7 +42,7 @@ bizen: [@ρ: *, @: ρ ring, ρ module ρ] {
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth
 ## `b = zero` by cancelling.
-show let zero_∘: [@ρ: *, @μ: *, @: ρ module μ, a: μ, ((zero @ρ) ∘ a) = zero] ≔ (
+show let zero_∘: [@: ρ module μ, a: μ, ((zero @ρ) ∘ a) = zero] ≔ (
   let doubled: ((((zero @ρ) ∘ a) + ((zero @ρ) ∘ a)) = ((zero @ρ) ∘ a))
     ≔ ((+_∘ @ρ @μ zero zero a) symmetry) transit
       ((_ ∘ a) leibnitz (zero_+ @ρ zero))
@@ -51,7 +51,7 @@ show let zero_∘: [@ρ: *, @μ: *, @: ρ module μ, a: μ, ((zero @ρ) ∘ a) =
 )
 
 ## every scalar sendeth `zero` to `zero`.
-show let ∘_zero: [@ρ: *, @μ: *, @: ρ module μ, r: ρ, (r ∘ (zero @μ)) = zero] ≔ (
+show let ∘_zero: [@: ρ module μ, r: ρ, (r ∘ (zero @μ)) = zero] ≔ (
   let doubled: (((r ∘ (zero @μ)) + (r ∘ (zero @μ))) = (r ∘ (zero @μ)))
     ≔ ((∘_+ @ρ @μ r zero zero) symmetry) transit
       ((r ∘) leibnitz (zero_+ @μ zero))
@@ -60,8 +60,7 @@ show let ∘_zero: [@ρ: *, @μ: *, @: ρ module μ, r: ρ, (r ∘ (zero @μ)) =
 )
 
 ## a negated scalar negateth the outcome.
-show let -_∘
-  : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, ((r -) ∘ a) = ((r ∘ a) -)]
+show let -_∘: [@: ρ module μ, r: ρ, a: μ, ((r -) ∘ a) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_unique ((r -) ∘ a) >{transit,
     ((r -) +_∘ r a) symmetry,
     (_ ∘ a) leibnitz (r group_add~-_+),
@@ -69,8 +68,7 @@ show let -_∘
   }
 
 ## scaling a negated value negateth the outcome.
-show let ∘_-
-  : [@ρ: *, @μ: *, @: ρ module μ, r: ρ, a: μ, (r ∘ (a -)) = ((r ∘ a) -)]
+show let ∘_-: [@: ρ module μ, r: ρ, a: μ, (r ∘ (a -)) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_unique (r ∘ (a -)) >{transit,
     (r ∘_+ (a -) a) symmetry,
     (r ∘) leibnitz (a group_add~-_+),
@@ -78,6 +76,5 @@ show let ∘_-
   }
 
 ## the negated unit scalar negateth.
-show let one_-_∘
-  : [@ρ: *, @μ: *, @: ρ module μ, a: μ, (((one @ρ) -) ∘ a) = (a -)]
+show let one_-_∘: [@: ρ module μ, a: μ, (((one @ρ) -) ∘ a) = (a -)]
   ≔ (one -_∘ a) transit (- leibnitz (a one_∘))

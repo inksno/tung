@@ -670,7 +670,7 @@ parameter (TAt : TColon : token@(TIdent name) : TColon : rest) = namedParameter 
 -- `@:class` is a requirement that only search filleth: no call writeth it.
 -- `@_:class` is one a call may write and the body doth not name.
 parameter (TAt : TColon : rest) = do
-  (ty, remaining) <- typeRoles (expression rest)
+  (ty, remaining) <- requirementInputs (typeRoles (expression rest))
   markClass ty
   pure (Parameter Searched Nothing ty, remaining)
 parameter tokens@(TAt : _) = failAt tokens "implicit parameters require '@name:type', '@_:type', or '@:requirement'"
@@ -691,9 +691,23 @@ distinctNames tokens names =
 -- `name:` with nothing before the next item leaveth its type to inference.
 namedParameter :: Plicity -> Token -> String -> Parser Parameter
 namedParameter plicity token name tokens = do
-  (ty, rest) <- typeRoles (slotType tokens)
+  (ty, rest) <- (if plicity == Explicit then id else requirementInputs) (typeRoles (slotType tokens))
   markRole (if sorted ty then "typeParameter" else "headerPattern") ["declaration"] token
   pure (Parameter plicity (Just name) ty, rest)
+
+-- an implicit slot's bare-name arguments, as `➝` and `ο` in
+-- `@: ➝ category @ο`, may bind inputs that nothing else bindeth, which only
+-- name resolution can tell. the `input` modifier letteth the editor take one
+-- as a binder when no other name of its spelling is in scope.
+requirementInputs :: Result (Expression, [Token]) -> Result (Expression, [Token])
+requirementInputs result@(Result (Right (Application _ arguments, _)) _) =
+  mapRoles mark result
+  where
+    spans = [span | Argument _ (Located span (Name name)) <- arguments, name /= "_"]
+    mark = \case
+      SourceRole span role modifiers | span `elem` spans -> SourceRole span role ("input" : modifiers)
+      role -> role
+requirementInputs result = result
 
 slotType :: Parser Expression
 slotType tokens = case tokens of

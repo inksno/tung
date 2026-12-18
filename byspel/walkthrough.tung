@@ -229,11 +229,11 @@ let same: 𝟚 ≔ yea mirror_twice @_ @unmoved
 # `β: * out` marketh a class input that search findeth from the others.
 # an implicit class input may be one a later input's type fixeth: a
 # category's objects are values of a type `ο` that its arrow's kind fixeth, as
-# `semigroupoid: [@ο: *, ➝: [ο, ο, *], *]`. a signature bindeth such a type as
-# `@: ο: *`, which no call writeth, so `@→` still reacheth the arrow; on
-# functions `ο` is `*`.
-let thrice: [@: ο: *, @➝: [ο, ο, *], @: ➝ semigroupoid, @α: ο, f: α ➝ α, α ➝ α]
-  ≔ f ▷ (f ▷ f)
+# `semigroupoid: [@ο: *, ➝: [ο, ο, *], *]`. a requirement bindeth the names
+# nothing else bindeth: `ο` after `@` as `@: ο: *`, which no call writeth, and
+# `➝` as `@➝: [ο, ο, *]`, so `@→` still reacheth the arrow; on functions `ο`
+# is `*`.
+let thrice: [@: ➝ semigroupoid @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f ▷ (f ▷ f)
 
 let add_six: [ℤ, ℤ] ≔ add_two thrice @→
 

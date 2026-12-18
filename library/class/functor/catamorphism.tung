@@ -18,27 +18,20 @@ show class catamorphism: [φ: [*, *], *] {
   let gather₁: [@α: *, @β: *, α φ, β, [β, α, β], β]
 }
 
-show let …·: [@α: *, @: α monoid_·, @φ: [*, *], @: φ catamorphism, l: α φ, α]
-  ≔ l gather₀ one ·
+show let …·: [@: α monoid_·, @: φ catamorphism, l: α φ, α] ≔ l gather₀ one ·
 
 ## map values into a monoid and combine them.
 show let gather_map
-  : [@β: *, @: β monoid_·, @φ: [*, *], @: φ catamorphism, @α: *, af: α φ,
-    f: [α, β], β]
+  : [@: β monoid_·, @: φ catamorphism, @α: *, af: α φ, f: [α, β], β]
   ≔ af gather₁ one {folded, a ^ folded · (a f)}
 
 ## combine every value with ⋏; an empty collection yieldeth ⊤.
-show let …⋏
-  : [@φ: [*, *], @: φ catamorphism, @α: *, @: α semilattice_lower_bounded,
-    af: α φ, α]
+show let …⋏: [@: φ catamorphism, @: α semilattice_lower_bounded, af: α φ, α]
   ≔ af gather₁ ⊤ ⋏
 
 ## combine every value with ⋎; an empty collection yieldeth ⟂.
-show let …⋎
-  : [@φ: [*, *], @: φ catamorphism, @α: *, @: α semilattice_upper_bounded,
-    af: α φ, α]
+show let …⋎: [@: φ catamorphism, @: α semilattice_upper_bounded, af: α φ, α]
   ≔ af gather₁ ⟂ ⋎
 
 ## add every value in a gatherable collection.
-show let …+: [@φ: [*, *], @: φ catamorphism, @α: *, @: α monoid_+, af: α φ, α]
-  ≔ af gather₁ zero +
+show let …+: [@: φ catamorphism, @: α monoid_+, af: α φ, α] ≔ af gather₁ zero +

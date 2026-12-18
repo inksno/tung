@@ -49,14 +49,14 @@ kindCases =
     typeOk "forward class requirements resolve kinds" "class applicative:[f:[*, *], @:f functor, *] {} class functor:[f:[*, *], *] {}",
     typeOk "a child may require a parent declared later" "class child:[a:*, f:[*, *], @:a parent f, *] {} class parent:[a:*, f:[*, *], @:(a f) hath_≍, *] { let value:[ℤ f, ℤ f] } class hath_≍:[a:*, *] {}",
     typeErrContaining "a requirement's kinds must agree with its class" "cannot unify * with [*, *]" "class child:[a:*, f:*, @:a parent f, *] {} class parent:[a:*, f:[*, *], *] {}",
-    typeErrContaining "a requirement nameth only declared parameters" "unknown name 'a'" "class hath_≍:[a:*, *] {} let bad:[@:a hath_≍, @a:*, x:a, a] ≔ x",
+    typeErrContaining "a requirement bindeth no name a later slot bindeth" "unknown name 'a'" "class hath_≍:[a:*, *] {} let bad:[@:a hath_≍, @a:*, x:a, a] ≔ x",
     typeOk "expected GADT index floweth through a local block" "type tag: [a:*, *] { integer: [ℤ, ℤ tag], word: [string, string tag] } let get:[@a:*, x:a tag, a] ≔ (let y ≔ x yield match y { n integer ^ n, s word ^ s })",
     typeOk "expected GADT index floweth through a field" "type tag: [a:*, *] { integer: [ℤ, ℤ tag], word: [string, string tag] } type box: [a:*, *] { box_of: [value: a, a box] } let get:[@a:*, x:a tag, a box] ≔ (match x { n integer ^ n, s word ^ s }) box_of",
     typeErr "an annotated strict initializer cannot refer to itself" "let value:ℤ ≔ value",
     typeOkWith "imported class supplyeth parameter kinds" "bring classes.tung c class applicative:[f:[*, *], @:f c~functor, *] {}" (Map.singleton "classes.tung" "show class functor:[f:[*, *], *] {}"),
     typeErr "ordinary type parameter cannot be a constructor" "let bad:[@a:*, @f:*, a f, a f] ≔ {x ^ x}",
     typeErr "requirements reject conflicting kinds" "class hath_≍:[a:*, *] {} class functor:[f:[*, *], *] {} class bad:[a:*, @:a hath_≍, @:a functor, *] {}",
-    typeErrContaining "a class requirement nameth only declared parameters" "unknown name 'f'" "class functor:[f:[*, *], *] {} class bad:[@:f functor, *] {}"
+    typeErrContaining "a class header's requirement bindeth no input" "unknown name 'f'" "class functor:[f:[*, *], *] {} class bad:[@:f functor, *] {}"
   ]
     ++ explicitKindCases
     ++ map

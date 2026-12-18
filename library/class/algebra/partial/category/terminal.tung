@@ -15,8 +15,8 @@ show type terminal: [@: ο: *, @➝: [ο, ο, *], τ: ο, *] {
 ## two terminal objects are isomorphic: the morphisms between them are their
 ## factors, and each round trip is the only morphism to itself, `identity`.
 show let unique
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @τ: ο, @σ: ο, a: τ terminal @➝,
-    b: σ terminal @➝, τ ≅ σ @➝]
+  : [@: ➝ category @ο, @τ: ο, @σ: ο, a: τ terminal @➝, b: σ terminal @➝,
+    τ ≅ σ @➝]
   ≔ match a, b {
     f terminal_of f_unique, g terminal_of g_unique ^
       (g @τ) isomorphism_of (f @σ)
@@ -30,6 +30,6 @@ show let terminal_co: [@: ο: *, @➝: [ο, ο, *], τ: ο, *] ≔ τ terminal @
 
 ## two initial objects are isomorphic, being terminal in the dual.
 show let unique_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @τ: ο, @σ: ο, a: τ terminal_co @➝,
-    b: σ terminal_co @➝, τ ≅ σ @➝]
+  : [@: ➝ category @ο, @τ: ο, @σ: ο, a: τ terminal_co @➝, b: σ terminal_co @➝,
+    τ ≅ σ @➝]
   ≔ (a unique b) ≅_unwrap

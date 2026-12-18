@@ -20,7 +20,7 @@ show type optional: [α: *, *] {
   some: [α, α optional]
 }
 
-bizen: [@α: *, @: α semigroup_·, (α optional) semigroup_·] {
+bizen: [@: α semigroup_·, (α optional) semigroup_·] {
   let · ≔ {
     none,   b      ^ b,
     a,      none   ^ a,
@@ -35,7 +35,7 @@ bizen: [@α: *, @: α semigroup_·, (α optional) semigroup_·] {
   }
 }
 
-bizen: [@α: *, @: α semigroup_·, (α optional) monoid_·] {
+bizen: [@: α semigroup_·, (α optional) monoid_·] {
   let one ≔ none
 
   let one_·: [_:] ≔ reflect
@@ -159,17 +159,17 @@ show let or_else: [@α: *, α optional, [𝟙, α], α] ≔ {
 }
 
 ## options are the same when both are absent or hold the same value.
-show let equal: [@α: *, @: α hath_≍, α optional, α optional, 𝟚] ≔ {
+show let equal: [@: α hath_≍, α optional, α optional, 𝟚] ≔ {
   none,   none   ^ yea,
   a some, b some ^ a ≍ b,
   _,      _      ^ nay
 }
 
-bizen: [@α: *, @: α hath_≍, (α optional) hath_≍] {
+bizen: [@: α hath_≍, (α optional) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@α: *, @: α ≍_to_=, (α optional) ≍_to_=] {
+bizen: [@: α ≍_to_=, (α optional) ≍_to_=] {
   let ≍_= ≔ {
     none,   none,   _     ^ reflect,
     a some, b some, equal ^ some leibnitz (a ≍_= b equal),

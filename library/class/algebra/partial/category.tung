@@ -20,6 +20,6 @@ bizen fallback: → category {
 
 ## an arrow that leaveth every following arrow alone is `identity`.
 show let identity_unique
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, e: α ➝ α,
-    p: [@β: ο, f: α ➝ β, (e ▷ f) = f], e = identity]
+  : [@: ➝ category @ο, @α: ο, e: α ➝ α, p: [@β: ο, f: α ➝ β, (e ▷ f) = f],
+    e = identity]
   ≔ ((e ▷_identity) symmetry) transit (identity p)

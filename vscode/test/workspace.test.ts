@@ -105,6 +105,29 @@ test("requirements resolve imported types and declared parameters", async (conte
   const binder = workspace.resolveAt(model.uri, start(uses.at(-1))).definition;
   assert.equal(binder?.token?.offset, uses[0].offset);
 });
+test("a requirement's argument that a visible name hath is that name", async (context) => {
+  const {
+    root,
+    workspace,
+    model: getModel,
+  } = await fixture(context, {
+    "dep.tung":
+      "show let →:[α:*, β:*, *] ≔ [α, β]\nshow class category:[@ο:*, ➝:[ο, ο, *], *] { let identity:[@α:ο, α ➝ α] }",
+    "main.tung":
+      "bring dep.tung\nlet kept:[@: → category, @: ➝ category @ο, @α: ο, α ➝ α] ≔ identity",
+  });
+  const model = getModel();
+  const arrow = model.tokens.find((token) => token.text === "→");
+  const global = workspace.resolveAt(model.uri, start(arrow)).definition;
+  assert.equal(global?.uri, pathToFileURL(path.join(root, "dep.tung")).href);
+  const objects = model.tokens.filter((token) => token.text === "ο");
+  const input = workspace.resolveAt(
+    model.uri,
+    start(objects.at(-1)),
+  ).definition;
+  assert.equal(input?.uri, model.uri);
+  assert.equal(input?.token?.offset, objects[0].offset);
+});
 test("imports expose shown names under explicit and basename aliases", async (context) => {
   const cases = [
     ["default.tung", "data/dep.tung", "", "dep", "type/dep"],

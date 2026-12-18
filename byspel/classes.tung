@@ -17,8 +17,9 @@ class hath_≍: [α: *, *] {
   let ≍_reflect: [a: α, (a ≍ a) = yea]
 }
 
-## an anonymous requirement `@:` is found by instance search.
-let ≭: [@α: *, @: α hath_≍, a: α, b: α, 𝟚] ≔ match a ≍ b {
+## an anonymous requirement `@:` is found by instance search. it bindeth
+## the inputs it nameth that nothing else bindeth, here `α`.
+let ≭: [@: α hath_≍, a: α, b: α, 𝟚] ≔ match a ≍ b {
   yea ^ nay,
   nay ^ yea
 }
@@ -39,7 +40,7 @@ bizen: 𝟚 hath_≍ {
 }
 
 ## a bizen may require other bizens.
-bizen: [@α: *, @: α hath_≍, (α optional) hath_≍] {
+bizen: [@: α hath_≍, (α optional) hath_≍] {
   let ≍ ≔ {
     none,   none   ^ yea,
     a some, b some ^ a ≍ b,
@@ -73,5 +74,5 @@ bizen: optional applicative {
 }
 
 ## the functor cometh from the applicative requirement.
-let lift: [@φ: [*, *], @: φ applicative, @α: *, @β: *, a: α, f: [α, β], β φ]
+let lift: [@: φ applicative, @α: *, @β: *, a: α, f: [α, β], β φ]
   ≔ (a pure) map f

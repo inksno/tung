@@ -13,13 +13,13 @@ show class lattice: [α: *, @: α semilattice_lower, @: α semilattice_upper, *]
   let ⋎_⋏_swallow: [a: α, b: α, (a ⋎ (a ⋏ b)) = a]
 }
 
-bizen: [@β: *, @: β lattice, @α: *, [α, β] lattice] {
+bizen: [@: β lattice, @α: *, [α, β] lattice] {
   let ⋏_⋎_swallow: [f:, g:] ≔ {a ^ (a f) ⋏_⋎_swallow (a g)} extend
 
   let ⋎_⋏_swallow: [f:, g:] ≔ {a ^ (a f) ⋎_⋏_swallow (a g)} extend
 }
 
-bizen: [@α: *, @: α order_total, α lattice] {
+bizen: [@: α order_total, α lattice] {
   let ⋏_⋎_swallow: [a:, b:] ≔ (a ≤ b) inspect {
     yea, k ^ a ⋏_yea b k,
     nay, _ ^ a ⋏_yea a (a ≤_reflect)

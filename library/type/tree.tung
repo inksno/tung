@@ -97,8 +97,7 @@ let balance
   )
 
 ## the value at a key, if present.
-show let lookup
-  : [@α: *, @: α order_total, @β: *, t: α tree β, key: α, β optional]
+show let lookup: [@: α order_total, @β: *, t: α tree β, key: α, β optional]
   ≔ match t {
     leaf           ^ none,
     _ node k v l r ^ match key compare k {
@@ -109,8 +108,7 @@ show let lookup
   }
 
 ## the tree with a value at a key, replacing any value there.
-show let put
-  : [@α: *, @: α order_total, @β: *, t: α tree β, key: α, value: β, α tree β]
+show let put: [@: α order_total, @β: *, t: α tree β, key: α, value: β, α tree β]
   ≔ match t {
     leaf           ^ key singleton value,
     n node k v l r ^ match key compare k {
@@ -138,7 +136,7 @@ let glue: [@α: *, @β: *, low: α tree β, high: α tree β, α tree β]
   }
 
 ## the tree without a key.
-show let rid: [@α: *, @: α order_total, @β: *, t: α tree β, key: α, α tree β]
+show let rid: [@: α order_total, @β: *, t: α tree β, key: α, α tree β]
   ≔ match t {
     leaf           ^ leaf,
     _ node k v l r ^ match key compare k {

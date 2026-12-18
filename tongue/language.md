@@ -270,6 +270,22 @@ an implicit input is written one of four ways:
   `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, …]`, so a written `@` argument
   still reacheth `➝`.
 
+a requirement may name inputs that nothing bindeth yet. in a declaration's
+header, a slot whose type applieth a class bindeth each bare-name argument
+that no visible name and no slot of its bracket bindeth, just before itself,
+with the type the class giveth it. a name written after `@` becometh an input
+that no call writeth, as `@: ο:`, and any other a written one, as `@➝:`, so
+the objects precede the arrow:
+
+```tung
+let twice: [@: ➝ category @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f ▷ f
+```
+
+is `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, f: α ➝ α, α ➝ α]`, and
+`add_two twice @→` nameth the arrow. this holdeth in let, type, constructor,
+bizen, axiom, and foreign headers and their later brackets. a class's header
+and members bind no input so, nor doth a bracket inside a slot's type.
+
 type parameters are `@α: *`, a unary type constructor `@φ: [*, *]`; they may
 also range over values.
 
@@ -504,8 +520,9 @@ bizen: 𝟚 hath_≍ {
   class cannot be joined. an output parameter is written without `@`.
 - `@: α hath_≍` requireth a dictionary that search findeth, and `@_: α hath_≍`
   or `@d: α hath_≍` one that a call may also pass as an `@` argument.
-  requirements may interleave with implicit parameters but name only
-  preceding ones.
+  in a class header, requirements may interleave with implicit parameters
+  but name only preceding ones; elsewhere a requirement bindeth what it
+  nameth first, as [above](#implicit-arguments-and-polymorphism).
 - a dictionary is a value, so a definition may build one where a bizen
   cannot, as `▷_⇒` doth for two functors composed, and a call passeth it:
   `e ⇛ @_ @_ @_ @_ @▷_⇒`.
@@ -518,8 +535,8 @@ bizen: 𝟚 hath_≍ {
   never evaluated when unused. laws concern the methods actually supplied.
 - a bizen head is a class application in second-is-function order, after its
   parameters and requirements in one bracket:
-  `bizen: [@α: *, @: α hath_≍, (α list) hath_≍] { … }`. bizen parameters are
-  implicit.
+  `bizen: [@: α hath_≍, (α list) hath_≍] { … }`, where the requirement
+  bindeth `α`. bizen parameters are implicit.
 - bizen members are lets, each required name once; missing, unknown, and
   repeated members, and duplicate instances, are rejected. annotations must
   agree with the class, and members are checked in class order.

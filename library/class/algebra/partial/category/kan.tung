@@ -38,8 +38,7 @@ show type kan: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [
 ## transformation from `ρ` to `γ`. it is a right kan extension in the duals
 ## of the three categories, `u`'s morphisms wrapped.
 show let kan_co
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @: ο₂: *,
-    @➝₂: [ο₂, ο₂, *], @φ: [ο₀, ο₂], @κ: [ο₀, ο₁], @ρ: [ο₁, ο₂], @: ➝₀ category,
-    @: ➝₁ category, @: ➝₂ category, @: ➝₀ ⇒ ➝₂ φ, @: ➝₀ ⇒ ➝₁ κ, @: ➝₁ ⇒ ➝₂ ρ,
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @: ➝₂ category @ο₂, @φ: [ο₀, ο₂],
+    @κ: [ο₀, ο₁], @ρ: [ο₁, ο₂], @: ➝₀ ⇒ ➝₂ φ, @: ➝₀ ⇒ ➝₁ κ, @: ➝₁ ⇒ ➝₂ ρ,
     u: [@α: ο₀, (α φ) ➝₂ ((α κ) ρ)], *]
   ≔ {@α ^ (u @α) wrap} kan @(➝₀ dual) @(➝₁ dual) @(➝₂ dual) @φ @κ @ρ

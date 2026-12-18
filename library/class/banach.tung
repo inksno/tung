@@ -16,13 +16,13 @@ bring type/natural.tung
 bring type/two.tung
 
 # a number counted out in `ρ`: `one` added to `zero` that many times.
-let from_ℕ: [@ρ: *, @: ρ semiring, n: ℕ, ρ] ≔ match n {
+let from_ℕ: [@: ρ semiring, n: ℕ, ρ] ≔ match n {
   0      ^ zero,
   m next ^ (m from_ℕ) + one
 }
 
 # `1 / (n next)` in `ρ`.
-let unit: [@ρ: *, @: ρ field, n: ℕ, ρ] ≔ ((n next) from_ℕ) /
+let unit: [@: ρ field, n: ℕ, ρ] ≔ ((n next) from_ℕ) /
 
 ## a sequence `s` is regular cauchy when `m s` and `n s` lie within
 ## `(m unit) + (n unit)` of each other, where `n unit` is `1 / (n next)`.

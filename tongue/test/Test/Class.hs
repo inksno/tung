@@ -119,6 +119,39 @@ tests example =
       "+1",
     rejectContaining "no call writeth a named input written `@:`" "a written `@` argument hath no implicit input left to fill" $
       compiled "let →:[α:*, β:*, *] ≔ [α, β] let count:[@: ο:*, @➝:[ο, ο, *], @α:ο, ℤ] ≔ +1 let wrong:ℤ ≔ count @→ @ℤ @ℤ",
+    -- a requirement bindeth the bare names that nothing else bindeth, in a
+    -- let, a type header, a bizen header, and a local let: an `@` argument
+    -- is unwritten, as `@: ο:`, and any other is written, as `@➝:`.
+    normalisesAll
+      "a requirement bindeth its unbound inputs"
+      ( compiled
+          """
+          let →:[α:*, β:*, *] ≔ [α, β]
+          class compose:[@ο:*, ➝:[ο, ο, *], *] { let then:[@α:ο, @β:ο, @γ:ο, α ➝ β, β ➝ γ, α ➝ γ] }
+          bizen fallback:→ compose { let then: [f:, g:, a:] ≔ (a f) g }
+          type bit:* { low:bit, high:bit }
+          type below:[bit, bit, *] { same:[@a:bit, a below a] }
+          bizen:below compose { let then ≔ {f, same ^ f} }
+          let twice:[@: ➝ compose @ο, @α:ο, f:α ➝ α, α ➝ α] ≔ f then f
+          let objects:[@: ➝ compose @ο, *] ≔ ο
+          type loop:[@composed: ➝ compose @ο, α:ο, *] { loop_of:[α ➝ α, α loop @➝] }
+          class doubled:[@ο:*, ➝:[ο, ο, *], *] { let double:[@α:ο, α ➝ α, α ➝ α] }
+          bizen:[@: ➝ compose @ο, ➝ doubled] { let double: [f:] ≔ f then f }
+          let kept:high below high ≔ same twice @below
+          let value:ℤ ≔ +1 ({x ^ x} twice @→)
+          let looper:ℤ loop @→ ≔ {x ^ x} loop_of @→
+          let looped:ℤ ≔ +1 (match looper { f loop_of ^ f })
+          let doubled_value:ℤ ≔ +1 ({x ^ x} double @→)
+          let local:ℤ ≔ (let thrice:[@: ➝ compose @ο, @α:ο, f:α ➝ α, α ➝ α] ≔ f then (f then f) yield +1 ({x ^ x} thrice @→))
+          """
+      )
+      [("objects @below", "bit"), ("value", "+1"), ("looped", "+1"), ("doubled_value", "+1"), ("local", "+1")],
+    rejectContaining "a requirement's `@` argument is an input no call writeth" "a written `@` argument hath no implicit input left to fill" $
+      compiled "let →:[α:*, β:*, *] ≔ [α, β] class compose:[@ο:*, ➝:[ο, ο, *], *] { let then:[@α:ο, α ➝ α] } let count:[@: ➝ compose @ο, @α:ο, ℤ] ≔ +1 let wrong:ℤ ≔ count @→ @ℤ @ℤ",
+    rejectContaining "a name outside a requirement is still unknown" "unknown name 'ο'" $
+      compiled "let count:[@α:ο, ℤ] ≔ +1",
+    rejectContaining "a requirement of no class bindeth nothing" "unknown name 'compse'" $
+      compiled "let count:[@: ➝ compse @ο, ℤ] ≔ +1",
     -- a named requirement is a parameter found where the class is applied, so
     -- a law about it meeteth the caller's own dictionary; a parent is a field
     -- of each dictionary, which a caller's dictionary is not.

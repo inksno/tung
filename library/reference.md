@@ -125,6 +125,14 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   header: `let divide_step: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℕ ∧ ℕ]`, not `p: ℕ ∧ ℕ` with
   `match p { q ⸴ r ^ … }`. an input keepeth its name only when a later slot
   or the result nameth it.
+- a header leaveth out an input that a requirement bindeth by naming it:
+  `[@: α order_total, a: α, …]`, not `[@α: *, @: α order_total, a: α, …]`,
+  and `[@: ➝ category @ο, …]`, not
+  `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, …]`. an input stayeth when leaving
+  it out would change the order of written `@` inputs, as `@β: *` in
+  `to: [@β: *, @: α hath_to β, …]`, or when the requirement nameth it only
+  inside a larger argument, as `@φ: [ο, *]` before
+  `➝ ⇒ → (φ yoneda_co @➝)`.
 - a let whose named inputs are matched at once is a case function over bare
   slots: `let f: [ℕ, ℕ, ℕ] ≔ {m, 0 ^ m, …}`, not
   `let f: [m: ℕ, n: ℕ, ℕ] ≔ match n {…}`. an input keepeth its name when the

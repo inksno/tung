@@ -12,7 +12,7 @@ show class groupoid: [@ο: *, ➝: [ο, ο, *], @: ➝ category, *] {
 
 ## an arrow that undoeth `f` from the left is its inverse.
 show let invert_unique
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ groupoid, @α: ο, @β: ο, f: α ➝ β, g: β ➝ α,
+  : [@: ➝ groupoid @ο, @α: ο, @β: ο, f: α ➝ β, g: β ➝ α,
     undoing: (g ▷ f) = identity, g = (f invert)]
   ≔ >{transit,
     (g ▷_identity) symmetry,
@@ -24,21 +24,19 @@ show let invert_unique
 
 ## the inverse of an inverse is the arrow.
 show let invert_invert
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ groupoid, @α: ο, @β: ο, f: α ➝ β,
-    ((f invert) invert) = f]
+  : [@: ➝ groupoid @ο, @α: ο, @β: ο, f: α ➝ β, ((f invert) invert) = f]
   ≔ ((f invert) invert_unique f (f ▷_invert)) symmetry
 
 ## `identity` is its own inverse.
 show let identity_invert
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ groupoid, @α: ο,
-    ((identity @➝ @_ @α) invert) = identity]
+  : [@: ➝ groupoid @ο, @α: ο, ((identity @➝ @_ @α) invert) = identity]
   ≔ (identity invert_unique identity (identity identity_▷)) symmetry
 
 ## the inverse of a composite is the composite of the inverses, turned
 ## around.
 show let invert_over_▷
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ groupoid, @α: ο, @β: ο, @γ: ο, f: α ➝ β,
-    g: β ➝ γ, ((f ▷ g) invert) = ((g invert) ▷ (f invert))]
+  : [@: ➝ groupoid @ο, @α: ο, @β: ο, @γ: ο, f: α ➝ β, g: β ➝ γ,
+    ((f ▷ g) invert) = ((g invert) ▷ (f invert))]
   ≔ ((f ▷ g) invert_unique ((g invert) ▷ (f invert)) >{transit,
     ((g invert) ▷_▷ (f invert) (f ▷ g)) symmetry,
     ((g invert) ▷ _) leibnitz ((f invert) ▷_▷ f g),

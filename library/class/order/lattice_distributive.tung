@@ -14,13 +14,13 @@ show class lattice_distributive: [α: *, @: α lattice, *] {
   let ⋎_⋏: [a: α, b: α, c: α, (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
 }
 
-bizen: [@β: *, @: β lattice_distributive, @α: *, [α, β] lattice_distributive] {
+bizen: [@: β lattice_distributive, @α: *, [α, β] lattice_distributive] {
   let ⋏_⋎: [f:, g:, h:] ≔ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
 
   let ⋎_⋏: [f:, g:, h:] ≔ {a ^ (a f) ⋎_⋏ (a g) (a h)} extend
 }
 
-bizen: [@α: *, @: α order_total, α lattice_distributive] {
+bizen: [@: α order_total, α lattice_distributive] {
   let ⋏_⋎: [a:, b:, c:] ≔ (b ≤ c) inspect {
     yea, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^ <{transit,

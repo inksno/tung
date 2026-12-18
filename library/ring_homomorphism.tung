@@ -13,21 +13,18 @@ bring type/truth.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
-show type homomorphic: [@α: *, @domain: α ring, @β: *, @codomain: β ring,
-  f: [α, β], *] {
-    homomorphic_of: [+_f: [a: α, b: α, ((a + b) f) = ((a f) + (b f))],
-      ·_f: [a: α, b: α, ((a · b) f) = ((a f) · (b f))], f homomorphic]
-  }
+show type homomorphic: [@domain: α ring, @codomain: β ring, f: [α, β], *] {
+  homomorphic_of: [+_f: [a: α, b: α, ((a + b) f) = ((a f) + (b f))],
+    ·_f: [a: α, b: α, ((a · b) f) = ((a f) · (b f))], f homomorphic]
+}
 
 ## the values that `f` sendeth to `zero`.
-show let kernel: [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], a: α, *]
-  ≔ (a f) = zero
+show let kernel: [@: α ring, @: β ring, f: [α, β], a: α, *] ≔ (a f) = zero
 
 ## a homomorphism sendeth `zero` to `zero`: `(zero f) + (zero f) = zero f`,
 ## and cancelling one `zero f` leaveth `zero`.
 show let zero_f
-  : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic,
-    ((zero @α) f) = zero]
+  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, ((zero @α) f) = zero]
   ≔ ((zero @α) f) cancel_+ ((zero @α) f) zero >{transit,
     ((zero @α) hom.+_f zero) symmetry,
     f leibnitz ((zero @α) +_zero),
@@ -36,7 +33,7 @@ show let zero_f
 
 ## a homomorphism sendeth a negation to the negation.
 show let -_f
-  : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
+  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α,
     ((a -) f) = ((a f) -)]
   ≔ (a f) -_unique ((a -) f) >{transit,
     ((a -) hom.+_f a) symmetry,
@@ -47,8 +44,7 @@ show let -_f
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
 show let kernel_ideal
-  : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic,
-    (f kernel) ideal]
+  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, (f kernel) ideal]
   ≔ (f zero_f hom) ideal_of {
     a, b, in_a, in_b ^ >{transit,
       a hom.+_f b,
@@ -69,8 +65,8 @@ show let kernel_ideal
 ## two values have one image exactly when their difference lieth in the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
-    b: α, equal: (a f) = (b f), f kernel ((a -) + b)]
+  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α, b: α,
+    equal: (a f) = (b f), f kernel ((a -) + b)]
   ≔ >{transit,
     (a -) hom.+_f b,
     (_ + (b f)) leibnitz (f -_f hom a),
@@ -79,8 +75,8 @@ show let fibre_kernel
   }
 
 show let kernel_fibre
-  : [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], hom: f homomorphic, a: α,
-    b: α, in_kernel: f kernel ((a -) + b), (a f) = (b f)]
+  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α, b: α,
+    in_kernel: f kernel ((a -) + b), (a f) = (b f)]
   ≔ (
     let undone: ((((a f) -) + (b f)) = zero) ≔ <{transit,
       ((_ + (b f)) leibnitz (f -_f hom a)) symmetry,
@@ -92,7 +88,7 @@ show let kernel_fibre
   )
 
 ## `a` and `b` lie in one coset of the kernel.
-show let coset: [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], a: α, b: α, *]
+show let coset: [@: α ring, @: β ring, f: [α, β], a: α, b: α, *]
   ≔ f kernel ((a -) + b)
 
 ## the first isomorphism theorem: `f` leaveth the quotient by the kernel's
@@ -100,13 +96,13 @@ show let coset: [@α: *, @: α ring, @β: *, @: β ring, f: [α, β], a: α, b: 
 ## member, and doth so injectively (`induced_injective`), so the quotient is
 ## isomorphic to the image.
 show let induced
-  : [@α: *, @: α ring, @β: *, @: β ring, β_set: β set, f: [α, β],
-    hom: f homomorphic, α quotient (f coset), β]
+  : [@: α ring, @: β ring, β_set: β set, f: [α, β], hom: f homomorphic,
+    α quotient (f coset), β]
   ≔ β_set out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_≡}
 
 show let induced_injective
-  : [@α: *, @: α ring, @β: *, @: β ring, β_set: β set, f: [α, β],
-    hom: f homomorphic, s: α quotient (f coset), t: α quotient (f coset),
+  : [@: α ring, @: β ring, β_set: β set, f: [α, β], hom: f homomorphic,
+    s: α quotient (f coset), t: α quotient (f coset),
     (s (β_set induced f hom)) = (t (β_set induced f hom)), s = t]
   ≔ {_, _ ^ {_ ^ squash =_proposition} function_proposition} induction₂ {
     a, b, equal ^ a relate_= b (f fibre_kernel hom a b equal)

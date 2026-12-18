@@ -48,25 +48,24 @@ show let =_proposition: [@α: *, α_set: α set, @a: α, @b: α, (a = b) proposi
   }
 
 ## the path that a lawful `≍` giveth between values it findeth equal.
-let lemma_collapse_held
-  : [@α: *, @: α ≍_to_=, a: α, b: α, (a ≍ b) holdeth, a ≡ b]
-  ≔ {held ^ (a ≍_= b ((a ≍ b) holdeth_to held)) =_to_≡}
+let lemma_collapse_held: [@: α ≍_to_=, a: α, b: α, (a ≍ b) holdeth, a ≡ b] ≔ {
+  held ^ (a ≍_= b ((a ≍ b) holdeth_to held)) =_to_≡
+}
 
 ## `≍` findeth the ends of a path equal.
-let lemma_collapse_holdeth
-  : [@α: *, @: α ≍_to_=, a: α, b: α, a ≡ b, (a ≍ b) holdeth]
+let lemma_collapse_holdeth: [@: α ≍_to_=, a: α, b: α, a ≡ b, (a ≍ b) holdeth]
   ≔ {
     p ^ {i ^ (a ≍ (i p)) holdeth} transport ((a ≍ a) holdeth_from (a ≍_reflect))
   }
 
 ## a path made again from `≍` alone, so that it is the same for every path
 ## between the two values, as `lemma_collapse_constant` showeth.
-let lemma_collapse: [@α: *, @: α ≍_to_=, a: α, b: α, a ≡ b, a ≡ b] ≔ {
+let lemma_collapse: [@: α ≍_to_=, a: α, b: α, a ≡ b, a ≡ b] ≔ {
   p ^ a lemma_collapse_held b (a lemma_collapse_holdeth b p)
 }
 
 let lemma_collapse_constant
-  : [@α: *, @: α ≍_to_=, a: α, b: α, p: a ≡ b, q: a ≡ b,
+  : [@: α ≍_to_=, a: α, b: α, p: a ≡ b, q: a ≡ b,
     (a lemma_collapse b p) ≡ (a lemma_collapse b q)]
   ≔ (a lemma_collapse_held b) path~leibnitz
     (((a ≍ b) holdeth_unique (a lemma_collapse_holdeth b p)
@@ -74,14 +73,12 @@ let lemma_collapse_constant
 
 ## a type whose `≍` agreeth with `=` is a set, as hedberg's theorem saith:
 ## every path is moved to the path made again from `≍`, which forgetteth it.
-show let ≍_to_=_set: [@α: *, @: α ≍_to_=, α set] ≔ {
-  a, b, p, q ^ {j ^ {i ^ {k ^ {
-    i = 0 ^ k (a lemma_collapse a (a constant)),
-    i = 1 ^ k (j (a lemma_collapse_constant b p q)),
-    j = 0 ^ k (a lemma_collapse (i p) (i (p meet))),
-    j = 1 ^ k (a lemma_collapse (i q) (i (q meet)))
-  }} compose 0 1 a}}
-}
+show let ≍_to_=_set: [@: α ≍_to_=, α set] ≔ {a, b, p, q ^ {j ^ {i ^ {k ^ {
+  i = 0 ^ k (a lemma_collapse a (a constant)),
+  i = 1 ^ k (j (a lemma_collapse_constant b p q)),
+  j = 0 ^ k (a lemma_collapse (i p) (i (p meet))),
+  j = 1 ^ k (a lemma_collapse (i q) (i (q meet)))
+}} compose 0 1 a}}}
 
 ## paths of types into a proposition form a proposition: by univalence each
 ## path is the path of its equivalence, and equivalences into a proposition

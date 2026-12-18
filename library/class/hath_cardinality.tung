@@ -8,7 +8,7 @@ show class hath_cardinality: [α: *, *] {
 }
 
 ## true when a value holdeth nothing.
-show let is_empty: [@α: *, @: α hath_cardinality, a: α, 𝟚] ≔ (a cardinality) ≍ 0
+show let is_empty: [@: α hath_cardinality, a: α, 𝟚] ≔ (a cardinality) ≍ 0
 
 ## an option holdeth one value or none.
 bizen: [@α: *, (α optional) hath_cardinality] {

@@ -220,3 +220,27 @@ test("a later slot seeth an earlier one, and a block's let stayeth in its block"
   assert.equal(findDefinition(model, inBody)?.token.offset, local.offset);
   assert.equal(findDefinition(model, outside), undefined);
 });
+test("a requirement's argument bindeth an input only when nothing else bindeth it", async () => {
+  const source =
+    "let twice:[@: ➝ category @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f\nlet once:[@➝: [*, *, *], @: ➝ category, [*, *, *]] ≔ ➝";
+  const model = await analyzed(source, "file:///inputs.tung");
+  const named = (text: string) =>
+    model.tokens.filter((token) => token.text === text);
+  const objects = named("ο");
+  for (const use of objects.slice(1))
+    assert.equal(findDefinition(model, use)?.token.offset, objects[0].offset);
+  const arrows = named("➝");
+  for (const use of arrows.slice(1, 3))
+    assert.equal(findDefinition(model, use)?.token.offset, arrows[0].offset);
+  // a written slot of the name winneth over the requirement's argument.
+  const [written, inRequirement, inBody] = arrows.slice(3);
+  assert.equal(
+    findDefinition(model, inRequirement)?.token.offset,
+    written.offset,
+  );
+  assert.equal(findDefinition(model, inBody)?.token.offset, written.offset);
+  assert.equal(
+    model.definitions.some((definition) => definition.bareName === "ο"),
+    false,
+  );
+});

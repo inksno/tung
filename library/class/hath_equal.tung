@@ -5,7 +5,7 @@ show class hath_≍: [α: *, *] {
   let ≍: [α, α, 𝟚]
 }
 
-show let ≭: [@α: *, @: α hath_≍, a: α, b: α, 𝟚] ≔ (a ≍ b) if nay yea
+show let ≭: [@: α hath_≍, a: α, b: α, 𝟚] ≔ (a ≍ b) if nay yea
 
 bizen: 𝟚 hath_≍ {
   let ≍ ≔ {

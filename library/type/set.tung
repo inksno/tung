@@ -38,65 +38,64 @@ type _set: [α: *, valid: [α list, 𝟚], *] {
 ## a finite set in the canonical order of one lawful total-order dictionary.
 show let set: [α: *, @: α order_total, *] ≔ α _set sorted
 
-let to_list: [@α: *, @: α order_total, a… ordered _: α set, α list] ≔ a…
+let to_list: [@: α order_total, a… ordered _: α set, α list] ≔ a…
 
 ## the increasing list of distinct members.
-bizen: [@α: *, @: α order_total, (α set) hath_to (α list)] {
+bizen: [@: α order_total, (α set) hath_to (α list)] {
   let convert ≔ to_list
 }
 
-let members_sorted
-  : [@α: *, @: α order_total, s: α set, ((s to_list) sorted) = yea]
+let members_sorted: [@: α order_total, s: α set, ((s to_list) sorted) = yea]
   ≔ match s { a… ordered proof ^ (a… sorted) holdeth_to proof }
 
-show let empty: [@α: *, @: α order_total, α set] ≔ list~empty ordered only
+show let empty: [@: α order_total, α set] ≔ list~empty ordered only
 
 ## put a member while preserving canonical order and uniqueness.
-show let put: [@α: *, @: α order_total, a… ordered proof: α set, a: α, α set]
+show let put: [@: α order_total, a… ordered proof: α set, a: α, α set]
   ≔ (a… set_list~put a) ordered
     (((a… set_list~put a) sorted) holdeth_from
       (a… put_sorted a ((a… sorted) holdeth_to proof)))
 
-show let singleton: [@α: *, @: α order_total, a: α, α set] ≔ empty put a
+show let singleton: [@: α order_total, a: α, α set] ≔ empty put a
 
-let from_list: [@α: *, @: α order_total, α list, α set] ≔ {
+let from_list: [@: α order_total, α list, α set] ≔ {
   list~empty       ^ empty,
   first ‥ leftover ^ (leftover from_list) put first
 }
 
 ## a list sorted and rid of duplicates.
-bizen: [@α: *, @: α order_total, (α list) hath_to (α set)] {
+bizen: [@: α order_total, (α list) hath_to (α set)] {
   let convert ≔ from_list
 }
 
 show let keep
-  : [@α: *, @: α order_total, a… ordered proof: α set, predicate: [α, 𝟚], α set]
+  : [@: α order_total, a… ordered proof: α set, predicate: [α, 𝟚], α set]
   ≔ (a… sift predicate) ordered
     (((a… sift predicate) sorted) holdeth_from
       (a… sift_sorted predicate ((a… sorted) holdeth_to proof)))
 
-show let rid: [@α: *, @: α order_total, s: α set, b: α, α set]
+show let rid: [@: α order_total, s: α set, b: α, α set]
   ≔ s keep {a ^ (a set_list~equal b) if nay yea}
 
-show let ∖: [@α: *, @: α order_total, a: α set, b: α set, α set]
+show let ∖: [@: α order_total, a: α set, b: α set, α set]
   ≔ a keep {c ^ ((b to_list) contain c) if nay yea}
 
 ## a finite set as the powerset member that holdeth its members.
-bizen: [@α: *, @: α order_total, (α set) hath_to (α powerset)] {
+bizen: [@: α order_total, (α set) hath_to (α powerset)] {
   let convert: [a… ordered _:] ≔ a… contain
 }
 
-bizen: [@α: *, @: α order_total, (α set) hath_∋ α] {
+bizen: [@: α order_total, (α set) hath_∋ α] {
   let ∋: [s:, a:] ≔ (s to_list) contain a
 }
 
-bizen: [@α: *, @: α order_total, (α set) hath_cardinality] {
+bizen: [@: α order_total, (α set) hath_cardinality] {
   let cardinality: [s:] ≔ (s to_list) cardinality
 }
 
 let list_identity
-  : [@α: *, @: α order_total, a: α set, b: α set,
-    equal: (a to_list) = (b to_list), a = b]
+  : [@: α order_total, a: α set, b: α set, equal: (a to_list) = (b to_list),
+    a = b]
   ≔ match a, b {
     a… ordered former, m ordered latter ^ match equal {
       reflect ^ (a… ordered) leibnitz ((a… sorted) holdeth_unique former latter)
@@ -105,23 +104,22 @@ let list_identity
 
 ## finite sets with the same members are identical.
 show let extend
-  : [@α: *, @: α order_total, a: α set, b: α set,
+  : [@: α order_total, a: α set, b: α set,
     equal_members: [c: α, (a ∋ c) = (b ∋ c)], a = b]
   ≔ a list_identity b
     ((a to_list) set_list_theorem~extend (b to_list) (a members_sorted)
       (b members_sorted) equal_members)
 
 let join
-  : [@α: *, @: α order_total, a… ordered former: α set, r ordered _: α set,
-    α set]
+  : [@: α order_total, a… ordered former: α set, r ordered _: α set, α set]
   ≔ (a… set_list~join r) ordered
     (((a… set_list~join r) sorted) holdeth_from
       (a… join_sorted r ((a… sorted) holdeth_to former)))
 
-let meet: [@α: *, @: α order_total, a: α set, b: α set, α set] ≔ a keep (b ∋)
+let meet: [@: α order_total, a: α set, b: α set, α set] ≔ a keep (b ∋)
 
 let ∋_join
-  : [@α: *, @: α order_total, a: α set, b: α set, c: α,
+  : [@: α order_total, a: α set, b: α set, c: α,
     ((a join b) ∋ c) = ((a ∋ c) ⋎ (b ∋ c))]
   ≔ match a, b {
     a… ordered former, r ordered latter ^
@@ -130,7 +128,7 @@ let ∋_join
   }
 
 let ∋_meet
-  : [@α: *, @: α order_total, a: α set, b: α set, c: α,
+  : [@: α order_total, a: α set, b: α set, c: α,
     ((a meet b) ∋ c) = ((a ∋ c) ⋏ (b ∋ c))]
   ≔ match a {
     a… ordered proof ^ a… sift_contain (b ∋) c ((a… sorted) holdeth_to proof)
@@ -138,7 +136,7 @@ let ∋_meet
 
 # set equality followeth from the corresponding boolean membership laws.
 let join_join
-  : [@α: *, @: α order_total, a: α set, b: α set, c: α set,
+  : [@: α order_total, a: α set, b: α set, c: α set,
     <{join, a, b, c} = >{join, a, b, c}]
   ≔ <{join, a, b, c} extend >{join, a, b, c} {
     d ^ >{transit,
@@ -150,7 +148,7 @@ let join_join
     }
   }
 
-let empty_join: [@α: *, @: α order_total, a: α set, (empty join a) = a]
+let empty_join: [@: α order_total, a: α set, (empty join a) = a]
   ≔ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
 
 let implication_chain
@@ -161,16 +159,16 @@ let implication_chain
     nay, _   ^ reflect
   }
 
-bizen: [@α: *, @: α order_total, (α set) hath_≍] {
+bizen: [@: α order_total, (α set) hath_≍] {
   let ≍: [a:, b:]
     ≔ ((a to_list) subset (b to_list)) if ((b to_list) subset (a to_list)) nay
 }
 
-bizen: [@α: *, @: α order_total, (α set) hath_≤] {
+bizen: [@: α order_total, (α set) hath_≤] {
   let ≤: [a:, b:] ≔ (a to_list) subset (b to_list)
 }
 
-bizen: [@α: *, @: α order_total, (α set) ≍_to_=] {
+bizen: [@: α order_total, (α set) ≍_to_=] {
   let ≍_=: [a:, b:, equal:]
     ≔ a list_identity b
       ((a to_list) subset_= (b to_list) (a members_sorted) (b members_sorted)
@@ -183,7 +181,7 @@ bizen: [@α: *, @: α order_total, (α set) ≍_to_=] {
   )
 }
 
-bizen: [@α: *, @: α order_total, (α set) order_partial] {
+bizen: [@: α order_total, (α set) order_partial] {
   let ≤_reflect: [a:] ≔ (a to_list) subset_reflect (a members_sorted)
 
   let ≤_antisymmetry: [a:, b:] ≔ (a to_list) subset_antisymmetry (b to_list)
@@ -198,7 +196,7 @@ bizen: [@α: *, @: α order_total, (α set) order_partial] {
     ≔ a ≍_= b ((a ≤ b) both_yea (b ≤ a) below above)
 }
 
-bizen: [@α: *, @: α order_total, (α set) semilattice_lower] {
+bizen: [@: α order_total, (α set) semilattice_lower] {
   let ⋏ ≔ meet
 
   let ⋏_swallow: [a:]
@@ -224,7 +222,7 @@ bizen: [@α: *, @: α order_total, (α set) semilattice_lower] {
   }
 }
 
-bizen: [@α: *, @: α order_total, (α set) semilattice_upper] {
+bizen: [@: α order_total, (α set) semilattice_upper] {
   let ⋎ ≔ join
 
   let ⋎_swallow: [a:]
@@ -242,7 +240,7 @@ bizen: [@α: *, @: α order_total, (α set) semilattice_upper] {
   let ⋎_⋎ ≔ join_join
 }
 
-bizen: [@α: *, @: α order_total, (α set) lattice] {
+bizen: [@: α order_total, (α set) lattice] {
   let ⋏_⋎_swallow: [a:, b:]
     ≔ (a meet (a join b)) extend a {
       c ^ >{transit,
@@ -262,7 +260,7 @@ bizen: [@α: *, @: α order_total, (α set) lattice] {
     }
 }
 
-bizen: [@α: *, @: α order_total, (α set) lattice_distributive] {
+bizen: [@: α order_total, (α set) lattice_distributive] {
   let ⋏_⋎: [a:, b:, c:]
     ≔ (a meet (b join c)) extend ((a meet b) join (a meet c)) {
       d ^ >{transit,
@@ -288,19 +286,19 @@ bizen: [@α: *, @: α order_total, (α set) lattice_distributive] {
     }
 }
 
-bizen: [@α: *, @: α order_total, (α set) semilattice_upper_bounded] {
+bizen: [@: α order_total, (α set) semilattice_upper_bounded] {
   let ⟂ ≔ empty
 
   let ⟂_⋎ ≔ empty_join
 }
 
-bizen: [@α: *, @: α order_total, (α set) semigroup_·] {
+bizen: [@: α order_total, (α set) semigroup_·] {
   let · ≔ join
 
   let ·_·: [a:, b:, c:] ≔ (a join_join b c) symmetry
 }
 
-bizen: [@α: *, @: α order_total, (α set) monoid_·] {
+bizen: [@: α order_total, (α set) monoid_·] {
   let one ≔ empty
 
   let one_· ≔ empty_join

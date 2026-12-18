@@ -23,8 +23,8 @@ show type initial: [@: ο: *, @➝: [ο, ο, *], @φ: [ο, ο], @category: ➝ c
 ## gathereth the algebra `a` mapped by `φ`; followed by `a`, it agreeth
 ## with `a` as `identity` doth, so it is `identity`.
 show let lambek
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο,
-    a: (μ φ) ➝ μ, initiality: a initial @➝, (μ φ) ≅ μ @➝]
+  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: (μ φ) ➝ μ,
+    initiality: a initial @➝, (μ φ) ≅ μ @➝]
   ≔ match initiality {
     gather initial_of gather_▷ gather_unique ^ (
       let h ≔ (a (map @➝ @➝ @φ)) gather
@@ -52,12 +52,11 @@ show let lambek
 ## initial algebra in the dual, so every coalgebra is unfolded into `μ` by
 ## exactly one morphism.
 show let initial_co
-  : [@: ο: *, @➝: [ο, ο, *], @φ: [ο, ο], @: ➝ category, @_: ➝ ⇒ ➝ φ, @μ: ο,
-    a: μ ➝ (μ φ), *]
+  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: μ ➝ (μ φ), *]
   ≔ (a wrap) initial @(➝ dual)
 
 ## a final coalgebra is an isomorphism, by lambek's lemma in the dual.
 show let lambek_co
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ category, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο,
-    a: μ ➝ (μ φ), finality: a initial_co @➝, (μ φ) ≅ μ @➝]
+  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: μ ➝ (μ φ),
+    finality: a initial_co @➝, (μ φ) ≅ μ @➝]
   ≔ ((a wrap) lambek finality) ≅_unwrap

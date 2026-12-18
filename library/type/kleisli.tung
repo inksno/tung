@@ -17,7 +17,7 @@ show type kleisli: [φ: [*, *], α: *, β: *, *] {
 show let unwrap: [@φ: [*, *], @α: *, @β: *, f wrap: α (φ kleisli) β, α, β φ] ≔ f
 
 ## arrows compose by binding the first outcome to the second.
-bizen: [@φ: [*, *], @: φ monad, (φ kleisli) semigroupoid] {
+bizen: [@: φ monad, (φ kleisli) semigroupoid] {
   let ▷: [f wrap:, g wrap:] ≔ {a ^ (a f) bind g} wrap
 
   let ▷_▷: [f wrap:, g wrap:, h wrap:]
@@ -25,7 +25,7 @@ bizen: [@φ: [*, *], @: φ monad, (φ kleisli) semigroupoid] {
 }
 
 ## `pure` is the identity arrow.
-bizen: [@φ: [*, *], @: φ monad, (φ kleisli) category] {
+bizen: [@: φ monad, (φ kleisli) category] {
   let identity ≔ pure wrap
 
   let identity_▷: [f wrap:] ≔ wrap leibnitz ((_ pure_bind f) extend)

@@ -96,13 +96,37 @@ runWithHoles program base = ExceptT . writer . Elaborate.runWithHoles program ba
 
 checkDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
 checkDeclarations _ program [] = pure program
-checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (checkDeclaration owner program declaration)
+checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (checkDeclaration owner program (bindRequirements program [declaration] declaration))
 checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
   let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], name <- inductiveName : map constructorName inductiveConstructors]
-      plain = [(span, unshown declaration) | (span, declaration) <- declarations]
+      plain = [(span, bindRequirements program (map snd declarations) (unshown declaration)) | (span, declaration) <- declarations]
   defined <- insertInductives owner program plain
   withFields <- foldM (insertFields owner) defined (map snd plain)
   pure (exportNames shownNames withFields)
+
+-- a header requirement's unbound inputs become header inputs before any
+-- step readeth a bracket. a constructor seeth its type's header inputs, and
+-- every header seeth the names its group declareth. a let bindeth its own
+-- with its body, in `inferDefinition`. a class's header and members bind
+-- none: an input there would be a class input or a dictionary field.
+bindRequirements :: SourceProgram -> [Declaration] -> Declaration -> Declaration
+bindRequirements SourceProgram {globalNames} group = bind
+  where
+    declared = Set.fromList (map fst (concatMap declaredNames group))
+    header = bindHeaderRequirements globalNames
+    bind = \case
+      ShownDeclaration declaration -> ShownDeclaration (bind declaration)
+      declaration@InductiveDeclaration {inductiveSignature, inductiveConstructors} ->
+        let signature = header declared inductiveSignature
+            inputs = Set.fromList [name | Product parameters _ <- [signature], Parameter {parameterName = Just name} <- parameters]
+         in declaration
+              { inductiveSignature = signature,
+                inductiveConstructors = [constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
+              }
+      declaration@InstanceDeclaration {instanceType} -> declaration {instanceType = header declared instanceType}
+      declaration@AssumptionDeclaration {assumptionAnnotation} -> declaration {assumptionAnnotation = header declared assumptionAnnotation}
+      declaration@HostDeclaration {hostAnnotation} -> declaration {hostAnnotation = header declared hostAnnotation}
+      declaration -> declaration
 
 -- a declaration's written level names are its first universe parameters, in
 -- order of first occurrence in its type; a type group shareth them. the rest
@@ -210,14 +234,15 @@ elaborateSignature program@SourceProgram {programEnvironment, globalNames} annot
 -- itself anywhere. the kernel storeth it as an opaque fixpoint.
 insertFixpoint :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertFixpoint owner program@SourceProgram {..} Declaration {..} = constant "fast" owner program declarationName \identity -> do
-  annotation <- maybe (failure "a fast declaration requireth a type annotation") pure declarationAnnotation
+  declared <- maybe (failure "a fast declaration requireth a type annotation") pure declarationAnnotation
+  let (annotation, body) = bindDefinitionRequirements globalNames (isJust . (`lookupName` globalNames)) declarationBody declared
   (K.Inferred {inferredUniverses, inferredConstraints, inferredTerm}, signatureReferences) <- elaborateSignature program annotation
   let own = Definition inferredUniverses inferredConstraints inferredTerm Assumption
       environment = K.Environment (Map.insert identity own (globals programEnvironment))
       names = insertName declarationName (FixedName identity (map LParam [0 .. inferredUniverses - 1])) globalNames
   (result, holes, references) <- elaborateHoles program {programEnvironment = environment, globalNames = names} do
     expected <- E.evaluate K.emptyContext inferredTerm
-    term <- checkExpression environment names emptyScope declarationBody expected
+    term <- checkExpression environment names emptyScope body expected
     pure (term, expected)
   unless (Set.member identity references) (failure "a fast declaration nameth itself; one that doth not is a let")
   -- instance search may add universe parameters after the signature's; each
@@ -518,7 +543,9 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
     member definitions Declaration {..} = do
       when declarationFixpoint (failure "a bizen member is a let, not fast")
       when (Map.member declarationName definitions) (failure ("bizen member repeateth '" ++ declarationName ++ "'"))
-      pure (Map.insert declarationName (maybe declarationBody (Ascription declarationBody) declarationAnnotation) definitions)
+      let known = isJust . (`lookupName` globalNames)
+          annotated annotation = uncurry (flip Ascription) (bindDefinitionRequirements globalNames known declarationBody annotation)
+      pure (Map.insert declarationName (maybe declarationBody annotated declarationAnnotation) definitions)
     member _ _ = failure "a bizen containeth only let definitions"
     writtenNames (Product parameters result) = map parameterName parameters ++ writtenNames result
     writtenNames _ = []

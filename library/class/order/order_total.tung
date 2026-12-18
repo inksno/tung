@@ -12,15 +12,14 @@ show class order_total: [α: *, @: α order_partial, *] {
 }
 
 ## two values that are not ordered one way are ordered the other way.
-show let ≤_flip
-  : [@α: *, @: α order_total, a: α, b: α, k: (a ≤ b) = nay, (b ≤ a) = yea]
+show let ≤_flip: [@: α order_total, a: α, b: α, k: (a ≤ b) = nay, (b ≤ a) = yea]
   ≔ {c ^ (c ≍ nay) ≤ (b ≤ a)} yea_transport k (a ≤_total b)
 
-show let compare: [@α: *, @: α order_total, a: α, b: α, 𝟛]
+show let compare: [@: α order_total, a: α, b: α, 𝟛]
   ≔ (a ≤ b) if ((b ≤ a) if mid fore) aft
 
 ## keep a value within inclusive bounds of a total order.
-show let clamp: [@α: *, @: α order_total, lower: α, upper: α, a: α, α] ≔ (
+show let clamp: [@: α order_total, lower: α, upper: α, a: α, α] ≔ (
   let raised ≔ (lower ≤ a) if a lower
   yield (raised ≤ upper) if raised upper
 )

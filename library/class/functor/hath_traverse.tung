@@ -9,6 +9,5 @@ show class hath_traverse: [φ: [*, *], @: φ functor, @: φ catamorphism, *] {
 }
 
 show let sequence
-  : [@φ: [*, *], @: φ hath_traverse, @μ: [*, *], @: μ applicative, @α: *,
-    amf: (α μ) φ, (α φ) μ]
+  : [@: φ hath_traverse, @: μ applicative, @α: *, amf: (α μ) φ, (α φ) μ]
   ≔ amf traverse identity

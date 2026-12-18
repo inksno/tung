@@ -12,12 +12,11 @@ bring type/truncate.tung
 bring type/truth.tung
 
 ## a function between groups that keepeth products.
-show let homomorphic: [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], *]
+show let homomorphic: [@: α group_·, @: β group_·, f: [α, β], *]
   ≔ [a: α, b: α, ((a · b) f) = ((a f) · (b f))]
 
 ## the values that `f` sendeth to `one`.
-show let kernel: [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], a: α, *]
-  ≔ (a f) = one
+show let kernel: [@: α group_·, @: β group_·, f: [α, β], a: α, *] ≔ (a f) = one
 
 ## `b` is reached by `f` from `a`: `a f = b`.
 show type fibre: [@α: *, @β: *, f: [α, β], b: β, *] {
@@ -31,7 +30,7 @@ show let image: [@α: *, @β: *, f: [α, β], b: β, *] ≔ (f fibre b) truncate
 ## a homomorphism sendeth `one` to `one`: `(one f) · (one f) = one f`, and
 ## cancelling one `one f` leaveth `one`.
 show let one_f
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
     ((one @α) f) = one]
   ≔ ((one @α) f) cancel_· ((one @α) f) one >{transit,
     ((one @α) hom one) symmetry,
@@ -41,8 +40,8 @@ show let one_f
 
 ## a homomorphism sendeth an inverse to the inverse.
 show let /_f
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, ((a /) f) = ((a f) /)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α,
+    ((a /) f) = ((a f) /)]
   ≔ (a f) /_unique ((a /) f) >{transit,
     ((a /) hom a) symmetry,
     f leibnitz (a /_·),
@@ -51,14 +50,14 @@ show let /_f
 
 ## the kernel holdeth `one`.
 show let kernel_one
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
     f kernel (one @α)]
   ≔ f one_f hom
 
 ## the kernel is closed under products.
 show let kernel_·
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, b: α, in_a: f kernel a, in_b: f kernel b, f kernel (a · b)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
+    in_a: f kernel a, in_b: f kernel b, f kernel (a · b)]
   ≔ >{transit,
     a hom b,
     (_ · (b f)) leibnitz in_a,
@@ -68,14 +67,14 @@ show let kernel_·
 
 ## the kernel is closed under inverses.
 show let kernel_/
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, in_a: f kernel a, f kernel (a /)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α,
+    in_a: f kernel a, f kernel (a /)]
   ≔ >{transit, f /_f hom a, / leibnitz in_a, one_/}
 
 ## the kernel is normal: it is closed under turning by any value.
 show let kernel_turn
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, b: α, in_a: f kernel a, f kernel <{·, b, a, b /}]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
+    in_a: f kernel a, f kernel <{·, b, a, b /}]
   ≔ >{transit,
     (b · a) hom (b /),
     (_ · ((b /) f)) leibnitz (b hom a),
@@ -87,14 +86,14 @@ show let kernel_turn
 
 ## the image holdeth `one`.
 show let image_one
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
     f image (one @β)]
   ≔ (one reach (f one_f hom)) truncate~inside
 
 ## the image is closed under products.
 show let image_·
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    c: β, d: β, s: f image c, t: f image d, f image (c · d)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, c: β, d: β,
+    s: f image c, t: f image d, f image (c · d)]
   ≔ s bind {
     a reach p ^
       t functor~map {
@@ -109,8 +108,8 @@ show let image_·
 
 ## the image is closed under inverses.
 show let image_/
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    b: β, s: f image b, f image (b /)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, b: β,
+    s: f image b, f image (b /)]
   ≔ s functor~map {
     a reach p ^ (a /) reach ((f /_f hom a) transit (/ leibnitz p))
   }
@@ -118,8 +117,8 @@ show let image_/
 ## two values have one image exactly when they lie in one coset of the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, b: α, equal: (a f) = (b f), f kernel (a /· b)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
+    equal: (a f) = (b f), f kernel (a /· b)]
   ≔ >{transit,
     (a /) hom b,
     (_ · (b f)) leibnitz (f /_f hom a),
@@ -128,8 +127,8 @@ show let fibre_kernel
   }
 
 show let kernel_fibre
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], hom: f homomorphic,
-    a: α, b: α, in_kernel: f kernel (a /· b), (a f) = (b f)]
+  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
+    in_kernel: f kernel (a /· b), (a f) = (b f)]
   ≔ (
     let undone: ((((a f) /) · (b f)) = one) ≔ <{transit,
       ((_ · (b f)) leibnitz (f /_f hom a)) symmetry,
@@ -141,8 +140,7 @@ show let kernel_fibre
   )
 
 ## `a` and `b` lie in one coset of the kernel.
-show let coset
-  : [@α: *, @: α group_·, @β: *, @: β group_·, f: [α, β], a: α, b: α, *]
+show let coset: [@: α group_·, @: β group_·, f: [α, β], a: α, b: α, *]
   ≔ f kernel (a /· b)
 
 ## the first isomorphism theorem: `f` leaveth the quotient by the kernel's
@@ -150,13 +148,13 @@ show let coset
 ## member, and doth so injectively (`induced_injective`), so the quotient is
 ## isomorphic to the image.
 show let induced
-  : [@α: *, @: α group_·, @β: *, @: β group_·, β_set: β set, f: [α, β],
-    hom: f homomorphic, α quotient (f coset), β]
+  : [@: α group_·, @: β group_·, β_set: β set, f: [α, β], hom: f homomorphic,
+    α quotient (f coset), β]
   ≔ β_set quotient~out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_≡}
 
 show let induced_injective
-  : [@α: *, @: α group_·, @β: *, @: β group_·, β_set: β set, f: [α, β],
-    hom: f homomorphic, s: α quotient (f coset), t: α quotient (f coset),
+  : [@: α group_·, @: β group_·, β_set: β set, f: [α, β], hom: f homomorphic,
+    s: α quotient (f coset), t: α quotient (f coset),
     (s (β_set induced f hom)) = (t (β_set induced f hom)), s = t]
   ≔ {_, _ ^ {_ ^ quotient~squash =_proposition} function_proposition}
   induction₂ {a, b, equal ^ a relate_= b (f fibre_kernel hom a b equal)} s t

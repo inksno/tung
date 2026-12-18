@@ -24,23 +24,21 @@ show let singleton: [@α: *, @β: *, key: α, value: β, α table β]
 show let entries: [@α: *, @β: *, l from_list: α table β, (α ∧ β) list] ≔ l
 
 show let lookup
-  : [@α: *, @: α hath_≍, @β: *, l from_list: α table β, key: α, β optional]
+  : [@: α hath_≍, @β: *, l from_list: α table β, key: α, β optional]
   ≔ l find {pair ^ key ≍ (pair project₀)} $ map project₁
 
 show let put
-  : [@α: *, @: α hath_≍, @β: *, l from_list: α table β, key: α, value: β,
-    α table β]
+  : [@: α hath_≍, @β: *, l from_list: α table β, key: α, value: β, α table β]
   ≔ (key ⸴ value) ‥ (l sift {pair ^ key ≭ (pair project₀)}) $ from_list
 
-show let rid
-  : [@α: *, @: α hath_≍, @β: *, l from_list: α table β, key: α, α table β]
+show let rid: [@: α hath_≍, @β: *, l from_list: α table β, key: α, α table β]
   ≔ l sift {pair ^ key ≭ (pair project₀)} $ from_list
 
 show let keys: [@α: *, @β: *, l from_list: α table β, α list] ≔ l map project₀
 
 show let values: [@α: *, @β: *, l from_list: α table β, β list] ≔ l map project₁
 
-bizen: [@α: *, @: α hath_≍, @β: *, (α table β) hath_∋ α] {
+bizen: [@: α hath_≍, @β: *, (α table β) hath_∋ α] {
   let ∋: [t:, key:] ≔ (t lookup key) is_some
 }
 
@@ -76,14 +74,13 @@ bizen: [@α: *, @β: *, (α table β) hath_cardinality] {
 }
 
 show let join
-  : [@α: *, @: α hath_≍, @β: *, first: α table β, other: α table β, α table β]
+  : [@: α hath_≍, @β: *, first: α table β, other: α table β, α table β]
   ≔ (other entries) gather₁ first {
     t, pair ^ t put (pair project₀) (pair project₁)
   }
 
 show let tweak
-  : [@α: *, @: α hath_≍, @β: *, l from_list: α table β, key: α, f: [β, β],
-    α table β]
+  : [@: α hath_≍, @β: *, l from_list: α table β, key: α, f: [β, β], α table β]
   ≔ l map {pair ^ match key ≍ (pair project₀) {
     nay ^ pair,
     yea ^ pair map f

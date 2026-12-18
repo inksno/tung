@@ -42,7 +42,7 @@ bizen: [@α: *, (α ∧) functor] {
   let map_map: [_ ⸴ _:, _:, _:] ≔ reflect
 }
 
-bizen: [@α: *, @: α monoid_·, (α ∧) applicative] {
+bizen: [@: α monoid_·, (α ∧) applicative] {
   let pure: [b:] ≔ one ⸴ b
 
   let apply: [a₀ ⸴ b:, a₁ ⸴ f:] ≔ (a₀ · a₁) ⸴ (b f)
@@ -56,7 +56,7 @@ bizen: [@α: *, @: α monoid_·, (α ∧) applicative] {
   let pure_apply: [a:, b ⸴ f:] ≔ (_ ⸴ (a f)) leibnitz (b one_·)
 }
 
-bizen: [@α: *, @: α monoid_·, (α ∧) monad] {
+bizen: [@: α monoid_·, (α ∧) monad] {
   let flat: [a ⸴ (b ⸴ c):] ≔ (a · b) ⸴ c
 
   let pure_bind: [a:, f:]
@@ -79,7 +79,7 @@ bizen: [@α: *, (α ∧) hath_traverse] {
   let traverse: [a ⸴ b:, f:] ≔ (b f) map (a ⸴)
 }
 
-bizen: [@α: *, @: α semilattice_lower, @β: *, @: β semilattice_lower,
+bizen: [@: α semilattice_lower, @: β semilattice_lower,
   (α ∧ β) semilattice_lower] {
     let ⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋏ a₁) ⸴ (b₀ ⋏ b₁)
 
@@ -93,7 +93,7 @@ bizen: [@α: *, @: α semilattice_lower, @β: *, @: β semilattice_lower,
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋏ a₁ a₂) (b₀ ⋏_⋏ b₁ b₂)
   }
 
-bizen: [@α: *, @: α semilattice_upper, @β: *, @: β semilattice_upper,
+bizen: [@: α semilattice_upper, @: β semilattice_upper,
   (α ∧ β) semilattice_upper] {
     let ⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋎ a₁) ⸴ (b₀ ⋎ b₁)
 
@@ -107,7 +107,7 @@ bizen: [@α: *, @: α semilattice_upper, @β: *, @: β semilattice_upper,
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋎ a₁ a₂) (b₀ ⋎_⋎ b₁ b₂)
   }
 
-bizen: [@α: *, @: α lattice, @β: *, @: β lattice, (α ∧ β) lattice] {
+bizen: [@: α lattice, @: β lattice, (α ∧ β) lattice] {
   let ⋏_⋎_swallow: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
     ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎_swallow a₁) (b₀ ⋏_⋎_swallow b₁)
 
@@ -115,7 +115,7 @@ bizen: [@α: *, @: α lattice, @β: *, @: β lattice, (α ∧ β) lattice] {
     ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏_swallow a₁) (b₀ ⋎_⋏_swallow b₁)
 }
 
-bizen: [@α: *, @: α lattice_distributive, @β: *, @: β lattice_distributive,
+bizen: [@: α lattice_distributive, @: β lattice_distributive,
   (α ∧ β) lattice_distributive] {
     let ⋏_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎ a₁ a₂) (b₀ ⋏_⋎ b₁ b₂)
@@ -131,15 +131,15 @@ show let uncurry₃
   ≔ a f b c
 
 ## pairs are the same when both sides are.
-show let equal: [@α: *, @: α hath_≍, @β: *, @: β hath_≍, α ∧ β, α ∧ β, 𝟚] ≔ {
+show let equal: [@: α hath_≍, @: β hath_≍, α ∧ β, α ∧ β, 𝟚] ≔ {
   a ⸴ b, c ⸴ d ^ (a ≍ c) if (b ≍ d) nay
 }
 
-bizen: [@α: *, @: α hath_≍, @β: *, @: β hath_≍, (α ∧ β) hath_≍] {
+bizen: [@: α hath_≍, @: β hath_≍, (α ∧ β) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@α: *, @: α ≍_to_=, @β: *, @: β ≍_to_=, (α ∧ β) ≍_to_=] {
+bizen: [@: α ≍_to_=, @: β ≍_to_=, (α ∧ β) ≍_to_=] {
   let ≍_=: [a ⸴ b:, c ⸴ d:, held:]
     ≔ ((_ ⸴ b) leibnitz (a ≍_= c ((a ≍ c) yea_if_former (b ≍ d) held))) transit
       ((c ⸴) leibnitz (b ≍_= d ((a ≍ c) yea_if_latter (b ≍ d) held)))

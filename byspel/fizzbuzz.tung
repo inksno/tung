@@ -4,8 +4,7 @@ bring type/and.tung
 bring type/list.tung
 
 let can_divide
-  : [@α: *, @: α hath_%, @: α hath_zero, @: α hath_≍, divisor: α, dividend: α,
-    𝟚]
+  : [@: α hath_%, @: α hath_zero, @: α hath_≍, divisor: α, dividend: α, 𝟚]
   ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {

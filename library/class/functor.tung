@@ -27,7 +27,7 @@ bizen: [@ρ: *, (ρ →) functor] {
 
 ## a functor on types is a functor of the category of functions, so the
 ## category laws reach every functor.
-bizen: [@φ: [*, *], @: φ functor, → ⇒ → φ] {
+bizen: [@: φ functor, → ⇒ → φ] {
   let map: [f:, af:] ≔ af map f
 
   let map_identity: [@α: *] ≔ {af: α φ ^ af map_identity} extend
@@ -37,5 +37,4 @@ bizen: [@φ: [*, *], @: φ functor, → ⇒ → φ] {
   } extend
 }
 
-show let void: [@φ: [*, *], @: φ functor, @α: *, af: α φ, 𝟙 φ]
-  ≔ af map (only constant)
+show let void: [@: φ functor, @α: *, af: α φ, 𝟙 φ] ≔ af map (only constant)

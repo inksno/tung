@@ -36,12 +36,14 @@ module Tung.Source.Syntax
     declaredNames,
     repeatedNames,
     freeNames,
+    bindRequirementInputs,
+    bindRequirementChain,
     levelNames,
     sketch,
   )
 where
 
-import Data.Containers.ListUtils (nubOrd)
+import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.List (intercalate)
 import Data.Maybe (fromMaybe)
 import Data.Set qualified as Set
@@ -272,6 +274,50 @@ subexpressions = \case
     declarationExpressions = \case
       Declaration {..} -> maybe [] pure declarationAnnotation ++ [declarationBody]
       _ -> []
+
+-- an implicit slot whose type applieth a class, as `@: ➝ category @ο`,
+-- bindeth each argument that is a bare name nothing else bindeth: it becometh
+-- an input just before the slot, its type left to inference. an `@` argument
+-- becometh an input that no call writeth, as `@: ο:`, and any other a written
+-- one, as `@➝:`. `@` arguments come first, since a class's objects precede
+-- the arrows whose types name them. a name a later slot of the bracket
+-- bindeth stayeth unknown, so that slot cannot silently shadow the input.
+-- `known` answereth for a name bound outside the bracket, and `applieth`
+-- for a type that applieth a class.
+bindRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
+bindRequirementInputs known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
+  where
+    go _ [] = []
+    go bound (parameter@Parameter {parameterPlicity, parameterType} : rest) =
+      let inputs = case parameterType of
+            Application _ arguments
+              | parameterPlicity /= Explicit,
+                applieth parameterType ->
+                  nubOrdOn
+                    snd
+                    [ (plicity, name)
+                    | (written, plicity) <- [(Implicit, Searched), (Explicit, Implicit)],
+                      Argument argumentPlicity (Name name) <- arguments,
+                      argumentPlicity == written,
+                      name /= "_",
+                      '~' `notElem` name,
+                      Set.notMember name bound,
+                      not (known name)
+                    ]
+            _ -> []
+          bound' = Set.union bound (Set.fromList (map snd inputs))
+       in [Parameter plicity (Just name) Inferred | (plicity, name) <- inputs] ++ parameter : go bound' rest
+
+-- the same through a header's chain of brackets, whose later brackets see
+-- the earlier inputs.
+bindRequirementChain :: (String -> Bool) -> (Expression -> Bool) -> Expression -> Expression
+bindRequirementChain known applieth = \case
+  Located span inner -> Located span (bindRequirementChain known applieth inner)
+  RawProduct parameters result ->
+    let bound = bindRequirementInputs known applieth parameters
+        names = Set.fromList [name | Parameter {parameterName = Just name} <- bound]
+     in RawProduct bound (bindRequirementChain (\name -> Set.member name names || known name) applieth result)
+  expression -> expression
 
 -- names an expression useth but doth not bind. in a pattern, a name is a use
 -- only when the supplied predicate recogniseth a constructor; any other name

@@ -8,7 +8,7 @@ bring type/two.tung
 show class lattice_bounded: [α: *, @: α lattice, @: α semilattice_lower_bounded,
   @: α semilattice_upper_bounded, *] {}
 
-bizen: [@β: *, @: β lattice_bounded, @α: *, [α, β] lattice_bounded] {}
+bizen: [@: β lattice_bounded, @α: *, [α, β] lattice_bounded] {}
 
 bizen: 𝟚 lattice_bounded {}
 

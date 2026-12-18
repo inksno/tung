@@ -13,20 +13,20 @@ bring type/one.tung
 ## under sums and negation, and taketh in every product with a factor in it,
 ## from either side. the ring dictionary is the named parameter `@ring`,
 ## since an unnamed `@:` slot would end the parameters and make `p` an index.
-show type ideal: [@α: *, @ring: α ring, p: [α, *], *] {
+show type ideal: [@ring: α ring, p: [α, *], *] {
   ideal_of: [zero_in: (zero @α) p, +_in: [a: α, b: α, a p, b p, (a + b) p],
     -_in: [a: α, a p, (a -) p], ·_in: [r: α, a: α, a p, (r · a) p],
     in_·: [a: α, r: α, a p, (a · r) p], p ideal]
 }
 
 ## the whole ring is an ideal.
-show let ideal_whole: [@α: *, @: α ring, {_: α ^ 𝟙} ideal]
+show let ideal_whole: [@: α ring, {_: α ^ 𝟙} ideal]
   ≔ only ideal_of {_, _, _, _ ^ only} {_, _ ^ only} {_, _, _ ^ only} {
     _, _, _ ^ only
   }
 
 ## `zero` alone is an ideal.
-show let ideal_zero: [@α: *, @: α ring, {a: α ^ a = zero} ideal]
+show let ideal_zero: [@: α ring, {a: α ^ a = zero} ideal]
   ≔ reflect ideal_of {
     a, b, in_a, in_b ^ >{transit,
       (_ + b) leibnitz in_a,

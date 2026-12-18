@@ -14,7 +14,7 @@ bring type/natural_sum.tung
 bring type/two.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@α: *, @: α monoid_·, a: α, n: ℕ, α] ≔ match n {
+show let power: [@: α monoid_·, a: α, n: ℕ, α] ≔ match n {
   0      ^ one,
   m next ^ (a power m) · a
 }

@@ -15,7 +15,7 @@ show class elementary: [α: *, @: α hath_÷, *] {
   let cosine: [α, α]
 }
 
-show let tangent: [@α: *, @: α elementary, @: α hath_÷, a: α, α]
+show let tangent: [@: α elementary, @: α hath_÷, a: α, α]
   ≔ (a sine) ÷ (a cosine)
 
 bizen: float elementary {

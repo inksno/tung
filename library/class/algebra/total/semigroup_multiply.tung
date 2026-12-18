@@ -14,20 +14,20 @@ show _lower, _upper
 
 show lower, upper
 
-bizen: [@β: *, @: β semigroup_·, @α: *, [α, β] semigroup_·] {
+bizen: [@: β semigroup_·, @α: *, [α, β] semigroup_·] {
   let ·: [f:, g:, a:] ≔ (a f) · (a g)
 
   let ·_·: [f:, g:, h:] ≔ {a ^ (a f) ·_· (a g) (a h)} extend
 }
 
-bizen: [@α: *, @: α semilattice_lower, (α _lower) semigroup_·] {
+bizen: [@: α semilattice_lower, (α _lower) semigroup_·] {
   let ·: [a lower:, b lower:] ≔ (a ⋏ b) lower
 
   let ·_·: [a lower:, b lower:, c lower:]
     ≔ lower leibnitz ((a ⋏_⋏ b c) symmetry)
 }
 
-bizen: [@α: *, @: α semilattice_upper, (α _upper) semigroup_·] {
+bizen: [@: α semilattice_upper, (α _upper) semigroup_·] {
   let ·: [a upper:, b upper:] ≔ (a ⋎ b) upper
 
   let ·_·: [a upper:, b upper:, c upper:]

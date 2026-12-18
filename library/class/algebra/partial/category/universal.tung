@@ -6,9 +6,8 @@ bring is.tung
 
 ## `u through g f`: `u` followed by the image of `g` is `f`.
 show let through
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
-    @: ➝₀ category, @: ➝₁ category, @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁, @α: ο₀, @β: ο₀,
-    u: ξ ➝₁ (α φ), g: α ➝₀ β, f: ξ ➝₁ (β φ), *]
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁,
+    @α: ο₀, @β: ο₀, u: ξ ➝₁ (α φ), g: α ➝₀ β, f: ξ ➝₁ (β φ), *]
   ≔ (u ▷ (g map: (α φ) ➝₁ (β φ))) = f
 
 ## a universal morphism from the object `ξ` to the functor `φ`: a morphism
@@ -25,10 +24,9 @@ show type universal: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝
 
 ## an arrow through which `u` factoreth itself is `identity`.
 show let factor_self
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
-    @: ➝₀ category, @: ➝₁ category, @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁, @α: ο₀, u: ξ ➝₁ (α φ),
-    universality: u universal @➝₀, g: α ➝₀ α, factoring: u through g u,
-    g = identity]
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁,
+    @α: ο₀, u: ξ ➝₁ (α φ), universality: u universal @➝₀, g: α ➝₀ α,
+    factoring: u through g u, g = identity]
   ≔ match universality {
     _ universal_of _ alone ^
       (u (alone @α) g factoring) transit
@@ -42,9 +40,8 @@ show let factor_self
 ## factoreth through the other, and both round trips factor a universal
 ## morphism through itself.
 show let unique
-  : [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *], @φ: [ο₀, ο₁],
-    @: ➝₀ category, @: ➝₁ category, @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁, @α: ο₀, @β: ο₀,
-    u: ξ ➝₁ (α φ), v: ξ ➝₁ (β φ), u_universal: u universal @➝₀,
+  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @: ➝₀ ⇒ ➝₁ φ, @ξ: ο₁,
+    @α: ο₀, @β: ο₀, u: ξ ➝₁ (α φ), v: ξ ➝₁ (β φ), u_universal: u universal @➝₀,
     v_universal: v universal @➝₀, α ≅ β @➝₀]
   ≔ match u_universal, v_universal {
     u_factor universal_of u_through _, v_factor universal_of v_through _ ^ (

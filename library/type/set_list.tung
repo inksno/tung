@@ -10,33 +10,32 @@ bring type/list.tung
 bring type/two.tung
 
 # the order dictionary alone decideth equality and the canonical list order.
-show let equal: [@α: *, @: α order_total, a: α, b: α, 𝟚]
-  ≔ (a ≤ b) if (b ≤ a) nay
+show let equal: [@: α order_total, a: α, b: α, 𝟚] ≔ (a ≤ b) if (b ≤ a) nay
 
-show let tight: [@α: *, @: α order_total, a: α, b: α, 𝟚]
+show let tight: [@: α order_total, a: α, b: α, 𝟚]
   ≔ (a ≤ b) if ((b ≤ a) if nay yea) nay
 
-show let above: [@α: *, @: α order_total, a: α, α list, 𝟚] ≔ {
+show let above: [@: α order_total, a: α, α list, 𝟚] ≔ {
   empty  ^ yea,
   b ‥ b… ^ (a tight b) if (a above b…) nay
 }
 
-show let sorted: [@α: *, @: α order_total, α list, 𝟚] ≔ {
+show let sorted: [@: α order_total, α list, 𝟚] ≔ {
   empty  ^ yea,
   a ‥ a… ^ (a above a…) if (a… sorted) nay
 }
 
-show let contain: [@α: *, @: α order_total, α list, α, 𝟚] ≔ {
+show let contain: [@: α order_total, α list, α, 𝟚] ≔ {
   empty,  _ ^ nay,
   a ‥ a…, b ^ (b ≤ a) if (a ≤ b) (a… contain b)
 }
 
-show let put: [@α: *, @: α order_total, α list, α, α list] ≔ {
+show let put: [@: α order_total, α list, α, α list] ≔ {
   empty,  a ^ a ‥ empty,
   a ‥ a…, b ^ (b ≤ a) if ((a ≤ b) if (a ‥ a…) (b ‥ (a ‥ a…))) (a ‥ (a… put b))
 }
 
-show let join: [@α: *, @: α order_total, α list, α list, α list] ≔ {
+show let join: [@: α order_total, α list, α list, α list] ≔ {
   l, empty ^ l,
   l, a ‥ r ^ (l put a) join r
 }
@@ -46,13 +45,11 @@ show let both_yea
   ≔ ((_ if q nay) leibnitz first) transit other
 
 show let tight_former
-  : [@α: *, @: α order_total, a: α, b: α, held: (a tight b) = yea,
-    (a ≤ b) = yea]
+  : [@: α order_total, a: α, b: α, held: (a tight b) = yea, (a ≤ b) = yea]
   ≔ (a ≤ b) yea_if_former ((b ≤ a) if nay yea) held
 
 show let tight_latter
-  : [@α: *, @: α order_total, a: α, b: α, held: (a tight b) = yea,
-    (b ≤ a) = nay]
+  : [@: α order_total, a: α, b: α, held: (a tight b) = yea, (b ≤ a) = nay]
   ≔ (
     let flipped ≔ (a ≤ b) yea_if_latter ((b ≤ a) if nay yea) held
     yield (b ≤ a) inspect {
@@ -63,13 +60,13 @@ show let tight_latter
   )
 
 show let tight_make
-  : [@α: *, @: α order_total, a: α, b: α, below: (a ≤ b) = yea,
-    reverse: (b ≤ a) = nay, (a tight b) = yea]
+  : [@: α order_total, a: α, b: α, below: (a ≤ b) = yea, reverse: (b ≤ a) = nay,
+    (a tight b) = yea]
   ≔ ((_ if ((b ≤ a) if nay yea) nay) leibnitz below) transit
     ((_ if nay yea) leibnitz reverse)
 
 show let tight_transit
-  : [@α: *, @: α order_total, a: α, b: α, c: α, first: (a tight b) = yea,
+  : [@: α order_total, a: α, b: α, c: α, first: (a tight b) = yea,
     other: (b tight c) = yea, (a tight c) = yea]
   ≔ (
     let below
@@ -83,7 +80,7 @@ show let tight_transit
   )
 
 show let above_transit
-  : [@α: *, @: α order_total, a: α, b: α, a…: α list, first: (a tight b) = yea,
+  : [@: α order_total, a: α, b: α, a…: α list, first: (a tight b) = yea,
     leftover: (b above a…) = yea, (a above a…) = yea]
   ≔ match a… {
     empty    ^ reflect,
@@ -96,7 +93,7 @@ show let above_transit
   }
 
 show let above_put
-  : [@α: *, @: α order_total, a: α, a…: α list, c: α, tail: (a above a…) = yea,
+  : [@: α order_total, a: α, a…: α list, c: α, tail: (a above a…) = yea,
     fresh: (a tight c) = yea, (a above (a… put c)) = yea]
   ≔ match a… {
     empty        ^ (a tight c) both_yea yea fresh reflect,
@@ -113,11 +110,10 @@ show let above_put
     }
   }
 
-show let empty_sorted: [@α: *, @: α order_total, (empty sorted @α) = yea]
-  ≔ reflect
+show let empty_sorted: [@: α order_total, (empty sorted @α) = yea] ≔ reflect
 
 show let put_sorted
-  : [@α: *, @: α order_total, a…: α list, b: α, held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, b: α, held: (a… sorted) = yea,
     ((a… put b) sorted) = yea]
   ≔ match a… {
     empty        ^ reflect,
@@ -155,8 +151,8 @@ show let put_sorted
   }
 
 show let above_sift
-  : [@α: *, @: α order_total, a: α, a…: α list, f: [α, 𝟚],
-    held: (a above a…) = yea, (a above (a… sift f)) = yea]
+  : [@: α order_total, a: α, a…: α list, f: [α, 𝟚], held: (a above a…) = yea,
+    (a above (a… sift f)) = yea]
   ≔ match a… {
     empty        ^ reflect,
     b ‥ leftover ^ (
@@ -173,7 +169,7 @@ show let above_sift
   }
 
 show let sift_sorted
-  : [@α: *, @: α order_total, a…: α list, f: [α, 𝟚], held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, f: [α, 𝟚], held: (a… sorted) = yea,
     ((a… sift f) sorted) = yea]
   ≔ match a… {
     empty        ^ reflect,
@@ -192,7 +188,7 @@ show let sift_sorted
   }
 
 show let join_sorted
-  : [@α: *, @: α order_total, a…: α list, r: α list, held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, r: α list, held: (a… sorted) = yea,
     ((a… join r) sorted) = yea]
   ≔ match r {
     empty        ^ held,
@@ -200,7 +196,7 @@ show let join_sorted
   }
 
 show let above_absent
-  : [@α: *, @: α order_total, a: α, a…: α list, d: α, tail: (a above a…) = yea,
+  : [@: α order_total, a: α, a…: α list, d: α, tail: (a above a…) = yea,
     before: (d ≤ a) = yea, (a… contain d) = nay]
   ≔ match a… {
     empty        ^ reflect,
@@ -219,7 +215,7 @@ show let above_absent
   }
 
 show let contain_‥
-  : [@α: *, @: α order_total, a: α, a…: α list, b: α, held: (a above a…) = yea,
+  : [@: α order_total, a: α, a…: α list, b: α, held: (a above a…) = yea,
     ((a ‥ a…) contain b) = ((b equal a) if yea (a… contain b))]
   ≔ (b ≤ a) inspect @𝟚 @{
     c: 𝟚 ^
@@ -258,12 +254,12 @@ let either_swallow: [p: 𝟚, q: 𝟚, (p if yea q) = ((p if yea q) if yea p)]
   }
 
 show let equal_is
-  : [@α: *, @: α order_total, a: α, b: α, held: (a equal b) = yea, a = b]
+  : [@: α order_total, a: α, b: α, held: (a equal b) = yea, a = b]
   ≔ a ≤_= b ((a ≤ b) yea_if_former (b ≤ a) held)
     ((a ≤ b) yea_if_latter (b ≤ a) held)
 
 show let put_contain_if
-  : [@α: *, @: α order_total, a…: α list, b: α, d: α, held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, b: α, d: α, held: (a… sorted) = yea,
     ((a… put b) contain d) = ((a… contain d) if yea (d equal b))]
   ≔ match a… {
     empty        ^ reflect,
@@ -333,8 +329,7 @@ let sift_other
   }
 
 show let sift_contain_if
-  : [@α: *, @: α order_total, a…: α list, f: [α, 𝟚], b: α,
-    held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, f: [α, 𝟚], b: α, held: (a… sorted) = yea,
     ((a… sift f) contain b) = ((a… contain b) if (b f) nay)]
   ≔ match a… {
     empty        ^ reflect,
@@ -385,8 +380,8 @@ show let sift_contain_if
   }
 
 show let join_contain_if
-  : [@α: *, @: α order_total, a…: α list, r: α list, b: α,
-    former: (a… sorted) = yea, latter: (r sorted) = yea,
+  : [@: α order_total, a…: α list, r: α list, b: α, former: (a… sorted) = yea,
+    latter: (r sorted) = yea,
     ((a… join r) contain b) = ((a… contain b) if yea (r contain b))]
   ≔ match r {
     empty ^ match a… contain b {
@@ -424,19 +419,19 @@ let ⋎_if: [p: 𝟚, q: 𝟚, (p ⋎ q) = (p if yea q)] ≔ match p, q {
 }
 
 show let put_contain
-  : [@α: *, @: α order_total, a…: α list, a: α, b: α, held: (a… sorted) = yea,
+  : [@: α order_total, a…: α list, a: α, b: α, held: (a… sorted) = yea,
     ((a… put a) contain b) = ((a… contain b) ⋎ (b equal a))]
   ≔ (a… put_contain_if a b held) transit
     (((a… contain b) ⋎_if (b equal a)) symmetry)
 
 show let sift_contain
-  : [@α: *, @: α order_total, a…: α list, f: [α, 𝟚], a: α,
-    held: (a… sorted) = yea, ((a… sift f) contain a) = ((a… contain a) ⋏ (a f))]
+  : [@: α order_total, a…: α list, f: [α, 𝟚], a: α, held: (a… sorted) = yea,
+    ((a… sift f) contain a) = ((a… contain a) ⋏ (a f))]
   ≔ (a… sift_contain_if f a held) transit (((a… contain a) ⋏_if (a f)) symmetry)
 
 show let join_contain
-  : [@α: *, @: α order_total, a…: α list, r: α list, a: α,
-    former: (a… sorted) = yea, latter: (r sorted) = yea,
+  : [@: α order_total, a…: α list, r: α list, a: α, former: (a… sorted) = yea,
+    latter: (r sorted) = yea,
     ((a… join r) contain a) = ((a… contain a) ⋎ (r contain a))]
   ≔ (a… join_contain_if r a former latter) transit
     (((a… contain a) ⋎_if (r contain a)) symmetry)

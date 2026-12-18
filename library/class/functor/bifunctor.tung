@@ -18,7 +18,7 @@ show class bifunctor: [φ: [*, *, *], *] {
 
 ## a bifunctor on types is a bifunctor of the category of functions, so the
 ## category laws reach every bifunctor.
-bizen: [@φ: [*, *, *], @: φ bifunctor, → category_bifunctor~bifunctor → → φ] {
+bizen: [@: φ bifunctor, → category_bifunctor~bifunctor → → φ] {
   let bimap: [f₀:, f₁:, thing:] ≔ thing bimap f₀ f₁
 
   let bimap_identity: [@α₀: *, @α₁: *] ≔ {

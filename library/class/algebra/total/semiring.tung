@@ -20,7 +20,7 @@ show class semiring: [α: *, @: α monoid_+, @: α monoid_·, *] {
   let ·_zero: [a: α, (a · zero) = zero]
 }
 
-bizen: [@β: *, @: β semiring, @α: *, [α, β] semiring] {
+bizen: [@: β semiring, @α: *, [α, β] semiring] {
   let +: [f:, g:, a:] ≔ (a f) + (a g)
 
   let zero: [_:] ≔ zero

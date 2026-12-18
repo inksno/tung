@@ -38,24 +38,22 @@ bizen: [@ρ: *, (ρ →) applicative] {
 }
 
 show let lift₂
-  : [@φ: [*, *], @: φ applicative, @α₀: *, @α₁: *, @β: *, a₀: α₀ φ, a₁: α₁ φ,
+  : [@: φ applicative, @α₀: *, @α₁: *, @β: *, a₀: α₀ φ, a₁: α₁ φ,
     f: [α₀, α₁, β], β φ]
   ≔ >{apply, a₁, a₀, f pure}
 
 show let lift₃
-  : [@φ: [*, *], @: φ applicative, @α₀: *, @α₁: *, @α₂: *, @β: *, a₀: α₀ φ,
-    a₁: α₁ φ, a₂: α₂ φ, f: [α₀, α₁, α₂, β], β φ]
+  : [@: φ applicative, @α₀: *, @α₁: *, @α₂: *, @β: *, a₀: α₀ φ, a₁: α₁ φ,
+    a₂: α₂ φ, f: [α₀, α₁, α₂, β], β φ]
   ≔ >{apply, a₂, a₁, a₀, f pure}
 
 show let lift₄
-  : [@φ: [*, *], @: φ applicative, @α₀: *, @α₁: *, @α₂: *, @α₃: *, @β: *,
-    a₀: α₀ φ, a₁: α₁ φ, a₂: α₂ φ, a₃: α₃ φ, f: [α₀, α₁, α₂, α₃, β], β φ]
+  : [@: φ applicative, @α₀: *, @α₁: *, @α₂: *, @α₃: *, @β: *, a₀: α₀ φ,
+    a₁: α₁ φ, a₂: α₂ φ, a₃: α₃ φ, f: [α₀, α₁, α₂, α₃, β], β φ]
   ≔ >{apply, a₃, a₂, a₁, a₀, f pure}
 
-show let keep_first
-  : [@φ: [*, *], @: φ applicative, @α: *, @β: *, a: α φ, b: β φ, α φ]
+show let keep_first: [@: φ applicative, @α: *, @β: *, a: α φ, b: β φ, α φ]
   ≔ a lift₂ b constant
 
-show let keep_other
-  : [@φ: [*, *], @: φ applicative, @α: *, @β: *, a: α φ, b: β φ, β φ]
+show let keep_other: [@: φ applicative, @α: *, @β: *, a: α φ, b: β φ, β φ]
   ≔ a lift₂ b (constant flip)

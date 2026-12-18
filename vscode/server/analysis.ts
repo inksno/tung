@@ -46,6 +46,8 @@ type Definition = {
   callableConstructor: boolean;
   documentation: string | undefined;
   containerName: string | undefined;
+  // a requirement's argument that may bind an input; see `findDefinition`.
+  input?: boolean;
 };
 type Instance = { className: string; uri: string; range: Range };
 type DocumentModel = ReturnType<typeof analyzeDocument>;
@@ -69,7 +71,7 @@ const analyzeDocument = (
   const depths = tokenDepths(tokens);
   const pairs = bracketPairs(tokens);
   const regions = declarationRegions(tokens, depths, syntax);
-  const { roles, callableConstructors } = compilerRoles(
+  const { roles, callableConstructors, inputs } = compilerRoles(
     tokens,
     syntax.roles,
     regions,
@@ -93,6 +95,7 @@ const analyzeDocument = (
       { uri, text, tokens, depths, regions, roles, callableConstructors },
       syntax,
     ),
+    inputs: requirementInputs(uri, tokens, regions, inputs),
     occurrences: tokens.filter((token) => token.kind === "name"),
     folds: [...pairs.entries()]
       .map(([open, close]) => ({
@@ -116,13 +119,15 @@ const compilerRoles = (
   const byOffset = new Map(tokens.map((token) => [token.offset, token]));
   const roles = new Map<number, TokenRole>();
   const callableConstructors = new Set<string>();
+  const inputs = new Set<number>();
   for (const [start, , role, modifiers] of sourceRoles) {
     const token = byOffset.get(start);
     if (!token || token.kind !== "name") continue;
     const declared = modifiers.includes("declaration");
+    if (modifiers.includes("input")) inputs.add(token.index);
     let type = role;
     let roleModifiers = modifiers.filter(
-      (modifier) => modifier !== "constructor",
+      (modifier) => modifier !== "constructor" && modifier !== "input",
     );
     if (modifiers.includes("constructor")) {
       type = "enumMember";
@@ -151,8 +156,46 @@ const compilerRoles = (
     }
     roles.set(token.index, { type, modifiers: roleModifiers });
   }
-  return { roles, callableConstructors };
+  return { roles, callableConstructors, inputs };
 };
+// a requirement's bare-name argument, as `ο` in `@: ➝ category @ο`, bindeth
+// an input when nothing else bindeth its name, which only resolution can
+// tell. each is kept apart from the definitions and seen from itself to its
+// declaration's end.
+const requirementInputs = (
+  uri: string,
+  tokens: SourceToken[],
+  regions: Region[],
+  inputs: Set<number>,
+): Definition[] =>
+  [...inputs].flatMap((index) => {
+    const token = tokens[index];
+    if (!token || token.text.includes("~")) return [];
+    const region = smallestRegion(regions, token.offset);
+    const bareName = lastQualifiedSegment(token.text);
+    return [
+      {
+        primitive: false,
+        id: `${uri}:${token.offset}`,
+        uri,
+        name: token.text,
+        bareName,
+        role: "parameter",
+        token,
+        selectionRange: tokenRange(token),
+        scopeStart: token.offset,
+        scopeEnd: region?.endOffset ?? tokens.at(-1)?.endOffset ?? 0,
+        exported: false,
+        local: true,
+        topLevel: false,
+        detail: `parameter ${bareName}`,
+        callableConstructor: false,
+        documentation: undefined,
+        containerName: undefined,
+        input: true,
+      },
+    ];
+  });
 const collectInstances = (
   uri: string,
   tokens: SourceToken[],
@@ -354,29 +397,37 @@ const ownerName = (
   }
   return undefined;
 };
+// a written binder winneth; otherwise the first requirement input of the
+// name in scope bindeth it, which the caller setteth aside for a visible
+// global of the same name.
 const findDefinition = (
-  model: { definitions: Definition[] },
+  model: { definitions: Definition[]; inputs?: Definition[] },
   token: SourceToken | undefined,
   offset = token?.offset,
 ) => {
   if (!token || token.kind !== "name" || offset === undefined) return undefined;
   const name = lastQualifiedSegment(token.text);
-  return model.definitions
-    .filter(
-      (definition) =>
-        definition.bareName === name &&
-        definition.scopeStart <= offset &&
-        offset <= definition.scopeEnd,
-    )
-    .sort((a, b) => {
-      const aWidth = a.scopeEnd - a.scopeStart;
-      const bWidth = b.scopeEnd - b.scopeStart;
-      if (aWidth !== bWidth) return aWidth - bWidth;
-      return (
-        Math.abs(offset - a.token.offset) - Math.abs(offset - b.token.offset)
-      );
-    })
-    .at(0);
+  const seen = (definition: Definition) =>
+    definition.bareName === name &&
+    definition.scopeStart <= offset &&
+    offset <= definition.scopeEnd;
+  return (
+    model.definitions
+      .filter(seen)
+      .sort((a, b) => {
+        const aWidth = a.scopeEnd - a.scopeStart;
+        const bWidth = b.scopeEnd - b.scopeStart;
+        if (aWidth !== bWidth) return aWidth - bWidth;
+        return (
+          Math.abs(offset - a.token.offset) - Math.abs(offset - b.token.offset)
+        );
+      })
+      .at(0) ??
+    (model.inputs ?? [])
+      .filter(seen)
+      .sort((a, b) => a.token.offset - b.token.offset)
+      .at(0)
+  );
 };
 const tokenAtPosition = (
   model: { tokens: SourceToken[] },

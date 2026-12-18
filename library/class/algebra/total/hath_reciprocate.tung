@@ -7,9 +7,8 @@ show class hath_/: [α: *, *] {
 }
 
 ## `a /· b` reciprocateth `a`, then multiplieth by `b`.
-show let /·: [@α: *, @: α hath_·, @: α hath_/, a: α, b: α, α] ≔ (a /) · b
+show let /·: [@: α hath_·, @: α hath_/, a: α, b: α, α] ≔ (a /) · b
 
 ## `/·` unfoldeth to the reciprocal and `·`.
-show let /·_·
-  : [@α: *, @: α hath_·, @: α hath_/, a: α, b: α, (a /· b) = ((a /) · b)]
+show let /·_·: [@: α hath_·, @: α hath_/, a: α, b: α, (a /· b) = ((a /) · b)]
   ≔ reflect

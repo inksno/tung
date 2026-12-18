@@ -9,7 +9,7 @@ show class hath_to: [α: *, β: *, *] {
 }
 
 ## `a` as a value of the type named after `@`.
-show let to: [@β: *, @α: *, @: α hath_to β, a: α, β] ≔ a convert
+show let to: [@β: *, @: α hath_to β, a: α, β] ≔ a convert
 
 bizen: 𝟚 hath_to string {
   let convert ≔ {

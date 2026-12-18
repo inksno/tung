@@ -3,8 +3,9 @@ bring is.tung
 
 # a category's objects are values of a type `ο`, as types are for
 # functions, and `➝` giveth the arrows between two objects. `ο` is fixed by
-# `➝`'s type, so it is an implicit class parameter, and a signature bindeth it
-# as `@: ο: *`, which no call writeth: a written `@➝` still nameth the arrow.
+# `➝`'s type, so it is an implicit class parameter. a signature's
+# requirement `@: ➝ semigroupoid @ο` bindeth it as `@: ο: *`, which no call
+# writeth, and `➝` as a written input, so a written `@➝` nameth the arrow.
 show class semigroupoid: [@ο: *, ➝: [ο, ο, *], *] {
   let ▷: [@α: ο, @β: ο, @γ: ο, α ➝ β, β ➝ γ, α ➝ γ]
 
@@ -14,8 +15,7 @@ show class semigroupoid: [@ο: *, ➝: [ο, ο, *], *] {
 
 ## composition written from the other side: `g ◁ f` is `f ▷ g`.
 show let ◁
-  : [@: ο: *, @➝: [ο, ο, *], @: ➝ semigroupoid, @α: ο, @β: ο, @γ: ο, g: β ➝ γ,
-    f: α ➝ β, α ➝ γ]
+  : [@: ➝ semigroupoid @ο, @α: ο, @β: ο, @γ: ο, g: β ➝ γ, f: α ➝ β, α ➝ γ]
   ≔ f ▷ g
 
 bizen fallback: → semigroupoid {
