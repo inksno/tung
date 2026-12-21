@@ -183,7 +183,7 @@ data Declaration
         inductiveSignature :: Expression,
         inductiveConstructors :: [ConstructorDeclaration]
       }
-  | -- `class name:[parameters, @:parent, *] { let member:type; law:[...] }`.
+  | -- `class name:[parameters; @:parent; *] { let member:type; law:[...] }`.
     ClassDeclaration
       { classDeclarationName :: String,
         classDeclarationParameters :: [Parameter],
@@ -395,7 +395,7 @@ sketch :: Expression -> String
 sketch = \case
   Name name -> name
   Universe -> "*"
-  Product parameters result -> "[" ++ intercalate ", " (map parameter parameters ++ [sketch result]) ++ "]"
+  Product parameters result -> "[" ++ intercalate "; " (map parameter parameters ++ [sketch result]) ++ "]"
   Lambda binders body -> "{" ++ intercalate ", " (map binder binders) ++ " ^ " ++ sketch body ++ "}"
   Application function arguments -> "(" ++ unwords (sketch function : map argument arguments) ++ ")"
   Ascription expression annotation -> "(" ++ sketch expression ++ ": " ++ sketch annotation ++ ")"

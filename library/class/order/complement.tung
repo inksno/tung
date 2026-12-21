@@ -7,12 +7,12 @@ bring is.tung
 bring type/two.tung
 
 ## a bounded lattice with a chosen complement for every value.
-show class complement: [α: *, @: α lattice_bounded, *] {
-  let ∁: [α, α]
+show class complement: [α: *; @: α lattice_bounded; *] {
+  let ∁: [α; α]
 
-  let ⋏_∁: [a: α, (a ⋏ (a ∁)) = ⟂]
+  let ⋏_∁: [a: α; (a ⋏ (a ∁)) = ⟂]
 
-  let ⋎_∁: [a: α, (a ⋎ (a ∁)) = ⊤]
+  let ⋎_∁: [a: α; (a ⋎ (a ∁)) = ⊤]
 }
 
 bizen: 𝟚 complement {

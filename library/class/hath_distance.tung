@@ -12,17 +12,17 @@ bring type/two.tung
 ## and going through a third value is never shorter. `β` is any totally
 ## ordered additive monoid, so distances may be rationals or naturals; reals,
 ## whose order is not decidable, cannot measure here.
-show class hath_distance: [α: *, β: * out, @: β monoid_+, @: β order_total, *] {
-  let distance: [α, α, β]
+show class hath_distance: [α: *; β: * out; @: β monoid_+; @: β order_total; *] {
+  let distance: [α; α; β]
 
-  let distance_nonnegative: [a: α, b: α, (zero ≤ (a distance b)) = yea]
+  let distance_nonnegative: [a, b: α; (zero ≤ (a distance b)) = yea]
 
-  let distance_self: [a: α, (a distance a) = zero]
+  let distance_self: [a: α; (a distance a) = zero]
 
-  let distance_zero: [a: α, b: α, at_zero: (a distance b) = zero, a = b]
+  let distance_zero: [a, b: α; at_zero: (a distance b) = zero; a = b]
 
-  let distance_commute: [a: α, b: α, (a distance b) = (b distance a)]
+  let distance_commute: [a, b: α; (a distance b) = (b distance a)]
 
-  let distance_triangle: [a: α, b: α, c: α,
+  let distance_triangle: [a, b, c: α;
     ((a distance c) ≤ ((a distance b) + (b distance c))) = yea]
 }

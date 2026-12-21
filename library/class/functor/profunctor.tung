@@ -1,0 +1,45 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/bifunctor.tung category_bifunctor
+bring class/algebra/partial/category/dual.tung
+bring class/algebra/partial/semigroupoid.tung
+bring combinator.tung
+bring is.tung
+
+## a binary type maker that taketh arrows backwards in its first argument and
+## forwards in its second: a function into `α` before and a function out of
+## `β` after turn an `α ⇸ β` into a `γ ⇸ δ`.
+show class profunctor: [⇸: [*; *; *]; *] {
+  let dimap: [@α, @β, @γ, @δ: *; α ⇸ β; [γ; α]; [β; δ]; γ ⇸ δ]
+
+  let dimap_identity_identity: [@α, @β: *; thing: α ⇸ β;
+    (thing dimap (identity @→ @_ @α) (identity @→ @_ @β)) = thing]
+
+  let dimap_dimap: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; thing: α₀ ⇸ α₁;
+    f₀: [β₀; α₀]; f₁: [α₁; β₁]; g₀: [γ₀; β₀]; g₁: [β₁; γ₁];
+    ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▷ f₀) (f₁ ▷ g₁))]
+}
+
+## functions are a profunctor: the function before and the function after
+## compose around one. a function type is no application, so search cannot
+## find `⇸` from one: write `dimap @→`.
+bizen: → profunctor {
+  let dimap: [h, f, g, c:] ≔ (c f) h $ g
+
+  let dimap_identity_identity: [_:] ≔ reflect
+
+  let dimap_dimap: [_, _, _, _, _:] ≔ reflect
+}
+
+## a profunctor on types is a bifunctor from the dual of functions and
+## functions to functions, so the category laws reach every profunctor.
+bizen: [@: ⇸ profunctor; (→ dual) category_bifunctor~bifunctor → → ⇸] {
+  let bimap: [f₀, f₁, thing:] ≔ thing dimap (f₀ unwrap) f₁
+
+  let bimap_identity: [@α₀, @α₁: *] ≔ {
+    thing: α₀ ⇸ α₁ ^ thing dimap_identity_identity
+  } extend
+
+  let bimap_▷: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; f₀, f₁, g₀, g₁:] ≔ {
+    thing: α₀ ⇸ α₁ ^ (thing dimap_dimap (f₀ unwrap) f₁ (g₀ unwrap) g₁) symmetry
+  } extend
+}

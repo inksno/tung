@@ -1,0 +1,52 @@
+bring class/algebra/total/group_add.tung
+bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_negate.tung
+bring class/algebra/total/hath_zero.tung
+bring class/algebra/total/module.tung
+bring class/algebra/total/monoid_add.tung
+bring class/algebra/total/ring.tung
+bring class/hath_distance.tung
+bring class/hath_norm.tung
+bring class/order/hath_at_most.tung
+bring class/order/order_partial.tung
+bring class/order/order_total.tung
+bring is.tung
+bring type/two.tung
+
+## a normed module: a module `μ` over a totally ordered ring `ρ`, with a norm
+## `‖` into `ρ`. the norm is never below `zero`, is `zero` at `zero` and
+## nowhere else, is unchanged by negation, scaleth by the scalar's own norm,
+## and sendeth a sum to at most the sum of the norms.
+show class normed: [ρ: * out; μ: *; @: ρ ring; @: ρ order_total; @: ρ hath_‖ ρ;
+  @: μ group_+; @: ρ module μ; @: μ hath_‖ ρ; *] {
+    let ‖_nonnegative: [a: μ; (zero ≤ (a ‖)) = yea]
+
+    let zero_‖: ((zero @μ) ‖) = zero
+
+    let ‖_zero: [a: μ; at_zero: (a ‖) = zero; a = zero]
+
+    let -_‖: [a: μ; ((a -) ‖) = (a ‖)]
+
+    let ∘_‖: [r: ρ; a: μ; ((r ∘ a) ‖) = ((r ‖) · (a ‖))]
+
+    let +_‖: [a, b: μ; (((a + b) ‖) ≤ ((a ‖) + (b ‖))) = yea]
+  }
+
+## every normed module is a metric space under the norm of a difference.
+bizen: [@: ρ normed μ; μ hath_distance ρ] {
+  let distance: [a, b:] ≔ (a -+ b) ‖
+
+  let distance_nonnegative: [a, b:] ≔ (a -+ b) ‖_nonnegative
+
+  let distance_self: [a:] ≔ ((_ ‖) leibnitz (a -+_cancel)) transit zero_‖
+
+  let distance_zero: [a, b, at_zero:] ≔ a -+_zero b ((a -+ b) ‖_zero at_zero)
+
+  let distance_commute: [a, b:]
+    ≔ (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_negate b))
+
+  let distance_triangle: [a, b, c:]
+    ≔ ({d ^ (d ‖) ≤ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
+      ((a -+_transit b c) symmetry)) transit ((a -+ b) +_‖ (b -+ c))
+}

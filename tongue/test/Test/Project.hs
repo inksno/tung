@@ -161,10 +161,10 @@ universeRecord = withDirectory \root -> do
   outcomes <-
     traverse
       record
-      [ "show let wrap: [α: *, *] ≔ α let hidden: [α: *, *] ≔ α",
-        "show let wrap: [α: *, *] ≔ [α, α] let hidden: [α: *, *] ≔ *",
-        "show let wrap: [α: *, *] ≔ *",
-        "show let wrap: [α: *, *] ≔ *"
+      [ "show let wrap: [α: *; *] ≔ α let hidden: [α: *; *] ≔ α",
+        "show let wrap: [α: *; *] ≔ [α; α] let hidden: [α: *; *] ≔ *",
+        "show let wrap: [α: *; *] ≔ *",
+        "show let wrap: [α: *; *] ≔ *"
       ]
   expectEq "changed universe constraints of shown names" [[], [], [("a.tung", "wrap")], []] outcomes
 
@@ -207,15 +207,15 @@ interfaceRoundTrip = withDirectory \root -> do
         ( "b.tung",
           """
           show type two:* { one:two, other:two }
-          show class keeps:[α:*, *] { let keep:[α, α] }
+          show class keeps:[α:*; *] { let keep:[α; α] }
           bizen:two keeps { let keep:[x:] ≔ x }
           let secret:two ≔ one
           show let value:two ≔ secret keep
           show let number ≔ +7
-          type box:[α:*, *] { pack:[α, α box] }
-          type rose:* { leaf:rose, node:[rose box, rose] }
+          type box:[α:*; *] { pack:[α; α box] }
+          type rose:* { leaf:rose, node:[rose box; rose] }
           show let rose_sample:rose ≔ (leaf pack @rose) node
-          show let depth:[rose, ℕ] ≔
+          show let depth:[rose; ℕ] ≔
             {_:rose ^ ℕ} unbuild rose {_:rose box ^ ℕ}
               0 {child:rose box ^ {below:ℕ ^ below next}}
               {child:rose ^ {below:ℕ ^ below}}
@@ -272,10 +272,10 @@ interfaceProofAudit = withDirectory \root -> do
             ++ """
                show axiom visible:ℕ
                axiom hidden:ℕ
-               let ignore:[ℕ,*] ≔ {_ ^ ℕ}
+               let ignore:[ℕ;*] ≔ {_ ^ ℕ}
                let annotation:* ≔ hidden ignore
                show let secret:annotation ≔ 0
-               let add:[ℕ,ℕ,ℕ] ≔ 'add_natural' foreign
+               let add:[ℕ;ℕ;ℕ] ≔ 'add_natural' foreign
                show let computed:(0 add 0) = 0 ≔ reflect
                """
         )

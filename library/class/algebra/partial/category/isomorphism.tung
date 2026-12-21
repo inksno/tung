@@ -5,45 +5,45 @@ bring is.tung
 
 ## an isomorphism between `α` and `β` in the category `➝`: a morphism `forth`
 ## and a morphism `back` that undo each other on both sides.
-show type ≅: [@category: ➝ category @ο, α: ο, β: ο, *] {
-  isomorphism_of: [forth: α ➝ β, back: β ➝ α,
-    forth_back: (forth ▷ back) = (identity @➝ @_ @α),
-    back_forth: (back ▷ forth) = (identity @➝ @_ @β), α ≅ β @➝]
+show type ≅: [@: ➝ category @ο; α, β: ο; *] {
+  isomorphism_of: [forth: α ➝ β; back: β ➝ α;
+    forth_back: (forth ▷ back) = (identity @➝ @_ @α);
+    back_forth: (back ▷ forth) = (identity @➝ @_ @β); α ≅ β @➝]
 }
 
 ## the morphism an isomorphism taketh from `α` to `β`.
-show let forth: [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @➝, α ➝ β] ≔ match i {
+show let forth: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; α ➝ β] ≔ match i {
   f isomorphism_of _ _ _ ^ f
 }
 
 ## the morphism an isomorphism taketh from `β` back to `α`.
-show let back: [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @➝, β ➝ α] ≔ match i {
+show let back: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; β ➝ α] ≔ match i {
   _ isomorphism_of g _ _ ^ g
 }
 
 ## going forth and then back is `identity`.
 show let forth_back
-  : [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @➝,
+  : [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝;
     ((i forth) ▷ (i back)) = (identity @➝ @_ @α)]
   ≔ match i { _ isomorphism_of _ p _ ^ p }
 
 ## going back and then forth is `identity`.
 show let back_forth
-  : [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @➝,
+  : [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝;
     ((i back) ▷ (i forth)) = (identity @➝ @_ @β)]
   ≔ match i { _ isomorphism_of _ _ p ^ p }
 
 ## every object is isomorphic to itself by `identity`.
-show let ≅_reflect: [@: ➝ category @ο, @α: ο, α ≅ α @➝]
+show let ≅_reflect: [@: ➝ category @ο; @α: ο; α ≅ α @➝]
   ≔ identity isomorphism_of identity (identity identity_▷) (identity identity_▷)
 
 ## an isomorphism turned around is an isomorphism.
-show let ≅_symmetry: [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @➝, β ≅ α @➝]
+show let ≅_symmetry: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; β ≅ α @➝]
   ≔ match i { f isomorphism_of g f_g g_f ^ g isomorphism_of f g_f f_g }
 
 ## two isomorphisms in a row compose to an isomorphism.
 show let ≅_transit
-  : [@: ➝ category @ο, @α: ο, @β: ο, @γ: ο, i: α ≅ β @➝, j: β ≅ γ @➝, α ≅ γ @➝]
+  : [@: ➝ category @ο; @α, @β, @γ: ο; i: α ≅ β @➝; j: β ≅ γ @➝; α ≅ γ @➝]
   ≔ match i, j {
     f isomorphism_of g f_g g_f, h isomorphism_of k h_k k_h ^
       (f ▷ h) isomorphism_of (k ▷ g) >{transit,
@@ -63,17 +63,17 @@ show let ≅_transit
 
 ## a functor taketh an isomorphism to an isomorphism.
 show let ≅_map
-  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @: ➝₀ ⇒ ➝₁ φ, @α: ο₀,
-    @β: ο₀, i: α ≅ β @➝₀, (α φ) ≅ (β φ) @➝₁]
+  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ;
+    @α, @β: ο₀; i: α ≅ β @➝₀; (α φ) ≅ (β φ) @➝₁]
   ≔ match i {
     f isomorphism_of g f_g g_f ^
       (f (map @➝₀ @➝₁ @φ)) isomorphism_of (g (map @➝₀ @➝₁ @φ)) >{transit,
-        (f (map_▷ @➝₀ @➝₁ @φ) g) symmetry,
+        (f (▷_map @➝₀ @➝₁ @φ) g) symmetry,
         (map @➝₀ @➝₁ @φ) leibnitz f_g,
-        map_identity @➝₀ @➝₁ @φ
+        identity_map @➝₀ @➝₁ @φ
       } >{transit,
-        (g (map_▷ @➝₀ @➝₁ @φ) f) symmetry,
+        (g (▷_map @➝₀ @➝₁ @φ) f) symmetry,
         (map @➝₀ @➝₁ @φ) leibnitz g_f,
-        map_identity @➝₀ @➝₁ @φ
+        identity_map @➝₀ @➝₁ @φ
       }
   }

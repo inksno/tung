@@ -19,11 +19,13 @@ where
 import Control.Applicative ((<|>))
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.Bifunctor (second)
+import Data.Foldable (foldrM)
 import Data.Functor ((<&>))
 import Data.List (elemIndex, nub)
 import Data.Maybe (catMaybes, fromMaybe, isJust)
 import Tung.Core.Check qualified as K
 import Tung.Core.Host (effectInputs)
+import Tung.Core.Host qualified as H
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
@@ -174,7 +176,7 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
             enter current hypotheses = current {scopeRecursions = recursion {recursionHypotheses = hypotheses} : scopeRecursions current}
         (split, used) <- splitColumn checker scope columns keptRows clauseResult structuralColumn (Just (motive, memo, enter))
         requireUsed clauseWrittenRows used
-        let result = if deep then Project split "now" else split
+        let result = if deep then Field 1 split else split
             applied = applyArguments result [(plicity, localTerm scope level) | (level, plicity) <- quantified]
         appliedType <- inferCore scope applied
         E.unify (scopeContext scope) appliedType clauseResult
@@ -186,12 +188,12 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
       ordered = filter (`elem` demanded) positions ++ filter (`notElem` demanded) positions
   select Nothing [(position, deep) | deep <- [False, True], position <- ordered]
 
--- `[indices, x: T indices, r{below: Below indices x, now: P indices x}]`.
--- `Below` eliminateth into types: each
--- constructor's record holdeth, per recursive field, that field's own record.
--- joint targets retain records through nested containers, but only the chosen
--- root hath a result; the other targets' `now` is empty. function fields
--- retain their checked input telescope before each child's record.
+-- `[indices; x: T indices; #pair (Below indices x) (P indices x)]`.
+-- `Below` eliminateth into types: each constructor's tuple holdeth, per
+-- recursive field, that field's own tuple. joint targets retain tuples through
+-- nested containers, but only the chosen root hath a result; the other targets'
+-- `now` is `#unit`. function fields retain their checked input telescope before
+-- each child's tuple.
 memoisedMotive :: K.Environment -> Scope -> N.Value -> Term -> Elaboration (Term, Memo)
 memoisedMotive environment scope structuralType resultMotive = do
   Split {..} <- columnFamily environment structuralType
@@ -209,7 +211,7 @@ memoisedMotive environment scope structuralType resultMotive = do
   (applied, _) <-
     foldM
       ( \partial (_, fields) ->
-          fmap fst . applyMethod scope partial $ \methodType -> (,()) <$> belowMethod root (inductiveIndexPlicities splitInfo) result scope methodType fields []
+          fmap fst . applyMethod scope partial $ \methodType -> (,()) <$> belowMethod belowLevel root (inductiveIndexPlicities splitInfo) result scope methodType fields []
       )
       (prefix, prefixType)
       (concatMap (inductiveConstructorInfo . snd) targets)
@@ -219,8 +221,8 @@ memoisedMotive environment scope structuralType resultMotive = do
       let shift = depth current - depth scope
           prefix = [(plicity, shiftTerm shift argument) | (plicity, argument) <- arguments]
           below = applyArguments (Global (inductionSymbol target) levels) (prefix ++ inputs)
-          now = if target == root then applyArguments (shiftTerm shift resultMotive) inputs else Core.RecordType []
-      pure (Core.RecordType [("below", below), ("now", now)])
+          now = if target == root then applyArguments (shiftTerm shift resultMotive) inputs else Global H.unitSymbol [LZero]
+      pairType current below now
     _ <- inferCore scope motive
     value <- eval scope motive
     pure (target, motive, (plicities, value))
@@ -246,19 +248,18 @@ memoisedMotive environment scope structuralType resultMotive = do
           next <- eval scope motive >>= E.instantiate codomain
           pure ((Apply Explicit term motive, next), domains ++ [(target, inductiveIndexPlicities info, motiveType)])
         _ -> E.failure "invalid inductive motive type"
-    -- bind the fields and their type-valued hypotheses, then build the record.
-    belowMethod root plicities result current _ [] children = do
-      entries <- forM (zip [0 :: Int ..] (reverse children)) \(index, (target, field, hypothesis)) -> do
+    -- bind the fields and their type-valued hypotheses, then build the tuple.
+    belowMethod baseLevel root plicities result current _ [] children = do
+      entries <- forM (reverse children) \(target, field, hypothesis) -> do
         let fieldTerm = localTerm current field
             hypothesisTerm = localTerm current hypothesis
         fieldType <- inferCore current fieldTerm
-        record <- childRecord root plicities result target current fieldType fieldTerm hypothesisTerm
-        pure (childName index, record)
-      pure (Core.RecordType entries)
-    belowMethod root plicities result current ty (field@(_, _, target) : rest) children = do
+        childRecord root plicities result target current fieldType fieldTerm hypothesisTerm
+      foldrM (pairType current) (Global H.unitSymbol [baseLevel]) entries
+    belowMethod baseLevel root plicities result current ty (field@(_, _, target) : rest) children = do
       (fieldLevel, hypothesis, inner, next, wrap) <- methodField current ty field
-      wrap <$> belowMethod root plicities result inner next rest ([(family, fieldLevel, level) | Just family <- [target], Just level <- [hypothesis]] ++ children)
-    -- a function child's record taketh the field's own dependent arguments.
+      wrap <$> belowMethod baseLevel root plicities result inner next rest ([(family, fieldLevel, level) | Just family <- [target], Just level <- [hypothesis]] ++ children)
+    -- a function child's tuple taketh the field's own dependent arguments.
     -- its type-valued hypothesis and result motive see the same applications.
     childRecord root plicities result target current ty field hypothesis =
       E.force ty >>= \case
@@ -271,8 +272,8 @@ memoisedMotive environment scope structuralType resultMotive = do
           now <-
             if target == root
               then eval current field >>= applyIndexedMotive current plicities result >>= quote current
-              else pure (Core.RecordType [])
-          pure (Core.RecordType [("below", hypothesis), ("now", now)])
+              else pure (Global H.unitSymbol [LZero])
+          pairType current hypothesis now
 
 -- `children f arguments` becometh the hypothesis applied to quantified inputs.
 recursiveCall :: ExpressionChecker -> Scope -> Recursion -> [Argument] -> Elaboration (Term, N.Value)
@@ -298,9 +299,8 @@ recursiveCall checker scope Recursion {..} arguments = do
         Just (target, record) | target == memoRoot memo -> do
           checkIndices value
           recordType <- inferCore scope record
-          E.force recordType >>= \case
-            N.VRecordType [("below", _), ("now", now)] -> applyTerm checker scope (Project record "now") now rest []
-            _ -> E.failure "invalid memoised motive"
+          now <- memoNow recordType
+          applyTerm checker scope (Field 1 record) now rest []
         _ -> refuse "a recursive call must pass a descendant of the matched input"
     _ -> directCall rest structural
   where

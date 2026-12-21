@@ -1,6 +1,6 @@
 bring type/two.tung
 
-show class hath_one: [α: *, *] {
+show class hath_one: [α: *; *] {
   let one: α
 }
 

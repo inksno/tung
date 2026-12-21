@@ -33,7 +33,7 @@ yieldTests =
       transferred <- traverse (\owner -> runYield host owner borrowed) [first, second]
       expectEq
         "yield validateth its judgement in the supplied environment before erasure"
-        [Right "+7", Left "cannot unify ℤ with *", Right "+7", Left "cannot unify string with ℤ"]
+        [Right "+7", Left "cannot unify normal forms", Right "+7", Left "cannot unify normal forms"]
         (map (fmap renderRuntime) (actual ++ transferred))
   ]
 
@@ -48,12 +48,12 @@ tests library example =
     expectEq "building an effect performeth nothing; only main is executed" (Right (Right 0, "")) $
       run (prelude ++ "let unused:𝟙 effect ≔ 'never' write let main:𝟙 effect ≔ only effect_pure ") [],
     expectEq "a bind continuation is inspected after the preceding host action" (Right (Left "reached sorry", "before")) $
-      run (prelude ++ "let main:𝟙 effect ≔ ('before' write) effect_bind (sorry:[𝟙, 𝟙 effect]) ") [],
+      run (prelude ++ "let main:𝟙 effect ≔ ('before' write) effect_bind (sorry:[𝟙; 𝟙 effect]) ") [],
     expectEq "a performed effect computeth every result field before its continuation" (Right (Left "reached sorry", "")) $
       run
         ( prelude
             ++ """
-               type box: * { box_of: [nested: ℤ optional, box] }
+               type box: * { box_of: [nested: ℤ optional; box] }
                let main:𝟙 effect ≔
                  ((((sorry:ℤ) some) box_of) effect_pure) effect_bind {_ ^ 'never' write}
 
@@ -66,8 +66,8 @@ tests library example =
       run
         ( prelude
             ++ """
-               let plus:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign
-               fast count:[whole: ℤ, 𝟙 effect] ≔ read effect_bind {
+               let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
+               fast count:[whole: ℤ; 𝟙 effect] ≔ read effect_bind {
                  none ^ (whole integer_to_string) write,
                  _ some ^ (whole plus +1) count
                }
@@ -82,7 +82,7 @@ tests library example =
       run
         ( prelude
             ++ """
-               fast twice:[@α: *, n: 𝟙 optional, step: α effect, α effect] ≔ match n {
+               fast twice:[@α: *; n: 𝟙 optional; step: α effect; α effect] ≔ match n {
                  none ^ step,
                  _ some ^ step effect_bind {_ ^ none twice step}
                }
@@ -99,7 +99,7 @@ tests library example =
     rejectContaining "a fast type endeth in an effect, so it cannot inhabit an empty type" "must end in an effect" $
       compile (prelude ++ "type none_at_all:* {} fast absurd:none_at_all ≔ absurd "),
     rejectContaining "a fast function's result is an effect" "must end in an effect" $
-      compile (prelude ++ "fast forever:[𝟙, 𝟙] ≔ {x ^ x forever} "),
+      compile (prelude ++ "fast forever:[𝟙; 𝟙] ≔ {x ^ x forever} "),
     rejectContaining "a looping effect let is pointed to fast" "'echo' needs a structurally decreasing input; an effect that loopeth without bound is a fast declaration" $
       compile (prelude ++ "let echo:𝟙 effect ≔ read effect_bind {none ^ only effect_pure, _ some ^ echo} "),
     rejectContaining "a fast declaration nameth itself" "one that doth not is a let" $
@@ -107,18 +107,18 @@ tests library example =
     rejectContaining "a fast declaration requireth an annotation" "requireth a type annotation" $
       parseSource "fast echo ≔ echo ",
     rejectContaining "a fast declaration cannot bind a host key" "a foreign binding is a let, not fast" $
-      parseSource "fast write:[string, 𝟙 effect] ≔ 'write' foreign ",
+      parseSource "fast write:[string; 𝟙 effect] ≔ 'write' foreign ",
     rejectContaining "fast declarations cannot enter a let block" "must be top-level" $
       parseSource "let value ≔ (fast again:𝟙 effect ≔ again yield *) ",
     rejectContaining "a bizen member is not fast" "a bizen member is a let, not fast" $
-      compile (prelude ++ "class looping:[α:*, *] { let go:α } bizen:𝟙 effect looping { fast go:𝟙 effect ≔ go } "),
+      compile (prelude ++ "class looping:[α:*; *] { let go:α } bizen:𝟙 effect looping { fast go:𝟙 effect ≔ go } "),
     expectEq "binding a pure effect doth not reduce during checking" (Right False) $ do
       program <- compile prelude
       left <- normaliseSourceExpression program "(only effect_pure) effect_bind {x ^ x effect_pure}"
       right <- normaliseSourceExpression program "only effect_pure"
       pure (eraseLevels left == eraseLevels right),
     expectEq "same string literals convert and different ones do not" (Right [True, False]) $ do
-      program <- compile (prelude ++ "type same:[@α:*, x:α, [α, *]] { refl:(x same @α x) } ")
+      program <- compile (prelude ++ "type same:[@α:*; x:α; [α; *]] { refl:(x same @α x) } ")
       pure [either (const False) (const True) (inferSourceExpression program source) | source <- ["(refl : 'a' same 'a')", "(refl : 'a' same 'b')"]],
     expectEq "a string literal hath the primitive string type" (Right True) $ do
       program <- compile prelude
@@ -128,39 +128,39 @@ tests library example =
     rejectContaining "an unknown host key is rejected" "unknown host key 'launch'" $
       compile "let launch:* ≔ 'launch' foreign ",
     rejectContaining "a host type must match its catalogue signature" "requireth a different type" $
-      compile "let pure:[@α:*, α, α] ≔ 'effect_pure' foreign ",
+      compile "let pure:[@α:*; α; α] ≔ 'effect_pure' foreign ",
     rejectContaining "an effect operation cannot use a different effect type" "requireth a different type" $
-      compile "type _box:[α:*, *] { box:[α, α _box] } let pure:[@α:*, α, α _box] ≔ 'effect_pure' foreign ",
+      compile "type _box:[α:*; *] { box:[α; α _box] } let pure:[@α:*; α; α _box] ≔ 'effect_pure' foreign ",
     rejectContaining "host data is identified by its declaration" "requireth a different type" $
-      compile "type 𝟙:* { only:𝟙 } let write:[string, 𝟙 effect] ≔ 'write' foreign ",
+      compile "type 𝟙:* { only:𝟙 } let write:[string; 𝟙 effect] ≔ 'write' foreign ",
     rejectContaining "one host key cannot be bound twice" "already bound" $
-      compile (prelude ++ "let other:[string, 𝟙 effect] ≔ 'write' foreign "),
+      compile (prelude ++ "let other:[string; 𝟙 effect] ≔ 'write' foreign "),
     -- a model is the binding's body: checked against its annotation, with
     -- calls of its own name as structural recursion, for a pure operation.
     rejectContaining "a model is checked against the binding's type" "cannot unify" $
-      compile "let plus:[ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {a, b ^ +1} ",
+      compile "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, b ^ +1} ",
     -- the model shareth the binding's checked type, so its universe
     -- parameters agree with the family the annotation nameth.
     accepts "a model's annotation may name a universe-polymorphic family" $
-      compileWith library "type/natural.tung" (prelude ++ "bring type/and.tung let divide:[ℕ, ℕ, ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
+      compileWith library "type/natural.tung" (prelude ++ "bring type/and.tung let divide:[ℕ; ℕ; ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
     -- only the library file whose model is tested may give one, so a wrong
     -- model elsewhere cannot make a proof contradict a computation.
     rejectContaining "a model belongeth to its catalogued library file" "belongeth to type/natural.tung" $
-      compile (prelude ++ "let plus:[ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
+      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
     accepts "a catalogued file checked by its full path may give its model" $
-      compileWith library "/checked/library/type/natural.tung" (prelude ++ "let plus:[ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
+      compileWith library "/checked/library/type/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
-      compile "let wrap:[@α:*, a: α, α effect] ≔ 'effect_pure' foreign sorry ",
+      compile "let wrap:[@α:*; a: α; α effect] ≔ 'effect_pure' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
-      parseSource "let plus:[m: ℕ, n: ℕ, ℕ] ≔ 'add_natural' foreign ",
+      parseSource "let plus:[m: ℕ; n: ℕ; ℕ] ≔ 'add_natural' foreign ",
     rejectContaining "a foreign binding requireth an annotation" "requireth a type annotation" $
       parseSource "let effect ≔ 'effect' foreign ",
     rejectContaining "foreign cannot appear inside an expression" "only an annotated top-level let" $
       parseSource "let value:* ≔ ('effect' foreign) ",
     rejectContaining "foreign bindings cannot enter a let block" "must be top-level" $
-      parseSource "let value ≔ (let write:[string, 𝟙 effect] ≔ 'write' foreign yield *) ",
+      parseSource "let value ≔ (let write:[string; 𝟙 effect] ≔ 'write' foreign yield *) ",
     rejectContaining "a family cannot hide negative recursion inside an effect" "direct saturated family application" $
-      compile (prelude ++ "type bad:* { make:[[bad, 𝟙] effect, bad] } "),
+      compile (prelude ++ "type bad:* { make:[[bad; 𝟙] effect; bad] } "),
     rejectContaining "main requireth a unit effect type" "main requireth a unit effect type" $
       run (prelude ++ "let main:(string optional) effect ≔ read ") [],
     rejectContaining "a runnable program requireth main" "requireth a top-level main" $
@@ -181,8 +181,8 @@ hostSchemaTests =
     rejectContaining "a data family cannot counterfeit an opaque task handle" "requireth a different type" $
       compileProject
         (SourceModule "host_schema.tung")
-        "bring type/task.tung let fork:[@α:*, α effect, (α task) effect] ≔ 'fork' foreign"
-        (Map.singleton "type/task.tung" "show type task:[α:*, *] { done:[α, α task] }"),
+        "bring type/task.tung let fork:[@α:*; α effect; (α task) effect] ≔ 'fork' foreign"
+        (Map.singleton "type/task.tung" "show type task:[α:*; *] { done:[α; α task] }"),
     malformed
       "a canonical optional requireth its named constructors"
       """
@@ -190,12 +190,12 @@ hostSchemaTests =
       let read:(string optional) effect ≔ 'read' foreign
 
       """
-      [("type/optional.tung", "show type optional:[α:*, *] { absent:α optional, present:[α, α optional] } ")],
+      [("type/optional.tung", "show type optional:[α:*; *] { absent:α optional, present:[α; α optional] } ")],
     malformed
       "a canonical list requireth its element field type"
       """
       bring type/list.tung
-      let to_string:[unicode list, string] ≔ 'list_to_string' foreign
+      let to_string:[unicode list; string] ≔ 'list_to_string' foreign
 
       """
       [("type/list.tung", wrongList)],
@@ -204,20 +204,20 @@ hostSchemaTests =
       """
       bring web/request.tung
       bring web/response.tung
-      let serve:[ℕ, [_request, _response effect], string effect] ≔ 'serve' foreign
+      let serve:[ℕ; [_request; _response effect]; string effect] ≔ 'serve' foreign
 
       """
       [ ( "web/request.tung",
           """
           bring type/table.tung
-          show type _request:* { request:[string, string, string table string, string, _request] }
+          show type _request:* { request:[string; string; string table string; string; _request] }
 
           """
         ),
         ( "web/response.tung",
           """
           bring type/table.tung
-          show type _response:* { response:[ℕ, string table string, string, _response] }
+          show type _response:* { response:[ℕ; string table string; string; _response] }
 
           """
         ),
@@ -225,11 +225,11 @@ hostSchemaTests =
           """
           bring type/list.tung
           bring type/and.tung
-          show type table:[α:*, β:*, *] { from_list:[(α ∧ β) list, α table β] }
+          show type table:[α:*; β:*; *] { from_list:[(α ∧ β) list; α table β] }
 
           """
         ),
-        ("type/and.tung", "show type ∧:[α:*, β:*, *] { ⸴:[α, β, α ∧ β] } "),
+        ("type/and.tung", "show type ∧:[α:*; β:*; *] { ⸴:[α; β; α ∧ β] } "),
         ("type/list.tung", wrongList)
       ],
     normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "type/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
@@ -238,10 +238,10 @@ hostSchemaTests =
     truthBinding =
       """
       bring type/two.tung
-      let same:[ℤ, ℤ, 𝟚] ≔ 'equal_integer' foreign
+      let same:[ℤ; ℤ; 𝟚] ≔ 'equal_integer' foreign
 
       """
-    wrongList = "show type list:[α:*, *] { empty:α list, ‥:[ℤ, α list, α list] } "
+    wrongList = "show type list:[α:*; *] { empty:α list, ‥:[ℤ; α list; α list] } "
     malformed label source modules = rejectContaining label "requireth its catalogued constructors" (compileProject (SourceModule "host_schema.tung") source (Map.fromList modules))
 
 -- main is the example's final declaration.

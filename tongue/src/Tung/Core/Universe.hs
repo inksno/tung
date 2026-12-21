@@ -1,30 +1,29 @@
 -- | natural-number universes with successor, maximum, and exact constraints.
 module Tung.Core.Universe
-  ( normaliseLevel,
+  ( Atom (..),
+    normaliseLevel,
+    levelAtoms,
+    levelValue,
     satisfiable,
     satisfy,
-    Universes,
+    Universes (..),
     universes,
-    universeConstraints,
+    universeAssignment,
     hasConstraint,
     constrain,
-    conflict,
     trivial,
     entails,
     entailsAll,
     instantiateConstraint,
     leastHoles,
-    leastParameters,
-    parameterLevel,
   )
 where
 
-import Control.Applicative ((<|>))
 import Data.Foldable (asum, traverse_)
 import Data.Graph (flattenSCC, stronglyConnComp)
 import Data.List qualified as List
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust, isNothing, listToMaybe, mapMaybe)
+import Data.Maybe (isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Syntax (Constraint (..), Level (..), constraintLevels, instantiateLevel, traverseConstraint, validLevel)
 
@@ -130,63 +129,12 @@ constrain constraint current@Universes {..}
         ([Edge atom Zero 0 | atom <- Set.toList (Set.difference atoms universeAtoms), atom /= Zero] ++ concat [clause | clause@[_] <- clauses])
         (List.sortOn length [clause | clause <- Set.toList allClauses, length clause /= 1])
 
--- each of `count` universe parameters at the least natural number the
--- constraints allow, for display. every parameter starteth at zero and a
--- violated constraint raiseth the first parameter of its larger side just
--- enough; a constraint whose larger side is a maximum may thus raise a
--- parameter that another choice would have left lower. if raising doth not
--- settle, the solver's own satisfying assignment is shown instead.
-leastParameters :: Int -> [Constraint] -> [Integer]
-leastParameters count constraints = settle (1000 :: Int) (Map.fromList [(index, 0) | index <- [0 .. count - 1]])
-  where
-    settle fuel values = case mapMaybe (raise values) constraints of
-      [] -> Map.elems values
-      (index, value) : _
-        | fuel > 0 -> settle (fuel - 1) (Map.insert index value values)
-        | otherwise -> witnessed
-    witnessed = case satisfy constraints >>= universeWitness of
-      Just (assignment, _) ->
-        let base = Map.findWithDefault 0 Zero assignment
-         in [Map.findWithDefault base (Parameter index) assignment - base | index <- [0 .. count - 1]]
-      Nothing -> replicate count 0
-    raise values = \case
-      LevelBelow left right -> lift values left right
-      LevelEqual left right -> lift values left right <|> lift values right left
-    lift values smaller larger
-      | needed <= value larger = Nothing
-      | otherwise = listToMaybe [(index, needed - offset) | (Parameter index, offset) <- Map.toList (levelAtoms larger)]
-      where
-        value = levelValue \case
-          Parameter index -> Map.findWithDefault 0 index values
-          _ -> 0
-        needed = value smaller
-
--- a level's number with each parameter at its value in the list, and every
--- other atom at zero.
-parameterLevel :: [Integer] -> Level -> Integer
-parameterLevel values = levelValue \case
-  Parameter index | (value : _) <- drop index values -> value
-  _ -> 0
+universeAssignment :: Universes -> Maybe (Map.Map Atom Integer)
+universeAssignment = fmap fst . universeWitness
 
 -- a level's number with each atom at the value that the function giveth.
 levelValue :: (Atom -> Integer) -> Level -> Integer
 levelValue atomValue level = maximum [atomValue atom + offset | (atom, offset) <- Map.toList (levelAtoms level)]
-
--- the held constraints that no assignment meeteth together with a new one,
--- least in that removing any one leaveth the rest and the new one
--- satisfiable. junker's quickxplain halveth the candidates, so it searcheth
--- a number of times about the result's size times the logarithm of all.
-conflict :: Constraint -> Universes -> [Constraint]
-conflict constraint Universes {universeConstraints} = explain [constraint] True (reverse universeConstraints)
-  where
-    explain background added candidates
-      | added && not (satisfiable background) = []
-      | null candidates = []
-      | [_] <- candidates = candidates
-      | otherwise =
-          let (front, back) = splitAt (length candidates `div` 2) candidates
-              kept = explain (background ++ front) (not (null front)) back
-           in explain (background ++ kept) (not (null kept)) front ++ kept
 
 -- an atom the assignment doth not mention taketh the value of zero, which keepeth
 -- every other constraint satisfied.

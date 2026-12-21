@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveTraversable #-}
 {-# LANGUAGE PatternSynonyms #-}
 
 -- | explicit dependent terms. local variables use de bruijn indices; universe
@@ -16,6 +17,8 @@ module Tung.Core.Syntax
     Plicity (Explicit, Implicit, Searched),
     writable,
     Term (..),
+    GlueCase (..),
+    traverseGlueCase,
     HostLiteral (..),
     Definition (..),
     DefinitionBody (..),
@@ -57,7 +60,6 @@ module Tung.Core.Syntax
     termTelescope,
     termSpine,
     applyArguments,
-    glueTypeCases,
     shiftTerm,
     substituteTerm,
   )
@@ -132,11 +134,6 @@ data Term
   | -- a literal nameth the host value type it inhabiteth. host value types
     -- have no universe parameters.
     Literal SymbolId HostLiteral
-  | -- closed records. field names are distinct and sorted, so field order
-    -- in source never affecteth identity.
-    RecordType [(String, Term)]
-  | Record [(String, Term)]
-  | Project Term String
   | -- the field at an index of a value of a one-constructor family without
     -- indices, counting implicit fields, as lean's primitive projections.
     Field Int Term
@@ -169,18 +166,27 @@ data Term
     -- side scoped over the composition's interval variable; then the base,
     -- which each side at the first point equaleth on its face.
     Compose Term Term Term [([(Term, Term)], Term)] Term
-  | -- a glue type: the base type, then cases of a face, a type, and an
-    -- equivalence from that type to the base. on a case's face it is that
-    -- case's type.
-    Glue Term [([(Term, Term)], Term, Term)]
+  | -- a glue type: the base type, then its cases. on a case's face it is
+    -- that case's type.
+    Glue Term [GlueCase [(Term, Term)] Term]
   | -- a value of a glue type, written as the glue type's base and cases,
     -- each case with its value on its face, then the base value, which
     -- each case's equivalence taketh its value to.
-    GlueIn Term [([(Term, Term)], Term, Term, Term)] Term
+    GlueIn Term [(GlueCase [(Term, Term)] Term, Term)] Term
   | -- a value of a glue type, written as the glue type's base and cases,
     -- taken to the base.
-    Unglue Term [([(Term, Term)], Term, Term)] Term
+    Unglue Term [GlueCase [(Term, Term)] Term] Term
   deriving stock (Eq, Ord, Show)
+
+-- a case of a glue type: under its face, a type and an equivalence from that
+-- type to the glue type's base. a term's face is equations between interval
+-- terms, and a value's is a solved face.
+data GlueCase face a = GlueCase {caseFace :: face, caseType :: a, caseEquivalence :: a}
+  deriving stock (Eq, Ord, Show, Generic, Functor, Foldable, Traversable)
+
+-- a glue case with its face and its parts each replaced.
+traverseGlueCase :: (Applicative f) => (face -> f face') -> (a -> f b) -> GlueCase face a -> f (GlueCase face' b)
+traverseGlueCase onFace onPart (GlueCase face ty equivalence) = GlueCase <$> onFace face <*> onPart ty <*> onPart equivalence
 
 data Definition = Definition
   { definitionUniverses :: Int,
@@ -368,9 +374,6 @@ applyArguments :: Term -> [(Plicity, Term)] -> Term
 applyArguments = foldl (\function (plicity, argument) -> Apply plicity function argument)
 
 -- a glued value's cases as its glue type's: each without its value.
-glueTypeCases :: [(face, ty, equivalence, side)] -> [(face, ty, equivalence)]
-glueTypeCases cases = [(face, ty, equivalence) | (face, ty, equivalence, _) <- cases]
-
 -- free locals move past the given number of new outer binders.
 shiftTerm :: Int -> Term -> Term
 shiftTerm amount = runIdentity . traverseScoped move
@@ -407,9 +410,6 @@ mapChildren f = \case
   Apply plicity function argument -> Apply plicity <$> f 0 function <*> f 0 argument
   Let annotation value body -> Let <$> f 0 annotation <*> f 0 value <*> f 1 body
   Meta identity arguments -> Meta identity <$> traverse (f 0) arguments
-  RecordType fields -> RecordType <$> traverse (traverse (f 0)) fields
-  Record fields -> Record <$> traverse (traverse (f 0)) fields
-  Project record name -> (`Project` name) <$> f 0 record
   Field index value -> Field index <$> f 0 value
   Path family left right -> Path <$> f 1 family <*> f 0 left <*> f 0 right
   PathLambda body -> PathLambda <$> f 1 body
@@ -417,9 +417,9 @@ mapChildren f = \case
   Coerce family from to value -> Coerce <$> f 1 family <*> f 0 from <*> f 0 to <*> f 0 value
   Carry family from to value -> Carry <$> f 1 family <*> f 0 from <*> f 0 to <*> f 0 value
   Compose ty from to cases base -> Compose <$> f 0 ty <*> f 0 from <*> f 0 to <*> traverse (\(face, side) -> (,) <$> faceTerms face <*> f 1 side) cases <*> f 0 base
-  Glue base cases -> Glue <$> f 0 base <*> traverse (\(face, ty, equivalence) -> (,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence) cases
-  GlueIn base cases value -> GlueIn <$> f 0 base <*> traverse (\(face, ty, equivalence, side) -> (,,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence <*> f 0 side) cases <*> f 0 value
-  Unglue base cases value -> Unglue <$> f 0 base <*> traverse (\(face, ty, equivalence) -> (,,) <$> faceTerms face <*> f 0 ty <*> f 0 equivalence) cases <*> f 0 value
+  Glue base cases -> Glue <$> f 0 base <*> traverse glueCase cases
+  GlueIn base cases value -> GlueIn <$> f 0 base <*> traverse (\(glued, side) -> (,) <$> glueCase glued <*> f 0 side) cases <*> f 0 value
+  Unglue base cases value -> Unglue <$> f 0 base <*> traverse glueCase cases <*> f 0 value
   term@Interval -> pure term
   term@IntervalZero -> pure term
   term@IntervalOne -> pure term
@@ -429,6 +429,7 @@ mapChildren f = \case
   term@Literal {} -> pure term
   where
     faceTerms = traverse (\(left, right) -> (,) <$> f 0 left <*> f 0 right)
+    glueCase = traverseGlueCase faceTerms (f 0)
 
 -- visit a node before its children, carrying the number of enclosing binders.
 -- use the lazy default descent at most once; replacements are not revisited.

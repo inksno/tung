@@ -16,18 +16,18 @@ bring type/zero.tung
 ## leftover, as in lean, so the quotient and leftover rebuild every dividend;
 ## only the leftover's bounds need a divisor other than zero. a `%` that never
 ## divideth keepeth `%_zero` and `%_·_+` but breaketh `%_bounded`.
-show class euclidean: [α: *, @: α ring, @: α hath_%, @: α order_total, *] {
-  let %_zero: [dividend: α, (dividend % zero) = (zero ⸴ dividend)]
+show class euclidean: [α: *; @: α ring; @: α hath_%; @: α order_total; *] {
+  let %_zero: [dividend: α; (dividend % zero) = (zero ⸴ dividend)]
 
-  let %_·_+: [dividend: α, divisor: α,
+  let %_·_+: [dividend, divisor: α;
     (match dividend % divisor {
       quotient ⸴ leftover ^ (quotient · divisor) + leftover
     }) = dividend]
 
-  let %_nonnegative: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
+  let %_nonnegative: [dividend, divisor: α; nonzero: divisor ≠ zero;
     (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea]
 
-  let %_bounded: [dividend: α, divisor: α, nonzero: divisor ≠ zero,
+  let %_bounded: [dividend, divisor: α; nonzero: divisor ≠ zero;
     (match dividend % divisor {
       _ ⸴ leftover ^
         (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))

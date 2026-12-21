@@ -1,7 +1,7 @@
 bring often.tung
 bring type/optional.tung
 
-let whole: [left: ℤ optional, right: ℤ optional, ℤ] ≔ match left, right {
+let whole: [ℤ optional; ℤ optional; ℤ] ≔ {
   l some, r some ^ l + r,
   _,      _      ^ +0
 }

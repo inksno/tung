@@ -9,35 +9,35 @@ bring class/algebra/total/hath_zero.tung
 bring class/elementary.tung
 bring class/hath_norm.tung
 
-show type complex: [α: *, *] { +i: [α, α, α complex] }
+show type complex: [α: *; *] { +i: [α; α; α complex] }
 
-show let real: [@α: *, (a +i _): α complex, α] ≔ a
+show let real: [@α: *; (a +i _): α complex; α] ≔ a
 
-show let imaginary: [@α: *, (_ +i b): α complex, α] ≔ b
+show let imaginary: [@α: *; (_ +i b): α complex; α] ≔ b
 
-show let unit: [@: α hath_zero, @: α hath_one, α complex] ≔ zero +i one
+show let unit: [@: α hath_zero; @: α hath_one; α complex] ≔ zero +i one
 
-bizen: [@: α hath_+, (α complex) hath_+] {
-  let +: [a +i b:, c +i d:] ≔ (a + c) +i (b + d)
+bizen: [@: α hath_+; (α complex) hath_+] {
+  let +: [a +i b, c +i d:] ≔ (a + c) +i (b + d)
 }
 
-bizen: [@: α hath_zero, (α complex) hath_zero] {
+bizen: [@: α hath_zero; (α complex) hath_zero] {
   let zero ≔ zero +i zero
 }
 
-bizen: [@: α hath_-, (α complex) hath_-] {
+bizen: [@: α hath_-; (α complex) hath_-] {
   let -: [a +i b:] ≔ (a -) +i (b -)
 }
 
-bizen: [@: α hath_+, @: α hath_-, @: α hath_·, (α complex) hath_·] {
-  let ·: [a +i b:, c +i d:] ≔ ((b · d) -+ (a · c)) +i ((a · d) + (b · c))
+bizen: [@: α hath_+; @: α hath_-; @: α hath_·; (α complex) hath_·] {
+  let ·: [a +i b, c +i d:] ≔ ((b · d) -+ (a · c)) +i ((a · d) + (b · c))
 }
 
-bizen: [@: α hath_one, @: α hath_zero, (α complex) hath_one] {
+bizen: [@: α hath_one; @: α hath_zero; (α complex) hath_one] {
   let one ≔ one +i zero
 }
 
-bizen: [@: α hath_+, @: α hath_-, @: α hath_·, @: α hath_/,
+bizen: [@: α hath_+; @: α hath_-; @: α hath_·; @: α hath_/;
   (α complex) hath_/] {
     let /: [c +i d:] ≔ (
       let e ≔ (c · c $ + (d · d)) /
@@ -45,21 +45,21 @@ bizen: [@: α hath_+, @: α hath_-, @: α hath_·, @: α hath_/,
     )
   }
 
-bizen: [@: α hath_+, @: α hath_-, @: α hath_·, @: α hath_÷,
+bizen: [@: α hath_+; @: α hath_-; @: α hath_·; @: α hath_÷;
   (α complex) hath_÷] {
-    let ÷: [a +i b:, c +i d:] ≔ (
+    let ÷: [a +i b, c +i d:] ≔ (
       let e ≔ c · c $ + (d · d)
       yield ((a · c) + (b · d) $ ÷ e) +i ((a · d) -+ (b · c) $ ÷ e)
     )
   }
 
-bizen: [@: α hath_+, @: α hath_·, (α complex) hath_‖ α] {
+bizen: [@: α hath_+; @: α hath_·; (α complex) hath_‖ α] {
   let ‖: [a +i b:] ≔ (a · a) + (b · b)
 }
 
 ## the complex exponential is shared directly by each trigonometric function.
 bizen: (float complex) elementary {
-  let exponent: [a +i b: float complex, float complex] ≔ (
+  let exponent: [a +i b: float complex; float complex] ≔ (
     let c ≔ a elementary~exponent
     yield (c · (b cosine)) +i (c · (b sine))
   )

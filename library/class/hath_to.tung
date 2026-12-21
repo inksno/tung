@@ -4,12 +4,12 @@ bring type/two.tung
 ## `convert`; a call useth `to`, which nameth the target alone: `n to @ℤ`. a
 ## conversion that may fail hath an optional target, as
 ## `ℤ hath_to (ℕ optional)`.
-show class hath_to: [α: *, β: *, *] {
-  let convert: [α, β]
+show class hath_to: [α, β: *; *] {
+  let convert: [α; β]
 }
 
 ## `a` as a value of the type named after `@`.
-show let to: [@β: *, @: α hath_to β, a: α, β] ≔ a convert
+show let to: [@β: *; @: α hath_to β; a: α; β] ≔ a convert
 
 bizen: 𝟚 hath_to string {
   let convert ≔ {

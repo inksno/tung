@@ -4,8 +4,8 @@ bring type/float.tung
 bring type/integer.tung
 bring type/two.tung
 
-show class hath_‖: [α: *, β: * out, *] {
-  let ‖: [α, β]
+show class hath_‖: [α: *; β: * out; *] {
+  let ‖: [α; β]
 }
 
 bizen: ℤ hath_‖ ℤ {

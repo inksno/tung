@@ -20,10 +20,10 @@ import Data.Maybe (catMaybes, isJust, isNothing, maybeToList)
 import Data.Ord (Down (..))
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
-import Tung.Core.Render (renderTermWith)
 import Tung.Core.Syntax
 import Tung.Identity (SymbolId)
 import Tung.Source.Environment
+import Tung.Source.Render (renderTermWith)
 import Tung.Source.Unify qualified as E
 import Tung.Token (SourceFailure (..))
 
@@ -139,7 +139,7 @@ settleAnnotation environment names = E.repeatProgress do
 
 -- the same ordered partition serveth body and annotation phases.
 takeReadyGoals :: Names -> Elaboration ([E.InstanceGoal], [E.InstanceGoal])
-takeReadyGoals names = E.takeInstanceGoals >>= partitionM (determined names . E.goalType)
+takeReadyGoals names = E.takeInstanceGoals >>= partitionM (\goal -> determined names (K.contextDepth (E.goalContext goal)) (E.goalType goal))
 
 searchGoal :: K.Environment -> Names -> SearchMode -> E.InstanceGoal -> Elaboration ()
 searchGoal environment names mode E.InstanceGoal {..} = do
@@ -163,18 +163,22 @@ searchFallback environment names E.InstanceGoal {..} = do
 partitionM :: (Monad m) => (a -> m Bool) -> [a] -> m ([a], [a])
 partitionM predicate = foldr (\goal rest -> do (yes, no) <- rest; keep <- predicate goal; pure (if keep then (goal : yes, no) else (yes, goal : no))) (pure ([], []))
 
--- a goal is ready when every input parameter of its class hath a known head.
-determined :: Names -> N.Value -> Elaboration Bool
-determined names goal =
+-- a goal is ready when every input parameter of its class hath a known head,
+-- including beneath η-expanded lambdas of a higher-kinded hole.
+determined :: Names -> Int -> N.Value -> Elaboration Bool
+determined names depth goal =
   E.force goal >>= \case
     N.VNeutral neutral
       | (N.NGlobal family _, arguments) <- N.neutralSpine neutral -> do
           let outputs = maybe [] classOutputs (Map.lookup family (nameClasses names))
               inputs = [argument | ((_, argument), output) <- zip arguments (outputs ++ repeat False), not output]
-          and <$> traverse known inputs
+          and <$> traverse (known depth) inputs
     _ -> pure True
   where
-    known argument = isNothing . E.metaSpine <$> E.force argument
+    known current argument =
+      E.force argument >>= \case
+        N.VLambda _ _ body -> E.instantiate body (N.VNeutral (N.NLocal current)) >>= known (current + 1)
+        forced -> pure (isNothing (E.metaSpine forced))
 
 -- the first local requirement of the goal's class that unifieth with it. when
 -- `unique`, only the one that fitteth; none, or several, leaveth the goal waiting.
@@ -322,7 +326,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
       (term, ty, pending) <- instantiate headTerm headType []
       E.unify context ty goal
       forM_ pending \(holeValue, domain) ->
-        determined names domain >>= \case
+        determined names (K.contextDepth context) domain >>= \case
           True -> searchInstance environment names mode path context domain >>= fill context holeValue
           -- a requirement whose inputs are still unknown is fixed by the one
           -- local requirement that fitteth, as `module`'s parent `μ group_+`

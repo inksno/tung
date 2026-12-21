@@ -183,7 +183,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
               let restricted = scopeContext inner
               (ty, _) <- E.newMeta restricted (N.VSort level)
               equivalence <- E.evaluate restricted (Core.Apply Explicit (Core.Apply Explicit (Global equivalenceId [level, level]) ty) baseTerm)
-              (face,ty,) <$> checkExpression environment names inner rowBody equivalence
+              GlueCase face ty <$> checkExpression environment names inner rowBody equivalence
         cases <- traverse row rows
         let term = Glue baseTerm cases
         (term,) <$> inferCore scope term
@@ -532,10 +532,10 @@ checkExpression environment names scope expression expected = E.force expected >
             unless (length rows == length cases) (E.failure "a glued value hath one side for each case of its glue type")
             baseTerm <- quoteFolded scope base
             valueTerm <- checkExpression environment names scope value base
-            sides <- forM (zip rows cases) \(Row {rowPatterns, rowBody}, (_, caseType, equivalence)) -> do
+            sides <- forM (zip rows cases) \(Row {rowPatterns, rowBody}, GlueCase _ caseType equivalence) -> do
               face <- systemFace environment names scope rowPatterns
               (inner, sideType) <- onFace scope face caseType
-              (face,,,) <$> quoteFolded scope caseType <*> quoteFolded scope equivalence <*> checkExpression environment names inner rowBody sideType
+              (,) <$> (GlueCase face <$> quoteFolded scope caseType <*> quoteFolded scope equivalence) <*> checkExpression environment names inner rowBody sideType
             let term = GlueIn baseTerm sides valueTerm
             actual <- inferCore scope term
             specialise names scope term actual expected

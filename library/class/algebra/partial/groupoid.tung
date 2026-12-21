@@ -2,18 +2,18 @@ bring class/algebra/partial/category.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-show class groupoid: [@ο: *, ➝: [ο, ο, *], @: ➝ category, *] {
-  let invert: [@α: ο, @β: ο, α ➝ β, β ➝ α]
+show class groupoid: [@object: *; ➝: [object; object; *]; @: ➝ category; *] {
+  let invert: [@a, @b: object; a ➝ b; b ➝ a]
 
-  let ▷_invert: [@α: ο, @β: ο, f: α ➝ β, (f ▷ (f invert)) = identity]
+  let ▷_invert: [@a, @b: object; f: a ➝ b; (f ▷ (f invert)) = identity]
 
-  let invert_▷: [@α: ο, @β: ο, f: α ➝ β, ((f invert) ▷ f) = identity]
+  let invert_▷: [@a, @b: object; f: a ➝ b; ((f invert) ▷ f) = identity]
 }
 
 ## an arrow that undoeth `f` from the left is its inverse.
 show let invert_unique
-  : [@: ➝ groupoid @ο, @α: ο, @β: ο, f: α ➝ β, g: β ➝ α,
-    undoing: (g ▷ f) = identity, g = (f invert)]
+  : [@: ➝ groupoid @object; @a, @b: object; f: a ➝ b; g: b ➝ a;
+    undoing: (g ▷ f) = identity; g = (f invert)]
   ≔ >{transit,
     (g ▷_identity) symmetry,
     (g ▷) leibnitz ((f ▷_invert) symmetry),
@@ -24,18 +24,18 @@ show let invert_unique
 
 ## the inverse of an inverse is the arrow.
 show let invert_invert
-  : [@: ➝ groupoid @ο, @α: ο, @β: ο, f: α ➝ β, ((f invert) invert) = f]
+  : [@: ➝ groupoid @object; @a, @b: object; f: a ➝ b; ((f invert) invert) = f]
   ≔ ((f invert) invert_unique f (f ▷_invert)) symmetry
 
 ## `identity` is its own inverse.
 show let identity_invert
-  : [@: ➝ groupoid @ο, @α: ο, ((identity @➝ @_ @α) invert) = identity]
+  : [@: ➝ groupoid @object; @a: object; ((identity @➝ @_ @a) invert) = identity]
   ≔ (identity invert_unique identity (identity identity_▷)) symmetry
 
 ## the inverse of a composite is the composite of the inverses, turned
 ## around.
 show let invert_over_▷
-  : [@: ➝ groupoid @ο, @α: ο, @β: ο, @γ: ο, f: α ➝ β, g: β ➝ γ,
+  : [@: ➝ groupoid @object; @a, @b, @c: object; f: a ➝ b; g: b ➝ c;
     ((f ▷ g) invert) = ((g invert) ▷ (f invert))]
   ≔ ((f ▷ g) invert_unique ((g invert) ▷ (f invert)) >{transit,
     (g invert) ▷_▷ (f invert) (f ▷ g),

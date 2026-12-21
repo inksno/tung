@@ -226,7 +226,7 @@ higherTests =
   [ expectEq "induction on a path constructor at a point is its method there" (normalise' (PathLambda (PathApply loop (Local 0) base base))) $
       normalise' (PathLambda (apply Explicit (global "circle_induction" [level 0]) [Lambda Explicit circle circle, base, loop, PathApply loop (Local 0) base base])),
     rejectAll "a path constructor's ends are built from constructors and recursive fields" ["built from constructors, recursive fields, and their paths"] $
-      defineInductive emptyEnvironment (circleWith [("base", circle), ("loop", Pi Explicit (Pi Explicit (RecordType []) circle) (Path circle (Apply Explicit (Local 0) (Record [])) base))]),
+      naturalEnvironment >>= \environment -> defineInductive environment (circleWith [("base", circle), ("loop", Pi Explicit (Pi Explicit natural circle) (Path circle (Apply Explicit (Local 0) zero) base))]),
     rejectAll "a path constructor's ends name only earlier constructors" ["unknown definition"] $
       defineInductive emptyEnvironment (circleWith [("loop", Path circle base base), ("base", circle)])
   ]

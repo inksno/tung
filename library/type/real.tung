@@ -53,18 +53,17 @@ show real_sequence~+_commute, real_sequence~·_commute, real_sequence~-_-,
 
 # rational and number helpers for cauchy bounds and margins.
 let lemma_≤_3
-  : [a: ℚ, b: ℚ, c: ℚ, d: ℚ, ab: (a ≤ b) = yea, bc: (b ≤ c) = yea,
-    cd: (c ≤ d) = yea, (a ≤ d) = yea]
+  : [a, b, c, d: ℚ; ab: (a ≤ b) = yea; bc: (b ≤ c) = yea; cd: (c ≤ d) = yea;
+    (a ≤ d) = yea]
   ≔ a ≤_yea_transit b d ab (b ≤_yea_transit c d bc cd)
 
 let lemma_≤_+_3
-  : [a₀: ℚ, b₀: ℚ, a₁: ℚ, b₁: ℚ, a₂: ℚ, b₂: ℚ, p₀: (a₀ ≤ b₀) = yea,
-    p₁: (a₁ ≤ b₁) = yea, p₂: (a₂ ≤ b₂) = yea,
-    (((a₀ + a₁) + a₂) ≤ ((b₀ + b₁) + b₂)) = yea]
+  : [a₀, b₀, a₁, b₁, a₂, b₂: ℚ; p₀: (a₀ ≤ b₀) = yea; p₁: (a₁ ≤ b₁) = yea;
+    p₂: (a₂ ≤ b₂) = yea; (((a₀ + a₁) + a₂) ≤ ((b₀ + b₁) + b₂)) = yea]
   ≔ (a₀ + a₁) +_≤_+ (b₀ + b₁) a₂ b₂ (a₀ +_≤_+ b₀ a₁ b₁ p₀ p₁) p₂
 
 let lemma_-+_‖_3
-  : [a: ℚ, b: ℚ, c: ℚ, d: ℚ,
+  : [a, b, c, d: ℚ;
     (((a -+ d) ‖) ≤ ((((a -+ b) ‖) + ((b -+ c) ‖)) + ((c -+ d) ‖))) = yea]
   ≔ ((a -+ d) ‖) ≤_yea_transit (((a -+ c) ‖) + ((c -+ d) ‖))
     ((((a -+ b) ‖) + ((b -+ c) ‖)) + ((c -+ d) ‖)) (a ‖_-+_transit c d)
@@ -72,17 +71,17 @@ let lemma_-+_‖_3
       (a ‖_-+_transit b c))
 
 let lemma_‖_shift_former
-  : [a: ℚ, b: ℚ, e: ℚ, bounded: (((a -+ b) ‖) ≤ e) = yea, (a ≤ (b + e)) = yea]
+  : [a, b, e: ℚ; bounded: (((a -+ b) ‖) ≤ e) = yea; (a ≤ (b + e)) = yea]
   ≔ b -+_≤_shift a e
     ((b -+ a) ‖_≤_upper e
       ({q ^ q ≤ e} yea_transport (a -+_‖_commute b) bounded))
 
 let lemma_‖_shift_latter
-  : [a: ℚ, b: ℚ, e: ℚ, bounded: (((a -+ b) ‖) ≤ e) = yea, (b ≤ (a + e)) = yea]
+  : [a, b, e: ℚ; bounded: (((a -+ b) ‖) ≤ e) = yea; (b ≤ (a + e)) = yea]
   ≔ a -+_≤_shift b e ((a -+ b) ‖_≤_upper e bounded)
 
 let lemma_shift_‖
-  : [a: ℚ, b: ℚ, e: ℚ, ab: (a ≤ (b + e)) = yea, ba: (b ≤ (a + e)) = yea,
+  : [a, b, e: ℚ; ab: (a ≤ (b + e)) = yea; ba: (b ≤ (a + e)) = yea;
     (((a -+ b) ‖) ≤ e) = yea]
   ≔ (
     let upper_ok: ((a -+ b) ≤ e) = yea ≔ a ≤_+_shift b e ba
@@ -93,11 +92,11 @@ let lemma_shift_‖
   )
 
 let lemma_+_≤_cancel
-  : [a: ℚ, b: ℚ, c: ℚ, below: ((a + c) ≤ (b + c)) = yea, (a ≤ b) = yea]
+  : [a, b, c: ℚ; below: ((a + c) ≤ (b + c)) = yea; (a ≤ b) = yea]
   ≔ (
     let shifted: (((a + c) + (c -)) ≤ ((b + c) + (c -))) = yea
       ≔ (a + c) +_≤ (b + c) (c -) below
-    let unshift: [q: ℚ, ((q + c) + (c -)) = q] ≔ >{transit,
+    let unshift: [q: ℚ; ((q + c) + (c -)) = q] ≔ >{transit,
       q +_+ c (c -),
       (q +) leibnitz (c ring~+_-),
       q +_zero
@@ -107,28 +106,27 @@ let lemma_+_≤_cancel
   )
 
 let lemma_former_+_≤_cancel
-  : [c: ℚ, a: ℚ, b: ℚ, below: ((c + a) ≤ (c + b)) = yea, (a ≤ b) = yea]
+  : [c, a, b: ℚ; below: ((c + a) ≤ (c + b)) = yea; (a ≤ b) = yea]
   ≔ a lemma_+_≤_cancel b c
     (((a + c) ≤ _) yea_transport (c semiring~+_commute b)
       ({q ^ q ≤ (c + b)} yea_transport (c semiring~+_commute a) below))
 
 let lemma_chain_shift
-  : [a: ℚ, b: ℚ, c: ℚ, e₀: ℚ, e₁: ℚ, ab: (a ≤ (b + e₀)) = yea,
-    bc: (b ≤ (c + e₁)) = yea, (a ≤ (c + (e₀ + e₁))) = yea]
+  : [a, b, c, e₀, e₁: ℚ; ab: (a ≤ (b + e₀)) = yea; bc: (b ≤ (c + e₁)) = yea;
+    (a ≤ (c + (e₀ + e₁))) = yea]
   ≔ (a ≤ _) yea_transport
     ((c +_+ e₁ e₀) transit ((c + _) leibnitz (e₁ semiring~+_commute e₀)))
     (a ≤_yea_transit (b + e₀) ((c + e₁) + e₀) ab (b +_≤ (c + e₁) e₀ bc))
 
 let lemma_sandwich_sum
-  : [u: ℚ, v: ℚ, mid: ℚ,
-    (((u + v) + mid) + (v + u)) = ((u + u) + ((mid + v) + v))]
+  : [u, v, mid: ℚ; (((u + v) + mid) + (v + u)) = ((u + u) + ((mid + v) + v))]
   ≔ >{transit,
     (_ + _) leibnitz_both (u +_+ v mid) (v semiring~+_commute u),
     u +_trade (v + mid) u v,
     ((u + u) + _) leibnitz ((_ + v) leibnitz (v semiring~+_commute mid))
   }
 
-let lemma_step_·: [k: ℕ, u: ℚ, (((k to @ℚ) · u) + u) = (((k next) to @ℚ) · u)]
+let lemma_step_·: [k: ℕ; u: ℚ; (((k to @ℚ) · u) + u) = (((k next) to @ℚ) · u)]
   ≔ >{transit,
     (((k to @ℚ) · u) + _) leibnitz ((u one_·) symmetry),
     ((k to @ℚ) +_· one u) symmetry,
@@ -136,24 +134,23 @@ let lemma_step_·: [k: ℕ, u: ℚ, (((k to @ℚ) · u) + u) = (((k next) to @�
   }
 
 let lemma_sum_·
-  : [i: ℕ, j: ℕ, u: ℚ,
-    (((i to @ℚ) · u) + ((j to @ℚ) · u)) = (((i + j) to @ℚ) · u)]
+  : [i, j: ℕ; u: ℚ; (((i to @ℚ) · u) + ((j to @ℚ) · u)) = (((i + j) to @ℚ) · u)]
   ≔ (((i to @ℚ) +_· (j to @ℚ) u) symmetry) transit
     ((_ · u) leibnitz (i rational~to_+ j))
 
-let lemma_two_·: [u: ℚ, (u + u) = ((2 to @ℚ) · u)]
+let lemma_two_·: [u: ℚ; (u + u) = ((2 to @ℚ) · u)]
   ≔ ((_ + u) leibnitz ((u one_·) symmetry)) transit (1 lemma_step_· u)
 
-let lemma_three_·: [u: ℚ, ((u + u) + u) = ((3 to @ℚ) · u)]
+let lemma_three_·: [u: ℚ; ((u + u) + u) = ((3 to @ℚ) · u)]
   ≔ ((_ + u) leibnitz (u lemma_two_·)) transit (2 lemma_step_· u)
 
-let lemma_≤_double_step: [n: ℕ, (n ≤ (n double_step)) = yea]
+let lemma_≤_double_step: [n: ℕ; (n ≤ (n double_step)) = yea]
   ≔ n ≤_+_former (n next)
 
-let lemma_≤_product_step_former: [s: ℕ, n: ℕ, (s ≤ (s product_step n)) = yea]
+let lemma_≤_product_step_former: [s, n: ℕ; (s ≤ (s product_step n)) = yea]
   ≔ s ≤_+_latter ((s next) · n)
 
-let lemma_≤_product_step_latter: [s: ℕ, n: ℕ, (n ≤ (s product_step n)) = yea]
+let lemma_≤_product_step_latter: [s, n: ℕ; (n ≤ (s product_step n)) = yea]
   ≔ match n {
     0       ^ reflect,
     n′ next ^
@@ -163,13 +160,13 @@ let lemma_≤_product_step_latter: [s: ℕ, n: ℕ, (n ≤ (s product_step n)) =
   }
 
 let lemma_lift_next_·
-  : [q: ℚ, c: ℕ, u: ℚ, nonneg: (zero ≤ u) = yea,
-    bounded: (q ≤ ((c to @ℚ) · u)) = yea, (q ≤ (((c next) to @ℚ) · u)) = yea]
+  : [q: ℚ; c: ℕ; u: ℚ; nonneg: (zero ≤ u) = yea;
+    bounded: (q ≤ ((c to @ℚ) · u)) = yea; (q ≤ (((c next) to @ℚ) · u)) = yea]
   ≔ q ≤_yea_transit ((c to @ℚ) · u) (((c next) to @ℚ) · u) bounded
     ((c to @ℚ) ·_≤_nonnegative ((c next) to @ℚ) u
       (c to_≤ (c next) (c ≤_+_former 1)) nonneg)
 
-let lemma_modulus_nonnegative: [m: ℕ, n: ℕ, (zero ≤ (m modulus n)) = yea] ≔ {
+let lemma_modulus_nonnegative: [m, n: ℕ; (zero ≤ (m modulus n)) = yea] ≔ {
   q ^ q ≤ (m modulus n)
 } yea_transport ((zero @ℚ) +_zero)
   (zero +_≤_+ (m unit) zero (n unit) (m unit_nonnegative) (n unit_nonnegative))
@@ -178,30 +175,30 @@ let lemma_modulus_nonnegative: [m: ℕ, n: ℕ, (zero ≤ (m modulus n)) = yea] 
 # apartness (`apart`) on `ℝ`.
 ## `a` is at most `b` when every `n`-th approximation stayeth within
 ## `n modulus n` above `b approximate n`.
-show let at_most: [a: ℝ, b: ℝ, *]
-  ≔ [n: ℕ, ((a approximate n) ≤ ((b approximate n) + (n modulus n))) = yea]
+show let at_most: [a, b: ℝ; *]
+  ≔ [n: ℕ; ((a approximate n) ≤ ((b approximate n) + (n modulus n))) = yea]
 
 ## constructive real equivalence: `n`-th approximations stay within
 ## `n modulus n` (`2 / (n next)`).
-show let ≈: [a: ℝ, b: ℝ, *]
-  ≔ [n: ℕ, ((((a approximate n) -+ (b approximate n)) ‖) ≤ (n modulus n)) = yea]
+show let ≈: [a, b: ℝ; *]
+  ≔ [n: ℕ; ((((a approximate n) -+ (b approximate n)) ‖) ≤ (n modulus n)) = yea]
 
-let margin_three: [n: ℕ, ℚ] ≔ ((n unit) + (n unit)) + (n unit)
+let margin_three: [n: ℕ; ℚ] ≔ ((n unit) + (n unit)) + (n unit)
 
 ## constructive tight order on `ℝ`: `step below_at gap` witnesseth that
 ## `b approximate step` lieth at least `3 / (step next)` above
 ## `a approximate step`.
-show type below: [a: ℝ, b: ℝ, *] {
-  below_at: [step: ℕ,
+show type below: [a, b: ℝ; *] {
+  below_at: [step: ℕ;
     gap: ((step margin_three) ≤ ((a approximate step) -+ (b approximate step)))
-      = yea, a below b]
+      = yea; a below b]
 }
 
 ## constructive apartness on `ℝ`: one real lieth tightly below the other.
-show let apart: [a: ℝ, b: ℝ, *] ≔ (a below b) ∨ (b below a)
+show let apart: [a, b: ℝ; *] ≔ (a below b) ∨ (b below a)
 
 ## every real is at most itself.
-show let at_most_reflect: [a: ℝ, a at_most a] ≔ {
+show let at_most_reflect: [a: ℝ; a at_most a] ≔ {
   n ^ {q ^ q ≤ ((a approximate n) + (n modulus n))} yea_transport
     ((a approximate n) +_zero)
     ((a approximate n) +_≤_+ (a approximate n) zero (n modulus n)
@@ -210,7 +207,7 @@ show let at_most_reflect: [a: ℝ, a at_most a] ≔ {
 
 ## `at_most` goeth through.
 show let at_most_transit
-  : [a: ℝ, b: ℝ, c: ℝ, ab: a at_most b, bc: b at_most c, a at_most c]
+  : [a, b, c: ℝ; ab: a at_most b; bc: b at_most c; a at_most c]
   ≔ {
     n ^
       (a approximate n) ≤_by_margin ((c approximate n) + (n modulus n)) {
@@ -266,42 +263,42 @@ show let at_most_transit
   }
 
 ## equivalence implieth `a at_most b`.
-show let ≈_at_most_former: [a: ℝ, b: ℝ, eq: a ≈ b, a at_most b] ≔ {
+show let ≈_at_most_former: [a, b: ℝ; eq: a ≈ b; a at_most b] ≔ {
   n ^
     (a approximate n) lemma_‖_shift_former (b approximate n) (n modulus n)
       (n eq)
 }
 
 ## equivalence implieth `b at_most a`.
-show let ≈_at_most_latter: [a: ℝ, b: ℝ, eq: a ≈ b, b at_most a] ≔ {
+show let ≈_at_most_latter: [a, b: ℝ; eq: a ≈ b; b at_most a] ≔ {
   n ^
     (a approximate n) lemma_‖_shift_latter (b approximate n) (n modulus n)
       (n eq)
 }
 
 ## mutual `at_most` bounds give real equivalence `≈`.
-show let at_most_≈: [a: ℝ, b: ℝ, ab: a at_most b, ba: b at_most a, a ≈ b] ≔ {
+show let at_most_≈: [a, b: ℝ; ab: a at_most b; ba: b at_most a; a ≈ b] ≔ {
   n ^
     (a approximate n) lemma_shift_‖ (b approximate n) (n modulus n) (n ab)
       (n ba)
 }
 
 ## real equivalence is reflexive.
-show let ≈_reflect: [a: ℝ, a ≈ a]
+show let ≈_reflect: [a: ℝ; a ≈ a]
   ≔ a at_most_≈ a (a at_most_reflect) (a at_most_reflect)
 
 ## propositional identity implieth real equivalence `≈`.
-show let =_to_≈: [a: ℝ, b: ℝ, equal: a = b, a ≈ b]
+show let =_to_≈: [a, b: ℝ; equal: a = b; a ≈ b]
   ≔ equal rewrite @ℝ @a @b @(a ≈ _) (a ≈_reflect)
 
 ## real equivalence is symmetric.
-show let ≈_symmetry: [a: ℝ, b: ℝ, eq: a ≈ b, b ≈ a] ≔ {
+show let ≈_symmetry: [a, b: ℝ; eq: a ≈ b; b ≈ a] ≔ {
   n ^ {q ^ q ≤ (n modulus n)} yea_transport
     ((a approximate n) -+_‖_commute (b approximate n)) (n eq)
 }
 
 ## real equivalence goeth through.
-show let ≈_transit: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, bc: b ≈ c, a ≈ c]
+show let ≈_transit: [a, b, c: ℝ; ab: a ≈ b; bc: b ≈ c; a ≈ c]
   ≔ a at_most_≈ c
     (a at_most_transit b c (a ≈_at_most_former b ab) (b ≈_at_most_former c bc))
     (c at_most_transit b a (b ≈_at_most_latter c bc) (a ≈_at_most_latter b ab))
@@ -309,10 +306,10 @@ show let ≈_transit: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, bc: b ≈ c, a ≈ c
 ## linear-margin equivalence: if `n`-th approximations stay within a fixed
 ## multiple of `n unit`, the two reals are equivalent (`≈`).
 show let ≈_linear
-  : [a: ℝ, b: ℝ, s: ℕ,
-    within: [m: ℕ,
+  : [a, b: ℝ; s: ℕ;
+    within: [m: ℕ;
       ((((a approximate m) -+ (b approximate m)) ‖) ≤
-        (((s next) to @ℚ) · (m unit))) = yea], a ≈ b]
+        (((s next) to @ℚ) · (m unit))) = yea]; a ≈ b]
   ≔ {
     n ^
       (((a approximate n) -+ (b approximate n)) ‖) ≤_by_margin (n modulus n) {
@@ -351,20 +348,20 @@ show let ≈_linear
 
 # rational embedding laws (`to @ℝ`).
 ## rational embedding preserveth addition in `≈`.
-show let to_+: [p: ℚ, q: ℚ, ((p + q) to @ℝ) ≈ ((p to @ℝ) + (q to @ℝ))]
+show let to_+: [p, q: ℚ; ((p + q) to @ℝ) ≈ ((p to @ℝ) + (q to @ℝ))]
   ≔ ((p + q) to @ℝ) ≈_reflect
 
 ## rational embedding preserveth negation in `≈`.
-show let to_-: [p: ℚ, ((p -) to @ℝ) ≈ ((p to @ℝ) -)] ≔ ((p -) to @ℝ) ≈_reflect
+show let to_-: [p: ℚ; ((p -) to @ℝ) ≈ ((p to @ℝ) -)] ≔ ((p -) to @ℝ) ≈_reflect
 
 ## rational embedding preserveth multiplication in `≈`.
-show let to_·: [p: ℚ, q: ℚ, ((p · q) to @ℝ) ≈ ((p to @ℝ) · (q to @ℝ))]
+show let to_·: [p, q: ℚ; ((p · q) to @ℝ) ≈ ((p to @ℝ) · (q to @ℝ))]
   ≔ ((p · q) to @ℝ) ≈_reflect
 
 ## rational embedding preserveth ordering: `(p ≤ q) = yea` giveth
 ## `(p to @ℝ) at_most (q to @ℝ)`.
 show let ≤_to_at_most
-  : [p: ℚ, q: ℚ, below: (p ≤ q) = yea, (p to @ℝ) at_most (q to @ℝ)]
+  : [p, q: ℚ; below: (p ≤ q) = yea; (p to @ℝ) at_most (q to @ℝ)]
   ≔ {
     n ^ {r ^ r ≤ (q + (n modulus n))} yea_transport (p +_zero)
       (p +_≤_+ q zero (n modulus n) below (n lemma_modulus_nonnegative n))
@@ -372,7 +369,7 @@ show let ≤_to_at_most
 
 ## rational embedding reflecteth `at_most` back to `≤`.
 show let at_most_to_≤
-  : [p: ℚ, q: ℚ, below: (p to @ℝ) at_most (q to @ℝ), (p ≤ q) = yea]
+  : [p, q: ℚ; below: (p to @ℝ) at_most (q to @ℝ); (p ≤ q) = yea]
   ≔ p ≤_by_margin q {
     k ^ (
       let d ≔ k double_step
@@ -383,13 +380,13 @@ show let at_most_to_≤
 
 ## rational embedding is injective up to `≈`: `(p to @ℝ) ≈ (q to @ℝ)` giveth
 ## `p = q`.
-show let to_≈_inject: [p: ℚ, q: ℚ, eq: (p to @ℝ) ≈ (q to @ℝ), p = q]
+show let to_≈_inject: [p, q: ℚ; eq: (p to @ℝ) ≈ (q to @ℝ); p = q]
   ≔ p ≤_= q (p at_most_to_≤ q ((p to @ℝ) ≈_at_most_former (q to @ℝ) eq))
     (q at_most_to_≤ p ((p to @ℝ) ≈_at_most_latter (q to @ℝ) eq))
 
 # bridge bounds for `+` and `·`, congruence with `≈`, and ring laws on `ℝ`.
 let lemma_tail_diff
-  : [a: ℝ, m: ℕ, i: ℕ, tail_ok: (m ≤ i) = yea,
+  : [a: ℝ; m, i: ℕ; tail_ok: (m ≤ i) = yea;
     ((((a approximate i) -+ (a approximate m)) ‖) ≤ ((2 to @ℚ) · (m unit))) =
       yea]
   ≔ (
@@ -405,7 +402,7 @@ let lemma_tail_diff
   )
 
 let lemma_add_bridge
-  : [a: ℝ, b: ℝ, m: ℕ,
+  : [a, b: ℝ; m: ℕ;
     (((((a + b) approximate m) -+ ((a approximate m) + (b approximate m))) ‖) ≤
       ((3 to @ℚ) · (m unit))) = yea]
   ≔ (
@@ -440,12 +437,12 @@ let lemma_add_bridge
   )
 
 let lemma_scale_·_former
-  : [c: ℕ, d: ℕ, u: ℚ, ((c to @ℚ) · ((d to @ℚ) · u)) = (((c · d) to @ℚ) · u)]
+  : [c, d: ℕ; u: ℚ; ((c to @ℚ) · ((d to @ℚ) · u)) = (((c · d) to @ℚ) · u)]
   ≔ (((c to @ℚ) ·_· (d to @ℚ) u) symmetry) transit
     ((_ · u) leibnitz (c rational~to_· d))
 
 let lemma_scale_·_latter
-  : [c: ℕ, d: ℕ, u: ℚ, (((c to @ℚ) · u) · (d to @ℚ)) = (((c · d) to @ℚ) · u)]
+  : [c, d: ℕ; u: ℚ; (((c to @ℚ) · u) · (d to @ℚ)) = (((c · d) to @ℚ) · u)]
   ≔ >{transit,
     (c to @ℚ) ·_· u (d to @ℚ),
     ((c to @ℚ) · _) leibnitz (u field~·_commute (d to @ℚ)),
@@ -453,17 +450,17 @@ let lemma_scale_·_latter
   }
 
 let lemma_add_bridge_rev
-  : [a: ℝ, b: ℝ, m: ℕ,
+  : [a, b: ℝ; m: ℕ;
     (((((a approximate m) + (b approximate m)) -+ ((a + b) approximate m)) ‖) ≤
       ((3 to @ℚ) · (m unit))) = yea]
   ≔ {q ^ q ≤ ((3 to @ℚ) · (m unit))} yea_transport
   (((a + b) approximate m) -+_‖_commute ((a approximate m) + (b approximate m)))
   (a lemma_add_bridge b m)
 
-let mul_bridge_bound: [a: ℝ, b: ℝ, ℕ] ≔ (2 · (b cap)) + ((a cap) · 2)
+let mul_bridge_bound: [a, b: ℝ; ℕ] ≔ (2 · (b cap)) + ((a cap) · 2)
 
 let lemma_mul_bridge
-  : [a: ℝ, b: ℝ, m: ℕ,
+  : [a, b: ℝ; m: ℕ;
     (((((a · b) approximate m) -+ ((a approximate m) · (b approximate m))) ‖) ≤
       (((a mul_bridge_bound b) to @ℚ) · (m unit))) = yea]
   ≔ (
@@ -522,7 +519,7 @@ let lemma_mul_bridge
   )
 
 let lemma_mul_bridge_rev
-  : [a: ℝ, b: ℝ, m: ℕ,
+  : [a, b: ℝ; m: ℕ;
     (((((a approximate m) · (b approximate m)) -+ ((a · b) approximate m)) ‖) ≤
       (((a mul_bridge_bound b) to @ℚ) · (m unit))) = yea]
   ≔ {q ^ q ≤ (((a mul_bridge_bound b) to @ℚ) · (m unit))} yea_transport
@@ -530,17 +527,17 @@ let lemma_mul_bridge_rev
   (a lemma_mul_bridge b m)
 
 let lemma_≈_from_bound
-  : [a: ℝ, b: ℝ, c: ℕ,
-    within: [m: ℕ,
+  : [a, b: ℝ; c: ℕ;
+    within: [m: ℕ;
       ((((a approximate m) -+ (b approximate m)) ‖) ≤ ((c to @ℚ) · (m unit))) =
-        yea], a ≈ b]
+        yea]; a ≈ b]
   ≔ a ≈_linear b c {
     m ^
       (((a approximate m) -+ (b approximate m)) ‖) lemma_lift_next_· c (m unit)
         (m unit_nonnegative) (m within)
   }
 
-let lemma_+_commute_≈: [a: ℝ, b: ℝ, (a + b) ≈ (b + a)] ≔ {
+let lemma_+_commute_≈: [a, b: ℝ; (a + b) ≈ (b + a)] ≔ {
   n ^ (
     let i ≔ n double_step
     let zero_diff
@@ -554,7 +551,7 @@ let lemma_+_commute_≈: [a: ℝ, b: ℝ, (a + b) ≈ (b + a)] ≔ {
   )
 }
 
-let lemma_·_commute_≈: [a: ℝ, b: ℝ, (a · b) ≈ (b · a)]
+let lemma_·_commute_≈: [a, b: ℝ; (a · b) ≈ (b · a)]
   ≔ (a · b) lemma_≈_from_bound (b · a)
     ((a mul_bridge_bound b) + (b mul_bridge_bound a)) {
       m ^ (
@@ -588,7 +585,7 @@ let lemma_·_commute_≈: [a: ℝ, b: ℝ, (a · b) ≈ (b · a)]
     }
 
 ## negation reverseth `at_most`.
-show let -_at_most: [a: ℝ, b: ℝ, ab: a at_most b, (b -) at_most (a -)] ≔ {
+show let -_at_most: [a, b: ℝ; ab: a at_most b; (b -) at_most (a -)] ≔ {
   n ^ (
     let a_n ≔ a approximate n
     let b_n ≔ b approximate n
@@ -606,14 +603,13 @@ show let -_at_most: [a: ℝ, b: ℝ, ab: a at_most b, (b -) at_most (a -)] ≔ {
 }
 
 ## negation preserveth `≈`.
-show let -_≈: [a: ℝ, b: ℝ, eq: a ≈ b, (a -) ≈ (b -)]
+show let -_≈: [a, b: ℝ; eq: a ≈ b; (a -) ≈ (b -)]
   ≔ (a -) at_most_≈ (b -) (b -_at_most a (a ≈_at_most_latter b eq))
     (a -_at_most b (a ≈_at_most_former b eq))
 
 ## addition preserveth `at_most` on both sides.
 show let +_at_most
-  : [a: ℝ, b: ℝ, c: ℝ, d: ℝ, ab: a at_most b, cd: c at_most d,
-    (a + c) at_most (b + d)]
+  : [a, b, c, d: ℝ; ab: a at_most b; cd: c at_most d; (a + c) at_most (b + d)]
   ≔ {
     n ^ (
       let i ≔ n double_step
@@ -637,25 +633,24 @@ show let +_at_most
   }
 
 ## addition preserveth `≈` on both sides.
-show let +_≈: [a: ℝ, b: ℝ, c: ℝ, d: ℝ, ab: a ≈ b, cd: c ≈ d, (a + c) ≈ (b + d)]
+show let +_≈: [a, b, c, d: ℝ; ab: a ≈ b; cd: c ≈ d; (a + c) ≈ (b + d)]
   ≔ (a + c) at_most_≈ (b + d)
     (a +_at_most b c d (a ≈_at_most_former b ab) (c ≈_at_most_former d cd))
     (b +_at_most a d c (a ≈_at_most_latter b ab) (c ≈_at_most_latter d cd))
 
 ## subtraction (`-+`) preserveth `≈` on both sides.
-show let -+_≈
-  : [a: ℝ, b: ℝ, c: ℝ, d: ℝ, ab: a ≈ b, cd: c ≈ d, (a -+ c) ≈ (b -+ d)]
+show let -+_≈: [a, b, c, d: ℝ; ab: a ≈ b; cd: c ≈ d; (a -+ c) ≈ (b -+ d)]
   ≔ (a -) +_≈ (b -) c d (a -_≈ b ab) cd
 
 ## norm (`‖`) preserveth `≈`.
-show let ‖_≈: [a: ℝ, b: ℝ, eq: a ≈ b, (a ‖) ≈ (b ‖)] ≔ {
+show let ‖_≈: [a, b: ℝ; eq: a ≈ b; (a ‖) ≈ (b ‖)] ≔ {
   n ^
     ((((a approximate n) ‖) -+ ((b approximate n) ‖)) ‖) ≤_yea_transit
       (((a approximate n) -+ (b approximate n)) ‖) (n modulus n)
       ((a approximate n) ‖_‖ (b approximate n)) (n eq)
 }
 
-let lemma_·_≈_latter: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b · c)]
+let lemma_·_≈_latter: [a, b, c: ℝ; ab: a ≈ b; (a · c) ≈ (b · c)]
   ≔ (a · c) lemma_≈_from_bound (b · c)
     (((a mul_bridge_bound c) + (2 · (c cap))) + (b mul_bridge_bound c)) {
       m ^ (
@@ -707,20 +702,20 @@ let lemma_·_≈_latter: [a: ℝ, b: ℝ, c: ℝ, ab: a ≈ b, (a · c) ≈ (b �
     }
 
 ## multiplication preserveth `≈` on both sides.
-show let ·_≈: [a: ℝ, b: ℝ, c: ℝ, d: ℝ, ab: a ≈ b, cd: c ≈ d, (a · c) ≈ (b · d)]
+show let ·_≈: [a, b, c, d: ℝ; ab: a ≈ b; cd: c ≈ d; (a · c) ≈ (b · d)]
   ≔ (a · c) ≈_transit (b · c) (b · d) (a lemma_·_≈_latter b c ab)
     ((b · c) ≈_transit (c · b) (b · d) (b lemma_·_commute_≈ c)
       ((c · b) ≈_transit (d · b) (b · d) (c lemma_·_≈_latter d b cd)
         (d lemma_·_commute_≈ b)))
 
-let lemma_former_+_-+_same: [c: ℚ, a: ℚ, b: ℚ, ((c + a) -+ (c + b)) = (a -+ b)]
+let lemma_former_+_-+_same: [c, a, b: ℚ; ((c + a) -+ (c + b)) = (a -+ b)]
   ≔ >{transit,
     c -+_+_both c a b,
     (_ + (a -+ b)) leibnitz (c -+_cancel),
     (a -+ b) zero_+
   }
 
-let lemma_latter_+_-+_same: [a: ℚ, b: ℚ, c: ℚ, ((a + c) -+ (b + c)) = (a -+ b)]
+let lemma_latter_+_-+_same: [a, b, c: ℚ; ((a + c) -+ (b + c)) = (a -+ b)]
   ≔ >{transit,
     a -+_+_both b c c,
     ((a -+ b) + _) leibnitz (c -+_cancel),
@@ -728,7 +723,7 @@ let lemma_latter_+_-+_same: [a: ℚ, b: ℚ, c: ℚ, ((a + c) -+ (b + c)) = (a -
   }
 
 let lemma_-+_‖_4
-  : [q₀: ℚ, q₁: ℚ, q₂: ℚ, q₃: ℚ, q₄: ℚ,
+  : [q₀, q₁, q₂, q₃, q₄: ℚ;
     (((q₀ -+ q₄) ‖) ≤
       (((((q₀ -+ q₁) ‖) + ((q₁ -+ q₂) ‖)) + ((q₂ -+ q₃) ‖)) + ((q₃ -+ q₄) ‖))) =
       yea]
@@ -739,11 +734,11 @@ let lemma_-+_‖_4
       ((q₃ -+ q₄) ‖) (q₀ lemma_-+_‖_3 q₁ q₂ q₃))
 
 let lemma_bound_4
-  : [q₀: ℚ, q₁: ℚ, q₂: ℚ, q₃: ℚ, q₄: ℚ, c₀: ℕ, c₁: ℕ, c₂: ℕ, c₃: ℕ, u: ℚ,
-    p₀: (((q₀ -+ q₁) ‖) ≤ ((c₀ to @ℚ) · u)) = yea,
-    p₁: (((q₁ -+ q₂) ‖) ≤ ((c₁ to @ℚ) · u)) = yea,
-    p₂: (((q₂ -+ q₃) ‖) ≤ ((c₂ to @ℚ) · u)) = yea,
-    p₃: (((q₃ -+ q₄) ‖) ≤ ((c₃ to @ℚ) · u)) = yea,
+  : [q₀, q₁, q₂, q₃, q₄: ℚ; c₀, c₁, c₂, c₃: ℕ; u: ℚ;
+    p₀: (((q₀ -+ q₁) ‖) ≤ ((c₀ to @ℚ) · u)) = yea;
+    p₁: (((q₁ -+ q₂) ‖) ≤ ((c₁ to @ℚ) · u)) = yea;
+    p₂: (((q₂ -+ q₃) ‖) ≤ ((c₂ to @ℚ) · u)) = yea;
+    p₃: (((q₃ -+ q₄) ‖) ≤ ((c₃ to @ℚ) · u)) = yea;
     (((q₀ -+ q₄) ‖) ≤ (((((c₀ + c₁) + c₂) + c₃) to @ℚ) · u)) = yea]
   ≔ (
     let sum_3
@@ -767,7 +762,7 @@ let lemma_bound_4
   )
 
 ## addition is associative up to `≈`.
-show let +_+_≈: [a: ℝ, b: ℝ, c: ℝ, ((a + b) + c) ≈ (a + (b + c))]
+show let +_+_≈: [a, b, c: ℝ; ((a + b) + c) ≈ (a + (b + c))]
   ≔ (a + (b + c)) ≈_symmetry ((a + b) + c)
     ((a + (b + c)) lemma_≈_from_bound ((a + b) + c) (((3 + 3) + 3) + 3) {
       m ^ (
@@ -800,7 +795,7 @@ show let +_+_≈: [a: ℝ, b: ℝ, c: ℝ, ((a + b) + c) ≈ (a + (b + c))]
     })
 
 ## `zero` as the former term is an additive identity up to `≈`.
-show let zero_+_≈: [a: ℝ, (zero + a) ≈ a]
+show let zero_+_≈: [a: ℝ; (zero + a) ≈ a]
   ≔ (zero + a) lemma_≈_from_bound a 2 {
     m ^ (
       let i ≔ m double_step
@@ -811,11 +806,11 @@ show let zero_+_≈: [a: ℝ, (zero + a) ≈ a]
   }
 
 ## `zero` as the latter term is an additive identity up to `≈`.
-show let +_zero_≈: [a: ℝ, (a + zero) ≈ a]
+show let +_zero_≈: [a: ℝ; (a + zero) ≈ a]
   ≔ (a + zero) ≈_transit (zero + a) a (a lemma_+_commute_≈ zero) (a zero_+_≈)
 
 ## a real plus its negation is `zero` up to `≈`.
-show let +_-_≈: [a: ℝ, (a + (a -)) ≈ zero] ≔ {
+show let +_-_≈: [a: ℝ; (a + (a -)) ≈ zero] ≔ {
   n ^ (
     let i ≔ n double_step
     let a_i ≔ a approximate i
@@ -827,11 +822,11 @@ show let +_-_≈: [a: ℝ, (a + (a -)) ≈ zero] ≔ {
 }
 
 ## a real's negation plus the real is `zero` up to `≈`.
-show let -_+_≈: [a: ℝ, ((a -) + a) ≈ zero]
+show let -_+_≈: [a: ℝ; ((a -) + a) ≈ zero]
   ≔ ((a -) + a) ≈_transit (a + (a -)) zero ((a -) lemma_+_commute_≈ a) (a +_-_≈)
 
 ## `one` as the former factor is a multiplicative identity up to `≈`.
-show let one_·_≈: [a: ℝ, (one · a) ≈ a]
+show let one_·_≈: [a: ℝ; (one · a) ≈ a]
   ≔ (one · a) lemma_≈_from_bound a 2 {
     m ^ (
       let i ≔ (one @ℝ) multiply_index a m
@@ -843,11 +838,11 @@ show let one_·_≈: [a: ℝ, (one · a) ≈ a]
   }
 
 ## `one` as the latter factor is a multiplicative identity up to `≈`.
-show let ·_one_≈: [a: ℝ, (a · one) ≈ a]
+show let ·_one_≈: [a: ℝ; (a · one) ≈ a]
   ≔ (a · one) ≈_transit (one · a) a (a lemma_·_commute_≈ one) (a one_·_≈)
 
 ## multiplication is associative up to `≈`.
-show let ·_·_≈: [a: ℝ, b: ℝ, c: ℝ, ((a · b) · c) ≈ (a · (b · c))]
+show let ·_·_≈: [a, b, c: ℝ; ((a · b) · c) ≈ (a · (b · c))]
   ≔ (a · (b · c)) ≈_symmetry ((a · b) · c)
     ((a · (b · c)) lemma_≈_from_bound ((a · b) · c)
       ((((a mul_bridge_bound (b · c)) + ((a cap) · (b mul_bridge_bound c))) +
@@ -917,7 +912,7 @@ show let ·_·_≈: [a: ℝ, b: ℝ, c: ℝ, ((a · b) · c) ≈ (a · (b · c))
         })
 
 ## multiplication distributeth over a sum as its latter factor up to `≈`.
-show let ·_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a · c))]
+show let ·_+_≈: [a, b, c: ℝ; (a · (b + c)) ≈ ((a · b) + (a · c))]
   ≔ (a · (b + c)) lemma_≈_from_bound ((a · b) + (a · c))
     ((((a mul_bridge_bound (b + c)) + ((a cap) · 3)) +
       ((a mul_bridge_bound b) + (a mul_bridge_bound c))) + 3) {
@@ -988,7 +983,7 @@ show let ·_+_≈: [a: ℝ, b: ℝ, c: ℝ, (a · (b + c)) ≈ ((a · b) + (a ·
       }
 
 ## multiplication distributeth over a sum as its former factor up to `≈`.
-show let +_·_≈: [a: ℝ, b: ℝ, c: ℝ, ((a + b) · c) ≈ ((a · c) + (b · c))]
+show let +_·_≈: [a, b, c: ℝ; ((a + b) · c) ≈ ((a · c) + (b · c))]
   ≔ ((a + b) · c) ≈_transit (c · (a + b)) ((a · c) + (b · c))
     ((a + b) lemma_·_commute_≈ c)
     ((c · (a + b)) ≈_transit ((c · a) + (c · b)) ((a · c) + (b · c))
@@ -998,7 +993,7 @@ show let +_·_≈: [a: ℝ, b: ℝ, c: ℝ, ((a + b) · c) ≈ ((a · c) + (b ·
 
 # tight order (`below`), cotransitivity (`below_split`), and tight apartness
 # (`apart`).
-let lemma_scale_unit_one: [k: ℕ, (((k next) to @ℚ) · (k unit)) = one]
+let lemma_scale_unit_one: [k: ℕ; (((k next) to @ℚ) · (k unit)) = one]
   ≔ >{transit,
     (((k next) to @ℚ) · _) leibnitz (unit leibnitz ((k zero_+) symmetry)),
     k unit_scale 0,
@@ -1006,7 +1001,7 @@ let lemma_scale_unit_one: [k: ℕ, (((k next) to @ℚ) · (k unit)) = one]
   }
 
 let lemma_above_unit_nonzero
-  : [k: ℕ, q: ℚ, above: ((k unit) ≤ q) = yea, q ≠ zero]
+  : [k: ℕ; q: ℚ; above: ((k unit) ≤ q) = yea; q ≠ zero]
   ≔ {
     q_zero ^ (
       let u_le_zero: ((k unit) ≤ zero) = yea
@@ -1022,7 +1017,7 @@ let lemma_above_unit_nonzero
   }
 
 ## `a below b` and `b at_most a` contradict each other.
-show let below_at_most_¬: [a: ℝ, b: ℝ, ab: a below b, ba: b at_most a, 𝟘]
+show let below_at_most_¬: [a, b: ℝ; ab: a below b; ba: b at_most a; 𝟘]
   ≔ match ab {
     k below_at gap ^ (
       let a_k ≔ a approximate k
@@ -1041,14 +1036,13 @@ show let below_at_most_¬: [a: ℝ, b: ℝ, ab: a below b, ba: b at_most a, 𝟘
   }
 
 ## no real lieth tightly below itself.
-show let below_self: [a: ℝ, a below a, 𝟘] ≔ {
+show let below_self: [a: ℝ; a below a; 𝟘] ≔ {
   u ^ a below_at_most_¬ a u (a at_most_reflect)
 }
 
 ## constructive cotransitivity: if `a below c`, then for any `b` either
 ## `a below b` or `b below c`.
-show let below_split
-  : [a: ℝ, b: ℝ, c: ℝ, ac: a below c, (a below b) ∨ (b below c)]
+show let below_split: [a, b, c: ℝ; ac: a below c; (a below b) ∨ (b below c)]
   ≔ match ac {
     k below_at gap ^ (
       let m ≔ 7 product_step k
@@ -1128,7 +1122,7 @@ show let below_split
 
 ## `a below b` with `b at_most c` giveth `a below c`.
 show let below_at_most_transit
-  : [a: ℝ, b: ℝ, c: ℝ, ab: a below b, bc: b at_most c, a below c]
+  : [a, b, c: ℝ; ab: a below b; bc: b at_most c; a below c]
   ≔ match a below_split c b ab {
     ac inject₀ ^ ac,
     cb inject₁ ^ (c below_at_most_¬ b cb bc) initial
@@ -1136,14 +1130,14 @@ show let below_at_most_transit
 
 ## `a at_most b` with `b below c` giveth `a below c`.
 show let at_most_below_transit
-  : [a: ℝ, b: ℝ, c: ℝ, ab: a at_most b, bc: b below c, a below c]
+  : [a, b, c: ℝ; ab: a at_most b; bc: b below c; a below c]
   ≔ match b below_split a c bc {
     ba inject₀ ^ (b below_at_most_¬ a ba ab) initial,
     ac inject₁ ^ ac
   }
 
 ## constructively refuting `b below a` giveth `a at_most b`.
-show let not_below_at_most: [a: ℝ, b: ℝ, not_ba: (b below a) ¬, a at_most b] ≔ {
+show let not_below_at_most: [a, b: ℝ; not_ba: (b below a) ¬; a at_most b] ≔ {
   n ^
     (a approximate n) ≤_by_margin ((b approximate n) + (n modulus n)) {
       k ^ (
@@ -1199,7 +1193,7 @@ show let not_below_at_most: [a: ℝ, b: ℝ, not_ba: (b below a) ¬, a at_most b
 }
 
 ## tight order `a below b` implieth weak order `a at_most b`.
-show let below_at_most: [a: ℝ, b: ℝ, ab: a below b, a at_most b] ≔ match ab {
+show let below_at_most: [a, b: ℝ; ab: a below b; a at_most b] ≔ match ab {
   k below_at gap ^ (
     let a_k ≔ a approximate k
     let b_k ≔ b approximate k
@@ -1253,19 +1247,17 @@ show let below_at_most: [a: ℝ, b: ℝ, ab: a below b, a at_most b] ≔ match a
 }
 
 ## tight order `below` goeth through.
-show let below_transit
-  : [a: ℝ, b: ℝ, c: ℝ, ab: a below b, bc: b below c, a below c]
+show let below_transit: [a, b, c: ℝ; ab: a below b; bc: b below c; a below c]
   ≔ a below_at_most_transit b c ab (b below_at_most c bc)
 
 ## tight order `below` respecteth real equivalence `≈` on both sides.
 show let ≈_below_≈
-  : [a: ℝ, a′: ℝ, b: ℝ, b′: ℝ, aa′: a ≈ a′, bb′: b ≈ b′, ab: a below b,
-    a′ below b′]
+  : [a, a′, b, b′: ℝ; aa′: a ≈ a′; bb′: b ≈ b′; ab: a below b; a′ below b′]
   ≔ a′ at_most_below_transit a b′ (a ≈_at_most_latter a′ aa′)
     (a below_at_most_transit b b′ ab (b ≈_at_most_former b′ bb′))
 
 ## adding the same latter term preserveth tight order `below`.
-show let +_below: [a: ℝ, b: ℝ, c: ℝ, ab: a below b, (a + c) below (b + c)]
+show let +_below: [a, b, c: ℝ; ab: a below b; (a + c) below (b + c)]
   ≔ match ab {
     k below_at gap ^ (
       let m ≔ 8 product_step k
@@ -1322,20 +1314,19 @@ show let +_below: [a: ℝ, b: ℝ, c: ℝ, ab: a below b, (a + c) below (b + c)]
   }
 
 ## apartness is irreflexive.
-show let apart_self: [a: ℝ, (a apart a) ¬] ≔ {
+show let apart_self: [a: ℝ; (a apart a) ¬] ≔ {
   aa inject₀ ^ a below_self aa,
   aa inject₁ ^ a below_self aa
 }
 
 ## apartness is symmetric.
-show let apart_symmetry: [a: ℝ, b: ℝ, a apart b, b apart a] ≔ {
+show let apart_symmetry: [a, b: ℝ; a apart b; b apart a] ≔ {
   ab inject₀ ^ ab inject₁,
   ba inject₁ ^ ba inject₀
 }
 
 ## apartness is cotransitive.
-show let apart_split
-  : [a: ℝ, b: ℝ, c: ℝ, ac: a apart c, (a apart b) ∨ (b apart c)]
+show let apart_split: [a, b, c: ℝ; ac: a apart c; (a apart b) ∨ (b apart c)]
   ≔ match ac {
     u_ac inject₀ ^ match a below_split b c u_ac {
       u_ab inject₀ ^ (u_ab inject₀) inject₀,
@@ -1348,12 +1339,12 @@ show let apart_split
   }
 
 ## tightness of apartness: reals that are not apart are equivalent (`≈`).
-show let apart_tight: [a: ℝ, b: ℝ, not_apart: (a apart b) ¬, a ≈ b]
+show let apart_tight: [a, b: ℝ; not_apart: (a apart b) ¬; a ≈ b]
   ≔ a at_most_≈ b (a not_below_at_most b {ba ^ (ba inject₁) not_apart})
     (b not_below_at_most a {ab ^ (ab inject₀) not_apart})
 
 ## equivalent reals cannot be apart.
-show let ≈_apart_¬: [a: ℝ, b: ℝ, eq: a ≈ b, (a apart b) ¬] ≔ {
+show let ≈_apart_¬: [a, b: ℝ; eq: a ≈ b; (a apart b) ¬] ≔ {
   ab inject₀ ^ a below_at_most_¬ b ab (a ≈_at_most_latter b eq),
   ba inject₁ ^ b below_at_most_¬ a ba (a ≈_at_most_former b eq)
 }
@@ -1367,19 +1358,19 @@ show let one_apart_zero: (one @ℝ) apart zero ≔ zero_below_one inject₁
 # constructive reciprocal (`reciprocate`), division (`divide`), archimedean
 # bound,
 # and cauchy completeness (`cauchy`, `limit`, `limit_converge`).
-let lemma_zero_-+: [q: ℚ, (zero -+ q) = q] ≔ >{transit,
+let lemma_zero_-+: [q: ℚ; (zero -+ q) = q] ≔ >{transit,
   (zero @ℚ) -+_+ q,
   (_ + q) leibnitz (group_add~zero_- @ℚ),
   q zero_+
 }
 
-let lemma_-+_zero: [q: ℚ, (q -+ zero) = (q -)]
+let lemma_-+_zero: [q: ℚ; (q -+ zero) = (q -)]
   ≔ (q -+_+ zero) transit ((q -) +_zero)
 
 let lemma_zero_below_tail
-  : [a: ℝ, k: ℕ,
+  : [a: ℝ; k: ℕ;
     gap: ((k margin_three) ≤ (((zero @ℝ) approximate k) -+ (a approximate k))) =
-      yea, m: ℕ, tail_ok: (k ≤ m) = yea, ((k unit) ≤ (a approximate m)) = yea]
+      yea; m: ℕ; tail_ok: (k ≤ m) = yea; ((k unit) ≤ (a approximate m)) = yea]
   ≔ (
     let a_k ≔ a approximate k
     let a_m ≔ a approximate m
@@ -1401,7 +1392,7 @@ let lemma_zero_below_tail
   )
 
 ## a nonnegative rational hath a nonnegative reciprocal; `zero`'s is `zero`.
-let lemma_recip_nonneg: [q: ℚ, nonneg: (zero ≤ q) = yea, (zero ≤ (q /)) = yea]
+let lemma_recip_nonneg: [q: ℚ; nonneg: (zero ≤ q) = yea; (zero ≤ (q /)) = yea]
   ≔ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ≤ (q /)) = yea} {
     yea, known ^ {r ^ zero ≤ (r /)} yea_transport ((q ≍_= zero known) symmetry)
       ((zero ≤) yea_transport ((zero_/ @ℚ) symmetry) (zero ≤_reflect)),
@@ -1422,7 +1413,7 @@ let lemma_recip_nonneg: [q: ℚ, nonneg: (zero ≤ q) = yea, (zero ≤ (q /)) = 
   }
 
 let lemma_above_unit_recip
-  : [k: ℕ, q: ℚ, above: ((k unit) ≤ q) = yea, ((q /) ≤ ((k next) to @ℚ)) = yea]
+  : [k: ℕ; q: ℚ; above: ((k unit) ≤ q) = yea; ((q /) ≤ ((k next) to @ℚ)) = yea]
   ≔ (
     let nz ≔ k lemma_above_unit_nonzero q above
     let q_nonneg: (zero ≤ q) = yea
@@ -1444,7 +1435,7 @@ let lemma_above_unit_recip
   )
 
 let lemma_recip_‖
-  : [k: ℕ, q: ℚ, above: ((k unit) ≤ q) = yea,
+  : [k: ℕ; q: ℚ; above: ((k unit) ≤ q) = yea;
     (((q /) ‖) ≤ ((k next) to @ℚ)) = yea]
   ≔ (
     let nz ≔ k lemma_above_unit_nonzero q above
@@ -1457,7 +1448,7 @@ let lemma_recip_‖
   )
 
 let lemma_recip_-+_‖
-  : [p: ℚ, q: ℚ, nz_p: p ≠ zero, nz_q: q ≠ zero,
+  : [p, q: ℚ; nz_p: p ≠ zero; nz_q: q ≠ zero;
     (((p /) -+ (q /)) ‖) = (((p -+ q) ‖) · (((p /) ‖) · ((q /) ‖)))]
   ≔ (
     let r_p ≔ p /
@@ -1487,13 +1478,13 @@ let lemma_recip_-+_‖
     }
   )
 
-let positive_reciprocate_at: [a: ℝ, k: ℕ, n: ℕ, ℚ]
+let positive_reciprocate_at: [a: ℝ; k, n: ℕ; ℚ]
   ≔ (a approximate ((k product_step k) product_step n)) /
 
 let lemma_positive_reciprocate_regular
-  : [a: ℝ, k: ℕ,
+  : [a: ℝ; k: ℕ;
     gap: ((k margin_three) ≤ (((zero @ℝ) approximate k) -+ (a approximate k))) =
-      yea, (a positive_reciprocate_at k) regular]
+      yea; (a positive_reciprocate_at k) regular]
   ≔ {
     m, n ^ (
       let s ≔ k product_step k
@@ -1540,16 +1531,16 @@ let lemma_positive_reciprocate_regular
   }
 
 ## constructive reciprocal of a tightly positive real (`zero below a`).
-show let positive_reciprocate: [a: ℝ, pos: zero below a, ℝ] ≔ match pos {
+show let positive_reciprocate: [a: ℝ; pos: zero below a; ℝ] ≔ match pos {
   k below_at gap ^
     (a positive_reciprocate_at k) from_sequence
       (a lemma_positive_reciprocate_regular k gap)
 }
 
 let lemma_positive_reciprocate_step
-  : [a: ℝ, k: ℕ,
+  : [a: ℝ; k: ℕ;
     gap: ((k margin_three) ≤ (((zero @ℝ) approximate k) -+ (a approximate k))) =
-      yea,
+      yea;
     (a ·
       ((a positive_reciprocate_at k) from_sequence
         (a lemma_positive_reciprocate_regular k gap))) ≈ one]
@@ -1610,11 +1601,11 @@ let lemma_positive_reciprocate_step
   )
 
 let lemma_·_positive_reciprocate_≈
-  : [a: ℝ, pos: zero below a, (a · (a positive_reciprocate pos)) ≈ one]
+  : [a: ℝ; pos: zero below a; (a · (a positive_reciprocate pos)) ≈ one]
   ≔ match pos { k below_at gap ^ a lemma_positive_reciprocate_step k gap }
 
 ## negation turneth `a below zero` into `zero below (a -)`.
-show let below_zero_negate: [a: ℝ, neg: a below zero, zero below (a -)]
+show let below_zero_negate: [a: ℝ; neg: a below zero; zero below (a -)]
   ≔ match neg {
     k below_at gap ^
       k below_at
@@ -1624,16 +1615,16 @@ show let below_zero_negate: [a: ℝ, neg: a below zero, zero below (a -)]
   }
 
 ## constructive reciprocal of a real apart from `zero`.
-show let reciprocate: [a: ℝ, apart_zero: a apart zero, ℝ] ≔ match apart_zero {
+show let reciprocate: [a: ℝ; apart_zero: a apart zero; ℝ] ≔ match apart_zero {
   neg inject₀ ^ ((a -) positive_reciprocate (a below_zero_negate neg)) -,
   pos inject₁ ^ a positive_reciprocate pos
 }
 
 ## constructive division by a real apart from `zero`.
-show let divide: [a: ℝ, b: ℝ, apart_zero: b apart zero, ℝ]
+show let divide: [a, b: ℝ; apart_zero: b apart zero; ℝ]
   ≔ a · (b reciprocate apart_zero)
 
-let lemma_negate_mul_negate_≈: [a: ℝ, r: ℝ, (a · (r -)) ≈ ((a -) · r)]
+let lemma_negate_mul_negate_≈: [a, r: ℝ; (a · (r -)) ≈ ((a -) · r)]
   ≔ (a · (r -)) lemma_≈_from_bound ((a -) · r)
     ((a mul_bridge_bound (r -)) + ((a -) mul_bridge_bound r)) {
       m ^ (
@@ -1669,7 +1660,7 @@ let lemma_negate_mul_negate_≈: [a: ℝ, r: ℝ, (a · (r -)) ≈ ((a -) · r)]
 
 ## a real times its inverse is `one` up to `≈` for any real apart from `zero`.
 show let ·_reciprocate_≈
-  : [a: ℝ, apart_zero: a apart zero, (a · (a reciprocate apart_zero)) ≈ one]
+  : [a: ℝ; apart_zero: a apart zero; (a · (a reciprocate apart_zero)) ≈ one]
   ≔ match apart_zero {
     neg inject₀ ^ (
       let pos′ ≔ a below_zero_negate neg
@@ -1684,14 +1675,14 @@ show let ·_reciprocate_≈
 ## a real's inverse times the real is `one` up to `≈` for any real apart from
 ## `zero`.
 show let reciprocate_·_≈
-  : [a: ℝ, apart_zero: a apart zero, ((a reciprocate apart_zero) · a) ≈ one]
+  : [a: ℝ; apart_zero: a apart zero; ((a reciprocate apart_zero) · a) ≈ one]
   ≔ ((a reciprocate apart_zero) · a) ≈_transit (a · (a reciprocate apart_zero))
     one ((a reciprocate apart_zero) lemma_·_commute_≈ a)
     (a ·_reciprocate_≈ apart_zero)
 
 ## multiplying after `divide` recovereth the dividend up to `≈`.
 show let divide_·_≈
-  : [a: ℝ, b: ℝ, apart_zero: b apart zero, ((a divide b apart_zero) · b) ≈ a]
+  : [a, b: ℝ; apart_zero: b apart zero; ((a divide b apart_zero) · b) ≈ a]
   ≔ ((a · (b reciprocate apart_zero)) · b) ≈_transit
     (a · ((b reciprocate apart_zero) · b)) a
     (a ·_·_≈ (b reciprocate apart_zero) b)
@@ -1701,7 +1692,7 @@ show let divide_·_≈
 
 ## `divide` undoeth multiplying by a real apart from `zero` up to `≈`.
 show let ·_divide_≈
-  : [a: ℝ, b: ℝ, apart_zero: b apart zero, ((a · b) divide b apart_zero) ≈ a]
+  : [a, b: ℝ; apart_zero: b apart zero; ((a · b) divide b apart_zero) ≈ a]
   ≔ ((a · b) · (b reciprocate apart_zero)) ≈_transit
     (a · (b · (b reciprocate apart_zero))) a
     (a ·_·_≈ b (b reciprocate apart_zero))
@@ -1710,7 +1701,7 @@ show let ·_divide_≈
         (b ·_reciprocate_≈ apart_zero)) (a ·_one_≈))
 
 ## archimedean bound: every real hath norm at most `(a cap) to @ℝ`.
-show let archimedean: [a: ℝ, (a ‖) at_most ((a cap) to @ℝ)] ≔ {
+show let archimedean: [a: ℝ; (a ‖) at_most ((a cap) to @ℝ)] ≔ {
   n ^
     ((a approximate n) ‖) ≤_yea_transit ((a cap) to @ℚ)
       (((a cap) to @ℚ) + (n modulus n)) (a approximate_≤_cap n)
@@ -1722,16 +1713,16 @@ show let archimedean: [a: ℝ, (a ‖) at_most ((a cap) to @ℝ)] ≔ {
 
 ## a sequence `s` of reals is regular cauchy when `m s` and `n s` stay within
 ## `(m modulus n) to @ℝ`.
-show let cauchy: [s: [ℕ, ℝ], *]
-  ≔ [m: ℕ, n: ℕ, (((m s) -+ (n s)) ‖) at_most ((m modulus n) to @ℝ)]
+show let cauchy: [s: [ℕ; ℝ]; *]
+  ≔ [m, n: ℕ; (((m s) -+ (n s)) ‖) at_most ((m modulus n) to @ℝ)]
 
-let limit_index: [n: ℕ, ℕ] ≔ (n double_step) double_step
+let limit_index: [n: ℕ; ℕ] ≔ (n double_step) double_step
 
-let limit_at: [s: [ℕ, ℝ], n: ℕ, ℚ]
+let limit_at: [s: [ℕ; ℝ]; n: ℕ; ℚ]
   ≔ ((n limit_index) s) approximate (n limit_index)
 
 let lemma_limit_index_unit
-  : [n: ℕ, ((4 to @ℚ) · ((n limit_index) unit)) = (n unit)]
+  : [n: ℕ; ((4 to @ℚ) · ((n limit_index) unit)) = (n unit)]
   ≔ (
     let n′ ≔ n double_step
     let u′ ≔ (n limit_index) unit
@@ -1745,7 +1736,7 @@ let lemma_limit_index_unit
   )
 
 let lemma_limit_rearrange
-  : [u_a: ℚ, u_b: ℚ, u_c: ℚ, u_p: ℚ, u_q: ℚ,
+  : [u_a, u_b, u_c, u_p, u_q: ℚ;
     (((u_a + u_q) + ((u_b + u_c) + (u_p + u_p))) + (u_q + u_c)) =
       (((u_a + u_b) + (u_c + u_c)) + ((u_p + u_p) + (u_q + u_q)))]
   ≔ (
@@ -1767,7 +1758,7 @@ let lemma_limit_rearrange
   )
 
 let lemma_p_q_collapse
-  : [r: ℕ,
+  : [r: ℕ;
     ((((2 product_step r) unit) + ((2 product_step r) unit)) +
       ((((2 product_step r) double_step) unit) +
         (((2 product_step r) double_step) unit))) = (r unit)]
@@ -1781,7 +1772,7 @@ let lemma_p_q_collapse
     }
   )
 
-let lemma_limit_regular: [s: [ℕ, ℝ], ok: s cauchy, (s limit_at) regular] ≔ {
+let lemma_limit_regular: [s: [ℕ; ℝ]; ok: s cauchy; (s limit_at) regular] ≔ {
   m, n ^ (
     let m′ ≔ m limit_index
     let n′ ≔ n limit_index
@@ -1838,13 +1829,13 @@ let lemma_limit_regular: [s: [ℕ, ℝ], ok: s cauchy, (s limit_at) regular] ≔
 }
 
 ## the real limit of a regular cauchy sequence of reals.
-show let limit: [s: [ℕ, ℝ], ok: s cauchy, ℝ]
+show let limit: [s: [ℕ; ℝ]; ok: s cauchy; ℝ]
   ≔ (s limit_at) from_sequence (s lemma_limit_regular ok)
 
 ## cauchy completeness: `s limit ok` convergeth to `s` with modulus
 ## `(n unit) to @ℝ`.
 show let limit_converge
-  : [s: [ℕ, ℝ], ok: s cauchy, n: ℕ,
+  : [s: [ℕ; ℝ]; ok: s cauchy; n: ℕ;
     (((n s) -+ (s limit ok)) ‖) at_most ((n unit) to @ℝ)]
   ≔ {
     k ^ (

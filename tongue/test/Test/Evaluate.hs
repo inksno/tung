@@ -16,18 +16,18 @@ group =
 
 deterministic :: [(String, String, String)]
 deterministic =
-  [ ("explicit type inputs are erased beside value inputs", "let f:[@a:*, @b:*, x:a, _:b, a] ≔ x yield +1 f @ℤ @string 'x'", "eval ok: +1"),
-    ("instance method type inputs are erased", "let id:[@a:*, x:a, a] ≔ x class owner:[a:*, *] { let copy:[@b:*, a, b, b] } bizen:ℤ owner { let copy:[@c:*, _:ℤ, x:c, c] ≔ x id @c } yield +1 copy 'x'", "eval ok: 'x'"),
-    ("unused type inputs requireth no runtime argument", "let value:[@a:*, ℤ] ≔ +7 yield value @string", "eval ok: +7"),
-    ("higher-rank argument is erased and instantiated twice", "type pair: * { pair_of: [number: ℤ, word: string, pair] } let both:[f:[@a:*, a, a], pair] ≔ (+1 f) pair_of ('x' f) let id: [@a:*, x: a, a] ≔ x yield (id both).number", "eval ok: +1"),
-    ("polymorphic return needs no runtime type arguments", "let make:[_:ℤ, [@a:*, a, a]] ≔ {x ^ x} yield 'yes' (+1 make)", "eval ok: 'yes'"),
+  [ ("explicit type inputs are erased beside value inputs", "let f:[@a:*; @b:*; x:a; _:b; a] ≔ x yield +1 f @ℤ @string 'x'", "eval ok: +1"),
+    ("instance method type inputs are erased", "let id:[@a:*; x:a; a] ≔ x class owner:[a:*; *] { let copy:[@b:*; a; b; b] } bizen:ℤ owner { let copy:[@c:*; _:ℤ; x:c; c] ≔ x id @c } yield +1 copy 'x'", "eval ok: 'x'"),
+    ("unused type inputs requireth no runtime argument", "let value:[@a:*; ℤ] ≔ +7 yield value @string", "eval ok: +7"),
+    ("higher-rank argument is erased and instantiated twice", "type pair: * { pair_of: [number: ℤ; word: string; pair] } let both:[f:[@a:*; a; a]; pair] ≔ (+1 f) pair_of ('x' f) let id: [@a:*; x: a; a] ≔ x yield (id both).number", "eval ok: +1"),
+    ("polymorphic return needs no runtime type arguments", "let make:[_:ℤ; [@a:*; a; a]] ≔ {x ^ x} yield 'yes' (+1 make)", "eval ok: 'yes'"),
     ("left-associated sequence", "bring often.tung yield <{-+, +10, +3, +2}", "eval ok: +9"),
     ("right-associated sequence", "bring often.tung yield >{-+, +10, +3, +2}", "eval ok: -11"),
-    ("nested brace forms share type and expression boundaries", "bring often.tung type inner: * { inner_of: [value: ℤ, inner] } type outer: * { outer_of: [callback: [ℤ, ℤ], nested: inner, outer] } let record:outer ≔ {x ^ <{+, x, +1}} outer_of (+2 inner_of) yield record.nested.value record.callback", "eval ok: +3"),
+    ("nested brace forms share type and expression boundaries", "bring often.tung type inner: * { inner_of: [value: ℤ; inner] } type outer: * { outer_of: [callback: [ℤ; ℤ]; nested: inner; outer] } let record:outer ≔ {x ^ <{+, x, +1}} outer_of (+2 inner_of) yield record.nested.value record.callback", "eval ok: +3"),
     ("term type ascription is erased before evaluation", "bring often.tung yield (+1 + +2: ℤ)", "eval ok: +3"),
-    ("ascribed anonymous function remaineth recursive", "bring often.tung let factorial ≔ ({ 0 ^ 1, n next ^ (n next) · (n factorial) }: [ℕ, ℕ]) yield 5 factorial", "eval ok: 120"),
+    ("ascribed anonymous function remaineth recursive", "bring often.tung let factorial ≔ ({ 0 ^ 1, n next ^ (n next) · (n factorial) }: [ℕ; ℕ]) yield 5 factorial", "eval ok: 120"),
     ("ℤ arithmetic is arbitrary precision", "bring often.tung yield +999999999999999999999999999999 + +1", "eval ok: +1000000000000000000000000000000"),
-    ("foreign key selecteth a host function independently of the let name", "let plus:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign yield +1 plus +2", "eval ok: +3"),
+    ("foreign key selecteth a host function independently of the let name", "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1 plus +2", "eval ok: +3"),
     ("unicode string", "yield 'λ字'", "eval ok: 'λ字'"),
     ("unicode control rendering useth decimal terminator", "yield `\\1;", "eval ok: `\\1;"),
     ("float arithmetic", "bring often.tung yield 0.5 + 0.25", "eval ok: 0.75"),
@@ -38,64 +38,64 @@ deterministic =
     ("an infinite float floor yieldeth none", "bring _foreign.tung yield (1.0 divide_float 0.0) ⌊", "eval ok: none"),
     ("a nan float floor yieldeth none", "bring _foreign.tung yield (0.0 divide_float 0.0) ⌊", "eval ok: none"),
     ("float is ignoreth literal spelling", "bring often.tung type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield 1.0 ≍ 1.00", "eval ok: yea"),
-    ("bracketed natural constructors construct and match", "type nat: * { zero: nat, suc: [nat, nat] } yield match zero suc { x suc ^ +1, zero ^ +0 }", "eval ok: +1"),
-    ("bracketed list constructors preserve native ABI", "type list: [a:*, *] { empty: a list, ‥: [a, a list, a list] } yield match (+1 ‥ empty) { first ‥ _ ^ first, empty ^ +0 }", "eval ok: +1"),
+    ("bracketed natural constructors construct and match", "type nat: * { zero: nat, suc: [nat; nat] } yield match zero suc { x suc ^ +1, zero ^ +0 }", "eval ok: +1"),
+    ("bracketed list constructors preserve native ABI", "type list: [a:*; *] { empty: a list, ‥: [a; a list; a list] } yield match (+1 ‥ empty) { first ‥ _ ^ first, empty ^ +0 }", "eval ok: +1"),
     ("indexed constructor match useth its refined payload", indexedUnpackSource ++ "yield (+3 integer) unpack", "eval ok: +3"),
     ("indexed constructor match useth its other branch", indexedUnpackSource ++ "yield ('hi' textual) unpack", "eval ok: 'hi'"),
     ("float ordering is numeric", "bring often.tung type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield 2.0 ≤ 10.0", "eval ok: yea"),
-    ("curried partial application", "bring often.tung let hath_+: [a: ℤ, b: ℤ, ℤ] ≔ a + b let add_one ≔ +1 hath_+ yield +2 add_one", "eval ok: +3"),
-    ("local recursive function", "bring often.tung type nat: * { zero: nat, suc: [nat, nat] } let count ≔ (let loop: [nat, ℤ] ≔ { zero ^ +0, n suc ^ +1 + (n loop) } yield loop) yield ((zero suc) suc) count", "eval ok: +2"),
-    ("recursive calls retain inferred evidence", "bring often.tung class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ, ℤ, ℤ] ≔ { 0, x ^ x identity, n next, x ^ n loop x } yield 2 loop +3", "eval ok: +4"),
-    ("recursive evidence surviveth a nested polymorphic binding", "bring often.tung class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ, ℤ, ℤ] ≔ { 0, x ^ x identity, n next, x ^ (let echo: [y:] ≔ y identity yield (n loop x) echo) } yield 2 loop +3", "eval ok: +6"),
-    ("dollar function segment", "bring often.tung let f: [x: ℤ, ℤ] ≔ x + +1 let h: [x: ℤ, y: ℤ, z: ℤ, ℤ] ≔ (x + y) · z yield +1 f $h +2 +3", "eval ok: +12"),
-    ("lexical closure", "let x ≔ +1 let f: [_: ℤ, ℤ] ≔ x yield (let x ≔ +2 yield +0 f)", "eval ok: +1"),
+    ("curried partial application", "bring often.tung let hath_+: [a: ℤ; b: ℤ; ℤ] ≔ a + b let add_one ≔ +1 hath_+ yield +2 add_one", "eval ok: +3"),
+    ("local recursive function", "bring often.tung type nat: * { zero: nat, suc: [nat; nat] } let count ≔ (let loop: [nat; ℤ] ≔ { zero ^ +0, n suc ^ +1 + (n loop) } yield loop) yield ((zero suc) suc) count", "eval ok: +2"),
+    ("recursive calls retain inferred evidence", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ n loop x } yield 2 loop +3", "eval ok: +4"),
+    ("recursive evidence surviveth a nested polymorphic binding", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ (let echo: [y:] ≔ y identity yield (n loop x) echo) } yield 2 loop +3", "eval ok: +6"),
+    ("dollar function segment", "bring often.tung let f: [x: ℤ; ℤ] ≔ x + +1 let h: [x: ℤ; y: ℤ; z: ℤ; ℤ] ≔ (x + y) · z yield +1 f $h +2 +3", "eval ok: +12"),
+    ("lexical closure", "let x ≔ +1 let f: [_: ℤ; ℤ] ≔ x yield (let x ≔ +2 yield +0 f)", "eval ok: +1"),
     ("sequential shadowing preserveth each preceding local", "bring often.tung yield (let value ≔ +1 let value ≔ value + +1 let value ≔ value + +1 yield value)", "eval ok: +3"),
     ("nested same-string pattern binders remain distinct", "bring often.tung yield match +1 { value ^ (match +2 { value ^ value }) + value }", "eval ok: +3"),
     ("multi-scrutinee match", boolData ++ "yield match yea, nay { yea, yea ^ +1, yea, nay ^ +2, nay, yea ^ +3, nay, nay ^ +4 }", "eval ok: +2"),
     ("nested constructor match", boolData ++ optionData ++ "yield match nay some { yea some ^ +1, nay some ^ +2, none ^ +0 }", "eval ok: +2"),
     ("ℤ match patterns", "yield match -1 { +0 ^ +10, -1 ^ +20, _ ^ +30 }", "eval ok: +20"),
     ("ℤ patterns fall through", "yield match +2 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +30"),
-    ("alternative constructor patterns share bindings", "type choice: [a:*, *] { left: [a, a choice], right: [a, a choice] } yield match +2 right { x left; x right ^ x }", "eval ok: +2"),
+    ("alternative constructor patterns share bindings", "type choice: [a:*; *] { left: [a; a choice], right: [a; a choice] } yield match +2 right { x left; x right ^ x }", "eval ok: +2"),
     ("string match patterns", "yield match 'yes' { 'yes' ^ +1, _ ^ +0 }", "eval ok: +1"),
-    ("unchosen arm is not evaluated", boolData ++ "yield match yea { yea ^ +1, nay ^ +0 (sorry:[ℤ, ℤ]) }", "eval ok: +1"),
-    ("foreign arity followeth a transparent alias", "let binary:* ≔ [ℤ, ℤ, ℤ] let plus:binary ≔ 'add_integer' foreign yield +1 plus +2", "eval ok: +3"),
+    ("unchosen arm is not evaluated", boolData ++ "yield match yea { yea ^ +1, nay ^ +0 (sorry:[ℤ; ℤ]) }", "eval ok: +1"),
+    ("foreign arity followeth a transparent alias", "let binary:* ≔ [ℤ; ℤ; ℤ] let plus:binary ≔ 'add_integer' foreign yield +1 plus +2", "eval ok: +3"),
     ("an unused top-level definition is not computed", "let missing:ℤ ≔ sorry yield +1", "eval ok: +1"),
     ("a demanded top-level definition is computed", "let missing:ℤ ≔ sorry yield missing", "eval error: reached sorry"),
-    ("an unused argument is not computed", "let ignore:[_:ℤ, ℤ] ≔ +7 yield (+1 (sorry:[ℤ, ℤ])) ignore", "eval ok: +7"),
-    ("an unused local definition is not computed", "yield (let unused:ℤ ≔ +1 (sorry:[ℤ, ℤ]) yield +7)", "eval ok: +7"),
-    ("a field projection computeth only the selected field", "type keep: * { keep_of: [kept: ℤ, unused: ℤ, keep] } yield (+7 keep_of (+1 (sorry:[ℤ, ℤ]))).kept", "eval ok: +7"),
-    ("recursion under a match computeth only the chosen branch", rowData ++ "let flips: [r: row, inside: 𝟚, ℕ] ≔ match r { stop ^ 0, _ more leftover ^ match inside { yea ^ (leftover flips nay) next, nay ^ leftover flips yea } } yield (64 ones) flips yea", "eval ok: 32"),
+    ("an unused argument is not computed", "let ignore:[_:ℤ; ℤ] ≔ +7 yield (+1 (sorry:[ℤ; ℤ])) ignore", "eval ok: +7"),
+    ("an unused local definition is not computed", "yield (let unused:ℤ ≔ +1 (sorry:[ℤ; ℤ]) yield +7)", "eval ok: +7"),
+    ("a field projection computeth only the selected field", "type keep: * { keep_of: [kept: ℤ; unused: ℤ; keep] } yield (+7 keep_of (+1 (sorry:[ℤ; ℤ]))).kept", "eval ok: +7"),
+    ("recursion under a match computeth only the chosen branch", rowData ++ "let flips: [r: row; inside: 𝟚; ℕ] ≔ match r { stop ^ 0, _ more leftover ^ match inside { yea ^ (leftover flips nay) next, nay ^ leftover flips yea } } yield (64 ones) flips yea", "eval ok: 32"),
     ("a user function computeth only its selected recursive input", recursiveChoiceSource, "eval ok: +8"),
-    ("an unused constructor field and recursive hypothesis are not computed", rowData ++ "let first: [r: row, 𝟚] ≔ match r { stop ^ nay, c more _ ^ c } yield (yea more (0 (sorry:[ℕ, row]))) first", "eval ok: yea"),
+    ("an unused constructor field and recursive hypothesis are not computed", rowData ++ "let first: [r: row; 𝟚] ≔ match r { stop ^ nay, c more _ ^ c } yield (yea more (0 (sorry:[ℕ; row]))) first", "eval ok: yea"),
     ("reaching an axiom is a runtime error", boolData ++ "axiom missing: 𝟚 yield missing", "eval error: reached axiom 'missing'"),
-    ("a yielded value is computed in full", "type keep: * { keep_of: [kept: ℤ, missing: ℤ, keep] } yield +1 keep_of (sorry: ℤ)", "eval error: reached sorry"),
+    ("a yielded value is computed in full", "type keep: * { keep_of: [kept: ℤ; missing: ℤ; keep] } yield +1 keep_of (sorry: ℤ)", "eval error: reached sorry"),
     ("a yielded effect is performed", "bring type/one.tung " ++ sleepBinding ++ "yield 0 sleep", "eval ok: only"),
-    ("effect_bind passeth a result on", effectPrelude ++ "let plus:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign yield (+2 pure) bind { x ^ (x plus +1) pure }", "eval ok: +3"),
+    ("effect_bind passeth a result on", effectPrelude ++ "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield (+2 pure) bind { x ^ (x plus +1) pure }", "eval ok: +3"),
     ("an effect is a value until performed", effectPrelude ++ "let action:ℤ effect ≔ +1 pure yield (let unused ≔ action yield +2)", "eval ok: +2"),
-    ("class laws are erased", "bring is.tung class hath_identity:[a:*, *] { let identity:[a, a] let rule:[x: a, (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:] ≔ x let rule ≔ sorry } yield +2 identity", "eval ok: +2"),
-    ("result-only member useth expected type", "class hath_origin:[a:*, *] { let origin:a } bizen:ℤ hath_origin { let origin ≔ +7 } let value:ℤ ≔ origin yield value", "eval ok: +7"),
-    ("different instances dispatch by inferred type", "class hath_label:[a:*, *] { let label:[a, string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } yield 'x' label", "eval ok: 'string'"),
-    ("constraint function receiveth its caller dictionary", "class hath_label:[a:*, *] { let label:[a, string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } let labelled:[@a:*, @:a hath_label, x: a, string] ≔ x label yield +1 labelled", "eval ok: 'ℤ'"),
-    ("child dictionary useth a direct parent instance", "class hath_parent:[a:*, *] { let parent:[a, a] } class hath_child:[a:*, @:a hath_parent, *] { let child:[a, a] } bizen:ℤ hath_parent { let parent: [x:] ≔ x } bizen:ℤ hath_child { let child: [x:] ≔ x parent } yield +4 child", "eval ok: +4"),
-    ("repeated bizen calls retain a preceding private value", "bring often.tung class hath_bump:[a:*, *] { let bump:[a, a] } let offset ≔ +2 bizen:ℤ hath_bump { let bump: [x:] ≔ x + offset } yield (+1 bump) + (+2 bump)", "eval ok: +7"),
-    ("bizen may precede its resolved class declaration", "bizen:ℤ hath_identity { let identity: [x:] ≔ x } class hath_identity:[a:*, *] { let identity:[a, a] } yield +3 identity", "eval ok: +3"),
-    ("bizen constraint remaineth an external dictionary", "bring often.tung class hath_combine:[a:*, *] { let combine:[a, a, a] } bizen:ℤ hath_combine { let combine: [x:, y:] ≔ x + y } type _box: [a:*, *] { box: [a, a _box] } bizen:[@a:*, @:a hath_combine, (a _box) hath_combine] { let combine: [x box:, y box:] ≔ (x combine y) box } yield (+1 box) combine (+2 box)", "eval ok: (+3 box)")
+    ("class laws are erased", "bring is.tung class hath_identity:[a:*; *] { let identity:[a; a] let rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:] ≔ x let rule ≔ sorry } yield +2 identity", "eval ok: +2"),
+    ("result-only member useth expected type", "class hath_origin:[a:*; *] { let origin:a } bizen:ℤ hath_origin { let origin ≔ +7 } let value:ℤ ≔ origin yield value", "eval ok: +7"),
+    ("different instances dispatch by inferred type", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } yield 'x' label", "eval ok: 'string'"),
+    ("constraint function receiveth its caller dictionary", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } let labelled:[@a:*; @:a hath_label; x: a; string] ≔ x label yield +1 labelled", "eval ok: 'ℤ'"),
+    ("child dictionary useth a direct parent instance", "class hath_parent:[a:*; *] { let parent:[a; a] } class hath_child:[a:*; @:a hath_parent; *] { let child:[a; a] } bizen:ℤ hath_parent { let parent: [x:] ≔ x } bizen:ℤ hath_child { let child: [x:] ≔ x parent } yield +4 child", "eval ok: +4"),
+    ("repeated bizen calls retain a preceding private value", "bring often.tung class hath_bump:[a:*; *] { let bump:[a; a] } let offset ≔ +2 bizen:ℤ hath_bump { let bump: [x:] ≔ x + offset } yield (+1 bump) + (+2 bump)", "eval ok: +7"),
+    ("bizen may precede its resolved class declaration", "bizen:ℤ hath_identity { let identity: [x:] ≔ x } class hath_identity:[a:*; *] { let identity:[a; a] } yield +3 identity", "eval ok: +3"),
+    ("bizen constraint remaineth an external dictionary", "bring often.tung class hath_combine:[a:*; *] { let combine:[a; a; a] } bizen:ℤ hath_combine { let combine: [x:; y:] ≔ x + y } type _box: [a:*; *] { box: [a; a _box] } bizen:[@a:*; @:a hath_combine; (a _box) hath_combine] { let combine: [x box:; y box:] ≔ (x combine y) box } yield (+1 box) combine (+2 box)", "eval ok: (+3 box)")
   ]
 
 indexedUnpackSource :: String
 indexedUnpackSource =
-  "type tag: [a:*, *] { integer: [ℤ, ℤ tag], textual: [string, string tag] } "
-    ++ "let unpack:[@a:*, x:a tag, a] ≔ match x { n integer ^ n, t textual ^ t } "
+  "type tag: [a:*; *] { integer: [ℤ; ℤ tag], textual: [string; string tag] } "
+    ++ "let unpack:[@a:*; x:a tag; a] ≔ match x { n integer ^ n, t textual ^ t } "
 
 -- both inputs recurse; the discarded path faileth at its base.
 recursiveChoiceSource :: String
 recursiveChoiceSource =
   rowData
     ++ """
-       let hath_+:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign
-       let choose:[flag:𝟚, yes:ℤ, no:ℤ, ℤ] ≔ match flag { yea ^ yes, nay ^ no }
-       let count:[r:row, flag:𝟚, ℤ] ≔ match r {
-         stop ^ match flag { yea ^ +0, nay ^ +0 (sorry:[ℤ, ℤ]) },
+       let hath_+:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
+       let choose:[flag:𝟚; yes:ℤ; no:ℤ; ℤ] ≔ match flag { yea ^ yes, nay ^ no }
+       let count:[r:row; flag:𝟚; ℤ] ≔ match r {
+         stop ^ match flag { yea ^ +0, nay ^ +0 (sorry:[ℤ; ℤ]) },
          _ more leftover ^ flag choose (+1 hath_+ (leftover count yea)) (leftover count nay)
        }
        yield (8 ones) count yea
@@ -106,14 +106,14 @@ typeErrors :: [(String, String)]
 typeErrors =
   [ ("captured alias mismatch is rejected before evaluation", "let bad: [x:] ≔ (let y ≔ x let number:ℤ ≔ y yield number + +1) yield 'oops' bad"),
     ("non-function application", "yield +1 +2"),
-    ("constructor overapplication", "type _box: [a:*, *] { box: [a, a _box] } yield +1 box +2")
+    ("constructor overapplication", "type _box: [a:*; *] { box: [a; a _box] } yield +1 box +2")
   ]
 
 importedCases :: Map.Map String String -> [Test]
 importedCases imports =
   [ evalOkWith
       "a local term and an imported constructor retain distinct runtime identities"
-      "bring token.tung type pair: * { pair_of: [constructor: token, local: ℤ, pair] } let box ≔ +7 yield token~box pair_of box"
+      "bring token.tung type pair: * { pair_of: [constructor: token; local: ℤ; pair] } let box ≔ +7 yield token~box pair_of box"
       (Map.singleton "token.tung" "show type token: * { box: token }")
       "eval ok: (box +7 pair_of)",
     evalOkWith "imported call" "bring often.tung bring file.tung yield +2 inc" (Map.insert "file.tung" "bring often.tung show let inc: [x:] ≔ x + +1" imports) "eval ok: +3",
@@ -121,11 +121,11 @@ importedCases imports =
     evalOkWith "a local and its imported predecessor retain distinct identities" "bring often.tung bring source.tung let value ≔ source~value + +1 yield value + source~value" (Map.insert "source.tung" "show let value ≔ +2" imports) "eval ok: +5",
     evalTypeErrWith "a local value shadoweth an imported constructor in patterns" "bring type/two.tung let yea:𝟚 ≔ two~yea yield match yea { yea ^ +1, nay ^ +0 }" imports,
     evalOkWith "a qualified pattern still reacheth a shadowed constructor" "bring type/two.tung let yea ≔ +0 yield match two~yea { two~yea ^ +1, nay ^ +0 }" imports "eval ok: +1",
-    evalOkWith "default use alias worketh for values, classes, and constructor patterns" "bring type/item.tung let value:item~_item ≔ item~empty yield match (value item~identity) { item~item ^ +1 }" (Map.insert "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:_item hath_identity { let identity: [x:] ≔ x } show let empty:_item ≔ item" imports) "eval ok: +1",
+    evalOkWith "default use alias worketh for values, classes, and constructor patterns" "bring type/item.tung let value:item~_item ≔ item~empty yield match (value item~identity) { item~item ^ +1 }" (Map.insert "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:] ≔ x } show let empty:_item ≔ item" imports) "eval ok: +1",
     evalOkWith "derived class operations" "bring often.tung yield (+1 < +2) ⋏ (+1 ≭ +2)" imports "eval ok: yea",
     evalOkWith "false implieth false" "bring often.tung yield nay ≤ nay" imports "eval ok: yea",
     evalOkWith "true doth not imply false" "bring often.tung yield yea ≤ nay" imports "eval ok: nay",
-    evalOkWith "next patterns recurse on a natural" "bring often.tung let double: [n: ℕ, ℕ] ≔ match n { 0 ^ 0, m next ^ (m double) + 2 } yield 3 double" imports "eval ok: 6",
+    evalOkWith "next patterns recurse on a natural" "bring often.tung let double: [n: ℕ; ℕ] ≔ match n { 0 ^ 0, m next ^ (m double) + 2 } yield 3 double" imports "eval ok: 6",
     evalOkWith "next addeth one to a natural" "yield (2 next) next" imports "eval ok: 4",
     evalOkWith "euclidean division returneth quotient and remainder for a negative divisor" "bring often.tung bring type/and.tung yield +5 % -3" imports "eval ok: (-1 +2 ⸴)",
     evalOkWith "euclidean division returneth quotient and remainder for a negative dividend" "bring often.tung bring type/and.tung yield -5 % +3" imports "eval ok: (-2 +1 ⸴)",
@@ -137,23 +137,23 @@ importedCases imports =
     evalOkWith "shared diamond import" "bring often.tung bring left.tung bring right.tung yield left~left + right~right" (diamondImports <> imports) "eval ok: +5",
     evalOkWith "diamond import keepeth one bizen identity" "bring left.tung bring right.tung yield +3 left~identity" (instanceDiamondImports <> imports) "eval ok: +3",
     evalOkWith "qualified classes from different modules stay distinct" "bring often.tung bring left.tung bring right.tung yield +3 left~identity" (distinctClassImports <> imports) "eval ok: +4",
-    evalOkWith "inherited same-named members select the requested class" (collidingMemberPrelude ++ "bizen:ℤ first { let tag: [_:] ≔ +1 } bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let own: [_:] ≔ +3 } let outcome:[@a:*, @:a both, x: a, ℤ] ≔ x right~tag yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +2",
-    evalOkWith "a child member override doth not replace a sibling class member" ("bring often.tung " ++ collidingMemberPrelude ++ "bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let tag: [_:] ≔ +10 let own: [_:] ≔ +3 } let outcome:[@a:*, @:a both, x: a, ℤ] ≔ (x left~tag) + (x right~tag) yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +12",
+    evalOkWith "inherited same-named members select the requested class" (collidingMemberPrelude ++ "bizen:ℤ first { let tag: [_:] ≔ +1 } bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let own: [_:] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ x right~tag yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +2",
+    evalOkWith "a child member override doth not replace a sibling class member" ("bring often.tung " ++ collidingMemberPrelude ++ "bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let tag: [_:] ≔ +10 let own: [_:] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ (x left~tag) + (x right~tag) yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +12",
     evalOkWith "instances in extension-sharing paths stay distinct" "bring often.tung bring a.tung one bring a.extra.tung two yield (+1 one~identity) + (+1 two~identity)" (samePrefixInstanceImports <> imports) "eval ok: +13",
     evalOkWith "instances beneath dotted directories stay distinct" "bring often.tung bring pkg.one/identity.tung one bring pkg.two/identity.tung two yield (+1 one~identity) + (+1 two~identity)" (dottedDirectoryInstanceImports <> imports) "eval ok: +13",
     evalOkWith "same-spelled imported data types dispatch through distinct instances" "bring often.tung bring common.tung bring left.tung bring right.tung yield (left~value common~label) + (right~value common~label)" (nominalTypeInstanceImports <> imports) "eval ok: +11",
     evalOkWith "an imported transparent alias useth its underlying instance" "bring base.tung bring alias.tung yield alias~value base~label" (transparentAliasInstanceImports <> imports) "eval ok: +7",
     evalOkWith "an exported alias retaineth its private nominal instance" "bring opaque.tung opaque yield opaque~value opaque~label" (privateAliasInstanceImports <> imports) "eval ok: +7",
-    evalOkWith "a local class and bizen shadow an imported namesake" "bring often.tung bring left.tung class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 } yield (+1 identity) + (+1 left~identity)" (distinctClassImports <> imports) "eval ok: +5",
-    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "bring left.tung class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } let imported_use:[@a:*, @:a left~hath_identity, x: a, a] ≔ x left~identity let local_use:[@a:*, @:a hath_identity, x: a, a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
+    evalOkWith "a local class and bizen shadow an imported namesake" "bring often.tung bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 } yield (+1 identity) + (+1 left~identity)" (distinctClassImports <> imports) "eval ok: +5",
+    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } let imported_use:[@a:*; @:a left~hath_identity; x: a; a] ≔ x left~identity let local_use:[@a:*; @:a hath_identity; x: a; a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
     evalOkWith "value survives a named re-export" "bring middle.tung yield value" (reexportImports <> imports) "eval ok: +7",
     evalOkWith "qualified re-export outranketh a shadowing local" "bring often.tung bring middle.tung let value ≔ +3 yield middle~value + value" (reexportImports <> imports) "eval ok: +10",
     evalOkWith "class bizen survives an import" "bring identity.tung yield +3 identity" (identityImports <> imports) "eval ok: +3",
-    evalOkWith "specific bizen outranketh a blanket instance" "bring often.tung class hath_identity:[a:*, *] { let identity:[a, a] } bizen:[@a:*, a hath_identity] { let identity: [x:] ≔ x } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } yield +1 identity" imports "eval ok: +2",
+    evalOkWith "specific bizen outranketh a blanket instance" "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:[@a:*; a hath_identity] { let identity: [x:] ≔ x } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } yield +1 identity" imports "eval ok: +2",
     evalOkWith "data constructor survives a named re-export" "bring data_middle.tung yield +4 box" (dataReexportImports <> imports) "eval ok: (+4 box)",
     evalOkWith "constructor identity survives a different re-export path" "bring data_base.tung bring data_middle.tung yield match +4 data_middle~box { x data_base~box ^ x }" (dataReexportImports <> imports) "eval ok: +4",
     evalOkWith "constructor pattern surviveth a middle-module re-export" "bring middle.tung yield match middle~off { middle~off ^ +1 }" (constructorReexportImports <> imports) "eval ok: +1",
-    evalOkWith "qualified constructor pattern useth import alias" "bring alias.tung yield match +4 alias~box { x alias~box ^ x }" (Map.insert "alias.tung" "show type _box: [a:*, *] { box: [a, a _box] }" imports) "eval ok: +4",
+    evalOkWith "qualified constructor pattern useth import alias" "bring alias.tung yield match +4 alias~box { x alias~box ^ x }" (Map.insert "alias.tung" "show type _box: [a:*; *] { box: [a; a _box] }" imports) "eval ok: +4",
     evalTypeErrWith "private qualified value is rejected before runtime" "bring private.tung yield private~hidden" (Map.fromList [("private.tung", "let hidden ≔ +1")]),
     evalOkWith "string converteth to a unicode list" "bring often.tung bring type/list.tung yield 'λ😀' to @(unicode list)" imports "eval ok: (`λ (`😀 empty ‥) ‥)",
     evalOkWith "unicode converteth to its scalar ℕ" "bring often.tung yield `😀 to @ℕ" imports "eval ok: 128512",
@@ -175,7 +175,7 @@ importedCases imports =
     evalOkWith "boolean complement negateth" "bring often.tung yield yea ∁" imports "eval ok: nay",
     evalTypeErrWith "bounded lattice need not have a complement" "bring often.tung yield mid ∁" imports,
     evalOkWith "ℤ lattice chooseth the lesser value" "bring often.tung yield +3 ⋏ +2" imports "eval ok: +2",
-    evalOkWith "total order supplieth a distributive lattice" "bring often.tung let distribute:[@a:*, @:a lattice_distributive, x: a, y: a, z: a, a] ≔ x ⋏ (y ⋎ z) yield +3 distribute +2 +4" imports "eval ok: +3",
+    evalOkWith "total order supplieth a distributive lattice" "bring often.tung let distribute:[@a:*; @:a lattice_distributive; x: a; y: a; z: a; a] ≔ x ⋏ (y ⋎ z) yield +3 distribute +2 +4" imports "eval ok: +3",
     evalOkWith "non-total powerset lattice joineth predicates" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { x ^ x ≍ +1 } let two:ℤ powerset ≔ { x ^ x ≍ +2 } let joined ≔ one ‥ (two ‥ list~empty) $ …⋎ yield joined ∋ +2" imports "eval ok: yea",
     evalOkWith "empty powerset meet yieldeth the universal set" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/functor/catamorphism.tung let values:(ℤ powerset) list ≔ list~empty let all ≔ values …⋏ yield all ∋ +42" imports "eval ok: yea",
     evalOkWith "pattern binders do not become constructor patterns" "bring often.tung bring type/list.tung type bit: * { off: bit } yield +0 till +3 $ map { _ ^ off } $ map { _ ^ +1 }" imports "eval ok: (+1 (+1 (+1 empty ‥) ‥) ‥)",
@@ -184,7 +184,7 @@ importedCases imports =
     evalOkWith "sum either consumeth selected side" "bring often.tung bring type/or.tung yield (+2 inject₁) either { x ^ x + +1 } { y ^ y · +3 }" imports "eval ok: +6",
     evalOkWith "sum bimap mapeth the selected side" "bring often.tung bring type/or.tung let value:ℤ ∨ string ≔ +2 inject₀ yield match (value bimap { x ^ x + +1 } { string ^ string }) { x inject₀ ^ x, _ inject₁ ^ +0 }" imports "eval ok: +3",
     evalOkWith "sum functor mapeth the right side" "bring often.tung bring type/or.tung let value:string ∨ ℤ ≔ +2 inject₁ yield match (value map { x ^ x + +1 }) { _ inject₀ ^ +0, x inject₁ ^ x }" imports "eval ok: +3",
-    evalOkWith "sum applicative applieth the right side" "bring often.tung bring type/or.tung let value:string ∨ ℤ ≔ +2 inject₁ let f:string ∨ [ℤ, ℤ] ≔ { x ^ x + +3 } inject₁ yield match value apply f { _ inject₀ ^ +0, x inject₁ ^ x }" imports "eval ok: +5",
+    evalOkWith "sum applicative applieth the right side" "bring often.tung bring type/or.tung let value:string ∨ ℤ ≔ +2 inject₁ let f:string ∨ [ℤ; ℤ] ≔ { x ^ x + +3 } inject₁ yield match value apply f { _ inject₀ ^ +0, x inject₁ ^ x }" imports "eval ok: +5",
     evalOkWith "sum monad preserveth a left value" "bring often.tung bring type/or.tung let value:string ∨ ℤ ≔ 'left' inject₀ yield match (value bind { x ^ (x + +1) inject₁ }) { message inject₀ ^ message, x inject₁ ^ x to @string }" imports "eval ok: 'left'",
     evalOkWith "sum catamorphism foldeth the right side" "bring often.tung bring type/or.tung bring class/functor/catamorphism.tung let value:string ∨ ℤ ≔ +3 inject₁ yield value gather₁ +1 +" imports "eval ok: +4",
     evalOkWith "sum traversal preserveth its side" "bring often.tung bring type/or.tung bring type/optional.tung bring class/functor/hath_traverse.tung let value:string ∨ ℤ ≔ +3 inject₁ yield value traverse { x ^ (x + +1) some }" imports "eval ok: ((+4 inject₁) some)",
@@ -197,7 +197,7 @@ importedCases imports =
     evalOkWith "reader monad readeth one input twice" "bring often.tung bring class/functor/monad.tung yield 3 (bind @(ℕ →) { n ^ n + n } { d ^ { n ^ d + n } })" imports "eval ok: 9",
     evalOkWith "contravariant contramap feedeth the input first" "bring often.tung bring combinator.tung bring class/functor/contravariant.tung yield 2 (contramap @(𝟚 ←) { n ^ 3 < n } { n ^ n + n })" imports "eval ok: yea",
     evalOkWith "▶ and ◀ apply from either side, and ◁ runneth its right arrow first" "bring often.tung bring combinator.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung yield >{‥, 2 ▶ { n ^ n + 1 }, { n ^ n + n } ◀ 3, 3 ▶ ({ n ^ n + 1 } ◁ { n ^ n + n }), empty}" imports "eval ok: (3 (6 (7 empty ‥) ‥) ‥)",
-    evalOkWith "kleisli arrows compose by binding" "bring often.tung bring class/algebra/partial/category.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung bring type/optional.tung bring type/kleisli.tung let less: [ℕ, ℕ optional] ≔ { 0 ^ none, n next ^ n some } yield >{‥, 2 ((less wrap) ▷ (less wrap) $ unwrap), 1 ((less wrap) ▷ (less wrap) $ unwrap), 2 ((less wrap) ▷ identity $ unwrap), empty}" imports "eval ok: ((0 some) (none ((1 some) empty ‥) ‥) ‥)",
+    evalOkWith "kleisli arrows compose by binding" "bring often.tung bring class/algebra/partial/category.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung bring type/optional.tung bring type/kleisli.tung let less: [ℕ; ℕ optional] ≔ { 0 ^ none, n next ^ n some } yield >{‥, 2 ((less wrap) ▷ (less wrap) $ unwrap), 1 ((less wrap) ▷ (less wrap) $ unwrap), 2 ((less wrap) ▷ identity $ unwrap), empty}" imports "eval ok: ((0 some) (none ((1 some) empty ‥) ‥) ‥)",
     evalOkWith "applicative lift2 for optional" "bring often.tung bring type/optional.tung yield (+1 some) lift₂ (+2 some) +" imports "eval ok: (+3 some)",
     evalOkWith "applicative keep_other preserveth context order" "bring often.tung bring type/and.tung yield ('left:' ⸴ +1) keep_other ('right:' ⸴ +2)" imports "eval ok: ('right:left:' +2 ⸴)",
     evalOkWith "functor void for optional" "bring type/optional.tung bring class/functor.tung yield (+1 some) void" imports "eval ok: (only some)",
@@ -226,7 +226,7 @@ importedCases imports =
     evalOkWith "list unzip preserveth both sides" "bring type/list.tung bring type/and.tung yield ((+1 ⸴ 'a') ‥ ((+2 ⸴ 'b') ‥ empty)) unzip" imports "eval ok: ((+1 (+2 empty ‥) ‥) ('a' ('b' empty ‥) ‥) ⸴)",
     evalOkWith "n-ary sum addeth a foldable collection" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (+1 ‥ (+2 ‥ (+3 ‥ empty))) …+" imports "eval ok: +6",
     evalOkWith "n-ary sum of an empty collection is zero" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung let values:ℤ list ≔ empty yield values …+" imports "eval ok: +0",
-    evalTypeErrWith "n-ary sum needeth a catamorphism" "bring often.tung bring class/functor/catamorphism.tung type _box: [a:*, *] { box: [a, a _box] } let value:ℤ _box ≔ +1 box yield value …+" imports,
+    evalTypeErrWith "n-ary sum needeth a catamorphism" "bring often.tung bring class/functor/catamorphism.tung type _box: [a:*; *] { box: [a; a _box] } let value:ℤ _box ≔ +1 box yield value …+" imports,
     evalOkWith "n-ary product multiplies a foldable collection" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (+2 ‥ (+3 ‥ (+4 ‥ empty))) …·" imports "eval ok: +24",
     evalOkWith "n-ary product of an empty collection is one" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung let values:ℤ list ≔ empty yield values …·" imports "eval ok: +1",
     evalTypeErrWith "n-ary product needeth a multiply monoid" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (`a ‥ empty) …·" imports,
@@ -255,7 +255,7 @@ importedCases imports =
     evalOkWith "tree keepeth its keys in order" "bring often.tung bring type/tree.tung let t ≔ ((empty put 'c' +3) put 'a' +1) put 'b' +2 yield t keys" imports "eval ok: ('a' ('b' ('c' empty ‥) ‥) ‥)",
     evalOkWith "tree put replaceth a key" "bring often.tung bring type/tree.tung let t ≔ (empty put 'a' +1) put 'a' +2 yield t lookup 'a'" imports "eval ok: (+2 some)",
     evalOkWith "tree rid droppeth a key and keepeth the rest" "bring often.tung bring type/tree.tung let t ≔ ((empty put 2 'b') put 1 'a') put 3 'c' yield (t rid 2) keys" imports "eval ok: (1 (3 empty ‥) ‥)",
-    evalOkWith "tree stayeth shallow under sorted puts" "bring often.tung bring class/functor/catamorphism.tung bring class/hath_cardinality.tung bring type/list.tung bring type/and.tung bring type/tree.tung let depth: [@α: *, @β: *, α tree β, ℕ] ≔ { leaf ^ 0, _ node _ _ l r ^ ((l depth) ⋎ (r depth)) + 1 } let t: ℕ tree ℕ ≔ (0 replicate 64) gather₁ (tree~empty ⸴ 0) {pair, _ ^ match pair { t ⸴ n ^ (t put n n) ⸴ (n + 1) }} $ project₀ yield (t depth) ⸴ (t cardinality)" imports "eval ok: (7 64 ⸴)",
+    evalOkWith "tree stayeth shallow under sorted puts" "bring often.tung bring class/functor/catamorphism.tung bring class/hath_cardinality.tung bring type/list.tung bring type/and.tung bring type/tree.tung let depth: [@α: *; @β: *; α tree β; ℕ] ≔ { leaf ^ 0, _ node _ _ l r ^ ((l depth) ⋎ (r depth)) + 1 } let t: ℕ tree ℕ ≔ (0 replicate 64) gather₁ (tree~empty ⸴ 0) {pair, _ ^ match pair { t ⸴ n ^ (t put n n) ⸴ (n + 1) }} $ project₀ yield (t depth) ⸴ (t cardinality)" imports "eval ok: (7 64 ⸴)",
     evalOkWith "table rid droppeth a key" "bring often.tung bring type/table.tung let table ≔ empty put 'a' +1 yield (table rid 'a') lookup 'a'" imports "eval ok: none",
     evalOkWith "set put keepeth values unique" "bring often.tung bring type/list.tung bring type/set.tung yield ((set~empty put +1) put +1) to @(ℤ list)" imports "eval ok: (+1 empty ‥)",
     evalOkWith "a list becometh a sorted set without duplicates" "bring often.tung bring type/list.tung bring type/set.tung yield (+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ set) $ to @(ℤ list)" imports "eval ok: (+1 (+2 empty ‥) ‥)",
@@ -298,7 +298,7 @@ importedCases imports =
     evalOkWith "task wait_for returneth a finished value" "bring often.tung let work:ℤ effect ≔ +42 pure yield work fork $ bind { task ^ task wait_for 1000 }" imports "eval ok: (+42 some)",
     evalOkWith "a cancelled task yieldeth none" "bring often.tung let work:ℤ effect ≔ (1000 sleep) then (+42 pure) yield work fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
     evalOkWith "cpu-bound task remaineth cancellable" "bring often.tung fast turn:ℤ effect ≔ (only pure) bind { _ ^ turn } yield turn fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
-    evalTypeErrWith "an opaque task cannot be eliminated as an empty family" "bring often.tung let unwrap:[value:ℤ task, ℤ] ≔ match value {} yield +0" imports,
+    evalTypeErrWith "an opaque task cannot be eliminated as an empty family" "bring often.tung let unwrap:[value:ℤ task; ℤ] ≔ match value {} yield +0" imports,
     concurrentForks imports,
     randomRange imports,
     systemArguments imports,
@@ -317,43 +317,43 @@ importedCases imports =
       Map.fromList
         [ ("left.tung", "bring shared.tung show shared~identity"),
           ("right.tung", "bring shared.tung"),
-          ("shared.tung", "show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")
+          ("shared.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")
         ]
     distinctClassImports =
       Map.fromList
-        [ ("left.tung", "bring often.tung show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 }"),
-          ("right.tung", "bring often.tung show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 }")
+        [ ("left.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 }"),
+          ("right.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 }")
         ]
-    collidingMemberPrelude = "bring left.tung bring right.tung class both:[a:*, @:a first, @:a second, *] { let own:[a, ℤ] } "
+    collidingMemberPrelude = "bring left.tung bring right.tung class both:[a:*; @:a first; @:a second; *] { let own:[a; ℤ] } "
     collidingMemberImports =
       Map.fromList
-        [ ("left.tung", "show class first:[a:*, *] { let tag:[a, ℤ] }"),
-          ("right.tung", "show class second:[a:*, *] { let tag:[a, ℤ] }")
+        [ ("left.tung", "show class first:[a:*; *] { let tag:[a; ℤ] }"),
+          ("right.tung", "show class second:[a:*; *] { let tag:[a; ℤ] }")
         ]
     samePrefixInstanceImports = Map.fromList [("a.tung", identityInstance 1), ("a.extra.tung", identityInstance 10)]
     dottedDirectoryInstanceImports = Map.fromList [("pkg.one/identity.tung", identityInstance 1), ("pkg.two/identity.tung", identityInstance 10)]
     identityInstance :: Int -> String
-    identityInstance increment = "bring often.tung show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + " ++ integerSource increment ++ " }"
+    identityInstance increment = "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + " ++ integerSource increment ++ " }"
     nominalTypeInstanceImports =
       Map.fromList
-        [ ("common.tung", "show class hath_label:[a:*, *] { let label:[a, ℤ] }"),
+        [ ("common.tung", "show class hath_label:[a:*; *] { let label:[a; ℤ] }"),
           ("left.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:] ≔ +1 } show let value:_token ≔ token"),
           ("right.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:] ≔ +10 } show let value:_token ≔ token")
         ]
     transparentAliasInstanceImports =
       Map.fromList
-        [ ("base.tung", "show type _token: * { token: _token } show class hath_label:[a:*, *] { let label:[a, ℤ] } bizen:_token hath_label { let label: [_:] ≔ +7 }"),
+        [ ("base.tung", "show type _token: * { token: _token } show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_token hath_label { let label: [_:] ≔ +7 }"),
           ("alias.tung", "bring base.tung show let alias:* ≔ base~_token show let value:alias ≔ base~token")
         ]
     privateAliasInstanceImports =
       Map.singleton
         "opaque.tung"
-        "type _secret: * { secret: _secret } show let public:* ≔ _secret show class hath_label:[a:*, *] { let label:[a, ℤ] } bizen:_secret hath_label { let label: [_:] ≔ +7 } show let value:public ≔ secret"
+        "type _secret: * { secret: _secret } show let public:* ≔ _secret show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_secret hath_label { let label: [_:] ≔ +7 } show let value:public ≔ secret"
     reexportImports = Map.fromList [("base.tung", "show let value ≔ +7"), ("middle.tung", "bring base.tung show base~value")]
-    identityImports = Map.fromList [("identity.tung", "show class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")]
+    identityImports = Map.fromList [("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")]
     dataReexportImports =
       Map.fromList
-        [ ("data_base.tung", "show type _box: [a:*, *] { box: [a, a _box] }"),
+        [ ("data_base.tung", "show type _box: [a:*; *] { box: [a; a _box] }"),
           ("data_middle.tung", "bring data_base.tung show data_base~box")
         ]
     constructorReexportImports =
@@ -364,10 +364,10 @@ importedCases imports =
     -- a request names its answer type; the handler answereth each `ask` twice.
     freerPrelude =
       "bring often.tung bring type/freer.tung "
-        ++ "type question: [a:*, *] { ask: ℤ question } "
+        ++ "type question: [a:*; *] { ask: ℤ question } "
         ++ "let ask_freer: question freer ℤ ≔ ask lift "
-        ++ "let answer: [@ξ:*, request: ξ question, continue: [ξ, ℤ], ℤ] ≔ match request { ask ^ (+1 continue) + (+2 continue) } "
-        ++ "let run: [program: question freer ℤ, ℤ] ≔ { value ^ value } gather answer program "
+        ++ "let answer: [@ξ:*; request: ξ question; continue: [ξ; ℤ]; ℤ] ≔ match request { ask ^ (+1 continue) + (+2 continue) } "
+        ++ "let run: [program: question freer ℤ; ℤ] ≔ { value ^ value } gather answer program "
 
 randomRange :: Map.Map String String -> Test
 randomRange imports = do
@@ -419,7 +419,7 @@ typeErrorCase imports (name, source) = evalTypeErrWith name source imports
 
 boolData, optionData, rowData, effectPrelude, sleepBinding :: String
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "
-optionData = "type optional: [a:*, *] { none: a optional, some: [a, a optional] } "
-rowData = boolData ++ "type row: * { stop: row, more: [𝟚, row, row] } let ones: [n: ℕ, row] ≔ match n { 0 ^ stop, k next ^ yea more (k ones) } "
-effectPrelude = "let pure:[@a:*, a, a effect] ≔ 'effect_pure' foreign let bind:[@a:*, @b:*, a effect, [a, b effect], b effect] ≔ 'effect_bind' foreign "
-sleepBinding = "let sleep:[ℕ, 𝟙 effect] ≔ 'sleep' foreign "
+optionData = "type optional: [a:*; *] { none: a optional, some: [a; a optional] } "
+rowData = boolData ++ "type row: * { stop: row, more: [𝟚; row; row] } let ones: [n: ℕ; row] ≔ match n { 0 ^ stop, k next ^ yea more (k ones) } "
+effectPrelude = "let pure:[@a:*; a; a effect] ≔ 'effect_pure' foreign let bind:[@a:*; @b:*; a effect; [a; b effect]; b effect] ≔ 'effect_bind' foreign "
+sleepBinding = "let sleep:[ℕ; 𝟙 effect] ≔ 'sleep' foreign "

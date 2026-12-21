@@ -8,21 +8,21 @@ bring is.tung
 ## morphisms `p₀` to `α` and `p₁` to `β` through which every two morphisms
 ## from one object to `α` and `β` factor by exactly one morphism. it is a
 ## limit of a diagram of two objects, stated without one.
-show type product: [@: ο: *, @➝: [ο, ο, *], @α: ο, @β: ο, @π: ο, p₀: π ➝ α,
-  p₁: π ➝ β, @category: ➝ category, *] {
-    product_of: [factor: [@γ: ο, f: γ ➝ α, g: γ ➝ β, γ ➝ π],
-      factor_▷₀: [@γ: ο, f: γ ➝ α, g: γ ➝ β, ((f factor g) ▷ p₀) = f],
-      factor_▷₁: [@γ: ο, f: γ ➝ α, g: γ ➝ β, ((f factor g) ▷ p₁) = g],
-      factor_unique: [@γ: ο, g: γ ➝ π, h: γ ➝ π, agree₀: (g ▷ p₀) = (h ▷ p₀),
-        agree₁: (g ▷ p₁) = (h ▷ p₁), g = h], p₀ product p₁ @➝]
+show type product: [@: ο: *; @➝: [ο; ο; *]; @α, @β, @π: ο; p₀: π ➝ α; p₁: π ➝ β;
+  @category: ➝ category; *] {
+    product_of: [factor: [@γ: ο; f: γ ➝ α; g: γ ➝ β; γ ➝ π];
+      factor_▷₀: [@γ: ο; f: γ ➝ α; g: γ ➝ β; ((f factor g) ▷ p₀) = f];
+      factor_▷₁: [@γ: ο; f: γ ➝ α; g: γ ➝ β; ((f factor g) ▷ p₁) = g];
+      factor_unique: [@γ: ο; g, h: γ ➝ π; agree₀: (g ▷ p₀) = (h ▷ p₀);
+        agree₁: (g ▷ p₁) = (h ▷ p₁); g = h]; p₀ product p₁ @➝]
   }
 
 ## two products of `α` and `β` are isomorphic: each factoreth through the
 ## other, and each round trip factoreth the projections through themselves,
 ## as `identity` doth.
 show let unique
-  : [@: ➝ category @ο, @α: ο, @β: ο, @π: ο, @ρ: ο, @p₀: π ➝ α, @p₁: π ➝ β,
-    @q₀: ρ ➝ α, @q₁: ρ ➝ β, p: p₀ product p₁ @➝, q: q₀ product q₁ @➝, π ≅ ρ @➝]
+  : [@: ➝ category @ο; @α, @β, @π, @ρ: ο; @p₀: π ➝ α; @p₁: π ➝ β; @q₀: ρ ➝ α;
+    @q₁: ρ ➝ β; p: p₀ product p₁ @➝; q: q₀ product q₁ @➝; π ≅ ρ @➝]
   ≔ match p, q {
     p_factor product_of p_▷₀ p_▷₁ p_unique, q_factor product_of q_▷₀ q_▷₁
       q_unique ^ (
@@ -57,13 +57,11 @@ show let unique
 ## a coproduct of `α` and `β` in `➝`: a product in its dual, so every two
 ## morphisms from `α` and `β` to one object factor through `i₀` and `i₁` by
 ## exactly one morphism, wrapped.
-show let product_co
-  : [@: ➝ category @ο, @α: ο, @β: ο, @σ: ο, i₀: α ➝ σ, i₁: β ➝ σ, *]
+show let product_co: [@: ➝ category @ο; @α, @β, @σ: ο; i₀: α ➝ σ; i₁: β ➝ σ; *]
   ≔ (i₀ wrap) product (i₁ wrap) @(➝ dual)
 
 ## two coproducts of `α` and `β` are isomorphic, being products in the dual.
 show let unique_co
-  : [@: ➝ category @ο, @α: ο, @β: ο, @σ: ο, @τ: ο, @i₀: α ➝ σ, @i₁: β ➝ σ,
-    @j₀: α ➝ τ, @j₁: β ➝ τ, p: i₀ product_co i₁ @➝, q: j₀ product_co j₁ @➝,
-    σ ≅ τ @➝]
+  : [@: ➝ category @ο; @α, @β, @σ, @τ: ο; @i₀: α ➝ σ; @i₁: β ➝ σ; @j₀: α ➝ τ;
+    @j₁: β ➝ τ; p: i₀ product_co i₁ @➝; q: j₀ product_co j₁ @➝; σ ≅ τ @➝]
   ≔ (p unique q) ≅_unwrap

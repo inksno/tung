@@ -14,38 +14,38 @@ bring is.tung
 ## into `φ` and `flat` taking `φ` twice to `φ` once, both natural, where
 ## `flat` undoeth `pure` on either side and both ways of flattening `φ`
 ## thrice agree.
-show type triple: [@: ο: *, @➝: [ο, ο, *], φ: [ο, ο], @category: ➝ category,
-  @functor: ➝ ⇒ ➝ φ, *] {
-    triple_of: [pure: [@α: ο, α ➝ (α φ)], flat: [@α: ο, ((α φ) φ) ➝ (α φ)],
-      pure_⇛: [@α: ο, @β: ο, f: α ➝ β,
-        (f (▷ @➝) (pure @β)) = ((pure @α) (▷ @➝) (f (map @➝ @➝ @φ)))],
-      flat_⇛: [@α: ο, @β: ο, f: α ➝ β,
+show type triple: [@: ο: *; @➝: [ο; ο; *]; φ: [ο; ο]; @: ➝ category;
+  @_: ➝ ⇒ ➝ φ; *] {
+    triple_of: [pure: [@α: ο; α ➝ (α φ)]; flat: [@α: ο; ((α φ) φ) ➝ (α φ)];
+      pure_⇛: [@α, @β: ο; f: α ➝ β;
+        (f (▷ @➝) (pure @β)) = ((pure @α) (▷ @➝) (f (map @➝ @➝ @φ)))];
+      flat_⇛: [@α, @β: ο; f: α ➝ β;
         (((f (map @➝ @➝ @φ)) (map @➝ @➝ @φ)) (▷ @➝) (flat @β)) =
-          ((flat @α) (▷ @➝) (f (map @➝ @➝ @φ)))],
-      pure_flat: [@α: ο, ((pure @(α φ)) (▷ @➝) (flat @α)) = identity],
-      map_pure_flat: [@α: ο,
-        (((pure @α) (map @➝ @➝ @φ)) (▷ @➝) (flat @α)) = identity],
-      flat_flat: [@α: ο,
+          ((flat @α) (▷ @➝) (f (map @➝ @➝ @φ)))];
+      pure_flat: [@α: ο; ((pure @(α φ)) (▷ @➝) (flat @α)) = identity];
+      map_pure_flat: [@α: ο;
+        (((pure @α) (map @➝ @➝ @φ)) (▷ @➝) (flat @α)) = identity];
+      flat_flat: [@α: ο;
         ((flat @(α φ)) (▷ @➝) (flat @α)) =
-          (((flat @α) (map @➝ @➝ @φ)) (▷ @➝) (flat @α))], φ triple @➝]
+          (((flat @α) (map @➝ @➝ @φ)) (▷ @➝) (flat @α))]; φ triple @➝]
   }
 
 ## a triple's `pure` at `α`.
 show let pure
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, t: φ triple @➝, @α: ο,
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; t: φ triple @➝; @α: ο;
     α ➝ (α φ)]
   ≔ match t { p triple_of _ _ _ _ _ _ ^ p @α }
 
 ## a triple's `flat` at `α`.
 show let flat
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, t: φ triple @➝, @α: ο,
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; t: φ triple @➝; @α: ο;
     ((α φ) φ) ➝ (α φ)]
   ≔ match t { _ triple_of f _ _ _ _ _ ^ f @α }
 
 ## a cotriple, or comonad, on `➝`: a triple on its dual. its `pure` taketh
 ## `φ` of each object back to the object, and its `flat` taketh `φ` once to
 ## `φ` twice, wrapped.
-show let triple_co: [@: ➝ category @ο, φ: [ο, ο], @_: ➝ ⇒ ➝ φ, *]
+show let triple_co: [@: ➝ category @ο; φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; *]
   ≔ φ triple @(➝ dual)
 
 ## a cotriple from its morphisms of `➝`: `pure` taketh `φ` of each object
@@ -53,19 +53,19 @@ show let triple_co: [@: ➝ category @ο, φ: [ο, ο], @_: ➝ ⇒ ➝ φ, *]
 ## undoeth `flat` on either side, and both ways from `φ` once to `φ` thrice
 ## agree. it wrappeth them into a triple on the dual.
 show let triple_co_of
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, pure: [@α: ο, (α φ) ➝ α],
-    flat: [@α: ο, (α φ) ➝ ((α φ) φ)],
-    pure_⇛: [@α: ο, @β: ο, f: α ➝ β,
-      ((f (map @➝ @➝ @φ)) (▷ @➝) (pure @β)) = ((pure @α) (▷ @➝) f)],
-    flat_⇛: [@α: ο, @β: ο, f: α ➝ β,
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; pure: [@α: ο; (α φ) ➝ α];
+    flat: [@α: ο; (α φ) ➝ ((α φ) φ)];
+    pure_⇛: [@α, @β: ο; f: α ➝ β;
+      ((f (map @➝ @➝ @φ)) (▷ @➝) (pure @β)) = ((pure @α) (▷ @➝) f)];
+    flat_⇛: [@α, @β: ο; f: α ➝ β;
       ((f (map @➝ @➝ @φ)) (▷ @➝) (flat @β)) =
-        ((flat @α) (▷ @➝) ((f (map @➝ @➝ @φ)) (map @➝ @➝ @φ)))],
-    flat_pure: [@α: ο, ((flat @α) (▷ @➝) (pure @(α φ))) = identity],
-    flat_pure_map: [@α: ο,
-      ((flat @α) (▷ @➝) ((pure @α) (map @➝ @➝ @φ))) = identity],
-    flat_flat: [@α: ο,
+        ((flat @α) (▷ @➝) ((f (map @➝ @➝ @φ)) (map @➝ @➝ @φ)))];
+    flat_pure: [@α: ο; ((flat @α) (▷ @➝) (pure @(α φ))) = identity];
+    flat_pure_map: [@α: ο;
+      ((flat @α) (▷ @➝) ((pure @α) (map @➝ @➝ @φ))) = identity];
+    flat_flat: [@α: ο;
       ((flat @α) (▷ @➝) (flat @(α φ))) =
-        ((flat @α) (▷ @➝) ((flat @α) (map @➝ @➝ @φ)))], φ triple_co @➝]
+        ((flat @α) (▷ @➝) ((flat @α) (map @➝ @➝ @φ)))]; φ triple_co @➝]
   ≔ {@α ^ (pure @α) wrap} triple_of {@α ^ (flat @α) wrap} {
     @α, @β, f ^ wrap leibnitz (((f unwrap) pure_⇛) symmetry)
   } {@α, @β, f ^ wrap leibnitz (((f unwrap) flat_⇛) symmetry)} {
@@ -75,36 +75,36 @@ show let triple_co_of
 ## an adjunction maketh a triple on `➝₀`: `φ` then `χ`, the unit as `pure`,
 ## and the counit between them, mapped by `χ`, as `flat`.
 show let ⊣_triple
-  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @χ: [ο₁, ο₀],
-    @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
-    {α: ο₀ ^ (α φ) χ} triple @➝₀ @_ @▷_⇒]
+  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @χ: [ο₁; ο₀];
+    @_: ➝₀ ⇒ ➝₁ φ; @_: ➝₁ ⇒ ➝₀ χ; a: φ ⊣ χ @➝₀ @➝₁;
+    {α: ο₀ ^ (α φ) χ} triple @➝₀ @▷_⇒]
   ≔ match a {
     unit adjunction_of counit unit_⇛ counit_⇛ triangle_forth triangle_back ^
-      unit (triple_of @_ @_ @_ @▷_⇒) {@α ^ (counit @(α φ)) (map @➝₁ @➝₀ @χ)}
+      unit (triple_of @_ @_ @▷_⇒) {@α ^ (counit @(α φ)) (map @➝₁ @➝₀ @χ)}
         unit_⇛ {
           @α, @β, f ^ (
             let g ≔ f (map @➝₀ @➝₁ @φ)
             yield >{transit,
-              (((g (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (map_▷ @➝₁ @➝₀ @χ)
+              (((g (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (▷_map @➝₁ @➝₀ @χ)
                 (counit @(β φ))) symmetry,
               (_ (map @➝₁ @➝₀ @χ)) leibnitz (g counit_⇛),
-              (counit @(α φ)) (map_▷ @➝₁ @➝₀ @χ) g
+              (counit @(α φ)) (▷_map @➝₁ @➝₀ @χ) g
             }
           )
         } {@α ^ triangle_back @(α φ)} {
           @α ^ >{transit,
-            (((unit @α) (map @➝₀ @➝₁ @φ)) (map_▷ @➝₁ @➝₀ @χ) (counit @(α φ)))
+            (((unit @α) (map @➝₀ @➝₁ @φ)) (▷_map @➝₁ @➝₀ @χ) (counit @(α φ)))
               symmetry,
             (_ (map @➝₁ @➝₀ @χ)) leibnitz (triangle_forth @α),
-            map_identity @➝₁ @➝₀ @χ @_ @(α φ)
+            identity_map @➝₁ @➝₀ @χ @_ @(α φ)
           }
         } {
           @α ^ (
             let e ≔ counit @(α φ)
             yield >{transit,
-              ((counit @(((α φ) χ) φ)) (map_▷ @➝₁ @➝₀ @χ) e) symmetry,
+              ((counit @(((α φ) χ) φ)) (▷_map @➝₁ @➝₀ @χ) e) symmetry,
               (_ (map @➝₁ @➝₀ @χ)) leibnitz ((e counit_⇛) symmetry),
-              ((e (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (map_▷ @➝₁ @➝₀ @χ) e
+              ((e (map @➝₁ @➝₀ @χ)) (map @➝₀ @➝₁ @φ)) (▷_map @➝₁ @➝₀ @χ) e
             }
           )
         }
@@ -113,8 +113,8 @@ show let ⊣_triple
 ## an adjunction maketh a cotriple on `➝₁`: `χ` then `φ`, the counit as
 ## `pure`, and the unit between them, mapped by `φ`, as `flat`.
 show let ⊣_triple_co
-  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @φ: [ο₀, ο₁], @χ: [ο₁, ο₀],
-    @_: ➝₀ ⇒ ➝₁ φ, @_: ➝₁ ⇒ ➝₀ χ, a: φ ⊣ χ @➝₀ @➝₁,
+  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @χ: [ο₁; ο₀];
+    @_: ➝₀ ⇒ ➝₁ φ; @_: ➝₁ ⇒ ➝₀ χ; a: φ ⊣ χ @➝₀ @➝₁;
     {β: ο₁ ^ (β χ) φ} triple_co @➝₁ @▷_⇒]
   ≔ match a {
     unit adjunction_of counit unit_⇛ counit_⇛ triangle_forth triangle_back ^
@@ -123,26 +123,26 @@ show let ⊣_triple_co
           @α, @β, f ^ (
             let g ≔ f (map @➝₁ @➝₀ @χ)
             yield >{transit,
-              (g (map_▷ @➝₀ @➝₁ @φ) (unit @(β χ))) symmetry,
+              (g (▷_map @➝₀ @➝₁ @φ) (unit @(β χ))) symmetry,
               (_ (map @➝₀ @➝₁ @φ)) leibnitz (g unit_⇛),
-              (unit @(α χ)) (map_▷ @➝₀ @➝₁ @φ)
+              (unit @(α χ)) (▷_map @➝₀ @➝₁ @φ)
                 ((g (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ))
             }
           )
         } {@β ^ triangle_forth @(β χ)} {
           @β ^ >{transit,
-            ((unit @(β χ)) (map_▷ @➝₀ @➝₁ @φ) ((counit @β) (map @➝₁ @➝₀ @χ)))
+            ((unit @(β χ)) (▷_map @➝₀ @➝₁ @φ) ((counit @β) (map @➝₁ @➝₀ @χ)))
               symmetry,
             (_ (map @➝₀ @➝₁ @φ)) leibnitz (triangle_back @β),
-            map_identity @➝₀ @➝₁ @φ @_ @(β χ)
+            identity_map @➝₀ @➝₁ @φ @_ @(β χ)
           }
         } {
           @β ^ (
             let u ≔ unit @(β χ)
             yield >{transit,
-              (u (map_▷ @➝₀ @➝₁ @φ) (unit @(((β χ) φ) χ))) symmetry,
+              (u (▷_map @➝₀ @➝₁ @φ) (unit @(((β χ) φ) χ))) symmetry,
               (_ (map @➝₀ @➝₁ @φ)) leibnitz (u unit_⇛),
-              u (map_▷ @➝₀ @➝₁ @φ) ((u (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ))
+              u (▷_map @➝₀ @➝₁ @φ) ((u (map @➝₀ @➝₁ @φ)) (map @➝₁ @➝₀ @χ))
             }
           )
         }

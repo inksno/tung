@@ -174,7 +174,7 @@ test("checking retaineth goals beside errors without accepting the proof", async
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "tung-goals-"));
   context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const file = path.join(directory, "proof.tung");
-  const unfinished = "let unfinished:[x:ℤ, ℤ] ≔ sorry\n";
+  const unfinished = "let unfinished:[x:ℤ; ℤ] ≔ sorry\n";
   for (const fault of ["let bad:ℤ ≔ 'text'", "let bad ≔"]) {
     const source = unfinished + fault;
     fs.writeFileSync(file, source);
@@ -200,7 +200,7 @@ test("name checking reporteth one name and enforceeth its policies", async (cont
   const file = path.join(directory, "proof.tung");
   fs.writeFileSync(
     file,
-    `type =:[@α:*, x:α, α, *] { reflect:x = @α x }
+    `type =:[@α:*; x:α; α; *] { reflect:x = @α x }
 type one:* { only:one }
 let proved:only = only ≔ reflect
 let unfinished:one ≔ sorry

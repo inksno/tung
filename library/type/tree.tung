@@ -1,6 +1,5 @@
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/functor.tung
 bring class/hath_cardinality.tung
@@ -21,54 +20,52 @@ bring type/two.tung
 ## and balanced with correct weights, which logarithmic paths need; the public
 ## `node` constructor may break them. `entries` and `keys` follow stored
 ## order.
-show type tree: [α: *, β: *, *] {
+show type tree: [α, β: *; *] {
   leaf: α tree β,
-  node: [ℕ, α, β, α tree β, α tree β, α tree β]
+  node: [ℕ; α; β; α tree β; α tree β; α tree β]
 }
 
-show let empty: [@α: *, @β: *, α tree β] ≔ leaf
+show let empty: [@α, @β: *; α tree β] ≔ leaf
 
-show let singleton: [@α: *, @β: *, key: α, value: β, α tree β]
+show let singleton: [@α, @β: *; key: α; value: β; α tree β]
   ≔ 1 node key value leaf leaf
 
-let weight: [@α: *, @β: *, α tree β, ℕ] ≔ {
+let weight: [@α, @β: *; α tree β; ℕ] ≔ {
   leaf           ^ 0,
   n node _ _ _ _ ^ n
 }
 
-bizen: [@α: *, @β: *, (α tree β) hath_cardinality] {
+bizen: [@α, @β: *; (α tree β) hath_cardinality] {
   let cardinality ≔ weight
 }
 
-let make
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
-  ≔ <{+, low weight, high weight, 1} node key value low high
+let make: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β] ≔ <{+,
+  low weight,
+  high weight,
+  1
+} node key value low high
 
 # rotations keep the order of keys; an absent child leaveth the node as is.
-let onefold_high
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+let onefold_high: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β]
   ≔ match high {
     leaf                   ^ key make value low high,
     _ node k v inner outer ^ k make v (key make value low inner) outer
   }
 
-let double_high
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+let double_high: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β]
   ≔ match high {
     _ node k v (_ node ik iv il ir) outer ^
       ik make iv (key make value low il) (k make v ir outer),
     _ ^ key onefold_high value low high
   }
 
-let onefold_low
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+let onefold_low: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β]
   ≔ match low {
     leaf                   ^ key make value low high,
     _ node k v outer inner ^ k make v outer (key make value inner high)
   }
 
-let double_low
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
+let double_low: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β]
   ≔ match low {
     _ node k v outer (_ node ik iv il ir) ^
       ik make iv (k make v outer il) (key make value ir high),
@@ -77,27 +74,25 @@ let double_low
 
 # one side may outweigh the other by at most three times; a heavier side is
 # rotated, singly when its outer child is heavier, and doubly otherwise.
-let balance
-  : [@α: *, @β: *, key: α, value: β, low: α tree β, high: α tree β, α tree β]
-  ≔ (
-    let l ≔ low weight
-    let r ≔ high weight
-    yield ((l + r) ≤ 1) if (key make value low high)
-      (((3 · l) < r) if (match high {
-        _ node _ _ inner outer ^
-          ((inner weight) < (2 · (outer weight))) if
-            (key onefold_high value low high) (key double_high value low high),
-        leaf ^ key make value low high
-      }) (((3 · r) < l) if (match low {
-        _ node _ _ outer inner ^
-          ((inner weight) < (2 · (outer weight))) if
-            (key onefold_low value low high) (key double_low value low high),
-        leaf ^ key make value low high
-      }) (key make value low high)))
-  )
+let balance: [@α, @β: *; key: α; value: β; low, high: α tree β; α tree β] ≔ (
+  let l ≔ low weight
+  let r ≔ high weight
+  yield ((l + r) ≤ 1) if (key make value low high)
+    (((3 · l) < r) if (match high {
+      _ node _ _ inner outer ^
+        ((inner weight) < (2 · (outer weight))) if
+          (key onefold_high value low high) (key double_high value low high),
+      leaf ^ key make value low high
+    }) (((3 · r) < l) if (match low {
+      _ node _ _ outer inner ^
+        ((inner weight) < (2 · (outer weight))) if
+          (key onefold_low value low high) (key double_low value low high),
+      leaf ^ key make value low high
+    }) (key make value low high)))
+)
 
 ## the value at a key, if present.
-show let lookup: [@: α order_total, @β: *, t: α tree β, key: α, β optional]
+show let lookup: [@: α order_total; @β: *; t: α tree β; key: α; β optional]
   ≔ match t {
     leaf           ^ none,
     _ node k v l r ^ match key compare k {
@@ -108,7 +103,7 @@ show let lookup: [@: α order_total, @β: *, t: α tree β, key: α, β optional
   }
 
 ## the tree with a value at a key, replacing any value there.
-show let put: [@: α order_total, @β: *, t: α tree β, key: α, value: β, α tree β]
+show let put: [@: α order_total; @β: *; t: α tree β; key: α; value: β; α tree β]
   ≔ match t {
     leaf           ^ key singleton value,
     n node k v l r ^ match key compare k {
@@ -119,24 +114,22 @@ show let put: [@: α order_total, @β: *, t: α tree β, key: α, value: β, α 
   }
 
 # the least entry and the leftover of the tree, if any.
-let behead: [@α: *, @β: *, t: α tree β, <{∧, α, β, α tree β} optional]
-  ≔ match t {
-    leaf           ^ none,
-    _ node k v l r ^ match l behead {
-      none                    ^ ((k ⸴ v) ⸴ r) some,
-      (least ⸴ leftover) some ^ (least ⸴ (k balance v leftover r)) some
-    }
+let behead: [@α, @β: *; t: α tree β; <{∧, α, β, α tree β} optional] ≔ match t {
+  leaf           ^ none,
+  _ node k v l r ^ match l behead {
+    none                    ^ ((k ⸴ v) ⸴ r) some,
+    (least ⸴ leftover) some ^ (least ⸴ (k balance v leftover r)) some
   }
+}
 
 # two trees whose keys are ordered one before the other, joined.
-let glue: [@α: *, @β: *, low: α tree β, high: α tree β, α tree β]
-  ≔ match high behead {
-    none                      ^ low,
-    ((k ⸴ v) ⸴ leftover) some ^ k balance v low leftover
-  }
+let glue: [@α, @β: *; low, high: α tree β; α tree β] ≔ match high behead {
+  none                      ^ low,
+  ((k ⸴ v) ⸴ leftover) some ^ k balance v low leftover
+}
 
 ## the tree without a key.
-show let rid: [@: α order_total, @β: *, t: α tree β, key: α, α tree β]
+show let rid: [@: α order_total; @β: *; t: α tree β; key: α; α tree β]
   ≔ match t {
     leaf           ^ leaf,
     _ node k v l r ^ match key compare k {
@@ -147,10 +140,10 @@ show let rid: [@: α order_total, @β: *, t: α tree β, key: α, α tree β]
   }
 
 ## the entries in key order.
-show let entries: [@α: *, @β: *, t: α tree β, (α ∧ β) list] ≔ match t {
+show let entries: [@α, @β: *; t: α tree β; (α ∧ β) list] ≔ match t {
   leaf           ^ list~empty,
   _ node k v l r ^ (l entries) · ((k ⸴ v) ‥ (r entries))
 }
 
 ## the keys in order.
-show let keys: [@α: *, @β: *, t: α tree β, α list] ≔ t entries $ map project₀
+show let keys: [@α, @β: *; t: α tree β; α list] ≔ t entries $ map project₀

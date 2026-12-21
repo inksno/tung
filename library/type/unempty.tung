@@ -19,51 +19,51 @@ bring type/optional.tung
 bring type/two.tung
 
 ## a list with a statically known first member.
-show type unempty: [α: *, *] { ‥′: [α, α list, α unempty] }
+show type unempty: [α: *; *] { ‥′: [α; α list; α unempty] }
 
 ## build a one-member unempty list.
-show let singleton: [@α: *, a: α, α unempty] ≔ a ‥′ empty
+show let singleton: [@α: *; a: α; α unempty] ≔ a ‥′ empty
 
-let to_list: [@α: *, (first ‥′ leftover): α unempty, α list] ≔ first ‥ leftover
+let to_list: [@α: *; (first ‥′ leftover): α unempty; α list] ≔ first ‥ leftover
 
 ## an unempty list as an ordinary list.
-bizen: [@α: *, (α unempty) hath_to (α list)] {
+bizen: [@α: *; (α unempty) hath_to (α list)] {
   let convert ≔ to_list
 }
 
 ## an unempty list when the list hath a first member, and none otherwise.
-bizen: [@α: *, (α list) hath_to ((α unempty) optional)] {
+bizen: [@α: *; (α list) hath_to ((α unempty) optional)] {
   let convert: [l:] ≔ match l {
     empty            ^ none,
     first ‥ leftover ^ (first ‥′ leftover) some
   }
 }
 
-show let head: [@α: *, (first ‥′ _): α unempty, α] ≔ first
+show let head: [@α: *; (first ‥′ _): α unempty; α] ≔ first
 
-show let tail: [@α: *, (_ ‥′ leftover): α unempty, α list] ≔ leftover
+show let tail: [@α: *; (_ ‥′ leftover): α unempty; α list] ≔ leftover
 
-bizen: [@: (α list) hath_∋ α, (α unempty) hath_∋ α] {
-  let ∋: [thing:, a:] ≔ (thing to_list) ∋ a
+bizen: [@: (α list) hath_∋ α; (α unempty) hath_∋ α] {
+  let ∋: [thing, a:] ≔ (thing to_list) ∋ a
 }
 
 bizen: unempty functor {
-  let map: [first ‥′ leftover:, f:] ≔ (first f) ‥′ (leftover map f)
+  let map: [first ‥′ leftover:; f:] ≔ (first f) ‥′ (leftover map f)
 
-  let map_identity: [@α:, first ‥′ leftover:]
+  let identity_map: [@α:; first ‥′ leftover:]
     ≔ (first ‥′) leibnitz
       ({l: α list ^ (l functor~map identity) = l} unbuild list reflect {
         head, _, proof ^ (head ‥) leibnitz proof
       } leftover)
 
-  let map_map: [@α:, @β:, @γ:, first ‥′ leftover:, f:, g:]
+  let map_map: [@α, @β, @γ:; first ‥′ leftover:; f, g:]
     ≔ ((first f $ g) ‥′) leibnitz (leftover functor~map_map f g)
 }
 
-bizen: [@α: *, (α unempty) semigroup_·] {
-  let ·: [first ‥′ leftover:, right:] ≔ first ‥′ (leftover · (right to_list))
+bizen: [@α: *; (α unempty) semigroup_·] {
+  let ·: [first ‥′ leftover:; right:] ≔ first ‥′ (leftover · (right to_list))
 
-  let ·_·: [first ‥′ leftover:, followand ‥′ middle:, last ‥′ end:]
+  let ·_·: [first ‥′ leftover, followand ‥′ middle, last ‥′ end:]
     ≔ (first ‥′) leibnitz
       ({
         l: α list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
@@ -75,18 +75,18 @@ bizen: [@α: *, (α unempty) semigroup_·] {
 bizen: unempty applicative {
   let pure ≔ singleton
 
-  let apply: [first ‥′ leftover:, f ‥′ f…:]
+  let apply: [first ‥′ leftover, f ‥′ f…:]
     ≔ (first f) ‥′ ((leftover map f) · ((first ‥ leftover) apply f…))
 
-  let apply_identity_pure: [@α:, first ‥′ leftover:]
+  let apply_identity_pure: [@α:; first ‥′ leftover:]
     ≔ (first ‥′) leibnitz
       ({l: α list ^ ((l map identity) · empty) = l} unbuild list reflect {
         head, _, proof ^ (head ‥) leibnitz proof
       } leftover)
 
-  let pure_apply_pure: [_:, _:] ≔ reflect
+  let pure_apply_pure: [_, _:] ≔ reflect
 
-  let apply_apply: [@α:, @β:, @γ:, first ‥′ leftover:, f:, g:]
+  let apply_apply: [@α, @β, @γ:; first ‥′ leftover:; f, g:]
     ≔ ((first f $ g) ‥′) leibnitz
       ({
         l: α list ^
@@ -94,22 +94,22 @@ bizen: unempty applicative {
       } unbuild list reflect {head, _, proof ^ ((head f $ g) ‥) leibnitz proof}
         leftover)
 
-  let pure_apply: [@α:, @β:, a:, f ‥′ f…:]
+  let pure_apply: [@α, @β:; a:; f ‥′ f…:]
     ≔ ((a f) ‥′) leibnitz
       ({
-        a…: [α, β] list ^
+        a…: [α; β] list ^
           ((a list~singleton) applicative~apply a…) = (a… map (a ▶))
       } unbuild list reflect {head, _, proof ^ ((a head) ‥) leibnitz proof} f…)
 }
 
 ## flatten an unempty list of unempty lists by appending them in order.
-let flat: [@α: *, first ‥′ leftover: (α unempty) unempty, α unempty]
+let flat: [@α: *; first ‥′ leftover: (α unempty) unempty; α unempty]
   ≔ leftover gather₁ first ·
 
 bizen: unempty monad {
   let flat ≔ flat
 
-  let pure_bind: [_:, _:] ≔ reflect
+  let pure_bind: [_, _:] ≔ reflect
 
   let map_pure_flat: [first ‥′ leftover:]
     ≔ leftover gather_singletons (first singleton)
@@ -119,12 +119,12 @@ bizen: unempty monad {
 
 ## unempty lists with one list are one unempty list.
 let lemma_to_list_=
-  : [@α: *, a: α unempty, b: α unempty, equal: (a to_list) = (b to_list), a = b]
+  : [@α: *; a, b: α unempty; equal: (a to_list) = (b to_list); a = b]
   ≔ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
 
 ## flattening by a gathering is flattening the lists beneath.
 let gather_to_list
-  : [@α: *, a…: (α unempty) list, b: α unempty,
+  : [@α: *; a…: (α unempty) list; b: α unempty;
     ((a… gather₁ b ·) to_list) = ((b to_list) · ((a… map to_list) monad~flat))]
   ≔ match a… {
     empty   ^ ((b to_list) lemma_·_empty) symmetry,
@@ -135,7 +135,7 @@ let gather_to_list
 
 ## binding an unempty list is binding its list.
 let bind_to_list
-  : [@α: *, @β: *, a: α unempty, f: [α, β unempty],
+  : [@α, @β: *; a: α unempty; f: [α; β unempty];
     ((a map f $ flat) to_list) = ((a to_list) map (f ▷ to_list) $ monad~flat)]
   ≔ match a {
     b ‥′ b…′ ^
@@ -145,7 +145,7 @@ let bind_to_list
   }
 
 let lemma_bind_bind
-  : [@α: *, @β: *, @γ: *, m: α unempty, f: [α, β unempty], g: [β, γ unempty],
+  : [@α, @β, @γ: *; m: α unempty; f: [α; β unempty]; g: [β; γ unempty];
     ((m map f $ flat) map g $ flat) = (m map {a ^ (a f) map g $ flat} $ flat)]
   ≔ ((m map f $ flat) map g $ flat) lemma_to_list_=
     (m map {a ^ (a f) map g $ flat} $ flat) >{transit,
@@ -158,14 +158,12 @@ let lemma_bind_bind
     }
 
 ## list append equations for the unempty flattening proof.
-let lemma_·_empty: [@α: *, l: α list, (l · empty) = l] ≔ match l {
+let lemma_·_empty: [@α: *; l: α list; (l · empty) = l] ≔ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_empty)
 }
 
-let lemma_·_·
-  : [@α: *, l₀: α list, l₁: α list, l₂: α list,
-    ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
+let lemma_·_·: [@α: *; l₀, l₁, l₂: α list; ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
   ≔ match l₀ {
     empty            ^ reflect,
     first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_· l₁ l₂)
@@ -173,7 +171,7 @@ let lemma_·_·
 
 ## gathering singleton lists appendeth every member to the initial value.
 let gather_singletons
-  : [@α: *, l: α list, start: α unempty,
+  : [@α: *; l: α list; start: α unempty;
     (l map singleton $ gather₁ start ·) =
       (match start { first ‥′ leftover ^ first ‥′ (leftover · l) })]
   ≔ match l, start {
@@ -186,27 +184,27 @@ let gather_singletons
   }
 
 bizen: unempty catamorphism {
-  let gather₀: [first ‥′ leftover:, b:, f:] ≔ first f (leftover gather₀ b f)
+  let gather₀: [first ‥′ leftover:; b, f:] ≔ first f (leftover gather₀ b f)
 
-  let gather₁: [first ‥′ leftover:, b:, f:] ≔ leftover gather₁ (b f first) f
+  let gather₁: [first ‥′ leftover:; b, f:] ≔ leftover gather₁ (b f first) f
 }
 
 bizen: unempty hath_traverse {
-  let traverse: [first ‥′ leftover:, f:]
+  let traverse: [first ‥′ leftover:; f:]
     ≔ (first f) lift₂ (leftover traverse f) ‥′
 }
 
 ## equality followeth the lists underneath.
-show let equal: [@: α hath_≍, α unempty, α unempty, 𝟚] ≔ {
+show let equal: [@: α hath_≍; α unempty; α unempty; 𝟚] ≔ {
   a ‥′ a…, b ‥′ b… ^ (a ‥ a…) ≍ (b ‥ b…)
 }
 
-bizen: [@: α hath_≍, (α unempty) hath_≍] {
+bizen: [@: α hath_≍; (α unempty) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@: α ≍_to_=, (α unempty) ≍_to_=] {
-  let ≍_=: [a ‥′ a…:, b ‥′ b…:, held:] ≔ match (a ‥ a…) ≍_= (b ‥ b…) held {
+bizen: [@: α ≍_to_=; (α unempty) ≍_to_=] {
+  let ≍_=: [a ‥′ a…, b ‥′ b…:; held:] ≔ match (a ‥ a…) ≍_= (b ‥ b…) held {
     reflect ^ reflect
   }
 

@@ -14,13 +14,13 @@ bring is.tung
 ## a functor from the category `➝₀` to the category `➝₁`: `φ` mappeth each
 ## object, and `map` each arrow, keeping `identity` and composition.
 ## `functor` is the case where both categories are functions.
-show class ⇒: [@ο₀: *, @ο₁: *, ➝₀: [ο₀, ο₀, *], ➝₁: [ο₁, ο₁, *],
-  @category₀: ➝₀ category, @category₁: ➝₁ category, φ: [ο₀, ο₁], *] {
-    let map: [@α: ο₀, @β: ο₀, α ➝₀ β, (α φ) ➝₁ (β φ)]
+show class ⇒: [@ο₀, @ο₁: *; ➝₀: [ο₀; ο₀; *]; ➝₁: [ο₁; ο₁; *];
+  @category₀: ➝₀ category; @category₁: ➝₁ category; φ: [ο₀; ο₁]; *] {
+    let map: [@α, @β: ο₀; α ➝₀ β; (α φ) ➝₁ (β φ)]
 
-    let map_identity: [@α: ο₀, ((identity @➝₀ @_ @α) map) = identity]
+    let identity_map: [@a: ο₀; ((identity @➝₀ @_ @a) map) = identity]
 
-    let map_▷: [@α: ο₀, @β: ο₀, @γ: ο₀, f: α ➝₀ β, g: β ➝₀ γ,
+    let ▷_map: [@a, @b, @c: ο₀; f: a ➝₀ b; g: b ➝₀ c;
       ((f ▷ g) map) = ((f map) ▷ (g map))]
   }
 
@@ -30,20 +30,20 @@ show class ⇒: [@ο₀: *, @ο₁: *, ➝₀: [ο₀, ο₀, *], ➝₁: [ο₁
 ## the two functors' dictionaries. a wrap such as `⨾` cannot stand in for it,
 ## as `➝` hath no morphisms of a wrapped object.
 show let ▷_⇒
-  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @: ➝₂ category @ο₂, @φ: [ο₀, ο₁],
-    @χ: [ο₁, ο₂], @φ_⇒: ➝₀ ⇒ ➝₁ φ, @χ_⇒: ➝₁ ⇒ ➝₂ χ, ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
+  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₂ category @ο₂; @φ: [ο₀; ο₁];
+    @χ: [ο₁; ο₂]; @φ_⇒: ➝₀ ⇒ ➝₁ φ; @χ_⇒: ➝₁ ⇒ ➝₂ χ; ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
   ≔ {f ^ (f map @_ @_ @_ @φ_⇒) map @_ @_ @_ @χ_⇒} ⇒_make {
     @α ^
-      ((_ map @_ @_ @_ @χ_⇒) leibnitz (map_identity @_ @_ @_ @φ_⇒ @α)) transit
-        (map_identity @_ @_ @_ @χ_⇒ @(α φ))
+      ((_ map @_ @_ @_ @χ_⇒) leibnitz (identity_map @_ @_ @_ @φ_⇒ @α)) transit
+        (identity_map @_ @_ @_ @χ_⇒ @(α φ))
   } {
     f, g ^
-      ((_ map @_ @_ @_ @χ_⇒) leibnitz (f map_▷ @_ @_ @_ @φ_⇒ g)) transit
-        ((f map @_ @_ @_ @φ_⇒) map_▷ @_ @_ @_ @χ_⇒ (g map @_ @_ @_ @φ_⇒))
+      ((_ map @_ @_ @_ @χ_⇒) leibnitz (f ▷_map @_ @_ @_ @φ_⇒ g)) transit
+        ((f map @_ @_ @_ @φ_⇒) ▷_map @_ @_ @_ @χ_⇒ (g map @_ @_ @_ @φ_⇒))
   }
 
 ## the identity functor: each object and each arrow to itself. it is a
 ## value, as `▷_⇒` is.
-show let identity_⇒: [@: ➝ category @ο, ➝ ⇒ ➝ {α: ο ^ α}] ≔ {f ^ f} ⇒_make {
+show let identity_⇒: [@: ➝ category @ο; ➝ ⇒ ➝ {α: ο ^ α}] ≔ {f ^ f} ⇒_make {
   @α ^ reflect
 } {f, g ^ reflect}

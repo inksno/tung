@@ -10,13 +10,13 @@ type circle: * {
 
 ## a path constructor's row nameth its point first, and its body is a path
 ## between the point rows' results: here `loop` twice.
-let double: [circle, circle] ≔ {
+let double: [circle; circle] ≔ {
   base   ^ base,
   i loop ^ i (loop transit loop)
 }
 
 ## `unbuild` taketh the same method as a path over the motive.
-let around: [circle, ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+let around: [circle; ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
 
 ## induction computeth on a path constructor at every point.
 let doubled: {i ^ (i loop) double} ≡ @(base ≡ base) (loop transit loop) ≔ {
@@ -24,14 +24,14 @@ let doubled: {i ^ (i loop) double} ≡ @(base ≡ base) (loop transit loop) ≔ 
 }
 
 ## a suspension hath a meridian from north to south for each value.
-type suspension: [α: *, *] {
+type suspension: [α: *; *] {
   north: α suspension,
   south: α suspension,
-  meridian: [a: α, north ≡ @(α suspension) south]
+  meridian: [a: α; north ≡ @(α suspension) south]
 }
 
 ## the two ends meet at the base, and every meridian goeth once around.
-let wind: [@α: *, s: α suspension, circle] ≔ {_: α suspension ^ circle} unbuild
+let wind: [@α: *; s: α suspension; circle] ≔ {_: α suspension ^ circle} unbuild
   suspension base base {_ ^ loop} s
 
 ## a sphere's surface is a square whose sides all stand still at the pole; its
@@ -41,7 +41,7 @@ type sphere: * {
   surface: {_ ^ pole} ≡ @(pole ≡ pole) {_ ^ pole}
 }
 
-let flat: [sphere, ℕ] ≔ {
+let flat: [sphere; ℕ] ≔ {
   pole          ^ 0,
   j (i surface) ^ 0
 }

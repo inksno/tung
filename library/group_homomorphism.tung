@@ -1,160 +1,155 @@
-bring class/algebra/total/group_multiply.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_reciprocate.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
+bring class/algebra/total/group_add.tung
+bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_negate.tung
+bring class/algebra/total/hath_zero.tung
+bring class/algebra/total/monoid_add.tung
 bring class/functor.tung
 bring class/functor/monad.tung
 bring is.tung
+bring type/fibre.tung
 bring type/quotient.tung
 bring type/truncate.tung
-bring type/truth.tung
 
-## a function between groups that keepeth products.
-show let homomorphic: [@: α group_·, @: β group_·, f: [α, β], *]
-  ≔ [a: α, b: α, ((a · b) f) = ((a f) · (b f))]
-
-## the values that `f` sendeth to `one`.
-show let kernel: [@: α group_·, @: β group_·, f: [α, β], a: α, *] ≔ (a f) = one
-
-## `b` is reached by `f` from `a`: `a f = b`.
-show type fibre: [@α: *, @β: *, f: [α, β], b: β, *] {
-  reach: [a: α, reached: (a f) = b, f fibre b]
-}
-
-## `b` is reached by `f`: some `a` hath `a f = b`. the fibre is truncated, so
-## the image is a proposition, and a subgroup is a predicate.
-show let image: [@α: *, @β: *, f: [α, β], b: β, *] ≔ (f fibre b) truncate
-
-## a homomorphism sendeth `one` to `one`: `(one f) · (one f) = one f`, and
-## cancelling one `one f` leaveth `one`.
-show let one_f
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
-    ((one @α) f) = one]
-  ≔ ((one @α) f) cancel_· ((one @α) f) one >{transit,
-    ((one @α) hom one) symmetry,
-    f leibnitz ((one @α) ·_one),
-    (((one @α) f) one_·) symmetry
+## a function between additive groups that keepeth sums: `f.map` is the
+## function and `f.+_map` its law.
+show type homomorphic: [domain, codomain: *; @: domain group_+;
+  @: codomain group_+; *] {
+    homomorphic_of: [map: [domain; codomain];
+      +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))];
+      domain homomorphic codomain]
   }
 
-## a homomorphism sendeth an inverse to the inverse.
-show let /_f
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α,
-    ((a /) f) = ((a f) /)]
-  ≔ (a f) /_unique ((a /) f) >{transit,
-    ((a /) hom a) symmetry,
-    f leibnitz (a /_·),
-    f one_f hom
+## the values that `f` sendeth to `zero`.
+show let kernel
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a: domain; *]
+  ≔ (a f.map) = zero
+
+## a homomorphism sendeth `zero` to `zero`: the image of `zero` added to
+## itself is itself, and cancelling it leaveth `zero`.
+show let zero_map
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    ((zero @domain) f.map) = zero]
+  ≔ ((zero @domain) f.map) +_cancel ((zero @domain) f.map) zero >{transit,
+    ((zero @domain) f.+_map zero) symmetry,
+    f.map leibnitz ((zero @domain) +_zero),
+    (((zero @domain) f.map) zero_+) symmetry
   }
 
-## the kernel holdeth `one`.
-show let kernel_one
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
-    f kernel (one @α)]
-  ≔ f one_f hom
+## a homomorphism sendeth a negation to the negation.
+show let -_map
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a: domain; ((a -) f.map) = ((a f.map) -)]
+  ≔ (a f.map) -_unique ((a -) f.map) >{transit,
+    ((a -) f.+_map a) symmetry,
+    f.map leibnitz (a -_+),
+    f zero_map
+  }
 
-## the kernel is closed under products.
-show let kernel_·
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
-    in_a: f kernel a, in_b: f kernel b, f kernel (a · b)]
+## the kernel holdeth `zero`.
+show let kernel_zero
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    f kernel (zero @domain)]
+  ≔ f zero_map
+
+## the kernel is closed under sums.
+show let kernel_+
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a + b)]
   ≔ >{transit,
-    a hom b,
-    (_ · (b f)) leibnitz in_a,
-    (one ·) leibnitz in_b,
-    one one_·
+    a f.+_map b,
+    (_ + (b f.map)) leibnitz in_a,
+    (zero +) leibnitz in_b,
+    zero zero_+
   }
 
-## the kernel is closed under inverses.
-show let kernel_/
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α,
-    in_a: f kernel a, f kernel (a /)]
-  ≔ >{transit, f /_f hom a, / leibnitz in_a, one_/}
+## the kernel is closed under negation.
+show let kernel_-
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a: domain; in_a: f kernel a; f kernel (a -)]
+  ≔ >{transit, f -_map a, - leibnitz in_a, zero_-}
 
 ## the kernel is normal: it is closed under turning by any value.
 show let kernel_turn
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
-    in_a: f kernel a, f kernel <{·, b, a, b /}]
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a, b: domain; in_a: f kernel a; f kernel <{+, b, a, b -}]
   ≔ >{transit,
-    (b · a) hom (b /),
-    (_ · ((b /) f)) leibnitz (b hom a),
-    {c ^ <{·, b f, c, (b /) f}} leibnitz in_a,
-    (_ · ((b /) f)) leibnitz ((b f) ·_one),
-    ((b f) · _) leibnitz (f /_f hom b),
-    (b f) ·_/
+    (b + a) f.+_map (b -),
+    (_ + ((b -) f.map)) leibnitz (b f.+_map a),
+    {c ^ <{+, b f.map, c, (b -) f.map}} leibnitz in_a,
+    (_ + ((b -) f.map)) leibnitz ((b f.map) +_zero),
+    ((b f.map) + _) leibnitz (f -_map b),
+    (b f.map) +_-
   }
 
-## the image holdeth `one`.
-show let image_one
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic,
-    f image (one @β)]
-  ≔ (one reach (f one_f hom)) truncate~inside
+## the image holdeth `zero`.
+show let image_zero
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    f.map image (zero @codomain)]
+  ≔ (zero reach (f zero_map)) truncate~inside
 
-## the image is closed under products.
-show let image_·
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, c: β, d: β,
-    s: f image c, t: f image d, f image (c · d)]
+## the image is closed under sums.
+show let image_+
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    c, d: codomain; s: f.map image c; t: f.map image d; f.map image (c + d)]
   ≔ s bind {
     a reach p ^
       t functor~map {
         b reach q ^
-          (a · b) reach >{transit,
-            a hom b,
-            (_ · (b f)) leibnitz p,
-            (c ·) leibnitz q
+          (a + b) reach >{transit,
+            a f.+_map b,
+            (_ + (b f.map)) leibnitz p,
+            (c +) leibnitz q
           }
       }
   }
 
-## the image is closed under inverses.
-show let image_/
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, b: β,
-    s: f image b, f image (b /)]
-  ≔ s functor~map {
-    a reach p ^ (a /) reach ((f /_f hom a) transit (/ leibnitz p))
-  }
+## the image is closed under negation.
+show let image_-
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    b: codomain; s: f.map image b; f.map image (b -)]
+  ≔ s functor~map {a reach p ^ (a -) reach ((f -_map a) transit (- leibnitz p))}
 
 ## two values have one image exactly when they lie in one coset of the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
-    equal: (a f) = (b f), f kernel (a /· b)]
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a, b: domain; equal: (a f.map) = (b f.map); f kernel (a -+ b)]
   ≔ >{transit,
-    (a /) hom b,
-    (_ · (b f)) leibnitz (f /_f hom a),
-    {c ^ (c /) · (b f)} leibnitz equal,
-    (b f) /_·
+    (a -) f.+_map b,
+    (_ + (b f.map)) leibnitz (f -_map a),
+    {c ^ (c -) + (b f.map)} leibnitz equal,
+    (b f.map) -_+
   }
 
 show let kernel_fibre
-  : [@: α group_·, @: β group_·, f: [α, β], hom: f homomorphic, a: α, b: α,
-    in_kernel: f kernel (a /· b), (a f) = (b f)]
-  ≔ (
-    let undone: ((((a f) /) · (b f)) = one) ≔ <{transit,
-      ((_ · (b f)) leibnitz (f /_f hom a)) symmetry,
-      ((a /) hom b) symmetry,
-      in_kernel
-    }
-    let inverts: (((a f) /) = ((b f) /)) ≔ (b f) /_unique ((a f) /) undone
-    yield >{transit, ((a f) /_/) symmetry, / leibnitz inverts, (b f) /_/}
-  )
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a, b: domain; in_kernel: f kernel (a -+ b); (a f.map) = (b f.map)]
+  ≔ (a f.map) -+_zero (b f.map) <{transit,
+    ((_ + (b f.map)) leibnitz (f -_map a)) symmetry,
+    ((a -) f.+_map b) symmetry,
+    in_kernel
+  }
 
 ## `a` and `b` lie in one coset of the kernel.
-show let coset: [@: α group_·, @: β group_·, f: [α, β], a: α, b: α, *]
-  ≔ f kernel (a /· b)
+show let coset
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphic codomain;
+    a, b: domain; *]
+  ≔ f kernel (a -+ b)
 
-## the first isomorphism theorem: `f` leaveth the quotient by the kernel's
-## cosets for a set `β` (`induced`), sending a coset to the image of any
-## member, and doth so injectively (`induced_injective`), so the quotient is
-## isomorphic to the image.
+## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
+## quotient by the kernel's cosets (`induced`), sending a coset to the image
+## of any member, and doth so injectively (`induced_injective`), so the
+## quotient is isomorphic to the image.
 show let induced
-  : [@: α group_·, @: β group_·, β_set: β set, f: [α, β], hom: f homomorphic,
-    α quotient (f coset), β]
-  ≔ β_set quotient~out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_≡}
+  : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
+    f: domain homomorphic codomain; domain quotient (f coset); codomain]
+  ≔ codomain_set quotient~out f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
 
 show let induced_injective
-  : [@: α group_·, @: β group_·, β_set: β set, f: [α, β], hom: f homomorphic,
-    s: α quotient (f coset), t: α quotient (f coset),
-    (s (β_set induced f hom)) = (t (β_set induced f hom)), s = t]
-  ≔ {_, _ ^ {_ ^ quotient~squash =_proposition} function_proposition}
-  induction₂ {a, b, equal ^ a relate_= b (f fibre_kernel hom a b equal)} s t
+  : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
+    f: domain homomorphic codomain; s, t: domain quotient (f coset);
+    (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
+  ≔ codomain_set quotient~out_injective f.map {
+    a, b, r ^ (f kernel_fibre a b r) =_to_≡
+  } (f fibre_kernel) s t

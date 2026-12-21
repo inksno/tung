@@ -76,6 +76,8 @@ instance Binary HostLiteral
 
 instance Binary Constraint
 
+instance (Binary face, Binary a) => Binary (GlueCase face a)
+
 instance Binary InductiveInfo
 
 instance Binary DefinitionBody
@@ -137,22 +139,19 @@ instance Binary Term where
     Let annotation value body -> putWord8 6 >> put annotation >> put value >> put body
     Meta identity arguments -> putWord8 7 >> put identity >> put arguments
     Literal symbol value -> putWord8 8 >> put symbol >> put value
-    RecordType fields -> putWord8 9 >> put fields
-    Record fields -> putWord8 10 >> put fields
-    Project record name -> putWord8 11 >> put record >> put name
-    Field index value -> putWord8 12 >> put index >> put value
-    Interval -> putWord8 13
-    IntervalZero -> putWord8 14
-    IntervalOne -> putWord8 15
-    Path family left right -> putWord8 16 >> put family >> put left >> put right
-    PathLambda body -> putWord8 17 >> put body
-    PathApply path at left right -> putWord8 18 >> put path >> put at >> put left >> put right
-    Coerce family from to value -> putWord8 19 >> put family >> put from >> put to >> put value
-    Compose ty from to cases base -> putWord8 20 >> put ty >> put from >> put to >> put cases >> put base
-    Glue base cases -> putWord8 21 >> put base >> put cases
-    GlueIn base cases value -> putWord8 22 >> put base >> put cases >> put value
-    Unglue base cases value -> putWord8 23 >> put base >> put cases >> put value
-    Carry family from to value -> putWord8 24 >> put family >> put from >> put to >> put value
+    Field index value -> putWord8 9 >> put index >> put value
+    Interval -> putWord8 10
+    IntervalZero -> putWord8 11
+    IntervalOne -> putWord8 12
+    Path family left right -> putWord8 13 >> put family >> put left >> put right
+    PathLambda body -> putWord8 14 >> put body
+    PathApply path at left right -> putWord8 15 >> put path >> put at >> put left >> put right
+    Coerce family from to value -> putWord8 16 >> put family >> put from >> put to >> put value
+    Compose ty from to cases base -> putWord8 17 >> put ty >> put from >> put to >> put cases >> put base
+    Glue base cases -> putWord8 18 >> put base >> put cases
+    GlueIn base cases value -> putWord8 19 >> put base >> put cases >> put value
+    Unglue base cases value -> putWord8 20 >> put base >> put cases >> put value
+    Carry family from to value -> putWord8 21 >> put family >> put from >> put to >> put value
   get =
     getWord8 >>= \case
       0 -> Local <$> get
@@ -164,22 +163,19 @@ instance Binary Term where
       6 -> Let <$> get <*> get <*> get
       7 -> Meta <$> get <*> get
       8 -> Literal <$> get <*> get
-      9 -> RecordType <$> get
-      10 -> Record <$> get
-      11 -> Project <$> get <*> get
-      12 -> Field <$> get <*> get
-      13 -> pure Interval
-      14 -> pure IntervalZero
-      15 -> pure IntervalOne
-      16 -> Path <$> get <*> get <*> get
-      17 -> PathLambda <$> get
-      18 -> PathApply <$> get <*> get <*> get <*> get
-      19 -> Coerce <$> get <*> get <*> get <*> get
-      20 -> Compose <$> get <*> get <*> get <*> get <*> get
-      21 -> Glue <$> get <*> get
-      22 -> GlueIn <$> get <*> get <*> get
-      23 -> Unglue <$> get <*> get <*> get
-      24 -> Carry <$> get <*> get <*> get <*> get
+      9 -> Field <$> get <*> get
+      10 -> pure Interval
+      11 -> pure IntervalZero
+      12 -> pure IntervalOne
+      13 -> Path <$> get <*> get <*> get
+      14 -> PathLambda <$> get
+      15 -> PathApply <$> get <*> get <*> get <*> get
+      16 -> Coerce <$> get <*> get <*> get <*> get
+      17 -> Compose <$> get <*> get <*> get <*> get <*> get
+      18 -> Glue <$> get <*> get
+      19 -> GlueIn <$> get <*> get <*> get
+      20 -> Unglue <$> get <*> get <*> get
+      21 -> Carry <$> get <*> get <*> get <*> get
       _ -> fail "invalid term"
 
 -- the hash is rebuilt from the name when an identity is read.
@@ -219,7 +215,7 @@ data Interface = Interface (Map.Map SymbolId Definition) Names (Map.Map SymbolId
 -- source references must survive type computation. keys and decoding both
 -- reject an interface without that provenance.
 interfaceVersion :: Word8
-interfaceVersion = 12
+interfaceVersion = 13
 
 instance Binary Interface where
   put (Interface own exports references levelNames) = put interfaceVersion >> put own >> put exports >> put references >> put levelNames

@@ -7,27 +7,27 @@ bring type/zero.tung
 
 show type 𝟙: * { only: 𝟙 }
 
-show let terminal: [@α: *, _: α, 𝟙] ≔ only
+show let terminal: [@α: *; _: α; 𝟙] ≔ only
 
 ## `b holdeth` is the unit where the check `b` is `yea` and empty where it is
 ## `nay`. it hath one proof at most, so a value certified by it hath one
 ## certificate, without proof irrelevance.
-show let holdeth: [b: 𝟚, *] ≔ b if 𝟙 𝟘
+show let holdeth: [b: 𝟚; *] ≔ b if 𝟙 𝟘
 
 ## a check that is `yea` holdeth.
-show let holdeth_from: [b: 𝟚, p: b = yea, b holdeth] ≔ match b {
+show let holdeth_from: [b: 𝟚; p: b = yea; b holdeth] ≔ match b {
   yea ^ only,
   nay ^ match p {}
 }
 
 ## a check that holdeth is `yea`.
-show let holdeth_to: [b: 𝟚, p: b holdeth, b = yea] ≔ match b {
+show let holdeth_to: [b: 𝟚; p: b holdeth; b = yea] ≔ match b {
   yea ^ reflect,
   nay ^ match p {}
 }
 
 ## two proofs that a check holdeth are the same, as any two units are.
-show let holdeth_unique: [b: 𝟚, p: b holdeth, q: b holdeth, p = q] ≔ match b {
+show let holdeth_unique: [b: 𝟚; p, q: b holdeth; p = q] ≔ match b {
   yea ^ reflect,
   nay ^ match p {}
 }
@@ -37,11 +37,11 @@ bizen: 𝟙 hath_to string {
 }
 
 bizen: 𝟙 hath_≍ {
-  let ≍: [_:, _:] ≔ yea
+  let ≍: [_, _:] ≔ yea
 }
 
 bizen: 𝟙 ≍_to_= {
-  let ≍_=: [only:, only:, _:] ≔ reflect
+  let ≍_=: [only, only, _:] ≔ reflect
 
   let ≍_reflect: [_:] ≔ reflect
 }

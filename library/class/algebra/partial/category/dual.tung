@@ -12,31 +12,30 @@ bring is.tung
 ## a morphism of the dual of the category `➝`: a morphism of `➝` turned
 ## around, so `α (➝ dual) β` wrappeth `β ➝ α`. a theorem about `➝ dual` is
 ## the dual theorem about `➝`.
-show type dual: [@: ο: *, ➝: [ο, ο, *], α: ο, β: ο, *] {
-  wrap: [β ➝ α, α (➝ dual) β]
+show type dual: [@: ο: *; ➝: [ο; ο; *]; α, β: ο; *] {
+  wrap: [β ➝ α; α (➝ dual) β]
 }
 
 ## the morphism of `➝` that a dual morphism wrappeth.
 show let unwrap
-  : [@: ο: *, @➝: [ο, ο, *], @α: ο, @β: ο, f wrap: α (➝ dual) β, β ➝ α]
+  : [@: ο: *; @➝: [ο; ο; *]; @α, @β: ο; f wrap: α (➝ dual) β; β ➝ α]
   ≔ f
 
 ## wrapping what a dual morphism wrappeth giveth it back.
 show let wrap_unwrap
-  : [@: ο: *, @➝: [ο, ο, *], @α: ο, @β: ο, f: α (➝ dual) β,
-    ((f unwrap) wrap) = f]
+  : [@: ο: *; @➝: [ο; ο; *]; @α, @β: ο; f: α (➝ dual) β; ((f unwrap) wrap) = f]
   ≔ match f { _ wrap ^ reflect }
 
 ## dual morphisms compose the other way round. the operations unwrap rather
 ## than match, so they compute on morphisms not yet known to be wrapped.
-bizen: [@: ➝ semigroupoid @ο, (➝ dual) semigroupoid] {
-  let ▷: [f:, g:] ≔ ((g unwrap) ▷ (f unwrap)) wrap
+bizen: [@: ➝ semigroupoid @ο; (➝ dual) semigroupoid] {
+  let ▷: [f, g:] ≔ ((g unwrap) ▷ (f unwrap)) wrap
 
-  let ▷_▷: [f:, g:, h:]
+  let ▷_▷: [f, g, h:]
     ≔ wrap leibnitz (((h unwrap) ▷_▷ (g unwrap) (f unwrap)) symmetry)
 }
 
-bizen: [@: ➝ category @ο, (➝ dual) category] {
+bizen: [@: ➝ category @ο; (➝ dual) category] {
   let identity ≔ (identity @➝) wrap
 
   let identity_▷: [f:]
@@ -47,7 +46,7 @@ bizen: [@: ➝ category @ο, (➝ dual) category] {
       (f wrap_unwrap)
 }
 
-bizen: [@: ➝ groupoid @ο, (➝ dual) groupoid] {
+bizen: [@: ➝ groupoid @ο; (➝ dual) groupoid] {
   let invert: [f:] ≔ ((f unwrap) (invert @➝)) wrap
 
   let ▷_invert: [f:] ≔ wrap leibnitz ((f unwrap) (invert_▷ @➝))
@@ -56,20 +55,19 @@ bizen: [@: ➝ groupoid @ο, (➝ dual) groupoid] {
 }
 
 ## a functor is a functor between the duals of its categories.
-bizen: [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @: ➝₀ ⇒ ➝₁ φ,
+bizen: [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₀ ⇒ ➝₁ φ;
   (➝₀ dual) ⇒ (➝₁ dual) φ] {
     let map: [f:] ≔ ((f unwrap) (map @➝₀ @➝₁ @φ)) wrap
 
-    let map_identity: [@α: ο₀] ≔ wrap leibnitz (map_identity @➝₀ @➝₁ @φ @_ @α)
+    let identity_map: [@α: ο₀] ≔ wrap leibnitz (identity_map @➝₀ @➝₁ @φ @_ @α)
 
-    let map_▷: [f:, g:]
-      ≔ wrap leibnitz ((g unwrap) (map_▷ @➝₀ @➝₁ @φ) (f unwrap))
+    let ▷_map: [f, g:]
+      ≔ wrap leibnitz ((g unwrap) (▷_map @➝₀ @➝₁ @φ) (f unwrap))
   }
 
 ## an isomorphism of the dual is an isomorphism of `➝`, its morphisms
 ## turned around.
-show let ≅_unwrap
-  : [@: ➝ category @ο, @α: ο, @β: ο, i: α ≅ β @(➝ dual), α ≅ β @➝]
+show let ≅_unwrap: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @(➝ dual); α ≅ β @➝]
   ≔ match i {
     f isomorphism_of g f_g g_f ^
       (g unwrap) isomorphism_of (f unwrap) (unwrap leibnitz f_g)

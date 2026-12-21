@@ -26,7 +26,7 @@ const samples = [
   ),
   [
     "1000 functions",
-    Array.from({ length: 1000 }, (_, i) => `let f${i}:[x:ℤ, ℤ] ≔ x`).join("\n"),
+    Array.from({ length: 1000 }, (_, i) => `let f${i}:[x:ℤ; ℤ] ≔ x`).join("\n"),
   ],
 ];
 const median = (values) =>

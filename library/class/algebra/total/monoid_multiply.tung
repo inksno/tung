@@ -8,10 +8,10 @@ bring class/order/semilattice_upper_bounded.tung
 bring is.tung
 bring type/two.tung
 
-show class monoid_·: [α: *, @: α semigroup_·, @: α hath_one, *] {
-  let one_·: [a: α, (one · a) = a]
+show class monoid_·: [α: *; @: α semigroup_·; @: α hath_one; *] {
+  let one_·: [a: α; (one · a) = a]
 
-  let ·_one: [a: α, (a · one) = a]
+  let ·_one: [a: α; (a · one) = a]
 }
 
 bizen: 𝟚 monoid_· {
@@ -26,7 +26,7 @@ bizen: 𝟚 monoid_· {
   }
 }
 
-bizen: [@: β monoid_·, @α: *, [α, β] monoid_·] {
+bizen: [@: β monoid_·; @α: *; [α; β] monoid_·] {
   let one: [_:] ≔ one
 
   let one_·: [f:] ≔ {a ^ (a f) one_·} extend
@@ -34,7 +34,7 @@ bizen: [@: β monoid_·, @α: *, [α, β] monoid_·] {
   let ·_one: [f:] ≔ {a ^ (a f) ·_one} extend
 }
 
-bizen: [@: α semilattice_lower_bounded, (α _lower) monoid_·] {
+bizen: [@: α semilattice_lower_bounded; (α _lower) monoid_·] {
   let one ≔ ⊤ lower
 
   let one_·: [a lower:] ≔ lower leibnitz (a ⊤_⋏)
@@ -42,7 +42,7 @@ bizen: [@: α semilattice_lower_bounded, (α _lower) monoid_·] {
   let ·_one: [a lower:] ≔ lower leibnitz ((a ⋏_commute ⊤) transit (a ⊤_⋏))
 }
 
-bizen: [@: α semilattice_upper_bounded, (α _upper) monoid_·] {
+bizen: [@: α semilattice_upper_bounded; (α _upper) monoid_·] {
   let one ≔ ⟂ upper
 
   let one_·: [a upper:] ≔ upper leibnitz (a ⟂_⋎)

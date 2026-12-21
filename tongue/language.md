@@ -171,13 +171,13 @@ written `*` and global whose universe would contain itself. hover and
 keepeth its polymorphism: a written level showeth by its name, and an
 inferred level that may stay free by a fresh name, `u`, `v`, and `w` in
 order of first occurrence, or `u₀`, `u₁`, … when there are more. a fresh
-name nameth no value, so `[@α: *, α, α]` showeth `[@α: * @u, α, α]` and
+name nameth no value, so `[@α: *; α; α]` showeth `[@α: * @u; α; α]` and
 `let u: * ≔ *` showeth `u: * @(v + 1)`. a name spelt `*` and digits, as
 `*1`, is a parse error. a declared
 type liveth in the least universe its constructors' fields allow, so `𝟚`
 and `ℕ` are in `* @0` alone, and `α list` is in the universe of `α`. the
 [logical boundary](dependent.md#logical-boundary) nameth the type theory.
-`[*, *]` is a function from types to types. transparent definitions unfold
+`[*; *]` is a function from types to types. transparent definitions unfold
 when types are compared.
 
 ### written levels
@@ -190,7 +190,7 @@ written is applied in parentheses, as `(* @u) list`, since `* @u list` would
 give `*` a second argument.
 
 ```tung
-show type raise: [α: * @u, * @(u ⊔ v)] { wrap: [α, α raise] }
+show type raise: [α: * @u; * @(u ⊔ v)] { wrap: [α; α raise] }
 let bigger: * @1 ≔ 𝟚 raise
 let types ≔ (* @u) list
 ```
@@ -205,10 +205,10 @@ alone is rejected. `raise`, from `type/raise.tung`, nameth `v` in no
 field, so each use chooseth it: `𝟚 raise` is in `* @1` where `* @1` is
 wanted. with `*` alone, `raise` would live in the universe of `α`, and
 `types` would hold only types of `* @0`. hover showeth `raise` as
-`[* @u, * @(u ⊔ v)]`. an inferred level that a constraint keepeth from
+`[* @u; * @(u ⊔ v)]`. an inferred level that a constraint keepeth from
 staying free showeth as its least value over the named levels:
 `quotient`'s sort, bounded by the levels of `α` and of its relation, as
-`[α: * @u, [α, α, * @v], * @(u ⊔ v)]`, and a level that a written level
+`[α: * @u; [α; α; * @v]; * @(u ⊔ v)]`, and a level that a written level
 boundeth above as `* @0`. a universe with no least level showeth as `*`.
 
 ### let declarations
@@ -216,23 +216,34 @@ boundeth above as `* @0`. a universe with no least level showeth as `*`.
 ```tung
 let count ≔ 42
 let answer: ℤ ≔ +42
-let identity: [@α: *, a: α, α] ≔ a
-let call: [@α: *, @β: *, f: [α, β], a: α, β] ≔ a f
-let add_after: [a:, b: ℤ, ℤ] ≔ a + b
+let identity: [@α: *; a: α; α] ≔ a
+let call: [@α, @β: *; f: [α; β]; a: α; β] ≔ a f
+let add_after: [a:; b: ℤ; ℤ] ≔ a + b
 ```
 
 `let name ≔ body` inferreth a type; `let name: annotation ≔ body` checketh
 against one. the header is one name; inputs belong in the annotation:
 
 - a bare type annotateth a value. a bracket listeth inputs, then a final bare
-  result type; a bracket of one bare expression is that expression.
+  result type, separating its slots with `;`; a bracket of one bare
+  expression is that expression.
+- names before one `:`, separated by `,`, share its type:
+  `[a, b: α; c: β; γ]` is `[a: α; b: α; c: β; γ]`. each name keepeth its own
+  marker, as in `@α, @β: *` or `@: ο₀, @: ο₁: *`, and in a let's annotation
+  patterns may share a type alike, as `a lower, b lower: α _lower`. the type
+  is read again for each name, at its place. a `,` between whole slots, as
+  in `[a: α, β]`, is rejected.
 - `name: type` bindeth an input and `name:` inferreth its type from use.
   `pattern: type` destructureth it ([patterns](#patterns)); `_: type`
   discardeth it. `_` is never a type.
 - bare input types bind no names; the body supplieth their function.
 - named and implicit slots precede bare slots. after a named last slot the
   result may be omitted for inference.
-- the tidier writeth `a: α`: no space before `:`, one after.
+- the tidier writeth `a: α`: no space before `:`, one after, and likewise
+  for `,` and `;`. it joineth adjacent slots that write one type and name
+  inputs alike, all marked `@` or none, or are all patterns, so
+  `[@α: *; @β: *; a: α; b: α; α]` becometh `[@α, @β: *; a, b: α; α]`; a slot
+  whose type nameth one of the names stayeth apart.
 
 a let's type must be determined: unknown types are never implicitly
 quantified, so write polymorphic parameters. every name in an annotation is
@@ -246,13 +257,13 @@ requirements and be partially applied:
 
 ```tung
 let identity ≔ {@α: *, a: α ^ a}
-let powerset: [α: *, *] ≔ [α, 𝟚]
+let powerset: [α: *; *] ≔ [α; 𝟚]
 let integer_type: * ≔ ℤ
 ```
 
 `(term: type)` ascribeth any expression. `α ∧ β` is the product type and
 `a ⸴ b` a product value. `→`, from `combinator.tung` and re-exported by
-`often.tung`, is `show let →: [α: *, β: *, *] ≔ [α, β]`. it hath no special
+`often.tung`, is `show let →: [α, β: *; *] ≔ [α; β]`. it hath no special
 associativity, so write `α → (β → γ)`, and may be passed unapplied, as in
 `bizen: → semigroupoid`.
 
@@ -267,7 +278,7 @@ an implicit input is written one of four ways:
 - `@: name: type` is one that no call writeth but the body nameth. inference
   filleth it, or search when its type applieth a class. it bindeth a type
   that a later input's type fixeth, as a category's objects in
-  `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, …]`, so a written `@` argument
+  `[@: ο: *; @➝: [ο; ο; *]; @: ➝ category; …]`, so a written `@` argument
   still reacheth `➝`.
 
 a requirement may name inputs that nothing bindeth yet. in a declaration's
@@ -278,15 +289,15 @@ that no call writeth, as `@: ο:`, and any other a written one, as `@➝:`, so
 the objects precede the arrow:
 
 ```tung
-let twice: [@: ➝ category @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f ▷ f
+let twice: [@: ➝ category @ο; @α: ο; f: α ➝ α; α ➝ α] ≔ f ▷ f
 ```
 
-is `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, @α: ο, f: α ➝ α, α ➝ α]`, and
+is `[@: ο: *; @➝: [ο; ο; *]; @: ➝ category; @α: ο; f: α ➝ α; α ➝ α]`, and
 `add_two twice @→` nameth the arrow. this holdeth in let, type, constructor,
 bizen, axiom, and foreign headers and their later brackets. a class's header
 and members bind no input so, nor doth a bracket inside a slot's type.
 
-type parameters are `@α: *`, a unary type constructor `@φ: [*, *]`; they may
+type parameters are `@α: *`, a unary type constructor `@φ: [*; *]`; they may
 also range over values.
 
 calls may supply implicit inputs: written `@` arguments fill implicit
@@ -297,7 +308,7 @@ type applieth a class. a supplied input must have its declared type, even when
 unused.
 
 ```tung
-let f: [@α: *, @β: *, a: α, _: β, α] ≔ a
+let f: [@α, @β: *; a: α; _: β; α] ≔ a
 'x' f empty
 'x' f @string empty
 'x' f @string @(string list) empty
@@ -312,9 +323,9 @@ as `@α`.
 quantifiers may occur at any rank; higher rank needeth annotations:
 
 ```tung
-type pair: * { pair_of: [ℤ, string, pair] }
-let both: [f: [@α: *, α, α], pair] ≔ (+1 f) pair_of ('x' f)
-let make: [_: ℤ, [@α: *, α, α]] ≔ {a ^ a}
+type pair: * { pair_of: [ℤ; string; pair] }
+let both: [f: [@α: *; α; α]; pair] ≔ (+1 f) pair_of ('x' f)
+let make: [_: ℤ; [@α: *; α; α]] ≔ {a ^ a}
 ```
 
 `both` requireth one function for every `α`, instantiated at each call;
@@ -350,7 +361,7 @@ header, and `show fast` exporteth it. its body may name it anywhere, called,
 partly applied, or passed on, with no structural check:
 
 ```tung
-fast gather: [seen: string list, (string list) effect] ≔ read bind {
+fast gather: [seen: string list; (string list) effect] ≔ read bind {
   none      ^ seen pure,
   line some ^ (line ‥ seen) gather
 }
@@ -360,7 +371,7 @@ a fast declaration is rejected when:
 
 - it hath no annotation;
 - its type, after normalisation and its inputs, endeth in anything but an effect,
-  as `nat`, `[nat, nat]`, or a type wrapping an effect. only effects may run
+  as `nat`, `[nat; nat]`, or a type wrapping an effect. only effects may run
   without bound;
 - its body never nameth it; that is a let;
 - it bindeth `foreign`, is a bizen member, or standeth in a local block.
@@ -381,9 +392,9 @@ tails; [`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
 endeth in `*`. constructors are comma-separated and state full result types:
 
 ```tung
-type list: [α: *, *] {
+type list: [α: *; *] {
   empty: α list,
-  ‥: [α, α list, α list]
+  ‥: [α; α list; α list]
 }
 ```
 
@@ -395,11 +406,11 @@ type list: [α: *, *] {
   branch:
 
 ```tung
-type tag: [α: *, *] {
-  integer: [ℤ, ℤ tag],
-  textual: [string, string tag]
+type tag: [α: *; *] {
+  integer: [ℤ; ℤ tag],
+  textual: [string; string tag]
 }
-let unpack: [@α: *, a: α tag, α] ≔ match a {
+let unpack: [@α: *; a: α tag; α] ≔ match a {
   n integer ^ n,
   s textual ^ s
 }
@@ -419,12 +430,12 @@ one list family holdeth values, types, or type constructors;
 function. each row hath one pattern per input:
 
 ```tung
-let not: [𝟚, 𝟚] ≔ {yea ^ nay, nay ^ yea}
+let not: [𝟚; 𝟚] ≔ {yea ^ nay, nay ^ yea}
 let chosen ≔ match yea, nay {
   yea, b; b, yea ^ b,
   nay, _ ^ nay
 }
-let classify: [string, ℤ] ≔ {'yes' ^ +1, _ ^ +0}
+let classify: [string; ℤ] ≔ {'yes' ^ +1, _ ^ +0}
 ```
 
 - `^` separateth patterns from the result; `;` joineth complete alternative
@@ -438,7 +449,7 @@ let classify: [string, ℤ] ≔ {'yes' ^ +1, _ ^ +0}
 - a case function that destructureth constructors needeth an expected type.
 
 a named annotation slot may hold a constructor pattern without parentheses,
-`[a ⸴ b: α ∧ β, α]`; literal patterns belong in `match`. matching
+`[a ⸴ b: α ∧ β; α]`; literal patterns belong in `match`. matching
 `reflect: a = b` refineth the result, while `_: a = b` discardeth the proof.
 
 `n next` matcheth a positive natural and bindeth its predecessor; as a term,
@@ -465,7 +476,7 @@ and other names are rejected. a single-family eliminator taketh implicit
 parameters, a motive, one method per constructor, indices, and the value:
 
 ```tung
-let doubled: [l: ℕ list, ℕ list] ≔
+let doubled: [l: ℕ list; ℕ list] ≔
   {_: ℕ list ^ ℕ list} unbuild list empty {a, _, leftover ^ a ‥ (a ‥ leftover)} l
 ```
 
@@ -480,7 +491,7 @@ an unindexed type with one constructor hath a field per named explicit
 constructor input. `value.field` projecteth it; chains read leftward.
 
 ```tung
-type wight: * { wight_of: [name: string, eld: ℤ, wight] }
+type wight: * { wight_of: [name: string; eld: ℤ; wight] }
 let someone: wight ≔ 'naoki' wight_of +35
 let older ≔ someone.name wight_of (someone.eld + +1)
 ```
@@ -497,9 +508,9 @@ with named parameters, named requirements, and optional `@: parent`
 requirements:
 
 ```tung
-class hath_≍: [α: *, *] {
-  let ≍: [α, α, 𝟚]
-  let ≍_reflect: [a: α, (a ≍ a) = yea]
+class hath_≍: [α: *; *] {
+  let ≍: [α; α; 𝟚]
+  let ≍_reflect: [a: α; (a ≍ a) = yea]
 }
 
 bizen: 𝟚 hath_≍ {
@@ -510,7 +521,7 @@ bizen: 𝟚 hath_≍ {
 
 - class parameters omit `@`; members may add their own implicit parameters.
   an implicit class parameter that applieth no class, as `@ο: *` in
-  `category: [@ο: *, ➝: [ο, ο, *], …]`, is inferred where the class is
+  `category: [@ο: *; ➝: [ο; ο; *]; …]`, is inferred where the class is
   applied, so a later explicit parameter's type must name it; accessors and
   constructors take it as `@: ο: *`.
 - a named requirement, as `@category₀: ➝₀ category`, is a parameter that
@@ -535,7 +546,7 @@ bizen: 𝟚 hath_≍ {
   never evaluated when unused. laws concern the methods actually supplied.
 - a bizen head is a class application in second-is-function order, after its
   parameters and requirements in one bracket:
-  `bizen: [@: α hath_≍, (α list) hath_≍] { … }`, where the requirement
+  `bizen: [@: α hath_≍; (α list) hath_≍] { … }`, where the requirement
   bindeth `α`. bizen parameters are implicit.
 - bizen members are lets, each required name once; missing, unknown, and
   repeated members, and duplicate instances, are rejected. annotations must
@@ -567,14 +578,14 @@ make the branch impossible. `≍` is boolean equality; `≔` defineth a name.
 bring is.tung
 let one: ℕ ≔ 1
 let checked: one = 1 ≔ reflect
-let symmetry: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔
+let symmetry: [@α: *; @a, @b: α; p: a = b; b = a] ≔
   match p {reflect ^ reflect}
 ```
 
 `is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
 `inspect`, `=_to_≡`, `≡_to_=`, and `=_to_≡_to_=` between equalities and
 [paths](#paths), dependent function extensionality `extend`, which it
-proveth through paths, the type negation `α ¬`, which is `[α, 𝟘]`, and
+proveth through paths, the type negation `α ¬`, which is `[α; 𝟘]`, and
 `a ≠ b`, which is `(a = b) ¬`.
 
 computation includeth η. a function equaleth the lambda that applieth it, and a
@@ -583,8 +594,8 @@ equaleth that constructor applied to its fields, so a match on an unknown
 pair computeth and every `𝟙` is `only`:
 
 ```tung
-let swap: [@α: *, @β: *, α ∧ β, β ∧ α] ≔ {a ⸴ b ^ b ⸴ a}
-let swap_swap: [@α: *, @β: *, p: α ∧ β, ((p swap) swap) = p] ≔ reflect
+let swap: [@α, @β: *; α ∧ β; β ∧ α] ≔ {a ⸴ b ^ b ⸴ a}
+let swap_swap: [@α, @β: *; p: α ∧ β; ((p swap) swap) = p] ≔ reflect
 ```
 
 - `sorry` inhabiteth any expected type as an unfinished assumption. inspecting
@@ -600,20 +611,20 @@ let swap_swap: [@α: *, @β: *, p: α ∧ β, ((p swap) swap) = p] ≔ reflect
 the core is cubical, in the cartesian style; it hath paths, coercion,
 composition, and glue types, so univalence is a theorem. the interval
 `𝕀` runneth from `0` to `1`. it is no type: it is only the input of a
-function, as `[𝕀, α]`, or of a path. an interval value is a variable, `0`,
+function, as `[𝕀; α]`, or of a path. an interval value is a variable, `0`,
 or `1`; there is no meet, join, or reversal of interval values.
 
-`α path a b`, with `α: [𝕀, *]`, is the type of paths from `a: 0 α` to
+`α path a b`, with `α: [𝕀; *]`, is the type of paths from `a: 0 α` to
 `b: 1 α`. a path is a lambda checked against a path type, and `i p` is the
 path `p` at `i`. a path at `0` or `1` is that end, whatever the path, so the
 ends of a path type are definitional:
 
 ```tung
 let extensionality
-  : [@α: *, @β: *, @f: [α, β], @g: [α, β], h: [a: α, {_ ^ β} path (a f) (a g)],
-    {_ ^ [α, β]} path f g]
+  : [@α, @β: *; @f, @g: [α; β]; h: [a: α; {_ ^ β} path (a f) (a g)];
+    {_ ^ [α; β]} path f g]
   ≔ {i ^ {a ^ i (a h)}}
-let diagonal: [@α: *, f: [𝕀, 𝕀, α], {_ ^ α} path (0 (0 f)) (1 (1 f))]
+let diagonal: [@α: *; f: [𝕀; 𝕀; α]; {_ ^ α} path (0 (0 f)) (1 (1 f))]
   ≔ {i ^ i (i f)}
 ```
 
@@ -624,12 +635,12 @@ lambdas or a constructor of a type with parameters, `a ≡ @α b` stateth it. a
 line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 
 - a path lambda's body at `0` and at `1` must be the type's ends.
-- a path standeth where a function `[𝕀, α]` is expected, and such a function
+- a path standeth where a function `[𝕀; α]` is expected, and such a function
   standeth where a path between its own ends is expected.
 - `𝕀` written as a value or annotation, an interval value where another type
   is expected, and any other value where an interval value is expected are
   rejected.
-- `α coerce r s a`, with `α: [𝕀, *]`, `r` and `s` interval values, and
+- `α coerce r s a`, with `α: [𝕀; *]`, `r` and `s` interval values, and
   `a: r α`, carrieth `a` to `s α`. from a point to itself it is `a`. along a
   constant line of a type without parameters, as `ℕ`, or of a universe, it
   is `a`; along a line of functions it coerceth the result at the input
@@ -657,13 +668,13 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   path is reversed and two paths are joined by composition:
 
   ```tung
-  let symmetry: [@α: *, @a: α, @b: α, p: {_ ^ α} path a b, {_ ^ α} path b a]
+  let symmetry: [@α: *; @a, @b: α; p: {_ ^ α} path a b; {_ ^ α} path b a]
     ≔ {i ^ {j ^ {
       i = 0 ^ j p,
       i = 1 ^ a
     }} compose 0 1 a}
   let transit
-    : [@α: *, @a: α, @b: α, @c: α, p: {_ ^ α} path a b, q: {_ ^ α} path b c,
+    : [@α: *; @a, @b, @c: α; p: {_ ^ α} path a b; q: {_ ^ α} path b c;
       {_ ^ α} path a c]
     ≔ {i ^ {j ^ {
       i = 0 ^ a,
@@ -684,7 +695,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 - a composition in a function type composeth at each input, in a path type
   at each point, and in a record each field. in a family with one
   constructor, no indices, and no recursive field it composeth each field,
-  so with `type box: [α: *, *] { put: [α, α box] }`,
+  so with `type box: [α: *; *] { put: [α; α box] }`,
   `{i ^ {j = 0 ^ (i p) put}} compose 0 1 (a put)` is
   `({i ^ {j = 0 ^ i p}} compose 0 1 a) put`. in any other family without
   indices the composition stayeth as it is written where no face holdeth,
@@ -695,7 +706,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   the composition's base and sides. in a type variable it stayeth stuck. a
   face that nameth `i`, a case that is no equation, and sides that disagree
   are rejected.
-- `α ≃ β` is an equivalence: a function `f: [α, β]` whose every fibre is
+- `α ≃ β` is an equivalence: a function `f: [α; β]` whose every fibre is
   contractible. `α` and `β` may lie in different universes, and `α ≃ β`
   lieth in the greater; it is given as `f equivalent g g_path contract contract_path`.
   `b g` is the centre of the fibre over `b`, `b g_path` a path from `b` to
@@ -712,7 +723,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   univalence, `type/equivalent.tung`'s `≃_to_path`, is a glue type:
 
   ```tung
-  show let ≃_to_path: [@α: *, @β: *, e: α ≃ β, α ≡ β] ≔ {i ^ {
+  show let ≃_to_path: [@α, @β: *; e: α ≃ β; α ≡ β] ≔ {i ^ {
     i = 0 ^ e,
     i = 1 ^ ≃_reflect
   } glue β}
@@ -727,7 +738,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   sides, and `unglue` of any other value are rejected.
 - coercion and composition in a glue type go through each case's
   equivalence, so transport along `e ≃_to_path` is `e`'s function: along
-  `{i ^ [i (e ≃_to_path), β]}`, transport of a function precomposeth `e`'s
+  `{i ^ [i (e ≃_to_path); β]}`, transport of a function precomposeth `e`'s
   `back`. the steps that transport taketh stand still only up to a path,
   which `≃_to_path_transport` giveth: in `bool`, transport along
   `flip ≃_to_path` of `yea` is `nay` under two compositions without cases,
@@ -737,7 +748,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   transport along a joined path is transport along each:
   `((e ≃_to_path) transit (e ≃_to_path)) transport a` is `e`'s function
   applied twice, under compositions without cases. `α coerce_≃ r s` is coercion from `r`
-  to `s` along `α: [𝕀, *]` as an equivalence `r α ≃ s α`.
+  to `s` along `α: [𝕀; *]` as an equivalence `r α ≃ s α`.
 - univalence is proved: `p path_to_≃`, coercion along a path of types as an
   equivalence, undoeth `≃_to_path` on both sides, by `≃_to_path_to_≃` and
   `path_to_≃_to_path`, and `univalence: (α ≃ β) ≃ (α ≡ β)` is
@@ -752,7 +763,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
     base: circle,
     loop: {_ ^ circle} path base base
   }
-  let around: [circle, ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+  let around: [circle; ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
   ```
 
   `unbuild` taketh a path constructor's method as a path over the motive
@@ -763,7 +774,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 - a path constructor's result may be a path of paths: a square, or any
   higher cube, whose ends are paths built from constructors, recursive
   fields, interval variables, and path lambdas. a field that is a path of
-  the family, as `p` and `q` in a square's `[a, b, p, q, …]`, is a
+  the family, as `p` and `q` in a square's `[a; b; p; q; …]`, is a
   recursive field whose hypothesis is a path over the motive. a path
   constructor may build an indexed family, whose method's path lieth over
   the motive at the constructor's indices, and a mutual group, whose ends
@@ -776,8 +787,8 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   points before it, one for each dimension:
 
   ```tung
-  let around: [circle, ℕ] ≔ {base ^ 0, i loop ^ 0}
-  let map: [@α: *, @β: *, f: [α, β], t: α truncate, β truncate] ≔ match t {
+  let around: [circle; ℕ] ≔ {base ^ 0, i loop ^ 0}
+  let map: [@α, @β: *; f: [α; β]; t: α truncate; β truncate] ≔ match t {
     a inside       ^ (a f) inside,
     i (a squash b) ^ i ((f map a) squash (f map b))
   }
@@ -841,7 +852,7 @@ this sequencing:
 
 - `effect/fallible.tung`: `ε fallible α` wrappeth `(ε ∨ α) effect`;
   `fail` faileth, `handle` handleth a fault, and `bind` stoppeth at it.
-- `type/hade.tung`: `σ hade φ α` wrappeth `[σ, (α ∧ σ) φ]` for any monad `φ`;
+- `type/hade.tung`: `σ hade φ α` wrappeth `[σ; (α ∧ σ) φ]` for any monad `φ`;
   `get`, `put`, and `tweak` read and change the state. `σ hade effect α` may
   perform effects, and `σ hade bare α`, with `bare` from `type/bare.tung`, is
   pure.
@@ -855,8 +866,8 @@ tasks are opaque: `fork`, `wait`, `wait_for`, and `cancel` control them.
 an annotated top-level let may bind a foreign operation:
 
 ```tung
-let write: [string, 𝟙 effect] ≔ 'write' foreign
-let add_natural: [ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {
+let write: [string; 𝟙 effect] ≔ 'write' foreign
+let add_natural: [ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {
   m, 0      ^ m,
   m, k next ^ (m add_natural k) next
 }
@@ -870,7 +881,7 @@ let add_natural: [ℕ, ℕ, ℕ] ≔ 'add_natural' foreign {
   runner always useth the native operation.
 - `ℕ`, `ℤ`, `float`, `unicode`, and `string` are primitive types whose
   operations and bizens come from library imports, usually `often.tung`.
-  `effect` and `task` are opaque primitive families of kind `[*, *]` without
+  `effect` and `task` are opaque primitive families of kind `[*; *]` without
   constructors or eliminators.
 - host data families such as `list`, `optional`, `table`, and `𝟙` are the
   types declared at their library paths; a same-spelled type elsewhere is a

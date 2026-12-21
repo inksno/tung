@@ -6,20 +6,20 @@ bring is.tung
 # `➝`'s type, so it is an implicit class parameter. a signature's
 # requirement `@: ➝ semigroupoid @ο` bindeth it as `@: ο: *`, which no call
 # writeth, and `➝` as a written input, so a written `@➝` nameth the arrow.
-show class semigroupoid: [@ο: *, ➝: [ο, ο, *], *] {
-  let ▷: [@α: ο, @β: ο, @γ: ο, α ➝ β, β ➝ γ, α ➝ γ]
+show class semigroupoid: [@object: *; ➝: [object; object; *]; *] {
+  let ▷: [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c]
 
-  let ▷_▷: [@α: ο, @β: ο, @γ: ο, @δ: ο, f: α ➝ β, g: β ➝ γ, h: γ ➝ δ,
+  let ▷_▷: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
     ((f ▷ g) ▷ h) = (f ▷ (g ▷ h))]
 }
 
 ## composition written from the other side: `g ◁ f` is `f ▷ g`.
 show let ◁
-  : [@: ➝ semigroupoid @ο, @α: ο, @β: ο, @γ: ο, g: β ➝ γ, f: α ➝ β, α ➝ γ]
+  : [@: ➝ semigroupoid @object; @a, @b, @c: object; g: b ➝ c; f: a ➝ b; a ➝ c]
   ≔ f ▷ g
 
 bizen fallback: → semigroupoid {
-  let ▷: [f:, g:, a:] ≔ a f $ g
+  let ▷: [f, g, a:] ≔ a f $ g
 
-  let ▷_▷: [_:, _:, _:] ≔ reflect
+  let ▷_▷: [_, _, _:] ≔ reflect
 }

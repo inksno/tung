@@ -30,17 +30,17 @@ numericIndexTests =
     compiled = compileAs "dependent_numeric_index.tung" . (source ++)
     source =
       """
-      type natural_index:[ℕ, *] { natural_case:[@n:ℕ, (n next) natural_index] }
-      type integer_index:[ℤ, *] {
-        positive_case:[@n:ℕ, (n nonnegative) integer_index],
-        negative_case:[@n:ℕ, (n next_negative) integer_index]
+      type natural_index:[ℕ; *] { natural_case:[@n:ℕ; (n next) natural_index] }
+      type integer_index:[ℤ; *] {
+        positive_case:[@n:ℕ; (n nonnegative) integer_index],
+        negative_case:[@n:ℕ; (n next_negative) integer_index]
       }
       let natural_value:2 natural_index ≔ natural_case
       let positive_value:+2 integer_index ≔ positive_case
       let negative_value:-3 integer_index ≔ negative_case
-      let natural_read:[@n:ℕ, (n next) natural_index, ℕ] ≔ {_ ^ n}
-      let positive_read:[@n:ℕ, (n nonnegative) integer_index, ℕ] ≔ {_ ^ n}
-      let negative_read:[@n:ℕ, (n next_negative) integer_index, ℕ] ≔ {_ ^ n}
+      let natural_read:[@n:ℕ; (n next) natural_index; ℕ] ≔ {_ ^ n}
+      let positive_read:[@n:ℕ; (n nonnegative) integer_index; ℕ] ≔ {_ ^ n}
+      let negative_read:[@n:ℕ; (n next_negative) integer_index; ℕ] ≔ {_ ^ n}
 
       """
 
@@ -58,7 +58,7 @@ tests compiled example =
     computes "a float floor is an integer" "-2.5 ⌊" "-3 some",
     normalisesAll
       "non-finite floats have no integer floor"
-      (extended "let divide_float:[float,float,float] ≔ 'divide_float' foreign ")
+      (extended "let divide_float:[float;float;float] ≔ 'divide_float' foreign ")
       [(("(" ++ number ++ " divide_float 0.0) ⌊"), "(none:ℤ optional)") | number <- ["1.0", "-1.0", "0.0"]],
     computes "string joineth" "'tu' join 'ng'" "'tung'",
     computes "string splitteth off its first scalar" "'tung' behead" "(`t ⸴ 'ung') some",
@@ -71,10 +71,10 @@ tests compiled example =
     computes "an operation on a variable stayeth neutral" "{n:ℤ ^ n + +0}" "{n:ℤ ^ n + +0}",
     normalisesAll
       "a natural is 0 or succeedeth another, and recursion on it computeth"
-      (extended "let double:[n: ℕ, ℕ] ≔ match n { 0 ^ 0, m next ^ ((m double) next) next } let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } ")
+      (extended "let double:[n: ℕ; ℕ] ≔ match n { 0 ^ 0, m next ^ ((m double) next) next } let small:[ℕ; string] ≔ { 2 ^ 'two', _ ^ 'other' } ")
       [("3 double", "6"), ("2 small", "'two'"), ("3 small", "'other'")],
     expectEq "the runner readeth a literal as its constructors" (Right (Right 0, "two")) $
-      extended "let small:[ℕ, string] ≔ { 2 ^ 'two', _ ^ 'other' } let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (1 next) small $ write "
+      extended "let small:[ℕ; string] ≔ { 2 ^ 'two', _ ^ 'other' } let write:[string; 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (1 next) small $ write "
         >>= (`runSimulated` []),
     accepts "a type may be chosen by an integer comparison" $
       extended "let six:(+0 by_cardinality) ≔ 'six' ",
@@ -85,9 +85,9 @@ tests compiled example =
     rejectContaining "an unsigned literal is not an integer" "cannot unify" $
       extended "let wrong:ℤ ≔ 1 ",
     rejectContaining "a comparison yieldeth library's 𝟚" "requireth a different type" $
-      extended "type three:* { a: three, b: three, c: three } let bad:[float, float, three] ≔ 'equal_float' foreign ",
+      extended "type three:* { a: three, b: three, c: three } let bad:[float; float; three] ≔ 'equal_float' foreign ",
     expectEq "the runner computeth pure host functions" (Right (Right 0, "5")) $
-      extended "let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (+2 + +3) to_string $ write "
+      extended "let write:[string; 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ (+2 + +3) to_string $ write "
         >>= (`runSimulated` [])
   ]
   where
@@ -129,14 +129,14 @@ hostEncodingProgram =
     bring type/optional.tung
     bring type/and.tung
     bring type/list.tung
-    let compare:[ℤ,ℤ,𝟚] ≔ 'equal_integer' foreign
-    let divide:[ℤ,ℤ,ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign
-    let scalars:[string,unicode list] ≔ 'string_to_list' foreign
+    let compare:[ℤ;ℤ;𝟚] ≔ 'equal_integer' foreign
+    let divide:[ℤ;ℤ;ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign
+    let scalars:[string;unicode list] ≔ 'string_to_list' foreign
     """
     ( Map.fromList
         [ ("type/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
-          ("type/optional.tung", "show type optional:[α:*,*] { none:α optional, some:[α,α optional] }"),
-          ("type/and.tung", "show type ∧:[α:*,β:*,*] { ⸴:[α,β,α ∧ β] }"),
-          ("type/list.tung", "show type list:[α:*,*] { empty:α list, ‥:[α,α list,α list] }")
+          ("type/optional.tung", "show type optional:[α:*;*] { none:α optional, some:[α;α optional] }"),
+          ("type/and.tung", "show type ∧:[α:*;β:*;*] { ⸴:[α;β;α ∧ β] }"),
+          ("type/list.tung", "show type list:[α:*;*] { empty:α list, ‥:[α;α list;α list] }")
         ]
     )

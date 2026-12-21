@@ -39,7 +39,6 @@ library
     , Tung.Core.Interval
     , Tung.Core.Literal
     , Tung.Core.Normalise
-    , Tung.Core.Render
     , Tung.Core.Syntax
     , Tung.Core.Universe
     , Tung.Diagnostic
@@ -59,6 +58,7 @@ library
     , Tung.Source.Error
     , Tung.Source.Expression
     , Tung.Source.Instance
+    , Tung.Source.Level
     , Tung.Source.Module
     , Tung.Source.Parse
     , Tung.Source.Pattern
@@ -66,6 +66,7 @@ library
     , Tung.Source.Pattern.Index
     , Tung.Source.Pattern.Match
     , Tung.Source.Proof
+    , Tung.Source.Render
     , Tung.Source.Scope
     , Tung.Source.Syntax
     , Tung.Source.Unify

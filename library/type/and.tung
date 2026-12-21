@@ -18,129 +18,128 @@ bring class/order/semilattice_upper.tung
 bring is.tung
 bring type/two.tung
 
-show type ∧: [α: *, β: *, *] { ⸴: [α, β, α ∧ β] }
+show type ∧: [α, β: *; *] { ⸴: [α; β; α ∧ β] }
 
-show let project₀: [@α: *, @β: *, a ⸴ _: α ∧ β, α] ≔ a
+show let project₀: [@α, @β: *; a ⸴ _: α ∧ β; α] ≔ a
 
-show let project₁: [@α: *, @β: *, a ⸴ b: α ∧ β, β] ≔ b
+show let project₁: [@α, @β: *; a ⸴ b: α ∧ β; β] ≔ b
 
-show let swap: [@α: *, @β: *, a ⸴ b: α ∧ β, β ∧ α] ≔ b ⸴ a
+show let swap: [@α, @β: *; a ⸴ b: α ∧ β; β ∧ α] ≔ b ⸴ a
 
 bizen: ∧ bifunctor {
-  let bimap: [a ⸴ b:, f:, g:] ≔ (a f) ⸴ (b g)
+  let bimap: [a ⸴ b:; f, g:] ≔ (a f) ⸴ (b g)
 
   let bimap_identity_identity: [_ ⸴ _:] ≔ reflect
 
-  let bimap_bimap: [_ ⸴ _:, _:, _:, _:, _:] ≔ reflect
+  let bimap_bimap: [_ ⸴ _:; _, _, _, _:] ≔ reflect
 }
 
-bizen: [@α: *, (α ∧) functor] {
-  let map: [thing:, f:] ≔ thing bimap identity f
+bizen: [@α: *; (α ∧) functor] {
+  let map: [thing, f:] ≔ thing bimap identity f
 
-  let map_identity: [_ ⸴ _:] ≔ reflect
+  let identity_map: [_ ⸴ _:] ≔ reflect
 
-  let map_map: [_ ⸴ _:, _:, _:] ≔ reflect
+  let map_map: [_ ⸴ _:; _, _:] ≔ reflect
 }
 
-bizen: [@: α monoid_·, (α ∧) applicative] {
+bizen: [@: α monoid_·; (α ∧) applicative] {
   let pure: [b:] ≔ one ⸴ b
 
-  let apply: [a₀ ⸴ b:, a₁ ⸴ f:] ≔ (a₀ · a₁) ⸴ (b f)
+  let apply: [a₀ ⸴ b, a₁ ⸴ f:] ≔ (a₀ · a₁) ⸴ (b f)
 
   let apply_identity_pure: [a ⸴ b:] ≔ (_ ⸴ b) leibnitz (a ·_one)
 
-  let pure_apply_pure: [a:, f:] ≔ (_ ⸴ (a f)) leibnitz (one ·_one)
+  let pure_apply_pure: [a, f:] ≔ (_ ⸴ (a f)) leibnitz (one ·_one)
 
-  let apply_apply: [a ⸴ b:, f:, g:] ≔ (_ ⸴ (b f $ g)) leibnitz ((a · one) ·_one)
+  let apply_apply: [a ⸴ b:; f, g:] ≔ (_ ⸴ (b f $ g)) leibnitz ((a · one) ·_one)
 
-  let pure_apply: [a:, b ⸴ f:] ≔ (_ ⸴ (a f)) leibnitz (b one_·)
+  let pure_apply: [a:; b ⸴ f:] ≔ (_ ⸴ (a f)) leibnitz (b one_·)
 }
 
-bizen: [@: α monoid_·, (α ∧) monad] {
+bizen: [@: α monoid_·; (α ∧) monad] {
   let flat: [a ⸴ (b ⸴ c):] ≔ (a · b) ⸴ c
 
-  let pure_bind: [a:, f:]
-    ≔ (a f) inspect {c ⸴ b, _ ^ (_ ⸴ b) leibnitz (c one_·)}
+  let pure_bind: [a, f:] ≔ (a f) inspect {c ⸴ b, _ ^ (_ ⸴ b) leibnitz (c one_·)}
 
   let map_pure_flat: [a ⸴ b:] ≔ (_ ⸴ b) leibnitz (a ·_one)
 
-  let bind_bind: [a ⸴ b:, f:, g:] ≔ match b f {
+  let bind_bind: [a ⸴ b:; f, g:] ≔ match b f {
     c ⸴ d ^ match d g { e ⸴ h ^ (_ ⸴ h) leibnitz (a ·_· c e) }
   }
 }
 
-bizen: [@α: *, (α ∧) catamorphism] {
-  let gather₀: [_ ⸴ a:, b:, f:] ≔ a f b
+bizen: [@α: *; (α ∧) catamorphism] {
+  let gather₀: [_ ⸴ a:; b, f:] ≔ a f b
 
-  let gather₁: [_ ⸴ a:, b:, f:] ≔ b f a
+  let gather₁: [_ ⸴ a:; b, f:] ≔ b f a
 }
 
-bizen: [@α: *, (α ∧) hath_traverse] {
-  let traverse: [a ⸴ b:, f:] ≔ (b f) map (a ⸴)
+bizen: [@α: *; (α ∧) hath_traverse] {
+  let traverse: [a ⸴ b:; f:] ≔ (b f) map (a ⸴)
 }
 
-bizen: [@: α semilattice_lower, @: β semilattice_lower,
+bizen: [@: α semilattice_lower; @: β semilattice_lower;
   (α ∧ β) semilattice_lower] {
-    let ⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋏ a₁) ⸴ (b₀ ⋏ b₁)
+    let ⋏: [a₀ ⸴ b₀, a₁ ⸴ b₁:] ≔ (a₀ ⋏ a₁) ⸴ (b₀ ⋏ b₁)
 
     let ⋏_swallow: [a₀ ⸴ b₀:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_swallow) (b₀ ⋏_swallow)
 
-    let ⋏_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+    let ⋏_commute: [a₀ ⸴ b₀, a₁ ⸴ b₁:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_commute a₁) (b₀ ⋏_commute b₁)
 
-    let ⋏_⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
+    let ⋏_⋏: [a₀ ⸴ b₀, a₁ ⸴ b₁, a₂ ⸴ b₂:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋏ a₁ a₂) (b₀ ⋏_⋏ b₁ b₂)
   }
 
-bizen: [@: α semilattice_upper, @: β semilattice_upper,
+bizen: [@: α semilattice_upper; @: β semilattice_upper;
   (α ∧ β) semilattice_upper] {
-    let ⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:] ≔ (a₀ ⋎ a₁) ⸴ (b₀ ⋎ b₁)
+    let ⋎: [a₀ ⸴ b₀, a₁ ⸴ b₁:] ≔ (a₀ ⋎ a₁) ⸴ (b₀ ⋎ b₁)
 
     let ⋎_swallow: [a₀ ⸴ b₀:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_swallow) (b₀ ⋎_swallow)
 
-    let ⋎_commute: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+    let ⋎_commute: [a₀ ⸴ b₀, a₁ ⸴ b₁:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_commute a₁) (b₀ ⋎_commute b₁)
 
-    let ⋎_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
+    let ⋎_⋎: [a₀ ⸴ b₀, a₁ ⸴ b₁, a₂ ⸴ b₂:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋎ a₁ a₂) (b₀ ⋎_⋎ b₁ b₂)
   }
 
-bizen: [@: α lattice, @: β lattice, (α ∧ β) lattice] {
-  let ⋏_⋎_swallow: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+bizen: [@: α lattice; @: β lattice; (α ∧ β) lattice] {
+  let ⋏_⋎_swallow: [a₀ ⸴ b₀, a₁ ⸴ b₁:]
     ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎_swallow a₁) (b₀ ⋏_⋎_swallow b₁)
 
-  let ⋎_⋏_swallow: [a₀ ⸴ b₀:, a₁ ⸴ b₁:]
+  let ⋎_⋏_swallow: [a₀ ⸴ b₀, a₁ ⸴ b₁:]
     ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏_swallow a₁) (b₀ ⋎_⋏_swallow b₁)
 }
 
-bizen: [@: α lattice_distributive, @: β lattice_distributive,
+bizen: [@: α lattice_distributive; @: β lattice_distributive;
   (α ∧ β) lattice_distributive] {
-    let ⋏_⋎: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
+    let ⋏_⋎: [a₀ ⸴ b₀, a₁ ⸴ b₁, a₂ ⸴ b₂:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎ a₁ a₂) (b₀ ⋏_⋎ b₁ b₂)
 
-    let ⋎_⋏: [a₀ ⸴ b₀:, a₁ ⸴ b₁:, a₂ ⸴ b₂:]
+    let ⋎_⋏: [a₀ ⸴ b₀, a₁ ⸴ b₁, a₂ ⸴ b₂:]
       ≔ (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏ a₁ a₂) (b₀ ⋎_⋏ b₁ b₂)
   }
 
-show let uncurry: [@α: *, @β: *, @γ: *, a ⸴ b: α ∧ β, f: [α, β, γ], γ] ≔ a f b
+show let uncurry: [@α, @β, @γ: *; a ⸴ b: α ∧ β; f: [α; β; γ]; γ] ≔ a f b
 
 show let uncurry₃
-  : [@α: *, @β: *, @γ: *, @δ: *, a ⸴ (b ⸴ c): α ∧ (β ∧ γ), f: [α, β, γ, δ], δ]
+  : [@α, @β, @γ, @δ: *; a ⸴ (b ⸴ c): α ∧ (β ∧ γ); f: [α; β; γ; δ]; δ]
   ≔ a f b c
 
 ## pairs are the same when both sides are.
-show let equal: [@: α hath_≍, @: β hath_≍, α ∧ β, α ∧ β, 𝟚] ≔ {
+show let equal: [@: α hath_≍; @: β hath_≍; α ∧ β; α ∧ β; 𝟚] ≔ {
   a ⸴ b, c ⸴ d ^ (a ≍ c) if (b ≍ d) nay
 }
 
-bizen: [@: α hath_≍, @: β hath_≍, (α ∧ β) hath_≍] {
+bizen: [@: α hath_≍; @: β hath_≍; (α ∧ β) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@: α ≍_to_=, @: β ≍_to_=, (α ∧ β) ≍_to_=] {
-  let ≍_=: [a ⸴ b:, c ⸴ d:, held:]
+bizen: [@: α ≍_to_=; @: β ≍_to_=; (α ∧ β) ≍_to_=] {
+  let ≍_=: [a ⸴ b, c ⸴ d:; held:]
     ≔ ((_ ⸴ b) leibnitz (a ≍_= c ((a ≍ c) yea_if_former (b ≍ d) held))) transit
       ((c ⸴) leibnitz (b ≍_= d ((a ≍ c) yea_if_latter (b ≍ d) held)))
 

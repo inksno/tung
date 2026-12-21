@@ -78,6 +78,7 @@ import Control.Monad.Trans.Except (ExceptT, catchE, runExceptT, throwE, withExce
 import Control.Monad.Trans.State.Strict (State, StateT, runState, runStateT)
 import Control.Monad.Trans.State.Strict qualified as State
 import Data.Containers.ListUtils (nubOrd)
+import Data.Foldable (toList)
 import Data.Functor ((<&>))
 import Data.Functor.Const (Const (..))
 import Data.List (find, isPrefixOf, partition, sortOn)
@@ -88,12 +89,13 @@ import Data.Traversable (mapAccumM)
 import Tung.Core.Check qualified as K
 import Tung.Core.Interval qualified as I
 import Tung.Core.Normalise qualified as N
-import Tung.Core.Render (renderMismatchWith)
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
 import Tung.Identity (SymbolId)
 import Tung.Primitive (HostBinding (..), HostSignature (..), pureOperation)
 import Tung.Source.Error qualified as Error
+import Tung.Source.Level (conflict)
+import Tung.Source.Render (renderMismatchWith)
 import Tung.Source.Value qualified as V
 import Tung.Token (SourceFailure (..), SourceSpan)
 
@@ -306,7 +308,7 @@ oblige constraint = do
     Just constrained -> lift (lift (State.put constrained))
     Nothing -> do
       origins <- levelOrigins <$> get
-      let holes = [index | held <- constraint : U.conflict constraint current, level <- constraintLevels held, LMeta index <- Set.toList (levelAtoms level)]
+      let holes = [index | held <- constraint : conflict constraint current, level <- constraintLevels held, LMeta index <- Set.toList (levelAtoms level)]
           related = sortOn fst (nubOrd [origin | index <- holes, Just origin <- [Map.lookup index origins]])
           message
             | null related = "inconsistent universe constraints"
@@ -691,7 +693,6 @@ dictionaryHole :: N.Neutral -> Maybe Int
 dictionaryHole = \case
   N.NMeta identity _ -> Just identity
   N.NField _ inner -> dictionaryHole inner
-  N.NProject inner _ -> dictionaryHole inner
   _ -> Nothing
 
 -- the constant at the head of a folded definition or a neutral application.
@@ -754,7 +755,6 @@ unifyForced context left right = do
     -- a side found from one value and a side from the other, in their order.
     oriented flipped inner one other = True <$ if flipped then unify inner other one else unify inner one other
     sameNeutral one other = True <$ unify context (N.VNeutral one) (N.VNeutral other)
-    faceOf (face, _, _) = face
     -- equal folded forms have equal normal forms, which are far larger.
     quotedEqual one other = foldedEqual depth one other >>= \same -> if same then pure True else (==) <$> quote depth one <*> quote depth other
     rigid value = case value of
@@ -852,8 +852,6 @@ unifyForced context left right = do
         length levels == length otherLevels = do
           mapM_ oblige (zipWith LevelEqual levels otherLevels)
           pure True
-    congruent (N.VRecordType fields) (N.VRecordType others) | map fst fields == map fst others = sameFields fields others
-    congruent (N.VRecord fields) (N.VRecord others) | map fst fields == map fst others = sameFields fields others
     congruent (N.VNeutral (N.NField index value)) (N.VNeutral (N.NField otherIndex otherValue)) | index == otherIndex = sameNeutral value otherValue
     congruent (N.VNeutral (N.NCoerce family from to value)) (N.VNeutral (N.NCoerce otherFamily otherFrom otherTo otherValue))
       | from == otherFrom,
@@ -874,17 +872,16 @@ unifyForced context left right = do
           True <$ unify context base otherBase
     congruent (N.VNeutral (N.NPathApply path point _ _)) (N.VNeutral (N.NPathApply otherPath otherPoint _ _)) | point == otherPoint = sameNeutral path otherPath
     congruent (N.VGlue base cases) (N.VGlue otherBase otherCases)
-      | map faceOf cases == map faceOf otherCases = do
+      | map caseFace cases == map caseFace otherCases = do
           unify context base otherBase
-          True <$ zipWithM_ (\(_, ty, equivalence) (_, otherTy, otherEquivalence) -> unify context ty otherTy >> unify context equivalence otherEquivalence) cases otherCases
+          True <$ zipWithM_ (\glued other -> zipWithM_ (unify context) (toList glued) (toList other)) cases otherCases
     congruent (N.VGlueIn base cases value) (N.VGlueIn otherBase otherCases otherValue)
-      | map (\(face, _, _, _) -> face) cases == map (\(face, _, _, _) -> face) otherCases = do
+      | map (caseFace . fst) cases == map (caseFace . fst) otherCases = do
           unify context base otherBase
-          zipWithM_ (\(_, _, _, side) (_, _, _, other) -> unify context side other) cases otherCases
+          zipWithM_ (unify context) (map snd cases) (map snd otherCases)
           True <$ unify context value otherValue
     congruent (N.VNeutral (N.NUnglue _ cases value)) (N.VNeutral (N.NUnglue _ otherCases otherValue))
-      | map faceOf cases == map faceOf otherCases = sameNeutral value otherValue
-    congruent (N.VNeutral (N.NProject record name)) (N.VNeutral (N.NProject otherRecord otherName)) | name == otherName = sameNeutral record otherRecord
+      | map caseFace cases == map caseFace otherCases = sameNeutral value otherValue
     congruent (N.VLiteral name value) (N.VLiteral otherName otherValue)
       | name == otherName,
         value == otherValue =
@@ -941,7 +938,6 @@ unifyForced context left right = do
         | (N.NGlobal family _, _) <- N.neutralSpine neutral ->
             currentGlobals <&> \globals -> maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals family)
       _ -> pure False
-    sameFields fields others = True <$ zipWithM_ (unify context) (map snd fields) (map snd others)
 
 -- the type of a neutral application whose head is a local or a global, read
 -- from the head's type instantiated by the inputs the value holdeth, so no
@@ -989,7 +985,6 @@ blockedComputation context value = do
   globals <- currentGlobals
   case value of
     N.VNeutral neutral -> case N.neutralSpine neutral of
-      (N.NProject record _, _) -> changing (N.VNeutral record)
       (N.NField _ value, _) -> changing (N.VNeutral value)
       (N.NGlobal name _, arguments) -> case definitionBody <$> Map.lookup name globals of
         Just (Eliminator family)

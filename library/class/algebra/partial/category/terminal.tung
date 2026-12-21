@@ -7,16 +7,15 @@ bring is.tung
 ## a terminal object of the category `➝`: every object hath exactly one
 ## morphism to `τ`, its `factor`. it is a limit of the empty diagram,
 ## stated without one.
-show type terminal: [@: ο: *, @➝: [ο, ο, *], τ: ο, *] {
-  terminal_of: [factor: [@α: ο, α ➝ τ],
-    factor_unique: [@α: ο, f: α ➝ τ, f = (factor @α)], τ terminal @➝]
+show type terminal: [@: ο: *; @➝: [ο; ο; *]; τ: ο; *] {
+  terminal_of: [factor: [@α: ο; α ➝ τ];
+    factor_unique: [@α: ο; f: α ➝ τ; f = (factor @α)]; τ terminal @➝]
 }
 
 ## two terminal objects are isomorphic: the morphisms between them are their
 ## factors, and each round trip is the only morphism to itself, `identity`.
 show let unique
-  : [@: ➝ category @ο, @τ: ο, @σ: ο, a: τ terminal @➝, b: σ terminal @➝,
-    τ ≅ σ @➝]
+  : [@: ➝ category @ο; @τ, @σ: ο; a: τ terminal @➝; b: σ terminal @➝; τ ≅ σ @➝]
   ≔ match a, b {
     f terminal_of f_unique, g terminal_of g_unique ^
       (g @τ) isomorphism_of (f @σ)
@@ -26,10 +25,10 @@ show let unique
 
 ## an initial object of `➝`: a terminal object of its dual, so every object
 ## hath exactly one morphism from `τ`, wrapped.
-show let terminal_co: [@: ο: *, @➝: [ο, ο, *], τ: ο, *] ≔ τ terminal @(➝ dual)
+show let terminal_co: [@: ο: *; @➝: [ο; ο; *]; τ: ο; *] ≔ τ terminal @(➝ dual)
 
 ## two initial objects are isomorphic, being terminal in the dual.
 show let unique_co
-  : [@: ➝ category @ο, @τ: ο, @σ: ο, a: τ terminal_co @➝, b: σ terminal_co @➝,
+  : [@: ➝ category @ο; @τ, @σ: ο; a: τ terminal_co @➝; b: σ terminal_co @➝;
     τ ≅ σ @➝]
   ≔ (a unique b) ≅_unwrap

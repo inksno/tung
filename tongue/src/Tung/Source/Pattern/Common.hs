@@ -17,7 +17,9 @@ module Tung.Source.Pattern.Common
     inductiveMotiveType,
     eliminatorPrefix,
     trivialMethod,
-    childName,
+    pairType,
+    pairFields,
+    memoNow,
     memoRecord,
     applyIndexedMotive,
     applyMemo,
@@ -28,8 +30,8 @@ where
 import Control.Monad (foldM, unless)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, listToMaybe)
-import Text.Printf (printf)
 import Tung.Core.Check qualified as K
+import Tung.Core.Host qualified as H
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
@@ -256,11 +258,28 @@ trivialMethod current ty (field : rest) = do
   (_, _, inner, next, wrap) <- methodField current ty field
   wrap <$> trivialMethod inner next rest
 
--- recursive fields are named in order; zero padding keepeth the record sorted.
-childName :: Int -> String
-childName = printf "child%03d"
+-- `#pair` at the universes of its two component types.
+pairType :: Scope -> Term -> Term -> Elaboration Term
+pairType current first second = do
+  firstLevel <- inferCore current first >>= requireUniverse current
+  secondLevel <- inferCore current second >>= requireUniverse current
+  pure (Apply Explicit (Apply Explicit (Global H.pairSymbol [firstLevel, secondLevel]) first) second)
 
--- a function field's record taketh the same arguments as the field. a known
+-- the universe levels and component types of a `#pair` type.
+pairFields :: N.Value -> Elaboration (Level, Level, N.Value, N.Value)
+pairFields ty =
+  E.force ty >>= \case
+    N.VNeutral neutral
+      | (N.NGlobal family [firstLevel, secondLevel], [(Explicit, first), (Explicit, second)]) <- N.neutralSpine neutral,
+        family == H.pairSymbol ->
+          pure (firstLevel, secondLevel, first, second)
+    _ -> E.failure "invalid memoised motive"
+
+-- the goal beneath a memoised motive's child tuples.
+memoNow :: N.Value -> Elaboration N.Value
+memoNow ty = (\(_, _, _, now) -> now) <$> pairFields ty
+
+-- a function field's tuple taketh the same arguments as the field. a known
 -- prefix must match before its remaining arguments may select a descendant.
 memoRecord :: Scope -> Memo -> N.Value -> Elaboration (Maybe (SymbolId, Term))
 memoRecord scope Memo {memoEntries} value = do
@@ -269,7 +288,7 @@ memoRecord scope Memo {memoEntries} value = do
   let (function, arguments) = termSpine wanted
   pure $
     listToMaybe
-      [ (target, applyArguments (foldl Project (localTerm scope level) path) (drop (length prefix) arguments))
+      [ (target, applyArguments (foldl (flip Field) (localTerm scope level) path) (drop (length prefix) arguments))
       | (entry, (target, level, path)) <- known,
         let (entryFunction, prefix) = termSpine entry,
         sameUpToLevels function entryFunction,

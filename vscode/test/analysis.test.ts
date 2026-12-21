@@ -5,8 +5,8 @@ import { analyzed } from "./compiler.ts";
 test("declaration annotations expose definitions and scoped parameters in incomplete buffers", async () => {
   const source = [
     "show let count:* ≔ ℤ",
-    "show let identity:[@α:*, x:α, α] ≔ x",
-    "let hath_+: [x:, y:ℤ, ℤ] ≔ x + y",
+    "show let identity:[@α:*; x:α; α] ≔ x",
+    "let hath_+: [x:; y:ℤ; ℤ] ≔ x + y",
     "let answer:count ≔ +42",
     "let outside ≔ x",
   ].join("\n");
@@ -39,7 +39,7 @@ test("declaration annotations expose definitions and scoped parameters in incomp
 });
 test("analysis recordeth shown owners, members, parameters, and imports", async () => {
   const source =
-    "bring often.tung show class order_partial:[a:*, @:a hath_≍, *] { let ≤:[a, a, 𝟚] } let <: [a:, b:] ≔ a ≤ b";
+    "bring often.tung show class order_partial:[a:*; @:a hath_≍; *] { let ≤:[a; a; 𝟚] } let <: [a:; b:] ≔ a ≤ b";
   const model = await analyzed(source, "file:///model.tung");
   assert.deepEqual(
     model.imports.map(({ path }) => path),
@@ -67,7 +67,7 @@ test("analysis recordeth shown owners, members, parameters, and imports", async 
   );
 });
 test("class parameters resolve inside the braced body", async () => {
-  const source = "class hath_+:[a:*, *] { let +:[a, a, a] } let outside ≔ a";
+  const source = "class hath_+:[a:*; *] { let +:[a; a; a] } let outside ≔ a";
   const model = await analyzed(source, "file:///class.tung");
   const occurrences = model.tokens.filter(({ text }) => text === "a");
   const inside = findDefinition(model, occurrences[1], occurrences[1].offset);
@@ -77,8 +77,8 @@ test("class parameters resolve inside the braced body", async () => {
 });
 test("instance parameters resolve in requirements, the head, and members", async () => {
   const source = [
-    "bizen:[@a:*, @:a parent, [a, a] identity] {",
-    "  let identity:[[a, a], [a, a]] ≔ (let inner:[x:] ≔ x yield inner)",
+    "bizen:[@a:*; @:a parent; [a; a] identity] {",
+    "  let identity:[[a; a]; [a; a]] ≔ (let inner:[x:] ≔ x yield inner)",
     "}",
     "let outside ≔ a",
   ].join("\n");
@@ -105,7 +105,7 @@ test("instance parameters resolve in requirements, the head, and members", async
 });
 test("instances without parameter brackets retain their class and members", async () => {
   const model = await analyzed(
-    "bizen:[ℤ, ℤ] ring { let -:[f:[ℤ, ℤ], g:[ℤ, ℤ], x:ℤ, ℤ] ≔ (x f) - (x g) }",
+    "bizen:[ℤ; ℤ] ring { let -:[f:[ℤ; ℤ]; g:[ℤ; ℤ]; x:ℤ; ℤ] ≔ (x f) - (x g) }",
     "file:///instance.tung",
   );
   assert.deepEqual(
@@ -119,7 +119,7 @@ test("instances without parameter brackets retain their class and members", asyn
 });
 test("requirement parameters respect nested types and owner scope", async () => {
   const source =
-    "class child:[a:*, b:*, @:[a, b] parent, *] { let f:[@:a hath_≍, a, b] }";
+    "class child:[a:*; b:*; @:[a; b] parent; *] { let f:[@:a hath_≍; a; b] }";
   const model = await analyzed(source);
   for (const name of ["a", "b"]) {
     const uses = model.tokens.filter((token) => token.text === name);
@@ -156,12 +156,12 @@ test("an import's range covereth its path, not its alias", async () => {
 test("analysis attacheth doc comments to following shown declarations", async () => {
   const source = [
     "## identity value.",
-    "show let identity:[@a:*, @:a hath_≍, x: a, a] ≔ x",
+    "show let identity:[@a:*; @:a hath_≍; x: a; a] ≔ x",
     "",
     "/**",
     " * boxed data.",
     " */",
-    "show type box: [a:*, *] { box: [a, a box] }",
+    "show type box: [a:*; *] { box: [a; a box] }",
   ].join("\n");
   const model = await analyzed(source, "file:///docs.tung");
   assert.equal(
@@ -176,7 +176,7 @@ test("analysis attacheth doc comments to following shown declarations", async ()
   );
 });
 test("local resolution preferreth the narrowest binder scope", async () => {
-  const source = "let keep:[x: ℤ, ℤ] ≔ match x { x ^ x }";
+  const source = "let keep:[x: ℤ; ℤ] ≔ match x { x ^ x }";
   const model = await analyzed(source, "file:///scope.tung");
   const occurrences = model.tokens.filter(({ text }) => text === "x");
   const definition = findDefinition(model, occurrences.at(-1));
@@ -210,7 +210,7 @@ test("token lookup excludeth the character after a token", async () => {
   assert.equal(tokenAtPosition(model, { line: 0, character: 10 }), undefined);
 });
 test("a later slot seeth an earlier one, and a block's let stayeth in its block", async () => {
-  const source = "let f: [n: ℕ, x: n fan, ℕ] ≔ (let k ≔ n yield k)\nlet g ≔ k";
+  const source = "let f: [n: ℕ; x: n fan; ℕ] ≔ (let k ≔ n yield k)\nlet g ≔ k";
   const model = await analyzed(source, "file:///scopes.tung");
   const named = (text: string) =>
     model.tokens.filter((token) => token.text === text);
@@ -222,7 +222,7 @@ test("a later slot seeth an earlier one, and a block's let stayeth in its block"
 });
 test("a requirement's argument bindeth an input only when nothing else bindeth it", async () => {
   const source =
-    "let twice:[@: ➝ category @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f\nlet once:[@➝: [*, *, *], @: ➝ category, [*, *, *]] ≔ ➝";
+    "let twice:[@: ➝ category @ο; @α: ο; f: α ➝ α; α ➝ α] ≔ f\nlet once:[@➝: [*; *; *]; @: ➝ category; [*; *; *]] ≔ ➝";
   const model = await analyzed(source, "file:///inputs.tung");
   const named = (text: string) =>
     model.tokens.filter((token) => token.text === text);

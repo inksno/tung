@@ -39,7 +39,7 @@ and runtime erasure is separate.
   solved by assignment. a recursive family is excluded, since eliminating its
   neutral child would unfold without end.
 - when such a family hath no fields, any two of its values are equal, as
-  lean's unit-like structures, so `[a: 𝟙, b: 𝟙, a = b] ≔ reflect` holdeth.
+  lean's unit-like structures, so `[a, b: 𝟙; a = b] ≔ reflect` holdeth.
   only types can tell this, so it is the last resort: where kernel conversion
   or the unifier would report a mismatch, or would fail to equate two
   applications part by part, it infereth both sides' types, with the context
@@ -114,7 +114,7 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   `real.tung` and its imports, these retries were about a quarter of all
   work.
 - display quotation unfoldeth a definition only to reach a constructor,
-  literal, record, or variable, and showeth a stuck elimination equal to an
+  literal, or variable, and showeth a stuck elimination equal to an
   enclosing definition applied to the eliminated child as that application.
 - public normalisation checketh its input first; raw NBE is private.
 - only checked, closed declarations enter the environment. transparent globals
@@ -193,7 +193,7 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
 - since universes are not cumulative, a type is raised to a higher universe
   by an explicit lift whose own level is free, as lean's `ULift` and agda's
   `Lift`: `type/raise.tung` declareth
-  `raise: [α: * @u, * @(u ⊔ v)] { wrap: [α, α raise] }`. no field nameth
+  `raise: [α: * @u; * @(u ⊔ v)] { wrap: [α; α raise] }`. no field nameth
   `v`, so only a written level keepeth it; each use chooseth it.
   rocq's cumulativity would raise a type without a lift, but maketh
   conversion and unification directed; tung keepeth lean's symmetric
@@ -244,9 +244,9 @@ syntax.
 - the interval `Interval` is no type: it is only the domain of a product or
   lambda, and a product over it inhabiteth its result's universe. functions
   out of the interval are kan, since coercion and composition act on them
-  pointwise. the interval is no let annotation or record field type, and a
-  record field whose value is an interval value is rejected, so an interval
-  value never leaveth a function or path.
+  pointwise. the interval is no let annotation, and no function or path
+  yieldeth an interval value, so an interval value never leaveth a function
+  or path.
 - an interval variable is an ordinary neutral local whose type is the
   interval, so holes capture it, pattern unification solveth over it, and η
   treateth it as any local. the endpoints are the only other interval
@@ -254,7 +254,7 @@ syntax.
 - `Path family left right` bindeth an interval variable in its family, which
   must be a type; the path type inhabiteth the family's universe. `left` must
   have the family's type at zero and `right` at one. the primitive
-  `path: [α: [𝕀, *], 0 α, 1 α, *]` is a checked transparent definition whose
+  `path: [α: [𝕀; *]; 0 α; 1 α; *]` is a checked transparent definition whose
   body is this term.
 - `PathLambda body` bindeth an interval variable. its type is its body's type
   over that variable, from the body at zero to the body at one; the endpoints
@@ -289,9 +289,9 @@ syntax.
   `value`, of the family at `from`, to the family at `to`. the family is
   scoped over one interval variable; both points are checked as interval
   values. no face is needed, since coercion goeth between any two points.
-  the primitive `coerce: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α, s α]` is a checked
+  the primitive `coerce: [α: [𝕀; *]; r, s: 𝕀; r α; s α]` is a checked
   transparent definition whose body is this term, and
-  `transport: [α: [𝕀, *], 0 α, 1 α]` is coercion from zero to one.
+  `transport: [α: [𝕀; *]; 0 α; 1 α]` is coercion from zero to one.
 - coercion computeth after ABCFHL. from a point to itself it is the value,
   whatever the line. otherwise the line's type former at a fresh variable
   chooseth the rule, and a level that no context hath serveth as that
@@ -302,8 +302,7 @@ syntax.
   pointwise. any other product from `r` to `s` taketh an input `x` of its
   domain at `s`, carrieth it to each point `k` by coercion from `s` to `k`
   along the domain, and coerceth the function's result at the input carried
-  to `r` along the codomain at the carried inputs. a record type coerceth
-  each field along its line. a line of path types
+  to `r` along the codomain at the carried inputs. a line of path types
   `i ↦ Path (A i) (a i) (b i)` taketh a path `p` to the path that at `j` is
   the composition from `r` to `s` along `i ↦ A i j` of `p` at `j`, whose
   cases are `a` where `j` is zero and `b` where `j` is one. a line of an
@@ -321,7 +320,7 @@ syntax.
   at `s` whose indices at `j` are the composition from `r` to `s`, along
   the index telescope at the parameters at each point, of `I r`, whose
   sides are `J k` where `j` is zero and `I k` where `j` is one. the
-  telescope composeth as a record's fields, an index whose type nameth an
+  telescope composeth as an η-family's fields, an index whose type nameth an
   earlier one along its type at the earlier ones composed. such a line
   taketh a formal composition to the composition at `s` of the base
   coerced, its sides coerced at each point, as cavallo and harper give. it
@@ -372,8 +371,7 @@ syntax.
   it, since it is typed only there, and the forced type chooseth: a product composeth its result
   at each input, the sides applied there; a path type composeth the family
   at each point `j`, the sides and base applied at `j`, with the type's ends
-  as two more cases where `j` is zero and one; a record type composeth each
-  field, the sides projected. a family with η, which hath one constructor,
+  as two more cases where `j` is zero and one. a family with η, which hath one constructor,
   no indices, and no recursive field, composeth each field, the sides
   projected: a field whose type nameth an earlier field is composed
   heterogeneously along its type at the earlier fields composed to each
@@ -404,7 +402,7 @@ syntax.
   equaleth `s`, the base itself by coercion along the constant line. so
   where a face holdeth it is that side at `s`, and from a point to itself
   it is the base.
-- `coerce_≃: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α ≃ s α]` is coercion from `r` to
+- `coerce_≃: [α: [𝕀; *]; r, s: 𝕀; r α ≃ s α]` is coercion from `r` to
   `s` as an equivalence, an ordinary definition that the kernel checketh
   before any module, as it doth `path`, `coerce`, and `transport`.
   applied in full it is a folded value, as a transparent definition is: it
@@ -449,7 +447,7 @@ syntax.
   and since `s` may be a variable, the filler from `r` is the path
   `{j ^ sides compose r j base}`, with no form of its own. the kernel's
   rule then checketh agreement, through the unifier.
-- `≃` is a primitive inductive family `[*, *, *]`, with a universe level
+- `≃` is a primitive inductive family `[*; *; *]`, with a universe level
   for each side and its result in their maximum, whose one constructor
   `equivalent` hath five fields, as `Tung.Core.Host` giveth them: the
   function `f`, the centre of each fibre, the centre's path, each fibre's
@@ -525,11 +523,11 @@ syntax.
   path as a native closure, which the kernel applieth with either
   plicity, and an effect, a task, or a failure as a constant that no
   global nameth, which standeth inert and is a failure when it returneth.
-  a kernel value returneth as a literal, a record, a function, or a path;
+  a kernel value returneth as a literal, a function, or a path;
   a neutral headed by a constructor, a fixpoint, or a host operation is run
   by the runner's own entry for that head, and any other, as a type or a
-  formal coercion, stayeth a kernel value, which an eliminator, a field,
-  or a projection hand back to the kernel. a program's interval values are
+  formal coercion, stayeth a kernel value, which an eliminator or a field
+  handeth back to the kernel. a program's interval values are
   zero and one, so every face of a composition it reacheth is true or
   false; a formal composition left with no case is observed as its base,
   which its filler joineth to it, as any observation of a set must agree.
@@ -576,11 +574,11 @@ universes. along each axis:
   not proved: a closed value of a family should be a
   constructor, a formal composition, or a formal coercion, as in cavallo
   and harper's computational type theory.
-- inductive families are strictly positive, with generated eliminators;
-  records are closed. recursion goeth through checked eliminators, and
+- inductive families are strictly positive, with generated eliminators.
+  recursion goeth through checked eliminators, and
   runtime effect loops do not reduce in conversion.
 
-`sorry: [@α: *, α]` can inhabit an empty type, so the language with
+`sorry: [@α: *; α]` can inhabit an empty type, so the language with
 unrestricted `sorry` is inconsistent as a proof system, and a runtime failure
 doth not repair that. checking accepteth terms under it;
 [checking](language.md#checking) stateth how `--check` reporteth it and
@@ -657,6 +655,11 @@ normalisation.
   `a ⸴ b: α ∧ β`: the lambda bindeth a hidden local the body matcheth. a
   bracket whose last slot bindeth, as `let f: [a:] ≔ a`, leaveth its result
   to inference.
+- the parser expandeth a slot group, `a, b: α`, to one slot per name, each
+  with its own copy of the type's syntax, so `α` is elaborated once per slot
+  in that slot's scope; core and its renderer never see a group, and the
+  renderer joineth adjacent slots whose marker and printed type agree when the
+  type mentioneth none of them.
 - a header requirement bindeth its inputs before any step readeth a bracket:
   in a slot whose type applieth a visible class, each bare-name argument that
   no visible name and no slot of the bracket bindeth becometh a slot with an
@@ -666,7 +669,6 @@ normalisation.
   doth; a let's lowered lambda gaineth binders at the same places. class
   headers and members are not rewritten, since an input there would be a
   class parameter or a dictionary field, nor are brackets inside a slot.
-- `function slots, result ^ body` elaborateth as `({binders ^ body} : [slots, result])`.
 - `{}` is the case function on an empty family and `match a {}` matcheth one.
   before a match decideth that no constructor fiteth, instance goals with known
   class arguments are solved, so an impossible case seeth the selected
@@ -717,11 +719,11 @@ normalisation.
   that doth not bind them itself, as in agda, so a polymorphic name meeteth a
   polymorphic type. a polymorphic value checked against any other type, even
   an unknown one, is specialised. so an equation between polymorphic
-  functions nameth its type, as `f = @[@a: α, a β] g` in `is.tung`'s
+  functions nameth its type, as `f = @[@a: α; a β] g` in `is.tung`'s
   `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
   input.
 - an ascription with holes first learneth from the expected type. a header
-  binding its own implicit slots, as a local `[@α:, a:, f:] ≔ …`, is unified
+  binding its own implicit slots, as a local `[@α:; a, f:] ≔ …`, is unified
   with the expected type first; when they agree the body is checked against the
   expected type, so untyped slots have known types, and otherwise against the
   written type, then specialised. an expected type that is still a hole, as a
@@ -842,18 +844,18 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
 ```tung
 type ℕ: * {
   zero: ℕ,
-  next: [ℕ, ℕ]
+  next: [ℕ; ℕ]
 }
 
-let rebuild: [a: ℕ, ℕ] ≔
+let rebuild: [a: ℕ; ℕ] ≔
   {_: ℕ ^ ℕ} unbuild ℕ zero {n, ih ^ ih next} a
 
-type identity: [α: *, a: α, α, *] {
+type identity: [α: *; a: α; α; *] {
   refl: α identity a a
 }
 
-let rewrite: [@α: *, @a: α, @b: α, proof: α identity a b,
-  family: [α, *], value: a family, b family] ≔
+let rewrite: [@α: *; @a, @b: α; proof: α identity a b;
+  family: [α; *]; value: a family; b family] ≔
   {c, _ ^ c family} unbuild identity @α @a value b proof
 ```
 
@@ -863,14 +865,17 @@ let rewrite: [@α: *, @a: α, @b: α, proof: α identity a b,
   ordinary namespace. the eliminator is not a name: `unbuild name` denoteth it,
   resolving `name` as a family; a name resolving to anything but a type or
   class is rejected.
-- the named prefix of the outer bracket declareth uniform parameters; later
-  bare slots and a nested result product declare indices. a header slot is a
-  parameter only while every constructor's result passeth it unchanged, so the
-  slots after it are indices, as in `type tag: [a: *, *] { integer: [ℤ, ℤ tag] }`.
-  only parameters scope over constructor annotations. inherited constructor
-  and eliminator parameters are implicit whatever their visibility in the
-  family; one written `@: ο: *` stayeth one that no call writeth, and counteth
-  as a parameter, since no result can write it.
+- the prefix of named slots and requirements in the outer bracket declareth
+  uniform parameters; later bare slots and a nested result product declare
+  indices. a header slot is a parameter only while every constructor's result
+  passeth it unchanged, so the slots after it are indices, as in
+  `type tag: [a: *; *] { integer: [ℤ; ℤ tag] }`. only parameters scope over
+  constructor annotations. inherited constructor and eliminator parameters
+  are implicit whatever their visibility in the family; one written
+  `@: ο: *` stayeth one that no call writeth, and counteth as a parameter,
+  since no result can write it. so doth an unnamed requirement, as
+  `@: α ring`, which search filleth: it needeth no name to scope over the
+  constructors.
 - every constructor stateth its type, as in a GADT, and returneth a saturated
   application of its family with unchanged parameters. fields must fit the
   family's universe.
@@ -885,14 +890,14 @@ quotient ≈, *]` unfolded `≈` into real equivalence and outgrew 12 GB. the
   positivity readeth their structure; a folded field hideth no family, for
   every definition it nameth was checked before the group.
 - a recursive field is a group family, or a function ending in one whose
-  inputs mention no group family, as `[ξ, φ freer α]`; it must occur strictly
+  inputs mention no group family, as `[ξ; φ freer α]`; it must occur strictly
   positively, after aliases are normalised. recursive occurrences supply every
   parameter and index, with shared parameters unchanged. negative occurrences
   and group families inside their own arguments are rejected.
 - `unbuild name` taketh the implicit parameters, a motive over the indices and
   value, one method per constructor in order, the indices, and the value. each
   recursive field is followed by its hypothesis; for a function field `k` it
-  is `[inputs, motive (inputs k)]`.
+  is `[inputs; motive (inputs k)]`.
 - induction computeth on constructors and stayeth neutral on variables.
   arbitrary recursive lets remain errors; source patterns compile to
   eliminators.
@@ -1100,12 +1105,12 @@ patterns, and structural recursion.
 - `ℕ` is an inductive family with constructors `0` and `next`. a natural
   literal pattern `k` is `k` applications of `next` to `0`, and literals stay
   the representation: kernel and runner read a literal as its constructor and
-  build literals from `next`. `ℤ` hath `nonnegative: [ℕ, ℤ]` and
-  `next_negative: [ℕ, ℤ]`, `n next_negative` being `-(n + 1)`, so `+3`
+  build literals from `next`. `ℤ` hath `nonnegative: [ℕ; ℤ]` and
+  `next_negative: [ℕ; ℤ]`, `n next_negative` being `-(n + 1)`, so `+3`
   is `3 nonnegative` and `-4` is `3 next_negative`. integer, string,
-  unicode, and float literal patterns compile to the primitive `literal_case:
-[@α: *, @β, a: α, k: α, yes: β, no: β, β]`, which chooseth once `a` and `k`
-  are literals.
+  unicode, and float literal patterns compile to the primitive
+  `literal_case: [@α: *; @β: * @u; a, k: α; yes, no: β; β]`, which chooseth
+  once `a` and `k` are literals.
 
 ### scrutinees
 
@@ -1151,11 +1156,11 @@ patterns, and structural recursion.
   ordinary scrutinees still need coverage of their whole type, even when the
   expression is a known constructor.
 - a match on one family of a mutual group supplieth its motive and methods to
-  the joint eliminator, with constant motives `[goal, goal]` and identity
+  the joint eliminator, with constant motives `[goal; goal]` and identity
   methods for peers. peer hypotheses cannot justify a direct recursive call;
   course-of-values recursion supplieth joint record motives instead.
 - an unindexed family reverteth the inputs whose types mention the matched
-  value, so in `{yea, known ^ …}` against `[b: 𝟚, (a p) = b, …]` the yea
+  value, so in `{yea, known ^ …}` against `[b: 𝟚; (a p) = b; …]` the yea
   branch seeth `known: (a p) = yea`.
 
 ### indexed matching
@@ -1172,12 +1177,12 @@ patterns, and structural recursion.
   and replaceth each written variable by the matching part. a constructor with
   a clashing constructor at some position is impossible: its method is
   trivial, its rows may be omitted, and a row naming it is redundant. `{}` is
-  accepted when every constructor is impossible, so `[yea = nay, 𝟘] ≔ {}`
+  accepted when every constructor is impossible, so `[yea = nay; 𝟘] ≔ {}`
   holdeth.
 - splitting an earlier index reverteth every later bound input whose domain
   dependeth on it, transitively in telescope order, and rebindeth them at the
   refined domains. named index inputs use their refined values' types. the
-  trivial type is `[reverted goal, reverted goal]`, in the goal's universe.
+  trivial type is `[reverted goal; reverted goal]`, in the goal's universe.
 - a constructor's result index may constrain its own fields: matching `‥`
   at `n next` against index `2` forceth `n` to `1`, so the tail hath type
   `α vec 1`. the planner intersecteth shape requirements on each field without
@@ -1252,37 +1257,39 @@ its `α vec 1` tail, and one on `α vec (n next)` may recurse on a tail of index
 indices, dependent results, and leaf inputs.
 
 course-of-values recursion: a call on a deeper descendant, as
-`(n next) next ^ ((n next) fibonacci) + (n fibonacci)`, useth records like
-lean's `brecOn`. joint large elimination buildeth a `below` type for every
-target, specialised containers included, holding each recursive field's
-`r{below, now}` record; the structural family's `now` is the result motive
-and every other target's the empty record. each target's motive bindeth its
-own index telescope, and each child's record useth the child's actual indices
-then its value. joint induction buildeth the records; no kernel rule is added.
+`(n next) next ^ ((n next) fibonacci) + (n fibonacci)`, useth the internal
+checked primitive η-families `#pair` and `#unit`, like lean's `brecOn`. joint
+large elimination buildeth a `below` type for every target, specialised
+containers included, holding each recursive field's `#pair below now` tuple;
+the structural family's `now` is the result motive and every other target's
+`#unit`. each target's motive bindeth its own index telescope, and each
+child's tuple useth the child's actual indices then its value. joint induction
+buildeth the tuples through ordinary inductive elimination and `Field`
+projections; no separate kernel record rule is needed.
 
-- a function field's record is pointwise: it keepeth the field's dependent
-  input telescope and plicities, ending in the applied child's record. a known
+- a function field's tuple is pointwise: it keepeth the field's dependent
+  input telescope and plicities, ending in the applied child's tuple. a known
   application prefix must match in full before the rest is applied. aliases
   keep evidence by normalised value; an unrelated or shadowing function gaineth
   none. this worketh through nested containers and mutual peers.
   [`function_recursion.tung`](../byspel/function_recursion.tung) showeth
   dependent function fields and partial calls.
-- a nested split of a descendant generaliseth over its record, so deeper
-  records name their fields' records. ordinary container matches keep their
-  eliminators, and each record's target label selecteth the specialised
+- a nested split of a descendant generaliseth over its tuple, so deeper
+  tuples name their fields' tuples. ordinary container matches keep their
+  eliminators, and each tuple's target label selecteth the specialised
   constructor metadata, so a `rose list` head is a recursive rose although the
   list eliminator hath no hypothesis for it. a helper quantified over an
   ordinary container gaineth no evidence for its input.
-- a call projecteth `now` from the record of the value it passeth, compared
-  after normalisation; the record's target must be the structural family, so a
-  peer's empty `now` cannot justify a call. the child's index shape must match
-  as for direct induction. outside that shape a root record's `now` is the
-  inhabited `[goal, goal]`, which never justifieth a call, while its `below`
-  still keepeth descendants that may re-enter the shape.
+- a call projecteth field `1` (`now`) from the tuple of the value it passeth,
+  compared after normalisation; the tuple's target must be the structural
+  family, so a peer's `#unit` cannot justify a call. the child's index shape
+  must match as for direct induction. outside that shape a root tuple's `now`
+  is the inhabited `[goal; goal]`, which never justifieth a call, while its
+  `below` still keepeth descendants that may re-enter the shape.
   [`index_memo.tung`](../byspel/index_memo.tung) showeth indexed descendants
   and re-entry.
 
-## fields and kernel records
+## fields
 
 [fields](language.md#fields) owneth the syntax; [`fields.tung`](../byspel/fields.tung)
 useth plain, parameterised, chained, and dependent fields.
@@ -1298,9 +1305,9 @@ useth plain, parameterised, chained, and dependent fields.
   no fields.
 - types, goals, and audits display named projections recovered from the
   receiver's checked type, changing neither conversion nor checking.
-- source hath no record syntax. the kernel keepeth closed records only for the
-  `below` and `now` memos, and a family cannot occur inside a record field of
-  its own constructor.
+- source and the kernel have no separate record syntax: classes and
+  course-of-values tuples both lower to unindexed one-constructor inductive
+  families projected by `Field`.
 
 ## modules
 
@@ -1331,7 +1338,7 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   then one explicit field per member in order; its eliminator is
   `unbuild name`.
 - each member becometh a global accessor
-  `member:[@parameters, @_:(parameters name), type]`, a core
+  `member:[@parameters; @_:(parameters name); type]`, a core
   projection `Field index dictionary` built from and checked against the
   constructor. it reduceth only on a constructor application and is otherwise
   a neutral `NField`, compared structurally. members are ordinary globals and
@@ -1342,7 +1349,7 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 - each parent becometh an inherited instance `name_parent_i` projecting the
   parent dictionary.
 - member types use the ordinary elaborator; a law is a member whose type
-  requireth an equality proof, as `[a:α, (a keep) = a]`, with no separate
+  requireth an equality proof, as `[a:α; (a keep) = a]`, with no separate
   syntax tree. earlier members in its type refer to earlier fields, and
   patterns use an ordinary `match`. laws trigger no rewriting; their
   accessors supply proofs through a requirement.
@@ -1498,7 +1505,7 @@ every name.
   and field types, including families used by fields. a canonical path alone
   justifieth nothing; empty, renamed, indexed, or retyped replacements are
   rejected.
-- `effect` and `task` are opaque primitive families of kind `[*, *]` at each
+- `effect` and `task` are opaque primitive families of kind `[*; *]` at each
   universe, without constructors or eliminators; `type/task.tung` re-exporteth
   the native task, and an ordinary `type task` cannot stand for it.
 - primitive value types live in the base universe without universe
@@ -1575,8 +1582,8 @@ induction.
 well-founded recursion is library code in
 [`type/accessible.tung`](../library/type/accessible.tung):
 `wellfounded_recur` recurseth structurally on accessibility evidence, and
-`wellfounded_recur_by` taketh a result motive `[α, *]` and a measure
-`[α, μ]`, its callback requiring a proof that the new measure is smaller.
+`wellfounded_recur_by` taketh a result motive `[α; *]` and a measure
+`[α; μ]`, its callback requiring a proof that the new measure is smaller.
 identity elimination keepeth computed measures usable after a match without
 axiom K. dependent inputs may be packed in a one-constructor type, or stay
 curried in the motive when the measure ignoreth them.

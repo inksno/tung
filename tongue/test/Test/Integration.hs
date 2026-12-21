@@ -86,7 +86,7 @@ webServerRoundTrip imports = do
         bring web/request.tung
         bring web/server.tung
 
-        let route:[incoming: _request, _response effect] ≔ unix_time map { _ ^
+        let route:[incoming: _request; _response effect] ≔ unix_time map { _ ^
           match ((incoming request~method) ≍ 'POST') ⋏ ((incoming request~target) ≍ '/echo') {
             yea ^ match ((incoming request~headers) table~lookup 'Host') {
               host optional~some ^ match host ≍ 'localhost' {

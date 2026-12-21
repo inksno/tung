@@ -4,10 +4,10 @@ bring class/algebra/total/semigroup_add.tung
 bring is.tung
 bring type/two.tung
 
-show class monoid_+: [α: *, @: α semigroup_+, @: α hath_zero, *] {
-  let zero_+: [a: α, (zero + a) = a]
+show class monoid_+: [α: *; @: α semigroup_+; @: α hath_zero; *] {
+  let zero_+: [a: α; (zero + a) = a]
 
-  let +_zero: [a: α, (a + zero) = a]
+  let +_zero: [a: α; (a + zero) = a]
 }
 
 bizen: 𝟚 monoid_+ {

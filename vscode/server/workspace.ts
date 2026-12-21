@@ -466,7 +466,7 @@ const primitiveHelp = new Map([
   ],
   [
     "path",
-    "`α path a b`, with `α: [𝕀, *]`, is the type of paths from `a: 0 α` to `b: 1 α`.",
+    "`α path a b`, with `α: [𝕀; *]`, is the type of paths from `a: 0 α` to `b: 1 α`.",
   ],
   [
     "coerce",

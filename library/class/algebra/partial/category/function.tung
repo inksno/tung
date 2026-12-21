@@ -19,8 +19,9 @@ bring type/zero.tung
 
 ## currying: pairing with `ρ` is left adjoint to functions from `ρ`. the
 ## unit pairth a value with each `ρ`, and the counit applieth a function to
-## the `ρ` beside it, so the transposes curry and uncurry.
-show let ∧_⊣_→: [@ρ: *, (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r ⸴ a}}
+## the `ρ` beside it, so the transposes curry and uncurry over the pair's
+## first part, where `closed`'s `curry` is over the second.
+show let ∧_⊣_→: [@ρ: *; (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r ⸴ a}}
   (adjunction_of @→ @→ @(ρ ∧) @(ρ →)) {r ⸴ f ^ r f} {@α, @β, f ^ reflect} {
     @α, @β, f ^ {p: ρ ∧ (ρ → α) ^ match p { _ ⸴ _ ^ reflect }} extend
   } {@α ^ {p: ρ ∧ α ^ match p { _ ⸴ _ ^ reflect }} extend} {
@@ -31,9 +32,9 @@ show let ∧_⊣_→: [@ρ: *, (ρ ∧) ⊣ (ρ →) @→ @→] ≔ {a ^ {r ^ r 
 ## diagram of types, each of its morphisms taken after a function from `ρ`,
 ## is a limit of the diagram followed by `(ρ →)`.
 show let →_keep_limit
-  : [@ρ: *, @: ➝ category @ο, @δ: [ο, *], @diagram: ➝ ⇒ → δ, @λ: *,
-    p: [@α: ο, λ → (α δ)], limiting: p limit @➝ @→ @δ,
-    ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: ο,
+  : [@ρ: *; @: ➝ category @ο; @δ: [ο; *]; @diagram: ➝ ⇒ → δ; @λ: *;
+    p: [@α: ο; λ → (α δ)]; limiting: p limit @➝ @→ @δ;
+    ({@α ^ (p @α) (category_functor~map @→ @→ @(ρ →))}: [@α: ο;
       (ρ → λ) → (ρ → (α δ))]) limit @_ @_ @_ @_ @_ @▷_⇒]
   ≔ ∧_⊣_→ keep_limit p limiting
 
@@ -51,7 +52,7 @@ show let 𝟘_terminal_co: 𝟘 terminal_co @→ ≔ {@α ^ initial wrap}
 
 ## pairs are products of types: two functions from one type factor through
 ## the projections by the function that pairth their outcomes.
-show let ∧_product: [@α: *, @β: *, (project₀ @α @β) product (project₁ @α @β) @→]
+show let ∧_product: [@α, @β: *; (project₀ @α @β) product (project₁ @α @β) @→]
   ≔ {f, g ^ {c ^ (c f) ⸴ (c g)}} (product_of @→) {f, g ^ reflect} {
     f, g ^ reflect
   } {
@@ -66,7 +67,7 @@ show let ∧_product: [@α: *, @β: *, (project₀ @α @β) product (project₁ 
 ## sums are coproducts of types: two functions from `α` and `β` factor
 ## through the injections by `either`.
 show let ∨_product_co
-  : [@α: *, @β: *, (inject₀ @α @β) product_co (inject₁ @α @β) @→]
+  : [@α, @β: *; (inject₀ @α @β) product_co (inject₁ @α @β) @→]
   ≔ {f, g ^ {c ^ c either (f unwrap) (g unwrap)} wrap} (product_of @(→ dual)) {
     f, g ^ f wrap_unwrap
   } {f, g ^ g wrap_unwrap} {
@@ -82,7 +83,7 @@ show let ∨_product_co
 
 ## a monad on types is a triple on functions: its `pure` and `flat` are
 ## natural by its laws.
-show let monad_triple: [@: φ monad, φ triple @→] ≔ {
+show let monad_triple: [@: φ monad; φ triple @→] ≔ {
   @α ^ {a: α ^ a applicative~pure}
 } (triple_of @→ @φ) {@α ^ {m: (α φ) φ ^ m monad~flat}} {
   @α, @β, f ^ {
@@ -105,7 +106,7 @@ show let monad_triple: [@: φ monad, φ triple @→] ≔ {
           } extend) symmetry)),
       (m bind_bind identity {b ^ (b f) applicative~pure}) symmetry,
       {e ^ (e functor~map {b ^ (b f) applicative~pure}) monad~flat} leibnitz
-        ((_ monad~flat) leibnitz (m functor~map_identity)),
+        ((_ monad~flat) leibnitz (m functor~identity_map)),
       (_ monad~flat) leibnitz
         (((m monad~flat) map_map f applicative~pure) symmetry),
       ((m monad~flat) functor~map f) map_pure_flat
@@ -115,19 +116,19 @@ show let monad_triple: [@: φ monad, φ triple @→] ≔ {
   @α ^ {
     m: α φ ^
       ((_ monad~flat) leibnitz
-        (((m applicative~pure) functor~map_identity) symmetry)) transit
+        (((m applicative~pure) functor~identity_map) symmetry)) transit
         (m pure_bind identity)
   } extend
 } {@α ^ {m: α φ ^ m map_pure_flat} extend} {
   @α ^ {
     m: ((α φ) φ) φ ^ >{transit,
-      (_ monad~flat) leibnitz (((m monad~flat) functor~map_identity) symmetry),
+      (_ monad~flat) leibnitz (((m monad~flat) functor~identity_map) symmetry),
       {e ^ (e functor~map identity) monad~flat} leibnitz
-        ((_ monad~flat) leibnitz ((m functor~map_identity) symmetry)),
+        ((_ monad~flat) leibnitz ((m functor~identity_map) symmetry)),
       m bind_bind identity identity,
       (_ monad~flat) leibnitz
         ((m functor~map _) leibnitz
-          ({b: (α φ) φ ^ (_ monad~flat) leibnitz (b functor~map_identity)}
+          ({b: (α φ) φ ^ (_ monad~flat) leibnitz (b functor~identity_map)}
             extend))
     }
   } extend

@@ -46,9 +46,9 @@ const sourceLabels = async (source: string) => {
 };
 test("compiler roles keep types, header binders and application positions consistent", async () => {
   const source =
-    "show let constant:[@a:*, @b:*, x:a, _:b, a] ≔ x\n" +
-    "show let read:[string path:_path, (string ∨ string) effect] ≔ string read_file\n" +
-    "show let join:[string₀ path:_path, string₁ path:_path, _path] ≔ string₀ · '/' $ · string₁ $ path";
+    "show let constant:[@a:*; @b:*; x:a; _:b; a] ≔ x\n" +
+    "show let read:[string path:_path; (string ∨ string) effect] ≔ string read_file\n" +
+    "show let join:[string₀ path:_path; string₁ path:_path; _path] ≔ string₀ · '/' $ · string₁ $ path";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("a"), [
     "typeParameter:declaration",
@@ -66,7 +66,7 @@ test("compiler roles keep types, header binders and application positions consis
 });
 test("a written level's names are universe parameters", async () => {
   const labels = await sourceLabels(
-    "let pair:[α:* @u, β:* @v, * @(u ⊔ v)] ≔ [α, β]",
+    "let pair:[α:* @u; β:* @v; * @(u ⊔ v)] ≔ [α; β]",
   );
   assert.deepEqual(labels("u"), ["typeParameter:", "typeParameter:"]);
   assert.deepEqual(labels("v"), ["typeParameter:", "typeParameter:"]);
@@ -74,9 +74,9 @@ test("a written level's names are universe parameters", async () => {
 });
 test("names bound by value slots stay terms inside later types", async () => {
   const source =
-    "type =:[@α:*, a:α, α, *] { reflect:a = a }\n" +
-    "let leibnitz:[@α:*, @β:*, @a:α, @b:α, f:[α, β], reflect:a = b, (a f) = (b f)] ≔ reflect\n" +
-    "let other:[@a:*, a] ≔ sorry";
+    "type =:[@α:*; a:α; α; *] { reflect:a = a }\n" +
+    "let leibnitz:[@α:*; @β:*; @a:α; @b:α; f:[α; β]; reflect:a = b; (a f) = (b f)] ≔ reflect\n" +
+    "let other:[@a:*; a] ≔ sorry";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("a"), [
     undefined,
@@ -101,7 +101,7 @@ test("names bound by value slots stay terms inside later types", async () => {
 });
 test("type-returning let declarations have type roles", async () => {
   const source =
-    "show let powerset:[a:*, *] ≔ a → 𝟚\n" +
+    "show let powerset:[a:*; *] ≔ a → 𝟚\n" +
     "let predicate:ℤ powerset ≔ {_ ^ yea}";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("powerset"), [
@@ -113,7 +113,7 @@ test("type-returning let declarations have type roles", async () => {
 test("declaration annotations retain compiler roles for prefixed names and greek parameters", async () => {
   const source =
     "let count:* ≔ ℤ\n" +
-    "let identity:[@α:*, x:α, α] ≔ x\n" +
+    "let identity:[@α:*; x:α; α] ≔ x\n" +
     "let answer:count ≔ +42 identity @count";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("count"), ["type:declaration", "type:", "type:"]);
@@ -139,7 +139,7 @@ test("right composition useth ordinary function roles", async () => {
   assert.deepEqual(labels("}"), [undefined]);
 });
 test("nested polymorphic binders use compiler type roles", async () => {
-  const source = "let twice:[f:[@a:*, a, a], ℤ] ≔ +1 f";
+  const source = "let twice:[f:[@a:*; a; a]; ℤ] ≔ +1 f";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("a"), [
     "typeParameter:declaration",
@@ -151,7 +151,7 @@ test("nested polymorphic binders use compiler type roles", async () => {
 });
 test("explicit type arguments retain type roles among value arguments", async () => {
   const source =
-    "let f:[@a:*, @b:*, x:a, _:b, a] ≔ x\nyield 'x' f @string @(string list) empty";
+    "let f:[@a:*; @b:*; x:a; _:b; a] ≔ x\nyield 'x' f @string @(string list) empty";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("string"), ["type:", "type:"]);
   assert.deepEqual(labels("list"), ["type:applied"]);
@@ -168,10 +168,10 @@ test("explicit type arguments retain type roles among value arguments", async ()
 });
 test("compiler roles use GADT, class and pattern grammar", async () => {
   const source =
-    "show type tag: [a:*, *] { integer: ℤ tag, boolean: 𝟚 tag }\n" +
-    "show class functor:[f:[*, *], *] { let value_type:* let typed:value_type let map:[@a:*, @b:*, a f, [a, b], b f] let map_identity:[@a:*, af:a f, (af map identity) = af] }\n" +
-    "show let void:[@f:[*, *], @:f functor, @a:*, af:a f, 𝟙 f] ≔ af map {_ ^ only}\n" +
-    "let read:[ℤ tag, ℤ] ≔ { x integer ^ x }";
+    "show type tag: [a:*; *] { integer: ℤ tag, boolean: 𝟚 tag }\n" +
+    "show class functor:[f:[*; *]; *] { let value_type:* let typed:value_type let map:[@a:*; @b:*; a f; [a; b]; b f] let map_identity:[@a:*; af:a f; (af map identity) = af] }\n" +
+    "show let void:[@f:[*; *]; @:f functor; @a:*; af:a f; 𝟙 f] ≔ af map {_ ^ only}\n" +
+    "let read:[ℤ tag; ℤ] ≔ { x integer ^ x }";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("tag"), [
     "type:declaration.typeFunction",
@@ -197,9 +197,9 @@ test("compiler roles use GADT, class and pattern grammar", async () => {
 });
 test("local polymorphic binders have compiler roles in declarations", async () => {
   const source =
-    "type packed: * { pack: [@a:*, a, packed] }\n" +
-    "class hath_≍:[a:*, *] { let rule:[@b:*, x:b, x = x] }\n" +
-    "bizen:[@a:*, a hath_≍] {}";
+    "type packed: * { pack: [@a:*; a; packed] }\n" +
+    "class hath_≍:[a:*; *] { let rule:[@b:*; x:b; x = x] }\n" +
+    "bizen:[@a:*; a hath_≍] {}";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("x"), [undefined, undefined, undefined]);
   assert.deepEqual(labels("@"), ["keyword:", "keyword:", "keyword:"]);

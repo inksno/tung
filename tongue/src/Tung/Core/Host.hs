@@ -15,6 +15,10 @@ module Tung.Core.Host
     primitiveDefinitions,
     sorrySymbol,
     literalCaseSymbol,
+    unitSymbol,
+    onlySymbol,
+    pairSymbol,
+    pairConstructorSymbol,
     matchMain,
   )
 where
@@ -38,11 +42,11 @@ import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..)
 -- it is the one reported assumption, and running it faileth.
 primitiveDefinitions :: Globals
 primitiveDefinitions =
-  Map.union (Map.unions [numberDefinitions, pathDefinitions, equivalenceDefinitions]) . Map.fromList $
+  Map.union (Map.unions [numberDefinitions, tupleDefinitions, pathDefinitions, equivalenceDefinitions]) . Map.fromList $
     [(SymbolId PrimitiveModule name, Definition 0 [] (Sort LZero) (Host name Nothing)) | name <- literalTypeNames, name `notElem` ["ℕ", "ℤ"]]
       ++ [(SymbolId PrimitiveModule name, Definition 1 [] (Pi Explicit (Sort (LParam 0)) (Sort (LParam 0))) (Host name Nothing)) | name <- opaqueTypeFamilyNames]
       ++ [ (sorrySymbol, Definition 1 [] (Pi Implicit (Sort (LParam 0)) (Local 0)) (Host "sorry" Nothing)),
-           -- `[@α: *, @β, x: α, k: α, yes: β, no: β, β]` chooseth `yes` when the
+           -- `[@α: *; @β; x: α; k: α; yes: β; no: β; β]` chooseth `yes` when the
            -- literals `x` and `k` are equal. literal patterns compile to it.
            (literalCaseSymbol, Definition 1 [] literalCaseType (Host "literal_case" Nothing))
          ]
@@ -66,16 +70,48 @@ numberDefinitions = family integer [(integerPositiveId, fromNatural), (integerNe
         Right (K.Environment extended) -> extended
         Left message -> error ("invalid primitive " ++ symbolName name ++ ": " ++ message)
 
-sorrySymbol, literalCaseSymbol, pathSymbol, transportSymbol, coerceSymbol :: SymbolId
+sorrySymbol, literalCaseSymbol, unitSymbol, onlySymbol, pairSymbol, pairConstructorSymbol, pathSymbol, transportSymbol, coerceSymbol :: SymbolId
 sorrySymbol = SymbolId PrimitiveModule "sorry"
 literalCaseSymbol = SymbolId PrimitiveModule "literal_case"
+unitSymbol = SymbolId PrimitiveModule "#unit"
+onlySymbol = SymbolId PrimitiveModule "#only"
+pairSymbol = SymbolId PrimitiveModule "#pair"
+pairConstructorSymbol = SymbolId PrimitiveModule "#pair_of"
 pathSymbol = SymbolId PrimitiveModule "path"
 transportSymbol = SymbolId PrimitiveModule "transport"
 coerceSymbol = SymbolId PrimitiveModule "coerce"
 
--- `path: [α: [𝕀, *], 0 α, 1 α, *]` nameth the kernel's dependent path
--- type, `coerce: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α, s α]` its coercion, and
--- `transport: [α: [𝕀, *], 0 α, 1 α]` coercion from zero to one, so each is
+-- `#unit` and `#pair` are internal one-constructor families with η that
+-- course-of-values recursion packeth its descendant tuples into. `#` keepeth
+-- their names out of source scope; the kernel checketh them as any other
+-- inductive family.
+tupleDefinitions :: Globals
+tupleDefinitions =
+  case I.defineInductive K.emptyEnvironment unitDeclaration >>= (`I.defineInductive` pairDeclaration) of
+    Right (K.Environment defined) -> defined
+    Left message -> error ("invalid primitive tuple: " ++ message)
+  where
+    first = Sort (LParam 0)
+    second = Sort (LParam 1)
+    unitDeclaration =
+      I.InductiveDeclaration unitSymbol (inductionSymbol unitSymbol) 0 1 [] first [(onlySymbol, Global unitSymbol [LParam 0])]
+    pairDeclaration =
+      I.InductiveDeclaration
+        pairSymbol
+        (inductionSymbol pairSymbol)
+        2
+        2
+        []
+        (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1)))))
+        [ ( pairConstructorSymbol,
+            Pi Implicit first . Pi Implicit second . Pi Explicit (Local 1) . Pi Explicit (Local 1) $
+              Apply Explicit (Apply Explicit (Global pairSymbol [LParam 0, LParam 1]) (Local 3)) (Local 2)
+          )
+        ]
+
+-- `path: [α: [𝕀; *]; 0 α; 1 α; *]` nameth the kernel's dependent path
+-- type, `coerce: [α: [𝕀; *]; r: 𝕀; s: 𝕀; r α; s α]` its coercion, and
+-- `transport: [α: [𝕀; *]; 0 α; 1 α]` coercion from zero to one, so each is
 -- written as any other application. they are ordinary checked definitions,
 -- not trusted constants.
 pathDefinitions :: Globals
@@ -99,10 +135,10 @@ pathDefinitions = case foldM define K.emptyEnvironment [(pathSymbol, pathBody, p
 -- centre of each fibre, the centre's path, and the contraction of every
 -- fibre to the centre, as a path of points and the square of their paths:
 --
--- > function: [α, β], center: [β, α],
--- > center_path: [b: β, {_ ^ β} path b ((b center) function)],
--- > contract: [b: β, a: α, p: {_ ^ β} path b (a function), {_ ^ α} path (b center) a],
--- > contract_path: [b: β, a: α, p: {_ ^ β} path b (a function),
+-- > function: [α; β], center: [β; α],
+-- > center_path: [b: β; {_ ^ β} path b ((b center) function)],
+-- > contract: [b: β; a: α; p: {_ ^ β} path b (a function); {_ ^ α} path (b center) a],
+-- > contract_path: [b: β; a: α; p: {_ ^ β} path b (a function);
 -- >   {i ^ {_ ^ β} path b ((i (b contract a p)) function)} path (b center_path) p]
 equivalenceDefinitions :: Globals
 equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >>= \environment -> K.defineInferred environment coerceEquivalenceId coerceEquivalence of
@@ -128,7 +164,7 @@ equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >
     result = apply (apply (Global equivalenceId [LParam 0, LParam 1]) (Local 6)) (Local 5)
     constructor = Pi Implicit first . Pi Implicit second . Pi Explicit function . Pi Explicit center . Pi Explicit centerPath . Pi Explicit contract . Pi Explicit contractPath $ result
 
--- `coerce_≃: [α: [𝕀, *], r: 𝕀, s: 𝕀, r α ≃ s α]` is coercion from `r` to
+-- `coerce_≃: [α: [𝕀; *]; r: 𝕀; s: 𝕀; r α ≃ s α]` is coercion from `r` to
 -- `s` as an equivalence, after ABCFHL: its function is the coercion, and each
 -- later field is the identity equivalence's, coerced from `r` to `s` along
 -- the line of that field's type for coercion to each point. coercion from a

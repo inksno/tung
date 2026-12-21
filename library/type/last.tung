@@ -1,33 +1,9 @@
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_one.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
-bring is.tung
+bring type/first.tung
 bring type/optional.tung
+bring type/reversed.tung
 
 ## a value that `·` keepeth when it cometh last: the rightmost `some`
 ## winneth, and `none` is `one`.
-show type _last: [α: *, *] { last: [α optional, α _last] }
+show let _last: [α: *; *] ≔ (α _first) _reversed
 
-bizen: [@α: *, (α _last) semigroup_·] {
-  let ·: [a:, b last:] ≔ match b {
-    none   ^ a,
-    c some ^ (c some) last
-  }
-
-  let ·_·: [_:, _:, c last:] ≔ match c {
-    none   ^ reflect,
-    _ some ^ reflect
-  }
-}
-
-bizen: [@α: *, (α _last) monoid_·] {
-  let one ≔ none last
-
-  let one_·: [a last:] ≔ match a {
-    none   ^ reflect,
-    _ some ^ reflect
-  }
-
-  let ·_one: [_:] ≔ reflect
-}
+show let last: [@α: *; a: α optional; α _last] ≔ (a first) reversed

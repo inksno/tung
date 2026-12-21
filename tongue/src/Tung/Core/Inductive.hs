@@ -182,7 +182,7 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
     when (containsFamilies families inductiveType) (K.failure "inductive family signatures cannot depend on their group")
     K.checkType globals K.emptyContext inductiveType
     -- the signature nameth no family of the group, so its domains stay folded:
-    -- `type reciprocate_of: [s: ℝ quotient ≈, *]` would otherwise unfold `≈`
+    -- `type reciprocate_of: [s: ℝ quotient ≈; *]` would otherwise unfold `≈`
     -- into the whole computation of real equivalence.
     normal <- lift (N.normaliseSignature globals inductiveType)
     let (binders, result) = termTelescope normal
@@ -345,17 +345,9 @@ specialiseNested globals peers families@(first : _) = do
     validateRootArguments depth term = case termSpine term of
       (Global name _, _) | Just family <- Map.lookup name peers -> validateOccurrence depth family term
       _ -> traverse_ (\(binders, child) -> validateRootArguments (depth + binders) child) (children term)
-    validateOccurrence depth family term = do
-      let (headTerm, args) = termSpine term
-          expected = map fst (familyParameters family ++ familyIndices family)
-      unless (map fst args == expected) (K.failure "inductive result requireth every parameter and index")
-      when (any (containsFamilies rootNames . snd) args) (K.failure "inductive family cannot occur inside its arguments")
-      unless (map snd (take parameterCount args) == [Local (depth - position - 1) | position <- [0 .. parameterCount - 1]]) (K.failure "nested recursive parameters must remain uniform")
-      case headTerm of
-        Global _ actual -> do
-          unless (length actual == length levels) (K.failure "wrong number of inductive universe arguments")
-          traverse_ K.oblige (zipWith LevelEqual actual levels)
-        _ -> K.failure "invalid nested family application"
+    validateOccurrence depth family =
+      familyApplication rootNames family \position argument ->
+        unless (argument == Local (depth - position - 1)) (K.failure "nested recursive parameters must remain uniform")
     -- only the shared parameter telescope may appear in a specialisation key.
     -- constructor fields and function inputs cannot grow an infinite worklist.
     projectParameters depth = traverseScoped \bound term descend -> case term of
@@ -493,14 +485,15 @@ checkRules globals members@((first, firstRecursor) : _) = do
         -- they must give the methods' ends.
         Path {} -> do
           let indicesOf ty = drop (inductiveConstructorParameterCount info) (snd (termSpine ty))
-              prefixAt at = [(if level < parameters then Implicit else Explicit, localAt at level) | level <- [0 .. count - 1]]
-              under term left right = PathApply (shiftTerm 1 term) (Local 0) (shiftTerm 1 left) (shiftTerm 1 right)
+              lifted at term =
+                runIdentity
+                  . liftPath
+                    (\current inner ty -> Identity (applyArguments (Global eliminator recursorLevels) (recursorPrefix parameters count current ++ indicesOf ty ++ [(Explicit, inner)])))
+                    at
+                    term
               expected at term = \case
-                Path line left right -> Path (expected (at + 1) (under term left right) line) (lifted at left (substituteTerm IntervalZero line)) (lifted at right (substituteTerm IntervalOne line))
+                Path line left right -> Path (expected (at + 1) (pathStep term left right) line) (lifted at left (substituteTerm IntervalZero line)) (lifted at right (substituteTerm IntervalOne line))
                 ty -> applyArguments (localAt at motive) (indicesOf ty ++ [(Explicit, term)])
-              lifted at term = \case
-                Path line left right -> PathLambda (lifted (at + 1) (under term left right) line)
-                ty -> applyArguments (Global eliminator recursorLevels) (prefixAt at ++ indicesOf ty ++ [(Explicit, term)])
           K.checkTerm globals fieldContext rule (expected depth value resultType)
         _ -> do
           let indices = drop (inductiveConstructorParameterCount info) (snd (termSpine resultType))
@@ -548,17 +541,21 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
       parameters
       inherited
   (fieldContext, classified) <- mapAccumM checkField parameterContext fields
-  case result of
-    -- a path constructor's result is a path in its own family, constant
-    -- along the path; its ends are checked as the recursor's methods take
-    -- them.
-    Path {} -> do
-      let (dimension, innermost) = pathDepth result
-      when (any (< dimension) (freeIndices innermost)) (K.failure "a path constructor's path must stay in its own type")
-      familyApplication globals peers family fieldContext (shiftTerm (negate dimension) innermost)
-    _ -> familyApplication globals peers family fieldContext result
+  -- a path constructor's result is a path in its own family, constant
+  -- along the path; its ends are checked as the recursor's methods take
+  -- them.
+  inPath "a path constructor's path must stay in its own type" fieldContext family result
   pure (Constructor name inductiveName normal classified)
   where
+    uniformParameters context target =
+      familyApplication (Map.keys peers) target \position argument -> do
+        actual <- K.evaluate globals context argument
+        expected <- K.evaluate globals context (Local (K.contextDepth context - position - 1))
+        K.convert globals context actual expected
+    inPath message context target term = do
+      let (dimension, innermost) = pathDepth term
+      when (any (< dimension) (freeIndices innermost)) (K.failure message)
+      uniformParameters context target (shiftTerm (negate dimension) innermost)
     checkField context (plicity, domain) = do
       level <- K.checkType globals context domain
       K.oblige (LevelBelow level targetLevel)
@@ -573,12 +570,11 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
                 (dimension, innermost) = pathDepth result
             when (any (containsFamilies (Map.keys peers) . snd) inputs) (K.failure "inductive occurrence must be strictly positive")
             when (dimension > 0 && not (null inputs)) (K.failure "a path field cannot take inputs")
-            when (any (< dimension) (freeIndices innermost)) (K.failure "a path field must stay in its own type")
             inputContext <- bindTelescope globals context inputs
             peer <- case fst (termSpine innermost) of
               Global name _ | Just member <- Map.lookup name peers -> pure member
               _ -> K.failure "inductive occurrence must be a direct saturated family application"
-            familyApplication globals peers peer inputContext (shiftTerm (negate dimension) innermost)
+            inPath "a path field must stay in its own type" inputContext peer result
             let Family {familyDeclaration = InductiveDeclaration {inductiveName = target}} = peer
             pure (Just target)
           else pure Nothing
@@ -605,8 +601,8 @@ constructorShape globals families annotation = do
 
 -- a family occurrence is a saturated application of the family, never inside
 -- its own parameters or indices.
-familyApplication :: Globals -> Map.Map SymbolId Family -> Family -> K.Context -> Term -> K.Typing ()
-familyApplication globals peers Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familyIndices = indices} context term = do
+familyApplication :: [SymbolId] -> Family -> (Int -> Term -> K.Typing ()) -> Term -> K.Typing ()
+familyApplication groupNames Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familyIndices = indices} checkParameter term = do
   let (headTerm, arguments) = termSpine term
       expectedPlicities = map fst (parameters ++ indices)
   levels <- case headTerm of
@@ -614,12 +610,9 @@ familyApplication globals peers Family {familyDeclaration = InductiveDeclaration
     _ -> K.failure "inductive occurrence must be a direct saturated family application"
   unless (length levels == inductiveUniverses) (K.failure "wrong number of inductive universe arguments")
   traverse_ K.oblige (zipWith LevelEqual levels (map LParam [0 .. inductiveUniverses - 1]))
-  unless (length arguments == length expectedPlicities && map fst arguments == expectedPlicities) (K.failure "inductive result requireth every parameter and index")
-  when (any (containsFamilies (Map.keys peers) . snd) arguments) (K.failure "inductive family cannot occur inside its arguments")
-  forM_ (zip [0 ..] (take inductiveParameters arguments)) \(position, (_, argument)) -> do
-    actual <- K.evaluate globals context argument
-    expected <- K.evaluate globals context (Local (K.contextDepth context - position - 1))
-    K.convert globals context actual expected
+  unless (map fst arguments == expectedPlicities) (K.failure "inductive result requireth every parameter and index")
+  when (any (containsFamilies groupNames . snd) arguments) (K.failure "inductive family cannot occur inside its arguments")
+  forM_ (zip [0 ..] (take inductiveParameters arguments)) \(position, (_, argument)) -> checkParameter position argument
 
 -- generated signatures use stable binder levels while construction proceeds.
 -- original constructor levels map to field levels; induction hypotheses add
@@ -666,7 +659,7 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
               hypothesis <- over (current + 1) mapping [] hypotheses (Local 0) domain
               Pi Explicit hypothesis <$> fields (current + 2) extended (hypotheses ++ [(length mapping, current + 1)]) remaining
             Just family -> do
-              -- the hypothesis for a function field `k` is `[inputs, motive (inputs k)]`.
+              -- the hypothesis for a function field `k` is `[inputs; motive (inputs k)]`.
               movedField <- renameTerm mapping (current + 1) domain
               let (inputs, result) = termTelescope movedField
                   inputCount = length inputs
@@ -762,20 +755,16 @@ generateRule families@(firstFamily : _) constructors Constructor {..} = do
             current = depth + inputCount
             child = applyArguments (localAt current (prefixCount + position)) [(visibility, Local (inputCount - index - 1)) | (index, (visibility, _)) <- zip [0 ..] inputs]
             indices = drop parameterCount (snd (termSpine result))
-            common = [(if level < parameterCount then Implicit else Explicit, localAt current level) | level <- [0 .. prefixCount - 1]]
-            call = applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (common ++ indices ++ [(Explicit, child)])
+            call = applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (recursorPrefix parameterCount prefixCount current ++ indices ++ [(Explicit, child)])
             hypothesis = foldr (uncurry Lambda) call inputs
         pure [(plicity, field), (Explicit, hypothesis)]
   pure (applyArguments (localAt depth (parameterCount + length families + methodIndex)) arguments)
   where
-    lifted current term = \case
-      Path line left right -> PathLambda <$> lifted (current + 1) (PathApply (shiftTerm 1 term) (Local 0) (shiftTerm 1 left) (shiftTerm 1 right)) line
-      ty -> do
-        family <- case fst (termSpine ty) of
-          Global name _ | Just family <- Map.lookup name peers -> pure family
-          _ -> Left "missing recursive target"
-        let common = [(if level < parameterCount then Implicit else Explicit, localAt current level) | level <- [0 .. prefixCount - 1]]
-        pure (applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (common ++ drop parameterCount (snd (termSpine ty)) ++ [(Explicit, term)]))
+    lifted = liftPath \current term ty -> do
+      family <- case fst (termSpine ty) of
+        Global name _ | Just family <- Map.lookup name peers -> pure family
+        _ -> Left "missing recursive target"
+      pure (applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (recursorPrefix parameterCount prefixCount current ++ drop parameterCount (snd (termSpine ty)) ++ [(Explicit, term)]))
     first = familyDeclaration firstFamily
     parameterCount = inductiveParameters first
     prefixCount = parameterCount + length families + length constructors
@@ -787,6 +776,17 @@ generateRule families@(firstFamily : _) constructors Constructor {..} = do
 
 localAt :: Int -> Int -> Term
 localAt depth level = Local (depth - level - 1)
+
+recursorPrefix :: Int -> Int -> Int -> [(Plicity, Term)]
+recursorPrefix parameters count depth = [(if level < parameters then Implicit else Explicit, localAt depth level) | level <- [0 .. count - 1]]
+
+pathStep :: Term -> Term -> Term -> Term
+pathStep term left right = PathApply (shiftTerm 1 term) (Local 0) (shiftTerm 1 left) (shiftTerm 1 right)
+
+liftPath :: (Applicative f) => (Int -> Term -> Term -> f Term) -> Int -> Term -> Term -> f Term
+liftPath base current term = \case
+  Path line left right -> PathLambda <$> liftPath base (current + 1) (pathStep term left right) line
+  ty -> base current term ty
 
 renameTerm :: [Int] -> Int -> Term -> Either String Term
 renameTerm mapping depth = traverseScoped renameLocal

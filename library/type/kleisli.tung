@@ -9,23 +9,21 @@ bring is.tung
 ## an arrow of a monad's kleisli category: a function from `α` to `β φ`. the
 ## wrap letteth `φ kleisli` stand as an arrow type maker, as for
 ## `semigroupoid`.
-show type kleisli: [φ: [*, *], α: *, β: *, *] {
-  wrap: [[α, β φ], α (φ kleisli) β]
-}
+show type kleisli: [φ: [*; *]; α, β: *; *] { wrap: [[α; β φ]; α (φ kleisli) β] }
 
 ## the function an arrow wrappeth.
-show let unwrap: [@φ: [*, *], @α: *, @β: *, f wrap: α (φ kleisli) β, α, β φ] ≔ f
+show let unwrap: [@φ: [*; *]; @α, @β: *; f wrap: α (φ kleisli) β; α; β φ] ≔ f
 
 ## arrows compose by binding the first outcome to the second.
-bizen: [@: φ monad, (φ kleisli) semigroupoid] {
-  let ▷: [f wrap:, g wrap:] ≔ {a ^ (a f) bind g} wrap
+bizen: [@: φ monad; (φ kleisli) semigroupoid] {
+  let ▷: [f wrap, g wrap:] ≔ {a ^ (a f) bind g} wrap
 
-  let ▷_▷: [f wrap:, g wrap:, h wrap:]
+  let ▷_▷: [f wrap, g wrap, h wrap:]
     ≔ wrap leibnitz ({a ^ (a f) bind_bind g h} extend)
 }
 
 ## `pure` is the identity arrow.
-bizen: [@: φ monad, (φ kleisli) category] {
+bizen: [@: φ monad; (φ kleisli) category] {
   let identity ≔ pure wrap
 
   let identity_▷: [f wrap:] ≔ wrap leibnitz ((_ pure_bind f) extend)

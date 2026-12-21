@@ -51,13 +51,13 @@ respace split = go False
 cases :: [(String, String, String)]
 cases =
   [ ( "redundant parentheses are dropped where the parse cannot change",
-      "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r), (c)]\nlet c ≔ g (m tweak) @([α, β]) @({a ^ a}) @(α) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
+      "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ≔ g (m tweak) @([α; β]) @({a ^ a}) @(α) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
       """
       let a ≔ m map
 
-      let b ≔ g x h f x y [q r, c]
+      let b ≔ g x h f x y [q r; c]
 
-      let c ≔ g (m tweak) @[α, β] @{a ^ a} @α @(ℕ list) (p).left (x: ℕ) ((a b) c)
+      let c ≔ g (m tweak) @[α; β] @{a ^ a} @α @(ℕ list) (p).left (x: ℕ) ((a b) c)
 
       let d ≔ f
 
@@ -69,22 +69,22 @@ cases =
       """
     ),
     ( "a product's last item of bare slots is flattened into it; named, implicit, and earlier inner products keep their brackets",
-      "type count: [[ℕ, *]] {}\ntype row: [α: *, [ℕ, *]] {}\nlet f: [x: ℤ, [[ℤ, ℤ]]] ≔ sorry\nlet g: [x: ℤ, [y: ℤ, ℤ]] ≔ sorry\nlet h: [[ℤ, ℤ], ℤ] ≔ sorry\nlet i: [@a: *, [@b: *, b]] ≔ sorry\nlet j: [x: ℤ, [/* kept */ ℤ, ℤ]] ≔ sorry\n",
+      "type count: [[ℕ; *]] {}\ntype row: [α: *; [ℕ; *]] {}\nlet f: [x: ℤ; [[ℤ; ℤ]]] ≔ sorry\nlet g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry\nlet h: [[ℤ; ℤ]; ℤ] ≔ sorry\nlet i: [@a: *; [@b: *; b]] ≔ sorry\nlet j: [x: ℤ; [/* kept */ ℤ; ℤ]] ≔ sorry\n",
       """
-      type count: [ℕ, *] {}
+      type count: [ℕ; *] {}
 
-      type row: [α: *, ℕ, *] {}
+      type row: [α: *; ℕ; *] {}
 
-      let f: [x: ℤ, ℤ, ℤ] ≔ sorry
+      let f: [x: ℤ; ℤ; ℤ] ≔ sorry
 
-      let g: [x: ℤ, [y: ℤ, ℤ]] ≔ sorry
+      let g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry
 
-      let h: [[ℤ, ℤ], ℤ] ≔ sorry
+      let h: [[ℤ; ℤ]; ℤ] ≔ sorry
 
-      let i: [@a: *, [@b: *, b]] ≔ sorry
+      let i: [@a: *; [@b: *; b]] ≔ sorry
 
-      let j: [x: ℤ, [ /* kept */
-          ℤ, ℤ]] ≔ sorry
+      let j: [x: ℤ; [ /* kept */
+          ℤ; ℤ]] ≔ sorry
 
       """
     ),
@@ -107,11 +107,35 @@ cases =
 
       """
     ),
-    ( "spacing is fixed and brings are sorted together",
-      "bring type/two.tung\n\n\nbring type/list.tung\nlet   a:ℕ≔1\nlet b\n  :ℕ ≔\n   2\n",
+    ( "adjacent slots of one kind and one written type are joined; a type naming a name, a requirement, or a comment keepeth them apart",
+      "let a: [@α: *; @β: *; x: α; y: α; z: β; α] ≔ x\nlet b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ≔ n\nlet c: [a lower: α; b lower: α; f: ℕ; ℕ] ≔ f\nlet d: [n: ℕ; m: n fin; @: α hath_≍; @: α hath_≍; ℕ] ≔ n\nlet e: [x: ℕ; /* kept */ y: ℕ; ℕ] ≔ x\nlet f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry\nlet g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry\n",
+      """
+      let a: [@α, @β: *; x, y: α; z: β; α] ≔ x
+
+      let b: [n: ℕ; i, j: n fin; a: a fin; b: a fin; ℕ] ≔ n
+
+      let c: [a lower, b lower: α; f: ℕ; ℕ] ≔ f
+
+      let d: [n: ℕ; m: n fin; @: α hath_≍; @: α hath_≍; ℕ] ≔ n
+
+      let e: [x: ℕ; /* kept */
+          y: ℕ; ℕ] ≔ x
+
+      let f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry
+
+      let g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry
+
+      """
+    ),
+    ( "spacing is fixed and brings are sorted and deduplicated while keeping aliases and comments",
+      "bring type/two.tung\n\n\nbring type/list.tung\nbring type/two.tung\nbring type/list.tung items\nbring type/one.tung\n# kept note\nbring type/one.tung\nbring type/zero.tung # trailing\nbring type/zero.tung\nlet   a:ℕ≔1\nlet b\n  :ℕ ≔\n   2\n",
       """
       bring type/list.tung
+      bring type/list.tung items
+      # kept note
+      bring type/one.tung
       bring type/two.tung
+      bring type/zero.tung # trailing
 
       let a: ℕ ≔ 1
 
@@ -120,16 +144,16 @@ cases =
       """
     ),
     ( "comments keep their tokens and case blocks of several rows break",
-      "## doc for f.\nlet f: [𝟚, ℕ] ≔ { yea ^ 1, nay ^ 0 } # trailing\n# before g\nlet g: [x: ℕ, ℕ] ≔ match x { 0 ^ 0, k next ^ k }\n",
+      "## doc for f.\nlet f: [𝟚; ℕ] ≔ { yea ^ 1, nay ^ 0 } # trailing\n# before g\nlet g: [x: ℕ; ℕ] ≔ match x { 0 ^ 0, k next ^ k }\n",
       """
       ## doc for f.
-      let f: [𝟚, ℕ] ≔ {
+      let f: [𝟚; ℕ] ≔ {
         yea ^ 1,
         nay ^ 0
       } # trailing
 
       # before g
-      let g: [x: ℕ, ℕ] ≔ match x {
+      let g: [x: ℕ; ℕ] ≔ match x {
         0      ^ 0,
         k next ^ k
       }
@@ -137,10 +161,10 @@ cases =
       """
     ),
     ( "a wide binding putteth its body, and its annotation when wide, on lines of their own",
-      "let exchange: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))] ≔ sorry\nlet total: ℕ ≔ first_long_name + second_long_name + third_long_name + fourth_name\nlet chain: [a = d] ≔ >{transit, first_long_proof_step, second_long_proof_step, third_long_proof_step}\n",
+      "let exchange: [a: ℕ; b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ≔ sorry\nlet total: ℕ ≔ first_long_name + second_long_name + third_long_name + fourth_name\nlet chain: [a = d] ≔ >{transit, first_long_proof_step, second_long_proof_step, third_long_proof_step}\n",
       """
       let exchange
-        : [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]
+        : [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]
         ≔ sorry
 
       let total: ℕ
@@ -155,14 +179,14 @@ cases =
       """
     ),
     ( "a wide member or axiom without a body keepeth its annotation beside the name",
-      "class laws: [α: *, *] { let regroup: [a: α, b: α, c: α, d: α, ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a: ℕ, b: ℕ, c: ℕ, d: ℕ, ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
+      "class laws: [α, β, γ: *; *] { let regroup: [a: α; b: α; c, d: β; e: γ; ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
       """
-      class laws: [α: *, *] {
-        let regroup: [a: α, b: α, c: α, d: α,
+      class laws: [α, β, γ: *; *] {
+        let regroup: [a, b: α; c, d: β; e: γ;
           ((a + b) + (c + d)) = ((a + c) + (b + d))]
       }
 
-      axiom regroup_numbers: [a: ℕ, b: ℕ, c: ℕ, d: ℕ,
+      axiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ;
         ((a + b) + (c + d)) = ((a + c) + (b + d))]
 
       """
@@ -182,15 +206,15 @@ cases =
       """
     ),
     ( "a class body breaketh with a blank line between members and a short lambda stayeth whole",
-      "class hath_flip: [α: *, *] { let flip: [α, α] let flip_flip: [x: α, (x flip $ flip) = x] }\nlet twice: [ℕ, ℕ] ≔ {x ^ (x + x)}\n",
+      "class hath_flip: [α: *; *] { let flip: [α; α] let flip_flip: [x: α; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
       """
-      class hath_flip: [α: *, *] {
-        let flip: [α, α]
+      class hath_flip: [α: *; *] {
+        let flip: [α; α]
 
-        let flip_flip: [x: α, (x flip $ flip) = x]
+        let flip_flip: [x: α; (x flip $ flip) = x]
       }
 
-      let twice: [ℕ, ℕ] ≔ {x ^ x + x}
+      let twice: [ℕ; ℕ] ≔ {x ^ x + x}
 
       """
     ),

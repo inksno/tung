@@ -7,19 +7,19 @@ bring type/optional.tung
 bring type/or.tung
 bring type/string/building.tung
 
-let then: [@α: *, @β: *, first: α effect, after: β effect, β effect]
+let then: [@α, @β: *; first: α effect; after: β effect; β effect]
   ≔ first effect_bind {_ ^ after}
 
-let line: [a: string, 𝟙 effect] ≔ (a join_string '\n') _foreign~write
+let line: [a: string; 𝟙 effect] ≔ (a join_string '\n') _foreign~write
 
 ## a fallible effect returneth `string ∨ α`: a message or an outcome.
-let unwrap: [doing: (string ∨ string) effect, 𝟙 effect] ≔ doing effect_bind {
+let unwrap: [doing: (string ∨ string) effect; 𝟙 effect] ≔ doing effect_bind {
   message inject₀  ^ message line,
   contents inject₁ ^ contents line
 }
 
 ## a cancelled or failed task hath no outcome.
-let await: [started: (string task) effect, 𝟙 effect]
+let await: [started: (string task) effect; 𝟙 effect]
   ≔ started effect_bind {task ^ (task wait) effect_bind {
     none         ^ 'no outcome' line,
     message some ^ message line

@@ -49,7 +49,6 @@ import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.Except (ExceptT (..), runExceptT, throwE)
 import Data.Bifunctor (first)
 import Data.IORef (atomicModifyIORef', newIORef, readIORef)
-import Data.List (intercalate, sortOn)
 import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust)
@@ -174,7 +173,6 @@ data Runtime
     RPath (Runtime -> Either String Runtime)
   | RConstructor SymbolId [Runtime]
   | RLiteral HostLiteral
-  | RRecord [(String, Runtime)]
   | RErased
   | -- a failed computation, such as `sorry`, standeth
     -- unused until something inspecteth it.
@@ -264,7 +262,6 @@ settled :: Runtime -> Either String Runtime
 settled =
   inspected >=> \case
     RConstructor name values -> RConstructor name <$> traverse settled values
-    RRecord fields -> RRecord <$> traverse (traverse settled) fields
     RLiteral literal -> rnf literal `seq` pure (RLiteral literal)
     value -> pure value
 
@@ -273,7 +270,6 @@ settled =
 renderRuntime :: Runtime -> String
 renderRuntime = \case
   RLiteral literal -> renderLiteral literal
-  RRecord fields -> "r{" ++ intercalate ", " [name ++ " ≔ " ++ renderRuntime value | (name, value) <- sortOn fst fields] ++ "}"
   RConstructor name values -> case filter (not . erased) values of
     [] -> constructorName name
     shown -> "(" ++ unwords (map renderRuntime shown) ++ " " ++ constructorName name ++ ")"
@@ -292,7 +288,6 @@ renderRuntime = \case
     kind = \case
       N.VSort _ -> True
       N.VPi {} -> True
-      N.VRecordType _ -> True
       N.VInterval -> True
       N.VIntervalValue _ -> True
       N.VPath {} -> True
@@ -533,12 +528,6 @@ evaluate machine environment term = case term of
   Let _ value body -> evaluate machine (delayed (evaluate machine environment value) : environment) body
   Meta {} -> Left "runtime term containeth an inference hole"
   Literal _ value -> pure (RLiteral value)
-  Record fields -> pure (RRecord [(name, delayed (evaluate machine environment field)) | (name, field) <- fields])
-  Project record name ->
-    evaluate machine environment record >>= inspected >>= \case
-      RRecord fields | Just value <- lookup name fields -> pure value
-      value@(RKernel _) -> kernel machine [value] (Project (Local 0) name)
-      _ -> Left ("runtime projection of a missing field '" ++ name ++ "'")
   Field index value ->
     evaluate machine environment value >>= inspected >>= \case
       RConstructor _ fields | field : _ <- drop index fields -> inspected field
@@ -589,7 +578,6 @@ toKernel machine = \case
         N.VNeutral (N.applyNeutral (N.NGlobal name []) (replicate parameters (Implicit, placeholder) ++ zip [plicity | (plicity, _, _) <- types] (map (toKernel machine) fields)))
   RFunction function -> N.VLambda Explicit placeholder (native function)
   RPath path -> N.VPathLambda (native path)
-  RRecord fields -> N.VRecord [(name, toKernel machine field) | (name, field) <- fields]
   RKernel value -> value
   RFailure message -> unheld message
   RConstructor name _ -> unheld ("the constructor '" ++ symbolName name ++ "' entered a type's computation without its metadata")
@@ -612,7 +600,6 @@ fromKernel machine value =
     N.VLiteral _ literal -> pure (RLiteral literal)
     N.VLambda _ _ closure -> pure (RFunction (across closure))
     N.VPathLambda closure -> pure (RPath (across closure))
-    N.VRecord fields -> pure (RRecord [(name, delayed (fromKernel machine field)) | (name, field) <- fields])
     -- a program's interval values are points, so a composition's faces
     -- are each true or false. a formal composition with no case left is
     -- observed as its base, which its filler joineth to it.

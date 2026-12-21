@@ -7,6 +7,7 @@ import Test.Harness (Test, expect, expectEq, propertyTest)
 import Test.QuickCheck qualified as QuickCheck
 import Test.Support
 import Tung.Core
+import Tung.Source (universeConflict, universeLeast)
 
 group :: IO [Test]
 group = pure (typingTests ++ reductionTests ++ globalTests ++ kernelTests ++ pathTests ++ universeTests)
@@ -133,7 +134,7 @@ pathTests =
     expectEq "paths prove function extensionality" (Right ()) $
       () <$ check emptyEnvironment extensionality extensionalityType,
     rejectContaining "the interval is not a type" "not a type" (infer emptyEnvironment (Lambda Explicit IntervalZero (Local 0))),
-    rejectContaining "an interval variable doth not leave its path" "record field" (infer emptyEnvironment (PathLambda (Record [("a", Local 0)]))),
+    rejectContaining "an interval variable doth not leave its path" "only the input of a function" (infer emptyEnvironment (PathLambda (Local 0))),
     reject "a path's endpoints are its body's" $
       check emptyEnvironment (Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (PathLambda (Local 2))))) (Pi Explicit (sort 0) (Pi Explicit (Local 0) (Pi Explicit (Local 1) (Path (Local 3) (Local 1) (Local 0))))),
     rejectContaining "a path is applied at an interval value" "interval value is required" (infer emptyEnvironment (overPath (PathApply (Local 0) (Local 2) (Local 2) (Local 1)))),
@@ -145,8 +146,8 @@ pathTests =
       normalise emptyEnvironment (Lambda Explicit (sort 0) (Coerce (sort 0) IntervalZero IntervalOne (Local 0))),
     expectEq "coercion along a line of type variables stayeth stuck" (Right (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) IntervalZero (Local 0)))) $
       normalise emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) IntervalZero (Local 0))),
-    expectEq "coercion of a record coerceth each field" (Right (overRecord (Record [("a", Coerce (Local 2) IntervalZero IntervalOne (Project (Local 0) "a"))]))) $
-      normalise emptyEnvironment (overRecord (Coerce (RecordType [("a", Local 2)]) IntervalZero IntervalOne (Local 0))),
+    expectEq "coercion of a constructed η-family coerceth each field" (Right (overBoxLine (putOf (Apply Explicit (Local 1) IntervalOne) (Coerce (Apply Explicit (Local 2) (Local 0)) IntervalZero IntervalOne (Local 0))))) $
+      normalise boxed (overBoxLine (Coerce (Apply Explicit (Global box []) (Apply Explicit (Local 2) (Local 0))) IntervalZero IntervalOne (putOf (Apply Explicit (Local 1) IntervalZero) (Local 0)))),
     expectEq "coercion of a function carrieth its input back along the domain" (Right (overFunction (Lambda Explicit (Apply Explicit (Local 2) IntervalOne) (Coerce (Local 3) IntervalZero IntervalOne (Apply Explicit (Local 1) (Coerce (Apply Explicit (Local 4) (Local 0)) IntervalOne IntervalZero (Local 0))))))) $
       normalise emptyEnvironment (overFunction (Coerce (Pi Explicit (Apply Explicit (Local 3) (Local 0)) (Local 3)) IntervalZero IntervalOne (Local 0))),
     expectEq "coercion along a line of path types composeth at each point" (Right (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalZero)], Coerce (Local 6) (Local 0) IntervalOne (Local 4)), ([(Local 0, IntervalOne)], Coerce (Local 6) (Local 0) IntervalOne (Local 3))] (Coerce (Local 5) IntervalZero IntervalOne (at 1 (Local 0))))))) $
@@ -173,8 +174,8 @@ pathTests =
       normalise emptyEnvironment (overFunctions (Compose (Pi Explicit (Local 1) (Local 2)) IntervalZero IntervalOne [] (Local 0))),
     expectEq "a composition of paths composeth at each point, its ends as sides" (Right (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalZero)], Local 4), ([(Local 0, IntervalOne)], Local 3)] (at 1 (Local 0)))))) $
       normalise emptyEnvironment (overPath (Compose (Path (Local 4) (Local 2) (Local 1)) IntervalZero IntervalOne [] (Local 0))),
-    expectEq "a composition of records composeth each field" (Right (overRecord (Record [("a", Compose (Local 1) IntervalZero IntervalOne [] (Project (Local 0) "a"))]))) $
-      normalise emptyEnvironment (overRecord (Compose (RecordType [("a", Local 1)]) IntervalZero IntervalOne [] (Local 0))),
+    expectEq "a composition of an η-family composeth each field" (Right (overBox (putOf (Local 1) (Compose (Local 1) IntervalZero IntervalOne [] (Field 0 (Local 0)))))) $
+      normalise boxed (overBox (Compose (Apply Explicit (Global box []) (Local 1)) IntervalZero IntervalOne [] (Local 0))),
     -- under paths' variables `j` and `k`, the side `p` at `j` starteth at
     -- the base `p` at `k` only where `j` is `k`.
     accepts "a face may equate two variables" (infer emptyEnvironment (overPath (PathLambda (PathLambda (Compose (Local 5) IntervalZero IntervalOne [([(Local 1, Local 0)], at 3 (Local 2))] (at 2 (Local 0))))))),
@@ -189,14 +190,14 @@ pathTests =
     -- under `α`, `e: α ≃ α`, `j: 𝕀`, and `a: α`, where `≃` standeth in for
     -- the primitive with only its function, the field that glue readeth.
     expectEq "a glue type is its case's type where that case's face holdeth" (Right (overGlue (Local 3))) $
-      normalise primitives (overGlue (Glue (Local 3) [([], Local 3, Local 2)])),
+      normalise primitives (overGlue (Glue (Local 3) [GlueCase [] (Local 3) (Local 2)])),
     expectEq "a glue type droppeth a case whose face cannot hold" (Right (overGlue (Glue (Local 3) []))) $
-      normalise primitives (overGlue (Glue (Local 3) [([(IntervalZero, IntervalOne)], Local 3, Local 2)])),
-    accepts "a glue type's case is an equivalence on its face" (infer primitives (overGlue (Glue (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 2)]))),
-    rejectContaining "a glue type's case is an equivalence to its base" "cannot unify" (infer primitives (overGlue (Glue (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 3)]))),
-    rejectContaining "a glued value's side is its base value under the equivalence" "cannot unify" (infer primitives (overGlue (GlueIn (Local 3) [([(Local 1, IntervalZero)], Local 3, Local 2, Local 0)] (Local 0)))),
+      normalise primitives (overGlue (Glue (Local 3) [GlueCase [(IntervalZero, IntervalOne)] (Local 3) (Local 2)])),
+    accepts "a glue type's case is an equivalence on its face" (infer primitives (overGlue (Glue (Local 3) [GlueCase [(Local 1, IntervalZero)] (Local 3) (Local 2)]))),
+    rejectContaining "a glue type's case is an equivalence to its base" "cannot unify" (infer primitives (overGlue (Glue (Local 3) [GlueCase [(Local 1, IntervalZero)] (Local 3) (Local 3)]))),
+    rejectContaining "a glued value's side is its base value under the equivalence" "cannot unify" (infer primitives (overGlue (GlueIn (Local 3) [(GlueCase [(Local 1, IntervalZero)] (Local 3) (Local 2), Local 0)] (Local 0)))),
     expectEq "unglue at a true face applieth the equivalence's function" (Right (overGlue (Apply Explicit (Field 0 (Local 2)) (Local 0)))) $
-      normalise primitives (overGlue (Unglue (Local 3) [([], Local 3, Local 2)] (Local 0)))
+      normalise primitives (overGlue (Unglue (Local 3) [GlueCase [] (Local 3) (Local 2)] (Local 0)))
   ]
   where
     equivalence = SymbolId PrimitiveModule "≃"
@@ -207,7 +208,7 @@ pathTests =
       either error id . defineInductive emptyEnvironment $
         InductiveDeclaration equivalence (inductionSymbol equivalence) 2 2 [] (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1))))) [(SymbolId PrimitiveModule "equivalent", Pi Implicit first (Pi Implicit second (Pi Explicit (Pi Explicit (Local 1) (Local 1)) (Apply Explicit (Apply Explicit (Global equivalence [LParam 0, LParam 1]) (Local 2)) (Local 1)))))]
     overGlue = Lambda Explicit (sort 0) . Lambda Explicit (Apply Explicit (Apply Explicit (Global equivalence [LZero, LZero]) (Local 0)) (Local 0)) . Lambda Explicit Interval . Lambda Explicit (Local 2)
-    -- `point: [α: *, α, *]`, whose one constructor `at: [a: α, α point a]`
+    -- `point: [α: *; α; *]`, whose one constructor `at: [a: α; α point a]`
     -- is at its field.
     point = name "point"
     pointed =
@@ -215,19 +216,28 @@ pathTests =
         InductiveDeclaration point (inductionSymbol point) 1 0 [] (Pi Explicit (sort 0) (Pi Explicit (Local 0) (sort 0))) [(name "at", Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (Apply Explicit (Global point []) (Local 1)) (Local 0))))]
     -- binders `α`, `a: α`, `b: α`, `p: {_ ^ α} path a b`, and `x: α point a`.
     overPoint = overPath . Lambda Explicit (Apply Explicit (Apply Explicit (Global point []) (Local 3)) (Local 2))
-    -- binders `α`, then `r: r{a: α}`.
-    overRecord = Lambda Explicit (sort 0) . Lambda Explicit (RecordType [("a", Local 0)])
-    -- binders `α: [𝕀, *]`, `j: 𝕀`, and `a: α j`.
+    -- `box: [α: *; *]`, whose one constructor `put: [@α: *; α; α box]` hath η.
+    box = name "box"
+    put = name "put"
+    boxed =
+      either error id . defineInductive emptyEnvironment $
+        InductiveDeclaration box (inductionSymbol box) 1 0 [] (Pi Explicit (sort 0) (sort 0)) [(put, Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (Global box []) (Local 1))))]
+    putOf ty value = Apply Explicit (Apply Implicit (Global put []) ty) value
+    -- binders `α: [𝕀; *]`, then `a: 0 α`.
+    overBoxLine = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (Apply Explicit (Local 0) IntervalZero)
+    -- binders `α`, then `r: α box`.
+    overBox = Lambda Explicit (sort 0) . Lambda Explicit (Apply Explicit (Global box []) (Local 0))
+    -- binders `α: [𝕀; *]`, `j: 𝕀`, and `a: α j`.
     overLine = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit Interval . Lambda Explicit (Apply Explicit (Local 1) (Local 0))
-    -- binders `π: [𝕀, *]`, `β`, and `f: [0 π, β]`.
+    -- binders `π: [𝕀; *]`, `β`, and `f: [0 π; β]`.
     overFunction = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Apply Explicit (Local 1) IntervalZero) (Local 1))
-    -- binders `α` and `f: [α, α]`.
+    -- binders `α` and `f: [α; α]`.
     overFunctions = Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Local 0) (Local 1))
     pathType = Path (Local 3) (Local 1) (Local 0)
     overPath body = Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Lambda Explicit pathType body)))
     -- `p` at an interval value, under the given number of interval binders.
     at depth point = PathApply (Local depth) point (Local (depth + 2)) (Local (depth + 1))
-    -- `[α, β, f, g, h: [a: α, (a f) = (a g)], f = g]`.
+    -- `[α; β; f; g; h: [a: α; (a f) = (a g)]; f = g]`.
     endo depth = Pi Explicit (Local depth) (Local depth)
     pointwise = Pi Explicit (Local 3) (Path (Local 4) (Apply Explicit (Local 2) (Local 0)) (Apply Explicit (Local 1) (Local 0)))
     extensionalityType = Pi Explicit (sort 0) (Pi Explicit (sort 0) (Pi Explicit (endo 1) (Pi Explicit (endo 2) (Pi Explicit pointwise (Path (endo 5) (Local 2) (Local 1))))))

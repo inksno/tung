@@ -3,8 +3,8 @@ bring is.tung
 bring type/two.tung
 
 ## negation, the unary inverse of `+`.
-show class hath_-: [α: *, *] {
-  let -: [α, α]
+show class hath_-: [α: *; *] {
+  let -: [α; α]
 }
 
 ## `+` on `𝟚` is exclusive or, so each value is its own negation.
@@ -13,8 +13,8 @@ bizen: 𝟚 hath_- {
 }
 
 ## `a -+ b` negateth `a`, then addeth `b`: `b` less `a`.
-show let -+: [@: α hath_+, @: α hath_-, a: α, b: α, α] ≔ (a -) + b
+show let -+: [@: α hath_+; @: α hath_-; a, b: α; α] ≔ (a -) + b
 
 ## `-+` unfoldeth to negation and `+`.
-show let -+_+: [@: α hath_+, @: α hath_-, a: α, b: α, (a -+ b) = ((a -) + b)]
+show let -+_+: [@: α hath_+; @: α hath_-; a, b: α; (a -+ b) = ((a -) + b)]
   ≔ reflect

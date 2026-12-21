@@ -5,6 +5,7 @@ module Tung.Core
     Constraint (..),
     Plicity (..),
     Term (..),
+    GlueCase (..),
     HostLiteral (..),
     children,
     subterms,
@@ -28,12 +29,10 @@ module Tung.Core
     universeNormalise,
     universeSatisfiable,
     universeEntails,
-    universeConflict,
-    universeLeast,
   )
 where
 
 import Tung.Core.Check
 import Tung.Core.Inductive
-import Tung.Core.Syntax (HostLiteral (..), children, mapChildren, subterms)
+import Tung.Core.Syntax (GlueCase (..), HostLiteral (..), children, mapChildren, subterms)
 import Tung.Identity (inductionSymbol)

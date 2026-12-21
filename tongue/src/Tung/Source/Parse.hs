@@ -225,11 +225,12 @@ separatedItems separator item tokens = do
       pure (first : others, remaining)
     _ -> pure ([first], rest)
 
-closedItems :: Token -> String -> Parser a -> Parser [a]
-closedItems closing message item tokens = do
-  (items, rest) <- separatedItems TComma item tokens
+closedItems :: Token -> Token -> String -> Parser a -> Parser [a]
+closedItems separator closing message item tokens = do
+  (items, rest) <- separatedItems separator item tokens
   case rest of
     next : remaining | next == closing -> pure (items, remaining)
+    TComma : _ | separator == TSemicolon -> failAt rest "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: α; β]"
     _ -> failAt rest message
 
 locatedDeclarations :: Parser [(Maybe SourceSpan, Declaration)]
@@ -276,7 +277,7 @@ shownName = \case
 shown :: Parser Declaration
 shown = fmap (first ShownDeclaration) . oneDeclaration
 
--- `class name:[parameters, @:parent, *] { members }`. the signature endeth in `*`.
+-- `class name:[parameters; @:parent; *] { members }`. the signature endeth in `*`.
 classDeclaration :: Parser Declaration
 classDeclaration tokens@(TIdent name : TColon : rest) = localTerms memberNames tokens do
   plainName tokens name
@@ -456,26 +457,31 @@ letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParam
       )
   _ -> unslotted tokens
   where
-    slots = closedItems TRBracket "expected ',' or ']' after bracket item" (marked ItemNode annotationSlot)
+    slots = fmap (first concat) . closedItems TSemicolon TRBracket "expected ';' or ']' after bracket item" (marked ItemNode annotationSlot)
 letAnnotation tokens = unslotted tokens
 
--- let annotations allow pattern slots. the colon selecteth a pattern
--- context only after its expression is parsed, so roles are emitted once.
-annotationSlot :: Parser Slot
+-- let annotations allow pattern slots, and a group of patterns sharing one
+-- type, as `a lower, b lower: α _lower`. the colon selecteth a pattern
+-- context only after the expressions are parsed, so roles are emitted once.
+annotationSlot :: Parser [Slot]
 annotationSlot items = case items of
+  _ | Just (binders, afterColon) <- groupBinders items -> first (map (`Slot` Nothing)) <$> groupParameters binders afterColon
   TAt : _ -> named
   TIdent _ : TColon : _ -> named
-  _ -> do
-    let parsed = expression items
-    (value, afterValue) <- deferred parsed
-    case afterValue of
-      TColon : afterColon -> do
-        emitRoles (rolesOf (headerRoles parsed))
-        (ty, remaining) <- typeRoles (slotType afterColon)
-        pure (Slot (Parameter Explicit Nothing ty) (Just value), remaining)
-      _ -> emitRoles (rolesOf parsed) >> pure (Slot (Parameter Explicit Nothing value) Nothing, afterValue)
+  _ -> patterns [] items
   where
-    named = first (`Slot` Nothing) <$> parameter items
+    named = first (pure . (`Slot` Nothing)) <$> parameter items
+    patterns before tokens = do
+      let parsed = expression tokens
+      (value, afterValue) <- deferred parsed
+      case afterValue of
+        TColon : afterColon -> do
+          traverse_ (emitRoles . rolesOf . headerRoles) (reverse (parsed : map snd before))
+          (ty, remaining) <- typeRoles (slotType afterColon)
+          pure ([Slot (Parameter Explicit Nothing ty) (Just pattern) | pattern <- reverse (value : map fst before)], remaining)
+        TComma : more -> patterns ((value, parsed) : before) more
+        _ | null before -> emitRoles (rolesOf parsed) >> pure ([Slot (Parameter Explicit Nothing value) Nothing], afterValue)
+        _ -> failAt afterValue "expected ':' after the patterns of a slot group"
 
 unslotted :: Parser (Expression, [Slot])
 unslotted = fmap (first (,[])) . expression
@@ -651,7 +657,7 @@ compositionItems tokens = do
 
 bracket :: Parser Expression
 bracket tokens = localTerms productNames tokens do
-  (items, rest) <- closedItems TRBracket "expected ',' or ']' after bracket item" (marked ItemNode parameter) tokens
+  (items, rest) <- first concat <$> closedItems TSemicolon TRBracket "expected ';' or ']' after bracket item" (marked ItemNode parameterGroup) tokens
   distinctNames tokens [name | Parameter {parameterName = Just name} <- items, name /= "_"]
   case reverse items of
     Parameter Explicit Nothing result : reversed -> pure (Product (reverse reversed) result, rest)
@@ -660,6 +666,37 @@ bracket tokens = localTerms productNames tokens do
     productNames = \case
       Product parameters _ -> valueNames parameters
       _ -> []
+
+-- `a, b: α` is `a: α; b: α`: each name is a slot of its own, and the type
+-- is written once for all of them. each name keepeth its own marker, as in
+-- `@α, @β: *`.
+parameterGroup :: Parser [Parameter]
+parameterGroup tokens = case groupBinders tokens of
+  Just (binders, afterColon) -> groupParameters binders afterColon
+  Nothing -> first pure <$> parameter tokens
+
+-- the binders of a group of two or more, each `name`, `@name`, or `@: name`,
+-- with the tokens after their colon.
+groupBinders :: [Token] -> Maybe ([(Plicity, Token)], [Token])
+groupBinders = go []
+  where
+    go before tokens = do
+      (binder, rest) <- one tokens
+      case rest of
+        TComma : more -> go (binder : before) more
+        TColon : more | not (null before) -> Just (reverse (binder : before), more)
+        _ -> Nothing
+    one = \case
+      TAt : TColon : token@(TIdent _) : rest -> Just ((Searched, token), rest)
+      TAt : token@(TIdent _) : rest -> Just ((Implicit, token), rest)
+      token@(TIdent _) : rest -> Just ((Explicit, token), rest)
+      _ -> Nothing
+
+groupParameters :: [(Plicity, Token)] -> Parser [Parameter]
+groupParameters binders tokens = do
+  (ty, rest) <- (if all ((== Explicit) . fst) binders then id else requirementInputs) (typeRoles (slotType tokens))
+  forM_ binders \(_, token) -> markRole (if sorted ty then "typeParameter" else "headerPattern") ["declaration"] token
+  pure ([Parameter plicity (Just name) ty | (plicity, TIdent name) <- binders], rest)
 
 parameter :: Parser Parameter
 parameter (TAt : token@(TIdent name) : TColon : rest) = namedParameter Implicit token name rest
@@ -711,7 +748,7 @@ requirementInputs result = result
 
 slotType :: Parser Expression
 slotType tokens = case tokens of
-  TComma : _ -> pure (Inferred, tokens)
+  TSemicolon : _ -> pure (Inferred, tokens)
   TRBracket : _ -> pure (Inferred, tokens)
   _ -> expression tokens
 
@@ -739,7 +776,7 @@ lambda tokens = do
 
 -- rows end at '}'. each row hath `;`-separated alternatives before '^'.
 caseGroups :: Parser [([[Either Binder Expression]], Expression)]
-caseGroups = closedItems TRBrace "expected ',' or '}' after a case" (marked RowNode (scoped group))
+caseGroups = closedItems TComma TRBrace "expected ',' or '}' after a case" (marked RowNode (scoped group))
   where
     group tokens = do
       (alternatives, afterPatterns) <- separatedItems TSemicolon (separatedItems TComma rowItem) tokens
@@ -906,7 +943,7 @@ patternRoles = mapRoles \case
   role -> role
 
 -- a name bound by a value slot stayeth a term where it occurreth in a later
--- type, as `a` in `[@a: α, @b: α, a = b]`. the `local` modifier keepeth an
+-- type, as `a` in `[@a: α; @b: α; a = b]`. the `local` modifier keepeth an
 -- enclosing type position from recolouring it. only the tokens the parser
 -- consumed are scanned, so the names do not leak into later declarations.
 localTerms :: (a -> [String]) -> [Token] -> Result (a, [Token]) -> Result (a, [Token])

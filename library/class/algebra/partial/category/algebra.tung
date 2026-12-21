@@ -9,13 +9,13 @@ bring is.tung
 ## to `μ` that every algebra `b` of `φ` gathereth by exactly one morphism
 ## agreeing with both: `a` and then the morphism is the morphism mapped by
 ## `φ` and then `b`.
-show type initial: [@: ο: *, @➝: [ο, ο, *], @φ: [ο, ο], @category: ➝ category,
-  @functor: ➝ ⇒ ➝ φ, @μ: ο, a: (μ φ) ➝ μ, *] {
-    initial_of: [gather: [@ν: ο, b: (ν φ) ➝ ν, μ ➝ ν],
-      gather_▷: [@ν: ο, b: (ν φ) ➝ ν,
-        (a ▷ (b gather)) = (((b gather) (map @➝ @➝ @φ)) ▷ b)],
-      gather_unique: [@ν: ο, b: (ν φ) ➝ ν, h: μ ➝ ν,
-        agree: (a ▷ h) = ((h (map @➝ @➝ @φ)) ▷ b), h = (b gather)],
+show type initial: [@: ο: *; @➝: [ο; ο; *]; @φ: [ο; ο]; @: ➝ category;
+  @: ➝ ⇒ ➝ φ; @μ: ο; a: (μ φ) ➝ μ; *] {
+    initial_of: [gather: [@ν: ο; b: (ν φ) ➝ ν; μ ➝ ν];
+      gather_▷: [@ν: ο; b: (ν φ) ➝ ν;
+        (a ▷ (b gather)) = (((b gather) (map @➝ @➝ @φ)) ▷ b)];
+      gather_unique: [@ν: ο; b: (ν φ) ➝ ν; h: μ ➝ ν;
+        agree: (a ▷ h) = ((h (map @➝ @➝ @φ)) ▷ b); h = (b gather)];
       a initial @➝]
   }
 
@@ -23,8 +23,8 @@ show type initial: [@: ο: *, @➝: [ο, ο, *], @φ: [ο, ο], @category: ➝ c
 ## gathereth the algebra `a` mapped by `φ`; followed by `a`, it agreeth
 ## with `a` as `identity` doth, so it is `identity`.
 show let lambek
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: (μ φ) ➝ μ,
-    initiality: a initial @➝, (μ φ) ≅ μ @➝]
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: (μ φ) ➝ μ;
+    initiality: a initial @➝; (μ φ) ≅ μ @➝]
   ≔ match initiality {
     gather initial_of gather_▷ gather_unique ^ (
       let h ≔ (a (map @➝ @➝ @φ)) gather
@@ -32,18 +32,18 @@ show let lambek
         ≔ (a gather_unique (h ▷ a) >{transit,
           (a ▷_▷ h a) symmetry,
           (_ ▷ a) leibnitz ((a (map @➝ @➝ @φ)) gather_▷),
-          (_ ▷ a) leibnitz ((h (map_▷ @➝ @➝ @φ) a) symmetry)
+          (_ ▷ a) leibnitz ((h (▷_map @➝ @➝ @φ) a) symmetry)
         }) transit
           ((a gather_unique identity >{transit,
             a ▷_identity,
             (a identity_▷) symmetry,
-            (_ ▷ a) leibnitz ((map_identity @➝ @➝ @φ @_ @μ) symmetry)
+            (_ ▷ a) leibnitz ((identity_map @➝ @➝ @φ @_ @μ) symmetry)
           }) symmetry)
       yield a isomorphism_of h >{transit,
         (a (map @➝ @➝ @φ)) gather_▷,
-        (h (map_▷ @➝ @➝ @φ) a) symmetry,
+        (h (▷_map @➝ @➝ @φ) a) symmetry,
         (_ (map @➝ @➝ @φ)) leibnitz h_a,
-        map_identity @➝ @➝ @φ @_ @μ
+        identity_map @➝ @➝ @φ @_ @μ
       } h_a
     )
   }
@@ -52,11 +52,11 @@ show let lambek
 ## initial algebra in the dual, so every coalgebra is unfolded into `μ` by
 ## exactly one morphism.
 show let initial_co
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: μ ➝ (μ φ), *]
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: μ ➝ (μ φ); *]
   ≔ (a wrap) initial @(➝ dual)
 
 ## a final coalgebra is an isomorphism, by lambek's lemma in the dual.
 show let lambek_co
-  : [@: ➝ category @ο, @φ: [ο, ο], @_: ➝ ⇒ ➝ φ, @μ: ο, a: μ ➝ (μ φ),
-    finality: a initial_co @➝, (μ φ) ≅ μ @➝]
+  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: μ ➝ (μ φ);
+    finality: a initial_co @➝; (μ φ) ≅ μ @➝]
   ≔ ((a wrap) lambek finality) ≅_unwrap

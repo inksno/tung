@@ -36,7 +36,7 @@ test("proof requests distinguish inherited and empty axiom policies", () => {
 });
 test("proof checking reporteth the selected closure and its policy verdict", async () => {
   const model = {
-    text: "type =:[@α:*, x:α, α,*] { reflect:x = @α x }\ntype one:* { only:one }\nlet proved:only = only ≔ reflect\nlet unfinished:one ≔ sorry\naxiom assumed:only = only\nlet dependent:only = only ≔ assumed",
+    text: "type =:[@α:*; x:α; α;*] { reflect:x = @α x }\ntype one:* { only:one }\nlet proved:only = only ≔ reflect\nlet unfinished:one ≔ sorry\naxiom assumed:only = only\nlet dependent:only = only ≔ assumed",
   };
   const proved = await compiler.proof(model, [], "proved", 0, []).result;
   assert.equal(proved.kind, "proof");
@@ -82,7 +82,7 @@ test("proof checking reporteth the selected closure and its policy verdict", asy
   }
 });
 test("a successful check carrieth each sorry goal with its span and context", async () => {
-  const source = "# 𝟙\nlet twice:[x:ℤ, ℤ] ≔ sorry\nlet value:ℤ ≔ +1";
+  const source = "# 𝟙\nlet twice:[x:ℤ; ℤ] ≔ sorry\nlet value:ℤ ≔ +1";
   const output = await compiler.check({ text: source }, []).result;
   const start = source.indexOf("sorry");
   assert.deepEqual(output, {
@@ -135,7 +135,7 @@ test("checker reuseth one versioned session and cancellable requests", async (co
   const checked = bridge.check(model, [], 3);
   const typed = bridge.typeOf(model, [], "value", 3);
   const formatted = bridge.format(
-    "show type box: [a:*, *] { box: a box }\n",
+    "show type box: [a:*; *] { box: a box }\n",
     3,
   );
   assert.equal(checked.process, typed.process);
@@ -145,7 +145,7 @@ test("checker reuseth one versioned session and cancellable requests", async (co
   assert.deepEqual(await typed.result, { kind: "type", type: "ℤ" });
   assert.equal(
     await formatted.result,
-    "show type box: [a: *, *] { box: a box }\n",
+    "show type box: [a: *; *] { box: a box }\n",
   );
   const cancelled = bridge.check(model, [], 4);
   cancelled.cancel();

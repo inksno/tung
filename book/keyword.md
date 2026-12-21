@@ -84,7 +84,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `order_partial`             | `class/order/order_partial.tung`                | a decidable partial order.                                                                   |
 | `order_total`               | `class/order/order_total.tung`                  | a partial order in which every two values compare.                                           |
 | `out`                       | syntax                                          | in `β: * out`, mark a class input that search findeth. elsewhere it is an ordinary name.     |
-| `path`                      | compiler                                        | `α path a b` is the type of paths from `a` to `b` along `α: [𝕀, *]`.                         |
+| `path`                      | compiler                                        | `α path a b` is the type of paths from `a` to `b` along `α: [𝕀; *]`.                         |
 | `pure`                      | `class/functor/applicative.tung`                | a value inside an applicative, with no effect.                                               |
 | `random`                    | `_foreign.tung`                                 | an effect giving a float from `0` up to, but not, `1`.                                       |
 | `read`                      | `_foreign.tung`                                 | read a line of input, or none once input endeth.                                             |
@@ -137,7 +137,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `‥`                         | `type/list.tung`                                | put a value before a list: `a ‥ rest`.                                                       |
 | `ℕ`                         | compiler                                        | a natural number of any size, as `42`.                                                       |
 | `ℤ`                         | compiler                                        | an integer of any size, as `+42` or `-7`.                                                    |
-| `→`                         | `combinator.tung`                               | `α → β` is the function type `[α, β]`.                                                       |
+| `→`                         | `combinator.tung`                               | `α → β` is the function type `[α; β]`.                                                       |
 | `∁`                         | `class/order/complement.tung`                   | the complement of a value.                                                                   |
 | `∋`                         | `class/hath_contain.tung`                       | `c ∋ a` is whether `c` holdeth `a`.                                                          |
 | `∧`                         | `type/and.tung`                                 | the pair type. its values are `a ⸴ b`.                                                       |

@@ -9,27 +9,27 @@ bring is.tung
 ## from `κ` followed by `ρ` to `φ`, through which every natural `d` from `κ`
 ## followed by another functor `γ` to `φ` factoreth by exactly one natural
 ## transformation from `γ` to `ρ`.
-show type kan: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [ο₁, ο₁, *],
-  @: ο₂: *, @➝₂: [ο₂, ο₂, *], @φ: [ο₀, ο₂], @κ: [ο₀, ο₁], @ρ: [ο₁, ο₂],
-  @category₀: ➝₀ category, @category₁: ➝₁ category, @category₂: ➝₂ category,
-  @extended: ➝₀ ⇒ ➝₂ φ, @along: ➝₀ ⇒ ➝₁ κ, @extension: ➝₁ ⇒ ➝₂ ρ,
-  e: [@α: ο₀, ((α κ) ρ) ➝₂ (α φ)], *] {
-    kan_of: [e_⇛: e ⇛ @_ @_ @_ @_ @▷_⇒,
-      factor: [@γ: [ο₁, ο₂], @functor: ➝₁ ⇒ ➝₂ γ,
-        d: [@α: ο₀, ((α κ) γ) ➝₂ (α φ)], d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒,
-        [@δ: ο₁, (δ γ) ➝₂ (δ ρ)]],
-      factor_⇛: [@γ: [ο₁, ο₂], @functor: ➝₁ ⇒ ➝₂ γ,
-        d: [@α: ο₀, ((α κ) γ) ➝₂ (α φ)], d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒,
-        (d (factor @γ) d_⇛) ⇛ @➝₁ @➝₂ @γ @ρ],
-      factor_▷: [@γ: [ο₁, ο₂], @functor: ➝₁ ⇒ ➝₂ γ,
-        d: [@α: ο₀, ((α κ) γ) ➝₂ (α φ)], d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒, @α: ο₀,
-        (((d (factor @γ) d_⇛) @(α κ)) (▷ @➝₂) (e @α)) = (d @α)],
-      factor_unique: [@γ: [ο₁, ο₂], @: ➝₁ ⇒ ➝₂ γ, s: [@δ: ο₁, (δ γ) ➝₂ (δ ρ)],
-        t: [@δ: ο₁, (δ γ) ➝₂ (δ ρ)], s_⇛: s ⇛ @➝₁ @➝₂ @γ @ρ,
-        t_⇛: t ⇛ @➝₁ @➝₂ @γ @ρ,
-        agree: [@α: ο₀,
-          ((s @(α κ)) (▷ @➝₂) (e @α)) = ((t @(α κ)) (▷ @➝₂) (e @α))],
-        s = @[@δ: ο₁, (δ γ) ➝₂ (δ ρ)] t], e kan @➝₀ @➝₁ @➝₂ @φ @κ @ρ]
+show type kan: [@: ο₀: *; @➝₀: [ο₀; ο₀; *]; @: ο₁: *; @➝₁: [ο₁; ο₁; *];
+  @: ο₂: *; @➝₂: [ο₂; ο₂; *]; @φ: [ο₀; ο₂]; @κ: [ο₀; ο₁]; @ρ: [ο₁; ο₂];
+  @category₀: ➝₀ category; @category₁: ➝₁ category; @category₂: ➝₂ category;
+  @extended: ➝₀ ⇒ ➝₂ φ; @along: ➝₀ ⇒ ➝₁ κ; @extension: ➝₁ ⇒ ➝₂ ρ;
+  e: [@α: ο₀; ((α κ) ρ) ➝₂ (α φ)]; *] {
+    kan_of: [e_⇛: e ⇛ @_ @_ @_ @_ @▷_⇒;
+      factor: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
+        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒;
+        [@δ: ο₁; (δ γ) ➝₂ (δ ρ)]];
+      factor_⇛: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
+        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒;
+        (d (factor @γ) d_⇛) ⇛ @➝₁ @➝₂ @γ @ρ];
+      factor_▷: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
+        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒; @α: ο₀;
+        (((d (factor @γ) d_⇛) @(α κ)) (▷ @➝₂) (e @α)) = (d @α)];
+      factor_unique: [@γ: [ο₁; ο₂]; @: ➝₁ ⇒ ➝₂ γ;
+        s, t: [@δ: ο₁; (δ γ) ➝₂ (δ ρ)]; s_⇛: s ⇛ @➝₁ @➝₂ @γ @ρ;
+        t_⇛: t ⇛ @➝₁ @➝₂ @γ @ρ;
+        agree: [@α: ο₀;
+          ((s @(α κ)) (▷ @➝₂) (e @α)) = ((t @(α κ)) (▷ @➝₂) (e @α))];
+        s = @[@δ: ο₁; (δ γ) ➝₂ (δ ρ)] t]; e kan @➝₀ @➝₁ @➝₂ @φ @κ @ρ]
   }
 
 ## a left kan extension of `φ` along `κ`: a functor `ρ` with a natural `u`
@@ -38,7 +38,7 @@ show type kan: [@: ο₀: *, @➝₀: [ο₀, ο₀, *], @: ο₁: *, @➝₁: [
 ## transformation from `ρ` to `γ`. it is a right kan extension in the duals
 ## of the three categories, `u`'s morphisms wrapped.
 show let kan_co
-  : [@: ➝₀ category @ο₀, @: ➝₁ category @ο₁, @: ➝₂ category @ο₂, @φ: [ο₀, ο₂],
-    @κ: [ο₀, ο₁], @ρ: [ο₁, ο₂], @: ➝₀ ⇒ ➝₂ φ, @: ➝₀ ⇒ ➝₁ κ, @: ➝₁ ⇒ ➝₂ ρ,
-    u: [@α: ο₀, (α φ) ➝₂ ((α κ) ρ)], *]
+  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₂ category @ο₂; @φ: [ο₀; ο₂];
+    @κ: [ο₀; ο₁]; @ρ: [ο₁; ο₂]; @: ➝₀ ⇒ ➝₂ φ; @: ➝₀ ⇒ ➝₁ κ; @: ➝₁ ⇒ ➝₂ ρ;
+    u: [@α: ο₀; (α φ) ➝₂ ((α κ) ρ)]; *]
   ≔ {@α ^ (u @α) wrap} kan @(➝₀ dual) @(➝₁ dual) @(➝₂ dual) @φ @κ @ρ

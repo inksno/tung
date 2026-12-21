@@ -5,10 +5,10 @@ bring type/three.tung
 bring type/two.tung
 
 ## a lattice with greatest and least values.
-show class lattice_bounded: [α: *, @: α lattice, @: α semilattice_lower_bounded,
-  @: α semilattice_upper_bounded, *] {}
+show class lattice_bounded: [α: *; @: α lattice; @: α semilattice_lower_bounded;
+  @: α semilattice_upper_bounded; *] {}
 
-bizen: [@: β lattice_bounded, @α: *, [α, β] lattice_bounded] {}
+bizen: [@: β lattice_bounded; @α: *; [α; β] lattice_bounded] {}
 
 bizen: 𝟚 lattice_bounded {}
 

@@ -88,10 +88,12 @@ three syntax facts cause frequent mistakes:
 - in an unmarked sequence the second term is the function: `a f b` is `f a b`,
   so `f {a ^ a}` applieth the lambda to `f`. write `{a ^ a} f`.
 - declarations are `let name ≔ body` or `let name:annotation ≔ body`.
-  arguments are annotation slots: `let f: [a:, b:] ≔ ...`, not `let a f b`.
-- a named slot bindeth its name, so the body after `[l: α list, r]` hath type
+  arguments are annotation slots: `let f: [a, b:] ≔ ...`, not `let a f b`.
+  `;` separateth slots and `,` joineth names that share one type, so
+  `[a: α, b: β]` is an error; write `[a: α; b: β]`.
+- a named slot bindeth its name, so the body after `[l: α list; r]` hath type
   `r`: write `match l { … }`, not a case function `{ … }`, which needeth a
-  bare slot such as `[α list, r]`.
+  bare slot such as `[α list; r]`.
 
 ## change and test boundaries
 

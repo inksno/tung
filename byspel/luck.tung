@@ -12,7 +12,7 @@ let read_user: float effect ≔ read bind {
   none ^ fallback
 }
 
-let outcome: [user: float, hidden: float, string]
+let outcome: [user, hidden: float; string]
   ≔ match user ≤ hidden, hidden ≤ user {
     yea, nay ^ 'lose',
     nay, yea ^ 'win',

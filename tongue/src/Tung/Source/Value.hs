@@ -11,6 +11,7 @@ where
 
 import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, evalStateT, modify', runStateT)
+import Data.Foldable (toList)
 import Data.Functor ((<&>))
 import Data.List (find)
 import Data.Map.Strict qualified as Map
@@ -30,12 +31,11 @@ quoteDisplayWith normaliser depth value =
   -- display never faileth where quotation succeedeth.
   either (const (quoteWith normaliser depth value)) Right (quoteShaped normaliser True (Just progress) refold [] depth value)
   where
-    -- a constructor, literal, record, or variable is progress. a stuck
+    -- a constructor, literal, or variable is progress. a stuck
     -- computation is not, and neither is a type or function, so an alias
     -- such as `α → β` stayeth folded.
     progress _ _ forced = case forced of
       VLiteral {} -> True
-      VRecord {} -> True
       VNeutral neutral -> case neutralSpine neutral of
         (NLocal _, _) -> True
         (NGlobal head _, _)
@@ -108,8 +108,6 @@ foldedCompareWith normaliser alike = go
         (VLambda plicity domain body, VLambda otherPlicity otherDomain otherBody) -> binder depth plicity domain body otherPlicity otherDomain otherBody
         (VNeutral neutral, VNeutral other) -> neutrals depth neutral other
         (VLiteral name literal, VLiteral otherName otherLiteral) -> pure (name == otherName && literal == otherLiteral)
-        (VRecordType fields, VRecordType others) -> records depth fields others
-        (VRecord fields, VRecord others) -> records depth fields others
         (VInterval, VInterval) -> pure True
         (VIntervalValue point, VIntervalValue other) -> pure (point == other)
         (VPath family left right, VPath otherFamily otherLeft otherRight) ->
@@ -118,8 +116,8 @@ foldedCompareWith normaliser alike = go
         (VGlue base cases, VGlue otherBase otherCases) -> go depth base otherBase `andThen` glueCases depth cases otherCases
         (VGlueIn base cases inner, VGlueIn otherBase otherCases otherInner) ->
           go depth base otherBase
-            `andThen` glueCases depth (glueTypeCases cases) (glueTypeCases otherCases)
-            `andThen` allM (\((_, _, _, side), (_, _, _, other)) -> go depth side other) (zip cases otherCases)
+            `andThen` glueCases depth (map fst cases) (map fst otherCases)
+            `andThen` allM (\((_, side), (_, other)) -> go depth side other) (zip cases otherCases)
             `andThen` go depth inner otherInner
         (VGlued {}, _) -> lift (Left "a forced value is still folded")
         (_, VGlued {}) -> lift (Left "a forced value is still folded")
@@ -141,10 +139,9 @@ foldedCompareWith normaliser alike = go
       | otherwise = pure (length levels == length otherLevels && map normaliseLevel levels == map normaliseLevel otherLevels)
     andThen first rest = first >>= \same -> if same then rest else pure False
     glueCases depth cases others =
-      pure (map (\(face, _, _) -> face) cases == map (\(face, _, _) -> face) others)
-        `andThen` allM (\((_, ty, equivalence), (_, otherTy, otherEquivalence)) -> go depth ty otherTy `andThen` go depth equivalence otherEquivalence) (zip cases others)
+      pure (map caseFace cases == map caseFace others)
+        `andThen` allM (\(glued, other) -> allM (uncurry (go depth)) (zip (toList glued) (toList other))) (zip cases others)
     spines depth spine otherSpine = allM (\((plicity, value), (otherPlicity, other)) -> pure (plicity == otherPlicity) `andThen` go depth value other) (zip spine otherSpine)
-    records depth fields others = pure (map fst fields == map fst others) `andThen` allM (uncurry (go depth)) (zip (map snd fields) (map snd others))
     binder depth plicity domain body otherPlicity otherDomain otherBody =
       pure (plicity == otherPlicity) `andThen` go depth domain otherDomain `andThen` intervalBinder depth body otherBody
     intervalBinder depth body otherBody = do
@@ -161,7 +158,6 @@ foldedCompareWith normaliser alike = go
         pure (plicity == otherPlicity) `andThen` neutrals depth function otherFunction `andThen` go depth argument otherArgument
       (NMeta identity arguments, NMeta otherIdentity otherArguments) ->
         pure (identity == otherIdentity && length arguments == length otherArguments) `andThen` allM (uncurry (go depth)) (zip arguments otherArguments)
-      (NProject record name, NProject otherRecord otherName) -> pure (name == otherName) `andThen` neutrals depth record otherRecord
       (NField index value, NField otherIndex other) -> pure (index == otherIndex) `andThen` neutrals depth value other
       -- the endpoints are fixed by the paths' types.
       (NPathApply path point _ _, NPathApply other otherPoint _ _) -> pure (point == otherPoint) `andThen` neutrals depth path other

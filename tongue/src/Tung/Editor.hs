@@ -30,13 +30,13 @@
 --   `fast`, `type`, `class`, `bizen`, or `axiom` with its keyword's `start`,
 --   `end`, `headerEnd` where the body beginneth, `shown`, and its last doc
 --   comment as `doc`; `imports` with `path`, `alias`, and the path's `start`
---   and `end`; and `scopes`, `[start, end, scopeStart, scopeEnd]` for each
+--   and `end`; and `scopes`, `[start; end; scopeStart; scopeEnd]` for each
 --   local binder: a slot is seen by the later slots and the body, a
 --   declaration's header by the whole declaration, a block's let by the rest
 --   of its block, and a row's pattern by its row. offsets are utf-16 and cover
 --   broken regions too.
 -- - `names` returneth `files`, the canonical file of each bring path the
---   document reacheth; `resolved`, `[start, end, module, name, type]` for each
+--   document reacheth; `resolved`, `[start; end; module; name; type]` for each
 --   written name checking resolved to a global, from every declaration that
 --   checketh, even beside an error; and `visible`, `[written, module, name,
 --   constructor]` for each name the module may write at top level, from its

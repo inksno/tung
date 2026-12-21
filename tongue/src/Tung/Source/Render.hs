@@ -2,9 +2,8 @@
 -- universes print as `*` unless a caller numbereth them, and implicit
 -- arguments are omitted, so a printed term may lose information that the
 -- core keepeth.
-module Tung.Core.Render
-  ( renderMismatch,
-    renderTermWith,
+module Tung.Source.Render
+  ( renderTermWith,
     renderTermLevelled,
     renderMismatchWith,
   )
@@ -14,7 +13,7 @@ import Data.List (find, intercalate)
 import Data.Maybe (fromMaybe, isJust)
 import Tung.Core.Literal (renderLiteral)
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..), lastQualifiedSegment)
+import Tung.Identity (SymbolId (..))
 
 -- how globals and universes print.
 data Shown = Shown
@@ -33,9 +32,6 @@ renderTermLevelled display sort = render (Shown display sort)
 
 -- `cannot unify a with b`, for two terms under the same `depth` binders, whose
 -- names are not known here.
-renderMismatch :: Int -> Term -> Term -> String
-renderMismatch = renderMismatchWith (lastQualifiedSegment . symbolName)
-
 renderMismatchWith :: (SymbolId -> String) -> Int -> Term -> Term -> String
 renderMismatchWith display depth left right = "cannot unify " ++ renderTermWith display names left ++ " with " ++ renderTermWith display names right
   where
@@ -62,8 +58,8 @@ render display names = \case
   -- a composition and the glue forms print as their source forms, their
   -- cases as a system.
   Compose _ from to cases base -> unwords (interval (\inner -> system (rendered inner) cases) : "compose" : map argument [from, to, base])
-  Glue base cases -> unwords [system (rendered names) [(equations, equivalence) | (equations, _, equivalence) <- cases], "glue", argument base]
-  GlueIn _ cases value -> unwords [system (rendered names) [(equations, side) | (equations, _, _, side) <- cases], "englue", argument value]
+  Glue base cases -> unwords [system (rendered names) [(equations, equivalence) | GlueCase equations _ equivalence <- cases], "glue", argument base]
+  GlueIn _ cases value -> unwords [system (rendered names) [(caseFace glued, side) | (glued, side) <- cases], "englue", argument value]
   Unglue _ _ value -> argument value ++ " unglue"
   term@Apply {} -> case explicitSpine term of
     (Global symbol _, value : rest)
@@ -91,9 +87,6 @@ atom display names = \case
   Sort level -> shownSort display level
   Meta _ _ -> "?"
   Literal _ value -> renderLiteral value
-  RecordType fields -> "r{" ++ intercalate ", " [name ++ ": " ++ render display names field | (name, field) <- fields] ++ "}"
-  Record fields -> "r{" ++ intercalate ", " [name ++ " ≔ " ++ render display names field | (name, field) <- fields] ++ "}"
-  Project record name -> atom display names record ++ "." ++ name
   Field index value -> atom display names value ++ ".#" ++ show index
   Interval -> "𝕀"
   IntervalZero -> "0"
@@ -120,8 +113,10 @@ explicitSpine term =
   let (function, arguments) = termSpine term
    in (function, [argument | (Explicit, argument) <- arguments])
 
--- `[@α: *, x: α, α]`. a binder that nothing mentioneth printeth only its type.
-bracket :: Shown -> [String] -> [String] -> Term -> String
+-- `[@α: *; x, y: α; α]`. a binder that nothing mentioneth printeth only its
+-- type. adjacent named inputs of one plicity share their written type, as the
+-- tidier writeth them, unless the later type mentioneth an earlier name.
+bracket :: Shown -> [String] -> [Slot] -> Term -> String
 bracket display names items = \case
   Pi plicity domain codomain ->
     let used = mentions 0 codomain
@@ -130,14 +125,29 @@ bracket display names items = \case
         -- an implicit input that nothing mentioneth is `@_`, or `@:` when
         -- no call writeth it, named when a later type mentioneth it.
         item = case plicity of
-          Searched | used -> "@: " ++ name ++ ": " ++ written
-          Searched -> "@: " ++ written
-          Implicit | not used && not (returnsSort domain) -> "@_: " ++ written
-          Implicit -> "@" ++ name ++ ": " ++ written
-          Explicit | used -> name ++ ": " ++ written
-          Explicit -> written
-     in bracket display (name : names) (item : items) codomain
-  result -> "[" ++ intercalate ", " (reverse (render display names result : items)) ++ "]"
+          Searched | used -> Single ("@: " ++ name ++ ": " ++ written)
+          Searched -> Single ("@: " ++ written)
+          Implicit | not used && not (returnsSort domain) -> Single ("@_: " ++ written)
+          Implicit -> Named "@" [name] written
+          Explicit | used -> Named "" [name] written
+          Explicit -> Single written
+        joined = case (item, items) of
+          (Named marker [single] ty, Named marker' others ty' : rest)
+            | marker == marker',
+              ty == ty',
+              not (any (`mentions` domain) [0 .. length others - 1]) ->
+                Named marker (single : others) ty : rest
+          _ -> item : items
+     in bracket display (name : names) joined codomain
+  result -> "[" ++ intercalate "; " (reverse (render display names result : map slot items)) ++ "]"
+  where
+    slot = \case
+      Single text -> text
+      Named marker group ty -> intercalate ", " (map (marker ++) (reverse group)) ++ ": " ++ ty
+
+-- a rendered bracket slot: one written as is, or named inputs sharing a type,
+-- the latest name first.
+data Slot = Single String | Named String [String] String
 
 lambda :: Shown -> [String] -> [String] -> Term -> String
 lambda display names binders = \case

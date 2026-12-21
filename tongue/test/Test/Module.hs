@@ -48,8 +48,8 @@ resolvedNames =
       program <- compileProject (SourceModule "main.tung") source (Map.fromList [("dep.tung", dependency)])
       pure [(slice span, path, name, namesType) | (span, SymbolId (SourceModule path) name, namesType) <- sortOn (\(span, _, _) -> spanStart span) (sourceNames program)]
   where
-    dependency = "show type two: * { yea: two, nay: two } show type pair: * { pair_of: [left: two, right: two, pair] } "
-    source = "bring dep.tung d let flip: [two, two] ≔ {yea ^ nay, nay ^ d~yea} let first: [p: pair, two] ≔ p.left flip "
+    dependency = "show type two: * { yea: two, nay: two } show type pair: * { pair_of: [left: two; right: two; pair] } "
+    source = "bring dep.tung d let flip: [two; two] ≔ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ≔ p.left flip "
     slice (SourceSpan start end) = take (end - start) (drop start source)
 
 replacedFixture :: Library -> Test
@@ -85,17 +85,17 @@ tests =
     rejectContaining "local names still cannot repeat" "top-level name repeateth" $
       compile "let a ≔ * let a ≔ * " [],
     expectEq "one module imported twice keepeth one identity" (Right True) $
-      checked "bring bool.tung bring wrap.tung let a:bool ≔ yes keep " [bool, ("wrap.tung", "bring bool.tung show let keep:[bool, bool] ≔ {x ^ x} ")],
+      checked "bring bool.tung bring wrap.tung let a:bool ≔ yes keep " [bool, ("wrap.tung", "bring bool.tung show let keep:[bool; bool] ≔ {x ^ x} ")],
     expectEq "a forward assumption is scheduled before its users" (Right True) $
-      checked (equalitySource ++ "let proved:[x:T,x = x] ≔ reflect axiom T:*") [],
+      checked (equalitySource ++ "let proved:[x:T;x = x] ≔ reflect axiom T:*") [],
     normalisesTo "later lambda annotations seeth earlier binders" (compile "let shadow ≔ identity let identity ≔ {shadow:*, x:shadow ^ x}" []) "* shadow *" "*",
     normalisesTo "a later local let doth not hide an earlier global use" (compile "let before ≔ (let x ≔ later let later ≔ +0 yield x) let later ≔ +1" []) "before" "+1",
     expectEq "a bizen may precede a helper that useth its class at another type" (Right True) $
-      checked "class keeps: [α: *, *] { let keep: [α, α] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b, b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:] ≔ v } " [],
+      checked "class keeps: [α: *; *] { let keep: [α; α] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:] ≔ v } " [],
     expectEq "an ambiguous name that is no constructor still bindeth a recursive input" (Right True) $
-      checked "bring a.tung bring b.tung type nat:* { z: nat, s: [nat, nat] } let count: [n: nat, same: nat, nat] ≔ match n { z ^ same, m s ^ m count same } " [("a.tung", "show let same ≔ * "), ("b.tung", "show let same ≔ * ")],
+      checked "bring a.tung bring b.tung type nat:* { z: nat, s: [nat; nat] } let count: [n: nat; same: nat; nat] ≔ match n { z ^ same, m s ^ m count same } " [("a.tung", "show let same ≔ * "), ("b.tung", "show let same ≔ * ")],
     rejectContaining "an ambiguous constructor in a pattern is rejected" "ambiguous name 'yes'" $
-      compile "bring bool.tung bring other.tung let pick: [bool, bool] ≔ { yes ^ no, x ^ x } " [bool, other],
+      compile "bring bool.tung bring other.tung let pick: [bool; bool] ≔ { yes ^ no, x ^ x } " [bool, other],
     rejectContaining "a use cycle is rejected" "bring cycle: a.tung -> b.tung -> a.tung" $
       compile "bring a.tung " [("a.tung", "bring b.tung "), ("b.tung", "bring a.tung ")],
     rejectContaining "a missing module is reported" "missing bring" $
@@ -125,19 +125,19 @@ mutualModuleTests =
     accepts "a member use met by its own requirement doth not wait in a cycle" $
       compile
         """
-        class parent:[α:*, *] { let tag:α }
-        class child:[α:*, @:α parent, *] { let other:α }
-        type box:[α:*, *] { wrap:[α, α box] }
-        let helper:[@α:*, @:α child, α box] ≔ (other @α) wrap
-        bizen:[@α:*, @:α child, (α box) parent] { let tag ≔ helper }
-        bizen:[@α:*, @:α child, (α box) child] { let other ≔ (tag @α) wrap }
+        class parent:[α:*; *] { let tag:α }
+        class child:[α:*; @:α parent; *] { let other:α }
+        type box:[α:*; *] { wrap:[α; α box] }
+        let helper:[@α:*; @:α child; α box] ≔ (other @α) wrap
+        bizen:[@α:*; @:α child; (α box) parent] { let tag ≔ helper }
+        bizen:[@α:*; @:α child; (α box) child] { let other ≔ (tag @α) wrap }
         """
         []
   ]
     ++ [ rejectContaining label "declaration cycle" (compile source [])
        | (label, source) <-
-           [ ("a type alias cannot join an inductive cycle", "type a:* { make:[t, a] } let t:* ≔ a"),
-             ("a class cannot join an inductive cycle", "type a:* { make:[a c, a] } class c:[α:*, *] { let witness:a }")
+           [ ("a type alias cannot join an inductive cycle", "type a:* { make:[t; a] } let t:* ≔ a"),
+             ("a class cannot join an inductive cycle", "type a:* { make:[a c; a] } class c:[α:*; *] { let witness:a }")
            ]
        ]
   where
@@ -145,10 +145,10 @@ mutualModuleTests =
     mutual =
       ( "mutual.tung",
         """
-        show type even:* { zero_even:even, from_odd:[odd, even] }
-        type odd:* { from_even:[even, odd] }
+        show type even:* { zero_even:even, from_odd:[odd; even] }
+        type odd:* { from_even:[even; odd] }
         show let sample:even ≔ (zero_even from_even) from_odd
-        show let parent:[even, even] ≔ {
+        show let parent:[even; even] ≔ {
           zero_even ^ zero_even,
           o from_odd ^ match o { e from_even ^ e }
         }
@@ -185,7 +185,7 @@ proofAuditTests =
           show axiom visible:ℕ
           axiom unused:ℕ
           let helper:ℕ ≔ hidden
-          show let exposed:[ℕ,ℕ] ≔ {_ ^ helper}
+          show let exposed:[ℕ;ℕ] ≔ {_ ^ helper}
           """
         ),
         ("forward.tung", "bring base.tung source show source~exposed show source~visible")
@@ -194,12 +194,12 @@ proofAuditTests =
 cachedTests :: [Test]
 cachedTests =
   [ expectEq "conflicting cached dependencies cannot prove an empty type" (Right expected) do
-      cached <- cache "show type tag:* {}" "show type empty:* {} show let explode:[tag,empty] ≔ {}"
+      cached <- cache "show type tag:* {}" "show type empty:* {} show let explode:[tag;empty] ≔ {}"
       case compileProjectDetailed cached RootModule "bring a.tung bring b.tung let impossible:b~empty ≔ a~value b~explode" Map.empty of
         Left failure -> Right failure
         Right _ -> Left "accepted conflicting cached dependencies",
     expectEq "an identical cached diamond keepeth its checked identities" (Right True) do
-      cached <- cache inhabited "show let keep:[tag,tag] ≔ {x ^ x}"
+      cached <- cache inhabited "show let keep:[tag;tag] ≔ {x ^ x}"
       program <- compileProjectWith cached RootModule "bring a.tung bring b.tung let answer ≔ a~value b~keep" Map.empty
       sameNormalIn program "answer" "a~value"
   ]
@@ -240,7 +240,7 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
     module' order index =
       let declarations =
             [ "show type t" ++ show index ++ ": * { c" ++ show index ++ ": t" ++ show index ++ " }",
-              "show class h" ++ show index ++ ": [α: *, *] { let pick" ++ show index ++ ": [α, α] }",
+              "show class h" ++ show index ++ ": [α: *; *] { let pick" ++ show index ++ ": [α; α] }",
               "bizen: t" ++ show index ++ " h" ++ show index ++ " { let pick" ++ show index ++ ": [x:] ≔ x }",
               "show let v" ++ show index ++ ": t" ++ show index ++ " ≔ c" ++ show index ++ " pick" ++ show index,
               "let secret ≔ *"
@@ -257,6 +257,6 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
           value index = space aliased index ++ "~v" ++ show (index :: Int)
           root = intercalate "\n" (importOrder ["bring " ++ path index ++ (if aliased then " " ++ space aliased index else "") | index <- [0 :: Int .. 2]] ++ ["let answer ≔ (" ++ value 0 ++ " both " ++ value 1 ++ ") both " ++ value 2])
           chains = [(space aliased importer ++ "~r" ++ show target, space aliased target ++ "~v" ++ show target) | (importer, target) <- edges]
-      program <- compile (root ++ "\ntype pair: [α: *, β: *, *] { both: [α, β, α pair β] }") modules
+      program <- compile (root ++ "\ntype pair: [α: *; β: *; *] { both: [α; β; α pair β] }") modules
       same <- traverse (uncurry (sameNormalIn program)) chains
       if and same then traverse (typeOfName program) ["answer"] else Left ("a re-export lost its identity in " ++ show edges)

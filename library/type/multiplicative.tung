@@ -1,0 +1,29 @@
+bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_multiply.tung
+bring class/algebra/total/hath_one.tung
+bring class/algebra/total/hath_zero.tung
+bring class/algebra/total/monoid_add.tung
+bring class/algebra/total/monoid_multiply.tung
+bring class/algebra/total/semigroup_add.tung
+bring class/algebra/total/semigroup_multiply.tung
+bring is.tung
+
+## a value whose `·`, `one`, and `/` are `+`, `zero`, and `-` in `α`.
+show type _multiplicative: [α: *; *] { multiplicative: [α; α _multiplicative] }
+
+show let unwrap: [@α: *; a multiplicative: α _multiplicative; α] ≔ a
+
+bizen: [@: α semigroup_+; (α _multiplicative) semigroup_·] {
+  let ·: [a multiplicative, b multiplicative:] ≔ (a + b) multiplicative
+
+  let ·_·: [a multiplicative, b multiplicative, c multiplicative:]
+    ≔ multiplicative leibnitz (a +_+ b c)
+}
+
+bizen: [@: α monoid_+; (α _multiplicative) monoid_·] {
+  let one ≔ zero multiplicative
+
+  let one_·: [a multiplicative:] ≔ multiplicative leibnitz (a zero_+)
+
+  let ·_one: [a multiplicative:] ≔ multiplicative leibnitz (a +_zero)
+}

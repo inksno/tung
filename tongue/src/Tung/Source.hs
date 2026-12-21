@@ -75,6 +75,8 @@ module Tung.Source
     parseProgram,
     sketch,
     parseExpression,
+    universeConflict,
+    universeLeast,
   )
 where
 
@@ -94,6 +96,7 @@ import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
 import Tung.Source.Error qualified as Error
 import Tung.Source.Expression (inferExpression)
+import Tung.Source.Level (universeConflict, universeLeast)
 import Tung.Source.Module qualified as Modules
 import Tung.Source.Parse (SourceSnapshot, parseExpression, parseProgram, parseSource, recoverSnapshot, snapshotImportPaths, snapshotText, sourceSnapshot)
 import Tung.Source.Proof

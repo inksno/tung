@@ -1,6 +1,6 @@
--- | shortening rewriteth tokens before layout: η-expansions, redundant
--- parentheses, and nested products, until none applieth, as one may expose
--- another. each rewrite readeth the lexed pieces, so comments stay put.
+-- | shortening rewriteth tokens before layout: duplicate brings, η-expansions,
+-- redundant parentheses, and nested products, until none applieth, as one may
+-- expose another. each rewrite readeth the lexed pieces, so comments stay put.
 --
 -- - a lambda whose binders are its body's last arguments, in order, is
 --   η-expanded: `{a₀, …, aₙ ^ a₀ f a₁ … aₙ}` becometh `f`, and `{b ^ m tweak
@@ -23,24 +23,66 @@
 --   item. a pair holding `:`, `$`, a keyword, a projection, or a comment is
 --   kept.
 -- - a product whose last item is a product of bare slots is that product's
---   rest: `[a: α, [β, γ]]` becometh `[a: α, β, γ]`, and `[[ℕ, *]]` becometh
---   `[ℕ, *]`. an inner slot that is named or implicit keepeth the brackets: in
+--   rest: `[a: α; [β; γ]]` becometh `[a: α; β; γ]`, and `[[ℕ; *]]` becometh
+--   `[ℕ; *]`. an inner slot that is named or implicit keepeth the brackets: in
 --   a let's annotation it would bind its name in the body, and in a type's
 --   header a named slot may be a parameter where a nested one is an index. a
---   product in any earlier position, as `[[ℤ, ℤ], ℤ]`, is a function input and
+--   product in any earlier position, as `[[ℤ; ℤ]; ℤ]`, is a function input and
 --   is kept, as is one holding a comment.
+-- - adjacent slots that name inputs of one kind and write one type share it:
+--   `[a: α; b: α; α]` becometh `[a, b: α; α]`, `[@α: *; @β: *; …]` becometh
+--   `[@α, @β: *; …]`, `[f:; g:]` becometh `[f, g:]`, and `[a lower:; b
+--   lower:]` becometh `[a lower, b lower:]`. names are plain or `_`, all
+--   marked `@` or none; patterns join only patterns; a `@:` input keepeth its
+--   own slot. the type nameth no name of the slots, as the earlier ones would
+--   then see a different type, and no comment standeth between.
+-- - a repeated `bring` with the same path and alias is dropped when it
+--   carrieth no comment; any copy with a comment stayeth.
 module Tung.Format.Shorten (shorten) where
 
 import Control.Applicative ((<|>))
 import Control.Monad (guard)
 import Data.Bifunctor (bimap)
-import Data.List (nub)
+import Data.List (mapAccumL, nub)
 import Data.Maybe (isJust, listToMaybe, maybeToList)
+import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..), treePieces, treeText)
+import Tung.Source.Parse (sourceTree)
 import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..), pieceToken)
 import Tung.Token qualified as T
 
 shorten :: String -> String
-shorten written = let once = shortenBrackets (shortenParens (shortenEta written)) in if once == written then written else shorten once
+shorten = loop . shortenBrings
+  where
+    loop written = let once = shortenGroups (shortenBrackets (shortenParens (shortenEta written))) in if once == written then written else loop once
+
+-- a repeated `bring` without a comment is dropped; one with a comment is
+-- always kept, and when any copy carrieth a comment only the comment-free
+-- duplicates go. a different alias is a different `bring`.
+shortenBrings :: String -> String
+shortenBrings source = case sourceTree source of
+  TreeNode FileNode children -> concat (snd (mapAccumL step [] children))
+    where
+      commented = [key | child <- children, Just key <- [bringKey child], hasComment child]
+      step seen child
+        | Just key <- bringKey child,
+          not (hasComment child) =
+            if key `elem` commented || key `elem` seen
+              then (seen, if '\n' `elem` treeText child then "\n" else " ")
+              else (key : seen, treeText child)
+        | otherwise = (seen, treeText child)
+  _ -> source
+  where
+    bringKey (TreeNode DeclarationNode children)
+      | pieces@(first : _) <- concatMap treePieces children,
+        T.pieceToken first == Just TImport =
+          Just (map T.pieceText pieces)
+    bringKey _ = Nothing
+    hasComment = \case
+      TreeLeaf Leaf {leafLeading, leafTrailing} -> any isComment (leafLeading ++ leafTrailing)
+      TreeNode _ children -> any hasComment children
+    isComment = \case
+      T.Piece {T.pieceKind = T.Comment _} -> True
+      _ -> False
 
 -- a lambda whose binders are its body's last arguments is η-expanded:
 -- `{a₀, …, aₙ ^ a₀ f a₁ … aₙ}` is `f`, and `{b ^ m tweak b}` is `m tweak`,
@@ -130,20 +172,80 @@ shortenParens = rewritePieces \before -> \case
        in top <$ guard (all (\token -> literalOrName token || opener token) top && length (filter opener tokens) == length (filter closer tokens))
 
 -- a product whose last item is a product of bare slots is that product's
--- rest: `[a: α, [β, γ]]` is `[a: α, β, γ]`, and `[[ℕ, *]]` is `[ℕ, *]`. an
+-- rest: `[a: α; [β; γ]]` is `[a: α; β; γ]`, and `[[ℕ; *]]` is `[ℕ; *]`. an
 -- inner slot that is named or implicit keepeth the brackets, as flattening
 -- would bind its name in a let's body or make a type's index a parameter. a
 -- comment inside keepeth them, and each becometh a space.
 shortenBrackets :: String -> String
 shortenBrackets = rewritePieces \before -> \case
   opening@T.Piece {T.pieceKind = T.Lexeme TLBracket} : rest
-    | listToMaybe before `elem` [Just TLBracket, Just TComma],
+    | listToMaybe before `elem` [Just TLBracket, Just TSemicolon],
       (inside@(_ : _), closer : after) <- matching rest,
       all spaceOrLexeme inside,
       and [depth /= 0 || token `notElem` [TColon, TAt] | (depth, token) <- nested pure (concatMap lexemes inside)],
       listToMaybe (concatMap lexemes after) == Just TRBracket ->
         Just (blanked opening : inside ++ blanked closer : after)
   _ -> Nothing
+
+-- adjacent slots that name inputs of one kind and write one type share it:
+-- `[a: α; b: α; α]` is `[a, b: α; α]`, and `[a lower:; b lower:]` is
+-- `[a lower, b lower:]`. names are plain or `_`, all marked `@` or none;
+-- patterns join only patterns, so a lone name keepeth its own slot; the type
+-- nameth no name of the slots; and no comment standeth between. the later
+-- slot's type is kept, and the earlier's colon becometh the comma.
+shortenGroups :: String -> String
+shortenGroups = rewritePieces \before pieces -> do
+  guard (listToMaybe before `elem` [Just TLBracket, Just TSemicolon])
+  let (slot₀, after₀) = slotRest pieces
+  separator : between <- Just after₀
+  guard (T.pieceToken separator == Just TSemicolon)
+  let (gap, second) = span isSpace between
+      (slot₁, ending) = slotRest second
+  (head₀, names₀, kind₀, colon₀, type₀) <- slotHead slot₀
+  (head₁, names₁, kind₁, colon₁, type₁) <- slotHead slot₁
+  guard (kind₀ == kind₁ && not (null ending))
+  guard (all spaceOrLexeme (type₀ ++ separator : gap ++ type₁))
+  guard (concatMap lexemes type₀ == concatMap lexemes type₁)
+  guard (all ((`notElem` concatMap lexemes type₁) . TIdent) (names₀ ++ names₁))
+  pure (head₀ ++ colon₀ {T.pieceText = ", "} : head₁ ++ colon₁ : type₁ ++ ending)
+  where
+    isSpace = \case
+      T.Piece {T.pieceKind = T.Space} -> True
+      _ -> False
+    -- what a slot writeth before its colon, the names in it, and its kind:
+    -- names marked `@` or not, or patterns.
+    slotHead slot = do
+      (written, colon : ty) <-
+        Just (bimap (map snd) (map snd) (break (\(depth, piece) -> depth == 0 && T.pieceToken piece == Just TColon) (nested lexemes slot)))
+      guard (all spaceOrLexeme written && TColon `notElem` top (concatMap lexemes ty))
+      let tokens = concatMap lexemes written
+      (named, kind) <- case names tokens of
+        Just binders | [mark] <- nub (map snd binders) -> Just (map fst binders, Just mark)
+        _ -> (,Nothing) <$> patterns tokens
+      pure (written, named, kind, colon, ty)
+    -- patterns of two or more tokens each, split at their commas, and the
+    -- identifiers in them.
+    patterns tokens = do
+      let parts = splitTop tokens
+      guard
+        ( all (\part -> length part >= 2 && length (filter opener part) == length (filter closer part)) parts
+            && all (all (`notElem` [TAt, TColon, TSemicolon]) . top) parts
+        )
+      pure [name | TIdent name <- tokens]
+    splitTop tokens = case break (\(depth, token) -> depth == 0 && token == TComma) (nested pure tokens) of
+      (part, []) -> [map snd part]
+      (part, _ : rest) -> map snd part : splitTop (map snd rest)
+    top part = [token | (0, token) <- nested pure part]
+    names = \case
+      TAt : TIdent name : rest -> ((name, True) :) <$> more rest
+      TIdent name : rest -> ((name, False) :) <$> more rest
+      _ -> Nothing
+    more = \case
+      [] -> Just []
+      TComma : rest -> names rest
+      _ -> Nothing
+    -- a slot's type, and the separator or closing bracket with what followeth.
+    slotRest = bimap (map snd) (map snd) . break (\(depth, piece) -> depth == 0 && T.pieceToken piece `elem` [Just TSemicolon, Just TRBracket]) . nested lexemes
 
 -- the first rewrite that applieth to the pieces from some point on, given the
 -- lexemes before that point, nearest first; repeated until none applieth.

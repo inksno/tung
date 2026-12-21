@@ -23,8 +23,6 @@ module Tung.Core.Check
     universeNormalise,
     universeSatisfiable,
     universeEntails,
-    universeConflict,
-    universeLeast,
     Typing,
     Context (..),
     emptyContext,
@@ -59,7 +57,7 @@ import Control.Monad (forM, forM_, unless, when, zipWithM_)
 import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
 import Data.Containers.ListUtils (nubOrd)
-import Data.Foldable (foldlM, traverse_)
+import Data.Foldable (foldlM, toList, traverse_)
 import Data.List (sort)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust)
@@ -68,7 +66,6 @@ import GHC.Generics (Generic)
 import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (literalType)
 import Tung.Core.Normalise qualified as N
-import Tung.Core.Render (renderMismatch)
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
 import Tung.Identity (ModuleId (..), SymbolId (..))
@@ -189,14 +186,6 @@ universeSatisfiable = U.satisfiable
 universeEntails :: [Constraint] -> Constraint -> Bool
 universeEntails = U.entails
 
--- each universe parameter at the least level the constraints allow, for display.
-universeLeast :: Int -> [Constraint] -> [Integer]
-universeLeast = U.leastParameters
-
--- the least of the held constraints that conflict with a new one.
-universeConflict :: [Constraint] -> Constraint -> [Constraint]
-universeConflict held constraint = U.conflict constraint (U.universes held)
-
 failure :: String -> Typing a
 failure = lift . Left
 
@@ -287,6 +276,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     checkDomainWith operations context domain
     domainValue <- evaluateCheck context domain
     bodyType <- inferTermWith operations (bind context domainValue) body
+    notInterval operations bodyType
     codomain <- quoteCheck (length contextTypes + 1) bodyType
     pure (N.VPi plicity domainValue (N.Closure contextValues codomain))
   Apply plicity function argument -> do
@@ -306,25 +296,6 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     valueValue <- evaluateCheck context value
     inferTermWith operations (Context (valueValue : contextValues) (valueType : contextTypes)) body
   Meta identity arguments -> inferMetaCheck context identity arguments
-  RecordType fields -> do
-    unless (canonicalFields fields) (failCheck "record fields must be distinct and sorted")
-    levels <- traverse (checkTypeWith operations context . snd) fields
-    pure (N.VSort (U.normaliseLevel (foldr LMax LZero levels)))
-  Record fields -> do
-    unless (canonicalFields fields) (failCheck "record fields must be distinct and sorted")
-    -- an interval value is no field, so an interval variable never leaveth
-    -- the path that bindeth it.
-    let fieldType term =
-          inferTermWith operations context term >>= \ty ->
-            forceCheck ty >>= \case
-              N.VInterval -> failCheck "an interval value is not a record field"
-              _ -> pure ty
-    N.VRecordType <$> traverse (traverse fieldType) fields
-  Project record name ->
-    inferTermWith operations context record >>= forceCheck >>= \case
-      N.VRecordType fields | Just ty <- lookup name fields -> pure ty
-      N.VRecordType _ -> failCheck ("record hath no field '" ++ name ++ "'")
-      _ -> failCheck "projection from a non-record"
   -- a field's type is the constructor's field type, with the family's
   -- parameters and each earlier field, projected from the same value.
   Field index value ->
@@ -373,6 +344,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   -- body at zero and at one.
   PathLambda body -> do
     bodyType <- inferTermWith operations (bindInterval context) body
+    notInterval operations bodyType
     family <- quoteCheck (length contextTypes + 1) bodyType
     left <- argumentCheck (atPoint context I.Zero) body
     right <- argumentCheck (atPoint context I.One) body
@@ -421,31 +393,22 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     pointWith operations context from
     pointWith operations context to
     checkValueWith operations context base expected
-    faces <- forM cases \(equations, side) -> do
+    faced <- forM cases \(equations, side) -> do
       face <- faceWith operations context equations
       forM_ face \solved -> do
         inner <- restrictWith operations context solved
         evaluateCheck inner ty >>= checkValueWith operations (bindInterval inner) side
-      pure face
-    let sided = [(face, side) | (Just face, (_, side)) <- zip faces cases]
-    forM_ (zip [1 ..] sided) \(position, (face, side)) -> do
-      inner <- restrictWith operations context face
-      start <- pointWith operations inner from >>= \point -> evaluateCheck (atPoint inner point) side
-      baseValue <- evaluateCheck inner base
-      convertCheck inner start baseValue
-      forM_ (drop position sided) \(otherFace, other) ->
-        forM_ (I.meet face otherFace) \both -> do
-          shared <- bindInterval <$> restrictWith operations context both
-          left <- evaluateCheck shared side
-          right <- evaluateCheck shared other
-          convertCheck shared left right
+        start <- pointWith operations inner from >>= \point -> evaluateCheck (atPoint inner point) side
+        evaluateCheck inner base >>= convertCheck inner start
+      pure (face, [side])
+    agreeWith operations context bindInterval faced
     pure expected
   -- a glue type inhabiteth its base's universe. under each case's face its
   -- type is in that universe and its equivalence goeth from its type to the
   -- base, and under two faces at once the cases agree.
   Glue base cases -> do
     level <- checkTypeWith operations context base
-    faced <- forM cases \(equations, ty, equivalence) -> do
+    faced <- forM cases \(GlueCase equations ty equivalence) -> do
       face <- faceWith operations context equations
       forM_ face \solved -> do
         inner <- restrictWith operations context solved
@@ -453,16 +416,16 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
         convertCheck inner (N.VSort tyLevel) (N.VSort level)
         evaluateCheck inner (Apply Explicit (Apply Explicit (Global equivalenceId [level, level]) ty) base) >>= checkValueWith operations inner equivalence
       pure (face, [ty, equivalence])
-    agreeWith operations context faced
+    agreeWith operations context id faced
     pure (N.VSort level)
   -- a glued value hath its glue type: its base value is in the base, and
   -- under each case's face its value is in that case's type and the case's
   -- equivalence taketh it to the base value.
   GlueIn base cases inner -> do
-    let glue = Glue base (glueTypeCases cases)
+    let glue = Glue base (map fst cases)
     inferTermWith operations context glue
     evaluateCheck context base >>= checkValueWith operations context inner
-    faced <- forM cases \(equations, ty, equivalence, side) -> do
+    faced <- forM cases \(GlueCase equations ty equivalence, side) -> do
       face <- faceWith operations context equations
       forM_ face \solved -> do
         restricted <- restrictWith operations context solved
@@ -470,7 +433,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
         image <- evaluateCheck restricted (Apply Explicit (Field 0 equivalence) side)
         evaluateCheck restricted inner >>= convertCheck restricted image
       pure (face, [side])
-    agreeWith operations context faced
+    agreeWith operations context id faced
     evaluateCheck context glue
   Unglue base cases inner -> do
     let glue = Glue base cases
@@ -483,13 +446,13 @@ faceWith :: (Monad m) => Checking m -> Context -> [(Term, Term)] -> m (Maybe I.F
 faceWith operations context equations = I.solve <$> forM equations \(left, right) -> (,) <$> pointWith operations context left <*> pointWith operations context right
 
 -- cases' terms agree under each meet of two of their faces.
-agreeWith :: (Monad m) => Checking m -> Context -> [(Maybe I.Face, [Term])] -> m ()
-agreeWith operations@Checking {..} context faced = do
+agreeWith :: (Monad m) => Checking m -> Context -> (Context -> Context) -> [(Maybe I.Face, [Term])] -> m ()
+agreeWith operations@Checking {..} context scope faced = do
   let present = [(face, terms) | (Just face, terms) <- faced]
   forM_ (zip [1 ..] present) \(position, (face, terms)) ->
     forM_ (drop position present) \(otherFace, others) ->
       forM_ (I.meet face otherFace) \both -> do
-        shared <- restrictWith operations context both
+        shared <- scope <$> restrictWith operations context both
         forM_ (zip terms others) \(term, other) -> do
           left <- evaluateCheck shared term
           right <- evaluateCheck shared other
@@ -516,6 +479,12 @@ checkDomainWith :: (Monad m) => Checking m -> Context -> Term -> m Level
 checkDomainWith operations context = \case
   Interval -> pure LZero
   domain -> checkTypeWith operations context domain
+
+notInterval :: (Monad m) => Checking m -> N.Value -> m ()
+notInterval Checking {..} ty =
+  forceCheck ty >>= \case
+    N.VInterval -> failCheck "the interval is only the input of a function"
+    _ -> pure ()
 
 checkIntervalWith :: (Monad m) => Checking m -> Context -> Term -> m ()
 checkIntervalWith operations@Checking {..} context term =
@@ -674,15 +643,12 @@ convert globals context actual expected = do
     -- only their types can tell.
     compareTerms current a b = do
       unit <- (&&) <$> unitTyped current a <*> unitTyped current b
-      unless unit (failure (renderMismatch (contextDepth current) a b))
+      unless unit (failure "cannot unify normal forms")
     -- structural congruence shared by folded and normal-form comparison.
     -- `spine` compareth elimination heads; `sub` compareth subterms.
     congruent _ _ _ (Sort left) (Sort right) = Just (oblige (LevelEqual left right))
     congruent _ sub current (Pi lp ld lc) (Pi rp rd rc) | lp == rp = Just (sub current ld rd >> under current ld \inner -> sub inner lc rc)
     congruent _ sub current (Lambda lp ld lb) (Lambda rp rd rb) | lp == rp = Just (sub current ld rd >> under current ld \inner -> sub inner lb rb)
-    congruent _ sub current (RecordType left) (RecordType right) | map fst left == map fst right = Just (zipWithM_ (sub current) (map snd left) (map snd right))
-    congruent _ sub current (Record left) (Record right) | map fst left == map fst right = Just (zipWithM_ (sub current) (map snd left) (map snd right))
-    congruent spine _ current (Project left ln) (Project right rn) | ln == rn = Just (spine current left right)
     congruent spine _ current (Field li left) (Field ri right) | li == ri = Just (spine current left right)
     congruent _ sub current (Path lf ll lr) (Path rf rl rr) = Just (sub (bindInterval current) lf rf >> sub current ll rl >> sub current lr rr)
     congruent _ sub current (PathLambda left) (PathLambda right) = Just (sub (bindInterval current) left right)
@@ -702,12 +668,12 @@ convert globals context actual expected = do
             sub current lb rb
     congruent _ sub current (Glue lb lc) (Glue rb rc) | faces lc == faces rc = Just (sub current lb rb >> glueCases sub current lc rc)
     congruent spine sub current (GlueIn lb lc lv) (GlueIn rb rc rv)
-      | Just glue <- congruent spine sub current (Glue lb (glueTypeCases lc)) (Glue rb (glueTypeCases rc)) =
-          Just (glue >> zipWithM_ (\(_, _, _, left) (_, _, _, right) -> sub current left right) lc rc >> sub current lv rv)
+      | Just glue <- congruent spine sub current (Glue lb (map fst lc)) (Glue rb (map fst rc)) =
+          Just (glue >> zipWithM_ (sub current) (map snd lc) (map snd rc) >> sub current lv rv)
     congruent spine sub current (Unglue lb lc lv) (Unglue rb rc rv) | faces lc == faces rc = Just (sub current lb rb >> glueCases sub current lc rc >> spine current lv rv)
     congruent _ _ _ _ _ = Nothing
-    faces cases = [face | (face, _, _) <- cases]
-    glueCases sub current = zipWithM_ \(_, ty, equivalence) (_, otherTy, otherEquivalence) -> sub current ty otherTy >> sub current equivalence otherEquivalence
+    faces = map caseFace
+    glueCases sub current = zipWithM_ \glued other -> zipWithM_ (sub current) (toList glued) (toList other)
     under current domain continue = evaluate globals current domain >>= continue . bind current
     -- inference here only decideth; its constraints and failures are dropped.
     unitTyped current term = do
@@ -720,8 +686,8 @@ convert globals context actual expected = do
       _ -> Nothing
     glueEta current base cases inner other flipped = do
       let oriented left right = if flipped then compareTerms current right left else compareTerms current left right
-      oriented inner (Unglue base (glueTypeCases cases) other)
-      forM_ cases \(equations, _, _, side) -> do
+      oriented inner (Unglue base (map fst cases) other)
+      forM_ cases \(GlueCase equations _ _, side) -> do
         face <- faceWith (kernelChecking globals) current equations
         forM_ face \solved -> do
           restricted <- restrictWith (kernelChecking globals) current solved
@@ -735,11 +701,6 @@ convert globals context actual expected = do
     pathExpansion body path = PathApply (shiftTerm 1 path) (Local 0) (endpoint IntervalZero) (endpoint IntervalOne)
       where
         endpoint point = shiftTerm 1 (substituteTerm point body)
-
-canonicalFields :: [(String, a)] -> Bool
-canonicalFields fields = and (zipWith (<) names (drop 1 names))
-  where
-    names = map fst fields
 
 -- direct hole equations are substituted; max constraints are retained rather
 -- than choosing one of their branches. exported constraints qualify generalised

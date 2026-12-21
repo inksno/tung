@@ -16,18 +16,17 @@ bring type/two.tung
 ## value's product with itself is never below `zero` and is `zero` only for
 ## `zero`. the laws are the real ones; a complex inner product, which
 ## conjugateth when the values swap, needeth a field with conjugation.
-show class hath_inner: [ρ: * out, μ: *, @: ρ field, @: ρ order_total,
-  @: μ group_+, @: ρ module μ, *] {
-    let inner: [μ, μ, ρ]
+show class hath_inner: [ρ: * out; μ: *; @: ρ field; @: ρ order_total;
+  @: μ group_+; @: ρ module μ; *] {
+    let inner: [μ; μ; ρ]
 
-    let inner_commute: [a: μ, b: μ, (a inner b) = (b inner a)]
+    let inner_commute: [a, b: μ; (a inner b) = (b inner a)]
 
-    let +_inner: [a: μ, b: μ, c: μ,
-      ((a + b) inner c) = ((a inner c) + (b inner c))]
+    let +_inner: [a, b, c: μ; ((a + b) inner c) = ((a inner c) + (b inner c))]
 
-    let ∘_inner: [r: ρ, a: μ, b: μ, ((r ∘ a) inner b) = (r · (a inner b))]
+    let ∘_inner: [r: ρ; a, b: μ; ((r ∘ a) inner b) = (r · (a inner b))]
 
-    let inner_nonnegative: [a: μ, (zero ≤ (a inner a)) = yea]
+    let inner_nonnegative: [a: μ; (zero ≤ (a inner a)) = yea]
 
-    let inner_zero: [a: μ, at_zero: (a inner a) = zero, a = zero]
+    let inner_zero: [a: μ; at_zero: (a inner a) = zero; a = zero]
   }

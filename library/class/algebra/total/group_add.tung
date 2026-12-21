@@ -1,16 +1,23 @@
+bring class/algebra/total/group_multiply.tung
 bring class/algebra/total/hath_add.tung
+bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_negate.tung
+bring class/algebra/total/hath_one.tung
+bring class/algebra/total/hath_reciprocate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
+bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_add.tung
+bring class/algebra/total/semigroup_multiply.tung
 bring is.tung
+bring type/multiplicative.tung
 bring type/two.tung
 
 ## an additive group: a monoid whose every value hath a negation on both sides.
-show class group_+: [α: *, @: α monoid_+, @: α hath_-, *] {
-  let +_-: [a: α, (a + (a -)) = zero]
+show class group_+: [α: *; @: α monoid_+; @: α hath_-; *] {
+  let +_-: [a: α; (a + (a -)) = zero]
 
-  let -_+: [a: α, ((a -) + a) = zero]
+  let -_+: [a: α; ((a -) + a) = zero]
 }
 
 bizen: 𝟚 group_+ {
@@ -25,66 +32,72 @@ bizen: 𝟚 group_+ {
   }
 }
 
+bizen: [@: α group_+; (α _multiplicative) group_·] {
+  let /: [a multiplicative:] ≔ (a -) multiplicative
+
+  let ·_/: [a multiplicative:] ≔ multiplicative leibnitz (a +_-)
+
+  let /_·: [a multiplicative:] ≔ multiplicative leibnitz (a -_+)
+}
+
 ## a value that leaveth every value alone is `zero`.
 show let zero_unique
-  : [@: α group_+, e: α, leaving: [a: α, (e + a) = a], e = zero]
-  ≔ ((e +_zero) symmetry) transit (zero leaving)
+  : [@: α group_+; e: α; leaving: [a: α; (e + a) = a]; e = zero]
+  ≔ unwrap leibnitz
+    ((e multiplicative) one_unique {
+      a multiplicative ^ multiplicative leibnitz (a leaving)
+    })
 
 ## a value that undoeth `a` from the left is its negation.
-show let -_unique
-  : [@: α group_+, a: α, b: α, undoing: (b + a) = zero, b = (a -)]
-  ≔ >{transit,
-    (b +_zero) symmetry,
-    (b +) leibnitz ((a +_-) symmetry),
-    (b +_+ a (a -)) symmetry,
-    (_ + (a -)) leibnitz undoing,
-    (a -) zero_+
-  }
+show let -_unique: [@: α group_+; a, b: α; undoing: (b + a) = zero; b = (a -)]
+  ≔ unwrap leibnitz
+    ((a multiplicative) /_unique (b multiplicative)
+      (multiplicative leibnitz undoing))
 
 ## the same sums with one left term have the same right terms.
-show let cancel_+
-  : [@: α group_+, a: α, b: α, c: α, equal: (a + b) = (a + c), b = c]
-  ≔ >{transit,
-    (b zero_+) symmetry,
-    (_ + b) leibnitz ((a -_+) symmetry),
-    (a -) +_+ a b,
-    ((a -) + _) leibnitz equal,
-    ((a -) +_+ a c) symmetry,
-    (_ + c) leibnitz (a -_+),
-    c zero_+
-  }
+show let cancel_+: [@: α group_+; a, b, c: α; equal: (a + b) = (a + c); b = c]
+  ≔ unwrap leibnitz
+    ((a multiplicative) ·_cancel (b multiplicative) (c multiplicative)
+      (multiplicative leibnitz equal))
 
 ## the same sums with one right term have the same left terms.
-show let +_cancel
-  : [@: α group_+, a: α, b: α, c: α, equal: (b + a) = (c + a), b = c]
-  ≔ >{transit,
-    (b +_zero) symmetry,
-    (b +) leibnitz ((a +_-) symmetry),
-    (b +_+ a (a -)) symmetry,
-    (_ + (a -)) leibnitz equal,
-    c +_+ a (a -),
-    (c +) leibnitz (a +_-),
-    c +_zero
-  }
+show let +_cancel: [@: α group_+; a, b, c: α; equal: (b + a) = (c + a); b = c]
+  ≔ unwrap leibnitz
+    ((a multiplicative) cancel_· (b multiplicative) (c multiplicative)
+      (multiplicative leibnitz equal))
 
 ## the negation of a negation is the value.
-show let -_-: [@: α group_+, a: α, ((a -) -) = a]
-  ≔ ((a -) -_unique a (a +_-)) symmetry
+show let -_-: [@: α group_+; a: α; ((a -) -) = a]
+  ≔ unwrap leibnitz ((a multiplicative) /_/)
 
 ## `zero` is its own negation.
-show let zero_-: [@: α group_+, (zero -) = zero]
-  ≔ (zero -_unique zero (zero zero_+)) symmetry
+show let zero_-: [@: α group_+; (zero -) = zero]
+  ≔ unwrap leibnitz (one_/ @(α _multiplicative))
 
 ## the negation of a sum is the sum of the negations, turned around.
-show let -_over_+: [@: α group_+, a: α, b: α, ((a + b) -) = ((b -) + (a -))]
-  ≔ ((a + b) -_unique ((b -) + (a -)) >{transit,
-    (b -) +_+ (a -) (a + b),
-    ((b -) + _) leibnitz (((a -) +_+ a b) symmetry),
-    {c ^ (b -) + (c + b)} leibnitz (a -_+),
-    ((b -) + _) leibnitz (b zero_+),
-    b -_+
-  }) symmetry
+show let -_over_+: [@: α group_+; a, b: α; ((a + b) -) = ((b -) + (a -))]
+  ≔ unwrap leibnitz ((a multiplicative) /_over_· (b multiplicative))
 
 ## a value less itself is `zero`.
-show let -+_cancel: [@: α group_+, a: α, (a -+ a) = zero]
-  ≔ (a -+_+ a) transit (a -_+)
+show let -+_cancel: [@: α group_+; a: α; (a -+ a) = zero]
+  ≔ unwrap leibnitz ((a multiplicative) /·_cancel)
+
+## a difference of `zero` joineth its two values.
+show let -+_zero: [@: α group_+; a, b: α; at_zero: (a -+ b) = zero; a = b]
+  ≔ unwrap leibnitz
+    ((a multiplicative) /·_one (b multiplicative)
+      (multiplicative leibnitz at_zero))
+
+## negating a difference swappeth its sides.
+show let -+_negate: [@: α group_+; a, b: α; ((a -+ b) -) = (b -+ a)]
+  ≔ unwrap leibnitz ((a multiplicative) /·_/ (b multiplicative))
+
+## two consecutive differences add to the outer difference.
+show let -+_transit
+  : [@: α group_+; a, b, c: α; ((a -+ b) + (b -+ c)) = (a -+ c)]
+  ≔ unwrap leibnitz
+    ((a multiplicative) /·_transit (b multiplicative) (c multiplicative))
+
+## subtracting the former summand from a sum leaveth the latter.
+show let -+_+_latter: [@: α group_+; a, b: α; (a -+ (a + b)) = b]
+  ≔ unwrap leibnitz ((a multiplicative) /·_·_latter (b multiplicative))

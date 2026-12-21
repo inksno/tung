@@ -6,36 +6,33 @@ bring type/two.tung
 ## a boolean predicate that holdeth of one side of an equality holdeth of the
 ## other.
 show let yea_transport
-  : [@α: *, @a: α, @b: α, f: [α, 𝟚], equal: a = b, held: (a f) = yea,
-    (b f) = yea]
+  : [@α: *; @a, @b: α; f: [α; 𝟚]; equal: a = b; held: (a f) = yea; (b f) = yea]
   ≔ ((f leibnitz equal) symmetry) transit held
 
 ## both kilters hold when `c if t nay` holdeth: the first,
-show let yea_if_former: [c: 𝟚, t: 𝟚, held: (c if t nay) = yea, c = yea]
-  ≔ match c {
-    yea ^ reflect,
-    nay ^ match held {}
-  }
+show let yea_if_former: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ≔ match c {
+  yea ^ reflect,
+  nay ^ match held {}
+}
 
 ## and the other.
-show let yea_if_latter: [c: 𝟚, t: 𝟚, held: (c if t nay) = yea, t = yea]
-  ≔ match c {
-    yea ^ held,
-    nay ^ match held {}
-  }
+show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ≔ match c {
+  yea ^ held,
+  nay ^ match held {}
+}
 
 ## boolean equality that agreeth with `=`, as lean's `LawfulBEq`: `≍`
 ## yieldeth `yea` exactly for identical values. a structural `≍`, as of lists
 ## or pairs, is proved from its components' `≍_to_=` and requireth that
 ## alone, so its parent `≍` is the one the structural `≍` useth.
-show class ≍_to_=: [α: *, @: α hath_≍, *] {
-  let ≍_=: [a: α, b: α, equal: (a ≍ b) = yea, a = b]
+show class ≍_to_=: [α: *; @: α hath_≍; *] {
+  let ≍_=: [a, b: α; equal: (a ≍ b) = yea; a = b]
 
-  let ≍_reflect: [a: α, (a ≍ a) = yea]
+  let ≍_reflect: [a: α; (a ≍ a) = yea]
 }
 
 bizen: 𝟚 ≍_to_= {
-  let ≍_=: [a:, b:, equal:] ≔ match a, b {
+  let ≍_=: [a, b, equal:] ≔ match a, b {
     yea, yea ^ reflect,
     nay, nay ^ reflect,
     yea, nay ^ match equal {},
@@ -49,7 +46,7 @@ bizen: 𝟚 ≍_to_= {
 }
 
 bizen: 𝟛 ≍_to_= {
-  let ≍_=: [a:, b:, equal:] ≔ match a, b {
+  let ≍_=: [a, b, equal:] ≔ match a, b {
     fore, fore ^ reflect,
     mid,  mid  ^ reflect,
     aft,  aft  ^ reflect,

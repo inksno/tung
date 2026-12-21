@@ -20,7 +20,7 @@ tests source =
         ++ "let types:* list ≔ "
         ++ types
         ++ "\n"
-        ++ "let constructors:[*, *] list ≔ "
+        ++ "let constructors:[*; *] list ≔ "
         ++ constructors
         ++ "\n",
     same "supplied and inferred implicit list elements agree" "" values "zero ‥ @nat ((zero next) ‥ @nat (∅ @nat))",
@@ -31,7 +31,7 @@ tests source =
         ("(>{‥, nat, ∅}) · (>{‥, bool, ∅})", types)
       ],
     same "map computeth from the ordinary list eliminator" "" (values ++ " map next") ">{‥, zero next, (zero next) next, ∅}",
-    same "map can turn type constructors into types" "" (constructors ++ " map {F:[*, *] ^ nat F}") ">{‥, nat list, nat, ∅}",
+    same "map can turn type constructors into types" "" (constructors ++ " map {F:[*; *] ^ nat F}") ">{‥, nat list, nat, ∅}",
     same "fold replaceth constructors by its supplied methods" "" (values ++ " gather zero {_, rest ^ rest next}") "(zero next) next",
     expectEq "open append retaineth an induction neutral and a checked type" (Right True) $ do
       program <- extended openAppend
@@ -60,17 +60,17 @@ tests source =
 naturalSource, openAppend, indexed, values, types, constructors :: String
 naturalSource =
   """
-  type nat:* { zero: nat, next:[nat, nat] }
+  type nat:* { zero: nat, next:[nat; nat] }
   type bool:* { no: bool, yes: bool }
 
   """
-openAppend = "let append_empty:[xs:nat list, nat list] ≔ xs · (∅ @nat) "
+openAppend = "let append_empty:[xs:nat list; nat list] ≔ xs · (∅ @nat) "
 indexed =
   """
   let row:* list ≔ >{‥, nat, bool, ∅}
-  type tag:[* list, *] { witness:row tag }
+  type tag:[* list; *] { witness:row tag }
 
   """
 values = ">{‥, zero, zero next, ∅}"
 types = ">{‥, nat, bool, ∅}"
-constructors = ">{‥, list, {α:* ^ α}, ∅ @([*, *])}"
+constructors = ">{‥, list, {α:* ^ α}, ∅ @([*; *])}"

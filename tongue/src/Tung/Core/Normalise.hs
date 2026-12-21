@@ -56,8 +56,6 @@ data Value
   | VLambda Plicity Value Closure
   | VNeutral Neutral
   | VLiteral SymbolId HostLiteral
-  | VRecordType [(String, Value)]
-  | VRecord [(String, Value)]
   | -- a transparent global applied to its spine, with its unfolding computed
     -- only when forced. evaluation keepeth definitions folded in nested
     -- positions; every public evaluation result is forced at its head.
@@ -75,11 +73,11 @@ data Value
   | VPath Closure Value Value
   | VPathLambda Closure
   | -- a glue type whose cases' faces are neither true nor impossible: its
-    -- base, then each case's face, type, and equivalence to the base.
-    VGlue Value [(I.Face, Value, Value)]
+    -- base, then its cases.
+    VGlue Value [GlueCase I.Face Value]
   | -- a value of a glue type: the type's base and cases, each with its
     -- value on its face, then the base value.
-    VGlueIn Value [(I.Face, Value, Value, Value)] Value
+    VGlueIn Value [(GlueCase I.Face Value, Value)] Value
   deriving stock (Show)
 
 -- a closure is a body over an environment, or a line that coercion's and
@@ -99,7 +97,6 @@ data Neutral
   | NGlobal SymbolId [Level]
   | NApply Plicity Neutral Value
   | NMeta Int [Value]
-  | NProject Neutral String
   | NField Int Neutral
   | -- a stuck path at an interval value that is neither endpoint, with its
     -- type's endpoints.
@@ -114,7 +111,7 @@ data Neutral
     NCompose Value I.Point I.Point [(I.Face, Closure)] Value
   | -- a stuck value of a glue type taken to its base, with the type's base
     -- and cases.
-    NUnglue Value [(I.Face, Value, Value)] Neutral
+    NUnglue Value [GlueCase I.Face Value] Neutral
   deriving stock (Show)
 
 -- closures contain syntax and values, never a snapshot of the solution store.
@@ -210,9 +207,6 @@ evaluateGlued normaliser environment = \case
         function <- evaluateGlued normaliser [] solution
         applyGluedSpine normaliser function [(Explicit, argument) | argument <- argumentValues]
   Literal name value -> Right (VLiteral name value)
-  RecordType fields -> VRecordType <$> traverse (traverse (evaluateGlued normaliser environment)) fields
-  Record fields -> VRecord <$> traverse (traverse (evaluateGlued normaliser environment)) fields
-  Project record name -> evaluateGlued normaliser environment record >>= project normaliser name
   Field index value ->
     evaluateGlued normaliser environment value >>= \case
       record@VGlued {} -> Right (VGluedField index record (field normaliser index record))
@@ -240,7 +234,7 @@ evaluateGlued normaliser environment = \case
   Glue base cases -> glueType <$> value base <*> glueCases cases
   GlueIn base cases inner -> do
     baseValue <- value base
-    caseValues <- catMaybes <$> traverse (\(face, ty, equivalence, side) -> faceOf face >>= traverse \solved -> (solved,,,) <$> value ty <*> value equivalence <*> value side) cases
+    caseValues <- catMaybes <$> traverse (\(glued, side) -> glueCase glued >>= traverse \kept -> (kept,) <$> value side) cases
     glueValue baseValue caseValues <$> value inner
   Unglue base cases inner -> do
     baseValue <- value base
@@ -258,7 +252,8 @@ evaluateGlued normaliser environment = \case
     value = evaluateGlued normaliser environment
     interval term = evaluateGlued normaliser environment term >>= pointOf
     faceOf face = I.solve <$> traverse (\(left, right) -> (,) <$> interval left <*> interval right) face
-    glueCases cases = catMaybes <$> traverse (\(face, ty, equivalence) -> faceOf face >>= traverse \solved -> (solved,,) <$> value ty <*> value equivalence) cases
+    glueCase glued = faceOf (caseFace glued) >>= traverse \solved -> traverseGlueCase (const (Right solved)) value glued
+    glueCases cases = catMaybes <$> traverse glueCase cases
     -- global bodies are closed; the caller's local environment is irrelevant.
     transparent name levels term =
       let normalLevels = map normaliseLevel levels
@@ -387,12 +382,6 @@ coerceWith normaliser family from to value
                 carried step point >>= instantiateWith step resultLine
           start <- carried current (intervalValue from)
           applyValueWith current plicity value start >>= coerceWith current (native result) from to
-      VRecordType fields ->
-        VRecord
-          <$> sequence
-            [ (name,) <$> (project normaliser name value >>= coerceWith normaliser (native (`fieldAt` name)) from to)
-            | (name, _) <- fields
-            ]
       VPath {} ->
         pure . VPathLambda $ native \current point -> do
           target <- pointOf point
@@ -458,7 +447,7 @@ coerceWith normaliser family from to value
                   VNeutral (NCarry inner start end carried) -> do
                     let square step x point = do
                           ends <- pointOf x
-                          base <- instantiateWith step inner x >>= maybe (Left "a carried line changed its type former") (\(_, _, _, indices) -> Right indices) . familyApplied step
+                          base <- carriedIndices step inner x
                           joined step point [(face, indicesAt) | Just face <- [I.solve [(ends, end)]]] base
                         startLine = native \step point -> parametersAt step point >>= \at -> familyType name levels at <$> square step (intervalValue start) point
                     moved <- coerceWith normaliser startLine from to carried
@@ -501,7 +490,7 @@ coerceWith normaliser family from to value
                                 -- are those of the family its paths lie in.
                                 own step point = do
                                   (_, ty) <- builtAt step point
-                                  inner <- foldM (\layer point' -> forceWith step layer >>= \case VPath line _ _ -> instantiateWith step line (intervalValue point'); _ -> Left "a path constructor applied beyond its paths") ty points
+                                  inner <- pathTypeAt step ty points
                                   forceWith step inner >>= maybe (Left "a path constructor's paths lie outside its family") (\(_, _, _, indices) -> Right indices) . familyApplied step
                                 square step y x = do
                                   start <- pointOf y
@@ -518,7 +507,7 @@ coerceWith normaliser family from to value
                                 boundaryAt position end = native \step point -> do
                                   target <- pointOf point
                                   (_, ty) <- builtAt step point
-                                  layer <- foldM (\inner point' -> forceWith step inner >>= \case VPath line _ _ -> instantiateWith step line (intervalValue point'); _ -> Left "a path constructor applied beyond its paths") ty (take position points)
+                                  layer <- pathTypeAt step ty (take position points)
                                   forceWith step layer >>= \case
                                     VPath line left right -> do
                                       endType <- instantiateWith step line (intervalValue end)
@@ -541,10 +530,6 @@ coerceWith normaliser family from to value
         _ -> Left "a coerced product changed its type former"
     domainAt step point = (\(_, domain, _) -> domain) <$> product step point
     codomain step point = (\(_, _, result) -> result) <$> product step point
-    fieldAt step name point =
-      instantiateWith step family point >>= \case
-        VRecordType fields | Just ty <- lookup name fields -> Right ty
-        _ -> Left "a coerced record changed its fields"
     -- a family without parameters or indices, or a host value type.
     closedType Definition {definitionType = Sort _, definitionBody} = case definitionBody of
       TypeConstructor InductiveInfo {inductiveParameterCount = 0, inductiveIndexPlicities = []} -> True
@@ -560,7 +545,7 @@ endCases point zeroSide oneSide = [(face, side) | (end, side) <- [(I.Zero, zeroS
 -- type theory. from a point to itself it is the base, and where a case's
 -- face holdeth it is that side at the second point. otherwise the type's
 -- former chooseth the rule: a product composeth its result at each input; a
--- path type composeth at each point, its ends as two more cases; a record
+-- path type composeth at each point, its ends as two more cases; an η-family
 -- composeth each field; a universe giveth a glue type. any other type is
 -- stuck, as a family is until its constructors push.
 composeWith :: Normaliser -> Value -> I.Point -> I.Point -> [(I.Face, Closure)] -> Value -> Either String Value
@@ -581,12 +566,6 @@ composeWith normaliser ty from to written base
             applied <- pathApplyWith current base target left right
             let ends = endCases target (constant left) (constant right)
             composeWith current result from to (sides (\step value -> pathApplyWith step value target left right) ++ ends) applied
-        VRecordType fields ->
-          VRecord
-            <$> sequence
-              [ (name,) <$> (project normaliser name base >>= composeWith normaliser field from to (sides (`project` name)))
-              | (name, field) <- fields
-              ]
         VGlue glueBase glueCases -> composeGlue normaliser glueBase glueCases from to cases base
         VSort level -> composeUniverse normaliser level from to cases base
         -- a family with η composeth each field, the base's and the sides'
@@ -650,6 +629,18 @@ formalCoerce line from to value
   | from == to = value
   | otherwise = VNeutral (NCarry line from to value)
 
+-- the indices of an indexed family line at a point.
+carriedIndices :: Normaliser -> Closure -> Value -> Either String [(Plicity, Value)]
+carriedIndices step line point =
+  instantiateWith step line point >>= maybe (Left "a carried line changed its type former") (\(_, _, _, indices) -> Right indices) . familyApplied step
+
+-- the codomain of nested path types instantiated at each point in turn.
+pathTypeAt :: Normaliser -> Value -> [I.Point] -> Either String Value
+pathTypeAt step = foldM \layer point ->
+  forceWith step layer >>= \case
+    VPath line _ _ -> instantiateWith step line (intervalValue point)
+    _ -> Left "a path constructor applied beyond its paths"
+
 -- a family's index types, each scoped over the parameters and the earlier
 -- indices.
 indexTypes :: Normaliser -> SymbolId -> Either String [Term]
@@ -677,13 +668,19 @@ constructorResult normaliser constructor levels parameters fields = case Map.loo
 -- a value of a path type applied at each point in turn, each application
 -- reading its ends from the type, with the type that remaineth.
 applyPoints :: Normaliser -> Value -> Value -> [I.Point] -> Either String (Value, Value)
-applyPoints _ value ty [] = Right (value, ty)
-applyPoints normaliser value ty (point : rest) =
+applyPoints normaliser = applyPointsWith normaliser \_ left right -> Right (left, right)
+
+-- 'applyPoints' with each application's ends made from the type's line and
+-- ends.
+applyPointsWith :: Normaliser -> (Closure -> Value -> Value -> Either String (Value, Value)) -> Value -> Value -> [I.Point] -> Either String (Value, Value)
+applyPointsWith _ _ value ty [] = Right (value, ty)
+applyPointsWith normaliser ends value ty (point : rest) =
   forceWith normaliser ty >>= \case
     VPath line left right -> do
-      applied <- pathApplyWith normaliser value point left right
+      (start, end) <- ends line left right
+      applied <- pathApplyWith normaliser value point start end
       next <- instantiateWith normaliser line (intervalValue point)
-      applyPoints normaliser applied next rest
+      applyPointsWith normaliser ends applied next rest
     _ -> Left "a path constructor applied beyond its paths"
 
 -- a neutral's path applications from the innermost, and what they apply.
@@ -766,29 +763,38 @@ rebuild normaliser constructor levels parameters fields values =
   reduceNeutral normaliser (applyNeutral (NGlobal constructor levels) ([(Implicit, parameter) | (_, parameter) <- parameters] ++ zip (map fst fields) values))
 
 -- a glue type, which is its case's type where that case's face holdeth.
-glueType :: Value -> [(I.Face, Value, Value)] -> Value
-glueType base cases = case [ty | (face, ty, _) <- cases, I.isTrue face] of
+glueType :: Value -> [GlueCase I.Face Value] -> Value
+glueType base cases = case [ty | GlueCase face ty _ <- cases, I.isTrue face] of
   ty : _ -> ty
   [] -> VGlue base cases
 
 -- a value of a glue type, which is its case's value where that case's face
 -- holdeth.
-glueValue :: Value -> [(I.Face, Value, Value, Value)] -> Value -> Value
-glueValue base cases inner = case [side | (face, _, _, side) <- cases, I.isTrue face] of
+glueValue :: Value -> [(GlueCase I.Face Value, Value)] -> Value -> Value
+glueValue base cases inner = case [side | (glued, side) <- cases, I.isTrue (caseFace glued)] of
   side : _ -> side
   [] -> VGlueIn base cases inner
 
 -- a value of a glue type taken to the base: by a case's equivalence where
 -- that case's face holdeth, to the base value of a glued value, and stuck
 -- on a neutral.
-unglueWith :: Normaliser -> Value -> [(I.Face, Value, Value)] -> Value -> Either String Value
-unglueWith normaliser base cases value = case [equivalence | (face, _, equivalence) <- cases, I.isTrue face] of
-  equivalence : _ -> field normaliser 0 equivalence >>= \function -> applyValueWith normaliser Explicit function value
+unglueWith :: Normaliser -> Value -> [GlueCase I.Face Value] -> Value -> Either String Value
+unglueWith normaliser base cases value = case [equivalence | GlueCase face _ equivalence <- cases, I.isTrue face] of
+  equivalence : _ -> applyEquivalence normaliser equivalence value
   [] ->
     forceWith normaliser value >>= \case
       VGlueIn _ _ inner -> Right inner
       VNeutral neutral -> Right (VNeutral (NUnglue base cases neutral))
       _ -> Left "unglue of a value that is not glued"
+
+applyEquivalence :: Normaliser -> Value -> Value -> Either String Value
+applyEquivalence normaliser equivalence value = field normaliser 0 equivalence >>= \function -> applyValueWith normaliser Explicit function value
+
+-- glue cases restricted by a substitution, without those whose faces it
+-- maketh impossible.
+substituteGlueCases :: Normaliser -> I.Substitution -> [GlueCase I.Face Value] -> Either String [GlueCase I.Face Value]
+substituteGlueCases normaliser replaced cases =
+  sequence [traverse (substituteValue normaliser replaced) glued {caseFace = solved} | glued <- cases, Just solved <- [I.substitute replaced (caseFace glued)]]
 
 -- a value with interval variables replaced by points, computed again where a
 -- replaced variable unblocketh it. this restricteth a value to a face. a
@@ -803,18 +809,16 @@ substituteValue normaliser replaced
       VPi plicity domain codomain -> VPi plicity <$> go domain <*> closure codomain
       VLambda plicity domain body -> VLambda plicity <$> go domain <*> closure body
       VNeutral value -> neutral value
-      VRecordType fields -> VRecordType <$> traverse (traverse go) fields
-      VRecord fields -> VRecord <$> traverse (traverse go) fields
       VGlued name levels spine unfolded -> (\arguments -> VGlued name levels arguments (unfolded >>= go)) <$> traverse (traverse go) spine
       VGluedField index record unfolded -> (\inner -> VGluedField index inner (unfolded >>= go)) <$> go record
       VPath family left right -> VPath <$> closure family <*> go left <*> go right
       VPathLambda body -> VPathLambda <$> closure body
       VGlue base cases -> glueType <$> go base <*> glueCases cases
       VGlueIn base cases inner -> do
-        caseValues <- sequence [(,,,) solved <$> go ty <*> go equivalence <*> go side | (face, ty, equivalence, side) <- cases, Just solved <- [I.substitute replaced face]]
+        caseValues <- sequence [(,) <$> traverse go glued {caseFace = solved} <*> go side | (glued, side) <- cases, Just solved <- [I.substitute replaced (caseFace glued)]]
         glueValue <$> go base <*> pure caseValues <*> go inner
       value -> Right value
-    glueCases cases = sequence [(,,) solved <$> go ty <*> go equivalence | (face, ty, equivalence) <- cases, Just solved <- [I.substitute replaced face]]
+    glueCases = substituteGlueCases normaliser replaced
     closure = substituteClosure normaliser replaced
     point = I.point replaced
     neutral = \case
@@ -824,7 +828,6 @@ substituteValue normaliser replaced
         functionValue <- neutral function
         go argument >>= applyValueWith normaliser plicity functionValue
       NMeta identity arguments -> VNeutral . NMeta identity <$> traverse go arguments
-      NProject record name -> neutral record >>= project normaliser name
       NField index value -> neutral value >>= field normaliser index
       NPathApply path at left right -> do
         pathValue <- neutral path
@@ -849,8 +852,8 @@ substituteValue normaliser replaced
 -- itself it is the base.
 composeUniverse :: Normaliser -> Level -> I.Point -> I.Point -> [(I.Face, Closure)] -> Value -> Either String Value
 composeUniverse normaliser level from to cases base = do
-  same <- sequence [(face,base,) <$> coerced (constantLine base) | Just face <- [I.solve [(from, to)]]]
-  sides <- forM cases \(face, side) -> (face,,) <$> instantiateWith normaliser side (intervalValue to) <*> coerced side
+  same <- sequence [GlueCase face base <$> coerced (constantLine base) | Just face <- [I.solve [(from, to)]]]
+  sides <- forM cases \(face, side) -> GlueCase face <$> instantiateWith normaliser side (intervalValue to) <*> coerced side
   Right (glueType base (same ++ sides))
   where
     coerced line = coerceEquivalence normaliser level (VLambda Explicit VInterval line) to from
@@ -895,16 +898,15 @@ coerceGlue outer family from to value =
     VGlue baseLine caseLines -> do
       let at step target = substituteValue step (Map.singleton probe target)
           line lineValue = native \step point -> pointOf point >>= \target -> at step target lineValue
-          casesAt target = sequence [(,,) solved <$> at normaliser target ty <*> at normaliser target equivalence | (face, ty, equivalence) <- caseLines, Just solved <- [I.substitute (Map.singleton probe target) face]]
-          constant = [entry | entry@(face, _, _) <- caseLines, not (I.mentions probe face)]
+          casesAt target = substituteGlueCases normaliser (Map.singleton probe target) caseLines
+          constant = [glued | glued <- caseLines, not (I.mentions probe (caseFace glued))]
           -- the value restricted to a constant case's face, coerced along its type.
-          carried step (face, ty, _) target = substituteValue step (I.substitution face) value >>= coerceWith step (line ty) from target
-          image step equivalence point = field step 0 equivalence >>= \function -> applyValueWith step Explicit function point
-          constantSide entry@(face, _, equivalence) =
+          carried step (GlueCase face ty _) target = substituteValue step (I.substitution face) value >>= coerceWith step (line ty) from target
+          constantSide entry@(GlueCase face _ equivalence) =
             (face,) $ native \step point -> do
               target <- pointOf point
               moved <- carried step entry target
-              at step target equivalence >>= \equivalenceAt -> image step equivalenceAt moved
+              at step target equivalence >>= \equivalenceAt -> applyEquivalence step equivalenceAt moved
       baseFrom <- at normaliser from baseLine
       start <- casesAt from >>= \casesFrom -> unglueWith normaliser baseFrom casesFrom value
       composed <- composeAlong normaliser (line baseLine) from to (map constantSide constant) start
@@ -912,8 +914,8 @@ coerceGlue outer family from to value =
       casesTo <- casesAt to
       -- where the coerced value is already known: a constant face, or the
       -- points equal.
-      let known = [(face, Just entry) | entry@(face, _, _) <- constant] ++ [(face, Nothing) | Just face <- [I.solve [(from, to)]]]
-      fibres <- forM casesTo \(face, ty, equivalence) -> do
+      let known = [(caseFace glued, Just glued) | glued <- constant] ++ [(face, Nothing) | Just face <- [I.solve [(from, to)]]]
+      fibres <- forM casesTo \glued@(GlueCase face ty equivalence) -> do
         let restricted = substituteValue normaliser (I.substitution face)
         over <- restricted composed
         partials <- sequence do
@@ -927,11 +929,11 @@ coerceGlue outer family from to value =
         equivalenceThere <- restricted equivalence
         baseThere <- restricted baseTo
         (point, path) <- extendFibre normaliser baseThere tyThere equivalenceThere over partials
-        end <- image normaliser equivalenceThere point
-        Right (face, ty, equivalence, point, path, over, end)
-      let pathSide (face, _, _, _, path, over, end) = (face, native \step point -> pointOf point >>= \target -> pathApplyWith step path target over end)
+        end <- applyEquivalence normaliser equivalenceThere point
+        Right ((glued, point), path, over, end)
+      let pathSide ((glued, _), path, over, end) = (caseFace glued, native \step point -> pointOf point >>= \target -> pathApplyWith step path target over end)
           still = [(face, constantLine composed) | (face, _) <- known]
-      glueValue baseTo [(face, ty, equivalence, point) | (face, ty, equivalence, point, _, _, _) <- fibres]
+      glueValue baseTo [fibre | (fibre, _, _, _) <- fibres]
         <$> composeWith normaliser baseTo I.Zero I.One (map pathSide fibres ++ still) composed
     _ -> Left "a coerced glue type changed its type former"
   where
@@ -970,9 +972,9 @@ extendFibre normaliser base ty equivalence over partials = do
 -- is composed in its type under its face, and the base value is composed
 -- with the sides taken to the base and each case's composition taken there
 -- by its equivalence as further sides.
-composeGlue :: Normaliser -> Value -> [(I.Face, Value, Value)] -> I.Point -> I.Point -> [(I.Face, Closure)] -> Value -> Either String Value
+composeGlue :: Normaliser -> Value -> [GlueCase I.Face Value] -> I.Point -> I.Point -> [(I.Face, Closure)] -> Value -> Either String Value
 composeGlue normaliser glueBase glueCases from to cases base = do
-  let filled (face, ty, _) step target = do
+  let filled (GlueCase face ty _) step target = do
         let restricted = substituteValue step (I.substitution face)
         tyThere <- restricted ty
         baseThere <- restricted base
@@ -982,22 +984,21 @@ composeGlue normaliser glueBase glueCases from to cases base = do
       -- a side is a value of the glue type on its face, so it is unglued
       -- there.
       ungluedOn face step value = do
-        let restricted = substituteValue step (I.substitution face)
-        baseThere <- restricted glueBase
-        casesThere <- sequence [(,,) solved <$> restricted ty <*> restricted equivalence | (caseFace, ty, equivalence) <- glueCases, Just solved <- [I.substitute (I.substitution face) caseFace]]
+        baseThere <- substituteValue step (I.substitution face) glueBase
+        casesThere <- substituteGlueCases step (I.substitution face) glueCases
         unglueWith step baseThere casesThere value
       sides =
         [(face, native \step point -> instantiateWith step side point >>= ungluedOn face step) | (face, side) <- cases]
           ++ [ (face,) $ native \step point -> do
                  moved <- pointOf point >>= filled entry step
                  equivalenceThere <- substituteValue step (I.substitution face) equivalence
-                 field step 0 equivalenceThere >>= \function -> applyValueWith step Explicit function moved
-             | entry@(face, _, equivalence) <- glueCases
+                 applyEquivalence step equivalenceThere moved
+             | entry@(GlueCase face _ equivalence) <- glueCases
              ]
   start <- unglued normaliser base
   composed <- composeWith normaliser glueBase from to sides start
   points <- traverse (\entry -> filled entry normaliser to) glueCases
-  Right (glueValue glueBase [(face, ty, equivalence, point) | ((face, ty, equivalence), point) <- zip glueCases points] composed)
+  Right (glueValue glueBase (zip glueCases points) composed)
 
 -- heterogeneous composition along a line of types: the base is coerced to
 -- the second point, and each side from its own point, then they compose in
@@ -1064,21 +1065,12 @@ forceStep normaliser = \case
         forceWith normaliser (VNeutral function) >>= \case
           VNeutral inner -> reduceNeutral normaliser (NApply plicity inner argument)
           headValue -> applyValueWith normaliser plicity headValue argument
-  VNeutral (NProject record name) -> project normaliser name (VNeutral record)
   VNeutral (NField index value) -> field normaliser index (VNeutral value)
   VNeutral (NPathApply path point left right) -> pathApplyWith normaliser (VNeutral path) point left right
   VNeutral (NCoerce family from to value) -> coerceWith normaliser family from to value
   VNeutral (NCompose ty from to cases base) -> composeWith normaliser ty from to cases base
   VNeutral (NUnglue base cases value) -> unglueWith normaliser base cases (VNeutral value)
   value -> Right value
-
--- a projection reduceth on a record value and stayeth neutral on a variable.
-project :: Normaliser -> String -> Value -> Either String Value
-project normaliser name record =
-  forceWith normaliser record >>= \case
-    VRecord fields -> maybe (Left ("record hath no field '" ++ name ++ "'")) Right (lookup name fields)
-    VNeutral neutral -> Right (VNeutral (NProject neutral name))
-    _ -> Left "projection from a non-record"
 
 -- a field of a constructor application is its argument after the family's
 -- parameters; on a neutral value the field stayeth neutral.
@@ -1259,20 +1251,14 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
                               next <- instantiateWith current line point
                               lifted current next applied
                             _ -> eliminated step indices end
-                        along method _ [] = pure method
-                        along method ty (point : rest) =
-                          forceWith normaliser ty >>= \case
-                            VPath line left right -> do
-                              start <- instantiateWith normaliser line (intervalValue I.Zero) >>= \at -> lifted normaliser at left
-                              end <- instantiateWith normaliser line (intervalValue I.One) >>= \at -> lifted normaliser at right
-                              applied <- pathApplyWith normaliser method point start end
-                              next <- instantiateWith normaliser line (intervalValue point)
-                              along applied next rest
-                            _ -> Left "a path constructor applied beyond its paths"
+                        liftedEnds line left right =
+                          (,)
+                            <$> (instantiateWith normaliser line (intervalValue I.Zero) >>= \at -> lifted normaliser at left)
+                            <*> (instantiateWith normaliser line (intervalValue I.One) >>= \at -> lifted normaliser at right)
                     body <- instantiateLevels levels rule
                     method <- evaluateWith normaliser (reverse (prefix ++ map snd values)) body
                     ty <- constructorResult normaliser constructor constructorLevels parameters (map snd values)
-                    along method ty [point | (point, _, _) <- layers] >>= \result -> applySpine normaliser result extra
+                    applyPointsWith normaliser liftedEnds method ty [point | (point, _, _) <- layers] >>= \(result, _) -> applySpine normaliser result extra
               -- a formal composition is eliminated by composing in the
               -- motive, along the motive at the composition to each point,
               -- from the base eliminated, its sides eliminated on their faces.
@@ -1287,7 +1273,7 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
               -- motive at the coercion to each point, from its value
               -- eliminated at the line's indices at the start.
               (NCarry line from to base, []) -> do
-                let indicesAt step point = instantiateWith step line point >>= maybe (Left "a carried line changed its type former") (\(_, _, _, at) -> Right at) . familyApplied step
+                let indicesAt step = carriedIndices step line
                     motiveLine = native \step point -> pointOf point >>= \target -> indicesAt step point >>= \at -> motiveAt step at (formalCoerce line from target base)
                 start <- indicesAt normaliser (intervalValue from) >>= \at -> eliminated normaliser at base
                 coerceWith normaliser motiveLine from to start >>= \result -> applySpine normaliser result extra
@@ -1304,7 +1290,6 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
       NMeta {} -> False
       NGlobal name _ | Just Definition {definitionBody = DataConstructor {}} <- Map.lookup name (normalGlobals normaliser) -> False
       NField _ inner -> unblocked (fst (neutralSpine inner))
-      NProject inner _ -> unblocked (fst (neutralSpine inner))
       _ -> True
 
 -- a numeric literal readeth as its outer constructor; its fields stay literal
@@ -1397,8 +1382,6 @@ quoteShaped normaliser foldImplicit unfold refold = go
             Just (name, levels, spine) -> applied context depth name levels spine
             Nothing -> neutralTerm context depth neutral
         VLiteral name literal -> Right (Literal name literal)
-        VRecordType fields -> RecordType <$> traverse (traverse (go context depth)) fields
-        VRecord fields -> Record <$> traverse (traverse (go context depth)) fields
         VInterval -> Right Interval
         VIntervalValue point -> intervalTerm depth point
         VPath family left right -> Path <$> scoped context depth family <*> go context depth left <*> go context depth right
@@ -1407,7 +1390,7 @@ quoteShaped normaliser foldImplicit unfold refold = go
         VGlueIn base cases inner ->
           GlueIn
             <$> go context depth base
-            <*> traverse (\(face, ty, equivalence, side) -> (,,,) <$> faceTerm depth face <*> go context depth ty <*> go context depth equivalence <*> go context depth side) cases
+            <*> traverse (\(glued, side) -> (,) <$> glueCase context depth glued <*> go context depth side) cases
             <*> go context depth inner
         VGlued {} -> Left "a forced value is still folded"
         VGluedField {} -> Left "a forced value is still folded"
@@ -1419,7 +1402,8 @@ quoteShaped normaliser foldImplicit unfold refold = go
       Implicit | foldImplicit -> quoteFoldedWith normaliser depth argument
       _ -> go context depth argument
     binder context depth constructor domain closure = constructor <$> go context depth domain <*> scoped context depth closure
-    glueCases context depth = traverse \(face, ty, equivalence) -> (,,) <$> faceTerm depth face <*> go context depth ty <*> go context depth equivalence
+    glueCase context depth = traverseGlueCase (faceTerm depth) (go context depth)
+    glueCases context depth = traverse (glueCase context depth)
     -- a closure's body under a fresh variable.
     scoped context depth closure = openGlued normaliser closure (VNeutral (NLocal depth)) >>= go context (depth + 1)
     neutralTerm context depth = \case
@@ -1429,7 +1413,6 @@ quoteShaped normaliser foldImplicit unfold refold = go
       NGlobal name levels -> Right (Global name (map normaliseLevel levels))
       NApply plicity function argument -> Apply plicity <$> neutralTerm context depth function <*> argumentTerm context depth plicity argument
       NMeta identity arguments -> Meta identity <$> traverse (go context depth) arguments
-      NProject record name -> (`Project` name) <$> neutralTerm context depth record
       NField index value -> Field index <$> neutralTerm context depth value
       NPathApply path point left right -> PathApply <$> neutralTerm context depth path <*> intervalTerm depth point <*> go context depth left <*> go context depth right
       NCoerce family from to value -> Coerce <$> scoped context depth family <*> intervalTerm depth from <*> intervalTerm depth to <*> go context depth value
@@ -1477,7 +1460,6 @@ quoteSignatureWith normaliser = quoteShaped normaliser False (Just former) (cons
     former _ _ = \case
       VSort {} -> True
       VPi {} -> True
-      VRecordType {} -> True
       VPath {} -> True
       VGlue {} -> True
       VNeutral neutral

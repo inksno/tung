@@ -53,20 +53,21 @@ let shown: string ≔ +2 + +3 $ to @string
 let ten: ℤ ≔ <{+, +1, +2, +3, +4}
 
 # 3. functions
-# `[ℤ, ℤ]` is the type of functions from ℤ to ℤ. a named input, `a: ℤ`, is
-# usable in the body, and `a:` leaveth its type to inference. a bare input
-# is taken by a lambda, `{a ^ body}`.
-let double: [a: ℤ, ℤ] ≔ a + a
+# `[ℤ; ℤ]` is the type of functions from ℤ to ℤ: `;` separateth the inputs,
+# and the last part is the result. a named input, `a: ℤ`, is usable in the
+# body, and `a:` leaveth its type to inference. a bare input is taken by a
+# lambda, `{a ^ body}`.
+let double: [a: ℤ; ℤ] ≔ a + a
 
-let triple: [ℤ, ℤ] ≔ {a ^ (a + a) + a}
+let triple: [ℤ; ℤ] ≔ {a ^ (a + a) + a}
 
-let quadruple: [a:, ℤ] ≔ a double $ double
+let quadruple: [a:; ℤ] ≔ a double $ double
 
 # a function taketh one input at a time, so fewer inputs make a function.
 # `_` maketh one too: `_ · _` is `{a, b ^ a · b}`.
-let add_two: [ℤ, ℤ] ≔ +2 +
+let add_two: [ℤ; ℤ] ≔ +2 +
 
-let times: [ℤ, ℤ, ℤ] ≔ _ · _
+let times: [ℤ; ℤ; ℤ] ≔ _ · _
 
 # a lambda's inputs may carry their types, and `(value: type)` stateth the
 # type of any value.
@@ -74,13 +75,14 @@ let add_three ≔ {a: ℤ ^ (a + +3: ℤ)}
 
 # 4. type inputs
 # `@α: *` is an implicit input: `*` is the type of types. a call leaveth α to
-# inference, or giveth it after `@`; `@_` leaveth one to inference.
-let constant: [@α: *, @β: *, a: α, _: β, α] ≔ a
+# inference, or giveth it after `@`; `@_` leaveth one to inference. names
+# joined by `,` share one type, so `@α, @β: *` is `@α: *; @β: *`.
+let constant: [@α, @β: *; a: α; _: β; α] ≔ a
 
 let hello: string ≔ 'hello' constant @string @_ +1
 
 # an input may itself be a function for every type.
-let both: [f: [@α: *, α, α], ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
+let both: [f: [@α: *; α; α]; ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
 
 let kept: ℤ ∧ string ≔ {a ^ a} both
 
@@ -91,51 +93,51 @@ let seven: ℤ ≔ (let six ≔ +2 · +3 yield six + +1)
 # 6. matching
 # `match value { pattern ^ result, … }` taketh the first row that fitteth,
 # and the rows must cover every case. `_` fitteth anything.
-let sign: [a: ℤ, string] ≔ match a {
+let sign: [a: ℤ; string] ≔ match a {
   +0 ^ 'zero',
   _  ^ 'other'
 }
 
 # `{ rows }` is a function that matcheth its inputs. `;` joineth rows that
 # share a result, and patterns nest.
-let both_yea: [𝟚, 𝟚, 𝟚] ≔ {
+let both_yea: [𝟚; 𝟚; 𝟚] ≔ {
   yea, yea ^ yea,
   yea, nay;
   nay, _   ^ nay
 }
 
-let reply: [string optional, string] ≔ {
+let reply: [string optional; string] ≔ {
   'hi' some ^ 'hello',
   _ some    ^ 'pardon?',
   none      ^ 'silence'
 }
 
 # a named input may be taken apart where it is named.
-let swap: [@α: *, @β: *, a ⸴ b: α ∧ β, β ∧ α] ≔ b ⸴ a
+let swap: [@α, @β: *; a ⸴ b: α ∧ β; β ∧ α] ≔ b ⸴ a
 
 # 7. recursion
 # a function may call itself on a smaller part of its input, so it always
 # endeth. `n next` matcheth a natural above zero and nameth the one below.
 # `type/accessible.tung` giveth recursion on any wellfounded measure.
-let factorial: [ℕ, ℕ] ≔ {
+let factorial: [ℕ; ℕ] ≔ {
   0      ^ 1,
   n next ^ (n next) · (n factorial)
 }
 
 # `unbuild` is a type's own induction: a result type, then one method for
 # each constructor, given its fields and the results for its smaller parts.
-let tally: [@α: *, l: α list, ℕ] ≔ {_: α list ^ ℕ} unbuild list 0 {
+let tally: [@α: *; l: α list; ℕ] ≔ {_: α list ^ ℕ} unbuild list 0 {
   _, _, n ^ n next
 } l
 
 # 8. types
 # `type` declareth a type by its constructors.
 type shape: * {
-  square: [ℕ, shape],
-  rectangle: [ℕ, ℕ, shape]
+  square: [ℕ; shape],
+  rectangle: [ℕ; ℕ; shape]
 }
 
-let area: [shape, ℕ] ≔ {
+let area: [shape; ℕ] ≔ {
   s square      ^ s · s,
   w rectangle h ^ w · h
 }
@@ -143,20 +145,20 @@ let area: [shape, ℕ] ≔ {
 # an input before the last `*` is a parameter, as `α`, or an index, which
 # each constructor chooseth. a `row` hath its length in its type, so `first`
 # needeth no case for an empty row.
-type row: [α: *, ℕ, *] {
+type row: [α: *; ℕ; *] {
   stop: α row 0,
-  more: [@n: ℕ, α, α row n, α row (n next)]
+  more: [@n: ℕ; α; α row n; α row (n next)]
 }
 
-let first: [@α: *, @n: ℕ, a more _: α row (n next), α] ≔ a
+let first: [@α: *; @n: ℕ; a more _: α row (n next); α] ≔ a
 
 # types that name each other form one group.
 type even: * {
   zero_even: even,
-  odd_next: [odd, even]
+  odd_next: [odd; even]
 }
 
-type odd: * { even_next: [even, odd] }
+type odd: * { even_next: [even; odd] }
 
 # `*` hath a larger `*` as its type, and levels are inferred. `* @u` writeth
 # a level where it must be said, and `raise` lifteth a type higher, so types
@@ -166,7 +168,7 @@ let types: (* @1) list ≔ >{‥, *, 𝟚 raise, list~empty}
 # 9. fields
 # a type with one constructor whose inputs are named hath fields, read with
 # `.`. a changed value is built anew.
-type wight: * { wight_of: [name: string, eld: ℕ, wight] }
+type wight: * { wight_of: [name: string; eld: ℕ; wight] }
 
 let someone: wight ≔ 'tung' wight_of 1
 
@@ -186,10 +188,10 @@ let ages: string hashmap~table ℕ ≔ hashmap~empty hashmap~put 'tung' 1
 # law is a member whose type is an equation, which every bizen must prove. a
 # bizen giveth them for one type; elsewhere they are type classes and
 # instances.
-class hath_mirror: [α: *, *] {
-  let mirror: [α, α]
+class hath_mirror: [α: *; *] {
+  let mirror: [α; α]
 
-  let mirror_mirror: [a: α, (a mirror $ mirror) = a]
+  let mirror_mirror: [a: α; (a mirror $ mirror) = a]
 }
 
 bizen: 𝟚 hath_mirror {
@@ -203,7 +205,7 @@ bizen: 𝟚 hath_mirror {
 
 # a bizen may take inputs and requirements: an optional value mirroreth
 # when its content doth.
-bizen: [@α: *, @: α hath_mirror, (α optional) hath_mirror] {
+bizen: [@α: *; @: α hath_mirror; (α optional) hath_mirror] {
   let mirror ≔ {
     a some ^ (a mirror) some,
     none   ^ none
@@ -218,24 +220,24 @@ bizen: [@α: *, @: α hath_mirror, (α optional) hath_mirror] {
 # `@: α hath_mirror` asketh for a bizen that search findeth. `@_:` asketh the
 # same, but a call may hand one in after `@`: a dictionary is a value, and
 # `hath_mirror_make` buildeth one from members.
-let mirror_twice: [@α: *, @_: α hath_mirror, a: α, α] ≔ a mirror $ mirror
+let mirror_twice: [@α: *; @_: α hath_mirror; a: α; α] ≔ a mirror $ mirror
 
 let unmoved: 𝟚 hath_mirror ≔ {a ^ a} hath_mirror_make {_ ^ reflect}
 
 let same: 𝟚 ≔ yea mirror_twice @_ @unmoved
 
-# a class may require another, as `[α: *, @: α hath_≍, *]`. `bizen 10:`
+# a class may require another, as `[α: *; @: α hath_≍; *]`. `bizen 10:`
 # setteth a priority, `bizen fallback:` serveth when nothing else fitteth, and
 # `β: * out` marketh a class input that search findeth from the others.
 # an implicit class input may be one a later input's type fixeth: a
 # category's objects are values of a type `ο` that its arrow's kind fixeth, as
-# `semigroupoid: [@ο: *, ➝: [ο, ο, *], *]`. a requirement bindeth the names
+# `semigroupoid: [@ο: *; ➝: [ο; ο; *]; *]`. a requirement bindeth the names
 # nothing else bindeth: `ο` after `@` as `@: ο: *`, which no call writeth, and
-# `➝` as `@➝: [ο, ο, *]`, so `@→` still reacheth the arrow; on functions `ο`
+# `➝` as `@➝: [ο; ο; *]`, so `@→` still reacheth the arrow; on functions `ο`
 # is `*`.
-let thrice: [@: ➝ semigroupoid @ο, @α: ο, f: α ➝ α, α ➝ α] ≔ f ▷ (f ▷ f)
+let thrice: [@: ➝ semigroupoid @ο; @α: ο; f: α ➝ α; α ➝ α] ≔ f ▷ (f ▷ f)
 
-let add_six: [ℤ, ℤ] ≔ add_two thrice @→
+let add_six: [ℤ; ℤ] ≔ add_two thrice @→
 
 # 12. proofs
 # `a = b` is the type of proofs that a and b are the same. `reflect` proveth
@@ -245,15 +247,13 @@ let two_and_two: (+2 + +2) = +4 ≔ reflect
 # a proof for every natural recurreth: the call on `m` proveth the smaller
 # case, and `leibnitz` applieth `next` to both sides. it is qualified, since
 # `type/path.tung` showeth a `leibnitz` for paths.
-let zero_+: [n: ℕ, (0 + n) = n] ≔ match n {
+let zero_+: [n: ℕ; (0 + n) = n] ≔ match n {
   0      ^ reflect,
   m next ^ next is~leibnitz (m zero_+)
 }
 
 # matching a proof on `reflect` maketh its two sides one.
-let turned: [@α: *, @a: α, @b: α, p: a = b, b = a] ≔ match p {
-  reflect ^ reflect
-}
+let turned: [@α: *; @a, @b: α; p: a = b; b = a] ≔ match p { reflect ^ reflect }
 
 # `a ≠ b` sayeth that `a = b` cannot hold. no constructor maketh `yea = nay`,
 # so the function needeth no rows.
@@ -261,7 +261,7 @@ let yea_not_nay: yea ≠ nay ≔ {}
 
 # a value of a type with one constructor is that constructor of its fields,
 # so a pair taken apart and put back is the same pair.
-let swap_swap: [@α: *, @β: *, p: α ∧ β, ((p swap) swap) = p] ≔ reflect
+let swap_swap: [@α, @β: *; p: α ∧ β; ((p swap) swap) = p] ≔ reflect
 
 # `sorry` standeth in for any value or proof not yet written, and
 # `axiom name: type` assumeth one. `--check` sheweth what each `sorry` must
@@ -277,13 +277,12 @@ let still: 3 ≡ 3 ≔ {_ ^ 3}
 
 # functions with a path between their values at every input have a path
 # between them.
-let function_path
-  : [@α: *, @β: *, @f: [α, β], @g: [α, β], h: [a: α, (a f) ≡ (a g)], f ≡ g]
+let function_path: [@α, @β: *; @f, @g: [α; β]; h: [a: α; (a f) ≡ (a g)]; f ≡ g]
   ≔ {i ^ {a ^ i (a h)}}
 
 # `compose` filleth an open box: from `a` along `p`, standing still on one
 # side, it walketh `p` backwards.
-let backwards: [@α: *, @a: α, @b: α, p: a ≡ b, b ≡ a] ≔ {i ^ {j ^ {
+let backwards: [@α: *; @a, @b: α; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
   i = 0 ^ j p,
   i = 1 ^ a
 }} compose 0 1 a}
@@ -296,7 +295,7 @@ let four: (+2 + +2) ≡ +4 ≔ two_and_two =_to_≡
 # `≃_to_path`, built with `glue`, maketh it a path between the types.
 # `α coerce r s a` carrieth a value along a path of types from point r to s,
 # and `transport` is `coerce 0 1`: here `yea` becometh `nay`.
-let not_not: [b: 𝟚, ((b ∁) ∁) ≡ b] ≔ match b {
+let not_not: [b: 𝟚; ((b ∁) ∁) ≡ b] ≔ match b {
   yea ^ {_ ^ yea},
   nay ^ {_ ^ nay}
 }
@@ -314,7 +313,7 @@ type circle: * {
   loop: base ≡ base
 }
 
-let around: [circle, ℕ] ≔ {
+let around: [circle; ℕ] ≔ {
   base   ^ 0,
   i loop ^ 0
 }
@@ -327,9 +326,9 @@ let all_one: (+1 inside) = (+2 inside) ≔ squash_=
 # an effect is an action the runner performeth; building one doth nothing.
 # `then` performeth two in order, and `bind` handeth a result to a function
 # that chooseth the next.
-let greet: [name: string, 𝟙 effect] ≔ ('hello, ' write) then (name write_line)
+let greet: [name: string; 𝟙 effect] ≔ ('hello, ' write) then (name write_line)
 
-let line: [a: ℕ, 𝟙 effect] ≔ a to @string $ write_line
+let line: [a: ℕ; 𝟙 effect] ≔ a to @string $ write_line
 
 # `fast` declareth an effect that may call itself without bound; this one
 # writeth back each line it readeth until input endeth.
@@ -339,7 +338,7 @@ fast echo: 𝟙 effect ≔ read bind {
 }
 
 # `ε fallible α` may stop with a failure ε, which `handle` may recover from.
-let checked: [n: ℕ, string fallible ℕ] ≔ match n ≤ 150 {
+let checked: [n: ℕ; string fallible ℕ] ≔ match n ≤ 150 {
   yea ^ n pure,
   nay ^ 'too old' fail
 }
@@ -364,7 +363,7 @@ let forked: 𝟙 effect ≔ (7 pure) fork $ bind wait $ bind {
 
 # 17. host bindings
 # `foreign` bindeth an operation of the host by its key, as the library
-# bindeth `let write: [string, 𝟙 effect] ≔ 'write' foreign`. each key is
+# bindeth `let write: [string; 𝟙 effect] ≔ 'write' foreign`. each key is
 # bound once, with the host's type.
 # `main` is where a program beginneth.
 let main: 𝟙 effect ≔ >{then,

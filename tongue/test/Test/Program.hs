@@ -54,22 +54,22 @@ integerTerms = binary ++ nested
 
 languagePrograms :: [(String, String, String)]
 languagePrograms =
-  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@α: *, x: α, α] ≔ x let choose:[@α:*, @β:*, x:α, _:β, α] ≔ x let hath_+: [x:, y:count, count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
-    ("checked field access", "type pair: * { pair_of: [left: ℤ, right: ℤ, pair] } let value ≔ +1 pair_of +2 yield value.right", "eval ok: +2"),
+  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@α: *; x: α; α] ≔ x let choose:[@α:*; @β:*; x:α; _:β; α] ≔ x let hath_+: [x:; y:count; count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
+    ("checked field access", "type pair: * { pair_of: [left: ℤ; right: ℤ; pair] } let value ≔ +1 pair_of +2 yield value.right", "eval ok: +2"),
     ("checked exhaustive match", "type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield match nay { yea ^ +1, nay ^ +2 }", "eval ok: +2"),
     ("checked ℤ match", "yield match +1 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +20"),
-    ("checked class evidence", "class hath_identity:[a:*, *] { let identity:[a, a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } yield +7 identity", "eval ok: +7"),
-    ("checked value retaineth unused required evidence", "type unit: * { only: unit } class capability:[a:*, *] {} bizen:ℤ capability {} let empty:[@a:*, @:a capability, unit] ≔ only yield empty @ℤ", "eval ok: only"),
-    ("checked annotated local recursion", "bring often.tung yield (let count:[ℕ, ℕ] ≔ { 0 ^ 0, n next ^ n count } yield 2 count)", "eval ok: 0"),
+    ("checked class evidence", "class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } yield +7 identity", "eval ok: +7"),
+    ("checked value retaineth unused required evidence", "type unit: * { only: unit } class capability:[a:*; *] {} bizen:ℤ capability {} let empty:[@a:*; @:a capability; unit] ≔ only yield empty @ℤ", "eval ok: only"),
+    ("checked annotated local recursion", "bring often.tung yield (let count:[ℕ; ℕ] ≔ { 0 ^ 0, n next ^ n count } yield 2 count)", "eval ok: 0"),
     ( "checked nested deep recursion with repeated scrutinees",
       """
-      type nat:* { zero:nat, next:[nat,nat] }
-      let +:[ℤ,ℤ,ℤ] ≔ 'add_integer' foreign
-      let number:[nat,ℤ] ≔ { zero ^ +0, n next ^ (n number) + +1 }
-      let deep:[x:nat,nat] ≔ match x,x {
+      type nat:* { zero:nat, next:[nat;nat] }
+      let +:[ℤ;ℤ;ℤ] ≔ 'add_integer' foreign
+      let number:[nat;ℤ] ≔ { zero ^ +0, n next ^ (n number) + +1 }
+      let deep:[x:nat;nat] ≔ match x,x {
         zero,_ ^ zero,
         zero next,_ ^ zero next,
-        (n next) next,(m next) next ^ (let local:[nat,nat] ≔ {
+        (n next) next,(m next) next ^ (let local:[nat;nat] ≔ {
           zero ^ (m next) deep,
           zero next ^ (m next) deep,
           (k next) next ^ (k next) local
@@ -80,8 +80,8 @@ languagePrograms =
       "eval ok: +4"
     ),
     ("checked annotated initializer seeth its preceding binding", "bring often.tung yield (let value:ℤ ≔ +1 let value:ℤ ≔ value + +1 yield value)", "eval ok: +2"),
-    ("checked binders sharing a declaration's name", "let +:[ℤ, ℤ, ℤ] ≔ 'add_integer' foreign let keep:[keep:ℤ, ℤ] ≔ keep let outer:[ℤ, ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)} let value ≔ (let value ≔ +1 yield value) yield (+1 keep) + (value outer)", "eval ok: +2"),
-    ("checked bizen member calleth sibling", "class linked:[a:*, *] { let first:[a, a] let second:[a, a] } bizen:ℤ linked { let first: [x:] ≔ x let second: [x:] ≔ x first } yield +7 second", "eval ok: +7"),
+    ("checked binders sharing a declaration's name", "let +:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign let keep:[keep:ℤ; ℤ] ≔ keep let outer:[ℤ; ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)} let value ≔ (let value ≔ +1 yield value) yield (+1 keep) + (value outer)", "eval ok: +2"),
+    ("checked bizen member calleth sibling", "class linked:[a:*; *] { let first:[a; a] let second:[a; a] } bizen:ℤ linked { let first: [x:] ≔ x let second: [x:] ≔ x first } yield +7 second", "eval ok: +7"),
     ("checked non-finite floor yieldeth none", "bring often.tung bring type/optional.tung let parsed:float optional ≔ 'Infinity' to yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
   ]
 
@@ -122,8 +122,8 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
           "bring often.tung",
           "bring type/list.tung",
           "bring type/optional.tung",
-          "let f: [ℤ, ℤ] ≔ {x ^ x + +1}",
-          "let g: [ℤ, ℤ] ≔ {x ^ x · +2}"
+          "let f: [ℤ; ℤ] ≔ {x ^ x + +1}",
+          "let g: [ℤ; ℤ] ≔ {x ^ x · +2}"
         ]
     listed items = "yield >{‥, " ++ concatMap (++ ", ") items ++ "empty}"
     law name inputs left right = (name, prelude ++ listed (map left inputs), prelude ++ listed (map right inputs))
@@ -147,7 +147,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     carrierLaws (carrier, written, pureType, k, fs) =
       [ law (carrier ++ " map keepeth identity") bracketed (\l -> l ++ " map identity") id,
         law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (\l -> l ++ " map (f ▷ g)"),
-        law (carrier ++ " apply keepeth pure identity") bracketed (\l -> l ++ " apply ((identity: [ℤ, ℤ]) pure)") id,
+        law (carrier ++ " apply keepeth pure identity") bracketed (\l -> l ++ " apply ((identity: [ℤ; ℤ]) pure)") id,
         law (carrier ++ " pure apply pure") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") apply (f pure)") (\a -> "((" ++ a ++ " f) pure: " ++ pureType ++ ")"),
         law (carrier ++ " pure apply") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") apply (" ++ fs ++ ")") (\a -> "(" ++ fs ++ ") map (" ++ a ++ " ▶)"),
         law (carrier ++ " pure bind") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") bind " ++ k) (\a -> a ++ " " ++ k),
@@ -163,9 +163,9 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
 dictionaryPrograms :: [(String, String, String)]
 dictionaryPrograms =
   [ ( "generated dictionary " ++ show step ++ " from " ++ show start,
-      "bring often.tung class hath_bump:[α: *, *] { let bump:[α, α] } bizen:ℤ hath_bump { let bump: [x:] ≔ x + "
+      "bring often.tung class hath_bump:[α: *; *] { let bump:[α; α] } bizen:ℤ hath_bump { let bump: [x:] ≔ x + "
         ++ integerSource step
-        ++ " } let twice:[@α: *, @: α hath_bump, x: α, α] ≔ (x bump) bump yield "
+        ++ " } let twice:[@α: *; @: α hath_bump; x: α; α] ≔ (x bump) bump yield "
         ++ integerSource start
         ++ " twice",
       "eval ok: " ++ integerSource (start + 2 * step)
@@ -221,7 +221,7 @@ layeredCase library (name, performed, expected) =
       bring type/and.tung
       bring type/or.tung
       let tick: ℕ hade effect 𝟙 ≔ {n ^ n + 1} tweak
-      let unwrap: [string ∨ 𝟙, 𝟙 effect] ≔ {e inject₀ ^ e write, _ inject₁ ^ '!' write}
+      let unwrap: [string ∨ 𝟙; 𝟙 effect] ≔ {e inject₀ ^ e write, _ inject₁ ^ '!' write}
 
       """
 

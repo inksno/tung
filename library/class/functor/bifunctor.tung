@@ -5,27 +5,27 @@ bring combinator.tung
 bring is.tung
 
 ## a binary type maker covariant in both arguments.
-show class bifunctor: [φ: [*, *, *], *] {
-  let bimap: [@α: *, @β: *, @γ: *, @δ: *, α φ β, [α, γ], [β, δ], γ φ δ]
+show class bifunctor: [φ: [*; *; *]; *] {
+  let bimap: [@α, @β, @γ, @δ: *; α φ β; [α; γ]; [β; δ]; γ φ δ]
 
-  let bimap_identity_identity: [@α: *, @β: *, thing: α φ β,
+  let bimap_identity_identity: [@α, @β: *; thing: α φ β;
     (thing bimap (identity @→ @_ @α) (identity @→ @_ @β)) = thing]
 
-  let bimap_bimap: [@α₀: *, @α₁: *, @β₀: *, @β₁: *, @γ₀: *, @γ₁: *,
-    thing: α₀ φ α₁, f₀: [α₀, β₀], f₁: [α₁, β₁], g₀: [β₀, γ₀], g₁: [β₁, γ₁],
+  let bimap_bimap: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; thing: α₀ φ α₁;
+    f₀: [α₀; β₀]; f₁: [α₁; β₁]; g₀: [β₀; γ₀]; g₁: [β₁; γ₁];
     ((thing bimap f₀ f₁) bimap g₀ g₁) = (thing bimap (f₀ ▷ g₀) (f₁ ▷ g₁))]
 }
 
 ## a bifunctor on types is a bifunctor of the category of functions, so the
 ## category laws reach every bifunctor.
-bizen: [@: φ bifunctor, → category_bifunctor~bifunctor → → φ] {
-  let bimap: [f₀:, f₁:, thing:] ≔ thing bimap f₀ f₁
+bizen: [@: φ bifunctor; → category_bifunctor~bifunctor → → φ] {
+  let bimap: [f₀, f₁, thing:] ≔ thing bimap f₀ f₁
 
-  let bimap_identity: [@α₀: *, @α₁: *] ≔ {
+  let bimap_identity: [@α₀, @α₁: *] ≔ {
     thing: α₀ φ α₁ ^ thing bimap_identity_identity
   } extend
 
-  let bimap_▷
-    : [@α₀: *, @α₁: *, @β₀: *, @β₁: *, @γ₀: *, @γ₁: *, f₀:, f₁:, g₀:, g₁:]
-    ≔ {thing: α₀ φ α₁ ^ (thing bimap_bimap f₀ f₁ g₀ g₁) symmetry} extend
+  let bimap_▷: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; f₀, f₁, g₀, g₁:] ≔ {
+    thing: α₀ φ α₁ ^ (thing bimap_bimap f₀ f₁ g₀ g₁) symmetry
+  } extend
 }

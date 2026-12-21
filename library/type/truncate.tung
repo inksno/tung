@@ -7,49 +7,47 @@ bring type/path.tung
 # the truncation of a type: it holdeth when the type hath a value, but keepeth
 # no word of which one, since `squash` joineth any two of its values by a path.
 # a function out of it must therefore send joined values to joined values.
-show type truncate: [α: *, *] {
-  inside: [α, α truncate],
-  squash: [a: α truncate, b: α truncate, a ≡ b]
+show type truncate: [α: *; *] {
+  inside: [α; α truncate],
+  squash: [a, b: α truncate; a ≡ b]
 }
 
 ## a truncation is left for a type whose values are all joined by paths:
 ## `joined` taketh each `squash` to the path between the two values reached.
-show let out
-  : [@α: *, @β: *, joined: [a: β, b: β, a ≡ b], f: [α, β], t: α truncate, β]
+show let out: [@α, @β: *; joined: [a, b: β; a ≡ b]; f: [α; β]; t: α truncate; β]
   ≔ {_: α truncate ^ β} unbuild truncate f {_, a, _, b ^ a joined b} t
 
 ## any two values of a truncation are equal.
-show let squash_=: [@α: *, @a: α truncate, @b: α truncate, a = b]
-  ≔ (a squash b) ≡_to_=
+show let squash_=: [@α: *; @a, @b: α truncate; a = b] ≔ (a squash b) ≡_to_=
 
 bizen: truncate functor {
-  let map: [t:, f:] ≔ squash out {a ^ (a f) inside} t
+  let map: [t, f:] ≔ squash out {a ^ (a f) inside} t
 
-  let map_identity: [_:] ≔ squash_=
+  let identity_map: [_:] ≔ squash_=
 
-  let map_map: [_:, _:, _:] ≔ squash_=
+  let map_map: [_, _, _:] ≔ squash_=
 }
 
 bizen: truncate applicative {
   let pure ≔ inside
 
-  let apply: [t:, fs:] ≔ squash out (t map) fs
+  let apply: [t, fs:] ≔ squash out (t map) fs
 
   let apply_identity_pure: [_:] ≔ squash_=
 
-  let pure_apply_pure: [_:, _:] ≔ squash_=
+  let pure_apply_pure: [_, _:] ≔ squash_=
 
-  let apply_apply: [_:, _:, _:] ≔ squash_=
+  let apply_apply: [_, _, _:] ≔ squash_=
 
-  let pure_apply: [_:, _:] ≔ squash_=
+  let pure_apply: [_, _:] ≔ squash_=
 }
 
 bizen: truncate monad {
   let flat: [t:] ≔ squash out {a ^ a} t
 
-  let pure_bind: [_:, _:] ≔ squash_=
+  let pure_bind: [_, _:] ≔ squash_=
 
   let map_pure_flat: [_:] ≔ squash_=
 
-  let bind_bind: [_:, _:, _:] ≔ squash_=
+  let bind_bind: [_, _, _:] ≔ squash_=
 }

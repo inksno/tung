@@ -22,7 +22,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `type/real_sequence.tung` giveth it and its laws in `=`, `type/real.tung`
   its order and the laws that hold up to `≈`, and `type/real_quotient.tung`
   the real line for proofs, where those laws hold in `=`.
-- collections: `powerset` is a characteristic function `[α, 𝟚]` and keepeth
+- collections: `powerset` is a characteristic function `[α; 𝟚]` and keepeth
   an unrestricted predicate. `set`, `bag`, and `table` are finite and
   list-backed; `set` and `bag` need a decidable total order and keep their
   constructors private, so equal contents are identical values, while
@@ -38,21 +38,22 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   taketh the composite's dictionary as an `@` argument, since no bizen can
   match a lambda; `monoidal.tung` and `closed.tung` are classes of one
   category, and `⊗` is a `bifunctor`. `functor.tung` holdeth the class
-  `⇒`, `bifunctor.tung` the bifunctors of three categories, `natural.tung`
-  natural transformations, and `profunctor.tung` the profunctors on types.
-  `functor` and `class/functor/bifunctor.tung` are the cases on types, with
-  a value-first `map` and `bimap` that search findeth without an `@`
-  category, and each giveth a bizen of the general class on `→`. a
+  `⇒`, `bifunctor.tung` the bifunctors of three categories, and `natural.tung`
+  natural transformations. `functor` and `class/functor/`
+  (`contravariant.tung`, `bifunctor.tung`, and `profunctor.tung`) are the cases
+  on types, with value-first `map`, `contramap`, `bimap`, and `dimap` that
+  search findeth without an `@` category, and each giveth a bizen of the
+  general class on `→` and `→ dual`. a
   category's objects are values of a type `ο` that its arrow's kind fixeth,
-  `➝: [ο, ο, *]`, and a functor is `φ: [ο₀, ο₁]`; functions have types as
+  `➝: [ο; ο; *]`, and a functor is `φ: [ο₀; ο₁]`; functions have types as
   objects. `terminal` and `product` are stated directly, without a diagram. a
   dual is the same property over the duals of `dual.tung` and taketh the
-  suffix `_co`, as `limit_co`, `triple_co`, and `yoneda_co`.
+  suffix `_co`, as `universal_co`, `limit_co`, `triple_co`, and `yoneda_co`.
 - a monad of a category is a `triple`, since `monad` is the class of monads
   on types; `category/function.tung` holdeth the category of functions'
   instances, among them `monad_triple`. `category/yoneda.tung` is the yoneda
-  lemma for any category; on types the fallback category `→` is found, so
-  it serveth functors on types too.
+  lemma for any category, stating naturality through `natural~⇛`; on types the
+  fallback category `→` is found, so it serveth functors on types too.
 - fallible operations return `optional` or `string ∨ α`; nothing throweth.
 
 ## algebra
@@ -75,15 +76,21 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 - numbers multiply with `·`, and lists, strings, sets, `optional`, `unempty`,
   functions, and the `lower` and `upper` wrappers combine with `·` too. `…·`
   foldeth a collection in the multiplicative family and `…+` in the additive family. boolean
-  conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` and `last`
-  wrappers of `α optional` keep the first or last value that is not `none`,
-  and `reversed` swappeth the operands of any `monoid_·`. each wrapper is its
-  own type, so the core monoid class nameth none of them.
+  conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` wrapper of
+  `α optional` keepeth the first value that is not `none`, `reversed` swappeth
+  the operands of any `semigroup_·`, `monoid_·`, or `group_·`, `last` is
+  `(α _first) _reversed`, and `multiplicative` turneth `+`, `zero`, and `-` into
+  `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
+  `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
   and `hath_-` and stateth `+_-` and `-_+` itself; a derived bizen maketh every
   ring a `group_+`, so a ring reacheth `+` through one dictionary path, as
   pointwise function rings and modules need. `module` is an additive `group_+`
-  a ring acteth on by `∘`; every ring is a module over itself.
+  a ring acteth on by `∘`; every ring is a module over itself. `normed` addeth
+  the norm laws over a totally ordered scalar ring and giveth every normed
+  module a `hath_distance` bizen by the norm of a difference, which `ℚ`
+  inhabiteth; `banach` addeth limits of regular cauchy sequences stated over
+  `hath_distance`, and `hilbert` tieth the norm to `hath_inner`.
 
 ## naming and style
 
@@ -118,25 +125,25 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   alone, so a bizen may be checked before the one whose `convert` it
   reacheth.
 - a let whose body is one single-row lambda bindeth its inputs in the header:
-  `let +_+: [f:, g:, h:] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
+  `let +_+: [f, g, h:] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
   stayeth only where a header would need a type the lambda inferreth, as a
   pattern input after implicit type inputs, `{@β ^ {entries from_list ^ …}}`.
 - a let whose body is a one-row match on its inputs destructureth them in the
-  header: `let divide_step: [e: ℕ, q ⸴ r: ℕ ∧ ℕ, ℕ ∧ ℕ]`, not `p: ℕ ∧ ℕ` with
+  header: `let divide_step: [e: ℕ; q ⸴ r: ℕ ∧ ℕ; ℕ ∧ ℕ]`, not `p: ℕ ∧ ℕ` with
   `match p { q ⸴ r ^ … }`. an input keepeth its name only when a later slot
   or the result nameth it.
 - a header leaveth out an input that a requirement bindeth by naming it:
-  `[@: α order_total, a: α, …]`, not `[@α: *, @: α order_total, a: α, …]`,
-  and `[@: ➝ category @ο, …]`, not
-  `[@: ο: *, @➝: [ο, ο, *], @: ➝ category, …]`. an input stayeth when leaving
+  `[@: α order_total; a: α; …]`, not `[@α: *; @: α order_total; a: α; …]`,
+  and `[@: ➝ category @ο; …]`, not
+  `[@: ο: *; @➝: [ο; ο; *]; @: ➝ category; …]`. an input stayeth when leaving
   it out would change the order of written `@` inputs, as `@β: *` in
-  `to: [@β: *, @: α hath_to β, …]`, or when the requirement nameth it only
-  inside a larger argument, as `@φ: [ο, *]` before
+  `to: [@β: *; @: α hath_to β; …]`, or when the requirement nameth it only
+  inside a larger argument, as `@φ: [ο; *]` before
   `➝ ⇒ → (φ yoneda_co @➝)`.
 - a let whose named inputs are matched at once is a case function over bare
-  slots: `let f: [ℕ, ℕ, ℕ] ≔ {m, 0 ^ m, …}`, not
-  `let f: [m: ℕ, n: ℕ, ℕ] ≔ match n {…}`. an input keepeth its name when the
-  type nameth it, as in a proof `[a: ℕ, (a ≤ a) = yea]`.
+  slots: `let f: [ℕ; ℕ; ℕ] ≔ {m, 0 ^ m, …}`, not
+  `let f: [m, n: ℕ; ℕ] ≔ match n {…}`. an input keepeth its name when the
+  type nameth it, as in a proof `[a: ℕ; (a ≤ a) = yea]`.
 
 ## law proofs
 

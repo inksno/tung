@@ -10,16 +10,16 @@ bring is.tung
 ## `φ` setteth an object of each beside the other, and `bimap` an arrow of
 ## each, keeping `identity` and composition. it is a functor in each input
 ## while the other is held.
-show class bifunctor: [@ο₀: *, @ο₁: *, @ο₂: *, ➝₀: [ο₀, ο₀, *], ➝₁: [ο₁, ο₁, *],
-  ➝₂: [ο₂, ο₂, *], @category₀: ➝₀ category, @category₁: ➝₁ category,
-  @category₂: ➝₂ category, φ: [ο₀, ο₁, ο₂], *] {
-    let bimap: [@α₀: ο₀, @α₁: ο₁, @β₀: ο₀, @β₁: ο₁, f₀: α₀ ➝₀ β₀, f₁: α₁ ➝₁ β₁,
+show class bifunctor: [@ο₀, @ο₁, @ο₂: *; ➝₀: [ο₀; ο₀; *]; ➝₁: [ο₁; ο₁; *];
+  ➝₂: [ο₂; ο₂; *]; @category₀: ➝₀ category; @category₁: ➝₁ category;
+  @category₂: ➝₂ category; φ: [ο₀; ο₁; ο₂]; *] {
+    let bimap: [@α₀: ο₀; @α₁: ο₁; @β₀: ο₀; @β₁: ο₁; f₀: α₀ ➝₀ β₀; f₁: α₁ ➝₁ β₁;
       (α₀ φ α₁) ➝₂ (β₀ φ β₁)]
 
-    let bimap_identity: [@α₀: ο₀, @α₁: ο₁,
+    let bimap_identity: [@α₀: ο₀; @α₁: ο₁;
       ((identity @➝₀ @_ @α₀) bimap (identity @➝₁ @_ @α₁)) = identity]
 
-    let bimap_▷: [@α₀: ο₀, @α₁: ο₁, @β₀: ο₀, @β₁: ο₁, @γ₀: ο₀, @γ₁: ο₁,
-      f₀: α₀ ➝₀ β₀, f₁: α₁ ➝₁ β₁, g₀: β₀ ➝₀ γ₀, g₁: β₁ ➝₁ γ₁,
+    let bimap_▷: [@α₀: ο₀; @α₁: ο₁; @β₀: ο₀; @β₁: ο₁; @γ₀: ο₀; @γ₁: ο₁;
+      f₀: α₀ ➝₀ β₀; f₁: α₁ ➝₁ β₁; g₀: β₀ ➝₀ γ₀; g₁: β₁ ➝₁ γ₁;
       ((f₀ ▷ g₀) bimap (f₁ ▷ g₁)) = ((f₀ bimap f₁) ▷ (g₀ bimap g₁))]
   }

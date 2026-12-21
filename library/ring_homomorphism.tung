@@ -1,109 +1,97 @@
-bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_zero.tung
-bring class/algebra/total/monoid_add.tung
 bring class/algebra/total/ring.tung
 bring class/algebra/total/semiring.tung
+bring group_homomorphism.tung
 bring ideal.tung
 bring is.tung
 bring type/quotient.tung
-bring type/truth.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
-show type homomorphic: [@domain: α ring, @codomain: β ring, f: [α, β], *] {
-  homomorphic_of: [+_f: [a: α, b: α, ((a + b) f) = ((a f) + (b f))],
-    ·_f: [a: α, b: α, ((a · b) f) = ((a f) · (b f))], f homomorphic]
-}
+show type homomorphic: [domain, codomain: *; @: domain ring; @: codomain ring;
+  *] {
+    homomorphic_of: [map: [domain; codomain];
+      +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))];
+      ·_map: [a, b: domain; ((a · b) map) = ((a map) · (b map))];
+      domain homomorphic codomain]
+  }
+
+## the additive group homomorphism that a ring homomorphism keepeth.
+let additive
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    domain group_homomorphism~homomorphic codomain]
+  ≔ f.map group_homomorphism~homomorphic_of f.+_map
 
 ## the values that `f` sendeth to `zero`.
-show let kernel: [@: α ring, @: β ring, f: [α, β], a: α, *] ≔ (a f) = zero
+show let kernel
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    a: domain; *]
+  ≔ (a f.map) = zero
 
-## a homomorphism sendeth `zero` to `zero`: `(zero f) + (zero f) = zero f`,
-## and cancelling one `zero f` leaveth `zero`.
-show let zero_f
-  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, ((zero @α) f) = zero]
-  ≔ ((zero @α) f) cancel_+ ((zero @α) f) zero >{transit,
-    ((zero @α) hom.+_f zero) symmetry,
-    f leibnitz ((zero @α) +_zero),
-    (((zero @α) f) +_zero) symmetry
-  }
+## a homomorphism sendeth `zero` to `zero`.
+show let zero_map
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    ((zero @domain) f.map) = zero]
+  ≔ (f additive) group_homomorphism~zero_map
 
 ## a homomorphism sendeth a negation to the negation.
-show let -_f
-  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α,
-    ((a -) f) = ((a f) -)]
-  ≔ (a f) -_unique ((a -) f) >{transit,
-    ((a -) hom.+_f a) symmetry,
-    f leibnitz (a ring~-_+),
-    f zero_f hom
-  }
+show let -_map
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    a: domain; ((a -) f.map) = ((a f.map) -)]
+  ≔ (f additive) group_homomorphism~-_map a
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
 show let kernel_ideal
-  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, (f kernel) ideal]
-  ≔ (f zero_f hom) ideal_of {
-    a, b, in_a, in_b ^ >{transit,
-      a hom.+_f b,
-      (_ + (b f)) leibnitz in_a,
-      (zero +) leibnitz in_b,
-      zero +_zero
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    (f kernel) ideal]
+  ≔ (f zero_map) ideal_of ((f additive) kernel_+) ((f additive) kernel_-) {
+    r, a, in_a ^ >{transit,
+      r f.·_map a,
+      ((r f.map) ·) leibnitz in_a,
+      (r f.map) ·_zero
     }
-  } {a, in_a ^ >{transit, f -_f hom a, (_ -) leibnitz in_a, zero_-}} {
-    r, a, in_a ^ >{transit, r hom.·_f a, ((r f) ·) leibnitz in_a, (r f) ·_zero}
   } {
     a, r, in_a ^ >{transit,
-      a hom.·_f r,
-      (_ · (r f)) leibnitz in_a,
-      (r f) zero_·
+      a f.·_map r,
+      (_ · (r f.map)) leibnitz in_a,
+      (r f.map) zero_·
     }
   }
 
 ## two values have one image exactly when their difference lieth in the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α, b: α,
-    equal: (a f) = (b f), f kernel ((a -) + b)]
-  ≔ >{transit,
-    (a -) hom.+_f b,
-    (_ + (b f)) leibnitz (f -_f hom a),
-    {c ^ (c -) + (b f)} leibnitz equal,
-    (b f) ring~-_+
-  }
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    a, b: domain; equal: (a f.map) = (b f.map); f kernel ((a -) + b)]
+  ≔ (f additive) group_homomorphism~fibre_kernel a b equal
 
 show let kernel_fibre
-  : [@: α ring, @: β ring, f: [α, β], hom: f homomorphic, a: α, b: α,
-    in_kernel: f kernel ((a -) + b), (a f) = (b f)]
-  ≔ (
-    let undone: ((((a f) -) + (b f)) = zero) ≔ <{transit,
-      ((_ + (b f)) leibnitz (f -_f hom a)) symmetry,
-      ((a -) hom.+_f b) symmetry,
-      in_kernel
-    }
-    let negated: (((a f) -) = ((b f) -)) ≔ (b f) -_unique ((a f) -) undone
-    yield >{transit, ((a f) -_-) symmetry, (_ -) leibnitz negated, (b f) -_-}
-  )
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    a, b: domain; in_kernel: f kernel ((a -) + b); (a f.map) = (b f.map)]
+  ≔ (f additive) group_homomorphism~kernel_fibre a b in_kernel
 
 ## `a` and `b` lie in one coset of the kernel.
-show let coset: [@: α ring, @: β ring, f: [α, β], a: α, b: α, *]
+show let coset
+  : [@: domain ring; @: codomain ring; f: domain homomorphic codomain;
+    a, b: domain; *]
   ≔ f kernel ((a -) + b)
 
-## the first isomorphism theorem: `f` leaveth the quotient by the kernel's
-## cosets for a set `β` (`induced`), sending a coset to the image of any
-## member, and doth so injectively (`induced_injective`), so the quotient is
-## isomorphic to the image.
+## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
+## quotient by the kernel's cosets (`induced`), sending a coset to the image
+## of any member, and doth so injectively (`induced_injective`), so the
+## quotient is isomorphic to the image.
 show let induced
-  : [@: α ring, @: β ring, β_set: β set, f: [α, β], hom: f homomorphic,
-    α quotient (f coset), β]
-  ≔ β_set out f {a, b, r ^ (f kernel_fibre hom a b r) =_to_≡}
+  : [@: domain ring; @: codomain ring; codomain_set: codomain set;
+    f: domain homomorphic codomain; domain quotient (f coset); codomain]
+  ≔ codomain_set out f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
 
 show let induced_injective
-  : [@: α ring, @: β ring, β_set: β set, f: [α, β], hom: f homomorphic,
-    s: α quotient (f coset), t: α quotient (f coset),
-    (s (β_set induced f hom)) = (t (β_set induced f hom)), s = t]
-  ≔ {_, _ ^ {_ ^ squash =_proposition} function_proposition} induction₂ {
-    a, b, equal ^ a relate_= b (f fibre_kernel hom a b equal)
-  } s t
+  : [@: domain ring; @: codomain ring; codomain_set: codomain set;
+    f: domain homomorphic codomain; s, t: domain quotient (f coset);
+    (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
+  ≔ codomain_set out_injective f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
+    (f fibre_kernel) s t

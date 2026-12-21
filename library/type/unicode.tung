@@ -26,13 +26,13 @@ bizen: ℕ hath_to (unicode optional) {
 ## a unicode scalar is named by its code point. the host's `unicode` is
 ## opaque, so this round trip is a listed assumption; the laws below are
 ## proved from it and the `ℕ` laws.
-show axiom natural_unicode: [a: unicode,
+show axiom natural_unicode: [a: unicode;
   ((a to @ℕ) to @(unicode optional)) = (a some)]
 
-show let equal: [unicode, unicode, 𝟚]
+show let equal: [unicode; unicode; 𝟚]
   ≔ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
 
-show let at_most: [unicode, unicode, 𝟚]
+show let at_most: [unicode; unicode; 𝟚]
   ≔ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
 
 bizen: unicode hath_≍ {
@@ -44,7 +44,7 @@ bizen: unicode hath_≤ {
 }
 
 ## scalars with one code point are one scalar.
-let lemma_=: [a: unicode, b: unicode, equal: (a to @ℕ) = (b to @ℕ), a = b] ≔ {
+let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
   none   ^ a,
   m some ^ m
 } leibnitz >{transit,
@@ -54,7 +54,7 @@ let lemma_=: [a: unicode, b: unicode, equal: (a to @ℕ) = (b to @ℕ), a = b] �
 }
 
 bizen: unicode ≍_to_= {
-  let ≍_=: [a:, b:, equal:]
+  let ≍_=: [a, b, equal:]
     ≔ a lemma_= b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal)
 
   let ≍_reflect: [a:] ≔ (a unicode_to_natural) ≍_reflect
@@ -63,18 +63,18 @@ bizen: unicode ≍_to_= {
 bizen: unicode order_partial {
   let ≤_reflect: [a:] ≔ (a unicode_to_natural) ≤_reflect
 
-  let ≤_antisymmetry: [a:, b:]
+  let ≤_antisymmetry: [a, b:]
     ≔ (a unicode_to_natural) ≤_antisymmetry (b unicode_to_natural)
 
-  let ≤_transit: [a:, b:, c:]
+  let ≤_transit: [a, b, c:]
     ≔ (a unicode_to_natural) ≤_transit (b unicode_to_natural)
       (c unicode_to_natural)
 
-  let ≤_=: [a:, b:, below:, above:]
+  let ≤_=: [a, b, below, above:]
     ≔ a lemma_= b
       ((a unicode_to_natural) ≤_= (b unicode_to_natural) below above)
 }
 
 bizen: unicode order_total {
-  let ≤_total: [a:, b:] ≔ (a unicode_to_natural) ≤_total (b unicode_to_natural)
+  let ≤_total: [a, b:] ≔ (a unicode_to_natural) ≤_total (b unicode_to_natural)
 }

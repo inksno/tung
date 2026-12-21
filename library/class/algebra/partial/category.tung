@@ -2,12 +2,12 @@ bring class/algebra/partial/semigroupoid.tung
 bring combinator.tung
 bring is.tung
 
-show class category: [@ο: *, ➝: [ο, ο, *], @: ➝ semigroupoid, *] {
-  let identity: [@α: ο, α ➝ α]
+show class category: [@ο: *; ➝: [ο; ο; *]; @: ➝ semigroupoid; *] {
+  let identity: [@α: ο; α ➝ α]
 
-  let identity_▷: [@α: ο, @β: ο, f: α ➝ β, (identity ▷ f) = f]
+  let identity_▷: [@α, @β: ο; f: α ➝ β; (identity ▷ f) = f]
 
-  let ▷_identity: [@α: ο, @β: ο, f: α ➝ β, (f ▷ identity) = f]
+  let ▷_identity: [@α, @β: ο; f: α ➝ β; (f ▷ identity) = f]
 }
 
 bizen fallback: → category {
@@ -20,6 +20,6 @@ bizen fallback: → category {
 
 ## an arrow that leaveth every following arrow alone is `identity`.
 show let identity_unique
-  : [@: ➝ category @ο, @α: ο, e: α ➝ α, p: [@β: ο, f: α ➝ β, (e ▷ f) = f],
-    e = identity]
-  ≔ ((e ▷_identity) symmetry) transit (identity p)
+  : [@: ➝ category @object; @a: object; i: a ➝ a;
+    p: [@b: object; f: a ➝ b; (i ▷ f) = f]; i = identity]
+  ≔ ((i ▷_identity) symmetry) transit (identity p)

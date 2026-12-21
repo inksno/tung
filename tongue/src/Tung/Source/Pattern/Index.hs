@@ -197,7 +197,7 @@ indexBindings environment = bindings
 -- fresh indices and the value, and eliminateth the fresh indices into types:
 -- where they agree with the patterns, it giveth the goal with each pattern
 -- variable replaced by the matching part; elsewhere the trivial
--- `[goal, goal]`. at the written indices it computeth back to the goal.
+-- `[goal; goal]`. at the written indices it computeth back to the goal.
 unifiedMotive :: K.Environment -> Scope -> Int -> Split -> [Level] -> [Term] -> [IndexPattern] -> [Int] -> N.Value -> Elaboration Term
 unifiedMotive environment scope level Split {..} levels parameterTerms indexPatterns dependents expected = do
   reverted <- revert scope dependents =<< quoteFolded scope expected
@@ -221,7 +221,7 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
               caseTerm <- unify reverted current (zip (reverse indexLevels) indexPatterns) [] generalised
               pure (Core.Lambda Explicit domainTerm (Apply Explicit (shiftTerm 1 caseTerm) (Local 0)))
         _ -> E.failure "invalid eliminator motive"
-    -- `result` is `[value type, *]` at the current targets.
+    -- `result` is `[value type; *]` at the current targets.
     unify reverted current [] substitution result =
       E.force result >>= \case
         N.VPi Explicit valueDomain _ -> do

@@ -11,41 +11,41 @@ bring type/natural_below.tung
 ## a list of exactly `n` values. its cardinality is in its type, so `head`
 ## needeth no `optional`, `at` taketh an `n natural_below`, and `zip` taketh
 ## lists of one cardinality. the cardinality is an index after the value
-## type, so `vector n` is no `[*, *]` application and hath no functor bizen;
+## type, so `vector n` is no `[*; *]` application and hath no functor bizen;
 ## `map` is a plain function.
-show type vector: [α: *, ℕ, *] {
+show type vector: [α: *; ℕ; *] {
   empty: α vector 0,
-  ‥: [@n: ℕ, α, α vector n, α vector (n next)]
+  ‥: [@n: ℕ; α; α vector n; α vector (n next)]
 }
 
 ## the first value.
-show let head: [@α: *, @n: ℕ, a…: α vector (n next), α] ≔ match a… { a ‥ _ ^ a }
+show let head: [@α: *; @n: ℕ; a…: α vector (n next); α] ≔ match a… { a ‥ _ ^ a }
 
 ## the values after the first.
-show let tail: [@α: *, @n: ℕ, a…: α vector (n next), α vector n] ≔ match a… {
+show let tail: [@α: *; @n: ℕ; a…: α vector (n next); α vector n] ≔ match a… {
   _ ‥ leftover ^ leftover
 }
 
 ## the value at a place below the cardinality.
-show let at: [@α: *, @n: ℕ, a…: α vector n, i: n natural_below, α]
+show let at: [@α: *; @n: ℕ; a…: α vector n; i: n natural_below; α]
   ≔ match a…, i {
     a ‥ _,        least   ^ a,
     _ ‥ leftover, j after ^ leftover at j
   }
 
-let to_list: [@α: *, @n: ℕ, α vector n, α list] ≔ {
+let to_list: [@α: *; @n: ℕ; α vector n; α list] ≔ {
   empty        ^ list~empty,
   a ‥ leftover ^ a list~‥ (leftover to_list)
 }
 
 ## the values as an ordinary list.
-bizen: [@α: *, @n: ℕ, (α vector n) hath_to (α list)] {
+bizen: [@α: *; @n: ℕ; (α vector n) hath_to (α list)] {
   let convert ≔ to_list
 }
 
 ## the list keepeth the cardinality.
 show let to_cardinality
-  : [@α: *, @n: ℕ, a…: α vector n, ((a… to @(α list)) cardinality) = n]
+  : [@α: *; @n: ℕ; a…: α vector n; ((a… to @(α list)) cardinality) = n]
   ≔ match a… {
     empty        ^ reflect,
     a ‥ leftover ^
@@ -54,35 +54,34 @@ show let to_cardinality
   }
 
 ## an ordinary list, measured by its cardinality.
-show let from_list: [@α: *, a…: α list, α vector (a… cardinality)] ≔ match a… {
+show let from_list: [@α: *; a…: α list; α vector (a… cardinality)] ≔ match a… {
   list~empty        ^ empty,
   a list~‥ leftover ^
     ((a ‥_cardinality leftover) symmetry) rewrite (a ‥ (leftover from_list))
 }
 
 ## each value sent through `f`.
-show let map: [@α: *, @β: *, @n: ℕ, α vector n, [α, β], β vector n] ≔ {
+show let map: [@α, @β: *; @n: ℕ; α vector n; [α; β]; β vector n] ≔ {
   empty,        _ ^ empty,
   a ‥ leftover, f ^ (a f) ‥ (leftover map f)
 }
 
 ## mapping by `identity` tweaketh nothing.
-show let map_identity: [@α: *, @n: ℕ, a…: α vector n, (a… map identity) = a…]
+show let identity_map: [@α: *; @n: ℕ; a…: α vector n; (a… map identity) = a…]
   ≔ match a… {
     empty        ^ reflect,
-    a ‥ leftover ^ (a ‥ _) leibnitz (leftover map_identity)
+    a ‥ leftover ^ (a ‥ _) leibnitz (leftover identity_map)
   }
 
 ## pair the values of two lists of one cardinality.
-show let zip: [@α: *, @β: *, @n: ℕ, α vector n, β vector n, (α ∧ β) vector n]
-  ≔ {
-    empty,  empty  ^ empty,
-    a ‥ a…, b ‥ b… ^ (a ⸴ b) ‥ (a… zip b…)
-  }
+show let zip: [@α, @β: *; @n: ℕ; α vector n; β vector n; (α ∧ β) vector n] ≔ {
+  empty,  empty  ^ empty,
+  a ‥ a…, b ‥ b… ^ (a ⸴ b) ‥ (a… zip b…)
+}
 
 ## the value at each place of a zip is the pair of the values there.
 show let zip_at
-  : [@α: *, @β: *, @n: ℕ, a…: α vector n, b…: β vector n, i: n natural_below,
+  : [@α, @β: *; @n: ℕ; a…: α vector n; b…: β vector n; i: n natural_below;
     ((a… zip b…) at i) = ((a… at i) ⸴ (b… at i))]
   ≔ match a…, b…, i {
     _ ‥ _,  _ ‥ _,  least   ^ reflect,

@@ -80,17 +80,17 @@ data Recursion = Recursion
 recursionFailure :: Bool -> String -> Elaboration a
 recursionFailure loops message = E.failure (message ++ if loops then "; an effect that loopeth without bound is a fast declaration" else "")
 
--- course-of-values recursion, as lean's `brecOn`: the motive is
--- `r{below: Below x, now: P x}`, where `Below x` holdeth the records of every
--- recursive descendant. joint records also retain ordinary nested containers;
--- only the chosen root's records may justify a call. each known descendant
--- mapeth to its checked target, a local, and its record projections. a function
+-- course-of-values recursion, as lean's `brecOn`: the motive paireth
+-- `Below x` with `P x`, where `Below x` holdeth the tuples of every
+-- recursive descendant. joint tuples also retain ordinary nested containers;
+-- only the chosen root's tuples may justify a call. each known descendant
+-- mapeth to its checked target, a local, and its field indices. a function
 -- field's projection taketh the same arguments as the field.
 data Memo = Memo
   { memoRoot :: SymbolId,
-    -- target indices precede the value in each joint record motive.
+    -- target indices precede the value in each joint tuple motive.
     memoTypes :: [(SymbolId, ([Plicity], N.Value))],
-    memoEntries :: [(N.Value, (SymbolId, Int, [String]))]
+    memoEntries :: [(N.Value, (SymbolId, Int, [Int]))]
   }
 
 extend :: Scope -> Maybe String -> N.Value -> Scope

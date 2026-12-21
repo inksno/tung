@@ -1,10 +1,8 @@
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_one.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
-bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/order/semilattice_lower.tung
@@ -12,26 +10,26 @@ bring class/order/semilattice_lower_bounded.tung
 bring class/order/semilattice_upper.tung
 bring class/order/semilattice_upper_bounded.tung
 
-show class catamorphism: [φ: [*, *], *] {
-  let gather₀: [@α: *, @β: *, α φ, β, [α, β, β], β]
+show class catamorphism: [φ: [*; *]; *] {
+  let gather₀: [@α, @β: *; α φ; β; [α; β; β]; β]
 
-  let gather₁: [@α: *, @β: *, α φ, β, [β, α, β], β]
+  let gather₁: [@α, @β: *; α φ; β; [β; α; β]; β]
 }
 
-show let …·: [@: α monoid_·, @: φ catamorphism, l: α φ, α] ≔ l gather₀ one ·
+show let …·: [@: α monoid_·; @: φ catamorphism; l: α φ; α] ≔ l gather₀ one ·
 
 ## map values into a monoid and combine them.
 show let gather_map
-  : [@: β monoid_·, @: φ catamorphism, @α: *, af: α φ, f: [α, β], β]
+  : [@: β monoid_·; @: φ catamorphism; @α: *; af: α φ; f: [α; β]; β]
   ≔ af gather₁ one {folded, a ^ folded · (a f)}
 
 ## combine every value with ⋏; an empty collection yieldeth ⊤.
-show let …⋏: [@: φ catamorphism, @: α semilattice_lower_bounded, af: α φ, α]
+show let …⋏: [@: φ catamorphism; @: α semilattice_lower_bounded; af: α φ; α]
   ≔ af gather₁ ⊤ ⋏
 
 ## combine every value with ⋎; an empty collection yieldeth ⟂.
-show let …⋎: [@: φ catamorphism, @: α semilattice_upper_bounded, af: α φ, α]
+show let …⋎: [@: φ catamorphism; @: α semilattice_upper_bounded; af: α φ; α]
   ≔ af gather₁ ⟂ ⋎
 
 ## add every value in a gatherable collection.
-show let …+: [@: φ catamorphism, @: α monoid_+, af: α φ, α] ≔ af gather₁ zero +
+show let …+: [@: φ catamorphism; @: α monoid_+; af: α φ; α] ≔ af gather₁ zero +

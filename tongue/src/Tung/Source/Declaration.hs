@@ -367,19 +367,21 @@ defineAccessor program (identity, inferred) = do
   environment <- fromString (K.defineInferred (programEnvironment program) identity inferred)
   pure program {programEnvironment = environment, checkedDefinitions = (identity, inferred) : checkedDefinitions program}
 
--- named header inputs are parameters while every constructor's written
--- result passeth them unchanged; the rest are indices, as in a GADT.
+-- named header inputs and requirements are parameters while every
+-- constructor's written result passeth them unchanged; the rest are indices,
+-- as in a GADT.
 uniformParameters :: String -> [ConstructorDeclaration] -> Expression -> [Parameter]
 uniformParameters family constructors (Product parameters _) =
   map snd (takeWhile uniform (zip [0 ..] parameters))
   where
-    -- an input that no call writeth, as `@: ο: *`, is fixed by the later
-    -- inputs' types and is never written in a result.
-    uniform (index, Parameter {parameterPlicity, parameterName = Just name})
+    -- an input that no call writeth, as `@: ο: *` or the requirement
+    -- `@: α ring`, is fixed by the later inputs' types or by search, and is
+    -- never written in a result, so it needeth no name to stay a parameter.
+    uniform (_, Parameter {parameterPlicity})
       | not (writable parameterPlicity) = True
-      | otherwise =
-          let position = length [() | Parameter {parameterPlicity = earlier} <- take index parameters, earlier == parameterPlicity, writable earlier]
-           in all (passes parameterPlicity position name . result . constructorAnnotation) constructors
+    uniform (index, Parameter {parameterPlicity, parameterName = Just name}) =
+      let position = length [() | Parameter {parameterPlicity = earlier} <- take index parameters, earlier == parameterPlicity, writable earlier]
+       in all (passes parameterPlicity position name . result . constructorAnnotation) constructors
     uniform _ = False
     result = \case
       Product _ codomain -> result codomain
@@ -411,7 +413,7 @@ bindUniform scope parameters signature = first fst <$> mapAccumM bind (scope, si
           pure ((inner, result), domainTerm)
         _ -> E.failure "uniform inductive parameters requireth a product signature"
 
--- `class name:[parameters, @:parent, *] { members }` becometh a
+-- `class name:[parameters; @:parent; *] { members }` becometh a
 -- one-constructor family, one accessor per member, and one instance per parent.
 insertClass :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ classDeclarationName ++ "': ") do
@@ -426,7 +428,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- it; an anonymous one is a parent, a field of each dictionary.
   unless (and [parameterPlicity parameter == Explicit | (parameter, True) <- zip parameters outputs]) (failure "an output parameter is written name:type out, without '@'")
   -- an implicit parameter that applieth no class, as `@ο: *` before
-  -- `➝: [ο, ο, *]`, is inferred where the class is applied, so a later
+  -- `➝: [ο; ο; *]`, is inferred where the class is applied, so a later
   -- explicit parameter's type nameth it.
   let inferable (index, Parameter {parameterPlicity = Implicit, parameterName = Just name, parameterType})
         | not (isClass program parameterType) =

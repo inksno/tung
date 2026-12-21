@@ -12,22 +12,21 @@ bring type/or.tung
 ## an effect that may fail with a fault `ε` instead of yielding an `α`. it
 ## wrappeth `(ε ∨ α) effect`, so that it hath its own monad: `bind` stoppeth at
 ## the first fault.
-show type fallible: [ε: *, α: *, *] { wrap: [(ε ∨ α) effect, ε fallible α] }
+show type fallible: [ε, α: *; *] { wrap: [(ε ∨ α) effect; ε fallible α] }
 
 ## the effect beneath, which yieldeth the fault or the outcome.
-show let unwrap: [@ε: *, @α: *, m wrap: ε fallible α, (ε ∨ α) effect] ≔ m
+show let unwrap: [@ε, @α: *; m wrap: ε fallible α; (ε ∨ α) effect] ≔ m
 
 ## fail with a fault.
-show let fail: [@ε: *, @α: *, e: ε, ε fallible α]
-  ≔ ((e inject₀) effect_pure) wrap
+show let fail: [@ε, @α: *; e: ε; ε fallible α] ≔ ((e inject₀) effect_pure) wrap
 
 ## run an effect that cannot fail.
-show let lift: [@ε: *, @α: *, doing: α effect, ε fallible α]
+show let lift: [@ε, @α: *; doing: α effect; ε fallible α]
   ≔ (doing effect_bind (inject₁ ▷ effect_pure)) wrap
 
 ## run `m`; on a fault, run `handler` on it instead.
 show let handle
-  : [@ε: *, @ε′: *, @α: *, m: ε fallible α, handler: [ε, ε′ fallible α],
+  : [@ε, @ε′, @α: *; m: ε fallible α; handler: [ε; ε′ fallible α];
     ε′ fallible α]
   ≔ ((m unwrap) effect_bind {
     e inject₀ ^ (e handler) unwrap,
@@ -35,46 +34,45 @@ show let handle
   }) wrap
 
 ## an effect that yieldeth a sum misseth on its left side.
-show let from_sum: [@ε: *, @α: *, doing: (ε ∨ α) effect, ε fallible α]
-  ≔ doing wrap
+show let from_sum: [@ε, @α: *; doing: (ε ∨ α) effect; ε fallible α] ≔ doing wrap
 
-let pure: [@ε: *, @α: *, a: α, ε fallible α] ≔ ((a inject₁) effect_pure) wrap
+let pure: [@ε, @α: *; a: α; ε fallible α] ≔ ((a inject₁) effect_pure) wrap
 
-let map: [@ε: *, @α: *, @β: *, m: ε fallible α, f: [α, β], ε fallible β]
+let map: [@ε, @α, @β: *; m: ε fallible α; f: [α; β]; ε fallible β]
   ≔ ((m unwrap) effect_bind {s ^ (s functor~map f) effect_pure}) wrap
 
 ## the continuation of `flat`: a fault stayeth, an inner effect runneth.
-let unfold: [@ε: *, @α: *, ε ∨ (ε fallible α), (ε ∨ α) effect] ≔ {
+let unfold: [@ε, @α: *; ε ∨ (ε fallible α); (ε ∨ α) effect] ≔ {
   e inject₀     ^ (e inject₀) effect_pure,
   inner inject₁ ^ inner unwrap
 }
 
-let flat: [@ε: *, @α: *, m: ε fallible (ε fallible α), ε fallible α]
+let flat: [@ε, @α: *; m: ε fallible (ε fallible α); ε fallible α]
   ≔ ((m unwrap) effect_bind unfold) wrap
 
 ## a fallible effect is the wrap of the effect beneath.
-let wrap_unwrap: [@ε: *, @α: *, m: ε fallible α, ((m unwrap) wrap) = m]
-  ≔ match m { _ wrap ^ reflect }
+let wrap_unwrap: [@ε, @α: *; m: ε fallible α; ((m unwrap) wrap) = m] ≔ match m {
+  _ wrap ^ reflect
+}
 
 ## changing a sum twice is changing it once with the composite.
 let lemma_map_map
-  : [@ε: *, @α: *, @β: *, @γ: *, s: ε ∨ α, f: [α, β], g: [β, γ],
+  : [@ε, @α, @β, @γ: *; s: ε ∨ α; f: [α; β]; g: [β; γ];
     <{functor~map, s, f, g} = (s functor~map (f ▷ g))]
   ≔ match s {
     _ inject₀ ^ reflect,
     _ inject₁ ^ reflect
   }
 
-let map_identity: [@ε: *, @α: *, m: ε fallible α, (m map identity) = m]
-  ≔ match m {
-    d wrap ^
-      wrap leibnitz
-        ((d bind_equal {s ^ effect_pure leibnitz (s functor~map_identity)})
-          transit (d effect_bind_pure))
-  }
+let identity_map: [@ε, @α: *; m: ε fallible α; (m map identity) = m] ≔ match m {
+  d wrap ^
+    wrap leibnitz
+      ((d bind_equal {s ^ effect_pure leibnitz (s functor~identity_map)})
+        transit (d effect_bind_pure))
+}
 
 let map_map
-  : [@ε: *, @α: *, @β: *, @γ: *, m: ε fallible α, f: [α, β], g: [β, γ],
+  : [@ε, @α, @β, @γ: *; m: ε fallible α; f: [α; β]; g: [β; γ];
     <{map, m, f, g} = (m map (f ▷ g))]
   ≔ match m {
     d wrap ^
@@ -92,24 +90,24 @@ let map_map
   }
 
 let pure_map
-  : [@ε: *, @α: *, @β: *, a: α, f: [α, β], ((a pure @ε) map f) = ((a f) pure)]
+  : [@ε, @α, @β: *; a: α; f: [α; β]; ((a pure @ε) map f) = ((a f) pure)]
   ≔ wrap leibnitz
     ((a inject₁) effect_pure_bind {s ^ (s functor~map f) effect_pure})
 
-let pure_flat: [@ε: *, @α: *, m: ε fallible α, ((m pure @ε) flat) = m]
+let pure_flat: [@ε, @α: *; m: ε fallible α; ((m pure @ε) flat) = m]
   ≔ (wrap leibnitz ((m inject₁) effect_pure_bind unfold)) transit
     (m wrap_unwrap)
 
 ## wrapping an outcome with `pure` and unfolding it yieldeth it again.
 let lemma_pure_unfold
-  : [@ε: *, @α: *, s: ε ∨ α,
+  : [@ε, @α: *; s: ε ∨ α;
     (((s functor~map pure) effect_pure) effect_bind unfold) = (s effect_pure)]
   ≔ match s {
     e inject₀ ^ (e inject₀) effect_pure_bind unfold,
     a inject₁ ^ ((a pure) inject₁) effect_pure_bind unfold
   }
 
-let map_pure_flat: [@ε: *, @α: *, m: ε fallible α, ((m map pure) flat) = m]
+let map_pure_flat: [@ε, @α: *; m: ε fallible α; ((m map pure) flat) = m]
   ≔ match m {
     d wrap ^
       wrap leibnitz >{transit,
@@ -121,13 +119,12 @@ let map_pure_flat: [@ε: *, @α: *, m: ε fallible α, ((m map pure) flat) = m]
 
 ## run an effect, then the fallible effect its outcome chooseth; a fault
 ## stayeth.
-let bind
-  : [@ε: *, @α: *, @β: *, m: ε fallible α, f: [α, ε fallible β], ε fallible β]
+let bind: [@ε, @α, @β: *; m: ε fallible α; f: [α; ε fallible β]; ε fallible β]
   ≔ ((m unwrap) effect_bind {s ^ (s functor~map f) unfold}) wrap
 
 ## mapping into fallible effects and then flattening is binding.
 let map_flat
-  : [@ε: *, @α: *, @β: *, m: ε fallible α, f: [α, ε fallible β],
+  : [@ε, @α, @β: *; m: ε fallible α; f: [α; ε fallible β];
     ((m map f) flat) = (m bind f)]
   ≔ wrap leibnitz >{transit,
     (m unwrap) effect_bind_bind {s ^ (s functor~map f) effect_pure} unfold,
@@ -136,8 +133,8 @@ let map_flat
 
 ## binding twice is binding once by the bound continuation.
 let lemma_bind_bind
-  : [@ε: *, @α: *, @β: *, @γ: *, m: ε fallible α, f: [α, ε fallible β],
-    g: [β, ε fallible γ], <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
+  : [@ε, @α, @β, @γ: *; m: ε fallible α; f: [α; ε fallible β];
+    g: [β; ε fallible γ]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
   ≔ wrap leibnitz >{transit,
     (m unwrap) effect_bind_bind {s ^ (s functor~map f) unfold} {
       s ^ (s functor~map g) unfold
@@ -151,32 +148,32 @@ let lemma_bind_bind
     }
   }
 
-bizen: [@ε: *, (ε fallible) functor] {
+bizen: [@ε: *; (ε fallible) functor] {
   let map ≔ map
 
-  let map_identity ≔ map_identity
+  let identity_map ≔ identity_map
 
   let map_map ≔ map_map
 }
 
-bizen: [@ε: *, (ε fallible) applicative] {
+bizen: [@ε: *; (ε fallible) applicative] {
   let pure ≔ pure
 
-  let apply: [m:, f…:] ≔ (f… map (m map)) flat
+  let apply: [m, f…:] ≔ (f… map (m map)) flat
 
   let apply_identity_pure: [m:] ≔ >{transit,
     flat leibnitz (identity pure_map (m map)),
     (m map identity) pure_flat,
-    m map_identity
+    m identity_map
   }
 
-  let pure_apply_pure: [a:, f:] ≔ >{transit,
+  let pure_apply_pure: [a, f:] ≔ >{transit,
     flat leibnitz (f pure_map ((a pure) map _)),
     ((a pure) map f) pure_flat,
     a pure_map f
   }
 
-  let apply_apply: [m:, f:, g:] ≔ >{transit,
+  let apply_apply: [m, f, g:] ≔ >{transit,
     flat leibnitz (g pure_map ((((f pure) map (m map)) flat) map _)),
     ((((f pure) map (m map)) flat) map g) pure_flat,
     (_ map g) leibnitz
@@ -186,22 +183,22 @@ bizen: [@ε: *, (ε fallible) applicative] {
       ((m map (f ▷ g)) pure_flat)) symmetry
   }
 
-  let pure_apply: [a:, f…:] ≔ >{transit,
+  let pure_apply: [a, f…:] ≔ >{transit,
     {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
     flat leibnitz ((f… map_map (a ▶) pure) symmetry),
     (f… map (a ▶)) map_pure_flat
   }
 }
 
-bizen: [@ε: *, (ε fallible) monad] {
+bizen: [@ε: *; (ε fallible) monad] {
   let flat ≔ flat
 
-  let pure_bind: [a:, f:]
+  let pure_bind: [a, f:]
     ≔ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat)
 
   let map_pure_flat ≔ map_pure_flat
 
-  let bind_bind: [m:, f:, g:] ≔ >{transit,
+  let bind_bind: [m, f, g:] ≔ >{transit,
     (m map f $ flat) map_flat g,
     (_ bind g) leibnitz (m map_flat f),
     m lemma_bind_bind f g,

@@ -132,8 +132,8 @@ moduleEnvironment declarations compiled = do
         _ -> AmbiguousName (nub (map snd bindings))
       -- instances are global: every imported registry is merged.
       instances = Map.unionsWith mergeClass [nameClasses (sourceExports program) | (_, _, _, program) <- imports]
-      -- imported and local names shadow primitive types.
-      primitives = Map.fromList [(symbolName symbol, FreshName symbol (definitionUniverses definition)) | (symbol, definition) <- Map.toList H.primitiveDefinitions, symbol /= H.sorrySymbol, isNothing (inducedFamily symbol)]
+      -- imported and local names shadow primitive types; `#` primitives stay internal.
+      primitives = Map.fromList [(symbolName symbol, FreshName symbol (definitionUniverses definition)) | (symbol, definition) <- Map.toList H.primitiveDefinitions, symbol /= H.sorrySymbol, isNothing (inducedFamily symbol), take 1 (symbolName symbol) /= "#"]
       references = Map.unionsWith Set.union [programReferences program | (_, _, _, program) <- imports]
       levelNames = Map.unions [programLevelNames program | (_, _, _, program) <- imports]
   -- bizens of one pattern from two imports would make selection depend on

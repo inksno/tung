@@ -15,12 +15,12 @@ bring type/one.tung
 bring type/two.tung
 
 ## an optional value.
-show type optional: [α: *, *] {
+show type optional: [α: *; *] {
   none: α optional,
-  some: [α, α optional]
+  some: [α; α optional]
 }
 
-bizen: [@: α semigroup_·, (α optional) semigroup_·] {
+bizen: [@: α semigroup_·; (α optional) semigroup_·] {
   let · ≔ {
     none,   b      ^ b,
     a,      none   ^ a,
@@ -35,7 +35,7 @@ bizen: [@: α semigroup_·, (α optional) semigroup_·] {
   }
 }
 
-bizen: [@: α semigroup_·, (α optional) monoid_·] {
+bizen: [@: α semigroup_·; (α optional) monoid_·] {
   let one ≔ none
 
   let one_·: [_:] ≔ reflect
@@ -52,7 +52,7 @@ bizen: optional functor {
     a some, f ^ a f $ some
   }
 
-  let map_identity ≔ {
+  let identity_map ≔ {
     none   ^ reflect,
     _ some ^ reflect
   }
@@ -76,7 +76,7 @@ bizen: optional applicative {
     _ some ^ reflect
   }
 
-  let pure_apply_pure: [a:, f:] ≔ reflect
+  let pure_apply_pure: [a, f:] ≔ reflect
 
   let apply_apply ≔ {
     none,   _, _ ^ reflect,
@@ -95,7 +95,7 @@ bizen: optional monad {
     a some ^ a
   }
 
-  let pure_bind: [a:, f:] ≔ reflect
+  let pure_bind: [a, f:] ≔ reflect
 
   let map_pure_flat ≔ {
     none   ^ reflect,
@@ -135,41 +135,41 @@ bizen: optional hath_traverse {
 }
 
 ## extract an option with a fallback value.
-show let fallback: [@α: *, α optional, α, α] ≔ {
+show let fallback: [@α: *; α optional; α; α] ≔ {
   none,   b ^ b,
   a some, _ ^ a
 }
 
 ## consume an option with a fallback and a present-value branch.
-show let handle: [@α: *, @β: *, α optional, β, [α, β], β] ≔ {
+show let handle: [@α, @β: *; α optional; β; [α; β]; β] ≔ {
   none,   b, _ ^ b,
   a some, _, f ^ a f
 }
 
 ## true when an option containeth a value.
-show let is_some: [@α: *, α optional, 𝟚] ≔ {
+show let is_some: [@α: *; α optional; 𝟚] ≔ {
   none   ^ nay,
   _ some ^ yea
 }
 
 ## extract an option or run a fallback computation.
-show let or_else: [@α: *, α optional, [𝟙, α], α] ≔ {
+show let or_else: [@α: *; α optional; [𝟙; α]; α] ≔ {
   none,   fallback ^ only fallback,
   a some, _        ^ a
 }
 
 ## options are the same when both are absent or hold the same value.
-show let equal: [@: α hath_≍, α optional, α optional, 𝟚] ≔ {
+show let equal: [@: α hath_≍; α optional; α optional; 𝟚] ≔ {
   none,   none   ^ yea,
   a some, b some ^ a ≍ b,
   _,      _      ^ nay
 }
 
-bizen: [@: α hath_≍, (α optional) hath_≍] {
+bizen: [@: α hath_≍; (α optional) hath_≍] {
   let ≍ ≔ equal
 }
 
-bizen: [@: α ≍_to_=, (α optional) ≍_to_=] {
+bizen: [@: α ≍_to_=; (α optional) ≍_to_=] {
   let ≍_= ≔ {
     none,   none,   _     ^ reflect,
     a some, b some, equal ^ some leibnitz (a ≍_= b equal),

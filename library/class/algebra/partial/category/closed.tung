@@ -7,33 +7,33 @@ bring is.tung
 bring type/and.tung
 bring type/one.tung
 
-## a closed monoidal category: `α ⇨ β` holdeth the morphisms from `α` to
-## `β`, so a morphism from `α ⊗ γ` to `β` is exactly one from `γ` to
-## `α ⇨ β`, its `curry`, which `apply` undoeth. setting `α` beside is left
-## adjoint to `α ⇨`.
-show class closed: [@ο: *, ➝: [ο, ο, *], @category: ➝ category, ⊗: [ο, ο, ο],
-  ι: ο, @: ➝ monoidal ⊗ ι, ⇨: [ο, ο, ο], *] {
-    let apply: [@α: ο, @β: ο, (α ⊗ (α ⇨ β)) ➝ β]
+## a closed monoidal category: `β ⇨ γ` holdeth the morphisms from `β` to
+## `γ`, so a morphism from `α ⊗ β` to `γ` is exactly one from `α` to
+## `β ⇨ γ`, its `curry`, which `apply` undoeth. setting `β` after is left
+## adjoint to `β ⇨`.
+show class closed: [@ο: *; ➝: [ο; ο; *]; @category: ➝ category; ⊗: [ο; ο; ο];
+  ι: ο; @: ➝ monoidal ⊗ ι; ⇨: [ο; ο; ο]; *] {
+    let apply: [@β, @γ: ο; ((β ⇨ γ) ⊗ β) ➝ γ]
 
-    let curry: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β, γ ➝ (α ⇨ β)]
+    let curry: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ; α ➝ (β ⇨ γ)]
 
-    let curry_apply: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β,
-      (((identity @➝ @_ @α) bimap (f curry)) ▷ apply) = f]
+    let curry_apply: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ;
+      (((f curry) bimap (identity @➝ @_ @β)) ▷ apply) = f]
 
-    let curry_unique: [@α: ο, @β: ο, @γ: ο, f: (α ⊗ γ) ➝ β, g: γ ➝ (α ⇨ β),
-      agree: (((identity @➝ @_ @α) bimap g) ▷ apply) = f, g = (f curry)]
+    let curry_unique: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ; g: α ➝ (β ⇨ γ);
+      agree: ((g bimap (identity @➝ @_ @β)) ▷ apply) = f; g = (f curry)]
   }
 
 ## functions are closed: a function from a pair is a function that returneth
 ## a function.
 bizen: → closed ∧ 𝟙 → {
-  let apply ≔ {a ⸴ f ^ a f}
+  let apply ≔ {f ⸴ b ^ b f}
 
-  let curry: [f:] ≔ {c ^ {a ^ (a ⸴ c) f}}
+  let curry: [f:] ≔ {a ^ {b ^ (a ⸴ b) f}}
 
   let curry_apply: [_:] ≔ reflect
 
-  let curry_unique: [f:, g:, agree:] ≔ {
-    c ^ {a ^ {e ^ (a ⸴ c) e} leibnitz agree} extend
+  let curry_unique: [f, g, agree:] ≔ {
+    a ^ {b ^ {e ^ (a ⸴ b) e} leibnitz agree} extend
   } extend
 }

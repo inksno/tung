@@ -91,7 +91,7 @@ compileWithEquality name source = compileProject (SourceModule name) ("bring is.
 -- isolated source tests may supply this ordinary family as an explicit fixture.
 -- library tests check the real declaration and its dependent lemmas.
 equalitySource :: String
-equalitySource = "show type =:[@α:*, x:α, α,*] { reflect:x = @α x }\n"
+equalitySource = "show type =:[@α:*; x:α; α;*] { reflect:x = @α x }\n"
 
 -- library sources and the modules a group useth, compiled once.
 data Library = Library (Map.Map String String) (Map.Map String SourceProgram)

@@ -8,34 +8,34 @@ bring class/algebra/total/semigroup_add.tung
 bring is.tung
 bring type/two.tung
 
-show class semiring: [α: *, @: α monoid_+, @: α monoid_·, *] {
-  let +_commute: [a: α, b: α, (a + b) = (b + a)]
+show class semiring: [α: *; @: α monoid_+; @: α monoid_·; *] {
+  let +_commute: [a, b: α; (a + b) = (b + a)]
 
-  let ·_+: [a: α, b: α, c: α, (a · (b + c)) = ((a · b) + (a · c))]
+  let ·_+: [a, b, c: α; (a · (b + c)) = ((a · b) + (a · c))]
 
-  let +_·: [a: α, b: α, c: α, ((a + b) · c) = ((a · c) + (b · c))]
+  let +_·: [a, b, c: α; ((a + b) · c) = ((a · c) + (b · c))]
 
-  let zero_·: [a: α, (zero · a) = zero]
+  let zero_·: [a: α; (zero · a) = zero]
 
-  let ·_zero: [a: α, (a · zero) = zero]
+  let ·_zero: [a: α; (a · zero) = zero]
 }
 
-bizen: [@: β semiring, @α: *, [α, β] semiring] {
-  let +: [f:, g:, a:] ≔ (a f) + (a g)
+bizen: [@: β semiring; @α: *; [α; β] semiring] {
+  let +: [f, g, a:] ≔ (a f) + (a g)
 
   let zero: [_:] ≔ zero
 
-  let +_+: [f:, g:, h:] ≔ {a ^ (a f) +_+ (a g) (a h)} extend
+  let +_+: [f, g, h:] ≔ {a ^ (a f) +_+ (a g) (a h)} extend
 
   let zero_+: [f:] ≔ {a ^ (a f) zero_+} extend
 
   let +_zero: [f:] ≔ {a ^ (a f) +_zero} extend
 
-  let +_commute: [f:, g:] ≔ {a ^ (a f) +_commute (a g)} extend
+  let +_commute: [f, g:] ≔ {a ^ (a f) +_commute (a g)} extend
 
-  let ·_+: [f:, g:, h:] ≔ {a ^ (a f) ·_+ (a g) (a h)} extend
+  let ·_+: [f, g, h:] ≔ {a ^ (a f) ·_+ (a g) (a h)} extend
 
-  let +_·: [f:, g:, h:] ≔ {a ^ (a f) +_· (a g) (a h)} extend
+  let +_·: [f, g, h:] ≔ {a ^ (a f) +_· (a g) (a h)} extend
 
   let zero_·: [f:] ≔ {a ^ (a f) zero_·} extend
 

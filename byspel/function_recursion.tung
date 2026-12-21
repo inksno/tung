@@ -3,10 +3,10 @@ bring is.tung
 ## function fields retain descendant records at each argument.
 type tree: * {
   tip: tree,
-  node: [tree, [ℕ, tree], tree]
+  node: [tree; [ℕ; tree]; tree]
 }
 
-let depth: [tree, ℕ] ≔ {
+let depth: [tree; ℕ] ≔ {
   tip             ^ 0,
   _ node children ^ match 0 children {
     tip            ^ 1,
@@ -15,12 +15,12 @@ let depth: [tree, ℕ] ≔ {
 }
 
 ## after the decreasing input, a recursive call may leave an accumulator open.
-let accumulate: [ℕ, ℕ, ℕ] ≔ {
+let accumulate: [ℕ; ℕ; ℕ] ≔ {
   0,      whole ^ whole,
   n next, whole ^ (let leftover ≔ n accumulate yield (whole next) leftover)
 }
 
-let deep_accumulate: [a: tree, whole: ℕ, ℕ] ≔ match a {
+let deep_accumulate: [a: tree; whole: ℕ; ℕ] ≔ match a {
   tip             ^ whole,
   _ node children ^ match 0 children {
     tip            ^ whole next,
@@ -36,7 +36,7 @@ let leaf: tree ≔ tip node {_ ^ tip}
 let sample: tree ≔ tip node {_ ^ leaf}
 
 ## dependent matches carry the record with the computed child and its aliases.
-let proof: [a: tree, a = a] ≔ match a {
+let proof: [a: tree; a = a] ≔ match a {
   tip             ^ reflect,
   _ node children ^ (
     let call ≔ children
@@ -50,12 +50,12 @@ let proof: [a: tree, a = a] ≔ match a {
 }
 
 ## pointwise records preserve implicit inputs and dependent input types.
-type fan: [ℕ, *] {
-  stop: [@i: ℕ, i fan],
-  more: [[@i: ℕ, i = i, i fan], 0 fan]
+type fan: [ℕ; *] {
+  stop: [@i: ℕ; i fan],
+  more: [[@i: ℕ; i = i; i fan]; 0 fan]
 }
 
-let fan_depth: [@n: ℕ, n fan, ℕ] ≔ {
+let fan_depth: [@n: ℕ; n fan; ℕ] ≔ {
   stop          ^ 0,
   children more ^ match reflect children @0 {
     stop         ^ 1,
@@ -65,7 +65,7 @@ let fan_depth: [@n: ℕ, n fan, ℕ] ≔ {
 
 let fan_leaf: 0 fan ≔ {_ ^ stop} more
 
-let branches: [@i: ℕ, known: i = i, i fan] ≔ match i {
+let branches: [@i: ℕ; known: i = i; i fan] ≔ match i {
   0      ^ fan_leaf,
   _ next ^ stop
 }
@@ -73,14 +73,14 @@ let branches: [@i: ℕ, known: i = i, i fan] ≔ match i {
 let fan_sample: 0 fan ≔ branches more
 
 ## function fields may occur inside an ordinary positive container.
-type thunk: [α: *, *] { hold: [[ℕ, α], α thunk] }
+type thunk: [α: *; *] { hold: [[ℕ; α]; α thunk] }
 
 type rose: * {
   bud: rose,
-  bloom: [rose thunk, rose]
+  bloom: [rose thunk; rose]
 }
 
-let height: [rose, ℕ] ≔ {
+let height: [rose; ℕ] ≔ {
   bud                   ^ 0,
   (children hold) bloom ^ match 0 children {
     bud                  ^ 1,
@@ -93,7 +93,7 @@ let rose_leaf: rose ≔ ({_ ^ bud} hold @rose) bloom
 let rose_sample: rose ≔ ({_ ^ rose_leaf} hold @rose) bloom
 
 ## an open quantified input keepeth the child's specialised dependent type.
-let retain: [n: ℕ, known: n = n, ℕ] ≔ match n {
+let retain: [n: ℕ; known: n = n; ℕ] ≔ match n {
   0      ^ 0,
-  m next ^ (let leftover: [m = m, ℕ] ≔ m retain yield reflect leftover)
+  m next ^ (let leftover: [m = m; ℕ] ≔ m retain yield reflect leftover)
 }

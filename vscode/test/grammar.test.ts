@@ -58,7 +58,7 @@ test("textmate immediately scopeth lexical syntax", async () => {
     ["let value ≔ 12", "12", "constant.numeric.natural.tung"],
     ["# a comment", "#", "comment.line.number-sign.tung"],
     ["/* a comment */", "a comment", "comment.block.tung"],
-    ["show let identity:[x:ℤ, ℤ] ≔ x", "let", "keyword.declaration.tung"],
+    ["show let identity:[x:ℤ; ℤ] ≔ x", "let", "keyword.declaration.tung"],
     ["show fast echo: 𝟙 effect ≔ echo", "fast", "keyword.declaration.tung"],
     ["match value {x ^ x}", "match", "keyword.control.tung"],
     ["let main: 𝟙 effect ≔ only pure", "effect", "keyword.control.tung"],
@@ -82,16 +82,16 @@ test("textmate leaveth name roles to the compiler", async () => {
   const loaded = await loadGrammar();
   let state = textmate.INITIAL;
   for (const source of [
-    "show class functor:[f:[*, *], *] {",
-    "  let map:[@a:*, @b:*, a f, [a, b], b f] ≔",
+    "show class functor:[f:[*; *]; *] {",
+    "  let map:[@a:*; @b:*; a f; [a; b]; b f] ≔",
     "}",
-    "show let void:[@a:*, @f:[*, *], af:a f, 𝟙 f] ≔",
+    "show let void:[@a:*; @f:[*; *]; af:a f; 𝟙 f] ≔",
     "  af map {_ ^ only}",
-    "show let read:[string path:_path, (string ∨ string) effect] ≔",
-    "show let join:[string₀ path:_path, string₁ path:_path, _path] ≔",
+    "show let read:[string path:_path; (string ∨ string) effect] ≔",
+    "show let join:[string₀ path:_path; string₁ path:_path; _path] ≔",
     "x ‥ xs · list~‥",
     "let count:* ≔ ℤ",
-    "let identity:[@α:*, x:α, α] ≔ x",
+    "let identity:[@α:*; x:α; α] ≔ x",
   ]) {
     const result = loaded.tokenizeLine(source, state);
     state = result.ruleStack;

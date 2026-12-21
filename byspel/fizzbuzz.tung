@@ -4,14 +4,14 @@ bring type/and.tung
 bring type/list.tung
 
 let can_divide
-  : [@: α hath_%, @: α hath_zero, @: α hath_≍, divisor: α, dividend: α, 𝟚]
+  : [@: α hath_%; @: α hath_zero; @: α hath_≍; divisor, dividend: α; 𝟚]
   ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {
   fizz: _fizzbuzz,
   buzz: _fizzbuzz,
   fizzbuzz: _fizzbuzz,
-  raw: [ℤ, _fizzbuzz]
+  raw: [ℤ; _fizzbuzz]
 }
 
 bizen: _fizzbuzz hath_to string {
@@ -23,7 +23,7 @@ bizen: _fizzbuzz hath_to string {
   }
 }
 
-let to_fizzbuzz: [integer: ℤ, _fizzbuzz]
+let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
   ≔ match +3 can_divide integer, +5 can_divide integer {
     yea, yea ^ fizzbuzz,
     yea, nay ^ fizz,

@@ -20,7 +20,7 @@ tests library example =
     computesSource
       "constructor-local implicit fields retain their positions and types"
       """
-      type packed: * { pack: [@α: *, @tag: ℤ, value: α, sure: value = value, packed] }
+      type packed: * { pack: [@α: *; @tag: ℤ; value: α; sure: value = value; packed] }
       let item: packed ≔ pack @ℤ @+7 +1 reflect
       let value: ℤ ≔ item.value
       let sure: +1 = +1 ≔ item.sure
@@ -29,7 +29,7 @@ tests library example =
     computesSource
       "an implicit family parameter retaineth its plicity"
       """
-      type wrapped: [@α: *, *] { wrap: [value: α, wrapped @α] }
+      type wrapped: [@α: *; *] { wrap: [value: α; wrapped @α] }
       let item: wrapped @ℤ ≔ +2 wrap @ℤ
       let value: ℤ ≔ item.value
       """
@@ -37,8 +37,8 @@ tests library example =
     computesSource
       "field names cannot capture generated accessor binders"
       """
-      type holder: [field·value: *, *] {
-        hold: [field·0: field·value, sure: field·0 = field·0, field·value holder]
+      type holder: [field·value: *; *] {
+        hold: [field·0: field·value; sure: field·0 = field·0; field·value holder]
       }
       let item: ℤ holder ≔ +3 hold reflect
       let value: ℤ ≔ item.field·0
@@ -49,8 +49,8 @@ tests library example =
       "a dependent field may share a constructor's name"
       """
       type flag: * { yes: flag }
-      type sample: * { sample_of: [yes: ℤ, sure: yes = yes, sample] }
-      let item: sample ≔ +4 sample_of reflect
+      type sample: * { wrap: [yes: ℤ; sure: yes = yes; sample] }
+      let item: sample ≔ +4 wrap reflect
       let value: ℤ ≔ item.yes
       let sure: +4 = +4 ≔ item.sure
       """
@@ -58,8 +58,8 @@ tests library example =
     computesSource
       "nested constructor brackets retain names and ordinary shadowing"
       """
-      type nested: * { nested_of: [value: ℤ, [value: string, sure: value = value, nested]] }
-      let item: nested ≔ +1 nested_of 'last' reflect
+      type nested: * { wrap: [value: ℤ; [value: string; sure: value = value; nested]] }
+      let item: nested ≔ +1 wrap 'last' reflect
       let value: string ≔ item.value
       let sure: 'last' = 'last' ≔ item.sure
       """
@@ -67,18 +67,18 @@ tests library example =
     rejectContaining "a missing field cannot be projected" "hath no field 'height'" $
       extended "let bad ≔ someone.height ",
     rejectContaining "a type of two constructors hath no fields" "hath no field 'x'" $
-      extended "type either: * { left: [x: ℤ, either], right: [x: ℤ, either] } let bad ≔ (+1 left).x ",
+      extended "type either: * { left: [x: ℤ; either], right: [x: ℤ; either] } let bad ≔ (+1 left).x ",
     rejectContaining "an indexed type hath no fields" "hath no field 'n'" $
-      extended "type by_cardinality: [ℤ, *] { by_cardinality_of: [n: ℤ, n by_cardinality] } let bad ≔ (+1 by_cardinality_of).n ",
+      extended "type by_cardinality: [ℤ; *] { by_cardinality_of: [n: ℤ; n by_cardinality] } let bad ≔ (+1 by_cardinality_of).n ",
     rejectContaining "an accessor's hidden name cannot be written" "hath no field 'name'" $
       extended "let bad ≔ someone wight.name ",
     normalisesTo
       "an importer projecteth a shown type's fields"
-      (compileWith (withModules [("people.tung", "show type wight: * { wight_of: [name: string, eld: ℤ, wight] } ")] library) "importer.tung" "bring people.tung let someone: wight ≔ 'tung' wight_of +1 let name: string ≔ someone.name ")
+      (compileWith (withModules [("people.tung", "show type wight: * { wrap: [name: string; eld: ℤ; wight] } ")] library) "importer.tung" "bring people.tung let someone: wight ≔ 'tung' wrap +1 let name: string ≔ someone.name ")
       "name"
       "'tung'",
     expectEq "the runner projecteth fields" (Right (Right 0, "tung")) $
-      compileWith library "dependent_fields.tung" (example ++ "bring type/one.tung let write:[string, 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ someone.name write ")
+      compileWith library "dependent_fields.tung" (example ++ "bring type/one.tung let write:[string; 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ someone.name write ")
         >>= (`runSimulated` [])
   ]
   where

@@ -5,6 +5,7 @@ bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/module.tung
 bring class/banach.tung
 bring class/hath_norm.tung
+bring class/normed.tung
 bring class/order/order_total.tung
 bring is.tung
 
@@ -12,8 +13,8 @@ bring is.tung
 ## as a value's product with itself is its norm squared. completeness is the
 ## banach space's, so a cauchy sequence in the inner product's norm hath a
 ## limit. like `banach`, the library giveth it no instance.
-show class hilbert: [ρ: * out, μ: *, @: ρ field, @: ρ order_total,
-  @: ρ hath_‖ ρ, @: μ group_+, @: ρ module μ, @: μ hath_‖ ρ, @: ρ hath_inner μ,
-  @: ρ banach μ, *] {
-    let inner_‖: [a: μ, (a inner a) = ((a ‖) · (a ‖))]
+show class hilbert: [ρ: * out; μ: *; @: ρ field; @: ρ order_total;
+  @: ρ hath_‖ ρ; @: μ group_+; @: ρ module μ; @: μ hath_‖ ρ; @: ρ normed μ;
+  @: ρ hath_inner μ; @: ρ banach μ; *] {
+    let inner_‖: [a: μ; (a inner a) = ((a ‖) · (a ‖))]
   }

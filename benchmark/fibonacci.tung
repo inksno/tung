@@ -1,6 +1,6 @@
 bring often.tung
 
-let fibonacci: [ℕ, ℕ] ≔ {
+let fibonacci: [ℕ; ℕ] ≔ {
   0             ^ 0,
   1             ^ 1,
   (n next) next ^ (n fibonacci) + ((n next) fibonacci)

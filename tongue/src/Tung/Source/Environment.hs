@@ -56,11 +56,12 @@ import Data.Set qualified as Set
 import GHC.Generics (Generic)
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
-import Tung.Core.Render (renderTermLevelled, renderTermWith)
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
 import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, lastQualifiedSegment, modelledHost)
 import Tung.Source.Error qualified as Error
+import Tung.Source.Level (leastParameters, parameterLevel)
+import Tung.Source.Render (renderTermLevelled, renderTermWith)
 import Tung.Token (SourceFailure, SourceSpan)
 
 data SourceProgram = SourceProgram
@@ -411,7 +412,7 @@ renderClosed SourceProgram {..} = renderTermIn (globals programEnvironment) (dis
 -- a definition's type as source writeth it. hover and `--name` show it. a
 -- written level showeth by its name, as `* @u`. an inferred level that may
 -- stay free taketh a fresh name in order of first occurrence, as
--- `[@α: * @u, α, α]`, so the signature written back keepeth each level its
+-- `[@α: * @u; α; α]`, so the signature written back keepeth each level its
 -- source `*` left polymorphic. any other inferred level showeth as its least
 -- value over the named ones, as `* @(u ⊔ v)`, or as a number when none is
 -- named, and a universe with no least level as `*`, which is what source
@@ -435,7 +436,7 @@ renderSignature SourceProgram {..} symbol Definition {definitionUniverses, defin
     available name = name `notElem` written && isNothing (lookupName name globalNames)
     universe level = maybe "*" (("* @" ++) . levelText names) (least level)
     least level
-      | null written && null free = Just (raise (U.parameterLevel (U.leastParameters definitionUniverses definitionConstraints) level) LZero)
+      | null written && null free = Just (raise (parameterLevel (leastParameters definitionUniverses definitionConstraints) level) LZero)
       | otherwise =
           let shown = U.normaliseLevel (mapLevelAtoms (snd (lowered free)) level)
            in if any hole (Set.toList (levelAtoms shown)) then Nothing else Just shown

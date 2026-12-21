@@ -1,12 +1,12 @@
 bring often.tung
 
-type lambda: [v: *, *] {
-  var: [v, v lambda],
-  abs: [v, v lambda, v lambda],
-  app: [v lambda, v lambda, v lambda]
+type lambda: [v: *; *] {
+  var: [v; v lambda],
+  abs: [v; v lambda; v lambda],
+  app: [v lambda; v lambda; v lambda]
 }
 
-let subst: [@: v hath_≍, target: v lambda, a: v, s: v lambda, v lambda]
+let subst: [@: v hath_≍; target: v lambda; a: v; s: v lambda; v lambda]
   ≔ match target {
     b var     ^ (a ≍ b) if s (b var),
     b abs t   ^ (a ≍ b) if (b abs t) (b abs (t subst a s)),

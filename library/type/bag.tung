@@ -21,21 +21,21 @@ bring type/two.tung
 # `empty`, `put`, `singleton`, and `to @(α bag)` build a bag, so equality,
 # `count`, `cardinality`, entries, and rendering do not hang on the order in
 # which values were added, and no set quotient is needed.
-type _bag: [α: *, valid: [(α ∧ ℕ) list, 𝟚], *] {
-  counted: [l: (α ∧ ℕ) list, (l valid) holdeth, α _bag valid]
+type _bag: [α: *; valid: [(α ∧ ℕ) list; 𝟚]; *] {
+  counted: [l: (α ∧ ℕ) list; (l valid) holdeth; α _bag valid]
 }
 
-let keys_sorted: [@: α order_total, l: (α ∧ ℕ) list, 𝟚]
+let keys_sorted: [@: α order_total; l: (α ∧ ℕ) list; 𝟚]
   ≔ (l map project₀) sorted
 
 ## a finite bag: each value with how many times it is held, in the canonical
 ## order of one lawful total-order dictionary, so two bags holding the same
 ## values the same number of times are one value however they were built.
-show let bag: [α: *, @: α order_total, *] ≔ α _bag keys_sorted
+show let bag: [α: *; @: α order_total; *] ≔ α _bag keys_sorted
 
 ## put `a` among the entries: count it once more, or give it a new entry in
 ## its place.
-let put_entry: [@: α order_total, (α ∧ ℕ) list, α, (α ∧ ℕ) list] ≔ {
+let put_entry: [@: α order_total; (α ∧ ℕ) list; α; (α ∧ ℕ) list] ≔ {
   list~empty,       a ^ (a ⸴ 0) ‥ list~empty,
   (b ⸴ k) ‥ entry…, a ^
     (a ≤ b) if
@@ -44,7 +44,7 @@ let put_entry: [@: α order_total, (α ∧ ℕ) list, α, (α ∧ ℕ) list] ≔
 }
 
 let lemma_map_if
-  : [@α: *, @β: *, c: 𝟚, a…: α list, b…: α list, f: [α, β],
+  : [@α, @β: *; c: 𝟚; a…, b…: α list; f: [α; β];
     ((c if a… b…) map f) = (c if (a… map f) (b… map f))]
   ≔ match c {
     yea ^ reflect,
@@ -53,7 +53,7 @@ let lemma_map_if
 
 ## putting into the entries putteth into their values.
 let lemma_put_keys
-  : [@: α order_total, entry…: (α ∧ ℕ) list, a: α,
+  : [@: α order_total; entry…: (α ∧ ℕ) list; a: α;
     ((entry… put_entry a) map project₀) =
       ((entry… map project₀) set_list~put a)]
   ≔ match entry… {
@@ -76,10 +76,10 @@ let lemma_put_keys
   }
 
 ## the bag holding nothing.
-show let empty: [@: α order_total, α bag] ≔ list~empty counted only
+show let empty: [@: α order_total; α bag] ≔ list~empty counted only
 
 ## put `a` once more into the bag.
-show let put: [@: α order_total, entry… counted proof: α bag, a: α, α bag]
+show let put: [@: α order_total; entry… counted proof: α bag; a: α; α bag]
   ≔ (entry… put_entry a) counted
     (((entry… put_entry a) keys_sorted) holdeth_from
       (((entry… lemma_put_keys a) symmetry) rewrite @(α list) @((entry… map
@@ -90,47 +90,47 @@ show let put: [@: α order_total, entry… counted proof: α bag, a: α, α bag]
           ((entry… keys_sorted) holdeth_to proof))))
 
 ## a bag holding `a` once.
-show let singleton: [@: α order_total, a: α, α bag] ≔ empty put a
+show let singleton: [@: α order_total; a: α; α bag] ≔ empty put a
 
-let from_list: [@: α order_total, α list, α bag] ≔ {
+let from_list: [@: α order_total; α list; α bag] ≔ {
   list~empty       ^ empty,
   first ‥ leftover ^ (leftover from_list) put first
 }
 
 ## the bag of a list's values, each as often as the list holdeth it.
-bizen: [@: α order_total, (α list) hath_to (α bag)] {
+bizen: [@: α order_total; (α list) hath_to (α bag)] {
   let convert ≔ from_list
 }
 
 ## each value with how many times the bag holdeth it, in increasing order.
-bizen: [@: α order_total, (α bag) hath_to ((α ∧ ℕ) list)] {
+bizen: [@: α order_total; (α bag) hath_to ((α ∧ ℕ) list)] {
   let convert: [entry… counted _:] ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
 }
 
-let count_entry: [@: α order_total, (α ∧ ℕ) list, α, ℕ] ≔ {
+let count_entry: [@: α order_total; (α ∧ ℕ) list; α; ℕ] ≔ {
   list~empty,       _ ^ 0,
   (b ⸴ k) ‥ entry…, a ^ (a set_list~equal b) if (k next) (entry… count_entry a)
 }
 
 ## how many times the bag holdeth `a`.
-show let count: [@: α order_total, entry… counted _: α bag, a: α, ℕ]
+show let count: [@: α order_total; entry… counted _: α bag; a: α; ℕ]
   ≔ entry… count_entry a
 
-bizen: [@: α order_total, (α bag) hath_∋ α] {
-  let ∋: [b:, a:] ≔ ((b count a) ≍ 0) if nay yea
+bizen: [@: α order_total; (α bag) hath_∋ α] {
+  let ∋: [b, a:] ≔ ((b count a) ≍ 0) if nay yea
 }
 
-let total: [@α: *, (α ∧ ℕ) list, ℕ] ≔ {
+let total: [@α: *; (α ∧ ℕ) list; ℕ] ≔ {
   list~empty   ^ 0,
   (_ ⸴ k) ‥ a… ^ (k next) + (a… total)
 }
 
 ## how many values the bag holdeth, counting each as often as it is held.
-bizen: [@: α order_total, (α bag) hath_cardinality] {
+bizen: [@: α order_total; (α bag) hath_cardinality] {
   let cardinality: [entry… counted _:] ≔ entry… total
 }
 
-let same_entries: [@: α order_total, (α ∧ ℕ) list, (α ∧ ℕ) list, 𝟚] ≔ {
+let same_entries: [@: α order_total; (α ∧ ℕ) list; (α ∧ ℕ) list; 𝟚] ≔ {
   list~empty,   list~empty   ^ yea,
   (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^
     ((a set_list~equal b) if (k ≍ m) nay) if (a… same_entries b…) nay,
@@ -140,22 +140,22 @@ let same_entries: [@: α order_total, (α ∧ ℕ) list, (α ∧ ℕ) list, 𝟚
 ## two bags are equal when they hold the same values the same number of
 ## times; their canonical entries make this independent of how they were
 ## built.
-bizen: [@: α order_total, (α bag) hath_≍] {
-  let ≍: [a counted _:, b counted _:] ≔ a same_entries b
+bizen: [@: α order_total; (α bag) hath_≍] {
+  let ≍: [a counted _, b counted _:] ≔ a same_entries b
 }
 
-let repeat_string: [s: string, ℕ, string] ≔ {
+let repeat_string: [s: string; ℕ; string] ≔ {
   0      ^ '',
   k next ^ (', ' · s) · (s repeat_string k)
 }
 
 ## each entry after the first, as `, a` once for each time it is held.
-let rest_string: [@α: *, @: α hath_to string, (α ∧ ℕ) list, string] ≔ {
+let rest_string: [@α: *; @: α hath_to string; (α ∧ ℕ) list; string] ≔ {
   list~empty   ^ '',
   (a ⸴ k) ‥ a… ^ ((a to @string) repeat_string (k next)) · (a… rest_string)
 }
 
-let entries_string: [@α: *, @: α hath_to string, (α ∧ ℕ) list, string] ≔ {
+let entries_string: [@α: *; @: α hath_to string; (α ∧ ℕ) list; string] ≔ {
   list~empty   ^ '',
   (a ⸴ k) ‥ a… ^
     ((a to @string) · ((a to @string) repeat_string k)) · (a… rest_string)
@@ -163,6 +163,6 @@ let entries_string: [@α: *, @: α hath_to string, (α ∧ ℕ) list, string] �
 
 ## a bag is written as its values in increasing order, each as often as it
 ## is held: the bag of `2`, `1`, `2` is `{1, 2, 2}`.
-bizen: [@α: *, @: α order_total, @: α hath_to string, (α bag) hath_to string] {
+bizen: [@α: *; @: α order_total; @: α hath_to string; (α bag) hath_to string] {
   let convert: [entry… counted _:] ≔ ('{' · (entry… entries_string)) · '}'
 }

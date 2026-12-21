@@ -1,17 +1,17 @@
 ## one list family storeth values, types, or type constructors.
-type list: [α: *, *] {
+type list: [α: *; *] {
   ∅: α list,
-  ‥: [head: α, tail: α list, α list]
+  ‥: [head: α; tail: α list; α list]
 }
 
 ## induction descendeth through the left list.
-let ·: [@α: *, left: α list, right: α list, α list] ≔ {_ ^ α list} unbuild list
-  @α right {head, _, leftover ^ head ‥ @α leftover} left
+let ·: [@α: *; left, right: α list; α list] ≔ {_ ^ α list} unbuild list @α
+  right {head, _, leftover ^ head ‥ @α leftover} left
 
-let map: [@α: *, @β: *, l: α list, f: [α, β], β list] ≔ {_ ^ β list} unbuild
-  list @α (∅ @β) {head, _, leftover ^ (head f) ‥ @β leftover} l
+let map: [@α, @β: *; l: α list; f: [α; β]; β list] ≔ {_ ^ β list} unbuild list
+  @α (∅ @β) {head, _, leftover ^ (head f) ‥ @β leftover} l
 
 ## fold replaceth ∅ with empty and ‥ with step, from right to left.
-let gather: [@α: *, @β: *, l: α list, empty: β, step: [α, β, β], β] ≔ {
+let gather: [@α, @β: *; l: α list; empty: β; step: [α; β; β]; β] ≔ {
   _: α list ^ β
 } unbuild list @α empty {head, _, leftover ^ head step leftover} l

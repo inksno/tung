@@ -12,20 +12,20 @@ bring type/two.tung
 ## a semiring with negation. `ring` reacheth `+` only through `semiring`;
 ## the bizen below maketh every ring a `group_+` through that same addition,
 ## so laws about a ring and its additive group share one dictionary.
-show class ring: [α: *, @: α semiring, @: α hath_-, *] {
-  let +_-: [a: α, (a + (a -)) = zero]
+show class ring: [α: *; @: α semiring; @: α hath_-; *] {
+  let +_-: [a: α; (a + (a -)) = zero]
 
-  let -_+: [a: α, ((a -) + a) = zero]
+  let -_+: [a: α; ((a -) + a) = zero]
 }
 
-bizen: [@: α ring, α group_+] {
+bizen: [@: α ring; α group_+] {
   let +_-: [a:] ≔ a +_-
 
   let -_+: [a:] ≔ a -_+
 }
 
-bizen: [@: β ring, @α: *, [α, β] ring] {
-  let -: [f:, a:] ≔ (a f) -
+bizen: [@: β ring; @α: *; [α; β] ring] {
+  let -: [f, a:] ≔ (a f) -
 
   let +_-: [f:] ≔ {a ^ (a f) +_-} extend
 
@@ -45,7 +45,7 @@ bizen: 𝟚 ring {
 }
 
 ## a negated left factor negateth the product.
-show let -_·: [@: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
+show let -_·: [@: α ring; a, b: α; ((a -) · b) = ((a · b) -)]
   ≔ (a · b) group_add~-_unique ((a -) · b) >{transit,
     ((a -) +_· a b) symmetry,
     (_ · b) leibnitz (a -_+),
@@ -53,7 +53,7 @@ show let -_·: [@: α ring, a: α, b: α, ((a -) · b) = ((a · b) -)]
   }
 
 ## a negated right factor negateth the product.
-show let ·_-: [@: α ring, a: α, b: α, (a · (b -)) = ((a · b) -)]
+show let ·_-: [@: α ring; a, b: α; (a · (b -)) = ((a · b) -)]
   ≔ (a · b) group_add~-_unique (a · (b -)) >{transit,
     (a ·_+ (b -) b) symmetry,
     (a ·) leibnitz (b -_+),
@@ -61,12 +61,12 @@ show let ·_-: [@: α ring, a: α, b: α, (a · (b -)) = ((a · b) -)]
   }
 
 ## two negations in a product cancel each other.
-show let -_·_-: [@: α ring, a: α, b: α, ((a -) · (b -)) = (a · b)] ≔ >{transit,
+show let -_·_-: [@: α ring; a, b: α; ((a -) · (b -)) = (a · b)] ≔ >{transit,
   (a -) ·_- b,
   - leibnitz (a -_· b),
   (a · b) group_add~-_-
 }
 
 ## the negated unit negateth.
-show let one_-_·: [@: α ring, a: α, ((one -) · a) = (a -)]
+show let one_-_·: [@: α ring; a: α; ((one -) · a) = (a -)]
   ≔ (one -_· a) transit (- leibnitz (a one_·))
