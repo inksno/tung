@@ -51,13 +51,13 @@ respace split = go False
 cases :: [(String, String, String)]
 cases =
   [ ( "redundant parentheses are dropped where the parse cannot change",
-      "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ≔ g (m tweak) @([α; β]) @({a ^ a}) @(α) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
+      "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ≔ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
       """
       let a ≔ m map
 
       let b ≔ g x h f x y [q r; c]
 
-      let c ≔ g (m tweak) @[α; β] @{a ^ a} @α @(ℕ list) (p).left (x: ℕ) ((a b) c)
+      let c ≔ g (m tweak) @[A; B] @{a ^ a} @A @(ℕ list) (p).left (x: ℕ) ((a b) c)
 
       let d ≔ f
 
@@ -69,11 +69,11 @@ cases =
       """
     ),
     ( "a product's last item of bare slots is flattened into it; named, implicit, and earlier inner products keep their brackets",
-      "type count: [[ℕ; *]] {}\ntype row: [α: *; [ℕ; *]] {}\nlet f: [x: ℤ; [[ℤ; ℤ]]] ≔ sorry\nlet g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry\nlet h: [[ℤ; ℤ]; ℤ] ≔ sorry\nlet i: [@a: *; [@b: *; b]] ≔ sorry\nlet j: [x: ℤ; [/* kept */ ℤ; ℤ]] ≔ sorry\n",
+      "type count: [[ℕ; *]] {}\ntype row: [A: *; [ℕ; *]] {}\nlet f: [x: ℤ; [[ℤ; ℤ]]] ≔ sorry\nlet g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry\nlet h: [[ℤ; ℤ]; ℤ] ≔ sorry\nlet i: [@a: *; [@b: *; b]] ≔ sorry\nlet j: [x: ℤ; [/* kept */ ℤ; ℤ]] ≔ sorry\n",
       """
       type count: [ℕ; *] {}
 
-      type row: [α: *; ℕ; *] {}
+      type row: [A: *; ℕ; *] {}
 
       let f: [x: ℤ; ℤ; ℤ] ≔ sorry
 
@@ -108,15 +108,15 @@ cases =
       """
     ),
     ( "adjacent slots of one kind and one written type are joined; a type naming a name, a requirement, or a comment keepeth them apart",
-      "let a: [@α: *; @β: *; x: α; y: α; z: β; α] ≔ x\nlet b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ≔ n\nlet c: [a lower: α; b lower: α; f: ℕ; ℕ] ≔ f\nlet d: [n: ℕ; m: n fin; @: α hath_≍; @: α hath_≍; ℕ] ≔ n\nlet e: [x: ℕ; /* kept */ y: ℕ; ℕ] ≔ x\nlet f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry\nlet g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry\n",
+      "let a: [@A: *; @B: *; x: A; y: A; z: B; A] ≔ x\nlet b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ≔ n\nlet c: [a lower: A; b lower: A; f: ℕ; ℕ] ≔ f\nlet d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ≔ n\nlet e: [x: ℕ; /* kept */ y: ℕ; ℕ] ≔ x\nlet f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry\nlet g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry\n",
       """
-      let a: [@α, @β: *; x, y: α; z: β; α] ≔ x
+      let a: [@A, @B: *; x, y: A; z: B; A] ≔ x
 
       let b: [n: ℕ; i, j: n fin; a: a fin; b: a fin; ℕ] ≔ n
 
-      let c: [a lower, b lower: α; f: ℕ; ℕ] ≔ f
+      let c: [a lower, b lower: A; f: ℕ; ℕ] ≔ f
 
-      let d: [n: ℕ; m: n fin; @: α hath_≍; @: α hath_≍; ℕ] ≔ n
+      let d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ≔ n
 
       let e: [x: ℕ; /* kept */
           y: ℕ; ℕ] ≔ x
@@ -179,10 +179,10 @@ cases =
       """
     ),
     ( "a wide member or axiom without a body keepeth its annotation beside the name",
-      "class laws: [α, β, γ: *; *] { let regroup: [a: α; b: α; c, d: β; e: γ; ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
+      "class laws: [A, B, C: *; *] { let regroup: [a: A; b: A; c, d: B; e: C; ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
       """
-      class laws: [α, β, γ: *; *] {
-        let regroup: [a, b: α; c, d: β; e: γ;
+      class laws: [A, B, C: *; *] {
+        let regroup: [a, b: A; c, d: B; e: C;
           ((a + b) + (c + d)) = ((a + c) + (b + d))]
       }
 
@@ -206,12 +206,12 @@ cases =
       """
     ),
     ( "a class body breaketh with a blank line between members and a short lambda stayeth whole",
-      "class hath_flip: [α: *; *] { let flip: [α; α] let flip_flip: [x: α; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
+      "class hath_flip: [A: *; *] { let flip: [A; A] let flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
       """
-      class hath_flip: [α: *; *] {
-        let flip: [α; α]
+      class hath_flip: [A: *; *] {
+        let flip: [A; A]
 
-        let flip_flip: [x: α; (x flip $ flip) = x]
+        let flip_flip: [x: A; (x flip $ flip) = x]
       }
 
       let twice: [ℕ; ℕ] ≔ {x ^ x + x}

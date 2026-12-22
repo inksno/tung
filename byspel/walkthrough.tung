@@ -74,15 +74,15 @@ let times: [ℤ; ℤ; ℤ] ≔ _ · _
 let add_three ≔ {a: ℤ ^ (a + +3: ℤ)}
 
 # 4. type inputs
-# `@α: *` is an implicit input: `*` is the type of types. a call leaveth α to
+# `@A: *` is an implicit input: `*` is the type of types. a call leaveth A to
 # inference, or giveth it after `@`; `@_` leaveth one to inference. names
-# joined by `,` share one type, so `@α, @β: *` is `@α: *; @β: *`.
-let constant: [@α, @β: *; a: α; _: β; α] ≔ a
+# joined by `,` share one type, so `@A, @B: *` is `@A: *; @B: *`.
+let constant: [@A, @B: *; a: A; _: B; A] ≔ a
 
 let hello: string ≔ 'hello' constant @string @_ +1
 
 # an input may itself be a function for every type.
-let both: [f: [@α: *; α; α]; ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
+let both: [f: [@A: *; A; A]; ℤ ∧ string] ≔ (+1 f) ⸴ ('one' f)
 
 let kept: ℤ ∧ string ≔ {a ^ a} both
 
@@ -113,7 +113,7 @@ let reply: [string optional; string] ≔ {
 }
 
 # a named input may be taken apart where it is named.
-let swap: [@α, @β: *; a ⸴ b: α ∧ β; β ∧ α] ≔ b ⸴ a
+let swap: [@A, @B: *; a ⸴ b: A ∧ B; B ∧ A] ≔ b ⸴ a
 
 # 7. recursion
 # a function may call itself on a smaller part of its input, so it always
@@ -126,7 +126,7 @@ let factorial: [ℕ; ℕ] ≔ {
 
 # `unbuild` is a type's own induction: a result type, then one method for
 # each constructor, given its fields and the results for its smaller parts.
-let tally: [@α: *; l: α list; ℕ] ≔ {_: α list ^ ℕ} unbuild list 0 {
+let tally: [@A: *; l: A list; ℕ] ≔ {_: A list ^ ℕ} unbuild list 0 {
   _, _, n ^ n next
 } l
 
@@ -138,19 +138,19 @@ type shape: * {
 }
 
 let area: [shape; ℕ] ≔ {
-  s square      ^ s · s,
-  w rectangle h ^ w · h
+  side square            ^ side · side,
+  width rectangle height ^ width · height
 }
 
-# an input before the last `*` is a parameter, as `α`, or an index, which
+# an input before the last `*` is a parameter, as `A`, or an index, which
 # each constructor chooseth. a `row` hath its length in its type, so `first`
 # needeth no case for an empty row.
-type row: [α: *; ℕ; *] {
-  stop: α row 0,
-  more: [@n: ℕ; α; α row n; α row (n next)]
+type row: [A: *; ℕ; *] {
+  stop: A row 0,
+  more: [@n: ℕ; A; A row n; A row (n next)]
 }
 
-let first: [@α: *; @n: ℕ; a more _: α row (n next); α] ≔ a
+let first: [@A: *; @n: ℕ; a more _: A row (n next); A] ≔ a
 
 # types that name each other form one group.
 type even: * {
@@ -188,10 +188,10 @@ let ages: string hashmap~table ℕ ≔ hashmap~empty hashmap~put 'tung' 1
 # law is a member whose type is an equation, which every bizen must prove. a
 # bizen giveth them for one type; elsewhere they are type classes and
 # instances.
-class hath_mirror: [α: *; *] {
-  let mirror: [α; α]
+class hath_mirror: [A: *; *] {
+  let mirror: [A; A]
 
-  let mirror_mirror: [a: α; (a mirror $ mirror) = a]
+  let mirror_mirror: [a: A; (a mirror $ mirror) = a]
 }
 
 bizen: 𝟚 hath_mirror {
@@ -205,7 +205,7 @@ bizen: 𝟚 hath_mirror {
 
 # a bizen may take inputs and requirements: an optional value mirroreth
 # when its content doth.
-bizen: [@α: *; @: α hath_mirror; (α optional) hath_mirror] {
+bizen: [@A: *; @: A hath_mirror; (A optional) hath_mirror] {
   let mirror ≔ {
     a some ^ (a mirror) some,
     none   ^ none
@@ -217,27 +217,29 @@ bizen: [@α: *; @: α hath_mirror; (α optional) hath_mirror] {
   }
 }
 
-# `@: α hath_mirror` asketh for a bizen that search findeth. `@_:` asketh the
+# `@: A hath_mirror` asketh for a bizen that search findeth. `@_:` asketh the
 # same, but a call may hand one in after `@`: a dictionary is a value, and
 # `hath_mirror_make` buildeth one from members.
-let mirror_twice: [@α: *; @_: α hath_mirror; a: α; α] ≔ a mirror $ mirror
+let mirror_twice: [@A: *; @_: A hath_mirror; a: A; A] ≔ a mirror $ mirror
 
 let unmoved: 𝟚 hath_mirror ≔ {a ^ a} hath_mirror_make {_ ^ reflect}
 
 let same: 𝟚 ≔ yea mirror_twice @_ @unmoved
 
-# a class may require another, as `[α: *; @: α hath_≍; *]`. `bizen 10:`
-# setteth a priority, `bizen fallback:` serveth when nothing else fitteth, and
-# `β: * out` marketh a class input that search findeth from the others.
-# an implicit class input may be one a later input's type fixeth: a
-# category's objects are values of a type `ο` that its arrow's kind fixeth, as
-# `semigroupoid: [@ο: *; ➝: [ο; ο; *]; *]`. a requirement bindeth the names
-# nothing else bindeth: `ο` after `@` as `@: ο: *`, which no call writeth, and
-# `➝` as `@➝: [ο; ο; *]`, so `@→` still reacheth the arrow; on functions `ο`
-# is `*`.
-let thrice: [@: ➝ semigroupoid @ο; @α: ο; f: α ➝ α; α ➝ α] ≔ f ▷ (f ▷ f)
+# a class may require another: in `[A: *; @: A hath_≍; *]` each bizen
+# carrieth its own parent, and `@_: A hath_≍` shareth the one search findeth.
+# `bizen 10:` setteth a priority, `bizen fallback:` serveth when nothing else
+# fitteth, and `B: * out` marketh a class input that search findeth from the
+# others.
+# a class's members may give types, as a category's morphisms: in
+# `semigroupoid: [object: *; *]`, `a ➝ b` is the morphisms between two objects,
+# and search findeth the category from the objects' type. a requirement
+# bindeth the names nothing else bindeth, as `object` in
+# `@: object semigroupoid`, so `@*` nameth the category on functions, whose
+# objects are types.
+let thrice: [@: object semigroupoid; @a: object; f: a ➝ a; a ➝ a] ≔ f ▽ (f ▽ f)
 
-let add_six: [ℤ; ℤ] ≔ add_two thrice @→
+let add_six: [ℤ; ℤ] ≔ add_two thrice @*
 
 # 12. proofs
 # `a = b` is the type of proofs that a and b are the same. `reflect` proveth
@@ -253,7 +255,7 @@ let zero_+: [n: ℕ; (0 + n) = n] ≔ match n {
 }
 
 # matching a proof on `reflect` maketh its two sides one.
-let turned: [@α: *; @a, @b: α; p: a = b; b = a] ≔ match p { reflect ^ reflect }
+let turned: [@A: *; @a, @b: A; p: a = b; b = a] ≔ match p { reflect ^ reflect }
 
 # `a ≠ b` sayeth that `a = b` cannot hold. no constructor maketh `yea = nay`,
 # so the function needeth no rows.
@@ -261,7 +263,7 @@ let yea_not_nay: yea ≠ nay ≔ {}
 
 # a value of a type with one constructor is that constructor of its fields,
 # so a pair taken apart and put back is the same pair.
-let swap_swap: [@α, @β: *; p: α ∧ β; ((p swap) swap) = p] ≔ reflect
+let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ≔ reflect
 
 # `sorry` standeth in for any value or proof not yet written, and
 # `axiom name: type` assumeth one. `--check` sheweth what each `sorry` must
@@ -271,18 +273,18 @@ let swap_swap: [@α, @β: *; p: α ∧ β; ((p swap) swap) = p] ≔ reflect
 # 13. paths
 # the interval `𝕀` runneth from `0` to `1`. `a ≡ b` is the type
 # of paths from a to b: functions of a point of the interval whose ends are a
-# and b. the ends' type is implicit, and `a ≡ @α b` stateth it
+# and b. the ends' type is implicit, and `a ≡ @A b` stateth it
 # where the ends do not show it. `i p` is the path p at the point i.
 let still: 3 ≡ 3 ≔ {_ ^ 3}
 
 # functions with a path between their values at every input have a path
 # between them.
-let function_path: [@α, @β: *; @f, @g: [α; β]; h: [a: α; (a f) ≡ (a g)]; f ≡ g]
+let function_path: [@A, @B: *; @f, @g: [A; B]; h: [a: A; (a f) ≡ (a g)]; f ≡ g]
   ≔ {i ^ {a ^ i (a h)}}
 
 # `compose` filleth an open box: from `a` along `p`, standing still on one
 # side, it walketh `p` backwards.
-let backwards: [@α: *; @a, @b: α; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
+let backwards: [@A: *; @a, @b: A; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
   i = 0 ^ j p,
   i = 1 ^ a
 }} compose 0 1 a}
@@ -291,9 +293,9 @@ let backwards: [@α: *; @a, @b: α; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
 let four: (+2 + +2) ≡ +4 ≔ two_and_two =_to_≡
 
 # 14. univalence
-# `α ≃ β` is an equivalence between types, here `∁`, which undoeth itself.
+# `A ≃ B` is an equivalence between types, here `∁`, which undoeth itself.
 # `≃_to_path`, built with `glue`, maketh it a path between the types.
-# `α coerce r s a` carrieth a value along a path of types from point r to s,
+# `A coerce r s a` carrieth a value along a path of types from point r to s,
 # and `transport` is `coerce 0 1`: here `yea` becometh `nay`.
 let not_not: [b: 𝟚; ((b ∁) ∁) ≡ b] ≔ match b {
   yea ^ {_ ^ yea},
@@ -318,7 +320,7 @@ let around: [circle; ℕ] ≔ {
   i loop ^ 0
 }
 
-# `α truncate` keepeth only that α hath a value, not which: `squash` joineth
+# `A truncate` keepeth only that A hath a value, not which: `squash` joineth
 # any two, so all are equal. `type/quotient.tung` buildeth quotients so.
 let all_one: (+1 inside) = (+2 inside) ≔ squash_=
 
@@ -337,18 +339,18 @@ fast echo: 𝟙 effect ≔ read bind {
   text some ^ (text write_line) then echo
 }
 
-# `ε fallible α` may stop with a failure ε, which `handle` may recover from.
+# `E fallible A` may stop with a failure E, which `handle` may recover from.
 let checked: [n: ℕ; string fallible ℕ] ≔ match n ≤ 150 {
   yea ^ n pure,
   nay ^ 'too old' fail
 }
 
-let report: 𝟙 effect ≔ (200 checked $ fallible~unwrap) bind {
+let report: 𝟙 effect ≔ (200 checked $ fallible~unmake) bind {
   why inject₀ ^ why write_line,
   n inject₁   ^ n line
 }
 
-# `σ hade φ α` readeth and changeth a state σ as it runneth in φ.
+# `S hade F A` readeth and changeth a state S as it runneth in F.
 let counted: ℕ hade effect ℕ ≔ >{then,
   {n ^ n + 1} hade~tweak,
   {n ^ n + 1} hade~tweak,
@@ -372,6 +374,6 @@ let main: 𝟙 effect ≔ >{then,
   (2 rectangle 3) area $ line,
   carried to @string $ write_line,
   report,
-  (counted hade~unwrap 10) bind {p ^ p project₀ $ line},
+  (counted hade~unmake 10) bind {p ^ p project₀ $ line},
   forked
 }

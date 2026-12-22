@@ -1,202 +1,204 @@
 ## birds from smullyan's "to mock a mockingbird" and named variants.
 # I a = a
-show let identity: [@α: *; a: α; α] ≔ a
+show let identity: [@A: *; a: A; A] ≔ a
 
 # I* f a = f a
-show let identity_once_removed: [@α, @β: *; f: [α; β]; a: α; β] ≔ a f
+show let identity_once_removed: [@A, @B: *; f: [A; B]; a: A; B] ≔ a f
 
 # I** f a b = f a b
-show let identity_twice_removed: [@α, @β, @γ: *; f: [α; β; γ]; a: α; b: β; γ]
+show let identity_twice_removed: [@A, @B, @C: *; f: [A; B; C]; a: A; b: B; C]
   ≔ a f b
 
 # another name for the identity bird.
-show let idiot: [@α: *; α; α] ≔ identity
+show let idiot: [@A: *; A; A] ≔ identity
 
 # A f a = f a
-show let applicator: [@α, @β: *; [α; β]; α; β] ≔ identity_once_removed
+show let applicator: [@A, @B: *; [A; B]; A; B] ≔ identity_once_removed
 
 # K a b = a
-show let kestrel: [@α, @β: *; a: α; b: β; α] ≔ a
+show let kestrel: [@A, @B: *; a: A; b: B; A] ≔ a
 
 # ki a b = b
-show let kite: [@α, @β: *; a: α; b: β; β] ≔ b
+show let kite: [@A, @B: *; a: A; b: B; B] ≔ b
 
 # the earlier name for the kite remaineth available.
-show let klubertanz: [@α, @β: *; α; β; β] ≔ kite
+show let klubertanz: [@A, @B: *; A; B; B] ≔ kite
 
 # B f g a = f (g a)
-show let bluebird: [@α, @β, @γ: *; f: [β; γ]; g: [α; β]; a: α; γ] ≔ (a g) f
+show let bluebird: [@A, @B, @C: *; f: [B; C]; g: [A; B]; a: A; C] ≔ (a g) f
 
 # B1 f g a b = f (g a b)
-show let blackbird: [@α, @β, @γ, @δ: *; g: [γ; δ]; f: [α; β; γ]; a: α; b: β; δ]
+show let blackbird: [@A, @B, @C, @D: *; g: [C; D]; f: [A; B; C]; a: A; b: B; D]
   ≔ (a f b) g
 
 # B2 f g a b c = f (g a b c)
 show let bunting
-  : [@α, @β, @γ, @δ, @ε: *; g: [δ; ε]; f: [α; β; γ; δ]; a: α; b: β; c: γ; d: δ;
-    ε]
+  : [@A, @B, @C, @D, @E: *; g: [D; E]; f: [A; B; C; D]; a: A; b: B; c: C; d: D;
+    E]
   ≔ (a f b c) g
 
 # B3 f g h a = f (g (h a))
-show let becard: [@α, @β, @γ, @δ: *; h: [δ; γ]; g: [β; δ]; f: [α; β]; a: α; γ]
+show let becard: [@A, @B, @C, @D: *; h: [D; C]; g: [B; D]; f: [A; B]; a: A; C]
   ≔ ((a f) g) h
 
 # C f a b = f b a
-show let cardinal: [@α, @β, @γ: *; f: [β; α; γ]; a: α; b: β; γ] ≔ b f a
+show let cardinal: [@A, @B, @C: *; f: [B; A; C]; a: A; b: B; C] ≔ b f a
 
 # C' f g a b = f (g b) a
-show let cardinal′: [@α, @β, @γ, @δ: *; f: [γ; α; δ]; g: [β; γ]; a: α; b: β; δ]
+show let cardinal′: [@A, @B, @C, @D: *; f: [C; A; D]; g: [B; C]; a: A; b: B; D]
   ≔ (b g) f a
 
 # C* f a b c = f a c b
 show let cardinal_once_removed
-  : [@α, @β, @γ, @δ: *; f: [α; γ; β; δ]; a: α; b: β; c: γ; δ]
+  : [@A, @B, @C, @D: *; f: [A; C; B; D]; a: A; b: B; c: C; D]
   ≔ a f c b
 
 # C** f a b c d = f a b d c
 show let cardinal_twice_removed
-  : [@α, @β, @γ, @δ, @ε: *; f: [α; β; δ; γ; ε]; a: α; b: β; c: γ; d: δ; ε]
+  : [@A, @B, @C, @D, @E: *; f: [A; B; D; C; E]; a: A; b: B; c: C; d: D; E]
   ≔ a f b d c
 
 # D f a g b = f a (g b)
-show let dove: [@α, @β, @γ, @δ: *; f: [α; γ; δ]; a: α; g: [β; γ]; b: β; δ]
+show let dove: [@A, @B, @C, @D: *; f: [A; C; D]; a: A; g: [B; C]; b: B; D]
   ≔ a f (b g)
 
 # B' f a g b = f a (g b)
-show let bluebird′: [@α, @β, @γ, @δ: *; [α; γ; δ]; α; [β; γ]; β; δ] ≔ dove
+show let bluebird′: [@A, @B, @C, @D: *; [A; C; D]; A; [B; C]; B; D] ≔ dove
 
 # D1 f a b g c = f a b (g c)
 show let dickcissel
-  : [@α, @β, @γ, @δ, @ε: *; f: [α; β; δ; ε]; a: α; b: β; g: [γ; δ]; c: γ; ε]
+  : [@A, @B, @C, @D, @E: *; f: [A; B; D; E]; a: A; b: B; g: [C; D]; c: C; E]
   ≔ a f b (c g)
 
 # D2 f g a h b = f (g a) (h b)
 show let dovekie
-  : [@α, @β, @γ, @δ, @ε: *; h: [γ; δ; ε]; g: [α; γ]; a: α; f: [β; δ]; b: β; ε]
+  : [@A, @B, @C, @D, @E: *; h: [C; D; E]; g: [A; C]; a: A; f: [B; D]; b: B; E]
   ≔ (a g) h (b f)
 
 # E f a g b c = f a (g b c)
 show let eagle
-  : [@α, @β, @γ, @δ, @ε: *; f: [α; δ; ε]; a: α; g: [β; γ; δ]; b: β; c: γ; ε]
+  : [@A, @B, @C, @D, @E: *; f: [A; D; E]; a: A; g: [B; C; D]; b: B; c: C; E]
   ≔ a f (b g c)
 
 # Ê f g a b h c d = f (g a b) (h c d)
 show let bald_eagle
-  : [@α, @β, @γ, @δ, @ρ, @σ, @τ: *; f: [ρ; σ; τ]; g: [α; β; ρ]; a: α; b: β;
-    h: [γ; δ; σ]; c: γ; d: δ; τ]
+  : [@A, @B, @C, @D, @R, @S, @T: *; f: [R; S; T]; g: [A; B; R]; a: A; b: B;
+    h: [C; D; S]; c: C; d: D; T]
   ≔ (a g b) f (c h d)
 
 # F a b f = f b a
-show let finch: [@α, @β, @γ: *; a: α; b: β; f: [β; α; γ]; γ] ≔ b f a
+show let finch: [@A, @B, @C: *; a: A; b: B; f: [B; A; C]; C] ≔ b f a
 
 # F* f a b c = f c b a
 show let finch_once_removed
-  : [@α, @β, @γ, @δ: *; f: [γ; β; α; δ]; a: α; b: β; c: γ; δ]
+  : [@A, @B, @C, @D: *; f: [C; B; A; D]; a: A; b: B; c: C; D]
   ≔ c f b a
 
 # G f g a b = f b (g a)
-show let goldfinch: [@α, @β, @γ, @δ: *; f: [β; γ; δ]; g: [α; γ]; a: α; b: β; δ]
+show let goldfinch: [@A, @B, @C, @D: *; f: [B; C; D]; g: [A; C]; a: A; b: B; D]
   ≔ b f (a g)
 
 # H f a b = f a b a
-show let hummingbird: [@α, @β, @γ: *; f: [α; β; α; γ]; a: α; b: β; γ] ≔ a f b a
+show let hummingbird: [@A, @B, @C: *; f: [A; B; A; C]; a: A; b: B; C] ≔ a f b a
 
 # J f a b c = f a (f c b)
 # a and c share a type.
-show let jay: [@α, @β: *; f: [α; β; β]; a: α; b: β; c: α; β] ≔ a f (c f b)
+show let jay: [@A, @B: *; f: [A; B; B]; a: A; b: B; c: A; B] ≔ a f (c f b)
 
 # joy f a b = f a
-show let joy: [@α, @β, @γ: *; f: [α; γ]; a: α; b: β; γ] ≔ a f
+show let joy: [@A, @B, @C: *; f: [A; C]; a: A; b: B; C] ≔ a f
 
 # joy' f a b c = f a b
-show let joy′: [@α, @β, @γ, @δ: *; f: [α; β; δ]; a: α; b: β; c: γ; δ] ≔ a f b
+show let joy′: [@A, @B, @C, @D: *; f: [A; B; D]; a: A; b: B; c: C; D] ≔ a f b
 
 # O a b = b (a b)
-show let owl: [@α, @β: *; f: [[α; β]; α]; b: [α; β]; β] ≔ (b f) b
+show let owl: [@A, @B: *; f: [[A; B]; A]; b: [A; B]; B] ≔ (b f) b
 
 # Q a b c = b (a c)
-show let queer: [@α, @β, @γ: *; g: [γ; α]; f: [α; β]; c: γ; β] ≔ (c g) f
+show let queer: [@A, @B, @C: *; g: [C; A]; f: [A; B]; c: C; B] ≔ (c g) f
 
 # Q1 a b c = a (c b)
-show let quixotic: [@α, @β, @γ: *; f: [α; γ]; b: β; g: [β; α]; γ] ≔ (b g) f
+show let quixotic: [@A, @B, @C: *; f: [A; C]; b: B; g: [B; A]; C] ≔ (b g) f
 
 # Q2 a b c = b (c a)
-show let quizzical: [@α, @β, @γ: *; a: α; g: [β; γ]; f: [α; β]; γ] ≔ (a f) g
+show let quizzical: [@A, @B, @C: *; a: A; g: [B; C]; f: [A; B]; C] ≔ (a f) g
 
 # Q3 a b c = c (a b)
-show let quirky: [@α, @β, @γ: *; g: [β; α]; b: β; f: [α; γ]; γ] ≔ (b g) f
+show let quirky: [@A, @B, @C: *; g: [B; A]; b: B; f: [A; C]; C] ≔ (b g) f
 
 # Q4 a b c = c (b a)
-show let quacky: [@α, @β, @γ: *; a: α; f: [α; β]; g: [β; γ]; γ] ≔ (a f) g
+show let quacky: [@A, @B, @C: *; a: A; f: [A; B]; g: [B; C]; C] ≔ (a f) g
 
 # R a b c = b c a
-show let robin: [@α, @β, @γ: *; a: α; f: [γ; α; β]; c: γ; β] ≔ c f a
+show let robin: [@A, @B, @C: *; a: A; f: [C; A; B]; c: C; B] ≔ c f a
 
 # R* f a b c = f b c a
 show let robin_once_removed
-  : [@α, @β, @γ, @δ: *; f: [β; γ; α; δ]; a: α; b: β; c: γ; δ]
+  : [@A, @B, @C, @D: *; f: [B; C; A; D]; a: A; b: B; c: C; D]
   ≔ b f c a
 
 # R** f a b c d = f a c d b
 show let robin_twice_removed
-  : [@α, @β, @γ, @δ, @ε: *; f: [α; γ; δ; β; ε]; a: α; b: β; c: γ; d: δ; ε]
+  : [@A, @B, @C, @D, @E: *; f: [A; C; D; B; E]; a: A; b: B; c: C; d: D; E]
   ≔ a f c d b
 
 # S f g a = f a (g a)
-show let starling: [@α, @β, @γ: *; f: [α; β; γ]; g: [α; β]; a: α; γ] ≔ a f (a g)
+show let starling: [@A, @B, @C: *; f: [A; B; C]; g: [A; B]; a: A; C] ≔ a f (a g)
 
 # T a b = b a
-show let thrush: [@α, @β: *; a: α; f: [α; β]; β] ≔ a f
+show let thrush: [@A, @B: *; a: A; f: [A; B]; B] ≔ a f
 
 # V a b c = c a b
-show let vireo: [@α, @β, @γ: *; a: α; b: β; f: [α; β; γ]; γ] ≔ a f b
+show let vireo: [@A, @B, @C: *; a: A; b: B; f: [A; B; C]; C] ≔ a f b
 
 # V* f a b c = f b a c
 show let vireo_once_removed
-  : [@α, @β, @γ, @δ: *; f: [β; α; γ; δ]; a: α; b: β; c: γ; δ]
+  : [@A, @B, @C, @D: *; f: [B; A; C; D]; a: A; b: B; c: C; D]
   ≔ b f a c
 
 # V** f a b c d = f a d b c
 show let vireo_twice_removed
-  : [@α, @β, @γ, @δ, @ε: *; f: [α; δ; β; γ; ε]; a: α; b: β; c: γ; d: δ; ε]
+  : [@A, @B, @C, @D, @E: *; f: [A; D; B; C; E]; a: A; b: B; c: C; d: D; E]
   ≔ a f d b c
 
 # W f a = f a a
-show let warbler: [@α, @β: *; f: [α; α; β]; a: α; β] ≔ a f a
+show let warbler: [@A, @B: *; f: [A; A; B]; a: A; B] ≔ a f a
 
 # W1 a b = b a a
-show let converse_warbler: [@α, @β: *; a: α; b: [α; α; β]; β] ≔ a b a
+show let converse_warbler: [@A, @B: *; a: A; b: [A; A; B]; B] ≔ a b a
 
 # another name for the converse warbler.
-show let worbler: [@α, @β: *; α; [α; α; β]; β] ≔ converse_warbler
+show let worbler: [@A, @B: *; A; [A; A; B]; B] ≔ converse_warbler
 
 # W* f a b = f a b b
-show let warbler_once_removed: [@α, @β, @γ: *; f: [α; β; β; γ]; a: α; b: β; γ]
+show let warbler_once_removed: [@A, @B, @C: *; f: [A; B; B; C]; a: A; b: B; C]
   ≔ a f b b
 
 # W** f a b c = f a b c c
 show let warbler_twice_removed
-  : [@α, @β, @γ, @δ: *; f: [α; β; γ; γ; δ]; a: α; b: β; c: γ; δ]
+  : [@A, @B, @C, @D: *; f: [A; B; C; C; D]; a: A; b: B; c: C; D]
   ≔ a f b c c
 
 # Φ f g h a = f (g a) (h a)
 show let phoenix
-  : [@α, @β, @γ, @δ: *; f: [β; γ; δ]; g: [α; β]; h: [α; γ]; a: α; δ]
+  : [@A, @B, @C, @D: *; f: [B; C; D]; g: [A; B]; h: [A; C]; a: A; D]
   ≔ (a g) f (a h)
 
 # S' f g h a = f (g a) (h a)
-show let starling′: [@α, @β, @γ, @δ: *; [β; γ; δ]; [α; β]; [α; γ]; α; δ]
+show let starling′: [@A, @B, @C, @D: *; [B; C; D]; [A; B]; [A; C]; A; D]
   ≔ phoenix
 
 # Ψ f g a b = f (g a) (g b)
 # a and b share a type.
-show let psi: [@α, @β, @γ: *; f: [β; β; γ]; g: [α; β]; a, b: α; γ]
+show let psi: [@A, @B, @C: *; f: [B; B; C]; g: [A; B]; a, b: A; C]
   ≔ (a g) f (b g)
 
 # Y f = f (Y f)
-# unbounded pure recursion is not total. a `fast` declaration, whose type endeth
-# in an effect, is the fixed point for effects.
-# show let sage: [@α: *; f: [α; α]; α] ≔ (f sage) f
+# a fixed point at every type would inhabit every type, so the sage is a fast
+# declaration and taketh effects only: `f sage` performeth nothing until
+# performed, and then performeth `f` given `f sage` itself.
+show fast sage: [@A: *; f: [A effect; A effect]; A effect] ≔ (f sage) f
+
 # L f a = f (a a)
 # show let f lark a [] (a a) f
 # M a = a a

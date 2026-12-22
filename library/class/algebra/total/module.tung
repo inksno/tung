@@ -11,24 +11,24 @@ bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
 bring is.tung
 
-## a module over a ring: an additive group `μ` that the ring `ρ` acteth on by
+## a module over a ring: an additive group `M` that the ring `R` acteth on by
 ## `∘`. the acting distributeth over both additions, composeth with the
 ## ring's multiplication, and leaveth values alone at `one`. the laws imply
-## that `+` on `μ` is commutative, so no law stateth it.
-show class module: [ρ, μ: *; @: ρ ring; @: μ group_+; *] {
-  let ∘: [ρ; μ; μ]
+## that `+` on `M` is commutative, so no law stateth it.
+show class module: [R, M: *; @: R ring; @: M group_+; *] {
+  let ∘: [R; M; M]
 
-  let ∘_+: [r: ρ; a, b: μ; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))]
+  let ∘_+: [r: R; a, b: M; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))]
 
-  let +_∘: [r, s: ρ; a: μ; ((r + s) ∘ a) = ((r ∘ a) + (s ∘ a))]
+  let +_∘: [r, s: R; a: M; ((r + s) ∘ a) = ((r ∘ a) + (s ∘ a))]
 
-  let ·_∘: [r, s: ρ; a: μ; ((r · s) ∘ a) = (r ∘ (s ∘ a))]
+  let ·_∘: [r, s: R; a: M; ((r · s) ∘ a) = (r ∘ (s ∘ a))]
 
-  let one_∘: [a: μ; (one ∘ a) = a]
+  let one_∘: [a: M; (one ∘ a) = a]
 }
 
 ## every ring is a module over itself, acting by its own multiplication.
-bizen: [@: ρ ring; ρ module ρ] {
+bizen: [@: R ring; R module R] {
   let ∘ ≔ ·
 
   let ∘_+: [r, a, b:] ≔ r ·_+ a b
@@ -42,25 +42,25 @@ bizen: [@: ρ ring; ρ module ρ] {
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth
 ## `b = zero` by cancelling.
-show let zero_∘: [@: ρ module μ; a: μ; ((zero @ρ) ∘ a) = zero] ≔ (
-  let doubled: ((((zero @ρ) ∘ a) + ((zero @ρ) ∘ a)) = ((zero @ρ) ∘ a))
-    ≔ ((+_∘ @ρ @μ zero zero a) symmetry) transit
-      ((_ ∘ a) leibnitz (zero_+ @ρ zero))
-  yield ((zero @ρ) ∘ a) +_cancel ((zero @ρ) ∘ a) zero
-    (doubled transit ((zero_+ @μ ((zero @ρ) ∘ a)) symmetry))
+show let zero_∘: [@: R module M; a: M; ((zero @R) ∘ a) = zero] ≔ (
+  let doubled: ((((zero @R) ∘ a) + ((zero @R) ∘ a)) = ((zero @R) ∘ a))
+    ≔ ((+_∘ @R @M zero zero a) symmetry) transit
+      ((_ ∘ a) leibnitz (zero_+ @R zero))
+  yield ((zero @R) ∘ a) +_cancel ((zero @R) ∘ a) zero
+    (doubled transit ((zero_+ @M ((zero @R) ∘ a)) symmetry))
 )
 
 ## every scalar sendeth `zero` to `zero`.
-show let ∘_zero: [@: ρ module μ; r: ρ; (r ∘ (zero @μ)) = zero] ≔ (
-  let doubled: (((r ∘ (zero @μ)) + (r ∘ (zero @μ))) = (r ∘ (zero @μ)))
-    ≔ ((∘_+ @ρ @μ r zero zero) symmetry) transit
-      ((r ∘) leibnitz (zero_+ @μ zero))
-  yield (r ∘ (zero @μ)) +_cancel (r ∘ (zero @μ)) zero
-    (doubled transit ((zero_+ @μ (r ∘ (zero @μ))) symmetry))
+show let ∘_zero: [@: R module M; r: R; (r ∘ (zero @M)) = zero] ≔ (
+  let doubled: (((r ∘ (zero @M)) + (r ∘ (zero @M))) = (r ∘ (zero @M)))
+    ≔ ((∘_+ @R @M r zero zero) symmetry) transit
+      ((r ∘) leibnitz (zero_+ @M zero))
+  yield (r ∘ (zero @M)) +_cancel (r ∘ (zero @M)) zero
+    (doubled transit ((zero_+ @M (r ∘ (zero @M))) symmetry))
 )
 
 ## a negated scalar negateth the outcome.
-show let -_∘: [@: ρ module μ; r: ρ; a: μ; ((r -) ∘ a) = ((r ∘ a) -)]
+show let -_∘: [@: R module M; r: R; a: M; ((r -) ∘ a) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_unique ((r -) ∘ a) >{transit,
     ((r -) +_∘ r a) symmetry,
     (_ ∘ a) leibnitz (r group_add~-_+),
@@ -68,7 +68,7 @@ show let -_∘: [@: ρ module μ; r: ρ; a: μ; ((r -) ∘ a) = ((r ∘ a) -)]
   }
 
 ## scaling a negated value negateth the outcome.
-show let ∘_-: [@: ρ module μ; r: ρ; a: μ; (r ∘ (a -)) = ((r ∘ a) -)]
+show let ∘_-: [@: R module M; r: R; a: M; (r ∘ (a -)) = ((r ∘ a) -)]
   ≔ (r ∘ a) -_unique (r ∘ (a -)) >{transit,
     (r ∘_+ (a -) a) symmetry,
     (r ∘) leibnitz (a group_add~-_+),
@@ -76,5 +76,5 @@ show let ∘_-: [@: ρ module μ; r: ρ; a: μ; (r ∘ (a -)) = ((r ∘ a) -)]
   }
 
 ## the negated unit scalar negateth.
-show let one_-_∘: [@: ρ module μ; a: μ; (((one @ρ) -) ∘ a) = (a -)]
+show let one_-_∘: [@: R module M; a: M; (((one @R) -) ∘ a) = (a -)]
   ≔ (one -_∘ a) transit (- leibnitz (a one_∘))

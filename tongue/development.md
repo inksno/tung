@@ -97,6 +97,7 @@ without a layer:
 | `Tung.Concrete`                | the lossless concrete syntax tree from pieces and parser marks                                                         |
 | `Tung.Identity`                | nominal module and symbol identities, symbol sharing, and import namespaces                                            |
 | `Tung.Primitive`               | one host catalogue, nominal constructor identities, and pure operations                                                |
+| `Tung.Web`                     | a bounded, one-request-per-connection http/1.1 transport for the runner's server effects                               |
 | `Tung.Core.Syntax`             | core terms, binder-aware traversals, product telescopes, and application spines                                        |
 | `Tung.Core.Check`              | independent kernel checking and checked environments                                                                   |
 | `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                                        |

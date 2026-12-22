@@ -1,5 +1,5 @@
-# paths over the interval `𝕀`. `α path a b`, with `α: [𝕀; *]`, is the type
-# of paths from `a: 0 α` to `b: 1 α`; a path is a function of an interval
+# paths over the interval `𝕀`. `A path a b`, with `A: [𝕀; *]`, is the type
+# of paths from `a: 0 A` to `b: 1 A`; a path is a function of an interval
 # variable whose ends are definitional, and `i p` is `p` at `i`. the interval
 # is cartesian, so reversing twice, and `transit`'s units and associativity,
 # hold only up to a square. `leibnitz`, `symmetry`, `transit`, `extend`, and
@@ -8,17 +8,17 @@
 # name can serve both, and a module that bringeth both writeth `is~leibnitz`
 # or `path~leibnitz`.
 ## a path along a type that standeth still: `a ≡ b` is
-## `{_ ^ α} path a b`.
-show let ≡: [@α: *; a, b: α; *] ≔ {_ ^ α} path a b
+## `{_ ^ A} path a b`.
+show let ≡: [@A: *; a, b: A; *] ≔ {_ ^ A} path a b
 
 ## the path that standeth still at `a`.
-show let constant: [@α: *; a: α; a ≡ a] ≔ {_ ^ a}
+show let constant: [@A: *; a: A; a ≡ a] ≔ {_ ^ a}
 
 ## the square of `p` at the meet of two points: at `i` it is the path from
 ## `a` to `i p` along `p`, so it standeth still at `a` where `i` is zero and
 ## is `p` where `i` is one. the side where `i` is one fireth `p` up from `a`
 ## at each point of the composition.
-show let meet: [@α: *; @a, @b: α; p: a ≡ b; {i ^ a ≡ (i p)} path (a constant) p]
+show let meet: [@A: *; @a, @b: A; p: a ≡ b; {i ^ a ≡ (i p)} path (a constant) p]
   ≔ {i ^ {j ^ {k ^ {
     i = 0 ^ a,
     j = 0 ^ a,
@@ -36,7 +36,7 @@ show let meet: [@α: *; @a, @b: α; p: a ≡ b; {i ^ a ≡ (i p)} path (a consta
 ## `i p` to `b` along `p`, so it is `p` where `i` is zero and standeth still
 ## at `b` where `i` is one. it composeth down from one, as `meet` composeth
 ## up from zero.
-show let join: [@α: *; @a, @b: α; p: a ≡ b; {i ^ (i p) ≡ b} path p (b constant)]
+show let join: [@A: *; @a, @b: A; p: a ≡ b; {i ^ (i p) ≡ b} path p (b constant)]
   ≔ {i ^ {j ^ {k ^ {
     i = 0 ^ {l ^ {
       k = 0 ^ l p,
@@ -53,13 +53,13 @@ show let join: [@α: *; @a, @b: α; p: a ≡ b; {i ^ (i p) ≡ b} path p (b cons
 ## path induction: what holdeth of `a` with the path standing still holdeth
 ## of every end with its path, carried along `p` and `p meet`.
 show let induction
-  : [@α: *; @a, @b: α; p: a ≡ b; motive: [c: α; a ≡ c; *];
+  : [@A: *; @a, @b: A; p: a ≡ b; motive: [c: A; a ≡ c; *];
     a motive (a constant); b motive p]
   ≔ {i ^ (i p) motive (i (p meet))} transport
 
 ## a path read backwards: at `i` it composeth `a` along `p` where `i` is
 ## zero and standeth still where `i` is one.
-show let symmetry: [@α: *; @a, @b: α; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
+show let symmetry: [@A: *; @a, @b: A; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
   i = 0 ^ j p,
   i = 1 ^ a
 }} compose 0 1 a}
@@ -67,7 +67,7 @@ show let symmetry: [@α: *; @a, @b: α; p: a ≡ b; b ≡ a] ≔ {i ^ {j ^ {
 ## a path read backwards twice is the path, by a square that standeth still
 ## where the composition's own side would.
 show let symmetry_symmetry
-  : [@α: *; @a, @b: α; p: a ≡ b; ((p symmetry) symmetry) ≡ p]
+  : [@A: *; @a, @b: A; p: a ≡ b; ((p symmetry) symmetry) ≡ p]
   ≔ p induction {c, q ^ ((q symmetry) symmetry) ≡ q} {k ^ {i ^ {j ^ {
     i = 0 ^ {m ^ {
       j = 0 ^ a,
@@ -79,29 +79,29 @@ show let symmetry_symmetry
   }} compose 0 1 a}}
 
 ## a function keepeth paths: the image of a path.
-show let leibnitz: [@α, @β: *; @a, @b: α; f: [α; β]; p: a ≡ b; (a f) ≡ (b f)]
+show let leibnitz: [@A, @B: *; @a, @b: A; f: [A; B]; p: a ≡ b; (a f) ≡ (b f)]
   ≔ {i ^ (i p) f}
 
 ## function extensionality: functions with a path between their values at
 ## every input have a path between them, also when the result type dependeth
 ## on the input.
 show let extend
-  : [@α: *; @β: [α; *]; @f, @g: [a: α; a β]; h: [a: α; (a f) ≡ (a g)]; f ≡ g]
+  : [@A: *; @B: [A; *]; @f, @g: [a: A; a B]; h: [a: A; (a f) ≡ (a g)]; f ≡ g]
   ≔ {i ^ {a ^ i (a h)}}
 
 ## function extensionality for implicit inputs, as `extend` is for explicit
 ## ones.
 show let extend_implicit
-  : [@α: *; @β: [α; *]; @f, @g: [@a: α; a β]; h: [@a: α; (f @a) ≡ (g @a)];
-    f ≡ @[@a: α; a β] g]
+  : [@A: *; @B: [A; *]; @f, @g: [@a: A; a B]; h: [@a: A; (f @a) ≡ (g @a)];
+    f ≡ @[@a: A; a B] g]
   ≔ {i ^ {@a ^ i (h @a)}}
 
 ## the path over `p` from a value to its transport along `p`.
-show let transport_fill: [@α, @β: *; p: α ≡ β; a: α; p path a (p transport a)]
+show let transport_fill: [@A, @B: *; p: A ≡ B; a: A; p path a (p transport a)]
   ≔ {i ^ p coerce 0 i a}
 
 ## paths join end to end: the composition of `p` with `q` above it.
-show let transit: [@α: *; @a, @b, @c: α; p: a ≡ b; q: b ≡ c; a ≡ c] ≔ {
+show let transit: [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; a ≡ c] ≔ {
   i ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ j q
@@ -110,7 +110,7 @@ show let transit: [@α: *; @a, @b, @c: α; p: a ≡ b; q: b ≡ c; a ≡ c] ≔ 
 
 ## a path that standeth still, joined before `q`, is `q`.
 show let constant_transit
-  : [@α: *; @a, @b: α; q: a ≡ b; ((a constant) transit q) ≡ q]
+  : [@A: *; @a, @b: A; q: a ≡ b; ((a constant) transit q) ≡ q]
   ≔ {k ^ {i ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ j q,
@@ -119,7 +119,7 @@ show let constant_transit
 
 ## a path that standeth still, joined after `p`, is `p`.
 show let transit_constant
-  : [@α: *; @a, @b: α; p: a ≡ b; (p transit (b constant)) ≡ p]
+  : [@A: *; @a, @b: A; p: a ≡ b; (p transit (b constant)) ≡ p]
   ≔ {k ^ {i ^ {j ^ {
     i = 0 ^ a,
     i = 1 ^ b,
@@ -128,7 +128,7 @@ show let transit_constant
 
 ## joining paths is associative, by induction on the last path.
 show let transit_transit
-  : [@α: *; @a, @b, @c, @d: α; p: a ≡ b; q: b ≡ c; r: c ≡ d;
+  : [@A: *; @a, @b, @c, @d: A; p: a ≡ b; q: b ≡ c; r: c ≡ d;
     ((p transit q) transit r) ≡ (p transit (q transit r))]
   ≔ r induction {e, s ^ ((p transit q) transit s) ≡ (p transit (q transit s))}
     (((p transit q) transit_constant) transit
@@ -137,7 +137,7 @@ show let transit_transit
 ## the square that `transit` filleth: its sides are `p` and `p transit q`,
 ## and its ends `a` standing still and `q`.
 show let transit_square
-  : [@α: *; @a, @b, @c: α; p: a ≡ b; q: b ≡ c;
+  : [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c;
     {i ^ (i p) ≡ (i (p transit q))} path (a constant) q]
   ≔ {i ^ {k ^ {j ^ {
     i = 0 ^ a,

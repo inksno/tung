@@ -4,7 +4,7 @@ bring type/one.tung
 bring type/optional.tung
 
 ## sequencing discardeth the first outcome.
-let then: [@α, @β: *; first: α effect; after: β effect; β effect]
+let then: [@A, @B: *; first: A effect; after: B effect; B effect]
   ≔ first effect_bind {_ ^ after}
 
 type nat: * {

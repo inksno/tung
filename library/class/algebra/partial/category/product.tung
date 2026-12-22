@@ -1,67 +1,25 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/dual.tung
-bring class/algebra/partial/category/isomorphism.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
+bring type/and.tung
 
-## a product of `α` and `β` in the category `➝`: an object `π` with
-## morphisms `p₀` to `α` and `p₁` to `β` through which every two morphisms
-## from one object to `α` and `β` factor by exactly one morphism. it is a
-## limit of a diagram of two objects, stated without one.
-show type product: [@: ο: *; @➝: [ο; ο; *]; @α, @β, @π: ο; p₀: π ➝ α; p₁: π ➝ β;
-  @category: ➝ category; *] {
-    product_of: [factor: [@γ: ο; f: γ ➝ α; g: γ ➝ β; γ ➝ π];
-      factor_▷₀: [@γ: ο; f: γ ➝ α; g: γ ➝ β; ((f factor g) ▷ p₀) = f];
-      factor_▷₁: [@γ: ο; f: γ ➝ α; g: γ ➝ β; ((f factor g) ▷ p₁) = g];
-      factor_unique: [@γ: ο; g, h: γ ➝ π; agree₀: (g ▷ p₀) = (h ▷ p₀);
-        agree₁: (g ▷ p₁) = (h ▷ p₁); g = h]; p₀ product p₁ @➝]
-  }
+## product semigroupoid.
+bizen: [@: A semigroupoid; @: B semigroupoid; (A ∧ B) semigroupoid] {
+  let ➝: [a, b:] ≔ ((a project₀) ➝ (b project₀)) ∧ ((a project₁) ➝ (b project₁))
 
-## two products of `α` and `β` are isomorphic: each factoreth through the
-## other, and each round trip factoreth the projections through themselves,
-## as `identity` doth.
-show let unique
-  : [@: ➝ category @ο; @α, @β, @π, @ρ: ο; @p₀: π ➝ α; @p₁: π ➝ β; @q₀: ρ ➝ α;
-    @q₁: ρ ➝ β; p: p₀ product p₁ @➝; q: q₀ product q₁ @➝; π ≅ ρ @➝]
-  ≔ match p, q {
-    p_factor product_of p_▷₀ p_▷₁ p_unique, q_factor product_of q_▷₀ q_▷₁
-      q_unique ^ (
-        let there ≔ p₀ q_factor p₁
-        let again ≔ q₀ p_factor q₁
-        yield there isomorphism_of again
-          ((there ▷ again) p_unique identity >{transit,
-            there ▷_▷ again p₀,
-            (there ▷ _) leibnitz (q₀ p_▷₀ q₁),
-            p₀ q_▷₀ p₁,
-            (p₀ identity_▷) symmetry
-          } >{transit,
-            there ▷_▷ again p₁,
-            (there ▷ _) leibnitz (q₀ p_▷₁ q₁),
-            p₀ q_▷₁ p₁,
-            (p₁ identity_▷) symmetry
-          })
-          ((again ▷ there) q_unique identity >{transit,
-            again ▷_▷ there q₀,
-            (again ▷ _) leibnitz (p₀ q_▷₀ p₁),
-            q₀ p_▷₀ q₁,
-            (q₀ identity_▷) symmetry
-          } >{transit,
-            again ▷_▷ there q₁,
-            (again ▷ _) leibnitz (p₀ q_▷₁ p₁),
-            q₀ p_▷₁ q₁,
-            (q₁ identity_▷) symmetry
-          })
-      )
-  }
+  let ▽: [f, g:] ≔ ((f project₀) ▽ (g project₀)) ⸴ ((f project₁) ▽ (g project₁))
 
-## a coproduct of `α` and `β` in `➝`: a product in its dual, so every two
-## morphisms from `α` and `β` to one object factor through `i₀` and `i₁` by
-## exactly one morphism, wrapped.
-show let product_co: [@: ➝ category @ο; @α, @β, @σ: ο; i₀: α ➝ σ; i₁: β ➝ σ; *]
-  ≔ (i₀ wrap) product (i₁ wrap) @(➝ dual)
+  let ▽_▽: [f₀ ⸴ f₁, g₀ ⸴ g₁, h₀ ⸴ h₁:]
+    ≔ (_ ⸴ _) leibnitz_both (f₀ ▽_▽ g₀ h₀) (f₁ ▽_▽ g₁ h₁)
+}
 
-## two coproducts of `α` and `β` are isomorphic, being products in the dual.
-show let unique_co
-  : [@: ➝ category @ο; @α, @β, @σ, @τ: ο; @i₀: α ➝ σ; @i₁: β ➝ σ; @j₀: α ➝ τ;
-    @j₁: β ➝ τ; p: i₀ product_co i₁ @➝; q: j₀ product_co j₁ @➝; σ ≅ τ @➝]
-  ≔ (p unique q) ≅_unwrap
+## product category.
+bizen: [@: A category; @: B category; (A ∧ B) category] {
+  let identity ≔ identity ⸴ identity
+
+  let identity_▽: [f₀ ⸴ f₁:]
+    ≔ (_ ⸴ _) leibnitz_both (f₀ identity_▽) (f₁ identity_▽)
+
+  let ▽_identity: [f₀ ⸴ f₁:]
+    ≔ (_ ⸴ _) leibnitz_both (f₀ ▽_identity) (f₁ ▽_identity)
+}

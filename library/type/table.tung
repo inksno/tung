@@ -1,11 +1,11 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
+bring combinator.tung
 bring is.tung
 bring type/and.tung
 bring type/list.tung
@@ -14,48 +14,48 @@ bring type/two.tung
 
 ## a list-backed finite association table. its constructor `from_list` is
 ## public, so a table may hold duplicate keys.
-show type table: [α, β: *; *] { from_list: [(α ∧ β) list; α table β] }
+show type table: [A, B: *; *] { from_list: [(A ∧ B) list; A table B] }
 
-show let empty: [@α, @β: *; α table β] ≔ list~empty from_list
+show let empty: [@A, @B: *; A table B] ≔ list~empty from_list
 
-show let singleton: [@α, @β: *; key: α; value: β; α table β]
+show let singleton: [@A, @B: *; key: A; value: B; A table B]
   ≔ key ⸴ value $ ‥ list~empty $ from_list
 
-show let entries: [@α, @β: *; l from_list: α table β; (α ∧ β) list] ≔ l
+show let entries: [@A, @B: *; l from_list: A table B; (A ∧ B) list] ≔ l
 
 show let lookup
-  : [@: α hath_≍; @β: *; l from_list: α table β; key: α; β optional]
+  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; B optional]
   ≔ l find {pair ^ key ≍ (pair project₀)} $ map project₁
 
 show let put
-  : [@: α hath_≍; @β: *; l from_list: α table β; key: α; value: β; α table β]
+  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; value: B; A table B]
   ≔ (key ⸴ value) ‥ (l sift {pair ^ key ≭ (pair project₀)}) $ from_list
 
-show let rid: [@: α hath_≍; @β: *; l from_list: α table β; key: α; α table β]
+show let rid: [@: A hath_≍; @B: *; l from_list: A table B; key: A; A table B]
   ≔ l sift {pair ^ key ≭ (pair project₀)} $ from_list
 
-show let keys: [@α, @β: *; l from_list: α table β; α list] ≔ l map project₀
+show let keys: [@A, @B: *; l from_list: A table B; A list] ≔ l map project₀
 
-show let values: [@α, @β: *; l from_list: α table β; β list] ≔ l map project₁
+show let values: [@A, @B: *; l from_list: A table B; B list] ≔ l map project₁
 
-bizen: [@: α hath_≍; @β: *; (α table β) hath_∋ α] {
+bizen: [@: A hath_≍; @B: *; (A table B) hath_∋ A] {
   let ∋: [t, key:] ≔ (t lookup key) is_some
 }
 
-bizen: [@α: *; (α table) functor] {
+bizen: [@A: *; (A table) functor] {
   let map: [l from_list:; f:] ≔ l map (_ map f) $ from_list
 
-  let identity_map: [@β:; entries from_list:]
+  let identity_map: [@B:; entries from_list:]
     ≔ from_list leibnitz
-      ({l: (α ∧ β) list ^ (l functor~map (_ functor~map identity)) = l} unbuild
+      ({l: (A ∧ B) list ^ (l functor~map (_ functor~map identity)) = l} unbuild
         list reflect {
           first, _, proof ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz proof }
         } entries)
 
-  let map_map: [@β, @γ, @δ:; entries from_list:; f, g:]
+  let map_map: [@B, @C, @D:; entries from_list:; f, g:]
     ≔ from_list leibnitz
       ({
-        l: (α ∧ β) list ^ <{functor~map, l, _ functor~map f, _ functor~map g} =
+        l: (A ∧ B) list ^ <{functor~map, l, _ functor~map f, _ functor~map g} =
           (l functor~map (_ functor~map (f ▷ g)))
       } unbuild list reflect {
         first, _, proof ^ match first {
@@ -64,22 +64,22 @@ bizen: [@α: *; (α table) functor] {
       } entries)
 }
 
-bizen: [@α: *; (α table) hath_sift] {
+bizen: [@A: *; (A table) hath_sift] {
   let sift: [l from_list:; predicate:]
     ≔ l sift (project₁ ▷ predicate) $ from_list
 }
 
-bizen: [@α, @β: *; (α table β) hath_cardinality] {
+bizen: [@A, @B: *; (A table B) hath_cardinality] {
   let cardinality: [t:] ≔ (t entries) cardinality
 }
 
-show let join: [@: α hath_≍; @β: *; first, other: α table β; α table β]
+show let join: [@: A hath_≍; @B: *; first, other: A table B; A table B]
   ≔ (other entries) gather₁ first {
     t, pair ^ t put (pair project₀) (pair project₁)
   }
 
 show let tweak
-  : [@: α hath_≍; @β: *; l from_list: α table β; key: α; f: [β; β]; α table β]
+  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; f: [B; B]; A table B]
   ≔ l map {pair ^ match key ≍ (pair project₀) {
     nay ^ pair,
     yea ^ pair map f

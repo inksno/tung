@@ -91,7 +91,7 @@ tests =
     normalisesTo "later lambda annotations seeth earlier binders" (compile "let shadow ≔ identity let identity ≔ {shadow:*, x:shadow ^ x}" []) "* shadow *" "*",
     normalisesTo "a later local let doth not hide an earlier global use" (compile "let before ≔ (let x ≔ later let later ≔ +0 yield x) let later ≔ +1" []) "before" "+1",
     expectEq "a bizen may precede a helper that useth its class at another type" (Right True) $
-      checked "class keeps: [α: *; *] { let keep: [α; α] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:] ≔ v } " [],
+      checked "class keeps: [A: *; *] { let keep: [A; A] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:] ≔ v } " [],
     expectEq "an ambiguous name that is no constructor still bindeth a recursive input" (Right True) $
       checked "bring a.tung bring b.tung type nat:* { z: nat, s: [nat; nat] } let count: [n: nat; same: nat; nat] ≔ match n { z ^ same, m s ^ m count same } " [("a.tung", "show let same ≔ * "), ("b.tung", "show let same ≔ * ")],
     rejectContaining "an ambiguous constructor in a pattern is rejected" "ambiguous name 'yes'" $
@@ -125,19 +125,19 @@ mutualModuleTests =
     accepts "a member use met by its own requirement doth not wait in a cycle" $
       compile
         """
-        class parent:[α:*; *] { let tag:α }
-        class child:[α:*; @:α parent; *] { let other:α }
-        type box:[α:*; *] { wrap:[α; α box] }
-        let helper:[@α:*; @:α child; α box] ≔ (other @α) wrap
-        bizen:[@α:*; @:α child; (α box) parent] { let tag ≔ helper }
-        bizen:[@α:*; @:α child; (α box) child] { let other ≔ (tag @α) wrap }
+        class parent:[A:*; *] { let tag:A }
+        class child:[A:*; @:A parent; *] { let other:A }
+        type box:[A:*; *] { wrap:[A; A box] }
+        let helper:[@A:*; @:A child; A box] ≔ (other @A) wrap
+        bizen:[@A:*; @:A child; (A box) parent] { let tag ≔ helper }
+        bizen:[@A:*; @:A child; (A box) child] { let other ≔ (tag @A) wrap }
         """
         []
   ]
     ++ [ rejectContaining label "declaration cycle" (compile source [])
        | (label, source) <-
            [ ("a type alias cannot join an inductive cycle", "type a:* { make:[t; a] } let t:* ≔ a"),
-             ("a class cannot join an inductive cycle", "type a:* { make:[a c; a] } class c:[α:*; *] { let witness:a }")
+             ("a class cannot join an inductive cycle", "type a:* { make:[a c; a] } class c:[A:*; *] { let witness:a }")
            ]
        ]
   where
@@ -162,10 +162,10 @@ proofAuditTests =
       program <- base
       audited <- auditProof program "proved"
       pure (sortOn fst [(dependencySymbol, dependencyKind) | ProofDependency {..} <- auditDependencies audited]),
-    expectEq "an axiom policy resolveth a re-export by its visible alias" (Right ()) do
+    accepts "an axiom policy resolveth a re-export by its visible alias" do
       program <- base
       auditProof program "public_proof" >>= verifyProof program True (Just ["shared~visible"]),
-    reject "allowing a re-exported axiom doth not allow a private dependency" do
+    rejectContaining "allowing a re-exported axiom doth not allow a private dependency" "axiom is not allowed: base.tung::hidden" do
       program <- base
       auditProof program "proved" >>= verifyProof program True (Just ["shared~visible"])
   ]
@@ -240,7 +240,7 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
     module' order index =
       let declarations =
             [ "show type t" ++ show index ++ ": * { c" ++ show index ++ ": t" ++ show index ++ " }",
-              "show class h" ++ show index ++ ": [α: *; *] { let pick" ++ show index ++ ": [α; α] }",
+              "show class h" ++ show index ++ ": [A: *; *] { let pick" ++ show index ++ ": [A; A] }",
               "bizen: t" ++ show index ++ " h" ++ show index ++ " { let pick" ++ show index ++ ": [x:] ≔ x }",
               "show let v" ++ show index ++ ": t" ++ show index ++ " ≔ c" ++ show index ++ " pick" ++ show index,
               "let secret ≔ *"
@@ -257,6 +257,6 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
           value index = space aliased index ++ "~v" ++ show (index :: Int)
           root = intercalate "\n" (importOrder ["bring " ++ path index ++ (if aliased then " " ++ space aliased index else "") | index <- [0 :: Int .. 2]] ++ ["let answer ≔ (" ++ value 0 ++ " both " ++ value 1 ++ ") both " ++ value 2])
           chains = [(space aliased importer ++ "~r" ++ show target, space aliased target ++ "~v" ++ show target) | (importer, target) <- edges]
-      program <- compile (root ++ "\ntype pair: [α: *; β: *; *] { both: [α; β; α pair β] }") modules
+      program <- compile (root ++ "\ntype pair: [A: *; B: *; *] { both: [A; B; A pair B] }") modules
       same <- traverse (uncurry (sameNormalIn program)) chains
       if and same then traverse (typeOfName program) ["answer"] else Left ("a re-export lost its identity in " ++ show edges)

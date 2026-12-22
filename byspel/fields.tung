@@ -12,7 +12,7 @@ let someone: wight ≔ 'tung' wight_of +1
 let older: wight ≔ someone.name wight_of (someone.eld + +1)
 
 ## parameters stay implicit in each accessor.
-type duo: [α: *; *] { duo_of: [first, other: α; α duo] }
+type duo: [A: *; *] { duo_of: [first, other: A; A duo] }
 
 let pair: ℤ duo ≔ +1 duo_of +2
 

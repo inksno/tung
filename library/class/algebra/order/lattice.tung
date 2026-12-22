@@ -1,25 +1,25 @@
-bring class/order/hath_at_most.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
-bring class/order/semilattice_lower.tung
-bring class/order/semilattice_upper.tung
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
+bring class/algebra/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_upper.tung
 bring is.tung
 bring type/two.tung
 
 ## a carrier with compatible infimum and supremum semilattices.
-show class lattice: [α: *; @: α semilattice_lower; @: α semilattice_upper; *] {
-  let ⋏_⋎_swallow: [a, b: α; (a ⋏ (a ⋎ b)) = a]
+show class lattice: [A: *; @: A semilattice_lower; @: A semilattice_upper; *] {
+  let ⋏_⋎_swallow: [a, b: A; (a ⋏ (a ⋎ b)) = a]
 
-  let ⋎_⋏_swallow: [a, b: α; (a ⋎ (a ⋏ b)) = a]
+  let ⋎_⋏_swallow: [a, b: A; (a ⋎ (a ⋏ b)) = a]
 }
 
-bizen: [@: β lattice; @α: *; [α; β] lattice] {
+bizen: [@: B lattice; @A: *; [A; B] lattice] {
   let ⋏_⋎_swallow: [f, g:] ≔ {a ^ (a f) ⋏_⋎_swallow (a g)} extend
 
   let ⋎_⋏_swallow: [f, g:] ≔ {a ^ (a f) ⋎_⋏_swallow (a g)} extend
 }
 
-bizen: [@: α order_total; α lattice] {
+bizen: [@: A order_total; A lattice] {
   let ⋏_⋎_swallow: [a, b:] ≔ (a ≤ b) inspect {
     yea, k ^ a ⋏_yea b k,
     nay, _ ^ a ⋏_yea a (a ≤_reflect)

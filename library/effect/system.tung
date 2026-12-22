@@ -6,4 +6,4 @@ show let arguments: (string list) effect ≔ 'arguments' foreign
 
 show let environment: [string; (string optional) effect] ≔ 'environment' foreign
 
-show let exit: [@α: *; ℕ; α effect] ≔ 'exit' foreign
+show let exit: [@A: *; ℕ; A effect] ≔ 'exit' foreign

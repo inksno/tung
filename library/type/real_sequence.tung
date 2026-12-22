@@ -1,3 +1,10 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/lattice.tung
+bring class/algebra/order/lattice_distributive.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
+bring class/algebra/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_upper.tung
 bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
@@ -14,13 +21,6 @@ bring class/algebra/total/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_norm.tung
 bring class/hath_to.tung
-bring class/order/hath_at_most.tung
-bring class/order/lattice.tung
-bring class/order/lattice_distributive.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
-bring class/order/semilattice_lower.tung
-bring class/order/semilattice_upper.tung
 bring is.tung
 bring type/integer.tung
 bring type/natural.tung
@@ -46,7 +46,7 @@ let regular_holdeth: [f: [ℕ; ℚ]; *] ≔ [m, n: ℕ; (f regular_step m n) hol
 # and could not state completeness at one level. this module giveth `ℝ` its
 # operations and their laws in `=`; `real.tung` giveth its order and the laws
 # that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
-type _real: * { regular_of: [at: [ℕ; ℚ]; valid: at regular_holdeth; _real] }
+type _real: * { make: [at: [ℕ; ℚ]; valid: at regular_holdeth; _real] }
 
 ## a constructive real number, represented by a regular cauchy sequence of
 ## rationals.
@@ -54,23 +54,23 @@ show let ℝ: * ≔ _real
 
 ## build a real number from a regular sequence of rationals.
 show let from_sequence: [f: [ℕ; ℚ]; ok: f regular; ℝ]
-  ≔ f regular_of {m, n ^ (f regular_step m n) holdeth_from (m ok n)}
+  ≔ f make {m, n ^ (f regular_step m n) holdeth_from (m ok n)}
 
 ## the `n`-th rational approximation, within `n unit` (`1 / (n next)`) of `a`.
-show let approximate: [ℝ; ℕ; ℚ] ≔ {at regular_of _, n ^ n at}
+show let approximate: [ℝ; ℕ; ℚ] ≔ {at make _, n ^ n at}
 
 ## every real number's approximation sequence is regular.
 show let approximate_regular: [a: ℝ; (a approximate) regular] ≔ match a {
-  at regular_of valid ^ {m, n ^ (at regular_step m n) holdeth_to (m valid n)}
+  at make valid ^ {m, n ^ (at regular_step m n) holdeth_to (m valid n)}
 }
 
 ## reals with pointwise identical rational approximations are identical.
 show let sequence_=
   : [a, b: ℝ; same: [n: ℕ; (a approximate n) = (b approximate n)]; a = b]
   ≔ match a, b {
-    f regular_of p, g regular_of q ^ match same extend {
+    f make p, g make q ^ match same extend {
       reflect ^
-        (f regular_of) leibnitz
+        (f make) leibnitz
           ({
             m ^ {n ^ (f regular_step m n) holdeth_unique (m p n) (m q n)} extend
           } extend)

@@ -1,0 +1,17 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/algebra.tung
+bring class/algebra/partial/category/dual.tung
+bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/isomorphism.tung
+bring class/algebra/partial/semigroupoid.tung
+
+## terminal coalgebra.
+show let terminal
+  : [@: object category; F: object ⇒ object; @m: object; f: m ➝ (m F.object); *]
+  ≔ initial @_ @(m dual~make) (F dual_⇒) f
+
+## a final coalgebra is an isomorphism, by lambek's lemma in the dual.
+show let lambek
+  : [@: object category; @F: object ⇒ object; @m: object; @f: m ➝ (m F.object);
+    finality: F terminal f; (m F.object) ≅ m]
+  ≔ (finality algebra~lambek) ≅_unmake

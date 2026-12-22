@@ -1,3 +1,4 @@
+bring class/algebra/order/hath_at_most.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_one.tung
@@ -7,14 +8,13 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_add.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring class/algebra/total/semiring.tung
-bring class/order/hath_at_most.tung
 bring is.tung
 bring type/natural.tung
 bring type/natural_sum.tung
 bring type/two.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: α monoid_·; a: α; n: ℕ; α] ≔ match n {
+show let power: [@: A monoid_·; a: A; n: ℕ; A] ≔ match n {
   0      ^ one,
   m next ^ (a power m) · a
 }

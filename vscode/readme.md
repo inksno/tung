@@ -50,15 +50,16 @@ highlighting work while a file is incomplete. compiler results remain
 authoritative for diagnostics, inferred types, and tidying.
 recoverable `sorry` goals and named contexts appear beside checking errors.
 failed declarations and their dependants remain unavailable; broken imports
-provide no partial names. unfinished delimiters or strings may limit recovery
-(see "equality and holes" in `tongue/language.md`). proof checking,
-type queries, and execution still require strict checking.
+provide no partial names. unfinished delimiters or strings may limit recovery,
+as [holes and recovery](https://github.com/svartaz/tung/blob/main/tongue/language.md#holes-and-recovery)
+saith. proof checking, type queries, and execution still require strict
+checking.
 
 to check a proof, place the cursor in its top-level `let`, or select its name,
 then run `Tung: Check Proof`. the `Tung Proof` output showeth the compiler's
-report. unsaved changes are included. "proof checking" in
-`tongue/language.md` explaineth assumptions
-and the optional `tung.yaml` axiom policy.
+report. unsaved changes are included.
+[proof checking](https://github.com/svartaz/tung/blob/main/tongue/language.md#proof-checking)
+explaineth assumptions and the optional `tung.yaml` axiom policy.
 
 to run a file, open a saved `.tung` file and select the editor's play button.
 ye can also run `Tung: Run Tung File` from the command palette. the command

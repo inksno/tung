@@ -187,8 +187,11 @@ evaluateGlued normaliser environment = \case
             | Just literal <- constructedLiteral name [] -> Right (VLiteral (literalType literal) literal)
             | otherwise -> Right (VNeutral (NGlobal name (map normaliseLevel levels)))
   Sort level -> Right (VSort (normaliseLevel level))
+  -- a domain stayeth folded, as lean's binder type is stored as written: a
+  -- morphism `(a ⸴ b) ➝ (c ⸴ d)` keepeth its category for unification, which
+  -- its forced form, a pair of morphisms, hath lost.
   Pi plicity domain codomain -> do
-    domainValue <- evaluateWith normaliser environment domain
+    domainValue <- evaluateGlued normaliser environment domain
     pure (VPi plicity domainValue (Closure environment codomain))
   Lambda plicity domain body -> do
     domainValue <- evaluateWith normaliser environment domain
@@ -207,11 +210,7 @@ evaluateGlued normaliser environment = \case
         function <- evaluateGlued normaliser [] solution
         applyGluedSpine normaliser function [(Explicit, argument) | argument <- argumentValues]
   Literal name value -> Right (VLiteral name value)
-  Field index value ->
-    evaluateGlued normaliser environment value >>= \case
-      record@VGlued {} -> Right (VGluedField index record (field normaliser index record))
-      record@VGluedField {} -> Right (VGluedField index record (field normaliser index record))
-      record -> field normaliser index record
+  Field index value -> evaluateGlued normaliser environment value >>= gluedField normaliser index
   Interval -> Right VInterval
   IntervalZero -> Right (VIntervalValue I.Zero)
   IntervalOne -> Right (VIntervalValue I.One)
@@ -323,7 +322,18 @@ unfoldOnceWith normaliser = \case
         EliminationTarget _ term -> Just term
         _ -> Nothing ->
         evaluateGlued normaliser [] (instantiateCheckedLevels levels term) >>= \body -> Just <$> applyGluedSpine normaliser body spine
+  -- a field of a folded value unfoldeth with it: the field is read from what
+  -- the value unfoldeth to, so `p.0` of a bizen's dictionary `p` reacheth
+  -- the parent dictionary that bizen holdeth.
+  VGluedField index record _ -> unfoldOnceWith normaliser record >>= traverse (gluedField normaliser index)
   _ -> Right Nothing
+
+-- a field of a value, kept folded while the value is.
+gluedField :: Normaliser -> Int -> Value -> Either String Value
+gluedField normaliser index = \case
+  record@VGlued {} -> Right (VGluedField index record (field normaliser index record))
+  record@VGluedField {} -> Right (VGluedField index record (field normaliser index record))
+  record -> field normaliser index record
 
 -- a closure applied to its input, keeping definitions folded.
 openGlued :: Normaliser -> Closure -> Value -> Either String Value
@@ -581,7 +591,7 @@ composeWith normaliser ty from to written base
             Just (_, fieldInfo) <- constructorInfo (normalGlobals normaliser) constructor -> do
               let types = [ty | (_, ty, _) <- fieldInfo]
                   sidesAt index = [(face, native \step point -> instantiateWith step side point >>= field step index) | (face, side) <- cases]
-                  typeAt step _ before ty = fieldType step levels parameters before ty
+                  typeAt step _ = fieldType step levels parameters
                   move step index line target value
                     | dependent index (types !! index) = composeAlong step line from target (sidesAt index) value
                     | otherwise = instantiateWith step line (intervalValue target) >>= \ty -> composeWith step ty from target (sidesAt index) value
@@ -831,7 +841,9 @@ substituteValue normaliser replaced
       NField index value -> neutral value >>= field normaliser index
       NPathApply path at left right -> do
         pathValue <- neutral path
-        (\leftValue rightValue -> pathApplyWith normaliser pathValue (point at) leftValue rightValue) <$> go left <*> go right >>= id
+        leftValue <- go left
+        rightValue <- go right
+        pathApplyWith normaliser pathValue (point at) leftValue rightValue
       NCoerce family from to value -> do
         line <- closure family
         go value >>= coerceWith normaliser line (point from) (point to)
@@ -951,7 +963,7 @@ coerceGlue outer family from to value =
 extendFibre :: Normaliser -> Value -> Value -> Value -> Value -> [(I.Face, Value, Value)] -> Either String (Value, Value)
 extendFibre normaliser base ty equivalence over partials = do
   let part index = field normaliser index equivalence
-      apply step function' = foldM (applyValueWith step Explicit) function'
+      apply step = foldM (applyValueWith step Explicit)
   function <- part 0
   center <- part 1
   centerPath <- part 2
@@ -1394,8 +1406,8 @@ quoteShaped normaliser foldImplicit unfold refold = go
             <*> go context depth inner
         VGlued {} -> Left "a forced value is still folded"
         VGluedField {} -> Left "a forced value is still folded"
-    applied context depth name levels spine =
-      foldM (\function (plicity, argument) -> Apply plicity function <$> argumentTerm context depth plicity argument) (Global name (map normaliseLevel levels)) spine
+    applied context depth name levels =
+      foldM (\function (plicity, argument) -> Apply plicity function <$> argumentTerm context depth plicity argument) (Global name (map normaliseLevel levels))
     -- implicit arguments, such as dictionaries, are not shown, so they stay
     -- folded instead of being walked.
     argumentTerm context depth plicity argument = case plicity of

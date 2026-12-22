@@ -1,25 +1,38 @@
 bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/product.tung
 bring class/algebra/partial/semigroupoid.tung
+bring class/functor/bifunctor.tung functor_bifunctor
 bring is.tung
+bring type/and.tung
 
-# as in `⇒`, the three categories are named requirements, not parents, so
-# every bifunctor among them shareth their dictionaries.
-# `class/functor/bifunctor.tung` giveth every bifunctor on types a
-# `→ bifunctor → → φ` bizen, so these laws reach `∧` and `∨`.
-## a bifunctor from the categories `➝₀` and `➝₁` to the category `➝₂`:
-## `φ` setteth an object of each beside the other, and `bimap` an arrow of
-## each, keeping `identity` and composition. it is a functor in each input
-## while the other is held.
-show class bifunctor: [@ο₀, @ο₁, @ο₂: *; ➝₀: [ο₀; ο₀; *]; ➝₁: [ο₁; ο₁; *];
-  ➝₂: [ο₂; ο₂; *]; @category₀: ➝₀ category; @category₁: ➝₁ category;
-  @category₂: ➝₂ category; φ: [ο₀; ο₁; ο₂]; *] {
-    let bimap: [@α₀: ο₀; @α₁: ο₁; @β₀: ο₀; @β₁: ο₁; f₀: α₀ ➝₀ β₀; f₁: α₁ ➝₁ β₁;
-      (α₀ φ α₁) ➝₂ (β₀ φ β₁)]
+## bifunctor.
+show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
+  @_: C category; F: [A; B; C]; *] {
+    let map: [@a₀, @a₁: A; @b₀, @b₁: B; (a₀ ⸴ b₀) ➝ (a₁ ⸴ b₁);
+      (a₀ F b₀) ➝ (a₁ F b₁)]
 
-    let bimap_identity: [@α₀: ο₀; @α₁: ο₁;
-      ((identity @➝₀ @_ @α₀) bimap (identity @➝₁ @_ @α₁)) = identity]
+    let identity_map: [@a: A; @b: B;
+      ((identity @(A ∧ B) @_ @(a ⸴ b)) map) = identity]
 
-    let bimap_▷: [@α₀: ο₀; @α₁: ο₁; @β₀: ο₀; @β₁: ο₁; @γ₀: ο₀; @γ₁: ο₁;
-      f₀: α₀ ➝₀ β₀; f₁: α₁ ➝₁ β₁; g₀: β₀ ➝₀ γ₀; g₁: β₁ ➝₁ γ₁;
-      ((f₀ ▷ g₀) bimap (f₁ ▷ g₁)) = ((f₀ bimap f₁) ▷ (g₀ bimap g₁))]
+    let ▽_map: [@a₀, @a₁, @a₂: A; @b₀, @b₁, @b₂: B; f₀: (a₀ ⸴ b₀) ➝ (a₁ ⸴ b₁);
+      f₁: (a₁ ⸴ b₁) ➝ (a₂ ⸴ b₂); ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]
   }
+
+## `f` beside `g`: their pair, mapped.
+show let bimap
+  : [@: A category; @: B category; @: C category; @: A bifunctor B C F;
+    @a₀, @a₁: A; @b₀, @b₁: B; f: a₀ ➝ a₁; g: b₀ ➝ b₁; (a₀ F b₀) ➝ (a₁ F b₁)]
+  ≔ (f ⸴ g) map
+
+## a bifunctor on types is a bifunctor of the category of functions, so the
+## category laws reach every bifunctor.
+bizen: [@: F functor_bifunctor~bifunctor; * bifunctor * * F] {
+  let map: [f ⸴ g, thing:] ≔ thing functor_bifunctor~bimap f g
+
+  let identity_map: [@A, @B: *] ≔ {thing: A F B ^ thing bimap_identity_identity}
+    extend
+
+  let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; f₀ ⸴ g₀, f₁ ⸴ g₁:] ≔ {
+    thing: A₀ F B₀ ^ (thing bimap_bimap f₀ g₀ f₁ g₁) symmetry
+  } extend
+}

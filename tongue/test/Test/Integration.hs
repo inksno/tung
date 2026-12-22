@@ -17,7 +17,7 @@ import System.FilePath (takeExtension)
 import System.IO.Error (isDoesNotExistError)
 import System.Process (readProcess)
 import System.Timeout qualified as Timeout
-import Test.Harness (Test, checkFileSource, evalOkWith, expectEq, expectPrefix, runMainSource)
+import Test.Harness (Test, checkFileSource, evalOkWith, expectEq, expectFailure, runMainSource)
 import Tung (readLibraryImports)
 
 group :: IO [Test]
@@ -52,7 +52,7 @@ mainEntry :: Imports -> Test
 mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ≔ only pure" imports >>= expectEq "main entry" "ok 0"
 
 rejectedMain :: Imports -> Test
-rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ≔ missing" imports >>= expectPrefix "rejected main" "type error:"
+rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ≔ missing" imports >>= expectFailure "rejected main" "type error:" "unknown name 'missing'"
 
 fibonacciSampleResult :: Imports -> Test
 fibonacciSampleResult imports = do
@@ -86,7 +86,7 @@ webServerRoundTrip imports = do
         bring web/request.tung
         bring web/server.tung
 
-        let route:[incoming: _request; _response effect] ≔ unix_time map { _ ^
+        let route:[incoming: request; response effect] ≔ unix_time map { _ ^
           match ((incoming request~method) ≍ 'POST') ⋏ ((incoming request~target) ≍ '/echo') {
             yea ^ match ((incoming request~headers) table~lookup 'Host') {
               host optional~some ^ match host ≍ 'localhost' {

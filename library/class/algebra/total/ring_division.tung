@@ -12,12 +12,12 @@ bring type/zero.tung
 ## the reciprocal of `zero` is `zero`, as in lean and isabelle, so `/` is
 ## total and a theorem needeth no nonzero divisor where the zero case also
 ## holdeth. the cancelling laws still need one.
-show class ring_division: [α: *; @: α ring; @: α hath_/; *] {
+show class ring_division: [carrier: *; @: carrier ring; @: carrier hath_/; *] {
   let one_not_zero: one ≠ zero
 
   let zero_/: (zero /) = zero
 
-  let ·_/: [a: α; nonzero: a ≠ zero; (a · (a /)) = one]
+  let ·_/: [a: carrier; nonzero: a ≠ zero; (a · (a /)) = one]
 
-  let /_·: [a: α; nonzero: a ≠ zero; ((a /) · a) = one]
+  let /_·: [a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
 }

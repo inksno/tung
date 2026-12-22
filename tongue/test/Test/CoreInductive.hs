@@ -15,7 +15,7 @@ tests =
   [ expectEq "natural induction computeth recursive hypotheses" (Right two) $ do
       environment <- naturalEnvironment
       normalise environment (naturalInduction naturalMotive zero successorMethod two),
-    expectEq "neutral induction surviveth quotation and rechecking" (Right ()) $ do
+    accepts "neutral induction surviveth quotation and rechecking" $ do
       environment <- naturalEnvironment
       let term = Lambda Explicit natural (naturalInduction naturalMotive zero successorMethod (Local 0))
       normal <- normalise environment term
@@ -28,96 +28,116 @@ tests =
     -- a parameter's type nameth no family, so it stayeth folded: `big`'s
     -- body hath 2^30 nodes in normal form, as `s: ℝ quotient ≈` normalised
     -- unfolded `≈` into the whole of real equivalence.
-    expectEq "a family's parameter types stay folded" (Right ()) $ do
+    accepts "a family's parameter types stay folded" $ do
       start <- naturalEnvironment >>= \environment -> define environment (symbol "twice") (Just (Pi Explicit (sort 0) (sort 0))) (Lambda Explicit (sort 0) (Pi Explicit (Local 0) (Local 1)))
       related <- defineInductive start (InductiveDeclaration (symbol "related") (symbol "related_induction") 1 0 [] (Pi Explicit (Pi Explicit natural (sort 0)) (sort 0)) [])
       environment <- define related (symbol "big") (Just (Pi Explicit natural (sort 0))) (Lambda Explicit natural (iterate (Apply Explicit (global "twice" [])) natural !! 30))
       let parameter = Apply Explicit (global "related" []) (global "big" [])
-      () <$ defineInductive environment (InductiveDeclaration (symbol "holder") (symbol "holder_induction") 1 0 [] (Pi Explicit parameter (sort 0)) [(symbol "hold", Pi Implicit parameter (Apply Explicit (global "holder" []) (Local 0)))]),
+      defineInductive environment (InductiveDeclaration (symbol "holder") (symbol "holder_induction") 1 0 [] (Pi Explicit parameter (sort 0)) [(symbol "hold", Pi Implicit parameter (Apply Explicit (global "holder" []) (Local 0)))]),
     -- an earlier field only instantiateth a later one's type, so it stayeth a
     -- projection of the folded value. forced, `boxes_at n` is an induction
     -- stuck on `n`, and quoting it quoteth its step, which runneth 2^60
     -- steps, as `(s lemma_reciprocate_of z).value` forced quoted every method of
     -- the quotient eliminator its definition is stuck in.
-    expectEq "a dependent field's type nameth the folded earlier field" (Right ()) $ do
+    accepts "a dependent field's type nameth the folded earlier field" $ do
       start <- boxEnvironment
       environment <- foldM (\current (symbol', annotation, body) -> define current (symbol symbol') (Just annotation) body) start boxDefinitions
       let at = Apply Explicit (global "boxes_at" []) (Local 0)
-      () <$ check environment (Lambda Explicit natural (Field 1 at)) (Pi Explicit natural (Apply Explicit (global "witness" []) (Field 0 at))),
+      check environment (Lambda Explicit natural (Field 1 at)) (Pi Explicit natural (Apply Explicit (global "witness" []) (Field 0 at))),
+    -- a pi type's domain stayeth folded, so a field's type may be a folded
+    -- parameter, as `A` of `(b → c) ∧ b`, which the kernel forceth to apply
+    -- the field.
+    accepts "a field of a folded function type applieth" $ do
+      start <- naturalEnvironment >>= \environment -> define environment (symbol "twice") (Just (Pi Explicit (sort 0) (sort 0))) (Lambda Explicit (sort 0) (Pi Explicit (Local 0) (Local 1)))
+      environment <- defineInductive start (InductiveDeclaration (symbol "held") (symbol "held_induction") 1 0 [] (Pi Explicit (sort 0) (sort 0)) [(symbol "hold", Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (global "held" []) (Local 1))))])
+      let held = Apply Explicit (global "held" []) (Apply Explicit (global "twice" []) natural)
+      check environment (Lambda Explicit held (Apply Explicit (Field 0 (Local 0)) zero)) (Pi Explicit held natural),
     -- the arguments of two `forget` applications differ, and learning so by
     -- normal forms would run `slow`'s 2^60 steps; they are a trial, so
     -- `forget` unfoldeth instead, as two reals with equal sequences meet
     -- under `approximate` despite their regularity proofs.
-    expectEq "differing arguments of one head unfold the head before normalising" (Right ()) $ do
+    accepts "differing arguments of one head unfold the head before normalising" $ do
       start <- boxEnvironment
       environment <- foldM (\current (symbol', annotation, body) -> define current (symbol symbol') (Just annotation) body) start (namedBoxDefinitions ++ [("forget", Pi Explicit box (sort 0), Lambda Explicit box natural)])
       let forgotten argument = Apply Explicit (global "forget" []) (Apply Explicit (global "boxes_at" []) argument)
-      () <$ check environment (Lambda Explicit natural (Apply Explicit (Apply Implicit (global "witness_make" []) (forgotten (Local 0))) zero)) (Pi Explicit natural (Apply Explicit (global "witness" []) (forgotten (successor (Local 0))))),
+      check environment (Lambda Explicit natural (Apply Explicit (Apply Implicit (global "witness_make" []) (forgotten (Local 0))) zero)) (Pi Explicit natural (Apply Explicit (global "witness" []) (forgotten (successor (Local 0))))),
     expectEq "indexed induction retaineth the constructor result index" (Right vectorOne) $ do
       environment <- vectorEnvironment
       normalise environment vectorReconstruction,
-    reject "an indexed constructor cannot inhabit another index" $ do
+    rejectContaining "an indexed constructor cannot inhabit another index" "cannot unify normal forms" $ do
       environment <- vectorEnvironment
       check environment vectorEmpty (vector natural (successor zero)),
     expectEq "identity transport along reflexivity computeth" (Right transportedIdentity) $ do
       environment <- identityEnvironment
       normalise environment transport,
-    reject "reflexivity cannot identify distinct constructors" $ do
+    rejectContaining "reflexivity cannot identify distinct constructors" "cannot unify normal forms" $ do
       environment <- identityEnvironment
       check environment reflexivity (identity natural zero (successor zero)),
-    reject "elimination requireth every constructor method" $ do
+    rejectContaining "elimination requireth every constructor method" "cannot unify normal forms" $ do
       environment <- naturalEnvironment
       check environment (apply Explicit (global "natural_induction" [level 0]) [naturalMotive, zero]) natural,
-    expectEq "partly supplied eliminators remain ordinary functions" (Right ()) $ do
+    accepts "partly supplied eliminators remain ordinary functions" $ do
       environment <- naturalEnvironment
       infer environment (apply Explicit (global "natural_induction" [level 0]) [naturalMotive, zero]) >>= validate environment,
-    reject "elimination rejecteth an extra constructor method" $ do
+    rejectContaining "elimination rejecteth an extra constructor method" "application requireth a function" $ do
       environment <- naturalEnvironment
       infer environment (Apply Explicit (naturalInduction naturalMotive zero successorMethod two) zero),
-    reject "elimination checketh the motive universe" $ do
+    rejectContaining "elimination checketh the motive universe" "cannot unify normal forms" $ do
       environment <- naturalEnvironment
       infer environment (naturalInduction zero zero successorMethod two),
-    reject "elimination checketh recursive hypothesis types" $ do
+    rejectContaining "elimination checketh recursive hypothesis types" "cannot unify normal forms" $ do
       environment <- naturalEnvironment
       let method = Lambda Explicit natural (Lambda Explicit (sort 0) zero)
       infer environment (naturalInduction naturalMotive zero method two),
-    reject "unselected methods cannot hide term inference holes" $ do
+    rejectContaining "unselected methods cannot hide term inference holes" "unresolved term inference hole in core" $ do
       environment <- naturalEnvironment
       normalise environment (naturalInduction naturalMotive zero (Meta 0 []) zero),
-    reject "inductive metadata rejecteth inference holes before evaluation" $ do
+    rejectContaining "inductive metadata rejecteth inference holes before evaluation" "unresolved term inference hole in core" $ do
       environment <- naturalEnvironment
       defineInductive environment (badDeclaration (Meta 0 [])),
-    reject "negative recursive fields are rejected" $ do
+    rejectContaining "negative recursive fields are rejected" "inductive occurrence must be strictly positive" $ do
       environment <- naturalEnvironment
       defineInductive environment (badDeclaration (Pi Explicit bad natural)),
-    reject "double-negative recursive fields are rejected" $ do
+    rejectContaining "double-negative recursive fields are rejected" "inductive occurrence must be strictly positive" $ do
       environment <- naturalEnvironment
       defineInductive environment (badDeclaration (Pi Explicit (Pi Explicit bad natural) natural)),
-    reject "transparent aliases cannot hide negative recursive fields" $ do
+    rejectContaining "transparent aliases cannot hide negative recursive fields" "inductive occurrence must be strictly positive" $ do
       environment <- naturalEnvironment
       aliased <- define environment (symbol "negative") Nothing (Lambda Explicit (sort 0) (Pi Explicit (Local 0) natural))
       defineInductive aliased (badDeclaration (Apply Explicit (global "negative" []) bad)),
-    reject "stored fields cannot exceed the inductive universe" $ do
+    rejectContaining "stored fields cannot exceed the inductive universe" "inconsistent universe constraints" $ do
       environment <- naturalEnvironment
       defineInductive environment (badDeclaration (sort 0)),
-    reject "constructor results must name their declared family" $ do
+    rejectContaining "constructor results must name their declared family" "inductive occurrence must be a direct saturated family application" $ do
       environment <- naturalEnvironment
       defineInductive environment vectorDeclaration {inductiveConstructors = [(symbol "vector_empty", Pi Implicit (Sort (LParam 0)) natural)]},
-    reject "constructor results require all family indices" $ do
+    rejectContaining "constructor results require all family indices" "annotation is not a type" $ do
       environment <- naturalEnvironment
       defineInductive environment vectorDeclaration {inductiveConstructors = [(symbol "vector_empty", Pi Implicit (Sort (LParam 0)) (Apply Implicit (global "vector" [LParam 0]) (Local 0)))]},
-    reject "uniform parameters cannot change in constructor results" $ do
+    rejectContaining "uniform parameters cannot change in constructor results" "cannot unify normal forms" $ do
       environment <- naturalEnvironment
       defineInductive environment vectorDeclaration {inductiveUniverses = 0, inductiveType = Pi Implicit (sort 0) (Pi Explicit natural (sort 0)), inductiveConstructors = [(symbol "vector_empty", Pi Implicit (sort 0) (apply Explicit (Apply Implicit (global "vector" []) natural) [zero]))]},
-    reject "recursive family arguments cannot contain that family" $ do
+    rejectContaining "recursive family arguments cannot contain that family" "inductive family cannot occur inside its arguments" $ do
       environment <- naturalEnvironment
-      let family argument = Apply Explicit (global "nested" []) argument
+      let family = Apply Explicit (global "nested" [])
           declaration = InductiveDeclaration (symbol "nested") (symbol "nested_induction") 0 0 [] (Pi Explicit (sort 0) (sort 0)) [(symbol "nested_make", Pi Explicit (family (family natural)) (family natural))]
       defineInductive environment declaration,
-    reject "inductive names cannot replace checked globals" $ do
+    rejectContaining "a family signature hath its declared parameters" "inductive parameter count exceedeth family signature" $
+      defineInductive emptyEnvironment (InductiveDeclaration (symbol "wide") (symbol "wide_induction") 2 0 [] (Pi Implicit (sort 0) (sort 0)) []),
+    rejectContaining "a family signature endeth in a universe" "inductive family signature must end in a universe" $
+      naturalEnvironment >>= (`defineInductive` InductiveDeclaration (symbol "valued") (symbol "valued_induction") 0 0 [] (Pi Explicit natural natural) []),
+    rejectContaining "a constructor taketh the uniform parameters" "constructor is missing uniform parameters" $
+      naturalEnvironment >>= (`defineInductive` boxDeclaration (Apply Implicit (global "box" []) natural)),
+    rejectContaining "a constructor's uniform parameters are implicit" "constructor uniform parameters must be implicit" $
+      defineInductive emptyEnvironment (boxDeclaration (Pi Explicit (sort 0) (Apply Implicit (global "box" []) (Local 0)))),
+    rejectContaining "an indexed container cannot hold its family" "nested recursion in indexed containers is not supported" $
+      vectorEnvironment >>= (`defineInductive` badDeclaration (vector bad zero)),
+    rejectContaining "self references keep one universe vector" "recursive family universe arguments must remain uniform" $
+      inferInductive emptyEnvironment (symbol "mixed") (symbol "mixed_induction") 0 (Sort (LMeta 0)) [(symbol "mixed_make", Pi Explicit (global "mixed" [LMeta 0]) (global "mixed" [LMeta 1]))] [],
+    rejectContaining "inductive names cannot replace checked globals" "duplicate inductive declaration name" $ do
       environment <- naturalEnvironment
       defineInductive environment naturalDeclaration,
-    expectEq "inductive inference generaliseth universe holes" (Right ()) $ do
+    accepts "inductive inference generaliseth universe holes" $ do
       environment <- naturalEnvironment
       inferred <- inferInductive environment (symbol "inferred_box") (symbol "inferred_box_induction") 1 (Pi Implicit (Sort (LMeta 0)) (Sort (LMeta 0))) [(symbol "inferred_box_make", Pi Implicit (Sort (LMeta 0)) (Pi Explicit (Local 0) (Apply Implicit (global "inferred_box" [LMeta 0]) (Local 1))))] []
       result <- infer inferred (global "inferred_box" [level 0])
@@ -199,6 +219,7 @@ mutualTests =
       | (label, reason, declarations) <-
           [ ("joint positivity encloseth negative sibling occurrences", "strictly positive", [evenDeclaration, oddDeclaration {inductiveConstructors = [(symbol "from_even", Pi Explicit (Pi Explicit evenFamily natural) oddFamily)]}]),
             ("joint parameters require the same telescope length", "shared parameters", [parameterisedEven, oddDeclaration]),
+            ("joint parameters agree in visibility", "mutual inductive parameter visibility must agree", [parameterisedEven, parameterisedOdd {inductiveType = Pi Explicit (sort 0) (sort 0)}]),
             ("joint parameters require equal domains", "cannot unify", [parameterisedEven, parameterisedOdd {inductiveType = Pi Implicit natural (sort 0)}]),
             ("joint families require compatible result universes", "inconsistent universe constraints", [evenDeclaration, oddDeclaration {inductiveType = sort 1}]),
             ("joint families require one universe vector", "shared universe parameters", [evenDeclaration, oddDeclaration {inductiveUniverses = 1}]),
@@ -279,7 +300,7 @@ vectorDeclaration =
     ]
 
 vectorAt :: Level -> Term -> Term -> Term
-vectorAt universe element index = Apply Explicit (Apply Implicit (global "vector" [universe]) element) index
+vectorAt universe element = Apply Explicit (Apply Implicit (global "vector" [universe]) element)
 
 vector :: Term -> Term -> Term
 vector = vectorAt (level 0)
@@ -332,13 +353,17 @@ transportedIdentity = Lambda Explicit (Pi Explicit natural (sort 0)) (Lambda Exp
 bad :: Term
 bad = global "bad" []
 
+-- a family of one uniform parameter and one constructor.
+boxDeclaration :: Term -> InductiveDeclaration
+boxDeclaration constructor = InductiveDeclaration (symbol "box") (symbol "box_induction") 1 0 [] (Pi Implicit (sort 0) (sort 0)) [(symbol "box_make", constructor)]
+
 badDeclaration :: Term -> InductiveDeclaration
 badDeclaration field = InductiveDeclaration (symbol "bad") (symbol "bad_induction") 0 0 [] (sort 0) [(symbol "bad_make", Pi Explicit field bad)]
 
 apply :: Plicity -> Term -> [Term] -> Term
 apply plicity = foldl (Apply plicity)
 
--- `witness α` holdeth a value of `α`; a `box` holdeth a type and a
+-- `witness A` holdeth a value of `A`; a `box` holdeth a type and a
 -- witness of it.
 boxEnvironment :: Either String Environment
 boxEnvironment = do

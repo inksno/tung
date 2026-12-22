@@ -2,10 +2,10 @@
 module Test.Support
   ( level,
     sort,
-    reject,
     rejectAll,
     rejectContaining,
     accepts,
+    axiomFree,
     validateDefinitions,
     normalisesTo,
     normalisesAll,
@@ -28,18 +28,20 @@ module Test.Support
 where
 
 import Control.Monad.Trans.State.Strict (State, gets, modify', runState, state)
-import Data.Either (isLeft)
+import Data.Either (fromLeft, isLeft)
 import Data.Foldable (traverse_)
+import Data.Functor (void)
 import Data.Functor.Identity (Identity (..))
 import Data.List (isInfixOf)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (fromMaybe)
 import System.Directory (doesFileExist, getCurrentDirectory)
 import System.FilePath (takeDirectory, (</>))
 import Test.Compile (checkStandardModule, compileProject, compileProjectWith, compileSource, loadStandard, standardSources)
 import Test.Harness (Test, expect, expectEq)
 import Tung.Core
 import Tung.Run (HostIO (..), Request, Response, Runtime, runMain)
-import Tung.Source (SourceProgram, normaliseSourceExpression, sourceDefinitions, sourceEnvironment)
+import Tung.Source (SourceProgram, auditProof, normaliseSourceExpression, sourceDefinitions, sourceEnvironment, verifyProof)
 
 level :: Int -> Level
 level n = iterate LSucc LZero !! n
@@ -47,20 +49,23 @@ level n = iterate LSucc LZero !! n
 sort :: Int -> Term
 sort = Sort . level
 
-reject :: String -> Either String a -> Test
-reject label = expect label . isLeft
-
 rejectAll :: String -> [String] -> Either String a -> Test
 rejectAll label fragments result = expect (label ++ ": " ++ message) (isLeft result && all (`isInfixOf` message) fragments)
   where
-    message = either id (const "unexpected acceptance") result
+    message = fromLeft "unexpected acceptance" result
 
 rejectContaining :: String -> String -> Either String a -> Test
 rejectContaining label expected = rejectAll label [expected]
 
 -- a source that checketh, whatever it yieldeth.
 accepts :: String -> Either String a -> Test
-accepts label result = expectEq label (Right ()) (() <$ result)
+accepts label result = expectEq label (Right ()) (void result)
+
+-- in a checked program, the named proofs rest on no hole and no axiom.
+axiomFree :: String -> Either String SourceProgram -> [String] -> Test
+axiomFree label program names = expectEq label (Right ()) do
+  checked <- program
+  traverse (auditProof checked) names >>= mapM_ (verifyProof checked True (Just []))
 
 -- recheck every source definition in a compiled program with the kernel.
 validateDefinitions :: SourceProgram -> Either String SourceProgram
@@ -91,7 +96,7 @@ compileWithEquality name source = compileProject (SourceModule name) ("bring is.
 -- isolated source tests may supply this ordinary family as an explicit fixture.
 -- library tests check the real declaration and its dependent lemmas.
 equalitySource :: String
-equalitySource = "show type =:[@α:*; x:α; α;*] { reflect:x = @α x }\n"
+equalitySource = "show type =:[@A:*; x:A; A;*] { reflect:x = @A x }\n"
 
 -- library sources and the modules a group useth, compiled once.
 data Library = Library (Map.Map String String) (Map.Map String SourceProgram)
@@ -188,7 +193,7 @@ simulated =
       hostFork = \action -> do
         result <- action
         state \current -> let handle = Map.size (worldTasks current) in (handle, current {worldTasks = Map.insert handle result (worldTasks current)}),
-      hostWait = \handle -> maybe (Left "unknown task") id . Map.lookup handle <$> gets worldTasks,
+      hostWait = \handle -> fromMaybe (Left "unknown task") . Map.lookup handle <$> gets worldTasks,
       hostWaitFor = \handle _ -> Map.lookup handle <$> gets worldTasks,
       hostCancel = \_ -> pure (),
       hostSleep = \_ -> pure (),

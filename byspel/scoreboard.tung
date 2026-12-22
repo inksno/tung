@@ -42,7 +42,7 @@ type match_outcome: * {
 
 type standing: * { stand: [team: team; played, points: ℤ; standing] }
 
-let equal_team: [left, right: team; 𝟚] ≔ match left, right {
+let equal_team: [team; team; 𝟚] ≔ {
   north, north ^ yea,
   south, south ^ yea,
   east,  east  ^ yea,
@@ -152,7 +152,7 @@ let finished_outcomes
     none          ^ empty
   }
 
-let unwrap: [outcomes: match_outcome list; 𝟙 effect] ≔ >{then,
+let report: [outcomes: match_outcome list; 𝟙 effect] ≔ >{then,
   '' write_line,
   'outcomes' write_line,
   outcomes each print_outcome,
@@ -164,5 +164,5 @@ let unwrap: [outcomes: match_outcome list; 𝟙 effect] ≔ >{then,
 let main: 𝟙 effect ≔ >{then,
   'launching match jobs' write_line,
   fixtures traverse start $ bind {tasks ^ tasks traverse wait} $ map
-    finished_outcomes $ bind unwrap
+    finished_outcomes $ bind report
 }

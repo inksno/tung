@@ -7,7 +7,7 @@ bring type/zero.tung
 
 show type 𝟙: * { only: 𝟙 }
 
-show let terminal: [@α: *; _: α; 𝟙] ≔ only
+show let terminal: [@A: *; _: A; 𝟙] ≔ only
 
 ## `b holdeth` is the unit where the check `b` is `yea` and empty where it is
 ## `nay`. it hath one proof at most, so a value certified by it hath one

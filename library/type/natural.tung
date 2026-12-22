@@ -1,3 +1,7 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
+bring class/algebra/order/semilattice_upper_bounded.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_divide_leftover.tung
 bring class/algebra/total/hath_multiply.tung
@@ -10,10 +14,6 @@ bring class/algebra/total/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
-bring class/order/semilattice_upper_bounded.tung
 bring is.tung
 bring type/accessible.tung
 bring type/and.tung

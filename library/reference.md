@@ -22,39 +22,105 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `type/real_sequence.tung` giveth it and its laws in `=`, `type/real.tung`
   its order and the laws that hold up to `≈`, and `type/real_quotient.tung`
   the real line for proofs, where those laws hold in `=`.
-- collections: `powerset` is a characteristic function `[α; 𝟚]` and keepeth
+- collections: `powerset` is a characteristic function `[A; 𝟚]` and keepeth
   an unrestricted predicate. `set`, `bag`, and `table` are finite and
   list-backed; `set` and `bag` need a decidable total order and keep their
   constructors private, so equal contents are identical values, while
   `table` may hold duplicate keys. `tree` is a balanced table ordered by key.
 - `class/algebra/partial/category/` holdeth category theory past the class
-  `category`, one module for each concept with its dual beside it.
-  `universal.tung`, `limit.tung`, `terminal.tung`, `product.tung`,
-  `adjunction.tung`, `equivalence.tung`, `algebra.tung`, `triple.tung`, and
-  `kan.tung` declare no class but state structures as types whose one
-  constructor carrieth the data, its laws, and its uniqueness where it hath
-  one; a module owneth one data type, so each structure hath its own. a
-  structure over a composite functor, as an adjunction's triple over `▷_⇒`,
-  taketh the composite's dictionary as an `@` argument, since no bizen can
-  match a lambda; `monoidal.tung` and `closed.tung` are classes of one
-  category, and `⊗` is a `bifunctor`. `functor.tung` holdeth the class
-  `⇒`, `bifunctor.tung` the bifunctors of three categories, and `natural.tung`
-  natural transformations. `functor` and `class/functor/`
-  (`contravariant.tung`, `bifunctor.tung`, and `profunctor.tung`) are the cases
-  on types, with value-first `map`, `contramap`, `bimap`, and `dimap` that
-  search findeth without an `@` category, and each giveth a bizen of the
-  general class on `→` and `→ dual`. a
-  category's objects are values of a type `ο` that its arrow's kind fixeth,
-  `➝: [ο; ο; *]`, and a functor is `φ: [ο₀; ο₁]`; functions have types as
-  objects. `terminal` and `product` are stated directly, without a diagram. a
-  dual is the same property over the duals of `dual.tung` and taketh the
-  suffix `_co`, as `universal_co`, `limit_co`, `triple_co`, and `yoneda_co`.
-- a monad of a category is a `triple`, since `monad` is the class of monads
-  on types; `category/function.tung` holdeth the category of functions'
-  instances, among them `monad_triple`. `category/yoneda.tung` is the yoneda
-  lemma for any category, stating naturality through `natural~⇛`; on types the
-  fallback category `→` is found, so it serveth functors on types too.
-- fallible operations return `optional` or `string ∨ α`; nothing throweth.
+  `category`, one module for each concept and another, whose file name
+  taketh the suffix `_co`, for its dual. the dual concept the module
+  declareth taketh the prefix `co` instead, as `colimit` in `limit_co.tung`
+  and `comonad` in `monad_co.tung`, and its other names are those of the
+  base module: two colimits are compared by `limit_co~unique`, as two limits
+  by `limit~unique`, and a comonad is built by `monad_co~make`, as a monad
+  by `monad~make`. a dual with a name of its own keepeth it, in a module of
+  that name: `limit/initial.tung` is the dual of `limit/terminal.tung`, and
+  `limit/pushout.tung` of `limit/pullback.tung`.
+  `universal.tung`, `cone.tung`, `limit.tung`, `adjoint.tung`,
+  `equivalent.tung`, `algebra.tung`, `monad.tung`, and `kan.tung` declare no
+  class but state structures as types whose one constructor carrieth the data,
+  its laws, and its uniqueness where it hath one; a module owneth one data
+  type, so each structure hath its own. `monoidal.tung` and `closed.tung` are
+  classes of one category, and `⊗` is a `bifunctor`.
+- a category is found from its objects' type: `object category`, whose member
+  `a ➝ b` giveth the morphisms, so a type hath one category. functions are the
+  fallback `* category`, with types as objects. another category on the same
+  objects wrappeth them, as the dual `object dual` of `dual.tung`, whose objects
+  are `a dual~make` and whose morphisms are the base morphisms turned round, or
+  the kleisli `F kleisli` of `type/kleisli.tung`. pairs of objects, `A ∧ B`,
+  have the product of the categories on `A` and `B`, of `product.tung`, whose
+  morphisms are pairs of morphisms; it liveth under `class/algebra/partial/`
+  with the rest of category theory, not beside `∧`. likewise `concrete/`
+  holdeth the categories on particular types, not `type/`: `zero.tung` the
+  empty category on `𝟘`, and `one.tung` the category on `𝟙`, whose one
+  object hath only its identity.
+- composition is vertical, `▽`, or horizontal, `▷`. morphisms of a category
+  compose with `semigroupoid`'s `▽`, and `△` composeth them from the other
+  side; functions compose with `combinator.tung`'s `▷`, which the category on
+  functions taketh as its `▽`. functors compose with `▷`, and natural
+  transformations with `▽` along one pair of categories and with `▷` across
+  two. where a module seeth two of these, each use is qualified, as
+  `semigroupoid~▽`, `functor~▷`, and `combinator~▷`.
+- a functor is a value, as a homomorphism is: `F: A ⇒ B` carrieth
+  `F.object`, `F.map`, and their laws, built by `functor~make`, so two functors
+  between the same categories are told apart and composites are written,
+  as `F ▷ G` and `F dual_⇒`. a natural transformation is a value too:
+  `s: F ⇛ G` carrieth `a s.component` and `f s.natural`, built by
+  `natural~make`, and a structure whose parts are natural, as an adjunction's
+  unit or a monad's `pure`, holdeth them as such values. two with the same
+  components may differ in their proofs, so laws about them compare
+  components. `bifunctor.tung` is still a class of three categories: a
+  functor from their product, whose `map` taketh a pair of morphisms and
+  whose `bimap` taketh the pair's parts apart, and which every bifunctor on
+  types is, by a bizen there. `functor` and `class/functor/` (`contravariant.tung`,
+  `bifunctor.tung`, and `profunctor.tung`) are the cases on types, with
+  value-first `map`, `contramap`, `bimap`, and `dimap` that search findeth;
+  `F to_⇒`, `F contravariant~to_⇒`, the `bifunctor` bizen, and
+  `⇸ to_bifunctor` give the general concepts on types and their dual.
+- universal morphisms, cones, and limits are values: `u: b universal F`
+  carrieth `u.object`, `u.morphism` from `b` into its image, and `factor`;
+  `c: F cone` over a diagram `F: A ⇒ B` carrieth `c.apex`, `c.project`, and
+  `c.natural`, and `l: F limit` carrieth the same and `factor`, which taketh a
+  cone, and `l to_cone` is its own cone. two values of one such type are told
+  apart and compared by `unique`. a dual is the same structure over the duals
+  of `dual.tung` and taketh the prefix `co`, as `couniversal`, `colimit`,
+  `comonad`, `cokan`, and `coyoneda`; `≅_unmake` bringeth its isomorphism
+  back. the final coalgebra of `algebra_co.tung` is `terminal`, the dual of
+  the initial algebra `initial` of `algebra.tung`.
+- `limit/` holdeth the special limits, each a limit of a diagram from a small
+  shape: `object terminal` of the empty diagram from `𝟘`, `a₀ product a₁`,
+  `f equaliser g`, and `f pullback g`. each of these modules but
+  `terminal.tung`, whose shape is the empty category of
+  `concrete/zero.tung`, owneth its shape as its one data type, whose objects are named by the objects they
+  go to, as `o₀` to `a₀`, and whose morphisms `a ➝ b` its category bizen
+  computeth by matching on the objects: `𝟙` for an identity, `𝟘` where there
+  is none, and `𝟚` for an equaliser's two. each module showeth its `diagram`
+  and a `make` that buildeth the limit from its usual parts, and the others a
+  cone from those parts for `factor`: `fan`, `fork`, and `square`. `unique` of
+  `limit.tung` compareth two. a dual, `initial`, `coproduct` of
+  `product_co.tung`, `coequaliser` of `equaliser_co.tung`, or `pushout`, is
+  the same limit in the dual category and owneth no shape; its module's
+  `unique` compareth two.
+- `monic.tung` and `epic.tung` are classes of a morphism, as lean's `Mono`
+  and `Epi`: `f monic` cancelleth `f` on the right of a composition and
+  `f epic` on the left. each is its own module, as a class module owneth one
+  class. the category is a requirement that `f`'s type useth, so it is a
+  parameter of the class, which search findeth from `f`'s objects; bizens
+  give `identity` and composites, and each module's `split`
+  buildeth the dictionary of a morphism with a retraction or a section. both
+  name their law `cancel` and their builder `split`, qualified where both are
+  seen.
+- a monad of a category is the type `monad` of `category/monad.tung`, beside
+  the class `monad` of monads on types, so a module that bringeth both giveth
+  the first an alias, as `category_monad~monad`. `category/function.tung`
+  holdeth the category of functions' instances, among them `to_monad`, the
+  monad of functions that a class `monad` giveth. `category/yoneda.tung` is
+  the yoneda lemma for a functor `F: object ⇒ *`: `lift_⇛` giveth the natural
+  transformation from `a hom_⇒` of a value; on types `F to_⇒` giveth it a
+  functor. `category/yoneda_co.tung` is the coyoneda lemma, whose
+  `F yoneda_co~to_⇒` is a functor for any `F`.
+- fallible operations return `optional` or `string ∨ A`; nothing throweth.
 
 ## algebra
 
@@ -77,9 +143,9 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   functions, and the `lower` and `upper` wrappers combine with `·` too. `…·`
   foldeth a collection in the multiplicative family and `…+` in the additive family. boolean
   conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` wrapper of
-  `α optional` keepeth the first value that is not `none`, `reversed` swappeth
+  `A optional` keepeth the first value that is not `none`, `reversed` swappeth
   the operands of any `semigroup_·`, `monoid_·`, or `group_·`, `last` is
-  `(α _first) _reversed`, and `multiplicative` turneth `+`, `zero`, and `-` into
+  `(A first) reversed`, and `multiplicative` turneth `+`, `zero`, and `-` into
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
@@ -127,19 +193,18 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 - a let whose body is one single-row lambda bindeth its inputs in the header:
   `let +_+: [f, g, h:] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
   stayeth only where a header would need a type the lambda inferreth, as a
-  pattern input after implicit type inputs, `{@β ^ {entries from_list ^ …}}`.
+  pattern input after implicit type inputs, `{@B ^ {entries from_list ^ …}}`.
 - a let whose body is a one-row match on its inputs destructureth them in the
   header: `let divide_step: [e: ℕ; q ⸴ r: ℕ ∧ ℕ; ℕ ∧ ℕ]`, not `p: ℕ ∧ ℕ` with
   `match p { q ⸴ r ^ … }`. an input keepeth its name only when a later slot
   or the result nameth it.
 - a header leaveth out an input that a requirement bindeth by naming it:
-  `[@: α order_total; a: α; …]`, not `[@α: *; @: α order_total; a: α; …]`,
-  and `[@: ➝ category @ο; …]`, not
-  `[@: ο: *; @➝: [ο; ο; *]; @: ➝ category; …]`. an input stayeth when leaving
-  it out would change the order of written `@` inputs, as `@β: *` in
-  `to: [@β: *; @: α hath_to β; …]`, or when the requirement nameth it only
-  inside a larger argument, as `@φ: [ο; *]` before
-  `➝ ⇒ → (φ yoneda_co @➝)`.
+  `[@: A order_total; a: A; …]`, not `[@A: *; @: A order_total; a: A; …]`,
+  and `[@: object category; …]`, not `[@object: *; @: object category; …]`.
+  an input stayeth when leaving it out would change the order of written `@`
+  inputs, as `@B: *` in `to: [@B: *; @: A hath_to B; …]`, or when the
+  requirement nameth it only inside a larger argument, as `@F: [*; *]`
+  before `(F coyoneda) functor`.
 - a let whose named inputs are matched at once is a case function over bare
   slots: `let f: [ℕ; ℕ; ℕ] ≔ {m, 0 ^ m, …}`, not
   `let f: [m, n: ℕ; ℕ] ≔ match n {…}`. an input keepeth its name when the
@@ -156,7 +221,7 @@ or a declaration applying a chosen bizen's law.
 
 - an associativity law equateth the form nested to the left with the form
   nested to the right, in that order:
-  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⋏_⋏`, `▷_▷`, `⊗_⊗`, and
+  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⋏_⋏`, `▽_▽`, `⊗_⊗`, and
   `bind_bind` do.
 - the library hath two equalities. `=` in `is.tung` computeth on `reflect`;
   paths in `type/path.tung` give function extensionality and univalence, and

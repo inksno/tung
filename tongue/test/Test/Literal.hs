@@ -59,12 +59,12 @@ tests compiled example =
     normalisesAll
       "non-finite floats have no integer floor"
       (extended "let divide_float:[float;float;float] ≔ 'divide_float' foreign ")
-      [(("(" ++ number ++ " divide_float 0.0) ⌊"), "(none:ℤ optional)") | number <- ["1.0", "-1.0", "0.0"]],
+      [("(" ++ number ++ " divide_float 0.0) ⌊", "(none:ℤ optional)") | number <- ["1.0", "-1.0", "0.0"]],
     computes "string joineth" "'tu' join 'ng'" "'tung'",
     computes "string splitteth off its first scalar" "'tung' behead" "(`t ⸴ 'ung') some",
     computes "empty string hath no first scalar" "'' behead" "(none : (unicode ∧ string) optional)",
     computes "a unicode scalar hath a natural code" "`a code" "97",
-    computes "unsigned digits are a natural" "2 ⊞ 3" "5",
+    computes "natural addition computeth" "2 ⊞ 3" "5",
     computes "natural subtraction stopth at zero" "2 ⊟ 3" "0",
     computes "a natural becometh an integer" "2 to_integer" "+2",
     computes "a negative integer is no natural" "-1 to_natural" "(none : ℕ optional)",
@@ -103,14 +103,14 @@ subjectReductionTests =
           term = Apply Explicit (Apply Explicit (Global comparison []) one) one
       inferred <- infer (sourceEnvironment program) term
       preserve program inferred,
-    expectEq "nested optional and product results retain their checked type" (Right ()) do
+    accepts "nested optional and product results retain their checked type" do
       program <- hostEncodingProgram
       inferred <- inferSourceExpression program "+7 divide +2"
-      () <$ preserve program inferred,
-    expectEq "list results retain their checked type" (Right ()) do
+      preserve program inferred,
+    accepts "list results retain their checked type" do
       program <- hostEncodingProgram
       inferred <- inferSourceExpression program "'tu' scalars"
-      () <$ preserve program inferred
+      preserve program inferred
   ]
   where
     preserve program inferred = do
@@ -135,8 +135,8 @@ hostEncodingProgram =
     """
     ( Map.fromList
         [ ("type/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
-          ("type/optional.tung", "show type optional:[α:*;*] { none:α optional, some:[α;α optional] }"),
-          ("type/and.tung", "show type ∧:[α:*;β:*;*] { ⸴:[α;β;α ∧ β] }"),
-          ("type/list.tung", "show type list:[α:*;*] { empty:α list, ‥:[α;α list;α list] }")
+          ("type/optional.tung", "show type optional:[A:*;*] { none:A optional, some:[A;A optional] }"),
+          ("type/and.tung", "show type ∧:[A:*;B:*;*] { ⸴:[A;B;A ∧ B] }"),
+          ("type/list.tung", "show type list:[A:*;*] { empty:A list, ‥:[A;A list;A list] }")
         ]
     )

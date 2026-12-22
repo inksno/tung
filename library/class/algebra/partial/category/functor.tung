@@ -2,48 +2,28 @@ bring class/algebra/partial/category.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-# two categories are `➝₀` and `➝₁`, never two kinds of arrow. they are named
-# requirements of `⇒`, not parents, so a header requireth `➝₀ category` and
-# `➝₁ category` before a functor between them, and every functor there
-# shareth those dictionaries: the laws of two functors join, as an
-# adjunction's transposes need. `class/functor.tung` giveth every
-# `φ functor` a `→ ⇒ → φ` bizen, its laws by `extend`, so the category laws
-# reach every functor on types. a category or functor that search cannot
-# determine from the arguments is given with `@`, as `(map @➝₀ @➝₁ @φ)`; an
-# undetermined one may make checking run long rather than fail.
-## a functor from the category `➝₀` to the category `➝₁`: `φ` mappeth each
-## object, and `map` each arrow, keeping `identity` and composition.
-## `functor` is the case where both categories are functions.
-show class ⇒: [@ο₀, @ο₁: *; ➝₀: [ο₀; ο₀; *]; ➝₁: [ο₁; ο₁; *];
-  @category₀: ➝₀ category; @category₁: ➝₁ category; φ: [ο₀; ο₁]; *] {
-    let map: [@α, @β: ο₀; α ➝₀ β; (α φ) ➝₁ (β φ)]
+## functor.
+show type ⇒: [A, B: *; @: A category; @: B category; *] {
+  make: [object: [A; B]; map: [@a₀, @a₁: A; a₀ ➝ a₁; (a₀ object) ➝ (a₁ object)];
+    identity_map: [@a: A;
+      ((category~identity @A @_ @a) map) = category~identity];
+    ▽_map: [@a₀, @a₁, @a₂: A; f₀: a₀ ➝ a₁; f₁: a₁ ➝ a₂;
+      ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]; A ⇒ B]
+}
 
-    let identity_map: [@a: ο₀; ((identity @➝₀ @_ @a) map) = identity]
-
-    let ▷_map: [@a, @b, @c: ο₀; f: a ➝₀ b; g: b ➝₀ c;
-      ((f ▷ g) map) = ((f map) ▷ (g map))]
-  }
-
-## `φ` and then `χ` is a functor: it mappeth an arrow by both. it is a value,
-## not a bizen, since a bizen over `{α ^ (α φ) χ}` would match every type
-## function; a use passeth it, as `a ⇛ @_ @_ @_ @_ @▷_⇒`, and search findeth
-## the two functors' dictionaries. a wrap such as `⨾` cannot stand in for it,
-## as `➝` hath no morphisms of a wrapped object.
-show let ▷_⇒
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₂ category @ο₂; @φ: [ο₀; ο₁];
-    @χ: [ο₁; ο₂]; @φ_⇒: ➝₀ ⇒ ➝₁ φ; @χ_⇒: ➝₁ ⇒ ➝₂ χ; ➝₀ ⇒ ➝₂ {α: ο₀ ^ (α φ) χ}]
-  ≔ {f ^ (f map @_ @_ @_ @φ_⇒) map @_ @_ @_ @χ_⇒} ⇒_make {
-    @α ^
-      ((_ map @_ @_ @_ @χ_⇒) leibnitz (identity_map @_ @_ @_ @φ_⇒ @α)) transit
-        (identity_map @_ @_ @_ @χ_⇒ @(α φ))
+## functor composition.
+show let ▷
+  : [@: A category; @: B category; @: C category; f: A ⇒ B; g: B ⇒ C; A ⇒ C]
+  ≔ {a ^ (a f.object) g.object} make {h ^ (h f.map) g.map} {
+    @a ^
+      (g.map leibnitz (f.identity_map @a)) transit
+        (g.identity_map @(a f.object))
   } {
-    f, g ^
-      ((_ map @_ @_ @_ @χ_⇒) leibnitz (f ▷_map @_ @_ @_ @φ_⇒ g)) transit
-        ((f map @_ @_ @_ @φ_⇒) ▷_map @_ @_ @_ @χ_⇒ (g map @_ @_ @_ @φ_⇒))
+    h₀, h₁ ^
+      (g.map leibnitz (h₀ f.▽_map h₁)) transit ((h₀ f.map) g.▽_map (h₁ f.map))
   }
 
-## the identity functor: each object and each arrow to itself. it is a
-## value, as `▷_⇒` is.
-show let identity_⇒: [@: ➝ category @ο; ➝ ⇒ ➝ {α: ο ^ α}] ≔ {f ^ f} ⇒_make {
-  @α ^ reflect
-} {f, g ^ reflect}
+## the identity functor.
+show let identity: [@: A category; A ⇒ A] ≔ {a ^ a} make {h ^ h} {
+  @a ^ reflect
+} {h₀, h₁ ^ reflect}

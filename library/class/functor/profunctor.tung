@@ -1,21 +1,21 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/bifunctor.tung category_bifunctor
 bring class/algebra/partial/category/dual.tung
-bring class/algebra/partial/semigroupoid.tung
 bring combinator.tung
 bring is.tung
+bring type/and.tung
 
-## a binary type maker that taketh arrows backwards in its first argument and
-## forwards in its second: a function into `α` before and a function out of
-## `β` after turn an `α ⇸ β` into a `γ ⇸ δ`.
+## a binary type maker that taketh morphisms backwards in its first argument and
+## forwards in its second: a function into `A` before and a function out of
+## `B` after turn an `A ⇸ B` into a `C ⇸ D`.
 show class profunctor: [⇸: [*; *; *]; *] {
-  let dimap: [@α, @β, @γ, @δ: *; α ⇸ β; [γ; α]; [β; δ]; γ ⇸ δ]
+  let dimap: [@A, @B, @C, @D: *; A ⇸ B; [C; A]; [B; D]; C ⇸ D]
 
-  let dimap_identity_identity: [@α, @β: *; thing: α ⇸ β;
-    (thing dimap (identity @→ @_ @α) (identity @→ @_ @β)) = thing]
+  let dimap_identity_identity: [@A, @B: *; thing: A ⇸ B;
+    (thing dimap (identity @* @_ @A) (identity @* @_ @B)) = thing]
 
-  let dimap_dimap: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; thing: α₀ ⇸ α₁;
-    f₀: [β₀; α₀]; f₁: [α₁; β₁]; g₀: [γ₀; β₀]; g₁: [β₁; γ₁];
+  let dimap_dimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ ⇸ A₁;
+    f₀: [B₀; A₀]; f₁: [A₁; B₁]; g₀: [C₀; B₀]; g₁: [B₁; C₁];
     ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▷ f₀) (f₁ ▷ g₁))]
 }
 
@@ -31,15 +31,18 @@ bizen: → profunctor {
 }
 
 ## a profunctor on types is a bifunctor from the dual of functions and
-## functions to functions, so the category laws reach every profunctor.
-bizen: [@: ⇸ profunctor; (→ dual) category_bifunctor~bifunctor → → ⇸] {
-  let bimap: [f₀, f₁, thing:] ≔ thing dimap (f₀ unwrap) f₁
-
-  let bimap_identity: [@α₀, @α₁: *] ≔ {
-    thing: α₀ ⇸ α₁ ^ thing dimap_identity_identity
-  } extend
-
-  let bimap_▷: [@α₀, @α₁, @β₀, @β₁, @γ₀, @γ₁: *; f₀, f₁, g₀, g₁:] ≔ {
-    thing: α₀ ⇸ α₁ ^ (thing dimap_dimap (f₀ unwrap) f₁ (g₀ unwrap) g₁) symmetry
-  } extend
-}
+## functions to functions, so the category laws reach every profunctor. its
+## first input is a dual type, unwrapped, so it is a value, not a bizen.
+show let to_bifunctor
+  : [⇸: [*; *; *]; @: ⇸ profunctor;
+    (* dual) category_bifunctor~bifunctor * * {A, B ^ (A unmake) ⇸ B}]
+  ≔ {f, thing ^ thing dimap (f project₀) (f project₁)}
+  category_bifunctor~bifunctor_make {
+    @A, @B ^ {thing: (A unmake) ⇸ B ^ thing dimap_identity_identity} extend
+  } {
+    @A₀, @A₁, @A₂, @B₀, @B₁, @B₂, f₀, f₁ ^ {
+      thing: (A₀ unmake) ⇸ B₀ ^
+        (thing dimap_dimap (f₀ project₀) (f₀ project₁) (f₁ project₀)
+          (f₁ project₁)) symmetry
+    } extend
+  }

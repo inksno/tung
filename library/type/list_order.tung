@@ -1,7 +1,7 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
 bring class/hath_equal.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
 bring is.tung
 bring type/list.tung
 bring type/two.tung
@@ -14,13 +14,13 @@ let step: [a, b, t: 𝟚; 𝟚] ≔ a if (b if t yea) nay
 ## lists compared lexicographically: the first values that differ decide, and
 ## a list goeth before its longer continuations. it useth `≤` alone, so the
 ## values' equality never reacheth `=` by a second path.
-show let at_most: [@: α hath_≤; α list; α list; 𝟚] ≔ {
+show let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
   empty,  _      ^ yea,
   _ ‥ _,  empty  ^ nay,
   a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)
 }
 
-bizen: [@: α order_total; (α list) hath_≤] {
+bizen: [@: A order_total; (A list) hath_≤] {
   let ≤ ≔ at_most
 }
 
@@ -100,73 +100,75 @@ let lemma_step_tail
     yea, yea ^ held
   }
 
-let lemma_≤_reflect: [@: α order_total; a…: α list; (a… at_most a…) = yea]
-  ≔ match a… {
-    empty ^ reflect,
-    a ‥ k ^
-      (a ≤ a) lemma_step_reflect (k at_most k) (a ≤_reflect) (k lemma_≤_reflect)
+let lemma_≤_reflect: [@: A order_total; l: A list; (l at_most l) = yea]
+  ≔ match l {
+    empty  ^ reflect,
+    a ‥ a… ^
+      (a ≤ a) lemma_step_reflect (a… at_most a…) (a ≤_reflect)
+        (a… lemma_≤_reflect)
   }
 
 let lemma_≤_antisymmetry
-  : [@: α order_total; a…, b…: α list;
-    >{≤, a… at_most b…, b… at_most a…, a… ≍ b…} = yea]
-  ≔ match a…, b… {
-    empty, empty ^ reflect,
-    empty, _ ‥ _ ^ reflect,
-    _ ‥ _, empty ^ reflect,
-    a ‥ k, b ‥ o ^
-      (a ≤ b) lemma_step_antisymmetry (b ≤ a) (a ≍ b) (k at_most o)
-        (o at_most k) (k ≍ o) (a ≤_antisymmetry b) (k lemma_≤_antisymmetry o)
+  : [@: A order_total; l₀, l₁: A list;
+    >{≤, l₀ at_most l₁, l₁ at_most l₀, l₀ ≍ l₁} = yea]
+  ≔ match l₀, l₁ {
+    empty,  empty  ^ reflect,
+    empty,  _ ‥ _  ^ reflect,
+    _ ‥ _,  empty  ^ reflect,
+    a ‥ a…, b ‥ b… ^
+      (a ≤ b) lemma_step_antisymmetry (b ≤ a) (a ≍ b) (a… at_most b…)
+        (b… at_most a…) (a… ≍ b…) (a ≤_antisymmetry b)
+        (a… lemma_≤_antisymmetry b…)
   }
 
 let lemma_≤_transit
-  : [@: α order_total; a…, b…, n: α list;
-    >{≤, a… at_most b…, b… at_most n, a… at_most n} = yea]
-  ≔ match a…, b…, n {
-    empty, _,     _     ^ (b… at_most n) lemma_≤_yea,
-    _ ‥ _, empty, _     ^ reflect,
-    a ‥ k, b ‥ o, empty ^ ((a ‥ k) at_most (b ‥ o)) lemma_≤_yea,
-    a ‥ k, b ‥ o, c ‥ p ^
+  : [@: A order_total; l₀, l₁, l₂: A list;
+    >{≤, l₀ at_most l₁, l₁ at_most l₂, l₀ at_most l₂} = yea]
+  ≔ match l₀, l₁, l₂ {
+    empty,  _,      _      ^ (l₁ at_most l₂) lemma_≤_yea,
+    _ ‥ _,  empty,  _      ^ reflect,
+    a ‥ a…, b ‥ b…, empty  ^ ((a ‥ a…) at_most (b ‥ b…)) lemma_≤_yea,
+    a ‥ a…, b ‥ b…, c ‥ c… ^
       (a ≤ b) lemma_step_transit (b ≤ a) (b ≤ c) (c ≤ b) (a ≤ c) (c ≤ a)
-        (k at_most o) (o at_most p) (k at_most p) (a ≤_transit b c)
+        (a… at_most b…) (b… at_most c…) (a… at_most c…) (a ≤_transit b c)
         (c ≤_transit b a) (b ≤_transit c a) (c ≤_transit a b)
-        (k lemma_≤_transit o p)
+        (a… lemma_≤_transit b… c…)
   }
 
 let lemma_≤_total
-  : [@: α order_total; a…, b…: α list;
-    (((a… at_most b…) ≍ nay) ≤ (b… at_most a…)) = yea]
-  ≔ match a…, b… {
-    empty, _     ^ reflect,
-    _ ‥ _, empty ^ reflect,
-    a ‥ k, b ‥ o ^
-      (a ≤ b) lemma_step_total (b ≤ a) (k at_most o) (o at_most k) (a ≤_total b)
-        (k lemma_≤_total o)
+  : [@: A order_total; l₀, l₁: A list;
+    (((l₀ at_most l₁) ≍ nay) ≤ (l₁ at_most l₀)) = yea]
+  ≔ match l₀, l₁ {
+    empty,  _      ^ reflect,
+    _ ‥ _,  empty  ^ reflect,
+    a ‥ a…, b ‥ b… ^
+      (a ≤ b) lemma_step_total (b ≤ a) (a… at_most b…) (b… at_most a…)
+        (a ≤_total b) (a… lemma_≤_total b…)
   }
 
 let lemma_≤_=
-  : [@: α order_total; a…, b…: α list; below: (a… at_most b…) = yea;
-    above: (b… at_most a…) = yea; a… = b…]
-  ≔ match a…, b… {
-    empty, empty ^ reflect,
-    empty, _ ‥ _ ^ match above {},
-    _ ‥ _, empty ^ match below {},
-    a ‥ k, b ‥ o ^ (
+  : [@: A order_total; l₀, l₁: A list; below: (l₀ at_most l₁) = yea;
+    above: (l₁ at_most l₀) = yea; l₀ = l₁]
+  ≔ match l₀, l₁ {
+    empty,  empty  ^ reflect,
+    empty,  _ ‥ _  ^ match above {},
+    _ ‥ _,  empty  ^ match below {},
+    a ‥ a…, b ‥ b… ^ (
       let head: a = b
-        ≔ a ≤_= b ((a ≤ b) lemma_step_former (b ≤ a) (k at_most o) below)
-          ((a ≤ b) lemma_step_latter (b ≤ a) (k at_most o) (o at_most k) below
+        ≔ a ≤_= b ((a ≤ b) lemma_step_former (b ≤ a) (a… at_most b…) below)
+          ((a ≤ b) lemma_step_latter (b ≤ a) (a… at_most b…) (b… at_most a…)
+            below above)
+      let leftover: a… = b…
+        ≔ a… lemma_≤_= b…
+          ((a ≤ b) lemma_step_tail (b ≤ a) (a… at_most b…) (b… at_most a…) below
             above)
-      let leftover: k = o
-        ≔ k lemma_≤_= o
-          ((a ≤ b) lemma_step_tail (b ≤ a) (k at_most o) (o at_most k) below
-            above)
-          ((b ≤ a) lemma_step_tail (a ≤ b) (o at_most k) (k at_most o) above
+          ((b ≤ a) lemma_step_tail (a ≤ b) (b… at_most a…) (a… at_most b…) above
             below)
-      yield ((_ ‥ k) leibnitz head) transit ((b ‥) leibnitz leftover)
+      yield ((_ ‥ a…) leibnitz head) transit ((b ‥) leibnitz leftover)
     )
   }
 
-bizen: [@: α order_total; (α list) order_partial] {
+bizen: [@: A order_total; (A list) order_partial] {
   let ≤_reflect ≔ lemma_≤_reflect
 
   let ≤_antisymmetry ≔ lemma_≤_antisymmetry
@@ -176,6 +178,6 @@ bizen: [@: α order_total; (α list) order_partial] {
   let ≤_= ≔ lemma_≤_=
 }
 
-bizen: [@: α order_total; (α list) order_total] {
+bizen: [@: A order_total; (A list) order_total] {
   let ≤_total ≔ lemma_≤_total
 }

@@ -5,6 +5,7 @@
 module Tung.Web
   ( Request (..),
     Response (..),
+    parseHead,
     serve,
     validHeaderName,
     validHeaderValue,

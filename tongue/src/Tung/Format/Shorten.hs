@@ -23,15 +23,15 @@
 --   item. a pair holding `:`, `$`, a keyword, a projection, or a comment is
 --   kept.
 -- - a product whose last item is a product of bare slots is that product's
---   rest: `[a: α; [β; γ]]` becometh `[a: α; β; γ]`, and `[[ℕ; *]]` becometh
+--   rest: `[a: A; [B; C]]` becometh `[a: A; B; C]`, and `[[ℕ; *]]` becometh
 --   `[ℕ; *]`. an inner slot that is named or implicit keepeth the brackets: in
 --   a let's annotation it would bind its name in the body, and in a type's
 --   header a named slot may be a parameter where a nested one is an index. a
 --   product in any earlier position, as `[[ℤ; ℤ]; ℤ]`, is a function input and
 --   is kept, as is one holding a comment.
 -- - adjacent slots that name inputs of one kind and write one type share it:
---   `[a: α; b: α; α]` becometh `[a, b: α; α]`, `[@α: *; @β: *; …]` becometh
---   `[@α, @β: *; …]`, `[f:; g:]` becometh `[f, g:]`, and `[a lower:; b
+--   `[a: A; b: A; A]` becometh `[a, b: A; A]`, `[@A: *; @B: *; …]` becometh
+--   `[@A, @B: *; …]`, `[f:; g:]` becometh `[f, g:]`, and `[a lower:; b
 --   lower:]` becometh `[a lower, b lower:]`. names are plain or `_`, all
 --   marked `@` or none; patterns join only patterns; a `@:` input keepeth its
 --   own slot. the type nameth no name of the slots, as the earlier ones would
@@ -62,7 +62,7 @@ shortenBrings :: String -> String
 shortenBrings source = case sourceTree source of
   TreeNode FileNode children -> concat (snd (mapAccumL step [] children))
     where
-      commented = [key | child <- children, Just key <- [bringKey child], hasComment child]
+      commented = [key | child <- children, hasComment child, Just key <- [bringKey child]]
       step seen child
         | Just key <- bringKey child,
           not (hasComment child) =
@@ -172,7 +172,7 @@ shortenParens = rewritePieces \before -> \case
        in top <$ guard (all (\token -> literalOrName token || opener token) top && length (filter opener tokens) == length (filter closer tokens))
 
 -- a product whose last item is a product of bare slots is that product's
--- rest: `[a: α; [β; γ]]` is `[a: α; β; γ]`, and `[[ℕ; *]]` is `[ℕ; *]`. an
+-- rest: `[a: A; [B; C]]` is `[a: A; B; C]`, and `[[ℕ; *]]` is `[ℕ; *]`. an
 -- inner slot that is named or implicit keepeth the brackets, as flattening
 -- would bind its name in a let's body or make a type's index a parameter. a
 -- comment inside keepeth them, and each becometh a space.
@@ -188,7 +188,7 @@ shortenBrackets = rewritePieces \before -> \case
   _ -> Nothing
 
 -- adjacent slots that name inputs of one kind and write one type share it:
--- `[a: α; b: α; α]` is `[a, b: α; α]`, and `[a lower:; b lower:]` is
+-- `[a: A; b: A; A]` is `[a, b: A; A]`, and `[a lower:; b lower:]` is
 -- `[a lower, b lower:]`. names are plain or `_`, all marked `@` or none;
 -- patterns join only patterns, so a lone name keepeth its own slot; the type
 -- nameth no name of the slots; and no comment standeth between. the later

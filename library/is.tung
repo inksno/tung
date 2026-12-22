@@ -3,29 +3,29 @@ bring type/zero.tung
 
 # the equality type `=`, whose only constructor is `reflect`.
 # matching on `reflect` replaceth one side of an equation with the other.
-show type =: [@α: *; a: α; α; *] { reflect: a = @α a }
+show type =: [@A: *; a: A; A; *] { reflect: a = @A a }
 
-## `α ¬` holdeth when `α` cannot: a proof of it turneth any `α` into the empty
+## `A ¬` holdeth when `A` cannot: a proof of it turneth any `A` into the empty
 ## type.
-show let ¬: [α: *; *] ≔ [α; 𝟘]
+show let ¬: [A: *; *] ≔ [A; 𝟘]
 
 ## `a ≠ b` holdeth when `a = b` cannot.
-show let ≠: [@α: *; a, b: α; *] ≔ (a = b) ¬
+show let ≠: [@A: *; a, b: A; *] ≔ (a = b) ¬
 
 ## equality is kept by applying a function.
 show let leibnitz
-  : [@α, @β: *; @a, @b: α; f: [α; β]; reflect: a = b; (a f) = (b f)]
+  : [@A, @B: *; @a, @b: A; f: [A; B]; reflect: a = b; (a f) = (b f)]
   ≔ reflect
 
 ## reverse an equality proof.
-show let symmetry: [@α: *; @a, @b: α; reflect: a = b; b = a] ≔ reflect
+show let symmetry: [@A: *; @a, @b: A; reflect: a = b; b = a] ≔ reflect
 
 ## join two equality proofs.
-show let transit: [@α: *; @a, @b, @c: α; reflect: a = b; q: b = c; a = c] ≔ q
+show let transit: [@A: *; @a, @b, @c: A; reflect: a = b; q: b = c; a = c] ≔ q
 
 ## equality is kept by applying a function of two inputs.
 show let leibnitz_both
-  : [@α, @β, @γ: *; @a, @a′: α; @b, @b′: β; f: [α; β; γ]; p: a = a′; q: b = b′;
+  : [@A, @B, @C: *; @a, @a′: A; @b, @b′: B; f: [A; B; C]; p: a = a′; q: b = b′;
     (a f b) = (a′ f b′)]
   ≔ ((_ f b) leibnitz p) transit ((a′ f) leibnitz q)
 
@@ -33,7 +33,7 @@ show let leibnitz_both
 ## abstracting each occurrence of `b` in the expected type, or without one,
 ## each occurrence of `a` in the type of the other input.
 show let rewrite
-  : [@α: *; @a, @b: α; @predicate: [α; *]; reflect: a = b; a predicate;
+  : [@A: *; @a, @b: A; @predicate: [A; *]; reflect: a = b; a predicate;
     b predicate]
   ≔ {c ^ c}
 
@@ -42,23 +42,23 @@ show let rewrite
 ## `e inspect { yea, known ^ …, nay, known ^ … }` each case seeth `known`
 ## as `e = yea` or `e = nay`. the predicate is found as for `rewrite`.
 show let inspect
-  : [@α: *; @predicate: [α; *]; a: α; f: [b: α; a = b; b predicate];
+  : [@A: *; @predicate: [A; *]; a: A; f: [b: A; a = b; b predicate];
     a predicate]
   ≔ a f reflect
 
 ## an equality is a path: matching on `reflect` leaveth the path that
 ## standeth still.
-show let =_to_≡: [@α: *; @a, @b: α; reflect: a = b; a ≡ b] ≔ a path~constant
+show let =_to_≡: [@A: *; @a, @b: A; reflect: a = b; a ≡ b] ≔ a path~constant
 
 ## a path is an equality: `reflect` is coerced along the path.
-show let ≡_to_=: [@α: *; @a, @b: α; p: a ≡ b; a = b] ≔ {i ^ a = (i p)} coerce 0
+show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ≔ {i ^ a = (i p)} coerce 0
   1 reflect
 
 ## an equality made a path and back is itself. on `reflect` the coercion
 ## along the line that standeth still is `reflect` only up to the path that
 ## coerceth from each point to the end.
 show let =_to_≡_to_=
-  : [@α: *; @a, @b: α; reflect: a = b; ((reflect =_to_≡) ≡_to_=) = reflect]
+  : [@A: *; @a, @b: A; reflect: a = b; ((reflect =_to_≡) ≡_to_=) = reflect]
   ≔ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
@@ -68,13 +68,13 @@ show let =_to_≡_to_=
 ## `=`, which stayeth stuck, so a proof built with it doth not compute to
 ## `reflect`.
 show let extend
-  : [@α: *; @β: [α; *]; @f, @g: [a: α; a β]; h: [a: α; (a f) = (a g)]; f = g]
+  : [@A: *; @B: [A; *]; @f, @g: [a: A; a B]; h: [a: A; (a f) = (a g)]; f = g]
   ≔ ({a ^ (a h) =_to_≡} path~extend) ≡_to_=
 
 ## function extensionality for implicit inputs, as `extend` is for explicit
 ## ones. the equation nameth its type, since a function with an implicit
 ## input would otherwise be applied to a fresh one.
 show let extend_implicit
-  : [@α: *; @β: [α; *]; @f, @g: [@a: α; a β]; h: [@a: α; (f @a) = (g @a)];
-    f = @[@a: α; a β] g]
+  : [@A: *; @B: [A; *]; @f, @g: [@a: A; a B]; h: [@a: A; (f @a) = (g @a)];
+    f = @[@a: A; a B] g]
   ≔ ({@a ^ (h @a) =_to_≡} path~extend_implicit) ≡_to_=

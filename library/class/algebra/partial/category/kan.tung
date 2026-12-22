@@ -1,44 +1,32 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/dual.tung
 bring class/algebra/partial/category/functor.tung
 bring class/algebra/partial/category/natural.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## a right kan extension of `φ` along `κ`: a functor `ρ` with a natural `e`
-## from `κ` followed by `ρ` to `φ`, through which every natural `d` from `κ`
-## followed by another functor `γ` to `φ` factoreth by exactly one natural
-## transformation from `γ` to `ρ`.
-show type kan: [@: ο₀: *; @➝₀: [ο₀; ο₀; *]; @: ο₁: *; @➝₁: [ο₁; ο₁; *];
-  @: ο₂: *; @➝₂: [ο₂; ο₂; *]; @φ: [ο₀; ο₂]; @κ: [ο₀; ο₁]; @ρ: [ο₁; ο₂];
-  @category₀: ➝₀ category; @category₁: ➝₁ category; @category₂: ➝₂ category;
-  @extended: ➝₀ ⇒ ➝₂ φ; @along: ➝₀ ⇒ ➝₁ κ; @extension: ➝₁ ⇒ ➝₂ ρ;
-  e: [@α: ο₀; ((α κ) ρ) ➝₂ (α φ)]; *] {
-    kan_of: [e_⇛: e ⇛ @_ @_ @_ @_ @▷_⇒;
-      factor: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
-        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒;
-        [@δ: ο₁; (δ γ) ➝₂ (δ ρ)]];
-      factor_⇛: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
-        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒;
-        (d (factor @γ) d_⇛) ⇛ @➝₁ @➝₂ @γ @ρ];
-      factor_▷: [@γ: [ο₁; ο₂]; @functor: ➝₁ ⇒ ➝₂ γ;
-        d: [@α: ο₀; ((α κ) γ) ➝₂ (α φ)]; d_⇛: d ⇛ @_ @_ @_ @_ @▷_⇒; @α: ο₀;
-        (((d (factor @γ) d_⇛) @(α κ)) (▷ @➝₂) (e @α)) = (d @α)];
-      factor_unique: [@γ: [ο₁; ο₂]; @: ➝₁ ⇒ ➝₂ γ;
-        s, t: [@δ: ο₁; (δ γ) ➝₂ (δ ρ)]; s_⇛: s ⇛ @➝₁ @➝₂ @γ @ρ;
-        t_⇛: t ⇛ @➝₁ @➝₂ @γ @ρ;
-        agree: [@α: ο₀;
-          ((s @(α κ)) (▷ @➝₂) (e @α)) = ((t @(α κ)) (▷ @➝₂) (e @α))];
-        s = @[@δ: ο₁; (δ γ) ➝₂ (δ ρ)] t]; e kan @➝₀ @➝₁ @➝₂ @φ @κ @ρ]
+## a right kan extension of `h` along `f`: a functor `ex` with a natural
+## transformation `unit` from `f` followed by `ex` to `h`, through which every
+## natural transformation `s` from `f` followed by another functor `g` to `h`
+## factoreth by exactly one natural transformation from `g` to `ex`.
+#         ┌───g───┐
+#         │       ╽
+# a ──f─╼ b ┄ex┄╼ c
+# │               ╿
+# │       │       │
+# │      unit     │
+# │       ╽       │
+# │               │
+# └───────h───────┘
+show type kan: [@: a category; @: b category; @: c category; f: a ⇒ b; h: a ⇒ c;
+  @ex: b ⇒ c; unit: (f functor~▷ ex) ⇛ h; *] {
+    make: [factor: [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; g ⇛ ex];
+      factor_▽: [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; @o: a;
+        (((o f.object) (s factor).component) semigroupoid~▽ (o unit.component))
+          = (o s.component)];
+      factor_unique: [@g: b ⇒ c; s, t: g ⇛ ex;
+        agree: [@o: a;
+          (((o f.object) s.component) semigroupoid~▽ (o unit.component)) =
+            (((o f.object) t.component) semigroupoid~▽ (o unit.component))];
+        s.component = @[o: b; (o g.object) ➝ (o ex.object)] t.component];
+      f kan h unit]
   }
-
-## a left kan extension of `φ` along `κ`: a functor `ρ` with a natural `u`
-## from `φ` to `κ` followed by `ρ`, through which every natural `d` from `φ`
-## to `κ` followed by another functor `γ` factoreth by exactly one natural
-## transformation from `ρ` to `γ`. it is a right kan extension in the duals
-## of the three categories, `u`'s morphisms wrapped.
-show let kan_co
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₂ category @ο₂; @φ: [ο₀; ο₂];
-    @κ: [ο₀; ο₁]; @ρ: [ο₁; ο₂]; @: ➝₀ ⇒ ➝₂ φ; @: ➝₀ ⇒ ➝₁ κ; @: ➝₁ ⇒ ➝₂ ρ;
-    u: [@α: ο₀; (α φ) ➝₂ ((α κ) ρ)]; *]
-  ≔ {@α ^ (u @α) wrap} kan @(➝₀ dual) @(➝₁ dual) @(➝₂ dual) @φ @κ @ρ

@@ -1,18 +1,18 @@
-bring class/order/semilattice_upper.tung
+bring class/algebra/order/semilattice_upper.tung
 bring combinator.tung
 bring is.tung
 bring type/three.tung
 bring type/two.tung
 
 ## a supremum semilattice with a least value.
-show class semilattice_upper_bounded: [α: *; @: α semilattice_upper; *] {
-  let ⟂: α
+show class semilattice_upper_bounded: [A: *; @: A semilattice_upper; *] {
+  let ⟂: A
 
-  let ⟂_⋎: [a: α; (⟂ ⋎ a) = a]
+  let ⟂_⋎: [a: A; (⟂ ⋎ a) = a]
 }
 
-bizen: [@: β semilattice_upper_bounded; @α: *;
-  (α → β) semilattice_upper_bounded] {
+bizen: [@: B semilattice_upper_bounded; @A: *;
+  (A → B) semilattice_upper_bounded] {
     let ⟂: [_:] ≔ ⟂
 
     let ⟂_⋎: [f:] ≔ {a ^ (a f) ⟂_⋎} extend

@@ -230,7 +230,7 @@ closedItems separator closing message item tokens = do
   (items, rest) <- separatedItems separator item tokens
   case rest of
     next : remaining | next == closing -> pure (items, remaining)
-    TComma : _ | separator == TSemicolon -> failAt rest "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: α; β]"
+    TComma : _ | separator == TSemicolon -> failAt rest "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]"
     _ -> failAt rest message
 
 locatedDeclarations :: Parser [(Maybe SourceSpan, Declaration)]
@@ -411,7 +411,7 @@ letDeclaration fixpoint tokens = do
     _ -> failAt afterHeader ("expected ':' or '≔' after " ++ keyword ++ " name")
   let ty = fst <$> annotation
       typeDefinition = maybe False sorted ty
-      modifiers = ["declaration"] ++ [if typeDefinition then "typeFunction" else "applied" | maybe False callable ty]
+      modifiers = "declaration" : [if typeDefinition then "typeFunction" else "applied" | maybe False callable ty]
   markFirst (if typeDefinition then "type" else if maybe False callable ty then "function" else "variable") modifiers tokens
   case (bodyTokens, annotation) of
     (TText _ : TForeign : _, _) | fixpoint -> failAt bodyTokens "a foreign binding is a let, not fast"
@@ -461,7 +461,7 @@ letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParam
 letAnnotation tokens = unslotted tokens
 
 -- let annotations allow pattern slots, and a group of patterns sharing one
--- type, as `a lower, b lower: α _lower`. the colon selecteth a pattern
+-- type, as `a lower, b lower: A _lower`. the colon selecteth a pattern
 -- context only after the expressions are parsed, so roles are emitted once.
 annotationSlot :: Parser [Slot]
 annotationSlot items = case items of
@@ -514,7 +514,7 @@ lowerHeader annotation body = do
         _ -> []
       (leading, bare) = span binds written
       hidden index = "#slot" ++ show (index :: Int)
-      binder (index, Slot {slotParameter = Parameter {parameterPlicity, parameterName}, slotPattern}) = case slotPattern of
+      binder index Slot {slotParameter = Parameter {parameterPlicity, parameterName}, slotPattern} = case slotPattern of
         Just _ -> Binder Explicit (Just (hidden index)) Nothing
         Nothing -> Binder parameterPlicity (parameterName >>= bindingName) Nothing
       patterns = [(Name (hidden index), pattern) | (index, Slot {slotPattern = Just pattern}) <- zip [0 ..] leading]
@@ -522,7 +522,7 @@ lowerHeader annotation body = do
         | null patterns = body
         | otherwise = Match (map fst patterns) [Row (map snd patterns) body]
   when (any binds bare) (Left "named slots and requirements must precede bare slots")
-  pure (if null leading then body else Lambda (map binder (zip [0 ..] leading)) matched)
+  pure (if null leading then body else Lambda (zipWith binder [0 ..] leading) matched)
 
 bindingName :: String -> Maybe String
 bindingName "_" = Nothing
@@ -667,9 +667,9 @@ bracket tokens = localTerms productNames tokens do
       Product parameters _ -> valueNames parameters
       _ -> []
 
--- `a, b: α` is `a: α; b: α`: each name is a slot of its own, and the type
+-- `a, b: A` is `a: A; b: A`: each name is a slot of its own, and the type
 -- is written once for all of them. each name keepeth its own marker, as in
--- `@α, @β: *`.
+-- `@A, @B: *`.
 parameterGroup :: Parser [Parameter]
 parameterGroup tokens = case groupBinders tokens of
   Just (binders, afterColon) -> groupParameters binders afterColon
@@ -700,8 +700,8 @@ groupParameters binders tokens = do
 
 parameter :: Parser Parameter
 parameter (TAt : token@(TIdent name) : TColon : rest) = namedParameter Implicit token name rest
--- `@: ο: *` is an input that no call writeth but the body nameth, as the
--- object type that a category's arrow fixeth; inference filleth it, or
+-- `@: object: *` is an input that no call writeth but the body nameth, as the
+-- object type that a category's morphism fixeth; inference filleth it, or
 -- search when its type applieth a class.
 parameter (TAt : TColon : token@(TIdent name) : TColon : rest) = namedParameter Searched token name rest
 -- `@:class` is a requirement that only search filleth: no call writeth it.
@@ -732,8 +732,8 @@ namedParameter plicity token name tokens = do
   markRole (if sorted ty then "typeParameter" else "headerPattern") ["declaration"] token
   pure (Parameter plicity (Just name) ty, rest)
 
--- an implicit slot's bare-name arguments, as `➝` and `ο` in
--- `@: ➝ category @ο`, may bind inputs that nothing else bindeth, which only
+-- an implicit slot's bare-name arguments, as `➝` and `object` in
+-- `@: ➝ category @object`, may bind inputs that nothing else bindeth, which only
 -- name resolution can tell. the `input` modifier letteth the editor take one
 -- as a binder when no other name of its spelling is in scope.
 requirementInputs :: Result (Expression, [Token]) -> Result (Expression, [Token])
@@ -943,7 +943,7 @@ patternRoles = mapRoles \case
   role -> role
 
 -- a name bound by a value slot stayeth a term where it occurreth in a later
--- type, as `a` in `[@a: α; @b: α; a = b]`. the `local` modifier keepeth an
+-- type, as `a` in `[@a: A; @b: A; a = b]`. the `local` modifier keepeth an
 -- enclosing type position from recolouring it. only the tokens the parser
 -- consumed are scanned, so the names do not leak into later declarations.
 localTerms :: (a -> [String]) -> [Token] -> Result (a, [Token]) -> Result (a, [Token])

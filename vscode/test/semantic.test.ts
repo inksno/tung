@@ -66,7 +66,7 @@ test("compiler roles keep types, header binders and application positions consis
 });
 test("a written level's names are universe parameters", async () => {
   const labels = await sourceLabels(
-    "let pair:[α:* @u; β:* @v; * @(u ⊔ v)] ≔ [α; β]",
+    "let pair:[A:* @u; B:* @v; * @(u ⊔ v)] ≔ [A; B]",
   );
   assert.deepEqual(labels("u"), ["typeParameter:", "typeParameter:"]);
   assert.deepEqual(labels("v"), ["typeParameter:", "typeParameter:"]);
@@ -74,8 +74,8 @@ test("a written level's names are universe parameters", async () => {
 });
 test("names bound by value slots stay terms inside later types", async () => {
   const source =
-    "type =:[@α:*; a:α; α; *] { reflect:a = a }\n" +
-    "let leibnitz:[@α:*; @β:*; @a:α; @b:α; f:[α; β]; reflect:a = b; (a f) = (b f)] ≔ reflect\n" +
+    "type =:[@A:*; a:A; A; *] { reflect:a = a }\n" +
+    "let leibnitz:[@A:*; @B:*; @a:A; @b:A; f:[A; B]; reflect:a = b; (a f) = (b f)] ≔ reflect\n" +
     "let other:[@a:*; a] ≔ sorry";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("a"), [
@@ -89,7 +89,7 @@ test("names bound by value slots stay terms inside later types", async () => {
     "type:",
   ]);
   assert.deepEqual(labels("f"), [undefined, "call:applied", "call:applied"]);
-  assert.deepEqual(labels("α"), [
+  assert.deepEqual(labels("A"), [
     "typeParameter:declaration",
     "type:",
     "type:",
@@ -110,14 +110,14 @@ test("type-returning let declarations have type roles", async () => {
   ]);
   assert.deepEqual(labels("a"), ["typeParameter:declaration", "type:"]);
 });
-test("declaration annotations retain compiler roles for prefixed names and greek parameters", async () => {
+test("declaration annotations retain compiler roles for prefixed names and type parameters", async () => {
   const source =
     "let count:* ≔ ℤ\n" +
-    "let identity:[@α:*; x:α; α] ≔ x\n" +
+    "let identity:[@A:*; x:A; A] ≔ x\n" +
     "let answer:count ≔ +42 identity @count";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("count"), ["type:declaration", "type:", "type:"]);
-  assert.deepEqual(labels("α"), [
+  assert.deepEqual(labels("A"), [
     "typeParameter:declaration",
     "type:",
     "type:",

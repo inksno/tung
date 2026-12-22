@@ -46,7 +46,7 @@ primitiveDefinitions =
     [(SymbolId PrimitiveModule name, Definition 0 [] (Sort LZero) (Host name Nothing)) | name <- literalTypeNames, name `notElem` ["ℕ", "ℤ"]]
       ++ [(SymbolId PrimitiveModule name, Definition 1 [] (Pi Explicit (Sort (LParam 0)) (Sort (LParam 0))) (Host name Nothing)) | name <- opaqueTypeFamilyNames]
       ++ [ (sorrySymbol, Definition 1 [] (Pi Implicit (Sort (LParam 0)) (Local 0)) (Host "sorry" Nothing)),
-           -- `[@α: *; @β; x: α; k: α; yes: β; no: β; β]` chooseth `yes` when the
+           -- `[@A: *; @B; x: A; k: A; yes: B; no: B; B]` chooseth `yes` when the
            -- literals `x` and `k` are equal. literal patterns compile to it.
            (literalCaseSymbol, Definition 1 [] literalCaseType (Host "literal_case" Nothing))
          ]
@@ -109,9 +109,9 @@ tupleDefinitions =
           )
         ]
 
--- `path: [α: [𝕀; *]; 0 α; 1 α; *]` nameth the kernel's dependent path
--- type, `coerce: [α: [𝕀; *]; r: 𝕀; s: 𝕀; r α; s α]` its coercion, and
--- `transport: [α: [𝕀; *]; 0 α; 1 α]` coercion from zero to one, so each is
+-- `path: [A: [𝕀; *]; 0 A; 1 A; *]` nameth the kernel's dependent path
+-- type, `coerce: [A: [𝕀; *]; r: 𝕀; s: 𝕀; r A; s A]` its coercion, and
+-- `transport: [A: [𝕀; *]; 0 A; 1 A]` coercion from zero to one, so each is
 -- written as any other application. they are ordinary checked definitions,
 -- not trusted constants.
 pathDefinitions :: Globals
@@ -121,7 +121,7 @@ pathDefinitions = case foldM define K.emptyEnvironment [(pathSymbol, pathBody, p
   where
     define environment (name, body, ty) = K.defineInferred environment name (K.Inferred 1 [] body ty)
     family = Pi Explicit Interval (Sort (LParam 0))
-    at index point = Apply Explicit (Local index) point
+    at index = Apply Explicit (Local index)
     pathType = Pi Explicit family (Pi Explicit (at 0 IntervalZero) (Pi Explicit (at 1 IntervalOne) (Sort (LParam 0))))
     pathBody = Lambda Explicit family (Lambda Explicit (at 0 IntervalZero) (Lambda Explicit (at 1 IntervalOne) (Path (at 3 (Local 0)) (Local 1) (Local 0))))
     transportType = Pi Explicit family (Pi Explicit (at 0 IntervalZero) (at 1 IntervalOne))
@@ -129,17 +129,17 @@ pathDefinitions = case foldM define K.emptyEnvironment [(pathSymbol, pathBody, p
     coerceType = Pi Explicit family (Pi Explicit Interval (Pi Explicit Interval (Pi Explicit (at 2 (Local 1)) (at 3 (Local 1)))))
     coerceBody = Lambda Explicit family (Lambda Explicit Interval (Lambda Explicit Interval (Lambda Explicit (at 2 (Local 1)) (Coerce (at 4 (Local 0)) (Local 2) (Local 1) (Local 0)))))
 
--- `α ≃ β` is an equivalence as glue types compute with it: a function with
+-- `A ≃ B` is an equivalence as glue types compute with it: a function with
 -- contractible fibres, each fibre over `b` a point `a` with a path from `b`
 -- to `a f`. its one constructor `equivalent` taketh the function, the
 -- centre of each fibre, the centre's path, and the contraction of every
 -- fibre to the centre, as a path of points and the square of their paths:
 --
--- > function: [α; β], center: [β; α],
--- > center_path: [b: β; {_ ^ β} path b ((b center) function)],
--- > contract: [b: β; a: α; p: {_ ^ β} path b (a function); {_ ^ α} path (b center) a],
--- > contract_path: [b: β; a: α; p: {_ ^ β} path b (a function);
--- >   {i ^ {_ ^ β} path b ((i (b contract a p)) function)} path (b center_path) p]
+-- > function: [A; B], center: [B; A],
+-- > center_path: [b: B; {_ ^ B} path b ((b center) function)],
+-- > contract: [b: B; a: A; p: {_ ^ B} path b (a function); {_ ^ A} path (b center) a],
+-- > contract_path: [b: B; a: A; p: {_ ^ B} path b (a function);
+-- >   {i ^ {_ ^ B} path b ((i (b contract a p)) function)} path (b center_path) p]
 equivalenceDefinitions :: Globals
 equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >>= \environment -> K.defineInferred environment coerceEquivalenceId coerceEquivalence of
   Right (K.Environment defined) -> defined
@@ -150,7 +150,7 @@ equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >
     first = Sort (LParam 0)
     second = Sort (LParam 1)
     declaration = I.InductiveDeclaration equivalenceId (inductionSymbol equivalenceId) 2 2 [] (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1))))) [(equivalenceConstructorId, constructor)]
-    apply function argument = Apply Explicit function argument
+    apply = Apply Explicit
     function = Pi Explicit (Local 1) (Local 1)
     center = Pi Explicit (Local 1) (Local 3)
     centerPath = Pi Explicit (Local 2) (Path (Local 4) (Local 0) (apply (Local 2) (apply (Local 1) (Local 0))))
@@ -164,7 +164,7 @@ equivalenceDefinitions = case I.defineInductive K.emptyEnvironment declaration >
     result = apply (apply (Global equivalenceId [LParam 0, LParam 1]) (Local 6)) (Local 5)
     constructor = Pi Implicit first . Pi Implicit second . Pi Explicit function . Pi Explicit center . Pi Explicit centerPath . Pi Explicit contract . Pi Explicit contractPath $ result
 
--- `coerce_≃: [α: [𝕀; *]; r: 𝕀; s: 𝕀; r α ≃ s α]` is coercion from `r` to
+-- `coerce_≃: [A: [𝕀; *]; r: 𝕀; s: 𝕀; r A ≃ s A]` is coercion from `r` to
 -- `s` as an equivalence, after ABCFHL: its function is the coercion, and each
 -- later field is the identity equivalence's, coerced from `r` to `s` along
 -- the line of that field's type for coercion to each point. coercion from a
@@ -219,7 +219,7 @@ coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
     -- `meet` buildeth it: standing at `b` where either point is zero, and
     -- filling `p` up to the other where one is one.
     meet ty b a p = pathLam \i -> pathLam \j ->
-      let fill target = \k -> compose ty zero target [([(k, zero)], const b), ([(k, one)], \l -> pathApply p l b a)] b
+      let fill target k = compose ty zero target [([(k, zero)], const b), ([(k, one)], \l -> pathApply p l b a)] b
        in compose ty zero one [([(i, zero)], const b), ([(j, zero)], const b), ([(i, one)], fill j), ([(j, one)], fill i)] b
 
 -- a model is a checked tung definition of the same type that conversion

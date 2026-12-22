@@ -7,30 +7,29 @@ bring class/algebra/total/semigroup_multiply.tung
 bring is.tung
 
 ## a value whose `·` taketh its two sides the other way round: `a · b` is
-## `b · a` in `α`.
-show type _reversed: [α: *; *] { reversed: [α; α _reversed] }
+## `b · a` in `A`.
+show type reversed: [A: *; *] { make: [A; A reversed] }
 
-bizen: [@: α semigroup_·; (α _reversed) semigroup_·] {
-  let ·: [a reversed, b reversed:] ≔ (b · a) reversed
+bizen: [@: A semigroup_·; (A reversed) semigroup_·] {
+  let ·: [a make, b make:] ≔ (b · a) make
 
-  let ·_·: [a reversed, b reversed, c reversed:]
-    ≔ reversed leibnitz ((c ·_· b a) symmetry)
+  let ·_·: [a make, b make, c make:] ≔ make leibnitz ((c ·_· b a) symmetry)
 }
 
-bizen: [@: α monoid_·; (α _reversed) monoid_·] {
-  let one ≔ one reversed
+bizen: [@: A monoid_·; (A reversed) monoid_·] {
+  let one ≔ one make
 
-  let one_·: [a reversed:] ≔ reversed leibnitz (a ·_one)
+  let one_·: [a make:] ≔ make leibnitz (a ·_one)
 
-  let ·_one: [a reversed:] ≔ reversed leibnitz (a monoid_multiply~one_·)
+  let ·_one: [a make:] ≔ make leibnitz (a monoid_multiply~one_·)
 }
 
-let lemma_·_/: [@: α group_·; a: α; (a · (a /)) = one] ≔ a ·_/
+let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ≔ a ·_/
 
-bizen: [@: α group_·; (α _reversed) group_·] {
-  let /: [a reversed:] ≔ (a /) reversed
+bizen: [@: A group_·; (A reversed) group_·] {
+  let /: [a make:] ≔ (a /) make
 
-  let ·_/: [a reversed:] ≔ reversed leibnitz (a /_·)
+  let ·_/: [a make:] ≔ make leibnitz (a /_·)
 
-  let /_·: [a reversed:] ≔ reversed leibnitz (a lemma_·_/)
+  let /_·: [a make:] ≔ make leibnitz (a lemma_·_/)
 }

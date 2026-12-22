@@ -1,19 +1,19 @@
-bring class/order/complement.tung
+bring class/algebra/order/complement.tung
 bring is.tung
 bring type/powerset.tung
 bring type/two.tung
 bring type/zero.tung
 
 ## `f diagonal g` taketh each `a` to `g` of `a`'s own value `a (a f)`.
-show let diagonal: [@α, @β: *; f: [α; α; β]; g: [β; β]; α; β] ≔ {
+show let diagonal: [@A, @B: *; f: [A; A; B]; g: [B; B]; A; B] ≔ {
   a ^ (a (a f)) g
 }
 
 ## lawvere's fixed point theorem: when some `a f` is `f diagonal g`, the value
 ## `a (a f)` is a fixed point of `g`. so if `f` reacheth every function
-## `[α; β]`, every `g: [β; β]` hath a fixed point.
+## `[A; B]`, every `g: [B; B]` hath a fixed point.
 show let lawvere
-  : [@α, @β: *; f: [α; α; β]; g: [β; β]; a: α; hit: (a f) = (f diagonal g);
+  : [@A, @B: *; f: [A; A; B]; g: [B; B]; a: A; hit: (a f) = (f diagonal g);
     ((a (a f)) g) = (a (a f))]
   ≔ ({h ^ a h} leibnitz hit) symmetry
 
@@ -24,7 +24,7 @@ let lemma_∁_≠: [b: 𝟚; (b ∁) ≠ b] ≔ match b {
 }
 
 ## cantor's theorem: no `a f` is the subset of the values outside their own
-## subset, so no `f` reacheth every subset of `α`.
-show let cantor: [@α: *; f: [α; α powerset]; a: α; (a f) ≠ (f diagonal ∁)] ≔ {
+## subset, so no `f` reacheth every subset of `A`.
+show let cantor: [@A: *; f: [A; A powerset]; a: A; (a f) ≠ (f diagonal ∁)] ≔ {
   hit ^ (a (a f)) lemma_∁_≠ (f lawvere ∁ a hit)
 }

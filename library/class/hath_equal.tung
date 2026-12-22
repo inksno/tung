@@ -1,11 +1,11 @@
 bring type/three.tung
 bring type/two.tung
 
-show class hath_≍: [α: *; *] {
-  let ≍: [α; α; 𝟚]
+show class hath_≍: [A: *; *] {
+  let ≍: [A; A; 𝟚]
 }
 
-show let ≭: [@: α hath_≍; a, b: α; 𝟚] ≔ (a ≍ b) if nay yea
+show let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ (a ≍ b) if nay yea
 
 bizen: 𝟚 hath_≍ {
   let ≍ ≔ {

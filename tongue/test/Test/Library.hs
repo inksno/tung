@@ -81,7 +81,7 @@ invalidProofPolicy policy fragment = withDirectory \root -> do
   selected <- proofAxiomPolicy owner
   roots <- resolveLibraryRoots owner
   expect ("rejecteth malformed proof policy " ++ policy) $
-    all (either (isInfixOf fragment) (const False)) [() <$ selected, () <$ roots]
+    all (either (isInfixOf fragment) (const False)) [void selected, void roots]
 
 pinnedCheckout :: Test
 pinnedCheckout = withDirectory \root -> do

@@ -3,7 +3,7 @@ show type 𝟚: * {
   nay: 𝟚
 }
 
-show let if: [@α: *; 𝟚; α; α; α] ≔ {
+show let if: [@A: *; 𝟚; A; A; A] ≔ {
   yea, then, _    ^ then,
   nay, _,    else ^ else
 }

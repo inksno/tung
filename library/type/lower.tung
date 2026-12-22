@@ -1,1 +1,1 @@
-show type _lower: [α: *; *] { lower: [α; α _lower] }
+show type lower: [A: *; *] { make: [A; A lower] }

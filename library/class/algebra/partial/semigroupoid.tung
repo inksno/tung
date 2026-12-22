@@ -1,25 +1,24 @@
 bring combinator.tung
 bring is.tung
 
-# a category's objects are values of a type `ο`, as types are for
-# functions, and `➝` giveth the arrows between two objects. `ο` is fixed by
-# `➝`'s type, so it is an implicit class parameter. a signature's
-# requirement `@: ➝ semigroupoid @ο` bindeth it as `@: ο: *`, which no call
-# writeth, and `➝` as a written input, so a written `@➝` nameth the arrow.
-show class semigroupoid: [@object: *; ➝: [object; object; *]; *] {
-  let ▷: [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c]
+show class semigroupoid: [object: *; *] {
+  let ➝: [object; object; *]
 
-  let ▷_▷: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
-    ((f ▷ g) ▷ h) = (f ▷ (g ▷ h))]
+  let ▽: [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c]
+
+  let ▽_▽: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
+    ((f ▽ g) ▽ h) = (f ▽ (g ▽ h))]
 }
 
-## composition written from the other side: `g ◁ f` is `f ▷ g`.
-show let ◁
-  : [@: ➝ semigroupoid @object; @a, @b, @c: object; g: b ➝ c; f: a ➝ b; a ➝ c]
-  ≔ f ▷ g
+## reversed composition.
+show let △
+  : [@: object semigroupoid; @a, @b, @c: object; g: b ➝ c; f: a ➝ b; a ➝ c]
+  ≔ f ▽ g
 
-bizen fallback: → semigroupoid {
-  let ▷: [f, g, a:] ≔ a f $ g
+bizen fallback: * semigroupoid {
+  let ➝ ≔ →
 
-  let ▷_▷: [_, _, _:] ≔ reflect
+  let ▽: [f, g:] ≔ f ▷ g
+
+  let ▽_▽: [_, _, _:] ≔ reflect
 }

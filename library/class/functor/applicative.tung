@@ -1,29 +1,28 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring combinator.tung
 bring is.tung
 
-show class applicative: [φ: [*; *]; @: φ functor; *] {
-  let pure: [@α: *; α; α φ]
+show class applicative: [F: [*; *]; @: F functor; *] {
+  let pure: [@A: *; A; A F]
 
-  let apply: [@α, @β: *; α φ; [α; β] φ; β φ]
+  let apply: [@A, @B: *; A F; [A; B] F; B F]
 
-  let apply_identity_pure: [@α: *; a: α φ;
-    (a apply ((identity @→ @_ @α) pure)) = a]
+  let apply_identity_pure: [@A: *; a: A F;
+    (a apply ((identity @* @_ @A) pure)) = a]
 
-  let pure_apply_pure: [@α, @β: *; a: α; f: [α; β];
+  let pure_apply_pure: [@A, @B: *; a: A; f: [A; B];
     ((a pure) apply (f pure)) = ((a f) pure)]
 
-  let apply_apply: [@α, @β, @γ: *; a: α φ; f: [α; β]; g: [β; γ];
+  let apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
     <{apply, a, f pure, g pure} = (a apply (f ▷ g $ pure))]
 
-  let pure_apply: [@α, @β: *; a: α; fs: [α; β] φ;
+  let pure_apply: [@A, @B: *; a: A; fs: [A; B] F;
     ((a pure) apply fs) = (fs map (a ▶))]
 }
 
 ## the reader's `pure` is a constant function, and it applieth pointwise.
-bizen: [@ρ: *; (ρ →) applicative] {
+bizen: [@R: *; (R →) applicative] {
   let pure: [a, _:] ≔ a
 
   let apply: [a, fs, r:] ≔ (r a) (r fs)
@@ -38,21 +37,21 @@ bizen: [@ρ: *; (ρ →) applicative] {
 }
 
 show let lift₂
-  : [@: φ applicative; @α₀, @α₁, @β: *; a₀: α₀ φ; a₁: α₁ φ; f: [α₀; α₁; β]; β φ]
+  : [@: F applicative; @A₀, @A₁, @B: *; a₀: A₀ F; a₁: A₁ F; f: [A₀; A₁; B]; B F]
   ≔ >{apply, a₁, a₀, f pure}
 
 show let lift₃
-  : [@: φ applicative; @α₀, @α₁, @α₂, @β: *; a₀: α₀ φ; a₁: α₁ φ; a₂: α₂ φ;
-    f: [α₀; α₁; α₂; β]; β φ]
+  : [@: F applicative; @A₀, @A₁, @A₂, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
+    f: [A₀; A₁; A₂; B]; B F]
   ≔ >{apply, a₂, a₁, a₀, f pure}
 
 show let lift₄
-  : [@: φ applicative; @α₀, @α₁, @α₂, @α₃, @β: *; a₀: α₀ φ; a₁: α₁ φ; a₂: α₂ φ;
-    a₃: α₃ φ; f: [α₀; α₁; α₂; α₃; β]; β φ]
+  : [@: F applicative; @A₀, @A₁, @A₂, @A₃, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
+    a₃: A₃ F; f: [A₀; A₁; A₂; A₃; B]; B F]
   ≔ >{apply, a₃, a₂, a₁, a₀, f pure}
 
-show let keep_first: [@: φ applicative; @α, @β: *; a: α φ; b: β φ; α φ]
+show let keep_first: [@: F applicative; @A, @B: *; a: A F; b: B F; A F]
   ≔ a lift₂ b constant
 
-show let keep_other: [@: φ applicative; @α, @β: *; a: α φ; b: β φ; β φ]
+show let keep_other: [@: F applicative; @A, @B: *; a: A F; b: B F; B F]
   ≔ a lift₂ b (constant flip)

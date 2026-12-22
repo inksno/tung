@@ -197,7 +197,7 @@ manifestAt directory = lift do
 resolveManifest :: FilePath -> FilePath -> Resolver [FilePath]
 resolveManifest cache manifest = do
   libraries <- manifestLibraries <$> lift (readManifest manifest)
-  fmap concat $ forM libraries \Library {libraryName, librarySource} -> do
+  concat <$> forM libraries \Library {libraryName, librarySource} -> do
     source <- lift (resolveSource manifest librarySource)
     known <- get
     (alreadyResolved, next) <- lift (except (registerUse known (LibraryUse libraryName source manifest)))

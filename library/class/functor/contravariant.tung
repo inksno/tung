@@ -1,24 +1,23 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/dual.tung
 bring class/algebra/partial/category/functor.tung category_functor
-bring class/algebra/partial/semigroupoid.tung
 bring combinator.tung
 bring is.tung
 
-## a type maker that taketh arrows backwards: a function from `β` to `α`
-## contramappeth an `α φ` into a `β φ`.
-show class contravariant: [φ: [*; *]; *] {
-  let contramap: [@α, @β: *; α φ; [β; α]; β φ]
+## a type maker that taketh morphisms backwards: a function from `B` to `A`
+## contramappeth an `A F` into a `B F`.
+show class contravariant: [F: [*; *]; *] {
+  let contramap: [@A, @B: *; A F; [B; A]; B F]
 
-  let contramap_identity: [@α: *; a: α φ; (a contramap identity) = a]
+  let contramap_identity: [@A: *; a: A F; (a contramap category~identity) = a]
 
-  let contramap_contramap: [@α, @β, @γ: *; a: α φ; f: [β; α]; g: [γ; β];
-    <{contramap, a, f, g} = (a contramap (g ▷ f))]
+  let contramap_contramap: [@A, @B, @C: *; a: A F; f: [B; A]; g: [C; B];
+    <{contramap, a, f, g} = (a contramap (g combinator~▷ f))]
 }
 
-## a function into `ρ` contramappeth its input: `(ρ ←)` taketh `α` to
-## `[α; ρ]`.
-bizen: [@ρ: *; (ρ ←) contravariant] {
+## a function into `R` contramappeth its input: `(R ←)` taketh `A` to
+## `[A; R]`.
+bizen: [@R: *; (R ←) contravariant] {
   let contramap: [a, f, b:] ≔ (b f) a
 
   let contramap_identity: [_:] ≔ reflect
@@ -28,12 +27,11 @@ bizen: [@ρ: *; (ρ ←) contravariant] {
 
 ## a contravariant functor on types is a functor from the dual of functions to
 ## functions, so the category laws reach every contravariant functor.
-bizen: [@: φ contravariant; (→ dual) ⇒ → φ] {
-  let map: [f, a:] ≔ a contramap (f unwrap)
-
-  let identity_map: [@α: *] ≔ {a: α φ ^ a contramap_identity} extend
-
-  let ▷_map: [@α, @β, @γ: *; f, g:] ≔ {
-    a: α φ ^ (a contramap_contramap (f unwrap) (g unwrap)) symmetry
-  } extend
+show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ≔ {
+  A ^ (A unmake) F
+} category_functor~make {f, a ^ a contramap f} {
+  @A ^ {a: (A unmake) F ^ a contramap_identity} extend
+} {
+  @A, @B, @C, f, g ^ {a: (A unmake) F ^ (a contramap_contramap f g) symmetry}
+    extend
 }

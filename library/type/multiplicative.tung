@@ -8,22 +8,21 @@ bring class/algebra/total/semigroup_add.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring is.tung
 
-## a value whose `·`, `one`, and `/` are `+`, `zero`, and `-` in `α`.
-show type _multiplicative: [α: *; *] { multiplicative: [α; α _multiplicative] }
+## a value whose `·`, `one`, and `/` are `+`, `zero`, and `-` in `A`.
+show type multiplicative: [A: *; *] { make: [A; A multiplicative] }
 
-show let unwrap: [@α: *; a multiplicative: α _multiplicative; α] ≔ a
+show let unmake: [@A: *; a make: A multiplicative; A] ≔ a
 
-bizen: [@: α semigroup_+; (α _multiplicative) semigroup_·] {
-  let ·: [a multiplicative, b multiplicative:] ≔ (a + b) multiplicative
+bizen: [@: A semigroup_+; (A multiplicative) semigroup_·] {
+  let ·: [a make, b make:] ≔ (a + b) make
 
-  let ·_·: [a multiplicative, b multiplicative, c multiplicative:]
-    ≔ multiplicative leibnitz (a +_+ b c)
+  let ·_·: [a make, b make, c make:] ≔ make leibnitz (a +_+ b c)
 }
 
-bizen: [@: α monoid_+; (α _multiplicative) monoid_·] {
-  let one ≔ zero multiplicative
+bizen: [@: A monoid_+; (A multiplicative) monoid_·] {
+  let one ≔ zero make
 
-  let one_·: [a multiplicative:] ≔ multiplicative leibnitz (a zero_+)
+  let one_·: [a make:] ≔ make leibnitz (a zero_+)
 
-  let ·_one: [a multiplicative:] ≔ multiplicative leibnitz (a +_zero)
+  let ·_one: [a make:] ≔ make leibnitz (a +_zero)
 }

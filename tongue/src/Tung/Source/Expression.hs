@@ -2,10 +2,12 @@
 -- matches, local definitions, and recursion.
 module Tung.Source.Expression
   ( inferExpression,
+    inferAnnotation,
     checkExpression,
     inferDefinition,
     checkDefinition,
     bindHeaderRequirements,
+    bindClassRequirements,
     bindDefinitionRequirements,
   )
 where
@@ -44,7 +46,7 @@ patternChecker :: K.Environment -> Names -> Patterns.ExpressionChecker
 patternChecker environment names =
   Patterns.ExpressionChecker environment names (inferExpression environment names) (\scope annotation -> snd <$> inferAnnotation environment names scope annotation) (checkExpression environment names) (\scope -> applyTo environment names scope Nothing) (solveDeterminedInstances environment names)
 
--- whether a slot type applieth a class, as `➝ category @ο`.
+-- whether a slot type applieth a class, as `➝ category @object`.
 appliesClass :: Names -> Expression -> Bool
 appliesClass names = \case
   Application (Name name) _ -> maybe False (`Map.member` nameClasses names) (lookupName name names >>= bindingSymbol)
@@ -81,9 +83,15 @@ bindDefinitionRequirements names known body = \case
 -- its brackets, so a type's uniform parameters and a bizen's written names
 -- count them as elaboration doth.
 bindHeaderRequirements :: Names -> Set.Set String -> Expression -> Expression
-bindHeaderRequirements names declared = bindRequirementChain known (appliesClass names)
-  where
-    known name = Set.member name declared || isJust (lookupName name names)
+bindHeaderRequirements names declared = bindRequirementChain (knownName names declared) (appliesClass names)
+
+-- a class header's requirements bind their unbound inputs as class
+-- parameters (see 'bindClassRequirementInputs').
+bindClassRequirements :: Names -> Set.Set String -> [Parameter] -> [Parameter]
+bindClassRequirements names declared = bindClassRequirementInputs (knownName names declared) (appliesClass names)
+
+knownName :: Names -> Set.Set String -> String -> Bool
+knownName names declared name = Set.member name declared || isJust (lookupName name names)
 
 inferAnnotation :: K.Environment -> Names -> Scope -> Expression -> Elaboration (Term, N.Value)
 inferAnnotation environment names scope expression = do
@@ -146,7 +154,8 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
         -- approximation may join holes of different slots wrongly.
         solveDeterminedInstances environment names
         domainLevel <- requireUniverse current domainType
-        domainValue <- eval current domain
+        -- a slot's type stayeth folded, as a pi type's domain doth.
+        domainValue <- evalArgument current domain
         (codomain, codomainType) <- productTerm (extend current parameterName domainValue) remaining
         codomainLevel <- requireUniverse (extend current parameterName domainValue) codomainType
         pure (Pi parameterPlicity domain codomain, N.VSort (K.universeNormalise (LMax domainLevel codomainLevel)))
@@ -366,6 +375,11 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       pure (term, value, explicit, implicit, deferred, True)
     supplied domain argument afterGoal explicit implicit deferred = do
       let expression = argumentExpression argument
+      -- a lambda readeth its inputs' types, which may wait on a dictionary
+      -- that an earlier argument determined, as the morphisms of the category
+      -- on `* _dual` once `@(* _dual)` is written; it waiteth only on one
+      -- that is still open.
+      when (readsInputs expression && not afterGoal) (solveDeterminedInstances environment names)
       waiting <- if afterGoal then pure True else unknownCaseInput expression domain
       if waiting
         then do
@@ -375,14 +389,36 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
           term <- checkExpression environment names scope expression domain
           value <- evalArgument scope term
           pure (term, value, explicit, implicit, deferred, False)
+    readsInputs = \case
+      Lambda _ _ -> True
+      Cases _ -> True
+      _ -> False
     -- a case function cannot split an input whose type is still a hole, nor
-    -- read inputs from a type that is one.
+    -- read inputs from a type that is one or waiteth on one, as the morphisms
+    -- `a ➝ b` of a category whose dictionary the result nameth.
     unknownCaseInput expression domain = case expression of
       Cases _ ->
         E.force domain >>= \case
           N.VPi _ input _ -> isJust . E.metaSpine <$> E.force input
-          other -> pure (isJust (E.metaSpine other))
+          other
+            | isJust (E.metaSpine other) -> pure True
+            | otherwise -> E.blockedComputation context other
+      Lambda binders _ -> blockedBinder scope binders domain
       _ -> pure False
+    -- a lambda is checked in place when an input's type is only a hole,
+    -- which its body may fix. one whose own type, or an unannotated input's
+    -- type, waiteth on a hole, as a morphism `a ➝ b` of a category whose
+    -- dictionary the result nameth, can neither bind nor apply that input,
+    -- so it waiteth like a case function.
+    blockedBinder current binders@(Binder {binderPlicity, binderAnnotation} : rest) ty =
+      E.force ty >>= \case
+        N.VPi Implicit input codomain
+          | binderPlicity == Explicit -> bindDomain current Nothing input codomain >>= uncurry (`blockedBinder` binders)
+        N.VPi _ input codomain -> do
+          blocked <- if isJust binderAnnotation then pure False else E.force input >>= E.blockedComputation (scopeContext current)
+          if blocked then pure True else bindDomain current Nothing input codomain >>= uncurry (`blockedBinder` rest)
+        other -> E.blockedComputation (scopeContext current) other
+    blockedBinder _ [] _ = pure False
 
 -- an implicit input whose type applieth a class, filled by instance search.
 isRequirement :: Names -> Plicity -> N.Value -> Elaboration Bool
@@ -395,7 +431,7 @@ isRequirement names plicity domain
 -- `elab_as_elim` nameth it. the explicit inputs whose types mention the family
 -- are checked after the result meeteth the expected type, so occurrence
 -- abstraction findeth the family in the goal rather than in an input. a result
--- that only mentioneth families, as `map₂`'s `γ quotient relation″` doth, or
+-- that only mentioneth families, as `map₂`'s `C quotient relation″` doth, or
 -- the rest of a function type left unapplied, learneth them from the goal the
 -- same way, as lean propagateth the expected type first: an input whose type
 -- nameth `relation″` would otherwise fix it by unifying with an unfolded
@@ -459,7 +495,10 @@ checkExpression environment names scope (Located span inner) expected = E.locate
   term <- checkExpression environment names scope inner expected
   recordWritten span inner term
   pure term
-checkExpression environment names scope expression expected = E.force expected >>= check
+-- the expected type is forced to choose a rule, but an inferred expression
+-- meeteth it folded: a folded `a ➝ b` unifieth with another by inputs, as
+-- lean's same-head check doth, where both forced may be stuck apart.
+checkExpression environment names scope expression folded = E.force folded >>= check
   where
     check N.VInterval = checkInterval environment names scope expression
     check expected = case expression of
@@ -565,7 +604,7 @@ checkExpression environment names scope expression expected = E.force expected >
         Application function arguments
           | not (recursiveApplication scope function) -> inferApplication environment names scope (Just expected) function arguments
         _ -> inferExpression environment names scope expression
-      specialise names scope term actual expected
+      specialise names scope term actual folded
 
 -- `𝕀` nameth the interval where no local or import shadoweth it.
 intervalName :: Names -> Scope -> Expression -> Bool
@@ -593,9 +632,9 @@ primitiveName :: String -> Names -> Scope -> Bool
 primitiveName name names scope = Just name `notElem` scopeNames scope && isNothing (lookupName name names) && isNothing (recursiveBinding name scope)
 
 -- `{i ^ {j = 1 ^ u, j = k ^ v}} compose r s a` composeth `a` in its type
--- `α` from `r` to `s`. each row's patterns are equations between interval
+-- `A` from `r` to `s`. each row's patterns are equations between interval
 -- values, and the row's face is where they all hold. each side is a value
--- of `α` over `i` that at `r` is `a` on its face, and sides agree where both
+-- of `A` over `i` that at `r` is `a` on its face, and sides agree where both
 -- faces hold. a face may not name `i`. the path that at `j` composeth from
 -- `r` to `j`, from `a` to the composition, is `{j ^ … compose r j a}`.
 composition :: K.Environment -> Names -> Scope -> Expression -> String -> Expression -> (Expression, Expression) -> Term -> N.Value -> Elaboration (Term, N.Value)
@@ -744,9 +783,9 @@ specialise names scope = go
               (argumentTerm, argumentValue) <- implicitArgument names (scopeContext scope) domain
               resultType <- E.instantiate codomain argumentValue
               go (Apply Implicit term argumentTerm) resultType expected
-        actual -> do
+        forced -> do
           target <- E.force expected
-          converted <- convert term actual target
+          converted <- convert term forced target
           case converted of
             Just written -> do
               ty <- E.infer (scopeContext scope) written
@@ -807,8 +846,7 @@ inferDefinition environment names scope name declared declaredBody =
           | recursiveDefinition environment names scope name source -> E.failure "a recursive definition needs a type annotation"
           | otherwise -> inferExpression environment names scope source
         Just annotation -> do
-          (_, expected) <- inferAnnotation environment names scope annotation
-          settleAnnotation environment names
+          (_, expected) <- settleAnnotation environment names (inferAnnotation environment names scope annotation)
           term <- checkDefinition environment names scope name source expected
           pure (term, expected)
 

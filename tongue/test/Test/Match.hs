@@ -28,7 +28,7 @@ tests example =
     normalisesTo "one row may repeat a constructor" (extended "type one:* { only:one } let pair:[one; one; bool] ≔ {only, only ^ yes} ") "only pair only" "yes",
     -- a local scrutinee is rebound at its refined type in each row.
     accepts "a branch seeth a local scrutinee at its refined index" $
-      extended "let keep:[@α:*; @n:nat; v:α vec n; α vec n] ≔ match v { nil ^ v, _ ‥′ _ _ ^ v } ",
+      extended "let keep:[@A:*; @n:nat; v:A vec n; A vec n] ≔ match v { nil ^ v, _ ‥′ _ _ ^ v } ",
     rejectContaining "one row cannot bind a variable twice" "'x' is bound twice in one row" $
       extended "let first:[bool; bool; bool] ≔ {x, x ^ x} ",
     normalisesTo "one bracket may repeat a constructor slot" (extended "type one:* { only:one } let pair:[only:one; only:one; bool] ≔ yes ") "only pair only" "yes",
@@ -48,14 +48,14 @@ tests example =
                """
         )
         >>= \program -> sameNormalIn program "yes pick" "zero",
-    normalisesTo "a case function argument waiteth for a later argument to fix its input" (extended "let apply_to:[@α:*; @β:*; f:[α; β]; a:α; β] ≔ a f let answer ≔ { yes ^ no, no ^ yes } apply_to yes ") "answer" "no",
+    normalisesTo "a case function argument waiteth for a later argument to fix its input" (extended "let apply_to:[@A:*; @B:*; f:[A; B]; a:A; B] ≔ a f let answer ≔ { yes ^ no, no ^ yes } apply_to yes ") "answer" "no",
     -- a constructor's morphism in a category its result nameth is a hole
     -- until the result meeteth the goal; a class carrier is no motive.
-    normalisesTo "a case function whose type is a hole waiteth for the goal" (extended (arrows ++ "let negation: bool arrow bool @to ≔ { yes ^ no, no ^ yes } arrow_of let answer ≔ match negation { f arrow_of ^ yes f } ")) "answer" "no",
+    normalisesTo "a case function whose type is a hole waiteth for the goal" (extended (morphisms ++ "let negation: bool morphism bool @to ≔ { yes ^ no, no ^ yes } morphism_of let answer ≔ match negation { f morphism_of ^ yes f } ")) "answer" "no",
     accepts "an ascription whose expected type is a hole checketh its body against the annotation" $
-      extended (arrows ++ "let negation: bool arrow bool @to ≔ ({ yes ^ no, no ^ yes }: [bool; bool]) arrow_of "),
+      extended (morphisms ++ "let negation: bool morphism bool @to ≔ ({ yes ^ no, no ^ yes }: [bool; bool]) morphism_of "),
     rejectContaining "a waiting case function is still checked against the goal" "cannot unify" $
-      extended (arrows ++ "let negation: bool arrow bool @to ≔ { yes ^ zero, no ^ zero } arrow_of "),
+      extended (morphisms ++ "let negation: bool morphism bool @to ≔ { yes ^ zero, no ^ zero } morphism_of "),
     accepts "a computed scrutinee is replaced in the goal by each row's constructor" $
       compiled
         ( example
@@ -79,9 +79,9 @@ tests example =
       "indexed branches refine another input before checking its body"
       ( compiled
           """
-          type tag:[α:*; *] { integer:ℤ tag, textual:string tag }
+          type tag:[A:*; *] { integer:ℤ tag, textual:string tag }
           let +:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
-          let choose:[@α:*; label:α tag; x:α; α] ≔ match label {
+          let choose:[@A:*; label:A tag; x:A; A] ≔ match label {
             integer ^ x + +1,
             textual ^ x
           }
@@ -102,6 +102,10 @@ tests example =
       extended "let bad:[x:nat; [nat; nat]] ≔ match x { zero ^ {y ^ y}, n next ^ bad } ",
     rejectContaining "constructor patterns need every explicit field" "needs 1 explicit arguments" $
       extended "let bad:[nat; bool] ≔ { next ^ yes, zero ^ no } ",
+    rejectContaining "a constructor pattern matcheth a value of an inductive type" "a constructor pattern requireth a value of an inductive type" $
+      extended "let bad:[x:*; nat] ≔ match x { zero ^ zero } ",
+    rejectContaining "a pattern application nameth a constructor" "a pattern application must name a constructor" $
+      extended "let bad:[x:nat; nat] ≔ match x { (a b) next ^ zero, zero ^ zero } ",
     rejectContaining "a constructor function needs an annotation" "needs a type annotation" $
       extended "let bad ≔ { no ^ yes, yes ^ no } ",
     normalisesTo "a constructor index keepeth the constructors that fit it" (extended (tags ++ "let marked:[yes tag; bool] ≔ { mark ^ yes } ")) "mark marked" "yes",
@@ -112,11 +116,11 @@ tests example =
     rejectContaining "an index computed by a function cannot be matched" "a variable or a constructor applied to variables" $
       extended (tags ++ "let bad:[b:bool; (b not) tag; bool] ≔ { mark ^ yes, other ^ no } "),
     rejectContaining "an index a parameter also useth needeth axiom K" "axiom K" $
-      compiled ("let k:[@α:*; @a:α; p:a = a; p = reflect] ≔ match p { reflect ^ reflect } ")
+      compiled "let k:[@A:*; @a:A; p:a = a; p = reflect] ≔ match p { reflect ^ reflect } "
   ]
   where
     extended = compiled . (example ++)
-    arrows = "let to:[α:*; β:*; *] ≔ [α; β] class kept:[➝:[*; *; *]; *] { let keep:[@α:*; α ➝ α] } bizen: to kept { let keep ≔ {a ^ a} } type arrow:[@➝:[*; *; *]; @kept:➝ kept; α:*; β:*; *] { arrow_of:[α ➝ β; α arrow β @➝] } "
+    morphisms = "let to:[A:*; B:*; *] ≔ [A; B] class kept:[➝:[*; *; *]; *] { let keep:[@A:*; A ➝ A] } bizen: to kept { let keep ≔ {a ^ a} } type morphism:[@➝:[*; *; *]; @kept:➝ kept; A:*; B:*; *] { morphism_of:[A ➝ B; A morphism B @➝] } "
     tags = "type tag:[bool; *] { mark:yes tag, other:no tag } "
     two = "((zero next) next)"
     four = "((((zero next) next) next) next)"
@@ -171,26 +175,26 @@ fixedIndexTests example =
           ]
       ]
   where
-    vector = "type vec:[α:*; [ℕ; *]] { nil:α vec 0, cons:[n:ℕ; head:α; tail:α vec n; α vec (n next)] } "
+    vector = "type vec:[A:*; [ℕ; *]] { nil:A vec 0, cons:[n:ℕ; head:A; tail:A vec n; A vec (n next)] } "
     diagonal = "type diagonal:[ℕ; ℕ; *] { same:[n:ℕ; n diagonal n] } "
     pair = "(1 cons @ℤ +3 (0 cons @ℤ +7 (nil @ℤ)))"
     customPair = "((zero next) ‥′ @nat zero (zero ‥′ @nat (zero next) (nil @nat)))"
     definitions =
       """
-      let predecessor:[@α:*; v:α vec 2; ℕ] ≔ match v { n cons _ _ ^ n }
-      let tail:[@α:*; v:α vec 2; α vec 1] ≔ match v {
+      let predecessor:[@A:*; v:A vec 2; ℕ] ≔ match v { n cons _ _ ^ n }
+      let tail:[@A:*; v:A vec 2; A vec 1] ≔ match v {
         n cons _ t ^ (let known:n = 1 ≔ reflect yield t)
       }
-      let second:[@α:*; α vec 2; α] ≔ { _ cons _ (_ cons x nil) ^ x }
-      let keep:[@α:*; v:α vec 2; α vec 2] ≔ match v { _ cons _ _ ^ v }
-      let known_input:[@α:*; v:α vec 2; known:(v predecessor) = 1; ℕ] ≔ match v {
+      let second:[@A:*; A vec 2; A] ≔ { _ cons _ (_ cons x nil) ^ x }
+      let keep:[@A:*; v:A vec 2; A vec 2] ≔ match v { _ cons _ _ ^ v }
+      let known_input:[@A:*; v:A vec 2; known:(v predecessor) = 1; ℕ] ≔ match v {
         _ cons _ _ ^ match known { reflect ^ 1 }
       }
-      let forced_tail:[@α:*; α vec 2; α vec 1] ≔ { 1 cons _ t ^ t }
-      let shifted_tail:[@α:*; k:ℕ; v:α vec ((k next) next); α vec (k next)] ≔ match v {
+      let forced_tail:[@A:*; A vec 2; A vec 1] ≔ { 1 cons _ t ^ t }
+      let shifted_tail:[@A:*; k:ℕ; v:A vec ((k next) next); A vec (k next)] ≔ match v {
         n cons _ t ^ (let known:n = (k next) ≔ reflect yield t)
       }
-      let high:[@α:*; v:α vec 2; p:* vec (v predecessor); ℕ] ≔ match v { _ cons _ _ ^ 1 }
+      let high:[@A:*; v:A vec 2; p:* vec (v predecessor); ℕ] ≔ match v { _ cons _ _ ^ 1 }
 
       """
     dependentFields =
@@ -295,14 +299,14 @@ compiled = compileWithEquality "dependent_match.tung"
 etaTests :: [Test]
 etaTests =
   [ accepts "a pair equaleth its fields, and a match on an unknown pair reduceth" $
-      compileAs "eta.tung" (families ++ "let eta: [@α: *; @β: *; p: α ∧ β; p = ((p first) ⸴ (p second))] ≔ reflect let swap: [@α: *; @β: *; α ∧ β; β ∧ α] ≔ {a ⸴ b ^ b ⸴ a} let swap_swap: [@α: *; @β: *; p: α ∧ β; ((p swap) swap) = p] ≔ reflect let unit: [a: one; a = only] ≔ reflect "),
+      compileAs "eta.tung" (families ++ "let eta: [@A: *; @B: *; p: A ∧ B; p = ((p first) ⸴ (p second))] ≔ reflect let swap: [@A: *; @B: *; A ∧ B; B ∧ A] ≔ {a ⸴ b ^ b ⸴ a} let swap_swap: [@A: *; @B: *; p: A ∧ B; ((p swap) swap) = p] ≔ reflect let unit: [a: one; a = only] ≔ reflect "),
     -- without fields, any two values are equal; only their types tell so.
     accepts "any two values of a fieldless family are equal" $
       compileAs "eta.tung" (families ++ "let units: [a: one; b: one; a = b] ≔ reflect let under: [f: [two; one]; g: [two; one]; b: two; (b f) = (b g)] ≔ reflect "),
     -- the kernel meeteth an application of another head by η, not by its
     -- spine.
     accepts "an applied pair equaleth its fields on either side" $
-      compileAs "eta.tung" (families ++ "let applied: [@α: *; @β: *; @γ: *; f: [γ; α ∧ β]; c: γ; (c f) = (((c f) first) ⸴ ((c f) second))] ≔ reflect let back: [@α: *; @β: *; @γ: *; f: [γ; α ∧ β]; c: γ; (((c f) first) ⸴ ((c f) second)) = (c f)] ≔ reflect "),
+      compileAs "eta.tung" (families ++ "let applied: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (c f) = (((c f) first) ⸴ ((c f) second))] ≔ reflect let back: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (((c f) first) ⸴ ((c f) second)) = (c f)] ≔ reflect "),
     rejectContaining "a pair is not determined by its type" "cannot unify" $
       compileAs "eta.tung" (families ++ "let bad: [p: one ∧ two; q: one ∧ two; p = q] ≔ reflect "),
     rejectContaining "an applied pair is not its fields swapped" "cannot unify" $
@@ -317,13 +321,13 @@ etaTests =
   where
     families =
       """
-      type =: [@α: *; x: α; α; *] { reflect: x = x }
-      type ∧: [α: *; β: *; *] { ⸴: [α; β; α ∧ β] }
+      type =: [@A: *; x: A; A; *] { reflect: x = x }
+      type ∧: [A: *; B: *; *] { ⸴: [A; B; A ∧ B] }
       type one: * { only: one }
       type two: * { yea: two, nay: two }
       type stream: * { more: [two; stream; stream] }
       type vec: [two; *] { nil: yea vec, cons: [two; nay vec] }
-      let first: [@α: *; @β: *; a ⸴ _: α ∧ β; α] ≔ a
-      let second: [@α: *; @β: *; _ ⸴ b: α ∧ β; β] ≔ b
+      let first: [@A: *; @B: *; a ⸴ _: A ∧ B; A] ≔ a
+      let second: [@A: *; @B: *; _ ⸴ b: A ∧ B; B] ≔ b
 
       """

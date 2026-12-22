@@ -76,7 +76,7 @@ patternLeaves = \case
 -- outer constructor.
 constructorView :: K.Environment -> N.Value -> Elaboration (Maybe (SymbolId, [N.Value]))
 constructorView environment value =
-  E.force value <&> N.constructorForm <&> \case
+  E.force value <&> \forced -> case N.constructorForm forced of
     N.VNeutral neutral
       | (N.NGlobal constructor _, arguments) <- N.neutralSpine neutral,
         Just (parameters, _) <- constructorInfo (globals environment) constructor ->

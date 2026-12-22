@@ -65,6 +65,7 @@ module Tung.Core.Syntax
   )
 where
 
+import Data.Functor (void)
 import Data.Functor.Const (Const (..))
 import Data.Functor.Identity (Identity (..))
 import Data.List (findIndex)
@@ -472,7 +473,7 @@ mapConstraint f = runIdentity . traverseConstraint (Identity . f)
 
 validLevel :: Maybe Int -> Bool -> Level -> Either String ()
 validLevel bound holes =
-  fmap (const ()) . traverseLevelAtoms \case
+  void . traverseLevelAtoms \case
     LParam index | index < 0 || maybe False (index >=) bound -> Left "unbound universe parameter"
     LMeta index | index < 0 || not holes -> Left "unresolved universe inference hole"
     atom -> Right atom

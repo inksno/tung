@@ -1,62 +1,42 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/dual.tung
 bring class/algebra/partial/category/functor.tung
 bring class/algebra/partial/category/isomorphism.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## an initial algebra of the functor `φ` on `➝`: a morphism `a` from `μ φ`
-## to `μ` that every algebra `b` of `φ` gathereth by exactly one morphism
-## agreeing with both: `a` and then the morphism is the morphism mapped by
-## `φ` and then `b`.
-show type initial: [@: ο: *; @➝: [ο; ο; *]; @φ: [ο; ο]; @: ➝ category;
-  @: ➝ ⇒ ➝ φ; @μ: ο; a: (μ φ) ➝ μ; *] {
-    initial_of: [gather: [@ν: ο; b: (ν φ) ➝ ν; μ ➝ ν];
-      gather_▷: [@ν: ο; b: (ν φ) ➝ ν;
-        (a ▷ (b gather)) = (((b gather) (map @➝ @➝ @φ)) ▷ b)];
-      gather_unique: [@ν: ο; b: (ν φ) ➝ ν; h: μ ➝ ν;
-        agree: (a ▷ h) = ((h (map @➝ @➝ @φ)) ▷ b); h = (b gather)];
-      a initial @➝]
+## initial algebra.
+show type initial: [@: object category; F: object ⇒ object; @m: object;
+  f: (m F.object) ➝ m; *] {
+    make: [gather: [@n: object; g: (n F.object) ➝ n; m ➝ n];
+      gather_▽: [@n: object; g: (n F.object) ➝ n;
+        (f ▽ (g gather)) = (((g gather) F.map) ▽ g)];
+      gather_unique: [@n: object; g: (n F.object) ➝ n; h: m ➝ n;
+        agree: (f ▽ h) = ((h F.map) ▽ g); h = (g gather)]; F initial f]
   }
 
-## lambek's lemma: an initial algebra is an isomorphism. its inverse
-## gathereth the algebra `a` mapped by `φ`; followed by `a`, it agreeth
-## with `a` as `identity` doth, so it is `identity`.
+## lambek's lemma.
 show let lambek
-  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: (μ φ) ➝ μ;
-    initiality: a initial @➝; (μ φ) ≅ μ @➝]
+  : [@: object category; @F: object ⇒ object; @m: object; @f: (m F.object) ➝ m;
+    initiality: F initial f; (m F.object) ≅ m]
   ≔ match initiality {
-    gather initial_of gather_▷ gather_unique ^ (
-      let h ≔ (a (map @➝ @➝ @φ)) gather
-      let h_a: (h ▷ a) = identity
-        ≔ (a gather_unique (h ▷ a) >{transit,
-          (a ▷_▷ h a) symmetry,
-          (_ ▷ a) leibnitz ((a (map @➝ @➝ @φ)) gather_▷),
-          (_ ▷ a) leibnitz ((h (▷_map @➝ @➝ @φ) a) symmetry)
+    gather make gather_▽ gather_unique ^ (
+      let h ≔ (f F.map) gather
+      let h_f: (h ▽ f) = category~identity
+        ≔ (f gather_unique (h ▽ f) >{transit,
+          (f ▽_▽ h f) symmetry,
+          (_ ▽ f) leibnitz ((f F.map) gather_▽),
+          (_ ▽ f) leibnitz ((h F.▽_map f) symmetry)
         }) transit
-          ((a gather_unique identity >{transit,
-            a ▷_identity,
-            (a identity_▷) symmetry,
-            (_ ▷ a) leibnitz ((identity_map @➝ @➝ @φ @_ @μ) symmetry)
+          ((f gather_unique category~identity >{transit,
+            f ▽_identity,
+            (f identity_▽) symmetry,
+            (_ ▽ f) leibnitz ((F.identity_map @m) symmetry)
           }) symmetry)
-      yield a isomorphism_of h >{transit,
-        (a (map @➝ @➝ @φ)) gather_▷,
-        (h (▷_map @➝ @➝ @φ) a) symmetry,
-        (_ (map @➝ @➝ @φ)) leibnitz h_a,
-        identity_map @➝ @➝ @φ @_ @μ
-      } h_a
+      yield f isomorphism~make h >{transit,
+        (f F.map) gather_▽,
+        (h F.▽_map f) symmetry,
+        F.map leibnitz h_f,
+        F.identity_map @m
+      } h_f
     )
   }
-
-## a final coalgebra of `φ`: a morphism `a` from `μ` to `μ φ` that is an
-## initial algebra in the dual, so every coalgebra is unfolded into `μ` by
-## exactly one morphism.
-show let initial_co
-  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: μ ➝ (μ φ); *]
-  ≔ (a wrap) initial @(➝ dual)
-
-## a final coalgebra is an isomorphism, by lambek's lemma in the dual.
-show let lambek_co
-  : [@: ➝ category @ο; @φ: [ο; ο]; @_: ➝ ⇒ ➝ φ; @μ: ο; a: μ ➝ (μ φ);
-    finality: a initial_co @➝; (μ φ) ≅ μ @➝]
-  ≔ ((a wrap) lambek finality) ≅_unwrap

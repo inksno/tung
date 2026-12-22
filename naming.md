@@ -23,8 +23,8 @@ order or the role instead:
   `lemma_ℕ_≤_⋎_former`, or the name spelleth the expression in term order,
   as `zero_+_≈` and `+_zero_≈` or `·_≤_nonnegative` and `nonnegative_·_≤`.
 - a search tree's children are `low` and `high`, by their keys.
-- of two functors or maps between two places, one goeth `forth` and the
-  other `back`, as an adjunction's `forth` and `back`.
+- of two maps between two places, one goeth `forth` and the other `back`,
+  as an equivalence's or an isomorphism's `forth` and `back`.
 - a direction of folding or association is the order of its terms, as
   `<{` and `>{`.
 
@@ -50,6 +50,10 @@ one concept taketh one word across the library:
 - the unary inverse of `·` where `+` standeth beside it is to reciprocate,
   as `/`, `ℝ`'s `reciprocate`, and `ℚ`'s `reciprocate_ℚ`; an inverse with no
   such pair, as in a groupoid or an equivalence, is to invert.
+- what goeth between two objects of a category is a `morphism`, in names and
+  prose alike, as `u.morphism` of a universal morphism `u`; `➝` giveth a
+  category's morphisms. `arrow` nameth only the symbol `→` of a function
+  type.
 - the strict order is `below`, and its converse `above`.
 - extensionality is `extend`.
 - a conversion between types is a `hath_to` bizen, whose member is
@@ -64,7 +68,9 @@ alphabet: `a`, `b`, `c`, `d`, not `x`, `y`, `z`, `w`. this holdeth in code,
 examples, documents, comments, and the names the checker invents when it
 rendereth a type.
 
-- a list is `a…`, `b…`; a matched value's fields are `a′`, `b′`.
+- a list taken whole is `l`, or `l₀`, `l₁` when there are several; a list
+  taken apart is `a ‥ a…`, `b ‥ b…`, so its head needeth no name until it is
+  beheaded. a matched value's fields are `a′`, `b′`.
 - numbering starteth at `₀`. values that share one role, as the terms of a
   sum or the two sides of an equation, are `a₀`, `a₁`, `a₂`. a few values
   that each come from the one before, as a predecessor or a doubled index,
@@ -72,40 +78,41 @@ rendereth a type.
   `a′`, so a lone derived value is `a′` however far it lieth from `a`. a lone
   value taketh no mark. a subscript that counteth arguments, as `lift₂`, is a
   count, not an index.
-- functions are `f`, `g`, `h`; types are greek, as `α`, `β`; a value never
-  taketh a greek name. greek letters taken in order follow the old
-  alphabet, with digamma and koppa: α β γ δ ε ϝ ζ η θ ι κ λ μ ν ξ ο π ϙ ρ σ
-  τ υ φ χ ψ ω. a mnemonic letter may stand outside the order, as `ρ` for a ring or `ι` for
-  an index.
+- functions are `f`, `g`, `h`; types are capital latin letters taken in
+  order, `A`, `B`, `C`, and a value never taketh a capital name. a mnemonic
+  letter may stand outside the order: `F`, `G`, `H`, `K` for type functions
+  and functors, `R` for a ring, `M` for a module, `I` for an index, and `E`
+  for an error. a type with a role of its own taketh a lowercase word
+  instead, as `object` for the objects of a category. greek letters name no
+  parameter.
 - conventional letters keep their meaning: `m`, `n`, `k` for numbers, `p`, `q`
   for proofs or quotients, and a field name such as `key` or `leftover`.
 - a name with a meaning beateth a letter: `width`, `count`, `seen`.
 
 ## words that differ from the common term
 
-| common term    | tung     | origin |
-| -------------- | -------- | ------ |
-| absorb         | swallow  |        |
-| category monad | triple   |        |
-| change         | tweak    |        |
-| condition      | kilter   |        |
-| default        | fallback |        |
-| eliminate      | unbuild  |        |
-| example        | byspel   |        |
-| exchange       | trade    |        |
-| filter         | sift     |        |
-| fixed          | fast     |        |
-| fold           | gather   |        |
-| identity monad | bare     |        |
-| instance       | bizen    |        |
-| language       | tongue   |        |
-| remainder      | leftover |        |
-| remove         | rid      |        |
-| result         | outcome  |        |
-| second         | other    |        |
-| separate       | shed     |        |
-| single         | onefold  |        |
-| state          | hade     |        |
-| strict         | tight    |        |
-| structure      | building |        |
-| successor      | next     |        |
+| common term    | tung     |
+| -------------- | -------- |
+| absorb         | swallow  |
+| change         | tweak    |
+| condition      | kilter   |
+| default        | fallback |
+| eliminate      | unbuild  |
+| example        | byspel   |
+| exchange       | trade    |
+| filter         | sift     |
+| fixed          | fast     |
+| fold           | gather   |
+| identity monad | bare     |
+| instance       | bizen    |
+| language       | tongue   |
+| remainder      | leftover |
+| remove         | rid      |
+| result         | outcome  |
+| second         | other    |
+| separate       | shed     |
+| single         | onefold  |
+| state          | hade     |
+| strict         | tight    |
+| structure      | building |
+| successor      | next     |

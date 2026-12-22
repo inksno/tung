@@ -69,6 +69,7 @@ module Tung.Source
     Binder (..),
     Argument (..),
     Declaration (..),
+    unshown,
     ConstructorDeclaration (..),
     Row (..),
     parseSource,

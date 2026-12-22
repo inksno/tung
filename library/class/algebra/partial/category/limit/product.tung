@@ -1,0 +1,125 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/cone.tung
+bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/limit.tung
+bring class/algebra/partial/semigroupoid.tung
+bring is.tung
+bring type/one.tung
+bring type/zero.tung
+
+## the shape of a product: two objects, `o₀` and `o₁`, and no morphism but
+## their identities.
+show type shape: * {
+  o₀: shape,
+  o₁: shape
+}
+
+## the shape's morphisms, computed from its objects: `𝟙` from an object to
+## itself, its identity, and `𝟘` between the two.
+bizen: shape semigroupoid {
+  let ➝: [a, b:] ≔ match a, b {
+    o₀, o₀ ^ 𝟙,
+    o₁, o₁ ^ 𝟙,
+    _,  _  ^ 𝟘
+  }
+
+  let ▽: [@a, @b, @c:; f, g:] ≔ match a, b {
+    o₀, o₀ ^ g,
+    o₁, o₁ ^ g,
+    o₀, o₁ ^ match f {},
+    o₁, o₀ ^ match f {}
+  }
+
+  let ▽_▽: [@a, @b, @c, @d:; f, g, h:] ≔ match a, b, c {
+    o₀, o₀, o₀ ^ reflect,
+    o₁, o₁, o₁ ^ reflect,
+    o₀, o₁, _  ^ match f {},
+    o₁, o₀, _  ^ match f {},
+    o₀, o₀, o₁ ^ match g {},
+    o₁, o₁, o₀ ^ match g {}
+  }
+}
+
+bizen: shape category {
+  let identity: [@a:] ≔ match a {
+    o₀ ^ only,
+    o₁ ^ only
+  }
+
+  let identity_▽: [@a, @b:; f:] ≔ match a {
+    o₀ ^ reflect,
+    o₁ ^ reflect
+  }
+
+  let ▽_identity: [@a, @b:; f:] ≔ match a, b {
+    o₀, o₀ ^ match f { only ^ reflect },
+    o₁, o₁ ^ match f { only ^ reflect },
+    o₀, o₁ ^ match f {},
+    o₁, o₀ ^ match f {}
+  }
+}
+
+## the diagram of the two objects `a₀` and `a₁`.
+show let diagram: [@: object category; a₀, a₁: object; shape ⇒ object] ≔ {
+  s: shape ^ match s {
+    o₀ ^ a₀,
+    o₁ ^ a₁
+  }
+} functor~make {@s₀, @s₁, f ^ match s₀, s₁ {
+  o₀, o₀ ^ category~identity,
+  o₁, o₁ ^ category~identity,
+  o₀, o₁ ^ match f {},
+  o₁, o₀ ^ match f {}
+}} {@s ^ match s {
+  o₀ ^ reflect,
+  o₁ ^ reflect
+}} {@s₀, @s₁, @s₂, f₀, f₁ ^ match s₀, s₁, s₂ {
+  o₀, o₀, o₀ ^ (category~identity identity_▽) symmetry,
+  o₁, o₁, o₁ ^ (category~identity identity_▽) symmetry,
+  o₀, o₁, _  ^ match f₀ {},
+  o₁, o₀, _  ^ match f₀ {},
+  o₀, o₀, o₁ ^ match f₁ {},
+  o₁, o₁, o₀ ^ match f₁ {}
+}}
+
+## a product of `a₀` and `a₁`: a limit of their diagram, an `apex` with a
+## projection to each, `project @o₀` and `project @o₁`, through which every two
+## morphisms from one object to `a₀` and `a₁` factor by exactly one morphism.
+show let product: [@: object category; a₀, a₁: object; *]
+  ≔ (a₀ diagram a₁) limit
+
+## the cone of two morphisms `f₀` and `f₁` from one object: a fan.
+show let fan
+  : [@: object category; @a₀, @a₁, @b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+    (a₀ diagram a₁) cone]
+  ≔ b cone~make {@s: shape ^ match s {
+    o₀ ^ f₀,
+    o₁ ^ f₁
+  }} {@s₀, @s₁, f ^ match s₀, s₁ {
+    o₀, o₀ ^ f₀ ▽_identity,
+    o₁, o₁ ^ f₁ ▽_identity,
+    o₀, o₁ ^ match f {},
+    o₁, o₀ ^ match f {}
+  }}
+
+## a product built from its projections `project₀` and `project₁`, through
+## which every two morphisms factor by exactly one.
+show let make
+  : [@: object category; @a₀, @a₁: object; apex: object; project₀: apex ➝ a₀;
+    project₁: apex ➝ a₁; factor: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁; b ➝ apex];
+    factor_▽₀: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+      ((f₀ factor f₁) ▽ project₀) = f₀];
+    factor_▽₁: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+      ((f₀ factor f₁) ▽ project₁) = f₁];
+    factor_unique: [@b: object; g, h: b ➝ apex;
+      agree₀: (g ▽ project₀) = (h ▽ project₀);
+      agree₁: (g ▽ project₁) = (h ▽ project₁); g = h]; a₀ product a₁]
+  ≔ (
+    let c ≔ project₀ fan project₁
+    yield apex limit~make c.project c.natural {
+      d ^ (d.project @o₀) factor (d.project @o₁)
+    } {d, @s ^ match s {
+      o₀ ^ (d.project @o₀) factor_▽₀ (d.project @o₁),
+      o₁ ^ (d.project @o₀) factor_▽₁ (d.project @o₁)
+    }} {@b, g, h, agree ^ g factor_unique h (agree @o₀) (agree @o₁)}
+  )

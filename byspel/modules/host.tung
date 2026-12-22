@@ -4,5 +4,5 @@ bring type/one.tung
 
 show 𝟙, only, write, effect_pure, effect_bind
 
-show let then: [@α, @β: *; first: α effect; after: β effect; β effect]
+show let then: [@A, @B: *; first: A effect; after: B effect; B effect]
   ≔ first effect_bind {_ ^ after}

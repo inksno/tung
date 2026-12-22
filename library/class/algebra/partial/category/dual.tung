@@ -5,71 +5,45 @@ bring class/algebra/partial/groupoid.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-# the dual is a semigroupoid, category, and groupoid when `➝` is, and every
-# functor is a functor between the duals of its categories. its operations
-# take morphisms apart by `unwrap`, not by matching, so they compute on
-# morphisms not yet known to be wrapped, and `wrap_unwrap` closeth the laws.
-## a morphism of the dual of the category `➝`: a morphism of `➝` turned
-## around, so `α (➝ dual) β` wrappeth `β ➝ α`. a theorem about `➝ dual` is
-## the dual theorem about `➝`.
-show type dual: [@: ο: *; ➝: [ο; ο; *]; α, β: ο; *] {
-  wrap: [β ➝ α; α (➝ dual) β]
+show type dual: [object: *; *] { make: [object; object dual] }
+
+show let unmake: [@object: *; a make: object dual; object] ≔ a
+
+## dual semigroup.
+bizen: [@: object semigroupoid; (object dual) semigroupoid] {
+  let ➝: [a, b:] ≔ (b unmake) ➝ (a unmake)
+
+  let ▽: [f, g:] ≔ g ▽ f
+
+  let ▽_▽: [f, g, h:] ≔ (h ▽_▽ g f) symmetry
 }
 
-## the morphism of `➝` that a dual morphism wrappeth.
-show let unwrap
-  : [@: ο: *; @➝: [ο; ο; *]; @α, @β: ο; f wrap: α (➝ dual) β; β ➝ α]
-  ≔ f
+bizen: [@: object category; (object dual) category] {
+  let identity ≔ category~identity @object
 
-## wrapping what a dual morphism wrappeth giveth it back.
-show let wrap_unwrap
-  : [@: ο: *; @➝: [ο; ο; *]; @α, @β: ο; f: α (➝ dual) β; ((f unwrap) wrap) = f]
-  ≔ match f { _ wrap ^ reflect }
+  let identity_▽: [f:] ≔ f ▽_identity @object
 
-## dual morphisms compose the other way round. the operations unwrap rather
-## than match, so they compute on morphisms not yet known to be wrapped.
-bizen: [@: ➝ semigroupoid @ο; (➝ dual) semigroupoid] {
-  let ▷: [f, g:] ≔ ((g unwrap) ▷ (f unwrap)) wrap
-
-  let ▷_▷: [f, g, h:]
-    ≔ wrap leibnitz (((h unwrap) ▷_▷ (g unwrap) (f unwrap)) symmetry)
+  let ▽_identity: [f:] ≔ f category~identity_▽ @object
 }
 
-bizen: [@: ➝ category @ο; (➝ dual) category] {
-  let identity ≔ (identity @➝) wrap
+bizen: [@: object groupoid; (object dual) groupoid] {
+  let invert: [f:] ≔ f invert @object
 
-  let identity_▷: [f:]
-    ≔ (wrap leibnitz ((f unwrap) (▷_identity @➝))) transit (f wrap_unwrap)
+  let ▽_invert: [f:] ≔ f invert_▽ @object
 
-  let ▷_identity: [f:]
-    ≔ (wrap leibnitz ((f unwrap) (category~identity_▷ @➝))) transit
-      (f wrap_unwrap)
-}
-
-bizen: [@: ➝ groupoid @ο; (➝ dual) groupoid] {
-  let invert: [f:] ≔ ((f unwrap) (invert @➝)) wrap
-
-  let ▷_invert: [f:] ≔ wrap leibnitz ((f unwrap) (invert_▷ @➝))
-
-  let invert_▷: [f:] ≔ wrap leibnitz ((f unwrap) (groupoid~▷_invert @➝))
+  let invert_▽: [f:] ≔ f groupoid~▽_invert @object
 }
 
 ## a functor is a functor between the duals of its categories.
-bizen: [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @: ➝₀ ⇒ ➝₁ φ;
-  (➝₀ dual) ⇒ (➝₁ dual) φ] {
-    let map: [f:] ≔ ((f unwrap) (map @➝₀ @➝₁ @φ)) wrap
+show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B dual)]
+  ≔ {a ^ ((a unmake) f.object) make} functor~make {h ^ h f.map} {
+    @a ^ f.identity_map @(a unmake)
+  } {h₀, h₁ ^ h₁ f.▽_map h₀}
 
-    let identity_map: [@α: ο₀] ≔ wrap leibnitz (identity_map @➝₀ @➝₁ @φ @_ @α)
-
-    let ▷_map: [f, g:]
-      ≔ wrap leibnitz ((g unwrap) (▷_map @➝₀ @➝₁ @φ) (f unwrap))
-  }
-
-## an isomorphism of the dual is an isomorphism of `➝`, its morphisms
+## an isomorphism of the dual is an isomorphism of `object`, its morphisms
 ## turned around.
-show let ≅_unwrap: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @(➝ dual); α ≅ β @➝]
+show let ≅_unmake
+  : [@: object category; @a, @b: object; i: (a make) ≅ (b make); a ≅ b]
   ≔ match i {
-    f isomorphism_of g f_g g_f ^
-      (g unwrap) isomorphism_of (f unwrap) (unwrap leibnitz f_g)
-        (unwrap leibnitz g_f)
+    f isomorphism~make g f_g g_f ^ g isomorphism~make @object f f_g g_f
   }

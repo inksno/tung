@@ -113,7 +113,7 @@ explicitSpine term =
   let (function, arguments) = termSpine term
    in (function, [argument | (Explicit, argument) <- arguments])
 
--- `[@α: *; x, y: α; α]`. a binder that nothing mentioneth printeth only its
+-- `[@A: *; x, y: A; A]`. a binder that nothing mentioneth printeth only its
 -- type. adjacent named inputs of one plicity share their written type, as the
 -- tidier writeth them, unless the later type mentioneth an earlier name.
 bracket :: Shown -> [String] -> [Slot] -> Term -> String
@@ -156,16 +156,16 @@ lambda display names binders = \case
      in lambda display (name : names) (((if plicity == Implicit then "@" else "") ++ name) : binders) body
   body -> "{" ++ intercalate ", " (reverse binders) ++ " ^ " ++ render display names body ++ "}"
 
--- type binders take greek letters, others latin ones; a name in scope is
+-- type binders take capital letters, others small ones; a name in scope is
 -- never reused.
 fresh :: [String] -> Maybe Term -> String
 fresh names domain = fromMaybe "a" (find (`notElem` names) candidates)
   where
     candidates
-      | maybe False returnsSort domain = greek ++ [letter ++ show index | index <- [1 :: Int ..], letter <- greek]
-      | otherwise = latin ++ [letter ++ show index | index <- [1 :: Int ..], letter <- latin]
-    greek = map pure "αβγδεϝζηθικλμνξοπϙρστυφχψω"
-    latin = map pure "abcde"
+      | maybe False returnsSort domain = capital ++ [letter ++ show index | index <- [1 :: Int ..], letter <- capital]
+      | otherwise = small ++ [letter ++ show index | index <- [1 :: Int ..], letter <- small]
+    capital = map pure ['A' .. 'Z']
+    small = map pure "abcde"
 
 mentions :: Int -> Term -> Bool
 mentions index = \case

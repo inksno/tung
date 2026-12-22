@@ -6,34 +6,34 @@ bring class/functor/monad.tung
 bring is.tung
 
 ## a computation: either an outcome, or one request and the continuation that
-## receiveth its answer. a request `ξ φ` asketh for a `ξ`; φ need not be a
+## receiveth its answer. a request `X F` asketh for a `X`; F need not be a
 ## functor, and the type stayeth tightly positive, so every function below
 ## recurreth structurally.
-show type freer: [φ: [*; *]; α: *; *] {
-  done: [α; φ freer α],
-  more: [@ξ: *; ξ φ; [ξ; φ freer α]; φ freer α]
+show type freer: [F: [*; *]; A: *; *] {
+  done: [A; F freer A],
+  more: [@X: *; X F; [X; F freer A]; F freer A]
 }
 
 ## run the continuation on the outcome, after every request.
-show let bind: [@φ: [*; *]; @α, @β: *; φ freer α; [α; φ freer β]; φ freer β] ≔ {
+show let bind: [@F: [*; *]; @A, @B: *; F freer A; [A; F freer B]; F freer B] ≔ {
   value done,            onward ^ value onward,
   request more continue, onward ^
     request more {answer ^ (answer continue) bind onward}
 }
 
 ## a program of one request, whose answer is its outcome.
-show let lift: [@φ: [*; *]; @α: *; request: α φ; φ freer α] ≔ request more done
+show let lift: [@F: [*; *]; @A: *; request: A F; F freer A] ≔ request more done
 
 show let map
-  : [@φ: [*; *]; @α, @β: *; program: φ freer α; tweak: [α; β]; φ freer β]
+  : [@F: [*; *]; @A, @B: *; program: F freer A; tweak: [A; B]; F freer B]
   ≔ program bind {value ^ (value tweak) done}
 
-show let flat: [@φ: [*; *]; @α: *; program: φ freer (φ freer α); φ freer α]
+show let flat: [@F: [*; *]; @A: *; program: F freer (F freer A); F freer A]
   ≔ program bind identity
 
 ## mapping by `identity` keepeth a program, by induction on its requests.
 let lemma_identity_map
-  : [@φ: [*; *]; @α: *; program: φ freer α; (program map {a ^ a}) = program]
+  : [@F: [*; *]; @A: *; program: F freer A; (program map {a ^ a}) = program]
   ≔ match program {
     _ done                ^ reflect,
     request more continue ^
@@ -43,7 +43,7 @@ let lemma_identity_map
 
 ## mapping twice is mapping once with the composite.
 let map_map
-  : [@φ: [*; *]; @α, @β, @γ: *; program: φ freer α; f: [α; β]; g: [β; γ];
+  : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; B]; g: [B; C];
     <{map, program, f, g} = (program map {a ^ a f $ g})]
   ≔ match program {
     _ done                ^ reflect,
@@ -53,7 +53,7 @@ let map_map
 
 ## flattening a program whose outcomes are wrapped in `done` keepeth it.
 let map_done_flat
-  : [@φ: [*; *]; @α: *; program: φ freer α; ((program map done) flat) = program]
+  : [@F: [*; *]; @A: *; program: F freer A; ((program map done) flat) = program]
   ≔ match program {
     _ done                ^ reflect,
     request more continue ^
@@ -63,7 +63,7 @@ let map_done_flat
 
 ## mapping into programs and then flattening is binding.
 let map_flat
-  : [@φ: [*; *]; @α, @β: *; program: φ freer α; f: [α; φ freer β];
+  : [@F: [*; *]; @A, @B: *; program: F freer A; f: [A; F freer B];
     ((program map f) flat) = (program bind f)]
   ≔ match program {
     _ done                ^ reflect,
@@ -73,8 +73,8 @@ let map_flat
 
 ## binding twice is binding once to the bound continuation.
 let lemma_bind_bind
-  : [@φ: [*; *]; @α, @β, @γ: *; program: φ freer α; f: [α; φ freer β];
-    g: [β; φ freer γ];
+  : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; F freer B];
+    g: [B; F freer C];
     <{bind, program, f, g} = (program bind {a ^ (a f) bind g})]
   ≔ match program {
     _ done                ^ reflect,
@@ -86,7 +86,7 @@ let lemma_bind_bind
 ## interpret a program: `handle` answereth each request by calling its
 ## continuation, and `leaf` turneth the outcome into the answer.
 show let gather
-  : [@φ: [*; *]; @α, @β: *; [α; β]; [@ξ: *; ξ φ; [ξ; β]; β]; φ freer α; β]
+  : [@F: [*; *]; @A, @B: *; [A; B]; [@X: *; X F; [X; B]; B]; F freer A; B]
   ≔ {
     leaf, _,      value done            ^ value leaf,
     leaf, handle, request more continue ^
@@ -95,7 +95,7 @@ show let gather
 
 ## general mapping and right-identity proofs need function extensionality
 ## to make pointwise continuation proofs into equality of `more` programs.
-bizen: [@φ: [*; *]; (φ freer) functor] {
+bizen: [@F: [*; *]; (F freer) functor] {
   let map: [program, tweak:] ≔ program map tweak
 
   let identity_map ≔ lemma_identity_map
@@ -103,7 +103,7 @@ bizen: [@φ: [*; *]; (φ freer) functor] {
   let map_map ≔ map_map
 }
 
-bizen: [@φ: [*; *]; (φ freer) applicative] {
+bizen: [@F: [*; *]; (F freer) applicative] {
   let pure ≔ done
 
   let apply: [program, tweaks:] ≔ tweaks bind (program map)
@@ -117,7 +117,7 @@ bizen: [@φ: [*; *]; (φ freer) applicative] {
   let pure_apply: [_, _:] ≔ reflect
 }
 
-bizen: [@φ: [*; *]; (φ freer) monad] {
+bizen: [@F: [*; *]; (F freer) monad] {
   let flat: [program:] ≔ program flat
 
   let pure_bind: [_, _:] ≔ reflect

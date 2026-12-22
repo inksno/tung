@@ -2,15 +2,15 @@ bring often.tung
 bring type/optional.tung
 
 let whole: [ℤ optional; ℤ optional; ℤ] ≔ {
-  l some, r some ^ l + r,
+  a some, b some ^ a + b,
   _,      _      ^ +0
 }
 
 let answer: ℤ effect
   ≔ (1000 sleep) then
     ((+20 pure) fork $ bind {
-      left ^
-        (+22 pure) fork $ bind {right ^ (left wait) lift₂ (right wait) whole}
+      task₀ ^
+        (+22 pure) fork $ bind {task₁ ^ (task₀ wait) lift₂ (task₁ wait) whole}
     })
 
 let main: 𝟙 effect

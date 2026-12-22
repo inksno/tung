@@ -13,7 +13,7 @@ import Tung.Source (inferSourceExpression, normaliseSourceExpression, parseSourc
 group :: IO [Test]
 group = do
   example <- exampleSource "effect_loop.tung"
-  library <- loadLibrary ["_foreign.tung", "type/one.tung", "type/optional.tung", "type/and.tung"]
+  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "type/one.tung", "type/optional.tung", "type/and.tung"]
   pure (hostSchemaTests ++ yieldTests ++ tests library example)
 
 -- public erasure requireth a complete, validated typing judgement.
@@ -78,11 +78,13 @@ tests library example =
         (replicate 20000 ""),
     expectEq "a fast main may name itself" (Right (Right 0, "a\n")) $
       run (prelude ++ "fast main:𝟙 effect ≔ read effect_bind {none ^ only effect_pure, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ main}}} ") ["a"],
+    expectEq "mockingbird's sage is a fast fixed point that loopeth until input endeth" (Right (Right 0, "a\nb\n")) $
+      run (prelude ++ "bring mockingbird.tung let main:𝟙 effect ≔ {loop ^ read effect_bind {none ^ only effect_pure, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ loop}}}} sage ") ["a", "b"],
     expectEq "a fast declaration may be universe-polymorphic" (Right (Right 0, "xx")) $
       run
         ( prelude
             ++ """
-               fast twice:[@α: *; n: 𝟙 optional; step: α effect; α effect] ≔ match n {
+               fast twice:[@A: *; n: 𝟙 optional; step: A effect; A effect] ≔ match n {
                  none ^ step,
                  _ some ^ step effect_bind {_ ^ none twice step}
                }
@@ -111,14 +113,14 @@ tests library example =
     rejectContaining "fast declarations cannot enter a let block" "must be top-level" $
       parseSource "let value ≔ (fast again:𝟙 effect ≔ again yield *) ",
     rejectContaining "a bizen member is not fast" "a bizen member is a let, not fast" $
-      compile (prelude ++ "class looping:[α:*; *] { let go:α } bizen:𝟙 effect looping { fast go:𝟙 effect ≔ go } "),
+      compile (prelude ++ "class looping:[A:*; *] { let go:A } bizen:𝟙 effect looping { fast go:𝟙 effect ≔ go } "),
     expectEq "binding a pure effect doth not reduce during checking" (Right False) $ do
       program <- compile prelude
       left <- normaliseSourceExpression program "(only effect_pure) effect_bind {x ^ x effect_pure}"
       right <- normaliseSourceExpression program "only effect_pure"
       pure (eraseLevels left == eraseLevels right),
     expectEq "same string literals convert and different ones do not" (Right [True, False]) $ do
-      program <- compile (prelude ++ "type same:[@α:*; x:α; [α; *]] { refl:(x same @α x) } ")
+      program <- compile (prelude ++ "type same:[@A:*; x:A; [A; *]] { refl:(x same @A x) } ")
       pure [either (const False) (const True) (inferSourceExpression program source) | source <- ["(refl : 'a' same 'a')", "(refl : 'a' same 'b')"]],
     expectEq "a string literal hath the primitive string type" (Right True) $ do
       program <- compile prelude
@@ -128,9 +130,9 @@ tests library example =
     rejectContaining "an unknown host key is rejected" "unknown host key 'launch'" $
       compile "let launch:* ≔ 'launch' foreign ",
     rejectContaining "a host type must match its catalogue signature" "requireth a different type" $
-      compile "let pure:[@α:*; α; α] ≔ 'effect_pure' foreign ",
+      compile "let pure:[@A:*; A; A] ≔ 'effect_pure' foreign ",
     rejectContaining "an effect operation cannot use a different effect type" "requireth a different type" $
-      compile "type _box:[α:*; *] { box:[α; α _box] } let pure:[@α:*; α; α _box] ≔ 'effect_pure' foreign ",
+      compile "type _box:[A:*; *] { box:[A; A _box] } let pure:[@A:*; A; A _box] ≔ 'effect_pure' foreign ",
     rejectContaining "host data is identified by its declaration" "requireth a different type" $
       compile "type 𝟙:* { only:𝟙 } let write:[string; 𝟙 effect] ≔ 'write' foreign ",
     rejectContaining "one host key cannot be bound twice" "already bound" $
@@ -150,7 +152,7 @@ tests library example =
     accepts "a catalogued file checked by its full path may give its model" $
       compileWith library "/checked/library/type/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
-      compile "let wrap:[@α:*; a: α; α effect] ≔ 'effect_pure' foreign sorry ",
+      compile "let wrap:[@A:*; a: A; A effect] ≔ 'effect_pure' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
       parseSource "let plus:[m: ℕ; n: ℕ; ℕ] ≔ 'add_natural' foreign ",
     rejectContaining "a foreign binding requireth an annotation" "requireth a type annotation" $
@@ -181,8 +183,8 @@ hostSchemaTests =
     rejectContaining "a data family cannot counterfeit an opaque task handle" "requireth a different type" $
       compileProject
         (SourceModule "host_schema.tung")
-        "bring type/task.tung let fork:[@α:*; α effect; (α task) effect] ≔ 'fork' foreign"
-        (Map.singleton "type/task.tung" "show type task:[α:*; *] { done:[α; α task] }"),
+        "bring type/task.tung let fork:[@A:*; A effect; (A task) effect] ≔ 'fork' foreign"
+        (Map.singleton "type/task.tung" "show type task:[A:*; *] { done:[A; A task] }"),
     malformed
       "a canonical optional requireth its named constructors"
       """
@@ -190,7 +192,7 @@ hostSchemaTests =
       let read:(string optional) effect ≔ 'read' foreign
 
       """
-      [("type/optional.tung", "show type optional:[α:*; *] { absent:α optional, present:[α; α optional] } ")],
+      [("type/optional.tung", "show type optional:[A:*; *] { absent:A optional, present:[A; A optional] } ")],
     malformed
       "a canonical list requireth its element field type"
       """
@@ -204,20 +206,20 @@ hostSchemaTests =
       """
       bring web/request.tung
       bring web/response.tung
-      let serve:[ℕ; [_request; _response effect]; string effect] ≔ 'serve' foreign
+      let serve:[ℕ; [request; response effect]; string effect] ≔ 'serve' foreign
 
       """
       [ ( "web/request.tung",
           """
           bring type/table.tung
-          show type _request:* { request:[string; string; string table string; string; _request] }
+          show type request:* { make:[string; string; string table string; string; request] }
 
           """
         ),
         ( "web/response.tung",
           """
           bring type/table.tung
-          show type _response:* { response:[ℕ; string table string; string; _response] }
+          show type response:* { make:[ℕ; string table string; string; response] }
 
           """
         ),
@@ -225,11 +227,11 @@ hostSchemaTests =
           """
           bring type/list.tung
           bring type/and.tung
-          show type table:[α:*; β:*; *] { from_list:[(α ∧ β) list; α table β] }
+          show type table:[A:*; B:*; *] { from_list:[(A ∧ B) list; A table B] }
 
           """
         ),
-        ("type/and.tung", "show type ∧:[α:*; β:*; *] { ⸴:[α; β; α ∧ β] } "),
+        ("type/and.tung", "show type ∧:[A:*; B:*; *] { ⸴:[A; B; A ∧ B] } "),
         ("type/list.tung", wrongList)
       ],
     normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "type/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
@@ -241,7 +243,7 @@ hostSchemaTests =
       let same:[ℤ; ℤ; 𝟚] ≔ 'equal_integer' foreign
 
       """
-    wrongList = "show type list:[α:*; *] { empty:α list, ‥:[ℤ; α list; α list] } "
+    wrongList = "show type list:[A:*; *] { empty:A list, ‥:[ℤ; A list; A list] } "
     malformed label source modules = rejectContaining label "requireth its catalogued constructors" (compileProject (SourceModule "host_schema.tung") source (Map.fromList modules))
 
 -- main is the example's final declaration.

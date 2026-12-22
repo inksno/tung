@@ -5,19 +5,22 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semigroup_multiply.tung
 bring is.tung
 
-## a group: a monoid whose every value hath an inverse on both sides.
-show class group_·: [α: *; @: α monoid_·; @: α hath_/; *] {
-  let ·_/: [a: α; (a · (a /)) = one]
+## multiplicative group.
+show class group_·: [carrier: *; @: carrier monoid_·; @: carrier hath_/; *] {
+  let ·_/: [a: carrier; (a · (a /)) = one]
 
-  let /_·: [a: α; ((a /) · a) = one]
+  let /_·: [a: carrier; ((a /) · a) = one]
 }
 
 ## a value that leaveth every value alone is `one`.
-show let one_unique: [@: α group_·; e: α; leaving: [a: α; (e · a) = a]; e = one]
+show let one_unique
+  : [@: carrier group_·; e: carrier; leaving: [a: carrier; (e · a) = a];
+    e = one]
   ≔ ((e ·_one) symmetry) transit (one leaving)
 
 ## a value that undoeth `a` from the left is its inverse.
-show let /_unique: [@: α group_·; a, b: α; undoing: (b · a) = one; b = (a /)]
+show let /_unique
+  : [@: carrier group_·; a, b: carrier; undoing: (b · a) = one; b = (a /)]
   ≔ >{transit,
     (b ·_one) symmetry,
     (b ·) leibnitz ((a ·_/) symmetry),
@@ -27,7 +30,8 @@ show let /_unique: [@: α group_·; a, b: α; undoing: (b · a) = one; b = (a /)
   }
 
 ## the same products with one left factor have the same right factors.
-show let ·_cancel: [@: α group_·; a, b, c: α; equal: (a · b) = (a · c); b = c]
+show let ·_cancel
+  : [@: carrier group_·; a, b, c: carrier; equal: (a · b) = (a · c); b = c]
   ≔ >{transit,
     (b one_·) symmetry,
     (_ · b) leibnitz ((a /_·) symmetry),
@@ -39,7 +43,8 @@ show let ·_cancel: [@: α group_·; a, b, c: α; equal: (a · b) = (a · c); b 
   }
 
 ## the same products with one right factor have the same left factors.
-show let cancel_·: [@: α group_·; a, b, c: α; equal: (b · a) = (c · a); b = c]
+show let cancel_·
+  : [@: carrier group_·; a, b, c: carrier; equal: (b · a) = (c · a); b = c]
   ≔ >{transit,
     (b ·_one) symmetry,
     (b ·) leibnitz ((a ·_/) symmetry),
@@ -51,15 +56,16 @@ show let cancel_·: [@: α group_·; a, b, c: α; equal: (b · a) = (c · a); b 
   }
 
 ## the inverse of an inverse is the value.
-show let /_/: [@: α group_·; a: α; ((a /) /) = a]
+show let /_/: [@: carrier group_·; a: carrier; ((a /) /) = a]
   ≔ ((a /) /_unique a (a ·_/)) symmetry
 
 ## `one` is its own inverse.
-show let one_/: [@: α group_·; (one /) = one]
+show let one_/: [@: carrier group_·; (one /) = one]
   ≔ (one /_unique one (one one_·)) symmetry
 
 ## the inverse of a product is the product of the inverses, turned around.
-show let /_over_·: [@: α group_·; a, b: α; ((a · b) /) = ((b /) · (a /))]
+show let /_over_·
+  : [@: carrier group_·; a, b: carrier; ((a · b) /) = ((b /) · (a /))]
   ≔ ((a · b) /_unique ((b /) · (a /)) >{transit,
     (b /) ·_· (a /) (a · b),
     ((b /) · _) leibnitz (((a /) ·_· a b) symmetry),
@@ -69,21 +75,23 @@ show let /_over_·: [@: α group_·; a, b: α; ((a · b) /) = ((b /) · (a /))]
   }) symmetry
 
 ## a value over itself is `one`.
-show let /·_cancel: [@: α group_·; a: α; (a /· a) = one] ≔ a /_·
+show let /·_cancel: [@: carrier group_·; a: carrier; (a /· a) = one] ≔ a /_·
 
 ## a ratio of `one` joineth its two values.
-show let /·_one: [@: α group_·; a, b: α; at_one: (a /· b) = one; a = b] ≔ (
-  let undone: (a /) = (b /) ≔ b /_unique (a /) at_one
-  yield >{transit, (a /_/) symmetry, / leibnitz undone, b /_/}
-)
+show let /·_one
+  : [@: carrier group_·; a, b: carrier; at_one: (a /· b) = one; a = b]
+  ≔ (
+    let undone: (a /) = (b /) ≔ b /_unique (a /) at_one
+    yield >{transit, (a /_/) symmetry, / leibnitz undone, b /_/}
+  )
 
 ## reciprocating a ratio swappeth its sides.
-show let /·_/: [@: α group_·; a, b: α; ((a /· b) /) = (b /· a)]
+show let /·_/: [@: carrier group_·; a, b: carrier; ((a /· b) /) = (b /· a)]
   ≔ ((a /) /_over_· b) transit (((b /) · _) leibnitz (a /_/))
 
 ## two consecutive ratios multiply to the outer ratio.
 show let /·_transit
-  : [@: α group_·; a, b, c: α; ((a /· b) · (b /· c)) = (a /· c)]
+  : [@: carrier group_·; a, b, c: carrier; ((a /· b) · (b /· c)) = (a /· c)]
   ≔ >{transit,
     (a /) ·_· b ((b /) · c),
     ((a /) ·) leibnitz >{transit,
@@ -94,8 +102,5 @@ show let /·_transit
   }
 
 ## dividing the former factor from a product leaveth the latter.
-show let /·_·_latter: [@: α group_·; a, b: α; (a /· (a · b)) = b] ≔ >{transit,
-  ((a /) ·_· a b) symmetry,
-  (_ · b) leibnitz (a /_·),
-  b one_·
-}
+show let /·_·_latter: [@: carrier group_·; a, b: carrier; (a /· (a · b)) = b]
+  ≔ >{transit, ((a /) ·_· a b) symmetry, (_ · b) leibnitz (a /_·), b one_·}

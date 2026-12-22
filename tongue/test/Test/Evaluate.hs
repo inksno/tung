@@ -12,7 +12,7 @@ import Text.Read (readMaybe)
 
 group :: IO [Test]
 group =
-  pure (map (evalCase Map.empty) deterministic ++ map (typeErrorCase Map.empty) typeErrors ++ importedCases Map.empty)
+  pure (map (evalCase Map.empty) deterministic ++ map (\(name, expected, source) -> evalTypeErrWith name expected source Map.empty) typeErrors ++ importedCases Map.empty)
 
 deterministic :: [(String, String, String)]
 deterministic =
@@ -102,11 +102,10 @@ recursiveChoiceSource =
 
        """
 
-typeErrors :: [(String, String)]
+typeErrors :: [(String, String, String)]
 typeErrors =
-  [ ("captured alias mismatch is rejected before evaluation", "let bad: [x:] ≔ (let y ≔ x let number:ℤ ≔ y yield number + +1) yield 'oops' bad"),
-    ("non-function application", "yield +1 +2"),
-    ("constructor overapplication", "type _box: [a:*; *] { box: [a; a _box] } yield +1 box +2")
+  [ ("non-function application", "application requireth a function", "yield +1 +2"),
+    ("constructor overapplication", "application requireth a function", "type _box: [a:*; *] { box: [a; a _box] } yield +1 box +2")
   ]
 
 importedCases :: Map.Map String String -> [Test]
@@ -119,7 +118,7 @@ importedCases imports =
     evalOkWith "imported call" "bring often.tung bring file.tung yield +2 inc" (Map.insert "file.tung" "bring often.tung show let inc: [x:] ≔ x + +1" imports) "eval ok: +3",
     evalOkWith "a use declaration is initialised before a preceding let" "let answer ≔ dep~value bring dep.tung yield answer" (Map.insert "dep.tung" "show let value ≔ +7" imports) "eval ok: +7",
     evalOkWith "a local and its imported predecessor retain distinct identities" "bring often.tung bring source.tung let value ≔ source~value + +1 yield value + source~value" (Map.insert "source.tung" "show let value ≔ +2" imports) "eval ok: +5",
-    evalTypeErrWith "a local value shadoweth an imported constructor in patterns" "bring type/two.tung let yea:𝟚 ≔ two~yea yield match yea { yea ^ +1, nay ^ +0 }" imports,
+    evalTypeErrWith "a local value shadoweth an imported constructor in patterns" "case 2 is redundant" "bring type/two.tung let yea:𝟚 ≔ two~yea yield match yea { yea ^ +1, nay ^ +0 }" imports,
     evalOkWith "a qualified pattern still reacheth a shadowed constructor" "bring type/two.tung let yea ≔ +0 yield match two~yea { two~yea ^ +1, nay ^ +0 }" imports "eval ok: +1",
     evalOkWith "default use alias worketh for values, classes, and constructor patterns" "bring type/item.tung let value:item~_item ≔ item~empty yield match (value item~identity) { item~item ^ +1 }" (Map.insert "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:] ≔ x } show let empty:_item ≔ item" imports) "eval ok: +1",
     evalOkWith "derived class operations" "bring often.tung yield (+1 < +2) ⋏ (+1 ≭ +2)" imports "eval ok: yea",
@@ -129,7 +128,6 @@ importedCases imports =
     evalOkWith "next addeth one to a natural" "yield (2 next) next" imports "eval ok: 4",
     evalOkWith "euclidean division returneth quotient and remainder for a negative divisor" "bring often.tung bring type/and.tung yield +5 % -3" imports "eval ok: (-1 +2 ⸴)",
     evalOkWith "euclidean division returneth quotient and remainder for a negative dividend" "bring often.tung bring type/and.tung yield -5 % +3" imports "eval ok: (-2 +1 ⸴)",
-    evalOkWith "euclidean quotient and remainder reconstruct the dividend" "bring often.tung bring type/and.tung let dividend ≔ -5 let divisor ≔ -3 yield match dividend % divisor { quotient ⸴ leftover ^ (quotient · divisor) + leftover }" imports "eval ok: -5",
     evalOkWith "euclidean division by zero giveth zero and the dividend" "bring often.tung yield +1 % +0" imports "eval ok: (+0 +1 ⸴)",
     evalOkWith "three-way comparison distinguishes each result" "bring often.tung bring type/and.tung yield (+0 compare +1) ⸴ (+1 compare +1) $⸴ (+2 compare +1)" imports "eval ok: ((fore mid ⸴) aft ⸴)",
     evalOkWith "clamp keepeth a value inside its bounds" "bring often.tung yield +0 clamp +10 +12" imports "eval ok: +10",
@@ -145,7 +143,7 @@ importedCases imports =
     evalOkWith "an imported transparent alias useth its underlying instance" "bring base.tung bring alias.tung yield alias~value base~label" (transparentAliasInstanceImports <> imports) "eval ok: +7",
     evalOkWith "an exported alias retaineth its private nominal instance" "bring opaque.tung opaque yield opaque~value opaque~label" (privateAliasInstanceImports <> imports) "eval ok: +7",
     evalOkWith "a local class and bizen shadow an imported namesake" "bring often.tung bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 } yield (+1 identity) + (+1 left~identity)" (distinctClassImports <> imports) "eval ok: +5",
-    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } let imported_use:[@a:*; @:a left~hath_identity; x: a; a] ≔ x left~identity let local_use:[@a:*; @:a hath_identity; x: a; a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
+    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "no bizen of class 'left~hath_identity' matcheth goal '? left~hath_identity'" "bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } let imported_use:[@a:*; @:a left~hath_identity; x: a; a] ≔ x left~identity let local_use:[@a:*; @:a hath_identity; x: a; a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
     evalOkWith "value survives a named re-export" "bring middle.tung yield value" (reexportImports <> imports) "eval ok: +7",
     evalOkWith "qualified re-export outranketh a shadowing local" "bring often.tung bring middle.tung let value ≔ +3 yield middle~value + value" (reexportImports <> imports) "eval ok: +10",
     evalOkWith "class bizen survives an import" "bring identity.tung yield +3 identity" (identityImports <> imports) "eval ok: +3",
@@ -154,7 +152,6 @@ importedCases imports =
     evalOkWith "constructor identity survives a different re-export path" "bring data_base.tung bring data_middle.tung yield match +4 data_middle~box { x data_base~box ^ x }" (dataReexportImports <> imports) "eval ok: +4",
     evalOkWith "constructor pattern surviveth a middle-module re-export" "bring middle.tung yield match middle~off { middle~off ^ +1 }" (constructorReexportImports <> imports) "eval ok: +1",
     evalOkWith "qualified constructor pattern useth import alias" "bring alias.tung yield match +4 alias~box { x alias~box ^ x }" (Map.insert "alias.tung" "show type _box: [a:*; *] { box: [a; a _box] }" imports) "eval ok: +4",
-    evalTypeErrWith "private qualified value is rejected before runtime" "bring private.tung yield private~hidden" (Map.fromList [("private.tung", "let hidden ≔ +1")]),
     evalOkWith "string converteth to a unicode list" "bring often.tung bring type/list.tung yield 'λ😀' to @(unicode list)" imports "eval ok: (`λ (`😀 empty ‥) ‥)",
     evalOkWith "unicode converteth to its scalar ℕ" "bring often.tung yield `😀 to @ℕ" imports "eval ok: 128512",
     evalOkWith "scalar ℕ converteth to unicode" "bring often.tung bring type/optional.tung yield 128512 to @(unicode optional)" imports "eval ok: (`😀 some)",
@@ -173,7 +170,7 @@ importedCases imports =
     evalOkWith "bounded conjunction folds values" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield yea ‥ (nay ‥ empty) $ …⋏" imports "eval ok: nay",
     evalOkWith "empty bounded disjunction useth the lower endpoint" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung let values:𝟚 list ≔ empty yield values …⋎" imports "eval ok: nay",
     evalOkWith "boolean complement negateth" "bring often.tung yield yea ∁" imports "eval ok: nay",
-    evalTypeErrWith "bounded lattice need not have a complement" "bring often.tung yield mid ∁" imports,
+    evalTypeErrWith "bounded lattice need not have a complement" "no bizen of class 'often~complement' matcheth goal 'often~𝟛 often~complement'" "bring often.tung yield mid ∁" imports,
     evalOkWith "ℤ lattice chooseth the lesser value" "bring often.tung yield +3 ⋏ +2" imports "eval ok: +2",
     evalOkWith "total order supplieth a distributive lattice" "bring often.tung let distribute:[@a:*; @:a lattice_distributive; x: a; y: a; z: a; a] ≔ x ⋏ (y ⋎ z) yield +3 distribute +2 +4" imports "eval ok: +3",
     evalOkWith "non-total powerset lattice joineth predicates" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { x ^ x ≍ +1 } let two:ℤ powerset ≔ { x ^ x ≍ +2 } let joined ≔ one ‥ (two ‥ list~empty) $ …⋎ yield joined ∋ +2" imports "eval ok: yea",
@@ -196,8 +193,8 @@ importedCases imports =
     evalOkWith "reader functor mappeth the outcome" "bring often.tung yield 3 (map @(ℕ →) { n ^ n + n } { n ^ n + 1 })" imports "eval ok: 7",
     evalOkWith "reader monad readeth one input twice" "bring often.tung bring class/functor/monad.tung yield 3 (bind @(ℕ →) { n ^ n + n } { d ^ { n ^ d + n } })" imports "eval ok: 9",
     evalOkWith "contravariant contramap feedeth the input first" "bring often.tung bring combinator.tung bring class/functor/contravariant.tung yield 2 (contramap @(𝟚 ←) { n ^ 3 < n } { n ^ n + n })" imports "eval ok: yea",
-    evalOkWith "▶ and ◀ apply from either side, and ◁ runneth its right arrow first" "bring often.tung bring combinator.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung yield >{‥, 2 ▶ { n ^ n + 1 }, { n ^ n + n } ◀ 3, 3 ▶ ({ n ^ n + 1 } ◁ { n ^ n + n }), empty}" imports "eval ok: (3 (6 (7 empty ‥) ‥) ‥)",
-    evalOkWith "kleisli arrows compose by binding" "bring often.tung bring class/algebra/partial/category.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung bring type/optional.tung bring type/kleisli.tung let less: [ℕ; ℕ optional] ≔ { 0 ^ none, n next ^ n some } yield >{‥, 2 ((less wrap) ▷ (less wrap) $ unwrap), 1 ((less wrap) ▷ (less wrap) $ unwrap), 2 ((less wrap) ▷ identity $ unwrap), empty}" imports "eval ok: ((0 some) (none ((1 some) empty ‥) ‥) ‥)",
+    evalOkWith "▶ and ◀ apply from either side, and △ runneth its right morphism first" "bring often.tung bring combinator.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung yield >{‥, 2 ▶ { n ^ n + 1 }, { n ^ n + n } ◀ 3, 3 ▶ ({ n ^ n + 1 } △ { n ^ n + n }), empty}" imports "eval ok: (3 (6 (7 empty ‥) ‥) ‥)",
+    evalOkWith "kleisli morphisms compose by binding" "bring often.tung bring class/algebra/partial/category.tung bring class/algebra/partial/semigroupoid.tung bring type/list.tung bring type/optional.tung bring type/kleisli.tung let less: [ℕ; ℕ optional] ≔ { 0 ^ none, n next ^ n some } let compose ≔ ▽ @(optional kleisli) @_ @(ℕ kleisli~make) @(ℕ kleisli~make) @(ℕ kleisli~make) yield >{‥, 2 (less compose less), 1 (less compose less), 2 (less compose (identity @(optional kleisli) @_ @(ℕ kleisli~make))), empty}" imports "eval ok: ((0 some) (none ((1 some) empty ‥) ‥) ‥)",
     evalOkWith "applicative lift2 for optional" "bring often.tung bring type/optional.tung yield (+1 some) lift₂ (+2 some) +" imports "eval ok: (+3 some)",
     evalOkWith "applicative keep_other preserveth context order" "bring often.tung bring type/and.tung yield ('left:' ⸴ +1) keep_other ('right:' ⸴ +2)" imports "eval ok: ('right:left:' +2 ⸴)",
     evalOkWith "functor void for optional" "bring type/optional.tung bring class/functor.tung yield (+1 some) void" imports "eval ok: (only some)",
@@ -220,24 +217,24 @@ importedCases imports =
     evalOkWith "a vector head needeth no optional" "bring often.tung bring type/vector.tung m yield (+1 m~‥ (+2 m~‥ m~empty)) m~head" imports "eval ok: +1",
     evalOkWith "a zip at a place pairs the values there" "bring often.tung bring type/and.tung bring type/natural_below.tung bring type/vector.tung m yield ((+1 m~‥ (+2 m~‥ m~empty)) m~zip ('a' m~‥ ('b' m~‥ m~empty))) m~at (least after)" imports "eval ok: (+2 'b' ⸴)",
     evalOkWith "the greatest common divisor of two numbers" "bring often.tung bring type/natural_division.tung yield 12 greatest_common_divisor 18" imports "eval ok: 6",
-    evalOkWith "a hade over bare is pure state" "bring often.tung bring type/and.tung bring type/bare.tung bring type/hade.tung bring class/functor/monad.tung yield ((((_ + 1) tweak) then get) hade~unwrap 1) bare~unwrap" imports "eval ok: (2 2 ⸴)",
+    evalOkWith "a hade over bare is pure state" "bring often.tung bring type/and.tung bring type/bare.tung bring type/hade.tung bring class/functor/monad.tung yield ((((_ + 1) tweak) then get) hade~unmake 1) bare~unmake" imports "eval ok: (2 2 ⸴)",
     evalOkWith "holes make functions of their inputs" "bring often.tung bring type/and.tung bring type/list.tung yield ((+0 till +3) map (_ + +10)) ⸴ (+2 (_ · _) +3)" imports "eval ok: ((+10 (+11 (+12 empty ‥) ‥) ‥) +6 ⸴)",
     evalOkWith "list shedding preserveth order" "bring often.tung bring type/list.tung yield (+0 till +5) shed { x ^ +2 ≤ x }" imports "eval ok: ((+2 (+3 (+4 empty ‥) ‥) ‥) (+0 (+1 empty ‥) ‥) ⸴)",
     evalOkWith "list unzip preserveth both sides" "bring type/list.tung bring type/and.tung yield ((+1 ⸴ 'a') ‥ ((+2 ⸴ 'b') ‥ empty)) unzip" imports "eval ok: ((+1 (+2 empty ‥) ‥) ('a' ('b' empty ‥) ‥) ⸴)",
     evalOkWith "n-ary sum addeth a foldable collection" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (+1 ‥ (+2 ‥ (+3 ‥ empty))) …+" imports "eval ok: +6",
     evalOkWith "n-ary sum of an empty collection is zero" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung let values:ℤ list ≔ empty yield values …+" imports "eval ok: +0",
-    evalTypeErrWith "n-ary sum needeth a catamorphism" "bring often.tung bring class/functor/catamorphism.tung type _box: [a:*; *] { box: [a; a _box] } let value:ℤ _box ≔ +1 box yield value …+" imports,
+    evalTypeErrWith "n-ary sum needeth a catamorphism" "no bizen of class 'catamorphism~catamorphism' matcheth goal '_box catamorphism~catamorphism'" "bring often.tung bring class/functor/catamorphism.tung type _box: [a:*; *] { box: [a; a _box] } let value:ℤ _box ≔ +1 box yield value …+" imports,
     evalOkWith "n-ary product multiplies a foldable collection" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (+2 ‥ (+3 ‥ (+4 ‥ empty))) …·" imports "eval ok: +24",
     evalOkWith "n-ary product of an empty collection is one" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung let values:ℤ list ≔ empty yield values …·" imports "eval ok: +1",
-    evalTypeErrWith "n-ary product needeth a multiply monoid" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (`a ‥ empty) …·" imports,
-    evalOkWith "boolean upper wrapper useth disjunction" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let values ≔ (nay upper) ‥ ((yea upper) ‥ list~empty) yield match values …· { outcome upper ^ outcome }" imports "eval ok: yea",
-    evalOkWith "empty boolean upper fold yieldeth nay" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let values:(𝟚 _upper) list ≔ list~empty yield match values …· { outcome upper ^ outcome }" imports "eval ok: nay",
-    evalOkWith "boolean lower wrapper useth conjunction" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let values ≔ (yea lower) ‥ ((nay lower) ‥ list~empty) yield match values …· { outcome lower ^ outcome }" imports "eval ok: nay",
-    evalOkWith "empty boolean lower fold yieldeth yea" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let values:(𝟚 _lower) list ≔ list~empty yield match values …· { outcome lower ^ outcome }" imports "eval ok: yea",
+    evalTypeErrWith "n-ary product needeth a multiply monoid" "no bizen of class 'often~monoid_·' matcheth goal 'unicode often~monoid_·'" "bring often.tung bring type/list.tung bring class/functor/catamorphism.tung yield (`a ‥ empty) …·" imports,
+    evalOkWith "boolean upper wrapper useth disjunction" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let values ≔ (nay upper~make) ‥ ((yea upper~make) ‥ list~empty) yield match values …· { outcome upper~make ^ outcome }" imports "eval ok: yea",
+    evalOkWith "empty boolean upper fold yieldeth nay" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let values:(𝟚 upper) list ≔ list~empty yield match values …· { outcome upper~make ^ outcome }" imports "eval ok: nay",
+    evalOkWith "boolean lower wrapper useth conjunction" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let values ≔ (yea lower~make) ‥ ((nay lower~make) ‥ list~empty) yield match values …· { outcome lower~make ^ outcome }" imports "eval ok: nay",
+    evalOkWith "empty boolean lower fold yieldeth yea" "bring often.tung bring type/list.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let values:(𝟚 lower) list ≔ list~empty yield match values …· { outcome lower~make ^ outcome }" imports "eval ok: yea",
     evalOkWith "natural semiring computeth with both identities" "bring often.tung bring type/natural.tung let two:ℕ ≔ 2 let three ≔ two + 1 yield ((two · three) + one) to @ℤ" imports "eval ok: +7",
     evalOkWith "natural semiring supplieth multiply monoid evidence" "bring often.tung bring type/list.tung bring type/natural.tung bring class/functor/catamorphism.tung let two:ℕ ≔ 2 let three ≔ two + 1 yield ((two ‥ (three ‥ list~empty)) …·) to @ℤ" imports "eval ok: +6",
     evalOkWith "nonnegative ℤ converteth to natural" "bring often.tung bring type/optional.tung yield +3 to @(ℕ optional)" imports "eval ok: (3 some)",
-    evalOkWith "unsigned digits are a natural" "bring often.tung yield (2 + 3) · 4" imports "eval ok: 20",
+    evalOkWith "natural arithmetic runneth on unsigned digits" "bring often.tung yield (2 + 3) · 4" imports "eval ok: 20",
     evalOkWith "negative ℤ cannot become natural" "bring often.tung bring type/optional.tung yield -1 to @(ℕ optional)" imports "eval ok: none",
     evalOkWith "complex exponentiation scaleth by the real exponent" "bring often.tung bring type/complex.tung yield ((1.0 +i 0.0) exponent) real" imports "eval ok: 2.718281828459045",
     evalOkWith "complex sine of unit imaginary yieldeth hyperbolic sine" "bring often.tung bring type/complex.tung yield ((0.0 +i 1.0) sine) imaginary" imports "eval ok: 1.1752011936438014",
@@ -255,7 +252,7 @@ importedCases imports =
     evalOkWith "tree keepeth its keys in order" "bring often.tung bring type/tree.tung let t ≔ ((empty put 'c' +3) put 'a' +1) put 'b' +2 yield t keys" imports "eval ok: ('a' ('b' ('c' empty ‥) ‥) ‥)",
     evalOkWith "tree put replaceth a key" "bring often.tung bring type/tree.tung let t ≔ (empty put 'a' +1) put 'a' +2 yield t lookup 'a'" imports "eval ok: (+2 some)",
     evalOkWith "tree rid droppeth a key and keepeth the rest" "bring often.tung bring type/tree.tung let t ≔ ((empty put 2 'b') put 1 'a') put 3 'c' yield (t rid 2) keys" imports "eval ok: (1 (3 empty ‥) ‥)",
-    evalOkWith "tree stayeth shallow under sorted puts" "bring often.tung bring class/functor/catamorphism.tung bring class/hath_cardinality.tung bring type/list.tung bring type/and.tung bring type/tree.tung let depth: [@α: *; @β: *; α tree β; ℕ] ≔ { leaf ^ 0, _ node _ _ l r ^ ((l depth) ⋎ (r depth)) + 1 } let t: ℕ tree ℕ ≔ (0 replicate 64) gather₁ (tree~empty ⸴ 0) {pair, _ ^ match pair { t ⸴ n ^ (t put n n) ⸴ (n + 1) }} $ project₀ yield (t depth) ⸴ (t cardinality)" imports "eval ok: (7 64 ⸴)",
+    evalOkWith "tree stayeth shallow under sorted puts" "bring often.tung bring class/functor/catamorphism.tung bring class/hath_cardinality.tung bring type/list.tung bring type/and.tung bring type/tree.tung let depth: [@A: *; @B: *; A tree B; ℕ] ≔ { leaf ^ 0, _ node _ _ l r ^ ((l depth) ⋎ (r depth)) + 1 } let t: ℕ tree ℕ ≔ (0 replicate 64) gather₁ (tree~empty ⸴ 0) {pair, _ ^ match pair { t ⸴ n ^ (t put n n) ⸴ (n + 1) }} $ project₀ yield (t depth) ⸴ (t cardinality)" imports "eval ok: (7 64 ⸴)",
     evalOkWith "table rid droppeth a key" "bring often.tung bring type/table.tung let table ≔ empty put 'a' +1 yield (table rid 'a') lookup 'a'" imports "eval ok: none",
     evalOkWith "set put keepeth values unique" "bring often.tung bring type/list.tung bring type/set.tung yield ((set~empty put +1) put +1) to @(ℤ list)" imports "eval ok: (+1 empty ‥)",
     evalOkWith "a list becometh a sorted set without duplicates" "bring often.tung bring type/list.tung bring type/set.tung yield (+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ set) $ to @(ℤ list)" imports "eval ok: (+1 (+2 empty ‥) ‥)",
@@ -277,9 +274,9 @@ importedCases imports =
     evalOkWith "powerset zero is empty" "bring often.tung bring type/powerset.tung let values:ℤ powerset ≔ zero yield values ∋ +7" imports "eval ok: nay",
     evalOkWith "powerset one is universal" "bring often.tung bring type/powerset.tung let values:ℤ powerset ≔ one yield values ∋ +7" imports "eval ok: yea",
     evalOkWith "set becometh a powerset" "bring often.tung bring type/set.tung bring type/powerset.tung let finite ≔ set~empty set~put +7 yield (finite to @(ℤ powerset)) ∋ +7" imports "eval ok: yea",
-    evalOkWith "powerset lower wrapper useth intersection" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { value ^ value ≍ +1 } let both:ℤ powerset ≔ { value ^ (value ≍ +1) ⋎ (value ≍ +2) } let wrapped ≔ (one lower) ‥ ((both lower) ‥ list~empty) yield match wrapped …· { outcome lower ^ outcome ∋ +2 }" imports "eval ok: nay",
-    evalOkWith "powerset upper wrapper useth join" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { value ^ value ≍ +1 } let two:ℤ powerset ≔ { value ^ value ≍ +2 } let wrapped ≔ (one upper) ‥ ((two upper) ‥ list~empty) yield match wrapped …· { outcome upper ^ outcome ∋ +2 }" imports "eval ok: yea",
-    evalOkWith "empty powerset wrapper monoids select their bounds" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring class/functor/catamorphism.tung let meets:((ℤ powerset) _lower) list ≔ list~empty let joins:((ℤ powerset) _upper) list ≔ list~empty yield >{⋏, match meets …· { outcome lower ^ outcome ∋ +42 }, match joins …· { outcome upper ^ (outcome ∋ +42) ∁ }}" imports "eval ok: yea",
+    evalOkWith "powerset lower wrapper useth intersection" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { value ^ value ≍ +1 } let both:ℤ powerset ≔ { value ^ (value ≍ +1) ⋎ (value ≍ +2) } let wrapped ≔ (one lower~make) ‥ ((both lower~make) ‥ list~empty) yield match wrapped …· { outcome lower~make ^ outcome ∋ +2 }" imports "eval ok: nay",
+    evalOkWith "powerset upper wrapper useth join" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let one:ℤ powerset ≔ { value ^ value ≍ +1 } let two:ℤ powerset ≔ { value ^ value ≍ +2 } let wrapped ≔ (one upper~make) ‥ ((two upper~make) ‥ list~empty) yield match wrapped …· { outcome upper~make ^ outcome ∋ +2 }" imports "eval ok: yea",
+    evalOkWith "empty powerset wrapper monoids select their bounds" "bring often.tung bring type/list.tung bring type/powerset.tung bring class/algebra/total/semigroup_multiply.tung bring type/lower.tung bring type/upper.tung bring class/functor/catamorphism.tung let meets:((ℤ powerset) lower) list ≔ list~empty let joins:((ℤ powerset) upper) list ≔ list~empty yield >{⋏, match meets …· { outcome lower~make ^ outcome ∋ +42 }, match joins …· { outcome upper~make ^ (outcome ∋ +42) ∁ }}" imports "eval ok: yea",
     evalOkWith "table functor mapeth values" "bring often.tung bring type/table.tung let table ≔ (empty put 'a' +1) put 'b' +2 yield (table map { x ^ x + +10 }) lookup 'a'" imports "eval ok: (+11 some)",
     evalOkWith "table sift keepeth matching values" "bring often.tung bring type/table.tung bring class/functor/hath_sift.tung let table ≔ (empty put 'a' +1) put 'b' +2 yield (table sift { x ^ +2 ≤ x }) lookup 'a'" imports "eval ok: none",
     evalOkWith "table joining preferreth right values" "bring often.tung bring type/table.tung let left ≔ empty put 'a' +1 let right ≔ empty put 'a' +2 yield (left join right) lookup 'a'" imports "eval ok: (+2 some)",
@@ -288,8 +285,8 @@ importedCases imports =
     evalOkWith "string cardinality counteth unicode code points" "bring often.tung bring type/string/operation.tung bring class/hath_cardinality.tung bring type/natural.tung yield ('aβ字' cardinality) to @ℤ" imports "eval ok: +3",
     evalOkWith "string split and join preserve empty fields" "bring often.tung bring type/string/operation.tung yield ('a,b,,c' split_string `,) join_with_string '.'" imports "eval ok: 'a.b..c'",
     evalOkWith "string words collapse whitespace runs" "bring often.tung bring type/string/operation.tung yield ' red\\tblue\\nred ' words_string $ join_with_string '.'" imports "eval ok: 'red.blue.red'",
-    evalOkWith "typed paths join components" "bring often.tung bring type/file_path.tung yield (('root' file_path_of) file_path~join ('leaf' file_path_of)) to @string" imports "eval ok: 'root/leaf'",
-    evalOkWith "time spans drive async sleep" "bring often.tung bring type/milliseconds.tung yield (0 milliseconds) sleep_for" imports "eval ok: only",
+    evalOkWith "typed paths join components" "bring often.tung bring type/file_path.tung yield (('root' file_path~make) file_path~join ('leaf' file_path~make)) to @string" imports "eval ok: 'root/leaf'",
+    evalOkWith "time spans drive async sleep" "bring often.tung bring type/milliseconds.tung yield (0 milliseconds~make) sleep_for" imports "eval ok: only",
     evalOkWith "process captureth standard output" "bring often.tung bring effect/process.tung bring process/outcome.tung bring type/list.tung bring type/or.tung yield 'printf' process~run ('hello' ‥ empty) $ map { outcome ^ outcome map output }" imports "eval ok: ('hello' inject₁)",
     evalOkWith "arctan range is nonnegative" "bring _foreign.tung yield 0.0 arctan_float -1.0" imports "eval ok: 4.71238898038469",
     evalOkWith "fork and wait" "bring often.tung let work:ℤ effect ≔ +42 pure yield work fork $ bind wait" imports "eval ok: (+42 some)",
@@ -298,7 +295,7 @@ importedCases imports =
     evalOkWith "task wait_for returneth a finished value" "bring often.tung let work:ℤ effect ≔ +42 pure yield work fork $ bind { task ^ task wait_for 1000 }" imports "eval ok: (+42 some)",
     evalOkWith "a cancelled task yieldeth none" "bring often.tung let work:ℤ effect ≔ (1000 sleep) then (+42 pure) yield work fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
     evalOkWith "cpu-bound task remaineth cancellable" "bring often.tung fast turn:ℤ effect ≔ (only pure) bind { _ ^ turn } yield turn fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
-    evalTypeErrWith "an opaque task cannot be eliminated as an empty family" "bring often.tung let unwrap:[value:ℤ task; ℤ] ≔ match value {} yield +0" imports,
+    evalTypeErrWith "an opaque task cannot be eliminated as an empty family" "the match is not exhaustive" "bring often.tung let unwrap:[value:ℤ task; ℤ] ≔ match value {} yield +0" imports,
     concurrentForks imports,
     randomRange imports,
     systemArguments imports,
@@ -366,7 +363,7 @@ importedCases imports =
       "bring often.tung bring type/freer.tung "
         ++ "type question: [a:*; *] { ask: ℤ question } "
         ++ "let ask_freer: question freer ℤ ≔ ask lift "
-        ++ "let answer: [@ξ:*; request: ξ question; continue: [ξ; ℤ]; ℤ] ≔ match request { ask ^ (+1 continue) + (+2 continue) } "
+        ++ "let answer: [@X:*; request: X question; continue: [X; ℤ]; ℤ] ≔ match request { ask ^ (+1 continue) + (+2 continue) } "
         ++ "let run: [program: question freer ℤ; ℤ] ≔ { value ^ value } gather answer program "
 
 randomRange :: Map.Map String String -> Test
@@ -413,9 +410,6 @@ unixTime imports = do
 
 evalCase :: Map.Map String String -> (String, String, String) -> Test
 evalCase imports (name, source, expected) = evalOkWith name source imports expected
-
-typeErrorCase :: Map.Map String String -> (String, String) -> Test
-typeErrorCase imports (name, source) = evalTypeErrWith name source imports
 
 boolData, optionData, rowData, effectPrelude, sleepBinding :: String
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "

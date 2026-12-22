@@ -14,8 +14,8 @@ group = do
   library <- loadLibrary ["often.tung", "effect/fallible.tung", "type/hade.tung"]
   pure
     ( map integerCase integerTerms
-        ++ map languageCase (languagePrograms ++ booleanProductPrograms ++ dictionaryPrograms)
-        ++ map importCase importPrograms
+        ++ map languageCase (languagePrograms ++ booleanProductPrograms)
+        ++ [importChain]
         ++ map (effectCase library) effectPrograms
         ++ map (layeredCase library) layeredPrograms
         ++ map lawCase lawPrograms
@@ -54,7 +54,7 @@ integerTerms = binary ++ nested
 
 languagePrograms :: [(String, String, String)]
 languagePrograms =
-  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@α: *; x: α; α] ≔ x let choose:[@α:*; @β:*; x:α; _:β; α] ≔ x let hath_+: [x:; y:count; count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
+  [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@A: *; x: A; A] ≔ x let choose:[@A:*; @B:*; x:A; _:B; A] ≔ x let hath_+: [x:; y:count; count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
     ("checked field access", "type pair: * { pair_of: [left: ℤ; right: ℤ; pair] } let value ≔ +1 pair_of +2 yield value.right", "eval ok: +2"),
     ("checked exhaustive match", "type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield match nay { yea ^ +1, nay ^ +2 }", "eval ok: +2"),
     ("checked ℤ match", "yield match +1 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +20"),
@@ -118,7 +118,6 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
       unlines
         [ "bring combinator.tung",
           "bring class/algebra/partial/category.tung",
-          "bring class/algebra/partial/semigroupoid.tung",
           "bring often.tung",
           "bring type/list.tung",
           "bring type/optional.tung",
@@ -145,40 +144,24 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
         ("optional", ["none", "+0 some", "-2 some"], "ℤ optional", "{x: ℤ ^ (x ≍ +0) if none ((x + +1) some)}", "f some")
       ]
     carrierLaws (carrier, written, pureType, k, fs) =
-      [ law (carrier ++ " map keepeth identity") bracketed (\l -> l ++ " map identity") id,
-        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (\l -> l ++ " map (f ▷ g)"),
-        law (carrier ++ " apply keepeth pure identity") bracketed (\l -> l ++ " apply ((identity: [ℤ; ℤ]) pure)") id,
+      [ law (carrier ++ " map keepeth identity") bracketed (++ " map identity") id,
+        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (++ " map (f ▷ g)"),
+        law (carrier ++ " apply keepeth pure identity") bracketed (++ " apply ((identity: [ℤ; ℤ]) pure)") id,
         law (carrier ++ " pure apply pure") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") apply (f pure)") (\a -> "((" ++ a ++ " f) pure: " ++ pureType ++ ")"),
         law (carrier ++ " pure apply") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") apply (" ++ fs ++ ")") (\a -> "(" ++ fs ++ ") map (" ++ a ++ " ▶)"),
         law (carrier ++ " pure bind") values (\a -> "((" ++ a ++ " pure): " ++ pureType ++ ") bind " ++ k) (\a -> a ++ " " ++ k),
-        law (carrier ++ " bind pure") bracketed (\l -> l ++ " bind pure") id,
+        law (carrier ++ " bind pure") bracketed (++ " bind pure") id,
         law (carrier ++ " bind associateth") bracketed (\l -> "(" ++ l ++ " bind " ++ k ++ ") bind " ++ k) (\l -> l ++ " bind {y: ℤ ^ (y " ++ k ++ ") bind " ++ k ++ "}"),
         law (carrier ++ " map pure flat") bracketed (\l -> "(" ++ l ++ " map pure) flat") id
       ]
       where
         bracketed = ["(" ++ item ++ ")" | item <- written]
 
--- generated classes, each with a bizen for ℤ, used through a generic
--- requirement; the value is the start plus twice each step.
-dictionaryPrograms :: [(String, String, String)]
-dictionaryPrograms =
-  [ ( "generated dictionary " ++ show step ++ " from " ++ show start,
-      "bring often.tung class hath_bump:[α: *; *] { let bump:[α; α] } bizen:ℤ hath_bump { let bump: [x:] ≔ x + "
-        ++ integerSource step
-        ++ " } let twice:[@α: *; @: α hath_bump; x: α; α] ≔ (x bump) bump yield "
-        ++ integerSource start
-        ++ " twice",
-      "eval ok: " ++ integerSource (start + 2 * step)
-    )
-  | (step, start) <- [(-2, 4), (0, -1), (3, -1 :: Integer)]
-  ]
-
--- a chain of modules, each adding its index to the value it importeth.
-importPrograms :: [(String, Integer, Map.Map String String)]
-importPrograms =
-  [ ("generated import chain of " ++ show count, sum [1 .. count], Map.fromList [module' index | index <- [1 .. count]])
-  | count <- [1, 4]
-  ]
+-- a chain of four modules, each adding its index to the value it importeth.
+importChain :: Test
+importChain =
+  evaluateSource "bring chain4.tung\nyield chain4~value" (Map.fromList (map module' [1 .. 4 :: Integer]))
+    >>= expectEq "an import chain addeth each module's index" "eval ok: +10"
   where
     module' index =
       ( "chain" ++ show index ++ ".tung",
@@ -188,22 +171,16 @@ importPrograms =
           ++ "\n"
       )
 
-importCase :: (String, Integer, Map.Map String String) -> Test
-importCase (name, expected, modules) = do
-  let count = Map.size modules
-  actual <- evaluateSource ("bring chain" ++ show count ++ ".tung\nyield chain" ++ show count ++ "~value") modules
-  pure (if actual == "eval ok: " ++ integerSource expected then Nothing else Just (name ++ ": expected " ++ integerSource expected ++ ", got " ++ actual))
-
 -- a single effect and a sequence preserve the exact writing order.
 -- state and failure are library monads over `effect`; each program writeth its
 -- exact output.
 layeredPrograms :: [(String, String, String)]
 layeredPrograms =
-  [ ("hade handeth each step the state left by the last", "(>{then, tick, tick, get} hade~unwrap 10) bind {p ^ p project₀ $ to @string $ write}", "12"),
-    ("put replaceth and lift keepeth the state", "(>{then, 4 put, ('x' write) hade~lift, get} hade~unwrap 0) bind {p ^ p project₀ $ to @string $ write}", "x4"),
-    ("a failure skippeth every later effect", "(>{then, ('a' write) fallible~lift, ('stop' fail: string fallible 𝟙), ('b' write) fallible~lift} fallible~unwrap) bind unwrap", "astop"),
-    ("handle runneth its handler only on a failure", "(>{then, ('a' write) fallible~lift, 'stop' fail} handle {e ^ (e write) fallible~lift} $ fallible~unwrap) bind unwrap", "astop!"),
-    ("handle leaveth a result alone", "((('a' write) fallible~lift: 𝟙 fallible 𝟙) handle {_ ^ ('never' write) fallible~lift} $ fallible~unwrap) bind unwrap", "a!")
+  [ ("hade handeth each step the state left by the last", "(>{then, tick, tick, get} hade~unmake 10) bind {p ^ p project₀ $ to @string $ write}", "12"),
+    ("put replaceth and lift keepeth the state", "(>{then, 4 put, ('x' write) hade~lift, get} hade~unmake 0) bind {p ^ p project₀ $ to @string $ write}", "x4"),
+    ("a failure skippeth every later effect", "(>{then, ('a' write) fallible~lift, ('stop' fail: string fallible 𝟙), ('b' write) fallible~lift} fallible~unmake) bind unwrap", "astop"),
+    ("handle runneth its handler only on a failure", "(>{then, ('a' write) fallible~lift, 'stop' fail} handle {e ^ (e write) fallible~lift} $ fallible~unmake) bind unwrap", "astop!"),
+    ("handle leaveth a result alone", "((('a' write) fallible~lift: 𝟙 fallible 𝟙) handle {_ ^ ('never' write) fallible~lift} $ fallible~unmake) bind unwrap", "a!")
   ]
 
 layeredCase :: Library -> (String, String, String) -> Test

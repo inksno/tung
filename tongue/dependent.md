@@ -56,8 +56,8 @@ and runtime erasure is separate.
   eliminator, a match's bound fields and scrutinees, refined aliases, the
   term whose type decideth a fieldless family's eta rule, and the two sides
   of a type mismatch message keep definitions folded. a method's domain may
-  be the whole goal, whose normal form unfoldeth every definition in it: one rational lemma's grew to 1.8 million nodes, and one real field's
-  type to 46 million. the holes an equation or a requirement's type nameth,
+  be the whole goal, whose normal form unfoldeth every definition in it.
+  the holes an equation or a requirement's type nameth,
   and the inputs a match reverteth, are read from folded forms too: a
   definition is closed, so its unfolding addeth no hole and no local. whether
   a parameter nameth an index local, or a structural input's type nameth an
@@ -66,25 +66,34 @@ and runtime erasure is separate.
   its whole regularity proof in normal form.
 - a field of a folded value stayeth folded too, as lean's projection of a
   stuck term doth, and a field's type is instantiated by the folded earlier
-  fields. `(s lemma_reciprocate_of z).value` forced is a field of the quotient
-  eliminator its definition is stuck in, and quoting that quoteth every
-  method closure; the type of `.law`, which nameth `.value`, so quoted did
-  not finish.
+  fields. forced, `(s lemma_reciprocate_of apart_zero).value` is a field of
+  the quotient eliminator its definition is stuck in, and quoting it, as the
+  type of `.law` nameth it, would quote every method closure.
 - a declared type is stored as written, as lean's are: a definition whose
   value is a type former unfoldeth, so a telescope, a class, and a family shew
   their heads, and every other definition stayeth by name. a lemma about
   rational products thus keepeth `a · b` rather than the case trees of `·`,
-  `ℤ`, and `ℕ` beneath it, which made one such type 77,857 nodes instead of
-  35, and every use unify them.
+  `ℤ`, and `ℕ` beneath it, which every use would otherwise unify.
+- a binder's type stayeth folded, as lean storeth it as written: a pi type's
+  domain is evaluated folded, and so is a slot's type while the slots after
+  it are checked. a morphism `f₀: (a₀ ⸴ b₀) ➝ (a₁ ⸴ b₁)` of the product
+  category of `product.tung` thus keepeth its category, so `f₀ ▽ f₁` findeth
+  it; forced, `f₀`'s type is a pair of morphisms, which no category's `➝`
+  can be read back from. an inferred expression meeteth its expected type
+  folded too, though the forced type chooseth the checking rule. kernel
+  values are otherwise forced at the head, so the kernel forceth a folded
+  type where a rule needeth its head: a field's type may be such a domain,
+  as the first field of `(b → c) ∧ b` hath type `b → c`.
 - kernel conversion compareth the two folded quotations by structure, as
   lean's kernel compareth arguments before it unfoldeth, so equal parts of
   two large applications are never unfolded. a pair that differeth, the
   smallest whose parts are not equal by congruence, first meeteth where one
-  side, unfolded a definition at a time, reacheth the other's head, as lean's
-  lazy delta reduction doth: `s reciprocate z` meeteth `(s lemma_reciprocate_of
-z).value` in one step, while forcing both reacheth the quotient eliminator
-  beneath and quoteth every method. otherwise it hath both heads unfolded
-  and is compared again; a pair that unfolding leaveth unchanged is compared
+  side, unfolded a definition at a time, reacheth the other's head, a folded
+  field being a head that unfoldeth with its value, as lean's lazy delta
+  reduction doth: `s reciprocate apart_zero` meeteth
+  `(s lemma_reciprocate_of apart_zero).value` in one step, while forcing both
+  reacheth the quotient eliminator beneath and quoteth every method.
+  otherwise it hath both heads unfolded and is compared again; a pair that unfolding leaveth unchanged is compared
   by normal forms. two occurrences of one constant agree by structure only
   when their levels are already equal, since a definition's levels may vanish
   when it unfoldeth; others unfold, and normal forms oblige the levels of what
@@ -92,8 +101,8 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   trial that unfoldeth but never normaliseth; when it faileth, the head
   unfoldeth instead. `(p + q) to @ℝ` and `(p to @ℝ) + (q to @ℝ)` have equal
   sequences but different regularity proofs, which `approximate` discardeth,
-  and normalising both proofs to learn that they differ took tens of
-  gigabytes. lean spareth that work by proof irrelevance, which tung lacketh.
+  and normalising both proofs only to learn that they differ is costly. lean
+  spareth that work by proof irrelevance, which tung lacketh.
 - an unfolding instantiateth the definition's universe arguments lazily, so
   evaluation walketh only the parts of the body it reacheth: one method of a
   dictionary, not every proof beside it. the kernel hath checked that a
@@ -110,9 +119,7 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   was made may unblock it. the kernel's normaliser hath no holes, so there
   forcing leaveth every neutral as it is: each was made by a rule that found
   no step. evaluation forceth no eliminator's result either, since its rules
-  force what they give and a stuck result was just found stuck. checking
-  `real.tung` and its imports, these retries were about a quarter of all
-  work.
+  force what they give and a stuck result was just found stuck.
 - display quotation unfoldeth a definition only to reach a constructor,
   literal, or variable, and showeth a stuck elimination equal to an
   enclosing definition applied to the eliminated child as that application.
@@ -169,17 +176,16 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   it only on the left, where a smaller level still holdeth, so the
   substitution keepeth exactly the relations among the remaining atoms.
   otherwise each proof would export the parameters of every constant it useth
-  and each user would copy them: one rational lemma had grown 692,672
-  parameters. a hole under a maximum on the right stayeth a parameter:
+  and each user would copy them. a hole under a maximum on the right stayeth a parameter:
   lowering it would strengthen the constraint.
 - the same holdeth for a definition whose value is a type. since universes
   are not cumulative, a hole that fixeth the type's own sort is equated with
   its type's level and stayeth. a lowered hole fixeth a level inside the
   unfolding: `let types ≔ * list` holdeth only types of the least universe,
   and `let types ≔ (* @u) list` keepeth `u`.
-  keeping such holes gave each occurrence of `≈` on reals over a dozen fresh
-  levels, and two unfoldings of one relation then differed in every global's
-  levels, so unification of them took minutes.
+  keeping such holes would give each occurrence of a relation such as `≈`
+  fresh levels, so two unfoldings of one relation would differ in every
+  global's levels.
 - an inductive family's sort is the least level its constructors' fields
   allow, as lean inferreth it: the group is first built with every hole a
   parameter, which giveth each field's bound on its family's sort, and a hole
@@ -187,13 +193,13 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
   reference to the group nameth only its sort. `𝟚` and `ℝ` thus live in
   `Sort 0` alone, `list` hath only its element type's level, and a family
   with a field `content: *` hath that field's level and liveth one above it.
-  a level written as a parameter stayeth one. keeping every hole had given
-  `ℝ` one level, `≈` three, and a relation lifted out of `ℝ quotient ≈` about
-  eight, so two unfoldings of one relation differed in levels alone.
+  a level written as a parameter stayeth one. keeping every hole would give
+  a family levels that nothing fixeth, so two unfoldings of one relation
+  would differ in levels alone.
 - since universes are not cumulative, a type is raised to a higher universe
   by an explicit lift whose own level is free, as lean's `ULift` and agda's
   `Lift`: `type/raise.tung` declareth
-  `raise: [α: * @u; * @(u ⊔ v)] { wrap: [α; α raise] }`. no field nameth
+  `raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }`. no field nameth
   `v`, so only a written level keepeth it; each use chooseth it.
   rocq's cumulativity would raise a type without a lift, but maketh
   conversion and unification directed; tung keepeth lean's symmetric
@@ -223,12 +229,11 @@ z).value` in one step, while forcing both reacheth the quotient eliminator
 
 ### paths
 
-the core is becoming a cartesian cubical type theory after
+the core is a cartesian cubical type theory after
 [ABCFHL](https://arxiv.org/abs/1712.01800), as
 [redtt](https://github.com/RedPRL/redtt) and
-[cooltt](https://github.com/RedPRL/cooltt) are; [`todo.md`](../todo.md)
-giveth the remaining stages. [paths](language.md#paths) giveth the source
-syntax.
+[cooltt](https://github.com/RedPRL/cooltt) are. [paths](language.md#paths)
+giveth the source syntax.
 
 - the interval hath the points zero and one and its variables, with no
   operations: no meet, join, or reversal, so there are no connections, and
@@ -254,7 +259,7 @@ syntax.
 - `Path family left right` bindeth an interval variable in its family, which
   must be a type; the path type inhabiteth the family's universe. `left` must
   have the family's type at zero and `right` at one. the primitive
-  `path: [α: [𝕀; *]; 0 α; 1 α; *]` is a checked transparent definition whose
+  `path: [A: [𝕀; *]; 0 A; 1 A; *]` is a checked transparent definition whose
   body is this term.
 - `PathLambda body` bindeth an interval variable. its type is its body's type
   over that variable, from the body at zero to the body at one; the endpoints
@@ -289,9 +294,9 @@ syntax.
   `value`, of the family at `from`, to the family at `to`. the family is
   scoped over one interval variable; both points are checked as interval
   values. no face is needed, since coercion goeth between any two points.
-  the primitive `coerce: [α: [𝕀; *]; r, s: 𝕀; r α; s α]` is a checked
+  the primitive `coerce: [A: [𝕀; *]; r, s: 𝕀; r A; s A]` is a checked
   transparent definition whose body is this term, and
-  `transport: [α: [𝕀; *]; 0 α; 1 α]` is coercion from zero to one.
+  `transport: [A: [𝕀; *]; 0 A; 1 A]` is coercion from zero to one.
 - coercion computeth after ABCFHL. from a point to itself it is the value,
   whatever the line. otherwise the line's type former at a fresh variable
   chooseth the rule, and a level that no context hath serveth as that
@@ -343,7 +348,7 @@ syntax.
   be stable: a substitution that stilleth them would turn the pushed
   fields into fields coerced along a still line, which are not the fields
   themselves. whether a family hath parameters no substitution changeth. it hath no source form, and printeth as
-  `α carry r s a`.
+  `A carry r s a`.
 - the rules build their lines as functions of the interval value, a closure
   form beside the term closure: evaluation hath no depth from which to name
   a fresh variable, and quotation and folded equality apply such a line to a
@@ -402,7 +407,7 @@ syntax.
   equaleth `s`, the base itself by coercion along the constant line. so
   where a face holdeth it is that side at `s`, and from a point to itself
   it is the base.
-- `coerce_≃: [α: [𝕀; *]; r, s: 𝕀; r α ≃ s α]` is coercion from `r` to
+- `coerce_≃: [A: [𝕀; *]; r, s: 𝕀; r A ≃ s A]` is coercion from `r` to
   `s` as an equivalence, an ordinary definition that the kernel checketh
   before any module, as it doth `path`, `coerce`, and `transport`.
   applied in full it is a folded value, as a transparent definition is: it
@@ -435,7 +440,7 @@ syntax.
   as in the cartesian cubical type theory of angiuli, brunerie, coquand,
   favonia, harper, and licata. univalence, higher inductive types, and
   canonicity need no more. a type of partial elements in a universe would
-  let coercion build an element of `1 α` from the empty system at `0 α`,
+  let coercion build an element of `1 A` from the empty system at `0 A`,
   so it would need a sort of types without composition, as cubical agda's.
 - elaboration readeth `sides compose r s base` where no local or import
   shadoweth `compose`, and rejecteth it with other inputs after its system. `sides` is a lambda `{i ^ …}` over a
@@ -564,7 +569,7 @@ universes. along each axis:
   the value only up to a path. univalence is a theorem: the library
   proveth that `≃_to_path` and coercion along a path of types undo each
   other, that being an equivalence is a proposition, and so that
-  `(α ≃ β) ≃ ({_ ^ *} path α β)`; `≃` hath a universe for each side, so
+  `(A ≃ B) ≃ ({_ ^ *} path A B)`; `≃` hath a universe for each side, so
   it joineth a universe and the one above without cumulativity. higher inductive
   types have path constructors of any dimension, in indexed and mutual
   families, as [higher inductive types](#higher-inductive-types) saith, so
@@ -578,7 +583,7 @@ universes. along each axis:
   recursion goeth through checked eliminators, and
   runtime effect loops do not reduce in conversion.
 
-`sorry: [@α: *; α]` can inhabit an empty type, so the language with
+`sorry: [@A: *; A]` can inhabit an empty type, so the language with
 unrestricted `sorry` is inconsistent as a proof system, and a runtime failure
 doth not repair that. checking accepteth terms under it;
 [checking](language.md#checking) stateth how `--check` reporteth it and
@@ -652,11 +657,11 @@ normalisation.
 - bracket binders scope over later domains and results; bare and `_` slots add
   binder depth without a name. named header slots and `@:` requirements lower
   to lambdas and precede bare slots. a header slot may bind a pattern,
-  `a ⸴ b: α ∧ β`: the lambda bindeth a hidden local the body matcheth. a
+  `a ⸴ b: A ∧ B`: the lambda bindeth a hidden local the body matcheth. a
   bracket whose last slot bindeth, as `let f: [a:] ≔ a`, leaveth its result
   to inference.
-- the parser expandeth a slot group, `a, b: α`, to one slot per name, each
-  with its own copy of the type's syntax, so `α` is elaborated once per slot
+- the parser expandeth a slot group, `a, b: A`, to one slot per name, each
+  with its own copy of the type's syntax, so `A` is elaborated once per slot
   in that slot's scope; core and its renderer never see a group, and the
   renderer joineth adjacent slots whose marker and printed type agree when the
   type mentioneth none of them.
@@ -666,9 +671,31 @@ normalisation.
   inferred type just before it, `@` arguments first as `@:` inputs, then the
   rest as written ones. the rewrite is on source, so uniform parameters, a
   bizen header's names, and lowered slots count the inputs as elaboration
-  doth; a let's lowered lambda gaineth binders at the same places. class
-  headers and members are not rewritten, since an input there would be a
-  class parameter or a dictionary field, nor are brackets inside a slot.
+  doth; a let's lowered lambda gaineth binders at the same places. in a class
+  header an input becometh a class parameter: a parent's written arguments
+  stay written, being what the class is about, so `[@: object monoidal ⊗
+unit; …]` is applied as `* closed ∧ 𝟙 →`; a named requirement's are
+  implicit, as in a let, since search findeth it from the other inputs.
+  class members are not rewritten, since an input there would be a dictionary
+  field, nor are brackets inside a slot.
+- an anonymous class-header requirement that a later parameter's type useth
+  is a named requirement, not a parent, since a parameter cannot depend on a
+  field: the header is elaborated with every requirement named, and from
+  right to left one that a later slot's domain nameth becometh a parameter
+  and its bound inputs implicit, so `[@: object category; @b, @c: object;
+g: b ➝ c; *]` is `g monic`, where `➝` searcheth the requirement. an
+  anonymous requirement that no later slot useth stayeth a parent.
+- a class's parents are fields, not parameters, yet one may be all that
+  fixeth a parameter's type, as `@: object monoidal ⊗ unit` fixeth `⊗`'s. the
+  signature is elaborated first, then each parent under its parameters and
+  the parents before it, as the constructor's fields are; the parents are
+  dropped and only the equations they solve remain. an implicit class
+  parameter is inferable when a later explicit parameter's type nameth it, or
+  the type of a later inferable implicit one, as `@object: *` before
+  `@a: object` and `f: a ➝ b`.
+- a bizen's parent whose class arguments are known is found before the
+  members are checked, so a member's type computeth through it: `closed`'s
+  members reach `➝` through `monoidal` and `category`.
 - `{}` is the case function on an empty family and `match a {}` matcheth one.
   before a match decideth that no constructor fiteth, instance goals with known
   class arguments are solved, so an impossible case seeth the selected
@@ -689,15 +716,22 @@ normalisation.
   elaboration and instance search is an error asking for polymorphic
   parameters or an annotation.
 - arguments are checked in order, except a case function `{rows}` whose input
-  type, or whose own type, is still a hole: a hole standeth for it, later
-  arguments are checked, and then the case function is checked against the
-  fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its input
-  type from `p`. one whose input the later arguments leave unknown waiteth
-  until the result meeteth the expected type, so the forth morphism of
-  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism_of …` learneth from the goal that
-  it is a function, where the category, a class carrier, is no motive. a
-  lambda whose body matcheth inside a larger expression is not postponed and
-  needeth a binder annotation.
+  type, or whose own type, is still a hole or waiteth on one, and a lambda
+  whose own type, or an unannotated input's type, waiteth on one: a hole
+  standeth for it, later arguments are checked, and then it is checked against
+  the fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its
+  input type from `p`. one whose input the later arguments leave unknown
+  waiteth until the result meeteth the expected type, so the forth morphism of
+  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism~make …`, of type `a ➝ b` on a
+  category whose dictionary is still a hole, learneth from the goal's objects
+  that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
+  `hom_⇒_represent` applieth such a morphism. a lambda whose input's type
+  is only a hole is checked in place, since its body may fix the hole, so one
+  whose body matcheth inside a larger expression needeth a binder annotation.
+- before a lambda or case function argument is checked, the instance goals
+  whose inputs earlier arguments fixed are solved, since its inputs' types
+  may wait on them: once `@(* dual)` is written, the morphisms `a ➝ b` of the
+  category on `* dual` compute to functions the other way round.
 - an input checked after later ones filleth the hole that stood for it with
   its checked term, which is not checked or evaluated again, as the kernel
   rechecketh the final term: inferring it anew would meet its type's
@@ -709,9 +743,9 @@ normalisation.
   lean propagateth the expected type first. when the result applieth the
   family, as `rewrite`'s property, occurrence abstraction thus findeth it in
   the goal, as lean's `elab_as_elim`. when the result or the unapplied rest of
-  the function's type only mentioneth it, as `map₂`'s `γ quotient relation″`,
+  the function's type only mentioneth it, as `map₂`'s `C quotient relation″`,
   the goal fixeth it by name: from an input, `?r a a` meeting `a = a` would be
-  solved by abstraction as `{_, b ^ b = b}`, and `?r x y` meeting `x ≈ y`
+  solved by abstraction as `{_, b ^ b = b}`, and `?r a b` meeting `a ≈ b`
   would meet `≈` unfolded and search the normal forms of real arithmetic. a
   family that a requirement mentioneth is a class carrier, found by instance
   search instead.
@@ -719,11 +753,11 @@ normalisation.
   that doth not bind them itself, as in agda, so a polymorphic name meeteth a
   polymorphic type. a polymorphic value checked against any other type, even
   an unknown one, is specialised. so an equation between polymorphic
-  functions nameth its type, as `f = @[@a: α; a β] g` in `is.tung`'s
+  functions nameth its type, as `f = @[@a: A; a B] g` in `is.tung`'s
   `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
   input.
 - an ascription with holes first learneth from the expected type. a header
-  binding its own implicit slots, as a local `[@α:; a, f:] ≔ …`, is unified
+  binding its own implicit slots, as a local `[@A:; a, f:] ≔ …`, is unified
   with the expected type first; when they agree the body is checked against the
   expected type, so untyped slots have known types, and otherwise against the
   written type, then specialised. an expected type that is still a hole, as a
@@ -742,8 +776,7 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   already checked, so a new hole checketh only its target. a candidate's
   lambdas are checked against that telescope, each domain equated with the
   hole's, rather than by inferring their type, which would quote the rest of
-  the telescope at every binder: quadratic in a context that nested matches
-  have grown to sixty locals.
+  the telescope at every binder, quadratic in the context's length.
 - a candidate is checked before assignment. one whose check would leave a
   pending equation, as a dictionary projection before search fixeth the
   dictionary, or whose check faileth while it or its hole's type still holdeth
@@ -782,24 +815,29 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   side is first unfolded one definition at a time, each unfolding keeping the
   definitions it nameth folded, until its head is the other side's constant,
   and the two are compared there; only when neither side reacheth the other's
-  constant are both forced. so `#instance_n` against a parent projection of
+  constant are both forced. a field of a folded value is a head too, and
+  unfoldeth with its value: the field is read, still folded, from what the
+  value unfoldeth to. so `#instance_n` against a parent projection of
   another bizen's dictionary meeteth at `#instance_n`, without either
   dictionary, nor the proofs of its laws, being taken apart; those proofs may
-  compute far, as one through `extend` doth.
+  compute far, as one through `extend` doth. a bizen's parent found while its
+  members are checked is such a projection in every member's type, so the
+  `ℝ lattice_distributive` laws in `real_sequence.tung` meet their `⋏` this
+  way rather than by comparing two dictionaries' law proofs.
 - while one equation is unified, a pair of sides found unequal is
   remembered, and meeting it again faileth at once, as lean's
   definitional-equality cache doth. unfolding `(a -) + (a + e)` against
   `(a -) + (a + c)` copieth `a + e` and `a + c` into every field of the
-  rational, integer, and natural models, and comparing each copy afresh
-  took minutes. a pair is remembered only when a side may unfold, its
+  rational, integer, and natural models, and each copy would be compared
+  afresh. a pair is remembered only when a side may unfold, its
   mismatch is no universe conflict, neither side hath a hole, and neither
   nameth a local bound inside the equation, since two binders at one depth
   may have different types and every value of a fieldless type is equal.
   a waiting equation retried meanwhile hath its own context and its own
   record, and a trial undone keepeth the pairs it found, which hold
   whatever it solved. the sides are quoted only to remember a failure or to
-  look a pair up while some are remembered: quoting every equation's sides
-  doubled `real.tung`'s check, whose correct proofs rarely fail.
+  look a pair up while some are remembered, since correct proofs rarely fail
+  and quoting every equation's sides would cost more than the cache saveth.
 - two rigid sides each stuck as a field or an eliminator are first compared
   folded and blind to universe levels, a glued definition being unfolded
   only against a side that is not the same call; when they agree, the level
@@ -808,8 +846,8 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   of `ℝ quotient ≈` are stuck eliminators whose universe-polymorphic globals,
   as `quotient` and `=`, carry fresh level holes at each use, and congruence
   would open their methods' closures node by node, each global's levels in a
-  trial of its own; without this comparison `real_quotient.tung` doth not
-  finish. when the levels conflict, ordinary unification proceedeth.
+  trial of its own. when the levels conflict, ordinary unification
+  proceedeth.
 - a side whose head is a solved hole is read as the solution applied glued,
   as lean's instantiation substituteth syntax: forced, a solved motive
   `{q ^ (u + u) + q}` applied would unfold `+` into the rational
@@ -836,6 +874,20 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   hole, and a side whose folded form hath no hole cannot gain one, so such a
   pair waiteth without either side being normalised: for rational arithmetic
   on variables the normal form unfoldeth every model's case tree.
+- the exception is a field of a hole against the same field of a stuck value
+  without holes, split at once by first-order approximation, as lean's
+  `@hom ?c ?i a b =?= @hom c i x y` is: `?d.➝ a b = e.➝ c d` becometh
+  `?d = e`, `a = c`, and `b = d`, undone if they contradict. the hole must be
+  an instance goal's dictionary, since dictionaries are coherent, or else
+  a hole whose type equaleth the stuck value's local's, which is equated
+  first, as two records' fields of one index need not agree. so `f ▽ g` with two categories in scope taketh
+  its category from `f`'s morphisms, and a component of type
+  `(a F.object) ➝ (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
+  `((b G.object) F.object) ➝ b`, `(a ?F.object) ➝ a` taketh `F` where
+  `G ▷ F` was meant, so such a call writeth the composite.
+- a one-field wrapper's projection of a hole is not inverted: `?x unmake = ℤ`
+  waiteth, so the dual objects behind a function, as `@(ℤ dual~make)`, are
+  written.
 - every term hole must vanish before the kernel check; universe holes may
   still generalise under valid constraints.
 
@@ -850,13 +902,13 @@ type ℕ: * {
 let rebuild: [a: ℕ; ℕ] ≔
   {_: ℕ ^ ℕ} unbuild ℕ zero {n, ih ^ ih next} a
 
-type identity: [α: *; a: α; α; *] {
-  refl: α identity a a
+type identity: [A: *; a: A; A; *] {
+  refl: A identity a a
 }
 
-let rewrite: [@α: *; @a, @b: α; proof: α identity a b;
-  family: [α; *]; value: a family; b family] ≔
-  {c, _ ^ c family} unbuild identity @α @a value b proof
+let rewrite: [@A: *; @a, @b: A; proof: A identity a b;
+  family: [A; *]; value: a family; b family] ≔
+  {c, _ ^ c family} unbuild identity @A @a value b proof
 ```
 
 ### families
@@ -872,25 +924,25 @@ let rewrite: [@α: *; @a, @b: α; proof: α identity a b;
   `type tag: [a: *; *] { integer: [ℤ; ℤ tag] }`. only parameters scope over
   constructor annotations. inherited constructor and eliminator parameters
   are implicit whatever their visibility in the family; one written
-  `@: ο: *` stayeth one that no call writeth, and counteth as a parameter,
+  `@: object: *` stayeth one that no call writeth, and counteth as a parameter,
   since no result can write it. so doth an unnamed requirement, as
-  `@: α ring`, which search filleth: it needeth no name to scope over the
+  `@: A ring`, which search filleth: it needeth no name to scope over the
   constructors.
 - every constructor stateth its type, as in a GADT, and returneth a saturated
   application of its family with unchanged parameters. fields must fit the
   family's universe.
 - a constructor's signature is stored as a declared type is: a field that
   nameth no group family keepeth its definitions folded, so `valid: at
-regular_holdeth` is not unfolded into the rational computation it nameth,
-  which made checking `_real` run for minutes. the family's signature and its
-  uniform parameters stay folded too, since they name no group family and
-  parameters are matched by conversion: normalising `type reciprocate_of: [s: ℝ
-quotient ≈, *]` unfolded `≈` into real equivalence and outgrew 12 GB. the
+regular_holdeth` in `_real` is not unfolded into the rational computation it
+  nameth. the family's signature and its uniform parameters stay folded too,
+  since they name no group family and parameters are matched by conversion:
+  normalised, `type reciprocate_of: [s: ℝ quotient ≈; *]` would unfold `≈`
+  into real equivalence. the
   result and every field naming a group family are normalised, since
   positivity readeth their structure; a folded field hideth no family, for
   every definition it nameth was checked before the group.
 - a recursive field is a group family, or a function ending in one whose
-  inputs mention no group family, as `[ξ; φ freer α]`; it must occur strictly
+  inputs mention no group family, as `[X; F freer A]`; it must occur strictly
   positively, after aliases are normalised. recursive occurrences supply every
   parameter and index, with shared parameters unchanged. negative occurrences
   and group families inside their own arguments are rejected.
@@ -1109,7 +1161,7 @@ patterns, and structural recursion.
   `next_negative: [ℕ; ℤ]`, `n next_negative` being `-(n + 1)`, so `+3`
   is `3 nonnegative` and `-4` is `3 next_negative`. integer, string,
   unicode, and float literal patterns compile to the primitive
-  `literal_case: [@α: *; @β: * @u; a, k: α; yes, no: β; β]`, which chooseth
+  `literal_case: [@A: *; @B: * @u; a, k: A; yes, no: B; B]`, which chooseth
   once `a` and `k` are literals.
 
 ### scrutinees
@@ -1126,8 +1178,7 @@ patterns, and structural recursion.
   occur: the same constant, or the same former, such as a coercion, a formal
   coercion, a composition, a projection, or a path application. forced,
   `a below_split c b ab` unfoldeth into a match on `ab` whose cases are the
-  whole proof of `below_split`, which made one match run for minutes, and
-  `same extend` is a formal coercion whose normal form unfoldeth every
+  whole proof of `below_split`, and `same extend` is a formal coercion whose normal form unfoldeth every
   rational field that its line composeth.
 - when no occurrence is found, the replaced type is ill-typed, or reinstating
   the scrutinee doth not restore the expected type, and for constructor and
@@ -1171,7 +1222,7 @@ patterns, and structural recursion.
   that branch's indices. an eta-expanded local `λ a. f a` is the local `f`, so
   `{n ^ n f} = {n ^ n g}` from `extend` is matched as `f = g`.
 - an index may be a constructor over distinct locals, as `n s` in
-  `α vec (n s)` or `b ‥ empty` in `(a ‥ empty) = (b ‥ empty)`. the split then
+  `A vec (n s)` or `b ‥ empty` in `(a ‥ empty) = (b ‥ empty)`. the split then
   unifieth it with each constructor's index by large elimination, without the
   identity type: the motive matcheth fresh indices against the written ones
   and replaceth each written variable by the matching part. a constructor with
@@ -1185,7 +1236,7 @@ patterns, and structural recursion.
   trivial type is `[reverted goal; reverted goal]`, in the goal's universe.
 - a constructor's result index may constrain its own fields: matching `‥`
   at `n next` against index `2` forceth `n` to `1`, so the tail hath type
-  `α vec 1`. the planner intersecteth shape requirements on each field without
+  `A vec 1`. the planner intersecteth shape requirements on each field without
   assigning locals or holes; each constrained field is split by its ordinary
   eliminator before later dependent fields and hypotheses are bound, and the
   method type computeth at the rebuilt field. written patterns see that value
@@ -1250,8 +1301,8 @@ abstracteth the value and quantifieth other inputs for every candidate. the
 result may depend on indices or the value. before using a child's hypothesis,
 every actual child index is matched against the declaration's whole index
 shape: explicit leaf arguments must equal their parts, and implicit leaf inputs
-still need the shape to match. so a fixed `α vec 2` function cannot recurse on
-its `α vec 1` tail, and one on `α vec (n next)` may recurse on a tail of index
+still need the shape to match. so a fixed `A vec 2` function cannot recurse on
+its `A vec 1` tail, and one on `A vec (n next)` may recurse on a tail of index
 `k` only after a split establisheth `k = m next`.
 [`index_recursion.tung`](../byspel/index_recursion.tung) showeth fixed
 indices, dependent results, and leaf inputs.
@@ -1328,9 +1379,9 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 
 - a class parameter is `name:type`, or a named implicit `@name:type`, which
   the family taketh as an implicit parameter, so a requirement there is found
-  where the class is applied. a named implicit that applieth no class, as a
-  category's objects `@ο: *`, is inferred there instead, so a later explicit
-  parameter's type must name it. unnamed slots other than `@:parent` are
+  where the class is applied. a named implicit that applieth no class, as
+  `@object: *` in `compose: [@object: *; ➝: [object; object; *]; *]`, is
+  inferred there instead, so a later explicit parameter's type must name it. unnamed slots other than `@:parent` are
   rejected, an output parameter is explicit, and a class needeth a member or a
   parent.
 - a class is a one-constructor family `name` over its parameters. its
@@ -1349,10 +1400,14 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 - each parent becometh an inherited instance `name_parent_i` projecting the
   parent dictionary.
 - member types use the ordinary elaborator; a law is a member whose type
-  requireth an equality proof, as `[a:α; (a keep) = a]`, with no separate
-  syntax tree. earlier members in its type refer to earlier fields, and
-  patterns use an ordinary `match`. laws trigger no rewriting; their
-  accessors supply proofs through a requirement.
+  requireth an equality proof, as `[a:A; (a keep) = a]`, with no separate
+  syntax tree. earlier members in its type refer to earlier fields, which
+  its accessor's type projecteth through their own accessors, as lean's
+  structure projections do: `▽`'s accessor taketh `a ➝ b`, whose head
+  unifieth with a written `➝` by its inputs, where a raw field of the
+  dictionary would be stuck on the dictionary's hole. patterns use an
+  ordinary `match`. laws trigger no rewriting; their accessors supply proofs
+  through a requirement.
 - a constructor application checketh each law against its field type with the
   actual preceding fields, parent dictionaries included, substituted. `sorry`
   is accepted as for any term and reported for the bizen.
@@ -1401,22 +1456,25 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   arguments fill the implicit slots not marked `@:` in declaration order,
   whatever their types, and `@_` leaveth its slot to inference or search. an
   argument with no slot left is rejected.
-- an annotation is closed, so its goals are settled before the body: goals
-  with known input heads are solved, and stuck equations are split by
-  first-order approximation, against a rigid application and then between two
-  applied holes. a body thus matcheth against computing members, as in
-  `((l sift p) sift p) = (l sift p)`. fallback bizens wait for the whole
-  declaration.
+- an annotation is closed, as lean's declaration header is, so its goals are
+  settled before the body: goals with known input heads are solved, and
+  stuck equations are split by first-order approximation, against a rigid
+  application and then between two applied holes. a body thus matcheth
+  against computing members, as in `((l sift p) sift p) = (l sift p)`. last,
+  the goals the annotation made try local requirements and then fallback
+  bizens, so a bizen of `(initial @ℤ) monic` nameth the category on
+  functions while its members apply the morphisms as functions; goals that
+  waited before the annotation wait on for the enclosing declaration.
 - a product solveth its known goals after each slot's type, before later
-  slots add equations. waiting together, a type's dictionary holes made each
-  solution retry every equation, and an approximation could join holes of
-  different slots wrongly, so a type's fields checked only in some orders.
+  slots add equations. waiting together, a type's dictionary holes would
+  make each solution retry every equation, and an approximation could join
+  holes of different slots wrongly.
 - a goal waiteth while any input parameter's head is unknown, as rocq's `!`
   mode; `* out` parameters are outputs search findeth, as lean's `outParam`.
   a waiting goal may still be solved by local requirements and their parents.
   when nothing else progresseth, a stuck equation is split (see the
   [inference boundary](#inference-boundary)), its parts at once again, so
-  `?φ ?a b = ∧ α b` reacheth `?φ = ∧`. last come the class's fallback bizens,
+  `?F ?a b = ∧ A b` reacheth `?F = ∧`. last come the class's fallback bizens,
   as lean's default instances; a goal still unknown asketh for an annotation.
 - search trieth local dictionaries, innermost first, then registered bizens,
   then inherited instances; a later tier runneth only when no earlier candidate
@@ -1435,23 +1493,21 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   reason when known.
 - a found dictionary, for a goal or a candidate's requirement, is evaluated
   folded, so its hole is solved with the bizen's application, such as
-  `#instance σ φ d`, not with the bizen's record. glued evaluation likewise
+  `#instance S F d`, not with the bizen's record. glued evaluation likewise
   yieldeth a solved hole's solution folded, so a later term that nameth the
   hole keepeth it as written, and zonking writeth each solution into the
   final term folded. a folded quotation meeting a solved hole quoteth its
   solution folded, and applying a solution such as `λ a. #instance_n` to its
   input evaluateth the body glued, so neither forceth the dictionary.
   forced, the record would carry every law's proof, and the kernel would
-  recheck them all with the solution: over `effect`, a `hade` record ran to
-  over a million nodes, and in the rational `ring` bizen a parent `semiring`
-  dictionary to 1.2 million.
+  recheck them all with the solution.
 - a candidate's requirements are solved recursively to depth 16, and a goal
   repeating an ancestor faileth. goals are compared folded: the normal form of
   `(ℝ quotient ≈) hath_+` unfoldeth `≈` into rational arithmetic on a
   variable, which is huge. a repetition that only normal forms show is
   stopped by the depth. a requirement with unknown inputs is first
   fixed by the one unifying local requirement of its class, as a parent
-  projection from `ρ module μ` to `μ group_+` findeth its ring. a parent path
+  projection from `R module M` to `M group_+` findeth its ring. a parent path
   tried at once taketh the first unifying local requirement instead. bizens are
   unique per type, so through bizens each path reacheth the same parent, but
   two local requirements may carry different parents; a class whose
@@ -1472,9 +1528,10 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 [`list_family.tung`](../byspel/list_family.tung) useth one
 universe-polymorphic list at value and type levels. lists may index families
 and compare by ordinary conversion; no native type-level list, element-kind
-rule, or implicit import is needed. concatenation recurseth on its left input,
-so `xs · ∅` stayeth neutral while `xs` is unknown and right identity needeth
-induction; conversion addeth no rewrite for it and inferreth no splits.
+rule, or implicit import is needed. concatenation recurseth on its former
+input, so `l · ∅` stayeth neutral while `l` is unknown and the right
+identity needeth induction; conversion addeth no rewrite for it and inferreth
+no splits.
 
 ## effects and host bindings
 
@@ -1485,7 +1542,7 @@ useth files, tasks, and strings.
 
 normalisation and execution share one catalogue, `hostBindings` in
 `Tung.Primitive`, and one failure convention: a fallible operation returneth
-`optional` or `string ∨ α`. the library declareth every key, with its signature, in
+`optional` or `string ∨ A`. the library declareth every key, with its signature, in
 `_foreign.tung` and the `effect/` modules.
 
 `let name:type ≔ 'key' foreign`, at top level, bindeth one trusted host
@@ -1498,8 +1555,8 @@ every name.
 - each key is bound at most once. unknown keys, different types, local
   bindings, and missing annotations are rejected.
 - primitive types match by name. a host data type, such as `𝟙`, `𝟚`,
-  `optional`, `∧`, `∨`, `list`, `table`, `_process_outcome`, `_request`, or
-  `_response`, matcheth only the `type` of that name in its library file, as
+  `optional`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
+  `response`, matcheth only the `type` of that name in its library file, as
   `type/optional.tung`; a lookalike elsewhere differeth.
 - the catalogue fixeth each data family's parameters, constructor identities,
   and field types, including families used by fields. a canonical path alone
@@ -1554,7 +1611,7 @@ every name.
 - the standard model readeth primitive types as their runtime sets, pure
   operations as their total definitions, and effect types as one-element sets,
   given the checked schemas and catalogued operations. it addeth no inhabitant
-  of `𝟘`, `sorry` excepted; no constant extracteth `α` from `α effect`, and
+  of `𝟘`, `sorry` excepted; no constant extracteth `A` from `A effect`, and
   positivity rejecteth a family hidden in an effect argument.
 - evaluation eraseth types and universe levels; [effects](language.md#effects) and
   [running](language.md#running) state the runner's rules.
@@ -1582,8 +1639,8 @@ induction.
 well-founded recursion is library code in
 [`type/accessible.tung`](../library/type/accessible.tung):
 `wellfounded_recur` recurseth structurally on accessibility evidence, and
-`wellfounded_recur_by` taketh a result motive `[α; *]` and a measure
-`[α; μ]`, its callback requiring a proof that the new measure is smaller.
+`wellfounded_recur_by` taketh a result motive `[A; *]` and a measure
+`[A; M]`, its callback requiring a proof that the new measure is smaller.
 identity elimination keepeth computed measures usable after a match without
 axiom K. dependent inputs may be packed in a one-constructor type, or stay
 curried in the motive when the measure ignoreth them.

@@ -4,20 +4,20 @@ bring combinator.tung
 bring is.tung
 bring type/one.tung
 
-show class monad: [φ: [*; *]; @: φ applicative; *] {
-  let flat: [@α: *; (α φ) φ; α φ]
+show class monad: [F: [*; *]; @: F applicative; *] {
+  let flat: [@A: *; (A F) F; A F]
 
-  let pure_bind: [@α, @β: *; a: α; f: [α; β φ]; ((a pure) map f $ flat) = (a f)]
+  let pure_bind: [@A, @B: *; a: A; f: [A; B F]; ((a pure) map f $ flat) = (a f)]
 
-  let map_pure_flat: [@α: *; a: α φ; (a map pure $ flat) = a]
+  let map_pure_flat: [@A: *; a: A F; (a map pure $ flat) = a]
 
-  let bind_bind: [@α, @β, @γ: *; m: α φ; f: [α; β φ]; g: [β; γ φ];
+  let bind_bind: [@A, @B, @C: *; m: A F; f: [A; B F]; g: [B; C F];
     ((m map f $ flat) map g $ flat) =
-      (m map {a ^ flat @γ ((a f) map g)} $ flat)]
+      (m map {a ^ flat @C ((a f) map g)} $ flat)]
 }
 
 ## the reader flatteneth by reading the same input twice.
-bizen: [@ρ: *; (ρ →) monad] {
+bizen: [@R: *; (R →) monad] {
   let flat: [a, r:] ≔ r (r a)
 
   let pure_bind: [_, _:] ≔ reflect
@@ -27,8 +27,8 @@ bizen: [@ρ: *; (ρ →) monad] {
   let bind_bind: [_, _, _:] ≔ reflect
 }
 
-show let bind: [@: φ functor; @: φ monad; @α, @β: *; a: α φ; f: [α; β φ]; β φ]
+show let bind: [@: F functor; @: F monad; @A, @B: *; a: A F; f: [A; B F]; B F]
   ≔ a map f $ flat
 
-show let then: [@: φ monad; @α, @β: *; a: α φ; b: β φ; β φ]
+show let then: [@: F monad; @A, @B: *; a: A F; b: B F; B F]
   ≔ a bind (b constant)

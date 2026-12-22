@@ -2,22 +2,20 @@ bring type/string/building.tung
 bring type/table.tung
 
 ## an http response with its status, headers, and utf-8 body.
-show type _response: * { response: [ℕ; string table string; string; _response] }
+show type response: * { make: [ℕ; string table string; string; response] }
 
-show let status: [status response _ _: _response; ℕ] ≔ status
+show let status: [status make _ _: response; ℕ] ≔ status
 
-show let headers: [_ response headers _: _response; string table string]
-  ≔ headers
+show let headers: [_ make headers _: response; string table string] ≔ headers
 
-show let body: [_ response _ body: _response; string] ≔ body
+show let body: [_ make _ body: response; string] ≔ body
 
-show let respond: [status: ℕ; body: string; _response]
-  ≔ status response empty body
+show let respond: [status: ℕ; body: string; response] ≔ status make empty body
 
-show let ok: [body: string; _response] ≔ 200 respond body
+show let ok: [body: string; response] ≔ 200 respond body
 
-show let not_found: [body: string; _response] ≔ 404 respond body
+show let not_found: [body: string; response] ≔ 404 respond body
 
 show let with_header
-  : [status response headers body: _response; name, value: string; _response]
-  ≔ status response (headers put name value) body
+  : [status make headers body: response; name, value: string; response]
+  ≔ status make (headers put name value) body

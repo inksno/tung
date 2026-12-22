@@ -50,7 +50,7 @@ elaborateHolesReport program@SourceProgram {..} action = (finish =<< checked, re
       remaining <- E.takeInstanceGoals
       unless (null remaining) (E.failure "a bizen requirement hath a type that is still unknown; add an annotation")
       open <- E.unsolved
-      unless (null open) (E.failure "a type is still unknown; write the polymorphic parameters, as [@α: *; x: α; α], or add an annotation")
+      unless (null open) (E.failure "a type is still unknown; write the polymorphic parameters, as [@A: *; x: A; A], or add an annotation")
       annotation <- E.quoteSignature 0 ty
       term <- E.zonk term
       annotation <- E.zonk annotation
@@ -71,7 +71,7 @@ elaborateHolesReport program@SourceProgram {..} action = (finish =<< checked, re
 -- constraint among written levels alone would hold for only some of them. one
 -- that also nameth an inferred level qualifieth that level instead.
 universalLevels :: Map.Map String Int -> [Constraint] -> Either SourceFailure ()
-universalLevels levels constraints = case filter (all written . concatMap (Set.toList . levelAtoms) . constraintLevels) constraints of
+universalLevels levels constraints = case filter (all (all written . levelAtoms) . constraintLevels) constraints of
   [] -> Right ()
   constraint : _ -> Error.failure ("a written level holdeth for every level, but this declaration needeth " ++ shown constraint)
   where

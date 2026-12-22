@@ -1,82 +1,55 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/dual.tung
 bring class/algebra/partial/category/functor.tung
 bring class/algebra/partial/category/isomorphism.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## `u through g f`: `u` followed by the image of `g` is `f`.
+## `u through f g`: `u` followed by the image of `f` is `g`.
 show let through
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁;
-    @α, @β: ο₀; u: ξ ➝₁ (α φ); g: α ➝₀ β; f: ξ ➝₁ (β φ); *]
-  ≔ (u ▷ (g map: (α φ) ➝₁ (β φ))) = f
+  : [@: A category; @: B category; @F: A ⇒ B; @b: B; @a₀, @a₁: A;
+    u: b ➝ (a₀ F.object); f: a₀ ➝ a₁; g: b ➝ (a₁ F.object); *]
+  ≔ (u ▽ (f F.map)) = g
 
-## a universal morphism from the object `ξ` to the functor `φ`: a morphism
-## `u` into `α φ` through which every morphism from `ξ` into an object of
-## `φ` factoreth by exactly one morphism of `➝₀`.
-show type universal: [@: ο₀: *; @➝₀: [ο₀; ο₀; *]; @: ο₁: *; @➝₁: [ο₁; ο₁; *];
-  @φ: [ο₀; ο₁]; @category₀: ➝₀ category; @category₁: ➝₁ category;
-  @functor: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁; @α: ο₀; u: ξ ➝₁ (α φ); *] {
-    universal_of: [factor: [@β: ο₀; f: ξ ➝₁ (β φ); α ➝₀ β];
-      factor_through: [@β: ο₀; f: ξ ➝₁ (β φ); u through (f factor) f];
-      factor_unique: [@β: ο₀; f: ξ ➝₁ (β φ); g: α ➝₀ β;
-        factoring: u through g f; g = (f factor)]; u universal @➝₀]
-  }
+## a universal morphism from the object `b` to the functor `F`.
+show type universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
+  make: [object: A; morphism: b ➝ (object F.object);
+    factor: [@a: A; g: b ➝ (a F.object); object ➝ a];
+    factor_through: [@a: A; g: b ➝ (a F.object); morphism through (g factor) g];
+    factor_unique: [@a: A; g: b ➝ (a F.object); f: object ➝ a;
+      factoring: morphism through f g; f = (g factor)]; b universal F]
+}
 
-## an arrow through which `u` factoreth itself is `identity`.
+## a morphism through which a universal morphism factoreth itself is `identity`.
 show let factor_self
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁;
-    @α: ο₀; u: ξ ➝₁ (α φ); universality: u universal @➝₀; g: α ➝₀ α;
-    factoring: u through g u; g = identity]
-  ≔ match universality {
-    _ universal_of _ alone ^
-      (u (alone @α) g factoring) transit
-        ((u (alone @α) (identity @➝₀) >{transit,
-          (u ▷ _) leibnitz identity_map,
-          u ▷_identity
-        }) symmetry)
-  }
+  : [@: A category; @: B category; @b: B; @F: A ⇒ B; u: b universal F;
+    g: u.object ➝ u.object; factoring: u.morphism through g u.morphism;
+    g = category~identity]
+  ≔ (u.morphism u.factor_unique g factoring) transit
+    ((u.morphism u.factor_unique category~identity >{transit,
+      (u.morphism ▽ _) leibnitz F.identity_map,
+      u.morphism ▽_identity
+    }) symmetry)
 
-## two universal morphisms from `ξ` to `φ` reach isomorphic objects: each
+## two universal morphisms from `b` to `F` reach isomorphic objects: each
 ## factoreth through the other, and both round trips factor a universal
 ## morphism through itself.
 show let unique
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁;
-    @α, @β: ο₀; u: ξ ➝₁ (α φ); v: ξ ➝₁ (β φ); u_universal: u universal @➝₀;
-    v_universal: v universal @➝₀; α ≅ β @➝₀]
-  ≔ match u_universal, v_universal {
-    u_factor universal_of u_through _, v_factor universal_of v_through _ ^ (
-      let there: α ➝₀ β ≔ v u_factor
-      let again: β ➝₀ α ≔ u v_factor
-      yield there isomorphism_of again
-        (u factor_self u_universal (there ▷ again) >{transit,
-          (u ▷ _) leibnitz (there (▷_map @➝₀ @➝₁ @φ) again),
-          (u ▷_▷ (there (map @➝₀ @➝₁ @φ)) (again (map @➝₀ @➝₁ @φ))) symmetry,
-          (_ ▷ (again (map @➝₀ @➝₁ @φ))) leibnitz (v u_through),
-          u v_through
-        })
-        (v factor_self v_universal (again ▷ there) >{transit,
-          (v ▷ _) leibnitz (again (▷_map @➝₀ @➝₁ @φ) there),
-          (v ▷_▷ (again (map @➝₀ @➝₁ @φ)) (there (map @➝₀ @➝₁ @φ))) symmetry,
-          (_ ▷ (there (map @➝₀ @➝₁ @φ))) leibnitz (u v_through),
-          v u_through
-        })
-    )
-  }
-
-## a universal morphism from the functor `φ` to the object `ξ`: a morphism
-## `u` out of `α φ` through which every morphism from an object of `φ` into
-## `ξ` factoreth by exactly one morphism of `➝₀`. it is a universal morphism
-## in the duals of the two categories, `u` wrapped.
-show let universal_co
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁;
-    @α: ο₀; u: (α φ) ➝₁ ξ; *]
-  ≔ (u wrap) universal @(➝₀ dual) @(➝₁ dual) @φ
-
-## two universal morphisms from `φ` to `ξ` leave isomorphic objects: they are
-## universal morphisms of the dual, whose objects are isomorphic there.
-show let unique_co
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @ξ: ο₁;
-    @α, @β: ο₀; u: (α φ) ➝₁ ξ; v: (β φ) ➝₁ ξ; u_universal: u universal_co @➝₀;
-    v_universal: v universal_co @➝₀; α ≅ β @➝₀]
-  ≔ ((u wrap) unique (v wrap) u_universal v_universal) ≅_unwrap
+  : [@: A category; @: B category; @b: B; @F: A ⇒ B; u₀, u₁: b universal F;
+    u₀.object ≅ u₁.object]
+  ≔ (
+    let forth ≔ u₁.morphism u₀.factor
+    let back ≔ u₀.morphism u₁.factor
+    yield forth isomorphism~make back
+      (u₀ factor_self (forth ▽ back) >{transit,
+        (u₀.morphism ▽ _) leibnitz (forth F.▽_map back),
+        (u₀.morphism ▽_▽ (forth F.map) (back F.map)) symmetry,
+        (_ ▽ (back F.map)) leibnitz (u₁.morphism u₀.factor_through),
+        u₀.morphism u₁.factor_through
+      })
+      (u₁ factor_self (back ▽ forth) >{transit,
+        (u₁.morphism ▽ _) leibnitz (back F.▽_map forth),
+        (u₁.morphism ▽_▽ (back F.map) (forth F.map)) symmetry,
+        (_ ▽ (forth F.map)) leibnitz (u₀.morphism u₁.factor_through),
+        u₁.morphism u₀.factor_through
+      })
+  )

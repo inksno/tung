@@ -1,17 +1,18 @@
 ## one list family storeth values, types, or type constructors.
-type list: [α: *; *] {
-  ∅: α list,
-  ‥: [head: α; tail: α list; α list]
+type list: [A: *; *] {
+  ∅: A list,
+  ‥: [head: A; tail: A list; A list]
 }
 
-## induction descendeth through the left list.
-let ·: [@α: *; left, right: α list; α list] ≔ {_ ^ α list} unbuild list @α
-  right {head, _, leftover ^ head ‥ @α leftover} left
+## induction descendeth through `l₀`.
+let ·: [@A: *; l₀, l₁: A list; A list] ≔ {_ ^ A list} unbuild list @A l₁ {
+  head, _, leftover ^ head ‥ @A leftover
+} l₀
 
-let map: [@α, @β: *; l: α list; f: [α; β]; β list] ≔ {_ ^ β list} unbuild list
-  @α (∅ @β) {head, _, leftover ^ (head f) ‥ @β leftover} l
+let map: [@A, @B: *; l: A list; f: [A; B]; B list] ≔ {_ ^ B list} unbuild list
+  @A (∅ @B) {head, _, leftover ^ (head f) ‥ @B leftover} l
 
-## fold replaceth ∅ with empty and ‥ with step, from right to left.
-let gather: [@α, @β: *; l: α list; empty: β; step: [α; β; β]; β] ≔ {
-  _: α list ^ β
-} unbuild list @α empty {head, _, leftover ^ head step leftover} l
+## gathering replaceth ∅ with empty and ‥ with step, from the last value back.
+let gather: [@A, @B: *; l: A list; empty: B; step: [A; B; B]; B] ≔ {
+  _: A list ^ B
+} unbuild list @A empty {head, _, leftover ^ head step leftover} l

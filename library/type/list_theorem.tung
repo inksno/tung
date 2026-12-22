@@ -1,5 +1,4 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/monoid_add.tung
@@ -8,6 +7,7 @@ bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/functor/monad.tung
 bring class/hath_cardinality.tung
+bring combinator.tung
 bring is.tung
 bring type/and.tung
 bring type/list.tung
@@ -16,103 +16,102 @@ bring type/two.tung
 bring type/zero.tung
 
 ## a unempty list is never empty.
-show let ‥_not_empty: [@α: *; @a: α; @a…: α list; (a ‥ a…) ≠ empty] ≔ {}
+show let ‥_not_empty: [@A: *; @a: A; @a…: A list; (a ‥ a…) ≠ empty] ≔ {}
 
 ## the same unempty lists have the same first members.
 show let ‥_inject_first
-  : [@α: *; @a, @b: α; @a…, @b…: α list; reflect: (a ‥ a…) = (b ‥ b…); a = b]
+  : [@A: *; @a, @b: A; @a…, @b…: A list; reflect: (a ‥ a…) = (b ‥ b…); a = b]
   ≔ reflect
 
 ## the same unempty lists have the same rests.
 show let ‥_inject_leftover
-  : [@α: *; @a, @b: α; @a…, @b…: α list; reflect: (a ‥ a…) = (b ‥ b…); a… = b…]
+  : [@A: *; @a, @b: A; @a…, @b…: A list; reflect: (a ‥ a…) = (b ‥ b…); a… = b…]
   ≔ reflect
 
 ## appending empty tweaketh nothing.
-show let ·_empty: [@α: *; a…: α list; (a… · empty) = a…] ≔ match a… {
+show let ·_empty: [@A: *; l: A list; (l · empty) = l] ≔ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover ·_empty)
 }
 
 ## appending is associative.
-show let ·_·: [@α: *; a…, b…, c…: α list; ((a… · b…) · c…) = (a… · (b… · c…))]
-  ≔ match a… {
+show let ·_·: [@A: *; l₀, l₁, l₂: A list; ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
+  ≔ match l₀ {
     empty            ^ reflect,
-    first ‥ leftover ^ (first ‥) leibnitz (leftover ·_· b… c…)
+    first ‥ leftover ^ (first ‥) leibnitz (leftover ·_· l₁ l₂)
   }
 
 ## mapping by `identity` tweaketh nothing.
-show let identity_map: [@α: *; a…: α list; (a… map identity) = a…] ≔ match a… {
+show let identity_map: [@A: *; l: A list; (l map identity) = l] ≔ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover identity_map)
 }
 
 ## two maps are one map by the composite function.
 show let map_map
-  : [@α, @β, @γ: *; a…: α list; f: [α; β]; g: [β; γ];
-    <{map, a…, f, g} = (a… map (f ▷ g))]
-  ≔ match a… {
+  : [@A, @B, @C: *; l: A list; f: [A; B]; g: [B; C];
+    <{map, l, f, g} = (l map (f ▷ g))]
+  ≔ match l {
     empty            ^ reflect,
     first ‥ leftover ^ ((first f $ g) ‥) leibnitz (leftover map_map f g)
   }
 
 ## mapping distributeth over appending.
 show let map_·
-  : [@α, @β: *; a…, b…: α list; f: [α; β];
-    ((a… · b…) map f) = ((a… map f) · (b… map f))]
-  ≔ match a… {
+  : [@A, @B: *; l₀, l₁: A list; f: [A; B];
+    ((l₀ · l₁) map f) = ((l₀ map f) · (l₁ map f))]
+  ≔ match l₀ {
     empty            ^ reflect,
-    first ‥ leftover ^ ((first f) ‥) leibnitz (leftover map_· b… f)
+    first ‥ leftover ^ ((first f) ‥) leibnitz (leftover map_· l₁ f)
   }
 
 ## folding from the right over an appended list foldeth the first part onto
 ## the gathering of the other.
 show let gather₀_·
-  : [@α, @β: *; a…, b…: α list; start: β; f: [α; β; β];
-    ((a… · b…) gather₀ start f) = (a… gather₀ (b… gather₀ start f) f)]
-  ≔ match a… {
+  : [@A, @B: *; l₀, l₁: A list; start: B; f: [A; B; B];
+    ((l₀ · l₁) gather₀ start f) = (l₀ gather₀ (l₁ gather₀ start f) f)]
+  ≔ match l₀ {
     empty            ^ reflect,
-    first ‥ leftover ^ (first f) leibnitz (leftover gather₀_· b… start f)
+    first ‥ leftover ^ (first f) leibnitz (leftover gather₀_· l₁ start f)
   }
 
 ## gathering from the left over an appended list continueth from the
 ## gathering of the first part.
 show let gather₁_·
-  : [@α, @β: *; a…, b…: α list; start: β; f: [β; α; β];
-    ((a… · b…) gather₁ start f) = (b… gather₁ (a… gather₁ start f) f)]
-  ≔ match a… {
+  : [@A, @B: *; l₀, l₁: A list; start: B; f: [B; A; B];
+    ((l₀ · l₁) gather₁ start f) = (l₁ gather₁ (l₀ gather₁ start f) f)]
+  ≔ match l₀ {
     empty            ^ reflect,
-    first ‥ leftover ^ leftover gather₁_· b… (start f first) f
+    first ‥ leftover ^ leftover gather₁_· l₁ (start f first) f
   }
 
 ## sifting distributeth over appending.
 show let sift_·
-  : [@α: *; a…, b…: α list; p: [α; 𝟚];
-    ((a… · b…) sift p) = ((a… sift p) · (b… sift p))]
-  ≔ match a… {
+  : [@A: *; l₀, l₁: A list; p: [A; 𝟚];
+    ((l₀ · l₁) sift p) = ((l₀ sift p) · (l₁ sift p))]
+  ≔ match l₀ {
     empty            ^ reflect,
     first ‥ leftover ^ match first p {
-      yea ^ (first ‥) leibnitz (leftover sift_· b… p),
-      nay ^ leftover sift_· b… p
+      yea ^ (first ‥) leibnitz (leftover sift_· l₁ p),
+      nay ^ leftover sift_· l₁ p
     }
   }
 
 ## a kept first member stayeth first.
 show let sift_kept
-  : [@α: *; first: α; leftover: α list; p: [α; 𝟚]; kept: (first p) = yea;
+  : [@A: *; first: A; leftover: A list; p: [A; 𝟚]; kept: (first p) = yea;
     ((first ‥ leftover) sift p) = (first ‥ (leftover sift p))]
   ≔ (kept symmetry) rewrite reflect
 
 ## a dropped first member is gone.
 show let sift_dropped
-  : [@α: *; first: α; leftover: α list; p: [α; 𝟚]; dropped: (first p) = nay;
+  : [@A: *; first: A; leftover: A list; p: [A; 𝟚]; dropped: (first p) = nay;
     ((first ‥ leftover) sift p) = (leftover sift p)]
   ≔ (dropped symmetry) rewrite reflect
 
 ## sifting twice by one predicate is sifting once.
-show let sift_sift
-  : [@α: *; a…: α list; p: [α; 𝟚]; <{sift, a…, p, p} = (a… sift p)]
-  ≔ match a… {
+show let sift_sift: [@A: *; l: A list; p: [A; 𝟚]; <{sift, l, p, p} = (l sift p)]
+  ≔ match l {
     empty            ^ reflect,
     first ‥ leftover ^ (first p) inspect {
       yea, kept ^
@@ -122,16 +121,16 @@ show let sift_sift
   }
 
 ## folding with the constructors rebuildeth the list.
-show let gather₀_‥: [@α: *; l: α list; (l gather₀ empty ‥) = l] ≔ match l {
+show let gather₀_‥: [@A: *; l: A list; (l gather₀ empty ‥) = l] ≔ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover gather₀_‥)
 }
 
 ## reversing onto a start appendeth the start to the reversed list.
 show let reverse_onto
-  : [@α: *; a…, start: α list;
-    (a… gather₁ start {outcome, a ^ a ‥ outcome}) = ((a… reverse) · start)]
-  ≔ match a… {
+  : [@A: *; l, start: A list;
+    (l gather₁ start {outcome, a ^ a ‥ outcome}) = ((l reverse) · start)]
+  ≔ match l {
     empty            ^ reflect,
     first ‥ leftover ^ >{transit,
       leftover reverse_onto (first ‥ start),
@@ -142,13 +141,13 @@ show let reverse_onto
 
 ## reversing an appended list appendeth the reversed parts in order.
 show let reverse_·
-  : [@α: *; a…, b…: α list; ((a… · b…) reverse) = ((b… reverse) · (a… reverse))]
-  ≔ (a… gather₁_· b… empty {outcome, a ^ a ‥ outcome}) transit
-    (b… reverse_onto (a… reverse))
+  : [@A: *; l₀, l₁: A list; ((l₀ · l₁) reverse) = ((l₁ reverse) · (l₀ reverse))]
+  ≔ (l₀ gather₁_· l₁ empty {outcome, a ^ a ‥ outcome}) transit
+    (l₁ reverse_onto (l₀ reverse))
 
 ## reversing twice giveth the list back.
-show let reverse_reverse: [@α: *; a…: α list; ((a… reverse) reverse) = a…]
-  ≔ match a… {
+show let reverse_reverse: [@A: *; l: A list; ((l reverse) reverse) = l]
+  ≔ match l {
     empty            ^ reflect,
     first ‥ leftover ^ >{transit,
       reverse leibnitz (leftover reverse_onto (first ‥ empty)),
@@ -159,9 +158,8 @@ show let reverse_reverse: [@α: *; a…: α list; ((a… reverse) reverse) = a�
 
 ## mapping commuteth with reversing.
 show let map_reverse
-  : [@α, @β: *; a…: α list; f: [α; β];
-    ((a… reverse) map f) = ((a… map f) reverse)]
-  ≔ match a… {
+  : [@A, @B: *; l: A list; f: [A; B]; ((l reverse) map f) = ((l map f) reverse)]
+  ≔ match l {
     empty            ^ reflect,
     first ‥ leftover ^ >{transit,
       (_ map f) leibnitz (leftover reverse_onto (first ‥ empty)),
@@ -173,7 +171,7 @@ show let map_reverse
 
 ## mapping a repeated value repeateth the mapped value.
 show let map_replicate
-  : [@α, @β: *; a: α; count: ℕ; f: [α; β];
+  : [@A, @B: *; a: A; count: ℕ; f: [A; B];
     ((a replicate count) map f) = ((a f) replicate count)]
   ≔ match count {
     0      ^ reflect,
@@ -182,29 +180,28 @@ show let map_replicate
 
 ## counting from a number's next endeth one higher.
 let lemma_cardinality_next
-  : [@α: *; a…: α list; m: ℕ;
-    (a… gather₁ (m next) {k, _ ^ k + 1}) = ((a… gather₁ m {k, _ ^ k + 1}) next)]
-  ≔ match a… {
+  : [@A: *; l: A list; m: ℕ;
+    (l gather₁ (m next) {k, _ ^ k + 1}) = ((l gather₁ m {k, _ ^ k + 1}) next)]
+  ≔ match l {
     empty        ^ reflect,
     _ ‥ leftover ^ leftover lemma_cardinality_next (m + 1)
   }
 
 ## a list with one more member hath one more in cardinality.
 show let ‥_cardinality
-  : [@α: *; a: α; a…: α list; ((a ‥ a…) cardinality) = ((a… cardinality) next)]
+  : [@A: *; a: A; a…: A list; ((a ‥ a…) cardinality) = ((a… cardinality) next)]
   ≔ a… lemma_cardinality_next 0
 
 ## a tail is below its list in cardinality, for wellfounded recursion by
 ## `cardinality`.
 show let ‥_cardinality_below
-  : [@α: *; a: α; a…: α list; (a… cardinality) below ((a ‥ a…) cardinality)]
+  : [@A: *; a: A; a…: A list; (a… cardinality) below ((a ‥ a…) cardinality)]
   ≔ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) below_next)
 
 ## mapping keepeth a list's cardinality.
 show let map_cardinality
-  : [@α, @β: *; a…: α list; f: [α; β];
-    ((a… map f) cardinality) = (a… cardinality)]
-  ≔ match a… {
+  : [@A, @B: *; l: A list; f: [A; B]; ((l map f) cardinality) = (l cardinality)]
+  ≔ match l {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
       (a f) ‥_cardinality (leftover map f),
@@ -215,22 +212,22 @@ show let map_cardinality
 
 ## the cardinality of an appended list is the sum of the cardinalities.
 show let cardinality_·
-  : [@α: *; a…, b…: α list;
-    ((a… · b…) cardinality) = ((a… cardinality) + (b… cardinality))]
-  ≔ match a… {
-    empty        ^ ((b… cardinality) zero_+) symmetry,
+  : [@A: *; l₀, l₁: A list;
+    ((l₀ · l₁) cardinality) = ((l₀ cardinality) + (l₁ cardinality))]
+  ≔ match l₀ {
+    empty        ^ ((l₁ cardinality) zero_+) symmetry,
     a ‥ leftover ^ >{transit,
-      a ‥_cardinality (leftover · b…),
-      next leibnitz (leftover cardinality_· b…),
-      ((leftover cardinality) next_+ (b… cardinality)) symmetry,
-      (_ + (b… cardinality)) leibnitz ((a ‥_cardinality leftover) symmetry)
+      a ‥_cardinality (leftover · l₁),
+      next leibnitz (leftover cardinality_· l₁),
+      ((leftover cardinality) next_+ (l₁ cardinality)) symmetry,
+      (_ + (l₁ cardinality)) leibnitz ((a ‥_cardinality leftover) symmetry)
     }
   }
 
 ## reversing keepeth a list's cardinality.
 show let reverse_cardinality
-  : [@α: *; a…: α list; ((a… reverse) cardinality) = (a… cardinality)]
-  ≔ match a… {
+  : [@A: *; l: A list; ((l reverse) cardinality) = (l cardinality)]
+  ≔ match l {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
       cardinality leibnitz ((a ‥ empty) reverse_· leftover),
@@ -242,7 +239,7 @@ show let reverse_cardinality
 
 ## repeating a value count times giveth a list of that cardinality.
 show let replicate_cardinality
-  : [@α: *; a: α; m: ℕ; ((a replicate m) cardinality) = m]
+  : [@A: *; a: A; m: ℕ; ((a replicate m) cardinality) = m]
   ≔ match m {
     0       ^ reflect,
     m′ next ^
@@ -251,49 +248,47 @@ show let replicate_cardinality
   }
 
 ## the first count members, appended to the rest, give the list back.
-show let take_·_drop
-  : [@α: *; a…: α list; m: ℕ; ((a… take m) · (a… drop m)) = a…]
-  ≔ match a…, m {
-    _,       0       ^ reflect,
-    empty,   _ next  ^ reflect,
-    a ‥ a…′, m′ next ^ (a ‥) leibnitz (a…′ take_·_drop m′)
+show let take_·_drop: [@A: *; l: A list; m: ℕ; ((l take m) · (l drop m)) = l]
+  ≔ match l, m {
+    _,      0       ^ reflect,
+    empty,  _ next  ^ reflect,
+    a ‥ a…, m′ next ^ (a ‥) leibnitz (a… take_·_drop m′)
   }
 
 ## flattening distributeth over appending.
 show let flat_·
-  : [@α: *; a…, b…: (α list) list; ((a… · b…) flat) = ((a… flat) · (b… flat))]
-  ≔ match a… {
-    empty   ^ reflect,
-    a ‥ a…′ ^
-      ((a ·) leibnitz (a…′ flat_· b…)) transit
-        ((a ·_· (a…′ flat) (b… flat)) symmetry)
+  : [@A: *; l₀, l₁: (A list) list; ((l₀ · l₁) flat) = ((l₀ flat) · (l₁ flat))]
+  ≔ match l₀ {
+    empty  ^ reflect,
+    a ‥ a… ^
+      ((a ·) leibnitz (a… flat_· l₁)) transit
+        ((a ·_· (a… flat) (l₁ flat)) symmetry)
   }
 
 ## mapping a flattened list mappeth each inner list.
 show let map_flat
-  : [@α, @β: *; a…: (α list) list; f: [α; β];
-    ((a… flat) map f) = ((a… map (_ map f)) flat)]
-  ≔ match a… {
-    empty   ^ reflect,
-    a ‥ a…′ ^
-      (a map_· (a…′ flat) f) transit (((a map f) · _) leibnitz (a…′ map_flat f))
+  : [@A, @B: *; l: (A list) list; f: [A; B];
+    ((l flat) map f) = ((l map (_ map f)) flat)]
+  ≔ match l {
+    empty  ^ reflect,
+    a ‥ a… ^
+      (a map_· (a… flat) f) transit (((a map f) · _) leibnitz (a… map_flat f))
   }
 
 ## dropping count members leaveth the cardinality less that count.
 show let drop_cardinality
-  : [@α: *; a…: α list; m: ℕ;
-    ((a… drop m) cardinality) = ((a… cardinality) ∸ m)]
-  ≔ match a…, m {
-    _,       0       ^ reflect,
-    empty,   _ next  ^ reflect,
-    a ‥ a…′, m′ next ^
-      (a…′ drop_cardinality m′) transit
-        ((_ ∸ (m′ next)) leibnitz ((a ‥_cardinality a…′) symmetry))
+  : [@A: *; l: A list; m: ℕ; ((l drop m) cardinality) = ((l cardinality) ∸ m)]
+  ≔ match l, m {
+    _,      0       ^ reflect,
+    empty,  _ next  ^ reflect,
+    a ‥ a…, m′ next ^
+      (a… drop_cardinality m′) transit
+        ((_ ∸ (m′ next)) leibnitz ((a ‥_cardinality a…) symmetry))
   }
 
 ## a repeated value may be appended at either end.
 let lemma_replicate_·
-  : [@α: *; a: α; m: ℕ; ((a replicate m) · (a ‥ empty)) = (a ‥ (a replicate m))]
+  : [@A: *; a: A; m: ℕ; ((a replicate m) · (a ‥ empty)) = (a ‥ (a replicate m))]
   ≔ match m {
     0       ^ reflect,
     m′ next ^ (a ‥) leibnitz (a lemma_replicate_· m′)
@@ -301,7 +296,7 @@ let lemma_replicate_·
 
 ## a repeated value readeth the same backwards.
 show let reverse_replicate
-  : [@α: *; a: α; m: ℕ; ((a replicate m) reverse) = (a replicate m)]
+  : [@A: *; a: A; m: ℕ; ((a replicate m) reverse) = (a replicate m)]
   ≔ match m {
     0       ^ reflect,
     m′ next ^ >{transit,
@@ -313,9 +308,9 @@ show let reverse_replicate
 
 ## zipping the two lists that unzipping maketh giveth the pairs back.
 show let zip_unzip
-  : [@α, @β: *; a…: (α ∧ β) list;
-    (((a… unzip) project₀) zip ((a… unzip) project₁)) = a…]
-  ≔ match a… {
-    empty   ^ reflect,
-    a ‥ a…′ ^ (a ‥) leibnitz (a…′ zip_unzip)
+  : [@A, @B: *; l: (A ∧ B) list;
+    (((l unzip) project₀) zip ((l unzip) project₁)) = l]
+  ≔ match l {
+    empty  ^ reflect,
+    a ‥ a… ^ (a ‥) leibnitz (a… zip_unzip)
   }

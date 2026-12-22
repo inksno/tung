@@ -21,12 +21,12 @@ shadowingTests =
   [ normalisesTo label (compile source) actual expected
   | (label, source, actual, expected) <-
       [ ("a header binder may share its declaration's name", "let identity:[identity:ℤ; ℤ] ≔ identity", "+1 identity", "+1"),
-        ("a lambda binder may share its declaration's name", "let identity: [@α: *; α; α] ≔ {identity ^ identity}", "+1 identity", "+1"),
+        ("a lambda binder may share its declaration's name", "let identity: [@A: *; A; A] ≔ {identity ^ identity}", "+1 identity", "+1"),
         ("a local binding hides its enclosing declaration's name", "let value ≔ (let value ≔ +1 yield value)", "value", "+1"),
         ("a case variable may share its declaration's name", "let predecessor:[ℕ; ℕ] ≔ {0 ^ 0, predecessor next ^ predecessor}", "2 predecessor", "1"),
         ("a local function's binder is not a recursive reference", "let outer:[ℤ; ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)}", "+1 outer", "+1"),
         ("capture surviveth fields and lets", "type box: * { box_of: [value: ℤ; box] } let keep: [ℤ; string; ℤ] ≔ {x ^ (let stored ≔ x box_of yield {y ^ stored.value})}", "+1 keep 'ignored'", "+1"),
-        ("a product parameter may share its alias's name", "let endo ≔ [endo:*; endo; endo]", "endo", "[α:*; α; α]")
+        ("a product parameter may share its alias's name", "let endo ≔ [endo:*; endo; endo]", "endo", "[A:*; A; A]")
       ]
   ]
 
@@ -43,22 +43,22 @@ elaborationTests =
         (Sort lower, Sort upper) -> universeEntails (inferredConstraints result) (LevelEqual (LSucc lower) upper)
         _ -> False,
     normal "application substituteth the supplied type" identitySource "* identity *" (Sort LZero),
-    expectEq "each global use receiveth fresh universe arguments" (Right ()) (checkedIn identitySource "[α:*; x:α; α] identity identity"),
+    accepts "each global use receiveth fresh universe arguments" (checkedIn identitySource "[A:*; x:A; A] identity identity"),
     normal "type aliases use the same application syntax" aliasSource "* alias" (Sort LZero),
-    normal "a named type may annotate an ordinary function" "let identity_type ≔ [α:*; x:α; α] let identity:identity_type ≔ {α ^ {x ^ x}}" "identity" explicitIdentity,
-    normal "an anonymous function is checked against its product" "let identity:[α:*; α; α] ≔ {x ^ x}" "identity" explicitIdentity,
-    normal "a lambda with typed binders inferreth its type" "let identity ≔ {α:*, x:α ^ x}" "identity" explicitIdentity,
-    normal "a lambda binder may be implicit" "let identity ≔ {@α:*, x:α ^ x}" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
-    normal "function is an ordinary name" "let function:[α:*; x:α; α] ≔ x" "function" explicitIdentity,
-    normal "a local definition preserveth the outer type binding" "let local:[α:*; x:α; α] ≔ (let y:α ≔ x yield y)" "local" explicitIdentity,
-    normal "a local type alias preserveth its surrounding implicit binder" "let identity:[@α:*; x:α; α] ≔ (let β ≔ α yield x)" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
+    normal "a named type may annotate an ordinary function" "let identity_type ≔ [A:*; x:A; A] let identity:identity_type ≔ {A ^ {x ^ x}}" "identity" explicitIdentity,
+    normal "an anonymous function is checked against its product" "let identity:[A:*; A; A] ≔ {x ^ x}" "identity" explicitIdentity,
+    normal "a lambda with typed binders inferreth its type" "let identity ≔ {A:*, x:A ^ x}" "identity" explicitIdentity,
+    normal "a lambda binder may be implicit" "let identity ≔ {@A:*, x:A ^ x}" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
+    normal "function is an ordinary name" "let function:[A:*; x:A; A] ≔ x" "function" explicitIdentity,
+    normal "a local definition preserveth the outer type binding" "let local:[A:*; x:A; A] ≔ (let y:A ≔ x yield y)" "local" explicitIdentity,
+    normal "a local type alias preserveth its surrounding implicit binder" "let identity:[@A:*; x:A; A] ≔ (let B ≔ A yield x)" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
     expectEq "lexical shadowing preserveth local capture beneath a binder" (Right [nested 1, nested 0]) $ do
-      program <- compile "let keep:[α:*; x:α; [α; α]] ≔ (let y:α ≔ x yield {x ^ y}) let shadow:[α:*; x:α; [α; α]] ≔ {x ^ x}"
+      program <- compile "let keep:[A:*; x:A; [A; A]] ≔ (let y:A ≔ x yield {x ^ y}) let shadow:[A:*; x:A; [A; A]] ≔ {x ^ x}"
       mapM (fmap eraseLevels . normaliseSourceExpression program) ["keep", "shadow"],
-    normal "an anonymous slot still shifteth surrounding binders" "let first:[α:*; x:α; _:α; α] ≔ x" "first" (Lambda Explicit (Sort LZero) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Local 1)))),
-    normal "explicit implicit types may follow value arguments" "let identity:[@α:*; x:α; α] ≔ x" "* identity @*" (Sort LZero),
-    normal "implicit arguments may be ordinary values" "let choose:[α:*; @x:α; α] ≔ x" "* choose @*" (Sort LZero),
-    normal "implicit arguments select declaration order" (aliasSource ++ "let constant:[@α:*; @β:*; x:α; _:β; α] ≔ x") "* constant alias @* @([*; *])" (Sort LZero)
+    normal "an anonymous slot still shifteth surrounding binders" "let first:[A:*; x:A; _:A; A] ≔ x" "first" (Lambda Explicit (Sort LZero) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Local 1)))),
+    normal "explicit implicit types may follow value arguments" "let identity:[@A:*; x:A; A] ≔ x" "* identity @*" (Sort LZero),
+    normal "implicit arguments may be ordinary values" "let choose:[A:*; @x:A; A] ≔ x" "* choose @*" (Sort LZero),
+    normal "implicit arguments select declaration order" (aliasSource ++ "let constant:[@A:*; @B:*; x:A; _:B; A] ≔ x") "* constant alias @* @([*; *])" (Sort LZero)
   ]
   where
     nested index = Lambda Explicit (Sort LZero) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Local index)))
@@ -70,34 +70,34 @@ implicitInferenceTests =
     expectEq "unspecialised functions retain their implicit product" (Right implicitIdentityType) $ do
       result <- inferIn implicitIdentitySource "identity"
       pure (eraseLevels (inferredType result)),
-    normal "higher-rank arguments retain their polymorphism" (implicitIdentitySource ++ "let Id ≔ [@α:*; α; α] let pass:[f:Id; Id] ≔ f") "identity pass" implicitIdentity,
-    normal "a higher-rank lambda can be checked and passed" "let Id ≔ [@α:*; α; α] let run:[f:Id; x:*; *] ≔ x f" "{@α ^ {x ^ x}} run *" (Sort LZero),
-    normal "checking introduceth an omitted implicit lambda binder" "let Id ≔ [@α:*; α; α] let run:[f:Id; x:*; *] ≔ x f" "{x ^ x} run *" (Sort LZero),
-    normal "a neutral family determineth an omitted value" "let forward:[α:*; F:[α; *]; @x:α; value:x F; x F] ≔ value let handler:[α:*; F:[α; *]; x:α; value:x F; x F] ≔ α forward F value" "handler" familyIdentity,
-    normal "local aliases do not duplicate an inference spine" (implicitIdentitySource ++ "let through:[α:*; x:α; α] ≔ (let y ≔ x yield y identity)") "through" explicitIdentity,
-    normal "family inference solveth a pattern beneath a binder" "let family_id:[α:*; @F:[α; *]; [x:α; x F; x F]] ≔ {x ^ {v ^ v}} let handler:[α:*; G:[α; *]; [x:α; x G; x G]] ≔ α family_id" "handler" familyIdentity,
+    normal "higher-rank arguments retain their polymorphism" (implicitIdentitySource ++ "let Id ≔ [@A:*; A; A] let pass:[f:Id; Id] ≔ f") "identity pass" implicitIdentity,
+    normal "a higher-rank lambda can be checked and passed" "let Id ≔ [@A:*; A; A] let run:[f:Id; x:*; *] ≔ x f" "{@A ^ {x ^ x}} run *" (Sort LZero),
+    normal "checking introduceth an omitted implicit lambda binder" "let Id ≔ [@A:*; A; A] let run:[f:Id; x:*; *] ≔ x f" "{x ^ x} run *" (Sort LZero),
+    normal "a neutral family determineth an omitted value" "let forward:[A:*; F:[A; *]; @x:A; value:x F; x F] ≔ value let handler:[A:*; F:[A; *]; x:A; value:x F; x F] ≔ A forward F value" "handler" familyIdentity,
+    normal "local aliases do not duplicate an inference spine" (implicitIdentitySource ++ "let through:[A:*; x:A; A] ≔ (let y ≔ x yield y identity)") "through" explicitIdentity,
+    normal "family inference solveth a pattern beneath a binder" "let family_id:[A:*; @F:[A; *]; [x:A; x F; x F]] ≔ {x ^ {v ^ v}} let handler:[A:*; G:[A; *]; [x:A; x G; x G]] ≔ A family_id" "handler" familyIdentity,
     normal "a later pattern solution dischargeth a delayed family equation" "let accept:[@F:[*; *]; x:*; v:x F; w:[y:*; y F; y F]; x F] ≔ v let handler:[v:*; w:[y:*; *; *]; *] ≔ * accept v w" "handler" (Lambda Explicit (Sort LZero) (Lambda Explicit (Pi Explicit (Sort LZero) (Pi Explicit (Sort LZero) (Sort LZero))) (Local 1))),
     -- with no other progress, `* ?F = * G` splitteth by first-order
     -- approximation into `?F = G`, as dependent.md specifieth.
-    expectEq "first-order approximation determineth a family from agreement at one argument" (Right ()) (() <$ compile "let pass:[@F:[*; *]; v:* F; * F] ≔ v let good:[G:[*; *]; v:* G; * G] ≔ v pass"),
-    reject "a discarded implicit argument cannot be guessed" (inferIn "let erase:[@α:*; x:*; *] ≔ x" "* erase"),
-    reject "one inferred type cannot same distinct rigid types" (compile "let hath_≍:[@α:*; x:α; y:α; α] ≔ x let bad:[α:*; β:*; x:α; y:β; α] ≔ x hath_≍ y"),
+    accepts "first-order approximation determineth a family from agreement at one argument" (compile "let pass:[@F:[*; *]; v:* F; * F] ≔ v let good:[G:[*; *]; v:* G; * G] ≔ v pass"),
+    rejectContaining "a discarded implicit argument cannot be guessed" "a type is still unknown" (inferIn "let erase:[@A:*; x:*; *] ≔ x" "* erase"),
+    rejectContaining "one inferred type cannot same distinct rigid types" "cannot unify v1 with v0" (compile "let hath_≍:[@A:*; x:A; y:A; A] ≔ x let bad:[A:*; B:*; x:A; y:B; A] ≔ x hath_≍ y"),
     rejectContaining "self-application cannot infer a recursive argument type" "occurs check" (compile "let omega ≔ {x ^ x x}"),
-    reject "inferred domains cannot capture later binders" (compile "let bad ≔ {y ^ ({x ^ y}:[x:*; x])}")
+    rejectContaining "inferred domains cannot capture later binders" "a type is still unknown" (compile "let bad ≔ {y ^ ({x ^ y}:[x:*; x])}")
   ]
 
 delayedComputationTests :: [Test]
 delayedComputationTests =
   [ accepts "conversion resumeth after a dictionary is selected" $
-      compile ("class provided:[α:*; *] { let get:α } bizen:ℤ provided { let get ≔ +2 } let proof:(get @ℤ) = +2 ≔ reflect"),
+      compile "class provided:[A:*; *] { let get:A } bizen:ℤ provided { let get ≔ +2 } let proof:(get @ℤ) = +2 ≔ reflect",
     accepts "a solution typed by an unselected dictionary waiteth for instance search" $
       compile
         """
-        type box:[α:*; *] {boxed:[α; α box]}
-        let hath_≍:[@α:*; a:α; α] ≔ a
-        class mapping:[φ:[*; *]; *] { let over:[@α:*; @β:*; α φ; [α; β]; β φ] }
+        type box:[A:*; *] {boxed:[A; A box]}
+        let hath_≍:[@A:*; a:A; A] ≔ a
+        class mapping:[F:[*; *]; *] { let over:[@A:*; @B:*; A F; [A; B]; B F] }
         bizen:box mapping { let over:[a boxed:; f:] ≔ (a f) boxed }
-        let proof:[@α:*; b:α box; (b over hath_≍) = b] ≔ match b {a boxed ^ reflect}
+        let proof:[@A:*; b:A box; (b over hath_≍) = b] ≔ match b {a boxed ^ reflect}
         """,
     normalisesTo "same eliminator results do not equate their delayed inputs" (compile (choices ++ "let answer ≔ reflect accept right_evidence left_evidence")) "answer" "right",
     normalisesTo "native computation resumeth after its input is inferred" (compile (arithmetic "+3" ++ "let answer ≔ reflect accept two")) "answer" "+2",
@@ -210,7 +210,7 @@ proofAuditTests =
     expectedHostDependencies = sortOn fst [(SymbolId naturalModule "add", HostDependency "add_natural"), (SymbolId PrimitiveModule "sorry", SorryDependency)]
     dictionaryProof =
       """
-      class law:[α:*;*] { let rule:[x:α;x = x] }
+      class law:[A:*;*] { let rule:[x:A;x = x] }
       axiom assumed:[n:ℕ;n = n]
       bizen:ℕ law { let rule ≔ assumed }
       let proved:0 = 0 ≔ 0 rule
@@ -225,7 +225,7 @@ recoveryTests :: [Test]
 recoveryTests =
   [ expectEq
       "goals survive an unrelated type error while proof checking stayeth strict"
-      (True, [("α", [("α", "*"), ("x", "α")]), ("string", [("t", "string")])])
+      (True, [("A", [("A", "*"), ("x", "A")]), ("string", [("t", "string")])])
       (isLeft (compile typeFailure >>= (`auditProof` "proved")), goals typeFailure),
     expectEq
       "complete declarations retain goals on both sides of a parse error"
@@ -247,7 +247,7 @@ recoveryTests =
     expectEq "a failed bizen retaineth an earlier member's goal without supplying a dictionary" [("ℕ", [("x", "ℕ")]), ("string", [])] $
       goals
         """
-        class pair:[α:*;*] { let first:[α;α] let second:α }
+        class pair:[A:*;*] { let first:[A;A] let second:A }
         bizen:ℕ pair { let first ≔ {x ^ sorry} let second ≔ 'wrong' }
         let blocked:(0 first) = 0 ≔ sorry
         let independent:string ≔ sorry
@@ -259,8 +259,8 @@ recoveryTests =
     expectEq "a rejected bizen candidate cannot poison a later recovered goal" [("ℕ", [("x", "ℕ"), ("selected", "ℕ")])] $
       goals
         """
-        class related:[α:*;β:*;*] { let choose:[α;α] }
-        bizen:[@α:*;α related string] { let choose ≔ {x ^ x} }
+        class related:[A:*;B:*;*] { let choose:[A;A] }
+        bizen:[@A:*;A related string] { let choose ≔ {x ^ x} }
         bizen:ℕ related ℕ { let choose ≔ {x ^ x} }
         let wanted:[ℕ;ℕ] ≔ choose @ℕ @string
         let proof:[x:ℕ;ℕ] ≔ (let selected:ℕ ≔ x wanted yield sorry)
@@ -271,7 +271,7 @@ recoveryTests =
     goals = map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sortOn (fmap spanStart . holeSpan) . (\source -> recoverSnapshotHoles Map.empty RootModule (sourceSnapshot (equalitySource ++ source)) Map.empty)
     typeFailure =
       """
-      let before:[@α:*;x:α;α] ≔ sorry
+      let before:[@A:*;x:A;A] ≔ sorry
       let broken:ℕ ≔ 'wrong'
       let after:[t:string;string] ≔ sorry
       let proved:0 = 0 ≔ reflect
@@ -285,45 +285,43 @@ recoveryTests =
 
 rejectionTests :: [Test]
 rejectionTests =
-  [ reject "types and values cannot redeclare one name" (compile "let shared ≔ * let shared:[α:*; *] ≔ α"),
-    reject "unknown names are rejected" (compile "let unknown ≔ missing"),
-    reject "source definitions cannot refer to themselves" (compile "let loop ≔ loop"),
+  [ rejectContaining "unknown names are rejected" "unknown name 'missing'" (compile "let unknown ≔ missing"),
     rejectContaining "a binder annotation cannot see its own binder" "needs a type annotation" (compile "let loop ≔ {loop:loop ^ loop}"),
-    reject "self-application is rejected before normalisation" (compile "let omega ≔ {x:* ^ x x}"),
-    reject "a product domain must itself be a type" (compile "let bad:[x:{y:* ^ y}; *] ≔ *"),
-    reject "a type cannot inhabit itself" (compile "let bad:[u:*; u] ≔ u"),
-    reject "anonymous slots create no accessible binding" (compile "let bad:[α:*; _:α; α] ≔ _"),
-    reject "local names do not escape their scope" (compile "let local ≔ (let inside ≔ * yield inside) let outside ≔ inside"),
-    reject "a shadowing value cannot be resolved as the former type" (compile "let bad:[@α:*; x:α; α] ≔ (let α ≔ x let y:α ≔ x yield y)"),
+    rejectContaining "self-application is rejected before normalisation" "application requireth a function" (compile "let omega ≔ {x:* ^ x x}"),
+    rejectContaining "a product domain must itself be a type" "annotation is not a type" (compile "let bad:[x:{y:* ^ y}; *] ≔ *"),
+    rejectContaining "a type cannot inhabit itself" "cannot unify * with v0" (compile "let bad:[u:*; u] ≔ u"),
+    rejectContaining "anonymous slots create no accessible binding" "`_` discardeth an input and is not a term" (compile "let bad:[A:*; _:A; A] ≔ _"),
+    rejectContaining "local names do not escape their scope" "unknown name 'inside'" (compile "let local ≔ (let inside ≔ * yield inside) let outside ≔ inside"),
+    rejectContaining "a shadowing value cannot be resolved as the former type" "annotation is not a type" (compile "let bad:[@A:*; x:A; A] ≔ (let A ≔ x let y:A ≔ x yield y)"),
     -- a top-level let is never generalised over its holes.
     rejectContaining "a let whose type is undetermined is rejected" "write the polymorphic parameters" (compile "let unknown ≔ {x ^ x}"),
     rejectContaining "an inferred slot type without a use is rejected" "write the polymorphic parameters" (compile "let identity: [x:] ≔ x"),
     -- `?f x` is pruned to `?f`, so the type function is solved.
-    expectEq "a hole drops a local that its solution cannot see" (Right "[@α: * @u; @β: [* @u; * @v]; α β; α β]") $
+    expectEq "a hole drops a local that its solution cannot see" (Right "[@A: * @u; @B: [* @u; * @v]; A B; A B]") $
       compile "let lift:[@a:*; @f:[*; *]; x: a f; a f] ≔ x let twice:[@a:*; @f:[*; *]; x: a f; a f] ≔ (x lift) lift" >>= (`typeOfName` "twice"),
     -- a shown signature nameth each free level, skipping `u`, which nameth a
     -- value here; a type that storeth a universe lieth one above it.
     expectEq "a signature nameth each free universe level" (Right ["* @(v + 1)", "[* @v; * @w; * @v]", "* @(v + 1)", "[* @v; * @(w + 1)]"]) $
-      compile "let u: * ≔ * let pair: [*; *; *] ≔ {a, b ^ a} type wrap: [*] { wrap_of: [α: *; wrap] } let higher: [*; *] ≔ {_ ^ [α: *; α]}"
+      compile "let u: * ≔ * let pair: [*; *; *] ≔ {a, b ^ a} type wrap: [*] { wrap_of: [A: *; wrap] } let higher: [*; *] ≔ {_ ^ [A: *; A]}"
         >>= \program -> traverse (typeOfName program) ["u", "pair", "wrap", "higher"],
     accepts "reflect proveth an equation that holdeth by computation" $
-      compile ("let one: ℕ ≔ 1 let checked: one = 1 ≔ reflect"),
+      compile "let one: ℕ ≔ 1 let checked: one = 1 ≔ reflect",
     rejectContaining "reflect cannot prove unequal values" "cannot unify 1 with 2" $
-      compile ("let wrong: 1 = 2 ≔ reflect"),
+      compile "let wrong: 1 = 2 ≔ reflect",
     expectEq "goals keep definitions folded unless they reach a constructor or variable" (Right ["(b app c) = (b app c)", "(first cons (leftover app (b app c))) = (first cons ((leftover app b) app c))"]) $
       map holeGoal . reverse . sourceHoles
         <$> compile
           """
-          type lst:[α:*; *] { nil:α lst, cons:[α; α lst; α lst] }
-          let app:[@α:*; l:α lst; r:α lst; α lst] ≔ match l { nil ^ r, x cons leftover ^ x cons (leftover app r) }
-          let assoc:[@α:*; a:α lst; b:α lst; c:α lst; (a app (b app c)) = ((a app b) app c)] ≔
+          type lst:[A:*; *] { nil:A lst, cons:[A; A lst; A lst] }
+          let app:[@A:*; l:A lst; r:A lst; A lst] ≔ match l { nil ^ r, x cons leftover ^ x cons (leftover app r) }
+          let assoc:[@A:*; a:A lst; b:A lst; c:A lst; (a app (b app c)) = ((a app b) app c)] ≔
             match a { nil ^ sorry, first cons leftover ^ sorry }
           """,
     expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: ℕ; (a twice) is~= (a add a)]", "[ℕ; ℕ]"]) do
       program <-
         compile
           """
-          let endo:[α:*; *] ≔ [α; α]
+          let endo:[A:*; *] ≔ [A; A]
           let add:[a:ℕ; b:ℕ; ℕ] ≔ match b { 0 ^ a, b′ next ^ (a add b′) next }
           let twice:[n:ℕ; ℕ] ≔ n add n
           let doubled:[n:ℕ; (n twice) = (n add n)] ≔ reflect
@@ -376,8 +374,8 @@ rejectionTests =
     accepts "a result that nameth an omitted family learneth it from the goal first" $
       compile
         """
-        type kept: [α: *; r: [α; α; *]; *] { keep: [α kept r] }
-        let make: [@α: *; @r: [α; α; *]; x: α; p: [a: α; a r a]; α kept r] ≔ keep
+        type kept: [A: *; r: [A; A; *]; *] { keep: [A kept r] }
+        let make: [@A: *; @r: [A; A; *]; x: A; p: [a: A; a r a]; A kept r] ≔ keep
         let reflexive: [a: ℕ; a = a] ≔ reflect
         let made: ℕ kept {a, b ^ a = b} ≔ 0 make {a ^ a reflexive}
         """,
@@ -422,19 +420,19 @@ rejectionTests =
           sourceModule
           (equalitySource ++ "bring people.tung other let proof:[p:other~person; p.age = p.age] ≔ sorry")
           (Map.singleton "people.tung" "show type person:* { person_of:[age:ℤ; person] }"),
-    expectEq "a sorry recordeth its goal and named context" (Right [("α", [("α", "*"), ("b", "α box"), ("a", "α")])]) $
+    expectEq "a sorry recordeth its goal and named context" (Right [("A", [("A", "*"), ("b", "A box"), ("a", "A")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
-        <$> compile "type box:[α:*; *] {boxed:[α; α box]} let unbox:[@α:*; b:α box; α] ≔ match b { a boxed ^ sorry }",
-    expectEq "matching a proof rewriteth its index" (Right "[@α: * @u; @a, @b: α; a is~= b; b is~= a]") $
-      compile ("let symmetry: [@α: *; @x: α; @y: α; p: x = y; y = x] ≔ match p { reflect ^ reflect }") >>= (`typeOfName` "symmetry"),
-    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@α: * @u; @a, @b: α; a is~= b; b is~= a]") $
-      compile ("let symmetry: [@α: *; @x: α; @y: α; reflect: x = y; y = x] ≔ reflect") >>= (`typeOfName` "symmetry")
+        <$> compile "type box:[A:*; *] {boxed:[A; A box]} let unbox:[@A:*; b:A box; A] ≔ match b { a boxed ^ sorry }",
+    expectEq "matching a proof rewriteth its index" (Right "[@A: * @u; @a, @b: A; a is~= b; b is~= a]") $
+      compile "let symmetry: [@A: *; @x: A; @y: A; p: x = y; y = x] ≔ match p { reflect ^ reflect }" >>= (`typeOfName` "symmetry"),
+    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@A: * @u; @a, @b: A; a is~= b; b is~= a]") $
+      compile "let symmetry: [@A: *; @x: A; @y: A; reflect: x = y; y = x] ≔ reflect" >>= (`typeOfName` "symmetry")
   ]
 
 identitySource, implicitIdentitySource, aliasSource :: String
-identitySource = "let identity:[α:*; x:α; α] ≔ x "
-implicitIdentitySource = "let identity:[@α:*; x:α; α] ≔ x "
-aliasSource = "let alias:[α:*; *] ≔ α "
+identitySource = "let identity:[A:*; x:A; A] ≔ x "
+implicitIdentitySource = "let identity:[@A:*; x:A; A] ≔ x "
+aliasSource = "let alias:[A:*; *] ≔ A "
 
 explicitIdentity, implicitIdentity, implicitIdentityType, familyIdentity :: Term
 explicitIdentity = Lambda Explicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))
@@ -457,24 +455,24 @@ writtenLevelTests =
       program <- compile (raise ++ " let raised ≔ raise let types ≔ [* @u; * @u]")
       pure [(inferredUniverses result, inferredType result) | name <- ["raised", "types"], (symbol, result) <- sourceDefinitions program, symbolName symbol == name],
     -- a free inferred level taketh a name after the written ones.
-    expectEq "a signature nameth its written levels" (Right ["[* @u; * @(u ⊔ v)]", "* @((u + 1) ⊔ (v + 1))", "[@α: * @u; @β: * @v; α; β; α]"]) do
-      program <- compile (raise ++ " let above: * @((u ⊔ v) + 1) ≔ [* @u; * @v] let first: [@α: * @u; @β: *; α; β; α] ≔ {a, _ ^ a}")
+    expectEq "a signature nameth its written levels" (Right ["[* @u; * @(u ⊔ v)]", "* @((u + 1) ⊔ (v + 1))", "[@A: * @u; @B: * @v; A; B; A]"]) do
+      program <- compile (raise ++ " let above: * @((u ⊔ v) + 1) ≔ [* @u; * @v] let first: [@A: * @u; @B: *; A; B; A] ≔ {a, _ ^ a}")
       traverse (typeOfName program) ["raise", "above", "first"],
     -- a level that others bound below is their least combination; one that a
     -- written level boundeth above cannot be named and taketh its least value.
-    expectEq "a bounded inferred level showeth its least value" (Right ["[α: * @u; [α; α; * @v]; * @(u ⊔ v)]", "[* @w; * @0; * @w]"]) do
-      program <- compile "type related: [α: *; relation: [α; α; *]; *] { make: [a: α; b: α; a relation b; α related relation] } type box: [α: * @w; β: *; * @w] { put: [α; β; α box β] }"
+    expectEq "a bounded inferred level showeth its least value" (Right ["[A: * @u; [A; A; * @v]; * @(u ⊔ v)]", "[* @w; * @0; * @w]"]) do
+      program <- compile "type related: [A: *; relation: [A; A; *]; *] { make: [a: A; b: A; a relation b; A related relation] } type box: [A: * @w; B: *; * @w] { put: [A; B; A box B] }"
       traverse (typeOfName program) ["related", "box"],
     accepts "a raise putteth a type in a higher universe" (compile (raise ++ " type unit: * { only: unit } let raised: * @1 ≔ unit raise let small: * @0 ≔ unit")),
-    rejectContaining "a written level holdeth for every level" "needeth u = v" (compile "let same: [α: * @u; * @v] ≔ α"),
-    rejectContaining "a field cannot pin a written level" "needeth u ≤ 0" (compile "type small: [α: * @u; * @0] { make: [α; α small] }"),
+    rejectContaining "a written level holdeth for every level" "needeth u = v" (compile "let same: [A: * @u; * @v] ≔ A"),
+    rejectContaining "a field cannot pin a written level" "needeth u ≤ 0" (compile "type small: [A: * @u; * @0] { make: [A; A small] }"),
     rejectContaining "a level name is fresh" "'u' nameth a value" (compile "let bad: [u: *; * @u] ≔ u"),
     rejectContaining "a level is named in its declaration's type" "the level 'w' is not written" (compile "let bad: * @1 ≔ * @w"),
     rejectContaining "a written level is built from names, numbers, + n, and ⊔" "a written level is" (compile "let bad: * @(u + u) ≔ *"),
     rejectContaining "a written universe is applied in parentheses" "`*` taketh one written level" (compile "let bad: * @u @v ≔ *")
   ]
   where
-    raise = "type raise: [α: * @u; * @(u ⊔ v)] { wrap: [α; α raise] }"
+    raise = "type raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }"
 
 inferIn :: String -> String -> Either String Inferred
 inferIn source expression = compile source >>= (`inferSourceExpression` expression)

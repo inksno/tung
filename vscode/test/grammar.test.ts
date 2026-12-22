@@ -91,7 +91,7 @@ test("textmate leaveth name roles to the compiler", async () => {
     "show let join:[string₀ path:_path; string₁ path:_path; _path] ≔",
     "x ‥ xs · list~‥",
     "let count:* ≔ ℤ",
-    "let identity:[@α:*; x:α; α] ≔ x",
+    "let identity:[@A:*; x:A; A] ≔ x",
   ]) {
     const result = loaded.tokenizeLine(source, state);
     state = result.ruleStack;

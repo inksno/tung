@@ -1,4 +1,5 @@
 bring _foreign.tung
+bring class/algebra/order/hath_at_most.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_negate.tung
@@ -9,7 +10,6 @@ bring class/algebra/total/monoid_multiply.tung
 bring class/algebra/total/semiring.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
-bring class/order/hath_at_most.tung
 bring type/optional.tung
 
 ## ieee floats keep their useful operations without claiming exact semiring

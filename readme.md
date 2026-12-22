@@ -15,8 +15,9 @@ brew tap svartaz/tung https://github.com/svartaz/tung.git
 brew install svartaz/tung/tung
 ```
 
-it installeth the command at `~/.local/bin/tung`.
-set `PREFIX` or `BIN_DIR` to choose another place.
+to build from a clone instead, run `make compiler-install`. it installeth the
+command at `~/.local/bin/tung`; set `PREFIX` or `BIN_DIR` to choose another
+place.
 
 ## run
 

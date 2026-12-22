@@ -1,3 +1,8 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
+bring class/algebra/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_upper.tung
 bring class/algebra/total/field.tung
 bring class/algebra/total/group_add.tung
 bring class/algebra/total/hath_add.tung
@@ -21,11 +26,6 @@ bring class/hath_equal.tung
 bring class/hath_norm.tung
 bring class/hath_to.tung
 bring class/normed.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
-bring class/order/semilattice_lower.tung
-bring class/order/semilattice_upper.tung
 bring is.tung
 bring type/and.tung
 bring type/integer.tung
@@ -102,7 +102,7 @@ let coprime_gcd
 
 # general semiring and ring rearrangements shared by `ℤ` and `ℚ`.
 show let +_trade
-  : [@: α semiring; a, b, c, d: α; ((a + b) + (c + d)) = ((a + c) + (b + d))]
+  : [@: A semiring; a, b, c, d: A; ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ≔ >{transit,
     a +_+ b (c + d),
     (a +) leibnitz >{transit,
@@ -114,7 +114,7 @@ show let +_trade
   }
 
 show let -+_+_both
-  : [@: α ring; a, b, c, d: α; ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
+  : [@: A ring; a, b, c, d: A; ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
   ≔ >{transit,
     (a + c) -+_+ (b + d),
     (_ + (b + d)) leibnitz ((a -_over_+ c) transit ((c -) +_commute (a -))),
@@ -125,7 +125,7 @@ show let -+_+_both
 
 show -+_transit, -+_negate, -+_+_latter
 
-show let -+_·: [@: α ring; a, b, c: α; ((a · c) -+ (b · c)) = ((a -+ b) · c)]
+show let -+_·: [@: A ring; a, b, c: A; ((a · c) -+ (b · c)) = ((a -+ b) · c)]
   ≔ >{transit,
     (a · c) -+_+ (b · c),
     (_ + (b · c)) leibnitz ((a -_· c) symmetry),
@@ -134,7 +134,7 @@ show let -+_·: [@: α ring; a, b, c: α; ((a · c) -+ (b · c)) = ((a -+ b) · 
   }
 
 ## a common former factor cometh out of a difference.
-show let ·_-+: [@: α ring; a, b, c: α; ((c · a) -+ (c · b)) = (c · (a -+ b))]
+show let ·_-+: [@: A ring; a, b, c: A; ((c · a) -+ (c · b)) = (c · (a -+ b))]
   ≔ >{transit,
     (c · a) -+_+ (c · b),
     (_ + (c · b)) leibnitz ((c ·_- a) symmetry),
@@ -439,7 +439,7 @@ let lemma_exact_quotient
     }
   )
 
-let lemma_zero_not_divisor: [@ζ: *; step: ℕ; held: 0 ∣ (step next); ζ]
+let lemma_zero_not_divisor: [@Z: *; step: ℕ; held: 0 ∣ (step next); Z]
   ≔ match held {
     k divided made ^ match ({n ^ n ≍ 0} leibnitz
       (((k zero_·) symmetry) transit made)) {}
@@ -1591,7 +1591,7 @@ bizen: ℚ ring {
   let -_+: [a:] ≔ ((a -) +_commute a) transit (a +_-)
 }
 
-let lemma_nay_yea: [@ζ: *; bad: nay = yea; ζ] ≔ match bad {}
+let lemma_nay_yea: [@Z: *; bad: nay = yea; Z] ≔ match bad {}
 
 let lemma_·_reciprocate_sign
   : [n: ℤ; s: ℕ;

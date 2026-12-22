@@ -1,6 +1,6 @@
+bring class/algebra/order/hath_at_most.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
-bring class/order/hath_at_most.tung
 bring is.tung
 bring type/three.tung
 bring type/two.tung
@@ -11,19 +11,19 @@ bring type/two.tung
 ## `≍_to_=` requirement would not mend it: a parent is a dictionary field, so
 ## two requirements reaching `≍` by different paths cannot be shown to share
 ## it.
-show class order_partial: [α: *; @: α hath_≤; *] {
-  let ≤_reflect: [a: α; (a ≤ a) = yea]
+show class order_partial: [A: *; @: A hath_≤; *] {
+  let ≤_reflect: [a: A; (a ≤ a) = yea]
 
-  let ≤_antisymmetry: [a, b: α; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
+  let ≤_antisymmetry: [a, b: A; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
 
-  let ≤_transit: [a, b, c: α; >{≤, a ≤ b, b ≤ c, a, c} = yea]
+  let ≤_transit: [a, b, c: A; >{≤, a ≤ b, b ≤ c, a, c} = yea]
 
-  let ≤_=: [a, b: α; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
+  let ≤_=: [a, b: A; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
 }
 
 ## transitivity for comparisons known to hold.
 show let ≤_yea_transit
-  : [@: α order_partial; a, b, c: α; k₀: (a ≤ b) = yea; k₁: (b ≤ c) = yea;
+  : [@: A order_partial; a, b, c: A; k₀: (a ≤ b) = yea; k₁: (b ≤ c) = yea;
     (a ≤ c) = yea]
   ≔ (_ ≤ (a ≤ c)) yea_transport k₁
     ({d ^ >{≤, d, b ≤ c, a ≤ c}} yea_transport k₀ (a ≤_transit b c))

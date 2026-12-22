@@ -6,11 +6,11 @@ bring type/two.tung
 
 show task
 
-## `α effect` is an effect that produceth an α when the runner performeth it.
+## `A effect` is an effect that produceth an A when the runner performeth it.
 ## building or combining effects performeth nothing.
-show let effect_pure: [@α: *; α; α effect] ≔ 'effect_pure' foreign
+show let effect_pure: [@A: *; A; A effect] ≔ 'effect_pure' foreign
 
-show let effect_bind: [@α, @β: *; α effect; [α; β effect]; β effect]
+show let effect_bind: [@A, @B: *; A effect; [A; B effect]; B effect]
   ≔ 'effect_bind' foreign
 
 show let write: [string; 𝟙 effect] ≔ 'write' foreign
@@ -27,13 +27,13 @@ show let sleep: [ℕ; 𝟙 effect] ≔ 'sleep' foreign
 ## a task runneth its effect concurrently. waiting yieldeth none for an
 ## cancelled task, and `wait_for` yieldeth none after its timeout in
 ## milliseconds.
-show let fork: [@α: *; α effect; (α task) effect] ≔ 'fork' foreign
+show let fork: [@A: *; A effect; (A task) effect] ≔ 'fork' foreign
 
-show let wait: [@α: *; α task; (α optional) effect] ≔ 'wait' foreign
+show let wait: [@A: *; A task; (A optional) effect] ≔ 'wait' foreign
 
-show let wait_for: [@α: *; α task; ℕ; (α optional) effect] ≔ 'wait_for' foreign
+show let wait_for: [@A: *; A task; ℕ; (A optional) effect] ≔ 'wait_for' foreign
 
-show let cancel: [@α: *; α task; 𝟙 effect] ≔ 'cancel' foreign
+show let cancel: [@A: *; A task; 𝟙 effect] ≔ 'cancel' foreign
 
 show let add_float: [float; float; float] ≔ 'add_float' foreign
 

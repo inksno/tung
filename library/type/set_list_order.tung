@@ -1,7 +1,7 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
 bring class/equal_to_is.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
 bring is.tung
 bring type/list.tung
 bring type/set_list.tung
@@ -9,28 +9,28 @@ bring type/set_list_theorem.tung
 bring type/two.tung
 
 ## every member of the first list belongeth to the other.
-show let subset: [@: α order_total; α list; α list; 𝟚] ≔ {
+show let subset: [@: A order_total; A list; A list; 𝟚] ≔ {
   empty,        _ ^ yea,
   a ‥ leftover, m ^ (m contain a) if (leftover subset m) nay
 }
 
 ## a subset keepeth successful ordered search, even before sorting.
 show let subset_member
-  : [@: α order_total; a…, b…: α list; c: α; beneath: (a… subset b…) = yea;
-    member: (a… contain c) = yea; (b… contain c) = yea]
-  ≔ match a… {
+  : [@: A order_total; l₀, l₁: A list; c: A; beneath: (l₀ subset l₁) = yea;
+    member: (l₀ contain c) = yea; (l₁ contain c) = yea]
+  ≔ match l₀ {
     empty        ^ match member {},
-    a ‥ leftover ^ (c ≤ a) inspect @𝟚 @{_ ^ (b… contain c) = yea} {
+    a ‥ leftover ^ (c ≤ a) inspect @𝟚 @{_ ^ (l₁ contain c) = yea} {
       yea, below ^ (
         let head
           ≔ (((_ if (a ≤ c) (leftover contain c)) leibnitz below) symmetry)
             transit member
-        yield (b… contain) yea_transport (a ≤_= c head below)
-          ((b… contain a) yea_if_former (leftover subset b…) beneath)
+        yield (l₁ contain) yea_transport (a ≤_= c head below)
+          ((l₁ contain a) yea_if_former (leftover subset l₁) beneath)
       ),
       nay, below ^
-        leftover subset_member b… c
-          ((b… contain a) yea_if_latter (leftover subset b…) beneath)
+        leftover subset_member l₁ c
+          ((l₁ contain a) yea_if_latter (leftover subset l₁) beneath)
           ((((_ if (a ≤ c) (leftover contain c)) leibnitz below) symmetry)
             transit member)
     }
@@ -38,7 +38,7 @@ show let subset_member
 
 ## a member of a sorted tail remaineth a member after its first member.
 show let contain_tail
-  : [@: α order_total; a: α; a…: α list; c: α; sorted: ((a ‥ a…) sorted) = yea;
+  : [@: A order_total; a: A; a…: A list; c: A; sorted: ((a ‥ a…) sorted) = yea;
     member: (a… contain c) = yea; ((a ‥ a…) contain c) = yea]
   ≔ ((_ if (a ≤ c) (a… contain c)) leibnitz
     (a tight_latter c (a sorted_tight_member a… c sorted member))) transit
@@ -46,15 +46,15 @@ show let contain_tail
 
 ## pointwise membership sufficeth for being a subset of a sorted list.
 show let subset_by
-  : [@: α order_total; a…, b…: α list; sorted: (a… sorted) = yea;
-    members: [a: α; member: (a… contain a) = yea; (b… contain a) = yea];
-    (a… subset b…) = yea]
-  ≔ match a… {
+  : [@: A order_total; l₀, l₁: A list; sorted: (l₀ sorted) = yea;
+    members: [a: A; member: (l₀ contain a) = yea; (l₁ contain a) = yea];
+    (l₀ subset l₁) = yea]
+  ≔ match l₀ {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
-      (_ if (leftover subset b…) nay) leibnitz
+      (_ if (leftover subset l₁) nay) leibnitz
         (a members (a contain_first leftover)),
-      leftover subset_by b… (a sorted_tail leftover sorted) {
+      leftover subset_by l₁ (a sorted_tail leftover sorted) {
         b, member ^ b members (a contain_tail leftover b sorted member)
       }
     }
@@ -62,31 +62,30 @@ show let subset_by
 
 ## a sorted list is a subset of itself.
 show let subset_reflect
-  : [@: α order_total; a…: α list; sorted: (a… sorted) = yea;
-    (a… subset a…) = yea]
-  ≔ a… subset_by a… sorted {_, member ^ member}
+  : [@: A order_total; l: A list; sorted: (l sorted) = yea; (l subset l) = yea]
+  ≔ l subset_by l sorted {_, member ^ member}
 
 ## being a subset goeth through.
 show let subset_transit
-  : [@: α order_total; a…, b…, n: α list; first: (a… subset b…) = yea;
-    latter: (b… subset n) = yea; (a… subset n) = yea]
-  ≔ match a… {
+  : [@: A order_total; l₀, l₁, l₂: A list; first: (l₀ subset l₁) = yea;
+    latter: (l₁ subset l₂) = yea; (l₀ subset l₂) = yea]
+  ≔ match l₀ {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
-      (_ if (leftover subset n) nay) leibnitz
-        (b… subset_member n a latter
-          ((b… contain a) yea_if_former (leftover subset b…) first)),
-      leftover subset_transit b… n
-        ((b… contain a) yea_if_latter (leftover subset b…) first) latter
+      (_ if (leftover subset l₂) nay) leibnitz
+        (l₁ subset_member l₂ a latter
+          ((l₁ contain a) yea_if_former (leftover subset l₁) first)),
+      leftover subset_transit l₁ l₂
+        ((l₁ contain a) yea_if_latter (leftover subset l₁) first) latter
     }
   }
 
 ## mutual subsets give boolean set equality.
 show let subset_antisymmetry
-  : [@: α order_total; a…, b…: α list;
-    ((a… subset b…) ≤ ((b… subset a…) ≤ ((a… subset b…) if (b… subset a…) nay)))
+  : [@: A order_total; l₀, l₁: A list;
+    ((l₀ subset l₁) ≤ ((l₁ subset l₀) ≤ ((l₀ subset l₁) if (l₁ subset l₀) nay)))
       = yea]
-  ≔ match a… subset b…, b… subset a… {
+  ≔ match l₀ subset l₁, l₁ subset l₀ {
     yea, yea;
     yea, nay;
     nay, _   ^ reflect
@@ -94,14 +93,14 @@ show let subset_antisymmetry
 
 ## mutual subsets among canonical lists give equality.
 show let subset_=
-  : [@: α order_total; a…, b…: α list; former: (a… sorted) = yea;
-    latter: (b… sorted) = yea; forth: (a… subset b…) = yea;
-    back: (b… subset a…) = yea; a… = b…]
-  ≔ a… set_list_theorem~extend b… former latter {
-    a ^ (a… contain a) inspect @𝟚 @(_ = (b… contain a)) {
-      yea, member ^ (a… subset_member b… a forth member) symmetry,
-      nay, absent ^ (b… contain a) inspect @𝟚 @(nay =) {
-        yea, member ^ match (absent symmetry) transit (b… subset_member a… a
+  : [@: A order_total; l₀, l₁: A list; former: (l₀ sorted) = yea;
+    latter: (l₁ sorted) = yea; forth: (l₀ subset l₁) = yea;
+    back: (l₁ subset l₀) = yea; l₀ = l₁]
+  ≔ l₀ set_list_theorem~extend l₁ former latter {
+    a ^ (l₀ contain a) inspect @𝟚 @(_ = (l₁ contain a)) {
+      yea, member ^ (l₀ subset_member l₁ a forth member) symmetry,
+      nay, absent ^ (l₁ contain a) inspect @𝟚 @(nay =) {
+        yea, member ^ match (absent symmetry) transit (l₁ subset_member l₀ a
           back member) {},
         nay, _ ^ reflect
       }

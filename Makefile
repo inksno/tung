@@ -108,7 +108,7 @@ compiler-install: compiler-build
 
 runner-check:
 	@printf 'checking installed tung runner\n'
-	@printf '%s\n' 'let identity: [@α: *; value: α; α] ≔ value' | (cd "$${TMPDIR:-/tmp}" && "$(BIN_DIR)/tung$(EXE)" --check-stdin) | grep -qx 'type ok'
+	@printf '%s\n' 'let identity: [@A: *; value: A; A] ≔ value' | (cd "$${TMPDIR:-/tmp}" && "$(BIN_DIR)/tung$(EXE)" --check-stdin) | grep -qx 'type ok'
 	@printf '%s\n' ' let value ≔ 1 ' | (cd "$${TMPDIR:-/tmp}" && "$(BIN_DIR)/tung$(EXE)" --tidy-stdin) | grep -qx 'let value ≔ 1'
 	@if ! printf '%s' ":$$PATH:" | grep -Fq ':$(BIN_DIR):'; then \
 		printf 'add %s to path to run: tung filename.tung\n' "$(BIN_DIR)"; \

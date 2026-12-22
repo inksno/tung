@@ -1,0 +1,30 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/functor.tung
+bring class/algebra/partial/category/isomorphism.tung
+bring class/algebra/partial/category/natural.tung
+bring class/algebra/partial/semigroupoid.tung
+bring is.tung
+
+## equivalence of categories.
+show type equivalent: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
+  make: [unit: [@a: A; a ≅ ((a F.object) G.object)];
+    counit: [@b: B; ((b G.object) F.object) ≅ b];
+    unit_⇛: [@a₀, @a₁: A; f: a₀ ➝ a₁;
+      (f semigroupoid~▽ ((unit @a₁) forth)) =
+        (((unit @a₀) forth) semigroupoid~▽ ((f F.map) G.map))];
+    counit_⇛: [@b₀, @b₁: B; f: b₀ ➝ b₁;
+      (((f G.map) F.map) semigroupoid~▽ ((counit @b₁) forth)) =
+        (((counit @b₀) forth) semigroupoid~▽ f)]; F equivalent G]
+}
+
+## an equivalence turned around: the counit's isomorphisms turned around are
+## the unit, and the unit's the counit, natural by `back_⇛`.
+show let invert
+  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; e: F equivalent G;
+    G equivalent F]
+  ≔ match e {
+    unit make counit unit_⇛ counit_⇛ ^ {@b ^ (counit @b) ≅_symmetry} make {
+      @a ^ (unit @a) ≅_symmetry
+    } (back_⇛ @_ @_ @(G functor~▷ F) @functor~identity counit counit_⇛).natural
+      (back_⇛ @_ @_ @functor~identity @(F functor~▷ G) unit unit_⇛).natural
+  }

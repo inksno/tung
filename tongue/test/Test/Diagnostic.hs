@@ -45,7 +45,7 @@ diagnosticCases =
         ("last expression span excludeth trailing whitespace", "let 😀 ≔ 1 let value:string ≔ 😀   \n", TypeDiagnostic, SourceSpan 30 32),
         ("last expression span excludeth trailing comments", "let 😀 ≔ 1 let value:string ≔ 😀 /* tail */", TypeDiagnostic, SourceSpan 30 32),
         ("nested ascription retaineth its inner location", "let bad:ℕ ≔ (let n ≔ 'wrong' yield (n:ℕ))", TypeDiagnostic, SourceSpan 36 37),
-        ("a law failure retaineth its expression location", equalitySource ++ "class bad:[α:*; *] { let rule:[x:α; x = *] }", TypeDiagnostic, SourceSpan (length equalitySource + 40) (length equalitySource + 41))
+        ("a law failure retaineth its expression location", equalitySource ++ "class bad:[A:*; *] { let rule:[x:A; x = *] }", TypeDiagnostic, SourceSpan (length equalitySource + 40) (length equalitySource + 41))
       ]
   ]
   where
@@ -105,7 +105,7 @@ universeFailure =
   expectEq
     "an inconsistent universe nameth its written universe"
     (Just "type error: in let 'bad': inconsistent universe constraints: a universe would contain itself through these universes:\n  2:20: `*`")
-    (diagnosticMessage <$> diagnose "\nlet bad ≔ (let U ≔ * yield U {α: U ^ α})" Map.empty)
+    (diagnosticMessage <$> diagnose "\nlet bad ≔ (let U ≔ * yield U {A: U ^ A})" Map.empty)
 
 unlocatedCases :: [Test]
 unlocatedCases =
@@ -127,7 +127,7 @@ encodedCases =
           Diagnostic TypeDiagnostic (Just "dep\t\"😀.tung") (SourceSpan 4 9) "type error: \"bad\"\n\t\NUL\31\&😀",
           object ["kind" .= ("type" :: String), "path" .= ("dep\t\"😀.tung" :: String), "start" .= (4 :: Int), "end" .= (9 :: Int), "message" .= ("type error: \"bad\"\n\t\NUL\31\&😀" :: String)]
         ),
-        ( "json parse diagnostic omitth an absent path",
+        ( "json parse diagnostic omitteth an absent path",
           Diagnostic ParseDiagnostic Nothing (SourceSpan 0 0) "parse error: unexpected end",
           object ["kind" .= ("parse" :: String), "start" .= (0 :: Int), "end" .= (0 :: Int), "message" .= ("parse error: unexpected end" :: String)]
         ),

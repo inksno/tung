@@ -233,7 +233,7 @@ compileBundle :: Bool -> SourceBundle -> IO (SourceProgram, Maybe Inferred)
 compileBundle runnable SourceBundle {bundleSource, bundleImports} =
   case compileSnapshot Map.empty (SourceModule "benchmark.tung") (sourceSnapshot bundleSource) (Map.map sourceSnapshot bundleImports) of
     Left failure -> die ("benchmark compilation failed: " ++ failureText failure)
-    Right compiled@(program, _) -> case if runnable then () <$ requireMain program else Right () of
+    Right compiled@(program, _) -> case if runnable then void (requireMain program) else Right () of
       Left message -> die message
       Right () -> pure compiled
 

@@ -90,10 +90,10 @@ three syntax facts cause frequent mistakes:
 - declarations are `let name ≔ body` or `let name:annotation ≔ body`.
   arguments are annotation slots: `let f: [a, b:] ≔ ...`, not `let a f b`.
   `;` separateth slots and `,` joineth names that share one type, so
-  `[a: α, b: β]` is an error; write `[a: α; b: β]`.
-- a named slot bindeth its name, so the body after `[l: α list; r]` hath type
+  `[a: A, b: B]` is an error; write `[a: A; b: B]`.
+- a named slot bindeth its name, so the body after `[l: A list; r]` hath type
   `r`: write `match l { … }`, not a case function `{ … }`, which needeth a
-  bare slot such as `[α list; r]`.
+  bare slot such as `[A list; r]`.
 
 ## change and test boundaries
 
@@ -126,9 +126,11 @@ need a built compiler: `TUNG_EXECUTABLE=$(cd tongue && cabal list-bin exe:tung)
 npm test --workspace=tung-vscode`.
 
 tests are part of the specification. keep successful and adversarial cases at
-the stage that owneth each rule. use exact results when deterministic. keep
-tests concise: share helpers, use haskell multiline strings for sources with
-several lines, and delete cases that only restate another case.
+the stage that owneth each rule. use exact results when deterministic, and
+let each rejection case name the message it expecteth, so that it cannot
+pass on an unrelated error. keep tests concise: share helpers, use haskell
+multiline strings for sources with several lines, and delete cases that only
+restate another case.
 
 ## formatting
 

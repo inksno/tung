@@ -412,7 +412,7 @@ renderClosed SourceProgram {..} = renderTermIn (globals programEnvironment) (dis
 -- a definition's type as source writeth it. hover and `--name` show it. a
 -- written level showeth by its name, as `* @u`. an inferred level that may
 -- stay free taketh a fresh name in order of first occurrence, as
--- `[@α: * @u; α; α]`, so the signature written back keepeth each level its
+-- `[@A: * @u; A; A]`, so the signature written back keepeth each level its
 -- source `*` left polymorphic. any other inferred level showeth as its least
 -- value over the named ones, as `* @(u ⊔ v)`, or as a number when none is
 -- named, and a universe with no least level as `*`, which is what source

@@ -31,6 +31,7 @@ module Tung.Run
     Runtime,
     Web.Request (..),
     Web.Response (..),
+    Web.parseHead,
     ioHost,
     runMain,
     requireMain,
@@ -51,7 +52,7 @@ import Data.Bifunctor (first)
 import Data.IORef (atomicModifyIORef', newIORef, readIORef)
 import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust)
+import Data.Maybe (isJust, isNothing)
 import Data.Text qualified as Text
 import Data.Text.IO qualified as TextIO
 import Data.Time.Clock.POSIX (getPOSIXTime)
@@ -149,11 +150,11 @@ ioHost arguments = do
           result <- newEmptyMVar
           thread <- forkIO (try action >>= void . tryPutMVar result . either (Left . displayException @SomeException) id)
           atomicModifyIORef' tasks \(next, table) -> ((next + 1, Map.insert next (result, thread) table), next),
-        hostWait = \handle -> task handle >>= maybe (pure (Left "unknown task")) (readMVar . fst),
+        hostWait = task >=> maybe (pure (Left "unknown task")) (readMVar . fst),
         hostWaitFor = \handle milliseconds ->
           task handle >>= maybe (pure (Just (Left "unknown task"))) (timeout (microseconds milliseconds) . readMVar . fst),
-        hostCancel = \handle ->
-          task handle >>= mapM_ \(result, thread) -> do
+        hostCancel =
+          task >=> mapM_ \(result, thread) -> do
             killThread thread
             void (tryPutMVar result (Left "task cancelled")),
         hostSleep = threadDelay . microseconds,
@@ -312,7 +313,7 @@ execute host = \case
   _ -> throwE (Failure "runtime value is not an effect")
 
 -- each case followeth the catalogue type of its key. a fallible effect returneth
--- an option or `string ∨ α`, as in the ordinary runner.
+-- an option or `string ∨ A`, as in the ordinary runner.
 perform :: (Monad m) => HostIO m -> String -> [Runtime] -> Execution m Runtime
 perform host key arguments = case (key, arguments) of
   ("write", [text -> Just value]) -> lift (hostWrite host value) >>= runtime >> pure only
@@ -440,7 +441,7 @@ runtimeMachine :: Globals -> Machine
 runtimeMachine globals = machine
   where
     machine = Machine (Lazy.mapWithKey global globals) (N.closed globals)
-    shared value = const value
+    shared = const
     global name Definition {definitionBody} = case definitionBody of
       Transparent term -> shared (evaluate machine [] term)
       EliminationTarget _ term -> shared (evaluate machine [] term)
@@ -474,7 +475,7 @@ runtimeMachine globals = machine
     -- both evaluators execute the same checked constructor rule. runtime
     -- constructors have already discarded their original uniform parameters.
     -- a formal form, which no runtime constructor is, the kernel eliminateth.
-    eliminator name family = \levels -> do
+    eliminator name family levels = do
       (info, prefixSize, total) <- eliminatorCounts globals family
       let indexCount = total - prefixSize - 1
           induct arguments = do
@@ -620,7 +621,7 @@ fromKernel machine value =
     normaliser = machineKernel machine
     across closure argument = N.instantiateWith normaliser closure (toKernel machine argument) >>= fromKernel machine
     runnable name = \case
-      DataConstructor {} -> not (isJust (pathEnds (N.normalGlobals normaliser) name))
+      DataConstructor {} -> isNothing (pathEnds (N.normalGlobals normaliser) name)
       Fixpoint {} -> True
       Host key _ -> key == "sorry" || isJust (findForeignBinding key)
       Assumption -> True

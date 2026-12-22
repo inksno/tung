@@ -245,7 +245,12 @@ kernelChecking globals =
       -- codomain keepeth its definitions folded, as in elaboration.
       quoteCheck = \depth -> lift . N.quoteFoldedWith (N.closed globals) depth,
       instantiateCheck = \closure -> lift . N.instantiate globals closure,
-      forceCheck = pure,
+      -- kernel values are forced at their head but for a pi type's domain,
+      -- which stayeth folded and so reacheth a rule as a field's type.
+      forceCheck = \case
+        value@N.VGlued {} -> lift (N.forceWith (N.closed globals) value)
+        value@N.VGluedField {} -> lift (N.forceWith (N.closed globals) value)
+        value -> pure value,
       convertCheck = convert globals,
       constrainCheck = oblige,
       inferMetaCheck = \_ _ _ -> failure "unresolved term inference hole in core",

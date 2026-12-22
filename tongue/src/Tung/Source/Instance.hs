@@ -14,7 +14,7 @@ where
 
 import Control.Monad (filterM, foldM, forM_, when)
 import Data.Functor ((<&>))
-import Data.List (sortOn)
+import Data.List (partition, sortOn)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, isJust, isNothing, maybeToList)
 import Data.Ord (Down (..))
@@ -95,23 +95,29 @@ classFamily names ty =
 solveInstances :: K.Environment -> Names -> Elaboration ()
 solveInstances environment names = E.repeatProgress do
   (ready, waiting) <- takeReadyGoals names
-  mapM_ (search AllInstances) ready
-  still <- filterM (\goal -> E.speculate (search LocalRequirements goal) >>= maybe (pure True) (\(_, commit) -> False <$ commit)) waiting
+  mapM_ (searchGoal environment names AllInstances) ready
+  still <- solveLocally environment names waiting
   progressed <- if null ready && length still == length waiting then E.approximate else pure True
-  if progressed then True <$ mapM_ E.addInstanceGoal still else fallback still
-  where
-    search = searchGoal environment names
-    -- a goal still stuck on an unknown input trieth its class's fallback
-    -- bizens; the first that fiteth fixeth the input.
-    fallback = \case
-      [] -> pure False
-      goal : rest ->
-        E.speculate (searchFallback environment names goal) >>= \case
-          Just (_, commit) -> commit >> mapM_ E.addInstanceGoal rest >> pure True
-          Nothing -> do
-            more <- fallback rest
-            E.addInstanceGoal goal
-            pure more
+  if progressed then True <$ mapM_ E.addInstanceGoal still else solveFallback environment names still
+
+-- the goals that no local requirement fixeth.
+solveLocally :: K.Environment -> Names -> [E.InstanceGoal] -> Elaboration [E.InstanceGoal]
+solveLocally environment names = filterM \goal ->
+  E.speculate (searchGoal environment names LocalRequirements goal) >>= maybe (pure True) (\(_, commit) -> False <$ commit)
+
+-- a goal still stuck on an unknown input trieth its class's fallback bizens;
+-- the first that fitteth fixeth the input, and the goals after it wait for
+-- what that teacheth.
+solveFallback :: K.Environment -> Names -> [E.InstanceGoal] -> Elaboration Bool
+solveFallback environment names = \case
+  [] -> pure False
+  goal : rest ->
+    E.speculate (searchFallback environment names goal) >>= \case
+      Just (_, commit) -> commit >> mapM_ E.addInstanceGoal rest >> pure True
+      Nothing -> do
+        more <- solveFallback environment names rest
+        E.addInstanceGoal goal
+        pure more
 
 -- goals whose class argument is known are solved now, as lean solveth an
 -- application's instances when the application is elaborated: an equation
@@ -125,17 +131,35 @@ solveDeterminedInstances environment names = E.repeatProgress do
   mapM_ (searchGoal environment names AllInstances) ready
   pure (not (null ready))
 
--- a declaration's annotation is closed, so its dictionaries are chosen before
--- its body is checked. known goals are solved, and a stuck equation of the
--- annotation is split by first-order approximation, first against a rigid
--- application and then between two applied holes, as nested class calls
--- such as `(l sift p) sift p` need. the unique-instance fallback still
--- waiteth for the whole declaration.
-settleAnnotation :: K.Environment -> Names -> Elaboration ()
-settleAnnotation environment names = E.repeatProgress do
-  solveDeterminedInstances environment names
-  rigid <- E.approximate
-  if rigid then pure True else E.approximateFlexible
+-- a declaration's annotation is closed, as lean's declaration header is, so
+-- its dictionaries are chosen before its body is checked. known goals are
+-- solved, and a stuck equation is split by first-order approximation, first
+-- against a rigid application and then between two applied holes, as nested
+-- class calls such as `(l sift p) sift p` need. last, the goals the
+-- annotation made try local requirements and then fallback bizens, so
+-- `f mono` for a function `f` nameth the category on functions while the
+-- body is checked; goals that waited before the annotation wait on for the
+-- enclosing declaration.
+settleAnnotation :: K.Environment -> Names -> Elaboration a -> Elaboration a
+settleAnnotation environment names annotation = do
+  outer <- E.takeInstanceGoals
+  mapM_ E.addInstanceGoal outer
+  result <- annotation
+  let earlier goal = isJust (E.metaSpine (E.goalHole goal)) && fmap fst (E.metaSpine (E.goalHole goal)) `elem` map (fmap fst . E.metaSpine . E.goalHole) outer
+  E.repeatProgress do
+    solveDeterminedInstances environment names
+    rigid <- E.approximate
+    split <- if rigid then pure True else E.approximateFlexible
+    if split
+      then pure True
+      else do
+        (others, own) <- partition earlier <$> E.takeInstanceGoals
+        mapM_ E.addInstanceGoal others
+        still <- solveLocally environment names own
+        if length still < length own
+          then True <$ mapM_ E.addInstanceGoal still
+          else solveFallback environment names still
+  pure result
 
 -- the same ordered partition serveth body and annotation phases.
 takeReadyGoals :: Names -> Elaboration ([E.InstanceGoal], [E.InstanceGoal])
@@ -329,7 +353,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
         determined names (K.contextDepth context) domain >>= \case
           True -> searchInstance environment names mode path context domain >>= fill context holeValue
           -- a requirement whose inputs are still unknown is fixed by the one
-          -- local requirement that fitteth, as `module`'s parent `μ group_+`
+          -- local requirement that fitteth, as `module`'s parent `M group_+`
           -- findeth its ring. otherwise only the outermost goal's requirements
           -- may wait for later unification: a nested search would commit to
           -- a path it can never check, so that candidate faileth.

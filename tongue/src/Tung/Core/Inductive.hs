@@ -106,7 +106,7 @@ inferInductives environment raw@(first : _) = do
         LParam index | index >= written -> LMeta index
         atom -> atom
       reopened = [declaration {inductiveType = mapLevels reopen inductiveType, inductiveConstructors = map (fmap (mapLevels reopen)) inductiveConstructors} | declaration@InductiveDeclaration {..} <- opening]
-      own = [constraint | constraint <- openedAssumptions ++ bounds, all (\case LParam index -> index < opened; _ -> True) (concatMap (Set.toList . levelAtoms) (constraintLevels constraint))]
+      own = [constraint | constraint <- openedAssumptions ++ bounds, all (all (\case LParam index -> index < opened; _ -> True) . levelAtoms) (constraintLevels constraint)]
       kept InductiveDeclaration {..} =
         ( case termTelescope inductiveType of
             (binders, Sort _) -> map snd binders
@@ -197,7 +197,7 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
     [] -> pure ()
   let staged = foldl (\environment family -> Map.insert (inductiveName (familyDeclaration family)) (familyDefinition families family [] []) environment) globals headers
       peers = Map.fromList [(inductiveName (familyDeclaration family), family) | family <- headers]
-  if allowNested && any (potentialNested families . snd) (concatMap inductiveConstructors declarations)
+  if allowNested && any (any (potentialNested families . snd) . inductiveConstructors) declarations
     then do
       (translated, targets) <- specialiseNested staged peers headers
       if null targets
@@ -205,7 +205,7 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
         else do
           -- a nested container's private family hath no path constructors,
           -- so a higher inductive type is not nested.
-          when (any (isPathResult . snd . termTelescope . snd) (concatMap inductiveConstructors translated)) (K.failure "a path constructor's type cannot recur through a container")
+          when (any (any (isPathResult . snd . termTelescope . snd) . inductiveConstructors) translated) (K.failure "a path constructor's type cannot recur through a container")
           buildWithNested False environment (translated ++ map nestedDeclaration targets) >>= restoreNested globals headers targets
     else finishInductives globals headers staged peers
 
@@ -636,7 +636,7 @@ generateRecursor families constructors target@Family {familyDeclaration = Induct
         go depth mapping ((plicity, domain) : rest) = do
           moved <- renameTerm mapping depth domain
           Pi plicity moved <$> go (depth + 1) (mapping ++ [depth]) rest
-    motiveType family depth mapping = overIndices family (\_ _ -> Sort . snd <$> motiveOf (inductiveName (familyDeclaration family))) depth mapping
+    motiveType family = overIndices family (\_ _ -> Sort . snd <$> motiveOf (inductiveName (familyDeclaration family)))
     methodType depth Constructor {..} = fields depth parameterLevels [] constructorFields
       where
         -- `hypotheses` giveth the binder level of each recursive field's
@@ -737,27 +737,28 @@ generateRule :: [Family] -> [Constructor] -> Constructor -> Either String Term
 generateRule [] _ _ = Left "missing inductive group"
 generateRule families@(firstFamily : _) constructors Constructor {..} = do
   methodIndex <- maybe (Left "missing inductive method") pure (elemIndex constructorName (map constructorNameOf constructors))
-  arguments <- fmap concat $ forM (zip [0 ..] constructorFields) \(position, (plicity, domain, recursive)) -> do
-    let field = localAt depth (prefixCount + position)
-        mapping = parameterLevels ++ [prefixCount .. prefixCount + position - 1]
-    case recursive of
-      Nothing -> pure [(plicity, field)]
-      -- a path field's hypothesis is the recursor at each point of it.
-      Just _ | ([], Path {}) <- termTelescope domain -> do
-        moved <- renameTerm mapping depth domain
-        hypothesis <- lifted depth field moved
-        pure [(plicity, field), (Explicit, hypothesis)]
-      Just target -> do
-        family <- maybe (Left "missing recursive target") pure (Map.lookup target peers)
-        moved <- renameTerm mapping depth domain
-        let (inputs, result) = termTelescope moved
-            inputCount = length inputs
-            current = depth + inputCount
-            child = applyArguments (localAt current (prefixCount + position)) [(visibility, Local (inputCount - index - 1)) | (index, (visibility, _)) <- zip [0 ..] inputs]
-            indices = drop parameterCount (snd (termSpine result))
-            call = applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (recursorPrefix parameterCount prefixCount current ++ indices ++ [(Explicit, child)])
-            hypothesis = foldr (uncurry Lambda) call inputs
-        pure [(plicity, field), (Explicit, hypothesis)]
+  arguments <-
+    concat <$> forM (zip [0 ..] constructorFields) \(position, (plicity, domain, recursive)) -> do
+      let field = localAt depth (prefixCount + position)
+          mapping = parameterLevels ++ [prefixCount .. prefixCount + position - 1]
+      case recursive of
+        Nothing -> pure [(plicity, field)]
+        -- a path field's hypothesis is the recursor at each point of it.
+        Just _ | ([], Path {}) <- termTelescope domain -> do
+          moved <- renameTerm mapping depth domain
+          hypothesis <- lifted depth field moved
+          pure [(plicity, field), (Explicit, hypothesis)]
+        Just target -> do
+          family <- maybe (Left "missing recursive target") pure (Map.lookup target peers)
+          moved <- renameTerm mapping depth domain
+          let (inputs, result) = termTelescope moved
+              inputCount = length inputs
+              current = depth + inputCount
+              child = applyArguments (localAt current (prefixCount + position)) [(visibility, Local (inputCount - index - 1)) | (index, (visibility, _)) <- zip [0 ..] inputs]
+              indices = drop parameterCount (snd (termSpine result))
+              call = applyArguments (Global (inductiveEliminator (familyDeclaration family)) recursorLevels) (recursorPrefix parameterCount prefixCount current ++ indices ++ [(Explicit, child)])
+              hypothesis = foldr (uncurry Lambda) call inputs
+          pure [(plicity, field), (Explicit, hypothesis)]
   pure (applyArguments (localAt depth (parameterCount + length families + methodIndex)) arguments)
   where
     lifted = liftPath \current term ty -> do

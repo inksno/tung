@@ -8,19 +8,19 @@ bring class/algebra/total/semigroup_add.tung
 bring is.tung
 bring type/two.tung
 
-show class semiring: [α: *; @: α monoid_+; @: α monoid_·; *] {
-  let +_commute: [a, b: α; (a + b) = (b + a)]
+show class semiring: [carrier: *; @: carrier monoid_+; @: carrier monoid_·; *] {
+  let +_commute: [a, b: carrier; (a + b) = (b + a)]
 
-  let ·_+: [a, b, c: α; (a · (b + c)) = ((a · b) + (a · c))]
+  let ·_+: [a, b, c: carrier; (a · (b + c)) = ((a · b) + (a · c))]
 
-  let +_·: [a, b, c: α; ((a + b) · c) = ((a · c) + (b · c))]
+  let +_·: [a, b, c: carrier; ((a + b) · c) = ((a · c) + (b · c))]
 
-  let zero_·: [a: α; (zero · a) = zero]
+  let zero_·: [a: carrier; (zero · a) = zero]
 
-  let ·_zero: [a: α; (a · zero) = zero]
+  let ·_zero: [a: carrier; (a · zero) = zero]
 }
 
-bizen: [@: β semiring; @α: *; [α; β] semiring] {
+bizen: [@: B semiring; @carrier: *; [carrier; B] semiring] {
   let +: [f, g, a:] ≔ (a f) + (a g)
 
   let zero: [_:] ≔ zero

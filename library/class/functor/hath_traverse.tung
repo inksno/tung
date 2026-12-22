@@ -3,11 +3,11 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/catamorphism.tung
 
-show class hath_traverse: [φ: [*; *]; @: φ functor; @: φ catamorphism; *] {
-  let traverse: [@μ: [*; *]; @: μ applicative; @α, @β: *; α φ; [α; β μ];
-    (β φ) μ]
+show class hath_traverse: [F: [*; *]; @: F functor; @: F catamorphism; *] {
+  let traverse: [@M: [*; *]; @: M applicative; @A, @B: *; A F; [A; B M];
+    (B F) M]
 }
 
 show let sequence
-  : [@: φ hath_traverse; @: μ applicative; @α: *; amf: (α μ) φ; (α φ) μ]
+  : [@: F hath_traverse; @: M applicative; @A: *; amf: (A M) F; (A F) M]
   ≔ amf traverse identity

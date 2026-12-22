@@ -5,21 +5,21 @@ type 𝟚: * {
   nay: 𝟚
 }
 
-type optional: [α: *; *] {
-  none: α optional,
-  some: [α; α optional]
+type optional: [A: *; *] {
+  none: A optional,
+  some: [A; A optional]
 }
 
 ## a class nameth the members that each bizen supplieth.
-class hath_≍: [α: *; *] {
-  let ≍: [α; α; 𝟚]
+class hath_≍: [A: *; *] {
+  let ≍: [A; A; 𝟚]
 
-  let ≍_reflect: [a: α; (a ≍ a) = yea]
+  let ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
 ## an anonymous requirement `@:` is found by instance search. it bindeth
-## the inputs it nameth that nothing else bindeth, here `α`.
-let ≭: [@: α hath_≍; a, b: α; 𝟚] ≔ match a ≍ b {
+## the inputs it nameth that nothing else bindeth, here `A`.
+let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ match a ≍ b {
   yea ^ nay,
   nay ^ yea
 }
@@ -40,7 +40,7 @@ bizen: 𝟚 hath_≍ {
 }
 
 ## a bizen may require other bizens.
-bizen: [@: α hath_≍; (α optional) hath_≍] {
+bizen: [@: A hath_≍; (A optional) hath_≍] {
   let ≍ ≔ {
     none,   none   ^ yea,
     a some, b some ^ a ≍ b,
@@ -53,13 +53,13 @@ bizen: [@: α hath_≍; (α optional) hath_≍] {
   }
 }
 
-class functor: [φ: [*; *]; *] {
-  let map: [@α, @β: *; α φ; [α; β]; β φ]
+class functor: [F: [*; *]; *] {
+  let map: [@A, @B: *; A F; [A; B]; B F]
 }
 
 ## a parent requirement maketh every applicative a functor.
-class applicative: [φ: [*; *]; @: φ functor; *] {
-  let pure: [@α: *; α; α φ]
+class applicative: [F: [*; *]; @: F functor; *] {
+  let pure: [@A: *; A; A F]
 }
 
 bizen: optional functor {
@@ -74,4 +74,4 @@ bizen: optional applicative {
 }
 
 ## the functor cometh from the applicative requirement.
-let lift: [@: φ applicative; @α, @β: *; a: α; f: [α; β]; β φ] ≔ (a pure) map f
+let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ≔ (a pure) map f

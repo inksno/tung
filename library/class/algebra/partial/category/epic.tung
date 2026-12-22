@@ -1,0 +1,46 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/semigroupoid.tung
+bring is.tung
+
+## epimorphism.
+show class epic: [@: object category; @a, @b: object; f: a ➝ b; *] {
+  let cancel: [@c: object; g₀, g₁: b ➝ c; agree: (f ▽ g₀) = (f ▽ g₁); g₀ = g₁]
+}
+
+## `identity` is epic.
+bizen: [@: object category; @a: object;
+  (category~identity @object @_ @a) epic] {
+    let cancel: [g₀, g₁, agree:] ≔ >{transit,
+      (g₀ identity_▽) symmetry,
+      agree,
+      g₁ identity_▽
+    }
+  }
+
+## epimorphisms compose to an epimorphism.
+bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c; @: f epic;
+  @: g epic; (f ▽ g) epic] {
+    let cancel: [h₀, h₁, agree:]
+      ≔ h₀ cancel h₁
+        ((g ▽ h₀) cancel (g ▽ h₁) >{transit,
+          (f ▽_▽ g h₀) symmetry,
+          agree,
+          f ▽_▽ g h₁
+        })
+  }
+
+## a morphism with a section is epic.
+show let split
+  : [@: object category; @a, @b: object; f: a ➝ b; g: b ➝ a;
+    p: (g ▽ f) = (category~identity @object @_ @b); f epic]
+  ≔ {
+    @_, h₀, h₁, agree ^ >{transit,
+      (h₀ identity_▽) symmetry,
+      (_ ▽ h₀) leibnitz (p symmetry),
+      g ▽_▽ f h₀,
+      (g ▽ _) leibnitz agree,
+      (g ▽_▽ f h₁) symmetry,
+      (_ ▽ h₁) leibnitz p,
+      h₁ identity_▽
+    }
+  } epic_make

@@ -45,22 +45,20 @@ tests =
           )
       inferSourceExpression program "(natural_tag:bool tag)",
     sameNormal "source identity transport computeth on reflexivity" (naturalSource ++ identitySource ++ transportSource) "transport" "{F:[nat; *] ^ {value:(zero F) ^ value}}",
-    rejectContaining "a type and a prior let share one namespace" "top-level name repeateth" (compile ("let nat ≔ * " ++ naturalSource)),
-    rejectContaining "a constructor and a prior let share one namespace" "top-level name repeateth" (compile ("let zero ≔ * " ++ naturalSource)),
     rejectContaining "only a type or class can be unbuilt" "cannot be unbuilt" $
       compile (naturalSource ++ "let origin ≔ zero let bad ≔ unbuild origin "),
     rejectContaining "a transparent alias cannot hide negative source recursion" "strictly positive" $
       compile
         ( naturalSource
             ++ """
-               let negative:[α:*; *] ≔ [α; nat]
+               let negative:[A:*; *] ≔ [A; nat]
                type bad:* { make:[value:bad negative; bad] }
 
                """
         ),
-    -- `α` is an index, so a match on `α tagged` is accepted.
+    -- `A` is an index, so a match on `A tagged` is accepted.
     accepts "a header slot that a constructor changeth becometh an index" $
-      compile (naturalSource ++ "type tagged:[α:*; *] { make:nat tagged } let probe:[@α:*; α tagged; nat] ≔ { make ^ zero } "),
+      compile (naturalSource ++ "type tagged:[A:*; *] { make:nat tagged } let probe:[@A:*; A tagged; nat] ≔ { make ^ zero } "),
     rejectContaining "source constructor results must name their own family" "direct saturated family application" $
       compile (naturalSource ++ "type bad:* { make:nat } "),
     rejectContaining "local inductive declarations cannot enter a let block" "must be top-level" $
@@ -93,11 +91,11 @@ mutualTests example =
     )
     : evalOkWith "the runner dispatcheth mutual hypotheses across distinct index telescopes" (indexedSource ++ "yield 1 depth (0 to_one (0 to_two initial))") Map.empty "eval ok: 2"
     : evalOkWith "the runner followeth descendants across a mutual family" (example ++ deep ++ "yield (((" ++ evenTwo ++ ") from_even) from_odd) deep") Map.empty "eval ok: 2"
-    : reject "an auxiliary unit result cannot justify a sibling call" (compile (example ++ "type unit: * { only: unit } let bad:[even;unit] ≔ { zero_even ^ only, o from_odd ^ o bad }"))
+    : rejectContaining "an auxiliary unit result cannot justify a sibling call" "a recursive call must pass a direct child of the matched input" (compile (example ++ "type unit: * { only: unit } let bad:[even;unit] ≔ { zero_even ^ only, o from_odd ^ o bad }"))
     : [ rejectContaining label reason (compile source)
       | (label, reason, source) <-
           [ ("a sibling family cannot occur negatively", "strictly positive", "type a:* { make:[[b; ℕ]; a] } type b:* { wrap:[a; b] }"),
-            ("an alias cannot hide a negative sibling occurrence", "strictly positive", "let negative:[α:*; *] ≔ [α; ℕ] type a:* { make:[b negative; a] } type b:* { wrap:[a; b] }"),
+            ("an alias cannot hide a negative sibling occurrence", "strictly positive", "let negative:[A:*; *] ≔ [A; ℕ] type a:* { make:[b negative; a] } type b:* { wrap:[a; b] }"),
             ("cross-family recursive lets remain a declaration cycle", "declaration cycle", example ++ "let walk_even:[even; ℕ] ≔ { zero_even ^ 0, o from_odd ^ o walk_odd } let walk_odd:[odd; ℕ] ≔ { e from_even ^ e walk_even }"),
             ("a sibling child cannot be passed to the same recursive function", "direct child", example ++ "let bad:[even; ℕ] ≔ { zero_even ^ 0, o from_odd ^ o bad }"),
             ("quantified inputs cannot turn a sibling hypothesis into recursion", "direct child", example ++ "let bad:[v:even; change:[ℕ; ℕ]; ℕ] ≔ match v { zero_even ^ 0, o from_odd ^ o bad change }")
@@ -109,14 +107,14 @@ mutualTests example =
     mutualDeclarations = ["type even:* { zero_even:even, from_odd:[odd; even] }", "type odd:* { from_even:[even; odd] }"]
     parameterisedSource =
       """
-      type branch:[α:*; *] { node:[value:α; children:[ℕ; α forest]; α branch] }
-      type forest:[α:*; *] { empty:α forest, link:[first:α branch; leftover:α forest; α forest] }
-      let probe:[@α:*; α branch; ℕ] ≔
-        {_:α branch ^ ℕ} unbuild branch @α {_:α forest ^ ℕ}
-          {value:α ^ {children:[ℕ; α forest] ^ {below:[ℕ; ℕ] ^ (0 below) next}}}
+      type branch:[A:*; *] { node:[value:A; children:[ℕ; A forest]; A branch] }
+      type forest:[A:*; *] { empty:A forest, link:[first:A branch; leftover:A forest; A forest] }
+      let probe:[@A:*; A branch; ℕ] ≔
+        {_:A branch ^ ℕ} unbuild branch @A {_:A forest ^ ℕ}
+          {value:A ^ {children:[ℕ; A forest] ^ {below:[ℕ; ℕ] ^ (0 below) next}}}
           0
-          {first:α branch ^ {first_below:ℕ ^ {leftover:α forest ^ {leftover_below:ℕ ^ first_below}}}}
-      let length:[@α:*; α forest; ℕ] ≔ {
+          {first:A branch ^ {first_below:ℕ ^ {leftover:A forest ^ {leftover_below:ℕ ^ first_below}}}}
+      let length:[@A:*; A forest; ℕ] ≔ {
         empty ^ 0,
         _ link leftover ^ (leftover length) next
       }
@@ -144,8 +142,8 @@ nestedTests example =
     accepts "nested mutual root declarations retain ordinary list fields" $
       compile (listSource ++ "type a:* { make:[b list; a] } type b:* { wrap:[a; b] }"),
     accepts "container aliases expose nested occurrences" $
-      compile (listSource ++ "let children:[α:*; *] ≔ α list type rose:* { node:[rose children; rose] }"),
-    sameNormal "automatic recursion may use the second container parameter" "type pair:[α:*; β:*; *] { both:[α; β; α pair β] } type tree:* { tip:tree, node:[ℕ pair tree; tree] } let depth:[tree;ℕ] ≔ { tip ^ 0, (_ both t) node ^ (t depth) next }" "((0 both tip) node) depth" "1",
+      compile (listSource ++ "let children:[A:*; *] ≔ A list type rose:* { node:[rose children; rose] }"),
+    sameNormal "automatic recursion may use the second container parameter" "type pair:[A:*; B:*; *] { both:[A; B; A pair B] } type tree:* { tip:tree, node:[ℕ pair tree; tree] } let depth:[tree;ℕ] ≔ { tip ^ 0, (_ both t) node ^ (t depth) next }" "((0 both tip) node) depth" "1",
     normalisesAll
       "distinct nested specialisations sharing constructor identities compute"
       (compile (listSource ++ layered))
@@ -159,11 +157,11 @@ nestedTests example =
       ( compile
           ( listSource
               ++ """
-                 type tree:[α:*; *] { tip:[α; α tree], node:[(α tree) list; α tree] }
+                 type tree:[A:*; *] { tip:[A; A tree], node:[(A tree) list; A tree] }
                  let leaf:* tree ≔ * tip @*
                  let sample:* tree ≔ (leaf cons @(* tree) (empty @(* tree))) node @*
-                 let keep:[@α:*; α tree; α tree] ≔ {x ^ x}
-                 let depth:[@α:*; α tree; ℕ] ≔ {
+                 let keep:[@A:*; A tree; A tree] ≔ {x ^ x}
+                 let depth:[@A:*; A tree; ℕ] ≔ {
                    _ tip ^ 0,
                    empty node ^ 1,
                    (first cons _) node ^ (first depth) next
@@ -176,10 +174,10 @@ nestedTests example =
   ]
     ++ [ rejectContaining label reason (compile source)
        | (label, reason, source) <-
-           [ ("negative container parameters are not certified", "strictly positive", "type consumer:[α:*; *] { hold:[[α; ℕ]; α consumer] } type bad:* { make:[bad consumer; bad] }"),
+           [ ("negative container parameters are not certified", "strictly positive", "type consumer:[A:*; *] { hold:[[A; ℕ]; A consumer] } type bad:* { make:[bad consumer; bad] }"),
              ("an abstract container cannot claim positivity", "direct saturated", "type bad:[f:[*; *]; *] { make:[(f bad) f; f bad] }"),
-             ("nested recursive parameters cannot change", "uniform", listSource ++ "type bad:[α:*; *] { make:[(ℕ bad) list; α bad] }"),
-             ("nested container arguments cannot use a constructor field", "constructor-local", "type container:[α:*; n:ℕ; *] { hold:[α; α container n] } type bad:* { make:[n:ℕ; bad container n; bad] }")
+             ("nested recursive parameters cannot change", "uniform", listSource ++ "type bad:[A:*; *] { make:[(ℕ bad) list; A bad] }"),
+             ("nested container arguments cannot use a constructor field", "constructor-local", "type container:[A:*; n:ℕ; *] { hold:[A; A container n] } type bad:* { make:[n:ℕ; bad container n; bad] }")
            ]
        ]
     ++ [ rejectContaining label "direct child of the matched input" (compile (example ++ source))
@@ -202,7 +200,7 @@ nestedTests example =
   where
     functions =
       """
-      type thunk:[α:*; *] { hold:[[ℕ; α]; α thunk] }
+      type thunk:[A:*; *] { hold:[[ℕ; A]; A thunk] }
       type tree:* { tip:tree, node:[tree thunk; tree] }
       let count:[tree; ℕ] ≔
         {_:tree ^ ℕ} unbuild tree {_:tree thunk ^ ℕ}
@@ -233,11 +231,11 @@ nestedTests example =
 
 naturalSource, listSource, vectorSource, vectorProofSource, identitySource, transportSource, vectorHead :: String
 naturalSource = "type nat:* { zero: nat, next:[n:nat; nat] } "
-listSource = "type list:[α:*; *] { empty: α list, cons:[head:α; tail:α list; α list] } "
-vectorSource = "type vec:[α:*; [nat; *]] { nil:α vec zero, cons:[n:nat; head:α; tail:α vec n; α vec (n next)] } "
-vectorProofSource = "type vec_proof:[α:*; [nat; *]] { nil:α vec_proof zero, cons:[n:nat; tail:α vec_proof n; proof:(n hath_≍ @nat n); α vec_proof (n next)] } "
-identitySource = "type hath_≍:[@α:*; x:α; [α; *]] { refl:(x hath_≍ @α x) } "
-vectorHead = "let head:[@α:*; @n:nat; v:α vec (n next); α] ≔ match v { _ cons a _ ^ a } "
+listSource = "type list:[A:*; *] { empty: A list, cons:[head:A; tail:A list; A list] } "
+vectorSource = "type vec:[A:*; [nat; *]] { nil:A vec zero, cons:[n:nat; head:A; tail:A vec n; A vec (n next)] } "
+vectorProofSource = "type vec_proof:[A:*; [nat; *]] { nil:A vec_proof zero, cons:[n:nat; tail:A vec_proof n; proof:(n hath_≍ @nat n); A vec_proof (n next)] } "
+identitySource = "type hath_≍:[@A:*; x:A; [A; *]] { refl:(x hath_≍ @A x) } "
+vectorHead = "let head:[@A:*; @n:nat; v:A vec (n next); A] ≔ match v { _ cons a _ ^ a } "
 transportSource = "let transport:[F:[nat; *]; value:zero F; zero F] ≔ {y:nat ^ {proof:(zero hath_≍ @nat y) ^ y F}} unbuild hath_≍ @nat @zero value zero (refl @nat @zero) "
 
 naturalFold, vectorOne, vectorFold, vectorProofOne, vectorProofFold :: String

@@ -8,13 +8,14 @@ import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
 import Test.Harness (Test, expectEq)
 import Test.Support
+import Tung.Run (parseHead)
 import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
   example <- exampleSource "host_effects.tung"
   library <- loadLibrary ["_foreign.tung", "effect/file.tung", "type/one.tung", "type/optional.tung", "type/and.tung", "type/or.tung"]
-  pure (tests (compileWith library "dependent_host.tung") example)
+  pure (tests (compileWith library "dependent_host.tung") example ++ requestCases)
 
 tests :: (String -> Either String SourceProgram) -> String -> [Test]
 tests compiled example =
@@ -38,3 +39,23 @@ tests compiled example =
     host = unlines (takeWhile (not . isPrefixOf "let main:") (lines example))
     run source start = compiled source >>= runWorld start
     output source start = fmap worldOutput <$> run source start
+
+-- the web server readeth a request line and headers; any other head is a bad
+-- request.
+requestCases :: [Test]
+requestCases =
+  expectEq "a request head yieldeth its line, headers, and body length" (Right ("POST", "/a", [("Host", "x"), ("Transfer-Encoding", "identity"), ("Content-Length", "3")], 3)) (parseHead "POST /a HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: identity\r\nContent-Length: 3")
+    : [ expectEq label (Left message) (parseHead head')
+      | (label, head', message) <-
+          [ ("an empty head hath no request line", "", "http request hath no request line"),
+            ("a request line hath three words", "GET /", "malformed http request line"),
+            ("only http 1.0 and 1.1 are read", "GET / HTTP/2", "unsupported http version"),
+            ("a target is utf-8", "GET /\xff HTTP/1.1", "http target is not valid utf-8"),
+            ("a header hath a colon", "GET / HTTP/1.1\r\nHost", "malformed http header"),
+            ("a header name is a token", "GET / HTTP/1.1\r\nBad Name: x", "invalid http header"),
+            ("a transfer encoding is refused", "GET / HTTP/1.1\r\nTransfer-Encoding: chunked", "transfer-encoded requests are unsupported"),
+            ("a content length is not negative", "GET / HTTP/1.1\r\nContent-Length: -1", "invalid or excessive http content length"),
+            ("a content length is at most 8 MiB", "GET / HTTP/1.1\r\nContent-Length: 8388609", "invalid or excessive http content length"),
+            ("a content length is given once", "GET / HTTP/1.1\r\nContent-Length: 1\r\ncontent-length: 1", "duplicate http content length")
+          ]
+      ]

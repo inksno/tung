@@ -466,13 +466,13 @@ const primitiveHelp = new Map([
   ],
   [
     "path",
-    "`α path a b`, with `α: [𝕀; *]`, is the type of paths from `a: 0 α` to `b: 1 α`.",
+    "`A path a b`, with `A: [𝕀; *]`, is the type of paths from `a: 0 A` to `b: 1 A`.",
   ],
   [
     "coerce",
-    "`α coerce r s a`, with `a: r α`, carrieth `a` along `α` to `s α`.",
+    "`A coerce r s a`, with `a: r A`, carrieth `a` along `A` to `s A`.",
   ],
-  ["transport", "`α transport a` is `α coerce 0 1 a`."],
+  ["transport", "`A transport a` is `A coerce 0 1 a`."],
   [
     "compose",
     "`{i ^ {j = 0 ^ u, …}} compose r s a` composeth `a` from `r` to `s`, the sides fixing it on their faces.",

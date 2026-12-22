@@ -6,27 +6,28 @@ bring class/functor/monad.tung
 bring combinator.tung
 bring is.tung
 
-## an arrow of a monad's kleisli category: a function from `α` to `β φ`. the
-## wrap letteth `φ kleisli` stand as an arrow type maker, as for
-## `semigroupoid`.
-show type kleisli: [φ: [*; *]; α, β: *; *] { wrap: [[α; β φ]; α (φ kleisli) β] }
+## an object of a monad's kleisli category: a type, wrapped, since `*` hath
+## the category of functions. a morphism from `a` to `b` is a function from
+## `a unmake` to `(b unmake) F`.
+show type kleisli: [F: [*; *]; *] { make: [*; F kleisli] }
 
-## the function an arrow wrappeth.
-show let unwrap: [@φ: [*; *]; @α, @β: *; f wrap: α (φ kleisli) β; α; β φ] ≔ f
+## the type an object wrappeth.
+show let unmake: [@F: [*; *]; a make: F kleisli; *] ≔ a
 
-## arrows compose by binding the first outcome to the second.
-bizen: [@: φ monad; (φ kleisli) semigroupoid] {
-  let ▷: [f wrap, g wrap:] ≔ {a ^ (a f) bind g} wrap
+## morphisms compose by binding the first outcome to the second.
+bizen: [@: F monad; (F kleisli) semigroupoid] {
+  let ➝: [a, b:] ≔ [a unmake; (b unmake) F]
 
-  let ▷_▷: [f wrap, g wrap, h wrap:]
-    ≔ wrap leibnitz ({a ^ (a f) bind_bind g h} extend)
+  let ▽: [f, g:] ≔ {a ^ (a f) bind g}
+
+  let ▽_▽: [f, g, h:] ≔ {a ^ (a f) bind_bind g h} extend
 }
 
-## `pure` is the identity arrow.
-bizen: [@: φ monad; (φ kleisli) category] {
-  let identity ≔ pure wrap
+## `pure` is the identity morphism.
+bizen: [@: F monad; (F kleisli) category] {
+  let identity ≔ pure
 
-  let identity_▷: [f wrap:] ≔ wrap leibnitz ((_ pure_bind f) extend)
+  let identity_▽: [f:] ≔ (_ pure_bind f) extend
 
-  let ▷_identity: [f wrap:] ≔ wrap leibnitz ({a ^ (a f) map_pure_flat} extend)
+  let ▽_identity: [f:] ≔ {a ^ (a f) map_pure_flat} extend
 }

@@ -1,18 +1,22 @@
+bring class/algebra/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_lower_bounded.tung
+bring class/algebra/order/semilattice_upper.tung
+bring class/algebra/order/semilattice_upper_bounded.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_one.tung
 bring class/algebra/total/semigroup_multiply.tung
-bring class/order/semilattice_lower.tung
-bring class/order/semilattice_lower_bounded.tung
-bring class/order/semilattice_upper.tung
-bring class/order/semilattice_upper_bounded.tung
 bring is.tung
+bring type/lower.tung
 bring type/two.tung
+bring type/upper.tung
 
-show class monoid_·: [α: *; @: α semigroup_·; @: α hath_one; *] {
-  let one_·: [a: α; (one · a) = a]
+## multiplicative monoid.
+show class monoid_·: [carrier: *; @: carrier semigroup_·; @: carrier hath_one;
+  *] {
+    let one_·: [a: carrier; (one · a) = a]
 
-  let ·_one: [a: α; (a · one) = a]
-}
+    let ·_one: [a: carrier; (a · one) = a]
+  }
 
 bizen: 𝟚 monoid_· {
   let one_· ≔ {
@@ -26,7 +30,7 @@ bizen: 𝟚 monoid_· {
   }
 }
 
-bizen: [@: β monoid_·; @α: *; [α; β] monoid_·] {
+bizen: [@: B monoid_·; @A: *; [A; B] monoid_·] {
   let one: [_:] ≔ one
 
   let one_·: [f:] ≔ {a ^ (a f) one_·} extend
@@ -34,18 +38,20 @@ bizen: [@: β monoid_·; @α: *; [α; β] monoid_·] {
   let ·_one: [f:] ≔ {a ^ (a f) ·_one} extend
 }
 
-bizen: [@: α semilattice_lower_bounded; (α _lower) monoid_·] {
-  let one ≔ ⊤ lower
+bizen: [@: carrier semilattice_lower_bounded; (carrier lower) monoid_·] {
+  let one ≔ ⊤ lower~make
 
-  let one_·: [a lower:] ≔ lower leibnitz (a ⊤_⋏)
+  let one_·: [a lower~make:] ≔ lower~make leibnitz (a ⊤_⋏)
 
-  let ·_one: [a lower:] ≔ lower leibnitz ((a ⋏_commute ⊤) transit (a ⊤_⋏))
+  let ·_one: [a lower~make:]
+    ≔ lower~make leibnitz ((a ⋏_commute ⊤) transit (a ⊤_⋏))
 }
 
-bizen: [@: α semilattice_upper_bounded; (α _upper) monoid_·] {
-  let one ≔ ⟂ upper
+bizen: [@: carrier semilattice_upper_bounded; (carrier upper) monoid_·] {
+  let one ≔ ⟂ upper~make
 
-  let one_·: [a upper:] ≔ upper leibnitz (a ⟂_⋎)
+  let one_·: [a upper~make:] ≔ upper~make leibnitz (a ⟂_⋎)
 
-  let ·_one: [a upper:] ≔ upper leibnitz ((a ⋎_commute ⟂) transit (a ⟂_⋎))
+  let ·_one: [a upper~make:]
+    ≔ upper~make leibnitz ((a ⋎_commute ⟂) transit (a ⟂_⋎))
 }

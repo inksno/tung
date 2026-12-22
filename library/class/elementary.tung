@@ -5,17 +5,17 @@ bring class/algebra/total/hath_negate.tung
 bring constant.tung
 bring type/float.tung
 
-show class elementary: [α: *; @: α hath_÷; *] {
-  let exponent: [α; α]
+show class elementary: [A: *; @: A hath_÷; *] {
+  let exponent: [A; A]
 
-  let logarithm: [α; α]
+  let logarithm: [A; A]
 
-  let sine: [α; α]
+  let sine: [A; A]
 
-  let cosine: [α; α]
+  let cosine: [A; A]
 }
 
-show let tangent: [@: α elementary; @: α hath_÷; a: α; α]
+show let tangent: [@: A elementary; @: A hath_÷; a: A; A]
   ≔ (a sine) ÷ (a cosine)
 
 bizen: float elementary {

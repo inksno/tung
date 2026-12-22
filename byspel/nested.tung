@@ -1,13 +1,13 @@
 ## a recursive field may use an ordinary, already checked container.
-type list: [α: *; *] {
-  empty: α list,
-  ‥: [α; α list; α list]
+type list: [A: *; *] {
+  empty: A list,
+  ‥: [A; A list; A list]
 }
 
 type rose: * { node: [rose list; rose] }
 
 ## the field retaineth its ordinary list type and list patterns.
-let children: [rose; rose list] ≔ {xs node ^ xs}
+let children: [l node: rose; rose list] ≔ l
 
 let first: [rose; rose] ≔ {
   empty node   ^ (empty @rose) node,
@@ -18,7 +18,7 @@ let add: [n, m: ℕ; ℕ] ≔ {_ ^ ℕ} unbuild ℕ m {_: ℕ ^ next} n
 
 ## joint induction taketh the rose motive, the list motive, then the node,
 ## empty, and ‥ methods. each method receiveth its child hypotheses.
-let count: [rose; ℕ] ≔ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {xs: rose list ^ next} 0 {
+let count: [rose; ℕ] ≔ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {l: rose list ^ next} 0 {
   head: rose ^ {head_below: ℕ ^ {tail: rose list ^ head_below add}}
 }
 

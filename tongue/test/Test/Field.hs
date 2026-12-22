@@ -20,7 +20,7 @@ tests library example =
     computesSource
       "constructor-local implicit fields retain their positions and types"
       """
-      type packed: * { pack: [@α: *; @tag: ℤ; value: α; sure: value = value; packed] }
+      type packed: * { pack: [@A: *; @tag: ℤ; value: A; sure: value = value; packed] }
       let item: packed ≔ pack @ℤ @+7 +1 reflect
       let value: ℤ ≔ item.value
       let sure: +1 = +1 ≔ item.sure
@@ -29,7 +29,7 @@ tests library example =
     computesSource
       "an implicit family parameter retaineth its plicity"
       """
-      type wrapped: [@α: *; *] { wrap: [value: α; wrapped @α] }
+      type wrapped: [@A: *; *] { wrap: [value: A; wrapped @A] }
       let item: wrapped @ℤ ≔ +2 wrap @ℤ
       let value: ℤ ≔ item.value
       """

@@ -1,11 +1,11 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_total.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_divide_leftover.tung
 bring class/algebra/total/hath_multiply.tung
 bring class/algebra/total/hath_negate.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/ring.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_total.tung
 bring is.tung
 bring type/and.tung
 bring type/two.tung
@@ -16,20 +16,22 @@ bring type/zero.tung
 ## leftover, as in lean, so the quotient and leftover rebuild every dividend;
 ## only the leftover's bounds need a divisor other than zero. a `%` that never
 ## divideth keepeth `%_zero` and `%_·_+` but breaketh `%_bounded`.
-show class euclidean: [α: *; @: α ring; @: α hath_%; @: α order_total; *] {
-  let %_zero: [dividend: α; (dividend % zero) = (zero ⸴ dividend)]
+show class euclidean: [carrier: *; @: carrier ring; @: carrier hath_%;
+  @: carrier order_total; *] {
+    let %_zero: [dividend: carrier; (dividend % zero) = (zero ⸴ dividend)]
 
-  let %_·_+: [dividend, divisor: α;
-    (match dividend % divisor {
-      quotient ⸴ leftover ^ (quotient · divisor) + leftover
-    }) = dividend]
+    let %_·_+: [dividend, divisor: carrier;
+      (match dividend % divisor {
+        quotient ⸴ leftover ^ (quotient · divisor) + leftover
+      }) = dividend]
 
-  let %_nonnegative: [dividend, divisor: α; nonzero: divisor ≠ zero;
-    (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea]
+    let %_nonnegative: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
+      (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea]
 
-  let %_bounded: [dividend, divisor: α; nonzero: divisor ≠ zero;
-    (match dividend % divisor {
-      _ ⸴ leftover ^
-        (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))
-    }) = yea]
-}
+    let %_bounded: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
+      (match dividend % divisor {
+        _ ⸴ leftover ^
+          (zero ≤ divisor) if (leftover < divisor)
+            (leftover < (divisor -+ zero))
+      }) = yea]
+  }

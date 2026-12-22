@@ -43,19 +43,19 @@ tests source =
     checked "append and map aliases convert inside family indices" $
       indexed
         ++ "let appended ≔ (>{‥, nat, ∅}) · (>{‥, bool, ∅}) "
-        ++ "let mapped ≔ row map {α:* ^ α} "
+        ++ "let mapped ≔ row map {A:* ^ A} "
         ++ "let first:appended tag ≔ witness "
         ++ "let second:mapped tag ≔ witness ",
-    rejected "list indices preserve element order" (indexed ++ "let bad:(>{‥, bool, nat, ∅}) tag ≔ witness "),
-    rejected "list indices preserve duplicate elements" (indexed ++ "let bad:(>{‥, nat, nat, bool, ∅}) tag ≔ witness "),
-    rejected "a list cannot mix incompatible element types" "let bad ≔ >{‥, zero, nat, ∅} ",
-    rejected "a list cannot put its universe inside itself" "let bad ≔ (let U ≔ * yield U ‥ @U (∅ @U)) "
+    rejected "list indices preserve element order" "cannot unify nat with bool" (indexed ++ "let bad:(>{‥, bool, nat, ∅}) tag ≔ witness "),
+    rejected "list indices preserve duplicate elements" "cannot unify bool with nat" (indexed ++ "let bad:(>{‥, nat, nat, bool, ∅}) tag ≔ witness "),
+    rejected "a list cannot mix incompatible element types" "inconsistent universe constraints" "let bad ≔ >{‥, zero, nat, ∅} ",
+    rejected "a list cannot put its universe inside itself" "inconsistent universe constraints" "let bad ≔ (let U ≔ * yield U ‥ @U (∅ @U)) "
   ]
   where
     extended suffix = compileAs "dependent_list.tung" (source ++ naturalSource ++ suffix)
     checked label suffix = accepts label (extended suffix >>= validateDefinitions)
     same label suffix = normalisesTo label (extended suffix)
-    rejected label = reject label . extended
+    rejected label expected = rejectContaining label expected . extended
 
 naturalSource, openAppend, indexed, values, types, constructors :: String
 naturalSource =
@@ -73,4 +73,4 @@ indexed =
   """
 values = ">{‥, zero, zero next, ∅}"
 types = ">{‥, nat, bool, ∅}"
-constructors = ">{‥, list, {α:* ^ α}, ∅ @([*; *])}"
+constructors = ">{‥, list, {A:* ^ A}, ∅ @([*; *])}"

@@ -5,17 +5,6 @@ planned work in priority order. current behaviour belongeth to the
 [dependent.md](tongue/dependent.md), and workflow to
 [development.md](tongue/development.md).
 
-## dependent language
-
-- weigh cumulative universes, as rocq's, if `raise` becometh common: a type
-  in `* @u` would also be in `* @v` for `u ≤ v`, with no `wrap`. kernel
-  conversion, unification, and instance search would then compare
-  universes by `≤` in a direction rather than by equality, a function's
-  domain staying invariant; a declared type's parameters would need an
-  inferred variance; and coercion, composition, and glue in universes must
-  agree at every level. it is consistent and predicative, but undoeth
-  lean's symmetric conversion, which tung keepeth.
-
 ## self-hosting
 
 the haskell stage stayeth authoritative until its tung port matcheth every
@@ -33,20 +22,13 @@ tracked `.tung` file and stage test input against an exact oracle.
 ## tooling and maintainability
 
 - reduce repeated normalisation and allocation in large proof checks,
-  preserving inferred universe constraints and kernel rechecking. measured on
-  `real.tung` with its imports on 2026-12-17, after the kernel stopped
-  retrying stuck neutrals and unfoldings stopped copying bodies whose levels
-  stay: the kernel's recheck is under a third of the work, and checking each
-  hole solution by inferring it about a fifth. a polymorphic unfolding still
-  copieth the part of its body that evaluation reacheth, which evaluating
-  under a level substitution would spare, and identity comparison in global
-  lookups is still about a tenth. lean's kernel remembereth pairs found
-  equal; tung's would have to keep a pair's universe obligations, which a
-  trial undone droppeth.
-- make a hopeless instance search fail fast. on 2026-12-18 a goal
-  `➝₀ ⇒ ➝₀ {α ^ (α φ) χ}`, which no bizen can match, took 283 seconds to
-  reject in a constructor of `category/triple.tung` before its dictionary
-  was passed as `@▷_⇒`; the declaration then checked in a second.
+  preserving inferred universe constraints and kernel rechecking. the
+  kernel's recheck and checking each hole solution by inferring it are the
+  largest costs. a polymorphic unfolding copieth the part of its body that
+  evaluation reacheth, which evaluating under a level substitution would
+  spare, and global lookups compare identities often. lean's kernel
+  remembereth pairs found equal; tung's would have to keep a pair's universe
+  obligations, which a trial undone droppeth.
 
 ## release
 

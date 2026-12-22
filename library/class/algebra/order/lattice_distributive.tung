@@ -1,26 +1,26 @@
-bring class/order/hath_at_most.tung
-bring class/order/lattice.tung
-bring class/order/order_partial.tung
-bring class/order/order_total.tung
-bring class/order/semilattice_lower.tung
-bring class/order/semilattice_upper.tung
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/lattice.tung
+bring class/algebra/order/order_partial.tung
+bring class/algebra/order/order_total.tung
+bring class/algebra/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_upper.tung
 bring is.tung
 bring type/two.tung
 
 ## a lattice whose infimum and supremum distribute over each other.
-show class lattice_distributive: [α: *; @: α lattice; *] {
-  let ⋏_⋎: [a, b, c: α; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))]
+show class lattice_distributive: [A: *; @: A lattice; *] {
+  let ⋏_⋎: [a, b, c: A; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))]
 
-  let ⋎_⋏: [a, b, c: α; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
+  let ⋎_⋏: [a, b, c: A; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
 }
 
-bizen: [@: β lattice_distributive; @α: *; [α; β] lattice_distributive] {
+bizen: [@: B lattice_distributive; @A: *; [A; B] lattice_distributive] {
   let ⋏_⋎: [f, g, h:] ≔ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
 
   let ⋎_⋏: [f, g, h:] ≔ {a ^ (a f) ⋎_⋏ (a g) (a h)} extend
 }
 
-bizen: [@: α order_total; α lattice_distributive] {
+bizen: [@: A order_total; A lattice_distributive] {
   let ⋏_⋎: [a, b, c:] ≔ (b ≤ c) inspect {
     yea, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^ <{transit,

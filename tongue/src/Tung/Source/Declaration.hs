@@ -23,7 +23,7 @@ module Tung.Source.Declaration
   )
 where
 
-import Control.Monad (foldM, forM_, unless, when)
+import Control.Monad (foldM, foldM_, forM_, unless, when)
 import Control.Monad.Trans.Except (ExceptT (..), except, mapExceptT, runExceptT)
 import Control.Monad.Trans.Writer.Strict (Writer, runWriter, writer)
 import Data.Bifunctor (first)
@@ -31,7 +31,7 @@ import Data.Containers.ListUtils (nubOrd)
 import Data.Functor.Identity (Identity (..))
 import Data.List (elemIndex, intercalate, nub, uncons)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (fromMaybe, isJust, isNothing)
 import Data.Set qualified as Set
 import Data.Traversable (for, mapAccumM)
 import Tung.Core.Check qualified as K
@@ -45,7 +45,7 @@ import Tung.Source.Elaborate qualified as Elaborate
 import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
 import Tung.Source.Expression
-import Tung.Source.Instance (implicitArgument, resolveInstance, sameInstance, settleAnnotation, solveInstances)
+import Tung.Source.Instance (implicitArgument, resolveInstance, sameInstance, settleAnnotation, solveDeterminedInstances, solveInstances)
 import Tung.Source.Scope
 import Tung.Source.Syntax
 import Tung.Source.Unify qualified as E
@@ -100,15 +100,16 @@ checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (ch
 checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
   let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], name <- inductiveName : map constructorName inductiveConstructors]
       plain = [(span, bindRequirements program (map snd declarations) (unshown declaration)) | (span, declaration) <- declarations]
-  defined <- insertInductives owner program plain
+  defined <- insertInductives owner program [] plain
   withFields <- foldM (insertFields owner) defined (map snd plain)
   pure (exportNames shownNames withFields)
 
 -- a header requirement's unbound inputs become header inputs before any
 -- step readeth a bracket. a constructor seeth its type's header inputs, and
 -- every header seeth the names its group declareth. a let bindeth its own
--- with its body, in `inferDefinition`. a class's header and members bind
--- none: an input there would be a class input or a dictionary field.
+-- with its body, in `inferDefinition`. a class's header bindeth them as class
+-- parameters; its members bind none, since an input there would be a
+-- dictionary field.
 bindRequirements :: SourceProgram -> [Declaration] -> Declaration -> Declaration
 bindRequirements SourceProgram {globalNames} group = bind
   where
@@ -123,6 +124,7 @@ bindRequirements SourceProgram {globalNames} group = bind
               { inductiveSignature = signature,
                 inductiveConstructors = [constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
               }
+      declaration@ClassDeclaration {classDeclarationParameters} -> declaration {classDeclarationParameters = bindClassRequirements globalNames declared classDeclarationParameters}
       declaration@InstanceDeclaration {instanceType} -> declaration {instanceType = header declared instanceType}
       declaration@AssumptionDeclaration {assumptionAnnotation} -> declaration {assumptionAnnotation = header declared assumptionAnnotation}
       declaration@HostDeclaration {hostAnnotation} -> declaration {hostAnnotation = header declared hostAnnotation}
@@ -223,6 +225,21 @@ lowerSurplus kept inferred@K.Inferred {..}
       K.Inferred kept <$> traverse (traverseConstraint (instantiateLevel levels)) inferredConstraints <*> instantiateLevels levels inferredTerm <*> instantiateLevels levels inferredType
 
 -- a top-level annotation is a type, checked with the references it useth.
+-- a class's parents are fields of its dictionary, not parameters, yet one
+-- may be all that fixeth a parameter's type, as `@: object monoidal ⊗ i`
+-- fixeth the types of `⊗` and `i`. each is inferred under the signature's
+-- parameters and the parents before it, as the constructor's fields are, and
+-- dropped; only the equations it solveth remain.
+elaborateWithParents :: SourceProgram -> [Expression] -> Expression -> Checking (K.Inferred, Set.Set SymbolId)
+elaborateWithParents program@SourceProgram {programEnvironment, globalNames} parents annotation = case annotation of
+  Product parameters _ | not (null parents) -> elaborateDependencies program do
+    result@(term, kind) <- inferExpression programEnvironment globalNames emptyScope annotation
+    _ <- requireUniverse emptyScope kind
+    (scope, _) <- bindUniform emptyScope parameters term
+    foldM_ (\current parent -> extend current Nothing . snd <$> inferAnnotation programEnvironment globalNames current parent) scope parents
+    pure result
+  _ -> elaborateSignature program annotation
+
 elaborateSignature :: SourceProgram -> Expression -> Checking (K.Inferred, Set.Set SymbolId)
 elaborateSignature program@SourceProgram {programEnvironment, globalNames} annotation = elaborateDependencies program do
   result@(_, kind) <- inferExpression programEnvironment globalNames emptyScope annotation
@@ -264,10 +281,12 @@ insertAssumption owner program@SourceProgram {programEnvironment} AssumptionDecl
 insertAssumption _ _ _ = failure "expected axiom declaration"
 
 insertInductive :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
-insertInductive owner program declaration = insertInductives owner program [(Nothing, declaration)]
+insertInductive owner program declaration = insertInductives owner program [] [(Nothing, declaration)]
 
-insertInductives :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
-insertInductives owner program@SourceProgram {..} declarations = inContext context do
+-- `parents` are a class's parent requirements, which its signature doth not
+-- take (see 'elaborateWithParents').
+insertInductives :: ModuleId -> SourceProgram -> [Expression] -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
+insertInductives owner program@SourceProgram {..} parents declarations = inContext context do
   group <- for declarations \(span, declaration) -> case declaration of
     InductiveDeclaration {..} -> pure (span, inductiveName, inductiveSignature, inductiveConstructors)
     _ -> failure "a mutual group requireth only type declarations"
@@ -278,7 +297,7 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
   signaturesWithReferences <- for group \(span, name, annotation, constructors) -> maybe id atSpan span do
     let family = SymbolId owner name
         uniform = uniformParameters name constructors annotation
-    (signature, references) <- elaborateSignature program annotation
+    (signature, references) <- elaborateWithParents program parents annotation
     fromString (K.validate programEnvironment signature)
     -- folded, as the core keepeth it: a parameter `s: ℝ quotient ≈` would
     -- otherwise unfold into real equivalence only to count the indices.
@@ -303,7 +322,7 @@ insertInductives owner program@SourceProgram {..} declarations = inContext conte
       inferCore emptyScope (Global family levels)
       (scope, domains) <- bindUniform emptyScope uniform rawSignature
       -- a constructor taketh the parameters implicitly; one no call writeth
-      -- in the header, as `@: ο: *`, stayeth unwritten.
+      -- in the header, as `@: object: *`, stayeth unwritten.
       let plicities = [if writable parameterPlicity then Implicit else Searched | Parameter {parameterPlicity} <- uniform]
       (_, checked) <- mapAccumM (elaborateConstructor provisional scope (zip plicities domains) family levels) names (zip [0 ..] constructors)
       pure (family, length uniform, rawSignature, checked)
@@ -350,7 +369,7 @@ insertFields owner program InductiveDeclaration {inductiveName, inductiveConstru
     Just Definition {definitionType, definitionBody = TypeConstructor InductiveInfo {inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals (programEnvironment program)) = do
       checked <- maybe (failure "missing type constructor") pure (Map.lookup constructor (globals (programEnvironment program)))
       let plicities = map fst (fst (termTelescope definitionType))
-          accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities family checked
+          accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities [] family checked
           -- nested brackets extend the same telescope; a later field name
           -- shadoweth an earlier one, just as in its constructor's type.
           named = Map.fromList [(field, accessor) | (Parameter Explicit (Just field) _, accessor) <- zip (fields constructorAnnotation) accessors, field /= "_"]
@@ -374,8 +393,8 @@ uniformParameters :: String -> [ConstructorDeclaration] -> Expression -> [Parame
 uniformParameters family constructors (Product parameters _) =
   map snd (takeWhile uniform (zip [0 ..] parameters))
   where
-    -- an input that no call writeth, as `@: ο: *` or the requirement
-    -- `@: α ring`, is fixed by the later inputs' types or by search, and is
+    -- an input that no call writeth, as `@: object: *` or the requirement
+    -- `@: A ring`, is fixed by the later inputs' types or by search, and is
     -- never written in a result, so it needeth no name to stay a parameter.
     uniform (_, Parameter {parameterPlicity})
       | not (writable parameterPlicity) = True
@@ -417,25 +436,27 @@ bindUniform scope parameters signature = first fst <$> mapAccumM bind (scope, si
 -- one-constructor family, one accessor per member, and one instance per parent.
 insertClass :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ classDeclarationName ++ "': ") do
-  -- `β: * out` marketh a parameter that instance search findeth.
-  let (parameters, outputs) = unzip [(parameter {parameterType = inner}, output) | parameter@Parameter {parameterName = Just _, parameterType} <- classDeclarationParameters, let (inner, output) = outputType parameterType]
-      outputType = \case
-        Application (Name "out") [Argument Explicit inner] -> (inner, True)
-        ty -> (ty, False)
-      parents = [parameterType | Parameter {parameterName = Nothing, parameterType} <- classDeclarationParameters]
+  header <- classifyRequirements program classDeclarationParameters
+  -- `B: * out` marketh a parameter that instance search findeth.
+  let (parameters, outputs) = unzip [(parameter {parameterType = inner}, output) | parameter@Parameter {parameterName = Just _, parameterType} <- header, let (inner, output) = outputType parameterType]
+      parents = [parameterType | Parameter {parameterName = Nothing, parameterType} <- header]
   -- a named implicit parameter, as `@category₀: ➝₀ category`, is found where
   -- the class is applied, so every dictionary over the same arguments shareth
   -- it; an anonymous one is a parent, a field of each dictionary.
   unless (and [parameterPlicity parameter == Explicit | (parameter, True) <- zip parameters outputs]) (failure "an output parameter is written name:type out, without '@'")
-  -- an implicit parameter that applieth no class, as `@ο: *` before
-  -- `➝: [ο; ο; *]`, is inferred where the class is applied, so a later
-  -- explicit parameter's type nameth it.
-  let inferable (index, Parameter {parameterPlicity = Implicit, parameterName = Just name, parameterType})
-        | not (isClass program parameterType) =
-            or [Set.member name (freeNames (const False) Set.empty later) | Parameter {parameterPlicity = Explicit, parameterType = later} <- drop (index + 1) parameters]
-      inferable _ = True
-  unless (all inferable (zip [0 :: Int ..] parameters)) (failure "an implicit class parameter is a requirement, written @name:class, or a type that a later explicit parameter's type nameth")
-  unless (and [plicity == Implicit | Parameter plicity Nothing _ <- classDeclarationParameters]) (failure "a parent requirement is written @:parent")
+  -- an implicit parameter that applieth no class, as `@object: *` before
+  -- `➝: [object; object; *]`, is inferred where the class is applied, so a later
+  -- explicit parameter's type nameth it, or the type of a later implicit one
+  -- that is itself inferred, as `@a: object` before `f: a ➝ b`.
+  -- from the last parameter back, `named` holdeth what later types name.
+  let inferred named Parameter {parameterPlicity, parameterName, parameterType}
+        | parameterPlicity == Explicit = Just (Set.union named (mentioned parameterType))
+        | isClass program parameterType = Just named
+        | Just name <- parameterName, Set.member name named = Just (Set.union named (mentioned parameterType))
+        | otherwise = Nothing
+      mentioned = freeNames (const False) Set.empty
+  when (isNothing (foldM inferred Set.empty (reverse parameters))) (failure "an implicit class parameter is a requirement, written @name:class, or a type that a later explicit parameter's type nameth")
+  unless (and [plicity == Implicit | Parameter plicity Nothing _ <- header]) (failure "a parent requirement is written @:parent")
   fromSource (repeated (localNames program) (classDeclarationName : [name | ClassMember name _ <- classDeclarationMembers]))
   -- member types may name earlier fields, including laws.
   let members = [(name, ty) | ClassMember name ty <- classDeclarationMembers]
@@ -451,7 +472,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
           classDeclarationName
           (Product parameters Universe)
           [ConstructorDeclaration constructor (Product (parentFields ++ memberFields) family)]
-  defined <- insertInductive owner program declaration
+  defined <- insertInductives owner program parents [(Nothing, declaration)]
   familySymbol <- fromSource (symbolOf classDeclarationName defined)
   constructorSymbol <- fromSource (symbolOf constructor defined)
   parentFamilies <- traverse (`classOf` program) parents
@@ -464,14 +485,16 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- a header requirement is found wherever the class is applied, so no
   -- call writeth it; the dictionary is written as `@_: class`.
   let plicities = map parameterPlicity parameters
-      accessors = projections Implicit [if plicity == Explicit then Implicit else Searched | plicity <- plicities] plicities familySymbol checked
+      parentAccessor index = classDeclarationName ++ "_parent_" ++ show index
+      accessorNames = map parentAccessor [1 .. length parents] ++ map fst members
+      accessors = projections Implicit [if plicity == Explicit then Implicit else Searched | plicity <- plicities] plicities (map (SymbolId owner) accessorNames) familySymbol checked
       define current (name, inferred) =
         let identity = SymbolId owner name
          in bindLocal name (FreshName identity (K.inferredUniverses inferred)) <$> defineAccessor current (identity, inferred)
   withParents <-
     foldM
       ( \current (index, (parent, inferred)) -> do
-          let name = classDeclarationName ++ "_parent_" ++ show index
+          let name = parentAccessor index
           inserted <- define current (name, inferred)
           parentFamily <- classOf parent inserted
           pure (registerInstance True (defaultPriority, False) parentFamily (SymbolId owner name) inserted)
@@ -494,12 +517,52 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
           | otherwise = Nothing
 insertClass _ _ _ = failure "expected class declaration"
 
+-- `B: * out` marketh a parameter that instance search findeth.
+outputType :: Expression -> (Expression, Bool)
+outputType = \case
+  Application (Name "out") [Argument Explicit inner] -> (inner, True)
+  ty -> (ty, False)
+
+-- an anonymous requirement is a parent, a field of each dictionary, unless a
+-- later parameter's type useth it, as `f: a ➝ b` useth the category of
+-- `[@: object category; @a, @b: object; f: a ➝ b; *]`. a field cannot type a
+-- parameter, so such a requirement is a parameter that search findeth, as a
+-- named one is, and the inputs it bound are implicit: the class is `f monic`.
+-- the header is elaborated once with every requirement a parameter, and a
+-- requirement is kept as one when a later parameter's domain nameth it.
+classifyRequirements :: SourceProgram -> [Parameter] -> Checking [Parameter]
+classifyRequirements program header
+  | all (isJust . parameterName) header = pure header
+  | otherwise = do
+      let requirementName = ("#requirement_" ++) . show
+          named = [parameter {parameterName = Just (fromMaybe (requirementName index) parameterName), parameterType = fst (outputType parameterType)} | (index, parameter@Parameter {parameterName, parameterType}) <- zip [0 :: Int ..] header]
+      (inferred, _) <- elaborateSignature program (Product named Universe)
+      let domains = map snd (fst (termTelescope (K.inferredTerm inferred)))
+          slots = zip3 [0 :: Int ..] header domains
+          -- from the last slot back: a later parameter's domain nameth slot
+          -- `index` as `Local (later - 1 - index)`.
+          kept = foldr (\(index, Parameter {parameterName}, _) later -> if isJust parameterName || any (uses index) later then index : later else later) [] slots
+          uses index later = (later - 1 - index) `elem` freeIndices (domains !! later)
+          needed = [index | (index, Parameter {parameterName = Nothing}, _) <- slots, index `elem` kept]
+          inputs = Set.fromList [name | index <- needed, Application _ arguments <- [parameterType (header !! index)], Argument Explicit (Name name) <- arguments]
+          rewrite index parameter@Parameter {parameterName, parameterPlicity, parameterType}
+            | isNothing parameterName, index `elem` needed = parameter {parameterName = Just (requirementName index)}
+            | Just name <- parameterName, parameterType == Inferred, parameterPlicity == Explicit, Set.member name inputs = parameter {parameterPlicity = Implicit}
+            | otherwise = parameter
+      pure (zipWith rewrite [0 ..] header)
+
 -- one accessor per field: replace earlier fields by projections from the
 -- same value. data values are explicit inputs; class dictionaries are implicit.
 -- the accessor taketh the family's parameters with the given plicities, while
 -- the family keepeth its own. de bruijn indices avoid generated source binders.
-projections :: Plicity -> [Plicity] -> [Plicity] -> SymbolId -> Definition -> [K.Inferred]
-projections valuePlicity accessorPlicities parameterPlicities family Definition {definitionUniverses, definitionConstraints, definitionType} =
+-- a class's earlier fields are projected by their accessors, given in field
+-- order, as lean's structure projections are, so a later member's type
+-- keepeth that member's head: a category's `▽` taketh `a ➝ b`, which unifieth
+-- with a written `➝` by inputs, where the raw field would be stuck on the
+-- dictionary's hole. a data family, whose `_` fields have no accessor, giveth
+-- none and keepeth raw fields.
+projections :: Plicity -> [Plicity] -> [Plicity] -> [SymbolId] -> SymbolId -> Definition -> [K.Inferred]
+projections valuePlicity accessorPlicities parameterPlicities accessorSymbols family Definition {definitionUniverses, definitionConstraints, definitionType} =
   [ K.Inferred definitionUniverses definitionConstraints (wrap Core.Lambda (Field index (Local 0))) (wrap Pi (project index field))
   | (index, (_, field)) <- zip [0 ..] fields
   ]
@@ -516,10 +579,20 @@ projections valuePlicity accessorPlicities parameterPlicities family Definition 
         Local local
           | local < bound -> pure term
           | outer <- local - bound,
-            outer < index ->
-              pure (Field (index - 1 - outer) (Local bound))
+            outer < index,
+            earlier <- index - 1 - outer ->
+              pure case drop earlier accessorSymbols of
+                symbol : _ -> accessed bound symbol
+                [] -> Field earlier (Local bound)
           | otherwise -> pure (Local (local - index + 1))
         _ -> descend
+    -- an accessor applied to the parameters and the value, which the
+    -- accessor's binders hold just outside `bound`.
+    accessed bound symbol =
+      Apply
+        valuePlicity
+        (foldl (\function (plicity, position) -> Apply plicity function (Local (bound + parameterCount - position))) (Global symbol levels) (zip accessorPlicities [0 ..]))
+        (Local bound)
 
 -- named members lower to ordinary lets and the class's checked constructor.
 -- registration addeth the complete, kernel-checked dictionary to instance search.
@@ -528,9 +601,9 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
   let identity = fresh (0 :: Int)
   definitions <- foldM member Map.empty instanceMembers
   (result, memberHoles, references) <- elaborateHoles program do
-    (annotation, kind) <- inferExpression programEnvironment globalNames emptyScope instanceType
-    requireUniverse emptyScope kind
-    settleAnnotation programEnvironment globalNames
+    annotation <- settleAnnotation programEnvironment globalNames do
+      (annotation, kind) <- inferExpression programEnvironment globalNames emptyScope instanceType
+      annotation <$ requireUniverse emptyScope kind
     expected <- eval emptyScope annotation
     term <- lowerDictionary program emptyScope expected (writtenNames instanceType) definitions
     pure (term, expected)
@@ -623,8 +696,12 @@ lowerDictionary SourceProgram {..} = bindHeader
             case existing of
               Just argument -> pure (scope, argument, Set.empty, [])
               Nothing | inline -> build scope domain definitions
+              -- a parent whose class arguments are known is found now, so the
+              -- members' types see its fields, as `closed`'s see `➝` through
+              -- `monoidal` and `category`.
               Nothing -> do
                 (argument, _) <- implicitArgument globalNames (scopeContext scope) domain
+                solveDeterminedInstances programEnvironment globalNames
                 pure (scope, argument, Set.empty, [])
           annotation <- quoteFolded current domain
           value <- evalArgument current argument

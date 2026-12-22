@@ -1,7 +1,7 @@
+bring class/algebra/order/hath_at_most.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
-bring class/order/hath_at_most.tung
 bring is.tung
 bring type/natural.tung
 bring type/two.tung

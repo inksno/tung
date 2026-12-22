@@ -1,23 +1,22 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/functor.tung category_functor
-bring class/algebra/partial/semigroupoid.tung
 bring combinator.tung
 bring is.tung
 bring type/one.tung
 
-show class functor: [φ: [*; *]; *] {
-  let map: [@α, @β: *; α φ; [α; β]; β φ]
+show class functor: [F: [*; *]; *] {
+  let map: [@A, @B: *; A F; [A; B]; B F]
 
-  let identity_map: [@α: *; af: α φ; (af map identity) = af]
+  let identity_map: [@A: *; af: A F; (af map category~identity) = af]
 
-  let map_map: [@α, @β, @γ: *; af: α φ; f: [α; β]; g: [β; γ];
-    <{map, af, f, g} = (af map (f ▷ g))]
+  let map_map: [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
+    <{map, af, f, g} = (af map (f combinator~▷ g))]
 }
 
-## a function from `ρ` mappeth its outcome: `(ρ →)` is the reader. a function
-## type is no application, so search cannot find `φ` from one: write
-## `map @(ρ →)`.
-bizen: [@ρ: *; (ρ →) functor] {
+## a function from `R` mappeth its outcome: `(R →)` is the reader. a function
+## type is no application, so search cannot find `F` from one: write
+## `map @(R →)`.
+bizen: [@R: *; (R →) functor] {
   let map: [a, f, r:] ≔ (r a) f
 
   let identity_map: [_:] ≔ reflect
@@ -27,13 +26,9 @@ bizen: [@ρ: *; (ρ →) functor] {
 
 ## a functor on types is a functor of the category of functions, so the
 ## category laws reach every functor.
-bizen: [@: φ functor; → ⇒ → φ] {
-  let map: [f, af:] ≔ af map f
+show let to_⇒: [F: [*; *]; @: F functor; * ⇒ *]
+  ≔ F category_functor~make {f, af ^ af map f} {
+    @A ^ {af: A F ^ af identity_map} extend
+  } {@A, @B, @C, f, g ^ {af: A F ^ (af map_map f g) symmetry} extend}
 
-  let identity_map: [@α: *] ≔ {af: α φ ^ af identity_map} extend
-
-  let ▷_map: [@α, @β, @γ: *; f, g:] ≔ {af: α φ ^ (af map_map f g) symmetry}
-    extend
-}
-
-show let void: [@: φ functor; @α: *; af: α φ; 𝟙 φ] ≔ af map (only constant)
+show let void: [@: F functor; @A: *; af: A F; 𝟙 F] ≔ af map (only constant)

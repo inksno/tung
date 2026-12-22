@@ -20,14 +20,14 @@ typingTests =
       pure (inferredUniverses result, inferredType result, inferredConstraints result),
     expectEq "identity retaineth its bound type" (Right identityType) (inferredType <$> infer emptyEnvironment identity),
     expectEq "application substituteth its result type" (Right (Pi Explicit (sort 0) (sort 0))) (inferredType <$> infer emptyEnvironment (Apply Explicit identity (sort 0))),
-    reject "a universe cannot contain itself" (check emptyEnvironment (sort 0) (sort 0)),
-    reject "inferred universes cannot contain themselves" (check emptyEnvironment (Sort (LMeta 0)) (Sort (LMeta 0))),
-    reject "closed terms have no local variable" (infer emptyEnvironment (Local 0)),
-    reject "negative local indices are invalid" (infer emptyEnvironment (Local (-1))),
-    reject "a function domain must be a type" (infer emptyEnvironment (Lambda Explicit identity (Local 0))),
-    reject "a product result must be a type" (infer emptyEnvironment (Pi Explicit (sort 0) (Lambda Explicit (Local 0) (Local 0)))),
-    reject "application respecteth argument visibility" (infer emptyEnvironment (Apply Implicit identity (sort 0))),
-    reject "checking respecteth binder visibility" (check emptyEnvironment identity (Pi Implicit (sort 1) (Pi Explicit (Local 0) (Local 1))))
+    rejectContaining "a universe cannot contain itself" "inconsistent universe constraints" (check emptyEnvironment (sort 0) (sort 0)),
+    rejectContaining "inferred universes cannot contain themselves" "inconsistent universe constraints" (check emptyEnvironment (Sort (LMeta 0)) (Sort (LMeta 0))),
+    rejectContaining "closed terms have no local variable" "unbound variable" (infer emptyEnvironment (Local 0)),
+    rejectContaining "negative local indices are invalid" "unbound variable" (infer emptyEnvironment (Local (-1))),
+    rejectContaining "a function domain must be a type" "annotation is not a type" (infer emptyEnvironment (Lambda Explicit identity (Local 0))),
+    rejectContaining "a product result must be a type" "annotation is not a type" (infer emptyEnvironment (Pi Explicit (sort 0) (Lambda Explicit (Local 0) (Local 0)))),
+    rejectContaining "application respecteth argument visibility" "implicit and explicit arguments do not match" (infer emptyEnvironment (Apply Implicit identity (sort 0))),
+    rejectContaining "checking respecteth binder visibility" "cannot unify normal forms" (check emptyEnvironment identity (Pi Implicit (sort 1) (Pi Explicit (Local 0) (Local 1))))
   ]
 
 reductionTests :: [Test]
@@ -39,8 +39,8 @@ reductionTests =
       normal <- normalise emptyEnvironment dependentLet
       pure (inferredType result, normal),
     expectEq "a type reduceth its argument" (Right (Lambda Explicit (sort 0) (Local 0))) (normalise emptyEnvironment (Apply Explicit identity (sort 0))),
-    reject "normalisation rejecteth an ill-typed term" (normalise emptyEnvironment (Apply Explicit (sort 0) (sort 0))),
-    reject "omega is rejected before evaluation" (normalise emptyEnvironment (Apply Explicit omega omega))
+    rejectContaining "normalisation rejecteth an ill-typed term" "application requireth a function" (normalise emptyEnvironment (Apply Explicit (sort 0) (sort 0))),
+    rejectContaining "omega is rejected before evaluation" "application requireth a function" (normalise emptyEnvironment (Apply Explicit omega omega))
   ]
   where
     nestedIdentity = Lambda Explicit (sort 1) (Lambda Explicit (sort 1) (Local 1))
@@ -71,12 +71,12 @@ globalTests =
     expectEq "constrained globals accept universe inference holes" (Right 2) $ do
       environment <- define emptyEnvironment (name "maximum") (Just maximumAnnotation) (Sort (LMeta 0))
       inferredUniverses <$> infer environment (Global (name "maximum") [LMeta 0, LMeta 1]),
-    reject "unknown definitions are rejected" (infer emptyEnvironment (Global (name "unknown") [])),
-    reject "self-reference cannot define a recursive global" (define emptyEnvironment (name "loop") Nothing (Global (name "loop") [])),
-    reject "definitions cannot replace an existing identity" $ do
+    rejectContaining "unknown definitions are rejected" "unknown definition" (infer emptyEnvironment (Global (name "unknown") [])),
+    rejectContaining "self-reference cannot define a recursive global" "unknown definition" (define emptyEnvironment (name "loop") Nothing (Global (name "loop") [])),
+    rejectContaining "definitions cannot replace an existing identity" "duplicate definition" $ do
       environment <- define emptyEnvironment (name "fixed") Nothing (sort 0)
       define environment (name "fixed") Nothing (Global (name "fixed") []),
-    reject "global universe arity is checked" $ do
+    rejectContaining "global universe arity is checked" "wrong number of universe arguments" $ do
       environment <- polymorphicEnvironment
       infer environment (Global (name "identity") [])
   ]
@@ -87,7 +87,7 @@ kernelTests =
     expectEq "maximum inference doth not guess an is branch" (Right (2, Sort (LMax (LParam 0) (LParam 1)), False)) $ do
       result <- check emptyEnvironment (Sort (LMeta 0)) maximumAnnotation
       pure (inferredUniverses result, inferredTerm result, universeEntails (inferredConstraints result) (LevelEqual (LParam 0) (LParam 1))),
-    expectEq "the kernel independently accepteth a constrained universe judgement" (Right ()) (validate emptyEnvironment constrained),
+    accepts "the kernel independently accepteth a constrained universe judgement" (validate emptyEnvironment constrained),
     expectEq "a value's own universe holes take their least values; a type keepeth its holes" (Right [(0, [], Just lowered), (1, [LevelBelow (level 2) (LParam 0)], Nothing)]) $ do
       environment <- defineInductive emptyEnvironment (InductiveDeclaration (name "wrap") (name "wrap_induction") 0 2 [LevelBelow (LSucc (LParam 1)) (LParam 0)] (Sort (LParam 0)) [(name "wrap_make", Pi Explicit (Sort (LParam 1)) (Global (name "wrap") [LParam 0, LParam 1]))])
       value <- infer environment (passing [LMeta 0, LMeta 1])
@@ -95,18 +95,18 @@ kernelTests =
       pure [(inferredUniverses result, inferredConstraints result, term) | (result, term) <- [(value, Just (inferredTerm value)), (family, Nothing)]],
     -- `tower` is thirty nested `double`s; its normal form hath 2^30 nodes, so
     -- only a comparison that leaveth equal parts folded endeth.
-    expectEq "conversion compareth folded parts and unfoldeth only the pair that differeth" (Right ()) $ do
+    accepts "conversion compareth folded parts and unfoldeth only the pair that differeth" $ do
       start <- carrierEnvironment
       environment <- foldM (\current (symbol, annotation, body) -> define current (name symbol) (Just annotation) body) start folding
-      let pair a b = Apply Explicit (Apply Explicit (Global (name "pair") []) a) b
+      let pair a = Apply Explicit (Apply Explicit (Global (name "pair") []) a)
           tower = Global (name "tower") []
-      () <$ check environment (Lambda Explicit (pair tower carrier) (Local 0)) (Pi Explicit (pair tower (Apply Explicit (Global (name "same") []) carrier)) (pair tower carrier)),
-    reject "the kernel requireth evidence for universe is" (validate emptyEnvironment constrained {inferredConstraints = []}),
-    reject "the kernel rejecteth unresolved holes" (validate emptyEnvironment constrained {inferredTerm = Sort (LMeta 0)}),
-    reject "the kernel rejecteth unresolved term inference holes" (validate emptyEnvironment (Inferred 0 [] (Meta 0 []) (sort 0))),
-    reject "the kernel rejecteth out-of-scope universe parameters" (validate emptyEnvironment constrained {inferredUniverses = 1}),
-    reject "inconsistent assumptions cannot justify a judgement" (validate emptyEnvironment constrained {inferredConstraints = [LevelEqual (LParam 0) (LSucc (LParam 0))]}),
-    reject "the kernel checketh the claimed type" (validate emptyEnvironment (Inferred 0 [] (sort 0) (sort 0)))
+      check environment (Lambda Explicit (pair tower carrier) (Local 0)) (Pi Explicit (pair tower (Apply Explicit (Global (name "same") []) carrier)) (pair tower carrier)),
+    rejectContaining "the kernel requireth evidence for universe is" "unproved universe constraint in core" (validate emptyEnvironment constrained {inferredConstraints = []}),
+    rejectContaining "the kernel rejecteth unresolved holes" "unresolved universe inference hole" (validate emptyEnvironment constrained {inferredTerm = Sort (LMeta 0)}),
+    rejectContaining "the kernel rejecteth unresolved term inference holes" "unresolved term inference hole in core" (validate emptyEnvironment (Inferred 0 [] (Meta 0 []) (sort 0))),
+    rejectContaining "the kernel rejecteth out-of-scope universe parameters" "unbound universe parameter" (validate emptyEnvironment constrained {inferredUniverses = 1}),
+    rejectContaining "inconsistent assumptions cannot justify a judgement" "inconsistent universe constraints" (validate emptyEnvironment constrained {inferredConstraints = [LevelEqual (LParam 0) (LSucc (LParam 0))]}),
+    rejectContaining "the kernel checketh the claimed type" "inconsistent universe constraints" (validate emptyEnvironment (Inferred 0 [] (sort 0) (sort 0)))
   ]
   where
     constrained = Inferred 2 [LevelEqual (LSucc (LParam 0)) (LParam 1)] (Sort (LParam 0)) (Sort (LParam 1))
@@ -123,7 +123,7 @@ kernelTests =
         ("tower", sort 0, iterate (Apply Explicit (Global (name "double") [])) carrier !! 30)
       ]
 
--- paths of cubical type theory. the binders are `α`, `a`, `b`, and a path
+-- paths of cubical type theory. the binders are `A`, `a`, `b`, and a path
 -- `p` from `a` to `b`, so an interval variable bound inside is `Local 0`.
 pathTests :: [Test]
 pathTests =
@@ -131,14 +131,14 @@ pathTests =
       inferredType <$> infer emptyEnvironment (Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (PathLambda (Local 1)))),
     expectEq "a path at an endpoint is that endpoint" (Right (overPath (Local 2))) $
       normalise emptyEnvironment (overPath (PathApply (Local 0) IntervalZero (Local 2) (Local 1))),
-    expectEq "paths prove function extensionality" (Right ()) $
-      () <$ check emptyEnvironment extensionality extensionalityType,
+    accepts "paths prove function extensionality" $
+      check emptyEnvironment extensionality extensionalityType,
     rejectContaining "the interval is not a type" "not a type" (infer emptyEnvironment (Lambda Explicit IntervalZero (Local 0))),
     rejectContaining "an interval variable doth not leave its path" "only the input of a function" (infer emptyEnvironment (PathLambda (Local 0))),
-    reject "a path's endpoints are its body's" $
+    rejectContaining "a path's endpoints are its body's" "cannot unify normal forms" $
       check emptyEnvironment (Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (PathLambda (Local 2))))) (Pi Explicit (sort 0) (Pi Explicit (Local 0) (Pi Explicit (Local 1) (Path (Local 3) (Local 1) (Local 0))))),
     rejectContaining "a path is applied at an interval value" "interval value is required" (infer emptyEnvironment (overPath (PathApply (Local 0) (Local 2) (Local 2) (Local 1)))),
-    reject "a path application nameth its type's endpoints" (infer emptyEnvironment (overPath (PathApply (Local 0) IntervalZero (Local 1) (Local 1)))),
+    rejectContaining "a path application nameth its type's endpoints" "cannot unify normal forms" (infer emptyEnvironment (overPath (PathApply (Local 0) IntervalZero (Local 1) (Local 1)))),
     rejectContaining "only a path is applied at an interval value" "requireth a path" (infer emptyEnvironment (overPath (PathLambda (PathApply (Local 3) (Local 0) (Local 3) (Local 3))))),
     expectEq "coercion from a point to itself is the value" (Right (overLine (Local 0))) $
       normalise emptyEnvironment (overLine (Coerce (Apply Explicit (Local 3) (Local 0)) (Local 1) (Local 1) (Local 0))),
@@ -187,7 +187,7 @@ pathTests =
     rejectContaining "sides agree where both faces hold" "cannot unify" (infer emptyEnvironment (overPath (PathLambda (Compose (Local 4) IntervalZero IntervalOne [([(Local 0, IntervalOne)], at 2 (Local 0)), ([(Local 0, IntervalOne)], Local 4)] (Local 3))))),
     rejectContaining "a side hath the composition's type on its face" "cannot unify" (infer emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([], Local 1)] (Local 2)))),
     accepts "a side whose face cannot hold needeth no type" (infer emptyEnvironment (overPath (Compose (Local 3) IntervalZero IntervalOne [([(IntervalZero, IntervalOne)], Local 1)] (Local 2)))),
-    -- under `α`, `e: α ≃ α`, `j: 𝕀`, and `a: α`, where `≃` standeth in for
+    -- under `A`, `e: A ≃ A`, `j: 𝕀`, and `a: A`, where `≃` standeth in for
     -- the primitive with only its function, the field that glue readeth.
     expectEq "a glue type is its case's type where that case's face holdeth" (Right (overGlue (Local 3))) $
       normalise primitives (overGlue (Glue (Local 3) [GlueCase [] (Local 3) (Local 2)])),
@@ -208,36 +208,36 @@ pathTests =
       either error id . defineInductive emptyEnvironment $
         InductiveDeclaration equivalence (inductionSymbol equivalence) 2 2 [] (Pi Explicit first (Pi Explicit second (Sort (LMax (LParam 0) (LParam 1))))) [(SymbolId PrimitiveModule "equivalent", Pi Implicit first (Pi Implicit second (Pi Explicit (Pi Explicit (Local 1) (Local 1)) (Apply Explicit (Apply Explicit (Global equivalence [LParam 0, LParam 1]) (Local 2)) (Local 1)))))]
     overGlue = Lambda Explicit (sort 0) . Lambda Explicit (Apply Explicit (Apply Explicit (Global equivalence [LZero, LZero]) (Local 0)) (Local 0)) . Lambda Explicit Interval . Lambda Explicit (Local 2)
-    -- `point: [α: *; α; *]`, whose one constructor `at: [a: α; α point a]`
+    -- `point: [A: *; A; *]`, whose one constructor `at: [a: A; A point a]`
     -- is at its field.
     point = name "point"
     pointed =
       either error id . defineInductive emptyEnvironment $
         InductiveDeclaration point (inductionSymbol point) 1 0 [] (Pi Explicit (sort 0) (Pi Explicit (Local 0) (sort 0))) [(name "at", Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (Apply Explicit (Global point []) (Local 1)) (Local 0))))]
-    -- binders `α`, `a: α`, `b: α`, `p: {_ ^ α} path a b`, and `x: α point a`.
+    -- binders `A`, `a: A`, `b: A`, `p: {_ ^ A} path a b`, and `x: A point a`.
     overPoint = overPath . Lambda Explicit (Apply Explicit (Apply Explicit (Global point []) (Local 3)) (Local 2))
-    -- `box: [α: *; *]`, whose one constructor `put: [@α: *; α; α box]` hath η.
+    -- `box: [A: *; *]`, whose one constructor `put: [@A: *; A; A box]` hath η.
     box = name "box"
     put = name "put"
     boxed =
       either error id . defineInductive emptyEnvironment $
         InductiveDeclaration box (inductionSymbol box) 1 0 [] (Pi Explicit (sort 0) (sort 0)) [(put, Pi Implicit (sort 0) (Pi Explicit (Local 0) (Apply Explicit (Global box []) (Local 1))))]
-    putOf ty value = Apply Explicit (Apply Implicit (Global put []) ty) value
-    -- binders `α: [𝕀; *]`, then `a: 0 α`.
+    putOf ty = Apply Explicit (Apply Implicit (Global put []) ty)
+    -- binders `A: [𝕀; *]`, then `a: 0 A`.
     overBoxLine = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (Apply Explicit (Local 0) IntervalZero)
-    -- binders `α`, then `r: α box`.
+    -- binders `A`, then `r: A box`.
     overBox = Lambda Explicit (sort 0) . Lambda Explicit (Apply Explicit (Global box []) (Local 0))
-    -- binders `α: [𝕀; *]`, `j: 𝕀`, and `a: α j`.
+    -- binders `A: [𝕀; *]`, `j: 𝕀`, and `a: A j`.
     overLine = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit Interval . Lambda Explicit (Apply Explicit (Local 1) (Local 0))
-    -- binders `π: [𝕀; *]`, `β`, and `f: [0 π; β]`.
+    -- binders `P: [𝕀; *]`, `B`, and `f: [0 P; B]`.
     overFunction = Lambda Explicit (Pi Explicit Interval (sort 0)) . Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Apply Explicit (Local 1) IntervalZero) (Local 1))
-    -- binders `α` and `f: [α; α]`.
+    -- binders `A` and `f: [A; A]`.
     overFunctions = Lambda Explicit (sort 0) . Lambda Explicit (Pi Explicit (Local 0) (Local 1))
     pathType = Path (Local 3) (Local 1) (Local 0)
     overPath body = Lambda Explicit (sort 0) (Lambda Explicit (Local 0) (Lambda Explicit (Local 1) (Lambda Explicit pathType body)))
     -- `p` at an interval value, under the given number of interval binders.
     at depth point = PathApply (Local depth) point (Local (depth + 2)) (Local (depth + 1))
-    -- `[α; β; f; g; h: [a: α; (a f) = (a g)]; f = g]`.
+    -- `[A; B; f; g; h: [a: A; (a f) = (a g)]; f = g]`.
     endo depth = Pi Explicit (Local depth) (Local depth)
     pointwise = Pi Explicit (Local 3) (Path (Local 4) (Apply Explicit (Local 2) (Local 0)) (Apply Explicit (Local 1) (Local 0)))
     extensionalityType = Pi Explicit (sort 0) (Pi Explicit (sort 0) (Pi Explicit (endo 1) (Pi Explicit (endo 2) (Pi Explicit pointwise (Path (endo 5) (Local 2) (Local 1))))))
@@ -292,7 +292,7 @@ universeTests =
               conflicting held = not (universeSatisfiable (added : held))
               without index = take index found ++ drop (index + 1) found
            in universeSatisfiable constraints && conflicting constraints QuickCheck.==>
-                conflicting found && all (\index -> not (conflicting (without index))) [0 .. length found - 1],
+                conflicting found && not (any (conflicting . without) [0 .. length found - 1]),
     -- the levels a signature is shown at satisfy its constraints.
     propertyTest "a shown universe assignment satisfieth its constraints" $
       QuickCheck.forAll constraintGenerator $ \constraints ->
@@ -303,7 +303,7 @@ universeTests =
           let bounded = constraints ++ [LevelBelow (LParam index) (LSucc (LSucc LZero)) | index <- [0, 1]]
               models = filter (\assignment -> all (satisfies assignment) bounded) [[a, b] | a <- [0 .. 2], b <- [0 .. 2]]
            in (universeSatisfiable bounded, universeEntails bounded conclusion)
-                QuickCheck.=== (not (null models), all (\assignment -> satisfies assignment conclusion) models),
+                QuickCheck.=== (not (null models), all (`satisfies` conclusion) models),
     propertyTest "entailed universe constraints hold in every bounded model" $
       QuickCheck.forAll constraintGenerator $ \constraints ->
         QuickCheck.forAll singleConstraintGenerator $ \conclusion ->

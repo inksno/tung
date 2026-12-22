@@ -7,22 +7,18 @@ bring type/or.tung
 bring type/string/building.tung
 
 ## a file path kept distinct from arbitrary strings at api boundaries.
-show type file_path: * { file_path_of: [string; file_path] }
+show type file_path: * { make: [string; file_path] }
 
 bizen: file_path hath_to string {
-  let convert: [t file_path_of:] ≔ t
+  let convert: [t make:] ≔ t
 }
 
-show let join: [t₀ file_path_of, t₁ file_path_of: file_path; file_path]
-  ≔ t₀ · '/' $ · t₁ $ file_path_of
+show let join: [t₀ make, t₁ make: file_path; file_path] ≔ t₀ · '/' $ · t₁ $ make
 
-show let read: [t file_path_of: file_path; (string ∨ string) effect]
-  ≔ t file~read
+show let read: [t make: file_path; (string ∨ string) effect] ≔ t file~read
 
-show let write
-  : [t file_path_of: file_path; contents: string; (string ∨ 𝟙) effect]
+show let write: [t make: file_path; contents: string; (string ∨ 𝟙) effect]
   ≔ t file~write contents
 
-show let append
-  : [t file_path_of: file_path; contents: string; (string ∨ 𝟙) effect]
+show let append: [t make: file_path; contents: string; (string ∨ 𝟙) effect]
   ≔ t file~append contents

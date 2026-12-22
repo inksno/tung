@@ -1,8 +1,8 @@
 ## a type raised to a higher universe. universes are not cumulative, so a
-## type in `* @0` is not in `* @1`; `α raise` holdeth one value of `α` and
-## liveth in any universe at or above `α`'s, since no input nameth `v` and
+## type in `* @0` is not in `* @1`; `A raise` holdeth one value of `A` and
+## liveth in any universe at or above `A`'s, since no input nameth `v` and
 ## each use chooseth it.
-show type raise: [α: * @u; * @(u ⊔ v)] { wrap: [α; α raise] }
+show type raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }
 
 ## the value a raise wrappeth.
-show let unwrap: [@α: *; a wrap: α raise; α] ≔ a
+show let unmake: [@A: *; a make: A raise; A] ≔ a

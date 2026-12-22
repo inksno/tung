@@ -1,1 +1,1 @@
-show type _upper: [α: *; *] { upper: [α; α _upper] }
+show type upper: [A: *; *] { make: [A; A upper] }

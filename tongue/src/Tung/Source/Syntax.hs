@@ -37,6 +37,7 @@ module Tung.Source.Syntax
     repeatedNames,
     freeNames,
     bindRequirementInputs,
+    bindClassRequirementInputs,
     bindRequirementChain,
     levelNames,
     sketch,
@@ -275,17 +276,28 @@ subexpressions = \case
       Declaration {..} -> maybe [] pure declarationAnnotation ++ [declarationBody]
       _ -> []
 
--- an implicit slot whose type applieth a class, as `@: ➝ category @ο`,
+-- an implicit slot whose type applieth a class, as `@: ➝ category @object`,
 -- bindeth each argument that is a bare name nothing else bindeth: it becometh
 -- an input just before the slot, its type left to inference. an `@` argument
--- becometh an input that no call writeth, as `@: ο:`, and any other a written
+-- becometh an input that no call writeth, as `@: object:`, and any other a written
 -- one, as `@➝:`. `@` arguments come first, since a class's objects precede
--- the arrows whose types name them. a name a later slot of the bracket
+-- the morphisms whose types name them. a name a later slot of the bracket
 -- bindeth stayeth unknown, so that slot cannot silently shadow the input.
 -- `known` answereth for a name bound outside the bracket, and `applieth`
 -- for a type that applieth a class.
 bindRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
-bindRequirementInputs known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
+bindRequirementInputs = bindRequirementInputsAs (const Implicit)
+
+-- in a class header a parent's written arguments stay written: they are what
+-- the class is about, so `[@: object monoidal ⊗ i; …]` is applied as
+-- `* closed ∧ 𝟙 →`. a named requirement's are implicit, as in a let, since
+-- search findeth the requirement from the other inputs: under
+-- `[@category: object category; …; f: a ➝ b; *]` the class is `f monic`.
+bindClassRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
+bindClassRequirementInputs = bindRequirementInputsAs \Parameter {parameterName} -> maybe Explicit (const Implicit) parameterName
+
+bindRequirementInputsAs :: (Parameter -> Plicity) -> (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
+bindRequirementInputsAs written known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
   where
     go _ [] = []
     go bound (parameter@Parameter {parameterPlicity, parameterType} : rest) =
@@ -296,9 +308,9 @@ bindRequirementInputs known applieth parameters = go (Set.fromList [name | Param
                   nubOrdOn
                     snd
                     [ (plicity, name)
-                    | (written, plicity) <- [(Implicit, Searched), (Explicit, Implicit)],
+                    | (marked, plicity) <- [(Implicit, Searched), (Explicit, written parameter)],
                       Argument argumentPlicity (Name name) <- arguments,
-                      argumentPlicity == written,
+                      argumentPlicity == marked,
                       name /= "_",
                       '~' `notElem` name,
                       Set.notMember name bound,

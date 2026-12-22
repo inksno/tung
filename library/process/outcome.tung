@@ -1,10 +1,8 @@
 ## captured process status and standard streams.
-show type _process_outcome: * {
-  process_outcome: [ℤ; string; string; _process_outcome]
-}
+show type process_outcome: * { make: [ℤ; string; string; process_outcome] }
 
-show let status: [status process_outcome _ _: _process_outcome; ℤ] ≔ status
+show let status: [status make _ _: process_outcome; ℤ] ≔ status
 
-show let output: [_ process_outcome output _: _process_outcome; string] ≔ output
+show let output: [_ make output _: process_outcome; string] ≔ output
 
-show let errors: [_ process_outcome _ errors: _process_outcome; string] ≔ errors
+show let errors: [_ make _ errors: process_outcome; string] ≔ errors

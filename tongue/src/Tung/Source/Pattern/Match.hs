@@ -26,6 +26,7 @@ module Tung.Source.Pattern.Match
   )
 where
 
+import Control.Applicative ((<|>))
 import Control.Monad (filterM, foldM, forM, forM_, unless, when, zipWithM)
 import Data.Bifunctor (first)
 import Data.Foldable (foldrM)
@@ -221,7 +222,7 @@ intersectPattern left right =
         (PLiteral literal, PLiteral other)
           | literal == other -> Just (named (PLiteral literal) (leftNames ++ rightNames))
         (PPoint point inner, PPoint other otherInner)
-          | point == other || isNothing point || isNothing other -> (\merged -> named (PPoint (maybe other Just point) merged) (leftNames ++ rightNames)) <$> intersectPattern inner otherInner
+          | point == other || isNothing point || isNothing other -> (\merged -> named (PPoint (point <|> other) merged) (leftNames ++ rightNames)) <$> intersectPattern inner otherInner
         _ -> Nothing
 
 -- explicit patterns fill explicit fields; omitted implicit fields are wildcards.
@@ -352,7 +353,7 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
               else pure Nothing
           case found of
             Nothing -> pure Nothing
-            Just abstracted -> E.speculate (abstraction (extend current Nothing ty) abstracted) >>= traverse (\(result, keep) -> result <$ keep)
+            Just abstracted -> E.speculate (abstraction (extend current Nothing ty) abstracted) >>= traverse (uncurry (<$))
       where
         abstraction inner abstracted = do
           requireUniverse inner =<< inferCore inner abstracted
@@ -668,8 +669,9 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               E.force ty >>= \case
                 N.VPath family left right -> do
                   term <- quote here value
-                  ends <- (,) <$> quote here left <*> quote here right
-                  applied <- eval here (PathApply term (localTerm here level) (fst ends) (snd ends))
+                  left' <- quote here left
+                  right' <- quote here right
+                  applied <- eval here (PathApply term (localTerm here level) left' right')
                   next <- E.instantiate family (N.VNeutral (N.NLocal level))
                   atPoints here applied next rest
                 _ -> E.failure "a path constructor applied beyond its paths"

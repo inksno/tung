@@ -8,13 +8,12 @@ module Test.Harness
     selectGroups,
     expect,
     expectEq,
-    expectPrefix,
+    expectFailure,
     propertyTest,
     parseOk,
     parseErr,
     typeOk,
     typeErr,
-    typeErrContaining,
     typeOkWith,
     typeErrWith,
     runnableErr,
@@ -35,9 +34,10 @@ import Control.Concurrent (forkIO, newEmptyMVar, newMVar, putMVar, takeMVar, wit
 import Control.Concurrent.QSem (newQSem, signalQSem, waitQSem)
 import Control.Exception (bracket, bracket_)
 import Control.Monad (foldM, forM, when)
-import Data.Functor ((<&>))
+import Data.Functor (void, (<&>))
 import Data.List (elemIndex, intercalate, isInfixOf, isPrefixOf, sortOn)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (fromMaybe)
 import Data.Time.Clock.POSIX (getPOSIXTime)
 import GHC.Conc (getNumProcessors)
 import System.Directory (createDirectory, getTemporaryDirectory, removePathForcibly)
@@ -75,7 +75,7 @@ runGroups groups = do
       jobs <- maybe processors (max 1) . (>>= readMaybe) <$> Environment.lookupEnv "TUNG_TEST_JOBS"
       slots <- newQSem jobs
       printing <- newMVar ()
-      let names = sortOn (\name -> maybe (length slowGroups) id (elemIndex name slowGroups)) (map fst groups)
+      let names = sortOn (\name -> fromMaybe (length slowGroups) (elemIndex name slowGroups)) (map fst groups)
           run name = bracket_ (waitQSem slots) (signalQSem slots) do
             let childEnvironment = ("TUNG_TEST_GROUP", name) : shared : filter ((`notElem` ["TUNG_TEST_GROUP", fst shared]) . fst) environment
             (status, output, errors) <- readCreateProcessWithExitCode (proc executable []) {env = Just childEnvironment} ""
@@ -133,10 +133,6 @@ expectEq :: (Eq a, Show a) => String -> a -> a -> Test
 expectEq name expected actual =
   expectMessage name (expected == actual) ("expected " ++ show expected ++ ", got " ++ show actual)
 
-expectPrefix :: String -> String -> String -> Test
-expectPrefix name prefix actual =
-  expectMessage name (prefix `isPrefixOf` actual) ("expected prefix " ++ show prefix ++ ", got " ++ show actual)
-
 propertyTest :: (QuickCheck.Testable property) => String -> property -> Test
 propertyTest name property = do
   result <-
@@ -151,28 +147,28 @@ propertyTest name property = do
     QuickCheck.Success {} -> Nothing
     _ -> Just (name ++ ": " ++ QuickCheck.output result)
 
-parseOk, parseErr, typeOk, typeErr, runnableErr :: String -> String -> Test
-parseOk name = expectEither name True . parseProgram
-parseErr name = expectEither name False . parseProgram
+parseOk, typeOk :: String -> String -> Test
+parseOk name = expectEq name (Right ()) . void . parseProgram
 typeOk name source = expectEq name "type ok" (checkSource False source Map.empty)
-typeErr name source = expectPrefix name "type error:" (checkSource False source Map.empty)
 
-typeErrContaining :: String -> String -> String -> Test
-typeErrContaining name expected source =
-  let actual = checkSource False source Map.empty
-   in expectMessage name ("type error:" `isPrefixOf` actual && expected `isInfixOf` actual) ("expected error containing " ++ show expected ++ ", got " ++ show actual)
+-- a rejection nameth the message it expecteth, after a name and before the
+-- source, so a case cannot pass by failing for another reason.
+parseErr, typeErr, runnableErr :: String -> String -> String -> Test
+parseErr name expected = expectFailure name "" expected . either id (const "accepted") . parseProgram
+typeErr name expected source = typeErrWith name expected source Map.empty
+runnableErr name expected source = expectFailure name "type error:" expected (checkSource True source Map.empty)
 
-runnableErr name source = expectPrefix name "type error:" (checkSource True source Map.empty)
-
-typeOkWith, typeErrWith :: String -> String -> Map.Map String String -> Test
+typeOkWith :: String -> String -> Map.Map String String -> Test
 typeOkWith name source imports = expectEq name "type ok" (checkSource False source imports)
-typeErrWith name source imports = expectPrefix name "type error:" (checkSource False source imports)
+
+typeErrWith :: String -> String -> String -> Map.Map String String -> Test
+typeErrWith name expected source imports = expectFailure name "type error:" expected (checkSource False source imports)
 
 evalOkWith :: String -> String -> Map.Map String String -> String -> Test
 evalOkWith name source imports expected = evaluateSource source imports >>= expectEq name expected
 
-evalTypeErrWith :: String -> String -> Map.Map String String -> Test
-evalTypeErrWith name source imports = evaluateSource source imports >>= expectPrefix name "eval error: type error:"
+evalTypeErrWith :: String -> String -> String -> Map.Map String String -> Test
+evalTypeErrWith name expected source imports = evaluateSource source imports >>= expectFailure name "eval error: type error:" expected
 
 -- `type ok`, or the parse or type error. a runnable source must also define
 -- `main`. a test's own modules join the compiled library.
@@ -234,11 +230,10 @@ libraryFor source imports = (standardSources, compiled)
           pure (either (const (Right Map.empty)) Right cached)
 {-# NOINLINE libraryFor #-}
 
-expectEither :: String -> Bool -> Either String a -> Test
-expectEither name wantRight result =
-  expectMessage name (wantRight == either (const False) (const True) result) $ case result of
-    Left message -> "unexpected rejection: " ++ message
-    Right _ -> "unexpected acceptance"
+-- a failure that beginneth with `prefix` and containeth `expected`.
+expectFailure :: String -> String -> String -> String -> Test
+expectFailure name prefix expected actual =
+  expectMessage name (prefix `isPrefixOf` actual && expected `isInfixOf` actual) ("expected a failure containing " ++ show expected ++ ", got " ++ show actual)
 
 expectMessage :: String -> Bool -> String -> Test
 expectMessage name passed detail = pure $ if passed then Nothing else Just (name ++ ": " ++ detail)

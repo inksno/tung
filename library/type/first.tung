@@ -7,26 +7,26 @@ bring type/optional.tung
 
 ## a value that `·` keepeth when it cometh first: the leftmost `some`
 ## winneth, and `none` is `one`.
-show type _first: [α: *; *] { first: [α optional; α _first] }
+show type first: [A: *; *] { make: [A optional; A first] }
 
-bizen: [@α: *; (α _first) semigroup_·] {
-  let ·: [a first:; b:] ≔ match a {
+bizen: [@A: *; (A first) semigroup_·] {
+  let ·: [a make:; b:] ≔ match a {
     none   ^ b,
-    c some ^ (c some) first
+    c some ^ (c some) make
   }
 
-  let ·_·: [a first:; _, _:] ≔ match a {
+  let ·_·: [a make:; _, _:] ≔ match a {
     none   ^ reflect,
     _ some ^ reflect
   }
 }
 
-bizen: [@α: *; (α _first) monoid_·] {
-  let one ≔ none first
+bizen: [@A: *; (A first) monoid_·] {
+  let one ≔ none make
 
   let one_·: [_:] ≔ reflect
 
-  let ·_one: [a first:] ≔ match a {
+  let ·_one: [a make:] ≔ match a {
     none   ^ reflect,
     _ some ^ reflect
   }

@@ -7,26 +7,25 @@ bring is.tung
 bring type/and.tung
 bring type/one.tung
 
-## a closed monoidal category: `β ⇨ γ` holdeth the morphisms from `β` to
-## `γ`, so a morphism from `α ⊗ β` to `γ` is exactly one from `α` to
-## `β ⇨ γ`, its `curry`, which `apply` undoeth. setting `β` after is left
-## adjoint to `β ⇨`.
-show class closed: [@ο: *; ➝: [ο; ο; *]; @category: ➝ category; ⊗: [ο; ο; ο];
-  ι: ο; @: ➝ monoidal ⊗ ι; ⇨: [ο; ο; ο]; *] {
-    let apply: [@β, @γ: ο; ((β ⇨ γ) ⊗ β) ➝ γ]
+## a closed monoidal category: `b ⇨ c` holdeth the morphisms from `b` to `c`,
+## so a morphism from `a ⊗ b` to `c` is exactly one from `a` to `b ⇨ c`, its
+## `curry`, which `apply` undoeth. setting `b` after is left adjoint to
+## `b ⇨`.
+show class closed: [@: object monoidal ⊗ unit; ⇨: [object; object; object]; *] {
+  let apply: [@b, @c: object; ((b ⇨ c) ⊗ b) ➝ c]
 
-    let curry: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ; α ➝ (β ⇨ γ)]
+  let curry: [@a, @b, @c: object; f: (a ⊗ b) ➝ c; a ➝ (b ⇨ c)]
 
-    let curry_apply: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ;
-      (((f curry) bimap (identity @➝ @_ @β)) ▷ apply) = f]
+  let curry_apply: [@a, @b, @c: object; f: (a ⊗ b) ➝ c;
+    (((f curry) bimap (identity @object @_ @b)) ▽ apply) = f]
 
-    let curry_unique: [@α, @β, @γ: ο; f: (α ⊗ β) ➝ γ; g: α ➝ (β ⇨ γ);
-      agree: ((g bimap (identity @➝ @_ @β)) ▷ apply) = f; g = (f curry)]
-  }
+  let curry_unique: [@a, @b, @c: object; f: (a ⊗ b) ➝ c; g: a ➝ (b ⇨ c);
+    agree: ((g bimap (identity @object @_ @b)) ▽ apply) = f; g = (f curry)]
+}
 
 ## functions are closed: a function from a pair is a function that returneth
 ## a function.
-bizen: → closed ∧ 𝟙 → {
+bizen: * closed ∧ 𝟙 → {
   let apply ≔ {f ⸴ b ^ b f}
 
   let curry: [f:] ≔ {a ^ {b ^ (a ⸴ b) f}}

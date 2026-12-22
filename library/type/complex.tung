@@ -9,51 +9,51 @@ bring class/algebra/total/hath_zero.tung
 bring class/elementary.tung
 bring class/hath_norm.tung
 
-show type complex: [α: *; *] { +i: [α; α; α complex] }
+show type complex: [A: *; *] { +i: [A; A; A complex] }
 
-show let real: [@α: *; (a +i _): α complex; α] ≔ a
+show let real: [@A: *; (a +i _): A complex; A] ≔ a
 
-show let imaginary: [@α: *; (_ +i b): α complex; α] ≔ b
+show let imaginary: [@A: *; (_ +i b): A complex; A] ≔ b
 
-show let unit: [@: α hath_zero; @: α hath_one; α complex] ≔ zero +i one
+show let unit: [@: A hath_zero; @: A hath_one; A complex] ≔ zero +i one
 
-bizen: [@: α hath_+; (α complex) hath_+] {
+bizen: [@: A hath_+; (A complex) hath_+] {
   let +: [a +i b, c +i d:] ≔ (a + c) +i (b + d)
 }
 
-bizen: [@: α hath_zero; (α complex) hath_zero] {
+bizen: [@: A hath_zero; (A complex) hath_zero] {
   let zero ≔ zero +i zero
 }
 
-bizen: [@: α hath_-; (α complex) hath_-] {
+bizen: [@: A hath_-; (A complex) hath_-] {
   let -: [a +i b:] ≔ (a -) +i (b -)
 }
 
-bizen: [@: α hath_+; @: α hath_-; @: α hath_·; (α complex) hath_·] {
+bizen: [@: A hath_+; @: A hath_-; @: A hath_·; (A complex) hath_·] {
   let ·: [a +i b, c +i d:] ≔ ((b · d) -+ (a · c)) +i ((a · d) + (b · c))
 }
 
-bizen: [@: α hath_one; @: α hath_zero; (α complex) hath_one] {
+bizen: [@: A hath_one; @: A hath_zero; (A complex) hath_one] {
   let one ≔ one +i zero
 }
 
-bizen: [@: α hath_+; @: α hath_-; @: α hath_·; @: α hath_/;
-  (α complex) hath_/] {
+bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_/;
+  (A complex) hath_/] {
     let /: [c +i d:] ≔ (
       let e ≔ (c · c $ + (d · d)) /
       yield (c · e) +i ((d -) · e)
     )
   }
 
-bizen: [@: α hath_+; @: α hath_-; @: α hath_·; @: α hath_÷;
-  (α complex) hath_÷] {
+bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_÷;
+  (A complex) hath_÷] {
     let ÷: [a +i b, c +i d:] ≔ (
       let e ≔ c · c $ + (d · d)
       yield ((a · c) + (b · d) $ ÷ e) +i ((a · d) -+ (b · c) $ ÷ e)
     )
   }
 
-bizen: [@: α hath_+; @: α hath_·; (α complex) hath_‖ α] {
+bizen: [@: A hath_+; @: A hath_·; (A complex) hath_‖ A] {
   let ‖: [a +i b:] ≔ (a · a) + (b · b)
 }
 

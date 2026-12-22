@@ -8,9 +8,9 @@ type nat: * {
   next: [nat; nat]
 }
 
-type list: [α: *; *] {
-  ∅: α list,
-  ‥: [head: α; tail: α list; α list]
+type list: [A: *; *] {
+  ∅: A list,
+  ‥: [head: A; tail: A list; A list]
 }
 
 ## a case function matcheth its inputs in order.
@@ -32,18 +32,18 @@ let plus: [nat; nat; nat] ≔ {
   a next, b ^ (a plus b) next
 }
 
-let length: [@α: *; α list; nat] ≔ {
+let length: [@A: *; A list; nat] ≔ {
   ∅        ^ zero,
   _ ‥ tail ^ (tail length) next
 }
 
 ## other inputs may change, as an accumulator doth.
-let reverse_onto: [@α: *; α list; α list; α list] ≔ {
+let reverse_onto: [@A: *; A list; A list; A list] ≔ {
   ∅,           done ^ done,
   head ‥ tail, done ^ tail reverse_onto (head ‥ done)
 }
 
-let map: [@α, @β: *; α list; [α; β]; β list] ≔ {
+let map: [@A, @B: *; A list; [A; B]; B list] ≔ {
   ∅,           _ ^ ∅,
   head ‥ tail, f ^ (head f) ‥ (tail map f)
 }
@@ -68,19 +68,19 @@ let fibonacci: [nat; nat] ≔ {
   (n next) next ^ ((n next) fibonacci) plus (n fibonacci)
 }
 
-let pairs: [@α: *; l: α list; count: nat; nat] ≔ match l {
+let pairs: [@A: *; l: A list; count: nat; nat] ≔ match l {
   _ ‥ (_ ‥ tail) ^ tail pairs (count next),
   _              ^ count
 }
 
-type vec: [α: *; nat; *] {
-  nil: α vec zero,
-  ‥′: [n: nat; head: α; tail: α vec n; α vec (n next)]
+type vec: [A: *; nat; *] {
+  nil: A vec zero,
+  ‥′: [n: nat; head: A; tail: A vec n; A vec (n next)]
 }
 
 ## a fixed length determineth the constructor's predecessor and tail length.
-let predecessor_two: [@α: *; α vec ((zero next) next); nat] ≔ {n ‥′ _ _ ^ n}
+let predecessor_two: [@A: *; A vec ((zero next) next); nat] ≔ {n ‥′ _ _ ^ n}
 
-let tail_two: [@α: *; α vec ((zero next) next); α vec (zero next)] ≔ {
+let tail_two: [@A: *; A vec ((zero next) next); A vec (zero next)] ≔ {
   _ ‥′ _ tail ^ tail
 }

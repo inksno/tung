@@ -307,7 +307,7 @@ recordUniverses directory programs = do
       present <- doesFileExist file
       previous <-
         if present
-          then either (const Map.empty) (either (const Map.empty) id) <$> (try (decodeFileOrFail file) :: IO (Either SomeException (Either (ByteOffset, String) ShownUniverses)))
+          then either (const Map.empty) (fromRight Map.empty) <$> (try (decodeFileOrFail file) :: IO (Either SomeException (Either (ByteOffset, String) ShownUniverses)))
           else pure Map.empty
       unless (previous == current) $
         void (try (encodeFile temporary current >> renameFile temporary file) :: IO (Either SomeException ()))

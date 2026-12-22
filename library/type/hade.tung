@@ -1,5 +1,4 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
@@ -9,91 +8,91 @@ bring is.tung
 bring type/and.tung
 bring type/one.tung
 
-## a step that readeth and replaceth a hade `σ` as it runneth in a monad
-## `φ`. it wrappeth `[σ; (α ∧ σ) φ]`, so that it hath its own monad: `bind`
-## handeth the hade left by one step to the next. `σ hade effect α` may perform
-## effects, and `σ hade bare α` is pure. its laws follow from `φ`'s.
-show type hade: [σ: *; φ: [*; *]; α: *; *] {
-  wrap: [[σ; (α ∧ σ) φ]; σ hade φ α]
+## a step that readeth and replaceth a hade `S` as it runneth in a monad
+## `F`. it wrappeth `[S; (A ∧ S) F]`, so that it hath its own monad: `bind`
+## handeth the hade left by one step to the next. `S hade effect A` may perform
+## effects, and `S hade bare A` is pure. its laws follow from `F`'s.
+show type hade: [S: *; F: [*; *]; A: *; *] {
+  make: [[S; (A ∧ S) F]; S hade F A]
 }
 
 ## the step a hade wrappeth, run from a starting hade; it yieldeth the outcome
 ## and the last hade.
-show let unwrap
-  : [@σ: *; @φ: [*; *]; @α: *; step wrap: σ hade φ α; s: σ; (α ∧ σ) φ]
+show let unmake
+  : [@S: *; @F: [*; *]; @A: *; step make: S hade F A; s: S; (A ∧ S) F]
   ≔ s step
 
 ## the current hade.
-show let get: [@σ: *; @: φ monad; σ hade φ σ] ≔ {s ^ (s ⸴ s) applicative~pure}
-  wrap
+show let get: [@S: *; @: F monad; S hade F S] ≔ {s ^ (s ⸴ s) applicative~pure}
+  make
 
 ## replace the hade.
-show let put: [@σ: *; @: φ monad; t: σ; σ hade φ 𝟙] ≔ {
+show let put: [@S: *; @: F monad; t: S; S hade F 𝟙] ≔ {
   _ ^ (only ⸴ t) applicative~pure
-} wrap
+} make
 
 ## tweak the hade.
-show let tweak: [@σ: *; @: φ monad; f: [σ; σ]; σ hade φ 𝟙] ≔ {
+show let tweak: [@S: *; @: F monad; f: [S; S]; S hade F 𝟙] ≔ {
   s ^ (only ⸴ (s f)) applicative~pure
-} wrap
+} make
 
-## run a step of `φ` that leaveth the hade alone.
-show let lift: [@σ: *; @: φ monad; @α: *; doing: α φ; σ hade φ α] ≔ {
+## run a step of `F` that leaveth the hade alone.
+show let lift: [@S: *; @: F monad; @A: *; doing: A F; S hade F A] ≔ {
   s ^ doing monad~bind {a ^ (a ⸴ s) applicative~pure}
-} wrap
+} make
 
 ## binding to a function is binding to any function that agreeth with it at
 ## every outcome.
 let lemma_bind_equal
-  : [@: φ monad; @α, @β: *; m: α φ; @f, @g: [α; β φ];
-    pointwise: [a: α; (a f) = (a g)]; (m monad~bind f) = (m monad~bind g)]
+  : [@: F monad; @A, @B: *; m: A F; @f, @g: [A; B F];
+    pointwise: [a: A; (a f) = (a g)]; (m monad~bind f) = (m monad~bind g)]
   ≔ (m monad~bind) leibnitz (pointwise extend)
 
-let pure: [@σ: *; @: φ monad; @α: *; a: α; σ hade φ α] ≔ {
+let pure: [@S: *; @: F monad; @A: *; a: A; S hade F A] ≔ {
   s ^ (a ⸴ s) applicative~pure
-} wrap
+} make
 
-let map: [@σ: *; @: φ monad; @α, @β: *; m: σ hade φ α; f: [α; β]; σ hade φ β]
-  ≔ {s ^ (m unwrap s) monad~bind {p ^ (p bimap f identity) applicative~pure}}
-  wrap
+let map: [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; B]; S hade F B]
+  ≔ {s ^ (m unmake s) monad~bind {p ^ (p bimap f identity) applicative~pure}}
+  make
 
 ## the continuation of `flat`: run the inner step from the hade left.
-let unfold: [@σ: *; @φ: [*; *]; @α: *; inner ⸴ t: (σ hade φ α) ∧ σ; (α ∧ σ) φ]
-  ≔ inner unwrap t
+let unfold: [@S: *; @F: [*; *]; @A: *; inner ⸴ t: (S hade F A) ∧ S; (A ∧ S) F]
+  ≔ inner unmake t
 
-let flat: [@σ: *; @: φ monad; @α: *; m: σ hade φ (σ hade φ α); σ hade φ α] ≔ {
-  s ^ (m unwrap s) monad~bind unfold
-} wrap
+let flat: [@S: *; @: F monad; @A: *; m: S hade F (S hade F A); S hade F A] ≔ {
+  s ^ (m unmake s) monad~bind unfold
+} make
 
-## a hade is the wrap of its step.
-let wrap_unwrap
-  : [@σ: *; @φ: [*; *]; @α: *; m: σ hade φ α; ((m unwrap) wrap) = m]
-  ≔ match m { _ wrap ^ reflect }
+## a hade is `make` of its step.
+let make_unmake
+  : [@S: *; @F: [*; *]; @A: *; m: S hade F A; ((m unmake) make) = m]
+  ≔ match m { _ make ^ reflect }
 
 let lemma_bimap_identity
-  : [@σ: *; @: φ monad; @α: *; p: α ∧ σ;
-    ((p bimap identity identity) applicative~pure @φ) = (p applicative~pure @φ)]
+  : [@S: *; @: F monad; @A: *; p: A ∧ S;
+    ((p bimap identity identity) applicative~pure @F) = (p applicative~pure @F)]
   ≔ match p { _ ⸴ _ ^ reflect }
 
 let lemma_bimap_bimap
-  : [@σ: *; @: φ monad; @α, @β, @γ: *; p: α ∧ σ; f: [α; β]; g: [β; γ];
-    (((p bimap f identity) bimap g identity) applicative~pure @φ) =
-      ((p bimap (f ▷ g) identity) applicative~pure @φ)]
+  : [@S: *; @: F monad; @A, @B, @C: *; p: A ∧ S; f: [A; B]; g: [B; C];
+    (((p bimap f identity) bimap g identity) applicative~pure @F) =
+      ((p bimap (f ▷ g) identity) applicative~pure @F)]
   ≔ match p { _ ⸴ _ ^ reflect }
 
 let lemma_map_map
-  : [@σ: *; @: φ monad; @α, @β, @γ: *; p: α ∧ σ; f: [α; β]; g: [β; γ];
-    (((p bimap f identity) applicative~pure @φ) monad~bind {
+  : [@S: *; @: F monad; @A, @B, @C: *; p: A ∧ S; f: [A; B]; g: [B; C];
+    (((p bimap f identity) applicative~pure @F) monad~bind {
       q ^ (q bimap g identity) applicative~pure
     }) = ((p bimap (f ▷ g) identity) applicative~pure)]
   ≔ ((p bimap f identity) pure_bind {q ^ (q bimap g identity) applicative~pure})
     transit (p lemma_bimap_bimap f g)
 
 let identity_map
-  : [@σ: *; @: φ monad; @α: *; m: σ hade φ α; (m map identity) = m]
+  : [@S: *; @: F monad; @A: *; m: S hade F A; (m map identity) = m]
   ≔ match m {
-    step wrap ^
-      wrap leibnitz
+    step make ^
+      make leibnitz
         ({
           s ^
             ((s step) lemma_bind_equal lemma_bimap_identity) transit
@@ -102,11 +101,11 @@ let identity_map
   }
 
 let map_map
-  : [@σ: *; @: φ monad; @α, @β, @γ: *; m: σ hade φ α; f: [α; β]; g: [β; γ];
+  : [@S: *; @: F monad; @A, @B, @C: *; m: S hade F A; f: [A; B]; g: [B; C];
     <{map, m, f, g} = (m map (f ▷ g))]
   ≔ match m {
-    step wrap ^
-      wrap leibnitz
+    step make ^
+      make leibnitz
         ({
           s ^ >{transit,
             (s step) bind_bind {p ^ (p bimap f identity) applicative~pure} {
@@ -118,28 +117,28 @@ let map_map
   }
 
 let pure_map
-  : [@σ: *; @: φ monad; @α, @β: *; a: α; f: [α; β];
-    ((a pure @σ @φ) map f) = ((a f) pure)]
-  ≔ wrap leibnitz
+  : [@S: *; @: F monad; @A, @B: *; a: A; f: [A; B];
+    ((a pure @S @F) map f) = ((a f) pure)]
+  ≔ make leibnitz
     ({s ^ (a ⸴ s) pure_bind {p ^ (p bimap f identity) applicative~pure}} extend)
 
 let pure_flat
-  : [@σ: *; @: φ monad; @α: *; m: σ hade φ α; ((m pure @σ @φ) flat) = m]
-  ≔ (wrap leibnitz ({s ^ (m ⸴ s) pure_bind unfold} extend)) transit
-    (m wrap_unwrap)
+  : [@S: *; @: F monad; @A: *; m: S hade F A; ((m pure @S @F) flat) = m]
+  ≔ (make leibnitz ({s ^ (m ⸴ s) pure_bind unfold} extend)) transit
+    (m make_unmake)
 
 ## wrapping an outcome with `pure` and unfolding it yieldeth it again.
 let lemma_pure_unfold
-  : [@σ: *; @: φ monad; @α: *; p: α ∧ σ;
-    (((p bimap pure identity) applicative~pure @φ) monad~bind unfold) =
+  : [@S: *; @: F monad; @A: *; p: A ∧ S;
+    (((p bimap pure identity) applicative~pure @F) monad~bind unfold) =
       (p applicative~pure)]
   ≔ match p { a ⸴ t ^ ((a pure) ⸴ t) pure_bind unfold }
 
 let map_pure_flat
-  : [@σ: *; @: φ monad; @α: *; m: σ hade φ α; ((m map pure) flat) = m]
+  : [@S: *; @: F monad; @A: *; m: S hade F A; ((m map pure) flat) = m]
   ≔ match m {
-    step wrap ^
-      wrap leibnitz
+    step make ^
+      make leibnitz
         ({
           s ^ >{transit,
             (s step) bind_bind {p ^ (p bimap pure identity) applicative~pure}
@@ -152,20 +151,20 @@ let map_pure_flat
 
 ## run a step, then the hade its outcome chooseth, from the hade left.
 let bind
-  : [@σ: *; @: φ monad; @α, @β: *; m: σ hade φ α; f: [α; σ hade φ β];
-    σ hade φ β]
-  ≔ {s ^ (m unwrap s) monad~bind {p ^ (p bimap f identity) unfold}} wrap
+  : [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; S hade F B];
+    S hade F B]
+  ≔ {s ^ (m unmake s) monad~bind {p ^ (p bimap f identity) unfold}} make
 
 ## mapping into hades and then flattening is binding.
 let map_flat
-  : [@σ: *; @: φ monad; @α, @β: *; m: σ hade φ α; f: [α; σ hade φ β];
+  : [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; S hade F B];
     ((m map f) flat) = (m bind f)]
-  ≔ wrap leibnitz
+  ≔ make leibnitz
     ({
       s ^ >{transit,
-        (m unwrap s) bind_bind {p ^ (p bimap f identity) applicative~pure}
+        (m unmake s) bind_bind {p ^ (p bimap f identity) applicative~pure}
           unfold,
-        (m unwrap s) lemma_bind_equal {
+        (m unmake s) lemma_bind_equal {
           p ^ (p bimap f identity) pure_bind unfold
         }
       }
@@ -173,17 +172,17 @@ let map_flat
 
 ## binding twice is binding once by the bound continuation.
 let lemma_bind_bind
-  : [@σ: *; @: φ monad; @α, @β, @γ: *; m: σ hade φ α; f: [α; σ hade φ β];
-    g: [β; σ hade φ γ]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
-  ≔ wrap leibnitz
+  : [@S: *; @: F monad; @A, @B, @C: *; m: S hade F A; f: [A; S hade F B];
+    g: [B; S hade F C]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
+  ≔ make leibnitz
     ({
       s ^
-        (m unwrap s) bind_bind {p ^ (p bimap f identity) unfold} {
+        (m unmake s) bind_bind {p ^ (p bimap f identity) unfold} {
           p ^ (p bimap g identity) unfold
         }
     } extend)
 
-bizen: [@σ: *; @: φ monad; (σ hade φ) functor] {
+bizen: [@S: *; @: F monad; (S hade F) functor] {
   let map ≔ map
 
   let identity_map ≔ identity_map
@@ -191,7 +190,7 @@ bizen: [@σ: *; @: φ monad; (σ hade φ) functor] {
   let map_map ≔ map_map
 }
 
-bizen: [@σ: *; @: φ monad; (σ hade φ) applicative] {
+bizen: [@S: *; @: F monad; (S hade F) applicative] {
   let pure ≔ pure
 
   let apply: [m, f…:] ≔ (f… map (m map)) flat
@@ -225,7 +224,7 @@ bizen: [@σ: *; @: φ monad; (σ hade φ) applicative] {
   }
 }
 
-bizen: [@σ: *; @: φ monad; (σ hade φ) monad] {
+bizen: [@S: *; @: F monad; (S hade F) monad] {
   let flat ≔ flat
 
   let pure_bind: [a, f:]

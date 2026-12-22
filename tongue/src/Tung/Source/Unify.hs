@@ -21,6 +21,7 @@ module Tung.Source.Unify
   ( Elaboration,
     termHoles,
     metaSpine,
+    blockedComputation,
     runElaboration,
     recover,
     failure,
@@ -131,7 +132,7 @@ data Inference = Inference
     unsettled :: Map.Map Int (Term, Set.Set Int),
     retryingEquations :: Bool,
     instanceGoals :: [InstanceGoal],
-    -- holes that an instance goal mentioned, such as a class carrier `?φ`.
+    -- holes that an instance goal mentioned, such as a class carrier `?F`.
     -- instance search and approximation solve them, not abstraction.
     carriers :: Set.Set Int,
     -- each `sorry` checked so far, newest first, for goal display.
@@ -245,7 +246,7 @@ located span = withExceptT (\message -> message {failureSpan = failureSpan messa
 -- run an action and keep its effects only if it succeedeth. instance search
 -- useth this to try candidates without leaking a failed unification.
 attempt :: Elaboration a -> Elaboration (Maybe a)
-attempt action = speculate action >>= traverse (\(result, commit) -> result <$ commit)
+attempt action = speculate action >>= traverse (uncurry (<$))
 
 -- run an action without keeping its effects. a success returneth the result and
 -- an action that keepeth them, so a search runneth each candidate once.
@@ -321,7 +322,7 @@ freshUniverses symbol =
   currentGlobals >>= maybe (failure "missing global definition") (freshLevels . definitionUniverses) . Map.lookup symbol
 
 entry :: Int -> Elaboration MetaEntry
-entry identity = Map.lookup identity . metaEntries <$> get >>= maybe (failure "unknown term inference hole") pure
+entry identity = get >>= maybe (failure "unknown term inference hole") pure . Map.lookup identity . metaEntries
 
 -- a hole applied to as many inputs as its telescope holdeth.
 entryApplied :: Int -> [a] -> Elaboration MetaEntry
@@ -546,7 +547,7 @@ unifyNow context waitingLeft waitingRight = do
     -- and neither nameth a local bound inside the equation: two binders at
     -- one depth may have different types, and a fieldless type's values are
     -- all equal. a pair never remembered is never found.
-    remembered base sides = all (null . termHoles) sides && all (>= depth - base) (concatMap freeIndices sides)
+    remembered base sides = all (null . termHoles) sides && all (all (>= depth - base) . freeIndices) sides
 
 unifyUnremembered :: K.Context -> N.Value -> N.Value -> Elaboration Bool
 unifyUnremembered context left right = do
@@ -565,10 +566,7 @@ unifyUnremembered context left right = do
         else
           meeting left right >>= \case
             Just (one, other) -> unifyNow context one other
-            Nothing ->
-              meetingField left right >>= \case
-                Just (one, other) -> unifyNow context one other
-                Nothing -> unifyForced context left right
+            Nothing -> unifyForced context left right
   where
     -- two projections of one field of folded values are equal when the
     -- values are, as two applications of one definition are; forced, each
@@ -580,29 +578,25 @@ unifyUnremembered context left right = do
               Just (True, keep) -> True <$ keep
               _ -> pure False
       _ -> pure False
-    -- a folded definition meeteth a folded field where it unfoldeth to one,
-    -- as an accessor `reciprocate_of.value` doth.
-    meetingField one other = case (one, other) of
-      (N.VGluedField index _ _, N.VGlued {}) -> fmap (one,) <$> reachField index other
-      (N.VGlued {}, N.VGluedField index _ _) -> fmap (,other) <$> reachField index one
-      _ -> pure Nothing
-    reachField index value = case value of
-      N.VGluedField other _ _ | other == index -> pure (Just value)
-      _ -> normalised (`N.unfoldOnceWith` value) >>= maybe (pure Nothing) (reachField index)
     -- a folded side that unfoldeth, one definition at a time, to the other
-    -- side's constant meeteth it there, as lean's lazy delta reduction doth:
-    -- two routes to one bizen are then equal without either dictionary, and
-    -- the proofs of its laws, being taken apart.
-    meeting left right = case (constantHead left, constantHead right) of
-      (Just (one, _), Just (other, _))
+    -- side's head meeteth it there, as lean's lazy delta reduction doth: two
+    -- routes to one bizen are then equal without either dictionary, and the
+    -- proofs of its laws, being taken apart. a folded field is a head too:
+    -- an accessor `reciprocate_of.value` unfoldeth to one, and a parent
+    -- `p.0` of a bizen's dictionary unfoldeth to the parent's bizen.
+    meeting left right = case (headOf left, headOf right) of
+      (Just one, Just other)
         | one /= other ->
             reach one right >>= \case
               Just unfolded -> pure (Just (left, unfolded))
               Nothing -> fmap (,right) <$> reach other left
       _ -> pure Nothing
-    reach name value = case constantHead value of
-      Just (head, _) | head == name -> pure (Just value)
+    reach name value = case headOf value of
+      Just head | head == name -> pure (Just value)
       _ -> normalised (`N.unfoldOnceWith` value) >>= maybe (pure Nothing) (reach name)
+    headOf = \case
+      N.VGluedField index _ _ -> Just (Right index)
+      value -> Left . fst <$> constantHead value
     -- two applications of one definition are equal when their levels and
     -- inputs are, as lean trieth first; only when those differ is either
     -- unfolded. the attempt is kept when every equation it leaveth waiting
@@ -811,7 +805,44 @@ unifyForced context left right = do
         if solved then pure True else abstracted identity arguments actual actual expected
       _ -> do
         blocked <- (||) <$> blockedComputation context actual <*> blockedComputation context expected
-        if blocked then blockedEqual actual expected else structure actual expected
+        if blocked
+          then fieldOfHole actual expected >>= \member -> if member then pure True else blockedEqual actual expected
+          else structure actual expected
+    -- a field of a hole, applied, equaleth the same field of a known value by
+    -- that value and its inputs, as lean's first-order approximation of
+    -- `@hom ?c ?i a b =?= @hom c i x y` or `?f.obj a =?= f.obj a` doth. a bizen
+    -- requirement's dictionary meeteth any value without holes, since
+    -- dictionaries are coherent; another hole meeteth only a value stuck on a
+    -- local whose type is its own, as `?m twice = b twice` doth in
+    -- `sameSpines`, which no unfolding decideth. the types are equated first,
+    -- as two records' fields of one index need not agree. so `f ▽ g` with two
+    -- categories in scope fixeth its dictionary by `f`'s morphism type, and a
+    -- family `[@a: A; (a F.object) ➝ (a G.object)]` fixeth the functors it
+    -- nameth. it is a guess as lean's is: `(a ?F.object) ➝ a` against
+    -- `((b G.object) F.object) ➝ b` taketh `F`, where `G ▷ F` was meant.
+    fieldOfHole one other = do
+      goals <- instanceGoals <$> get
+      let dictionaries = [identity | InstanceGoal {goalHole = N.VNeutral (N.NMeta identity _)} <- goals]
+          member = \case
+            N.VNeutral neutral | (N.NField index inner, spine) <- N.neutralSpine neutral -> Just (index, inner, map fst spine)
+            _ -> Nothing
+          meeting inner otherInner = case (dictionaryHole inner, dictionaryHole otherInner) of
+            (Just hole, Nothing)
+              | hole `elem` dictionaries -> Just (pure ())
+              | N.NMeta identity arguments <- inner -> Just (sameType identity arguments otherInner)
+            _ -> Nothing
+          sameType identity arguments otherInner = do
+            holeType <- traverse (quote depth) arguments >>= inferMeta context identity
+            spineType context (N.VNeutral otherInner) >>= maybe (failure "a field not stuck on a local") (unify context holeType)
+      case (member one, member other) of
+        (Just (index, inner, plicities), Just (otherIndex, otherInner, otherPlicities))
+          | index == otherIndex,
+            plicities == otherPlicities,
+            Just typed <- meeting inner otherInner <|> meeting otherInner inner ->
+              speculate (typed >> congruent one other) >>= \case
+                Just (True, keep) -> True <$ keep
+                _ -> pure False
+        _ -> pure False
     -- a blocked side's normal form keepeth the hole it waiteth on. a side
     -- whose folded form hath no hole cannot gain one by unfolding, so the
     -- equation waiteth without normalising either side, which for rational
@@ -903,7 +934,7 @@ unifyForced context left right = do
       failure =<< renderMismatchWith display depth <$> quoteFolded depth left <*> quoteFolded depth right
     -- a value of a fieldless family is its constructor or stuck, so another
     -- shape answereth without inference; a local's type is read first.
-    orUnit left right otherwise = do
+    orUnit left right fallback = do
       globals <- currentGlobals
       let (first', second') = case right of
             N.VNeutral (N.NLocal _) -> (right, left)
@@ -912,7 +943,7 @@ unifyForced context left right = do
         if all (mayBeUnit globals) [left, right]
           then unitTyped first' >>= \known -> if known then unitTyped second' else pure False
           else pure False
-      if unit then pure True else otherwise
+      if unit then pure True else fallback
     mayBeUnit globals = \case
       N.VNeutral neutral -> case N.neutralSpine neutral of
         (N.NGlobal name _, _)
@@ -1378,8 +1409,8 @@ approximateWith both = do
           | p == q,
             both || flexible actual /= flexible expected -> do
               Inference {solutionVersion = before, pendingEquations = waiting} <- get
-              -- the postponed parts are split at once, as `?φ ?a x = ∧ α x`
-              -- needeth two splits to reach `?φ = ∧`; each split shorteneth
+              -- the postponed parts are split at once, as `?F ?a x = ∧ A x`
+              -- needeth two splits to reach `?F = ∧`; each split shorteneth
               -- a spine, so this endeth. a split that only postponeth its parts
               -- is no progress, so a caller that retrieth on progress stopeth.
               -- a split whose parts contradict, as `?f x = g (h y)` with `x`

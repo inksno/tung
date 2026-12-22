@@ -1,10 +1,10 @@
-bring class/algebra/partial/semigroupoid.tung
+bring combinator.tung
 bring often.tung
 bring type/and.tung
 bring type/list.tung
 
 let can_divide
-  : [@: α hath_%; @: α hath_zero; @: α hath_≍; divisor, dividend: α; 𝟚]
+  : [@: A hath_%; @: A hath_zero; @: A hath_≍; divisor, dividend: A; 𝟚]
   ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {
@@ -19,7 +19,7 @@ bizen: _fizzbuzz hath_to string {
     fizz     ^ 'fizz',
     buzz     ^ 'buzz',
     fizzbuzz ^ 'fizzbuzz',
-    i raw    ^ i to @string
+    n raw    ^ n to @string
   }
 }
 

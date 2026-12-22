@@ -112,14 +112,14 @@ twoData = HostData "type/two.tung" "𝟚"
 listData = HostData "type/list.tung" "list"
 optionData = HostData "type/optional.tung" "optional"
 productData = HostData "type/and.tung" "∧"
--- a fallible host effect returneth `string ∨ α`: an error message or a result.
+-- a fallible host effect returneth `string ∨ A`: an error message or a result.
 sumData = HostData "type/or.tung" "∨"
 tableData = HostData "type/table.tung" "table"
 
 processResultData, requestData, responseData :: HostData
-processResultData = HostData "process/outcome.tung" "_process_outcome"
-requestData = HostData "web/request.tung" "_request"
-responseData = HostData "web/response.tung" "_response"
+processResultData = HostData "process/outcome.tung" "process_outcome"
+requestData = HostData "web/request.tung" "request"
+responseData = HostData "web/response.tung" "response"
 
 hostData :: [HostData]
 hostData = [oneData, twoData, listData, optionData, productData, sumData, tableData, processResultData, requestData, responseData]
@@ -133,9 +133,9 @@ hostDataSchemas =
     schema productData ["a", "b"] [("⸴", [a, b])],
     schema sumData ["a", "b"] [("inject₀", [a]), ("inject₁", [b])],
     schema tableData ["a", "b"] [("from_list", [listType (HostApp productName [a, b])])],
-    schema processResultData [] [("process_outcome", [integerType, textType, textType])],
-    schema requestData [] [("request", [textType, textType, headers, textType])],
-    schema responseData [] [("response", [naturalType, headers, textType])]
+    schema processResultData [] [("make", [integerType, textType, textType])],
+    schema requestData [] [("make", [textType, textType, headers, textType])],
+    schema responseData [] [("make", [naturalType, headers, textType])]
   ]
   where
     a = HostVar "a"
@@ -217,9 +217,9 @@ leftConstructorId = constructorId sumData "inject₀"
 rightConstructorId = constructorId sumData "inject₁"
 
 processResultConstructorId, requestConstructorId, responseConstructorId, tableConstructorId :: SymbolId
-processResultConstructorId = constructorId processResultData "process_outcome"
-requestConstructorId = constructorId requestData "request"
-responseConstructorId = constructorId responseData "response"
+processResultConstructorId = constructorId processResultData "make"
+requestConstructorId = constructorId requestData "make"
+responseConstructorId = constructorId responseData "make"
 tableConstructorId = constructorId tableData "from_list"
 
 -- catalogue names of the host data types.

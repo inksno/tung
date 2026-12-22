@@ -1,18 +1,18 @@
-bring class/order/semilattice_lower.tung
+bring class/algebra/order/semilattice_lower.tung
 bring combinator.tung
 bring is.tung
 bring type/three.tung
 bring type/two.tung
 
 ## an infimum semilattice with a greatest value.
-show class semilattice_lower_bounded: [α: *; @: α semilattice_lower; *] {
-  let ⊤: α
+show class semilattice_lower_bounded: [A: *; @: A semilattice_lower; *] {
+  let ⊤: A
 
-  let ⊤_⋏: [a: α; (⊤ ⋏ a) = a]
+  let ⊤_⋏: [a: A; (⊤ ⋏ a) = a]
 }
 
-bizen: [@: β semilattice_lower_bounded; @α: *;
-  (α → β) semilattice_lower_bounded] {
+bizen: [@: B semilattice_lower_bounded; @A: *;
+  (A → B) semilattice_lower_bounded] {
     let ⊤: [_:] ≔ ⊤
 
     let ⊤_⋏: [f:] ≔ {a ^ (a f) ⊤_⋏} extend

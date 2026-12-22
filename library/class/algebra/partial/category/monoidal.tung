@@ -7,53 +7,55 @@ bring is.tung
 bring type/and.tung
 bring type/one.tung
 
-## a monoidal category: the bifunctor `⊗` setteth objects of `➝` beside
-## each other, and `ι` beside an object leaveth it as it is. the
-## isomorphisms that reassociate and drop `ι` are natural, and the two ways
-## to reassociate four objects, the pentagon, and to drop `ι` between two,
+## a monoidal category: the bifunctor `⊗` setteth objects beside each
+## other, and `unit` beside an object leaveth it as it is. the
+## isomorphisms that reassociate and drop `unit` are natural, and the two ways
+## to reassociate four objects, the pentagon, and to drop `unit` between two,
 ## the triangle, agree.
-show class monoidal: [@ο: *; ➝: [ο; ο; *]; @category: ➝ category; ⊗: [ο; ο; ο];
-  @: ➝ bifunctor ➝ ➝ ⊗; ι: ο; *] {
-    let ⊗_⊗: [@α, @β, @γ: ο; ((α ⊗ β) ⊗ γ) ≅ (α ⊗ (β ⊗ γ)) @➝]
+show class monoidal: [object: *; @: object category;
+  ⊗: [object; object; object]; @: object bifunctor object object ⊗;
+  unit: object; *] {
+    let ⊗_⊗: [@a, @b, @c: object; ((a ⊗ b) ⊗ c) ≅ (a ⊗ (b ⊗ c))]
 
-    let unit_⊗: [@α: ο; (ι ⊗ α) ≅ α @➝]
+    let unit_⊗: [@a: object; (unit ⊗ a) ≅ a]
 
-    let ⊗_unit: [@α: ο; (α ⊗ ι) ≅ α @➝]
+    let ⊗_unit: [@a: object; (a ⊗ unit) ≅ a]
 
-    let ⊗_⊗_⇛: [@α₀, @α₁, @α₂, @β₀, @β₁, @β₂: ο; f₀: α₀ ➝ β₀; f₁: α₁ ➝ β₁;
-      f₂: α₂ ➝ β₂;
-      (((f₀ bimap f₁) bimap f₂) ▷ ((⊗_⊗ @β₀ @β₁ @β₂) forth)) =
-        (((⊗_⊗ @α₀ @α₁ @α₂) forth) ▷ (f₀ bimap (f₁ bimap f₂)))]
+    let ⊗_⊗_⇛: [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ ➝ b₀; f₁: a₁ ➝ b₁;
+      f₂: a₂ ➝ b₂;
+      (((f₀ bimap f₁) bimap f₂) ▽ ((⊗_⊗ @b₀ @b₁ @b₂) forth)) =
+        (((⊗_⊗ @a₀ @a₁ @a₂) forth) ▽ (f₀ bimap (f₁ bimap f₂)))]
 
-    let unit_⊗_⇛: [@α, @β: ο; f: α ➝ β;
-      (((identity @➝ @_ @ι) bimap f) ▷ ((unit_⊗ @β) forth)) =
-        (((unit_⊗ @α) forth) ▷ f)]
+    let unit_⊗_⇛: [@a, @b: object; f: a ➝ b;
+      (((identity @object @_ @unit) bimap f) ▽ ((unit_⊗ @b) forth)) =
+        (((unit_⊗ @a) forth) ▽ f)]
 
-    let ⊗_unit_⇛: [@α, @β: ο; f: α ➝ β;
-      ((f bimap (identity @➝ @_ @ι)) ▷ ((⊗_unit @β) forth)) =
-        (((⊗_unit @α) forth) ▷ f)]
+    let ⊗_unit_⇛: [@a, @b: object; f: a ➝ b;
+      ((f bimap (identity @object @_ @unit)) ▽ ((⊗_unit @b) forth)) =
+        (((⊗_unit @a) forth) ▽ f)]
 
-    let pentagon: [@α, @β, @γ, @δ: ο;
-      (((⊗_⊗ @(α ⊗ β) @γ @δ) forth) ▷ ((⊗_⊗ @α @β @(γ ⊗ δ)) forth)) =
-        ((((⊗_⊗ @α @β @γ) forth) bimap (identity @➝ @_ @δ)) ▷
-          (((⊗_⊗ @α @(β ⊗ γ) @δ) forth) ▷
-            ((identity @➝ @_ @α) bimap ((⊗_⊗ @β @γ @δ) forth))))]
+    let pentagon: [@a, @b, @c, @d: object;
+      (((⊗_⊗ @(a ⊗ b) @c @d) forth) ▽ ((⊗_⊗ @a @b @(c ⊗ d)) forth)) =
+        ((((⊗_⊗ @a @b @c) forth) bimap (identity @object @_ @d)) ▽
+          (((⊗_⊗ @a @(b ⊗ c) @d) forth) ▽
+            ((identity @object @_ @a) bimap ((⊗_⊗ @b @c @d) forth))))]
 
-    let triangle: [@α, @β: ο;
-      (((⊗_⊗ @α @ι @β) forth) ▷ ((identity @➝ @_ @α) bimap ((unit_⊗ @β) forth)))
-        = (((⊗_unit @α) forth) bimap (identity @➝ @_ @β))]
+    let triangle: [@a, @b: object;
+      (((⊗_⊗ @a @unit @b) forth) ▽
+        ((identity @object @_ @a) bimap ((unit_⊗ @b) forth))) =
+        (((⊗_unit @a) forth) bimap (identity @object @_ @b))]
   }
 
 ## functions with pairs and `𝟙` are monoidal: pairs reassociate and drop
 ## `𝟙` by computation.
-bizen: → monoidal ∧ 𝟙 {
-  let ⊗_⊗ ≔ {(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism_of {
+bizen: * monoidal ∧ 𝟙 {
+  let ⊗_⊗ ≔ {(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism~make {
     a ⸴ (b ⸴ c) ^ (a ⸴ b) ⸴ c
   } reflect reflect
 
-  let unit_⊗ ≔ {_ ⸴ a ^ a} isomorphism_of (only ⸴) reflect reflect
+  let unit_⊗ ≔ {_ ⸴ a ^ a} isomorphism~make (only ⸴) reflect reflect
 
-  let ⊗_unit ≔ {a ⸴ _ ^ a} isomorphism_of {a ^ a ⸴ only} reflect reflect
+  let ⊗_unit ≔ {a ⸴ _ ^ a} isomorphism~make {a ^ a ⸴ only} reflect reflect
 
   let ⊗_⊗_⇛: [_, _, _:] ≔ reflect
 

@@ -1,28 +1,28 @@
+bring class/algebra/order/hath_at_most.tung
+bring class/algebra/order/order_total.tung
 bring class/algebra/total/hath_add.tung
 bring class/algebra/total/hath_zero.tung
 bring class/algebra/total/monoid_add.tung
-bring class/order/hath_at_most.tung
-bring class/order/order_total.tung
 bring is.tung
 bring type/two.tung
 
 ## a distance space, or metric space: a `distance` between any two values of
-## `α`, measured in `β`. no distance is below `zero`, a value is at distance
+## `A`, measured in `B`. no distance is below `zero`, a value is at distance
 ## `zero` from itself and from nothing else, distance is the same both ways,
-## and going through a third value is never shorter. `β` is any totally
+## and going through a third value is never shorter. `B` is any totally
 ## ordered additive monoid, so distances may be rationals or naturals; reals,
 ## whose order is not decidable, cannot measure here.
-show class hath_distance: [α: *; β: * out; @: β monoid_+; @: β order_total; *] {
-  let distance: [α; α; β]
+show class hath_distance: [A: *; B: * out; @: B monoid_+; @: B order_total; *] {
+  let distance: [A; A; B]
 
-  let distance_nonnegative: [a, b: α; (zero ≤ (a distance b)) = yea]
+  let distance_nonnegative: [a, b: A; (zero ≤ (a distance b)) = yea]
 
-  let distance_self: [a: α; (a distance a) = zero]
+  let distance_self: [a: A; (a distance a) = zero]
 
-  let distance_zero: [a, b: α; at_zero: (a distance b) = zero; a = b]
+  let distance_zero: [a, b: A; at_zero: (a distance b) = zero; a = b]
 
-  let distance_commute: [a, b: α; (a distance b) = (b distance a)]
+  let distance_commute: [a, b: A; (a distance b) = (b distance a)]
 
-  let distance_triangle: [a, b, c: α;
+  let distance_triangle: [a, b, c: A;
     ((a distance c) ≤ ((a distance b) + (b distance c))) = yea]
 }

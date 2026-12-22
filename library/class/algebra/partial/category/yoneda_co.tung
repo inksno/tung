@@ -1,0 +1,56 @@
+bring class/algebra/partial/category.tung
+bring class/algebra/partial/category/functor.tung category_functor
+bring class/algebra/partial/semigroupoid.tung
+bring class/functor.tung
+bring is.tung
+
+## the coyoneda lemma.
+show type coyoneda: [@: object semigroupoid; F: [object; *]; a: object; *] {
+  make: [@b: object; b F; b ➝ a; F coyoneda a]
+}
+
+## a coyoneda's functor: mapping composeth the waiting morphism.
+show let to_⇒: [@: object category; F: [object; *]; object ⇒ *]
+  ≔ (F coyoneda) category_functor~make {
+    g ^ {v make f ^ v make (f semigroupoid~▽ g)}
+  } {
+    @a ^ {
+      c: F coyoneda a ^ match c { v make f ^ (v make) leibnitz (f ▽_identity) }
+    } extend
+  } {
+    @a, @b, @c, f, g ^ {
+      d: F coyoneda a ^ match d {
+        v make e ^ (v make) leibnitz ((e ▽_▽ f g) symmetry)
+      }
+    } extend
+  }
+
+## on types, a coyoneda is a `functor` whether or not `F` is one.
+bizen: [@F: [*; *]; (F coyoneda) functor] {
+  let map: [v make f:; g:] ≔ v make (f semigroupoid~▽ g)
+
+  let identity_map ≔ {_ make _ ^ reflect}
+
+  let map_map ≔ {_ make _, _, _ ^ reflect}
+}
+
+## a value with nothing yet to map.
+show let lift
+  : [@: object category; @F: [object; *]; @a: object; v: a F; F coyoneda a]
+  ≔ v make category~identity
+
+## map the hidden value by the waiting morphism.
+show let unlift
+  : [@: object category; @F: object ⇒ *; @a: object;
+    v make f: F.object coyoneda a; a F.object]
+  ≔ v (f F.map)
+
+## lifting a value and taking it back giveth the value. the other way holdeth
+## only after `unlift`: `v make f` and the lift of `v` mapped by `f` are
+## different values with one meaning. a set quotient would identify them,
+## but a value leaveth a quotient only for a set, so `unlift` would then
+## need `a F.object` to be one.
+show let unlift_lift
+  : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
+    ((v lift) unlift) = v]
+  ≔ {e ^ v e} leibnitz (F.identity_map @a)

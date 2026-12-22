@@ -289,7 +289,7 @@ braceLike :: Piece -> Bool
 braceLike piece = maybe False (\token -> token == TLBrace || isBraceKeyword token) (pieceToken piece)
 
 -- terms of one item: each space may break, filling lines, except after `:`
--- and `$`, and there is no space inside a name such as `x.field` or `@α`.
+-- and `$`, and there is no space inside a name such as `x.field` or `@A`.
 -- a term that doth not fit beginneth a continuation line, two columns in. a
 -- `match` head and a brace opening a block stay on the line before them.
 sequenceDoc :: [Node] -> Doc

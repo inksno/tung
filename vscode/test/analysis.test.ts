@@ -5,7 +5,7 @@ import { analyzed } from "./compiler.ts";
 test("declaration annotations expose definitions and scoped parameters in incomplete buffers", async () => {
   const source = [
     "show let count:* ≔ ℤ",
-    "show let identity:[@α:*; x:α; α] ≔ x",
+    "show let identity:[@A:*; x:A; A] ≔ x",
     "let hath_+: [x:; y:ℤ; ℤ] ≔ x + y",
     "let answer:count ≔ +42",
     "let outside ≔ x",
@@ -222,25 +222,25 @@ test("a later slot seeth an earlier one, and a block's let stayeth in its block"
 });
 test("a requirement's argument bindeth an input only when nothing else bindeth it", async () => {
   const source =
-    "let twice:[@: ➝ category @ο; @α: ο; f: α ➝ α; α ➝ α] ≔ f\nlet once:[@➝: [*; *; *]; @: ➝ category; [*; *; *]] ≔ ➝";
+    "let twice:[@: ➝ category @object; @A: object; f: A ➝ A; A ➝ A] ≔ f\nlet once:[@➝: [*; *; *]; @: ➝ category; [*; *; *]] ≔ ➝";
   const model = await analyzed(source, "file:///inputs.tung");
   const named = (text: string) =>
     model.tokens.filter((token) => token.text === text);
-  const objects = named("ο");
+  const objects = named("object");
   for (const use of objects.slice(1))
     assert.equal(findDefinition(model, use)?.token.offset, objects[0].offset);
-  const arrows = named("➝");
-  for (const use of arrows.slice(1, 3))
-    assert.equal(findDefinition(model, use)?.token.offset, arrows[0].offset);
+  const morphisms = named("➝");
+  for (const use of morphisms.slice(1, 3))
+    assert.equal(findDefinition(model, use)?.token.offset, morphisms[0].offset);
   // a written slot of the name winneth over the requirement's argument.
-  const [written, inRequirement, inBody] = arrows.slice(3);
+  const [written, inRequirement, inBody] = morphisms.slice(3);
   assert.equal(
     findDefinition(model, inRequirement)?.token.offset,
     written.offset,
   );
   assert.equal(findDefinition(model, inBody)?.token.offset, written.offset);
   assert.equal(
-    model.definitions.some((definition) => definition.bareName === "ο"),
+    model.definitions.some((definition) => definition.bareName === "object"),
     false,
   );
 });

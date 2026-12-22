@@ -1,6 +1,5 @@
 bring _foreign.tung
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
@@ -16,26 +15,26 @@ bring type/one.tung
 ## the host's effects form a monad. effects are opaque to conversion, so these
 ## three laws of `effect_pure` and `effect_bind` are listed assumptions; every
 ## effect law below is proved from them.
-show axiom effect_pure_bind: [@α, @β: *; a: α; f: [α; β effect];
+show axiom effect_pure_bind: [@A, @B: *; a: A; f: [A; B effect];
   ((a effect_pure) effect_bind f) = (a f)]
 
-show axiom effect_bind_pure: [@α: *; m: α effect;
+show axiom effect_bind_pure: [@A: *; m: A effect;
   (m effect_bind effect_pure) = m]
 
-show axiom effect_bind_bind: [@α, @β, @γ: *; m: α effect; f: [α; β effect];
-  g: [β; γ effect];
+show axiom effect_bind_bind: [@A, @B, @C: *; m: A effect; f: [A; B effect];
+  g: [B; C effect];
   <{effect_bind, m, f, g} = (m effect_bind {a ^ (a f) effect_bind g})]
 
 ## binding to a function is binding to any function that agreeth with it at
 ## every outcome.
 show let bind_equal
-  : [@α, @β: *; m: α effect; @f, @g: [α; β effect];
-    pointwise: [a: α; (a f) = (a g)]; (m effect_bind f) = (m effect_bind g)]
+  : [@A, @B: *; m: A effect; @f, @g: [A; B effect];
+    pointwise: [a: A; (a f) = (a g)]; (m effect_bind f) = (m effect_bind g)]
   ≔ (m effect_bind) leibnitz (pointwise extend)
 
 ## mapping twice is mapping once with the composite.
 let map_map
-  : [@α, @β, @γ: *; m: α effect; f: [α; β]; g: [β; γ];
+  : [@A, @B, @C: *; m: A effect; f: [A; B]; g: [B; C];
     <{effect_bind, m, f ▷ effect_pure, g ▷ effect_pure} =
       (m effect_bind ((f ▷ g) ▷ effect_pure))]
   ≔ (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
@@ -43,7 +42,7 @@ let map_map
 
 ## mapping and then flattening is binding.
 let map_flat
-  : [@α, @β: *; m: α effect; f: [α; β effect];
+  : [@A, @B: *; m: A effect; f: [A; B effect];
     <{effect_bind, m, f ▷ effect_pure, identity} = (m effect_bind f)]
   ≔ (m effect_bind_bind (f ▷ effect_pure) identity) transit
     (m bind_equal {a ^ (a f) effect_pure_bind {d ^ d}})
@@ -77,12 +76,12 @@ bizen: effect applicative {
     ((f ▷ g) effect_pure_bind (m map)) symmetry
   }
 
-  let pure_apply: [@α, @β:; a, f…:]
+  let pure_apply: [@A, @B:; a, f…:]
     ≔ f… bind_equal {tweak ^ a effect_pure_bind (tweak ▷ effect_pure)}
 }
 
 bizen: effect monad {
-  let flat: [@α: *; doings: (α effect) effect; α effect]
+  let flat: [@A: *; doings: (A effect) effect; A effect]
     ≔ doings effect_bind identity
 
   let pure_bind: [a, f:]

@@ -1,7 +1,7 @@
 bring type/two.tung
 
-show class hath_one: [α: *; *] {
-  let one: α
+show class hath_one: [carrier: *; *] {
+  let one: carrier
 }
 
 bizen: 𝟚 hath_one {

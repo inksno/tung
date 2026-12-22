@@ -1,81 +1,52 @@
 bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/dual.tung
+bring class/algebra/partial/category/cone.tung
 bring class/algebra/partial/category/functor.tung
 bring class/algebra/partial/category/isomorphism.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## a cone over the diagram `φ` with apex `λ`: a morphism to each object of
-## the diagram that agreeth with the diagram's morphisms.
-show let cone
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @_: ➝₀ ⇒ ➝₁ φ;
-    @λ: ο₁; p: [@α: ο₀; λ ➝₁ (α φ)]; *]
-  ≔ [@α, @β: ο₀; f: α ➝₀ β; ((p @α) ▷ (f map: (α φ) ➝₁ (β φ))) = (p @β)]
+show type limit: [@: A category; @: B category; F: A ⇒ B; *] {
+  make: [apex: B; project: [@a: A; apex ➝ (a F.object)];
+    natural: [@a₀, @a₁: A; f: a₀ ➝ a₁;
+      ((project @a₀) ▽ (f F.map)) = (project @a₁)];
+    factor: [c: F cone; c.apex ➝ apex];
+    factor_▽: [c: F cone; @a: A; ((c factor) ▽ (project @a)) = (c.project @a)];
+    factor_unique: [@b: B; g, h: b ➝ apex;
+      agree: [@a: A; (g ▽ (project @a)) = (h ▽ (project @a))]; g = h]; F limit]
+}
 
-## a limit of the diagram `φ`: a cone `p` with apex `λ` through which every
-## cone factoreth by exactly one morphism into `λ`.
-show type limit: [@: ο₀: *; @➝₀: [ο₀; ο₀; *]; @: ο₁: *; @➝₁: [ο₁; ο₁; *];
-  @φ: [ο₀; ο₁]; @category₀: ➝₀ category; @category₁: ➝₁ category;
-  @functor: ➝₀ ⇒ ➝₁ φ; @λ: ο₁; p: [@α: ο₀; λ ➝₁ (α φ)]; *] {
-    limit_of: [p_cone: p cone @➝₀ @➝₁ @φ;
-      factor: [@μ: ο₁; c: [@α: ο₀; μ ➝₁ (α φ)]; c_cone: c cone @➝₀ @➝₁ @φ;
-        μ ➝₁ λ];
-      factor_▷: [@μ: ο₁; c: [@α: ο₀; μ ➝₁ (α φ)]; c_cone: c cone @➝₀ @➝₁ @φ;
-        @α: ο₀; ((c factor c_cone) ▷ (p @α)) = (c @α)];
-      factor_unique: [@μ: ο₁; g, h: μ ➝₁ λ;
-        agree: [@α: ο₀; (g ▷ (p @α)) = (h ▷ (p @α))]; g = h]; p limit @➝₀]
-  }
+show let to_cone: [@: A category; @: B category; @F: A ⇒ B; l: F limit; F cone]
+  ≔ l.apex cone~make l.project l.natural
 
 ## a morphism through which the limit factoreth itself is `identity`.
 show let factor_self
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @λ: ο₁;
-    p: [@α: ο₀; λ ➝₁ (α φ)]; limiting: p limit @➝₀; g: λ ➝₁ λ;
-    agree: [@α: ο₀; (g ▷ (p @α)) = (p @α)]; g = identity]
-  ≔ match limiting {
-    _ limit_of _ _ alone ^
-      g alone identity {@α ^ (agree @α) transit (((p @α) identity_▷) symmetry)}
+  : [@: A category; @: B category; @F: A ⇒ B; l: F limit; g: l.apex ➝ l.apex;
+    agree: [@a: A; (g ▽ (l.project @a)) = (l.project @a)];
+    g = category~identity]
+  ≔ g l.factor_unique category~identity {
+    @a ^ (agree @a) transit (((l.project @a) identity_▽) symmetry)
   }
 
-## two limits of one diagram have isomorphic apexes: each factoreth through
-## the other, and both round trips factor the limit through itself.
+## two limits of one diagram have isomorphic apexes.
 show let unique
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ;
-    @λ, @μ: ο₁; p: [@α: ο₀; λ ➝₁ (α φ)]; q: [@α: ο₀; μ ➝₁ (α φ)];
-    p_limit: p limit @➝₀; q_limit: q limit @➝₀; λ ≅ μ @➝₁]
-  ≔ match p_limit, q_limit {
-    p_cone limit_of p_factor p_▷ _, q_cone limit_of q_factor q_▷ _ ^ (
-      let there: λ ➝₁ μ ≔ p q_factor p_cone
-      let again: μ ➝₁ λ ≔ q p_factor q_cone
-      yield there isomorphism_of again
-        (p factor_self p_limit (there ▷ again) {
-          @α ^ >{transit,
-            there ▷_▷ again (p @α),
-            (there ▷ _) leibnitz (q p_▷ @μ q_cone @α),
-            p q_▷ @λ p_cone @α
-          }
-        })
-        (q factor_self q_limit (again ▷ there) {
-          @α ^ >{transit,
-            again ▷_▷ there (q @α),
-            (again ▷ _) leibnitz (p q_▷ @λ p_cone @α),
-            q p_▷ @μ q_cone @α
-          }
-        })
-    )
-  }
-
-## a colimit of the diagram `φ`: a cocone `p` with apex `λ` that factoreth
-## through every cocone by exactly one morphism out of `λ`. it is a limit in
-## the duals of the two categories, `p`'s morphisms wrapped.
-show let limit_co
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ; @λ: ο₁;
-    p: [@α: ο₀; (α φ) ➝₁ λ]; *]
-  ≔ {@α ^ (p @α) wrap} limit @(➝₀ dual) @(➝₁ dual) @φ
-
-## two colimits of one diagram have isomorphic apexes: they are limits of
-## the dual, whose apexes are isomorphic there.
-show let unique_co
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ;
-    @λ, @μ: ο₁; p: [@α: ο₀; (α φ) ➝₁ λ]; q: [@α: ο₀; (α φ) ➝₁ μ];
-    p_limit: p limit_co @➝₀; q_limit: q limit_co @➝₀; λ ≅ μ @➝₁]
-  ≔ ({@α ^ (p @α) wrap} unique {@α ^ (q @α) wrap} p_limit q_limit) ≅_unwrap
+  : [@: A category; @: B category; @F: A ⇒ B; l₀, l₁: F limit;
+    l₀.apex ≅ l₁.apex]
+  ≔ (
+    let forth ≔ (l₀ to_cone) l₁.factor
+    let back ≔ (l₁ to_cone) l₀.factor
+    yield forth isomorphism~make back
+      (l₀ factor_self (forth ▽ back) {
+        @a ^ >{transit,
+          forth ▽_▽ back (l₀.project @a),
+          (forth ▽ _) leibnitz ((l₁ to_cone) l₀.factor_▽ @a),
+          (l₀ to_cone) l₁.factor_▽ @a
+        }
+      })
+      (l₁ factor_self (back ▽ forth) {
+        @a ^ >{transit,
+          back ▽_▽ forth (l₁.project @a),
+          (back ▽ _) leibnitz ((l₀ to_cone) l₁.factor_▽ @a),
+          (l₁ to_cone) l₀.factor_▽ @a
+        }
+      })
+  )

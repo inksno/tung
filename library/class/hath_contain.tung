@@ -1,6 +1,6 @@
 bring type/two.tung
 
 ## an container whose membership can be decided.
-show class hath_∋: [α, β: *; *] {
-  let ∋: [α; β; 𝟚]
+show class hath_∋: [A, B: *; *] {
+  let ∋: [A; B; 𝟚]
 }

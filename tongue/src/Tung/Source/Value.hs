@@ -33,7 +33,7 @@ quoteDisplayWith normaliser depth value =
   where
     -- a constructor, literal, or variable is progress. a stuck
     -- computation is not, and neither is a type or function, so an alias
-    -- such as `α → β` stayeth folded.
+    -- such as `A → B` stayeth folded.
     progress _ _ forced = case forced of
       VLiteral {} -> True
       VNeutral neutral -> case neutralSpine neutral of

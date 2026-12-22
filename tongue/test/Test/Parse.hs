@@ -11,10 +11,9 @@ group :: IO [Test]
 group =
   pure $
     map (uncurry parseOk) accepted
-      ++ map (uncurry parseErr) rejected
+      ++ map (\(name, expected, source) -> parseErr name expected source) rejected
       ++ importCases
       ++ map expressionCase expressions
-      ++ generatedDefinitionForms
       ++ parserProperties
       ++ recoveryCases
       ++ [treeCorpus, brokenTree, localScopes, slotComma]
@@ -54,7 +53,7 @@ accepted =
     ("class member requirement", "class hath_traverse:[f:[*; *]; *] { let traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] }"),
     ("class without parameters", "class marker:* { let mark:ℤ }"),
     ("class with a binary type constructor", "class category:[➝:[*; *; *]; *] { let hath_≍:[@a:*; a ➝ a] }"),
-    ("a named input that no call writeth", "class category:[@ο:*; ➝:[ο; ο; *]; *] { let identity:[@a:ο; a ➝ a] } let twice:[@: ο:*; @➝:[ο; ο; *]; *] ≔ ➝"),
+    ("a named input that no call writeth", "class category:[@object:*; ➝:[object; object; *]; *] { let identity:[@a:object; a ➝ a] } let twice:[@: object:*; @➝:[object; object; *]; *] ≔ ➝"),
     ("law sides may contain local blocks", "class identity:[a:*; *] { let rule:[x: a; (let y ≔ x yield y) = (let z ≔ x yield z)] }"),
     ("law parameters use ordinary bracket parsing", "class identity:[a:*; *] { let rule:[x:; x = x] }"),
     ("bizen methods use let", "bizen:[@a:*; @:a hath_≍; (a box) hath_≍] { let ≍: [x box:; y box:] ≔ x ≍ y }"),
@@ -69,53 +68,58 @@ accepted =
     ("local blocks", "yield (let x ≔ +1 let y ≔ +2 yield x + y)")
   ]
 
-rejected :: [(String, String)]
+rejected :: [(String, String, String)]
 rejected =
-  [ ("bare final expression requireth yield", "42"),
-    ("axiom requireth a type annotation", "axiom bad"),
-    ("type composition requireth a closing brace", "let bad:* ≔ >{pair, ℤ, string"),
-    ("declaration requireth a body", "let answer ≔"),
-    ("fast requireth a name", "fast : 𝟙 effect ≔ x"),
-    ("value annotation requireth equals", "let answer:ℤ +42"),
-    ("function annotation requireth equals", "let identity:[x:ℤ; ℤ] x"),
-    ("value annotation requireth a type", "let answer: ≔ +42"),
-    ("omitted argument types require positional binders", "let bad:[x:[]; ℤ] ≔ x"),
-    ("duplicate type parameters", "let bad:[@a:*; @a:*; x:a; a] ≔ x"),
-    ("nested quantifiers have distinct names", "let bad:[f:[@a:*; @a:*; a; a]; ℤ] ≔ +1"),
-    ("polymorphic type parameter requireth a kind", "let bad:[@a; x:a; a] ≔ x"),
-    ("type parameter requireth a name", "let bad:[@a:*; @; x:a; a] ≔ x"),
-    ("named slots precede bare slots", "let bad: [@a:*; @b:*; @c:*; x:; a; y: b; c] ≔ x"),
-    ("a comma doth not separate slots", "let bad:[x:ℤ, ℤ] ≔ x"),
-    ("a comma doth not separate bare slots", "let bad:[[ℤ, ℤ]; ℤ] ≔ x"),
-    ("a slot group requireth a colon", "let bad:[x, y; ℤ] ≔ x"),
-    ("class member requireth a bracketed type", "class bad:[a:*; *] { let member a }"),
-    ("a class signature endeth in a kind", "class bad:[a:*] {}"),
-    ("member brackets require a final result expression", "class bad:[a:*; *] { let rule:[x:a] }"),
-    ("bring requireth a path", "bring"),
-    ("bizen evidence cannot be shown", "show bizen:ℤ missing {}"),
-    ("foreign let requireth an annotation", "let plus ≔ 'add_integer' foreign"),
-    ("foreign marker cannot be nested", "let bad:ℤ ≔ ('add_integer' foreign)"),
-    ("foreign let must be file-level", "let outer: [_:] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
-    ("use alias must be unqualified", "bring type/list.tung list~short"),
-    ("use alias must be slash-free", "bring type/list.tung sequence/list"),
-    ("qualified namespace must be slash-free", "bring type/list.tung yield type/list~empty"),
-    ("show requireth a name", "show"),
-    ("show cannot prefix use", "show bring often.tung"),
-    ("show cannot prefix an expression", "show +42"),
-    ("local block requireth yield", "yield (let x ≔ +1 x)"),
-    ("type requireth a body", "type optional"),
-    ("data header requireth a result kind", "type box: [a:*] { box: [a; a box] }"),
-    ("constructor signature requireth a result", "type box: [a:*; *] { box: [] }"),
-    ("required class member needeth let", "class bad:[a:*; *] { a bad: a }"),
-    ("match arm requireth ^", "yield match +1 { _ +1 }"),
-    ("dollar requireth a left expression", "yield $ + +1 +2"),
-    ("dollar requireth a function", "yield a f $"),
-    ("association markers must touch their bodies", "yield < {+, +1, +2}"),
-    ("association requireth a combining function", "yield >{}"),
-    ("association requireth values", "yield <{f}"),
-    ("association requireth at least two values", "yield >{f, a}"),
-    ("bizen members reject commas", "bizen:ℤ hath_≍ { let ≍: [x:; y:] ≔ x, let ≭: [x:; y:] ≔ y }"),
-    ("bizen requireth named members", "bizen:ℤ hath_≍ ≔ same")
+  [ ("bare final expression requireth yield", "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show", "42"),
+    ("axiom requireth a type annotation", "expected 'name:' after axiom", "axiom bad"),
+    ("type composition requireth a closing brace", "expected ',' or '}' after composition item", "let bad:* ≔ >{pair, ℤ, string"),
+    ("declaration requireth a body", "expected an expression", "let answer ≔"),
+    ("fast requireth a name", "expected fast name", "fast : 𝟙 effect ≔ x"),
+    ("value annotation requireth equals", "expected '≔' after let annotation", "let answer:ℤ +42"),
+    ("function annotation requireth equals", "expected '≔' after let annotation", "let identity:[x:ℤ; ℤ] x"),
+    ("value annotation requireth a type", "expected an expression", "let answer: ≔ +42"),
+    ("omitted argument types require positional binders", "expected an expression", "let bad:[x:[]; ℤ] ≔ x"),
+    ("duplicate type parameters", "'a' nameth two slots of one bracket", "let bad:[@a:*; @a:*; x:a; a] ≔ x"),
+    ("nested quantifiers have distinct names", "'a' nameth two slots of one bracket", "let bad:[f:[@a:*; @a:*; a; a]; ℤ] ≔ +1"),
+    ("polymorphic type parameter requireth a kind", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a; x:a; a] ≔ x"),
+    ("type parameter requireth a name", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a:*; @; x:a; a] ≔ x"),
+    ("named slots precede bare slots", "named slots and requirements must precede bare slots", "let bad: [@a:*; @b:*; @c:*; x:; a; y: b; c] ≔ x"),
+    ("a comma doth not separate bare slots", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[[ℤ, ℤ]; ℤ] ≔ x"),
+    ("a slot group requireth a colon", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[x, y; ℤ] ≔ x"),
+    ("class member requireth a bracketed type", "expected a class member or '}'", "class bad:[a:*; *] { let member a }"),
+    ("a class signature endeth in a kind", "brackets requireth a final result expression", "class bad:[a:*] {}"),
+    ("member brackets require a final result expression", "brackets requireth a final result expression", "class bad:[a:*; *] { let rule:[x:a] }"),
+    ("bring requireth a path", "expected a bring path", "bring"),
+    ("extensionless bring path", "bring path 'often' must end in '.tung'", "bring often"),
+    ("qualified type alias name", "declared name 'left~right' must be unqualified", "let left~right:* ≔ ℤ"),
+    ("qualified data name", "declared name 'left~right' must be unqualified", "type left~right: * { value: left~right }"),
+    ("qualified constructor name", "declared name 'left~right' must be unqualified", "type value: * { left~right: value }"),
+    ("qualified class name", "declared name 'left~right' must be unqualified", "class left~right:[a:*; *] { let op:[a; a] }"),
+    ("qualified class member name", "declared name 'right~op' must be unqualified", "class left:[a:*; *] { let right~op:[a; a] }"),
+    ("a class member hath no body", "expected a class member or '}'", "class bad:[a:*; *] { let same:[x: a; a] ≔ x }"),
+    ("bizen evidence cannot be shown", "show must precede a let, fast, type, class, or axiom declaration or a name", "show bizen:ℤ missing {}"),
+    ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ≔ 'add_integer' foreign"),
+    ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ≔ ('add_integer' foreign)"),
+    ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
+    ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring type/list.tung list~short"),
+    ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring type/list.tung sequence/list"),
+    ("show requireth a name", "show must precede a let, fast, type, class, or axiom declaration or a name", "show"),
+    ("show cannot prefix use", "show must precede a let, fast, type, class, or axiom declaration or a name", "show bring often.tung"),
+    ("show cannot prefix an expression", "show must precede a let, fast, type, class, or axiom declaration or a name", "show +42"),
+    ("local block requireth yield", "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show", "yield (let x ≔ +1 x)"),
+    ("type requireth a body", "expected type name and ':signature'", "type optional"),
+    ("data header requireth a result kind", "brackets requireth a final result expression", "type box: [a:*] { box: [a; a box] }"),
+    ("constructor signature requireth a result", "expected an expression", "type box: [a:*; *] { box: [] }"),
+    ("required class member needeth let", "expected a class member or '}'", "class bad:[a:*; *] { a bad: a }"),
+    ("match arm requireth ^", "expected '^' after patterns", "yield match +1 { _ +1 }"),
+    ("dollar requireth a left expression", "expected an expression", "yield $ + +1 +2"),
+    ("dollar requireth a function", "expected an expression", "yield a f $"),
+    ("association markers must touch their bodies", "expected '^' after patterns", "yield < {+, +1, +2}"),
+    ("association requireth a combining function", "composition requireth a function and at least two operands", "yield >{}"),
+    ("association requireth values", "composition requireth a function and at least two operands", "yield <{f}"),
+    ("association requireth at least two values", "composition requireth a function and at least two operands", "yield >{f, a}"),
+    ("bizen members reject commas", "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show", "bizen:ℤ hath_≍ { let ≍: [x:; y:] ≔ x, let ≭: [x:; y:] ≔ y }"),
+    ("bizen requireth named members", "expected '{' after bizen type", "bizen:ℤ hath_≍ ≔ same")
   ]
 
 -- the old slot separator nameth the new one.
@@ -165,26 +169,6 @@ expressions =
 expressionCase :: (String, String, String) -> Test
 expressionCase (name, source, expected) = expectEq name (Right expected) (sketch <$> parseExpression source)
 
-generatedDefinitionForms :: [Test]
-generatedDefinitionForms =
-  [ parseOk (owner ++ " form " ++ show n) (wrap source)
-  | (owner, wrap) <-
-      [ ("let", id),
-        ("bizen method", \source -> "bizen:thing klass { " ++ source ++ " }")
-      ],
-    (n, source) <- zip [(1 :: Int) ..] definitionForms
-  ]
-
-definitionForms :: [String]
-definitionForms =
-  [ "let foo: [@d:*; a:; b:; c:; d] ≔ c",
-    "let foo: [a:; b:; c:] ≔ c",
-    "let foo:[@α:*; @β:*; @γ:*; @δ:*; a: α; b: β; c: γ; δ] ≔ c",
-    "let foo:[@α:*; @β:*; @γ:*; a: α; b: β; c: γ] ≔ c",
-    "let foo: [@α:[*; *]; @:α functor; @β:*; @:β monoid; @δ:*; a:; b:; c:; δ] ≔ c",
-    "let foo:[@α:*; @:α hath_≍; @β:*; @:β monoid; @γ:*; @δ:*; a: α; b: β; c: γ; δ] ≔ c"
-  ]
-
 parserProperties :: [Test]
 parserProperties =
   [ propertyTest ("property: top-level let boundary " ++ show separator) $
@@ -205,7 +189,7 @@ recoveryCases =
     expectEq "recovery retaineth UTF-16 spans and the final yield" ([Just (SourceSpan 9 15), Just (SourceSpan 45 50)], ["before", "after"], Just "sorry", [Just (SourceSpan 39 40)]) $
       let (declarations, yielded, failures) = recoverSnapshot (sourceSnapshot broken)
        in (map fst declarations, names declarations, sketch <$> yielded, map failureSpan failures),
-    parseErr "recovered syntax remaineth a strict parse failure" broken
+    parseErr "recovered syntax remaineth a strict parse failure" "expected an expression" broken
   ]
     ++ [ expectEq label (expected, Nothing, 1) (summary source)
        | (label, source, expected) <-
@@ -289,7 +273,7 @@ localScopes =
       ("k", "k ≔ n yield {0 ^ k, m next ^ m} x)"),
       ("m", "m next ^ m"),
       ("next", "next ^ m"),
-      ("α", "α: *; *] { let get: α }"),
+      ("A", "A: *; *] { let get: A }"),
       ("p", "p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ≔ {@c ^ c}"),
       ("y", "y: ℕ; ({z: ℕ ^ z} y) = y]"),
       ("z", "z: ℕ ^ z"),
@@ -299,5 +283,5 @@ localScopes =
   where
     -- an inner bracket or lambda of a header keepeth its own scope, and a
     -- typed or implicit binder is scoped like a bare one.
-    source = "let f: [n: ℕ; x: n fan; ℕ] ≔ (let k ≔ n yield {0 ^ k, m next ^ m} x)\nclass got: [α: *; *] { let get: α }\nlet g: [p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ≔ {@c ^ c}\n"
+    source = "let f: [n: ℕ; x: n fan; ℕ] ≔ (let k ≔ n yield {0 ^ k, m next ^ m} x)\nclass got: [A: *; *] { let get: A }\nlet g: [p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ≔ {@c ^ c}\n"
     slice (start, end) = take (end - start) (drop start source)

@@ -112,15 +112,15 @@ test("a requirement's argument that a visible name hath is that name", async (co
     model: getModel,
   } = await fixture(context, {
     "dep.tung":
-      "show let →:[α:*; β:*; *] ≔ [α; β]\nshow class category:[@ο:*; ➝:[ο; ο; *]; *] { let identity:[@α:ο; α ➝ α] }",
+      "show let →:[A:*; B:*; *] ≔ [A; B]\nshow class category:[@object:*; ➝:[object; object; *]; *] { let identity:[@A:object; A ➝ A] }",
     "main.tung":
-      "bring dep.tung\nlet kept:[@: → category; @: ➝ category @ο; @α: ο; α ➝ α] ≔ identity",
+      "bring dep.tung\nlet kept:[@: → category; @: ➝ category @object; @A: object; A ➝ A] ≔ identity",
   });
   const model = getModel();
   const arrow = model.tokens.find((token) => token.text === "→");
   const global = workspace.resolveAt(model.uri, start(arrow)).definition;
   assert.equal(global?.uri, pathToFileURL(path.join(root, "dep.tung")).href);
-  const objects = model.tokens.filter((token) => token.text === "ο");
+  const objects = model.tokens.filter((token) => token.text === "object");
   const input = workspace.resolveAt(
     model.uri,
     start(objects.at(-1)),

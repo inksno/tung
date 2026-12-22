@@ -171,7 +171,7 @@ let lemma_at_most_proposition: [a, b: ℝ; (a real~at_most b) proposition] ≔ {
 } function_proposition
 
 ## a function carried under the truncation.
-let lemma_map: [@α, @β: *; f: [α; β]; α truncate; β truncate]
+let lemma_map: [@A, @B: *; f: [A; B]; A truncate; B truncate]
   ≔ truncate~squash truncate~out {a ^ (a f) truncate~inside}
 
 ## a relation of truth values on `ℝ` that `≈` keepeth on each side, lifted to
@@ -192,7 +192,7 @@ let lift
   }
 
 ## a truncation is a proposition.
-let lemma_truncate_proposition: [α: *; (α truncate) proposition]
+let lemma_truncate_proposition: [A: *; (A truncate) proposition]
   ≔ truncate~squash
 
 ## each relation's truth value on `ℝ`, and how `≈` keepeth it on each side.

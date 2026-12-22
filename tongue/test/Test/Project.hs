@@ -2,6 +2,7 @@
 module Test.Project (group) where
 
 import Control.Exception (evaluate)
+import Control.Monad ((>=>))
 import Data.Map.Strict qualified as Map
 import System.Directory (canonicalizePath, createDirectoryIfMissing, createFileLink)
 import System.FilePath (takeDirectory, (</>))
@@ -161,10 +162,10 @@ universeRecord = withDirectory \root -> do
   outcomes <-
     traverse
       record
-      [ "show let wrap: [α: *; *] ≔ α let hidden: [α: *; *] ≔ α",
-        "show let wrap: [α: *; *] ≔ [α; α] let hidden: [α: *; *] ≔ *",
-        "show let wrap: [α: *; *] ≔ *",
-        "show let wrap: [α: *; *] ≔ *"
+      [ "show let wrap: [A: *; *] ≔ A let hidden: [A: *; *] ≔ A",
+        "show let wrap: [A: *; *] ≔ [A; A] let hidden: [A: *; *] ≔ *",
+        "show let wrap: [A: *; *] ≔ *",
+        "show let wrap: [A: *; *] ≔ *"
       ]
   expectEq "changed universe constraints of shown names" [[], [], [("a.tung", "wrap")], []] outcomes
 
@@ -207,12 +208,12 @@ interfaceRoundTrip = withDirectory \root -> do
         ( "b.tung",
           """
           show type two:* { one:two, other:two }
-          show class keeps:[α:*; *] { let keep:[α; α] }
+          show class keeps:[A:*; *] { let keep:[A; A] }
           bizen:two keeps { let keep:[x:] ≔ x }
           let secret:two ≔ one
           show let value:two ≔ secret keep
           show let number ≔ +7
-          type box:[α:*; *] { pack:[α; α box] }
+          type box:[A:*; *] { pack:[A; A box] }
           type rose:* { leaf:rose, node:[rose box; rose] }
           show let rose_sample:rose ≔ (leaf pack @rose) node
           show let depth:[rose; ℕ] ≔
@@ -238,7 +239,7 @@ interfaceRoundTrip = withDirectory \root -> do
     shared programs = case references programs of
       Nothing -> pure False
       Just symbols -> do
-        names <- traverse (\symbol -> evaluate symbol >>= makeStableName) symbols
+        names <- traverse (evaluate >=> makeStableName) symbols
         pure case names of
           first : rest -> all (== first) rest
           [] -> False

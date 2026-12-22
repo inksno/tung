@@ -7,40 +7,40 @@ bring combinator.tung
 bring is.tung
 
 ## a value with no effect: the monad that doth nothing, so that a transformer
-## over it, as `σ hade bare`, is pure.
-show type bare: [α: *; *] { wrap: [α; α bare] }
+## over it, as `S hade bare`, is pure.
+show type bare: [A: *; *] { make: [A; A bare] }
 
 ## the value a bare wrappeth.
-show let unwrap: [@α: *; a wrap: α bare; α] ≔ a
+show let unmake: [@A: *; a make: A bare; A] ≔ a
 
 bizen: bare functor {
-  let map: [a wrap:; f:] ≔ (a f) wrap
+  let map: [a make:; f:] ≔ (a f) make
 
-  let identity_map: [_ wrap:] ≔ reflect
+  let identity_map: [_ make:] ≔ reflect
 
-  let map_map: [_ wrap:; _, _:] ≔ reflect
+  let map_map: [_ make:; _, _:] ≔ reflect
 }
 
 bizen: bare applicative {
-  let pure ≔ wrap
+  let pure ≔ make
 
-  let apply: [a wrap, f wrap:] ≔ (a f) wrap
+  let apply: [a make, f make:] ≔ (a f) make
 
-  let apply_identity_pure: [_ wrap:] ≔ reflect
+  let apply_identity_pure: [_ make:] ≔ reflect
 
   let pure_apply_pure: [_, _:] ≔ reflect
 
-  let apply_apply: [_ wrap:; _, _:] ≔ reflect
+  let apply_apply: [_ make:; _, _:] ≔ reflect
 
-  let pure_apply: [_:; _ wrap:] ≔ reflect
+  let pure_apply: [_:; _ make:] ≔ reflect
 }
 
 bizen: bare monad {
-  let flat: [a wrap:] ≔ a
+  let flat: [a make:] ≔ a
 
   let pure_bind: [_, _:] ≔ reflect
 
-  let map_pure_flat: [_ wrap:] ≔ reflect
+  let map_pure_flat: [_ make:] ≔ reflect
 
-  let bind_bind: [_ wrap:; _, _:] ≔ reflect
+  let bind_bind: [_ make:; _, _:] ≔ reflect
 }

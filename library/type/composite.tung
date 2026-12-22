@@ -1,51 +1,50 @@
 bring class/algebra/partial/category.tung
 bring class/algebra/partial/category/isomorphism.tung
-bring class/algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring combinator.tung
 bring is.tung
 
-## `α (φ ⨾ χ)` wrappeth `(α φ) χ`: the functor `φ`, then `χ`, in the order
+## `A (F ⨾ G)` wrappeth `(A F) G`: the functor `F`, then `G`, in the order
 ## they apply. a wrap keepeth instance search on a type maker of its own; a
-## definition `{α ^ (α φ) χ}` would match every type function, so a search
+## definition `{A ^ (A F) G}` would match every type function, so a search
 ## that faileth would try it without end.
-show type ⨾: [φ, χ: [*; *]; α: *; *] { wrap: [(α φ) χ; α (φ ⨾ χ)] }
+show type ⨾: [F, G: [*; *]; A: *; *] { make: [(A F) G; A (F ⨾ G)] }
 
 ## the value a composite wrappeth.
-show let unwrap: [@φ, @χ: [*; *]; @α: *; a wrap: α (φ ⨾ χ); (α φ) χ] ≔ a
+show let unmake: [@F, @G: [*; *]; @A: *; a make: A (F ⨾ G); (A F) G] ≔ a
 
 ## wrapping is an isomorphism of types.
-show let wrap_≅: [@φ, @χ: [*; *]; @α: *; ((α φ) χ) ≅ (α (φ ⨾ χ)) @→]
-  ≔ wrap isomorphism_of unwrap reflect
-    ({c: α (φ ⨾ χ) ^ match c { _ wrap ^ reflect }} extend)
+show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))]
+  ≔ make isomorphism~make unmake reflect
+    ({c: A (F ⨾ G) ^ match c { _ make ^ reflect }} extend)
 
-## `φ`'s map, named apart from the composite's.
-let lemma_map: [@: φ functor; @α, @β: *; a: α φ; f: [α; β]; β φ] ≔ a map f
+## `F`'s map, named apart from the composite's.
+let lemma_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ≔ a map f
 
-let lemma_identity_map: [@: φ functor; @α: *; a: α φ; (a map identity) = a]
+let lemma_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
   ≔ a identity_map
 
 let lemma_map_map
-  : [@: φ functor; @α, @β, @γ: *; a: α φ; f: [α; β]; g: [β; γ];
+  : [@: F functor; @A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
     ((a map f) map g) = (a map (f ▷ g))]
   ≔ a map_map f g
 
 ## a functor after a functor is a functor: it mappeth inside both.
-bizen: [@: φ functor; @: χ functor; (φ ⨾ χ) functor] {
-  let map: [@α, @β: *; a wrap:; f:]
-    ≔ (a (lemma_map @χ) {b: α φ ^ b (lemma_map @φ) f}) wrap
+bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {
+  let map: [@A, @B: *; a make:; f:]
+    ≔ (a (lemma_map @G) {b: A F ^ b (lemma_map @F) f}) make
 
-  let identity_map: [@α: *; a wrap:]
-    ≔ wrap leibnitz
-      (({h: [α φ; α φ] ^ a (lemma_map @χ) h} leibnitz
-        ({b: α φ ^ b (lemma_identity_map @φ)} extend)) transit
-        (a (lemma_identity_map @χ)))
+  let identity_map: [@A: *; a make:]
+    ≔ make leibnitz
+      (({h: [A F; A F] ^ a (lemma_map @G) h} leibnitz
+        ({b: A F ^ b (lemma_identity_map @F)} extend)) transit
+        (a (lemma_identity_map @G)))
 
-  let map_map: [@α, @β, @γ: *; a wrap:; f, g:]
-    ≔ wrap leibnitz
-      ((a (lemma_map_map @χ) {b: α φ ^ b (lemma_map @φ) f} {
-        b: β φ ^ b (lemma_map @φ) g
+  let map_map: [@A, @B, @C: *; a make:; f, g:]
+    ≔ make leibnitz
+      ((a (lemma_map_map @G) {b: A F ^ b (lemma_map @F) f} {
+        b: B F ^ b (lemma_map @F) g
       }) transit
-        ({h: [α φ; γ φ] ^ a (lemma_map @χ) h} leibnitz
-          ({b: α φ ^ b (lemma_map_map @φ) f g} extend)))
+        ({h: [A F; C F] ^ a (lemma_map @G) h} leibnitz
+          ({b: A F ^ b (lemma_map_map @F) f g} extend)))
 }

@@ -24,14 +24,14 @@ let doubled: {i ^ (i loop) double} ≡ @(base ≡ base) (loop transit loop) ≔ 
 }
 
 ## a suspension hath a meridian from north to south for each value.
-type suspension: [α: *; *] {
-  north: α suspension,
-  south: α suspension,
-  meridian: [a: α; north ≡ @(α suspension) south]
+type suspension: [A: *; *] {
+  north: A suspension,
+  south: A suspension,
+  meridian: [a: A; north ≡ @(A suspension) south]
 }
 
 ## the two ends meet at the base, and every meridian goeth once around.
-let wind: [@α: *; s: α suspension; circle] ≔ {_: α suspension ^ circle} unbuild
+let wind: [@A: *; s: A suspension; circle] ≔ {_: A suspension ^ circle} unbuild
   suspension base base {_ ^ loop} s
 
 ## a sphere's surface is a square whose sides all stand still at the pole; its

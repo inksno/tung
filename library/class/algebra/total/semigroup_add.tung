@@ -2,8 +2,8 @@ bring class/algebra/total/hath_add.tung
 bring is.tung
 bring type/two.tung
 
-show class semigroup_+: [α: *; @: α hath_+; *] {
-  let +_+: [a, b, c: α; ((a + b) + c) = (a + (b + c))]
+show class semigroup_+: [carrier: *; @: carrier hath_+; *] {
+  let +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]
 }
 
 bizen: 𝟚 semigroup_+ {

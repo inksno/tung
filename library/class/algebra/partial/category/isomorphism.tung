@@ -3,77 +3,70 @@ bring class/algebra/partial/category/functor.tung
 bring class/algebra/partial/semigroupoid.tung
 bring is.tung
 
-## an isomorphism between `α` and `β` in the category `➝`: a morphism `forth`
-## and a morphism `back` that undo each other on both sides.
-show type ≅: [@: ➝ category @ο; α, β: ο; *] {
-  isomorphism_of: [forth: α ➝ β; back: β ➝ α;
-    forth_back: (forth ▷ back) = (identity @➝ @_ @α);
-    back_forth: (back ▷ forth) = (identity @➝ @_ @β); α ≅ β @➝]
+## an isomorphism between the objects.
+show type ≅: [@: object category; a, b: object; *] {
+  make: [forth: a ➝ b; back: b ➝ a;
+    forth_back: (forth ▽ back) = (category~identity @object @_ @a);
+    back_forth: (back ▽ forth) = (category~identity @object @_ @b); a ≅ b]
 }
 
-## the morphism an isomorphism taketh from `α` to `β`.
-show let forth: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; α ➝ β] ≔ match i {
-  f isomorphism_of _ _ _ ^ f
-}
+show let forth: [@: object category; @a, @b: object; i: a ≅ b; a ➝ b]
+  ≔ match i { f make _ _ _ ^ f }
 
-## the morphism an isomorphism taketh from `β` back to `α`.
-show let back: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; β ➝ α] ≔ match i {
-  _ isomorphism_of g _ _ ^ g
+show let back: [@: object category; @a, @b: object; i: a ≅ b; b ➝ a] ≔ match i {
+  _ make g _ _ ^ g
 }
 
 ## going forth and then back is `identity`.
 show let forth_back
-  : [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝;
-    ((i forth) ▷ (i back)) = (identity @➝ @_ @α)]
-  ≔ match i { _ isomorphism_of _ p _ ^ p }
+  : [@: object category; @a, @b: object; i: a ≅ b;
+    ((i forth) ▽ (i back)) = (category~identity @object @_ @a)]
+  ≔ match i { _ make _ p _ ^ p }
 
 ## going back and then forth is `identity`.
 show let back_forth
-  : [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝;
-    ((i back) ▷ (i forth)) = (identity @➝ @_ @β)]
-  ≔ match i { _ isomorphism_of _ _ p ^ p }
+  : [@: object category; @a, @b: object; i: a ≅ b;
+    ((i back) ▽ (i forth)) = (category~identity @object @_ @b)]
+  ≔ match i { _ make _ _ p ^ p }
 
 ## every object is isomorphic to itself by `identity`.
-show let ≅_reflect: [@: ➝ category @ο; @α: ο; α ≅ α @➝]
-  ≔ identity isomorphism_of identity (identity identity_▷) (identity identity_▷)
+show let ≅_reflect: [@: object category; @a: object; a ≅ a]
+  ≔ category~identity make category~identity (category~identity identity_▽)
+    (category~identity identity_▽)
 
 ## an isomorphism turned around is an isomorphism.
-show let ≅_symmetry: [@: ➝ category @ο; @α, @β: ο; i: α ≅ β @➝; β ≅ α @➝]
-  ≔ match i { f isomorphism_of g f_g g_f ^ g isomorphism_of f g_f f_g }
+show let ≅_symmetry: [@: object category; @a, @b: object; i: a ≅ b; b ≅ a]
+  ≔ match i { f make g f_g g_f ^ g make f g_f f_g }
 
 ## two isomorphisms in a row compose to an isomorphism.
 show let ≅_transit
-  : [@: ➝ category @ο; @α, @β, @γ: ο; i: α ≅ β @➝; j: β ≅ γ @➝; α ≅ γ @➝]
+  : [@: object category; @a, @b, @c: object; i: a ≅ b; j: b ≅ c; a ≅ c]
   ≔ match i, j {
-    f isomorphism_of g f_g g_f, h isomorphism_of k h_k k_h ^
-      (f ▷ h) isomorphism_of (k ▷ g) >{transit,
-        ((f ▷ h) ▷_▷ k g) symmetry,
-        (_ ▷ g) leibnitz (f ▷_▷ h k),
-        {e ^ (f ▷ e) ▷ g} leibnitz h_k,
-        (_ ▷ g) leibnitz (f ▷_identity),
+    f make g f_g g_f, h make k h_k k_h ^
+      (f ▽ h) make (k ▽ g) >{transit,
+        ((f ▽ h) ▽_▽ k g) symmetry,
+        (_ ▽ g) leibnitz (f ▽_▽ h k),
+        {e ^ (f ▽ e) ▽ g} leibnitz h_k,
+        (_ ▽ g) leibnitz (f ▽_identity),
         f_g
       } >{transit,
-        ((k ▷ g) ▷_▷ f h) symmetry,
-        (_ ▷ h) leibnitz (k ▷_▷ g f),
-        {e ^ (k ▷ e) ▷ h} leibnitz g_f,
-        (_ ▷ h) leibnitz (k ▷_identity),
+        ((k ▽ g) ▽_▽ f h) symmetry,
+        (_ ▽ h) leibnitz (k ▽_▽ g f),
+        {e ^ (k ▽ e) ▽ h} leibnitz g_f,
+        (_ ▽ h) leibnitz (k ▽_identity),
         k_h
       }
   }
 
 ## a functor taketh an isomorphism to an isomorphism.
 show let ≅_map
-  : [@: ➝₀ category @ο₀; @: ➝₁ category @ο₁; @φ: [ο₀; ο₁]; @: ➝₀ ⇒ ➝₁ φ;
-    @α, @β: ο₀; i: α ≅ β @➝₀; (α φ) ≅ (β φ) @➝₁]
+  : [@: A category; @: B category; F: A ⇒ B; @a₀, @a₁: A; i: a₀ ≅ a₁;
+    (a₀ F.object) ≅ (a₁ F.object)]
   ≔ match i {
-    f isomorphism_of g f_g g_f ^
-      (f (map @➝₀ @➝₁ @φ)) isomorphism_of (g (map @➝₀ @➝₁ @φ)) >{transit,
-        (f (▷_map @➝₀ @➝₁ @φ) g) symmetry,
-        (map @➝₀ @➝₁ @φ) leibnitz f_g,
-        identity_map @➝₀ @➝₁ @φ
-      } >{transit,
-        (g (▷_map @➝₀ @➝₁ @φ) f) symmetry,
-        (map @➝₀ @➝₁ @φ) leibnitz g_f,
-        identity_map @➝₀ @➝₁ @φ
-      }
+    f make g f_g g_f ^
+      (f F.map) make (g F.map) >{transit,
+        (f F.▽_map g) symmetry,
+        F.map leibnitz f_g,
+        F.identity_map
+      } >{transit, (g F.▽_map f) symmetry, F.map leibnitz g_f, F.identity_map}
   }

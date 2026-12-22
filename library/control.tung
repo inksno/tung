@@ -1,5 +1,5 @@
 bring _foreign.tung
-bring class/order/complement.tung
+bring class/algebra/order/complement.tung
 bring type/one.tung
 bring type/two.tung
 
@@ -13,7 +13,7 @@ show let when: [𝟚; 𝟙 effect; 𝟙 effect] ≔ {
 show let when_not: [two: 𝟚; doing: 𝟙 effect; 𝟙 effect] ≔ (two ∁) when doing
 
 ## pick and run one delayed branch.
-show let branch: [@α: *; 𝟚; [𝟙; α]; [𝟙; α]; α] ≔ {
+show let branch: [@A: *; 𝟚; [𝟙; A]; [𝟙; A]; A] ≔ {
   yea, f, _ ^ only f,
   nay, _, g ^ only g
 }

@@ -73,7 +73,7 @@ let branches: [@i: ℕ; known: i = i; i fan] ≔ match i {
 let fan_sample: 0 fan ≔ branches more
 
 ## function fields may occur inside an ordinary positive container.
-type thunk: [α: *; *] { hold: [[ℕ; α]; α thunk] }
+type thunk: [A: *; *] { hold: [[ℕ; A]; A thunk] }
 
 type rose: * {
   bud: rose,
