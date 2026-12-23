@@ -3,11 +3,11 @@ bring algebra/total/hath_one.tung
 bring algebra/total/monoid_multiply.tung
 bring algebra/total/semigroup_multiply.tung
 bring is.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## a value that `·` keepeth when it cometh first: the leftmost `some`
 ## winneth, and `none` is `one`.
-show type first: [A: *; *] { make: [A optional; A first] }
+show type first: [A: *; *] { make: [A option; A first] }
 
 bizen: [@A: *; (A first) semigroup_·] {
   let ·: [a make:; b:;] ≔ match a {

@@ -156,10 +156,10 @@ accepted =
     ("parameterised type alias is transparent", boolData ++ "let predicate:[a:*; *] ≔ [a; 𝟚] let member:ℤ predicate ≔ { _ ^ yea } let answer:𝟚 ≔ +1 member"),
     ("an arrow alias equaleth a unary function type", "let →:[A:*; B:*; *] ≔ [A; B] let id:[x: ℤ; ℤ] ≔ x let hath_≍:ℤ → ℤ ≔ id"),
     ("an alias applying a constructor to its parameters may stay unapplied", "let →:[A:*; B:*; *] ≔ [A; B] class marker:[F:[*; *; *]; *] { let mark:[@A:*; A F A; ℤ] } bizen fallback:→ marker { let mark: [_:;] ≔ +1 } let value:ℤ ≔ ({x ^ x}:[ℤ; ℤ]) mark"),
-    ("constructor application is curried", "type optional: [a:*; *] { none: a optional, some: [a; a optional] } let make ≔ some let value:ℤ optional ≔ +1 make"),
+    ("constructor application is curried", "type option: [a:*; *] { none: a option, some: [a; a option] } let make ≔ some let value:ℤ option ≔ +1 make"),
     ("indexed constructor refines a scrutinee in each branch", "type tag: [a:*; *] { integer: ℤ tag, textual: string tag } let inspect:[@a:*; x:a tag; ℤ] ≔ match x { integer ^ +1, textual ^ +2 }"),
     ("indexed payload returneth the refined result type", "type tag: [a:*; *] { integer: [ℤ; ℤ tag], textual: [string; string tag] } let unpack:[@a:*; x:a tag; a] ≔ match x { n integer ^ n, s textual ^ s }"),
-    ("higher-kinded GADT index refineth a type constructor", "type list: [a:*; *] { empty: a list } type optional: [a:*; *] { none: a optional } type tag: [f:[*; *]; *] { listed: list tag, optioned: optional tag } let choose:[@f:[*; *]; @a:*; x:f tag; a f] ≔ match x { listed ^ empty, optioned ^ none }"),
+    ("higher-kinded GADT index refineth a type constructor", "type list: [a:*; *] { empty: a list } type option: [a:*; *] { none: a option } type tag: [f:[*; *]; *] { listed: list tag, optioned: option tag } let choose:[@f:[*; *]; @a:*; x:f tag; a f] ≔ match x { listed ^ empty, optioned ^ none }"),
     ("existential payload may be inspected without escaping", "type packed: * { pack: [@a:*; a; packed] } let discard:[x:packed; ℤ] ≔ match x { value pack ^ +1 }"),
     ("empty type eliminator", "type 𝟘: * {} let initial:[@a:*; 𝟘; a] ≔ {} let eliminate:[𝟘; ℤ] ≔ initial"),
     ("alternative rows contribute to coverage", boolData ++ "let ok:ℤ ≔ match yea, nay { yea, _; _, yea ^ +1, nay, nay ^ +0 }"),
@@ -172,7 +172,7 @@ accepted =
     ("bizen context dischargeth inner need", equalPrelude ++ boxData ++ "bizen:[@a:*; @:a hath_≍; (a _box) hath_≍] { let ≍: [x box:; y box:;] ≔ x ≍ y }"),
     ("class law useth its own methods", "bring is.tung class hath_identity:[a:*; *] { let identity:[a; a] let rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x let rule ≔ sorry }"),
     ("a class may require a proposition that its instances must prove", "bring is.tung class claimed:[a:*; *] { let rule:[x: ℤ; x = +0] }"),
-    ("class member carrieth its own constraint", memberConstraint ++ "bizen:optional functor { let map: [value:; f:;] ≔ match value { none ^ none, x some ^ x f $ some } } bizen:optional applicative { let pure ≔ some let apply ≔ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:optional hath_traverse { let traverse: [value:; f:;] ≔ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ optional) optional ≔ (+1 some) traverse some"),
+    ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { let map: [value:; f:;] ≔ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { let pure ≔ some let apply ≔ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { let traverse: [value:; f:;] ≔ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ option) option ≔ (+1 some) traverse some"),
     ("existing parent bizen satisfieth child", classHierarchy ++ "bizen:ℤ hath_parent { let parent: [x:;] ≔ x } bizen:ℤ hath_child { let child: [x:;] ≔ x }"),
     ("child bizen may supply parent member", classHierarchy ++ "bizen:ℤ hath_child { let parent: [x:;] ≔ x let child: [x:;] ≔ x } let ok:ℤ ≔ +1 parent"),
     ("parametric child bizen useth its parent method", inheritedMethodHierarchy),
@@ -201,7 +201,7 @@ rejected =
     ("a bare slot bindeth no name", "cannot unify ℤ with [ℤ", "let bad:[ℤ; ℤ] ≔ +1"),
     ("captured local alias cannot become polymorphic", "cannot unify string with ℤ", "let +:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign let bad: [x:;] ≔ (let y ≔ x let number:ℤ ≔ y yield number + +1) yield 'oops' bad"),
     ("nested function cannot generalise a captured variable", "cannot unify ℤ with string", "let bad: [x:;] ≔ (let capture: [_:;] ≔ x let number:ℤ ≔ +0 capture let word:string ≔ +0 capture yield number)"),
-    ("constructor unification cannot change a nominal head", "cannot unify _box with optional", "type _box: [a:*; *] { box: [a; a _box] } type optional: [a:*; *] { some: [a; a optional] } let lift:[@f:[*; *]; x: ℤ f; ℤ f] ≔ x let twice:[@f:[*; *]; x: ℤ f; ℤ f] ≔ (x lift) lift let bad:ℤ optional ≔ (+1 box) twice"),
+    ("constructor unification cannot change a nominal head", "cannot unify _box with option", "type _box: [a:*; *] { box: [a; a _box] } type option: [a:*; *] { some: [a; a option] } let lift:[@f:[*; *]; x: ℤ f; ℤ f] ≔ x let twice:[@f:[*; *]; x: ℤ f; ℤ f] ≔ (x lift) lift let bad:ℤ option ≔ (+1 box) twice"),
     ("GADT branch cannot return a wrong indexed type", "cannot unify string with ℤ", "type tag: [a:*; *] { integer: ℤ tag, textual: string tag } let wrong:[@a:*; x:a tag; a] ≔ match x { integer ^ 'no', textual ^ 'yes' }"),
     ("existential constructor field cannot escape its branch", "cannot unify v2 with v0", "type packed: * { pack: [@a:*; a; packed] } let leak:[@a:*; x:packed; a] ≔ match x { value pack ^ value }"),
     ("inferred existential constructor field cannot escape", "a type is still unknown", "type packed: * { pack: [@a:*; a; packed] } let leak: [x: packed;] ≔ match x { value pack ^ value }"),
@@ -397,7 +397,7 @@ boundCases imports =
   ]
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
-    powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ all "
+    powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ ⊤ "
     semilatticePrefix = "bring algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:; _:;] ≔ item let ⋏_swallow ≔ sorry let ⋏_commute ≔ sorry let ⋏_⋏ ≔ sorry } "
     supremumPrefix = "bring algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:; _:;] ≔ item let ⋎_swallow ≔ sorry let ⋎_commute ≔ sorry let ⋎_⋎ ≔ sorry } "
 
@@ -420,7 +420,7 @@ redundantCoverageCases =
 
 memberConstraint :: String
 memberConstraint =
-  "type optional: [a:*; *] { none: a optional, some: [a; a optional] } type _box: [a:*; *] { box: [a; a _box] } "
+  "type option: [a:*; *] { none: a option, some: [a; a option] } type _box: [a:*; *] { box: [a; a _box] } "
     ++ "class functor:[f:[*; *]; *] { let map:[@a:*; @b:*; a f; [a; b]; b f] } "
     ++ "class applicative:[f:[*; *]; *] f functor { let pure:[@a:*; a; a f] let apply:[@a:*; @b:*; a f; [a; b] f; b f] } "
     ++ "class hath_traverse:[f:[*; *]; *] { let traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] } "
@@ -529,15 +529,15 @@ polymorphicPrelude = "type pair: * { pair_of: [number: ℤ; word: string; pair] 
 
 boolData, optionData, boxData, equalPrelude, classHierarchy, inheritedMethodHierarchy, parentDictionaryConstraint, effectPrelude :: String
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "
-optionData = "type optional: [a:*; *] { none: a optional, some: [a; a optional] } "
+optionData = "type option: [a:*; *] { none: a option, some: [a; a option] } "
 boxData = "type _box: [a:*; *] { box: [a; a _box] } "
 equalPrelude = boolData ++ "class hath_≍:[a:*; *] { let ≍:[a; a; 𝟚] } "
 classHierarchy = "class hath_parent:[a:*; *] { let parent:[a; a] } class hath_child:[a:*; *] a hath_parent { let child:[a; a] } "
 inheritedMethodHierarchy =
   "class magma:[a:*; *] { let combine:[a; a; a] } "
     ++ "class semigroup:[a:*; *] a magma {} "
-    ++ "type optional: [a:*; *] { none: a optional, some: [a; a optional] } "
-    ++ "bizen:[@a:*; @:a semigroup; (a optional) semigroup] { "
+    ++ "type option: [a:*; *] { none: a option, some: [a; a option] } "
+    ++ "bizen:[@a:*; @:a semigroup; (a option) semigroup] { "
     ++ "let combine ≔ { none, b ^ b, a, none ^ a, a some, b some ^ a combine b $ some } "
     ++ "}"
 parentDictionaryConstraint =

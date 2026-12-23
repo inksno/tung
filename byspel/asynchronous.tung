@@ -1,7 +1,7 @@
 bring often.tung
-bring type/optional.tung
+bring type/option.tung
 
-let whole: [ℤ optional; ℤ optional; ℤ] ≔ {
+let whole: [ℤ option; ℤ option; ℤ] ≔ {
   a some, b some ^ a + b,
   _,      _      ^ +0
 }

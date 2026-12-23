@@ -1,11 +1,11 @@
 bring often.tung
-bring type/optional.tung
+bring type/option.tung
 
 let fallback: float effect
   ≔ ('could not read a float; using 0.0' write_line) then (0.0 pure)
 
 let read_user: float effect ≔ read bind {
-  line some ^ match line to @(float optional) {
+  line some ^ match line to @(float option) {
     value some ^ value pure,
     none       ^ fallback
   },

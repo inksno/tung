@@ -132,22 +132,6 @@ let ∋_meet
     l ordered proof ^ l sift_contain (b ∋) c ((l sorted) holdeth_to proof)
   }
 
-# set equality followeth from the corresponding boolean membership laws.
-let join_join
-  : [@: A order_total; a, b, c: A set; <{join, a, b, c} = >{join, a, b, c}]
-  ≔ <{join, a, b, c} extend >{join, a, b, c} {
-    d ^ >{transit,
-      (a join b) ∋_join c d,
-      (_ ⋎ (c ∋ d)) leibnitz (a ∋_join b d),
-      (a ∋ d) ⋎_⋎ (b ∋ d) (c ∋ d),
-      ((a ∋ d) ⋎ _) leibnitz ((b ∋_join c d) symmetry),
-      (a ∋_join (b join c) d) symmetry
-    }
-  }
-
-let empty_join: [@: A order_total; a: A set; (empty join a) = a]
-  ≔ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
-
 let implication_chain
   : [p, q, r: 𝟚; prove: [p = yea; q = yea; r = yea]; (p ≤ (q ≤ r)) = yea]
   ≔ match p, q {
@@ -234,7 +218,16 @@ bizen: [@: A order_total; (A set) semilattice_upper] {
       }
     }
 
-  let ⋎_⋎ ≔ join_join
+  # set equality followeth from the corresponding boolean membership laws.
+  let ⋎_⋎: [a, b, c:;] ≔ <{join, a, b, c} extend >{join, a, b, c} {
+    d ^ >{transit,
+      (a join b) ∋_join c d,
+      (_ semilattice_upper~⋎ (c ∋ d)) leibnitz (a ∋_join b d),
+      (a ∋ d) ⋎_⋎ (b ∋ d) (c ∋ d),
+      ((a ∋ d) semilattice_upper~⋎ _) leibnitz ((b ∋_join c d) symmetry),
+      (a ∋_join (b join c) d) symmetry
+    }
+  }
 }
 
 bizen: [@: A order_total; (A set) lattice] {
@@ -286,19 +279,20 @@ bizen: [@: A order_total; (A set) lattice_distributive] {
 bizen: [@: A order_total; (A set) semilattice_upper_bounded] {
   let ⟂ ≔ empty
 
-  let ⟂_⋎ ≔ empty_join
+  let ⟂_⋎: [a:;]
+    ≔ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
 }
 
 bizen: [@: A order_total; (A set) semigroup_·] {
   let · ≔ join
 
-  let ·_·: [a, b, c:;] ≔ a join_join b c
+  let ·_·: [a, b, c:;] ≔ a ⋎_⋎ b c
 }
 
 bizen: [@: A order_total; (A set) monoid_·] {
   let one ≔ empty
 
-  let one_· ≔ empty_join
+  let one_·: [a:;] ≔ a ⟂_⋎
 
   let ·_one: [a:;]
     ≔ (a join empty) extend a {

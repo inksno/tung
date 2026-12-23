@@ -8,15 +8,15 @@ bring is.tung
 
 ## a value whose `·` taketh its two sides the other way round: `a · b` is
 ## `b · a` in `A`.
-show type reversed: [A: *; *] { make: [A; A reversed] }
+show type reverse: [A: *; *] { make: [A; A reverse] }
 
-bizen: [@: A semigroup_·; (A reversed) semigroup_·] {
+bizen: [@: A semigroup_·; (A reverse) semigroup_·] {
   let ·: [a make, b make:;] ≔ (b · a) make
 
   let ·_·: [a make, b make, c make:;] ≔ make leibnitz ((c ·_· b a) symmetry)
 }
 
-bizen: [@: A monoid_·; (A reversed) monoid_·] {
+bizen: [@: A monoid_·; (A reverse) monoid_·] {
   let one ≔ one make
 
   let one_·: [a make:;] ≔ make leibnitz (a ·_one)
@@ -26,7 +26,7 @@ bizen: [@: A monoid_·; (A reversed) monoid_·] {
 
 let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ≔ a ·_/
 
-bizen: [@: A group_·; (A reversed) group_·] {
+bizen: [@: A group_·; (A reverse) group_·] {
   let /: [a make:;] ≔ (a /) make
 
   let ·_/: [a make:;] ≔ make leibnitz (a /_·)

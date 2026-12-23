@@ -11,7 +11,7 @@ import Tung.Source (SourceProgram, inferSourceExpression, sourceEnvironment, sou
 group :: IO [Test]
 group = do
   example <- exampleSource "host_numbers.tung"
-  library <- loadLibrary ["finite/one.tung", "type/optional.tung", "logic/and.tung", "finite/two.tung"]
+  library <- loadLibrary ["finite/one.tung", "type/option.tung", "logic/and.tung", "finite/two.tung"]
   pure (tests (compileWith library "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
 
 numericIndexTests :: [Test]
@@ -59,15 +59,15 @@ tests compiled example =
     normalisesAll
       "non-finite floats have no integer floor"
       (extended "let divide_float:[float;float;float] ≔ 'divide_float' foreign ")
-      [("(" ++ number ++ " divide_float 0.0) ⌊", "(none:ℤ optional)") | number <- ["1.0", "-1.0", "0.0"]],
+      [("(" ++ number ++ " divide_float 0.0) ⌊", "(none:ℤ option)") | number <- ["1.0", "-1.0", "0.0"]],
     computes "string joineth" "'tu' join 'ng'" "'tung'",
     computes "string splitteth off its first scalar" "'tung' behead" "(`t ⸴ 'ung') some",
-    computes "empty string hath no first scalar" "'' behead" "(none : (unicode ∧ string) optional)",
+    computes "empty string hath no first scalar" "'' behead" "(none : (unicode ∧ string) option)",
     computes "a unicode scalar hath a natural code" "`a code" "97",
     computes "natural addition computeth" "2 ⊞ 3" "5",
     computes "natural subtraction stopth at zero" "2 ⊟ 3" "0",
     computes "a natural becometh an integer" "2 to_integer" "+2",
-    computes "a negative integer is no natural" "-1 to_natural" "(none : ℕ optional)",
+    computes "a negative integer is no natural" "-1 to_natural" "(none : ℕ option)",
     computes "an operation on a variable stayeth neutral" "{n:ℤ ^ n + +0}" "{n:ℤ ^ n + +0}",
     normalisesAll
       "a natural is 0 or succeedeth another, and recursion on it computeth"
@@ -103,7 +103,7 @@ subjectReductionTests =
           term = Apply Explicit (Apply Explicit (Global comparison []) one) one
       inferred <- infer (sourceEnvironment program) term
       preserve program inferred,
-    accepts "nested optional and product results retain their checked type" do
+    accepts "nested option and product results retain their checked type" do
       program <- hostEncodingProgram
       inferred <- inferSourceExpression program "+7 divide +2"
       preserve program inferred,
@@ -126,7 +126,7 @@ hostEncodingProgram =
     RootModule
     """
     bring finite/two.tung
-    bring type/optional.tung
+    bring type/option.tung
     bring logic/and.tung
     bring collection/list.tung
     let compare:[ℤ;ℤ;𝟚] ≔ 'equal_integer' foreign
@@ -135,7 +135,7 @@ hostEncodingProgram =
     """
     ( Map.fromList
         [ ("finite/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
-          ("type/optional.tung", "show type optional:[A:*;*] { none:A optional, some:[A;A optional] }"),
+          ("type/option.tung", "show type option:[A:*;*] { none:A option, some:[A;A option] }"),
           ("logic/and.tung", "show type ∧:[A:*;B:*;*] { ⸴:[A;B;A ∧ B] }"),
           ("collection/list.tung", "show type list:[A:*;*] { empty:A list, ‥:[A;A list;A list] }")
         ]

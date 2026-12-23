@@ -5,9 +5,9 @@ type 𝟚: * {
   nay: 𝟚
 }
 
-type optional: [A: *; *] {
-  none: A optional,
-  some: [A; A optional]
+type option: [A: *; *] {
+  none: A option,
+  some: [A; A option]
 }
 
 ## a class nameth the members that each bizen supplieth.
@@ -40,7 +40,7 @@ bizen: 𝟚 hath_≍ {
 }
 
 ## a bizen may require other bizens.
-bizen: [@: A hath_≍; (A optional) hath_≍] {
+bizen: [@: A hath_≍; (A option) hath_≍] {
   let ≍ ≔ {
     none,   none   ^ yea,
     a some, b some ^ a ≍ b,
@@ -62,14 +62,14 @@ class applicative: [F: [*; *]; *] F functor {
   let pure: [@A: *; A; A F]
 }
 
-bizen: optional functor {
+bizen: option functor {
   let map ≔ {
     none,   _ ^ none,
     a some, f ^ (a f) some
   }
 }
 
-bizen: optional applicative {
+bizen: option applicative {
   let pure: [a:;] ≔ a some
 }
 

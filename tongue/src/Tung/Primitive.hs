@@ -110,7 +110,7 @@ oneData, twoData, listData, optionData, productData, sumData, tableData :: HostD
 oneData = HostData "finite/one.tung" "𝟙"
 twoData = HostData "finite/two.tung" "𝟚"
 listData = HostData "collection/list.tung" "list"
-optionData = HostData "type/optional.tung" "optional"
+optionData = HostData "type/option.tung" "option"
 productData = HostData "logic/and.tung" "∧"
 -- a fallible host effect returneth `string ∨ A`: an error message or a result.
 sumData = HostData "logic/or.tung" "∨"

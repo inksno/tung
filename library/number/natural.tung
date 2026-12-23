@@ -218,7 +218,12 @@ bizen: ℕ order_partial {
 
   let ≤_transit ≔ lemma_≤_transit
 
-  let ≤_= ≔ lemma_≤_=
+  ## antisymmetry holdeth in `=`, by sound equality.
+  let ≤_=: [a, b, below, above:;]
+    ≔ a lemma_≍_= b
+      ((_ ≤ (a ≍ b)) yea_transport above
+        ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
+          (a lemma_≤_antisymmetry b)))
 }
 
 bizen: ℕ order_total {
@@ -265,13 +270,6 @@ let lemma_≍_reflect: [a: ℕ; (a ≍ a) = yea] ≔ match a {
   0       ^ reflect,
   a′ next ^ a′ lemma_≍_reflect
 }
-
-## antisymmetry holdeth in `=`, by sound equality.
-let lemma_≤_=: [a, b: ℕ; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
-  ≔ a lemma_≍_= b
-    ((_ ≤ (a ≍ b)) yea_transport above
-      ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
-        (a lemma_≤_antisymmetry b)))
 
 bizen: ℕ ≍_to_= {
   let ≍_= ≔ lemma_≍_=

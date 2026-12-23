@@ -22,7 +22,7 @@ bring logic/and.tung
 bring logic/or.tung
 bring often.tung
 bring type/hade.tung
-bring type/optional.tung
+bring type/option.tung
 
 # 1. values
 # `let name: type ≔ value` defineth a name; the type may be left to
@@ -108,7 +108,7 @@ let both_yea: [𝟚; 𝟚; 𝟚] ≔ {
   nay, _   ^ nay
 }
 
-let reply: [string optional; string] ≔ {
+let reply: [string option; string] ≔ {
   'hi' some ^ 'hello',
   _ some    ^ 'pardon?',
   none      ^ 'silence'
@@ -181,7 +181,7 @@ let older: wight ≔ someone.name wight_of (someone.eld + 1)
 # have an `empty` too.
 let numbers: ℕ list ≔ >{‥, 1, 2, 3, list~empty}
 
-let found: ℕ optional ≔ numbers map (2 ·) $ find (4 ≤)
+let found: ℕ option ≔ numbers map (2 ·) $ find (4 ≤)
 
 let ages: string hashmap~table ℕ ≔ hashmap~empty hashmap~put 'tung' 1
 
@@ -205,9 +205,9 @@ bizen: 𝟚 hath_mirror {
   }
 }
 
-# a bizen may take inputs and requirements: an optional value mirroreth
-# when its content doth.
-bizen: [@A: *; @: A hath_mirror; (A optional) hath_mirror] {
+# a bizen may take inputs and requirements: an option mirroreth when its
+# content doth.
+bizen: [@A: *; @: A hath_mirror; (A option) hath_mirror] {
   let mirror ≔ {
     a some ^ (a mirror) some,
     none   ^ none

@@ -144,7 +144,7 @@ rationalCases library =
         ("(+4 ratio 8) /· (+2 ratio 2)", "+3 ratio 1"),
         ("zero /· (+2 ratio 2)", "+0 ratio 0"),
         ("((-7) ratio 2) floor", "-3"),
-        ("(+6 ratio 2) to @(ℤ optional)", "+2 some"),
+        ("(+6 ratio 2) to @(ℤ option)", "+2 some"),
         ("((-5) ratio 3) to @string", "'-5/4'")
       ],
     rejectContaining "the raw rational constructor stayeth private" "unknown name 'reduced'" $
@@ -177,7 +177,7 @@ rationalCases library =
       bring is.tung
       bring number/integer.tung
       bring number/natural.tung
-      bring type/optional.tung
+      bring type/option.tung
       bring number/rational.tung
       bring type/string/building.tung
       bring finite/two.tung
@@ -379,36 +379,36 @@ numberCases library =
       let missed: [f: [ℕ; ℕ powerset]; a: ℕ; (a f) ≠ (f diagonal ∁)] ≔ f cantor a
       """
 
--- the yoneda and coyoneda round trips compute for `optional`, a functor on
+-- the yoneda and coyoneda round trips compute for `option`, a functor on
 -- the fallback category of functions; yoneda's transformation direction
 -- needeth naturality, coyoneda's other direction needeth quotients, and
 -- false round trips are rejected.
 yonedaCases :: Library -> [Test]
 yonedaCases library =
-  [ normalisesTo "lifting a value and taking it back computeth to the value" (yoneda "") "((+3 some) (lift @_ @(optional to_⇒))) unlift" "+3 some",
+  [ normalisesTo "lifting a value and taking it back computeth to the value" (yoneda "") "((+3 some) (lift @_ @(option to_⇒))) unlift" "+3 some",
     accepts "a proved round trip computeth to reflect" $
-      yoneda "let back: (((+3 some) (lift @_ @(optional to_⇒))) unlift) = (+3 some) ≔ (+3 some) (unlift_lift @_ @(optional to_⇒))",
+      yoneda "let back: (((+3 some) (lift @_ @(option to_⇒))) unlift) = (+3 some) ≔ (+3 some) (unlift_lift @_ @(option to_⇒))",
     rejectContaining "a transformation without naturality is not the lift of its value" "cannot unify" $
-      yoneda "let bad: [n: optional yoneda ℤ; ((n unlift) (lift @_ @(optional to_⇒))) = @(optional yoneda ℤ) n] ≔ reflect",
+      yoneda "let bad: [n: option yoneda ℤ; ((n unlift) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) n] ≔ reflect",
     accepts "a value's lift is a natural transformation from hom_⇒" $
-      yoneda "bring algebra/partial/category/natural.tung let natural_lift: [v: ℤ optional; (ℤ hom_⇒) ⇛ (optional to_⇒)] ≔ v lift_⇛",
+      yoneda "bring algebra/partial/category/natural.tung let natural_lift: [v: ℤ option; (ℤ hom_⇒) ⇛ (option to_⇒)] ≔ v lift_⇛",
     accepts "a natural transformation's components are the lift of its value" $
-      yoneda "bring algebra/partial/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (optional to_⇒); ((category~identity (ℤ n.component)) (lift @_ @(optional to_⇒))) = @(optional yoneda ℤ) {@b ^ b n.component}] ≔ n lift_unlift",
+      yoneda "bring algebra/partial/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (option to_⇒); ((category~identity (ℤ n.component)) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) {@b ^ b n.component}] ≔ n lift_unlift",
     rejectContaining "lifting doth not give the value under another function" "cannot unify" $
-      yoneda "let bad: [v: ℤ optional; ({x ^ x + +1} (v (lift @_ @(optional to_⇒)))) = v] ≔ v (unlift_lift @_ @(optional to_⇒))",
+      yoneda "let bad: [v: ℤ option; ({x ^ x + +1} (v (lift @_ @(option to_⇒)))) = v] ≔ v (unlift_lift @_ @(option to_⇒))",
     accepts "coyoneda mappeth a type that hath no functor" $
       coyoneda "type twice: [A: *; *] { twice_of: [A; A; A twice] } let changed: twice coyoneda string ≔ ((+1 twice_of +2) yoneda_co~lift) map (to @string)",
-    normalisesTo "coyoneda unlifteth after composed changes" (coyoneda "let changed ≔ (((+1 some) yoneda_co~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed (yoneda_co~unlift @_ @(optional functor~to_⇒))" "+3 some",
-    normalisesTo "a coyoneda round trip computeth to the value" (coyoneda "") "((+3 some) yoneda_co~lift) (yoneda_co~unlift @_ @(optional functor~to_⇒))" "+3 some",
+    normalisesTo "coyoneda unlifteth after composed changes" (coyoneda "let changed ≔ (((+1 some) yoneda_co~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed (yoneda_co~unlift @_ @(option functor~to_⇒))" "+3 some",
+    normalisesTo "a coyoneda round trip computeth to the value" (coyoneda "") "((+3 some) yoneda_co~lift) (yoneda_co~unlift @_ @(option functor~to_⇒))" "+3 some",
     rejectContaining "a coyoneda is not the lift of its unlift without quotients" "cannot unify" $
-      coyoneda "let bad: [c: optional coyoneda ℤ; ((c (yoneda_co~unlift @_ @(optional functor~to_⇒))) yoneda_co~lift) = c] ≔ reflect"
+      coyoneda "let bad: [c: option coyoneda ℤ; ((c (yoneda_co~unlift @_ @(option functor~to_⇒))) yoneda_co~lift) = c] ≔ reflect"
   ]
   where
     -- both modules show `lift` and `unlift`, so a case bringeth one of them,
     -- and `yoneda_co.tung`'s `to_⇒` meeteth functor's.
     yoneda = compile "yoneda"
     coyoneda = compile "yoneda_co"
-    compile name source = compileWith library "yoneda_test.tung" ("bring type/optional.tung bring often.tung bring class/functor.tung bring algebra/partial/category.tung bring algebra/partial/category/" ++ name ++ ".tung " ++ source)
+    compile name source = compileWith library "yoneda_test.tung" ("bring type/option.tung bring often.tung bring class/functor.tung bring algebra/partial/category.tung bring algebra/partial/category/" ++ name ++ ".tung " ++ source)
 
 -- a truncation computeth on `inside`, joineth any two values, and giveth up
 -- a value only for a type whose values are all joined.
@@ -470,9 +470,9 @@ quotientCases library =
 -- so theirs use `𝟚` under exclusive or.
 groupCases :: Library -> [Test]
 groupCases library =
-  [ normalisesAll "the inverse of a product computeth for a small group and its reversed wrapper" (compile "") [("(minus · minus) /", "plus"), ("minus /· plus", "minus"), ("(minus reversed~make) /", "minus reversed~make")],
+  [ normalisesAll "the inverse of a product computeth for a small group and its reversed wrapper" (compile "") [("(minus · minus) /", "plus"), ("minus /· plus", "minus"), ("(minus reverse~make) /", "minus reverse~make")],
     accepts "group theorems apply to a concrete group and its reversed wrapper" $
-      compile "let twice: ((minus /) /) = minus ≔ minus /_/ let turned: ((plus · minus) /) = ((minus /) · (plus /)) ≔ plus /_over_· minus let reversed_cancel: ((minus reversed~make) /· (minus reversed~make)) = one ≔ (minus reversed~make) /·_cancel",
+      compile "let twice: ((minus /) /) = minus ≔ minus /_/ let turned: ((plus · minus) /) = ((minus /) · (plus /)) ≔ plus /_over_· minus let reversed_cancel: ((minus reverse~make) /· (minus reverse~make)) = one ≔ (minus reverse~make) /·_cancel",
     accepts "the homomorphism theorems apply to a concrete homomorphism" $
       homomorphism "let trivial: 𝟚 homomorphism 𝟚 ≔ {_ ^ nay} group_homomorphism~make {_, _ ^ reflect} let sent: ((zero @𝟚) trivial.map) = zero ≔ trivial zero_map let same: (nay trivial.map) = (yea trivial.map) ≔ trivial kernel_fibre nay yea (trivial fibre_kernel nay yea reflect) let reached: trivial.map image (nay + (nay -)) ≔ trivial image_+ nay (nay -) (trivial image_zero) (trivial image_- nay (trivial image_zero))",
     rejectContaining "an image keepeth no witness" "cannot unify" $
@@ -494,7 +494,7 @@ groupCases library =
       bring algebra/total/monoid_multiply.tung
       bring algebra/total/semigroup_multiply.tung
       bring is.tung
-      bring type/reversed.tung
+      bring type/reverse.tung
       type sign: * { plus: sign, minus: sign }
       bizen: sign hath_· { let · ≔ {plus, b ^ b, minus, plus ^ minus, minus, minus ^ plus} }
       bizen: sign hath_one { let one ≔ plus }
@@ -517,7 +517,7 @@ moduleCases library =
   where
     compile source = compileWith library "module_test.tung" ("bring often.tung bring algebra/total/module.tung " ++ source)
 
--- `first` and `last` keep the leftmost and rightmost `some`, and `reversed`
+-- `first` and `last` keep the leftmost and rightmost `some`, and `reverse`
 -- swappeth a product's sides; `first` is no commutative product.
 carrierCases :: Library -> [Test]
 carrierCases library =
@@ -526,8 +526,8 @@ carrierCases library =
       (compile "")
       [ ("((none first~make) · ((+1 some) first~make)) · ((+2 some) first~make)", "(+1 some) first~make"),
         ("((+1 some) last_of) · (((+2 some) last_of) · (none last_of))", "(+2 some) last_of"),
-        ("((+1 ‥ empty) reversed~make) · ((+2 ‥ empty) reversed~make)", "(+2 ‥ (+1 ‥ empty)) reversed~make"),
-        ("((+1 ‥ empty) reversed~make) · one", "(+1 ‥ empty) reversed~make"),
+        ("((+1 ‥ empty) reverse~make) · ((+2 ‥ empty) reverse~make)", "(+2 ‥ (+1 ‥ empty)) reverse~make"),
+        ("((+1 ‥ empty) reverse~make) · one", "(+1 ‥ empty) reverse~make"),
         ("(((+3 multiplicative~make) · (+4 multiplicative~make)) /) unmake", "-7")
       ],
     -- a bag keepeth canonical entries, so how it was built is unseen.
@@ -545,12 +545,12 @@ carrierCases library =
     rejectContaining "the first carrier doth not swap" "cannot unify" $
       compile "let bad: (((+1 some) first~make) · ((+2 some) first~make)) = (((+2 some) first~make) · ((+1 some) first~make)) ≔ reflect",
     rejectContaining "a reversed monoid without inverses is no group" "no bizen" $
-      compile "let bad: (ℤ list) reversed ≔ ((+1 ‥ empty) reversed~make) /",
+      compile "let bad: (ℤ list) reverse~reverse ≔ ((+1 ‥ empty) reverse~make) /",
     rejectContaining "a multiplicative monoid without negation is no group" "no bizen" $
       compile "let bad: ℕ multiplicative ≔ (3 multiplicative~make) /"
   ]
   where
-    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/total/group_add.tung bring algebra/total/group_multiply.tung bring type/first.tung bring type/last.tung bring collection/list.tung bring type/multiplicative.tung bring type/optional.tung bring type/reversed.tung " ++ source)
+    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/total/group_add.tung bring algebra/total/group_multiply.tung bring type/first.tung bring type/last.tung bring collection/list.tung bring type/multiplicative.tung bring type/option.tung bring type/reverse.tung " ++ source)
     bagCompile source = compileWith library "bag_test.tung" ("bring often.tung bring class/hath_cardinality.tung bring collection/bag.tung bring collection/list.tung bring finite/one.tung " ++ source)
 
 -- the discrete topology satisfieth every law, so every function out of it is
@@ -762,8 +762,8 @@ categoryCases library =
       functorTest
         """
         bring class/functor.tung
-        bring type/optional.tung
-        let same: (optional to_⇒) ⇛ (optional to_⇒) ≔ (optional to_⇒) natural~identity
+        bring type/option.tung
+        let same: (option to_⇒) ⇛ (option to_⇒) ≔ (option to_⇒) natural~identity
         """,
     -- an isomorphism is undone on both sides; a pair's swap is one, and a
     -- map undone on one side only is none.
@@ -899,7 +899,7 @@ categoryCases library =
     -- faileth still faileth with the composite in scope.
     normalisesTo
       "a composite of functors mappeth inside both"
-      (categoryTest ["type/composite.tung"] "let answer: (ℤ optional) optional ≔ ((((+1 some) some) make: ℤ (optional ⨾ optional)) map {a ^ a + +1}) unmake")
+      (categoryTest ["type/composite.tung"] "let answer: (ℤ option) option ≔ ((((+1 some) some) make: ℤ (option ⨾ option)) map {a ^ a + +1}) unmake")
       "answer"
       "(+2 some) some",
     rejectContaining "a composite leaveth a failed functor search failing" "no bizen of class" $
@@ -1025,7 +1025,7 @@ categoryCases library =
       compileWith library "category_test.tung" $
         concatMap
           (\path -> "bring " ++ path ++ "\n")
-          (["often.tung", "algebra/partial/category.tung", "algebra/partial/semigroupoid.tung", "combinator.tung", "is.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/optional.tung", "finite/two.tung"] ++ paths)
+          (["often.tung", "algebra/partial/category.tung", "algebra/partial/semigroupoid.tung", "combinator.tung", "is.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/option.tung", "finite/two.tung"] ++ paths)
           ++ source
     dualSource before after =
       "let f: [ℤ; ℤ] ≔ {a ^ a + +1} let g: [ℤ; ℤ] ≔ {a ^ a · +2} "
@@ -1151,7 +1151,7 @@ runnerEffectsCase imports =
   expectEq "runner effects" "type ok" (Harness.checkSource True source imports)
   where
     source =
-      "bring often.tung bring effect/clock.tung bring effect/process.tung bring effect/system.tung bring web/server.tung bring collection/list.tung bring type/optional.tung "
+      "bring often.tung bring effect/clock.tung bring effect/process.tung bring effect/system.tung bring web/server.tung bring collection/list.tung bring type/option.tung "
         ++ "let route:[_: request; response effect] ≔ 'ok' ok $ pure "
         ++ "let main:𝟙 effect ≔ >{then, arguments, 'TUNG_SETTING' environment, unix_time, 'true' process~run empty, 8080 serve route $ void}"
 

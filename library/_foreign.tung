@@ -1,7 +1,7 @@
 bring finite/one.tung
 bring finite/two.tung
 bring logic/and.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/task.tung
 
 show task
@@ -16,7 +16,7 @@ show let effect_bind: [@A, @B: *; A effect; [A; B effect]; B effect]
 show let write: [string; 𝟙 effect] ≔ 'write' foreign
 
 ## none once input endeth.
-show let read: (string optional) effect ≔ 'read' foreign
+show let read: (string option) effect ≔ 'read' foreign
 
 ## a float in [0, 1).
 show let random: float effect ≔ 'random' foreign
@@ -29,9 +29,9 @@ show let sleep: [ℕ; 𝟙 effect] ≔ 'sleep' foreign
 ## milliseconds.
 show let fork: [@A: *; A effect; (A task) effect] ≔ 'fork' foreign
 
-show let wait: [@A: *; A task; (A optional) effect] ≔ 'wait' foreign
+show let wait: [@A: *; A task; (A option) effect] ≔ 'wait' foreign
 
-show let wait_for: [@A: *; A task; ℕ; (A optional) effect] ≔ 'wait_for' foreign
+show let wait_for: [@A: *; A task; ℕ; (A option) effect] ≔ 'wait_for' foreign
 
 show let cancel: [@A: *; A task; 𝟙 effect] ≔ 'cancel' foreign
 
@@ -51,13 +51,13 @@ show let exponent_float: [float; float] ≔ 'exponent_float' foreign
 
 show let logarithm_float: [float; float] ≔ 'logarithm_float' foreign
 
-show let ⌊: [float; ℤ optional] ≔ '⌊' foreign
+show let ⌊: [float; ℤ option] ≔ '⌊' foreign
 
 show let equal_float: [float; float; 𝟚] ≔ 'equal_float' foreign
 
 show let at_most_float: [float; float; 𝟚] ≔ 'at_most_float' foreign
 
-show let string_to_float: [string; float optional] ≔ 'string_to_float' foreign
+show let string_to_float: [string; float option] ≔ 'string_to_float' foreign
 
 show let integer_to_string: [ℤ; string] ≔ 'integer_to_string' foreign
 
@@ -65,8 +65,7 @@ show let float_to_string: [float; string] ≔ 'float_to_string' foreign
 
 show let unicode_to_natural: [unicode; ℕ] ≔ 'unicode_to_natural' foreign
 
-show let natural_to_unicode: [ℕ; unicode optional]
-  ≔ 'natural_to_unicode' foreign
+show let natural_to_unicode: [ℕ; unicode option] ≔ 'natural_to_unicode' foreign
 
-show let behead_string: [string; (unicode ∧ string) optional]
+show let behead_string: [string; (unicode ∧ string) option]
   ≔ 'behead_string' foreign

@@ -131,12 +131,8 @@ show let uncurry₃
   ≔ a f b c
 
 ## pairs are the same when both sides are.
-show let equal: [@: A hath_≍; @: B hath_≍; A ∧ B; A ∧ B; 𝟚] ≔ {
-  a ⸴ b, c ⸴ d ^ (a ≍ c) if (b ≍ d) nay
-}
-
 bizen: [@: A hath_≍; @: B hath_≍; (A ∧ B) hath_≍] {
-  let ≍ ≔ equal
+  let ≍ ≔ {a ⸴ b, c ⸴ d ^ (a ≍ c) if (b ≍ d) nay}
 }
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∧ B) ≍_to_=] {

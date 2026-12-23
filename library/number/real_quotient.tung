@@ -33,18 +33,11 @@ bring number/real.tung
 # witness the truncation hideth. no order bizen is given. `approximate` doth
 # not respect `≈`, so the sequences stay for computing and nothing printeth a
 # quotient real.
-let add: [ℝ quotient ≈; ℝ quotient ≈; ℝ quotient ≈]
-  ≔ + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
-    a, b, b′, r ^ a +_≈ a b b′ (a ≈_reflect) r
-  }
-
-let multiply: [ℝ quotient ≈; ℝ quotient ≈; ℝ quotient ≈]
-  ≔ · map₂ {a, a′, b, r ^ a ·_≈ a′ b b r (b ≈_reflect)} {
-    a, b, b′, r ^ a ·_≈ a b b′ (a ≈_reflect) r
-  }
-
 bizen: (ℝ quotient ≈) hath_+ {
-  let + ≔ add
+  let +
+    ≔ + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
+      a, b, b′, r ^ a +_≈ a b b′ (a ≈_reflect) r
+    }
 }
 
 bizen: (ℝ quotient ≈) hath_zero {
@@ -56,7 +49,10 @@ bizen: (ℝ quotient ≈) hath_- {
 }
 
 bizen: (ℝ quotient ≈) hath_· {
-  let · ≔ multiply
+  let ·
+    ≔ · map₂ {a, a′, b, r ^ a ·_≈ a′ b b r (b ≈_reflect)} {
+      a, b, b′, r ^ a ·_≈ a b b′ (a ≈_reflect) r
+    }
 }
 
 bizen: (ℝ quotient ≈) hath_one {

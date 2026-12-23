@@ -14,7 +14,7 @@ bring collection/list_order.tung
 bring finite/two.tung
 bring is.tung
 bring logic/and.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/unicode.tung
 
 # the host's `string` is opaque: string equality, order, and joining are

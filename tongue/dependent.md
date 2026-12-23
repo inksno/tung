@@ -1541,7 +1541,7 @@ useth files, tasks, and strings.
 
 normalisation and execution share one catalogue, `hostBindings` in
 `Tung.Primitive`, and one failure convention: a fallible operation returneth
-`optional` or `string ∨ A`. the library declareth every key, with its signature, in
+`option` or `string ∨ A`. the library declareth every key, with its signature, in
 `_foreign.tung` and the `effect/` modules.
 
 `let name:type ≔ 'key' foreign`, at top level, bindeth one trusted host
@@ -1554,9 +1554,9 @@ every name.
 - each key is bound at most once. unknown keys, different types, local
   bindings, and missing annotations are rejected.
 - primitive types match by name. a host data type, such as `𝟙`, `𝟚`,
-  `optional`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
+  `option`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
   `response`, matcheth only the `type` of that name in its library file, as
-  `type/optional.tung`; a lookalike elsewhere differeth.
+  `type/option.tung`; a lookalike elsewhere differeth.
 - the catalogue fixeth each data family's parameters, constructor identities,
   and field types, including families used by fields. a canonical path alone
   justifieth nothing; empty, renamed, indexed, or retyped replacements are
@@ -1581,7 +1581,7 @@ every name.
   name against its checked type, so a self-call is structural recursion, and
   stored as the hidden global `model name`, shown as `name`. that type's
   universe parameters stay rigid, so the model shareth them even with several
-  universe-polymorphic families, as `(ℕ ∧ ℕ) optional`. the model must be
+  universe-polymorphic families, as `(ℕ ∧ ℕ) option`. the model must be
   transparent with the binding's universe parameters and normalised type, and
   only pure operations may have one. `modelSource` in `Tung.Primitive` nameth
   the one library file that may give each operation's model, matched by its

@@ -10,7 +10,7 @@ bring algebra/total/monoid_multiply.tung
 bring algebra/total/semiring.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## ieee floats keep their useful operations without claiming exact semiring
 ## laws.
@@ -46,6 +46,6 @@ bizen: float hath_to string {
   let convert ≔ float_to_string
 }
 
-bizen: string hath_to (float optional) {
+bizen: string hath_to (float option) {
   let convert ≔ string_to_float
 }

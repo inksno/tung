@@ -32,14 +32,6 @@ show let bind_equal
     pointwise: [a: A; (a f) = (a g)]; (m effect_bind f) = (m effect_bind g)]
   ≔ (m effect_bind) leibnitz (pointwise extend)
 
-## mapping twice is mapping once with the composite.
-let map_map
-  : [@A, @B, @C: *; m: A effect; f: [A; B]; g: [B; C];
-    <{effect_bind, m, f ▷ effect_pure, g ▷ effect_pure} =
-      (m effect_bind ((f ▷ g) ▷ effect_pure))]
-  ≔ (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
-    (m bind_equal {a ^ (a f) effect_pure_bind {b ^ (b g) effect_pure}})
-
 ## mapping and then flattening is binding.
 let map_flat
   : [@A, @B: *; m: A effect; f: [A; B effect];
@@ -54,7 +46,10 @@ bizen: effect functor {
 
   let identity_map: [m:;] ≔ m effect_bind_pure
 
-  let map_map: [m, f, g:;] ≔ m map_map f g
+  ## mapping twice is mapping once with the composite.
+  let map_map: [m, f, g:;]
+    ≔ (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
+      (m bind_equal {a ^ (a f) effect_pure_bind {b ^ (b g) effect_pure}})
 }
 
 bizen: effect applicative {
@@ -72,7 +67,7 @@ bizen: effect applicative {
   let apply_apply: [m, f, g:;] ≔ >{transit,
     g effect_pure_bind (((f effect_pure) effect_bind (m map)) map _),
     (_ map g) leibnitz (f effect_pure_bind (m map)),
-    m map_map f g,
+    m functor~map_map f g,
     ((f ▷ g) effect_pure_bind (m map)) symmetry
   }
 

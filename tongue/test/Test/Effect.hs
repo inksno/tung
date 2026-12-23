@@ -13,7 +13,7 @@ import Tung.Source (inferSourceExpression, normaliseSourceExpression, parseSourc
 group :: IO [Test]
 group = do
   example <- exampleSource "effect_loop.tung"
-  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "finite/one.tung", "type/optional.tung", "logic/and.tung"]
+  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "finite/one.tung", "type/option.tung", "logic/and.tung"]
   pure (hostSchemaTests ++ yieldTests ++ tests library example)
 
 -- public erasure requireth a complete, validated typing judgement.
@@ -53,7 +53,7 @@ tests library example =
       run
         ( prelude
             ++ """
-               type box: * { box_of: [nested: ℤ optional; box] }
+               type box: * { box_of: [nested: ℤ option; box] }
                let main:𝟙 effect ≔
                  ((((sorry:ℤ) some) box_of) effect_pure) effect_bind {_ ^ 'never' write}
 
@@ -84,7 +84,7 @@ tests library example =
       run
         ( prelude
             ++ """
-               fast twice:[@A: *; n: 𝟙 optional; step: A effect; A effect] ≔ match n {
+               fast twice:[@A: *; n: 𝟙 option; step: A effect; A effect] ≔ match n {
                  none ^ step,
                  _ some ^ step effect_bind {_ ^ none twice step}
                }
@@ -164,7 +164,7 @@ tests library example =
     rejectContaining "a family cannot hide negative recursion inside an effect" "direct saturated family application" $
       compile (prelude ++ "type bad:* { make:[[bad; 𝟙] effect; bad] } "),
     rejectContaining "main requireth a unit effect type" "main requireth a unit effect type" $
-      run (prelude ++ "let main:(string optional) effect ≔ read ") [],
+      run (prelude ++ "let main:(string option) effect ≔ read ") [],
     rejectContaining "a runnable program requireth main" "requireth a top-level main" $
       run prelude []
   ]
@@ -186,13 +186,13 @@ hostSchemaTests =
         "bring type/task.tung let fork:[@A:*; A effect; (A task) effect] ≔ 'fork' foreign"
         (Map.singleton "type/task.tung" "show type task:[A:*; *] { done:[A; A task] }"),
     malformed
-      "a canonical optional requireth its named constructors"
+      "a canonical option requireth its named constructors"
       """
-      bring type/optional.tung
-      let read:(string optional) effect ≔ 'read' foreign
+      bring type/option.tung
+      let read:(string option) effect ≔ 'read' foreign
 
       """
-      [("type/optional.tung", "show type optional:[A:*; *] { absent:A optional, present:[A; A optional] } ")],
+      [("type/option.tung", "show type option:[A:*; *] { absent:A option, present:[A; A option] } ")],
     malformed
       "a canonical list requireth its element field type"
       """
@@ -252,4 +252,4 @@ withoutMain = unlines . takeWhile (not . isPrefixOf "let main:") . lines
 
 -- the library's host bindings, unit, and option.
 prelude :: String
-prelude = "bring _foreign.tung bring finite/one.tung bring type/optional.tung "
+prelude = "bring _foreign.tung bring finite/one.tung bring type/option.tung "

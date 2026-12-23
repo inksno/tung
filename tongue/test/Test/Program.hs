@@ -82,7 +82,7 @@ languagePrograms =
     ("checked annotated initializer seeth its preceding binding", "bring often.tung yield (let value:ℤ ≔ +1 let value:ℤ ≔ value + +1 yield value)", "eval ok: +2"),
     ("checked binders sharing a declaration's name", "let +:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign let keep:[keep:ℤ; ℤ] ≔ keep let outer:[ℤ; ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)} let value ≔ (let value ≔ +1 yield value) yield (+1 keep) + (value outer)", "eval ok: +2"),
     ("checked bizen member calleth sibling", "class linked:[a:*; *] { let first:[a; a] let second:[a; a] } bizen:ℤ linked { let first: [x:;] ≔ x let second: [x:;] ≔ x first } yield +7 second", "eval ok: +7"),
-    ("checked non-finite floor yieldeth none", "bring often.tung bring type/optional.tung let parsed:float optional ≔ 'Infinity' to yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
+    ("checked non-finite floor yieldeth none", "bring often.tung bring type/option.tung let parsed:float option ≔ 'Infinity' to yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
   ]
 
 booleanProductPrograms :: [(String, String, String)]
@@ -120,7 +120,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
           "bring algebra/partial/category.tung",
           "bring often.tung",
           "bring collection/list.tung",
-          "bring type/optional.tung",
+          "bring type/option.tung",
           "let f: [ℤ; ℤ] ≔ {x ^ x + +1}",
           "let g: [ℤ; ℤ] ≔ {x ^ x · +2}"
         ]
@@ -141,7 +141,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     -- into it.
     carriers =
       [ ("list", ["empty", "+0 ‥ empty", "+1 ‥ (-2 ‥ empty)", "+1 ‥ (+1 ‥ (+0 ‥ empty))"], "ℤ list", "{x: ℤ ^ x ‥ ((x + +1) ‥ empty)}", "f ‥ (g ‥ empty)"),
-        ("optional", ["none", "+0 some", "-2 some"], "ℤ optional", "{x: ℤ ^ (x ≍ +0) if none ((x + +1) some)}", "f some")
+        ("option", ["none", "+0 some", "-2 some"], "ℤ option", "{x: ℤ ^ (x ≍ +0) if none ((x + +1) some)}", "f some")
       ]
     carrierLaws (carrier, written, pureType, k, fs) =
       [ law (carrier ++ " map keepeth identity") bracketed (++ " map identity") id,

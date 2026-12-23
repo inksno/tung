@@ -13,7 +13,7 @@ bring collection/list.tung
 bring combinator.tung
 bring finite/two.tung
 bring number/natural.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/string/building.tung
 
 ## count unicode code points, not bytes or utf-16 units.
@@ -34,7 +34,7 @@ show let prepend_string: [character: unicode; t: string; string]
   ≔ character ‥ (t to @(unicode list)) $ to @string
 
 show let append_string: [t: string; character: unicode; string]
-  ≔ t to @(unicode list) $ · (character singleton) $ to @string
+  ≔ t to @(unicode list) $ · (character ‥ empty) $ to @string
 
 let split_unicode_by
   : [l: unicode list; sheds: [unicode; 𝟚]; (unicode list) list]

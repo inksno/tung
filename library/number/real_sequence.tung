@@ -122,9 +122,6 @@ let negate_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ≔ {
   )
 }
 
-let negate_ℝ: [a: ℝ; ℝ] ≔ {n ^ (a approximate n) -} from_sequence
-  (a negate_regular)
-
 ## the double step `(n + n) next`, halving `n unit`.
 show let double_step: [n: ℕ; ℕ] ≔ (n + n) next
 
@@ -160,18 +157,12 @@ let add_regular
     )
   }
 
-let add_ℝ: [a, b: ℝ; ℝ] ≔ {
-  n ^ (a approximate (n double_step)) + (b approximate (n double_step))
-} from_sequence (a add_regular b)
-
 let norm_regular: [a: ℝ; {n: ℕ ^ (a approximate n) ‖} regular] ≔ {
   m, n ^
     ((((a approximate m) ‖) -+ ((a approximate n) ‖)) ‖) ≤_yea_transit
       (((a approximate m) -+ (a approximate n)) ‖) (m modulus n)
       ((a approximate m) ‖_‖ (a approximate n)) (a approximate_regular m n)
 }
-
-let norm_ℝ: [a: ℝ; ℝ] ≔ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
 
 let min_regular
   : [a, b: ℝ; {n: ℕ ^ (a approximate n) ⋏ (b approximate n)} regular]
@@ -323,14 +314,10 @@ let multiply_regular
     )
   }
 
-let multiply_ℝ: [a, b: ℝ; ℝ] ≔ {
-  n ^
-    (a approximate (a multiply_index b n)) ·
-      (b approximate (a multiply_index b n))
-} from_sequence (a multiply_regular b)
-
 bizen: ℝ hath_+ {
-  let + ≔ add_ℝ
+  let +: [a, b:;] ≔ {
+    n ^ (a approximate (n double_step)) + (b approximate (n double_step))
+  } from_sequence (a add_regular b)
 }
 
 bizen: ℝ hath_zero {
@@ -338,11 +325,15 @@ bizen: ℝ hath_zero {
 }
 
 bizen: ℝ hath_- {
-  let - ≔ negate_ℝ
+  let -: [a:;] ≔ {n ^ (a approximate n) -} from_sequence (a negate_regular)
 }
 
 bizen: ℝ hath_· {
-  let · ≔ multiply_ℝ
+  let ·: [a, b:;] ≔ {
+    n ^
+      (a approximate (a multiply_index b n)) ·
+        (b approximate (a multiply_index b n))
+  } from_sequence (a multiply_regular b)
 }
 
 bizen: ℝ hath_one {
@@ -350,7 +341,7 @@ bizen: ℝ hath_one {
 }
 
 bizen: ℝ hath_‖ ℝ {
-  let ‖ ≔ norm_ℝ
+  let ‖: [a:;] ≔ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
 }
 
 bizen: ℝ semilattice_lower {

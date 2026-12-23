@@ -1,9 +1,9 @@
 bring collection/list.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## host arguments, settings, and process ending.
 show let arguments: (string list) effect ≔ 'arguments' foreign
 
-show let environment: [string; (string optional) effect] ≔ 'environment' foreign
+show let environment: [string; (string option) effect] ≔ 'environment' foreign
 
 show let exit: [@A: *; ℕ; A effect] ≔ 'exit' foreign

@@ -12,8 +12,6 @@ show let powerset: [A: *; *] ≔ [A; 𝟚]
 
 show let empty: [@A: *; A powerset] ≔ nay constant
 
-show let all: [@A: *; A powerset] ≔ yea constant
-
 show let singleton: [@: A hath_≍; A; A powerset] ≔ ≍
 
 bizen: [@A: *; (A powerset) hath_∋ A] {

@@ -1,7 +1,7 @@
 ## host effects come from library. the catalogue checketh each binding's type.
 bring _foreign.tung
 bring finite/one.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## sequencing discardeth the first outcome.
 let then: [@A, @B: *; first: A effect; after: B effect; B effect]

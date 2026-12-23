@@ -12,7 +12,7 @@ bring finite/three.tung
 bring finite/two.tung
 bring logic/and.tung
 bring number/natural.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## a finite table kept as a weight-balanced search tree, ordered by its keys,
 ## which need only a total order. each node holdeth its weight, the number of
@@ -92,7 +92,7 @@ let balance: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B] ≔ (
 )
 
 ## the value at a key, if present.
-show let lookup: [@: A order_total; @B: *; t: A tree B; key: A; B optional]
+show let lookup: [@: A order_total; @B: *; t: A tree B; key: A; B option]
   ≔ match t {
     leaf           ^ none,
     _ node k v l r ^ match key compare k {
@@ -114,7 +114,7 @@ show let put: [@: A order_total; @B: *; t: A tree B; key: A; value: B; A tree B]
   }
 
 # the least entry and the leftover of the tree, if any.
-let behead: [@A, @B: *; t: A tree B; <{∧, A, B, A tree B} optional] ≔ match t {
+let behead: [@A, @B: *; t: A tree B; <{∧, A, B, A tree B} option] ≔ match t {
   leaf           ^ none,
   _ node k v l r ^ match l behead {
     none                    ^ ((k ⸴ v) ⸴ r) some,

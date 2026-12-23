@@ -88,34 +88,6 @@ let lemma_map_map
   ≔ ((p bimap f identity) pure_bind {q ^ (q bimap g identity) applicative~pure})
     transit (p lemma_bimap_bimap f g)
 
-let identity_map
-  : [@S: *; @: F monad; @A: *; m: S hade F A; (m map identity) = m]
-  ≔ match m {
-    step make ^
-      make leibnitz
-        ({
-          s ^
-            ((s step) lemma_bind_equal lemma_bimap_identity) transit
-              ((s step) monad~map_pure_flat)
-        } extend)
-  }
-
-let map_map
-  : [@S: *; @: F monad; @A, @B, @C: *; m: S hade F A; f: [A; B]; g: [B; C];
-    <{map, m, f, g} = (m map (f ▷ g))]
-  ≔ match m {
-    step make ^
-      make leibnitz
-        ({
-          s ^ >{transit,
-            (s step) bind_bind {p ^ (p bimap f identity) applicative~pure} {
-              p ^ (p bimap g identity) applicative~pure
-            },
-            (s step) lemma_bind_equal (_ lemma_map_map f g)
-          }
-        } extend)
-  }
-
 let pure_map
   : [@S: *; @: F monad; @A, @B: *; a: A; f: [A; B];
     ((a pure @S @F) map f) = ((a f) pure)]
@@ -185,9 +157,28 @@ let lemma_bind_bind
 bizen: [@S: *; @: F monad; (S hade F) functor] {
   let map ≔ map
 
-  let identity_map ≔ identity_map
+  let identity_map ≔ {
+    step make ^
+      make leibnitz
+        ({
+          s ^
+            ((s step) lemma_bind_equal lemma_bimap_identity) transit
+              ((s step) monad~map_pure_flat)
+        } extend)
+  }
 
-  let map_map ≔ map_map
+  let map_map: [m, f, g:;] ≔ match m {
+    step make ^
+      make leibnitz
+        ({
+          s ^ >{transit,
+            (s step) bind_bind {p ^ (p bimap f identity) applicative~pure} {
+              p ^ (p bimap g identity) applicative~pure
+            },
+            (s step) lemma_bind_equal (_ lemma_map_map f g)
+          }
+        } extend)
+  }
 }
 
 bizen: [@S: *; @: F monad; (S hade F) applicative] {
@@ -198,7 +189,7 @@ bizen: [@S: *; @: F monad; (S hade F) applicative] {
   let apply_identity_pure: [m:;] ≔ >{transit,
     flat leibnitz (identity pure_map (m map)),
     (m map identity) pure_flat,
-    m identity_map
+    m functor~identity_map
   }
 
   let pure_apply_pure: [a, f:;] ≔ >{transit,
@@ -212,14 +203,14 @@ bizen: [@S: *; @: F monad; (S hade F) applicative] {
     ((((f pure) map (m map)) flat) map g) pure_flat,
     (_ map g) leibnitz
       ((flat leibnitz (f pure_map (m map))) transit ((m map f) pure_flat)),
-    m map_map f g,
+    m functor~map_map f g,
     ((flat leibnitz ((f ▷ g) pure_map (m map))) transit
       ((m map (f ▷ g)) pure_flat)) symmetry
   }
 
   let pure_apply: [a, f…:;] ≔ >{transit,
     {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
-    flat leibnitz ((f… map_map (a ▶) pure) symmetry),
+    flat leibnitz ((f… functor~map_map (a ▶) pure) symmetry),
     (f… map (a ▶)) map_pure_flat
   }
 }

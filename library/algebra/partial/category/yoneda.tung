@@ -10,8 +10,8 @@ bring is.tung
 # functions: a natural transformation from the morphisms out of `a` to `F` is
 # determined by one value of `a F.object`, its image of `identity`, and every
 # such value giveth one. on types the category is that of functions and
-# every `F functor` giveth the functor `F to_⇒`, so `optional yoneda ℤ` is
-# the components of the transformations to `optional to_⇒`.
+# every `F functor` giveth the functor `F to_⇒`, so `option yoneda ℤ` is
+# the components of the transformations to `option to_⇒`.
 ## a transformation from each morphism out of `a` to `F`: the components of a
 ## natural transformation from `a hom_⇒`, without their naturality.
 show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]

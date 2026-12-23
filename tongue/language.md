@@ -878,7 +878,7 @@ let main: 𝟙 effect ≔ read bind {
 }
 ```
 
-fallible operations return values: `optional` for absence, or `E ∨ A` with
+fallible operations return values: `option` for absence, or `E ∨ A` with
 `inject₀` for failure and `inject₁` for success. file and process operations
 use `string ∨ A`; `read` returneth none at end of input. library wrappers keep
 this sequencing:
@@ -916,7 +916,7 @@ let add_natural: [ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {
   operations and bizens come from library imports, usually `often.tung`.
   `effect` and `task` are opaque primitive families of kind `[*; *]` without
   constructors or eliminators.
-- host data families such as `list`, `optional`, `table`, and `𝟙` are the
+- host data families such as `list`, `option`, `table`, and `𝟙` are the
   types declared at their library paths; a same-spelled type elsewhere is a
   different type.
 

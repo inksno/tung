@@ -136,7 +136,7 @@ ascii spelling of its class name.
   transformation from `a hom_⇒` of a value; on types `F to_⇒` giveth it a
   functor. `category/yoneda_co.tung` is the coyoneda lemma, whose
   `F yoneda_co~to_⇒` is a functor for any `F`.
-- fallible operations return `optional` or `string ∨ A`; nothing throweth.
+- fallible operations return `option` or `string ∨ A`; nothing throweth.
 
 ## algebra
 
@@ -155,13 +155,13 @@ ascii spelling of its class name.
   them, and `-+_+` and `/·_·` unfold them by `reflect`. `group_add.tung` and
   `group_multiply.tung` prove `-+_cancel` and `/·_cancel`. `ℕ` hath no negation, so its subtraction that
   stoppeth at zero is `∸`.
-- numbers multiply with `·`, and lists, strings, sets, `optional`, `unempty`,
+- numbers multiply with `·`, and lists, strings, sets, `option`, `unempty`,
   functions, and the `lower` and `upper` wrappers combine with `·` too. `…·`
   foldeth a collection in the multiplicative family and `…+` in the additive family. boolean
   conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` wrapper of
-  `A optional` keepeth the first value that is not `none`, `reversed` swappeth
+  `A option` keepeth the first value that is not `none`, `reverse` swappeth
   the operands of any `semigroup_·`, `monoid_·`, or `group_·`, `last` is
-  `(A first) reversed`, and `multiplicative` turneth `+`, `zero`, and `-` into
+  `(A first) reverse`, and `multiplicative` turneth `+`, `zero`, and `-` into
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
@@ -197,8 +197,8 @@ ascii spelling of its class name.
   a call useth `to`, whose first implicit input is the target, so it nameth
   the target alone: `n to @ℤ`, `s to @(unicode list)`. the member's own
   accessor taketh the class's inputs in class order, so `convert @ℤ` would
-  name the source. a conversion that may fail hath an optional target, as
-  `ℤ hath_to (ℕ optional)`. a conversion whose result type dependeth on its
+  name the source. a conversion that may fail hath an `option` target, as
+  `ℤ hath_to (ℕ option)`. a conversion whose result type dependeth on its
   input, as `vector~from_list`, stayeth a function, and a host binding in
   `_foreign.tung` keepeth its host name.
 - in a module that declareth `hath_to` bizens, its bizens call the private
@@ -225,6 +225,9 @@ ascii spelling of its class name.
   inheriteth: `hilbert` nameth `R banach M, R hath_inner M`, not also `R normed M`, and
   `[@: F monad; …]`, not also `@: F functor`. each written one is a dictionary
   of its own, so a repeated one giveth a second, unrelated copy.
+- a bizen's member is written in the bizen, not as a named let that the member
+  only repeateth. a helper is kept when it calleth itself, which a member
+  cannot, when `foreign` bindeth it, or when another declaration useth it.
 - a let whose named inputs are matched at once is a case function over bare
   slots: `let f: [ℕ; ℕ; ℕ] ≔ {m, 0 ^ m, …}`, not
   `let f: [m, n: ℕ; ℕ] ≔ match n {…}`. an input keepeth its name when the
@@ -284,7 +287,7 @@ informeth the small surface; the mapping is approximate:
 | `semiring`, `ring`, `field`       | arithmetic and euclidean classes                  | IEEE float division doth not claim exact algebra; `ℚ` is a field and `ℝ` up to `≈` |
 | `functor`, `applicative`, `monad` | collection classes                                | product applicative and monad require a monoid for the first component             |
 | `foldable`, `traversable`         | `catamorphism`, `traverse`                        | applicative evidence belongeth to each polymorphic traversal                       |
-| `optional`, `either`, `tuple`     | `optional`, `∨`, `∧`                              | sums and products are library inductives                                           |
+| `option`, `either`, `tuple`       | `option`, `∨`, `∧`                                | sums and products are library inductives                                           |
 | `effect`                          | `effect`                                          | a primitive type; `effect.tung` supplieth its monad bizens                         |
 | `array`, `map`, `set`             | `list`, `table`, `set`, `powerset`                | a packed random-access array is absent                                             |
 

@@ -125,14 +125,12 @@ bizen: [@A: *; (A ∨) hath_traverse] {
 }
 
 ## sums are the same when both take one side with the same value.
-show let equal: [@: A hath_≍; @: B hath_≍; A ∨ B; A ∨ B; 𝟚] ≔ {
-  a inject₀, b inject₀ ^ a ≍ b,
-  a inject₁, b inject₁ ^ a ≍ b,
-  _,         _         ^ nay
-}
-
 bizen: [@: A hath_≍; @: B hath_≍; (A ∨ B) hath_≍] {
-  let ≍ ≔ equal
+  let ≍ ≔ {
+    a inject₀, b inject₀ ^ a ≍ b,
+    a inject₁, b inject₁ ^ a ≍ b,
+    _,         _         ^ nay
+  }
 }
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∨ B) ≍_to_=] {

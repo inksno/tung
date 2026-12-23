@@ -14,7 +14,7 @@ let step: [a, b, t: 𝟚; 𝟚] ≔ a if (b if t yea) nay
 ## lists compared lexicographically: the first values that differ decide, and
 ## a list goeth before its longer continuations. it useth `≤` alone, so the
 ## values' equality never reacheth `=` by a second path.
-show let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
+let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
   empty,  _      ^ yea,
   _ ‥ _,  empty  ^ nay,
   a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)

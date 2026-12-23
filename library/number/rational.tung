@@ -35,7 +35,7 @@ bring logic/or.tung
 bring number/integer.tung
 bring number/natural.tung
 bring number/natural_division.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/string/building.tung
 
 # the number size of an integer.
@@ -901,14 +901,14 @@ bizen: ℕ hath_to ℚ {
   let convert: [n:;] ≔ (n to @ℤ) ℤ_to_ℚ
 }
 
-let exact_ℤ_parts: [ℤ; ℕ; ℤ optional] ≔ {
+let exact_ℤ_parts: [ℤ; ℕ; ℤ option] ≔ {
   n, 0      ^ n some,
   _, _ next ^ none
 }
 
 ## the integer when the denominator in lowest terms is `1`, and none
 ## otherwise.
-bizen: ℚ hath_to (ℤ optional) {
+bizen: ℚ hath_to (ℤ option) {
   let convert: [q:;] ≔ (q numerator) exact_ℤ_parts (q denominator_step)
 }
 
@@ -918,16 +918,6 @@ show let floor: [q: ℚ; ℤ] ≔ ((q numerator) % (q denominator_ℤ)) project�
 let ℤ_to_ℚ_representeth: [a: ℤ; (a to @ℚ) representeth a 0] ≔ reflect
 
 # operations on `ℚ` and their `representeth` rules.
-let add_ℚ: [a, b: ℚ; ℚ]
-  ≔ (((a numerator) · (b denominator_ℤ)) + ((b numerator) · (a denominator_ℤ)))
-    ratio ((a denominator_step) product_step (b denominator_step))
-
-let negate_ℚ: [a: ℚ; ℚ] ≔ ((a numerator) -) ratio (a denominator_step)
-
-let multiply_ℚ: [a, b: ℚ; ℚ]
-  ≔ ((a numerator) · (b numerator)) ratio
-    ((a denominator_step) product_step (b denominator_step))
-
 let reciprocate_ℚ_parts: [ℤ; ℕ; ℚ] ≔ {
   0 nonnegative,        _ ^ +0 ℤ_to_ℚ,
   (m next) nonnegative, s ^ ((s next) to @ℤ) ratio m,
@@ -937,15 +927,11 @@ let reciprocate_ℚ_parts: [ℤ; ℕ; ℚ] ≔ {
 let reciprocate_ℚ: [q: ℚ; ℚ]
   ≔ (q numerator) reciprocate_ℚ_parts (q denominator_step)
 
-let equal_ℚ: [a, b: ℚ; 𝟚]
-  ≔ ((a numerator) ≍ (b numerator)) if
-    ((a denominator_step) ≍ (b denominator_step)) nay
-
-let at_most_ℚ: [a, b: ℚ; 𝟚]
-  ≔ ((a numerator) · (b denominator_ℤ)) ≤ ((b numerator) · (a denominator_ℤ))
-
 bizen: ℚ hath_+ {
-  let + ≔ add_ℚ
+  let +: [a, b:;]
+    ≔ (((a numerator) · (b denominator_ℤ)) +
+      ((b numerator) · (a denominator_ℤ))) ratio
+      ((a denominator_step) product_step (b denominator_step))
 }
 
 bizen: ℚ hath_zero {
@@ -953,11 +939,13 @@ bizen: ℚ hath_zero {
 }
 
 bizen: ℚ hath_- {
-  let - ≔ negate_ℚ
+  let -: [a:;] ≔ ((a numerator) -) ratio (a denominator_step)
 }
 
 bizen: ℚ hath_· {
-  let · ≔ multiply_ℚ
+  let ·: [a, b:;]
+    ≔ ((a numerator) · (b numerator)) ratio
+      ((a denominator_step) product_step (b denominator_step))
 }
 
 bizen: ℚ hath_one {
@@ -1181,7 +1169,9 @@ let multiply_representeth
 
 # equality, order, ring, and field bizens on `ℚ`.
 bizen: ℚ hath_≍ {
-  let ≍ ≔ equal_ℚ
+  let ≍: [a, b:;]
+    ≔ ((a numerator) ≍ (b numerator)) if
+      ((a denominator_step) ≍ (b denominator_step)) nay
 }
 
 bizen: ℚ ≍_to_= {
@@ -1200,7 +1190,8 @@ bizen: ℚ ≍_to_= {
 }
 
 bizen: ℚ hath_≤ {
-  let ≤ ≔ at_most_ℚ
+  let ≤: [a, b:;]
+    ≔ ((a numerator) · (b denominator_ℤ)) ≤ ((b numerator) · (a denominator_ℤ))
 }
 
 let lemma_≤_implication_chain
@@ -1845,14 +1836,6 @@ show let ·_≤_nonnegative
     yield ((a · c) ≤_-+ (b · c)) transit prod_ok
   )
 
-# norm (`‖`) is never negative.
-let lemma_‖_nonnegative: [a: ℚ; (zero ≤ (a ‖)) = yea]
-  ≔ (zero ≤ a) inspect @𝟚 @{c ^ (zero ≤ (c if a (a -))) = yea} {
-    yea, nonneg ^ nonneg,
-    nay, neg    ^ {q ^ q ≤ (a -)} yea_transport zero_-
-      (a -_≤ zero (zero ≤_flip a neg))
-  }
-
 show ‖_nonnegative
 
 ## every rational is at most its norm.
@@ -2451,9 +2434,20 @@ show let to_≤: [m, n: ℕ; below: (m ≤ n) = yea; ((m to @ℚ) ≤ (n to @ℚ
   ≔ {k ^ k ≤ ((n to @ℤ) · +1)} yea_transport (((m to @ℤ) ·_one) symmetry)
   (((m to @ℤ) ≤ _) yea_transport (((n to @ℤ) ·_one) symmetry) below)
 
-# a norm of `zero` belongeth to `zero` alone.
-let lemma_‖_zero: [a: ℚ; at_zero: (a ‖) = zero; a = zero]
-  ≔ (zero ≤ a) inspect @𝟚 @{_ ^ a = zero} {
+## rationals form a normed space over themselves, and hence a metric space.
+bizen: ℚ normed ℚ {
+  # norm (`‖`) is never negative.
+  let ‖_nonnegative: [a:;]
+    ≔ (zero ≤ a) inspect @𝟚 @{c ^ (zero ≤ (c if a (a -))) = yea} {
+      yea, nonneg ^ nonneg,
+      nay, neg    ^ {q ^ q ≤ (a -)} yea_transport zero_-
+        (a -_≤ zero (zero ≤_flip a neg))
+    }
+
+  let zero_‖ ≔ reflect
+
+  # a norm of `zero` belongeth to `zero` alone.
+  let ‖_zero: [a, at_zero:;] ≔ (zero ≤ a) inspect @𝟚 @{_ ^ a = zero} {
     yea, held ^ (({c ^ c if a (a -)} leibnitz held) symmetry) transit at_zero,
     nay, held ^ >{transit,
       (a -_-) symmetry,
@@ -2462,14 +2456,6 @@ let lemma_‖_zero: [a: ℚ; at_zero: (a ‖) = zero; a = zero]
       zero_- @ℚ
     }
   }
-
-## rationals form a normed space over themselves, and hence a metric space.
-bizen: ℚ normed ℚ {
-  let ‖_nonnegative ≔ lemma_‖_nonnegative
-
-  let zero_‖ ≔ reflect
-
-  let ‖_zero ≔ lemma_‖_zero
 
   let -_‖ ≔ ‖_-
 
@@ -2484,20 +2470,31 @@ let lemma_square_nonnegative_at
   ≔ {q ^ q ≤ (a · a)} yea_transport (a zero_·)
   (zero ·_≤_nonnegative a a held held)
 
-# no square is below `zero`.
-let lemma_square_nonnegative: [a: ℚ; (zero ≤ (a · a)) = yea]
-  ≔ (zero ≤ a) inspect @𝟚 @{_ ^ (zero ≤ (a · a)) = yea} {
-    yea, held ^ a lemma_square_nonnegative_at held,
-    nay, held ^
-      (zero ≤) yea_transport (a -_·_- a)
-        ((a -) lemma_square_nonnegative_at
-          ({q ^ q ≤ (a -)} yea_transport (zero_- @ℚ)
-            (a -_≤ zero (zero ≤_flip a held))))
-  }
+## the rationals are an inner product space over themselves: the product of
+## two values is their product.
+bizen: ℚ hath_inner ℚ {
+  let inner ≔ ·
 
-# only `zero` squareth to `zero`: any other value reciprocateth its square back.
-let lemma_square_zero: [a: ℚ; at_zero: (a · a) = zero; a = zero]
-  ≔ (a ≍ zero) inspect @𝟚 @{_ ^ a = zero} {
+  let inner_commute: [a, b:;] ≔ a field~·_commute b
+
+  let +_inner: [a, b, c:;] ≔ a +_· b c
+
+  let ∘_inner: [r, a, b:;] ≔ r ·_· a b
+
+  # no square is below `zero`.
+  let inner_nonnegative: [a:;]
+    ≔ (zero ≤ a) inspect @𝟚 @{_ ^ (zero ≤ (a · a)) = yea} {
+      yea, held ^ a lemma_square_nonnegative_at held,
+      nay, held ^
+        (zero ≤) yea_transport (a -_·_- a)
+          ((a -) lemma_square_nonnegative_at
+            ({q ^ q ≤ (a -)} yea_transport (zero_- @ℚ)
+              (a -_≤ zero (zero ≤_flip a held))))
+    }
+
+  # only `zero` squareth to `zero`: any other value reciprocateth its square
+  # back.
+  let inner_zero: [a, at_zero:;] ≔ (a ≍ zero) inspect @𝟚 @{_ ^ a = zero} {
     yea, held ^ a ≍_= zero held,
     nay, held ^ (
       let nonzero: a ≠ zero ≔ {
@@ -2516,19 +2513,4 @@ let lemma_square_zero: [a: ℚ; at_zero: (a · a) = zero; a = zero]
       }
     )
   }
-
-## the rationals are an inner product space over themselves: the product of
-## two values is their product.
-bizen: ℚ hath_inner ℚ {
-  let inner ≔ ·
-
-  let inner_commute: [a, b:;] ≔ a field~·_commute b
-
-  let +_inner: [a, b, c:;] ≔ a +_· b c
-
-  let ∘_inner: [r, a, b:;] ≔ r ·_· a b
-
-  let inner_nonnegative: [a:;] ≔ a lemma_square_nonnegative
-
-  let inner_zero: [a, at_zero:;] ≔ a lemma_square_zero at_zero
 }

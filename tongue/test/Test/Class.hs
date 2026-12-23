@@ -20,7 +20,7 @@ tests example =
     computes "a bizen solveth its own requirement" "(yea some) ≍ (nay some)" "nay",
     computes "nested requirements compute" "(yea some) ≍ (yea some)" "yea",
     computes "a direct bizen outranketh a parent path" "(yea some) map {x ^ x}" "yea some",
-    normalisesTo "a parent cometh from a child requirement" (extended "let lifted:𝟚 optional ≔ yea lift {x ^ x} ") "lifted" "yea some",
+    normalisesTo "a parent cometh from a child requirement" (extended "let lifted:𝟚 option ≔ yea lift {x ^ x} ") "lifted" "yea some",
     normalisesTo "a declaration may precede what it useth" (compiled ("let early:𝟚 ≔ yea ≭ nay " ++ example)) "early" "yea",
     normalisesTo
       "a call of an imported function that requireth a class waiteth for the module's bizen"
@@ -69,7 +69,7 @@ tests example =
             ]
         ),
     rejectContaining "a member must have its declared type" "in bizen of" $
-      extended "bizen:(𝟚 optional) optional hath_≍ { let ≍ ≔ yea let ≍_reflect ≔ sorry } ",
+      extended "bizen:(𝟚 option) option hath_≍ { let ≍ ≔ yea let ≍_reflect ≔ sorry } ",
     rejectContaining "a bizen defineth each law" "bizen is missing member '≍_reflect'" $
       extended "type unit:* { only: unit } bizen:unit hath_≍ { let ≍ ≔ {_, _ ^ yea} } ",
     rejectContaining "a law proof is checked against the bizen's members" "cannot unify nay with yea" $

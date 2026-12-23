@@ -3,7 +3,7 @@ bring class/functor/hath_traverse.tung
 bring collection/list.tung
 bring logic/or.tung
 bring often.tung
-bring type/optional.tung
+bring type/option.tung
 
 type team: * {
   north: team,
@@ -74,11 +74,10 @@ let settle: [g: game; match_outcome] ≔ match g scoreline_of {
   reason inject₀ ^ (g.home call_off g.away reason) cancelled
 }
 
-let delay_of: [luck: float; ℕ] ≔ match (luck · 30.0) ⌊ $ bind (to @(ℕ
-  optional)) {
-    delay some ^ delay,
-    none       ^ 0
-  }
+let delay_of: [luck: float; ℕ] ≔ match (luck · 30.0) ⌊ $ bind (to @(ℕ option)) {
+  delay some ^ delay,
+  none       ^ 0
+}
 
 let start: [g: game; (match_outcome task) effect]
   ≔ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
@@ -145,8 +144,7 @@ let initial_standings: standing list ≔ >{‥,
 }
 
 ## a cancelled or crashed task leaveth no outcomes.
-let finished_outcomes
-  : [waited: (match_outcome optional) list; match_outcome list]
+let finished_outcomes: [waited: (match_outcome option) list; match_outcome list]
   ≔ match waited sequence {
     outcomes some ^ outcomes,
     none          ^ empty

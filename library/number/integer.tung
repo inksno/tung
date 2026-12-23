@@ -23,7 +23,7 @@ bring finite/two.tung
 bring is.tung
 bring logic/and.tung
 bring number/natural.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## `ℤ` is a primitive type with arbitrary precision whose values are
 ## `n nonnegative` and `n next_negative`, the latter being `-(n + 1)`. each
@@ -36,13 +36,13 @@ bizen: ℕ hath_to ℤ {
   let convert ≔ ℕ_to_ℤ
 }
 
-let ℤ_to_ℕ: [ℤ; ℕ optional] ≔ 'integer_to_natural' foreign {
+let ℤ_to_ℕ: [ℤ; ℕ option] ≔ 'integer_to_natural' foreign {
   n nonnegative   ^ n some,
   _ next_negative ^ none
 }
 
 ## a nonnegative integer as a natural, and none for a negative one.
-bizen: ℤ hath_to (ℕ optional) {
+bizen: ℤ hath_to (ℕ option) {
   let convert ≔ ℤ_to_ℕ
 }
 
@@ -103,12 +103,7 @@ bizen: ℤ hath_≤ {
   let ≤ ≔ at_most
 }
 
-## the laws below are proved by sign cases, using the `ℕ` laws.
-let lemma_≤_reflect: [a: ℤ; (a ≤ a) = yea] ≔ match a {
-  m nonnegative   ^ m ≤_reflect,
-  m next_negative ^ m ≤_reflect
-}
-
+# the laws below are proved by sign cases, using the `ℕ` laws.
 ## antisymmetry with the comparisons of `ℕ` reversed, as for negative
 ## values.
 let antisymmetry_reversed: [a, b: ℕ; >{≤, b ≤ a, a ≤ b, a ≍ b} = yea]
@@ -138,61 +133,6 @@ let transit_reversed: [a, b, c: ℕ; >{≤, b ≤ a, c ≤ b, c ≤ a} = yea]
     0,       _ next,  _ next  ^ reflect,
     a′ next, b′ next, c′ next ^ a′ transit_reversed b′ c′
   }
-
-let lemma_≤_transit: [a, b, c: ℤ; >{≤, a ≤ b, b ≤ c, a ≤ c} = yea]
-  ≔ match a, b, c {
-    m nonnegative, n nonnegative, o nonnegative   ^ m ≤_transit n o,
-    m nonnegative, n nonnegative, _ next_negative ^ match m ≤ n {
-      yea;
-      nay ^ reflect
-    },
-    _ nonnegative,   _ next_negative, _             ^ reflect,
-    _ next_negative, n nonnegative,   o nonnegative ^ match n ≤ o {
-      yea;
-      nay ^ reflect
-    },
-    _ next_negative, _ nonnegative,   _ next_negative ^ reflect,
-    m next_negative, n next_negative, _ nonnegative   ^ match n ≤ m {
-      yea;
-      nay ^ reflect
-    },
-    m next_negative, n next_negative, o next_negative ^ m transit_reversed n o
-  }
-
-let lemma_≤_total: [a, b: ℤ; (((a ≤ b) ≍ nay) ≤ (b ≤ a)) = yea] ≔ match a, b {
-  m nonnegative,   n nonnegative   ^ m ≤_total n,
-  _ nonnegative,   _ next_negative ^ reflect,
-  _ next_negative, _ nonnegative   ^ reflect,
-  m next_negative, n next_negative ^ n ≤_total m
-}
-
-let lemma_zero_+: [a: ℤ; (+0 + a) = a] ≔ match a {
-  m nonnegative   ^ nonnegative leibnitz (m zero_+),
-  _ next_negative ^ reflect
-}
-
-let lemma_+_commute: [a, b: ℤ; (a + b) = (b + a)] ≔ match a, b {
-  m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m +_commute n),
-  _ nonnegative,   _ next_negative ^ reflect,
-  _ next_negative, _ nonnegative   ^ reflect,
-  m next_negative, n next_negative ^ {o ^ (o next) next_negative} leibnitz
-    (m +_commute n)
-}
-
-let lemma_zero_·: [a: ℤ; (+0 · a) = +0] ≔ match a {
-  m nonnegative   ^ nonnegative leibnitz (m zero_· @ℕ),
-  m next_negative ^ negate_ℕ leibnitz ((m next) zero_· @ℕ)
-}
-
-let lemma_·_zero: [a: ℤ; (a · +0) = +0] ≔ match a {
-  _ nonnegative   ^ reflect,
-  _ next_negative ^ reflect
-}
-
-let lemma_one_·: [a: ℤ; (+1 · a) = a] ≔ match a {
-  m nonnegative   ^ nonnegative leibnitz (m one_·),
-  m next_negative ^ negate_ℕ leibnitz ((m next) one_·)
-}
 
 let difference_self: [a: ℕ; (a difference a) = +0] ≔ match a {
   0       ^ reflect,
@@ -489,46 +429,48 @@ let through_parts
     latter congruence (a parts) (b parts) (c parts) $ symmetry
   }
 
-let lemma_+_+: [a, b, c: ℤ; ((a + b) + c) = (a + (b + c))] ≔ {
-  d, e, h ^ (d + e) + h
-} through_parts {d, e, h ^ d + (e + h)} a b c
-  ((a nonnegative_part) lemma_+_+_differences (a negative_part)
-    (b nonnegative_part) (b negative_part) (c nonnegative_part)
-    (c negative_part))
-
-let lemma_·_·: [a, b, c: ℤ; ((a · b) · c) = (a · (b · c))] ≔ {
-  d, e, h ^ (d · e) · h
-} through_parts {d, e, h ^ d · (e · h)} a b c
-  ((a nonnegative_part) lemma_·_·_differences (a negative_part)
-    (b nonnegative_part) (b negative_part) (c nonnegative_part)
-    (c negative_part))
-
-let lemma_·_+: [a, b, c: ℤ; (a · (b + c)) = ((a · b) + (a · c))] ≔ {
-  d, e, h ^ d · (e + h)
-} through_parts {d, e, h ^ (d · e) + (d · h)} a b c
-  ((a nonnegative_part) lemma_·_+_differences (a negative_part)
-    (b nonnegative_part) (b negative_part) (c nonnegative_part)
-    (c negative_part))
-
-let lemma_+_·: [a, b, c: ℤ; ((a + b) · c) = ((a · c) + (b · c))] ≔ {
-  d, e, h ^ (d + e) · h
-} through_parts {d, e, h ^ (d · h) + (e · h)} a b c
-  ((a nonnegative_part) lemma_+_·_differences (a negative_part)
-    (b nonnegative_part) (b negative_part) (c nonnegative_part)
-    (c negative_part))
-
 bizen: ℤ order_partial {
-  let ≤_reflect ≔ lemma_≤_reflect
+  let ≤_reflect ≔ {
+    m nonnegative   ^ m ≤_reflect,
+    m next_negative ^ m ≤_reflect
+  }
 
   let ≤_antisymmetry ≔ lemma_≤_antisymmetry
 
-  let ≤_transit ≔ lemma_≤_transit
+  let ≤_transit ≔ {
+    m nonnegative, n nonnegative, o nonnegative   ^ m ≤_transit n o,
+    m nonnegative, n nonnegative, _ next_negative ^ match m ≤ n {
+      yea;
+      nay ^ reflect
+    },
+    _ nonnegative,   _ next_negative, _             ^ reflect,
+    _ next_negative, n nonnegative,   o nonnegative ^ match n ≤ o {
+      yea;
+      nay ^ reflect
+    },
+    _ next_negative, _ nonnegative,   _ next_negative ^ reflect,
+    m next_negative, n next_negative, _ nonnegative   ^ match n ≤ m {
+      yea;
+      nay ^ reflect
+    },
+    m next_negative, n next_negative, o next_negative ^ m transit_reversed n o
+  }
 
-  let ≤_= ≔ lemma_≤_=
+  ## antisymmetry holdeth in `=`, by sound equality.
+  let ≤_=: [a, b, below, above:;]
+    ≔ a lemma_≍_= b
+      ((_ ≤ (a ≍ b)) yea_transport above
+        ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
+          (a lemma_≤_antisymmetry b)))
 }
 
 bizen: ℤ order_total {
-  let ≤_total ≔ lemma_≤_total
+  let ≤_total ≔ {
+    m nonnegative,   n nonnegative   ^ m ≤_total n,
+    _ nonnegative,   _ next_negative ^ reflect,
+    _ next_negative, _ nonnegative   ^ reflect,
+    m next_negative, n next_negative ^ n ≤_total m
+  }
 }
 
 ## the sign cases of euclidean division, from the natural quotient `q` and
@@ -745,9 +687,17 @@ bizen: ℤ hath_one {
 }
 
 bizen: ℤ monoid_+ {
-  let +_+ ≔ lemma_+_+
+  let +_+: [a, b, c:;] ≔ {d, e, h ^ (d + e) + h} through_parts {
+    d, e, h ^ d + (e + h)
+  } a b c
+    ((a nonnegative_part) lemma_+_+_differences (a negative_part)
+      (b nonnegative_part) (b negative_part) (c nonnegative_part)
+      (c negative_part))
 
-  let zero_+ ≔ lemma_zero_+
+  let zero_+ ≔ {
+    m nonnegative   ^ nonnegative leibnitz (m zero_+),
+    _ next_negative ^ reflect
+  }
 
   let +_zero: [a:;] ≔ match a {
     _ nonnegative   ^ reflect,
@@ -756,9 +706,17 @@ bizen: ℤ monoid_+ {
 }
 
 bizen: ℤ monoid_· {
-  let ·_· ≔ lemma_·_·
+  let ·_·: [a, b, c:;] ≔ {d, e, h ^ (d · e) · h} through_parts {
+    d, e, h ^ d · (e · h)
+  } a b c
+    ((a nonnegative_part) lemma_·_·_differences (a negative_part)
+      (b nonnegative_part) (b negative_part) (c nonnegative_part)
+      (c negative_part))
 
-  let one_· ≔ lemma_one_·
+  let one_· ≔ {
+    m nonnegative   ^ nonnegative leibnitz (m one_·),
+    m next_negative ^ negate_ℕ leibnitz ((m next) one_·)
+  }
 
   let ·_one: [a:;] ≔ match a {
     m nonnegative   ^ nonnegative leibnitz (m ·_one),
@@ -767,15 +725,37 @@ bizen: ℤ monoid_· {
 }
 
 bizen: ℤ semiring {
-  let +_commute ≔ lemma_+_commute
+  let +_commute ≔ {
+    m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m +_commute n),
+    _ nonnegative,   _ next_negative ^ reflect,
+    _ next_negative, _ nonnegative   ^ reflect,
+    m next_negative, n next_negative ^ {o ^ (o next) next_negative} leibnitz
+      (m +_commute n)
+  }
 
-  let ·_+ ≔ lemma_·_+
+  let ·_+: [a, b, c:;] ≔ {d, e, h ^ d · (e + h)} through_parts {
+    d, e, h ^ (d · e) + (d · h)
+  } a b c
+    ((a nonnegative_part) lemma_·_+_differences (a negative_part)
+      (b nonnegative_part) (b negative_part) (c nonnegative_part)
+      (c negative_part))
 
-  let +_· ≔ lemma_+_·
+  let +_·: [a, b, c:;] ≔ {d, e, h ^ (d + e) · h} through_parts {
+    d, e, h ^ (d · h) + (e · h)
+  } a b c
+    ((a nonnegative_part) lemma_+_·_differences (a negative_part)
+      (b nonnegative_part) (b negative_part) (c nonnegative_part)
+      (c negative_part))
 
-  let zero_·: [a:;] ≔ a lemma_zero_·
+  let zero_· ≔ {
+    m nonnegative   ^ nonnegative leibnitz (m zero_· @ℕ),
+    m next_negative ^ negate_ℕ leibnitz ((m next) zero_· @ℕ)
+  }
 
-  let ·_zero: [a:;] ≔ a lemma_·_zero
+  let ·_zero ≔ {
+    _ nonnegative   ^ reflect,
+    _ next_negative ^ reflect
+  }
 }
 
 bizen: ℤ hath_- {
@@ -796,20 +776,11 @@ let lemma_≍_=: [a, b: ℤ; equal: (a ≍ b) = yea; a = b] ≔ match a, b {
   _ next_negative, _ nonnegative   ^ match equal {}
 }
 
-let lemma_≍_reflect: [a: ℤ; (a ≍ a) = yea] ≔ match a {
-  m nonnegative   ^ m ≍_reflect,
-  m next_negative ^ m ≍_reflect
-}
-
-## antisymmetry holdeth in `=`, by sound equality.
-let lemma_≤_=: [a, b: ℤ; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
-  ≔ a lemma_≍_= b
-    ((_ ≤ (a ≍ b)) yea_transport above
-      ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
-        (a lemma_≤_antisymmetry b)))
-
 bizen: ℤ ≍_to_= {
   let ≍_= ≔ lemma_≍_=
 
-  let ≍_reflect ≔ lemma_≍_reflect
+  let ≍_reflect ≔ {
+    m nonnegative   ^ m ≍_reflect,
+    m next_negative ^ m ≍_reflect
+  }
 }

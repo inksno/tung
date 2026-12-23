@@ -23,7 +23,7 @@ bring is.tung
 bring logic/and.tung
 bring number/integer.tung
 bring number/natural.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## finite linked lists.
 show type list: [A: *; *] {
@@ -47,14 +47,10 @@ let count_up: [ℤ; ℕ; ℤ list] ≔ {
 }
 
 ## integer range from start up to stop, excluding stop.
-show let till: [start, stop: ℤ; ℤ list] ≔ match (start -+ stop) to @(ℕ
-  optional) {
-    none       ^ empty,
-    count some ^ start count_up count
-  }
-
-## build a one-member list.
-show let singleton: [@A: *; a: A; A list] ≔ a ‥ empty
+show let till: [start, stop: ℤ; ℤ list] ≔ match (start -+ stop) to @(ℕ option) {
+  none       ^ empty,
+  count some ^ start count_up count
+}
 
 let append: [@A: *; A list; A list; A list] ≔ {
   empty,            l ^ l,
@@ -173,18 +169,18 @@ show let each: [@A: *; @: F applicative; l: A list; doing: [A; 𝟙 F]; 𝟙 F]
   ≔ l gather₁ (only pure) {done, a ^ done keep_other (a doing)}
 
 ## first list member, if present.
-show let head: [@A: *; A list; A optional] ≔ {
+show let head: [@A: *; A list; A option] ≔ {
   empty     ^ none,
   first ‥ _ ^ first some
 }
 
 ## list without its first member, if present.
-show let tail: [@A: *; A list; (A list) optional] ≔ {
+show let tail: [@A: *; A list; (A list) option] ≔ {
   empty        ^ none,
   _ ‥ leftover ^ leftover some
 }
 
-show let behead: [@A: *; A list; (A ∧ (A list)) optional] ≔ {
+show let behead: [@A: *; A list; (A ∧ (A list)) option] ≔ {
   empty            ^ none,
   first ‥ leftover ^ (first ⸴ leftover) some
 }
@@ -204,7 +200,7 @@ show let drop: [@A: *; A list; ℕ; A list] ≔ {
 }
 
 ## first member accepted by a predicate.
-show let find: [@A: *; A list; [A; 𝟚]; A optional] ≔ {
+show let find: [@A: *; A list; [A; 𝟚]; A option] ≔ {
   empty,            _ ^ none,
   first ‥ leftover, f ^ match first f {
     yea ^ first some,
@@ -251,13 +247,13 @@ show let zip: [@A, @B: *; A list; B list; (A ∧ B) list] ≔ {
 }
 
 ## member at a zero-based index, if present.
-show let at: [@A: *; l: A list; index: ℕ; A optional] ≔ match l drop index {
+show let at: [@A: *; l: A list; index: ℕ; A option] ≔ match l drop index {
   empty     ^ none,
   first ‥ _ ^ first some
 }
 
 ## final member, if present.
-show let last: [@A: *; l: A list; A optional] ≔ l gather₁ none {_, a ^ a some}
+show let last: [@A: *; l: A list; A option] ≔ l gather₁ none {_, a ^ a some}
 
 ## repeat a value count times.
 show let replicate: [@A: *; A; ℕ; A list] ≔ {
@@ -278,7 +274,7 @@ show let unzip: [@A, @B: *; pairs: (A ∧ B) list; (A list) ∧ (B list)]
 
 ## lists are the same when they have the same length and the same values in
 ## order.
-show let equal: [@: A hath_≍; A list; A list; 𝟚] ≔ {
+let equal: [@: A hath_≍; A list; A list; 𝟚] ≔ {
   empty,  empty  ^ yea,
   a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal b…) nay,
   _,      _      ^ nay

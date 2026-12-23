@@ -77,10 +77,10 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `monoid_+`                  | `algebra/total/monoid_add.tung`                | a type with an associative `+` and its unit `zero`.                                          |
 | `monoid_·`                  | `algebra/total/monoid_multiply.tung`           | a type with an associative `·` and its unit `one`.                                           |
 | `nay`                       | `finite/two.tung`                              | false.                                                                                       |
-| `none`                      | `type/optional.tung`                           | no value.                                                                                    |
+| `none`                      | `type/option.tung`                             | no value.                                                                                    |
 | `one`                       | `algebra/total/hath_one.tung`                  | the unit of `·`.                                                                             |
 | `only`                      | `finite/one.tung`                              | the one value of `𝟙`.                                                                        |
-| `optional`                  | `type/optional.tung`                           | a value or none: `a some` or `none`.                                                         |
+| `option`                    | `type/option.tung`                             | a value or none: `a some` or `none`.                                                         |
 | `order_partial`             | `algebra/order/order_partial.tung`             | a decidable partial order.                                                                   |
 | `order_total`               | `algebra/order/order_total.tung`               | a partial order in which every two values compare.                                           |
 | `out`                       | syntax                                         | in `B: * out`, mark a class input that search findeth. elsewhere it is an ordinary name.     |
@@ -99,7 +99,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `show`                      | syntax                                         | export a declaration.                                                                        |
 | `sine`                      | `class/elementary.tung`                        | the sine.                                                                                    |
 | `sleep`                     | `_foreign.tung`                                | wait a number of milliseconds.                                                               |
-| `some`                      | `type/optional.tung`                           | `a some` holdeth the value `a`.                                                              |
+| `some`                      | `type/option.tung`                             | `a some` holdeth the value `a`.                                                              |
 | `sorry`                     | syntax                                         | stand in for an unfinished proof or value.                                                   |
 | `string`                    | compiler                                       | text, as `'hello'`.                                                                          |
 | `tangent`                   | `class/elementary.tung`                        | the tangent.                                                                                 |

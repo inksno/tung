@@ -7,7 +7,7 @@ bring effect/system.tung
 bring logic/and.tung
 bring logic/or.tung
 bring often.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/string/operation.tung
 
 let count_word: [counts: string table ℤ; word: string; string table ℤ]

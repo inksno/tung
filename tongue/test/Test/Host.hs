@@ -14,7 +14,7 @@ import Tung.Source (SourceProgram)
 group :: IO [Test]
 group = do
   example <- exampleSource "host_effects.tung"
-  library <- loadLibrary ["_foreign.tung", "effect/file.tung", "finite/one.tung", "type/optional.tung", "logic/and.tung", "logic/or.tung"]
+  library <- loadLibrary ["_foreign.tung", "effect/file.tung", "finite/one.tung", "type/option.tung", "logic/and.tung", "logic/or.tung"]
   pure (tests (compileWith library "dependent_host.tung") example ++ requestCases)
 
 tests :: (String -> Either String SourceProgram) -> String -> [Test]
@@ -22,10 +22,10 @@ tests compiled example =
   [ expectEq "the host example runneth every effect in order" (Right (Right 0, "saved\nno file absent.txt\nfrom a task\nung\n", Map.fromList [("note.txt", "saved")])) do
       (status, after) <- run example world
       pure (status, worldOutput after, worldFiles after),
-    expectEq "an environment variable is an optional" (Right (Right 0, "hello\nabsent\n")) $
+    expectEq "an environment variable is an option" (Right (Right 0, "hello\nabsent\n")) $
       output
         ( host
-            ++ "let environment:[string; (string optional) effect] ≔ 'environment' foreign "
+            ++ "let environment:[string; (string option) effect] ≔ 'environment' foreign "
             ++ "let lookup:[string; 𝟙 effect] ≔ {name ^ (name environment) effect_bind {none ^ 'absent' line, value some ^ value line}} "
             ++ "let main:𝟙 effect ≔ ('GREETING' lookup) then ('OTHER' lookup) "
         )

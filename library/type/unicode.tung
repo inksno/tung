@@ -8,7 +8,7 @@ bring class/hath_to.tung
 bring finite/two.tung
 bring is.tung
 bring number/natural.tung
-bring type/optional.tung
+bring type/option.tung
 
 # the host's `unicode` is opaque: scalar equality and order are modelled by
 # code points, so their laws follow from the round trip `natural_unicode`.
@@ -19,7 +19,7 @@ bizen: unicode hath_to ℕ {
 
 ## the unicode scalar with a code point, and none for a number that nameth
 ## none.
-bizen: ℕ hath_to (unicode optional) {
+bizen: ℕ hath_to (unicode option) {
   let convert ≔ natural_to_unicode
 }
 
@@ -27,7 +27,7 @@ bizen: ℕ hath_to (unicode optional) {
 ## opaque, so this round trip is a listed assumption; the laws below are
 ## proved from it and the `ℕ` laws.
 show axiom natural_unicode: [a: unicode;
-  ((a to @ℕ) to @(unicode optional)) = (a some)]
+  ((a to @ℕ) to @(unicode option)) = (a some)]
 
 show let equal: [unicode; unicode; 𝟚]
   ≔ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
@@ -49,7 +49,7 @@ let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
   m some ^ m
 } leibnitz >{transit,
   (a natural_unicode) symmetry,
-  (to @(unicode optional)) leibnitz equal,
+  (to @(unicode option)) leibnitz equal,
   b natural_unicode
 }
 

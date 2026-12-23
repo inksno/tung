@@ -10,7 +10,7 @@ bring combinator.tung
 bring finite/two.tung
 bring is.tung
 bring logic/and.tung
-bring type/optional.tung
+bring type/option.tung
 
 ## a list-backed finite association table. its constructor `from_list` is
 ## public, so a table may hold duplicate keys.
@@ -23,8 +23,7 @@ show let singleton: [@A, @B: *; key: A; value: B; A table B]
 
 show let entries: [@A, @B: *; l from_list: A table B; (A ∧ B) list] ≔ l
 
-show let lookup
-  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; B optional]
+show let lookup: [@: A hath_≍; @B: *; l from_list: A table B; key: A; B option]
   ≔ l find {pair ^ key ≍ (pair project₀)} $ map project₁
 
 show let put

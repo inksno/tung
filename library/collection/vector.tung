@@ -9,7 +9,7 @@ bring mockingbird.tung
 bring number/natural.tung
 
 ## a list of exactly `n` values. its cardinality is in its type, so `head`
-## needeth no `optional`, `at` taketh an `n natural_below`, and `zip` taketh
+## needeth no `option`, `at` taketh an `n natural_below`, and `zip` taketh
 ## lists of one cardinality. the cardinality is an index after the value
 ## type, so `vector n` is no `[*; *]` application and hath no functor bizen;
 ## `map` is a plain function.

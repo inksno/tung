@@ -4,7 +4,7 @@ bring effect/file.tung
 bring finite/one.tung
 bring logic/and.tung
 bring logic/or.tung
-bring type/optional.tung
+bring type/option.tung
 bring type/string/building.tung
 
 let then: [@A, @B: *; first: A effect; after: B effect; B effect]
