@@ -45,8 +45,8 @@ deterministic =
     ("float ordering is numeric", "bring often.tung type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield 2.0 ≤ 10.0", "eval ok: yea"),
     ("curried partial application", "bring often.tung let hath_+: [a: ℤ; b: ℤ; ℤ] ≔ a + b let add_one ≔ +1 hath_+ yield +2 add_one", "eval ok: +3"),
     ("local recursive function", "bring often.tung type nat: * { zero: nat, suc: [nat; nat] } let count ≔ (let loop: [nat; ℤ] ≔ { zero ^ +0, n suc ^ +1 + (n loop) } yield loop) yield ((zero suc) suc) count", "eval ok: +2"),
-    ("recursive calls retain inferred evidence", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ n loop x } yield 2 loop +3", "eval ok: +4"),
-    ("recursive evidence surviveth a nested polymorphic binding", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ (let echo: [y:] ≔ y identity yield (n loop x) echo) } yield 2 loop +3", "eval ok: +6"),
+    ("recursive calls retain inferred evidence", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ n loop x } yield 2 loop +3", "eval ok: +4"),
+    ("recursive evidence surviveth a nested polymorphic binding", "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +1 } let loop: [ℕ; ℤ; ℤ] ≔ { 0, x ^ x identity, n next, x ^ (let echo: [y:;] ≔ y identity yield (n loop x) echo) } yield 2 loop +3", "eval ok: +6"),
     ("dollar function segment", "bring often.tung let f: [x: ℤ; ℤ] ≔ x + +1 let h: [x: ℤ; y: ℤ; z: ℤ; ℤ] ≔ (x + y) · z yield +1 f $h +2 +3", "eval ok: +12"),
     ("lexical closure", "let x ≔ +1 let f: [_: ℤ; ℤ] ≔ x yield (let x ≔ +2 yield +0 f)", "eval ok: +1"),
     ("sequential shadowing preserveth each preceding local", "bring often.tung yield (let value ≔ +1 let value ≔ value + +1 let value ≔ value + +1 yield value)", "eval ok: +3"),
@@ -72,14 +72,14 @@ deterministic =
     ("a yielded effect is performed", "bring finite/one.tung " ++ sleepBinding ++ "yield 0 sleep", "eval ok: only"),
     ("effect_bind passeth a result on", effectPrelude ++ "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield (+2 pure) bind { x ^ (x plus +1) pure }", "eval ok: +3"),
     ("an effect is a value until performed", effectPrelude ++ "let action:ℤ effect ≔ +1 pure yield (let unused ≔ action yield +2)", "eval ok: +2"),
-    ("class laws are erased", "bring is.tung class hath_identity:[a:*; *] { let identity:[a; a] let rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:] ≔ x let rule ≔ sorry } yield +2 identity", "eval ok: +2"),
+    ("class laws are erased", "bring is.tung class hath_identity:[a:*; *] { let identity:[a; a] let rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x let rule ≔ sorry } yield +2 identity", "eval ok: +2"),
     ("result-only member useth expected type", "class hath_origin:[a:*; *] { let origin:a } bizen:ℤ hath_origin { let origin ≔ +7 } let value:ℤ ≔ origin yield value", "eval ok: +7"),
-    ("different instances dispatch by inferred type", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } yield 'x' label", "eval ok: 'string'"),
-    ("constraint function receiveth its caller dictionary", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:] ≔ 'ℤ' } bizen:string hath_label { let label: [_:] ≔ 'string' } let labelled:[@a:*; @:a hath_label; x: a; string] ≔ x label yield +1 labelled", "eval ok: 'ℤ'"),
-    ("child dictionary useth a direct parent instance", "class hath_parent:[a:*; *] { let parent:[a; a] } class hath_child:[a:*; @:a hath_parent; *] { let child:[a; a] } bizen:ℤ hath_parent { let parent: [x:] ≔ x } bizen:ℤ hath_child { let child: [x:] ≔ x parent } yield +4 child", "eval ok: +4"),
-    ("repeated bizen calls retain a preceding private value", "bring often.tung class hath_bump:[a:*; *] { let bump:[a; a] } let offset ≔ +2 bizen:ℤ hath_bump { let bump: [x:] ≔ x + offset } yield (+1 bump) + (+2 bump)", "eval ok: +7"),
-    ("bizen may precede its resolved class declaration", "bizen:ℤ hath_identity { let identity: [x:] ≔ x } class hath_identity:[a:*; *] { let identity:[a; a] } yield +3 identity", "eval ok: +3"),
-    ("bizen constraint remaineth an external dictionary", "bring often.tung class hath_combine:[a:*; *] { let combine:[a; a; a] } bizen:ℤ hath_combine { let combine: [x:; y:] ≔ x + y } type _box: [a:*; *] { box: [a; a _box] } bizen:[@a:*; @:a hath_combine; (a _box) hath_combine] { let combine: [x box:; y box:] ≔ (x combine y) box } yield (+1 box) combine (+2 box)", "eval ok: (+3 box)")
+    ("different instances dispatch by inferred type", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:;] ≔ 'ℤ' } bizen:string hath_label { let label: [_:;] ≔ 'string' } yield 'x' label", "eval ok: 'string'"),
+    ("constraint function receiveth its caller dictionary", "class hath_label:[a:*; *] { let label:[a; string] } bizen:ℤ hath_label { let label: [_:;] ≔ 'ℤ' } bizen:string hath_label { let label: [_:;] ≔ 'string' } let labelled:[@a:*; @:a hath_label; x: a; string] ≔ x label yield +1 labelled", "eval ok: 'ℤ'"),
+    ("child dictionary useth a direct parent instance", "class hath_parent:[a:*; *] { let parent:[a; a] } class hath_child:[a:*; *] a hath_parent { let child:[a; a] } bizen:ℤ hath_parent { let parent: [x:;] ≔ x } bizen:ℤ hath_child { let child: [x:;] ≔ x parent } yield +4 child", "eval ok: +4"),
+    ("repeated bizen calls retain a preceding private value", "bring often.tung class hath_bump:[a:*; *] { let bump:[a; a] } let offset ≔ +2 bizen:ℤ hath_bump { let bump: [x:;] ≔ x + offset } yield (+1 bump) + (+2 bump)", "eval ok: +7"),
+    ("bizen may precede its resolved class declaration", "bizen:ℤ hath_identity { let identity: [x:;] ≔ x } class hath_identity:[a:*; *] { let identity:[a; a] } yield +3 identity", "eval ok: +3"),
+    ("bizen constraint remaineth an external dictionary", "bring often.tung class hath_combine:[a:*; *] { let combine:[a; a; a] } bizen:ℤ hath_combine { let combine: [x:; y:;] ≔ x + y } type _box: [a:*; *] { box: [a; a _box] } bizen:[@a:*; @:a hath_combine; (a _box) hath_combine] { let combine: [x box:; y box:;] ≔ (x combine y) box } yield (+1 box) combine (+2 box)", "eval ok: (+3 box)")
   ]
 
 indexedUnpackSource :: String
@@ -115,12 +115,12 @@ importedCases imports =
       "bring token.tung type pair: * { pair_of: [constructor: token; local: ℤ; pair] } let box ≔ +7 yield token~box pair_of box"
       (Map.singleton "token.tung" "show type token: * { box: token }")
       "eval ok: (box +7 pair_of)",
-    evalOkWith "imported call" "bring often.tung bring file.tung yield +2 inc" (Map.insert "file.tung" "bring often.tung show let inc: [x:] ≔ x + +1" imports) "eval ok: +3",
+    evalOkWith "imported call" "bring often.tung bring file.tung yield +2 inc" (Map.insert "file.tung" "bring often.tung show let inc: [x:;] ≔ x + +1" imports) "eval ok: +3",
     evalOkWith "a use declaration is initialised before a preceding let" "let answer ≔ dep~value bring dep.tung yield answer" (Map.insert "dep.tung" "show let value ≔ +7" imports) "eval ok: +7",
     evalOkWith "a local and its imported predecessor retain distinct identities" "bring often.tung bring source.tung let value ≔ source~value + +1 yield value + source~value" (Map.insert "source.tung" "show let value ≔ +2" imports) "eval ok: +5",
     evalTypeErrWith "a local value shadoweth an imported constructor in patterns" "case 2 is redundant" "bring finite/two.tung let yea:𝟚 ≔ two~yea yield match yea { yea ^ +1, nay ^ +0 }" imports,
     evalOkWith "a qualified pattern still reacheth a shadowed constructor" "bring finite/two.tung let yea ≔ +0 yield match two~yea { two~yea ^ +1, nay ^ +0 }" imports "eval ok: +1",
-    evalOkWith "default use alias worketh for values, classes, and constructor patterns" "bring type/item.tung let value:item~_item ≔ item~empty yield match (value item~identity) { item~item ^ +1 }" (Map.insert "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:] ≔ x } show let empty:_item ≔ item" imports) "eval ok: +1",
+    evalOkWith "default use alias worketh for values, classes, and constructor patterns" "bring type/item.tung let value:item~_item ≔ item~empty yield match (value item~identity) { item~item ^ +1 }" (Map.insert "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:;] ≔ x } show let empty:_item ≔ item" imports) "eval ok: +1",
     evalOkWith "derived class operations" "bring often.tung yield (+1 < +2) ⋏ (+1 ≭ +2)" imports "eval ok: yea",
     evalOkWith "false implieth false" "bring often.tung yield nay ≤ nay" imports "eval ok: yea",
     evalOkWith "true doth not imply false" "bring often.tung yield yea ≤ nay" imports "eval ok: nay",
@@ -135,19 +135,19 @@ importedCases imports =
     evalOkWith "shared diamond import" "bring often.tung bring left.tung bring right.tung yield left~left + right~right" (diamondImports <> imports) "eval ok: +5",
     evalOkWith "diamond import keepeth one bizen identity" "bring left.tung bring right.tung yield +3 left~identity" (instanceDiamondImports <> imports) "eval ok: +3",
     evalOkWith "qualified classes from different modules stay distinct" "bring often.tung bring left.tung bring right.tung yield +3 left~identity" (distinctClassImports <> imports) "eval ok: +4",
-    evalOkWith "inherited same-named members select the requested class" (collidingMemberPrelude ++ "bizen:ℤ first { let tag: [_:] ≔ +1 } bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let own: [_:] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ x right~tag yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +2",
-    evalOkWith "a child member override doth not replace a sibling class member" ("bring often.tung " ++ collidingMemberPrelude ++ "bizen:ℤ second { let tag: [_:] ≔ +2 } bizen:ℤ both { let tag: [_:] ≔ +10 let own: [_:] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ (x left~tag) + (x right~tag) yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +12",
+    evalOkWith "inherited same-named members select the requested class" (collidingMemberPrelude ++ "bizen:ℤ first { let tag: [_:;] ≔ +1 } bizen:ℤ second { let tag: [_:;] ≔ +2 } bizen:ℤ both { let own: [_:;] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ x right~tag yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +2",
+    evalOkWith "a child member override doth not replace a sibling class member" ("bring often.tung " ++ collidingMemberPrelude ++ "bizen:ℤ second { let tag: [_:;] ≔ +2 } bizen:ℤ both { let tag: [_:;] ≔ +10 let own: [_:;] ≔ +3 } let outcome:[@a:*; @:a both; x: a; ℤ] ≔ (x left~tag) + (x right~tag) yield +1 outcome") (collidingMemberImports <> imports) "eval ok: +12",
     evalOkWith "instances in extension-sharing paths stay distinct" "bring often.tung bring a.tung one bring a.extra.tung two yield (+1 one~identity) + (+1 two~identity)" (samePrefixInstanceImports <> imports) "eval ok: +13",
     evalOkWith "instances beneath dotted directories stay distinct" "bring often.tung bring pkg.one/identity.tung one bring pkg.two/identity.tung two yield (+1 one~identity) + (+1 two~identity)" (dottedDirectoryInstanceImports <> imports) "eval ok: +13",
     evalOkWith "same-spelled imported data types dispatch through distinct instances" "bring often.tung bring common.tung bring left.tung bring right.tung yield (left~value common~label) + (right~value common~label)" (nominalTypeInstanceImports <> imports) "eval ok: +11",
     evalOkWith "an imported transparent alias useth its underlying instance" "bring base.tung bring alias.tung yield alias~value base~label" (transparentAliasInstanceImports <> imports) "eval ok: +7",
     evalOkWith "an exported alias retaineth its private nominal instance" "bring opaque.tung opaque yield opaque~value opaque~label" (privateAliasInstanceImports <> imports) "eval ok: +7",
-    evalOkWith "a local class and bizen shadow an imported namesake" "bring often.tung bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 } yield (+1 identity) + (+1 left~identity)" (distinctClassImports <> imports) "eval ok: +5",
-    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "no bizen of class 'left~hath_identity' matcheth goal '? left~hath_identity'" "bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x } let imported_use:[@a:*; @:a left~hath_identity; x: a; a] ≔ x left~identity let local_use:[@a:*; @:a hath_identity; x: a; a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
+    evalOkWith "a local class and bizen shadow an imported namesake" "bring often.tung bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +2 } yield (+1 identity) + (+1 left~identity)" (distinctClassImports <> imports) "eval ok: +5",
+    evalTypeErrWith "local evidence cannot satisfy an imported namesake class" "no bizen of class 'left~hath_identity' matcheth goal '? left~hath_identity'" "bring left.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x } let imported_use:[@a:*; @:a left~hath_identity; x: a; a] ≔ x left~identity let local_use:[@a:*; @:a hath_identity; x: a; a] ≔ x imported_use yield +1 local_use" (distinctClassImports <> imports),
     evalOkWith "value survives a named re-export" "bring middle.tung yield value" (reexportImports <> imports) "eval ok: +7",
     evalOkWith "qualified re-export outranketh a shadowing local" "bring often.tung bring middle.tung let value ≔ +3 yield middle~value + value" (reexportImports <> imports) "eval ok: +10",
     evalOkWith "class bizen survives an import" "bring identity.tung yield +3 identity" (identityImports <> imports) "eval ok: +3",
-    evalOkWith "specific bizen outranketh a blanket instance" "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:[@a:*; a hath_identity] { let identity: [x:] ≔ x } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 } yield +1 identity" imports "eval ok: +2",
+    evalOkWith "specific bizen outranketh a blanket instance" "bring often.tung class hath_identity:[a:*; *] { let identity:[a; a] } bizen:[@a:*; a hath_identity] { let identity: [x:;] ≔ x } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +1 } yield +1 identity" imports "eval ok: +2",
     evalOkWith "data constructor survives a named re-export" "bring data_middle.tung yield +4 box" (dataReexportImports <> imports) "eval ok: (+4 box)",
     evalOkWith "constructor identity survives a different re-export path" "bring data_base.tung bring data_middle.tung yield match +4 data_middle~box { x data_base~box ^ x }" (dataReexportImports <> imports) "eval ok: +4",
     evalOkWith "constructor pattern surviveth a middle-module re-export" "bring middle.tung yield match middle~off { middle~off ^ +1 }" (constructorReexportImports <> imports) "eval ok: +1",
@@ -314,14 +314,14 @@ importedCases imports =
       Map.fromList
         [ ("left.tung", "bring shared.tung show shared~identity"),
           ("right.tung", "bring shared.tung"),
-          ("shared.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")
+          ("shared.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }")
         ]
     distinctClassImports =
       Map.fromList
-        [ ("left.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +1 }"),
-          ("right.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + +2 }")
+        [ ("left.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +1 }"),
+          ("right.tung", "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + +2 }")
         ]
-    collidingMemberPrelude = "bring left.tung bring right.tung class both:[a:*; @:a first; @:a second; *] { let own:[a; ℤ] } "
+    collidingMemberPrelude = "bring left.tung bring right.tung class both:[a:*; *] a first, a second { let own:[a; ℤ] } "
     collidingMemberImports =
       Map.fromList
         [ ("left.tung", "show class first:[a:*; *] { let tag:[a; ℤ] }"),
@@ -330,24 +330,24 @@ importedCases imports =
     samePrefixInstanceImports = Map.fromList [("a.tung", identityInstance 1), ("a.extra.tung", identityInstance 10)]
     dottedDirectoryInstanceImports = Map.fromList [("pkg.one/identity.tung", identityInstance 1), ("pkg.two/identity.tung", identityInstance 10)]
     identityInstance :: Int -> String
-    identityInstance increment = "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x + " ++ integerSource increment ++ " }"
+    identityInstance increment = "bring often.tung show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x + " ++ integerSource increment ++ " }"
     nominalTypeInstanceImports =
       Map.fromList
         [ ("common.tung", "show class hath_label:[a:*; *] { let label:[a; ℤ] }"),
-          ("left.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:] ≔ +1 } show let value:_token ≔ token"),
-          ("right.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:] ≔ +10 } show let value:_token ≔ token")
+          ("left.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:;] ≔ +1 } show let value:_token ≔ token"),
+          ("right.tung", "bring common.tung show type _token: * { token: _token } bizen:_token common~hath_label { let label: [_:;] ≔ +10 } show let value:_token ≔ token")
         ]
     transparentAliasInstanceImports =
       Map.fromList
-        [ ("base.tung", "show type _token: * { token: _token } show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_token hath_label { let label: [_:] ≔ +7 }"),
+        [ ("base.tung", "show type _token: * { token: _token } show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_token hath_label { let label: [_:;] ≔ +7 }"),
           ("alias.tung", "bring base.tung show let alias:* ≔ base~_token show let value:alias ≔ base~token")
         ]
     privateAliasInstanceImports =
       Map.singleton
         "opaque.tung"
-        "type _secret: * { secret: _secret } show let public:* ≔ _secret show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_secret hath_label { let label: [_:] ≔ +7 } show let value:public ≔ secret"
+        "type _secret: * { secret: _secret } show let public:* ≔ _secret show class hath_label:[a:*; *] { let label:[a; ℤ] } bizen:_secret hath_label { let label: [_:;] ≔ +7 } show let value:public ≔ secret"
     reexportImports = Map.fromList [("base.tung", "show let value ≔ +7"), ("middle.tung", "bring base.tung show base~value")]
-    identityImports = Map.fromList [("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")]
+    identityImports = Map.fromList [("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }")]
     dataReexportImports =
       Map.fromList
         [ ("data_base.tung", "show type _box: [a:*; *] { box: [a; a _box] }"),

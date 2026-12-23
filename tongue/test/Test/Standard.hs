@@ -480,7 +480,7 @@ groupCases library =
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
       homomorphism "let turn: [𝟚; 𝟚] ≔ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ≔ turn group_homomorphism~make {_, _ ^ reflect}",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/total/group_multiply.tung bring algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { let /: [a:] ≔ a } bizen: 𝟚 group_· { let ·_/ ≔ {yea ^ reflect, nay ^ reflect} let /_· ≔ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/total/group_multiply.tung bring algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { let /: [a:;] ≔ a } bizen: 𝟚 group_· { let ·_/ ≔ {yea ^ reflect, nay ^ reflect} let /_· ≔ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
@@ -500,7 +500,7 @@ groupCases library =
       bizen: sign hath_one { let one ≔ plus }
       bizen: sign semigroup_· { let ·_· ≔ {plus, _, _; minus, plus, _; minus, minus, plus; minus, minus, minus ^ reflect} }
       bizen: sign monoid_· { let one_· ≔ {plus; minus ^ reflect} let ·_one ≔ {plus; minus ^ reflect} }
-      bizen: sign hath_/ { let /: [a:] ≔ a }
+      bizen: sign hath_/ { let /: [a:;] ≔ a }
       bizen: sign group_· { let ·_/ ≔ {plus; minus ^ reflect} let /_· ≔ {plus; minus ^ reflect} }
 
       """
@@ -565,11 +565,11 @@ topologyCases library =
         """
         type point: * { lone: point }
         bizen: point topology {
-          let open: [_:] ≔ 𝟘
+          let open: [_:;] ≔ 𝟘
           let whole_open ≔ only
           let empty_open ≔ only
-          let meet_open: [_:; _:; _:; _:] ≔ only
-          let join_open: [_:; _:] ≔ only
+          let meet_open: [_:; _:; _:; _:;] ≔ only
+          let join_open: [_:; _:;] ≔ only
         }
         """,
     accepts "lying under goeth through meets" $
@@ -594,11 +594,11 @@ topologyCases library =
       """
       type discrete: [A: *; *] { lay: [A; A discrete] }
       bizen: [@A: *; (A discrete) topology] {
-        let open: [_:] ≔ 𝟙
+        let open: [_:;] ≔ 𝟙
         let whole_open ≔ only
         let empty_open ≔ only
-        let meet_open: [_:; _:; _:; _:] ≔ only
-        let join_open: [_:; _:] ≔ only
+        let meet_open: [_:; _:; _:; _:;] ≔ only
+        let join_open: [_:; _:;] ≔ only
       }
       let discrete_continuous: [@A: *; @B: *; @: B topology; f: [A discrete; B]; f continuous] ≔ {_, _ ^ only}
       let both: [@A: *; @B: *; @C: *; @: C topology; f: [A discrete; B discrete]; g: [B discrete; C]; (f ▷ g) continuous]
@@ -665,11 +665,11 @@ lawCases library =
     -- reciprocal that undoeth no multiplying is no division ring, nor is one
     -- that giveth `zero` other than `zero`.
     accepts "𝟚 is a division ring and a field" $
-      compileWith library "field_test.tung" (twoField "[a:] ≔ a"),
+      compileWith library "field_test.tung" (twoField "[a:;] ≔ a"),
     rejectContaining "a lax reciprocal maketh no division ring" "cannot unify" $
-      compileWith library "ring_division_test.tung" (twoField "[_:] ≔ nay"),
+      compileWith library "ring_division_test.tung" (twoField "[_:;] ≔ nay"),
     rejectContaining "the reciprocal of zero must be zero" "cannot unify" $
-      compileWith library "ring_division_test.tung" (twoField "[_:] ≔ yea"),
+      compileWith library "ring_division_test.tung" (twoField "[_:;] ≔ yea"),
     -- `zero` alone is an ideal of `ℤ`; a part without `zero` is none.
     accepts "zero alone is an ideal of the integers" $
       compileWith library "ideal_test.tung" (integerIdeal "let zeros: {a: ℤ ^ a = +0} ideal ≔ ideal_zero"),
@@ -711,19 +711,19 @@ lawCases library =
       bring finite/two.tung
       bring is.tung
       bizen: 𝟚 ring_division {
-        let one_not_zero: [equal:] ≔ match equal {}
+        let one_not_zero: [equal:;] ≔ match equal {}
         let zero_/ ≔ reflect
-        let ·_/: [a:; nonzero:] ≔ match a {
+        let ·_/: [a:; nonzero:;] ≔ match a {
           yea ^ reflect,
           nay ^ match reflect nonzero {}
         }
-        let /_·: [a:; nonzero:] ≔ match a {
+        let /_·: [a:; nonzero:;] ≔ match a {
           yea ^ reflect,
           nay ^ match reflect nonzero {}
         }
       }
       bizen: 𝟚 field {
-        let ·_commute: [a:; b:] ≔ match a, b {
+        let ·_commute: [a:; b:;] ≔ match a, b {
           yea, yea ^ reflect,
           yea, nay ^ reflect,
           nay, yea ^ reflect,
@@ -836,11 +836,11 @@ categoryCases library =
       categoryTest
         monicPaths
         """
-        bizen: (initial @ℤ) monic { let cancel: [@C:; g, h, _:] ≔ {c: C ^ match c g {}} extend }
-        bizen: ({_: 𝟚 ^ only}) epic { let cancel: [g, h, agree:] ≔ {u: 𝟙 ^ match u { only ^ {e ^ yea e} leibnitz agree }} extend }
+        bizen: (initial @ℤ) monic { let cancel: [@C:; g, h, _:;] ≔ {c: C ^ match c g {}} extend }
+        bizen: ({_: 𝟚 ^ only}) epic { let cancel: [g, h, agree:;] ≔ {u: 𝟙 ^ match u { only ^ {e ^ yea e} leibnitz agree }} extend }
         """,
     rejectContaining "a constant function is not monic" "cannot unify" $
-      categoryTest monicPaths "bizen: ({_: 𝟚 ^ yea}) monic { let cancel: [g, h, agree:] ≔ agree }",
+      categoryTest monicPaths "bizen: ({_: 𝟚 ^ yea}) monic { let cancel: [g, h, agree:;] ≔ agree }",
     -- `𝟘` is the limit of the identity functor on types: a cone factoreth
     -- through its component at `𝟘`, which agreeth with each projection by
     -- the cone's naturality and not by computation.
@@ -933,9 +933,9 @@ categoryCases library =
         """
         type flag: [A: *; B: *; *] { flag_of: [𝟚; A flag B] }
         bizen: * category_bifunctor~bifunctor * * flag {
-          let map: [_, c:] ≔ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of }
-          let identity_map: [@A, @B: *] ≔ {c: A flag B ^ match c { _ flag_of ^ reflect }} extend
-          let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; _, _:] ≔ {c: A₀ flag B₀ ^ match c { _ flag_of ^ reflect }} extend
+          let map: [_, c:;] ≔ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of }
+          let identity_map: [@A, @B: *;] ≔ {c: A flag B ^ match c { _ flag_of ^ reflect }} extend
+          let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; _, _:;] ≔ {c: A₀ flag B₀ ^ match c { _ flag_of ^ reflect }} extend
         }
         """,
     -- contravariant functors and profunctors on types give a functor and a
@@ -1182,7 +1182,7 @@ oneDataTypeCase files = firstModuleFault files \path _ declarations ->
 -- its file; one with none holdeth theory over a neighbouring class.
 classLayoutCase :: [(FilePath, String)] -> Test
 classLayoutCase files = firstModuleFault files \path name declarations ->
-  case [className | Source.ClassDeclaration className _ _ <- declarations] of
+  case [classDeclarationName | Source.ClassDeclaration {Source.classDeclarationName} <- declarations] of
     [] -> Nothing
     _ | not (any (`isPrefixOf` name) ["algebra/", "class/"]) -> Just (path ++ " defineth a class outside the class directories")
     [className] | asciiName className == takeBaseName path -> Nothing

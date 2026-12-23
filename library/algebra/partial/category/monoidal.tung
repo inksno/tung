@@ -12,9 +12,8 @@ bring logic/and.tung
 ## isomorphisms that reassociate and drop `unit` are natural, and the two ways
 ## to reassociate four objects, the pentagon, and to drop `unit` between two,
 ## the triangle, agree.
-show class monoidal: [object: *; @: object category;
-  ⊗: [object; object; object]; @: object bifunctor object object ⊗;
-  unit: object; *] {
+show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
+  object category, object bifunctor object object ⊗ {
     let ⊗_⊗: [@a, @b, @c: object; ((a ⊗ b) ⊗ c) ≅ (a ⊗ (b ⊗ c))]
 
     let unit_⊗: [@a: object; (unit ⊗ a) ≅ a]
@@ -57,11 +56,11 @@ bizen: * monoidal ∧ 𝟙 {
 
   let ⊗_unit ≔ {a ⸴ _ ^ a} isomorphism~make {a ^ a ⸴ only} reflect reflect
 
-  let ⊗_⊗_⇛: [_, _, _:] ≔ reflect
+  let ⊗_⊗_⇛: [_, _, _:;] ≔ reflect
 
-  let unit_⊗_⇛: [_:] ≔ reflect
+  let unit_⊗_⇛: [_:;] ≔ reflect
 
-  let ⊗_unit_⇛: [_:] ≔ reflect
+  let ⊗_unit_⇛: [_:;] ≔ reflect
 
   let pentagon ≔ reflect
 

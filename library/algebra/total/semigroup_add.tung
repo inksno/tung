@@ -2,7 +2,7 @@ bring algebra/total/hath_add.tung
 bring finite/two.tung
 bring is.tung
 
-show class semigroup_+: [carrier: *; @: carrier hath_+; *] {
+show class semigroup_+: [carrier: *; *] carrier hath_+ {
   let +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]
 }
 

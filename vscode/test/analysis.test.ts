@@ -39,7 +39,7 @@ test("declaration annotations expose definitions and scoped parameters in incomp
 });
 test("analysis recordeth shown owners, members, parameters, and imports", async () => {
   const source =
-    "bring often.tung show class order_partial:[a:*; @:a hath_≍; *] { let ≤:[a; a; 𝟚] } let <: [a:; b:] ≔ a ≤ b";
+    "bring often.tung show class order_partial:[a:*; *] a hath_≍ { let ≤:[a; a; 𝟚] } let <: [a:; b:;] ≔ a ≤ b";
   const model = await analyzed(source, "file:///model.tung");
   assert.deepEqual(
     model.imports.map(({ path }) => path),
@@ -78,7 +78,7 @@ test("class parameters resolve inside the braced body", async () => {
 test("instance parameters resolve in requirements, the head, and members", async () => {
   const source = [
     "bizen:[@a:*; @:a parent; [a; a] identity] {",
-    "  let identity:[[a; a]; [a; a]] ≔ (let inner:[x:] ≔ x yield inner)",
+    "  let identity:[[a; a]; [a; a]] ≔ (let inner:[x:;] ≔ x yield inner)",
     "}",
     "let outside ≔ a",
   ].join("\n");
@@ -119,7 +119,7 @@ test("instances without parameter brackets retain their class and members", asyn
 });
 test("requirement parameters respect nested types and owner scope", async () => {
   const source =
-    "class child:[a:*; b:*; @:[a; b] parent; *] { let f:[@:a hath_≍; a; b] }";
+    "class child:[a:*; b:*; *] [a; b] parent { let f:[@:a hath_≍; a; b] }";
   const model = await analyzed(source);
   for (const name of ["a", "b"]) {
     const uses = model.tokens.filter((token) => token.text === name);

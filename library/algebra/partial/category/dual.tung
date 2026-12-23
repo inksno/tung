@@ -11,27 +11,27 @@ show let unmake: [@object: *; a make: object dual; object] ≔ a
 
 ## dual semigroup.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
-  let ➝: [a, b:] ≔ (b unmake) ➝ (a unmake)
+  let ➝: [a, b:;] ≔ (b unmake) ➝ (a unmake)
 
-  let ▽: [f, g:] ≔ g ▽ f
+  let ▽: [f, g:;] ≔ g ▽ f
 
-  let ▽_▽: [f, g, h:] ≔ (h ▽_▽ g f) symmetry
+  let ▽_▽: [f, g, h:;] ≔ (h ▽_▽ g f) symmetry
 }
 
 bizen: [@: object category; (object dual) category] {
   let identity ≔ category~identity @object
 
-  let identity_▽: [f:] ≔ f ▽_identity @object
+  let identity_▽: [f:;] ≔ f ▽_identity @object
 
-  let ▽_identity: [f:] ≔ f category~identity_▽ @object
+  let ▽_identity: [f:;] ≔ f category~identity_▽ @object
 }
 
 bizen: [@: object groupoid; (object dual) groupoid] {
-  let invert: [f:] ≔ f invert @object
+  let invert: [f:;] ≔ f invert @object
 
-  let ▽_invert: [f:] ≔ f invert_▽ @object
+  let ▽_invert: [f:;] ≔ f invert_▽ @object
 
-  let invert_▽: [f:] ≔ f groupoid~▽_invert @object
+  let invert_▽: [f:;] ≔ f groupoid~▽_invert @object
 }
 
 ## a functor is a functor between the duals of its categories.

@@ -3,7 +3,7 @@ bring class/functor.tung
 bring combinator.tung
 bring is.tung
 
-show class applicative: [F: [*; *]; @: F functor; *] {
+show class applicative: [F: [*; *]; *] F functor {
   let pure: [@A: *; A; A F]
 
   let apply: [@A, @B: *; A F; [A; B] F; B F]
@@ -23,17 +23,17 @@ show class applicative: [F: [*; *]; @: F functor; *] {
 
 ## the reader's `pure` is a constant function, and it applieth pointwise.
 bizen: [@R: *; (R →) applicative] {
-  let pure: [a, _:] ≔ a
+  let pure: [a, _:;] ≔ a
 
-  let apply: [a, fs, r:] ≔ (r a) (r fs)
+  let apply: [a, fs, r:;] ≔ (r a) (r fs)
 
-  let apply_identity_pure: [_:] ≔ reflect
+  let apply_identity_pure: [_:;] ≔ reflect
 
-  let pure_apply_pure: [_, _:] ≔ reflect
+  let pure_apply_pure: [_, _:;] ≔ reflect
 
-  let apply_apply: [_, _, _:] ≔ reflect
+  let apply_apply: [_, _, _:;] ≔ reflect
 
-  let pure_apply: [_, _:] ≔ reflect
+  let pure_apply: [_, _:;] ≔ reflect
 }
 
 show let lift₂

@@ -23,11 +23,11 @@ show class profunctor: [⇸: [*; *; *]; *] {
 ## compose around one. a function type is no application, so search cannot
 ## find `⇸` from one: write `dimap @→`.
 bizen: → profunctor {
-  let dimap: [h, f, g, c:] ≔ (c f) h $ g
+  let dimap: [h, f, g, c:;] ≔ (c f) h $ g
 
-  let dimap_identity_identity: [_:] ≔ reflect
+  let dimap_identity_identity: [_:;] ≔ reflect
 
-  let dimap_dimap: [_, _, _, _, _:] ≔ reflect
+  let dimap_dimap: [_, _, _, _, _:;] ≔ reflect
 }
 
 ## a profunctor on types is a bifunctor from the dual of functions and

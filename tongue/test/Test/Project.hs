@@ -38,12 +38,12 @@ nestedImports = withProject files "main.tung" \result ->
   expectEq "loadeth nested relative imports" (Right expected) (projectContents <$> result)
   where
     files =
-      [ ("main.tung", "bring lib/a.tung let main: [_:] ≔ only"),
+      [ ("main.tung", "bring lib/a.tung let main: [_:;] ≔ only"),
         ("lib/a.tung", "bring b.tung show let a ≔ b"),
         ("lib/b.tung", "show let b ≔ +1")
       ]
     expected =
-      ( "bring lib/a.tung let main: [_:] ≔ only",
+      ( "bring lib/a.tung let main: [_:;] ≔ only",
         Map.fromList
           [ ("lib/a.tung", "bring b.tung show let a ≔ b"),
             ("b.tung", "show let b ≔ +1")
@@ -209,7 +209,7 @@ interfaceRoundTrip = withDirectory \root -> do
           """
           show type two:* { one:two, other:two }
           show class keeps:[A:*; *] { let keep:[A; A] }
-          bizen:two keeps { let keep:[x:] ≔ x }
+          bizen:two keeps { let keep:[x:;] ≔ x }
           let secret:two ≔ one
           show let value:two ≔ secret keep
           show let number ≔ +7

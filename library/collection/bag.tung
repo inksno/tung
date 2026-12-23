@@ -104,7 +104,7 @@ bizen: [@: A order_total; (A list) hath_to (A bag)] {
 
 ## each value with how many times the bag holdeth it, in increasing order.
 bizen: [@: A order_total; (A bag) hath_to ((A ∧ ℕ) list)] {
-  let convert: [entry… counted _:] ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
+  let convert: [entry… counted _:;] ≔ entry… map {a ⸴ k ^ a ⸴ (k next)}
 }
 
 let count_entry: [@: A order_total; (A ∧ ℕ) list; A; ℕ] ≔ {
@@ -117,7 +117,7 @@ show let count: [@: A order_total; entry… counted _: A bag; a: A; ℕ]
   ≔ entry… count_entry a
 
 bizen: [@: A order_total; (A bag) hath_∋ A] {
-  let ∋: [b, a:] ≔ ((b count a) ≍ 0) if nay yea
+  let ∋: [b, a:;] ≔ ((b count a) ≍ 0) if nay yea
 }
 
 let total: [@A: *; (A ∧ ℕ) list; ℕ] ≔ {
@@ -127,7 +127,7 @@ let total: [@A: *; (A ∧ ℕ) list; ℕ] ≔ {
 
 ## how many values the bag holdeth, counting each as often as it is held.
 bizen: [@: A order_total; (A bag) hath_cardinality] {
-  let cardinality: [entry… counted _:] ≔ entry… total
+  let cardinality: [entry… counted _:;] ≔ entry… total
 }
 
 let same_entries: [@: A order_total; (A ∧ ℕ) list; (A ∧ ℕ) list; 𝟚] ≔ {
@@ -141,7 +141,7 @@ let same_entries: [@: A order_total; (A ∧ ℕ) list; (A ∧ ℕ) list; 𝟚] �
 ## times; their canonical entries make this independent of how they were
 ## built.
 bizen: [@: A order_total; (A bag) hath_≍] {
-  let ≍: [a counted _, b counted _:] ≔ a same_entries b
+  let ≍: [a counted _, b counted _:;] ≔ a same_entries b
 }
 
 let repeat_string: [s: string; ℕ; string] ≔ {
@@ -164,5 +164,5 @@ let entries_string: [@: A hath_to string; (A ∧ ℕ) list; string] ≔ {
 ## a bag is written as its values in increasing order, each as often as it
 ## is held: the bag of `2`, `1`, `2` is `{1, 2, 2}`.
 bizen: [@: A order_total; @: A hath_to string; (A bag) hath_to string] {
-  let convert: [entry… counted _:] ≔ ('{' · (entry… entries_string)) · '}'
+  let convert: [entry… counted _:;] ≔ ('{' · (entry… entries_string)) · '}'
 }

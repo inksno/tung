@@ -97,12 +97,12 @@ bizen: ℚ hath_to ℝ {
 
 ## an integer as a real number.
 bizen: ℤ hath_to ℝ {
-  let convert: [a:] ≔ (a to @ℚ) ℚ_to_ℝ
+  let convert: [a:;] ≔ (a to @ℚ) ℚ_to_ℝ
 }
 
 ## a natural as a real number.
 bizen: ℕ hath_to ℝ {
-  let convert: [n:] ≔ (n to @ℚ) ℚ_to_ℝ
+  let convert: [n:;] ≔ (n to @ℚ) ℚ_to_ℝ
 }
 
 let negate_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ≔ {
@@ -356,15 +356,15 @@ bizen: ℝ hath_‖ ℝ {
 bizen: ℝ semilattice_lower {
   let ⋏ ≔ min_ℝ
 
-  let ⋏_swallow: [a:]
+  let ⋏_swallow: [a:;]
     ≔ (a min_ℝ a) sequence_= a {n ^ (a approximate n) ⋏_swallow}
 
-  let ⋏_commute: [a, b:]
+  let ⋏_commute: [a, b:;]
     ≔ (a min_ℝ b) sequence_= (b min_ℝ a) {
       n ^ (a approximate n) ⋏_commute (b approximate n)
     }
 
-  let ⋏_⋏: [a, b, c:]
+  let ⋏_⋏: [a, b, c:;]
     ≔ ((a min_ℝ b) min_ℝ c) sequence_= (a min_ℝ (b min_ℝ c)) {
       n ^ (a approximate n) ⋏_⋏ (b approximate n) (c approximate n)
     }
@@ -373,39 +373,39 @@ bizen: ℝ semilattice_lower {
 bizen: ℝ semilattice_upper {
   let ⋎ ≔ max_ℝ
 
-  let ⋎_swallow: [a:]
+  let ⋎_swallow: [a:;]
     ≔ (a max_ℝ a) sequence_= a {n ^ (a approximate n) ⋎_swallow}
 
-  let ⋎_commute: [a, b:]
+  let ⋎_commute: [a, b:;]
     ≔ (a max_ℝ b) sequence_= (b max_ℝ a) {
       n ^ (a approximate n) ⋎_commute (b approximate n)
     }
 
-  let ⋎_⋎: [a, b, c:]
+  let ⋎_⋎: [a, b, c:;]
     ≔ ((a max_ℝ b) max_ℝ c) sequence_= (a max_ℝ (b max_ℝ c)) {
       n ^ (a approximate n) ⋎_⋎ (b approximate n) (c approximate n)
     }
 }
 
 bizen: ℝ lattice {
-  let ⋏_⋎_swallow: [a, b:]
+  let ⋏_⋎_swallow: [a, b:;]
     ≔ (a ⋏ (a ⋎ b)) sequence_= a {
       n ^ (a approximate n) ⋏_⋎_swallow (b approximate n)
     }
 
-  let ⋎_⋏_swallow: [a, b:]
+  let ⋎_⋏_swallow: [a, b:;]
     ≔ (a ⋎ (a ⋏ b)) sequence_= a {
       n ^ (a approximate n) ⋎_⋏_swallow (b approximate n)
     }
 }
 
 bizen: ℝ lattice_distributive {
-  let ⋏_⋎: [a, b, c:]
+  let ⋏_⋎: [a, b, c:;]
     ≔ (a ⋏ (b ⋎ c)) sequence_= ((a ⋏ b) ⋎ (a ⋏ c)) {
       n ^ (a approximate n) ⋏_⋎ (b approximate n) (c approximate n)
     }
 
-  let ⋎_⋏: [a, b, c:]
+  let ⋎_⋏: [a, b, c:;]
     ≔ (a ⋎ (b ⋏ c)) sequence_= ((a ⋎ b) ⋏ (a ⋎ c)) {
       n ^ (a approximate n) ⋎_⋏ (b approximate n) (c approximate n)
     }

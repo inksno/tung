@@ -57,8 +57,8 @@ class functor: [F: [*; *]; *] {
   let map: [@A, @B: *; A F; [A; B]; B F]
 }
 
-## a parent requirement maketh every applicative a functor.
-class applicative: [F: [*; *]; @: F functor; *] {
+## a parent, named after the signature, maketh every applicative a functor.
+class applicative: [F: [*; *]; *] F functor {
   let pure: [@A: *; A; A F]
 }
 
@@ -70,7 +70,7 @@ bizen: optional functor {
 }
 
 bizen: optional applicative {
-  let pure: [a:] ≔ a some
+  let pure: [a:;] ≔ a some
 }
 
 ## the functor cometh from the applicative requirement.

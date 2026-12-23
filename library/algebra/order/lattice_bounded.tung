@@ -5,8 +5,8 @@ bring finite/three.tung
 bring finite/two.tung
 
 ## a lattice with greatest and least values.
-show class lattice_bounded: [A: *; @: A lattice; @: A semilattice_lower_bounded;
-  @: A semilattice_upper_bounded; *] {}
+show class lattice_bounded: [A: *; *] A lattice, A semilattice_lower_bounded,
+  A semilattice_upper_bounded {}
 
 bizen: [@: B lattice_bounded; @A: *; [A; B] lattice_bounded] {}
 

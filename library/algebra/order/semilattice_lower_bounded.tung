@@ -5,7 +5,7 @@ bring finite/two.tung
 bring is.tung
 
 ## an infimum semilattice with a greatest value.
-show class semilattice_lower_bounded: [A: *; @: A semilattice_lower; *] {
+show class semilattice_lower_bounded: [A: *; *] A semilattice_lower {
   let ⊤: A
 
   let ⊤_⋏: [a: A; (⊤ ⋏ a) = a]
@@ -13,9 +13,9 @@ show class semilattice_lower_bounded: [A: *; @: A semilattice_lower; *] {
 
 bizen: [@: B semilattice_lower_bounded; @A: *;
   (A → B) semilattice_lower_bounded] {
-    let ⊤: [_:] ≔ ⊤
+    let ⊤: [_:;] ≔ ⊤
 
-    let ⊤_⋏: [f:] ≔ {a ^ (a f) ⊤_⋏} extend
+    let ⊤_⋏: [f:;] ≔ {a ^ (a f) ⊤_⋏} extend
   }
 
 bizen: 𝟚 semilattice_lower_bounded {

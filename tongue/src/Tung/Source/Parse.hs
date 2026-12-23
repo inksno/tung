@@ -277,7 +277,8 @@ shownName = \case
 shown :: Parser Declaration
 shown = fmap (first ShownDeclaration) . oneDeclaration
 
--- `class name:[parameters; @:parent; *] { members }`. the signature endeth in `*`.
+-- `class name: [parameters; *] parent, parent { members }`. the signature is
+-- one term that endeth in `*`, so what followeth it before `{` is parents.
 classDeclaration :: Parser Declaration
 classDeclaration tokens@(TIdent name : TColon : rest) = localTerms memberNames tokens do
   plainName tokens name
@@ -287,15 +288,30 @@ classDeclaration tokens@(TIdent name : TColon : rest) = localTerms memberNames t
     Product parameters Universe -> pure parameters
     Universe -> pure []
     _ -> failAt rest "a class signature endeth in '*'"
-  case afterSignature of
-    TLBrace : afterOpen -> first (ClassDeclaration name parameters) <$> classMemberList afterOpen
-    _ -> failAt afterSignature "expected '{' after class signature"
+  (parents, afterParents) <- parentClasses afterSignature
+  case afterParents of
+    TLBrace : afterOpen -> first (ClassDeclaration name parameters parents) <$> classMemberList afterOpen
+    _ -> failAt afterParents "expected ',' or '{' after a class's parent"
   where
     -- value parameters and fields stay terms in the member types that use them.
     memberNames ClassDeclaration {classDeclarationParameters, classDeclarationMembers} =
       valueNames classDeclarationParameters ++ [name | ClassMember name ty <- classDeclarationMembers, not (sorted ty)]
     memberNames _ = []
 classDeclaration tokens = failAt tokens "expected class name and ':signature'"
+
+-- `R ring, M group_+` between a class's signature and its brace nameth its
+-- parents. the last endeth before the brace, as a bizen's type doth.
+parentClasses :: Parser [Expression]
+parentClasses = \case
+  tokens@(TLBrace : _) -> pure ([], tokens)
+  tokens -> separatedItems TComma parentClass tokens
+  where
+    parentClass tokens = do
+      when (maybe True (\token -> token == TLBrace || stopsExpression token) (listToMaybe tokens)) (failAt tokens "expected a class's parent, or '{' and its members")
+      (parts, rest) <- typeRoles (applicationPartsUntil (== TLBrace) tokens)
+      parent <- liftAt tokens (application parts)
+      markClass parent
+      pure (parent, rest)
 
 -- a family or class with bracketed parameters is a type function.
 familyModifiers :: [Token] -> [String]
@@ -431,13 +447,14 @@ letDeclaration fixpoint tokens = do
       pure (Declaration name (fst <$> annotation) lowered fixpoint, remaining)
 
 -- a let annotation is a type. a bracket may also bind patterns, `pattern: type`,
--- and omit its result when its last slot bindeth, as in `[x:] = x`; the result
--- is then inferred. each written slot is returned beside the product.
+-- and leave its result to inference by ending in `;`, as in `[x:;] ≔ x`. each
+-- written slot is returned beside the product.
 letAnnotation :: Parser (Expression, [Slot])
 letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParameter . snd) tokens $ case slots rest of
-  Result (Right (parsedSlots, afterBracket@(TEquals : _))) events -> do
+  Result (Right (items, afterBracket@(TEquals : _))) events -> do
     emitRoles events
-    let names = [name | Slot {slotParameter = Parameter {parameterName = Just name}} <- parsedSlots, name /= "_"]
+    let parsedSlots = concat items
+        names = [name | Slot {slotParameter = Parameter {parameterName = Just name}} <- parsedSlots, name /= "_"]
         repeated name = length (filter (== name) names) > 1
         -- a repeated slot name may be a constructor, as in two `reflect:`
         -- slots, so it becometh a pattern; matching rejecteth a variable
@@ -448,16 +465,18 @@ letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParam
           other -> other
         written = map patterned parsedSlots
     distinctNames tokens [name | Slot {slotParameter = Parameter {parameterName = Just name}, slotPattern = Nothing} <- written, name /= "_"]
-    pure
-      ( case reverse written of
-          Slot parameter@Parameter {parameterPlicity = Explicit, parameterName = Nothing} Nothing : reversed ->
-            (Product (map slotParameter (reverse reversed)) (parameterType parameter), reverse reversed)
-          _ -> (Product (map slotParameter written) Inferred, written),
-        afterBracket
-      )
+    case reverse written of
+      _ : _ | null (last items) -> pure ((Product (map slotParameter written) Inferred, written), afterBracket)
+      Slot Parameter {parameterPlicity = Explicit, parameterName = Nothing, parameterType} Nothing : reversed ->
+        pure ((Product (map slotParameter (reverse reversed)) parameterType, reverse reversed), afterBracket)
+      _ -> failAt tokens "brackets requireth a final result expression; end the bracket with ';' to infer it"
   _ -> unslotted tokens
   where
-    slots = fmap (first concat) . closedItems TSemicolon TRBracket "expected ';' or ']' after bracket item" (marked ItemNode annotationSlot)
+    slots = closedItems TSemicolon TRBracket "expected ';' or ']' after bracket item" slotOrEnd
+    -- after a last `;` standeth no slot.
+    slotOrEnd = \case
+      items@(TRBracket : _) -> pure ([], items)
+      items -> marked ItemNode annotationSlot items
 letAnnotation tokens = unslotted tokens
 
 -- let annotations allow pattern slots, and a group of patterns sharing one

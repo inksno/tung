@@ -20,7 +20,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `bring`                     | syntax                                         | import a module.                                                                             |
 | `cancel`                    | `_foreign.tung`                                | stop a task.                                                                                 |
 | `clamp`                     | `algebra/order/order_total.tung`               | keep a value within two bounds.                                                              |
-| `class`                     | syntax                                         | declare a class: members, and the laws they keep.                                            |
+| `class`                     | syntax                                         | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.    |
 | `coerce`                    | compiler                                       | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                       |
 | `coerce_≃`                  | compiler                                       | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                             |
 | `compare`                   | `algebra/order/order_total.tung`               | compare two values: `fore`, `mid`, or `aft`.                                                 |

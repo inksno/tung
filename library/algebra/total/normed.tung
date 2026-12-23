@@ -18,8 +18,8 @@ bring is.tung
 ## `‖` into `R`. the norm is never below `zero`, is `zero` at `zero` and
 ## nowhere else, is unchanged by negation, scaleth by the scalar's own norm,
 ## and sendeth a sum to at most the sum of the norms.
-show class normed: [R: * out; M: *; @: R ring; @: R order_total; @: R hath_‖ R;
-  @: M group_+; @: R module M; @: M hath_‖ R; *] {
+show class normed: [R: * out; M: *; *] R order_total, R hath_‖ R, R module M,
+  M hath_‖ R {
     let ‖_nonnegative: [a: M; (zero ≤ (a ‖)) = yea]
 
     let zero_‖: ((zero @M) ‖) = zero
@@ -35,18 +35,18 @@ show class normed: [R: * out; M: *; @: R ring; @: R order_total; @: R hath_‖ R
 
 ## every normed module is a metric space under the norm of a difference.
 bizen: [@: R normed M; M hath_distance R] {
-  let distance: [a, b:] ≔ (a -+ b) ‖
+  let distance: [a, b:;] ≔ (a -+ b) ‖
 
-  let distance_nonnegative: [a, b:] ≔ (a -+ b) ‖_nonnegative
+  let distance_nonnegative: [a, b:;] ≔ (a -+ b) ‖_nonnegative
 
-  let distance_self: [a:] ≔ ((_ ‖) leibnitz (a -+_cancel)) transit zero_‖
+  let distance_self: [a:;] ≔ ((_ ‖) leibnitz (a -+_cancel)) transit zero_‖
 
-  let distance_zero: [a, b, at_zero:] ≔ a -+_zero b ((a -+ b) ‖_zero at_zero)
+  let distance_zero: [a, b, at_zero:;] ≔ a -+_zero b ((a -+ b) ‖_zero at_zero)
 
-  let distance_commute: [a, b:]
+  let distance_commute: [a, b:;]
     ≔ (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_negate b))
 
-  let distance_triangle: [a, b, c:]
+  let distance_triangle: [a, b, c:;]
     ≔ ({d ^ (d ‖) ≤ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
       ((a -+_transit b c) symmetry)) transit ((a -+ b) +_‖ (b -+ c))
 }

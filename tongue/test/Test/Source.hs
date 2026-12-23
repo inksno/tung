@@ -96,7 +96,7 @@ delayedComputationTests =
         type box:[A:*; *] {boxed:[A; A box]}
         let hath_≍:[@A:*; a:A; A] ≔ a
         class mapping:[F:[*; *]; *] { let over:[@A:*; @B:*; A F; [A; B]; B F] }
-        bizen:box mapping { let over:[a boxed:; f:] ≔ (a f) boxed }
+        bizen:box mapping { let over:[a boxed:; f:;] ≔ (a f) boxed }
         let proof:[@A:*; b:A box; (b over hath_≍) = b] ≔ match b {a boxed ^ reflect}
         """,
     normalisesTo "same eliminator results do not equate their delayed inputs" (compile (choices ++ "let answer ≔ reflect accept right_evidence left_evidence")) "answer" "right",
@@ -295,7 +295,9 @@ rejectionTests =
     rejectContaining "a shadowing value cannot be resolved as the former type" "annotation is not a type" (compile "let bad:[@A:*; x:A; A] ≔ (let A ≔ x let y:A ≔ x yield y)"),
     -- a top-level let is never generalised over its holes.
     rejectContaining "a let whose type is undetermined is rejected" "write the polymorphic parameters" (compile "let unknown ≔ {x ^ x}"),
-    rejectContaining "an inferred slot type without a use is rejected" "write the polymorphic parameters" (compile "let identity: [x:] ≔ x"),
+    accepts "a let's omitted result is inferred" (compile "let identity: [@A: *; x: A;] ≔ x let same: [A: *; A; A] ≔ {x ^ x identity}"),
+    rejectContaining "`_` is no result" "`_` discardeth an input" (compile "let identity: [a: *; _] ≔ a"),
+    rejectContaining "an inferred slot type without a use is rejected" "write the polymorphic parameters" (compile "let identity: [x:;] ≔ x"),
     -- `?f x` is pruned to `?f`, so the type function is solved.
     expectEq "a hole drops a local that its solution cannot see" (Right "[@A: * @u; @B: [* @u; * @v]; A B; A B]") $
       compile "let lift:[@a:*; @f:[*; *]; x: a f; a f] ≔ x let twice:[@a:*; @f:[*; *]; x: a f; a f] ≔ (x lift) lift" >>= (`typeOfName` "twice"),

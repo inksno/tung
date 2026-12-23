@@ -7,7 +7,7 @@ bring finite/two.tung
 bring is.tung
 
 ## a partial order in which every pair is comparable.
-show class order_total: [A: *; @: A order_partial; *] {
+show class order_total: [A: *; *] A order_partial {
   let ≤_total: [a, b: A; (((a ≤ b) ≍ nay) ≤ (b ≤ a)) = yea]
 }
 

@@ -9,7 +9,7 @@ show class hath_-: [carrier: *; *] {
 
 ## `+` on `𝟚` is exclusive or, so each value is its own negation.
 bizen: 𝟚 hath_- {
-  let -: [a:] ≔ a
+  let -: [a:;] ≔ a
 }
 
 ## `a -+ b` negateth `a`, then addeth `b`: `b` less `a`.

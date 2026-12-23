@@ -64,16 +64,16 @@ let append: [@A: *; A list; A list; A list] ≔ {
 bizen: [@A: *; (A list) semigroup_·] {
   let · ≔ append
 
-  let ·_·: [l₀, l₁, l₂:] ≔ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} unbuild list
+  let ·_·: [l₀, l₁, l₂:;] ≔ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} unbuild list
     reflect {first, _, proof ^ (first ‥) leibnitz proof} l₀
 }
 
 bizen: [@A: *; (A list) monoid_·] {
   let one ≔ empty
 
-  let one_·: [_:] ≔ reflect
+  let one_·: [_:;] ≔ reflect
 
-  let ·_one: [l:] ≔ {l ^ (l · empty) = l} unbuild list reflect {
+  let ·_one: [l:;] ≔ {l ^ (l · empty) = l} unbuild list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l
 }
@@ -86,10 +86,10 @@ let map: [@A, @B: *; A list; [A; B]; B list] ≔ {
 bizen: list functor {
   let map ≔ map
 
-  let identity_map: [@A:; l:] ≔ {l: A list ^ (l map identity) = l} unbuild list
+  let identity_map: [@A:; l:;] ≔ {l: A list ^ (l map identity) = l} unbuild list
     reflect {first, _, proof ^ (first ‥) leibnitz proof} l
 
-  let map_map: [@A, @B, @C:; l, f, g:] ≔ {
+  let map_map: [@A, @B, @C:; l, f, g:;] ≔ {
     l: A list ^ <{map, l, f, g} = (l map (f ▷ g))
   } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
 }
@@ -133,24 +133,23 @@ bizen: list monad {
 
   let flat ≔ flat
 
-  let pure_bind: [@A, @B:; a, f:] ≔ {l ^ (l · empty) = l} unbuild list reflect {
-    first, _, proof ^ (first ‥) leibnitz proof
-  } (a f)
+  let pure_bind: [@A, @B:; a, f:;] ≔ {l ^ (l · empty) = l} unbuild list
+    reflect {first, _, proof ^ (first ‥) leibnitz proof} (a f)
 
-  let map_pure_flat: [@A:; l:] ≔ {l ^ (l map pure $ flat) = l} unbuild list
+  let map_pure_flat: [@A:; l:;] ≔ {l ^ (l map pure $ flat) = l} unbuild list
     reflect {first, _, proof ^ (first ‥) leibnitz proof} l
 
-  let apply_identity_pure: [@A:; l:] ≔ {
+  let apply_identity_pure: [@A:; l:;] ≔ {
     l: A list ^ (l apply (identity pure)) = l
   } unbuild list reflect {first, _, proof ^ (first ‥) leibnitz proof} l
 
-  let pure_apply_pure: [_, _:] ≔ reflect
+  let pure_apply_pure: [_, _:;] ≔ reflect
 
-  let apply_apply: [@A, @B, @C:; l, f, g:] ≔ {
+  let apply_apply: [@A, @B, @C:; l, f, g:;] ≔ {
     l: A list ^ <{apply, l, f pure, g pure} = (l apply (f ▷ g $ pure))
   } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
 
-  let pure_apply: [@A, @B:; a, l:] ≔ {
+  let pure_apply: [@A, @B:; a, l:;] ≔ {
     l: [A; B] list ^ ((a pure) apply l) = (l map (a ▶))
   } unbuild list reflect {first, _, proof ^ ((a first) ‥) leibnitz proof} l
 
@@ -239,7 +238,7 @@ bizen: list hath_traverse {
 }
 
 bizen: [@A: *; (A list) hath_cardinality] {
-  let cardinality: [l:] ≔ l gather₁ 0 {n, _ ^ n + 1}
+  let cardinality: [l:;] ≔ l gather₁ 0 {n, _ ^ n + 1}
 }
 
 show let reverse: [@A: *; l: A list; A list]

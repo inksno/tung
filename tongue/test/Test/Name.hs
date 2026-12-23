@@ -54,11 +54,11 @@ resolutionCases =
         ]
     identityExport =
       Map.fromList
-        [ ("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }")
+        [ ("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }")
         ]
     classReexport =
       Map.fromList
-        [ ("identity_base.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:] ≔ x }"),
+        [ ("identity_base.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }"),
           ("identity_middle.tung", "bring identity_base.tung show identity_base~hath_identity, identity_base~identity")
         ]
     aliasImports =

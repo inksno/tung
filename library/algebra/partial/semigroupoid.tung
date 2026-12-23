@@ -18,7 +18,7 @@ show let △
 bizen fallback: * semigroupoid {
   let ➝ ≔ →
 
-  let ▽: [f, g:] ≔ f ▷ g
+  let ▽: [f, g:;] ≔ f ▷ g
 
-  let ▽_▽: [_, _, _:] ≔ reflect
+  let ▽_▽: [_, _, _:;] ≔ reflect
 }

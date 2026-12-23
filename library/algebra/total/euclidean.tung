@@ -16,8 +16,8 @@ bring logic/and.tung
 ## leftover, as in lean, so the quotient and leftover rebuild every dividend;
 ## only the leftover's bounds need a divisor other than zero. a `%` that never
 ## divideth keepeth `%_zero` and `%_·_+` but breaketh `%_bounded`.
-show class euclidean: [carrier: *; @: carrier ring; @: carrier hath_%;
-  @: carrier order_total; *] {
+show class euclidean: [carrier: *; *] carrier ring, carrier hath_%,
+  carrier order_total {
     let %_zero: [dividend: carrier; (dividend % zero) = (zero ⸴ dividend)]
 
     let %_·_+: [dividend, divisor: carrier;

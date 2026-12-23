@@ -25,14 +25,14 @@ show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ≔ matc
 ## yieldeth `yea` exactly for identical values. a structural `≍`, as of lists
 ## or pairs, is proved from its components' `≍_to_=` and requireth that
 ## alone, so its parent `≍` is the one the structural `≍` useth.
-show class ≍_to_=: [A: *; @: A hath_≍; *] {
+show class ≍_to_=: [A: *; *] A hath_≍ {
   let ≍_=: [a, b: A; equal: (a ≍ b) = yea; a = b]
 
   let ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
 bizen: 𝟚 ≍_to_= {
-  let ≍_=: [a, b, equal:] ≔ match a, b {
+  let ≍_=: [a, b, equal:;] ≔ match a, b {
     yea, yea ^ reflect,
     nay, nay ^ reflect,
     yea, nay ^ match equal {},
@@ -46,7 +46,7 @@ bizen: 𝟚 ≍_to_= {
 }
 
 bizen: 𝟛 ≍_to_= {
-  let ≍_=: [a, b, equal:] ≔ match a, b {
+  let ≍_=: [a, b, equal:;] ≔ match a, b {
     fore, fore ^ reflect,
     mid,  mid  ^ reflect,
     aft,  aft  ^ reflect,

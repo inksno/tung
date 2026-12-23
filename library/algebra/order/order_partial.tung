@@ -11,7 +11,7 @@ bring is.tung
 ## `≍_to_=` requirement would not mend it: a parent is a dictionary field, so
 ## two requirements reaching `≍` by different paths cannot be shown to share
 ## it.
-show class order_partial: [A: *; @: A hath_≤; *] {
+show class order_partial: [A: *; *] A hath_≤ {
   let ≤_reflect: [a: A; (a ≤ a) = yea]
 
   let ≤_antisymmetry: [a, b: A; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
@@ -51,7 +51,7 @@ bizen: 𝟚 order_partial {
     nay, nay, nay ^ reflect
   }
 
-  let ≤_=: [a, b, below, above:] ≔ match a, b, below, above {
+  let ≤_=: [a, b, below, above:;] ≔ match a, b, below, above {
     yea, yea, _, _;
     nay, nay, _, _ ^ reflect,
     yea, nay, k, _ ^ match k {},
@@ -102,7 +102,7 @@ bizen: 𝟛 order_partial {
     aft,  aft,  aft  ^ reflect
   }
 
-  let ≤_=: [a, b, below, above:] ≔ match a, b, below, above {
+  let ≤_=: [a, b, below, above:;] ≔ match a, b, below, above {
     fore, fore, _, _;
     mid,  mid,  _, _;
     aft,  aft,  _, _ ^ reflect,

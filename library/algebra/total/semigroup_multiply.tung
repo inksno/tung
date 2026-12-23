@@ -6,29 +6,29 @@ bring is.tung
 bring type/lower.tung
 bring type/upper.tung
 
-show class semigroup_·: [carrier: *; @: carrier hath_·; *] {
+show class semigroup_·: [carrier: *; *] carrier hath_· {
   let ·_·: [a, b, c: carrier; ((a · b) · c) = (a · (b · c))]
 }
 
 show lower, upper
 
 bizen: [@: B semigroup_·; @A: *; [A; B] semigroup_·] {
-  let ·: [f, g, a:] ≔ (a f) · (a g)
+  let ·: [f, g, a:;] ≔ (a f) · (a g)
 
-  let ·_·: [f, g, h:] ≔ {a ^ (a f) ·_· (a g) (a h)} extend
+  let ·_·: [f, g, h:;] ≔ {a ^ (a f) ·_· (a g) (a h)} extend
 }
 
 bizen: [@: carrier semilattice_lower; (carrier lower) semigroup_·] {
-  let ·: [a lower~make, b lower~make:] ≔ (a ⋏ b) lower~make
+  let ·: [a lower~make, b lower~make:;] ≔ (a ⋏ b) lower~make
 
-  let ·_·: [a lower~make, b lower~make, c lower~make:]
+  let ·_·: [a lower~make, b lower~make, c lower~make:;]
     ≔ lower~make leibnitz (a ⋏_⋏ b c)
 }
 
 bizen: [@: carrier semilattice_upper; (carrier upper) semigroup_·] {
-  let ·: [a upper~make, b upper~make:] ≔ (a ⋎ b) upper~make
+  let ·: [a upper~make, b upper~make:;] ≔ (a ⋎ b) upper~make
 
-  let ·_·: [a upper~make, b upper~make, c upper~make:]
+  let ·_·: [a upper~make, b upper~make, c upper~make:;]
     ≔ upper~make leibnitz (a ⋎_⋎ b c)
 }
 

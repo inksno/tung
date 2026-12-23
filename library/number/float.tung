@@ -19,7 +19,7 @@ bizen: float hath_+ {
 }
 
 bizen: float hath_- {
-  let -: [a:] ≔ 0.0 subtract_float a
+  let -: [a:;] ≔ 0.0 subtract_float a
 }
 
 bizen: float hath_zero {

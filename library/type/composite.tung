@@ -31,16 +31,16 @@ let lemma_map_map
 
 ## a functor after a functor is a functor: it mappeth inside both.
 bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {
-  let map: [@A, @B: *; a make:; f:]
+  let map: [@A, @B: *; a make:; f:;]
     ≔ (a (lemma_map @G) {b: A F ^ b (lemma_map @F) f}) make
 
-  let identity_map: [@A: *; a make:]
+  let identity_map: [@A: *; a make:;]
     ≔ make leibnitz
       (({h: [A F; A F] ^ a (lemma_map @G) h} leibnitz
         ({b: A F ^ b (lemma_identity_map @F)} extend)) transit
         (a (lemma_identity_map @G)))
 
-  let map_map: [@A, @B, @C: *; a make:; f, g:]
+  let map_map: [@A, @B, @C: *; a make:; f, g:;]
     ≔ make leibnitz
       ((a (lemma_map_map @G) {b: A F ^ b (lemma_map @F) f} {
         b: B F ^ b (lemma_map @F) g

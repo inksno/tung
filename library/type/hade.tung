@@ -193,21 +193,21 @@ bizen: [@S: *; @: F monad; (S hade F) functor] {
 bizen: [@S: *; @: F monad; (S hade F) applicative] {
   let pure ≔ pure
 
-  let apply: [m, f…:] ≔ (f… map (m map)) flat
+  let apply: [m, f…:;] ≔ (f… map (m map)) flat
 
-  let apply_identity_pure: [m:] ≔ >{transit,
+  let apply_identity_pure: [m:;] ≔ >{transit,
     flat leibnitz (identity pure_map (m map)),
     (m map identity) pure_flat,
     m identity_map
   }
 
-  let pure_apply_pure: [a, f:] ≔ >{transit,
+  let pure_apply_pure: [a, f:;] ≔ >{transit,
     flat leibnitz (f pure_map ((a pure) map _)),
     ((a pure) map f) pure_flat,
     a pure_map f
   }
 
-  let apply_apply: [m, f, g:] ≔ >{transit,
+  let apply_apply: [m, f, g:;] ≔ >{transit,
     flat leibnitz (g pure_map ((((f pure) map (m map)) flat) map _)),
     ((((f pure) map (m map)) flat) map g) pure_flat,
     (_ map g) leibnitz
@@ -217,7 +217,7 @@ bizen: [@S: *; @: F monad; (S hade F) applicative] {
       ((m map (f ▷ g)) pure_flat)) symmetry
   }
 
-  let pure_apply: [a, f…:] ≔ >{transit,
+  let pure_apply: [a, f…:;] ≔ >{transit,
     {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
     flat leibnitz ((f… map_map (a ▶) pure) symmetry),
     (f… map (a ▶)) map_pure_flat
@@ -227,12 +227,12 @@ bizen: [@S: *; @: F monad; (S hade F) applicative] {
 bizen: [@S: *; @: F monad; (S hade F) monad] {
   let flat ≔ flat
 
-  let pure_bind: [a, f:]
+  let pure_bind: [a, f:;]
     ≔ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat)
 
   let map_pure_flat ≔ map_pure_flat
 
-  let bind_bind: [m, f, g:] ≔ >{transit,
+  let bind_bind: [m, f, g:;] ≔ >{transit,
     (m map f $ flat) map_flat g,
     (_ bind g) leibnitz (m map_flat f),
     m lemma_bind_bind f g,

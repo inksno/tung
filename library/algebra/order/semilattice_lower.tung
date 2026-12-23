@@ -17,13 +17,13 @@ show class semilattice_lower: [A: *; *] {
 }
 
 bizen: [@: B semilattice_lower; @A: *; (A → B) semilattice_lower] {
-  let ⋏: [f, g, a:] ≔ (a f) ⋏ (a g)
+  let ⋏: [f, g, a:;] ≔ (a f) ⋏ (a g)
 
-  let ⋏_swallow: [f:] ≔ {a ^ (a f) ⋏_swallow} extend
+  let ⋏_swallow: [f:;] ≔ {a ^ (a f) ⋏_swallow} extend
 
-  let ⋏_commute: [f, g:] ≔ {a ^ (a f) ⋏_commute (a g)} extend
+  let ⋏_commute: [f, g:;] ≔ {a ^ (a f) ⋏_commute (a g)} extend
 
-  let ⋏_⋏: [f, g, h:] ≔ {a ^ (a f) ⋏_⋏ (a g) (a h)} extend
+  let ⋏_⋏: [f, g, h:;] ≔ {a ^ (a f) ⋏_⋏ (a g) (a h)} extend
 }
 
 ## for a total order, `a ⋏ b` is `a` when `a ≤ b` holdeth.
@@ -50,17 +50,17 @@ show let ⋏_commute_total
   }
 
 bizen: [@: A order_total; A semilattice_lower] {
-  let ⋏: [a, b:] ≔ (a ≤ b) if a b
+  let ⋏: [a, b:;] ≔ (a ≤ b) if a b
 
   # each comparison outcome chooseth a, so matching on it proveth the law.
-  let ⋏_swallow: [a:] ≔ match a ≤ a {
+  let ⋏_swallow: [a:;] ≔ match a ≤ a {
     yea ^ reflect,
     nay ^ reflect
   }
 
   let ⋏_commute ≔ ⋏_commute_total
 
-  let ⋏_⋏: [a, b, c:] ≔ (a ≤ b) inspect {
+  let ⋏_⋏: [a, b, c:;] ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ c) inspect {
       yea, k₁ ^
         (a ⋏_yea c (a ≤_yea_transit b c k₀ k₁)) transit

@@ -77,80 +77,80 @@ show let inside_·
   ≔ reflect
 
 bizen: (ℝ quotient ≈) semigroup_+ {
-  let +_+: [a, b, c:]
+  let +_+: [a, b, c:;]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) + f} {
       d, e, f ^ d + (e + f)
     } {d, e, f ^ ((d + e) + f) relate (d + (e + f)) (d +_+_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_+ {
-  let zero_+: [a:]
+  let zero_+: [a:;]
     ≔ (quotient~squash induction_path (zero +) {b ^ b} {
       b ^ (zero + b) relate b (b zero_+_≈)
     } a) ≡_to_=
 
-  let +_zero: [a:]
+  let +_zero: [a:;]
     ≔ (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
       b ^ (b + zero) relate b (b +_zero_≈)
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semigroup_· {
-  let ·_·: [a, b, c:]
+  let ·_·: [a, b, c:;]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ (d · e) · f} {
       d, e, f ^ d · (e · f)
     } {d, e, f ^ ((d · e) · f) relate (d · (e · f)) (d ·_·_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_· {
-  let one_·: [a:]
+  let one_·: [a:;]
     ≔ (quotient~squash induction_path (one ·) {b ^ b} {
       b ^ (one · b) relate b (b one_·_≈)
     } a) ≡_to_=
 
-  let ·_one: [a:]
+  let ·_one: [a:;]
     ≔ (quotient~squash induction_path {b ^ b · one} {b ^ b} {
       b ^ (b · one) relate b (b ·_one_≈)
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semiring {
-  let +_commute: [a, b:]
+  let +_commute: [a, b:;]
     ≔ (quotient~squash induction_path₂ + {c, d ^ d + c} {
       c, d ^
         (c + d) relate (d + c) ((c + d) =_to_≈ (d + c) (c real~+_commute d))
     } a b) ≡_to_=
 
-  let ·_+: [a, b, c:]
+  let ·_+: [a, b, c:;]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e + f)} {
       d, e, f ^ (d · e) + (d · f)
     } {d, e, f ^ (d · (e + f)) relate ((d · e) + (d · f)) (d ·_+_≈ e f)} a b c)
       ≡_to_=
 
-  let +_·: [a, b, c:]
+  let +_·: [a, b, c:;]
     ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) · f} {
       d, e, f ^ (d · f) + (e · f)
     } {d, e, f ^ ((d + e) · f) relate ((d · f) + (e · f)) (d +_·_≈ e f)} a b c)
       ≡_to_=
 
-  let zero_·: [a:]
+  let zero_·: [a:;]
     ≔ (quotient~squash induction_path (zero ·) {_ ^ zero} {
       b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
     } a) ≡_to_=
 
-  let ·_zero: [a:]
+  let ·_zero: [a:;]
     ≔ (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
       b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) ring {
-  let +_-: [a:]
+  let +_-: [a:;]
     ≔ (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
       b ^ (b + (b -)) relate zero (b +_-_≈)
     } a) ≡_to_=
 
-  let -_+: [a:]
+  let -_+: [a:;]
     ≔ (quotient~squash induction_path {b ^ (b -) + b} {_ ^ zero} {
       b ^ ((b -) + b) relate zero (b -_+_≈)
     } a) ≡_to_=

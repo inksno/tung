@@ -207,7 +207,7 @@ ascii spelling of its class name.
   alone, so a bizen may be checked before the one whose `convert` it
   reacheth.
 - a let whose body is one single-row lambda bindeth its inputs in the header:
-  `let +_+: [f, g, h:] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
+  `let +_+: [f, g, h:;] ≔ …`, not `let +_+ ≔ {f, g, h ^ …}`. the lambda
   stayeth only where a header would need a type the lambda inferreth, as a
   pattern input after implicit type inputs, `{@B ^ {entries from_list ^ …}}`.
 - a let whose body is a one-row match on its inputs destructureth them in the
@@ -221,6 +221,10 @@ ascii spelling of its class name.
   inputs, as `@B: *` in `to: [@B: *; @: A hath_to B; …]`, or when the
   requirement nameth it only inside a larger argument, as `@F: [*; *]`
   before `(F coyoneda) functor`.
+- a bracket leaveth out a requirement that another of its requirements
+  inheriteth: `hilbert` nameth `R banach M, R hath_inner M`, not also `R normed M`, and
+  `[@: F monad; …]`, not also `@: F functor`. each written one is a dictionary
+  of its own, so a repeated one giveth a second, unrelated copy.
 - a let whose named inputs are matched at once is a case function over bare
   slots: `let f: [ℕ; ℕ; ℕ] ≔ {m, 0 ^ m, …}`, not
   `let f: [m, n: ℕ; ℕ] ≔ match n {…}`. an input keepeth its name when the

@@ -17,20 +17,20 @@ show type shape: * {
 ## the shape's morphisms, computed from its objects: `𝟙` from an object to
 ## itself, its identity, and `𝟘` between the two.
 bizen: shape semigroupoid {
-  let ➝: [a, b:] ≔ match a, b {
+  let ➝: [a, b:;] ≔ match a, b {
     o₀, o₀ ^ 𝟙,
     o₁, o₁ ^ 𝟙,
     _,  _  ^ 𝟘
   }
 
-  let ▽: [@a, @b, @c:; f, g:] ≔ match a, b {
+  let ▽: [@a, @b, @c:; f, g:;] ≔ match a, b {
     o₀, o₀ ^ g,
     o₁, o₁ ^ g,
     o₀, o₁ ^ match f {},
     o₁, o₀ ^ match f {}
   }
 
-  let ▽_▽: [@a, @b, @c, @d:; f, g, h:] ≔ match a, b, c {
+  let ▽_▽: [@a, @b, @c, @d:; f, g, h:;] ≔ match a, b, c {
     o₀, o₀, o₀ ^ reflect,
     o₁, o₁, o₁ ^ reflect,
     o₀, o₁, _  ^ match f {},
@@ -41,17 +41,17 @@ bizen: shape semigroupoid {
 }
 
 bizen: shape category {
-  let identity: [@a:] ≔ match a {
+  let identity: [@a:;] ≔ match a {
     o₀ ^ only,
     o₁ ^ only
   }
 
-  let identity_▽: [@a, @b:; f:] ≔ match a {
+  let identity_▽: [@a, @b:; f:;] ≔ match a {
     o₀ ^ reflect,
     o₁ ^ reflect
   }
 
-  let ▽_identity: [@a, @b:; f:] ≔ match a, b {
+  let ▽_identity: [@a, @b:; f:;] ≔ match a, b {
     o₀, o₀ ^ match f { only ^ reflect },
     o₁, o₁ ^ match f { only ^ reflect },
     o₀, o₁ ^ match f {},

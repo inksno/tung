@@ -50,33 +50,33 @@ let map_flat
 ## effects compose as a monad: `map` tweaketh an outcome, and `bind` or `then`
 ## sequenceth effects.
 bizen: effect functor {
-  let map: [doing, tweak:] ≔ doing effect_bind (tweak ▷ effect_pure)
+  let map: [doing, tweak:;] ≔ doing effect_bind (tweak ▷ effect_pure)
 
-  let identity_map: [m:] ≔ m effect_bind_pure
+  let identity_map: [m:;] ≔ m effect_bind_pure
 
-  let map_map: [m, f, g:] ≔ m map_map f g
+  let map_map: [m, f, g:;] ≔ m map_map f g
 }
 
 bizen: effect applicative {
   let pure ≔ effect_pure
 
-  let apply: [doing, tweaks:] ≔ tweaks effect_bind (doing map)
+  let apply: [doing, tweaks:;] ≔ tweaks effect_bind (doing map)
 
-  let apply_identity_pure: [m:]
+  let apply_identity_pure: [m:;]
     ≔ (identity effect_pure_bind (m map)) transit (m effect_bind_pure)
 
-  let pure_apply_pure: [a, f:]
+  let pure_apply_pure: [a, f:;]
     ≔ (f effect_pure_bind ((a effect_pure) map _)) transit
       (a effect_pure_bind (f ▷ effect_pure))
 
-  let apply_apply: [m, f, g:] ≔ >{transit,
+  let apply_apply: [m, f, g:;] ≔ >{transit,
     g effect_pure_bind (((f effect_pure) effect_bind (m map)) map _),
     (_ map g) leibnitz (f effect_pure_bind (m map)),
     m map_map f g,
     ((f ▷ g) effect_pure_bind (m map)) symmetry
   }
 
-  let pure_apply: [@A, @B:; a, f…:]
+  let pure_apply: [@A, @B:; a, f…:;]
     ≔ f… bind_equal {tweak ^ a effect_pure_bind (tweak ▷ effect_pure)}
 }
 
@@ -84,17 +84,17 @@ bizen: effect monad {
   let flat: [@A: *; doings: (A effect) effect; A effect]
     ≔ doings effect_bind identity
 
-  let pure_bind: [a, f:]
+  let pure_bind: [a, f:;]
     ≔ (flat leibnitz (a effect_pure_bind (f ▷ effect_pure))) transit
       ((a f) effect_pure_bind {b ^ b})
 
-  let map_pure_flat: [m:] ≔ >{transit,
+  let map_pure_flat: [m:;] ≔ >{transit,
     m effect_bind_bind (effect_pure ▷ effect_pure) identity,
     m bind_equal {a ^ (a effect_pure) effect_pure_bind {b ^ b}},
     m effect_bind_pure
   }
 
-  let bind_bind: [m, f, g:] ≔ >{transit,
+  let bind_bind: [m, f, g:;] ≔ >{transit,
     (m map f $ flat) map_flat g,
     (_ effect_bind g) leibnitz (m map_flat f),
     m effect_bind_bind f g,

@@ -8,20 +8,20 @@ bring finite/two.tung
 bring is.tung
 
 ## a lattice whose infimum and supremum distribute over each other.
-show class lattice_distributive: [A: *; @: A lattice; *] {
+show class lattice_distributive: [A: *; *] A lattice {
   let ⋏_⋎: [a, b, c: A; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))]
 
   let ⋎_⋏: [a, b, c: A; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
 }
 
 bizen: [@: B lattice_distributive; @A: *; [A; B] lattice_distributive] {
-  let ⋏_⋎: [f, g, h:] ≔ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
+  let ⋏_⋎: [f, g, h:;] ≔ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
 
-  let ⋎_⋏: [f, g, h:] ≔ {a ^ (a f) ⋎_⋏ (a g) (a h)} extend
+  let ⋎_⋏: [f, g, h:;] ≔ {a ^ (a f) ⋎_⋏ (a g) (a h)} extend
 }
 
 bizen: [@: A order_total; A lattice_distributive] {
-  let ⋏_⋎: [a, b, c:] ≔ (b ≤ c) inspect {
+  let ⋏_⋎: [a, b, c:;] ≔ (b ≤ c) inspect {
     yea, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^ <{transit,
         a ⋏_yea c (a ≤_yea_transit b c k₁ k₀),
@@ -47,7 +47,7 @@ bizen: [@: A order_total; A lattice_distributive] {
     }
   }
 
-  let ⋎_⋏: [a, b, c:] ≔ (b ≤ c) inspect {
+  let ⋎_⋏: [a, b, c:;] ≔ (b ≤ c) inspect {
     yea, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^
         (({d ^ (b ≤ d) if b d} leibnitz (a ⋎_yea c (a ≤_yea_transit b c k₁ k₀)))

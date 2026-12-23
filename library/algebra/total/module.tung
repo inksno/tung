@@ -15,7 +15,7 @@ bring is.tung
 ## `∘`. the acting distributeth over both additions, composeth with the
 ## ring's multiplication, and leaveth values alone at `one`. the laws imply
 ## that `+` on `M` is commutative, so no law stateth it.
-show class module: [R, M: *; @: R ring; @: M group_+; *] {
+show class module: [R, M: *; *] R ring, M group_+ {
   let ∘: [R; M; M]
 
   let ∘_+: [r: R; a, b: M; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))]
@@ -31,13 +31,13 @@ show class module: [R, M: *; @: R ring; @: M group_+; *] {
 bizen: [@: R ring; R module R] {
   let ∘ ≔ ·
 
-  let ∘_+: [r, a, b:] ≔ r ·_+ a b
+  let ∘_+: [r, a, b:;] ≔ r ·_+ a b
 
-  let +_∘: [r, s, a:] ≔ r +_· s a
+  let +_∘: [r, s, a:;] ≔ r +_· s a
 
-  let ·_∘: [r, s, a:] ≔ r ·_· s a
+  let ·_∘: [r, s, a:;] ≔ r ·_· s a
 
-  let one_∘: [a:] ≔ a one_·
+  let one_∘: [a:;] ≔ a one_·
 }
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth

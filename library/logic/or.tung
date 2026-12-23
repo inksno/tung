@@ -46,7 +46,7 @@ show let is_inject₀: [@A, @B: *; A ∨ B; 𝟚] ≔ {
 show let is_inject₁: [@A, @B: *; sum: A ∨ B; 𝟚] ≔ sum is_inject₀ $ ∁
 
 bizen: [@A: *; (A ∨) functor] {
-  let map: [sum, f:] ≔ sum bimap identity f
+  let map: [sum, f:;] ≔ sum bimap identity f
 
   let identity_map ≔ {
     _ inject₀;
@@ -73,7 +73,7 @@ bizen: [@A: *; (A ∨) applicative] {
     _ inject₁ ^ reflect
   }
 
-  let pure_apply_pure: [_, _:] ≔ reflect
+  let pure_apply_pure: [_, _:;] ≔ reflect
 
   let apply_apply ≔ {
     _ inject₀, _, _;
@@ -92,7 +92,7 @@ bizen: [@A: *; (A ∨) monad] {
     b inject₁ ^ b
   }
 
-  let pure_bind: [_, _:] ≔ reflect
+  let pure_bind: [_, _:;] ≔ reflect
 
   let map_pure_flat ≔ {
     _ inject₀;
@@ -136,14 +136,14 @@ bizen: [@: A hath_≍; @: B hath_≍; (A ∨ B) hath_≍] {
 }
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∨ B) ≍_to_=] {
-  let ≍_=: [c, d, held:] ≔ match c, d {
+  let ≍_=: [c, d, held:;] ≔ match c, d {
     a inject₀, b inject₀ ^ inject₀ leibnitz (a ≍_= b held),
     a inject₁, b inject₁ ^ inject₁ leibnitz (a ≍_= b held),
     _ inject₀, _ inject₁ ^ match held {},
     _ inject₁, _ inject₀ ^ match held {}
   }
 
-  let ≍_reflect: [b:] ≔ match b {
+  let ≍_reflect: [b:;] ≔ match b {
     a inject₀ ^ a ≍_reflect,
     a inject₁ ^ a ≍_reflect
   }

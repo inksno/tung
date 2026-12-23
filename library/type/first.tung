@@ -10,12 +10,12 @@ bring type/optional.tung
 show type first: [A: *; *] { make: [A optional; A first] }
 
 bizen: [@A: *; (A first) semigroup_·] {
-  let ·: [a make:; b:] ≔ match a {
+  let ·: [a make:; b:;] ≔ match a {
     none   ^ b,
     c some ^ (c some) make
   }
 
-  let ·_·: [a make:; _, _:] ≔ match a {
+  let ·_·: [a make:; _, _:;] ≔ match a {
     none   ^ reflect,
     _ some ^ reflect
   }
@@ -24,9 +24,9 @@ bizen: [@A: *; (A first) semigroup_·] {
 bizen: [@A: *; (A first) monoid_·] {
   let one ≔ none make
 
-  let one_·: [_:] ≔ reflect
+  let one_·: [_:;] ≔ reflect
 
-  let ·_one: [a make:] ≔ match a {
+  let ·_one: [a make:;] ≔ match a {
     none   ^ reflect,
     _ some ^ reflect
   }

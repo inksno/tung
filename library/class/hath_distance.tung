@@ -12,7 +12,7 @@ bring is.tung
 ## and going through a third value is never shorter. `B` is any totally
 ## ordered additive monoid, so distances may be rationals or naturals; reals,
 ## whose order is not decidable, cannot measure here.
-show class hath_distance: [A: *; B: * out; @: B monoid_+; @: B order_total; *] {
+show class hath_distance: [A: *; B: * out; *] B monoid_+, B order_total {
   let distance: [A; A; B]
 
   let distance_nonnegative: [a, b: A; (zero ≤ (a distance b)) = yea]

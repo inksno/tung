@@ -7,7 +7,7 @@ module Tung.Source.Expression
     inferDefinition,
     checkDefinition,
     bindHeaderRequirements,
-    bindClassRequirements,
+    bindParameterRequirements,
     bindDefinitionRequirements,
   )
 where
@@ -85,10 +85,9 @@ bindDefinitionRequirements names known body = \case
 bindHeaderRequirements :: Names -> Set.Set String -> Expression -> Expression
 bindHeaderRequirements names declared = bindRequirementChain (knownName names declared) (appliesClass names)
 
--- a class header's requirements bind their unbound inputs as class
--- parameters (see 'bindClassRequirementInputs').
-bindClassRequirements :: Names -> Set.Set String -> [Parameter] -> [Parameter]
-bindClassRequirements names declared = bindClassRequirementInputs (knownName names declared) (appliesClass names)
+-- a class header's requirements bind their unbound inputs as class parameters.
+bindParameterRequirements :: Names -> Set.Set String -> [Parameter] -> [Parameter]
+bindParameterRequirements names declared = bindRequirementInputs (knownName names declared) (appliesClass names)
 
 knownName :: Names -> Set.Set String -> String -> Bool
 knownName names declared name = Set.member name declared || isJust (lookupName name names)

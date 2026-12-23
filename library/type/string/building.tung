@@ -76,33 +76,33 @@ let lemma_=
   }
 
 bizen: string ≍_to_= {
-  let ≍_=: [a, b, equal:]
+  let ≍_=: [a, b, equal:;]
     ≔ a lemma_= b ((a string_to_list) ≍_= (b string_to_list) equal)
 
-  let ≍_reflect: [a:] ≔ (a string_to_list) ≍_reflect
+  let ≍_reflect: [a:;] ≔ (a string_to_list) ≍_reflect
 }
 
 bizen: string order_partial {
-  let ≤_reflect: [a:] ≔ (a string_to_list) ≤_reflect
+  let ≤_reflect: [a:;] ≔ (a string_to_list) ≤_reflect
 
-  let ≤_antisymmetry: [a, b:]
+  let ≤_antisymmetry: [a, b:;]
     ≔ (a string_to_list) ≤_antisymmetry (b string_to_list)
 
-  let ≤_transit: [a, b, c:]
+  let ≤_transit: [a, b, c:;]
     ≔ (a string_to_list) ≤_transit (b string_to_list) (c string_to_list)
 
-  let ≤_=: [a, b, below, above:]
+  let ≤_=: [a, b, below, above:;]
     ≔ a lemma_= b ((a string_to_list) ≤_= (b string_to_list) below above)
 }
 
 bizen: string order_total {
-  let ≤_total: [a, b:] ≔ (a string_to_list) ≤_total (b string_to_list)
+  let ≤_total: [a, b:;] ≔ (a string_to_list) ≤_total (b string_to_list)
 }
 
 bizen: string semigroup_· {
   let · ≔ join_string
 
-  let ·_·: [a, b, c:] ≔ >{transit,
+  let ·_·: [a, b, c:;] ≔ >{transit,
     {l ^ (l hath_multiply~· (c string_to_list)) list_to_string} leibnitz
       (((a string_to_list) hath_multiply~· (b string_to_list)) string_list),
     list_to_string leibnitz
@@ -116,9 +116,9 @@ bizen: string semigroup_· {
 bizen: string monoid_· {
   let one ≔ ''
 
-  let one_·: [a:] ≔ a list_string
+  let one_·: [a:;] ≔ a list_string
 
-  let ·_one: [a:]
+  let ·_one: [a:;]
     ≔ (list_to_string leibnitz ((a string_to_list) ·_one)) transit
       (a list_string)
 }

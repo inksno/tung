@@ -3,17 +3,17 @@ bring algebra/partial/semigroupoid.tung
 bring finite/zero.tung
 
 bizen: 𝟘 semigroupoid {
-  let ➝: [a, _:] ≔ match a {}
+  let ➝: [a, _:;] ≔ match a {}
 
-  let ▽: [@a, @b, @c:; f, g:] ≔ match a {}
+  let ▽: [@a, @b, @c:; f, g:;] ≔ match a {}
 
-  let ▽_▽: [@a, @b, @c, @d:; f, g, h:] ≔ match a {}
+  let ▽_▽: [@a, @b, @c, @d:; f, g, h:;] ≔ match a {}
 }
 
 bizen: 𝟘 category {
-  let identity: [@a:] ≔ match a {}
+  let identity: [@a:;] ≔ match a {}
 
-  let identity_▽: [@a, @b:; f:] ≔ match a {}
+  let identity_▽: [@a, @b:; f:;] ≔ match a {}
 
-  let ▽_identity: [@a, @b:; f:] ≔ match a {}
+  let ▽_identity: [@a, @b:; f:;] ≔ match a {}
 }

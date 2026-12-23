@@ -6,7 +6,7 @@ bring algebra/total/semigroup_multiply.tung
 bring is.tung
 
 ## multiplicative group.
-show class group_·: [carrier: *; @: carrier monoid_·; @: carrier hath_/; *] {
+show class group_·: [carrier: *; *] carrier monoid_·, carrier hath_/ {
   let ·_/: [a: carrier; (a · (a /)) = one]
 
   let /_·: [a: carrier; ((a /) · a) = one]

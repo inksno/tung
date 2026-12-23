@@ -18,11 +18,11 @@ show class contravariant: [F: [*; *]; *] {
 ## a function into `R` contramappeth its input: `(R ←)` taketh `A` to
 ## `[A; R]`.
 bizen: [@R: *; (R ←) contravariant] {
-  let contramap: [a, f, b:] ≔ (b f) a
+  let contramap: [a, f, b:;] ≔ (b f) a
 
-  let contramap_identity: [_:] ≔ reflect
+  let contramap_identity: [_:;] ≔ reflect
 
-  let contramap_contramap: [_, _, _:] ≔ reflect
+  let contramap_contramap: [_, _, _:;] ≔ reflect
 }
 
 ## a contravariant functor on types is a functor from the dual of functions to

@@ -230,7 +230,7 @@ bizen: ℕ monoid_+ {
 
   let zero_+ ≔ lemma_zero_+
 
-  let +_zero: [_:] ≔ reflect
+  let +_zero: [_:;] ≔ reflect
 }
 
 bizen: ℕ monoid_· {
@@ -248,9 +248,9 @@ bizen: ℕ semiring {
 
   let +_· ≔ lemma_+_·
 
-  let zero_·: [a:] ≔ a lemma_zero_·
+  let zero_·: [a:;] ≔ a lemma_zero_·
 
-  let ·_zero: [_:] ≔ reflect
+  let ·_zero: [_:;] ≔ reflect
 }
 
 ## boolean equality of naturals agreeth with `=`.
@@ -282,7 +282,7 @@ bizen: ℕ ≍_to_= {
 bizen: ℕ semilattice_upper_bounded {
   let ⟂ ≔ 0
 
-  let ⟂_⋎: [_:] ≔ reflect
+  let ⟂_⋎: [_:;] ≔ reflect
 }
 
 ## `next` is injective.

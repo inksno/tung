@@ -24,6 +24,8 @@
 -- - a declaration body of several items or holding declarations, and a case
 --   block of several rows, always break. declaration and `match` bodies are
 --   padded, `{ … }`; other braces are not.
+-- - a class's parents break before the first or after a comma, two columns in,
+--   and each stayeth whole.
 -- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `≔ body`
 --   taketh its own line two columns in, and `: annotation` stayeth beside the
 --   name unless they do not fit together. without `≔`, as a class member or an
@@ -200,12 +202,25 @@ declarationDoc written =
    in commentsDoc comments <> case (declaresBody nodes, reverse nodes) of
         (True, Bracket open inside close : before)
           | braceLike open ->
-              sequenceDoc (reverse before) <> Text " " <> bracketDoc (if any (atomIn [TClass, TInstance]) nodes then MemberBody else DeclarationBody) open inside close
+              headerDoc (reverse before) <> Text " " <> bracketDoc (if any (atomIn [TClass, TInstance]) nodes then MemberBody else DeclarationBody) open inside close
         _ -> itemDoc nodes
   where
     declaresBody = \case
       node : rest -> if atomIn [TExport] node then declaresBody rest else atomIn [TType, TClass, TInstance] node
       _ -> False
+
+-- a class's parents, all that followeth the one term of its signature, break
+-- before the first or after a comma, and one that fitteth a line is never split.
+headerDoc :: [Node] -> Doc
+headerDoc nodes = case break (atomIn [TColon]) nodes of
+  (before, colon : signature : parents@(_ : _))
+    | any (atomIn [TClass]) before -> sequenceDoc (before ++ [colon, signature]) <> foldMap whole (clauses parents)
+  _ -> sequenceDoc nodes
+  where
+    whole parent = Group (Nest 2 (Line <> sequenceDoc parent))
+    clauses items = case break (atomIn [TComma]) items of
+      (parent, comma : rest) -> (parent ++ [comma]) : clauses rest
+      (parent, []) -> [parent]
 
 -- a brace that holdeth a type's constructors, a class's members, or a
 -- bizen's members is a declaration body, and one after `match …` is a match

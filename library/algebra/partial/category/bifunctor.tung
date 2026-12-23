@@ -27,12 +27,13 @@ show let bimap
 ## a bifunctor on types is a bifunctor of the category of functions, so the
 ## category laws reach every bifunctor.
 bizen: [@: F functor_bifunctor~bifunctor; * bifunctor * * F] {
-  let map: [f ⸴ g, thing:] ≔ thing functor_bifunctor~bimap f g
+  let map: [f ⸴ g, thing:;] ≔ thing functor_bifunctor~bimap f g
 
-  let identity_map: [@A, @B: *] ≔ {thing: A F B ^ thing bimap_identity_identity}
-    extend
+  let identity_map: [@A, @B: *;] ≔ {
+    thing: A F B ^ thing bimap_identity_identity
+  } extend
 
-  let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; f₀ ⸴ g₀, f₁ ⸴ g₁:] ≔ {
+  let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; f₀ ⸴ g₀, f₁ ⸴ g₁:;] ≔ {
     thing: A₀ F B₀ ^ (thing bimap_bimap f₀ g₀ f₁ g₁) symmetry
   } extend
 }

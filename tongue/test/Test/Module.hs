@@ -91,7 +91,7 @@ tests =
     normalisesTo "later lambda annotations seeth earlier binders" (compile "let shadow ≔ identity let identity ≔ {shadow:*, x:shadow ^ x}" []) "* shadow *" "*",
     normalisesTo "a later local let doth not hide an earlier global use" (compile "let before ≔ (let x ≔ later let later ≔ +0 yield x) let later ≔ +1" []) "before" "+1",
     expectEq "a bizen may precede a helper that useth its class at another type" (Right True) $
-      checked "class keeps: [A: *; *] { let keep: [A; A] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:] ≔ v } " [],
+      checked "class keeps: [A: *; *] { let keep: [A; A] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:;] ≔ v } " [],
     expectEq "an ambiguous name that is no constructor still bindeth a recursive input" (Right True) $
       checked "bring a.tung bring b.tung type nat:* { z: nat, s: [nat; nat] } let count: [n: nat; same: nat; nat] ≔ match n { z ^ same, m s ^ m count same } " [("a.tung", "show let same ≔ * "), ("b.tung", "show let same ≔ * ")],
     rejectContaining "an ambiguous constructor in a pattern is rejected" "ambiguous name 'yes'" $
@@ -126,7 +126,7 @@ mutualModuleTests =
       compile
         """
         class parent:[A:*; *] { let tag:A }
-        class child:[A:*; @:A parent; *] { let other:A }
+        class child:[A:*; *] A parent { let other:A }
         type box:[A:*; *] { wrap:[A; A box] }
         let helper:[@A:*; @:A child; A box] ≔ (other @A) wrap
         bizen:[@A:*; @:A child; (A box) parent] { let tag ≔ helper }
@@ -241,7 +241,7 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
       let declarations =
             [ "show type t" ++ show index ++ ": * { c" ++ show index ++ ": t" ++ show index ++ " }",
               "show class h" ++ show index ++ ": [A: *; *] { let pick" ++ show index ++ ": [A; A] }",
-              "bizen: t" ++ show index ++ " h" ++ show index ++ " { let pick" ++ show index ++ ": [x:] ≔ x }",
+              "bizen: t" ++ show index ++ " h" ++ show index ++ " { let pick" ++ show index ++ ": [x:;] ≔ x }",
               "show let v" ++ show index ++ ": t" ++ show index ++ " ≔ c" ++ show index ++ " pick" ++ show index,
               "let secret ≔ *"
             ]

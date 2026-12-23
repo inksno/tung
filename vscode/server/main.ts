@@ -115,7 +115,10 @@ const keywordHelp = new Map([
     "unbuild",
     "name the eliminator of a type or class: `motive unbuild name methods target` performeth structural induction.",
   ],
-  ["class", "declare a class and its members."],
+  [
+    "class",
+    "declare a class and its members. its parents, if any, stand between its signature and its members: each dictionary of the class carrieth theirs.",
+  ],
   [
     "foreign",
     "bind an annotated file-level let to the host function named by a preceding string key.",

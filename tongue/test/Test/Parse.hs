@@ -24,9 +24,11 @@ accepted =
     ("value annotation", "let answer:ℤ ≔ +42"),
     ("declaration endeth at the next declaration", "let answer:ℤ ≔ +42 let other ≔ +1"),
     ("value annotation may be a quantified function type", "let identity:[@a:*; [a; a]] ≔ { x ^ x }"),
-    ("an inferred slot type", "let identity: [x:] ≔ x"),
+    ("an inferred slot type", "let identity: [x:;] ≔ x"),
+    ("a class with several parents", "class child:[a:*; *] a hath_≍, a hath_one {}"),
+    ("an inferred result after a bare slot", "let identity: [ℤ;] ≔ {x ^ x}"),
     ("bare slots describe a function value", "let identity:[@a:*; a; a] ≔ { x ^ x }"),
-    ("named slot with inferred result", "let identity:[@a:*; x: a] ≔ x"),
+    ("named slot with inferred result", "let identity:[@a:*; x: a;] ≔ x"),
     ("type parameters before value arguments", "let constant:[@a:*; @b:*; x:a; _:b; a] ≔ x"),
     ("names before one colon share its type", "let constant:[@a, @b:*; x, y:a; _:b; a] ≔ x let twice:[@: o₀, @: o₁:*; *] ≔ o₀"),
     ("patterns before one colon share its type", "let add:[a lower, b lower:; ℕ] ≔ a + b"),
@@ -49,17 +51,17 @@ accepted =
     ("class members and laws need no separators", "class identity:[a:*; *] { let identity:[a; a] let hath_≍:[a; a] let rule:[x: a; (x identity) = x] }"),
     ("class member with local type parameters", "class owner:[a:*; *] { let member:[@b:*; b; a] }"),
     ("higher-order class members", "class catamorphism:[f:[*; *]; *] { let gather₀:[@a:*; @b:*; a f; b; [a; b; b]; b] }"),
-    ("class constraints precede parameters", "class convert:[a:*; @:a hath_≍; b:*; *] { let convert:[a; b] }"),
+    ("class parents follow parameters", "class convert:[a:*; b:*; *] a hath_≍ { let convert:[a; b] }"),
     ("class member requirement", "class hath_traverse:[f:[*; *]; *] { let traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] }"),
     ("class without parameters", "class marker:* { let mark:ℤ }"),
     ("class with a binary type constructor", "class category:[➝:[*; *; *]; *] { let hath_≍:[@a:*; a ➝ a] }"),
     ("a named input that no call writeth", "class category:[@object:*; ➝:[object; object; *]; *] { let identity:[@a:object; a ➝ a] } let twice:[@: object:*; @➝:[object; object; *]; *] ≔ ➝"),
     ("law sides may contain local blocks", "class identity:[a:*; *] { let rule:[x: a; (let y ≔ x yield y) = (let z ≔ x yield z)] }"),
     ("law parameters use ordinary bracket parsing", "class identity:[a:*; *] { let rule:[x:; x = x] }"),
-    ("bizen methods use let", "bizen:[@a:*; @:a hath_≍; (a box) hath_≍] { let ≍: [x box:; y box:] ≔ x ≍ y }"),
-    ("bizen uses second-is-function order", "class convert:[a:*; b:*; *] { let convert:[a; b] } bizen:ℤ convert string { let convert: [x:] ≔ 'x' }"),
+    ("bizen methods use let", "bizen:[@a:*; @:a hath_≍; (a box) hath_≍] { let ≍: [x box:; y box:;] ≔ x ≍ y }"),
+    ("bizen uses second-is-function order", "class convert:[a:*; b:*; *] { let convert:[a; b] } bizen:ℤ convert string { let convert: [x:;] ≔ 'x' }"),
     ("bizen heads may be function types", "bizen:[@a:*; a; a] marker {} bizen:ℤ marker [@a:*; a; a] (ℤ list) {}"),
-    ("adjacent bizen members", "bizen:ℤ linked { let first: [@a:*; @:a hath_≍; x:] ≔ x let second: [x:] ≔ x first }"),
+    ("adjacent bizen members", "bizen:ℤ linked { let first: [@a:*; @:a hath_≍; x:;] ≔ x let second: [x:;] ≔ x first }"),
     ("show prefixeth declarations", "show let answer ≔ +42 show let count:* ≔ ℤ show type optional: [a:*; *] { none: a optional, some: [a; a optional] } show class hath_≍:[a:*; *] { let ≍:[a; a; 𝟚] }"),
     ("re-exports", "bring file.tung show file~value show file~first, file~second"),
     ("matches", "yield match +1, 'yes' { +0, 'yes' ^ +1, _, _ ^ +0 }"),
@@ -88,6 +90,14 @@ rejected =
     ("a slot group requireth a colon", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[x, y; ℤ] ≔ x"),
     ("class member requireth a bracketed type", "expected a class member or '}'", "class bad:[a:*; *] { let member a }"),
     ("a class signature endeth in a kind", "brackets requireth a final result expression", "class bad:[a:*] {}"),
+    ("a let bracket requireth a result", "end the bracket with ';' to infer it", "let identity: [x: ℤ] ≔ x"),
+    ("a parent is a class, not a binder", "expected ',' or '{' after a class's parent", "class bad:[a:*; *] b:a hath_≍ {}"),
+    ("a comma requireth another parent", "expected a class's parent, or '{' and its members", "class bad:[a:*; *] a hath_≍, {}"),
+    ("a class requireth members", "expected a class's parent, or '{' and its members", "class bad:[a:*; *] let one ≔ +1"),
+    ("an implicit slot is no result", "end the bracket with ';' to infer it", "let identity: [@a: *] ≔ {x: a ^ x}"),
+    ("an omitted result needeth an input", "expected an expression", "let bad: [;] ≔ +1"),
+    ("an inner bracket requireth its result", "expected an expression", "let bad: [x: [ℤ;]; ℤ] ≔ +1"),
+    ("a class member requireth its result", "expected an expression", "class bad:[a:*; *] { let rule:[x:a;] }"),
     ("member brackets require a final result expression", "brackets requireth a final result expression", "class bad:[a:*; *] { let rule:[x:a] }"),
     ("bring requireth a path", "expected a bring path", "bring"),
     ("extensionless bring path", "bring path 'often' must end in '.tung'", "bring often"),
@@ -100,7 +110,7 @@ rejected =
     ("bizen evidence cannot be shown", "show must precede a let, fast, type, class, or axiom declaration or a name", "show bizen:ℤ missing {}"),
     ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ≔ 'add_integer' foreign"),
     ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ≔ ('add_integer' foreign)"),
-    ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
+    ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:;] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
     ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring collection/list.tung list~short"),
     ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring collection/list.tung sequence/list"),
     ("show requireth a name", "show must precede a let, fast, type, class, or axiom declaration or a name", "show"),
@@ -118,13 +128,13 @@ rejected =
     ("association requireth a combining function", "composition requireth a function and at least two operands", "yield >{}"),
     ("association requireth values", "composition requireth a function and at least two operands", "yield <{f}"),
     ("association requireth at least two values", "composition requireth a function and at least two operands", "yield >{f, a}"),
-    ("bizen members reject commas", "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show", "bizen:ℤ hath_≍ { let ≍: [x:; y:] ≔ x, let ≭: [x:; y:] ≔ y }"),
+    ("bizen members reject commas", "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show", "bizen:ℤ hath_≍ { let ≍: [x:; y:;] ≔ x, let ≭: [x:; y:;] ≔ y }"),
     ("bizen requireth named members", "expected '{' after bizen type", "bizen:ℤ hath_≍ ≔ same")
   ]
 
 -- the old slot separator nameth the new one.
 slotComma :: Test
-slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'" `isInfixOf`) (const False) (parseProgram "let bad:[x:ℤ, ℤ] ≔ x"))
+slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'" `isInfixOf`) (const False) (parseProgram "let bad:[x:ℤ, ℤ;] ≔ x"))
 
 importCases :: [Test]
 importCases =

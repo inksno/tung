@@ -9,9 +9,9 @@ show class hath_‖: [A: *; B: * out; *] {
 }
 
 bizen: ℤ hath_‖ ℤ {
-  let ‖: [integer:] ≔ (+0 ≤ integer) if integer (integer -)
+  let ‖: [integer:;] ≔ (+0 ≤ integer) if integer (integer -)
 }
 
 bizen: float hath_‖ float {
-  let ‖: [a:] ≔ (0.0 ≤ a) if a (a -)
+  let ‖: [a:;] ≔ (0.0 ≤ a) if a (a -)
 }

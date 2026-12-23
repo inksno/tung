@@ -10,7 +10,7 @@ show class epic: [@: object category; @a, @b: object; f: a ➝ b; *] {
 ## `identity` is epic.
 bizen: [@: object category; @a: object;
   (category~identity @object @_ @a) epic] {
-    let cancel: [g₀, g₁, agree:] ≔ >{transit,
+    let cancel: [g₀, g₁, agree:;] ≔ >{transit,
       (g₀ identity_▽) symmetry,
       agree,
       g₁ identity_▽
@@ -20,7 +20,7 @@ bizen: [@: object category; @a: object;
 ## epimorphisms compose to an epimorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c; @: f epic;
   @: g epic; (f ▽ g) epic] {
-    let cancel: [h₀, h₁, agree:]
+    let cancel: [h₀, h₁, agree:;]
       ≔ h₀ cancel h₁
         ((g ▽ h₀) cancel (g ▽ h₁) >{transit,
           (f ▽_▽ g h₀) symmetry,

@@ -7,7 +7,7 @@ bring finite/two.tung
 bring is.tung
 
 ## a bounded lattice with a chosen complement for every value.
-show class complement: [A: *; @: A lattice_bounded; *] {
+show class complement: [A: *; *] A lattice_bounded {
   let ∁: [A; A]
 
   let ⋏_∁: [a: A; (a ⋏ (a ∁)) = ⟂]

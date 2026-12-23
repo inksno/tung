@@ -1,6 +1,6 @@
 bring class/functor.tung
 bring finite/two.tung
 
-show class hath_sift: [F: [*; *]; @: F functor; *] {
+show class hath_sift: [F: [*; *]; *] F functor {
   let sift: [@A: *; A F; [A; 𝟚]; A F]
 }

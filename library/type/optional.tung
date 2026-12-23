@@ -38,7 +38,7 @@ bizen: [@: A semigroup_·; (A optional) semigroup_·] {
 bizen: [@: A semigroup_·; (A optional) monoid_·] {
   let one ≔ none
 
-  let one_·: [_:] ≔ reflect
+  let one_·: [_:;] ≔ reflect
 
   let ·_one ≔ {
     none   ^ reflect,
@@ -76,7 +76,7 @@ bizen: optional applicative {
     _ some ^ reflect
   }
 
-  let pure_apply_pure: [a, f:] ≔ reflect
+  let pure_apply_pure: [a, f:;] ≔ reflect
 
   let apply_apply ≔ {
     none,   _, _ ^ reflect,
@@ -95,7 +95,7 @@ bizen: optional monad {
     a some ^ a
   }
 
-  let pure_bind: [a, f:] ≔ reflect
+  let pure_bind: [a, f:;] ≔ reflect
 
   let map_pure_flat ≔ {
     none   ^ reflect,

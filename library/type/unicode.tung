@@ -54,27 +54,27 @@ let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
 }
 
 bizen: unicode ≍_to_= {
-  let ≍_=: [a, b, equal:]
+  let ≍_=: [a, b, equal:;]
     ≔ a lemma_= b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal)
 
-  let ≍_reflect: [a:] ≔ (a unicode_to_natural) ≍_reflect
+  let ≍_reflect: [a:;] ≔ (a unicode_to_natural) ≍_reflect
 }
 
 bizen: unicode order_partial {
-  let ≤_reflect: [a:] ≔ (a unicode_to_natural) ≤_reflect
+  let ≤_reflect: [a:;] ≔ (a unicode_to_natural) ≤_reflect
 
-  let ≤_antisymmetry: [a, b:]
+  let ≤_antisymmetry: [a, b:;]
     ≔ (a unicode_to_natural) ≤_antisymmetry (b unicode_to_natural)
 
-  let ≤_transit: [a, b, c:]
+  let ≤_transit: [a, b, c:;]
     ≔ (a unicode_to_natural) ≤_transit (b unicode_to_natural)
       (c unicode_to_natural)
 
-  let ≤_=: [a, b, below, above:]
+  let ≤_=: [a, b, below, above:;]
     ≔ a lemma_= b
       ((a unicode_to_natural) ≤_= (b unicode_to_natural) below above)
 }
 
 bizen: unicode order_total {
-  let ≤_total: [a, b:] ≔ (a unicode_to_natural) ≤_total (b unicode_to_natural)
+  let ≤_total: [a, b:;] ≔ (a unicode_to_natural) ≤_total (b unicode_to_natural)
 }

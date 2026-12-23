@@ -10,7 +10,7 @@ show class monic: [@: object category; @b, @c: object; g: b ➝ c; *] {
 ## `identity` is monic.
 bizen: [@: object category; @a: object;
   (category~identity @object @_ @a) monic] {
-    let cancel: [g, h, agree:] ≔ >{transit,
+    let cancel: [g, h, agree:;] ≔ >{transit,
       (g ▽_identity) symmetry,
       agree,
       h ▽_identity
@@ -20,7 +20,7 @@ bizen: [@: object category; @a: object;
 ## monomorphisms compose to a monomorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c;
   @: f monic; @: g monic; (f ▽ g) monic] {
-    let cancel: [h, k, agree:]
+    let cancel: [h, k, agree:;]
       ≔ h cancel k
         ((h ▽ f) cancel (k ▽ f) >{transit,
           h ▽_▽ f g,

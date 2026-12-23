@@ -21,33 +21,33 @@ show let out: [@A, @B: *; joined: [a, b: B; a ≡ b]; f: [A; B]; t: A truncate; 
 show let squash_=: [@A: *; @a, @b: A truncate; a = b] ≔ (a squash b) ≡_to_=
 
 bizen: truncate functor {
-  let map: [t, f:] ≔ squash out {a ^ (a f) inside} t
+  let map: [t, f:;] ≔ squash out {a ^ (a f) inside} t
 
-  let identity_map: [_:] ≔ squash_=
+  let identity_map: [_:;] ≔ squash_=
 
-  let map_map: [_, _, _:] ≔ squash_=
+  let map_map: [_, _, _:;] ≔ squash_=
 }
 
 bizen: truncate applicative {
   let pure ≔ inside
 
-  let apply: [t, fs:] ≔ squash out (t map) fs
+  let apply: [t, fs:;] ≔ squash out (t map) fs
 
-  let apply_identity_pure: [_:] ≔ squash_=
+  let apply_identity_pure: [_:;] ≔ squash_=
 
-  let pure_apply_pure: [_, _:] ≔ squash_=
+  let pure_apply_pure: [_, _:;] ≔ squash_=
 
-  let apply_apply: [_, _, _:] ≔ squash_=
+  let apply_apply: [_, _, _:;] ≔ squash_=
 
-  let pure_apply: [_, _:] ≔ squash_=
+  let pure_apply: [_, _:;] ≔ squash_=
 }
 
 bizen: truncate monad {
-  let flat: [t:] ≔ squash out {a ^ a} t
+  let flat: [t:;] ≔ squash out {a ^ a} t
 
-  let pure_bind: [_, _:] ≔ squash_=
+  let pure_bind: [_, _:;] ≔ squash_=
 
-  let map_pure_flat: [_:] ≔ squash_=
+  let map_pure_flat: [_:;] ≔ squash_=
 
-  let bind_bind: [_, _, _:] ≔ squash_=
+  let bind_bind: [_, _, _:;] ≔ squash_=
 }

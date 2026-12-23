@@ -94,7 +94,7 @@ test("requirements resolve imported types and declared parameters", async (conte
   } = await fixture(context, {
     "dep.tung": "show type box: * { boxed: box }",
     "main.tung":
-      "bring dep.tung class child:[@:box hath_≍; a:*; @:a hath_≍; *] {let f:[a; a]}",
+      "bring dep.tung class child:[a:*; *] box hath_≍, a hath_≍ {let f:[a; a]}",
   });
   const model = getModel();
   const box = model.tokens.find((token) => token.text === "box");

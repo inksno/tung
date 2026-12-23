@@ -682,9 +682,9 @@ let lemma_bounded_below_below
   ≔ match p { _ ⸴ r ^ (e ∸ r) lemma_<_turned e (e ∸_≤ r) }
 
 bizen: ℤ euclidean {
-  let %_zero: [dividend:] ≔ reflect
+  let %_zero: [dividend:;] ≔ reflect
 
-  let %_·_+: [dividend, divisor:] ≔ match dividend, divisor {
+  let %_·_+: [dividend, divisor:;] ≔ match dividend, divisor {
     m,             0 nonnegative        ^ m zero_+,
     m nonnegative, (n next) nonnegative ^
       m lemma_rebuilt_above_above n (m % (n next)) reflect,
@@ -696,7 +696,7 @@ bizen: ℤ euclidean {
       m lemma_rebuilt_below_below n (m % (n next)) reflect
   }
 
-  let %_nonnegative: [dividend, divisor, nonzero:]
+  let %_nonnegative: [dividend, divisor, nonzero:;]
     ≔ match dividend, divisor, nonzero {
       _,             0 nonnegative,        k ^ match reflect k {},
       m nonnegative, (n next) nonnegative, _ ^
@@ -709,7 +709,7 @@ bizen: ℤ euclidean {
         (n below_below) lemma_nonnegative {_, _ ^ reflect} (m % (n next))
     }
 
-  let %_bounded: [dividend, divisor, nonzero:]
+  let %_bounded: [dividend, divisor, nonzero:;]
     ≔ match dividend, divisor, nonzero {
       _,             0 nonnegative,        k ^ match reflect k {},
       m nonnegative, (n next) nonnegative, _ ^
@@ -749,7 +749,7 @@ bizen: ℤ monoid_+ {
 
   let zero_+ ≔ lemma_zero_+
 
-  let +_zero: [a:] ≔ match a {
+  let +_zero: [a:;] ≔ match a {
     _ nonnegative   ^ reflect,
     _ next_negative ^ reflect
   }
@@ -760,7 +760,7 @@ bizen: ℤ monoid_· {
 
   let one_· ≔ lemma_one_·
 
-  let ·_one: [a:] ≔ match a {
+  let ·_one: [a:;] ≔ match a {
     m nonnegative   ^ nonnegative leibnitz (m ·_one),
     m next_negative ^ negate_ℕ leibnitz ((m next) ·_one)
   }
@@ -773,9 +773,9 @@ bizen: ℤ semiring {
 
   let +_· ≔ lemma_+_·
 
-  let zero_·: [a:] ≔ a lemma_zero_·
+  let zero_·: [a:;] ≔ a lemma_zero_·
 
-  let ·_zero: [a:] ≔ a lemma_·_zero
+  let ·_zero: [a:;] ≔ a lemma_·_zero
 }
 
 bizen: ℤ hath_- {
@@ -785,7 +785,7 @@ bizen: ℤ hath_- {
 bizen: ℤ ring {
   let +_- ≔ lemma_+_negate
 
-  let -_+: [a:] ≔ ((a negate) +_commute a) transit (a lemma_+_negate)
+  let -_+: [a:;] ≔ ((a negate) +_commute a) transit (a lemma_+_negate)
 }
 
 ## boolean equality of integers agreeth with `=`, by sign cases.

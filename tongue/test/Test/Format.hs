@@ -205,6 +205,21 @@ cases =
 
       """
     ),
+    ( "a class's parents break before the first or between two, and never inside one",
+      "show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total, R module M { let inner: [M; M; R] }\nshow class hath_inner_of_a_whole_space: [scalar, vector: *; *] scalar module vector { let inner: [vector; scalar] }\n",
+      """
+      show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total,
+        R module M {
+          let inner: [M; M; R]
+        }
+
+      show class hath_inner_of_a_whole_space: [scalar, vector: *; *]
+        scalar module vector {
+          let inner: [vector; scalar]
+        }
+
+      """
+    ),
     ( "a class body breaketh with a blank line between members and a short lambda stayeth whole",
       "class hath_flip: [A: *; *] { let flip: [A; A] let flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
       """

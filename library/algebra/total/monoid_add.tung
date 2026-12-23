@@ -5,12 +5,11 @@ bring finite/two.tung
 bring is.tung
 
 ## additive monoid.
-show class monoid_+: [carrier: *; @: carrier semigroup_+; @: carrier hath_zero;
-  *] {
-    let zero_+: [a: carrier; (zero + a) = a]
+show class monoid_+: [carrier: *; *] carrier semigroup_+, carrier hath_zero {
+  let zero_+: [a: carrier; (zero + a) = a]
 
-    let +_zero: [a: carrier; (a + zero) = a]
-  }
+  let +_zero: [a: carrier; (a + zero) = a]
+}
 
 bizen: 𝟚 monoid_+ {
   let zero_+ ≔ {

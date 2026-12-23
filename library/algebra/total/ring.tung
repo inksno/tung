@@ -12,24 +12,24 @@ bring is.tung
 ## a semiring with negation. `ring` reacheth `+` only through `semiring`;
 ## the bizen below maketh every ring a `group_+` through that same addition,
 ## so laws about a ring and its additive group share one dictionary.
-show class ring: [carrier: *; @: carrier semiring; @: carrier hath_-; *] {
+show class ring: [carrier: *; *] carrier semiring, carrier hath_- {
   let +_-: [a: carrier; (a + (a -)) = zero]
 
   let -_+: [a: carrier; ((a -) + a) = zero]
 }
 
 bizen: [@: carrier ring; carrier group_+] {
-  let +_-: [a:] ≔ a +_-
+  let +_-: [a:;] ≔ a +_-
 
-  let -_+: [a:] ≔ a -_+
+  let -_+: [a:;] ≔ a -_+
 }
 
 bizen: [@: B ring; @carrier: *; [carrier; B] ring] {
-  let -: [f, a:] ≔ (a f) -
+  let -: [f, a:;] ≔ (a f) -
 
-  let +_-: [f:] ≔ {a ^ (a f) +_-} extend
+  let +_-: [f:;] ≔ {a ^ (a f) +_-} extend
 
-  let -_+: [f:] ≔ {a ^ (a f) -_+} extend
+  let -_+: [f:;] ≔ {a ^ (a f) -_+} extend
 }
 
 bizen: 𝟚 ring {

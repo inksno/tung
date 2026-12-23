@@ -29,10 +29,15 @@ import Tung.Token (SourceFailure (..))
 
 type Elaboration = E.Elaboration
 
--- search for a complete goal may use registered instances. an unknown goal
--- first useth only local requirements and the parent dictionaries they project.
-data SearchMode = LocalRequirements | AllInstances
-  deriving stock (Eq)
+-- which candidates a search trieth: with `localOnly`, only local requirements
+-- and the parent dictionaries they project. `followParents` letteth a
+-- requirement with unknown inputs be a parent of a local one, as `R module M`
+-- is of `R normed M` when `R ring` is sought.
+data SearchMode = SearchMode {localOnly, followParents :: Bool}
+
+allInstances, localRequirements :: SearchMode
+allInstances = SearchMode False False
+localRequirements = SearchMode True False
 
 -- equivalent patterns are rejected before a dictionary is registered.
 sameInstance :: K.Environment -> SymbolId -> SymbolId -> Bool
@@ -95,7 +100,7 @@ classFamily names ty =
 solveInstances :: K.Environment -> Names -> Elaboration ()
 solveInstances environment names = E.repeatProgress do
   (ready, waiting) <- takeReadyGoals names
-  mapM_ (searchGoal environment names AllInstances) ready
+  mapM_ (searchGoal environment names allInstances) ready
   still <- solveLocally environment names waiting
   progressed <- if null ready && length still == length waiting then E.approximate else pure True
   if progressed then True <$ mapM_ E.addInstanceGoal still else solveFallback environment names still
@@ -103,7 +108,7 @@ solveInstances environment names = E.repeatProgress do
 -- the goals that no local requirement fixeth.
 solveLocally :: K.Environment -> Names -> [E.InstanceGoal] -> Elaboration [E.InstanceGoal]
 solveLocally environment names = filterM \goal ->
-  E.speculate (searchGoal environment names LocalRequirements goal) >>= maybe (pure True) (\(_, commit) -> False <$ commit)
+  E.speculate (searchGoal environment names localRequirements goal) >>= maybe (pure True) (\(_, commit) -> False <$ commit)
 
 -- a goal still stuck on an unknown input trieth its class's fallback bizens;
 -- the first that fitteth fixeth the input, and the goals after it wait for
@@ -128,7 +133,7 @@ solveDeterminedInstances :: K.Environment -> Names -> Elaboration ()
 solveDeterminedInstances environment names = E.repeatProgress do
   (ready, waiting) <- takeReadyGoals names
   mapM_ E.addInstanceGoal waiting
-  mapM_ (searchGoal environment names AllInstances) ready
+  mapM_ (searchGoal environment names allInstances) ready
   pure (not (null ready))
 
 -- a declaration's annotation is closed, as lean's declaration header is, so
@@ -182,7 +187,7 @@ searchFallback environment names E.InstanceGoal {..} = do
   family <- classFamily names goalType >>= maybe (E.failure "instance goal is not a class") pure
   let fallbacks = maybe [] classFallbacks (Map.lookup family (nameClasses names))
   when (null fallbacks) (E.failure "no fallback bizen")
-  searchInstanceAmong (Just fallbacks) environment names AllInstances [] goalContext goalType >>= fill goalContext goalHole
+  searchInstanceAmong (Just fallbacks) environment names allInstances [] goalContext goalType >>= fill goalContext goalHole
 
 partitionM :: (Monad m) => (a -> m Bool) -> [a] -> m ([a], [a])
 partitionM predicate = foldr (\goal rest -> do (yes, no) <- rest; keep <- predicate goal; pure (if keep then (goal : yes, no) else (yes, goal : no))) (pure ([], []))
@@ -227,7 +232,7 @@ localInstance unique names context goal =
 -- a local search useth only local requirements and the parents they project, as
 -- for a goal whose type is still unknown.
 resolveInstance :: K.Environment -> Names -> K.Context -> N.Value -> Elaboration Term
-resolveInstance environment names = searchInstance environment names AllInstances []
+resolveInstance environment names = searchInstance environment names allInstances []
 
 searchInstance :: K.Environment -> Names -> SearchMode -> [Term] -> K.Context -> N.Value -> Elaboration Term
 searchInstance = searchInstanceAmong Nothing
@@ -247,7 +252,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
   family <- classFamily names goal >>= maybe (E.failure "instance goal is not a class") pure
   -- a goal with an unknown input taketh a local only when one alone fitteth:
   -- the first of two categories would fix the input at random.
-  localInstance (mode == LocalRequirements) names context goal >>= \case
+  localInstance (localOnly mode) names context goal >>= \case
     Just term -> pure term
     Nothing -> do
       let classInfo = Map.lookup family (nameClasses names)
@@ -256,7 +261,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
       -- candidates are tried by priority, the latest first among equals, as
       -- lean doth; the first that succeedeth is chosen, with its requirements.
       (direct, failures) <-
-        if mode == LocalRequirements
+        if localOnly mode
           then pure ([], [])
           else firstSuccess path (filter (\symbol -> fits wanted symbol && maybe True (symbol `elem`) restriction) (maybe [] ordered classInfo))
       -- instances are unique per type, so every parent projection reacheth the
@@ -267,15 +272,24 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
             localFamilies <- catMaybes <$> traverse (classFamily names) (K.contextTypes context)
             let viables = filter (viable localFamilies [family] wanted . Just) (maybe [] classInherited classInfo)
             met <- firstMatching False path viables
-            -- only the outermost goal may defer, so a nested search tried
-            -- again would repeat itself at every depth.
-            if null met && null ancestors then firstMatching True path viables else pure met
+            -- only the outermost goal may follow parents, and then defer, as
+            -- a nested search tried again would repeat itself at every depth.
+            -- a plain search cometh first, so that a written requirement is
+            -- preferred to a parent's copy of it.
+            if not (null met && null ancestors)
+              then pure met
+              else do
+                followed <-
+                  if localOnly mode || followParents mode
+                    then pure Nothing
+                    else E.speculate (searchInstance environment names mode {followParents = True} [] context goal)
+                if isNothing followed && not (followParents mode) then firstMatching True path viables else pure (maybeToList followed)
           else pure []
       case direct ++ inherited of
         (term, commit) : _ -> commit >> pure term
         [] -> do
-          localRequirements <- filterM (fmap isJust . classFamily names) (K.contextTypes context)
-          available <- traverse (E.quote (K.contextDepth context)) localRequirements
+          requirements <- filterM (fmap isJust . classFamily names) (K.contextTypes context)
+          available <- traverse (E.quote (K.contextDepth context)) requirements
           let rendered = renderTermWith (displayName names) []
               detail = ["available requirement '" ++ rendered requirement ++ "'" | requirement <- available] ++ take 1 failures
           E.failure ("no bizen of class '" ++ displayName names family ++ "' matcheth goal '" ++ rendered current ++ "'" ++ concatMap ("; " ++) detail)
@@ -325,7 +339,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
           | otherwise -> case Map.lookup child (nameClasses names) of
               Nothing -> False
               Just ClassInfo {classInstances, classInherited} ->
-                (mode == AllInstances && any (fits wanted) classInstances) || any (viable localFamilies (child : visited) wanted . Just) classInherited
+                (not (localOnly mode) && any (fits wanted) classInstances) || any (viable localFamilies (child : visited) wanted . Just) classInherited
     childClass symbol = do
       Definition {definitionType} <- Map.lookup symbol (globals environment)
       (dictionary, result) <- lastBinder definitionType
@@ -363,10 +377,11 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
           -- instead. a goal with unknown inputs taketh only a lone fit, lest
           -- the first local fix those inputs.
           False ->
-            localInstance (defer || mode == LocalRequirements) names context domain >>= \case
+            localInstance (defer || localOnly mode) names context domain >>= \case
               Just sub -> fill context holeValue sub
               Nothing
                 | defer && null ancestors -> E.addInstanceGoal (E.InstanceGoal holeValue context domain)
+                | followParents mode -> searchInstance environment names mode {localOnly = True} path context domain >>= fill context holeValue
                 | otherwise -> E.failure "a nested requirement's inputs are unknown"
       pure term
     instantiate term ty pending =

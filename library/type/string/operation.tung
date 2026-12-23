@@ -18,7 +18,7 @@ bring type/string/building.tung
 
 ## count unicode code points, not bytes or utf-16 units.
 bizen: string hath_cardinality {
-  let cardinality: [t:] ≔ t to @(unicode list) $ cardinality
+  let cardinality: [t:;] ≔ t to @(unicode list) $ cardinality
 }
 
 show let take_string: [t: string; count: ℕ; string]

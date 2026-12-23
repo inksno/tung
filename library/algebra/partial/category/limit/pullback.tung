@@ -14,7 +14,7 @@ show type shape: * {
 }
 
 bizen: shape semigroupoid {
-  let ➝: [a, b:] ≔ match a, b {
+  let ➝: [a, b:;] ≔ match a, b {
     o₀, o₀ ^ 𝟙,
     o₁, o₁ ^ 𝟙,
     o₂, o₂ ^ 𝟙,
@@ -23,7 +23,7 @@ bizen: shape semigroupoid {
     _,  _  ^ 𝟘
   }
 
-  let ▽: [@a, @b, @c:; f, g:] ≔ match a, b, c {
+  let ▽: [@a, @b, @c:; f, g:;] ≔ match a, b, c {
     o₀, o₀, _  ^ g,
     o₁, o₁, _  ^ g,
     o₂, o₂, _  ^ g,
@@ -33,7 +33,7 @@ bizen: shape semigroupoid {
     _,  _,  _  ^ match f {}
   }
 
-  let ▽_▽: [@a, @b, @c, @d:; f, g, h:] ≔ match a, b, c, d {
+  let ▽_▽: [@a, @b, @c, @d:; f, g, h:;] ≔ match a, b, c, d {
     o₀, o₀, o₀, _  ^ reflect,
     o₁, o₁, o₁, _  ^ reflect,
     o₂, o₂, o₂, _  ^ reflect,
@@ -55,19 +55,19 @@ bizen: shape semigroupoid {
 }
 
 bizen: shape category {
-  let identity: [@a:] ≔ match a {
+  let identity: [@a:;] ≔ match a {
     o₀ ^ only,
     o₁ ^ only,
     o₂ ^ only
   }
 
-  let identity_▽: [@a, @b:; f:] ≔ match a {
+  let identity_▽: [@a, @b:; f:;] ≔ match a {
     o₀ ^ reflect,
     o₁ ^ reflect,
     o₂ ^ reflect
   }
 
-  let ▽_identity: [@a, @b:; f:] ≔ match a, b {
+  let ▽_identity: [@a, @b:; f:;] ≔ match a, b {
     o₀, o₀ ^ match f { only ^ reflect },
     o₁, o₁ ^ match f { only ^ reflect },
     o₂, o₂ ^ match f { only ^ reflect },

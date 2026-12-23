@@ -10,7 +10,7 @@ bring type/string/building.tung
 show type file_path: * { make: [string; file_path] }
 
 bizen: file_path hath_to string {
-  let convert: [t make:] ≔ t
+  let convert: [t make:;] ≔ t
 }
 
 show let join: [t₀ make, t₁ make: file_path; file_path] ≔ t₀ · '/' $ · t₁ $ make

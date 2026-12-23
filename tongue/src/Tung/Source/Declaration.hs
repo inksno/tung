@@ -124,7 +124,7 @@ bindRequirements SourceProgram {globalNames} group = bind
               { inductiveSignature = signature,
                 inductiveConstructors = [constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
               }
-      declaration@ClassDeclaration {classDeclarationParameters} -> declaration {classDeclarationParameters = bindClassRequirements globalNames declared classDeclarationParameters}
+      declaration@ClassDeclaration {classDeclarationParameters} -> declaration {classDeclarationParameters = bindParameterRequirements globalNames declared classDeclarationParameters}
       declaration@InstanceDeclaration {instanceType} -> declaration {instanceType = header declared instanceType}
       declaration@AssumptionDeclaration {assumptionAnnotation} -> declaration {assumptionAnnotation = header declared assumptionAnnotation}
       declaration@HostDeclaration {hostAnnotation} -> declaration {hostAnnotation = header declared hostAnnotation}
@@ -150,7 +150,7 @@ withLevels declarations program check = do
     header = \case
       Declaration {declarationAnnotation, declarationBody} -> [fromMaybe declarationBody declarationAnnotation]
       InductiveDeclaration {inductiveSignature} -> [inductiveSignature]
-      ClassDeclaration {classDeclarationParameters, classDeclarationMembers} -> map parameterType classDeclarationParameters ++ [ty | ClassMember _ ty <- classDeclarationMembers]
+      ClassDeclaration {classDeclarationParameters, classDeclarationParents, classDeclarationMembers} -> map parameterType classDeclarationParameters ++ classDeclarationParents ++ [ty | ClassMember _ ty <- classDeclarationMembers]
       InstanceDeclaration {instanceType} -> [instanceType]
       AssumptionDeclaration {assumptionAnnotation} -> [assumptionAnnotation]
       HostDeclaration {hostAnnotation} -> [hostAnnotation]
@@ -226,8 +226,7 @@ lowerSurplus kept inferred@K.Inferred {..}
 
 -- a top-level annotation is a type, checked with the references it useth.
 -- a class's parents are fields of its dictionary, not parameters, yet one
--- may be all that fixeth a parameter's type, as `@: object monoidal ⊗ i`
--- fixeth the types of `⊗` and `i`. each is inferred under the signature's
+-- may be all that fixeth the type of a parameter written `A:`. each is inferred under the signature's
 -- parameters and the parents before it, as the constructor's fields are, and
 -- dropped; only the equations it solveth remain.
 elaborateWithParents :: SourceProgram -> [Expression] -> Expression -> Checking (K.Inferred, Set.Set SymbolId)
@@ -432,17 +431,16 @@ bindUniform scope parameters signature = first fst <$> mapAccumM bind (scope, si
           pure ((inner, result), domainTerm)
         _ -> E.failure "uniform inductive parameters requireth a product signature"
 
--- `class name:[parameters; @:parent; *] { members }` becometh a
+-- `class name: [parameters; *] parent { members }` becometh a
 -- one-constructor family, one accessor per member, and one instance per parent.
 insertClass :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ classDeclarationName ++ "': ") do
-  header <- classifyRequirements program classDeclarationParameters
   -- `B: * out` marketh a parameter that instance search findeth.
-  let (parameters, outputs) = unzip [(parameter {parameterType = inner}, output) | parameter@Parameter {parameterName = Just _, parameterType} <- header, let (inner, output) = outputType parameterType]
-      parents = [parameterType | Parameter {parameterName = Nothing, parameterType} <- header]
-  -- a named implicit parameter, as `@category₀: ➝₀ category`, is found where
-  -- the class is applied, so every dictionary over the same arguments shareth
-  -- it; an anonymous one is a parent, a field of each dictionary.
+  let parents = classDeclarationParents
+      (parameters, outputs) = unzip [(parameter {parameterName = Just (fromMaybe ("#requirement_" ++ show index) parameterName), parameterType = inner}, output) | (index, parameter@Parameter {parameterName, parameterType}) <- zip [0 :: Int ..] classDeclarationParameters, let (inner, output) = outputType parameterType]
+  -- a requirement, as `@: object category`, is a parameter found where the
+  -- class is applied, so every dictionary over the same arguments shareth it;
+  -- a parent is a field of each dictionary.
   unless (and [parameterPlicity parameter == Explicit | (parameter, True) <- zip parameters outputs]) (failure "an output parameter is written name:type out, without '@'")
   -- an implicit parameter that applieth no class, as `@object: *` before
   -- `➝: [object; object; *]`, is inferred where the class is applied, so a later
@@ -456,7 +454,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
         | otherwise = Nothing
       mentioned = freeNames (const False) Set.empty
   when (isNothing (foldM inferred Set.empty (reverse parameters))) (failure "an implicit class parameter is a requirement, written @name:class, or a type that a later explicit parameter's type nameth")
-  unless (and [plicity == Implicit | Parameter plicity Nothing _ <- header]) (failure "a parent requirement is written @:parent")
+  unless (and [plicity == Implicit | Parameter plicity Nothing _ <- classDeclarationParameters]) (failure "a class parameter is written name:type, a requirement @:class, and a parent after the signature")
   fromSource (repeated (localNames program) (classDeclarationName : [name | ClassMember name _ <- classDeclarationMembers]))
   -- member types may name earlier fields, including laws.
   let members = [(name, ty) | ClassMember name ty <- classDeclarationMembers]
@@ -503,7 +501,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
       (zip [1 :: Int ..] (zip parents accessors))
   foldM define withParents (zip (map fst members) (drop (length parents) accessors))
   where
-    classOf parent current = maybe (failure "a parent requirement must apply a class") pure (classSymbol parent current)
+    classOf parent current = maybe (failure "a parent must apply a class") pure (classSymbol parent current)
     isClass current = isJust . (`classSymbol` current)
     classSymbol ty current = case ty of
       Application (Name name) _ -> named name
@@ -522,34 +520,6 @@ outputType :: Expression -> (Expression, Bool)
 outputType = \case
   Application (Name "out") [Argument Explicit inner] -> (inner, True)
   ty -> (ty, False)
-
--- an anonymous requirement is a parent, a field of each dictionary, unless a
--- later parameter's type useth it, as `f: a ➝ b` useth the category of
--- `[@: object category; @a, @b: object; f: a ➝ b; *]`. a field cannot type a
--- parameter, so such a requirement is a parameter that search findeth, as a
--- named one is, and the inputs it bound are implicit: the class is `f monic`.
--- the header is elaborated once with every requirement a parameter, and a
--- requirement is kept as one when a later parameter's domain nameth it.
-classifyRequirements :: SourceProgram -> [Parameter] -> Checking [Parameter]
-classifyRequirements program header
-  | all (isJust . parameterName) header = pure header
-  | otherwise = do
-      let requirementName = ("#requirement_" ++) . show
-          named = [parameter {parameterName = Just (fromMaybe (requirementName index) parameterName), parameterType = fst (outputType parameterType)} | (index, parameter@Parameter {parameterName, parameterType}) <- zip [0 :: Int ..] header]
-      (inferred, _) <- elaborateSignature program (Product named Universe)
-      let domains = map snd (fst (termTelescope (K.inferredTerm inferred)))
-          slots = zip3 [0 :: Int ..] header domains
-          -- from the last slot back: a later parameter's domain nameth slot
-          -- `index` as `Local (later - 1 - index)`.
-          kept = foldr (\(index, Parameter {parameterName}, _) later -> if isJust parameterName || any (uses index) later then index : later else later) [] slots
-          uses index later = (later - 1 - index) `elem` freeIndices (domains !! later)
-          needed = [index | (index, Parameter {parameterName = Nothing}, _) <- slots, index `elem` kept]
-          inputs = Set.fromList [name | index <- needed, Application _ arguments <- [parameterType (header !! index)], Argument Explicit (Name name) <- arguments]
-          rewrite index parameter@Parameter {parameterName, parameterPlicity, parameterType}
-            | isNothing parameterName, index `elem` needed = parameter {parameterName = Just (requirementName index)}
-            | Just name <- parameterName, parameterType == Inferred, parameterPlicity == Explicit, Set.member name inputs = parameter {parameterPlicity = Implicit}
-            | otherwise = parameter
-      pure (zipWith rewrite [0 ..] header)
 
 -- one accessor per field: replace earlier fields by projections from the
 -- same value. data values are explicit inputs; class dictionaries are implicit.

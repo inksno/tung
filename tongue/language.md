@@ -239,8 +239,11 @@ against one. the header is one name; inputs belong in the annotation:
   `pattern: type` destructureth it ([patterns](#patterns)); `_: type`
   discardeth it. `_` is never a type.
 - bare input types bind no names; the body supplieth their function.
-- named and implicit slots precede bare slots. after a named last slot the
-  result may be omitted for inference.
+- named and implicit slots precede bare slots. a bracket always endeth in its
+  result: `[a: A]` is rejected. a let's annotation may instead end in `;`, which
+  leaveth the result to inference from the body, as in
+  `let next_two: [a: ℕ;] ≔ a + 2`. no inner bracket may do so, nor may a class
+  member's type.
 - the tidier writeth `a: A`: no space before `:`, one after, and likewise
   for `,` and `;`. it joineth adjacent slots that write one type and name
   inputs alike, all marked `@` or none, or are all patterns, so
@@ -509,13 +512,17 @@ syntax.
 ## classes, bizens, and laws
 
 `class` declareth a type class and `bizen` an instance. headers end in `*`,
-with named parameters, named requirements, and optional `@: parent`
-requirements:
+with named parameters and shared requirements, and a class may name its
+parents after that `*`:
 
 ```tung
 class hath_≍: [A: *; *] {
   let ≍: [A; A; 𝟚]
   let ≍_reflect: [a: A; (a ≍ a) = yea]
+}
+
+class hath_≤: [A: *; *] A hath_≍ {
+  let ≤: [A; A; 𝟚]
 }
 
 bizen: 𝟚 hath_≍ {
@@ -531,23 +538,27 @@ bizen: 𝟚 hath_≍ {
   constructors take it as `@: object: *`.
 - a named requirement, as `@category₀: object₀ category`, is a parameter that
   search findeth wherever the class is applied, so every dictionary over the
-  same arguments shareth it. the name `_` bindeth nothing, so
+  same arguments shareth it. `@: object category` is one that no call writeth,
+  and a later parameter's type may use it, as `g: b ➝ c` doth its `➝`. the
+  name `_` bindeth nothing, so
   `class bifunctor: [A, B, C: *; @_: A category; @_: B category;
 @_: C category; F: [A; B; C]; *]` shareth its categories with every user of
-  them, as a monoidal category's `▽` and its bifunctor's `bimap` must. an
-  anonymous `@: parent` is a parent: each
-  dictionary carrieth its own, so laws of two dictionaries over one parent
-  class cannot be joined. an anonymous requirement that a later parameter's
-  type useth, as `@: object category` before `g: b ➝ c`, is a named one,
-  since a parameter cannot depend on a parent. an output parameter is
-  written without `@`.
+  them, as a monoidal category's `▽` and its bifunctor's `bimap` must.
+- a class is `class name: [parameters; *] parent, parent { members }`,
+  or `class name: [parameters; *] { members }` without parents. the signature
+  is one term, so all between it and `{` is parents. each part useth only what cometh before it: a
+  parent may use every parameter and the parents before it, but bindeth no
+  name, and a parameter's type may use no parent, which needeth a requirement
+  instead. a parent that holdeth a `{` is put in parentheses. each dictionary
+  carrieth its own dictionary of every parent, so laws of two dictionaries
+  over one parent class cannot be joined, and parents that overlap are not
+  merged.
+- an output parameter is written without `@`.
 - `@: A hath_≍` requireth a dictionary that search findeth, and `@_: A hath_≍`
   or `@d: A hath_≍` one that a call may also pass as an `@` argument.
   in a class header, requirements may interleave with implicit parameters
   but name only preceding ones, and a requirement bindeth what it nameth
-  first as a class parameter: a parent's written arguments stay written, so
-  `class closed: [@: object monoidal ⊗ unit; ⇨: [object; object; object]; *]`
-  is applied as `* closed ∧ 𝟙 →`, and a named requirement's are implicit, so
+  first as an implicit class parameter, so
   `class monic: [@: object category; @b, @c: object; g: b ➝ c; *]` is
   applied as `g monic`. elsewhere a requirement bindeth what it nameth
   first as an implicit input, as

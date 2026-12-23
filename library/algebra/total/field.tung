@@ -3,6 +3,6 @@ bring algebra/total/ring_division.tung
 bring is.tung
 
 ## a division ring whose multiplication commuteth.
-show class field: [carrier: *; @: carrier ring_division; *] {
+show class field: [carrier: *; *] carrier ring_division {
   let ·_commute: [a, b: carrier; (a · b) = (b · a)]
 }

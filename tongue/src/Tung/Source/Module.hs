@@ -229,7 +229,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
     -- a module's own let of a member's name shadoweth the member.
     shadowed = Set.fromList [declarationName | Declaration {declarationName} <- map unshown declarations]
     definers = Map.fromList [(name, index) | (index, declaration) <- indexed, name <- defines declaration]
-    members = Map.union (Map.fromList [(member, classDeclarationName) | ClassDeclaration classDeclarationName _ classDeclarationMembers <- map unshown declarations, ClassMember member _ <- classDeclarationMembers]) importedMembers
+    members = Map.union (Map.fromList [(member, classDeclarationName) | ClassDeclaration {classDeclarationName, classDeclarationMembers} <- map unshown declarations, ClassMember member _ <- classDeclarationMembers]) importedMembers
     instancesOf = Map.fromListWith (++) [(className, [index]) | (index, declaration@InstanceDeclaration {}) <- indexed, Just className <- [instanceClass declaration]]
     -- class laws and member types use the class's own dictionary, and data
     -- declarations use no dictionary, so only lets and bizens wait for bizens.
@@ -275,7 +275,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
           | current `Set.member` seen = go' seen rest
           | otherwise = go' (Set.insert current seen) (Map.findWithDefault [] current nameDependencies ++ rest)
     -- a bizen's dictionary needeth bizens of every ancestor class.
-    parentsOf = Map.union (Map.fromList [(classDeclarationName, [name | Parameter {parameterName = Nothing, parameterType} <- classDeclarationParameters, Just name <- [lastQualifiedSegment <$> headName parameterType]]) | ClassDeclaration classDeclarationName classDeclarationParameters _ <- map unshown declarations]) importedParents
+    parentsOf = Map.union (Map.fromList [(classDeclarationName, [name | needed <- classDeclarationParents ++ [parameterType | Parameter {parameterName = Nothing, parameterType} <- classDeclarationParameters], Just name <- [lastQualifiedSegment <$> headName needed]]) | ClassDeclaration {..} <- map unshown declarations]) importedParents
     ancestors className = go' Set.empty (Map.findWithDefault [] className parentsOf)
       where
         go' _ [] = []
@@ -292,7 +292,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       HostDeclaration {hostAnnotation, hostModel} -> hostAnnotation : maybe [] pure hostModel
       AssumptionDeclaration {assumptionAnnotation} -> [assumptionAnnotation]
       InductiveDeclaration {..} -> inductiveSignature : map constructorAnnotation inductiveConstructors
-      ClassDeclaration {..} -> map parameterType classDeclarationParameters ++ [ty | ClassMember _ ty <- classDeclarationMembers]
+      ClassDeclaration {..} -> map parameterType classDeclarationParameters ++ classDeclarationParents ++ [ty | ClassMember _ ty <- classDeclarationMembers]
       InstanceDeclaration {..} -> instanceType : concat [maybe [] pure declarationAnnotation ++ [declarationBody] | Declaration {..} <- instanceMembers]
       _ -> []
     instanceClass InstanceDeclaration {instanceType} = lastQualifiedSegment <$> written instanceType

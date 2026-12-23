@@ -55,13 +55,15 @@ let ten: ℤ ≔ <{+, +1, +2, +3, +4}
 # 3. functions
 # `[ℤ; ℤ]` is the type of functions from ℤ to ℤ: `;` separateth the inputs,
 # and the last part is the result. a named input, `a: ℤ`, is usable in the
-# body, and `a:` leaveth its type to inference. a bare input is taken by a
-# lambda, `{a ^ body}`.
+# body, and `a:` leaveth its type to inference, as a last `;` doth the result.
+# a bare input is taken by a lambda, `{a ^ body}`.
 let double: [a: ℤ; ℤ] ≔ a + a
 
 let triple: [ℤ; ℤ] ≔ {a ^ (a + a) + a}
 
 let quadruple: [a:; ℤ] ≔ a double $ double
+
+let next_two: [a: ℤ;] ≔ a + +2
 
 # a function taketh one input at a time, so fewer inputs make a function.
 # `_` maketh one too: `_ · _` is `{a, b ^ a · b}`.

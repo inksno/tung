@@ -4,7 +4,7 @@ bring combinator.tung
 bring finite/one.tung
 bring is.tung
 
-show class monad: [F: [*; *]; @: F applicative; *] {
+show class monad: [F: [*; *]; *] F applicative {
   let flat: [@A: *; (A F) F; A F]
 
   let pure_bind: [@A, @B: *; a: A; f: [A; B F]; ((a pure) map f $ flat) = (a f)]
@@ -18,16 +18,16 @@ show class monad: [F: [*; *]; @: F applicative; *] {
 
 ## the reader flatteneth by reading the same input twice.
 bizen: [@R: *; (R →) monad] {
-  let flat: [a, r:] ≔ r (r a)
+  let flat: [a, r:;] ≔ r (r a)
 
-  let pure_bind: [_, _:] ≔ reflect
+  let pure_bind: [_, _:;] ≔ reflect
 
-  let map_pure_flat: [_:] ≔ reflect
+  let map_pure_flat: [_:;] ≔ reflect
 
-  let bind_bind: [_, _, _:] ≔ reflect
+  let bind_bind: [_, _, _:;] ≔ reflect
 }
 
-show let bind: [@: F functor; @: F monad; @A, @B: *; a: A F; f: [A; B F]; B F]
+show let bind: [@: F monad; @A, @B: *; a: A F; f: [A; B F]; B F]
   ≔ a map f $ flat
 
 show let then: [@: F monad; @A, @B: *; a: A F; b: B F; B F]

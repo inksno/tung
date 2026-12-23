@@ -17,13 +17,13 @@ show class semilattice_upper: [A: *; *] {
 }
 
 bizen: [@: B semilattice_upper; @A: *; (A → B) semilattice_upper] {
-  let ⋎: [f, g, a:] ≔ (a f) ⋎ (a g)
+  let ⋎: [f, g, a:;] ≔ (a f) ⋎ (a g)
 
-  let ⋎_swallow: [f:] ≔ {a ^ (a f) ⋎_swallow} extend
+  let ⋎_swallow: [f:;] ≔ {a ^ (a f) ⋎_swallow} extend
 
-  let ⋎_commute: [f, g:] ≔ {a ^ (a f) ⋎_commute (a g)} extend
+  let ⋎_commute: [f, g:;] ≔ {a ^ (a f) ⋎_commute (a g)} extend
 
-  let ⋎_⋎: [f, g, h:] ≔ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
+  let ⋎_⋎: [f, g, h:;] ≔ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
 }
 
 ## for a total order, `a ⋎ b` is `b` when `a ≤ b` holdeth.
@@ -37,15 +37,15 @@ show let ⋎_nay
   ≔ (_ if b a) leibnitz k
 
 bizen: [@: A order_total; A semilattice_upper] {
-  let ⋎: [a, b:] ≔ (a ≤ b) if b a
+  let ⋎: [a, b:;] ≔ (a ≤ b) if b a
 
   # each comparison outcome chooseth a, so matching on it proveth the law.
-  let ⋎_swallow: [a:] ≔ match a ≤ a {
+  let ⋎_swallow: [a:;] ≔ match a ≤ a {
     yea ^ reflect,
     nay ^ reflect
   }
 
-  let ⋎_commute: [a, b:] ≔ (a ≤ b) inspect {
+  let ⋎_commute: [a, b:;] ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
       yea, k₁ ^ (a ≤_= b k₀ k₁) symmetry,
       nay, _  ^ reflect
@@ -56,7 +56,7 @@ bizen: [@: A order_total; A semilattice_upper] {
     }
   }
 
-  let ⋎_⋎: [a, b, c:] ≔ (a ≤ b) inspect {
+  let ⋎_⋎: [a, b, c:;] ≔ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ c) inspect {
       yea, k₁ ^ (a ⋎_yea c (a ≤_yea_transit b c k₀ k₁)) symmetry,
       nay, _  ^ (a ⋎_yea b k₀) symmetry

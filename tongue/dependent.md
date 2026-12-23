@@ -658,8 +658,8 @@ normalisation.
   binder depth without a name. named header slots and `@:` requirements lower
   to lambdas and precede bare slots. a header slot may bind a pattern,
   `a ⸴ b: A ∧ B`: the lambda bindeth a hidden local the body matcheth. a
-  bracket whose last slot bindeth, as `let f: [a:] ≔ a`, leaveth its result
-  to inference.
+  let's bracket that endeth in `;`, as `let f: [a:;] ≔ a`, leaveth its result to
+  inference; one that endeth in a binding slot is rejected by the parser.
 - the parser expandeth a slot group, `a, b: A`, to one slot per name, each
   with its own copy of the type's syntax, so `A` is elaborated once per slot
   in that slot's scope; core and its renderer never see a group, and the
@@ -672,21 +672,14 @@ normalisation.
   rest as written ones. the rewrite is on source, so uniform parameters, a
   bizen header's names, and lowered slots count the inputs as elaboration
   doth; a let's lowered lambda gaineth binders at the same places. in a class
-  header an input becometh a class parameter: a parent's written arguments
-  stay written, being what the class is about, so `[@: object monoidal ⊗
-unit; …]` is applied as `* closed ∧ 𝟙 →`; a named requirement's are
-  implicit, as in a let, since search findeth it from the other inputs.
+  header an input becometh an implicit class parameter. a parent, which
+  standeth after the header, bindeth none.
   class members are not rewritten, since an input there would be a dictionary
   field, nor are brackets inside a slot.
-- an anonymous class-header requirement that a later parameter's type useth
-  is a named requirement, not a parent, since a parameter cannot depend on a
-  field: the header is elaborated with every requirement named, and from
-  right to left one that a later slot's domain nameth becometh a parameter
-  and its bound inputs implicit, so `[@: object category; @b, @c: object;
-g: b ➝ c; *]` is `g monic`, where `➝` searcheth the requirement. an
-  anonymous requirement that no later slot useth stayeth a parent.
-- a class's parents are fields, not parameters, yet one may be all that
-  fixeth a parameter's type, as `@: object monoidal ⊗ unit` fixeth `⊗`'s. the
+- a class's parents, after its signature, are fields, not parameters, so no
+  parameter's type can use one, while any other requirement of the header is a
+  parameter that search findeth. yet a parent may be all that
+  fixeth the type of a parameter written `A:`. the
   signature is elaborated first, then each parent under its parameters and
   the parents before it, as the constructor's fields are; the parents are
   dropped and only the equations they solve remain. an implicit class
@@ -757,7 +750,7 @@ g: b ➝ c; *]` is `g monic`, where `➝` searcheth the requirement. an
   `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
   input.
 - an ascription with holes first learneth from the expected type. a header
-  binding its own implicit slots, as a local `[@A:; a, f:] ≔ …`, is unified
+  binding its own implicit slots, as a local `[@A:; a, f:;] ≔ …`, is unified
   with the expected type first; when they agree the body is checked against the
   expected type, so untyped slots have known types, and otherwise against the
   written type, then specialised. an expected type that is still a hole, as a
@@ -1381,8 +1374,8 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   the family taketh as an implicit parameter, so a requirement there is found
   where the class is applied. a named implicit that applieth no class, as
   `@object: *` in `compose: [@object: *; ➝: [object; object; *]; *]`, is
-  inferred there instead, so a later explicit parameter's type must name it. unnamed slots other than `@:parent` are
-  rejected, an output parameter is explicit, and a class needeth a member or a
+  inferred there instead, so a later explicit parameter's type must name it. an unnamed slot that is
+  neither a requirement nor a parent is rejected, an output parameter is explicit, and a class needeth a member or a
   parent.
 - a class is a one-constructor family `name` over its parameters. its
   constructor `name_make` holdeth one implicit field per parent dictionary,
@@ -1508,7 +1501,13 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   stopped by the depth. a requirement with unknown inputs is first
   fixed by the one unifying local requirement of its class, as a parent
   projection from `R module M` to `M group_+` findeth its ring. a parent path
-  tried at once taketh the first unifying local requirement instead. bizens are
+  tried at once taketh the first unifying local requirement instead. when
+  the whole search faileth, a goal whose own inputs are known is searched once
+  more, now following the parents of the local requirements for such a
+  requirement, before any may wait: `R ring` is found under `R normed M`
+  through its parent `R module M`, whose `M` the goal nameth not. so a header
+  need not name a class that another of its requirements inheriteth, and one
+  that it nameth is still preferred. bizens are
   unique per type, so through bizens each path reacheth the same parent, but
   two local requirements may carry different parents; a class whose
   dictionaries must share one taketh it as a named requirement. otherwise it

@@ -898,7 +898,7 @@ bizen: ℤ hath_to ℚ {
 
 ## a natural as a rational with denominator `1`.
 bizen: ℕ hath_to ℚ {
-  let convert: [n:] ≔ (n to @ℤ) ℤ_to_ℚ
+  let convert: [n:;] ≔ (n to @ℤ) ℤ_to_ℚ
 }
 
 let exact_ℤ_parts: [ℤ; ℕ; ℤ optional] ≔ {
@@ -909,7 +909,7 @@ let exact_ℤ_parts: [ℤ; ℕ; ℤ optional] ≔ {
 ## the integer when the denominator in lowest terms is `1`, and none
 ## otherwise.
 bizen: ℚ hath_to (ℤ optional) {
-  let convert: [q:] ≔ (q numerator) exact_ℤ_parts (q denominator_step)
+  let convert: [q:;] ≔ (q numerator) exact_ℤ_parts (q denominator_step)
 }
 
 ## the greatest integer at most `q`, by euclidean division.
@@ -1185,7 +1185,7 @@ bizen: ℚ hath_≍ {
 }
 
 bizen: ℚ ≍_to_= {
-  let ≍_=: [a, b, equal:]
+  let ≍_=: [a, b, equal:;]
     ≔ a lemma_reduced_identity b
       ((a numerator) ≍_= (b numerator)
         (((a numerator) ≍ (b numerator)) yea_if_former
@@ -1194,7 +1194,7 @@ bizen: ℚ ≍_to_= {
         (((a numerator) ≍ (b numerator)) yea_if_latter
           ((a denominator_step) ≍ (b denominator_step)) equal))
 
-  let ≍_reflect: [a:]
+  let ≍_reflect: [a:;]
     ≔ (_ if ((a denominator_step) ≍ (a denominator_step)) nay) yea_transport
       (((a numerator) ≍_reflect) symmetry) ((a denominator_step) ≍_reflect)
 }
@@ -1216,9 +1216,9 @@ let lemma_≤_implication_two
   ≔ p lemma_≤_implication_chain q r prove
 
 bizen: ℚ order_partial {
-  let ≤_reflect: [a:] ≔ ((a numerator) · (a denominator_ℤ)) ≤_reflect
+  let ≤_reflect: [a:;] ≔ ((a numerator) · (a denominator_ℤ)) ≤_reflect
 
-  let ≤_antisymmetry: [a, b:]
+  let ≤_antisymmetry: [a, b:;]
     ≔ (a ≤ b) lemma_≤_implication_two (b ≤ a) (a ≍ b) {
       below, above ^ (
         let eq: a = b
@@ -1229,7 +1229,7 @@ bizen: ℚ order_partial {
       )
     }
 
-  let ≤_transit: [a, b, c:]
+  let ≤_transit: [a, b, c:;]
     ≔ (a ≤ b) lemma_≤_implication_chain (b ≤ c) (a ≤ c) {
       ab, bc ^ (
         let ab′
@@ -1282,20 +1282,20 @@ bizen: ℚ order_partial {
       )
     }
 
-  let ≤_=: [a, b, below, above:]
+  let ≤_=: [a, b, below, above:;]
     ≔ a cross_= b
       (((a numerator) · (b denominator_ℤ)) ≤_=
         ((b numerator) · (a denominator_ℤ)) below above)
 }
 
 bizen: ℚ order_total {
-  let ≤_total: [a, b:]
+  let ≤_total: [a, b:;]
     ≔ ((a numerator) · (b denominator_ℤ)) ≤_total
       ((b numerator) · (a denominator_ℤ))
 }
 
 bizen: ℚ monoid_+ {
-  let +_+: [a, b, c:] ≔ (
+  let +_+: [a, b, c:;] ≔ (
     let s₀ ≔ a denominator_step
     let s₁ ≔ b denominator_step
     let s₂ ≔ c denominator_step
@@ -1357,7 +1357,7 @@ bizen: ℚ monoid_+ {
       symmetry
   )
 
-  let zero_+: [a:]
+  let zero_+: [a:;]
     ≔ (zero + a) representeth_=
       ((+0 · (a denominator_ℤ)) + ((a numerator) · +1))
       (0 product_step (a denominator_step)) a (a numerator) (a denominator_step)
@@ -1372,7 +1372,7 @@ bizen: ℚ monoid_+ {
           ((0 lemma_product_step_ℤ (a denominator_step)) symmetry)
       }
 
-  let +_zero: [a:]
+  let +_zero: [a:;]
     ≔ (a + zero) representeth_=
       (((a numerator) · +1) + (+0 · (a denominator_ℤ)))
       ((a denominator_step) product_step 0) a (a numerator) (a denominator_step)
@@ -1408,7 +1408,7 @@ let lemma_ℚ_·_commute: [a, b: ℚ; (a · b) = (b · a)]
       }
 
 bizen: ℚ monoid_· {
-  let ·_·: [a, b, c:] ≔ (
+  let ·_·: [a, b, c:;] ≔ (
     let s₀ ≔ a denominator_step
     let s₁ ≔ b denominator_step
     let s₂ ≔ c denominator_step
@@ -1440,7 +1440,7 @@ bizen: ℚ monoid_· {
       symmetry
   )
 
-  let one_·: [a:]
+  let one_·: [a:;]
     ≔ (one · a) representeth_= (+1 · (a numerator))
       (0 product_step (a denominator_step)) a (a numerator) (a denominator_step)
       (one multiply_representeth +1 0 a (a numerator) (a denominator_step)
@@ -1451,7 +1451,7 @@ bizen: ℚ monoid_· {
             ((0 lemma_product_step_ℤ (a denominator_step)) symmetry)
         }
 
-  let ·_one: [a:]
+  let ·_one: [a:;]
     ≔ (a · one) representeth_= ((a numerator) · +1)
       ((a denominator_step) product_step 0) a (a numerator) (a denominator_step)
       (a multiply_representeth (a numerator) (a denominator_step) one +1 0
@@ -1464,7 +1464,7 @@ bizen: ℚ monoid_· {
 }
 
 bizen: ℚ semiring {
-  let +_commute: [a, b:]
+  let +_commute: [a, b:;]
     ≔ (a + b) representeth_=
       (((a numerator) · (b denominator_ℤ)) +
         ((b numerator) · (a denominator_ℤ)))
@@ -1490,7 +1490,7 @@ bizen: ℚ semiring {
               symmetry)
         }
 
-  let ·_+: [a, b, c:] ≔ (
+  let ·_+: [a, b, c:;] ≔ (
     let s₀ ≔ a denominator_step
     let s₁ ≔ b denominator_step
     let s₂ ≔ c denominator_step
@@ -1544,14 +1544,14 @@ bizen: ℚ semiring {
       rep_latter den_match
   )
 
-  let +_·: [a, b, c:] ≔ >{transit,
+  let +_·: [a, b, c:;] ≔ >{transit,
     (a + b) lemma_ℚ_·_commute c,
     c ·_+ a b,
     (_ + (c · b)) leibnitz (c lemma_ℚ_·_commute a),
     ((a · c) + _) leibnitz (c lemma_ℚ_·_commute b)
   }
 
-  let zero_·: [a:]
+  let zero_·: [a:;]
     ≔ (zero · a) representeth_= (+0 · (a numerator))
       (0 product_step (a denominator_step)) zero +0 0
       (zero multiply_representeth +0 0 a (a numerator) (a denominator_step)
@@ -1563,11 +1563,11 @@ bizen: ℚ semiring {
             ((0 lemma_product_step_ℤ (a denominator_step)) symmetry)
         }
 
-  let ·_zero: [a:] ≔ (a lemma_ℚ_·_commute zero) transit (a zero_·)
+  let ·_zero: [a:;] ≔ (a lemma_ℚ_·_commute zero) transit (a zero_·)
 }
 
 bizen: ℚ ring {
-  let +_-: [a:] ≔ (
+  let +_-: [a:;] ≔ (
     let n ≔ a numerator
     let e ≔ a denominator_ℤ
     let s ≔ a denominator_step
@@ -1588,7 +1588,7 @@ bizen: ℚ ring {
       zero +0 0 rep_sum zero_representeth sum_zero
   )
 
-  let -_+: [a:] ≔ ((a -) +_commute a) transit (a +_-)
+  let -_+: [a:;] ≔ ((a -) +_commute a) transit (a +_-)
 }
 
 let lemma_nay_yea: [@Z: *; bad: nay = yea; Z] ≔ match bad {}
@@ -1651,13 +1651,13 @@ let lemma_·_reciprocate: [b: ℚ; b ≠ zero; (b · (b reciprocate_ℚ)) = one]
   ≔ match b { n reduced s valid ^ n lemma_·_reciprocate_sign s valid }
 
 bizen: ℚ ring_division {
-  let one_not_zero: [equal:] ≔ ({q: ℚ ^ q ≤ zero} leibnitz equal) lemma_nay_yea
+  let one_not_zero: [equal:;] ≔ ({q: ℚ ^ q ≤ zero} leibnitz equal) lemma_nay_yea
 
   let zero_/ ≔ reflect
 
-  let ·_/: [a, nonzero:] ≔ a lemma_·_reciprocate nonzero
+  let ·_/: [a, nonzero:;] ≔ a lemma_·_reciprocate nonzero
 
-  let /_·: [a, nonzero:]
+  let /_·: [a, nonzero:;]
     ≔ ((a reciprocate_ℚ) lemma_ℚ_·_commute a) transit
       (a lemma_·_reciprocate nonzero)
 }
@@ -1667,7 +1667,7 @@ bizen: ℚ field {
 }
 
 bizen: ℚ hath_‖ ℚ {
-  let ‖: [a:] ≔ (zero ≤ a) if a (a -)
+  let ‖: [a:;] ≔ (zero ≤ a) if a (a -)
 }
 
 let rational_string: [ℤ; ℕ; string] ≔ {
@@ -1676,7 +1676,7 @@ let rational_string: [ℤ; ℕ; string] ≔ {
 }
 
 bizen: ℚ hath_to string {
-  let convert: [q:] ≔ (q numerator) rational_string (q denominator_step)
+  let convert: [q:;] ≔ (q numerator) rational_string (q denominator_step)
 }
 
 # order, norm (`‖`), and reciprocal-step (`unit`) theorems on `ℚ`.
@@ -2522,13 +2522,13 @@ let lemma_square_zero: [a: ℚ; at_zero: (a · a) = zero; a = zero]
 bizen: ℚ hath_inner ℚ {
   let inner ≔ ·
 
-  let inner_commute: [a, b:] ≔ a field~·_commute b
+  let inner_commute: [a, b:;] ≔ a field~·_commute b
 
-  let +_inner: [a, b, c:] ≔ a +_· b c
+  let +_inner: [a, b, c:;] ≔ a +_· b c
 
-  let ∘_inner: [r, a, b:] ≔ r ·_· a b
+  let ∘_inner: [r, a, b:;] ≔ r ·_· a b
 
-  let inner_nonnegative: [a:] ≔ a lemma_square_nonnegative
+  let inner_nonnegative: [a:;] ≔ a lemma_square_nonnegative
 
-  let inner_zero: [a, at_zero:] ≔ a lemma_square_zero at_zero
+  let inner_zero: [a, at_zero:;] ≔ a lemma_square_zero at_zero
 }

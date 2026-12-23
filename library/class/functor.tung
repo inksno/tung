@@ -17,11 +17,11 @@ show class functor: [F: [*; *]; *] {
 ## type is no application, so search cannot find `F` from one: write
 ## `map @(R →)`.
 bizen: [@R: *; (R →) functor] {
-  let map: [a, f, r:] ≔ (r a) f
+  let map: [a, f, r:;] ≔ (r a) f
 
-  let identity_map: [_:] ≔ reflect
+  let identity_map: [_:;] ≔ reflect
 
-  let map_map: [_, _, _:] ≔ reflect
+  let map_map: [_, _, _:;] ≔ reflect
 }
 
 ## a functor on types is a functor of the category of functions, so the

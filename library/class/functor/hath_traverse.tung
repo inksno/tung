@@ -3,7 +3,7 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/catamorphism.tung
 
-show class hath_traverse: [F: [*; *]; @: F functor; @: F catamorphism; *] {
+show class hath_traverse: [F: [*; *]; *] F functor, F catamorphism {
   let traverse: [@M: [*; *]; @: M applicative; @A, @B: *; A F; [A; B M];
     (B F) M]
 }

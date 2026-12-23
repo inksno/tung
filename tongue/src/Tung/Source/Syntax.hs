@@ -37,7 +37,6 @@ module Tung.Source.Syntax
     repeatedNames,
     freeNames,
     bindRequirementInputs,
-    bindClassRequirementInputs,
     bindRequirementChain,
     levelNames,
     sketch,
@@ -76,7 +75,7 @@ data Expression
     RawSorry
   | -- `unbuild name` is the eliminator of the type or class `name`.
     RawInduce String
-  | -- `a:` leaveth a slot type to inference, as doth an omitted result.
+  | -- `a:` leaveth a slot type to inference, as doth a last `;` a let's result.
     RawInferred
   | -- the source span of the expression inside.
     Located SourceSpan Expression
@@ -148,7 +147,7 @@ data Row = Row
   }
   deriving stock (Eq, Show)
 
--- an unnamed implicit parameter, written `@:class`, is a requirement.
+-- an unnamed implicit parameter, written `@: class`, is a requirement.
 data Parameter = Parameter
   { parameterPlicity :: Plicity,
     parameterName :: Maybe String,
@@ -184,10 +183,11 @@ data Declaration
         inductiveSignature :: Expression,
         inductiveConstructors :: [ConstructorDeclaration]
       }
-  | -- `class name:[parameters; @:parent; *] { let member:type; law:[...] }`.
+  | -- `class name: [parameters; *] parent { let member:type; law:[...] }`.
     ClassDeclaration
       { classDeclarationName :: String,
         classDeclarationParameters :: [Parameter],
+        classDeclarationParents :: [Expression],
         classDeclarationMembers :: [ClassMember]
       }
   | -- `bizen:type { let member ≔ body }` constructeth an ordinary dictionary.
@@ -286,18 +286,7 @@ subexpressions = \case
 -- `known` answereth for a name bound outside the bracket, and `applieth`
 -- for a type that applieth a class.
 bindRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
-bindRequirementInputs = bindRequirementInputsAs (const Implicit)
-
--- in a class header a parent's written arguments stay written: they are what
--- the class is about, so `[@: object monoidal ⊗ i; …]` is applied as
--- `* closed ∧ 𝟙 →`. a named requirement's are implicit, as in a let, since
--- search findeth the requirement from the other inputs: under
--- `[@category: object category; …; f: a ➝ b; *]` the class is `f monic`.
-bindClassRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
-bindClassRequirementInputs = bindRequirementInputsAs \Parameter {parameterName} -> maybe Explicit (const Implicit) parameterName
-
-bindRequirementInputsAs :: (Parameter -> Plicity) -> (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
-bindRequirementInputsAs written known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
+bindRequirementInputs known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
   where
     go _ [] = []
     go bound (parameter@Parameter {parameterPlicity, parameterType} : rest) =
@@ -308,7 +297,7 @@ bindRequirementInputsAs written known applieth parameters = go (Set.fromList [na
                   nubOrdOn
                     snd
                     [ (plicity, name)
-                    | (marked, plicity) <- [(Implicit, Searched), (Explicit, written parameter)],
+                    | (marked, plicity) <- [(Implicit, Searched), (Explicit, Implicit)],
                       Argument argumentPlicity (Name name) <- arguments,
                       argumentPlicity == marked,
                       name /= "_",
