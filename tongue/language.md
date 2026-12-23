@@ -35,8 +35,8 @@ beside member `zero`, to avoid collisions.
 namespace is the last path segment before its first dot.
 
 ```tung
-bring type/list.tung
-bring type/table.tung hashmap
+bring collection/list.tung
+bring collection/table.tung hashmap
 
 let l ≔ list~empty
 let entries ≔ hashmap~empty
@@ -203,7 +203,7 @@ members, or the body of a `let` without a type; the rest of the
 declaration may name only those. a type group
 shareth its names. a written level holdeth for every level, so a
 declaration that would need `u = 0`, `u = v`, or `u ≤ 0` of written levels
-alone is rejected. `raise`, from `type/raise.tung`, nameth `v` in no
+alone is rejected. `raise`, from `level/raise.tung`, nameth `v` in no
 field, so each use chooseth it: `𝟚 raise` is in `* @1` where `* @1` is
 wanted. with `*` alone, `raise` would live in the universe of `A`, and
 `types` would hold only types of `* @0`. hover showeth `raise` as
@@ -386,9 +386,10 @@ nothing is proved by its body; [effects](#effects) stateth how one runneth.
 well-founded recursion is library code in `type/accessible.tung`:
 `wellfounded_recur_by` taketh a result motive, a measure, a
 well-foundedness proof, a step, and an input, and the step's recursive call
-requireth a smaller-measure proof. `type/natural.tung` provideth
-`below_wellfounded` and `type/list_theorem.tung` `‥_cardinality_below` for list
-tails; [`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
+requireth a smaller-measure proof. `number/natural.tung` provideth
+`below_wellfounded` and `collection/list_theorem.tung`
+`‥_cardinality_below` for list tails;
+[`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
 
 ## types
 
@@ -649,7 +650,7 @@ let diagonal: [@A: *; f: [𝕀; 𝕀; A]; {_ ^ A} path (0 (0 f)) (1 (1 f))]
   ≔ {i ^ i (i f)}
 ```
 
-`type/path.tung` nameth a path along a type that standeth still: for `a`
+`homotopy/path.tung` nameth a path along a type that standeth still: for `a`
 and `b` of type `A`, `a ≡ b` is `{_ ^ A} path a b`, so a square is `p ≡ q`.
 `A` is implicit and learnt from the ends; where they do not show it, as for
 lambdas or a constructor of a type with parameters, `a ≡ @A b` stateth it. a
@@ -704,7 +705,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   ```
 
 - reversing a path twice is the path only up to a square, not by
-  computation, since the interval hath no reversal. `type/path.tung` proveth
+  computation, since the interval hath no reversal. `homotopy/path.tung` proveth
   that square, and the squares that a meet and a join of interval values
   would give, by composition.
 - a composition's second point may be a variable, so
@@ -733,7 +734,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   `b g` is the centre of the fibre over `b`, `b g_path` a path from `b` to
   `(b g) f`, `b contract a p` a path from `b g` to any point `a` of the
   fibre with `p: {_ ^ B} path b (a f)`, and `b contract_path a p` the square
-  between `b g_path` and `p` over it. `type/equivalent.tung` giveth `forth`,
+  between `b g_path` and `p` over it. `homotopy/equivalent.tung` giveth `forth`,
   `back`, and `≃_reflect`; `f invert_to_≃ g f_g g_f` is an equivalence of
   functions that undo each other, and `a forth_to_path b r` joineth two
   equivalences whose functions `r` joineth.
@@ -741,7 +742,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   is a face and an equivalence from some type to `B`, and where a face
   holdeth the glue type is that case's type. a case need only be an
   equivalence on its face, and two cases agree where both faces hold.
-  univalence, `type/equivalent.tung`'s `≃_to_path`, is a glue type:
+  univalence, `homotopy/equivalent.tung`'s `≃_to_path`, is a glue type:
 
   ```tung
   show let ≃_to_path: [@A, @B: *; e: A ≃ B; A ≡ B] ≔ {i ^ {
@@ -802,7 +803,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   may hold a peer's fields. nested recursion through a container, a path
   field that taketh inputs or is no path of its own type, and an end that
   nameth a later constructor or is built otherwise are rejected.
-  [`type/quotient.tung`](../library/type/quotient.tung) is the set quotient,
+  [`homotopy/quotient.tung`](../library/homotopy/quotient.tung) is the set quotient,
   whose `squash` is a square.
 - `match` and case functions give a path constructor a row that nameth its
   points before it, one for each dimension:
@@ -826,7 +827,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   that must keep records of every descendant, and an index pattern that
   matcheth a value of such a type by its constructors are rejected.
   [`higher.tung`](../byspel/higher.tung) hath a suspension and a sphere, and
-  [`type/truncate.tung`](../library/type/truncate.tung) the propositional
+  [`homotopy/truncate.tung`](../library/homotopy/truncate.tung) the propositional
   truncation.
 
 - the runner computeth coercion, composition, glue, and path constructors

@@ -14,7 +14,7 @@ import Tung.Source (SourceProgram)
 group :: IO [Test]
 group = do
   example <- exampleSource "host_effects.tung"
-  library <- loadLibrary ["_foreign.tung", "effect/file.tung", "type/one.tung", "type/optional.tung", "type/and.tung", "type/or.tung"]
+  library <- loadLibrary ["_foreign.tung", "effect/file.tung", "finite/one.tung", "type/optional.tung", "logic/and.tung", "logic/or.tung"]
   pure (tests (compileWith library "dependent_host.tung") example ++ requestCases)
 
 tests :: (String -> Either String SourceProgram) -> String -> [Test]

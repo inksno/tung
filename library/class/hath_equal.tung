@@ -1,5 +1,5 @@
-bring type/three.tung
-bring type/two.tung
+bring finite/three.tung
+bring finite/two.tung
 
 show class hath_≍: [A: *; *] {
   let ≍: [A; A; 𝟚]

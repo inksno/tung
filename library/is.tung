@@ -1,5 +1,5 @@
-bring type/path.tung
-bring type/zero.tung
+bring finite/zero.tung
+bring homotopy/path.tung
 
 # the equality type `=`, whose only constructor is `reflect`.
 # matching on `reflect` replaceth one side of an equation with the other.

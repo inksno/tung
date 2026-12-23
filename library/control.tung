@@ -1,7 +1,7 @@
 bring _foreign.tung
-bring class/algebra/order/complement.tung
-bring type/one.tung
-bring type/two.tung
+bring algebra/order/complement.tung
+bring finite/one.tung
+bring finite/two.tung
 
 ## an effect that performeth the doing only when the kilter is true.
 show let when: [𝟚; 𝟙 effect; 𝟙 effect] ≔ {

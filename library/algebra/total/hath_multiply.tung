@@ -1,0 +1,12 @@
+bring finite/two.tung
+
+show class hath_·: [carrier: *; *] {
+  let ·: [carrier; carrier; carrier]
+}
+
+bizen: 𝟚 hath_· {
+  let · ≔ {
+    yea, yea ^ yea,
+    _,   _   ^ nay
+  }
+}

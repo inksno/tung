@@ -1,7 +1,7 @@
 bring class/hath_equal.tung
-bring type/natural.tung
+bring finite/two.tung
+bring number/natural.tung
 bring type/optional.tung
-bring type/two.tung
 
 show class hath_cardinality: [A: *; *] {
   let cardinality: [A; ℕ]

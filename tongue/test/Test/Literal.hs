@@ -11,7 +11,7 @@ import Tung.Source (SourceProgram, inferSourceExpression, sourceEnvironment, sou
 group :: IO [Test]
 group = do
   example <- exampleSource "host_numbers.tung"
-  library <- loadLibrary ["type/one.tung", "type/optional.tung", "type/and.tung", "type/two.tung"]
+  library <- loadLibrary ["finite/one.tung", "type/optional.tung", "logic/and.tung", "finite/two.tung"]
   pure (tests (compileWith library "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
 
 numericIndexTests :: [Test]
@@ -96,7 +96,7 @@ tests compiled example =
 
 subjectReductionTests :: [Test]
 subjectReductionTests =
-  [ expectEq "a comparison result retaineth its checked type" (Right (Global (SymbolId (SourceModule "type/two.tung") "yea") [])) do
+  [ expectEq "a comparison result retaineth its checked type" (Right (Global (SymbolId (SourceModule "finite/two.tung") "yea") [])) do
       program <- hostEncodingProgram
       comparison <- maybe (Left "missing comparison") Right (sourceGlobal program "compare")
       let one = Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 1)
@@ -125,18 +125,18 @@ hostEncodingProgram =
   compileProject
     RootModule
     """
-    bring type/two.tung
+    bring finite/two.tung
     bring type/optional.tung
-    bring type/and.tung
-    bring type/list.tung
+    bring logic/and.tung
+    bring collection/list.tung
     let compare:[ℤ;ℤ;𝟚] ≔ 'equal_integer' foreign
     let divide:[ℤ;ℤ;ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign
     let scalars:[string;unicode list] ≔ 'string_to_list' foreign
     """
     ( Map.fromList
-        [ ("type/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
+        [ ("finite/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
           ("type/optional.tung", "show type optional:[A:*;*] { none:A optional, some:[A;A optional] }"),
-          ("type/and.tung", "show type ∧:[A:*;B:*;*] { ⸴:[A;B;A ∧ B] }"),
-          ("type/list.tung", "show type list:[A:*;*] { empty:A list, ‥:[A;A list;A list] }")
+          ("logic/and.tung", "show type ∧:[A:*;B:*;*] { ⸴:[A;B;A ∧ B] }"),
+          ("collection/list.tung", "show type list:[A:*;*] { empty:A list, ‥:[A;A list;A list] }")
         ]
     )

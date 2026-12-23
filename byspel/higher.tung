@@ -1,4 +1,4 @@
-bring type/path.tung
+bring homotopy/path.tung
 
 ## a higher inductive type hath path constructors: constructors whose type
 ## endeth in a path of their own type, between ends built from earlier

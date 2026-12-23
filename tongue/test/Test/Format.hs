@@ -128,14 +128,14 @@ cases =
       """
     ),
     ( "spacing is fixed and brings are sorted and deduplicated while keeping aliases and comments",
-      "bring type/two.tung\n\n\nbring type/list.tung\nbring type/two.tung\nbring type/list.tung items\nbring type/one.tung\n# kept note\nbring type/one.tung\nbring type/zero.tung # trailing\nbring type/zero.tung\nlet   a:ℕ≔1\nlet b\n  :ℕ ≔\n   2\n",
+      "bring finite/two.tung\n\n\nbring collection/list.tung\nbring finite/two.tung\nbring collection/list.tung items\nbring finite/one.tung\n# kept note\nbring finite/one.tung\nbring finite/zero.tung # trailing\nbring finite/zero.tung\nlet   a:ℕ≔1\nlet b\n  :ℕ ≔\n   2\n",
       """
-      bring type/list.tung
-      bring type/list.tung items
+      bring collection/list.tung
+      bring collection/list.tung items
       # kept note
-      bring type/one.tung
-      bring type/two.tung
-      bring type/zero.tung # trailing
+      bring finite/one.tung
+      bring finite/two.tung
+      bring finite/zero.tung # trailing
 
       let a: ℕ ≔ 1
 

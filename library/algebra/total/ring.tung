@@ -1,0 +1,69 @@
+bring algebra/total/group_add.tung
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_negate.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/hath_zero.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/semiring.tung
+bring finite/two.tung
+bring is.tung
+
+## a semiring with negation. `ring` reacheth `+` only through `semiring`;
+## the bizen below maketh every ring a `group_+` through that same addition,
+## so laws about a ring and its additive group share one dictionary.
+show class ring: [carrier: *; @: carrier semiring; @: carrier hath_-; *] {
+  let +_-: [a: carrier; (a + (a -)) = zero]
+
+  let -_+: [a: carrier; ((a -) + a) = zero]
+}
+
+bizen: [@: carrier ring; carrier group_+] {
+  let +_-: [a:] ≔ a +_-
+
+  let -_+: [a:] ≔ a -_+
+}
+
+bizen: [@: B ring; @carrier: *; [carrier; B] ring] {
+  let -: [f, a:] ≔ (a f) -
+
+  let +_-: [f:] ≔ {a ^ (a f) +_-} extend
+
+  let -_+: [f:] ≔ {a ^ (a f) -_+} extend
+}
+
+bizen: 𝟚 ring {
+  let +_- ≔ {
+    nay;
+    yea ^ reflect
+  }
+
+  let -_+ ≔ {
+    nay;
+    yea ^ reflect
+  }
+}
+
+## a negated left factor negateth the product.
+show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
+  ≔ (a · b) group_add~-_unique ((a -) · b) >{transit,
+    ((a -) +_· a b) symmetry,
+    (_ · b) leibnitz (a -_+),
+    b zero_·
+  }
+
+## a negated right factor negateth the product.
+show let ·_-: [@: carrier ring; a, b: carrier; (a · (b -)) = ((a · b) -)]
+  ≔ (a · b) group_add~-_unique (a · (b -)) >{transit,
+    (a ·_+ (b -) b) symmetry,
+    (a ·) leibnitz (b -_+),
+    a ·_zero
+  }
+
+## two negations in a product cancel each other.
+show let -_·_-: [@: carrier ring; a, b: carrier; ((a -) · (b -)) = (a · b)]
+  ≔ >{transit, (a -) ·_- b, - leibnitz (a -_· b), (a · b) group_add~-_-}
+
+## the negated unit negateth.
+show let one_-_·: [@: carrier ring; a: carrier; ((one -) · a) = (a -)]
+  ≔ (one -_· a) transit (- leibnitz (a one_·))

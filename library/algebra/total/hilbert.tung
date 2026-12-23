@@ -1,0 +1,17 @@
+bring algebra/order/order_total.tung
+bring algebra/total/banach.tung
+bring algebra/total/field.tung
+bring algebra/total/group_add.tung
+bring algebra/total/hath_inner.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_norm.tung
+bring algebra/total/module.tung
+bring algebra/total/normed.tung
+bring is.tung
+
+## hilbert space.
+show class hilbert: [R: * out; M: *; @: R field; @: R order_total;
+  @: R hath_‖ R; @: M group_+; @: R module M; @: M hath_‖ R; @: R normed M;
+  @: R hath_inner M; @: R banach M; *] {
+    let inner_‖: [a: M; (a inner a) = ((a ‖) · (a ‖))]
+  }

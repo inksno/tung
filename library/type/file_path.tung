@@ -1,9 +1,9 @@
 bring _foreign.tung
-bring class/algebra/total/hath_multiply.tung
+bring algebra/total/hath_multiply.tung
 bring class/hath_to.tung
 bring effect/file.tung
-bring type/one.tung
-bring type/or.tung
+bring finite/one.tung
+bring logic/or.tung
 bring type/string/building.tung
 
 ## a file path kept distinct from arbitrary strings at api boundaries.

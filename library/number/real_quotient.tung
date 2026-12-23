@@ -1,0 +1,410 @@
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_negate.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/hath_zero.tung
+bring algebra/total/monoid_add.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/ring.tung
+bring algebra/total/semigroup_add.tung
+bring algebra/total/semigroup_multiply.tung
+bring algebra/total/semiring.tung
+bring class/equal_to_is.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring is.tung
+bring logic/or.tung
+bring number/real.tung
+
+# `ℝ quotient ≈` is the real line for proofs: `+` and `·` are lifted by
+# `map₂` and `-` by `map`, each through its `≈` congruence, and `inside_+`
+# and `inside_·` hold by `reflect`. each ring law that `real.tung` proveth up
+# to `≈` holdeth here in `=`, through `induction_path` and `≡_to_=`, so
+# `ℝ quotient ≈` is a `ring` whose `·` commuteth. it hath no
+# `ring_division`, whose `/` is total and whose `zero_/` would decide whether
+# a real is zero. its order is lifted through `truth`: `at_most` is a
+# proposition already, while `below` and `apart` are truncated, as what
+# showeth them is a step. `reciprocate` taketh a proof that a real is `apart`
+# from `zero`; a real hath one inverse at most, so it is found from any
+# witness the truncation hideth. no order bizen is given. `approximate` doth
+# not respect `≈`, so the sequences stay for computing and nothing printeth a
+# quotient real.
+let add: [ℝ quotient ≈; ℝ quotient ≈; ℝ quotient ≈]
+  ≔ + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
+    a, b, b′, r ^ a +_≈ a b b′ (a ≈_reflect) r
+  }
+
+let multiply: [ℝ quotient ≈; ℝ quotient ≈; ℝ quotient ≈]
+  ≔ · map₂ {a, a′, b, r ^ a ·_≈ a′ b b r (b ≈_reflect)} {
+    a, b, b′, r ^ a ·_≈ a b b′ (a ≈_reflect) r
+  }
+
+bizen: (ℝ quotient ≈) hath_+ {
+  let + ≔ add
+}
+
+bizen: (ℝ quotient ≈) hath_zero {
+  let zero ≔ (zero @ℝ) quotient~inside
+}
+
+bizen: (ℝ quotient ≈) hath_- {
+  let - ≔ - map -_≈
+}
+
+bizen: (ℝ quotient ≈) hath_· {
+  let · ≔ multiply
+}
+
+bizen: (ℝ quotient ≈) hath_one {
+  let one ≔ (one @ℝ) quotient~inside
+}
+
+## addition and multiplication of values brought quotient~inside are the sums
+## and
+## products brought quotient~inside.
+show let inside_+
+  : [a, b: ℝ;
+    ((a quotient~inside) + (b quotient~inside)) = ((a + b) quotient~inside)]
+  ≔ reflect
+
+show let inside_·
+  : [a, b: ℝ;
+    ((a quotient~inside) · (b quotient~inside)) = ((a · b) quotient~inside)]
+  ≔ reflect
+
+bizen: (ℝ quotient ≈) semigroup_+ {
+  let +_+: [a, b, c:]
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) + f} {
+      d, e, f ^ d + (e + f)
+    } {d, e, f ^ ((d + e) + f) relate (d + (e + f)) (d +_+_≈ e f)} a b c) ≡_to_=
+}
+
+bizen: (ℝ quotient ≈) monoid_+ {
+  let zero_+: [a:]
+    ≔ (quotient~squash induction_path (zero +) {b ^ b} {
+      b ^ (zero + b) relate b (b zero_+_≈)
+    } a) ≡_to_=
+
+  let +_zero: [a:]
+    ≔ (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
+      b ^ (b + zero) relate b (b +_zero_≈)
+    } a) ≡_to_=
+}
+
+bizen: (ℝ quotient ≈) semigroup_· {
+  let ·_·: [a, b, c:]
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d · e) · f} {
+      d, e, f ^ d · (e · f)
+    } {d, e, f ^ ((d · e) · f) relate (d · (e · f)) (d ·_·_≈ e f)} a b c) ≡_to_=
+}
+
+bizen: (ℝ quotient ≈) monoid_· {
+  let one_·: [a:]
+    ≔ (quotient~squash induction_path (one ·) {b ^ b} {
+      b ^ (one · b) relate b (b one_·_≈)
+    } a) ≡_to_=
+
+  let ·_one: [a:]
+    ≔ (quotient~squash induction_path {b ^ b · one} {b ^ b} {
+      b ^ (b · one) relate b (b ·_one_≈)
+    } a) ≡_to_=
+}
+
+bizen: (ℝ quotient ≈) semiring {
+  let +_commute: [a, b:]
+    ≔ (quotient~squash induction_path₂ + {c, d ^ d + c} {
+      c, d ^
+        (c + d) relate (d + c) ((c + d) =_to_≈ (d + c) (c real~+_commute d))
+    } a b) ≡_to_=
+
+  let ·_+: [a, b, c:]
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e + f)} {
+      d, e, f ^ (d · e) + (d · f)
+    } {d, e, f ^ (d · (e + f)) relate ((d · e) + (d · f)) (d ·_+_≈ e f)} a b c)
+      ≡_to_=
+
+  let +_·: [a, b, c:]
+    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) · f} {
+      d, e, f ^ (d · f) + (e · f)
+    } {d, e, f ^ ((d + e) · f) relate ((d · f) + (e · f)) (d +_·_≈ e f)} a b c)
+      ≡_to_=
+
+  let zero_·: [a:]
+    ≔ (quotient~squash induction_path (zero ·) {_ ^ zero} {
+      b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
+    } a) ≡_to_=
+
+  let ·_zero: [a:]
+    ≔ (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
+      b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
+    } a) ≡_to_=
+}
+
+bizen: (ℝ quotient ≈) ring {
+  let +_-: [a:]
+    ≔ (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
+      b ^ (b + (b -)) relate zero (b +_-_≈)
+    } a) ≡_to_=
+
+  let -_+: [a:]
+    ≔ (quotient~squash induction_path {b ^ (b -) + b} {_ ^ zero} {
+      b ^ ((b -) + b) relate zero (b -_+_≈)
+    } a) ≡_to_=
+}
+
+## multiplication of reals is commutative.
+show let ·_commute: [a, b: ℝ quotient ≈; (a · b) = (b · a)]
+  ≔ (quotient~squash induction_path₂ · {c, d ^ d · c} {
+    c, d ^ (c · d) relate (d · c) ((c · d) =_to_≈ (d · c) (c real~·_commute d))
+  } a b) ≡_to_=
+
+# the order. a relation leaveth the quotient for `truth`, which is a set.
+# `at_most` is a proposition on `ℝ`, while `below` and `apart` carry the step
+# that witnesseth them, so they leave truncated.
+## `a at_most b` is a proposition: its checks are equalities of `𝟚`, a set.
+let lemma_at_most_proposition: [a, b: ℝ; (a real~at_most b) proposition] ≔ {
+  _ ^ ≍_to_=_set =_proposition
+} function_proposition
+
+## a function carried under the truncation.
+let lemma_map: [@A, @B: *; f: [A; B]; A truncate; B truncate]
+  ≔ truncate~squash truncate~out {a ^ (a f) truncate~inside}
+
+## a relation of truth values on `ℝ` that `≈` keepeth on each side, lifted to
+## the quotient.
+let lift
+  : [relation: [ℝ; ℝ; truth];
+    former: [a, a′, b: ℝ; a ≈ a′; (a relation b).proof; (a′ relation b).proof];
+    latter: [a, b, b′: ℝ; b ≈ b′; (a relation b).proof; (a relation b′).proof];
+    ℝ quotient ≈; ℝ quotient ≈; truth]
+  ≔ truth_set out₂ relation {
+    a, a′, b, r ^
+      (a relation b) truth~extend (a′ relation b) (a former a′ b r)
+        (a′ former a b (a ≈_symmetry a′ r))
+  } {
+    a, b, b′, r ^
+      (a relation b) truth~extend (a relation b′) (a latter b b′ r)
+        (a latter b′ b (b ≈_symmetry b′ r))
+  }
+
+## a truncation is a proposition.
+let lemma_truncate_proposition: [A: *; (A truncate) proposition]
+  ≔ truncate~squash
+
+## each relation's truth value on `ℝ`, and how `≈` keepeth it on each side.
+let at_most_relation: [a, b: ℝ; truth]
+  ≔ (a real~at_most b) make (a lemma_at_most_proposition b)
+
+let at_most_former
+  : [a, a′, b: ℝ; r: a ≈ a′; ab: a real~at_most b; a′ real~at_most b]
+  ≔ a′ real~at_most_transit a b (a′ ≈_at_most_former a (a ≈_symmetry a′ r)) ab
+
+let at_most_latter
+  : [a, b, b′: ℝ; r: b ≈ b′; ab: a real~at_most b; a real~at_most b′]
+  ≔ a real~at_most_transit b b′ ab (b ≈_at_most_former b′ r)
+
+let below_relation: [a, b: ℝ; truth]
+  ≔ ((a real~below b) truncate) make
+    ((a real~below b) lemma_truncate_proposition)
+
+let below_former
+  : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~below b) truncate;
+    (a′ real~below b) truncate]
+  ≔ {u ^ a ≈_below_≈ a′ b b r (b ≈_reflect) u} lemma_map ab
+
+let below_latter
+  : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~below b) truncate;
+    (a real~below b′) truncate]
+  ≔ {u ^ a ≈_below_≈ a b b′ (a ≈_reflect) r u} lemma_map ab
+
+let apart_relation: [a, b: ℝ; truth]
+  ≔ ((a real~apart b) truncate) make
+    ((a real~apart b) lemma_truncate_proposition)
+
+let apart_former
+  : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~apart b) truncate;
+    (a′ real~apart b) truncate]
+  ≔ {
+    u inject₀ ^ (a ≈_below_≈ a′ b b r (b ≈_reflect) u) inject₀,
+    u inject₁ ^ (b ≈_below_≈ b a a′ (b ≈_reflect) r u) inject₁
+  } lemma_map ab
+
+let apart_latter
+  : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~apart b) truncate;
+    (a real~apart b′) truncate]
+  ≔ {
+    u inject₀ ^ (a ≈_below_≈ a b b′ (a ≈_reflect) r u) inject₀,
+    u inject₁ ^ (b ≈_below_≈ b′ a a r (a ≈_reflect) u) inject₁
+  } lemma_map ab
+
+let at_most_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
+  ≔ at_most_relation lift at_most_former at_most_latter
+
+let below_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
+  ≔ below_relation lift below_former below_latter
+
+let apart_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
+  ≔ apart_relation lift apart_former apart_latter
+
+## `s` is at most `t`: every representative of `s` is at most every one of
+## `t`, as `real.tung`'s `at_most` saith.
+show let at_most: [s, t: ℝ quotient ≈; *] ≔ (s at_most_truth t).proof
+
+## `s` is tightly below `t`: some step showeth a representative of `t` above
+## one of `s`, though not which.
+show let below: [s, t: ℝ quotient ≈; *] ≔ (s below_truth t).proof
+
+## `s` and `t` are apart: one is tightly below the other, though not which.
+show let apart: [s, t: ℝ quotient ≈; *] ≔ (s apart_truth t).proof
+
+## the order's relations are propositions, as their truth values say.
+let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition] ≔ {
+  _, _ ^ proposition_proposition
+} induction₂ lemma_at_most_proposition s t
+
+let below_proposition: [s, t: ℝ quotient ≈; (s below t) proposition] ≔ {
+  _, _ ^ proposition_proposition
+} induction₂ {a, b ^ (a below_relation b).proof_proposition} s t
+
+let apart_proposition: [s, t: ℝ quotient ≈; (s apart t) proposition] ≔ {
+  _, _ ^ proposition_proposition
+} induction₂ {a, b ^ (a apart_relation b).proof_proposition} s t
+
+## every real is at most itself.
+show let at_most_reflect: [s: ℝ quotient ≈; s at_most s] ≔ {
+  t ^ t at_most_proposition t
+} quotient~induction real~at_most_reflect s
+
+## `at_most` goeth through.
+show let at_most_transit
+  : [s, t, u: ℝ quotient ≈; s at_most t; t at_most u; s at_most u]
+  ≔ {
+    s′, _, u′ ^ {_ ^ {_ ^ s′ at_most_proposition u′} function_proposition}
+      function_proposition
+  } induction₃ real~at_most_transit s t u
+
+## reals at most each other are equal.
+show let at_most_both: [s, t: ℝ quotient ≈; s at_most t; t at_most s; s = t] ≔ {
+  _, _ ^ {_ ^ {_ ^ quotient~squash =_proposition} function_proposition}
+    function_proposition
+} induction₂ {a, b, ab, ba ^ a relate_= b (a at_most_≈ b ab ba)} s t
+
+## adding the same real keepeth `at_most`.
+show let +_at_most
+  : [s, t, u: ℝ quotient ≈; s at_most t; (s + u) at_most (t + u)]
+  ≔ {
+    s′, t′, u′ ^ {_ ^ (s′ + u′) at_most_proposition (t′ + u′)}
+      function_proposition
+  } induction₃ {
+    a, b, c, ab ^ a real~+_at_most b c c ab (c real~at_most_reflect)
+  } s t u
+
+## no real is tightly below itself.
+show let below_self: [s: ℝ quotient ≈; s below s; 𝟘] ≔ {
+  _ ^ {_ ^ {}} function_proposition
+} quotient~induction {a, aa ^ {} truncate~out (a real~below_self) aa} s
+
+## `below` goeth through.
+show let below_transit: [s, t, u: ℝ quotient ≈; s below t; t below u; s below u]
+  ≔ {
+    s′, _, u′ ^ {_ ^ {_ ^ s′ below_proposition u′} function_proposition}
+      function_proposition
+  } induction₃ {
+    a, b, c, ab, bc ^
+      truncate~squash truncate~out {
+        u ^ (a real~below_transit b c u) lemma_map bc
+      } ab
+  } s t u
+
+## a real tightly below another is at most it.
+show let below_at_most: [s, t: ℝ quotient ≈; s below t; s at_most t] ≔ {
+  s′, t′ ^ {_ ^ s′ at_most_proposition t′} function_proposition
+} induction₂ {
+  a, b, ab ^
+    (a lemma_at_most_proposition b) truncate~out (a real~below_at_most b) ab
+} s t
+
+## adding the same real keepeth `below`.
+show let +_below: [s, t, u: ℝ quotient ≈; s below t; (s + u) below (t + u)] ≔ {
+  s′, t′, u′ ^ {_ ^ (s′ + u′) below_proposition (t′ + u′)} function_proposition
+} induction₃ {a, b, c, ab ^ (a real~+_below b c) lemma_map ab} s t u
+
+## no real is apart from itself.
+show let apart_self: [s: ℝ quotient ≈; s apart s; 𝟘] ≔ {
+  _ ^ {_ ^ {}} function_proposition
+} quotient~induction {a, aa ^ {} truncate~out (a real~apart_self) aa} s
+
+## apartness is symmetric.
+show let apart_symmetry: [s, t: ℝ quotient ≈; s apart t; t apart s] ≔ {
+  s′, t′ ^ {_ ^ t′ apart_proposition s′} function_proposition
+} induction₂ {a, b, ab ^ (a real~apart_symmetry b) lemma_map ab} s t
+
+## reals that are not apart are equal.
+show let apart_tight: [s, t: ℝ quotient ≈; (s apart t) ¬; s = t] ≔ {
+  _, _ ^ {_ ^ quotient~squash =_proposition} function_proposition
+} induction₂ {
+  a, b, not_apart ^
+    a relate_= b (a real~apart_tight b {ab ^ (ab truncate~inside) not_apart})
+} s t
+
+# the inverse. a real apart from `zero` hath one inverse, so its inverse is
+# found from any witness of apartness, which the truncation hideth.
+type reciprocate_of: [s: ℝ quotient ≈; *] {
+  reciprocate_with: [value: ℝ quotient ≈; law: (s · value) = one;
+    s reciprocate_of]
+}
+
+## a real hath one inverse at most: `r = r · (s · r′) = (s · r) · r′ = r′`.
+let lemma_reciprocate_of_proposition
+  : [s: ℝ quotient ≈; (s reciprocate_of) proposition]
+  ≔ {
+    r reciprocate_with rl, r′ reciprocate_with rl′ ^ (
+      let same: r = r′
+        ≔ (((r ·_one) is~symmetry) is~transit
+          ((r ·) is~leibnitz (rl′ is~symmetry))) is~transit
+          ((((r ·_· s r′) is~symmetry) is~transit
+            ((_ · r′) is~leibnitz (r ·_commute s))) is~transit
+            (((_ · r′) is~leibnitz rl) is~transit (r′ one_·)))
+      let path ≔ same =_to_≡
+      yield {
+        i ^
+          (i path) reciprocate_with
+            (i
+              ({j ^ (s · (j path)) = one} proposition_path_over {
+                _ ^ quotient~squash =_proposition
+              } rl rl′))
+      }
+    )
+  }
+
+let lemma_reciprocate_of: [s: ℝ quotient ≈; s apart zero; s reciprocate_of] ≔ {
+  s′ ^ {_ ^ s′ lemma_reciprocate_of_proposition} function_proposition
+} quotient~induction {
+  a ^
+    ((a quotient~inside) lemma_reciprocate_of_proposition) truncate~out {
+      w ^
+        ((a real~reciprocate w) quotient~inside) reciprocate_with
+          ((a · (a real~reciprocate w)) relate_= one (a ·_reciprocate_≈ w))
+    }
+} s
+
+## the inverse of a real apart from `zero`.
+show let reciprocate: [s: ℝ quotient ≈; apart_zero: s apart zero; ℝ quotient ≈]
+  ≔ (s lemma_reciprocate_of apart_zero).value
+
+## a real times its inverse is `one`.
+show let ·_reciprocate
+  : [s: ℝ quotient ≈; apart_zero: s apart zero;
+    (s · (s reciprocate apart_zero)) = one]
+  ≔ (s lemma_reciprocate_of apart_zero).law
+
+## a real's inverse times it is `one`.
+show let reciprocate_·
+  : [s: ℝ quotient ≈; apart_zero: s apart zero;
+    ((s reciprocate apart_zero) · s) = one]
+  ≔ ((s reciprocate apart_zero) ·_commute s) is~transit
+    (s ·_reciprocate apart_zero)

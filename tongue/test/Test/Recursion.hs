@@ -12,7 +12,7 @@ group = do
   memo <- exampleSource "index_memo.tung"
   functions <- exampleSource "function_recursion.tung"
   wellFounded <- exampleSource "wellfounded.tung"
-  accessible <- loadLibrary ["type/accessible.tung", "type/list_theorem.tung", "type/natural.tung", "often.tung"]
+  accessible <- loadLibrary ["type/accessible.tung", "collection/list_theorem.tung", "number/natural.tung", "often.tung"]
   pure (wellFoundedTests accessible wellFounded ++ boundedTests accessible ++ positiveTests ++ indexRecursionTests accessible indexed ++ indexMemoTests memo ++ functionRecursionTests accessible functions ++ rejectionTests)
 
 -- library measure recursion retaineth checked decrease proofs and dependent results.
@@ -54,9 +54,9 @@ boundedTests library =
       bring class/hath_cardinality.tung
       bring often.tung
       bring type/accessible.tung
-      bring type/list.tung
-      bring type/list_theorem.tung
-      bring type/natural.tung
+      bring collection/list.tung
+      bring collection/list_theorem.tung
+      bring number/natural.tung
       let halve: [n:ℕ; ℕ] ≔
         {_ ^ ℕ} wellfounded_recur_by {x ^ x} below_wellfounded
           {n, recur ^ match n {

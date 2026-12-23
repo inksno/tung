@@ -1,9 +1,9 @@
 bring _foreign.tung
-bring class/algebra/total/hath_divide.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_negate.tung
+bring algebra/total/hath_divide.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_negate.tung
 bring constant.tung
-bring type/float.tung
+bring number/float.tung
 
 show class elementary: [A: *; @: A hath_÷; *] {
   let exponent: [A; A]

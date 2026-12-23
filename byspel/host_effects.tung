@@ -1,10 +1,10 @@
 ## runner effects beyond the console, through the library's host bindings.
 bring _foreign.tung
 bring effect/file.tung
-bring type/and.tung
-bring type/one.tung
+bring finite/one.tung
+bring logic/and.tung
+bring logic/or.tung
 bring type/optional.tung
-bring type/or.tung
 bring type/string/building.tung
 
 let then: [@A, @B: *; first: A effect; after: B effect; B effect]

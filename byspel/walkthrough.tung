@@ -9,20 +9,20 @@
 # file's last name, as `list~empty`; a word after the path chooseth another
 # qualifier. a `tung.yaml` file nameth the libraries a project useth, and
 # `often.tung` bringeth the common names.
-bring class/algebra/partial/semigroupoid.tung
+bring algebra/partial/semigroupoid.tung
+bring collection/list.tung
+bring collection/table.tung hashmap
 bring effect/fallible.tung
+bring homotopy/equivalent.tung
+bring homotopy/path.tung
+bring homotopy/truncate.tung
 bring is.tung
+bring level/raise.tung
+bring logic/and.tung
+bring logic/or.tung
 bring often.tung
-bring type/and.tung
-bring type/equivalent.tung
 bring type/hade.tung
-bring type/list.tung
 bring type/optional.tung
-bring type/or.tung
-bring type/path.tung
-bring type/raise.tung
-bring type/table.tung hashmap
-bring type/truncate.tung
 
 # 1. values
 # `let name: type ≔ value` defineth a name; the type may be left to
@@ -248,7 +248,7 @@ let two_and_two: (+2 + +2) = +4 ≔ reflect
 
 # a proof for every natural recurreth: the call on `m` proveth the smaller
 # case, and `leibnitz` applieth `next` to both sides. it is qualified, since
-# `type/path.tung` showeth a `leibnitz` for paths.
+# `homotopy/path.tung` showeth a `leibnitz` for paths.
 let zero_+: [n: ℕ; (0 + n) = n] ≔ match n {
   0      ^ reflect,
   m next ^ next is~leibnitz (m zero_+)
@@ -321,7 +321,7 @@ let around: [circle; ℕ] ≔ {
 }
 
 # `A truncate` keepeth only that A hath a value, not which: `squash` joineth
-# any two, so all are equal. `type/quotient.tung` buildeth quotients so.
+# any two, so all are equal. `homotopy/quotient.tung` buildeth quotients so.
 let all_one: (+1 inside) = (+2 inside) ≔ squash_=
 
 # 16. effects

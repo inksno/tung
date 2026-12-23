@@ -1,0 +1,74 @@
+bring algebra/order/hath_at_most.tung
+bring algebra/order/order_partial.tung
+bring algebra/order/order_total.tung
+bring combinator.tung
+bring finite/two.tung
+bring is.tung
+
+## a carrier whose every pair hath a supremum.
+show class semilattice_upper: [A: *; *] {
+  let ⋎: [A; A; A]
+
+  let ⋎_swallow: [a: A; (a ⋎ a) = a]
+
+  let ⋎_commute: [a, b: A; (a ⋎ b) = (b ⋎ a)]
+
+  let ⋎_⋎: [a, b, c: A; ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))]
+}
+
+bizen: [@: B semilattice_upper; @A: *; (A → B) semilattice_upper] {
+  let ⋎: [f, g, a:] ≔ (a f) ⋎ (a g)
+
+  let ⋎_swallow: [f:] ≔ {a ^ (a f) ⋎_swallow} extend
+
+  let ⋎_commute: [f, g:] ≔ {a ^ (a f) ⋎_commute (a g)} extend
+
+  let ⋎_⋎: [f, g, h:] ≔ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
+}
+
+## for a total order, `a ⋎ b` is `b` when `a ≤ b` holdeth.
+show let ⋎_yea
+  : [@: A order_total; a, b: A; k: (a ≤ b) = yea; ((a ≤ b) if b a) = b]
+  ≔ (_ if b a) leibnitz k
+
+## for a total order, `a ⋎ b` is `a` when `a ≤ b` faileth.
+show let ⋎_nay
+  : [@: A order_total; a, b: A; k: (a ≤ b) = nay; ((a ≤ b) if b a) = a]
+  ≔ (_ if b a) leibnitz k
+
+bizen: [@: A order_total; A semilattice_upper] {
+  let ⋎: [a, b:] ≔ (a ≤ b) if b a
+
+  # each comparison outcome chooseth a, so matching on it proveth the law.
+  let ⋎_swallow: [a:] ≔ match a ≤ a {
+    yea ^ reflect,
+    nay ^ reflect
+  }
+
+  let ⋎_commute: [a, b:] ≔ (a ≤ b) inspect {
+    yea, k₀ ^ (b ≤ a) inspect {
+      yea, k₁ ^ (a ≤_= b k₀ k₁) symmetry,
+      nay, _  ^ reflect
+    },
+    nay, k₀ ^ (b ≤ a) inspect {
+      yea, _  ^ reflect,
+      nay, k₁ ^ match ((a ≤_flip b k₀) symmetry) transit k₁ {}
+    }
+  }
+
+  let ⋎_⋎: [a, b, c:] ≔ (a ≤ b) inspect {
+    yea, k₀ ^ (b ≤ c) inspect {
+      yea, k₁ ^ (a ⋎_yea c (a ≤_yea_transit b c k₀ k₁)) symmetry,
+      nay, _  ^ (a ⋎_yea b k₀) symmetry
+    },
+    nay, k₀ ^ (b ≤ c) inspect {
+      yea, _  ^ reflect,
+      nay, k₁ ^ (a ≤ c) inspect {
+        yea, k₂ ^
+          ((a ≤_= c k₂ (c ≤_yea_transit b a (b ≤_flip c k₁) (a ≤_flip b k₀)))
+            symmetry) transit ((a ⋎_nay b k₀) symmetry),
+        nay, _ ^ (a ⋎_nay b k₀) symmetry
+      }
+    }
+  }
+}

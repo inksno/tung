@@ -1,7 +1,7 @@
 bring class/hath_equal.tung
+bring finite/three.tung
+bring finite/two.tung
 bring is.tung
-bring type/three.tung
-bring type/two.tung
 
 ## a boolean predicate that holdeth of one side of an equality holdeth of the
 ## other.

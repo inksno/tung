@@ -1,6 +1,6 @@
 ## host effects come from library. the catalogue checketh each binding's type.
 bring _foreign.tung
-bring type/one.tung
+bring finite/one.tung
 bring type/optional.tung
 
 ## sequencing discardeth the first outcome.

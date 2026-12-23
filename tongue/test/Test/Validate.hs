@@ -14,7 +14,7 @@ group =
 accepted :: [(String, String)]
 accepted =
   [ ("distinct declarations", "type _pair: * { pair: _pair } class hath_≍:[a:*; *] { let same:[a; a] }"),
-    ("explicit aliases override colliding defaults", "bring type/list.tung data_list bring syntax/list.tung syntax_list"),
+    ("explicit aliases override colliding defaults", "bring collection/list.tung data_list bring syntax/list.tung syntax_list"),
     ("explicit aliases distinguish extension-sharing paths", "bring a.tung one bring a.extra.tung two"),
     ("explicit aliases distinguish dotted directories", "bring pkg.one/query.tung one bring pkg.two/query.tung two"),
     ("field names may repeat in separate types", "type first: * { first_of: [x: ℤ; first] } type second: * { second_of: [x: ℤ; second] }")
@@ -23,7 +23,7 @@ accepted =
 rejected :: [(String, String, String)]
 rejected =
   [ ("a top-level declaration hath a name", "a top-level let requireth a name", "let _ ≔ +1"),
-    ("colliding default use aliases", "bring namespace 'list' nameth both 'type/list.tung' and 'syntax/list.tung'", "bring type/list.tung bring syntax/list.tung"),
+    ("colliding default use aliases", "bring namespace 'list' nameth both 'collection/list.tung' and 'syntax/list.tung'", "bring collection/list.tung bring syntax/list.tung"),
     ("duplicate class declarations", "top-level name repeateth 'hath_≍'", "show class hath_≍:[a:*; *] {} class hath_≍:[a:*; *] {}"),
     ("type alias and data declarations share a namespace", "top-level name repeateth 'hath_≍'", "type hath_≍: * {} let hath_≍:* ≔ ℤ"),
     ("a class and its member share a namespace", "top-level name repeateth 'hath_≍'", "class hath_≍:[a:*; *] { let hath_≍:[a; a] }"),
@@ -50,4 +50,4 @@ validationCase name expected source =
       result = checkSource False source (Map.difference imports libraryPaths)
    in maybe (expectEq name "type ok" result) (\fragment -> expectFailure name "type error:" fragment result) expected
   where
-    libraryPaths = Map.fromList [(path, ()) | path <- ["type/list.tung", "often.tung", "is.tung"]]
+    libraryPaths = Map.fromList [(path, ()) | path <- ["collection/list.tung", "often.tung", "is.tung"]]

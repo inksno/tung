@@ -1,8 +1,8 @@
-bring type/and.tung
-bring type/one.tung
+bring finite/one.tung
+bring finite/two.tung
+bring logic/and.tung
 bring type/optional.tung
 bring type/task.tung
-bring type/two.tung
 
 show task
 

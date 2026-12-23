@@ -1,5 +1,5 @@
-bring class/algebra/partial/category.tung
-bring class/algebra/partial/semigroupoid.tung
+bring algebra/partial/category.tung
+bring algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung

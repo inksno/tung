@@ -1,0 +1,21 @@
+bring algebra/partial/category.tung
+bring algebra/partial/semigroupoid.tung
+bring finite/one.tung
+bring is.tung
+
+## the singleton category.
+bizen: 𝟙 semigroupoid {
+  let ➝: [_, _:] ≔ 𝟙
+
+  let ▽: [_, _:] ≔ only
+
+  let ▽_▽: [_, _, _:] ≔ reflect
+}
+
+bizen: 𝟙 category {
+  let identity ≔ only
+
+  let identity_▽: [f:] ≔ match f { only ^ reflect }
+
+  let ▽_identity: [f:] ≔ match f { only ^ reflect }
+}

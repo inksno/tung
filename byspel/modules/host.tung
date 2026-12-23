@@ -1,6 +1,6 @@
 ## the library's host bindings, shown again to every importing module.
 bring _foreign.tung
-bring type/one.tung
+bring finite/one.tung
 
 show 𝟙, only, write, effect_pure, effect_bind
 

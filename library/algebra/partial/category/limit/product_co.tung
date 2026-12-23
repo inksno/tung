@@ -1,0 +1,14 @@
+bring algebra/partial/category.tung
+bring algebra/partial/category/dual.tung
+bring algebra/partial/category/isomorphism.tung
+bring algebra/partial/category/limit.tung
+bring algebra/partial/category/limit/product.tung
+
+show let coproduct: [@: object category; a₀, a₁: object; *]
+  ≔ (a₀ dual~make) product (a₁ dual~make)
+
+## two coproducts have isomorphic apexes.
+show let unique
+  : [@: object category; @a₀, @a₁: object; s, t: a₀ coproduct a₁;
+    (s.apex unmake) ≅ (t.apex unmake)]
+  ≔ (s limit~unique t) ≅_unmake

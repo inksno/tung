@@ -1,14 +1,14 @@
-bring class/algebra/order/semilattice_lower.tung
-bring class/algebra/order/semilattice_lower_bounded.tung
-bring class/algebra/order/semilattice_upper.tung
-bring class/algebra/order/semilattice_upper_bounded.tung
-bring class/algebra/total/hath_add.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_zero.tung
-bring class/algebra/total/monoid_add.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
+bring algebra/order/semilattice_lower.tung
+bring algebra/order/semilattice_lower_bounded.tung
+bring algebra/order/semilattice_upper.tung
+bring algebra/order/semilattice_upper_bounded.tung
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/hath_zero.tung
+bring algebra/total/monoid_add.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/semigroup_multiply.tung
 
 show class catamorphism: [F: [*; *]; *] {
   let gather₀: [@A, @B: *; A F; B; [A; B; B]; B]

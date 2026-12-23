@@ -1,5 +1,5 @@
 bring _foreign.tung
-bring type/one.tung
+bring finite/one.tung
 bring web/request.tung
 bring web/response.tung
 

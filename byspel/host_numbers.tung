@@ -1,10 +1,10 @@
-bring type/and.tung
-bring type/one.tung
+bring finite/one.tung
 ## pure host functions compute during checking when every input is a literal.
 ## a comparison returneth the library's `𝟚`; a partial operation returneth an
 ## option, which is none when no outcome existeth.
+bring finite/two.tung
+bring logic/and.tung
 bring type/optional.tung
-bring type/two.tung
 
 let +: [ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
 

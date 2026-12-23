@@ -13,7 +13,7 @@ import Tung.Source (inferSourceExpression, normaliseSourceExpression, parseSourc
 group :: IO [Test]
 group = do
   example <- exampleSource "effect_loop.tung"
-  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "type/one.tung", "type/optional.tung", "type/and.tung"]
+  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "finite/one.tung", "type/optional.tung", "logic/and.tung"]
   pure (hostSchemaTests ++ yieldTests ++ tests library example)
 
 -- public erasure requireth a complete, validated typing judgement.
@@ -144,13 +144,13 @@ tests library example =
     -- the model shareth the binding's checked type, so its universe
     -- parameters agree with the family the annotation nameth.
     accepts "a model's annotation may name a universe-polymorphic family" $
-      compileWith library "type/natural.tung" (prelude ++ "bring type/and.tung let divide:[ℕ; ℕ; ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
+      compileWith library "number/natural.tung" (prelude ++ "bring logic/and.tung let divide:[ℕ; ℕ; ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
     -- only the library file whose model is tested may give one, so a wrong
     -- model elsewhere cannot make a proof contradict a computation.
-    rejectContaining "a model belongeth to its catalogued library file" "belongeth to type/natural.tung" $
+    rejectContaining "a model belongeth to its catalogued library file" "belongeth to number/natural.tung" $
       compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
     accepts "a catalogued file checked by its full path may give its model" $
-      compileWith library "/checked/library/type/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
+      compileWith library "/checked/library/number/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
       compile "let wrap:[@A:*; a: A; A effect] ≔ 'effect_pure' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
@@ -179,7 +179,7 @@ hostSchemaTests =
   [ malformed
       "an empty canonical truth type cannot receive a host result"
       truthBinding
-      [("type/two.tung", "show type 𝟚:* {} ")],
+      [("finite/two.tung", "show type 𝟚:* {} ")],
     rejectContaining "a data family cannot counterfeit an opaque task handle" "requireth a different type" $
       compileProject
         (SourceModule "host_schema.tung")
@@ -196,11 +196,11 @@ hostSchemaTests =
     malformed
       "a canonical list requireth its element field type"
       """
-      bring type/list.tung
+      bring collection/list.tung
       let to_string:[unicode list; string] ≔ 'list_to_string' foreign
 
       """
-      [("type/list.tung", wrongList)],
+      [("collection/list.tung", wrongList)],
     malformed
       "nested host schemas validate their stored data"
       """
@@ -211,35 +211,35 @@ hostSchemaTests =
       """
       [ ( "web/request.tung",
           """
-          bring type/table.tung
+          bring collection/table.tung
           show type request:* { make:[string; string; string table string; string; request] }
 
           """
         ),
         ( "web/response.tung",
           """
-          bring type/table.tung
+          bring collection/table.tung
           show type response:* { make:[ℕ; string table string; string; response] }
 
           """
         ),
-        ( "type/table.tung",
+        ( "collection/table.tung",
           """
-          bring type/list.tung
-          bring type/and.tung
+          bring collection/list.tung
+          bring logic/and.tung
           show type table:[A:*; B:*; *] { from_list:[(A ∧ B) list; A table B] }
 
           """
         ),
-        ("type/and.tung", "show type ∧:[A:*; B:*; *] { ⸴:[A; B; A ∧ B] } "),
-        ("type/list.tung", wrongList)
+        ("logic/and.tung", "show type ∧:[A:*; B:*; *] { ⸴:[A; B; A ∧ B] } "),
+        ("collection/list.tung", wrongList)
       ],
-    normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "type/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
+    normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "finite/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
   ]
   where
     truthBinding =
       """
-      bring type/two.tung
+      bring finite/two.tung
       let same:[ℤ; ℤ; 𝟚] ≔ 'equal_integer' foreign
 
       """
@@ -252,4 +252,4 @@ withoutMain = unlines . takeWhile (not . isPrefixOf "let main:") . lines
 
 -- the library's host bindings, unit, and option.
 prelude :: String
-prelude = "bring _foreign.tung bring type/one.tung bring type/optional.tung "
+prelude = "bring _foreign.tung bring finite/one.tung bring type/optional.tung "

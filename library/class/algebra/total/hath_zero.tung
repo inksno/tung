@@ -1,9 +1,0 @@
-bring type/two.tung
-
-show class hath_zero: [carrier: *; *] {
-  let zero: carrier
-}
-
-bizen: 𝟚 hath_zero {
-  let zero ≔ nay
-}

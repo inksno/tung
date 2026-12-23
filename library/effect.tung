@@ -1,11 +1,11 @@
 bring _foreign.tung
-bring class/algebra/partial/category.tung
+bring algebra/partial/category.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring combinator.tung
+bring finite/one.tung
 bring is.tung
-bring type/one.tung
 
 # a free inductive `effect` cannot replace the assumptions below while `fast`
 # existeth: a fast declaration is sound only because every effect type is a

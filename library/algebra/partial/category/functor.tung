@@ -1,0 +1,29 @@
+bring algebra/partial/category.tung
+bring algebra/partial/semigroupoid.tung
+bring is.tung
+
+## functor.
+show type ⇒: [A, B: *; @: A category; @: B category; *] {
+  make: [object: [A; B]; map: [@a₀, @a₁: A; a₀ ➝ a₁; (a₀ object) ➝ (a₁ object)];
+    identity_map: [@a: A;
+      ((category~identity @A @_ @a) map) = category~identity];
+    ▽_map: [@a₀, @a₁, @a₂: A; f₀: a₀ ➝ a₁; f₁: a₁ ➝ a₂;
+      ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]; A ⇒ B]
+}
+
+## functor composition.
+show let ▷
+  : [@: A category; @: B category; @: C category; f: A ⇒ B; g: B ⇒ C; A ⇒ C]
+  ≔ {a ^ (a f.object) g.object} make {h ^ (h f.map) g.map} {
+    @a ^
+      (g.map leibnitz (f.identity_map @a)) transit
+        (g.identity_map @(a f.object))
+  } {
+    h₀, h₁ ^
+      (g.map leibnitz (h₀ f.▽_map h₁)) transit ((h₀ f.map) g.▽_map (h₁ f.map))
+  }
+
+## the identity functor.
+show let identity: [@: A category; A ⇒ A] ≔ {a ^ a} make {h ^ h} {
+  @a ^ reflect
+} {h₀, h₁ ^ reflect}

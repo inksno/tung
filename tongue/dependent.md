@@ -198,7 +198,7 @@ and runtime erasure is separate.
   would differ in levels alone.
 - since universes are not cumulative, a type is raised to a higher universe
   by an explicit lift whose own level is free, as lean's `ULift` and agda's
-  `Lift`: `type/raise.tung` declareth
+  `Lift`: `level/raise.tung` declareth
   `raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }`. no field nameth
   `v`, so only a written level keepeth it; each use chooseth it.
   rocq's cumulativity would raise a type without a lift, but maketh
@@ -420,7 +420,7 @@ giveth the source syntax.
   which is the identity at `r`, so each line beginneth at the identity's
   field type. the identity's contraction of a fibre's path is the square of
   the path at the meet of two points, built by composition as
-  `type/path.tung`'s `meet` is.
+  `homotopy/path.tung`'s `meet` is.
 - coercion along a line of glue types readeth the line at a fresh
   variable and restricteth it to points; every later step taketh fresh
   variables below that one, since a restricted value would read a fresh
@@ -1016,8 +1016,8 @@ regular_holdeth` in `_real` is not unfolded into the rational computation it
 ### higher inductive types
 
 [`higher.tung`](../byspel/higher.tung) showeth a circle, a suspension, and a
-sphere; [`type/truncate.tung`](../library/type/truncate.tung) the
-propositional truncation; and [`type/quotient.tung`](../library/type/quotient.tung)
+sphere; [`homotopy/truncate.tung`](../library/homotopy/truncate.tung) the
+propositional truncation; and [`homotopy/quotient.tung`](../library/homotopy/quotient.tung)
 the set quotient.
 
 - a path constructor is a constructor whose result, after its fields, is a
@@ -1630,7 +1630,7 @@ coercion carrieth `reflect` formally, so a proof built with `extend` is no
 its motive, and matching on it still unifieth its sides. so `=` stayeth an
 ordinary indexed family whose eliminator computeth on `reflect`, rather than
 a swan identity type, and `=_to_≡_to_=` proveth that an equality made a
-path and back is itself. [`type/path.tung`](../library/type/path.tung) proveth
+path and back is itself. [`homotopy/path.tung`](../library/homotopy/path.tung) proveth
 path induction, `induction`, by coercion along a path and its `meet`
 square; the meet and join squares by compositions whose sides are fillers;
 and reversing twice and `transit`'s units and associativity by squares and

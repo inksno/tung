@@ -1,4 +1,4 @@
-bring type/two.tung
+bring finite/two.tung
 
 ## an container whose membership can be decided.
 show class hath_∋: [A, B: *; *] {

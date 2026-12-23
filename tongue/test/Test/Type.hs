@@ -274,7 +274,7 @@ importCases =
     typeErrWith "default use aliases cannot collide" "bring namespace 'item' nameth both 'type/item.tung' and 'syntax/item.tung'" "bring type/item.tung bring syntax/item.tung" defaultAliasCollisionImports,
     typeOkWith "explicit use aliases override colliding defaults" "bring type/item.tung type_item bring syntax/item.tung syntax_item let left ≔ type_item~value let right ≔ syntax_item~value" defaultAliasCollisionImports,
     expect "ambiguous imports suggest surface namespaces" $
-      let message = checkSource False "bring type/natural.tung bring class/algebra/total/semiring.tung let bad ≔ zero" ambiguousZeros
+      let message = checkSource False "bring number/natural.tung bring algebra/total/semiring.tung let bad ≔ zero" ambiguousZeros
        in "natural~zero" `isInfixOf` message && "semiring~zero" `isInfixOf` message && not ("/" `isInfixOf` message),
     typeErrWith "a transit class requireth an explicit re-export" "unknown name 'hidden'" "bring middle.tung class child:[a:*; @:a hidden; *] { let child:[a; a] }" privateClassImports,
     typeErrWith "a transit class cannot be reached through its private namespace" "unknown name 'leaf~hidden'" "bring middle.tung class child:[a:*; @:a leaf~hidden; *] { let child:[a; a] }" privateClassImports,
@@ -291,7 +291,7 @@ importCases =
   ]
   where
     shown = Map.fromList [("file.tung", "show type _box: * { box: _box } let hidden ≔ +1")]
-    unitModule = Map.singleton "type/one.tung" "show type 𝟙: * { only: 𝟙 }"
+    unitModule = Map.singleton "finite/one.tung" "show type 𝟙: * { only: 𝟙 }"
     shadowedFunctionImport = Map.singleton "source.tung" "show let foo:[x: ℤ; ℤ] ≔ x"
     aliased = Map.singleton "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:] ≔ x } show let empty:_item ≔ item"
     reexportMismatchImports =
@@ -340,7 +340,7 @@ importCases =
         ]
     duplicateAliases = Map.fromList [("left.tung", "show let left ≔ +1"), ("right.tung", "show let right ≔ +2")]
     defaultAliasCollisionImports = Map.fromList [("type/item.tung", "show let value ≔ +1"), ("syntax/item.tung", "show let value ≔ +2")]
-    ambiguousZeros = Map.fromList [("type/natural.tung", "show let zero ≔ +0"), ("class/algebra/total/semiring.tung", "show let zero ≔ +1")]
+    ambiguousZeros = Map.fromList [("number/natural.tung", "show let zero ≔ +0"), ("algebra/total/semiring.tung", "show let zero ≔ +1")]
     privateClassImports = Map.fromList [("leaf.tung", "show class hidden:[a:*; *] { let conceal:[a; a] }"), ("middle.tung", "bring leaf.tung")]
     cyclic = Map.fromList [("left.tung", "bring right.tung"), ("right.tung", "bring left.tung")]
 
@@ -350,7 +350,7 @@ tableAndSetCases imports =
     typeErrWith "table, set, powerset, and list empty values are ambiguous bare" "ambiguous name 'empty' is shown by powerset~empty and set~empty and table~empty and list~empty" (source ++ "let bad ≔ empty") imports
   ]
   where
-    source = "bring type/integer.tung bring type/list.tung bring type/table.tung bring type/set.tung bring type/powerset.tung "
+    source = "bring number/integer.tung bring collection/list.tung bring collection/table.tung bring collection/set.tung bring collection/powerset.tung "
     qualifiedValues =
       "let table_value:ℤ table string ≔ table~empty "
         ++ "let set_value:ℤ set ≔ set~empty "
@@ -370,7 +370,7 @@ orderCases imports =
   ]
   where
     rankPrefix =
-      "bring is.tung bring type/two.tung bring class/hath_equal.tung bring class/algebra/order/hath_at_most.tung bring class/algebra/order/order_partial.tung bring class/algebra/order/order_total.tung "
+      "bring is.tung bring finite/two.tung bring class/hath_equal.tung bring algebra/order/hath_at_most.tung bring algebra/order/order_partial.tung bring algebra/order/order_total.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
         ++ "bizen:rank hath_≍ { let ≍ ≔ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
     partialPrefix =
@@ -378,7 +378,7 @@ orderCases imports =
         ++ "bizen:rank order_partial { let ≤ ≔ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay } let ≤_reflect ≔ sorry let ≤_antisymmetry ≔ sorry let ≤_transit ≔ sorry let ≤_= ≔ sorry } "
     totalPrefix = partialPrefix ++ "bizen:rank order_total { let ≤_total ≔ sorry } "
     setPrefix =
-      "bring often.tung bring type/set.tung "
+      "bring often.tung bring collection/set.tung "
         ++ "let smaller:ℤ set ≔ empty put +1 "
         ++ "let larger:ℤ set ≔ smaller put +2 "
 
@@ -396,14 +396,14 @@ boundCases imports =
     typeErrWith "supremum semilattice doth not supply infimum" "unknown name '⋏'" (supremumPrefix ++ "let bad ≔ item ⋏ item") imports
   ]
   where
-    prefix = "bring often.tung bring type/list.tung bring type/natural.tung bring class/functor/catamorphism.tung "
-    powersetPrefix = "bring often.tung bring type/list.tung bring type/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ all "
-    semilatticePrefix = "bring class/algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:; _:] ≔ item let ⋏_swallow ≔ sorry let ⋏_commute ≔ sorry let ⋏_⋏ ≔ sorry } "
-    supremumPrefix = "bring class/algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:; _:] ≔ item let ⋎_swallow ≔ sorry let ⋎_commute ≔ sorry let ⋎_⋎ ≔ sorry } "
+    prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
+    powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ all "
+    semilatticePrefix = "bring algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:; _:] ≔ item let ⋏_swallow ≔ sorry let ⋏_commute ≔ sorry let ⋏_⋏ ≔ sorry } "
+    supremumPrefix = "bring algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:; _:] ≔ item let ⋎_swallow ≔ sorry let ⋎_commute ≔ sorry let ⋎_⋎ ≔ sorry } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
-  [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring type/and.tung let divide_with_leftover:[@a:*; @:a euclidean; x: a; y: a; a ∧ a] ≔ x % y let value:ℤ ∧ ℤ ≔ -5 divide_with_leftover +3" imports,
+  [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring logic/and.tung let divide_with_leftover:[@a:*; @:a euclidean; x: a; y: a; a ∧ a] ≔ x % y let value:ℤ ∧ ℤ ≔ -5 divide_with_leftover +3" imports,
     typeOkWith "float retaineth raw numeric and comparison operations" "bring often.tung let sum:float ≔ 1.0 + 2.0 let quotient:float ≔ 1.0 ÷ 2.0 let compared:𝟚 ≔ 1.0 ≤ 2.0" imports,
     typeErrWith "float doth not claim exact semiring laws" "no bizen of class 'often~semiring' matcheth goal 'float often~semiring'" "bring often.tung let twice:[@a:*; @:a semiring; x: a; a] ≔ x + x let bad:float ≔ 1.0 twice" imports,
     typeErrWith "float doth not claim partial-order laws" "no bizen of class 'often~order_partial' matcheth goal 'float often~order_partial'" "bring often.tung let reflect:[@a:*; @:a order_partial; x: a; 𝟚] ≔ x ≤ x let bad:𝟚 ≔ 1.0 reflect" imports
@@ -546,4 +546,4 @@ parentDictionaryConstraint =
     ++ boxData
     ++ "bizen:[@a:*; @:a hath_parent; (a _box) hath_parent] { let parent: [x box:] ≔ (x parent) box } "
     ++ "bizen:[@a:*; @:a hath_parent; (a _box) child] {}"
-effectPrelude = "bring type/one.tung let pure:[@a:*; a; a effect] ≔ 'effect_pure' foreign "
+effectPrelude = "bring finite/one.tung let pure:[@a:*; a; a effect] ≔ 'effect_pure' foreign "

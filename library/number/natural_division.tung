@@ -1,0 +1,532 @@
+bring algebra/order/hath_at_most.tung
+bring algebra/order/order_partial.tung
+bring algebra/order/order_total.tung
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_divide_leftover.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/semigroup_multiply.tung
+bring algebra/total/semiring.tung
+bring class/equal_to_is.tung
+bring class/hath_equal.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring is.tung
+bring logic/and.tung
+bring logic/or.tung
+bring number/natural.tung
+bring number/natural_binomial.tung
+
+## `a` divideth `b`: some number `k` hath `a · k = b`.
+show type ∣: [a, b: ℕ; *] { divided: [k: ℕ; made: (a · k) = b; a ∣ b] }
+
+## every number divideth itself.
+show let ∣_reflect: [a: ℕ; a ∣ a] ≔ 1 divided (a ·_one)
+
+## every number divideth zero.
+show let ∣_zero: [a: ℕ; a ∣ 0] ≔ 0 divided reflect
+
+## divisibility goeth through.
+show let ∣_transit: [a, b, c: ℕ; first: a ∣ b; other: b ∣ c; a ∣ c]
+  ≔ match first, other {
+    k divided made, l divided made′ ^
+      (k · l) divided >{transit,
+        (a ·_· k l) symmetry,
+        (_ · l) leibnitz made,
+        made′
+      }
+  }
+
+## a divisor of two numbers divideth their sum.
+show let ∣_+: [a, b, c: ℕ; first: a ∣ b; other: a ∣ c; a ∣ (b + c)]
+  ≔ match first, other {
+    k divided made, l divided made′ ^
+      (k + l) divided >{transit,
+        a ·_+ k l,
+        (_ + (a · l)) leibnitz made,
+        (b + _) leibnitz made′
+      }
+  }
+
+## a divisor of a number divideth what it is multiplied by.
+show let ∣_·: [a, b, c: ℕ; first: a ∣ b; a ∣ (b · c)] ≔ match first {
+  k divided made ^
+    (k · c) divided (((a ·_· k c) symmetry) transit ((_ · c) leibnitz made))
+}
+
+## dividing a number is dividing any number the same as it.
+let lemma_∣_=: [d: ℕ; @a, @b: ℕ; equal: a = b; held: d ∣ a; d ∣ b]
+  ≔ equal rewrite @ℕ @a @b @(d ∣) held
+
+## adding one number to both sides keepeth the difference.
+let lemma_+_∸_+: [a, b, c: ℕ; ((a + c) ∸ (b + c)) = (a ∸ b)] ≔ match c {
+  0       ^ reflect,
+  c′ next ^ a lemma_+_∸_+ b c′
+}
+
+## multiplication distributeth over taking away.
+let lemma_·_∸: [a, m, n: ℕ; (a · (m ∸ n)) = ((a · m) ∸ (a · n))] ≔ match m, n {
+  _,       0       ^ reflect,
+  0,       _ next  ^ (a · n) zero_∸ $ symmetry,
+  m′ next, n′ next ^
+    (a lemma_·_∸ m′ n′) transit (((a · m′) lemma_+_∸_+ (a · n′) a) symmetry)
+}
+
+## a divisor of a number and of a sum with it divideth the other summand.
+show let ∣_cancel: [a, b, c: ℕ; first: a ∣ b; both: a ∣ (b + c); a ∣ c]
+  ≔ match first, both {
+    k divided made, l divided made′ ^
+      (l ∸ k) divided >{transit,
+        a lemma_·_∸ l k,
+        (_ ∸ (a · k)) leibnitz made′,
+        ((b + c) ∸ _) leibnitz made,
+        (_ ∸ b) leibnitz (b +_commute c),
+        c +_∸ b
+      }
+  }
+
+## a division's outcome is a pair, which matching taketh apart only when it is
+## built, so each lemma is stated for any outcome `m` of the division, then for
+## the division itself.
+let lemma_leftover_≤_at
+  : [a, b: ℕ; m: ℕ ∧ ℕ; (a % (b next)) = m; ((m project₁) ≤ b) = yea]
+  ≔ match m { q ⸴ r ^ a %_leftover b q r }
+
+## the leftover of dividing `a` by `b next` is at most `b`.
+let lemma_leftover_≤: [a, b: ℕ; (((a % (b next)) project₁) ≤ b) = yea]
+  ≔ a lemma_leftover_≤_at b (a % (b next)) reflect
+
+let lemma_rebuild_at
+  : [a, b: ℕ; m: ℕ ∧ ℕ; (a % (b next)) = m;
+    (((m project₀) · (b next)) + (m project₁)) = a]
+  ≔ match m { q ⸴ r ^ a %_rebuild b q r }
+
+## the quotient and leftover of dividing `a` by `b next` rebuild `a`.
+let lemma_rebuild
+  : [a, b: ℕ;
+    ((((a % (b next)) project₀) · (b next)) + ((a % (b next)) project₁)) = a]
+  ≔ a lemma_rebuild_at b (a % (b next)) reflect
+
+## euclid's division with `f` steps to spare: `a` and `0` give `a`, and `a`
+## and `b next` give the division of `b next` and the leftover of `a`.
+let lemma_euclid: [f, a, b: ℕ; ℕ] ≔ match f {
+  0       ^ a,
+  f′ next ^ match b {
+    0       ^ a,
+    b′ next ^ f′ lemma_euclid (b′ next) ((a % (b′ next)) project₁)
+  }
+}
+
+## the greatest common divisor of two numbers. each step's leftover is below its
+## divisor, so `b` steps suffice. counting steps down keepeth the unfolding
+## plain, where recursion on a wellfounded relation would carry an
+## accessibility proof other than the recursive call's own.
+show let greatest_common_divisor: [a, b: ℕ; ℕ] ≔ b lemma_euclid a b
+
+## a divisor of `b next` divideth `q · (b next)`.
+let lemma_∣_quotient
+  : [a, b, d: ℕ; divisor: d ∣ (b next);
+    d ∣ (((a % (b next)) project₀) · (b next))]
+  ≔ d lemma_∣_= ((b next) ·_commute ((a % (b next)) project₀))
+    (d ∣_· (b next) ((a % (b next)) project₀) divisor)
+
+let lemma_euclid_∣
+  : [f, a, b: ℕ; fits: (b ≤ f) = yea;
+    ((f lemma_euclid a b) ∣ a) ∧ ((f lemma_euclid a b) ∣ b)]
+  ≔ match f {
+    0 ^ match b {
+      0      ^ (a ∣_reflect) ⸴ (a ∣_zero),
+      _ next ^ match fits {}
+    },
+    f′ next ^ match b {
+      0       ^ (a ∣_reflect) ⸴ (a ∣_zero),
+      b′ next ^ (
+        let r ≔ (a % (b′ next)) project₁
+        let g ≔ f′ lemma_euclid (b′ next) r
+        let below ≔ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
+        yield match f′ lemma_euclid_∣ (b′ next) r below {
+          on_b ⸴ on_r ^
+            (g lemma_∣_= (a lemma_rebuild b′)
+              (g ∣_+ (((a % (b′ next)) project₀) · (b′ next)) r
+                (a lemma_∣_quotient b′ g on_b) on_r)) ⸴ on_b
+        }
+      )
+    }
+  }
+
+let lemma_∣_euclid
+  : [f, a, b, d: ℕ; fits: (b ≤ f) = yea; on_a: d ∣ a; on_b: d ∣ b;
+    d ∣ (f lemma_euclid a b)]
+  ≔ match f {
+    0 ^ match b {
+      0      ^ on_a,
+      _ next ^ match fits {}
+    },
+    f′ next ^ match b {
+      0       ^ on_a,
+      b′ next ^ (
+        let r ≔ (a % (b′ next)) project₁
+        let below ≔ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
+        let on_r
+          ≔ d ∣_cancel (((a % (b′ next)) project₀) · (b′ next)) r
+            (a lemma_∣_quotient b′ d on_b)
+            (d lemma_∣_= ((a lemma_rebuild b′) symmetry) on_a)
+        yield f′ lemma_∣_euclid (b′ next) r d below on_b on_r
+      )
+    }
+  }
+
+## the greatest common divisor divideth both numbers.
+show let greatest_common_divisor_∣
+  : [a, b: ℕ;
+    ((a greatest_common_divisor b) ∣ a) ∧ ((a greatest_common_divisor b) ∣ b)]
+  ≔ b lemma_euclid_∣ a b (b ≤_reflect)
+
+## every divisor of both numbers divideth the greatest common divisor.
+show let ∣_greatest_common_divisor
+  : [a, b, d: ℕ; on_a: d ∣ a; on_b: d ∣ b; d ∣ (a greatest_common_divisor b)]
+  ≔ b lemma_∣_euclid a b d (b ≤_reflect) on_a on_b
+
+## the quotient of dividing `a` by `b next`.
+let quotient: [a, b: ℕ; ℕ] ≔ (a % (b next)) project₀
+
+## the leftover of dividing `a` by `b next`.
+let leftover: [a, b: ℕ; ℕ] ≔ (a % (b next)) project₁
+
+let lemma_∣_≤_at: [a, b, k: ℕ; made: (a · k) = (b next); (a ≤ (b next)) = yea]
+  ≔ match k {
+    0       ^ match ({c ^ c ≍ 0} leibnitz made) {},
+    k′ next ^
+      made rewrite @ℕ @((a · k′) + a) @(b next) @{c ^ (a ≤ c) = yea}
+        (a ≤_+_latter (a · k′))
+  }
+
+## a divisor of a number above zero is at most it.
+show let ∣_≤: [a, b: ℕ; held: a ∣ (b next); (a ≤ (b next)) = yea] ≔ match held {
+  k divided made ^ a lemma_∣_≤_at b k made
+}
+
+## no `d` divideth a number below it other than zero.
+let lemma_∣_below
+  : [d, r: ℕ; held: d ∣ r; below: r below d; apart: (r ≍ 0) = nay; 𝟘]
+  ≔ match r {
+    0       ^ match apart {},
+    r′ next ^
+      (r′ next) below_self
+        (((r′ next) next) ≤_yea_transit d (r′ next) below (d ∣_≤ r′ held))
+  }
+
+## a leftover of zero maketh the divisor divide.
+let lemma_leftover_∣: [a, b: ℕ; zero: ((a leftover b) ≍ 0) = yea; (b next) ∣ a]
+  ≔ (a quotient b) divided >{transit,
+    (b next) ·_commute (a quotient b),
+    (((a quotient b) · (b next)) + _) leibnitz
+      (((a leftover b) ≍_= 0 zero) symmetry),
+    a lemma_rebuild b
+  }
+
+## `d` divideth `n`, as a truth value: the leftover of the division is zero,
+## or, dividing by zero, `n` is.
+let divides: [d, n: ℕ; 𝟚] ≔ match d {
+  0      ^ n ≍ 0,
+  e next ^ (n leftover e) ≍ 0
+}
+
+let lemma_divides_yea: [d, n: ℕ; known: (d divides n) = yea; d ∣ n] ≔ match d {
+  0      ^ ((n ≍_= 0 known) symmetry) rewrite @ℕ @0 @n @(0 ∣) (0 ∣_zero),
+  e next ^ n lemma_leftover_∣ e known
+}
+
+let lemma_divides_nay: [d, n: ℕ; known: (d divides n) = nay; (d ∣ n) ¬]
+  ≔ match d {
+    0 ^ {
+      held ^ match held {
+        k divided made ^ match (((((k zero_·) symmetry) transit made) symmetry)
+          rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} known) {}
+      }
+    },
+    e next ^ {
+      held ^
+        (e next) lemma_∣_below (n leftover e)
+          ((e next) ∣_cancel ((n quotient e) · (e next)) (n leftover e)
+            (n lemma_∣_quotient e (e next) ((e next) ∣_reflect))
+            ((e next) lemma_∣_= ((n lemma_rebuild e) symmetry) held))
+          (n lemma_leftover_≤ e) known
+    }
+  }
+
+## divisibility is decidable: the leftover of the division telleth.
+show let ∣_decide: [a, b: ℕ; (a ∣ b) ∨ ((a ∣ b) ¬)]
+  ≔ (a divides b) inspect @𝟚 @{_ ^ (a ∣ b) ∨ ((a ∣ b) ¬)} {
+    yea, known ^ (a lemma_divides_yea b known) inject₀,
+    nay, known ^ (a lemma_divides_nay b known) inject₁
+  }
+
+## `p` is prime: it is above `1`, and its only divisors are `1` and itself.
+show let prime: [p: ℕ; *] ≔ (1 below p) ∧ [d: ℕ; d ∣ p; (d = 1) ∨ (d = p)]
+
+## a divisor of a number other than zero is at most it.
+let lemma_∣_≤_≭: [a, b: ℕ; held: a ∣ b; apart: (b ≍ 0) = nay; (a ≤ b) = yea]
+  ≔ match b {
+    0       ^ match apart {},
+    b′ next ^ a ∣_≤ b′ held
+  }
+
+## a number above zero is not zero.
+let lemma_≭_zero: [a: ℕ; positive: 0 below a; (a ≍ 0) = nay] ≔ match a {
+  0      ^ match positive {},
+  _ next ^ reflect
+}
+
+## a number that is not at most `b` is above it.
+let lemma_≤_flip: [a, b: ℕ; above: (a ≤ b) = nay; b below a] ≔ match a, b {
+  0,       _       ^ match above {},
+  _ next,  0       ^ reflect,
+  a′ next, b′ next ^ a′ lemma_≤_flip b′ above
+}
+
+## the least of `d` and the `f` numbers after it that divideth `n`, or `n` when
+## none of them doth.
+let search: [f, d, n: ℕ; ℕ] ≔ match f {
+  0       ^ n,
+  f′ next ^ (d divides n) if d (f′ search (d next) n)
+}
+
+## the least divisor of `n` above `1`, or `n` when `n` is below `2`. the
+## library hath no dependent pair, so a value that some fact holdeth of is a
+## function with laws, as this is with `least_divisor_∣`,
+## `least_divisor_least`, and `least_divisor_prime`.
+show let least_divisor: [n: ℕ; ℕ] ≔ n search 2 n
+
+let lemma_search_∣: [f, d, n: ℕ; (f search d n) ∣ n] ≔ match f {
+  0       ^ n ∣_reflect,
+  f′ next ^
+    (d divides n) inspect @𝟚 @{c ^ (c if d (f′ search (d next) n)) ∣ n} {
+      yea, known ^ d lemma_divides_yea n known,
+      nay, _     ^ f′ lemma_search_∣ (d next) n
+    }
+}
+
+let lemma_search_above
+  : [f, d, n: ℕ; d_above: 1 below d; n_above: 1 below n; 1 below (f search d n)]
+  ≔ match f {
+    0       ^ n_above,
+    f′ next ^
+      (d divides n) inspect @𝟚 @{c ^ 1 below (c if d (f′ search (d next) n))} {
+        yea, _ ^ d_above,
+        nay, _ ^
+          f′ lemma_search_above (d next) n
+            (1 below_transit d (d next) d_above (d below_next)) n_above
+      }
+  }
+
+let lemma_search_least
+  : [f, d, n: ℕ; cover: (n ≤ (d + f)) = yea;
+    none_below: [e: ℕ; 1 below e; e below d; (e ∣ n) ¬]; e: ℕ; above: 1 below e;
+    held: e below (f search d n); (e ∣ n) ¬]
+  ≔ match f {
+    0       ^ e none_below above ((e next) ≤_yea_transit n d held cover),
+    f′ next ^ (
+      let cover′: (n ≤ ((d next) + f′)) = yea
+        ≔ ((d next_+ f′) symmetry) rewrite @ℕ @((d + f′) next) @((d next) + f′)
+          @{c ^ (n ≤ c) = yea} cover
+      let none_below′
+        : [apart: (d ∣ n) ¬; e′: ℕ; above′: 1 below e′;
+          below′: e′ below (d next); (e′ ∣ n) ¬]
+        ≔ (e′ ≍ d) inspect @𝟚 @{_ ^ (e′ ∣ n) ¬} {
+          yea, same ^
+            ((e′ ≍_= d same) symmetry) rewrite @ℕ @d @e′ @{c ^ (c ∣ n) ¬} apart,
+          nay, apart′ ^ e′ none_below above′ (e′ ≤_≭ d below′ apart′)
+        }
+      let decided: [e below ((f′ next) search d n); (e ∣ n) ¬]
+        ≔ (d divides n) inspect @𝟚 @{
+          c ^ [e below (c if d (f′ search (d next) n)); (e ∣ n) ¬]
+        } {
+          yea, _     ^ e none_below above,
+          nay, known ^ {
+            below″ ^
+              f′ lemma_search_least (d next) n cover′
+                ((d lemma_divides_nay n known) none_below′) e above below″
+          }
+        }
+      yield held decided
+    )
+  }
+
+## the least divisor of `n` divideth `n`.
+show let least_divisor_∣: [n: ℕ; (n least_divisor) ∣ n] ≔ n lemma_search_∣ 2 n
+
+## no number above `1` and below `n least_divisor` divideth `n`.
+show let least_divisor_least
+  : [n, e: ℕ; above: 1 below e; below: e below (n least_divisor); (e ∣ n) ¬]
+  ≔ n lemma_search_least 2 n (n ≤_+_latter 2) {
+    e′, above′, below′, _ ^
+      e′ below_self ((e′ next) ≤_yea_transit 2 e′ below′ above′)
+  } e above below
+
+## a divisor of the least divisor is `1`, or the least divisor itself.
+let lemma_least_divisor_unique
+  : [n: ℕ; above: 1 below n; e: ℕ; held: e ∣ (n least_divisor);
+    (e = 1) ∨ (e = (n least_divisor))]
+  ≔ (
+    let p ≔ n least_divisor
+    let p_apart: (p ≍ 0) = nay
+      ≔ p lemma_≭_zero
+        (0 below_transit 1 p reflect (n lemma_search_above 2 n reflect above))
+    yield match e {
+      0 ^ match held {
+        k divided made ^ match (((((k zero_·) symmetry) transit made) symmetry)
+          rewrite @ℕ @p @0 @{c ^ (c ≍ 0) = nay} p_apart) {}
+      },
+      e′ next ^ match e′ {
+        0       ^ reflect inject₀,
+        e″ next ^ (
+          let d ≔ (e″ next) next
+          yield (d ≍ p) inspect @𝟚 @{_ ^ (d = 1) ∨ (d = p)} {
+            yea, same  ^ (d ≍_= p same) inject₁,
+            nay, apart ^
+              ((d ∣_transit p n held (n least_divisor_∣))
+                (n least_divisor_least d reflect
+                  (d ≤_≭ p (d lemma_∣_≤_≭ p held p_apart) apart))) initial
+          }
+        )
+      }
+    }
+  )
+
+## the least divisor of a number above `1` is prime.
+show let least_divisor_prime: [n: ℕ; above: 1 below n; (n least_divisor) prime]
+  ≔ (n lemma_search_above 2 n reflect above) ⸴
+    (n lemma_least_divisor_unique above)
+
+## `n !` is above zero.
+let lemma_!_above: [n: ℕ; 0 below (n !)] ≔ match n {
+  0      ^ reflect,
+  m next ^
+    1 ≤_yea_transit (m !) (((m !) · m) + (m !)) (m lemma_!_above)
+      ((m !) ≤_+_latter ((m !) · m))
+}
+
+## every number from `1` up to `n` divideth `n !`.
+show let ∣_!: [k, n: ℕ; positive: 0 below k; below: (k ≤ n) = yea; k ∣ (n !)]
+  ≔ match n {
+    0      ^ (0 below_self (1 ≤_yea_transit k 0 positive below)) initial,
+    m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
+      yea, same ^
+        ((k ≍_= (m next) same) symmetry) rewrite @ℕ @(m next) @k @{
+          c ^ c ∣ ((m !) · (m next))
+        }
+          ((m next) lemma_∣_= ((m next) ·_commute (m !))
+            ((m next) ∣_· (m next) (m !) ((m next) ∣_reflect))),
+      nay, apart ^
+        k ∣_· (m !) (m next) (k ∣_! m positive (k ≤_≭ (m next) below apart))
+    }
+  }
+
+## a prime above `n`: the least divisor of `n ! + 1`, which no number from `1`
+## up to `n` divideth.
+show let prime_above: [n: ℕ; ℕ] ≔ ((n !) next) least_divisor
+
+## `n prime_above` is prime.
+show let prime_above_prime: [n: ℕ; (n prime_above) prime]
+  ≔ ((n !) next) least_divisor_prime (n lemma_!_above)
+
+## euclid's theorem: there are infinitely many primes, since
+## `n prime_above` is above `n`.
+show let prime_above_above: [n: ℕ; n below (n prime_above)] ≔ (
+  let p ≔ n prime_above
+  let p_above: 1 below p ≔ (n prime_above_prime) project₀
+  yield (p ≤ n) inspect @𝟚 @{_ ^ n below p} {
+    yea, below ^ (
+      let one: p ∣ 1
+        ≔ p ∣_cancel (n !) 1
+          (p ∣_! n (0 below_transit 1 p reflect p_above) below)
+          (((n !) next) least_divisor_∣)
+      yield (1 below_self (2 ≤_yea_transit p 1 p_above (p ∣_≤ 0 one))) initial
+    ),
+    nay, above ^ p lemma_≤_flip n above
+  }
+)
+
+## a prime `p` dividing `r · b` for some `r` from `1` to below `p` divideth
+## `b`: dividing `p` by `r` leaveth a smaller such `r`, down to `1`. `fuel`
+## boundeth `r`.
+let lemma_descent
+  : [fuel, p, b, r: ℕ; primality: p prime; fits: (r ≤ fuel) = yea;
+    positive: (r ≍ 0) = nay; smaller: r below p; held: p ∣ (r · b); p ∣ b]
+  ≔ match fuel {
+    0 ^ match r {
+      0      ^ match positive {},
+      _ next ^ match fits {}
+    },
+    f′ next ^ match r {
+      0       ^ match positive {},
+      r′ next ^ match r′ {
+        0       ^ p lemma_∣_= (b one_·) held,
+        r″ next ^ (
+          let d ≔ (r″ next) next
+          let s ≔ p quotient (r″ next)
+          let t ≔ p leftover (r″ next)
+          yield (t ≍ 0) inspect @𝟚 @{_ ^ p ∣ b} {
+            yea, zero ^ match d (primality project₁) (p lemma_leftover_∣
+              (r″ next) zero) {
+                one inject₀  ^ match ({c ^ c ≍ 1} leibnitz one) {},
+                same inject₁ ^
+                  (p below_self
+                    (same rewrite @ℕ @d @p @{c ^ c below p} smaller)) initial
+              },
+            nay, apart ^ (
+              let on_sum: p ∣ (((s · d) · b) + (t · b))
+                ≔ p lemma_∣_=
+                  (((_ · b) leibnitz ((p lemma_rebuild (r″ next)) symmetry))
+                    transit ((s · d) +_· t b)) (p ∣_· p b (p ∣_reflect))
+              let on_part: p ∣ ((s · d) · b)
+                ≔ p lemma_∣_=
+                  (((d · b) ·_commute s) transit ((s ·_· d b) symmetry))
+                  (p ∣_· (d · b) s held)
+              yield f′ lemma_descent p b t primality
+                (t ≤_yea_transit (r″ next) f′ (p lemma_leftover_≤ (r″ next))
+                  fits) apart
+                (t below_transit d p (p lemma_leftover_≤ (r″ next)) smaller)
+                (p ∣_cancel ((s · d) · b) (t · b) on_part on_sum)
+            )
+          }
+        )
+      }
+    }
+  }
+
+let lemma_euclid_apart
+  : [p′, a, b: ℕ; primality: (p′ next) prime; held: (p′ next) ∣ (a · b);
+    apart: ((p′ next) ∣ a) ¬; (p′ next) ∣ b]
+  ≔ (
+    let p ≔ p′ next
+    let q ≔ a quotient p′
+    let r ≔ a leftover p′
+    yield (r ≍ 0) inspect @𝟚 @{_ ^ p ∣ b} {
+      yea, zero     ^ ((a lemma_leftover_∣ p′ zero) apart) initial,
+      nay, positive ^ (
+        let on_sum: p ∣ (((q · p) · b) + (r · b))
+          ≔ p lemma_∣_=
+            (((_ · b) leibnitz ((a lemma_rebuild p′) symmetry)) transit
+              ((q · p) +_· r b)) held
+        let on_part: p ∣ ((q · p) · b)
+          ≔ p ∣_· (q · p) b (a lemma_∣_quotient p′ p (p ∣_reflect))
+        yield r lemma_descent p b r primality (r ≤_reflect) positive
+          (a lemma_leftover_≤ p′)
+          (p ∣_cancel ((q · p) · b) (r · b) on_part on_sum)
+      )
+    }
+  )
+
+## euclid's lemma: a prime that divideth a product divideth one of its
+## factors. it needeth neither bézout nor the uniqueness of division.
+show let euclid
+  : [p, a, b: ℕ; primality: p prime; held: p ∣ (a · b); (p ∣ a) ∨ (p ∣ b)]
+  ≔ match p {
+    0       ^ match (primality project₀) {},
+    p′ next ^ match (p′ next) ∣_decide a {
+      on_a inject₀  ^ on_a inject₀,
+      apart inject₁ ^ (p′ lemma_euclid_apart a b primality held apart) inject₁
+    }
+  }

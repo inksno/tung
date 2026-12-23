@@ -18,9 +18,9 @@ group = pure [selection, fixtureOverrides]
 -- a changed dependency must invalidate its importer without changing later tests.
 fixtureOverrides :: Harness.Test
 fixtureOverrides = do
-  let direct = "bring type/two.tung let answer:𝟚 ≔ nay"
-      transitive = "bring class/algebra/total/hath_zero.tung"
-      changed = Map.singleton "type/two.tung" "show type 𝟚:* { true:𝟚, false:𝟚 }"
+  let direct = "bring finite/two.tung let answer:𝟚 ≔ nay"
+      transitive = "bring algebra/total/hath_zero.tung"
+      changed = Map.singleton "finite/two.tung" "show type 𝟚:* { true:𝟚, false:𝟚 }"
   before <- evaluate (Harness.checkSource False transitive Map.empty)
   directResult <- evaluate (Harness.checkSource False direct changed)
   transitiveResult <- evaluate (Harness.checkSource False transitive changed)

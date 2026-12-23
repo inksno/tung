@@ -1,9 +1,9 @@
 bring class/functor/catamorphism.tung
 bring class/functor/hath_traverse.tung
+bring collection/list.tung
+bring logic/or.tung
 bring often.tung
-bring type/list.tung
 bring type/optional.tung
-bring type/or.tung
 
 type team: * {
   north: team,

@@ -1,0 +1,55 @@
+bring algebra/partial/category.tung
+bring algebra/partial/category/functor.tung
+bring algebra/partial/category/isomorphism.tung
+bring algebra/partial/semigroupoid.tung
+bring is.tung
+
+## `u through f g`: `u` followed by the image of `f` is `g`.
+show let through
+  : [@: A category; @: B category; @F: A ⇒ B; @b: B; @a₀, @a₁: A;
+    u: b ➝ (a₀ F.object); f: a₀ ➝ a₁; g: b ➝ (a₁ F.object); *]
+  ≔ (u ▽ (f F.map)) = g
+
+## a universal morphism from the object `b` to the functor `F`.
+show type universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
+  make: [object: A; morphism: b ➝ (object F.object);
+    factor: [@a: A; g: b ➝ (a F.object); object ➝ a];
+    factor_through: [@a: A; g: b ➝ (a F.object); morphism through (g factor) g];
+    factor_unique: [@a: A; g: b ➝ (a F.object); f: object ➝ a;
+      factoring: morphism through f g; f = (g factor)]; b universal F]
+}
+
+## a morphism through which a universal morphism factoreth itself is `identity`.
+show let factor_self
+  : [@: A category; @: B category; @b: B; @F: A ⇒ B; u: b universal F;
+    g: u.object ➝ u.object; factoring: u.morphism through g u.morphism;
+    g = category~identity]
+  ≔ (u.morphism u.factor_unique g factoring) transit
+    ((u.morphism u.factor_unique category~identity >{transit,
+      (u.morphism ▽ _) leibnitz F.identity_map,
+      u.morphism ▽_identity
+    }) symmetry)
+
+## two universal morphisms from `b` to `F` reach isomorphic objects: each
+## factoreth through the other, and both round trips factor a universal
+## morphism through itself.
+show let unique
+  : [@: A category; @: B category; @b: B; @F: A ⇒ B; u₀, u₁: b universal F;
+    u₀.object ≅ u₁.object]
+  ≔ (
+    let forth ≔ u₁.morphism u₀.factor
+    let back ≔ u₀.morphism u₁.factor
+    yield forth isomorphism~make back
+      (u₀ factor_self (forth ▽ back) >{transit,
+        (u₀.morphism ▽ _) leibnitz (forth F.▽_map back),
+        (u₀.morphism ▽_▽ (forth F.map) (back F.map)) symmetry,
+        (_ ▽ (back F.map)) leibnitz (u₁.morphism u₀.factor_through),
+        u₀.morphism u₁.factor_through
+      })
+      (u₁ factor_self (back ▽ forth) >{transit,
+        (u₁.morphism ▽ _) leibnitz (back F.▽_map forth),
+        (u₁.morphism ▽_▽ (back F.map) (forth F.map)) symmetry,
+        (_ ▽ (forth F.map)) leibnitz (u₀.morphism u₁.factor_through),
+        u₁.morphism u₀.factor_through
+      })
+  )

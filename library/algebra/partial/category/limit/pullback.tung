@@ -1,0 +1,167 @@
+bring algebra/partial/category.tung
+bring algebra/partial/category/cone.tung
+bring algebra/partial/category/functor.tung
+bring algebra/partial/category/limit.tung
+bring algebra/partial/semigroupoid.tung
+bring finite/one.tung
+bring finite/zero.tung
+bring is.tung
+
+show type shape: * {
+  o₀: shape,
+  o₁: shape,
+  o₂: shape
+}
+
+bizen: shape semigroupoid {
+  let ➝: [a, b:] ≔ match a, b {
+    o₀, o₀ ^ 𝟙,
+    o₁, o₁ ^ 𝟙,
+    o₂, o₂ ^ 𝟙,
+    o₀, o₂ ^ 𝟙,
+    o₁, o₂ ^ 𝟙,
+    _,  _  ^ 𝟘
+  }
+
+  let ▽: [@a, @b, @c:; f, g:] ≔ match a, b, c {
+    o₀, o₀, _  ^ g,
+    o₁, o₁, _  ^ g,
+    o₂, o₂, _  ^ g,
+    o₀, o₂, o₂ ^ f,
+    o₁, o₂, o₂ ^ f,
+    _,  o₂, _  ^ match g {},
+    _,  _,  _  ^ match f {}
+  }
+
+  let ▽_▽: [@a, @b, @c, @d:; f, g, h:] ≔ match a, b, c, d {
+    o₀, o₀, o₀, _  ^ reflect,
+    o₁, o₁, o₁, _  ^ reflect,
+    o₂, o₂, o₂, _  ^ reflect,
+    o₀, o₀, o₂, o₂ ^ reflect,
+    o₁, o₁, o₂, o₂ ^ reflect,
+    o₀, o₂, o₂, o₂ ^ reflect,
+    o₁, o₂, o₂, o₂ ^ reflect,
+    o₀, o₁, _,  _  ^ match f {},
+    o₁, o₀, _,  _  ^ match f {},
+    o₂, o₀, _,  _  ^ match f {},
+    o₂, o₁, _,  _  ^ match f {},
+    _,  o₀, o₁, _  ^ match g {},
+    _,  o₁, o₀, _  ^ match g {},
+    _,  o₂, o₀, _  ^ match g {},
+    _,  o₂, o₁, _  ^ match g {},
+    _,  _,  o₂, o₀ ^ match h {},
+    _,  _,  o₂, o₁ ^ match h {}
+  }
+}
+
+bizen: shape category {
+  let identity: [@a:] ≔ match a {
+    o₀ ^ only,
+    o₁ ^ only,
+    o₂ ^ only
+  }
+
+  let identity_▽: [@a, @b:; f:] ≔ match a {
+    o₀ ^ reflect,
+    o₁ ^ reflect,
+    o₂ ^ reflect
+  }
+
+  let ▽_identity: [@a, @b:; f:] ≔ match a, b {
+    o₀, o₀ ^ match f { only ^ reflect },
+    o₁, o₁ ^ match f { only ^ reflect },
+    o₂, o₂ ^ match f { only ^ reflect },
+    o₀, o₂ ^ reflect,
+    o₁, o₂ ^ reflect,
+    _,  _  ^ match f {}
+  }
+}
+
+show let diagram
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂;
+    shape ⇒ object]
+  ≔ {s: shape ^ match s {
+    o₀ ^ a₀,
+    o₁ ^ a₁,
+    o₂ ^ a₂
+  }} functor~make {@s₀, @s₁, h ^ match s₀, s₁ {
+    o₀, o₀ ^ category~identity,
+    o₁, o₁ ^ category~identity,
+    o₂, o₂ ^ category~identity,
+    o₀, o₂ ^ f,
+    o₁, o₂ ^ g,
+    _,  _  ^ match h {}
+  }} {@s ^ match s {
+    o₀ ^ reflect,
+    o₁ ^ reflect,
+    o₂ ^ reflect
+  }} {@s₀, @s₁, @s₂, h₀, h₁ ^ match s₀, s₁, s₂ {
+    o₀, o₀, o₀ ^ (category~identity identity_▽) symmetry,
+    o₁, o₁, o₁ ^ (category~identity identity_▽) symmetry,
+    o₂, o₂, o₂ ^ (category~identity identity_▽) symmetry,
+    o₀, o₀, o₂ ^ (f identity_▽) symmetry,
+    o₁, o₁, o₂ ^ (g identity_▽) symmetry,
+    o₀, o₂, o₂ ^ (f ▽_identity) symmetry,
+    o₁, o₂, o₂ ^ (g ▽_identity) symmetry,
+    _,  o₂, _  ^ match h₁ {},
+    o₀, o₀, _  ^ match h₁ {},
+    o₁, o₁, _  ^ match h₁ {},
+    _,  _,  _  ^ match h₀ {}
+  }}
+
+show let pullback
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂; *]
+  ≔ (f diagram g) limit
+
+## the cone of two morphisms `h₀` and `h₁` that agree after `f` and `g`: a
+## square.
+show let square
+  : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
+    h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
+  ≔ b cone~make {@s: shape ^ match s {
+    o₀ ^ h₀,
+    o₁ ^ h₁,
+    o₂ ^ h₀ ▽ f
+  }} {@s₀, @s₁, k ^ match s₀, s₁ {
+    o₀, o₀ ^ h₀ ▽_identity,
+    o₁, o₁ ^ h₁ ▽_identity,
+    o₂, o₂ ^ (h₀ ▽ f) ▽_identity,
+    o₀, o₂ ^ reflect,
+    o₁, o₂ ^ agree symmetry,
+    _,  _  ^ match k {}
+  }}
+
+## a pullback built from its projections `project₀` and `project₁`, which
+## agree after `f` and `g`, through which every two such morphisms factor
+## by exactly one.
+show let make
+  : [@: object category; @a₀, @a₁, @a₂: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
+    apex: object; project₀: apex ➝ a₀; project₁: apex ➝ a₁;
+    agree: (project₀ ▽ f) = (project₁ ▽ g);
+    factor: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      b ➝ apex];
+    factor_▽₀: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      ((h₀ factor h₁ agree) ▽ project₀) = h₀];
+    factor_▽₁: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      ((h₀ factor h₁ agree) ▽ project₁) = h₁];
+    factor_unique: [@b: object; k₀, k₁: b ➝ apex;
+      agree₀: (k₀ ▽ project₀) = (k₁ ▽ project₀);
+      agree₁: (k₀ ▽ project₁) = (k₁ ▽ project₁); k₀ = k₁]; f pullback g]
+  ≔ (
+    let c ≔ project₀ square project₁ agree
+    let agreement
+      : [d: (f diagram g) cone; ((d.project @o₀) ▽ f) = ((d.project @o₁) ▽ g)]
+      ≔ (only (d.natural @o₀ @o₂)) transit ((only (d.natural @o₁ @o₂)) symmetry)
+    let through: [d: (f diagram g) cone; d.apex ➝ apex]
+      ≔ (d.project @o₀) factor (d.project @o₁) (d agreement)
+    yield apex limit~make c.project c.natural through {d, @s ^ match s {
+      o₀ ^ (d.project @o₀) factor_▽₀ (d.project @o₁) (d agreement),
+      o₁ ^ (d.project @o₀) factor_▽₁ (d.project @o₁) (d agreement),
+      o₂ ^ >{transit,
+        ((d through) ▽_▽ project₀ f) symmetry,
+        (_ ▽ f) leibnitz
+          ((d.project @o₀) factor_▽₀ (d.project @o₁) (d agreement)),
+        only (d.natural @o₀ @o₂)
+      }
+    }} {@b, k₀, k₁, agree ^ k₀ factor_unique k₁ (agree @o₀) (agree @o₁)}
+  )

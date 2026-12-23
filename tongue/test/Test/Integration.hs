@@ -67,7 +67,7 @@ fileRoundTrip imports = do
       file = "'" ++ concatMap (\character -> if character == '\\' then "\\\\" else [character]) path ++ "'"
       -- `each` appendeth in list order.
       source =
-        "bring often.tung bring effect/file.tung bring type/list.tung yield >{then, "
+        "bring often.tung bring effect/file.tung bring collection/list.tung yield >{then, "
           ++ (file ++ " file~write 'hello', ")
           ++ ("(' ' ‥ ('world' ‥ empty)) each { part ^ " ++ file ++ " file~append part $ void }, ")
           ++ (file ++ " file~read}")
@@ -82,7 +82,7 @@ webServerRoundTrip imports = do
         bring often.tung
         bring effect/clock.tung
         bring type/optional.tung
-        bring type/table.tung
+        bring collection/table.tung
         bring web/request.tung
         bring web/server.tung
 

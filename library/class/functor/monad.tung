@@ -1,8 +1,8 @@
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring combinator.tung
+bring finite/one.tung
 bring is.tung
-bring type/one.tung
 
 show class monad: [F: [*; *]; @: F applicative; *] {
   let flat: [@A: *; (A F) F; A F]

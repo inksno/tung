@@ -1,4 +1,4 @@
-bring class/algebra/partial/category.tung
+bring algebra/partial/category.tung
 bring combinator.tung
 bring is.tung
 

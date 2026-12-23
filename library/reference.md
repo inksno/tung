@@ -7,9 +7,24 @@ boundaries and their comparison with purescript and mathlib. the
 ## library surface
 
 `often.tung` re-publisheth common modules; it is an ordinary import, not a
-prelude. each public class liveth below `class/`, in a file named by the ascii
-spelling of its class name. a file there without a class holdeth theory over
-the classes beside it, as `class/algebra/partial/category/` doth.
+prelude. a module liveth in the folder of its subject, and in `class/` or
+`type/` only where no subject below fitteth it. a class module is named by the
+ascii spelling of its class name.
+
+- `algebra/` holdeth the algebraic classes and the theory over them, as
+  homomorphisms and ideals: `algebra/order/`, `algebra/total/` for operations
+  on every pair of values, and `algebra/partial/` for categories, whose
+  morphisms compose only where their ends meet.
+- `logic/` holdeth the connectives `∧` and `∨` and the diagonal theorem.
+- `homotopy/` holdeth paths, equivalences, and what is built from them:
+  quotients, truncations, fibres, and truth values.
+- `finite/` holdeth the types with a known number of values, `number/` the
+  number types, `collection/` the containers of many values, and `level/` what
+  changeth a type's universe. the theory of one type standeth beside it.
+- `effect/`, `process/`, and `web/` hold the host's surface.
+- `class/` holdeth the other classes, with those of functors on types in
+  `class/functor/`, and `type/` the other types, with the text modules in
+  `type/string/`.
 
 - partial and total order are separate. lower and upper semilattices stand
   alone; a lattice requireth both and swallowing.
@@ -18,16 +33,17 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
   without claiming exact field or total-order laws.
 - numbers: `ℕ` and `ℤ` are host types with structural models, `ℚ` in
-  `type/rational.tung` is an exact field, and `ℝ` is constructive:
-  `type/real_sequence.tung` giveth it and its laws in `=`, `type/real.tung`
-  its order and the laws that hold up to `≈`, and `type/real_quotient.tung`
-  the real line for proofs, where those laws hold in `=`.
+  `number/rational.tung` is an exact field, and `ℝ` is constructive:
+  `number/real_sequence.tung` giveth it and its laws in `=`,
+  `number/real.tung` its order and the laws that hold up to `≈`, and
+  `number/real_quotient.tung` the real line for proofs, where those laws
+  hold in `=`.
 - collections: `powerset` is a characteristic function `[A; 𝟚]` and keepeth
   an unrestricted predicate. `set`, `bag`, and `table` are finite and
   list-backed; `set` and `bag` need a decidable total order and keep their
   constructors private, so equal contents are identical values, while
   `table` may hold duplicate keys. `tree` is a balanced table ordered by key.
-- `class/algebra/partial/category/` holdeth category theory past the class
+- `algebra/partial/category/` holdeth category theory past the class
   `category`, one module for each concept and another, whose file name
   taketh the suffix `_co`, for its dual. the dual concept the module
   declareth taketh the prefix `co` instead, as `colimit` in `limit_co.tung`
@@ -48,9 +64,9 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   fallback `* category`, with types as objects. another category on the same
   objects wrappeth them, as the dual `object dual` of `dual.tung`, whose objects
   are `a dual~make` and whose morphisms are the base morphisms turned round, or
-  the kleisli `F kleisli` of `type/kleisli.tung`. pairs of objects, `A ∧ B`,
+  the kleisli `F kleisli` of `algebra/partial/category/kleisli.tung`. pairs of objects, `A ∧ B`,
   have the product of the categories on `A` and `B`, of `product.tung`, whose
-  morphisms are pairs of morphisms; it liveth under `class/algebra/partial/`
+  morphisms are pairs of morphisms; it liveth under `algebra/partial/`
   with the rest of category theory, not beside `∧`. likewise `concrete/`
   holdeth the categories on particular types, not `type/`: `zero.tung` the
   empty category on `𝟘`, and `one.tung` the category on `𝟙`, whose one
@@ -124,7 +140,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
 
 ## algebra
 
-`class/algebra/total/` holdeth two families. each parent is required, so
+`algebra/total/` holdeth two families. each parent is required, so
 `monoid_·` requireth `semigroup_·` and `hath_one`.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`
@@ -174,7 +190,7 @@ the classes beside it, as `class/algebra/partial/category/` doth.
   `equal_to_is.tung`, `⇒` in `category/functor.tung`, and `hath_‖` in
   `hath_norm.tung`.
 - a shown name is read qualified, so it repeateth no module name:
-  `type/set.tung` showeth `put`, read `set~put`. a host binding taketh that
+  `collection/set.tung` showeth `put`, read `set~put`. a host binding taketh that
   name directly, with no second alias.
 - a conversion between types is a bizen of `hath_to`, not a named function.
   `ℕ hath_to ℤ` turneth a `ℕ` into a `ℤ`, and its bizen defineth `convert`.
@@ -224,7 +240,7 @@ or a declaration applying a chosen bizen's law.
   `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⋏_⋏`, `▽_▽`, `⊗_⊗`, and
   `bind_bind` do.
 - the library hath two equalities. `=` in `is.tung` computeth on `reflect`;
-  paths in `type/path.tung` give function extensionality and univalence, and
+  paths in `homotopy/path.tung` give function extensionality and univalence, and
   `is.tung` reacheth extensionality for `=` through them. a proof that
   coerceth along `=` doth not compute to `reflect`.
 - list, non-empty list, sum, option, and table mapping laws, finite boolean

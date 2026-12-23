@@ -1,7 +1,7 @@
 bring _foreign.tung
-bring class/algebra/total/hath_multiply.tung
-bring type/natural.tung
-bring type/one.tung
+bring algebra/total/hath_multiply.tung
+bring finite/one.tung
+bring number/natural.tung
 
 ## a non-normalised span measured in milliseconds.
 show type milliseconds: * { make: [ℕ; milliseconds] }

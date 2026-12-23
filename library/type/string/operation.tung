@@ -1,20 +1,20 @@
 bring _foreign.tung
-bring class/algebra/order/complement.tung
-bring class/algebra/order/semilattice_upper.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
+bring algebra/order/complement.tung
+bring algebra/order/semilattice_upper.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/semigroup_multiply.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
+bring collection/list.tung
 bring combinator.tung
-bring type/list.tung
-bring type/natural.tung
+bring finite/two.tung
+bring number/natural.tung
 bring type/optional.tung
 bring type/string/building.tung
-bring type/two.tung
 
 ## count unicode code points, not bytes or utf-16 units.
 bizen: string hath_cardinality {

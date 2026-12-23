@@ -117,9 +117,9 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     prelude =
       unlines
         [ "bring combinator.tung",
-          "bring class/algebra/partial/category.tung",
+          "bring algebra/partial/category.tung",
           "bring often.tung",
-          "bring type/list.tung",
+          "bring collection/list.tung",
           "bring type/optional.tung",
           "let f: [ℤ; ℤ] ≔ {x ^ x + +1}",
           "let g: [ℤ; ℤ] ≔ {x ^ x · +2}"
@@ -195,8 +195,8 @@ layeredCase library (name, performed, expected) =
       bring type/hade.tung
       bring class/functor/monad.tung
       bring often.tung
-      bring type/and.tung
-      bring type/or.tung
+      bring logic/and.tung
+      bring logic/or.tung
       let tick: ℕ hade effect 𝟙 ≔ {n ^ n + 1} tweak
       let unwrap: [string ∨ 𝟙; 𝟙 effect] ≔ {e inject₀ ^ e write, _ inject₁ ^ '!' write}
 

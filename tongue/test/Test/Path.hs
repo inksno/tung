@@ -13,15 +13,15 @@ import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
-  library <- loadLibrary ["type/path.tung", "type/equivalent.tung"]
+  library <- loadLibrary ["homotopy/path.tung", "homotopy/equivalent.tung"]
   pure (acceptedTests ++ transportTests ++ familyTests ++ compositionTests ++ glueTests library ++ higherTests ++ libraryTests library ++ rejectedTests)
 
--- `type/path.tung`'s lemmas compute.
+-- `homotopy/path.tung`'s lemmas compute.
 libraryTests :: Library -> [Test]
 libraryTests library =
   [ normalisesAll
       "a path's lemmas compute at its ends"
-      (compileWith library "example.tung" "bring type/path.tung")
+      (compileWith library "example.tung" "bring homotopy/path.tung")
       [ ("0 ((3 constant) symmetry)", "3"),
         ("1 (next leibnitz (3 constant))", "4"),
         ("1 ((3 constant) symmetry)", "3"),
@@ -43,7 +43,7 @@ libraryTests library =
           library
           "example.tung"
           """
-          bring type/path.tung
+          bring homotopy/path.tung
           let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ {_ ^ A} path a b} path ((p symmetry) symmetry) p] ≔ p symmetry_symmetry
           let three: [@A: *; @a: A; @b: A; @c: A; @d: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c; r: {_ ^ A} path c d; {_ ^ {_ ^ A} path a d} path ((p transit q) transit r) (p transit (q transit r))] ≔ p transit_transit q r
           """
@@ -277,7 +277,7 @@ glueTests library =
           library
           "example.tung"
           """
-          bring type/equivalent.tung
+          bring homotopy/equivalent.tung
           let law: [@A: *; @B: *; e: A ≃ B; a: A; {_ ^ B} path ((e ≃_to_path) transport a) (a (e forth))] ≔ e ≃_to_path_transport a
           let same: {_ ^ ℕ} path ((≃_reflect ≃_to_path) transport 3) ({_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 3)) ≔ {_ ^ (≃_reflect ≃_to_path) transport 3}
           """
@@ -288,7 +288,7 @@ glueTests library =
           library
           "example.tung"
           """
-          bring type/equivalent.tung
+          bring homotopy/equivalent.tung
           type bool: * { yea: bool, nay: bool }
           let not: [bool; bool] ≔ {yea ^ nay, nay ^ yea}
           let twice: [b: bool; {_ ^ bool} path ((b not) not) b] ≔ match b {yea ^ {_ ^ yea}, nay ^ {_ ^ nay}}
@@ -306,7 +306,7 @@ glueTests library =
           library
           "example.tung"
           """
-          bring type/equivalent.tung
+          bring homotopy/equivalent.tung
           type bool: * { yea: bool, nay: bool }
           let not: [bool; bool] ≔ {yea ^ nay, nay ^ yea}
           let wrong: bool ≃ bool ≔ not invert_to_≃ not {b ^ {_ ^ b}} {b ^ {_ ^ b}}
@@ -326,7 +326,7 @@ glueTests library =
       ( compileWith
           library
           "example.tung"
-          ("bring type/equivalent.tung\nbring type/path.tung\n" ++ flipping)
+          ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping)
       )
       [ ("((flip ≃_to_path) transit (flip ≃_to_path)) transport yea", formal (up 6) "yea"),
         ("((flip ≃_to_path) symmetry) transport yea", formal (up 3 ++ down) "nay"),
@@ -339,16 +339,16 @@ glueTests library =
     runs
       "univalence runneth, the formal compositions observed as their bases"
       "eval ok: nay"
-      ("bring type/equivalent.tung\nbring type/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_path) transit (flip ≃_to_path)) transit (flip ≃_to_path)) transport yea"),
+      ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_path) transit (flip ≃_to_path)) transit (flip ≃_to_path)) transport yea"),
     runs
       "coercion along a path of types as an equivalence runneth"
       "eval ok: nay"
-      ("bring type/equivalent.tung\n" ++ flipping ++ "yield yea (((flip ≃_to_path) path_to_≃) forth)"),
+      ("bring homotopy/equivalent.tung\n" ++ flipping ++ "yield yea (((flip ≃_to_path) path_to_≃) forth)"),
     runs
       "univalence as one equivalence runneth there and back"
       "eval ok: nay"
       ( unlines
-          [ "bring type/equivalent.tung",
+          [ "bring homotopy/equivalent.tung",
             "type bool: * { yea: bool, nay: bool }",
             "let not: [bool; bool] ≔ {yea ^ nay, nay ^ yea}",
             "let twice: [b: bool; {_ ^ bool} path ((b not) not) b] ≔ match b {yea ^ {_ ^ yea}, nay ^ {_ ^ nay}}",

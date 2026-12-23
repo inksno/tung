@@ -215,7 +215,7 @@ coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
     compose ty from to cases base depth = Compose (ty depth) (from depth) (to depth) [([(left depth, right depth) | (left, right) <- face], scoped side depth) | (face, side) <- cases] (base depth)
     zero = const IntervalZero
     one = const IntervalOne
-    -- the square of `p` at the meet of two points, as `type/path.tung`'s
+    -- the square of `p` at the meet of two points, as `homotopy/path.tung`'s
     -- `meet` buildeth it: standing at `b` where either point is zero, and
     -- filling `p` up to the other where one is one.
     meet ty b a p = pathLam \i -> pathLam \j ->

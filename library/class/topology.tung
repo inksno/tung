@@ -1,10 +1,10 @@
 bring combinator.tung
+bring finite/one.tung
+bring finite/two.tung
+bring finite/zero.tung
 bring is.tung
+bring logic/and.tung
 bring mockingbird.tung
-bring type/and.tung
-bring type/one.tung
-bring type/two.tung
-bring type/zero.tung
 
 # openness is a type, not a proof-irrelevant claim, so two proofs that a part
 # is open may differ. the inner of a part, the join of every open part below

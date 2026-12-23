@@ -1,4 +1,4 @@
-bring type/table.tung
+bring collection/table.tung
 
 ## an incoming http request with its method, target, headers, and utf-8 body.
 show type request: * {

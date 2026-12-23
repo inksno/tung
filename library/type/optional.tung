@@ -1,7 +1,7 @@
-bring class/algebra/order/complement.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
+bring algebra/order/complement.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
@@ -10,9 +10,9 @@ bring class/functor/hath_sift.tung
 bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
 bring class/hath_equal.tung
+bring finite/one.tung
+bring finite/two.tung
 bring is.tung
-bring type/one.tung
-bring type/two.tung
 
 ## an optional value.
 show type optional: [A: *; *] {

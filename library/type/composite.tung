@@ -1,5 +1,5 @@
-bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/isomorphism.tung
+bring algebra/partial/category.tung
+bring algebra/partial/category/isomorphism.tung
 bring class/functor.tung
 bring combinator.tung
 bring is.tung

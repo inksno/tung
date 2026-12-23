@@ -13,7 +13,7 @@ import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), 
 group :: IO [Test]
 group = do
   files <- traverse (\name -> (name,) <$> exampleSource ("modules/" ++ name)) ["host.tung", "natural.tung", "main.tung"]
-  library <- loadLibrary ["_foreign.tung", "type/one.tung"]
+  library <- loadLibrary ["_foreign.tung", "finite/one.tung"]
   pure (exampleRun library files : replacedFixture library : resolvedNames : tests ++ mutualModuleTests ++ proofAuditTests ++ cachedTests ++ map generatedGraph graphs)
 
 -- the example's main useth bare and qualified imports, imported recursion, and
@@ -56,10 +56,10 @@ replacedFixture :: Library -> Test
 replacedFixture library =
   rejectContaining "a replaced fixture cannot retain a cached constructor" "unknown name 'only'" $
     compileWith
-      (withModules [("type/one.tung", "show type 𝟙:* {} ")] library)
+      (withModules [("finite/one.tung", "show type 𝟙:* {} ")] library)
       "replaced_fixture.tung"
       """
-      bring type/one.tung
+      bring finite/one.tung
       let value:𝟙 ≔ only
 
       """

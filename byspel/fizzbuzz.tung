@@ -1,7 +1,7 @@
+bring collection/list.tung
 bring combinator.tung
+bring logic/and.tung
 bring often.tung
-bring type/and.tung
-bring type/list.tung
 
 let can_divide
   : [@: A hath_%; @: A hath_zero; @: A hath_≍; divisor, dividend: A; 𝟚]

@@ -1,0 +1,88 @@
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_zero.tung
+bring algebra/total/monoid_add.tung
+bring algebra/total/semigroup_add.tung
+bring algebra/total/semiring.tung
+bring is.tung
+bring number/natural.tung
+
+## `n Σ f` addeth the values of `f` at the numbers below `n`, the lowest first.
+show let Σ: [@: A monoid_+; n: ℕ; f: [ℕ; A]; A] ≔ match n {
+  0      ^ zero,
+  m next ^ (m Σ f) + (m f)
+}
+
+## the first value may be taken out, leaving a sum shifted by one.
+show let Σ_first
+  : [@: A monoid_+; n: ℕ; f: [ℕ; A];
+    ((n next) Σ f) = ((0 f) + (n Σ {i ^ (i next) f}))]
+  ≔ match n {
+    0      ^ ((0 f) zero_+) transit (((0 f) +_zero) symmetry),
+    m next ^
+      ((_ + ((m next) f)) leibnitz (m Σ_first f)) transit
+        ((0 f) +_+ (m Σ {i ^ (i next) f}) ((m next) f))
+  }
+
+## families that agree below `n` have one sum.
+show let Σ_agree
+  : [@: A monoid_+; n: ℕ; f, g: [ℕ; A]; agree: [i: ℕ; i below n; (i f) = (i g)];
+    (n Σ f) = (n Σ g)]
+  ≔ match n {
+    0      ^ reflect,
+    m next ^
+      ((_ + (m f)) leibnitz
+        (m Σ_agree f g {
+          i, below ^ i agree (i below_transit m (m next) below (m below_next))
+        })) transit (((m Σ g) + _) leibnitz (m agree (m below_next)))
+  }
+
+## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)`.
+let lemma_+_trade
+  : [@: A semiring; a, b, c, d: A; ((a + b) + (c + d)) = ((a + c) + (b + d))]
+  ≔ >{transit,
+    a +_+ b (c + d),
+    (a + _) leibnitz ((b +_+ c d) symmetry),
+    (a + _) leibnitz ((_ + d) leibnitz (b +_commute c)),
+    (a + _) leibnitz (c +_+ b d),
+    (a +_+ c (b + d)) symmetry
+  }
+
+## summing two families together is adding their sums.
+show let Σ_+
+  : [@: A semiring; n: ℕ; f, g: [ℕ; A];
+    (n Σ {i ^ (i f) + (i g)}) = ((n Σ f) + (n Σ g))]
+  ≔ match n {
+    0      ^ (zero zero_+) symmetry,
+    m next ^
+      ((_ + ((m f) + (m g))) leibnitz (m Σ_+ f g)) transit
+        ((m Σ f) lemma_+_trade (m Σ g) (m f) (m g))
+  }
+
+## a sum multiplied by `c` is the sum of each value multiplied by `c`.
+show let Σ_·
+  : [@: A semiring; n: ℕ; f: [ℕ; A]; c: A;
+    ((n Σ f) · c) = (n Σ {i ^ (i f) · c})]
+  ≔ match n {
+    0      ^ c zero_·,
+    m next ^
+      ((m Σ f) +_· (m f) c) transit ((_ + ((m f) · c)) leibnitz (m Σ_· f c))
+  }
+
+## the numbers up to `n`, added twice, make `n · (n next)`.
+let lemma_gauss
+  : [n: ℕ; (((n next) Σ {i ^ i}) + ((n next) Σ {i ^ i})) = (n · (n next))]
+  ≔ match n {
+    0      ^ reflect,
+    m next ^ >{transit,
+      ((m next) Σ {i ^ i}) lemma_+_trade (m next) ((m next) Σ {i ^ i}) (m next),
+      (_ + ((m next) + (m next))) leibnitz (m lemma_gauss),
+      ((m · (m next)) +_+ (m next) (m next)) symmetry,
+      (_ + (m next)) leibnitz ((_ + (m next)) leibnitz (m ·_commute (m next)))
+    }
+  }
+
+## gauss's sum: twice the numbers up to `n` is `n · (n next)`.
+show let gauss: [n: ℕ; (((n next) Σ {i ^ i}) · 2) = (n · (n next))]
+  ≔ ((_ + ((n next) Σ {i ^ i})) leibnitz (((n next) Σ {i ^ i}) zero_+)) transit
+    (n lemma_gauss)

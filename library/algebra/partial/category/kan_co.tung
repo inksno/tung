@@ -1,0 +1,16 @@
+bring algebra/partial/category.tung
+bring algebra/partial/category/dual.tung
+bring algebra/partial/category/functor.tung
+bring algebra/partial/category/kan.tung
+bring algebra/partial/category/natural.tung
+bring is.tung
+
+## a left kan extension of `h` along `f`.
+show let cokan
+  : [@: a category; @: b category; @: c category; f: a ⇒ b; h: a ⇒ c;
+    @ex: b ⇒ c; unit: h ⇛ (f functor~▷ ex); *]
+  ≔ (f dual_⇒) kan (h dual_⇒)
+    ({o ^ (o unmake) unit.component}
+      (natural~make @_ @_ @((f dual_⇒) functor~▷ (ex dual_⇒)) @(h dual_⇒)) {
+        @o₀, @o₁, m ^ (m unit.natural) symmetry
+      })

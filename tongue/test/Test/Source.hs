@@ -206,7 +206,7 @@ proofAuditTests =
     dependencies = sortOn fst . map (\ProofDependency {dependencySymbol, dependencyKind} -> (dependencySymbol, dependencyKind)) . auditDependencies
     expectedTypeDependencies = sortOn fst [(SymbolId sourceModule "unfinished", AxiomDependency), (SymbolId PrimitiveModule "sorry", SorryDependency)]
     -- a model is trusted only in its catalogued library file.
-    naturalModule = SourceModule "type/natural.tung"
+    naturalModule = SourceModule "number/natural.tung"
     expectedHostDependencies = sortOn fst [(SymbolId naturalModule "add", HostDependency "add_natural"), (SymbolId PrimitiveModule "sorry", SorryDependency)]
     dictionaryProof =
       """

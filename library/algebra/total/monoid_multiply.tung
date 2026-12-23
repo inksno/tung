@@ -1,0 +1,57 @@
+bring algebra/order/semilattice_lower.tung
+bring algebra/order/semilattice_lower_bounded.tung
+bring algebra/order/semilattice_upper.tung
+bring algebra/order/semilattice_upper_bounded.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/semigroup_multiply.tung
+bring finite/two.tung
+bring is.tung
+bring type/lower.tung
+bring type/upper.tung
+
+## multiplicative monoid.
+show class monoid_·: [carrier: *; @: carrier semigroup_·; @: carrier hath_one;
+  *] {
+    let one_·: [a: carrier; (one · a) = a]
+
+    let ·_one: [a: carrier; (a · one) = a]
+  }
+
+bizen: 𝟚 monoid_· {
+  let one_· ≔ {
+    nay;
+    yea ^ reflect
+  }
+
+  let ·_one ≔ {
+    nay;
+    yea ^ reflect
+  }
+}
+
+bizen: [@: B monoid_·; @A: *; [A; B] monoid_·] {
+  let one: [_:] ≔ one
+
+  let one_·: [f:] ≔ {a ^ (a f) one_·} extend
+
+  let ·_one: [f:] ≔ {a ^ (a f) ·_one} extend
+}
+
+bizen: [@: carrier semilattice_lower_bounded; (carrier lower) monoid_·] {
+  let one ≔ ⊤ lower~make
+
+  let one_·: [a lower~make:] ≔ lower~make leibnitz (a ⊤_⋏)
+
+  let ·_one: [a lower~make:]
+    ≔ lower~make leibnitz ((a ⋏_commute ⊤) transit (a ⊤_⋏))
+}
+
+bizen: [@: carrier semilattice_upper_bounded; (carrier upper) monoid_·] {
+  let one ≔ ⟂ upper~make
+
+  let one_·: [a upper~make:] ≔ upper~make leibnitz (a ⟂_⋎)
+
+  let ·_one: [a upper~make:]
+    ≔ upper~make leibnitz ((a ⋎_commute ⟂) transit (a ⟂_⋎))
+}

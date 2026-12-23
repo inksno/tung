@@ -101,8 +101,8 @@ rejected =
     ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ≔ 'add_integer' foreign"),
     ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ≔ ('add_integer' foreign)"),
     ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
-    ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring type/list.tung list~short"),
-    ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring type/list.tung sequence/list"),
+    ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring collection/list.tung list~short"),
+    ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring collection/list.tung sequence/list"),
     ("show requireth a name", "show must precede a let, fast, type, class, or axiom declaration or a name", "show"),
     ("show cannot prefix use", "show must precede a let, fast, type, class, or axiom declaration or a name", "show bring often.tung"),
     ("show cannot prefix an expression", "show must precede a let, fast, type, class, or axiom declaration or a name", "show +42"),
@@ -129,7 +129,7 @@ slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'
 importCases :: [Test]
 importCases =
   [ expectEq ("complete use " ++ source) (Right [ImportDeclaration path alias]) (parseSource source)
-  | path <- ["often.tung", "type/list.tung", "a.extra.tung", "pkg.one/query.tung"],
+  | path <- ["often.tung", "collection/list.tung", "a.extra.tung", "pkg.one/query.tung"],
     alias <- [Nothing, Just "chosen"],
     let source = "bring " ++ path ++ maybe "" (" " ++) alias
   ]

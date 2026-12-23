@@ -7,7 +7,7 @@ import Test.Support
 group :: IO [Test]
 group = do
   example <- exampleSource "fields.tung"
-  library <- loadLibrary ["type/one.tung", "is.tung"]
+  library <- loadLibrary ["finite/one.tung", "is.tung"]
   pure (tests library example)
 
 tests :: Library -> String -> [Test]
@@ -78,7 +78,7 @@ tests library example =
       "name"
       "'tung'",
     expectEq "the runner projecteth fields" (Right (Right 0, "tung")) $
-      compileWith library "dependent_fields.tung" (example ++ "bring type/one.tung let write:[string; 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ someone.name write ")
+      compileWith library "dependent_fields.tung" (example ++ "bring finite/one.tung let write:[string; 𝟙 effect] ≔ 'write' foreign let main:𝟙 effect ≔ someone.name write ")
         >>= (`runSimulated` [])
   ]
   where

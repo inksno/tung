@@ -1,9 +1,9 @@
-bring class/algebra/total/group_multiply.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_one.tung
-bring class/algebra/total/hath_reciprocate.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/semigroup_multiply.tung
+bring algebra/total/group_multiply.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/hath_reciprocate.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/semigroup_multiply.tung
 bring is.tung
 
 ## a value whose `·` taketh its two sides the other way round: `a · b` is

@@ -107,14 +107,14 @@ data HostDataSchema = HostDataSchema
   deriving (Eq, Show)
 
 oneData, twoData, listData, optionData, productData, sumData, tableData :: HostData
-oneData = HostData "type/one.tung" "𝟙"
-twoData = HostData "type/two.tung" "𝟚"
-listData = HostData "type/list.tung" "list"
+oneData = HostData "finite/one.tung" "𝟙"
+twoData = HostData "finite/two.tung" "𝟚"
+listData = HostData "collection/list.tung" "list"
 optionData = HostData "type/optional.tung" "optional"
-productData = HostData "type/and.tung" "∧"
+productData = HostData "logic/and.tung" "∧"
 -- a fallible host effect returneth `string ∨ A`: an error message or a result.
-sumData = HostData "type/or.tung" "∨"
-tableData = HostData "type/table.tung" "table"
+sumData = HostData "logic/or.tung" "∨"
+tableData = HostData "collection/table.tung" "table"
 
 processResultData, requestData, responseData :: HostData
 processResultData = HostData "process/outcome.tung" "process_outcome"
@@ -335,8 +335,8 @@ modelSource :: String -> Maybe FilePath
 modelSource key = fst <$> find ((key `elem`) . snd) modelSources
   where
     modelSources =
-      [ ("type/natural.tung", ["equal_natural", "at_most_natural", "add_natural", "subtract_natural", "multiply_natural", "divide_leftover_natural"]),
-        ("type/integer.tung", ["natural_to_integer", "integer_to_natural", "add_integer", "subtract_integer", "multiply_integer", "equal_integer", "at_most_integer", "negate_integer", "divide_leftover_integer"]),
+      [ ("number/natural.tung", ["equal_natural", "at_most_natural", "add_natural", "subtract_natural", "multiply_natural", "divide_leftover_natural"]),
+        ("number/integer.tung", ["natural_to_integer", "integer_to_natural", "add_integer", "subtract_integer", "multiply_integer", "equal_integer", "at_most_integer", "negate_integer", "divide_leftover_integer"]),
         ("type/unicode.tung", ["equal_unicode", "at_most_unicode"]),
         ("type/string/building.tung", ["equal_string", "at_most_string", "join_string"])
       ]

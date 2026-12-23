@@ -1,30 +1,30 @@
 bring _foreign.tung
-bring class/algebra/order/complement.tung
-bring class/algebra/order/hath_at_most.tung
-bring class/algebra/order/lattice.tung
-bring class/algebra/order/lattice_bounded.tung
-bring class/algebra/order/lattice_distributive.tung
-bring class/algebra/order/order_partial.tung
-bring class/algebra/order/order_total.tung
-bring class/algebra/order/semilattice_lower.tung
-bring class/algebra/order/semilattice_lower_bounded.tung
-bring class/algebra/order/semilattice_upper.tung
-bring class/algebra/order/semilattice_upper_bounded.tung
-bring class/algebra/total/euclidean.tung
-bring class/algebra/total/field.tung
-bring class/algebra/total/hath_add.tung
-bring class/algebra/total/hath_divide.tung
-bring class/algebra/total/hath_divide_leftover.tung
-bring class/algebra/total/hath_multiply.tung
-bring class/algebra/total/hath_negate.tung
-bring class/algebra/total/hath_one.tung one_class
-bring class/algebra/total/hath_reciprocate.tung
-bring class/algebra/total/hath_zero.tung zero_class
-bring class/algebra/total/monoid_add.tung
-bring class/algebra/total/monoid_multiply.tung
-bring class/algebra/total/ring.tung
-bring class/algebra/total/ring_division.tung
-bring class/algebra/total/semiring.tung
+bring algebra/order/complement.tung
+bring algebra/order/hath_at_most.tung
+bring algebra/order/lattice.tung
+bring algebra/order/lattice_bounded.tung
+bring algebra/order/lattice_distributive.tung
+bring algebra/order/order_partial.tung
+bring algebra/order/order_total.tung
+bring algebra/order/semilattice_lower.tung
+bring algebra/order/semilattice_lower_bounded.tung
+bring algebra/order/semilattice_upper.tung
+bring algebra/order/semilattice_upper_bounded.tung
+bring algebra/total/euclidean.tung
+bring algebra/total/field.tung
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_divide.tung
+bring algebra/total/hath_divide_leftover.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_negate.tung
+bring algebra/total/hath_one.tung one_class
+bring algebra/total/hath_reciprocate.tung
+bring algebra/total/hath_zero.tung zero_class
+bring algebra/total/monoid_add.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/ring.tung
+bring algebra/total/ring_division.tung
+bring algebra/total/semiring.tung
 bring class/elementary.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
@@ -36,15 +36,15 @@ bring class/hath_to.tung
 bring combinator.tung
 bring control.tung
 bring effect.tung
+bring finite/one.tung
+bring finite/three.tung
+bring finite/two.tung
+bring finite/zero.tung
 bring is.tung
-bring type/float.tung
-bring type/integer.tung
-bring type/natural.tung
-bring type/one.tung
+bring number/float.tung
+bring number/integer.tung
+bring number/natural.tung
 bring type/string/building.tung
-bring type/three.tung
-bring type/two.tung
-bring type/zero.tung
 
 show 𝟘
 

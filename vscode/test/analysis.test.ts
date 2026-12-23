@@ -134,8 +134,8 @@ test("requirement parameters respect nested types and owner scope", async () => 
 test("an import's range covereth its path, not its alias", async () => {
   const imports = [
     ["_foreign.tung", ""],
-    ["class/algebra/arithmetic/field.tung", ""],
-    ["type/list.tung", "items"],
+    ["algebra/arithmetic/field.tung", ""],
+    ["collection/list.tung", "items"],
     ["pkg.one/query.tung", ""],
   ];
   const source = imports

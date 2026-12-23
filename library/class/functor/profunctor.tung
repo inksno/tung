@@ -1,9 +1,9 @@
-bring class/algebra/partial/category.tung
-bring class/algebra/partial/category/bifunctor.tung category_bifunctor
-bring class/algebra/partial/category/dual.tung
+bring algebra/partial/category.tung
+bring algebra/partial/category/bifunctor.tung category_bifunctor
+bring algebra/partial/category/dual.tung
 bring combinator.tung
 bring is.tung
-bring type/and.tung
+bring logic/and.tung
 
 ## a binary type maker that taketh morphisms backwards in its first argument and
 ## forwards in its second: a function into `A` before and a function out of

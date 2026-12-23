@@ -1,8 +1,0 @@
-bring type/and.tung
-
-## euclidean quotient and leftover computed together. dividing by zero giveth
-## the quotient zero and the dividend as leftover, as lean's `n / 0 = 0` and
-## `n % 0 = n`, so `%` is total.
-show class hath_%: [carrier: *; *] {
-  let %: [carrier; carrier; carrier ∧ carrier]
-}
