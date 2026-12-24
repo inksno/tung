@@ -1,7 +1,7 @@
 ## a recursive field may use an ordinary, already checked container.
 type list: [A: *; *] {
   empty: A list,
-  ‥: [A; A list; A list]
+  ‥    : [A; A list; A list]
 }
 
 type rose: * { node: [rose list; rose] }

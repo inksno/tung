@@ -9,15 +9,16 @@ module Tung.Source.Expression
     bindHeaderRequirements,
     bindParameterRequirements,
     bindDefinitionRequirements,
+    rowFunction,
   )
 where
 
-import Control.Monad (forM, forM_, unless, when)
+import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.Bifunctor (first)
 import Data.Foldable (traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust, isNothing)
+import Data.Maybe (isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
@@ -27,7 +28,7 @@ import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
 import Tung.Core.Universe qualified as U
-import Tung.Identity (inductionSymbol)
+import Tung.Identity (inductionSymbol, recordFields)
 import Tung.Primitive (equivalenceId)
 import Tung.Source.Environment
 import Tung.Source.Instance (classFamily, implicitArgument, settleAnnotation, solveDeterminedInstances)
@@ -257,6 +258,10 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     (term, _) <- E.newMeta (scopeContext scope) (N.VSort level)
     pure (term, N.VSort level)
   Cases _ -> E.failure "a case function needs a type annotation"
+  Comatch (Just annotation) fields -> do
+    (_, target) <- inferAnnotation environment names scope annotation
+    comatch environment names scope target fields
+  Comatch Nothing _ -> E.failure "a comatch without a type needeth an expected type"
   -- without an expected type, every row shareth one inferred result type.
   Match scrutinees rows -> do
     level <- E.freshLevel
@@ -278,6 +283,93 @@ placeholderLambda function arguments
       Argument Explicit Wildcard -> (index + 1, Argument Explicit (Name (name index)))
       argument -> (index, argument)
     name index = '#' : show (index :: Int)
+
+-- `comatch` applieth the record's hidden constructor to the fields in their
+-- declared order. the record's parameters come from its type, so each field is
+-- checked against its declared type at them.
+comatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument], Expression)] -> Elaboration (Term, N.Value)
+comatch environment names scope target written = do
+  forced <- E.force target
+  (family, arguments, constructor, fields) <- case forced of
+    N.VNeutral neutral
+      | (N.NGlobal family _, arguments) <- N.neutralSpine neutral,
+        Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals environment),
+        Just fields <- recordFields constructor ->
+          pure (family, arguments, constructor, fields)
+    _
+      | isJust (E.metaSpine forced) -> E.failure "a comatch needeth a known record type; write it before the fields"
+      | otherwise -> E.failure "a comatch buildeth a record, and this type is not one"
+  let given = [(name, (field, (inputs, value))) | (field@(Name name), inputs, value) <- written]
+      record = "record '" ++ K.symbolName family ++ "'"
+  forM_ (take 1 (repeatedNames (map fst given))) \name -> E.failure ("a comatch repeateth field '" ++ name ++ "'")
+  forM_ given \(name, (field, _)) -> do
+    unless (name `elem` fields) (maybe id E.located (expressionSpan field) (E.failure (record ++ " hath no field '" ++ name ++ "'")))
+    forM_ (expressionSpan field) \span -> E.recordName span (family {K.symbolName = K.symbolName family ++ "." ++ name})
+  values <- forM fields \name -> maybe (E.failure ("the comatch lacketh field '" ++ name ++ "' of " ++ record)) (pure . snd) (lookup name given)
+  levels <- E.freshUniverses constructor
+  constructorType <- inferCore scope (Global constructor levels)
+  (term, ty) <- foldM parameter (Global constructor levels, constructorType) arguments
+  functions <- fieldFunctions (depth scope) ty values
+  (built, actual) <- applyTo environment names scope (Just target) term ty (map (Argument Explicit) functions) []
+  E.unify (scopeContext scope) actual target
+  pure (built, target)
+  where
+    fieldFunctions level ty = \case
+      values | all (null . fst) values -> pure (map snd values)
+      [] -> pure []
+      (inputs, value) : rest ->
+        E.force ty >>= \case
+          N.VPi _ domain codomain -> do
+            function <- rowFunction level domain inputs value
+            next <- E.instantiate codomain (N.VNeutral (N.NLocal level))
+            (function :) <$> fieldFunctions (level + 1) next rest
+          _ -> E.failure "a record's constructor taketh its fields after its parameters"
+    parameter (term, ty) (_, value) =
+      E.force ty >>= \case
+        N.VPi plicity _ codomain | plicity /= Explicit -> do
+          argument <- quoteFolded scope value
+          (Apply plicity term argument,) <$> E.instantiate codomain value
+        _ -> E.failure "a record's constructor taketh its parameters first"
+
+-- a row's inputs make its value a function of them. as in an application,
+-- `@` inputs and the others are separate queues, so where a row hath both,
+-- the type of its field or member giveth their order.
+rowFunction :: Int -> N.Value -> [Argument] -> Expression -> Elaboration Expression
+rowFunction depthNow target inputs value = do
+  let (implicit, explicit) = partition ((== Implicit) . argumentPlicity) inputs
+  ordered <- ordering depthNow target implicit explicit
+  inputFunction ordered value
+  where
+    ordering _ _ [] explicit = pure explicit
+    ordering _ _ implicit [] = pure implicit
+    ordering level ty implicit@(first : more) explicit@(input : others) =
+      E.force ty >>= \case
+        N.VPi plicity _ codomain -> do
+          next <- E.instantiate codomain (N.VNeutral (N.NLocal level))
+          if plicity == Explicit
+            then (input :) <$> ordering (level + 1) next implicit others
+            else (first :) <$> ordering (level + 1) next more explicit
+        _ -> pure (implicit ++ explicit)
+    -- consecutive names are one lambda, and consecutive patterns one case.
+    inputFunction written body = case written of
+      [] -> pure body
+      _
+        | (named@(_ : _), rest) <- spanJust inputBinder written,
+          null (repeatedNames (mapMaybe binderName named)) ->
+            Lambda named <$> inputFunction rest body
+        | (patterns@(_ : _), rest) <- span ((== Explicit) . argumentPlicity) written -> do
+            let (now, later) = if any (isNothing . inputBinder) patterns && null (repeatedInputs patterns) then break (isJust . inputBinder) patterns else (patterns, [])
+            result <- inputFunction (later ++ rest) body
+            pure (Cases [Row (map argumentExpression now) result])
+      _ -> E.failure "an `@` input of a row is a name"
+    repeatedInputs patterns = repeatedNames [name | Name name <- map argumentExpression patterns, name /= "_"]
+    inputBinder (Argument plicity expression) = case expression of
+      Name name -> Just (Binder plicity (if name == "_" then Nothing else Just name) Nothing)
+      Wildcard -> Just (Binder plicity Nothing Nothing)
+      _ -> Nothing
+    spanJust pick items = case items of
+      item : rest | Just found <- pick item -> let (more, after) = spanJust pick rest in (found : more, after)
+      _ -> ([], items)
 
 -- a recursive call is applied through its hypothesis instead.
 recursiveApplication :: Scope -> Expression -> Bool
@@ -315,7 +407,9 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
   let afterGoal = [entry | (True, entry) <- waits] ++ late
   unless (null afterGoal) do
     forM_ goal (E.unify context ty)
-    forM_ afterGoal checkDeferred
+    -- a bare comatch cometh last, since the others may name its type.
+    let (bare, other) = partition (\(expression, _, _, _) -> isBareComatch expression) afterGoal
+    forM_ (other ++ bare) checkDeferred
   pure (term, ty)
   where
     checkDeferred (expression, domain, hole, _) = do
@@ -396,6 +490,8 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
     -- read inputs from a type that is one or waiteth on one, as the morphisms
     -- `a ➝ b` of a category whose dictionary the result nameth.
     unknownCaseInput expression domain = case expression of
+      Comatch Nothing _ -> isJust . E.metaSpine <$> E.force domain
+      _ | yieldsComatch expression -> E.mentionsHole context domain
       Cases _ ->
         E.force domain >>= \case
           N.VPi _ input _ -> isJust . E.metaSpine <$> E.force input
@@ -404,6 +500,20 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
             | otherwise -> E.blockedComputation context other
       Lambda binders _ -> blockedBinder scope binders domain
       _ -> pure False
+    isBareComatch = \case
+      Comatch Nothing _ -> True
+      _ -> False
+    -- a comatch that nameth no record may be what a lambda yieldeth or an
+    -- argument deeper down, as each member of a list is; the goal then nameth
+    -- its record.
+    yieldsComatch = \case
+      Comatch Nothing _ -> True
+      Application _ arguments -> any (yieldsComatch . argumentExpression) arguments
+      Lambda _ body -> yieldsComatch body
+      Cases rows -> any (yieldsComatch . rowBody) rows
+      Match _ rows -> any (yieldsComatch . rowBody) rows
+      Block _ body -> yieldsComatch body
+      _ -> False
     -- a lambda is checked in place when an input's type is only a hole,
     -- which its body may fix. one whose own type, or an unannotated input's
     -- type, waiteth on a hole, as a morphism `a ➝ b` of a category whose
@@ -591,6 +701,12 @@ checkExpression environment names scope expression folded = E.force folded >>= c
       -- checked, so a polymorphic value meeteth a polymorphic type.
       _
         | N.VPi Implicit domain codomain <- expected -> introduceImplicit domain codomain
+      -- a record still unknown may wait in a stuck equation, as `w` doth in
+      -- `?B ?F = w list`; without it the comatch would fail, so it is split.
+      Comatch Nothing fields -> do
+        when (isJust (E.metaSpine expected)) (E.repeatProgress (solveDeterminedInstances environment names >> E.approximate))
+        (term, actual) <- E.force expected >>= \record -> comatch environment names scope record fields
+        specialise names scope term actual folded
       _ -> inferred expected
     -- an omitted implicit binder shifteth the context but introduceth no name.
     introduceImplicit domain codomain = do

@@ -18,6 +18,7 @@ module Tung.Source.Syntax
     pattern Wildcard,
     pattern Cases,
     pattern Match,
+    pattern Comatch,
     pattern Projection,
     pattern Sorry,
     pattern Induce,
@@ -32,6 +33,9 @@ module Tung.Source.Syntax
     ConstructorDeclaration (..),
     Row (..),
     ClassMember (..),
+    recordDeclaration,
+    rebuiltRecord,
+    constructorRecord,
     unshown,
     declaredNames,
     repeatedNames,
@@ -45,10 +49,11 @@ where
 
 import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.List (intercalate)
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isNothing)
 import Data.Set qualified as Set
 import Tung.Core.Literal (renderLiteral)
-import Tung.Core.Syntax (HostLiteral (..), Plicity (..))
+import Tung.Core.Syntax (HostLiteral (..), Plicity (..), writable)
+import Tung.Identity (ModuleId (..), SymbolId (..), recordConstructorName, recordFields)
 import Tung.Token (SourceSpan (..), utf16Length)
 
 -- an expression's constructors are written without their `Raw` prefix: each
@@ -69,7 +74,11 @@ data Expression
   | -- `{rows}` with more than one row or a non-variable pattern.
     RawCases [Row]
   | RawMatch [Expression] [Row]
-  | -- `value.field` readeth a named field of a one-constructor type.
+  | -- `comatch type { a field ^ value, … }` buildeth a record from its fields. the
+    -- type may be left to the expected one. each row holdeth the field, a
+    -- located name, the patterns of its inputs as written, and its value.
+    RawComatch (Maybe Expression) [(Expression, [Argument], Expression)]
+  | -- `value.field` readeth a field of a record.
     RawProjection Expression String
   | -- `sorry` standeth for an omitted term of any type.
     RawSorry
@@ -97,7 +106,7 @@ unlocated = \case
   Located _ expression -> unlocated expression
   expression -> expression
 
-{-# COMPLETE Name, Universe, Product, Lambda, Application, Ascription, Block, LiteralExpression, Wildcard, Cases, Match, Projection, Sorry, Induce, Inferred #-}
+{-# COMPLETE Name, Universe, Product, Lambda, Application, Ascription, Block, LiteralExpression, Wildcard, Cases, Match, Comatch, Projection, Sorry, Induce, Inferred #-}
 
 pattern Name, Induce :: String -> Expression
 pattern Name a0 <- (unlocated -> RawName a0) where Name a0 = RawName a0
@@ -132,6 +141,9 @@ pattern Cases a0 <- (unlocated -> RawCases a0) where Cases a0 = RawCases a0
 
 pattern Match :: [Expression] -> [Row] -> Expression
 pattern Match a0 a1 <- (unlocated -> RawMatch a0 a1) where Match a0 a1 = RawMatch a0 a1
+
+pattern Comatch :: Maybe Expression -> [(Expression, [Argument], Expression)] -> Expression
+pattern Comatch a0 a1 <- (unlocated -> RawComatch a0 a1) where Comatch a0 a1 = RawComatch a0 a1
 
 pattern Projection :: Expression -> String -> Expression
 pattern Projection a0 a1 <- (unlocated -> RawProjection a0 a1) where Projection a0 a1 = RawProjection a0 a1
@@ -183,14 +195,14 @@ data Declaration
         inductiveSignature :: Expression,
         inductiveConstructors :: [ConstructorDeclaration]
       }
-  | -- `class name: [parameters; *] parent { let member:type; law:[...] }`.
+  | -- `class name: [parameters; *] parent { member: type, law: […] }`.
     ClassDeclaration
       { classDeclarationName :: String,
         classDeclarationParameters :: [Parameter],
         classDeclarationParents :: [Expression],
         classDeclarationMembers :: [ClassMember]
       }
-  | -- `bizen:type { let member ≔ body }` constructeth an ordinary dictionary.
+  | -- `bizen:type { a member ^ value, … }` constructeth an ordinary dictionary.
     -- the type's implicit slots are parameters and requirements; it endeth in a class.
     InstanceDeclaration
       { -- `bizen 10: …` writeth a priority; higher is tried first.
@@ -198,7 +210,8 @@ data Declaration
         -- `bizen fallback: …` is tried only for a goal stuck on an unknown input.
         instanceFallback :: Bool,
         instanceType :: Expression,
-        instanceMembers :: [Declaration]
+        -- each member with its row's inputs, as `Comatch` hath its fields.
+        instanceMembers :: [(Expression, [Argument], Expression)]
       }
   | -- `bring path [alias]` importeth a module's shown names.
     ImportDeclaration
@@ -241,7 +254,7 @@ declaredNames declaration = case unshown declaration of
   Declaration {declarationName} -> [(declarationName, False)]
   HostDeclaration {hostName} -> [(hostName, False)]
   AssumptionDeclaration {assumptionName} -> [(assumptionName, False)]
-  InductiveDeclaration {inductiveName, inductiveConstructors} -> (inductiveName, False) : [(constructorName constructor, True) | constructor <- inductiveConstructors]
+  InductiveDeclaration {inductiveName, inductiveConstructors} -> (inductiveName, False) : [(constructorName constructor, True) | constructor <- inductiveConstructors, isNothing (constructorRecord constructor)]
   ClassDeclaration {classDeclarationName, classDeclarationMembers} -> (classDeclarationName, False) : [(member, False) | ClassMember member _ <- classDeclarationMembers]
   _ -> []
 
@@ -251,6 +264,39 @@ data ConstructorDeclaration = ConstructorDeclaration
     constructorAnnotation :: Expression
   }
   deriving stock (Eq, Show)
+
+-- `record name: [parameters; *] { field: type }` is a type whose one
+-- constructor taketh the fields in order and hath no source name.
+recordDeclaration :: String -> Expression -> [(String, Expression)] -> Declaration
+recordDeclaration name signature fields =
+  InductiveDeclaration
+    name
+    signature
+    [ ConstructorDeclaration
+        (recordConstructorName name (map fst fields))
+        (Product [Parameter Explicit (Just field) ty | (field, ty) <- fields] (recordResult name signature))
+    ]
+
+-- the record applied to its own parameters: those no call writeth, and those
+-- without a name, are left to inference.
+recordResult :: String -> Expression -> Expression
+recordResult name = \case
+  Product parameters _
+    | arguments@(_ : _) <- [Argument parameterPlicity (Name parameter) | Parameter {parameterPlicity, parameterName = Just parameter} <- parameters, writable parameterPlicity, parameter /= "_"] ->
+        Application (Name name) arguments
+  _ -> Name name
+
+-- a record's constructor for a signature that hath gained inputs.
+rebuiltRecord :: String -> Expression -> ConstructorDeclaration -> ConstructorDeclaration
+rebuiltRecord name signature constructor = case constructorRecord constructor of
+  Just fields -> constructor {constructorAnnotation = Product fields (recordResult name signature)}
+  Nothing -> constructor
+
+-- the fields of a record's constructor.
+constructorRecord :: ConstructorDeclaration -> Maybe [Parameter]
+constructorRecord ConstructorDeclaration {..} = case recordFields (SymbolId RootModule constructorName) of
+  Just _ | Product fields _ <- constructorAnnotation -> Just fields
+  _ -> Nothing
 
 -- | immediate subexpressions, including declaration annotations and bodies
 -- inside blocks. patterns are not included.
@@ -267,6 +313,7 @@ subexpressions = \case
   Wildcard -> []
   Cases rows -> map rowBody rows
   Match scrutinees rows -> scrutinees ++ map rowBody rows
+  Comatch annotation fields -> maybe [] pure annotation ++ [value | (_, _, value) <- fields]
   Projection record _ -> [record]
   Sorry -> []
   Induce _ -> []
@@ -351,6 +398,7 @@ freeNames isConstructor = go
       Block declarations result -> locals bound declarations result
       Cases rows -> Set.unions (map (row bound) rows)
       Match scrutinees rows -> Set.unions (map (go bound) scrutinees ++ map (row bound) rows)
+      Comatch annotation fields -> Set.unions (maybe [] (pure . go bound) annotation ++ [row bound (Row (map argumentExpression inputs) value) | (_, inputs, value) <- fields])
       expression -> Set.unions (map (go bound) (subexpressions expression))
     systemRow inner Row {rowPatterns, rowBody} =
       Set.unions (go inner rowBody : map (face inner) rowPatterns)
@@ -405,6 +453,7 @@ sketch = \case
   Wildcard -> "_"
   Cases rows -> "{" ++ intercalate ", " (map row rows) ++ "}"
   Match scrutinees rows -> "match " ++ intercalate ", " (map sketch scrutinees) ++ " {" ++ intercalate ", " (map row rows) ++ "}"
+  Comatch annotation fields -> "comatch " ++ maybe "" ((++ " ") . sketch) annotation ++ "{" ++ intercalate ", " [sketch (if null inputs then field else Application field inputs) ++ " ^ " ++ sketch value | (field, inputs, value) <- fields] ++ "}"
   Projection record field -> sketch record ++ "." ++ field
   Sorry -> "sorry"
   Induce name -> "unbuild " ++ name

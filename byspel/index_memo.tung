@@ -1,7 +1,7 @@
 ## indexed course-of-values recursion retaineth each descendant's own indices.
 type chain: [ℕ; *] {
   empty: 0 chain,
-  link: [n: ℕ; n chain; (n next) chain]
+  link : [n: ℕ; n chain; (n next) chain]
 }
 
 let depth: [@n: ℕ; n chain; ℕ] ≔ {
@@ -25,7 +25,7 @@ let accumulate: [n: ℕ; a: n chain; whole: ℕ; ℕ] ≔ match a {
 ## an intermediate descendant may lie outside the declaration's domain.
 type cycle: [ℕ; *] {
   stop: 0 cycle,
-  up: [0 cycle; 1 cycle],
+  up  : [0 cycle; 1 cycle],
   down: [1 cycle; 0 cycle]
 }
 

@@ -14,9 +14,12 @@ show type ⨾: [F, G: [*; *]; A: *; *] { make: [(A F) G; A (F ⨾ G)] }
 show let unmake: [@F, @G: [*; *]; @A: *; a make: A (F ⨾ G); (A F) G] ≔ a
 
 ## wrapping is an isomorphism of types.
-show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))]
-  ≔ make isomorphism~make unmake reflect
-    ({c: A (F ⨾ G) ^ match c { _ make ^ reflect }} extend)
+show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ≔ comatch {
+  forth      ^ make,
+  back       ^ unmake,
+  forth_back ^ reflect,
+  back_forth ^ {c: A (F ⨾ G) ^ match c { _ make ^ reflect }} extend
+}
 
 ## `F`'s map, named apart from the composite's.
 let lemma_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ≔ a map f
@@ -31,17 +34,14 @@ let lemma_map_map
 
 ## a functor after a functor is a functor: it mappeth inside both.
 bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {
-  let map: [@A, @B: *; a make:; f:;]
-    ≔ (a (lemma_map @G) {b: A F ^ b (lemma_map @F) f}) make
-
-  let identity_map: [@A: *; a make:;]
-    ≔ make leibnitz
+  (a make) map @A f ^ (a (lemma_map @G) {b: A F ^ b (lemma_map @F) f}) make,
+  (a make) identity_map @A ^
+    make leibnitz
       (({h: [A F; A F] ^ a (lemma_map @G) h} leibnitz
         ({b: A F ^ b (lemma_identity_map @F)} extend)) transit
-        (a (lemma_identity_map @G)))
-
-  let map_map: [@A, @B, @C: *; a make:; f, g:;]
-    ≔ make leibnitz
+        (a (lemma_identity_map @G))),
+  (a make) map_map @A @B @C f g ^
+    make leibnitz
       ((a (lemma_map_map @G) {b: A F ^ b (lemma_map @F) f} {
         b: B F ^ b (lemma_map @F) g
       }) transit

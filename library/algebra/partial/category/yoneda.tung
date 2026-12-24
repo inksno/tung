@@ -19,10 +19,12 @@ show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
 
 ## the morphisms from `a`: a functor to the category of functions taking each
 ## object `b` to `a ➝ b` and each morphism to composing with it.
-show let hom_⇒: [@: object category; a: object; object ⇒ *]
-  ≔ (a ➝) category_functor~make {g ^ {f ^ f semigroupoid~▽ g}} {
-    @b ^ ▽_identity extend
-  } {g, h ^ {f ^ (f ▽_▽ g h) symmetry} extend}
+show let hom_⇒: [@: object category; a: object; object ⇒ *] ≔ comatch {
+  object          ^ a ➝,
+  g map           ^ {f ^ f semigroupoid~▽ g},
+  identity_map @b ^ ▽_identity extend,
+  g ▽_map h       ^ {f ^ (f ▽_▽ g h) symmetry} extend
+}
 
 ## the transformation that a value giveth: map it by each morphism.
 show let lift
@@ -35,8 +37,9 @@ show let lift
 show let lift_⇛
   : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
     (a hom_⇒) ⇛ F]
-  ≔ {b, f ^ f (v lift)} natural~make {
-    @b, @c, g ^ {f ^ {e ^ v e} leibnitz (f F.▽_map g)} extend
+  ≔ comatch {
+    b component f   ^ f (v lift),
+    g natural @b @c ^ {f ^ {e ^ v e} leibnitz (f F.▽_map g)} extend
   }
 
 ## the value that a transformation determineth: its image of `identity`.
@@ -74,9 +77,11 @@ show let represent: [@: object category; F: object ⇒ *; *] ≔ 𝟙 universal 
 ## the morphisms from `a` are represented by `a` and `identity`: each morphism
 ## from `a` is `identity` followed by itself.
 show let hom_⇒_represent: [@: object category; @a: object; (a hom_⇒) represent]
-  ≔ a universal~make {_ ^ category~identity} {f ^ only f} {
-    f ^ {o: 𝟙 ^ (only f) identity_▽} extend
-  } {
-    f, g, factoring ^
+  ≔ comatch {
+    object                      ^ a,
+    _ morphism                  ^ category~identity,
+    f factor                    ^ only f,
+    f factor_through            ^ {o: 𝟙 ^ (only f) identity_▽} extend,
+    f factor_unique g factoring ^
       ((g identity_▽) symmetry) transit ({e ^ only e} leibnitz factoring)
   }

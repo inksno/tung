@@ -15,7 +15,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `bifunctor`                 | `class/functor/bifunctor.tung`                 | a type maker of two types whose values `bimap` changeth.                                     |
 | `bimap`                     | `class/functor/bifunctor.tung`                 | change both sides of a pair or a sum.                                                        |
 | `bind`                      | `class/functor/monad.tung`                     | `a bind f` runneth `f` on the result of `a`.                                                 |
-| `bizen`                     | syntax                                         | give a class's members for a type: an instance.                                              |
+| `bizen`                     | syntax                                         | give a class's members for a type, a row each: `bizen: ℤ hath_zero { zero ^ +0 }`.           |
 | `branch`                    | `control.tung`                                 | pick and run one delayed branch.                                                             |
 | `bring`                     | syntax                                         | import a module.                                                                             |
 | `cancel`                    | `_foreign.tung`                                | stop a task.                                                                                 |
@@ -23,6 +23,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `class`                     | syntax                                         | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.    |
 | `coerce`                    | compiler                                       | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                       |
 | `coerce_≃`                  | compiler                                       | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                             |
+| `comatch`                   | syntax                                         | build a record by a row per field: `comatch { name ^ value }`.                               |
 | `compare`                   | `algebra/order/order_total.tung`               | compare two values: `fore`, `mid`, or `aft`.                                                 |
 | `complement`                | `algebra/order/complement.tung`                | a bounded lattice whose every value hath a complement `∁`.                                   |
 | `compose`                   | compiler                                       | `{i ^ sides} compose r s a` composeth `a` from `r` to `s`, keeping the sides on their faces. |
@@ -88,6 +89,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `pure`                      | `class/functor/applicative.tung`               | a value inside an applicative, with no effect.                                               |
 | `random`                    | `_foreign.tung`                                | an effect giving a float from `0` up to, but not, `1`.                                       |
 | `read`                      | `_foreign.tung`                                | read a line of input, or none once input endeth.                                             |
+| `record`                    | syntax                                         | declare a type by its fields, read as `value.name`.                                          |
 | `reflect`                   | `is.tung`                                      | the proof that a value equaleth itself.                                                      |
 | `ring`                      | `algebra/total/ring.tung`                      | a semiring with negation.                                                                    |
 | `ring_division`             | `algebra/total/ring_division.tung`             | a ring in which every value but `zero` hath a reciprocal.                                    |

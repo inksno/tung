@@ -416,6 +416,17 @@ coerceWith normaliser family from to value
                 parametersAt step point = (\(_, _, parameters, _) -> parameters) <$> lineAt step point
                 indicesAt step point = (\(_, _, _, indices) -> indices) <$> lineAt step point
                 joined step = composeIndices step levels name parametersAt from
+                -- the square `r y x` composeth from the indices `own y`
+                -- at `x = y` toward `x`, with the line's indices as its
+                -- side where `y` is the start: so `r y y` is `own y` and
+                -- `r start x` the line's.
+                square own step y x = do
+                  start <- pointOf y
+                  base <- own step y
+                  composeIndices step levels name parametersAt start x [(face, indicesAt) | Just face <- [I.solve [(start, from)]]] base
+                -- the line `y ↦ r y end` that a constructor at the end is
+                -- carried along to the start.
+                carriage own parameters = familyLine name levels parameters \step y -> square own step y (intervalValue to)
                 -- a constructor's fields, each coerced along its type at the
                 -- moving parameters, to a point.
                 movedFields types fields = moveFields (\step _ line target -> coerceWith step line from target) typeAt types (map snd fields)
@@ -429,17 +440,12 @@ coerceWith normaliser family from to value
                     own step point = do
                       at <- parametersAt step point
                       movedAt step point >>= constructorIndices step constructor levels at
-                    -- from the constructor's indices at the end, where `j`
-                    -- is zero, to the line's, where it is one: both lines
-                    -- start at the line's indices at the start.
-                    across step j = do
-                      point <- pointOf j
-                      let sides = [(face, side) | (end, side) <- [(I.Zero, own), (I.One, indicesAt)], Just face <- [I.solve [(point, end)]]]
-                      indicesAt step (intervalValue from) >>= joined step (intervalValue to) sides
                 built <- movedAt normaliser (intervalValue to) >>= rebuild normaliser constructor levels parameters fields
                 -- a constructor of an indexed family is carried along
-                -- the indices that its moved fields leave unmatched.
-                pure if null indexed then built else formalCoerce (familyLine name levels parameters across) I.Zero I.One built
+                -- the indices that its moved fields leave unmatched. the
+                -- carriage goeth from the end to the start, so from a point
+                -- to itself it is nothing, as coercion must be.
+                pure if null indexed then built else formalCoerce (carriage own parameters) to from built
               Nothing ->
                 forceWith normaliser value >>= \case
                   -- a formal composition is carried by carrying its base
@@ -474,12 +480,9 @@ coerceWith normaliser family from to value
                   -- in an indexed family the boundary at `y` lieth at the
                   -- constructor's own indices `own y`, not the line's, so
                   -- the composition is formal in its indices too, as their
-                  -- `fcom` is. the square `r y x` composeth from `own y`
-                  -- at `x = y` toward `x`, with the line's indices as its
-                  -- side where `y` is the start: so `r y y` is `own y` and
-                  -- `r start x` the line's. a side coerceth its boundary
-                  -- along `x ↦ r y x` to the end and carrieth it from `y`
-                  -- to the start along `y ↦ r y end`, and the base is
+                  -- `fcom` is. a side coerceth its boundary along
+                  -- `x ↦ r y x` to the end and carrieth it from `y` to the
+                  -- start along `y ↦ r y end`, and the base is
                   -- carried so too. at the start that carriage is from a
                   -- point to itself, so where a point is an end the result
                   -- is the boundary coerced along the line itself, as a
@@ -502,18 +505,11 @@ coerceWith normaliser family from to value
                                   (_, ty) <- builtAt step point
                                   inner <- pathTypeAt step ty points
                                   forceWith step inner >>= maybe (Left "a path constructor's paths lie outside its family") (\(_, _, _, indices) -> Right indices) . familyApplied step
-                                square step y x = do
-                                  start <- pointOf y
-                                  base <- own step y
-                                  composeIndices step levels name parametersAt start x (endCases' start indicesAt) base
-                                endCases' start side = [(face, side) | Just face <- [I.solve [(start, from)]]]
-                                -- the line a boundary at `y` is coerced along, and
-                                -- the line `y ↦ r y end` it is carried along.
-                                lineFrom y = native \step x -> parametersAt step x >>= \at -> familyType name levels at <$> square step y x
-                                carriage = familyLine name levels parameters \step y -> square step y (intervalValue to)
+                                -- the line a boundary at `y` is coerced along.
+                                lineFrom y = native \step x -> parametersAt step x >>= \at -> familyType name levels at <$> square own step y x
                                 carried y moved
                                   | null indexed = Right moved
-                                  | otherwise = (\start -> formalCoerce carriage start from moved) <$> pointOf y
+                                  | otherwise = (\start -> formalCoerce (carriage own parameters) start from moved) <$> pointOf y
                                 boundaryAt position end = native \step point -> do
                                   target <- pointOf point
                                   (_, ty) <- builtAt step point

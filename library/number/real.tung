@@ -185,13 +185,13 @@ show let ≈: [a, b: ℝ; *]
 
 let margin_three: [n: ℕ; ℚ] ≔ ((n unit) + (n unit)) + (n unit)
 
-## constructive tight order on `ℝ`: `step below_at gap` witnesseth that
+## constructive tight order on `ℝ`: `step` and `gap` witness that
 ## `b approximate step` lieth at least `3 / (step next)` above
 ## `a approximate step`.
-show type below: [a, b: ℝ; *] {
-  below_at: [step: ℕ;
-    gap: ((step margin_three) ≤ ((a approximate step) -+ (b approximate step)))
-      = yea; a below b]
+show record below: [a, b: ℝ; *] {
+  step: ℕ,
+  gap : ((step margin_three) ≤ ((a approximate step) -+ (b approximate step))) =
+    yea
 }
 
 ## constructive apartness on `ℝ`: one real lieth tightly below the other.
@@ -1017,23 +1017,22 @@ let lemma_above_unit_nonzero
   }
 
 ## `a below b` and `b at_most a` contradict each other.
-show let below_at_most_¬: [a, b: ℝ; ab: a below b; ba: b at_most a; 𝟘]
-  ≔ match ab {
-    k below_at gap ^ (
-      let a_k ≔ a approximate k
-      let b_k ≔ b approximate k
-      let u_k ≔ k unit
-      let diff_le: ((a_k -+ b_k) ≤ (u_k + u_k)) = yea
-        ≔ a_k ≤_+_shift b_k (u_k + u_k) (k ba)
-      let three_le_two: (((u_k + u_k) + u_k) ≤ (u_k + u_k)) = yea
-        ≔ (k margin_three) ≤_yea_transit (a_k -+ b_k) (u_k + u_k) gap diff_le
-      let u_le_zero: (u_k ≤ zero) = yea
-        ≔ (u_k + u_k) lemma_former_+_≤_cancel u_k zero
-          ((((u_k + u_k) + u_k) ≤ _) yea_transport
-            (((u_k + u_k) +_zero) symmetry) three_le_two)
-      yield k lemma_above_unit_nonzero zero u_le_zero reflect
-    )
-  }
+show let below_at_most_¬: [a, b: ℝ; ab: a below b; ba: b at_most a; 𝟘] ≔ (
+  let k ≔ ab.step
+  let gap ≔ ab.gap
+  let a_k ≔ a approximate k
+  let b_k ≔ b approximate k
+  let u_k ≔ k unit
+  let diff_le: ((a_k -+ b_k) ≤ (u_k + u_k)) = yea
+    ≔ a_k ≤_+_shift b_k (u_k + u_k) (k ba)
+  let three_le_two: (((u_k + u_k) + u_k) ≤ (u_k + u_k)) = yea
+    ≔ (k margin_three) ≤_yea_transit (a_k -+ b_k) (u_k + u_k) gap diff_le
+  let u_le_zero: (u_k ≤ zero) = yea
+    ≔ (u_k + u_k) lemma_former_+_≤_cancel u_k zero
+      ((((u_k + u_k) + u_k) ≤ _) yea_transport (((u_k + u_k) +_zero) symmetry)
+        three_le_two)
+  yield k lemma_above_unit_nonzero zero u_le_zero reflect
+)
 
 ## no real lieth tightly below itself.
 show let below_self: [a: ℝ; a below a; 𝟘] ≔ {
@@ -1042,83 +1041,78 @@ show let below_self: [a: ℝ; a below a; 𝟘] ≔ {
 
 ## constructive cotransitivity: if `a below c`, then for any `b` either
 ## `a below b` or `b below c`.
-show let below_split: [a, b, c: ℝ; ac: a below c; (a below b) ∨ (b below c)]
-  ≔ match ac {
-    k below_at gap ^ (
-      let m ≔ 7 product_step k
-      let a_k ≔ a approximate k
-      let c_k ≔ c approximate k
-      let a_m ≔ a approximate m
-      let b_m ≔ b approximate m
-      let c_m ≔ c approximate m
-      let u_k ≔ k unit
-      let u_m ≔ m unit
-      let split_ck
-        : (a_k -+ c_k) = (((a_k -+ a_m) + (a_m -+ c_m)) + (c_m -+ c_k))
-        ≔ ((a_k -+_transit c_m c_k) symmetry) transit
-          ((_ + (c_m -+ c_k)) leibnitz ((a_k -+_transit a_m c_m) symmetry))
-      let upper_km
-        : ((a_k -+ c_k) ≤ (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k))) = yea
-        ≔ {q ^ q ≤ (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k))} yea_transport
-        (split_ck symmetry)
-        ((a_k -+ a_m) lemma_≤_+_3 (u_k + u_m) (a_m -+ c_m) (a_m -+ c_m)
-          (c_m -+ c_k) (u_m + u_k)
-          ((a_k -+ a_m) ‖_≤_upper (u_k + u_m) (a approximate_regular k m))
-          ((a_m -+ c_m) ≤_reflect)
-          ((c_m -+ c_k) ‖_≤_upper (u_m + u_k) (c approximate_regular m k)))
-      let sand_le
-        : (((u_k + u_k) + u_k) ≤ ((u_k + u_k) + (((a_m -+ c_m) + u_m) + u_m))) =
-          yea
-        ≔ (((u_k + u_k) + u_k) ≤ _) yea_transport
-          (u_k lemma_sandwich_sum u_m (a_m -+ c_m))
-          ((k margin_three) ≤_yea_transit (a_k -+ c_k)
-            (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k)) gap upper_km)
-      let uk_le: (u_k ≤ (((a_m -+ c_m) + u_m) + u_m)) = yea
-        ≔ (u_k + u_k) lemma_former_+_≤_cancel u_k (((a_m -+ c_m) + u_m) + u_m)
-          sand_le
-      let eight_eq
-        : (((((m margin_three) + (m margin_three)) + u_m) + u_m) = u_k)
-        ≔ >{transit,
-          {q ^ (q + u_m) + u_m} leibnitz
-            (((_ + _) leibnitz_both (u_m lemma_three_·) (u_m lemma_three_·))
-              transit (3 lemma_sum_· 3 u_m)),
-          (_ + u_m) leibnitz (6 lemma_step_· u_m),
-          7 lemma_step_· u_m,
-          7 unit_scale k
-        }
-      let six_le: (((m margin_three) + (m margin_three)) ≤ (a_m -+ c_m)) = yea
-        ≔ ((m margin_three) + (m margin_three)) lemma_+_≤_cancel (a_m -+ c_m)
-          u_m
-          ((((m margin_three) + (m margin_three)) + u_m) lemma_+_≤_cancel
-            ((a_m -+ c_m) + u_m) u_m
-            ({q ^ q ≤ (((a_m -+ c_m) + u_m) + u_m)} yea_transport
-              (eight_eq symmetry) uk_le))
-      let sum_gap
+show let below_split: [a, b, c: ℝ; ac: a below c; (a below b) ∨ (b below c)] ≔ (
+  let k ≔ ac.step
+  let gap ≔ ac.gap
+  let m ≔ 7 product_step k
+  let a_k ≔ a approximate k
+  let c_k ≔ c approximate k
+  let a_m ≔ a approximate m
+  let b_m ≔ b approximate m
+  let c_m ≔ c approximate m
+  let u_k ≔ k unit
+  let u_m ≔ m unit
+  let split_ck: (a_k -+ c_k) = (((a_k -+ a_m) + (a_m -+ c_m)) + (c_m -+ c_k))
+    ≔ ((a_k -+_transit c_m c_k) symmetry) transit
+      ((_ + (c_m -+ c_k)) leibnitz ((a_k -+_transit a_m c_m) symmetry))
+  let upper_km
+    : ((a_k -+ c_k) ≤ (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k))) = yea
+    ≔ {q ^ q ≤ (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k))} yea_transport
+    (split_ck symmetry)
+    ((a_k -+ a_m) lemma_≤_+_3 (u_k + u_m) (a_m -+ c_m) (a_m -+ c_m) (c_m -+ c_k)
+      (u_m + u_k)
+      ((a_k -+ a_m) ‖_≤_upper (u_k + u_m) (a approximate_regular k m))
+      ((a_m -+ c_m) ≤_reflect)
+      ((c_m -+ c_k) ‖_≤_upper (u_m + u_k) (c approximate_regular m k)))
+  let sand_le
+    : (((u_k + u_k) + u_k) ≤ ((u_k + u_k) + (((a_m -+ c_m) + u_m) + u_m))) = yea
+    ≔ (((u_k + u_k) + u_k) ≤ _) yea_transport
+      (u_k lemma_sandwich_sum u_m (a_m -+ c_m))
+      ((k margin_three) ≤_yea_transit (a_k -+ c_k)
+        (((u_k + u_m) + (a_m -+ c_m)) + (u_m + u_k)) gap upper_km)
+  let uk_le: (u_k ≤ (((a_m -+ c_m) + u_m) + u_m)) = yea
+    ≔ (u_k + u_k) lemma_former_+_≤_cancel u_k (((a_m -+ c_m) + u_m) + u_m)
+      sand_le
+  let eight_eq: (((((m margin_three) + (m margin_three)) + u_m) + u_m) = u_k)
+    ≔ >{transit,
+      {q ^ (q + u_m) + u_m} leibnitz
+        (((_ + _) leibnitz_both (u_m lemma_three_·) (u_m lemma_three_·)) transit
+          (3 lemma_sum_· 3 u_m)),
+      (_ + u_m) leibnitz (6 lemma_step_· u_m),
+      7 lemma_step_· u_m,
+      7 unit_scale k
+    }
+  let six_le: (((m margin_three) + (m margin_three)) ≤ (a_m -+ c_m)) = yea
+    ≔ ((m margin_three) + (m margin_three)) lemma_+_≤_cancel (a_m -+ c_m) u_m
+      ((((m margin_three) + (m margin_three)) + u_m) lemma_+_≤_cancel
+        ((a_m -+ c_m) + u_m) u_m
+        ({q ^ q ≤ (((a_m -+ c_m) + u_m) + u_m)} yea_transport
+          (eight_eq symmetry) uk_le))
+  let sum_gap
+    : (((m margin_three) + (m margin_three)) ≤ ((a_m -+ b_m) + (b_m -+ c_m))) =
+      yea
+    ≔ (((m margin_three) + (m margin_three)) ≤ _) yea_transport
+      ((a_m -+_transit b_m c_m) symmetry) six_le
+  yield ((m margin_three) ≤ (a_m -+ b_m)) inspect @𝟚 @{
+    flag ^ (a below b) ∨ (b below c)
+  } {
+    yea, former_gap ^ (comatch { step ^ m, gap ^ former_gap }) inject₀,
+    nay, not_former ^ (
+      let ab_le: ((a_m -+ b_m) ≤ (m margin_three)) = yea
+        ≔ (m margin_three) ≤_flip (a_m -+ b_m) not_former
+      let both_le
         : (((m margin_three) + (m margin_three)) ≤
-          ((a_m -+ b_m) + (b_m -+ c_m))) = yea
-        ≔ (((m margin_three) + (m margin_three)) ≤ _) yea_transport
-          ((a_m -+_transit b_m c_m) symmetry) six_le
-      yield ((m margin_three) ≤ (a_m -+ b_m)) inspect @𝟚 @{
-        flag ^ (a below b) ∨ (b below c)
-      } {
-        yea, former_gap ^ (m below_at former_gap) inject₀,
-        nay, not_former ^ (
-          let ab_le: ((a_m -+ b_m) ≤ (m margin_three)) = yea
-            ≔ (m margin_three) ≤_flip (a_m -+ b_m) not_former
-          let both_le
-            : (((m margin_three) + (m margin_three)) ≤
-              ((m margin_three) + (b_m -+ c_m))) = yea
-            ≔ ((m margin_three) + (m margin_three)) ≤_yea_transit
-              ((a_m -+ b_m) + (b_m -+ c_m)) ((m margin_three) + (b_m -+ c_m))
-              sum_gap ((a_m -+ b_m) +_≤ (m margin_three) (b_m -+ c_m) ab_le)
-          let latter_gap: ((m margin_three) ≤ (b_m -+ c_m)) = yea
-            ≔ (m margin_three) lemma_former_+_≤_cancel (m margin_three)
-              (b_m -+ c_m) both_le
-          yield (m below_at latter_gap) inject₁
-        )
-      }
+          ((m margin_three) + (b_m -+ c_m))) = yea
+        ≔ ((m margin_three) + (m margin_three)) ≤_yea_transit
+          ((a_m -+ b_m) + (b_m -+ c_m)) ((m margin_three) + (b_m -+ c_m))
+          sum_gap ((a_m -+ b_m) +_≤ (m margin_three) (b_m -+ c_m) ab_le)
+      let latter_gap: ((m margin_three) ≤ (b_m -+ c_m)) = yea
+        ≔ (m margin_three) lemma_former_+_≤_cancel (m margin_three) (b_m -+ c_m)
+          both_le
+      yield (comatch { step ^ m, gap ^ latter_gap }) inject₁
     )
   }
+)
 
 ## `a below b` with `b at_most c` giveth `a below c`.
 show let below_at_most_transit
@@ -1151,7 +1145,7 @@ show let not_below_at_most: [a, b: ℝ; not_ba: (b below a) ¬; a at_most b] ≔
         yield ((m margin_three) ≤ (b_m -+ a_m)) inspect @𝟚 @{
           _ ^ (a_n ≤ ((b_n + (n modulus n)) + (k unit))) = yea
         } {
-          yea, gap     ^ ((m below_at gap) not_ba) initial,
+          yea, gap     ^ ((comatch { step ^ m, gap ^ gap }) not_ba) initial,
           nay, not_gap ^ (
             let s₀: (a_n ≤ (a_m + (u_n + u_m))) = yea
               ≔ a_n lemma_‖_shift_former a_m (u_n + u_m)
@@ -1193,58 +1187,58 @@ show let not_below_at_most: [a, b: ℝ; not_ba: (b below a) ¬; a at_most b] ≔
 }
 
 ## tight order `a below b` implieth weak order `a at_most b`.
-show let below_at_most: [a, b: ℝ; ab: a below b; a at_most b] ≔ match ab {
-  k below_at gap ^ (
-    let a_k ≔ a approximate k
-    let b_k ≔ b approximate k
-    let u ≔ k unit
-    let two_le_three: ((u + u) ≤ ((u + u) + u)) = yea ≔ {q ^ q ≤ ((u + u) + u)}
-      yea_transport ((u + u) +_zero)
-      ((u + u) +_≤_+ (u + u) zero u ((u + u) ≤_reflect) (k unit_nonnegative))
-    let ak_bk: ((a_k + (u + u)) ≤ b_k) = yea
-      ≔ a_k ≤_-+_shift b_k (u + u)
-        ((u + u) ≤_yea_transit (k margin_three) (a_k -+ b_k) two_le_three gap)
-    yield {
-      n ^ (
-        let a_n ≔ a approximate n
-        let b_n ≔ b approximate n
-        let u_n ≔ n unit
-        let s₀: (a_n ≤ (a_k + (u_n + u))) = yea
-          ≔ a_n lemma_‖_shift_former a_k (u_n + u) (a approximate_regular n k)
-        let s₂: (b_k ≤ (b_n + (u + u_n))) = yea
-          ≔ b_k lemma_‖_shift_former b_n (u + u_n) (b approximate_regular k n)
-        let shifted_₀: ((a_n + (u + u)) ≤ (((a_k + (u + u)) + u_n) + u)) = yea
-          ≔ ((a_n + (u + u)) ≤ _) yea_transport >{transit,
-            a_k +_+ (u_n + u) (u + u),
-            (a_k + _) leibnitz ((u_n + u) semiring~+_commute (u + u)),
-            (a_k +_+ (u + u) (u_n + u)) symmetry,
-            ((a_k + (u + u)) +_+ u_n u) symmetry
-          } (a_n +_≤ (a_k + (u_n + u)) (u + u) s₀)
-        let shifted_₁: ((((a_k + (u + u)) + u_n) + u) ≤ ((b_k + u_n) + u)) = yea
-          ≔ ((a_k + (u + u)) + u_n) +_≤ (b_k + u_n) u
-            ((a_k + (u + u)) +_≤ b_k u_n ak_bk)
-        let shifted_₂
-          : (((b_k + u_n) + u) ≤ (((b_n + (n modulus n)) + u) + u)) = yea
-          ≔ (((b_k + u_n) + u) ≤ _) yea_transport
-            ((_ + u) leibnitz >{transit,
-              b_n +_+ (u + u_n) u_n,
-              (b_n + _) leibnitz
-                ((u +_+ u_n u_n) transit (u semiring~+_commute (n modulus n))),
-              (b_n +_+ (n modulus n) u) symmetry
-            })
-            ((b_k + u_n) +_≤ ((b_n + (u + u_n)) + u_n) u
-              (b_k +_≤ (b_n + (u + u_n)) u_n s₂))
-        let all_le
-          ≔ (a_n + (u + u)) lemma_≤_3 (((a_k + (u + u)) + u_n) + u)
-            ((b_k + u_n) + u) (((b_n + (n modulus n)) + u) + u) shifted_₀
-            shifted_₁ shifted_₂
-        yield a_n lemma_+_≤_cancel (b_n + (n modulus n)) (u + u)
-          (((a_n + (u + u)) ≤ _) yea_transport ((b_n + (n modulus n)) +_+ u u)
-            all_le)
-      )
-    }
-  )
-}
+show let below_at_most: [a, b: ℝ; ab: a below b; a at_most b] ≔ (
+  let k ≔ ab.step
+  let gap ≔ ab.gap
+  let a_k ≔ a approximate k
+  let b_k ≔ b approximate k
+  let u ≔ k unit
+  let two_le_three: ((u + u) ≤ ((u + u) + u)) = yea ≔ {q ^ q ≤ ((u + u) + u)}
+    yea_transport ((u + u) +_zero)
+    ((u + u) +_≤_+ (u + u) zero u ((u + u) ≤_reflect) (k unit_nonnegative))
+  let ak_bk: ((a_k + (u + u)) ≤ b_k) = yea
+    ≔ a_k ≤_-+_shift b_k (u + u)
+      ((u + u) ≤_yea_transit (k margin_three) (a_k -+ b_k) two_le_three gap)
+  yield {
+    n ^ (
+      let a_n ≔ a approximate n
+      let b_n ≔ b approximate n
+      let u_n ≔ n unit
+      let s₀: (a_n ≤ (a_k + (u_n + u))) = yea
+        ≔ a_n lemma_‖_shift_former a_k (u_n + u) (a approximate_regular n k)
+      let s₂: (b_k ≤ (b_n + (u + u_n))) = yea
+        ≔ b_k lemma_‖_shift_former b_n (u + u_n) (b approximate_regular k n)
+      let shifted_₀: ((a_n + (u + u)) ≤ (((a_k + (u + u)) + u_n) + u)) = yea
+        ≔ ((a_n + (u + u)) ≤ _) yea_transport >{transit,
+          a_k +_+ (u_n + u) (u + u),
+          (a_k + _) leibnitz ((u_n + u) semiring~+_commute (u + u)),
+          (a_k +_+ (u + u) (u_n + u)) symmetry,
+          ((a_k + (u + u)) +_+ u_n u) symmetry
+        } (a_n +_≤ (a_k + (u_n + u)) (u + u) s₀)
+      let shifted_₁: ((((a_k + (u + u)) + u_n) + u) ≤ ((b_k + u_n) + u)) = yea
+        ≔ ((a_k + (u + u)) + u_n) +_≤ (b_k + u_n) u
+          ((a_k + (u + u)) +_≤ b_k u_n ak_bk)
+      let shifted_₂
+        : (((b_k + u_n) + u) ≤ (((b_n + (n modulus n)) + u) + u)) = yea
+        ≔ (((b_k + u_n) + u) ≤ _) yea_transport
+          ((_ + u) leibnitz >{transit,
+            b_n +_+ (u + u_n) u_n,
+            (b_n + _) leibnitz
+              ((u +_+ u_n u_n) transit (u semiring~+_commute (n modulus n))),
+            (b_n +_+ (n modulus n) u) symmetry
+          })
+          ((b_k + u_n) +_≤ ((b_n + (u + u_n)) + u_n) u
+            (b_k +_≤ (b_n + (u + u_n)) u_n s₂))
+      let all_le
+        ≔ (a_n + (u + u)) lemma_≤_3 (((a_k + (u + u)) + u_n) + u)
+          ((b_k + u_n) + u) (((b_n + (n modulus n)) + u) + u) shifted_₀
+          shifted_₁ shifted_₂
+      yield a_n lemma_+_≤_cancel (b_n + (n modulus n)) (u + u)
+        (((a_n + (u + u)) ≤ _) yea_transport ((b_n + (n modulus n)) +_+ u u)
+          all_le)
+    )
+  }
+)
 
 ## tight order `below` goeth through.
 show let below_transit: [a, b, c: ℝ; ab: a below b; bc: b below c; a below c]
@@ -1257,61 +1251,61 @@ show let ≈_below_≈
     (a below_at_most_transit b b′ ab (b ≈_at_most_former b′ bb′))
 
 ## adding the same latter term preserveth tight order `below`.
-show let +_below: [a, b, c: ℝ; ab: a below b; (a + c) below (b + c)]
-  ≔ match ab {
-    k below_at gap ^ (
-      let m ≔ 8 product_step k
-      let i ≔ m double_step
-      let a_k ≔ a approximate k
-      let b_k ≔ b approximate k
-      let a_i ≔ a approximate i
-      let b_i ≔ b approximate i
-      let c_i ≔ c approximate i
-      let u_k ≔ k unit
-      let u_i ≔ i unit
-      let u_m ≔ m unit
-      let split_kb
-        : (a_k -+ b_k) = (((a_k -+ a_i) + (a_i -+ b_i)) + (b_i -+ b_k))
-        ≔ ((a_k -+_transit b_i b_k) symmetry) transit
-          ((_ + (b_i -+ b_k)) leibnitz ((a_k -+_transit a_i b_i) symmetry))
-      let upper_ki
-        : ((a_k -+ b_k) ≤ (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k))) = yea
-        ≔ {q ^ q ≤ (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k))} yea_transport
-        (split_kb symmetry)
-        ((a_k -+ a_i) lemma_≤_+_3 (u_k + u_i) (a_i -+ b_i) (a_i -+ b_i)
-          (b_i -+ b_k) (u_i + u_k)
-          ((a_k -+ a_i) ‖_≤_upper (u_k + u_i) (a approximate_regular k i))
-          ((a_i -+ b_i) ≤_reflect)
-          ((b_i -+ b_k) ‖_≤_upper (u_i + u_k) (b approximate_regular i k)))
-      let sand_le
-        : (((u_k + u_k) + u_k) ≤ ((u_k + u_k) + (((a_i -+ b_i) + u_i) + u_i))) =
-          yea
-        ≔ (((u_k + u_k) + u_k) ≤ _) yea_transport
-          (u_k lemma_sandwich_sum u_i (a_i -+ b_i))
-          ((k margin_three) ≤_yea_transit (a_k -+ b_k)
-            (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k)) gap upper_ki)
-      let uk_le: (u_k ≤ ((a_i -+ b_i) + u_m)) = yea
-        ≔ (u_k ≤ _) yea_transport
-          (((a_i -+ b_i) +_+ u_i u_i) transit
-            (((a_i -+ b_i) + _) leibnitz (m unit_double)))
-          ((u_k + u_k) lemma_former_+_≤_cancel u_k (((a_i -+ b_i) + u_i) + u_i)
-            sand_le)
-      let four_eq: (((m margin_three) + u_m) = ((4 to @ℚ) · u_m))
-        ≔ ((_ + u_m) leibnitz (u_m lemma_three_·)) transit (3 lemma_step_· u_m)
-      let four_le_nine: (((m margin_three) + u_m) ≤ u_k) = yea ≔ {q ^ q ≤ u_k}
-        yea_transport (four_eq symmetry)
-        ((((4 to @ℚ) · u_m) ≤ _) yea_transport (8 unit_scale k)
-          ((4 to @ℚ) ·_≤_nonnegative (9 to @ℚ) u_m (4 to_≤ 9 reflect)
-            (m unit_nonnegative)))
-      let gap_bi: ((m margin_three) ≤ (a_i -+ b_i)) = yea
-        ≔ (m margin_three) lemma_+_≤_cancel (a_i -+ b_i) u_m
-          (((m margin_three) + u_m) ≤_yea_transit u_k ((a_i -+ b_i) + u_m)
-            four_le_nine uk_le)
-      yield m below_at
-        (((m margin_three) ≤ _) yea_transport
-          ((a_i lemma_latter_+_-+_same b_i c_i) symmetry) gap_bi)
-    )
+show let +_below: [a, b, c: ℝ; ab: a below b; (a + c) below (b + c)] ≔ (
+  let k ≔ ab.step
+  let gap ≔ ab.gap
+  let m ≔ 8 product_step k
+  let i ≔ m double_step
+  let a_k ≔ a approximate k
+  let b_k ≔ b approximate k
+  let a_i ≔ a approximate i
+  let b_i ≔ b approximate i
+  let c_i ≔ c approximate i
+  let u_k ≔ k unit
+  let u_i ≔ i unit
+  let u_m ≔ m unit
+  let split_kb: (a_k -+ b_k) = (((a_k -+ a_i) + (a_i -+ b_i)) + (b_i -+ b_k))
+    ≔ ((a_k -+_transit b_i b_k) symmetry) transit
+      ((_ + (b_i -+ b_k)) leibnitz ((a_k -+_transit a_i b_i) symmetry))
+  let upper_ki
+    : ((a_k -+ b_k) ≤ (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k))) = yea
+    ≔ {q ^ q ≤ (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k))} yea_transport
+    (split_kb symmetry)
+    ((a_k -+ a_i) lemma_≤_+_3 (u_k + u_i) (a_i -+ b_i) (a_i -+ b_i) (b_i -+ b_k)
+      (u_i + u_k)
+      ((a_k -+ a_i) ‖_≤_upper (u_k + u_i) (a approximate_regular k i))
+      ((a_i -+ b_i) ≤_reflect)
+      ((b_i -+ b_k) ‖_≤_upper (u_i + u_k) (b approximate_regular i k)))
+  let sand_le
+    : (((u_k + u_k) + u_k) ≤ ((u_k + u_k) + (((a_i -+ b_i) + u_i) + u_i))) = yea
+    ≔ (((u_k + u_k) + u_k) ≤ _) yea_transport
+      (u_k lemma_sandwich_sum u_i (a_i -+ b_i))
+      ((k margin_three) ≤_yea_transit (a_k -+ b_k)
+        (((u_k + u_i) + (a_i -+ b_i)) + (u_i + u_k)) gap upper_ki)
+  let uk_le: (u_k ≤ ((a_i -+ b_i) + u_m)) = yea
+    ≔ (u_k ≤ _) yea_transport
+      (((a_i -+ b_i) +_+ u_i u_i) transit
+        (((a_i -+ b_i) + _) leibnitz (m unit_double)))
+      ((u_k + u_k) lemma_former_+_≤_cancel u_k (((a_i -+ b_i) + u_i) + u_i)
+        sand_le)
+  let four_eq: (((m margin_three) + u_m) = ((4 to @ℚ) · u_m))
+    ≔ ((_ + u_m) leibnitz (u_m lemma_three_·)) transit (3 lemma_step_· u_m)
+  let four_le_nine: (((m margin_three) + u_m) ≤ u_k) = yea ≔ {q ^ q ≤ u_k}
+    yea_transport (four_eq symmetry)
+    ((((4 to @ℚ) · u_m) ≤ _) yea_transport (8 unit_scale k)
+      ((4 to @ℚ) ·_≤_nonnegative (9 to @ℚ) u_m (4 to_≤ 9 reflect)
+        (m unit_nonnegative)))
+  let gap_bi: ((m margin_three) ≤ (a_i -+ b_i)) = yea
+    ≔ (m margin_three) lemma_+_≤_cancel (a_i -+ b_i) u_m
+      (((m margin_three) + u_m) ≤_yea_transit u_k ((a_i -+ b_i) + u_m)
+        four_le_nine uk_le)
+  yield comatch {
+    step ^ m,
+    gap  ^
+      ((m margin_three) ≤ _) yea_transport
+        ((a_i lemma_latter_+_-+_same b_i c_i) symmetry) gap_bi
   }
+)
 
 ## apartness is irreflexive.
 show let apart_self: [a: ℝ; (a apart a) ¬] ≔ {
@@ -1350,7 +1344,10 @@ show let ≈_apart_¬: [a, b: ℝ; eq: a ≈ b; (a apart b) ¬] ≔ {
 }
 
 ## `zero` lieth tightly below `one` on `ℝ`.
-show let zero_below_one: (zero @ℝ) below one ≔ 2 below_at reflect
+show let zero_below_one: (zero @ℝ) below one ≔ comatch {
+  step ^ 2,
+  gap  ^ reflect
+}
 
 ## `one` is constructively apart from `zero` on `ℝ`.
 show let one_apart_zero: (one @ℝ) apart zero ≔ zero_below_one inject₁
@@ -1531,11 +1528,9 @@ let lemma_positive_reciprocate_regular
   }
 
 ## constructive reciprocal of a tightly positive real (`zero below a`).
-show let positive_reciprocate: [a: ℝ; pos: zero below a; ℝ] ≔ match pos {
-  k below_at gap ^
-    (a positive_reciprocate_at k) from_sequence
-      (a lemma_positive_reciprocate_regular k gap)
-}
+show let positive_reciprocate: [a: ℝ; pos: zero below a; ℝ]
+  ≔ (a positive_reciprocate_at pos.step) from_sequence
+    (a lemma_positive_reciprocate_regular pos.step pos.gap)
 
 let lemma_positive_reciprocate_step
   : [a: ℝ; k: ℕ;
@@ -1602,16 +1597,16 @@ let lemma_positive_reciprocate_step
 
 let lemma_·_positive_reciprocate_≈
   : [a: ℝ; pos: zero below a; (a · (a positive_reciprocate pos)) ≈ one]
-  ≔ match pos { k below_at gap ^ a lemma_positive_reciprocate_step k gap }
+  ≔ a lemma_positive_reciprocate_step pos.step pos.gap
 
 ## negation turneth `a below zero` into `zero below (a -)`.
 show let below_zero_negate: [a: ℝ; neg: a below zero; zero below (a -)]
-  ≔ match neg {
-    k below_at gap ^
-      k below_at
-        (((k margin_three) ≤ _) yea_transport
-          (((a approximate k) lemma_-+_zero) transit
-            ((((a approximate k) -) lemma_zero_-+) symmetry)) gap)
+  ≔ comatch {
+    step ^ neg.step,
+    gap  ^
+      (((neg.step margin_three) ≤ _) yea_transport
+        (((a approximate neg.step) lemma_-+_zero) transit
+          ((((a approximate neg.step) -) lemma_zero_-+) symmetry)) neg.gap)
   }
 
 ## constructive reciprocal of a real apart from `zero`.

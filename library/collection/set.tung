@@ -41,9 +41,7 @@ show let set: [A: *; @: A order_total; *] ≔ A _set sorted
 let to_list: [@: A order_total; l ordered _: A set; A list] ≔ l
 
 ## the increasing list of distinct members.
-bizen: [@: A order_total; (A set) hath_to (A list)] {
-  let convert ≔ to_list
-}
+bizen: [@: A order_total; (A set) hath_to (A list)] { convert ^ to_list }
 
 let members_sorted: [@: A order_total; s: A set; ((s to_list) sorted) = yea]
   ≔ match s { l ordered proof ^ (l sorted) holdeth_to proof }
@@ -64,9 +62,7 @@ let from_list: [@: A order_total; A list; A set] ≔ {
 }
 
 ## a list sorted and rid of duplicates.
-bizen: [@: A order_total; (A list) hath_to (A set)] {
-  let convert ≔ from_list
-}
+bizen: [@: A order_total; (A list) hath_to (A set)] { convert ^ from_list }
 
 show let keep
   : [@: A order_total; l ordered proof: A set; predicate: [A; 𝟚]; A set]
@@ -82,15 +78,13 @@ show let ∖: [@: A order_total; a, b: A set; A set]
 
 ## a finite set as the powerset member that holdeth its members.
 bizen: [@: A order_total; (A set) hath_to (A powerset)] {
-  let convert: [l ordered _:;] ≔ l contain
+  (l ordered _) convert ^ l contain
 }
 
-bizen: [@: A order_total; (A set) hath_∋ A] {
-  let ∋: [s, a:;] ≔ (s to_list) contain a
-}
+bizen: [@: A order_total; (A set) hath_∋ A] { s ∋ a ^ (s to_list) contain a }
 
 bizen: [@: A order_total; (A set) hath_cardinality] {
-  let cardinality: [s:;] ≔ (s to_list) cardinality
+  s cardinality ^ (s to_list) cardinality
 }
 
 let list_identity
@@ -141,58 +135,50 @@ let implication_chain
   }
 
 bizen: [@: A order_total; (A set) hath_≍] {
-  let ≍: [a, b:;]
-    ≔ ((a to_list) subset (b to_list)) if ((b to_list) subset (a to_list)) nay
+  a ≍ b ^
+    ((a to_list) subset (b to_list)) if ((b to_list) subset (a to_list)) nay
 }
 
 bizen: [@: A order_total; (A set) hath_≤] {
-  let ≤: [a, b:;] ≔ (a to_list) subset (b to_list)
+  a ≤ b ^ (a to_list) subset (b to_list)
 }
 
 bizen: [@: A order_total; (A set) ≍_to_=] {
-  let ≍_=: [a, b, equal:;]
-    ≔ a list_identity b
+  a ≍_= b equal ^
+    a list_identity b
       ((a to_list) subset_= (b to_list) (a members_sorted) (b members_sorted)
         ((a ≤ b) yea_if_former (b ≤ a) equal)
-        ((a ≤ b) yea_if_latter (b ≤ a) equal))
-
-  let ≍_reflect: [a:;] ≔ (
+        ((a ≤ b) yea_if_latter (b ≤ a) equal)),
+  a ≍_reflect ^ (
     let below ≔ (a to_list) subset_reflect (a members_sorted)
     yield (a ≤ a) both_yea (a ≤ a) below below
   )
 }
 
 bizen: [@: A order_total; (A set) order_partial] {
-  let ≤_reflect: [a:;] ≔ (a to_list) subset_reflect (a members_sorted)
-
-  let ≤_antisymmetry: [a, b:;] ≔ (a to_list) subset_antisymmetry (b to_list)
-
-  let ≤_transit: [a, b, c:;]
-    ≔ (a ≤ b) implication_chain (b ≤ c) (a ≤ c) {
+  a ≤_reflect        ^ (a to_list) subset_reflect (a members_sorted),
+  a ≤_antisymmetry b ^ (a to_list) subset_antisymmetry (b to_list),
+  a ≤_transit b c    ^
+    (a ≤ b) implication_chain (b ≤ c) (a ≤ c) {
       first, latter ^
         (a to_list) subset_transit (b to_list) (c to_list) first latter
-    }
-
-  let ≤_=: [a, b, below, above:;]
-    ≔ a ≍_= b ((a ≤ b) both_yea (b ≤ a) below above)
+    },
+  a ≤_= b below above ^ a ≍_= b ((a ≤ b) both_yea (b ≤ a) below above)
 }
 
 bizen: [@: A order_total; (A set) semilattice_lower] {
-  let ⋏ ≔ meet
-
-  let ⋏_swallow: [a:;]
-    ≔ (a meet a) extend a {b ^ (a ∋_meet a b) transit ((a ∋ b) ⋏_swallow)}
-
-  let ⋏_commute: [a, b:;]
-    ≔ (a meet b) extend (b meet a) {
+  ⋏           ^ meet,
+  a ⋏_swallow ^
+    (a meet a) extend a {b ^ (a ∋_meet a b) transit ((a ∋ b) ⋏_swallow)},
+  a ⋏_commute b ^
+    (a meet b) extend (b meet a) {
       c ^ >{transit,
         a ∋_meet b c,
         (a ∋ c) ⋏_commute (b ∋ c),
         (b ∋_meet a c) symmetry
       }
-    }
-
-  let ⋏_⋏: [a, b, c:;] ≔ <{meet, a, b, c} extend >{meet, a, b, c} {
+    },
+  a ⋏_⋏ b c ^ <{meet, a, b, c} extend >{meet, a, b, c} {
     d ^ >{transit,
       (a meet b) ∋_meet c d,
       (_ semilattice_lower~⋏ (c ∋ d)) leibnitz (a ∋_meet b d),
@@ -204,22 +190,19 @@ bizen: [@: A order_total; (A set) semilattice_lower] {
 }
 
 bizen: [@: A order_total; (A set) semilattice_upper] {
-  let ⋎ ≔ join
-
-  let ⋎_swallow: [a:;]
-    ≔ (a join a) extend a {b ^ (a ∋_join a b) transit ((a ∋ b) ⋎_swallow)}
-
-  let ⋎_commute: [a, b:;]
-    ≔ (a join b) extend (b join a) {
+  ⋎           ^ join,
+  a ⋎_swallow ^
+    (a join a) extend a {b ^ (a ∋_join a b) transit ((a ∋ b) ⋎_swallow)},
+  a ⋎_commute b ^
+    (a join b) extend (b join a) {
       c ^ >{transit,
         a ∋_join b c,
         (a ∋ c) ⋎_commute (b ∋ c),
         (b ∋_join a c) symmetry
       }
-    }
-
+    },
   # set equality followeth from the corresponding boolean membership laws.
-  let ⋎_⋎: [a, b, c:;] ≔ <{join, a, b, c} extend >{join, a, b, c} {
+  a ⋎_⋎ b c ^ <{join, a, b, c} extend >{join, a, b, c} {
     d ^ >{transit,
       (a join b) ∋_join c d,
       (_ semilattice_upper~⋎ (c ∋ d)) leibnitz (a ∋_join b d),
@@ -231,17 +214,16 @@ bizen: [@: A order_total; (A set) semilattice_upper] {
 }
 
 bizen: [@: A order_total; (A set) lattice] {
-  let ⋏_⋎_swallow: [a, b:;]
-    ≔ (a meet (a join b)) extend a {
+  a ⋏_⋎_swallow b ^
+    (a meet (a join b)) extend a {
       c ^ >{transit,
         a ∋_meet (a join b) c,
         ((a ∋ c) ⋏ _) leibnitz (a ∋_join b c),
         (a ∋ c) ⋏_⋎_swallow (b ∋ c)
       }
-    }
-
-  let ⋎_⋏_swallow: [a, b:;]
-    ≔ (a join (a meet b)) extend a {
+    },
+  a ⋎_⋏_swallow b ^
+    (a join (a meet b)) extend a {
       c ^ >{transit,
         a ∋_join (a meet b) c,
         ((a ∋ c) ⋎ _) leibnitz (a ∋_meet b c),
@@ -251,8 +233,8 @@ bizen: [@: A order_total; (A set) lattice] {
 }
 
 bizen: [@: A order_total; (A set) lattice_distributive] {
-  let ⋏_⋎: [a, b, c:;]
-    ≔ (a meet (b join c)) extend ((a meet b) join (a meet c)) {
+  a ⋏_⋎ b c ^
+    (a meet (b join c)) extend ((a meet b) join (a meet c)) {
       d ^ >{transit,
         a ∋_meet (b join c) d,
         ((a ∋ d) ⋏ _) leibnitz (b ∋_join c d),
@@ -262,40 +244,23 @@ bizen: [@: A order_total; (A set) lattice_distributive] {
         ((a meet b) ∋_join (a meet c) d) symmetry
       }
     }
-
-  let ⋎_⋏: [a, b, c:;]
-    ≔ (a join (b meet c)) extend ((a join b) meet (a join c)) {
-      d ^ >{transit,
-        a ∋_join (b meet c) d,
-        ((a ∋ d) ⋎ _) leibnitz (b ∋_meet c d),
-        (a ∋ d) ⋎_⋏ (b ∋ d) (c ∋ d),
-        (((a ∋ d) ⋎ (b ∋ d)) ⋏ _) leibnitz ((a ∋_join c d) symmetry),
-        (_ ⋏ ((a join c) ∋ d)) leibnitz ((a ∋_join b d) symmetry),
-        ((a join b) ∋_meet (a join c) d) symmetry
-      }
-    }
 }
 
 bizen: [@: A order_total; (A set) semilattice_upper_bounded] {
-  let ⟂ ≔ empty
-
-  let ⟂_⋎: [a:;]
-    ≔ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
+  ⟂     ^ empty,
+  a ⟂_⋎ ^ (empty join a) extend a {b ^ (empty ∋_join a b) transit ((a ∋ b) ⟂_⋎)}
 }
 
 bizen: [@: A order_total; (A set) semigroup_·] {
-  let · ≔ join
-
-  let ·_·: [a, b, c:;] ≔ a ⋎_⋎ b c
+  ·         ^ join,
+  a ·_· b c ^ a ⋎_⋎ b c
 }
 
 bizen: [@: A order_total; (A set) monoid_·] {
-  let one ≔ empty
-
-  let one_·: [a:;] ≔ a ⟂_⋎
-
-  let ·_one: [a:;]
-    ≔ (a join empty) extend a {
+  one     ^ empty,
+  a one_· ^ a ⟂_⋎,
+  a ·_one ^
+    (a join empty) extend a {
       b ^ >{transit, a ∋_join empty b, (a ∋ b) ⋎_commute nay, (a ∋ b) ⟂_⋎}
     }
 }

@@ -50,7 +50,28 @@ respace split = go False
 
 cases :: [(String, String, String)]
 cases =
-  [ ( "redundant parentheses are dropped where the parse cannot change",
+  [ ( "a record's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
+      "show record duo:[A:*;*]{first:A, other:A}\nrecord box:*{value:ℤ}\nlet a: ℤ duo ≔ comatch{first^+1,other^(+2)}\nlet b ≔ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ≔ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
+      """
+      show record duo: [A: *; *] {
+        first: A,
+        other: A
+      }
+
+      record box: * { value: ℤ }
+
+      let a: ℤ duo ≔ comatch { first ^ +1, other ^ +2 }
+
+      let b ≔ comatch box { value ^ (a.first f) }
+
+      let long_name: ℤ duo ≔ comatch {
+        first      ^ a.first long_function a.other,
+        f other @a ^ a.other long_function a.first
+      }
+
+      """
+    ),
+    ( "redundant parentheses are dropped where the parse cannot change",
       "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ≔ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
       """
       let a ≔ m map
@@ -179,10 +200,10 @@ cases =
       """
     ),
     ( "a wide member or axiom without a body keepeth its annotation beside the name",
-      "class laws: [A, B, C: *; *] { let regroup: [a: A; b: A; c, d: B; e: C; ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
+      "class laws: [A, B, C: *; *] { regroup: [a: A; b: A; longer: A; c, d: B; e: C; ((a + b) + (c + d)) = ((a + c) + (b + d))] }\naxiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]\n",
       """
       class laws: [A, B, C: *; *] {
-        let regroup: [a, b: A; c, d: B; e: C;
+        regroup: [a, b, longer: A; c, d: B; e: C;
           ((a + b) + (c + d)) = ((a + c) + (b + d))]
       }
 
@@ -206,41 +227,38 @@ cases =
       """
     ),
     ( "a class's parents break before the first or between two, and never inside one",
-      "show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total, R module M { let inner: [M; M; R] }\nshow class hath_inner_of_a_whole_space: [scalar, vector: *; *] scalar module vector { let inner: [vector; scalar] }\n",
+      "show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total, R module M { inner: [M; M; R] }\nshow class hath_inner_of_a_whole_space: [scalar, vector: *; *] scalar module vector { inner: [vector; scalar] }\n",
       """
       show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total,
-        R module M {
-          let inner: [M; M; R]
-        }
+        R module M { inner: [M; M; R] }
 
       show class hath_inner_of_a_whole_space: [scalar, vector: *; *]
-        scalar module vector {
-          let inner: [vector; scalar]
-        }
+        scalar module vector { inner: [vector; scalar] }
 
       """
     ),
-    ( "a class body breaketh with a blank line between members and a short lambda stayeth whole",
-      "class hath_flip: [A: *; *] { let flip: [A; A] let flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
+    ( "a class body of several members breaketh with its `:` aligned, and a short lambda stayeth whole",
+      "class hath_flip: [A: *; *] { flip: [A; A], flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
       """
       class hath_flip: [A: *; *] {
-        let flip: [A; A]
-
-        let flip_flip: [x: A; (x flip $ flip) = x]
+        flip     : [A; A],
+        flip_flip: [x: A; (x flip $ flip) = x]
       }
 
       let twice: [ℕ; ℕ] ≔ {x ^ x + x}
 
       """
     ),
-    ( "a bizen body breaketh with a blank line between members",
-      "bizen: ℕ hath_flip { let flip ≔ next let flip_flip ≔ sorry }\n",
+    ( "a bizen's rows stand on consecutive lines and align, one alone may fit its line, and none is shortened",
+      "bizen: ℕ hath_flip {\n# a method\n a flip^a next,\n\n\n  flip_flip ^ sorry }\nbizen: (ℕ box) hath_flip { a flip ^ a next }\n",
       """
       bizen: ℕ hath_flip {
-        let flip ≔ next
-
-        let flip_flip ≔ sorry
+        # a method
+        a flip    ^ a next,
+        flip_flip ^ sorry
       }
+
+      bizen: (ℕ box) hath_flip { a flip ^ a next }
 
       """
     ),

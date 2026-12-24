@@ -61,6 +61,8 @@ test("textmate immediately scopeth lexical syntax", async () => {
     ["show let identity:[x:ℤ; ℤ] ≔ x", "let", "keyword.declaration.tung"],
     ["show fast echo: 𝟙 effect ≔ echo", "fast", "keyword.declaration.tung"],
     ["match value {x ^ x}", "match", "keyword.control.tung"],
+    ["comatch {x ^ 1}", "comatch", "keyword.control.tung"],
+    ["show record box: * {}", "record", "keyword.declaration.tung"],
     ["let main: 𝟙 effect ≔ only pure", "effect", "keyword.control.tung"],
     ["let proof ≔ sorry", "sorry", "keyword.control.tung"],
     ["let gather ≔ unbuild list", "unbuild", "keyword.control.tung"],
@@ -83,7 +85,7 @@ test("textmate leaveth name roles to the compiler", async () => {
   let state = textmate.INITIAL;
   for (const source of [
     "show class functor:[f:[*; *]; *] {",
-    "  let map:[@a:*; @b:*; a f; [a; b]; b f] ≔",
+    "  map:[@a:*; @b:*; a f; [a; b]; b f] ≔",
     "}",
     "show let void:[@a:*; @f:[*; *]; af:a f; 𝟙 f] ≔",
     "  af map {_ ^ only}",

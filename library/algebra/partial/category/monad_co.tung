@@ -27,49 +27,51 @@ show let make
       ((a flat.component) semigroupoid~▽ ((a F.object) flat.component)) =
         ((a flat.component) semigroupoid~▽ ((a flat.component) F.map))];
     F comonad]
-  ≔ ({a ^ (a unmake) pure.component}
-    (natural~make @_ @_ @functor~identity @(F dual_⇒)) {
-      @a₀, @a₁, f ^ (f pure.natural) symmetry
-    }) (monad~make @_ @(F dual_⇒))
-    ({a ^ (a unmake) flat.component}
-      (natural~make @_ @_ @((F dual_⇒) functor~▷ (F dual_⇒)) @(F dual_⇒)) {
-        @a₀, @a₁, f ^ (f flat.natural) symmetry
-      }) {@a ^ flat_pure @(a unmake)} {@a ^ flat_pure_map @(a unmake)} {
-        @a ^ flat_flat @(a unmake)
-      }
+  ≔ comatch ((F dual_⇒) monad) {
+    pure ^ comatch {
+      a component       ^ (a unmake) pure.component,
+      f natural @a₀ @a₁ ^ (f pure.natural) symmetry
+    },
+    flat ^ comatch {
+      a component       ^ (a unmake) flat.component,
+      f natural @a₀ @a₁ ^ (f flat.natural) symmetry
+    },
+    pure_flat @a     ^ flat_pure @(a unmake),
+    map_pure_flat @a ^ flat_pure_map @(a unmake),
+    flat_flat @a     ^ flat_flat @(a unmake)
+  }
 
 ## an adjunction induceth a comonad.
 show let ⊣_comonad
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A;
-    unit adjoint~make counit triangle₀ triangle₁: F ⊣ G;
+  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
     (G functor~▷ F) comonad]
-  ≔ counit (make @_ @(G functor~▷ F))
-    ({b ^ ((b G.object) unit.component) F.map}
-      (natural~make @_ @_ @(G functor~▷ F) @((G functor~▷ F) functor~▷
-        (G functor~▷ F))) {
-          @b₀, @b₁, f ^ (
-            let g ≔ f G.map
-            yield >{transit,
-              (g F.▽_map ((b₁ G.object) unit.component)) symmetry,
-              F.map leibnitz (g unit.natural),
-              ((b₀ G.object) unit.component) F.▽_map ((g F.map) G.map)
-            }
-          )
-        }) {@b ^ triangle₀ @(b G.object)} {
-          @b ^ >{transit,
-            (((b G.object) unit.component) F.▽_map ((b counit.component) G.map))
-              symmetry,
-            F.map leibnitz (triangle₁ @b),
-            F.identity_map @(b G.object)
-          }
-        } {
-          @b ^ (
-            let u ≔ (b G.object) unit.component
-            yield >{transit,
-              (u F.▽_map ((((b G.object) F.object) G.object) unit.component))
-                symmetry,
-              F.map leibnitz (u unit.natural),
-              u F.▽_map ((u F.map) G.map)
-            }
-          )
+  ≔ adjoint.counit (make @_ @(G functor~▷ F))
+    (comatch {
+      b component       ^ ((b G.object) adjoint.unit.component) F.map,
+      f natural @b₀ @b₁ ^ (
+        let g ≔ f G.map
+        yield >{transit,
+          (g F.▽_map ((b₁ G.object) adjoint.unit.component)) symmetry,
+          F.map leibnitz (g adjoint.unit.natural),
+          ((b₀ G.object) adjoint.unit.component) F.▽_map ((g F.map) G.map)
         }
+      )
+    }) {@b ^ adjoint.triangle₀ @(b G.object)} {
+      @b ^ >{transit,
+        (((b G.object) adjoint.unit.component) F.▽_map
+          ((b adjoint.counit.component) G.map)) symmetry,
+        F.map leibnitz (adjoint.triangle₁ @b),
+        F.identity_map @(b G.object)
+      }
+    } {
+      @b ^ (
+        let u ≔ (b G.object) adjoint.unit.component
+        yield >{transit,
+          (u F.▽_map
+            ((((b G.object) F.object) G.object) adjoint.unit.component))
+            symmetry,
+          F.map leibnitz (u adjoint.unit.natural),
+          u F.▽_map ((u F.map) G.map)
+        }
+      )
+    }

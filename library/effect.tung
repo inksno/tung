@@ -42,54 +42,43 @@ let map_flat
 ## effects compose as a monad: `map` tweaketh an outcome, and `bind` or `then`
 ## sequenceth effects.
 bizen: effect functor {
-  let map: [doing, tweak:;] ≔ doing effect_bind (tweak ▷ effect_pure)
-
-  let identity_map: [m:;] ≔ m effect_bind_pure
-
+  doing map tweak ^ doing effect_bind (tweak ▷ effect_pure),
+  m identity_map  ^ m effect_bind_pure,
   ## mapping twice is mapping once with the composite.
-  let map_map: [m, f, g:;]
-    ≔ (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
+  m map_map f g ^
+    (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
       (m bind_equal {a ^ (a f) effect_pure_bind {b ^ (b g) effect_pure}})
 }
 
 bizen: effect applicative {
-  let pure ≔ effect_pure
-
-  let apply: [doing, tweaks:;] ≔ tweaks effect_bind (doing map)
-
-  let apply_identity_pure: [m:;]
-    ≔ (identity effect_pure_bind (m map)) transit (m effect_bind_pure)
-
-  let pure_apply_pure: [a, f:;]
-    ≔ (f effect_pure_bind ((a effect_pure) map _)) transit
-      (a effect_pure_bind (f ▷ effect_pure))
-
-  let apply_apply: [m, f, g:;] ≔ >{transit,
+  pure                  ^ effect_pure,
+  doing apply tweaks    ^ tweaks effect_bind (doing map),
+  m apply_identity_pure ^
+    (identity effect_pure_bind (m map)) transit (m effect_bind_pure),
+  a pure_apply_pure f ^
+    (f effect_pure_bind ((a effect_pure) map _)) transit
+      (a effect_pure_bind (f ▷ effect_pure)),
+  m apply_apply f g ^ >{transit,
     g effect_pure_bind (((f effect_pure) effect_bind (m map)) map _),
     (_ map g) leibnitz (f effect_pure_bind (m map)),
     m functor~map_map f g,
     ((f ▷ g) effect_pure_bind (m map)) symmetry
-  }
-
-  let pure_apply: [@A, @B:; a, f…:;]
-    ≔ f… bind_equal {tweak ^ a effect_pure_bind (tweak ▷ effect_pure)}
+  },
+  a pure_apply f… ^
+    f… bind_equal {tweak ^ a effect_pure_bind (tweak ▷ effect_pure)}
 }
 
 bizen: effect monad {
-  let flat: [@A: *; doings: (A effect) effect; A effect]
-    ≔ doings effect_bind identity
-
-  let pure_bind: [a, f:;]
-    ≔ (flat leibnitz (a effect_pure_bind (f ▷ effect_pure))) transit
-      ((a f) effect_pure_bind {b ^ b})
-
-  let map_pure_flat: [m:;] ≔ >{transit,
+  doings flat   ^ doings effect_bind identity,
+  a pure_bind f ^
+    (flat leibnitz (a effect_pure_bind (f ▷ effect_pure))) transit
+      ((a f) effect_pure_bind {b ^ b}),
+  m map_pure_flat ^ >{transit,
     m effect_bind_bind (effect_pure ▷ effect_pure) identity,
     m bind_equal {a ^ (a effect_pure) effect_pure_bind {b ^ b}},
     m effect_bind_pure
-  }
-
-  let bind_bind: [m, f, g:;] ≔ >{transit,
+  },
+  m bind_bind f g ^ >{transit,
     (m map f $ flat) map_flat g,
     (_ effect_bind g) leibnitz (m map_flat f),
     m effect_bind_bind f g,

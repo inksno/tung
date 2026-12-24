@@ -1,5 +1,5 @@
 type bool: * {
-  no: bool,
+  no : bool,
   yes: bool
 }
 
@@ -75,7 +75,7 @@ let pairs: [@A: *; l: A list; count: nat; nat] ≔ match l {
 
 type vec: [A: *; nat; *] {
   nil: A vec zero,
-  ‥′: [n: nat; head: A; tail: A vec n; A vec (n next)]
+  ‥′ : [n: nat; head: A; tail: A vec n; A vec (n next)]
 }
 
 ## a fixed length determineth the constructor's predecessor and tail length.

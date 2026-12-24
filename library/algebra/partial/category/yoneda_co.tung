@@ -10,28 +10,24 @@ show type coyoneda: [@: object semigroupoid; F: [object; *]; a: object; *] {
 }
 
 ## a coyoneda's functor: mapping composeth the waiting morphism.
-show let to_⇒: [@: object category; F: [object; *]; object ⇒ *]
-  ≔ (F coyoneda) category_functor~make {
-    g ^ {v make f ^ v make (f semigroupoid~▽ g)}
-  } {
-    @a ^ {
-      c: F coyoneda a ^ match c { v make f ^ (v make) leibnitz (f ▽_identity) }
-    } extend
-  } {
-    @a, @b, @c, f, g ^ {
-      d: F coyoneda a ^ match d {
-        v make e ^ (v make) leibnitz ((e ▽_▽ f g) symmetry)
-      }
-    } extend
-  }
+show let to_⇒: [@: object category; F: [object; *]; object ⇒ *] ≔ comatch {
+  object          ^ F coyoneda,
+  g map           ^ {v make f ^ v make (f semigroupoid~▽ g)},
+  identity_map @a ^ {
+    c: F coyoneda a ^ match c { v make f ^ (v make) leibnitz (f ▽_identity) }
+  } extend,
+  f ▽_map @a @b @c g ^ {
+    d: F coyoneda a ^ match d {
+      v make e ^ (v make) leibnitz ((e ▽_▽ f g) symmetry)
+    }
+  } extend
+}
 
 ## on types, a coyoneda is a `functor` whether or not `F` is one.
 bizen: [@F: [*; *]; (F coyoneda) functor] {
-  let map: [v make f:; g:;] ≔ v make (f semigroupoid~▽ g)
-
-  let identity_map ≔ {_ make _ ^ reflect}
-
-  let map_map ≔ {_ make _, _, _ ^ reflect}
+  (v make f) map g        ^ v make (f semigroupoid~▽ g),
+  (_ make _) identity_map ^ reflect,
+  (_ make _) map_map _ _  ^ reflect
 }
 
 ## a value with nothing yet to map.

@@ -10,23 +10,20 @@ bring type/option.tung
 show type first: [A: *; *] { make: [A option; A first] }
 
 bizen: [@A: *; (A first) semigroup_·] {
-  let ·: [a make:; b:;] ≔ match a {
+  (a make) · b ^ match a {
     none   ^ b,
     c some ^ (c some) make
-  }
-
-  let ·_·: [a make:; _, _:;] ≔ match a {
+  },
+  (a make) ·_· _ _ ^ match a {
     none   ^ reflect,
     _ some ^ reflect
   }
 }
 
 bizen: [@A: *; (A first) monoid_·] {
-  let one ≔ none make
-
-  let one_·: [_:;] ≔ reflect
-
-  let ·_one: [a make:;] ≔ match a {
+  one            ^ none make,
+  _ one_·        ^ reflect,
+  (a make) ·_one ^ match a {
     none   ^ reflect,
     _ some ^ reflect
   }

@@ -33,6 +33,7 @@ group = do
       : runnerEffectsCase imports
       : primitiveCatalogueCase imports
       : classLayoutCase files
+      : classicalImportCase files
       : equalityCases library
       ++ soundnessCases library
       ++ accessibleCases library
@@ -46,6 +47,7 @@ group = do
       ++ moduleCases library
       ++ carrierCases library
       ++ groupCases library
+      ++ classicalCases library
       ++ setCases library
       ++ rationalCases library
       ++ realCases library
@@ -75,6 +77,22 @@ equalityCases library =
   ]
   where
     compile source = compileWith library "is_test.tung" ("bring is.tung " ++ source)
+
+-- classical laws use the axiom `peirce` alone, and the refutation of the
+-- unrestricted law useth none.
+classicalCases :: Library -> [Test]
+classicalCases library =
+  [ expectEq "every classical theorem resteth on peirce's law alone" (replicate (length theorems) (Right ["peirce"])) (map axioms theorems),
+    axiomFree "double negation of every type is refuted with no axiom" program ["¬_¬_type_¬"],
+    rejectContaining "peirce's law needeth a proposition" "unify" $
+      compileWith library "classical_test.tung" "bring finite/two.tung bring homotopy/path.tung bring is.tung bring logic/classical.tung let bad: [((𝟚 ¬) ¬); 𝟚] ≔ {f ^ {a, _ ^ a constant} ¬_¬ f}"
+  ]
+  where
+    program = libraryModule library "logic/classical.tung"
+    axioms name = do
+      checked <- program
+      map Source.dependencyName . Source.auditDependencies <$> Source.auditProof checked name
+    theorems = ["clavius", "¬_¬", "∨_¬", "contrapose", "implies_or", "not_implies_and", "not_and_or", "implies_either", "not_all", "drinker", "=_decide"]
 
 -- canonical finite sets prove their laws in identity, with no added assumptions.
 setCases :: Library -> [Test]
@@ -205,7 +223,7 @@ realCases library =
       (compile "")
       [ ("(((+1 ratio 1) to @ℝ) + ((+1 ratio 2) to @ℝ)) approximate 0", "+5 ratio 5"),
         ("(((+2 ratio 2) to @ℝ) · ((+3 ratio 3) to @ℝ)) approximate 0", "+1 ratio 1"),
-        ("((+2 to @ℝ) reciprocate ((1 below_at reflect) inject₁)) approximate 0", "+1 ratio 1"),
+        ("((+2 to @ℝ) reciprocate (comatch { step ^ 1, gap ^ reflect } inject₁)) approximate 0", "+1 ratio 1"),
         ("(((3 to @ℝ) +i (4 to @ℝ)) ‖) approximate 0", "25 to @ℚ")
       ],
     rejectContaining "the raw real constructor stayeth private" "unknown name 'real_sequence~make'" $
@@ -215,7 +233,7 @@ realCases library =
     rejectContaining "reals claim no unguarded total reciprocal" "hath_/" $
       compile "let bad ≔ (zero @ℝ) /",
     rejectContaining "a real reciprocal requireth apartness from zero" "cannot unify" $
-      compile "let bad: (zero @ℝ) below zero ≔ 0 below_at reflect",
+      compile "let bad: (zero @ℝ) below zero ≔ comatch { step ^ 0, gap ^ reflect }",
     rejectContaining "a non-regular sequence cannot build a real" "cannot unify" $
       compile "let bad: ℝ ≔ {n: ℕ ^ n to @ℚ} from_sequence {_, _ ^ reflect}",
     axiomFree "the real quotient's ring laws hold in = and use no axioms" (compile quotientLaws) ["add_commute", "negate_multiply", "inside_add"],
@@ -474,13 +492,13 @@ groupCases library =
     accepts "group theorems apply to a concrete group and its reversed wrapper" $
       compile "let twice: ((minus /) /) = minus ≔ minus /_/ let turned: ((plus · minus) /) = ((minus /) · (plus /)) ≔ plus /_over_· minus let reversed_cancel: ((minus reverse~make) /· (minus reverse~make)) = one ≔ (minus reverse~make) /·_cancel",
     accepts "the homomorphism theorems apply to a concrete homomorphism" $
-      homomorphism "let trivial: 𝟚 homomorphism 𝟚 ≔ {_ ^ nay} group_homomorphism~make {_, _ ^ reflect} let sent: ((zero @𝟚) trivial.map) = zero ≔ trivial zero_map let same: (nay trivial.map) = (yea trivial.map) ≔ trivial kernel_fibre nay yea (trivial fibre_kernel nay yea reflect) let reached: trivial.map image (nay + (nay -)) ≔ trivial image_+ nay (nay -) (trivial image_zero) (trivial image_- nay (trivial image_zero))",
+      homomorphism "let trivial: 𝟚 homomorphism 𝟚 ≔ comatch { _ map ^ nay, _ +_map _ ^ reflect } let sent: ((zero @𝟚) trivial.map) = zero ≔ trivial zero_map let same: (nay trivial.map) = (yea trivial.map) ≔ trivial kernel_fibre nay yea (trivial fibre_kernel nay yea reflect) let reached: trivial.map image (nay + (nay -)) ≔ trivial image_+ nay (nay -) (trivial image_zero) (trivial image_- nay (trivial image_zero))",
     rejectContaining "an image keepeth no witness" "cannot unify" $
       homomorphism "bring homotopy/truncate.tung let witness: [{_: 𝟚 ^ nay} image nay; 𝟚] ≔ {_ inside ^ nay, i (a squash b) ^ yea}",
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
-      homomorphism "let turn: [𝟚; 𝟚] ≔ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ≔ turn group_homomorphism~make {_, _ ^ reflect}",
+      homomorphism "let turn: [𝟚; 𝟚] ≔ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ≔ comatch { map ^ turn, _ +_map _ ^ reflect }",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/total/group_multiply.tung bring algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { let /: [a:;] ≔ a } bizen: 𝟚 group_· { let ·_/ ≔ {yea ^ reflect, nay ^ reflect} let /_· ≔ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/total/group_multiply.tung bring algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
@@ -496,12 +514,12 @@ groupCases library =
       bring is.tung
       bring type/reverse.tung
       type sign: * { plus: sign, minus: sign }
-      bizen: sign hath_· { let · ≔ {plus, b ^ b, minus, plus ^ minus, minus, minus ^ plus} }
-      bizen: sign hath_one { let one ≔ plus }
-      bizen: sign semigroup_· { let ·_· ≔ {plus, _, _; minus, plus, _; minus, minus, plus; minus, minus, minus ^ reflect} }
-      bizen: sign monoid_· { let one_· ≔ {plus; minus ^ reflect} let ·_one ≔ {plus; minus ^ reflect} }
-      bizen: sign hath_/ { let /: [a:;] ≔ a }
-      bizen: sign group_· { let ·_/ ≔ {plus; minus ^ reflect} let /_· ≔ {plus; minus ^ reflect} }
+      bizen: sign hath_· { · ^ {plus, b ^ b, minus, plus ^ minus, minus, minus ^ plus} }
+      bizen: sign hath_one { one ^ plus }
+      bizen: sign semigroup_· { ·_· ^ {plus, _, _; minus, plus, _; minus, minus, plus; minus, minus, minus ^ reflect} }
+      bizen: sign monoid_· { one_· ^ {plus; minus ^ reflect}, ·_one ^ {plus; minus ^ reflect} }
+      bizen: sign hath_/ { a / ^ a }
+      bizen: sign group_· { ·_/ ^ {plus; minus ^ reflect}, /_· ^ {plus; minus ^ reflect} }
 
       """
 
@@ -565,11 +583,11 @@ topologyCases library =
         """
         type point: * { lone: point }
         bizen: point topology {
-          let open: [_:;] ≔ 𝟘
-          let whole_open ≔ only
-          let empty_open ≔ only
-          let meet_open: [_:; _:; _:; _:;] ≔ only
-          let join_open: [_:; _:;] ≔ only
+          _ open ^ 𝟘,
+          whole_open ^ only,
+          empty_open ^ only,
+          _ meet_open _ _ _ ^ only,
+          _ join_open _ ^ only
         }
         """,
     accepts "lying under goeth through meets" $
@@ -594,11 +612,11 @@ topologyCases library =
       """
       type discrete: [A: *; *] { lay: [A; A discrete] }
       bizen: [@A: *; (A discrete) topology] {
-        let open: [_:;] ≔ 𝟙
-        let whole_open ≔ only
-        let empty_open ≔ only
-        let meet_open: [_:; _:; _:; _:;] ≔ only
-        let join_open: [_:; _:;] ≔ only
+        _ open ^ 𝟙,
+        whole_open ^ only,
+        empty_open ^ only,
+        _ meet_open _ _ _ ^ only,
+        _ join_open _ ^ only
       }
       let discrete_continuous: [@A: *; @B: *; @: B topology; f: [A discrete; B]; f continuous] ≔ {_, _ ^ only}
       let both: [@A: *; @B: *; @C: *; @: C topology; f: [A discrete; B discrete]; g: [B discrete; C]; (f ▷ g) continuous]
@@ -652,29 +670,29 @@ lawCases library =
         bring finite/two.tung
         bring is.tung
         type rank: * { lesser: rank, greater: rank }
-        bizen: rank hath_≍ { let ≍ ≔ {_, _ ^ yea} }
+        bizen: rank hath_≍ { _ ≍ _ ^ yea }
         bizen: rank order_partial {
-          let ≤ ≔ {_, _ ^ yea}
-          let ≤_reflect ≔ {_ ^ reflect}
-          let ≤_antisymmetry ≔ {_, _ ^ reflect}
-          let ≤_transit ≔ {_, _, _ ^ reflect}
-          let ≤_= ≔ {_, _, _, _ ^ reflect}
+          _ ≤ _ ^ yea,
+          _ ≤_reflect ^ reflect,
+          _ ≤_antisymmetry _ ^ reflect,
+          _ ≤_transit _ _ ^ reflect,
+          _ ≤_= _ _ _ ^ reflect
         }
         """,
     -- `𝟚` with each value its own reciprocal is the two-element field; a
     -- reciprocal that undoeth no multiplying is no division ring, nor is one
     -- that giveth `zero` other than `zero`.
     accepts "𝟚 is a division ring and a field" $
-      compileWith library "field_test.tung" (twoField "[a:;] ≔ a"),
+      compileWith library "field_test.tung" (twoField "a / ^ a"),
     rejectContaining "a lax reciprocal maketh no division ring" "cannot unify" $
-      compileWith library "ring_division_test.tung" (twoField "[_:;] ≔ nay"),
+      compileWith library "ring_division_test.tung" (twoField "_ / ^ nay"),
     rejectContaining "the reciprocal of zero must be zero" "cannot unify" $
-      compileWith library "ring_division_test.tung" (twoField "[_:;] ≔ yea"),
+      compileWith library "ring_division_test.tung" (twoField "_ / ^ yea"),
     -- `zero` alone is an ideal of `ℤ`; a part without `zero` is none.
     accepts "zero alone is an ideal of the integers" $
       compileWith library "ideal_test.tung" (integerIdeal "let zeros: {a: ℤ ^ a = +0} ideal ≔ ideal_zero"),
     rejectContaining "a part without zero is no ideal" "cannot unify" $
-      compileWith library "ideal_test.tung" (integerIdeal "let ones: {a: ℤ ^ a = +1} ideal ≔ reflect ideal~make sorry sorry sorry sorry"),
+      compileWith library "ideal_test.tung" (integerIdeal "let ones: {a: ℤ ^ a = +1} ideal ≔ comatch { zero_in ^ reflect, +_in ^ sorry, -_in ^ sorry, ·_in ^ sorry, in_· ^ sorry }"),
     -- the identity keepeth sums and products, so its kernel is an ideal; a
     -- shift keepeth no sum.
     accepts "the kernel of a ring homomorphism is an ideal" $
@@ -700,9 +718,9 @@ lawCases library =
     integerHomomorphism function =
       "bring often.tung bring algebra/total/ideal.tung bring algebra/total/ring_homomorphism.tung bring is.tung "
         ++ ("let map: [ℤ; ℤ] ≔ " ++ function ++ "\n")
-        ++ "let f: ℤ homomorphism ℤ ≔ map ring_homomorphism~make {_, _ ^ reflect} {_, _ ^ reflect} "
+        ++ "let f: ℤ homomorphism ℤ ≔ comatch { map ^ map, _ +_map _ ^ reflect, _ ·_map _ ^ reflect } "
     integerIdeal declaration = "bring often.tung bring algebra/total/ideal.tung bring is.tung " ++ declaration
-    twoField reciprocal = "bizen: 𝟚 hath_/ { let /: " ++ reciprocal ++ " }\n" ++ twoFieldLaws
+    twoField reciprocal = "bizen: 𝟚 hath_/ { " ++ reciprocal ++ " }\n" ++ twoFieldLaws
     twoFieldLaws =
       """
       bring algebra/total/ring_division.tung
@@ -711,19 +729,19 @@ lawCases library =
       bring finite/two.tung
       bring is.tung
       bizen: 𝟚 ring_division {
-        let one_not_zero: [equal:;] ≔ match equal {}
-        let zero_/ ≔ reflect
-        let ·_/: [a:; nonzero:;] ≔ match a {
+        equal one_not_zero ^ match equal {},
+        zero_/ ^ reflect,
+        a ·_/ nonzero ^ match a {
           yea ^ reflect,
           nay ^ match reflect nonzero {}
-        }
-        let /_·: [a:; nonzero:;] ≔ match a {
+        },
+        a /_· nonzero ^ match a {
           yea ^ reflect,
           nay ^ match reflect nonzero {}
         }
       }
       bizen: 𝟚 field {
-        let ·_commute: [a:; b:;] ≔ match a, b {
+        a ·_commute b ^ match a, b {
           yea, yea ^ reflect,
           yea, nay ^ reflect,
           nay, yea ^ reflect,
@@ -743,9 +761,12 @@ categoryCases library =
         """
         type box: [A: *; *] { wrap: [A; A box] }
         let box_⇒: * ⇒ *
-          ≔ box category_functor~make {f, b ^ match b { a wrap ^ (a f) wrap }}
-            {@A ^ {c: A box ^ match c { a wrap ^ reflect }} extend}
-            {@A, @B, @C, f, g ^ {c: A box ^ match c { a wrap ^ reflect }} extend}
+          ≔ comatch {
+            object ^ box,
+            f map ^ {a wrap ^ (a f) wrap},
+            identity_map @A ^ {c: A box ^ match c { a wrap ^ reflect }} extend,
+            f ▽_map @A @B @C g ^ {c: A box ^ match c { a wrap ^ reflect }} extend
+          }
         let same: box_⇒ ⇛ box_⇒ ≔ box_⇒ natural~identity
         let twice: box_⇒ ⇛ box_⇒ ≔ same ▽ same
         """,
@@ -754,9 +775,12 @@ categoryCases library =
         """
         type pair: [A: *; *] { both: [A; A; A pair] }
         let pair_⇒: * ⇒ *
-          ≔ pair category_functor~make {f, p ^ match p { a both b ^ (b f) both (a f) }}
-            {@A ^ {c: A pair ^ match c { a both b ^ reflect }} extend}
-            {@A, @B, @C, f, g ^ {c: A pair ^ match c { a both b ^ reflect }} extend}
+          ≔ comatch {
+            object ^ pair,
+            f map ^ {a both b ^ (b f) both (a f)},
+            identity_map @A ^ {c: A pair ^ match c { a both b ^ reflect }} extend,
+            f ▽_map @A @B @C g ^ {c: A pair ^ match c { a both b ^ reflect }} extend
+          }
         """,
     accepts "a functor on types is a functor of the category of functions" $
       functorTest
@@ -772,12 +796,11 @@ categoryCases library =
         [category "isomorphism"]
         """
         let swapped: [@A, @B: *; (A ∧ B) ≅ (B ∧ A)]
-          ≔ swap isomorphism~make swap ({p: A ∧ B ^ match p { _ ⸴ _ ^ reflect }} extend)
-            ({p: B ∧ A ^ match p { _ ⸴ _ ^ reflect }} extend)
+          ≔ comatch { (a ⸴ b) forth ^ b ⸴ a, back ^ swap, forth_back ^ reflect, back_forth ^ reflect }
         let twice: (ℤ ∧ 𝟚) ≅ (ℤ ∧ 𝟚) ≔ swapped ≅_transit (swapped ≅_symmetry)
         """,
     rejectContaining "a map undone on one side only is no isomorphism" "cannot unify" $
-      categoryTest [category "isomorphism"] "let bad: 𝟚 ≅ 𝟙 ≔ {_ ^ only} isomorphism~make {_ ^ yea} reflect reflect",
+      categoryTest [category "isomorphism"] "let bad: 𝟚 ≅ 𝟙 ≔ comatch { _ forth ^ only, _ back ^ yea, forth_back ^ reflect, back_forth ^ reflect }",
     -- a product is a limit of two objects: pairs factor a fan of two
     -- functions by pairing their outcomes and sums by `either`, and
     -- projections that both take the first side make no product.
@@ -806,7 +829,7 @@ categoryCases library =
     -- that addeth one more are not equalised by `identity`.
     normalisesTo
       "a function's equaliser with itself factoreth a fork as it is"
-      (categoryTest (limitPaths ++ map category ["limit/equaliser", "limit/equaliser_co", "dual", "isomorphism"]) equaliserSource)
+      (categoryTest (limitPaths ++ map category ["limit/equaliser", "limit/equaliser_co", "limit_co", "dual", "isomorphism"]) equaliserSource)
       "answer"
       "+6",
     rejectContaining "two different functions are not equalised by identity" "cannot unify" $
@@ -818,7 +841,7 @@ categoryCases library =
     -- `identity` on both sides doth not commute.
     normalisesTo
       "a pullback along identity factoreth a square by its first side"
-      (categoryTest (limitPaths ++ map category ["limit/pullback", "limit/pushout", "dual", "isomorphism"]) pullbackSource)
+      (categoryTest (limitPaths ++ map category ["limit/pullback", "limit/pushout", "limit_co", "dual", "isomorphism"]) pullbackSource)
       "answer"
       "+6",
     rejectContaining "projections that skip the function do not commute" "cannot unify" $
@@ -836,11 +859,11 @@ categoryCases library =
       categoryTest
         monicPaths
         """
-        bizen: (initial @ℤ) monic { let cancel: [@C:; g, h, _:;] ≔ {c: C ^ match c g {}} extend }
-        bizen: ({_: 𝟚 ^ only}) epic { let cancel: [g, h, agree:;] ≔ {u: 𝟙 ^ match u { only ^ {e ^ yea e} leibnitz agree }} extend }
+        bizen: (initial @ℤ) monic { g cancel @C h _ ^ {c: C ^ match c g {}} extend }
+        bizen: ({_: 𝟚 ^ only}) epic { g cancel h agree ^ {u: 𝟙 ^ match u { only ^ {e ^ yea e} leibnitz agree }} extend }
         """,
     rejectContaining "a constant function is not monic" "cannot unify" $
-      categoryTest monicPaths "bizen: ({_: 𝟚 ^ yea}) monic { let cancel: [g, h, agree:;] ≔ agree }",
+      categoryTest monicPaths "bizen: ({_: 𝟚 ^ yea}) monic { g cancel h agree ^ agree }",
     -- `𝟘` is the limit of the identity functor on types: a cone factoreth
     -- through its component at `𝟘`, which agreeth with each projection by
     -- the cone's naturality and not by computation.
@@ -860,18 +883,11 @@ categoryCases library =
         [category "adjoint", category "natural", category "functor" ++ " category_functor", "class/functor.tung"]
         """
         let bad: ((𝟚 ∧) to_⇒) ⊣ ((𝟚 →) to_⇒)
-          ≔ (
-            {_, a ^ {r ^ r ⸴ a}}
-              (natural~make @* @* @category_functor~identity @(((𝟚 ∧) to_⇒) category_functor~▷ ((𝟚 →) to_⇒))) {
-                @A, @B, f ^ reflect
-              }
-          ) (adjoint~make @* @* @((𝟚 ∧) to_⇒) @((𝟚 →) to_⇒)) (
-            {_, _ ⸴ f ^ yea f}
-              (natural~make @* @* @(((𝟚 →) to_⇒) category_functor~▷ ((𝟚 ∧) to_⇒)) @category_functor~identity) {
-                @A, @B, f ^ {p: 𝟚 ∧ (𝟚 → A) ^ match p { _ ⸴ _ ^ reflect }} extend
-              }
-          ) {@A ^ {p: 𝟚 ∧ A ^ match p { _ ⸴ _ ^ reflect }} extend} {
-            @B ^ {f: 𝟚 → B ^ reflect} extend
+          ≔ comatch {
+            unit ^ comatch { _ component ^ {a, r ^ r ⸴ a}, _ natural ^ reflect },
+            counit ^ comatch { _ component ^ {_ ⸴ f ^ yea f}, _ natural ^ reflect },
+            triangle₀ @A ^ {p: 𝟚 ∧ A ^ match p { _ ⸴ _ ^ reflect }} extend,
+            triangle₁ @B ^ {f: 𝟚 → B ^ reflect} extend
           }
         """,
     -- with two categories in scope, each `▽` and `identity` taketh the category
@@ -880,14 +896,13 @@ categoryCases library =
       categoryTest
         [category "functor"]
         """
-        type adjoint: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
-          adjoint_of: [unit: [@a: A; a ➝ ((a F.object) G.object)];
-            counit: [@b: B; ((b G.object) F.object) ➝ b];
-            triangle₀: [@a: A;
-              (((unit @a) F.map) ▽ (counit @(a F.object))) = category~identity];
-            triangle₁: [@b: B;
-              ((unit @(b G.object)) ▽ ((counit @b) G.map)) = category~identity];
-            F adjoint G]
+        record adjoint: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
+          unit: [@a: A; a ➝ ((a F.object) G.object)],
+          counit: [@b: B; ((b G.object) F.object) ➝ b],
+          triangle₀: [@a: A;
+            (((unit @a) F.map) ▽ (counit @(a F.object))) = category~identity],
+          triangle₁: [@b: B;
+            ((unit @(b G.object)) ▽ ((counit @b) G.map)) = category~identity]
         }
         """,
     -- the dual of functions composeth the other way round. a dual morphism is
@@ -933,9 +948,9 @@ categoryCases library =
         """
         type flag: [A: *; B: *; *] { flag_of: [𝟚; A flag B] }
         bizen: * category_bifunctor~bifunctor * * flag {
-          let map: [_, c:;] ≔ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of }
-          let identity_map: [@A, @B: *;] ≔ {c: A flag B ^ match c { _ flag_of ^ reflect }} extend
-          let ▽_map: [@A₀, @A₁, @A₂, @B₀, @B₁, @B₂: *; _, _:;] ≔ {c: A₀ flag B₀ ^ match c { _ flag_of ^ reflect }} extend
+          _ map c ^ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of },
+          identity_map @A @B ^ {c: A flag B ^ match c { _ flag_of ^ reflect }} extend,
+          _ ▽_map @A₀ @_ @_ @B₀ _ ^ {c: A₀ flag B₀ ^ match c { _ flag_of ^ reflect }} extend
         }
         """,
     -- contravariant functors and profunctors on types give a functor and a
@@ -962,9 +977,13 @@ categoryCases library =
         universalPaths
         """
         let bare_universal: ℤ couniversal (bare to_⇒)
-          ≔ (ℤ dual~make) universal~make (bare~unmake @ℤ) {@B, f ^ {b ^ (b bare~make) f}}
-            {@B, f ^ {a: (B dual~unmake) bare ^ match a { _ bare~make ^ reflect }} extend}
-            {@B, f, g, factoring ^ {b: B dual~unmake ^ {e ^ (b bare~make) e} leibnitz factoring} extend}
+          ≔ comatch {
+            object ^ ℤ dual~make,
+            morphism ^ bare~unmake @ℤ,
+            f factor ^ {b ^ (b bare~make) f},
+            f factor_through @B ^ {a: (B dual~unmake) bare ^ match a { _ bare~make ^ reflect }} extend,
+            f factor_unique @B g factoring ^ {b: B dual~unmake ^ {e ^ (b bare~make) e} leibnitz factoring} extend
+          }
         let bare_iso: ℤ ≅ ℤ ≔ bare_universal universal_co~unique bare_universal
         """,
     rejectContaining "a constant map is not dual universal for bare" "cannot unify" $
@@ -972,9 +991,13 @@ categoryCases library =
         universalPaths
         """
         let bad: ℤ couniversal (bare to_⇒)
-          ≔ (ℤ dual~make) universal~make ({_: ℤ bare ^ +0}: (ℤ bare) → ℤ) {@B, f ^ {b ^ (b bare~make) f}}
-            {@B, f ^ reflect}
-            {@B, f, g, factoring ^ sorry}
+          ≔ comatch {
+            object ^ ℤ dual~make,
+            morphism ^ ({_: ℤ bare ^ +0}: (ℤ bare) → ℤ),
+            f factor ^ {b ^ (b bare~make) f},
+            _ factor_through ^ reflect,
+            factor_unique ^ sorry
+          }
         """,
     rejectContaining "contramap doth not compose morphisms forwards" "cannot unify +3 with +4" $
       categoryTest
@@ -996,7 +1019,7 @@ categoryCases library =
       let same: f equaliser f ≔ ℤ equaliser~make {n: ℤ ^ n} reflect {h, _ ^ h} {_, _ ^ reflect} {_, _, agree ^ agree}
       let answer: ℤ ≔ +3 (({n: ℤ ^ n · +2} equaliser~fork reflect) same.factor)
       let same_co: f coequaliser f ≔ (ℤ dual~make) equaliser~make {n: ℤ ^ n} reflect {h, _ ^ h} {_, _ ^ reflect} {_, _, agree ^ agree}
-      let iso_co: ℤ ≅ ℤ ≔ same_co equaliser_co~unique same_co
+      let iso_co: ℤ ≅ ℤ ≔ same_co limit_co~unique same_co
       """
     pullbackSource =
       """
@@ -1005,7 +1028,7 @@ categoryCases library =
       let agree: ({n: ℤ ^ n · +2} ▽ f) = ({n: ℤ ^ (n · +2) + +1} ▽ {n: ℤ ^ n}) ≔ reflect
       let answer: ℤ ≔ +3 (({n: ℤ ^ n · +2} square {n: ℤ ^ (n · +2) + +1} agree) along.factor)
       let along_co: f pushout {n: ℤ ^ n} ≔ (ℤ dual~make) pullback~make {n: ℤ ^ n} f reflect {h₀, _, _ ^ h₀} {_, _, _ ^ reflect} {_, _, agree ^ agree} {_, _, agree₀, _ ^ agree₀}
-      let iso_co: ℤ ≅ ℤ ≔ along_co pushout~unique along_co
+      let iso_co: ℤ ≅ ℤ ≔ along_co limit_co~unique along_co
       """
     monicSource =
       """
@@ -1017,9 +1040,9 @@ categoryCases library =
       let pair_cancel: [@C: *; g, h: [C; ℤ]; agree: (g semigroupoid~▽ pair) = (h semigroupoid~▽ pair); g = h] ≔ g (monic~cancel @_ @pair_monic) h agree
       """
     emptyLimit agree =
-      "let empty_limit: (functor~identity @*) limit ≔ 𝟘 limit~make {@A ^ initial} {@A, @B, f ^ {a: 𝟘 ^ match a {}} extend} {c ^ c.project @𝟘} {c, @A ^ "
+      "let empty_limit: (functor~identity @*) limit ≔ comatch { cone ^ comatch { apex ^ 𝟘, project ^ initial, _ natural ^ {a: 𝟘 ^ match a {}} extend }, c factor ^ c.project @𝟘, c factor_▽ @A ^ "
         ++ agree
-        ++ "} {@B, g, h, _ ^ {b: B ^ match b g {}} extend}"
+        ++ ", g factor_unique @B h _ ^ {b: B ^ match b g {}} extend }"
     -- a test bringeth these modules and its own, each with any alias.
     categoryTest paths source =
       compileWith library "category_test.tung" $
@@ -1177,6 +1200,13 @@ oneDataTypeCase files = firstModuleFault files \path _ declarations ->
   case length [() | Source.InductiveDeclaration {} <- declarations] of
     count | count > 1 -> Just (path ++ " owneth " ++ show count ++ " data types")
     _ -> Nothing
+
+-- classical logic is only for who bringeth it, so no library module may.
+classicalImportCase :: [(FilePath, String)] -> Test
+classicalImportCase files = firstModuleFault files \path _ declarations ->
+  if "logic/classical.tung" `elem` [imported | Source.ImportDeclaration imported _ <- declarations]
+    then Just (path ++ " imports classical logic")
+    else Nothing
 
 -- a module below `algebra/` or `class/` declareth at most one class, named as
 -- its file; one with none holdeth theory over a neighbouring class.

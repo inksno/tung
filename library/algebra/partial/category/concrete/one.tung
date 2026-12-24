@@ -5,17 +5,13 @@ bring is.tung
 
 ## the singleton category.
 bizen: 𝟙 semigroupoid {
-  let ➝: [_, _:;] ≔ 𝟙
-
-  let ▽: [_, _:;] ≔ only
-
-  let ▽_▽: [_, _, _:;] ≔ reflect
+  _ ➝ _     ^ 𝟙,
+  _ ▽ _     ^ only,
+  _ ▽_▽ _ _ ^ reflect
 }
 
 bizen: 𝟙 category {
-  let identity ≔ only
-
-  let identity_▽: [f:;] ≔ match f { only ^ reflect }
-
-  let ▽_identity: [f:;] ≔ match f { only ^ reflect }
+  identity     ^ only,
+  f identity_▽ ^ match f { only ^ reflect },
+  f ▽_identity ^ match f { only ^ reflect }
 }

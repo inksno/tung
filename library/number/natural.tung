@@ -74,41 +74,25 @@ let divide_leftover: [ℕ; ℕ; ℕ ∧ ℕ] ≔ 'divide_leftover_natural' forei
 
 let to_string: [ℕ; string] ≔ 'natural_to_string' foreign
 
-bizen: ℕ hath_≍ {
-  let ≍ ≔ equal
-}
+bizen: ℕ hath_≍ { ≍ ^ equal }
 
-bizen: ℕ hath_≤ {
-  let ≤ ≔ at_most
-}
+bizen: ℕ hath_≤ { ≤ ^ at_most }
 
-bizen: ℕ hath_+ {
-  let + ≔ add
-}
+bizen: ℕ hath_+ { + ^ add }
 
 ## subtracting that stoppeth at zero: `2 ∸ 3` is `0`. ℕ hath no negation,
 ## so it hath no `-+`.
 show let ∸: [ℕ; ℕ; ℕ] ≔ subtract
 
-bizen: ℕ hath_zero {
-  let zero ≔ 0
-}
+bizen: ℕ hath_zero { zero ^ 0 }
 
-bizen: ℕ hath_· {
-  let · ≔ multiply
-}
+bizen: ℕ hath_· { · ^ multiply }
 
-bizen: ℕ hath_one {
-  let one ≔ 1
-}
+bizen: ℕ hath_one { one ^ 1 }
 
-bizen: ℕ hath_% {
-  let % ≔ divide_leftover
-}
+bizen: ℕ hath_% { % ^ divide_leftover }
 
-bizen: ℕ hath_to string {
-  let convert ≔ to_string
-}
+bizen: ℕ hath_to string { convert ^ to_string }
 
 ## the laws below are proved by induction on the structural models.
 let lemma_≤_reflect: [a: ℕ; (a ≤ a) = yea] ≔ match a {
@@ -212,50 +196,37 @@ let lemma_·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ≔ match c {
 }
 
 bizen: ℕ order_partial {
-  let ≤_reflect ≔ lemma_≤_reflect
-
-  let ≤_antisymmetry ≔ lemma_≤_antisymmetry
-
-  let ≤_transit ≔ lemma_≤_transit
-
+  ≤_reflect      ^ lemma_≤_reflect,
+  ≤_antisymmetry ^ lemma_≤_antisymmetry,
+  ≤_transit      ^ lemma_≤_transit,
   ## antisymmetry holdeth in `=`, by sound equality.
-  let ≤_=: [a, b, below, above:;]
-    ≔ a lemma_≍_= b
+  a ≤_= b below above ^
+    a lemma_≍_= b
       ((_ ≤ (a ≍ b)) yea_transport above
         ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
           (a lemma_≤_antisymmetry b)))
 }
 
-bizen: ℕ order_total {
-  let ≤_total ≔ lemma_≤_total
-}
+bizen: ℕ order_total { ≤_total ^ lemma_≤_total }
 
 bizen: ℕ monoid_+ {
-  let +_+ ≔ lemma_+_+
-
-  let zero_+ ≔ lemma_zero_+
-
-  let +_zero: [_:;] ≔ reflect
+  +_+      ^ lemma_+_+,
+  zero_+   ^ lemma_zero_+,
+  _ +_zero ^ reflect
 }
 
 bizen: ℕ monoid_· {
-  let ·_· ≔ lemma_·_·
-
-  let one_· ≔ lemma_one_·
-
-  let ·_one ≔ lemma_zero_+
+  ·_·   ^ lemma_·_·,
+  one_· ^ lemma_one_·,
+  ·_one ^ lemma_zero_+
 }
 
 bizen: ℕ semiring {
-  let +_commute ≔ lemma_+_commute
-
-  let ·_+ ≔ lemma_·_+
-
-  let +_· ≔ lemma_+_·
-
-  let zero_·: [a:;] ≔ a lemma_zero_·
-
-  let ·_zero: [_:;] ≔ reflect
+  +_commute ^ lemma_+_commute,
+  ·_+       ^ lemma_·_+,
+  +_·       ^ lemma_+_·,
+  a zero_·  ^ a lemma_zero_·,
+  _ ·_zero  ^ reflect
 }
 
 ## boolean equality of naturals agreeth with `=`.
@@ -272,15 +243,13 @@ let lemma_≍_reflect: [a: ℕ; (a ≍ a) = yea] ≔ match a {
 }
 
 bizen: ℕ ≍_to_= {
-  let ≍_= ≔ lemma_≍_=
-
-  let ≍_reflect ≔ lemma_≍_reflect
+  ≍_=       ^ lemma_≍_=,
+  ≍_reflect ^ lemma_≍_reflect
 }
 
 bizen: ℕ semilattice_upper_bounded {
-  let ⟂ ≔ 0
-
-  let ⟂_⋎: [_:;] ≔ reflect
+  ⟂     ^ 0,
+  _ ⟂_⋎ ^ reflect
 }
 
 ## `next` is injective.

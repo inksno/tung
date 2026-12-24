@@ -50,6 +50,7 @@ import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.Except (ExceptT (..), runExceptT, throwE)
 import Data.Bifunctor (first)
 import Data.IORef (atomicModifyIORef', newIORef, readIORef)
+import Data.List (intercalate)
 import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing)
@@ -68,7 +69,7 @@ import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (constructedLiteral, literalConstructor, literalType, literalTypeNames, literalValue, renderLiteral, valueLiteral)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
-import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment)
+import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment, recordFields)
 import Tung.Primitive
   ( HostBinding (..),
     HostSignature (HostSignature, hostVariables),
@@ -271,6 +272,9 @@ settled =
 renderRuntime :: Runtime -> String
 renderRuntime = \case
   RLiteral literal -> renderLiteral literal
+  RConstructor name values
+    | Just fields <- recordFields name ->
+        "comatch {" ++ intercalate ", " [field ++ " ^ " ++ renderRuntime value | (field, value) <- zip fields (drop (length values - length fields) values), not (erased value)] ++ "}"
   RConstructor name values -> case filter (not . erased) values of
     [] -> constructorName name
     shown -> "(" ++ unwords (map renderRuntime shown) ++ " " ++ constructorName name ++ ")"

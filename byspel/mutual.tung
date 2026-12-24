@@ -1,7 +1,7 @@
 ## a cycle of types formeth one mutually inductive group.
 type even: * {
   zero_even: even,
-  from_odd: [odd; even]
+  from_odd : [odd; even]
 }
 
 type odd: * { from_even: [even; odd] }

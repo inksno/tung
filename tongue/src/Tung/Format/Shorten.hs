@@ -109,8 +109,19 @@ shortenEta = rewritePieces \before -> \case
          in Just (opening {T.pieceText = text} : after)
   _ -> Nothing
   where
-    -- `match scrutinees {rows}`: its brace holdeth rows, not a function.
-    matchRows = (== Just TMatch) . listToMaybe . dropWhile (`notElem` (TMatch : expressionStarts))
+    -- `match scrutinees {rows}`, `comatch type {fields}`, or `bizen: type
+    -- {members}`: its brace holdeth rows, not a function. a closed bracket
+    -- between them is passed over whole.
+    matchRows = opened (0 :: Int)
+    opened depth = \case
+      [] -> False
+      token : earlier
+        | isClosingBracket token -> opened (depth + 1) earlier
+        | depth > 0 -> opened (if isJust (closingBracket token) then depth - 1 else depth) earlier
+        | token `elem` rowed -> True
+        | token `elem` expressionStarts -> False
+        | otherwise -> opened depth earlier
+    rowed = [TMatch, TComatch, TInstance]
     closing = \case
       T.Piece {T.pieceKind = T.Lexeme token} -> token `elem` [TLBrace, TRBrace]
       _ -> False
@@ -283,7 +294,7 @@ wholeExpression before after =
   maybe False (`elem` (TYield : expressionStarts)) (listToMaybe before)
     && maybe True (`elem` ends) (listToMaybe (concatMap lexemes after))
   where
-    ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TClass, TInstance, TAxiom, TImport, TYield]
+    ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TRecord, TClass, TInstance, TAxiom, TImport, TYield]
 
 lexemes :: T.Piece -> [Token]
 lexemes = maybeToList . T.pieceToken

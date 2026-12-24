@@ -12,13 +12,10 @@ bring is.tung
 ## two requirements reaching `≍` by different paths cannot be shown to share
 ## it.
 show class order_partial: [A: *; *] A hath_≤ {
-  let ≤_reflect: [a: A; (a ≤ a) = yea]
-
-  let ≤_antisymmetry: [a, b: A; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
-
-  let ≤_transit: [a, b, c: A; >{≤, a ≤ b, b ≤ c, a, c} = yea]
-
-  let ≤_=: [a, b: A; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
+  ≤_reflect     : [a: A; (a ≤ a) = yea],
+  ≤_antisymmetry: [a, b: A; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea],
+  ≤_transit     : [a, b, c: A; >{≤, a ≤ b, b ≤ c, a, c} = yea],
+  ≤_=           : [a, b: A; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
 }
 
 ## transitivity for comparisons known to hold.
@@ -29,19 +26,17 @@ show let ≤_yea_transit
     ({d ^ >{≤, d, b ≤ c, a ≤ c}} yea_transport k₀ (a ≤_transit b c))
 
 bizen: 𝟚 order_partial {
-  let ≤_reflect ≔ {
+  ≤_reflect ^ {
     yea;
     nay ^ reflect
-  }
-
-  let ≤_antisymmetry ≔ {
+  },
+  ≤_antisymmetry ^ {
     yea, yea;
     yea, nay;
     nay, yea;
     nay, nay ^ reflect
-  }
-
-  let ≤_transit ≔ {
+  },
+  ≤_transit ^ {
     yea, nay, _;
     yea, yea, yea;
     yea, yea, nay;
@@ -49,9 +44,8 @@ bizen: 𝟚 order_partial {
     nay, yea, nay;
     nay, nay, yea;
     nay, nay, nay ^ reflect
-  }
-
-  let ≤_=: [a, b, below, above:;] ≔ match a, b, below, above {
+  },
+  a ≤_= b below above ^ match a, b, below, above {
     yea, yea, _, _;
     nay, nay, _, _ ^ reflect,
     yea, nay, k, _ ^ match k {},
@@ -60,13 +54,12 @@ bizen: 𝟚 order_partial {
 }
 
 bizen: 𝟛 order_partial {
-  let ≤_reflect ≔ {
+  ≤_reflect ^ {
     fore;
     mid;
     aft  ^ reflect
-  }
-
-  let ≤_antisymmetry ≔ {
+  },
+  ≤_antisymmetry ^ {
     fore, fore;
     fore, mid;
     fore, aft;
@@ -76,9 +69,8 @@ bizen: 𝟛 order_partial {
     aft,  fore;
     aft,  mid;
     aft,  aft  ^ reflect
-  }
-
-  let ≤_transit ≔ {
+  },
+  ≤_transit ^ {
     mid,  fore, _;
     aft,  fore, _;
     aft,  mid,  _;
@@ -100,9 +92,8 @@ bizen: 𝟛 order_partial {
     aft,  aft,  fore;
     aft,  aft,  mid;
     aft,  aft,  aft  ^ reflect
-  }
-
-  let ≤_=: [a, b, below, above:;] ≔ match a, b, below, above {
+  },
+  a ≤_= b below above ^ match a, b, below, above {
     fore, fore, _, _;
     mid,  mid,  _, _;
     aft,  aft,  _, _ ^ reflect,

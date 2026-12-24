@@ -74,12 +74,14 @@ keywordToken = \case
   "show" -> TExport
   "bring" -> TImport
   "type" -> TType
+  "record" -> TRecord
   "effect" -> TIdent "effect"
   "yield" -> TYield
   "foreign" -> TForeign
   "class" -> TClass
   "bizen" -> TInstance
   "match" -> TMatch
+  "comatch" -> TComatch
   "sorry" -> TSorry
   "axiom" -> TAxiom
   "unbuild" -> TInduce

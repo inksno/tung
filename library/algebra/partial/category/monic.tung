@@ -4,24 +4,20 @@ bring is.tung
 
 ## monomorphism.
 show class monic: [@: object category; @b, @c: object; g: b ➝ c; *] {
-  let cancel: [@a: object; f₀, f₁: a ➝ b; agree: (f₀ ▽ g) = (f₁ ▽ g); f₀ = f₁]
+  cancel: [@a: object; f₀, f₁: a ➝ b; agree: (f₀ ▽ g) = (f₁ ▽ g); f₀ = f₁]
 }
 
 ## `identity` is monic.
 bizen: [@: object category; @a: object;
   (category~identity @object @_ @a) monic] {
-    let cancel: [g, h, agree:;] ≔ >{transit,
-      (g ▽_identity) symmetry,
-      agree,
-      h ▽_identity
-    }
+    g cancel h agree ^ >{transit, (g ▽_identity) symmetry, agree, h ▽_identity}
   }
 
 ## monomorphisms compose to a monomorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c;
   @: f monic; @: g monic; (f ▽ g) monic] {
-    let cancel: [h, k, agree:;]
-      ≔ h cancel k
+    h cancel k agree ^
+      h cancel k
         ((h ▽ f) cancel (k ▽ f) >{transit,
           h ▽_▽ f g,
           agree,

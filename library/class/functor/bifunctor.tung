@@ -4,12 +4,10 @@ bring is.tung
 
 ## a binary type maker covariant in both arguments.
 show class bifunctor: [F: [*; *; *]; *] {
-  let bimap: [@A, @B, @C, @D: *; A F B; [A; C]; [B; D]; C F D]
-
-  let bimap_identity_identity: [@A, @B: *; thing: A F B;
-    (thing bimap (identity @* @_ @A) (identity @* @_ @B)) = thing]
-
-  let bimap_bimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ F A₁;
-    f₀: [A₀; B₀]; f₁: [A₁; B₁]; g₀: [B₀; C₀]; g₁: [B₁; C₁];
+  bimap                  : [@A, @B, @C, @D: *; A F B; [A; C]; [B; D]; C F D],
+  bimap_identity_identity: [@A, @B: *; thing: A F B;
+    (thing bimap (identity @* @_ @A) (identity @* @_ @B)) = thing],
+  bimap_bimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ F A₁; f₀: [A₀; B₀];
+    f₁: [A₁; B₁]; g₀: [B₀; C₀]; g₁: [B₁; C₁];
     ((thing bimap f₀ f₁) bimap g₀ g₁) = (thing bimap (f₀ ▷ g₀) (f₁ ▷ g₁))]
 }

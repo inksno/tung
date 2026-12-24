@@ -32,16 +32,11 @@ show let holdeth_unique: [b: 𝟚; p, q: b holdeth; p = q] ≔ match b {
   nay ^ match p {}
 }
 
-bizen: 𝟙 hath_to string {
-  let convert: [_:;] ≔ 'only'
-}
+bizen: 𝟙 hath_to string { _ convert ^ 'only' }
 
-bizen: 𝟙 hath_≍ {
-  let ≍: [_, _:;] ≔ yea
-}
+bizen: 𝟙 hath_≍ { _ ≍ _ ^ yea }
 
 bizen: 𝟙 ≍_to_= {
-  let ≍_=: [only, only, _:;] ≔ reflect
-
-  let ≍_reflect: [_:;] ≔ reflect
+  only ≍_= only _ ^ reflect,
+  _ ≍_reflect     ^ reflect
 }

@@ -25,9 +25,10 @@ data SourceSyntax = SourceSyntax
     syntaxScopes :: [(Int, Int, Int, Int)]
   }
 
--- a `let`, `type`, `class`, `bizen`, or `axiom` from its keyword. the
--- header endeth where the body beginneth: after `≔`, or at the brace of a
--- type, class, or bizen; a declaration without a body is all header.
+-- a `let`, `type`, `class`, `bizen`, or `axiom` from its keyword, or a member
+-- from its start: a constructor, a field, a class's member, or a bizen's row.
+-- the header endeth where the body beginneth: after `≔`, at the brace of a
+-- type, class, or bizen, or at a row's `^`; one without a body is all header.
 data DeclarationSummary = DeclarationSummary
   { declarationKind :: String,
     declarationStart :: Int,
@@ -49,7 +50,7 @@ sourceSyntaxSummary source =
   SourceSyntax
     { syntaxRoles = [(start, end, role, modifiers) | (start, (end, role, modifiers)) <- Map.toAscList (Map.fromList [(spanStart span, (spanEnd span, role, modifiers)) | SourceRole span role modifiers <- roles])],
       syntaxTokens = [(spanStart pieceSpan, spanEnd pieceSpan, kind token) | Piece {pieceSpan, pieceKind = Lexeme token} <- treePieces tree],
-      syntaxDeclarations = [summary | TreeNode DeclarationNode children <- nodes, Just summary <- [declaration children]],
+      syntaxDeclarations = [summary | TreeNode DeclarationNode children <- nodes, Just summary <- declaration children : map memberRow (instanceRows children)],
       syntaxImports = [summary | TreeNode DeclarationNode children <- nodes, Just summary <- [bring children]],
       syntaxScopes = [(spanStart binder, spanEnd binder, spanStart scope, spanEnd scope) | (binder, scope) <- scopes]
     }
@@ -73,6 +74,22 @@ universe tree =
     TreeNode _ children -> concatMap universe children
     TreeLeaf _ -> []
 
+-- the rows in a bizen's own brace.
+instanceRows :: [Tree] -> [[Tree]]
+instanceRows children =
+  [ row
+  | TreeLeaf Leaf {leafPiece = Just keyword} : _ <- [children],
+    pieceToken keyword == Just TInstance,
+    TreeNode BracketNode inside <- children,
+    TreeNode RowNode row <- inside
+  ]
+
+memberRow :: [Tree] -> Maybe DeclarationSummary
+memberRow children = do
+  SourceSpan start end <- treeSpan (TreeNode RowNode children)
+  let headerEnd = minimum (end : [spanStart (pieceSpan caret) | TreeLeaf Leaf {leafPiece = Just caret} <- children, pieceToken caret == Just TMapsTo])
+  Just (DeclarationSummary "member" start end headerEnd False (documentation children))
+
 declaration :: [Tree] -> Maybe DeclarationSummary
 declaration children = do
   let pieces = concatMap treePieces children
@@ -81,14 +98,18 @@ declaration children = do
     first : _ -> Just (False, first)
     [] -> Nothing
   token <- pieceToken keyword
+  -- a constructor, a field, or a class's member beginneth with its name.
+  let member = case (token, pieces) of
+        (TIdent _, _ : colon : _) -> pieceToken colon == Just TColon
+        _ -> False
   SourceSpan _ end <- treeSpan (TreeNode DeclarationNode children)
   let headerEnd
-        | token `elem` [TType, TClass, TInstance] = last (end : [spanStart (pieceSpan open) | TreeNode BracketNode (TreeLeaf Leaf {leafPiece = Just open} : _) <- children, pieceToken open == Just TLBrace])
+        | token `elem` [TType, TRecord, TClass, TInstance] = last (end : [spanStart (pieceSpan open) | TreeNode BracketNode (TreeLeaf Leaf {leafPiece = Just open} : _) <- children, pieceToken open == Just TLBrace])
         | otherwise = case dropWhile (not . isSign) children of
             _ : next : _ | Just (SourceSpan start _) <- treeSpan next -> start
             _ -> end
-  if token `elem` [TLet, TFix, TType, TClass, TInstance, TAxiom]
-    then Just (DeclarationSummary (pieceText keyword) (spanStart (pieceSpan keyword)) end headerEnd shown (documentation children))
+  if member || token `elem` [TLet, TFix, TType, TRecord, TClass, TInstance, TAxiom]
+    then Just (DeclarationSummary (if member then "member" else pieceText keyword) (spanStart (pieceSpan keyword)) end headerEnd shown (documentation children))
     else Nothing
   where
     isSign = \case

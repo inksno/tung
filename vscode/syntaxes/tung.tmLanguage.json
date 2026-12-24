@@ -106,7 +106,7 @@
     "declaration-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:let|fast|bring|type|class|bizen|axiom|show)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:let|fast|bring|type|record|class|bizen|axiom|show)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
           "name": "keyword.declaration.tung"
         }
       ]
@@ -114,7 +114,7 @@
     "control-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:yield|match|effect|sorry|unbuild)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:yield|match|comatch|effect|sorry|unbuild)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
           "name": "keyword.control.tung"
         }
       ]

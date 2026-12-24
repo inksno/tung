@@ -8,39 +8,50 @@ bring type/option.tung
 type team: * {
   north: team,
   south: team,
-  east: team,
-  west: team
+  east : team,
+  west : team
 }
 
-bizen: team hath_to string {
-  let convert ≔ {
-    north ^ 'north',
-    south ^ 'south',
-    east  ^ 'east',
-    west  ^ 'west'
-  }
-}
+bizen: team hath_to string { convert ^ {
+  north ^ 'north',
+  south ^ 'south',
+  east  ^ 'east',
+  west  ^ 'west'
+} }
 
 ## each field is read as `g.home`; a value is built from its fields in order.
-type game: * {
-  meet: [home: team; home_score: ℤ; away: team; away_score: ℤ; game]
+record game: * {
+  home      : team,
+  home_score: ℤ,
+  away      : team,
+  away_score: ℤ
 }
 
-type scoreline: * {
-  tally: [home: team; home_score, home_points: ℤ; away: team;
-    away_score, away_points: ℤ; scoreline]
+record scoreline: * {
+  home       : team,
+  home_score : ℤ,
+  home_points: ℤ,
+  away       : team,
+  away_score : ℤ,
+  away_points: ℤ
 }
 
-type cancelled_game: * {
-  call_off: [home, away: team; reason: string; cancelled_game]
+record cancelled_game: * {
+  home  : team,
+  away  : team,
+  reason: string
 }
 
 type match_outcome: * {
-  finished: [scoreline; match_outcome],
+  finished : [scoreline; match_outcome],
   cancelled: [cancelled_game; match_outcome]
 }
 
-type standing: * { stand: [team: team; played, points: ℤ; standing] }
+record standing: * {
+  team  : team,
+  played: ℤ,
+  points: ℤ
+}
 
 let equal_team: [team; team; 𝟚] ≔ {
   north, north ^ yea,
@@ -57,9 +68,33 @@ let checked_score: [score: ℤ; string ∨ ℤ] ≔ match score < +0 {
 
 let ordered_scoreline: [g: game; home_score, away_score: ℤ; string ∨ scoreline]
   ≔ match home_score ≤ away_score, away_score ≤ home_score {
-    yea, yea ^ (g.home tally home_score +1 g.away away_score +1) inject₁,
-    nay, yea ^ (g.home tally home_score +3 g.away away_score +0) inject₁,
-    yea, nay ^ (g.home tally home_score +0 g.away away_score +3) inject₁,
+    yea, yea ^
+      (comatch {
+        home        ^ g.home,
+        home_score  ^ home_score,
+        home_points ^ +1,
+        away        ^ g.away,
+        away_score  ^ away_score,
+        away_points ^ +1
+      }) inject₁,
+    nay, yea ^
+      (comatch {
+        home        ^ g.home,
+        home_score  ^ home_score,
+        home_points ^ +3,
+        away        ^ g.away,
+        away_score  ^ away_score,
+        away_points ^ +0
+      }) inject₁,
+    yea, nay ^
+      (comatch {
+        home        ^ g.home,
+        home_score  ^ home_score,
+        home_points ^ +0,
+        away        ^ g.away,
+        away_score  ^ away_score,
+        away_points ^ +3
+      }) inject₁,
     nay, nay ^ 'scores are not ordered' inject₀
   }
 
@@ -71,7 +106,8 @@ let scoreline_of: [g: game; string ∨ scoreline]
 
 let settle: [g: game; match_outcome] ≔ match g scoreline_of {
   line inject₁   ^ line finished,
-  reason inject₀ ^ (g.home call_off g.away reason) cancelled
+  reason inject₀ ^
+    (comatch { home ^ g.home, away ^ g.away, reason ^ reason }) cancelled
 }
 
 let delay_of: [luck: float; ℕ] ≔ match (luck · 30.0) ⌊ $ bind (to @(ℕ option)) {
@@ -86,8 +122,16 @@ let add_outcome: [standing; match_outcome; standing] ≔ {
   s, _ cancelled ^ s,
   s, line
     finished ^ match s.team equal_team line.home, s.team equal_team line.away {
-      yea, _   ^ s.team stand (s.played + +1) (s.points + line.home_points),
-      nay, yea ^ s.team stand (s.played + +1) (s.points + line.away_points),
+      yea, _ ^ comatch {
+        team   ^ s.team,
+        played ^ (s.played + +1),
+        points ^ (s.points + line.home_points)
+      },
+      nay, yea ^ comatch {
+        team   ^ s.team,
+        played ^ (s.played + +1),
+        points ^ (s.points + line.away_points)
+      },
       nay, nay ^ s
     }
 }
@@ -128,18 +172,18 @@ let print_standing: [s: standing; 𝟙 effect] ≔ >{then,
 }
 
 let fixtures: game list ≔ >{‥,
-  north meet +3 south +1,
-  east meet +2 west +2,
-  south meet -1 east +4,
-  west meet +1 north +2,
+  comatch { home ^ north, home_score ^ +3, away ^ south, away_score ^ +1 },
+  comatch { home ^ east, home_score ^ +2, away ^ west, away_score ^ +2 },
+  comatch { home ^ south, home_score ^ -1, away ^ east, away_score ^ +4 },
+  comatch { home ^ west, home_score ^ +1, away ^ north, away_score ^ +2 },
   empty
 }
 
 let initial_standings: standing list ≔ >{‥,
-  north stand +0 +0,
-  south stand +0 +0,
-  east stand +0 +0,
-  west stand +0 +0,
+  comatch { team ^ north, played ^ +0, points ^ +0 },
+  comatch { team ^ south, played ^ +0, points ^ +0 },
+  comatch { team ^ east, played ^ +0, points ^ +0 },
+  comatch { team ^ west, played ^ +0, points ^ +0 },
   empty
 }
 

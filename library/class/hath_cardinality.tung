@@ -3,17 +3,13 @@ bring finite/two.tung
 bring number/natural.tung
 bring type/option.tung
 
-show class hath_cardinality: [A: *; *] {
-  let cardinality: [A; ℕ]
-}
+show class hath_cardinality: [A: *; *] { cardinality: [A; ℕ] }
 
 ## true when a value holdeth nothing.
 show let is_empty: [@: A hath_cardinality; a: A; 𝟚] ≔ (a cardinality) ≍ 0
 
 ## an option holdeth one value or none.
-bizen: [@A: *; (A option) hath_cardinality] {
-  let cardinality ≔ {
-    none   ^ 0,
-    _ some ^ 1
-  }
-}
+bizen: [@A: *; (A option) hath_cardinality] { cardinality ^ {
+  none   ^ 0,
+  _ some ^ 1
+} }

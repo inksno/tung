@@ -9,56 +9,41 @@ bring finite/two.tung
 bring is.tung
 
 show class semiring: [carrier: *; *] carrier monoid_+, carrier monoid_· {
-  let +_commute: [a, b: carrier; (a + b) = (b + a)]
-
-  let ·_+: [a, b, c: carrier; (a · (b + c)) = ((a · b) + (a · c))]
-
-  let +_·: [a, b, c: carrier; ((a + b) · c) = ((a · c) + (b · c))]
-
-  let zero_·: [a: carrier; (zero · a) = zero]
-
-  let ·_zero: [a: carrier; (a · zero) = zero]
+  +_commute: [a, b: carrier; (a + b) = (b + a)],
+  ·_+      : [a, b, c: carrier; (a · (b + c)) = ((a · b) + (a · c))],
+  +_·      : [a, b, c: carrier; ((a + b) · c) = ((a · c) + (b · c))],
+  zero_·   : [a: carrier; (zero · a) = zero],
+  ·_zero   : [a: carrier; (a · zero) = zero]
 }
 
 bizen: [@: B semiring; @carrier: *; [carrier; B] semiring] {
-  let +: [f, g, a:;] ≔ (a f) + (a g)
-
-  let zero: [_:;] ≔ zero
-
-  let +_+: [f, g, h:;] ≔ {a ^ (a f) +_+ (a g) (a h)} extend
-
-  let zero_+: [f:;] ≔ {a ^ (a f) zero_+} extend
-
-  let +_zero: [f:;] ≔ {a ^ (a f) +_zero} extend
-
-  let +_commute: [f, g:;] ≔ {a ^ (a f) +_commute (a g)} extend
-
-  let ·_+: [f, g, h:;] ≔ {a ^ (a f) ·_+ (a g) (a h)} extend
-
-  let +_·: [f, g, h:;] ≔ {a ^ (a f) +_· (a g) (a h)} extend
-
-  let zero_·: [f:;] ≔ {a ^ (a f) zero_·} extend
-
-  let ·_zero: [f:;] ≔ {a ^ (a f) ·_zero} extend
+  f + g a       ^ (a f) + (a g),
+  _ zero        ^ zero,
+  f +_+ g h     ^ {a ^ (a f) +_+ (a g) (a h)} extend,
+  f zero_+      ^ {a ^ (a f) zero_+} extend,
+  f +_zero      ^ {a ^ (a f) +_zero} extend,
+  f +_commute g ^ {a ^ (a f) +_commute (a g)} extend,
+  f ·_+ g h     ^ {a ^ (a f) ·_+ (a g) (a h)} extend,
+  f +_· g h     ^ {a ^ (a f) +_· (a g) (a h)} extend,
+  f zero_·      ^ {a ^ (a f) zero_·} extend,
+  f ·_zero      ^ {a ^ (a f) ·_zero} extend
 }
 
 bizen: 𝟚 semiring {
-  let +_commute ≔ {
+  +_commute ^ {
     nay, nay;
     nay, yea;
     yea, nay;
     yea, yea ^ reflect
-  }
-
-  let ·_+ ≔ {
+  },
+  ·_+ ^ {
     nay, _,   _;
     yea, nay, nay;
     yea, nay, yea;
     yea, yea, nay;
     yea, yea, yea ^ reflect
-  }
-
-  let +_· ≔ {
+  },
+  +_· ^ {
     nay, nay, nay;
     nay, nay, yea;
     nay, yea, nay;
@@ -67,11 +52,9 @@ bizen: 𝟚 semiring {
     yea, nay, yea;
     yea, yea, nay;
     yea, yea, yea ^ reflect
-  }
-
-  let zero_·: [_:;] ≔ reflect
-
-  let ·_zero ≔ {
+  },
+  _ zero_· ^ reflect,
+  ·_zero   ^ {
     nay;
     yea ^ reflect
   }

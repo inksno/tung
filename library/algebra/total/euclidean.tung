@@ -18,17 +18,14 @@ bring logic/and.tung
 ## divideth keepeth `%_zero` and `%_·_+` but breaketh `%_bounded`.
 show class euclidean: [carrier: *; *] carrier ring, carrier hath_%,
   carrier order_total {
-    let %_zero: [dividend: carrier; (dividend % zero) = (zero ⸴ dividend)]
-
-    let %_·_+: [dividend, divisor: carrier;
+    %_zero: [dividend: carrier; (dividend % zero) = (zero ⸴ dividend)],
+    %_·_+ : [dividend, divisor: carrier;
       (match dividend % divisor {
         quotient ⸴ leftover ^ (quotient · divisor) + leftover
-      }) = dividend]
-
-    let %_nonnegative: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
-      (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea]
-
-    let %_bounded: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
+      }) = dividend],
+    %_nonnegative: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
+      (match dividend % divisor { _ ⸴ leftover ^ zero ≤ leftover }) = yea],
+    %_bounded: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
       (match dividend % divisor {
         _ ⸴ leftover ^
           (zero ≤ divisor) if (leftover < divisor)

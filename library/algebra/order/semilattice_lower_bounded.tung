@@ -6,31 +6,27 @@ bring is.tung
 
 ## an infimum semilattice with a greatest value.
 show class semilattice_lower_bounded: [A: *; *] A semilattice_lower {
-  let ⊤: A
-
-  let ⊤_⋏: [a: A; (⊤ ⋏ a) = a]
+  ⊤  : A,
+  ⊤_⋏: [a: A; (⊤ ⋏ a) = a]
 }
 
 bizen: [@: B semilattice_lower_bounded; @A: *;
   (A → B) semilattice_lower_bounded] {
-    let ⊤: [_:;] ≔ ⊤
-
-    let ⊤_⋏: [f:;] ≔ {a ^ (a f) ⊤_⋏} extend
+    _ ⊤   ^ ⊤,
+    f ⊤_⋏ ^ {a ^ (a f) ⊤_⋏} extend
   }
 
 bizen: 𝟚 semilattice_lower_bounded {
-  let ⊤ ≔ yea
-
-  let ⊤_⋏ ≔ {
+  ⊤   ^ yea,
+  ⊤_⋏ ^ {
     yea;
     nay ^ reflect
   }
 }
 
 bizen: 𝟛 semilattice_lower_bounded {
-  let ⊤ ≔ aft
-
-  let ⊤_⋏ ≔ {
+  ⊤   ^ aft,
+  ⊤_⋏ ^ {
     fore;
     mid;
     aft  ^ reflect

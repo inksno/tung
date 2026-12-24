@@ -4,36 +4,26 @@ bring combinator.tung
 bring is.tung
 
 show class applicative: [F: [*; *]; *] F functor {
-  let pure: [@A: *; A; A F]
-
-  let apply: [@A, @B: *; A F; [A; B] F; B F]
-
-  let apply_identity_pure: [@A: *; a: A F;
-    (a apply ((identity @* @_ @A) pure)) = a]
-
-  let pure_apply_pure: [@A, @B: *; a: A; f: [A; B];
-    ((a pure) apply (f pure)) = ((a f) pure)]
-
-  let apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
-    <{apply, a, f pure, g pure} = (a apply (f ▷ g $ pure))]
-
-  let pure_apply: [@A, @B: *; a: A; fs: [A; B] F;
+  pure               : [@A: *; A; A F],
+  apply              : [@A, @B: *; A F; [A; B] F; B F],
+  apply_identity_pure: [@A: *; a: A F;
+    (a apply ((identity @* @_ @A) pure)) = a],
+  pure_apply_pure: [@A, @B: *; a: A; f: [A; B];
+    ((a pure) apply (f pure)) = ((a f) pure)],
+  apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
+    <{apply, a, f pure, g pure} = (a apply (f ▷ g $ pure))],
+  pure_apply: [@A, @B: *; a: A; fs: [A; B] F;
     ((a pure) apply fs) = (fs map (a ▶))]
 }
 
 ## the reader's `pure` is a constant function, and it applieth pointwise.
 bizen: [@R: *; (R →) applicative] {
-  let pure: [a, _:;] ≔ a
-
-  let apply: [a, fs, r:;] ≔ (r a) (r fs)
-
-  let apply_identity_pure: [_:;] ≔ reflect
-
-  let pure_apply_pure: [_, _:;] ≔ reflect
-
-  let apply_apply: [_, _, _:;] ≔ reflect
-
-  let pure_apply: [_, _:;] ≔ reflect
+  a pure _              ^ a,
+  a apply fs r          ^ (r a) (r fs),
+  _ apply_identity_pure ^ reflect,
+  _ pure_apply_pure _   ^ reflect,
+  _ apply_apply _ _     ^ reflect,
+  _ pure_apply _        ^ reflect
 }
 
 show let lift₂

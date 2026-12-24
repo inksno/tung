@@ -24,18 +24,18 @@ module Tung.Core.Host
 where
 
 import Control.Monad (foldM, forM_, unless, void, when)
-import Data.List (elemIndex, find, isSuffixOf, sort)
+import Data.List (elemIndex, find, sort)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isNothing)
 import Data.Set qualified as Set
-import System.FilePath (splitDirectories)
 import Tung.Core.Check qualified as K
 import Tung.Core.Inductive qualified as I
 import Tung.Core.Literal (hostTypeSymbol, literalTypeNames)
+import Tung.Core.Model (checkModel)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol)
-import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), coerceEquivalenceId, equivalenceConstructorId, equivalenceId, findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, modelSource, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
+import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), coerceEquivalenceId, equivalenceConstructorId, equivalenceId, findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
 
 -- primitive types and `sorry` precede every module. host value types live in
 -- the base universe, so literals carry no levels. `sorry` inhabiteth every type;
@@ -224,7 +224,8 @@ coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
 
 -- a model is a checked tung definition of the same type that conversion
 -- unfoldeth when an input is not a literal; the runner keepeth the native
--- operation. only a pure operation can have one.
+-- operation. only a pure operation can have one, and 'checkModel' proveth
+-- that it computeth on literals as the native operation doth.
 defineHost :: K.Environment -> SymbolId -> String -> Maybe SymbolId -> K.Inferred -> Either String K.Environment
 defineHost environment@(K.Environment globals) name key model signature@K.Inferred {..} = do
   K.requireNew globals name
@@ -237,8 +238,6 @@ defineHost environment@(K.Environment globals) name key model signature@K.Inferr
   validateHostData globals hostSignature
   forM_ model \symbol -> do
     when (isNothing (pureOperation key)) (Left ("host key '" ++ key ++ "' is not a pure operation, so it cannot have a model"))
-    unless (any (catalogued (symbolModule name)) (modelSource key)) $
-      Left (maybe ("host key '" ++ key ++ "' hath no trusted model") (\source -> "the model of host key '" ++ key ++ "' belongeth to " ++ source) (modelSource key))
     Definition {definitionUniverses, definitionType, definitionBody} <- maybe (Left "unknown model") pure (Map.lookup symbol globals)
     case definitionBody of
       Transparent _ -> pure ()
@@ -246,14 +245,11 @@ defineHost environment@(K.Environment globals) name key model signature@K.Inferr
     unless (definitionUniverses == inferredUniverses) (Left "a model must have the binding's universe parameters")
     modelType <- N.normalise globals 0 definitionType
     unless (modelType == ty) (Left "a model must have the binding's type")
+    checkModel globals key symbol
   pure (K.Environment (Map.insert name (Definition inferredUniverses inferredConstraints ty (Host key model)) globals))
   where
     isHost wanted (Host actual _) = wanted == actual
     isHost _ _ = False
-    -- a library file checked by itself, as in an editor, is named by its
-    -- full path.
-    catalogued (SourceModule path) source = splitDirectories source `isSuffixOf` splitDirectories path
-    catalogued _ _ = False
 
 -- a canonical name alone doth not establish its runtime representation. check
 -- the nominal schema and its dependencies before a host can produce values.

@@ -17,7 +17,7 @@ resolutionCases =
     typeErrWith "bare imported types are ambiguous" "ambiguous name '_box' is shown by right~_box and left~_box" "bring left.tung bring right.tung let bad:_box ≔ left~box" both,
     typeErrWith "private values stay hidden when qualified" "unknown name 'public~hidden'" "bring public.tung let bad ≔ public~hidden" publicOnly,
     typeErrWith "private types stay hidden when qualified" "unknown name 'private_type~secret'" "bring private_type.tung let bad:private_type~secret ≔ +1" privateType,
-    typeOkWith "qualified lookup remaineth distinct from field access" "bring public.tung type holder: * { holder_of: [visible: string; holder] } let public ≔ 'field' holder_of let qualified:ℤ ≔ public~visible let field:string ≔ public.visible" publicOnly,
+    typeOkWith "qualified lookup remaineth distinct from field access" "bring public.tung record holder: * { visible: string } let public ≔ comatch holder { visible ^ 'field' } let qualified:ℤ ≔ public~visible let field:string ≔ public.visible" publicOnly,
     typeOkWith "a qualified name can be re-exported" "bring middle.tung let bare:ℤ ≔ value let qualified:ℤ ≔ middle~value" reexported,
     typeErrWith "an ordinary use doth not re-export" "unknown name 'value'" "bring closed.tung let bad ≔ value" notReexported,
     typeErrWith "an unknown re-export is rejected" "cannot show unknown name 'missing'" "show missing" Map.empty,
@@ -54,11 +54,11 @@ resolutionCases =
         ]
     identityExport =
       Map.fromList
-        [ ("identity.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }")
+        [ ("identity.tung", "show class hath_identity:[a:*; *] { identity:[a; a] } bizen:ℤ hath_identity { x identity ^ x }")
         ]
     classReexport =
       Map.fromList
-        [ ("identity_base.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x }"),
+        [ ("identity_base.tung", "show class hath_identity:[a:*; *] { identity:[a; a] } bizen:ℤ hath_identity { x identity ^ x }"),
           ("identity_middle.tung", "bring identity_base.tung show identity_base~hath_identity, identity_base~identity")
         ]
     aliasImports =

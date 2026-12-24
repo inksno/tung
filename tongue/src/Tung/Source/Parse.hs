@@ -32,7 +32,7 @@ import Data.Bifunctor (bimap, first)
 import Data.Either (fromRight)
 import Data.Foldable (toList, traverse_)
 import Data.List (groupBy, isSuffixOf, nub)
-import Data.Maybe (isJust, listToMaybe)
+import Data.Maybe (isJust, listToMaybe, mapMaybe)
 import Data.Sequence (Seq)
 import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
@@ -233,17 +233,20 @@ closedItems separator closing message item tokens = do
     TComma : _ | separator == TSemicolon -> failAt rest "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]"
     _ -> failAt rest message
 
-locatedDeclarations :: Parser [(Maybe SourceSpan, Declaration)]
-locatedDeclarations = declarationsUsing oneDeclaration
+-- the items after an opened brace, parted by commas; there may be none.
+bracedItems :: String -> Parser a -> Parser [a]
+bracedItems kind item = \case
+  TRBrace : rest -> pure ([], rest)
+  tokens -> closedItems TComma TRBrace ("expected ',' or '}' after a " ++ kind) item tokens
 
-declarationsUsing :: Parser Declaration -> Parser [(Maybe SourceSpan, Declaration)]
-declarationsUsing parser tokens = case tokens of
+locatedDeclarations :: Parser [(Maybe SourceSpan, Declaration)]
+locatedDeclarations tokens = case tokens of
   [] -> pure ([], [])
   TYield : _ -> pure ([], tokens)
   TRBrace : _ -> pure ([], tokens)
   _ -> do
-    (declaration, following) <- marked DeclarationNode parser tokens
-    first ((declarationNameSpan tokens, declaration) :) <$> declarationsUsing parser following
+    (declaration, following) <- marked DeclarationNode oneDeclaration tokens
+    first ((declarationNameSpan tokens, declaration) :) <$> locatedDeclarations following
 
 declarationNameSpan :: [Token] -> Maybe SourceSpan
 declarationNameSpan = \case
@@ -259,13 +262,14 @@ oneDeclaration tokens = case tokens of
   TFix : rest -> scoped (letDeclaration True) rest
   TType : rest -> scoped inductiveDeclaration rest
   TClass : rest -> scoped classDeclaration rest
+  TRecord : rest -> scoped recordHeader rest
   TInstance : rest -> scoped (instanceHeader False Nothing) rest
   TAxiom : rest -> axiomDeclaration rest
   TImport : rest -> importDeclaration rest
-  TExport : rest@(keyword : _) | keyword `elem` [TLet, TFix, TType, TClass, TAxiom] -> shown rest
+  TExport : rest@(keyword : _) | keyword `elem` [TLet, TFix, TType, TRecord, TClass, TAxiom] -> shown rest
   TExport : rest@(TIdent _ : _) -> first ReExportDeclaration <$> separatedItems TComma shownName rest
-  TExport : _ -> failAt tokens "show must precede a let, fast, type, class, or axiom declaration or a name"
-  _ -> failAt tokens "expected a declaration: let, fast, type, class, bizen, axiom, bring, or show"
+  TExport : _ -> failAt tokens "show must precede a let, fast, type, record, class, or axiom declaration or a name"
+  _ -> failAt tokens "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show"
 
 -- `show a, b` re-exporteth visible names.
 shownName :: Parser String
@@ -280,24 +284,40 @@ shown = fmap (first ShownDeclaration) . oneDeclaration
 -- `class name: [parameters; *] parent, parent { members }`. the signature is
 -- one term that endeth in `*`, so what followeth it before `{` is parents.
 classDeclaration :: Parser Declaration
-classDeclaration tokens@(TIdent name : TColon : rest) = localTerms memberNames tokens do
-  plainName tokens name
-  markFirst "class" (familyModifiers rest) tokens
-  (signature, afterSignature) <- unscoped (typeRoles . atom) rest
+classDeclaration tokens = localTerms memberNames tokens do
+  ((name, signature), afterSignature) <- familyHeader "class" "class" tokens
   parameters <- case signature of
     Product parameters Universe -> pure parameters
     Universe -> pure []
-    _ -> failAt rest "a class signature endeth in '*'"
+    _ -> failAt (drop 2 tokens) "a class signature endeth in '*'"
   (parents, afterParents) <- parentClasses afterSignature
   case afterParents of
-    TLBrace : afterOpen -> first (ClassDeclaration name parameters parents) <$> classMemberList afterOpen
+    TLBrace : afterOpen -> first (ClassDeclaration name parameters parents . map (uncurry ClassMember)) <$> typedItems "class member" (const ("call", ["declaration", "applied"])) afterOpen
     _ -> failAt afterParents "expected ',' or '{' after a class's parent"
   where
     -- value parameters and fields stay terms in the member types that use them.
     memberNames ClassDeclaration {classDeclarationParameters, classDeclarationMembers} =
       valueNames classDeclarationParameters ++ [name | ClassMember name ty <- classDeclarationMembers, not (sorted ty)]
     memberNames _ = []
-classDeclaration tokens = failAt tokens "expected class name and ':signature'"
+
+-- `record name: [parameters; *] { field: type, … }`. each field is seen by
+-- the later fields' types.
+recordHeader :: Parser Declaration
+recordHeader tokens = localTerms fieldNames tokens do
+  ((name, signature), afterSignature) <- familyHeader "record" "type" tokens
+  forM_ [() | Product parameters _ <- [signature], Parameter {parameterPlicity = Explicit, parameterName} <- parameters, maybe True (== "_") parameterName] \_ ->
+    failAt (drop 2 tokens) "a record's parameter is written name:type"
+  case afterSignature of
+    TLBrace : afterOpen -> do
+      (fields, remaining) <- typedItems "field" (const ("property", ["declaration"])) afterOpen
+      forM_ (take 1 (repeatedNames (map fst fields))) \field -> failAt tokens ("record '" ++ name ++ "' repeateth field '" ++ field ++ "'")
+      pure (recordDeclaration name signature fields, remaining)
+    _ -> failAt afterSignature "expected '{' after a record's signature"
+  where
+    fieldNames = \case
+      InductiveDeclaration {inductiveSignature, inductiveConstructors} ->
+        concat ([valueNames parameters | Product parameters _ <- [inductiveSignature]] ++ mapMaybe (fmap valueNames . constructorRecord) inductiveConstructors)
+      _ -> []
 
 -- `R ring, M group_+` between a class's signature and its brace nameth its
 -- parents. the last endeth before the brace, as a bizen's type doth.
@@ -313,25 +333,35 @@ parentClasses = \case
       markClass parent
       pure (parent, rest)
 
--- a family or class with bracketed parameters is a type function.
-familyModifiers :: [Token] -> [String]
-familyModifiers signature = "declaration" : ["typeFunction" | TLBracket : _ <- [signature]]
+-- `name: signature`, which beginneth a type, a record, or a class. the
+-- signature is one term, a bracket or parentheses where it is compound, so the
+-- brace after it openeth the declaration's body. a family with bracketed
+-- parameters is a type function.
+familyHeader :: String -> String -> Parser (String, Expression)
+familyHeader kind role = \case
+  tokens@(TIdent name : TColon : rest) -> do
+    plainName tokens name
+    markFirst role ("declaration" : ["typeFunction" | TLBracket : _ <- [rest]]) tokens
+    first (name,) <$> unscoped (typeRoles . atom) rest
+  tokens -> failAt tokens ("expected " ++ kind ++ " name and ':signature'")
 
--- all members use ordinary type expressions, including equality-valued laws.
-classMemberList :: Parser [ClassMember]
-classMemberList tokens = case tokens of
-  TRBrace : rest -> pure ([], rest)
-  TLet : named@(TIdent name : TColon : rest) -> do
-    plainName named name
-    (ty, afterType) <- typeRoles (expression rest)
-    markNode DeclarationNode tokens afterType
-    markFirst "call" ["declaration", "applied"] named
-    first (ClassMember name ty :) <$> classMemberList afterType
-  _ -> failAt tokens "expected a class member or '}'"
+-- a type's constructors, a record's fields, or a class's members and laws, as
+-- `name: type, …`. each name's role may depend on its type.
+typedItems :: String -> (Expression -> (String, [String])) -> Parser [(String, Expression)]
+typedItems kind roleOf = bracedItems kind (marked DeclarationNode item)
+  where
+    item = \case
+      tokens@(TIdent name : TColon : rest) -> do
+        plainName tokens name
+        when (name == "_") (failAt tokens ("a " ++ kind ++ " needeth a name"))
+        (ty, afterType) <- typeRoles (expression rest)
+        uncurry markFirst (roleOf ty) tokens
+        pure ((name, ty), afterType)
+      tokens -> failAt tokens ("expected a " ++ kind ++ ", as name: type, or '}'")
 
--- `bizen:type { lets }`. the type endeth before the opening brace, as match
--- scrutinees do. member bodies are ordinary declarations. `fallback` and a
--- priority may precede the colon, in that order.
+-- `bizen:type { a member ^ value, … }`. the type endeth before the opening
+-- brace, as match scrutinees do, and the members are rows as in `comatch`.
+-- `fallback` and a priority may precede the colon, in that order.
 instanceHeader :: Bool -> Maybe Integer -> Parser Declaration
 instanceHeader fallback priority tokens = case tokens of
   marker@(TIdent "fallback") : rest | not fallback, Nothing <- priority -> markRole "keyword" [] marker >> instanceHeader True priority rest
@@ -341,11 +371,7 @@ instanceHeader fallback priority tokens = case tokens of
     ty <- liftAt rest (application parts)
     markClass ty
     case afterType of
-      TLBrace : afterOpen -> do
-        (located, afterMembers) <- declarationsUsing (memberRoles . oneDeclaration) afterOpen
-        case afterMembers of
-          TRBrace : remaining -> pure (InstanceDeclaration priority fallback ty (map snd located), remaining)
-          _ -> failAt afterMembers "expected '}' after bizen members"
+      TLBrace : afterOpen -> first (InstanceDeclaration priority fallback ty) <$> definedRows "member" "call" ["declaration"] afterOpen
       _ -> failAt afterType "expected '{' after bizen type"
   _ -> failAt tokens "expected ':' after bizen"
 
@@ -377,36 +403,17 @@ importDeclaration tokens = case tokens of
     go path remaining = pure (ImportDeclaration path Nothing, remaining)
 
 inductiveDeclaration :: Parser Declaration
-inductiveDeclaration tokens@(TIdent name : TColon : rest) = localTerms headerNames tokens do
-  plainName tokens name
-  markFirst "type" (familyModifiers rest) tokens
-  -- the braces belong to the declaration. compound signatures can use a
-  -- bracketed product or parentheses, leaving the opening brace unambiguous.
-  (signature, afterSignature) <- unscoped (typeRoles . atom) rest
+inductiveDeclaration tokens = localTerms headerNames tokens do
+  ((name, signature), afterSignature) <- familyHeader "type" "type" tokens
   case afterSignature of
-    TLBrace : afterOpen -> first (InductiveDeclaration name signature) <$> constructorDeclarations afterOpen
+    TLBrace : afterOpen -> first (InductiveDeclaration name signature . map (uncurry ConstructorDeclaration)) <$> typedItems "constructor" constructorRole afterOpen
     _ -> failAt afterSignature "expected '{' after type signature"
   where
     -- header parameters scope over the constructor annotations.
     headerNames = \case
       InductiveDeclaration {inductiveSignature = Product parameters _} -> valueNames parameters
       _ -> []
-inductiveDeclaration tokens = failAt tokens "expected type name and ':signature'"
-
-constructorDeclarations :: Parser [ConstructorDeclaration]
-constructorDeclarations (TRBrace : rest) = pure ([], rest)
-constructorDeclarations named@(TIdent name : TColon : tokens) = do
-  plainName named name
-  (annotation, afterAnnotation) <- typeRoles (expression tokens)
-  markNode ItemNode named afterAnnotation
-  markFirst (if callable annotation then "function" else "enumMember") ["declaration", "constructor"] named
-  let constructor = ConstructorDeclaration name annotation
-  case afterAnnotation of
-    TComma : rest -> first (constructor :) <$> constructorDeclarations rest
-    TRBrace : rest -> pure ([constructor], rest)
-    _ -> failAt afterAnnotation "expected ',' or '}' after constructor"
-constructorDeclarations tokens@(TIdent name : _) = failAt tokens ("constructor '" ++ name ++ "' requireth a type, as in '" ++ name ++ ":type'")
-constructorDeclarations tokens = failAt tokens "expected constructor name"
+    constructorRole ty = (if callable ty then "function" else "enumMember", ["declaration", "constructor"])
 
 -- a let header is one name; arguments are annotation slots. a `fast`
 -- header is a let header with a required annotation.
@@ -578,7 +585,7 @@ applicationPartsUntil stop = go []
     finish accumulated rest = pure (reverse accumulated, rest)
 
 stopsExpression :: Token -> Bool
-stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TEquals, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
+stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TEquals, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
 
 parseArgument :: Parser Argument
 parseArgument (TAt : rest) = first (Argument Implicit) <$> typeRoles (atom rest)
@@ -629,6 +636,7 @@ atomBase tokens = case tokens of
   TInduce : token@(TIdent name) : rest -> markRole "type" [] token >> pure (Induce name, rest)
   TInduce : rest -> failAt rest "expected a type or class name after 'unbuild'"
   TMatch : rest -> matchExpression rest
+  TComatch : rest -> comatchExpression rest
   token@(TIdent name) : rest -> markRole "term" [] token >> pure (Name name, rest)
   TLBracket : rest -> scoped bracket rest
   TBraceKeyword marker : rest | marker `elem` ["<", ">"] -> composition marker rest
@@ -830,6 +838,44 @@ matchExpression tokens = do
       initial <- liftAt ts (application parts)
       dollarsUntil (== TLBrace) initial afterParts
 
+-- `comatch type { a field ^ value, … }`. the type endeth at the opening brace,
+-- and may be left out.
+comatchExpression :: Parser Expression
+comatchExpression tokens = do
+  (annotation, afterType) <- case tokens of
+    TLBrace : _ -> pure (Nothing, tokens)
+    _ -> do
+      (parts, rest) <- typeRoles (applicationPartsUntil (== TLBrace) tokens)
+      ty <- liftAt tokens (application parts)
+      pure (Just ty, rest)
+  case afterType of
+    TLBrace : rest -> first (Comatch annotation) <$> definedRows "field" "property" [] rest
+    _ -> failAt afterType "expected '{' after a comatch's type"
+
+-- the rows that define a record's fields or a class's members, to their closing
+-- brace. a row's left side is a pattern whose head is the name defined, so its
+-- inputs stand as they do where that name is applied.
+definedRows :: String -> String -> [String] -> Parser [(Expression, [Argument], Expression)]
+definedRows kind role modifiers = bracedItems kind (marked RowNode (scoped row))
+  where
+    row tokens = do
+      when (any stopsExpression (listToMaybe tokens)) (failAt tokens message)
+      (written, afterName) <- rowPattern tokens
+      (name, inputs) <- case written of
+        Application name@(Name _) inputs -> pure (name, inputs)
+        name@(Name _) -> pure (name, [])
+        _ -> failAt tokens message
+      case afterName of
+        TMapsTo : rest -> first (name,inputs,) <$> expression rest
+        _ -> failAt afterName message
+    message = "expected a " ++ kind ++ ", as name ^ value or a name ^ value"
+    -- every bare name but the head bindeth or is a constructor.
+    rowPattern tokens = case patternRoles (expression tokens) of
+      result@(Result (Right (written, _)) _)
+        | Just span <- expressionSpan (case written of Application name _ -> name; name -> name) ->
+            mapRoles (\other@(SourceRole marked _ _) -> if marked == span then SourceRole span role modifiers else other) result
+      result -> result
+
 lambdaBinder :: Parser Binder
 lambdaBinder (TAt : rest) = binder Implicit rest
 lambdaBinder rest = binder Explicit rest
@@ -921,18 +967,6 @@ markRole role modifiers token = traverse_ (\span -> emitRoles (Seq.singleton (Ma
 markFirst :: String -> [String] -> [Token] -> Result ()
 markFirst role modifiers = traverse_ (markRole role modifiers) . take 1
 
--- a member keepeth its callable role; nested declarations keep their own roles.
-memberRoles :: Result a -> Result a
-memberRoles (Result value roles) = Result value $ case Seq.findIndexL binding roles of
-  Just index -> Seq.adjust' member index roles
-  Nothing -> roles
-  where
-    binding = \case
-      MarkRole (SourceRole _ role modifiers) -> role `elem` ["function", "variable"] && "declaration" `elem` modifiers
-      _ -> False
-    member (MarkRole (SourceRole span "function" modifiers)) = MarkRole (SourceRole span "call" modifiers)
-    member mark = mark
-
 mapRoles :: (SourceRole -> SourceRole) -> Result a -> Result a
 mapRoles f (Result value marks) = Result value (fmap mark marks)
   where
@@ -1018,6 +1052,6 @@ recoveryHead :: String -> Token -> Bool
 recoveryHead source = boundary
   where
     boundary token =
-      token `elem` [TLet, TFix, TType, TClass, TInstance, TAxiom, TImport, TExport, TYield]
+      token `elem` [TLet, TFix, TType, TRecord, TClass, TInstance, TAxiom, TImport, TExport, TYield]
         && maybe False ((`Set.member` starts) . spanStart) (tokenSpan token)
     starts = Set.fromList (0 : [after | (character, after) <- zip source (drop 1 (scanl (+) 0 (map utf16Width source))), character `elem` "\n\r"])

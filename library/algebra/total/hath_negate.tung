@@ -3,14 +3,10 @@ bring finite/two.tung
 bring is.tung
 
 ## negation, the unary inverse of `+`.
-show class hath_-: [carrier: *; *] {
-  let -: [carrier; carrier]
-}
+show class hath_-: [carrier: *; *] { -: [carrier; carrier] }
 
 ## `+` on `𝟚` is exclusive or, so each value is its own negation.
-bizen: 𝟚 hath_- {
-  let -: [a:;] ≔ a
-}
+bizen: 𝟚 hath_- { a - ^ a }
 
 ## `a -+ b` negateth `a`, then addeth `b`: `b` less `a`.
 show let -+: [@: carrier hath_+; @: carrier hath_-; a, b: carrier; carrier]

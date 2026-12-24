@@ -22,17 +22,15 @@ show let either: [@A, @B, @C: *; A ∨ B; [A; C]; [B; C]; C] ≔ {
 }
 
 bizen: ∨ bifunctor {
-  let bimap ≔ {
+  bimap ^ {
     a inject₀, f, _ ^ (a f) inject₀,
     b inject₁, _, g ^ (b g) inject₁
-  }
-
-  let bimap_identity_identity ≔ {
+  },
+  bimap_identity_identity ^ {
     _ inject₀;
     _ inject₁ ^ reflect
-  }
-
-  let bimap_bimap ≔ {
+  },
+  bimap_bimap ^ {
     _ inject₀, _, _, _, _;
     _ inject₁, _, _, _, _ ^ reflect
   }
@@ -46,102 +44,86 @@ show let is_inject₀: [@A, @B: *; A ∨ B; 𝟚] ≔ {
 show let is_inject₁: [@A, @B: *; sum: A ∨ B; 𝟚] ≔ sum is_inject₀ $ ∁
 
 bizen: [@A: *; (A ∨) functor] {
-  let map: [sum, f:;] ≔ sum bimap identity f
-
-  let identity_map ≔ {
+  sum map f    ^ sum bimap identity f,
+  identity_map ^ {
     _ inject₀;
     _ inject₁ ^ reflect
-  }
-
-  let map_map ≔ {
+  },
+  map_map ^ {
     _ inject₀, _, _;
     _ inject₁, _, _ ^ reflect
   }
 }
 
 bizen: [@A: *; (A ∨) applicative] {
-  let pure ≔ inject₁
-
-  let apply ≔ {
+  pure  ^ inject₁,
+  apply ^ {
     a inject₀, _         ^ a inject₀,
     _,         a inject₀ ^ a inject₀,
     b inject₁, f inject₁ ^ (b f) inject₁
-  }
-
-  let apply_identity_pure ≔ {
+  },
+  apply_identity_pure ^ {
     _ inject₀;
     _ inject₁ ^ reflect
-  }
-
-  let pure_apply_pure: [_, _:;] ≔ reflect
-
-  let apply_apply ≔ {
+  },
+  _ pure_apply_pure _ ^ reflect,
+  apply_apply         ^ {
     _ inject₀, _, _;
     _ inject₁, _, _ ^ reflect
-  }
-
-  let pure_apply ≔ {
+  },
+  pure_apply ^ {
     _, _ inject₀;
     _, _ inject₁ ^ reflect
   }
 }
 
 bizen: [@A: *; (A ∨) monad] {
-  let flat ≔ {
+  flat ^ {
     a inject₀ ^ a inject₀,
     b inject₁ ^ b
-  }
-
-  let pure_bind: [_, _:;] ≔ reflect
-
-  let map_pure_flat ≔ {
+  },
+  _ pure_bind _ ^ reflect,
+  map_pure_flat ^ {
     _ inject₀;
     _ inject₁ ^ reflect
-  }
-
-  let bind_bind ≔ {
+  },
+  bind_bind ^ {
     _ inject₀, _, _;
     _ inject₁, _, _ ^ reflect
   }
 }
 
 bizen: [@A: *; (A ∨) catamorphism] {
-  let gather₀ ≔ {
+  gather₀ ^ {
     _ inject₀, b, _ ^ b,
     a inject₁, b, f ^ a f b
-  }
-
-  let gather₁ ≔ {
+  },
+  gather₁ ^ {
     _ inject₀, b, _ ^ b,
     a inject₁, b, f ^ b f a
   }
 }
 
-bizen: [@A: *; (A ∨) hath_traverse] {
-  let traverse ≔ {
-    a inject₀, _ ^ (a inject₀) pure,
-    b inject₁, f ^ (b f) map inject₁
-  }
-}
+bizen: [@A: *; (A ∨) hath_traverse] { traverse ^ {
+  a inject₀, _ ^ (a inject₀) pure,
+  b inject₁, f ^ (b f) map inject₁
+} }
 
 ## sums are the same when both take one side with the same value.
-bizen: [@: A hath_≍; @: B hath_≍; (A ∨ B) hath_≍] {
-  let ≍ ≔ {
-    a inject₀, b inject₀ ^ a ≍ b,
-    a inject₁, b inject₁ ^ a ≍ b,
-    _,         _         ^ nay
-  }
-}
+bizen: [@: A hath_≍; @: B hath_≍; (A ∨ B) hath_≍] { ≍ ^ {
+  a inject₀, b inject₀ ^ a ≍ b,
+  a inject₁, b inject₁ ^ a ≍ b,
+  _,         _         ^ nay
+} }
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∨ B) ≍_to_=] {
-  let ≍_=: [c, d, held:;] ≔ match c, d {
+  c ≍_= d held ^ match c, d {
     a inject₀, b inject₀ ^ inject₀ leibnitz (a ≍_= b held),
     a inject₁, b inject₁ ^ inject₁ leibnitz (a ≍_= b held),
     _ inject₀, _ inject₁ ^ match held {},
     _ inject₁, _ inject₀ ^ match held {}
-  }
-
-  let ≍_reflect: [b:;] ≔ match b {
+  },
+  b ≍_reflect ^ match b {
     a inject₀ ^ a ≍_reflect,
     a inject₁ ^ a ≍_reflect
   }

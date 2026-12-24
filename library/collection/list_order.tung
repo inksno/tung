@@ -20,9 +20,7 @@ let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
   a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)
 }
 
-bizen: [@: A order_total; (A list) hath_≤] {
-  let ≤ ≔ at_most
-}
+bizen: [@: A order_total; (A list) hath_≤] { ≤ ^ at_most }
 
 # the laws below reduce each list case to `step` on boolean inputs.
 let lemma_≤_yea: [a: 𝟚; (a ≤ yea) = yea] ≔ match a {
@@ -169,15 +167,10 @@ let lemma_≤_=
   }
 
 bizen: [@: A order_total; (A list) order_partial] {
-  let ≤_reflect ≔ lemma_≤_reflect
-
-  let ≤_antisymmetry ≔ lemma_≤_antisymmetry
-
-  let ≤_transit ≔ lemma_≤_transit
-
-  let ≤_= ≔ lemma_≤_=
+  ≤_reflect      ^ lemma_≤_reflect,
+  ≤_antisymmetry ^ lemma_≤_antisymmetry,
+  ≤_transit      ^ lemma_≤_transit,
+  ≤_=            ^ lemma_≤_=
 }
 
-bizen: [@: A order_total; (A list) order_total] {
-  let ≤_total ≔ lemma_≤_total
-}
+bizen: [@: A order_total; (A list) order_total] { ≤_total ^ lemma_≤_total }

@@ -3,7 +3,7 @@ bring often.tung
 type lambda: [A: *; *] {
   variable: [A; A lambda],
   abstract: [A; A lambda; A lambda],
-  apply: [A lambda; A lambda; A lambda]
+  apply   : [A lambda; A lambda; A lambda]
 }
 
 ## `c substitute a s` putteth `s` for each free variable `a` of `c`.

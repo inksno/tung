@@ -48,7 +48,7 @@ resolvedNames =
       program <- compileProject (SourceModule "main.tung") source (Map.fromList [("dep.tung", dependency)])
       pure [(slice span, path, name, namesType) | (span, SymbolId (SourceModule path) name, namesType) <- sortOn (\(span, _, _) -> spanStart span) (sourceNames program)]
   where
-    dependency = "show type two: * { yea: two, nay: two } show type pair: * { pair_of: [left: two; right: two; pair] } "
+    dependency = "show type two: * { yea: two, nay: two } show record pair: * { left: two, right: two } "
     source = "bring dep.tung d let flip: [two; two] ≔ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ≔ p.left flip "
     slice (SourceSpan start end) = take (end - start) (drop start source)
 
@@ -91,7 +91,7 @@ tests =
     normalisesTo "later lambda annotations seeth earlier binders" (compile "let shadow ≔ identity let identity ≔ {shadow:*, x:shadow ^ x}" []) "* shadow *" "*",
     normalisesTo "a later local let doth not hide an earlier global use" (compile "let before ≔ (let x ≔ later let later ≔ +0 yield x) let later ≔ +1" []) "before" "+1",
     expectEq "a bizen may precede a helper that useth its class at another type" (Right True) $
-      checked "class keeps: [A: *; *] { let keep: [A; A] } type a: * { x: a } type b: * { y: b } bizen: b keeps { let keep ≔ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { let keep: [v:;] ≔ v } " [],
+      checked "class keeps: [A: *; *] { keep: [A; A] } type a: * { x: a } type b: * { y: b } bizen: b keeps { keep ^ helper } let helper: [b; b] ≔ {v ^ match x keep { x ^ v }} bizen: a keeps { v keep ^ v } " [],
     expectEq "an ambiguous name that is no constructor still bindeth a recursive input" (Right True) $
       checked "bring a.tung bring b.tung type nat:* { z: nat, s: [nat; nat] } let count: [n: nat; same: nat; nat] ≔ match n { z ^ same, m s ^ m count same } " [("a.tung", "show let same ≔ * "), ("b.tung", "show let same ≔ * ")],
     rejectContaining "an ambiguous constructor in a pattern is rejected" "ambiguous name 'yes'" $
@@ -125,19 +125,19 @@ mutualModuleTests =
     accepts "a member use met by its own requirement doth not wait in a cycle" $
       compile
         """
-        class parent:[A:*; *] { let tag:A }
-        class child:[A:*; *] A parent { let other:A }
+        class parent:[A:*; *] { tag:A }
+        class child:[A:*; *] A parent { other:A }
         type box:[A:*; *] { wrap:[A; A box] }
         let helper:[@A:*; @:A child; A box] ≔ (other @A) wrap
-        bizen:[@A:*; @:A child; (A box) parent] { let tag ≔ helper }
-        bizen:[@A:*; @:A child; (A box) child] { let other ≔ (tag @A) wrap }
+        bizen:[@A:*; @:A child; (A box) parent] { tag ^ helper }
+        bizen:[@A:*; @:A child; (A box) child] { other ^ (tag @A) wrap }
         """
         []
   ]
     ++ [ rejectContaining label "declaration cycle" (compile source [])
        | (label, source) <-
            [ ("a type alias cannot join an inductive cycle", "type a:* { make:[t; a] } let t:* ≔ a"),
-             ("a class cannot join an inductive cycle", "type a:* { make:[a c; a] } class c:[A:*; *] { let witness:a }")
+             ("a class cannot join an inductive cycle", "type a:* { make:[a c; a] } class c:[A:*; *] { witness:a }")
            ]
        ]
   where
@@ -240,8 +240,8 @@ generatedGraph edges = expectEq ("generated module graph " ++ show edges) (Right
     module' order index =
       let declarations =
             [ "show type t" ++ show index ++ ": * { c" ++ show index ++ ": t" ++ show index ++ " }",
-              "show class h" ++ show index ++ ": [A: *; *] { let pick" ++ show index ++ ": [A; A] }",
-              "bizen: t" ++ show index ++ " h" ++ show index ++ " { let pick" ++ show index ++ ": [x:;] ≔ x }",
+              "show class h" ++ show index ++ ": [A: *; *] { pick" ++ show index ++ ": [A; A] }",
+              "bizen: t" ++ show index ++ " h" ++ show index ++ " { x pick" ++ show index ++ " ^ x }",
               "show let v" ++ show index ++ ": t" ++ show index ++ " ≔ c" ++ show index ++ " pick" ++ show index,
               "let secret ≔ *"
             ]

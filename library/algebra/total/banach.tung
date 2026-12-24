@@ -32,8 +32,7 @@ show let cauchy: [@: R field; @: M hath_distance R; s: [ℕ; M]; *]
 
 ## banach space.
 show class banach: [R: * out; M: *; *] R field, R normed M {
-  let limit: [s: [ℕ; M]; ok: s cauchy @R; M]
-
-  let limit_converge: [s: [ℕ; M]; ok: s cauchy @R; n: ℕ;
+  limit         : [s: [ℕ; M]; ok: s cauchy @R; M],
+  limit_converge: [s: [ℕ; M]; ok: s cauchy @R; n: ℕ;
     (((n s) distance (s limit ok)) ≤ (n unit)) = yea]
 }

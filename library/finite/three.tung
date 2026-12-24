@@ -1,6 +1,6 @@
 ## a three-way ordering outcome.
 show type 𝟛: * {
   fore: 𝟛,
-  mid: 𝟛,
-  aft: 𝟛
+  mid : 𝟛,
+  aft : 𝟛
 }

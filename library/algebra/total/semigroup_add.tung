@@ -3,18 +3,16 @@ bring finite/two.tung
 bring is.tung
 
 show class semigroup_+: [carrier: *; *] carrier hath_+ {
-  let +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]
+  +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]
 }
 
-bizen: 𝟚 semigroup_+ {
-  let +_+ ≔ {
-    nay, nay, nay;
-    nay, nay, yea;
-    nay, yea, nay;
-    nay, yea, yea;
-    yea, nay, nay;
-    yea, nay, yea;
-    yea, yea, nay;
-    yea, yea, yea ^ reflect
-  }
-}
+bizen: 𝟚 semigroup_+ { +_+ ^ {
+  nay, nay, nay;
+  nay, nay, yea;
+  nay, yea, nay;
+  nay, yea, yea;
+  yea, nay, nay;
+  yea, nay, yea;
+  yea, yea, nay;
+  yea, yea, yea ^ reflect
+} }

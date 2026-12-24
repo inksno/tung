@@ -9,19 +9,15 @@ bring is.tung
 
 ## a lattice whose infimum and supremum distribute over each other.
 show class lattice_distributive: [A: *; *] A lattice {
-  let ⋏_⋎: [a, b, c: A; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))]
-
-  let ⋎_⋏: [a, b, c: A; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
+  ⋏_⋎: [a, b, c: A; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))]
 }
 
 bizen: [@: B lattice_distributive; @A: *; [A; B] lattice_distributive] {
-  let ⋏_⋎: [f, g, h:;] ≔ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
-
-  let ⋎_⋏: [f, g, h:;] ≔ {a ^ (a f) ⋎_⋏ (a g) (a h)} extend
+  f ⋏_⋎ g h ^ {a ^ (a f) ⋏_⋎ (a g) (a h)} extend
 }
 
 bizen: [@: A order_total; A lattice_distributive] {
-  let ⋏_⋎: [a, b, c:;] ≔ (b ≤ c) inspect {
+  a ⋏_⋎ b c ^ (b ≤ c) inspect {
     yea, k₀ ^ (a ≤ b) inspect {
       yea, k₁ ^ <{transit,
         a ⋏_yea c (a ≤_yea_transit b c k₁ k₀),
@@ -46,27 +42,21 @@ bizen: [@: A order_total; A lattice_distributive] {
       }
     }
   }
-
-  let ⋎_⋏: [a, b, c:;] ≔ (b ≤ c) inspect {
-    yea, k₀ ^ (a ≤ b) inspect {
-      yea, k₁ ^
-        (({d ^ (b ≤ d) if b d} leibnitz (a ⋎_yea c (a ≤_yea_transit b c k₁ k₀)))
-          transit (b ⋏_yea c k₀)) symmetry,
-      nay, _ ^ (a ≤ c) inspect {
-        yea, k₂ ^ (a ⋏_yea c k₂) symmetry,
-        nay, _  ^ (a ⋏_yea a (a ≤_reflect)) symmetry
-      }
-    },
-    nay, k₀ ^ (a ≤ b) inspect {
-      yea, k₁ ^ (a ≤ c) inspect {
-        yea, _ ^ (b ⋏_nay c k₀) symmetry,
-        nay, _ ^ ((b ⋏_commute_total a) transit (a ⋏_yea b k₁)) symmetry
-      },
-      nay, k₁ ^ (a ≤ c) inspect {
-        yea, k₂ ^ match (k₀ symmetry) transit (b ≤_yea_transit a c
-          (a ≤_flip b k₁) k₂) {},
-        nay, _ ^ (a ⋏_yea a (a ≤_reflect)) symmetry
-      }
-    }
-  }
 }
+
+## the supremum distributeth over the infimum too.
+show let ⋎_⋏
+  : [@: A lattice_distributive; a, b, c: A; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
+  ≔ >{transit,
+    (_ ⋎ (b ⋏ c)) leibnitz ((a ⋎_⋏_swallow c) symmetry),
+    a ⋎_⋎ (a ⋏ c) (b ⋏ c),
+    (a ⋎ _) leibnitz >{transit,
+      (_ ⋎ (b ⋏ c)) leibnitz (a ⋏_commute c),
+      ((c ⋏ a) ⋎ _) leibnitz (b ⋏_commute c),
+      (c ⋏_⋎ a b) symmetry,
+      c ⋏_commute (a ⋎ b)
+    },
+    (_ ⋎ ((a ⋎ b) ⋏ c)) leibnitz
+      ((((a ⋎ b) ⋏_commute a) transit (a ⋏_⋎_swallow b)) symmetry),
+    ((a ⋎ b) ⋏_⋎ a c) symmetry
+  }

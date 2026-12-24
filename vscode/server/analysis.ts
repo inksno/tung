@@ -51,7 +51,7 @@ type Definition = {
 };
 type Instance = { className: string; uri: string; range: Range };
 type DocumentModel = ReturnType<typeof analyzeDocument>;
-const ownedKinds = new Set(["type", "class"]);
+const ownedKinds = new Set(["type", "record", "class"]);
 const localRoles = new Set(["parameter", "typeParameter"]);
 // lsp role names stay in the protocol; people read them in tung's terms.
 const roleNames: Record<string, string> = {
@@ -298,14 +298,15 @@ const documentDefinitions = (
     const local = Boolean(binder) || localRoles.has(role.type);
     const primary =
       region &&
-      token.index > region.startIndex &&
+      (token.index > region.startIndex ||
+        (region.kind === "member" && token.index === region.startIndex)) &&
       token.index <= region.headerEnd;
     const exported =
       !local &&
       Boolean(
         (region?.shown && primary) ||
         (owner?.shown &&
-          ["enumMember", "method", "function"].includes(role.type)),
+          ["enumMember", "method", "function", "property"].includes(role.type)),
       );
     // a local the parser could not scope, in broken source, keepeth to its
     // declaration.

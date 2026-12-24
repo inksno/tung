@@ -2,23 +2,31 @@ bring is.tung
 
 let +: [ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
 
-## a type with one constructor and no indices hath an accessor for each named
-## field; `value.field` findeth it by the value's type.
-type wight: * { wight_of: [name: string; eld: ℤ; wight] }
-
-let someone: wight ≔ 'tung' wight_of +1
-
-## a new value is built from the fields of the old.
-let older: wight ≔ someone.name wight_of (someone.eld + +1)
-
-## parameters stay implicit in each accessor.
-type duo: [A: *; *] { duo_of: [first, other: A; A duo] }
-
-let pair: ℤ duo ≔ +1 duo_of +2
-
-## a field type may name an earlier field.
-type tagged: * {
-  tagged_of: [who: wight; label: string; sure: label = label; tagged]
+## a record is a type given by its fields; `value.field` findeth a field by the
+## value's type, and `comatch` buildeth a value from one row per field.
+record wight: * {
+  name: string,
+  eld : ℤ
 }
 
-let entry: tagged ≔ older tagged_of 'x' reflect
+let someone: wight ≔ comatch { name ^ 'tung', eld ^ +1 }
+
+## a new value is built from the fields of the old.
+let older: wight ≔ comatch { name ^ someone.name, eld ^ (someone.eld + +1) }
+
+## parameters stay implicit in each accessor.
+record duo: [A: *; *] {
+  first: A,
+  other: A
+}
+
+let pair: ℤ duo ≔ comatch { first ^ +1, other ^ +2 }
+
+## a field type may name an earlier field.
+record tagged: * {
+  who  : wight,
+  label: string,
+  sure : label = label
+}
+
+let entry: tagged ≔ comatch { who ^ older, label ^ 'x', sure ^ reflect }

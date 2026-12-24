@@ -2,7 +2,7 @@ bring is.tung
 bring type/accessible.tung
 
 type unary: * {
-  zero: unary,
+  zero : unary,
   after: [unary; unary]
 }
 

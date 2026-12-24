@@ -96,35 +96,25 @@ show let gather
 ## general mapping and right-identity proofs need function extensionality
 ## to make pointwise continuation proofs into equality of `more` programs.
 bizen: [@F: [*; *]; (F freer) functor] {
-  let map: [program, tweak:;] ≔ program map tweak
-
-  let identity_map ≔ lemma_identity_map
-
-  let map_map ≔ map_map
+  program map tweak ^ program map tweak,
+  identity_map      ^ lemma_identity_map,
+  map_map           ^ map_map
 }
 
 bizen: [@F: [*; *]; (F freer) applicative] {
-  let pure ≔ done
-
-  let apply: [program, tweaks:;] ≔ tweaks bind (program map)
-
-  let apply_identity_pure ≔ lemma_identity_map
-
-  let pure_apply_pure: [_, _:;] ≔ reflect
-
-  let apply_apply: [a, f, g:;] ≔ a map_map f g
-
-  let pure_apply: [_, _:;] ≔ reflect
+  pure                 ^ done,
+  program apply tweaks ^ tweaks bind (program map),
+  apply_identity_pure  ^ lemma_identity_map,
+  _ pure_apply_pure _  ^ reflect,
+  a apply_apply f g    ^ a map_map f g,
+  _ pure_apply _       ^ reflect
 }
 
 bizen: [@F: [*; *]; (F freer) monad] {
-  let flat: [program:;] ≔ program flat
-
-  let pure_bind: [_, _:;] ≔ reflect
-
-  let map_pure_flat ≔ map_done_flat
-
-  let bind_bind: [m, f, g:;] ≔ >{transit,
+  program flat    ^ program flat,
+  _ pure_bind _   ^ reflect,
+  map_pure_flat   ^ map_done_flat,
+  m bind_bind f g ^ >{transit,
     (m map f $ flat) map_flat g,
     (_ bind g) leibnitz (m map_flat f),
     m lemma_bind_bind f g,

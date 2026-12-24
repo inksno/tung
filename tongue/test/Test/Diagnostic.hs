@@ -45,7 +45,7 @@ diagnosticCases =
         ("last expression span excludeth trailing whitespace", "let 😀 ≔ 1 let value:string ≔ 😀   \n", TypeDiagnostic, SourceSpan 30 32),
         ("last expression span excludeth trailing comments", "let 😀 ≔ 1 let value:string ≔ 😀 /* tail */", TypeDiagnostic, SourceSpan 30 32),
         ("nested ascription retaineth its inner location", "let bad:ℕ ≔ (let n ≔ 'wrong' yield (n:ℕ))", TypeDiagnostic, SourceSpan 36 37),
-        ("a law failure retaineth its expression location", equalitySource ++ "class bad:[A:*; *] { let rule:[x:A; x = *] }", TypeDiagnostic, SourceSpan (length equalitySource + 40) (length equalitySource + 41))
+        ("a law failure retaineth its expression location", equalitySource ++ "class bad:[A:*; *] { rule:[x:A; x = *] }", TypeDiagnostic, SourceSpan (length equalitySource + 36) (length equalitySource + 37))
       ]
   ]
   where
@@ -81,12 +81,12 @@ acceptedCases =
   | (name, source, imports) <-
       [ ("located foreign declaration", "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign", Map.empty),
         ( "adjacent declaration evidence",
-          "type truth: * { yea: truth, nay: truth } class less:[a:*; *] { let <:[a; a; truth] } bizen:ℤ less { let <: [x:; y:;] ≔ yea } let checked:[score: ℤ; ℤ] ≔ match score < +0 { yea ^ score, nay ^ score }",
+          "type truth: * { yea: truth, nay: truth } class less:[a:*; *] { <:[a; a; truth] } bizen:ℤ less { x < y ^ yea } let checked:[score: ℤ; ℤ] ≔ match score < +0 { yea ^ score, nay ^ score }",
           Map.empty
         ),
         ( "adjacent imported evidence",
           "bring dep.tung\nlet checked:truth ≔ +1 < +0",
-          Map.singleton "dep.tung" "show type truth: * { yea: truth, nay: truth } show class less:[a:*; *] { let ≤:[a; a; truth] } show let <:[@a:*; @:a less; x: a; y: a; truth] ≔ x ≤ y bizen:ℤ less { let ≤: [x:; y:;] ≔ yea }"
+          Map.singleton "dep.tung" "show type truth: * { yea: truth, nay: truth } show class less:[a:*; *] { ≤:[a; a; truth] } show let <:[@a:*; @:a less; x: a; y: a; truth] ≔ x ≤ y bizen:ℤ less { x ≤ y ^ yea }"
         )
       ]
   ]

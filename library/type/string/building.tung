@@ -25,14 +25,10 @@ let string_to_list: [string; unicode list] ≔ 'string_to_list' foreign
 let list_to_string: [unicode list; string] ≔ 'list_to_string' foreign
 
 ## a string as its list of unicode scalars.
-bizen: string hath_to (unicode list) {
-  let convert ≔ string_to_list
-}
+bizen: string hath_to (unicode list) { convert ^ string_to_list }
 
 ## a list of unicode scalars as a string.
-bizen: (unicode list) hath_to string {
-  let convert ≔ list_to_string
-}
+bizen: (unicode list) hath_to string { convert ^ list_to_string }
 
 ## a string is its list of unicode scalars. the host's `string` is opaque, so
 ## both round trips are listed assumptions; the laws below are proved from
@@ -57,13 +53,9 @@ show let join_string: [string; string; string]
     a, b ^ ((a to @(unicode list)) · (b to @(unicode list))) to @string
   }
 
-bizen: string hath_≍ {
-  let ≍ ≔ equal_string
-}
+bizen: string hath_≍ { ≍ ^ equal_string }
 
-bizen: string hath_≤ {
-  let ≤ ≔ at_most_string
-}
+bizen: string hath_≤ { ≤ ^ at_most_string }
 
 ## strings with one list of scalars are one string.
 let lemma_=
@@ -76,33 +68,26 @@ let lemma_=
   }
 
 bizen: string ≍_to_= {
-  let ≍_=: [a, b, equal:;]
-    ≔ a lemma_= b ((a string_to_list) ≍_= (b string_to_list) equal)
-
-  let ≍_reflect: [a:;] ≔ (a string_to_list) ≍_reflect
+  a ≍_= b equal ^ a lemma_= b ((a string_to_list) ≍_= (b string_to_list) equal),
+  a ≍_reflect   ^ (a string_to_list) ≍_reflect
 }
 
 bizen: string order_partial {
-  let ≤_reflect: [a:;] ≔ (a string_to_list) ≤_reflect
-
-  let ≤_antisymmetry: [a, b:;]
-    ≔ (a string_to_list) ≤_antisymmetry (b string_to_list)
-
-  let ≤_transit: [a, b, c:;]
-    ≔ (a string_to_list) ≤_transit (b string_to_list) (c string_to_list)
-
-  let ≤_=: [a, b, below, above:;]
-    ≔ a lemma_= b ((a string_to_list) ≤_= (b string_to_list) below above)
+  a ≤_reflect        ^ (a string_to_list) ≤_reflect,
+  a ≤_antisymmetry b ^ (a string_to_list) ≤_antisymmetry (b string_to_list),
+  a ≤_transit b c    ^
+    (a string_to_list) ≤_transit (b string_to_list) (c string_to_list),
+  a ≤_= b below above ^
+    a lemma_= b ((a string_to_list) ≤_= (b string_to_list) below above)
 }
 
 bizen: string order_total {
-  let ≤_total: [a, b:;] ≔ (a string_to_list) ≤_total (b string_to_list)
+  a ≤_total b ^ (a string_to_list) ≤_total (b string_to_list)
 }
 
 bizen: string semigroup_· {
-  let · ≔ join_string
-
-  let ·_·: [a, b, c:;] ≔ >{transit,
+  ·         ^ join_string,
+  a ·_· b c ^ >{transit,
     {l ^ (l hath_multiply~· (c string_to_list)) list_to_string} leibnitz
       (((a string_to_list) hath_multiply~· (b string_to_list)) string_list),
     list_to_string leibnitz
@@ -114,11 +99,8 @@ bizen: string semigroup_· {
 }
 
 bizen: string monoid_· {
-  let one ≔ ''
-
-  let one_·: [a:;] ≔ a list_string
-
-  let ·_one: [a:;]
-    ≔ (list_to_string leibnitz ((a string_to_list) ·_one)) transit
-      (a list_string)
+  one     ^ '',
+  a one_· ^ a list_string,
+  a ·_one ^
+    (list_to_string leibnitz ((a string_to_list) ·_one)) transit (a list_string)
 }

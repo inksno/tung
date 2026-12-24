@@ -51,6 +51,7 @@ module Tung.Source.Unify
     approximateFlexible,
     zonk,
     unsolved,
+    mentionsHole,
     infer,
     operations,
     attempt,
@@ -1000,6 +1001,10 @@ spineType context value = do
         _ -> pure Nothing
     apply Nothing _ = pure Nothing
 
+-- whether a value still nameth an unsolved hole.
+mentionsHole :: K.Context -> N.Value -> Elaboration Bool
+mentionsHole context = fmap (not . null . termHoles) . quoteFolded (K.contextDepth context)
+
 metaSpine :: N.Value -> Maybe (Int, [(Plicity, N.Value)])
 metaSpine (N.VNeutral neutral)
   | (N.NMeta identity arguments, rest) <- N.neutralSpine neutral =
@@ -1036,7 +1041,7 @@ blockedComputation context value = do
       case metaSpine actual of
         Just _ -> pure True
         _ -> blockedComputation context actual
-    containsMeta = fmap (not . null . termHoles) . quoteFolded (K.contextDepth context)
+    containsMeta = mentionsHole context
 
 -- a pattern solution abstracts every distinct rigid argument, including extra
 -- applications after the captured telescope. it is checked before committing.

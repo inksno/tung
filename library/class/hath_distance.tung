@@ -13,16 +13,11 @@ bring is.tung
 ## ordered additive monoid, so distances may be rationals or naturals; reals,
 ## whose order is not decidable, cannot measure here.
 show class hath_distance: [A: *; B: * out; *] B monoid_+, B order_total {
-  let distance: [A; A; B]
-
-  let distance_nonnegative: [a, b: A; (zero ≤ (a distance b)) = yea]
-
-  let distance_self: [a: A; (a distance a) = zero]
-
-  let distance_zero: [a, b: A; at_zero: (a distance b) = zero; a = b]
-
-  let distance_commute: [a, b: A; (a distance b) = (b distance a)]
-
-  let distance_triangle: [a, b, c: A;
+  distance            : [A; A; B],
+  distance_nonnegative: [a, b: A; (zero ≤ (a distance b)) = yea],
+  distance_self       : [a: A; (a distance a) = zero],
+  distance_zero       : [a, b: A; at_zero: (a distance b) = zero; a = b],
+  distance_commute    : [a, b: A; (a distance b) = (b distance a)],
+  distance_triangle   : [a, b, c: A;
     ((a distance c) ≤ ((a distance b) + (b distance c))) = yea]
 }

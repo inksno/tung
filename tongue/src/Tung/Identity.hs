@@ -12,6 +12,8 @@ module Tung.Identity
     inducedFamily,
     modelSymbol,
     modelledHost,
+    recordConstructorName,
+    recordFields,
     importAlias,
     importNamespace,
     lastQualifiedSegment,
@@ -104,6 +106,22 @@ stripSymbolPrefix :: String -> SymbolId -> Maybe SymbolId
 stripSymbolPrefix prefix symbol = case stripPrefix prefix (symbolName symbol) of
   Just name@(_ : _) -> Just symbol {symbolName = name}
   _ -> Nothing
+
+-- a record's constructor hath no source name: `comatch` buildeth its values.
+-- its spelling keepeth the fields in order, as `wight.comatch.name.eld`, so a
+-- value printeth without the environment; the dot keepeth it out of source.
+recordConstructorName :: String -> [String] -> String
+recordConstructorName record fields = record ++ concatMap ('.' :) ("comatch" : fields)
+
+-- the fields a record's constructor taketh, or nothing for another symbol.
+recordFields :: SymbolId -> Maybe [String]
+recordFields symbol = case segments (symbolName symbol) of
+  _ : "comatch" : fields -> Just fields
+  _ -> Nothing
+  where
+    segments name = case break (== '.') name of
+      (segment, _ : rest) -> segment : segments rest
+      (segment, []) -> [segment]
 
 modelPrefix :: String
 modelPrefix = "model "

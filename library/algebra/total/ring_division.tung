@@ -13,11 +13,8 @@ bring is.tung
 ## total and a theorem needeth no nonzero divisor where the zero case also
 ## holdeth. the cancelling laws still need one.
 show class ring_division: [carrier: *; *] carrier ring, carrier hath_/ {
-  let one_not_zero: one ≠ zero
-
-  let zero_/: (zero /) = zero
-
-  let ·_/: [a: carrier; nonzero: a ≠ zero; (a · (a /)) = one]
-
-  let /_·: [a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
+  one_not_zero: one ≠ zero,
+  zero_/      : (zero /) = zero,
+  ·_/         : [a: carrier; nonzero: a ≠ zero; (a · (a /)) = one],
+  /_·         : [a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
 }

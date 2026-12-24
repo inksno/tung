@@ -3,8 +3,8 @@ bring is.tung
 ## a fixed index may retain a recursive child at the same index.
 type tag: [ℕ; *] {
   zero_case: 0 tag,
-  one_case: 1 tag,
-  grow: [1 tag; 1 tag]
+  one_case : 1 tag,
+  grow     : [1 tag; 1 tag]
 }
 
 let depth: [1 tag; ℕ] ≔ {

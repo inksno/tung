@@ -7,31 +7,26 @@ bring is.tung
 ## a type maker that taketh morphisms backwards: a function from `B` to `A`
 ## contramappeth an `A F` into a `B F`.
 show class contravariant: [F: [*; *]; *] {
-  let contramap: [@A, @B: *; A F; [B; A]; B F]
-
-  let contramap_identity: [@A: *; a: A F; (a contramap category~identity) = a]
-
-  let contramap_contramap: [@A, @B, @C: *; a: A F; f: [B; A]; g: [C; B];
+  contramap          : [@A, @B: *; A F; [B; A]; B F],
+  contramap_identity : [@A: *; a: A F; (a contramap category~identity) = a],
+  contramap_contramap: [@A, @B, @C: *; a: A F; f: [B; A]; g: [C; B];
     <{contramap, a, f, g} = (a contramap (g combinator~▷ f))]
 }
 
 ## a function into `R` contramappeth its input: `(R ←)` taketh `A` to
 ## `[A; R]`.
 bizen: [@R: *; (R ←) contravariant] {
-  let contramap: [a, f, b:;] ≔ (b f) a
-
-  let contramap_identity: [_:;] ≔ reflect
-
-  let contramap_contramap: [_, _, _:;] ≔ reflect
+  a contramap f b           ^ (b f) a,
+  _ contramap_identity      ^ reflect,
+  _ contramap_contramap _ _ ^ reflect
 }
 
 ## a contravariant functor on types is a functor from the dual of functions to
 ## functions, so the category laws reach every contravariant functor.
-show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ≔ {
-  A ^ (A unmake) F
-} category_functor~make {f, a ^ a contramap f} {
-  @A ^ {a: (A unmake) F ^ a contramap_identity} extend
-} {
-  @A, @B, @C, f, g ^ {a: (A unmake) F ^ (a contramap_contramap f g) symmetry}
+show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ≔ comatch {
+  A object           ^ (A unmake) F,
+  f map a            ^ a contramap f,
+  identity_map @A    ^ {a: (A unmake) F ^ a contramap_identity} extend,
+  f ▽_map @A @B @C g ^ {a: (A unmake) F ^ (a contramap_contramap f g) symmetry}
     extend
 }

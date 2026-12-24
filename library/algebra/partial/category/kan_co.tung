@@ -10,7 +10,7 @@ show let cokan
   : [@: a category; @: b category; @: c category; f: a ⇒ b; h: a ⇒ c;
     @ex: b ⇒ c; unit: h ⇛ (f functor~▷ ex); *]
   ≔ (f dual_⇒) kan (h dual_⇒)
-    ({o ^ (o unmake) unit.component}
-      (natural~make @_ @_ @((f dual_⇒) functor~▷ (ex dual_⇒)) @(h dual_⇒)) {
-        @o₀, @o₁, m ^ (m unit.natural) symmetry
-      })
+    (comatch (((f dual_⇒) functor~▷ (ex dual_⇒)) ⇛ (h dual_⇒)) {
+      o component       ^ (o unmake) unit.component,
+      m natural @o₀ @o₁ ^ (m unit.natural) symmetry
+    })

@@ -2,7 +2,7 @@ bring is.tung
 
 ## function fields retain descendant records at each argument.
 type tree: * {
-  tip: tree,
+  tip : tree,
   node: [tree; [ℕ; tree]; tree]
 }
 
@@ -76,7 +76,7 @@ let fan_sample: 0 fan ≔ branches more
 type thunk: [A: *; *] { hold: [[ℕ; A]; A thunk] }
 
 type rose: * {
-  bud: rose,
+  bud  : rose,
   bloom: [rose thunk; rose]
 }
 

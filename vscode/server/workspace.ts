@@ -289,12 +289,12 @@ class WorkspaceIndex {
       target.definitions.find(
         (definition) => !definition.local && definition.bareName === written,
       );
-    // a field `type.field` is the named slot of its type's constructor.
+    // a field `record.field` is a member of its record.
     const dot = bare.lastIndexOf(".");
     if (dot > 0) {
       const family = global(bare.slice(0, dot));
       const region =
-        family && smallestRegion(target.regions, family.token.offset, "type");
+        family && smallestRegion(target.regions, family.token.offset, "record");
       return (
         region &&
         target.definitions.find(

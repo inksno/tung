@@ -106,6 +106,7 @@ without a layer:
 | `Tung.Core.Interval`           | cartesian interval points, solved faces, and their substitutions                                                       |
 | `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                                              |
 | `Tung.Core.Literal`            | literal types and host value conversion                                                                                |
+| `Tung.Core.Model`              | the equations that a host operation's model must satisfy                                                               |
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                                      |
 | `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                                       |
 | `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals                     |

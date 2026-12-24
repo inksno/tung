@@ -18,63 +18,52 @@ show let imaginary: [@A: *; (_ +i b): A complex; A] ≔ b
 show let unit: [@: A hath_zero; @: A hath_one; A complex] ≔ zero +i one
 
 bizen: [@: A hath_+; (A complex) hath_+] {
-  let +: [a +i b, c +i d:;] ≔ (a + c) +i (b + d)
+  (a +i b) + (c +i d) ^ (a + c) +i (b + d)
 }
 
-bizen: [@: A hath_zero; (A complex) hath_zero] {
-  let zero ≔ zero +i zero
-}
+bizen: [@: A hath_zero; (A complex) hath_zero] { zero ^ zero +i zero }
 
-bizen: [@: A hath_-; (A complex) hath_-] {
-  let -: [a +i b:;] ≔ (a -) +i (b -)
-}
+bizen: [@: A hath_-; (A complex) hath_-] { (a +i b) - ^ (a -) +i (b -) }
 
 bizen: [@: A hath_+; @: A hath_-; @: A hath_·; (A complex) hath_·] {
-  let ·: [a +i b, c +i d:;] ≔ ((b · d) -+ (a · c)) +i ((a · d) + (b · c))
+  (a +i b) · (c +i d) ^ ((b · d) -+ (a · c)) +i ((a · d) + (b · c))
 }
 
 bizen: [@: A hath_one; @: A hath_zero; (A complex) hath_one] {
-  let one ≔ one +i zero
+  one ^ one +i zero
 }
 
 bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_/;
   (A complex) hath_/] {
-    let /: [c +i d:;] ≔ (
-      let e ≔ (c · c $ + (d · d)) /
-      yield (c · e) +i ((d -) · e)
-    )
+    (c +i d) / ^ (let e ≔ (c · c $ + (d · d)) / yield (c · e) +i ((d -) · e))
   }
 
 bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_÷;
   (A complex) hath_÷] {
-    let ÷: [a +i b, c +i d:;] ≔ (
+    (a +i b) ÷ (c +i d) ^ (
       let e ≔ c · c $ + (d · d)
       yield ((a · c) + (b · d) $ ÷ e) +i ((a · d) -+ (b · c) $ ÷ e)
     )
   }
 
 bizen: [@: A hath_+; @: A hath_·; (A complex) hath_‖ A] {
-  let ‖: [a +i b:;] ≔ (a · a) + (b · b)
+  (a +i b) ‖ ^ (a · a) + (b · b)
 }
 
 ## the complex exponential is shared directly by each trigonometric function.
 bizen: (float complex) elementary {
-  let exponent: [a +i b: float complex; float complex] ≔ (
+  (a +i b) exponent ^ (
     let c ≔ a elementary~exponent
     yield (c · (b cosine)) +i (c · (b sine))
-  )
-
-  let logarithm: [a +i b:;]
-    ≔ ((a · a) + (b · b) $ logarithm) +i (a arctan_float b)
-
-  let sine: [a +i b:;] ≔ (
+  ),
+  (a +i b) logarithm ^ ((a · a) + (b · b) $ logarithm) +i (a arctan_float b),
+  (a +i b) sine      ^ (
     let nonnegative ≔ ((b -+ zero) +i a) exponent
     let negative ≔ (b +i (a -+ zero)) exponent
     yield (((negative imaginary) -+ (nonnegative imaginary)) · 0.5) +i
       (((nonnegative real) -+ (negative real)) · 0.5)
-  )
-
-  let cosine: [a +i b:;] ≔ (
+  ),
+  (a +i b) cosine ^ (
     let nonnegative ≔ ((b -+ zero) +i a) exponent
     let negative ≔ (b +i (a -+ zero)) exponent
     yield (((nonnegative real) + (negative real)) · 0.5) +i

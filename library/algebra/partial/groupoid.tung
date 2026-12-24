@@ -3,11 +3,9 @@ bring algebra/partial/semigroupoid.tung
 bring is.tung
 
 show class groupoid: [object: *; *] object category {
-  let invert: [@a, @b: object; a ➝ b; b ➝ a]
-
-  let ▽_invert: [@a, @b: object; f: a ➝ b; (f ▽ (f invert)) = identity]
-
-  let invert_▽: [@a, @b: object; f: a ➝ b; ((f invert) ▽ f) = identity]
+  invert  : [@a, @b: object; a ➝ b; b ➝ a],
+  ▽_invert: [@a, @b: object; f: a ➝ b; (f ▽ (f invert)) = identity],
+  invert_▽: [@a, @b: object; f: a ➝ b; ((f invert) ▽ f) = identity]
 }
 
 ## the inverse is unique.

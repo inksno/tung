@@ -14,15 +14,12 @@ show type multiplicative: [A: *; *] { make: [A; A multiplicative] }
 show let unmake: [@A: *; a make: A multiplicative; A] ≔ a
 
 bizen: [@: A semigroup_+; (A multiplicative) semigroup_·] {
-  let ·: [a make, b make:;] ≔ (a + b) make
-
-  let ·_·: [a make, b make, c make:;] ≔ make leibnitz (a +_+ b c)
+  (a make) · (b make)            ^ (a + b) make,
+  (a make) ·_· (b make) (c make) ^ make leibnitz (a +_+ b c)
 }
 
 bizen: [@: A monoid_+; (A multiplicative) monoid_·] {
-  let one ≔ zero make
-
-  let one_·: [a make:;] ≔ make leibnitz (a zero_+)
-
-  let ·_one: [a make:;] ≔ make leibnitz (a +_zero)
+  one            ^ zero make,
+  (a make) one_· ^ make leibnitz (a zero_+),
+  (a make) ·_one ^ make leibnitz (a +_zero)
 }

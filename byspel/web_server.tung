@@ -3,13 +3,13 @@ bring often.tung
 bring web/request.tung
 bring web/server.tung
 
-let respond: [r: request; response] ≔ match (r request~target) ≍ '/' {
+let respond: [r: request; response] ≔ match r.target ≍ '/' {
   yea ^ 'hello tung\n' ok,
   nay ^ 'not found\n' not_found
 }
 
 let route: [r: request; response effect]
-  ≔ ('request:' · (r request~target) $ write_line) then (r respond $ pure)
+  ≔ ('request:' · r.target $ write_line) then (r respond $ pure)
 
 let main: 𝟙 effect
   ≔ 8080 serve route $ bind {message ^ 'web server:' · message $ write_line}

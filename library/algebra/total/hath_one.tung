@@ -1,9 +1,5 @@
 bring finite/two.tung
 
-show class hath_one: [carrier: *; *] {
-  let one: carrier
-}
+show class hath_one: [carrier: *; *] { one: carrier }
 
-bizen: 𝟚 hath_one {
-  let one ≔ yea
-}
+bizen: 𝟚 hath_one { one ^ yea }

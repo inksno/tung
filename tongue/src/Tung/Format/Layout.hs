@@ -7,7 +7,8 @@
 -- consecutive case rows of one indentation and column count align their
 -- columns and `^` when the result still fitteth. zero-width tags in the laid
 -- out lines mark a row's start, its column ends, and its `^` or `;`; a row
--- whose patterns wrap is not aligned.
+-- whose patterns wrap is not aligned. the members of a type, record, or class
+-- are rows of one column whose `:` is aligned.
 module Tung.Format.Layout
   ( Doc (..),
     Tag (..),
@@ -19,7 +20,7 @@ where
 
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd, intercalate, isPrefixOf)
-import Data.Maybe (fromMaybe, isJust, isNothing)
+import Data.Maybe (fromMaybe, isNothing)
 
 -- the widest line the tidier leaveth when the line can be broken.
 lineLimit :: Int
@@ -39,8 +40,6 @@ data Doc
   | Line
   | SoftLine
   | HardLine
-  | -- a break that leaveth exactly one empty line.
-    BlankLine
   | Nest Int Doc
   | Group Doc
   | Break Doc
@@ -62,7 +61,7 @@ data Mode = Flat | Broken
 -- laid-out text with the zero-width tags that mark case rows.
 data Out = Out Char | Tag Tag
 
-data Tag = RowStart | ColumnEnd | ResultStart | AlternativeEnd
+data Tag = RowStart | ColumnEnd | ResultStart | TypeStart | AlternativeEnd
   deriving (Eq)
 
 blank :: Out -> Bool
@@ -95,8 +94,6 @@ layout doc = dropWhileEnd blank (go 0 (Just 0) 0 [(0, Broken, doc)])
       Nest more inner -> go column pending lineAt ((indent + more, mode, inner) : rest)
       FromLine inner -> go column pending lineAt ((current', mode, inner) : rest)
       Line | mode == Flat -> if isNothing pending then Out ' ' : go (column + 1) Nothing lineAt rest else go column pending lineAt rest
-      BlankLine | mode == Flat -> go column pending lineAt ((indent, mode, Line) : rest)
-      BlankLine -> map Out (if isJust pending then "\n" else "\n\n") ++ go column (Just indent) lineAt rest
       SoftLine | mode == Flat -> go column pending lineAt rest
       Group inner
         | mode == Flat -> go column pending lineAt ((indent, Flat, inner) : rest)
@@ -125,7 +122,6 @@ layout doc = dropWhileEnd blank (go 0 (Just 0) 0 [(0, Broken, doc)])
             Nest more inner -> fits width ((indent + more, mode, inner) : others) rest
             FromLine inner -> fits width ((indent, mode, inner) : others) rest
             Line | mode == Flat -> fits (width - 1) others rest
-            BlankLine | mode == Flat -> fits (width - 1) others rest
             SoftLine | mode == Flat -> fits width others rest
             Group inner -> fits width ((indent, mode, inner) : others) rest
             Break inner -> fits width ((indent, Broken, inner) : others) rest
@@ -156,7 +152,8 @@ wrapComment room comment
 data CaseRow = CaseRow
   { rowIndent :: String,
     rowColumns :: [String],
-    rowResult :: Maybe String
+    -- what followeth `^`, or `:` where the row is a member.
+    rowResult :: Maybe (Char, String)
   }
 
 alignRows :: [[Out]] -> [String]
@@ -175,15 +172,17 @@ alignRows = \case
       line : rest
         | Just row <- caseRow line,
           rowIndent row == rowIndent first,
+          member row == member first,
           length (rowColumns row) == length (rowColumns first) ->
             let (group, remaining) = spanRows first rest in (row : group, remaining)
       remaining -> ([], remaining)
+    member row = fmap fst (rowResult row) == Just ':'
     widths group = foldr1 (zipWith max) [map length (rowColumns row) | row <- group]
     renderRow columnWidths CaseRow {..} =
       let padded = [column ++ "," ++ replicate (width - length column + 1) ' ' | (column, width) <- zip (init rowColumns) columnWidths]
           final = last rowColumns
        in rowIndent ++ concat padded ++ case rowResult of
-            Just result -> final ++ replicate (last columnWidths - length final) ' ' ++ " ^" ++ (if null result then "" else ' ' : result)
+            Just (sign, result) -> final ++ replicate (last columnWidths - length final) ' ' ++ (if sign == ':' then ":" else [' ', sign]) ++ (if null result then "" else ' ' : result)
             Nothing -> final ++ ";"
 
 -- a line that holdeth one whole row from its start.
@@ -196,9 +195,10 @@ caseRow line = do
   pure (CaseRow [character | Out character@' ' <- lead] columns ending)
   where
     text outs = trim [character | Out character <- outs]
-    columnsOf done outs = case break (\case Tag tag -> tag `elem` [ColumnEnd, ResultStart, AlternativeEnd]; _ -> False) outs of
+    columnsOf done outs = case break (\case Tag tag -> tag `elem` [ColumnEnd, ResultStart, TypeStart, AlternativeEnd]; _ -> False) outs of
       (column, Tag ColumnEnd : rest) -> columnsOf (done ++ [dropWhileEnd (== ',') (text column)]) rest
-      (column, Tag ResultStart : rest) -> Just (done ++ [text column], Just (trim (drop 1 (text rest))))
+      (column, Tag ResultStart : rest) -> Just (done ++ [text column], Just ('^', trim (drop 1 (text rest))))
+      (column, Tag TypeStart : rest) -> Just (done ++ [text column], Just (':', trim (drop 1 (text rest))))
       (column, Tag AlternativeEnd : _) -> Just (done ++ [text column], Nothing)
       _ -> Nothing
 

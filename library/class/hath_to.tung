@@ -4,16 +4,12 @@ bring finite/two.tung
 ## `convert`; a call useth `to`, which nameth the target alone: `n to @ℤ`. a
 ## conversion that may fail hath an `option` target, as
 ## `ℤ hath_to (ℕ option)`.
-show class hath_to: [A, B: *; *] {
-  let convert: [A; B]
-}
+show class hath_to: [A, B: *; *] { convert: [A; B] }
 
 ## `a` as a value of the type named after `@`.
 show let to: [@B: *; @: A hath_to B; a: A; B] ≔ a convert
 
-bizen: 𝟚 hath_to string {
-  let convert ≔ {
-    yea ^ 'yea',
-    nay ^ 'nay'
-  }
-}
+bizen: 𝟚 hath_to string { convert ^ {
+  yea ^ 'yea',
+  nay ^ 'nay'
+} }

@@ -55,10 +55,10 @@ integerTerms = binary ++ nested
 languagePrograms :: [(String, String, String)]
 languagePrograms =
   [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ≔ ℤ let identity: [@A: *; x: A; A] ≔ x let choose:[@A:*; @B:*; x:A; _:B; A] ≔ x let hath_+: [x:; y:count; count] ≔ x + y let number:count ≔ (let value ≔ +3 yield value identity) let outcome ≔ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
-    ("checked field access", "type pair: * { pair_of: [left: ℤ; right: ℤ; pair] } let value ≔ +1 pair_of +2 yield value.right", "eval ok: +2"),
+    ("checked field access", "record pair: * { left: ℤ, right: ℤ } let value ≔ comatch pair { left ^ +1, right ^ +2 } yield value.right", "eval ok: +2"),
     ("checked exhaustive match", "type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield match nay { yea ^ +1, nay ^ +2 }", "eval ok: +2"),
     ("checked ℤ match", "yield match +1 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +20"),
-    ("checked class evidence", "class hath_identity:[a:*; *] { let identity:[a; a] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x } yield +7 identity", "eval ok: +7"),
+    ("checked class evidence", "class hath_identity:[a:*; *] { identity:[a; a] } bizen:ℤ hath_identity { x identity ^ x } yield +7 identity", "eval ok: +7"),
     ("checked value retaineth unused required evidence", "type unit: * { only: unit } class capability:[a:*; *] {} bizen:ℤ capability {} let empty:[@a:*; @:a capability; unit] ≔ only yield empty @ℤ", "eval ok: only"),
     ("checked annotated local recursion", "bring often.tung yield (let count:[ℕ; ℕ] ≔ { 0 ^ 0, n next ^ n count } yield 2 count)", "eval ok: 0"),
     ( "checked nested deep recursion with repeated scrutinees",
@@ -81,7 +81,7 @@ languagePrograms =
     ),
     ("checked annotated initializer seeth its preceding binding", "bring often.tung yield (let value:ℤ ≔ +1 let value:ℤ ≔ value + +1 yield value)", "eval ok: +2"),
     ("checked binders sharing a declaration's name", "let +:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign let keep:[keep:ℤ; ℤ] ≔ keep let outer:[ℤ; ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)} let value ≔ (let value ≔ +1 yield value) yield (+1 keep) + (value outer)", "eval ok: +2"),
-    ("checked bizen member calleth sibling", "class linked:[a:*; *] { let first:[a; a] let second:[a; a] } bizen:ℤ linked { let first: [x:;] ≔ x let second: [x:;] ≔ x first } yield +7 second", "eval ok: +7"),
+    ("checked bizen member calleth sibling", "class linked:[a:*; *] { first:[a; a], second:[a; a] } bizen:ℤ linked { x first ^ x, x second ^ x first } yield +7 second", "eval ok: +7"),
     ("checked non-finite floor yieldeth none", "bring often.tung bring type/option.tung let parsed:float option ≔ 'Infinity' to yield match parsed bind ⌊ { n some ^ n, none ^ +0 }", "eval ok: +0")
   ]
 

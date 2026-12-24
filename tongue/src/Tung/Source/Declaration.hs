@@ -98,7 +98,7 @@ checkDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaratio
 checkDeclarations _ program [] = pure program
 checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (checkDeclaration owner program (bindRequirements program [declaration] declaration))
 checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
-  let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], name <- inductiveName : map constructorName inductiveConstructors]
+  let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], (name, _) <- declaredNames InductiveDeclaration {..}]
       plain = [(span, bindRequirements program (map snd declarations) (unshown declaration)) | (span, declaration) <- declarations]
   defined <- insertInductives owner program [] plain
   withFields <- foldM (insertFields owner) defined (map snd plain)
@@ -117,12 +117,12 @@ bindRequirements SourceProgram {globalNames} group = bind
     header = bindHeaderRequirements globalNames
     bind = \case
       ShownDeclaration declaration -> ShownDeclaration (bind declaration)
-      declaration@InductiveDeclaration {inductiveSignature, inductiveConstructors} ->
+      declaration@InductiveDeclaration {inductiveName, inductiveSignature, inductiveConstructors} ->
         let signature = header declared inductiveSignature
             inputs = Set.fromList [name | Product parameters _ <- [signature], Parameter {parameterName = Just name} <- parameters]
          in declaration
               { inductiveSignature = signature,
-                inductiveConstructors = [constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
+                inductiveConstructors = [rebuiltRecord inductiveName signature constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
               }
       declaration@ClassDeclaration {classDeclarationParameters} -> declaration {classDeclarationParameters = bindParameterRequirements globalNames declared classDeclarationParameters}
       declaration@InstanceDeclaration {instanceType} -> declaration {instanceType = header declared instanceType}
@@ -289,10 +289,14 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
   group <- for declarations \(span, declaration) -> case declaration of
     InductiveDeclaration {..} -> pure (span, inductiveName, inductiveSignature, inductiveConstructors)
     _ -> failure "a mutual group requireth only type declarations"
-  let members = concat [name : map constructorName constructors | (_, name, _, constructors) <- group]
+  let members = concatMap (map fst . declaredNames . snd) declarations
       families = [SymbolId owner name | (_, name, _, _) <- group]
   when ("_" `elem` members) (failure "type and constructor declarations require names")
   fromSource (repeated localNames members)
+  -- a record's value is taken apart by its fields alone, so nothing could
+  -- recur over one that held another of its own type.
+  forM_ [(name, ty) | (_, name, _, constructors) <- group, Just fields <- map constructorRecord constructors, ty <- map parameterType fields] \(name, ty) ->
+    unless (Set.disjoint (freeNames (const False) Set.empty ty) (Set.fromList [other | (_, other, _, _) <- group])) (failure ("record '" ++ name ++ "' cannot hold a value of its own type; use a type"))
   signaturesWithReferences <- for group \(span, name, annotation, constructors) -> maybe id atSpan span do
     let family = SymbolId owner name
         uniform = uniformParameters name constructors annotation
@@ -344,7 +348,7 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
   foldM register program {programEnvironment = environment, programReferences = provenance} members
   where
     context = case [inductiveName | (_, InductiveDeclaration {inductiveName}) <- declarations] of
-      [name] -> "in type '" ++ name ++ "': "
+      [name] -> "in " ++ (if any (isJust . constructorRecord) (concat [inductiveConstructors | (_, InductiveDeclaration {inductiveConstructors}) <- declarations]) then "record" else "type") ++ " '" ++ name ++ "': "
       names -> "in mutual types '" ++ intercalate "', '" names ++ "': "
     -- a later constructor's path may name an earlier constructor.
     elaborateConstructor environment scope domains family levels names (index, ConstructorDeclaration {..}) = do
@@ -359,23 +363,16 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
       E.provisional identity (Definition (length holes) [] template (DataConstructor family index))
       pure (insertName constructorName (FixedName identity holes) names, (identity, signature))
 
--- named explicit fields of an unindexed one-constructor type use the same
--- checked projections as class members. all constructor fields, including
--- implicit ones, retain their positions in dependent field types.
+-- a record's fields use the same checked projections as class members.
 insertFields :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
-insertFields owner program InductiveDeclaration {inductiveName, inductiveConstructors = [ConstructorDeclaration {constructorAnnotation}]}
-  | let family = SymbolId owner inductiveName,
-    Just Definition {definitionType, definitionBody = TypeConstructor InductiveInfo {inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals (programEnvironment program)) = do
-      checked <- maybe (failure "missing type constructor") pure (Map.lookup constructor (globals (programEnvironment program)))
+insertFields owner program InductiveDeclaration {inductiveName, inductiveConstructors = [constructor]}
+  | Just fields <- constructorRecord constructor,
+    let family = SymbolId owner inductiveName,
+    Just Definition {definitionType} <- Map.lookup family (globals (programEnvironment program)) = do
+      checked <- maybe (failure "missing record constructor") pure (Map.lookup (SymbolId owner (constructorName constructor)) (globals (programEnvironment program)))
       let plicities = map fst (fst (termTelescope definitionType))
           accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities [] family checked
-          -- nested brackets extend the same telescope; a later field name
-          -- shadoweth an earlier one, just as in its constructor's type.
-          named = Map.fromList [(field, accessor) | (Parameter Explicit (Just field) _, accessor) <- zip (fields constructorAnnotation) accessors, field /= "_"]
-      foldM defineAccessor program [(SymbolId owner (inductiveName ++ "." ++ field), accessor) | (field, accessor) <- Map.toList named]
-  where
-    fields (Product parameters result) = parameters ++ fields result
-    fields _ = []
+      foldM defineAccessor program [(SymbolId owner (inductiveName ++ "." ++ field), accessor) | (Parameter {parameterName = Just field}, accessor) <- zip fields accessors]
 insertFields _ program _ = pure program
 
 -- generated accessors still cross the kernel boundary. their checked types
@@ -564,13 +561,14 @@ projections valuePlicity accessorPlicities parameterPlicities accessorSymbols fa
         (foldl (\function (plicity, position) -> Apply plicity function (Local (bound + parameterCount - position))) (Global symbol levels) (zip accessorPlicities [0 ..]))
         (Local bound)
 
--- named members lower to ordinary lets and the class's checked constructor.
+-- members lower to ordinary lets and the class's checked constructor.
 -- registration addeth the complete, kernel-checked dictionary to instance search.
 insertInstance :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inContext ("in bizen of '" ++ writtenClass instanceType ++ "': ") do
   let identity = fresh (0 :: Int)
-  definitions <- foldM member Map.empty instanceMembers
+  let definitions = Map.fromList [(name, row) | row@(Name name, _, _) <- instanceMembers]
   (result, memberHoles, references) <- elaborateHoles program do
+    foldM_ member Set.empty instanceMembers
     annotation <- settleAnnotation programEnvironment globalNames do
       (annotation, kind) <- inferExpression programEnvironment globalNames emptyScope instanceType
       annotation <$ requireUniverse emptyScope kind
@@ -585,13 +583,10 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
   let registered = registerInstance False (fromMaybe defaultPriority instancePriority, instanceFallback) family identity program {programEnvironment = environment, checkedDefinitions = (identity, result) : checkedDefinitions}
   pure registered {programHoles = reverse memberHoles ++ programHoles, programReferences = Map.insert identity references programReferences}
   where
-    member definitions Declaration {..} = do
-      when declarationFixpoint (failure "a bizen member is a let, not fast")
-      when (Map.member declarationName definitions) (failure ("bizen member repeateth '" ++ declarationName ++ "'"))
-      let known = isJust . (`lookupName` globalNames)
-          annotated annotation = uncurry (flip Ascription) (bindDefinitionRequirements globalNames known declarationBody annotation)
-      pure (Map.insert declarationName (maybe declarationBody annotated declarationAnnotation) definitions)
-    member _ _ = failure "a bizen containeth only let definitions"
+    member seen (written, _, _) = case written of
+      Name name | Set.member name seen -> atName written ("bizen member repeateth '" ++ name ++ "'")
+      Name name -> pure (Set.insert name seen)
+      _ -> atName written "a bizen's member needeth a name"
     writtenNames (Product parameters result) = map parameterName parameters ++ writtenNames result
     writtenNames _ = []
     -- private spellings cannot collide with present or later source names;
@@ -615,11 +610,15 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
       _ -> "?"
 insertInstance _ _ _ = failure "expected bizen declaration"
 
--- constructor domains supply the sugar's omitted member annotations. each
+-- an error at the name of a member's row.
+atName :: Expression -> String -> Elaboration a
+atName written = maybe id E.located (expressionSpan written) . E.failure
+
+-- constructor domains type the members. each
 -- supplied field becometh one ordinary let, in constructor order, so later
 -- fields see earlier values and types. its own right-hand side still seeth the
 -- global accessor. no retry changeth how a source name is resolved.
-lowerDictionary :: SourceProgram -> Scope -> N.Value -> [Maybe String] -> Map.Map String Expression -> Elaboration Term
+lowerDictionary :: SourceProgram -> Scope -> N.Value -> [Maybe String] -> Map.Map String (Expression, [Argument], Expression) -> Elaboration Term
 lowerDictionary SourceProgram {..} = bindHeader
   where
     classes = nameClasses globalNames
@@ -633,8 +632,8 @@ lowerDictionary SourceProgram {..} = bindHeader
         N.VPi Explicit _ _ -> E.failure "a bizen type taketh only implicit parameters"
         target -> do
           (_, term, used, bindings) <- build scope target definitions
-          forM_ (Set.lookupMin (Map.keysSet definitions `Set.difference` used)) \name ->
-            E.failure ("'" ++ name ++ "' is not a member of this class or a parent it witnesseth")
+          forM_ (take 1 (Map.toList (definitions `Map.withoutKeys` used))) \(name, (written', _, _)) ->
+            atName written' ("'" ++ name ++ "' is not a member of this class or a parent it witnesseth")
           pure (foldr (uncurry Let) term bindings)
     build scope target definitions = do
       (family, arguments, info) <- classApplication target >>= maybe (E.failure "a bizen type must end in a class application") pure
@@ -682,7 +681,8 @@ lowerDictionary SourceProgram {..} = bindHeader
           pure (final, body, Set.union used later, bindings ++ [(annotation, argument)] ++ following)
         N.VPi Explicit domain codomain
           | name : rest <- pending -> do
-              source <- maybe (E.failure ("bizen is missing member '" ++ name ++ "'")) pure (Map.lookup name definitions)
+              (_, inputs, value') <- maybe (E.failure ("bizen is missing member '" ++ name ++ "'")) pure (Map.lookup name definitions)
+              source <- rowFunction (depth scope) domain inputs value'
               annotation <- quoteFolded scope domain
               argument <- checkExpression programEnvironment globalNames scope source domain
               value <- evalArgument scope argument

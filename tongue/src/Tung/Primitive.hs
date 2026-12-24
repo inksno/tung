@@ -32,6 +32,8 @@ module Tung.Primitive
     syntaxBuiltInNames,
     hostTypeId,
     onlyConstructorId,
+    yeaConstructorId,
+    nayConstructorId,
     emptyConstructorId,
     consConstructorId,
     noneConstructorId,
@@ -47,7 +49,6 @@ module Tung.Primitive
     HostValue (..),
     hostConstructor,
     pureOperation,
-    modelSource,
     naturalZeroId,
     naturalSuccessorId,
     equivalenceId,
@@ -65,7 +66,7 @@ import Data.List (find)
 import Data.Map.Strict qualified as Map
 import GHC.TypeLits (Natural)
 import Text.Read (readMaybe)
-import Tung.Identity (ModuleId (..), SymbolId (..), importNamespace)
+import Tung.Identity (ModuleId (..), SymbolId (..), importNamespace, recordConstructorName)
 import Tung.Token (unicodeScalar)
 
 -- host types are first order, except that an argument may be a function.
@@ -121,6 +122,18 @@ processResultData = HostData "process/outcome.tung" "process_outcome"
 requestData = HostData "web/request.tung" "request"
 responseData = HostData "web/response.tung" "response"
 
+-- a record's fields, in the order the runtime buildeth and readeth them.
+processResultFields, requestFields, responseFields :: [(String, HostType)]
+processResultFields = [("status", integerType), ("output", textType), ("errors", textType)]
+requestFields = [("method", textType), ("target", textType), ("headers", headersType), ("body", textType)]
+responseFields = [("status", naturalType), ("headers", headersType), ("body", textType)]
+
+headersType :: HostType
+headersType = HostApp (canonicalDataTypeName tableData) [textType, textType]
+
+fieldsConstructor :: HostData -> [(String, HostType)] -> String
+fieldsConstructor HostData {hostDataName} = recordConstructorName hostDataName . map fst
+
 hostData :: [HostData]
 hostData = [oneData, twoData, listData, optionData, productData, sumData, tableData, processResultData, requestData, responseData]
 
@@ -133,14 +146,14 @@ hostDataSchemas =
     schema productData ["a", "b"] [("⸴", [a, b])],
     schema sumData ["a", "b"] [("inject₀", [a]), ("inject₁", [b])],
     schema tableData ["a", "b"] [("from_list", [listType (HostApp productName [a, b])])],
-    schema processResultData [] [("make", [integerType, textType, textType])],
-    schema requestData [] [("make", [textType, textType, headers, textType])],
-    schema responseData [] [("make", [naturalType, headers, textType])]
+    record processResultData processResultFields,
+    record requestData requestFields,
+    record responseData responseFields
   ]
   where
     a = HostVar "a"
     b = HostVar "b"
-    headers = HostApp (canonicalDataTypeName tableData) [textType, textType]
+    record dataType fields = schema dataType [] [(fieldsConstructor dataType fields, map snd fields)]
     schema dataType variables constructors =
       let name = canonicalDataTypeName dataType
           result = if null variables then HostCon name else HostApp name (map HostVar variables)
@@ -217,9 +230,9 @@ leftConstructorId = constructorId sumData "inject₀"
 rightConstructorId = constructorId sumData "inject₁"
 
 processResultConstructorId, requestConstructorId, responseConstructorId, tableConstructorId :: SymbolId
-processResultConstructorId = constructorId processResultData "make"
-requestConstructorId = constructorId requestData "make"
-responseConstructorId = constructorId responseData "make"
+processResultConstructorId = constructorId processResultData (fieldsConstructor processResultData processResultFields)
+requestConstructorId = constructorId requestData (fieldsConstructor requestData requestFields)
+responseConstructorId = constructorId responseData (fieldsConstructor responseData responseFields)
 tableConstructorId = constructorId tableData "from_list"
 
 -- catalogue names of the host data types.
@@ -326,20 +339,6 @@ pureOperation key = Map.lookup key pureOperations
 
 pureOperations :: Map.Map String (HostBinding, [HostValue] -> Maybe HostValue)
 pureOperations = Map.fromList [(hostName binding, entry) | entry@(binding, _) <- pureBindings]
-
--- the library file whose model of a pure operation is trusted. library
--- tests compare each such model with its native operation; a model written
--- elsewhere could disagree with it, and a proof by the model could then
--- contradict a computation.
-modelSource :: String -> Maybe FilePath
-modelSource key = fst <$> find ((key `elem`) . snd) modelSources
-  where
-    modelSources =
-      [ ("number/natural.tung", ["equal_natural", "at_most_natural", "add_natural", "subtract_natural", "multiply_natural", "divide_leftover_natural"]),
-        ("number/integer.tung", ["natural_to_integer", "integer_to_natural", "add_integer", "subtract_integer", "multiply_integer", "equal_integer", "at_most_integer", "negate_integer", "divide_leftover_integer"]),
-        ("type/unicode.tung", ["equal_unicode", "at_most_unicode"]),
-        ("type/string/building.tung", ["equal_string", "at_most_string", "join_string"])
-      ]
 
 -- codecs are private trusted ABI mappings. the binding GADT coupleth each
 -- native function to its input and result codecs; one entry deriveth both

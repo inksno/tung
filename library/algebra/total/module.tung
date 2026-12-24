@@ -16,28 +16,20 @@ bring is.tung
 ## ring's multiplication, and leaveth values alone at `one`. the laws imply
 ## that `+` on `M` is commutative, so no law stateth it.
 show class module: [R, M: *; *] R ring, M group_+ {
-  let ∘: [R; M; M]
-
-  let ∘_+: [r: R; a, b: M; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))]
-
-  let +_∘: [r, s: R; a: M; ((r + s) ∘ a) = ((r ∘ a) + (s ∘ a))]
-
-  let ·_∘: [r, s: R; a: M; ((r · s) ∘ a) = (r ∘ (s ∘ a))]
-
-  let one_∘: [a: M; (one ∘ a) = a]
+  ∘    : [R; M; M],
+  ∘_+  : [r: R; a, b: M; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))],
+  +_∘  : [r, s: R; a: M; ((r + s) ∘ a) = ((r ∘ a) + (s ∘ a))],
+  ·_∘  : [r, s: R; a: M; ((r · s) ∘ a) = (r ∘ (s ∘ a))],
+  one_∘: [a: M; (one ∘ a) = a]
 }
 
 ## every ring is a module over itself, acting by its own multiplication.
 bizen: [@: R ring; R module R] {
-  let ∘ ≔ ·
-
-  let ∘_+: [r, a, b:;] ≔ r ·_+ a b
-
-  let +_∘: [r, s, a:;] ≔ r +_· s a
-
-  let ·_∘: [r, s, a:;] ≔ r ·_· s a
-
-  let one_∘: [a:;] ≔ a one_·
+  ∘         ^ ·,
+  r ∘_+ a b ^ r ·_+ a b,
+  r +_∘ s a ^ r +_· s a,
+  r ·_∘ s a ^ r ·_· s a,
+  a one_∘   ^ a one_·
 }
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth

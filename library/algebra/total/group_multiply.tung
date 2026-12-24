@@ -7,9 +7,8 @@ bring is.tung
 
 ## multiplicative group.
 show class group_·: [carrier: *; *] carrier monoid_·, carrier hath_/ {
-  let ·_/: [a: carrier; (a · (a /)) = one]
-
-  let /_·: [a: carrier; ((a /) · a) = one]
+  ·_/: [a: carrier; (a · (a /)) = one],
+  /_·: [a: carrier; ((a /) · a) = one]
 }
 
 ## a value that leaveth every value alone is `one`.

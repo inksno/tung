@@ -135,6 +135,14 @@ const keywordHelp = new Map([
   ],
   ["effect", "the primitive type of an action the runner performeth."],
   ["type", "declare an inductive type and its constructors."],
+  [
+    "record",
+    "declare a type by its fields, each read as `value.field`; `comatch` buildeth its values.",
+  ],
+  [
+    "comatch",
+    "build a record: `comatch record { field ^ value, a field ^ value, … }`, where the record may be omitted when the expected type nameth it.",
+  ],
 ]);
 // a setting is a non-empty string or absent.
 const stringOption = (value: unknown) =>

@@ -12,9 +12,8 @@ type option: [A: *; *] {
 
 ## a class nameth the members that each bizen supplieth.
 class hath_≍: [A: *; *] {
-  let ≍: [A; A; 𝟚]
-
-  let ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍        : [A; A; 𝟚],
+  ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
 ## an anonymous requirement `@:` is found by instance search. it bindeth
@@ -27,13 +26,12 @@ let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ match a ≍ b {
 ## a bizen proveth each law of its class. `reflect` proveth a law that holdeth
 ## by computation.
 bizen: 𝟚 hath_≍ {
-  let ≍ ≔ {
+  ≍ ^ {
     yea, yea;
     nay, nay ^ yea,
     _,   _   ^ nay
-  }
-
-  let ≍_reflect ≔ {
+  },
+  ≍_reflect ^ {
     yea ^ reflect,
     nay ^ reflect
   }
@@ -41,37 +39,28 @@ bizen: 𝟚 hath_≍ {
 
 ## a bizen may require other bizens.
 bizen: [@: A hath_≍; (A option) hath_≍] {
-  let ≍ ≔ {
+  ≍ ^ {
     none,   none   ^ yea,
     a some, b some ^ a ≍ b,
     _,      _      ^ nay
-  }
-
-  let ≍_reflect ≔ {
+  },
+  ≍_reflect ^ {
     none   ^ reflect,
     a some ^ a ≍_reflect
   }
 }
 
-class functor: [F: [*; *]; *] {
-  let map: [@A, @B: *; A F; [A; B]; B F]
-}
+class functor: [F: [*; *]; *] { map: [@A, @B: *; A F; [A; B]; B F] }
 
 ## a parent, named after the signature, maketh every applicative a functor.
-class applicative: [F: [*; *]; *] F functor {
-  let pure: [@A: *; A; A F]
-}
+class applicative: [F: [*; *]; *] F functor { pure: [@A: *; A; A F] }
 
-bizen: option functor {
-  let map ≔ {
-    none,   _ ^ none,
-    a some, f ^ (a f) some
-  }
-}
+bizen: option functor { map ^ {
+  none,   _ ^ none,
+  a some, f ^ (a f) some
+} }
 
-bizen: option applicative {
-  let pure: [a:;] ≔ a some
-}
+bizen: option applicative { a pure ^ a some }
 
 ## the functor cometh from the applicative requirement.
 let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ≔ (a pure) map f

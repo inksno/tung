@@ -1,25 +1,19 @@
 bring finite/three.tung
 bring finite/two.tung
 
-show class hath_≍: [A: *; *] {
-  let ≍: [A; A; 𝟚]
-}
+show class hath_≍: [A: *; *] { ≍: [A; A; 𝟚] }
 
 show let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ (a ≍ b) if nay yea
 
-bizen: 𝟚 hath_≍ {
-  let ≍ ≔ {
-    yea, yea;
-    nay, nay ^ yea,
-    _,   _   ^ nay
-  }
-}
+bizen: 𝟚 hath_≍ { ≍ ^ {
+  yea, yea;
+  nay, nay ^ yea,
+  _,   _   ^ nay
+} }
 
-bizen: 𝟛 hath_≍ {
-  let ≍ ≔ {
-    fore, fore ^ yea,
-    mid,  mid  ^ yea,
-    aft,  aft  ^ yea,
-    _,    _    ^ nay
-  }
-}
+bizen: 𝟛 hath_≍ { ≍ ^ {
+  fore, fore ^ yea,
+  mid,  mid  ^ yea,
+  aft,  aft  ^ yea,
+  _,    _    ^ nay
+} }

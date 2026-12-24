@@ -11,8 +11,9 @@ bring mockingbird.tung
 # it, is not stated: that family is indexed by parts, one universe above the
 # parts that `join_open` joineth, and universes are predicative.
 ## `a` lieth in some part of the family `f`.
-show type among: [@I, @A: *; f: [I; A; *]; a: A; *] {
-  within: [i: I; held: a (i f); f among a]
+show record among: [@I, @A: *; f: [I; A; *]; a: A; *] {
+  index: I,
+  held : a (index f)
 }
 
 ## the values in both `f` and `g`.
@@ -23,15 +24,11 @@ show let meet: [@A: *; f, g: [A; *]; A; *] ≔ {a ^ (a f) ∧ (a g)}
 ## parts joineth to an open part. a part is a type-valued predicate, not a
 ## `powerset`, since a join of many parts cannot always be computed.
 show class topology: [A: *; *] {
-  let open: [[A; *]; *]
-
-  let whole_open: {_ ^ 𝟙} open
-
-  let empty_open: {_ ^ 𝟘} open
-
-  let meet_open: [f, g: [A; *]; f open; g open; (f meet g) open]
-
-  let join_open: [@I: *; f: [I; A; *]; each_open: [i: I; (i f) open];
+  open      : [[A; *]; *],
+  whole_open: {_ ^ 𝟙} open,
+  empty_open: {_ ^ 𝟘} open,
+  meet_open : [f, g: [A; *]; f open; g open; (f meet g) open],
+  join_open : [@I: *; f: [I; A; *]; each_open: [i: I; (i f) open];
     (f among) open]
 }
 

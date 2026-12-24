@@ -203,9 +203,9 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
       if null targets
         then finishInductives globals headers staged peers
         else do
-          -- a nested container's private family hath no path constructors,
-          -- so a higher inductive type is not nested.
-          when (any (any (isPathResult . snd . termTelescope . snd) . inductiveConstructors) translated) (K.failure "a path constructor's type cannot recur through a container")
+          -- neither a nesting family nor a container it recurreth through
+          -- hath path constructors, so a higher inductive type is not nested.
+          when (any (any (isPathResult . snd . termTelescope . snd) . inductiveConstructors) (translated ++ map nestedDeclaration targets)) (K.failure "a path constructor's type cannot recur through a container")
           buildWithNested False environment (translated ++ map nestedDeclaration targets) >>= restoreNested globals headers targets
     else finishInductives globals headers staged peers
 

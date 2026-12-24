@@ -94,7 +94,7 @@ test("requirements resolve imported types and declared parameters", async (conte
   } = await fixture(context, {
     "dep.tung": "show type box: * { boxed: box }",
     "main.tung":
-      "bring dep.tung class child:[a:*; *] box hath_≍, a hath_≍ {let f:[a; a]}",
+      "bring dep.tung class child:[a:*; *] box hath_≍, a hath_≍ {f:[a; a]}",
   });
   const model = getModel();
   const box = model.tokens.find((token) => token.text === "box");
@@ -112,7 +112,7 @@ test("a requirement's argument that a visible name hath is that name", async (co
     model: getModel,
   } = await fixture(context, {
     "dep.tung":
-      "show let →:[A:*; B:*; *] ≔ [A; B]\nshow class category:[@object:*; ➝:[object; object; *]; *] { let identity:[@A:object; A ➝ A] }",
+      "show let →:[A:*; B:*; *] ≔ [A; B]\nshow class category:[@object:*; ➝:[object; object; *]; *] { identity:[@A:object; A ➝ A] }",
     "main.tung":
       "bring dep.tung\nlet kept:[@: → category; @: ➝ category @object; @A: object; A ➝ A] ≔ identity",
   });
@@ -307,10 +307,10 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
     pathToFileURL(path.join(project, "extra.tung")).href,
   );
 });
-test("a field resolveth to its constructor's slot", async (context) => {
+test("a field resolveth to its record's member", async (context) => {
   const { root, workspace, model } = await fixture(context, {
     "dep.tung":
-      "show type pair: * { pair_of: [left: ℕ; right: ℕ; pair] }\nlet sum: [p: pair; ℕ] ≔ p.right",
+      "show record pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ≔ p.right",
     "main.tung": "bring dep.tung\nlet first: [p: pair; ℕ] ≔ p.left",
   });
   const read = model().tokens.find(({ text }) => text === "left");

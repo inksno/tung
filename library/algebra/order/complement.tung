@@ -8,25 +8,21 @@ bring is.tung
 
 ## a bounded lattice with a chosen complement for every value.
 show class complement: [A: *; *] A lattice_bounded {
-  let ∁: [A; A]
-
-  let ⋏_∁: [a: A; (a ⋏ (a ∁)) = ⟂]
-
-  let ⋎_∁: [a: A; (a ⋎ (a ∁)) = ⊤]
+  ∁  : [A; A],
+  ⋏_∁: [a: A; (a ⋏ (a ∁)) = ⟂],
+  ⋎_∁: [a: A; (a ⋎ (a ∁)) = ⊤]
 }
 
 bizen: 𝟚 complement {
-  let ∁ ≔ {
+  ∁ ^ {
     yea ^ nay,
     nay ^ yea
-  }
-
-  let ⋏_∁ ≔ {
+  },
+  ⋏_∁ ^ {
     yea;
     nay ^ reflect
-  }
-
-  let ⋎_∁ ≔ {
+  },
+  ⋎_∁ ^ {
     yea;
     nay ^ reflect
   }

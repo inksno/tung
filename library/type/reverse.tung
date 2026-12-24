@@ -11,25 +11,20 @@ bring is.tung
 show type reverse: [A: *; *] { make: [A; A reverse] }
 
 bizen: [@: A semigroup_·; (A reverse) semigroup_·] {
-  let ·: [a make, b make:;] ≔ (b · a) make
-
-  let ·_·: [a make, b make, c make:;] ≔ make leibnitz ((c ·_· b a) symmetry)
+  (a make) · (b make)            ^ (b · a) make,
+  (a make) ·_· (b make) (c make) ^ make leibnitz ((c ·_· b a) symmetry)
 }
 
 bizen: [@: A monoid_·; (A reverse) monoid_·] {
-  let one ≔ one make
-
-  let one_·: [a make:;] ≔ make leibnitz (a ·_one)
-
-  let ·_one: [a make:;] ≔ make leibnitz (a monoid_multiply~one_·)
+  one            ^ one make,
+  (a make) one_· ^ make leibnitz (a ·_one),
+  (a make) ·_one ^ make leibnitz (a monoid_multiply~one_·)
 }
 
 let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ≔ a ·_/
 
 bizen: [@: A group_·; (A reverse) group_·] {
-  let /: [a make:;] ≔ (a /) make
-
-  let ·_/: [a make:;] ≔ make leibnitz (a /_·)
-
-  let /_·: [a make:;] ≔ make leibnitz (a lemma_·_/)
+  (a make) /   ^ (a /) make,
+  (a make) ·_/ ^ make leibnitz (a /_·),
+  (a make) /_· ^ make leibnitz (a lemma_·_/)
 }

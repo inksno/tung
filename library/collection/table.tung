@@ -38,21 +38,19 @@ show let keys: [@A, @B: *; l from_list: A table B; A list] ≔ l map project₀
 show let values: [@A, @B: *; l from_list: A table B; B list] ≔ l map project₁
 
 bizen: [@: A hath_≍; @B: *; (A table B) hath_∋ A] {
-  let ∋: [t, key:;] ≔ (t lookup key) is_some
+  t ∋ key ^ (t lookup key) is_some
 }
 
 bizen: [@A: *; (A table) functor] {
-  let map: [l from_list:; f:;] ≔ l map (_ map f) $ from_list
-
-  let identity_map: [@B:; entries from_list:;]
-    ≔ from_list leibnitz
+  (l from_list) map f                 ^ l map (_ map f) $ from_list,
+  (entries from_list) identity_map @B ^
+    from_list leibnitz
       ({l: (A ∧ B) list ^ (l functor~map (_ functor~map identity)) = l} unbuild
         list reflect {
           first, _, proof ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz proof }
-        } entries)
-
-  let map_map: [@B, @C, @D:; entries from_list:; f, g:;]
-    ≔ from_list leibnitz
+        } entries),
+  (entries from_list) map_map @B f g ^
+    from_list leibnitz
       ({
         l: (A ∧ B) list ^ <{functor~map, l, _ functor~map f, _ functor~map g} =
           (l functor~map (_ functor~map (f ▷ g)))
@@ -64,12 +62,11 @@ bizen: [@A: *; (A table) functor] {
 }
 
 bizen: [@A: *; (A table) hath_sift] {
-  let sift: [l from_list:; predicate:;]
-    ≔ l sift (project₁ ▷ predicate) $ from_list
+  (l from_list) sift predicate ^ l sift (project₁ ▷ predicate) $ from_list
 }
 
 bizen: [@A, @B: *; (A table B) hath_cardinality] {
-  let cardinality: [t:;] ≔ (t entries) cardinality
+  t cardinality ^ (t entries) cardinality
 }
 
 show let join: [@: A hath_≍; @B: *; first, other: A table B; A table B]

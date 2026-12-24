@@ -6,18 +6,16 @@ bring is.tung
 
 ## additive monoid.
 show class monoid_+: [carrier: *; *] carrier semigroup_+, carrier hath_zero {
-  let zero_+: [a: carrier; (zero + a) = a]
-
-  let +_zero: [a: carrier; (a + zero) = a]
+  zero_+: [a: carrier; (zero + a) = a],
+  +_zero: [a: carrier; (a + zero) = a]
 }
 
 bizen: 𝟚 monoid_+ {
-  let zero_+ ≔ {
+  zero_+ ^ {
     nay;
     yea ^ reflect
-  }
-
-  let +_zero ≔ {
+  },
+  +_zero ^ {
     nay;
     yea ^ reflect
   }

@@ -1,14 +1,9 @@
 bring collection/table.tung
 
 ## an incoming http request with its method, target, headers, and utf-8 body.
-show type request: * {
-  make: [string; string; string table string; string; request]
+show record request: * {
+  method : string,
+  target : string,
+  headers: string table string,
+  body   : string
 }
-
-show let method: [method make _ _ _: request; string] ≔ method
-
-show let target: [_ make target _ _: request; string] ≔ target
-
-show let headers: [_ make _ headers _: request; string table string] ≔ headers
-
-show let body: [_ make _ _ body: request; string] ≔ body

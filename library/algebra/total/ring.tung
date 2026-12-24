@@ -13,36 +13,23 @@ bring is.tung
 ## the bizen below maketh every ring a `group_+` through that same addition,
 ## so laws about a ring and its additive group share one dictionary.
 show class ring: [carrier: *; *] carrier semiring, carrier hath_- {
-  let +_-: [a: carrier; (a + (a -)) = zero]
-
-  let -_+: [a: carrier; ((a -) + a) = zero]
+  +_-: [a: carrier; (a + (a -)) = zero]
 }
 
 bizen: [@: carrier ring; carrier group_+] {
-  let +_-: [a:;] ≔ a +_-
-
-  let -_+: [a:;] ≔ a -_+
+  a +_- ^ a +_-,
+  a -_+ ^ ((a -) +_commute a) transit (a +_-)
 }
 
 bizen: [@: B ring; @carrier: *; [carrier; B] ring] {
-  let -: [f, a:;] ≔ (a f) -
-
-  let +_-: [f:;] ≔ {a ^ (a f) +_-} extend
-
-  let -_+: [f:;] ≔ {a ^ (a f) -_+} extend
+  f - a ^ (a f) -,
+  f +_- ^ {a ^ (a f) +_-} extend
 }
 
-bizen: 𝟚 ring {
-  let +_- ≔ {
-    nay;
-    yea ^ reflect
-  }
-
-  let -_+ ≔ {
-    nay;
-    yea ^ reflect
-  }
-}
+bizen: 𝟚 ring { +_- ^ {
+  nay;
+  yea ^ reflect
+} }
 
 ## a negated left factor negateth the product.
 show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]

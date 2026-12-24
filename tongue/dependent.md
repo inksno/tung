@@ -321,10 +321,13 @@ giveth the source syntax.
   nameth no earlier field taketh its line from the parameters alone. in an
   indexed family the moved constructor's own indices `J k`, at the fields
   moved to each point `k`, need not be the line's indices `I k`, so it is
-  then carried formally from zero to one along the line at the parameters
-  at `s` whose indices at `j` are the composition from `r` to `s`, along
-  the index telescope at the parameters at each point, of `I r`, whose
-  sides are `J k` where `j` is zero and `I k` where `j` is one. the
+  then carried formally from `s` to `r` along the line at the parameters at
+  `s` whose indices at `y` are the composition from `y` to `s`, along the
+  index telescope at the parameters at each point, of `J y`, whose side is
+  `I s` where `y` is `r`. that carriage must go between the coercion's own
+  points: one from zero to one would remain where `r` and `s` meet, though
+  the coercion is its value there, and computing before a face maketh them
+  meet would then differ from computing after. the
   telescope composeth as an η-family's fields, an index whose type nameth an
   earlier one along its type at the earlier ones composed. such a line
   taketh a formal composition to the composition at `s` of the base
@@ -604,8 +607,9 @@ excluded, and no extra normalisation or name search decideth dependencies.
 [proof checking](language.md#proof-checking) stateth selection and policy.
 
 the report is relative to the checked kernel and host catalogue, not a proof
-of their correctness. a modelled host operation stayeth a trust dependency,
-since its native implementation's agreement with the model is trusted; the
+of their correctness. a modelled host operation stayeth a trust dependency:
+its model is checked against the operation's equations, but that the native
+implementation satisfieth them is trusted; the
 [lean axiom boundary](https://lean-lang.org/doc/reference/latest/Axioms/#consistency)
 draweth the same line. consistency of terms without `sorry` requireth correct
 kernel rules, universe entailment, inductive generation, conversion, and host
@@ -714,8 +718,8 @@ normalisation.
   standeth for it, later arguments are checked, and then it is checked against
   the fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its
   input type from `p`. one whose input the later arguments leave unknown
-  waiteth until the result meeteth the expected type, so the forth morphism of
-  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)} isomorphism~make …`, of type `a ➝ b` on a
+  waiteth until the result meeteth the expected type, so
+  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a ➝ b` of a
   category whose dictionary is still a hole, learneth from the goal's objects
   that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
   `hom_⇒_represent` applieth such a morphism. a lambda whose input's type
@@ -1025,8 +1029,9 @@ the set quotient.
   that taketh inputs and returneth a path of the family is rejected as "a
   path field cannot take inputs".
 - an indexed family may have path constructors, as may a mutual group. a
-  family reached through a container, which nested recursion specialiseth
-  into a private target, may not: "a path constructor's type cannot recur
+  family that recurreth through a container may not, nor may the container,
+  which nested recursion specialiseth into a private target, so `tree` hath
+  no field of type `tree truncate`: "a path constructor's type cannot recur
   through a container" is reported after specialisation.
 - constructors are checked in written order, each with the earlier ones
   known, so the ends `l` and `r` may name earlier constructors; a later one
@@ -1333,24 +1338,44 @@ projections; no separate kernel record rule is needed.
   [`index_memo.tung`](../byspel/index_memo.tung) showeth indexed descendants
   and re-entry.
 
-## fields
+## records
 
-[fields](language.md#fields) owneth the syntax; [`fields.tung`](../byspel/fields.tung)
+[records](language.md#records) owneth the syntax; [`fields.tung`](../byspel/fields.tung)
 useth plain, parameterised, chained, and dependent fields.
 
-- after an unindexed one-constructor type is checked, each named explicit field
-  becometh a hidden global `type.field`, the same checked core projection as a
-  class member, with implicit header parameters. earlier fields in its type
-  become projections of the same value; constructor-local implicit fields keep
-  their positions. `.` cannot occur in a source name, so only `value.field`
-  reacheth it.
+- a record is an unindexed inductive declaration of one constructor, whose
+  name `record.comatch.field₀.field₁…` no source can write, since `.` cannot
+  occur in a name. the name carrieth the field names, so an importer, the
+  runner's printer, and the audit need no other record of them, and
+  `declaredNames` keepeth it from every scope.
+- after the record is checked, each field becometh a hidden global
+  `record.field`, the same checked core projection as a class member, with
+  implicit header parameters. earlier fields in its type become projections of
+  the same value. only `value.field` reacheth it.
+- a record in a declaration group is an error, since its fields could then
+  recur and it would lose η.
+- `comatch` forceth the target type to its record, applieth the hidden
+  constructor to that type's parameters, and checketh the rows as its explicit
+  arguments in declared order, so a field's type is instantiated by the earlier
+  values as in any application.
+- a row's inputs are patterns whose head is the field. each becometh a lambda or
+  a one-row case function, and where a row hath both `@` and other inputs, the
+  field's type, at neutral earlier fields, giveth their order.
+- a comatch without a type, and an argument that yieldeth one through a
+  lambda, a case function, a `match`, a block, or an application, waiteth while
+  its input's type nameth a hole: later arguments and then the goal are met
+  first, and the bare comatch cometh last. so in
+  `l functor~map {a ^ comatch { value ^ a }}` the goal nameth the record. if
+  the type is still a hole then, stuck equations as `?B ?F = w list` are split by
+  first-order approximation, as at the end of a declaration; this is reached
+  only where the comatch would otherwise fail.
 - `value.field` inferreth the value, readeth the type from its type's head, and
   applieth that accessor, solving parameters by unification; other values have
   no fields.
 - types, goals, and audits display named projections recovered from the
   receiver's checked type, changing neither conversion nor checking.
-- source and the kernel have no separate record syntax: classes and
-  course-of-values tuples both lower to unindexed one-constructor inductive
+- the kernel hath no separate records: records, classes, and
+  course-of-values tuples all lower to unindexed one-constructor inductive
   families projected by `Field`.
 
 ## modules
@@ -1419,11 +1444,12 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   storeth it.
 - a bizen's type is implicit slots ending in a class application, or the
   application alone; explicit slots are rejected.
-- `bizen:type { let member ≔ body … }` lowereth members to local bindings and
-  a dictionary constructor application. each member and law is supplied once;
+- `bizen:type { a member ^ value, … }` lowereth members to local bindings and
+  a dictionary constructor application. a row's inputs become a function as a
+  [record's](#records) do, ordered by the member's type. each member and law is supplied once;
   missing, repeated, and unknown members are rejected.
-- class order fixeth checking and scope. expected field types supply omitted
-  annotations, and written ones are ascriptions that must agree. later fields
+- class order fixeth checking and scope. each member is checked against its
+  field's type, and an ascription in its value must agree. later fields
   see earlier values, type fields included.
 - a member's own right-hand side nameth its global accessor; earlier members
   are lexical bindings, with no global-then-sibling retry. a call for another
@@ -1555,10 +1581,10 @@ every name.
   bindings, and missing annotations are rejected.
 - primitive types match by name. a host data type, such as `𝟙`, `𝟚`,
   `option`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
-  `response`, matcheth only the `type` of that name in its library file, as
+  `response`, matcheth only the `type` or `record` of that name in its library file, as
   `type/option.tung`; a lookalike elsewhere differeth.
 - the catalogue fixeth each data family's parameters, constructor identities,
-  and field types, including families used by fields. a canonical path alone
+  a record's field names in order, and field types, including families used by fields. a canonical path alone
   justifieth nothing; empty, renamed, indexed, or retyped replacements are
   rejected.
 - `effect` and `task` are opaque primitive families of kind `[*; *]` at each
@@ -1583,17 +1609,24 @@ every name.
   universe parameters stay rigid, so the model shareth them even with several
   universe-polymorphic families, as `(ℕ ∧ ℕ) option`. the model must be
   transparent with the binding's universe parameters and normalised type, and
-  only pure operations may have one. `modelSource` in `Tung.Primitive` nameth
-  the one library file that may give each operation's model, matched by its
-  bring path or, for a file checked by itself, a full path ending in it.
-  library tests compare those models with their native operations on
-  generated literals, and the kernel trusteth that agreement as it trusteth
-  the native operation. a model written anywhere else is rejected: proved by
-  induction and carried to a literal by `rewrite`, a wrong model would
-  contradict the native computation. module identity is the bring path, so a
-  project file at that path, which shadoweth the library's, replaceth the
-  trusted model too, as it would a host data type; the proof audit still
-  listeth the operation as a host dependency.
+  only pure operations may have one.
+- a model that differed from the native operation on one literal would prove
+  `𝟘`: a law proved on variables by the model and carried to that literal
+  contradicteth the computation. so no model is trusted, whatever file it
+  standeth in: `Tung.Core.Model` holdeth defining equations for each key that
+  may have one, as `m + 0 = m` and `m + (n next) = (m + n) next`, and the
+  kernel checketh by conversion, on variables, that the model satisfieth
+  them. they cover every literal, and conversion is closed under
+  substitution, so by induction the model agreeth with the native operation
+  wherever that computeth. an equation whose model is stuck on a term, as on
+  a comparison of variables, is checked at each value of that term, put for
+  it in the model's normal form. a string's model is checked as a function of
+  its lists of scalars. a refactored model must keep the equations by
+  computation, not only by proof. a key without equations may have no model,
+  and one whose equations name another key needeth that one bound first. a
+  `sorry` that an equation meeteth faileth it. the
+  equations and the native functions are trusted to agree, which the
+  library tests exercise on generated literals.
 - effect constants never reduce in checking: `a effect_pure effect_bind f` doth not
   convert with `a f`.
 - a `fast` declaration is a kernel `Fixpoint`, which conversion never

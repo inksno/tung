@@ -14,38 +14,20 @@ bring type/option.tung
 
 ## ieee floats keep their useful operations without claiming exact semiring
 ## laws.
-bizen: float hath_+ {
-  let + ≔ add_float
-}
+bizen: float hath_+ { + ^ add_float }
 
-bizen: float hath_- {
-  let -: [a:;] ≔ 0.0 subtract_float a
-}
+bizen: float hath_- { a - ^ 0.0 subtract_float a }
 
-bizen: float hath_zero {
-  let zero ≔ 0.0
-}
+bizen: float hath_zero { zero ^ 0.0 }
 
-bizen: float hath_· {
-  let · ≔ multiply_float
-}
+bizen: float hath_· { · ^ multiply_float }
 
-bizen: float hath_one {
-  let one ≔ 1.0
-}
+bizen: float hath_one { one ^ 1.0 }
 
-bizen: float hath_≍ {
-  let ≍ ≔ equal_float
-}
+bizen: float hath_≍ { ≍ ^ equal_float }
 
-bizen: float hath_≤ {
-  let ≤ ≔ at_most_float
-}
+bizen: float hath_≤ { ≤ ^ at_most_float }
 
-bizen: float hath_to string {
-  let convert ≔ float_to_string
-}
+bizen: float hath_to string { convert ^ float_to_string }
 
-bizen: string hath_to (float option) {
-  let convert ≔ string_to_float
-}
+bizen: string hath_to (float option) { convert ^ string_to_float }

@@ -5,11 +5,9 @@ bring finite/one.tung
 bring is.tung
 
 show class functor: [F: [*; *]; *] {
-  let map: [@A, @B: *; A F; [A; B]; B F]
-
-  let identity_map: [@A: *; af: A F; (af map category~identity) = af]
-
-  let map_map: [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
+  map         : [@A, @B: *; A F; [A; B]; B F],
+  identity_map: [@A: *; af: A F; (af map category~identity) = af],
+  map_map     : [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
     <{map, af, f, g} = (af map (f combinator~▷ g))]
 }
 
@@ -17,18 +15,18 @@ show class functor: [F: [*; *]; *] {
 ## type is no application, so search cannot find `F` from one: write
 ## `map @(R →)`.
 bizen: [@R: *; (R →) functor] {
-  let map: [a, f, r:;] ≔ (r a) f
-
-  let identity_map: [_:;] ≔ reflect
-
-  let map_map: [_, _, _:;] ≔ reflect
+  a map f r      ^ (r a) f,
+  _ identity_map ^ reflect,
+  _ map_map _ _  ^ reflect
 }
 
 ## a functor on types is a functor of the category of functions, so the
 ## category laws reach every functor.
-show let to_⇒: [F: [*; *]; @: F functor; * ⇒ *]
-  ≔ F category_functor~make {f, af ^ af map f} {
-    @A ^ {af: A F ^ af identity_map} extend
-  } {@A, @B, @C, f, g ^ {af: A F ^ (af map_map f g) symmetry} extend}
+show let to_⇒: [F: [*; *]; @: F functor; * ⇒ *] ≔ comatch {
+  object             ^ F,
+  f map af           ^ af map f,
+  identity_map @A    ^ {af: A F ^ af identity_map} extend,
+  f ▽_map @A @B @C g ^ {af: A F ^ (af map_map f g) symmetry} extend
+}
 
 show let void: [@: F functor; @A: *; af: A F; 𝟙 F] ≔ af map (only constant)

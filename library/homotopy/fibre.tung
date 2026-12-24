@@ -1,9 +1,12 @@
 bring homotopy/truncate.tung
 bring is.tung
 
-## `b` is reached by `f` from `a`: `a f = b`.
-show type fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;
-  *] { reach: [a: domain; reached: (a f) = b; f fibre b] }
+## `b` is reached by `f` from `preimage`: `preimage f = b`.
+show record fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;
+  *] {
+    preimage: domain,
+    reach   : (preimage f) = b
+  }
 
 ## `b` is reached by `f`: some `a` hath `a f = b`. the fibre is truncated, so
 ## the image is a proposition, and a part of the codomain is a predicate.

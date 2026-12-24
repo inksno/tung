@@ -112,8 +112,6 @@ tests library example =
       parseSource "fast write:[string; 𝟙 effect] ≔ 'write' foreign ",
     rejectContaining "fast declarations cannot enter a let block" "must be top-level" $
       parseSource "let value ≔ (fast again:𝟙 effect ≔ again yield *) ",
-    rejectContaining "a bizen member is not fast" "a bizen member is a let, not fast" $
-      compile (prelude ++ "class looping:[A:*; *] { let go:A } bizen:𝟙 effect looping { fast go:𝟙 effect ≔ go } "),
     expectEq "binding a pure effect doth not reduce during checking" (Right False) $ do
       program <- compile prelude
       left <- normaliseSourceExpression program "(only effect_pure) effect_bind {x ^ x effect_pure}"
@@ -141,16 +139,21 @@ tests library example =
     -- calls of its own name as structural recursion, for a pure operation.
     rejectContaining "a model is checked against the binding's type" "cannot unify" $
       compile "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, b ^ +1} ",
-    -- the model shareth the binding's checked type, so its universe
-    -- parameters agree with the family the annotation nameth.
-    accepts "a model's annotation may name a universe-polymorphic family" $
-      compileWith library "number/natural.tung" (prelude ++ "bring logic/and.tung let divide:[ℕ; ℕ; ℕ ∧ ℕ] ≔ 'divide_leftover_natural' foreign {a, _ ^ 0 ⸴ a} "),
-    -- only the library file whose model is tested may give one, so a wrong
-    -- model elsewhere cannot make a proof contradict a computation.
-    rejectContaining "a model belongeth to its catalogued library file" "belongeth to number/natural.tung" $
-      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
-    accepts "a catalogued file checked by its full path may give its model" $
-      compileWith library "/checked/library/number/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
+    -- a model that differed from the native operation on one literal would
+    -- prove `𝟘`, so each is checked against the operation's equations, in
+    -- whatever file it standeth. the library's own models check with it.
+    accepts "any file may give a model that computeth as the host doth" $
+      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, 0 ^ a, a, b next ^ (a plus b) next} "),
+    rejectContaining "a model of the library's file must compute as the host doth" "equation 1" $
+      compileWith library "number/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, _ ^ a} "),
+    rejectContaining "a model that differeth on one literal is rejected" "equation 1" $
+      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {a, 0 ^ a, 7, 1 ^ 9, a, b next ^ (a plus b) next} "),
+    rejectContaining "a sign's model is checked at zero" "equation 0" $
+      compile "let minus:[ℤ; ℤ] ≔ 'negate_integer' foreign {n nonnegative ^ n next_negative, n next_negative ^ (n next) nonnegative} ",
+    rejectContaining "a model whose equations name another operation needeth it bound" "needeth host key 'add_natural' bound first" $
+      compile "let times:[ℕ; ℕ; ℕ] ≔ 'multiply_natural' foreign {_, _ ^ 0} ",
+    rejectContaining "an operation without equations hath no model" "may have no model" $
+      compile "let shown:[ℕ; string] ≔ 'natural_to_string' foreign {_ ^ ''} ",
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
       compile "let wrap:[@A:*; a: A; A effect] ≔ 'effect_pure' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
@@ -212,14 +215,14 @@ hostSchemaTests =
       [ ( "web/request.tung",
           """
           bring collection/table.tung
-          show type request:* { make:[string; string; string table string; string; request] }
+          show record request:* { method:string, target:string, headers:string table string, body:string }
 
           """
         ),
         ( "web/response.tung",
           """
           bring collection/table.tung
-          show type response:* { make:[ℕ; string table string; string; response] }
+          show record response:* { status:ℕ, headers:string table string, body:string }
 
           """
         ),
@@ -233,6 +236,19 @@ hostSchemaTests =
         ),
         ("logic/and.tung", "show type ∧:[A:*; B:*; *] { ⸴:[A; B; A ∧ B] } "),
         ("collection/list.tung", wrongList)
+      ],
+    malformed
+      "a host record's fields keep their catalogued order"
+      """
+      bring collection/list.tung
+      bring logic/or.tung
+      bring process/outcome.tung
+      let run:[string; string list; (string ∨ process_outcome) effect] ≔ 'run_process' foreign
+
+      """
+      [ ("process/outcome.tung", "show record process_outcome:* { status:ℤ, errors:string, output:string } "),
+        ("collection/list.tung", "show type list:[A:*; *] { empty:A list, ‥:[A; A list; A list] } "),
+        ("logic/or.tung", "show type ∨:[A:*; B:*; *] { inject₀:[A; A ∨ B], inject₁:[B; A ∨ B] } ")
       ],
     normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "finite/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
   ]

@@ -2,90 +2,18 @@ bring algebra/partial/category.tung
 bring algebra/partial/category/cone.tung
 bring algebra/partial/category/functor.tung
 bring algebra/partial/category/limit.tung
+bring algebra/partial/category/limit/shape.tung
 bring algebra/partial/semigroupoid.tung
 bring finite/one.tung
 bring finite/two.tung
-bring finite/zero.tung
 bring is.tung
 
-## the shape of an equaliser: two objects, `o₀` and `o₁`, with two morphisms
-## from `o₀` to `o₁`, `yea` and `nay`, beside the identities.
-show type shape: * {
-  o₀: shape,
-  o₁: shape
-}
-
-## the shape's morphisms, computed from its objects: `𝟙` from an object to
-## itself, its identity, `𝟚` from `o₀` to `o₁`, and `𝟘` back.
-bizen: shape semigroupoid {
-  let ➝: [a, b:;] ≔ match a, b {
-    o₀, o₀ ^ 𝟙,
-    o₁, o₁ ^ 𝟙,
-    o₀, o₁ ^ 𝟚,
-    o₁, o₀ ^ 𝟘
-  }
-
-  let ▽: [@a, @b, @c:; f, g:;] ≔ match a, b, c {
-    o₀, o₀, _  ^ g,
-    o₁, o₁, _  ^ g,
-    o₀, o₁, o₁ ^ f,
-    o₀, o₁, o₀ ^ match g {},
-    o₁, o₀, _  ^ match f {}
-  }
-
-  let ▽_▽: [@a, @b, @c, @d:; f, g, h:;] ≔ match a, b, c, d {
-    o₀, o₀, o₀, _  ^ reflect,
-    o₁, o₁, o₁, _  ^ reflect,
-    o₀, o₀, o₁, o₁ ^ reflect,
-    o₀, o₁, o₁, o₁ ^ reflect,
-    o₁, o₀, _,  _  ^ match f {},
-    _,  o₁, o₀, _  ^ match g {},
-    _,  _,  o₁, o₀ ^ match h {}
-  }
-}
-
-bizen: shape category {
-  let identity: [@a:;] ≔ match a {
-    o₀ ^ only,
-    o₁ ^ only
-  }
-
-  let identity_▽: [@a, @b:; f:;] ≔ match a {
-    o₀ ^ reflect,
-    o₁ ^ reflect
-  }
-
-  let ▽_identity: [@a, @b:; f:;] ≔ match a, b {
-    o₀, o₀ ^ match f { only ^ reflect },
-    o₁, o₁ ^ match f { only ^ reflect },
-    o₀, o₁ ^ reflect,
-    o₁, o₀ ^ match f {}
-  }
-}
-
-## the diagram of two parallel morphisms `f` and `g`: `yea` goeth to `f` and
-## `nay` to `g`.
+## the diagram of two parallel morphisms `f` and `g`: one source and one target,
+## with an edge `yea` that goeth to `f` and an edge `nay` that goeth to `g`.
 show let diagram
-  : [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁; shape ⇒ object]
-  ≔ {s: shape ^ match s {
-    o₀ ^ a₀,
-    o₁ ^ a₁
-  }} functor~make {@s₀, @s₁, h ^ match s₀, s₁ {
-    o₀, o₀ ^ category~identity,
-    o₁, o₁ ^ category~identity,
-    o₀, o₁ ^ h if f g,
-    o₁, o₀ ^ match h {}
-  }} {@s ^ match s {
-    o₀ ^ reflect,
-    o₁ ^ reflect
-  }} {@s₀, @s₁, @s₂, h₀, h₁ ^ match s₀, s₁, s₂ {
-    o₀, o₀, o₀ ^ (category~identity identity_▽) symmetry,
-    o₁, o₁, o₁ ^ (category~identity identity_▽) symmetry,
-    o₀, o₀, o₁ ^ ((h₁ if f g) identity_▽) symmetry,
-    o₀, o₁, o₁ ^ ((h₀ if f g) ▽_identity) symmetry,
-    o₁, o₀, _  ^ match h₀ {},
-    _,  o₁, o₀ ^ match h₁ {}
-  }}
+  : [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁;
+    ({_: 𝟙, _: 𝟙 ^ 𝟚} shape) ⇒ object]
+  ≔ {_ ^ a₀} shape~diagram {_ ^ a₁} {@_, @_, e ^ e if f g}
 
 ## an equaliser of the parallel morphisms `f` and `g`: a limit of their
 ## diagram, whose projection to `a₀` they agree after, through which every
@@ -97,17 +25,9 @@ show let equaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a�
 show let fork
   : [@: object category; @a₀, @a₁, @b: object; @f, @g: a₀ ➝ a₁; h: b ➝ a₀;
     agree: (h ▽ f) = (h ▽ g); (f diagram g) cone]
-  ≔ b cone~make {@s: shape ^ match s {
-    o₀ ^ h,
-    o₁ ^ h ▽ f
-  }} {@s₀, @s₁, k ^ match s₀, s₁ {
-    o₀, o₀ ^ h ▽_identity,
-    o₁, o₁ ^ (h ▽ f) ▽_identity,
-    o₀, o₁ ^ match k {
-      yea ^ reflect,
-      nay ^ agree symmetry
-    },
-    o₁, o₀ ^ match k {}
+  ≔ {_ ^ h} make_cone {_ ^ h ▽ f} {@_, @_, e ^ match e {
+    yea ^ reflect,
+    nay ^ agree symmetry
   }}
 
 ## an equaliser built from its morphism `project` to `a₀`, which `f` and `g`
@@ -121,18 +41,14 @@ show let make
     factor_unique: [@b: object; k₀, k₁: b ➝ apex;
       agree: (k₀ ▽ project) = (k₁ ▽ project); k₀ = k₁]; f equaliser g]
   ≔ (
-    let c ≔ project fork equalise
     let agreement
-      : [d: (f diagram g) cone; ((d.project @o₀) ▽ f) = ((d.project @o₀) ▽ g)]
-      ≔ (yea (d.natural @o₀ @o₁)) transit ((nay (d.natural @o₀ @o₁)) symmetry)
-    yield apex limit~make c.project c.natural {
-      d ^ (d.project @o₀) factor (d agreement)
-    } {d, @s ^ match s {
-      o₀ ^ (d.project @o₀) factor_▽ (d agreement),
-      o₁ ^ >{transit,
-        (((d.project @o₀) factor (d agreement)) ▽_▽ project f) symmetry,
-        (_ ▽ f) leibnitz ((d.project @o₀) factor_▽ (d agreement)),
-        yea (d.natural @o₀ @o₁)
-      }
-    }} {@b, k₀, k₁, agree ^ k₀ factor_unique k₁ (agree @o₀)}
+      : [d: (f diagram g) cone;
+        ((d.project @(only source)) ▽ f) = ((d.project @(only source)) ▽ g)]
+      ≔ (yea (d.natural @(only source) @(only target))) transit
+        ((nay (d.natural @(only source) @(only target))) symmetry)
+    yield (project fork equalise) shape~make {_ ^ only} {_ ^ yea} {
+      d ^ (d.project @(only source)) factor (d agreement)
+    } {d, only ^ (d.project @(only source)) factor_▽ (d agreement)} {
+      @_, k₀, k₁, agree ^ k₀ factor_unique k₁ (only agree)
+    }
   )

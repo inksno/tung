@@ -135,7 +135,7 @@ let tally: [@A: *; l: A list; ℕ] ≔ {_: A list ^ ℕ} unbuild list 0 {
 # 8. types
 # `type` declareth a type by its constructors.
 type shape: * {
-  square: [ℕ; shape],
+  square   : [ℕ; shape],
   rectangle: [ℕ; ℕ; shape]
 }
 
@@ -157,7 +157,7 @@ let first: [@A: *; @n: ℕ; a more _: A row (n next); A] ≔ a
 # types that name each other form one group.
 type even: * {
   zero_even: even,
-  odd_next: [odd; even]
+  odd_next : [odd; even]
 }
 
 type odd: * { even_next: [even; odd] }
@@ -167,14 +167,19 @@ type odd: * { even_next: [even; odd] }
 # of two levels share one list.
 let types: (* @1) list ≔ >{‥, *, 𝟚 raise, list~empty}
 
-# 9. fields
-# a type with one constructor whose inputs are named hath fields, read with
-# `.`. a changed value is built anew.
-type wight: * { wight_of: [name: string; eld: ℕ; wight] }
+# 9. records
+# `record` declareth a type by its fields, read with `.`. as `match` taketh a
+# value apart by one row per constructor, `comatch` buildeth a record by one
+# row per field. a changed value is built anew. a field that is a function may
+# take its inputs before `^`, as `a move ^ a + 1`.
+record wight: * {
+  name: string,
+  eld : ℕ
+}
 
-let someone: wight ≔ 'tung' wight_of 1
+let someone: wight ≔ comatch { name ^ 'tung', eld ^ 1 }
 
-let older: wight ≔ someone.name wight_of (someone.eld + 1)
+let older: wight ≔ comatch { name ^ someone.name, eld ^ (someone.eld + 1) }
 
 # 10. collections
 # `‥` putteth a value before a list. `list~empty` is qualified, since tables
@@ -188,18 +193,16 @@ let ages: string hashmap~table ℕ ≔ hashmap~empty hashmap~put 'tung' 1
 # 11. classes and bizens
 # a class nameth operations that many types may have, and laws they keep: a
 # law is a member whose type is an equation, which every bizen must prove. a
-# bizen giveth them for one type; elsewhere they are type classes and
-# instances.
+# bizen giveth them for one type by one row per member, as `comatch` doth a
+# record's fields; elsewhere they are type classes and instances.
 class hath_mirror: [A: *; *] {
-  let mirror: [A; A]
-
-  let mirror_mirror: [a: A; (a mirror $ mirror) = a]
+  mirror       : [A; A],
+  mirror_mirror: [a: A; (a mirror $ mirror) = a]
 }
 
 bizen: 𝟚 hath_mirror {
-  let mirror ≔ ∁
-
-  let mirror_mirror ≔ {
+  mirror        ^ ∁,
+  mirror_mirror ^ {
     yea ^ reflect,
     nay ^ reflect
   }
@@ -208,12 +211,11 @@ bizen: 𝟚 hath_mirror {
 # a bizen may take inputs and requirements: an option mirroreth when its
 # content doth.
 bizen: [@A: *; @: A hath_mirror; (A option) hath_mirror] {
-  let mirror ≔ {
+  mirror ^ {
     a some ^ (a mirror) some,
     none   ^ none
-  }
-
-  let mirror_mirror ≔ {
+  },
+  mirror_mirror ^ {
     a some ^ some is~leibnitz (a mirror_mirror),
     none   ^ reflect
   }
@@ -263,7 +265,7 @@ let turned: [@A: *; @a, @b: A; p: a = b; b = a] ≔ match p { reflect ^ reflect 
 # so the function needeth no rows.
 let yea_not_nay: yea ≠ nay ≔ {}
 
-# a value of a type with one constructor is that constructor of its fields,
+# a value of a record or of a type with one constructor is built of its fields,
 # so a pair taken apart and put back is the same pair.
 let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ≔ reflect
 

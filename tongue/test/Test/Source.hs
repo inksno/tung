@@ -25,7 +25,7 @@ shadowingTests =
         ("a local binding hides its enclosing declaration's name", "let value ≔ (let value ≔ +1 yield value)", "value", "+1"),
         ("a case variable may share its declaration's name", "let predecessor:[ℕ; ℕ] ≔ {0 ^ 0, predecessor next ^ predecessor}", "2 predecessor", "1"),
         ("a local function's binder is not a recursive reference", "let outer:[ℤ; ℤ] ≔ {x ^ (let inner ≔ {inner ^ inner} yield x inner)}", "+1 outer", "+1"),
-        ("capture surviveth fields and lets", "type box: * { box_of: [value: ℤ; box] } let keep: [ℤ; string; ℤ] ≔ {x ^ (let stored ≔ x box_of yield {y ^ stored.value})}", "+1 keep 'ignored'", "+1"),
+        ("capture surviveth fields and lets", "record box: * { value: ℤ } let keep: [ℤ; string; ℤ] ≔ {x ^ (let stored ≔ comatch box { value ^ x } yield {y ^ stored.value})}", "+1 keep 'ignored'", "+1"),
         ("a product parameter may share its alias's name", "let endo ≔ [endo:*; endo; endo]", "endo", "[A:*; A; A]")
       ]
   ]
@@ -89,14 +89,14 @@ implicitInferenceTests =
 delayedComputationTests :: [Test]
 delayedComputationTests =
   [ accepts "conversion resumeth after a dictionary is selected" $
-      compile "class provided:[A:*; *] { let get:A } bizen:ℤ provided { let get ≔ +2 } let proof:(get @ℤ) = +2 ≔ reflect",
+      compile "class provided:[A:*; *] { get:A } bizen:ℤ provided { get ^ +2 } let proof:(get @ℤ) = +2 ≔ reflect",
     accepts "a solution typed by an unselected dictionary waiteth for instance search" $
       compile
         """
         type box:[A:*; *] {boxed:[A; A box]}
         let hath_≍:[@A:*; a:A; A] ≔ a
-        class mapping:[F:[*; *]; *] { let over:[@A:*; @B:*; A F; [A; B]; B F] }
-        bizen:box mapping { let over:[a boxed:; f:;] ≔ (a f) boxed }
+        class mapping:[F:[*; *]; *] { over:[@A:*; @B:*; A F; [A; B]; B F] }
+        bizen:box mapping { (a boxed) over f ^ (a f) boxed }
         let proof:[@A:*; b:A box; (b over hath_≍) = b] ≔ match b {a boxed ^ reflect}
         """,
     normalisesTo "same eliminator results do not equate their delayed inputs" (compile (choices ++ "let answer ≔ reflect accept right_evidence left_evidence")) "answer" "right",
@@ -210,14 +210,14 @@ proofAuditTests =
     expectedHostDependencies = sortOn fst [(SymbolId naturalModule "add", HostDependency "add_natural"), (SymbolId PrimitiveModule "sorry", SorryDependency)]
     dictionaryProof =
       """
-      class law:[A:*;*] { let rule:[x:A;x = x] }
+      class law:[A:*;*] { rule:[x:A;x = x] }
       axiom assumed:[n:ℕ;n = n]
-      bizen:ℕ law { let rule ≔ assumed }
+      bizen:ℕ law { rule ^ assumed }
       let proved:0 = 0 ≔ 0 rule
       """
     hostModel =
       """
-      let add:[ℕ;ℕ;ℕ] ≔ 'add_natural' foreign {_,_ ^ sorry}
+      let add:[ℕ;ℕ;ℕ] ≔ 'add_natural' foreign {a, 0 ^ sorry {_:ℕ ^ a}, a, b next ^ (a add b) next}
       let selected:[ℕ;ℕ;ℕ] ≔ add
       """
 
@@ -247,8 +247,8 @@ recoveryTests =
     expectEq "a failed bizen retaineth an earlier member's goal without supplying a dictionary" [("ℕ", [("x", "ℕ")]), ("string", [])] $
       goals
         """
-        class pair:[A:*;*] { let first:[A;A] let second:A }
-        bizen:ℕ pair { let first ≔ {x ^ sorry} let second ≔ 'wrong' }
+        class pair:[A:*;*] { first:[A;A], second:A }
+        bizen:ℕ pair { x first ^ sorry, second ^ 'wrong' }
         let blocked:(0 first) = 0 ≔ sorry
         let independent:string ≔ sorry
         """,
@@ -259,9 +259,9 @@ recoveryTests =
     expectEq "a rejected bizen candidate cannot poison a later recovered goal" [("ℕ", [("x", "ℕ"), ("selected", "ℕ")])] $
       goals
         """
-        class related:[A:*;B:*;*] { let choose:[A;A] }
-        bizen:[@A:*;A related string] { let choose ≔ {x ^ x} }
-        bizen:ℕ related ℕ { let choose ≔ {x ^ x} }
+        class related:[A:*;B:*;*] { choose:[A;A] }
+        bizen:[@A:*;A related string] { x choose ^ x }
+        bizen:ℕ related ℕ { x choose ^ x }
         let wanted:[ℕ;ℕ] ≔ choose @ℕ @string
         let proof:[x:ℕ;ℕ] ≔ (let selected:ℕ ≔ x wanted yield sorry)
         let broken:ℕ ≔ 'wrong'
@@ -398,8 +398,8 @@ rejectionTests =
       map holeGoal . reverse . sourceHoles
         <$> compile
           """
-          type person:* { person_of:[age:ℤ; person] }
-          type holder:* { holder_of:[child:person; run:[ℤ; ℤ; ℤ]; holder] }
+          record person:* { age:ℤ }
+          record holder:* { child:person, run:[ℤ; ℤ; ℤ] }
           let plain:[p:person; p.age = p.age] ≔ sorry
           let chained:[h:holder; h.child.age = h.child.age] ≔ sorry
           let applied:[f:[ℤ; person]; x:ℤ; (x f).age = (x f).age] ≔ sorry
@@ -409,7 +409,7 @@ rejectionTests =
       program <-
         compile
           """
-          type packed:* { pack:[value:ℤ; sure:value = value; packed] }
+          record packed:* { value:ℤ, sure:value = value }
           let inferred ≔ {p:packed ^ p.sure}
           let unfinished:[p:packed; q:p.value = p.value; p.value = p.value] ≔ sorry
           """
@@ -421,7 +421,7 @@ rejectionTests =
         <$> compileProject
           sourceModule
           (equalitySource ++ "bring people.tung other let proof:[p:other~person; p.age = p.age] ≔ sorry")
-          (Map.singleton "people.tung" "show type person:* { person_of:[age:ℤ; person] }"),
+          (Map.singleton "people.tung" "show record person:* { age:ℤ }"),
     expectEq "a sorry recordeth its goal and named context" (Right [("A", [("A", "*"), ("b", "A box"), ("a", "A")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[A:*; *] {boxed:[A; A box]} let unbox:[@A:*; b:A box; A] ≔ match b { a boxed ^ sorry }",

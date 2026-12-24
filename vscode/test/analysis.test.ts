@@ -39,7 +39,7 @@ test("declaration annotations expose definitions and scoped parameters in incomp
 });
 test("analysis recordeth shown owners, members, parameters, and imports", async () => {
   const source =
-    "bring often.tung show class order_partial:[a:*; *] a hath_≍ { let ≤:[a; a; 𝟚] } let <: [a:; b:;] ≔ a ≤ b";
+    "bring often.tung show class order_partial:[a:*; *] a hath_≍ { ≤:[a; a; 𝟚] } let <: [a:; b:;] ≔ a ≤ b";
   const model = await analyzed(source, "file:///model.tung");
   assert.deepEqual(
     model.imports.map(({ path }) => path),
@@ -67,7 +67,7 @@ test("analysis recordeth shown owners, members, parameters, and imports", async 
   );
 });
 test("class parameters resolve inside the braced body", async () => {
-  const source = "class hath_+:[a:*; *] { let +:[a; a; a] } let outside ≔ a";
+  const source = "class hath_+:[a:*; *] { +:[a; a; a] } let outside ≔ a";
   const model = await analyzed(source, "file:///class.tung");
   const occurrences = model.tokens.filter(({ text }) => text === "a");
   const inside = findDefinition(model, occurrences[1], occurrences[1].offset);
@@ -78,7 +78,7 @@ test("class parameters resolve inside the braced body", async () => {
 test("instance parameters resolve in requirements, the head, and members", async () => {
   const source = [
     "bizen:[@a:*; @:a parent; [a; a] identity] {",
-    "  let identity:[[a; a]; [a; a]] ≔ (let inner:[x:;] ≔ x yield inner)",
+    "  f identity ^ (let inner:[x:a; a] ≔ x yield inner)",
     "}",
     "let outside ≔ a",
   ].join("\n");
@@ -105,7 +105,7 @@ test("instance parameters resolve in requirements, the head, and members", async
 });
 test("instances without parameter brackets retain their class and members", async () => {
   const model = await analyzed(
-    "bizen:[ℤ; ℤ] ring { let -:[f:[ℤ; ℤ]; g:[ℤ; ℤ]; x:ℤ; ℤ] ≔ (x f) - (x g) }",
+    "bizen:[ℤ; ℤ] ring { f - g x ^ (x f) - (x g) }",
     "file:///instance.tung",
   );
   assert.deepEqual(
@@ -119,7 +119,7 @@ test("instances without parameter brackets retain their class and members", asyn
 });
 test("requirement parameters respect nested types and owner scope", async () => {
   const source =
-    "class child:[a:*; b:*; *] [a; b] parent { let f:[@:a hath_≍; a; b] }";
+    "class child:[a:*; b:*; *] [a; b] parent { f:[@:a hath_≍; a; b] }";
   const model = await analyzed(source);
   for (const name of ["a", "b"]) {
     const uses = model.tokens.filter((token) => token.text === name);
@@ -174,6 +174,31 @@ test("analysis attacheth doc comments to following shown declarations", async ()
     )?.documentation,
     "boxed data.",
   );
+});
+test("a constructor, a field, and a bizen's row keep their own docs", async () => {
+  const source = [
+    "type bit: * {",
+    "  ## a low bit.",
+    "  low: bit",
+    "}",
+    "record point: * {",
+    "  ## how far.",
+    "  far: ℤ",
+    "}",
+    "## negation of a bit.",
+    "bizen: bit hath_- {",
+    "  ## the other bit.",
+    "  (a box) - ^ a",
+    "}",
+  ].join("\n");
+  const model = await analyzed(source, "file:///member.tung");
+  const found = (name: string) => {
+    const definition = model.definitions.find((item) => item.name === name);
+    return [definition?.role, definition?.documentation, definition?.detail];
+  };
+  assert.deepEqual(found("low"), ["enumMember", "a low bit.", "low: bit"]);
+  assert.deepEqual(found("far"), ["property", "how far.", "far: ℤ"]);
+  assert.deepEqual(found("-"), ["method", "the other bit.", "(a box) -"]);
 });
 test("local resolution preferreth the narrowest binder scope", async () => {
   const source = "let keep:[x: ℤ; ℤ] ≔ match x { x ^ x }";

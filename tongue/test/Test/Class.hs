@@ -26,8 +26,8 @@ tests example =
       "a call of an imported function that requireth a class waiteth for the module's bizen"
       ( compileProject
           (SourceModule "main.tung")
-          "bring named.tung let early:box ≔ chosen type box:* { make:box } bizen:box named { let name ≔ make } "
-          (Map.singleton "named.tung" "show class named:[A:*; *] { let name:A } show let chosen:[@A:*; @:A named; A] ≔ name ")
+          "bring named.tung let early:box ≔ chosen type box:* { make:box } bizen:box named { name ^ make } "
+          (Map.singleton "named.tung" "show class named:[A:*; *] { name:A } show let chosen:[@A:*; @:A named; A] ≔ name ")
       )
       "early"
       "make",
@@ -41,44 +41,44 @@ tests example =
       ( compiled
           """
           type box:[A:*; *] { box_value:[A; A box] }
-          class provided:[A:*; *] { let get:A }
-          bizen:(ℕ box) provided { let get ≔ 0 box_value }
-          bizen:(string box) provided { let get ≔ 'ok' box_value }
+          class provided:[A:*; *] { get:A }
+          bizen:(ℕ box) provided { get ^ 0 box_value }
+          bizen:(string box) provided { get ^ 'ok' box_value }
           let answer:string box ≔ get
           """
       )
       "answer"
       "'ok' box_value",
     rejectContaining "a bizen needeth every member" "bizen is missing member 'two'" $
-      extended (pair ++ "bizen:𝟚 pair { let one ≔ yea } "),
+      extended (pair ++ "bizen:𝟚 pair { one ^ yea } "),
     rejectContaining "a bizen cannot add members" "'three' is not a member" $
-      extended (pair ++ "bizen:𝟚 pair { let one ≔ yea let two ≔ yea let three ≔ yea } "),
+      extended (pair ++ "bizen:𝟚 pair { one ^ yea, two ^ yea, three ^ yea } "),
     rejectContaining "a missing bizen is reported" "no bizen of class 'hath_≍'" $
       extended "type unit:* { only: unit } let bad:𝟚 ≔ only ≍ only ",
     rejectContaining "a second bizen of one type is rejected" "a bizen with the same type already exists" $
-      extended "bizen:𝟚 hath_≍ { let ≍ ≔ {_, _ ^ yea} let ≍_reflect ≔ sorry } ",
+      extended "bizen:𝟚 hath_≍ { _ ≍ _ ^ yea, ≍_reflect ^ sorry } ",
     -- neither module seeth the other's bizen, so bring order must not choose.
     rejectContaining "bizens of one type from two imports are rejected" "bizens of class 'pointed' from" $
       compileProject
         (SourceModule "both.tung")
         "bring left.tung bring right.tung "
         ( Map.fromList
-            [ ("pointed.tung", "show type two:* { yea:two, nay:two } show class pointed:[A:*; *] { let point:A } "),
-              ("left.tung", "bring pointed.tung bizen:two pointed { let point ≔ yea } "),
-              ("right.tung", "bring pointed.tung bizen:two pointed { let point ≔ nay } ")
+            [ ("pointed.tung", "show type two:* { yea:two, nay:two } show class pointed:[A:*; *] { point:A } "),
+              ("left.tung", "bring pointed.tung bizen:two pointed { point ^ yea } "),
+              ("right.tung", "bring pointed.tung bizen:two pointed { point ^ nay } ")
             ]
         ),
     rejectContaining "a member must have its declared type" "in bizen of" $
-      extended "bizen:(𝟚 option) option hath_≍ { let ≍ ≔ yea let ≍_reflect ≔ sorry } ",
+      extended "bizen:(𝟚 option) option hath_≍ { ≍ ^ yea, ≍_reflect ^ sorry } ",
     rejectContaining "a bizen defineth each law" "bizen is missing member '≍_reflect'" $
-      extended "type unit:* { only: unit } bizen:unit hath_≍ { let ≍ ≔ {_, _ ^ yea} } ",
+      extended "type unit:* { only: unit } bizen:unit hath_≍ { _ ≍ _ ^ yea } ",
     rejectContaining "a law proof is checked against the bizen's members" "cannot unify nay with yea" $
-      extended "type unit:* { only: unit } bizen:unit hath_≍ { let ≍ ≔ {_, _ ^ nay} let ≍_reflect ≔ {_ ^ reflect} } ",
+      extended "type unit:* { only: unit } bizen:unit hath_≍ { _ ≍ _ ^ nay, _ ≍_reflect ^ reflect } ",
     rejectContaining "an ascribed sorry law must still have its declared type" "cannot unify string with" $
-      extended "type unit:* { only:unit } bizen:unit hath_≍ { let ≍ ≔ {_, _ ^ yea} let ≍_reflect:string ≔ sorry }",
+      extended "type unit:* { only:unit } bizen:unit hath_≍ { _ ≍ _ ^ yea, ≍_reflect ^ (sorry:string) }",
     normalisesTo
       "a bizen may define a parent that hath no bizen"
-      (extended "type _box:[A:*; *] { box:[A; A _box] } bizen:_box applicative { let map ≔ {a box, f ^ (a f) box} let pure ≔ {a ^ a box} } let boxed:𝟚 _box ≔ (yea box) map {x ^ x} ")
+      (extended "type _box:[A:*; *] { box:[A; A _box] } bizen:_box applicative { (a box) map f ^ (a f) box, a pure ^ a box } let boxed:𝟚 _box ≔ (yea box) map {x ^ x} ")
       "boxed"
       "yea box",
     accepts "a law proof may match in its proposition" $
@@ -86,17 +86,17 @@ tests example =
         """
         type box:[A:*; *] { wrap:[A; A box] }
         class reflexive:[A:*; *] {
-          let rule:[left:A box; right:A box; match left, right { x wrap, y wrap ^ x = x }]
+          rule:[left:A box; right:A box; match left, right { x wrap, y wrap ^ x = x }]
         }
-        bizen:ℤ reflexive { let rule ≔ { x wrap, y wrap ^ reflect } }
+        bizen:ℤ reflexive { (x wrap) rule (y wrap) ^ reflect }
         let proof:+1 = +1 ≔ (+1 wrap) rule (+2 wrap)
         """,
     rejectContaining "both law sides share one type" "cannot unify 𝟚 with" $
-      extended "class bad:[A:*; *] { let f:[A; A] let rule:[x:A; (x f) = yea] } ",
+      extended "class bad:[A:*; *] { f:[A; A], rule:[x:A; (x f) = yea] } ",
     rejectContaining "requirements precede bare slots" "must precede bare slots" $
       extended "let bad:[𝟚; @:𝟚 hath_≍; 𝟚] ≔ {x ^ x} ",
     rejectContaining "an implicit class parameter is a requirement or a type a later one nameth" "written @name:class" $
-      extended "class bad:[@A:*; *] { let f:[A; A] } ",
+      extended "class bad:[@A:*; *] { f:[A; A] } ",
     -- a category's objects are an implicit parameter that its morphism's kind
     -- fixeth: functions have types as objects, `below` bits, and a written
     -- `@` argument passeth the unwritten objects to reach the morphism.
@@ -125,8 +125,8 @@ tests example =
                let twice:[@: ➝ compose @object; @A:object; f:A ➝ A; A ➝ A] ≔ f then f
                let objects:[@: ➝ compose @object; *] ≔ object
                type loop:[@composed: ➝ compose @object; A:object; *] { loop_of:[A ➝ A; A loop @➝] }
-               class doubled:[@object:*; ➝:[object; object; *]; *] { let double:[@A:object; A ➝ A; A ➝ A] }
-               bizen:[@: ➝ compose @object; ➝ doubled] { let double: [f:;] ≔ f then f }
+               class doubled:[@object:*; ➝:[object; object; *]; *] { double:[@A:object; A ➝ A; A ➝ A] }
+               bizen:[@: ➝ compose @object; ➝ doubled] { f double ^ f then f }
                let kept:high below high ≔ same twice @below
                let value:ℤ ≔ +1 ({x ^ x} twice @→)
                let looper:ℤ loop @→ ≔ {x ^ x} loop_of @→
@@ -142,15 +142,15 @@ tests example =
       "an unnamed requirement in a type's header is a parameter"
       ( compiled
           """
-          class labelled:[A:*; *] { let label:* }
-          bizen:ℤ labelled { let label ≔ string }
-          type tagged:[A:*; @: A labelled; *] { tagged_of:[value:A; tag:label @A; A tagged] }
-          let item:ℤ tagged ≔ +1 tagged_of 'one'
+          class labelled:[A:*; *] { label:* }
+          bizen:ℤ labelled { label ^ string }
+          record tagged:[A:*; @: A labelled; *] { value:A, tag:label @A }
+          let item:ℤ tagged ≔ comatch { value ^ +1, tag ^ 'one' }
           """
       )
       [("item.tag", "'one'"), ("item.value", "+1")],
     rejectContaining "a requirement's `@` argument is an input no call writeth" "a written `@` argument hath no implicit input left to fill" $
-      compiled "let →:[A:*; B:*; *] ≔ [A; B] class compose:[@object:*; ➝:[object; object; *]; *] { let then:[@A:object; A ➝ A] } let count:[@: ➝ compose @object; @A:object; ℤ] ≔ +1 let wrong:ℤ ≔ count @→ @ℤ @ℤ",
+      compiled "let →:[A:*; B:*; *] ≔ [A; B] class compose:[@object:*; ➝:[object; object; *]; *] { then:[@A:object; A ➝ A] } let count:[@: ➝ compose @object; @A:object; ℤ] ≔ +1 let wrong:ℤ ≔ count @→ @ℤ @ℤ",
     rejectContaining "a name outside a requirement is still unknown" "unknown name 'object'" $
       compiled "let count:[@A:object; ℤ] ≔ +1",
     rejectContaining "a requirement of no class bindeth nothing" "unknown name 'compse'" $
@@ -168,12 +168,12 @@ tests example =
       compiled
         """
         type unit:* { only:unit }
-        class base:[A:*; *] { let tag:A }
-        class middle:[A:*; *] A base { let mark:A }
-        class child:[A:*; *] A middle { let law:(tag:A) = tag }
-        bizen:unit base { let tag ≔ only }
-        bizen:unit middle { let mark ≔ only }
-        bizen:unit child { let law ≔ reflect @unit @(tag:unit) }
+        class base:[A:*; *] { tag:A }
+        class middle:[A:*; *] A base { mark:A }
+        class child:[A:*; *] A middle { law:(tag:A) = tag }
+        bizen:unit base { tag ^ only }
+        bizen:unit middle { mark ^ only }
+        bizen:unit child { law ^ reflect @unit @(tag:unit) }
         """,
     -- a bizen's members see a parent whose arguments are known, so a case
     -- function meeteth `unit ➝ unit` through it.
@@ -182,10 +182,10 @@ tests example =
       ( compiled
           """
           type unit:* { only:unit }
-          class base:[A:*; *] { let ➝:[A; A; *] }
-          class pick:[A:*; a:A; *] A base { let chosen:a ➝ a }
-          bizen:* base { let ➝:[A, B:;] ≔ [A; B] }
-          bizen:* pick unit { let chosen ≔ { only ^ only } }
+          class base:[A:*; *] { ➝:[A; A; *] }
+          class pick:[A:*; a:A; *] A base { chosen:a ➝ a }
+          bizen:* base { A ➝ B ^ [A; B] }
+          bizen:* pick unit { only chosen ^ only }
           let value:unit ≔ only (chosen @* @unit)
           """
       )
@@ -197,11 +197,11 @@ tests example =
       "a named requirement's inputs are inferred class parameters"
       ( compiled
           """
-          class base:[A:*; *] { let ➝:[A; A; *] }
-          bizen fallback:* base { let ➝:[A, B:;] ≔ [A; B] }
-          class held:[@basis:A base; @a:A; f:a ➝ a; *] { let twice:a ➝ a }
+          class base:[A:*; *] { ➝:[A; A; *] }
+          bizen fallback:* base { A ➝ B ^ [A; B] }
+          class held:[@basis:A base; @a:A; f:a ➝ a; *] { twice:a ➝ a }
           let same:[ℤ; ℤ] ≔ {x ^ x}
-          bizen:same held { let twice ≔ {x ^ x same} }
+          bizen:same held { x twice ^ x same }
           let value:ℤ ≔ +2 ((twice @same):[ℤ; ℤ])
           """
       )
@@ -215,39 +215,39 @@ tests example =
       compiled (typing "@:A arrow"),
     -- a parent cometh after the parameters, so none can use it.
     rejectContaining "no parameter's type useth a parent" "no bizen of class 'arrow' matcheth goal" $
-      compiled "class arrow:[A:*; *] { let ➝:[A; A; *] } class held:[A:*; a, b:A; f:a ➝ b; *] A arrow { let keep:A }",
+      compiled "class arrow:[A:*; *] { ➝:[A; A; *] } class held:[A:*; a, b:A; f:a ➝ b; *] A arrow { keep:A }",
     rejectContaining "a class parameter is named" "a parent after the signature" $
-      compiled "class bad:[A:*; A; *] { let keep:A }",
+      compiled "class bad:[A:*; A; *] { keep:A }",
     rejectContaining "a parent bindeth no parameter" "unknown name 'A'" $
-      compiled "class base:[A:*; *] { let tag:A } class marked:* A base { let mark:ℤ }"
+      compiled "class base:[A:*; *] { tag:A } class marked:* A base { mark:ℤ }"
   ]
   where
     extended = compiled . (example ++)
     composes =
       """
       let →:[A:*; B:*; *] ≔ [A; B]
-      class compose:[@object:*; ➝:[object; object; *]; *] { let then:[@A:object; @B:object; @C:object; A ➝ B; B ➝ C; A ➝ C] }
-      bizen fallback:→ compose { let then: [f:; g:; a:;] ≔ (a f) g }
+      class compose:[@object:*; ➝:[object; object; *]; *] { then:[@A:object; @B:object; @C:object; A ➝ B; B ➝ C; A ➝ C] }
+      bizen fallback:→ compose { f then g a ^ (a f) g }
       type bit:* { low:bit, high:bit }
       type below:[bit; bit; *] { same:[@a:bit; a below a] }
-      bizen:below compose { let then ≔ {f, same ^ f} }
+      bizen:below compose { f then same ^ f }
 
       """
-    pair = "class pair:[A:*; *] { let one:A let two:A } "
-    typing requirement = "class arrow:[A:*; *] { let ➝:[A; A; *] } class held:[A:*; " ++ requirement ++ "; a, b:A; f:a ➝ b; *] { let keep:A }"
+    pair = "class pair:[A:*; *] { one:A, two:A } "
+    typing requirement = "class arrow:[A:*; *] { ➝:[A; A; *] } class held:[A:*; " ++ requirement ++ "; a, b:A; f:a ➝ b; *] { keep:A }"
     sharing requirement = shared ("[A:*; " ++ requirement ++ "; *]")
     inheriting = shared "[A:*; *] A base"
     shared header =
-      "type unit:* { only:unit } class base:[A:*; *] { let tag:A } class held:"
+      "type unit:* { only:unit } class base:[A:*; *] { tag:A } class held:"
         ++ header
-        ++ " { let kept:(tag:A) = tag } bizen:unit base { let tag ≔ only } bizen:unit held { let kept ≔ reflect } let shared:[@A:*; @:A base; @:A held; (tag:A) = tag] ≔ kept let concrete:(tag:unit) = only ≔ kept"
+        ++ " { kept:(tag:A) = tag } bizen:unit base { tag ^ only } bizen:unit held { kept ^ reflect } let shared:[@A:*; @:A base; @:A held; (tag:A) = tag] ≔ kept let concrete:(tag:unit) = only ≔ kept"
     shown =
       """
       show type 𝟚:* { yea: 𝟚, nay: 𝟚 }
-      show class hath_≍:[A:*; *] { let ≍:[A; A; 𝟚] let ≍_reflect:[x:A; (x ≍ x) = yea] }
+      show class hath_≍:[A:*; *] { ≍:[A; A; 𝟚], ≍_reflect:[x:A; (x ≍ x) = yea] }
       bizen:𝟚 hath_≍ {
-        let ≍ ≔ { yea, yea; nay, nay ^ yea, _, _ ^ nay }
-        let ≍_reflect ≔ { yea; nay ^ reflect }
+        ≍ ^ { yea, yea; nay, nay ^ yea, _, _ ^ nay },
+        ≍_reflect ^ { yea; nay ^ reflect }
       }
       """
     computes label = normalisesTo label (compiled example)
@@ -259,7 +259,7 @@ selectionTests =
     accepts "a child's second parent of one class is projected" $
       compiled
         """
-        class base:[A:*; *] { let tag:A }
+        class base:[A:*; *] { tag:A }
         class pair:[A:*; B:*; *] A base, B base {}
         let second_tag:[@A:*; @B:*; @:A pair B; B] ≔ tag
         let shared_tag:[@A:*; @B:*; @C:*; @:A pair C; @:B pair C; C] ≔ tag
@@ -269,11 +269,11 @@ selectionTests =
     accepts "a parent is reached through a parent with an unknown input" $
       compiled
         """
-        class base:[A:*; *] { let tag:A }
+        class base:[A:*; *] { tag:A }
         class first:[A:*; *] A base {}
         class middle:[A:*; B:*; *] A first, B base {}
         class last:[A:*; B:*; *] A middle B {}
-        class final:[A:*; B:*; *] A last B { let law:(tag:A) = tag }
+        class final:[A:*; B:*; *] A last B { law:(tag:A) = tag }
         let former_tag:[@A:*; @B:*; @:A last B; A] ≔ tag
         let latter_tag:[@A:*; @B:*; @:A final B; A] ≔ tag
         """,
@@ -281,7 +281,7 @@ selectionTests =
     accepts "a written requirement is preferred to a parent's copy" $
       compiled
         """
-        class base:[A:*; *] { let tag:A }
+        class base:[A:*; *] { tag:A }
         class first:[A:*; *] A base {}
         class middle:[A:*; B:*; *] A first, B base {}
         class last:[A:*; B:*; *] A middle B {}
@@ -290,7 +290,7 @@ selectionTests =
     -- as in lean, the latest of equal-priority bizens is tried first.
     expectEq "the latest matching bizen is chosen" (Right [True, True]) $
       traverse (\(instances, expected) -> compiled (choice ++ instances) >>= \program -> sameNormalIn program "selected @ℤ @ℤ" expected) [(blanket ++ repeated, "+1"), (repeated ++ blanket, "+0")],
-    normalisesTo "a written priority outranketh declaration order" (compiled (choice ++ "bizen 2000:[@A:*; A choice A] { let selected ≔ +1 } " ++ blanket)) "selected @ℤ @ℤ" "+1",
+    normalisesTo "a written priority outranketh declaration order" (compiled (choice ++ "bizen 2000:[@A:*; A choice A] { selected ^ +1 } " ++ blanket)) "selected @ℤ @ℤ" "+1",
     normalisesTo "a fallback bizen fixeth a carrier that only it fiteth" (compiled (marker "bizen fallback")) "value" "+7",
     -- an annotation is closed, so its fallback is chosen before the body is
     -- checked: the body applieth a morphism of the category on functions,
@@ -307,8 +307,8 @@ selectionTests =
       compiled
         """
         let →:[A:*; B:*; *] ≔ [A; B]
-        class marker:[F:[*; *; *]; *] { let same:[@A:*; A F A] }
-        bizen fallback:→ marker { let same: [a:;] ≔ a }
+        class marker:[F:[*; *; *]; *] { same:[@A:*; A F A] }
+        bizen fallback:→ marker { a same ^ a }
         let pointwise:[@A:*; @B:*; x:A; @f:[A; B]; @g:[A; B]; each:[a:A; (a f) = (a g)]; (x f) = (x g)] ≔ x each
         let probe:[x:ℤ; k:[ℤ; [ℤ; ℤ]; ℤ]; (x {p ^ p k same}) = (x {p ^ p k same})] ≔ x pointwise {p ^ reflect}
         """,
@@ -317,11 +317,11 @@ selectionTests =
         """
         let →:[A:*; B:*; *] ≔ [A; B]
         type dual:[➝:[*; *; *]; A:*; B:*; *] { wrap:[B ➝ A; A (➝ dual) B] }
-        class marker:[➝:[*; *; *]; *] { let same:[@A:*; A ➝ A] }
-        bizen fallback:→ marker { let same:[a:;] ≔ a }
-        bizen:[@➝:[*; *; *]; @:➝ marker; (➝ dual) marker] { let same ≔ same wrap }
-        class only_morphism:[➝:[*; *; *]; *] { let pick:[@A:*; A ➝ A] }
-        bizen:→ only_morphism { let pick:[a:;] ≔ a }
+        class marker:[➝:[*; *; *]; *] { same:[@A:*; A ➝ A] }
+        bizen fallback:→ marker { a same ^ a }
+        bizen:[@➝:[*; *; *]; @:➝ marker; (➝ dual) marker] { same ^ same wrap }
+        class only_morphism:[➝:[*; *; *]; *] { pick:[@A:*; A ➝ A] }
+        bizen:→ only_morphism { a pick ^ a }
         let yoneda:[@➝:[*; *; *]; A:*; *] ≔ [@B:*; A ➝ B; B]
         let ok:[@➝:[*; *; *]; @:➝ marker; @:➝ only_morphism; n:ℤ yoneda @➝; ℤ] ≔ same n
         let check:[n:ℤ yoneda; ℤ] ≔ n ok
@@ -332,48 +332,48 @@ selectionTests =
       "a written argument filleth a requirement that a call may write"
       ( compiled
           """
-          class tag:[A:*; *] { let value:ℤ }
-          class other:[A:*; *] { let other_value:ℤ }
-          bizen:ℤ tag { let value ≔ +0 }
-          bizen:ℤ other { let other_value ≔ +5 }
+          class tag:[A:*; *] { value:ℤ }
+          class other:[A:*; *] { other_value:ℤ }
+          bizen:ℤ tag { value ^ +0 }
+          bizen:ℤ other { other_value ^ +5 }
           let read:[@A:*; @:A other; @_:A tag; ℤ] ≔ value @A
           let given:ℤ tag ≔ +1 tag_make
           """
       )
       [("read @ℤ", "+0"), ("read @ℤ @given", "+1"), ("read @_ @given", "+1"), ("value @ℤ @given", "+1"), ("value @ℤ @_", "+0")],
     rejectContaining "no call writeth an `@:` requirement" "a written `@` argument hath no implicit input left to fill" $
-      compiled "class tag:[A:*; *] { let value:ℤ } let read:[@A:*; @:A tag; ℤ] ≔ value @A let given:ℤ tag ≔ +1 tag_make let wrong:ℤ ≔ read @ℤ @given",
+      compiled "class tag:[A:*; *] { value:ℤ } let read:[@A:*; @:A tag; ℤ] ≔ value @A let given:ℤ tag ≔ +1 tag_make let wrong:ℤ ≔ read @ℤ @given",
     normalisesTo
       "the innermost local dictionary outranketh a global instance"
-      (compiled "class tag:[A:*; *] { let value:ℤ } bizen:ℤ tag { let value ≔ +0 } let choose:[outer:ℤ tag; inner:ℤ tag; ℤ] ≔ value @ℤ")
+      (compiled "class tag:[A:*; *] { value:ℤ } bizen:ℤ tag { value ^ +0 } let choose:[outer:ℤ tag; inner:ℤ tag; ℤ] ≔ value @ℤ")
       "(+1 tag_make) choose (+2 tag_make)"
       "+2",
     normalisesAll
       "a dictionary's private identity cannot capture source names"
       ( compiled
           """
-          class tag:[A:*; *] { let value:ℤ }
+          class tag:[A:*; *] { value:ℤ }
           let bizen_1 ≔ +10
-          bizen:ℤ tag { let value ≔ +1 }
+          bizen:ℤ tag { value ^ +1 }
           let bizen_0 ≔ +20
           let answer:ℤ ≔ value @ℤ
           """
       )
       [("bizen_1", "+10"), ("bizen_0", "+20"), ("answer", "+1")],
     expectEq "a law assumed with sorry is reported, a proved one is not" (Right ["bizen unit second"]) $
-      sorryAssumptions <$> compiled (lawClasses ++ firstInstance ++ "bizen:unit second { let right ≔ {_ ^ yea} let rule_right ≔ sorry }"),
+      sorryAssumptions <$> compiled (lawClasses ++ firstInstance ++ "bizen:unit second { _ right ^ yea, rule_right ^ sorry }"),
     -- a law is an ordinary member, so its name is a top-level accessor.
     rejectContaining "two classes cannot share a law name" "top-level name repeateth 'rule'" $
-      compiled (lawClasses ++ "class third:[A:*; *] { let rule:[x:A; x = x] }"),
+      compiled (lawClasses ++ "class third:[A:*; *] { rule:[x:A; x = x] }"),
     accepts "a law is projected like any other member" $ compiled (lawClasses ++ firstInstance ++ "let proof:[(only left) = yea] ≔ rule @unit only"),
     normalisesTo
       "an inline parent's law useth the projected dictionary and its arguments"
       ( compiled
           """
           type box:[A:*; *] { wrap:[A; A box] }
-          class parent:[A:*; *] { let keep:[A; A] let rule:[x:A; (x keep) = x] }
-          class child:[A:*; *] (A box) parent { let tag:ℕ }
-          bizen:[@A:*; A child] { let keep:[x:;] ≔ x let rule ≔ {_ ^ reflect} let tag ≔ 0 }
+          class parent:[A:*; *] { keep:[A; A], rule:[x:A; (x keep) = x] }
+          class child:[A:*; *] (A box) parent { tag:ℕ }
+          bizen:[@A:*; A child] { x keep ^ x, _ rule ^ reflect, tag ^ 0 }
           """
       )
       "(+1 wrap) keep"
@@ -381,15 +381,15 @@ selectionTests =
     expectEq "generated dictionary binders cannot capture type parameters" (Right [True, True, True]) $
       traverse
         ( \parameter -> do
-            program <- compiled ("class parent:[A:*; *] { let get:A } class tag:[" ++ parameter ++ ":*; *] " ++ parameter ++ " parent { let value:" ++ parameter ++ " } bizen:ℤ parent { let get ≔ +1 } bizen:ℤ tag { let value ≔ +2 }")
+            program <- compiled ("class parent:[A:*; *] { get:A } class tag:[" ++ parameter ++ ":*; *] " ++ parameter ++ " parent { value:" ++ parameter ++ " } bizen:ℤ parent { get ^ +1 } bizen:ℤ tag { value ^ +2 }")
             sameNormalIn program "value @ℤ" "+2"
         )
         ["dictionary", "parent_1", "field_value"],
     -- a member that nameth itself useth the class, as any visible name doth; as
     -- in lean, a recursive member is an ordinary recursive let.
     rejectContaining "a member naming itself refereth to the class" "no bizen of class 'count'" $
-      compiled (countClass ++ "bizen:ℕ count { let length:[ℕ; ℕ] ≔ { 0 ^ 0, n next ^ (n length) next } }"),
-    normalisesTo "a recursive member is a recursive let" (compiled (countClass ++ "let natural_length:[ℕ; ℕ] ≔ { 0 ^ 0, n next ^ (n natural_length) next } bizen:ℕ count { let length ≔ natural_length }")) "2 length" "2",
+      compiled (countClass ++ "bizen:ℕ count { length ^ { 0 ^ 0, n next ^ (n length) next } }"),
+    normalisesTo "a recursive member is a recursive let" (compiled (countClass ++ "let natural_length:[ℕ; ℕ] ≔ { 0 ^ 0, n next ^ (n natural_length) next } bizen:ℕ count { length ^ natural_length }")) "2 length" "2",
     -- `* out` letth search find a parameter, as lean's `outParam` doth; an
     -- unknown input parameter leaveth the goal waiting.
     expectEq "an output parameter is found by instance search" (Right "string") $
@@ -397,21 +397,21 @@ selectionTests =
     rejectContaining "an unknown input parameter leaveth its goal unsolved" "still unknown" $ compiled (converting ""),
     rejectContaining "an output parameter is explicit" "an output parameter is written name:type out, without '@'" $ compiled "class bad:[@A:* out; *] {}",
     rejectContaining "a parent applieth a class" "a parent must apply a class" $ compiled "class bad:[A:*; *] A {}",
-    normalisesTo "incomparable matching bizens follow declaration order" (compiled (choice ++ "bizen:[@A:*; ℤ choice A] { let selected ≔ +1 } bizen:[@A:*; A choice ℤ] { let selected ≔ +2 } let answer:ℤ ≔ selected @ℤ @ℤ")) "answer" "+2",
+    normalisesTo "incomparable matching bizens follow declaration order" (compiled (choice ++ "bizen:[@A:*; ℤ choice A] { selected ^ +1 } bizen:[@A:*; A choice ℤ] { selected ^ +2 } let answer:ℤ ≔ selected @ℤ @ℤ")) "answer" "+2",
     accepts "a nested requirement left open faileth its candidate rather than waiting" $
       compiled
         """
-        class named:[A:*; *] { let name:A }
+        class named:[A:*; *] { name:A }
         class base:[A:*; *] {}
-        bizen:[@A:*; @:A base; A named] { let name ≔ sorry }
+        bizen:[@A:*; @:A base; A named] { name ^ sorry }
         class carrying:[R:*; M:*; *] R base, M named {}
         let pick:[@R:*; @M:*; @:R carrying M; M] ≔ name
         """,
     rejectContaining "a candidate cannot require its own goal" "cyclic instance search" $
       compiled
         """
-        class loop:[A:*; *] { let value:A }
-        bizen:[@A:*; @:A loop; A loop] { let value ≔ value }
+        class loop:[A:*; *] { value:A }
+        bizen:[@A:*; @:A loop; A loop] { value ^ value }
         let answer:ℤ ≔ value
         """
   ]
@@ -420,40 +420,40 @@ selectionTests =
       """
       type truth:* { yea:truth, nay:truth }
       type unit:* { only:unit }
-      class first:[A:*; *] { let left:[A; truth] let rule:[x:A; (x left) = yea] }
-      class second:[A:*; *] { let right:[A; truth] let rule_right:[x:A; (x right) = yea] }
+      class first:[A:*; *] { left:[A; truth], rule:[x:A; (x left) = yea] }
+      class second:[A:*; *] { right:[A; truth], rule_right:[x:A; (x right) = yea] }
 
       """
-    firstInstance = "bizen:unit first { let left ≔ {_ ^ yea} let rule ≔ {_ ^ reflect} }"
-    countClass = "class count:[A:*; *] { let length:[A; ℕ] }"
-    choice = "class choice:[A:*; B:*; *] { let selected:ℤ }"
-    converting output = "class convert:[A:*; B:*" ++ output ++ "; *] { let into:[A; B] } bizen:ℤ convert string { let into: [_:;] ≔ 'one' } let value ≔ +1 into"
-    blanket = "bizen:[@A:*; @B:*; A choice B] { let selected ≔ +0 }"
-    repeated = "bizen:[@A:*; A choice A] { let selected ≔ +1 }"
-    marker kind = "let →:[A:*; B:*; *] ≔ [A; B] class marker:[F:[*; *; *]; *] { let mark:[@A:*; A F A; ℤ] } " ++ kind ++ ":→ marker { let mark: [_:;] ≔ +7 } let value:ℤ ≔ ({x ^ x}:[ℤ; ℤ]) mark"
-    endomorphisms body = "class arrows:[object:*; *] { let ➝:[object; object; *] } bizen fallback:* arrows { let ➝:[A, B:;] ≔ [A; B] } let applied:[@:object arrows; @a:object; f:a ➝ a; *] ≔ [g:a ➝ a; a ➝ a] let twice:{x:ℤ ^ x} applied ≔ " ++ body
+    firstInstance = "bizen:unit first { _ left ^ yea, _ rule ^ reflect }"
+    countClass = "class count:[A:*; *] { length:[A; ℕ] }"
+    choice = "class choice:[A:*; B:*; *] { selected:ℤ }"
+    converting output = "class convert:[A:*; B:*" ++ output ++ "; *] { into:[A; B] } bizen:ℤ convert string { _ into ^ 'one' } let value ≔ +1 into"
+    blanket = "bizen:[@A:*; @B:*; A choice B] { selected ^ +0 }"
+    repeated = "bizen:[@A:*; A choice A] { selected ^ +1 }"
+    marker kind = "let →:[A:*; B:*; *] ≔ [A; B] class marker:[F:[*; *; *]; *] { mark:[@A:*; A F A; ℤ] } " ++ kind ++ ":→ marker { _ mark ^ +7 } let value:ℤ ≔ ({x ^ x}:[ℤ; ℤ]) mark"
+    endomorphisms body = "class arrows:[object:*; *] { ➝:[object; object; *] } bizen fallback:* arrows { A ➝ B ^ [A; B] } let applied:[@:object arrows; @a:object; f:a ➝ a; *] ≔ [g:a ➝ a; a ➝ a] let twice:{x:ℤ ^ x} applied ≔ " ++ body
 
 constructionTests :: [Test]
 constructionTests =
   [ -- the hole for `keep`'s dictionary sitteth under `a`, so its solution is
     -- `λ a. #instance_n`; applied to `a`, it must not force the record.
     expectEq "a dictionary found under a binder stayeth folded in the final term" (Right ["#instance_0", "#instance_0"]) $ do
-      program <- compiled "class stable:[A:*; *] { let keep:[A; A] } bizen: ℕ stable { let keep:[x:;] ≔ x } let twice:[a: ℕ; ℕ] ≔ (a keep) keep"
+      program <- compiled "class stable:[A:*; *] { keep:[A; A] } bizen: ℕ stable { x keep ^ x } let twice:[a: ℕ; ℕ] ≔ (a keep) keep"
       let globals term = [symbolName name | Global name _ <- subterms term, symbolName name `notElem` ["ℕ", "keep"]]
       pure [name | (symbol, result) <- sourceDefinitions program, symbolName symbol == "twice", name <- globals (inferredTerm result)],
     normalisesTo
       "a bizen may reuse an ordinary dictionary defined before its class"
-      (compiled "let dictionary ≔ 7 tag_make class tag:* { let value:ℕ } let read_value:[dictionary:tag; ℕ] ≔ value bizen:tag { let value ≔ dictionary read_value } let answer:ℕ ≔ value")
+      (compiled "let dictionary ≔ 7 tag_make class tag:* { value:ℕ } let read_value:[dictionary:tag; ℕ] ≔ value bizen:tag { value ^ dictionary read_value } let answer:ℕ ≔ value")
       "answer"
       "7",
     normalisesTo
       "named members supply an ordinary dictionary and its dependent law"
-      (compiled "class stable:[A:*; *] { let keep:[A; A] let rule:[x:A; (x keep) = x] } bizen:[@A:*; A stable] { let keep:[x:;] ≔ x let rule:[x:;] ≔ reflect } let proof:3 = 3 ≔ 3 rule")
+      (compiled "class stable:[A:*; *] { keep:[A; A], rule:[x:A; (x keep) = x] } bizen:[@A:*; A stable] { x keep ^ x, x rule ^ reflect } let proof:3 = 3 ≔ 3 rule")
       "proof"
       "(reflect:3 = 3)",
     normalisesTo
       "dictionary fields may supply a type, its value, and a dependent proof"
-      (compiled "class chosen:* { let carrier:* let item:carrier let rule:item = item } bizen:chosen { let rule ≔ reflect let item ≔ 3 let carrier ≔ ℕ } let proof:3 = 3 ≔ rule")
+      (compiled "class chosen:* { carrier:*, item:carrier, rule:item = item } bizen:chosen { rule ^ reflect, item ^ 3, carrier ^ ℕ } let proof:3 = 3 ≔ rule")
       "proof"
       "(reflect:3 = 3)"
   ]
@@ -499,8 +499,8 @@ morphismTests =
       let first:[@A, @B:*; A pair B; A] ≔ {a pair_of _ ^ a}
       let second:[@A, @B:*; A pair B; B] ≔ {_ pair_of b ^ b}
       bizen:[@: A morphisms; @: B morphisms; (A pair B) morphisms] {
-        let ➝: [p, q:;] ≔ ((p first) ➝ (q first)) pair ((p second) ➝ (q second))
-        let then: [f, g:;] ≔ ((f first) then (g first)) pair_of ((f second) then (g second))
+        p ➝ q ^ ((p first) ➝ (q first)) pair ((p second) ➝ (q second)),
+        f then g ^ ((f first) then (g first)) pair_of ((f second) then (g second))
       }
 
       """
@@ -508,8 +508,8 @@ morphismTests =
       compiled
         ( """
           let →:[A:*; B:*; *] ≔ [A; B]
-          class morphisms:[object:*; *] { let ➝:[object; object; *] let then:[@a:object; @b:object; @c:object; a ➝ b; b ➝ c; a ➝ c] }
-          bizen fallback:* morphisms { let ➝ ≔ → let then: [f:; g:; a:;] ≔ (a f) g }
+          class morphisms:[object:*; *] { ➝:[object; object; *], then:[@a:object; @b:object; @c:object; a ➝ b; b ➝ c; a ➝ c] }
+          bizen fallback:* morphisms { ➝ ^ →, f then g a ^ (a f) g }
           type bit:* { low:bit, high:bit }
 
           """

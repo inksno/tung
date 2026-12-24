@@ -9,7 +9,7 @@ import Test.Compile (compileSource)
 import Test.Harness (Test, evaluateSource, expectEq)
 import Test.Support
 import Tung.Core
-import Tung.Source (SourceProgram)
+import Tung.Source (SourceProgram, sourceDefinitions, sourceEnvironment)
 
 group :: IO [Test]
 group = do
@@ -217,8 +217,26 @@ familyTests =
       (family "let carried: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; j: 𝕀; ({i ^ (i p) maybe} transport ({_ ^ {j = 0 ^ a some}} compose 0 1 (a some))) = ({_ ^ {j = 0 ^ (p transport a) some}} compose 0 1 ((p transport a) some))] ≔ reflect"),
     rejectContaining
       "coercion along an indexed family moveth a constructor's fields, then carrieth it formally along the indices left unmatched"
-      "unify {a ^ v1 vec ({b ^ {a = 0 ^ 1, a = 1 ^ 1}} compose 0 1 1)} carry 0 1 (({a ^ a v2} transport v3) cons ({a ^ v1 vec ({b ^ {a = 0 ^ 0, a = 1 ^ 0}} compose 0 1 0)} carry 0 1 nil))"
+      "carry 1 0 (({a ^ a v2} transport v3) cons"
       (family "let shown: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; ({i ^ (i p) vec 1} transport (a cons nil)) = ((p transport a) cons nil)] ≔ reflect"),
+    -- `moved` is computed before the face maketh its two points one, so its
+    -- normal form must then be the value itself.
+    accepts
+      "a coercion computed between two points is its value where they meet"
+      ( family
+          """
+          let still: [@A: *; @B: *; p: {_ ^ *} path A B; r, s: 𝕀; a: r p; (s p) vec 1]
+            ≔ (let moved: (s p) vec 1 ≔ {i ^ (i p) vec 1} coerce r s (a cons nil)
+               yield {_ ^ {s = r ^ a cons nil}} compose 0 1 moved)
+          """
+      ),
+    expectEq "a coercion's normal form keepeth its type" (Right ()) do
+      program <- family "let moved: [@A: *; @B: *; p: {_ ^ *} path A B; @m: ℕ; q: {_ ^ ℕ} path 1 m; a: A; s: 𝕀; (s p) vec (s q)] ≔ {i ^ (i p) vec (i q)} coerce 0 s (a cons nil)"
+      sequence_
+        [ normalise (sourceEnvironment program) (inferredTerm definition) >>= \term -> validate (sourceEnvironment program) definition {inferredTerm = term}
+        | (symbol, definition) <- sourceDefinitions program,
+          symbolName symbol == "moved"
+        ],
     accepts
       "an eliminator computeth on a formal coercion by coercing in the motive"
       (family "let one: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; (({i ^ (i p) vec 1} transport (a cons nil)) vec_size) = 1] ≔ reflect\nlet zero: [@m: ℕ; q: {_ ^ ℕ} path 0 m; (({i ^ ℕ vec (i q)} transport nil) vec_size) = 0] ≔ reflect"),
@@ -582,6 +600,7 @@ higherTests =
     rejectContaining "a path constructor's type stayeth put along its path" "must remain uniform" (compile "type moving: [A: *; *] {\n  point: A moving,\n  bend: [p: {_ ^ *} path A A; {i ^ (i p) moving} path point point]\n}"),
     rejectContaining "a path field taketh no inputs" "a path field cannot take inputs" (compile "type many: * {\n  one: many,\n  two: many,\n  all: [f: [ℕ; {_ ^ many} path one two]; many]\n}"),
     rejectContaining "a path constructor's type recurreth through no container" "cannot recur through a container" (compile "type row: [A: *; *] {\n  stop: A row,\n  more: [A; A row; A row]\n}\ntype tree: * {\n  leaf: tree,\n  node: [tree row; tree],\n  twist: {_ ^ tree} path leaf leaf\n}"),
+    rejectContaining "a type recurreth through no container with a path constructor" "cannot recur through a container" (higher "type tree: * {\n  leaf: tree,\n  node: [tree truncate; tree]\n}"),
     runs "a square at its ends runneth as its sides" "eval ok: 0" (squaresSource ++ "\nlet count: [sphere; ℕ] ≔ {s ^ {_: sphere ^ ℕ} unbuild sphere 0 {_ ^ {_ ^ 0}} s}\nyield (1 (0 surface)) count"),
     runs "a path constructor at an end runneth as that end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}\nyield (0 loop) around"),
     runs "a path constructor runneth at a point as its end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}\nlet middle: [𝕀; ℕ] ≔ {i ^ (i loop) around}\nyield 0 middle")

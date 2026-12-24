@@ -169,7 +169,7 @@ test("explicit type arguments retain type roles among value arguments", async ()
 test("compiler roles use GADT, class and pattern grammar", async () => {
   const source =
     "show type tag: [a:*; *] { integer: ℤ tag, boolean: 𝟚 tag }\n" +
-    "show class functor:[f:[*; *]; *] { let value_type:* let typed:value_type let map:[@a:*; @b:*; a f; [a; b]; b f] let map_identity:[@a:*; af:a f; (af map identity) = af] }\n" +
+    "show class functor:[f:[*; *]; *] { value_type:*, typed:value_type, map:[@a:*; @b:*; a f; [a; b]; b f], map_identity:[@a:*; af:a f; (af map identity) = af] }\n" +
     "show let void:[@f:[*; *]; @:f functor; @a:*; af:a f; 𝟙 f] ≔ af map {_ ^ only}\n" +
     "let read:[ℤ tag; ℤ] ≔ { x integer ^ x }";
   const labels = await sourceLabels(source);
@@ -198,7 +198,7 @@ test("compiler roles use GADT, class and pattern grammar", async () => {
 test("local polymorphic binders have compiler roles in declarations", async () => {
   const source =
     "type packed: * { pack: [@a:*; a; packed] }\n" +
-    "class hath_≍:[a:*; *] { let rule:[@b:*; x:b; x = x] }\n" +
+    "class hath_≍:[a:*; *] { rule:[@b:*; x:b; x = x] }\n" +
     "bizen:[@a:*; a hath_≍] {}";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("x"), [undefined, undefined, undefined]);

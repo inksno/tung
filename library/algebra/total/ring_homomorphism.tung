@@ -11,19 +11,18 @@ bring is.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
-show type homomorphism: [domain, codomain: *; @: domain ring; @: codomain ring;
-  *] {
-    make: [map: [domain; codomain];
-      +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))];
-      ·_map: [a, b: domain; ((a · b) map) = ((a map) · (b map))];
-      domain homomorphism codomain]
+show record homomorphism: [domain, codomain: *; @: domain ring;
+  @: codomain ring; *] {
+    map  : [domain; codomain],
+    +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))],
+    ·_map: [a, b: domain; ((a · b) map) = ((a map) · (b map))]
   }
 
 ## the additive group homomorphism that a ring homomorphism keepeth.
 let additive
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     domain group_homomorphism~homomorphism codomain]
-  ≔ f.map group_homomorphism~make f.+_map
+  ≔ comatch { map ^ f.map, +_map ^ f.+_map }
 
 ## the values that `f` sendeth to `zero`.
 show let kernel
@@ -48,14 +47,16 @@ show let -_map
 show let kernel_ideal
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     (f kernel) ideal]
-  ≔ (f zero_map) ideal~make ((f additive) kernel_+) ((f additive) kernel_-) {
-    r, a, in_a ^ >{transit,
+  ≔ comatch {
+    zero_in       ^ f zero_map,
+    +_in          ^ (f additive) kernel_+,
+    -_in          ^ (f additive) kernel_-,
+    r ·_in a in_a ^ >{transit,
       r f.·_map a,
       ((r f.map) ·) leibnitz in_a,
       (r f.map) ·_zero
-    }
-  } {
-    a, r, in_a ^ >{transit,
+    },
+    a in_· r in_a ^ >{transit,
       a f.·_map r,
       (_ · (r f.map)) leibnitz in_a,
       (r f.map) zero_·

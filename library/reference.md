@@ -15,7 +15,12 @@ ascii spelling of its class name.
   homomorphisms and ideals: `algebra/order/`, `algebra/total/` for operations
   on every pair of values, and `algebra/partial/` for categories, whose
   morphisms compose only where their ends meet.
-- `logic/` holdeth the connectives `∧` and `∨` and the diagonal theorem.
+- `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
+  classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
+  its other laws follow from it. no other library module may bring it, nor
+  may `often.tung` show it, so what is constructive stayeth so. its laws are
+  for propositions: `double_negation_type_¬` proveth, with no axiom, that
+  double negation cannot hold of every type.
 - `homotopy/` holdeth paths, equivalences, and what is built from them:
   quotients, truncations, fibres, and truth values.
 - `finite/` holdeth the types with a known number of values, `number/` the
@@ -27,7 +32,8 @@ ascii spelling of its class name.
   `type/string/`.
 
 - partial and total order are separate. lower and upper semilattices stand
-  alone; a lattice requireth both and swallowing.
+  alone; a lattice requireth both and swallowing. `lattice_distributive`
+  stateth `⋏_⋎` alone, and its module proveth `⋎_⋏` of every one.
 - naturals and integers provide exact euclidean division. dividing by zero
   giveth the quotient zero and the dividend as leftover, as lean's
   `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
@@ -48,14 +54,15 @@ ascii spelling of its class name.
   taketh the suffix `_co`, for its dual. the dual concept the module
   declareth taketh the prefix `co` instead, as `colimit` in `limit_co.tung`
   and `comonad` in `monad_co.tung`, and its other names are those of the
-  base module: two colimits are compared by `limit_co~unique`, as two limits
-  by `limit~unique`, and a comonad is built by `monad_co~make`, as a monad
-  by `monad~make`. a dual with a name of its own keepeth it, in a module of
+  base module: two limits of a diagram in a dual, as two colimits, coproducts,
+  coequalisers, pushouts, or initial objects, are compared by the one
+  `limit_co~unique`, as two limits by `limit~unique`. a comonad is built from its natural transformations by
+  `monad_co~make`, since its fields are a monad's on the dual. a dual with a name of its own keepeth it, in a module of
   that name: `limit/initial.tung` is the dual of `limit/terminal.tung`, and
   `limit/pushout.tung` of `limit/pullback.tung`.
   `universal.tung`, `cone.tung`, `limit.tung`, `adjoint.tung`,
   `equivalent.tung`, `algebra.tung`, `monad.tung`, and `kan.tung` declare no
-  class but state structures as types whose one constructor carrieth the data,
+  class but state structures as records whose fields are the data,
   its laws, and its uniqueness where it hath one; a module owneth one data
   type, so each structure hath its own. `monoidal.tung` and `closed.tung` are
   classes of one category, and `⊗` is a `bifunctor`.
@@ -79,11 +86,11 @@ ascii spelling of its class name.
   two. where a module seeth two of these, each use is qualified, as
   `semigroupoid~▽`, `functor~▷`, and `combinator~▷`.
 - a functor is a value, as a homomorphism is: `F: A ⇒ B` carrieth
-  `F.object`, `F.map`, and their laws, built by `functor~make`, so two functors
+  `F.object`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,
   as `F ▷ G` and `F dual_⇒`. a natural transformation is a value too:
-  `s: F ⇛ G` carrieth `a s.component` and `f s.natural`, built by
-  `natural~make`, and a structure whose parts are natural, as an adjunction's
+  `s: F ⇛ G` carrieth `a s.component` and `f s.natural`,
+  and a structure whose parts are natural, as an adjunction's
   unit or a monad's `pure`, holdeth them as such values. two with the same
   components may differ in their proofs, so laws about them compare
   components. `bifunctor.tung` is still a class of three categories: a
@@ -97,8 +104,8 @@ ascii spelling of its class name.
 - universal morphisms, cones, and limits are values: `u: b universal F`
   carrieth `u.object`, `u.morphism` from `b` into its image, and `factor`;
   `c: F cone` over a diagram `F: A ⇒ B` carrieth `c.apex`, `c.project`, and
-  `c.natural`, and `l: F limit` carrieth the same and `factor`, which taketh a
-  cone, and `l to_cone` is its own cone. two values of one such type are told
+  `c.natural`, and `l: F limit` carrieth its own cone `l.cone` and `factor`,
+  which taketh another cone. two values of one such type are told
   apart and compared by `unique`. a dual is the same structure over the duals
   of `dual.tung` and taketh the prefix `co`, as `couniversal`, `colimit`,
   `comonad`, `cokan`, and `coyoneda`; `≅_unmake` bringeth its isomorphism
@@ -106,18 +113,21 @@ ascii spelling of its class name.
   the initial algebra `initial` of `algebra.tung`.
 - `limit/` holdeth the special limits, each a limit of a diagram from a small
   shape: `object terminal` of the empty diagram from `𝟘`, `a₀ product a₁`,
-  `f equaliser g`, and `f pullback g`. each of these modules but
-  `terminal.tung`, whose shape is the empty category of
-  `concrete/zero.tung`, owneth its shape as its one data type, whose objects are named by the objects they
-  go to, as `o₀` to `a₀`, and whose morphisms `a ➝ b` its category bizen
-  computeth by matching on the objects: `𝟙` for an identity, `𝟘` where there
-  is none, and `𝟚` for an equaliser's two. each module showeth its `diagram`
-  and a `make` that buildeth the limit from its usual parts, and the others a
-  cone from those parts for `factor`: `fan`, `fork`, and `square`. `unique` of
-  `limit.tung` compareth two. a dual, `initial`, `coproduct` of
+  `f equaliser g`, and `f pullback g`. `terminal`'s shape is the empty
+  category of `concrete/zero.tung`; the others share the one shape of
+  `limit/shape.tung`, `edge shape`, whose objects are an `a source` for each
+  `a: A` and a `b target` for each `b: B`, and whose morphisms are `a edge b`
+  beside the identities, `a₀ = a₁` and `b₀ = b₁`. a product hath two sources,
+  `yea` and `nay`, and no target; an equaliser one source and one target with
+  two edges; and a pullback two sources with one edge each to one target. the
+  category's laws, the functor laws of `shape~diagram`, and the naturality of
+  `make_cone` are proved there once. `shape~make` buildeth a limit whose
+  factoring is stated of the sources alone, since each target is reached by an
+  edge. each special limit showeth its `diagram` and a `make` that buildeth it
+  from its usual parts, and all but `terminal` a cone from those parts for
+  `factor`: `fan`, `fork`, and `square`. a dual, `initial`, `coproduct` of
   `product_co.tung`, `coequaliser` of `equaliser_co.tung`, or `pushout`, is
-  the same limit in the dual category and owneth no shape; its module's
-  `unique` compareth two.
+  the same limit in the dual category.
 - `monic.tung` and `epic.tung` are classes of a morphism, as lean's `Mono`
   and `Epi`: `f monic` cancelleth `f` on the right of a composition and
   `f epic` on the left. each is its own module, as a class module owneth one
@@ -165,8 +175,8 @@ ascii spelling of its class name.
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
-  and `hath_-` and stateth `+_-` and `-_+` itself; a derived bizen maketh every
-  ring a `group_+`, so a ring reacheth `+` through one dictionary path, as
+  and `hath_-` and stateth `+_-` itself, from which `-_+` followeth as `+`
+  commuteth; a derived bizen maketh every ring a `group_+`, so a ring reacheth `+` through one dictionary path, as
   pointwise function rings and modules need. `module` is an additive `group_+`
   a ring acteth on by `∘`; every ring is a module over itself. `normed` addeth
   the norm laws over a totally ordered scalar ring and giveth every normed

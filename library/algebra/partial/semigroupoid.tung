@@ -2,11 +2,9 @@ bring combinator.tung
 bring is.tung
 
 show class semigroupoid: [object: *; *] {
-  let ➝: [object; object; *]
-
-  let ▽: [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c]
-
-  let ▽_▽: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
+  ➝  : [object; object; *],
+  ▽  : [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c],
+  ▽_▽: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
     ((f ▽ g) ▽ h) = (f ▽ (g ▽ h))]
 }
 
@@ -16,9 +14,7 @@ show let △
   ≔ f ▽ g
 
 bizen fallback: * semigroupoid {
-  let ➝ ≔ →
-
-  let ▽: [f, g:;] ≔ f ▷ g
-
-  let ▽_▽: [_, _, _:;] ≔ reflect
+  ➝         ^ →,
+  f ▽ g     ^ f ▷ g,
+  _ ▽_▽ _ _ ^ reflect
 }

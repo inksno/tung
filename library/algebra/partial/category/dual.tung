@@ -11,39 +11,39 @@ show let unmake: [@object: *; a make: object dual; object] ≔ a
 
 ## dual semigroup.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
-  let ➝: [a, b:;] ≔ (b unmake) ➝ (a unmake)
-
-  let ▽: [f, g:;] ≔ g ▽ f
-
-  let ▽_▽: [f, g, h:;] ≔ (h ▽_▽ g f) symmetry
+  a ➝ b     ^ (b unmake) ➝ (a unmake),
+  f ▽ g     ^ g ▽ f,
+  f ▽_▽ g h ^ (h ▽_▽ g f) symmetry
 }
 
 bizen: [@: object category; (object dual) category] {
-  let identity ≔ category~identity @object
-
-  let identity_▽: [f:;] ≔ f ▽_identity @object
-
-  let ▽_identity: [f:;] ≔ f category~identity_▽ @object
+  identity     ^ category~identity @object,
+  f identity_▽ ^ f ▽_identity @object,
+  f ▽_identity ^ f category~identity_▽ @object
 }
 
 bizen: [@: object groupoid; (object dual) groupoid] {
-  let invert: [f:;] ≔ f invert @object
-
-  let ▽_invert: [f:;] ≔ f invert_▽ @object
-
-  let invert_▽: [f:;] ≔ f groupoid~▽_invert @object
+  f invert   ^ f invert @object,
+  f ▽_invert ^ f invert_▽ @object,
+  f invert_▽ ^ f groupoid~▽_invert @object
 }
 
 ## a functor is a functor between the duals of its categories.
 show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B dual)]
-  ≔ {a ^ ((a unmake) f.object) make} functor~make {h ^ h f.map} {
-    @a ^ f.identity_map @(a unmake)
-  } {h₀, h₁ ^ h₁ f.▽_map h₀}
+  ≔ comatch {
+    a object        ^ ((a unmake) f.object) make,
+    h map           ^ h f.map,
+    identity_map @a ^ f.identity_map @(a unmake),
+    h₀ ▽_map h₁     ^ h₁ f.▽_map h₀
+  }
 
 ## an isomorphism of the dual is an isomorphism of `object`, its morphisms
 ## turned around.
 show let ≅_unmake
   : [@: object category; @a, @b: object; i: (a make) ≅ (b make); a ≅ b]
-  ≔ match i {
-    f isomorphism~make g f_g g_f ^ g isomorphism~make @object f f_g g_f
+  ≔ comatch {
+    forth      ^ i.back,
+    back       ^ i.forth,
+    forth_back ^ i.forth_back,
+    back_forth ^ i.back_forth
   }

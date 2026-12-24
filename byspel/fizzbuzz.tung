@@ -8,20 +8,18 @@ let can_divide
   ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {
-  fizz: _fizzbuzz,
-  buzz: _fizzbuzz,
+  fizz    : _fizzbuzz,
+  buzz    : _fizzbuzz,
   fizzbuzz: _fizzbuzz,
-  raw: [ℤ; _fizzbuzz]
+  raw     : [ℤ; _fizzbuzz]
 }
 
-bizen: _fizzbuzz hath_to string {
-  let convert ≔ {
-    fizz     ^ 'fizz',
-    buzz     ^ 'buzz',
-    fizzbuzz ^ 'fizzbuzz',
-    n raw    ^ n to @string
-  }
-}
+bizen: _fizzbuzz hath_to string { convert ^ {
+  fizz     ^ 'fizz',
+  buzz     ^ 'buzz',
+  fizzbuzz ^ 'fizzbuzz',
+  n raw    ^ n to @string
+} }
 
 let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
   ≔ match +3 can_divide integer, +5 can_divide integer {

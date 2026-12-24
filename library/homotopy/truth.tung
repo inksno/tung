@@ -105,8 +105,9 @@ show let proposition_path_over
   ≔ {i ^ i ((C coerce 0 i a) (i each) (C coerce 1 i b))}
 
 ## a truth value: a type that is a proposition.
-show type truth: * {
-  make: [proof: *; proof_proposition: proof proposition; truth]
+show record truth: * {
+  proof            : *,
+  proof_proposition: proof proposition
 }
 
 ## truth values that imply each other are joined, along the path of types
@@ -119,12 +120,14 @@ show let extend
         c ^ ((c f) g) a.proof_proposition c
       }) ≃_to_path
     yield {
-      i ^
-        (i u) make
-          (i
+      i ^ comatch {
+        proof             ^ i u,
+        proof_proposition ^
+          i
             ({j ^ (j u) proposition} proposition_path_over {
               _ ^ proposition_proposition
-            } a.proof_proposition b.proof_proposition))
+            } a.proof_proposition b.proof_proposition)
+      }
     }
   )
 
@@ -140,7 +143,7 @@ let lemma_carry: [a: truth; @B: *; u: a.proof ≡ B; i: 𝕀; (i u) proposition]
 let lemma_square
   : [a, b: truth; p, q: a ≡ b;
     S: {i ^ (i p).proof} ≡ @(a.proof ≡ b.proof) {i ^ (i q).proof}; p ≡ q]
-  ≔ {j ^ {i ^ (i (j S)) make ({k ^ {
+  ≔ {j ^ {i ^ comatch { proof ^ i (j S), proof_proposition ^ {k ^ {
     i = 0 ^
       k ((a lemma_carry (j S) 0) proposition_proposition a.proof_proposition),
     i = 1 ^
@@ -153,7 +156,7 @@ let lemma_square
       k
         ((a lemma_carry (1 S) i) proposition_proposition
           (i q).proof_proposition)
-  }} compose 0 1 (a lemma_carry (j S) i))}}
+  }} compose 0 1 (a lemma_carry (j S) i) }}}
 
 ## truth values form a set: the types along two paths between truth values
 ## are joined, since paths of types into a proposition form a proposition.

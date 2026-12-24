@@ -20,9 +20,7 @@ let to_ℕ: [@n: ℕ; n natural_below; ℕ] ≔ {
 }
 
 ## the number a value below a bound nameth.
-bizen: [@n: ℕ; (n natural_below) hath_to ℕ] {
-  let convert ≔ to_ℕ
-}
+bizen: [@n: ℕ; (n natural_below) hath_to ℕ] { convert ^ to_ℕ }
 
 ## a value of `n natural_below` lieth below `n`.
 show let to_below: [@n: ℕ; i: n natural_below; (i to @ℕ) below n] ≔ match i {

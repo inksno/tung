@@ -13,7 +13,7 @@ import Data.List (find, intercalate)
 import Data.Maybe (fromMaybe, isJust)
 import Tung.Core.Literal (renderLiteral)
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..))
+import Tung.Identity (SymbolId (..), recordFields)
 
 -- how globals and universes print.
 data Shown = Shown
@@ -62,6 +62,10 @@ render display names = \case
   GlueIn _ cases value -> unwords [system (rendered names) [(caseFace glued, side) | (glued, side) <- cases], "englue", argument value]
   Unglue _ _ value -> argument value ++ " unglue"
   term@Apply {} -> case explicitSpine term of
+    (Global symbol _, values)
+      | Just fields <- recordFields symbol,
+        length fields == length values ->
+          "comatch {" ++ intercalate ", " [field ++ " ^ " ++ rendered names value | (field, value) <- zip fields values] ++ "}"
     (Global symbol _, value : rest)
       | Just field <- accessorField symbol ->
           application (argument value ++ "." ++ field) rest
@@ -103,9 +107,11 @@ atom display names = \case
 -- source names contain no dot; `type.field` is a hidden generated accessor.
 -- its receiver and field suffice even when the type hath an imported alias.
 accessorField :: SymbolId -> Maybe String
-accessorField symbol = case break (== '.') (symbolName symbol) of
-  (owner, '.' : field) | not (null owner), not (null field) -> Just field
-  _ -> Nothing
+accessorField symbol
+  | isJust (recordFields symbol) = Nothing
+  | otherwise = case break (== '.') (symbolName symbol) of
+      (owner, '.' : field) | not (null owner), not (null field) -> Just field
+      _ -> Nothing
 
 -- explicit arguments only, in order.
 explicitSpine :: Term -> (Term, [Term])

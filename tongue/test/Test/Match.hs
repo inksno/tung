@@ -120,7 +120,7 @@ tests example =
   ]
   where
     extended = compiled . (example ++)
-    morphisms = "let to:[A:*; B:*; *] ≔ [A; B] class kept:[➝:[*; *; *]; *] { let keep:[@A:*; A ➝ A] } bizen: to kept { let keep ≔ {a ^ a} } type morphism:[@➝:[*; *; *]; @kept:➝ kept; A:*; B:*; *] { morphism_of:[A ➝ B; A morphism B @➝] } "
+    morphisms = "let to:[A:*; B:*; *] ≔ [A; B] class kept:[➝:[*; *; *]; *] { keep:[@A:*; A ➝ A] } bizen: to kept { a keep ^ a } type morphism:[@➝:[*; *; *]; @kept:➝ kept; A:*; B:*; *] { morphism_of:[A ➝ B; A morphism B @➝] } "
     tags = "type tag:[bool; *] { mark:yes tag, other:no tag } "
     two = "((zero next) next)"
     four = "((((zero next) next) next) next)"

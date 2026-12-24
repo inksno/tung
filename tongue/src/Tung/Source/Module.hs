@@ -293,7 +293,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       AssumptionDeclaration {assumptionAnnotation} -> [assumptionAnnotation]
       InductiveDeclaration {..} -> inductiveSignature : map constructorAnnotation inductiveConstructors
       ClassDeclaration {..} -> map parameterType classDeclarationParameters ++ classDeclarationParents ++ [ty | ClassMember _ ty <- classDeclarationMembers]
-      InstanceDeclaration {..} -> instanceType : concat [maybe [] pure declarationAnnotation ++ [declarationBody] | Declaration {..} <- instanceMembers]
+      InstanceDeclaration {..} -> [instanceType, Comatch Nothing instanceMembers]
       _ -> []
     instanceClass InstanceDeclaration {instanceType} = lastQualifiedSegment <$> written instanceType
       where

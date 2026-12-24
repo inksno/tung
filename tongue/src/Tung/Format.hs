@@ -11,9 +11,9 @@
 -- - the document walketh the concrete tree: declarations and a bracket's items
 --   are the nodes the parser marked, each with its separator; an unmarked
 --   inside is one item, and a row's `;` endeth each alternative.
--- - one blank line parteth top-level declarations, and a class's or a bizen's
---   members; consecutive `bring`s stay together, sorted by path, and a block's
---   lets stand on consecutive lines. no other blank line surviveth.
+-- - one blank line parteth top-level declarations; consecutive `bring`s stay
+--   together, sorted by path, and a block's lets stand on consecutive lines. no
+--   other blank line surviveth.
 -- - a comment keepeth the lexer's attachment, a leading one at its item's
 --   indentation; this is the only layout read from the source.
 -- - a bracket fitteth its line or breaketh. a broken brace or parenthesis
@@ -23,13 +23,14 @@
 --   that line's indentation, even when that line continueth a wrapped head.
 -- - a declaration body of several items or holding declarations, and a case
 --   block of several rows, always break. declaration and `match` bodies are
---   padded, `{ … }`; other braces are not.
+--   padded, `{ … }`; other braces are not. rows on consecutive lines align
+--   their `^`, and the members of a type, record, or class their `:`.
 -- - a class's parents break before the first or after a comma, two columns in,
 --   and each stayeth whole.
 -- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `≔ body`
 --   taketh its own line two columns in, and `: annotation` stayeth beside the
---   name unless they do not fit together. without `≔`, as a class member or an
---   axiom, `: annotation` always stayeth beside the name and wrappeth. a body
+--   name unless they do not fit together. without `≔`, as an axiom,
+--   `: annotation` always stayeth beside the name and wrappeth. a body
 --   opening a brace, a declaration block, or a `match` openeth it on the `≔`
 --   line, and the binding need fit only to that opening.
 -- - a row's `^`, and a `≔` outside a declaration, keep the left side and break
@@ -91,7 +92,7 @@ data Node = Atom Piece | Bracket Piece Inside Piece
 
 data Inside = Inside
   { insideItems :: [[Node]],
-    -- the inside holdeth declarations, as a block or a class's members.
+    -- the inside holdeth declarations, as a block, or a type's or class's members.
     insideDeclares :: Bool,
     -- the inside holdeth case rows.
     insideRows :: Bool
@@ -140,17 +141,29 @@ tagRow item = case break (atomIn [TMapsTo]) item of
     semicolon : before@(_ : _) | atomIn [TSemicolon] semicolon -> start (columns (tagLast AlternativeEnd (reverse before))) ++ [semicolon]
     _ -> item
   where
-    columns = map \node -> if atomIn [TComma] node then after ColumnEnd node else node
-    start = \case
-      Atom piece : rest -> Atom piece {pieceBefore = RowStart : pieceBefore piece} : rest
-      Bracket open contents close : rest -> Bracket open {pieceBefore = RowStart : pieceBefore open} contents close : rest
+    columns = map \node -> if atomIn [TComma] node then tagAfter ColumnEnd node else node
+    start nodes' = case nodes' of
+      first : rest -> tagStart first : rest
       [] -> []
     tagLast tag nodes' = case reverse nodes' of
-      final : before -> reverse before ++ [after tag final]
+      final : before -> reverse before ++ [tagAfter tag final]
       [] -> []
-    after tag = \case
-      Atom piece -> Atom piece {pieceAfter = pieceAfter piece ++ [tag]}
-      Bracket open contents close -> Bracket open contents close {pieceAfter = pieceAfter close ++ [tag]}
+
+-- a member's name endeth before its `:`, for alignment.
+tagMember :: [Node] -> [Node]
+tagMember = \case
+  name@(Atom _) : rest@(colon : _) | atomIn [TColon] colon -> tagAfter TypeStart (tagStart name) : rest
+  item -> item
+
+tagStart :: Node -> Node
+tagStart = \case
+  Atom piece -> Atom piece {pieceBefore = RowStart : pieceBefore piece}
+  Bracket open contents close -> Bracket open {pieceBefore = RowStart : pieceBefore open} contents close
+
+tagAfter :: Tag -> Node -> Node
+tagAfter tag = \case
+  Atom piece -> Atom piece {pieceAfter = pieceAfter piece ++ [tag]}
+  Bracket open contents close -> Bracket open contents close {pieceAfter = pieceAfter close ++ [tag]}
 
 -- an atom that is one of these tokens.
 atomIn :: [Token] -> Node -> Bool
@@ -202,11 +215,11 @@ declarationDoc written =
    in commentsDoc comments <> case (declaresBody nodes, reverse nodes) of
         (True, Bracket open inside close : before)
           | braceLike open ->
-              headerDoc (reverse before) <> Text " " <> bracketDoc (if any (atomIn [TClass, TInstance]) nodes then MemberBody else DeclarationBody) open inside close
+              headerDoc (reverse before) <> Text " " <> bracketDoc DeclarationBody open inside {insideItems = map tagMember (insideItems inside)} close
         _ -> itemDoc nodes
   where
     declaresBody = \case
-      node : rest -> if atomIn [TExport] node then declaresBody rest else atomIn [TType, TClass, TInstance] node
+      node : rest -> if atomIn [TExport] node then declaresBody rest else atomIn [TType, TRecord, TClass, TInstance] node
       _ -> False
 
 -- a class's parents, all that followeth the one term of its signature, break
@@ -222,12 +235,12 @@ headerDoc nodes = case break (atomIn [TColon]) nodes of
       (parent, comma : rest) -> (parent ++ [comma]) : clauses rest
       (parent, []) -> [parent]
 
--- a brace that holdeth a type's constructors, a class's members, or a
--- bizen's members is a declaration body, and one after `match …` is a match
--- body: both are padded. a declaration body and a case block of more than one
--- row always break, and a blank line standeth between a class's or a bizen's
--- members.
-data Context = Ordinary | DeclarationBody | MemberBody | MatchBody
+-- a brace that holdeth a type's constructors, a record's fields, or a class's
+-- or a bizen's members is a declaration body, and one after `match …` or
+-- `comatch …` is a match body: both are padded. a declaration body or case
+-- block of more than one row always breaketh, but a comatch that fitteth
+-- stayeth on its line.
+data Context = Ordinary | DeclarationBody | MatchBody | ComatchBody
   deriving (Eq)
 
 -- an item is one slot, row, member, or argument of its bracket. a binding
@@ -297,7 +310,7 @@ splitAtToken wanted nodes = case break (atomIn [wanted]) nodes of
 opensBlock :: [Node] -> Bool
 opensBlock = \case
   Bracket open inside _ : _ -> braceLike open || insideDeclares inside
-  node : _ -> atomIn [TMatch] node
+  node : _ -> atomIn [TMatch, TComatch] node
   _ -> False
 
 braceLike :: Piece -> Bool
@@ -308,20 +321,24 @@ braceLike piece = maybe False (\token -> token == TLBrace || isBraceKeyword toke
 -- a term that doth not fit beginneth a continuation line, two columns in. a
 -- `match` head and a brace opening a block stay on the line before them.
 sequenceDoc :: [Node] -> Doc
-sequenceDoc = mconcat . snd . mapAccumL joined (Nothing, False)
+sequenceDoc = mconcat . snd . mapAccumL joined (Nothing, Ordinary)
   where
-    -- the state is the previous node, and whether a `match` head is open.
+    -- the state is the previous node, and the body that an open `match` or
+    -- `comatch` head awaiteth.
     joined (previous, matching) node =
-      let term = nodeDoc (if matching then MatchBody else Ordinary) node
+      let term = nodeDoc matching node
           stillMatching = case node of
-            Atom piece -> matching || pieceToken piece == Just TMatch
-            Bracket open _ _ -> matching && not (braceLike open)
+            Atom piece
+              | pieceToken piece == Just TMatch -> MatchBody
+              | pieceToken piece == Just TComatch -> ComatchBody
+            Bracket open _ _ | braceLike open -> Ordinary
+            _ -> matching
        in ( (Just node, stillMatching),
             case previous of
               Nothing -> term
               Just earlier
                 | glued (lastPiece earlier) (firstPiece node) -> term
-                | matching || pieceToken (lastPiece earlier) `elem` [Just TColon, Just TDollar] || braceLike (firstPiece node) -> Text " " <> term
+                | matching /= Ordinary || pieceToken (lastPiece earlier) `elem` [Just TColon, Just TDollar] || braceLike (firstPiece node) -> Text " " <> term
                 | otherwise -> Group (Nest 2 (Line <> term))
           )
 
@@ -354,13 +371,12 @@ bracketDoc context open Inside {..} close
   | maybe False isBraceKeyword (pieceToken open),
     first : rest <- insideItems =
       FromLine (Group (pieceDoc open <> itemDoc first <> Nest 2 (mconcat [Line <> itemDoc item | item <- rest]) <> SoftLine <> pieceDoc close))
-  | otherwise = blockDoc (context /= Ordinary) ((context `elem` [DeclarationBody, MemberBody] && (several || insideDeclares)) || (insideRows && several))
+  | otherwise = blockDoc (context /= Ordinary) ((context == DeclarationBody && several) || (insideRows && several && context /= ComatchBody))
   where
     has piece token = pieceToken piece == Just token
     several = length insideItems > 1
     blockDoc padded forced =
-      let between = if context == MemberBody then BlankLine else Line
-          inner = mconcat (zipWith (\index item -> (if index == (0 :: Int) then Nil else between) <> itemDoc item) [0 ..] insideItems)
+      let inner = mconcat (zipWith (\index item -> (if index == (0 :: Int) then Nil else Line) <> itemDoc item) [0 ..] insideItems)
           edge = if padded then Line else SoftLine
           body = pieceDoc open <> Nest 2 (edge <> inner) <> edge <> pieceDoc close
        in FromLine (if forced then Break body else Group body)

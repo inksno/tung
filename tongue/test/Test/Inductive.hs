@@ -63,7 +63,7 @@ tests =
       compile (naturalSource ++ "type bad:* { make:nat } "),
     rejectContaining "local inductive declarations cannot enter a let block" "must be top-level" $
       compile "let outer ≔ (let value ≔ * type local:* {} yield value)",
-    rejectContaining "a constructor requireth a written type" "requireth a type" $
+    rejectContaining "a constructor requireth a written type" "expected a constructor, as name: type" $
       compile (naturalSource ++ "type tag:[nat; *] { missing } ")
   ]
 

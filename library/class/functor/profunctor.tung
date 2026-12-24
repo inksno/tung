@@ -9,13 +9,11 @@ bring logic/and.tung
 ## forwards in its second: a function into `A` before and a function out of
 ## `B` after turn an `A ⇸ B` into a `C ⇸ D`.
 show class profunctor: [⇸: [*; *; *]; *] {
-  let dimap: [@A, @B, @C, @D: *; A ⇸ B; [C; A]; [B; D]; C ⇸ D]
-
-  let dimap_identity_identity: [@A, @B: *; thing: A ⇸ B;
-    (thing dimap (identity @* @_ @A) (identity @* @_ @B)) = thing]
-
-  let dimap_dimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ ⇸ A₁;
-    f₀: [B₀; A₀]; f₁: [A₁; B₁]; g₀: [C₀; B₀]; g₁: [B₁; C₁];
+  dimap                  : [@A, @B, @C, @D: *; A ⇸ B; [C; A]; [B; D]; C ⇸ D],
+  dimap_identity_identity: [@A, @B: *; thing: A ⇸ B;
+    (thing dimap (identity @* @_ @A) (identity @* @_ @B)) = thing],
+  dimap_dimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ ⇸ A₁; f₀: [B₀; A₀];
+    f₁: [A₁; B₁]; g₀: [C₀; B₀]; g₁: [B₁; C₁];
     ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▷ f₀) (f₁ ▷ g₁))]
 }
 
@@ -23,11 +21,9 @@ show class profunctor: [⇸: [*; *; *]; *] {
 ## compose around one. a function type is no application, so search cannot
 ## find `⇸` from one: write `dimap @→`.
 bizen: → profunctor {
-  let dimap: [h, f, g, c:;] ≔ (c f) h $ g
-
-  let dimap_identity_identity: [_:;] ≔ reflect
-
-  let dimap_dimap: [_, _, _, _, _:;] ≔ reflect
+  h dimap f g c             ^ (c f) h $ g,
+  _ dimap_identity_identity ^ reflect,
+  _ dimap_dimap _ _ _ _     ^ reflect
 }
 
 ## a profunctor on types is a bifunctor from the dual of functions and

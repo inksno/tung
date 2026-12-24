@@ -123,16 +123,12 @@ let lemma_bind_bind
   }
 
 bizen: [@E: *; (E fallible) functor] {
-  let map ≔ map
-
-  let identity_map ≔ {
-    d make ^
-      make leibnitz
-        ((d bind_equal {s ^ effect_pure leibnitz (s functor~identity_map)})
-          transit (d effect_bind_pure))
-  }
-
-  let map_map: [m, f, g:;] ≔ match m {
+  map                   ^ map,
+  (d make) identity_map ^
+    make leibnitz
+      ((d bind_equal {s ^ effect_pure leibnitz (s functor~identity_map)})
+        transit (d effect_bind_pure)),
+  m map_map f g ^ match m {
     d make ^
       make leibnitz >{transit,
         d effect_bind_bind {s ^ (s functor~map f) effect_pure} {
@@ -149,23 +145,19 @@ bizen: [@E: *; (E fallible) functor] {
 }
 
 bizen: [@E: *; (E fallible) applicative] {
-  let pure ≔ pure
-
-  let apply: [m, f…:;] ≔ (f… map (m map)) flat
-
-  let apply_identity_pure: [m:;] ≔ >{transit,
+  pure                  ^ pure,
+  m apply f…            ^ (f… map (m map)) flat,
+  m apply_identity_pure ^ >{transit,
     flat leibnitz (identity pure_map (m map)),
     (m map identity) pure_flat,
     m functor~identity_map
-  }
-
-  let pure_apply_pure: [a, f:;] ≔ >{transit,
+  },
+  a pure_apply_pure f ^ >{transit,
     flat leibnitz (f pure_map ((a pure) map _)),
     ((a pure) map f) pure_flat,
     a pure_map f
-  }
-
-  let apply_apply: [m, f, g:;] ≔ >{transit,
+  },
+  m apply_apply f g ^ >{transit,
     flat leibnitz (g pure_map ((((f pure) map (m map)) flat) map _)),
     ((((f pure) map (m map)) flat) map g) pure_flat,
     (_ map g) leibnitz
@@ -173,9 +165,8 @@ bizen: [@E: *; (E fallible) applicative] {
     m functor~map_map f g,
     ((flat leibnitz ((f ▷ g) pure_map (m map))) transit
       ((m map (f ▷ g)) pure_flat)) symmetry
-  }
-
-  let pure_apply: [a, f…:;] ≔ >{transit,
+  },
+  a pure_apply f… ^ >{transit,
     {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
     flat leibnitz ((f… functor~map_map (a ▶) pure) symmetry),
     (f… map (a ▶)) map_pure_flat
@@ -183,14 +174,10 @@ bizen: [@E: *; (E fallible) applicative] {
 }
 
 bizen: [@E: *; (E fallible) monad] {
-  let flat ≔ flat
-
-  let pure_bind: [a, f:;]
-    ≔ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat)
-
-  let map_pure_flat ≔ map_pure_flat
-
-  let bind_bind: [m, f, g:;] ≔ >{transit,
+  flat            ^ flat,
+  a pure_bind f   ^ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat),
+  map_pure_flat   ^ map_pure_flat,
+  m bind_bind f g ^ >{transit,
     (m map f $ flat) map_flat g,
     (_ bind g) leibnitz (m map_flat f),
     m lemma_bind_bind f g,

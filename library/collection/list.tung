@@ -28,7 +28,7 @@ bring type/option.tung
 ## finite linked lists.
 show type list: [A: *; *] {
   empty: A list,
-  ‥: [A; A list; A list]
+  ‥    : [A; A list; A list]
 }
 
 let contain: [@: A hath_≍; A list; A; 𝟚] ≔ {
@@ -36,9 +36,7 @@ let contain: [@: A hath_≍; A list; A; 𝟚] ≔ {
   first ‥ leftover, a ^ (a ≍ first) if yea (leftover contain a)
 }
 
-bizen: [@: A hath_≍; (A list) hath_∋ A] {
-  let ∋ ≔ contain
-}
+bizen: [@: A hath_≍; (A list) hath_∋ A] { ∋ ^ contain }
 
 ## `count` integers from start.
 let count_up: [ℤ; ℕ; ℤ list] ≔ {
@@ -58,18 +56,16 @@ let append: [@A: *; A list; A list; A list] ≔ {
 }
 
 bizen: [@A: *; (A list) semigroup_·] {
-  let · ≔ append
-
-  let ·_·: [l₀, l₁, l₂:;] ≔ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} unbuild list
-    reflect {first, _, proof ^ (first ‥) leibnitz proof} l₀
+  ·            ^ append,
+  l₀ ·_· l₁ l₂ ^ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} unbuild list reflect {
+    first, _, proof ^ (first ‥) leibnitz proof
+  } l₀
 }
 
 bizen: [@A: *; (A list) monoid_·] {
-  let one ≔ empty
-
-  let one_·: [_:;] ≔ reflect
-
-  let ·_one: [l:;] ≔ {l ^ (l · empty) = l} unbuild list reflect {
+  one     ^ empty,
+  _ one_· ^ reflect,
+  l ·_one ^ {l ^ (l · empty) = l} unbuild list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l
 }
@@ -80,14 +76,12 @@ let map: [@A, @B: *; A list; [A; B]; B list] ≔ {
 }
 
 bizen: list functor {
-  let map ≔ map
-
-  let identity_map: [@A:; l:;] ≔ {l: A list ^ (l map identity) = l} unbuild list
-    reflect {first, _, proof ^ (first ‥) leibnitz proof} l
-
-  let map_map: [@A, @B, @C:; l, f, g:;] ≔ {
-    l: A list ^ <{map, l, f, g} = (l map (f ▷ g))
-  } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
+  map               ^ map,
+  l identity_map @A ^ {l: A list ^ (l map identity) = l} unbuild list reflect {
+    first, _, proof ^ (first ‥) leibnitz proof
+  } l,
+  l map_map @A f g ^ {l: A list ^ <{map, l, f, g} = (l map (f ▷ g))} unbuild
+    list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
 }
 
 let apply: [@A, @B: *; A list; [A; B] list; B list] ≔ {
@@ -123,33 +117,24 @@ let lemma_bind_bind
   }
 
 bizen: list monad {
-  let pure: [@A: *; a: A; A list] ≔ a ‥ empty
-
-  let apply ≔ apply
-
-  let flat ≔ flat
-
-  let pure_bind: [@A, @B:; a, f:;] ≔ {l ^ (l · empty) = l} unbuild list
-    reflect {first, _, proof ^ (first ‥) leibnitz proof} (a f)
-
-  let map_pure_flat: [@A:; l:;] ≔ {l ^ (l map pure $ flat) = l} unbuild list
-    reflect {first, _, proof ^ (first ‥) leibnitz proof} l
-
-  let apply_identity_pure: [@A:; l:;] ≔ {
-    l: A list ^ (l apply (identity pure)) = l
-  } unbuild list reflect {first, _, proof ^ (first ‥) leibnitz proof} l
-
-  let pure_apply_pure: [_, _:;] ≔ reflect
-
-  let apply_apply: [@A, @B, @C:; l, f, g:;] ≔ {
+  a pure        ^ a ‥ empty,
+  apply         ^ apply,
+  flat          ^ flat,
+  a pure_bind f ^ {l ^ (l · empty) = l} unbuild list reflect {
+    first, _, proof ^ (first ‥) leibnitz proof
+  } (a f),
+  l map_pure_flat ^ {l ^ (l map pure $ flat) = l} unbuild list reflect {
+    first, _, proof ^ (first ‥) leibnitz proof
+  } l,
+  l apply_identity_pure @A ^ {l: A list ^ (l apply (identity pure)) = l} unbuild
+    list reflect {first, _, proof ^ (first ‥) leibnitz proof} l,
+  _ pure_apply_pure _  ^ reflect,
+  l apply_apply @A f g ^ {
     l: A list ^ <{apply, l, f pure, g pure} = (l apply (f ▷ g $ pure))
-  } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
-
-  let pure_apply: [@A, @B:; a, l:;] ≔ {
-    l: [A; B] list ^ ((a pure) apply l) = (l map (a ▶))
-  } unbuild list reflect {first, _, proof ^ ((a first) ‥) leibnitz proof} l
-
-  let bind_bind ≔ lemma_bind_bind
+  } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l,
+  a pure_apply @A @B l ^ {l: [A; B] list ^ ((a pure) apply l) = (l map (a ▶))}
+    unbuild list reflect {first, _, proof ^ ((a first) ‥) leibnitz proof} l,
+  bind_bind ^ lemma_bind_bind
 }
 
 let sift: [@A: *; A list; [A; 𝟚]; A list] ≔ {
@@ -160,9 +145,7 @@ let sift: [@A: *; A list; [A; 𝟚]; A list] ≔ {
   }
 }
 
-bizen: list hath_sift {
-  let sift ≔ sift
-}
+bizen: list hath_sift { sift ^ sift }
 
 ## perform an effect for each member, in order.
 show let each: [@A: *; @: F applicative; l: A list; doing: [A; 𝟙 F]; 𝟙 F]
@@ -219,9 +202,8 @@ let gather₁: [@A, @B: *; A list; B; [B; A; B]; B] ≔ {
 }
 
 bizen: list catamorphism {
-  let gather₀ ≔ gather₀
-
-  let gather₁ ≔ gather₁
+  gather₀ ^ gather₀,
+  gather₁ ^ gather₁
 }
 
 let traverse: [@: M applicative; @A, @B: *; A list; [A; B M]; (B list) M] ≔ {
@@ -229,12 +211,10 @@ let traverse: [@: M applicative; @A, @B: *; A list; [A; B M]; (B list) M] ≔ {
   first ‥ leftover, f ^ (first f) lift₂ (leftover traverse f) ‥
 }
 
-bizen: list hath_traverse {
-  let traverse ≔ traverse
-}
+bizen: list hath_traverse { traverse ^ traverse }
 
 bizen: [@A: *; (A list) hath_cardinality] {
-  let cardinality: [l:;] ≔ l gather₁ 0 {n, _ ^ n + 1}
+  l cardinality ^ l gather₁ 0 {n, _ ^ n + 1}
 }
 
 show let reverse: [@A: *; l: A list; A list]
@@ -280,9 +260,7 @@ let equal: [@: A hath_≍; A list; A list; 𝟚] ≔ {
   _,      _      ^ nay
 }
 
-bizen: [@: A hath_≍; (A list) hath_≍] {
-  let ≍ ≔ equal
-}
+bizen: [@: A hath_≍; (A list) hath_≍] { ≍ ^ equal }
 
 let lemma_≍_=: [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal l₁) = yea; l₀ = l₁]
   ≔ match l₀, l₁ {
@@ -304,7 +282,6 @@ let lemma_≍_reflect: [@: A ≍_to_=; l: A list; (l equal l) = yea] ≔ match l
 }
 
 bizen: [@: A ≍_to_=; (A list) ≍_to_=] {
-  let ≍_= ≔ lemma_≍_=
-
-  let ≍_reflect ≔ lemma_≍_reflect
+  ≍_=       ^ lemma_≍_=,
+  ≍_reflect ^ lemma_≍_reflect
 }

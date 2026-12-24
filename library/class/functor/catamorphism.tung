@@ -11,9 +11,8 @@ bring algebra/total/monoid_multiply.tung
 bring algebra/total/semigroup_multiply.tung
 
 show class catamorphism: [F: [*; *]; *] {
-  let gather₀: [@A, @B: *; A F; B; [A; B; B]; B]
-
-  let gather₁: [@A, @B: *; A F; B; [B; A; B]; B]
+  gather₀: [@A, @B: *; A F; B; [A; B; B]; B],
+  gather₁: [@A, @B: *; A F; B; [B; A; B]; B]
 }
 
 show let …·: [@: A monoid_·; @: F catamorphism; l: A F; A] ≔ l gather₀ one ·

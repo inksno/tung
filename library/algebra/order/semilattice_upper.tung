@@ -7,23 +7,17 @@ bring is.tung
 
 ## a carrier whose every pair hath a supremum.
 show class semilattice_upper: [A: *; *] {
-  let ⋎: [A; A; A]
-
-  let ⋎_swallow: [a: A; (a ⋎ a) = a]
-
-  let ⋎_commute: [a, b: A; (a ⋎ b) = (b ⋎ a)]
-
-  let ⋎_⋎: [a, b, c: A; ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))]
+  ⋎        : [A; A; A],
+  ⋎_swallow: [a: A; (a ⋎ a) = a],
+  ⋎_commute: [a, b: A; (a ⋎ b) = (b ⋎ a)],
+  ⋎_⋎      : [a, b, c: A; ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))]
 }
 
 bizen: [@: B semilattice_upper; @A: *; (A → B) semilattice_upper] {
-  let ⋎: [f, g, a:;] ≔ (a f) ⋎ (a g)
-
-  let ⋎_swallow: [f:;] ≔ {a ^ (a f) ⋎_swallow} extend
-
-  let ⋎_commute: [f, g:;] ≔ {a ^ (a f) ⋎_commute (a g)} extend
-
-  let ⋎_⋎: [f, g, h:;] ≔ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
+  f ⋎ g a       ^ (a f) ⋎ (a g),
+  f ⋎_swallow   ^ {a ^ (a f) ⋎_swallow} extend,
+  f ⋎_commute g ^ {a ^ (a f) ⋎_commute (a g)} extend,
+  f ⋎_⋎ g h     ^ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
 }
 
 ## for a total order, `a ⋎ b` is `b` when `a ≤ b` holdeth.
@@ -37,15 +31,13 @@ show let ⋎_nay
   ≔ (_ if b a) leibnitz k
 
 bizen: [@: A order_total; A semilattice_upper] {
-  let ⋎: [a, b:;] ≔ (a ≤ b) if b a
-
+  a ⋎ b ^ (a ≤ b) if b a,
   # each comparison outcome chooseth a, so matching on it proveth the law.
-  let ⋎_swallow: [a:;] ≔ match a ≤ a {
+  a ⋎_swallow ^ match a ≤ a {
     yea ^ reflect,
     nay ^ reflect
-  }
-
-  let ⋎_commute: [a, b:;] ≔ (a ≤ b) inspect {
+  },
+  a ⋎_commute b ^ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
       yea, k₁ ^ (a ≤_= b k₀ k₁) symmetry,
       nay, _  ^ reflect
@@ -54,9 +46,8 @@ bizen: [@: A order_total; A semilattice_upper] {
       yea, _  ^ reflect,
       nay, k₁ ^ match ((a ≤_flip b k₀) symmetry) transit k₁ {}
     }
-  }
-
-  let ⋎_⋎: [a, b, c:;] ≔ (a ≤ b) inspect {
+  },
+  a ⋎_⋎ b c ^ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ c) inspect {
       yea, k₁ ^ (a ⋎_yea c (a ≤_yea_transit b c k₀ k₁)) symmetry,
       nay, _  ^ (a ⋎_yea b k₀) symmetry

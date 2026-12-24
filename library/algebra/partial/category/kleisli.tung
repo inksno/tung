@@ -16,18 +16,14 @@ show let unmake: [@F: [*; *]; a make: F kleisli; *] ≔ a
 
 ## morphisms compose by binding the first outcome to the second.
 bizen: [@: F monad; (F kleisli) semigroupoid] {
-  let ➝: [a, b:;] ≔ [a unmake; (b unmake) F]
-
-  let ▽: [f, g:;] ≔ {a ^ (a f) bind g}
-
-  let ▽_▽: [f, g, h:;] ≔ {a ^ (a f) bind_bind g h} extend
+  a ➝ b     ^ [a unmake; (b unmake) F],
+  f ▽ g a   ^ (a f) bind g,
+  f ▽_▽ g h ^ {a ^ (a f) bind_bind g h} extend
 }
 
 ## `pure` is the identity morphism.
 bizen: [@: F monad; (F kleisli) category] {
-  let identity ≔ pure
-
-  let identity_▽: [f:;] ≔ (_ pure_bind f) extend
-
-  let ▽_identity: [f:;] ≔ {a ^ (a f) map_pure_flat} extend
+  identity     ^ pure,
+  f identity_▽ ^ (_ pure_bind f) extend,
+  f ▽_identity ^ {a ^ (a f) map_pure_flat} extend
 }

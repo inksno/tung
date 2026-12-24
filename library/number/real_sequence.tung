@@ -46,36 +46,43 @@ let regular_holdeth: [f: [ℕ; ℚ]; *] ≔ [m, n: ℕ; (f regular_step m n) hol
 # and could not state completeness at one level. this module giveth `ℝ` its
 # operations and their laws in `=`; `real.tung` giveth its order and the laws
 # that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
-type _real: * { make: [at: [ℕ; ℚ]; valid: at regular_holdeth; _real] }
+record _real: * {
+  at   : [ℕ; ℚ],
+  valid: at regular_holdeth
+}
 
 ## a constructive real number, represented by a regular cauchy sequence of
 ## rationals.
 show let ℝ: * ≔ _real
 
 ## build a real number from a regular sequence of rationals.
-show let from_sequence: [f: [ℕ; ℚ]; ok: f regular; ℝ]
-  ≔ f make {m, n ^ (f regular_step m n) holdeth_from (m ok n)}
+show let from_sequence: [f: [ℕ; ℚ]; ok: f regular; ℝ] ≔ comatch {
+  at        ^ f,
+  m valid n ^ (f regular_step m n) holdeth_from (m ok n)
+}
 
 ## the `n`-th rational approximation, within `n unit` (`1 / (n next)`) of `a`.
-show let approximate: [ℝ; ℕ; ℚ] ≔ {at make _, n ^ n at}
+show let approximate: [ℝ; ℕ; ℚ] ≔ {a, n ^ n a.at}
 
 ## every real number's approximation sequence is regular.
-show let approximate_regular: [a: ℝ; (a approximate) regular] ≔ match a {
-  at make valid ^ {m, n ^ (at regular_step m n) holdeth_to (m valid n)}
+show let approximate_regular: [a: ℝ; (a approximate) regular] ≔ {
+  m, n ^ (a.at regular_step m n) holdeth_to (m a.valid n)
 }
+
+let lemma_real_=
+  : [f, g: [ℕ; ℚ]; same: f = g; p: f regular_holdeth; q: g regular_holdeth;
+    (comatch _real { at ^ f, valid ^ p }) =
+      (comatch _real { at ^ g, valid ^ q })]
+  ≔ match same {
+    reflect ^ {valid ^ comatch _real { at ^ f, valid ^ valid }} leibnitz
+      ({m ^ {n ^ (f regular_step m n) holdeth_unique (m p n) (m q n)} extend}
+        extend)
+  }
 
 ## reals with pointwise identical rational approximations are identical.
 show let sequence_=
   : [a, b: ℝ; same: [n: ℕ; (a approximate n) = (b approximate n)]; a = b]
-  ≔ match a, b {
-    f make p, g make q ^ match same extend {
-      reflect ^
-        (f make) leibnitz
-          ({
-            m ^ {n ^ (f regular_step m n) holdeth_unique (m p n) (m q n)} extend
-          } extend)
-    }
-  }
+  ≔ a.at lemma_real_= b.at (same extend) a.valid b.valid
 
 let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ≔ {
   m, n ^ (
@@ -91,19 +98,13 @@ let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ≔ {
 let ℚ_to_ℝ: [q: ℚ; ℝ] ≔ {_: ℕ ^ q} from_sequence (q constant_regular)
 
 ## an exact rational as a constant regular sequence.
-bizen: ℚ hath_to ℝ {
-  let convert ≔ ℚ_to_ℝ
-}
+bizen: ℚ hath_to ℝ { convert ^ ℚ_to_ℝ }
 
 ## an integer as a real number.
-bizen: ℤ hath_to ℝ {
-  let convert: [a:;] ≔ (a to @ℚ) ℚ_to_ℝ
-}
+bizen: ℤ hath_to ℝ { a convert ^ (a to @ℚ) ℚ_to_ℝ }
 
 ## a natural as a real number.
-bizen: ℕ hath_to ℝ {
-  let convert: [n:;] ≔ (n to @ℚ) ℚ_to_ℝ
-}
+bizen: ℕ hath_to ℝ { n convert ^ (n to @ℚ) ℚ_to_ℝ }
 
 let negate_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ≔ {
   m, n ^ (
@@ -315,90 +316,72 @@ let multiply_regular
   }
 
 bizen: ℝ hath_+ {
-  let +: [a, b:;] ≔ {
+  a + b ^ {
     n ^ (a approximate (n double_step)) + (b approximate (n double_step))
   } from_sequence (a add_regular b)
 }
 
-bizen: ℝ hath_zero {
-  let zero ≔ (zero @ℚ) ℚ_to_ℝ
-}
+bizen: ℝ hath_zero { zero ^ (zero @ℚ) ℚ_to_ℝ }
 
 bizen: ℝ hath_- {
-  let -: [a:;] ≔ {n ^ (a approximate n) -} from_sequence (a negate_regular)
+  a - ^ {n ^ (a approximate n) -} from_sequence (a negate_regular)
 }
 
 bizen: ℝ hath_· {
-  let ·: [a, b:;] ≔ {
+  a · b ^ {
     n ^
       (a approximate (a multiply_index b n)) ·
         (b approximate (a multiply_index b n))
   } from_sequence (a multiply_regular b)
 }
 
-bizen: ℝ hath_one {
-  let one ≔ (one @ℚ) ℚ_to_ℝ
-}
+bizen: ℝ hath_one { one ^ (one @ℚ) ℚ_to_ℝ }
 
 bizen: ℝ hath_‖ ℝ {
-  let ‖: [a:;] ≔ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
+  a ‖ ^ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
 }
 
 bizen: ℝ semilattice_lower {
-  let ⋏ ≔ min_ℝ
-
-  let ⋏_swallow: [a:;]
-    ≔ (a min_ℝ a) sequence_= a {n ^ (a approximate n) ⋏_swallow}
-
-  let ⋏_commute: [a, b:;]
-    ≔ (a min_ℝ b) sequence_= (b min_ℝ a) {
+  ⋏             ^ min_ℝ,
+  a ⋏_swallow   ^ (a min_ℝ a) sequence_= a {n ^ (a approximate n) ⋏_swallow},
+  a ⋏_commute b ^
+    (a min_ℝ b) sequence_= (b min_ℝ a) {
       n ^ (a approximate n) ⋏_commute (b approximate n)
-    }
-
-  let ⋏_⋏: [a, b, c:;]
-    ≔ ((a min_ℝ b) min_ℝ c) sequence_= (a min_ℝ (b min_ℝ c)) {
+    },
+  a ⋏_⋏ b c ^
+    ((a min_ℝ b) min_ℝ c) sequence_= (a min_ℝ (b min_ℝ c)) {
       n ^ (a approximate n) ⋏_⋏ (b approximate n) (c approximate n)
     }
 }
 
 bizen: ℝ semilattice_upper {
-  let ⋎ ≔ max_ℝ
-
-  let ⋎_swallow: [a:;]
-    ≔ (a max_ℝ a) sequence_= a {n ^ (a approximate n) ⋎_swallow}
-
-  let ⋎_commute: [a, b:;]
-    ≔ (a max_ℝ b) sequence_= (b max_ℝ a) {
+  ⋎             ^ max_ℝ,
+  a ⋎_swallow   ^ (a max_ℝ a) sequence_= a {n ^ (a approximate n) ⋎_swallow},
+  a ⋎_commute b ^
+    (a max_ℝ b) sequence_= (b max_ℝ a) {
       n ^ (a approximate n) ⋎_commute (b approximate n)
-    }
-
-  let ⋎_⋎: [a, b, c:;]
-    ≔ ((a max_ℝ b) max_ℝ c) sequence_= (a max_ℝ (b max_ℝ c)) {
+    },
+  a ⋎_⋎ b c ^
+    ((a max_ℝ b) max_ℝ c) sequence_= (a max_ℝ (b max_ℝ c)) {
       n ^ (a approximate n) ⋎_⋎ (b approximate n) (c approximate n)
     }
 }
 
 bizen: ℝ lattice {
-  let ⋏_⋎_swallow: [a, b:;]
-    ≔ (a ⋏ (a ⋎ b)) sequence_= a {
+  a ⋏_⋎_swallow b ^
+    (a ⋏ (a ⋎ b)) sequence_= a {
       n ^ (a approximate n) ⋏_⋎_swallow (b approximate n)
-    }
-
-  let ⋎_⋏_swallow: [a, b:;]
-    ≔ (a ⋎ (a ⋏ b)) sequence_= a {
+    },
+  a ⋎_⋏_swallow b ^
+    (a ⋎ (a ⋏ b)) sequence_= a {
       n ^ (a approximate n) ⋎_⋏_swallow (b approximate n)
     }
 }
 
 bizen: ℝ lattice_distributive {
-  let ⋏_⋎: [a, b, c:;]
-    ≔ (a ⋏ (b ⋎ c)) sequence_= ((a ⋏ b) ⋎ (a ⋏ c)) {
+  a ⋏_⋎ b c ^
+    (a ⋏ (b ⋎ c)) sequence_= ((a ⋏ b) ⋎ (a ⋏ c)) {
       n ^ (a approximate n) ⋏_⋎ (b approximate n) (c approximate n)
-    }
-
-  let ⋎_⋏: [a, b, c:;]
-    ≔ (a ⋎ (b ⋏ c)) sequence_= ((a ⋎ b) ⋏ (a ⋎ c)) {
-      n ^ (a approximate n) ⋎_⋏ (b approximate n) (c approximate n)
     }
 }
 

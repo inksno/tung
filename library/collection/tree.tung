@@ -35,9 +35,7 @@ let weight: [@A, @B: *; A tree B; ℕ] ≔ {
   n node _ _ _ _ ^ n
 }
 
-bizen: [@A, @B: *; (A tree B) hath_cardinality] {
-  let cardinality ≔ weight
-}
+bizen: [@A, @B: *; (A tree B) hath_cardinality] { cardinality ^ weight }
 
 let make: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B] ≔ <{+,
   low weight,

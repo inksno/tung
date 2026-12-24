@@ -38,6 +38,7 @@ library
     , Tung.Core.Inductive
     , Tung.Core.Interval
     , Tung.Core.Literal
+    , Tung.Core.Model
     , Tung.Core.Normalise
     , Tung.Core.Syntax
     , Tung.Core.Universe

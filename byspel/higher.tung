@@ -25,8 +25,8 @@ let doubled: {i ^ (i loop) double} ≡ @(base ≡ base) (loop transit loop) ≔ 
 
 ## a suspension hath a meridian from north to south for each value.
 type suspension: [A: *; *] {
-  north: A suspension,
-  south: A suspension,
+  north   : A suspension,
+  south   : A suspension,
   meridian: [a: A; north ≡ @(A suspension) south]
 }
 
@@ -37,7 +37,7 @@ let wind: [@A: *; s: A suspension; circle] ≔ {_: A suspension ^ circle} unbuil
 ## a sphere's surface is a square whose sides all stand still at the pole; its
 ## row nameth both points.
 type sphere: * {
-  pole: sphere,
+  pole   : sphere,
   surface: {_ ^ pole} ≡ @(pole ≡ pole) {_ ^ pole}
 }
 

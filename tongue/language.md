@@ -17,15 +17,16 @@ name, and the common library names. `fallback` and `out` are keywords only in
 
 a `.tung` file containeth declarations, private unless shown:
 
-- `show let …`, `show type …`, and `show class …` export declarations;
-  `show type` also exporteth its constructors and eliminator.
+- `show let …`, `show type …`, `show record …`, and `show class …` export
+  declarations; `show type` also exporteth its constructors and eliminator, and
+  `show record` its fields.
 - `show name` re-exporteth a visible name; `show ns~name` exporteth it as
   `name`. a plain `bring` re-exporteth nothing.
 
-lets, types, constructors, classes, and members share one namespace, and a
+lets, types, records, constructors, classes, and members share one namespace, and a
 module declareth each top-level name once. declared names are unqualified.
 the library nameth the one constructor of a module's type `make`, read
-through the module as `request~make`, and the function that taketh a
+through the module as `file_path~make`, and the function that taketh a
 one-field `make` apart `unmake`, as `dual~unmake`, and useth `hath_zero`
 beside member `zero`, to avoid collisions.
 
@@ -381,7 +382,7 @@ a fast declaration is rejected when:
   as `nat`, `[nat; nat]`, or a type wrapping an effect. only effects may run
   without bound;
 - its body never nameth it; that is a let;
-- it bindeth `foreign`, is a bizen member, or standeth in a local block.
+- it bindeth `foreign` or standeth in a local block.
 
 there are no mutual fast declarations. checking never unfoldeth one, so
 nothing is proved by its body; [effects](#effects) stateth how one runneth.
@@ -397,12 +398,13 @@ requireth a smaller-measure proof. `number/natural.tung` provideth
 ## types
 
 `type name: signature { constructors }` declareth a family whose signature
-endeth in `*`. constructors are comma-separated and state full result types:
+endeth in `*`. constructors are comma-separated, with no comma before `}`, as
+in every brace, and state full result types:
 
 ```tung
 type list: [A: *; *] {
   empty: A list,
-  ‥: [A; A list; A list]
+  ‥    : [A; A list; A list]
 }
 ```
 
@@ -493,21 +495,51 @@ constructor order; nested recursive containers add their own motives and
 methods. [inductive declarations](dependent.md#inductive-declarations-and-proofs)
 defineth the method signatures.
 
-### fields
+## records
 
-an unindexed type with one constructor hath a field per named explicit
-constructor input. `value.field` projecteth it; chains read leftward.
+`record` declareth a type by its fields. `value.field` projecteth one; chains
+read leftward. `comatch` buildeth a value by one row per field, as `match`
+taketh a value apart by one row per constructor.
 
 ```tung
-type wight: * { wight_of: [name: string; eld: ℤ; wight] }
-let someone: wight ≔ 'naoki' wight_of +35
-let older ≔ someone.name wight_of (someone.eld + +1)
+record wight: * {
+  name: string,
+  eld : ℤ
+}
+let someone: wight ≔ comatch { name ^ 'naoki', eld ^ +35 }
+let older ≔ comatch wight { name ^ someone.name, eld ^ (someone.eld + +1) }
 ```
 
-separate types may share field names. nested constructor brackets extend the
-fields; a later repeated name shadoweth an earlier one. indexed and
-multi-constructor types have no fields. there is no anonymous record or update
-syntax.
+a declaration:
+
+- the signature endeth in `*`. its slots before that are named parameters or
+  class requirements; an unnamed slot, an index, is an error.
+- each field is `name: type`, and commas part them, as a `type`'s
+  constructors. a field's type may name the parameters and earlier fields. a repeated name is an error, but separate
+  records may share field names, and no field is a name of the module.
+- a field's type cannot name the record itself, nor a type that nameth it: a
+  recursive structure is a `type`.
+- a record hath no constructor to name and no pattern to match: it is read by
+  its fields. it hath η, so `p` equaleth the comatch of its fields.
+
+a value, `comatch R { field ^ value, a field ^ value, … }`:
+
+- `R` is the whole record type, as `ℤ duo string`. it may be left out where
+  the expected type, or later arguments of the application, name it.
+- a field that is a function may take its inputs left of `^`, where they stand
+  as they do when the field is applied: `f natural @a₀ @a₁ ^ e` is
+  `natural ^ {@a₀, @a₁, f ^ e}`. an input is a pattern as in a case function, a
+  compound one in parentheses, as `(a ⸴ b) forth ^ a`; an `@` input is a name.
+  the field's type ordereth the `@` inputs among the others, as in an
+  application.
+- every field is given once, in any order. the values are checked in declared
+  order, each against its type at the earlier ones.
+- a field's name before `^` is not a pattern, and is not in scope in any row:
+  a value that needeth an earlier field bindeth it with `let` first.
+
+only records have fields. a name that a `type` giveth a constructor's input
+documenteth it and may serve later inputs, but is not projected. there is no
+anonymous record, default, or update syntax.
 
 ## classes, bizens, and laws
 
@@ -517,17 +549,17 @@ parents after that `*`:
 
 ```tung
 class hath_≍: [A: *; *] {
-  let ≍: [A; A; 𝟚]
-  let ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍        : [A; A; 𝟚],
+  ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
 class hath_≤: [A: *; *] A hath_≍ {
-  let ≤: [A; A; 𝟚]
+  ≤: [A; A; 𝟚]
 }
 
 bizen: 𝟚 hath_≍ {
-  let ≍ ≔ {yea, yea ^ yea, nay, nay ^ yea, _, _ ^ nay}
-  let ≍_reflect ≔ {yea ^ reflect, nay ^ reflect}
+  ≍ ^ {yea, yea ^ yea, nay, nay ^ yea, _, _ ^ nay},
+  ≍_reflect ^ {yea ^ reflect, nay ^ reflect}
 }
 ```
 
@@ -571,16 +603,18 @@ bizen: 𝟚 hath_≍ {
   `@_:`, then the member's own inputs. a header requirement is `@:` there, so
   `identity @* @_ @ℤ` nameth the objects' type, leaveth the dictionary to
   search, and nameth the object.
-- a member is `let name: type` without a body. a law is a member whose type
+- a member is `name: type`, and commas part them. a law is a member whose type
   requireth a proof; it hath no separate syntax, is no rewrite rule, and is
   never evaluated when unused. laws concern the methods actually supplied.
 - a bizen head is a class application in second-is-function order, after its
   parameters and requirements in one bracket:
   `bizen: [@: A hath_≍; (A list) hath_≍] { … }`, where the requirement
   bindeth `A`. bizen parameters are implicit.
-- bizen members are lets, each required name once; missing, unknown, and
-  repeated members, and duplicate instances, are rejected. annotations must
-  agree with the class, and members are checked in class order.
+- a bizen defineth its members by rows parted by commas, as `comatch` doth a
+  [record's fields](#records): `name ^ value`, or `a name b ^ value` with inputs
+  as patterns, whose types come from the class. each required name is given
+  once, in any order; missing, unknown, and repeated members, and duplicate
+  instances, are rejected. members are checked in class order.
 - later members may use earlier ones; a member's own body referreth to its
   global accessor, so recursive methods need ordinary recursive helpers.
 - an available parent dictionary taketh precedence; otherwise supplied parent
@@ -622,9 +656,9 @@ proveth through paths, the type negation `A ¬`, which is `[A; 𝟘]`, and
 `a ≠ b`, which is `(a = b) ¬`.
 
 computation includeth η. a function equaleth the lambda that applieth it, and a
-value of a type with one constructor, no indices, and no field of its own type
-equaleth that constructor applied to its fields, so a match on an unknown
-pair computeth and every `𝟙` is `only`:
+value of a record, or of a type with one constructor, no indices, and no field
+of its own type, equaleth that constructor applied to its fields, so a match on
+an unknown pair computeth and every `𝟙` is `only`:
 
 ```tung
 let swap: [@A, @B: *; A ∧ B; B ∧ A] ≔ {a ⸴ b ^ b ⸴ a}
@@ -911,7 +945,8 @@ let add_natural: [ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {
 - a pure operation may give a checked structural model after `foreign`; effect
   operations cannot, and named annotation inputs require one. literal inputs
   compute natively during checking and other inputs unfold the model; the
-  runner always useth the native operation.
+  runner always useth the native operation. a model that doth not compute as
+  the native operation doth is rejected.
 - `ℕ`, `ℤ`, `float`, `unicode`, and `string` are primitive types whose
   operations and bizens come from library imports, usually `often.tung`.
   `effect` and `task` are opaque primitive families of kind `[*; *]` without

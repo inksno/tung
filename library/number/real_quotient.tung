@@ -34,30 +34,24 @@ bring number/real.tung
 # not respect `≈`, so the sequences stay for computing and nothing printeth a
 # quotient real.
 bizen: (ℝ quotient ≈) hath_+ {
-  let +
-    ≔ + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
+  + ^
+    + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
       a, b, b′, r ^ a +_≈ a b b′ (a ≈_reflect) r
     }
 }
 
-bizen: (ℝ quotient ≈) hath_zero {
-  let zero ≔ (zero @ℝ) quotient~inside
-}
+bizen: (ℝ quotient ≈) hath_zero { zero ^ (zero @ℝ) quotient~inside }
 
-bizen: (ℝ quotient ≈) hath_- {
-  let - ≔ - map -_≈
-}
+bizen: (ℝ quotient ≈) hath_- { - ^ - map -_≈ }
 
 bizen: (ℝ quotient ≈) hath_· {
-  let ·
-    ≔ · map₂ {a, a′, b, r ^ a ·_≈ a′ b b r (b ≈_reflect)} {
+  · ^
+    · map₂ {a, a′, b, r ^ a ·_≈ a′ b b r (b ≈_reflect)} {
       a, b, b′, r ^ a ·_≈ a b b′ (a ≈_reflect) r
     }
 }
 
-bizen: (ℝ quotient ≈) hath_one {
-  let one ≔ (one @ℝ) quotient~inside
-}
+bizen: (ℝ quotient ≈) hath_one { one ^ (one @ℝ) quotient~inside }
 
 ## addition and multiplication of values brought quotient~inside are the sums
 ## and
@@ -73,82 +67,71 @@ show let inside_·
   ≔ reflect
 
 bizen: (ℝ quotient ≈) semigroup_+ {
-  let +_+: [a, b, c:;]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) + f} {
+  a +_+ b c ^
+    (quotient~squash induction_path₃ {d, e, f ^ (d + e) + f} {
       d, e, f ^ d + (e + f)
     } {d, e, f ^ ((d + e) + f) relate (d + (e + f)) (d +_+_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_+ {
-  let zero_+: [a:;]
-    ≔ (quotient~squash induction_path (zero +) {b ^ b} {
+  a zero_+ ^
+    (quotient~squash induction_path (zero +) {b ^ b} {
       b ^ (zero + b) relate b (b zero_+_≈)
-    } a) ≡_to_=
-
-  let +_zero: [a:;]
-    ≔ (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
+    } a) ≡_to_=,
+  a +_zero ^
+    (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
       b ^ (b + zero) relate b (b +_zero_≈)
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semigroup_· {
-  let ·_·: [a, b, c:;]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d · e) · f} {
+  a ·_· b c ^
+    (quotient~squash induction_path₃ {d, e, f ^ (d · e) · f} {
       d, e, f ^ d · (e · f)
     } {d, e, f ^ ((d · e) · f) relate (d · (e · f)) (d ·_·_≈ e f)} a b c) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) monoid_· {
-  let one_·: [a:;]
-    ≔ (quotient~squash induction_path (one ·) {b ^ b} {
+  a one_· ^
+    (quotient~squash induction_path (one ·) {b ^ b} {
       b ^ (one · b) relate b (b one_·_≈)
-    } a) ≡_to_=
-
-  let ·_one: [a:;]
-    ≔ (quotient~squash induction_path {b ^ b · one} {b ^ b} {
+    } a) ≡_to_=,
+  a ·_one ^
+    (quotient~squash induction_path {b ^ b · one} {b ^ b} {
       b ^ (b · one) relate b (b ·_one_≈)
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) semiring {
-  let +_commute: [a, b:;]
-    ≔ (quotient~squash induction_path₂ + {c, d ^ d + c} {
+  a +_commute b ^
+    (quotient~squash induction_path₂ + {c, d ^ d + c} {
       c, d ^
         (c + d) relate (d + c) ((c + d) =_to_≈ (d + c) (c real~+_commute d))
-    } a b) ≡_to_=
-
-  let ·_+: [a, b, c:;]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ d · (e + f)} {
+    } a b) ≡_to_=,
+  a ·_+ b c ^
+    (quotient~squash induction_path₃ {d, e, f ^ d · (e + f)} {
       d, e, f ^ (d · e) + (d · f)
     } {d, e, f ^ (d · (e + f)) relate ((d · e) + (d · f)) (d ·_+_≈ e f)} a b c)
-      ≡_to_=
-
-  let +_·: [a, b, c:;]
-    ≔ (quotient~squash induction_path₃ {d, e, f ^ (d + e) · f} {
+      ≡_to_=,
+  a +_· b c ^
+    (quotient~squash induction_path₃ {d, e, f ^ (d + e) · f} {
       d, e, f ^ (d · f) + (e · f)
     } {d, e, f ^ ((d + e) · f) relate ((d · f) + (e · f)) (d +_·_≈ e f)} a b c)
-      ≡_to_=
-
-  let zero_·: [a:;]
-    ≔ (quotient~squash induction_path (zero ·) {_ ^ zero} {
+      ≡_to_=,
+  a zero_· ^
+    (quotient~squash induction_path (zero ·) {_ ^ zero} {
       b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
-    } a) ≡_to_=
-
-  let ·_zero: [a:;]
-    ≔ (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
+    } a) ≡_to_=,
+  a ·_zero ^
+    (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
       b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) ring {
-  let +_-: [a:;]
-    ≔ (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
+  a +_- ^
+    (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
       b ^ (b + (b -)) relate zero (b +_-_≈)
-    } a) ≡_to_=
-
-  let -_+: [a:;]
-    ≔ (quotient~squash induction_path {b ^ (b -) + b} {_ ^ zero} {
-      b ^ ((b -) + b) relate zero (b -_+_≈)
     } a) ≡_to_=
 }
 
@@ -192,8 +175,10 @@ let lemma_truncate_proposition: [A: *; (A truncate) proposition]
   ≔ truncate~squash
 
 ## each relation's truth value on `ℝ`, and how `≈` keepeth it on each side.
-let at_most_relation: [a, b: ℝ; truth]
-  ≔ (a real~at_most b) make (a lemma_at_most_proposition b)
+let at_most_relation: [a, b: ℝ; truth] ≔ comatch {
+  proof             ^ a real~at_most b,
+  proof_proposition ^ a lemma_at_most_proposition b
+}
 
 let at_most_former
   : [a, a′, b: ℝ; r: a ≈ a′; ab: a real~at_most b; a′ real~at_most b]
@@ -203,9 +188,10 @@ let at_most_latter
   : [a, b, b′: ℝ; r: b ≈ b′; ab: a real~at_most b; a real~at_most b′]
   ≔ a real~at_most_transit b b′ ab (b ≈_at_most_former b′ r)
 
-let below_relation: [a, b: ℝ; truth]
-  ≔ ((a real~below b) truncate) make
-    ((a real~below b) lemma_truncate_proposition)
+let below_relation: [a, b: ℝ; truth] ≔ comatch {
+  proof             ^ (a real~below b) truncate,
+  proof_proposition ^ (a real~below b) lemma_truncate_proposition
+}
 
 let below_former
   : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~below b) truncate;
@@ -217,9 +203,10 @@ let below_latter
     (a real~below b′) truncate]
   ≔ {u ^ a ≈_below_≈ a b b′ (a ≈_reflect) r u} lemma_map ab
 
-let apart_relation: [a, b: ℝ; truth]
-  ≔ ((a real~apart b) truncate) make
-    ((a real~apart b) lemma_truncate_proposition)
+let apart_relation: [a, b: ℝ; truth] ≔ comatch {
+  proof             ^ (a real~apart b) truncate,
+  proof_proposition ^ (a real~apart b) lemma_truncate_proposition
+}
 
 let apart_former
   : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~apart b) truncate;
@@ -349,30 +336,34 @@ show let apart_tight: [s, t: ℝ quotient ≈; (s apart t) ¬; s = t] ≔ {
 
 # the inverse. a real apart from `zero` hath one inverse, so its inverse is
 # found from any witness of apartness, which the truncation hideth.
-type reciprocate_of: [s: ℝ quotient ≈; *] {
-  reciprocate_with: [value: ℝ quotient ≈; law: (s · value) = one;
-    s reciprocate_of]
+record reciprocate_of: [s: ℝ quotient ≈; *] {
+  value: ℝ quotient ≈,
+  law  : (s · value) = one
 }
 
 ## a real hath one inverse at most: `r = r · (s · r′) = (s · r) · r′ = r′`.
 let lemma_reciprocate_of_proposition
   : [s: ℝ quotient ≈; (s reciprocate_of) proposition]
   ≔ {
-    r reciprocate_with rl, r′ reciprocate_with rl′ ^ (
+    u, u′ ^ (
+      let r ≔ u.value
+      let r′ ≔ u′.value
       let same: r = r′
         ≔ (((r ·_one) is~symmetry) is~transit
-          ((r ·) is~leibnitz (rl′ is~symmetry))) is~transit
+          ((r ·) is~leibnitz (u′.law is~symmetry))) is~transit
           ((((r ·_· s r′) is~symmetry) is~transit
             ((_ · r′) is~leibnitz (r ·_commute s))) is~transit
-            (((_ · r′) is~leibnitz rl) is~transit (r′ one_·)))
+            (((_ · r′) is~leibnitz u.law) is~transit (r′ one_·)))
       let path ≔ same =_to_≡
       yield {
-        i ^
-          (i path) reciprocate_with
-            (i
+        i ^ comatch {
+          value ^ i path,
+          law   ^
+            i
               ({j ^ (s · (j path)) = one} proposition_path_over {
                 _ ^ quotient~squash =_proposition
-              } rl rl′))
+              } u.law u′.law)
+        }
       }
     )
   }
@@ -382,9 +373,10 @@ let lemma_reciprocate_of: [s: ℝ quotient ≈; s apart zero; s reciprocate_of] 
 } quotient~induction {
   a ^
     ((a quotient~inside) lemma_reciprocate_of_proposition) truncate~out {
-      w ^
-        ((a real~reciprocate w) quotient~inside) reciprocate_with
-          ((a · (a real~reciprocate w)) relate_= one (a ·_reciprocate_≈ w))
+      w ^ comatch {
+        value ^ (a real~reciprocate w) quotient~inside,
+        law   ^ (a · (a real~reciprocate w)) relate_= one (a ·_reciprocate_≈ w)
+      }
     }
 } s
 

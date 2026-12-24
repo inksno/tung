@@ -41,12 +41,12 @@ typeCompositionCases =
 kindCases :: [Test]
 kindCases =
   [ typeOk "requirement inferreth a higher kind" "class functor:[f:[*; *]; *] {} class applicative:[f:[*; *]; *] f functor {}",
-    typeOk "requirements reuse an owner parameter" "class hath_≍:[a:*; *] {} class owner:[a:*; *] { let id:[@:a hath_≍; a; a] }",
+    typeOk "requirements reuse an owner parameter" "class hath_≍:[a:*; *] {} class owner:[a:*; *] { id:[@:a hath_≍; a; a] }",
     typeOk "explicit requirement parameter may shadow a visible type" "type a: * {} class hath_≍:[x:*; *] {} let keep:[@a:*; @:a hath_≍; x:a; a] ≔ x",
-    typeOk "a compound requirement useth declared kinds" "class hath_≍:[x:*; *] {} class higher:[a:*; f:[*; *]; *] (a f) hath_≍ { let keep:[a f; a f] }",
+    typeOk "a compound requirement useth declared kinds" "class hath_≍:[x:*; *] {} class higher:[a:*; f:[*; *]; *] (a f) hath_≍ { keep:[a f; a f] }",
     typeOk "requirement parameter order supporteth explicit type input" "class hath_≍:[a:*; *] {} bizen:ℤ hath_≍ {} let keep:[@a:*; @:a hath_≍; @b:*; x:a; _:b; a] ≔ x let outcome:ℤ ≔ +1 keep @ℤ @string 'x'",
     typeOk "compound requirement followeth source parameter order" "type _pair: [a:*; b:*; *] { pair: [a; b; a _pair b] } class hath_≍:[a:*; *] {} bizen:(ℤ _pair string) hath_≍ {} let keep:[@a:*; @f:[*; *; *]; @b:*; @:(a f b) hath_≍; x:a f b; a f b] ≔ x let outcome:ℤ _pair string ≔ (+1 pair 'x') keep @ℤ @_pair @string",
-    typeOk "a child may require a parent declared later" "class child:[a:*; f:[*; *]; *] a parent f {} class parent:[a:*; f:[*; *]; *] (a f) hath_≍ { let value:[ℤ f; ℤ f] } class hath_≍:[a:*; *] {}",
+    typeOk "a child may require a parent declared later" "class child:[a:*; f:[*; *]; *] a parent f {} class parent:[a:*; f:[*; *]; *] (a f) hath_≍ { value:[ℤ f; ℤ f] } class hath_≍:[a:*; *] {}",
     typeErr "a requirement's kinds must agree with its class" "cannot unify * with [*; *]" "class child:[a:*; f:*; *] a parent f {} class parent:[a:*; f:[*; *]; *] {}",
     typeErr "a requirement bindeth no name a later slot bindeth" "unknown name 'a'" "class hath_≍:[a:*; *] {} let bad:[@:a hath_≍; @a:*; x:a; a] ≔ x",
     typeOk "expected GADT index floweth through a local block" "type tag: [a:*; *] { integer: [ℤ; ℤ tag], word: [string; string tag] } let get:[@a:*; x:a tag; a] ≔ (let y ≔ x yield match y { n integer ^ n, s word ^ s })",
@@ -62,8 +62,8 @@ kindCases =
       [ ("higher-kinded parameter cannot be a value type", "annotation is not a type", "type wrong: [f:[*; *]; *] { make: [f; f wrong] }"),
         ("ordinary type parameter cannot be applied", "application requireth a function", "type box: [a:*; *] { make: [a a; a box] }"),
         ("primitive type cannot bizen a higher kind parameter", "cannot unify * with [*", "type free: [f:[*; *]; a:*; *] { bad: ℤ free a }"),
-        ("class member cannot use a constructor parameter as a value type", "annotation is not a type", "class bad:[f:[*; *]; *] { let wrong:[f; f] }"),
-        ("class member cannot apply an ordinary type parameter", "application requireth a function", "class bad:[a:*; *] { let wrong:[ℤ a; ℤ] }")
+        ("class member cannot use a constructor parameter as a value type", "annotation is not a type", "class bad:[f:[*; *]; *] { wrong:[f; f] }"),
+        ("class member cannot apply an ordinary type parameter", "application requireth a function", "class bad:[a:*; *] { wrong:[ℤ a; ℤ] }")
       ]
 
 -- unused binders still have kinds. exercise the same rule through binding,
@@ -98,8 +98,8 @@ annotationScopeCases =
         ("type constructor variable requireth a declaration", "f", "let id:[x:ℤ f; ℤ f] ≔ x"),
         ("constructor existential requireth a declaration", "a", "type packed: * { pack: [a; packed] }"),
         ("instance head requireth declared variables", "a", "type _box: [a:*; *] { box: [a; a _box] } class hath_≍:[a:*; *] {} bizen:(a _box) hath_≍ {}"),
-        ("law requireth declared variables", "b", "bring is.tung class hath_≍:[a:*; *] { let rule:[x:b; x = x] }"),
-        ("instance member annotation cannot declare a free variable", "b", "class hath_≍:[a:*; *] { let same:[a; a] } bizen:ℤ hath_≍ { let same:[x:b; b] ≔ x }")
+        ("law requireth declared variables", "b", "bring is.tung class hath_≍:[a:*; *] { rule:[x:b; x = x] }"),
+        ("a member's annotated input cannot declare a free variable", "b", "class hath_≍:[a:*; *] { same:[a; a] } bizen:ℤ hath_≍ { same ^ {x:b ^ x} }")
       ]
   ]
 
@@ -111,7 +111,7 @@ accepted =
     ("effect is a primitive unary type constructor", "let wrap:[@a:*; x: a effect; a effect] ≔ x let nested:[(ℤ effect) effect; (ℤ effect) effect] ≔ { x ^ x }"),
     ("second-position header pattern binds an argument", "type _box: [a:*; *] { box: [a; a _box] } let unbox:[@a:*; x box: a _box; a] ≔ x let answer:ℤ ≔ (+1 box) unbox"),
     ("second-position header pattern binds several fields", "type _pair: * { pair: [ℤ; string; _pair] } let first:[number pair word: _pair; ℤ] ≔ number let answer:ℤ ≔ (+1 pair 'x') first"),
-    ("law types may match distinct arguments", "bring is.tung type _box: [a:*; *] { box: [a; a _box] } class identity:[a:*; *] { let rule:[left:a _box; right:a _box; match left, right { x box, y box ^ x = y }] }"),
+    ("law types may match distinct arguments", "bring is.tung type _box: [a:*; *] { box: [a; a _box] } class identity:[a:*; *] { rule:[left:a _box; right:a _box; match left, right { x box, y box ^ x = y }] }"),
     ("bare argument after named prefix is supplied by the body", "bring often.tung let add_after:[x: ℤ; ℤ; ℤ] ≔ { y ^ x + y } let answer:ℤ ≔ +1 add_after +2"),
     ("an inferred result followeth a written slot type", "let identity: [x: ℤ;] ≔ x let answer:ℤ ≔ +1 identity"),
     ("inferred and written slot types mix", "bring often.tung let add_after: [x:; y: ℤ; ℤ] ≔ x + y let answer:ℤ ≔ +1 add_after +2"),
@@ -130,10 +130,10 @@ accepted =
     ("declared type parameters are in scope in the body", "let id:[@a:*; x:a; a] ≔ x let forward:[@a:*; x:a; a] ≔ x id @a let answer:ℤ ≔ +1 forward @ℤ"),
     ("outer parameter scopes a local annotation", "let id:[@a:*; x:a; a] ≔ (let y:a ≔ x yield y)"),
     ("explicit higher-kinded parameters remain usable", "type _box: [a:*; *] { box: [a; a _box] } let id:[@f:[*; *]; @a:*; x:a f; a f] ≔ x let answer:ℤ _box ≔ (+1 box) id @_box @ℤ"),
-    ("law may declare a local parameter", "bring is.tung class hath_≍:[a:*; *] { let rule:[@b:*; x:b; x = x] }"),
-    ("method quantifiers cannot capture instance parameters", "bring often.tung type product: [a:*; b:*; *] { pair: [a; b; a product b] } class mapper:[f:[*; *]; *] { let map:[@a:*; @b:*; a f; [a; b]; b f] } bizen:[@a:*; (a product) mapper] { let map: [x pair y:; f:;] ≔ x pair (y f) } let good:ℤ product string ≔ (+1 pair +2) map (to @string)"),
-    ("instance parameter scopes explicit type inputs", "type _box: [a:*; *] { box: [a; a _box] } let id:[@a:*; x:a; a] ≔ x class hath_copy:[a:*; *] { let copy:[a; a] } bizen:[@a:*; (a _box) hath_copy] { let copy: [x box:;] ≔ (x id @a) box } let answer:ℤ _box ≔ (+1 box) copy"),
-    ("instance method annotation scopes its own parameters", "let id:[@a:*; x:a; a] ≔ x class owner:[a:*; *] { let copy:[@b:*; a; b; b] } bizen:ℤ owner { let copy:[@c:*; _:ℤ; x:c; c] ≔ x id @c } let answer:string ≔ +1 copy 'x'"),
+    ("law may declare a local parameter", "bring is.tung class hath_≍:[a:*; *] { rule:[@b:*; x:b; x = x] }"),
+    ("method quantifiers cannot capture instance parameters", "bring often.tung type product: [a:*; b:*; *] { pair: [a; b; a product b] } class mapper:[f:[*; *]; *] { map:[@a:*; @b:*; a f; [a; b]; b f] } bizen:[@a:*; (a product) mapper] { (x pair y) map f ^ x pair (y f) } let good:ℤ product string ≔ (+1 pair +2) map (to @string)"),
+    ("instance parameter scopes explicit type inputs", "type _box: [a:*; *] { box: [a; a _box] } let id:[@a:*; x:a; a] ≔ x class hath_copy:[a:*; *] { copy:[a; a] } bizen:[@a:*; (a _box) hath_copy] { (x box) copy ^ (x id @a) box } let answer:ℤ _box ≔ (+1 box) copy"),
+    ("an instance method bindeth its own type parameters", "let id:[@a:*; x:a; a] ≔ x class owner:[a:*; *] { copy:[@b:*; a; b; b] } bizen:ℤ owner { _ copy @c x ^ x id @c } let answer:string ≔ +1 copy 'x'"),
     ("polymorphic argument accepteth explicit type input", "let call:[f:[@a:*; a; a]; ℤ] ≔ +1 f @ℤ let id:[@a:*; x:a; a] ≔ x let answer:ℤ ≔ id call"),
     ("explicit type application may precede value application", "let keep:[@a:*; x:a; a] ≔ x let copy ≔ (keep @ℤ) let answer:ℤ ≔ +1 copy"),
     ("a quantified ascription retaineth explicit input after let binding", "let id ≔ ({x ^ x}:[@a:*; a; a]) let answer:ℤ ≔ +1 id @ℤ"),
@@ -152,10 +152,10 @@ accepted =
     ("forward type-alias chains resolve by dependency", "let first:* ≔ second let second:* ≔ _token type _token: * { token: _token } let good:first ≔ token"),
     ("type-alias parameters shadow nominal types", "type a: * { make_a: a } let wrapper:[a:*; *] ≔ a let good:ℤ wrapper ≔ +1"),
     ("data parameters shadow type aliases", "let a:* ≔ ℤ type _box: [a:*; *] { box: [a; a _box] } let good:string _box ≔ 'x' box"),
-    ("class parameters shadow type aliases", "let a:* ≔ ℤ class hath_identity:[a:*; *] { let identity:[a; a] } bizen:string hath_identity { let identity: [x:;] ≔ x } let good:string ≔ 'x' identity"),
+    ("class parameters shadow type aliases", "let a:* ≔ ℤ class hath_identity:[a:*; *] { identity:[a; a] } bizen:string hath_identity { x identity ^ x } let good:string ≔ 'x' identity"),
     ("parameterised type alias is transparent", boolData ++ "let predicate:[a:*; *] ≔ [a; 𝟚] let member:ℤ predicate ≔ { _ ^ yea } let answer:𝟚 ≔ +1 member"),
     ("an arrow alias equaleth a unary function type", "let →:[A:*; B:*; *] ≔ [A; B] let id:[x: ℤ; ℤ] ≔ x let hath_≍:ℤ → ℤ ≔ id"),
-    ("an alias applying a constructor to its parameters may stay unapplied", "let →:[A:*; B:*; *] ≔ [A; B] class marker:[F:[*; *; *]; *] { let mark:[@A:*; A F A; ℤ] } bizen fallback:→ marker { let mark: [_:;] ≔ +1 } let value:ℤ ≔ ({x ^ x}:[ℤ; ℤ]) mark"),
+    ("an alias applying a constructor to its parameters may stay unapplied", "let →:[A:*; B:*; *] ≔ [A; B] class marker:[F:[*; *; *]; *] { mark:[@A:*; A F A; ℤ] } bizen fallback:→ marker { _ mark ^ +1 } let value:ℤ ≔ ({x ^ x}:[ℤ; ℤ]) mark"),
     ("constructor application is curried", "type option: [a:*; *] { none: a option, some: [a; a option] } let make ≔ some let value:ℤ option ≔ +1 make"),
     ("indexed constructor refines a scrutinee in each branch", "type tag: [a:*; *] { integer: ℤ tag, textual: string tag } let inspect:[@a:*; x:a tag; ℤ] ≔ match x { integer ^ +1, textual ^ +2 }"),
     ("indexed payload returneth the refined result type", "type tag: [a:*; *] { integer: [ℤ; ℤ tag], textual: [string; string tag] } let unpack:[@a:*; x:a tag; a] ≔ match x { n integer ^ n, s textual ^ s }"),
@@ -169,12 +169,12 @@ accepted =
     ("ℤ match with fallback", "let ok:ℤ ≔ match +1 { +0 ^ +0, +1 ^ +1, _ ^ +2 }"),
     ("string match with fallback", "let ok:ℤ ≔ match 'yes' { 'yes' ^ +1, _ ^ +0 }"),
     ("class constraint dischargeth member need", equalPrelude ++ "let alike:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ≔ x ≍ y"),
-    ("bizen context dischargeth inner need", equalPrelude ++ boxData ++ "bizen:[@a:*; @:a hath_≍; (a _box) hath_≍] { let ≍: [x box:; y box:;] ≔ x ≍ y }"),
-    ("class law useth its own methods", "bring is.tung class hath_identity:[a:*; *] { let identity:[a; a] let rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { let identity: [x:;] ≔ x let rule ≔ sorry }"),
-    ("a class may require a proposition that its instances must prove", "bring is.tung class claimed:[a:*; *] { let rule:[x: ℤ; x = +0] }"),
-    ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { let map: [value:; f:;] ≔ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { let pure ≔ some let apply ≔ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { let traverse: [value:; f:;] ≔ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ option) option ≔ (+1 some) traverse some"),
-    ("existing parent bizen satisfieth child", classHierarchy ++ "bizen:ℤ hath_parent { let parent: [x:;] ≔ x } bizen:ℤ hath_child { let child: [x:;] ≔ x }"),
-    ("child bizen may supply parent member", classHierarchy ++ "bizen:ℤ hath_child { let parent: [x:;] ≔ x let child: [x:;] ≔ x } let ok:ℤ ≔ +1 parent"),
+    ("bizen context dischargeth inner need", equalPrelude ++ boxData ++ "bizen:[@a:*; @:a hath_≍; (a _box) hath_≍] { (x box) ≍ (y box) ^ x ≍ y }"),
+    ("class law useth its own methods", "bring is.tung class hath_identity:[a:*; *] { identity:[a; a], rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { x identity ^ x, rule ^ sorry }"),
+    ("a class may require a proposition that its instances must prove", "bring is.tung class claimed:[a:*; *] { rule:[x: ℤ; x = +0] }"),
+    ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { value map f ^ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { pure ^ some, apply ^ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { value traverse f ^ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ option) option ≔ (+1 some) traverse some"),
+    ("existing parent bizen satisfieth child", classHierarchy ++ "bizen:ℤ hath_parent { x parent ^ x } bizen:ℤ hath_child { x child ^ x }"),
+    ("child bizen may supply parent member", classHierarchy ++ "bizen:ℤ hath_child { x parent ^ x, x child ^ x } let ok:ℤ ≔ +1 parent"),
     ("parametric child bizen useth its parent method", inheritedMethodHierarchy),
     ("bizen constraint may construct a parent dictionary", parentDictionaryConstraint),
     ("foreign key entereth value scope under another name", "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign let answer:ℤ ≔ +1 plus +2")
@@ -185,11 +185,11 @@ rejected =
   [ ("literal type mismatch", "cannot unify string with ℤ", "let bad:ℤ ≔ 'wrong'"),
     ("a hole belongeth to its innermost application", "cannot unify [nat", "type nat: * { zero: nat, succ: [nat; nat] } let bad:[nat; nat] ≔ (_ succ) succ"),
     ("a lone hole is no term", "`_` discardeth an input and is not a term", "type nat: * { zero: nat } let bad:nat ≔ _"),
-    ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring is.tung class parent:[a:*; *] { let tag:[a; ℤ] let tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { let tag: [_:;] ≔ +1 }"),
+    ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring is.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
     ("effect taketh a type argument", "annotation is not a type", "let bad:[effect; effect] ≔ { x ^ x }"),
     ("an effect is not its result", "cannot unify ℤ effect with ℤ", effectPrelude ++ "let bad:ℤ ≔ +1 pure"),
-    ("instance annotation must satisfy its interface", "cannot unify string with ℤ", "class hath_copy:[a:*; *] { let copy:[a; a] } bizen:ℤ hath_copy { let copy:[x:string; string] ≔ x }"),
-    ("instance annotation cannot claim false polymorphism", "cannot unify ℤ with v0", "class hath_copy:[a:*; *] { let copy:[a; a] } bizen:ℤ hath_copy { let copy:[@a:*; x:a; a] ≔ +1 }"),
+    ("an annotated member must satisfy its interface", "cannot unify string with ℤ", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ {x:string ^ x} }"),
+    ("an annotated member cannot claim false polymorphism", "cannot unify ℤ with v0", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ ({_ ^ +1}:[@b:*; b; b]) }"),
     ("explicit type argument cannot contradict a value argument", "cannot unify ℤ with string", "let id:[@a:*; x:a; a] ≔ x let bad ≔ +1 id @string"),
     ("explicit type arguments cannot exceed declared parameters", "a written `@` argument hath no implicit input left to fill", "let id:[@a:*; x:a; a] ≔ x let bad ≔ +1 id @ℤ @string"),
     ("monomorphic function cannot satisfy a polymorphic argument", "cannot unify ℤ with v0", polymorphicPrelude ++ "let numeric:[x:ℤ; ℤ] ≔ x let bad ≔ numeric both"),
@@ -224,12 +224,12 @@ rejected =
     ("finite ℤ patterns are not exhaustive", "the match is not exhaustive", "let bad ≔ match +1 { +0 ^ +0, +1 ^ +1 }"),
     ("finite string patterns are not exhaustive", "the match is not exhaustive", "let bad ≔ match 'one' { 'one' ^ +1 }"),
     ("missing function constraint", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "let same:[@a:*; x: a; y: a; 𝟚] ≔ x ≍ y"),
-    ("insufficient constraint", "no bizen of class 'order_partial' matcheth goal '? order_partial'", equalPrelude ++ "class order_partial:[a:*; *] a hath_≍ { let ≤:[a; a; 𝟚] } let leq:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ≔ x ≤ y"),
-    ("unknown bizen class", "unknown name 'missing'", "bizen:ℤ missing { let missing: [x:;] ≔ x }"),
-    ("class law rejecteth an unbound value", "unknown name 'missing'", "bring is.tung class bad:[a:*; *] { let rule:[x: a; x = missing] }"),
-    ("class law needeth must be declared", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "bring is.tung class bad:[a:*; *] { let rule:[x: a; (x ≍ x) = (x ≍ x)] }"),
-    ("class member constraint identity required at use", "no bizen of class 'applicative' matcheth goal '_box applicative'", memberConstraint ++ "bizen:_box hath_traverse { let traverse: [x box:; f:;] ≔ (x f) map box } let bad:(ℤ _box) _box ≔ (+1 box) traverse { x ^ x box }"),
-    ("bizen arity followeth class", "annotation is not a type", "class hath_convert:[a:*; b:*; *] { let convert:[a; b] } bizen:ℤ hath_convert { let convert: [x:;] ≔ x }"),
+    ("insufficient constraint", "no bizen of class 'order_partial' matcheth goal '? order_partial'", equalPrelude ++ "class order_partial:[a:*; *] a hath_≍ { ≤:[a; a; 𝟚] } let leq:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ≔ x ≤ y"),
+    ("unknown bizen class", "unknown name 'missing'", "bizen:ℤ missing { x missing ^ x }"),
+    ("class law rejecteth an unbound value", "unknown name 'missing'", "bring is.tung class bad:[a:*; *] { rule:[x: a; x = missing] }"),
+    ("class law needeth must be declared", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "bring is.tung class bad:[a:*; *] { rule:[x: a; (x ≍ x) = (x ≍ x)] }"),
+    ("class member constraint identity required at use", "no bizen of class 'applicative' matcheth goal '_box applicative'", memberConstraint ++ "bizen:_box hath_traverse { (x box) traverse f ^ (x f) map box } let bad:(ℤ _box) _box ≔ (+1 box) traverse { x ^ x box }"),
+    ("bizen arity followeth class", "annotation is not a type", "class hath_convert:[a:*; b:*; *] { convert:[a; b] } bizen:ℤ hath_convert { x convert ^ x }"),
     ("a slot pattern must name a constructor", "a pattern application must name a constructor", "let bad:[some x:*; *] ≔ ℤ"),
     ("a slot cannot use a later slot's name", "unknown name 'a'", "let bad:[x:a; @a:*; a] ≔ x"),
     ("a nested slot cannot use a later slot's name", "unknown name 'a'", "let bad:[f:[a; @a:*; a]; ℤ] ≔ +1"),
@@ -237,7 +237,6 @@ rejected =
     ("a class parameter is no bare class", "a parent after the signature", "class hath_+:[a:*; *] {} class bad:[a:*; a hath_+; *] {}"),
     ("a bizen type applieth its class", "annotation is not a type", "class hath_≍:[a:*; *] {} bizen:hath_≍ {}"),
     ("a bizen type endeth in a class application", "a bizen type must end in a class application", "class hath_≍:[a:*; *] {} bizen:[@a:*; a] {}"),
-    ("a bizen holdeth only let definitions", "a bizen containeth only let definitions", "class hath_≍:[a:*; *] { let same:a } bizen:ℤ hath_≍ { type inner:* {} }"),
     ("lambda inputs keep their annotation's plicity", "implicit and explicit lambda arguments do not match", "let bad:[ℤ; ℤ] ≔ {@a ^ a}"),
     ("a bizen type taketh only implicit parameters", "a bizen type taketh only implicit parameters", "class hath_≍:[a:*; *] {} bizen:[a:*; a hath_≍] {}")
   ]
@@ -248,7 +247,7 @@ importCases =
     typeErrWith "a local function shadoweth an imported one in application" "cannot unify ℤ with string" "bring source.tung let foo:[x: string; string] ≔ x let bad:ℤ ≔ +1 foo" shadowedFunctionImport,
     typeOkWith "qualification still reacheth a shadowed import" "bring source.tung let foo:[x: string; string] ≔ x let good:ℤ ≔ +1 source~foo" shadowedFunctionImport,
     typeOkWith "default use namespace covereth terms, types, and classes" "bring type/item.tung let value:item~_item ≔ item~empty let hath_≍:item~_item ≔ value let outcome ≔ hath_≍ item~identity" aliased,
-    typeOkWith "custom use alias surviveth resolved class inheritance" "bring dep.tung d class hath_child:[a:*; *] a d~hath_parent { let child:[a; a] }" (Map.singleton "dep.tung" "show class hath_parent:[a:*; *] { let parent:[a; a] }"),
+    typeOkWith "custom use alias surviveth resolved class inheritance" "bring dep.tung d class hath_child:[a:*; *] a d~hath_parent { child:[a; a] }" (Map.singleton "dep.tung" "show class hath_parent:[a:*; *] { parent:[a; a] }"),
     expect "re-exported nominal mismatch nameth both outer aliases" $
       let message = checkSource False "bring middle_left.tung left bring middle_right.tung right let bad:left~_token ≔ right~value" reexportMismatchImports
        in "left~_token" `isInfixOf` message && "right~_token" `isInfixOf` message,
@@ -258,7 +257,7 @@ importCases =
     let message = checkSource False "bring middle_left.tung left bring middle_right.tung right let bad:[@a:*; @:a left~hath_identity; x: a; a] ≔ x right~identity" reexportClassImports
      in expect ("re-exported constraint mismatch: " ++ message) ("left~hath_identity" `isInfixOf` message && "right~hath_identity" `isInfixOf` message),
     expect "imported class-member mismatch nameth both type aliases" $
-      let message = checkSource False "bring left_data.tung left bring right_data.tung right bizen:ℤ left~hath_maker { let maker ≔ right~token }" fixedClassTypeImports
+      let message = checkSource False "bring left_data.tung left bring right_data.tung right bizen:ℤ left~hath_maker { maker ^ right~token }" fixedClassTypeImports
        in "left~_token" `isInfixOf` message && "right~_token" `isInfixOf` message,
     let message = checkSource False "bring dep.tung left let bad ≔ left~value left~identity" nestedInstanceImport
      in expect ("imported bizen constraint: " ++ message) ("left~_token" `isInfixOf` message && "left~hath_label" `isInfixOf` message),
@@ -276,8 +275,8 @@ importCases =
     expect "ambiguous imports suggest surface namespaces" $
       let message = checkSource False "bring number/natural.tung bring algebra/total/semiring.tung let bad ≔ zero" ambiguousZeros
        in "natural~zero" `isInfixOf` message && "semiring~zero" `isInfixOf` message && not ("/" `isInfixOf` message),
-    typeErrWith "a transit class requireth an explicit re-export" "unknown name 'hidden'" "bring middle.tung class child:[a:*; *] a hidden { let keep:[a; a] }" privateClassImports,
-    typeErrWith "a transit class cannot be reached through its private namespace" "unknown name 'leaf~hidden'" "bring middle.tung class child:[a:*; *] a leaf~hidden { let keep:[a; a] }" privateClassImports,
+    typeErrWith "a transit class requireth an explicit re-export" "unknown name 'hidden'" "bring middle.tung class child:[a:*; *] a hidden { keep:[a; a] }" privateClassImports,
+    typeErrWith "a transit class cannot be reached through its private namespace" "unknown name 'leaf~hidden'" "bring middle.tung class child:[a:*; *] a leaf~hidden { keep:[a; a] }" privateClassImports,
     expectFailure "bad imported source is rejected" "parse error:" "expected let name" (checkSource False "bring bad.tung" (Map.singleton "bad.tung" "let []")),
     typeErrWith "self use cycle is rejected" "bring cycle: self.tung -> self.tung" "bring self.tung" (Map.singleton "self.tung" "bring self.tung"),
     typeErrWith "mutual use cycle is rejected" "bring cycle: left.tung -> right.tung -> left.tung" "bring left.tung" cyclic,
@@ -293,7 +292,7 @@ importCases =
     shown = Map.fromList [("file.tung", "show type _box: * { box: _box } let hidden ≔ +1")]
     unitModule = Map.singleton "finite/one.tung" "show type 𝟙: * { only: 𝟙 }"
     shadowedFunctionImport = Map.singleton "source.tung" "show let foo:[x: ℤ; ℤ] ≔ x"
-    aliased = Map.singleton "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { let identity:[a; a] } bizen:_item hath_identity { let identity: [x:;] ≔ x } show let empty:_item ≔ item"
+    aliased = Map.singleton "type/item.tung" "show type _item: * { item: _item } show class hath_identity:[a:*; *] { identity:[a; a] } bizen:_item hath_identity { x identity ^ x } show let empty:_item ≔ item"
     reexportMismatchImports =
       Map.fromList
         [ ("base_left.tung", "show type _token: * { token: _token } show let value:_token ≔ token"),
@@ -308,24 +307,24 @@ importCases =
         ]
     reexportClassImports =
       Map.fromList
-        [ ("base_left.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] }"),
-          ("base_right.tung", "show class hath_identity:[a:*; *] { let identity:[a; a] }"),
+        [ ("base_left.tung", "show class hath_identity:[a:*; *] { identity:[a; a] }"),
+          ("base_right.tung", "show class hath_identity:[a:*; *] { identity:[a; a] }"),
           ("middle_left.tung", "bring base_left.tung base_left show base_left~hath_identity, base_left~identity"),
           ("middle_right.tung", "bring base_right.tung base_right show base_right~hath_identity, base_right~identity")
         ]
     fixedClassTypeImports =
       Map.fromList
-        [ ("left_data.tung", "show type _token: * { token: _token } show class hath_maker:[a:*; *] { let maker:_token }"),
+        [ ("left_data.tung", "show type _token: * { token: _token } show class hath_maker:[a:*; *] { maker:_token }"),
           ("right_data.tung", "show type _token: * { token: _token }")
         ]
     nestedInstanceImport =
       Map.singleton
         "dep.tung"
-        "show type _token: * { token: _token } show class hath_identity:[a:*; *] { let identity:[a; a] } show class hath_label:[a:*; *] { let label:[a; a] } bizen:[@:_token hath_label; _token hath_identity] { let identity: [x:;] ≔ x label } show let value:_token ≔ token"
+        "show type _token: * { token: _token } show class hath_identity:[a:*; *] { identity:[a; a] } show class hath_label:[a:*; *] { label:[a; a] } bizen:[@:_token hath_label; _token hath_identity] { x identity ^ x label } show let value:_token ≔ token"
     duplicatedInstanceImport =
       Map.singleton
         "base.tung"
-        "show type _token: * { token: _token } show class hath_parent:[a:*; *] { let parent:[a; ℤ] } show class hath_child:[a:*; *] { let child:[a; ℤ] } bizen:[@:_token hath_parent; _token hath_child] { let child: [x:;] ≔ x parent } show let value:_token ≔ token"
+        "show type _token: * { token: _token } show class hath_parent:[a:*; *] { parent:[a; ℤ] } show class hath_child:[a:*; *] { child:[a; ℤ] } bizen:[@:_token hath_parent; _token hath_child] { x child ^ x parent } show let value:_token ≔ token"
     sharedTypeAlias = Map.singleton "shared_data.tung" "show type _token: * { token: _token }"
     opaqueTypeImport = Map.singleton "opaque.tung" "type _secret: * { secret: _secret } show let value:_secret ≔ secret"
     reexportedTypeImport =
@@ -341,7 +340,7 @@ importCases =
     duplicateAliases = Map.fromList [("left.tung", "show let left ≔ +1"), ("right.tung", "show let right ≔ +2")]
     defaultAliasCollisionImports = Map.fromList [("type/item.tung", "show let value ≔ +1"), ("syntax/item.tung", "show let value ≔ +2")]
     ambiguousZeros = Map.fromList [("number/natural.tung", "show let zero ≔ +0"), ("algebra/total/semiring.tung", "show let zero ≔ +1")]
-    privateClassImports = Map.fromList [("leaf.tung", "show class hidden:[a:*; *] { let conceal:[a; a] }"), ("middle.tung", "bring leaf.tung")]
+    privateClassImports = Map.fromList [("leaf.tung", "show class hidden:[a:*; *] { conceal:[a; a] }"), ("middle.tung", "bring leaf.tung")]
     cyclic = Map.fromList [("left.tung", "bring right.tung"), ("right.tung", "bring left.tung")]
 
 tableAndSetCases :: Map.Map String String -> [Test]
@@ -364,7 +363,7 @@ orderCases imports =
     typeErrWith "partial order doth not supply compare" "no bizen of class 'order_total~order_total' matcheth goal 'rank order_total~order_total'" (partialPrefix ++ "let bad ≔ lesser compare greater") imports,
     typeOkWith "total order inherits half operations" (totalPrefix ++ "let before ≔ lesser < greater let compared ≔ lesser compare greater let bounded ≔ lesser clamp greater greater") imports,
     typeErrWith "total order bizen requireth its half parent" "no bizen of class 'order_partial~order_partial' matcheth goal 'rank order_partial~order_partial'" (rankPrefix ++ "bizen:rank order_total {}") imports,
-    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_partial { let ≤ ≔ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay } let ≤_reflect ≔ sorry let ≤_antisymmetry ≔ sorry let ≤_transit ≔ sorry let ≤_=: [a:; b:; below:; above:;] ≔ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
+    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_partial { ≤ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ≤_reflect ^ sorry, ≤_antisymmetry ^ sorry, ≤_transit ^ sorry, a ≤_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
     typeOkWith "finite set supplieth partial order" (setPrefix ++ "let beneath ≔ smaller ≤ larger") imports,
     typeErrWith "finite set doth not claim total order" "no bizen of class 'often~order_total' matcheth goal '(ℤ _set sorted) often~order_total'" (setPrefix ++ "let bad ≔ smaller compare larger") imports
   ]
@@ -372,11 +371,11 @@ orderCases imports =
     rankPrefix =
       "bring is.tung bring finite/two.tung bring class/hath_equal.tung bring algebra/order/hath_at_most.tung bring algebra/order/order_partial.tung bring algebra/order/order_total.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
-        ++ "bizen:rank hath_≍ { let ≍ ≔ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
+        ++ "bizen:rank hath_≍ { ≍ ^ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
     partialPrefix =
       rankPrefix
-        ++ "bizen:rank order_partial { let ≤ ≔ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay } let ≤_reflect ≔ sorry let ≤_antisymmetry ≔ sorry let ≤_transit ≔ sorry let ≤_= ≔ sorry } "
-    totalPrefix = partialPrefix ++ "bizen:rank order_total { let ≤_total ≔ sorry } "
+        ++ "bizen:rank order_partial { ≤ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ≤_reflect ^ sorry, ≤_antisymmetry ^ sorry, ≤_transit ^ sorry, ≤_= ^ sorry } "
+    totalPrefix = partialPrefix ++ "bizen:rank order_total { ≤_total ^ sorry } "
     setPrefix =
       "bring often.tung bring collection/set.tung "
         ++ "let smaller:ℤ set ≔ empty put +1 "
@@ -398,8 +397,8 @@ boundCases imports =
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
     powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ≔ powerset~empty let full_set:ℤ powerset ≔ ⊤ "
-    semilatticePrefix = "bring algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { let ⋏: [_:; _:;] ≔ item let ⋏_swallow ≔ sorry let ⋏_commute ≔ sorry let ⋏_⋏ ≔ sorry } "
-    supremumPrefix = "bring algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { let ⋎: [_:; _:;] ≔ item let ⋎_swallow ≔ sorry let ⋎_commute ≔ sorry let ⋎_⋎ ≔ sorry } "
+    semilatticePrefix = "bring algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { _ ⋏ _ ^ item, ⋏_swallow ^ sorry, ⋏_commute ^ sorry, ⋏_⋏ ^ sorry } "
+    supremumPrefix = "bring algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { _ ⋎ _ ^ item, ⋎_swallow ^ sorry, ⋎_commute ^ sorry, ⋎_⋎ ^ sorry } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
@@ -421,9 +420,9 @@ redundantCoverageCases =
 memberConstraint :: String
 memberConstraint =
   "type option: [a:*; *] { none: a option, some: [a; a option] } type _box: [a:*; *] { box: [a; a _box] } "
-    ++ "class functor:[f:[*; *]; *] { let map:[@a:*; @b:*; a f; [a; b]; b f] } "
-    ++ "class applicative:[f:[*; *]; *] f functor { let pure:[@a:*; a; a f] let apply:[@a:*; @b:*; a f; [a; b] f; b f] } "
-    ++ "class hath_traverse:[f:[*; *]; *] { let traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] } "
+    ++ "class functor:[f:[*; *]; *] { map:[@a:*; @b:*; a f; [a; b]; b f] } "
+    ++ "class applicative:[f:[*; *]; *] f functor { pure:[@a:*; a; a f], apply:[@a:*; @b:*; a f; [a; b] f; b f] } "
+    ++ "class hath_traverse:[f:[*; *]; *] { traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] } "
 
 matchSource :: Int -> Maybe [String] -> String
 matchSource arity omitted =
@@ -488,7 +487,7 @@ evidenceCases =
     -- a fault that keyeth evidence by declaration position showeth in one
     -- order or its reverse.
     declared = [("ℤ", "+1"), ("float", "1.5"), ("string", "'word'"), ("unicode", "`x")]
-    instanceSource (ty, _) = "bizen:" ++ ty ++ " hath_≍ { let ≍:[x:; y:;] ≔ yea }"
+    instanceSource (ty, _) = "bizen:" ++ ty ++ " hath_≍ { _ ≍ _ ^ yea }"
     useSource (ty, literal) = "let " ++ ty ++ "-evidence:𝟚 ≔ " ++ literal ++ " ≍ " ++ literal ++ " "
 
 -- the kernel independently validateth dictionary terms; normalisation must
@@ -531,19 +530,19 @@ boolData, optionData, boxData, equalPrelude, classHierarchy, inheritedMethodHier
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "
 optionData = "type option: [a:*; *] { none: a option, some: [a; a option] } "
 boxData = "type _box: [a:*; *] { box: [a; a _box] } "
-equalPrelude = boolData ++ "class hath_≍:[a:*; *] { let ≍:[a; a; 𝟚] } "
-classHierarchy = "class hath_parent:[a:*; *] { let parent:[a; a] } class hath_child:[a:*; *] a hath_parent { let child:[a; a] } "
+equalPrelude = boolData ++ "class hath_≍:[a:*; *] { ≍:[a; a; 𝟚] } "
+classHierarchy = "class hath_parent:[a:*; *] { parent:[a; a] } class hath_child:[a:*; *] a hath_parent { child:[a; a] } "
 inheritedMethodHierarchy =
-  "class magma:[a:*; *] { let combine:[a; a; a] } "
+  "class magma:[a:*; *] { combine:[a; a; a] } "
     ++ "class semigroup:[a:*; *] a magma {} "
     ++ "type option: [a:*; *] { none: a option, some: [a; a option] } "
     ++ "bizen:[@a:*; @:a semigroup; (a option) semigroup] { "
-    ++ "let combine ≔ { none, b ^ b, a, none ^ a, a some, b some ^ a combine b $ some } "
+    ++ "combine ^ { none, b ^ b, a, none ^ a, a some, b some ^ a combine b $ some } "
     ++ "}"
 parentDictionaryConstraint =
-  "class hath_parent:[a:*; *] { let parent:[a; a] } "
+  "class hath_parent:[a:*; *] { parent:[a; a] } "
     ++ "class child:[a:*; *] a hath_parent {} "
     ++ boxData
-    ++ "bizen:[@a:*; @:a hath_parent; (a _box) hath_parent] { let parent: [x box:;] ≔ (x parent) box } "
+    ++ "bizen:[@a:*; @:a hath_parent; (a _box) hath_parent] { (x box) parent ^ (x parent) box } "
     ++ "bizen:[@a:*; @:a hath_parent; (a _box) child] {}"
 effectPrelude = "bring finite/one.tung let pure:[@a:*; a; a effect] ≔ 'effect_pure' foreign "

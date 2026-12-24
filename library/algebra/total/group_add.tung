@@ -15,29 +15,25 @@ bring type/multiplicative.tung
 
 ## additive group.
 show class group_+: [carrier: *; *] carrier monoid_+, carrier hath_- {
-  let +_-: [a: carrier; (a + (a -)) = zero]
-
-  let -_+: [a: carrier; ((a -) + a) = zero]
+  +_-: [a: carrier; (a + (a -)) = zero],
+  -_+: [a: carrier; ((a -) + a) = zero]
 }
 
 bizen: 𝟚 group_+ {
-  let +_- ≔ {
+  +_- ^ {
     nay;
     yea ^ reflect
-  }
-
-  let -_+ ≔ {
+  },
+  -_+ ^ {
     nay;
     yea ^ reflect
   }
 }
 
 bizen: [@: carrier group_+; (carrier multiplicative) group_·] {
-  let /: [a multiplicative~make:;] ≔ (a -) multiplicative~make
-
-  let ·_/: [a multiplicative~make:;] ≔ multiplicative~make leibnitz (a +_-)
-
-  let /_·: [a multiplicative~make:;] ≔ multiplicative~make leibnitz (a -_+)
+  (a multiplicative~make) /   ^ (a -) multiplicative~make,
+  (a multiplicative~make) ·_/ ^ multiplicative~make leibnitz (a +_-),
+  (a multiplicative~make) /_· ^ multiplicative~make leibnitz (a -_+)
 }
 
 ## a value that leaveth every value alone is `zero`.

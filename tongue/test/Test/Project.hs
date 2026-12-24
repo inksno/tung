@@ -208,8 +208,8 @@ interfaceRoundTrip = withDirectory \root -> do
         ( "b.tung",
           """
           show type two:* { one:two, other:two }
-          show class keeps:[A:*; *] { let keep:[A; A] }
-          bizen:two keeps { let keep:[x:;] ≔ x }
+          show class keeps:[A:*; *] { keep:[A; A] }
+          bizen:two keeps { x keep ^ x }
           let secret:two ≔ one
           show let value:two ≔ secret keep
           show let number ≔ +7

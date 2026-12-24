@@ -93,9 +93,9 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   const depPath = path.join(root, "dep.tung");
   const mainPath = path.join(root, "main.tung");
   const depText =
-    "show type tally: * { zero: tally }\nshow type truth: * { yea: truth, nay: truth }\nshow type parcel: [a:*; *] { wrap: [a; a parcel] }\nshow let identity:[x: ℤ; ℤ] ≔ x\nshow let answer:ℤ ≔ +42\nshow class hath_convert:[a:*; *] { let convert:[a; a] }\n";
+    "show type tally: * { zero: tally }\nshow type truth: * { yea: truth, nay: truth }\nshow type parcel: [a:*; *] { wrap: [a; a parcel] }\nshow let identity:[x: ℤ; ℤ] ≔ x\nshow let answer:ℤ ≔ +42\nshow class hath_convert:[a:*; *] { convert:[a; a] }\n";
   const mainText =
-    "bring dep.tung\nlet value:ℤ ≔ answer\nlet count:tally ≔ zero\nlet ratio:float ≔ 1.5\nlet truth_to_string:[truth; string] ≔ { yea ^ 'yea', nay ^ 'nay' }\nlet shipment:ℤ parcel ≔ +1 wrap\nlet hath_≍:ℤ ≔ +1 identity # \"unicode 𝟙\\n\"\nlet select:[left: ℤ; middle: ℤ; right: ℤ; ℤ] ≔ middle\nlet picker: [ℤ; ℤ; ℤ; ℤ] ≔ { first, second, third ^ second }\nbizen:ℤ hath_convert { let convert:[x:;] ≔ x }\nshow type _box: [a:*; *] {\n  box: [a; a _box]\n}\n";
+    "bring dep.tung\nlet value:ℤ ≔ answer\nlet count:tally ≔ zero\nlet ratio:float ≔ 1.5\nlet truth_to_string:[truth; string] ≔ { yea ^ 'yea', nay ^ 'nay' }\nlet shipment:ℤ parcel ≔ +1 wrap\nlet hath_≍:ℤ ≔ +1 identity # \"unicode 𝟙\\n\"\nlet select:[left: ℤ; middle: ℤ; right: ℤ; ℤ] ≔ middle\nlet picker: [ℤ; ℤ; ℤ; ℤ] ≔ { first, second, third ^ second }\nbizen:ℤ hath_convert { x convert ^ x }\nshow type _box: [a:*; *] {\n  box: [a; a _box]\n}\n";
   fs.writeFileSync(depPath, depText);
   fs.writeFileSync(mainPath, mainText);
   const depUri = pathToFileURL(depPath).href;

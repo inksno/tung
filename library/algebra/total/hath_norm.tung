@@ -4,14 +4,8 @@ bring finite/two.tung
 bring number/float.tung
 bring number/integer.tung
 
-show class hath_‖: [A: *; B: * out; *] {
-  let ‖: [A; B]
-}
+show class hath_‖: [A: *; B: * out; *] { ‖: [A; B] }
 
-bizen: ℤ hath_‖ ℤ {
-  let ‖: [integer:;] ≔ (+0 ≤ integer) if integer (integer -)
-}
+bizen: ℤ hath_‖ ℤ { integer ‖ ^ (+0 ≤ integer) if integer (integer -) }
 
-bizen: float hath_‖ float {
-  let ‖: [a:;] ≔ (0.0 ≤ a) if a (a -)
-}
+bizen: float hath_‖ float { a ‖ ^ (0.0 ≤ a) if a (a -) }

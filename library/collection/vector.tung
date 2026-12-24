@@ -15,7 +15,7 @@ bring number/natural.tung
 ## `map` is a plain function.
 show type vector: [A: *; ℕ; *] {
   empty: A vector 0,
-  ‥: [@n: ℕ; A; A vector n; A vector (n next)]
+  ‥    : [@n: ℕ; A; A vector n; A vector (n next)]
 }
 
 ## the first value.
@@ -38,9 +38,7 @@ let to_list: [@A: *; @n: ℕ; A vector n; A list] ≔ {
 }
 
 ## the values as an ordinary list.
-bizen: [@A: *; @n: ℕ; (A vector n) hath_to (A list)] {
-  let convert ≔ to_list
-}
+bizen: [@A: *; @n: ℕ; (A vector n) hath_to (A list)] { convert ^ to_list }
 
 ## the list keepeth the cardinality.
 show let to_cardinality

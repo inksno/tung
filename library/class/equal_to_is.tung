@@ -26,27 +26,25 @@ show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ≔ matc
 ## or pairs, is proved from its components' `≍_to_=` and requireth that
 ## alone, so its parent `≍` is the one the structural `≍` useth.
 show class ≍_to_=: [A: *; *] A hath_≍ {
-  let ≍_=: [a, b: A; equal: (a ≍ b) = yea; a = b]
-
-  let ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍_=      : [a, b: A; equal: (a ≍ b) = yea; a = b],
+  ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
 bizen: 𝟚 ≍_to_= {
-  let ≍_=: [a, b, equal:;] ≔ match a, b {
+  a ≍_= b equal ^ match a, b {
     yea, yea ^ reflect,
     nay, nay ^ reflect,
     yea, nay ^ match equal {},
     nay, yea ^ match equal {}
-  }
-
-  let ≍_reflect ≔ {
+  },
+  ≍_reflect ^ {
     yea ^ reflect,
     nay ^ reflect
   }
 }
 
 bizen: 𝟛 ≍_to_= {
-  let ≍_=: [a, b, equal:;] ≔ match a, b {
+  a ≍_= b equal ^ match a, b {
     fore, fore ^ reflect,
     mid,  mid  ^ reflect,
     aft,  aft  ^ reflect,
@@ -56,9 +54,8 @@ bizen: 𝟛 ≍_to_= {
     mid,  aft  ^ match equal {},
     aft,  fore ^ match equal {},
     aft,  mid  ^ match equal {}
-  }
-
-  let ≍_reflect ≔ {
+  },
+  ≍_reflect ^ {
     fore ^ reflect,
     mid  ^ reflect,
     aft  ^ reflect

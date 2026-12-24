@@ -13,15 +13,11 @@ bring type/option.tung
 # the host's `unicode` is opaque: scalar equality and order are modelled by
 # code points, so their laws follow from the round trip `natural_unicode`.
 ## a unicode scalar as its code point.
-bizen: unicode hath_to ℕ {
-  let convert ≔ unicode_to_natural
-}
+bizen: unicode hath_to ℕ { convert ^ unicode_to_natural }
 
 ## the unicode scalar with a code point, and none for a number that nameth
 ## none.
-bizen: ℕ hath_to (unicode option) {
-  let convert ≔ natural_to_unicode
-}
+bizen: ℕ hath_to (unicode option) { convert ^ natural_to_unicode }
 
 ## a unicode scalar is named by its code point. the host's `unicode` is
 ## opaque, so this round trip is a listed assumption; the laws below are
@@ -35,13 +31,9 @@ show let equal: [unicode; unicode; 𝟚]
 show let at_most: [unicode; unicode; 𝟚]
   ≔ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
 
-bizen: unicode hath_≍ {
-  let ≍ ≔ equal
-}
+bizen: unicode hath_≍ { ≍ ^ equal }
 
-bizen: unicode hath_≤ {
-  let ≤ ≔ at_most
-}
+bizen: unicode hath_≤ { ≤ ^ at_most }
 
 ## scalars with one code point are one scalar.
 let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
@@ -54,27 +46,22 @@ let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
 }
 
 bizen: unicode ≍_to_= {
-  let ≍_=: [a, b, equal:;]
-    ≔ a lemma_= b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal)
-
-  let ≍_reflect: [a:;] ≔ (a unicode_to_natural) ≍_reflect
+  a ≍_= b equal ^
+    a lemma_= b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal),
+  a ≍_reflect ^ (a unicode_to_natural) ≍_reflect
 }
 
 bizen: unicode order_partial {
-  let ≤_reflect: [a:;] ≔ (a unicode_to_natural) ≤_reflect
-
-  let ≤_antisymmetry: [a, b:;]
-    ≔ (a unicode_to_natural) ≤_antisymmetry (b unicode_to_natural)
-
-  let ≤_transit: [a, b, c:;]
-    ≔ (a unicode_to_natural) ≤_transit (b unicode_to_natural)
-      (c unicode_to_natural)
-
-  let ≤_=: [a, b, below, above:;]
-    ≔ a lemma_= b
-      ((a unicode_to_natural) ≤_= (b unicode_to_natural) below above)
+  a ≤_reflect        ^ (a unicode_to_natural) ≤_reflect,
+  a ≤_antisymmetry b ^
+    (a unicode_to_natural) ≤_antisymmetry (b unicode_to_natural),
+  a ≤_transit b c ^
+    (a unicode_to_natural) ≤_transit (b unicode_to_natural)
+      (c unicode_to_natural),
+  a ≤_= b below above ^
+    a lemma_= b ((a unicode_to_natural) ≤_= (b unicode_to_natural) below above)
 }
 
 bizen: unicode order_total {
-  let ≤_total: [a, b:;] ≔ (a unicode_to_natural) ≤_total (b unicode_to_natural)
+  a ≤_total b ^ (a unicode_to_natural) ≤_total (b unicode_to_natural)
 }

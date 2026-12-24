@@ -14,9 +14,7 @@ show let empty: [@A: *; A powerset] ≔ nay constant
 
 show let singleton: [@: A hath_≍; A; A powerset] ≔ ≍
 
-bizen: [@A: *; (A powerset) hath_∋ A] {
-  let ∋: [p, a:;] ≔ a p
-}
+bizen: [@A: *; (A powerset) hath_∋ A] { p ∋ a ^ a p }
 
 show let put: [@: A hath_≍; s: A powerset; a: A; A powerset] ≔ s ⋎ (a singleton)
 
@@ -26,9 +24,7 @@ show let rid: [@: A hath_≍; s: A powerset; a: A; A powerset]
 show let ∖: [@A: *; p₀, p₁: A powerset; A powerset] ≔ p₀ ⋏ (p₁ ∁)
 
 bizen: [@A: *; (A powerset) complement] {
-  let ∁: [p:;] ≔ p ▷ ∁
-
-  let ⋏_∁: [a:;] ≔ {b ^ (b a) ⋏_∁} extend
-
-  let ⋎_∁: [a:;] ≔ {b ^ (b a) ⋎_∁} extend
+  p ∁   ^ p ▷ ∁,
+  a ⋏_∁ ^ {b ^ (b a) ⋏_∁} extend,
+  a ⋎_∁ ^ {b ^ (b a) ⋎_∁} extend
 }

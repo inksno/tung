@@ -1,15 +1,7 @@
 bring algebra/partial/category.tung
 bring algebra/partial/category/dual.tung
-bring algebra/partial/category/isomorphism.tung
-bring algebra/partial/category/limit.tung
 bring algebra/partial/category/limit/equaliser.tung
 bring algebra/partial/semigroupoid.tung
 
 show let coequaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁; *]
   ≔ f equaliser @(object dual) @(a₁ dual~make) @(a₀ dual~make) g
-
-## two coequalisers of `f` and `g` have isomorphic apexes.
-show let unique
-  : [@: object category; @a₀, @a₁: object; @f, @g: a₀ ➝ a₁;
-    s, t: f coequaliser g; (s.apex unmake) ≅ (t.apex unmake)]
-  ≔ (s limit~unique t) ≅_unmake
