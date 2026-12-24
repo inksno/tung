@@ -259,7 +259,7 @@ let zero_+: [n: ℕ; (0 + n) = n] ≔ match n {
 }
 
 # matching a proof on `reflect` maketh its two sides one.
-let turned: [@A: *; @a, @b: A; p: a = b; b = a] ≔ match p { reflect ^ reflect }
+let turned: [@A: *; @a, @b: A; a = b; b = a] ≔ {reflect ^ reflect}
 
 # `a ≠ b` sayeth that `a = b` cannot hold. no constructor maketh `yea = nay`,
 # so the function needeth no rows.

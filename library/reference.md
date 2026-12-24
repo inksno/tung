@@ -17,10 +17,11 @@ ascii spelling of its class name.
   morphisms compose only where their ends meet.
 - `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
   classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
-  its other laws follow from it. no other library module may bring it, nor
-  may `often.tung` show it, so what is constructive stayeth so. its laws are
-  for propositions: `double_negation_type_¬` proveth, with no axiom, that
-  double negation cannot hold of every type.
+  its other laws follow from it. only `number/continuum_real.tung` and
+  `number/polynomial/root.tung` may bring it, no other module may bring those,
+  and `often.tung` showeth none of them, so what is constructive stayeth so. its laws are for
+  propositions: `¬_¬_type_¬` proveth, with no axiom, that double negation
+  cannot hold of every type.
 - `homotopy/` holdeth paths, equivalences, and what is built from them:
   quotients, truncations, fibres, and truth values.
 - `finite/` holdeth the types with a known number of values, `number/` the
@@ -44,6 +45,18 @@ ascii spelling of its class name.
   `number/real.tung` its order and the laws that hold up to `≈`, and
   `number/real_quotient.tung` the real line for proofs, where those laws
   hold in `=`.
+- `algebra/total/continuum.tung` is the class of an archimedean, complete
+  ordered field, whose order is the predicate `nonnegative` and whose
+  completeness is `place`, the value that digits in base two write.
+  `ℝ quotient ≈` is one through `number/continuum_real.tung`, which needeth
+  `peirce`. `number/polynomial/root.tung` proveth the fundamental theorem of
+  algebra over any such field by d'alembert's argument, and stateth it for the
+  real line as `fundamental_theorem_real`. a root is found by excluded middle,
+  so nothing computeth it.
+- `algebra/total/ring_solve.tung` proveth an identity of commutative rings by
+  comparing normal forms. a proof about a concrete ring should state such an
+  identity over any `ring_commutative` first, since the checker otherwise
+  unfoldeth the ring's own operations.
 - collections: `powerset` is a characteristic function `[A; 𝟚]` and keepeth
   an unrestricted predicate. `set`, `bag`, and `table` are finite and
   list-backed; `set` and `bag` need a decidable total order and keep their

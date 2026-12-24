@@ -6,6 +6,7 @@ bring algebra/total/hath_zero.tung
 bring algebra/total/monoid_add.tung
 bring algebra/total/monoid_multiply.tung
 bring algebra/total/ring.tung
+bring algebra/total/ring_commutative.tung
 bring algebra/total/semigroup_add.tung
 bring algebra/total/semigroup_multiply.tung
 bring algebra/total/semiring.tung
@@ -141,6 +142,8 @@ show let ·_commute: [a, b: ℝ quotient ≈; (a · b) = (b · a)]
     c, d ^ (c · d) relate (d · c) ((c · d) =_to_≈ (d · c) (c real~·_commute d))
   } a b) ≡_to_=
 
+bizen: (ℝ quotient ≈) ring_commutative { ·_commute ^ ·_commute }
+
 # the order. a relation leaveth the quotient for `truth`, which is a set.
 # `at_most` is a proposition on `ℝ`, while `below` and `apart` carry the step
 # that witnesseth them, so they leave truncated.
@@ -245,15 +248,14 @@ show let below: [s, t: ℝ quotient ≈; *] ≔ (s below_truth t).proof
 show let apart: [s, t: ℝ quotient ≈; *] ≔ (s apart_truth t).proof
 
 ## the order's relations are propositions, as their truth values say.
-let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition] ≔ {
-  _, _ ^ proposition_proposition
-} induction₂ lemma_at_most_proposition s t
+show let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition]
+  ≔ {_, _ ^ proposition_proposition} induction₂ lemma_at_most_proposition s t
 
-let below_proposition: [s, t: ℝ quotient ≈; (s below t) proposition] ≔ {
+show let below_proposition: [s, t: ℝ quotient ≈; (s below t) proposition] ≔ {
   _, _ ^ proposition_proposition
 } induction₂ {a, b ^ (a below_relation b).proof_proposition} s t
 
-let apart_proposition: [s, t: ℝ quotient ≈; (s apart t) proposition] ≔ {
+show let apart_proposition: [s, t: ℝ quotient ≈; (s apart t) proposition] ≔ {
   _, _ ^ proposition_proposition
 } induction₂ {a, b ^ (a apart_relation b).proof_proposition} s t
 

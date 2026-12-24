@@ -1,0 +1,211 @@
+bring algebra/total/group_add.tung
+bring algebra/total/hath_add.tung
+bring algebra/total/hath_multiply.tung
+bring algebra/total/hath_negate.tung
+bring algebra/total/hath_one.tung
+bring algebra/total/hath_zero.tung
+bring algebra/total/monoid_multiply.tung
+bring algebra/total/ring.tung
+bring algebra/total/ring_commutative.tung
+bring algebra/total/ring_solve.tung
+bring algebra/total/semiring.tung
+bring collection/list.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring is.tung
+bring logic/or.tung
+
+## a value added to itself `n` times.
+show let times: [@: R ring_commutative; ℕ; R; R] ≔ {
+  0,      _ ^ zero,
+  n next, a ^ (n times a) + a
+}
+
+show let times_one
+  : [@: A ring_commutative; n: ℕ; a: A; (n times a) = ((n times one) · a)]
+  ≔ match n {
+    0      ^ (a semiring~zero_·) symmetry,
+    m next ^
+      ((_ + a) leibnitz (m times_one a)) transit
+        (>{‥, a, m times one, list~empty} solve ((v₁ · v₀) + v₀)
+          ((v₁ + one) · v₀) reflect)
+  }
+
+## two to the power of `n`.
+show let power_two: [@: R ring_commutative; ℕ; R] ≔ {
+  0      ^ one,
+  n next ^ (n power_two) + (n power_two)
+}
+
+## `zero` or `one`, a digit in base two.
+show let digit: [@: R ring_commutative; 𝟚; R] ≔ {
+  yea ^ zero,
+  nay ^ one
+}
+
+## `digits whole n` is the whole number that the first `n` digits write in base
+## two.
+show let whole: [@: R ring_commutative; digits: [ℕ; 𝟚]; ℕ; R] ≔ {
+  0      ^ zero,
+  m next ^ ((digits whole m) + (digits whole m)) + ((m digits) digit)
+}
+
+## a field with a total order that is archimedean and complete, as the real
+## line of classical logic is. the order is given by the values that are
+## `nonnegative`, so `a` is at most `b` when `b + (a -)` is. each sequence of
+## digits in base two writeth a value of the unit interval, its `place`: `n`
+## doublings of it lie between the whole number of the first `n` digits and the
+## next.
+show class continuum: [R: *; *] R ring_commutative {
+  nonnegative  : [R; *],
+  +_nonnegative: [a, b: R; a nonnegative; b nonnegative; (a + b) nonnegative],
+  ·_nonnegative: [a, b: R; a nonnegative; b nonnegative; (a · b) nonnegative],
+  decide       : [a: R; (a nonnegative) ∨ ((a nonnegative) ¬)],
+  turn         : [a: R; no: (a nonnegative) ¬; (a -) nonnegative],
+  both         : [a: R; a nonnegative; (a -) nonnegative; a = zero],
+  one_positive : (((one @R) -) nonnegative) ¬,
+  invert       : [a: R; positive: ((a -) nonnegative) ¬; R],
+  ·_invert     : [a: R; positive: ((a -) nonnegative) ¬;
+    (a · (a invert positive)) = one],
+  archimedean: [a, b: R; each: [n: ℕ; (b + ((n times a) -)) nonnegative];
+    (a -) nonnegative],
+  place     : [digits: [ℕ; 𝟚]; R],
+  place_from: [digits: [ℕ; 𝟚]; n: ℕ;
+    (((n power_two) · (digits place)) + ((digits whole n) -)) nonnegative],
+  place_to: [digits: [ℕ; 𝟚]; n: ℕ;
+    (((digits whole n) + one) + (((n power_two) · (digits place)) -))
+      nonnegative]
+}
+
+## a value is positive when its negation is not nonnegative.
+show let positive: [@: R continuum; a: R; *] ≔ ((a -) nonnegative) ¬
+
+## a value equal to a nonnegative one is nonnegative.
+show let as
+  : [@: R continuum; @a, @b: R; held: a nonnegative; reflect: a = b;
+    b nonnegative]
+  ≔ held
+
+## the sum and the product of nonnegative values are nonnegative.
+show let add
+  : [@: R continuum; @a, @b: R; a nonnegative; b nonnegative;
+    (a + b) nonnegative]
+  ≔ a +_nonnegative b
+
+show let multiply
+  : [@: R continuum; @a, @b: R; a nonnegative; b nonnegative;
+    (a · b) nonnegative]
+  ≔ a ·_nonnegative b
+
+## a value or its negation is nonnegative.
+show let either: [@: R continuum; a: R; (a nonnegative) ∨ ((a -) nonnegative)]
+  ≔ match a decide {
+    yes inject₀ ^ yes inject₀,
+    no inject₁  ^ (a turn no) inject₁
+  }
+
+show let square_nonnegative: [@: R continuum; a: R; (a · a) nonnegative]
+  ≔ match a either {
+    held inject₀ ^ a ·_nonnegative a held held,
+    held inject₁ ^
+      ((a -) ·_nonnegative (a -) held held) as
+        (>{‥, a, list~empty} solve ((v₀ -) · (v₀ -)) (v₀ · v₀) reflect)
+  }
+
+show let one_nonnegative: [@: R continuum; (one @R) nonnegative]
+  ≔ (one square_nonnegative) as (one one_·)
+
+show let zero_nonnegative: [@: R continuum; (zero @R) nonnegative]
+  ≔ (zero square_nonnegative) as (zero ·_zero)
+
+## a positive value is nonnegative.
+show let positive_nonnegative
+  : [@: R continuum; @a: R; a positive; a nonnegative]
+  ≔ {held ^ match a either {
+    yes inject₀ ^ yes,
+    no inject₁  ^ (no held) initial
+  }}
+
+## a value that is not nonnegative hath a positive negation.
+show let not_nonnegative
+  : [@: R continuum; @a: R; (a nonnegative) ¬; (a -) positive]
+  ≔ {no, held ^ (held as (>{‥, a, list~empty} solve ((v₀ -) -) v₀ reflect)) no}
+
+show let positive_+
+  : [@: R continuum; a, b: R; former: a positive; latter: b nonnegative;
+    (a + b) positive]
+  ≔ {
+    held ^
+      ((((a + b) -) +_nonnegative b held latter) as
+        (>{‥, a, b, list~empty} solve (((v₀ + v₁) -) + v₁) (v₀ -) reflect))
+        former
+  }
+
+## the inverse of a positive value is nonnegative.
+show let invert_nonnegative
+  : [@: R continuum; a: R; held: a positive; (a invert held) nonnegative]
+  ≔ match (a invert held) either {
+    yes inject₀ ^ yes,
+    no inject₁  ^
+      (((a ·_nonnegative ((a invert held) -) (held positive_nonnegative) no) as
+        ((>{‥, a, a invert held, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -)
+          reflect) transit (- leibnitz (a ·_invert held)))) one_positive)
+        initial
+  }
+
+## the product of positive values is positive.
+show let positive_·
+  : [@: R continuum; a, b: R; former: a positive; latter: b positive;
+    (a · b) positive]
+  ≔ {
+    held ^
+      (((a invert former) ·_nonnegative ((a · b) -)
+        (a invert_nonnegative former) held) as >{transit,
+          >{‥, a, b, a invert former, list~empty} solve (v₂ · ((v₀ · v₁) -))
+            (((v₀ · v₂) · v₁) -) reflect,
+          {c ^ (c · b) -} leibnitz (a ·_invert former),
+          - leibnitz (b one_·)
+        }) latter
+  }
+
+## a value whose square is `zero` or less is at most `zero`.
+let lemma_square_zero
+  : [@: R continuum; a: R; held: ((a · a) -) nonnegative; (a -) nonnegative]
+  ≔ match (a -) decide {
+    yes inject₀ ^ yes,
+    no inject₁  ^ (held (a positive_· a no no)) initial
+  }
+
+## a value whose square is `zero` or less is `zero`.
+show let square_zero
+  : [@: R continuum; a: R; held: ((a · a) -) nonnegative; a = zero]
+  ≔ a both
+    (((a -) lemma_square_zero
+      (held as
+        (>{‥, a, list~empty} solve ((v₀ · v₀) -) (((v₀ -) · (v₀ -)) -)
+          reflect))) as (>{‥, a, list~empty} solve ((v₀ -) -) v₀ reflect))
+    (a lemma_square_zero held)
+
+## each value is `zero` or is not.
+show let zero_decide: [@: R continuum; a: R; (a = zero) ∨ (a ≠ zero)]
+  ≔ match a decide {
+    yes inject₀ ^ match (a -) decide {
+      also inject₀ ^ (a both yes also) inject₀,
+      no inject₁   ^ {
+        same ^
+          ((zero_nonnegative @R) as
+            ((zero_- symmetry) transit (- leibnitz (same symmetry)))) no
+      } inject₁
+    },
+    no inject₁ ^ {same ^ ((zero_nonnegative @R) as (same symmetry)) no} inject₁
+  }
+
+## a value whose double is nonnegative is itself nonnegative.
+show let halve: [@: R continuum; a: R; held: (a + a) nonnegative; a nonnegative]
+  ≔ match a decide {
+    yes inject₀ ^ yes,
+    no inject₁  ^
+      ((held as
+        (>{‥, a, list~empty} solve (v₀ + v₀) (((v₀ -) + (v₀ -)) -) reflect))
+        ((a -) positive_+ (a -) (no not_nonnegative) (a turn no))) initial
+  }

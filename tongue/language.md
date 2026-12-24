@@ -420,7 +420,7 @@ type tag: [A: *; *] {
   integer: [ℤ; ℤ tag],
   textual: [string; string tag]
 }
-let unpack: [@A: *; a: A tag; A] ≔ match a {
+let unpack: [@A: *; A tag; A] ≔ {
   n integer ^ n,
   s textual ^ s
 }
@@ -855,7 +855,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 
   ```tung
   let around: [circle; ℕ] ≔ {base ^ 0, i loop ^ 0}
-  let map: [@A, @B: *; f: [A; B]; t: A truncate; B truncate] ≔ match t {
+  let map: [@A, @B: *; f: [A; B]; A truncate; B truncate] ≔ {
     a inside       ^ (a f) inside,
     i (a squash b) ^ i ((f map a) squash (f map b))
   }

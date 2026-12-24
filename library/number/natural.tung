@@ -439,3 +439,9 @@ show let ∸_∸: [a, b, c: ℕ; ((a ∸ b) ∸ c) = (a ∸ (c + b))] ≔ match 
   0,       _ next  ^ c zero_∸,
   a′ next, b′ next ^ a′ ∸_∸ b′ c
 }
+
+## a number added to itself.
+show let double: [ℕ; ℕ] ≔ {
+  0      ^ 0,
+  m next ^ ((m double) next) next
+}

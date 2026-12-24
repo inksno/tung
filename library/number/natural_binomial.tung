@@ -14,20 +14,20 @@ bring number/natural.tung
 bring number/natural_sum.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: A monoid_·; a: A; n: ℕ; A] ≔ match n {
+show let power: [@: A monoid_·; a: A; ℕ; A] ≔ {
   0      ^ one,
   m next ^ (a power m) · a
 }
 
 ## `n !` multiplieth the numbers from `1` up to `n`.
-show let !: [n: ℕ; ℕ] ≔ match n {
+show let !: [ℕ; ℕ] ≔ {
   0      ^ 1,
   m next ^ (m !) · (m next)
 }
 
 ## `n choose k` counteth the ways to choose `k` of `n` things, by pascal's
 ## rule: a choice from `n next` things either leaveth the last or taketh it.
-show let choose: [n, k: ℕ; ℕ] ≔ match n, k {
+show let choose: [ℕ; ℕ; ℕ] ≔ {
   _,      0      ^ 1,
   0,      _ next ^ 0,
   m next, j next ^ (m choose j) + (m choose (j next))

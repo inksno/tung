@@ -48,6 +48,7 @@ group = do
       ++ carrierCases library
       ++ groupCases library
       ++ classicalCases library
+      ++ polynomialCases library
       ++ setCases library
       ++ rationalCases library
       ++ realCases library
@@ -1143,13 +1144,17 @@ symmetricDifference left right = filter (`notElem` right) left ++ filter (`notEl
 -- the first fault that a check findeth in a library module's declarations,
 -- each unwrapped from `show`.
 firstModuleFault :: [(FilePath, String)] -> (FilePath -> String -> [Source.Declaration] -> Maybe String) -> Test
-firstModuleFault files check = listToMaybe . catMaybes <$> traverse inspect files
+firstModuleFault files check = firstWrittenFault files \path name -> check path name . map Source.unshown
+
+-- the same with each declaration as written.
+firstWrittenFault :: [(FilePath, String)] -> (FilePath -> String -> [Source.Declaration] -> Maybe String) -> Test
+firstWrittenFault files check = listToMaybe . catMaybes <$> traverse inspect files
   where
     inspect (path, name) = do
       source <- readFile path
       pure $ case Source.parseSource source of
         Left message -> Just ("parse " ++ path ++ ": " ++ message)
-        Right declarations -> check path name (map Source.unshown declarations)
+        Right declarations -> check path name declarations
 
 noUmbrellaDependencyCase :: [(FilePath, String)] -> Test
 noUmbrellaDependencyCase files = firstModuleFault files \path name declarations ->
@@ -1195,18 +1200,57 @@ primitiveCatalogueCase imports = pure $ case traverse Source.parseSource (Map.el
     isEffect (HostApp "effect" _) = True
     isEffect _ = False
 
+-- a module showeth at most one data type; those a proof keepeth to itself are
+-- free.
 oneDataTypeCase :: [(FilePath, String)] -> Test
-oneDataTypeCase files = firstModuleFault files \path _ declarations ->
-  case length [() | Source.InductiveDeclaration {} <- declarations] of
-    count | count > 1 -> Just (path ++ " owneth " ++ show count ++ " data types")
+oneDataTypeCase files = firstWrittenFault files \path _ declarations ->
+  case length [() | Source.ShownDeclaration (Source.InductiveDeclaration {}) <- declarations] of
+    count | count > 1 -> Just (path ++ " showeth " ++ show count ++ " data types")
     _ -> Nothing
 
--- classical logic is only for who bringeth it, so no library module may.
+-- classical logic is only for who bringeth it: no library module may, but
+-- those of the classical real line and the roots of polynomials over it, and
+-- nothing else may bring those.
 classicalImportCase :: [(FilePath, String)] -> Test
-classicalImportCase files = firstModuleFault files \path _ declarations ->
-  if "logic/classical.tung" `elem` [imported | Source.ImportDeclaration imported _ <- declarations]
+classicalImportCase files = firstModuleFault files \path name declarations ->
+  if not (classical name) && any classical [imported | Source.ImportDeclaration imported _ <- declarations]
     then Just (path ++ " imports classical logic")
     else Nothing
+  where
+    classical name =
+      name `elem` ["logic/classical.tung", "number/continuum_real.tung", "number/polynomial/root.tung"]
+
+-- the fundamental theorem of algebra useth `peirce` alone, holdeth of every
+-- polynomial that is not constant, and needeth its leading coefficient.
+polynomialCases :: Library -> [Test]
+polynomialCases library =
+  [ expectEq "the fundamental theorem of algebra resteth on peirce's law alone" (Right ["classical~peirce"]) do
+      checked <- libraryModule library "number/polynomial/root.tung"
+      audit <- Source.auditProof checked "fundamental_theorem_real"
+      pure [Source.dependencyName used | used <- Source.auditDependencies audit, Source.dependencyKind used `elem` [Source.AxiomDependency, Source.SorryDependency]],
+    accepts "a cubic over the real line hath a root" $
+      root "let cubic:[a, b, c, d:plane; apart:d ≠ zero; ((a ‥ (b ‥ (c ‥ list~empty))) value d _) root] ≔ a fundamental_theorem_real (b ‥ (c ‥ list~empty)) d apart",
+    rejectContaining "a polynomial with no leading coefficient hath no promised root" "unify" $
+      root "let bad:[a, b, d:plane; apart:b ≠ zero; ((a ‥ (b ‥ list~empty)) value d _) root] ≔ a fundamental_theorem_real (b ‥ list~empty) d apart",
+    rejectContaining "a constant hath no promised root" "unify" $
+      root "let bad:[d:plane; apart:d ≠ zero; (list~empty value d _) root] ≔ d fundamental_theorem_real list~empty d apart",
+    accepts "the solver proveth an identity of commutative rings" $
+      solver "(v₀ · v₀) + (v₁ · v₁)",
+    rejectContaining "the solver rejecteth a false identity" "unify" $
+      solver "(v₀ · v₀) + (v₁ · v₀)"
+  ]
+  where
+    root source =
+      compileWith library "root_test.tung" $
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/total/hath_zero", "algebra/total/ring_commutative", "collection/list", "homotopy/quotient", "is", "number/complex", "number/ring_complex", "number/polynomial", "number/polynomial/root", "number/real", "number/continuum_real", "number/real_quotient"]]
+          ++ " let plane:* ≔ (ℝ quotient ≈) complex "
+          ++ source
+    solver value =
+      compileWith library "solve_test.tung" $
+        "bring algebra/total/hath_add.tung bring algebra/total/hath_multiply.tung bring algebra/total/hath_negate.tung bring algebra/total/ring_commutative.tung bring algebra/total/ring_solve.tung bring collection/list.tung bring is.tung "
+          ++ "let same:[@:A ring_commutative; a, b:A; (((a + b) · (a + (b -))) + ((b · b) + (b · b))) = ((a · a) + (b · b))] ≔ (a ‥ (b ‥ list~empty)) solve (((v₀ + v₁) · (v₀ + (v₁ -))) + ((v₁ · v₁) + (v₁ · v₁))) ("
+          ++ value
+          ++ ") reflect"
 
 -- a module below `algebra/` or `class/` declareth at most one class, named as
 -- its file; one with none holdeth theory over a neighbouring class.

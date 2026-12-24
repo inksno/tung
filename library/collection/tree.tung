@@ -112,7 +112,7 @@ show let put: [@: A order_total; @B: *; t: A tree B; key: A; value: B; A tree B]
   }
 
 # the least entry and the leftover of the tree, if any.
-let behead: [@A, @B: *; t: A tree B; <{∧, A, B, A tree B} option] ≔ match t {
+let behead: [@A, @B: *; A tree B; <{∧, A, B, A tree B} option] ≔ {
   leaf           ^ none,
   _ node k v l r ^ match l behead {
     none                    ^ ((k ⸴ v) ⸴ r) some,
@@ -138,7 +138,7 @@ show let rid: [@: A order_total; @B: *; t: A tree B; key: A; A tree B]
   }
 
 ## the entries in key order.
-show let entries: [@A, @B: *; t: A tree B; (A ∧ B) list] ≔ match t {
+show let entries: [@A, @B: *; A tree B; (A ∧ B) list] ≔ {
   leaf           ^ list~empty,
   _ node k v l r ^ (l entries) · ((k ⸴ v) ‥ (r entries))
 }

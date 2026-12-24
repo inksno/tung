@@ -19,15 +19,15 @@ show type vector: [A: *; ℕ; *] {
 }
 
 ## the first value.
-show let head: [@A: *; @n: ℕ; l: A vector (n next); A] ≔ match l { a ‥ _ ^ a }
+show let head: [@A: *; @n: ℕ; A vector (n next); A] ≔ {a ‥ _ ^ a}
 
 ## the values after the first.
-show let tail: [@A: *; @n: ℕ; l: A vector (n next); A vector n] ≔ match l {
+show let tail: [@A: *; @n: ℕ; A vector (n next); A vector n] ≔ {
   _ ‥ leftover ^ leftover
 }
 
 ## the value at a place below the cardinality.
-show let at: [@A: *; @n: ℕ; l: A vector n; i: n natural_below; A] ≔ match l, i {
+show let at: [@A: *; @n: ℕ; A vector n; n natural_below; A] ≔ {
   a ‥ _,        least   ^ a,
   _ ‥ leftover, j after ^ leftover at j
 }

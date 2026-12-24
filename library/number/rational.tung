@@ -19,6 +19,7 @@ bring algebra/total/monoid_add.tung
 bring algebra/total/monoid_multiply.tung
 bring algebra/total/normed.tung
 bring algebra/total/ring.tung
+bring algebra/total/ring_commutative.tung
 bring algebra/total/ring_division.tung
 bring algebra/total/semigroup_add.tung
 bring algebra/total/semigroup_multiply.tung
@@ -352,18 +353,18 @@ let lemma_with_sign_size
   }
 
 let lemma_∣_one: [h: ℕ; held: h ∣ 1; h = 1]
-  ≔ h lemma_ℕ_·_one_both held.k held.made
+  ≔ h lemma_ℕ_·_one_both held.factor held.·_=
 
 let lemma_∣_scale: [g, h, m, q: ℕ; made: (g · q) = m; held: h ∣ q; (g · h) ∣ m]
   ≔ comatch {
-    k    ^ held.k,
-    made ^ >{transit, g ·_· h held.k, (g ·) leibnitz held.made, made}
+    factor ^ held.factor,
+    ·_=    ^ >{transit, g ·_· h held.factor, (g ·) leibnitz held.·_=, made}
   }
 
 let lemma_∣_self_factor: [g′, h: ℕ; held: ((g′ next) · h) ∣ (g′ next); h = 1]
-  ≔ h lemma_ℕ_·_one_both held.k
-    (g′ lemma_ℕ_cancel_·_former (h · held.k) 1
-      (((((g′ next) ·_· h held.k) symmetry) transit held.made) transit
+  ≔ h lemma_ℕ_·_one_both held.factor
+    (g′ lemma_ℕ_cancel_·_former (h · held.factor) 1
+      (((((g′ next) ·_· h held.factor) symmetry) transit held.·_=) transit
         (((g′ next) ·_one) symmetry)))
 
 let lemma_reduced_gcd_at
@@ -437,7 +438,7 @@ let lemma_exact_quotient
 
 let lemma_zero_not_divisor: [@Z: *; step: ℕ; held: 0 ∣ (step next); Z]
   ≔ match ({n ^ n ≍ 0} leibnitz
-  (((held.k zero_·) symmetry) transit held.made)) {}
+  (((held.factor zero_·) symmetry) transit held.·_=)) {}
 
 let ratio_num: [a: ℤ; step: ℕ; ℤ]
   ≔ a with_sign
@@ -610,8 +611,8 @@ let lemma_coprime_factor_gcd
     h = 1]
   ≔ (
     let q_on_d: q ∣ d ≔ comatch {
-      k    ^ p,
-      made ^ (q natural~·_commute p) transit made_d
+      factor ^ p,
+      ·_=    ^ (q natural~·_commute p) transit made_d
     }
     let h_on_one: h ∣ 1
       ≔ coprime_ab rewrite @ℕ @(a greatest_common_divisor d) @1 @(h ∣ _)
@@ -623,11 +624,11 @@ let lemma_∣_lift_product
   : [p, q, d, c, c′: ℕ; made_d: (p · q) = d; made_c: (p · c′) = c; held: q ∣ c′;
     d ∣ c]
   ≔ comatch {
-    k    ^ held.k,
-    made ^ >{transit,
-      (_ · held.k) leibnitz (made_d symmetry),
-      p ·_· q held.k,
-      (p ·) leibnitz held.made,
+    factor ^ held.factor,
+    ·_=    ^ >{transit,
+      (_ · held.factor) leibnitz (made_d symmetry),
+      p ·_· q held.factor,
+      (p ·) leibnitz held.·_=,
       made_c
     }
   }
@@ -652,11 +653,11 @@ let lemma_coprime_step
       yield match bad {}
     ),
     on_c inject₁ ^ (
-      let q ≔ p_on_d.k
-      let made_d ≔ p_on_d.made
-      let c′ ≔ on_c.k
-      let made_c ≔ on_c.made
-      let t ≔ held.k
+      let q ≔ p_on_d.factor
+      let made_d ≔ p_on_d.·_=
+      let c′ ≔ on_c.factor
+      let made_c ≔ on_c.·_=
+      let t ≔ held.factor
       let q_fitteth: (q ≤ f′) = yea
         ≔ p lemma_factor_below q d f′ p_above d_above fitteth made_d
       let pair_aq ≔ a greatest_common_divisor_∣ q
@@ -670,7 +671,7 @@ let lemma_coprime_step
         (_ · (q · t)) leibnitz p_eq,
         (p ·_· q t) symmetry,
         (_ · t) leibnitz made_d,
-        held.made,
+        held.·_=,
         (a ·) leibnitz (made_c symmetry),
         (a ·_· p c′) symmetry,
         (_ · c′) leibnitz (a natural~·_commute p),
@@ -678,8 +679,8 @@ let lemma_coprime_step
         (_ · (a · c′)) leibnitz (p_eq symmetry)
       }
       let q_on_ac′: q ∣ (a · c′) ≔ comatch {
-        k    ^ t,
-        made ^ p′ lemma_ℕ_cancel_·_former (q · t) (a · c′) p_qt
+        factor ^ t,
+        ·_=    ^ p′ lemma_ℕ_cancel_·_former (q · t) (a · c′) p_qt
       }
       yield p lemma_∣_lift_product q d c c′ made_d made_c
         (q step_ih c′ q_fitteth coprime_aq q_on_ac′)
@@ -754,12 +755,12 @@ show let cross_=
       (b numerator) lemma_size_· (a denominator_ℤ)
     }
     let d₀_on: (s₀ next) ∣ (m₀ · (s₁ next)) ≔ comatch {
-      k    ^ m₁,
-      made ^ ((s₀ next) natural~·_commute m₁) transit (size_eq symmetry)
+      factor ^ m₁,
+      ·_=    ^ ((s₀ next) natural~·_commute m₁) transit (size_eq symmetry)
     }
     let d₁_on: (s₁ next) ∣ (m₁ · (s₀ next)) ≔ comatch {
-      k    ^ m₀,
-      made ^ ((s₁ next) natural~·_commute m₀) transit size_eq
+      factor ^ m₀,
+      ·_=    ^ ((s₁ next) natural~·_commute m₀) transit size_eq
     }
     let d₀_le_d₁: ((s₀ next) ≤ (s₁ next)) = yea
       ≔ (s₀ next) ∣_≤ s₁
@@ -1559,7 +1560,7 @@ bizen: ℚ ring {
   )
 }
 
-let lemma_nay_yea: [@Z: *; bad: nay = yea; Z] ≔ match bad {}
+let lemma_nay_yea: [@Z: *; nay = yea; Z] ≔ {}
 
 let lemma_·_reciprocate_sign
   : [n: ℤ; s: ℕ;
@@ -1628,6 +1629,8 @@ bizen: ℚ ring_division {
 }
 
 bizen: ℚ field { ·_commute ^ lemma_ℚ_·_commute }
+
+bizen: ℚ ring_commutative { ·_commute ^ lemma_ℚ_·_commute }
 
 bizen: ℚ hath_‖ ℚ { a ‖ ^ (zero ≤ a) if a (a -) }
 

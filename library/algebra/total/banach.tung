@@ -16,7 +16,7 @@ bring is.tung
 bring number/natural.tung
 
 # a number counted out in `R`: `one` added to `zero` that many times.
-let from_ℕ: [@: R semiring; n: ℕ; R] ≔ match n {
+let from_ℕ: [@: R semiring; ℕ; R] ≔ {
   0      ^ zero,
   m next ^ (m from_ℕ) + one
 }

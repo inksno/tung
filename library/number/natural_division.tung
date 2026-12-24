@@ -17,43 +17,43 @@ bring logic/or.tung
 bring number/natural.tung
 bring number/natural_binomial.tung
 
-## `divisor` divideth `dividend`: some number `quotient` hath `divisor ·
-## quotient = dividend`.
+## `divisor` divideth `dividend`: some number `factor` hath `divisor ·
+## factor = dividend`.
 show record ∣: [divisor, dividend: ℕ; *] {
   factor: ℕ,
-  ·_=   : (divisor · quotient) = dividend
+  ·_=   : (divisor · factor) = dividend
 }
 
 ## every number divideth itself.
-show let ∣_reflect: [a: ℕ; a ∣ a] ≔ comatch { k ^ 1, made ^ a ·_one }
+show let ∣_reflect: [a: ℕ; a ∣ a] ≔ comatch { factor ^ 1, ·_= ^ a ·_one }
 
 ## every number divideth zero.
-show let ∣_zero: [a: ℕ; a ∣ 0] ≔ comatch { k ^ 0, made ^ reflect }
+show let ∣_zero: [a: ℕ; a ∣ 0] ≔ comatch { factor ^ 0, ·_= ^ reflect }
 
 ## divisibility goeth through.
 show let ∣_transit: [a, b, c: ℕ; first: a ∣ b; other: b ∣ c; a ∣ c] ≔ comatch {
-  k    ^ (first.k · other.k),
-  made ^ >{transit,
-    (a ·_· first.k other.k) symmetry,
-    (_ · other.k) leibnitz first.made,
-    other.made
+  factor ^ (first.factor · other.factor),
+  ·_=    ^ >{transit,
+    (a ·_· first.factor other.factor) symmetry,
+    (_ · other.factor) leibnitz first.·_=,
+    other.·_=
   }
 }
 
 ## a divisor of two numbers divideth their sum.
 show let ∣_+: [a, b, c: ℕ; first: a ∣ b; other: a ∣ c; a ∣ (b + c)] ≔ comatch {
-  k    ^ (first.k + other.k),
-  made ^ >{transit,
-    a ·_+ first.k other.k,
-    (_ + (a · other.k)) leibnitz first.made,
-    (b + _) leibnitz other.made
+  factor ^ (first.factor + other.factor),
+  ·_=    ^ >{transit,
+    a ·_+ first.factor other.factor,
+    (_ + (a · other.factor)) leibnitz first.·_=,
+    (b + _) leibnitz other.·_=
   }
 }
 
 ## a divisor of a number divideth what it is multiplied by.
 show let ∣_·: [a, b, c: ℕ; first: a ∣ b; a ∣ (b · c)] ≔ comatch {
-  k    ^ (first.k · c),
-  made ^ ((a ·_· first.k c) symmetry) transit ((_ · c) leibnitz first.made)
+  factor ^ (first.factor · c),
+  ·_= ^ ((a ·_· first.factor c) symmetry) transit ((_ · c) leibnitz first.·_=)
 }
 
 ## dividing a number is dividing any number the same as it.
@@ -77,11 +77,11 @@ let lemma_·_∸: [a, m, n: ℕ; (a · (m ∸ n)) = ((a · m) ∸ (a · n))] ≔
 ## a divisor of a number and of a sum with it divideth the other summand.
 show let ∣_cancel: [a, b, c: ℕ; first: a ∣ b; both: a ∣ (b + c); a ∣ c]
   ≔ comatch {
-    k    ^ (both.k ∸ first.k),
-    made ^ >{transit,
-      a lemma_·_∸ both.k first.k,
-      (_ ∸ (a · first.k)) leibnitz both.made,
-      ((b + c) ∸ _) leibnitz first.made,
+    factor ^ (both.factor ∸ first.factor),
+    ·_=    ^ >{transit,
+      a lemma_·_∸ both.factor first.factor,
+      (_ ∸ (a · first.factor)) leibnitz both.·_=,
+      ((b + c) ∸ _) leibnitz first.·_=,
       (_ ∸ b) leibnitz (b +_commute c),
       c +_∸ b
     }
@@ -205,7 +205,7 @@ let lemma_∣_≤_at: [a, b, k: ℕ; made: (a · k) = (b next); (a ≤ (b next))
 
 ## a divisor of a number above zero is at most it.
 show let ∣_≤: [a, b: ℕ; held: a ∣ (b next); (a ≤ (b next)) = yea]
-  ≔ a lemma_∣_≤_at b held.k held.made
+  ≔ a lemma_∣_≤_at b held.factor held.·_=
 
 ## no `d` divideth a number below it other than zero.
 let lemma_∣_below
@@ -220,8 +220,8 @@ let lemma_∣_below
 ## a leftover of zero maketh the divisor divide.
 let lemma_leftover_∣: [a, b: ℕ; zero: ((a leftover b) ≍ 0) = yea; (b next) ∣ a]
   ≔ comatch {
-    k    ^ a quotient b,
-    made ^ >{transit,
+    factor ^ a quotient b,
+    ·_=    ^ >{transit,
       (b next) ·_commute (a quotient b),
       (((a quotient b) · (b next)) + _) leibnitz
         (((a leftover b) ≍_= 0 zero) symmetry),
@@ -244,8 +244,8 @@ let lemma_divides_yea: [d, n: ℕ; known: (d divides n) = yea; d ∣ n] ≔ matc
 let lemma_divides_nay: [d, n: ℕ; known: (d divides n) = nay; (d ∣ n) ¬]
   ≔ match d {
     0 ^ {
-      held ^ match (((((held.k zero_·) symmetry) transit held.made) symmetry)
-        rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} known) {}
+      held ^ match (((((held.factor zero_·) symmetry) transit held.·_=)
+        symmetry) rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} known) {}
     },
     e next ^ {
       held ^
@@ -376,7 +376,7 @@ let lemma_least_divisor_unique
       ≔ p lemma_≭_zero
         (0 below_transit 1 p reflect (n lemma_search_above 2 n reflect above))
     yield match e {
-      0 ^ match (((((held.k zero_·) symmetry) transit held.made) symmetry)
+      0 ^ match (((((held.factor zero_·) symmetry) transit held.·_=) symmetry)
         rewrite @ℕ @p @0 @{c ^ (c ≍ 0) = nay} p_apart) {},
       e′ next ^ match e′ {
         0       ^ reflect inject₀,

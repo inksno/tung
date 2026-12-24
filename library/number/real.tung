@@ -1320,17 +1320,16 @@ show let apart_symmetry: [a, b: ℝ; a apart b; b apart a] ≔ {
 }
 
 ## apartness is cotransitive.
-show let apart_split: [a, b, c: ℝ; ac: a apart c; (a apart b) ∨ (b apart c)]
-  ≔ match ac {
-    u_ac inject₀ ^ match a below_split b c u_ac {
-      u_ab inject₀ ^ (u_ab inject₀) inject₀,
-      u_bc inject₁ ^ (u_bc inject₀) inject₁
-    },
-    u_ca inject₁ ^ match c below_split b a u_ca {
-      u_cb inject₀ ^ (u_cb inject₁) inject₁,
-      u_ba inject₁ ^ (u_ba inject₁) inject₀
-    }
+show let apart_split: [a, b, c: ℝ; a apart c; (a apart b) ∨ (b apart c)] ≔ {
+  u_ac inject₀ ^ match a below_split b c u_ac {
+    u_ab inject₀ ^ (u_ab inject₀) inject₀,
+    u_bc inject₁ ^ (u_bc inject₀) inject₁
+  },
+  u_ca inject₁ ^ match c below_split b a u_ca {
+    u_cb inject₀ ^ (u_cb inject₁) inject₁,
+    u_ba inject₁ ^ (u_ba inject₁) inject₀
   }
+}
 
 ## tightness of apartness: reals that are not apart are equivalent (`≈`).
 show let apart_tight: [a, b: ℝ; not_apart: (a apart b) ¬; a ≈ b]
@@ -1610,7 +1609,7 @@ show let below_zero_negate: [a: ℝ; neg: a below zero; zero below (a -)]
   }
 
 ## constructive reciprocal of a real apart from `zero`.
-show let reciprocate: [a: ℝ; apart_zero: a apart zero; ℝ] ≔ match apart_zero {
+show let reciprocate: [a: ℝ; a apart zero; ℝ] ≔ {
   neg inject₀ ^ ((a -) positive_reciprocate (a below_zero_negate neg)) -,
   pos inject₁ ^ a positive_reciprocate pos
 }

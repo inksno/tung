@@ -52,6 +52,9 @@ the prose in the owning document.
   `effect`'s `bind`, and a helper proof is `lemma_≍_=`. a name that
   spelleth an expression keepeth the expression's term order, as
   `pure_bind` or `zero_+`, and a conversion stayeth `a_to_b`.
+- a file name putteth its concept first and what qualifieth it after:
+  `ring_complex.tung` saith that complex numbers are a ring, `continuum_real`
+  that the real line is a continuum, and `ring_commutative` is a kind of ring.
 - a compound declared name keepeth each term's own spelling, including symbols:
   `≍_to_=`, `≍_reflect`, and `≤_=`. ordinary word-named terms such as
   `identity` keep their spelling too, as in `map_identity`.
