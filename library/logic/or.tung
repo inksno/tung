@@ -16,7 +16,7 @@ show type ∨: [A, B: *; *] {
   inject₁: [B; A ∨ B]
 }
 
-show let either: [@A, @B, @C: *; A ∨ B; [A; C]; [B; C]; C] ≔ {
+show let either: [@A, @B, @C: *; A ∨ B; [A; C]; [B; C]; C] ^ {
   a inject₀, f₀, _  ^ a f₀,
   b inject₁, _,  f₁ ^ b f₁
 }
@@ -36,12 +36,12 @@ bizen: ∨ bifunctor {
   }
 }
 
-show let is_inject₀: [@A, @B: *; A ∨ B; 𝟚] ≔ {
+show let is_inject₀: [@A, @B: *; A ∨ B; 𝟚] ^ {
   _ inject₀ ^ yea,
   _ inject₁ ^ nay
 }
 
-show let is_inject₁: [@A, @B: *; sum: A ∨ B; 𝟚] ≔ sum is_inject₀ $ ∁
+show let is_inject₁: [@A, @B: *; sum: A ∨ B; 𝟚] ^ sum is_inject₀ $ ∁
 
 bizen: [@A: *; (A ∨) functor] {
   sum map f    ^ sum bimap identity f,

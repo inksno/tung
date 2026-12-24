@@ -8,10 +8,10 @@ type lambda: [A: *; *] {
 
 ## `c substitute a s` putteth `s` for each free variable `a` of `c`.
 let substitute: [@: A hath_≍; c: A lambda; a: A; s: A lambda; A lambda]
-  ≔ match c {
+  ^ match c {
     b variable    ^ (a ≍ b) if s (b variable),
     b abstract c′ ^ (a ≍ b) if (b abstract c′) (b abstract (c′ substitute a s)),
     c₀ apply c₁   ^ (c₀ substitute a s) apply (c₁ substitute a s)
   }
 
-let main: 𝟙 effect ≔ '!' write_line
+let main: 𝟙 effect ^ '!' write_line

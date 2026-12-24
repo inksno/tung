@@ -101,7 +101,7 @@ gatherClauses checker@ExpressionChecker {checkerEnvironment = environment, check
       Name name | name /= "_" -> elemIndex (Name name) columnNames
       _ -> Nothing
 
--- `let f:annotation ≔ body` whose body nameth `f`. the recursion is compiled
+-- `let f:annotation ^ body` whose body nameth `f`. the recursion is compiled
 -- to the eliminator of one structurally decreasing input.
 elaborateRecursive :: ExpressionChecker -> Scope -> String -> N.Value -> Expression -> Elaboration Term
 elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} start name annotation body = do

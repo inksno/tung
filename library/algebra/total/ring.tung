@@ -33,7 +33,7 @@ bizen: 𝟚 ring { +_- ^ {
 
 ## a negated left factor negateth the product.
 show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
-  ≔ (a · b) group_add~-_unique ((a -) · b) >{transit,
+  ^ (a · b) group_add~-_unique ((a -) · b) >{transit,
     ((a -) +_· a b) symmetry,
     (_ · b) leibnitz (a -_+),
     b zero_·
@@ -41,7 +41,7 @@ show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
 
 ## a negated right factor negateth the product.
 show let ·_-: [@: carrier ring; a, b: carrier; (a · (b -)) = ((a · b) -)]
-  ≔ (a · b) group_add~-_unique (a · (b -)) >{transit,
+  ^ (a · b) group_add~-_unique (a · (b -)) >{transit,
     (a ·_+ (b -) b) symmetry,
     (a ·) leibnitz (b -_+),
     a ·_zero
@@ -49,8 +49,8 @@ show let ·_-: [@: carrier ring; a, b: carrier; (a · (b -)) = ((a · b) -)]
 
 ## two negations in a product cancel each other.
 show let -_·_-: [@: carrier ring; a, b: carrier; ((a -) · (b -)) = (a · b)]
-  ≔ >{transit, (a -) ·_- b, - leibnitz (a -_· b), (a · b) group_add~-_-}
+  ^ >{transit, (a -) ·_- b, - leibnitz (a -_· b), (a · b) group_add~-_-}
 
 ## the negated unit negateth.
 show let one_-_·: [@: carrier ring; a: carrier; ((one -) · a) = (a -)]
-  ≔ (one -_· a) transit (- leibnitz (a one_·))
+  ^ (one -_· a) transit (- leibnitz (a one_·))

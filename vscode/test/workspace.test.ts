@@ -52,7 +52,7 @@ const start = (token: SourceToken | undefined) => {
 };
 test("changing an import retaineth unchanged role snapshots", async () => {
   const requests: [string, number][] = [];
-  let imported = "show let old ≔ +1";
+  let imported = "show let old ^ +1";
   const documents = [
     { uri: "main", version: 1, getText: () => "bring dep.tung" },
     { uri: "dep", version: 1, getText: () => imported },
@@ -75,14 +75,14 @@ test("changing an import retaineth unchanged role snapshots", async () => {
     workspace.syntax("main", documents[0].getText(), 1),
   ]);
   assert.equal(requests.length, 2);
-  imported = "show let new ≔ +2";
+  imported = "show let new ^ +2";
   documents[1].version++;
   workspace.invalidate("dep");
   workspace.invalidateFiles();
   await workspace.ready();
   assert.deepEqual(requests, [
     ["bring dep.tung", 1],
-    ["show let old ≔ +1", 1],
+    ["show let old ^ +1", 1],
     [imported, 2],
   ]);
 });
@@ -112,9 +112,9 @@ test("a requirement's argument that a visible name hath is that name", async (co
     model: getModel,
   } = await fixture(context, {
     "dep.tung":
-      "show let →:[A:*; B:*; *] ≔ [A; B]\nshow class category:[@object:*; ➝:[object; object; *]; *] { identity:[@A:object; A ➝ A] }",
+      "show let →:[A:*; B:*; *] ^ [A; B]\nshow class category:[@object:*; ➝:[object; object; *]; *] { identity:[@A:object; A ➝ A] }",
     "main.tung":
-      "bring dep.tung\nlet kept:[@: → category; @: ➝ category @object; @A: object; A ➝ A] ≔ identity",
+      "bring dep.tung\nlet kept:[@: → category; @: ➝ category @object; @A: object; A ➝ A] ^ identity",
   });
   const model = getModel();
   const arrow = model.tokens.find((token) => token.text === "→");
@@ -135,8 +135,8 @@ test("imports expose shown names under explicit and basename aliases", async (co
     ["dotted.tung", "pkg.one/query.tung", "", "query", "pkg"],
   ];
   const { root, workspace, model } = await fixture(context, {
-    "data/dep.tung": "show let answer:ℤ ≔ +42 let hidden ≔ +0",
-    "pkg.one/query.tung": "show let answer:ℤ ≔ +42 let hidden ≔ +0",
+    "data/dep.tung": "show let answer:ℤ ^ +42 let hidden ^ +0",
+    "pkg.one/query.tung": "show let answer:ℤ ^ +42 let hidden ^ +0",
     ...Object.fromEntries(
       cases.map(([file, imported, alias, namespace]) => [
         file,
@@ -178,9 +178,9 @@ test("imports expose shown names under explicit and basename aliases", async (co
 test("importers bring an open document's unsaved text, and an edit refresheth them", async (context) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-unsaved-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, "dep.tung"), "show let saved ≔ +1");
+  fs.writeFileSync(path.join(root, "dep.tung"), "show let saved ^ +1");
   fs.writeFileSync(path.join(root, "main.tung"), "bring dep.tung");
-  let text = "show let unsaved ≔ +2";
+  let text = "show let unsaved ^ +2";
   const dep = {
     uri: pathToFileURL(path.join(root, "dep.tung")).href,
     version: 1,
@@ -199,16 +199,16 @@ test("importers bring an open document's unsaved text, and an edit refresheth th
   const first = await written();
   assert(first.includes("unsaved"));
   assert(!first.includes("saved"));
-  text = "show let edited ≔ +3";
+  text = "show let edited ^ +3";
   dep.version++;
   workspace.invalidate(dep.uri);
   assert((await written()).includes("edited"));
 });
 test("an ambiguous bare import resolveth to nothing; its qualified names do", async (context) => {
   const { root, workspace, model } = await fixture(context, {
-    "left.tung": "show let value ≔ +1",
-    "right.tung": "show let value ≔ +2",
-    "main.tung": "bring left.tung bring right.tung let answer ≔ left~value",
+    "left.tung": "show let value ^ +1",
+    "right.tung": "show let value ^ +2",
+    "main.tung": "bring left.tung bring right.tung let answer ^ left~value",
   });
   const { visible } = workspace.namesOf(model().uri);
   assert(!visible.some(([written]) => written === "value"));
@@ -226,7 +226,7 @@ test("library modules do not become an implicit prelude", async (context) => {
   fs.mkdirSync(library);
   fs.writeFileSync(
     path.join(library, "often.tung"),
-    "show let offered ≔ +1 let hidden ≔ +2",
+    "show let offered ^ +1 let hidden ^ +2",
   );
   const workspace = new WorkspaceIndex(
     { get: () => undefined, all: () => [] },
@@ -255,7 +255,7 @@ test("library module paths keep their exact file names", async (context) => {
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const library = path.join(root, "library");
   fs.mkdirSync(library, { recursive: true });
-  fs.writeFileSync(path.join(library, "_foreign.tung"), "show let value ≔ +1");
+  fs.writeFileSync(path.join(library, "_foreign.tung"), "show let value ^ +1");
   const main = path.join(root, "main.tung");
   fs.writeFileSync(main, "bring foreign.tung");
   const workspace = new WorkspaceIndex(
@@ -280,7 +280,7 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
   const main = path.join(project, "main.tung");
   const module = path.join(first, "extra.tung");
   fs.writeFileSync(main, "bring extra.tung yield extra~value");
-  fs.writeFileSync(module, "show let value ≔ +1");
+  fs.writeFileSync(module, "show let value ^ +1");
   const rooted = new CompilerBridge();
   rooted.configure(compiler.tongue, [first, second], compiler.executablePath);
   context.after(() => rooted.dispose());
@@ -299,9 +299,9 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
   const model = workspace.model(pathToFileURL(main).href);
   assert(model);
   assert(workspace.modulePaths(model.uri).includes("extra.tung"));
-  fs.writeFileSync(path.join(second, "extra.tung"), "show let value ≔ +2");
+  fs.writeFileSync(path.join(second, "extra.tung"), "show let value ^ +2");
   assert.equal(await target(), undefined);
-  fs.writeFileSync(path.join(project, "extra.tung"), "show let value ≔ +3");
+  fs.writeFileSync(path.join(project, "extra.tung"), "show let value ^ +3");
   assert.equal(
     await target(),
     pathToFileURL(path.join(project, "extra.tung")).href,
@@ -310,8 +310,8 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
 test("a field resolveth to its record's member", async (context) => {
   const { root, workspace, model } = await fixture(context, {
     "dep.tung":
-      "show record pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ≔ p.right",
-    "main.tung": "bring dep.tung\nlet first: [p: pair; ℕ] ≔ p.left",
+      "show record pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ^ p.right",
+    "main.tung": "bring dep.tung\nlet first: [p: pair; ℕ] ^ p.left",
   });
   const read = model().tokens.find(({ text }) => text === "left");
   const field = workspace.resolveAt(model().uri, start(read)).definition;

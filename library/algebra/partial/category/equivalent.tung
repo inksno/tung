@@ -22,7 +22,7 @@ show record equivalent: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *
 show let invert
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; e: F equivalent G;
     G equivalent F]
-  ≔ comatch {
+  ^ comatch {
     unit @b   ^ (e.counit @b) ≅_symmetry,
     counit @a ^ (e.unit @a) ≅_symmetry,
     unit_⇛    ^

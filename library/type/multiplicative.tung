@@ -11,7 +11,7 @@ bring is.tung
 ## a value whose `·`, `one`, and `/` are `+`, `zero`, and `-` in `A`.
 show type multiplicative: [A: *; *] { make: [A; A multiplicative] }
 
-show let unmake: [@A: *; a make: A multiplicative; A] ≔ a
+show let unmake: [@A: *; a make: A multiplicative; A] ^ a
 
 bizen: [@: A semigroup_+; (A multiplicative) semigroup_·] {
   (a make) · (b make)            ^ (a + b) make,

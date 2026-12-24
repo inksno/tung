@@ -22,7 +22,7 @@ show let factor_self
     g: l.cone.apex ➝ l.cone.apex;
     agree: [@a: A; (g ▽ (l.cone.project @a)) = (l.cone.project @a)];
     g = category~identity]
-  ≔ g l.factor_unique category~identity {
+  ^ g l.factor_unique category~identity {
     @a ^ (agree @a) transit (((l.cone.project @a) identity_▽) symmetry)
   }
 
@@ -30,9 +30,9 @@ show let factor_self
 show let unique
   : [@: A category; @: B category; @F: A ⇒ B; l₀, l₁: F limit;
     l₀.cone.apex ≅ l₁.cone.apex]
-  ≔ (
-    let forth ≔ l₀.cone l₁.factor
-    let back ≔ l₁.cone l₀.factor
+  ^ (
+    let forth ^ l₀.cone l₁.factor
+    let back ^ l₁.cone l₀.factor
     yield comatch {
       forth      ^ forth,
       back       ^ back,

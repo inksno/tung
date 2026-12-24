@@ -15,10 +15,10 @@ show type truncate: [A: *; *] {
 ## a truncation is left for a type whose values are all joined by paths:
 ## `joined` taketh each `squash` to the path between the two values reached.
 show let out: [@A, @B: *; joined: [a, b: B; a ≡ b]; f: [A; B]; t: A truncate; B]
-  ≔ {_: A truncate ^ B} unbuild truncate f {_, a, _, b ^ a joined b} t
+  ^ {_: A truncate ^ B} unbuild truncate f {_, a, _, b ^ a joined b} t
 
 ## any two values of a truncation are equal.
-show let squash_=: [@A: *; @a, @b: A truncate; a = b] ≔ (a squash b) ≡_to_=
+show let squash_=: [@A: *; @a, @b: A truncate; a = b] ^ (a squash b) ≡_to_=
 
 bizen: truncate functor {
   t map f        ^ squash out {a ^ (a f) inside} t,

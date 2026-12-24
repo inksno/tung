@@ -4,4 +4,4 @@ bring algebra/partial/category/limit/terminal.tung
 
 ## an initial object: a terminal object of the dual, so every object hath
 ## exactly one morphism from its apex.
-show let initial: [object: *; @: object category; *] ≔ (object dual) terminal
+show let initial: [object: *; @: object category; *] ^ (object dual) terminal

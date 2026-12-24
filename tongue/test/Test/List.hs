@@ -14,13 +14,13 @@ group = do
 tests :: String -> [Test]
 tests source =
   [ checked "one list family storeth values, types, and type constructors" $
-      "let values:nat list ≔ "
+      "let values:nat list ^ "
         ++ values
         ++ "\n"
-        ++ "let types:* list ≔ "
+        ++ "let types:* list ^ "
         ++ types
         ++ "\n"
-        ++ "let constructors:[*; *] list ≔ "
+        ++ "let constructors:[*; *] list ^ "
         ++ constructors
         ++ "\n",
     same "supplied and inferred implicit list elements agree" "" values "zero ‥ @nat ((zero next) ‥ @nat (∅ @nat))",
@@ -42,14 +42,14 @@ tests source =
     same "open append computeth after its list is substituted" openAppend (values ++ " append_empty") values,
     checked "append and map aliases convert inside family indices" $
       indexed
-        ++ "let appended ≔ (>{‥, nat, ∅}) · (>{‥, bool, ∅}) "
-        ++ "let mapped ≔ row map {A:* ^ A} "
-        ++ "let first:appended tag ≔ witness "
-        ++ "let second:mapped tag ≔ witness ",
-    rejected "list indices preserve element order" "cannot unify nat with bool" (indexed ++ "let bad:(>{‥, bool, nat, ∅}) tag ≔ witness "),
-    rejected "list indices preserve duplicate elements" "cannot unify bool with nat" (indexed ++ "let bad:(>{‥, nat, nat, bool, ∅}) tag ≔ witness "),
-    rejected "a list cannot mix incompatible element types" "inconsistent universe constraints" "let bad ≔ >{‥, zero, nat, ∅} ",
-    rejected "a list cannot put its universe inside itself" "inconsistent universe constraints" "let bad ≔ (let U ≔ * yield U ‥ @U (∅ @U)) "
+        ++ "let appended ^ (>{‥, nat, ∅}) · (>{‥, bool, ∅}) "
+        ++ "let mapped ^ row map {A:* ^ A} "
+        ++ "let first:appended tag ^ witness "
+        ++ "let second:mapped tag ^ witness ",
+    rejected "list indices preserve element order" "cannot unify nat with bool" (indexed ++ "let bad:(>{‥, bool, nat, ∅}) tag ^ witness "),
+    rejected "list indices preserve duplicate elements" "cannot unify bool with nat" (indexed ++ "let bad:(>{‥, nat, nat, bool, ∅}) tag ^ witness "),
+    rejected "a list cannot mix incompatible element types" "inconsistent universe constraints" "let bad ^ >{‥, zero, nat, ∅} ",
+    rejected "a list cannot put its universe inside itself" "inconsistent universe constraints" "let bad ^ (let U ^ * yield U ‥ @U (∅ @U)) "
   ]
   where
     extended suffix = compileAs "dependent_list.tung" (source ++ naturalSource ++ suffix)
@@ -64,10 +64,10 @@ naturalSource =
   type bool:* { no: bool, yes: bool }
 
   """
-openAppend = "let append_empty:[xs:nat list; nat list] ≔ xs · (∅ @nat) "
+openAppend = "let append_empty:[xs:nat list; nat list] ^ xs · (∅ @nat) "
 indexed =
   """
-  let row:* list ≔ >{‥, nat, bool, ∅}
+  let row:* list ^ >{‥, nat, bool, ∅}
   type tag:[* list; *] { witness:row tag }
 
   """

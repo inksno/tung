@@ -25,15 +25,15 @@ tests compiled example =
     expectEq "an environment variable is an option" (Right (Right 0, "hello\nabsent\n")) $
       output
         ( host
-            ++ "let environment:[string; (string option) effect] ≔ 'environment' foreign "
-            ++ "let lookup:[string; 𝟙 effect] ≔ {name ^ (name environment) effect_bind {none ^ 'absent' line, value some ^ value line}} "
-            ++ "let main:𝟙 effect ≔ ('GREETING' lookup) then ('OTHER' lookup) "
+            ++ "let environment:[string; (string option) effect] ^ 'environment' foreign "
+            ++ "let lookup:[string; 𝟙 effect] ^ {name ^ (name environment) effect_bind {none ^ 'absent' line, value some ^ value line}} "
+            ++ "let main:𝟙 effect ^ ('GREETING' lookup) then ('OTHER' lookup) "
         )
         world {worldEnvironment = [("GREETING", "hello")]},
     expectEq "exit endeth the run with its status" (Right (Right 3, "before\n")) $
-      fmap worldOutput <$> run (host ++ "let exit:[@a:*; ℕ; a effect] ≔ 'exit' foreign let main:𝟙 effect ≔ ('before' line) then (3 exit) ") world,
+      fmap worldOutput <$> run (host ++ "let exit:[@a:*; ℕ; a effect] ^ 'exit' foreign let main:𝟙 effect ^ ('before' line) then (3 exit) ") world,
     expectEq "a failed task hath no outcome" (Right (Right 0, "no outcome\n")) $
-      output (host ++ "let exit:[@a:*; ℕ; a effect] ≔ 'exit' foreign let main:𝟙 effect ≔ (3 exit) fork $ await ") world
+      output (host ++ "let exit:[@a:*; ℕ; a effect] ^ 'exit' foreign let main:𝟙 effect ^ (3 exit) fork $ await ") world
   ]
   where
     host = unlines (takeWhile (not . isPrefixOf "let main:") (lines example))

@@ -8,7 +8,7 @@ bring is.tung
 show let through
   : [@: A category; @: B category; @F: A ⇒ B; @b: B; @a₀, @a₁: A;
     u: b ➝ (a₀ F.object); f: a₀ ➝ a₁; g: b ➝ (a₁ F.object); *]
-  ≔ (u ▽ (f F.map)) = g
+  ^ (u ▽ (f F.map)) = g
 
 ## a universal morphism from the object `b` to the functor `F`.
 show record universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
@@ -25,7 +25,7 @@ show let factor_self
   : [@: A category; @: B category; @b: B; @F: A ⇒ B; u: b universal F;
     g: u.object ➝ u.object; factoring: u.morphism through g u.morphism;
     g = category~identity]
-  ≔ (u.morphism u.factor_unique g factoring) transit
+  ^ (u.morphism u.factor_unique g factoring) transit
     ((u.morphism u.factor_unique category~identity >{transit,
       (u.morphism ▽ _) leibnitz F.identity_map,
       u.morphism ▽_identity
@@ -37,9 +37,9 @@ show let factor_self
 show let unique
   : [@: A category; @: B category; @b: B; @F: A ⇒ B; u₀, u₁: b universal F;
     u₀.object ≅ u₁.object]
-  ≔ (
-    let forth ≔ u₁.morphism u₀.factor
-    let back ≔ u₀.morphism u₁.factor
+  ^ (
+    let forth ^ u₁.morphism u₀.factor
+    let back ^ u₀.morphism u₁.factor
     yield comatch {
       forth      ^ forth,
       back       ^ back,

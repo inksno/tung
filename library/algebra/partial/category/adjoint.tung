@@ -23,20 +23,20 @@ show record ⊣: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
 show let ♭
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
     @adjoint: F ⊣ G; @: a: A; @: b: B; f: a ➝ (b G.object); (a F.object) ➝ b]
-  ≔ (f F.map) semigroupoid~▽ (b adjoint.counit.component)
+  ^ (f F.map) semigroupoid~▽ (b adjoint.counit.component)
 
 ## right transposition.
 show let ♯
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
     @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.object) ➝ b; a ➝ (b G.object)]
-  ≔ (a adjoint.unit.component) semigroupoid~▽ (g G.map)
+  ^ (a adjoint.unit.component) semigroupoid~▽ (g G.map)
 
 show let ♯_♭
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
     @b: B; g: (a F.object) ➝ b; ((g ♯ @adjoint) ♭ @adjoint) = g]
-  ≔ (
-    let up ≔ (a adjoint.unit.component) F.map
-    let back ≔ (g G.map) F.map
+  ^ (
+    let up ^ (a adjoint.unit.component) F.map
+    let back ^ (g G.map) F.map
     yield >{transit,
       (_ semigroupoid~▽ (b adjoint.counit.component)) leibnitz
         ((a adjoint.unit.component) F.▽_map (g G.map)),
@@ -51,9 +51,9 @@ show let ♯_♭
 show let ♭_♯
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
     @b: B; f: a ➝ (b G.object); ((f ♭ @adjoint) ♯ @adjoint) = f]
-  ≔ (
-    let across ≔ (f F.map) G.map
-    let down ≔ (b adjoint.counit.component) G.map
+  ^ (
+    let across ^ (f F.map) G.map
+    let down ^ (b adjoint.counit.component) G.map
     yield >{transit,
       ((a adjoint.unit.component) semigroupoid~▽ _) leibnitz
         ((f F.map) G.▽_map (b adjoint.counit.component)),
@@ -70,9 +70,9 @@ show let ♭_▽
     @b₀, @b₁: B; f: a ➝ (b₀ G.object); k: b₀ ➝ b₁;
     ((f semigroupoid~▽ (k G.map)) ♭ @adjoint) =
       ((f ♭ @adjoint) semigroupoid~▽ k)]
-  ≔ (
-    let across ≔ f F.map
-    let back ≔ (k G.map) F.map
+  ^ (
+    let across ^ f F.map
+    let back ^ (k G.map) F.map
     yield >{transit,
       (_ semigroupoid~▽ (b₁ adjoint.counit.component)) leibnitz
         (f F.▽_map (k G.map)),
@@ -87,14 +87,14 @@ show let ♯_▽
     @b₀, @b₁: B; g: (a F.object) ➝ b₀; k: b₀ ➝ b₁;
     ((g semigroupoid~▽ k) ♯ @adjoint) =
       ((g ♯ @adjoint) semigroupoid~▽ (k G.map))]
-  ≔ (((a adjoint.unit.component) semigroupoid~▽ _) leibnitz (g G.▽_map k))
+  ^ (((a adjoint.unit.component) semigroupoid~▽ _) leibnitz (g G.▽_map k))
     transit (((a adjoint.unit.component) ▽_▽ (g G.map) (k G.map)) symmetry)
 
 ## mapping by `G` keepeth a cone over the diagram `D`.
 let keep_cone
   : [@: A category; @: B category; @: C category; @G: B ⇒ A; @D: C ⇒ B;
     s: D cone; (D functor~▷ G) cone]
-  ≔ comatch {
+  ^ comatch {
     apex              ^ (s.apex G.object),
     project @c        ^ (s.project @c) G.map,
     f natural @c₀ @c₁ ^
@@ -106,8 +106,8 @@ let keep_cone
 show let keep_limit
   : [@: A category; @: B category; @: C category; @F: A ⇒ B; @G: B ⇒ A;
     @D: C ⇒ B; adjoint: F ⊣ G; l: D limit; (D functor~▷ G) limit]
-  ≔ (
-    let lower: [s: (D functor~▷ G) cone; D cone] ≔ comatch {
+  ^ (
+    let lower: [s: (D functor~▷ G) cone; D cone] ^ comatch {
       apex              ^ (s.apex F.object),
       project @c        ^ (s.project @c) ♭ @adjoint,
       f natural @c₀ @c₁ ^
@@ -143,7 +143,7 @@ show let keep_limit
 show let unit_universal
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
     a universal G]
-  ≔ comatch {
+  ^ comatch {
     object                         ^ (a F.object),
     morphism                       ^ (a adjoint.unit.component),
     f factor @b                    ^ f ♭ @adjoint,

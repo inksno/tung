@@ -186,7 +186,7 @@ data Declaration
       { declarationName :: String,
         declarationAnnotation :: Maybe Expression,
         declarationBody :: Expression,
-        -- `fast name: type ≔ body` may name itself without bound; its type
+        -- `fast name: type ^ body` may name itself without bound; its type
         -- endeth in an effect.
         declarationFixpoint :: Bool
       }
@@ -227,7 +227,7 @@ data Declaration
       { assumptionName :: String,
         assumptionAnnotation :: Expression
       }
-  | -- a top-level host binding: `let name:type ≔ 'key' foreign`, optionally
+  | -- a top-level host binding: `let name:type ^ 'key' foreign`, optionally
     -- followed by its model, a definition that may call the binding itself.
     HostDeclaration
       { hostName :: String,
@@ -464,5 +464,5 @@ sketch = \case
     argument Argument {..} = (if argumentPlicity == Implicit then "@" else "") ++ sketch argumentExpression
     row Row {..} = intercalate ", " (map sketch rowPatterns) ++ " ^ " ++ sketch rowBody
     declaration = \case
-      Declaration {..} -> (if declarationFixpoint then "fast " else "let ") ++ declarationName ++ maybe "" ((": " ++) . sketch) declarationAnnotation ++ " ≔ " ++ sketch declarationBody ++ " "
+      Declaration {..} -> (if declarationFixpoint then "fast " else "let ") ++ declarationName ++ maybe "" ((": " ++) . sketch) declarationAnnotation ++ " ^ " ++ sketch declarationBody ++ " "
       _ -> "declaration "

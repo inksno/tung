@@ -24,7 +24,7 @@ bring logic/or.tung
 ## unit pairth a value with each `R`, and the counit applieth a function to
 ## the `R` beside it, so the transposes curry and uncurry over the pair's
 ## first part, where `closed`'s `curry` is over the second.
-show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ≔ comatch {
+show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ^ comatch {
   unit   ^ comatch { _ component a ^ {r ^ r ⸴ a}, f natural @A @B ^ reflect },
   counit ^ comatch {
     _ component (r ⸴ f) ^ r f,
@@ -40,22 +40,22 @@ show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ≔ comatch
 show let →_keep_limit
   : [@R: *; @: object category; @D: object ⇒ *; l: D limit;
     (D category_functor~▷ ((R →) to_⇒)) limit]
-  ≔ ∧_⊣_→ keep_limit l
+  ^ ∧_⊣_→ keep_limit l
 
 ## `𝟙` is terminal among types: every type hath one function to it.
 show let 𝟙_terminal: * terminal~terminal
-  ≔ 𝟙 terminal~make {@A ^ one~terminal} {@A, f ^ {a: A ^ reflect} extend}
+  ^ 𝟙 terminal~make {@A ^ one~terminal} {@A, f ^ {a: A ^ reflect} extend}
 
 ## `𝟘` is initial among types: every type hath one function from it.
 show let 𝟘_initial: * initial~initial
-  ≔ (𝟘 dual~make) terminal~make {@A ^ zero~initial} {
+  ^ (𝟘 dual~make) terminal~make {@A ^ zero~initial} {
     @A, f ^ {a: 𝟘 ^ match a {}} extend
   }
 
 ## pairs are products of types: two functions from one type factor through
 ## the projections by the function that pairth their outcomes.
 show let ∧_product: [@A, @B: *; A product B]
-  ≔ (A ∧ B) product~make project₀ project₁ {f₀, f₁ ^ {c ^ (c f₀) ⸴ (c f₁)}} {
+  ^ (A ∧ B) product~make project₀ project₁ {f₀, f₁ ^ {c ^ (c f₀) ⸴ (c f₁)}} {
     _, _ ^ reflect
   } {_, _ ^ reflect} {
     @C, g, h, agree₀, agree₁ ^ {
@@ -69,7 +69,7 @@ show let ∧_product: [@A, @B: *; A product B]
 ## sums are coproducts of types: two functions from `A` and `B` factor
 ## through the injections by `either`.
 show let ∨_coproduct: [@A, @B: *; A coproduct B]
-  ≔ ((A ∨ B) dual~make) product~make inject₀ inject₁ {
+  ^ ((A ∨ B) dual~make) product~make inject₀ inject₁ {
     f₀, f₁ ^ {c ^ c either f₀ f₁}
   } {_, _ ^ reflect} {_, _ ^ reflect} {
     @C, g, h, agree₀, agree₁ ^ {c: A ∨ B ^ match c {
@@ -80,7 +80,7 @@ show let ∨_coproduct: [@A, @B: *; A coproduct B]
 
 ## a monad on types, of the class `monad`, is a monad of the category of
 ## functions: its `pure` and `flat` are natural by its laws.
-show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ≔ comatch {
+show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch {
   pure ^ comatch {
     A component     ^ {a: A ^ a applicative~pure},
     f natural @A @B ^ {

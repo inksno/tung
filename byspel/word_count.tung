@@ -11,23 +11,23 @@ bring type/option.tung
 bring type/string/operation.tung
 
 let count_word: [counts: string table ℤ; word: string; string table ℤ]
-  ≔ match counts lookup word {
+  ^ match counts lookup word {
     none       ^ counts put word +1,
     count some ^ counts put word (count + +1)
   }
 
-let count_words: [content: string; string table ℤ] ≔ (
-  let words ≔ content words_string
+let count_words: [content: string; string table ℤ] ^ (
+  let words ^ content words_string
   yield words gather₁ table~empty count_word
 )
 
-let write_count: [entry: string ∧ ℤ; 𝟙 effect] ≔ >{then,
+let write_count: [entry: string ∧ ℤ; 𝟙 effect] ^ >{then,
   (entry project₀) often~write,
   ':' often~write,
   (entry project₁) to @string $ write_line
 }
 
-let main: 𝟙 effect ≔ arguments bind {
+let main: 𝟙 effect ^ arguments bind {
   list~empty ^ 'usage: tung word_count.tung <file>' write_line,
   path ‥ _   ^ path file~read $ bind {
     message inject₀ ^ 'error:' · message $ write_line,

@@ -1,17 +1,17 @@
 bring often.tung
 bring type/option.tung
 
-let whole: [ℤ option; ℤ option; ℤ] ≔ {
+let whole: [ℤ option; ℤ option; ℤ] ^ {
   a some, b some ^ a + b,
   _,      _      ^ +0
 }
 
 let answer: ℤ effect
-  ≔ (1000 sleep) then
+  ^ (1000 sleep) then
     ((+20 pure) fork $ bind {
       task₀ ^
         (+22 pure) fork $ bind {task₁ ^ (task₀ wait) lift₂ (task₁ wait) whole}
     })
 
 let main: 𝟙 effect
-  ≔ ('async' write_line) then (answer map (to @string) $ bind write_line)
+  ^ ('async' write_line) then (answer map (to @string) $ bind write_line)

@@ -5,4 +5,4 @@
 show type raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }
 
 ## the value a raise wrappeth.
-show let unmake: [@A: *; a make: A raise; A] ≔ a
+show let unmake: [@A: *; a make: A raise; A] ^ a

@@ -18,7 +18,7 @@ class hath_≍: [A: *; *] {
 
 ## an anonymous requirement `@:` is found by instance search. it bindeth
 ## the inputs it nameth that nothing else bindeth, here `A`.
-let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ match a ≍ b {
+let ≭: [@: A hath_≍; a, b: A; 𝟚] ^ match a ≍ b {
   yea ^ nay,
   nay ^ yea
 }
@@ -63,4 +63,4 @@ bizen: option functor { map ^ {
 bizen: option applicative { a pure ^ a some }
 
 ## the functor cometh from the applicative requirement.
-let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ≔ (a pure) map f
+let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ^ (a pure) map f

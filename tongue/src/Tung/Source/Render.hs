@@ -43,7 +43,7 @@ render display names = \case
   Lambda plicity domain body -> lambda display names [] (Lambda plicity domain body)
   Let _ value body ->
     let name = fresh names Nothing
-     in "(let " ++ name ++ " ≔ " ++ render display names value ++ " yield " ++ render display (name : names) body ++ ")"
+     in "(let " ++ name ++ " ^ " ++ render display names value ++ " yield " ++ render display (name : names) body ++ ")"
   -- the kernel's path type printeth as the primitive `path` that nameth it.
   Path family left right -> unwords [interval (`rendered` family), "path", argument left, argument right]
   PathLambda body -> interval (`rendered` body)

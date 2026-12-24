@@ -138,7 +138,7 @@ test("word_count readeth its file and counteth repeated words", async (context) 
 
 test("checking listeth shown declarations that assume sorry", async () => {
   const source =
-    "show let assumed:ℤ ≔ sorry\nshow let built:ℤ ≔ assumed\nlet hidden:ℤ ≔ sorry\nshow let proved:ℤ ≔ +1";
+    "show let assumed:ℤ ^ sorry\nshow let built:ℤ ^ assumed\nlet hidden:ℤ ^ sorry\nshow let proved:ℤ ^ +1";
   assert.deepEqual(await run(["--check-stdin"], source), {
     output:
       "type ok\nsorry: assumed\nsorry: built\n<stdin>:1:22:1:27: goal: ℤ\n<stdin>:3:16:3:21: goal: ℤ\n",
@@ -154,10 +154,10 @@ test("checking listeth shown declarations that assume sorry", async () => {
 
 test("stdin checking reporteth success and rejection through its exit status", async () => {
   for (const [source, output, status] of [
-    ["let value:ℤ ≔ +1", "type ok\n", 0],
-    ["let value ≔", "parse error: expected an expression\n", 1],
+    ["let value:ℤ ^ +1", "type ok\n", 0],
+    ["let value ^", "parse error: expected an expression\n", 1],
     [
-      "let value:ℤ ≔ 'text'",
+      "let value:ℤ ^ 'text'",
       "type error: in let 'value': cannot unify string with ℤ\n",
       1,
     ],
@@ -174,8 +174,8 @@ test("checking retaineth goals beside errors without accepting the proof", async
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "tung-goals-"));
   context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const file = path.join(directory, "proof.tung");
-  const unfinished = "let unfinished:[x:ℤ; ℤ] ≔ sorry\n";
-  for (const fault of ["let bad:ℤ ≔ 'text'", "let bad ≔"]) {
+  const unfinished = "let unfinished:[x:ℤ; ℤ] ^ sorry\n";
+  for (const fault of ["let bad:ℤ ^ 'text'", "let bad ^"]) {
     const source = unfinished + fault;
     fs.writeFileSync(file, source);
     for (const result of [
@@ -202,11 +202,11 @@ test("name checking reporteth one name and enforceeth its policies", async (cont
     file,
     `type =:[@A:*; x:A; A; *] { reflect:x = @A x }
 type one:* { only:one }
-let proved:only = only ≔ reflect
-let unfinished:one ≔ sorry
+let proved:only = only ^ reflect
+let unfinished:one ^ sorry
 axiom assumed:only = only
 axiom unused:one
-let dependent:only = only ≔ assumed
+let dependent:only = only ^ assumed
 `,
   );
   assert.deepEqual(

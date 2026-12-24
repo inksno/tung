@@ -32,7 +32,7 @@ bizen: → profunctor {
 show let to_bifunctor
   : [⇸: [*; *; *]; @: ⇸ profunctor;
     (* dual) category_bifunctor~bifunctor * * {A, B ^ (A unmake) ⇸ B}]
-  ≔ {f, thing ^ thing dimap (f project₀) (f project₁)}
+  ^ {f, thing ^ thing dimap (f project₀) (f project₁)}
   category_bifunctor~bifunctor_make {
     @A, @B ^ {thing: (A unmake) ⇸ B ^ thing dimap_identity_identity} extend
   } {

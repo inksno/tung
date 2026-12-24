@@ -13,7 +13,7 @@ bring is.tung
 show let diagram
   : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂;
     ({_: 𝟚, _: 𝟙 ^ 𝟙} shape) ⇒ object]
-  ≔ {
+  ^ {
     yea ^ a₀,
     nay ^ a₁
   } shape~diagram {_ ^ a₂} {@a, @_, _ ^ match a {
@@ -23,14 +23,14 @@ show let diagram
 
 show let pullback
   : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂; *]
-  ≔ (f diagram g) limit
+  ^ (f diagram g) limit
 
 ## the cone of two morphisms `h₀` and `h₁` that agree after `f` and `g`: a
 ## square.
 show let square
   : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
     h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
-  ≔ {
+  ^ {
     yea ^ h₀,
     nay ^ h₁
   } make_cone {_ ^ h₀ ▽ f} {@a, @_, _ ^ match a {
@@ -54,11 +54,11 @@ show let make
     factor_unique: [@b: object; k₀, k₁: b ➝ apex;
       agree₀: (k₀ ▽ project₀) = (k₁ ▽ project₀);
       agree₁: (k₀ ▽ project₁) = (k₁ ▽ project₁); k₀ = k₁]; f pullback g]
-  ≔ (
+  ^ (
     let agreement
       : [d: (f diagram g) cone;
         ((d.project @(yea source)) ▽ f) = ((d.project @(nay source)) ▽ g)]
-      ≔ (only (d.natural @(yea source) @(only target))) transit
+      ^ (only (d.natural @(yea source) @(only target))) transit
         ((only (d.natural @(nay source) @(only target))) symmetry)
     yield (project₀ square project₁ agree) shape~make {_ ^ yea} {_ ^ only} {
       d ^

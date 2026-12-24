@@ -29,12 +29,12 @@ bring type/option.tung
 ## `n nonnegative` and `n next_negative`, the latter being `-(n + 1)`. each
 ## binding with a body after `foreign` computeth natively on literals and, on
 ## other inputs, unfoldeth that structural model.
-let ℕ_to_ℤ: [ℕ; ℤ] ≔ 'natural_to_integer' foreign nonnegative
+let ℕ_to_ℤ: [ℕ; ℤ] ^ 'natural_to_integer' foreign nonnegative
 
 ## a natural as an integer: `3 to @ℤ` is `+3`.
 bizen: ℕ hath_to ℤ { convert ^ ℕ_to_ℤ }
 
-let ℤ_to_ℕ: [ℤ; ℕ option] ≔ 'integer_to_natural' foreign {
+let ℤ_to_ℕ: [ℤ; ℕ option] ^ 'integer_to_natural' foreign {
   n nonnegative   ^ n some,
   _ next_negative ^ none
 }
@@ -45,7 +45,7 @@ bizen: ℤ hath_to (ℕ option) { convert ^ ℤ_to_ℕ }
 ## `m - n` for naturals, as an integer.
 ## it splitteth on `n` first, so `m difference 0` is `m nonnegative` for any
 ## `m`.
-let difference: [ℕ; ℕ; ℤ] ≔ {
+let difference: [ℕ; ℕ; ℤ] ^ {
   m, 0      ^ m nonnegative,
   m, k next ^ match m {
     0      ^ k next_negative,
@@ -54,37 +54,37 @@ let difference: [ℕ; ℕ; ℤ] ≔ {
 }
 
 ## the negation of a natural, as an integer.
-let negate_ℕ: [ℕ; ℤ] ≔ {
+let negate_ℕ: [ℕ; ℤ] ^ {
   0      ^ 0 nonnegative,
   k next ^ k next_negative
 }
 
-let add: [ℤ; ℤ; ℤ] ≔ 'add_integer' foreign {
+let add: [ℤ; ℤ; ℤ] ^ 'add_integer' foreign {
   m nonnegative,   n nonnegative   ^ (m + n) nonnegative,
   m nonnegative,   n next_negative ^ m difference (n next),
   m next_negative, n nonnegative   ^ n difference (m next),
   m next_negative, n next_negative ^ ((m + n) next) next_negative
 }
 
-let subtract: [ℤ; ℤ; ℤ] ≔ 'subtract_integer' foreign {
+let subtract: [ℤ; ℤ; ℤ] ^ 'subtract_integer' foreign {
   a, n nonnegative   ^ a add (n negate_ℕ),
   a, n next_negative ^ a add ((n next) nonnegative)
 }
 
-let multiply: [ℤ; ℤ; ℤ] ≔ 'multiply_integer' foreign {
+let multiply: [ℤ; ℤ; ℤ] ^ 'multiply_integer' foreign {
   m nonnegative,   n nonnegative   ^ (m · n) nonnegative,
   m nonnegative,   n next_negative ^ (m · (n next)) negate_ℕ,
   m next_negative, n nonnegative   ^ ((m next) · n) negate_ℕ,
   m next_negative, n next_negative ^ ((m next) · (n next)) nonnegative
 }
 
-let equal: [ℤ; ℤ; 𝟚] ≔ 'equal_integer' foreign {
+let equal: [ℤ; ℤ; 𝟚] ^ 'equal_integer' foreign {
   m nonnegative,   n nonnegative   ^ m ≍ n,
   m next_negative, n next_negative ^ m ≍ n,
   _,               _               ^ nay
 }
 
-let at_most: [ℤ; ℤ; 𝟚] ≔ 'at_most_integer' foreign {
+let at_most: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign {
   m nonnegative,   n nonnegative   ^ m ≤ n,
   _ nonnegative,   _ next_negative ^ nay,
   _ next_negative, _ nonnegative   ^ yea,
@@ -99,7 +99,7 @@ bizen: ℤ hath_≤ { ≤ ^ at_most }
 ## antisymmetry with the comparisons of `ℕ` reversed, as for negative
 ## values.
 let antisymmetry_reversed: [a, b: ℕ; >{≤, b ≤ a, a ≤ b, a ≍ b} = yea]
-  ≔ match a, b {
+  ^ match a, b {
     0,       0       ^ reflect,
     0,       _ next  ^ reflect,
     _ next,  0       ^ reflect,
@@ -107,7 +107,7 @@ let antisymmetry_reversed: [a, b: ℕ; >{≤, b ≤ a, a ≤ b, a ≍ b} = yea]
   }
 
 let lemma_≤_antisymmetry: [a, b: ℤ; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
-  ≔ match a, b {
+  ^ match a, b {
     m nonnegative,   n nonnegative   ^ m ≤_antisymmetry n,
     _ nonnegative,   _ next_negative ^ reflect,
     _ next_negative, _ nonnegative   ^ reflect,
@@ -116,7 +116,7 @@ let lemma_≤_antisymmetry: [a, b: ℤ; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
 
 ## transitivity with the comparisons of `ℕ` reversed.
 let transit_reversed: [a, b, c: ℕ; >{≤, b ≤ a, c ≤ b, c ≤ a} = yea]
-  ≔ match a, b, c {
+  ^ match a, b, c {
     _, _, 0 ^ match b ≤ a {
       yea;
       nay ^ reflect
@@ -126,19 +126,19 @@ let transit_reversed: [a, b, c: ℕ; >{≤, b ≤ a, c ≤ b, c ≤ a} = yea]
     a′ next, b′ next, c′ next ^ a′ transit_reversed b′ c′
   }
 
-let difference_self: [a: ℕ; (a difference a) = +0] ≔ match a {
+let difference_self: [a: ℕ; (a difference a) = +0] ^ match a {
   0       ^ reflect,
   a′ next ^ a′ difference_self
 }
 
 ## negation turneth the sign. it computeth natively on literals; the model
 ## below is what proofs unfold.
-let negate: [ℤ; ℤ] ≔ 'negate_integer' foreign {
+let negate: [ℤ; ℤ] ^ 'negate_integer' foreign {
   n nonnegative   ^ n negate_ℕ,
   n next_negative ^ (n next) nonnegative
 }
 
-let lemma_+_negate: [a: ℤ; (a add (a negate)) = +0] ≔ match a {
+let lemma_+_negate: [a: ℤ; (a add (a negate)) = +0] ^ match a {
   0 nonnegative        ^ reflect,
   (m next) nonnegative ^ (m next) difference_self,
   n next_negative      ^ (n next) difference_self
@@ -146,7 +146,7 @@ let lemma_+_negate: [a: ℤ; (a add (a negate)) = +0] ≔ match a {
 
 let lemma_+_nonnegative
   : [a, b, c: ℕ; ((a difference b) + (c nonnegative)) = ((a + c) difference b)]
-  ≔ match b, a {
+  ^ match b, a {
     0, _ ^ reflect,
     b′ next, 0 ^ ((_ difference (b′ next)) leibnitz (c zero_+ @ℕ)) symmetry,
     b′ next, a′ next ^
@@ -157,7 +157,7 @@ let lemma_+_nonnegative
 let lemma_+_negative
   : [a, b, c: ℕ;
     ((a difference b) + (c next_negative)) = (a difference (b + (c next)))]
-  ≔ match b, a {
+  ^ match b, a {
     0, _ ^ ({d ^ a difference (d next)} leibnitz (c zero_+ @ℕ)) symmetry,
     b′ next, 0 ^ (next_negative leibnitz (b′ next_+ c)) symmetry,
     b′ next, a′ next ^
@@ -169,7 +169,7 @@ let lemma_+_negative
 let lemma_+_differences
   : [a, b, c, d: ℕ;
     ((a difference b) + (c difference d)) = ((a + c) difference (b + d))]
-  ≔ match d, c {
+  ^ match d, c {
     0,       _       ^ a lemma_+_nonnegative b c,
     d′ next, 0       ^ a lemma_+_negative b d′,
     d′ next, c′ next ^ a lemma_+_differences b c′ d′
@@ -179,7 +179,7 @@ let lemma_+_+_differences
   : [a₀, b₀, a₁, b₁, a₂, b₂: ℕ;
     (((a₀ difference b₀) + (a₁ difference b₁)) + (a₂ difference b₂)) =
       ((a₀ difference b₀) + ((a₁ difference b₁) + (a₂ difference b₂)))]
-  ≔ >{transit,
+  ^ >{transit,
     (_ + (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁),
     (a₀ + a₁) lemma_+_differences (b₀ + b₁) a₂ b₂,
     (((a₀ + a₁) + a₂) difference _) leibnitz (b₀ +_+ b₁ b₂ @ℕ),
@@ -190,23 +190,23 @@ let lemma_+_+_differences
   }
 
 ## `ℕ` laws at their `ℕ` statements, so each use needeth no annotation.
-let lemma_ℕ_+_+: [a, b, c: ℕ; ((a + b) + c) = (a + (b + c))] ≔ a +_+ b c
+let lemma_ℕ_+_+: [a, b, c: ℕ; ((a + b) + c) = (a + (b + c))] ^ a +_+ b c
 
-let lemma_ℕ_+_commute: [a, b: ℕ; (a + b) = (b + a)] ≔ a +_commute b
+let lemma_ℕ_+_commute: [a, b: ℕ; (a + b) = (b + a)] ^ a +_commute b
 
-let lemma_ℕ_zero_+: [a: ℕ; (0 + a) = a] ≔ a zero_+
+let lemma_ℕ_zero_+: [a: ℕ; (0 + a) = a] ^ a zero_+
 
-let lemma_ℕ_zero_·: [a: ℕ; (0 · a) = 0] ≔ a zero_·
+let lemma_ℕ_zero_·: [a: ℕ; (0 · a) = 0] ^ a zero_·
 
-let lemma_ℕ_·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ≔ a ·_· b c
+let lemma_ℕ_·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ a ·_· b c
 
-let lemma_ℕ_·_+: [a, b, c: ℕ; (a · (b + c)) = ((a · b) + (a · c))] ≔ a ·_+ b c
+let lemma_ℕ_·_+: [a, b, c: ℕ; (a · (b + c)) = ((a · b) + (a · c))] ^ a ·_+ b c
 
-let lemma_ℕ_+_·: [a, b, c: ℕ; ((a + b) · c) = ((a · c) + (b · c))] ≔ a +_· b c
+let lemma_ℕ_+_·: [a, b, c: ℕ; ((a + b) · c) = ((a · c) + (b · c))] ^ a +_· b c
 
 ## (a + b) + (c + d) regroupeth as (a + c) + (b + d).
-let trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ≔ (
-  let inner: [(b + (c + d)) = (c + (b + d))] ≔ >{transit,
+let trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ^ (
+  let inner: [(b + (c + d)) = (c + (b + d))] ^ >{transit,
     (b lemma_ℕ_+_+ c d) symmetry,
     (_ + d) leibnitz (b lemma_ℕ_+_commute c),
     c lemma_ℕ_+_+ b d
@@ -220,18 +220,18 @@ let trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ≔ (
 
 ## (a + b) + (c + d) regroupeth as (a + d) + (b + c).
 let trade_outer: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + d) + (b + c))]
-  ≔ ((_ + _) leibnitz_both reflect (c lemma_ℕ_+_commute d)) transit
+  ^ ((_ + _) leibnitz_both reflect (c lemma_ℕ_+_commute d)) transit
     (a trade b d c)
 
 ## adding the same natural to both sides keepeth a difference.
 let difference_cancel
   : [a, b, c: ℕ; ((a + c) difference (b + c)) = (a difference b)]
-  ≔ match c {
+  ^ match c {
     0       ^ reflect,
     c′ next ^ a difference_cancel b c′
   }
 
-let negate_difference: [a: ℕ; (a negate_ℕ) = (0 difference a)] ≔ match a {
+let negate_difference: [a: ℕ; (a negate_ℕ) = (0 difference a)] ^ match a {
   0      ^ reflect,
   _ next ^ reflect
 }
@@ -239,7 +239,7 @@ let negate_difference: [a: ℕ; (a negate_ℕ) = (0 difference a)] ≔ match a {
 let lemma_·_nonnegative
   : [a, b, c: ℕ;
     ((a difference b) · (c nonnegative)) = ((a · c) difference (b · c))]
-  ≔ match b, a {
+  ^ match b, a {
     0,       _ ^ (((a · c) difference _) leibnitz (c lemma_ℕ_zero_·)) symmetry,
     b′ next, 0 ^
       (((b′ next) · c) negate_difference) transit
@@ -254,7 +254,7 @@ let lemma_·_negative
   : [a, b, c: ℕ;
     ((a difference b) · (c next_negative)) =
       ((b · (c next)) difference (a · (c next)))]
-  ≔ match b, a {
+  ^ match b, a {
     0, _ ^
       ((a · (c next)) negate_difference) transit
         (((_ difference (a · (c next))) leibnitz ((c next) lemma_ℕ_zero_·))
@@ -274,7 +274,7 @@ let lemma_·_differences
   : [a, b, c, d: ℕ;
     ((a difference b) · (c difference d)) =
       (((a · c) + (b · d)) difference ((a · d) + (b · c)))]
-  ≔ match d, c {
+  ^ match d, c {
     0, _ ^
       (a lemma_·_nonnegative b c) transit
         ((((a · c) difference _) leibnitz ((b · c) lemma_ℕ_zero_+)) symmetry),
@@ -295,11 +295,11 @@ let lemma_·_·_differences
   : [a₀, b₀, a₁, b₁, a₂, b₂: ℕ;
     (((a₀ difference b₀) · (a₁ difference b₁)) · (a₂ difference b₂)) =
       ((a₀ difference b₀) · ((a₁ difference b₁) · (a₂ difference b₂)))]
-  ≔ (
+  ^ (
     let nonnegative_part
       : [((a₀ · ((a₁ · a₂) + (b₁ · b₂))) + (b₀ · ((a₁ · b₂) + (b₁ · a₂)))) =
           ((((a₀ · a₁) + (b₀ · b₁)) · a₂) + (((a₀ · b₁) + (b₀ · a₁)) · b₂))]
-      ≔ >{transit,
+      ^ >{transit,
         (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂))
           (b₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂)),
         (_ + _) leibnitz_both
@@ -315,7 +315,7 @@ let lemma_·_·_differences
     let negative_part
       : [((a₀ · ((a₁ · b₂) + (b₁ · a₂))) + (b₀ · ((a₁ · a₂) + (b₁ · b₂)))) =
           ((((a₀ · a₁) + (b₀ · b₁)) · b₂) + (((a₀ · b₁) + (b₀ · a₁)) · a₂))]
-      ≔ >{transit,
+      ^ >{transit,
         (_ + _) leibnitz_both (a₀ lemma_ℕ_·_+ (a₁ · b₂) (b₁ · a₂))
           (b₀ lemma_ℕ_·_+ (a₁ · a₂) (b₁ · b₂)),
         (_ + _) leibnitz_both
@@ -344,7 +344,7 @@ let lemma_·_+_differences
     ((a₀ difference b₀) · ((a₁ difference b₁) + (a₂ difference b₂))) =
       (((a₀ difference b₀) · (a₁ difference b₁)) +
         ((a₀ difference b₀) · (a₂ difference b₂)))]
-  ≔ >{transit,
+  ^ >{transit,
     ((a₀ difference b₀) · _) leibnitz (a₁ lemma_+_differences b₁ a₂ b₂),
     a₀ lemma_·_differences b₀ (a₁ + a₂) (b₁ + b₂),
     difference leibnitz_both
@@ -363,7 +363,7 @@ let lemma_+_·_differences
     (((a₀ difference b₀) + (a₁ difference b₁)) · (a₂ difference b₂)) =
       (((a₀ difference b₀) · (a₂ difference b₂)) +
         ((a₁ difference b₁) · (a₂ difference b₂)))]
-  ≔ >{transit,
+  ^ >{transit,
     (_ · (a₂ difference b₂)) leibnitz (a₀ lemma_+_differences b₀ a₁ b₁),
     (a₀ + a₁) lemma_·_differences (b₀ + b₁) a₂ b₂,
     difference leibnitz_both
@@ -379,18 +379,18 @@ let lemma_+_·_differences
 
 ## each integer is the difference of its parts: `m nonnegative` is
 ## `m difference 0` and `n next_negative` is `0 difference (n next)`.
-let nonnegative_part: [ℤ; ℕ] ≔ {
+let nonnegative_part: [ℤ; ℕ] ^ {
   m nonnegative   ^ m,
   _ next_negative ^ 0
 }
 
-let negative_part: [ℤ; ℕ] ≔ {
+let negative_part: [ℤ; ℕ] ^ {
   _ nonnegative   ^ 0,
   n next_negative ^ n next
 }
 
 let parts: [a: ℤ; a = ((a nonnegative_part) difference (a negative_part))]
-  ≔ match a {
+  ^ match a {
     _ nonnegative   ^ reflect,
     _ next_negative ^ reflect
   }
@@ -399,7 +399,7 @@ let parts: [a: ℤ; a = ((a nonnegative_part) difference (a negative_part))]
 let congruence
   : [@a, @a′, @b, @b′, @c, @c′: ℤ; f: [ℤ; ℤ; ℤ; ℤ]; p: a = a′; q: b = b′;
     r: c = c′; (a f b c) = (a′ f b′ c′)]
-  ≔ >{transit,
+  ^ >{transit,
     (_ f b c) leibnitz p,
     (a′ f _ c) leibnitz q,
     (a′ f b′) leibnitz r
@@ -415,7 +415,7 @@ let through_parts
         ((b nonnegative_part) difference (b negative_part))
         ((c nonnegative_part) difference (c negative_part)));
     (a former b c) = (a latter b c)]
-  ≔ >{transit,
+  ^ >{transit,
     former congruence (a parts) (b parts) (c parts),
     law,
     latter congruence (a parts) (b parts) (c parts) $ symmetry
@@ -464,18 +464,18 @@ bizen: ℤ order_total { ≤_total ^ {
 ## leftover `r` of the dividend number's size by the divisor's size `e next`. a
 ## dividend `m next_negative`, which is `-(m + 1)`, turneth its leftover
 ## around to `e ∸ r`, so the leftover is never negative.
-let above_above: [q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ] ≔ (q nonnegative) ⸴ (r nonnegative)
+let above_above: [q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ] ^ (q nonnegative) ⸴ (r nonnegative)
 
-let above_below: [q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ] ≔ (q negate_ℕ) ⸴ (r nonnegative)
+let above_below: [q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ] ^ (q negate_ℕ) ⸴ (r nonnegative)
 
 let below_above: [e: ℕ; q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ]
-  ≔ (q next_negative) ⸴ ((e ∸ r) nonnegative)
+  ^ (q next_negative) ⸴ ((e ∸ r) nonnegative)
 
 let below_below: [e: ℕ; q ⸴ r: ℕ ∧ ℕ; ℤ ∧ ℤ]
-  ≔ ((q next) nonnegative) ⸴ ((e ∸ r) nonnegative)
+  ^ ((q next) nonnegative) ⸴ ((e ∸ r) nonnegative)
 
 ## dividing by `+0` giveth the quotient `+0` and the dividend as leftover.
-let divide_leftover: [ℤ; ℤ; ℤ ∧ ℤ] ≔ 'divide_leftover_integer' foreign {
+let divide_leftover: [ℤ; ℤ; ℤ ∧ ℤ] ^ 'divide_leftover_integer' foreign {
   m,               0 nonnegative        ^ +0 ⸴ m,
   m nonnegative,   (e next) nonnegative ^ (m % (e next)) above_above,
   m nonnegative,   e next_negative      ^ (m % (e next)) above_below,
@@ -487,14 +487,14 @@ bizen: ℤ hath_% { % ^ divide_leftover }
 
 ## the three euclidean laws of a division outcome `p`.
 let rebuilt: [dividend, divisor: ℤ; p: ℤ ∧ ℤ; *]
-  ≔ (match p { quotient ⸴ leftover ^ (quotient · divisor) + leftover }) =
+  ^ (match p { quotient ⸴ leftover ^ (quotient · divisor) + leftover }) =
     dividend
 
 let leftover_nonnegative: [p: ℤ ∧ ℤ; *]
-  ≔ (match p { _ ⸴ leftover ^ zero ≤ leftover }) = yea
+  ^ (match p { _ ⸴ leftover ^ zero ≤ leftover }) = yea
 
 let bounded: [divisor: ℤ; p: ℤ ∧ ℤ; *]
-  ≔ (match p {
+  ^ (match p {
     _ ⸴ leftover ^
       (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))
   }) = yea
@@ -504,7 +504,7 @@ let bounded: [divisor: ℤ; p: ℤ ∧ ℤ; *]
 let lemma_grown
   : [a, b, c, d: ℕ; rebuild: ((c · (b next)) + d) = a; below: (d ≤ b) = yea;
     ((c next) · (b next)) = ((b ∸ d) + (a next))]
-  ≔ >{transit,
+  ^ >{transit,
     c next_· (b next),
     {e ^ ((c · (b next)) + e) next} leibnitz ((b ∸_+ d below) symmetry),
     next leibnitz (((c · (b next)) +_+ (b ∸ d) d) symmetry),
@@ -518,7 +518,7 @@ let lemma_rebuilt_below
   : [m, e, q, r: ℕ; rebuild: ((q · (e next)) + r) = m; below: (r ≤ e) = yea;
     (((((q next) · (e next)) nonnegative) -) + ((e ∸ r) nonnegative)) =
       (m next_negative)]
-  ≔ >{transit,
+  ^ >{transit,
     {a ^ ((a nonnegative) -) + ((e ∸ r) nonnegative)} leibnitz
       (m lemma_grown e q r rebuild below),
     (_ + ((e ∸ r) nonnegative)) leibnitz
@@ -534,12 +534,12 @@ let lemma_rebuilt_below
 let lemma_rebuilt_above_above
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (m nonnegative) rebuilt ((e next) nonnegative) (p above_above)]
-  ≔ match p { q ⸴ r ^ nonnegative leibnitz (m %_rebuild e q r divided) }
+  ^ match p { q ⸴ r ^ nonnegative leibnitz (m %_rebuild e q r divided) }
 
 let lemma_rebuilt_above_below
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (m nonnegative) rebuilt (e next_negative) (p above_below)]
-  ≔ match p {
+  ^ match p {
     q ⸴ r ^
       ((_ + (r nonnegative)) leibnitz
         ((q nonnegative) -_·_- ((e next) nonnegative))) transit
@@ -549,7 +549,7 @@ let lemma_rebuilt_above_below
 let lemma_rebuilt_below_above
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (m next_negative) rebuilt ((e next) nonnegative) (p (e below_above))]
-  ≔ match p {
+  ^ match p {
     q ⸴ r ^
       ((_ + ((e ∸ r) nonnegative)) leibnitz
         (((q next) nonnegative) -_· ((e next) nonnegative))) transit
@@ -560,7 +560,7 @@ let lemma_rebuilt_below_above
 let lemma_rebuilt_below_below
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (m next_negative) rebuilt (e next_negative) (p (e below_below))]
-  ≔ match p {
+  ^ match p {
     q ⸴ r ^
       ((_ + ((e ∸ r) nonnegative)) leibnitz
         (((q next) nonnegative) ·_- ((e next) nonnegative))) transit
@@ -572,7 +572,7 @@ let lemma_rebuilt_below_below
 let lemma_<_next
   : [a, b: ℕ; below: (a ≤ b) = yea;
     ((a nonnegative) < ((b next) nonnegative)) = yea]
-  ≔ match a, b {
+  ^ match a, b {
     0,       _       ^ reflect,
     _ next,  0       ^ match below {},
     a′ next, b′ next ^ a′ lemma_<_next b′ below
@@ -583,32 +583,32 @@ let lemma_<_next
 let lemma_<_turned
   : [a, b: ℕ; below: (a ≤ b) = yea;
     ((a nonnegative) < ((b next_negative) -+ zero)) = yea]
-  ≔ (next leibnitz ((b +_zero) symmetry)) rewrite @ℕ @(b next) @((b + 0) next)
+  ^ (next leibnitz ((b +_zero) symmetry)) rewrite @ℕ @(b next) @((b + 0) next)
     @{c ^ ((a nonnegative) < (c nonnegative)) = yea} (a lemma_<_next b below)
 
 let lemma_nonnegative
   : [f: [ℕ ∧ ℕ; ℤ ∧ ℤ];
     kept: [q, r: ℕ; (match (q ⸴ r) f { _ ⸴ leftover ^ zero ≤ leftover }) = yea];
     p: ℕ ∧ ℕ; (p f) leftover_nonnegative]
-  ≔ match p { q ⸴ r ^ q kept r }
+  ^ match p { q ⸴ r ^ q kept r }
 
 let lemma_bounded_above_above
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     ((e next) nonnegative) bounded (p above_above)]
-  ≔ match p { q ⸴ r ^ r lemma_<_next e (m %_leftover e q r divided) }
+  ^ match p { q ⸴ r ^ r lemma_<_next e (m %_leftover e q r divided) }
 
 let lemma_bounded_above_below
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (e next_negative) bounded (p above_below)]
-  ≔ match p { q ⸴ r ^ r lemma_<_turned e (m %_leftover e q r divided) }
+  ^ match p { q ⸴ r ^ r lemma_<_turned e (m %_leftover e q r divided) }
 
 let lemma_bounded_below_above
   : [e: ℕ; p: ℕ ∧ ℕ; ((e next) nonnegative) bounded (p (e below_above))]
-  ≔ match p { _ ⸴ r ^ (e ∸ r) lemma_<_next e (e ∸_≤ r) }
+  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_<_next e (e ∸_≤ r) }
 
 let lemma_bounded_below_below
   : [e: ℕ; p: ℕ ∧ ℕ; (e next_negative) bounded (p (e below_below))]
-  ≔ match p { _ ⸴ r ^ (e ∸ r) lemma_<_turned e (e ∸_≤ r) }
+  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_<_turned e (e ∸_≤ r) }
 
 bizen: ℤ euclidean {
   dividend %_zero        ^ reflect,
@@ -725,7 +725,7 @@ bizen: ℤ hath_- { - ^ negate }
 bizen: ℤ ring { +_- ^ lemma_+_negate }
 
 ## boolean equality of integers agreeth with `=`, by sign cases.
-let lemma_≍_=: [a, b: ℤ; equal: (a ≍ b) = yea; a = b] ≔ match a, b {
+let lemma_≍_=: [a, b: ℤ; equal: (a ≍ b) = yea; a = b] ^ match a, b {
   m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m ≍_= n equal),
   m next_negative, n next_negative ^ next_negative leibnitz (m ≍_= n equal),
   _ nonnegative,   _ next_negative ^ match equal {},

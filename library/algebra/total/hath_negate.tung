@@ -10,10 +10,10 @@ bizen: 𝟚 hath_- { a - ^ a }
 
 ## `a -+ b` negateth `a`, then addeth `b`: `b` less `a`.
 show let -+: [@: carrier hath_+; @: carrier hath_-; a, b: carrier; carrier]
-  ≔ (a -) + b
+  ^ (a -) + b
 
 ## `-+` unfoldeth to negation and `+`.
 show let -+_+
   : [@: carrier hath_+; @: carrier hath_-; a, b: carrier;
     (a -+ b) = ((a -) + b)]
-  ≔ reflect
+  ^ reflect

@@ -26,17 +26,17 @@ show axiom natural_unicode: [a: unicode;
   ((a to @ℕ) to @(unicode option)) = (a some)]
 
 show let equal: [unicode; unicode; 𝟚]
-  ≔ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
+  ^ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
 
 show let at_most: [unicode; unicode; 𝟚]
-  ≔ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
+  ^ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
 
 bizen: unicode hath_≍ { ≍ ^ equal }
 
 bizen: unicode hath_≤ { ≤ ^ at_most }
 
 ## scalars with one code point are one scalar.
-let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ≔ {
+let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
   none   ^ a,
   m some ^ m
 } leibnitz >{transit,

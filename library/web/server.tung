@@ -17,4 +17,4 @@ show with_header
 
 ## serve http/1.1 over ipv4 with one request per connection. the effect endeth
 ## only when serving stoppeth, with a message saying why.
-show let serve: [ℕ; [request; response effect]; string effect] ≔ 'serve' foreign
+show let serve: [ℕ; [request; response effect]; string effect] ^ 'serve' foreign

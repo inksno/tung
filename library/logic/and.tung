@@ -20,11 +20,11 @@ bring is.tung
 
 show type ∧: [A, B: *; *] { ⸴: [A; B; A ∧ B] }
 
-show let project₀: [@A, @B: *; a ⸴ _: A ∧ B; A] ≔ a
+show let project₀: [@A, @B: *; a ⸴ _: A ∧ B; A] ^ a
 
-show let project₁: [@A, @B: *; a ⸴ b: A ∧ B; B] ≔ b
+show let project₁: [@A, @B: *; a ⸴ b: A ∧ B; B] ^ b
 
-show let swap: [@A, @B: *; a ⸴ b: A ∧ B; B ∧ A] ≔ b ⸴ a
+show let swap: [@A, @B: *; a ⸴ b: A ∧ B; B ∧ A] ^ b ⸴ a
 
 bizen: ∧ bifunctor {
   (a ⸴ b) bimap f g               ^ (a f) ⸴ (b g),
@@ -96,11 +96,11 @@ bizen: [@: A lattice_distributive; @: B lattice_distributive;
       (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎ a₁ a₂) (b₀ ⋏_⋎ b₁ b₂)
   }
 
-show let uncurry: [@A, @B, @C: *; a ⸴ b: A ∧ B; f: [A; B; C]; C] ≔ a f b
+show let uncurry: [@A, @B, @C: *; a ⸴ b: A ∧ B; f: [A; B; C]; C] ^ a f b
 
 show let uncurry₃
   : [@A, @B, @C, @D: *; a ⸴ (b ⸴ c): A ∧ (B ∧ C); f: [A; B; C; D]; D]
-  ≔ a f b c
+  ^ a f b c
 
 ## pairs are the same when both sides are.
 bizen: [@: A hath_≍; @: B hath_≍; (A ∧ B) hath_≍] {

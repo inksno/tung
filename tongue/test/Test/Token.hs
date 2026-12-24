@@ -91,7 +91,7 @@ keywordToken = \case
 pieceCases :: [Test]
 pieceCases =
   [ expectEq ("pieces rejoin " ++ show source) (source, True) (concatMap pieceText pieces, contiguous pieces)
-  | source <- ["", "let x ≔ 1 # one\n", "𝟚 /* a */ y", "x 'open", "x /* open", "  \n\t"],
+  | source <- ["", "let x ^ 1 # one\n", "𝟚 /* a */ y", "x 'open", "x /* open", "  \n\t"],
     let pieces = lexPieces source
   ]
     ++ [ expectEq

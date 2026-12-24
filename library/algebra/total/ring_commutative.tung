@@ -12,7 +12,7 @@ show class ring_commutative: [carrier: *; *] carrier ring {
 }
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: A ring_commutative; a: A; ℕ; A] ≔ {
+show let power: [@: A ring_commutative; a: A; ℕ; A] ^ {
   0      ^ one,
   m next ^ a · (a power m)
 }
@@ -21,7 +21,7 @@ show let power: [@: A ring_commutative; a: A; ℕ; A] ≔ {
 let lemma_middle
   : [@: A ring_commutative; a, b, c, d: A;
     ((a · b) · (c · d)) = ((a · c) · (b · d))]
-  ≔ >{transit,
+  ^ >{transit,
     a ·_· b (c · d),
     (a ·) leibnitz ((b ·_· c d) symmetry),
     {e ^ a · (e · d)} leibnitz (b ·_commute c),
@@ -33,7 +33,7 @@ let lemma_middle
 show let ·_power
   : [@: A ring_commutative; a, b: A; n: ℕ;
     ((a · b) power n) = ((a power n) · (b power n))]
-  ≔ match n {
+  ^ match n {
     0      ^ (one one_·) symmetry,
     m next ^
       (((a · b) · _) leibnitz (a ·_power b m)) transit
@@ -44,7 +44,7 @@ show let ·_power
 show let power_double
   : [@: A ring_commutative; a: A; n: ℕ;
     (a power (n double)) = ((a · a) power n)]
-  ≔ match n {
+  ^ match n {
     0      ^ reflect,
     m next ^
       ({p ^ a · (a · p)} leibnitz (a power_double m)) transit
@@ -52,7 +52,7 @@ show let power_double
   }
 
 show let one_power: [@: A ring_commutative; n: ℕ; ((one @A) power n) = one]
-  ≔ match n {
+  ^ match n {
     0      ^ reflect,
     m next ^ ((one · _) leibnitz (m one_power)) transit (one one_·)
   }

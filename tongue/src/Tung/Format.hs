@@ -27,13 +27,13 @@
 --   their `^`, and the members of a type, record, or class their `:`.
 -- - a class's parents break before the first or after a comma, two columns in,
 --   and each stayeth whole.
--- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `≔ body`
+-- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `^ body`
 --   taketh its own line two columns in, and `: annotation` stayeth beside the
---   name unless they do not fit together. without `≔`, as an axiom,
+--   name unless they do not fit together. without `^`, as an axiom,
 --   `: annotation` always stayeth beside the name and wrappeth. a body
---   opening a brace, a declaration block, or a `match` openeth it on the `≔`
+--   opening a brace, a declaration block, or a `match` openeth it on the `^`
 --   line, and the binding need fit only to that opening.
--- - a row's `^`, and a `≔` outside a declaration, keep the left side and break
+-- - a `^` outside a declaration, as a row's, keepeth the left side and breaketh
 --   before the right two columns in, unless it openeth a block. other terms
 --   fill their line and continue two columns in; a `match` head and a block-
 --   opening brace stay on the line before.
@@ -42,7 +42,6 @@
 --   space.
 module Tung.Format (formatSource) where
 
-import Control.Applicative ((<|>))
 import Control.Monad (guard)
 import Data.Char (isSpace)
 import Data.List (dropWhileEnd, groupBy, mapAccumL, sort, sortOn)
@@ -244,7 +243,7 @@ data Context = Ordinary | DeclarationBody | MatchBody | ComatchBody
   deriving (Eq)
 
 -- an item is one slot, row, member, or argument of its bracket. a binding
--- `≔` or a row's `^` keepeth its left side and breaketh before the right one,
+-- or a row keepeth the left side of its `^` and breaketh before the right one,
 -- unless the right side openeth a block.
 -- the comments before an item stand at the item's own indentation.
 hoistLeading :: [Node] -> ([String], [Node])
@@ -263,10 +262,10 @@ itemBody nodes
   | Just binding <- bindingDoc nodes = binding
   | otherwise = arrowBody nodes
 
--- a `let`, `fast`, or `axiom` that doth not fit on one line putteth its `≔ body`
+-- a `let`, `fast`, or `axiom` that doth not fit on one line putteth its `^ body`
 -- on a line of its own, two columns in, and its `: annotation` too when the
--- name and annotation do not fit together; a block after `≔` openeth on that
--- line. without `≔`, the annotation stayeth beside the name and wrappeth.
+-- name and annotation do not fit together; a block after `^` openeth on that
+-- line. without `^`, the annotation stayeth beside the name and wrappeth.
 bindingDoc :: [Node] -> Maybe Doc
 bindingDoc nodes = do
   let (keywords, afterKeywords) = span (atomIn [TExport, TLet, TFix, TAxiom]) nodes
@@ -274,10 +273,10 @@ bindingDoc nodes = do
   guard (any (atomIn [TLet, TFix, TAxiom]) keywords)
   let (annotation, body) = case rest of
         Atom colon : afterColon
-          | pieceToken colon == Just TColon -> case splitAtToken TEquals afterColon of
+          | pieceToken colon == Just TColon -> case splitAtToken TMapsTo afterColon of
               Just (written, sign, right) -> (Just (colon, written), Just (sign, right))
               Nothing -> (Just (colon, afterColon), Nothing)
-        _ -> (Nothing, fmap (\(_, sign, right) -> (sign, right)) (splitAtToken TEquals rest))
+        _ -> (Nothing, fmap (\(_, sign, right) -> (sign, right)) (splitAtToken TMapsTo rest))
       named = Group (sequenceDoc (keywords ++ [name]) <> foldMap (\(colon, written) -> Nest 2 (SoftLine <> pieceDoc colon <> Text " " <> sequenceDoc written)) annotation)
   -- a body that openeth a block standeth outside the group, so the binding
   -- need fit only up to the block's opening; the block decideth its own form.
@@ -290,7 +289,7 @@ bindingDoc nodes = do
 -- a row's `^`, or a binding outside a declaration, keepeth its left side on
 -- the line and breaketh before the right one unless that openeth a block.
 arrowBody :: [Node] -> Doc
-arrowBody nodes = case splitAtToken TEquals nodes <|> splitAtToken TMapsTo nodes of
+arrowBody nodes = case splitAtToken TMapsTo nodes of
   Just (left, sign, right) -> sequenceDoc left <> Text " " <> pieceDoc sign <> rightDoc right
   Nothing -> sequenceDoc nodes
   where

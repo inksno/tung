@@ -7,7 +7,7 @@ bring is.tung
 
 show type dual: [object: *; *] { make: [object; object dual] }
 
-show let unmake: [@object: *; a make: object dual; object] ≔ a
+show let unmake: [@object: *; a make: object dual; object] ^ a
 
 ## dual semigroup.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
@@ -30,7 +30,7 @@ bizen: [@: object groupoid; (object dual) groupoid] {
 
 ## a functor is a functor between the duals of its categories.
 show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B dual)]
-  ≔ comatch {
+  ^ comatch {
     a object        ^ ((a unmake) f.object) make,
     h map           ^ h f.map,
     identity_map @a ^ f.identity_map @(a unmake),
@@ -41,7 +41,7 @@ show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B du
 ## turned around.
 show let ≅_unmake
   : [@: object category; @a, @b: object; i: (a make) ≅ (b make); a ≅ b]
-  ≔ comatch {
+  ^ comatch {
     forth      ^ i.back,
     back       ^ i.forth,
     forth_back ^ i.forth_back,

@@ -1,3 +1,3 @@
 show type 𝟘: * {}
 
-show let initial: [@A: *; 𝟘; A] ≔ {}
+show let initial: [@A: *; 𝟘; A] ^ {}

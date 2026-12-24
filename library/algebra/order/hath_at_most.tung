@@ -5,7 +5,7 @@ bring finite/two.tung
 ## a decidable at-most operation, without order laws.
 show class hath_≤: [A: *; *] A hath_≍ { ≤: [A; A; 𝟚] }
 
-show let <: [@: A hath_≤; a, b: A; 𝟚] ≔ (a ≤ b) if (a ≭ b) nay
+show let <: [@: A hath_≤; a, b: A; 𝟚] ^ (a ≤ b) if (a ≭ b) nay
 
 bizen: 𝟚 hath_≤ { ≤ ^ {
   nay, _ ^ yea,

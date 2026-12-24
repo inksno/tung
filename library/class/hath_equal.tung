@@ -3,7 +3,7 @@ bring finite/two.tung
 
 show class hath_≍: [A: *; *] { ≍: [A; A; 𝟚] }
 
-show let ≭: [@: A hath_≍; a, b: A; 𝟚] ≔ (a ≍ b) if nay yea
+show let ≭: [@: A hath_≍; a, b: A; 𝟚] ^ (a ≍ b) if nay yea
 
 bizen: 𝟚 hath_≍ { ≍ ^ {
   yea, yea;

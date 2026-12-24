@@ -7,11 +7,11 @@ type even: * {
 type odd: * { from_even: [even; odd] }
 
 ## ordinary matching still selecteth only this family's constructors.
-let parent: [odd; even] ≔ {e from_even ^ e}
+let parent: [odd; even] ^ {e from_even ^ e}
 
-let step: [@A: *; _: A; n: ℕ; ℕ] ≔ n next
+let step: [@A: *; _: A; n: ℕ; ℕ] ^ n next
 
 ## both eliminators take both motives and all three constructor methods.
-let count_even: [even; ℕ] ≔ {_ ^ ℕ} unbuild even {_ ^ ℕ} 0 step step
+let count_even: [even; ℕ] ^ {_ ^ ℕ} unbuild even {_ ^ ℕ} 0 step step
 
-let count_odd: [odd; ℕ] ≔ {_ ^ ℕ} unbuild odd {_ ^ ℕ} 0 step step
+let count_odd: [odd; ℕ] ^ {_ ^ ℕ} unbuild odd {_ ^ ℕ} 0 step step

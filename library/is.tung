@@ -7,27 +7,27 @@ show type =: [@A: *; a: A; A; *] { reflect: a = @A a }
 
 ## `A ¬` holdeth when `A` cannot: a proof of it turneth any `A` into the empty
 ## type.
-show let ¬: [A: *; *] ≔ [A; 𝟘]
+show let ¬: [A: *; *] ^ [A; 𝟘]
 
 ## `a ≠ b` holdeth when `a = b` cannot.
-show let ≠: [@A: *; a, b: A; *] ≔ (a = b) ¬
+show let ≠: [@A: *; a, b: A; *] ^ (a = b) ¬
 
 ## equality is kept by applying a function.
 show let leibnitz
   : [@A, @B: *; @a, @b: A; f: [A; B]; reflect: a = b; (a f) = (b f)]
-  ≔ reflect
+  ^ reflect
 
 ## reverse an equality proof.
-show let symmetry: [@A: *; @a, @b: A; reflect: a = b; b = a] ≔ reflect
+show let symmetry: [@A: *; @a, @b: A; reflect: a = b; b = a] ^ reflect
 
 ## join two equality proofs.
-show let transit: [@A: *; @a, @b, @c: A; reflect: a = b; q: b = c; a = c] ≔ q
+show let transit: [@A: *; @a, @b, @c: A; reflect: a = b; q: b = c; a = c] ^ q
 
 ## equality is kept by applying a function of two inputs.
 show let leibnitz_both
   : [@A, @B, @C: *; @a, @a′: A; @b, @b′: B; f: [A; B; C]; p: a = a′; q: b = b′;
     (a f b) = (a′ f b′)]
-  ≔ ((_ f b) leibnitz p) transit ((a′ f) leibnitz q)
+  ^ ((_ f b) leibnitz p) transit ((a′ f) leibnitz q)
 
 ## a predicate of one side holdeth for the other. the predicate is found by
 ## abstracting each occurrence of `b` in the expected type, or without one,
@@ -35,7 +35,7 @@ show let leibnitz_both
 show let rewrite
   : [@A: *; @a, @b: A; @predicate: [A; *]; reflect: a = b; a predicate;
     b predicate]
-  ≔ {c ^ c}
+  ^ {c ^ c}
 
 ## a computed value with the proof of what it is, so that a case function can
 ## match the value and still know it: in
@@ -44,14 +44,14 @@ show let rewrite
 show let inspect
   : [@A: *; @predicate: [A; *]; a: A; f: [b: A; a = b; b predicate];
     a predicate]
-  ≔ a f reflect
+  ^ a f reflect
 
 ## an equality is a path: matching on `reflect` leaveth the path that
 ## standeth still.
-show let =_to_≡: [@A: *; @a, @b: A; reflect: a = b; a ≡ b] ≔ a path~constant
+show let =_to_≡: [@A: *; @a, @b: A; reflect: a = b; a ≡ b] ^ a path~constant
 
 ## a path is an equality: `reflect` is coerced along the path.
-show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ≔ {i ^ a = (i p)} coerce 0
+show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ^ {i ^ a = (i p)} coerce 0
   1 reflect
 
 ## an equality made a path and back is itself. on `reflect` the coercion
@@ -59,7 +59,7 @@ show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ≔ {i ^ a = (i p)} coe
 ## coerceth from each point to the end.
 show let =_to_≡_to_=
   : [@A: *; @a, @b: A; reflect: a = b; ((reflect =_to_≡) ≡_to_=) = reflect]
-  ≔ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
+  ^ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
 ## input is the same as it, also when its result type dependeth on the input.
@@ -69,7 +69,7 @@ show let =_to_≡_to_=
 ## `reflect`.
 show let extend
   : [@A: *; @B: [A; *]; @f, @g: [a: A; a B]; h: [a: A; (a f) = (a g)]; f = g]
-  ≔ ({a ^ (a h) =_to_≡} path~extend) ≡_to_=
+  ^ ({a ^ (a h) =_to_≡} path~extend) ≡_to_=
 
 ## function extensionality for implicit inputs, as `extend` is for explicit
 ## ones. the equation nameth its type, since a function with an implicit
@@ -77,4 +77,4 @@ show let extend
 show let extend_implicit
   : [@A: *; @B: [A; *]; @f, @g: [@a: A; a B]; h: [@a: A; (f @a) = (g @a)];
     f = @[@a: A; a B] g]
-  ≔ ({@a ^ (h @a) =_to_≡} path~extend_implicit) ≡_to_=
+  ^ ({@a ^ (h @a) =_to_≡} path~extend_implicit) ≡_to_=

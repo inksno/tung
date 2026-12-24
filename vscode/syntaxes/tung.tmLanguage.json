@@ -106,7 +106,7 @@
     "declaration-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:let|fast|bring|type|record|class|bizen|axiom|show)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:let|fast|bring|type|record|class|bizen|axiom|show)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "keyword.declaration.tung"
         }
       ]
@@ -114,7 +114,7 @@
     "control-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])(?:yield|match|comatch|effect|sorry|unbuild)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:yield|match|comatch|effect|sorry|unbuild)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "keyword.control.tung"
         }
       ]
@@ -130,15 +130,15 @@
     "number": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])-?[0-9]+\\.[0-9]+(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])-?[0-9]+\\.[0-9]+(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "constant.numeric.float.tung"
         },
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])[-+][0-9]+(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])[-+][0-9]+(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "constant.numeric.integer.tung"
         },
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])[0-9]+(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])[0-9]+(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "constant.numeric.natural.tung"
         }
       ]
@@ -146,7 +146,7 @@
     "qualified-name": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])([^\\s#()\\[\\]{}:,;≔$`'@^./~]+)(~)([^\\s#()\\[\\]{}:,;≔$`'@^./~]+)(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])([^\\s#()\\[\\]{}:,;$`'@^./~]+)(~)([^\\s#()\\[\\]{}:,;$`'@^./~]+)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "captures": {
             "1": {
               "name": "entity.name.namespace.tung"
@@ -161,16 +161,12 @@
     "operator": {
       "patterns": [
         {
-          "match": "@|(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])\\*(?![^\\s#()\\[\\]{}:,;≔$`'@^.])",
+          "match": "@|(?<![^\\s#()\\[\\]{}:,;$`'@^.])\\*(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "keyword.other.tung"
         },
         {
           "match": "!|\\$",
           "name": "keyword.operator.tung"
-        },
-        {
-          "match": "≔",
-          "name": "keyword.operator.assignment.tung"
         },
         {
           "match": "\\^",
@@ -181,7 +177,7 @@
     "punctuation": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;≔$`'@^.])[<>]\\{",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])[<>]\\{",
           "name": "punctuation.section.braces.begin.tung"
         },
         {

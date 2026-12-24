@@ -20,9 +20,9 @@ bring type/unicode.tung
 # the host's `string` is opaque: string equality, order, and joining are
 # modelled by scalar lists, so their laws follow from the round trips
 # `list_string` and `string_list`.
-let string_to_list: [string; unicode list] ≔ 'string_to_list' foreign
+let string_to_list: [string; unicode list] ^ 'string_to_list' foreign
 
-let list_to_string: [unicode list; string] ≔ 'list_to_string' foreign
+let list_to_string: [unicode list; string] ^ 'list_to_string' foreign
 
 ## a string as its list of unicode scalars.
 bizen: string hath_to (unicode list) { convert ^ string_to_list }
@@ -39,17 +39,17 @@ show axiom string_list: [l: unicode list;
   ((l to @string) to @(unicode list)) = l]
 
 show let equal_string: [string; string; 𝟚]
-  ≔ 'equal_string' foreign {
+  ^ 'equal_string' foreign {
     a, b ^ (a to @(unicode list)) ≍ (b to @(unicode list))
   }
 
 show let at_most_string: [string; string; 𝟚]
-  ≔ 'at_most_string' foreign {
+  ^ 'at_most_string' foreign {
     a, b ^ (a to @(unicode list)) ≤ (b to @(unicode list))
   }
 
 show let join_string: [string; string; string]
-  ≔ 'join_string' foreign {
+  ^ 'join_string' foreign {
     a, b ^ ((a to @(unicode list)) · (b to @(unicode list))) to @string
   }
 
@@ -61,7 +61,7 @@ bizen: string hath_≤ { ≤ ^ at_most_string }
 let lemma_=
   : [a, b: string; equal: (a to @(unicode list)) = (b to @(unicode list));
     a = b]
-  ≔ >{transit,
+  ^ >{transit,
     (a list_string) symmetry,
     (to @string) leibnitz equal,
     b list_string

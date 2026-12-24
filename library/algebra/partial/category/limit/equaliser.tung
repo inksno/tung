@@ -13,19 +13,19 @@ bring is.tung
 show let diagram
   : [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁;
     ({_: 𝟙, _: 𝟙 ^ 𝟚} shape) ⇒ object]
-  ≔ {_ ^ a₀} shape~diagram {_ ^ a₁} {@_, @_, e ^ e if f g}
+  ^ {_ ^ a₀} shape~diagram {_ ^ a₁} {@_, @_, e ^ e if f g}
 
 ## an equaliser of the parallel morphisms `f` and `g`: a limit of their
 ## diagram, whose projection to `a₀` they agree after, through which every
 ## morphism they agree after factoreth by exactly one morphism.
 show let equaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁; *]
-  ≔ (f diagram g) limit
+  ^ (f diagram g) limit
 
 ## the cone of a morphism `h` that `f` and `g` agree after: a fork.
 show let fork
   : [@: object category; @a₀, @a₁, @b: object; @f, @g: a₀ ➝ a₁; h: b ➝ a₀;
     agree: (h ▽ f) = (h ▽ g); (f diagram g) cone]
-  ≔ {_ ^ h} make_cone {_ ^ h ▽ f} {@_, @_, e ^ match e {
+  ^ {_ ^ h} make_cone {_ ^ h ▽ f} {@_, @_, e ^ match e {
     yea ^ reflect,
     nay ^ agree symmetry
   }}
@@ -40,11 +40,11 @@ show let make
       ((h factor agree) ▽ project) = h];
     factor_unique: [@b: object; k₀, k₁: b ➝ apex;
       agree: (k₀ ▽ project) = (k₁ ▽ project); k₀ = k₁]; f equaliser g]
-  ≔ (
+  ^ (
     let agreement
       : [d: (f diagram g) cone;
         ((d.project @(only source)) ▽ f) = ((d.project @(only source)) ▽ g)]
-      ≔ (yea (d.natural @(only source) @(only target))) transit
+      ^ (yea (d.natural @(only source) @(only target))) transit
         ((nay (d.natural @(only source) @(only target))) symmetry)
     yield (project fork equalise) shape~make {_ ^ only} {_ ^ yea} {
       d ^ (d.project @(only source)) factor (d agreement)

@@ -7,7 +7,7 @@ bring finite/zero.tung
 bring is.tung
 
 ## the empty diagram in the category on `object`.
-show let diagram: [@: object category; 𝟘 ⇒ object] ≔ comatch {
+show let diagram: [@: object category; 𝟘 ⇒ object] ^ comatch {
   a object        ^ match a {},
   map @a          ^ match a {},
   identity_map @a ^ match a {},
@@ -16,14 +16,14 @@ show let diagram: [@: object category; 𝟘 ⇒ object] ≔ comatch {
 
 ## a terminal object of the category on `object`: a limit of the empty
 ## diagram, whose cone's `apex` every object hath exactly one morphism to.
-show let terminal: [object: *; @: object category; *] ≔ (diagram @object) limit
+show let terminal: [object: *; @: object category; *] ^ (diagram @object) limit
 
 ## a terminal object built from its morphisms: `factor` from each object to
 ## `a`, and the only one.
 show let make
   : [@: object category; a: object; factor: [@b: object; b ➝ a];
     factor_unique: [@b: object; f: b ➝ a; f = (factor @b)]; object terminal]
-  ≔ comatch {
+  ^ comatch {
     cone ^ comatch {
       apex       ^ a,
       project @c ^ match c {},

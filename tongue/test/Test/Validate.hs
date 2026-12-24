@@ -22,15 +22,15 @@ accepted =
 
 rejected :: [(String, String, String)]
 rejected =
-  [ ("a top-level declaration hath a name", "a top-level let requireth a name", "let _ ≔ +1"),
+  [ ("a top-level declaration hath a name", "a top-level let requireth a name", "let _ ^ +1"),
     ("colliding default use aliases", "bring namespace 'list' nameth both 'collection/list.tung' and 'syntax/list.tung'", "bring collection/list.tung bring syntax/list.tung"),
     ("duplicate class declarations", "top-level name repeateth 'hath_≍'", "show class hath_≍:[a:*; *] {} class hath_≍:[a:*; *] {}"),
-    ("type alias and data declarations share a namespace", "top-level name repeateth 'hath_≍'", "type hath_≍: * {} let hath_≍:* ≔ ℤ"),
+    ("type alias and data declarations share a namespace", "top-level name repeateth 'hath_≍'", "type hath_≍: * {} let hath_≍:* ^ ℤ"),
     ("a class and its member share a namespace", "top-level name repeateth 'hath_≍'", "class hath_≍:[a:*; *] { hath_≍:[a; a] }"),
     ("a type and its constructor share a namespace", "top-level name repeateth 'hath_≍'", "type hath_≍: * { hath_≍: hath_≍ }"),
-    ("a class and a let share a namespace", "top-level name repeateth 'hath_≍'", "class hath_≍:[a:*; *] {} let hath_≍ ≔ +1"),
+    ("a class and a let share a namespace", "top-level name repeateth 'hath_≍'", "class hath_≍:[a:*; *] {} let hath_≍ ^ +1"),
     ("extension-sharing paths retain colliding default aliases", "bring namespace 'a' nameth both 'a.tung' and 'a.extra.tung'", "bring a.tung bring a.extra.tung"),
-    ("duplicate type alias parameter", "'a' is bound twice in one row", "let bad:[a:*; a:*; *] ≔ a"),
+    ("duplicate type alias parameter", "'a' is bound twice in one row", "let bad:[a:*; a:*; *] ^ a"),
     ("duplicate constructor", "top-level name repeateth 'hath_≍'", "type bad: * { hath_≍: bad, hath_≍: bad }"),
     ("duplicate class member", "top-level name repeateth 'op'", "class bad:[a:*; *] { op:[a; a], op:[a; a] }"),
     ("a law and a member share one namespace", "top-level name repeateth 'hath_≍'", "bring is.tung class bad:[a:*; *] { hath_≍:[a; a], hath_≍:[x: a; (x hath_≍) = x] }"),

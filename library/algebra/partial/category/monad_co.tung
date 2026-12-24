@@ -7,7 +7,7 @@ bring algebra/partial/category/natural.tung
 bring algebra/partial/semigroupoid.tung
 bring is.tung
 
-show let comonad: [@: object category; F: object ⇒ object; *] ≔ (F dual_⇒) monad
+show let comonad: [@: object category; F: object ⇒ object; *] ^ (F dual_⇒) monad
 
 ## a comonad from its natural transformations: `pure` taketh `F` of each
 ## object back, `flat` taketh `F` once to `F` twice, `pure` undoeth `flat`
@@ -27,7 +27,7 @@ show let make
       ((a flat.component) semigroupoid~▽ ((a F.object) flat.component)) =
         ((a flat.component) semigroupoid~▽ ((a flat.component) F.map))];
     F comonad]
-  ≔ comatch ((F dual_⇒) monad) {
+  ^ comatch ((F dual_⇒) monad) {
     pure ^ comatch {
       a component       ^ (a unmake) pure.component,
       f natural @a₀ @a₁ ^ (f pure.natural) symmetry
@@ -45,11 +45,11 @@ show let make
 show let ⊣_comonad
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
     (G functor~▷ F) comonad]
-  ≔ adjoint.counit (make @_ @(G functor~▷ F))
+  ^ adjoint.counit (make @_ @(G functor~▷ F))
     (comatch {
       b component       ^ ((b G.object) adjoint.unit.component) F.map,
       f natural @b₀ @b₁ ^ (
-        let g ≔ f G.map
+        let g ^ f G.map
         yield >{transit,
           (g F.▽_map ((b₁ G.object) adjoint.unit.component)) symmetry,
           F.map leibnitz (g adjoint.unit.natural),
@@ -65,7 +65,7 @@ show let ⊣_comonad
       }
     } {
       @b ^ (
-        let u ≔ (b G.object) adjoint.unit.component
+        let u ^ (b G.object) adjoint.unit.component
         yield >{transit,
           (u F.▽_map
             ((((b G.object) F.object) G.object) adjoint.unit.component))

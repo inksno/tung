@@ -14,7 +14,7 @@ show record ⇒: [A, B: *; @: A category; @: B category; *] {
 ## functor composition.
 show let ▷
   : [@: A category; @: B category; @: C category; f: A ⇒ B; g: B ⇒ C; A ⇒ C]
-  ≔ comatch {
+  ^ comatch {
     a object        ^ (a f.object) g.object,
     h map           ^ (h f.map) g.map,
     identity_map @a ^
@@ -25,7 +25,7 @@ show let ▷
   }
 
 ## the identity functor.
-show let identity: [@: A category; A ⇒ A] ≔ comatch {
+show let identity: [@: A category; A ⇒ A] ^ comatch {
   a object        ^ a,
   h map           ^ h,
   identity_map @a ^ reflect,

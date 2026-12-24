@@ -30,13 +30,13 @@ show axiom effect_bind_bind: [@A, @B, @C: *; m: A effect; f: [A; B effect];
 show let bind_equal
   : [@A, @B: *; m: A effect; @f, @g: [A; B effect];
     pointwise: [a: A; (a f) = (a g)]; (m effect_bind f) = (m effect_bind g)]
-  ≔ (m effect_bind) leibnitz (pointwise extend)
+  ^ (m effect_bind) leibnitz (pointwise extend)
 
 ## mapping and then flattening is binding.
 let map_flat
   : [@A, @B: *; m: A effect; f: [A; B effect];
     <{effect_bind, m, f ▷ effect_pure, identity} = (m effect_bind f)]
-  ≔ (m effect_bind_bind (f ▷ effect_pure) identity) transit
+  ^ (m effect_bind_bind (f ▷ effect_pure) identity) transit
     (m bind_equal {a ^ (a f) effect_pure_bind {d ^ d}})
 
 ## effects compose as a monad: `map` tweaketh an outcome, and `bind` or `then`
@@ -88,4 +88,4 @@ bizen: effect monad {
 }
 
 ## write string followed by a newline.
-show let write_line: [t: string; 𝟙 effect] ≔ (t write) then ('\n' write)
+show let write_line: [t: string; 𝟙 effect] ^ (t write) then ('\n' write)

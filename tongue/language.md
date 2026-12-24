@@ -39,8 +39,8 @@ namespace is the last path segment before its first dot.
 bring collection/list.tung
 bring collection/table.tung hashmap
 
-let l ≔ list~empty
-let entries ≔ hashmap~empty
+let l ^ list~empty
+let entries ^ hashmap~empty
 ```
 
 - an imported name may stay bare while unambiguous; otherwise qualify it.
@@ -108,8 +108,7 @@ most non-space, non-reserved characters may occur in names. punctuation:
 | -------- | ----------------------------------- |
 | `~`      | imported namespace, as `list~empty` |
 | `.`      | field projection, as `wight.name`   |
-| `^`      | patterns followed by their result   |
-| `≔`      | definition                          |
+| `^`      | names or patterns, then their body  |
 | `*`      | universe, only when standalone      |
 | `_`      | discarded input or pattern          |
 
@@ -168,14 +167,14 @@ fully; [effects](#effects) compute host inputs and results fully.
 types and values share one expression syntax. `*` is a universe with an
 inferred level; universes are predicative and not cumulative, and there is no
 separate universe of propositions. when no levels can be inferred, as for
-`let U ≔ * yield U {A: U ^ A}`, the error nameth by line and column each
+`let U ^ * yield U {A: U ^ A}`, the error nameth by line and column each
 written `*` and global whose universe would contain itself. hover and
 `--name` show a type as source writeth it, so a shown signature written back
 keepeth its polymorphism: a written level showeth by its name, and an
 inferred level that may stay free by a fresh name, `u`, `v`, and `w` in
 order of first occurrence, or `u₀`, `u₁`, … when there are more. a fresh
 name nameth no value, so `[@A: *; A; A]` showeth `[@A: * @u; A; A]` and
-`let u: * ≔ *` showeth `u: * @(v + 1)`. a name spelt `*` and digits, as
+`let u: * ^ *` showeth `u: * @(v + 1)`. a name spelt `*` and digits, as
 `*1`, is a parse error. a declared
 type liveth in the least universe its constructors' fields allow, so `𝟚`
 and `ℕ` are in `* @0` alone, and `A list` is in the universe of `A`. the
@@ -194,8 +193,8 @@ give `*` a second argument.
 
 ```tung
 show type raise: [A: * @u; * @(u ⊔ v)] { make: [A; A raise] }
-let bigger: * @1 ≔ 𝟚 raise
-let types ≔ (* @u) list
+let bigger: * @1 ^ 𝟚 raise
+let types ^ (* @u) list
 ```
 
 a level name is fresh: it nameth no value in scope. it is bound by its
@@ -217,14 +216,14 @@ boundeth above as `* @0`. a universe with no least level showeth as `*`.
 ### let declarations
 
 ```tung
-let count ≔ 42
-let answer: ℤ ≔ +42
-let identity: [@A: *; a: A; A] ≔ a
-let call: [@A, @B: *; f: [A; B]; a: A; B] ≔ a f
-let add_after: [a:; b: ℤ; ℤ] ≔ a + b
+let count ^ 42
+let answer: ℤ ^ +42
+let identity: [@A: *; a: A; A] ^ a
+let call: [@A, @B: *; f: [A; B]; a: A; B] ^ a f
+let add_after: [a:; b: ℤ; ℤ] ^ a + b
 ```
 
-`let name ≔ body` inferreth a type; `let name: annotation ≔ body` checketh
+`let name ^ body` inferreth a type; `let name: annotation ^ body` checketh
 against one. the header is one name; inputs belong in the annotation:
 
 - a bare type annotateth a value. a bracket listeth inputs, then a final bare
@@ -243,7 +242,7 @@ against one. the header is one name; inputs belong in the annotation:
 - named and implicit slots precede bare slots. a bracket always endeth in its
   result: `[a: A]` is rejected. a let's annotation may instead end in `;`, which
   leaveth the result to inference from the body, as in
-  `let next_two: [a: ℕ;] ≔ a + 2`. no inner bracket may do so, nor may a class
+  `let next_two: [a: ℕ;] ^ a + 2`. no inner bracket may do so, nor may a class
   member's type.
 - the tidier writeth `a: A`: no space before `:`, one after, and likewise
   for `,` and `;`. it joineth adjacent slots that write one type and name
@@ -262,16 +261,16 @@ an ordinary transparent type function; it may take value inputs or
 requirements and be partially applied:
 
 ```tung
-let identity ≔ {@A: *, a: A ^ a}
-let powerset: [A: *; *] ≔ [A; 𝟚]
-let integer_type: * ≔ ℤ
+let identity ^ {@A: *, a: A ^ a}
+let powerset: [A: *; *] ^ [A; 𝟚]
+let integer_type: * ^ ℤ
 ```
 
 `(term: type)` ascribeth any expression. `A ∧ B` is the product type and
 `a ⸴ b` a product value. `→`, from `combinator.tung` and re-exported by
-`often.tung`, is `show let →: [A, B: *; *] ≔ [A; B]`. it hath no special
+`often.tung`, is `show let →: [A, B: *; *] ^ [A; B]`. it hath no special
 associativity, so write `A → (B → C)`, and may be passed unapplied, as in
-`let ➝ ≔ →`, the morphisms of the category on types.
+`let ➝ ^ →`, the morphisms of the category on types.
 
 ### implicit arguments and polymorphism
 
@@ -293,7 +292,7 @@ that no visible name and no slot of its bracket bindeth, just before itself,
 with the type the class giveth it, and a written one:
 
 ```tung
-let twice: [@: object category; @a: object; f: a ➝ a; a ➝ a] ≔ f ▽ f
+let twice: [@: object category; @a: object; f: a ➝ a; a ➝ a] ^ f ▽ f
 ```
 
 is `[@object: *; @: object category; @a: object; f: a ➝ a; a ➝ a]`, and
@@ -316,7 +315,7 @@ type applieth a class. a supplied input must have its declared type, even when
 unused.
 
 ```tung
-let f: [@A, @B: *; a: A; _: B; A] ≔ a
+let f: [@A, @B: *; a: A; _: B; A] ^ a
 'x' f empty
 'x' f @string empty
 'x' f @string @(string list) empty
@@ -332,8 +331,8 @@ quantifiers may occur at any rank; higher rank needeth annotations:
 
 ```tung
 type pair: * { pair_of: [ℤ; string; pair] }
-let both: [f: [@A: *; A; A]; pair] ≔ (+1 f) pair_of ('x' f)
-let make: [_: ℤ; [@A: *; A; A]] ≔ {a ^ a}
+let both: [f: [@A: *; A; A]; pair] ^ (+1 f) pair_of ('x' f)
+let make: [_: ℤ; [@A: *; A; A]] ^ {a ^ a}
 ```
 
 `both` requireth one function for every `A`, instantiated at each call;
@@ -345,8 +344,8 @@ and may shadow outer variables.
 a local block holdeth declarations and endeth with `yield`:
 
 ```tung
-let seven ≔ (
-  let six ≔ +2 · +3
+let seven ^ (
+  let six ^ +2 · +3
   yield six + +1
 )
 ```
@@ -364,12 +363,12 @@ name cannot be passed on, and mutually recursive lets are rejected.
 [pattern matching and recursion](dependent.md#pattern-matching-and-recursion)
 stateth the indexed, mutual, nested-container, and function-field rules.
 
-`fast name: annotation ≔ body` declareth a fixed point. its header is a let
+`fast name: annotation ^ body` declareth a fixed point. its header is a let
 header, and `show fast` exporteth it. its body may name it anywhere, called,
 partly applied, or passed on, with no structural check:
 
 ```tung
-fast gather: [seen: string list; (string list) effect] ≔ read bind {
+fast gather: [seen: string list; (string list) effect] ^ read bind {
   none      ^ seen pure,
   line some ^ (line ‥ seen) gather
 }
@@ -420,7 +419,7 @@ type tag: [A: *; *] {
   integer: [ℤ; ℤ tag],
   textual: [string; string tag]
 }
-let unpack: [@A: *; A tag; A] ≔ {
+let unpack: [@A: *; A tag; A] ^ {
   n integer ^ n,
   s textual ^ s
 }
@@ -440,15 +439,15 @@ one list family holdeth values, types, or type constructors;
 function. each row hath one pattern per input:
 
 ```tung
-let not: [𝟚; 𝟚] ≔ {yea ^ nay, nay ^ yea}
-let chosen ≔ match yea, nay {
+let not: [𝟚; 𝟚] ^ {yea ^ nay, nay ^ yea}
+let chosen ^ match yea, nay {
   yea, b; b, yea ^ b,
   nay, _ ^ nay
 }
-let classify: [string; ℤ] ≔ {'yes' ^ +1, _ ^ +0}
+let classify: [string; ℤ] ^ {'yes' ^ +1, _ ^ +0}
 ```
 
-- `^` separateth patterns from the result; `;` joineth complete alternative
+- a row's `^` separateth patterns from the result; `;` joineth complete alternative
   rows that share one result.
 - a variable bindeth once per row; `_` discardeth.
 - constructors follow second-is-function order, as `a ‥ leftover`.
@@ -486,7 +485,7 @@ and other names are rejected. a single-family eliminator taketh implicit
 parameters, a motive, one method per constructor, indices, and the value:
 
 ```tung
-let doubled: [l: ℕ list; ℕ list] ≔
+let doubled: [l: ℕ list; ℕ list] ^
   {_: ℕ list ^ ℕ list} unbuild list empty {a, _, leftover ^ a ‥ (a ‥ leftover)} l
 ```
 
@@ -506,8 +505,8 @@ record wight: * {
   name: string,
   eld : ℤ
 }
-let someone: wight ≔ comatch { name ^ 'naoki', eld ^ +35 }
-let older ≔ comatch wight { name ^ someone.name, eld ^ (someone.eld + +1) }
+let someone: wight ^ comatch { name ^ 'naoki', eld ^ +35 }
+let older ^ comatch wight { name ^ someone.name, eld ^ (someone.eld + +1) }
 ```
 
 a declaration:
@@ -639,13 +638,13 @@ requirements, and depth limits.
 type `=` with sole constructor `reflect`, which proveth an equation that
 holdeth by computation. matching it rewriteth one endpoint to the other;
 matching equal constructors equateth their fields, and different constructors
-make the branch impossible. `≍` is boolean equality; `≔` defineth a name.
+make the branch impossible. `≍` is boolean equality; `^` defineth a name.
 
 ```tung
 bring is.tung
-let one: ℕ ≔ 1
-let checked: one = 1 ≔ reflect
-let symmetry: [@A: *; @a, @b: A; p: a = b; b = a] ≔
+let one: ℕ ^ 1
+let checked: one = 1 ^ reflect
+let symmetry: [@A: *; @a, @b: A; p: a = b; b = a] ^
   match p {reflect ^ reflect}
 ```
 
@@ -661,8 +660,8 @@ of its own type, equaleth that constructor applied to its fields, so a match on
 an unknown pair computeth and every `𝟙` is `only`:
 
 ```tung
-let swap: [@A, @B: *; A ∧ B; B ∧ A] ≔ {a ⸴ b ^ b ⸴ a}
-let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ≔ reflect
+let swap: [@A, @B: *; A ∧ B; B ∧ A] ^ {a ⸴ b ^ b ⸴ a}
+let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect
 ```
 
 - `sorry` inhabiteth any expected type as an unfinished assumption. inspecting
@@ -690,9 +689,9 @@ ends of a path type are definitional:
 let extensionality
   : [@A, @B: *; @f, @g: [A; B]; h: [a: A; {_ ^ B} path (a f) (a g)];
     {_ ^ [A; B]} path f g]
-  ≔ {i ^ {a ^ i (a h)}}
+  ^ {i ^ {a ^ i (a h)}}
 let diagonal: [@A: *; f: [𝕀; 𝕀; A]; {_ ^ A} path (0 (0 f)) (1 (1 f))]
-  ≔ {i ^ i (i f)}
+  ^ {i ^ i (i f)}
 ```
 
 `homotopy/path.tung` nameth a path along a type that standeth still: for `a`
@@ -736,14 +735,14 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 
   ```tung
   let symmetry: [@A: *; @a, @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a]
-    ≔ {i ^ {j ^ {
+    ^ {i ^ {j ^ {
       i = 0 ^ j p,
       i = 1 ^ a
     }} compose 0 1 a}
   let transit
     : [@A: *; @a, @b, @c: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c;
       {_ ^ A} path a c]
-    ≔ {i ^ {j ^ {
+    ^ {i ^ {j ^ {
       i = 0 ^ a,
       i = 1 ^ j q
     }} compose 0 1 (i p)}
@@ -790,7 +789,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   univalence, `homotopy/equivalent.tung`'s `≃_to_path`, is a glue type:
 
   ```tung
-  show let ≃_to_path: [@A, @B: *; e: A ≃ B; A ≡ B] ≔ {i ^ {
+  show let ≃_to_path: [@A, @B: *; e: A ≃ B; A ≡ B] ^ {i ^ {
     i = 0 ^ e,
     i = 1 ^ ≃_reflect
   } glue B}
@@ -830,7 +829,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
     base: circle,
     loop: {_ ^ circle} path base base
   }
-  let around: [circle; ℕ] ≔ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+  let around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
   ```
 
   `unbuild` taketh a path constructor's method as a path over the motive
@@ -854,8 +853,8 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   points before it, one for each dimension:
 
   ```tung
-  let around: [circle; ℕ] ≔ {base ^ 0, i loop ^ 0}
-  let map: [@A, @B: *; f: [A; B]; A truncate; B truncate] ≔ {
+  let around: [circle; ℕ] ^ {base ^ 0, i loop ^ 0}
+  let map: [@A, @B: *; f: [A; B]; A truncate; B truncate] ^ {
     a inside       ^ (a f) inside,
     i (a squash b) ^ i ((f map a) squash (f map b))
   }
@@ -906,7 +905,7 @@ constructor fields; contained functions and effects stay unperformed.
   performed.
 
 ```tung
-let main: 𝟙 effect ≔ read bind {
+let main: 𝟙 effect ^ read bind {
   line some ^ line write_line,
   none ^ 'no input' write_line
 }
@@ -933,8 +932,8 @@ tasks are opaque: `fork`, `wait`, `wait_for`, and `cancel` control them.
 an annotated top-level let may bind a foreign operation:
 
 ```tung
-let write: [string; 𝟙 effect] ≔ 'write' foreign
-let add_natural: [ℕ; ℕ; ℕ] ≔ 'add_natural' foreign {
+let write: [string; 𝟙 effect] ^ 'write' foreign
+let add_natural: [ℕ; ℕ; ℕ] ^ 'add_natural' foreign {
   m, 0      ^ m,
   m, k next ^ (m add_natural k) next
 }

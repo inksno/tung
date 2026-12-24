@@ -11,18 +11,18 @@ bring is.tung
 show let sorted_tail
   : [@: A order_total; a: A; a…: A list; held: ((a ‥ a…) sorted) = yea;
     (a… sorted) = yea]
-  ≔ (a above a…) yea_if_latter (a… sorted) held
+  ^ (a above a…) yea_if_latter (a… sorted) held
 
 ## every member of a list above `a` is tightly above `a`.
 let above_contain
   : [@: A order_total; a: A; l: A list; c: A; all_above: (a above l) = yea;
     member: (l contain c) = yea; (a tight c) = yea]
-  ≔ match l {
+  ^ match l {
     empty        ^ match member {},
     b ‥ leftover ^ (c ≤ b) inspect @𝟚 @{_ ^ (a tight c) = yea} {
       yea, below ^ (
         let at_head: (b ≤ c) = yea
-          ≔ (_ if (b ≤ c) (leftover contain c)) yea_transport below member
+          ^ (_ if (b ≤ c) (leftover contain c)) yea_transport below member
         yield (a tight) yea_transport (b ≤_= c at_head below)
           ((a tight b) yea_if_former (a above leftover) all_above)
       ),
@@ -37,13 +37,13 @@ let above_contain
 show let sorted_tight_member
   : [@: A order_total; a: A; a…: A list; b: A; held: ((a ‥ a…) sorted) = yea;
     member: (a… contain b) = yea; (a tight b) = yea]
-  ≔ a above_contain a… b ((a above a…) yea_if_former (a… sorted) held) member
+  ^ a above_contain a… b ((a above a…) yea_if_former (a… sorted) held) member
 
 ## a member is never below the first member of ordered search.
 show let contain_first_below
   : [@: A order_total; a: A; a…: A list; b: A;
     member: ((a ‥ a…) contain b) = yea; (a ≤ b) = yea]
-  ≔ (b ≤ a) inspect @𝟚 @{_ ^ (a ≤ b) = yea} {
+  ^ (b ≤ a) inspect @𝟚 @{_ ^ (a ≤ b) = yea} {
     yea, below ^ (_ if (a ≤ b) (a… contain b)) yea_transport below member,
     nay, below ^ b ≤_flip a below
   }
@@ -51,13 +51,13 @@ show let contain_first_below
 ## the first member belongeth to its list.
 show let contain_first
   : [@: A order_total; a: A; a…: A list; ((a ‥ a…) contain a) = yea]
-  ≔ ((_ if (a ≤ a) (a… contain a)) leibnitz (a ≤_reflect)) transit (a ≤_reflect)
+  ^ ((_ if (a ≤ a) (a… contain a)) leibnitz (a ≤_reflect)) transit (a ≤_reflect)
 
 ## no tail member lieth at or below the first member.
 let tail_absent_below
   : [@: A order_total; a: A; a…: A list; b: A; held: ((a ‥ a…) sorted) = yea;
     below: (b ≤ a) = yea; (a… contain b) = nay]
-  ≔ a above_absent a… b ((a above a…) yea_if_former (a… sorted) held) below
+  ^ a above_absent a… b ((a above a…) yea_if_former (a… sorted) held) below
 
 ## ridding the same first member preserveth membership equality.
 let tails_equal_first
@@ -65,7 +65,7 @@ let tails_equal_first
     latter: ((a ‥ b…) sorted) = yea;
     equal_members: [b: A; ((a ‥ a…) contain b) = ((a ‥ b…) contain b)]; b: A;
     (a… contain b) = (b… contain b)]
-  ≔ (b ≤ a) inspect @𝟚 @{_ ^ (a… contain b) = (b… contain b)} {
+  ^ (b ≤ a) inspect @𝟚 @{_ ^ (a… contain b) = (b… contain b)} {
     yea, below ^
       (a tail_absent_below a… b former below) transit
         ((a tail_absent_below b… b latter below) symmetry),
@@ -82,29 +82,29 @@ show let extend
     former: (former_list sorted) = yea; latter: (latter_list sorted) = yea;
     equal_members: [a: A; (former_list contain a) = (latter_list contain a)];
     former_list = latter_list]
-  ≔ match former_list, latter_list {
+  ^ match former_list, latter_list {
     empty, empty        ^ reflect,
     empty, b ‥ leftover ^ match (b equal_members) transit (b contain_first
       leftover) {},
     a ‥ leftover, empty ^ match ((a equal_members) symmetry) transit (a
       contain_first leftover) {},
     a ‥ a…, b ‥ b… ^ (
-      let a_member ≔ ((a equal_members) symmetry) transit (a contain_first a…)
-      let b_member ≔ (b equal_members) transit (b contain_first b…)
+      let a_member ^ ((a equal_members) symmetry) transit (a contain_first a…)
+      let b_member ^ (b equal_members) transit (b contain_first b…)
       let heads
-        ≔ a ≤_= b (a contain_first_below a… b b_member)
+        ^ a ≤_= b (a contain_first_below a… b b_member)
           (b contain_first_below b… a a_member)
       # the properties align only the latter head.
       let latter_aligned: ((a ‥ b…) sorted) = yea
-        ≔ (heads symmetry) rewrite @A @b @a @{
+        ^ (heads symmetry) rewrite @A @b @a @{
           head: A ^ ((head ‥ b…) sorted) = yea
         } latter
       let members_aligned: [c: A; ((a ‥ a…) contain c) = ((a ‥ b…) contain c)]
-        ≔ (heads symmetry) rewrite @A @b @a @{
+        ^ (heads symmetry) rewrite @A @b @a @{
           head: A ^ ((a ‥ a…) contain c) = ((head ‥ b…) contain c)
         } (c equal_members)
       let tails
-        ≔ a… extend b… (a sorted_tail a… former)
+        ^ a… extend b… (a sorted_tail a… former)
           (a sorted_tail b… latter_aligned)
           (a tails_equal_first a… b… former latter_aligned members_aligned)
       yield ((a ‥) leibnitz tails) transit ((_ ‥ b…) leibnitz heads)

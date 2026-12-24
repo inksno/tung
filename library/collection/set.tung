@@ -36,27 +36,27 @@ type _set: [A: *; valid: [A list; 𝟚]; *] {
 }
 
 ## a finite set in the canonical order of one lawful total-order dictionary.
-show let set: [A: *; @: A order_total; *] ≔ A _set sorted
+show let set: [A: *; @: A order_total; *] ^ A _set sorted
 
-let to_list: [@: A order_total; l ordered _: A set; A list] ≔ l
+let to_list: [@: A order_total; l ordered _: A set; A list] ^ l
 
 ## the increasing list of distinct members.
 bizen: [@: A order_total; (A set) hath_to (A list)] { convert ^ to_list }
 
 let members_sorted: [@: A order_total; s: A set; ((s to_list) sorted) = yea]
-  ≔ match s { l ordered proof ^ (l sorted) holdeth_to proof }
+  ^ match s { l ordered proof ^ (l sorted) holdeth_to proof }
 
-show let empty: [@: A order_total; A set] ≔ list~empty ordered only
+show let empty: [@: A order_total; A set] ^ list~empty ordered only
 
 ## put a member while preserving canonical order and uniqueness.
 show let put: [@: A order_total; l ordered proof: A set; a: A; A set]
-  ≔ (l set_list~put a) ordered
+  ^ (l set_list~put a) ordered
     (((l set_list~put a) sorted) holdeth_from
       (l put_sorted a ((l sorted) holdeth_to proof)))
 
-show let singleton: [@: A order_total; a: A; A set] ≔ empty put a
+show let singleton: [@: A order_total; a: A; A set] ^ empty put a
 
-let from_list: [@: A order_total; A list; A set] ≔ {
+let from_list: [@: A order_total; A list; A set] ^ {
   list~empty       ^ empty,
   first ‥ leftover ^ (leftover from_list) put first
 }
@@ -66,15 +66,15 @@ bizen: [@: A order_total; (A list) hath_to (A set)] { convert ^ from_list }
 
 show let keep
   : [@: A order_total; l ordered proof: A set; predicate: [A; 𝟚]; A set]
-  ≔ (l sift predicate) ordered
+  ^ (l sift predicate) ordered
     (((l sift predicate) sorted) holdeth_from
       (l sift_sorted predicate ((l sorted) holdeth_to proof)))
 
 show let rid: [@: A order_total; s: A set; b: A; A set]
-  ≔ s keep {a ^ (a set_list~equal b) if nay yea}
+  ^ s keep {a ^ (a set_list~equal b) if nay yea}
 
 show let ∖: [@: A order_total; a, b: A set; A set]
-  ≔ a keep {c ^ ((b to_list) contain c) if nay yea}
+  ^ a keep {c ^ ((b to_list) contain c) if nay yea}
 
 ## a finite set as the powerset member that holdeth its members.
 bizen: [@: A order_total; (A set) hath_to (A powerset)] {
@@ -89,7 +89,7 @@ bizen: [@: A order_total; (A set) hath_cardinality] {
 
 let list_identity
   : [@: A order_total; a, b: A set; equal: (a to_list) = (b to_list); a = b]
-  ≔ match a, b {
+  ^ match a, b {
     l₀ ordered former, l₁ ordered latter ^ match equal {
       reflect ^ (l₀ ordered) leibnitz ((l₀ sorted) holdeth_unique former latter)
     }
@@ -99,21 +99,21 @@ let list_identity
 show let extend
   : [@: A order_total; a, b: A set; equal_members: [c: A; (a ∋ c) = (b ∋ c)];
     a = b]
-  ≔ a list_identity b
+  ^ a list_identity b
     ((a to_list) set_list_theorem~extend (b to_list) (a members_sorted)
       (b members_sorted) equal_members)
 
 let join: [@: A order_total; l₀ ordered former, l₁ ordered _: A set; A set]
-  ≔ (l₀ set_list~join l₁) ordered
+  ^ (l₀ set_list~join l₁) ordered
     (((l₀ set_list~join l₁) sorted) holdeth_from
       (l₀ join_sorted l₁ ((l₀ sorted) holdeth_to former)))
 
-let meet: [@: A order_total; a, b: A set; A set] ≔ a keep (b ∋)
+let meet: [@: A order_total; a, b: A set; A set] ^ a keep (b ∋)
 
 let ∋_join
   : [@: A order_total; a, b: A set; c: A;
     ((a join b) ∋ c) = ((a ∋ c) ⋎ (b ∋ c))]
-  ≔ match a, b {
+  ^ match a, b {
     l₀ ordered former, l₁ ordered latter ^
       l₀ join_contain l₁ c ((l₀ sorted) holdeth_to former)
         ((l₁ sorted) holdeth_to latter)
@@ -122,13 +122,13 @@ let ∋_join
 let ∋_meet
   : [@: A order_total; a, b: A set; c: A;
     ((a meet b) ∋ c) = ((a ∋ c) ⋏ (b ∋ c))]
-  ≔ match a {
+  ^ match a {
     l ordered proof ^ l sift_contain (b ∋) c ((l sorted) holdeth_to proof)
   }
 
 let implication_chain
   : [p, q, r: 𝟚; prove: [p = yea; q = yea; r = yea]; (p ≤ (q ≤ r)) = yea]
-  ≔ match p, q {
+  ^ match p, q {
     yea, yea ^ reflect prove reflect,
     yea, nay;
     nay, _   ^ reflect
@@ -150,7 +150,7 @@ bizen: [@: A order_total; (A set) ≍_to_=] {
         ((a ≤ b) yea_if_former (b ≤ a) equal)
         ((a ≤ b) yea_if_latter (b ≤ a) equal)),
   a ≍_reflect ^ (
-    let below ≔ (a to_list) subset_reflect (a members_sorted)
+    let below ^ (a to_list) subset_reflect (a members_sorted)
     yield (a ≤ a) both_yea (a ≤ a) below below
   )
 }

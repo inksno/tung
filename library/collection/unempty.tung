@@ -20,7 +20,7 @@ bring type/option.tung
 ## a list with a statically known first member.
 show type unempty: [A: *; *] { ‥′: [A; A list; A unempty] }
 
-let to_list: [@A: *; (first ‥′ leftover): A unempty; A list] ≔ first ‥ leftover
+let to_list: [@A: *; (first ‥′ leftover): A unempty; A list] ^ first ‥ leftover
 
 ## an unempty list as an ordinary list.
 bizen: [@A: *; (A unempty) hath_to (A list)] { convert ^ to_list }
@@ -31,9 +31,9 @@ bizen: [@A: *; (A list) hath_to ((A unempty) option)] { l convert ^ match l {
   first ‥ leftover ^ (first ‥′ leftover) some
 } }
 
-show let head: [@A: *; (first ‥′ _): A unempty; A] ≔ first
+show let head: [@A: *; (first ‥′ _): A unempty; A] ^ first
 
-show let tail: [@A: *; (_ ‥′ leftover): A unempty; A list] ≔ leftover
+show let tail: [@A: *; (_ ‥′ leftover): A unempty; A list] ^ leftover
 
 bizen: [@: (A list) hath_∋ A; (A unempty) hath_∋ A] {
   thing ∋ a ^ (thing to_list) ∋ a
@@ -86,7 +86,7 @@ bizen: unempty applicative {
 
 ## flatten an unempty list of unempty lists by appending them in order.
 let flat: [@A: *; first ‥′ leftover: (A unempty) unempty; A unempty]
-  ≔ leftover gather₁ first ·
+  ^ leftover gather₁ first ·
 
 bizen: unempty monad {
   flat                              ^ flat,
@@ -108,13 +108,13 @@ bizen: unempty monad {
 ## unempty lists with one list are one unempty list.
 let lemma_to_list_=
   : [@A: *; a, b: A unempty; equal: (a to_list) = (b to_list); a = b]
-  ≔ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
+  ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
 
 ## flattening by a gathering is flattening the lists beneath.
 let gather_to_list
   : [@A: *; l: (A unempty) list; b: A unempty;
     ((l gather₁ b ·) to_list) = ((b to_list) · ((l map to_list) monad~flat))]
-  ≔ match l {
+  ^ match l {
     empty  ^ ((b to_list) lemma_·_empty) symmetry,
     c ‥ c… ^
       (c… gather_to_list (b · c)) transit
@@ -125,7 +125,7 @@ let gather_to_list
 let bind_to_list
   : [@A, @B: *; a: A unempty; f: [A; B unempty];
     ((a map f $ flat) to_list) = ((a to_list) map (f ▷ to_list) $ monad~flat)]
-  ≔ match a {
+  ^ match a {
     b ‥′ b… ^
       ((b… map f) gather_to_list (b f)) transit
         ((((b f) to_list) ·) leibnitz
@@ -133,13 +133,13 @@ let bind_to_list
   }
 
 ## list append equations for the unempty flattening proof.
-let lemma_·_empty: [@A: *; l: A list; (l · empty) = l] ≔ match l {
+let lemma_·_empty: [@A: *; l: A list; (l · empty) = l] ^ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_empty)
 }
 
 let lemma_·_·: [@A: *; l₀, l₁, l₂: A list; ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
-  ≔ match l₀ {
+  ^ match l₀ {
     empty            ^ reflect,
     first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_· l₁ l₂)
   }
@@ -149,7 +149,7 @@ let gather_singletons
   : [@A: *; l: A list; start: A unempty;
     (l map (_ ‥′ empty) $ gather₁ start ·) =
       (match start { first ‥′ leftover ^ first ‥′ (leftover · l) })]
-  ≔ match l, start {
+  ^ match l, start {
     empty, first ‥′ leftover ^
       ((first ‥′) leibnitz (leftover lemma_·_empty)) symmetry,
     followand ‥ tail, first ‥′ leftover ^

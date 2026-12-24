@@ -61,7 +61,7 @@ show let diagram
   : [@: object category; @A, @B: *; @edge: [A; B; *]; from: [A; object];
     onto: [B; object]; across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
     (edge shape) ⇒ object]
-  ≔ comatch { s object ^ match s {
+  ^ comatch { s object ^ match s {
     a source ^ a from,
     b target ^ b onto
   }, f map @s @t ^ match s, t {
@@ -99,7 +99,7 @@ show let make_cone
     agree: [@a: A; @b: B; e: a edge b;
       ((a to_source) ▽ (e across)) = (b to_target)];
     (from diagram onto across) cone]
-  ≔ comatch { apex ^ apex, project @s ^ match s {
+  ^ comatch { apex ^ apex, project @s ^ match s {
     a source ^ a to_source,
     b target ^ b to_target
   }, f natural @s @t ^ match s, t {
@@ -123,7 +123,7 @@ show let make
       agree: [a: A;
         (g ▽ (top.project @(a source))) = (h ▽ (top.project @(a source)))];
       g = h]; (from diagram onto across) limit]
-  ≔ comatch { cone ^ top, factor ^ factor, c factor_▽ @s ^ match s {
+  ^ comatch { cone ^ top, factor ^ factor, c factor_▽ @s ^ match s {
     a source ^ c factor_▽ a,
     b target ^ >{transit,
       ((c factor) ▽ _) leibnitz

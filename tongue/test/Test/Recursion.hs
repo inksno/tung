@@ -29,8 +29,8 @@ wellFoundedTests library example =
     ]
     : [ rejectContaining label "cannot unify" (compile (example ++ source))
       | (label, source) <-
-          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ≔ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ (m after) recur step }} n"),
-            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ≔ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ m recur }} n")
+          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ (m after) recur step }} n"),
+            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ m recur }} n")
           ]
       ]
   where
@@ -44,8 +44,8 @@ boundedTests library =
       (compile "")
       [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
     evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
-    rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ; n below n] ≔ n below_next"),
-    rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ; l: ℕ list; ((x ‥ l) cardinality) below ((x ‥ l) cardinality)] ≔ x ‥_cardinality_below l")
+    rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ; n below n] ^ n below_next"),
+    rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ; l: ℕ list; ((x ‥ l) cardinality) below ((x ‥ l) cardinality)] ^ x ‥_cardinality_below l")
   ]
   where
     compile extra = compileWith library "below.tung" (prelude ++ extra)
@@ -57,14 +57,14 @@ boundedTests library =
       bring collection/list.tung
       bring collection/list_theorem.tung
       bring number/natural.tung
-      let halve: [n:ℕ; ℕ] ≔
+      let halve: [n:ℕ; ℕ] ^
         {_ ^ ℕ} wellfounded_recur_by {x ^ x} below_wellfounded
           {n, recur ^ match n {
             0 ^ 0,
             1 ^ 0,
             (k next) next ^ (k recur (k below_transit (k next) ((k next) next) (k below_next) ((k next) below_next))) + 1
           }} n
-      let total: [l:ℕ list; ℕ] ≔
+      let total: [l:ℕ list; ℕ] ^
         {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality below_wellfounded
           {l, recur ^ match l {
             empty ^ 0,
@@ -90,13 +90,13 @@ functionRecursionTests library example =
     : evalOkWith "the runner computeth pointwise descendant records" (example ++ "yield sample deep_accumulate 4") Map.empty "eval ok: 6"
     : [ rejectContaining label expected (compileFunctions (example ++ source))
       | (label, expected, source) <-
-          [ ("an unrelated function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree; other:[ℕ;tree]; ℕ] ≔ match x {tip ^ 0, _ node children ^ (0 other) bad other}"),
-            ("a shadowing function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree;ℕ] ≔ match x {tip ^ 0, _ node children ^ (let children:[ℕ;tree] ≔ {_ ^ x} yield (0 children) bad)}"),
-            ("a function field must return the decreasing value before a recursive call", "cannot unify [ℕ; ℕ] with ℕ", "let bad:[tree;ℕ] ≔ {tip ^ 0, _ node children ^ children bad}"),
-            ("a generic function input cannot inherit pointwise evidence", "a recursive call must pass a direct child of the matched input", "let bad:[tree;ℕ] ≔ {tip ^ 0, _ node children ^ (let run:[call:[ℕ;tree];ℕ] ≔ (0 call) bad yield children run)}"),
-            ("a function descendant must retain its actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n fan;ℕ] ≔ match x {stop ^ 0, children more ^ match reflect children @0 {stop ^ 1, smaller more ^ 0 bad (reflect smaller @1)}}"),
-            ("a recursive name without a decreasing input cannot be passed as a value", "a recursive reference to 'bad' must only be called", "let bad:[ℕ;ℕ] ≔ {0 ^ 0, n next ^ (let run ≔ bad yield n run)}"),
-            ("a partial call cannot omit its structural input", "a recursive call must supply its structural, fixed, and index inputs", "type chain:[ℕ;*] {halt:0 chain, step:[n:ℕ;n chain;(n next) chain]} let bad:[n:ℕ;x:n chain;total:ℕ;ℕ] ≔ match x {halt ^ total, k step child ^ (let leftover ≔ k bad yield 0 leftover)}")
+          [ ("an unrelated function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree; other:[ℕ;tree]; ℕ] ^ match x {tip ^ 0, _ node children ^ (0 other) bad other}"),
+            ("a shadowing function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree;ℕ] ^ match x {tip ^ 0, _ node children ^ (let children:[ℕ;tree] ^ {_ ^ x} yield (0 children) bad)}"),
+            ("a function field must return the decreasing value before a recursive call", "cannot unify [ℕ; ℕ] with ℕ", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ children bad}"),
+            ("a generic function input cannot inherit pointwise evidence", "a recursive call must pass a direct child of the matched input", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ (let run:[call:[ℕ;tree];ℕ] ^ (0 call) bad yield children run)}"),
+            ("a function descendant must retain its actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n fan;ℕ] ^ match x {stop ^ 0, children more ^ match reflect children @0 {stop ^ 1, smaller more ^ 0 bad (reflect smaller @1)}}"),
+            ("a recursive name without a decreasing input cannot be passed as a value", "a recursive reference to 'bad' must only be called", "let bad:[ℕ;ℕ] ^ {0 ^ 0, n next ^ (let run ^ bad yield n run)}"),
+            ("a partial call cannot omit its structural input", "a recursive call must supply its structural, fixed, and index inputs", "type chain:[ℕ;*] {halt:0 chain, step:[n:ℕ;n chain;(n next) chain]} let bad:[n:ℕ;x:n chain;total:ℕ;ℕ] ^ match x {halt ^ total, k step child ^ (let leftover ^ k bad yield 0 leftover)}")
           ]
       ]
   where
@@ -117,13 +117,13 @@ indexRecursionTests library example =
     : evalOkWith "the runner computeth recursive hypotheses at constructor indices" (example ++ "yield " ++ grown ++ " accumulate 3") Map.empty "eval ok: 5"
     : [ rejectContaining label expected (compileIndex (example ++ source))
       | (label, expected, source) <-
-          [ ("a recursive call must pass the child's matching index leaf", "cannot unify 1 with 0", "let bad:[k:ℕ; x:(k next) tag; ℕ] ≔ match x { one_case ^ 0, child grow ^ 1 bad child }"),
-            ("a fixed-index root is not its own child", "a recursive call must pass a direct child of the matched input", "let bad:[x:1 tag; ℕ] ≔ match x { one_case ^ 0, child grow ^ x bad }"),
-            ("a rebuilt fixed-index root is not a child", "a recursive call must pass a direct child of the matched input", "let bad:[1 tag; ℕ] ≔ { one_case ^ 0, child grow ^ (child grow) bad }"),
-            ("an unrelated fixed-index input is not a child", "a recursive call must pass a direct child of the matched input", "let bad:[1 tag; 1 tag; ℕ] ≔ { one_case, _ ^ 0, child grow, y ^ y bad y }"),
-            ("a fixed vector's tail cannot change its recursive domain", "the indices do not match the declared index shape", vectorSource ++ "let bad:[@A:*; A vec 2; ℕ] ≔ { _ cons _ tail ^ tail bad }"),
-            ("a unempty vector's arbitrary tail need not be unempty", "the indices do not match the declared index shape", vectorSource ++ "let bad:[@A:*; @n:ℕ; A vec (n next); ℕ] ≔ { _ cons _ tail ^ tail bad }"),
-            ("reverted induction evidence cannot justify an unrelated vector", "a recursive call must pass a direct child of the matched input", vectorSource ++ "let bad:[@A:*; @n:ℕ; v:A vec (n next); other:A vec (n next); ℕ] ≔ match v { k cons _ tail ^ match k { 0 ^ 0, m next ^ other bad other } }")
+          [ ("a recursive call must pass the child's matching index leaf", "cannot unify 1 with 0", "let bad:[k:ℕ; x:(k next) tag; ℕ] ^ match x { one_case ^ 0, child grow ^ 1 bad child }"),
+            ("a fixed-index root is not its own child", "a recursive call must pass a direct child of the matched input", "let bad:[x:1 tag; ℕ] ^ match x { one_case ^ 0, child grow ^ x bad }"),
+            ("a rebuilt fixed-index root is not a child", "a recursive call must pass a direct child of the matched input", "let bad:[1 tag; ℕ] ^ { one_case ^ 0, child grow ^ (child grow) bad }"),
+            ("an unrelated fixed-index input is not a child", "a recursive call must pass a direct child of the matched input", "let bad:[1 tag; 1 tag; ℕ] ^ { one_case, _ ^ 0, child grow, y ^ y bad y }"),
+            ("a fixed vector's tail cannot change its recursive domain", "the indices do not match the declared index shape", vectorSource ++ "let bad:[@A:*; A vec 2; ℕ] ^ { _ cons _ tail ^ tail bad }"),
+            ("a unempty vector's arbitrary tail need not be unempty", "the indices do not match the declared index shape", vectorSource ++ "let bad:[@A:*; @n:ℕ; A vec (n next); ℕ] ^ { _ cons _ tail ^ tail bad }"),
+            ("reverted induction evidence cannot justify an unrelated vector", "a recursive call must pass a direct child of the matched input", vectorSource ++ "let bad:[@A:*; @n:ℕ; v:A vec (n next); other:A vec (n next); ℕ] ^ match v { k cons _ tail ^ match k { 0 ^ 0, m next ^ other bad other } }")
           ]
       ]
   where
@@ -133,15 +133,15 @@ indexRecursionTests library example =
     vectorSource = "type vec:[A:*; [ℕ; *]] { nil:A vec 0, cons:[n:ℕ; head:A; tail:A vec n; A vec (n next)] } "
     nonemptyDefinitions =
       """
-      let unempty_length:[@A:*; @n:ℕ; v:A vec (n next); ℕ] ≔ match v {
+      let unempty_length:[@A:*; @n:ℕ; v:A vec (n next); ℕ] ^ match v {
         k cons _ tail ^ match k {
           0 ^ 1,
           m next ^ (tail unempty_length) next
         }
       }
-      let unempty_copy:[@A:*; @n:ℕ; v:A vec (n next); A vec (n next)] ≔ match v {
+      let unempty_copy:[@A:*; @n:ℕ; v:A vec (n next); A vec (n next)] ^ match v {
         0 cons _ _ ^ v,
-        (m next) cons _ tail ^ (let known:A vec (m next) ≔ tail unempty_copy yield v)
+        (m next) cons _ tail ^ (let known:A vec (m next) ^ tail unempty_copy yield v)
       }
       """
 
@@ -162,11 +162,11 @@ indexMemoTests example =
     : evalOkWith "the runner computeth indexed descendant records" (example ++ "yield 3 accumulate " ++ chain3 ++ " 4") Map.empty "eval ok: 7"
     : [ rejectContaining label expected (compileMemo (example ++ source))
       | (label, expected, source) <-
-          [ ("a constructor-shaped memo call must pass the matching leaf", "a recursive call must pass a direct child of the matched input", "let bad:[k:ℕ;x:(k next) cycle;ℕ] ≔ match x {stop up ^ 0,(child down) up ^ 1 bad child}"),
-            ("an off-domain memo result cannot be used as the source result", "the indices do not match the declared index shape", "let bad:[0 cycle;ℕ] ≔ {stop ^ 0, child down ^ child bad}"),
-            ("a deep indexed recursive call must pass the child's actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n chain;ℕ] ≔ match x {empty ^ 0,_ link empty ^ 1,_ link (_ link child) ^ 0 bad child}"),
-            ("an unrelated indexed value carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;v:n chain;other:n chain;ℕ] ≔ match v {empty ^ 0,_ link _ ^ other bad other}"),
-            ("a rebuilt indexed root carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;n chain;ℕ] ≔ {empty ^ 0,k link child ^ (k link child) bad}")
+          [ ("a constructor-shaped memo call must pass the matching leaf", "a recursive call must pass a direct child of the matched input", "let bad:[k:ℕ;x:(k next) cycle;ℕ] ^ match x {stop up ^ 0,(child down) up ^ 1 bad child}"),
+            ("an off-domain memo result cannot be used as the source result", "the indices do not match the declared index shape", "let bad:[0 cycle;ℕ] ^ {stop ^ 0, child down ^ child bad}"),
+            ("a deep indexed recursive call must pass the child's actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n chain;ℕ] ^ match x {empty ^ 0,_ link empty ^ 1,_ link (_ link child) ^ 0 bad child}"),
+            ("an unrelated indexed value carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;v:n chain;other:n chain;ℕ] ^ match v {empty ^ 0,_ link _ ^ other bad other}"),
+            ("a rebuilt indexed root carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;n chain;ℕ] ^ {empty ^ 0,k link child ^ (k link child) bad}")
           ]
       ]
   where
@@ -174,11 +174,11 @@ indexMemoTests example =
     chain3 = "(2 link (1 link (0 link empty)))"
     aliases =
       """
-      let named_depth:[@n:ℕ;x:n chain;ℕ] ≔ match x {
+      let named_depth:[@n:ℕ;x:n chain;ℕ] ^ match x {
         empty ^ 0,
-        _ link tail ^ (let alias ≔ tail yield match alias {
+        _ link tail ^ (let alias ^ tail yield match alias {
           empty ^ 1,
-          _ link child ^ (let known ≔ child yield ((known named_depth) next) next)
+          _ link child ^ (let known ^ child yield ((known named_depth) next) next)
         })
       }
       """
@@ -186,7 +186,7 @@ indexMemoTests example =
       """
       type links:[A:*;*] {nil:A links, cons:[A;A links;A links]}
       type tree:[ℕ;*] {zero_leaf:0 tree,leaf:1 tree,node:[(1 tree) links;1 tree]}
-      let height:[@n:ℕ;n tree;ℕ] ≔ {
+      let height:[@n:ℕ;n tree;ℕ] ^ {
         zero_leaf ^ 0,
         leaf ^ 0,
         nil node ^ 0,
@@ -202,7 +202,7 @@ indexMemoTests example =
       type two:[@j:ℕ;m:ℕ;*] {
         to_two:[@n:ℕ;m:ℕ;n one;m two @(n next)]
       }
-      let count:[@n:ℕ;n one;ℕ] ≔ {
+      let count:[@n:ℕ;n one;ℕ] ^ {
         initial ^ 0,
         _ to_one _ (_ to_two child) ^ (child count) next
       }
@@ -213,21 +213,21 @@ positiveTests =
   [ normalisesTo label (compile source) actual expected
   | (label, source, actual, expected) <-
       [ ( "the input the first row matcheth is split first",
-          "let sub:[nat; nat; nat] ≔ {m, zero ^ m, zero, _ next ^ zero, j next, k next ^ j sub k} ",
+          "let sub:[nat; nat; nat] ^ {m, zero ^ m, zero, _ next ^ zero, j next, k next ^ j sub k} ",
           "{x: nat ^ x sub zero}",
           "{x: nat ^ x}"
         ),
         ("a lambda may shadow the recursive binding", count "(n count) keep ({z ^ z} {count:[nat;nat] ^ zero count})", two ++ " count", two),
         ("a case variable may shadow the recursive binding", count "(n count) keep (zero {count ^ count})", two ++ " count", two),
-        ("a local binding may shadow the recursive binding", count "(let value ≔ n count let count ≔ zero yield value keep count)", two ++ " count", two),
-        ("a local initialiser still seeth the outer recursive binding", count "(let count ≔ n count yield count)", two ++ " count", two),
-        ("a direct child's alias denoteth the same recursive input", count "(let smaller ≔ n yield smaller count)", two ++ " count", two),
+        ("a local binding may shadow the recursive binding", count "(let value ^ n count let count ^ zero yield value keep count)", two ++ " count", two),
+        ("a local initialiser still seeth the outer recursive binding", count "(let count ^ n count yield count)", two ++ " count", two),
+        ("a direct child's alias denoteth the same recursive input", count "(let smaller ^ n yield smaller count)", two ++ " count", two),
         ( "a rebound first child leaveth the second input structural",
           """
-          let right:[x:nat; y:nat; nat] ≔ match x,y {
+          let right:[x:nat; y:nat; nat] ^ match x,y {
             zero,_ ^ zero,
             n next,zero ^ zero,
-            n next,m next ^ (let n ≔ n next yield n right m) next
+            n next,m next ^ (let n ^ n next yield n right m) next
           }
           """,
           two ++ " right " ++ three,
@@ -236,7 +236,7 @@ positiveTests =
         ( "nested recursion retaineth an outer induction hypothesis",
           count
             """
-            (let local:[nat;nat] ≔ {
+            (let local:[nat;nat] ^ {
               zero ^ n count,
               m next ^ m local
             } yield n local)
@@ -246,10 +246,10 @@ positiveTests =
         ),
         ( "nested deep recursion retaineth an outer memoised hypothesis",
           """
-          let deep:[nat;nat] ≔ {
+          let deep:[nat;nat] ^ {
             zero ^ zero,
             zero next ^ zero next,
-            (n next) next ^ (let local:[nat;nat] ≔ {
+            (n next) next ^ (let local:[nat;nat] ^ {
               zero ^ (n next) deep,
               zero next ^ (n next) deep,
               (m next) next ^ (m next) local
@@ -261,11 +261,11 @@ positiveTests =
         ),
         ( "overlapping memo records preserve their respective recursive results",
           """
-          let deep:[nat;nat] ≔ {
+          let deep:[nat;nat] ^ {
             zero ^ zero,
             zero next ^ zero next,
             (n next) next ^ match n {
-              zero ^ (let inner:[nat;nat] ≔ {
+              zero ^ (let inner:[nat;nat] ^ {
                 zero ^ zero next,
                 zero next ^ zero next,
                 (m next) next ^ match m {
@@ -284,7 +284,7 @@ positiveTests =
           "zero next"
         ),
         ( "a recursive lambda retaineth its binder annotation",
-          "let count:[nat;nat] ≔ {x:nat ^ match x {zero ^ zero, n next ^ (n count) next}}",
+          "let count:[nat;nat] ^ {x:nat ^ match x {zero ^ zero, n next ^ (n count) next}}",
           two ++ " count",
           two
         ),
@@ -292,7 +292,7 @@ positiveTests =
           """
           type left:* { stop:left, step:[right;left] }
           type right:* { back:[left;right] }
-          let accumulate:[left;nat;nat] ≔ {
+          let accumulate:[left;nat;nat] ^ {
             stop,total ^ total,
             (child back) step,total ^ child accumulate (total next)
           }
@@ -304,7 +304,7 @@ positiveTests =
           """
           type plain:* { stop:plain, from_indexed:[zero indexed;plain] }
           type indexed:[nat;*] { to_indexed:[plain;zero indexed] }
-          let deep:[plain;nat] ≔ {
+          let deep:[plain;nat] ^ {
             stop ^ zero,
             (child to_indexed) from_indexed ^ (child deep) next
           }
@@ -313,10 +313,10 @@ positiveTests =
           "zero next"
         ),
         -- an indexed structural input whose indices are earlier inputs.
-        ("recursion may match an indexed value whose index is an implicit input", vector ++ "let length:[@A:*; @n:nat; v:A vec n; nat] ≔ match v { nil ^ zero, _ cons _ t ^ (t length) next }", pair ++ " length", two),
-        ("an indexed recursion's result may mention the index", vector ++ "let map:[@A:*; @B:*; @n:nat; v:A vec n; f:[A; B]; B vec n] ≔ match v { nil ^ nil, k cons a t ^ k cons (a f) (t map f) }", pair ++ " map {x ^ x next}", "(zero next) cons @nat (zero next) ((zero cons @nat (zero next) (nil @nat)))"),
-        ("an explicit index input is refined in each branch", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ≔ match v { nil ^ n, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two),
-        ("an index input may be matched beside its indexed value", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ≔ match n, v { zero, nil ^ zero, _, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two)
+        ("recursion may match an indexed value whose index is an implicit input", vector ++ "let length:[@A:*; @n:nat; v:A vec n; nat] ^ match v { nil ^ zero, _ cons _ t ^ (t length) next }", pair ++ " length", two),
+        ("an indexed recursion's result may mention the index", vector ++ "let map:[@A:*; @B:*; @n:nat; v:A vec n; f:[A; B]; B vec n] ^ match v { nil ^ nil, k cons a t ^ k cons (a f) (t map f) }", pair ++ " map {x ^ x next}", "(zero next) cons @nat (zero next) ((zero cons @nat (zero next) (nil @nat)))"),
+        ("an explicit index input is refined in each branch", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ^ match v { nil ^ n, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two),
+        ("an index input may be matched beside its indexed value", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ^ match n, v { zero, nil ^ zero, _, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two)
       ]
   ]
 
@@ -324,16 +324,16 @@ rejectionTests :: [Test]
 rejectionTests =
   [ rejectContaining label expected (compile source)
   | (label, expected, source) <-
-      [ ("a shadowing value is not the former child", "a recursive call must pass a direct child of the matched input", count "(let n ≔ zero yield n count)"),
-        ("an explicit index argument must be the child's index", "cannot unify zero with v3", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ≔ match v { nil ^ n, k cons _ t ^ (zero cardinality t) next }"),
-        ("a recursive lambda cannot ignore a wrong binder annotation", "cannot unify string with nat", "let count:[nat;nat] ≔ {x:string ^ match x {zero ^ zero, n next ^ (n count) next}}"),
+      [ ("a shadowing value is not the former child", "a recursive call must pass a direct child of the matched input", count "(let n ^ zero yield n count)"),
+        ("an explicit index argument must be the child's index", "cannot unify zero with v3", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ^ match v { nil ^ n, k cons _ t ^ (zero cardinality t) next }"),
+        ("a recursive lambda cannot ignore a wrong binder annotation", "cannot unify string with nat", "let count:[nat;nat] ^ {x:string ^ match x {zero ^ zero, n next ^ (n count) next}}"),
         ("a rebuilt matched input is not a descendant", "a recursive call must pass a direct child of the matched input", count "(n next) count"),
-        ("no implicit input followeth the structural input", "implicit inputs after the structural input are not supported", "let bad:[x:nat; @y:nat; nat] ≔ match x { zero ^ zero, n next ^ n bad @y }"),
+        ("no implicit input followeth the structural input", "implicit inputs after the structural input are not supported", "let bad:[x:nat; @y:nat; nat] ^ match x { zero ^ zero, n next ^ n bad @y }"),
         ( "an inner child is not an outer induction hypothesis",
           "a recursive call must pass a direct child of the matched input",
           count
             """
-            (let local:[nat;nat] ≔ {
+            (let local:[nat;nat] ^ {
               zero ^ zero,
               m next ^ (m count) keep (m local)
             } yield n local)
@@ -343,7 +343,7 @@ rejectionTests =
   ]
 
 count :: String -> String
-count body = "let count:[x:nat;nat] ≔ match x { zero ^ zero, n next ^ (" ++ body ++ ") next }"
+count body = "let count:[x:nat;nat] ^ match x { zero ^ zero, n next ^ (" ++ body ++ ") next }"
 
 vector, pair :: String
 vector = "type vec:[A:*; [nat; *]] { nil:A vec zero, cons:[n:nat; head:A; tail:A vec n; A vec (n next)] } "
@@ -360,6 +360,6 @@ compile = compileAs "dependent_recur.tung" . (prefix ++)
     prefix =
       """
       type nat:* { zero:nat, next:[nat;nat] }
-      let keep:[x:nat;y:nat;nat] ≔ x
+      let keep:[x:nat;y:nat;nat] ^ x
 
       """

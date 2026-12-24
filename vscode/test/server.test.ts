@@ -93,9 +93,9 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   const depPath = path.join(root, "dep.tung");
   const mainPath = path.join(root, "main.tung");
   const depText =
-    "show type tally: * { zero: tally }\nshow type truth: * { yea: truth, nay: truth }\nshow type parcel: [a:*; *] { wrap: [a; a parcel] }\nshow let identity:[x: ℤ; ℤ] ≔ x\nshow let answer:ℤ ≔ +42\nshow class hath_convert:[a:*; *] { convert:[a; a] }\n";
+    "show type tally: * { zero: tally }\nshow type truth: * { yea: truth, nay: truth }\nshow type parcel: [a:*; *] { wrap: [a; a parcel] }\nshow let identity:[x: ℤ; ℤ] ^ x\nshow let answer:ℤ ^ +42\nshow class hath_convert:[a:*; *] { convert:[a; a] }\n";
   const mainText =
-    "bring dep.tung\nlet value:ℤ ≔ answer\nlet count:tally ≔ zero\nlet ratio:float ≔ 1.5\nlet truth_to_string:[truth; string] ≔ { yea ^ 'yea', nay ^ 'nay' }\nlet shipment:ℤ parcel ≔ +1 wrap\nlet hath_≍:ℤ ≔ +1 identity # \"unicode 𝟙\\n\"\nlet select:[left: ℤ; middle: ℤ; right: ℤ; ℤ] ≔ middle\nlet picker: [ℤ; ℤ; ℤ; ℤ] ≔ { first, second, third ^ second }\nbizen:ℤ hath_convert { x convert ^ x }\nshow type _box: [a:*; *] {\n  box: [a; a _box]\n}\n";
+    "bring dep.tung\nlet value:ℤ ^ answer\nlet count:tally ^ zero\nlet ratio:float ^ 1.5\nlet truth_to_string:[truth; string] ^ { yea ^ 'yea', nay ^ 'nay' }\nlet shipment:ℤ parcel ^ +1 wrap\nlet hath_≍:ℤ ^ +1 identity # \"unicode 𝟙\\n\"\nlet select:[left: ℤ; middle: ℤ; right: ℤ; ℤ] ^ middle\nlet picker: [ℤ; ℤ; ℤ; ℤ] ^ { first, second, third ^ second }\nbizen:ℤ hath_convert { x convert ^ x }\nshow type _box: [a:*; *] {\n  box: [a; a _box]\n}\n";
   fs.writeFileSync(depPath, depText);
   fs.writeFileSync(mainPath, mainText);
   const depUri = pathToFileURL(depPath).href;
@@ -167,7 +167,7 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     textDocument: { uri: depUri, version: 2 },
     contentChanges: [
       {
-        text: depText.replace("answer:ℤ ≔ +42", "answer:string ≔ 'changed'"),
+        text: depText.replace("answer:ℤ ^ +42", "answer:string ^ 'changed'"),
       },
     ],
   });
@@ -293,13 +293,13 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   });
   // a crlf line break is two utf-16 units before the completed prefix.
   const crlfUri = pathToFileURL(path.join(root, "crlf.tung")).href;
-  const crlfLast = "let gamma ≔ alp";
+  const crlfLast = "let gamma ^ alp";
   connection.sendNotification("textDocument/didOpen", {
     textDocument: {
       uri: crlfUri,
       languageId: "tung",
       version: 1,
-      text: `let alpha ≔ +1\r\nlet also ≔ +2\r\n${crlfLast}`,
+      text: `let alpha ^ +1\r\nlet also ^ +2\r\n${crlfLast}`,
     },
   });
   const crlfLabels = (
@@ -447,8 +447,8 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     textDocument: { uri: depUri },
   });
   const importedSource = depText.replace(
-    "answer:ℤ ≔ +42",
-    "answer:ℤ ≔ 'wrong'",
+    "answer:ℤ ^ +42",
+    "answer:ℤ ^ 'wrong'",
   );
   const importedDiagnostics = nextDiagnostics(
     connection,
@@ -481,8 +481,8 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     ({ diagnostics }) => diagnostics.length > 0,
   );
   const badText = mainText.replace(
-    "let value:ℤ ≔ answer",
-    "let value:string ≔ answer",
+    "let value:ℤ ^ answer",
+    "let value:string ^ answer",
   );
   connection.sendNotification("textDocument/didChange", {
     textDocument: { uri: mainUri, version: 2 },
@@ -505,7 +505,7 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     contentChanges: [{ text: completeUse }],
   });
   assert.deepEqual((await useDiagnostics).diagnostics, []);
-  const holeText = "let twice:[x:ℤ; ℤ] ≔ sorry";
+  const holeText = "let twice:[x:ℤ; ℤ] ^ sorry";
   const holeDiagnostics = nextDiagnostics(
     connection,
     mainUri,
@@ -534,8 +534,8 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   assert.match(unfinishedProof.report, /unfinished proof: sorry/);
   let version = 4;
   for (const [kind, text] of [
-    ["type", `let broken:ℤ ≔ 'wrong'\n${holeText}`],
-    ["parse", `${holeText}\nlet broken:ℤ ≔`],
+    ["type", `let broken:ℤ ^ 'wrong'\n${holeText}`],
+    ["parse", `${holeText}\nlet broken:ℤ ^`],
   ]) {
     const recoveredDiagnostics = nextDiagnostics(
       connection,
@@ -650,14 +650,14 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
     fs.chmodSync(executable, 0o755);
     const uri = pathToFileURL(path.join(root, "main.tung")).href;
     const depUri = pathToFileURL(path.join(root, "dep.tung")).href;
-    fs.writeFileSync(path.join(root, "dep.tung"), "show let exported:ℤ ≔ +1");
+    fs.writeFileSync(path.join(root, "dep.tung"), "show let exported:ℤ ^ +1");
     const { connection, request, shutdown } = await startServer(context, root, {
       executablePath: executable,
       clearLibraryPath: false,
     });
     for (const [documentUri, text] of [
-      [depUri, "show let exported:ℤ ≔ +1"],
-      [uri, "bring dep.tung\nlet proved:ℤ ≔ exported"],
+      [depUri, "show let exported:ℤ ^ +1"],
+      [uri, "bring dep.tung\nlet proved:ℤ ^ exported"],
     ]) {
       connection.sendNotification("textDocument/didOpen", {
         textDocument: {
@@ -679,7 +679,7 @@ require("node:readline").createInterface({input:process.stdin}).on("line", line 
     assert.equal(fs.existsSync(marker), true);
     connection.sendNotification("textDocument/didChange", {
       textDocument: { uri: depUri, version: 2 },
-      contentChanges: [{ text: "show let exported:ℤ ≔ +2" }],
+      contentChanges: [{ text: "show let exported:ℤ ^ +2" }],
     });
     await request("textDocument/documentSymbol", {
       textDocument: { uri: depUri },
@@ -701,7 +701,7 @@ test("server resolveth a nested project's git-pinned library", async (context) =
   fs.mkdirSync(project);
   fs.writeFileSync(
     path.join(repository, "value.tung"),
-    "show let value:ℤ ≔ +42",
+    "show let value:ℤ ^ +42",
   );
   const git = (...args: string[]) =>
     childProcess.execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -725,7 +725,7 @@ test("server resolveth a nested project's git-pinned library", async (context) =
     `dependencies:\n  sample:\n    repo: ../library\n    hash: "${commit}"\n`,
   );
   const mainPath = path.join(project, "main.tung");
-  const source = "bring value.tung let answer:ℤ ≔ value";
+  const source = "bring value.tung let answer:ℤ ^ value";
   fs.writeFileSync(mainPath, source);
   const uri = pathToFileURL(mainPath).href;
   const { connection, request, shutdown } = await startServer(context, root);

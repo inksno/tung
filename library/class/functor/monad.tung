@@ -22,7 +22,7 @@ bizen: [@R: *; (R →) monad] {
 }
 
 show let bind: [@: F monad; @A, @B: *; a: A F; f: [A; B F]; B F]
-  ≔ a map f $ flat
+  ^ a map f $ flat
 
 show let then: [@: F monad; @A, @B: *; a: A F; b: B F; B F]
-  ≔ a bind (b constant)
+  ^ a bind (b constant)

@@ -49,10 +49,10 @@ runnableFileCase imports path = do
   expectEq ("byspel " ++ path) "type ok" (checkFileSource source imports)
 
 mainEntry :: Imports -> Test
-mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ≔ only pure" imports >>= expectEq "main entry" "ok 0"
+mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ^ only pure" imports >>= expectEq "main entry" "ok 0"
 
 rejectedMain :: Imports -> Test
-rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ≔ missing" imports >>= expectFailure "rejected main" "type error:" "unknown name 'missing'"
+rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ^ missing" imports >>= expectFailure "rejected main" "type error:" "unknown name 'missing'"
 
 fibonacciSampleResult :: Imports -> Test
 fibonacciSampleResult imports = do
@@ -86,7 +86,7 @@ webServerRoundTrip imports = do
         bring web/request.tung
         bring web/server.tung
 
-        let route:[incoming: request; response effect] ≔ unix_time map { _ ^
+        let route:[incoming: request; response effect] ^ unix_time map { _ ^
           match (incoming.method ≍ 'POST') ⋏ (incoming.target ≍ '/echo') {
             yea ^ match (incoming.headers table~lookup 'Host') {
               host option~some ^ match host ≍ 'localhost' {
@@ -99,7 +99,7 @@ webServerRoundTrip imports = do
           }
         }
 
-        let main:𝟙 effect ≔
+        let main:𝟙 effect ^
         """
           ++ " "
           ++ show port

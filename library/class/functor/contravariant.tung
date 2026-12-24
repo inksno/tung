@@ -23,7 +23,7 @@ bizen: [@R: *; (R ←) contravariant] {
 
 ## a contravariant functor on types is a functor from the dual of functions to
 ## functions, so the category laws reach every contravariant functor.
-show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ≔ comatch {
+show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ^ comatch {
   A object           ^ (A unmake) F,
   f map a            ^ a contramap f,
   identity_map @A    ^ {a: (A unmake) F ^ a contramap_identity} extend,

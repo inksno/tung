@@ -12,7 +12,7 @@ show record ≅: [@: object category; a, b: object; *] {
 }
 
 ## every object is isomorphic to itself by `identity`.
-show let ≅_reflect: [@: object category; @a: object; a ≅ a] ≔ comatch {
+show let ≅_reflect: [@: object category; @a: object; a ≅ a] ^ comatch {
   forth      ^ category~identity,
   back       ^ category~identity,
   forth_back ^ category~identity identity_▽,
@@ -21,7 +21,7 @@ show let ≅_reflect: [@: object category; @a: object; a ≅ a] ≔ comatch {
 
 ## an isomorphism turned around is an isomorphism.
 show let ≅_symmetry: [@: object category; @a, @b: object; i: a ≅ b; b ≅ a]
-  ≔ comatch {
+  ^ comatch {
     forth      ^ i.back,
     back       ^ i.forth,
     forth_back ^ i.back_forth,
@@ -31,11 +31,11 @@ show let ≅_symmetry: [@: object category; @a, @b: object; i: a ≅ b; b ≅ a]
 ## two isomorphisms in a row compose to an isomorphism.
 show let ≅_transit
   : [@: object category; @a, @b, @c: object; i: a ≅ b; j: b ≅ c; a ≅ c]
-  ≔ (
-    let f ≔ i.forth
-    let g ≔ i.back
-    let h ≔ j.forth
-    let k ≔ j.back
+  ^ (
+    let f ^ i.forth
+    let g ^ i.back
+    let h ^ j.forth
+    let k ^ j.back
     yield comatch {
       forth      ^ f ▽ h,
       back       ^ k ▽ g,
@@ -60,7 +60,7 @@ show let ≅_transit
 show let ≅_map
   : [@: A category; @: B category; F: A ⇒ B; @a₀, @a₁: A; i: a₀ ≅ a₁;
     (a₀ F.object) ≅ (a₁ F.object)]
-  ≔ comatch {
+  ^ comatch {
     forth      ^ (i.forth F.map),
     back       ^ (i.back F.map),
     forth_back ^ >{transit,

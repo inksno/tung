@@ -28,20 +28,20 @@ bizen: [@R: *; (R →) applicative] {
 
 show let lift₂
   : [@: F applicative; @A₀, @A₁, @B: *; a₀: A₀ F; a₁: A₁ F; f: [A₀; A₁; B]; B F]
-  ≔ >{apply, a₁, a₀, f pure}
+  ^ >{apply, a₁, a₀, f pure}
 
 show let lift₃
   : [@: F applicative; @A₀, @A₁, @A₂, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
     f: [A₀; A₁; A₂; B]; B F]
-  ≔ >{apply, a₂, a₁, a₀, f pure}
+  ^ >{apply, a₂, a₁, a₀, f pure}
 
 show let lift₄
   : [@: F applicative; @A₀, @A₁, @A₂, @A₃, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
     a₃: A₃ F; f: [A₀; A₁; A₂; A₃; B]; B F]
-  ≔ >{apply, a₃, a₂, a₁, a₀, f pure}
+  ^ >{apply, a₃, a₂, a₁, a₀, f pure}
 
 show let keep_first: [@: F applicative; @A, @B: *; a: A F; b: B F; A F]
-  ≔ a lift₂ b constant
+  ^ a lift₂ b constant
 
 show let keep_other: [@: F applicative; @A, @B: *; a: A F; b: B F; B F]
-  ≔ a lift₂ b (constant flip)
+  ^ a lift₂ b (constant flip)

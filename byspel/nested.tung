@@ -7,27 +7,27 @@ type list: [A: *; *] {
 type rose: * { node: [rose list; rose] }
 
 ## the field retaineth its ordinary list type and list patterns.
-let children: [l node: rose; rose list] ≔ l
+let children: [l node: rose; rose list] ^ l
 
-let first: [rose; rose] ≔ {
+let first: [rose; rose] ^ {
   empty node   ^ (empty @rose) node,
   (a ‥ _) node ^ a
 }
 
-let add: [n, m: ℕ; ℕ] ≔ {_ ^ ℕ} unbuild ℕ m {_: ℕ ^ next} n
+let add: [n, m: ℕ; ℕ] ^ {_ ^ ℕ} unbuild ℕ m {_: ℕ ^ next} n
 
 ## joint induction taketh the rose motive, the list motive, then the node,
 ## empty, and ‥ methods. each method receiveth its child hypotheses.
-let count: [rose; ℕ] ≔ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {l: rose list ^ next} 0 {
+let count: [rose; ℕ] ^ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {l: rose list ^ next} 0 {
   head: rose ^ {head_below: ℕ ^ {tail: rose list ^ head_below add}}
 }
 
 ## recursion may follow a child through its ordinary container.
-let height: [rose; ℕ] ≔ {
+let height: [rose; ℕ] ^ {
   empty node   ^ 1,
   (a ‥ _) node ^ (a height) next
 }
 
-let leaf: rose ≔ (empty @rose) node
+let leaf: rose ^ (empty @rose) node
 
-let fork: rose ≔ (leaf ‥ @rose (leaf ‥ @rose (empty @rose))) node
+let fork: rose ^ (leaf ‥ @rose (leaf ‥ @rose (empty @rose))) node

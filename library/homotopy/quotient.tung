@@ -14,14 +14,14 @@ show type quotient: [A: *; relation: [A; A; *]; *] {
 
 ## a type is a set when any two paths between two of its values are joined
 ## by a square.
-show let set: [A: *; *] ≔ [a, b: A; p, q: a ≡ b; p ≡ q]
+show let set: [A: *; *] ^ [a, b: A; p, q: a ≡ b; p ≡ q]
 
 ## a quotient is left for a set by a function that sendeth related values to
 ## joined ones.
 show let out
   : [@A: *; @relation: [A; A; *]; @B: *; B_set: B set; f: [A; B];
     respect: [a, b: A; a relation b; (a f) ≡ (b f)]; t: A quotient relation; B]
-  ≔ {_: A quotient relation ^ B} unbuild quotient f respect {
+  ^ {_: A quotient relation ^ B} unbuild quotient f respect {
     _, a, _, b, _, p, _, q ^ a B_set b p q
   } t
 
@@ -31,17 +31,17 @@ show let map
   : [@A: *; @relation: [A; A; *]; @B: *; @relation′: [B; B; *]; f: [A; B];
     respect: [a, b: A; a relation b; (a f) relation′ (b f)];
     t: A quotient relation; B quotient relation′]
-  ≔ squash out {a ^ (a f) inside} {a, b, r ^ (a f) relate (b f) (a respect b r)}
+  ^ squash out {a ^ (a f) inside} {a, b, r ^ (a f) relate (b f) (a respect b r)}
     t
 
 ## related values are equal in the quotient.
 show let relate_=
   : [@A: *; @relation: [A; A; *]; a, b: A; r: a relation b;
     (a inside) = @(A quotient relation) (b inside)]
-  ≔ (a relate b r) ≡_to_=
+  ^ (a relate b r) ≡_to_=
 
 ## functions into a set form a set.
-show let function_set: [@A, @B: *; B_set: B set; [A; B] set] ≔ {
+show let function_set: [@A, @B: *; B_set: B set; [A; B] set] ^ {
   f, g, p, q ^ {
     i ^ {j ^ {a ^ j (i ((a f) B_set (a g) {k ^ a (k p)} {k ^ a (k q)}))}}
   }
@@ -53,7 +53,7 @@ show let induction
   : [@A: *; @relation: [A; A; *]; @P: [A quotient relation; *];
     P_prop: [q: A quotient relation; x, y: q P; x ≡ y]; f: [a: A; (a inside) P];
     q: A quotient relation; q P]
-  ≔ match q {
+  ^ match q {
     a inside         ^ a f,
     i (a relate b r) ^
       i
@@ -90,7 +90,7 @@ show let induction₂
     @P: [A quotient relation; A quotient relation; *];
     P_prop: [s, t: A quotient relation; x, y: s P t; x ≡ y];
     f: [a, b: A; (a inside) P (b inside)]; s, t: A quotient relation; s P t]
-  ≔ {q ^ q P_prop t} induction {a ^ {v ^ (a inside) P_prop v} induction (a f) t}
+  ^ {q ^ q P_prop t} induction {a ^ {v ^ (a inside) P_prop v} induction (a f) t}
   s
 
 ## `induction` in three values of a quotient.
@@ -100,7 +100,7 @@ show let induction₃
     P_prop: [s, t, u: A quotient relation; x, y: s P t u; x ≡ y];
     f: [a, b, c: A; (a inside) P (b inside) (c inside)];
     s, t, u: A quotient relation; s P t u]
-  ≔ {q ^ q P_prop t u} induction {
+  ^ {q ^ q P_prop t u} induction {
     a ^ {v, w ^ (a inside) P_prop v w} induction₂ (a f) t u
   } s
 
@@ -110,7 +110,7 @@ show let induction_path
   : [@A: *; @relation: [A; A; *]; @B: *; B_set: B set;
     f, g: [A quotient relation; B]; e: [a: A; ((a inside) f) ≡ ((a inside) g)];
     q: A quotient relation; (q f) ≡ (q g)]
-  ≔ {t, x, y ^ (t f) B_set (t g) x y} induction e q
+  ^ {t, x, y ^ (t f) B_set (t g) x y} induction e q
 
 ## `induction_path` in two values of a quotient.
 show let induction_path₂
@@ -118,7 +118,7 @@ show let induction_path₂
     f, g: [A quotient relation; A quotient relation; B];
     e: [a, b: A; ((a inside) f (b inside)) ≡ ((a inside) g (b inside))];
     s, t: A quotient relation; (s f t) ≡ (s g t)]
-  ≔ B_set induction_path {u ^ u f t} {u ^ u g t} {
+  ^ B_set induction_path {u ^ u f t} {u ^ u g t} {
     a ^ B_set induction_path {u ^ (a inside) f u} {u ^ (a inside) g u} (a e) t
   } s
 
@@ -130,7 +130,7 @@ show let induction_path₃
       ((a inside) f (b inside) (c inside)) ≡
         ((a inside) g (b inside) (c inside))]; s, t, u: A quotient relation;
     (s f t u) ≡ (s g t u)]
-  ≔ B_set induction_path {v ^ v f t u} {v ^ v g t u} {
+  ^ B_set induction_path {v ^ v f t u} {v ^ v g t u} {
     a ^
       B_set induction_path₂ {v, w ^ (a inside) f v w} {v, w ^ (a inside) g v w}
         (a e) t u
@@ -144,7 +144,7 @@ show let map₂
     former: [a, a′: A; b: B; a relation a′; (a f b) relation″ (a′ f b)];
     latter: [a: A; b, b′: B; b relation′ b′; (a f b) relation″ (a f b′)];
     s: A quotient relation; t: B quotient relation′; C quotient relation″]
-  ≔ t
+  ^ t
     ((squash function_set) out {a ^ (a f) map (a latter)} {
       a, a′, r ^ {
         t′ ^
@@ -162,7 +162,7 @@ show let out₂
     former: [a, a′: A; b: B; a relation a′; (a f b) ≡ (a′ f b)];
     latter: [a: A; b, b′: B; b relation′ b′; (a f b) ≡ (a f b′)];
     s: A quotient relation; t: B quotient relation′; C]
-  ≔ t
+  ^ t
     ((C_set function_set) out {a ^ C_set out (a f) (a latter)} {
       a, a′, r ^ {
         t′ ^
@@ -180,7 +180,7 @@ show let out_injective
     reflect_relation: [a, b: A; (a f) = (b f); a relation b];
     s, t: A quotient relation;
     equal: (s (B_set out f respect)) = (t (B_set out f respect)); s = t]
-  ≔ (equal
+  ^ (equal
     ({s′, t′, p, q ^ {i ^ {e ^ i (s′ squash t′ (e p) (e q))}}}
       (induction₂ @_ @_ @{
         s′, t′ ^

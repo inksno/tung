@@ -12,7 +12,7 @@ show class elementary: [A: *; *] A hath_÷ {
   cosine   : [A; A]
 }
 
-show let tangent: [@: A elementary; a: A; A] ≔ (a sine) ÷ (a cosine)
+show let tangent: [@: A elementary; a: A; A] ^ (a sine) ÷ (a cosine)
 
 bizen: float elementary {
   exponent  ^ exponent_float,

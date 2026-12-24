@@ -11,12 +11,12 @@ show type file_path: * { make: [string; file_path] }
 
 bizen: file_path hath_to string { (t make) convert ^ t }
 
-show let join: [t₀ make, t₁ make: file_path; file_path] ≔ t₀ · '/' $ · t₁ $ make
+show let join: [t₀ make, t₁ make: file_path; file_path] ^ t₀ · '/' $ · t₁ $ make
 
-show let read: [t make: file_path; (string ∨ string) effect] ≔ t file~read
+show let read: [t make: file_path; (string ∨ string) effect] ^ t file~read
 
 show let write: [t make: file_path; contents: string; (string ∨ 𝟙) effect]
-  ≔ t file~write contents
+  ^ t file~write contents
 
 show let append: [t make: file_path; contents: string; (string ∨ 𝟙) effect]
-  ≔ t file~append contents
+  ^ t file~append contents

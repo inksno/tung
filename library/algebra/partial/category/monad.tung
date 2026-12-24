@@ -23,12 +23,12 @@ show record monad: [@: object category; F: object ⇒ object; *] {
 show let ⊣_monad
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
     (F functor~▷ G) monad]
-  ≔ comatch {
+  ^ comatch {
     pure ^ adjoint.unit,
     flat ^ comatch {
       a component       ^ ((a F.object) adjoint.counit.component) G.map,
       f natural @a₀ @a₁ ^ (
-        let g ≔ f F.map
+        let g ^ f F.map
         yield >{transit,
           (((g G.map) F.map) G.▽_map ((a₁ F.object) adjoint.counit.component))
             symmetry,
@@ -45,7 +45,7 @@ show let ⊣_monad
       G.identity_map @(a F.object)
     },
     flat_flat @a ^ (
-      let e ≔ (a F.object) adjoint.counit.component
+      let e ^ (a F.object) adjoint.counit.component
       yield >{transit,
         (((((a F.object) G.object) F.object) adjoint.counit.component) G.▽_map
           e) symmetry,

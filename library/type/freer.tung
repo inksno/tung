@@ -15,26 +15,26 @@ show type freer: [F: [*; *]; A: *; *] {
 }
 
 ## run the continuation on the outcome, after every request.
-show let bind: [@F: [*; *]; @A, @B: *; F freer A; [A; F freer B]; F freer B] ≔ {
+show let bind: [@F: [*; *]; @A, @B: *; F freer A; [A; F freer B]; F freer B] ^ {
   value done,            onward ^ value onward,
   request more continue, onward ^
     request more {answer ^ (answer continue) bind onward}
 }
 
 ## a program of one request, whose answer is its outcome.
-show let lift: [@F: [*; *]; @A: *; request: A F; F freer A] ≔ request more done
+show let lift: [@F: [*; *]; @A: *; request: A F; F freer A] ^ request more done
 
 show let map
   : [@F: [*; *]; @A, @B: *; program: F freer A; tweak: [A; B]; F freer B]
-  ≔ program bind {value ^ (value tweak) done}
+  ^ program bind {value ^ (value tweak) done}
 
 show let flat: [@F: [*; *]; @A: *; program: F freer (F freer A); F freer A]
-  ≔ program bind identity
+  ^ program bind identity
 
 ## mapping by `identity` keepeth a program, by induction on its requests.
 let lemma_identity_map
   : [@F: [*; *]; @A: *; program: F freer A; (program map {a ^ a}) = program]
-  ≔ match program {
+  ^ match program {
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz
@@ -45,7 +45,7 @@ let lemma_identity_map
 let map_map
   : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; B]; g: [B; C];
     <{map, program, f, g} = (program map {a ^ a f $ g})]
-  ≔ match program {
+  ^ match program {
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz ({answer ^ (answer continue) map_map f g} extend)
@@ -54,7 +54,7 @@ let map_map
 ## flattening a program whose outcomes are wrapped in `done` keepeth it.
 let map_done_flat
   : [@F: [*; *]; @A: *; program: F freer A; ((program map done) flat) = program]
-  ≔ match program {
+  ^ match program {
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz
@@ -65,7 +65,7 @@ let map_done_flat
 let map_flat
   : [@F: [*; *]; @A, @B: *; program: F freer A; f: [A; F freer B];
     ((program map f) flat) = (program bind f)]
-  ≔ match program {
+  ^ match program {
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz ({answer ^ (answer continue) map_flat f} extend)
@@ -76,7 +76,7 @@ let lemma_bind_bind
   : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; F freer B];
     g: [B; F freer C];
     <{bind, program, f, g} = (program bind {a ^ (a f) bind g})]
-  ≔ match program {
+  ^ match program {
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz
@@ -87,7 +87,7 @@ let lemma_bind_bind
 ## continuation, and `leaf` turneth the outcome into the answer.
 show let gather
   : [@F: [*; *]; @A, @B: *; [A; B]; [@X: *; X F; [X; B]; B]; F freer A; B]
-  ≔ {
+  ^ {
     leaf, _,      value done            ^ value leaf,
     leaf, handle, request more continue ^
       request handle {answer ^ leaf gather handle (answer continue)}

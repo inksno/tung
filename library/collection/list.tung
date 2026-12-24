@@ -31,7 +31,7 @@ show type list: [A: *; *] {
   ‥    : [A; A list; A list]
 }
 
-let contain: [@: A hath_≍; A list; A; 𝟚] ≔ {
+let contain: [@: A hath_≍; A list; A; 𝟚] ^ {
   empty,            _ ^ nay,
   first ‥ leftover, a ^ (a ≍ first) if yea (leftover contain a)
 }
@@ -39,18 +39,18 @@ let contain: [@: A hath_≍; A list; A; 𝟚] ≔ {
 bizen: [@: A hath_≍; (A list) hath_∋ A] { ∋ ^ contain }
 
 ## `count` integers from start.
-let count_up: [ℤ; ℕ; ℤ list] ≔ {
+let count_up: [ℤ; ℕ; ℤ list] ^ {
   _,     0      ^ empty,
   start, n next ^ start ‥ (start + +1 $ count_up n)
 }
 
 ## integer range from start up to stop, excluding stop.
-show let till: [start, stop: ℤ; ℤ list] ≔ match (start -+ stop) to @(ℕ option) {
+show let till: [start, stop: ℤ; ℤ list] ^ match (start -+ stop) to @(ℕ option) {
   none       ^ empty,
   count some ^ start count_up count
 }
 
-let append: [@A: *; A list; A list; A list] ≔ {
+let append: [@A: *; A list; A list; A list] ^ {
   empty,            l ^ l,
   first ‥ leftover, l ^ first ‥ (leftover append l)
 }
@@ -70,7 +70,7 @@ bizen: [@A: *; (A list) monoid_·] {
   } l
 }
 
-let map: [@A, @B: *; A list; [A; B]; B list] ≔ {
+let map: [@A, @B: *; A list; [A; B]; B list] ^ {
   empty,            _ ^ empty,
   first ‥ leftover, f ^ (first f) ‥ (leftover map f)
 }
@@ -84,12 +84,12 @@ bizen: list functor {
     list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
 }
 
-let apply: [@A, @B: *; A list; [A; B] list; B list] ≔ {
+let apply: [@A, @B: *; A list; [A; B] list; B list] ^ {
   _, empty            ^ empty,
   l, first ‥ leftover ^ (l map first) append (l apply leftover)
 }
 
-let flat: [@A: *; (A list) list; A list] ≔ {
+let flat: [@A: *; (A list) list; A list] ^ {
   empty            ^ empty,
   first ‥ leftover ^ first append (leftover flat)
 }
@@ -98,7 +98,7 @@ let flat: [@A: *; (A list) list; A list] ≔ {
 let lemma_bind_·
   : [@A, @B: *; l₀, l₁: A list; f: [A; B list];
     (((l₀ · l₁) map f) flat) = (((l₀ map f) flat) · ((l₁ map f) flat))]
-  ≔ match l₀ {
+  ^ match l₀ {
     empty  ^ reflect,
     a ‥ a… ^
       (((a f) ·) leibnitz (a… lemma_bind_· l₁ f)) transit
@@ -109,7 +109,7 @@ let lemma_bind_·
 let lemma_bind_bind
   : [@A, @B, @C: *; l: A list; f: [A; B list]; g: [B; C list];
     ((((l map f) flat) map g) flat) = ((l map {a ^ ((a f) map g) flat}) flat)]
-  ≔ match l {
+  ^ match l {
     empty  ^ reflect,
     a ‥ a… ^
       ((a f) lemma_bind_· ((a… map f) flat) g) transit
@@ -137,7 +137,7 @@ bizen: list monad {
   bind_bind ^ lemma_bind_bind
 }
 
-let sift: [@A: *; A list; [A; 𝟚]; A list] ≔ {
+let sift: [@A: *; A list; [A; 𝟚]; A list] ^ {
   empty,            _ ^ empty,
   first ‥ leftover, f ^ match first f {
     yea ^ first ‥ (leftover sift f),
@@ -149,41 +149,41 @@ bizen: list hath_sift { sift ^ sift }
 
 ## perform an effect for each member, in order.
 show let each: [@A: *; @: F applicative; l: A list; doing: [A; 𝟙 F]; 𝟙 F]
-  ≔ l gather₁ (only pure) {done, a ^ done keep_other (a doing)}
+  ^ l gather₁ (only pure) {done, a ^ done keep_other (a doing)}
 
 ## first list member, if present.
-show let head: [@A: *; A list; A option] ≔ {
+show let head: [@A: *; A list; A option] ^ {
   empty     ^ none,
   first ‥ _ ^ first some
 }
 
 ## list without its first member, if present.
-show let tail: [@A: *; A list; (A list) option] ≔ {
+show let tail: [@A: *; A list; (A list) option] ^ {
   empty        ^ none,
   _ ‥ leftover ^ leftover some
 }
 
-show let behead: [@A: *; A list; (A ∧ (A list)) option] ≔ {
+show let behead: [@A: *; A list; (A ∧ (A list)) option] ^ {
   empty            ^ none,
   first ‥ leftover ^ (first ⸴ leftover) some
 }
 
 ## first count members.
-show let take: [@A: *; A list; ℕ; A list] ≔ {
+show let take: [@A: *; A list; ℕ; A list] ^ {
   _,                0;
   empty,            _ ^ empty,
   first ‥ leftover, n ^ first ‥ (leftover take (n ∸ 1))
 }
 
 ## list after ridding count members.
-show let drop: [@A: *; A list; ℕ; A list] ≔ {
+show let drop: [@A: *; A list; ℕ; A list] ^ {
   l,            0 ^ l,
   empty,        _ ^ empty,
   _ ‥ leftover, n ^ leftover drop (n ∸ 1)
 }
 
 ## first member accepted by a predicate.
-show let find: [@A: *; A list; [A; 𝟚]; A option] ≔ {
+show let find: [@A: *; A list; [A; 𝟚]; A option] ^ {
   empty,            _ ^ none,
   first ‥ leftover, f ^ match first f {
     yea ^ first some,
@@ -191,12 +191,12 @@ show let find: [@A: *; A list; [A; 𝟚]; A option] ≔ {
   }
 }
 
-let gather₀: [@A, @B: *; A list; B; [A; B; B]; B] ≔ {
+let gather₀: [@A, @B: *; A list; B; [A; B; B]; B] ^ {
   empty,            b, _ ^ b,
   first ‥ leftover, b, f ^ first f (leftover gather₀ b f)
 }
 
-let gather₁: [@A, @B: *; A list; B; [B; A; B]; B] ≔ {
+let gather₁: [@A, @B: *; A list; B; [B; A; B]; B] ^ {
   empty,            b, _ ^ b,
   first ‥ leftover, b, f ^ leftover gather₁ (b f first) f
 }
@@ -206,7 +206,7 @@ bizen: list catamorphism {
   gather₁ ^ gather₁
 }
 
-let traverse: [@: M applicative; @A, @B: *; A list; [A; B M]; (B list) M] ≔ {
+let traverse: [@: M applicative; @A, @B: *; A list; [A; B M]; (B list) M] ^ {
   empty,            _ ^ empty pure,
   first ‥ leftover, f ^ (first f) lift₂ (leftover traverse f) ‥
 }
@@ -218,43 +218,43 @@ bizen: [@A: *; (A list) hath_cardinality] {
 }
 
 show let reverse: [@A: *; l: A list; A list]
-  ≔ l gather₁ empty {outcome, a ^ a ‥ outcome}
+  ^ l gather₁ empty {outcome, a ^ a ‥ outcome}
 
-show let zip: [@A, @B: *; A list; B list; (A ∧ B) list] ≔ {
+show let zip: [@A, @B: *; A list; B list; (A ∧ B) list] ^ {
   empty,  _;
   _,      empty  ^ empty,
   a ‥ a…, b ‥ b… ^ (a ⸴ b) ‥ (a… zip b…)
 }
 
 ## member at a zero-based index, if present.
-show let at: [@A: *; l: A list; index: ℕ; A option] ≔ match l drop index {
+show let at: [@A: *; l: A list; index: ℕ; A option] ^ match l drop index {
   empty     ^ none,
   first ‥ _ ^ first some
 }
 
 ## final member, if present.
-show let last: [@A: *; l: A list; A option] ≔ l gather₁ none {_, a ^ a some}
+show let last: [@A: *; l: A list; A option] ^ l gather₁ none {_, a ^ a some}
 
 ## repeat a value count times.
-show let replicate: [@A: *; A; ℕ; A list] ≔ {
+show let replicate: [@A: *; A; ℕ; A list] ^ {
   _, 0      ^ empty,
   a, n next ^ a ‥ (a replicate n)
 }
 
 ## split values accepted and forsaken by a predicate.
 show let shed: [@A: *; l: A list; f: [A; 𝟚]; (A list) ∧ (A list)]
-  ≔ l gather₀ (empty ⸴ empty) {
+  ^ l gather₀ (empty ⸴ empty) {
     a, accepted ⸴ forsaken ^
       (a f) if ((a ‥ accepted) ⸴ forsaken) (accepted ⸴ (a ‥ forsaken))
   }
 
 ## split a list of products into two lists.
 show let unzip: [@A, @B: *; pairs: (A ∧ B) list; (A list) ∧ (B list)]
-  ≔ pairs gather₀ (empty ⸴ empty) {a ⸴ b, a… ⸴ b… ^ (a ‥ a…) ⸴ (b ‥ b…)}
+  ^ pairs gather₀ (empty ⸴ empty) {a ⸴ b, a… ⸴ b… ^ (a ‥ a…) ⸴ (b ‥ b…)}
 
 ## lists are the same when they have the same length and the same values in
 ## order.
-let equal: [@: A hath_≍; A list; A list; 𝟚] ≔ {
+let equal: [@: A hath_≍; A list; A list; 𝟚] ^ {
   empty,  empty  ^ yea,
   a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal b…) nay,
   _,      _      ^ nay
@@ -263,7 +263,7 @@ let equal: [@: A hath_≍; A list; A list; 𝟚] ≔ {
 bizen: [@: A hath_≍; (A list) hath_≍] { ≍ ^ equal }
 
 let lemma_≍_=: [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal l₁) = yea; l₀ = l₁]
-  ≔ match l₀, l₁ {
+  ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     a ‥ a…, b ‥ b… ^
       ((_ ‥ a…) leibnitz (a ≍_= b ((a ≍ b) yea_if_former (a… equal b…) held)))
@@ -274,7 +274,7 @@ let lemma_≍_=: [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal l₁) = y
     _ ‥ _, empty ^ match held {}
   }
 
-let lemma_≍_reflect: [@: A ≍_to_=; l: A list; (l equal l) = yea] ≔ match l {
+let lemma_≍_reflect: [@: A ≍_to_=; l: A list; (l equal l) = yea] ^ match l {
   empty  ^ reflect,
   a ‥ a… ^
     (_ if (a… equal a…) nay) yea_transport ((a ≍_reflect) symmetry)

@@ -11,11 +11,11 @@ bring class/elementary.tung
 
 show type complex: [A: *; *] { +i: [A; A; A complex] }
 
-show let real: [@A: *; (a +i _): A complex; A] ≔ a
+show let real: [@A: *; (a +i _): A complex; A] ^ a
 
-show let imaginary: [@A: *; (_ +i b): A complex; A] ≔ b
+show let imaginary: [@A: *; (_ +i b): A complex; A] ^ b
 
-show let unit: [@: A hath_zero; @: A hath_one; A complex] ≔ zero +i one
+show let unit: [@: A hath_zero; @: A hath_one; A complex] ^ zero +i one
 
 bizen: [@: A hath_+; (A complex) hath_+] {
   (a +i b) + (c +i d) ^ (a + c) +i (b + d)
@@ -35,13 +35,13 @@ bizen: [@: A hath_one; @: A hath_zero; (A complex) hath_one] {
 
 bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_/;
   (A complex) hath_/] {
-    (c +i d) / ^ (let e ≔ (c · c $ + (d · d)) / yield (c · e) +i ((d -) · e))
+    (c +i d) / ^ (let e ^ (c · c $ + (d · d)) / yield (c · e) +i ((d -) · e))
   }
 
 bizen: [@: A hath_+; @: A hath_-; @: A hath_·; @: A hath_÷;
   (A complex) hath_÷] {
     (a +i b) ÷ (c +i d) ^ (
-      let e ≔ c · c $ + (d · d)
+      let e ^ c · c $ + (d · d)
       yield ((a · c) + (b · d) $ ÷ e) +i ((a · d) -+ (b · c) $ ÷ e)
     )
   }
@@ -53,19 +53,19 @@ bizen: [@: A hath_+; @: A hath_·; (A complex) hath_‖ A] {
 ## the complex exponential is shared directly by each trigonometric function.
 bizen: (float complex) elementary {
   (a +i b) exponent ^ (
-    let c ≔ a elementary~exponent
+    let c ^ a elementary~exponent
     yield (c · (b cosine)) +i (c · (b sine))
   ),
   (a +i b) logarithm ^ ((a · a) + (b · b) $ logarithm) +i (a arctan_float b),
   (a +i b) sine      ^ (
-    let nonnegative ≔ ((b -+ zero) +i a) exponent
-    let negative ≔ (b +i (a -+ zero)) exponent
+    let nonnegative ^ ((b -+ zero) +i a) exponent
+    let negative ^ (b +i (a -+ zero)) exponent
     yield (((negative imaginary) -+ (nonnegative imaginary)) · 0.5) +i
       (((nonnegative real) -+ (negative real)) · 0.5)
   ),
   (a +i b) cosine ^ (
-    let nonnegative ≔ ((b -+ zero) +i a) exponent
-    let negative ≔ (b +i (a -+ zero)) exponent
+    let nonnegative ^ ((b -+ zero) +i a) exponent
+    let negative ^ (b +i (a -+ zero)) exponent
     yield (((nonnegative real) + (negative real)) · 0.5) +i
       (((nonnegative imaginary) + (negative imaginary)) · 0.5)
   )

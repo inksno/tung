@@ -16,26 +16,26 @@ bring type/option.tung
 ## public, so a table may hold duplicate keys.
 show type table: [A, B: *; *] { from_list: [(A ∧ B) list; A table B] }
 
-show let empty: [@A, @B: *; A table B] ≔ list~empty from_list
+show let empty: [@A, @B: *; A table B] ^ list~empty from_list
 
 show let singleton: [@A, @B: *; key: A; value: B; A table B]
-  ≔ key ⸴ value $ ‥ list~empty $ from_list
+  ^ key ⸴ value $ ‥ list~empty $ from_list
 
-show let entries: [@A, @B: *; l from_list: A table B; (A ∧ B) list] ≔ l
+show let entries: [@A, @B: *; l from_list: A table B; (A ∧ B) list] ^ l
 
 show let lookup: [@: A hath_≍; @B: *; l from_list: A table B; key: A; B option]
-  ≔ l find {pair ^ key ≍ (pair project₀)} $ map project₁
+  ^ l find {pair ^ key ≍ (pair project₀)} $ map project₁
 
 show let put
   : [@: A hath_≍; @B: *; l from_list: A table B; key: A; value: B; A table B]
-  ≔ (key ⸴ value) ‥ (l sift {pair ^ key ≭ (pair project₀)}) $ from_list
+  ^ (key ⸴ value) ‥ (l sift {pair ^ key ≭ (pair project₀)}) $ from_list
 
 show let rid: [@: A hath_≍; @B: *; l from_list: A table B; key: A; A table B]
-  ≔ l sift {pair ^ key ≭ (pair project₀)} $ from_list
+  ^ l sift {pair ^ key ≭ (pair project₀)} $ from_list
 
-show let keys: [@A, @B: *; l from_list: A table B; A list] ≔ l map project₀
+show let keys: [@A, @B: *; l from_list: A table B; A list] ^ l map project₀
 
-show let values: [@A, @B: *; l from_list: A table B; B list] ≔ l map project₁
+show let values: [@A, @B: *; l from_list: A table B; B list] ^ l map project₁
 
 bizen: [@: A hath_≍; @B: *; (A table B) hath_∋ A] {
   t ∋ key ^ (t lookup key) is_some
@@ -70,13 +70,13 @@ bizen: [@A, @B: *; (A table B) hath_cardinality] {
 }
 
 show let join: [@: A hath_≍; @B: *; first, other: A table B; A table B]
-  ≔ (other entries) gather₁ first {
+  ^ (other entries) gather₁ first {
     t, pair ^ t put (pair project₀) (pair project₁)
   }
 
 show let tweak
   : [@: A hath_≍; @B: *; l from_list: A table B; key: A; f: [B; B]; A table B]
-  ≔ l map {pair ^ match key ≍ (pair project₀) {
+  ^ l map {pair ^ match key ≍ (pair project₀) {
     nay ^ pair,
     yea ^ pair map f
   }} $ from_list

@@ -47,7 +47,7 @@ bizen: [@: A order_total; A lattice_distributive] {
 ## the supremum distributeth over the infimum too.
 show let ⋎_⋏
   : [@: A lattice_distributive; a, b, c: A; (a ⋎ (b ⋏ c)) = ((a ⋎ b) ⋏ (a ⋎ c))]
-  ≔ >{transit,
+  ^ >{transit,
     (_ ⋎ (b ⋏ c)) leibnitz ((a ⋎_⋏_swallow c) symmetry),
     a ⋎_⋎ (a ⋏ c) (b ⋏ c),
     (a ⋎ _) leibnitz >{transit,

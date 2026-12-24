@@ -1,5 +1,5 @@
-show let turn: float ≔ 6.28318530717958647692
+show let turn: float ^ 6.28318530717958647692
 
-show let napier: float ≔ 2.71828182845904523536
+show let napier: float ^ 2.71828182845904523536
 
-show let light: ℕ ≔ 299792458
+show let light: ℕ ^ 299792458

@@ -287,7 +287,7 @@ closer = isClosingBracket
 -- a whole expression followeth one of these, or `yield`, and precedeth a
 -- closing bracket, a separator, the next declaration, or the end.
 expressionStarts :: [Token]
-expressionStarts = [TLParen, TLBracket, TLBrace, TComma, TMapsTo, TEquals, TSemicolon]
+expressionStarts = [TLParen, TLBracket, TLBrace, TComma, TMapsTo, TSemicolon]
 
 wholeExpression :: [Token] -> [T.Piece] -> Bool
 wholeExpression before after =

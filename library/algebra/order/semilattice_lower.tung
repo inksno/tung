@@ -23,16 +23,16 @@ bizen: [@: B semilattice_lower; @A: *; (A → B) semilattice_lower] {
 ## for a total order, `a ⋏ b` is `a` when `a ≤ b` holdeth.
 show let ⋏_yea
   : [@: A order_total; a, b: A; k: (a ≤ b) = yea; ((a ≤ b) if a b) = a]
-  ≔ (_ if a b) leibnitz k
+  ^ (_ if a b) leibnitz k
 
 ## for a total order, `a ⋏ b` is `b` when `a ≤ b` faileth.
 show let ⋏_nay
   : [@: A order_total; a, b: A; k: (a ≤ b) = nay; ((a ≤ b) if a b) = b]
-  ≔ (_ if a b) leibnitz k
+  ^ (_ if a b) leibnitz k
 
 show let ⋏_commute_total
   : [@: A order_total; a, b: A; ((a ≤ b) if a b) = ((b ≤ a) if b a)]
-  ≔ (a ≤ b) inspect {
+  ^ (a ≤ b) inspect {
     yea, k₀ ^ (b ≤ a) inspect {
       yea, k₁ ^ a ≤_= b k₀ k₁,
       nay, _  ^ reflect

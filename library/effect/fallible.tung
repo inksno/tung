@@ -14,43 +14,43 @@ bring logic/or.tung
 show type fallible: [E, A: *; *] { make: [(E ∨ A) effect; E fallible A] }
 
 ## the effect beneath, which yieldeth the fault or the outcome.
-show let unmake: [@E, @A: *; m make: E fallible A; (E ∨ A) effect] ≔ m
+show let unmake: [@E, @A: *; m make: E fallible A; (E ∨ A) effect] ^ m
 
 ## fail with a fault.
-show let fail: [@E, @A: *; e: E; E fallible A] ≔ ((e inject₀) effect_pure) make
+show let fail: [@E, @A: *; e: E; E fallible A] ^ ((e inject₀) effect_pure) make
 
 ## run an effect that cannot fail.
 show let lift: [@E, @A: *; doing: A effect; E fallible A]
-  ≔ (doing effect_bind (inject₁ ▷ effect_pure)) make
+  ^ (doing effect_bind (inject₁ ▷ effect_pure)) make
 
 ## run `m`; on a fault, run `handler` on it instead.
 show let handle
   : [@E, @E′, @A: *; m: E fallible A; handler: [E; E′ fallible A];
     E′ fallible A]
-  ≔ ((m unmake) effect_bind {
+  ^ ((m unmake) effect_bind {
     e inject₀ ^ (e handler) unmake,
     a inject₁ ^ (a inject₁) effect_pure
   }) make
 
 ## an effect that yieldeth a sum misseth on its left side.
-show let from_sum: [@E, @A: *; doing: (E ∨ A) effect; E fallible A] ≔ doing make
+show let from_sum: [@E, @A: *; doing: (E ∨ A) effect; E fallible A] ^ doing make
 
-let pure: [@E, @A: *; a: A; E fallible A] ≔ ((a inject₁) effect_pure) make
+let pure: [@E, @A: *; a: A; E fallible A] ^ ((a inject₁) effect_pure) make
 
 let map: [@E, @A, @B: *; m: E fallible A; f: [A; B]; E fallible B]
-  ≔ ((m unmake) effect_bind {s ^ (s functor~map f) effect_pure}) make
+  ^ ((m unmake) effect_bind {s ^ (s functor~map f) effect_pure}) make
 
 ## the continuation of `flat`: a fault stayeth, an inner effect runneth.
-let unfold: [@E, @A: *; E ∨ (E fallible A); (E ∨ A) effect] ≔ {
+let unfold: [@E, @A: *; E ∨ (E fallible A); (E ∨ A) effect] ^ {
   e inject₀     ^ (e inject₀) effect_pure,
   inner inject₁ ^ inner unmake
 }
 
 let flat: [@E, @A: *; m: E fallible (E fallible A); E fallible A]
-  ≔ ((m unmake) effect_bind unfold) make
+  ^ ((m unmake) effect_bind unfold) make
 
 ## a fallible effect is `make` of the effect beneath.
-let make_unmake: [@E, @A: *; m: E fallible A; ((m unmake) make) = m] ≔ match m {
+let make_unmake: [@E, @A: *; m: E fallible A; ((m unmake) make) = m] ^ match m {
   _ make ^ reflect
 }
 
@@ -58,31 +58,31 @@ let make_unmake: [@E, @A: *; m: E fallible A; ((m unmake) make) = m] ≔ match m
 let lemma_map_map
   : [@E, @A, @B, @C: *; s: E ∨ A; f: [A; B]; g: [B; C];
     <{functor~map, s, f, g} = (s functor~map (f ▷ g))]
-  ≔ match s {
+  ^ match s {
     _ inject₀ ^ reflect,
     _ inject₁ ^ reflect
   }
 
 let pure_map
   : [@E, @A, @B: *; a: A; f: [A; B]; ((a pure @E) map f) = ((a f) pure)]
-  ≔ make leibnitz
+  ^ make leibnitz
     ((a inject₁) effect_pure_bind {s ^ (s functor~map f) effect_pure})
 
 let pure_flat: [@E, @A: *; m: E fallible A; ((m pure @E) flat) = m]
-  ≔ (make leibnitz ((m inject₁) effect_pure_bind unfold)) transit
+  ^ (make leibnitz ((m inject₁) effect_pure_bind unfold)) transit
     (m make_unmake)
 
 ## wrapping an outcome with `pure` and unfolding it yieldeth it again.
 let lemma_pure_unfold
   : [@E, @A: *; s: E ∨ A;
     (((s functor~map pure) effect_pure) effect_bind unfold) = (s effect_pure)]
-  ≔ match s {
+  ^ match s {
     e inject₀ ^ (e inject₀) effect_pure_bind unfold,
     a inject₁ ^ ((a pure) inject₁) effect_pure_bind unfold
   }
 
 let map_pure_flat: [@E, @A: *; m: E fallible A; ((m map pure) flat) = m]
-  ≔ match m {
+  ^ match m {
     d make ^
       make leibnitz >{transit,
         d effect_bind_bind {s ^ (s functor~map pure) effect_pure} unfold,
@@ -94,13 +94,13 @@ let map_pure_flat: [@E, @A: *; m: E fallible A; ((m map pure) flat) = m]
 ## run an effect, then the fallible effect its outcome chooseth; a fault
 ## stayeth.
 let bind: [@E, @A, @B: *; m: E fallible A; f: [A; E fallible B]; E fallible B]
-  ≔ ((m unmake) effect_bind {s ^ (s functor~map f) unfold}) make
+  ^ ((m unmake) effect_bind {s ^ (s functor~map f) unfold}) make
 
 ## mapping into fallible effects and then flattening is binding.
 let map_flat
   : [@E, @A, @B: *; m: E fallible A; f: [A; E fallible B];
     ((m map f) flat) = (m bind f)]
-  ≔ make leibnitz >{transit,
+  ^ make leibnitz >{transit,
     (m unmake) effect_bind_bind {s ^ (s functor~map f) effect_pure} unfold,
     (m unmake) bind_equal {s ^ (s functor~map f) effect_pure_bind unfold}
   }
@@ -109,7 +109,7 @@ let map_flat
 let lemma_bind_bind
   : [@E, @A, @B, @C: *; m: E fallible A; f: [A; E fallible B];
     g: [B; E fallible C]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
-  ≔ make leibnitz >{transit,
+  ^ make leibnitz >{transit,
     (m unmake) effect_bind_bind {s ^ (s functor~map f) unfold} {
       s ^ (s functor~map g) unfold
     },

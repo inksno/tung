@@ -5,4 +5,4 @@ bring process/outcome.tung
 ## run a child process and capture its status, standard output, and standard
 ## error. a process that cannot start yieldeth its error message.
 show let run: [string; string list; (string ∨ process_outcome) effect]
-  ≔ 'run_process' foreign
+  ^ 'run_process' foreign

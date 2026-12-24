@@ -21,7 +21,7 @@ show record ideal: [@: A ring; p: [A; *]; *] {
 }
 
 ## the whole ring is an ideal.
-show let ideal_whole: [@: A ring; {_: A ^ 𝟙} ideal] ≔ comatch {
+show let ideal_whole: [@: A ring; {_: A ^ 𝟙} ideal] ^ comatch {
   zero_in      ^ only,
   _ +_in _ _ _ ^ only,
   _ -_in _     ^ only,
@@ -30,7 +30,7 @@ show let ideal_whole: [@: A ring; {_: A ^ 𝟙} ideal] ≔ comatch {
 }
 
 ## `zero` alone is an ideal.
-show let ideal_zero: [@: A ring; {a: A ^ a = zero} ideal] ≔ comatch {
+show let ideal_zero: [@: A ring; {a: A ^ a = zero} ideal] ^ comatch {
   zero_in            ^ reflect,
   a +_in b in_a in_b ^ >{transit,
     (_ + b) leibnitz in_a,

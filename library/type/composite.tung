@@ -11,10 +11,10 @@ bring is.tung
 show type ⨾: [F, G: [*; *]; A: *; *] { make: [(A F) G; A (F ⨾ G)] }
 
 ## the value a composite wrappeth.
-show let unmake: [@F, @G: [*; *]; @A: *; a make: A (F ⨾ G); (A F) G] ≔ a
+show let unmake: [@F, @G: [*; *]; @A: *; a make: A (F ⨾ G); (A F) G] ^ a
 
 ## wrapping is an isomorphism of types.
-show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ≔ comatch {
+show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ^ comatch {
   forth      ^ make,
   back       ^ unmake,
   forth_back ^ reflect,
@@ -22,15 +22,15 @@ show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ≔ coma
 }
 
 ## `F`'s map, named apart from the composite's.
-let lemma_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ≔ a map f
+let lemma_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ^ a map f
 
 let lemma_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
-  ≔ a identity_map
+  ^ a identity_map
 
 let lemma_map_map
   : [@: F functor; @A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
     ((a map f) map g) = (a map (f ▷ g))]
-  ≔ a map_map f g
+  ^ a map_map f g
 
 ## a functor after a functor is a functor: it mappeth inside both.
 bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {

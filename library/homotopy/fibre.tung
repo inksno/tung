@@ -11,4 +11,4 @@ show record fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;
 ## `b` is reached by `f`: some `a` hath `a f = b`. the fibre is truncated, so
 ## the image is a proposition, and a part of the codomain is a predicate.
 show let image: [@domain, @codomain: *; f: [domain; codomain]; b: codomain; *]
-  ≔ (f fibre b) truncate
+  ^ (f fibre b) truncate

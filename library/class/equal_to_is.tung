@@ -7,16 +7,16 @@ bring is.tung
 ## other.
 show let yea_transport
   : [@A: *; @a, @b: A; f: [A; 𝟚]; equal: a = b; held: (a f) = yea; (b f) = yea]
-  ≔ ((f leibnitz equal) symmetry) transit held
+  ^ ((f leibnitz equal) symmetry) transit held
 
 ## both kilters hold when `c if t nay` holdeth: the first,
-show let yea_if_former: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ≔ match c {
+show let yea_if_former: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ^ match c {
   yea ^ reflect,
   nay ^ match held {}
 }
 
 ## and the other.
-show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ≔ match c {
+show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ^ match c {
   yea ^ held,
   nay ^ match held {}
 }

@@ -18,10 +18,10 @@ show record initial: [@: object category; F: object ⇒ object; @m: object;
 show let lambek
   : [@: object category; @F: object ⇒ object; @m: object; @f: (m F.object) ➝ m;
     initiality: F initial f; (m F.object) ≅ m]
-  ≔ (
-    let h ≔ (f F.map) initiality.gather
+  ^ (
+    let h ^ (f F.map) initiality.gather
     let h_f: (h ▽ f) = category~identity
-      ≔ (f initiality.gather_unique (h ▽ f) >{transit,
+      ^ (f initiality.gather_unique (h ▽ f) >{transit,
         (f ▽_▽ h f) symmetry,
         (_ ▽ f) leibnitz ((f F.map) initiality.gather_▽),
         (_ ▽ f) leibnitz ((h F.▽_map f) symmetry)

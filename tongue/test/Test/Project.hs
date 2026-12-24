@@ -38,22 +38,22 @@ nestedImports = withProject files "main.tung" \result ->
   expectEq "loadeth nested relative imports" (Right expected) (projectContents <$> result)
   where
     files =
-      [ ("main.tung", "bring lib/a.tung let main: [_:;] ≔ only"),
-        ("lib/a.tung", "bring b.tung show let a ≔ b"),
-        ("lib/b.tung", "show let b ≔ +1")
+      [ ("main.tung", "bring lib/a.tung let main: [_:;] ^ only"),
+        ("lib/a.tung", "bring b.tung show let a ^ b"),
+        ("lib/b.tung", "show let b ^ +1")
       ]
     expected =
-      ( "bring lib/a.tung let main: [_:;] ≔ only",
+      ( "bring lib/a.tung let main: [_:;] ^ only",
         Map.fromList
-          [ ("lib/a.tung", "bring b.tung show let a ≔ b"),
-            ("b.tung", "show let b ≔ +1")
+          [ ("lib/a.tung", "bring b.tung show let a ^ b"),
+            ("b.tung", "show let b ^ +1")
           ]
       )
 
     projectContents project = (projectSource project, projectImports project)
 
 preparedProject :: Test
-preparedProject = withProject [("main.tung", "bring dep.tung let answer ≔ value"), ("dep.tung", "show let value ≔ +41")] "main.tung" \case
+preparedProject = withProject [("main.tung", "bring dep.tung let answer ^ value"), ("dep.tung", "show let value ^ +41")] "main.tung" \case
   Left message -> pure (Just message)
   Right Project {projectPath, projectSource, projectImports} ->
     expectEq "prepared project checketh and inspecteth a type" (Right "ℤ") (compileProject (SourceModule projectPath) projectSource projectImports >>= (`typeOfName` "answer"))
@@ -62,7 +62,7 @@ localImportPaths :: Test
 localImportPaths = withDirectory \root -> do
   let mainPath = root </> "main.tung"
       depPath = root </> "dep.tung"
-  writeProject root [("main.tung", "bring dep.tung"), ("dep.tung", "show let value ≔ +1")]
+  writeProject root [("main.tung", "bring dep.tung"), ("dep.tung", "show let value ^ +1")]
   canonicalMain <- canonicalizePath mainPath
   canonicalDep <- canonicalizePath depPath
   result <- loadProjectFile [] mainPath
@@ -73,19 +73,19 @@ localImportPaths = withDirectory \root -> do
 
 moduleRootImport :: Test
 moduleRootImport = withDirectory \root -> do
-  let source = "show let shared ≔ +7"
+  let source = "show let shared ^ +7"
   writeProject root [("project/main.tung", "bring shared.tung"), ("modules/shared.tung", source)]
   result <- loadProjectFile [root </> "modules"] (root </> "project/main.tung")
   expectEq "loadeth an import from a module root" (Right (Just source)) (Map.lookup "shared.tung" . projectImports <$> result)
 
 localShadowsModuleRoot :: Test
 localShadowsModuleRoot = withDirectory \root -> do
-  let localSource = "show let shared ≔ +2"
+  let localSource = "show let shared ^ +2"
   writeProject
     root
     [ ("project/main.tung", "bring shared.tung"),
       ("project/shared.tung", localSource),
-      ("modules/shared.tung", "show let shared ≔ +1")
+      ("modules/shared.tung", "show let shared ^ +1")
     ]
   result <- loadProjectFile [root </> "modules"] (root </> "project/main.tung")
   expectEq "local use precedeth a module root" (Right (Just localSource)) (Map.lookup "shared.tung" . projectImports <$> result)
@@ -95,8 +95,8 @@ ambiguousModuleRoots = withDirectory \root -> do
   writeProject
     root
     [ ("project/main.tung", "bring shared.tung"),
-      ("left/shared.tung", "show let left ≔ +1"),
-      ("right/shared.tung", "show let right ≔ +2")
+      ("left/shared.tung", "show let left ^ +1"),
+      ("right/shared.tung", "show let right ^ +2")
     ]
   loadProjectFile [root </> "left", root </> "right"] (root </> "project/main.tung")
     >>= rejectContaining "rejecteth duplicate module-root matches" "ambiguous bring 'shared.tung'"
@@ -114,14 +114,14 @@ ambiguousRelativeImport =
     files =
       [ ("main.tung", "bring left/a.tung bring right/b.tung"),
         ("left/a.tung", "bring shared.tung"),
-        ("left/shared.tung", "show let left ≔ +1"),
+        ("left/shared.tung", "show let left ^ +1"),
         ("right/b.tung", "bring shared.tung"),
-        ("right/shared.tung", "show let right ≔ +2")
+        ("right/shared.tung", "show let right ^ +2")
       ]
 
 canonicalAlias :: Test
 canonicalAlias = withDirectory \root -> do
-  writeProject root [("main.tung", "bring source.tung bring alias.tung"), ("source.tung", "show let value ≔ +1")]
+  writeProject root [("main.tung", "bring source.tung bring alias.tung"), ("source.tung", "show let value ^ +1")]
   createFileLink (root </> "source.tung") (root </> "alias.tung")
   loadProjectFile [] (root </> "main.tung")
     >>= rejectContaining "rejecteth two import paths for one canonical file" "resolveth to the same file"
@@ -133,15 +133,15 @@ editorProject = withDirectory \root -> do
   writeProject
     root
     [ ("main.tung", "bring dep.tung bring missing.tung bring shared.tung"),
-      ("dep.tung", "show let saved ≔ +1"),
-      ("left/shared.tung", "show let left ≔ +1"),
-      ("right/shared.tung", "show let right ≔ +2")
+      ("dep.tung", "show let saved ^ +1"),
+      ("left/shared.tung", "show let left ^ +1"),
+      ("right/shared.tung", "show let right ^ +2")
     ]
   dep <- canonicalizePath (root </> "dep.tung")
-  result <- loadEditorProject [root </> "left", root </> "right"] (Map.singleton (root </> "dep.tung") "show let unsaved ≔ +2") (root </> "main.tung") "bring dep.tung bring missing.tung bring shared.tung"
+  result <- loadEditorProject [root </> "left", root </> "right"] (Map.singleton (root </> "dep.tung") "show let unsaved ^ +2") (root </> "main.tung") "bring dep.tung bring missing.tung bring shared.tung"
   expectEq
     "an editor project readeth unsaved texts and leaveth out unresolved brings"
-    (Right (Map.singleton "dep.tung" "show let unsaved ≔ +2", Map.singleton "dep.tung" dep))
+    (Right (Map.singleton "dep.tung" "show let unsaved ^ +2", Map.singleton "dep.tung" dep))
     ((\Project {projectImports, projectImportPaths} -> (projectImports, projectImportPaths)) <$> result)
 
 withProject :: [(FilePath, String)] -> FilePath -> (Either String Project -> Test) -> Test
@@ -162,10 +162,10 @@ universeRecord = withDirectory \root -> do
   outcomes <-
     traverse
       record
-      [ "show let wrap: [A: *; *] ≔ A let hidden: [A: *; *] ≔ A",
-        "show let wrap: [A: *; *] ≔ [A; A] let hidden: [A: *; *] ≔ *",
-        "show let wrap: [A: *; *] ≔ *",
-        "show let wrap: [A: *; *] ≔ *"
+      [ "show let wrap: [A: *; *] ^ A let hidden: [A: *; *] ^ A",
+        "show let wrap: [A: *; *] ^ [A; A] let hidden: [A: *; *] ^ *",
+        "show let wrap: [A: *; *] ^ *",
+        "show let wrap: [A: *; *] ^ *"
       ]
   expectEq "changed universe constraints of shown names" [[], [], [("a.tung", "wrap")], []] outcomes
 
@@ -201,8 +201,8 @@ interfaceRoundTrip = withDirectory \root -> do
           show base~rose_sample
           show base~depth
           show base~keeps
-          show let a:base~two ≔ base~value base~keep
-          show let number ≔ base~number
+          show let a:base~two ^ base~value base~keep
+          show let number ^ base~number
           """
         ),
         ( "b.tung",
@@ -210,13 +210,13 @@ interfaceRoundTrip = withDirectory \root -> do
           show type two:* { one:two, other:two }
           show class keeps:[A:*; *] { keep:[A; A] }
           bizen:two keeps { x keep ^ x }
-          let secret:two ≔ one
-          show let value:two ≔ secret keep
-          show let number ≔ +7
+          let secret:two ^ one
+          show let value:two ^ secret keep
+          show let number ^ +7
           type box:[A:*; *] { pack:[A; A box] }
           type rose:* { leaf:rose, node:[rose box; rose] }
-          show let rose_sample:rose ≔ (leaf pack @rose) node
-          show let depth:[rose; ℕ] ≔
+          show let rose_sample:rose ^ (leaf pack @rose) node
+          show let depth:[rose; ℕ] ^
             {_:rose ^ ℕ} unbuild rose {_:rose box ^ ℕ}
               0 {child:rose box ^ {below:ℕ ^ below next}}
               {child:rose ^ {below:ℕ ^ below}}
@@ -232,8 +232,8 @@ interfaceRoundTrip = withDirectory \root -> do
       """
       bring a.tung shared
       bring c.tung different
-      let answer:shared~two ≔ shared~a shared~keep
-      let number:ℤ ≔ shared~number
+      let answer:shared~two ^ shared~a shared~keep
+      let number:ℤ ^ shared~number
       """
     expected = [Global (SymbolId (SourceModule "b.tung") "one") [], Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 7), Global (SymbolId (SourceModule "c.tung") "one") [], Literal (SymbolId PrimitiveModule "ℕ") (NaturalValue 1)]
     shared programs = case references programs of
@@ -267,21 +267,21 @@ interfaceProofAudit = withDirectory \root -> do
         (map checked [compiled, loaded])
   where
     sources =
-      [ ("a.tung", "bring b.tung source\nshow source~visible\nshow source~computed\nshow let theorem:ℕ ≔ source~secret"),
+      [ ("a.tung", "bring b.tung source\nshow source~visible\nshow source~computed\nshow let theorem:ℕ ^ source~secret"),
         ( "b.tung",
           equalitySource
             ++ """
                show axiom visible:ℕ
                axiom hidden:ℕ
-               let ignore:[ℕ;*] ≔ {_ ^ ℕ}
-               let annotation:* ≔ hidden ignore
-               show let secret:annotation ≔ 0
-               let add:[ℕ;ℕ;ℕ] ≔ 'add_natural' foreign
-               show let computed:(0 add 0) = 0 ≔ reflect
+               let ignore:[ℕ;*] ^ {_ ^ ℕ}
+               let annotation:* ^ hidden ignore
+               show let secret:annotation ^ 0
+               let add:[ℕ;ℕ;ℕ] ^ 'add_natural' foreign
+               show let computed:(0 add 0) = 0 ^ reflect
                """
         )
       ]
-    source = "bring a.tung shared\nlet selected:ℕ ≔ shared~theorem\nlet allowed:ℕ ≔ shared~visible\nlet computed ≔ shared~computed"
+    source = "bring a.tung shared\nlet selected:ℕ ^ shared~theorem\nlet allowed:ℕ ^ shared~visible\nlet computed ^ shared~computed"
     checked compiled = do
       program <- compileProjectWith compiled RootModule source Map.empty
       selected <- auditProof program "selected"
@@ -305,12 +305,12 @@ interfaceKeys =
   expectEq
     "an interface key followeth its sources and build"
     [True, True, True, True]
-    [ changed (Map.insert "b.tung" "show let b ≔ +2"),
-      changed (Map.insert "a.tung" "bring b.tung show let a ≔ b let c ≔ a"),
+    [ changed (Map.insert "b.tung" "show let b ^ +2"),
+      changed (Map.insert "a.tung" "bring b.tung show let a ^ b let c ^ a"),
       key "other" base /= key "build" base,
       Map.notMember "a.tung" (cacheKeys "build" (Map.map sourceSnapshot (Map.delete "b.tung" base)))
     ]
   where
-    base = Map.fromList [("a.tung", "bring b.tung show let a ≔ b"), ("b.tung", "show let b ≔ +1")]
+    base = Map.fromList [("a.tung", "bring b.tung show let a ^ b"), ("b.tung", "show let b ^ +1")]
     key build sources = Map.lookup "a.tung" (cacheKeys build (Map.map sourceSnapshot sources))
     changed edit = key "build" (edit base) /= key "build" base

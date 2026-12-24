@@ -39,7 +39,7 @@ and runtime erasure is separate.
   solved by assignment. a recursive family is excluded, since eliminating its
   neutral child would unfold without end.
 - when such a family hath no fields, any two of its values are equal, as
-  lean's unit-like structures, so `[a, b: 𝟙; a = b] ≔ reflect` holdeth.
+  lean's unit-like structures, so `[a, b: 𝟙; a = b] ^ reflect` holdeth.
   only types can tell this, so it is the last resort: where kernel conversion
   or the unifier would report a mismatch, or would fail to equate two
   applications part by part, it infereth both sides' types, with the context
@@ -181,8 +181,8 @@ and runtime erasure is separate.
 - the same holdeth for a definition whose value is a type. since universes
   are not cumulative, a hole that fixeth the type's own sort is equated with
   its type's level and stayeth. a lowered hole fixeth a level inside the
-  unfolding: `let types ≔ * list` holdeth only types of the least universe,
-  and `let types ≔ (* @u) list` keepeth `u`.
+  unfolding: `let types ^ * list` holdeth only types of the least universe,
+  and `let types ^ (* @u) list` keepeth `u`.
   keeping such holes would give each occurrence of a relation such as `≈`
   fresh levels, so two unfoldings of one relation would differ in every
   global's levels.
@@ -654,7 +654,7 @@ normalisation.
   an active enclosing recursive binding, which the reference then denoteth. a
   header, lambda, product, case variable, or local let may rebind the spelling
   without making the let recursive. a recursive let needeth an annotation, and
-  an ascribed body `let f ≔ (body: type)` counteth as one.
+  an ascribed body `let f ^ (body: type)` counteth as one.
 
 ### binders, holes, and checking order
 
@@ -662,7 +662,7 @@ normalisation.
   binder depth without a name. named header slots and `@:` requirements lower
   to lambdas and precede bare slots. a header slot may bind a pattern,
   `a ⸴ b: A ∧ B`: the lambda bindeth a hidden local the body matcheth. a
-  let's bracket that endeth in `;`, as `let f: [a:;] ≔ a`, leaveth its result to
+  let's bracket that endeth in `;`, as `let f: [a:;] ^ a`, leaveth its result to
   inference; one that endeth in a binding slot is rejected by the parser.
 - the parser expandeth a slot group, `a, b: A`, to one slot per name, each
   with its own copy of the type's syntax, so `A` is elaborated once per slot
@@ -754,7 +754,7 @@ normalisation.
   `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
   input.
 - an ascription with holes first learneth from the expected type. a header
-  binding its own implicit slots, as a local `[@A:; a, f:;] ≔ …`, is unified
+  binding its own implicit slots, as a local `[@A:; a, f:;] ^ …`, is unified
   with the expected type first; when they agree the body is checked against the
   expected type, so untyped slots have known types, and otherwise against the
   written type, then specialised. an expected type that is still a hole, as a
@@ -896,7 +896,7 @@ type ℕ: * {
   next: [ℕ; ℕ]
 }
 
-let rebuild: [a: ℕ; ℕ] ≔
+let rebuild: [a: ℕ; ℕ] ^
   {_: ℕ ^ ℕ} unbuild ℕ zero {n, ih ^ ih next} a
 
 type identity: [A: *; a: A; A; *] {
@@ -904,7 +904,7 @@ type identity: [A: *; a: A; A; *] {
 }
 
 let rewrite: [@A: *; @a, @b: A; proof: A identity a b;
-  family: [A; *]; value: a family; b family] ≔
+  family: [A; *]; value: a family; b family] ^
   {c, _ ^ c family} unbuild identity @A @a value b proof
 ```
 
@@ -1226,7 +1226,7 @@ patterns, and structural recursion.
   and replaceth each written variable by the matching part. a constructor with
   a clashing constructor at some position is impossible: its method is
   trivial, its rows may be omitted, and a row naming it is redundant. `{}` is
-  accepted when every constructor is impossible, so `[yea = nay; 𝟘] ≔ {}`
+  accepted when every constructor is impossible, so `[yea = nay; 𝟘] ^ {}`
   holdeth.
 - splitting an earlier index reverteth every later bound input whose domain
   dependeth on it, transitively in telescope order, and rebindeth them at the
@@ -1570,7 +1570,7 @@ normalisation and execution share one catalogue, `hostBindings` in
 `option` or `string ∨ A`. the library declareth every key, with its signature, in
 `_foreign.tung` and the `effect/` modules.
 
-`let name:type ≔ 'key' foreign`, at top level, bindeth one trusted host
+`let name:type ^ 'key' foreign`, at top level, bindeth one trusted host
 constant. the kernel checketh the required annotation, then
 `Tung.Core.Host` matcheth its normalised type against the catalogued
 signature: implicit type inputs, explicit inputs the result doth not depend

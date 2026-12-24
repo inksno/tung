@@ -5,7 +5,7 @@ bring finite/zero.tung
 bring is.tung
 
 ## `f diagonal g` taketh each `a` to `g` of `a`'s own value `a (a f)`.
-show let diagonal: [@A, @B: *; f: [A; A; B]; g: [B; B]; A; B] ≔ {
+show let diagonal: [@A, @B: *; f: [A; A; B]; g: [B; B]; A; B] ^ {
   a ^ (a (a f)) g
 }
 
@@ -15,16 +15,16 @@ show let diagonal: [@A, @B: *; f: [A; A; B]; g: [B; B]; A; B] ≔ {
 show let lawvere
   : [@A, @B: *; f: [A; A; B]; g: [B; B]; a: A; hit: (a f) = (f diagonal g);
     ((a (a f)) g) = (a (a f))]
-  ≔ ({h ^ a h} leibnitz hit) symmetry
+  ^ ({h ^ a h} leibnitz hit) symmetry
 
 ## no truth value is its own complement.
-show let ∁_≠: [b: 𝟚; (b ∁) ≠ b] ≔ match b {
+show let ∁_≠: [b: 𝟚; (b ∁) ≠ b] ^ match b {
   yea;
   nay ^ {}
 }
 
 ## cantor's theorem: no `a f` is the subset of the values outside their own
 ## subset, so no `f` reacheth every subset of `A`.
-show let cantor: [@A: *; f: [A; A powerset]; a: A; (a f) ≠ (f diagonal ∁)] ≔ {
+show let cantor: [@A: *; f: [A; A powerset]; a: A; (a f) ≠ (f diagonal ∁)] ^ {
   hit ^ (a (a f)) ∁_≠ (f lawvere ∁ a hit)
 }

@@ -13,7 +13,7 @@ show record ⇛: [@: A category; @: B category; F, G: A ⇒ B; *] {
 }
 
 ## the identity natural transformation.
-show let identity: [@: A category; @: B category; F: A ⇒ B; F ⇛ F] ≔ comatch {
+show let identity: [@: A category; @: B category; F: A ⇒ B; F ⇛ F] ^ comatch {
   a component       ^ category~identity,
   f natural @a₀ @a₁ ^
     ((f F.map) ▽_identity) transit (((f F.map) identity_▽) symmetry)
@@ -31,7 +31,7 @@ show let identity: [@: A category; @: B category; F: A ⇒ B; F ⇛ F] ≔ comat
 # ╰───H───╯
 show let ▽
   : [@: A category; @: B category; @F, @G, @H: A ⇒ B; s: F ⇛ G; t: G ⇛ H; F ⇛ H]
-  ≔ comatch {
+  ^ comatch {
     a component       ^ (a s.component) semigroupoid~▽ (a t.component),
     f natural @a₀ @a₁ ^ >{transit,
       ((f F.map) ▽_▽ (a₁ s.component) (a₁ t.component)) symmetry,
@@ -53,7 +53,7 @@ show let ▽
 show let whisker
   : [@: A category; @: B category; @: C category; @F₀, @F₁: A ⇒ B; s: F₀ ⇛ F₁;
     G: B ⇒ C; (F₀ functor~▷ G) ⇛ (F₁ functor~▷ G)]
-  ≔ comatch {
+  ^ comatch {
     a component       ^ (a s.component) G.map,
     f natural @a₀ @a₁ ^ >{transit,
       ((f F₀.map) G.▽_map (a₁ s.component)) symmetry,
@@ -73,7 +73,7 @@ show let whisker
 show let whisker_co
   : [@: A category; @: B category; @: C category; F: A ⇒ B; @G₀, @G₁: B ⇒ C;
     t: G₀ ⇛ G₁; (F functor~▷ G₀) ⇛ (F functor~▷ G₁)]
-  ≔ comatch {
+  ^ comatch {
     a component       ^ (a F.object) t.component,
     f natural @a₀ @a₁ ^ (f F.map) t.natural
   }
@@ -90,14 +90,14 @@ show let ▷
   : [@: A category; @: B category; @: C category; @F₀, @F₁: A ⇒ B;
     @G₀, @G₁: B ⇒ C; s: F₀ ⇛ F₁; t: G₀ ⇛ G₁;
     (F₀ functor~▷ G₀) ⇛ (F₁ functor~▷ G₁)]
-  ≔ comatch {
+  ^ comatch {
     a component ^
       ((a s.component) G₀.map) semigroupoid~▽ ((a F₁.object) t.component),
     f natural @a₀ @a₁ ^ (
-      let across ≔ (f F₀.map) G₀.map
-      let down ≔ (a₁ s.component) G₀.map
-      let up ≔ (a₀ s.component) G₀.map
-      let along ≔ (f F₁.map) G₀.map
+      let across ^ (f F₀.map) G₀.map
+      let down ^ (a₁ s.component) G₀.map
+      let up ^ (a₀ s.component) G₀.map
+      let along ^ (f F₁.map) G₀.map
       yield >{transit,
         (across ▽_▽ down ((a₁ F₁.object) t.component)) symmetry,
         (_ semigroupoid~▽ ((a₁ F₁.object) t.component)) leibnitz
@@ -116,10 +116,10 @@ show let ▽_▷_▽
     @a: A;
     (a ((s₀ ▽ s₁) ▷ (t₀ ▽ t₁)).component) =
       (a ((s₀ ▷ t₀) ▽ (s₁ ▷ t₁)).component)]
-  ≔ (
-    let first ≔ (a s₀.component) G₀.map
-    let other ≔ (a s₁.component) G₀.map
-    let last ≔ (a F₂.object) t₁.component
+  ^ (
+    let first ^ (a s₀.component) G₀.map
+    let other ^ (a s₁.component) G₀.map
+    let last ^ (a F₂.object) t₁.component
     yield >{transit,
       (_ semigroupoid~▽ (((a F₂.object) t₀.component) semigroupoid~▽ last))
         leibnitz ((a s₀.component) G₀.▽_map (a s₁.component)),
@@ -144,15 +144,15 @@ show let back_⇛
     forth_⇛: [@a₀, @a₁: A; f: a₀ ➝ a₁;
       ((f F.map) semigroupoid~▽ (i @a₁).forth) =
         ((i @a₀).forth semigroupoid~▽ (f G.map))]; G ⇛ F]
-  ≔ comatch {
+  ^ comatch {
     a component       ^ (i @a).back,
     f natural @a₀ @a₁ ^ (
-      let s ≔ (i @a₀).forth
-      let s′ ≔ (i @a₀).back
-      let t ≔ (i @a₁).forth
-      let t′ ≔ (i @a₁).back
-      let up ≔ f F.map
-      let down ≔ f G.map
+      let s ^ (i @a₀).forth
+      let s′ ^ (i @a₀).back
+      let t ^ (i @a₁).forth
+      let t′ ^ (i @a₁).back
+      let up ^ f F.map
+      let down ^ f G.map
       yield >{transit,
         ((down semigroupoid~▽ t′) identity_▽) symmetry,
         (_ semigroupoid~▽ (down semigroupoid~▽ t′)) leibnitz

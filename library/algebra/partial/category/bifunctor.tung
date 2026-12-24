@@ -20,7 +20,7 @@ show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
 show let bimap
   : [@: A category; @: B category; @: C category; @: A bifunctor B C F;
     @a₀, @a₁: A; @b₀, @b₁: B; f: a₀ ➝ a₁; g: b₀ ➝ b₁; (a₀ F b₀) ➝ (a₁ F b₁)]
-  ≔ (f ⸴ g) map
+  ^ (f ⸴ g) map
 
 ## a bifunctor on types is a bifunctor of the category of functions, so the
 ## category laws reach every bifunctor.

@@ -5,7 +5,7 @@ bring often.tung
 
 let can_divide
   : [@: A hath_%; @: A hath_zero; @: A hath_≍; divisor, dividend: A; 𝟚]
-  ≔ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
+  ^ match dividend % divisor { _ ⸴ leftover ^ leftover ≍ zero }
 
 type _fizzbuzz: * {
   fizz    : _fizzbuzz,
@@ -22,7 +22,7 @@ bizen: _fizzbuzz hath_to string { convert ^ {
 } }
 
 let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
-  ≔ match +3 can_divide integer, +5 can_divide integer {
+  ^ match +3 can_divide integer, +5 can_divide integer {
     yea, yea ^ fizzbuzz,
     yea, nay ^ fizz,
     nay, yea ^ buzz,
@@ -30,4 +30,4 @@ let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
   }
 
 let main: 𝟙 effect
-  ≔ +0 till +32 $ map (to_fizzbuzz ▷ (to @string)) $ each write_line
+  ^ +0 till +32 $ map (to_fizzbuzz ▷ (to @string)) $ each write_line

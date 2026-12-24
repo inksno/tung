@@ -11,7 +11,7 @@ show class semigroupoid: [object: *; *] {
 ## reversed composition.
 show let △
   : [@: object semigroupoid; @a, @b, @c: object; g: b ➝ c; f: a ➝ b; a ➝ c]
-  ≔ f ▽ g
+  ^ f ▽ g
 
 bizen fallback: * semigroupoid {
   ➝         ^ →,

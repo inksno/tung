@@ -37,7 +37,7 @@ group =
 proofPolicyForms :: Test
 proofPolicyForms = withDirectory \root -> do
   let owner = root </> "main.tung"
-  writeFile owner "let answer ≔ +1"
+  writeFile owner "let answer ^ +1"
   absent <- proofAxiomPolicy owner
   forms <-
     traverse
@@ -59,7 +59,7 @@ proofPolicyNearestProject = withDirectory \root -> do
       owner = source </> "main.tung"
       dependencies = "dependencies: { sample: { path: ../library } }\n"
   mapM_ (createDirectoryIfMissing True) [library, source]
-  writeFile owner "let answer ≔ +1"
+  writeFile owner "let answer ^ +1"
   writeFile (root </> "tung.yaml") "dependencies: {}\nproof: { axioms: [outer] }\n"
   writeFile (library </> "tung.yaml") "dependencies: {}\nproof: { axioms: [] }\n"
   writeFile (project </> "tung.yaml") (dependencies ++ "proof: { axioms: [trusted] }\n")
@@ -76,7 +76,7 @@ proofPolicyNearestProject = withDirectory \root -> do
 invalidProofPolicy :: String -> String -> Test
 invalidProofPolicy policy fragment = withDirectory \root -> do
   let owner = root </> "main.tung"
-  writeFile owner "let answer ≔ +1"
+  writeFile owner "let answer ^ +1"
   writeFile (root </> "tung.yaml") ("dependencies: {}\nproof: " ++ policy ++ "\n")
   selected <- proofAxiomPolicy owner
   roots <- resolveLibraryRoots owner
@@ -88,16 +88,16 @@ pinnedCheckout = withDirectory \root -> do
   let repository = root </> "source"
       project = root </> "project"
       owner = project </> "main.tung"
-  commit <- initCommitted repository [("value.tung", "show let value ≔ +41")]
-  writeFiles project [("tung.yaml", yamlManifest [("sample", "file://" ++ repository, map toUpper commit)]), ("main.tung", "bring value.tung let answer ≔ value + +1")]
+  commit <- initCommitted repository [("value.tung", "show let value ^ +41")]
+  writeFiles project [("tung.yaml", yamlManifest [("sample", "file://" ++ repository, map toUpper commit)]), ("main.tung", "bring value.tung let answer ^ value + +1")]
   first <- resolveLibraryRoots owner
   imported <- importedSource first owner "value.tung"
-  writeFile (repository </> "value.tung") "show let value ≔ +99"
+  writeFile (repository </> "value.tung") "show let value ^ +99"
   commitAll repository "second"
   renameDirectory repository (root </> "source-moved")
   offline <- resolveLibraryRoots owner
   pure $ case (first, imported, offline) of
-    (Right [firstRoot], Right (Just "show let value ≔ +41"), Right [offlineRoot]) ->
+    (Right [firstRoot], Right (Just "show let value ^ +41"), Right [offlineRoot]) ->
       if firstRoot == offlineRoot then Nothing else Just "git library cache changed after its source moved"
     other -> Just ("pinned git library failed: " ++ show other)
 
@@ -106,12 +106,12 @@ gitSubdirectory = withDirectory \root -> do
   let repository = root </> "source"
       project = root </> "project"
       owner = project </> "main.tung"
-  commit <- initCommitted repository [("library/value.tung", "show let value ≔ +42"), ("outside.tung", "show let outside ≔ +0")]
-  writeFiles project [("tung.yaml", yamlSubdirManifest [("library", repository, commit, "library")]), ("main.tung", "bring value.tung let answer ≔ value")]
+  commit <- initCommitted repository [("library/value.tung", "show let value ^ +42"), ("outside.tung", "show let outside ^ +0")]
+  writeFiles project [("tung.yaml", yamlSubdirManifest [("library", repository, commit, "library")]), ("main.tung", "bring value.tung let answer ^ value")]
   roots <- resolveLibraryRoots owner
   imported <- importedSource roots owner "value.tung"
   pure $ case (roots, imported) of
-    (Right [libraryRoot], Right (Just "show let value ≔ +42"))
+    (Right [libraryRoot], Right (Just "show let value ^ +42"))
       | takeFileName libraryRoot == "library" -> Nothing
     other -> Just ("git library subdirectory failed: " ++ show other)
 
@@ -120,18 +120,18 @@ distinctGitSubdirectories = withDirectory \root -> do
   let repository = root </> "source"
       project = root </> "project"
       owner = project </> "main.tung"
-  commit <- initCommitted repository [("first/first.tung", "show let one ≔ +1"), ("second/second.tung", "show let two ≔ +2")]
+  commit <- initCommitted repository [("first/first.tung", "show let one ^ +1"), ("second/second.tung", "show let two ^ +2")]
   writeFiles
     project
     [ ("tung.yaml", yamlSubdirManifest [("first", repository, commit, "first"), ("second", repository, commit, "second")]),
-      ("main.tung", "bring first.tung bring second.tung let answer ≔ one + two")
+      ("main.tung", "bring first.tung bring second.tung let answer ^ one + two")
     ]
   roots <- resolveLibraryRoots owner
   one <- importedSource roots owner "first.tung"
   two <- importedSource roots owner "second.tung"
   expectEq
     "distinct git subdirectories load independently"
-    (Right 2, Right (Just "show let one ≔ +1"), Right (Just "show let two ≔ +2"))
+    (Right 2, Right (Just "show let one ^ +1"), Right (Just "show let two ^ +2"))
     (length <$> roots, one, two)
 
 conflictingGitSubdirectoryNames :: Test
@@ -139,8 +139,8 @@ conflictingGitSubdirectoryNames = withDirectory \root -> do
   let repository = root </> "source"
       project = root </> "project"
       owner = project </> "main.tung"
-  commit <- initCommitted repository [("library/value.tung", "show let value ≔ +1")]
-  writeFiles project [("tung.yaml", yamlSubdirManifest [("first", repository, commit, "library"), ("second", repository, commit, "library")]), ("main.tung", "let answer ≔ +1")]
+  commit <- initCommitted repository [("library/value.tung", "show let value ^ +1")]
+  writeFiles project [("tung.yaml", yamlSubdirManifest [("first", repository, commit, "library"), ("second", repository, commit, "library")]), ("main.tung", "let answer ^ +1")]
   rejectRoots "rejecteth two names for one git subdirectory" ["repository '" ++ repository ++ "' subdirectory 'library'", "library 'first'", "library 'second'"] owner
 
 escapedGitSubdirectory :: Test
@@ -154,7 +154,7 @@ escapedGitSubdirectory = withDirectory \root -> do
   createDirectoryLink outside (repository </> "escape")
   commitAll repository "symlink"
   commit <- headCommit repository
-  writeFiles project [("tung.yaml", yamlSubdirManifest [("escape", repository, commit, "escape")]), ("main.tung", "let answer ≔ +1")]
+  writeFiles project [("tung.yaml", yamlSubdirManifest [("escape", repository, commit, "escape")]), ("main.tung", "let answer ^ +1")]
   rejectRoots "rejecteth a git library subdirectory outside its checkout" ["escapeth checkout"] owner
 
 localPathDependency :: Test
@@ -163,17 +163,17 @@ localPathDependency = withDirectory \root -> do
       project = root </> "project"
       owner = project </> "main.tung"
       source = library </> "value.tung"
-  writeFiles library [("value.tung", "show let value ≔ +41")]
-  writeFiles project [("tung.yaml", "dependencies:\n  sample:\n    path: ../source\n"), ("main.tung", "bring value.tung let answer ≔ value + +1")]
+  writeFiles library [("value.tung", "show let value ^ +41")]
+  writeFiles project [("tung.yaml", "dependencies:\n  sample:\n    path: ../source\n"), ("main.tung", "bring value.tung let answer ^ value + +1")]
   first <- resolveLibraryRoots owner
   firstImport <- importedSource first owner "value.tung"
-  writeFile source "show let value ≔ +99"
+  writeFile source "show let value ^ +99"
   second <- resolveLibraryRoots owner
   secondImport <- importedSource second owner "value.tung"
   expected <- canonicalizePath library
   expectEq
     "local library path tracketh source edits"
-    (Right [expected], Right (Just "show let value ≔ +41"), Right [expected], Right (Just "show let value ≔ +99"))
+    (Right [expected], Right (Just "show let value ^ +41"), Right [expected], Right (Just "show let value ^ +99"))
     (first, firstImport, second, secondImport)
 
 transitivePathDependency :: Test
@@ -181,15 +181,15 @@ transitivePathDependency = withDirectory \root -> do
   let owner = root </> "project/main.tung"
   writeFiles
     root
-    [ ("dependency/dep.tung", "show let answer ≔ +42"),
-      ("parent/parent.tung", "bring dep.tung show let value ≔ answer"),
+    [ ("dependency/dep.tung", "show let answer ^ +42"),
+      ("parent/parent.tung", "bring dep.tung show let value ^ answer"),
       ("parent/tung.yaml", "dependencies:\n  dependency:\n    path: ../dependency\n"),
       ("project/tung.yaml", "dependencies:\n  parent:\n    path: ../parent\n"),
-      ("project/main.tung", "bring parent.tung let outcome ≔ value")
+      ("project/main.tung", "bring parent.tung let outcome ^ value")
     ]
   roots <- resolveLibraryRoots owner
   imported <- importedSource roots owner "dep.tung"
-  expectEq "transit local path resolveth" (Right 2, Right (Just "show let answer ≔ +42")) (length <$> roots, imported)
+  expectEq "transit local path resolveth" (Right 2, Right (Just "show let answer ^ +42")) (length <$> roots, imported)
 
 importedSource :: Either String [FilePath] -> FilePath -> FilePath -> IO (Either String (Maybe String))
 importedSource (Left message) _ _ = pure (Left message)
@@ -199,7 +199,7 @@ importedSource (Right roots) owner name = do
 
 rejectManifest :: String -> String -> [String] -> Test
 rejectManifest label yaml fragments = withDirectory \root -> do
-  writeFiles root [("main.tung", "let answer ≔ +1"), ("tung.yaml", yaml)]
+  writeFiles root [("main.tung", "let answer ^ +1"), ("tung.yaml", yaml)]
   rejectRoots label fragments (root </> "main.tung")
 
 rejectRoots :: String -> [String] -> FilePath -> Test
@@ -211,12 +211,12 @@ transitiveCheckout = withDirectory \root -> do
       parent = root </> "parent"
       project = root </> "project"
       owner = project </> "main.tung"
-  dependencyCommit <- initCommitted dependency [("dep.tung", "show let answer ≔ +42")]
-  parentCommit <- initCommitted parent [("parent.tung", "bring dep.tung show let value ≔ answer"), ("tung.yaml", yamlManifest [("dependency", dependency, dependencyCommit)])]
-  writeFiles project [("tung.yaml", yamlManifest [("parent", "../parent", parentCommit)]), ("main.tung", "bring parent.tung let outcome ≔ value")]
+  dependencyCommit <- initCommitted dependency [("dep.tung", "show let answer ^ +42")]
+  parentCommit <- initCommitted parent [("parent.tung", "bring dep.tung show let value ^ answer"), ("tung.yaml", yamlManifest [("dependency", dependency, dependencyCommit)])]
+  writeFiles project [("tung.yaml", yamlManifest [("parent", "../parent", parentCommit)]), ("main.tung", "bring parent.tung let outcome ^ value")]
   resolved <- resolveLibraryRoots owner
   imported <- importedSource resolved owner "dep.tung"
-  expectEq "transit git library resolveth" (Right 2, Right (Just "show let answer ≔ +42")) (length <$> resolved, imported)
+  expectEq "transit git library resolveth" (Right 2, Right (Just "show let answer ^ +42")) (length <$> resolved, imported)
 
 sharedTransitivePin :: Test
 sharedTransitivePin = withDirectory \root -> do
@@ -258,7 +258,7 @@ conflictingPathNames = withDirectory \root -> do
       project = root </> "project"
       owner = project </> "main.tung"
   createDirectory source
-  writeFiles project [("main.tung", "let answer ≔ +1"), ("tung.yaml", "dependencies:\n  first:\n    path: ../source\n  second:\n    path: ../source\n")]
+  writeFiles project [("main.tung", "let answer ^ +1"), ("tung.yaml", "dependencies:\n  first:\n    path: ../source\n  second:\n    path: ../source\n")]
   resolved <- canonicalizePath source
   rejectRoots "rejecteth two names for one local library path" ["path '" ++ resolved ++ "'", "library 'first'", "library 'second'"] owner
 
@@ -266,19 +266,19 @@ conflictingPathAndGitSources :: Test
 conflictingPathAndGitSources = withDirectory \root -> do
   let source = root </> "source"
       owner = root </> "project/main.tung"
-  commit <- initCommitted source [("value.tung", "show let value ≔ +1")]
+  commit <- initCommitted source [("value.tung", "show let value ^ +1")]
   writeFiles
     root
     [ ("parent/tung.yaml", yamlManifest [("shared", source, commit)]),
       ("project/tung.yaml", "dependencies:\n  parent:\n    path: ../parent\n  shared:\n    path: ../source\n"),
-      ("project/main.tung", "let answer ≔ +1")
+      ("project/main.tung", "let answer ^ +1")
     ]
   rejectRoots "rejecteth a local path and git pin for one library name" ["library 'shared'", commit, "local path"] owner
 
 invalidPathSource :: Test
 invalidPathSource = withDirectory \root -> do
   let owner = root </> "main.tung"
-  writeFiles root [("main.tung", "let answer ≔ +1"), ("tung.yaml", "dependencies:\n  sample:\n    path: missing\n")]
+  writeFiles root [("main.tung", "let answer ^ +1"), ("tung.yaml", "dependencies:\n  sample:\n    path: missing\n")]
   missing <- resolveLibraryRoots owner
   writeFile (root </> "tung.yaml") "dependencies:\n  sample:\n    path: .\n    repo: elsewhere\n    hash: '0123456789012345678901234567890123456789'\n"
   mixed <- resolveLibraryRoots owner
@@ -289,8 +289,8 @@ invalidPathSource = withDirectory \root -> do
 dependencyVersions :: FilePath -> IO (FilePath, String, String)
 dependencyVersions root = do
   let repository = root </> "dependency"
-  first <- initCommitted repository [("dep.tung", "show let answer ≔ +1")]
-  writeFile (repository </> "dep.tung") "show let answer ≔ +2"
+  first <- initCommitted repository [("dep.tung", "show let answer ^ +1")]
+  writeFile (repository </> "dep.tung") "show let answer ^ +2"
   commitAll repository "second"
   second <- headCommit repository
   pure (repository, first, second)
@@ -304,7 +304,7 @@ createDiamondWith root left right = do
   parents <- traverse createParent [("left", left), ("right", right)]
   let project = root </> "project"
       owner = project </> "main.tung"
-  writeFiles project [("tung.yaml", yamlManifest [(name, "../" ++ name, commit) | (name, commit) <- parents]), ("main.tung", "let answer ≔ +1")]
+  writeFiles project [("tung.yaml", yamlManifest [(name, "../" ++ name, commit) | (name, commit) <- parents]), ("main.tung", "let answer ^ +1")]
   pure owner
   where
     createParent (name, (dependency, dependencyName, commit)) = do

@@ -3,12 +3,12 @@ show type nat: * {
   next: [nat; nat]
 }
 
-show let plus: [nat; nat; nat] ≔ {
+show let plus: [nat; nat; nat] ^ {
   zero,   b ^ b,
   a next, b ^ (a plus b) next
 }
 
 ## private: not visible to importers.
-let double: [a: nat; nat] ≔ a plus a
+let double: [a: nat; nat] ^ a plus a
 
-show let four: nat ≔ ((zero next) next) double
+show let four: nat ^ ((zero next) next) double

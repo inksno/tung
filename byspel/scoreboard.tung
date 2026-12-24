@@ -53,7 +53,7 @@ record standing: * {
   points: ℤ
 }
 
-let equal_team: [team; team; 𝟚] ≔ {
+let equal_team: [team; team; 𝟚] ^ {
   north, north ^ yea,
   south, south ^ yea,
   east,  east  ^ yea,
@@ -61,13 +61,13 @@ let equal_team: [team; team; 𝟚] ≔ {
   _,     _     ^ nay
 }
 
-let checked_score: [score: ℤ; string ∨ ℤ] ≔ match score < +0 {
+let checked_score: [score: ℤ; string ∨ ℤ] ^ match score < +0 {
   yea ^ 'a score cannot be negative' inject₀,
   nay ^ score inject₁
 }
 
 let ordered_scoreline: [g: game; home_score, away_score: ℤ; string ∨ scoreline]
-  ≔ match home_score ≤ away_score, away_score ≤ home_score {
+  ^ match home_score ≤ away_score, away_score ≤ home_score {
     yea, yea ^
       (comatch {
         home        ^ g.home,
@@ -99,26 +99,26 @@ let ordered_scoreline: [g: game; home_score, away_score: ℤ; string ∨ scoreli
   }
 
 let scoreline_of: [g: game; string ∨ scoreline]
-  ≔ g.home_score checked_score $ bind {
+  ^ g.home_score checked_score $ bind {
     home_score ^
       g.away_score checked_score $ bind (g ordered_scoreline home_score)
   }
 
-let settle: [g: game; match_outcome] ≔ match g scoreline_of {
+let settle: [g: game; match_outcome] ^ match g scoreline_of {
   line inject₁   ^ line finished,
   reason inject₀ ^
     (comatch { home ^ g.home, away ^ g.away, reason ^ reason }) cancelled
 }
 
-let delay_of: [luck: float; ℕ] ≔ match (luck · 30.0) ⌊ $ bind (to @(ℕ option)) {
+let delay_of: [luck: float; ℕ] ^ match (luck · 30.0) ⌊ $ bind (to @(ℕ option)) {
   delay some ^ delay,
   none       ^ 0
 }
 
 let start: [g: game; (match_outcome task) effect]
-  ≔ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
+  ^ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
 
-let add_outcome: [standing; match_outcome; standing] ≔ {
+let add_outcome: [standing; match_outcome; standing] ^ {
   s, _ cancelled ^ s,
   s, line
     finished ^ match s.team equal_team line.home, s.team equal_team line.away {
@@ -138,9 +138,9 @@ let add_outcome: [standing; match_outcome; standing] ≔ {
 
 let apply_outcome
   : [standings: standing list; outcome: match_outcome; standing list]
-  ≔ standings map {s ^ s add_outcome outcome}
+  ^ standings map {s ^ s add_outcome outcome}
 
-let print_outcome: [match_outcome; 𝟙 effect] ≔ {
+let print_outcome: [match_outcome; 𝟙 effect] ^ {
   line finished ^ >{then,
     line.home to @string $ write,
     ' ' write,
@@ -159,7 +159,7 @@ let print_outcome: [match_outcome; 𝟙 effect] ≔ {
   }
 }
 
-let print_standing: [s: standing; 𝟙 effect] ≔ >{then,
+let print_standing: [s: standing; 𝟙 effect] ^ >{then,
   s.team to @string $ write,
   ':' write,
   s.points to @string $ write,
@@ -171,7 +171,7 @@ let print_standing: [s: standing; 𝟙 effect] ≔ >{then,
   }
 }
 
-let fixtures: game list ≔ >{‥,
+let fixtures: game list ^ >{‥,
   comatch { home ^ north, home_score ^ +3, away ^ south, away_score ^ +1 },
   comatch { home ^ east, home_score ^ +2, away ^ west, away_score ^ +2 },
   comatch { home ^ south, home_score ^ -1, away ^ east, away_score ^ +4 },
@@ -179,7 +179,7 @@ let fixtures: game list ≔ >{‥,
   empty
 }
 
-let initial_standings: standing list ≔ >{‥,
+let initial_standings: standing list ^ >{‥,
   comatch { team ^ north, played ^ +0, points ^ +0 },
   comatch { team ^ south, played ^ +0, points ^ +0 },
   comatch { team ^ east, played ^ +0, points ^ +0 },
@@ -189,12 +189,12 @@ let initial_standings: standing list ≔ >{‥,
 
 ## a cancelled or crashed task leaveth no outcomes.
 let finished_outcomes: [waited: (match_outcome option) list; match_outcome list]
-  ≔ match waited sequence {
+  ^ match waited sequence {
     outcomes some ^ outcomes,
     none          ^ empty
   }
 
-let report: [outcomes: match_outcome list; 𝟙 effect] ≔ >{then,
+let report: [outcomes: match_outcome list; 𝟙 effect] ^ >{then,
   '' write_line,
   'outcomes' write_line,
   outcomes each print_outcome,
@@ -203,7 +203,7 @@ let report: [outcomes: match_outcome list; 𝟙 effect] ≔ >{then,
   outcomes gather₁ initial_standings apply_outcome $ each print_standing
 }
 
-let main: 𝟙 effect ≔ >{then,
+let main: 𝟙 effect ^ >{then,
   'launching match jobs' write_line,
   fixtures traverse start $ bind {tasks ^ tasks traverse wait} $ map
     finished_outcomes $ bind report

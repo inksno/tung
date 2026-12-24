@@ -4,6 +4,6 @@ bring type/reverse.tung
 
 ## a value that `·` keepeth when it cometh last: the rightmost `some`
 ## winneth, and `none` is `one`.
-show let last: [A: *; *] ≔ (A first) reverse
+show let last: [A: *; *] ^ (A first) reverse
 
-show let last_of: [@A: *; a: A option; A last] ≔ (a first~make) reverse~make
+show let last_of: [@A: *; a: A option; A last] ^ (a first~make) reverse~make

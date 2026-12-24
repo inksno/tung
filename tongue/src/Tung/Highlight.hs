@@ -27,7 +27,7 @@ data SourceSyntax = SourceSyntax
 
 -- a `let`, `type`, `class`, `bizen`, or `axiom` from its keyword, or a member
 -- from its start: a constructor, a field, a class's member, or a bizen's row.
--- the header endeth where the body beginneth: after `≔`, at the brace of a
+-- the header endeth where the body beginneth: after `^`, at the brace of a
 -- type, class, or bizen, or at a row's `^`; one without a body is all header.
 data DeclarationSummary = DeclarationSummary
   { declarationKind :: String,
@@ -113,7 +113,7 @@ declaration children = do
     else Nothing
   where
     isSign = \case
-      TreeLeaf Leaf {leafPiece = Just piece} -> pieceToken piece == Just TEquals
+      TreeLeaf Leaf {leafPiece = Just piece} -> pieceToken piece == Just TMapsTo
       _ -> False
 
 -- the last doc comment before a declaration: `##` lines, or `/** … */`.

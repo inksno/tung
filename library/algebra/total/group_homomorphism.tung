@@ -22,14 +22,14 @@ show record homomorphism: [domain, codomain: *; @: domain group_+;
 show let kernel
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a: domain; *]
-  ≔ (a f.map) = zero
+  ^ (a f.map) = zero
 
 ## a homomorphism sendeth `zero` to `zero`: the image of `zero` added to
 ## itself is itself, and cancelling it leaveth `zero`.
 show let zero_map
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     ((zero @domain) f.map) = zero]
-  ≔ ((zero @domain) f.map) +_cancel ((zero @domain) f.map) zero >{transit,
+  ^ ((zero @domain) f.map) +_cancel ((zero @domain) f.map) zero >{transit,
     ((zero @domain) f.+_map zero) symmetry,
     f.map leibnitz ((zero @domain) +_zero),
     (((zero @domain) f.map) zero_+) symmetry
@@ -39,7 +39,7 @@ show let zero_map
 show let -_map
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a: domain; ((a -) f.map) = ((a f.map) -)]
-  ≔ (a f.map) -_unique ((a -) f.map) >{transit,
+  ^ (a f.map) -_unique ((a -) f.map) >{transit,
     ((a -) f.+_map a) symmetry,
     f.map leibnitz (a -_+),
     f zero_map
@@ -49,13 +49,13 @@ show let -_map
 show let kernel_zero
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     f kernel (zero @domain)]
-  ≔ f zero_map
+  ^ f zero_map
 
 ## the kernel is closed under sums.
 show let kernel_+
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a + b)]
-  ≔ >{transit,
+  ^ >{transit,
     a f.+_map b,
     (_ + (b f.map)) leibnitz in_a,
     (zero +) leibnitz in_b,
@@ -66,13 +66,13 @@ show let kernel_+
 show let kernel_-
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a: domain; in_a: f kernel a; f kernel (a -)]
-  ≔ >{transit, f -_map a, - leibnitz in_a, zero_-}
+  ^ >{transit, f -_map a, - leibnitz in_a, zero_-}
 
 ## the kernel is normal: it is closed under turning by any value.
 show let kernel_turn
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; in_a: f kernel a; f kernel <{+, b, a, b -}]
-  ≔ >{transit,
+  ^ >{transit,
     (b + a) f.+_map (b -),
     (_ + ((b -) f.map)) leibnitz (b f.+_map a),
     {c ^ <{+, b f.map, c, (b -) f.map}} leibnitz in_a,
@@ -85,13 +85,13 @@ show let kernel_turn
 show let image_zero
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     f.map image (zero @codomain)]
-  ≔ (comatch { preimage ^ zero, reach ^ f zero_map }) truncate~inside
+  ^ (comatch { preimage ^ zero, reach ^ f zero_map }) truncate~inside
 
 ## the image is closed under sums.
 show let image_+
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     c, d: codomain; s: f.map image c; t: f.map image d; f.map image (c + d)]
-  ≔ s bind {
+  ^ s bind {
     p ^
       t functor~map {
         q ^ comatch {
@@ -109,7 +109,7 @@ show let image_+
 show let image_-
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     b: codomain; s: f.map image b; f.map image (b -)]
-  ≔ s functor~map {
+  ^ s functor~map {
     p ^ comatch {
       preimage ^ (p.preimage -),
       reach    ^ (f -_map p.preimage) transit (- leibnitz p.reach)
@@ -121,7 +121,7 @@ show let image_-
 show let fibre_kernel
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; equal: (a f.map) = (b f.map); f kernel (a -+ b)]
-  ≔ >{transit,
+  ^ >{transit,
     (a -) f.+_map b,
     (_ + (b f.map)) leibnitz (f -_map a),
     {c ^ (c -) + (b f.map)} leibnitz equal,
@@ -131,7 +131,7 @@ show let fibre_kernel
 show let kernel_fibre
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; in_kernel: f kernel (a -+ b); (a f.map) = (b f.map)]
-  ≔ (a f.map) -+_zero (b f.map) <{transit,
+  ^ (a f.map) -+_zero (b f.map) <{transit,
     ((_ + (b f.map)) leibnitz (f -_map a)) symmetry,
     ((a -) f.+_map b) symmetry,
     in_kernel
@@ -141,7 +141,7 @@ show let kernel_fibre
 show let coset
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; *]
-  ≔ f kernel (a -+ b)
+  ^ f kernel (a -+ b)
 
 ## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
 ## quotient by the kernel's cosets (`induced`), sending a coset to the image
@@ -150,12 +150,12 @@ show let coset
 show let induced
   : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
     f: domain homomorphism codomain; domain quotient (f coset); codomain]
-  ≔ codomain_set quotient~out f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
+  ^ codomain_set quotient~out f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
 
 show let induced_injective
   : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
     f: domain homomorphism codomain; s, t: domain quotient (f coset);
     (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
-  ≔ codomain_set quotient~out_injective f.map {
+  ^ codomain_set quotient~out_injective f.map {
     a, b, r ^ (f kernel_fibre a b r) =_to_≡
   } (f fibre_kernel) s t

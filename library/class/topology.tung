@@ -17,7 +17,7 @@ show record among: [@I, @A: *; f: [I; A; *]; a: A; *] {
 }
 
 ## the values in both `f` and `g`.
-show let meet: [@A: *; f, g: [A; *]; A; *] ≔ {a ^ (a f) ∧ (a g)}
+show let meet: [@A: *; f, g: [A; *]; A; *] ^ {a ^ (a f) ∧ (a g)}
 
 ## a topology on `A`: which parts of `A` are open. the whole and the empty
 ## part are open, two open parts meet in an open part, and any family of open
@@ -33,24 +33,24 @@ show class topology: [A: *; *] {
 }
 
 ## every value of `f` is a value of `g`.
-show let subset: [@A: *; f, g: [A; *]; *] ≔ [a: A; a f; a g]
+show let subset: [@A: *; f, g: [A; *]; *] ^ [a: A; a f; a g]
 
 ## every part lieth under itself.
-show let subset_reflect: [@A: *; f: [A; *]; f subset f] ≔ {_, held ^ held}
+show let subset_reflect: [@A: *; f: [A; *]; f subset f] ^ {_, held ^ held}
 
 ## lying under goeth through.
 show let subset_transit
   : [@A: *; f, g, h: [A; *]; below_g: f subset g; below_h: g subset h;
     f subset h]
-  ≔ {a, held ^ a below_h (a below_g held)}
+  ^ {a, held ^ a below_h (a below_g held)}
 
 ## a meet lieth under its former part.
-show let meet_subset_former: [@A: *; f, g: [A; *]; (f meet g) subset f] ≔ {
+show let meet_subset_former: [@A: *; f, g: [A; *]; (f meet g) subset f] ^ {
   _, held ^ held project₀
 }
 
 ## a meet lieth under its latter part.
-show let meet_subset_latter: [@A: *; f, g: [A; *]; (f meet g) subset g] ≔ {
+show let meet_subset_latter: [@A: *; f, g: [A; *]; (f meet g) subset g] ^ {
   _, held ^ held project₁
 }
 
@@ -58,48 +58,48 @@ show let meet_subset_latter: [@A: *; f, g: [A; *]; (f meet g) subset g] ≔ {
 show let subset_meet
   : [@A: *; f, g, h: [A; *]; below_f: h subset f; below_g: h subset g;
     h subset (f meet g)]
-  ≔ {a, held ^ (a below_f held) ⸴ (a below_g held)}
+  ^ {a, held ^ (a below_f held) ⸴ (a below_g held)}
 
 ## the values that `f` sendeth into `g`.
-show let preimage: [@A, @B: *; f: [A; B]; g: [B; *]; A; *] ≔ {a: A ^ (a f) g}
+show let preimage: [@A, @B: *; f: [A; B]; g: [B; *]; A; *] ^ {a: A ^ (a f) g}
 
 ## the preimage by `identity` is the part.
 show let identity_preimage: [@A: *; f: [A; *]; ((identity @A) preimage f) = f]
-  ≔ reflect
+  ^ reflect
 
 ## the preimage by a composite is the preimage of the preimage.
 show let ▷_preimage
   : [@A, @B, @C: *; f: [A; B]; g: [B; C]; h: [C; *];
     ((f ▷ g) preimage h) = >{preimage, f, g, h}]
-  ≔ reflect
+  ^ reflect
 
 ## a preimage keepeth lying under.
 show let preimage_subset
   : [@A, @B: *; f: [A; B]; g, h: [B; *]; below: g subset h;
     (f preimage g) subset (f preimage h)]
-  ≔ {a, held ^ (a f) below held}
+  ^ {a, held ^ (a f) below held}
 
 ## a preimage keepeth meets.
 show let preimage_meet
   : [@A, @B: *; f: [A; B]; g, h: [B; *];
     (f preimage (g meet h)) = ((f preimage g) meet (f preimage h))]
-  ≔ reflect
+  ^ reflect
 
 ## two open parts join to an open part, as a family over `𝟚`.
 show let either_open
   : [@: A topology; f, g: [A; *]; f_open: f open; g_open: g open;
     ((_ if f g) among _) open]
-  ≔ (_ if f g) join_open {c ^ match c {
+  ^ (_ if f g) join_open {c ^ match c {
     yea ^ f_open,
     nay ^ g_open
   }}
 
 ## a function is continuous when the preimage of every open part is open.
 show let continuous: [@: A topology; @: B topology; f: [A; B]; *]
-  ≔ [g: [B; *]; g open; (f preimage g) open]
+  ^ [g: [B; *]; g open; (f preimage g) open]
 
 ## `identity` is continuous.
-show let identity_continuous: [@: A topology; (identity @A) continuous] ≔ {
+show let identity_continuous: [@: A topology; (identity @A) continuous] ^ {
   _, f_open ^ f_open
 }
 
@@ -107,4 +107,4 @@ show let identity_continuous: [@: A topology; (identity @A) continuous] ≔ {
 show let ▷_continuous
   : [@: A topology; @: B topology; @: C topology; f: [A; B]; g: [B; C];
     f_continuous: f continuous; g_continuous: g continuous; (f ▷ g) continuous]
-  ≔ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}
+  ^ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}

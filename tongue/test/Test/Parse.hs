@@ -20,34 +20,35 @@ group =
 
 accepted :: [(String, String)]
 accepted =
-  [ ("inferred value", "let answer ≔ +42"),
-    ("value annotation", "let answer:ℤ ≔ +42"),
-    ("declaration endeth at the next declaration", "let answer:ℤ ≔ +42 let other ≔ +1"),
-    ("value annotation may be a quantified function type", "let identity:[@a:*; [a; a]] ≔ { x ^ x }"),
-    ("an inferred slot type", "let identity: [x:;] ≔ x"),
+  [ ("inferred value", "let answer ^ +42"),
+    ("value annotation", "let answer:ℤ ^ +42"),
+    ("declaration endeth at the next declaration", "let answer:ℤ ^ +42 let other ^ +1"),
+    ("value annotation may be a quantified function type", "let identity:[@a:*; [a; a]] ^ { x ^ x }"),
+    ("an inferred slot type", "let identity: [x:;] ^ x"),
     ("a class with several parents", "class child:[a:*; *] a hath_≍, a hath_one {}"),
-    ("an inferred result after a bare slot", "let identity: [ℤ;] ≔ {x ^ x}"),
-    ("bare slots describe a function value", "let identity:[@a:*; a; a] ≔ { x ^ x }"),
-    ("named slot with inferred result", "let identity:[@a:*; x: a;] ≔ x"),
-    ("type parameters before value arguments", "let constant:[@a:*; @b:*; x:a; _:b; a] ≔ x"),
-    ("names before one colon share its type", "let constant:[@a, @b:*; x, y:a; _:b; a] ≔ x let twice:[@: o₀, @: o₁:*; *] ≔ o₀"),
-    ("patterns before one colon share its type", "let add:[a lower, b lower:; ℕ] ≔ a + b"),
-    ("constraints, then type parameters, then values", "let keep:[@a:*; @:a hath_≍; @b:*; x:a; y:b; a] ≔ x"),
-    ("quantified parameter kind may be a type constructor", "let choose:[f:[@a:[*; *]; ℤ a; ℤ]; ℤ] ≔ +1"),
-    ("named prefix and nested bare argument", "let f: [@b:*; @c:*; @d:*; x:; y: b; [c; d]; d] ≔ { z ^ z }"),
-    ("infix slot pattern with or without grouping", "type ∧: [a:*; b:*; *] { both: [a; b; a ∧ b] } let f:[(a both b): a ∧ b; ℤ] ≔ +1 let g:[a both b: a ∧ b; ℤ] ≔ +1"),
-    ("sorry is an expression", "let answer:ℤ ≔ sorry"),
-    ("string-keyed foreign let", "let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign"),
-    ("adjacent declarations and final yield", "let x ≔ +1 let y ≔ +2 yield x + y"),
-    ("type aliases", "let count:* ≔ ℤ let answer:count ≔ +42 let powerset:[a:*; *] ≔ a → 𝟚"),
-    ("type composition aliases", "let paired:* ≔ >{pair, ℤ, string, unicode} let nested:* ≔ >{pair, >{pair, ℤ, string}, string}"),
+    ("an inferred result after a bare slot", "let identity: [ℤ;] ^ {x ^ x}"),
+    ("bare slots describe a function value", "let identity:[@a:*; a; a] ^ { x ^ x }"),
+    ("named slot with inferred result", "let identity:[@a:*; x: a;] ^ x"),
+    ("type parameters before value arguments", "let constant:[@a:*; @b:*; x:a; _:b; a] ^ x"),
+    ("names before one colon share its type", "let constant:[@a, @b:*; x, y:a; _:b; a] ^ x let twice:[@: o₀, @: o₁:*; *] ^ o₀"),
+    ("patterns before one colon share its type", "let add:[a lower, b lower:; ℕ] ^ a + b"),
+    ("constraints, then type parameters, then values", "let keep:[@a:*; @:a hath_≍; @b:*; x:a; y:b; a] ^ x"),
+    ("quantified parameter kind may be a type constructor", "let choose:[f:[@a:[*; *]; ℤ a; ℤ]; ℤ] ^ +1"),
+    ("named prefix and nested bare argument", "let f: [@b:*; @c:*; @d:*; x:; y: b; [c; d]; d] ^ { z ^ z }"),
+    ("infix slot pattern with or without grouping", "type ∧: [a:*; b:*; *] { both: [a; b; a ∧ b] } let f:[(a both b): a ∧ b; ℤ] ^ +1 let g:[a both b: a ∧ b; ℤ] ^ +1"),
+    ("sorry is an expression", "let answer:ℤ ^ sorry"),
+    ("a let inside a row", "let next: [ℕ; ℕ] ^ { n ^ (let m ^ n let k: ℕ ^ m yield k + 1) }"),
+    ("string-keyed foreign let", "let plus:[ℤ; ℤ; ℤ] ^ 'add_integer' foreign"),
+    ("adjacent declarations and final yield", "let x ^ +1 let y ^ +2 yield x + y"),
+    ("type aliases", "let count:* ^ ℤ let answer:count ^ +42 let powerset:[a:*; *] ^ a → 𝟚"),
+    ("type composition aliases", "let paired:* ^ >{pair, ℤ, string, unicode} let nested:* ^ >{pair, >{pair, ℤ, string}, string}"),
     ("algebraic data", "type option: [a:*; *] { none: a option, some: [a; a option] }"),
     ("adjacent constructor signatures", "type list: [a:*; *] { empty: a list, ‥: [a; a list; a list] }"),
     ("higher-kinded data parameter", "type free: [f:[*; *]; a:*; *] { done: [a; f free a], more: [(f free a) f; f free a] }"),
     ("nullary signatures and empty data", "type ℕ: * { zero: ℕ, suc: [ℕ; ℕ] } type 𝟘: * {}"),
     ("a function type may start a constructor header", "type _request: [a:*; *] { ask: [[ℤ; a]; a _request], stop: a _request }"),
-    ("effect is an ordinary type constructor", "let echo:[string; 𝟙 effect] ≔ write let main:𝟙 effect ≔ 'x' echo"),
-    ("fast declarations take a let header and may be shown", "fast echo:𝟙 effect ≔ echo show fast count:[n:ℕ; 𝟙 effect] ≔ (n next) count"),
+    ("effect is an ordinary type constructor", "let echo:[string; 𝟙 effect] ^ write let main:𝟙 effect ^ 'x' echo"),
+    ("fast declarations take a let header and may be shown", "fast echo:𝟙 effect ^ echo show fast count:[n:ℕ; 𝟙 effect] ^ (n next) count"),
     ("class members and laws need no separators", "class identity:[a:*; *] { identity:[a; a], hath_≍:[a; a], rule:[x: a; (x identity) = x] }"),
     ("class member with local type parameters", "class owner:[a:*; *] { member:[@b:*; b; a] }"),
     ("higher-order class members", "class catamorphism:[f:[*; *]; *] { gather₀:[@a:*; @b:*; a f; b; [a; b; b]; b] }"),
@@ -55,68 +56,69 @@ accepted =
     ("class member requirement", "class hath_traverse:[f:[*; *]; *] { traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] }"),
     ("class without parameters", "class marker:* { mark:ℤ }"),
     ("class with a binary type constructor", "class category:[➝:[*; *; *]; *] { hath_≍:[@a:*; a ➝ a] }"),
-    ("a named input that no call writeth", "class category:[@object:*; ➝:[object; object; *]; *] { identity:[@a:object; a ➝ a] } let twice:[@: object:*; @➝:[object; object; *]; *] ≔ ➝"),
-    ("law sides may contain local blocks", "class identity:[a:*; *] { rule:[x: a; (let y ≔ x yield y) = (let z ≔ x yield z)] }"),
+    ("a named input that no call writeth", "class category:[@object:*; ➝:[object; object; *]; *] { identity:[@a:object; a ➝ a] } let twice:[@: object:*; @➝:[object; object; *]; *] ^ ➝"),
+    ("law sides may contain local blocks", "class identity:[a:*; *] { rule:[x: a; (let y ^ x yield y) = (let z ^ x yield z)] }"),
     ("law parameters use ordinary bracket parsing", "class identity:[a:*; *] { rule:[x:; x = x] }"),
     ("bizen members are rows that take inputs as patterns", "bizen:[@a:*; @:a hath_≍; (a box) hath_≍] { (x box) ≍ (y box) ^ x ≍ y }"),
     ("bizen uses second-is-function order", "class convert:[a:*; b:*; *] { convert:[a; b] } bizen:ℤ convert string { x convert ^ 'x' }"),
     ("bizen heads may be function types", "bizen:[@a:*; a; a] marker {} bizen:ℤ marker [@a:*; a; a] (ℤ list) {}"),
     ("commas part bizen members", "bizen:ℤ linked { x first ^ x, @a x second ^ x first, third @_ ^ +1 }"),
-    ("show prefixeth declarations", "show let answer ≔ +42 show let count:* ≔ ℤ show type option: [a:*; *] { none: a option, some: [a; a option] } show class hath_≍:[a:*; *] { ≍:[a; a; 𝟚] }"),
+    ("show prefixeth declarations", "show let answer ^ +42 show let count:* ^ ℤ show type option: [a:*; *] { none: a option, some: [a; a option] } show class hath_≍:[a:*; *] { ≍:[a; a; 𝟚] }"),
     ("re-exports", "bring file.tung show file~value show file~first, file~second"),
     ("matches", "yield match +1, 'yes' { +0, 'yes' ^ +1, _, _ ^ +0 }"),
     ("anonymous curried function", "yield {x, y, z ^ z}"),
     ("empty consuming match", "yield match x {}"),
-    ("local blocks", "yield (let x ≔ +1 let y ≔ +2 yield x + y)")
+    ("local blocks", "yield (let x ^ +1 let y ^ +2 yield x + y)")
   ]
 
 rejected :: [(String, String, String)]
 rejected =
   [ ("bare final expression requireth yield", "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show", "42"),
     ("axiom requireth a type annotation", "expected 'name:' after axiom", "axiom bad"),
-    ("type composition requireth a closing brace", "expected ',' or '}' after composition item", "let bad:* ≔ >{pair, ℤ, string"),
-    ("declaration requireth a body", "expected an expression", "let answer ≔"),
-    ("fast requireth a name", "expected fast name", "fast : 𝟙 effect ≔ x"),
-    ("value annotation requireth equals", "expected '≔' after let annotation", "let answer:ℤ +42"),
-    ("function annotation requireth equals", "expected '≔' after let annotation", "let identity:[x:ℤ; ℤ] x"),
-    ("value annotation requireth a type", "expected an expression", "let answer: ≔ +42"),
-    ("omitted argument types require positional binders", "expected an expression", "let bad:[x:[]; ℤ] ≔ x"),
-    ("duplicate type parameters", "'a' nameth two slots of one bracket", "let bad:[@a:*; @a:*; x:a; a] ≔ x"),
-    ("nested quantifiers have distinct names", "'a' nameth two slots of one bracket", "let bad:[f:[@a:*; @a:*; a; a]; ℤ] ≔ +1"),
-    ("polymorphic type parameter requireth a kind", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a; x:a; a] ≔ x"),
-    ("type parameter requireth a name", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a:*; @; x:a; a] ≔ x"),
-    ("named slots precede bare slots", "named slots and requirements must precede bare slots", "let bad: [@a:*; @b:*; @c:*; x:; a; y: b; c] ≔ x"),
-    ("a comma doth not separate bare slots", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[[ℤ, ℤ]; ℤ] ≔ x"),
-    ("a slot group requireth a colon", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[x, y; ℤ] ≔ x"),
+    ("type composition requireth a closing brace", "expected ',' or '}' after composition item", "let bad:* ^ >{pair, ℤ, string"),
+    ("declaration requireth a body", "expected an expression", "let answer ^"),
+    ("fast requireth a name", "expected fast name", "fast : 𝟙 effect ^ x"),
+    ("a definition is written with ^", "expected ':' or '^' after let name", "let answer ≔ +42"),
+    ("value annotation requireth ^", "expected '^' after let annotation", "let answer:ℤ +42"),
+    ("function annotation requireth ^", "expected '^' after let annotation", "let identity:[x:ℤ; ℤ] x"),
+    ("value annotation requireth a type", "expected an expression", "let answer: ^ +42"),
+    ("omitted argument types require positional binders", "expected an expression", "let bad:[x:[]; ℤ] ^ x"),
+    ("duplicate type parameters", "'a' nameth two slots of one bracket", "let bad:[@a:*; @a:*; x:a; a] ^ x"),
+    ("nested quantifiers have distinct names", "'a' nameth two slots of one bracket", "let bad:[f:[@a:*; @a:*; a; a]; ℤ] ^ +1"),
+    ("polymorphic type parameter requireth a kind", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a; x:a; a] ^ x"),
+    ("type parameter requireth a name", "implicit parameters require '@name:type', '@_:type', or '@:requirement'", "let bad:[@a:*; @; x:a; a] ^ x"),
+    ("named slots precede bare slots", "named slots and requirements must precede bare slots", "let bad: [@a:*; @b:*; @c:*; x:; a; y: b; c] ^ x"),
+    ("a comma doth not separate bare slots", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[[ℤ, ℤ]; ℤ] ^ x"),
+    ("a slot group requireth a colon", "a bracket's slots are separated by ';', and ',' joineth names that share one type, as in [a, b: A; B]", "let bad:[x, y; ℤ] ^ x"),
     ("class member requireth a bracketed type", "expected a class member, as name: type, or '}'", "class bad:[a:*; *] { member a }"),
     ("a class signature endeth in a kind", "brackets requireth a final result expression", "class bad:[a:*] {}"),
-    ("a let bracket requireth a result", "end the bracket with ';' to infer it", "let identity: [x: ℤ] ≔ x"),
+    ("a let bracket requireth a result", "end the bracket with ';' to infer it", "let identity: [x: ℤ] ^ x"),
     ("a parent is a class, not a binder", "expected ',' or '{' after a class's parent", "class bad:[a:*; *] b:a hath_≍ {}"),
     ("a comma requireth another parent", "expected a class's parent, or '{' and its members", "class bad:[a:*; *] a hath_≍, {}"),
-    ("a class requireth members", "expected a class's parent, or '{' and its members", "class bad:[a:*; *] let one ≔ +1"),
-    ("an implicit slot is no result", "end the bracket with ';' to infer it", "let identity: [@a: *] ≔ {x: a ^ x}"),
-    ("an omitted result needeth an input", "expected an expression", "let bad: [;] ≔ +1"),
-    ("an inner bracket requireth its result", "expected an expression", "let bad: [x: [ℤ;]; ℤ] ≔ +1"),
+    ("a class requireth members", "expected a class's parent, or '{' and its members", "class bad:[a:*; *] let one ^ +1"),
+    ("an implicit slot is no result", "end the bracket with ';' to infer it", "let identity: [@a: *] ^ {x: a ^ x}"),
+    ("an omitted result needeth an input", "expected an expression", "let bad: [;] ^ +1"),
+    ("an inner bracket requireth its result", "expected an expression", "let bad: [x: [ℤ;]; ℤ] ^ +1"),
     ("a class member requireth its result", "expected an expression", "class bad:[a:*; *] { rule:[x:a;] }"),
     ("member brackets require a final result expression", "brackets requireth a final result expression", "class bad:[a:*; *] { rule:[x:a] }"),
     ("bring requireth a path", "expected a bring path", "bring"),
     ("extensionless bring path", "bring path 'often' must end in '.tung'", "bring often"),
-    ("qualified type alias name", "declared name 'left~right' must be unqualified", "let left~right:* ≔ ℤ"),
+    ("qualified type alias name", "declared name 'left~right' must be unqualified", "let left~right:* ^ ℤ"),
     ("qualified data name", "declared name 'left~right' must be unqualified", "type left~right: * { value: left~right }"),
     ("qualified constructor name", "declared name 'left~right' must be unqualified", "type value: * { left~right: value }"),
     ("qualified class name", "declared name 'left~right' must be unqualified", "class left~right:[a:*; *] { op:[a; a] }"),
     ("qualified class member name", "declared name 'right~op' must be unqualified", "class left:[a:*; *] { right~op:[a; a] }"),
-    ("a class member hath no body", "expected ',' or '}' after a class member", "class bad:[a:*; *] { same:[x: a; a] ≔ x }"),
+    ("a class member hath no body", "expected ',' or '}' after a class member", "class bad:[a:*; *] { same:[x: a; a] ^ x }"),
     ("bizen evidence cannot be shown", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show bizen:ℤ missing {}"),
-    ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ≔ 'add_integer' foreign"),
-    ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ≔ ('add_integer' foreign)"),
-    ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:;] ≔ (let plus:[ℤ; ℤ; ℤ] ≔ 'add_integer' foreign yield +1)"),
+    ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ^ 'add_integer' foreign"),
+    ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ^ ('add_integer' foreign)"),
+    ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:;] ^ (let plus:[ℤ; ℤ; ℤ] ^ 'add_integer' foreign yield +1)"),
     ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring collection/list.tung list~short"),
     ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring collection/list.tung sequence/list"),
     ("show requireth a name", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show"),
     ("show cannot prefix use", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show bring often.tung"),
     ("show cannot prefix an expression", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show +42"),
-    ("local block requireth yield", "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show", "yield (let x ≔ +1 x)"),
+    ("local block requireth yield", "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show", "yield (let x ^ +1 x)"),
     ("no comma before a closing brace", "expected a constructor, as name: type, or '}'", "type bit: * { low: bit, }"),
     ("a constructor needeth a name", "a constructor needeth a name", "type bit: * { _: bit }"),
     ("type requireth a body", "expected type name and ':signature'", "type option"),
@@ -130,16 +132,16 @@ rejected =
     ("association requireth a combining function", "composition requireth a function and at least two operands", "yield >{}"),
     ("association requireth values", "composition requireth a function and at least two operands", "yield <{f}"),
     ("association requireth at least two values", "composition requireth a function and at least two operands", "yield >{f, a}"),
-    ("a bizen member is no let", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { let ≍ ≔ same }"),
+    ("a bizen member is no let", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { let ≍ ^ same }"),
     ("a bizen member is no declaration", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { ≍ ^ same, type inner:* {} }"),
     ("a bizen member is headed by its name", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { 'a' ^ same }"),
     ("commas part bizen members", "expected ',' or '}' after a member", "bizen:ℤ hath_≍ { ≍ ^ same; ≭ ^ other }"),
-    ("bizen requireth named members", "expected '{' after bizen type", "bizen:ℤ hath_≍ ≔ same")
+    ("bizen requireth named members", "expected '{' after bizen type", "bizen:ℤ hath_≍ ^ same")
   ]
 
 -- the old slot separator nameth the new one.
 slotComma :: Test
-slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'" `isInfixOf`) (const False) (parseProgram "let bad:[x:ℤ, ℤ;] ≔ x"))
+slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'" `isInfixOf`) (const False) (parseProgram "let bad:[x:ℤ, ℤ;] ^ x"))
 
 importCases :: [Test]
 importCases =
@@ -189,7 +191,7 @@ parserProperties =
   [ propertyTest ("property: top-level let boundary " ++ show separator) $
       QuickCheck.forAll (QuickCheck.chooseInteger (-999, 999)) \first ->
         QuickCheck.forAll (QuickCheck.chooseInteger (-999, 999)) \second ->
-          let source = "let first ≔ " ++ integerSource first ++ separator ++ "let second ≔ " ++ integerSource second
+          let source = "let first ^ " ++ integerSource first ++ separator ++ "let second ^ " ++ integerSource second
               summary declarations = [(declarationName, sketch declarationBody) | Declaration {..} <- declarations]
            in QuickCheck.counterexample source (fmap summary (parseSource source) QuickCheck.=== Right [("first", integerSource first), ("second", integerSource second)])
   | separator <- [" ", "\n", "\t", " # boundary\n", " /* boundary */ "]
@@ -208,14 +210,14 @@ recoveryCases =
   ]
     ++ [ expectEq label (expected, Nothing, 1) (summary source)
        | (label, source, expected) <-
-           [ ("recovery doth not promote members from a malformed class", "class broken:* {\nnested:ℤ ≔ sorry\n}\nlet after:ℤ ≔ sorry", ["after"]),
-             ("an unclosed delimiter preventeth suffix recovery", "let before:ℤ ≔ sorry\nclass broken:* {\nlet nested:ℤ ≔ sorry\nlet after:ℤ ≔ sorry", ["before"]),
-             ("a lexical error retaineth only complete prefix declarations", "let before:ℤ ≔ sorry\nlet broken ≔ '\nlet after:ℤ ≔ sorry", ["before"])
+           [ ("recovery doth not promote members from a malformed class", "class broken:* {\nnested:ℤ ^ sorry\n}\nlet after:ℤ ^ sorry", ["after"]),
+             ("an unclosed delimiter preventeth suffix recovery", "let before:ℤ ^ sorry\nclass broken:* {\nlet nested:ℤ ^ sorry\nlet after:ℤ ^ sorry", ["before"]),
+             ("a lexical error retaineth only complete prefix declarations", "let before:ℤ ^ sorry\nlet broken ^ '\nlet after:ℤ ^ sorry", ["before"])
            ]
        ]
   where
-    complete = "let before:ℤ ≔ sorry\nyield sorry"
-    broken = "# 😀\nlet before:ℤ ≔ sorry\nlet broken ≔ )\nlet after:ℤ ≔ sorry\nyield sorry"
+    complete = "let before:ℤ ^ sorry\nyield sorry"
+    broken = "# 😀\nlet before:ℤ ^ sorry\nlet broken ^ )\nlet after:ℤ ^ sorry\nyield sorry"
     names declarations = [declarationName | (_, Declaration {declarationName}) <- declarations]
     summary source =
       let (declarations, yielded, failures) = recoverSnapshot (sourceSnapshot source)
@@ -274,7 +276,7 @@ brokenTree =
         tree -> ([], treeText tree)
     )
   where
-    source = "let a ≔ 1\nlet b ≔\nlet c ≔ 2\n"
+    source = "let a ^ 1\nlet b ^\nlet c ^ 2\n"
 
 -- each local binder is seen from itself to the end of what bindeth it: a
 -- slot by the later slots and the body, a block's let by the rest of the
@@ -283,13 +285,13 @@ localScopes :: Test
 localScopes =
   expectEq
     "the parser scopeth each local binder"
-    [ ("n", "n: ℕ; x: n fan; ℕ] ≔ (let k ≔ n yield {0 ^ k, m next ^ m} x)"),
-      ("x", "x: n fan; ℕ] ≔ (let k ≔ n yield {0 ^ k, m next ^ m} x)"),
-      ("k", "k ≔ n yield {0 ^ k, m next ^ m} x)"),
+    [ ("n", "n: ℕ; x: n fan; ℕ] ^ (let k ^ n yield {0 ^ k, m next ^ m} x)"),
+      ("x", "x: n fan; ℕ] ^ (let k ^ n yield {0 ^ k, m next ^ m} x)"),
+      ("k", "k ^ n yield {0 ^ k, m next ^ m} x)"),
       ("m", "m next ^ m"),
       ("next", "next ^ m"),
       ("A", "A: *; *] { get: A }"),
-      ("p", "p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ≔ {@c ^ c}"),
+      ("p", "p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ^ {@c ^ c}"),
       ("y", "y: ℕ; ({z: ℕ ^ z} y) = y]"),
       ("z", "z: ℕ ^ z"),
       ("c", "c ^ c")
@@ -298,5 +300,5 @@ localScopes =
   where
     -- an inner bracket or lambda of a header keepeth its own scope, and a
     -- typed or implicit binder is scoped like a bare one.
-    source = "let f: [n: ℕ; x: n fan; ℕ] ≔ (let k ≔ n yield {0 ^ k, m next ^ m} x)\nclass got: [A: *; *] { get: A }\nlet g: [p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ≔ {@c ^ c}\n"
+    source = "let f: [n: ℕ; x: n fan; ℕ] ^ (let k ^ n yield {0 ^ k, m next ^ m} x)\nclass got: [A: *; *] { get: A }\nlet g: [p: [y: ℕ; ({z: ℕ ^ z} y) = y]; ℕ] ^ {@c ^ c}\n"
     slice (start, end) = take (end - start) (drop start source)

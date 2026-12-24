@@ -95,7 +95,7 @@ bizen: [@: A ring_commutative; (A complex) ring_commutative] {
 ## the norm of a product is the product of the norms.
 show let ‖_·
   : [@: R ring_commutative; z, w: R complex; ((z · w) ‖) = ((z ‖) · (w ‖))]
-  ≔ match z, w {
+  ^ match z, w {
     a +i b, c +i d ^ >{‥, a, b, c, d, list~empty} solve
       (((((v₁ · v₃) -) + (v₀ · v₂)) · (((v₁ · v₃) -) + (v₀ · v₂))) +
         (((v₀ · v₃) + (v₁ · v₂)) · ((v₀ · v₃) + (v₁ · v₂))))
@@ -103,7 +103,7 @@ show let ‖_·
   }
 
 show let ‖_nonnegative: [@: R continuum; z: R complex; (z ‖) nonnegative]
-  ≔ match z {
+  ^ match z {
     a +i b ^
       (a · a) +_nonnegative (b · b) (a square_nonnegative)
         (b square_nonnegative)
@@ -112,7 +112,7 @@ show let ‖_nonnegative: [@: R continuum; z: R complex; (z ‖) nonnegative]
 ## a complex number of norm `zero` or less is `zero`.
 show let ‖_zero
   : [@: R continuum; z: R complex; held: ((z ‖) -) nonnegative; z = zero]
-  ≔ match z {
+  ^ match z {
     a +i b ^
       +i leibnitz_both
         (a square_zero
@@ -130,10 +130,10 @@ show let ‖_zero
 ## a complex number that is not `zero` hath a positive norm.
 show let ‖_positive
   : [@: R continuum; z: R complex; apart: z ≠ zero; (z ‖) positive]
-  ≔ {held ^ (z ‖_zero held) apart}
+  ^ {held ^ (z ‖_zero held) apart}
 
 show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)]
-  ≔ match ((z ‖) -) decide {
+  ^ match ((z ‖) -) decide {
     yes inject₀ ^ (z ‖_zero yes) inject₀,
     no inject₁  ^ {
       same ^
@@ -148,7 +148,7 @@ show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)
 show let ‖_+
   : [@: R continuum; z, w: R complex;
     ((((z ‖) + (z ‖)) + ((w ‖) + (w ‖))) + (((z + w) ‖) -)) nonnegative]
-  ≔ match z, w {
+  ^ match z, w {
     a +i b, c +i d ^
       (((a + (c -)) +i (b + (d -))) ‖_nonnegative) as
         (>{‥, a, b, c, d, list~empty} solve
@@ -162,7 +162,7 @@ show let ‖_+
 show let ‖_+_lower
   : [@: R continuum; z, w: R complex;
     (((((z + w) ‖) + ((z + w) ‖)) + ((z ‖) + (z ‖))) + ((w ‖) -)) nonnegative]
-  ≔ match z, w {
+  ^ match z, w {
     a +i b, c +i d ^
       ((((a + a) + c) +i ((b + b) + d)) ‖_nonnegative) as
         (>{‥, a, b, c, d, list~empty} solve

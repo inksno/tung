@@ -14,20 +14,20 @@ bring number/natural.tung
 bring number/natural_sum.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: A monoid_·; a: A; ℕ; A] ≔ {
+show let power: [@: A monoid_·; a: A; ℕ; A] ^ {
   0      ^ one,
   m next ^ (a power m) · a
 }
 
 ## `n !` multiplieth the numbers from `1` up to `n`.
-show let !: [ℕ; ℕ] ≔ {
+show let !: [ℕ; ℕ] ^ {
   0      ^ 1,
   m next ^ (m !) · (m next)
 }
 
 ## `n choose k` counteth the ways to choose `k` of `n` things, by pascal's
 ## rule: a choice from `n next` things either leaveth the last or taketh it.
-show let choose: [ℕ; ℕ; ℕ] ≔ {
+show let choose: [ℕ; ℕ; ℕ] ^ {
   _,      0      ^ 1,
   0,      _ next ^ 0,
   m next, j next ^ (m choose j) + (m choose (j next))
@@ -35,14 +35,14 @@ show let choose: [ℕ; ℕ; ℕ] ≔ {
 
 ## there is one way to choose nothing. it is proved, not computed, for any
 ## `n`, since `choose` taketh `n` apart first.
-show let choose_zero: [n: ℕ; (n choose 0) = 1] ≔ match n {
+show let choose_zero: [n: ℕ; (n choose 0) = 1] ^ match n {
   0      ^ reflect,
   _ next ^ reflect
 }
 
 ## there is no way to choose more things than there are.
 show let choose_above: [n, k: ℕ; above: n below k; (n choose k) = 0]
-  ≔ match n, k {
+  ^ match n, k {
     _,      0      ^ match above {},
     0,      _ next ^ reflect,
     m next, j next ^
@@ -53,7 +53,7 @@ show let choose_above: [n, k: ℕ; above: n below k; (n choose k) = 0]
   }
 
 ## there is one way to choose every thing.
-show let choose_self: [n: ℕ; (n choose n) = 1] ≔ match n {
+show let choose_self: [n: ℕ; (n choose n) = 1] ^ match n {
   0      ^ reflect,
   m next ^
     ((_ + (m choose (m next))) leibnitz (m choose_self)) transit
@@ -62,7 +62,7 @@ show let choose_self: [n: ℕ; (n choose n) = 1] ≔ match n {
 
 ## taking away a smaller `j` leaveth one more than taking away `j next`.
 let lemma_∸_next: [m, j: ℕ; below: j below m; (m ∸ j) = ((m ∸ (j next)) next)]
-  ≔ match m, j {
+  ^ match m, j {
     0,       _       ^ match below {},
     _ next,  0       ^ reflect,
     m′ next, j′ next ^ m′ lemma_∸_next j′ below
@@ -70,21 +70,21 @@ let lemma_∸_next: [m, j: ℕ; below: j below m; (m ∸ j) = ((m ∸ (j next)) 
 
 ## a number whose next is not at most `b` is at least `b`.
 let lemma_≤_nay: [a, b: ℕ; above: ((a next) ≤ b) = nay; (b ≤ a) = yea]
-  ≔ match a, b {
+  ^ match a, b {
     _,       0       ^ reflect,
     0,       _ next  ^ match above {},
     a′ next, b′ next ^ a′ lemma_≤_nay b′ above
   }
 
 ## the last two of three factors may swap places.
-let lemma_·_turn: [a, b, c: ℕ; ((a · b) · c) = ((a · c) · b)] ≔ >{transit,
+let lemma_·_turn: [a, b, c: ℕ; ((a · b) · c) = ((a · c) · b)] ^ >{transit,
   a ·_· b c,
   (a · _) leibnitz (b ·_commute c),
   (a ·_· c b) symmetry
 }
 
 ## the first two of three summands may swap places.
-let lemma_+_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ≔ >{transit,
+let lemma_+_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ^ >{transit,
   (a +_+ b c) symmetry,
   (_ + c) leibnitz (a +_commute b),
   b +_+ a c
@@ -96,7 +96,7 @@ let lemma_choose_power
   : [n, j, r, b: ℕ;
     ((n choose (j next)) · (r · (b power (n ∸ j)))) =
       ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))]
-  ≔ ((j next) ≤ n) inspect @𝟚 @{
+  ^ ((j next) ≤ n) inspect @𝟚 @{
     _ ^
       ((n choose (j next)) · (r · (b power (n ∸ j)))) =
         ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))
@@ -107,7 +107,7 @@ let lemma_choose_power
         (((n choose (j next)) · _) leibnitz
           ((r ·_· (b power (n ∸ (j next))) b) symmetry)),
     nay, above ^ (
-      let no_way ≔ n choose_above (j next) (j lemma_≤_nay n above)
+      let no_way ^ n choose_above (j next) (j lemma_≤_nay n above)
       yield >{transit,
         (_ · (r · (b power (n ∸ j)))) leibnitz no_way,
         (r · (b power (n ∸ j))) zero_·,
@@ -118,7 +118,7 @@ let lemma_choose_power
   }
 
 ## the `k`th term of `(a + b) power n`.
-let term: [a, b, n, k: ℕ; ℕ] ≔ (n choose k) · ((a power k) · (b power (n ∸ k)))
+let term: [a, b, n, k: ℕ; ℕ] ^ (n choose k) · ((a power k) · (b power (n ∸ k)))
 
 ## pascal's rule on terms: a term of the next power gathereth the term below
 ## it times `a` and the term beside it times `b`.
@@ -126,9 +126,9 @@ let lemma_term_next
   : [a, b, m, j: ℕ;
     (a term b (m next) (j next)) =
       (((a term b m j) · a) + ((a term b m (j next)) · b))]
-  ≔ (
-    let p ≔ a power j
-    let x ≔ (p · a) · (b power (m ∸ j))
+  ^ (
+    let p ^ a power j
+    let x ^ (p · a) · (b power (m ∸ j))
     yield >{transit,
       (m choose j) +_· (m choose (j next)) x,
       (_ + ((m choose (j next)) · x)) leibnitz
@@ -148,13 +148,13 @@ show let binomial
   : [a, b, n: ℕ;
     ((a + b) power n) =
       ((n next) Σ {k ^ (n choose k) · ((a power k) · (b power (n ∸ k)))})]
-  ≔ match n {
+  ^ match n {
     0      ^ reflect,
     m next ^ (
-      let s ≔ (m next) Σ (a term b m)
-      let with_a ≔ {k ^ (a term b m k) · a}
-      let with_b ≔ {k ^ (a term b m k) · b}
-      let last: ((m next) with_b) = 0 ≔ >{transit,
+      let s ^ (m next) Σ (a term b m)
+      let with_a ^ {k ^ (a term b m k) · a}
+      let with_b ^ {k ^ (a term b m k) · b}
+      let last: ((m next) with_b) = 0 ^ >{transit,
         (_ · b) leibnitz
           ((_ · ((a power (m next)) · (b power (m ∸ (m next))))) leibnitz
             (m choose_above (m next) (m below_next))),
@@ -162,7 +162,7 @@ show let binomial
           (((a power (m next)) · (b power (m ∸ (m next)))) zero_·),
         b zero_·
       }
-      let first: (0 with_b) = (a term b (m next) 0) ≔ >{transit,
+      let first: (0 with_b) = (a term b (m next) 0) ^ >{transit,
         (_ · b) leibnitz ((_ · (one · (b power m))) leibnitz (m choose_zero)),
         (_ · b) leibnitz ((one · (b power m)) one_·),
         (_ · b) leibnitz ((b power m) one_·),

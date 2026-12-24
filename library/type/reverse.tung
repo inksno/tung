@@ -21,7 +21,7 @@ bizen: [@: A monoid_·; (A reverse) monoid_·] {
   (a make) ·_one ^ make leibnitz (a monoid_multiply~one_·)
 }
 
-let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ≔ a ·_/
+let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ^ a ·_/
 
 bizen: [@: A group_·; (A reverse) group_·] {
   (a make) /   ^ (a /) make,

@@ -11,7 +11,7 @@ bring is.tung
 show type bare: [A: *; *] { make: [A; A bare] }
 
 ## the value a bare wrappeth.
-show let unmake: [@A: *; a make: A bare; A] ≔ a
+show let unmake: [@A: *; a make: A bare; A] ^ a
 
 bizen: bare functor {
   (a make) map f        ^ (a f) make,

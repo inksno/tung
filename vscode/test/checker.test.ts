@@ -36,7 +36,7 @@ test("proof requests distinguish inherited and empty axiom policies", () => {
 });
 test("proof checking reporteth the selected closure and its policy verdict", async () => {
   const model = {
-    text: "type =:[@A:*; x:A; A;*] { reflect:x = @A x }\ntype one:* { only:one }\nlet proved:only = only ≔ reflect\nlet unfinished:one ≔ sorry\naxiom assumed:only = only\nlet dependent:only = only ≔ assumed",
+    text: "type =:[@A:*; x:A; A;*] { reflect:x = @A x }\ntype one:* { only:one }\nlet proved:only = only ^ reflect\nlet unfinished:one ^ sorry\naxiom assumed:only = only\nlet dependent:only = only ^ assumed",
   };
   const proved = await compiler.proof(model, [], "proved", 0, []).result;
   assert.equal(proved.kind, "proof");
@@ -82,7 +82,7 @@ test("proof checking reporteth the selected closure and its policy verdict", asy
   }
 });
 test("a successful check carrieth each sorry goal with its span and context", async () => {
-  const source = "# 𝟙\nlet twice:[x:ℤ; ℤ] ≔ sorry\nlet value:ℤ ≔ +1";
+  const source = "# 𝟙\nlet twice:[x:ℤ; ℤ] ^ sorry\nlet value:ℤ ^ +1";
   const output = await compiler.check({ text: source }, []).result;
   const start = source.indexOf("sorry");
   assert.deepEqual(output, {
@@ -131,7 +131,7 @@ test("checker reuseth one versioned session and cancellable requests", async (co
   bridge.configure(undefined, [], process.env.TUNG_EXECUTABLE);
   context.after(() => bridge.dispose());
   assert(bridge.findExecutable(), "install tung or set TUNG_EXECUTABLE");
-  const model = { text: "let value:ℤ ≔ +1" };
+  const model = { text: "let value:ℤ ^ +1" };
   const checked = bridge.check(model, [], 3);
   const typed = bridge.typeOf(model, [], "value", 3);
   const formatted = bridge.format(
@@ -163,7 +163,7 @@ test("checker reuseth one versioned session and cancellable requests", async (co
 const besideDep = (context: TestContext) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "tung-unsaved-"));
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, "dep.tung"), "show let saved ≔ +0");
+  fs.writeFileSync(path.join(root, "dep.tung"), "show let saved ^ +0");
   const uri = pathToFileURL(path.join(root, "main.tung")).href;
   return {
     model: (text: string) => ({ uri, text }),
@@ -174,13 +174,13 @@ const besideDep = (context: TestContext) => {
 };
 test("source and unsaved import changes invalidate the compiled cache", async (context) => {
   const { model, dep } = besideDep(context);
-  const imported = "bring dep.tung\nlet value ≔ exported";
+  const imported = "bring dep.tung\nlet value ^ exported";
   for (const [source, annotation, value, expected] of [
     [imported, "ℤ", "+1", "ℤ"],
     [imported, "string", "'new'", "string"],
-    ["bring dep.tung\nlet value ≔ +2", "string", "'new'", "ℤ"],
+    ["bring dep.tung\nlet value ^ +2", "string", "'new'", "ℤ"],
   ]) {
-    const texts = dep(`show let exported:${annotation} ≔ ${value}`);
+    const texts = dep(`show let exported:${annotation} ^ ${value}`);
     assert.deepEqual(
       await compiler.typeOf(model(source), texts, "value").result,
       {
@@ -193,21 +193,21 @@ test("source and unsaved import changes invalidate the compiled cache", async (c
 
 test("a corrected import cleareth a cached failure", async (context) => {
   const { model, dep } = besideDep(context);
-  const source = "bring dep.tung\nlet value ≔ exported";
-  const broken = dep("show let exported ≔ missing");
+  const source = "bring dep.tung\nlet value ^ exported";
+  const broken = dep("show let exported ^ missing");
   const first = await compiler.check(model(source), broken).result;
   assert(first.kind === "check");
   assert.equal(first.diagnostics.length, 1);
   assert.equal(first.diagnostics[0].path, "dep.tung");
   assert.match(first.diagnostics[0].message, /unknown name 'missing'/);
   assert.deepEqual(await compiler.check(model(source), broken).result, first);
-  const corrected = dep("show let exported:ℤ ≔ +3");
+  const corrected = dep("show let exported:ℤ ^ +3");
   assert.deepEqual(
     await compiler.typeOf(model(source), corrected, "value").result,
     { kind: "type", type: "ℤ" },
   );
   const edited = await compiler.check(
-    model("bring dep.tung\nlet value ≔ missing"),
+    model("bring dep.tung\nlet value ^ missing"),
     corrected,
   ).result;
   assert(edited.kind === "check");

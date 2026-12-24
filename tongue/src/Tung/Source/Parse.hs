@@ -427,11 +427,11 @@ letDeclaration fixpoint tokens = do
     TColon : rest -> do
       (ty, afterType) <- unscoped (typeRoles . letAnnotation) rest
       case afterType of
-        TEquals : body -> pure (Just ty, body)
-        _ -> failAt afterType ("expected '≔' after " ++ keyword ++ " annotation")
-    TEquals : _ | fixpoint -> failAt afterHeader "a fast declaration requireth a type annotation"
-    TEquals : body -> pure (Nothing, body)
-    _ -> failAt afterHeader ("expected ':' or '≔' after " ++ keyword ++ " name")
+        TMapsTo : body -> pure (Just ty, body)
+        _ -> failAt afterType ("expected '^' after " ++ keyword ++ " annotation")
+    TMapsTo : _ | fixpoint -> failAt afterHeader "a fast declaration requireth a type annotation"
+    TMapsTo : body -> pure (Nothing, body)
+    _ -> failAt afterHeader ("expected ':' or '^' after " ++ keyword ++ " name")
   let ty = fst <$> annotation
       typeDefinition = maybe False sorted ty
       modifiers = "declaration" : [if typeDefinition then "typeFunction" else "applied" | maybe False callable ty]
@@ -454,11 +454,11 @@ letDeclaration fixpoint tokens = do
       pure (Declaration name (fst <$> annotation) lowered fixpoint, remaining)
 
 -- a let annotation is a type. a bracket may also bind patterns, `pattern: type`,
--- and leave its result to inference by ending in `;`, as in `[x:;] ≔ x`. each
+-- and leave its result to inference by ending in `;`, as in `[x:;] ^ x`. each
 -- written slot is returned beside the product.
 letAnnotation :: Parser (Expression, [Slot])
 letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParameter . snd) tokens $ case slots rest of
-  Result (Right (items, afterBracket@(TEquals : _))) events -> do
+  Result (Right (items, afterBracket@(TMapsTo : _))) events -> do
     emitRoles events
     let parsedSlots = concat items
         names = [name | Slot {slotParameter = Parameter {parameterName = Just name}} <- parsedSlots, name /= "_"]
@@ -585,7 +585,7 @@ applicationPartsUntil stop = go []
     finish accumulated rest = pure (reverse accumulated, rest)
 
 stopsExpression :: Token -> Bool
-stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TEquals, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
+stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
 
 parseArgument :: Parser Argument
 parseArgument (TAt : rest) = first (Argument Implicit) <$> typeRoles (atom rest)

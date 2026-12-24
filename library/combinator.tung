@@ -1,19 +1,19 @@
 ## the binary function type maker: `A → B` is `[A; B]`. it may be
 ## passed unapplied, as in `bizen: → profunctor`.
-show let →: [A, B: *; *] ≔ [A; B]
+show let →: [A, B: *; *] ^ [A; B]
 
-show let ←: [B, A: *; *] ≔ [A; B]
+show let ←: [B, A: *; *] ^ [A; B]
 
-show let ▶: [@A, @B: *; a: A; f: [A; B]; B] ≔ a f
+show let ▶: [@A, @B: *; a: A; f: [A; B]; B] ^ a f
 
-show let ◀: [@A, @B: *; f: [A; B]; a: A; B] ≔ a f
+show let ◀: [@A, @B: *; f: [A; B]; a: A; B] ^ a f
 
 ## function composition: `f ▷ g` applieth `f`, then `g`. a morphism of any
 ## category composeth with `semigroupoid`'s `▽`, which is `▷` on functions.
-show let ▷: [@A, @B, @C: *; f: [A; B]; g: [B; C]; a: A; C] ≔ a f $ g
+show let ▷: [@A, @B, @C: *; f: [A; B]; g: [B; C]; a: A; C] ^ a f $ g
 
-show let constant: [@A, @B: *; a: A; _: B; A] ≔ a
+show let constant: [@A, @B: *; a: A; _: B; A] ^ a
 
-show let flip: [@A, @B, @C: *; f: [A; B; C]; b: B; a: A; C] ≔ a f b
+show let flip: [@A, @B, @C: *; f: [A; B; C]; b: B; a: A; C] ^ a f b
 
-show let double: [@A, @B: *; a: A; f: [A; A; B]; B] ≔ a f a
+show let double: [@A, @B: *; a: A; f: [A; A; B]; B] ^ a f a

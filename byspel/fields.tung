@@ -1,6 +1,6 @@
 bring is.tung
 
-let +: [ℤ; ℤ; ℤ] ≔ 'add_integer' foreign
+let +: [ℤ; ℤ; ℤ] ^ 'add_integer' foreign
 
 ## a record is a type given by its fields; `value.field` findeth a field by the
 ## value's type, and `comatch` buildeth a value from one row per field.
@@ -9,10 +9,10 @@ record wight: * {
   eld : ℤ
 }
 
-let someone: wight ≔ comatch { name ^ 'tung', eld ^ +1 }
+let someone: wight ^ comatch { name ^ 'tung', eld ^ +1 }
 
 ## a new value is built from the fields of the old.
-let older: wight ≔ comatch { name ^ someone.name, eld ^ (someone.eld + +1) }
+let older: wight ^ comatch { name ^ someone.name, eld ^ (someone.eld + +1) }
 
 ## parameters stay implicit in each accessor.
 record duo: [A: *; *] {
@@ -20,7 +20,7 @@ record duo: [A: *; *] {
   other: A
 }
 
-let pair: ℤ duo ≔ comatch { first ^ +1, other ^ +2 }
+let pair: ℤ duo ^ comatch { first ^ +1, other ^ +2 }
 
 ## a field type may name an earlier field.
 record tagged: * {
@@ -29,4 +29,4 @@ record tagged: * {
   sure : label = label
 }
 
-let entry: tagged ≔ comatch { who ^ older, label ^ 'x', sure ^ reflect }
+let entry: tagged ^ comatch { who ^ older, label ^ 'x', sure ^ reflect }

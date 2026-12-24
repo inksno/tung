@@ -6,10 +6,10 @@ bring number/natural.tung
 ## a non-normalised span measured in milliseconds.
 show type milliseconds: * { make: [ℕ; milliseconds] }
 
-show let seconds: [a: ℕ; milliseconds] ≔ a · 1000 $ make
+show let seconds: [a: ℕ; milliseconds] ^ a · 1000 $ make
 
-show let minutes: [a: ℕ; milliseconds] ≔ a · 60 $ seconds
+show let minutes: [a: ℕ; milliseconds] ^ a · 60 $ seconds
 
-show let hours: [a: ℕ; milliseconds] ≔ a · 60 $ minutes
+show let hours: [a: ℕ; milliseconds] ^ a · 60 $ minutes
 
-show let sleep_for: [(t make): milliseconds; 𝟙 effect] ≔ t sleep
+show let sleep_for: [(t make): milliseconds; 𝟙 effect] ^ t sleep

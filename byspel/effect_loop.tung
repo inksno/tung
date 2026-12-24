@@ -5,7 +5,7 @@ bring type/option.tung
 
 ## sequencing discardeth the first outcome.
 let then: [@A, @B: *; first: A effect; after: B effect; B effect]
-  ≔ first effect_bind {_ ^ after}
+  ^ first effect_bind {_ ^ after}
 
 type nat: * {
   zero: nat,
@@ -13,17 +13,17 @@ type nat: * {
 }
 
 ## bounded repetition is ordinary structural induction producing an effect.
-let times: [doing: 𝟙 effect; count: nat; 𝟙 effect] ≔ {_ ^ 𝟙 effect} unbuild nat
+let times: [doing: 𝟙 effect; count: nat; 𝟙 effect] ^ {_ ^ 𝟙 effect} unbuild nat
   (only effect_pure) {_, leftover ^ doing then leftover} count
 
 ## an unbounded loop is a fast declaration, which nameth itself. it endeth
 ## when input endeth.
-fast echo: 𝟙 effect ≔ read effect_bind {
+fast echo: 𝟙 effect ^ read effect_bind {
   none      ^ only effect_pure,
   line some ^ >{then, line write, '\n' write, echo}
 }
 
-let main: 𝟙 effect ≔ >{then,
+let main: 𝟙 effect ^ >{then,
   ('tung ' write) times ((zero next) next),
   '\nwhat is thy name? ' write,
   read effect_bind {

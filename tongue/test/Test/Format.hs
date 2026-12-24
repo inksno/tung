@@ -11,7 +11,7 @@ tidyCase :: (String, String, String) -> Test
 tidyCase (name, source, expected) = expectEq name (Right expected) (formatSource source)
 
 refusal :: Test
-refusal = expectEq "source that doth not parse is refused" (Left "expected an expression") (formatSource "let value ≔ (\n")
+refusal = expectEq "source that doth not parse is refused" (Left "expected an expression") (formatSource "let value ^ (\n")
 
 idempotence :: Test
 idempotence = expect "tidying is idempotent" (all (\(_, source, _) -> formatSource source == (formatSource source >>= formatSource)) cases)
@@ -51,7 +51,7 @@ respace split = go False
 cases :: [(String, String, String)]
 cases =
   [ ( "a record's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
-      "show record duo:[A:*;*]{first:A, other:A}\nrecord box:*{value:ℤ}\nlet a: ℤ duo ≔ comatch{first^+1,other^(+2)}\nlet b ≔ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ≔ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
+      "show record duo:[A:*;*]{first:A, other:A}\nrecord box:*{value:ℤ}\nlet a: ℤ duo ^ comatch{first^+1,other^(+2)}\nlet b ^ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ^ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
       """
       show record duo: [A: *; *] {
         first: A,
@@ -60,11 +60,11 @@ cases =
 
       record box: * { value: ℤ }
 
-      let a: ℤ duo ≔ comatch { first ^ +1, other ^ +2 }
+      let a: ℤ duo ^ comatch { first ^ +1, other ^ +2 }
 
-      let b ≔ comatch box { value ^ (a.first f) }
+      let b ^ comatch box { value ^ (a.first f) }
 
-      let long_name: ℤ duo ≔ comatch {
+      let long_name: ℤ duo ^ comatch {
         first      ^ a.first long_function a.other,
         f other @a ^ a.other long_function a.first
       }
@@ -72,17 +72,17 @@ cases =
       """
     ),
     ( "redundant parentheses are dropped where the parse cannot change",
-      "let a ≔ (m map)\nlet b ≔ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ≔ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ≔ ({a ^ (a f)})\nlet e ≔ (a /* kept */ b)\nyield (a b)\n",
+      "let a ^ (m map)\nlet b ^ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ^ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ^ ({a ^ (a f)})\nlet e ^ (a /* kept */ b)\nyield (a b)\n",
       """
-      let a ≔ m map
+      let a ^ m map
 
-      let b ≔ g x h f x y [q r; c]
+      let b ^ g x h f x y [q r; c]
 
-      let c ≔ g (m tweak) @[A; B] @{a ^ a} @A @(ℕ list) (p).left (x: ℕ) ((a b) c)
+      let c ^ g (m tweak) @[A; B] @{a ^ a} @A @(ℕ list) (p).left (x: ℕ) ((a b) c)
 
-      let d ≔ f
+      let d ^ f
 
-      let e ≔ (a /* kept */
+      let e ^ (a /* kept */
         b)
 
       yield a b
@@ -90,66 +90,66 @@ cases =
       """
     ),
     ( "a product's last item of bare slots is flattened into it; named, implicit, and earlier inner products keep their brackets",
-      "type count: [[ℕ; *]] {}\ntype row: [A: *; [ℕ; *]] {}\nlet f: [x: ℤ; [[ℤ; ℤ]]] ≔ sorry\nlet g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry\nlet h: [[ℤ; ℤ]; ℤ] ≔ sorry\nlet i: [@a: *; [@b: *; b]] ≔ sorry\nlet j: [x: ℤ; [/* kept */ ℤ; ℤ]] ≔ sorry\n",
+      "type count: [[ℕ; *]] {}\ntype row: [A: *; [ℕ; *]] {}\nlet f: [x: ℤ; [[ℤ; ℤ]]] ^ sorry\nlet g: [x: ℤ; [y: ℤ; ℤ]] ^ sorry\nlet h: [[ℤ; ℤ]; ℤ] ^ sorry\nlet i: [@a: *; [@b: *; b]] ^ sorry\nlet j: [x: ℤ; [/* kept */ ℤ; ℤ]] ^ sorry\n",
       """
       type count: [ℕ; *] {}
 
       type row: [A: *; ℕ; *] {}
 
-      let f: [x: ℤ; ℤ; ℤ] ≔ sorry
+      let f: [x: ℤ; ℤ; ℤ] ^ sorry
 
-      let g: [x: ℤ; [y: ℤ; ℤ]] ≔ sorry
+      let g: [x: ℤ; [y: ℤ; ℤ]] ^ sorry
 
-      let h: [[ℤ; ℤ]; ℤ] ≔ sorry
+      let h: [[ℤ; ℤ]; ℤ] ^ sorry
 
-      let i: [@a: *; [@b: *; b]] ≔ sorry
+      let i: [@a: *; [@b: *; b]] ^ sorry
 
       let j: [x: ℤ; [ /* kept */
-          ℤ; ℤ]] ≔ sorry
+          ℤ; ℤ]] ^ sorry
 
       """
     ),
     ( "a redundant η-expansion is shortened, to a parenthesised partial application when arguments remain; rows, annotations, and comments keep theirs",
-      "let a ≔ g {x, y ^ x f y} {x ^ x {y ^ y h}}\nlet t ≔ g {b ^ m tweak b} ({b ^ m tweak b}) {b ^ b tweak m}\nlet b ≔ match q { x ^ x f, y ^ {x ^ x f} }\nlet c ≔ {x: ℕ ^ x f} {@x ^ x f} {x ^ x x} {x, x ^ x f x}\nlet d ≔ {x ^ /* kept */ x f}\n",
+      "let a ^ g {x, y ^ x f y} {x ^ x {y ^ y h}}\nlet t ^ g {b ^ m tweak b} ({b ^ m tweak b}) {b ^ b tweak m}\nlet b ^ match q { x ^ x f, y ^ {x ^ x f} }\nlet c ^ {x: ℕ ^ x f} {@x ^ x f} {x ^ x x} {x, x ^ x f x}\nlet d ^ {x ^ /* kept */ x f}\n",
       """
-      let a ≔ g f h
+      let a ^ g f h
 
-      let t ≔ g (m tweak) (m tweak) {b ^ b tweak m}
+      let t ^ g (m tweak) (m tweak) {b ^ b tweak m}
 
-      let b ≔ match q {
+      let b ^ match q {
         x ^ x f,
         y ^ f
       }
 
-      let c ≔ {x: ℕ ^ x f} {@x ^ x f} {x ^ x x} {x, x ^ x f x}
+      let c ^ {x: ℕ ^ x f} {@x ^ x f} {x ^ x x} {x, x ^ x f x}
 
-      let d ≔ {x ^ /* kept */
+      let d ^ {x ^ /* kept */
         x f}
 
       """
     ),
     ( "adjacent slots of one kind and one written type are joined; a type naming a name, a requirement, or a comment keepeth them apart",
-      "let a: [@A: *; @B: *; x: A; y: A; z: B; A] ≔ x\nlet b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ≔ n\nlet c: [a lower: A; b lower: A; f: ℕ; ℕ] ≔ f\nlet d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ≔ n\nlet e: [x: ℕ; /* kept */ y: ℕ; ℕ] ≔ x\nlet f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry\nlet g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry\n",
+      "let a: [@A: *; @B: *; x: A; y: A; z: B; A] ^ x\nlet b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ^ n\nlet c: [a lower: A; b lower: A; f: ℕ; ℕ] ^ f\nlet d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ^ n\nlet e: [x: ℕ; /* kept */ y: ℕ; ℕ] ^ x\nlet f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ^ sorry\nlet g: [(a: ℕ); (a: ℕ); ℕ] ^ sorry\n",
       """
-      let a: [@A, @B: *; x, y: A; z: B; A] ≔ x
+      let a: [@A, @B: *; x, y: A; z: B; A] ^ x
 
-      let b: [n: ℕ; i, j: n fin; a: a fin; b: a fin; ℕ] ≔ n
+      let b: [n: ℕ; i, j: n fin; a: a fin; b: a fin; ℕ] ^ n
 
-      let c: [a lower, b lower: A; f: ℕ; ℕ] ≔ f
+      let c: [a lower, b lower: A; f: ℕ; ℕ] ^ f
 
-      let d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ≔ n
+      let d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ^ n
 
       let e: [x: ℕ; /* kept */
-          y: ℕ; ℕ] ≔ x
+          y: ℕ; ℕ] ^ x
 
-      let f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ≔ sorry
+      let f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ^ sorry
 
-      let g: [(a: ℕ); (a: ℕ); ℕ] ≔ sorry
+      let g: [(a: ℕ); (a: ℕ); ℕ] ^ sorry
 
       """
     ),
     ( "spacing is fixed and brings are sorted and deduplicated while keeping aliases and comments",
-      "bring finite/two.tung\n\n\nbring collection/list.tung\nbring finite/two.tung\nbring collection/list.tung items\nbring finite/one.tung\n# kept note\nbring finite/one.tung\nbring finite/zero.tung # trailing\nbring finite/zero.tung\nlet   a:ℕ≔1\nlet b\n  :ℕ ≔\n   2\n",
+      "bring finite/two.tung\n\n\nbring collection/list.tung\nbring finite/two.tung\nbring collection/list.tung items\nbring finite/one.tung\n# kept note\nbring finite/one.tung\nbring finite/zero.tung # trailing\nbring finite/zero.tung\nlet   a:ℕ^1\nlet b\n  :ℕ ^\n   2\n",
       """
       bring collection/list.tung
       bring collection/list.tung items
@@ -158,23 +158,23 @@ cases =
       bring finite/two.tung
       bring finite/zero.tung # trailing
 
-      let a: ℕ ≔ 1
+      let a: ℕ ^ 1
 
-      let b: ℕ ≔ 2
+      let b: ℕ ^ 2
 
       """
     ),
     ( "comments keep their tokens and case blocks of several rows break",
-      "## doc for f.\nlet f: [𝟚; ℕ] ≔ { yea ^ 1, nay ^ 0 } # trailing\n# before g\nlet g: [x: ℕ; ℕ] ≔ match x { 0 ^ 0, k next ^ k }\n",
+      "## doc for f.\nlet f: [𝟚; ℕ] ^ { yea ^ 1, nay ^ 0 } # trailing\n# before g\nlet g: [x: ℕ; ℕ] ^ match x { 0 ^ 0, k next ^ k }\n",
       """
       ## doc for f.
-      let f: [𝟚; ℕ] ≔ {
+      let f: [𝟚; ℕ] ^ {
         yea ^ 1,
         nay ^ 0
       } # trailing
 
       # before g
-      let g: [x: ℕ; ℕ] ≔ match x {
+      let g: [x: ℕ; ℕ] ^ match x {
         0      ^ 0,
         k next ^ k
       }
@@ -182,16 +182,16 @@ cases =
       """
     ),
     ( "a wide binding putteth its body, and its annotation when wide, on lines of their own",
-      "let exchange: [a: ℕ; b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ≔ sorry\nlet total: ℕ ≔ first_long_name + second_long_name + third_long_name + fourth_name\nlet chain: [a = d] ≔ >{transit, first_long_proof_step, second_long_proof_step, third_long_proof_step}\n",
+      "let exchange: [a: ℕ; b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ^ sorry\nlet total: ℕ ^ first_long_name + second_long_name + third_long_name + fourth_name\nlet chain: [a = d] ^ >{transit, first_long_proof_step, second_long_proof_step, third_long_proof_step}\n",
       """
       let exchange
         : [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]
-        ≔ sorry
+        ^ sorry
 
       let total: ℕ
-        ≔ first_long_name + second_long_name + third_long_name + fourth_name
+        ^ first_long_name + second_long_name + third_long_name + fourth_name
 
-      let chain: [a = d] ≔ >{transit,
+      let chain: [a = d] ^ >{transit,
         first_long_proof_step,
         second_long_proof_step,
         third_long_proof_step
@@ -213,16 +213,16 @@ cases =
       """
     ),
     ( "wide comments wrap; quoted text and block comments stay whole",
-      "## a comment that runneth past the limit is broken at the last space that fitteth within it.\nlet greeting: string ≔ 'a long quoted greeting that must never be broken across two lines and more'\n/* a block\n   comment */\nlet after ≔ 1\n",
+      "## a comment that runneth past the limit is broken at the last space that fitteth within it.\nlet greeting: string ^ 'a long quoted greeting that must never be broken across two lines and more'\n/* a block\n   comment */\nlet after ^ 1\n",
       """
       ## a comment that runneth past the limit is broken at the last space that
       ## fitteth within it.
       let greeting: string
-        ≔ 'a long quoted greeting that must never be broken across two lines and more'
+        ^ 'a long quoted greeting that must never be broken across two lines and more'
 
       /* a block
          comment */
-      let after ≔ 1
+      let after ^ 1
 
       """
     ),
@@ -238,14 +238,14 @@ cases =
       """
     ),
     ( "a class body of several members breaketh with its `:` aligned, and a short lambda stayeth whole",
-      "class hath_flip: [A: *; *] { flip: [A; A], flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ≔ {x ^ (x + x)}\n",
+      "class hath_flip: [A: *; *] { flip: [A; A], flip_flip: [x: A; (x flip $ flip) = x] }\nlet twice: [ℕ; ℕ] ^ {x ^ (x + x)}\n",
       """
       class hath_flip: [A: *; *] {
         flip     : [A; A],
         flip_flip: [x: A; (x flip $ flip) = x]
       }
 
-      let twice: [ℕ; ℕ] ≔ {x ^ x + x}
+      let twice: [ℕ; ℕ] ^ {x ^ x + x}
 
       """
     ),
@@ -263,14 +263,14 @@ cases =
       """
     ),
     ( "a wide block breaketh while its binding keepeth one line",
-      "let kept ≔ (let a ≔ 1 yield a)\nlet wide ≔ (let first_long_name ≔ 1 let second_long_name ≔ 2 let third_long_name ≔ 3 yield first_long_name)\n",
+      "let kept ^ (let a ^ 1 yield a)\nlet wide ^ (let first_long_name ^ 1 let second_long_name ^ 2 let third_long_name ^ 3 yield first_long_name)\n",
       """
-      let kept ≔ (let a ≔ 1 yield a)
+      let kept ^ (let a ^ 1 yield a)
 
-      let wide ≔ (
-        let first_long_name ≔ 1
-        let second_long_name ≔ 2
-        let third_long_name ≔ 3
+      let wide ^ (
+        let first_long_name ^ 1
+        let second_long_name ^ 2
+        let third_long_name ^ 3
         yield first_long_name
       )
 

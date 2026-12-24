@@ -117,25 +117,25 @@ bizen: option hath_traverse { traverse ^ {
 } }
 
 ## extract an option with a fallback value.
-show let fallback: [@A: *; A option; A; A] ≔ {
+show let fallback: [@A: *; A option; A; A] ^ {
   none,   b ^ b,
   a some, _ ^ a
 }
 
 ## consume an option with a fallback and a present-value branch.
-show let handle: [@A, @B: *; A option; B; [A; B]; B] ≔ {
+show let handle: [@A, @B: *; A option; B; [A; B]; B] ^ {
   none,   b, _ ^ b,
   a some, _, f ^ a f
 }
 
 ## true when an option containeth a value.
-show let is_some: [@A: *; A option; 𝟚] ≔ {
+show let is_some: [@A: *; A option; 𝟚] ^ {
   none   ^ nay,
   _ some ^ yea
 }
 
 ## extract an option or run a fallback computation.
-show let or_else: [@A: *; A option; [𝟙; A]; A] ≔ {
+show let or_else: [@A: *; A option; [𝟙; A]; A] ^ {
   none,   fallback ^ only fallback,
   a some, _        ^ a
 }

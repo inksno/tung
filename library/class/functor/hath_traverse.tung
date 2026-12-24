@@ -9,4 +9,4 @@ show class hath_traverse: [F: [*; *]; *] F functor, F catamorphism {
 
 show let sequence
   : [@: F hath_traverse; @: M applicative; @A: *; amf: (A M) F; (A F) M]
-  ≔ amf traverse identity
+  ^ amf traverse identity

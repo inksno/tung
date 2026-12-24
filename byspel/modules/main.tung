@@ -2,12 +2,12 @@ bring host.tung
 bring natural.tung number
 
 ## bare names come from an unambiguous import; qualified names always work.
-let repeat: [nat; 𝟙 effect; 𝟙 effect] ≔ {
+let repeat: [nat; 𝟙 effect; 𝟙 effect] ^ {
   zero,   _     ^ only effect_pure,
   n next, doing ^ doing then (n repeat doing)
 }
 
-let main: 𝟙 effect ≔ >{then,
+let main: 𝟙 effect ^ >{then,
   number~four repeat ('tung ' write),
   '\n' host~write
 }

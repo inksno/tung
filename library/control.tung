@@ -4,16 +4,16 @@ bring finite/one.tung
 bring finite/two.tung
 
 ## an effect that performeth the doing only when the kilter is true.
-show let when: [𝟚; 𝟙 effect; 𝟙 effect] ≔ {
+show let when: [𝟚; 𝟙 effect; 𝟙 effect] ^ {
   yea, doing ^ doing,
   nay, _     ^ only effect_pure
 }
 
 ## an effect that performeth the doing only when the kilter is false.
-show let when_not: [two: 𝟚; doing: 𝟙 effect; 𝟙 effect] ≔ (two ∁) when doing
+show let when_not: [two: 𝟚; doing: 𝟙 effect; 𝟙 effect] ^ (two ∁) when doing
 
 ## pick and run one delayed branch.
-show let branch: [@A: *; 𝟚; [𝟙; A]; [𝟙; A]; A] ≔ {
+show let branch: [@A: *; 𝟚; [𝟙; A]; [𝟙; A]; A] ^ {
   yea, f, _ ^ only f,
   nay, _, g ^ only g
 }

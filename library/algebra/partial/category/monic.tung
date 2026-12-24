@@ -29,7 +29,7 @@ bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c;
 show let split
   : [@: object category; @a, @b: object; f: a ➝ b; g: b ➝ a;
     p: (f ▽ g) = (category~identity @object @_ @a); f monic]
-  ≔ {
+  ^ {
     @_, h₀, h₁, agree ^ >{transit,
       (h₀ ▽_identity) symmetry,
       (h₀ ▽ _) leibnitz (p symmetry),

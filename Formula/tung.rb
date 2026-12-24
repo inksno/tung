@@ -30,7 +30,7 @@ class Tung < Formula
   end
 
   test do
-    source = "let identity: [@α: *; a: α; α] ≔ a\n"
+    source = "let identity: [@α: *; a: α; α] ^ a\n"
     assert_equal "type ok", pipe_output("#{bin}/tung --check-stdin", source).strip
   end
 end

@@ -11,7 +11,7 @@ show type accessible: [A: *; smaller: [A; A; *]; A; *] {
 
 ## a relation is wellfounded when every value is accessible.
 show let wellfounded: [A: *; smaller: [A; A; *]; *]
-  ≔ [a: A; A accessible smaller a]
+  ^ [a: A; A accessible smaller a]
 
 ## recursion on an accessibility proof. `step` defineth the outcome at `a`
 ## from the outcomes at every smaller value.
@@ -19,20 +19,20 @@ show let recur
   : [@A: *; @smaller: [A; A; *]; @motive: [A; *];
     step: [a: A; [b: A; b smaller a; b motive]; a motive]; a: A;
     smaller_accessible access: A accessible smaller a; a motive]
-  ≔ a step {b, below ^ step recur b (b smaller_accessible below)}
+  ^ a step {b, below ^ step recur b (b smaller_accessible below)}
 
 ## recursion on every value of a wellfounded relation.
 show let wellfounded_recur
   : [@A: *; @smaller: [A; A; *]; @motive: [A; *];
     founded: A wellfounded smaller;
     step: [a: A; [b: A; b smaller a; b motive]; a motive]; a: A; a motive]
-  ≔ step recur a (a founded)
+  ^ step recur a (a founded)
 
 ## wellfounded recursion with an explicit outcome motive.
 show let wellfounded_recur_toward
   : [@A: *; @smaller: [A; A; *]; motive: [A; *]; founded: A wellfounded smaller;
     step: [a: A; [b: A; b smaller a; b motive]; a motive]; a: A; a motive]
-  ≔ founded wellfounded_recur step a
+  ^ founded wellfounded_recur step a
 
 ## recur on any input whose measure is smaller. the outcome may hang on
 ## the input. only the measure needeth a wellfounded relation.
@@ -41,7 +41,7 @@ show let wellfounded_recur_by
     founded: M wellfounded smaller;
     step: [a: A; [b: A; (b measure) smaller (a measure); b motive]; a motive];
     a: A; a motive]
-  ≔
+  ^
   ## each measured value carrieth the original input and its equation.
   {at ^ [b: A; (b measure) = at; b motive]} wellfounded_recur_toward founded {
     at, recur, c, equal ^

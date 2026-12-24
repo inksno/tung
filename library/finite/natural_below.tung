@@ -14,7 +14,7 @@ show type natural_below: [ℕ; *] {
   after: [@n: ℕ; n natural_below; (n next) natural_below]
 }
 
-let to_ℕ: [@n: ℕ; n natural_below; ℕ] ≔ {
+let to_ℕ: [@n: ℕ; n natural_below; ℕ] ^ {
   least   ^ 0,
   i after ^ (i to_ℕ) next
 }
@@ -23,13 +23,13 @@ let to_ℕ: [@n: ℕ; n natural_below; ℕ] ≔ {
 bizen: [@n: ℕ; (n natural_below) hath_to ℕ] { convert ^ to_ℕ }
 
 ## a value of `n natural_below` lieth below `n`.
-show let to_below: [@n: ℕ; i: n natural_below; (i to @ℕ) below n] ≔ match i {
+show let to_below: [@n: ℕ; i: n natural_below; (i to @ℕ) below n] ^ match i {
   least   ^ reflect,
   j after ^ j to_below
 }
 
 ## the number `k`, bounded below a bound it lieth below.
-show let bound: [n, k: ℕ; below: k below n; n natural_below] ≔ match n, k {
+show let bound: [n, k: ℕ; below: k below n; n natural_below] ^ match n, k {
   0,      _      ^ match below {},
   _ next, 0      ^ least,
   m next, j next ^ (m bound j below) after
@@ -37,14 +37,14 @@ show let bound: [n, k: ℕ; below: k below n; n natural_below] ≔ match n, k {
 
 ## bounding a number and naming it again giveth the number back.
 show let bound_to: [n, k: ℕ; below: k below n; ((n bound k below) to @ℕ) = k]
-  ≔ match n, k {
+  ^ match n, k {
     0,      _      ^ match below {},
     _ next, 0      ^ reflect,
     m next, j next ^ next leibnitz (m bound_to j below)
   }
 
 ## the greatest number below `n next`.
-show let last: [n: ℕ; (n next) natural_below] ≔ match n {
+show let last: [n: ℕ; (n next) natural_below] ^ match n {
   0      ^ least,
   m next ^ (m last) after
 }
@@ -52,7 +52,7 @@ show let last: [n: ℕ; (n next) natural_below] ≔ match n {
 ## values that name one number are one value.
 let lemma_to_inject
   : [@n: ℕ; i, j: n natural_below; same: (i to @ℕ) = (j to @ℕ); i = j]
-  ≔ match i, j {
+  ^ match i, j {
     least,    least    ^ reflect,
     least,    _ after  ^ match ({c ^ c ≍ 0} leibnitz same) {},
     _ after,  least    ^ match ({c ^ c ≍ 0} leibnitz same) {},
@@ -61,14 +61,14 @@ let lemma_to_inject
   }
 
 ## the number `k` below `n next`, or `0` when `k` is above `n`.
-let clamp: [n, k: ℕ; (n next) natural_below] ≔ match n, k {
+let clamp: [n, k: ℕ; (n next) natural_below] ^ match n, k {
   _,      0      ^ least,
   0,      _ next ^ least,
   m next, j next ^ (m clamp j) after
 }
 
 let lemma_clamp_to: [n, k: ℕ; below: k below (n next); ((n clamp k) to @ℕ) = k]
-  ≔ match n, k {
+  ^ match n, k {
     0,      0      ^ reflect,
     _ next, 0      ^ reflect,
     0,      _ next ^ match below {},
@@ -77,7 +77,7 @@ let lemma_clamp_to: [n, k: ℕ; below: k below (n next); ((n clamp k) to @ℕ) =
 
 ## numbers that are not equal compare `nay`.
 let lemma_≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay]
-  ≔ (a ≍ b) inspect @𝟚 @{c ^ c = nay} {
+  ^ (a ≍ b) inspect @𝟚 @{c ^ c = nay} {
     yea, same ^ ((a ≍_= b same) apart) initial,
     nay, _    ^ reflect
   }
@@ -90,20 +90,20 @@ let lemma_pigeonhole
   : [n: ℕ; f: [ℕ; ℕ]; into: [i: ℕ; i below (n next); (i f) below n];
     inject: [i, j: ℕ; i below (n next); j below (n next); (i f) = (j f); i = j];
     𝟘]
-  ≔ match n {
+  ^ match n {
     0      ^ match (0 into reflect) {},
     m next ^ (
-      let t ≔ m next
+      let t ^ m next
       let up: [i: ℕ; held: i below t; i below (t next)]
-        ≔ i below_transit t (t next) held (t below_next)
+        ^ i below_transit t (t next) held (t below_next)
       let top_unique: [i: ℕ; held: i below t; same: (i f) = (t f); 𝟘]
-        ≔ t below_self
+        ^ t below_self
           ((i inject t (i up held) (t below_next) same) rewrite @ℕ @i @t @{
             c ^ c below t
           } held)
-      let g: [ℕ; ℕ] ≔ {i ^ ((i f) ≍ m) if (t f) (i f)}
+      let g: [ℕ; ℕ] ^ {i ^ ((i f) ≍ m) if (t f) (i f)}
       let into_g: [i: ℕ; held: i below t; (i g) below m]
-        ≔ ((i f) ≍ m) inspect @𝟚 @{c ^ (c if (t f) (i f)) below m} {
+        ^ ((i f) ≍ m) inspect @𝟚 @{c ^ (c if (t f) (i f)) below m} {
           yea, hit ^
             (t f) ≤_≭ m (t into (t below_next))
               ((t f) lemma_≭ m {
@@ -115,7 +115,7 @@ let lemma_pigeonhole
       let inject_g
         : [i, j: ℕ; below_i: i below t; below_j: j below t; (i g) = (j g);
           i = j]
-        ≔ ((i f) ≍ m) inspect @𝟚 @{c ^ [(c if (t f) (i f)) = (j g); i = j]} {
+        ^ ((i f) ≍ m) inspect @𝟚 @{c ^ [(c if (t f) (i f)) = (j g); i = j]} {
           yea, hit_i ^
             ((j f) ≍ m) inspect @𝟚 @{c ^ [(t f) = (c if (t f) (j f)); i = j]} {
               yea, hit_j ^ {
@@ -140,8 +140,8 @@ let lemma_pigeonhole
 show let pigeonhole
   : [n: ℕ; f: [(n next) natural_below; n natural_below];
     inject: [i, j: (n next) natural_below; (i f) = (j f); i = j]; 𝟘]
-  ≔ (
-    let h: [ℕ; ℕ] ≔ {k ^ ((n clamp k) f) to @ℕ}
+  ^ (
+    let h: [ℕ; ℕ] ^ {k ^ ((n clamp k) f) to @ℕ}
     yield n lemma_pigeonhole h {k, _ ^ ((n clamp k) f) to_below} {
       k, l, below_k, below_l, same ^ >{transit,
         (n lemma_clamp_to k below_k) symmetry,

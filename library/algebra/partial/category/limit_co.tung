@@ -7,11 +7,11 @@ bring algebra/partial/category/limit.tung
 ## a colimit of the diagram `F`: an apex with a cocone, a morphism from each
 ## object of the diagram, that factoreth through every cocone by exactly one
 ## morphism out of the apex. it is a limit in the duals of the two categories.
-show let colimit: [@: A category; @: B category; F: A ⇒ B; *] ≔ (F dual_⇒) limit
+show let colimit: [@: A category; @: B category; F: A ⇒ B; *] ^ (F dual_⇒) limit
 
 ## two limits of one diagram in the dual have isomorphic apexes in the
 ## category itself, as two colimits, coproducts, or pushouts have.
 show let unique
   : [@: A category; @: object category; @F: A ⇒ (object dual); l₀, l₁: F limit;
     (l₀.cone.apex unmake) ≅ (l₁.cone.apex unmake)]
-  ≔ (l₀ limit~unique l₁) ≅_unmake
+  ^ (l₀ limit~unique l₁) ≅_unmake

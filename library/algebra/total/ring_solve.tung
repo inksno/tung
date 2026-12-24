@@ -47,14 +47,14 @@ bizen: expression hath_zero { zero ^ nothing }
 bizen: expression hath_one { one ^ unit }
 
 ## the atom at a place in a list; past its end, `zero`.
-let at: [@: A hath_zero; A list; ℕ; A] ≔ {
+let at: [@: A hath_zero; A list; ℕ; A] ^ {
   list~empty, _      ^ zero,
   a ‥ _,      0      ^ a,
   _ ‥ l,      n next ^ l at n
 }
 
 ## what an expression denoteth when its atoms are the values in a list.
-show let denote: [@: A ring_commutative; expression; A list; A] ≔ {
+show let denote: [@: A ring_commutative; expression; A list; A] ^ {
   i atom,        atoms ^ atoms at i,
   nothing,       _     ^ zero,
   unit,          _     ^ one,
@@ -65,82 +65,82 @@ show let denote: [@: A ring_commutative; expression; A list; A] ≔ {
 
 # a sum is a list of signed products, `yea` for a positive one, and a product
 # is a list of atoms.
-let value_product: [@: A ring_commutative; ℕ list; A list; A] ≔ {
+let value_product: [@: A ring_commutative; ℕ list; A list; A] ^ {
   list~empty, _     ^ one,
   i ‥ m,      atoms ^ (atoms at i) · (m value_product atoms)
 }
 
-let value_signed: [@: A ring_commutative; 𝟚 ∧ (ℕ list); A list; A] ≔ {
+let value_signed: [@: A ring_commutative; 𝟚 ∧ (ℕ list); A list; A] ^ {
   yea ⸴ m, atoms ^ m value_product atoms,
   nay ⸴ m, atoms ^ (m value_product atoms) -
 }
 
-let value: [@: A ring_commutative; (𝟚 ∧ (ℕ list)) list; A list; A] ≔ {
+let value: [@: A ring_commutative; (𝟚 ∧ (ℕ list)) list; A list; A] ^ {
   list~empty, _     ^ zero,
   t ‥ p,      atoms ^ (t value_signed atoms) + (p value atoms)
 }
 
-let put: [ℕ; ℕ list; ℕ list] ≔ {
+let put: [ℕ; ℕ list; ℕ list] ^ {
   i, list~empty ^ i ‥ list~empty,
   i, j ‥ m      ^ (i ≤ j) if (i ‥ (j ‥ m)) (j ‥ (i put m))
 }
 
-let multiply: [ℕ list; ℕ list; ℕ list] ≔ {
+let multiply: [ℕ list; ℕ list; ℕ list] ^ {
   list~empty, n ^ n,
   i ‥ m,      n ^ i put (m multiply n)
 }
 
-let precede: [ℕ list; ℕ list; 𝟚] ≔ {
+let precede: [ℕ list; ℕ list; 𝟚] ^ {
   list~empty, _          ^ yea,
   _ ‥ _,      list~empty ^ nay,
   i ‥ m,      j ‥ n      ^ (i ≍ j) if (m precede n) (i ≤ j)
 }
 
 ## whether two signed products cancel.
-let opposite: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ≔ {
+let opposite: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ^ {
   yea ⸴ m, nay ⸴ n ^ m ≍ n,
   nay ⸴ m, yea ⸴ n ^ m ≍ n,
   yea ⸴ _, yea ⸴ _ ^ nay,
   nay ⸴ _, nay ⸴ _ ^ nay
 }
 
-let before: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ≔ {_ ⸴ m, _ ⸴ n ^ m precede n}
+let before: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ^ {_ ⸴ m, _ ⸴ n ^ m precede n}
 
 ## add one signed product to a sum: it cancelleth its opposite where it
 ## meeteth it, and otherwise goeth before the first product not less.
-let add: [𝟚 ∧ (ℕ list); (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ≔ {
+let add: [𝟚 ∧ (ℕ list); (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ^ {
   t, list~empty ^ t ‥ list~empty,
   t, r ‥ p ^ (t opposite r) if p ((t before r) if (t ‥ (r ‥ p)) (r ‥ (t add p)))
 }
 
-let add_all: [(𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ≔ {
+let add_all: [(𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ^ {
   list~empty, q ^ q,
   t ‥ p,      q ^ t add (p add_all q)
 }
 
-let negate_all: [(𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ≔ {
+let negate_all: [(𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ^ {
   list~empty  ^ list~empty,
   (s ⸴ m) ‥ p ^ ((s if nay yea) ⸴ m) ‥ (p negate_all)
 }
 
-let multiply_signed: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list)] ≔ {
+let multiply_signed: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list)] ^ {
   s ⸴ m, r ⸴ n ^ (s ≍ r) ⸴ (m multiply n)
 }
 
-let multiply_one: [𝟚 ∧ (ℕ list); (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ≔ {
+let multiply_one: [𝟚 ∧ (ℕ list); (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list] ^ {
   _, list~empty ^ list~empty,
   t, r ‥ p      ^ (t multiply_signed r) add (t multiply_one p)
 }
 
 let multiply_all
   : [(𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list; (𝟚 ∧ (ℕ list)) list]
-  ≔ {
+  ^ {
     list~empty, _ ^ list~empty,
     t ‥ p,      q ^ (t multiply_one q) add_all (p multiply_all q)
   }
 
 ## the sorted sum of an expression.
-show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ≔ {
+show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ^ {
   i atom        ^ (yea ⸴ (i ‥ list~empty)) ‥ list~empty,
   nothing       ^ list~empty,
   unit          ^ (yea ⸴ list~empty) ‥ list~empty,
@@ -153,7 +153,7 @@ show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ≔ {
 let lemma_put
   : [@: A ring_commutative; i: ℕ; m: ℕ list; atoms: A list;
     ((i put m) value_product atoms) = ((atoms at i) · (m value_product atoms))]
-  ≔ match m {
+  ^ match m {
     list~empty ^ reflect,
     j ‥ n      ^ (i ≤ j) inspect {
       yea, _ ^ reflect,
@@ -171,7 +171,7 @@ let lemma_multiply
   : [@: A ring_commutative; m, n: ℕ list; atoms: A list;
     ((m multiply n) value_product atoms) =
       ((m value_product atoms) · (n value_product atoms))]
-  ≔ match m {
+  ^ match m {
     list~empty ^ ((n value_product atoms) one_·) symmetry,
     i ‥ l      ^ >{transit,
       i lemma_put (l multiply n) atoms,
@@ -185,7 +185,7 @@ let lemma_multiply_signed
   : [@: A ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: A list;
     ((t multiply_signed r) value_signed atoms) =
       ((t value_signed atoms) · (r value_signed atoms))]
-  ≔ match t, r {
+  ^ match t, r {
     yea ⸴ m, yea ⸴ n ^ m lemma_multiply n atoms,
     yea ⸴ m, nay ⸴ n ^
       (- leibnitz (m lemma_multiply n atoms)) transit
@@ -202,7 +202,7 @@ let lemma_opposite
   : [@: A ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: A list;
     known: (t opposite r) = yea;
     ((t value_signed atoms) + (r value_signed atoms)) = zero]
-  ≔ match t, r {
+  ^ match t, r {
     yea ⸴ m, nay ⸴ n ^
       ((_ + ((n value_product atoms) -)) leibnitz
         ((_ value_product atoms) leibnitz (m ≍_= n known))) transit
@@ -217,7 +217,7 @@ let lemma_opposite
 
 let lemma_swap
   : [@: A ring_commutative; a, b, c: A; (a + (b + c)) = (b + (a + c))]
-  ≔ >{transit,
+  ^ >{transit,
     (a +_+ b c) symmetry,
     (_ + c) leibnitz (a semiring~+_commute b),
     b +_+ a c
@@ -227,7 +227,7 @@ let lemma_add
   : [@: A ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
     atoms: A list;
     ((t add p) value atoms) = ((t value_signed atoms) + (p value atoms))]
-  ≔ match p {
+  ^ match p {
     list~empty ^ reflect,
     r ‥ q      ^ (t opposite r) inspect {
       yea, known ^ >{transit,
@@ -249,7 +249,7 @@ let lemma_add
 let lemma_add_all
   : [@: A ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list; atoms: A list;
     ((p add_all q) value atoms) = ((p value atoms) + (q value atoms))]
-  ≔ match p {
+  ^ match p {
     list~empty ^ ((q value atoms) zero_+) symmetry,
     t ‥ l      ^ >{transit,
       t lemma_add (l add_all q) atoms,
@@ -262,7 +262,7 @@ let lemma_negate_signed
   : [@: A ring_commutative; s: 𝟚; m: ℕ list; atoms: A list;
     (((s if nay yea) ⸴ m) value_signed atoms) =
       (((s ⸴ m) value_signed atoms) -)]
-  ≔ match s {
+  ^ match s {
     yea ^ reflect,
     nay ^ ((m value_product atoms) -_-) symmetry
   }
@@ -270,7 +270,7 @@ let lemma_negate_signed
 let lemma_negate_all
   : [@: A ring_commutative; p: (𝟚 ∧ (ℕ list)) list; atoms: A list;
     ((p negate_all) value atoms) = ((p value atoms) -)]
-  ≔ match p {
+  ^ match p {
     list~empty  ^ zero_- symmetry,
     (s ⸴ m) ‥ l ^ >{transit,
       + leibnitz_both (s lemma_negate_signed m atoms)
@@ -285,7 +285,7 @@ let lemma_multiply_one
     atoms: A list;
     ((t multiply_one p) value atoms) =
       ((t value_signed atoms) · (p value atoms))]
-  ≔ match p {
+  ^ match p {
     list~empty ^ ((t value_signed atoms) ·_zero) symmetry,
     r ‥ l      ^ >{transit,
       (t multiply_signed r) lemma_add (t multiply_one l) atoms,
@@ -299,7 +299,7 @@ let lemma_multiply_one
 let lemma_multiply_all
   : [@: A ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list; atoms: A list;
     ((p multiply_all q) value atoms) = ((p value atoms) · (q value atoms))]
-  ≔ match p {
+  ^ match p {
     list~empty ^ ((q value atoms) zero_·) symmetry,
     t ‥ l      ^ >{transit,
       (t multiply_one q) lemma_add_all (l multiply_all q) atoms,
@@ -312,7 +312,7 @@ let lemma_multiply_all
 let lemma_reduce
   : [@: A ring_commutative; e: expression; atoms: A list;
     ((e reduce) value atoms) = (e denote atoms)]
-  ≔ match e {
+  ^ match e {
     i atom    ^ (((atoms at i) · one) +_zero) transit ((atoms at i) ·_one),
     nothing   ^ reflect,
     unit      ^ one +_zero,
@@ -333,29 +333,29 @@ let lemma_reduce
 show let solve
   : [@: A ring_commutative; atoms: A list; e₀, e₁: expression;
     same: (e₀ reduce) = (e₁ reduce); (e₀ denote atoms) = (e₁ denote atoms)]
-  ≔ >{transit,
+  ^ >{transit,
     (e₀ lemma_reduce atoms) symmetry,
     (_ value atoms) leibnitz same,
     e₁ lemma_reduce atoms
   }
 
 ## the first atoms, to write expressions with.
-show let v₀: expression ≔ 0 atom
+show let v₀: expression ^ 0 atom
 
-show let v₁: expression ≔ 1 atom
+show let v₁: expression ^ 1 atom
 
-show let v₂: expression ≔ 2 atom
+show let v₂: expression ^ 2 atom
 
-show let v₃: expression ≔ 3 atom
+show let v₃: expression ^ 3 atom
 
-show let v₄: expression ≔ 4 atom
+show let v₄: expression ^ 4 atom
 
-show let v₅: expression ≔ 5 atom
+show let v₅: expression ^ 5 atom
 
-show let v₆: expression ≔ 6 atom
+show let v₆: expression ^ 6 atom
 
-show let v₇: expression ≔ 7 atom
+show let v₇: expression ^ 7 atom
 
-show let v₈: expression ≔ 8 atom
+show let v₈: expression ^ 8 atom
 
-show let v₉: expression ≔ 9 atom
+show let v₉: expression ^ 9 atom

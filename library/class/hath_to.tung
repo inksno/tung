@@ -7,7 +7,7 @@ bring finite/two.tung
 show class hath_to: [A, B: *; *] { convert: [A; B] }
 
 ## `a` as a value of the type named after `@`.
-show let to: [@B: *; @: A hath_to B; a: A; B] ≔ a convert
+show let to: [@B: *; @: A hath_to B; a: A; B] ^ a convert
 
 bizen: 𝟚 hath_to string { convert ^ {
   yea ^ 'yea',

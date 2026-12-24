@@ -6,10 +6,10 @@ show class hath_/: [carrier: *; *] { /: [carrier; carrier] }
 
 ## `a /· b` reciprocateth `a`, then multiplieth by `b`.
 show let /·: [@: carrier hath_·; @: carrier hath_/; a, b: carrier; carrier]
-  ≔ (a /) · b
+  ^ (a /) · b
 
 ## `/·` unfoldeth to the reciprocal and `·`.
 show let /·_·
   : [@: carrier hath_·; @: carrier hath_/; a, b: carrier;
     (a /· b) = ((a /) · b)]
-  ≔ reflect
+  ^ reflect

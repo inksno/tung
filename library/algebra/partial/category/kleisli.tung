@@ -12,7 +12,7 @@ bring is.tung
 show type kleisli: [F: [*; *]; *] { make: [*; F kleisli] }
 
 ## the type an object wrappeth.
-show let unmake: [@F: [*; *]; a make: F kleisli; *] ≔ a
+show let unmake: [@F: [*; *]; a make: F kleisli; *] ^ a
 
 ## morphisms compose by binding the first outcome to the second.
 bizen: [@: F monad; (F kleisli) semigroupoid] {

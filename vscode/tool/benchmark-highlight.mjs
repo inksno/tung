@@ -20,13 +20,13 @@ const samples = [
       `${size} ${broken ? "incomplete" : "complete"}`,
       Array.from(
         { length: size },
-        (_, i) => `let value${i}${broken ? ":[ℤ" : ":ℤ ≔ +1"}`,
+        (_, i) => `let value${i}${broken ? ":[ℤ" : ":ℤ ^ +1"}`,
       ).join("\n"),
     ]),
   ),
   [
     "1000 functions",
-    Array.from({ length: 1000 }, (_, i) => `let f${i}:[x:ℤ; ℤ] ≔ x`).join("\n"),
+    Array.from({ length: 1000 }, (_, i) => `let f${i}:[x:ℤ; ℤ] ^ x`).join("\n"),
   ],
 ];
 const median = (values) =>

@@ -9,12 +9,12 @@ bring is.tung
 ## the lexicographic step: `a` and `b` compare the heads both ways, as `≤`
 ## and its reverse; unless both hold they decide, and then the tails decide
 ## by `t`.
-let step: [a, b, t: 𝟚; 𝟚] ≔ a if (b if t yea) nay
+let step: [a, b, t: 𝟚; 𝟚] ^ a if (b if t yea) nay
 
 ## lists compared lexicographically: the first values that differ decide, and
 ## a list goeth before its longer continuations. it useth `≤` alone, so the
 ## values' equality never reacheth `=` by a second path.
-let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
+let at_most: [@: A hath_≤; A list; A list; 𝟚] ^ {
   empty,  _      ^ yea,
   _ ‥ _,  empty  ^ nay,
   a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)
@@ -23,14 +23,14 @@ let at_most: [@: A hath_≤; A list; A list; 𝟚] ≔ {
 bizen: [@: A order_total; (A list) hath_≤] { ≤ ^ at_most }
 
 # the laws below reduce each list case to `step` on boolean inputs.
-let lemma_≤_yea: [a: 𝟚; (a ≤ yea) = yea] ≔ match a {
+let lemma_≤_yea: [a: 𝟚; (a ≤ yea) = yea] ^ match a {
   yea;
   nay ^ reflect
 }
 
 let lemma_step_reflect
   : [a, t: 𝟚; held: a = yea; tails: t = yea; (a step a t) = yea]
-  ≔ match a {
+  ^ match a {
     yea ^ tails,
     nay ^ match held {}
   }
@@ -38,7 +38,7 @@ let lemma_step_reflect
 let lemma_step_antisymmetry
   : [a, b, s, l, m, t: 𝟚; held: >{≤, a, b, s} = yea; tails: >{≤, l, m, t} = yea;
     >{≤, a step b l, b step a m, s if t nay} = yea]
-  ≔ match a, b, s {
+  ^ match a, b, s {
     nay, _,   _   ^ reflect,
     yea, nay, _   ^ reflect,
     yea, yea, nay ^ match held {},
@@ -50,7 +50,7 @@ let lemma_step_transit
     cba: >{≤, cb, ba, ca} = yea; bca: >{≤, bc, ca, ba} = yea;
     cab: >{≤, ca, ab, cb} = yea; tails: >{≤, l, m, n} = yea;
     >{≤, ab step ba l, bc step cb m, ac step ca n} = yea]
-  ≔ match ab, ba, bc, cb, ac, ca {
+  ^ match ab, ba, bc, cb, ac, ca {
     nay, _,   _,   _,   _,   _   ^ reflect,
     yea, nay, nay, _,   _,   _   ^ reflect,
     yea, yea, nay, _,   _,   _   ^ l lemma_≤_yea,
@@ -67,7 +67,7 @@ let lemma_step_transit
 let lemma_step_total
   : [a, b, l, m: 𝟚; held: ((a ≍ nay) ≤ b) = yea; tails: ((l ≍ nay) ≤ m) = yea;
     (((a step b l) ≍ nay) ≤ (b step a m)) = yea]
-  ≔ match a, b {
+  ^ match a, b {
     nay, nay ^ match held {},
     nay, yea ^ reflect,
     yea, nay ^ reflect,
@@ -75,7 +75,7 @@ let lemma_step_total
   }
 
 let lemma_step_former: [a, b, t: 𝟚; held: (a step b t) = yea; a = yea]
-  ≔ match a {
+  ^ match a {
     yea ^ reflect,
     nay ^ match held {}
   }
@@ -83,7 +83,7 @@ let lemma_step_former: [a, b, t: 𝟚; held: (a step b t) = yea; a = yea]
 let lemma_step_latter
   : [a, b, t, c: 𝟚; held: (a step b t) = yea; other: (b step a c) = yea;
     b = yea]
-  ≔ match a, b {
+  ^ match a, b {
     nay, _   ^ match held {},
     yea, nay ^ match other {},
     yea, yea ^ reflect
@@ -92,14 +92,14 @@ let lemma_step_latter
 let lemma_step_tail
   : [a, b, t, c: 𝟚; held: (a step b t) = yea; other: (b step a c) = yea;
     t = yea]
-  ≔ match a, b {
+  ^ match a, b {
     nay, _   ^ match held {},
     yea, nay ^ match other {},
     yea, yea ^ held
   }
 
 let lemma_≤_reflect: [@: A order_total; l: A list; (l at_most l) = yea]
-  ≔ match l {
+  ^ match l {
     empty  ^ reflect,
     a ‥ a… ^
       (a ≤ a) lemma_step_reflect (a… at_most a…) (a ≤_reflect)
@@ -109,7 +109,7 @@ let lemma_≤_reflect: [@: A order_total; l: A list; (l at_most l) = yea]
 let lemma_≤_antisymmetry
   : [@: A order_total; l₀, l₁: A list;
     >{≤, l₀ at_most l₁, l₁ at_most l₀, l₀ ≍ l₁} = yea]
-  ≔ match l₀, l₁ {
+  ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     empty,  _ ‥ _  ^ reflect,
     _ ‥ _,  empty  ^ reflect,
@@ -122,7 +122,7 @@ let lemma_≤_antisymmetry
 let lemma_≤_transit
   : [@: A order_total; l₀, l₁, l₂: A list;
     >{≤, l₀ at_most l₁, l₁ at_most l₂, l₀ at_most l₂} = yea]
-  ≔ match l₀, l₁, l₂ {
+  ^ match l₀, l₁, l₂ {
     empty,  _,      _      ^ (l₁ at_most l₂) lemma_≤_yea,
     _ ‥ _,  empty,  _      ^ reflect,
     a ‥ a…, b ‥ b…, empty  ^ ((a ‥ a…) at_most (b ‥ b…)) lemma_≤_yea,
@@ -136,7 +136,7 @@ let lemma_≤_transit
 let lemma_≤_total
   : [@: A order_total; l₀, l₁: A list;
     (((l₀ at_most l₁) ≍ nay) ≤ (l₁ at_most l₀)) = yea]
-  ≔ match l₀, l₁ {
+  ^ match l₀, l₁ {
     empty,  _      ^ reflect,
     _ ‥ _,  empty  ^ reflect,
     a ‥ a…, b ‥ b… ^
@@ -147,17 +147,17 @@ let lemma_≤_total
 let lemma_≤_=
   : [@: A order_total; l₀, l₁: A list; below: (l₀ at_most l₁) = yea;
     above: (l₁ at_most l₀) = yea; l₀ = l₁]
-  ≔ match l₀, l₁ {
+  ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     empty,  _ ‥ _  ^ match above {},
     _ ‥ _,  empty  ^ match below {},
     a ‥ a…, b ‥ b… ^ (
       let head: a = b
-        ≔ a ≤_= b ((a ≤ b) lemma_step_former (b ≤ a) (a… at_most b…) below)
+        ^ a ≤_= b ((a ≤ b) lemma_step_former (b ≤ a) (a… at_most b…) below)
           ((a ≤ b) lemma_step_latter (b ≤ a) (a… at_most b…) (b… at_most a…)
             below above)
       let leftover: a… = b…
-        ≔ a… lemma_≤_= b…
+        ^ a… lemma_≤_= b…
           ((a ≤ b) lemma_step_tail (b ≤ a) (a… at_most b…) (b… at_most a…) below
             above)
           ((b ≤ a) lemma_step_tail (a ≤ b) (b… at_most a…) (a… at_most b…) above
