@@ -1,0 +1,32 @@
+bring combinator.tung
+bring finite/one.tung
+bring is.tung
+bring logic/and.tung
+bring oid/category.tung
+bring oid/category/bifunctor.tung
+bring oid/category/monoidal.tung
+bring oid/semigroupoid.tung
+
+## a closed monoidal category: `b ⇨ c` holdeth the morphisms from `b` to `c`,
+## so a morphism from `a ⊗ b` to `c` is exactly one from `a` to `b ⇨ c`, its
+## `curry`, which `apply` undoeth. setting `b` after is left adjoint to
+## `b ⇨`.
+show class closed: [object: *; ⊗: [object; object; object]; unit: object;
+  ⇨: [object; object; object]; *] object monoidal ⊗ unit {
+    apply      : [@b, @c: object; ((b ⇨ c) ⊗ b) ➝ c],
+    curry      : [@a, @b, @c: object; f: (a ⊗ b) ➝ c; a ➝ (b ⇨ c)],
+    curry_apply: [@a, @b, @c: object; f: (a ⊗ b) ➝ c;
+      (((f curry) bimap (identity @object @_ @b)) ▽ apply) = f],
+    curry_unique: [@a, @b, @c: object; f: (a ⊗ b) ➝ c; g: a ➝ (b ⇨ c);
+      agree: ((g bimap (identity @object @_ @b)) ▽ apply) = f; g = (f curry)]
+  }
+
+## functions are closed: a function from a pair is a function that returneth
+## a function.
+bizen: * closed ∧ 𝟙 → {
+  (f ⸴ b) apply          ^ b f,
+  f curry a b            ^ (a ⸴ b) f,
+  _ curry_apply          ^ reflect,
+  f curry_unique g agree ^ {a ^ {b ^ {e ^ (a ⸴ b) e} leibnitz agree} extend}
+    extend
+}

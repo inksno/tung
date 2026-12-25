@@ -1,0 +1,15 @@
+bring finite/zero.tung
+bring oid/category.tung
+bring oid/semigroupoid.tung
+
+bizen: 𝟘 semigroupoid {
+  a ➝ _        ^ match a {},
+  f ▽ @a g     ^ match a {},
+  f ▽_▽ @a g h ^ match a {}
+}
+
+bizen: 𝟘 category {
+  identity @a     ^ match a {},
+  f identity_▽ @a ^ match a {},
+  f ▽_identity @a ^ match a {}
+}

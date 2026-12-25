@@ -1,12 +1,9 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_divide_leftover.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_multiply.tung
-bring algebra/total/semiring.tung
+bring algebra/hath_add.tung
+bring algebra/hath_divide_leftover.tung
+bring algebra/hath_multiply.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
+bring algebra/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring finite/two.tung
@@ -16,6 +13,9 @@ bring logic/and.tung
 bring logic/or.tung
 bring number/natural.tung
 bring number/natural_binomial.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 
 ## `divisor` divideth `dividend`: some number `factor` hath `divisor ·
 ## factor = dividend`.

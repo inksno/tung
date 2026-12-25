@@ -1,0 +1,6 @@
+bring oid/category.tung
+bring oid/category/dual.tung
+bring oid/category/limit/product.tung
+
+show let coproduct: [@: object category; a₀, a₁: object; *]
+  ^ (a₀ dual~make) product (a₁ dual~make)

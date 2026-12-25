@@ -1,7 +1,7 @@
-bring algebra/total/continuum.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
+bring algebra/continuum.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
 bring homotopy/truncate.tung
 bring logic/and.tung
 

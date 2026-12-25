@@ -1,5 +1,5 @@
 bring _foreign.tung
-bring algebra/total/hath_multiply.tung
+bring algebra/hath_multiply.tung
 bring class/hath_to.tung
 bring effect/file.tung
 bring finite/one.tung

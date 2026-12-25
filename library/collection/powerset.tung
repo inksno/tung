@@ -1,11 +1,11 @@
-bring algebra/order/complement.tung
-bring algebra/order/semilattice_lower.tung
-bring algebra/order/semilattice_upper.tung
 bring class/hath_contain.tung
 bring class/hath_equal.tung
 bring combinator.tung
 bring finite/two.tung
 bring is.tung
+bring order/complement.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_upper.tung
 
 ## a powerset represented by its membership predicate.
 show let powerset: [A: *; *] ^ [A; 𝟚]

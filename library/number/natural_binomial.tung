@@ -1,17 +1,17 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/hath_zero.tung
-bring algebra/total/monoid_add.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_add.tung
-bring algebra/total/semigroup_multiply.tung
-bring algebra/total/semiring.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_add.tung
+bring algebra/semigroup_multiply.tung
+bring algebra/semiring.tung
 bring finite/two.tung
 bring is.tung
 bring number/natural.tung
 bring number/natural_sum.tung
+bring order/hath_at_most.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
 show let power: [@: A monoid_·; a: A; ℕ; A] ^ {

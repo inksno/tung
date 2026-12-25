@@ -1,0 +1,38 @@
+bring algebra/field.tung
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_norm.tung
+bring algebra/hath_one.tung
+bring algebra/hath_reciprocate.tung
+bring algebra/hath_zero.tung
+bring algebra/module.tung
+bring algebra/normed.tung
+bring algebra/semiring.tung
+bring class/hath_distance.tung
+bring finite/two.tung
+bring is.tung
+bring number/natural.tung
+bring order/hath_at_most.tung
+bring order/order_total.tung
+
+# a number counted out in `R`: `one` added to `zero` that many times.
+let from_ℕ: [@: R semiring; ℕ; R] ^ {
+  0      ^ zero,
+  m next ^ (m from_ℕ) + one
+}
+
+# `1 / (n next)` in `R`.
+let unit: [@: R field; n: ℕ; R] ^ ((n next) from_ℕ) /
+
+## a sequence `s` in a metric space over `R` is regular cauchy when `m s` and
+## `n s` lie within `(m unit) + (n unit)` of each other, where `n unit` is
+## `1 / (n next)`.
+show let cauchy: [@: R field; @: M hath_distance R; s: [ℕ; M]; *]
+  ^ [m, n: ℕ; (((m s) distance (n s)) ≤ ((m unit) + (n unit))) = yea]
+
+## banach space.
+show class banach: [R: * out; M: *; *] R field, R normed M {
+  limit         : [s: [ℕ; M]; ok: s cauchy @R; M],
+  limit_converge: [s: [ℕ; M]; ok: s cauchy @R; n: ℕ;
+    (((n s) distance (s limit ok)) ≤ (n unit)) = yea]
+}

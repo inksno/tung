@@ -1,12 +1,12 @@
 bring _foreign.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_divide.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
-bring algebra/total/hath_norm.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/hath_reciprocate.tung
-bring algebra/total/hath_zero.tung
+bring algebra/hath_add.tung
+bring algebra/hath_divide.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_norm.tung
+bring algebra/hath_one.tung
+bring algebra/hath_reciprocate.tung
+bring algebra/hath_zero.tung
 bring class/elementary.tung
 
 show type complex: [A: *; *] { +i: [A; A; A complex] }

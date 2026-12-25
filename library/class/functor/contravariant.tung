@@ -1,8 +1,8 @@
-bring algebra/partial/category.tung
-bring algebra/partial/category/dual.tung
-bring algebra/partial/category/functor.tung category_functor
 bring combinator.tung
 bring is.tung
+bring oid/category.tung
+bring oid/category/dual.tung
+bring oid/category/functor.tung category_functor
 
 ## a type maker that taketh morphisms backwards: a function from `B` to `A`
 ## contramappeth an `A F` into a `B F`.

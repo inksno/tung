@@ -1,8 +1,6 @@
 bring _foreign.tung
-bring algebra/order/complement.tung
-bring algebra/order/semilattice_upper.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/hath_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
@@ -13,6 +11,8 @@ bring collection/list.tung
 bring combinator.tung
 bring finite/two.tung
 bring number/natural.tung
+bring order/complement.tung
+bring order/semilattice_upper.tung
 bring type/option.tung
 bring type/string/building.tung
 

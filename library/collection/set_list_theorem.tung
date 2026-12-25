@@ -1,11 +1,11 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
 bring class/equal_to_is.tung
 bring collection/list.tung
 bring collection/set_list.tung
 bring finite/two.tung
 bring is.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 
 ## the tail of a sorted list is sorted.
 show let sorted_tail

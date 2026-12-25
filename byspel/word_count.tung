@@ -1,4 +1,4 @@
-bring algebra/total/hath_multiply.tung
+bring algebra/hath_multiply.tung
 bring class/functor/catamorphism.tung
 bring collection/list.tung
 bring collection/table.tung

@@ -127,11 +127,11 @@ setCases library =
       bring class/hath_contain.tung
       bring class/hath_equal.tung
       bring class/hath_to.tung
-      bring algebra/order/order_total.tung
-      bring algebra/order/semilattice_lower.tung
-      bring algebra/order/semilattice_upper.tung
-      bring algebra/order/semilattice_upper_bounded.tung
-      bring algebra/order/lattice_distributive.tung
+      bring order/order_total.tung
+      bring order/semilattice_lower.tung
+      bring order/semilattice_upper.tung
+      bring order/semilattice_upper_bounded.tung
+      bring order/lattice_distributive.tung
       bring class/equal_to_is.tung
       bring is.tung
       """
@@ -178,22 +178,22 @@ rationalCases library =
     compile source = compileWith library "rational_test.tung" (imports ++ "\n" ++ source)
     imports =
       """
-      bring algebra/total/ring_division.tung
-      bring algebra/total/field.tung
-      bring algebra/total/hath_add.tung
-      bring algebra/total/hath_divide.tung
-      bring algebra/total/hath_multiply.tung
-      bring algebra/total/hath_one.tung
-      bring algebra/total/hath_reciprocate.tung
-      bring algebra/total/hath_zero.tung
-      bring algebra/total/monoid_add.tung
-      bring algebra/total/semigroup_add.tung
-      bring algebra/total/semiring.tung
+      bring algebra/ring_division.tung
+      bring algebra/field.tung
+      bring algebra/hath_add.tung
+      bring algebra/hath_divide.tung
+      bring algebra/hath_multiply.tung
+      bring algebra/hath_one.tung
+      bring algebra/hath_reciprocate.tung
+      bring algebra/hath_zero.tung
+      bring algebra/monoid_add.tung
+      bring algebra/semigroup_add.tung
+      bring algebra/semiring.tung
       bring class/equal_to_is.tung
       bring class/hath_equal.tung
       bring class/hath_to.tung
-      bring algebra/order/hath_at_most.tung
-      bring algebra/order/order_partial.tung
+      bring order/hath_at_most.tung
+      bring order/order_partial.tung
       bring is.tung
       bring number/integer.tung
       bring number/natural.tung
@@ -252,7 +252,7 @@ realCases library =
   ]
   where
     compile source = compileWith library "real_test.tung" (imports ++ "\n" ++ source)
-    spaces = "bring algebra/total/banach.tung\nbring algebra/total/hath_inner.tung\nbring algebra/total/module.tung\nbring class/hath_distance.tung\nbring algebra/total/normed.tung\n"
+    spaces = "bring algebra/banach.tung\nbring algebra/hath_inner.tung\nbring algebra/module.tung\nbring class/hath_distance.tung\nbring algebra/normed.tung\n"
     spaceLaws =
       """
       let distance_unique: [a: ℚ; b: ℚ; at_zero: (a distance b) = zero; a = b] ^ a distance_zero b at_zero
@@ -265,8 +265,8 @@ realCases library =
     -- computeth through `map₂`.
     quotientLaws =
       """
-      bring algebra/total/ring.tung
-      bring algebra/total/semiring.tung
+      bring algebra/ring.tung
+      bring algebra/semiring.tung
       bring homotopy/quotient.tung
       bring number/real_quotient.tung
       let add_commute: [a: ℝ quotient ≈; b: ℝ quotient ≈; (a + b) = (b + a)] ^ a semiring~+_commute b
@@ -275,18 +275,18 @@ realCases library =
       """
     imports =
       """
-      bring algebra/total/hath_add.tung
-      bring algebra/total/hath_multiply.tung
-      bring algebra/total/hath_one.tung
-      bring algebra/total/hath_negate.tung
-      bring algebra/total/hath_reciprocate.tung
-      bring algebra/total/hath_zero.tung
-      bring algebra/total/hath_norm.tung
+      bring algebra/hath_add.tung
+      bring algebra/hath_multiply.tung
+      bring algebra/hath_one.tung
+      bring algebra/hath_negate.tung
+      bring algebra/hath_reciprocate.tung
+      bring algebra/hath_zero.tung
+      bring algebra/hath_norm.tung
       bring class/hath_to.tung
-      bring algebra/order/lattice_distributive.tung
-      bring algebra/order/order_partial.tung
-      bring algebra/order/semilattice_lower.tung
-      bring algebra/order/semilattice_upper.tung
+      bring order/lattice_distributive.tung
+      bring order/order_partial.tung
+      bring order/semilattice_lower.tung
+      bring order/semilattice_upper.tung
       bring is.tung
       bring number/complex.tung
       bring number/integer.tung
@@ -371,7 +371,7 @@ numberCases library =
     proofs =
       """
       bring number/natural.tung
-      bring algebra/total/hath_add.tung
+      bring algebra/hath_add.tung
       bring is.tung
       let right_zero: [n: ℕ; (n + 0) = n] ^ reflect
       let left_zero: [n: ℕ; (0 + n) = n] ^
@@ -391,9 +391,9 @@ numberCases library =
       """
     counting =
       """
-      bring algebra/total/hath_add.tung
-      bring algebra/total/hath_multiply.tung
-      bring algebra/order/complement.tung
+      bring algebra/hath_add.tung
+      bring algebra/hath_multiply.tung
+      bring order/complement.tung
       bring logic/diagonal.tung
       bring is.tung
       bring number/natural.tung
@@ -428,9 +428,9 @@ yonedaCases library =
     rejectContaining "a transformation without naturality is not the lift of its value" "cannot unify" $
       yoneda "let bad: [n: option yoneda ℤ; ((n unlift) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) n] ^ reflect",
     accepts "a value's lift is a natural transformation from hom_⇒" $
-      yoneda "bring algebra/partial/category/natural.tung let natural_lift: [v: ℤ option; (ℤ hom_⇒) ⇛ (option to_⇒)] ^ v lift_⇛",
+      yoneda "bring oid/category/natural.tung let natural_lift: [v: ℤ option; (ℤ hom_⇒) ⇛ (option to_⇒)] ^ v lift_⇛",
     accepts "a natural transformation's components are the lift of its value" $
-      yoneda "bring algebra/partial/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (option to_⇒); ((category~identity (ℤ n.component)) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) {@b ^ b n.component}] ^ n lift_unlift",
+      yoneda "bring oid/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (option to_⇒); ((category~identity (ℤ n.component)) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) {@b ^ b n.component}] ^ n lift_unlift",
     rejectContaining "lifting doth not give the value under another function" "cannot unify" $
       yoneda "let bad: [v: ℤ option; ({x ^ x + +1} (v (lift @_ @(option to_⇒)))) = v] ^ v (unlift_lift @_ @(option to_⇒))",
     accepts "coyoneda mappeth a type that hath no functor" $
@@ -445,7 +445,7 @@ yonedaCases library =
     -- and `yoneda_co.tung`'s `to_⇒` meeteth functor's.
     yoneda = compile "yoneda"
     coyoneda = compile "yoneda_co"
-    compile name source = compileWith library "yoneda_test.tung" ("bring type/option.tung bring often.tung bring class/functor.tung bring algebra/partial/category.tung bring algebra/partial/category/" ++ name ++ ".tung " ++ source)
+    compile name source = compileWith library "yoneda_test.tung" ("bring type/option.tung bring often.tung bring class/functor.tung bring oid/category.tung bring oid/category/" ++ name ++ ".tung " ++ source)
 
 -- a truncation computeth on `inside`, joineth any two values, and giveth up
 -- a value only for a type whose values are all joined.
@@ -517,19 +517,19 @@ groupCases library =
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
       homomorphism "let turn: [𝟚; 𝟚] ^ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ^ comatch { map ^ turn, _ +_map _ ^ reflect }",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/total/group_multiply.tung bring algebra/total/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/group_multiply.tung bring algebra/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
-    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/total/hath_add.tung bring algebra/total/hath_negate.tung bring algebra/total/hath_zero.tung bring algebra/total/group_homomorphism.tung bring is.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
+    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/hath_add.tung bring algebra/hath_negate.tung bring algebra/hath_zero.tung bring algebra/group_homomorphism.tung bring is.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
     sign =
       """
-      bring algebra/total/group_multiply.tung
-      bring algebra/total/hath_reciprocate.tung
-      bring algebra/total/hath_multiply.tung
-      bring algebra/total/hath_one.tung
-      bring algebra/total/monoid_multiply.tung
-      bring algebra/total/semigroup_multiply.tung
+      bring algebra/group_multiply.tung
+      bring algebra/hath_reciprocate.tung
+      bring algebra/hath_multiply.tung
+      bring algebra/hath_one.tung
+      bring algebra/monoid_multiply.tung
+      bring algebra/semigroup_multiply.tung
       bring is.tung
       bring type/reverse.tung
       type sign: * { plus: sign, minus: sign }
@@ -552,7 +552,7 @@ moduleCases library =
       compile "let bad: float ^ 2.0 ∘ 3.0"
   ]
   where
-    compile source = compileWith library "module_test.tung" ("bring often.tung bring algebra/total/module.tung " ++ source)
+    compile source = compileWith library "module_test.tung" ("bring often.tung bring algebra/module.tung " ++ source)
 
 -- `first` and `last` keep the leftmost and rightmost `some`, and `reverse`
 -- swappeth a product's sides; `first` is no commutative product.
@@ -587,7 +587,7 @@ carrierCases library =
       compile "let bad: ℕ multiplicative ^ (3 multiplicative~make) /"
   ]
   where
-    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/total/group_add.tung bring algebra/total/group_multiply.tung bring type/first.tung bring type/last.tung bring collection/list.tung bring type/multiplicative.tung bring type/option.tung bring type/reverse.tung " ++ source)
+    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/group_add.tung bring algebra/group_multiply.tung bring type/first.tung bring type/last.tung bring collection/list.tung bring type/multiplicative.tung bring type/option.tung bring type/reverse.tung " ++ source)
     bagCompile source = compileWith library "bag_test.tung" ("bring often.tung bring class/hath_cardinality.tung bring collection/bag.tung bring collection/list.tung bring finite/one.tung " ++ source)
 
 -- the discrete topology satisfieth every law, so every function out of it is
@@ -667,10 +667,10 @@ lawCases library =
         library
         "order_member_test.tung"
         """
-        bring algebra/total/hath_one.tung
+        bring algebra/hath_one.tung
         bring class/equal_to_is.tung
-        bring algebra/order/hath_at_most.tung
-        bring algebra/order/order_partial.tung
+        bring order/hath_at_most.tung
+        bring order/order_partial.tung
         bring number/integer.tung
         bring finite/two.tung
         bring is.tung
@@ -684,8 +684,8 @@ lawCases library =
         "partial_order_test.tung"
         """
         bring class/hath_equal.tung
-        bring algebra/order/hath_at_most.tung
-        bring algebra/order/order_partial.tung
+        bring order/hath_at_most.tung
+        bring order/order_partial.tung
         bring finite/two.tung
         bring is.tung
         type rank: * { lesser: rank, greater: rank }
@@ -725,8 +725,8 @@ lawCases library =
         library
         "euclidean_test.tung"
         ( """
-          bring algebra/total/euclidean.tung
-          bring algebra/total/hath_divide_leftover.tung
+          bring algebra/euclidean.tung
+          bring algebra/hath_divide_leftover.tung
           bring logic/and.tung
           bring number/integer.tung
           bring is.tung
@@ -735,16 +735,16 @@ lawCases library =
             ++ source
         )
     integerHomomorphism function =
-      "bring often.tung bring algebra/total/ideal.tung bring algebra/total/ring_homomorphism.tung bring is.tung "
+      "bring often.tung bring algebra/ideal.tung bring algebra/ring_homomorphism.tung bring is.tung "
         ++ ("let map: [ℤ; ℤ] ^ " ++ function ++ "\n")
         ++ "let f: ℤ homomorphism ℤ ^ comatch { map ^ map, _ +_map _ ^ reflect, _ ·_map _ ^ reflect } "
-    integerIdeal declaration = "bring often.tung bring algebra/total/ideal.tung bring is.tung " ++ declaration
+    integerIdeal declaration = "bring often.tung bring algebra/ideal.tung bring is.tung " ++ declaration
     twoField reciprocal = "bizen: 𝟚 hath_/ { " ++ reciprocal ++ " }\n" ++ twoFieldLaws
     twoFieldLaws =
       """
-      bring algebra/total/ring_division.tung
-      bring algebra/total/field.tung
-      bring algebra/total/hath_reciprocate.tung
+      bring algebra/ring_division.tung
+      bring algebra/field.tung
+      bring algebra/hath_reciprocate.tung
       bring finite/two.tung
       bring is.tung
       bizen: 𝟚 ring_division {
@@ -1026,7 +1026,7 @@ categoryCases library =
         """
   ]
   where
-    category name = "algebra/partial/category/" ++ name ++ ".tung"
+    category name = "oid/category/" ++ name ++ ".tung"
     bifunctorPaths = [category "bifunctor" ++ " category_bifunctor"]
     limitPaths = map category ["limit", "functor"]
     productPaths = map category ["function", "limit", "limit/product"]
@@ -1067,7 +1067,7 @@ categoryCases library =
       compileWith library "category_test.tung" $
         concatMap
           (\path -> "bring " ++ path ++ "\n")
-          (["often.tung", "algebra/partial/category.tung", "algebra/partial/semigroupoid.tung", "combinator.tung", "is.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/option.tung", "finite/two.tung"] ++ paths)
+          (["often.tung", "oid/category.tung", "oid/semigroupoid.tung", "combinator.tung", "is.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/option.tung", "finite/two.tung"] ++ paths)
           ++ source
     dualSource before after =
       "let f: [ℤ; ℤ] ^ {a ^ a + +1} let g: [ℤ; ℤ] ^ {a ^ a · +2} "
@@ -1077,9 +1077,9 @@ categoryCases library =
     functorTest source = compileWith library "functor_test.tung" (functorPrelude ++ source)
     functorPrelude =
       """
-      bring algebra/partial/category.tung
-      bring algebra/partial/category/functor.tung category_functor
-      bring algebra/partial/category/natural.tung
+      bring oid/category.tung
+      bring oid/category/functor.tung category_functor
+      bring oid/category/natural.tung
       bring combinator.tung
       bring is.tung
 
@@ -1124,7 +1124,7 @@ soundnessCases library =
       compileWith library "soundness_test.tung" $
         unlines
           [ "bring is.tung",
-            "bring algebra/total/hath_multiply.tung",
+            "bring algebra/hath_multiply.tung",
             "bring collection/list.tung",
             "bring collection/list_theorem.tung",
             "bring number/natural.tung",
@@ -1263,7 +1263,7 @@ calculusCases library =
       "let second:[f, g:[line; line]; a, b:line; order:" ++ order ++ "; law:g ∂ f a b; smooth:g continuous a b; (g ∫ a b) = " ++ rise ++ "] ^ f ∂_∫ g a b order law smooth"
     calculus source =
       compileWith library "calculus_test.tung" $
-        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/total/hath_add", "algebra/total/hath_negate", "calculus/derivative", "calculus/integral", "homotopy/quotient", "is", "number/continuum_real", "number/real", "number/real_quotient"]]
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_add", "algebra/hath_negate", "calculus/derivative", "calculus/integral", "homotopy/quotient", "is", "number/continuum_real", "number/real", "number/real_quotient"]]
           ++ " let line:* ^ ℝ quotient ≈ "
           ++ source
 
@@ -1289,23 +1289,23 @@ polynomialCases library =
   where
     root source =
       compileWith library "root_test.tung" $
-        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/total/hath_zero", "algebra/total/ring_commutative", "collection/list", "homotopy/quotient", "is", "number/complex", "number/ring_complex", "number/polynomial", "number/polynomial/root", "number/real", "number/continuum_real", "number/real_quotient"]]
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_zero", "algebra/ring_commutative", "collection/list", "homotopy/quotient", "is", "number/complex", "number/ring_complex", "number/polynomial", "number/polynomial/root", "number/real", "number/continuum_real", "number/real_quotient"]]
           ++ " let plane:* ^ (ℝ quotient ≈) complex "
           ++ source
     solver value =
       compileWith library "solve_test.tung" $
-        "bring algebra/total/hath_add.tung bring algebra/total/hath_multiply.tung bring algebra/total/hath_negate.tung bring algebra/total/ring_commutative.tung bring algebra/total/ring_solve.tung bring collection/list.tung bring is.tung "
+        "bring algebra/hath_add.tung bring algebra/hath_multiply.tung bring algebra/hath_negate.tung bring algebra/ring_commutative.tung bring algebra/ring_solve.tung bring collection/list.tung bring is.tung "
           ++ "let same:[@:A ring_commutative; a, b:A; (((a + b) · (a + (b -))) + ((b · b) + (b · b))) = ((a · a) + (b · b))] ^ (a ‥ (b ‥ list~empty)) solve (((v₀ + v₁) · (v₀ + (v₁ -))) + ((v₁ · v₁) + (v₁ · v₁))) ("
           ++ value
           ++ ") reflect"
 
--- a module below `algebra/` or `class/` declareth at most one class, named as
--- its file; one with none holdeth theory over a neighbouring class.
+-- a module below a class directory declareth at most one class, named as its
+-- file; one with none holdeth theory over a neighbouring class.
 classLayoutCase :: [(FilePath, String)] -> Test
 classLayoutCase files = firstModuleFault files \path name declarations ->
   case [classDeclarationName | Source.ClassDeclaration {Source.classDeclarationName} <- declarations] of
     [] -> Nothing
-    _ | not (any (`isPrefixOf` name) ["algebra/", "class/"]) -> Just (path ++ " defineth a class outside the class directories")
+    _ | not (any (`isPrefixOf` name) ["algebra/", "class/", "oid/", "order/"]) -> Just (path ++ " defineth a class outside the class directories")
     [className] | asciiName className == takeBaseName path -> Nothing
     [className] -> Just (path ++ " defineth class '" ++ className ++ "'")
     classes -> Just (path ++ " owneth " ++ show (length classes) ++ " classes")

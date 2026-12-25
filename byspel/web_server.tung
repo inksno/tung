@@ -1,4 +1,4 @@
-bring algebra/total/hath_multiply.tung
+bring algebra/hath_multiply.tung
 bring often.tung
 bring web/request.tung
 bring web/server.tung

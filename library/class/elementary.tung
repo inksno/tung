@@ -1,7 +1,7 @@
 bring _foreign.tung
-bring algebra/total/hath_divide.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
+bring algebra/hath_divide.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
 bring constant.tung
 bring number/float.tung
 

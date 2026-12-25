@@ -1,11 +1,8 @@
 bring _foreign.tung
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_one.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
@@ -14,6 +11,9 @@ bring collection/list_order.tung
 bring finite/two.tung
 bring is.tung
 bring logic/and.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 bring type/option.tung
 bring type/unicode.tung
 

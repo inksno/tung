@@ -1,4 +1,3 @@
-bring algebra/order/hath_at_most.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
@@ -6,6 +5,7 @@ bring finite/two.tung
 bring finite/zero.tung
 bring is.tung
 bring number/natural.tung
+bring order/hath_at_most.tung
 
 ## the numbers below `n`: `least` is `0`, and `after` steppeth up while the
 ## bound steppeth with it, so `0 natural_below` hath no value.

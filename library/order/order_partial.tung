@@ -1,0 +1,107 @@
+bring class/equal_to_is.tung
+bring class/hath_equal.tung
+bring finite/three.tung
+bring finite/two.tung
+bring is.tung
+bring order/hath_at_most.tung
+
+## a decidable partial order. `≤_antisymmetry` speaketh of boolean equality,
+## which the class doth not bind to `=`, so `≤_=` stateth antisymmetry in `=`
+## as well; without it any preorder with a lax `≍` would pass. a separate
+## `≍_to_=` requirement would not mend it: a parent is a dictionary field, so
+## two requirements reaching `≍` by different paths cannot be shown to share
+## it.
+show class order_partial: [A: *; *] A hath_≤ {
+  ≤_reflect     : [a: A; (a ≤ a) = yea],
+  ≤_antisymmetry: [a, b: A; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea],
+  ≤_transit     : [a, b, c: A; >{≤, a ≤ b, b ≤ c, a, c} = yea],
+  ≤_=           : [a, b: A; below: (a ≤ b) = yea; above: (b ≤ a) = yea; a = b]
+}
+
+## transitivity for comparisons known to hold.
+show let ≤_yea_transit
+  : [@: A order_partial; a, b, c: A; k₀: (a ≤ b) = yea; k₁: (b ≤ c) = yea;
+    (a ≤ c) = yea]
+  ^ (_ ≤ (a ≤ c)) yea_transport k₁
+    ({d ^ >{≤, d, b ≤ c, a ≤ c}} yea_transport k₀ (a ≤_transit b c))
+
+bizen: 𝟚 order_partial {
+  ≤_reflect ^ {
+    yea;
+    nay ^ reflect
+  },
+  ≤_antisymmetry ^ {
+    yea, yea;
+    yea, nay;
+    nay, yea;
+    nay, nay ^ reflect
+  },
+  ≤_transit ^ {
+    yea, nay, _;
+    yea, yea, yea;
+    yea, yea, nay;
+    nay, yea, yea;
+    nay, yea, nay;
+    nay, nay, yea;
+    nay, nay, nay ^ reflect
+  },
+  a ≤_= b below above ^ match a, b, below, above {
+    yea, yea, _, _;
+    nay, nay, _, _ ^ reflect,
+    yea, nay, k, _ ^ match k {},
+    nay, yea, _, k ^ match k {}
+  }
+}
+
+bizen: 𝟛 order_partial {
+  ≤_reflect ^ {
+    fore;
+    mid;
+    aft  ^ reflect
+  },
+  ≤_antisymmetry ^ {
+    fore, fore;
+    fore, mid;
+    fore, aft;
+    mid,  fore;
+    mid,  mid;
+    mid,  aft;
+    aft,  fore;
+    aft,  mid;
+    aft,  aft  ^ reflect
+  },
+  ≤_transit ^ {
+    mid,  fore, _;
+    aft,  fore, _;
+    aft,  mid,  _;
+    fore, fore, fore;
+    fore, fore, mid;
+    fore, fore, aft;
+    fore, mid,  fore;
+    fore, mid,  mid;
+    fore, mid,  aft;
+    fore, aft,  fore;
+    fore, aft,  mid;
+    fore, aft,  aft;
+    mid,  mid,  fore;
+    mid,  mid,  mid;
+    mid,  mid,  aft;
+    mid,  aft,  fore;
+    mid,  aft,  mid;
+    mid,  aft,  aft;
+    aft,  aft,  fore;
+    aft,  aft,  mid;
+    aft,  aft,  aft  ^ reflect
+  },
+  a ≤_= b below above ^ match a, b, below, above {
+    fore, fore, _, _;
+    mid,  mid,  _, _;
+    aft,  aft,  _, _ ^ reflect,
+    fore, mid,  _, k ^ match k {},
+    fore, aft,  _, k ^ match k {},
+    mid,  fore, k, _ ^ match k {},
+    mid,  aft,  _, k ^ match k {},
+    aft,  fore, k, _ ^ match k {},
+    aft,  mid,  k, _ ^ match k {}
+  }
+}

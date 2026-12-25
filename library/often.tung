@@ -1,30 +1,19 @@
 bring _foreign.tung
-bring algebra/order/complement.tung
-bring algebra/order/hath_at_most.tung
-bring algebra/order/lattice.tung
-bring algebra/order/lattice_bounded.tung
-bring algebra/order/lattice_distributive.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/order/semilattice_lower.tung
-bring algebra/order/semilattice_lower_bounded.tung
-bring algebra/order/semilattice_upper.tung
-bring algebra/order/semilattice_upper_bounded.tung
-bring algebra/total/euclidean.tung
-bring algebra/total/field.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_divide.tung
-bring algebra/total/hath_divide_leftover.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
-bring algebra/total/hath_one.tung one_class
-bring algebra/total/hath_reciprocate.tung
-bring algebra/total/hath_zero.tung zero_class
-bring algebra/total/monoid_add.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/ring.tung
-bring algebra/total/ring_division.tung
-bring algebra/total/semiring.tung
+bring algebra/euclidean.tung
+bring algebra/field.tung
+bring algebra/hath_add.tung
+bring algebra/hath_divide.tung
+bring algebra/hath_divide_leftover.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung one_class
+bring algebra/hath_reciprocate.tung
+bring algebra/hath_zero.tung zero_class
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_division.tung
+bring algebra/semiring.tung
 bring class/elementary.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
@@ -44,6 +33,17 @@ bring is.tung
 bring number/float.tung
 bring number/integer.tung
 bring number/natural.tung
+bring order/complement.tung
+bring order/hath_at_most.tung
+bring order/lattice.tung
+bring order/lattice_bounded.tung
+bring order/lattice_distributive.tung
+bring order/order_partial.tung
+bring order/order_total.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_lower_bounded.tung
+bring order/semilattice_upper.tung
+bring order/semilattice_upper_bounded.tung
 bring type/string/building.tung
 
 show 𝟘

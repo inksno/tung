@@ -1,8 +1,8 @@
-bring algebra/partial/category.tung
-bring algebra/partial/category/functor.tung category_functor
 bring combinator.tung
 bring finite/one.tung
 bring is.tung
+bring oid/category.tung
+bring oid/category/functor.tung category_functor
 
 show class functor: [F: [*; *]; *] {
   map         : [@A, @B: *; A F; [A; B]; B F],

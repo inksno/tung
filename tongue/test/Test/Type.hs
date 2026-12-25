@@ -273,7 +273,7 @@ importCases =
     typeErrWith "default use aliases cannot collide" "bring namespace 'item' nameth both 'type/item.tung' and 'syntax/item.tung'" "bring type/item.tung bring syntax/item.tung" defaultAliasCollisionImports,
     typeOkWith "explicit use aliases override colliding defaults" "bring type/item.tung type_item bring syntax/item.tung syntax_item let left ^ type_item~value let right ^ syntax_item~value" defaultAliasCollisionImports,
     expect "ambiguous imports suggest surface namespaces" $
-      let message = checkSource False "bring number/natural.tung bring algebra/total/semiring.tung let bad ^ zero" ambiguousZeros
+      let message = checkSource False "bring number/natural.tung bring algebra/semiring.tung let bad ^ zero" ambiguousZeros
        in "natural~zero" `isInfixOf` message && "semiring~zero" `isInfixOf` message && not ("/" `isInfixOf` message),
     typeErrWith "a transit class requireth an explicit re-export" "unknown name 'hidden'" "bring middle.tung class child:[a:*; *] a hidden { keep:[a; a] }" privateClassImports,
     typeErrWith "a transit class cannot be reached through its private namespace" "unknown name 'leaf~hidden'" "bring middle.tung class child:[a:*; *] a leaf~hidden { keep:[a; a] }" privateClassImports,
@@ -339,7 +339,7 @@ importCases =
         ]
     duplicateAliases = Map.fromList [("left.tung", "show let left ^ +1"), ("right.tung", "show let right ^ +2")]
     defaultAliasCollisionImports = Map.fromList [("type/item.tung", "show let value ^ +1"), ("syntax/item.tung", "show let value ^ +2")]
-    ambiguousZeros = Map.fromList [("number/natural.tung", "show let zero ^ +0"), ("algebra/total/semiring.tung", "show let zero ^ +1")]
+    ambiguousZeros = Map.fromList [("number/natural.tung", "show let zero ^ +0"), ("algebra/semiring.tung", "show let zero ^ +1")]
     privateClassImports = Map.fromList [("leaf.tung", "show class hidden:[a:*; *] { conceal:[a; a] }"), ("middle.tung", "bring leaf.tung")]
     cyclic = Map.fromList [("left.tung", "bring right.tung"), ("right.tung", "bring left.tung")]
 
@@ -369,7 +369,7 @@ orderCases imports =
   ]
   where
     rankPrefix =
-      "bring is.tung bring finite/two.tung bring class/hath_equal.tung bring algebra/order/hath_at_most.tung bring algebra/order/order_partial.tung bring algebra/order/order_total.tung "
+      "bring is.tung bring finite/two.tung bring class/hath_equal.tung bring order/hath_at_most.tung bring order/order_partial.tung bring order/order_total.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
         ++ "bizen:rank hath_≍ { ≍ ^ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
     partialPrefix =
@@ -397,8 +397,8 @@ boundCases imports =
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
     powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ^ powerset~empty let full_set:ℤ powerset ^ ⊤ "
-    semilatticePrefix = "bring algebra/order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { _ ⋏ _ ^ item, ⋏_swallow ^ sorry, ⋏_commute ^ sorry, ⋏_⋏ ^ sorry } "
-    supremumPrefix = "bring algebra/order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { _ ⋎ _ ^ item, ⋎_swallow ^ sorry, ⋎_commute ^ sorry, ⋎_⋎ ^ sorry } "
+    semilatticePrefix = "bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { _ ⋏ _ ^ item, ⋏_swallow ^ sorry, ⋏_commute ^ sorry, ⋏_⋏ ^ sorry } "
+    supremumPrefix = "bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { _ ⋎ _ ^ item, ⋎_swallow ^ sorry, ⋎_commute ^ sorry, ⋎_⋎ ^ sorry } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =

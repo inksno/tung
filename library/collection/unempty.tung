@@ -1,6 +1,5 @@
-bring algebra/partial/category.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/hath_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
@@ -15,6 +14,7 @@ bring collection/list_theorem.tung
 bring combinator.tung
 bring finite/two.tung
 bring is.tung
+bring oid/category.tung
 bring type/option.tung
 
 ## a list with a statically known first member.

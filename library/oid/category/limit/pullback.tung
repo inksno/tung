@@ -1,0 +1,74 @@
+bring finite/one.tung
+bring finite/two.tung
+bring is.tung
+bring oid/category.tung
+bring oid/category/cone.tung
+bring oid/category/functor.tung
+bring oid/category/limit.tung
+bring oid/category/limit/shape.tung
+bring oid/semigroupoid.tung
+
+## the diagram of two morphisms `f` and `g` into one object: two sources, `yea`
+## and `nay`, with an edge from each to the one target.
+show let diagram
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂;
+    ({_: 𝟚, _: 𝟙 ^ 𝟙} shape) ⇒ object]
+  ^ {
+    yea ^ a₀,
+    nay ^ a₁
+  } shape~diagram {_ ^ a₂} {@a, @_, _ ^ match a {
+    yea ^ f,
+    nay ^ g
+  }}
+
+show let pullback
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂; *]
+  ^ (f diagram g) limit
+
+## the cone of two morphisms `h₀` and `h₁` that agree after `f` and `g`: a
+## square.
+show let square
+  : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
+    h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
+  ^ {
+    yea ^ h₀,
+    nay ^ h₁
+  } make_cone {_ ^ h₀ ▽ f} {@a, @_, _ ^ match a {
+    yea ^ reflect,
+    nay ^ agree symmetry
+  }}
+
+## a pullback built from its projections `project₀` and `project₁`, which
+## agree after `f` and `g`, through which every two such morphisms factor
+## by exactly one.
+show let make
+  : [@: object category; @a₀, @a₁, @a₂: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
+    apex: object; project₀: apex ➝ a₀; project₁: apex ➝ a₁;
+    agree: (project₀ ▽ f) = (project₁ ▽ g);
+    factor: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      b ➝ apex];
+    factor_▽₀: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      ((h₀ factor h₁ agree) ▽ project₀) = h₀];
+    factor_▽₁: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      ((h₀ factor h₁ agree) ▽ project₁) = h₁];
+    factor_unique: [@b: object; k₀, k₁: b ➝ apex;
+      agree₀: (k₀ ▽ project₀) = (k₁ ▽ project₀);
+      agree₁: (k₀ ▽ project₁) = (k₁ ▽ project₁); k₀ = k₁]; f pullback g]
+  ^ (
+    let agreement
+      : [d: (f diagram g) cone;
+        ((d.project @(yea source)) ▽ f) = ((d.project @(nay source)) ▽ g)]
+      ^ (only (d.natural @(yea source) @(only target))) transit
+        ((only (d.natural @(nay source) @(only target))) symmetry)
+    yield (project₀ square project₁ agree) shape~make {_ ^ yea} {_ ^ only} {
+      d ^
+        (d.project @(yea source)) factor (d.project @(nay source)) (d agreement)
+    } {
+      d, yea ^
+        (d.project @(yea source)) factor_▽₀ (d.project @(nay source))
+          (d agreement),
+      d, nay ^
+        (d.project @(yea source)) factor_▽₁ (d.project @(nay source))
+          (d agreement)
+    } {@_, k₀, k₁, agree ^ k₀ factor_unique k₁ (yea agree) (nay agree)}
+  )

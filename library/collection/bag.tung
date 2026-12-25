@@ -1,8 +1,5 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
 bring class/functor.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
@@ -15,6 +12,9 @@ bring finite/two.tung
 bring is.tung
 bring logic/and.tung
 bring number/natural.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 bring type/string/building.tung
 
 # the hidden carrier accepteth only entries whose values strictly increase.

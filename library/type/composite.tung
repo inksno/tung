@@ -1,8 +1,8 @@
-bring algebra/partial/category.tung
-bring algebra/partial/category/isomorphism.tung
 bring class/functor.tung
 bring combinator.tung
 bring is.tung
+bring oid/category.tung
+bring oid/category/isomorphism.tung
 
 ## `A (F ⨾ G)` wrappeth `(A F) G`: the functor `F`, then `G`, in the order
 ## they apply. a wrap keepeth instance search on a type maker of its own; a

@@ -1,0 +1,29 @@
+bring finite/two.tung
+bring is.tung
+bring order/lattice_bounded.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_lower_bounded.tung
+bring order/semilattice_upper.tung
+bring order/semilattice_upper_bounded.tung
+
+## a bounded lattice with a chosen complement for every value.
+show class complement: [A: *; *] A lattice_bounded {
+  ∁  : [A; A],
+  ⋏_∁: [a: A; (a ⋏ (a ∁)) = ⟂],
+  ⋎_∁: [a: A; (a ⋎ (a ∁)) = ⊤]
+}
+
+bizen: 𝟚 complement {
+  ∁ ^ {
+    yea ^ nay,
+    nay ^ yea
+  },
+  ⋏_∁ ^ {
+    yea;
+    nay ^ reflect
+  },
+  ⋎_∁ ^ {
+    yea;
+    nay ^ reflect
+  }
+}

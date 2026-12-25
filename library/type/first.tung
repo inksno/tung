@@ -1,7 +1,7 @@
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_one.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring is.tung
 bring type/option.tung
 

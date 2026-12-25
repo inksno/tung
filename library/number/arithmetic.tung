@@ -1,9 +1,7 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
 bring collection/bag.tung
@@ -16,6 +14,8 @@ bring logic/and.tung
 bring logic/or.tung
 bring number/natural.tung
 bring number/natural_division.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
 
 # the fundamental theorem of arithmetic: every number above zero is a product
 # of primes, and of no others but in another order. that two lists hold the

@@ -1,13 +1,13 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/order/semilattice_lower.tung
-bring algebra/order/semilattice_upper.tung
 bring class/equal_to_is.tung
 bring class/functor/hath_sift.tung
 bring collection/list.tung
 bring finite/two.tung
 bring is.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_upper.tung
 
 # the order dictionary alone decideth equality and the canonical list order.
 show let equal: [@: A order_total; a, b: A; 𝟚] ^ (a ≤ b) if (b ≤ a) nay

@@ -9,7 +9,6 @@
 # file's last name, as `list~empty`; a word after the path chooseth another
 # qualifier. a `tung.yaml` file nameth the libraries a project useth, and
 # `often.tung` bringeth the common names.
-bring algebra/partial/semigroupoid.tung
 bring collection/list.tung
 bring collection/table.tung hashmap
 bring effect/fallible.tung
@@ -21,6 +20,7 @@ bring level/raise.tung
 bring logic/and.tung
 bring logic/or.tung
 bring often.tung
+bring oid/semigroupoid.tung
 bring type/hade.tung
 bring type/option.tung
 

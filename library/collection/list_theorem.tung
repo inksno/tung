@@ -1,7 +1,6 @@
-bring algebra/partial/category.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/monoid_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/monoid_add.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
@@ -14,6 +13,7 @@ bring finite/zero.tung
 bring is.tung
 bring logic/and.tung
 bring number/natural.tung
+bring oid/category.tung
 
 ## a unempty list is never empty.
 show let ‥_not_empty: [@A: *; @a: A; @a…: A list; (a ‥ a…) ≠ empty] ^ {}

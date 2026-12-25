@@ -1,7 +1,7 @@
-bring algebra/partial/category.tung
 bring class/functor.tung
 bring combinator.tung
 bring is.tung
+bring oid/category.tung
 
 show class applicative: [F: [*; *]; *] F functor {
   pure               : [@A: *; A; A F],

@@ -1,0 +1,22 @@
+bring algebra/hath_add.tung
+bring algebra/hath_zero.tung
+bring algebra/semigroup_add.tung
+bring finite/two.tung
+bring is.tung
+
+## additive monoid.
+show class monoid_+: [carrier: *; *] carrier semigroup_+, carrier hath_zero {
+  zero_+: [a: carrier; (zero + a) = a],
+  +_zero: [a: carrier; (a + zero) = a]
+}
+
+bizen: 𝟚 monoid_+ {
+  zero_+ ^ {
+    nay;
+    yea ^ reflect
+  },
+  +_zero ^ {
+    nay;
+    yea ^ reflect
+  }
+}

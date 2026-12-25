@@ -1,6 +1,6 @@
-bring algebra/partial/category.tung
 bring combinator.tung
 bring is.tung
+bring oid/category.tung
 
 ## a binary type maker covariant in both arguments.
 show class bifunctor: [F: [*; *; *]; *] {

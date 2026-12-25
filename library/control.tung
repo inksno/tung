@@ -1,7 +1,7 @@
 bring _foreign.tung
-bring algebra/order/complement.tung
 bring finite/one.tung
 bring finite/two.tung
+bring order/complement.tung
 
 ## an effect that performeth the doing only when the kilter is true.
 show let when: [𝟚; 𝟙 effect; 𝟙 effect] ^ {

@@ -1,0 +1,34 @@
+bring combinator.tung
+bring finite/three.tung
+bring finite/two.tung
+bring is.tung
+bring order/semilattice_upper.tung
+
+## a supremum semilattice with a least value.
+show class semilattice_upper_bounded: [A: *; *] A semilattice_upper {
+  ⟂  : A,
+  ⟂_⋎: [a: A; (⟂ ⋎ a) = a]
+}
+
+bizen: [@: B semilattice_upper_bounded; @A: *;
+  (A → B) semilattice_upper_bounded] {
+    _ ⟂   ^ ⟂,
+    f ⟂_⋎ ^ {a ^ (a f) ⟂_⋎} extend
+  }
+
+bizen: 𝟚 semilattice_upper_bounded {
+  ⟂   ^ nay,
+  ⟂_⋎ ^ {
+    yea;
+    nay ^ reflect
+  }
+}
+
+bizen: 𝟛 semilattice_upper_bounded {
+  ⟂   ^ fore,
+  ⟂_⋎ ^ {
+    fore;
+    mid;
+    aft  ^ reflect
+  }
+}

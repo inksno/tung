@@ -1,4 +1,3 @@
-bring algebra/partial/category.tung
 bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
@@ -10,6 +9,7 @@ bring combinator.tung
 bring finite/two.tung
 bring is.tung
 bring logic/and.tung
+bring oid/category.tung
 bring type/option.tung
 
 ## a list-backed finite association table. its constructor `from_list` is

@@ -1,0 +1,17 @@
+bring finite/one.tung
+bring is.tung
+bring oid/category.tung
+bring oid/semigroupoid.tung
+
+## the singleton category.
+bizen: 𝟙 semigroupoid {
+  _ ➝ _     ^ 𝟙,
+  _ ▽ _     ^ only,
+  _ ▽_▽ _ _ ^ reflect
+}
+
+bizen: 𝟙 category {
+  identity     ^ only,
+  f identity_▽ ^ match f { only ^ reflect },
+  f ▽_identity ^ match f { only ^ reflect }
+}

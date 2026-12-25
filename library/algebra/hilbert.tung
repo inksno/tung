@@ -1,0 +1,15 @@
+bring algebra/banach.tung
+bring algebra/field.tung
+bring algebra/group_add.tung
+bring algebra/hath_inner.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_norm.tung
+bring algebra/module.tung
+bring algebra/normed.tung
+bring is.tung
+bring order/order_total.tung
+
+## hilbert space.
+show class hilbert: [R: * out; M: *; *] R banach M, R hath_inner M {
+  inner_‖: [a: M; (a inner a) = ((a ‖) · (a ‖))]
+}

@@ -1,10 +1,10 @@
-bring algebra/partial/category.tung
-bring algebra/partial/semigroupoid.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring combinator.tung
 bring is.tung
+bring oid/category.tung
+bring oid/semigroupoid.tung
 
 ## a value with no effect: the monad that doth nothing, so that a transformer
 ## over it, as `S hade bare`, is pure.

@@ -11,10 +11,10 @@ prelude. a module liveth in the folder of its subject, and in `class/` or
 `type/` only where no subject below fitteth it. a class module is named by the
 ascii spelling of its class name.
 
-- `algebra/` holdeth the algebraic classes and the theory over them, as
-  homomorphisms and ideals: `algebra/order/`, `algebra/total/` for operations
-  on every pair of values, and `algebra/partial/` for categories, whose
-  morphisms compose only where their ends meet.
+- `algebra/` holdeth the classes whose operations take every pair of values,
+  and the theory over them, as homomorphisms and ideals. `order/` holdeth
+  orders and lattices, and `oid/` semigroupoids, groupoids, and categories,
+  whose morphisms compose only where their ends meet.
 - `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
   classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
   its other laws follow from it. only `number/continuum_real.tung`,
@@ -52,7 +52,7 @@ ascii spelling of its class name.
   when `n` is above zero, and that any primes with that product have the same
   `bag`, which is how "but for their order" is said. it resteth on `euclid` of
   `natural_division.tung` and `put_put` of `collection/bag.tung`.
-- `algebra/total/continuum.tung` is the class of an archimedean, complete
+- `algebra/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.
   `ℝ quotient ≈` is one through `number/continuum_real.tung`, which needeth
@@ -70,7 +70,7 @@ ascii spelling of its class name.
   derivative is the rise of its function; `∂_area` needeth only that the
   derivative have an integral. a bound that is found, not given, is a
   truncated `radius`.
-- `algebra/total/ring_solve.tung` proveth an identity of commutative rings by
+- `algebra/ring_solve.tung` proveth an identity of commutative rings by
   comparing normal forms. a proof about a concrete ring should state such an
   identity over any `ring_commutative` first, since the checker otherwise
   unfoldeth the ring's own operations.
@@ -79,7 +79,7 @@ ascii spelling of its class name.
   list-backed; `set` and `bag` need a decidable total order and keep their
   constructors private, so equal contents are identical values, while
   `table` may hold duplicate keys. `tree` is a balanced table ordered by key.
-- `algebra/partial/category/` holdeth category theory past the class
+- `oid/category/` holdeth category theory past the class
   `category`, one module for each concept and another, whose file name
   taketh the suffix `_co`, for its dual. the dual concept the module
   declareth taketh the prefix `co` instead, as `colimit` in `limit_co.tung`
@@ -101,9 +101,9 @@ ascii spelling of its class name.
   fallback `* category`, with types as objects. another category on the same
   objects wrappeth them, as the dual `object dual` of `dual.tung`, whose objects
   are `a dual~make` and whose morphisms are the base morphisms turned round, or
-  the kleisli `F kleisli` of `algebra/partial/category/kleisli.tung`. pairs of objects, `A ∧ B`,
+  the kleisli `F kleisli` of `oid/category/kleisli.tung`. pairs of objects, `A ∧ B`,
   have the product of the categories on `A` and `B`, of `product.tung`, whose
-  morphisms are pairs of morphisms; it liveth under `algebra/partial/`
+  morphisms are pairs of morphisms; it liveth under `oid/`
   with the rest of category theory, not beside `∧`. likewise `concrete/`
   holdeth the categories on particular types, not `type/`: `zero.tung` the
   empty category on `𝟘`, and `one.tung` the category on `𝟙`, whose one
@@ -180,7 +180,7 @@ ascii spelling of its class name.
 
 ## algebra
 
-`algebra/total/` holdeth two families. each parent is required, so
+`algebra/` holdeth two families. each parent is required, so
 `monoid_·` requireth `semigroup_·` and `hath_one`.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`

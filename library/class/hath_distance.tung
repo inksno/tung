@@ -1,10 +1,10 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_total.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_zero.tung
-bring algebra/total/monoid_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
 bring finite/two.tung
 bring is.tung
+bring order/hath_at_most.tung
+bring order/order_total.tung
 
 ## a distance space, or metric space: a `distance` between any two values of
 ## `A`, measured in `B`. no distance is below `zero`, a value is at distance

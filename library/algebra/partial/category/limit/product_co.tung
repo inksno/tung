@@ -1,6 +1,0 @@
-bring algebra/partial/category.tung
-bring algebra/partial/category/dual.tung
-bring algebra/partial/category/limit/product.tung
-
-show let coproduct: [@: object category; a₀, a₁: object; *]
-  ^ (a₀ dual~make) product (a₁ dual~make)

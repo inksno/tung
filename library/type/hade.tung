@@ -1,4 +1,3 @@
-bring algebra/partial/category.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
@@ -7,6 +6,7 @@ bring combinator.tung
 bring finite/one.tung
 bring is.tung
 bring logic/and.tung
+bring oid/category.tung
 
 ## a step that readeth and replaceth a hade `S` as it runneth in a monad
 ## `F`. it wrappeth `[S; (A ∧ S) F]`, so that it hath its own monad: `bind`

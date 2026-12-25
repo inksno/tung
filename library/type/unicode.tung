@@ -1,13 +1,13 @@
 bring _foreign.tung
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
 bring finite/two.tung
 bring is.tung
 bring number/natural.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 bring type/option.tung
 
 # the host's `unicode` is opaque: scalar equality and order are modelled by

@@ -1,12 +1,12 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
 bring class/equal_to_is.tung
 bring collection/list.tung
 bring collection/set_list.tung
 bring collection/set_list_theorem.tung
 bring finite/two.tung
 bring is.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 
 ## every member of the first list belongeth to the other.
 show let subset: [@: A order_total; A list; A list; 𝟚] ^ {

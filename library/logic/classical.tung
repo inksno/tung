@@ -1,4 +1,3 @@
-bring algebra/order/complement.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/equivalent.tung
@@ -9,6 +8,7 @@ bring is.tung
 bring logic/and.tung
 bring logic/diagonal.tung
 bring logic/or.tung
+bring order/complement.tung
 
 # classical logic. tung is constructive, so these laws rest on one axiom,
 # `peirce`, which the proof audit listeth for each theorem that useth it. a

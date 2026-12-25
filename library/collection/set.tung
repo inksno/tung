@@ -1,13 +1,5 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/lattice.tung
-bring algebra/order/lattice_distributive.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/order/semilattice_lower.tung
-bring algebra/order/semilattice_upper.tung
-bring algebra/order/semilattice_upper_bounded.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semigroup_multiply.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
 bring class/equal_to_is.tung
 bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
@@ -23,6 +15,14 @@ bring finite/one.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring is.tung
+bring order/hath_at_most.tung
+bring order/lattice.tung
+bring order/lattice_distributive.tung
+bring order/order_partial.tung
+bring order/order_total.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_upper.tung
+bring order/semilattice_upper_bounded.tung
 
 # a set storeth an increasing list of distinct elements in the order of one
 # lawful `order_total` dictionary, which membership useth too. sorted lists

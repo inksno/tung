@@ -1,9 +1,9 @@
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_zero.tung
-bring algebra/total/monoid_add.tung
-bring algebra/total/semigroup_add.tung
-bring algebra/total/semiring.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/semigroup_add.tung
+bring algebra/semiring.tung
 bring is.tung
 bring number/natural.tung
 

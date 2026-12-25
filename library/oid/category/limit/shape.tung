@@ -1,0 +1,136 @@
+bring finite/zero.tung
+bring is.tung
+bring oid/category.tung
+bring oid/category/cone.tung
+bring oid/category/functor.tung
+bring oid/category/limit.tung
+bring oid/semigroupoid.tung
+
+## the shape of a small diagram: a `source` for each `A`, a `target` for each
+## `B`, and a morphism from `a source` to `b target` for each `a edge b`,
+## beside the identities. no two of its edges meet end to start, so every
+## composite is one of the two morphisms composed.
+show type shape: [@A, @B: *; edge: [A; B; *]; *] {
+  source: [A; edge shape],
+  target: [B; edge shape]
+}
+
+bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) semigroupoid] {
+  s ➝ t ^ match s, t {
+    a₀ source, a₁ source ^ a₀ = a₁,
+    b₀ target, b₁ target ^ b₀ = b₁,
+    a source,  b target  ^ a edge b,
+    _ target,  _ source  ^ 𝟘
+  },
+  f ▽ @r @s @t g ^ match r, s, t {
+    _ source, _ source, _        ^ match f { reflect ^ g },
+    _ target, _ target, _        ^ match f { reflect ^ g },
+    _ source, _ target, _ target ^ match g { reflect ^ f },
+    _ source, _ target, _ source ^ match g {},
+    _ target, _ source, _        ^ match f {}
+  },
+  f ▽_▽ @r @s @t @u g h ^ match r, s, t, u {
+    _ source, _ source, _,        _ ^ match f { reflect ^ reflect },
+    _ target, _ target, _,        _ ^ match f { reflect ^ reflect },
+    _ source, _ target, _ target, _ ^ match g { reflect ^ reflect },
+    _ source, _ target, _ source, _ ^ match g {},
+    _ target, _ source, _,        _ ^ match f {}
+  }
+}
+
+bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) category] {
+  identity @s ^ match s {
+    _ source ^ reflect,
+    _ target ^ reflect
+  },
+  f identity_▽ @s ^ match s {
+    _ source ^ reflect,
+    _ target ^ reflect
+  },
+  f ▽_identity @s @t ^ match s, t {
+    _ source, _ source ^ match f { reflect ^ reflect },
+    _ target, _ target ^ match f { reflect ^ reflect },
+    _ source, _ target ^ reflect,
+    _ target, _ source ^ match f {}
+  }
+}
+
+## the diagram that sendeth each source and target to an object and each edge
+## to a morphism.
+show let diagram
+  : [@: object category; @A, @B: *; @edge: [A; B; *]; from: [A; object];
+    onto: [B; object]; across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
+    (edge shape) ⇒ object]
+  ^ comatch { s object ^ match s {
+    a source ^ a from,
+    b target ^ b onto
+  }, f map @s @t ^ match s, t {
+    _ source, _ source ^ match f { reflect ^ category~identity },
+    _ target, _ target ^ match f { reflect ^ category~identity },
+    _ source, _ target ^ f across,
+    _ target, _ source ^ match f {}
+  }, identity_map @s ^ match s {
+    _ source ^ reflect,
+    _ target ^ reflect
+  }, f ▽_map @r @s @t g ^ match r, s, t {
+    _ source, _ source, _ source ^ match f {
+      reflect ^ match g { reflect ^ (category~identity identity_▽) symmetry }
+    },
+    _ target, _ target, _ target ^ match f {
+      reflect ^ match g { reflect ^ (category~identity identity_▽) symmetry }
+    },
+    _ source, _ source, _ target ^ match f {
+      reflect ^ ((g across) identity_▽) symmetry
+    },
+    _ source, _ target, _ target ^ match g {
+      reflect ^ ((f across) ▽_identity) symmetry
+    },
+    _ target, _ source, _        ^ match f {},
+    _,        _ target, _ source ^ match g {}
+  } }
+
+## the cone of a morphism into each source and target that agree along every
+## edge.
+show let make_cone
+  : [@: object category; @A, @B: *; @edge: [A; B; *]; @from: [A; object];
+    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
+    @apex: object; to_source: [a: A; apex ➝ (a from)];
+    to_target: [b: B; apex ➝ (b onto)];
+    agree: [@a: A; @b: B; e: a edge b;
+      ((a to_source) ▽ (e across)) = (b to_target)];
+    (from diagram onto across) cone]
+  ^ comatch { apex ^ apex, project @s ^ match s {
+    a source ^ a to_source,
+    b target ^ b to_target
+  }, f natural @s @t ^ match s, t {
+    a source, _ source ^ match f { reflect ^ (a to_source) ▽_identity },
+    b target, _ target ^ match f { reflect ^ (b to_target) ▽_identity },
+    _ source, _ target ^ f agree,
+    _ target, _ source ^ match f {}
+  } }
+
+## a limit from its cone, whose factoring is stated of the sources alone: a
+## target that some edge reacheth followeth from that edge's source.
+show let make
+  : [@: object category; @A, @B: *; @edge: [A; B; *]; @from: [A; object];
+    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
+    top: (from diagram onto across) cone; near: [B; A];
+    reach: [b: B; (b near) edge b];
+    factor: [c: (from diagram onto across) cone; c.apex ➝ top.apex];
+    factor_▽: [c: (from diagram onto across) cone; a: A;
+      ((c factor) ▽ (top.project @(a source))) = (c.project @(a source))];
+    factor_unique: [@b: object; g, h: b ➝ top.apex;
+      agree: [a: A;
+        (g ▽ (top.project @(a source))) = (h ▽ (top.project @(a source)))];
+      g = h]; (from diagram onto across) limit]
+  ^ comatch { cone ^ top, factor ^ factor, c factor_▽ @s ^ match s {
+    a source ^ c factor_▽ a,
+    b target ^ >{transit,
+      ((c factor) ▽ _) leibnitz
+        (((b reach) (top.natural @((b near) source) @(b target))) symmetry),
+      ((c factor) ▽_▽ (top.project @((b near) source)) ((b reach) across))
+        symmetry,
+      (_ ▽ ((b reach) across)) leibnitz (c factor_▽ (b near)),
+      (b reach) (c.natural @((b near) source) @(b target))
+    }
+  }, g factor_unique @b h agree ^ g factor_unique h {a ^ agree @(a source)} }

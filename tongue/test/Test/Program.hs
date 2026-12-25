@@ -117,7 +117,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     prelude =
       unlines
         [ "bring combinator.tung",
-          "bring algebra/partial/category.tung",
+          "bring oid/category.tung",
           "bring often.tung",
           "bring collection/list.tung",
           "bring type/option.tung",

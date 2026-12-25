@@ -19,7 +19,7 @@ group = pure [selection, fixtureOverrides]
 fixtureOverrides :: Harness.Test
 fixtureOverrides = do
   let direct = "bring finite/two.tung let answer:𝟚 ^ nay"
-      transitive = "bring algebra/total/hath_zero.tung"
+      transitive = "bring algebra/hath_zero.tung"
       changed = Map.singleton "finite/two.tung" "show type 𝟚:* { true:𝟚, false:𝟚 }"
   before <- evaluate (Harness.checkSource False transitive Map.empty)
   directResult <- evaluate (Harness.checkSource False direct changed)

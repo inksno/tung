@@ -1,5 +1,4 @@
 bring _foreign.tung
-bring algebra/partial/category.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
@@ -7,6 +6,7 @@ bring combinator.tung
 bring effect.tung
 bring is.tung
 bring logic/or.tung
+bring oid/category.tung
 
 ## an effect that may fail with a fault `E` instead of yielding an `A`. it
 ## wrappeth `(E ∨ A) effect`, so that it hath its own monad: `bind` stoppeth at

@@ -1,8 +1,0 @@
-bring algebra/partial/category.tung
-bring algebra/partial/category/dual.tung
-bring algebra/partial/category/limit/pullback.tung
-bring algebra/partial/semigroupoid.tung
-
-show let pushout
-  : [@: object category; @a₀, @a₁, @a₂: object; f: a₂ ➝ a₀; g: a₂ ➝ a₁; *]
-  ^ f pullback @(object dual) @(a₀ dual~make) @(a₁ dual~make) @(a₂ dual~make) g

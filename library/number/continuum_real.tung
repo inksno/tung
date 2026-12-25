@@ -1,22 +1,19 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/total/continuum.tung
-bring algebra/total/field.tung
-bring algebra/total/group_add.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
-bring algebra/total/hath_norm.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/hath_zero.tung
-bring algebra/total/monoid_add.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/normed.tung
-bring algebra/total/ring.tung
-bring algebra/total/ring_commutative.tung
-bring algebra/total/ring_solve.tung
-bring algebra/total/semiring.tung
+bring algebra/continuum.tung
+bring algebra/field.tung
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_norm.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/normed.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_to.tung
 bring collection/list.tung
@@ -34,6 +31,9 @@ bring number/rational.tung
 bring number/real.tung
 bring number/real_quotient.tung
 bring number/real_sequence.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
 
 # digits in base two over any commutative ring whose `half` is given. the
 # first `n` digits write a value at most `1 / 2ⁿ` below each later one.

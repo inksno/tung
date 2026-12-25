@@ -1,5 +1,3 @@
-bring algebra/order/complement.tung
-bring algebra/partial/category.tung
 bring class/equal_to_is.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
@@ -10,6 +8,8 @@ bring class/functor/monad.tung
 bring class/hath_equal.tung
 bring finite/two.tung
 bring is.tung
+bring oid/category.tung
+bring order/complement.tung
 
 show type ∨: [A, B: *; *] {
   inject₀: [A; A ∨ B],

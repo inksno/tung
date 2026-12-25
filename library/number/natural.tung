@@ -1,16 +1,12 @@
-bring algebra/order/hath_at_most.tung
-bring algebra/order/order_partial.tung
-bring algebra/order/order_total.tung
-bring algebra/order/semilattice_upper_bounded.tung
-bring algebra/total/hath_add.tung
-bring algebra/total/hath_divide_leftover.tung
-bring algebra/total/hath_multiply.tung
-bring algebra/total/hath_negate.tung
-bring algebra/total/hath_one.tung
-bring algebra/total/hath_zero.tung
-bring algebra/total/monoid_add.tung
-bring algebra/total/monoid_multiply.tung
-bring algebra/total/semiring.tung
+bring algebra/hath_add.tung
+bring algebra/hath_divide_leftover.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_equal.tung
 bring class/hath_to.tung
@@ -18,6 +14,10 @@ bring finite/two.tung
 bring finite/zero.tung
 bring is.tung
 bring logic/and.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring order/order_total.tung
+bring order/semilattice_upper_bounded.tung
 bring type/accessible.tung
 
 ## ℕ is a primitive type with arbitrary precision. its operations are host
