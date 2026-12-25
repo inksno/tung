@@ -25,7 +25,7 @@
 --   block of several rows, always break. declaration and `match` bodies are
 --   padded, `{ … }`; other braces are not. rows on consecutive lines align
 --   their `^`, and the members of a type, bundle, or class their `:`.
--- - a class's parents break before the first or after a comma, two columns in,
+-- - a class's or a bundle's parents break before the first or after a comma, two columns in,
 --   and each stayeth whole.
 -- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `^ body`
 --   taketh its own line two columns in, and `: annotation` stayeth beside the
@@ -221,12 +221,12 @@ declarationDoc written =
       node : rest -> if atomIn [TExport] node then declaresBody rest else atomIn [TType, TRecord, TClass, TInstance] node
       _ -> False
 
--- a class's parents, all that followeth the one term of its signature, break
+-- a class's or a bundle's parents, all that followeth the one term of its signature, break
 -- before the first or after a comma, and one that fitteth a line is never split.
 headerDoc :: [Node] -> Doc
 headerDoc nodes = case break (atomIn [TColon]) nodes of
   (before, colon : signature : parents@(_ : _))
-    | any (atomIn [TClass]) before -> sequenceDoc (before ++ [colon, signature]) <> foldMap whole (clauses parents)
+    | any (atomIn [TClass, TRecord]) before -> sequenceDoc (before ++ [colon, signature]) <> foldMap whole (clauses parents)
   _ -> sequenceDoc nodes
   where
     whole parent = Group (Nest 2 (Line <> sequenceDoc parent))

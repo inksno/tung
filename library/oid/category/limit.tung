@@ -7,29 +7,26 @@ bring oid/semigroupoid.tung
 
 ## a limit of the diagram `F`: a cone through which every cone factoreth by
 ## exactly one morphism.
-show bundle limit: [@: A category; @: B category; F: A ⇒ B; *] {
-  cone    : F cone~cone,
-  factor  : [c: F cone~cone; c.apex ➝ cone.apex],
-  factor_▽: [c: F cone~cone; @a: A;
-    ((c factor) ▽ (cone.project @a)) = (c.project @a)],
-  factor_unique: [@b: B; g, h: b ➝ cone.apex;
-    agree: [@a: A; (g ▽ (cone.project @a)) = (h ▽ (cone.project @a))]; g = h]
+show bundle limit: [@: A category; @: B category; F: A ⇒ B; *] F cone {
+  factor: [c: F cone; c.apex ➝ apex],
+  factor_▽: [c: F cone; @a: A; ((c factor) ▽ (project @a)) = (c.project @a)],
+  factor_unique: [@b: B; g, h: b ➝ apex;
+    agree: [@a: A; (g ▽ (project @a)) = (h ▽ (project @a))]; g = h]
 }
 
 ## a morphism through which the limit factoreth itself is `identity`.
 show let factor_self
-  : [@: A category; @: B category; @F: A ⇒ B; l: F limit;
-    g: l.cone.apex ➝ l.cone.apex;
-    agree: [@a: A; (g ▽ (l.cone.project @a)) = (l.cone.project @a)];
+  : [@: A category; @: B category; @F: A ⇒ B; l: F limit; g: l.apex ➝ l.apex;
+    agree: [@a: A; (g ▽ (l.project @a)) = (l.project @a)];
     g = category~identity]
   ^ g l.factor_unique category~identity {
-    @a ^ (agree @a) transit (((l.cone.project @a) identity_▽) symmetry)
+    @a ^ (agree @a) transit (((l.project @a) identity_▽) symmetry)
   }
 
 ## two limits of one diagram have isomorphic apexes.
 show let unique
   : [@: A category; @: B category; @F: A ⇒ B; l₀, l₁: F limit;
-    l₀.cone.apex ≅ l₁.cone.apex]
+    l₀.apex ≅ l₁.apex]
   ^ (
     let forth ^ l₀.cone l₁.factor
     let back ^ l₁.cone l₀.factor
@@ -39,7 +36,7 @@ show let unique
       forth_back ^
         l₀ factor_self (forth ▽ back) {
           @a ^ >{transit,
-            forth ▽_▽ back (l₀.cone.project @a),
+            forth ▽_▽ back (l₀.project @a),
             (forth ▽ _) leibnitz (l₁.cone l₀.factor_▽ @a),
             l₀.cone l₁.factor_▽ @a
           }
@@ -47,7 +44,7 @@ show let unique
       back_forth ^
         l₁ factor_self (back ▽ forth) {
           @a ^ >{transit,
-            back ▽_▽ forth (l₁.cone.project @a),
+            back ▽_▽ forth (l₁.project @a),
             (back ▽ _) leibnitz (l₀.cone l₁.factor_▽ @a),
             l₁.cone l₀.factor_▽ @a
           }

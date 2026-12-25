@@ -27,7 +27,7 @@ bizen: 𝟚 monoid_· {
   }
 }
 
-bizen: [@: B monoid_·; @A: *; [A; B] monoid_·] {
+bizen: [@: carrier monoid_·; @domain: *; [domain; carrier] monoid_·] {
   _ one   ^ one,
   f one_· ^ {a ^ (a f) one_·} extend,
   f ·_one ^ {a ^ (a f) ·_one} extend

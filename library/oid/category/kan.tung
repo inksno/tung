@@ -21,11 +21,11 @@ show bundle kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
   h: a ⇒ c; @ex: b ⇒ c; unit: (f functor~▷ ex) ⇛ h; *] {
     factor  : [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; g ⇛ ex],
     factor_▽: [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; @o: a;
-      (((o f.object) (s factor).component) semigroupoid~▽ (o unit.component)) =
-        (o s.component)],
+      (((o f.object) (s factor).main) semigroupoid~▽ (o unit.main)) =
+        (o s.main)],
     factor_unique: [@g: b ⇒ c; s, t: g ⇛ ex;
       agree: [@o: a;
-        (((o f.object) s.component) semigroupoid~▽ (o unit.component)) =
-          (((o f.object) t.component) semigroupoid~▽ (o unit.component))];
-      s.component = @[o: b; (o g.object) ➝ (o ex.object)] t.component]
+        (((o f.object) s.main) semigroupoid~▽ (o unit.main)) =
+          (((o f.object) t.main) semigroupoid~▽ (o unit.main))];
+      s.main = @[o: b; (o g.object) ➝ (o ex.object)] t.main]
   }

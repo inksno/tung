@@ -1,0 +1,398 @@
+bring algebra/field.tung
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_divide_leftover.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_reciprocate.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_division.tung
+bring algebra/ring_modulo.tung
+bring algebra/ring_solve.tung
+bring algebra/semigroup_multiply.tung
+bring algebra/semiring.tung
+bring class/equal_to_is.tung
+bring class/hath_equal.tung
+bring class/hath_to.tung
+bring collection/list.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring is.tung
+bring logic/and.tung
+bring logic/or.tung
+bring number/integer.tung
+bring number/natural.tung
+bring number/natural_division.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+
+# the integers modulo a number `n`, a commutative ring by
+# `algebra/ring_modulo.tung`, and a field when `n` is prime. a reciprocal is
+# found by dividing the prime by the value again and again, as in euclid's
+# division, and is lifted to the quotient since a value hath one at most.
+## the integers, joined where they differ by a multiple of `n`.
+show let ℤ_modulo: [n: ℕ; *] ^ (n nonnegative) modulo
+
+## the quotient and leftover of dividing `n` by `e next`.
+bundle division: [n, e: ℕ; *] {
+  quotient: ℕ,
+  leftover: ℕ,
+  rebuild : ((quotient · (e next)) + leftover) = n,
+  bounded : (leftover ≤ e) = yea
+}
+
+let lemma_divide_at
+  : [n, e: ℕ; m: ℕ ∧ ℕ; divided: (n % (e next)) = m; n division e]
+  ^ match m {
+    q ⸴ r ^ comatch {
+      quotient ^ q,
+      leftover ^ r,
+      rebuild  ^ n %_rebuild e q r divided,
+      bounded  ^ n %_leftover e q r divided
+    }
+  }
+
+let lemma_divide: [n, e: ℕ; n division e]
+  ^ n lemma_divide_at e (n % (e next)) is~reflect
+
+## `value · a` is one modulo `p`.
+bundle unit: [p: ℕ; a: ℤ; *] {
+  value: ℤ,
+  law  : (p nonnegative) congruent (value · a) +1
+}
+
+## one step of the search: `p` is `s · d + t` and `y` is a reciprocal of `t`,
+## so `-(y · s)` is one of `d`.
+let lemma_step
+  : [p, d, s, t: ℤ; rebuild: ((s · d) + t) = p; y: ℤ;
+    law: p congruent (y · t) +1; p congruent (((y · s) -) · d) +1]
+  ^ comatch {
+    factor     ^ (law.factor) + (y -),
+    difference ^ >{is~transit,
+      >{‥, d, s, t, y, list~empty} solve ((((v₃ · v₁) -) · v₀) + (one -))
+        (((v₃ · v₂) + (one -)) + ((v₃ -) · ((v₁ · v₀) + v₂))) is~reflect,
+      {e, h ^ e + ((y -) · h)} is~leibnitz_both law.difference rebuild,
+      >{‥, law.factor, p, y, list~empty} solve ((v₀ · v₁) + ((v₂ -) · v₁))
+        ((v₀ + (v₂ -)) · v₁) is~reflect
+    }
+  }
+
+## every number from `1` to below a prime `p` hath a reciprocal modulo `p`.
+## `fuel` boundeth the number.
+let lemma_unit
+  : [fuel, p, r: ℕ; primality: p prime; fits: (r ≤ fuel) = yea;
+    positive: (r ≍ 0) = nay; smaller: r below p; p unit (r nonnegative)]
+  ^ match fuel {
+    0 ^ match r {
+      0      ^ match positive {},
+      _ next ^ match fits {}
+    },
+    f next ^ match r {
+      0      ^ match positive {},
+      e next ^ match e {
+        0 ^ comatch {
+          value ^ +1,
+          law   ^ (p nonnegative) =_to_congruent is~reflect
+        },
+        k next ^ (
+          let d ^ (k next) next
+          let by ^ p lemma_divide (k next)
+          yield (by.leftover ≍ 0) inspect @𝟚 @{_ ^ p unit (d nonnegative)} {
+            yea, zero ^ match d (primality project₁) (comatch {
+              factor ^ by.quotient,
+              ·_=    ^ >{is~transit,
+                d natural~·_commute by.quotient,
+                ((by.quotient · d) + _) is~leibnitz
+                  ((by.leftover ≍_= 0 zero) is~symmetry),
+                by.rebuild
+              }
+            }) {
+              one inject₀   ^ match ({c ^ c ≍ 1} is~leibnitz one) {},
+              whole inject₁ ^
+                (p below_self (whole rewrite @ℕ @d @p @{c ^ c below p} smaller))
+                  initial
+            },
+            nay, apart ^ (
+              let rest
+                ^ f lemma_unit p by.leftover primality
+                  (by.leftover ≤_yea_transit (k next) f by.bounded fits) apart
+                  (by.leftover below_transit d p by.bounded smaller)
+              yield comatch {
+                value ^ (rest.value · (by.quotient nonnegative)) -,
+                law   ^
+                  (p nonnegative) lemma_step (d nonnegative)
+                    (by.quotient nonnegative) (by.leftover nonnegative)
+                    (nonnegative is~leibnitz by.rebuild) rest.value rest.law
+              }
+            )
+          }
+        )
+      }
+    }
+  }
+
+## a reciprocal of `s`, where that of zero is zero.
+bundle reciprocal: [@: A ring_commutative; s: A; *] {
+  main: A,
+  law : ((s = zero) ∧ (main = zero)) ∨ ((main · s) = one)
+}
+
+## if zero hath a reciprocal in the plain sense, it is zero.
+let lemma_unit_zero
+  : [@: A ring_commutative; s, x: A; zero_s: s = zero; law: (x · s) = one;
+    x = zero]
+  ^ >{is~transit,
+    (x ·_one) is~symmetry,
+    (x ·) is~leibnitz (law is~symmetry),
+    {c ^ x · (x · c)} is~leibnitz zero_s,
+    (x ·) is~leibnitz (x ·_zero),
+    x ·_zero
+  }
+
+## equal values have one reciprocal.
+let lemma_unique
+  : [@: A ring_commutative; s, t: A; same: s = t; x: s reciprocal;
+    y: t reciprocal; x.main = y.main]
+  ^ match x.law, y.law {
+    (_ ⸴ zero_x) inject₀, (_ ⸴ zero_y) inject₀ ^
+      zero_x is~transit (zero_y is~symmetry),
+    (zero_s ⸴ zero_x) inject₀, law inject₁ ^
+      zero_x is~transit
+        ((t lemma_unit_zero (y.main) ((same is~symmetry) is~transit zero_s) law)
+          is~symmetry),
+    law inject₁, (zero_t ⸴ zero_y) inject₀ ^
+      (s lemma_unit_zero (x.main) (same is~transit zero_t) law) is~transit
+        (zero_y is~symmetry),
+    law inject₁, law′ inject₁ ^ >{is~transit,
+      (x.main ·_one) is~symmetry,
+      (x.main ·) is~leibnitz (law′ is~symmetry),
+      {c ^ x.main · (y.main · c)} is~leibnitz (same is~symmetry),
+      >{‥, x.main, y.main, s, list~empty} solve (v₀ · (v₁ · v₂))
+        (v₁ · (v₀ · v₂)) is~reflect,
+      (y.main ·) is~leibnitz law,
+      y.main ·_one
+    }
+  }
+
+## a value congruent to zero hath the reciprocal zero.
+let lemma_from_zero
+  : [@: A ring_commutative; n, a: A; r: n congruent a zero;
+    (a quotient~inside) reciprocal @(n modulo)]
+  ^ comatch {
+    main ^ zero,
+    law  ^ ((n congruent_to_= a zero r) ⸴ is~reflect) inject₀
+  }
+
+## a value with a reciprocal up to congruence hath one in the quotient.
+let lemma_from_unit
+  : [@: A ring_commutative; n, a, x: A; r: n congruent (x · a) one;
+    (a quotient~inside) reciprocal @(n modulo)]
+  ^ comatch {
+    main ^ x quotient~inside,
+    law  ^ (n congruent_to_= (x · a) one r) inject₁
+  }
+
+## `m` is `q · p + t`, so it is congruent to `t`, and a reciprocal of `t` is
+## one of `m`.
+let lemma_leftover
+  : [@: A ring_commutative; p, q, t, m: A; split: ((q · p) + t) = m;
+    p congruent m t]
+  ^ comatch {
+    factor     ^ q,
+    difference ^
+      ((_ + (t -)) is~leibnitz (split is~symmetry)) is~transit
+        (>{‥, q, p, t, list~empty} solve (((v₀ · v₁) + v₂) + (v₂ -)) (v₀ · v₁)
+          is~reflect)
+  }
+
+let lemma_unit_leftover
+  : [@: A ring_commutative; p, m, t, x: A; r: p congruent m t;
+    law: p congruent (x · t) one; p congruent (x · m) one]
+  ^ p congruent_transit (x · m) (x · t) one
+    (p congruent_· x x m t (p =_to_congruent is~reflect) r) law
+
+let lemma_near
+  : [e, m: ℕ; by: m division e;
+    ((e next) nonnegative) congruent (m nonnegative) (by.leftover nonnegative)]
+  ^ ((e next) nonnegative) lemma_leftover (by.quotient nonnegative)
+    (by.leftover nonnegative) (m nonnegative)
+    (nonnegative is~leibnitz by.rebuild)
+
+let lemma_apart
+  : [e, m: ℕ; primality: (e next) prime; by: m division e;
+    apart: (by.leftover ≍ 0) = nay; (e next) unit (by.leftover nonnegative)]
+  ^ (e next) lemma_unit (e next) by.leftover primality
+    (by.leftover ≤_yea_transit e (e next) by.bounded (e ≤_+_former 1)) apart
+    by.bounded
+
+let lemma_none
+  : [e, m: ℕ; by: m division e; none: (by.leftover ≍ 0) = yea;
+    ((e next) nonnegative) congruent (m nonnegative) +0]
+  ^ (by.leftover ≍_= 0 none) rewrite @ℕ @(by.leftover) @0 @{
+    c ^ ((e next) nonnegative) congruent (m nonnegative) (c nonnegative)
+  } (e lemma_near m by)
+
+let lemma_divided
+  : [e, m: ℕ; primality: (e next) prime; by: m division e;
+    ((m nonnegative) quotient~inside) reciprocal @(((e next) nonnegative)
+      modulo)]
+  ^ (by.leftover ≍ 0) inspect @𝟚 @{
+    _ ^
+      ((m nonnegative) quotient~inside) reciprocal @(((e next) nonnegative)
+        modulo)
+  } {
+    yea, none ^
+      ((e next) nonnegative) lemma_from_zero (m nonnegative)
+        (e lemma_none m by none),
+    nay, apart ^ (
+      let rest ^ e lemma_apart m primality by apart
+      yield ((e next) nonnegative) lemma_from_unit (m nonnegative) rest.value
+        (((e next) nonnegative) lemma_unit_leftover (m nonnegative)
+          (by.leftover nonnegative) rest.value (e lemma_near m by) rest.law)
+    )
+  }
+
+## zero is not prime. it is stated for any goal, since matching on the
+## impossible comparison under a large goal is slow to check.
+let lemma_prime_zero: [@A: *; primality: 0 prime; A] ^ match (primality
+  project₀) {}
+
+## each natural hath a reciprocal modulo a prime.
+let lemma_natural
+  : [p, m: ℕ; primality: p prime;
+    ((m nonnegative) quotient~inside) reciprocal @((p nonnegative) modulo)]
+  ^ match p {
+    0      ^ primality lemma_prime_zero,
+    e next ^ e lemma_divided m primality (m lemma_divide e)
+  }
+
+## the reciprocal of a negated value is the negated reciprocal.
+let lemma_negate
+  : [@: A ring_commutative; s: A; x: s reciprocal; (s -) reciprocal]
+  ^ comatch { main ^ x.main -, law ^ match x.law {
+    (zero_s ⸴ zero_x) inject₀ ^
+      (((- is~leibnitz zero_s) is~transit zero_-) ⸴
+        ((- is~leibnitz zero_x) is~transit zero_-)) inject₀,
+    law inject₁ ^ ((x.main -_·_- s) is~transit law) inject₁
+  } }
+
+## it is moved along `reflect`, since comparing the two values within the
+## bundle's type is slow to check.
+let lemma_negate_inside
+  : [@: A ring_commutative; n, a: A;
+    x: (a quotient~inside) reciprocal @(n modulo);
+    ((a -) quotient~inside) reciprocal @(n modulo)]
+  ^ is~reflect rewrite @(n modulo) @((a quotient~inside) -) @((a -)
+    quotient~inside) @{q ^ q reciprocal @(n modulo)}
+    ((a quotient~inside) lemma_negate @(n modulo) x)
+
+let lemma_integer
+  : [p: ℕ; primality: p prime; a: ℤ;
+    (a quotient~inside) reciprocal @((p nonnegative) modulo)]
+  ^ match a {
+    m nonnegative   ^ p lemma_natural m primality,
+    k next_negative ^
+      (p nonnegative) lemma_negate_inside ((k next) nonnegative)
+        (p lemma_natural (k next) primality)
+  }
+
+## reciprocals of the values brought inside, lifted to the quotient.
+let lift
+  : [@: A ring_commutative; n: A;
+    each: [a: A; (a quotient~inside) reciprocal @(n modulo)]; n modulo;
+    n modulo]
+  ^ quotient~squash quotient~out {a ^ (a each).main} {
+    a, b, r ^
+      ((a quotient~inside) lemma_unique @(n modulo) (b quotient~inside)
+        (n congruent_to_= a b r) (a each) (b each)) =_to_≡
+  }
+
+let lemma_invert: [p: ℕ; primality: p prime; p ℤ_modulo; p ℤ_modulo]
+  ^ (p nonnegative) lift (p lemma_integer primality)
+
+let magnitude: [ℤ; ℕ] ^ {
+  n nonnegative   ^ n,
+  _ next_negative ^ 0
+}
+
+## no multiple of a number above one is one.
+let lemma_multiple_one
+  : [p: ℕ; above: 1 below p; k: ℤ; equal: +1 = (k · (p nonnegative)); 𝟘]
+  ^ match k {
+    m nonnegative ^
+      1 below_self
+        (2 ≤_yea_transit p 1 above
+          (p ∣_≤ 0
+            (comatch {
+              factor ^ m,
+              ·_=    ^
+                (p natural~·_commute m) is~transit
+                  ((magnitude is~leibnitz equal) is~symmetry)
+            }))),
+    j next_negative ^ match p {
+      0      ^ match above {},
+      _ next ^ match ({c ^ c ≍ +1} is~leibnitz equal) {}
+    }
+  }
+
+## one is not zero modulo a number above one.
+let lemma_one: [p: ℕ; above: 1 below p; (one @(p ℤ_modulo)) ≠ zero] ^ {
+  same ^ {x: 𝟘, _ ^ x initial} truncate~out {
+    r: (p nonnegative) congruent +1 +0 ^
+      p lemma_multiple_one above r.factor r.difference
+  } ((p nonnegative) =_exact +1 +0 same)
+}
+
+let lemma_plain
+  : [@: A ring_commutative; s: A; x: s reciprocal; nonzero: s ≠ zero;
+    (x.main · s) = one]
+  ^ match x.law {
+    (zero_s ⸴ _) inject₀ ^ (zero_s nonzero) initial,
+    law inject₁          ^ law
+  }
+
+let lemma_of_zero
+  : [@: A ring_commutative; x: (zero @A) reciprocal; x.main = zero]
+  ^ match x.law {
+    (_ ⸴ zero_x) inject₀ ^ zero_x,
+    law inject₁          ^ zero lemma_unit_zero (x.main) is~reflect law
+  }
+
+let lemma_invert_zero
+  : [p: ℕ; primality: p prime; (zero (p lemma_invert primality)) = zero]
+  ^ (p lemma_integer primality +0) lemma_of_zero @(p ℤ_modulo)
+
+let lemma_invert_·
+  : [p: ℕ; primality: p prime; s: p ℤ_modulo; nonzero: s ≠ zero;
+    ((s (p lemma_invert primality)) · s) = one]
+  ^ {_ ^ {_ ^ quotient~squash =_proposition} function_proposition}
+  quotient~induction @_ @_ @{
+    q ^ [nonzero: q ≠ zero; ((q (p lemma_invert primality)) · q) = one]
+  } {
+    a ^
+      (a quotient~inside) lemma_plain @(p ℤ_modulo)
+        (p lemma_integer primality a)
+  } s nonzero
+
+## the integers modulo a prime are a field. a proof that a number is prime is
+## no class, so this is a value to hand over, not a bizen that search findeth.
+show let field_prime: [p: ℕ; primality: p prime; (p ℤ_modulo) field] ^ (
+  let divide: (p ℤ_modulo) hath_/ ^ (p lemma_invert primality) hath_/_make
+  let division: (p ℤ_modulo) ring_division
+    ^ (p lemma_one (primality project₀)) ring_division_make @(p ℤ_modulo) @_
+      @divide (p lemma_invert_zero primality) {
+        s, nonzero ^
+          (s ring_commutative~·_commute (s (p lemma_invert primality)))
+            is~transit (p lemma_invert_· primality s nonzero)
+      } (p lemma_invert_· primality)
+  yield (ring_commutative~·_commute @(p ℤ_modulo)) field_make @(p ℤ_modulo)
+    @division
+)

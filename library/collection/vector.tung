@@ -15,21 +15,21 @@ bring number/natural.tung
 ## `map` is a plain function.
 show type vector: [A: *; ℕ; *] {
   empty: A vector 0,
-  ‥    : [@n: ℕ; A; A vector n; A vector (n next)]
+  ‥    : [@n: ℕ; A; A vector n; A vector (n natural~next)]
 }
 
 ## the first value.
-show let head: [@A: *; @n: ℕ; A vector (n next); A] ^ {a ‥ _ ^ a}
+show let head: [@A: *; @n: ℕ; A vector (n natural~next); A] ^ {a ‥ _ ^ a}
 
 ## the values after the first.
-show let tail: [@A: *; @n: ℕ; A vector (n next); A vector n] ^ {
+show let tail: [@A: *; @n: ℕ; A vector (n natural~next); A vector n] ^ {
   _ ‥ leftover ^ leftover
 }
 
 ## the value at a place below the cardinality.
 show let at: [@A: *; @n: ℕ; A vector n; n natural_below; A] ^ {
-  a ‥ _,        least   ^ a,
-  _ ‥ leftover, j after ^ leftover at j
+  a ‥ _,        natural_below~zero   ^ a,
+  _ ‥ leftover, j natural_below~next ^ leftover at j
 }
 
 let to_list: [@A: *; @n: ℕ; A vector n; A list] ^ {
@@ -47,7 +47,7 @@ show let to_cardinality
     empty        ^ reflect,
     a ‥ leftover ^
       (a ‥_cardinality (leftover to_list)) transit
-        (next leibnitz (leftover to_cardinality))
+        (natural~next leibnitz (leftover to_cardinality))
   }
 
 ## an ordinary list, measured by its cardinality.
@@ -81,6 +81,6 @@ show let zip_at
   : [@A, @B: *; @n: ℕ; l₀: A vector n; l₁: B vector n; i: n natural_below;
     ((l₀ zip l₁) at i) = ((l₀ at i) ⸴ (l₁ at i))]
   ^ match l₀, l₁, i {
-    _ ‥ _,  _ ‥ _,  least   ^ reflect,
-    _ ‥ a…, _ ‥ b…, j after ^ a… zip_at b… j
+    _ ‥ _,  _ ‥ _,  natural_below~zero   ^ reflect,
+    _ ‥ a…, _ ‥ b…, j natural_below~next ^ a… zip_at b… j
   }

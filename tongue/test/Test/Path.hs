@@ -13,7 +13,7 @@ import Tung.Source (SourceProgram, sourceDefinitions, sourceEnvironment)
 
 group :: IO [Test]
 group = do
-  library <- loadLibrary ["homotopy/path.tung", "homotopy/equivalent.tung"]
+  library <- loadLibrary ["homotopy/path.tung", "number/natural.tung", "homotopy/equivalent.tung"]
   pure (acceptedTests ++ transportTests ++ familyTests ++ compositionTests ++ glueTests library ++ higherTests ++ libraryTests library ++ rejectedTests)
 
 -- `homotopy/path.tung`'s lemmas compute.
@@ -21,7 +21,7 @@ libraryTests :: Library -> [Test]
 libraryTests library =
   [ normalisesAll
       "a path's lemmas compute at its ends"
-      (compileWith library "example.tung" "bring homotopy/path.tung")
+      (compileWith library "example.tung" "bring homotopy/path.tung bring number/natural.tung")
       [ ("0 ((3 constant) symmetry)", "3"),
         ("1 (next leibnitz (3 constant))", "4"),
         ("1 ((3 constant) symmetry)", "3"),
@@ -660,7 +660,7 @@ rejectedTests =
     rejectContaining "the interval is no value" "only the input of a function" (compile "let wrong: [𝕀; *] ^ {i ^ 𝕀}"),
     rejectContaining "the interval is no type" "only the input of a function" (compile "let wrong: 𝕀 ^ 0"),
     rejectContaining "a path is applied at an interval value" "cannot unify" (compile "let wrong: [@A: *; @a: A; p: {_ ^ A} path a a; A] ^ a p"),
-    rejectContaining "an interval value is no other value" "cannot unify 𝕀 with ℕ" (compile "let wrong: [i: 𝕀; ℕ] ^ i"),
+    rejectContaining "an interval value is no other value" "cannot unify 𝕀 with natural~ℕ" (compile "let wrong: [i: 𝕀; ℕ] ^ i"),
     rejectContaining "a function standeth for a path only between its own ends" "cannot unify" (compile "let wrong: [@A: *; f: [𝕀; A]; {_ ^ A} path (0 f) (0 f)] ^ f"),
     rejectContaining "a path's input is an interval variable" "of type 𝕀" (compile "let wrong: [@A: *; a: A; {_ ^ A} path a a] ^ {i: ℕ ^ a}")
   ]

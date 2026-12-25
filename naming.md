@@ -87,6 +87,12 @@ rendereth a type.
   parameter.
 - conventional letters keep their meaning: `m`, `n`, `k` for numbers, `p`, `q`
   for proofs or quotients, and a field name such as `key` or `leftover`.
+- a bundle of one value and laws about it calleth the value `main` where the
+  bundle's name saith what the value is, and a law that nameth the value useth
+  that name too: a homomorphism hath `main` and `+_main`, a `radius` `main` and
+  `main_positive`. where the name saith it not, the value hath a name of its
+  own, as the `radius` of `far` and the `preimage` of `fibre`; so doth each of
+  several values, as a functor's `object` and `map`.
 - a name with a meaning beateth a letter: `width`, `count`, `seen`.
 
 ## words that differ from the common term

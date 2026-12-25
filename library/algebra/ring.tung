@@ -21,7 +21,7 @@ bizen: [@: carrier ring; carrier group_+] {
   a -_+ ^ ((a -) +_commute a) transit (a +_-)
 }
 
-bizen: [@: B ring; @carrier: *; [carrier; B] ring] {
+bizen: [@: codomain ring; @domain: *; [domain; codomain] ring] {
   f - a ^ (a f) -,
   f +_- ^ {a ^ (a f) +_-} extend
 }

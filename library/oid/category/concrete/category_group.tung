@@ -1,0 +1,100 @@
+bring algebra/group_add.tung
+bring algebra/group_homomorphism.tung
+bring algebra/hath_add.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring is.tung
+bring oid/category.tung
+bring oid/category_set.tung
+bring oid/semigroupoid.tung
+
+# the category of additive groups and the homomorphisms between them.
+## a group, whose values form a set: a homomorphism is then known by its
+## function.
+show bundle object: * {
+  carrier    : *,
+  carrier_set: carrier set,
+  structure  : carrier group_+
+}
+
+# a group in a field is not found by search, so what needeth one taketh it as
+# a named input here, and the category passeth the field.
+let between: [@A, @B: *; @first: A group_+; @other: B group_+; *]
+  ^ A homomorphism B
+
+let lemma_agree
+  : [@A, @B: *; @first: A group_+; @other: B group_+; B_set: B set;
+    f, g: A homomorphism B; same: f.main ≡ g.main; f ≡ g]
+  ^ {
+    i ^ comatch {
+      main       ^ i same,
+      a +_main b ^
+        i
+          ({j ^ ((a + b) (j same)) = ((a (j same)) + (b (j same)))}
+            proposition_path_over {_ ^ B_set =_proposition} (a f.+_main b)
+            (a g.+_main b))
+    }
+  }
+
+let lemma_set
+  : [@A, @B: *; @first: A group_+; @other: B group_+; B_set: B set;
+    (A homomorphism B) set]
+  ^ {f, g: A homomorphism B ^ f.main ≡ g.main} relation_set {
+    f, g ^ (f.main) (B_set function_set) (g.main)
+  } (B_set lemma_agree) {f, g, p ^ {i ^ (i p).main}}
+
+let after
+  : [@A, @B, @C: *; @first: A group_+; @other: B group_+; @last: C group_+;
+    f: A homomorphism B; g: B homomorphism C; A homomorphism C]
+  ^ f compose g
+
+let itself: [@A: *; @first: A group_+; A homomorphism A]
+  ^ group_homomorphism~identity
+
+let lemma_associate
+  : [@A, @B, @C, @D: *; @first: A group_+; @other: B group_+; @third: C group_+;
+    @last: D group_+; D_set: D set; f: A homomorphism B; g: B homomorphism C;
+    h: C homomorphism D; ((f compose g) compose h) = (f compose (g compose h))]
+  ^ (D_set lemma_agree ((f compose g) compose h) (f compose (g compose h)) {
+    _ ^ {a ^ ((a f.main) g.main) h.main}
+  }) ≡_to_=
+
+let lemma_identity_▽
+  : [@A, @B: *; @first: A group_+; @other: B group_+; B_set: B set;
+    f: A homomorphism B; ((itself @A) compose f) = f]
+  ^ (B_set lemma_agree ((itself @A) compose f) f {_ ^ f.main}) ≡_to_=
+
+let lemma_▽_identity
+  : [@A, @B: *; @first: A group_+; @other: B group_+; B_set: B set;
+    f: A homomorphism B; (f compose (itself @B)) = f]
+  ^ (B_set lemma_agree (f compose (itself @B)) f {_ ^ f.main}) ≡_to_=
+
+let morphism: [a, b: object; *]
+  ^ between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure)
+
+bizen: object semigroupoid {
+  ➝          ^ morphism,
+  ▽ @a @b @c ^
+    after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
+      @(c.structure),
+  f ▽_▽ @a @b @c @d ^
+    d.carrier_set lemma_associate @(a.carrier) @(b.carrier) @(c.carrier)
+      @(d.carrier) @(a.structure) @(b.structure) @(c.structure) @(d.structure) f
+}
+
+bizen: object category {
+  identity @a      ^ itself @(a.carrier) @(a.structure),
+  identity_▽ @a @b ^
+    b.carrier_set lemma_identity_▽ @(a.carrier) @(b.carrier) @(a.structure)
+      @(b.structure),
+  ▽_identity @a @b ^
+    b.carrier_set lemma_▽_identity @(a.carrier) @(b.carrier) @(a.structure)
+      @(b.structure)
+}
+
+bizen: object category_set {
+  ➝_set @a @b ^
+    b.carrier_set lemma_set @(a.carrier) @(b.carrier) @(a.structure)
+      @(b.structure)
+}

@@ -216,7 +216,7 @@ rejected =
     ("function cases share arity", "every case must have the same number of patterns", "let bad:[ℤ; ℤ] ^ { x ^ x, x, y ^ x }"),
     ("inhabited empty function", "the match is not exhaustive", "let bad:[ℤ; ℤ] ^ {}"),
     ("unannotated empty function", "a case function needs a type annotation", "let bad ^ {}"),
-    ("a natural match needeth a successor row", "the match is not exhaustive: missing next", "let bad:[n: ℕ; ℕ] ^ match n { 0 ^ 0, 1 ^ 1 }"),
+    ("a natural match needeth a successor row", "the match is not exhaustive: missing natural~next", "let bad:[n: ℕ; ℕ] ^ match n { 0 ^ 0, 1 ^ 1 }"),
     ("overlapping wildcards can miss a product", "the match is not exhaustive: missing nay", boolData ++ "let bad:ℤ ^ match yea, nay { yea, _ ^ +1, _, yea ^ +2 }"),
     ("nested match misses constructor", "the match is not exhaustive: missing nay", boolData ++ optionData ++ "let bad:ℤ ^ match yea some { yea some ^ +1, none ^ +0 }"),
     ("constructor pattern arity", "a constructor pattern needs 1 explicit arguments", optionData ++ "let bad ^ match +1 some { some ^ +1, none ^ +0 }"),
@@ -273,7 +273,7 @@ importCases =
     typeErrWith "default use aliases cannot collide" "bring namespace 'item' nameth both 'type/item.tung' and 'syntax/item.tung'" "bring type/item.tung bring syntax/item.tung" defaultAliasCollisionImports,
     typeOkWith "explicit use aliases override colliding defaults" "bring type/item.tung type_item bring syntax/item.tung syntax_item let left ^ type_item~value let right ^ syntax_item~value" defaultAliasCollisionImports,
     expect "ambiguous imports suggest surface namespaces" $
-      let message = checkSource False "bring number/natural.tung bring algebra/semiring.tung let bad ^ zero" ambiguousZeros
+      let message = checkSource False "bring left/natural.tung bring algebra/semiring.tung let bad ^ zero" ambiguousZeros
        in "natural~zero" `isInfixOf` message && "semiring~zero" `isInfixOf` message && not ("/" `isInfixOf` message),
     typeErrWith "a transit class requireth an explicit re-export" "unknown name 'hidden'" "bring middle.tung class child:[a:*; *] a hidden { keep:[a; a] }" privateClassImports,
     typeErrWith "a transit class cannot be reached through its private namespace" "unknown name 'leaf~hidden'" "bring middle.tung class child:[a:*; *] a leaf~hidden { keep:[a; a] }" privateClassImports,
@@ -339,7 +339,7 @@ importCases =
         ]
     duplicateAliases = Map.fromList [("left.tung", "show let left ^ +1"), ("right.tung", "show let right ^ +2")]
     defaultAliasCollisionImports = Map.fromList [("type/item.tung", "show let value ^ +1"), ("syntax/item.tung", "show let value ^ +2")]
-    ambiguousZeros = Map.fromList [("number/natural.tung", "show let zero ^ +0"), ("algebra/semiring.tung", "show let zero ^ +1")]
+    ambiguousZeros = Map.fromList [("left/natural.tung", "show let zero ^ +0"), ("algebra/semiring.tung", "show let zero ^ +1")]
     privateClassImports = Map.fromList [("leaf.tung", "show class hidden:[a:*; *] { conceal:[a; a] }"), ("middle.tung", "bring leaf.tung")]
     cyclic = Map.fromList [("left.tung", "bring right.tung"), ("right.tung", "bring left.tung")]
 
@@ -385,7 +385,7 @@ boundCases :: Map.Map String String -> [Test]
 boundCases imports =
   [ typeOkWith "finite orders provide both endpoints" (prefix ++ "let low:𝟚 ^ ⟂ let high:𝟛 ^ ⊤") imports,
     typeOkWith "natural supporteth the lower-bound fold" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⋎") imports,
-    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⋏") imports,
+    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'natural~ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⋏") imports,
     typeOkWith "powerset is a bounded lattice without total order" (powersetPrefix ++ "let joined:ℤ powerset ^ (empty_set ‥ (full_set ‥ list~empty)) …⋎") imports,
     typeErrWith "lattice doth not imply total order" "no bizen of class 'often~hath_≤' matcheth goal '[ℤ" (powersetPrefix ++ "let bad ^ empty_set ≤ full_set") imports,
     typeErrWith "float doth not claim a lawful lattice" "no bizen of class 'often~semilattice_lower' matcheth goal 'float often~semilattice_lower'" "bring often.tung let bad:float ^ 1.0 ⋏ 2.0" imports,
@@ -455,7 +455,7 @@ primitiveCases =
     )
     : [ typeErr
           ("a " ++ actual ++ " literal cannot inhabit " ++ claimed)
-          ("cannot unify " ++ actual ++ " with " ++ claimed)
+          ("cannot unify " ++ actual ++ " with " ++ shown claimed)
           ("let value:" ++ claimed ++ " ^ " ++ literal)
       | (actual, literal) <- primitiveValues,
         (claimed, _) <- primitiveValues,
@@ -464,6 +464,7 @@ primitiveCases =
       ]
   where
     textual = (`elem` ["string", "unicode"])
+    shown name = if name == "ℕ" then "natural~ℕ" else name
 
 primitiveValues :: [(String, String)]
 primitiveValues =

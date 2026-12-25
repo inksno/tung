@@ -140,12 +140,16 @@ bundle slow: [@: R continuum; f: [R; R; R]; a, b: R; *] {
     (limit + (((n power_two) · ((a f b) + ((c f d) -))) -)) nonnegative]
 }
 
-## `f` goeth lower somewhere than anywhere in the region `P`.
-bundle lower: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] {
-  former: R,
-  latter: R,
+## a point of the unit square.
+bundle unit_point: [@: R continuum; *] {
+  former     : R,
+  latter     : R,
   former_unit: former unit_interval,
-  latter_unit: latter unit_interval,
+  latter_unit: latter unit_interval
+}
+
+## `f` goeth lower somewhere than anywhere in the region `P`.
+bundle lower: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] unit_point @R {
   refute: [a, b: R; a P b; (((former f latter) + ((a f b) -)) nonnegative) ¬]
 }
 
@@ -302,12 +306,8 @@ let course_make: [@: R continuum; f: [R; R; R]; f course]
   ^ f lemma_course (f choose) (f lemma_choose)
 
 ## `f` is nowhere lower on the unit square than at a point of it.
-bundle least: [@: R continuum; f: [R; R; R]; *] {
-  former     : R,
-  latter     : R,
-  former_unit: former unit_interval,
-  latter_unit: latter unit_interval,
-  law        : [a, b: R; a unit_interval; b unit_interval;
+bundle least: [@: R continuum; f: [R; R; R]; *] unit_point @R {
+  law: [a, b: R; a unit_interval; b unit_interval;
     ((a f b) + ((former f latter) -)) nonnegative]
 }
 
@@ -1422,8 +1422,8 @@ let descent
 
 ## a place where `f` is `zero`.
 show bundle root: [@: R continuum; f: [R complex; R complex]; *] {
-  place: R complex,
-  law  : (place f) = zero
+  main: R complex,
+  law : (main f) = zero
 }
 
 # the minimum, the expansion about it, and its least power are parameters, so
@@ -1468,8 +1468,8 @@ let lemma_low
     m: ((c ‥ l) value a _) low; e: c expand l a m.place;
     k: (e.rest value a _) lowest (e.rest cardinality); ((c ‥ l) value a _) root]
   ^ comatch {
-    place ^ m.place,
-    law   ^
+    main ^ m.place,
+    law  ^
       c lemma_zero l a m.place m.law e k
         (k.order each
           ((({n ^ k.order ≤ n} leibnitz e.cardinality_kept) symmetry) transit
@@ -1526,9 +1526,9 @@ let lemma_every
   : [@: R continuum;
     squares: [z: R complex; (((z -) ‥ (zero ‥ list~empty)) value one _) root];
     n: ℕ; (n next) (able @R)]
-  ^ n (able_every @R) {z ^ (z squares).place} {
+  ^ n (able_every @R) {z ^ (z squares).main} {
     z ^ (
-      let w ^ (z squares).place
+      let w ^ (z squares).main
       yield >{transit,
         >{‥, z, w, list~empty} solve (v₁ · v₁)
           (v₀ + ((v₀ -) + (v₁ · (zero + (v₁ · one))))) reflect,

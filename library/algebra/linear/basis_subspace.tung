@@ -1,0 +1,29 @@
+bring algebra/linear/basis.tung
+bring algebra/module.tung
+bring finite/natural_below.tung
+bring homotopy/fibre.tung
+bring is.tung
+bring number/natural.tung
+
+# bases of a part of a module, such as the kernel or the image of a linear map.
+## `n` independent values of `part` that every value of `part` is combined
+## from, so `part` hath the dimension `n`. the weights are given, not only
+## said to be there.
+show bundle basis_subspace: [R, @M: *; @: R module M; part: [M; *]; n: ℕ; *] {
+  member     : [n natural_below; M],
+  inside     : [i: n natural_below; (i member) part],
+  independent: R independent member,
+  reach      : [a: M; held: a part; (combine @R member) fibre a]
+}
+
+## parts that hold the same values have the same bases.
+show let agree
+  : [@: R module M; @former, @latter: [M; *];
+    onward: [a: M; a former; a latter]; back: [a: M; a latter; a former]; @n: ℕ;
+    b: R basis_subspace former n; R basis_subspace latter n]
+  ^ comatch {
+    member       ^ b.member,
+    i inside     ^ (i b.member) onward (i b.inside),
+    independent  ^ b.independent,
+    a reach held ^ a b.reach (a back held)
+  }

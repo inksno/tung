@@ -49,6 +49,8 @@ module Tung.Primitive
     HostValue (..),
     hostConstructor,
     pureOperation,
+    naturalSource,
+    naturalId,
     naturalZeroId,
     naturalSuccessorId,
     equivalenceId,
@@ -107,7 +109,8 @@ data HostDataSchema = HostDataSchema
   }
   deriving (Eq, Show)
 
-oneData, twoData, listData, optionData, productData, sumData, tableData :: HostData
+naturalData, oneData, twoData, listData, optionData, productData, sumData, tableData :: HostData
+naturalData = HostData "number/natural.tung" "ℕ"
 oneData = HostData "finite/one.tung" "𝟙"
 twoData = HostData "finite/two.tung" "𝟚"
 listData = HostData "collection/list.tung" "list"
@@ -135,11 +138,12 @@ fieldsConstructor :: HostData -> [(String, HostType)] -> String
 fieldsConstructor HostData {hostDataName} = recordConstructorName hostDataName . map fst
 
 hostData :: [HostData]
-hostData = [oneData, twoData, listData, optionData, productData, sumData, tableData, processResultData, requestData, responseData]
+hostData = [naturalData, oneData, twoData, listData, optionData, productData, sumData, tableData, processResultData, requestData, responseData]
 
 hostDataSchemas :: [HostDataSchema]
 hostDataSchemas =
-  [ schema oneData [] [("only", [])],
+  [ schema naturalData [] [("zero", []), ("next", [naturalType])],
+    schema oneData [] [("only", [])],
     schema twoData [] [("yea", []), ("nay", [])],
     schema optionData ["a"] [("none", []), ("some", [a])],
     schema listData ["a"] [("empty", []), ("‥", [a, listType a])],
@@ -166,7 +170,7 @@ opaqueTypeFamilyNames :: [String]
 opaqueTypeFamilyNames = ["effect", "task"]
 
 literalTypeNames :: [String]
-literalTypeNames = ["ℕ", "ℤ", "float", "unicode", "string"]
+literalTypeNames = ["ℤ", "float", "unicode", "string"]
 
 primitiveTypeNames :: [String]
 primitiveTypeNames = literalTypeNames ++ opaqueTypeFamilyNames
@@ -189,8 +193,6 @@ hostTypeId name = dataTypeId <$> find matches hostData
   where
     matches dataType = name == hostDataName dataType || name == canonicalDataTypeName dataType
 
--- `ℕ` is primitive but structural: `0` and `n next` are its
--- constructors, and a literal is a compact chain of them.
 -- `≃` and its one constructor, whose fields are a function and the
 -- contractible fibres that glue types compute with.
 equivalenceId, equivalenceConstructorId, coerceEquivalenceId :: SymbolId
@@ -199,9 +201,16 @@ equivalenceConstructorId = SymbolId PrimitiveModule "equivalent"
 -- coercion along a line between two points, as an equivalence.
 coerceEquivalenceId = SymbolId PrimitiveModule "coerce_≃"
 
-naturalZeroId, naturalSuccessorId :: SymbolId
-naturalZeroId = SymbolId PrimitiveModule "0"
-naturalSuccessorId = SymbolId PrimitiveModule "next"
+-- `ℕ` is declared in the library as any other type. literals need it before
+-- any module is loaded, so `Tung.Core.Host` defineth it beforehand, and the
+-- declaration must agree. a literal is a compact chain of its constructors.
+naturalSource :: FilePath
+naturalSource = hostDataSource naturalData
+
+naturalId, naturalZeroId, naturalSuccessorId :: SymbolId
+naturalId = dataTypeId naturalData
+naturalZeroId = constructorId naturalData "zero"
+naturalSuccessorId = constructorId naturalData "next"
 
 -- `ℤ` is structural in the same way: `n nonnegative` is `n` and
 -- `n next_negative` is `-(n + 1)`, so each integer hath one form.
@@ -244,7 +253,7 @@ oneName = canonicalDataTypeName oneData
 twoName = canonicalDataTypeName twoData
 
 naturalType, integerType, floatType, textType, oneType :: HostType
-naturalType = HostCon "ℕ"
+naturalType = HostCon (canonicalDataTypeName naturalData)
 integerType = HostCon "ℤ"
 floatType = HostCon "float"
 textType = HostCon "string"

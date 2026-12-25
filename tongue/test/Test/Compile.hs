@@ -6,6 +6,8 @@ module Test.Compile
     compileProjectWith,
     compileProjectDetailed,
     compileYieldWith,
+    bringNatural,
+    naturalModule,
     standardSources,
     loadStandard,
     shareStandard,
@@ -19,7 +21,7 @@ import Data.Bifunctor (first)
 import Data.Bits (xor)
 import Data.Char (ord)
 import Data.IORef (IORef, atomicModifyIORef', newIORef)
-import Data.List (sort)
+import Data.List (isInfixOf, sort)
 import Data.Map.Strict qualified as Map
 import System.Directory (createDirectoryIfMissing, doesDirectoryExist, listDirectory, removeFile)
 import System.Environment (lookupEnv)
@@ -39,10 +41,29 @@ compileProjectWith :: Map.Map String SourceProgram -> ModuleId -> String -> Map.
 compileProjectWith compiled owner source = first failureText . compileProjectDetailed compiled owner source
 
 compileProjectDetailed :: Map.Map String SourceProgram -> ModuleId -> String -> Map.Map String String -> Either CompileFailure SourceProgram
-compileProjectDetailed compiled owner source modules = fst <$> compileSnapshot compiled owner (sourceSnapshot source) (Map.map sourceSnapshot modules)
+compileProjectDetailed compiled owner source modules = fst <$> compileYieldDetailed compiled owner source modules
 
 compileYieldWith :: Map.Map String SourceProgram -> ModuleId -> String -> Map.Map String String -> Either String (SourceProgram, Maybe Inferred)
-compileYieldWith compiled owner source modules = first failureText (compileSnapshot compiled owner (sourceSnapshot source) (Map.map sourceSnapshot modules))
+compileYieldWith compiled owner source modules = first failureText (compileYieldDetailed compiled owner source modules)
+
+compileYieldDetailed :: Map.Map String SourceProgram -> ModuleId -> String -> Map.Map String String -> Either CompileFailure (SourceProgram, Maybe Inferred)
+compileYieldDetailed compiled owner source modules =
+  compileSnapshot compiled owner (sourceSnapshot (bringNatural source)) (Map.map sourceSnapshot (Map.mapWithKey (\path -> if path == naturalPath then id else bringNatural) modules `Map.union` naturalModule))
+
+-- `ℕ` is a library type, so a source that nameth it must bring it. sources
+-- about something else need not say so, and lie beside a file that only
+-- declareth it, unless they bring the library's.
+bringNatural :: String -> String
+bringNatural source
+  | 'ℕ' `elem` source && not (any (`isInfixOf` source) [naturalPath, "often.tung", "type ℕ"]) = "bring " ++ naturalPath ++ " " ++ source
+  | otherwise = source
+
+naturalPath :: String
+naturalPath = "number/natural.tung"
+
+-- that file with the type alone, which bindeth no host key.
+naturalModule :: Map.Map String String
+naturalModule = Map.singleton naturalPath "type ℕ: * { zero: ℕ, next: [ℕ; ℕ] } show ℕ, next"
 
 -- each test process readeth one immutable source snapshot. fixture overrides
 -- bypass this cache, including every transitive dependant of a changed source.

@@ -1,0 +1,169 @@
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_add.tung
+bring algebra/semiring.tung
+bring finite/natural_below.tung
+bring is.tung
+bring number/natural.tung
+
+# sums over the numbers below a bound, as `number/natural_sum.tung` hath them
+# over functions of any number. a law that regroupeth a sum asketh that `+`
+# commuteth, as an input, so that it serveth semirings and modules alike.
+## `n Σ f` addeth the values of `f` at every number below `n`.
+show let Σ: [@: A monoid_+; n: ℕ; f: [n natural_below; A]; A] ^ match n {
+  0              ^ hath_zero~zero,
+  m natural~next ^ (natural_below~zero f) + (m Σ {i ^ (i natural_below~next) f})
+}
+
+## families that agree everywhere have one sum.
+show let Σ_agree
+  : [@: A monoid_+; n: ℕ; f, g: [n natural_below; A];
+    agree: [i: n natural_below; (i f) = (i g)]; (n Σ f) = (n Σ g)]
+  ^ (n Σ) leibnitz (agree extend)
+
+## a sum of zeros is zero.
+show let Σ_zero
+  : [@: A monoid_+; n: ℕ; (n Σ {_ ^ hath_zero~zero @A}) = hath_zero~zero]
+  ^ match n {
+    0              ^ reflect,
+    m natural~next ^
+      ((hath_zero~zero +) leibnitz (m Σ_zero)) transit (hath_zero~zero zero_+)
+  }
+
+## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)`.
+let lemma_trade
+  : [@: A monoid_+; commute: [a, b: A; (a + b) = (b + a)]; a, b, c, d: A;
+    ((a + b) + (c + d)) = ((a + c) + (b + d))]
+  ^ >{transit,
+    a +_+ b (c + d),
+    (a +) leibnitz ((b +_+ c d) symmetry),
+    {e ^ a + (e + d)} leibnitz (b commute c),
+    (a +) leibnitz (c +_+ b d),
+    (a +_+ c (b + d)) symmetry
+  }
+
+## summing two families together is adding their sums.
+show let Σ_+
+  : [@: A monoid_+; commute: [a, b: A; (a + b) = (b + a)]; n: ℕ;
+    f, g: [n natural_below; A]; (n Σ {i ^ (i f) + (i g)}) = ((n Σ f) + (n Σ g))]
+  ^ match n {
+    0              ^ (hath_zero~zero zero_+) symmetry,
+    m natural~next ^
+      ((((natural_below~zero f) + (natural_below~zero g)) +) leibnitz
+        (commute Σ_+ m {i ^ (i natural_below~next) f} {
+          i ^ (i natural_below~next) g
+        })) transit
+        (commute lemma_trade (natural_below~zero f) (natural_below~zero g)
+          (m Σ {i ^ (i natural_below~next) f})
+          (m Σ {i ^ (i natural_below~next) g}))
+  }
+
+## a function that keepeth `zero` and sums keepeth `Σ`.
+show let Σ_map
+  : [@: A monoid_+; @: B monoid_+; h: [A; B];
+    zero_h: (hath_zero~zero h) = hath_zero~zero;
+    +_h: [a, b: A; ((a + b) h) = ((a h) + (b h))]; n: ℕ;
+    f: [n natural_below; A]; ((n Σ f) h) = (n Σ {i ^ (i f) h})]
+  ^ match n {
+    0              ^ zero_h,
+    m natural~next ^
+      ((natural_below~zero f) +_h (m Σ {i ^ (i natural_below~next) f})) transit
+        ((((natural_below~zero f) h) +) leibnitz
+          (h Σ_map zero_h +_h m {i ^ (i natural_below~next) f}))
+  }
+
+## a double sum may be taken in either order.
+show let Σ_swap
+  : [@: A monoid_+; commute: [a, b: A; (a + b) = (b + a)]; m, n: ℕ;
+    f: [m natural_below; n natural_below; A];
+    (m Σ {i ^ n Σ (i f)}) = (n Σ {j ^ m Σ {i ^ i f j}})]
+  ^ match m {
+    0              ^ (n Σ_zero) symmetry,
+    k natural~next ^
+      (((n Σ (natural_below~zero f)) +) leibnitz
+        (commute Σ_swap k n {i ^ (i natural_below~next) f})) transit
+        ((commute Σ_+ n (natural_below~zero f) {
+          j ^ k Σ {i ^ (i natural_below~next) f j}
+        }) symmetry)
+  }
+
+## a factor goeth into a sum from either side.
+show let ·_Σ
+  : [@: A semiring; a: A; n: ℕ; f: [n natural_below; A];
+    (a · (n Σ f)) = (n Σ {i ^ a · (i f)})]
+  ^ (a ·) Σ_map (a ·_zero) (a ·_+) n f
+
+show let Σ_·
+  : [@: A semiring; n: ℕ; f: [n natural_below; A]; a: A;
+    ((n Σ f) · a) = (n Σ {i ^ (i f) · a})]
+  ^ (_ · a) Σ_map (a zero_·) {b, c ^ b +_· c a} n f
+
+## `one` where the two numbers are the same, and `zero` elsewhere.
+show let same: [@: A semiring; @n: ℕ; i, j: n natural_below; A] ^ match i, j {
+  natural_below~zero,    natural_below~zero    ^ one,
+  natural_below~zero,    _ natural_below~next  ^ hath_zero~zero,
+  _ natural_below~next,  natural_below~zero    ^ hath_zero~zero,
+  i′ natural_below~next, j′ natural_below~next ^ i′ same j′
+}
+
+show let same_reflect
+  : [@: A semiring; @n: ℕ; i: n natural_below; (i (same @A) i) = one]
+  ^ match i {
+    natural_below~zero    ^ reflect,
+    i′ natural_below~next ^ i′ same_reflect
+  }
+
+show let same_symmetry
+  : [@: A semiring; @n: ℕ; i, j: n natural_below; (i (same @A) j) = (j same i)]
+  ^ match i, j {
+    natural_below~zero,    natural_below~zero    ^ reflect,
+    natural_below~zero,    _ natural_below~next  ^ reflect,
+    _ natural_below~next,  natural_below~zero    ^ reflect,
+    i′ natural_below~next, j′ natural_below~next ^ i′ same_symmetry j′
+  }
+
+let lemma_same
+  : [@: A semiring; m: ℕ; i: (m natural~next) natural_below;
+    f: [(m natural~next) natural_below; A];
+    rest: [j: m natural_below; g: [m natural_below; A];
+      (m Σ {k ^ (j same k) · (k g)}) = (j g)];
+    ((m natural~next) Σ {j ^ (i same j) · (j f)}) = (i f)]
+  ^ match i {
+    natural_below~zero ^
+      (+ leibnitz_both ((natural_below~zero f) one_·)
+        ((m Σ_agree {j ^ hath_zero~zero · ((j natural_below~next) f)} {
+          _ ^ hath_zero~zero
+        } {j ^ ((j natural_below~next) f) zero_·}) transit (m Σ_zero))) transit
+        ((natural_below~zero f) +_zero),
+    j natural_below~next ^
+      (+ leibnitz_both ((natural_below~zero f) zero_·)
+        (j rest {k ^ (k natural_below~next) f})) transit
+        (((j natural_below~next) f) zero_+)
+  }
+
+## a sum weighed by `same` keepeth one value.
+show let Σ_same
+  : [@: A semiring; n: ℕ; i: n natural_below; f: [n natural_below; A];
+    (n Σ {j ^ (i same j) · (j f)}) = (i f)]
+  ^ match n {
+    0              ^ match i {},
+    m natural~next ^ m lemma_same i f (m Σ_same)
+  }
+
+## `same` commuteth with every value, since it is `zero` or `one`.
+show let same_·
+  : [@: A semiring; @n: ℕ; i, j: n natural_below; a: A;
+    (a · (i same j)) = ((j same i) · a)]
+  ^ match i, j {
+    natural_below~zero, natural_below~zero ^
+      (a ·_one) transit ((a one_·) symmetry),
+    natural_below~zero, _ natural_below~next ^
+      (a ·_zero) transit ((a zero_·) symmetry),
+    _ natural_below~next, natural_below~zero ^
+      (a ·_zero) transit ((a zero_·) symmetry),
+    i′ natural_below~next, j′ natural_below~next ^ i′ same_· j′ a
+  }

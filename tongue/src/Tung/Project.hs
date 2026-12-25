@@ -25,17 +25,22 @@ import Control.Monad.Trans.Except (ExceptT, runExceptT, throwE)
 import Control.Monad.Trans.State.Strict (StateT, execStateT, gets, modify')
 import Data.List (find, intercalate)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (listToMaybe)
 import Data.Text qualified as Text
 import Data.Text.IO qualified as Text
 import System.Directory (canonicalizePath, doesFileExist, makeAbsolute)
 import System.FilePath (normalise, takeDirectory, (</>))
 import System.IO.Error (tryIOError)
+import Tung.Primitive (naturalSource)
 import Tung.Source (SourceSnapshot, snapshotImportPaths, snapshotText, sourceSnapshot)
 
 -- a root source and every source it reacheth, keyed by `bring` path, with the
 -- file each `bring` path resolved to.
 data Project = Project
   { projectPath :: FilePath,
+    -- the `bring` path of a root that is the library's own file of `ℕ`, whose
+    -- type must be the one that literals have.
+    projectModule :: Maybe FilePath,
     projectSource :: String,
     projectImports :: Map.Map String String,
     projectImportPaths :: Map.Map String FilePath,
@@ -82,7 +87,8 @@ loadProjectSourceM loading owner source = do
   let snapshot = sourceSnapshot source
   loaded <- execStateT (discover loading {loadingRoots = absoluteRoots} owner (takeDirectory owner) snapshot) Map.empty
   let snapshots = snd <$> loaded
-  pure (Project owner source (Map.map snapshotText snapshots) (fst <$> loaded) snapshot snapshots)
+      foretold = [naturalSource | root <- absoluteRoots, normalise (root </> naturalSource) == normalise owner]
+  pure (Project owner (listToMaybe foretold) source (Map.map snapshotText snapshots) (fst <$> loaded) snapshot snapshots)
 
 discover :: Loading -> FilePath -> FilePath -> SourceSnapshot -> Loader ()
 discover loading owner base source = mapM_ (loadImport loading owner base) (snapshotImportPaths source)

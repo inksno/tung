@@ -31,7 +31,7 @@ import Data.Containers.ListUtils (nubOrd)
 import Data.Functor.Identity (Identity (..))
 import Data.List (elemIndex, intercalate, nub, uncons)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust, isNothing)
+import Data.Maybe (fromMaybe, isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
 import Data.Traversable (for, mapAccumM)
 import Tung.Core.Check qualified as K
@@ -40,7 +40,7 @@ import Tung.Core.Inductive qualified as I
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
-import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol, modelSymbol)
+import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol, modelSymbol, parentMark, unmarkedField)
 import Tung.Source.Elaborate qualified as Elaborate
 import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
@@ -111,7 +111,7 @@ checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan s
 -- parameters; its members bind none, since an input there would be a
 -- dictionary field.
 bindRequirements :: SourceProgram -> [Declaration] -> Declaration -> Declaration
-bindRequirements SourceProgram {globalNames} group = bind
+bindRequirements program@SourceProgram {globalNames} group = bind
   where
     declared = Set.fromList (map fst (concatMap declaredNames group))
     header = bindHeaderRequirements globalNames
@@ -120,9 +120,11 @@ bindRequirements SourceProgram {globalNames} group = bind
       declaration@InductiveDeclaration {inductiveName, inductiveSignature, inductiveConstructors} ->
         let signature = header declared inductiveSignature
             inputs = Set.fromList [name | Product parameters _ <- [signature], Parameter {parameterName = Just name} <- parameters]
+            -- an unusable parent is reported when the bundle is checked.
+            inherited = Set.fromList (foldMap (either (const []) (\fields -> [name | (name, Just _) <- fields]) . inheritedFields program) inductiveConstructors)
          in declaration
               { inductiveSignature = signature,
-                inductiveConstructors = [rebuiltRecord inductiveName signature constructor {constructorAnnotation = header (declared <> inputs) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
+                inductiveConstructors = [rebuiltRecord inductiveName signature constructor {constructorAnnotation = header (declared <> inputs <> inherited) constructorAnnotation} | constructor@ConstructorDeclaration {constructorAnnotation} <- inductiveConstructors]
               }
       declaration@ClassDeclaration {classDeclarationParameters} -> declaration {classDeclarationParameters = bindParameterRequirements globalNames declared classDeclarationParameters}
       declaration@InstanceDeclaration {instanceType} -> declaration {instanceType = header declared instanceType}
@@ -279,13 +281,51 @@ insertAssumption owner program@SourceProgram {programEnvironment} AssumptionDecl
   pure (introduce assumptionName identity environment references program)
 insertAssumption _ _ _ = failure "expected axiom declaration"
 
+-- what a bundle's constructor inheriteth: each field reached through a parent.
+-- the name of a parent keepeth its meaning in the bundle, its type, and hath
+-- no binding.
+inheritedFields :: SourceProgram -> ConstructorDeclaration -> Either SourceFailure [(String, Maybe NameBinding)]
+inheritedFields SourceProgram {programEnvironment, globalNames} constructor =
+  concat <$> for [(marked, name) | Just fields <- [constructorRecord constructor], Parameter {parameterName = Just marked@(mark : _), parameterType} <- fields, mark == parentMark, Just name <- [headName parameterType]] \(marked, name) -> do
+    family <- Error.fromString (resolveVisible name globalNames)
+    fields <- maybe (Error.failure ("a bundle's parent must apply a bundle, and '" ++ name ++ "' is none")) Right (bundleFields (globals programEnvironment) family)
+    pure [(fieldName, if fieldHoldsParent then Nothing else Just (InheritedName marked fieldPath (lookupName fieldName globalNames))) | BundleField {..} <- fields]
+  where
+    headName = \case
+      Application function _ -> headName function
+      Name name -> Just name
+      _ -> Nothing
+
 insertInductive :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertInductive owner program declaration = insertInductives owner program [] [(Nothing, declaration)]
 
 -- `parents` are a class's parent requirements, which its signature doth not
 -- take (see 'elaborateWithParents').
 insertInductives :: ModuleId -> SourceProgram -> [Expression] -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
-insertInductives owner program@SourceProgram {..} parents declarations = inContext context do
+insertInductives owner program parents declarations
+  | Map.null foretold = declareInductives owner program parents declarations
+  | otherwise = do
+      declared <- declareInductives owner program {programEnvironment = without foretold} parents declarations
+      let given = globals (programEnvironment declared)
+      forM_ (Map.toList foretold) \(symbol, definition) ->
+        unless (Map.lookup symbol given == Just definition) (failure ("type '" ++ intercalate "', '" names ++ "' must be declared as the compiler knoweth it, for its literals"))
+      -- the foretold definitions stay, so that modules share one copy.
+      pure declared {programEnvironment = K.Environment (Map.union foretold given)}
+  where
+    names = [inductiveName | (_, InductiveDeclaration {inductiveName}) <- declarations]
+    families = Set.fromList (map (SymbolId owner) names)
+    -- `ℕ` is defined before any module, for literals and for `ℤ`; the library
+    -- declareth it as any other type, and the two must agree.
+    foretold = Map.filterWithKey (\symbol definition -> belongeth symbol (definitionBody definition)) H.primitiveDefinitions
+    belongeth symbol = \case
+      TypeConstructor _ -> Set.member symbol families
+      DataConstructor family _ -> Set.member family families
+      Eliminator family -> Set.member family families
+      _ -> False
+    without = K.Environment . Map.difference (globals (programEnvironment program))
+
+declareInductives :: ModuleId -> SourceProgram -> [Expression] -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
+declareInductives owner program@SourceProgram {..} parents declarations = inContext context do
   group <- for declarations \(span, declaration) -> case declaration of
     InductiveDeclaration {..} -> pure (span, inductiveName, inductiveSignature, inductiveConstructors)
     _ -> failure "a mutual group requireth only type declarations"
@@ -297,6 +337,10 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
   -- recur over one that held another of its own type.
   forM_ [(name, ty) | (_, name, _, constructors) <- group, Just fields <- map constructorRecord constructors, ty <- map parameterType fields] \(name, ty) ->
     unless (Set.disjoint (freeNames (const False) Set.empty ty) (Set.fromList [other | (_, other, _, _) <- group])) (failure ("bundle '" ++ name ++ "' cannot hold a value of its own type; use a type"))
+  inherited <- fromSource (concat <$> traverse (inheritedFields program) (concat [constructors | (_, _, _, constructors) <- group]))
+  unless (null inherited) do
+    let given = concat [map unmarkedField (mapMaybe parameterName (parameters ++ fields)) | (_, _, signature, constructors) <- group, Just fields <- map constructorRecord constructors, let parameters = case signature of Product slots _ -> slots; _ -> []]
+    forM_ (take 1 (repeatedNames (given ++ map fst inherited))) \field -> failure ("the name '" ++ field ++ "' cometh twice among the parameters, parents, and fields")
   signaturesWithReferences <- for group \(span, name, annotation, constructors) -> maybe id atSpan span do
     let family = SymbolId owner name
         uniform = uniformParameters name constructors annotation
@@ -318,7 +362,7 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
       levels <- (map LParam [0 .. written - 1] ++) <$> E.freshLevels (K.inferredUniverses signature - written)
       rawSignature <- E.fromEither (instantiateLevels levels (K.inferredTerm signature))
       pure (span, name, constructors, family, uniform, levels, rawSignature)
-    let names = foldl (\names (_, name, _, family, _, levels, _) -> insertName name (FixedName family levels) names) globalNames staged
+    let names = foldl (\names (_, name, _, family, _, levels, _) -> insertName name (FixedName family levels) names) (foldr (uncurry insertName) globalNames [(name, binding) | (name, Just binding) <- inherited]) staged
     -- all headers are checked before staging. each peer reference shareth its
     -- private universe vector; final insertion jointly generaliseth the group.
     raw <- for staged \(span, _, constructors, family, uniform, levels, rawSignature) -> maybe id E.located span do
@@ -372,7 +416,7 @@ insertFields owner program InductiveDeclaration {inductiveName, inductiveConstru
       checked <- maybe (failure "missing bundle constructor") pure (Map.lookup (SymbolId owner (constructorName constructor)) (globals (programEnvironment program)))
       let plicities = map fst (fst (termTelescope definitionType))
           accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities [] family checked
-      foldM defineAccessor program [(SymbolId owner (inductiveName ++ "." ++ field), accessor) | (Parameter {parameterName = Just field}, accessor) <- zip fields accessors]
+      foldM defineAccessor program [(fieldAccessor family (unmarkedField field), accessor) | (Parameter {parameterName = Just field}, accessor) <- zip fields accessors]
 insertFields _ program _ = pure program
 
 -- generated accessors still cross the kernel boundary. their checked types

@@ -36,6 +36,7 @@ import Data.Maybe (isJust, listToMaybe, mapMaybe)
 import Data.Sequence (Seq)
 import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
+import Data.Traversable (for)
 import GHC.Float (castDoubleToWord64)
 import Tung.Concrete (NodeKind (..), Tree, concreteTree)
 import Tung.Core.Syntax (HostLiteral (..), Plicity (..))
@@ -290,7 +291,7 @@ classDeclaration tokens = localTerms memberNames tokens do
     Product parameters Universe -> pure parameters
     Universe -> pure []
     _ -> failAt (drop 2 tokens) "a class signature endeth in '*'"
-  (parents, afterParents) <- parentClasses afterSignature
+  (parents, afterParents) <- parentItems "class" afterSignature
   case afterParents of
     TLBrace : afterOpen -> first (ClassDeclaration name parameters parents . map (uncurry ClassMember)) <$> typedItems "class member" (const ("call", ["declaration", "applied"])) afterOpen
     _ -> failAt afterParents "expected ',' or '{' after a class's parent"
@@ -300,37 +301,39 @@ classDeclaration tokens = localTerms memberNames tokens do
       valueNames classDeclarationParameters ++ [name | ClassMember name ty <- classDeclarationMembers, not (sorted ty)]
     memberNames _ = []
 
--- `bundle name: [parameters; *] { field: type, … }`. each field is seen by
--- the later fields' types.
+-- `bundle name: [parameters; *] parent, parent { field: type, … }`. each
+-- parent and field is seen by the later fields' types.
 recordHeader :: Parser Declaration
 recordHeader tokens = localTerms fieldNames tokens do
   ((name, signature), afterSignature) <- familyHeader "bundle" "type" tokens
   forM_ [() | Product parameters _ <- [signature], Parameter {parameterPlicity = Explicit, parameterName} <- parameters, maybe True (== "_") parameterName] \_ ->
     failAt (drop 2 tokens) "a bundle's parameter is written name:type"
-  case afterSignature of
+  (parents, afterParents) <- parentItems "bundle" afterSignature
+  held <- for parents \parent -> maybe (failAt afterSignature "a bundle's parent must apply a bundle") (pure . (,parent)) (appliedName parent)
+  case afterParents of
     TLBrace : afterOpen -> do
       (fields, remaining) <- typedItems "field" (const ("property", ["declaration"])) afterOpen
-      forM_ (take 1 (repeatedNames (map fst fields))) \field -> failAt tokens ("bundle '" ++ name ++ "' repeateth field '" ++ field ++ "'")
-      pure (recordDeclaration name signature fields, remaining)
-    _ -> failAt afterSignature "expected '{' after a bundle's signature"
+      forM_ (take 1 (repeatedNames (map fst (held ++ fields)))) \field -> failAt tokens ("bundle '" ++ name ++ "' repeateth field '" ++ field ++ "'")
+      pure (recordDeclaration name signature held fields, remaining)
+    _ -> failAt afterParents "expected ',' or '{' after a bundle's parent"
   where
     fieldNames = \case
       InductiveDeclaration {inductiveSignature, inductiveConstructors} ->
         concat ([valueNames parameters | Product parameters _ <- [inductiveSignature]] ++ mapMaybe (fmap valueNames . constructorRecord) inductiveConstructors)
       _ -> []
 
--- `R ring, M group_+` between a class's signature and its brace nameth its
--- parents. the last endeth before the brace, as a bizen's type doth.
-parentClasses :: Parser [Expression]
-parentClasses = \case
+-- `R ring, M group_+` between a class's or a bundle's signature and its brace
+-- nameth its parents. the last endeth before the brace, as a bizen's type doth.
+parentItems :: String -> Parser [Expression]
+parentItems kind = \case
   tokens@(TLBrace : _) -> pure ([], tokens)
-  tokens -> separatedItems TComma parentClass tokens
+  tokens -> separatedItems TComma parentItem tokens
   where
-    parentClass tokens = do
-      when (maybe True (\token -> token == TLBrace || stopsExpression token) (listToMaybe tokens)) (failAt tokens "expected a class's parent, or '{' and its members")
+    parentItem tokens = do
+      when (maybe True (\token -> token == TLBrace || stopsExpression token) (listToMaybe tokens)) (failAt tokens ("expected a " ++ kind ++ "'s parent, or '{' and its " ++ (if kind == "class" then "members" else "fields")))
       (parts, rest) <- typeRoles (applicationPartsUntil (== TLBrace) tokens)
       parent <- liftAt tokens (application parts)
-      markClass parent
+      if kind == "class" then markClass parent else markFunction "type" parent
       pure (parent, rest)
 
 -- `name: signature`, which beginneth a type, a bundle, or a class. the

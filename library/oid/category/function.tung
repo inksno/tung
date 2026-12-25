@@ -25,10 +25,10 @@ bring oid/semigroupoid.tung
 ## the `R` beside it, so the transposes curry and uncurry over the pair's
 ## first part, where `closed`'s `curry` is over the second.
 show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ^ comatch {
-  unit   ^ comatch { _ component a ^ {r ^ r ⸴ a}, f natural @A @B ^ reflect },
+  unit   ^ comatch { _ main a ^ {r ^ r ⸴ a}, f natural @A @B ^ reflect },
   counit ^ comatch {
-    _ component (r ⸴ f) ^ r f,
-    f natural @A @B     ^ {p: R ∧ (R → A) ^ match p { _ ⸴ _ ^ reflect }} extend
+    _ main (r ⸴ f)  ^ r f,
+    f natural @A @B ^ {p: R ∧ (R → A) ^ match p { _ ⸴ _ ^ reflect }} extend
   },
   triangle₀ @A ^ {p: R ∧ A ^ match p { _ ⸴ _ ^ reflect }} extend,
   triangle₁ @B ^ {f: R → B ^ reflect} extend
@@ -82,7 +82,7 @@ show let ∨_coproduct: [@A, @B: *; A coproduct B]
 ## functions: its `pure` and `flat` are natural by its laws.
 show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch {
   pure ^ comatch {
-    A component     ^ {a: A ^ a applicative~pure},
+    A main          ^ {a: A ^ a applicative~pure},
     f natural @A @B ^ {
       a: A ^ >{transit,
         (a pure_bind {b ^ (b f) applicative~pure}) symmetry,
@@ -93,7 +93,7 @@ show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch
     } extend
   },
   flat ^ comatch {
-    A component     ^ {m: (A F) F ^ m monad~flat},
+    A main          ^ {m: (A F) F ^ m monad~flat},
     f natural @A @B ^ {
       m: (A F) F ^ >{transit,
         (_ monad~flat) leibnitz

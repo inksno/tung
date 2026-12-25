@@ -1,0 +1,66 @@
+bring algebra/continuum.tung
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring collection/list.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring is.tung
+bring logic/and.tung
+bring logic/or.tung
+
+## a share of `e` that is at most `one` and, `k` times over, at most `e`.
+show bundle share: [@: R continuum; k, e: R; *] {
+  main         : R,
+  main_positive: main positive,
+  main_at_one  : main at_most one,
+  law          : (k · main) at_most e
+}
+
+show let make
+  : [@: R continuum; k, e: R; k_nonnegative: k nonnegative;
+    e_positive: e positive; k share e]
+  ^ (
+    let more: (one + k) positive ^ one positive_+ k one_positive k_nonnegative
+    let i ^ (one + k) invert more
+    let d
+      ^ (e · i) lesser_make one
+        (e positive_· i e_positive ((one + k) invert_positive more))
+        one_positive
+    yield comatch {
+      main          ^ d.main,
+      main_positive ^ d.main_positive,
+      main_at_one   ^ d.latter,
+      law           ^
+        (((d.main_positive) positive_nonnegative) add
+          ((one + k) scale_at_most d.main (e · i) (more positive_nonnegative)
+            d.former)) as >{transit,
+              >{‥, d.main, k, e, i, list~empty} solve
+                (v₀ + (((one + v₁) · (v₂ · v₃)) + (((one + v₁) · v₀) -)))
+                ((v₂ · ((one + v₁) · v₃)) + ((v₁ · v₀) -)) reflect,
+              {w ^ (e · w) + ((k · d.main) -)} leibnitz
+                ((one + k) ·_invert more),
+              (_ + ((k · d.main) -)) leibnitz (e monoid_multiply~·_one)
+            }
+    }
+  )
+
+## a value within `k` shares over `s` lieth within `e` over `s`.
+show let within_share
+  : [@: R continuum; k, e, s, w: R; d: k share e; s_nonnegative: s nonnegative;
+    held: w within ((k · d.main) · s); w within (e · s)]
+  ^ held within_wide
+    ((s scale_at_most (k · d.main) e s_nonnegative d.law) as
+      (>{‥, s, e, k, d.main, list~empty} solve
+        ((v₀ · v₁) + ((v₀ · (v₂ · v₃)) -)) ((v₁ · v₀) + (((v₂ · v₃) · v₀) -))
+        reflect))

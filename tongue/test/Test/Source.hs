@@ -4,7 +4,7 @@ module Test.Source (group) where
 import Data.Either (isLeft)
 import Data.List (sortOn)
 import Data.Map.Strict qualified as Map
-import Test.Compile (compileProject, compileSource)
+import Test.Compile (bringNatural, compileProject, compileSource, naturalModule)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung (SourceSpan (..))
@@ -241,8 +241,8 @@ recoveryTests =
     expectEq
       "failed shadowing cannot expose a primitive to direct or transitive dependants"
       (replicate 3 [("ℤ", [("n", "ℤ")])])
-      [ goals (failed ++ " let blocked:[n:ℕ;ℕ] ^ sorry let alias:* ^ ℕ let transitive:[n:alias;alias] ^ sorry let independent:[n:ℤ;ℤ] ^ sorry")
-      | failed <- ["let ℕ:* ^ 'wrong'", "axiom ℕ:+1", "let ℕ:* ^ A let A:* ^ ℕ"]
+      [ goals (failed ++ " let blocked:[n:float;float] ^ sorry let alias:* ^ float let transitive:[n:alias;alias] ^ sorry let independent:[n:ℤ;ℤ] ^ sorry")
+      | failed <- ["let float:* ^ 'wrong'", "axiom float:+1", "let float:* ^ A let A:* ^ float"]
       ],
     expectEq "a failed bizen retaineth an earlier member's goal without supplying a dictionary" [("ℕ", [("x", "ℕ")]), ("string", [])] $
       goals
@@ -268,7 +268,7 @@ recoveryTests =
         """
   ]
   where
-    goals = map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sortOn (fmap spanStart . holeSpan) . (\source -> recoverSnapshotHoles Map.empty RootModule (sourceSnapshot (equalitySource ++ source)) Map.empty)
+    goals = map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sortOn (fmap spanStart . holeSpan) . (\source -> recoverSnapshotHoles Map.empty RootModule (sourceSnapshot (bringNatural (equalitySource ++ source))) (Map.map sourceSnapshot naturalModule))
     typeFailure =
       """
       let before:[@A:*;x:A;A] ^ sorry
@@ -319,7 +319,7 @@ rejectionTests =
           let assoc:[@A:*; a:A lst; b:A lst; c:A lst; (a app (b app c)) = ((a app b) app c)] ^
             match a { nil ^ sorry, first cons leftover ^ sorry }
           """,
-    expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: ℕ; (a twice) is~= (a add a)]", "[ℕ; ℕ]"]) do
+    expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: natural~ℕ; (a twice) is~= (a add a)]", "[natural~ℕ; natural~ℕ]"]) do
       program <-
         compile
           """
@@ -351,7 +351,7 @@ rejectionTests =
           let kept:[n:ℕ; ℕ] ^ n given { 0, _ ^ 0, m next, _ ^ m }
           """
       pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "recur ℕ"]),
-    expectEq "a constructor's field keepeth definitions folded" (Right "[@a: ℕ; (a twice) is~= (a twice); a kept]") $ do
+    expectEq "a constructor's field keepeth definitions folded" (Right "[@a: natural~ℕ; (a twice) is~= (a twice); a kept]") $ do
       program <-
         compile
           """

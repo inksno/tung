@@ -1,0 +1,276 @@
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/linear/basis.tung
+bring algebra/linear/module_homomorphism.tung
+bring algebra/module.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/semigroup_add.tung
+bring algebra/semigroup_multiply.tung
+bring algebra/semiring.tung
+bring finite/natural_below.tung
+bring finite/natural_below_sum.tung
+bring is.tung
+bring number/natural.tung
+
+# matrices of `m` rows and `n` columns. they multiply row by column, the square
+# ones are a ring, and over a commutative ring they are the linear maps between
+# columns. a matrix is a bundle rather than a bare function, since functions
+# into a ring already multiply place by place.
+## `A.at i j` is the value in row `i` and column `j`.
+show bundle matrix: [carrier: *; m, n: ℕ; *] {
+  at: [m natural_below; n natural_below; carrier]
+}
+
+let build
+  : [@carrier: *; @m, @n: ℕ; f: [m natural_below; n natural_below; carrier];
+    carrier matrix m n]
+  ^ comatch { at ^ f }
+
+## matrices that agree at every place are equal.
+show let agree
+  : [@carrier: *; @m, @n: ℕ; A, B: carrier matrix m n;
+    each: [i: m natural_below; j: n natural_below; (i A.at j) = (i B.at j)];
+    A = B]
+  ^ build leibnitz ({i ^ (i each) extend} extend)
+
+## row `i` of the product, by column `k`, is the sum of the products along `i`
+## and `k`.
+show let multiply
+  : [@: carrier ring; @l, @m, @n: ℕ; A: carrier matrix l m;
+    B: carrier matrix m n; carrier matrix l n]
+  ^ comatch { i at k ^ m Σ {j ^ (i A.at j) · (j B.at k)} }
+
+## rows and columns changed about.
+show let transpose
+  : [@carrier: *; @m, @n: ℕ; A: carrier matrix m n; carrier matrix n m]
+  ^ comatch { i at j ^ j A.at i }
+
+bizen: [@: carrier ring; @m, @n: ℕ; (carrier matrix m n) hath_+] {
+  + ^ {A, B ^ comatch { i at j ^ (i A.at j) + (i B.at j) }}
+}
+
+bizen: [@: carrier ring; @m, @n: ℕ; (carrier matrix m n) hath_-] {
+  - ^ {A ^ comatch { i at j ^ (i A.at j) - }}
+}
+
+bizen: [@: carrier ring; @m, @n: ℕ; (carrier matrix m n) hath_zero] {
+  zero ^ comatch { _ at _ ^ hath_zero~zero }
+}
+
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) hath_·] { · ^ multiply }
+
+## the identity matrix: `one` where the row is the column.
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) hath_one] {
+  one ^ comatch { i at j ^ i same j }
+}
+
+## multiplying three matrices, either pair may be multiplied first.
+show let multiply_multiply
+  : [@: carrier ring; @k, @l, @m, @n: ℕ; A: carrier matrix k l;
+    B: carrier matrix l m; C: carrier matrix m n;
+    ((A multiply B) multiply C) = (A multiply (B multiply C))]
+  ^ ((A multiply B) multiply C) agree (A multiply (B multiply C)) {
+    i, j ^ >{transit,
+      m Σ_agree {q ^ (l Σ {p ^ (i A.at p) · (p B.at q)}) · (q C.at j)} {
+        q ^ l Σ {p ^ ((i A.at p) · (p B.at q)) · (q C.at j)}
+      } {q ^ l Σ_· {p ^ (i A.at p) · (p B.at q)} (q C.at j)},
+      semiring~+_commute Σ_swap m l {
+        q, p ^ ((i A.at p) · (p B.at q)) · (q C.at j)
+      },
+      l Σ_agree {p ^ m Σ {q ^ ((i A.at p) · (p B.at q)) · (q C.at j)}} {
+        p ^ (i A.at p) · (m Σ {q ^ (p B.at q) · (q C.at j)})
+      } {
+        p ^
+          (m Σ_agree {q ^ ((i A.at p) · (p B.at q)) · (q C.at j)} {
+            q ^ (i A.at p) · ((p B.at q) · (q C.at j))
+          } {q ^ (i A.at p) ·_· (p B.at q) (q C.at j)}) transit
+            (((i A.at p) ·_Σ m {q ^ (p B.at q) · (q C.at j)}) symmetry)
+      }
+    }
+  }
+
+let lemma_one_·
+  : [@: carrier ring; @m, @n: ℕ; A: carrier matrix m n;
+    ((one @(carrier matrix m m)) multiply A) = A]
+  ^ (one multiply A) agree A {i, j ^ m Σ_same i {k ^ k A.at j}}
+
+let lemma_·_one
+  : [@: carrier ring; @m, @n: ℕ; A: carrier matrix m n;
+    (A multiply (one @(carrier matrix n n))) = A]
+  ^ (A multiply one) agree A {
+    i, j ^
+      (n Σ_agree {k ^ (i A.at k) · (k same j)} {k ^ (j same k) · (i A.at k)} {
+        k ^ k same_· j (i A.at k)
+      }) transit (n Σ_same j {k ^ i A.at k})
+  }
+
+show let multiply_+
+  : [@: carrier ring; @l, @m, @n: ℕ; A: carrier matrix l m;
+    B, C: carrier matrix m n;
+    (A multiply (B + C)) = ((A multiply B) + (A multiply C))]
+  ^ (A multiply (B + C)) agree ((A multiply B) + (A multiply C)) {
+    i, j ^
+      (m Σ_agree {k ^ (i A.at k) · ((k B.at j) + (k C.at j))} {
+        k ^ ((i A.at k) · (k B.at j)) + ((i A.at k) · (k C.at j))
+      } {k ^ (i A.at k) ·_+ (k B.at j) (k C.at j)}) transit
+        (semiring~+_commute Σ_+ m {k ^ (i A.at k) · (k B.at j)} {
+          k ^ (i A.at k) · (k C.at j)
+        })
+  }
+
+show let +_multiply
+  : [@: carrier ring; @l, @m, @n: ℕ; A, B: carrier matrix l m;
+    C: carrier matrix m n;
+    ((A + B) multiply C) = ((A multiply C) + (B multiply C))]
+  ^ ((A + B) multiply C) agree ((A multiply C) + (B multiply C)) {
+    i, j ^
+      (m Σ_agree {k ^ ((i A.at k) + (i B.at k)) · (k C.at j)} {
+        k ^ ((i A.at k) · (k C.at j)) + ((i B.at k) · (k C.at j))
+      } {k ^ (i A.at k) +_· (i B.at k) (k C.at j)}) transit
+        (semiring~+_commute Σ_+ m {k ^ (i A.at k) · (k C.at j)} {
+          k ^ (i B.at k) · (k C.at j)
+        })
+  }
+
+let lemma_zero_·
+  : [@: carrier ring; @l, @m, @n: ℕ; A: carrier matrix m n;
+    ((hath_zero~zero @(carrier matrix l m)) multiply A) = hath_zero~zero]
+  ^ (hath_zero~zero multiply A) agree hath_zero~zero {
+    i, j ^
+      (m Σ_agree {k ^ hath_zero~zero · (k A.at j)} {_ ^ hath_zero~zero} {
+        k ^ (k A.at j) zero_·
+      }) transit (m Σ_zero)
+  }
+
+let lemma_·_zero
+  : [@: carrier ring; @l, @m, @n: ℕ; A: carrier matrix l m;
+    (A multiply (hath_zero~zero @(carrier matrix m n))) = hath_zero~zero]
+  ^ (A multiply hath_zero~zero) agree hath_zero~zero {
+    i, j ^
+      (m Σ_agree {k ^ (i A.at k) · hath_zero~zero} {_ ^ hath_zero~zero} {
+        k ^ (i A.at k) ·_zero
+      }) transit (m Σ_zero)
+  }
+
+## square matrices are a ring, which doth not commute in general.
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) ring] {
+  A +_+ B C ^
+    ((A + B) + C) agree (A + (B + C)) {
+      i, j ^ (i A.at j) +_+ (i B.at j) (i C.at j)
+    },
+  A zero_+      ^ (hath_zero~zero + A) agree A {i, j ^ (i A.at j) zero_+},
+  A +_zero      ^ (A + hath_zero~zero) agree A {i, j ^ (i A.at j) +_zero},
+  A ·_· B C     ^ A multiply_multiply B C,
+  A one_·       ^ A lemma_one_·,
+  A ·_one       ^ A lemma_·_one,
+  A +_commute B ^
+    (A + B) agree (B + A) {i, j ^ (i A.at j) semiring~+_commute (i B.at j)},
+  A ·_+ B C ^ A multiply_+ B C,
+  A +_· B C ^ A +_multiply B C,
+  A zero_·  ^ A lemma_zero_·,
+  A ·_zero  ^ A lemma_·_zero,
+  A +_-     ^ (A + (A -)) agree hath_zero~zero {i, j ^ (i A.at j) +_-}
+}
+
+## changing a product about changeth the order of its factors.
+show let transpose_multiply
+  : [@: carrier ring_commutative; @l, @m, @n: ℕ; A: carrier matrix l m;
+    B: carrier matrix m n;
+    ((A multiply B) transpose) = ((B transpose) multiply (A transpose))]
+  ^ ((A multiply B) transpose) agree ((B transpose) multiply (A transpose)) {
+    i, j ^
+      m Σ_agree {k ^ (j A.at k) · (k B.at i)} {k ^ (k B.at i) · (j A.at k)} {
+        k ^ (j A.at k) ring_commutative~·_commute (k B.at i)
+      }
+  }
+
+## a matrix acteth on a column: each row is multiplied by it.
+show let act
+  : [@: carrier ring; @m, @n: ℕ; A: carrier matrix m n;
+    k: [n natural_below; carrier]; m natural_below; carrier]
+  ^ {i ^ n Σ {j ^ (i A.at j) · (j k)}}
+
+let lemma_past
+  : [@: carrier ring_commutative; r, a, b: carrier;
+    (a · (r · b)) = (r · (a · b))]
+  ^ >{transit,
+    (a ·_· r b) symmetry,
+    (_ · b) leibnitz (a ring_commutative~·_commute r),
+    r ·_· a b
+  }
+
+## the linear map that a matrix is, over a commutative ring.
+show let linear
+  : [@: carrier ring_commutative; @m, @n: ℕ; A: carrier matrix m n;
+    carrier homomorphism [n natural_below; carrier] [m natural_below; carrier]]
+  ^ comatch {
+    main       ^ A act,
+    k +_main l ^ {
+      i ^
+        (n Σ_agree {j ^ (i A.at j) · ((j k) + (j l))} {
+          j ^ ((i A.at j) · (j k)) + ((i A.at j) · (j l))
+        } {j ^ (i A.at j) ·_+ (j k) (j l)}) transit
+          (semiring~+_commute Σ_+ n {j ^ (i A.at j) · (j k)} {
+            j ^ (i A.at j) · (j l)
+          })
+    } extend,
+    r ∘_main k ^ {
+      i ^
+        (n Σ_agree {j ^ (i A.at j) · (r · (j k))} {
+          j ^ r · ((i A.at j) · (j k))
+        } {j ^ r lemma_past (i A.at j) (j k)}) transit
+          ((r ·_Σ n {j ^ (i A.at j) · (j k)}) symmetry)
+    } extend
+  }
+
+## the matrix of a linear map, whose columns are where the standard basis
+## goeth.
+show let from_linear
+  : [@: carrier ring_commutative; @m, @n: ℕ;
+    f: carrier homomorphism [n natural_below; carrier]
+      [m natural_below; carrier]; carrier matrix m n]
+  ^ comatch { i at j ^ i ((j (n standard)) f.main) }
+
+## the matrix of a matrix's linear map is the matrix.
+show let linear_from
+  : [@: carrier ring_commutative; @m, @n: ℕ; A: carrier matrix m n;
+    ((A linear) from_linear) = A]
+  ^ ((A linear) from_linear) agree A {
+    i, j ^
+      (n Σ_agree {k ^ (i A.at k) · (j same k)} {k ^ (j same k) · (i A.at k)} {
+        k ^ (i A.at k) ring_commutative~·_commute (j same k)
+      }) transit (n Σ_same j {k ^ i A.at k})
+  }
+
+## the linear map of a linear map's matrix is the map, on every column.
+show let from_linear_act
+  : [@: carrier ring_commutative; @m, @n: ℕ;
+    f: carrier homomorphism [n natural_below; carrier]
+      [m natural_below; carrier]; k: [n natural_below; carrier];
+    ((f from_linear) act k) = (k f.main)]
+  ^ >{transit,
+    {
+      i ^
+        (n Σ_agree {j ^ (i ((j (n standard)) f.main)) · (j k)} {
+          j ^ (j k) · (i ((j (n standard)) f.main))
+        } {j ^ (i ((j (n standard)) f.main)) ring_commutative~·_commute (j k)})
+          transit
+          ((n Σ_at m {j, l ^ (j k) · (l ((j (n standard)) f.main))} i) symmetry)
+    } extend,
+    (f combine_main (n standard) k) symmetry,
+    f.main leibnitz (n combine_standard k)
+  }
+
+## the product of matrices acteth as one after the other.
+show let multiply_act
+  : [@: carrier ring; @l, @m, @n: ℕ; A: carrier matrix l m;
+    B: carrier matrix m n; k: [n natural_below; carrier];
+    ((A multiply B) act k) = (A act (B act k))]
+  ^ {g: carrier matrix l 1, i ^ i g.at natural_below~zero} leibnitz
+  (A multiply_multiply B (comatch { i at _ ^ i k }))

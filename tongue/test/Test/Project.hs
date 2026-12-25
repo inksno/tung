@@ -7,7 +7,7 @@ import Data.Map.Strict qualified as Map
 import System.Directory (canonicalizePath, createDirectoryIfMissing, createFileLink)
 import System.FilePath (takeDirectory, (</>))
 import System.Mem.StableName (makeStableName)
-import Test.Compile (compileProject, compileProjectWith)
+import Test.Compile (bringNatural, compileProject, compileProjectWith, naturalModule)
 import Test.Harness (Test, expectEq, withDirectory)
 import Test.Support (equalitySource, rejectContaining)
 import Tung (ModuleId (..), Project (..), loadEditorProject, loadProjectFile)
@@ -173,7 +173,7 @@ universeRecord = withDirectory \root -> do
 -- identities. repeated references share one symbol after checking and loading.
 interfaceRoundTrip :: Test
 interfaceRoundTrip = withDirectory \root -> do
-  let modules = Map.map sourceSnapshot (Map.fromList sources)
+  let modules = Map.map sourceSnapshot (Map.map bringNatural (Map.fromList sources) `Map.union` naturalModule)
       keys = cacheKeys "build" modules
   case compileImports Map.empty modules ["a.tung"] of
     Left failure -> pure (Just (show failure))
@@ -235,7 +235,7 @@ interfaceRoundTrip = withDirectory \root -> do
       let answer:shared~two ^ shared~a shared~keep
       let number:ℤ ^ shared~number
       """
-    expected = [Global (SymbolId (SourceModule "b.tung") "one") [], Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 7), Global (SymbolId (SourceModule "c.tung") "one") [], Literal (SymbolId PrimitiveModule "ℕ") (NaturalValue 1)]
+    expected = [Global (SymbolId (SourceModule "b.tung") "one") [], Literal (SymbolId PrimitiveModule "ℤ") (IntegerValue 7), Global (SymbolId (SourceModule "c.tung") "one") [], Literal (SymbolId (SourceModule "number/natural.tung") "ℕ") (NaturalValue 1)]
     shared programs = case references programs of
       Nothing -> pure False
       Just symbols -> do
@@ -254,7 +254,7 @@ interfaceRoundTrip = withDirectory \root -> do
 
 interfaceProofAudit :: Test
 interfaceProofAudit = withDirectory \root -> do
-  let modules = Map.map sourceSnapshot (Map.fromList sources)
+  let modules = Map.map sourceSnapshot (Map.map bringNatural (Map.fromList sources) `Map.union` naturalModule)
       keys = cacheKeys "proof-audit" modules
   case compileImports Map.empty modules ["a.tung"] of
     Left failure -> pure (Just (show failure))

@@ -38,7 +38,7 @@ show let lift_⇛
   : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
     (a hom_⇒) ⇛ F]
   ^ comatch {
-    b component f   ^ f (v lift),
+    b main f        ^ f (v lift),
     g natural @b @c ^ {f ^ {e ^ v e} leibnitz (f F.▽_map g)} extend
   }
 
@@ -57,14 +57,14 @@ show let unlift_lift
 ## its component at `a` applied to `identity`.
 show let lift_unlift
   : [@: object category; @F: object ⇒ *; @a: object; n: (a hom_⇒) ⇛ F;
-    ((category~identity (a n.component)) lift) = @(F.object yoneda a) {
-      @b ^ b n.component
+    ((category~identity (a n.main)) lift) = @(F.object yoneda a) {
+      @b ^ b n.main
     }]
   ^ {
     @b ^ {
       f ^
         ({h ^ category~identity h} leibnitz ((f (n.natural @a @b)) symmetry))
-          transit ((b n.component) leibnitz (f identity_▽))
+          transit ((b n.main) leibnitz (f identity_▽))
     } extend
   } extend_implicit
 

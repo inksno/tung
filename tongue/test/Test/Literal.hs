@@ -2,7 +2,7 @@
 module Test.Literal (group) where
 
 import Data.Map.Strict qualified as Map
-import Test.Compile (compileProject)
+import Test.Compile (compileProject, naturalModule)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
@@ -12,7 +12,7 @@ group :: IO [Test]
 group = do
   example <- fixtureSource "host_numbers.tung"
   library <- loadLibrary ["finite/one.tung", "type/option.tung", "logic/and.tung", "finite/two.tung"]
-  pure (tests (compileWith library "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
+  pure (tests (compileWith (withModules (Map.toList naturalModule) library) "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
 
 numericIndexTests :: [Test]
 numericIndexTests =

@@ -1,0 +1,69 @@
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring is.tung
+
+# equivalence relations, and the quotients by them: values that such a
+# relation joineth in the quotient were related before.
+## a relation that every value beareth to itself, that goeth both ways, and
+## that goeth through.
+show bundle equivalence: [@carrier: *; ∼: [carrier; carrier; *]; *] {
+  reflect : [a: carrier; a ∼ a],
+  symmetry: [a, b: carrier; a ∼ b; b ∼ a],
+  transit : [a, b, c: carrier; a ∼ b; b ∼ c; a ∼ c]
+}
+
+show let =_equivalence: [@carrier: *; {a, b: carrier ^ a = b} equivalence]
+  ^ comatch {
+    _ reflect         ^ is~reflect,
+    _ symmetry _ e    ^ e is~symmetry,
+    _ transit _ _ e h ^ e is~transit h
+  }
+
+## an equivalence relation on `codomain`, read on `domain` through `f`.
+show let pull
+  : [@domain, @codomain: *; f: [domain; codomain]; @∼: [codomain; codomain; *];
+    held: ∼ equivalence; {a, b: domain ^ (a f) ∼ (b f)} equivalence]
+  ^ comatch {
+    a reflect     ^ (a f) held.reflect,
+    a symmetry b  ^ (a f) held.symmetry (b f),
+    a transit b c ^ (a f) held.transit (b f) (c f)
+  }
+
+## having one image under `f` is an equivalence relation.
+show let kernel
+  : [@domain, @codomain: *; f: [domain; codomain];
+    {a, b: domain ^ (a f) = (b f)} equivalence]
+  ^ f pull =_equivalence
+
+## whether `a` is related to `b`, up to truncation.
+let lemma_truth: [@carrier: *; ∼: [carrier; carrier; *]; a, b: carrier; truth]
+  ^ comatch { main ^ (a ∼ b) truncate, main_proposition ^ truncate~squash }
+
+let lemma_respect
+  : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ equivalence;
+    a, b, c: carrier; r: b ∼ c; (∼ lemma_truth a b) ≡ (∼ lemma_truth a c)]
+  ^ (∼ lemma_truth a b) truth~extend (∼ lemma_truth a c)
+    (truncate~squash truncate~out {
+      h ^ (a held.transit b c h r) truncate~inside
+    })
+    (truncate~squash truncate~out {
+      h ^ (a held.transit c b h (b held.symmetry c r)) truncate~inside
+    })
+
+## `lemma_truth`, left from the quotient for the set of truth values.
+let lemma_related
+  : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ equivalence; a: carrier;
+    q: carrier quotient ∼; truth]
+  ^ truth_set quotient~out (∼ lemma_truth a) (held lemma_respect a) q
+
+## values equal in the quotient by an equivalence relation are related. the
+## relation is truncated, since the quotient keepeth no word of how two values
+## are related.
+show let exact
+  : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ equivalence; a, b: carrier;
+    same: (a quotient~inside) = @(carrier quotient ∼) (b quotient~inside);
+    (a ∼ b) truncate]
+  ^ same rewrite @(carrier quotient ∼) @(a quotient~inside) @(b quotient~inside)
+    @{q ^ (held lemma_related a q).main} ((a held.reflect) truncate~inside)

@@ -289,20 +289,22 @@ class WorkspaceIndex {
       target.definitions.find(
         (definition) => !definition.local && definition.bareName === written,
       );
-    // a field `bundle.field` is a member of its bundle.
+    // a field `bundle.field` is a member of its bundle; one that holdeth a
+    // parent hath no declaration of its own, and resolveth to its bundle.
     const dot = bare.lastIndexOf(".");
     if (dot > 0) {
       const family = global(bare.slice(0, dot));
       const region =
         family && smallestRegion(target.regions, family.token.offset, "bundle");
       return (
-        region &&
-        target.definitions.find(
-          (definition) =>
-            definition.bareName === bare.slice(dot + 1) &&
-            region.startOffset <= definition.token.offset &&
-            definition.token.offset <= region.endOffset,
-        )
+        (region &&
+          target.definitions.find(
+            (definition) =>
+              definition.bareName === bare.slice(dot + 1) &&
+              region.startOffset <= definition.token.offset &&
+              definition.token.offset <= region.endOffset,
+          )) ??
+        family
       );
     }
     return global(bare);

@@ -1,0 +1,340 @@
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring class/equal_to_is.tung
+bring class/functor.tung
+bring class/functor/bifunctor.tung
+bring class/hath_equal.tung
+bring class/hath_to.tung
+bring combinator.tung
+bring finite/natural_below.tung
+bring finite/one.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring is.tung
+bring logic/and.tung
+bring logic/or.tung
+bring number/natural.tung
+bring number/natural_binomial.tung
+bring order/hath_at_most.tung
+bring order/order_partial.tung
+bring relation/function.tung
+bring type/option.tung
+
+# finite types, counted by a bijection with the numbers below a bound. sums,
+# products, and functions are counted one step of the bound at a time, since
+# the numbers below `n next` are those below `n` and one more.
+## `A` hath `n` values.
+show let finite: [A: *; n: ℕ; *] ^ A ⤖ (n natural_below)
+
+show let natural_below_finite: [n: ℕ; (n natural_below) finite n] ^ ⤖_reflect
+
+show let 𝟘_finite: 𝟘 finite 0 ^ comatch {
+  forth      ^ {},
+  back       ^ {},
+  forth_back ^ {},
+  back_forth ^ {}
+}
+
+show let 𝟙_finite: 𝟙 finite 1 ^ comatch {
+  forth      ^ {_ ^ natural_below~zero},
+  back       ^ {_ ^ only},
+  forth_back ^ {only ^ reflect},
+  back_forth ^ {
+    natural_below~zero   ^ reflect,
+    i natural_below~next ^ match i {}
+  }
+}
+
+## the numbers below `n next` are none, for the least, and those below `n`.
+let lemma_next
+  : [n: ℕ; ((n natural~next) natural_below) ⤖ ((n natural_below) option)]
+  ^ comatch { forth ^ {
+    natural_below~zero   ^ none,
+    i natural_below~next ^ i some
+  }, back ^ {
+    none   ^ natural_below~zero,
+    i some ^ i natural_below~next
+  }, forth_back ^ {
+    natural_below~zero   ^ reflect,
+    _ natural_below~next ^ reflect
+  }, back_forth ^ {
+    none   ^ reflect,
+    _ some ^ reflect
+  } }
+
+let lemma_option: [@A, @B: *; e: A ⤖ B; (A option) ⤖ (B option)] ^ comatch {
+  a forth    ^ a map e.forth,
+  b back     ^ b map e.back,
+  forth_back ^ {
+    none   ^ reflect,
+    a some ^ some leibnitz (a e.forth_back)
+  },
+  back_forth ^ {
+    none   ^ reflect,
+    b some ^ some leibnitz (b e.back_forth)
+  }
+}
+
+let lemma_∨: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; (A ∨ B) ⤖ (C ∨ D)]
+  ^ comatch {
+    a forth    ^ a bimap e.forth h.forth,
+    c back     ^ c bimap e.back h.back,
+    forth_back ^ {
+      a inject₀ ^ inject₀ leibnitz (a e.forth_back),
+      b inject₁ ^ inject₁ leibnitz (b h.forth_back)
+    },
+    back_forth ^ {
+      c inject₀ ^ inject₀ leibnitz (c e.back_forth),
+      d inject₁ ^ inject₁ leibnitz (d h.back_forth)
+    }
+  }
+
+let lemma_∧: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; (A ∧ B) ⤖ (C ∧ D)]
+  ^ comatch {
+    a forth    ^ a bimap e.forth h.forth,
+    c back     ^ c bimap e.back h.back,
+    forth_back ^ {a ⸴ b ^ ⸴ leibnitz_both (a e.forth_back) (b h.forth_back)},
+    back_forth ^ {c ⸴ d ^ ⸴ leibnitz_both (c e.back_forth) (d h.back_forth)}
+  }
+
+let lemma_function: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; [A; B] ⤖ [C; D]]
+  ^ comatch {
+    f forth      ^ {c ^ ((c e.back) f) h.forth},
+    g back       ^ {a ^ ((a e.forth) g) h.back},
+    f forth_back ^ {
+      a ^
+        ((((a e.forth) e.back) f) h.forth_back) transit
+          (f leibnitz (a e.forth_back))
+    } extend,
+    g back_forth ^ {
+      c ^
+        ((((c e.back) e.forth) g) h.back_forth) transit
+          (g leibnitz (c e.back_forth))
+    } extend
+  }
+
+## a type with one value more hath one value more.
+show let option_finite
+  : [@A: *; @n: ℕ; A_finite: A finite n; (A option) finite (n natural~next)]
+  ^ (A_finite lemma_option) ⤖_transit ((n lemma_next) ⤖_symmetry)
+
+let lemma_𝟚: 𝟚 ⤖ (𝟙 option) ^ comatch { forth ^ {
+  yea ^ none,
+  nay ^ only some
+}, back ^ {
+  none   ^ yea,
+  _ some ^ nay
+}, forth_back ^ {
+  yea ^ reflect,
+  nay ^ reflect
+}, back_forth ^ {
+  none      ^ reflect,
+  only some ^ reflect
+} }
+
+show let 𝟚_finite: 𝟚 finite 2 ^ lemma_𝟚 ⤖_transit (𝟙_finite option_finite)
+
+let lemma_∨_zero: [@A: *; (A ∨ (0 natural_below)) ⤖ A] ^ comatch { forth ^ {
+  a inject₀ ^ a,
+  i inject₁ ^ match i {}
+}, back ^ inject₀, forth_back ^ {
+  _ inject₀ ^ reflect,
+  i inject₁ ^ match i {}
+}, back_forth ^ {_ ^ reflect} }
+
+let lemma_∨_option: [@A, @B: *; (A ∨ (B option)) ⤖ ((A ∨ B) option)] ^ comatch {
+  forth ^ {
+    a inject₀        ^ a inject₀ $ some,
+    none inject₁     ^ none,
+    (b some) inject₁ ^ b inject₁ $ some
+  },
+  back ^ {
+    none             ^ none inject₁,
+    (a inject₀) some ^ a inject₀,
+    (b inject₁) some ^ (b some) inject₁
+  },
+  forth_back ^ {
+    _ inject₀        ^ reflect,
+    none inject₁     ^ reflect,
+    (_ some) inject₁ ^ reflect
+  },
+  back_forth ^ {
+    none             ^ reflect,
+    (_ inject₀) some ^ reflect,
+    (_ inject₁) some ^ reflect
+  }
+}
+
+let lemma_∨_finite
+  : [m, n: ℕ; ((m natural_below) ∨ (n natural_below)) finite (m + n)]
+  ^ match n {
+    0              ^ lemma_∨_zero,
+    k natural~next ^
+      ((⤖_reflect lemma_∨ (k lemma_next)) ⤖_transit lemma_∨_option) ⤖_transit
+        ((m lemma_∨_finite k) option_finite)
+  }
+
+## a sum hath the values of both sides.
+show let ∨_finite
+  : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
+    (A ∨ B) finite (m + n)]
+  ^ (A_finite lemma_∨ B_finite) ⤖_transit (m lemma_∨_finite n)
+
+let lemma_∧_zero: [@A: *; (A ∧ (0 natural_below)) ⤖ (0 natural_below)]
+  ^ comatch {
+    forth      ^ project₁,
+    back       ^ {i ^ match i {}},
+    forth_back ^ {_ ⸴ i ^ match i {}},
+    back_forth ^ {i ^ match i {}}
+  }
+
+let lemma_∧_option: [@A, @B: *; (A ∧ (B option)) ⤖ ((A ∧ B) ∨ A)] ^ comatch {
+  forth ^ {
+    a ⸴ none     ^ a inject₁,
+    a ⸴ (b some) ^ (a ⸴ b) inject₀
+  },
+  back ^ {
+    (a ⸴ b) inject₀ ^ a ⸴ (b some),
+    a inject₁       ^ a ⸴ none
+  },
+  forth_back ^ {
+    _ ⸴ none     ^ reflect,
+    _ ⸴ (_ some) ^ reflect
+  },
+  back_forth ^ {
+    (_ ⸴ _) inject₀ ^ reflect,
+    _ inject₁       ^ reflect
+  }
+}
+
+let lemma_∧_finite
+  : [m, n: ℕ; ((m natural_below) ∧ (n natural_below)) finite (m · n)]
+  ^ match n {
+    0              ^ lemma_∧_zero,
+    k natural~next ^
+      ((⤖_reflect lemma_∧ (k lemma_next)) ⤖_transit lemma_∧_option) ⤖_transit
+        ((m lemma_∧_finite k) ∨_finite (m natural_below_finite))
+  }
+
+## a product hath a value for each pair.
+show let ∧_finite
+  : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
+    (A ∧ B) finite (m · n)]
+  ^ (A_finite lemma_∧ B_finite) ⤖_transit (m lemma_∧_finite n)
+
+let lemma_function_zero: [@A: *; [0 natural_below; A] ⤖ (1 natural_below)]
+  ^ comatch {
+    forth        ^ {_ ^ natural_below~zero},
+    back         ^ {_, i ^ match i {}},
+    _ forth_back ^ {i ^ match i {}} extend,
+    back_forth   ^ {
+      natural_below~zero   ^ reflect,
+      i natural_below~next ^ match i {}
+    }
+  }
+
+let lemma_function_option: [@A, @B: *; [A option; B] ⤖ ([A; B] ∧ B)] ^ comatch {
+  f forth ^ {a ^ (a some) f} ⸴ (none f),
+  back    ^ {
+    _ ⸴ b, none   ^ b,
+    g ⸴ _, a some ^ a g
+  },
+  _ forth_back ^ {
+    none   ^ reflect,
+    _ some ^ reflect
+  } extend,
+  back_forth ^ {_ ⸴ _ ^ reflect}
+}
+
+let lemma_function_finite
+  : [m, n: ℕ; [m natural_below; n natural_below] finite (n power m)]
+  ^ match m {
+    0              ^ lemma_function_zero,
+    k natural~next ^
+      (((k lemma_next) lemma_function ⤖_reflect) ⤖_transit
+        lemma_function_option) ⤖_transit
+        ((k lemma_function_finite n) ∧_finite (n natural_below_finite))
+  }
+
+## functions choose one of `n` values at each of `m` places.
+show let function_finite
+  : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
+    [A; B] finite (n power m)]
+  ^ (A_finite lemma_function B_finite) ⤖_transit (m lemma_function_finite n)
+
+## the numbers below `m` lie below any `n` that is at least `m`.
+let raise: [m, n: ℕ; held: (m ≤ n) = yea; m natural_below; n natural_below] ^ {
+  i ^ n bound (i to) (((i to) natural~next) ≤_yea_transit m n (i to_below) held)
+}
+
+let lemma_raise: [m, n: ℕ; held: (m ≤ n) = yea; (m raise n held) injective] ^ {
+  i, j, same ^
+    i to_inject j >{transit,
+      (n bound_to (i to)
+        (((i to) natural~next) ≤_yea_transit m n (i to_below) held)) symmetry,
+      (to @ℕ) leibnitz same,
+      n bound_to (j to)
+        (((j to) natural~next) ≤_yea_transit m n (j to_below) held)
+    }
+}
+
+## the pigeonhole principle: a type with more values than another hath no
+## injective function into it.
+show let pigeonhole
+  : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
+    more: n below m; f: [A; B]; held: f injective; 𝟘]
+  ^ (
+    let first: [(n natural~next) natural_below; A]
+      ^ ((n natural~next) raise m more) ▷ (A_finite.back)
+    let other: [B; n natural_below] ^ B_finite.forth
+    yield n natural_below~pigeonhole (first ▷ (f ▷ other))
+      (first ▷_injective (f ▷ other)
+        (((n natural~next) raise m more) ▷_injective (A_finite.back)
+          ((n natural~next) lemma_raise m more)
+          (A_finite.back undone_injective A_finite.forth A_finite.back_forth))
+        (f ▷_injective other held
+          (other undone_injective B_finite.back B_finite.forth_back)))
+  )
+
+## a number that is not at most `n` is above it.
+let lemma_above: [m, n: ℕ; less: (m ≤ n) = nay; n below m] ^ match m, n {
+  0,              _              ^ match less {},
+  _ natural~next, 0              ^ reflect,
+  j natural~next, k natural~next ^ j lemma_above k less
+}
+
+## an injective function goeth into a type with as many values at least.
+show let injective_≤
+  : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
+    f: [A; B]; held: f injective; (m ≤ n) = yea]
+  ^ (m ≤ n) inspect @𝟚 @{c ^ c = yea} {
+    yea, _    ^ reflect,
+    nay, less ^
+      (A_finite pigeonhole B_finite (m lemma_above n less) f held) initial
+  }
+
+## a type hath one count.
+show let finite_unique
+  : [@A: *; @m, @n: ℕ; first: A finite m; other: A finite n; m = n]
+  ^ m ≤_= n (first injective_≤ other {a ^ a} identity_injective)
+    (other injective_≤ first {a ^ a} identity_injective)
+
+## equality in a finite type is decided by the numbers of its values.
+show let finite_decide
+  : [@A: *; @n: ℕ; A_finite: A finite n; a, b: A; (a = b) ∨ ((a = b) ¬)]
+  ^ (
+    let place: [A; ℕ] ^ {c ^ (c A_finite.forth) to}
+    yield ((a place) ≍ (b place)) inspect @𝟚 @{_ ^ (a = b) ∨ ((a = b) ¬)} {
+      yea, same ^
+        (a (A_finite.forth undone_injective A_finite.back A_finite.forth_back) b
+          ((a A_finite.forth) to_inject (b A_finite.forth)
+            ((a place) ≍_= (b place) same))) inject₀,
+      nay, apart ^ {
+        same ^ match >{transit,
+          ((a place) ≍_reflect) symmetry,
+          ((a place) ≍ _) leibnitz (place leibnitz same),
+          apart
+        } {}
+      } inject₁
+    }
+  )

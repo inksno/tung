@@ -1,0 +1,199 @@
+bring combinator.tung
+bring finite/two.tung
+bring homotopy/equivalent.tung
+bring homotopy/fibre.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring is.tung
+bring logic/and.tung
+bring oid/category.tung
+bring oid/category/monic.tung
+bring oid/semigroupoid.tung
+
+# injective, surjective, and bijective functions, and bijections, which carry
+# the function back. a bijective function into a set hath a function back,
+# since a value reached by an injective one is reached from one place only.
+## `f` sendeth different values to different values.
+show let injective: [@domain, @codomain: *; f: [domain; codomain]; *]
+  ^ [a₀, a₁: domain; unique: (a₀ f) = (a₁ f); a₀ = a₁]
+
+## `f` reacheth every value.
+show let surjective: [@domain, @codomain: *; f: [domain; codomain]; *]
+  ^ [b: codomain; f image b]
+
+## `f` reacheth every value, each from one place.
+show let bijective: [@domain, @codomain: *; f: [domain; codomain]; *]
+  ^ (f injective) ∧ (f surjective)
+
+show let identity_injective: [@domain: *; {a: domain ^ a} injective] ^ {
+  _, _, unique ^ unique
+}
+
+show let ▷_injective
+  : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
+    first: f injective; other: g injective; (f ▷ g) injective]
+  ^ {a₀, a₁, unique ^ a₀ first a₁ ((a₀ f) other (a₁ f) unique)}
+
+## a function that another undoeth is injective.
+show let undone_injective
+  : [@domain, @codomain: *; f: [domain; codomain]; g: [codomain; domain];
+    undo: [a: domain; ((a f) g) = a]; f injective]
+  ^ {
+    a₀, a₁, unique ^ >{is~transit,
+      (a₀ undo) is~symmetry,
+      g is~leibnitz unique,
+      a₁ undo
+    }
+  }
+
+show let identity_surjective: [@domain: *; {a: domain ^ a} surjective] ^ {
+  b ^ (comatch { preimage ^ b, reach ^ reflect }) truncate~inside
+}
+
+show let ▷_surjective
+  : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
+    first: f surjective; other: g surjective; (f ▷ g) surjective]
+  ^ {
+    c ^
+      truncate~squash truncate~out {
+        q: g fibre c ^
+          truncate~squash truncate~out {
+            p: f fibre (q.preimage) ^
+              (comatch {
+                preimage ^ p.preimage,
+                reach    ^ (g is~leibnitz p.reach) is~transit q.reach
+              }) truncate~inside
+          } (q.preimage first)
+      } (c other)
+  }
+
+## a function that undoeth another is surjective.
+show let undone_surjective
+  : [@domain, @codomain: *; f: [domain; codomain]; g: [codomain; domain];
+    undo: [b: codomain; ((b g) f) = b]; f surjective]
+  ^ {b ^ (comatch { preimage ^ b g, reach ^ b undo }) truncate~inside}
+
+## the injective functions are the monic morphisms of the category of functions.
+show let injective_monic
+  : [@domain, @codomain: *; f: [domain; codomain]; held: f injective;
+    f monic @*]
+  ^ {
+    @_, h₀, h₁, agree ^ {c ^ (c h₀) held (c h₁) ({h ^ c h} is~leibnitz agree)}
+      is~extend
+  } monic_make
+
+show let monic_injective
+  : [@domain, @codomain: *; f: [domain; codomain]; held: f monic @*;
+    f injective]
+  ^ {
+    a₀, a₁, unique ^ (
+      let former: [𝟚; domain] ^ {_ ^ a₀}
+      let latter: [𝟚; domain] ^ {_ ^ a₁}
+      let agree: (former ▽ f) = (latter ▽ f) ^ {_ ^ unique} is~extend
+      yield {h: [𝟚; domain] ^ yea h} is~leibnitz (former cancel latter agree)
+    )
+  }
+
+## the places that an injective function into a set reacheth `b` from are
+## joined, so there is one at most.
+let lemma_fibre
+  : [@domain, @codomain: *; codomain_set: codomain set; f: [domain; codomain];
+    held: f injective; b: codomain; (f fibre b) proposition]
+  ^ {
+    p, q ^ (
+      let u: p.preimage ≡ q.preimage
+        ^ (p.preimage held q.preimage
+          (p.reach is~transit (q.reach is~symmetry))) =_to_≡
+      yield {
+        i ^ comatch {
+          preimage ^ i u,
+          reach    ^
+            i
+              ({j ^ ((j u) f) = b} proposition_path_over {
+                _ ^ codomain_set =_proposition
+              } p.reach q.reach)
+        }
+      }
+    )
+  }
+
+## a function each way between two types, each undoing the other.
+show bundle ⤖: [domain, codomain: *; *] {
+  forth     : [domain; codomain],
+  back      : [codomain; domain],
+  forth_back: [a: domain; ((a forth) back) = a],
+  back_forth: [b: codomain; ((b back) forth) = b]
+}
+
+show let ⤖_reflect: [@domain: *; domain ⤖ domain] ^ comatch {
+  a forth      ^ a,
+  a back       ^ a,
+  _ forth_back ^ reflect,
+  _ back_forth ^ reflect
+}
+
+show let ⤖_symmetry
+  : [@domain, @codomain: *; e: domain ⤖ codomain; codomain ⤖ domain]
+  ^ comatch {
+    forth      ^ e.back,
+    back       ^ e.forth,
+    forth_back ^ e.back_forth,
+    back_forth ^ e.forth_back
+  }
+
+show let ⤖_transit
+  : [@domain, @middle, @codomain: *; e: domain ⤖ middle; h: middle ⤖ codomain;
+    domain ⤖ codomain]
+  ^ comatch {
+    a forth      ^ (a e.forth) h.forth,
+    c back       ^ (c h.back) e.back,
+    a forth_back ^
+      (e.back is~leibnitz ((a e.forth) h.forth_back)) is~transit
+        (a e.forth_back),
+    c back_forth ^
+      (h.forth is~leibnitz ((c h.back) e.back_forth)) is~transit
+        (c h.back_forth)
+  }
+
+## either side of a bijection is bijective.
+show let forth_bijective
+  : [@domain, @codomain: *; e: domain ⤖ codomain; (e.forth) bijective]
+  ^ (e.forth undone_injective e.back e.forth_back) ⸴
+    (e.forth undone_surjective e.back e.back_forth)
+
+## a bijective function into a set hath a function back.
+show let bijective_to_⤖
+  : [@domain, @codomain: *; codomain_set: codomain set; f: [domain; codomain];
+    held: f bijective; domain ⤖ codomain]
+  ^ match held {
+    first ⸴ other ^ (
+      let reached: [b: codomain; f fibre b]
+        ^ (codomain_set lemma_fibre f first b) truncate~out {p ^ p} (b other)
+      yield comatch {
+        forth        ^ f,
+        b back       ^ (b reached).preimage,
+        a forth_back ^ ((a f) reached).preimage first a ((a f) reached).reach,
+        b back_forth ^ (b reached).reach
+      }
+    )
+  }
+
+## a bijection is an equivalence, so it is a path between its types.
+show let ⤖_to_≃
+  : [@domain, @codomain: *; e: domain ⤖ codomain; domain ≃ codomain]
+  ^ e.forth invert_to_≃ e.back {b ^ (b e.back_forth) =_to_≡} {
+    a ^ (a e.forth_back) =_to_≡
+  }
+
+show let ≃_to_⤖
+  : [@domain, @codomain: *; e: domain ≃ codomain; domain ⤖ codomain]
+  ^ match e {
+    f equivalent g f_g g_f _ ^ comatch {
+      forth        ^ f,
+      back         ^ g,
+      a forth_back ^ ((a f) g_f a ((a f) path~constant)) ≡_to_=,
+      b back_forth ^ ((b f_g) ≡_to_=) is~symmetry
+    }
+  }

@@ -550,14 +550,14 @@ let order_apart
 
 ## what `s` multiplieth to `one`.
 bundle inverse: [s: ℝ quotient ≈; *] {
-  value: ℝ quotient ≈,
-  law  : (s · value) = one
+  main: ℝ quotient ≈,
+  law : (s · main) = one
 }
 
 let make_inverse: [s: ℝ quotient ≈; held: s real_quotient~apart zero; s inverse]
   ^ comatch {
-    value ^ s real_quotient~reciprocate held,
-    law   ^ s real_quotient~·_reciprocate held
+    main ^ s real_quotient~reciprocate held,
+    law  ^ s real_quotient~·_reciprocate held
   }
 
 let order_not
@@ -672,8 +672,8 @@ let order_archimedean
   ^ (s -) order_not {
     no ^ (
       let i ^ s make_inverse (s order_apart no)
-      yield (t · i.value) order_bound
-        (s lemma_archimedean t i.value i.law
+      yield (t · i.main) order_bound
+        (s lemma_archimedean t i.main i.law
           (zero along ((s -) -) s ((s -) order_turn no) (s twofold)) each)
     )
   }
@@ -916,7 +916,7 @@ bizen: (ℝ quotient ≈) continuum {
   turn                ^ order_turn,
   both                ^ order_both,
   one_positive        ^ order_one,
-  s invert positive   ^ (s make_inverse (s order_apart positive)).value,
+  s invert positive   ^ (s make_inverse (s order_apart positive)).main,
   s ·_invert positive ^ (s make_inverse (s order_apart positive)).law,
   archimedean         ^ order_archimedean,
   place               ^ order_place,

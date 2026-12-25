@@ -11,6 +11,6 @@ show let cokan
     @ex: b ⇒ c; unit: h ⇛ (f functor~▷ ex); *]
   ^ (f dual_⇒) kan (h dual_⇒)
     (comatch (((f dual_⇒) functor~▷ (ex dual_⇒)) ⇛ (h dual_⇒)) {
-      o component       ^ (o unmake) unit.component,
+      o main            ^ (o unmake) unit.main,
       m natural @o₀ @o₁ ^ (m unit.natural) symmetry
     })

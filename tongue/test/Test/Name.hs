@@ -2,8 +2,9 @@
 module Test.Name (group) where
 
 import Data.Map.Strict qualified as Map
-import Test.Compile (compileProject)
+import Test.Compile (compileProject, compileSource)
 import Test.Harness (Test, expectEq, integerSource, typeErrWith, typeOkWith)
+import Test.Support (rejectContaining)
 import Tung (ModuleId (..))
 import Tung.Source (typeOfName)
 
@@ -32,7 +33,24 @@ resolutionCases =
     typeOkWith "dotted filename preserveth its short default alias" "bring a.extra.tung let ok:ℤ ^ a~foo" dottedFileImport,
     typeOkWith "a dotted directory doth not alter the default basename alias" "bring pkg.one/query.tung let ok:ℤ ^ query~foo" dottedDirectoryImport
   ]
+    -- `ℕ` is a library type: its names are brought, qualified, and shadowed
+    -- as any other's, though the compiler keepeth its literals.
+    ++ [ typeOkWith "a natural's constructor and another type's are told apart by qualification" (chains ++ "let up:[ℕ; ℕ] ^ natural~next let on:[chain; chain] ^ chain~next let count:[chain; ℕ] ^ {end ^ 0, c chain~next ^ (c count) natural~next} let below:[ℕ; ℕ] ^ {0 ^ 0, n natural~next ^ n}") withChain,
+         typeErrWith "a natural's constructor hath no precedence over another's" "ambiguous name 'next' is shown by" (chains ++ "let up:[ℕ; ℕ] ^ next") withChain,
+         typeErrWith "another type's constructor doth not match a natural" "the match is not exhaustive: missing natural~next" (chains ++ "let below:[ℕ; ℕ] ^ {0 ^ 0, n chain~next ^ n}") withChain,
+         typeErrWith "the natural type must be brought" "unknown name 'ℕ'" "# number/natural.tung is not brought\nlet bad:ℕ ^ 0" Map.empty,
+         typeErrWith "a natural's constructor must be brought" "unknown name 'next'" "let bad ^ 0 next" Map.empty,
+         typeOkWith "a literal needeth no bring" "let three ^ 3" Map.empty
+       ]
+    ++ [ rejectContaining label "must be declared as the compiler knoweth it" (compileSource (SourceModule "number/natural.tung") source)
+       | (label, source) <-
+           [ ("the natural type cannot be declared with another constructor", "type ℕ: * { zero: ℕ, next: [ℕ; ℕ], other: ℕ }"),
+             ("the natural type cannot be declared with its constructors changed about", "type ℕ: * { next: [ℕ; ℕ], zero: ℕ }")
+           ]
+       ]
   where
+    chains = "bring chain.tung bring number/natural.tung "
+    withChain = Map.fromList [("chain.tung", "show type chain: * { end: chain, next: [chain; chain] }")]
     leftOnly = Map.fromList [("left.tung", moduleSource 1)]
     both = Map.fromList [("left.tung", moduleSource 1), ("right.tung", moduleSource 2)]
     publicOnly = Map.fromList [("public.tung", "let hidden ^ +0 show let visible ^ +1")]

@@ -57,27 +57,30 @@ let lemma_collapse_holdeth: [@: A ≍_to_=; a, b: A; a ≡ b; (a ≍ b) holdeth]
   p ^ {i ^ (a ≍ (i p)) holdeth} transport ((a ≍ a) holdeth_from (a ≍_reflect))
 }
 
-## a path made again from `≍` alone, so that it is the same for every path
-## between the two values, as `lemma_collapse_constant` showeth.
-let lemma_collapse: [@: A ≍_to_=; a, b: A; a ≡ b; a ≡ b] ^ {
-  p ^ a lemma_collapse_held b (a lemma_collapse_holdeth b p)
-}
+## a type is a set when some relation of propositions holdeth of just the
+## values that a path joineth. every path is moved to the path made again
+## from the relation, which forgetteth it, as hedberg's theorem doth for `≍`.
+show let relation_set
+  : [@A: *; R: [A; A; *]; R_proposition: [a, b: A; (a R b) proposition];
+    into: [a, b: A; a R b; a ≡ b]; from: [a, b: A; a ≡ b; a R b]; A set]
+  ^ {
+    a, b, p, q ^ (
+      let again: [b: A; p: a ≡ b; a ≡ b] ^ a into b (a from b p)
+      let constantly: (b again p) ≡ (b again q)
+        ^ (a into b) path~leibnitz (a R_proposition b (a from b p) (a from b q))
+      yield {j ^ {i ^ {k ^ {
+        i = 0 ^ k (a again (a constant)),
+        i = 1 ^ k (j constantly),
+        j = 0 ^ k ((i p) again (i (p meet))),
+        j = 1 ^ k ((i q) again (i (q meet)))
+      }} compose 0 1 a}}
+    )
+  }
 
-let lemma_collapse_constant
-  : [@: A ≍_to_=; a, b: A; p, q: a ≡ b;
-    (a lemma_collapse b p) ≡ (a lemma_collapse b q)]
-  ^ (a lemma_collapse_held b) path~leibnitz
-    (((a ≍ b) holdeth_unique (a lemma_collapse_holdeth b p)
-      (a lemma_collapse_holdeth b q)) =_to_≡)
-
-## a type whose `≍` agreeth with `=` is a set, as hedberg's theorem saith:
-## every path is moved to the path made again from `≍`, which forgetteth it.
-show let ≍_to_=_set: [@: A ≍_to_=; A set] ^ {a, b, p, q ^ {j ^ {i ^ {k ^ {
-  i = 0 ^ k (a lemma_collapse a (a constant)),
-  i = 1 ^ k (j (a lemma_collapse_constant b p q)),
-  j = 0 ^ k (a lemma_collapse (i p) (i (p meet))),
-  j = 1 ^ k (a lemma_collapse (i q) (i (q meet)))
-}} compose 0 1 a}}}
+## a type whose `≍` agreeth with `=` is a set, as hedberg's theorem saith.
+show let ≍_to_=_set: [@: A ≍_to_=; A set] ^ {a, b ^ (a ≍ b) holdeth}
+  relation_set {a, b, p, q ^ ((a ≍ b) holdeth_unique p q) =_to_≡}
+  lemma_collapse_held lemma_collapse_holdeth
 
 ## paths of types into a proposition form a proposition: by univalence each
 ## path is the path of its equivalence, and equivalences into a proposition
@@ -106,35 +109,34 @@ show let proposition_path_over
 
 ## a truth value: a type that is a proposition.
 show bundle truth: * {
-  proof            : *,
-  proof_proposition: proof proposition
+  main            : *,
+  main_proposition: main proposition
 }
 
 ## truth values that imply each other are joined, along the path of types
 ## that their implications make an equivalence of.
-show let extend
-  : [a, b: truth; f: [a.proof; b.proof]; g: [b.proof; a.proof]; a ≡ b]
+show let extend: [a, b: truth; f: [a.main; b.main]; g: [b.main; a.main]; a ≡ b]
   ^ (
     let u
-      ^ (f invert_to_≃ g {c ^ ((c g) f) b.proof_proposition c} {
-        c ^ ((c f) g) a.proof_proposition c
+      ^ (f invert_to_≃ g {c ^ ((c g) f) b.main_proposition c} {
+        c ^ ((c f) g) a.main_proposition c
       }) ≃_to_path
     yield {
       i ^ comatch {
-        proof             ^ i u,
-        proof_proposition ^
+        main             ^ i u,
+        main_proposition ^
           i
             ({j ^ (j u) proposition} proposition_path_over {
               _ ^ proposition_proposition
-            } a.proof_proposition b.proof_proposition)
+            } a.main_proposition b.main_proposition)
       }
     }
   )
 
-## the proof that `a.proof` is a proposition, carried along `u` to `i`.
-let lemma_carry: [a: truth; @B: *; u: a.proof ≡ B; i: 𝕀; (i u) proposition] ^ {
+## the proof that `a.main` is a proposition, carried along `u` to `i`.
+let lemma_carry: [a: truth; @B: *; u: a.main ≡ B; i: 𝕀; (i u) proposition] ^ {
   l ^ (l u) proposition
-} coerce 0 i a.proof_proposition
+} coerce 0 i a.main_proposition
 
 ## the square between two paths of truth values over a square `S` between
 ## their types: the proofs that the types are propositions fill it, since
@@ -142,20 +144,18 @@ let lemma_carry: [a: truth; @B: *; u: a.proof ≡ B; i: 𝕀; (i u) proposition]
 ## the sides never unfoldeth how it was made.
 let lemma_square
   : [a, b: truth; p, q: a ≡ b;
-    S: {i ^ (i p).proof} ≡ @(a.proof ≡ b.proof) {i ^ (i q).proof}; p ≡ q]
-  ^ {j ^ {i ^ comatch { proof ^ i (j S), proof_proposition ^ {k ^ {
+    S: {i ^ (i p).main} ≡ @(a.main ≡ b.main) {i ^ (i q).main}; p ≡ q]
+  ^ {j ^ {i ^ comatch { main ^ i (j S), main_proposition ^ {k ^ {
     i = 0 ^
-      k ((a lemma_carry (j S) 0) proposition_proposition a.proof_proposition),
+      k ((a lemma_carry (j S) 0) proposition_proposition a.main_proposition),
     i = 1 ^
-      k ((a lemma_carry (j S) 1) proposition_proposition b.proof_proposition),
+      k ((a lemma_carry (j S) 1) proposition_proposition b.main_proposition),
     j = 0 ^
       k
         ((a lemma_carry (0 S) i) proposition_proposition
-          (i p).proof_proposition),
+          (i p).main_proposition),
     j = 1 ^
-      k
-        ((a lemma_carry (1 S) i) proposition_proposition
-          (i q).proof_proposition)
+      k ((a lemma_carry (1 S) i) proposition_proposition (i q).main_proposition)
   }} compose 0 1 (a lemma_carry (j S) i) }}}
 
 ## truth values form a set: the types along two paths between truth values
@@ -163,7 +163,5 @@ let lemma_square
 show let truth_set: truth set ^ {
   a, b, p, q ^
     a lemma_square b p q
-      ({i ^ (i p).proof} (b.proof_proposition path_proposition) {
-        i ^ (i q).proof
-      })
+      ({i ^ (i p).main} (b.main_proposition path_proposition) {i ^ (i q).main})
 }

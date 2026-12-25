@@ -22,9 +22,9 @@ show let between: [@: R continuum; c, a, b: R; *]
 
 ## a positive value of which `P` holdeth.
 show bundle radius: [@: R continuum; P: [R; *]; *] {
-  value         : R,
-  value_positive: value positive,
-  law           : value P
+  main         : R,
+  main_positive: main positive,
+  law          : main P
 }
 
 ## `f` is continuous at each point `c` of the interval `[a, b]`: near `c` its
@@ -37,14 +37,16 @@ show let continuous: [@: R continuum; f: [R; R]; a, b: R; *]
           ((x f) + ((c f) -)) within e]
     } radius) truncate]
 
+## what the derivative asketh of a radius `d` at the point `c`: near `c`, `f`
+## differeth from the line through its value there whose slope is `c g` by at
+## most `e` for each step of the distance. `s` is any bound on that distance.
+show let local: [@: R continuum; g, f: [R; R]; a, b, c, e, d: R; *]
+  ^ [x: R; x between a b; s: R; s at_most d; (x + (c -)) within s;
+    (((x f) + ((c f) -)) + (((c g) · (x + (c -))) -)) within (e · s)]
+
 ## `g` is the derivative of `f` at each point `c` of the interval `[a, b]`: near
 ## `c`, `f` differeth from the line through its value there whose slope is `c g`
-## by as small a share of the distance as is asked. `s` is any bound on that
-## distance.
+## by as small a share of the distance as is asked.
 show let ∂: [@: R continuum; g, f: [R; R]; a, b: R; *]
   ^ [c: R; c between a b; e: R; e positive;
-    ({
-      d ^
-        [x: R; x between a b; s: R; s at_most d; (x + (c -)) within s;
-          (((x f) + ((c f) -)) + (((c g) · (x + (c -))) -)) within (e · s)]
-    } radius) truncate]
+    ((g local f a b c e) radius) truncate]

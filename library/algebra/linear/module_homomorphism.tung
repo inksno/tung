@@ -1,0 +1,85 @@
+bring algebra/group_add.tung
+bring algebra/group_homomorphism.tung
+bring algebra/hath_add.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_zero.tung
+bring algebra/module.tung
+bring algebra/monoid_add.tung
+bring algebra/semigroup_add.tung
+bring is.tung
+bring relation/function.tung
+
+# linear maps between modules over one ring.
+## a function that keepeth sums and scaling.
+show bundle homomorphism: [R, domain, codomain: *; @: R module domain;
+  @: R module codomain; *] domain group_homomorphism~homomorphism codomain {
+    ∘_main: [r: R; a: domain; ((r ∘ a) main) = (r ∘ (a main))]
+  }
+
+show let identity: [@: R module domain; R homomorphism domain domain]
+  ^ comatch { a main ^ a, _ +_main _ ^ reflect, _ ∘_main _ ^ reflect }
+
+## a linear map after another is linear.
+show let compose
+  : [@: R module domain; @: R module middle; @: R module codomain;
+    f: R homomorphism domain middle; g: R homomorphism middle codomain;
+    R homomorphism domain codomain]
+  ^ comatch {
+    homomorphism ^ f.homomorphism group_homomorphism~compose g.homomorphism,
+    r ∘_main a   ^
+      (g.main leibnitz (r f.∘_main a)) transit (r g.∘_main (a f.main))
+  }
+
+## the values that `f` sendeth to `zero`.
+show let kernel
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; a: domain; *]
+  ^ (a f.main) = zero
+
+show let zero_main
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; ((zero @domain) f.main) = zero]
+  ^ f.homomorphism group_homomorphism~zero_main
+
+show let -_main
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; a: domain;
+    ((a -) f.main) = ((a f.main) -)]
+  ^ f.homomorphism group_homomorphism~-_main a
+
+## the kernel is a submodule: it holdeth `zero` and is closed under sums and
+## scaling.
+show let kernel_zero
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; f kernel (zero @domain)]
+  ^ f zero_main
+
+show let kernel_+
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; a, b: domain; in_a: f kernel a;
+    in_b: f kernel b; f kernel (a + b)]
+  ^ f.homomorphism group_homomorphism~kernel_+ a b in_a in_b
+
+show let kernel_∘
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; r: R; a: domain; in_a: f kernel a;
+    f kernel (r ∘ a)]
+  ^ >{transit, r f.∘_main a, (r ∘) leibnitz in_a, r ∘_zero}
+
+## a linear map that sendeth only `zero` to `zero` is injective.
+show let kernel_injective
+  : [@: R module domain; @: R module codomain;
+    f: R homomorphism domain codomain; only: [a: domain; f kernel a; a = zero];
+    (f.main) injective]
+  ^ {
+    a, b, same ^ (
+      let apart: (a + (b -)) = zero
+        ^ (a + (b -)) only >{transit,
+          a f.+_main (b -),
+          ((a f.main) +) leibnitz (f -_main b),
+          (_ + ((b f.main) -)) leibnitz same,
+          (b f.main) +_-
+        }
+      yield (b -) +_cancel a b (apart transit ((b +_-) symmetry))
+    )
+  }

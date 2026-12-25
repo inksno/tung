@@ -10,6 +10,7 @@ bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
+bring algebra/ring_commutative.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
@@ -723,6 +724,16 @@ bizen: ℤ semiring {
 bizen: ℤ hath_- { - ^ negate }
 
 bizen: ℤ ring { +_- ^ lemma_+_negate }
+
+bizen: ℤ ring_commutative { ·_commute ^ {
+  m nonnegative, n nonnegative   ^ nonnegative leibnitz (m natural~·_commute n),
+  m nonnegative, n next_negative ^
+    negate_ℕ leibnitz (m natural~·_commute (n next)),
+  m next_negative, n nonnegative ^
+    negate_ℕ leibnitz ((m next) natural~·_commute n),
+  m next_negative, n next_negative ^
+    nonnegative leibnitz ((m next) natural~·_commute (n next))
+} }
 
 ## boolean equality of integers agreeth with `=`, by sign cases.
 let lemma_≍_=: [a, b: ℤ; equal: (a ≍ b) = yea; a = b] ^ match a, b {

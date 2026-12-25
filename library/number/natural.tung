@@ -20,8 +20,19 @@ bring order/order_total.tung
 bring order/semilattice_upper_bounded.tung
 bring type/accessible.tung
 
-## ℕ is a primitive type with arbitrary precision. its operations are host
-## bindings; these bizens give it equality, order, and semiring building.
+## a natural number: `zero`, or one after another. `3` is short for
+## `((zero next) next) next`, and is kept as a number of any size.
+type ℕ: * {
+  zero: ℕ,
+  next: [ℕ; ℕ]
+}
+
+## `zero` is not shown, since it would clash with `zero` of `hath_zero`; it is
+## written `0`.
+show ℕ, next
+
+## the operations are host bindings, and the bizens give ℕ equality, order, and
+## semiring building.
 ## a binding with a body after `foreign` computeth natively on literals and,
 ## on other inputs, unfoldeth that structural model, so proofs can reason
 ## about it.

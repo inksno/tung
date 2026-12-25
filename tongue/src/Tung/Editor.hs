@@ -188,7 +188,7 @@ editorResponse cache request@EditorRequest {requestCommand, requestSource = sour
     _ ->
       editorProject cache request >>= \case
         Left message -> pure (editorError ("project error: " ++ message))
-        Right Project {projectImports, projectImportPaths} -> projectResponse cache request projectImports projectImportPaths
+        Right Project {projectModule, projectImports, projectImportPaths} -> projectResponse cache request (maybe RootModule SourceModule projectModule) projectImports projectImportPaths
 
 -- a document's project: its brings, read through the unsaved texts. an
 -- unresolved bring is left for checking to report at its span.
@@ -210,35 +210,35 @@ sessionRoots SessionCache {cacheRoots} owner =
         Just roots -> pure (known, Right roots)
         Nothing -> resolveLibraryRoots owner <&> \resolved -> (either (const known) (\roots -> Map.insert (manifest, text) roots known) resolved, resolved)
 
-projectResponse :: SessionCache -> EditorRequest -> Map.Map String String -> Map.Map String FilePath -> IO Value
-projectResponse cache EditorRequest {requestCommand, requestName, requestSource = source, requestPath, requestAllowedAxioms} imports files =
+projectResponse :: SessionCache -> EditorRequest -> ModuleId -> Map.Map String String -> Map.Map String FilePath -> IO Value
+projectResponse cache EditorRequest {requestCommand, requestName, requestSource = source, requestPath, requestAllowedAxioms} root imports files =
   case requestCommand of
     "check" ->
-      compilationReport cache requestPath source imports <&> \(result, report, _) ->
+      compilationReport cache requestPath root source imports <&> \(result, report, _) ->
         object ["kind" .= ("check" :: String), "diagnostics" .= (either (pure . failureDiagnostic source imports) (const []) result ++ goalDiagnostics (Source.reportHoles report))]
     -- each written name checking resolved to a global, by its span: the
     -- names of every declaration that checketh, even beside an error, and
     -- the file of each bring path.
     "names" ->
-      compilationReport cache requestPath source imports <&> \(_, report, visible) ->
+      compilationReport cache requestPath root source imports <&> \(_, report, visible) ->
         object
           [ "kind" .= ("names" :: String),
             "files" .= files,
-            "resolved" .= [(spanStart span, spanEnd span, moduleLabel owner, name, namesType) | (span, SymbolId owner name, namesType) <- Source.reportNames report],
-            "visible" .= [(written, moduleLabel owner, name, constructor) | (written, SymbolId owner name, constructor) <- visible]
+            "resolved" .= [(spanStart span, spanEnd span, moduleLabel root owner, name, namesType) | (span, SymbolId owner name, namesType) <- Source.reportNames report],
+            "visible" .= [(written, moduleLabel root owner, name, constructor) | (written, SymbolId owner name, constructor) <- visible]
           ]
     "type" ->
-      compiled cache requestPath source imports <&> \case
+      compiled cache requestPath root source imports <&> \case
         Left failure -> editorError (diagnosticMessage (failureDiagnostic source imports failure))
         Right program -> either (editorError . ("type error: " ++)) (\ty -> object ["kind" .= ("type" :: String), "type" .= ty]) (Source.typeOfName program requestName)
     -- the editor's audit is always strict.
     "proof" ->
-      compiled cache requestPath source imports >>= \case
+      compiled cache requestPath root source imports >>= \case
         Left failure -> pure (editorError (diagnosticMessage (failureDiagnostic source imports failure)))
         Right program -> do
           path <- maybe getCurrentDirectory pure requestPath
           policy <- axiomPolicy requestAllowedAxioms path
-          pure $ either (editorError . ("name error: " ++)) (uncurry proofResponse) (Source.auditVerified program True policy requestName)
+          pure $ either (editorError . ("name error: " ++)) (uncurry (proofResponse root)) (Source.auditVerified program True policy requestName)
     _ -> pure (editorError ("checker session failed: unknown command '" ++ requestCommand ++ "'"))
 
 -- the parser's roles and the concrete tree's structure, from one parse.
@@ -256,8 +256,8 @@ syntaxResponse SourceSyntax {..} =
 editorError :: String -> Value
 editorError message = object ["kind" .= ("error" :: String), "message" .= message]
 
-proofResponse :: Source.ProofAudit -> Either String () -> Value
-proofResponse audit verified =
+proofResponse :: ModuleId -> Source.ProofAudit -> Either String () -> Value
+proofResponse root audit verified =
   object
     [ "kind" .= ("proof" :: String),
       "audit" .= object ["name" .= Source.auditName audit, "type" .= Source.auditType audit, "dependencies" .= map dependencyJSON (Source.auditDependencies audit)],
@@ -268,7 +268,7 @@ proofResponse audit verified =
   where
     dependencyJSON Source.ProofDependency {dependencySymbol = SymbolId owner name, dependencyName, dependencyType, dependencyKind} =
       object $
-        [ "symbol" .= object ["module" .= moduleLabel owner, "name" .= name],
+        [ "symbol" .= object ["module" .= moduleLabel root owner, "name" .= name],
           "name" .= dependencyName,
           "type" .= dependencyType
         ]
@@ -277,18 +277,20 @@ proofResponse audit verified =
             Source.AxiomDependency -> ["kind" .= ("axiom" :: String)]
             Source.HostDependency key -> ["kind" .= ("host" :: String), "host" .= key]
 
-moduleLabel :: ModuleId -> String
-moduleLabel = \case
+-- a module's name for the editor, which nameth the open file's module `<root>`.
+moduleLabel :: ModuleId -> ModuleId -> String
+moduleLabel root = \case
+  owner | owner == root -> "<root>"
   RootModule -> "<root>"
   SourceModule path -> path
   PrimitiveModule -> "<primitive>"
 
-compiled :: SessionCache -> Maybe FilePath -> String -> Map.Map String String -> IO (Either Source.CompileFailure Source.SourceProgram)
-compiled cache path source = fmap (\(result, _, _) -> result) . compilationReport cache path source
+compiled :: SessionCache -> Maybe FilePath -> ModuleId -> String -> Map.Map String String -> IO (Either Source.CompileFailure Source.SourceProgram)
+compiled cache path root source = fmap (\(result, _, _) -> result) . compilationReport cache path root source
 
-compilationReport :: SessionCache -> Maybe FilePath -> String -> Map.Map String String -> IO CompilationReport
-compilationReport SessionCache {cacheBuild, cacheState} path source imports = modifyMVar cacheState \previous@(memory, root) ->
-  case root of
+compilationReport :: SessionCache -> Maybe FilePath -> ModuleId -> String -> Map.Map String String -> IO CompilationReport
+compilationReport SessionCache {cacheBuild, cacheState} path owner source imports = modifyMVar cacheState \previous@(memory, latest) ->
+  case latest of
     Just (request, result) | request == (source, imports) -> pure (previous, result)
     _ -> do
       let snapshot = Source.sourceSnapshot source
@@ -300,11 +302,11 @@ compilationReport SessionCache {cacheBuild, cacheState} path source imports = mo
       (available, imported) <- Source.compileImportsCached directory keys remembered modules (Source.snapshotImportPaths snapshot)
       case imported of
         Left failure ->
-          let result = (Left failure, Source.recoverSnapshotReport available RootModule snapshot modules, Source.snapshotVisible available snapshot modules)
+          let result = (Left failure, Source.recoverSnapshotReport available owner snapshot modules, Source.snapshotVisible available snapshot modules)
            in pure ((kept available, Just ((source, imports), result)), result)
         Right reached -> do
-          let result = fst <$> Source.compileSnapshot reached RootModule snapshot modules
-              report = (result, either (const (Source.recoverSnapshotReport reached RootModule snapshot modules)) (\program -> Source.Report (reverse (Source.sourceHoles program)) (Source.sourceNames program)) result, Source.snapshotVisible reached snapshot modules)
+          let result = fst <$> Source.compileSnapshot reached owner snapshot modules
+              report = (result, either (const (Source.recoverSnapshotReport reached owner snapshot modules)) (\program -> Source.Report (reverse (Source.sourceHoles program)) (Source.sourceNames program)) result, Source.snapshotVisible reached snapshot modules)
           _ <- Exception.evaluate result
           pure ((kept reached, Just ((source, imports), report)), report)
 

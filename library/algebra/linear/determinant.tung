@@ -1,0 +1,778 @@
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/linear/matrix.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semigroup_add.tung
+bring algebra/semiring.tung
+bring collection/list.tung
+bring finite/natural_below.tung
+bring finite/natural_below_sum.tung
+bring finite/one.tung
+bring finite/zero.tung
+bring is.tung
+bring logic/and.tung
+bring number/natural.tung
+
+# determinants over a commutative ring, by expansion along the first row, and
+# the three laws that mark them out: the identity hath the determinant `one`,
+# the determinant is linear in each row, and it is `zero` where two rows are the
+# same. rows are taken as bare functions, so that removing one and putting one
+# in its place compute.
+let skip_from
+  : [n: ℕ; j: (n natural~next) natural_below; k: n natural_below;
+    (n natural~next) natural_below]
+  ^ match n {
+    0              ^ match k {},
+    m natural~next ^ match j {
+      natural_below~zero    ^ k natural_below~next,
+      j′ natural_below~next ^ match k {
+        natural_below~zero    ^ natural_below~zero,
+        k′ natural_below~next ^ (m skip_from j′ k′) natural_below~next
+      }
+    }
+  }
+
+## the number `k` among those that are not `j`, counted anew.
+let skip
+  : [@n: ℕ; j: (n natural~next) natural_below; k: n natural_below;
+    (n natural~next) natural_below]
+  ^ n skip_from j k
+
+let lemma_skip
+  : [n: ℕ; k: n natural_below;
+    ((natural_below~zero @n) skip k) = (k natural_below~next)]
+  ^ match n {
+    0              ^ match k {},
+    _ natural~next ^ reflect
+  }
+
+## `one` at even places and its negation at odd ones.
+let sign: [@: carrier ring_commutative; @n: ℕ; j: n natural_below; carrier]
+  ^ match j {
+    natural_below~zero    ^ one,
+    j′ natural_below~next ^ (j′ sign) -
+  }
+
+let expand
+  : [@: carrier ring_commutative; n: ℕ;
+    A: [n natural_below; n natural_below; carrier]; carrier]
+  ^ match n {
+    0              ^ one,
+    m natural~next ^
+      (m natural~next) Σ {
+        j ^
+          ((j sign) · (natural_below~zero A j)) ·
+            (m expand {i, k ^ (i natural_below~next) A (j skip k)})
+      }
+  }
+
+## the determinant of a square matrix.
+show let determinant
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n; carrier]
+  ^ n expand A.at
+
+## `A` with the row `v` put in place of its row `r`.
+let put
+  : [@carrier: *; @m, @n: ℕ; A: [m natural_below; n natural_below; carrier];
+    r: m natural_below; v: [n natural_below; carrier]; i: m natural_below;
+    n natural_below; carrier]
+  ^ match r, i {
+    natural_below~zero,    natural_below~zero    ^ v,
+    natural_below~zero,    i′ natural_below~next ^ (i′ natural_below~next) A,
+    _ natural_below~next,  natural_below~zero    ^ natural_below~zero A,
+    r′ natural_below~next, i′ natural_below~next ^ {
+      q ^ (q natural_below~next) A
+    } put r′ v i′
+  }
+
+## expanding along the first row of the identity leaveth one smaller
+## determinant. those are an input, `D`, so that none is unfolded.
+let lemma_first
+  : [@: carrier ring_commutative; m: ℕ;
+    D: [(m natural~next) natural_below; carrier];
+    ((m natural~next) Σ {j ^ ((j sign) · (natural_below~zero same j)) · (j D)})
+      = (natural_below~zero D)]
+  ^ >{transit,
+    (m natural~next) Σ_agree {
+      j ^ ((j sign) · (natural_below~zero same j)) · (j D)
+    } {j ^ (natural_below~zero same j) · ((j sign) · (j D))} {
+      j ^ >{‥, j sign, natural_below~zero same j, j D, list~empty} solve
+        ((v₀ · v₁) · v₂) (v₁ · (v₀ · v₂)) reflect
+    },
+    (m natural~next) Σ_same natural_below~zero {j ^ (j sign) · (j D)},
+    (natural_below~zero D) one_·
+  }
+
+let lemma_one
+  : [@: carrier ring_commutative; n: ℕ; (n expand (same @carrier)) = one]
+  ^ match n {
+    0              ^ reflect,
+    m natural~next ^ >{transit,
+      m lemma_first {
+        j ^ m expand {i, k ^ (i natural_below~next) same (j skip k)}
+      },
+      (m expand) leibnitz
+        ({
+          i ^ {k ^ ((i natural_below~next) same) leibnitz (m lemma_skip k)}
+            extend
+        } extend),
+      m lemma_one
+    }
+  }
+
+## the identity matrix hath the determinant `one`.
+show let determinant_one
+  : [@: carrier ring_commutative; @n: ℕ;
+    ((one @(carrier matrix n n)) determinant) = one]
+  ^ n lemma_one
+
+## putting a row and choosing columns may be done in either order.
+let lemma_put_column
+  : [@carrier: *; @m, @n, @p: ℕ; A: [m natural_below; n natural_below; carrier];
+    r: m natural_below; v: [n natural_below; carrier];
+    h: [p natural_below; n natural_below]; i: m natural_below;
+    {k: p natural_below ^ (k h) (A put r v i)} =
+      ({q, k ^ q A (k h)} put r {k ^ (k h) v} i)]
+  ^ match r, i {
+    natural_below~zero,    natural_below~zero    ^ reflect,
+    natural_below~zero,    _ natural_below~next  ^ reflect,
+    _ natural_below~next,  natural_below~zero    ^ reflect,
+    r′ natural_below~next, i′ natural_below~next ^ {
+      q ^ (q natural_below~next) A
+    } lemma_put_column r′ v h i′
+  }
+
+## a sum whose every term is `a` times one term and another more.
+let lemma_sum
+  : [@: carrier ring_commutative; n: ℕ; a: carrier;
+    f, g, h: [n natural_below; carrier];
+    each: [j: n natural_below; (j h) = ((a · (j f)) + (j g))];
+    (n Σ h) = ((a · (n Σ f)) + (n Σ g))]
+  ^ >{transit,
+    n Σ_agree h {j ^ (a · (j f)) + (j g)} each,
+    semiring~+_commute Σ_+ n {j ^ a · (j f)} g,
+    (_ + (n Σ g)) leibnitz ((a ·_Σ n f) symmetry)
+  }
+
+let lemma_linear_step
+  : [@: carrier ring_commutative; m: ℕ;
+    A: [(m natural~next) natural_below; (m natural~next) natural_below;
+      carrier]; r: (m natural~next) natural_below; a: carrier;
+    u, v: [(m natural~next) natural_below; carrier];
+    rest: [B: [m natural_below; m natural_below; carrier]; q: m natural_below;
+      x, y: [m natural_below; carrier];
+      (m expand (B put q {k ^ (a · (k x)) + (k y)})) =
+        ((a · (m expand (B put q x))) + (m expand (B put q y)))];
+    ((m natural~next) expand (A put r {k ^ (a · (k u)) + (k v)})) =
+      ((a · ((m natural~next) expand (A put r u))) +
+        ((m natural~next) expand (A put r v)))]
+  ^ match r {
+    natural_below~zero ^ (
+      let minor: [(m natural~next) natural_below; carrier] ^ {
+        j ^ m expand {i, k ^ (i natural_below~next) A (j skip k)}
+      }
+      yield (m natural~next) lemma_sum a {j ^ ((j sign) · (j u)) · (j minor)} {
+        j ^ ((j sign) · (j v)) · (j minor)
+      } {j ^ ((j sign) · ((a · (j u)) + (j v))) · (j minor)} {
+        j ^ >{‥, j sign, a, j u, j v, j minor, list~empty} solve
+          ((v₀ · ((v₁ · v₂) + v₃)) · v₄)
+          ((v₁ · ((v₀ · v₂) · v₄)) + ((v₀ · v₃) · v₄)) reflect
+      }
+    ),
+    q natural_below~next ^ (
+      let lower: [m natural_below; (m natural~next) natural_below; carrier] ^ {
+        i ^ (i natural_below~next) A
+      }
+      let minor
+        : [w: [(m natural~next) natural_below; carrier];
+          j: (m natural~next) natural_below; carrier]
+        ^ m expand {i, k ^ (j skip k) (lower put q w i)}
+      let column
+        : [w: [(m natural~next) natural_below; carrier];
+          j: (m natural~next) natural_below;
+          (w minor j) =
+            (m expand ({i, k ^ i lower (j skip k)} put q {k ^ (j skip k) w}))]
+        ^ (m expand) leibnitz
+          ({i ^ lower lemma_put_column q w (j skip) i} extend)
+      yield (m natural~next) lemma_sum a {
+        j ^ ((j sign) · (natural_below~zero A j)) · (u minor j)
+      } {j ^ ((j sign) · (natural_below~zero A j)) · (v minor j)} {
+        j ^
+          ((j sign) · (natural_below~zero A j)) ·
+            ({k ^ (a · (k u)) + (k v)} minor j)
+      } {
+        j ^ >{transit,
+          (((j sign) · (natural_below~zero A j)) ·) leibnitz >{transit,
+            {k ^ (a · (k u)) + (k v)} column j,
+            {i, k ^ i lower (j skip k)} rest q {k ^ (j skip k) u} {
+              k ^ (j skip k) v
+            },
+            ({x, y ^ (a · x) + y} leibnitz_both (u column j) (v column j))
+              symmetry
+          },
+          >{‥,
+            (j sign) · (natural_below~zero A j),
+            a,
+            u minor j,
+            v minor j,
+            list~empty
+          } solve (v₀ · ((v₁ · v₂) + v₃)) ((v₁ · (v₀ · v₂)) + (v₀ · v₃)) reflect
+        }
+      }
+    )
+  }
+
+## a row that is `a` times one row and another more giveth `a` times the one
+## determinant and the other more.
+let lemma_linear
+  : [@: carrier ring_commutative; n: ℕ;
+    A: [n natural_below; n natural_below; carrier]; r: n natural_below;
+    a: carrier; u, v: [n natural_below; carrier];
+    (n expand (A put r {k ^ (a · (k u)) + (k v)})) =
+      ((a · (n expand (A put r u))) + (n expand (A put r v)))]
+  ^ match n {
+    0              ^ match r {},
+    m natural~next ^
+      m lemma_linear_step A r a u v {B, q, x, y ^ m lemma_linear B q a x y}
+  }
+
+## `A` with the row `v` in place of its row `r`.
+show let replace
+  : [@carrier: *; @m, @n: ℕ; A: carrier matrix m n; r: m natural_below;
+    v: [n natural_below; carrier]; carrier matrix m n]
+  ^ comatch { at ^ A.at put r v }
+
+## the determinant is linear in each row.
+show let determinant_linear
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n;
+    r: n natural_below; a: carrier; u, v: [n natural_below; carrier];
+    ((A replace r {k ^ (a · (k u)) + (k v)}) determinant) =
+      ((a · ((A replace r u) determinant)) + ((A replace r v) determinant))]
+  ^ n lemma_linear A.at r a u v
+
+# equal rows. expanding along two equal first rows, the term that taketh the
+# columns `j` then `k` and the term that taketh them the other way about are
+# negations of each other. any other row is brought next to the first by
+# swapping rows below it, which negateth each smaller determinant.
+## each value of `G` at a pair of columns is the negation of its value at the
+## pair the other way about: with the least column taken first or second, and so
+## on among the columns after it.
+let opposite
+  : [@: carrier ring_commutative; m: ℕ;
+    G: [(m natural~next) natural_below; m natural_below; carrier]; *]
+  ^ match m {
+    0              ^ 𝟙,
+    p natural~next ^
+      [k: (p natural~next) natural_below;
+        ((natural_below~zero G k) +
+          ((k natural_below~next) G natural_below~zero)) = hath_zero~zero] ∧
+        (p opposite {j, k ^ (j natural_below~next) G (k natural_below~next)})
+  }
+
+let lemma_opposite
+  : [@: carrier ring_commutative; m: ℕ;
+    G: [(m natural~next) natural_below; m natural_below; carrier];
+    held: m opposite G; ((m natural~next) Σ {j ^ m Σ (j G)}) = hath_zero~zero]
+  ^ match m {
+    0              ^ hath_zero~zero zero_+,
+    p natural~next ^ match held {
+      pairs ⸴ rest ^ >{transit,
+        (((p natural~next) Σ (natural_below~zero G)) +) leibnitz
+          (semiring~+_commute Σ_+ (p natural~next) {
+            j ^ (j natural_below~next) G natural_below~zero
+          } {j ^ p Σ {k ^ (j natural_below~next) G (k natural_below~next)}}),
+        (((p natural~next) Σ (natural_below~zero G)) +_+
+          ((p natural~next) Σ {j ^ (j natural_below~next) G natural_below~zero})
+          ((p natural~next) Σ {
+            j ^ p Σ {k ^ (j natural_below~next) G (k natural_below~next)}
+          })) symmetry,
+        + leibnitz_both >{transit,
+          (semiring~+_commute Σ_+ (p natural~next) (natural_below~zero G) {
+            j ^ (j natural_below~next) G natural_below~zero
+          }) symmetry,
+          (p natural~next) Σ_agree {
+            k ^
+              (natural_below~zero G k) +
+                ((k natural_below~next) G natural_below~zero)
+          } {_ ^ hath_zero~zero} pairs,
+          (p natural~next) Σ_zero
+        }
+          (p lemma_opposite {
+            j, k ^ (j natural_below~next) G (k natural_below~next)
+          } rest),
+        hath_zero~zero zero_+
+      }
+    }
+  }
+
+let lemma_pair
+  : [@: carrier ring_commutative; s, a, b, d: carrier;
+    ((((one · a) · (s · b)) · d) + ((((s -) · b) · (one · a)) · d)) =
+      hath_zero~zero]
+  ^ >{‥, s, a, b, d, list~empty} solve
+  ((((one · v₁) · (v₀ · v₂)) · v₃) + ((((v₀ -) · v₂) · (one · v₁)) · v₃))
+  nothing reflect
+
+## `E` is what is left once both columns are gone, told by the columns kept.
+let lemma_meet
+  : [@: carrier ring_commutative; p: ℕ;
+    a: [((p natural~next) natural~next) natural_below; carrier];
+    E: [[p natural_below; ((p natural~next) natural~next) natural_below];
+      carrier];
+    G: [((p natural~next) natural~next) natural_below;
+      (p natural~next) natural_below; carrier];
+    law: [j: ((p natural~next) natural~next) natural_below;
+      k: (p natural~next) natural_below;
+      (j G k) =
+        ((((j sign) · (j a)) · ((k sign) · ((j skip k) a))) ·
+          ({c ^ j skip (k skip c)} E))]; k: (p natural~next) natural_below;
+    ((natural_below~zero G k) + ((k natural_below~next) G natural_below~zero)) =
+      hath_zero~zero]
+  ^ (
+    let left: carrier ^ {c ^ (k skip c) natural_below~next} E
+    let kept
+      : ({c ^ (k natural_below~next) skip (natural_below~zero skip c)} E) = left
+      ^ E leibnitz
+        ({c ^ ((k natural_below~next) skip) leibnitz (p lemma_skip c)} extend)
+    let latter
+      : ((k natural_below~next) G natural_below~zero) =
+        (((((k sign) -) · ((k natural_below~next) a)) ·
+          (one · (natural_below~zero a))) · left)
+      ^ ((k natural_below~next) law natural_below~zero) transit
+        ((((((k sign) -) · ((k natural_below~next) a)) ·
+          (one · (natural_below~zero a))) ·) leibnitz kept)
+    yield (+ leibnitz_both (natural_below~zero law k) latter) transit
+      ((k sign) lemma_pair (natural_below~zero a) ((k natural_below~next) a)
+        left)
+  )
+
+let lemma_signs
+  : [@: carrier ring_commutative; s, a, t, b, d: carrier;
+    ((((s -) · a) · ((t -) · b)) · d) = (((s · a) · (t · b)) · d)]
+  ^ >{‥, s, a, t, b, d, list~empty} solve ((((v₀ -) · v₁) · ((v₂ -) · v₃)) · v₄)
+  (((v₀ · v₁) · (v₂ · v₃)) · v₄) reflect
+
+## columns kept after the least one, with the least put before them.
+let before
+  : [@m, @n: ℕ; g: [m natural_below; n natural_below];
+    (m natural~next) natural_below; (n natural~next) natural_below]
+  ^ {
+    natural_below~zero   ^ natural_below~zero,
+    c natural_below~next ^ (c g) natural_below~next
+  }
+
+let lemma_next
+  : [@: carrier ring_commutative; q: ℕ;
+    a: [(((q natural~next) natural~next) natural~next) natural_below; carrier];
+    E: [[(q natural~next) natural_below;
+        (((q natural~next) natural~next) natural~next) natural_below]; carrier];
+    G: [(((q natural~next) natural~next) natural~next) natural_below;
+      ((q natural~next) natural~next) natural_below; carrier];
+    law: [j: (((q natural~next) natural~next) natural~next) natural_below;
+      k: ((q natural~next) natural~next) natural_below;
+      (j G k) =
+        ((((j sign) · (j a)) · ((k sign) · ((j skip k) a))) ·
+          ({c ^ j skip (k skip c)} E))];
+    j: ((q natural~next) natural~next) natural_below;
+    k: (q natural~next) natural_below;
+    ((j natural_below~next) G (k natural_below~next)) =
+      ((((j sign) · ((j natural_below~next) a)) ·
+        ((k sign) · (((j skip k) natural_below~next) a))) ·
+        (({c ^ j skip (k skip c)} before) E))]
+  ^ (
+    let kept
+      : ({c ^ (j natural_below~next) skip ((k natural_below~next) skip c)} E) =
+        (({c ^ j skip (k skip c)} before) E)
+      ^ E leibnitz ({
+        natural_below~zero   ^ reflect,
+        _ natural_below~next ^ reflect
+      } extend)
+    yield >{transit,
+      (j natural_below~next) law (k natural_below~next),
+      (((((j sign) -) · ((j natural_below~next) a)) ·
+        (((k sign) -) · (((j skip k) natural_below~next) a))) ·) leibnitz kept,
+      (j sign) lemma_signs ((j natural_below~next) a) (k sign)
+        (((j skip k) natural_below~next) a) (({c ^ j skip (k skip c)} before) E)
+    }
+  )
+
+let lemma_pairs
+  : [@: carrier ring_commutative; p: ℕ;
+    a: [((p natural~next) natural~next) natural_below; carrier];
+    E: [[p natural_below; ((p natural~next) natural~next) natural_below];
+      carrier];
+    G: [((p natural~next) natural~next) natural_below;
+      (p natural~next) natural_below; carrier];
+    law: [j: ((p natural~next) natural~next) natural_below;
+      k: (p natural~next) natural_below;
+      (j G k) =
+        ((((j sign) · (j a)) · ((k sign) · ((j skip k) a))) ·
+          ({c ^ j skip (k skip c)} E))]; (p natural~next) opposite G]
+  ^ match p {
+    0              ^ (0 lemma_meet a E G law) ⸴ only,
+    q natural~next ^ {k ^ (q natural~next) lemma_meet a E G law k} ⸴
+      (q lemma_pairs {j ^ (j natural_below~next) a} {g ^ (g before) E} {
+        j, k ^ (j natural_below~next) G (k natural_below~next)
+      } (q lemma_next a E G law))
+  }
+
+## two equal first rows give `zero`.
+let lemma_two
+  : [@: carrier ring_commutative; p: ℕ;
+    A: [((p natural~next) natural~next) natural_below;
+      ((p natural~next) natural~next) natural_below; carrier];
+    rows: (natural_below~zero A) = ((natural_below~zero natural_below~next) A);
+    (((p natural~next) natural~next) expand A) = hath_zero~zero]
+  ^ (
+    let E
+      : [[p natural_below; ((p natural~next) natural~next) natural_below];
+        carrier]
+      ^ {
+        g ^
+          p expand {i, c ^ ((i natural_below~next) natural_below~next) A (c g)}
+      }
+    let G
+      : [((p natural~next) natural~next) natural_below;
+        (p natural~next) natural_below; carrier]
+      ^ {
+        j, k ^
+          ((j sign) · (natural_below~zero A j)) ·
+            (((k sign) · ((natural_below~zero natural_below~next) A (j skip k)))
+              · ({c ^ j skip (k skip c)} E))
+      }
+    yield >{transit,
+      ((p natural~next) natural~next) Σ_agree {
+        j ^
+          ((j sign) · (natural_below~zero A j)) ·
+            ((p natural~next) expand {
+              i, k ^ (i natural_below~next) A (j skip k)
+            })
+      } {j ^ (p natural~next) Σ (j G)} {
+        j ^
+          ((j sign) · (natural_below~zero A j)) ·_Σ (p natural~next) {
+            k ^
+              ((k sign) ·
+                ((natural_below~zero natural_below~next) A (j skip k))) ·
+                ({c ^ j skip (k skip c)} E)
+          }
+      },
+      (p natural~next) lemma_opposite G
+        (p lemma_pairs (natural_below~zero A) E G {
+          j, k ^
+            ({
+              row: [((p natural~next) natural~next) natural_below; carrier] ^
+                ((j sign) · (natural_below~zero A j)) ·
+                  (((k sign) · ((j skip k) row)) · ({c ^ j skip (k skip c)} E))
+            } leibnitz (rows symmetry)) transit
+              (>{‥,
+                (j sign) · (natural_below~zero A j),
+                (k sign) · (natural_below~zero A (j skip k)),
+                {c ^ j skip (k skip c)} E,
+                list~empty
+              } solve (v₀ · (v₁ · v₂)) ((v₀ · v₁) · v₂) reflect)
+        })
+    }
+  )
+
+## `A` with the row `u` first and `v` in the place `y` below it.
+let arrange
+  : [@carrier: *; @m, @n: ℕ; A: [m natural_below; n natural_below; carrier];
+    u, v: [n natural_below; carrier]; y: m natural_below;
+    (m natural~next) natural_below; n natural_below; carrier]
+  ^ {
+    natural_below~zero   ^ u,
+    i natural_below~next ^ A put y v i
+  }
+
+let lemma_arrange
+  : [@carrier: *; @m, @n: ℕ; A: [m natural_below; n natural_below; carrier];
+    u, v, w: [n natural_below; carrier]; y: m natural_below;
+    {
+      i: (m natural~next) natural_below ^
+        (A arrange u v y) put natural_below~zero w i
+    } = (A arrange w v y)]
+  ^ {
+    natural_below~zero   ^ reflect,
+    _ natural_below~next ^ reflect
+  } extend
+
+let lemma_negated
+  : [@: carrier ring_commutative; uu, uv, vu, vv, ut, vt, tt: carrier;
+    whole: tt = ((one · ut) + vt); former: ut = ((one · uu) + uv);
+    latter: vt = ((one · vu) + vv); none: tt = hath_zero~zero;
+    none_u: uu = hath_zero~zero; none_v: vv = hath_zero~zero; uv = (vu -)]
+  ^ >{transit,
+    >{‥, uu, uv, vu, vv, list~empty} solve v₁
+      (((one · ((one · v₀) + v₁)) + ((one · v₂) + v₃)) + (((v₀ + v₃) + v₂) -))
+      reflect,
+    (_ + (((uu + vv) + vu) -)) leibnitz >{transit,
+      {x, z ^ (one · x) + z} leibnitz_both (former symmetry) (latter symmetry),
+      whole symmetry,
+      none
+    },
+    {x, z ^ hath_zero~zero + (((x + z) + vu) -)} leibnitz_both none_u none_v,
+    >{‥, vu, list~empty} solve
+      (hath_zero~zero + (((hath_zero~zero + hath_zero~zero) + v₀) -)) (v₀ -)
+      reflect
+  }
+
+## swapping the first row with one below it negateth the determinant, if equal
+## rows give `zero`.
+let lemma_swap
+  : [@: carrier ring_commutative; m: ℕ;
+    A: [m natural_below; (m natural~next) natural_below; carrier];
+    y: m natural_below; u, v: [(m natural~next) natural_below; carrier];
+    rest: [w: [(m natural~next) natural_below; carrier];
+      ((m natural~next) expand (A arrange w w y)) = hath_zero~zero];
+    ((m natural~next) expand (A arrange u v y)) =
+      (((m natural~next) expand (A arrange v u y)) -)]
+  ^ (
+    let D: [x, z: [(m natural~next) natural_below; carrier]; carrier]
+      ^ (m natural~next) expand (A arrange x z y)
+    let t: [(m natural~next) natural_below; carrier] ^ {
+      k ^ (one · (k u)) + (k v)
+    }
+    let put_first
+      : [x, z: [(m natural~next) natural_below; carrier];
+        ((m natural~next) expand ((A arrange u z y) put natural_below~zero x)) =
+          (x D z)]
+      ^ ((m natural~next) expand) leibnitz (A lemma_arrange u z x y)
+    let former
+      : [z: [(m natural~next) natural_below; carrier];
+        (t D z) = ((one · (u D z)) + (v D z))]
+      ^ >{transit,
+        (t put_first z) symmetry,
+        (m natural~next) lemma_linear (A arrange u z y) natural_below~zero one u
+          v,
+        {a, b ^ (one · a) + b} leibnitz_both (u put_first z) (v put_first z)
+      }
+    let latter
+      : [x: [(m natural~next) natural_below; carrier];
+        (x D t) = ((one · (x D u)) + (x D v))]
+      ^ (m natural~next) lemma_linear {
+        natural_below~zero   ^ x,
+        i natural_below~next ^ i A
+      } (y natural_below~next) one u v
+    yield (u D u) lemma_negated (u D v) (v D u) (v D v) (u D t) (v D t) (t D t)
+      (t former) (u latter) (v latter) (t rest) (u rest) (v rest)
+  )
+
+let lemma_put_here
+  : [@carrier: *; @m, @n: ℕ; A: [m natural_below; n natural_below; carrier];
+    y: m natural_below; v: [n natural_below; carrier]; (y (A put y v)) = v]
+  ^ match y {
+    natural_below~zero   ^ reflect,
+    z natural_below~next ^ {q ^ (q natural_below~next) A} lemma_put_here z v
+  }
+
+let lemma_put_self
+  : [@carrier: *; @m, @n: ℕ; A: [m natural_below; n natural_below; carrier];
+    y, i: m natural_below; (i (A put y (y A))) = (i A)]
+  ^ match y {
+    natural_below~zero ^ match i {
+      natural_below~zero   ^ reflect,
+      _ natural_below~next ^ reflect
+    },
+    z natural_below~next ^ match i {
+      natural_below~zero   ^ reflect,
+      h natural_below~next ^ {q ^ (q natural_below~next) A} lemma_put_self z h
+    }
+  }
+
+## `A` with its first row and the row `y next` changed about.
+let swapped
+  : [@carrier: *; @m, @n: ℕ;
+    A: [(m natural~next) natural_below; n natural_below; carrier];
+    y: m natural_below; (m natural~next) natural_below; n natural_below;
+    carrier]
+  ^ {q ^ (q natural_below~next) A} arrange ((y natural_below~next) A)
+  (natural_below~zero A) y
+
+let lemma_swapped_column
+  : [@carrier: *; @m, @n, @p: ℕ;
+    A: [(m natural~next) natural_below; n natural_below; carrier];
+    y: m natural_below; h: [p natural_below; n natural_below];
+    {i, k: p natural_below ^ i (A swapped y) (k h)} =
+      ({i, k ^ i A (k h)} swapped y)]
+  ^ {
+    natural_below~zero   ^ reflect,
+    i natural_below~next ^ {q ^ (q natural_below~next) A} lemma_put_column y
+      (natural_below~zero A) h i
+  } extend
+
+## that equal rows give `zero` at the size `n`.
+let alternate: [@: carrier ring_commutative; n: ℕ; *]
+  ^ [A: [n natural_below; n natural_below; carrier]; i, j: n natural_below;
+    i ≠ j; (i A) = (j A); (n expand A) = hath_zero~zero]
+
+let lemma_zero_next
+  : [@n: ℕ; @y: n natural_below; natural_below~zero ≠ (y natural_below~next)]
+  ^ {
+    same ^
+      same rewrite @((n natural~next) natural_below) @natural_below~zero @(y
+        natural_below~next) @{
+          natural_below~zero   ^ 𝟙,
+          _ natural_below~next ^ 𝟘
+        } only
+  }
+
+let lemma_swapped
+  : [@: carrier ring_commutative; m: ℕ;
+    rest: alternate @carrier (m natural~next);
+    A: [(m natural~next) natural_below; (m natural~next) natural_below;
+      carrier]; y: m natural_below;
+    ((m natural~next) expand A) = (((m natural~next) expand (A swapped y)) -)]
+  ^ (
+    let lower: [m natural_below; (m natural~next) natural_below; carrier] ^ {
+      q ^ (q natural_below~next) A
+    }
+    let kept
+      : A = (lower arrange (natural_below~zero A) ((y natural_below~next) A) y)
+      ^ {
+        natural_below~zero   ^ reflect,
+        i natural_below~next ^ (lower lemma_put_self y i) symmetry
+      } extend
+    yield (((m natural~next) expand) leibnitz kept) transit
+      (m lemma_swap lower y (natural_below~zero A) ((y natural_below~next) A) {
+        w ^
+          (lower arrange w w y) rest natural_below~zero (y natural_below~next)
+            lemma_zero_next ((lower lemma_put_here y w) symmetry)
+      })
+  )
+
+let lemma_past_-
+  : [@: carrier ring_commutative; a, b, c: carrier; same: b = (c -);
+    (a · b) = ((a · c) -)]
+  ^ ((a ·) leibnitz same) transit (a ·_- c)
+
+## the first row equal to one after the second. swapping the second row with
+## that one bringeth the equal rows together.
+let lemma_lower
+  : [@: carrier ring_commutative; p: ℕ;
+    rest: alternate @carrier (p natural~next);
+    A: [((p natural~next) natural~next) natural_below;
+      ((p natural~next) natural~next) natural_below; carrier];
+    y: p natural_below;
+    rows: (natural_below~zero A) =
+      (((y natural_below~next) natural_below~next) A);
+    (((p natural~next) natural~next) expand A) = hath_zero~zero]
+  ^ (
+    let lower
+      : [(p natural~next) natural_below;
+        ((p natural~next) natural~next) natural_below; carrier]
+      ^ {q ^ (q natural_below~next) A}
+    let changed
+      : [((p natural~next) natural~next) natural_below;
+        ((p natural~next) natural~next) natural_below; carrier]
+      ^ {
+        natural_below~zero   ^ natural_below~zero A,
+        i natural_below~next ^ i (lower swapped y)
+      }
+    let term
+      : [B: [(p natural~next) natural_below;
+          ((p natural~next) natural~next) natural_below; carrier];
+        j: ((p natural~next) natural~next) natural_below; carrier]
+      ^ ((j sign) · (natural_below~zero A j)) ·
+        ((p natural~next) expand {i, k ^ i B (j skip k)})
+    let each
+      : [j: ((p natural~next) natural~next) natural_below;
+        (lower term j) = (((lower swapped y) term j) -)]
+      ^ ((j sign) · (natural_below~zero A j)) lemma_past_-
+        ((p natural~next) expand {i, k ^ i lower (j skip k)})
+        ((p natural~next) expand {i, k ^ i (lower swapped y) (j skip k)})
+        ((p lemma_swapped rest {i, k ^ i lower (j skip k)} y) transit
+          ({B ^ ((p natural~next) expand B) -} leibnitz
+            ((lower lemma_swapped_column y (j skip)) symmetry)))
+    yield >{transit,
+      ((p natural~next) natural~next) Σ_agree (lower term) {
+        j ^ ((lower swapped y) term j) -
+      } each,
+      (- Σ_map zero_- {
+        a, b ^ >{‥, a, b, list~empty} solve ((v₀ + v₁) -) ((v₀ -) + (v₁ -))
+          reflect
+      } ((p natural~next) natural~next) ((lower swapped y) term)) symmetry,
+      - leibnitz (p lemma_two changed rows),
+      zero_-
+    }
+  )
+
+let lemma_first_row
+  : [@: carrier ring_commutative; p: ℕ;
+    rest: alternate @carrier (p natural~next);
+    A: [((p natural~next) natural~next) natural_below;
+      ((p natural~next) natural~next) natural_below; carrier];
+    y: (p natural~next) natural_below;
+    rows: (natural_below~zero A) = ((y natural_below~next) A);
+    (((p natural~next) natural~next) expand A) = hath_zero~zero]
+  ^ match y {
+    natural_below~zero   ^ p lemma_two A rows,
+    z natural_below~next ^ p lemma_lower rest A z rows
+  }
+
+let lemma_below_first
+  : [@: carrier ring_commutative; m: ℕ; rest: alternate @carrier m;
+    A: [(m natural~next) natural_below; (m natural~next) natural_below;
+      carrier]; y: m natural_below;
+    rows: (natural_below~zero A) = ((y natural_below~next) A);
+    ((m natural~next) expand A) = hath_zero~zero]
+  ^ match m {
+    0              ^ match y {},
+    p natural~next ^ p lemma_first_row rest A y rows
+  }
+
+let lemma_both_next
+  : [@: carrier ring_commutative; m: ℕ; rest: alternate @carrier m;
+    A: [(m natural~next) natural_below; (m natural~next) natural_below;
+      carrier]; i, j: m natural_below; apart: i ≠ j;
+    rows: ((i natural_below~next) A) = ((j natural_below~next) A);
+    ((m natural~next) expand A) = hath_zero~zero]
+  ^ ((m natural~next) Σ_agree {
+    q ^
+      ((q sign) · (natural_below~zero A q)) ·
+        (m expand {h, k ^ (h natural_below~next) A (q skip k)})
+  } {_ ^ hath_zero~zero} {
+    q ^
+      ((((q sign) · (natural_below~zero A q)) ·) leibnitz
+        ({h, k ^ (h natural_below~next) A (q skip k)} rest i j apart
+          ({row: [(m natural~next) natural_below; carrier], k ^ (q skip k) row}
+            leibnitz rows))) transit
+        (((q sign) · (natural_below~zero A q)) ·_zero)
+  }) transit ((m natural~next) Σ_zero)
+
+let lemma_alternate_step
+  : [@: carrier ring_commutative; m: ℕ; rest: alternate @carrier m;
+    alternate @carrier (m natural~next)]
+  ^ {A, i, j, apart, rows ^ match i {
+    natural_below~zero ^ match j {
+      natural_below~zero   ^ (reflect apart) initial,
+      y natural_below~next ^ m lemma_below_first rest A y rows
+    },
+    x natural_below~next ^ match j {
+      natural_below~zero   ^ m lemma_below_first rest A x (rows symmetry),
+      y natural_below~next ^
+        m lemma_both_next rest A x y {
+          same ^ (natural_below~next leibnitz same) apart
+        } rows
+    }
+  }}
+
+let lemma_alternate: [@: carrier ring_commutative; n: ℕ; alternate @carrier n]
+  ^ match n {
+    0              ^ {_, i, _, _, _ ^ match i {}},
+    m natural~next ^ m lemma_alternate_step (m lemma_alternate)
+  }
+
+## the determinant is `zero` where two rows are the same.
+show let determinant_alternate
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n;
+    i, j: n natural_below; apart: i ≠ j; rows: (i A.at) = (j A.at);
+    (A determinant) = hath_zero~zero]
+  ^ n lemma_alternate A.at i j apart rows

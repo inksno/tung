@@ -66,7 +66,7 @@ and runtime erasure is separate.
   its whole regularity proof in normal form.
 - a field of a folded value stayeth folded too, as lean's projection of a
   stuck term doth, and a field's type is instantiated by the folded earlier
-  fields. forced, `(s lemma_reciprocate_of apart_zero).value` is a field of
+  fields. forced, `(s lemma_reciprocate_of apart_zero).main` is a field of
   the quotient eliminator its definition is stuck in, and quoting it, as the
   type of `.law` nameth it, would quote every method closure.
 - a declared type is stored as written, as lean's are: a definition whose
@@ -91,7 +91,7 @@ and runtime erasure is separate.
   side, unfolded a definition at a time, reacheth the other's head, a folded
   field being a head that unfoldeth with its value, as lean's lazy delta
   reduction doth: `s reciprocate apart_zero` meeteth
-  `(s lemma_reciprocate_of apart_zero).value` in one step, while forcing both
+  `(s lemma_reciprocate_of apart_zero).main` in one step, while forcing both
   reacheth the quotient eliminator beneath and quoteth every method.
   otherwise it hath both heads unfolded and is compared again; a pair that unfolding leaveth unchanged is compared
   by normal forms. two occurrences of one constant agree by structure only
@@ -1152,8 +1152,13 @@ patterns, and structural recursion.
 - a name whose visible binding is not a constructor bindeth a variable, so a
   local shadoweth a same-spelled constructor; qualification still reacheth
   it. a name two imports show is rejected only when one is a constructor.
-- `ℕ` is an inductive family with constructors `0` and `next`. a natural
-  literal pattern `k` is `k` applications of `next` to `0`, and literals stay
+- `ℕ` is the inductive family that `number/natural.tung` declareth, with the
+  constructors `zero` and `next`, and its names are looked up as any other's.
+  literals and `ℤ` need it before a module is loaded, so `Tung.Core.Host`
+  defineth it beforehand under the same identity. the declaration is checked
+  as if nothing were foretold, and is rejected unless it giveth the same
+  definitions. a natural
+  literal pattern `k` is `k` applications of `next` to `zero`, and literals stay
   the representation: kernel and runner read a literal as its constructor and
   build literals from `next`. `ℤ` hath `nonnegative: [ℕ; ℤ]` and
   `next_negative: [ℕ; ℤ]`, `n next_negative` being `-(n + 1)`, so `+3`
@@ -1352,6 +1357,17 @@ useth plain, parameterised, and dependent fields.
   `bundle.field`, the same checked core projection as a class member, with
   implicit header parameters. earlier fields in its type become projections of
   the same value. only `value.field` reacheth it.
+- a parent is the constructor's leading field, named as its bundle after a
+  colon, as in `smith.comatch.:wight.craft`. the mark telleth an importer which
+  fields hold parents, and keepeth the input from capture by a field type's
+  binder. `bundleFields` followeth the accessors' types to every field reached
+  through a parent. while the constructor is elaborated, a name of such a field
+  is bound to its path from the parent's input, and to its former meaning
+  before that input; `Tung.Source.Module` bindeth it too, so that it ordereth
+  no declaration.
+- `value.field` on an inherited field, and a row for one, lower to nested
+  projections and to a comatch of the parent, so neither the kernel nor the
+  runner knoweth of parents.
 - a bundle in a declaration group is an error, since its fields could then
   recur and it would lose η.
 - `comatch` forceth the target type to its bundle, applieth the hidden
@@ -1577,7 +1593,7 @@ every name.
 
 - each key is bound at most once. unknown keys, different types, local
   bindings, and missing annotations are rejected.
-- primitive types match by name. a host data type, such as `𝟙`, `𝟚`,
+- primitive types match by name. a host data type, such as `ℕ`, `𝟙`, `𝟚`,
   `option`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
   `response`, matcheth only the `type` or `bundle` of that name in its library file, as
   `type/option.tung`; a lookalike elsewhere differeth.
@@ -1589,8 +1605,8 @@ every name.
   universe, without constructors or eliminators; `type/task.tung` re-exporteth
   the native task, and an ordinary `type task` cannot stand for it.
 - primitive value types live in the base universe without universe
-  parameters. a literal inhabiteth its kind's primitive type: `'x'` string,
-  `42` ℕ, `+42` and `-7` ℤ, `1.5` float, `` `a `` unicode. integers always
+  parameters. a literal inhabiteth its kind's type: `'x'` string,
+  `42` the library's `ℕ`, `+42` and `-7` ℤ, `1.5` float, `` `a `` unicode. integers always
   carry a sign; unsigned digits are naturals. equal literals convert, and
   floats compare by bit pattern, so a NaN literal equaleth itself.
 - a pure operation computeth during checking when every input is a literal or

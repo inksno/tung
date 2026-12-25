@@ -1,0 +1,137 @@
+bring algebra/continuum.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/share.tung
+bring calculus/size.tung
+bring collection/list.tung
+bring homotopy/truncate.tung
+bring is.tung
+bring logic/and.tung
+bring number/natural.tung
+
+# the chain rule: the latter function erreth by a share of the former's rise,
+# and its slope multiplieth the former's error.
+## the error of a function after another: `g` erreth by a share of the rise of
+## `f`, and its slope `n` multiplieth the error of `f`.
+let lemma_chain
+  : [@: R continuum; u, p, m, y, z, n, t, e, s: R; i: m size; j: n size;
+    d: ((one + i.main) + j.main) share e; near: t within s;
+    former: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
+    latter: ((y + (z -)) + ((n · (u + (p -))) -)) within
+      ((d.main) · ((one + i.main) · s));
+    ((y + (z -)) + (((n · m) · t) -)) within (e · s)]
+  ^ ((one + i.main) + j.main) within_share e s ((y + (z -)) + (((n · m) · t) -))
+    d (near within_nonnegative)
+    ((latter within_add (j.law within_· former)) within_as
+      (>{‥, u, p, m, y, z, n, t, list~empty} solve
+        (((v₃ + (v₄ -)) + ((v₅ · (v₀ + (v₁ -))) -)) +
+          (v₅ · ((v₀ + (v₁ -)) + ((v₂ · v₆) -))))
+        ((v₃ + (v₄ -)) + (((v₅ · v₂) · v₆) -)) reflect)
+      (>{‥, i.main, j.main, d.main, s, list~empty} solve
+        ((v₂ · ((one + v₀) · v₃)) + (v₁ · (v₂ · v₃)))
+        ((((one + v₀) + v₁) · v₂) · v₃) reflect))
+
+## the radius about `c` within which `f` riseth by at most `o`.
+let lemma_inner
+  : [@: R continuum; k, o, s: R; more: k positive; k_from: k nonnegative;
+    small: s at_most (o · (k invert more)); (k · s) at_most o]
+  ^ (k scale_at_most s (o · (k invert more)) k_from small) as >{transit,
+    >{‥, k, s, o, k invert more, list~empty} solve
+      ((v₀ · (v₂ · v₃)) + ((v₀ · v₁) -)) ((v₂ · (v₀ · v₃)) + ((v₀ · v₁) -))
+      reflect,
+    {w ^ (o · w) + ((k · s) -)} leibnitz (k ·_invert more),
+    (_ + ((k · s) -)) leibnitz (o monoid_multiply~·_one)
+  }
+
+let lemma_∂_▷
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
+    into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
+    j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
+    r: (g₀ local f₀ a b c d.main) radius;
+    q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) positive;
+    l: r.main lesser (q.main · ((one + i.main) invert more));
+    ({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius]
+  ^ comatch {
+    main                        ^ l.main,
+    main_positive               ^ l.main_positive,
+    x law inside_x s small near ^ (
+      let former
+        : (((x f₀) + ((c f₀) -)) + (((c g₀) · (x + (c -))) -)) within
+          ((d.main) · s)
+        ^ x r.law inside_x s (small at_most_transit l.former) near
+      yield (x f₀) lemma_chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
+        (x + (c -)) e s i j d near former
+        ((x f₀) q.law (x into inside_x) ((one + i.main) · s)
+          ((one + i.main) lemma_inner q.main s more
+            (i.main one_more i.main_nonnegative)
+            (small at_most_transit l.latter))
+          ((x f₀) rise_within (c f₀) (c g₀) (x + (c -)) i.main d.main s
+            d.main_at_one near i.law former))
+    )
+  }
+
+let lemma_open_▷
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
+    into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
+    j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
+    first: ((g₀ local f₀ a b c d.main) radius) truncate;
+    other: ((g₁ local f₁ a′ b′ (c f₀) d.main) radius) truncate;
+    (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
+      truncate]
+  ^ (
+    let more: (one + i.main) positive
+      ^ one positive_+ i.main one_positive i.main_nonnegative
+    yield {
+      r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a′ b′ (c f₀) d.main)
+        radius ^
+        g₀ lemma_∂_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
+          (r.main lesser_make (q.main · ((one + i.main) invert more))
+            r.main_positive
+            (q.main positive_· ((one + i.main) invert more) q.main_positive
+              ((one + i.main) invert_positive more)))
+    } open₂ first other
+  )
+
+let lemma_shared
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
+    into: [x: R; x between a b; (x f₀) between a′ b′]; first: g₀ ∂ f₀ a b;
+    other: g₁ ∂ f₁ a′ b′; c, e: R; held: c between a b; e_positive: e positive;
+    i: (c g₀) size; j: ((c f₀) g₁) size;
+    (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
+      truncate]
+  ^ (
+    let use
+      : [d: ((one + i.main) + j.main) share e;
+        (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
+          truncate]
+      ^ g₀ lemma_open_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d
+        (c first held d.main d.main_positive)
+        ((c f₀) other (c into held) d.main d.main_positive)
+    yield
+      (((one + i.main) + j.main) share~make e
+        ((i.main one_more i.main_nonnegative) add j.main_nonnegative)
+        e_positive) use
+  )
+
+## the chain rule: a function after another hath the derivatives multiplied,
+## the latter's taken where the former leadeth. `f₀` must keep within the
+## interval on which `f₁` hath its derivative.
+show let ∂_▷
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
+    into: [x: R; x between a b; (x f₀) between a′ b′]; first: g₀ ∂ f₀ a b;
+    other: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
+  ^ {
+    c, held, e, e_positive ^
+      g₀ lemma_shared f₀ g₁ f₁ a b a′ b′ into first other c e held e_positive
+        ((c g₀) size~make) (((c f₀) g₁) size~make)
+  }

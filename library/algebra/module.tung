@@ -7,6 +7,7 @@ bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
+bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring is.tung
@@ -24,7 +25,7 @@ show class module: [R, M: *; *] R ring, M group_+ {
 }
 
 ## every ring is a module over itself, acting by its own multiplication.
-bizen: [@: R ring; R module R] {
+bizen: [@: carrier ring; carrier module carrier] {
   ∘         ^ ·,
   r ∘_+ a b ^ r ·_+ a b,
   r +_∘ s a ^ r +_· s a,
@@ -70,3 +71,31 @@ show let ∘_-: [@: R module M; r: R; a: M; (r ∘ (a -)) = ((r ∘ a) -)]
 ## the negated unit scalar negateth.
 show let one_-_∘: [@: R module M; a: M; (((one @R) -) ∘ a) = (a -)]
   ^ (one -_∘ a) transit (- leibnitz (a one_∘))
+
+## functions into a ring are a module over it, scaled at each place, so the
+## functions from the numbers below `n` are the columns of `n` values.
+bizen: [@: codomain ring; @domain: *; codomain module [domain; codomain]] {
+  ∘         ^ {r, f, a ^ r · (a f)},
+  r ∘_+ f g ^ {a ^ r ·_+ (a f) (a g)} extend,
+  r +_∘ s f ^ {a ^ r +_· s (a f)} extend,
+  r ·_∘ s f ^ {a ^ r ·_· s (a f)} extend,
+  f one_∘   ^ {a ^ (a f) one_·} extend
+}
+
+let lemma_double: [@: R module M; a: M; (((one @R) + one) ∘ a) = (a + a)]
+  ^ (one +_∘ one a) transit (+ leibnitz_both (a one_∘) (a one_∘))
+
+## `+` on a module commuteth: doubling a sum is the sum of the doubles, and
+## the outer terms cancel.
+show let commute: [@: R module M; a, b: M; (a + b) = (b + a)]
+  ^ b +_cancel (a + b) (b + a) >{transit,
+    a +_+ b b,
+    (a cancel_+ (b + (a + b)) (a + (b + b)) >{transit,
+      (a +_+ b (a + b)) symmetry,
+      ((a + b) (lemma_double @R)) symmetry,
+      ((one @R) + one) ∘_+ a b,
+      + leibnitz_both (a (lemma_double @R)) (b (lemma_double @R)),
+      a +_+ a (b + b)
+    }) symmetry,
+    (b +_+ a b) symmetry
+  }

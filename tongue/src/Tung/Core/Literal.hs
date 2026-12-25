@@ -26,7 +26,7 @@ import GHC.Float (castDoubleToWord64, castWord64ToDouble)
 import GHC.Generics (Generic)
 import GHC.TypeLits (Natural)
 import Tung.Identity (ModuleId (..), SymbolId (..))
-import Tung.Primitive (HostValue (..), hostTypeId, integerNegativeId, integerPositiveId, literalTypeNames, naturalSuccessorId, naturalZeroId, primitiveTypeNames)
+import Tung.Primitive (HostValue (..), hostTypeId, integerNegativeId, integerPositiveId, literalTypeNames, naturalId, naturalSuccessorId, naturalZeroId, primitiveTypeNames)
 import Tung.Token (escapeChars)
 
 -- floats are stored by bit pattern, so equality is reflexive even for NaN.
@@ -39,15 +39,18 @@ data HostLiteral
   deriving stock (Eq, Ord, Show, Generic)
   deriving anyclass (NFData)
 
--- each literal inhabiteth a primitive type of the same name in every module.
+-- each literal inhabiteth one type in every module: a natural the library's
+-- `ℕ`, and any other a primitive type.
 literalType :: HostLiteral -> SymbolId
 literalType =
-  SymbolId PrimitiveModule . \case
-    TextValue _ -> "string"
-    NaturalValue _ -> "ℕ"
-    IntegerValue _ -> "ℤ"
-    FloatBits _ -> "float"
-    UnicodeValue _ -> "unicode"
+  \case
+    NaturalValue _ -> naturalId
+    TextValue _ -> primitive "string"
+    IntegerValue _ -> primitive "ℤ"
+    FloatBits _ -> primitive "float"
+    UnicodeValue _ -> primitive "unicode"
+  where
+    primitive = SymbolId PrimitiveModule
 
 -- a structural literal readeth as its outer constructor and that
 -- constructor's literal fields; 'constructedLiteral' is the inverse.
@@ -77,7 +80,7 @@ literalValue = \case
   FloatBits x -> HostFloat (castWord64ToDouble x)
   UnicodeValue x -> HostUnicode x
 
--- only a host value of a primitive type is a literal.
+-- only a host value of a literal's type is a literal.
 valueLiteral :: HostValue -> Maybe HostLiteral
 valueLiteral = \case
   HostText x -> Just (TextValue x)

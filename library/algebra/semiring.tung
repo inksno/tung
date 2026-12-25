@@ -16,7 +16,7 @@ show class semiring: [carrier: *; *] carrier monoid_+, carrier monoid_· {
   ·_zero   : [a: carrier; (a · zero) = zero]
 }
 
-bizen: [@: B semiring; @carrier: *; [carrier; B] semiring] {
+bizen: [@: carrier semiring; @domain: *; [domain; carrier] semiring] {
   f + g a       ^ (a f) + (a g),
   _ zero        ^ zero,
   f +_+ g h     ^ {a ^ (a f) +_+ (a g) (a h)} extend,

@@ -26,7 +26,7 @@ import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Core.Universe (universes)
 import Tung.Identity (ModuleId (..), SymbolId (..))
-import Tung.Primitive (consConstructorId, emptyConstructorId, integerNegativeId, integerPositiveId, listName, naturalSuccessorId, naturalZeroId, nayConstructorId, noneConstructorId, productConstructorId, someConstructorId, yeaConstructorId)
+import Tung.Primitive (consConstructorId, emptyConstructorId, integerNegativeId, integerPositiveId, listName, naturalId, naturalSuccessorId, naturalZeroId, nayConstructorId, noneConstructorId, productConstructorId, someConstructorId, yeaConstructorId)
 
 -- an equation over variables of the given types. the left side may be stuck
 -- on some terms, such as a comparison of variables. each case replaceth every
@@ -236,7 +236,7 @@ equations globals key f = case key of
       ]
   _ -> Left ("host key '" ++ key ++ "' may have no model")
   where
-    natural = primitive "ℕ"
+    natural = Global naturalId []
     integer = primitive "ℤ"
     unicode = primitive "unicode"
     primitive name = Global (SymbolId PrimitiveModule name) []

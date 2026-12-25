@@ -129,7 +129,8 @@ consecutive `##` lines document the next declaration.
 | backtick character       | `unicode` | `` `a ``          |
 | single-quoted characters | `string`  | `'hello'`         |
 
-`ℕ` and `ℤ` have arbitrary precision. `+ 1` applieth the name `+` to natural
+`ℕ` and `ℤ` have arbitrary precision. an unsigned literal needeth no `bring`,
+but the name `ℕ` doth, as `number/natural.tung` declareth it. `+ 1` applieth the name `+` to natural
 `1`. natural subtraction stoppeth at zero. characters and strings accept
 `\n`, `\r`, `\t`, `\'`, `\\`, and decimal escapes such as `\23383;`. a
 character is one unicode scalar.
@@ -461,8 +462,11 @@ a named annotation slot may hold a constructor pattern without parentheses,
 `[a ⸴ b: A ∧ B; A]`; literal patterns belong in `match`. matching
 `reflect: a = b` refineth the result, while `_: a = b` discardeth the proof.
 
-`n next` matcheth a positive natural and bindeth its predecessor; as a term,
-`next` addeth one unless a constructor of that name is in scope.
+`number/natural.tung` declareth `ℕ` as any other type, with the constructors
+`zero` and `next`, and showeth `ℕ` and `next`; `zero` is written `0`. `n next`
+matcheth a positive natural and bindeth its predecessor, and as a term addeth
+one. another type may have a `next` too: where both are brought, the bare name
+is ambiguous, and `natural~next` and `some_file~next` tell them apart.
 `n nonnegative` and `n next_negative` cover nonnegative and negative
 integers; `3 next_negative` is `-4`.
 
@@ -507,6 +511,10 @@ bundle wight: * {
 }
 let someone: wight ^ comatch { name ^ 'naoki', eld ^ +35 }
 let older ^ comatch wight { name ^ someone.name, eld ^ (someone.eld + +1) }
+
+bundle smith: * wight { craft: string }
+let wayland: smith ^ comatch { name ^ 'wayland', eld ^ +40, craft ^ 'iron' }
+let whole: wight ^ wayland.wight
 ```
 
 a declaration:
@@ -518,6 +526,16 @@ a declaration:
   bundles may share field names, and no field is a name of the module.
 - a field's type cannot name the bundle itself, nor a type that nameth it: a
   recursive structure is a `type`.
+- a bundle may name parents between its signature and its brace, as a class
+  doth: `bundle name: [parameters; *] parent, parent { fields }`. each applieth
+  a bundle, to the parameters or to the fields of the parents before it.
+  - a parent is a field named as its bundle, without its module, so
+    `value.parent` is the parent whole, and is written where one is wanted.
+  - a parent's fields, and those of its own parents, are read as the bundle's:
+    `value.field` is `value.parent.field`. a later parent and each field's type
+    name them bare. the parent's own name keepeth its meaning there, its type.
+  - parents that overlap are not merged: a name that cometh twice among the
+    parameters, the parents, and all their fields is an error.
 - a bundle hath no constructor to name and no pattern to match: it is read by
   its fields. it hath η, so `p` equaleth the comatch of its fields.
 
@@ -531,6 +549,8 @@ a value, `comatch R { field ^ value, a field ^ value, … }`:
   compound one in parentheses, as `(a ⸴ b) forth ^ a`; an `@` input is a name.
   the field's type ordereth the `@` inputs among the others, as in an
   application.
+- a parent is given whole, as `wight ^ someone`, or by a row for each of its
+  fields, not both.
 - every field is given once, in any order. the values are checked in declared
   order, each against its type at the earlier ones.
 - a field's name before `^` is not a pattern, and is not in scope in any row:
@@ -946,11 +966,11 @@ let add_natural: [ℕ; ℕ; ℕ] ^ 'add_natural' foreign {
   compute natively during checking and other inputs unfold the model; the
   runner always useth the native operation. a model that doth not compute as
   the native operation doth is rejected.
-- `ℕ`, `ℤ`, `float`, `unicode`, and `string` are primitive types whose
+- `ℤ`, `float`, `unicode`, and `string` are primitive types whose
   operations and bizens come from library imports, usually `often.tung`.
   `effect` and `task` are opaque primitive families of kind `[*; *]` without
   constructors or eliminators.
-- host data families such as `list`, `option`, `table`, and `𝟙` are the
+- host data families such as `ℕ`, `list`, `option`, `table`, and `𝟙` are the
   types declared at their library paths; a same-spelled type elsewhere is a
   different type.
 

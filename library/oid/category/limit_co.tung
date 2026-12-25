@@ -13,5 +13,5 @@ show let colimit: [@: A category; @: B category; F: A ⇒ B; *] ^ (F dual_⇒) l
 ## category itself, as two colimits, coproducts, or pushouts have.
 show let unique
   : [@: A category; @: object category; @F: A ⇒ (object dual); l₀, l₁: F limit;
-    (l₀.cone.apex unmake) ≅ (l₁.cone.apex unmake)]
+    (l₀.apex unmake) ≅ (l₁.apex unmake)]
   ^ (l₀ limit~unique l₁) ≅_unmake

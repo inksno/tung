@@ -47,8 +47,8 @@ let regular_holdeth: [f: [ℕ; ℚ]; *] ^ [m, n: ℕ; (f regular_step m n) holde
 # operations and their laws in `=`; `real.tung` giveth its order and the laws
 # that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
 bundle _real: * {
-  at   : [ℕ; ℚ],
-  valid: at regular_holdeth
+  main : [ℕ; ℚ],
+  valid: main regular_holdeth
 }
 
 ## a constructive real number, represented by a regular cauchy sequence of
@@ -57,24 +57,24 @@ show let ℝ: * ^ _real
 
 ## build a real number from a regular sequence of rationals.
 show let from_sequence: [f: [ℕ; ℚ]; ok: f regular; ℝ] ^ comatch {
-  at        ^ f,
+  main      ^ f,
   m valid n ^ (f regular_step m n) holdeth_from (m ok n)
 }
 
 ## the `n`-th rational approximation, within `n unit` (`1 / (n next)`) of `a`.
-show let approximate: [ℝ; ℕ; ℚ] ^ {a, n ^ n a.at}
+show let approximate: [ℝ; ℕ; ℚ] ^ {a, n ^ n a.main}
 
 ## every real number's approximation sequence is regular.
 show let approximate_regular: [a: ℝ; (a approximate) regular] ^ {
-  m, n ^ (a.at regular_step m n) holdeth_to (m a.valid n)
+  m, n ^ (a.main regular_step m n) holdeth_to (m a.valid n)
 }
 
 let lemma_real_=
   : [f, g: [ℕ; ℚ]; same: f = g; p: f regular_holdeth; q: g regular_holdeth;
-    (comatch _real { at ^ f, valid ^ p }) =
-      (comatch _real { at ^ g, valid ^ q })]
+    (comatch _real { main ^ f, valid ^ p }) =
+      (comatch _real { main ^ g, valid ^ q })]
   ^ match same {
-    reflect ^ {valid ^ comatch _real { at ^ f, valid ^ valid }} leibnitz
+    reflect ^ {valid ^ comatch _real { main ^ f, valid ^ valid }} leibnitz
       ({m ^ {n ^ (f regular_step m n) holdeth_unique (m p n) (m q n)} extend}
         extend)
   }
@@ -82,7 +82,7 @@ let lemma_real_=
 ## reals with pointwise identical rational approximations are identical.
 show let sequence_=
   : [a, b: ℝ; same: [n: ℕ; (a approximate n) = (b approximate n)]; a = b]
-  ^ a.at lemma_real_= b.at (same extend) a.valid b.valid
+  ^ a.main lemma_real_= b.main (same extend) a.valid b.valid
 
 let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ^ {
   m, n ^ (

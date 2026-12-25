@@ -18,7 +18,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `bizen`                     | syntax                                 | give a class's members for a type, a row each: `bizen: ℤ hath_zero { zero ^ +0 }`.           |
 | `branch`                    | `control.tung`                         | pick and run one delayed branch.                                                             |
 | `bring`                     | syntax                                 | import a module.                                                                             |
-| `bundle`                    | syntax                                 | declare a type by its fields, read as `value.name`.                                          |
+| `bundle`                    | syntax                                 | declare a type by its fields, read as `value.name`, with parents before the brace.           |
 | `cancel`                    | `_foreign.tung`                        | stop a task.                                                                                 |
 | `clamp`                     | `order/order_total.tung`               | keep a value within two bounds.                                                              |
 | `class`                     | syntax                                 | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.    |
@@ -29,6 +29,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `complement`                | `order/complement.tung`                | a bounded lattice whose every value hath a complement `∁`.                                   |
 | `compose`                   | compiler                               | `{i ^ sides} compose r s a` composeth `a` from `r` to `s`, keeping the sides on their faces. |
 | `cosine`                    | `class/elementary.tung`                | the cosine.                                                                                  |
+| `determinant`               | `algebra/linear/determinant.tung`      | the determinant of a square matrix.                                                          |
 | `effect`                    | compiler                               | the type of an action the runner performeth: `A effect` yieldeth an `A`.                     |
 | `elementary`                | `class/elementary.tung`                | a type with `exponent`, `logarithm`, `sine`, and `cosine`.                                   |
 | `empty`                     | `collection/list.tung`                 | the empty list.                                                                              |
@@ -39,12 +40,14 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `fallback`                  | syntax                                 | in `bizen fallback:`, mark a default bizen. elsewhere it is an ordinary name.                |
 | `fast`                      | syntax                                 | declare an effect that may call itself without bound.                                        |
 | `field`                     | `algebra/field.tung`                   | a division ring whose `·` commuteth.                                                         |
+| `finite`                    | `finite/count.tung`                    | `A finite n` saith that `A` hath `n` values.                                                 |
 | `flat`                      | `class/functor/monad.tung`             | flatten a value nested twice, `(A F) F`, to `A F`.                                           |
 | `float`                     | compiler                               | an IEEE double, as `0.5`.                                                                    |
 | `fore`                      | `finite/three.tung`                    | `compare`'s outcome when the first value is below the second.                                |
 | `foreign`                   | syntax                                 | bind a let to the host function that a string key nameth.                                    |
 | `fork`                      | `_foreign.tung`                        | start an effect as a task.                                                                   |
 | `functor`                   | `class/functor.tung`                   | a type maker whose values `map` changeth.                                                    |
+| `fundamental`               | `algebra/linear/rank.tung`             | bases of the four subspaces of a matrix, whose image and rows share one rank.                |
 | `glue`                      | compiler                               | a type glued from equivalences on faces. it giveth univalence.                               |
 | `hath_%`                    | `algebra/hath_divide_leftover.tung`    | a type with `%`.                                                                             |
 | `hath_+`                    | `algebra/hath_add.tung`                | a type with `+`.                                                                             |
@@ -60,6 +63,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `hath_≤`                    | `order/hath_at_most.tung`              | a type with a boolean comparison `≤`.                                                        |
 | `if`                        | `finite/two.tung`                      | `c if a b` is `a` when `c` is `yea`, and `b` otherwise.                                      |
 | `initial`                   | `finite/zero.tung`                     | the function from `𝟘` into any type.                                                         |
+| `injective`                 | `relation/function.tung`               | a function that sendeth different values to different values.                                |
 | `inject₀`                   | `logic/or.tung`                        | the former side of a sum `A ∨ B`.                                                            |
 | `inject₁`                   | `logic/or.tung`                        | the latter side of a sum `A ∨ B`.                                                            |
 | `keep_first`                | `class/functor/applicative.tung`       | run two steps and keep the first result.                                                     |
@@ -74,11 +78,14 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `logarithm`                 | `class/elementary.tung`                | the natural logarithm.                                                                       |
 | `map`                       | `class/functor.tung`                   | `l map f` changeth each value inside `l` by `f`.                                             |
 | `match`                     | syntax                                 | match values against pattern rows.                                                           |
+| `matrix`                    | `algebra/linear/matrix.tung`           | `R matrix m n` hath `m` rows and `n` columns of values of `R`.                               |
 | `mid`                       | `finite/three.tung`                    | `compare`'s outcome for equal values.                                                        |
+| `module`                    | `algebra/module.tung`                  | an additive group that a ring scaleth by `∘`.                                                |
 | `monad`                     | `class/functor/monad.tung`             | an applicative with `flat`, so a step may hang on an earlier result.                         |
 | `monoid_+`                  | `algebra/monoid_add.tung`              | a type with an associative `+` and its unit `zero`.                                          |
 | `monoid_·`                  | `algebra/monoid_multiply.tung`         | a type with an associative `·` and its unit `one`.                                           |
 | `nay`                       | `finite/two.tung`                      | false.                                                                                       |
+| `next`                      | `number/natural.tung`                  | one more than a natural: `2 next` is `3`.                                                    |
 | `none`                      | `type/option.tung`                     | no value.                                                                                    |
 | `one`                       | `algebra/hath_one.tung`                | the unit of `·`.                                                                             |
 | `only`                      | `finite/one.tung`                      | the one value of `𝟙`.                                                                        |
@@ -105,6 +112,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `some`                      | `type/option.tung`                     | `a some` holdeth the value `a`.                                                              |
 | `sorry`                     | syntax                                 | stand in for an unfinished proof or value.                                                   |
 | `string`                    | compiler                               | text, as `'hello'`.                                                                          |
+| `surjective`                | `relation/function.tung`               | a function that reacheth every value.                                                        |
 | `tangent`                   | `class/elementary.tung`                | the tangent.                                                                                 |
 | `task`                      | compiler                               | `A task` is an effect running beside others, started by `fork`.                              |
 | `terminal`                  | `finite/one.tung`                      | the function from any type into `𝟙`.                                                         |
@@ -137,7 +145,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `·`                         | `algebra/hath_multiply.tung`           | multiply, or combine, as lists and strings join.                                             |
 | `÷`                         | `algebra/hath_divide.tung`             | divide where there is no reciprocal, as for floats.                                          |
 | `‥`                         | `collection/list.tung`                 | put a value before a list: `a ‥ rest`.                                                       |
-| `ℕ`                         | compiler                               | a natural number of any size, as `42`.                                                       |
+| `ℕ`                         | `number/natural.tung`                  | a natural number of any size, as `42`.                                                       |
 | `ℤ`                         | compiler                               | an integer of any size, as `+42` or `-7`.                                                    |
 | `→`                         | `combinator.tung`                      | `A → B` is the function type `[A; B]`.                                                       |
 | `∁`                         | `order/complement.tung`                | the complement of a value.                                                                   |
@@ -155,6 +163,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `⋏`                         | `order/semilattice_lower.tung`         | the greatest lower bound of two values.                                                      |
 | `⌊`                         | `_foreign.tung`                        | round a float down to an integer, or none when it is not finite.                             |
 | `⟂`                         | `order/semilattice_upper_bounded.tung` | the least value.                                                                             |
+| `⤖`                         | `relation/function.tung`               | a function each way between two types, each undoing the other.                               |
 | `⸴`                         | `logic/and.tung`                       | build a pair: `a ⸴ b`.                                                                       |
 | `𝕀`                         | compiler                               | the interval from `0` to `1`. it is only the input of a function or a path.                  |
 | `𝟘`                         | `finite/zero.tung`                     | the empty type.                                                                              |

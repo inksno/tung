@@ -12,8 +12,9 @@ prelude. a module liveth in the folder of its subject, and in `class/` or
 ascii spelling of its class name.
 
 - `algebra/` holdeth the classes whose operations take every pair of values,
-  and the theory over them, as homomorphisms and ideals. `order/` holdeth
-  orders and lattices, and `oid/` semigroupoids, groupoids, and categories,
+  and the theory over them, as homomorphisms and ideals. the spaces, as
+  `module` and `normed`, are classes and stay there, and `algebra/linear/`
+  holdeth linear algebra over them. `order/` holdeth orders and lattices, and `oid/` semigroupoids, groupoids, and categories,
   whose morphisms compose only where their ends meet.
 - `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
   classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
@@ -25,6 +26,8 @@ ascii spelling of its class name.
 - `homotopy/` holdeth paths, equivalences, and what is built from them:
   quotients, truncations, fibres, and truth values.
 - `calculus/` holdeth derivatives and integrals.
+- `relation/` holdeth equivalence relations, and functions as relations: which
+  are injective, surjective, or bijective.
 - `finite/` holdeth the types with a known number of values, `number/` the
   number types, `collection/` the containers of many values, and `level/` what
   changeth a type's universe. the theory of one type standeth beside it.
@@ -40,7 +43,9 @@ ascii spelling of its class name.
   giveth the quotient zero and the dividend as leftover, as lean's
   `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
   without claiming exact field or total-order laws.
-- numbers: `ℕ` and `ℤ` are host types with structural models, `ℚ` in
+- numbers: `number/natural.tung` declareth `ℕ`, and must declare it as the
+  compiler knoweth it. it showeth `next` but not `zero`, which would clash with
+  `hath_zero`'s. `ℕ` and `ℤ` are host types with structural models, `ℚ` in
   `number/rational.tung` is an exact field, and `ℝ` is constructive:
   `number/real_sequence.tung` giveth it and its laws in `=`,
   `number/real.tung` its order and the laws that hold up to `≈`, and
@@ -69,7 +74,59 @@ ascii spelling of its class name.
   to `x` hath it for derivative, and `∂_∫`, that the integral of a continuous
   derivative is the rise of its function; `∂_area` needeth only that the
   derivative have an integral. a bound that is found, not given, is a
-  truncated `radius`.
+  truncated `radius`. the rules need no axiom: constant, identity, sum, and
+  negation, and that a function with a derivative is continuous, are in
+  `derivative_rule.tung`, and the product, chain, and power rules each in a
+  module of its own. `bound.tung` hath the laws of `within` and `at_most` that
+  the rules and the integral share, and `size.tung` and `share.tung` the bounds
+  that the rules choose.
+- `relation/function.tung` hath `injective`, `surjective`, and `bijective`, and
+  the bundle `⤖` of a function each way. a surjective function is told by its
+  `image`, which is truncated, so a bijective one hath a function back only into
+  a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
+  the `monic` morphisms of the category of functions.
+- `finite/count.tung` counteth: `A finite n` is a bijection of `A` with
+  `n natural_below`. sums, products, functions, and `option` are counted from
+  their parts, a type hath one count, and `pigeonhole` holdeth between any two
+  finite types.
+- a bundle that extendeth another nameth it as its parent, and passeth it whole
+  to the parent's theorems, as `f.homomorphism`: the homomorphisms of rings and
+  of modules extend that of additive groups, and `limit` extendeth `cone`.
+- `relation/equivalence.tung` hath the bundle `equivalence` of a relation. `exact`
+  saith that values equal in the quotient by one are related, truncated.
+- `algebra/ring_modulo.tung` is a commutative ring modulo a value `n`, whose
+  relation `n congruent a b` carrieth the factor of the difference.
+  `number/integer_modulo.tung` taketh it to `ℤ`, as `n ℤ_modulo`. for a prime
+  it is a field, by the value `p field_prime primality` and not by a bizen,
+  since search findeth no proof that a number is prime.
+- `algebra/linear/` resteth on `module`. `module_homomorphism.tung` hath linear
+  maps; `basis.tung` hath `combine`, `spanning`, `independent`, and `basis` for
+  families of `n` values, and the standard basis of columns; `matrix.tung` hath
+  matrices as a bundle, since functions into a ring already multiply place by
+  place. square matrices are a ring, and `linear` and `from_linear` take a matrix
+  to its linear map and back. `determinant.tung` expandeth along the first row and
+  proveth that the determinant of the identity is `one`, that it is linear in
+  each row, and that it is `zero` where two rows are the same. that it keepeth
+  products is not proved.
+- `algebra/linear/rank.tung` hath the fundamental theorem of linear algebra,
+  `fundamental`: every matrix over a `field` hath `subspaces`, that is bases of
+  its image, its rows, its kernel, and its transpose's kernel, where the image
+  and the rows share the rank, and each rank and kernel fill up the columns or
+  the rows. `image_orthogonal` and `orthogonal_image` say that the image is what
+  is orthogonal to the transpose's kernel. it taketh as an input that being
+  `zero` is decided, `{a ^ a ≍_decide zero}` where `≍` is lawful, so it computeth
+  and useth no axiom. `dimension_unique` saith that two bases of one part have
+  equally many columns, and needeth only a `ring_division`. both speak of
+  columns rather than of any module, since a `module` carrieth its own ring,
+  which search cannot join with a field's. a basis of a part is
+  `basis_subspace.tung`.
+  `finite/natural_below_sum.tung` hath the sums that these need.
+- `natural_below` hath the constructors `zero` and `next`, as `ℕ` hath, so a file
+  that bringeth both writeth `natural~next` and `natural_below~next`, and
+  `hath_zero~zero` for the zero of a ring.
+- a proof over a quotient, or over any ring, should name the carrier, as
+  `f @(n modulo)`, where a requirement would else be searched for before the
+  quotient's relation is known.
 - `algebra/ring_solve.tung` proveth an identity of commutative rings by
   comparing normal forms. a proof about a concrete ring should state such an
   identity over any `ring_commutative` first, since the checker otherwise
@@ -108,6 +165,15 @@ ascii spelling of its class name.
   holdeth the categories on particular types, not `type/`: `zero.tung` the
   empty category on `𝟘`, and `one.tung` the category on `𝟙`, whose one
   object hath only its identity.
+  `category_group.tung`, `category_ring.tung`, and `category_module.tung`
+  hold the categories of additive groups, of rings, and of the modules over one
+  ring. a type may be a group in many ways, so an object is no bare type but
+  the bundle `object` of a `carrier`, the proof `carrier_set`, and its
+  `structure`. a ring homomorphism need not keep `one`.
+- `category` doth not ask that morphisms form a set, since `*` is a category
+  whose functions need not. `category_set` is the class of those whose
+  morphisms do, so that an equality of morphisms hath one proof; a theorem
+  that needeth this asketh for it, and every other asketh for `category`.
 - composition is vertical, `▽`, or horizontal, `▷`. morphisms of a category
   compose with `semigroupoid`'s `▽`, and `△` composeth them from the other
   side; functions compose with `combinator.tung`'s `▷`, which the category on
@@ -119,14 +185,18 @@ ascii spelling of its class name.
   `F.object`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,
   as `F ▷ G` and `F dual_⇒`. a natural transformation is a value too:
-  `s: F ⇛ G` carrieth `a s.component` and `f s.natural`,
+  `s: F ⇛ G` carrieth `a s.main` and `f s.natural`,
   and a structure whose parts are natural, as an adjunction's
   unit or a monad's `pure`, holdeth them as such values. two with the same
   components may differ in their proofs, so laws about them compare
   components. `bifunctor.tung` is still a class of three categories: a
   functor from their product, whose `map` taketh a pair of morphisms and
   whose `bimap` taketh the pair's parts apart, and which every bifunctor on
-  types is, by a bizen there. `functor` and `class/functor/` (`contravariant.tung`,
+  types is, by a bizen there. `functor_faithful.tung` hath `faithful` and `full`,
+  by the injective and surjective functions of `relation/function.tung`, and
+  the bundle `full_faithful` of both. fullness is truncated, so `map_⤖` and
+  `≅_unmap`, which take a morphism back, need a codomain that is a
+  `category_set`. `functor` and `class/functor/` (`contravariant.tung`,
   `bifunctor.tung`, and `profunctor.tung`) are the cases on types, with
   value-first `map`, `contramap`, `bimap`, and `dimap` that search findeth;
   `F to_⇒`, `F contravariant~to_⇒`, the `bifunctor` bizen, and
@@ -182,6 +252,10 @@ ascii spelling of its class name.
 
 `algebra/` holdeth two families. each parent is required, so
 `monoid_·` requireth `semigroup_·` and `hath_one`.
+
+a definition about one structure nameth its type `carrier`, and one about
+functions into it nameth where they start `domain`. a definition about several,
+as a module `M` over a ring `R`, keepeth a letter for each.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`
   with negation `-` from `hath_-` (laws `+_-` and `-_+`). the multiplicative

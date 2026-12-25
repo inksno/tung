@@ -142,6 +142,57 @@ tests library example =
       extended "bundle twice: * { a: ℤ, a: ℤ } ",
     rejectContaining "a bundle hath no index" "a bundle's parameter is written name:type" $
       extended "bundle vector: [ℤ; *] { a: ℤ } ",
+    computesSource
+      "a bundle reacheth, giveth, and yieldeth its parents' fields"
+      ( smith
+          ++ """
+             bundle master: * string smith { pupils: ℤ, first: craft = craft, other: wight }
+             let whole: master ^ comatch { name ^ 'a', eld ^ +3, craft ^ 'c', same ^ reflect, _ keep ^ reflect, pupils ^ +2, first ^ reflect, other ^ someone }
+             let greet: [w: wight; string] ^ w.name
+             let greeted ^ (whole.wight) greet
+             let through ^ whole.smith.eld
+             let again ^ comatch master { smith ^ whole.smith, pupils ^ +5, first ^ reflect, other ^ someone }
+             let passed ^ again.name
+             let deep: string smith ^ comatch { wight ^ someone, craft ^ 'x', same ^ reflect, _ keep ^ reflect }
+             let nested: [p: string smith; p.name = p.wight.name] ^ reflect
+             let eta: [p: string smith; p = (comatch string smith { wight ^ p.wight, craft ^ p.craft, same ^ p.same, keep ^ p.keep })] ^ reflect
+             """
+      )
+      [("greeted", "'a'"), ("through", "+3"), ("passed", "'a'"), ("deep.eld", "+1"), ("whole.smith.wight", "comatch wight {name ^ 'a', eld ^ +3}")],
+    computesSource
+      "a parent's argument keepeth the meaning its fields' names had before"
+      """
+      let it: * ^ ℤ
+      bundle box: [A: *; *] { it: A }
+      bundle pair: * it box { more: it = it, other: ℤ }
+      let one: pair ^ comatch { it ^ +1, more ^ reflect, other ^ +2 }
+      """
+      [("one.it", "+1")],
+    rejectContaining "a parent is a bundle" "a bundle's parent must apply a bundle, and 'ℤ' is none" $
+      extended "bundle bad: * ℤ { a: ℤ } ",
+    rejectContaining "a parent applieth a name" "a bundle's parent must apply a bundle" $
+      extended "bundle bad: * [ℤ; ℤ] { a: ℤ } ",
+    rejectContaining "a parent followeth each comma" "expected a bundle's parent, or '{' and its fields" $
+      extended "bundle bad: * wight, { a: ℤ } ",
+    rejectContaining "a bundle is no parent of its own" "bundle 'bad' cannot hold a value of its own type" $
+      extended "bundle bad: * bad { a: ℤ } ",
+    rejectContaining "a field doth not repeat a parent's" "the name 'eld' cometh twice among the parameters, parents, and fields" $
+      extended "bundle bad: * wight { eld: ℤ } ",
+    rejectContaining "a parent's field doth not repeat a parameter" "the name 'eld' cometh twice among the parameters, parents, and fields" $
+      extended "bundle bad: [eld: *; *] wight { a: ℤ } ",
+    rejectContaining "parents that overlap are not merged" "the name 'wight' cometh twice among the parameters, parents, and fields" $
+      extended "bundle child: * wight { a: ℤ } bundle bad: * child, wight { b: ℤ } ",
+    rejectContaining "a parent's lacking field is named with its bundle" "the comatch lacketh field 'name' of bundle 'wight'" $
+      extended "bundle child: * wight { a: ℤ } let bad: child ^ comatch { eld ^ +1, a ^ +1 } ",
+    rejectContaining "a parent is given whole or by its fields" "the comatch giveth 'wight' whole, so it cannot give its field 'eld' too" $
+      extended "bundle child: * wight { a: ℤ } let bad: child ^ comatch { wight ^ someone, eld ^ +1, a ^ +1 } ",
+    rejectContaining "a child is not its parent" "cannot unify" $
+      extended "bundle child: * wight { a: ℤ } let bad: [c: child; wight] ^ c ",
+    normalisesTo
+      "an importer reacheth a parent's field of a module it bringeth not"
+      (compileWith (withModules [("people.tung", "show bundle wight: * { name: string } "), ("work.tung", "bring people.tung show bundle smith: * wight { craft: string } ")] library) "importer.tung" "bring work.tung let someone: smith ^ comatch { name ^ 'tung', craft ^ 'c' } let name: string ^ someone.name ")
+      "name"
+      "'tung'",
     normalisesTo
       "an importer projecteth and buildeth a shown bundle"
       (compileWith (withModules [("people.tung", "show bundle wight: * { name: string, eld: ℤ } ")] library) "importer.tung" "bring people.tung let someone: people~wight ^ comatch wight { name ^ 'tung', eld ^ +1 } let name: string ^ someone.name ")
@@ -152,6 +203,13 @@ tests library example =
         >>= (`runSimulated` [])
   ]
   where
+    smith =
+      """
+      bundle wight: * { name: string, eld: ℤ }
+      bundle smith: [A: *; *] wight { craft: A, same: name = name, keep: [name: ℤ; craft = craft] }
+      let someone: wight ^ comatch { name ^ 'b', eld ^ +1 }
+
+      """
     extended = compiled . (example ++)
     compiled source = compileWith library "dependent_fields.tung" ("bring is.tung " ++ source)
     computes label = normalisesTo label (compiled example)

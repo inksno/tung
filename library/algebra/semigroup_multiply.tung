@@ -12,7 +12,7 @@ show class semigroup_·: [carrier: *; *] carrier hath_· {
 
 show lower, upper
 
-bizen: [@: B semigroup_·; @A: *; [A; B] semigroup_·] {
+bizen: [@: codomain semigroup_·; @domain: *; [domain; codomain] semigroup_·] {
   f · g a   ^ (a f) · (a g),
   f ·_· g h ^ {a ^ (a f) ·_· (a g) (a h)} extend
 }

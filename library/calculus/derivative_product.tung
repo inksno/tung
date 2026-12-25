@@ -1,0 +1,164 @@
+bring algebra/continuum.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/derivative_rule.tung
+bring calculus/share.tung
+bring calculus/size.tung
+bring collection/list.tung
+bring homotopy/truncate.tung
+bring is.tung
+bring logic/and.tung
+bring number/natural.tung
+
+# the product rule: the error of a product is the rises multiplied, and each
+# error multiplied by the other value. the sizes, shares, and radii are inputs
+# of
+# each lemma, so that no proof unfoldeth how they were made.
+## the share that the error of a product asketh for: `i` and `j` are the sizes
+## of the slopes, `h` and `k` of the values.
+let product_size: [@: R continuum; i, j, h, k: R; R]
+  ^ (((one + i) · (one + j)) + k) + h
+
+let lemma_product_size
+  : [@: R continuum; i, j, h, k: R; i nonnegative; j nonnegative; h nonnegative;
+    k nonnegative; (i product_size j h k) nonnegative]
+  ^ {
+    i_from, j_from, h_from, k_from ^
+      (((i one_more i_from) multiply (j one_more j_from)) add k_from) add h_from
+  }
+
+## the error of a product: the rises multiplied, and each error multiplied by
+## the other value.
+let lemma_product
+  : [@: R continuum; u, p, m, v, q, n, t, e, s: R; i: m size; j: n size;
+    h: p size; k: q size;
+    d: ((i.main) product_size j.main h.main k.main) share e;
+    small: s at_most d.main; near: t within s;
+    former: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
+    latter: ((v + (q -)) + ((n · t) -)) within ((d.main) · s);
+    (((u · v) + ((p · q) -)) + ((((m · q) + (p · n)) · t) -)) within (e · s)]
+  ^ (
+    let rises
+      : ((u + (p -)) · (v + (q -))) within
+        ((((one + i.main) · (one + j.main)) · s) · d.main)
+      ^ ((u rise_within p m t i.main d.main s d.main_at_one near i.law former)
+        within_·
+        (v rise_within q n t j.main d.main s d.main_at_one near j.law latter))
+        within_wide
+        (((((one + i.main) · (one + j.main)) · s) scale_at_most s d.main
+          (((i.main one_more i.main_nonnegative) multiply
+            (j.main one_more j.main_nonnegative)) multiply
+            (near within_nonnegative)) small) as
+          (>{‥, i.main, j.main, s, d.main, list~empty} solve
+            (((((one + v₀) · (one + v₁)) · v₂) · v₃) +
+              (((((one + v₀) · (one + v₁)) · v₂) · v₂) -))
+            (((((one + v₀) · (one + v₁)) · v₂) · v₃) +
+              ((((one + v₀) · v₂) · ((one + v₁) · v₂)) -)) reflect))
+    yield ((i.main) product_size j.main h.main k.main) within_share e s
+      (((u · v) + ((p · q) -)) + ((((m · q) + (p · n)) · t) -)) d
+      (near within_nonnegative)
+      (((rises within_add (k.law within_· former)) within_add
+        (h.law within_· latter)) within_as
+        (>{‥, u, p, m, v, q, n, t, list~empty} solve
+          ((((v₀ + (v₁ -)) · (v₃ + (v₄ -))) +
+            (v₄ · ((v₀ + (v₁ -)) + ((v₂ · v₆) -)))) +
+            (v₁ · ((v₃ + (v₄ -)) + ((v₅ · v₆) -))))
+          (((v₀ · v₃) + ((v₁ · v₄) -)) + ((((v₂ · v₄) + (v₁ · v₅)) · v₆) -))
+          reflect)
+        (>{‥, i.main, j.main, h.main, k.main, d.main, s, list~empty} solve
+          ((((((one + v₀) · (one + v₁)) · v₅) · v₄) + (v₃ · (v₄ · v₅))) +
+            (v₂ · (v₄ · v₅)))
+          ((((((one + v₀) · (one + v₁)) + v₃) + v₂) · v₄) · v₅) reflect))
+  )
+
+let lemma_∂_·
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, c, e: R; i: (c g₀) size;
+    j: (c g₁) size; h: (c f₀) size; k: (c f₁) size;
+    d: ((i.main) product_size j.main h.main k.main) share e;
+    r: (g₀ local f₀ a b c d.main) radius; q: (g₁ local f₁ a b c d.main) radius;
+    l: r.main lesser q.main; w: l.main lesser d.main;
+    ({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a b
+      c e) radius]
+  ^ comatch {
+    main                        ^ w.main,
+    main_positive               ^ w.main_positive,
+    x law inside_x s small near ^
+      (x f₀) lemma_product (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x + (c -)) e s i
+        j h k d (small at_most_transit w.latter) near
+        (x r.law inside_x s
+          ((small at_most_transit w.former) at_most_transit l.former) near)
+        (x q.law inside_x s
+          ((small at_most_transit w.former) at_most_transit l.latter) near)
+  }
+
+let lemma_open_·
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, c, e: R; i: (c g₀) size;
+    j: (c g₁) size; h: (c f₀) size; k: (c f₁) size;
+    d: ((i.main) product_size j.main h.main k.main) share e;
+    first: ((g₀ local f₀ a b c d.main) radius) truncate;
+    other: ((g₁ local f₁ a b c d.main) radius) truncate;
+    (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a
+      b c e) radius) truncate]
+  ^ {
+    r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a b c d.main)
+      radius ^ (
+        let l ^ r.main lesser_make q.main r.main_positive q.main_positive
+        yield g₀ lemma_∂_· f₀ g₁ f₁ a b c e i j h k d r q l
+          (l.main lesser_make d.main l.main_positive d.main_positive)
+      )
+  } open₂ first other
+
+let lemma_shared
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b: R; first: g₀ ∂ f₀ a b;
+    other: g₁ ∂ f₁ a b; c, e: R; held: c between a b; e_positive: e positive;
+    i: (c g₀) size; j: (c g₁) size; h: (c f₀) size; k: (c f₁) size;
+    (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a
+      b c e) radius) truncate]
+  ^ (
+    let use
+      : [d: ((i.main) product_size j.main h.main k.main) share e;
+        (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {
+          x ^ (x f₀) · (x f₁)
+        } a b c e) radius) truncate]
+      ^ g₀ lemma_open_· f₀ g₁ f₁ a b c e i j h k d
+        (c first held d.main d.main_positive)
+        (c other held d.main d.main_positive)
+    yield
+      (((i.main) product_size j.main h.main k.main) share~make e
+        ((i.main) lemma_product_size j.main h.main k.main i.main_nonnegative
+          j.main_nonnegative h.main_nonnegative k.main_nonnegative) e_positive)
+      use
+  )
+
+## a product hath the derivative of each factor times the other, together.
+show let ∂_·
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b: R; first: g₀ ∂ f₀ a b;
+    other: g₁ ∂ f₁ a b;
+    {x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} ∂ {x ^ (x f₀) · (x f₁)} a b]
+  ^ {
+    c, held, e, e_positive ^
+      g₀ lemma_shared f₀ g₁ f₁ a b first other c e held e_positive
+        ((c g₀) size~make) ((c g₁) size~make) ((c f₀) size~make)
+        ((c f₁) size~make)
+  }
+
+## a multiple of a function hath the multiple of the derivative.
+show let ∂_scale
+  : [@: R continuum; k: R; g, f: [R; R]; a, b: R; held: g ∂ f a b;
+    {x ^ k · (x g)} ∂ {x ^ k · (x f)} a b]
+  ^ ({
+    x ^ >{‥, k, x f, x g, list~empty} solve ((zero · v₁) + (v₀ · v₂)) (v₀ · v₂)
+      reflect
+  } extend) rewrite @[R; R] @{x ^ (zero · (x f)) + (k · (x g))} @{x ^ k · (x g)}
+    @{h ^ h ∂ {x ^ k · (x f)} a b}
+    ({_ ^ zero} ∂_· {_ ^ k} g f a b (k ∂_constant a b) held)

@@ -17,8 +17,8 @@ show type ∨: [A, B: *; *] {
 }
 
 show let either: [@A, @B, @C: *; A ∨ B; [A; C]; [B; C]; C] ^ {
-  a inject₀, f₀, _  ^ a f₀,
-  b inject₁, _,  f₁ ^ b f₁
+  a inject₀, f, _ ^ a f,
+  b inject₁, _, g ^ b g
 }
 
 bizen: ∨ bifunctor {
@@ -128,3 +128,13 @@ bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∨ B) ≍_to_=] {
     a inject₁ ^ a ≍_reflect
   }
 }
+
+## equality is decided where `≍` agreeth with it.
+show let ≍_decide: [@: A ≍_to_=; a, b: A; (a = b) ∨ (a ≠ b)]
+  ^ (a ≍ b) inspect @𝟚 @{_ ^ (a = b) ∨ (a ≠ b)} {
+    yea, known ^ (a ≍_= b known) inject₀,
+    nay, known ^ {
+      same ^ match ((a ≍_reflect) symmetry) transit (((a ≍) leibnitz same)
+        transit known) {}
+    } inject₁
+  }

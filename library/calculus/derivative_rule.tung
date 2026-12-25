@@ -1,0 +1,159 @@
+bring algebra/continuum.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/share.tung
+bring calculus/size.tung
+bring collection/list.tung
+bring homotopy/truncate.tung
+bring is.tung
+bring logic/and.tung
+bring number/natural.tung
+
+# the rules of derivatives over any `continuum`, on an interval `[a, b]`. each
+# rule writeth the error of the whole as a sum of terms that hold an error of a
+# part, and asketh of each part a share small enough. no axiom is needed.
+## `w` is `zero`, so it lieth within any share.
+let lemma_none
+  : [@: R continuum; e, s, w: R; e_positive: e positive;
+    s_nonnegative: s nonnegative; none: w = zero; w within (e · s)]
+  ^ (none symmetry) rewrite @R @zero @w @{v ^ v within (e · s)}
+    ((e · s) within_centre
+      ((e_positive positive_nonnegative) multiply s_nonnegative))
+
+## a function that keepeth one value hath the derivative `zero`.
+show let ∂_constant: [@: R continuum; k, a, b: R; {_: R ^ zero} ∂ {_ ^ k} a b]
+  ^ {
+    c, _, e, e_positive ^
+      (comatch {
+        main             ^ one,
+        main_positive    ^ one_positive,
+        x law _ s _ near ^
+          e lemma_none s ((k + (k -)) + ((zero · (x + (c -))) -)) e_positive
+            (near within_nonnegative)
+            (>{‥, k, x, c, list~empty} solve
+              ((v₀ + (v₀ -)) + ((zero · (v₁ + (v₂ -))) -)) nothing reflect)
+      }) inside
+  }
+
+## the identity hath the derivative `one`.
+show let ∂_identity: [@: R continuum; a, b: R; {_: R ^ one} ∂ {x ^ x} a b] ^ {
+  c, _, e, e_positive ^
+    (comatch {
+      main             ^ one,
+      main_positive    ^ one_positive,
+      x law _ s _ near ^
+        e lemma_none s ((x + (c -)) + ((one · (x + (c -))) -)) e_positive
+          (near within_nonnegative)
+          (>{‥, x, c, list~empty} solve
+            ((v₀ + (v₁ -)) + ((one · (v₀ + (v₁ -))) -)) nothing reflect)
+    }) inside
+}
+
+## the error of a sum, over values so that no function is unfolded.
+let lemma_sum
+  : [@: R continuum; u, p, m, v, q, n, t, e, s: R;
+    former: ((u + (p -)) + ((m · t) -)) within ((e · half) · s);
+    latter: ((v + (q -)) + ((n · t) -)) within ((e · half) · s);
+    (((u + v) + ((p + q) -)) + (((m + n) · t) -)) within (e · s)]
+  ^ (former within_add latter) within_as
+    (>{‥, u, p, m, v, q, n, t, list~empty} solve
+      (((v₀ + (v₁ -)) + ((v₂ · v₆) -)) + ((v₃ + (v₄ -)) + ((v₅ · v₆) -)))
+      (((v₀ + v₃) + ((v₁ + v₄) -)) + (((v₂ + v₅) · v₆) -)) reflect)
+    ((((e · half) +_· (e · half) s) symmetry) transit
+      ((_ · s) leibnitz (e halves)))
+
+## a sum hath the sum of the derivatives.
+show let ∂_+
+  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b: R; first: g₀ ∂ f₀ a b;
+    other: g₁ ∂ f₁ a b; {x ^ (x g₀) + (x g₁)} ∂ {x ^ (x f₀) + (x f₁)} a b]
+  ^ {
+    c, held, e, e_positive ^ {
+      r, q ^ (
+        let d ^ r.main lesser_make q.main r.main_positive q.main_positive
+        yield comatch {
+          main                        ^ d.main,
+          main_positive               ^ d.main_positive,
+          x law inside_x s small near ^
+            (x f₀) lemma_sum (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x + (c -)) e s
+              (x r.law inside_x s (small at_most_transit d.former) near)
+              (x q.law inside_x s (small at_most_transit d.latter) near)
+        }
+      )
+    } open₂ (c first held (e · half) (e_positive half_positive))
+      (c other held (e · half) (e_positive half_positive))
+  }
+
+let lemma_negate
+  : [@: R continuum; u, p, m, t, d: R;
+    held: ((u + (p -)) + ((m · t) -)) within d;
+    (((u -) + ((p -) -)) + (((m -) · t) -)) within d]
+  ^ (held within_-) within_as
+    (>{‥, u, p, m, t, list~empty} solve (((v₀ + (v₁ -)) + ((v₂ · v₃) -)) -)
+      (((v₀ -) + ((v₁ -) -)) + (((v₂ -) · v₃) -)) reflect) reflect
+
+## a negated function hath the negated derivative.
+show let ∂_-
+  : [@: R continuum; g, f: [R; R]; a, b: R; held: g ∂ f a b;
+    {x ^ (x g) -} ∂ {x ^ (x f) -} a b]
+  ^ {
+    c, inside_c, e, e_positive ^
+      squash truncate~out {
+        r ^
+          (comatch {
+            main                        ^ r.main,
+            main_positive               ^ r.main_positive,
+            x law inside_x s small near ^
+              (x f) lemma_negate (c f) (c g) (x + (c -)) (e · s)
+                (x r.law inside_x s small near)
+          }) inside
+      } (c held inside_c e e_positive)
+  }
+
+# the sizes, shares, and radii are inputs, so that no proof here unfoldeth how
+# they were made.
+let lemma_continuous
+  : [@: R continuum; g, f: [R; R]; a, b, c, e: R; k: (c g) size;
+    d: (one + k.main) share e; r: (g local f a b c one) radius;
+    l: r.main lesser d.main;
+    {
+      h ^
+        [x: R; x between a b; (x + (c -)) within h;
+          ((x f) + ((c f) -)) within e]
+    } radius]
+  ^ comatch {
+    main                ^ l.main,
+    main_positive       ^ l.main_positive,
+    x law inside_x near ^
+      ((x f) rise_within (c f) (c g) (x + (c -)) k.main one l.main
+        (one at_most_reflect) near k.law
+        (x r.law inside_x l.main l.former near)) within_wide
+        (((one + k.main) scale_at_most l.main d.main
+          (k.main one_more k.main_nonnegative) l.latter) at_most_transit d.law)
+  }
+
+## a function with a derivative is continuous.
+show let ∂_continuous
+  : [@: R continuum; g, f: [R; R]; a, b: R; held: g ∂ f a b; f continuous a b]
+  ^ {
+    c, inside_c, e, e_positive ^ (
+      let k ^ (c g) size~make
+      let d
+        ^ (one + k.main) share~make e (k.main one_more k.main_nonnegative)
+          e_positive
+      yield squash truncate~out {
+        r ^
+          (g lemma_continuous f a b c e k d r
+            (r.main lesser_make d.main r.main_positive d.main_positive)) inside
+      } (c held inside_c one one_positive)
+    )
+  }

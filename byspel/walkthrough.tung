@@ -198,6 +198,16 @@ bundle tagged: [A: *; *] {
 
 let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, same ^ reflect }
 
+# a bundle may name parents after `*`. their fields become its own, and the
+# parent itself is a field that beareth its name.
+bundle smith: * wight { craft: string }
+
+let worker: smith ^ comatch { name ^ 'wayland', eld ^ 40, craft ^ 'iron' }
+
+let grown: smith ^ comatch { wight ^ older, craft ^ worker.craft }
+
+let worker_eld: ℕ ^ worker.wight.eld + grown.eld
+
 # 10. collections
 # `‥` putteth a value before a list. `list~empty` is qualified, since tables
 # have an `empty` too.

@@ -71,6 +71,16 @@ cases =
 
       """
     ),
+    ( "a bundle's parents stand as a class's do",
+      "bundle box: [A:*;*] A   duo,(ℤ duo) other{value:A}\nbundle holder: [domain: *; codomain: *; *] domain long_parent_name codomain, codomain other_parent{value: ℤ}\n",
+      """
+      bundle box: [A: *; *] A duo, (ℤ duo) other { value: A }
+
+      bundle holder: [domain, codomain: *; *] domain long_parent_name codomain,
+        codomain other_parent { value: ℤ }
+
+      """
+    ),
     ( "redundant parentheses are dropped where the parse cannot change",
       "let a ^ (m map)\nlet b ^ g ((x)) (h) f(x)y [(q r); (c)]\nlet c ^ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)\nlet d ^ ({a ^ (a f)})\nlet e ^ (a /* kept */ b)\nyield (a b)\n",
       """

@@ -20,6 +20,7 @@ bring homotopy/truth.tung
 bring is.tung
 bring logic/or.tung
 bring number/real.tung
+bring relation/equivalence.tung
 
 # `ℝ quotient ≈` is the real line for proofs: `+` and `·` are lifted by
 # `map₂` and `-` by `map`, each through its `≈` congruence, and `inside_+`
@@ -34,6 +35,12 @@ bring number/real.tung
 # witness the truncation hideth. no order bizen is given. `approximate` doth
 # not respect `≈`, so the sequences stay for computing and nothing printeth a
 # quotient real.
+show let ≈_equivalence: ≈ equivalence ^ comatch {
+  reflect  ^ ≈_reflect,
+  symmetry ^ ≈_symmetry,
+  transit  ^ ≈_transit
+}
+
 bizen: (ℝ quotient ≈) hath_+ {
   + ^
     + map₂ {a, a′, b, r ^ a +_≈ a′ b b r (b ≈_reflect)} {
@@ -160,8 +167,8 @@ let lemma_map: [@A, @B: *; f: [A; B]; A truncate; B truncate]
 ## the quotient.
 let lift
   : [relation: [ℝ; ℝ; truth];
-    former: [a, a′, b: ℝ; a ≈ a′; (a relation b).proof; (a′ relation b).proof];
-    latter: [a, b, b′: ℝ; b ≈ b′; (a relation b).proof; (a relation b′).proof];
+    former: [a, a′, b: ℝ; a ≈ a′; (a relation b).main; (a′ relation b).main];
+    latter: [a, b, b′: ℝ; b ≈ b′; (a relation b).main; (a relation b′).main];
     ℝ quotient ≈; ℝ quotient ≈; truth]
   ^ truth_set out₂ relation {
     a, a′, b, r ^
@@ -179,8 +186,8 @@ let lemma_truncate_proposition: [A: *; (A truncate) proposition]
 
 ## each relation's truth value on `ℝ`, and how `≈` keepeth it on each side.
 let at_most_relation: [a, b: ℝ; truth] ^ comatch {
-  proof             ^ a real~at_most b,
-  proof_proposition ^ a lemma_at_most_proposition b
+  main             ^ a real~at_most b,
+  main_proposition ^ a lemma_at_most_proposition b
 }
 
 let at_most_former
@@ -192,8 +199,8 @@ let at_most_latter
   ^ a real~at_most_transit b b′ ab (b ≈_at_most_former b′ r)
 
 let below_relation: [a, b: ℝ; truth] ^ comatch {
-  proof             ^ (a real~below b) truncate,
-  proof_proposition ^ (a real~below b) lemma_truncate_proposition
+  main             ^ (a real~below b) truncate,
+  main_proposition ^ (a real~below b) lemma_truncate_proposition
 }
 
 let below_former
@@ -207,8 +214,8 @@ let below_latter
   ^ {u ^ a ≈_below_≈ a b b′ (a ≈_reflect) r u} lemma_map ab
 
 let apart_relation: [a, b: ℝ; truth] ^ comatch {
-  proof             ^ (a real~apart b) truncate,
-  proof_proposition ^ (a real~apart b) lemma_truncate_proposition
+  main             ^ (a real~apart b) truncate,
+  main_proposition ^ (a real~apart b) lemma_truncate_proposition
 }
 
 let apart_former
@@ -238,14 +245,14 @@ let apart_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
 
 ## `s` is at most `t`: every representative of `s` is at most every one of
 ## `t`, as `real.tung`'s `at_most` saith.
-show let at_most: [s, t: ℝ quotient ≈; *] ^ (s at_most_truth t).proof
+show let at_most: [s, t: ℝ quotient ≈; *] ^ (s at_most_truth t).main
 
 ## `s` is tightly below `t`: some step showeth a representative of `t` above
 ## one of `s`, though not which.
-show let below: [s, t: ℝ quotient ≈; *] ^ (s below_truth t).proof
+show let below: [s, t: ℝ quotient ≈; *] ^ (s below_truth t).main
 
 ## `s` and `t` are apart: one is tightly below the other, though not which.
-show let apart: [s, t: ℝ quotient ≈; *] ^ (s apart_truth t).proof
+show let apart: [s, t: ℝ quotient ≈; *] ^ (s apart_truth t).main
 
 ## the order's relations are propositions, as their truth values say.
 show let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition]
@@ -253,11 +260,11 @@ show let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition
 
 show let below_proposition: [s, t: ℝ quotient ≈; (s below t) proposition] ^ {
   _, _ ^ proposition_proposition
-} induction₂ {a, b ^ (a below_relation b).proof_proposition} s t
+} induction₂ {a, b ^ (a below_relation b).main_proposition} s t
 
 show let apart_proposition: [s, t: ℝ quotient ≈; (s apart t) proposition] ^ {
   _, _ ^ proposition_proposition
-} induction₂ {a, b ^ (a apart_relation b).proof_proposition} s t
+} induction₂ {a, b ^ (a apart_relation b).main_proposition} s t
 
 ## every real is at most itself.
 show let at_most_reflect: [s: ℝ quotient ≈; s at_most s] ^ {
@@ -339,8 +346,8 @@ show let apart_tight: [s, t: ℝ quotient ≈; (s apart t) ¬; s = t] ^ {
 # the inverse. a real apart from `zero` hath one inverse, so its inverse is
 # found from any witness of apartness, which the truncation hideth.
 bundle reciprocate_of: [s: ℝ quotient ≈; *] {
-  value: ℝ quotient ≈,
-  law  : (s · value) = one
+  main: ℝ quotient ≈,
+  law : (s · main) = one
 }
 
 ## a real hath one inverse at most: `r = r · (s · r′) = (s · r) · r′ = r′`.
@@ -348,8 +355,8 @@ let lemma_reciprocate_of_proposition
   : [s: ℝ quotient ≈; (s reciprocate_of) proposition]
   ^ {
     u, u′ ^ (
-      let r ^ u.value
-      let r′ ^ u′.value
+      let r ^ u.main
+      let r′ ^ u′.main
       let same: r = r′
         ^ (((r ·_one) is~symmetry) is~transit
           ((r ·) is~leibnitz (u′.law is~symmetry))) is~transit
@@ -359,8 +366,8 @@ let lemma_reciprocate_of_proposition
       let path ^ same =_to_≡
       yield {
         i ^ comatch {
-          value ^ i path,
-          law   ^
+          main ^ i path,
+          law  ^
             i
               ({j ^ (s · (j path)) = one} proposition_path_over {
                 _ ^ quotient~squash =_proposition
@@ -376,15 +383,15 @@ let lemma_reciprocate_of: [s: ℝ quotient ≈; s apart zero; s reciprocate_of] 
   a ^
     ((a quotient~inside) lemma_reciprocate_of_proposition) truncate~out {
       w ^ comatch {
-        value ^ (a real~reciprocate w) quotient~inside,
-        law   ^ (a · (a real~reciprocate w)) relate_= one (a ·_reciprocate_≈ w)
+        main ^ (a real~reciprocate w) quotient~inside,
+        law  ^ (a · (a real~reciprocate w)) relate_= one (a ·_reciprocate_≈ w)
       }
     }
 } s
 
 ## the inverse of a real apart from `zero`.
 show let reciprocate: [s: ℝ quotient ≈; apart_zero: s apart zero; ℝ quotient ≈]
-  ^ (s lemma_reciprocate_of apart_zero).value
+  ^ (s lemma_reciprocate_of apart_zero).main
 
 ## a real times its inverse is `one`.
 show let ·_reciprocate

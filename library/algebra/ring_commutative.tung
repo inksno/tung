@@ -12,14 +12,14 @@ show class ring_commutative: [carrier: *; *] carrier ring {
 }
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: A ring_commutative; a: A; ℕ; A] ^ {
+show let power: [@: carrier ring_commutative; a: carrier; ℕ; carrier] ^ {
   0      ^ one,
   m next ^ a · (a power m)
 }
 
 ## the middle factors of four may change places.
 let lemma_middle
-  : [@: A ring_commutative; a, b, c, d: A;
+  : [@: carrier ring_commutative; a, b, c, d: carrier;
     ((a · b) · (c · d)) = ((a · c) · (b · d))]
   ^ >{transit,
     a ·_· b (c · d),
@@ -31,7 +31,7 @@ let lemma_middle
 
 ## the power of a product is the product of the powers.
 show let ·_power
-  : [@: A ring_commutative; a, b: A; n: ℕ;
+  : [@: carrier ring_commutative; a, b: carrier; n: ℕ;
     ((a · b) power n) = ((a power n) · (b power n))]
   ^ match n {
     0      ^ (one one_·) symmetry,
@@ -42,7 +42,7 @@ show let ·_power
 
 ## a double power is the power of the square.
 show let power_double
-  : [@: A ring_commutative; a: A; n: ℕ;
+  : [@: carrier ring_commutative; a: carrier; n: ℕ;
     (a power (n double)) = ((a · a) power n)]
   ^ match n {
     0      ^ reflect,
@@ -51,7 +51,8 @@ show let power_double
         ((a ·_· a ((a · a) power m)) symmetry)
   }
 
-show let one_power: [@: A ring_commutative; n: ℕ; ((one @A) power n) = one]
+show let one_power
+  : [@: carrier ring_commutative; n: ℕ; ((one @carrier) power n) = one]
   ^ match n {
     0      ^ reflect,
     m next ^ ((one · _) leibnitz (m one_power)) transit (one one_·)

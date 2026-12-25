@@ -92,7 +92,7 @@ functionRecursionTests library example =
       | (label, expected, source) <-
           [ ("an unrelated function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree; other:[ℕ;tree]; ℕ] ^ match x {tip ^ 0, _ node children ^ (0 other) bad other}"),
             ("a shadowing function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree;ℕ] ^ match x {tip ^ 0, _ node children ^ (let children:[ℕ;tree] ^ {_ ^ x} yield (0 children) bad)}"),
-            ("a function field must return the decreasing value before a recursive call", "cannot unify [ℕ; ℕ] with ℕ", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ children bad}"),
+            ("a function field must return the decreasing value before a recursive call", "cannot unify [natural~ℕ; natural~ℕ] with natural~ℕ", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ children bad}"),
             ("a generic function input cannot inherit pointwise evidence", "a recursive call must pass a direct child of the matched input", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ (let run:[call:[ℕ;tree];ℕ] ^ (0 call) bad yield children run)}"),
             ("a function descendant must retain its actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n fan;ℕ] ^ match x {stop ^ 0, children more ^ match reflect children @0 {stop ^ 1, smaller more ^ 0 bad (reflect smaller @1)}}"),
             ("a recursive name without a decreasing input cannot be passed as a value", "a recursive reference to 'bad' must only be called", "let bad:[ℕ;ℕ] ^ {0 ^ 0, n next ^ (let run ^ bad yield n run)}"),

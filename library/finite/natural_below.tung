@@ -7,16 +7,16 @@ bring is.tung
 bring number/natural.tung
 bring order/hath_at_most.tung
 
-## the numbers below `n`: `least` is `0`, and `after` steppeth up while the
+## the numbers below `n`: `zero` is `0`, and `next` steppeth up while the
 ## bound steppeth with it, so `0 natural_below` hath no value.
 show type natural_below: [ℕ; *] {
-  least: [@n: ℕ; (n next) natural_below],
-  after: [@n: ℕ; n natural_below; (n next) natural_below]
+  zero: [@n: ℕ; (n natural~next) natural_below],
+  next: [@n: ℕ; n natural_below; (n natural~next) natural_below]
 }
 
 let to_ℕ: [@n: ℕ; n natural_below; ℕ] ^ {
-  least   ^ 0,
-  i after ^ (i to_ℕ) next
+  zero   ^ 0,
+  i next ^ (i to_ℕ) natural~next
 }
 
 ## the number a value below a bound nameth.
@@ -24,55 +24,56 @@ bizen: [@n: ℕ; (n natural_below) hath_to ℕ] { convert ^ to_ℕ }
 
 ## a value of `n natural_below` lieth below `n`.
 show let to_below: [@n: ℕ; i: n natural_below; (i to @ℕ) below n] ^ match i {
-  least   ^ reflect,
-  j after ^ j to_below
+  zero   ^ reflect,
+  j next ^ j to_below
 }
 
 ## the number `k`, bounded below a bound it lieth below.
 show let bound: [n, k: ℕ; below: k below n; n natural_below] ^ match n, k {
-  0,      _      ^ match below {},
-  _ next, 0      ^ least,
-  m next, j next ^ (m bound j below) after
+  0,              _              ^ match below {},
+  _ natural~next, 0              ^ zero,
+  m natural~next, j natural~next ^ (m bound j below) next
 }
 
 ## bounding a number and naming it again giveth the number back.
 show let bound_to: [n, k: ℕ; below: k below n; ((n bound k below) to @ℕ) = k]
   ^ match n, k {
-    0,      _      ^ match below {},
-    _ next, 0      ^ reflect,
-    m next, j next ^ next leibnitz (m bound_to j below)
+    0,              _              ^ match below {},
+    _ natural~next, 0              ^ reflect,
+    m natural~next, j natural~next ^ natural~next leibnitz (m bound_to j below)
   }
 
 ## the greatest number below `n next`.
-show let last: [n: ℕ; (n next) natural_below] ^ match n {
-  0      ^ least,
-  m next ^ (m last) after
+show let last: [n: ℕ; (n natural~next) natural_below] ^ match n {
+  0              ^ zero,
+  m natural~next ^ (m last) next
 }
 
 ## values that name one number are one value.
-let lemma_to_inject
+show let to_inject
   : [@n: ℕ; i, j: n natural_below; same: (i to @ℕ) = (j to @ℕ); i = j]
   ^ match i, j {
-    least,    least    ^ reflect,
-    least,    _ after  ^ match ({c ^ c ≍ 0} leibnitz same) {},
-    _ after,  least    ^ match ({c ^ c ≍ 0} leibnitz same) {},
-    i′ after, j′ after ^
-      after leibnitz (i′ lemma_to_inject j′ (same next_inject))
+    zero,    zero    ^ reflect,
+    zero,    _ next  ^ match ({c ^ c ≍ 0} leibnitz same) {},
+    _ next,  zero    ^ match ({c ^ c ≍ 0} leibnitz same) {},
+    i′ next, j′ next ^ next leibnitz (i′ to_inject j′ (same next_inject))
   }
 
 ## the number `k` below `n next`, or `0` when `k` is above `n`.
-let clamp: [n, k: ℕ; (n next) natural_below] ^ match n, k {
-  _,      0      ^ least,
-  0,      _ next ^ least,
-  m next, j next ^ (m clamp j) after
+let clamp: [n, k: ℕ; (n natural~next) natural_below] ^ match n, k {
+  _,              0              ^ zero,
+  0,              _ natural~next ^ zero,
+  m natural~next, j natural~next ^ (m clamp j) next
 }
 
-let lemma_clamp_to: [n, k: ℕ; below: k below (n next); ((n clamp k) to @ℕ) = k]
+let lemma_clamp_to
+  : [n, k: ℕ; below: k below (n natural~next); ((n clamp k) to @ℕ) = k]
   ^ match n, k {
-    0,      0      ^ reflect,
-    _ next, 0      ^ reflect,
-    0,      _ next ^ match below {},
-    m next, j next ^ next leibnitz (m lemma_clamp_to j below)
+    0,              0              ^ reflect,
+    _ natural~next, 0              ^ reflect,
+    0,              _ natural~next ^ match below {},
+    m natural~next, j natural~next ^
+      natural~next leibnitz (m lemma_clamp_to j below)
   }
 
 ## numbers that are not equal compare `nay`.
@@ -87,15 +88,15 @@ let lemma_≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay]
 ## number's value taketh the place of whichever number went to the greatest
 ## place.
 let lemma_pigeonhole
-  : [n: ℕ; f: [ℕ; ℕ]; into: [i: ℕ; i below (n next); (i f) below n];
-    inject: [i, j: ℕ; i below (n next); j below (n next); (i f) = (j f); i = j];
-    𝟘]
+  : [n: ℕ; f: [ℕ; ℕ]; into: [i: ℕ; i below (n natural~next); (i f) below n];
+    inject: [i, j: ℕ; i below (n natural~next); j below (n natural~next);
+      (i f) = (j f); i = j]; 𝟘]
   ^ match n {
-    0      ^ match (0 into reflect) {},
-    m next ^ (
-      let t ^ m next
-      let up: [i: ℕ; held: i below t; i below (t next)]
-        ^ i below_transit t (t next) held (t below_next)
+    0              ^ match (0 into reflect) {},
+    m natural~next ^ (
+      let t ^ m natural~next
+      let up: [i: ℕ; held: i below t; i below (t natural~next)]
+        ^ i below_transit t (t natural~next) held (t below_next)
       let top_unique: [i: ℕ; held: i below t; same: (i f) = (t f); 𝟘]
         ^ t below_self
           ((i inject t (i up held) (t below_next) same) rewrite @ℕ @i @t @{
@@ -138,8 +139,8 @@ let lemma_pigeonhole
 ## the pigeonhole principle: `n next` values cannot go to `n` places, each to
 ## a place of its own.
 show let pigeonhole
-  : [n: ℕ; f: [(n next) natural_below; n natural_below];
-    inject: [i, j: (n next) natural_below; (i f) = (j f); i = j]; 𝟘]
+  : [n: ℕ; f: [(n natural~next) natural_below; n natural_below];
+    inject: [i, j: (n natural~next) natural_below; (i f) = (j f); i = j]; 𝟘]
   ^ (
     let h: [ℕ; ℕ] ^ {k ^ ((n clamp k) f) to @ℕ}
     yield n lemma_pigeonhole h {k, _ ^ ((n clamp k) f) to_below} {
@@ -147,7 +148,7 @@ show let pigeonhole
         (n lemma_clamp_to k below_k) symmetry,
         (to @ℕ) leibnitz
           ((n clamp k) inject (n clamp l)
-            (((n clamp k) f) lemma_to_inject ((n clamp l) f) same)),
+            (((n clamp k) f) to_inject ((n clamp l) f) same)),
         n lemma_clamp_to l below_l
       }
     }

@@ -3,7 +3,7 @@ module Test.Effect (group) where
 
 import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
-import Test.Compile (compileProject)
+import Test.Compile (compileProject, naturalModule)
 import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung.Core
@@ -143,17 +143,17 @@ tests library example =
     -- prove `𝟘`, so each is checked against the operation's equations, in
     -- whatever file it standeth. the library's own models check with it.
     accepts "any file may give a model that computeth as the host doth" $
-      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, 0 ^ a, a, b next ^ (a plus b) next} "),
+      compileAlone (prelude ++ "let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, 0 ^ a, a, b next ^ (a plus b) next} "),
     rejectContaining "a model of the library's file must compute as the host doth" "equation 1" $
-      compileWith library "number/natural.tung" (prelude ++ "let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, _ ^ a} "),
+      compileWith library "number/natural.tung" (concat (Map.elems naturalModule) ++ " let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, _ ^ a} "),
     rejectContaining "a model that differeth on one literal is rejected" "equation 1" $
-      compile (prelude ++ "let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, 0 ^ a, 7, 1 ^ 9, a, b next ^ (a plus b) next} "),
+      compileAlone (prelude ++ "let plus:[ℕ; ℕ; ℕ] ^ 'add_natural' foreign {a, 0 ^ a, 7, 1 ^ 9, a, b next ^ (a plus b) next} "),
     rejectContaining "a sign's model is checked at zero" "equation 0" $
-      compile "let minus:[ℤ; ℤ] ^ 'negate_integer' foreign {n nonnegative ^ n next_negative, n next_negative ^ (n next) nonnegative} ",
+      compile "bring number/natural.tung let minus:[ℤ; ℤ] ^ 'negate_integer' foreign {n nonnegative ^ n next_negative, n next_negative ^ (n next) nonnegative} ",
     rejectContaining "a model whose equations name another operation needeth it bound" "needeth host key 'add_natural' bound first" $
-      compile "let times:[ℕ; ℕ; ℕ] ^ 'multiply_natural' foreign {_, _ ^ 0} ",
+      compileAlone "let times:[ℕ; ℕ; ℕ] ^ 'multiply_natural' foreign {_, _ ^ 0} ",
     rejectContaining "an operation without equations hath no model" "may have no model" $
-      compile "let shown:[ℕ; string] ^ 'natural_to_string' foreign {_ ^ ''} ",
+      compileAlone "let shown:[ℕ; string] ^ 'natural_to_string' foreign {_ ^ ''} ",
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
       compile "let wrap:[@A:*; a: A; A effect] ^ 'effect_pure' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
@@ -173,6 +173,8 @@ tests library example =
   ]
   where
     compile = compileWith library "effect_example.tung"
+    -- beside a file of `ℕ` that bindeth no host key.
+    compileAlone = compileWith (withModules (Map.toList naturalModule) library) "effect_example.tung"
     -- a simulated host readeth queued lines and recordeth written text.
     run source inputs = compile source >>= (`runSimulated` inputs)
 

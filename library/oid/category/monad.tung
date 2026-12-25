@@ -9,14 +9,13 @@ show bundle monad: [@: object category; F: object ⇒ object; *] {
   pure     : functor~identity ⇛ F,
   flat     : (F functor~▷ F) ⇛ F,
   pure_flat: [@a: object;
-    (((a F.object) pure.component) semigroupoid~▽ (a flat.component)) =
+    (((a F.object) pure.main) semigroupoid~▽ (a flat.main)) =
       category~identity],
   map_pure_flat: [@a: object;
-    (((a pure.component) F.map) semigroupoid~▽ (a flat.component)) =
-      category~identity],
+    (((a pure.main) F.map) semigroupoid~▽ (a flat.main)) = category~identity],
   flat_flat: [@a: object;
-    (((a F.object) flat.component) semigroupoid~▽ (a flat.component)) =
-      (((a flat.component) F.map) semigroupoid~▽ (a flat.component))]
+    (((a F.object) flat.main) semigroupoid~▽ (a flat.main)) =
+      (((a flat.main) F.map) semigroupoid~▽ (a flat.main))]
 }
 
 ## an adjunction induceth a monad.
@@ -26,29 +25,29 @@ show let ⊣_monad
   ^ comatch {
     pure ^ adjoint.unit,
     flat ^ comatch {
-      a component       ^ ((a F.object) adjoint.counit.component) G.map,
+      a main            ^ ((a F.object) adjoint.counit.main) G.map,
       f natural @a₀ @a₁ ^ (
         let g ^ f F.map
         yield >{transit,
-          (((g G.map) F.map) G.▽_map ((a₁ F.object) adjoint.counit.component))
+          (((g G.map) F.map) G.▽_map ((a₁ F.object) adjoint.counit.main))
             symmetry,
           G.map leibnitz (g adjoint.counit.natural),
-          ((a₀ F.object) adjoint.counit.component) G.▽_map g
+          ((a₀ F.object) adjoint.counit.main) G.▽_map g
         }
       )
     },
     pure_flat @a     ^ adjoint.triangle₁ @(a F.object),
     map_pure_flat @a ^ >{transit,
-      (((a adjoint.unit.component) F.map) G.▽_map
-        ((a F.object) adjoint.counit.component)) symmetry,
+      (((a adjoint.unit.main) F.map) G.▽_map ((a F.object) adjoint.counit.main))
+        symmetry,
       G.map leibnitz (adjoint.triangle₀ @a),
       G.identity_map @(a F.object)
     },
     flat_flat @a ^ (
-      let e ^ (a F.object) adjoint.counit.component
+      let e ^ (a F.object) adjoint.counit.main
       yield >{transit,
-        (((((a F.object) G.object) F.object) adjoint.counit.component) G.▽_map
-          e) symmetry,
+        (((((a F.object) G.object) F.object) adjoint.counit.main) G.▽_map e)
+          symmetry,
         G.map leibnitz ((e adjoint.counit.natural) symmetry),
         ((e G.map) F.map) G.▽_map e
       }

@@ -12,35 +12,44 @@ bring is.tung
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
 show bundle homomorphism: [domain, codomain: *; @: domain ring;
-  @: codomain ring; *] {
-    map  : [domain; codomain],
-    +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))],
-    ·_map: [a, b: domain; ((a · b) map) = ((a map) · (b map))]
+  @: codomain ring; *] domain group_homomorphism~homomorphism codomain {
+    ·_main: [a, b: domain; ((a · b) main) = ((a main) · (b main))]
   }
 
-## the additive group homomorphism that a ring homomorphism keepeth.
-let additive
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    domain group_homomorphism~homomorphism codomain]
-  ^ comatch { map ^ f.map, +_map ^ f.+_map }
+show let identity: [@: domain ring; domain homomorphism domain] ^ comatch {
+  a main     ^ a,
+  _ +_main _ ^ reflect,
+  _ ·_main _ ^ reflect
+}
+
+## a homomorphism after another is one.
+show let compose
+  : [@: domain ring; @: middle ring; @: codomain ring;
+    f: domain homomorphism middle; g: middle homomorphism codomain;
+    domain homomorphism codomain]
+  ^ comatch {
+    homomorphism ^ f.homomorphism group_homomorphism~compose g.homomorphism,
+    a ·_main b   ^
+      (g.main leibnitz (a f.·_main b)) transit ((a f.main) g.·_main (b f.main))
+  }
 
 ## the values that `f` sendeth to `zero`.
 show let kernel
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     a: domain; *]
-  ^ (a f.map) = zero
+  ^ (a f.main) = zero
 
 ## a homomorphism sendeth `zero` to `zero`.
-show let zero_map
+show let zero_main
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    ((zero @domain) f.map) = zero]
-  ^ (f additive) group_homomorphism~zero_map
+    ((zero @domain) f.main) = zero]
+  ^ f.homomorphism group_homomorphism~zero_main
 
 ## a homomorphism sendeth a negation to the negation.
-show let -_map
+show let -_main
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a: domain; ((a -) f.map) = ((a f.map) -)]
-  ^ (f additive) group_homomorphism~-_map a
+    a: domain; ((a -) f.main) = ((a f.main) -)]
+  ^ f.homomorphism group_homomorphism~-_main a
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
@@ -48,18 +57,18 @@ show let kernel_ideal
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     (f kernel) ideal]
   ^ comatch {
-    zero_in       ^ f zero_map,
-    +_in          ^ (f additive) kernel_+,
-    -_in          ^ (f additive) kernel_-,
+    zero_in       ^ f zero_main,
+    +_in          ^ f.homomorphism kernel_+,
+    -_in          ^ f.homomorphism kernel_-,
     r ·_in a in_a ^ >{transit,
-      r f.·_map a,
-      ((r f.map) ·) leibnitz in_a,
-      (r f.map) ·_zero
+      r f.·_main a,
+      ((r f.main) ·) leibnitz in_a,
+      (r f.main) ·_zero
     },
     a in_· r in_a ^ >{transit,
-      a f.·_map r,
-      (_ · (r f.map)) leibnitz in_a,
-      (r f.map) zero_·
+      a f.·_main r,
+      (_ · (r f.main)) leibnitz in_a,
+      (r f.main) zero_·
     }
   }
 
@@ -67,13 +76,13 @@ show let kernel_ideal
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a, b: domain; equal: (a f.map) = (b f.map); f kernel ((a -) + b)]
-  ^ (f additive) group_homomorphism~fibre_kernel a b equal
+    a, b: domain; equal: (a f.main) = (b f.main); f kernel ((a -) + b)]
+  ^ f.homomorphism group_homomorphism~fibre_kernel a b equal
 
 show let kernel_fibre
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a, b: domain; in_kernel: f kernel ((a -) + b); (a f.map) = (b f.map)]
-  ^ (f additive) group_homomorphism~kernel_fibre a b in_kernel
+    a, b: domain; in_kernel: f kernel ((a -) + b); (a f.main) = (b f.main)]
+  ^ f.homomorphism group_homomorphism~kernel_fibre a b in_kernel
 
 ## `a` and `b` lie in one coset of the kernel.
 show let coset
@@ -88,11 +97,11 @@ show let coset
 show let induced
   : [@: domain ring; @: codomain ring; codomain_set: codomain set;
     f: domain homomorphism codomain; domain quotient (f coset); codomain]
-  ^ codomain_set out f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
+  ^ codomain_set out f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
 
 show let induced_injective
   : [@: domain ring; @: codomain ring; codomain_set: codomain set;
     f: domain homomorphism codomain; s, t: domain quotient (f coset);
     (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
-  ^ codomain_set out_injective f.map {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
+  ^ codomain_set out_injective f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
     (f fibre_kernel) s t

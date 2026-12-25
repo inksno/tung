@@ -14,6 +14,9 @@ module Tung.Identity
     modelledHost,
     recordConstructorName,
     recordFields,
+    recordParents,
+    parentMark,
+    unmarkedField,
     importAlias,
     importNamespace,
     lastQualifiedSegment,
@@ -109,13 +112,30 @@ stripSymbolPrefix prefix symbol = case stripPrefix prefix (symbolName symbol) of
 
 -- a bundle's constructor hath no source name: `comatch` buildeth its values.
 -- its spelling keepeth the fields in order, as `wight.comatch.name.eld`, so a
--- value printeth without the environment; the dot keepeth it out of source.
+-- value printeth without the environment; the dot keepeth it out of source. a
+-- field that holdeth a parent is marked, as in `limit.comatch.:cone.factor`.
 recordConstructorName :: String -> [String] -> String
 recordConstructorName record fields = record ++ concatMap ('.' :) ("comatch" : fields)
 
 -- the fields a bundle's constructor taketh, or nothing for another symbol.
 recordFields :: SymbolId -> Maybe [String]
-recordFields symbol = case segments (symbolName symbol) of
+recordFields = fmap (map unmarkedField) . markedFields
+
+-- the fields that hold a bundle's parents.
+recordParents :: SymbolId -> [String]
+recordParents symbol = [field | Just fields <- [markedFields symbol], mark : field <- fields, mark == parentMark]
+
+-- no name of source beginneth with a colon.
+parentMark :: Char
+parentMark = ':'
+
+unmarkedField :: String -> String
+unmarkedField = \case
+  mark : field | mark == parentMark -> field
+  field -> field
+
+markedFields :: SymbolId -> Maybe [String]
+markedFields symbol = case segments (symbolName symbol) of
   _ : "comatch" : fields -> Just fields
   _ -> Nothing
   where

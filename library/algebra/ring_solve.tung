@@ -47,38 +47,45 @@ bizen: expression hath_zero { zero ^ nothing }
 bizen: expression hath_one { one ^ unit }
 
 ## the atom at a place in a list; past its end, `zero`.
-let at: [@: A hath_zero; A list; ℕ; A] ^ {
+let at: [@: carrier hath_zero; carrier list; ℕ; carrier] ^ {
   list~empty, _      ^ zero,
   a ‥ _,      0      ^ a,
   _ ‥ l,      n next ^ l at n
 }
 
 ## what an expression denoteth when its atoms are the values in a list.
-show let denote: [@: A ring_commutative; expression; A list; A] ^ {
-  i atom,        atoms ^ atoms at i,
-  nothing,       _     ^ zero,
-  unit,          _     ^ one,
-  e₀ sum e₁,     atoms ^ (e₀ denote atoms) + (e₁ denote atoms),
-  e₀ product e₁, atoms ^ (e₀ denote atoms) · (e₁ denote atoms),
-  e negative,    atoms ^ (e denote atoms) -
-}
+show let denote
+  : [@: carrier ring_commutative; expression; carrier list; carrier]
+  ^ {
+    i atom,        atoms ^ atoms at i,
+    nothing,       _     ^ zero,
+    unit,          _     ^ one,
+    e₀ sum e₁,     atoms ^ (e₀ denote atoms) + (e₁ denote atoms),
+    e₀ product e₁, atoms ^ (e₀ denote atoms) · (e₁ denote atoms),
+    e negative,    atoms ^ (e denote atoms) -
+  }
 
 # a sum is a list of signed products, `yea` for a positive one, and a product
 # is a list of atoms.
-let value_product: [@: A ring_commutative; ℕ list; A list; A] ^ {
-  list~empty, _     ^ one,
-  i ‥ m,      atoms ^ (atoms at i) · (m value_product atoms)
-}
+let value_product: [@: carrier ring_commutative; ℕ list; carrier list; carrier]
+  ^ {
+    list~empty, _     ^ one,
+    i ‥ m,      atoms ^ (atoms at i) · (m value_product atoms)
+  }
 
-let value_signed: [@: A ring_commutative; 𝟚 ∧ (ℕ list); A list; A] ^ {
-  yea ⸴ m, atoms ^ m value_product atoms,
-  nay ⸴ m, atoms ^ (m value_product atoms) -
-}
+let value_signed
+  : [@: carrier ring_commutative; 𝟚 ∧ (ℕ list); carrier list; carrier]
+  ^ {
+    yea ⸴ m, atoms ^ m value_product atoms,
+    nay ⸴ m, atoms ^ (m value_product atoms) -
+  }
 
-let value: [@: A ring_commutative; (𝟚 ∧ (ℕ list)) list; A list; A] ^ {
-  list~empty, _     ^ zero,
-  t ‥ p,      atoms ^ (t value_signed atoms) + (p value atoms)
-}
+let value
+  : [@: carrier ring_commutative; (𝟚 ∧ (ℕ list)) list; carrier list; carrier]
+  ^ {
+    list~empty, _     ^ zero,
+    t ‥ p,      atoms ^ (t value_signed atoms) + (p value atoms)
+  }
 
 let put: [ℕ; ℕ list; ℕ list] ^ {
   i, list~empty ^ i ‥ list~empty,
@@ -151,7 +158,7 @@ show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ^ {
 
 # each step keepeth the value.
 let lemma_put
-  : [@: A ring_commutative; i: ℕ; m: ℕ list; atoms: A list;
+  : [@: carrier ring_commutative; i: ℕ; m: ℕ list; atoms: carrier list;
     ((i put m) value_product atoms) = ((atoms at i) · (m value_product atoms))]
   ^ match m {
     list~empty ^ reflect,
@@ -168,7 +175,7 @@ let lemma_put
   }
 
 let lemma_multiply
-  : [@: A ring_commutative; m, n: ℕ list; atoms: A list;
+  : [@: carrier ring_commutative; m, n: ℕ list; atoms: carrier list;
     ((m multiply n) value_product atoms) =
       ((m value_product atoms) · (n value_product atoms))]
   ^ match m {
@@ -182,7 +189,7 @@ let lemma_multiply
   }
 
 let lemma_multiply_signed
-  : [@: A ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: A list;
+  : [@: carrier ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: carrier list;
     ((t multiply_signed r) value_signed atoms) =
       ((t value_signed atoms) · (r value_signed atoms))]
   ^ match t, r {
@@ -199,7 +206,7 @@ let lemma_multiply_signed
   }
 
 let lemma_opposite
-  : [@: A ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: A list;
+  : [@: carrier ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: carrier list;
     known: (t opposite r) = yea;
     ((t value_signed atoms) + (r value_signed atoms)) = zero]
   ^ match t, r {
@@ -216,7 +223,8 @@ let lemma_opposite
   }
 
 let lemma_swap
-  : [@: A ring_commutative; a, b, c: A; (a + (b + c)) = (b + (a + c))]
+  : [@: carrier ring_commutative; a, b, c: carrier;
+    (a + (b + c)) = (b + (a + c))]
   ^ >{transit,
     (a +_+ b c) symmetry,
     (_ + c) leibnitz (a semiring~+_commute b),
@@ -224,8 +232,8 @@ let lemma_swap
   }
 
 let lemma_add
-  : [@: A ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
-    atoms: A list;
+  : [@: carrier ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
+    atoms: carrier list;
     ((t add p) value atoms) = ((t value_signed atoms) + (p value atoms))]
   ^ match p {
     list~empty ^ reflect,
@@ -247,7 +255,8 @@ let lemma_add
   }
 
 let lemma_add_all
-  : [@: A ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list; atoms: A list;
+  : [@: carrier ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list;
+    atoms: carrier list;
     ((p add_all q) value atoms) = ((p value atoms) + (q value atoms))]
   ^ match p {
     list~empty ^ ((q value atoms) zero_+) symmetry,
@@ -259,7 +268,7 @@ let lemma_add_all
   }
 
 let lemma_negate_signed
-  : [@: A ring_commutative; s: 𝟚; m: ℕ list; atoms: A list;
+  : [@: carrier ring_commutative; s: 𝟚; m: ℕ list; atoms: carrier list;
     (((s if nay yea) ⸴ m) value_signed atoms) =
       (((s ⸴ m) value_signed atoms) -)]
   ^ match s {
@@ -268,7 +277,7 @@ let lemma_negate_signed
   }
 
 let lemma_negate_all
-  : [@: A ring_commutative; p: (𝟚 ∧ (ℕ list)) list; atoms: A list;
+  : [@: carrier ring_commutative; p: (𝟚 ∧ (ℕ list)) list; atoms: carrier list;
     ((p negate_all) value atoms) = ((p value atoms) -)]
   ^ match p {
     list~empty  ^ zero_- symmetry,
@@ -281,8 +290,8 @@ let lemma_negate_all
   }
 
 let lemma_multiply_one
-  : [@: A ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
-    atoms: A list;
+  : [@: carrier ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
+    atoms: carrier list;
     ((t multiply_one p) value atoms) =
       ((t value_signed atoms) · (p value atoms))]
   ^ match p {
@@ -297,7 +306,8 @@ let lemma_multiply_one
   }
 
 let lemma_multiply_all
-  : [@: A ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list; atoms: A list;
+  : [@: carrier ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list;
+    atoms: carrier list;
     ((p multiply_all q) value atoms) = ((p value atoms) · (q value atoms))]
   ^ match p {
     list~empty ^ ((q value atoms) zero_·) symmetry,
@@ -310,7 +320,7 @@ let lemma_multiply_all
   }
 
 let lemma_reduce
-  : [@: A ring_commutative; e: expression; atoms: A list;
+  : [@: carrier ring_commutative; e: expression; atoms: carrier list;
     ((e reduce) value atoms) = (e denote atoms)]
   ^ match e {
     i atom    ^ (((atoms at i) · one) +_zero) transit ((atoms at i) ·_one),
@@ -331,7 +341,7 @@ let lemma_reduce
 ## atoms. where the equation holdeth in every commutative ring, `same` is
 ## `reflect`.
 show let solve
-  : [@: A ring_commutative; atoms: A list; e₀, e₁: expression;
+  : [@: carrier ring_commutative; atoms: carrier list; e₀, e₁: expression;
     same: (e₀ reduce) = (e₁ reduce); (e₀ denote atoms) = (e₁ denote atoms)]
   ^ >{transit,
     (e₀ lemma_reduce atoms) symmetry,

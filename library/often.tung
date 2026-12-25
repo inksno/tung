@@ -66,6 +66,8 @@ show fore, mid, aft
 
 show task
 
+show ℕ, next
+
 show hath_≍
 
 show hath_≤, order_partial, order_total

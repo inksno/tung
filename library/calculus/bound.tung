@@ -1,0 +1,260 @@
+bring algebra/continuum.tung
+bring algebra/group_add.tung
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring calculus/derivative.tung
+bring collection/list.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring is.tung
+bring logic/and.tung
+bring logic/or.tung
+
+# bounds in any `continuum`: how `at_most` and `within` go through sums,
+# products, and negation, and the lesser of two radii. the derivative rules and
+# the integral share them.
+show let within_as
+  : [@: R continuum; @a, @b, @d, @e: R; held: a within d; same: a = b;
+    bound: d = e; b within e]
+  ^ match same, bound { reflect, reflect ^ held }
+
+show let within_add
+  : [@: R continuum; @a, @b, @d, @e: R; a within d; b within e;
+    (a + b) within (d + e)]
+  ^ {
+    p ⸴ q, r ⸴ s ^
+      ((p add r) as
+        (>{‥, a, b, d, e, list~empty} solve ((v₂ + (v₀ -)) + (v₃ + (v₁ -)))
+          ((v₂ + v₃) + ((v₀ + v₁) -)) reflect)) ⸴
+        ((q add s) as
+          (>{‥, a, b, d, e, list~empty} solve ((v₂ + v₀) + (v₃ + v₁))
+            ((v₂ + v₃) + (v₀ + v₁)) reflect))
+  }
+
+show let within_-: [@: R continuum; @a, @d: R; a within d; (a -) within d] ^ {
+  p ⸴ q ^
+    (q as (>{‥, a, d, list~empty} solve (v₁ + v₀) (v₁ + ((v₀ -) -)) reflect)) ⸴
+      p
+}
+
+show let at_most_transit
+  : [@: R continuum; @a, @b, @c: R; a at_most b; b at_most c; a at_most c]
+  ^ {
+    p, q ^
+      (p add q) as
+        (>{‥, a, b, c, list~empty} solve ((v₁ + (v₀ -)) + (v₂ + (v₁ -)))
+          (v₂ + (v₀ -)) reflect)
+  }
+
+show let at_most_reflect: [@: R continuum; a: R; a at_most a]
+  ^ (zero_nonnegative @R) as ((a ring~+_-) symmetry)
+
+show let within_wide
+  : [@: R continuum; @a, @d, @e: R; a within d; d at_most e; a within e]
+  ^ {
+    p ⸴ q, r ^
+      (p at_most_transit r) ⸴
+        ((q add r) as
+          (>{‥, a, d, e, list~empty} solve ((v₁ + v₀) + (v₂ + (v₁ -))) (v₂ + v₀)
+            reflect))
+  }
+
+show let within_scale
+  : [@: R continuum; @a, @e, @s: R; a within e; s nonnegative;
+    (s · a) within (s · e)]
+  ^ {
+    p ⸴ q, r ^
+      ((r multiply p) as
+        (>{‥, a, e, s, list~empty} solve (v₂ · (v₁ + (v₀ -)))
+          ((v₂ · v₁) + ((v₂ · v₀) -)) reflect)) ⸴
+        ((r multiply q) as
+          (>{‥, a, e, s, list~empty} solve (v₂ · (v₁ + v₀))
+            ((v₂ · v₁) + (v₂ · v₀)) reflect))
+  }
+
+## a value is at most another or the other way about.
+show let at_most_either
+  : [@: R continuum; a, b: R; (a at_most b) ∨ (b at_most a)]
+  ^ match (b + (a -)) continuum~either {
+    held inject₀ ^ held inject₀,
+    held inject₁ ^
+      (held as
+        (>{‥, a, b, list~empty} solve ((v₁ + (v₀ -)) -) (v₀ + (v₁ -)) reflect))
+        inject₁
+  }
+
+show let equal_from
+  : [@: R continuum; a, b: R; low: a at_most b; high: b at_most a; a = b]
+  ^ >{transit,
+    >{‥, a, b, list~empty} solve v₀ (v₁ + ((v₁ + (v₀ -)) -)) reflect,
+    {w ^ b + (w -)} leibnitz
+      ((b + (a -)) both low
+        (high as
+          (>{‥, a, b, list~empty} solve (v₀ + (v₁ -)) ((v₁ + (v₀ -)) -)
+            reflect))),
+    >{‥, b, list~empty} solve (v₀ + (zero -)) v₀ reflect
+  }
+
+show let invert_positive
+  : [@: R continuum; a: R; held: a positive; (a invert held) positive]
+  ^ {
+    no ^
+      (((held positive_nonnegative) multiply no) as
+        ((>{‥, a, a invert held, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -)
+          reflect) transit (- leibnitz (a ·_invert held)))) one_positive
+  }
+
+show let two_positive: [@: R continuum; ((one @R) + one) positive]
+  ^ one positive_+ one one_positive one_nonnegative
+
+show let half: [@: R continuum; R] ^ (one + one) invert two_positive
+
+show let half_+_half: [@: R continuum; ((half @R) + half) = one]
+  ^ (>{‥, half @R, list~empty} solve (v₀ + v₀) ((one + one) · v₀) reflect)
+    transit ((one + one) ·_invert two_positive)
+
+show let half_positive: [@: R continuum; @e: R; e positive; (e · half) positive]
+  ^ {held ^ e positive_· half held ((one + one) invert_positive two_positive)}
+
+show let halves: [@: R continuum; e: R; ((e · half) + (e · half)) = e]
+  ^ >{transit,
+    >{‥, e, half @R, list~empty} solve ((v₀ · v₁) + (v₀ · v₁)) (v₀ · (v₁ + v₁))
+      reflect,
+    (e ·) leibnitz half_+_half,
+    e monoid_multiply~·_one
+  }
+
+## a value is nonnegative when it cometh as near to being so as is asked.
+show let nonnegative_close
+  : [@: R continuum; a, k: R; k_nonnegative: k nonnegative;
+    each: [e: R; e positive; (a + (e · k)) nonnegative]; a nonnegative]
+  ^ match a decide {
+    yes inject₀ ^ yes,
+    no inject₁  ^ (
+      let two ^ (one @R) + one
+      let more: (two + k) positive ^ two positive_+ k two_positive k_nonnegative
+      let i ^ (two + k) invert more
+      let e ^ (a -) · i
+      let e_positive: e positive
+        ^ (a -) positive_· i (no not_nonnegative)
+          ((two + k) invert_positive more)
+      yield
+        ((((more positive_nonnegative) multiply (e each e_positive)) add
+          (a turn no)) as >{transit,
+            >{‥, a, k, i, list~empty} solve
+              ((((one + one) + v₁) · (v₀ + (((v₀ -) · v₂) · v₁))) + (v₀ -))
+              (((((one + one) + v₁) · v₀) +
+                ((((one + one) + v₁) · v₂) · ((v₀ -) · v₁))) + (v₀ -)) reflect,
+            {w ^ (((two + k) · a) + (w · ((a -) · k))) + (a -)} leibnitz
+              ((two + k) ·_invert more),
+            >{‥, a, k, list~empty} solve
+              (((((one + one) + v₁) · v₀) + (one · ((v₀ -) · v₁))) + (v₀ -)) v₀
+              reflect
+          }) no
+    ) initial
+  }
+
+## the lesser of two positive values.
+show bundle lesser: [@: R continuum; a, b: R; *] {
+  main         : R,
+  main_positive: main positive,
+  former       : main at_most a,
+  latter       : main at_most b
+}
+
+show let lesser_make
+  : [@: R continuum; a, b: R; a_positive: a positive; b_positive: b positive;
+    a lesser b]
+  ^ match a at_most_either b {
+    held inject₀ ^ comatch {
+      main          ^ a,
+      main_positive ^ a_positive,
+      former        ^ a at_most_reflect,
+      latter        ^ held
+    },
+    held inject₁ ^ comatch {
+      main          ^ b,
+      main_positive ^ b_positive,
+      former        ^ held,
+      latter        ^ b at_most_reflect
+    }
+  }
+
+show let scale_at_most
+  : [@: R continuum; e, a, b: R; e_nonnegative: e nonnegative;
+    held: a at_most b; (e · a) at_most (e · b)]
+  ^ (e_nonnegative multiply held) as
+    (>{‥, e, a, b, list~empty} solve (v₀ · (v₂ + (v₁ -)))
+      ((v₀ · v₂) + ((v₀ · v₁) -)) reflect)
+
+## a bound is nonnegative.
+show let within_nonnegative
+  : [@: R continuum; @a, @e: R; a within e; e nonnegative]
+  ^ {
+    p ⸴ q ^
+      e halve
+        ((p add q) as
+          (>{‥, a, e, list~empty} solve ((v₁ + (v₀ -)) + (v₁ + v₀)) (v₁ + v₁)
+            reflect))
+  }
+
+show let within_centre
+  : [@: R continuum; e: R; held: e nonnegative; zero within e]
+  ^ (held as (>{‥, e, list~empty} solve v₀ (v₀ + (zero -)) reflect)) ⸴
+    (held as (>{‥, e, list~empty} solve v₀ (v₀ + zero) reflect))
+
+## a product lieth within the product of the bounds.
+show let within_·
+  : [@: R continuum; @a, @b, @d, @e: R; a within d; b within e;
+    (a · b) within (d · e)]
+  ^ {
+    p ⸴ q, r ⸴ s ^
+      (((d · e) + ((a · b) -)) halve
+        (((p multiply s) add (q multiply r)) as
+          (>{‥, a, b, d, e, list~empty} solve
+            (((v₂ + (v₀ -)) · (v₃ + v₁)) + ((v₂ + v₀) · (v₃ + (v₁ -))))
+            (((v₂ · v₃) + ((v₀ · v₁) -)) + ((v₂ · v₃) + ((v₀ · v₁) -)))
+            reflect))) ⸴
+        (((d · e) + (a · b)) halve
+          (((p multiply r) add (q multiply s)) as
+            (>{‥, a, b, d, e, list~empty} solve
+              (((v₂ + (v₀ -)) · (v₃ + (v₁ -))) + ((v₂ + v₀) · (v₃ + v₁)))
+              (((v₂ · v₃) + (v₀ · v₁)) + ((v₂ · v₃) + (v₀ · v₁))) reflect)))
+  }
+
+## `u` differeth from `p` by at most `(one + k) · s`, when it differeth by at
+## most `s` from the line whose slope `m` lieth within `k`.
+show let rise_within
+  : [@: R continuum; u, p, m, t, k, e, s: R; small: e at_most one;
+    near: t within s; slope: m within k;
+    held: ((u + (p -)) + ((m · t) -)) within (e · s);
+    (u + (p -)) within ((one + k) · s)]
+  ^ ((held within_wide
+    ((s scale_at_most e one (near within_nonnegative) small) as
+      (>{‥, s, e, list~empty} solve ((v₀ · one) + ((v₀ · v₁) -))
+        ((one · v₀) + ((v₁ · v₀) -)) reflect))) within_add
+    (slope within_· near)) within_as
+    (>{‥, u, p, m, t, list~empty} solve
+      (((v₀ + (v₁ -)) + ((v₂ · v₃) -)) + (v₂ · v₃)) (v₀ + (v₁ -)) reflect)
+    (>{‥, s, k, list~empty} solve ((one · v₀) + (v₁ · v₀)) ((one + v₁) · v₀)
+      reflect)
+
+show let one_more
+  : [@: R continuum; k: R; held: k nonnegative; (one + k) nonnegative]
+  ^ one_nonnegative add held
+
+## a function of two values under truncations.
+show let open₂
+  : [@A, @B, @C: *; f: [A; B; C]; A truncate; B truncate; C truncate]
+  ^ {
+    a, b ^
+      squash truncate~out {p ^ squash truncate~out {q ^ (p f q) inside} b} a
+  }

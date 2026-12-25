@@ -1,4 +1,5 @@
 bring homotopy/path.tung
+bring number/natural.tung
 
 type circle: * {
   base: circle,

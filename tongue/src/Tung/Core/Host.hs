@@ -35,7 +35,7 @@ import Tung.Core.Model (checkModel)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol)
-import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), coerceEquivalenceId, equivalenceConstructorId, equivalenceId, findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
+import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..), HostType (..), coerceEquivalenceId, equivalenceConstructorId, equivalenceId, findForeignBinding, hostDataSchemas, integerNegativeId, integerPositiveId, naturalId, naturalSuccessorId, naturalZeroId, oneName, opaqueTypeFamilyNames, pureOperation)
 
 -- primitive types and `sorry` precede every module. host value types live in
 -- the base universe, so literals carry no levels. `sorry` inhabiteth every type;
@@ -43,7 +43,7 @@ import Tung.Primitive (HostBinding (..), HostDataSchema (..), HostSignature (..)
 primitiveDefinitions :: Globals
 primitiveDefinitions =
   Map.union (Map.unions [numberDefinitions, tupleDefinitions, pathDefinitions, equivalenceDefinitions]) . Map.fromList $
-    [(SymbolId PrimitiveModule name, Definition 0 [] (Sort LZero) (Host name Nothing)) | name <- literalTypeNames, name `notElem` ["ℕ", "ℤ"]]
+    [(SymbolId PrimitiveModule name, Definition 0 [] (Sort LZero) (Host name Nothing)) | name <- literalTypeNames, name /= "ℤ"]
       ++ [(SymbolId PrimitiveModule name, Definition 1 [] (Pi Explicit (Sort (LParam 0)) (Sort (LParam 0))) (Host name Nothing)) | name <- opaqueTypeFamilyNames]
       ++ [ (sorrySymbol, Definition 1 [] (Pi Implicit (Sort (LParam 0)) (Local 0)) (Host "sorry" Nothing)),
            -- `[@A: *; @B; x: A; k: A; yes: B; no: B; B]` chooseth `yes` when the
@@ -55,14 +55,14 @@ primitiveDefinitions =
       Pi Implicit (Sort LZero) . Pi Implicit (Sort (LParam 0)) $
         Pi Explicit (Local 1) (Pi Explicit (Local 2) (Pi Explicit (Local 2) (Pi Explicit (Local 3) (Local 4))))
 
--- `ℕ` is an inductive family with `0` and `next`, and `ℤ` one with
+-- `ℕ` is an inductive family with `zero` and `next`, and `ℤ` one with
 -- `nonnegative` and `next_negative` over `ℕ`. each is checked like any
 -- other and eliminated by `recur`. literals represent their values; the
 -- normaliser and the runner read a literal as its constructors.
 numberDefinitions :: Globals
 numberDefinitions = family integer [(integerPositiveId, fromNatural), (integerNegativeId, fromNatural)] (family natural [(naturalZeroId, Global natural []), (naturalSuccessorId, Pi Explicit (Global natural []) (Global natural []))] Map.empty)
   where
-    natural = SymbolId PrimitiveModule "ℕ"
+    natural = naturalId
     integer = SymbolId PrimitiveModule "ℤ"
     fromNatural = Pi Explicit (Global natural []) (Global integer [])
     family name constructors globals =

@@ -68,12 +68,13 @@ withProject base load failed action =
     Right roots ->
       load roots >>= \case
         Left message -> projectFailure message
-        Right project@Project {projectPath, projectSource, projectImports, projectImportPaths, projectSnapshot, projectImportSnapshots} -> do
+        Right project@Project {projectPath, projectModule, projectSource, projectImports, projectImportPaths, projectSnapshot, projectImportSnapshots} -> do
           -- imports reuse checked interfaces; newly checked ones are saved.
           directory <- cacheDirectory projectPath
           keys <- (`Source.cacheKeys` projectImportSnapshots) <$> Source.compilerBuild
           (available, imported) <- Source.compileImportsCached (Just directory) keys Map.empty projectImportSnapshots (Source.snapshotImportPaths projectSnapshot)
-          let failure known problem = failed project (failureDiagnostic projectSource projectImports problem) (Source.recoverSnapshotHoles known (SourceModule projectPath) projectSnapshot projectImportSnapshots)
+          let owner = SourceModule (fromMaybe projectPath projectModule)
+              failure known problem = failed project (failureDiagnostic projectSource projectImports problem) (Source.recoverSnapshotHoles known owner projectSnapshot projectImportSnapshots)
           case imported of
             Left problem -> failure available problem
             Right reached -> do
@@ -81,7 +82,7 @@ withProject base load failed action =
               -- universe constraints, which no source spelleth.
               changed <- Source.recordUniverses directory reached
               mapM_ (\(path, name) -> hPutStrLn stderr ("note: " ++ Map.findWithDefault path path projectImportPaths ++ ": the inferred universe constraints of shown '" ++ name ++ "' changed, and modules that bring it depend on them")) changed
-              either (failure reached) (action . fst) (Source.compileSnapshot reached (SourceModule projectPath) projectSnapshot projectImportSnapshots)
+              either (failure reached) (action . fst) (Source.compileSnapshot reached owner projectSnapshot projectImportSnapshots)
 
 -- a file's failure is reported in the file that raised it.
 withProgram :: FilePath -> (Source.SourceProgram -> IO ()) -> IO ()

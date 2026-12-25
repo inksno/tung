@@ -36,6 +36,7 @@ module Tung.Source.Syntax
     recordDeclaration,
     rebuiltRecord,
     constructorRecord,
+    appliedName,
     unshown,
     declaredNames,
     repeatedNames,
@@ -47,13 +48,14 @@ module Tung.Source.Syntax
   )
 where
 
+import Data.Bifunctor (first)
 import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.List (intercalate)
 import Data.Maybe (fromMaybe, isNothing)
 import Data.Set qualified as Set
 import Tung.Core.Literal (renderLiteral)
 import Tung.Core.Syntax (HostLiteral (..), Plicity (..), writable)
-import Tung.Identity (ModuleId (..), SymbolId (..), recordConstructorName, recordFields)
+import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment, parentMark, recordConstructorName, recordFields)
 import Tung.Token (SourceSpan (..), utf16Length)
 
 -- an expression's constructors are written without their `Raw` prefix: each
@@ -263,10 +265,12 @@ data ConstructorDeclaration = ConstructorDeclaration
   }
   deriving stock (Eq, Show)
 
--- `bundle name: [parameters; *] { field: type }` is a type whose one
--- constructor taketh the fields in order and hath no source name.
-recordDeclaration :: String -> Expression -> [(String, Expression)] -> Declaration
-recordDeclaration name signature fields =
+-- `bundle name: [parameters; *] parent { field: type }` is a type whose one
+-- constructor taketh the parents and then the fields in order, and hath no
+-- source name. a parent is a field too, named as its bundle; its input beareth
+-- a mark, so that no binder of a later field's type can capture it.
+recordDeclaration :: String -> Expression -> [(String, Expression)] -> [(String, Expression)] -> Declaration
+recordDeclaration name signature parents written =
   InductiveDeclaration
     name
     signature
@@ -274,6 +278,15 @@ recordDeclaration name signature fields =
         (recordConstructorName name (map fst fields))
         (Product [Parameter Explicit (Just field) ty | (field, ty) <- fields] (recordResult name signature))
     ]
+  where
+    fields = map (first (parentMark :)) parents ++ written
+
+-- the name of the family a parent applieth, without its module.
+appliedName :: Expression -> Maybe String
+appliedName = \case
+  Application function _ -> appliedName function
+  Name name -> Just (lastQualifiedSegment name)
+  _ -> Nothing
 
 -- the bundle applied to its own parameters: those no call writeth, and those
 -- without a name, are left to inference.

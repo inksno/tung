@@ -19,15 +19,16 @@ where
 import Control.Applicative ((<|>))
 import Control.Monad (foldM, foldM_, forM, forM_)
 import Data.Bifunctor (first)
+import Data.Foldable (fold)
 import Data.Graph (SCC (..), flattenSCC, stronglyConnComp)
 import Data.List (intercalate, nub, sortOn)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isNothing, listToMaybe)
+import Data.Maybe (isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
 import Tung.Core.Syntax (Definition (..), Plicity (..), Term (..))
-import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, lastQualifiedSegment, shared)
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, lastQualifiedSegment, parentMark, shared)
 import Tung.Identity qualified as Identity
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
@@ -133,7 +134,7 @@ moduleEnvironment declarations compiled = do
       -- instances are global: every imported registry is merged.
       instances = Map.unionsWith mergeClass [nameClasses (sourceExports program) | (_, _, _, program) <- imports]
       -- imported and local names shadow primitive types; `#` primitives stay internal.
-      primitives = Map.fromList [(symbolName symbol, FreshName symbol (definitionUniverses definition)) | (symbol, definition) <- Map.toList H.primitiveDefinitions, symbol /= H.sorrySymbol, isNothing (inducedFamily symbol), take 1 (symbolName symbol) /= "#"]
+      primitives = Map.fromList [(symbolName symbol, FreshName symbol (definitionUniverses definition)) | (symbol, definition) <- Map.toList H.primitiveDefinitions, symbolModule symbol == PrimitiveModule, symbol /= H.sorrySymbol, isNothing (inducedFamily symbol), take 1 (symbolName symbol) /= "#"]
       references = Map.unionsWith Set.union [programReferences program | (_, _, _, program) <- imports]
       levelNames = Map.unions [programLevelNames program | (_, _, _, program) <- imports]
   -- bizens of one pattern from two imports would make selection depend on
@@ -291,10 +292,30 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       Declaration {..} -> maybe [] pure declarationAnnotation ++ [declarationBody]
       HostDeclaration {hostAnnotation, hostModel} -> hostAnnotation : maybe [] pure hostModel
       AssumptionDeclaration {assumptionAnnotation} -> [assumptionAnnotation]
-      InductiveDeclaration {..} -> inductiveSignature : map constructorAnnotation inductiveConstructors
+      InductiveDeclaration {..} -> inductiveSignature : map (constructorType inductiveSignature) inductiveConstructors
       ClassDeclaration {..} -> map parameterType classDeclarationParameters ++ classDeclarationParents ++ [ty | ClassMember _ ty <- classDeclarationMembers]
       InstanceDeclaration {..} -> [instanceType, Comatch Nothing instanceMembers]
       _ -> []
+    -- a bundle's fields see its parameters and, after its parents, the
+    -- fields of those, so none of these nameth another declaration.
+    constructorType signature constructor@ConstructorDeclaration {constructorAnnotation} = case (constructorRecord constructor, constructorAnnotation) of
+      (Just fields, Product _ result) ->
+        let (parents, own) = span (isJust . parentOf) fields
+            inputs = case signature of
+              Product parameters _ -> parameters
+              _ -> []
+            inherited = [Parameter Explicit (Just field) Inferred | parent <- mapMaybe parentOf parents, field <- fieldsOf Set.empty parent]
+         in Product (inputs ++ parents ++ inherited ++ own) result
+      _ -> constructorAnnotation
+    parentOf = \case
+      Parameter {parameterName = Just (mark : _), parameterType} | mark == parentMark -> headName parameterType
+      _ -> Nothing
+    fieldsOf seen name
+      | Set.member name seen = []
+      | Just fields <- Map.lookup name records =
+          concat [maybe (maybe [] pure (parameterName field)) (fieldsOf (Set.insert name seen)) (parentOf field) | field <- fields]
+      | otherwise = [fieldName | Just symbol <- [bindingSymbol =<< lookupName name (globalNames program)], BundleField {fieldName, fieldHoldsParent = False} <- fold (bundleFields (globals (programEnvironment program)) symbol)]
+    records = Map.fromList [(inductiveName, fields) | InductiveDeclaration {inductiveName, inductiveConstructors = [constructor]} <- map unshown declarations, Just fields <- [constructorRecord constructor]]
     instanceClass InstanceDeclaration {instanceType} = lastQualifiedSegment <$> written instanceType
       where
         written = \case

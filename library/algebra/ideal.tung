@@ -12,16 +12,16 @@ bring is.tung
 ## a two-sided ideal of a ring: a part `p` that holdeth `zero`, is closed
 ## under sums and negation, and taketh in every product with a factor in it,
 ## from either side.
-show bundle ideal: [@: A ring; p: [A; *]; *] {
-  zero_in: (zero @A) p,
-  +_in   : [a, b: A; a p; b p; (a + b) p],
-  -_in   : [a: A; a p; (a -) p],
-  ·_in   : [r, a: A; a p; (r · a) p],
-  in_·   : [a, r: A; a p; (a · r) p]
+show bundle ideal: [@: carrier ring; p: [carrier; *]; *] {
+  zero_in: (zero @carrier) p,
+  +_in   : [a, b: carrier; a p; b p; (a + b) p],
+  -_in   : [a: carrier; a p; (a -) p],
+  ·_in   : [r, a: carrier; a p; (r · a) p],
+  in_·   : [a, r: carrier; a p; (a · r) p]
 }
 
 ## the whole ring is an ideal.
-show let ideal_whole: [@: A ring; {_: A ^ 𝟙} ideal] ^ comatch {
+show let ideal_whole: [@: carrier ring; {_: carrier ^ 𝟙} ideal] ^ comatch {
   zero_in      ^ only,
   _ +_in _ _ _ ^ only,
   _ -_in _     ^ only,
@@ -30,14 +30,15 @@ show let ideal_whole: [@: A ring; {_: A ^ 𝟙} ideal] ^ comatch {
 }
 
 ## `zero` alone is an ideal.
-show let ideal_zero: [@: A ring; {a: A ^ a = zero} ideal] ^ comatch {
-  zero_in            ^ reflect,
-  a +_in b in_a in_b ^ >{transit,
-    (_ + b) leibnitz in_a,
-    (zero +) leibnitz in_b,
-    zero +_zero
-  },
-  _ -_in in_a   ^ ((_ -) leibnitz in_a) transit zero_-,
-  r ·_in _ in_a ^ ((r ·) leibnitz in_a) transit (r ·_zero),
-  _ in_· r in_a ^ ((_ · r) leibnitz in_a) transit (r zero_·)
-}
+show let ideal_zero: [@: carrier ring; {a: carrier ^ a = zero} ideal]
+  ^ comatch {
+    zero_in            ^ reflect,
+    a +_in b in_a in_b ^ >{transit,
+      (_ + b) leibnitz in_a,
+      (zero +) leibnitz in_b,
+      zero +_zero
+    },
+    _ -_in in_a   ^ ((_ -) leibnitz in_a) transit zero_-,
+    r ·_in _ in_a ^ ((r ·) leibnitz in_a) transit (r ·_zero),
+    _ in_· r in_a ^ ((_ · r) leibnitz in_a) transit (r zero_·)
+  }

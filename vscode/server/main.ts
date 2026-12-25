@@ -137,7 +137,7 @@ const keywordHelp = new Map([
   ["type", "declare an inductive type and its constructors."],
   [
     "bundle",
-    "declare a type by its fields, each read as `value.field`; `comatch` buildeth its values.",
+    "declare a type by its fields, each read as `value.field`; `comatch` buildeth its values. its parents, if any, stand between its signature and its fields, and theirs are read as its own.",
   ],
   [
     "comatch",

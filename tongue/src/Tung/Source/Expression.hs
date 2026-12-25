@@ -15,10 +15,10 @@ where
 
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Data.Bifunctor (first)
-import Data.Foldable (traverse_)
+import Data.Foldable (fold, traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust, isNothing, mapMaybe)
+import Data.Maybe (isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
@@ -28,7 +28,7 @@ import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
 import Tung.Core.Universe qualified as U
-import Tung.Identity (inductionSymbol, recordFields)
+import Tung.Identity (inductionSymbol, recordFields, recordParents)
 import Tung.Primitive (equivalenceId)
 import Tung.Source.Environment
 import Tung.Source.Instance (classFamily, implicitArgument, settleAnnotation, solveDeterminedInstances)
@@ -110,6 +110,12 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     pure result
   expression
     | intervalName names scope expression -> E.failure "the interval 𝕀 is only the input of a function"
+  Name name
+    | Nothing <- elemIndex (Just name) locals,
+      Just (InheritedName parent path earlier) <- lookupName name names -> case elemIndex (Just parent) locals of
+        Just index -> inferCore scope (Local index) >>= \ty -> foldM (projectField environment scope) (Local index, ty) path
+        -- before its parent, the name is not yet inherited.
+        Nothing -> inferExpression environment (maybe (withoutName name) (insertName name) earlier names) scope (Name name)
   Name name -> do
     term <- case elemIndex (Just name) locals of
       Just index -> pure (Local index)
@@ -120,7 +126,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
             Just (FreshName identity universes) -> Global identity <$> E.freshLevels universes
             Just (FixedName identity levels) -> pure (Global identity levels)
             Just (AmbiguousName modules) -> E.failure (ambiguousName name modules)
-            Nothing -> E.failure ("unknown name '" ++ name ++ "'")
+            _ -> E.failure ("unknown name '" ++ name ++ "'")
     (term,) <$> inferCore scope term
   Recur name -> do
     family <- E.fromEither (resolveVisible name names)
@@ -222,35 +228,16 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     level <- E.freshLevel
     (ty, tyValue) <- E.newMeta context (N.VSort level)
     pure (Apply Implicit (Global H.sorrySymbol [level]) ty, tyValue)
-  -- `value.field` applieth the accessor its type declared, found by the
-  -- value's type.
   Projection record name -> do
-    (term, ty) <- inferExpression environment names scope record
-    accessor <-
+    value@(_, ty) <- inferExpression environment names scope record
+    path <-
       E.force ty >>= \case
         N.VNeutral neutral
           | (N.NGlobal family _, _) <- N.neutralSpine neutral,
-            let accessor = K.SymbolId (K.symbolModule family) (K.symbolName family ++ "." ++ name),
-            Just definition <- Map.lookup accessor (globals environment) ->
-              pure (accessor, definition)
+            Just path <- listToMaybe [fieldPath | BundleField {fieldName, fieldPath} <- fold (bundleFields (globals environment) family), fieldName == name] ->
+              pure path
         _ -> E.failure ("the value hath no field '" ++ name ++ "'")
-    levels <- E.freshLevels (definitionUniverses (snd accessor))
-    let function = Global (fst accessor) levels
-    functionType <- inferCore scope function
-    -- the value only instantiateth the field's type, so it stayeth folded:
-    -- `(s lemma_reciprocate_of z).law` forced would name the quotient
-    -- eliminator `lemma_reciprocate_of` is stuck in.
-    value <- evalArgument scope term
-    let project applied current =
-          E.force current >>= \case
-            N.VPi Implicit domain codomain -> do
-              (hole, holeValue) <- E.newMeta (scopeContext scope) domain
-              E.instantiate codomain holeValue >>= project (Apply Implicit applied hole)
-            N.VPi Explicit domain codomain -> do
-              E.unify (scopeContext scope) domain ty
-              (Apply Explicit applied term,) <$> E.instantiate codomain value
-            _ -> E.failure "a field accessor requireth its value"
-    project function functionType
+    foldM (projectField environment scope) value path
   -- `_` only discardeth an input; it is no term or type.
   Wildcard -> E.failure "`_` discardeth an input and is not a term"
   Inferred -> do
@@ -284,8 +271,39 @@ placeholderLambda function arguments
       argument -> (index, argument)
     name index = '#' : show (index :: Int)
 
+-- `value.field` applieth the accessor its type declared, found by the
+-- value's type.
+projectField :: K.Environment -> Scope -> (Term, N.Value) -> String -> Elaboration (Term, N.Value)
+projectField environment scope (term, ty) name = do
+  accessor <-
+    E.force ty >>= \case
+      N.VNeutral neutral
+        | (N.NGlobal family _, _) <- N.neutralSpine neutral,
+          let accessor = fieldAccessor family name,
+          Just definition <- Map.lookup accessor (globals environment) ->
+            pure (accessor, definition)
+      _ -> E.failure ("the value hath no field '" ++ name ++ "'")
+  levels <- E.freshLevels (definitionUniverses (snd accessor))
+  let function = Global (fst accessor) levels
+  functionType <- inferCore scope function
+  -- the value only instantiateth the field's type, so it stayeth folded:
+  -- `(s lemma_reciprocate_of z).law` forced would name the quotient
+  -- eliminator `lemma_reciprocate_of` is stuck in.
+  value <- evalArgument scope term
+  let project applied current =
+        E.force current >>= \case
+          N.VPi Implicit domain codomain -> do
+            (hole, holeValue) <- E.newMeta (scopeContext scope) domain
+            E.instantiate codomain holeValue >>= project (Apply Implicit applied hole)
+          N.VPi Explicit domain codomain -> do
+            E.unify (scopeContext scope) domain ty
+            (Apply Explicit applied term,) <$> E.instantiate codomain value
+          _ -> E.failure "a field accessor requireth its value"
+  project function functionType
+
 -- `comatch` applieth the bundle's hidden constructor to the fields in their
--- declared order. the bundle's parameters come from its type, so each field is
+-- declared order. a parent not given whole is a comatch of the rows that name
+-- its fields. the bundle's parameters come from its type, so each field is
 -- checked against its declared type at them.
 comatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument], Expression)] -> Elaboration (Term, N.Value)
 comatch environment names scope target written = do
@@ -301,11 +319,19 @@ comatch environment names scope target written = do
       | otherwise -> E.failure "a comatch buildeth a bundle, and this type is not one"
   let given = [(name, (field, (inputs, value))) | (field@(Name name), inputs, value) <- written]
       record = "bundle '" ++ K.symbolName family ++ "'"
+      parents = recordParents constructor
+      -- each reachable field, with the bundle's own field it lieth in.
+      owners = [(fieldName, owner) | BundleField {fieldName, fieldPath = owner : _} <- fold (bundleFields (globals environment) family)]
+      within owner = [row | row@(Name name, _, _) <- written, lookup name owners == Just owner, name /= owner]
   forM_ (take 1 (repeatedNames (map fst given))) \name -> E.failure ("a comatch repeateth field '" ++ name ++ "'")
   forM_ given \(name, (field, _)) -> do
-    unless (name `elem` fields) (maybe id E.located (expressionSpan field) (E.failure (record ++ " hath no field '" ++ name ++ "'")))
-    forM_ (expressionSpan field) \span -> E.recordName span (family {K.symbolName = K.symbolName family ++ "." ++ name})
-  values <- forM fields \name -> maybe (E.failure ("the comatch lacketh field '" ++ name ++ "' of " ++ record)) (pure . snd) (lookup name given)
+    unless (name `elem` map fst owners) (maybe id E.located (expressionSpan field) (E.failure (record ++ " hath no field '" ++ name ++ "'")))
+    when (name `elem` fields) (forM_ (expressionSpan field) \span -> E.recordName span (fieldAccessor family name))
+  values <- forM fields \name -> case (lookup name given, within name) of
+    (Just _, (Name inner, _, _) : _) -> E.failure ("the comatch giveth '" ++ name ++ "' whole, so it cannot give its field '" ++ inner ++ "' too")
+    (Just (_, value), _) -> pure value
+    (Nothing, rows) | name `elem` parents -> pure ([], Comatch Nothing rows)
+    _ -> E.failure ("the comatch lacketh field '" ++ name ++ "' of " ++ record)
   levels <- E.freshUniverses constructor
   constructorType <- inferCore scope (Global constructor levels)
   (term, ty) <- foldM parameter (Global constructor levels, constructorType) arguments

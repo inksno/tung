@@ -773,7 +773,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               Just (_, Just _, _) -> (,Set.empty) <$> memoBody branchType trivial
               _ -> pure (trivial, Set.empty)
           else do
-            when (null selected) (E.failure ("the match is not exhaustive: missing " ++ symbolName constructor))
+            when (null selected) (E.failure ("the match is not exhaustive: missing " ++ displayName (checkerNames checker) constructor))
             let built = constructorValue constructor splitLevels splitParameters (zip (map fieldPlicity fields) boundFields)
             if dimension == 0
               then proceed current branchType built selected

@@ -307,11 +307,30 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
     pathToFileURL(path.join(project, "extra.tung")).href,
   );
 });
+test("an inherited field resolveth to its parent's member", async (context) => {
+  const { root, workspace, model } = await fixture(context, {
+    "dep.tung": "show bundle pair: * { left: ℤ, right: ℤ }",
+    "main.tung":
+      "bring dep.tung\nbundle more: * pair { extra: ℤ }\nlet first: [p: more; ℤ] ^ p.left\nlet half: [p: more; pair] ^ p.pair",
+  });
+  const dependency = pathToFileURL(path.join(root, "dep.tung")).href;
+  const tokens = model().tokens;
+  const at = (text: string) =>
+    workspace.resolveAt(
+      model().uri,
+      start(tokens.findLast((token) => token.text === text)),
+    ).definition;
+  assert.deepEqual(
+    [at("left")?.uri, at("left")?.bareName],
+    [dependency, "left"],
+  );
+  assert.equal(at("pair")?.bareName, "more");
+});
 test("a field resolveth to its bundle's member", async (context) => {
   const { root, workspace, model } = await fixture(context, {
     "dep.tung":
-      "show bundle pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ^ p.right",
-    "main.tung": "bring dep.tung\nlet first: [p: pair; ℕ] ^ p.left",
+      "show bundle pair: * { left: ℤ, right: ℤ }\nlet sum: [p: pair; ℤ] ^ p.right",
+    "main.tung": "bring dep.tung\nlet first: [p: pair; ℤ] ^ p.left",
   });
   const read = model().tokens.find(({ text }) => text === "left");
   const field = workspace.resolveAt(model().uri, start(read)).definition;

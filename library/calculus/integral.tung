@@ -8,6 +8,7 @@ bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
+bring calculus/bound.tung
 bring calculus/derivative.tung
 bring collection/list.tung
 bring finite/two.tung
@@ -26,172 +27,6 @@ bring number/natural.tung
 # continuous function is steady over the whole, so its sums settle on a value;
 # there are divisions as fine as is asked; and a function riseth by the integral
 # of its derivative. `peirce` is needed, so nothing computeth an integral.
-let within_as
-  : [@: R continuum; @a, @b, @d, @e: R; held: a within d; same: a = b;
-    bound: d = e; b within e]
-  ^ match same, bound { reflect, reflect ^ held }
-
-let within_add
-  : [@: R continuum; @a, @b, @d, @e: R; a within d; b within e;
-    (a + b) within (d + e)]
-  ^ {
-    p ⸴ q, r ⸴ s ^
-      ((p add r) as
-        (>{‥, a, b, d, e, list~empty} solve ((v₂ + (v₀ -)) + (v₃ + (v₁ -)))
-          ((v₂ + v₃) + ((v₀ + v₁) -)) reflect)) ⸴
-        ((q add s) as
-          (>{‥, a, b, d, e, list~empty} solve ((v₂ + v₀) + (v₃ + v₁))
-            ((v₂ + v₃) + (v₀ + v₁)) reflect))
-  }
-
-let within_-: [@: R continuum; @a, @d: R; a within d; (a -) within d] ^ {
-  p ⸴ q ^
-    (q as (>{‥, a, d, list~empty} solve (v₁ + v₀) (v₁ + ((v₀ -) -)) reflect)) ⸴
-      p
-}
-
-let at_most_transit
-  : [@: R continuum; @a, @b, @c: R; a at_most b; b at_most c; a at_most c]
-  ^ {
-    p, q ^
-      (p add q) as
-        (>{‥, a, b, c, list~empty} solve ((v₁ + (v₀ -)) + (v₂ + (v₁ -)))
-          (v₂ + (v₀ -)) reflect)
-  }
-
-let at_most_reflect: [@: R continuum; a: R; a at_most a]
-  ^ (zero_nonnegative @R) as ((a ring~+_-) symmetry)
-
-let within_wide
-  : [@: R continuum; @a, @d, @e: R; a within d; d at_most e; a within e]
-  ^ {
-    p ⸴ q, r ^
-      (p at_most_transit r) ⸴
-        ((q add r) as
-          (>{‥, a, d, e, list~empty} solve ((v₁ + v₀) + (v₂ + (v₁ -))) (v₂ + v₀)
-            reflect))
-  }
-
-let within_scale
-  : [@: R continuum; @a, @e, @s: R; a within e; s nonnegative;
-    (s · a) within (s · e)]
-  ^ {
-    p ⸴ q, r ^
-      ((r multiply p) as
-        (>{‥, a, e, s, list~empty} solve (v₂ · (v₁ + (v₀ -)))
-          ((v₂ · v₁) + ((v₂ · v₀) -)) reflect)) ⸴
-        ((r multiply q) as
-          (>{‥, a, e, s, list~empty} solve (v₂ · (v₁ + v₀))
-            ((v₂ · v₁) + (v₂ · v₀)) reflect))
-  }
-
-## a value is at most another or the other way about.
-let at_most_either: [@: R continuum; a, b: R; (a at_most b) ∨ (b at_most a)]
-  ^ match (b + (a -)) continuum~either {
-    held inject₀ ^ held inject₀,
-    held inject₁ ^
-      (held as
-        (>{‥, a, b, list~empty} solve ((v₁ + (v₀ -)) -) (v₀ + (v₁ -)) reflect))
-        inject₁
-  }
-
-let equal_from
-  : [@: R continuum; a, b: R; low: a at_most b; high: b at_most a; a = b]
-  ^ >{transit,
-    >{‥, a, b, list~empty} solve v₀ (v₁ + ((v₁ + (v₀ -)) -)) reflect,
-    {w ^ b + (w -)} leibnitz
-      ((b + (a -)) both low
-        (high as
-          (>{‥, a, b, list~empty} solve (v₀ + (v₁ -)) ((v₁ + (v₀ -)) -)
-            reflect))),
-    >{‥, b, list~empty} solve (v₀ + (zero -)) v₀ reflect
-  }
-
-let invert_positive
-  : [@: R continuum; a: R; held: a positive; (a invert held) positive]
-  ^ {
-    no ^
-      (((held positive_nonnegative) multiply no) as
-        ((>{‥, a, a invert held, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -)
-          reflect) transit (- leibnitz (a ·_invert held)))) one_positive
-  }
-
-let two_positive: [@: R continuum; ((one @R) + one) positive]
-  ^ one positive_+ one one_positive one_nonnegative
-
-let half: [@: R continuum; R] ^ (one + one) invert two_positive
-
-let half_+_half: [@: R continuum; ((half @R) + half) = one]
-  ^ (>{‥, half @R, list~empty} solve (v₀ + v₀) ((one + one) · v₀) reflect)
-    transit ((one + one) ·_invert two_positive)
-
-let half_positive: [@: R continuum; @e: R; e positive; (e · half) positive] ^ {
-  held ^ e positive_· half held ((one + one) invert_positive two_positive)
-}
-
-let halves: [@: R continuum; e: R; ((e · half) + (e · half)) = e] ^ >{transit,
-  >{‥, e, half @R, list~empty} solve ((v₀ · v₁) + (v₀ · v₁)) (v₀ · (v₁ + v₁))
-    reflect,
-  (e ·) leibnitz half_+_half,
-  e monoid_multiply~·_one
-}
-
-## a value is nonnegative when it cometh as near to being so as is asked.
-let nonnegative_close
-  : [@: R continuum; a, k: R; k_nonnegative: k nonnegative;
-    each: [e: R; e positive; (a + (e · k)) nonnegative]; a nonnegative]
-  ^ match a decide {
-    yes inject₀ ^ yes,
-    no inject₁  ^ (
-      let two ^ (one @R) + one
-      let more: (two + k) positive ^ two positive_+ k two_positive k_nonnegative
-      let i ^ (two + k) invert more
-      let e ^ (a -) · i
-      let e_positive: e positive
-        ^ (a -) positive_· i (no not_nonnegative)
-          ((two + k) invert_positive more)
-      yield
-        ((((more positive_nonnegative) multiply (e each e_positive)) add
-          (a turn no)) as >{transit,
-            >{‥, a, k, i, list~empty} solve
-              ((((one + one) + v₁) · (v₀ + (((v₀ -) · v₂) · v₁))) + (v₀ -))
-              (((((one + one) + v₁) · v₀) +
-                ((((one + one) + v₁) · v₂) · ((v₀ -) · v₁))) + (v₀ -)) reflect,
-            {w ^ (((two + k) · a) + (w · ((a -) · k))) + (a -)} leibnitz
-              ((two + k) ·_invert more),
-            >{‥, a, k, list~empty} solve
-              (((((one + one) + v₁) · v₀) + (one · ((v₀ -) · v₁))) + (v₀ -)) v₀
-              reflect
-          }) no
-    ) initial
-  }
-
-## the lesser of two positive values.
-bundle lesser: [@: R continuum; a, b: R; *] {
-  value         : R,
-  value_positive: value positive,
-  former        : value at_most a,
-  latter        : value at_most b
-}
-
-let lesser_make
-  : [@: R continuum; a, b: R; a_positive: a positive; b_positive: b positive;
-    a lesser b]
-  ^ match a at_most_either b {
-    held inject₀ ^ comatch {
-      value          ^ a,
-      value_positive ^ a_positive,
-      former         ^ a at_most_reflect,
-      latter         ^ held
-    },
-    held inject₁ ^ comatch {
-      value          ^ b,
-      value_positive ^ b_positive,
-      former         ^ held,
-      latter         ^ b at_most_reflect
-    }
-  }
-
 let ¬_proposition: [@A: *; (A ¬) proposition] ^ {_ ^ {a: 𝟘, _ ^ a initial}}
   function_proposition
 
@@ -454,7 +289,7 @@ let lemma_halving
       d ^
         [u, v: R; (a + ((b + (a -)) · x)) between u v; a at_most u; v at_most b;
           (v + (u -)) at_most d; u P v]
-    } radius); n: ℕ; ((b + (a -)) + ((n times r.value) -)) nonnegative]
+    } radius); n: ℕ; ((b + (a -)) + ((n times r.main) -)) nonnegative]
   ^ (
     let l ^ b + (a -)
     let h ^ c power n
@@ -465,7 +300,7 @@ let lemma_halving
       ^ ((n power_two_one) add one_nonnegative) as
         (>{‥, n (power_two @R), list~empty} solve ((v₀ + (one -)) + one) v₀
           reflect)
-    yield match (r.value + ((l · h) -)) decide {
+    yield match (r.main + ((l · h) -)) decide {
       yes inject₀ ^
         (((a + (l · (m · h))) r.law (a + (l · ((m + one) · h)))
           ((a lemma_scale l h (n power_two) x m same order h_nonnegative
@@ -483,14 +318,14 @@ let lemma_halving
                 ((v₀ · one) + (v₁ -)) reflect))) at_most_transit
             (a lemma_end b))
           (yes as
-            ({w ^ r.value + (w -)} leibnitz
+            ({w ^ r.main + (w -)} leibnitz
               (>{‥, a, l, m, h, list~empty} solve (v₁ · v₃)
                 ((v₀ + (v₁ · ((v₂ + one) · v₃))) + ((v₀ + (v₁ · (v₂ · v₃))) -))
                 reflect)))) (n bad)) initial,
       no inject₁ ^
-        l lemma_archimedean r.value (n power_two) h n same t_nonnegative
-          (n power_two_times) (r.value_positive positive_nonnegative)
-          ((r.value + ((l · h) -)) turn no)
+        l lemma_archimedean r.main (n power_two) h n same t_nonnegative
+          (n power_two_times) (r.main_positive positive_nonnegative)
+          ((r.main + ((l · h) -)) turn no)
     }
   )
 
@@ -515,9 +350,9 @@ let lemma_close_in
     yield (a + ((b + (a -)) · x)) each
       (a lemma_inside b x order (0 from) (0 to)) {
         r ^
-          (r.value continuum~archimedean (b + (a -))
+          (r.main continuum~archimedean (b + (a -))
             (P lemma_halving c split c_nonnegative a b order choose bad x from
-              to r)) r.value_positive
+              to r)) r.main_positive
       }
   )
 
@@ -758,8 +593,8 @@ let fine_make
       no ^
         c each c_in {
           r ^ comatch {
-            value                      ^ r.value,
-            value_positive             ^ r.value_positive,
+            main                       ^ r.main,
+            main_positive              ^ r.main_positive,
             u law v about low high way ^
               u step c v ((about project₀) at_most_transit (about project₁))
                 (u r.law v about low high way) (v stop)
@@ -773,8 +608,8 @@ let mesh_make
     (((d mesh) division a b) ¬) ¬]
   ^ (d mesh) fine_make a b order {
     _, _, no ^ comatch {
-      value                 ^ d,
-      value_positive        ^ d_positive,
+      main                  ^ d,
+      main_positive         ^ d_positive,
       _ law _ about _ _ way ^ about ⸴ way
     } no
   }
@@ -843,10 +678,10 @@ let level_join
   : [@: R continuum; f: [R; R]; a, b, e, u, v, w: R; p: f level a b e u v;
     q: f level a b e v w; f level a b e u w]
   ^ (
-    let l ^ p.value lesser_make q.value p.value_positive q.value_positive
+    let l ^ p.main lesser_make q.main p.main_positive q.main_positive
     yield comatch {
-      value                         ^ l.value,
-      value_positive                ^ l.value_positive,
+      main                          ^ l.main,
+      main_positive                 ^ l.main_positive,
       x law y about x_in y_in close ^ match x at_most_either v {
         before inject₀ ^
           x p.law y ((about project₀) ⸴ before) x_in y_in
@@ -893,21 +728,21 @@ let level_near
           (v + (u -)) at_most d; f level a b e u v]
     } radius]
   ^ comatch {
-    value                   ^ r.value · half,
-    value_positive          ^ r.value_positive half_positive,
+    main                    ^ r.main · half,
+    main_positive           ^ r.main_positive half_positive,
     u law v about _ _ short ^ comatch {
-      value                        ^ r.value · half,
-      value_positive               ^ r.value_positive half_positive,
+      main                         ^ r.main · half,
+      main_positive                ^ r.main_positive half_positive,
       x law y x_uv x_in y_in close ^ (
-        let near_x: (x + (c -)) within (r.value · half)
-          ^ c within_interval x (r.value · half) u v about x_uv short
+        let near_x: (x + (c -)) within (r.main · half)
+          ^ c within_interval x (r.main · half) u v about x_uv short
         yield
           ((y r.law y_in
             ((close within_add near_x) within_as
               (>{‥, x, y, c, list~empty} solve ((v₁ + (v₀ -)) + (v₀ + (v₂ -)))
-                (v₁ + (v₂ -)) reflect) (r.value halves))) within_add
+                (v₁ + (v₂ -)) reflect) (r.main halves))) within_add
             ((x r.law x_in
-              (near_x within_wide (r.value half_at_most r.value_positive)))
+              (near_x within_wide (r.main half_at_most r.main_positive)))
               within_-)) within_as
           (>{‥, x f, y f, c f, list~empty} solve
             ((v₁ + (v₂ -)) + ((v₀ + (v₂ -)) -)) (v₁ + (v₀ -)) reflect)
@@ -932,8 +767,8 @@ let steady_make
         }
       } {
         r ^ comatch {
-          value                   ^ r.value,
-          value_positive          ^ r.value_positive,
+          main                    ^ r.main,
+          main_positive           ^ r.main_positive,
           s law t s_in t_in close ^ t r.law s t_in t_in s_in close
         } no
       }
@@ -965,12 +800,12 @@ let sum_near_make
               ({w ^ w + (((e · i) · l) -)} leibnitz (e monoid_multiply~·_one))))
       yield f steady_make a b (e · i) order law small {
         r ^ comatch {
-          value          ^ r.value · half,
-          value_positive ^ r.value_positive half_positive,
-          p law q        ^
-            (f mesh_steady a b (r.value · half) (e · i) {
+          main          ^ r.main · half,
+          main_positive ^ r.main_positive half_positive,
+          p law q       ^
+            (f mesh_steady a b (r.main · half) (e · i) {
               s, t, s_in, t_in, close ^
-                s r.law t s_in t_in (close within_as reflect (r.value halves))
+                s r.law t s_in t_in (close within_as reflect (r.main halves))
             } p q) within_wide share
         } no
       }
@@ -1056,9 +891,8 @@ show let area_unique
             (h latter h_positive) truncate_open {
               q ^ (
                 let l
-                  ^ r.value lesser_make q.value r.value_positive
-                    q.value_positive
-                yield a mesh_make b l.value order l.value_positive {
+                  ^ r.main lesser_make q.main r.main_positive q.main_positive
+                yield a mesh_make b l.main order l.main_positive {
                   p ^ (
                     let near_c: ((p total f) + (c -)) within h
                       ^ ((p finer l.former) r.law) within_as
@@ -1096,12 +930,12 @@ let avoid_join
     latter: f avoid a b v w; f avoid a b u w]
   ^ (
     let l
-      ^ former.value lesser_make latter.value former.value_positive
-        latter.value_positive
+      ^ former.main lesser_make latter.main former.main_positive
+        latter.main_positive
     yield comatch {
-      value          ^ l.value,
-      value_positive ^ l.value_positive,
-      p law about    ^ match (p total f) at_most_either v {
+      main          ^ l.main,
+      main_positive ^ l.main_positive,
+      p law about   ^ match (p total f) at_most_either v {
         before inject₀ ^
           (((about project₀) ⸴ before) between_as
             ((p finer_sum l.former f) symmetry))
@@ -1125,15 +959,15 @@ let avoid_near
           (v + (u -)) at_most d; f avoid a b u v]
     } radius]
   ^ comatch {
-    value                ^ e · half,
-    value_positive       ^ e_positive half_positive,
+    main                 ^ e · half,
+    main_positive        ^ e_positive half_positive,
     u law v c_in _ _ way ^ comatch {
-      value          ^ r.value,
-      value_positive ^ r.value_positive,
-      p law about    ^ comatch {
-        value          ^ r.value,
-        value_positive ^ r.value_positive,
-        q law          ^
+      main          ^ r.main,
+      main_positive ^ r.main_positive,
+      p law about   ^ comatch {
+        main          ^ r.main,
+        main_positive ^ r.main_positive,
+        q law         ^
           ((q r.law p) within_add
             (c within_interval (p total f) (e · half) u v c_in about way))
             within_as
@@ -1166,7 +1000,7 @@ let measured_make
     no ^
       f sum_near_make a b one order law one_positive {
         r ^
-          a mesh_make b r.value order r.value_positive {
+          a mesh_make b r.main order r.main_positive {
             p ^ (
               let s ^ p total f
               yield (f avoid a b) halving (s + (one -)) (s + one)
@@ -1192,9 +1026,9 @@ let measured_make
                 } {
                   far ^ (
                     let l
-                      ^ r.value lesser_make far.value r.value_positive
-                        far.value_positive
-                    yield a mesh_make b l.value order l.value_positive {
+                      ^ r.main lesser_make far.main r.main_positive
+                        far.main_positive
+                    yield a mesh_make b l.main order l.main_positive {
                       q ^ (
                         let near_s: ((q total f) + (s -)) within one
                           ^ ((q finer l.former) r.law p) within_as
@@ -1214,10 +1048,8 @@ let measured_make
   }
 
 ## that `f` hath an integral from `a` to `b`, which cometh no later.
-bundle integrable: [@: R continuum; f: [R; R]; a, b: R; *] {
-  order: ((a + (b -)) positive) ¬,
-  value: R,
-  law  : value area f a b
+bundle integrable: [@: R continuum; f: [R; R]; a, b: R; *] f measured a b {
+  order: ((a + (b -)) positive) ¬
 }
 
 let order_open
@@ -1286,11 +1118,7 @@ let integrable_make
   ^ (f integrable_proposition a b) ¬_¬ {
     no ^
       f measured_make a b order law {
-        held ^ comatch {
-          order ^ a order_make b order,
-          value ^ held.value,
-          law   ^ held.law
-        } no
+        held ^ comatch { measured ^ held, order ^ a order_make b order } no
       }
   }
 
@@ -1308,8 +1136,8 @@ let continuous_narrow
     c, c_in, e, e_positive ^
       squash out {
         r ^ comatch {
-          value            ^ r.value,
-          value_positive   ^ r.value_positive,
+          main             ^ r.main,
+          main_positive    ^ r.main_positive,
           x law x_in close ^
             x r.law
               ((low at_most_transit (x_in project₀)) ⸴
@@ -1364,11 +1192,11 @@ let area_slope
               (h latter h_positive) truncate_open {
                 r′ ^ (
                   let l
-                    ^ r.value lesser_make r′.value r.value_positive
-                      r′.value_positive
-                  yield a mesh_make p l.value low l.value_positive {
+                    ^ r.main lesser_make r′.main r.main_positive
+                      r′.main_positive
+                  yield a mesh_make p l.main low l.main_positive {
                     g ^
-                      p mesh_make q l.value order l.value_positive {
+                      p mesh_make q l.main order l.main_positive {
                         g′ ^ (
                           let near_c: ((g total f) + (c -)) within h
                             ^ ((g finer l.former) r.law) within_as
@@ -1381,8 +1209,8 @@ let area_slope
                                 (((g join g′) finer_sum l.latter f) transit
                                   (g join_sum g′ f))) reflect
                           let flat
-                            ^ f lemma_flat p l.value m e each
-                              (p at_most_reflect) g′
+                            ^ f lemma_flat p l.main m e each (p at_most_reflect)
+                              g′
                           yield
                             ((((near_d within_-) within_add near_c) within_add
                               flat) within_as
@@ -1409,27 +1237,6 @@ let area_slope
       }
     }
 
-let scale_at_most
-  : [@: R continuum; e, a, b: R; e_nonnegative: e nonnegative;
-    held: a at_most b; (e · a) at_most (e · b)]
-  ^ (e_nonnegative multiply held) as
-    (>{‥, e, a, b, list~empty} solve (v₀ · (v₂ + (v₁ -)))
-      ((v₀ · v₂) + ((v₀ · v₁) -)) reflect)
-
-## a bound is nonnegative.
-let within_nonnegative: [@: R continuum; @a, @e: R; a within e; e nonnegative]
-  ^ {
-    p ⸴ q ^
-      e halve
-        ((p add q) as
-          (>{‥, a, e, list~empty} solve ((v₁ + (v₀ -)) + (v₁ + v₀)) (v₁ + v₁)
-            reflect))
-  }
-
-let within_centre: [@: R continuum; e: R; held: e nonnegative; zero within e]
-  ^ (held as (>{‥, e, list~empty} solve v₀ (v₀ + (zero -)) reflect)) ⸴
-    (held as (>{‥, e, list~empty} solve v₀ (v₀ + zero) reflect))
-
 ## the derivative at `x` of any function whose value at each `x` is the integral
 ## of `f` from `a` to `x`.
 show let area_∂
@@ -1439,8 +1246,8 @@ show let area_∂
     c, c_in, e, e_positive ^
       squash out {
         r ^ comatch {
-          value                   ^ r.value,
-          value_positive          ^ r.value_positive,
+          main                    ^ r.main,
+          main_positive           ^ r.main_positive,
           x law x_in s near close ^ (
             let steep
               : [y: R; y between a b; y between (c + (s -)) (c + s);
@@ -1531,10 +1338,10 @@ let straight_near
           (v + (u -)) at_most k; c (f straight g d h) u v]
     } radius]
   ^ (
-    let l ^ r.value lesser_make d r.value_positive d_positive
+    let l ^ r.main lesser_make d r.main_positive d_positive
     yield comatch {
-      value                       ^ l.value,
-      value_positive              ^ l.value_positive,
+      main                        ^ l.main,
+      main_positive               ^ l.main_positive,
       u law v c_in low high short ^ (
         let u_c ^ c_in project₀
         let c_v ^ c_in project₁
@@ -1607,12 +1414,12 @@ show let ∂_area
         no ^
           (h held h_positive) truncate_open {
             r ^
-              (f straight g r.value h) fine_make a b order {
+              (f straight g r.main h) fine_make a b order {
                 m, m_in ^ {
                   none ^
                     (m law m_in h h_positive) truncate_open {
                       q ^
-                        (f straight_near g a b m r.value h r.value_positive q)
+                        (f straight_near g a b m r.main h r.main_positive q)
                           none
                     }
                 }
@@ -1620,14 +1427,14 @@ show let ∂_area
                 p ^ (
                   let short
                     : [t, u, v: R; a at_most u; u at_most v; v at_most b;
-                      t (f straight g r.value h) u v; t (r.value mesh) u v]
+                      t (f straight g r.main h) u v; t (r.main mesh) u v]
                     ^ {_, _, _, kept ^ kept project₀}
                   let near: ((p total g) + (c -)) within h
                     ^ ((a retag short (a at_most_reflect) p) r.law) within_as
                       ((_ + (c -)) leibnitz
                         (a retag_sum short g (a at_most_reflect) p)) reflect
                   yield
-                    (((near within_add (f straight_sum g r.value h p)) within_-)
+                    (((near within_add (f straight_sum g r.main h p)) within_-)
                       within_as
                       (>{‥, p total g, c, b f, a f, list~empty} solve
                         (((v₀ + (v₁ -)) + ((v₂ + (v₃ -)) + (v₀ -))) -)

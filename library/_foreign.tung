@@ -1,6 +1,7 @@
 bring finite/one.tung
 bring finite/two.tung
 bring logic/and.tung
+bring number/natural.tung
 bring type/option.tung
 bring type/task.tung
 
