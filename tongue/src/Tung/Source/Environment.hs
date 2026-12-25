@@ -29,7 +29,6 @@ module Tung.Source.Environment
     mergeClass,
     registerClass,
     registerInstance,
-    defaultPriority,
     exportIntroduced,
     exportNames,
     reexportNames,
@@ -129,7 +128,6 @@ internNames intern Names {nameTable, nameClasses} =
         { classParents = map intern classParents,
           classInstances = map intern classInstances,
           classInherited = map intern classInherited,
-          classPriorities = Map.mapKeysMonotonic intern classPriorities,
           classFallbacks = map intern classFallbacks
         }
 
@@ -194,9 +192,6 @@ data ClassInfo = ClassInfo
     classInstances :: [SymbolId],
     -- instances that project this class from a child class's dictionary.
     classInherited :: [SymbolId],
-    -- each registered instance's written priority; the default is
-    -- 'defaultPriority'. search trieth higher priorities first, as lean doth.
-    classPriorities :: Map.Map SymbolId Integer,
     -- for each class parameter, whether instance search findeth it (`* out`)
     -- rather than requiring it known, as lean's `outParam` doth.
     classOutputs :: [Bool],
@@ -211,14 +206,13 @@ mergeClass left right =
   left
     { classInstances = nub (classInstances left ++ classInstances right),
       classInherited = nub (classInherited left ++ classInherited right),
-      classPriorities = Map.union (classPriorities left) (classPriorities right),
       classFallbacks = nub (classFallbacks left ++ classFallbacks right)
     }
 
 -- instances are global, so registration also exporteth them wherever the
 -- class itself is visible to importers.
-registerInstance :: Bool -> (Integer, Bool) -> SymbolId -> SymbolId -> SourceProgram -> SourceProgram
-registerInstance inherited (priority, fallback) family instanceSymbol program@SourceProgram {globalNames, programExports} =
+registerInstance :: Bool -> Bool -> SymbolId -> SymbolId -> SourceProgram -> SourceProgram
+registerInstance inherited fallback family instanceSymbol program@SourceProgram {globalNames, programExports} =
   program {globalNames = add globalNames, programExports = add programExports}
   where
     add names = names {nameClasses = Map.adjust register family (nameClasses names)}
@@ -227,13 +221,8 @@ registerInstance inherited (priority, fallback) family instanceSymbol program@So
       | otherwise =
           info
             { classInstances = nub (classInstances info ++ [instanceSymbol]),
-              classPriorities = Map.insert instanceSymbol priority (classPriorities info),
               classFallbacks = [instanceSymbol | fallback] ++ classFallbacks info
             }
-
--- the priority of a bizen written without one, as in lean.
-defaultPriority :: Integer
-defaultPriority = 1000
 
 lookupName :: String -> Names -> Maybe NameBinding
 lookupName name = Map.lookup name . nameTable

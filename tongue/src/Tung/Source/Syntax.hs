@@ -205,9 +205,7 @@ data Declaration
   | -- `bizen:type { a member ^ value, … }` constructeth an ordinary dictionary.
     -- the type's implicit slots are parameters and requirements; it endeth in a class.
     InstanceDeclaration
-      { -- `bizen 10: …` writeth a priority; higher is tried first.
-        instancePriority :: Maybe Integer,
-        -- `bizen fallback: …` is tried only for a goal stuck on an unknown input.
+      { -- `bizen fallback: …` is tried only for a goal stuck on an unknown input.
         instanceFallback :: Bool,
         instanceType :: Expression,
         -- each member with its row's inputs, as `Comatch` hath its fields.

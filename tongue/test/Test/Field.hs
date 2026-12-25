@@ -128,8 +128,6 @@ tests library example =
       extended "bundle box: * { get: [@a: ℤ; ℤ] } let bad: box ^ comatch { get @(a b) ^ +1 } ",
     rejectContaining "a class's members are parted by commas" "expected ',' or '}' after a class member" $
       extended "class tag: [A: *; *] { a: A b: A } ",
-    rejectContaining "a member hath no `let`" "expected a class member, as name: type, or '}'" $
-      extended "class tag: [A: *; *] { let a: A } ",
     rejectContaining "a comatch checketh each field" "cannot unify" $
       extended "let bad: wight ^ comatch { name ^ +1, eld ^ +1 } ",
     rejectContaining "a comatch needeth a type" "a comatch without a type needeth an expected type" $

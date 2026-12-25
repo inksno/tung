@@ -255,9 +255,8 @@ bizen: 𝟚 hath_face { face ^ yea }
 
 let other_face: [@: A hath_face; A] ^ face mirror
 
-# `bizen 10:` setteth a priority, `bizen fallback:` serveth when nothing else
-# fitteth, and `B: * out` marketh a class input that search findeth from the
-# others.
+# `bizen fallback:` serveth when nothing else fitteth, and `B: * out` marketh a
+# class input that search findeth from the others.
 # a class's members may give types, as a category's morphisms: in
 # `semigroupoid: [object: *; *]`, `a ➝ b` is the morphisms between two objects,
 # and search findeth the category from the objects' type. a requirement

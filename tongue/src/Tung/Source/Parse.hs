@@ -263,7 +263,7 @@ oneDeclaration tokens = case tokens of
   TType : rest -> scoped inductiveDeclaration rest
   TClass : rest -> scoped classDeclaration rest
   TRecord : rest -> scoped recordHeader rest
-  TInstance : rest -> scoped (instanceHeader False Nothing) rest
+  TInstance : rest -> scoped (instanceHeader False) rest
   TAxiom : rest -> axiomDeclaration rest
   TImport : rest -> importDeclaration rest
   TExport : rest@(keyword : _) | keyword `elem` [TLet, TFix, TType, TRecord, TClass, TAxiom] -> shown rest
@@ -361,17 +361,16 @@ typedItems kind roleOf = bracedItems kind (marked DeclarationNode item)
 
 -- `bizen:type { a member ^ value, … }`. the type endeth before the opening
 -- brace, as match scrutinees do, and the members are rows as in `comatch`.
--- `fallback` and a priority may precede the colon, in that order.
-instanceHeader :: Bool -> Maybe Integer -> Parser Declaration
-instanceHeader fallback priority tokens = case tokens of
-  marker@(TIdent "fallback") : rest | not fallback, Nothing <- priority -> markRole "keyword" [] marker >> instanceHeader True priority rest
-  TNatural value : rest | Nothing <- priority -> instanceHeader fallback (Just (toInteger value)) rest
+-- `fallback` may precede the colon.
+instanceHeader :: Bool -> Parser Declaration
+instanceHeader fallback tokens = case tokens of
+  marker@(TIdent "fallback") : rest | not fallback -> markRole "keyword" [] marker >> instanceHeader True rest
   TColon : rest -> do
     (parts, afterType) <- unscoped (typeRoles . applicationPartsUntil (== TLBrace)) rest
     ty <- liftAt rest (application parts)
     markClass ty
     case afterType of
-      TLBrace : afterOpen -> first (InstanceDeclaration priority fallback ty) <$> definedRows "member" "call" ["declaration"] afterOpen
+      TLBrace : afterOpen -> first (InstanceDeclaration fallback ty) <$> definedRows "member" "call" ["declaration"] afterOpen
       _ -> failAt afterType "expected '{' after bizen type"
   _ -> failAt tokens "expected ':' after bizen"
 
@@ -606,11 +605,6 @@ dollars = dollarsUntil (const False)
 
 -- a match scrutinee's dollar segments end at the opening brace.
 dollarsUntil :: (Token -> Bool) -> Expression -> Parser Expression
-dollarsUntil stop value (TDollar : TLParen : rest) = do
-  (parts, afterParts) <- applicationParts rest
-  case (parts, afterParts) of
-    (Argument Explicit function : arguments, TRParen : remaining) -> markFunction "call" function >> dollarsUntil stop (Application function (Argument Explicit value : arguments)) remaining
-    _ -> failAt afterParts "expected function and ')' after '$('"
 dollarsUntil stop value (TDollar : rest) = do
   (parts, remaining) <- applicationPartsUntil stop rest
   case parts of

@@ -118,8 +118,8 @@ escape. names are snake_case, including host keys and paths; `-` remaineth
 legal. generic polymorphic parameters use capital latin letters, as `A`.
 [`naming.md`](../naming.md) owneth word choice.
 
-`#` starteth a line comment; `/* … */` is a non-nested block comment. `##` and
-`/** … */` document the next declaration.
+`#` starteth a line comment; `/* … */` is a non-nested block comment.
+consecutive `##` lines document the next declaration.
 
 | literal                  | type      | example           |
 | ------------------------ | --------- | ----------------- |
@@ -145,8 +145,8 @@ a f b c       # f a b c
 a f $ g b     # g (f a) b
 ```
 
-`$` groupeth its left side and putteth the next function first; `$(…)`
-delimiteth such a segment. for values and types alike:
+`$` groupeth its left side and putteth the next function first. a function
+that is itself an application is put in parentheses, as `a $ (m map)`. for values and types alike:
 
 - `<{f, a, b, c}` meaneth `(a f b) f c`, and `>{f, a, b, c}` meaneth
   `a f (b f c)`. each needeth a function and at least two operands, and the
@@ -620,8 +620,8 @@ bizen: 𝟚 hath_≍ {
   members construct the parent inline.
 
 search trieth local dictionaries, then registered bizens, then inherited
-instances. registered bizens go by descending priority, then newest first, and
-the first success is chosen. `bizen 10: …` setteth a priority (default 1000).
+instances. registered bizens go newest first, and the first success is
+chosen; no bizen setteth a priority.
 duplicate instance types are rejected. `B: * out` marketh an output parameter
 for search to determine; unknown input heads postpone search. a
 `bizen fallback: …` may resolve an otherwise stuck goal, and a goal still

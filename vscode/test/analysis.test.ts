@@ -158,9 +158,7 @@ test("analysis attacheth doc comments to following shown declarations", async ()
     "## identity value.",
     "show let identity:[@a:*; @:a hath_≍; x: a; a] ^ x",
     "",
-    "/**",
-    " * boxed data.",
-    " */",
+    "## boxed data.",
     "show type box: [a:*; *] { box: [a; a box] }",
   ].join("\n");
   const model = await analyzed(source, "file:///docs.tung");

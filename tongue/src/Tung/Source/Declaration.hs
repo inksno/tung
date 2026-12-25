@@ -471,7 +471,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   familySymbol <- fromSource (symbolOf classDeclarationName defined)
   constructorSymbol <- fromSource (symbolOf constructor defined)
   parentFamilies <- traverse (`classOf` program) parents
-  let registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies [] [] Map.empty outputs []) (globalNames defined)}
+  let registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies [] [] outputs []) (globalNames defined)}
   -- parent projections come first, so a law's type can use a parent's
   -- members through the dictionary.
   -- each accessor is built from the checked constructor, not elaborated
@@ -492,7 +492,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
           let name = parentAccessor index
           inserted <- define current (name, inferred)
           parentFamily <- classOf parent inserted
-          pure (registerInstance True (defaultPriority, False) parentFamily (SymbolId owner name) inserted)
+          pure (registerInstance True False parentFamily (SymbolId owner name) inserted)
       )
       registered
       (zip [1 :: Int ..] (zip parents accessors))
@@ -580,7 +580,7 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
   -- two bizens with one pattern would make selection incoherent.
   let existing = maybe [] classInstances (Map.lookup family classes)
   when (any (sameInstance environment identity) existing) (failure "a bizen with the same type already exists")
-  let registered = registerInstance False (fromMaybe defaultPriority instancePriority, instanceFallback) family identity program {programEnvironment = environment, checkedDefinitions = (identity, result) : checkedDefinitions}
+  let registered = registerInstance False instanceFallback family identity program {programEnvironment = environment, checkedDefinitions = (identity, result) : checkedDefinitions}
   pure registered {programHoles = reverse memberHoles ++ programHoles, programReferences = Map.insert identity references programReferences}
   where
     member seen (written, _, _) = case written of

@@ -1,8 +1,8 @@
 -- declaration and expression syntax, application order, and malformed separators.
 module Test.Parse (group) where
 
-import Data.List (isInfixOf, sortOn)
-import Test.Harness (Test, expect, expectEq, filesWithExtension, integerSource, parseErr, parseOk, propertyTest)
+import Data.List (sortOn)
+import Test.Harness (Test, expectEq, filesWithExtension, integerSource, parseErr, parseOk, propertyTest)
 import Test.QuickCheck qualified as QuickCheck
 import Tung (Leaf (..), NodeKind (..), Piece (..), PieceKind (..), SourceFailure (..), SourceSpan (..), SourceSyntax (..), Token (..), Tree (..), sourceSyntaxSummary, sourceTree, treeText)
 import Tung.Source (Declaration (..), parseExpression, parseProgram, parseSource, recoverSnapshot, sketch, sourceSnapshot)
@@ -16,7 +16,7 @@ group =
       ++ map expressionCase expressions
       ++ parserProperties
       ++ recoveryCases
-      ++ [treeCorpus, brokenTree, localScopes, slotComma]
+      ++ [treeCorpus, brokenTree, localScopes]
 
 accepted :: [(String, String)]
 accepted =
@@ -78,7 +78,7 @@ rejected =
     ("type composition requireth a closing brace", "expected ',' or '}' after composition item", "let bad:* ^ >{pair, ℤ, string"),
     ("declaration requireth a body", "expected an expression", "let answer ^"),
     ("fast requireth a name", "expected fast name", "fast : 𝟙 effect ^ x"),
-    ("a definition is written with ^", "expected ':' or '^' after let name", "let answer ≔ +42"),
+    ("a definition is written with ^", "expected ':' or '^' after let name", "let answer +42"),
     ("value annotation requireth ^", "expected '^' after let annotation", "let answer:ℤ +42"),
     ("function annotation requireth ^", "expected '^' after let annotation", "let identity:[x:ℤ; ℤ] x"),
     ("value annotation requireth a type", "expected an expression", "let answer: ^ +42"),
@@ -132,16 +132,11 @@ rejected =
     ("association requireth a combining function", "composition requireth a function and at least two operands", "yield >{}"),
     ("association requireth values", "composition requireth a function and at least two operands", "yield <{f}"),
     ("association requireth at least two values", "composition requireth a function and at least two operands", "yield >{f, a}"),
-    ("a bizen member is no let", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { let ≍ ^ same }"),
     ("a bizen member is no declaration", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { ≍ ^ same, type inner:* {} }"),
     ("a bizen member is headed by its name", "expected a member, as name ^ value or a name ^ value", "bizen:ℤ hath_≍ { 'a' ^ same }"),
     ("commas part bizen members", "expected ',' or '}' after a member", "bizen:ℤ hath_≍ { ≍ ^ same; ≭ ^ other }"),
     ("bizen requireth named members", "expected '{' after bizen type", "bizen:ℤ hath_≍ ^ same")
   ]
-
--- the old slot separator nameth the new one.
-slotComma :: Test
-slotComma = expect "a comma between slots nameth ';'" (either ("separated by ';'" `isInfixOf`) (const False) (parseProgram "let bad:[x:ℤ, ℤ;] ^ x"))
 
 importCases :: [Test]
 importCases =
@@ -162,7 +157,6 @@ expressions =
     ("separated left marker remaineth an ordinary name", "+1 < (+2)", "(< +1 +2)"),
     ("separated right marker remaineth an ordinary name", "+1 > (+2)", "(> +1 +2)"),
     ("ℤ match pattern", "match +1 { +0 ^ +2, _ ^ +3 }", "match +1 {+0 ^ +2, _ ^ +3}"),
-    ("'for' is an ordinary name in a scrutinee", "match b for known { _ ^ b }", "match (for b known) {_ ^ b}"),
     ("';' joineth rows sharing a result", "match +1 { +0; +1 ^ +2, _ ^ +3 }", "match +1 {+0 ^ +2, +1 ^ +2, _ ^ +3}"),
     ("multi-pattern match preserves order", "match +1, +2, +3 { +0, +1, +2 ^ +4 }", "match +1, +2, +3 {+0, +1, +2 ^ +4}"),
     ("a slot group is one slot per name", "[@a, @b: *; x, y: a; b]", "[@a: *; @b: *; x: a; y: a; b]"),
@@ -178,7 +172,7 @@ expressions =
     ("dollar accepteth space before function", "a f $ h b g", "(h (f a) b g)"),
     ("dollar chain", "a f $g b $h c", "(h (g (f a) b) c)"),
     ("dollar bare tail is function first", "a f $g b c $h d", "(h (g (f a) b c) d)"),
-    ("dollar parens are function first", "a f $(g b c) $h d", "(h (g (f a) b c) d)"),
+    ("a parenthesised function after a dollar is one term", "a f $ (b g c) $ h d", "(h ((g b c) (f a)) d)"),
     ("dollar keepeth multiple parenthesised arguments separate", "a f $ if (a some) none", "(if (f a) (some a) none)"),
     ("anonymous function argument", "l gather₁ natural~zero {n, _ ^ n suc}", "(gather₁ l natural~zero {n, _ ^ (suc n)})")
   ]

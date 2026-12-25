@@ -1503,8 +1503,8 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   is tried first; only when none is, and only for the outermost goal, may a
   path's child requirement wait. waiting, a child with two parents of one
   class would keep its first parent whether that one fitteth or not.
-- registered bizens go by priority, higher first, then latest first, as lean
-  doth; the first match with its requirements solved winneth, so overlap is
+- registered bizens go latest first, as in lean, and no bizen setteth a
+  priority; the first match with its requirements solved winneth, so overlap is
   never ambiguous. equivalent instance patterns are rejected at registration,
   and again when imports are merged, since two modules that do not see each
   other may each register one; bring order never chooseth between them.

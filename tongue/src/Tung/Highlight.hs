@@ -116,7 +116,7 @@ declaration children = do
       TreeLeaf Leaf {leafPiece = Just piece} -> pieceToken piece == Just TMapsTo
       _ -> False
 
--- the last doc comment before a declaration: `##` lines, or `/** … */`.
+-- the last doc comment before a declaration: consecutive `##` lines.
 documentation :: [Tree] -> Maybe String
 documentation children = case children of
   TreeLeaf Leaf {leafLeading} : _ -> case reverse (groups leafLeading) of
@@ -125,23 +125,15 @@ documentation children = case children of
   TreeNode _ inner : _ -> documentation inner
   [] -> Nothing
   where
-    -- consecutive `##` lines form one group; a block doc is its own.
     groups = go []
       where
         go current = \case
           [] -> [reverse current | not (null current)]
           Piece {pieceKind = Comment _, pieceText} : rest
             | "##" `isPrefixOf` pieceText -> go (pieceText : current) rest
-            | "/**" `isPrefixOf` pieceText -> [reverse current | not (null current)] ++ [[pieceText]] ++ go [] rest
           Piece {pieceKind = Space, pieceText} : rest | length (filter (== '\n') pieceText) <= 1 -> go current rest
           _ : rest -> [reverse current | not (null current)] ++ go [] rest
-    cleaned = \case
-      [block] | "/**" `isPrefixOf` block -> clean [dropWhile (`elem` " \t") (stripStar line) | line <- lines (dropEnd 2 (drop 3 block))]
-      group -> clean [dropWhile (`elem` " \t") (drop 2 line) | line <- group]
-    stripStar line = case dropWhile isSpace line of
-      '*' : rest -> rest
-      _ -> line
-    dropEnd count = reverse . drop count . reverse
+    cleaned group = clean [dropWhile (`elem` " \t") (drop 2 line) | line <- group]
     clean = intercalate "\n" . dropWhileEnd null . dropWhile null . map trim
     trim = dropWhile isSpace . dropWhileEnd isSpace
 

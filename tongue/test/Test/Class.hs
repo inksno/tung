@@ -287,10 +287,9 @@ selectionTests =
         class last:[A:*; B:*; *] A middle B {}
         let chosen:[@A:*; @B:*; @written:A first; @held:A last B; (tag:A) = (tag @A @(first_parent_1 @A @written))] ^ reflect
         """,
-    -- as in lean, the latest of equal-priority bizens is tried first.
+    -- as in lean, the latest bizen is tried first.
     expectEq "the latest matching bizen is chosen" (Right [True, True]) $
       traverse (\(instances, expected) -> compiled (choice ++ instances) >>= \program -> sameNormalIn program "selected @ℤ @ℤ" expected) [(blanket ++ repeated, "+1"), (repeated ++ blanket, "+0")],
-    normalisesTo "a written priority outranketh declaration order" (compiled (choice ++ "bizen 2000:[@A:*; A choice A] { selected ^ +1 } " ++ blanket)) "selected @ℤ @ℤ" "+1",
     normalisesTo "a fallback bizen fixeth a carrier that only it fiteth" (compiled (marker "bizen fallback")) "value" "+7",
     -- an annotation is closed, so its fallback is chosen before the body is
     -- checked: the body applieth a morphism of the category on functions,

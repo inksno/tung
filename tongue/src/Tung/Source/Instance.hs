@@ -14,10 +14,9 @@ where
 
 import Control.Monad (filterM, foldM, forM_, when)
 import Data.Functor ((<&>))
-import Data.List (partition, sortOn)
+import Data.List (partition)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, isJust, isNothing, maybeToList)
-import Data.Ord (Down (..))
 import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
@@ -181,7 +180,7 @@ searchGoal environment names mode E.InstanceGoal {..} = do
 fill :: K.Context -> N.Value -> Term -> Elaboration ()
 fill context hole term = E.evaluateGlued context term >>= E.unify context hole
 
--- the class's fallback bizens, by priority, for a goal with unknown inputs.
+-- the class's fallback bizens, latest first, for a goal with unknown inputs.
 searchFallback :: K.Environment -> Names -> E.InstanceGoal -> Elaboration ()
 searchFallback environment names E.InstanceGoal {..} = do
   family <- classFamily names goalType >>= maybe (E.failure "instance goal is not a class") pure
@@ -258,8 +257,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
       let classInfo = Map.lookup family (nameClasses names)
       wanted <- goalHeads goal
       let path = key : ancestors
-      -- candidates are tried by priority, the latest first among equals, as
-      -- lean doth; the first that succeedeth is chosen, with its requirements.
+      -- the latest candidate is tried first, as in lean; the first that succeedeth is chosen, with its requirements.
       (direct, failures) <-
         if localOnly mode
           then pure ([], [])
@@ -294,8 +292,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
               detail = ["available requirement '" ++ rendered requirement ++ "'" | requirement <- available] ++ take 1 failures
           E.failure ("no bizen of class '" ++ displayName names family ++ "' matcheth goal '" ++ rendered current ++ "'" ++ concatMap ("; " ++) detail)
   where
-    ordered ClassInfo {classInstances, classPriorities} =
-      map snd (sortOn fst [((Down (Map.findWithDefault defaultPriority symbol classPriorities), Down age), symbol) | (age, symbol) <- zip [0 :: Int ..] classInstances])
+    ordered ClassInfo {classInstances} = reverse classInstances
     firstSuccess path = \case
       [] -> pure ([], [])
       symbol : rest ->

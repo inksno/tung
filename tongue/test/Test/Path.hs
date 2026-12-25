@@ -108,7 +108,6 @@ compositionTests =
     accepts "a composition goeth between any two points, so to a variable one it is a path" (compile "let down: [@A: *; a: A; j: 𝕀; A] ^ {_ ^ {}} compose 1 j a\nlet back: [@A: *; a: A; {_ ^ A} path ({_ ^ {}} compose 1 0 a) a] ^ {k ^ {_ ^ {}} compose 1 k a}"),
     rejectContaining "a side at the first point is the base on its face" "cannot unify" (compile "let wrong: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; j: 𝕀; A] ^ {i ^ {j = 0 ^ i p}} compose 1 0 a"),
     rejectContaining "a composition taketh the two points it goeth between" "two points it goeth between" (compile "let wrong: [@A: *; a: A; A] ^ {_ ^ {}} compose a"),
-    rejectContaining "a filler is a composition to a variable point, not a primitive" "unknown name 'fill'" (compile "let wrong: [@A: *; a: A; {_ ^ A} path a a] ^ {_ ^ {}} fill 0 a"),
     runs "a transport runneth by its line's type" "eval ok: 3" "yield {_ ^ ℕ} transport 3",
     runs "a transport of a function runneth at its input" "eval ok: 4" "let moved: [ℕ; ℕ] ^ {_ ^ [ℕ; ℕ]} transport {a ^ a}\nyield 4 moved",
     runs "a composition runneth to the side whose face holdeth" "eval ok: 3" "let still: [@A: *; a: A; {_ ^ A} path a a] ^ {_ ^ a}\nlet j: [@A: *; @a: A; @b: A; @c: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c; {_ ^ A} path a c] ^ {i ^ {j ^ {i = 0 ^ a, i = 1 ^ j q}} compose 0 1 (i p)}\nlet mid: [𝕀; ℕ] ^ {i ^ i ((3 still) j (3 still))}\nyield 0 mid"

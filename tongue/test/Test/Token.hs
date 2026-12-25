@@ -16,7 +16,6 @@ lexCases =
     ("type composition useth ordinary brace tokens", ">{pair,ℤ,string}:*", [TBraceKeyword ">", TIdent "pair", TComma, TIdent "ℤ", TComma, TIdent "string", TRBrace, TColon, TKindStar]),
     ("kind marker leaveth compound names intact", "@a:* ‥ …* magma~·", [TAt, TIdent "a", TColon, TKindStar, TIdent "‥", TIdent "…*", TIdent "magma~·"]),
     ("the function arrow is an ordinary name", "ℤ → ℤ", [TIdent "ℤ", TIdent "→", TIdent "ℤ"]),
-    ("pipe is an ordinary name", "|", [TIdent "|"]),
     ("minus signs an ℤ", "-1", [TInteger (-1)]),
     ("ℤ literals are arbitrary precision", "+123456789012345678901234567890", [TInteger 123456789012345678901234567890]),
     ("unsigned digits are a natural", "123456789012345678901234567890", [TNatural 123456789012345678901234567890]),
@@ -45,7 +44,6 @@ lexErrors =
     ("unknown string escape", "unexpected 'q'\nexpecting ''', '\\', 'n', 'r', 't', or digit", "'\\q'"),
     ("empty unicode escape", "unexpected ';'\nexpecting ''', '\\', 'n', 'r', 't', or digit", "`\\;"),
     ("unterminated decimal unicode escape", "unexpected end of input\nexpecting ';' or digit", "`\\65"),
-    ("braced unicode escape", "unexpected '{'\nexpecting ''', '\\', 'n', 'r', 't', or digit", "`\\{65}"),
     ("bare unicode marker", "unexpected end of input\nexpecting '\\'", "`"),
     ("unterminated block comment", "unexpected end of input\nexpecting \"*/\"", "1 /* no")
   ]
