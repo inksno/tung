@@ -1,0 +1,72 @@
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring is.tung
+
+# categories whose objects are sets with a structure and whose morphisms are
+# functions that keep it.
+## what maketh `object` such a category: each morphism is known by its function
+## `main` (`agree`), so the laws of composing hold as they do for functions.
+show bundle concrete: [object: *; *] {
+  carrier: [object; *],
+  carrier_set: [a: object; (a carrier) set],
+  morphism: [object; object; *],
+  main: [@a, @b: object; a morphism b; a carrier; b carrier],
+  agree: [@a, @b: object; f, g: a morphism b; (f main) ≡ (g main); f ≡ g],
+  compose: [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
+  itself: [@a: object; a morphism a],
+  main_compose: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
+    ((f compose g) main) = {v ^ (v (f main)) (g main)}],
+  main_itself: [@a: object; ((itself @a) main) = {v ^ v}]
+}
+
+## morphisms with one function are one morphism.
+let lemma_agree
+  : [@object: *; C: object concrete; @a, @b: object; f, g: a C.morphism b;
+    same: (f C.main) = (g C.main); f = g]
+  ^ (f C.agree g (same =_to_≡)) ≡_to_=
+
+## the morphisms from `a` to `b` form a set.
+show let morphism_set
+  : [@object: *; C: object concrete; a, b: object; (a C.morphism b) set]
+  ^ {f, g: a C.morphism b ^ (f C.main) ≡ (g C.main)} relation_set {
+    f, g ^ (f C.main) ((b C.carrier_set) function_set) (g C.main)
+  } C.agree {f, g, p ^ {i ^ (i p) C.main}}
+
+show let associate
+  : [@object: *; C: object concrete; @a, @b, @c, @d: object; f: a C.morphism b;
+    g: b C.morphism c; h: c C.morphism d;
+    ((f C.compose g) C.compose h) = (f C.compose (g C.compose h))]
+  ^ C lemma_agree ((f C.compose g) C.compose h)
+    (f C.compose (g C.compose h)) >{is~transit,
+      (f C.compose g) C.main_compose h,
+      {k ^ {v ^ (v k) (h C.main)}} is~leibnitz (f C.main_compose g),
+      ({k ^ {v ^ (v (f C.main)) k}} is~leibnitz (g C.main_compose h))
+        is~symmetry,
+      (f C.main_compose (g C.compose h)) is~symmetry
+    }
+
+show let itself_compose
+  : [@object: *; C: object concrete; @a, @b: object; f: a C.morphism b;
+    (C.itself C.compose f) = f]
+  ^ C lemma_agree (C.itself C.compose f) f
+    ((C.itself C.main_compose f) is~transit
+      ({k ^ {v ^ (v k) (f C.main)}} is~leibnitz C.main_itself))
+
+show let compose_itself
+  : [@object: *; C: object concrete; @a, @b: object; f: a C.morphism b;
+    (f C.compose C.itself) = f]
+  ^ C lemma_agree (f C.compose C.itself) f
+    ((f C.main_compose C.itself) is~transit
+      ({k ^ {v ^ (v (f C.main)) k}} is~leibnitz C.main_itself))
+
+## a law of functions, which saith that two values given by a function are the
+## same, holdeth along a path of functions: into a set it is a proposition.
+show let law_agree
+  : [@A, @B: *; B_set: B set; @f, @g: [A; B]; same: f ≡ g;
+    former, latter: [[A; B]; B]; at_f: (f former) = (f latter);
+    at_g: (g former) = (g latter);
+    {i ^ ((i same) former) = ((i same) latter)} path at_f at_g]
+  ^ {i ^ ((i same) former) = ((i same) latter)} proposition_path_over {
+    _ ^ B_set =_proposition
+  } at_f at_g

@@ -85,14 +85,6 @@ let lemma_factor_below
     }
   }
 
-## a number that `a next` is not at most is at most `a`.
-let lemma_≤_nay: [a, b: ℕ; above: ((a next) ≤ b) = nay; (b ≤ a) = yea]
-  ^ match a, b {
-    _,       0       ^ reflect,
-    0,       _ next  ^ match above {},
-    a′ next, b′ next ^ a′ lemma_≤_nay b′ above
-  }
-
 let lemma_collect_product
   : [f, n: ℕ; fits: (n ≤ f) = yea; positive: 0 below n;
     ((f collect n) product) = n]
@@ -113,7 +105,7 @@ let lemma_collect_product
                   (((n cofactor) next) ≤_yea_transit n (f′ next) smaller fits)
                   left_positive)) transit (n least_divisor_∣).·_=
           },
-        nay, small ^ 1 ≤_= n positive (1 lemma_≤_nay n small)
+        nay, small ^ 1 ≤_= n positive (1 below_nay n small)
       }
   }
 
@@ -124,18 +116,6 @@ show let factors_product: [n: ℕ; positive: 0 below n; ((n factors) product) = 
 ## no prime divideth `1`.
 let lemma_prime_one: [p: ℕ; primality: p prime; held: p ∣ 1; 𝟘]
   ^ 1 below_self (2 ≤_yea_transit p 1 (primality project₀) (p ∣_≤ 0 held))
-
-## a factor other than zero may be taken from both sides.
-let lemma_·_cancel: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a = b]
-  ^ match a, b {
-    0,       0       ^ reflect,
-    0,       _ next  ^ match ({c ^ c ≍ 0} leibnitz equal) {},
-    _ next,  0       ^ match ({c ^ c ≍ 0} leibnitz equal) {},
-    a′ next, b′ next ^
-      next leibnitz
-        (p lemma_·_cancel a′ b′
-          ((p next) +_cancel ((p next) · a′) ((p next) · b′) equal))
-  }
 
 ## the primes of `l` with one `p` taken out: they multiply with `p` to the
 ## product of `l`, and with `p` put back hold what `l` doth.
@@ -198,7 +178,7 @@ let lemma_unique_taken
   ^ (let rest_equal: (a… product) = (t.rest product) ^ match a {
     0       ^ match (a_prime project₀) {},
     a′ next ^
-      a′ lemma_·_cancel (a… product) (t.rest product)
+      a′ cancel_· (a… product) (t.rest product)
         (equal transit (t.product_= symmetry))
   } yield ((_ put a) leibnitz (t.rest again t.rest_primes rest_equal)) transit t.bag_=)
 

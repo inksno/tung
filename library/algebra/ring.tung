@@ -54,3 +54,35 @@ show let -_·_-: [@: carrier ring; a, b: carrier; ((a -) · (b -)) = (a · b)]
 ## the negated unit negateth.
 show let one_-_·: [@: carrier ring; a: carrier; ((one -) · a) = (a -)]
   ^ (one -_· a) transit (- leibnitz (a one_·))
+
+## the difference of two sums is the sum of the differences.
+show let -+_+_both
+  : [@: carrier ring; a, b, c, d: carrier;
+    ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
+  ^ >{transit,
+    (a + c) -+_+ (b + d),
+    (_ + (b + d)) leibnitz ((a -_over_+ c) transit ((c -) +_commute (a -))),
+    (a -) +_trade (c -) b d,
+    (_ + ((c -) + d)) leibnitz ((a -+_+ b) symmetry),
+    ((a -+ b) + _) leibnitz ((c -+_+ d) symmetry)
+  }
+
+## a common latter factor cometh out of a difference.
+show let -+_·
+  : [@: carrier ring; a, b, c: carrier; ((a · c) -+ (b · c)) = ((a -+ b) · c)]
+  ^ >{transit,
+    (a · c) -+_+ (b · c),
+    (_ + (b · c)) leibnitz ((a -_· c) symmetry),
+    ((a -) +_· b c) symmetry,
+    (_ · c) leibnitz ((a -+_+ b) symmetry)
+  }
+
+## a common former factor cometh out of a difference.
+show let ·_-+
+  : [@: carrier ring; a, b, c: carrier; ((c · a) -+ (c · b)) = (c · (a -+ b))]
+  ^ >{transit,
+    (c · a) -+_+ (c · b),
+    (_ + (c · b)) leibnitz ((c ·_- a) symmetry),
+    (c ·_+ (a -) b) symmetry,
+    (c ·) leibnitz ((a -+_+ b) symmetry)
+  }

@@ -587,24 +587,12 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
       targets = indexTargets ++ [(Explicit, column level)] ++ [(Explicit, column dependent) | dependent <- dependents]
   (target, targetType) <-
     foldM
-      ( \(term, termType) (plicity, (targetValue, written)) ->
-          E.force termType >>= \case
-            N.VPi actual _ codomain
-              | actual == plicity -> do
-                  targetTerm <- maybe (quote scope targetValue) pure written
-                  (Apply plicity term targetTerm,) <$> E.instantiate codomain targetValue
-            _ -> E.failure "invalid eliminator target type"
-      )
+      (\partial (plicity, (value, written)) -> applyValue "invalid eliminator target type" plicity partial (maybe (quote scope value) pure written) value)
       (applied, appliedType)
       targets
   (term, resultType) <-
     foldM
-      ( \(term, ty) (_, _, _, record) -> do
-          recordValue <- eval scope record
-          E.force ty >>= \case
-            N.VPi Explicit _ codomain -> (Apply Explicit term record,) <$> E.instantiate codomain recordValue
-            _ -> E.failure "invalid generalised motive"
-      )
+      (\partial (_, _, _, record) -> fst <$> applyInput "invalid generalised motive" scope partial \_ -> pure (record, ()))
       (target, targetType)
       generalised
   when (isNothing recursive) (E.unify (scopeContext scope) resultType expected)
@@ -803,9 +791,8 @@ memoResult current expected hypotheses now = do
       pure (Apply Explicit (Apply Explicit (Apply Implicit (Apply Implicit (Global H.pairConstructorSymbol [firstLevel, secondLevel]) firstTerm) secondTerm) first) second)
     belowTuple ty [] =
       E.force ty >>= \case
-        N.VNeutral neutral
-          | (N.NGlobal family [level], []) <- N.neutralSpine neutral,
-            family == H.unitSymbol ->
+        N.VConstant family [level] []
+          | family == H.unitSymbol ->
               pure (Global H.onlySymbol [level])
         _ -> E.failure "invalid memoised motive"
     belowTuple ty (hypothesis : rest) = do

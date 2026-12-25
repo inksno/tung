@@ -56,7 +56,14 @@ ascii spelling of its class name.
   `fundamental_theorem` saith that they are primes, that their product is `n`
   when `n` is above zero, and that any primes with that product have the same
   `bag`, which is how "but for their order" is said. it resteth on `euclid` of
-  `natural_division.tung` and `put_put` of `collection/bag.tung`.
+  `natural_division.tung`, the prime case of gauss's lemma `coprime_∣`, and on
+  `put_put` of `collection/bag.tung`.
+- a bound in `ℚ` is proved with `above` of `number/rational.tung`: write what
+  each known bound leaveth spare, add them with `above_+`, and let `above_≤`
+  take the sum with an identity of `ring_solve`. state that identity in a lemma
+  over variable rationals, never over the approximations of a real: the checker
+  would else compute them. `number/real.tung` doth so for its order, inverse,
+  and limits.
 - `algebra/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.
@@ -169,7 +176,11 @@ ascii spelling of its class name.
   hold the categories of additive groups, of rings, and of the modules over one
   ring. a type may be a group in many ways, so an object is no bare type but
   the bundle `object` of a `carrier`, the proof `carrier_set`, and its
-  `structure`. a ring homomorphism need not keep `one`.
+  `structure`. a ring homomorphism need not keep `one`. all three rest on the
+  bundle `concrete` of `category/concrete.tung`: it saith that a morphism is
+  known by its function, and its module proveth the category laws and
+  `morphism_set` from that. a new category of sets with structure giveth a
+  `concrete` and taketh its laws from there.
 - `category` doth not ask that morphisms form a set, since `*` is a category
   whose functions need not. `category_set` is the class of those whose
   morphisms do, so that an equality of morphisms hath one proof; a theorem

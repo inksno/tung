@@ -937,8 +937,8 @@ let sign
             reflect)) inject₁,
       same inject₁ ^
         (({p ^ (one -) · p} leibnitz same) transit
-          (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -))
-            ring_solve~unit reflect)) inject₀
+          (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -)) single
+            reflect)) inject₀
     }
   }
 
@@ -960,8 +960,8 @@ let able_odd: [@: R continuum; n: ℕ; ((n double) next) (able @R)] ^ {
     let left
       ^ c probe k each (one -) (one -)
         ((((one @(R complex)) -) odd_power one n
-          (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -))
-            ring_solve~unit reflect)) transit
+          (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -)) single
+            reflect)) transit
           ((((one -) · _) leibnitz (n one_power)) transit
             (>{‥, (one @(R complex)), list~empty} solve ((one -) · one) (one -)
               reflect)))

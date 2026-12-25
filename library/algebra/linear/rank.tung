@@ -231,21 +231,11 @@ bundle split: [R: *; n, r, k: ℕ; @: R ring_division; *] {
   whole      : [z: R column n; ((z first) join (z second)) = z]
 }
 
-let lemma_trade
-  : [@: R module M; a, b, c, d: M; ((a + b) + (c + d)) = ((a + c) + (b + d))]
-  ^ >{transit,
-    a +_+ b (c + d),
-    (a +) leibnitz ((b +_+ c d) symmetry),
-    {e ^ a + (e + d)} leibnitz (b (module~commute @R) c),
-    (a +) leibnitz (c +_+ b d),
-    (a +_+ c (b + d)) symmetry
-  }
-
 let lemma_scaled_+
   : [@: R module M; s, t: R; a, b, x: M;
     (((s + t) ∘ x) + (a + b)) = (((s ∘ x) + a) + ((t ∘ x) + b))]
   ^ ((_ + (a + b)) leibnitz (s +_∘ t x)) transit
-    ((s ∘ x) (lemma_trade @R) (t ∘ x) a b)
+    ((s ∘ x) trade (t ∘ x) a b ((t ∘ x) (module~commute @R) a))
 
 let lemma_scaled_∘
   : [@: R module M; t, s: R; a, x: M;
@@ -260,7 +250,7 @@ let lemma_less_+
     (_ + (a + b)) leibnitz
       (((s ∘ x) -_over_+ (t ∘ x)) transit
         (((t ∘ x) -) (module~commute @R) ((s ∘ x) -))),
-    ((s ∘ x) -) (lemma_trade @R) ((t ∘ x) -) a b
+    ((s ∘ x) -) trade ((t ∘ x) -) a b (((t ∘ x) -) (module~commute @R) a)
   }
 
 let lemma_less_∘

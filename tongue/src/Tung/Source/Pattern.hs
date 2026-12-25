@@ -211,7 +211,7 @@ memoisedMotive environment scope structuralType resultMotive = do
   (applied, _) <-
     foldM
       ( \partial (_, fields) ->
-          fmap fst . applyMethod scope partial $ \methodType -> (,()) <$> belowMethod belowLevel root (inductiveIndexPlicities splitInfo) result scope methodType fields []
+          fmap fst . applyInput "invalid eliminator method type" scope partial $ \methodType -> (,()) <$> belowMethod belowLevel root (inductiveIndexPlicities splitInfo) result scope methodType fields []
       )
       (prefix, prefixType)
       (concatMap (inductiveConstructorInfo . snd) targets)
@@ -234,20 +234,16 @@ memoisedMotive environment scope structuralType resultMotive = do
     telescope current ty inputs finish =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quoteFolded current domain
-          (inner, next) <- bindDomain current Nothing domain codomain
+          (annotation, inner, next) <- bindQuoted current Nothing domain codomain
           Core.Lambda plicity annotation <$> telescope inner next (inputs ++ [(plicity, depth current)]) finish
         N.VSort _ -> finish current [(plicity, localTerm current level) | (plicity, level) <- inputs]
         _ -> E.failure "invalid course-of-values motive telescope"
-    supplySort level ((term, ty), domains) (target, info) =
-      E.force ty >>= \case
-        N.VPi Explicit motiveType codomain -> do
-          motive <- telescope scope motiveType [] \_ _ -> pure (Sort level)
-          inferred <- inferCore scope motive
-          E.unify (scopeContext scope) inferred motiveType
-          next <- eval scope motive >>= E.instantiate codomain
-          pure ((Apply Explicit term motive, next), domains ++ [(target, inductiveIndexPlicities info, motiveType)])
-        _ -> E.failure "invalid inductive motive type"
+    supplySort level (partial, domains) (target, info) =
+      applyInput "invalid inductive motive type" scope partial \motiveType -> do
+        motive <- telescope scope motiveType [] \_ _ -> pure (Sort level)
+        inferred <- inferCore scope motive
+        E.unify (scopeContext scope) inferred motiveType
+        pure (motive, domains ++ [(target, inductiveIndexPlicities info, motiveType)])
     -- bind the fields and their type-valued hypotheses, then build the tuple.
     belowMethod baseLevel root plicities result current _ [] children = do
       entries <- forM (reverse children) \(target, field, hypothesis) -> do
@@ -264,8 +260,7 @@ memoisedMotive environment scope structuralType resultMotive = do
     childRecord root plicities result target current ty field hypothesis =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quoteFolded current domain
-          (inner, next) <- bindDomain current Nothing domain codomain
+          (annotation, inner, next) <- bindQuoted current Nothing domain codomain
           let apply term = Apply plicity (shiftTerm 1 term) (Local 0)
           Pi plicity annotation <$> childRecord root plicities result target inner next (apply field) (apply hypothesis)
         _ -> do

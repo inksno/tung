@@ -1,12 +1,11 @@
-bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/linear/module_homomorphism.tung
 bring algebra/module.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring homotopy/truth.tung
 bring is.tung
 bring oid/category.tung
+bring oid/category/concrete.tung
 bring oid/category_set.tung
 bring oid/semigroupoid.tung
 
@@ -32,23 +31,14 @@ let lemma_agree
       main       ^ i same,
       a +_main b ^
         i
-          ({j ^ ((a + b) (j same)) = ((a (j same)) + (b (j same)))}
-            proposition_path_over {_ ^ B_set =_proposition} (a f.+_main b)
-            (a g.+_main b)),
+          (B_set law_agree same {h ^ (a + b) h} {h ^ (a h) + (b h)}
+            (a f.+_main b) (a g.+_main b)),
       r ∘_main a ^
         i
-          ({j ^ ((r ∘ a) (j same)) = (r ∘ (a (j same)))} proposition_path_over {
-            _ ^ B_set =_proposition
-          } (r f.∘_main a) (r g.∘_main a))
+          (B_set law_agree same {h ^ (r ∘ a) h} {h ^ r ∘ (a h)} (r f.∘_main a)
+            (r g.∘_main a))
     }
   }
-
-let lemma_set
-  : [@R, @A, @B: *; @first: R module A; @other: R module B; B_set: B set;
-    (R homomorphism A B) set]
-  ^ {f, g: R homomorphism A B ^ f.main ≡ g.main} relation_set {
-    f, g ^ (f.main) (B_set function_set) (g.main)
-  } (B_set lemma_agree) {f, g, p ^ {i ^ (i p).main}}
 
 let after
   : [@R, @A, @B, @C: *; @first: R module A; @other: R module B;
@@ -59,50 +49,35 @@ let after
 let itself: [@R, @A: *; @first: R module A; R homomorphism A A]
   ^ module_homomorphism~identity
 
-let lemma_associate
-  : [@R, @A, @B, @C, @D: *; @first: R module A; @other: R module B;
-    @third: R module C; @last: R module D; D_set: D set; f: R homomorphism A B;
-    g: R homomorphism B C; h: R homomorphism C D;
-    ((f compose g) compose h) = (f compose (g compose h))]
-  ^ (D_set lemma_agree ((f compose g) compose h) (f compose (g compose h)) {
-    _ ^ {a ^ ((a f.main) g.main) h.main}
-  }) ≡_to_=
-
-let lemma_identity_▽
-  : [@R, @A, @B: *; @first: R module A; @other: R module B; B_set: B set;
-    f: R homomorphism A B; ((itself @R @A) compose f) = f]
-  ^ (B_set lemma_agree ((itself @R @A) compose f) f {_ ^ f.main}) ≡_to_=
-
-let lemma_▽_identity
-  : [@R, @A, @B: *; @first: R module A; @other: R module B; B_set: B set;
-    f: R homomorphism A B; (f compose (itself @R @B)) = f]
-  ^ (B_set lemma_agree (f compose (itself @R @B)) f {_ ^ f.main}) ≡_to_=
-
-let morphism: [@R: *; a, b: R object; *]
-  ^ between @_ @(a.carrier) @(b.carrier) @(a.structure) @(b.structure)
-
-bizen: [@R: *; (R object) semigroupoid] {
-  ➝          ^ morphism,
-  ▽ @a @b @c ^
+let structured: [@R: *; (R object) concrete] ^ comatch {
+  a carrier     ^ a.carrier,
+  a carrier_set ^ a.carrier_set,
+  a morphism b  ^
+    between @_ @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
+  f main      ^ f.main,
+  agree @a @b ^
+    b.carrier_set lemma_agree @_ @(a.carrier) @(b.carrier) @(a.structure)
+      @(b.structure),
+  compose @a @b @c ^
     after @_ @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
       @(b.structure) @(c.structure),
-  f ▽_▽ @a @b @c @d ^
-    d.carrier_set lemma_associate @_ @(a.carrier) @(b.carrier) @(c.carrier)
-      @(d.carrier) @(a.structure) @(b.structure) @(c.structure) @(d.structure) f
+  itself @a        ^ itself @_ @(a.carrier) @(a.structure),
+  _ main_compose _ ^ reflect,
+  main_itself      ^ reflect
+}
+
+bizen: [@R: *; (R object) semigroupoid] {
+  ➝   ^ (structured @R).morphism,
+  ▽   ^ (structured @R).compose,
+  ▽_▽ ^ (structured @R) associate
 }
 
 bizen: [@R: *; (R object) category] {
-  identity @a      ^ itself @_ @(a.carrier) @(a.structure),
-  identity_▽ @a @b ^
-    b.carrier_set lemma_identity_▽ @_ @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure),
-  ▽_identity @a @b ^
-    b.carrier_set lemma_▽_identity @_ @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure)
+  identity   ^ (structured @R).itself,
+  identity_▽ ^ (structured @R) itself_compose,
+  ▽_identity ^ (structured @R) compose_itself
 }
 
 bizen: [@R: *; (R object) category_set] {
-  ➝_set @a @b ^
-    b.carrier_set lemma_set @_ @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure)
+  ➝_set @a @b ^ (structured @R) morphism_set a b
 }

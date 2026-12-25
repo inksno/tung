@@ -30,7 +30,7 @@ bring order/hath_at_most.tung
 show type expression: * {
   atom    : [ℕ; expression],
   nothing : expression,
-  unit    : expression,
+  single  : expression,
   sum     : [expression; expression; expression],
   product : [expression; expression; expression],
   negative: [expression; expression]
@@ -44,7 +44,7 @@ bizen: expression hath_- { - ^ negative }
 
 bizen: expression hath_zero { zero ^ nothing }
 
-bizen: expression hath_one { one ^ unit }
+bizen: expression hath_one { one ^ single }
 
 ## the atom at a place in a list; past its end, `zero`.
 let at: [@: carrier hath_zero; carrier list; ℕ; carrier] ^ {
@@ -59,7 +59,7 @@ show let denote
   ^ {
     i atom,        atoms ^ atoms at i,
     nothing,       _     ^ zero,
-    unit,          _     ^ one,
+    single,        _     ^ one,
     e₀ sum e₁,     atoms ^ (e₀ denote atoms) + (e₁ denote atoms),
     e₀ product e₁, atoms ^ (e₀ denote atoms) · (e₁ denote atoms),
     e negative,    atoms ^ (e denote atoms) -
@@ -150,7 +150,7 @@ let multiply_all
 show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ^ {
   i atom        ^ (yea ⸴ (i ‥ list~empty)) ‥ list~empty,
   nothing       ^ list~empty,
-  unit          ^ (yea ⸴ list~empty) ‥ list~empty,
+  single        ^ (yea ⸴ list~empty) ‥ list~empty,
   e₀ sum e₁     ^ (e₀ reduce) add_all (e₁ reduce),
   e₀ product e₁ ^ (e₀ reduce) multiply_all (e₁ reduce),
   e negative    ^ (e reduce) negate_all
@@ -325,7 +325,7 @@ let lemma_reduce
   ^ match e {
     i atom    ^ (((atoms at i) · one) +_zero) transit ((atoms at i) ·_one),
     nothing   ^ reflect,
-    unit      ^ one +_zero,
+    single    ^ one +_zero,
     e₀ sum e₁ ^
       ((e₀ reduce) lemma_add_all (e₁ reduce) atoms) transit
         (+ leibnitz_both (e₀ lemma_reduce atoms) (e₁ lemma_reduce atoms)),

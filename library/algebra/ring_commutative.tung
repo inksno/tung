@@ -17,8 +17,8 @@ show let power: [@: carrier ring_commutative; a: carrier; ℕ; carrier] ^ {
   m next ^ a · (a power m)
 }
 
-## the middle factors of four may change places.
-let lemma_middle
+## the middle factors of a product of two products may be traded.
+show let ·_trade
   : [@: carrier ring_commutative; a, b, c, d: carrier;
     ((a · b) · (c · d)) = ((a · c) · (b · d))]
   ^ >{transit,
@@ -37,7 +37,7 @@ show let ·_power
     0      ^ (one one_·) symmetry,
     m next ^
       (((a · b) · _) leibnitz (a ·_power b m)) transit
-        (a lemma_middle b (a power m) (b power m))
+        (a ·_trade b (a power m) (b power m))
   }
 
 ## a double power is the power of the square.

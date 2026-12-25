@@ -87,6 +87,12 @@ show let ∣_cancel: [a, b, c: ℕ; first: a ∣ b; both: a ∣ (b + c); a ∣ c
     }
   }
 
+## the quotient of dividing `a` by `b next`.
+let quotient: [a, b: ℕ; ℕ] ^ (a % (b next)) project₀
+
+## the leftover of dividing `a` by `b next`.
+let leftover: [a, b: ℕ; ℕ] ^ (a % (b next)) project₁
+
 ## a division's outcome is a pair, which matching taketh apart only when it is
 ## built, so each lemma is stated for any outcome `m` of the division, then for
 ## the division itself.
@@ -156,9 +162,11 @@ let lemma_euclid_∣
     }
   }
 
+## a divisor of both numbers, each multiplied by `c`, divideth so much of what
+## the division endeth at.
 let lemma_∣_euclid
-  : [f, a, b, d: ℕ; fits: (b ≤ f) = yea; on_a: d ∣ a; on_b: d ∣ b;
-    d ∣ (f lemma_euclid a b)]
+  : [f, a, b, c, d: ℕ; fits: (b ≤ f) = yea; on_a: d ∣ (a · c);
+    on_b: d ∣ (b · c); d ∣ ((f lemma_euclid a b) · c)]
   ^ match f {
     0 ^ match b {
       0      ^ on_a,
@@ -167,13 +175,19 @@ let lemma_∣_euclid
     f′ next ^ match b {
       0       ^ on_a,
       b′ next ^ (
-        let r ^ (a % (b′ next)) project₁
-        let below ^ r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits
-        let on_r
-          ^ d ∣_cancel (((a % (b′ next)) project₀) · (b′ next)) r
-            (a lemma_∣_quotient b′ d on_b)
-            (d lemma_∣_= ((a lemma_rebuild b′) symmetry) on_a)
-        yield f′ lemma_∣_euclid (b′ next) r d below on_b on_r
+        let q ^ a quotient b′
+        let r ^ a leftover b′
+        let on_quotient: d ∣ ((q · (b′ next)) · c)
+          ^ d lemma_∣_=
+            ((((b′ next) · c) ·_commute q) transit
+              ((q ·_· (b′ next) c) symmetry)) (d ∣_· ((b′ next) · c) q on_b)
+        let on_sum: d ∣ (((q · (b′ next)) · c) + (r · c))
+          ^ d lemma_∣_=
+            (((_ · c) leibnitz ((a lemma_rebuild b′) symmetry)) transit
+              ((q · (b′ next)) +_· r c)) on_a
+        yield f′ lemma_∣_euclid (b′ next) r c d
+          (r ≤_yea_transit b′ f′ (a lemma_leftover_≤ b′) fits) on_b
+          (d ∣_cancel ((q · (b′ next)) · c) (r · c) on_quotient on_sum)
       )
     }
   }
@@ -187,13 +201,40 @@ show let greatest_common_divisor_∣
 ## every divisor of both numbers divideth the greatest common divisor.
 show let ∣_greatest_common_divisor
   : [a, b, d: ℕ; on_a: d ∣ a; on_b: d ∣ b; d ∣ (a greatest_common_divisor b)]
-  ^ b lemma_∣_euclid a b d (b ≤_reflect) on_a on_b
+  ^ d lemma_∣_= ((a greatest_common_divisor b) ·_one)
+    (b lemma_∣_euclid a b 1 d (b ≤_reflect)
+      (d lemma_∣_= ((a ·_one) symmetry) on_a)
+      (d lemma_∣_= ((b ·_one) symmetry) on_b))
 
-## the quotient of dividing `a` by `b next`.
-let quotient: [a, b: ℕ; ℕ] ^ (a % (b next)) project₀
+## the quotient by a divisor is exact.
+show let ∣_quotient
+  : [a, b: ℕ; held: (b next) ∣ a; ((b next) · ((a % (b next)) project₀)) = a]
+  ^ (
+    let g ^ b next
+    let q ^ a quotient b
+    let r ^ a leftover b
+    let none: r = 0 ^ (r ≍ 0) inspect @𝟚 @{_ ^ r = 0} {
+      yea, zero  ^ r ≍_= 0 zero,
+      nay, apart ^
+        (g lemma_∣_below r
+          (g ∣_cancel (q · g) r (a lemma_∣_quotient b g (g ∣_reflect))
+            (g lemma_∣_= ((a lemma_rebuild b) symmetry) held))
+          (a lemma_leftover_≤ b) apart) initial
+    }
+    yield >{transit,
+      g ·_commute q,
+      ((q · g) + _) leibnitz (none symmetry),
+      a lemma_rebuild b
+    }
+  )
 
-## the leftover of dividing `a` by `b next`.
-let leftover: [a, b: ℕ; ℕ] ^ (a % (b next)) project₁
+## gauss's lemma: what divideth a product and hath no divisor in common with one
+## factor divideth the other.
+show let coprime_∣
+  : [a, b, c: ℕ; coprime: (a greatest_common_divisor b) = 1; held: b ∣ (a · c);
+    b ∣ c]
+  ^ b lemma_∣_= (((_ · c) leibnitz coprime) transit (c one_·))
+    (b lemma_∣_euclid a b c b (b ≤_reflect) held (b ∣_· b c (b ∣_reflect)))
 
 let lemma_∣_≤_at: [a, b, k: ℕ; made: (a · k) = (b next); (a ≤ (b next)) = yea]
   ^ match k {
@@ -278,13 +319,6 @@ let lemma_∣_≤_≭: [a, b: ℕ; held: a ∣ b; apart: (b ≍ 0) = nay; (a ≤
 let lemma_≭_zero: [a: ℕ; positive: 0 below a; (a ≍ 0) = nay] ^ match a {
   0      ^ match positive {},
   _ next ^ reflect
-}
-
-## a number that is not at most `b` is above it.
-let lemma_≤_flip: [a, b: ℕ; above: (a ≤ b) = nay; b below a] ^ match a, b {
-  0,       _       ^ match above {},
-  _ next,  0       ^ reflect,
-  a′ next, b′ next ^ a′ lemma_≤_flip b′ above
 }
 
 ## the least of `d` and the `f` numbers after it that divideth `n`, or `n` when
@@ -444,89 +478,21 @@ show let prime_above_above: [n: ℕ; n below (n prime_above)] ^ (
           (((n !) next) least_divisor_∣)
       yield (1 below_self (2 ≤_yea_transit p 1 p_above (p ∣_≤ 0 one))) initial
     ),
-    nay, above ^ p lemma_≤_flip n above
+    nay, above ^ p ≤_nay n above
   }
 )
 
-## a prime `p` dividing `r · b` for some `r` from `1` to below `p` divideth
-## `b`: dividing `p` by `r` leaveth a smaller such `r`, down to `1`. `fuel`
-## boundeth `r`.
-let lemma_descent
-  : [fuel, p, b, r: ℕ; primality: p prime; fits: (r ≤ fuel) = yea;
-    positive: (r ≍ 0) = nay; smaller: r below p; held: p ∣ (r · b); p ∣ b]
-  ^ match fuel {
-    0 ^ match r {
-      0      ^ match positive {},
-      _ next ^ match fits {}
-    },
-    f′ next ^ match r {
-      0       ^ match positive {},
-      r′ next ^ match r′ {
-        0       ^ p lemma_∣_= (b one_·) held,
-        r″ next ^ (
-          let d ^ (r″ next) next
-          let s ^ p quotient (r″ next)
-          let t ^ p leftover (r″ next)
-          yield (t ≍ 0) inspect @𝟚 @{_ ^ p ∣ b} {
-            yea, zero ^ match d (primality project₁) (p lemma_leftover_∣
-              (r″ next) zero) {
-                one inject₀  ^ match ({c ^ c ≍ 1} leibnitz one) {},
-                same inject₁ ^
-                  (p below_self
-                    (same rewrite @ℕ @d @p @{c ^ c below p} smaller)) initial
-              },
-            nay, apart ^ (
-              let on_sum: p ∣ (((s · d) · b) + (t · b))
-                ^ p lemma_∣_=
-                  (((_ · b) leibnitz ((p lemma_rebuild (r″ next)) symmetry))
-                    transit ((s · d) +_· t b)) (p ∣_· p b (p ∣_reflect))
-              let on_part: p ∣ ((s · d) · b)
-                ^ p lemma_∣_=
-                  (((d · b) ·_commute s) transit ((s ·_· d b) symmetry))
-                  (p ∣_· (d · b) s held)
-              yield f′ lemma_descent p b t primality
-                (t ≤_yea_transit (r″ next) f′ (p lemma_leftover_≤ (r″ next))
-                  fits) apart
-                (t below_transit d p (p lemma_leftover_≤ (r″ next)) smaller)
-                (p ∣_cancel ((s · d) · b) (t · b) on_part on_sum)
-            )
-          }
-        )
-      }
-    }
-  }
-
-let lemma_euclid_apart
-  : [p′, a, b: ℕ; primality: (p′ next) prime; held: (p′ next) ∣ (a · b);
-    apart: ((p′ next) ∣ a) ¬; (p′ next) ∣ b]
-  ^ (
-    let p ^ p′ next
-    let q ^ a quotient p′
-    let r ^ a leftover p′
-    yield (r ≍ 0) inspect @𝟚 @{_ ^ p ∣ b} {
-      yea, zero     ^ ((a lemma_leftover_∣ p′ zero) apart) initial,
-      nay, positive ^ (
-        let on_sum: p ∣ (((q · p) · b) + (r · b))
-          ^ p lemma_∣_=
-            (((_ · b) leibnitz ((a lemma_rebuild p′) symmetry)) transit
-              ((q · p) +_· r b)) held
-        let on_part: p ∣ ((q · p) · b)
-          ^ p ∣_· (q · p) b (a lemma_∣_quotient p′ p (p ∣_reflect))
-        yield r lemma_descent p b r primality (r ≤_reflect) positive
-          (a lemma_leftover_≤ p′)
-          (p ∣_cancel ((q · p) · b) (r · b) on_part on_sum)
-      )
-    }
-  )
-
 ## euclid's lemma: a prime that divideth a product divideth one of its
-## factors. it needeth neither bézout nor the uniqueness of division.
+## factors, since it hath no divisor in common with a factor it doth not divide.
 show let euclid
   : [p, a, b: ℕ; primality: p prime; held: p ∣ (a · b); (p ∣ a) ∨ (p ∣ b)]
-  ^ match p {
-    0       ^ match (primality project₀) {},
-    p′ next ^ match (p′ next) ∣_decide a {
-      on_a inject₀  ^ on_a inject₀,
-      apart inject₁ ^ (p′ lemma_euclid_apart a b primality held apart) inject₁
-    }
-  }
+  ^ (
+    let shared ^ a greatest_common_divisor_∣ p
+    yield match (a greatest_common_divisor p) (primality project₁) (shared
+      project₁) {
+        one inject₀  ^ (a coprime_∣ p b one held) inject₁,
+        same inject₁ ^
+          (same rewrite @ℕ @(a greatest_common_divisor p) @p @(_ ∣ a)
+            (shared project₀)) inject₀
+      }
+  )

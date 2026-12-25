@@ -297,7 +297,7 @@ renderRuntime = \case
       N.VIntervalValue _ -> True
       N.VPath {} -> True
       N.VGlue {} -> True
-      N.VNeutral neutral | (N.NGlobal _ _, _) <- N.neutralSpine neutral -> True
+      N.VConstant _ _ _ -> True
       _ -> False
     constructorName = lastQualifiedSegment . symbolName
 
@@ -609,16 +609,14 @@ fromKernel machine value =
     -- are each true or false. a formal composition with no case left is
     -- observed as its base, which its filler joineth to it.
     N.VNeutral (N.NCompose _ _ _ [] base) -> fromKernel machine base
-    N.VNeutral neutral
-      | (N.NGlobal name levels, arguments) <- N.neutralSpine neutral,
-        Just Definition {definitionBody} <- Map.lookup name (N.normalGlobals normaliser),
+    N.VConstant name levels arguments
+      | Just Definition {definitionBody} <- Map.lookup name (N.normalGlobals normaliser),
         runnable name definitionBody,
         Just entry <- Lazy.lookup name (machineTable machine) -> do
           function <- entry levels
           foldM (\applied (_, argument) -> apply applied (delayed (fromKernel machine argument))) function arguments
-    N.VNeutral neutral
-      | (N.NGlobal name _, _) <- N.neutralSpine neutral,
-        Map.notMember name (N.normalGlobals normaliser) ->
+    N.VConstant name _ _
+      | Map.notMember name (N.normalGlobals normaliser) ->
           pure (RFailure (symbolName name))
     forced -> pure (RKernel forced)
   where

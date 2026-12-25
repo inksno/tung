@@ -299,9 +299,35 @@ show let ·_commute: [a, b: ℕ; (a · b) = (b · a)] ^ match b {
   b′ next ^ ((_ + a) leibnitz (a ·_commute b′)) transit ((b′ next_· a) symmetry)
 }
 
+## products with one former factor above zero have the same latter factors.
+show let cancel_·: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a = b]
+  ^ match a, b {
+    0,       0       ^ reflect,
+    0,       _ next  ^ match ({c ^ c ≍ 0} leibnitz equal) {},
+    _ next,  0       ^ match ({c ^ c ≍ 0} leibnitz equal) {},
+    a′ next, b′ next ^
+      next leibnitz
+        (p cancel_· a′ b′
+          ((p next) +_cancel ((p next) · a′) ((p next) · b′) equal))
+  }
+
 ## `a` is below `b` when `a` is smaller: `(a next) ≤ b`. as a relation it is
 ## wellfounded, so recursion may follow it on a measure in `ℕ`.
 show let below: [a, b: ℕ; *] ^ ((a next) ≤ b) = yea
+
+## what is not at most is above, and what is not below is at most.
+show let ≤_nay: [a, b: ℕ; above: (a ≤ b) = nay; b below a] ^ match a, b {
+  0,       _       ^ match above {},
+  _ next,  0       ^ reflect,
+  a′ next, b′ next ^ a′ ≤_nay b′ above
+}
+
+show let below_nay: [a, b: ℕ; above: ((a next) ≤ b) = nay; (b ≤ a) = yea]
+  ^ match a, b {
+    _,       0       ^ reflect,
+    0,       _ next  ^ match above {},
+    a′ next, b′ next ^ a′ below_nay b′ above
+  }
 
 let lemma_≤_next: [a: ℕ; (a ≤ (a next)) = yea] ^ match a {
   0       ^ reflect,

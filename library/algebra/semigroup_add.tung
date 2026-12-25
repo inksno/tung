@@ -6,6 +6,21 @@ show class semigroup_+: [carrier: *; *] carrier hath_+ {
   +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]
 }
 
+## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)` when `b` and `c`
+## commute.
+show let trade
+  : [@: carrier semigroup_+; a, b, c, d: carrier; commute: (b + c) = (c + b);
+    ((a + b) + (c + d)) = ((a + c) + (b + d))]
+  ^ >{transit,
+    a +_+ b (c + d),
+    (a +) leibnitz >{transit,
+      (b +_+ c d) symmetry,
+      (_ + d) leibnitz commute,
+      c +_+ b d
+    },
+    (a +_+ c (b + d)) symmetry
+  }
+
 bizen: 𝟚 semigroup_+ { +_+ ^ {
   nay, nay, nay;
   nay, nay, yea;

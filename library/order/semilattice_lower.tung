@@ -69,3 +69,16 @@ bizen: [@: A order_total; A semilattice_lower] {
     }
   }
 }
+
+## for a total order, `a ⋏ b` is below both.
+show let ⋏_≤_former: [@: A order_total; a, b: A; ((a ⋏ b) ≤ a) = yea]
+  ^ (a ≤ b) inspect @𝟚 @{c ^ ((c if a b) ≤ a) = yea} {
+    yea, _ ^ a ≤_reflect,
+    nay, k ^ a ≤_flip b k
+  }
+
+show let ⋏_≤_latter: [@: A order_total; a, b: A; ((a ⋏ b) ≤ b) = yea]
+  ^ (a ≤ b) inspect @𝟚 @{c ^ ((c if a b) ≤ b) = yea} {
+    yea, k ^ k,
+    nay, _ ^ b ≤_reflect
+  }

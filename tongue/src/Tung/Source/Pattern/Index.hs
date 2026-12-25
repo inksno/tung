@@ -77,9 +77,8 @@ patternLeaves = \case
 constructorView :: K.Environment -> N.Value -> Elaboration (Maybe (SymbolId, [N.Value]))
 constructorView environment value =
   E.force value <&> \forced -> case N.constructorForm forced of
-    N.VNeutral neutral
-      | (N.NGlobal constructor _, arguments) <- N.neutralSpine neutral,
-        Just (parameters, _) <- constructorInfo (globals environment) constructor ->
+    N.VConstant constructor _ arguments
+      | Just (parameters, _) <- constructorInfo (globals environment) constructor ->
           Just (constructor, map snd (drop parameters arguments))
     _ -> Nothing
 
@@ -210,10 +209,8 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
         N.VPi actual domain codomain
           | plicity : rest <- plicities,
             actual == plicity -> do
-              domainTerm <- quoteFolded current domain
-              let indexLevel = depth current
-              (inner, next) <- bindDomain current Nothing domain codomain
-              Core.Lambda plicity domainTerm <$> bindIndices reverted goalLevel inner next rest (indexLevel : indexLevels)
+              (domainTerm, inner, next) <- bindQuoted current Nothing domain codomain
+              Core.Lambda plicity domainTerm <$> bindIndices reverted goalLevel inner next rest (depth current : indexLevels)
           | [] <- plicities,
             actual == Explicit -> do
               domainTerm <- quoteFolded current domain

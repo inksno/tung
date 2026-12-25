@@ -63,3 +63,24 @@ bizen: [@: A order_total; A semilattice_upper] {
     }
   }
 }
+
+## for a total order, `a ⋎ b` is the least value above both.
+show let ≤_⋎_former: [@: A order_total; a, b: A; (a ≤ (a ⋎ b)) = yea]
+  ^ (a ≤ b) inspect @𝟚 @{c ^ (a ≤ (c if b a)) = yea} {
+    yea, k ^ k,
+    nay, _ ^ a ≤_reflect
+  }
+
+show let ≤_⋎_latter: [@: A order_total; a, b: A; (b ≤ (a ⋎ b)) = yea]
+  ^ (a ≤ b) inspect @𝟚 @{c ^ (b ≤ (c if b a)) = yea} {
+    yea, _ ^ b ≤_reflect,
+    nay, k ^ a ≤_flip b k
+  }
+
+show let ⋎_≤
+  : [@: A order_total; a, b, c: A; ac: (a ≤ c) = yea; bc: (b ≤ c) = yea;
+    ((a ⋎ b) ≤ c) = yea]
+  ^ (a ≤ b) inspect @𝟚 @{k ^ ((k if b a) ≤ c) = yea} {
+    yea, _ ^ bc,
+    nay, _ ^ ac
+  }

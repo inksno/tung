@@ -123,7 +123,7 @@ without a layer:
 | `Tung.Source.Pattern.Match`    | pattern matrices, coverage, row splitting, and literal rows                                                            |
 | `Tung.Source.Pattern.Index`    | index unification and refined motives for indexed splits                                                               |
 | `Tung.Source.Pattern.Common`   | match types, family splits, binder walks, and memo tuples                                                              |
-| `Tung.Source.Scope`            | lexical contexts, local binding transitions, and a stack of active recursion evidence                                  |
+| `Tung.Source.Scope`            | lexical contexts, local binding transitions, typed application, and a stack of active recursion evidence               |
 | `Tung.Source.Expression`       | bidirectional expression checking, application, field access, matches, and local definitions                           |
 | `Tung.Source.Elaborate`        | one declaration's elaboration run, checking references, goal rendering, and the unsolved-hole check                    |
 | `Tung.Source.Declaration`      | lets, host bindings, types, classes, bizens, and law proofs                                                            |

@@ -232,9 +232,8 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     value@(_, ty) <- inferExpression environment names scope record
     path <-
       E.force ty >>= \case
-        N.VNeutral neutral
-          | (N.NGlobal family _, _) <- N.neutralSpine neutral,
-            Just path <- listToMaybe [fieldPath | BundleField {fieldName, fieldPath} <- fold (bundleFields (globals environment) family), fieldName == name] ->
+        N.VConstant family _ _
+          | Just path <- listToMaybe [fieldPath | BundleField {fieldName, fieldPath} <- fold (bundleFields (globals environment) family), fieldName == name] ->
               pure path
         _ -> E.failure ("the value hath no field '" ++ name ++ "'")
     foldM (projectField environment scope) value path
@@ -277,9 +276,8 @@ projectField :: K.Environment -> Scope -> (Term, N.Value) -> String -> Elaborati
 projectField environment scope (term, ty) name = do
   accessor <-
     E.force ty >>= \case
-      N.VNeutral neutral
-        | (N.NGlobal family _, _) <- N.neutralSpine neutral,
-          let accessor = fieldAccessor family name,
+      N.VConstant family _ _
+        | let accessor = fieldAccessor family name,
           Just definition <- Map.lookup accessor (globals environment) ->
             pure (accessor, definition)
       _ -> E.failure ("the value hath no field '" ++ name ++ "'")
@@ -309,9 +307,8 @@ comatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument
 comatch environment names scope target written = do
   forced <- E.force target
   (family, arguments, constructor, fields) <- case forced of
-    N.VNeutral neutral
-      | (N.NGlobal family _, arguments) <- N.neutralSpine neutral,
-        Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals environment),
+    N.VConstant family _ arguments
+      | Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals environment),
         Just fields <- recordFields constructor ->
           pure (family, arguments, constructor, fields)
     _
@@ -334,7 +331,7 @@ comatch environment names scope target written = do
     _ -> E.failure ("the comatch lacketh field '" ++ name ++ "' of " ++ record)
   levels <- E.freshUniverses constructor
   constructorType <- inferCore scope (Global constructor levels)
-  (term, ty) <- foldM parameter (Global constructor levels, constructorType) arguments
+  (term, ty) <- foldM (applyParameter scope) (Global constructor levels, constructorType) arguments
   functions <- fieldFunctions (depth scope) ty values
   (built, actual) <- applyTo environment names scope (Just target) term ty (map (Argument Explicit) functions) []
   E.unify (scopeContext scope) actual target
@@ -350,12 +347,6 @@ comatch environment names scope target written = do
             next <- E.instantiate codomain (N.VNeutral (N.NLocal level))
             (function :) <$> fieldFunctions (level + 1) next rest
           _ -> E.failure "a bundle's constructor taketh its fields after its parameters"
-    parameter (term, ty) (_, value) =
-      E.force ty >>= \case
-        N.VPi plicity _ codomain | plicity /= Explicit -> do
-          argument <- quoteFolded scope value
-          (Apply plicity term argument,) <$> E.instantiate codomain value
-        _ -> E.failure "a bundle's constructor taketh its parameters first"
 
 -- a row's inputs make its value a function of them. as in an application,
 -- `@` inputs and the others are separate queues, so where a row hath both,

@@ -114,10 +114,10 @@ let gather_to_list
   : [@A: *; l: (A unempty) list; b: A unempty;
     ((l gather₁ b ·) to_list) = ((b to_list) · ((l map to_list) monad~flat))]
   ^ match l {
-    empty  ^ ((b to_list) lemma_·_empty) symmetry,
+    empty  ^ ((b to_list) list_theorem~·_empty) symmetry,
     c ‥ c… ^
       (c… gather_to_list (b · c)) transit
-        ((b to_list) lemma_·_· (c to_list) ((c… map to_list) monad~flat))
+        ((b to_list) list_theorem~·_· (c to_list) ((c… map to_list) monad~flat))
   }
 
 ## binding an unempty list is binding its list.
@@ -131,18 +131,6 @@ let bind_to_list
           (monad~flat leibnitz (b… list_theorem~map_map f to_list)))
   }
 
-## list append equations for the unempty flattening proof.
-let lemma_·_empty: [@A: *; l: A list; (l · empty) = l] ^ match l {
-  empty            ^ reflect,
-  first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_empty)
-}
-
-let lemma_·_·: [@A: *; l₀, l₁, l₂: A list; ((l₀ · l₁) · l₂) = (l₀ · (l₁ · l₂))]
-  ^ match l₀ {
-    empty            ^ reflect,
-    first ‥ leftover ^ (first ‥) leibnitz (leftover lemma_·_· l₁ l₂)
-  }
-
 ## gathering singleton lists appendeth every member to the initial value.
 let gather_singletons
   : [@A: *; l: A list; start: A unempty;
@@ -150,11 +138,12 @@ let gather_singletons
       (match start { first ‥′ leftover ^ first ‥′ (leftover · l) })]
   ^ match l, start {
     empty, first ‥′ leftover ^
-      ((first ‥′) leibnitz (leftover lemma_·_empty)) symmetry,
+      ((first ‥′) leibnitz (leftover list_theorem~·_empty)) symmetry,
     followand ‥ tail, first ‥′ leftover ^
       (tail gather_singletons ((first ‥′ leftover) · (followand ‥′ empty)))
         transit
-        ((first ‥′) leibnitz (leftover lemma_·_· (followand ‥ empty) tail))
+        ((first ‥′) leibnitz
+          (leftover list_theorem~·_· (followand ‥ empty) tail))
   }
 
 bizen: unempty catamorphism {

@@ -82,9 +82,8 @@ implicitArgument names context domain = do
 classFamily :: Names -> N.Value -> Elaboration (Maybe SymbolId)
 classFamily names ty =
   E.force ty >>= \case
-    N.VNeutral neutral
-      | (N.NGlobal family _, _) <- N.neutralSpine neutral,
-        Map.member family (nameClasses names) ->
+    N.VConstant family _ _
+      | Map.member family (nameClasses names) ->
           pure (Just family)
     _ -> pure Nothing
 
@@ -152,17 +151,13 @@ settleAnnotation environment names annotation = do
   let earlier goal = isJust (E.metaSpine (E.goalHole goal)) && fmap fst (E.metaSpine (E.goalHole goal)) `elem` map (fmap fst . E.metaSpine . E.goalHole) outer
   E.repeatProgress do
     solveDeterminedInstances environment names
-    rigid <- E.approximate
-    split <- if rigid then pure True else E.approximateFlexible
-    if split
-      then pure True
-      else do
-        (others, own) <- partition earlier <$> E.takeInstanceGoals
-        mapM_ E.addInstanceGoal others
-        still <- solveLocally environment names own
-        if length still < length own
-          then True <$ mapM_ E.addInstanceGoal still
-          else solveFallback environment names still
+    E.approximate `E.orElse` E.approximateFlexible `E.orElse` do
+      (others, own) <- partition earlier <$> E.takeInstanceGoals
+      mapM_ E.addInstanceGoal others
+      still <- solveLocally environment names own
+      if length still < length own
+        then True <$ mapM_ E.addInstanceGoal still
+        else solveFallback environment names still
   pure result
 
 -- the same ordered partition serveth body and annotation phases.
@@ -196,11 +191,10 @@ partitionM predicate = foldr (\goal rest -> do (yes, no) <- rest; keep <- predic
 determined :: Names -> Int -> N.Value -> Elaboration Bool
 determined names depth goal =
   E.force goal >>= \case
-    N.VNeutral neutral
-      | (N.NGlobal family _, arguments) <- N.neutralSpine neutral -> do
-          let outputs = maybe [] classOutputs (Map.lookup family (nameClasses names))
-              inputs = [argument | ((_, argument), output) <- zip arguments (outputs ++ repeat False), not output]
-          and <$> traverse (known depth) inputs
+    N.VConstant family _ arguments -> do
+      let outputs = maybe [] classOutputs (Map.lookup family (nameClasses names))
+          inputs = [argument | ((_, argument), output) <- zip arguments (outputs ++ repeat False), not output]
+      and <$> traverse (known depth) inputs
     _ -> pure True
   where
     known current argument =
@@ -315,7 +309,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
         _ -> pure []
     argumentHead value =
       E.force value <&> \case
-        N.VNeutral neutral | (N.NGlobal symbol _, _) <- N.neutralSpine neutral, rigid symbol -> Just symbol
+        N.VConstant symbol _ _ | rigid symbol -> Just symbol
         _ -> Nothing
     fits wanted symbol = case Map.lookup symbol (globals environment) of
       Just Definition {definitionType} -> and (zipWith agree wanted (resultHeads definitionType))

@@ -417,9 +417,7 @@ renderTermInWith shown definitions = \context names term -> shown names (walk (J
          in fromMaybe (Field index receiver) do
               current <- context
               ty <- typed (K.inferTerm definitions current value)
-              N.VNeutral neutral <- either (const Nothing) Just (N.forceWith (N.closed definitions) ty)
-              let (headTerm, arguments) = N.neutralSpine neutral
-              N.NGlobal family levels <- pure headTerm
+              N.VConstant family levels arguments <- either (const Nothing) Just (N.forceWith (N.closed definitions) ty)
               accessor <- Map.lookup (family, index) accessors
               arguments' <- traverse (either (const Nothing) Just . N.quoteFoldedWith (N.closed definitions) (K.contextDepth current) . snd) arguments
               pure (Apply Explicit (foldl (Apply Implicit) (Global accessor levels) arguments') receiver)

@@ -1,3 +1,6 @@
+{-# LANGUAGE PatternSynonyms #-}
+{-# LANGUAGE ViewPatterns #-}
+
 -- | normalisation by evaluation for the checked dependent core. evaluation
 -- assumeth well-typed terms and acyclic globals; it is not a termination checker.
 module Tung.Core.Normalise
@@ -6,6 +9,7 @@ module Tung.Core.Normalise
     Line (..),
     Neutral (..),
     neutralSpine,
+    pattern VConstant,
     applyNeutral,
     constructorForm,
     evaluate,
@@ -404,9 +408,8 @@ coerceWith normaliser family from to value
           (_, left, right) <- pathAt current (intervalValue from)
           start <- pathApplyWith current value target left right
           composeAlong current (native typeAt) from to (endCases target (endAt const) (endAt (const id))) start
-      VNeutral neutral
-        | (NGlobal name _, []) <- neutralSpine neutral,
-          Just definition <- Map.lookup name (normalGlobals normaliser),
+      VConstant name _ []
+        | Just definition <- Map.lookup name (normalGlobals normaliser),
           closedType definition ->
             Right value
       VGlue {} -> coerceGlue normaliser family from to value
@@ -615,9 +618,8 @@ unindexed normaliser value = case familyApplied normaliser value of
 -- parameters, and indices.
 familyApplied :: Normaliser -> Value -> Maybe (SymbolId, [Level], [(Plicity, Value)], [(Plicity, Value)])
 familyApplied normaliser = \case
-  VNeutral neutral
-    | (NGlobal name levels, arguments) <- neutralSpine neutral,
-      Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities}} <- Map.lookup name (normalGlobals normaliser),
+  VConstant name levels arguments
+    | Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities}} <- Map.lookup name (normalGlobals normaliser),
       length arguments == inductiveParameterCount + length inductiveIndexPlicities ->
         let (parameters, indices) = splitAt inductiveParameterCount arguments in Just (name, levels, parameters, indices)
   _ -> Nothing
@@ -721,9 +723,8 @@ composeIndices normaliser levels name parametersAt from target sides base = do
 constructed :: Normaliser -> SymbolId -> Value -> Either String (Maybe (SymbolId, [Term], [(Plicity, Value)]))
 constructed normaliser family value =
   forceWith normaliser value >>= \forced -> Right case constructorForm forced of
-    VNeutral neutral
-      | (NGlobal constructor _, arguments) <- neutralSpine neutral,
-        Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
+    VConstant constructor _ arguments
+      | Just Definition {definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
         owner == family,
         Just (count, fields) <- constructorInfo (normalGlobals normaliser) constructor,
         length arguments == count + length fields ->
@@ -1085,13 +1086,12 @@ forceStep normaliser = \case
 field :: Normaliser -> Int -> Value -> Either String Value
 field normaliser index value =
   forceWith normaliser value >>= \case
-    VNeutral neutral
-      | (NGlobal constructor _, arguments) <- neutralSpine neutral,
-        Just (parameters, _) <- constructorInfo (normalGlobals normaliser) constructor ->
+    VConstant constructor _ arguments
+      | Just (parameters, _) <- constructorInfo (normalGlobals normaliser) constructor ->
           case drop (parameters + index) arguments of
             (_, argument) : _ -> Right argument
             [] -> Left "field of an unsaturated constructor"
-      | otherwise -> Right (VNeutral (NField index neutral))
+    VNeutral neutral -> Right (VNeutral (NField index neutral))
     _ -> Left "field of a non-constructor value"
 
 -- the fields of a saturated constructor application of an η family.
@@ -1194,9 +1194,8 @@ reduceSpine normaliser headDefinition neutral = case neutralSpine neutral of
             _ -> Left "invalid checked host literal result type"
       | Just (constructor, writtenFields) <- hostConstructor value =
           forceWith normaliser ty >>= \case
-            VNeutral neutral
-              | (NGlobal family levels, arguments) <- neutralSpine neutral,
-                Just Definition {definitionType, definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
+            VConstant family levels arguments
+              | Just Definition {definitionType, definitionBody = DataConstructor owner _} <- Map.lookup constructor (normalGlobals normaliser),
                 owner == family -> do
                   annotation <- instantiateLevels levels definitionType >>= evaluateWith normaliser []
                   let parameters = [(Implicit, parameter) | (_, parameter) <- arguments]
@@ -1308,6 +1307,11 @@ constructorForm = \case
     | Just (constructor, fields) <- literalConstructor literal ->
         VNeutral (applyNeutral (NGlobal constructor []) [(Explicit, VLiteral (literalType field) field) | field <- fields])
   value -> value
+
+-- a constant that doth not compute further, with its universe levels and
+-- arguments: a constructor or type family application, or a stuck computation.
+pattern VConstant :: SymbolId -> [Level] -> [(Plicity, Value)] -> Value
+pattern VConstant name levels arguments <- VNeutral (neutralSpine -> (NGlobal name levels, arguments))
 
 -- a neutral applied to a spine of arguments; 'neutralSpine' undoeth it.
 applyNeutral :: Neutral -> [(Plicity, Value)] -> Neutral
@@ -1470,12 +1474,11 @@ quoteSignatureWith normaliser = quoteShaped normaliser False (Just former) (cons
       VPi {} -> True
       VPath {} -> True
       VGlue {} -> True
-      VNeutral neutral
-        | (NGlobal name _, _) <- neutralSpine neutral -> case definitionBody <$> Map.lookup name (normalGlobals normaliser) of
-            Just Eliminator {} -> False
-            Just DataConstructor {} -> False
-            Just (Host key _) -> isNothing (pureOperation key)
-            _ -> True
+      VConstant name _ _ -> case definitionBody <$> Map.lookup name (normalGlobals normaliser) of
+        Just Eliminator {} -> False
+        Just DataConstructor {} -> False
+        Just (Host key _) -> isNothing (pureOperation key)
+        _ -> True
       _ -> False
 
 -- a closed signature with its binder and result structure exposed and its

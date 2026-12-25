@@ -417,6 +417,7 @@ numberCases library =
       let cube: ((1 + 2) power 3) = (4 Σ {k ^ (3 choose k) · ((1 power k) · (2 power (3 ∸ k)))}) ^ 1 binomial 2 3
       let beyond: [n: ℕ; n below (n prime_above)] ^ n prime_above_above
       let split: [n: ℕ; a: ℕ; b: ℕ; held: (n prime_above) ∣ (a · b); ((n prime_above) ∣ a) ∨ ((n prime_above) ∣ b)] ^ (n prime_above) euclid a b (n prime_above_prime) held
+      let apart: [c: ℕ; held: 9 ∣ (4 · c); 9 ∣ c] ^ 4 coprime_∣ 9 c reflect held
       let crowded: [f: [2 natural_below; 1 natural_below]; inject: [i: 2 natural_below; j: 2 natural_below; (i f) = (j f); i = j]; 𝟘] ^ 1 pigeonhole f inject
       let missed: [f: [ℕ; ℕ powerset]; a: ℕ; (a f) ≠ (f diagonal ∁)] ^ f cantor a
       """
@@ -587,9 +588,10 @@ concreteCases library =
     rejectContaining "functions between any two types are no proven set" "category_set" $
       concrete "let one_proof: [@a, @b: *; @f, @g: a ➝ b; (f = g) proposition] ^ ➝_set truth~=_proposition"
   ]
-    ++ [ axiomFree ("the category in " ++ name ++ " useth no axiom") (libraryModule library ("oid/category/concrete/" ++ name ++ ".tung")) ["lemma_agree", "lemma_set", "lemma_associate"]
+    ++ [ axiomFree ("the category in " ++ name ++ " useth no axiom") (libraryModule library ("oid/category/concrete/" ++ name ++ ".tung")) ["structured"]
        | name <- ["category_group", "category_ring", "category_module"]
        ]
+    ++ [axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_set", "associate", "itself_compose", "compose_itself", "law_agree"]]
     ++ [axiomFree "full and faithful functors use no axiom" (libraryModule library "oid/category/functor_faithful.tung") ["▷_faithful", "▷_full", "monic_unmap", "map_⤖", "≅_unmap"]]
   where
     faithful = bringing library ["is", "oid/category", "oid/semigroupoid", "oid/category/functor", "oid/category/functor_faithful", "oid/category/function", "oid/category/isomorphism", "oid/category/concrete/category_group"]

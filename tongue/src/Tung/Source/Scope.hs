@@ -12,6 +12,10 @@ module Tung.Source.Scope
     recursionFailure,
     extend,
     bindDomain,
+    bindQuoted,
+    applyInput,
+    applyValue,
+    applyParameter,
     define,
     bindingName,
     depth,
@@ -100,6 +104,40 @@ extend Scope {..} name ty = Scope (K.bind scopeContext ty) (bindingName name : s
 bindDomain :: Scope -> Maybe String -> N.Value -> N.Closure -> Elaboration (Scope, N.Value)
 bindDomain scope name domain codomain =
   (extend scope name domain,) <$> E.instantiate codomain (N.VNeutral (N.NLocal (depth scope)))
+
+-- as 'bindDomain', with the domain as a term of the outer scope. it is quoted
+-- folded: a method's domain may be the whole goal, and a parameter `s: ℝ
+-- quotient ≈`, normalised, unfoldeth `≈` into real equivalence.
+bindQuoted :: Scope -> Maybe String -> N.Value -> N.Closure -> Elaboration (Term, Scope, N.Value)
+bindQuoted scope name domain codomain = do
+  domainTerm <- quoteFolded scope domain
+  (inner, next) <- bindDomain scope name domain codomain
+  pure (domainTerm, inner, next)
+
+-- applieth a term to the explicit input that `build` maketh from the input's
+-- type, and returneth the applied term with its type.
+applyInput :: String -> Scope -> (Term, N.Value) -> (N.Value -> Elaboration (Term, a)) -> Elaboration ((Term, N.Value), a)
+applyInput problem scope (term, ty) build =
+  E.force ty >>= \case
+    N.VPi Explicit domain codomain -> do
+      (input, result) <- build domain
+      next <- eval scope input >>= E.instantiate codomain
+      pure ((Apply Explicit term input, next), result)
+    _ -> E.failure problem
+
+-- applieth a term to a known value, whose term is made only when the
+-- function type taketh an input of that plicity.
+applyValue :: String -> Plicity -> (Term, N.Value) -> Elaboration Term -> N.Value -> Elaboration (Term, N.Value)
+applyValue problem plicity (term, ty) input value =
+  E.force ty >>= \case
+    N.VPi actual _ codomain | actual == plicity -> do
+      inputTerm <- input
+      (Apply plicity term inputTerm,) <$> E.instantiate codomain value
+    _ -> E.failure problem
+
+-- applieth a class's or bundle's constructor to a parameter of its family.
+applyParameter :: Scope -> (Term, N.Value) -> (Plicity, N.Value) -> Elaboration (Term, N.Value)
+applyParameter scope partial (_, value) = applyValue "a constructor taketh its family's parameters first" Implicit partial (quoteFolded scope value) value
 
 bindingName :: Maybe String -> Maybe String
 bindingName (Just "_") = Nothing

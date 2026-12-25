@@ -305,33 +305,32 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   -- parameters and each earlier field, projected from the same value.
   Field index value ->
     inferTermWith operations context value >>= forceCheck >>= \case
-      N.VNeutral neutral
-        | (N.NGlobal family levels, arguments) <- N.neutralSpine neutral ->
-            definitionCheck family >>= \case
-              Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)]}}
-                | index >= 0,
-                  index < length fields,
-                  length arguments == inductiveParameterCount ->
-                    definitionCheck constructor >>= \case
-                      Just Definition {definitionType} -> do
-                        constructorType <- liftCheck (instantiateLevels levels definitionType) >>= evaluateCheck emptyContext
-                        let parameter ty argument =
-                              forceCheck ty >>= \case
-                                N.VPi _ _ codomain -> instantiateCheck codomain argument
-                                _ -> failCheck "invalid constructor type"
-                            walk ty position =
-                              forceCheck ty >>= \case
-                                N.VPi _ domain codomain
-                                  | position == index -> pure domain
-                                  -- an earlier field only instantiateth the rest,
-                                  -- so it stayeth folded, as `(s lemma_reciprocate_of
-                                  -- z).value` in the type of `.law`.
-                                  | otherwise -> argumentCheck context (Field position value) >>= instantiateCheck codomain >>= (`walk` (position + 1))
-                                _ -> failCheck "invalid constructor type"
-                        afterParameters <- foldlM parameter constructorType (map snd arguments)
-                        walk afterParameters 0
-                      _ -> failCheck "missing constructor"
-              _ -> failCheck "a field projection needeth a one-constructor family without indices"
+      N.VConstant family levels arguments ->
+        definitionCheck family >>= \case
+          Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities = [], inductiveConstructorInfo = [(constructor, fields)]}}
+            | index >= 0,
+              index < length fields,
+              length arguments == inductiveParameterCount ->
+                definitionCheck constructor >>= \case
+                  Just Definition {definitionType} -> do
+                    constructorType <- liftCheck (instantiateLevels levels definitionType) >>= evaluateCheck emptyContext
+                    let parameter ty argument =
+                          forceCheck ty >>= \case
+                            N.VPi _ _ codomain -> instantiateCheck codomain argument
+                            _ -> failCheck "invalid constructor type"
+                        walk ty position =
+                          forceCheck ty >>= \case
+                            N.VPi _ domain codomain
+                              | position == index -> pure domain
+                              -- an earlier field only instantiateth the rest,
+                              -- so it stayeth folded, as `(s lemma_reciprocate_of
+                              -- z).value` in the type of `.law`.
+                              | otherwise -> argumentCheck context (Field position value) >>= instantiateCheck codomain >>= (`walk` (position + 1))
+                            _ -> failCheck "invalid constructor type"
+                    afterParameters <- foldlM parameter constructorType (map snd arguments)
+                    walk afterParameters 0
+                  _ -> failCheck "missing constructor"
+          _ -> failCheck "a field projection needeth a one-constructor family without indices"
       _ -> failCheck "a field projection needeth a one-constructor family without indices"
   Literal name value
     | name == literalType value -> evaluateCheck context (Global name [])
@@ -374,12 +373,11 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     ty <- inferTermWith operations context (Coerce family from to value)
     let inner = bindInterval context
         parametersOf = \case
-          N.VNeutral neutral
-            | (N.NGlobal name _, arguments) <- N.neutralSpine neutral ->
-                definitionCheck name >>= \case
-                  Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities = indices@(_ : _)}}
-                    | length arguments == inductiveParameterCount + length indices -> pure (Just (name, map snd (take inductiveParameterCount arguments)))
-                  _ -> pure Nothing
+          N.VConstant name _ arguments ->
+            definitionCheck name >>= \case
+              Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveParameterCount, inductiveIndexPlicities = indices@(_ : _)}}
+                | length arguments == inductiveParameterCount + length indices -> pure (Just (name, map snd (take inductiveParameterCount arguments)))
+              _ -> pure Nothing
           _ -> pure Nothing
     atZero <- instantiateCheck (N.Closure contextValues family) (N.intervalValue I.Zero) >>= forceCheck >>= parametersOf
     atPoint <- evaluateCheck inner family >>= forceCheck >>= parametersOf

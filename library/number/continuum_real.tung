@@ -136,8 +136,7 @@ let digit_under
   ^ match d {
     yea ^
       o halves_as o.one_above
-        (>{‥, (one @A), list~empty} solve ring_solve~unit (one + (zero -))
-          reflect),
+        (>{‥, (one @A), list~empty} solve single (one + (zero -)) reflect),
     nay ^
       o halves_as o.zero_above
         (>{‥, (one @A), list~empty} solve nothing (one + (one -)) reflect)
@@ -290,14 +289,8 @@ let two_above
   }
 
 ## `q` is at least `zero`.
-let above: [q: ℚ; *] ^ (zero ≤ q) = yea
-
 let above_as: [@a, @b: ℚ; held: a above; same: a = b; b above]
   ^ same rewrite held
-
-let above_add: [@a, @b: ℚ; p: a above; q: b above; (a + b) above] ^ {
-  r ^ r ≤ (a + b)
-} yea_transport ((zero @ℚ) zero_+) (zero +_≤_+ a zero b p q)
 
 let above_multiply: [@a, @b: ℚ; p: a above; q: b above; (a · b) above] ^ {
   r ^ r ≤ (a · b)
@@ -308,12 +301,12 @@ let difference_≤: [a, b: ℚ; held: (zero ≤ (b + (a -))) = yea; (a ≤ b) = 
   ^ (a ≤_-+ b) transit (held above_as (b semiring~+_commute (a -)))
 
 let ≤_difference: [a, b: ℚ; held: (a ≤ b) = yea; (zero ≤ (b + (a -))) = yea]
-  ^ (((a ≤_-+ b) symmetry) transit held) above_as ((a -) semiring~+_commute b)
+  ^ (held ≤_above) above_as ((a -) semiring~+_commute b)
 
 ## the half of `one`, with what is at least `zero`.
 let rational_halves: halves @ℚ ^ comatch {
   above      ^ above,
-  add        ^ above_add,
+  add        ^ above_+,
   multiply   ^ above_multiply,
   zero_above ^ reflect,
   one_above  ^ reflect,
@@ -356,17 +349,16 @@ let lemma_norm_near
   ^ (
     let w ^ (u + u) + (u + u)
     let w_above: w above
-      ^ (u_above above_add u_above) above_add (u_above above_add u_above)
+      ^ (u_above above_+ u_above) above_+ (u_above above_+ u_above)
     let below: ((q ‖) ≤ (q + w)) = yea
       ^ q ≤_‖ (q + w)
-        (((q + w) -) difference_≤ q
-          ((held above_add held) above_as (q twice u)))
+        (((q + w) -) difference_≤ q ((held above_+ held) above_as (q twice u)))
         (q difference_≤ (q + w) (w_above above_as (q over (u + u))))
     yield ((q ‖) -+ q) ≤_‖ w
       ((w -) difference_≤ ((q ‖) -+ q)
         (((q ‖) ≤_difference (q + w) below) above_as ((q ‖) turn_over q w)))
       (((q ‖) -+ q) difference_≤ w
-        ((w_above above_add (q ≤_difference (q ‖) (q ≤_‖_self))) above_as
+        ((w_above above_+ (q ≤_difference (q ‖) (q ≤_‖_self))) above_as
           ((q ‖) gather q w)))
   )
 
@@ -378,7 +370,7 @@ let four_times
 
 ## a real at least `zero` is its own norm.
 let norm_same: [a: ℝ; held: zero real~at_most a; (a ‖) ≈ a]
-  ^ (a ‖) ≈_linear a 3 {
+  ^ (a ‖) ≈_linear a {
     m ^ {r ^ ((((a approximate m) ‖) -+ (a approximate m)) ‖) ≤ r} yea_transport
       ((m rational~unit) four_times)
       ((a approximate m) lemma_norm_near (m rational~unit) (m unit_nonnegative)
@@ -391,8 +383,8 @@ let norms_above: [a, b: ℝ; zero real~at_most ((a ‖) · (b ‖))] ^ {
     let i ^ (a ‖) multiply_index (b ‖) n
     yield
       (((a approximate i) norm_above) above_multiply
-        ((b approximate i) norm_above)) above_add
-      ((n unit_nonnegative) above_add (n unit_nonnegative))
+        ((b approximate i) norm_above)) above_+
+      ((n unit_nonnegative) above_+ (n unit_nonnegative))
   )
 }
 
@@ -613,7 +605,7 @@ let own_norm: [a: ℝ; a real~at_most (a ‖)] ^ {
     ((a approximate n) monoid_add~+_zero)
     ((a approximate n) +_≤_+ ((a approximate n) ‖) zero (n modulus n)
       ((a approximate n) ≤_‖_self)
-      ((n unit_nonnegative) above_add (n unit_nonnegative)))
+      ((n unit_nonnegative) above_+ (n unit_nonnegative)))
 }
 
 let next_over: [c: ℕ; near: (((c next) to @ℚ) ≤ (c to @ℚ)) = yea; 𝟘] ^ (
@@ -754,7 +746,7 @@ let part_unit
       = yea]
   ^ (digits rational_part n) difference_≤
     ((digits rational_part k) + (k rational~unit))
-    (((rational_halves part_near digits n k) above_add
+    (((rational_halves part_near digits n k) above_+
       (rational_halves gap_unit k (k rational~unit) (k unit_nonnegative)
         (k scale_unit))) above_as
       ((digits rational_part k) bridge (k rational_gap) (digits rational_part n)
@@ -816,7 +808,7 @@ let real_to
         ((digits rational_part k) difference_≤
           ((digits rational_part n) + (n rational_gap))
           (rational_halves part_near digits k n))
-        ((k unit_nonnegative) above_add (k unit_nonnegative)))
+        ((k unit_nonnegative) above_+ (k unit_nonnegative)))
   }
 
 let power_at_least

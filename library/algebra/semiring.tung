@@ -16,6 +16,12 @@ show class semiring: [carrier: *; *] carrier monoid_+, carrier monoid_· {
   ·_zero   : [a: carrier; (a · zero) = zero]
 }
 
+## the middle terms of a sum of two sums may be traded.
+show let +_trade
+  : [@: carrier semiring; a, b, c, d: carrier;
+    ((a + b) + (c + d)) = ((a + c) + (b + d))]
+  ^ a semigroup_add~trade b c d (b +_commute c)
+
 bizen: [@: carrier semiring; @domain: *; [domain; carrier] semiring] {
   f + g a       ^ (a f) + (a g),
   _ zero        ^ zero,

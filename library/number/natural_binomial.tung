@@ -68,14 +68,6 @@ let lemma_∸_next: [m, j: ℕ; below: j below m; (m ∸ j) = ((m ∸ (j next)) 
     m′ next, j′ next ^ m′ lemma_∸_next j′ below
   }
 
-## a number whose next is not at most `b` is at least `b`.
-let lemma_≤_nay: [a, b: ℕ; above: ((a next) ≤ b) = nay; (b ≤ a) = yea]
-  ^ match a, b {
-    _,       0       ^ reflect,
-    0,       _ next  ^ match above {},
-    a′ next, b′ next ^ a′ lemma_≤_nay b′ above
-  }
-
 ## the last two of three factors may swap places.
 let lemma_·_turn: [a, b, c: ℕ; ((a · b) · c) = ((a · c) · b)] ^ >{transit,
   a ·_· b c,
@@ -107,7 +99,7 @@ let lemma_choose_power
         (((n choose (j next)) · _) leibnitz
           ((r ·_· (b power (n ∸ (j next))) b) symmetry)),
     nay, above ^ (
-      let no_way ^ n choose_above (j next) (j lemma_≤_nay n above)
+      let no_way ^ n choose_above (j next) (j below_nay n above)
       yield >{transit,
         (_ · (r · (b power (n ∸ j)))) leibnitz no_way,
         (r · (b power (n ∸ j))) zero_·,

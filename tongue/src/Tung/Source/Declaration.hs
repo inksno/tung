@@ -463,11 +463,8 @@ bindUniform scope parameters signature = first fst <$> mapAccumM bind (scope, si
   where
     bind (current, rest) Parameter {parameterName} =
       eval current rest >>= E.force >>= \case
-        -- quoted folded, as they are evaluated again: a parameter `s: ℝ
-        -- quotient ≈`, normalised, unfoldeth `≈` into real equivalence.
         N.VPi _ domain codomain -> do
-          domainTerm <- quoteFolded current domain
-          (inner, next) <- bindDomain current parameterName domain codomain
+          (domainTerm, inner, next) <- bindQuoted current parameterName domain codomain
           result <- quoteFolded inner next
           pure ((inner, result), domainTerm)
         _ -> E.failure "uniform inductive parameters requireth a product signature"
@@ -669,9 +666,8 @@ lowerDictionary SourceProgram {..} = bindHeader
     bindHeader scope expected written definitions =
       E.force expected >>= \case
         N.VPi Implicit domain codomain -> do
-          annotation <- quoteFolded scope domain
           let (name, rest) = fromMaybe (Nothing, []) (uncons written)
-          (current, next) <- bindDomain scope name domain codomain
+          (annotation, current, next) <- bindQuoted scope name domain codomain
           Core.Lambda Implicit annotation <$> bindHeader current next rest definitions
         N.VPi Explicit _ _ -> E.failure "a bizen type taketh only implicit parameters"
         target -> do
@@ -686,17 +682,11 @@ lowerDictionary SourceProgram {..} = bindHeader
         _ -> E.failure "a class requireth one checked constructor"
       levels <- E.freshUniverses constructor
       ty <- inferCore scope (Global constructor levels)
-      (head, signature) <- foldM (fixParameter scope) (Global constructor levels, ty) arguments
+      (head, signature) <- foldM (applyParameter scope) (Global constructor levels, ty) arguments
       (current, term, used, bindings) <- fields scope head signature (classMembers info) definitions
       result <- inferCore current term
       E.unify (scopeContext current) result target
       pure (current, term, used, bindings)
-    fixParameter scope (term, ty) (_, value) =
-      E.force ty >>= \case
-        N.VPi Implicit _ codomain -> do
-          argument <- quoteFolded scope value
-          (Apply Implicit term argument,) <$> E.instantiate codomain value
-        _ -> E.failure "invalid class constructor"
     fields scope term ty pending definitions =
       E.force ty >>= \case
         N.VPi Implicit domain codomain -> do
@@ -740,9 +730,8 @@ lowerDictionary SourceProgram {..} = bindHeader
         _ -> E.failure "invalid class constructor"
     classApplication value =
       E.force value >>= \case
-        N.VNeutral neutral
-          | (N.NGlobal family _, arguments) <- N.neutralSpine neutral,
-            Just info <- Map.lookup family classes ->
+        N.VConstant family _ arguments
+          | Just info <- Map.lookup family classes ->
               pure (Just (family, arguments, info))
         _ -> pure Nothing
     inheritedMembers seen family

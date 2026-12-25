@@ -12,7 +12,6 @@ module Tung.Source.Pattern.Common
     dependentInputs,
     bindInput,
     methodField,
-    applyMethod,
     applyMethods,
     inductiveMotiveType,
     eliminatorPrefix,
@@ -110,9 +109,8 @@ columnFamily environment ty =
 familyOf :: K.Environment -> N.Value -> Elaboration (Maybe Split)
 familyOf environment ty =
   E.force ty >>= \case
-    N.VNeutral neutral
-      | (N.NGlobal family levels, arguments) <- N.neutralSpine neutral,
-        Just Definition {definitionBody = TypeConstructor info} <- Map.lookup family (globals environment),
+    N.VConstant family levels arguments
+      | Just Definition {definitionBody = TypeConstructor info} <- Map.lookup family (globals environment),
         let eliminator = inductionSymbol family,
         Just Definition {definitionBody = Eliminator _} <- Map.lookup eliminator (globals environment),
         let (parameters, indices) = splitAt (inductiveParameterCount info) (map snd arguments) ->
@@ -144,10 +142,7 @@ bindInput :: String -> Plicity -> Maybe String -> Scope -> N.Value -> Elaboratio
 bindInput problem plicity name current ty =
   E.force ty >>= \case
     N.VPi actual domain codomain | actual == plicity -> do
-      -- a method's domain may be the whole goal; its normal form would
-      -- unfold every definition in it.
-      domainTerm <- quoteFolded current domain
-      (inner, next) <- bindDomain current name domain codomain
+      (domainTerm, inner, next) <- bindQuoted current name domain codomain
       pure (domainTerm, domain, inner, next)
     _ -> E.failure problem
 
@@ -162,17 +157,6 @@ methodField current ty (plicity, _, recursive) = do
       (hypothesisTerm, _, afterHypothesis, next') <- bindInput "invalid induction hypothesis" Explicit Nothing afterField next
       pure (depth current, Just (depth afterField), afterHypothesis, next', Core.Lambda plicity domainTerm . Core.Lambda Explicit hypothesisTerm)
     else pure (depth current, Nothing, afterField, next, Core.Lambda plicity domainTerm)
-
--- applieth an eliminator prefix to the method `build` maketh from the method
--- type, and returneth the applied term with its type.
-applyMethod :: Scope -> (Term, N.Value) -> (N.Value -> Elaboration (Term, a)) -> Elaboration ((Term, N.Value), a)
-applyMethod scope (term, termType) build =
-  E.force termType >>= \case
-    N.VPi Explicit methodType codomain -> do
-      (method, result) <- build methodType
-      next <- eval scope method >>= E.instantiate codomain
-      pure ((Apply Explicit term method, next), result)
-    _ -> E.failure "invalid eliminator method type"
 
 -- applieth an eliminator prefix to its methods, gathering what they report,
 -- such as the rows they use. `own` buildeth a method for a constructor of the
@@ -189,7 +173,7 @@ applyMethods ::
 applyMethods environment scope info prefix own peer = do
   methods <- E.fromEither (inductiveMethods (globals environment) info)
   let method (partial, used) (constructor, fields) =
-        fmap (used <>) <$> applyMethod scope partial \methodType ->
+        fmap (used <>) <$> applyInput "invalid eliminator method type" scope partial \methodType ->
           if constructor `elem` map fst (inductiveConstructorInfo info)
             then own constructor fields methodType
             else (,mempty) <$> peer methodType fields
@@ -220,29 +204,25 @@ eliminatorPrefix scope Split {..} levels parameters motive target memo = do
   ty <- inferCore scope prefix
   foldM supply (prefix, ty) (inductiveFamilies splitInfo)
   where
-    supply (term, ty) family =
-      E.force ty >>= \case
-        N.VPi Explicit domain codomain -> do
-          chosen <- case memo of
-            _ | Just family == inducedFamily splitEliminator -> pure motive
-            Just Memo {memoTypes} -> maybe (E.failure "missing joint memo motive") (quote scope . snd) (lookup family memoTypes)
-            Nothing -> do
-              indices <- traverse (quote scope) splitIndices
-              value <- quote scope target
-              goal <- eval scope (applyArguments motive (zip (inductiveIndexPlicities splitInfo) indices ++ [(Explicit, value)]))
-              goalTerm <- quoteFolded scope goal
-              trivial <- eval scope (Pi Explicit goalTerm (shiftTerm 1 goalTerm))
-              constantMotive scope domain trivial
-          inferred <- inferCore scope chosen
-          E.unify (scopeContext scope) inferred domain
-          result <- eval scope chosen >>= E.instantiate codomain
-          pure (Apply Explicit term chosen, result)
-        _ -> E.failure "invalid inductive motive type"
+    supply partial family =
+      fst <$> applyInput "invalid inductive motive type" scope partial \domain -> do
+        chosen <- case memo of
+          _ | Just family == inducedFamily splitEliminator -> pure motive
+          Just Memo {memoTypes} -> maybe (E.failure "missing joint memo motive") (quote scope . snd) (lookup family memoTypes)
+          Nothing -> do
+            indices <- traverse (quote scope) splitIndices
+            value <- quote scope target
+            goal <- eval scope (applyArguments motive (zip (inductiveIndexPlicities splitInfo) indices ++ [(Explicit, value)]))
+            goalTerm <- quoteFolded scope goal
+            trivial <- eval scope (Pi Explicit goalTerm (shiftTerm 1 goalTerm))
+            constantMotive scope domain trivial
+        inferred <- inferCore scope chosen
+        E.unify (scopeContext scope) inferred domain
+        pure (chosen, ())
     constantMotive current ty trivial =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> do
-          annotation <- quoteFolded current domain
-          (inner, next) <- bindDomain current Nothing domain codomain
+          (annotation, inner, next) <- bindQuoted current Nothing domain codomain
           Core.Lambda plicity annotation <$> constantMotive inner next trivial
         N.VSort _ -> quote current trivial
         _ -> E.failure "invalid inductive motive result"
@@ -269,9 +249,8 @@ pairType current first second = do
 pairFields :: N.Value -> Elaboration (Level, Level, N.Value, N.Value)
 pairFields ty =
   E.force ty >>= \case
-    N.VNeutral neutral
-      | (N.NGlobal family [firstLevel, secondLevel], [(Explicit, first), (Explicit, second)]) <- N.neutralSpine neutral,
-        family == H.pairSymbol ->
+    N.VConstant family [firstLevel, secondLevel] [(Explicit, first), (Explicit, second)]
+      | family == H.pairSymbol ->
           pure (firstLevel, secondLevel, first, second)
     _ -> E.failure "invalid memoised motive"
 
@@ -313,12 +292,11 @@ applyIndexedMotive scope plicities motive value = do
       else do
         ty <- inferCore scope =<< quote scope value
         E.force ty >>= \case
-          N.VNeutral neutral
-            | (N.NGlobal _ _, arguments) <- N.neutralSpine neutral -> do
-                let count = length plicities
-                    ending = drop (length arguments - count) arguments
-                unless (length arguments >= count && map fst ending == plicities) (E.failure "invalid memoised target indices")
-                pure ending
+          N.VConstant _ _ arguments -> do
+            let count = length plicities
+                ending = drop (length arguments - count) arguments
+            unless (length arguments >= count && map fst ending == plicities) (E.failure "invalid memoised target indices")
+            pure ending
           _ -> E.failure "invalid memoised target type"
   foldM instantiate motive (indices ++ [(Explicit, value)])
   where

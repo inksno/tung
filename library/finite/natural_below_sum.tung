@@ -34,18 +34,6 @@ show let Σ_zero
       ((hath_zero~zero +) leibnitz (m Σ_zero)) transit (hath_zero~zero zero_+)
   }
 
-## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)`.
-let lemma_trade
-  : [@: A monoid_+; commute: [a, b: A; (a + b) = (b + a)]; a, b, c, d: A;
-    ((a + b) + (c + d)) = ((a + c) + (b + d))]
-  ^ >{transit,
-    a +_+ b (c + d),
-    (a +) leibnitz ((b +_+ c d) symmetry),
-    {e ^ a + (e + d)} leibnitz (b commute c),
-    (a +) leibnitz (c +_+ b d),
-    (a +_+ c (b + d)) symmetry
-  }
-
 ## summing two families together is adding their sums.
 show let Σ_+
   : [@: A monoid_+; commute: [a, b: A; (a + b) = (b + a)]; n: ℕ;
@@ -57,9 +45,10 @@ show let Σ_+
         (commute Σ_+ m {i ^ (i natural_below~next) f} {
           i ^ (i natural_below~next) g
         })) transit
-        (commute lemma_trade (natural_below~zero f) (natural_below~zero g)
+        ((natural_below~zero f) trade (natural_below~zero g)
           (m Σ {i ^ (i natural_below~next) f})
-          (m Σ {i ^ (i natural_below~next) g}))
+          (m Σ {i ^ (i natural_below~next) g})
+          ((natural_below~zero g) commute (m Σ {i ^ (i natural_below~next) f})))
   }
 
 ## a function that keepeth `zero` and sums keepeth `Σ`.

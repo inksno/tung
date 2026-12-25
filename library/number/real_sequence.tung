@@ -7,25 +7,19 @@ bring algebra/hath_norm.tung
 bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
-bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring class/equal_to_is.tung
 bring class/hath_to.tung
 bring finite/one.tung
 bring finite/two.tung
-bring finite/zero.tung
 bring is.tung
-bring number/integer.tung
 bring number/natural.tung
 bring number/rational.tung
 bring order/hath_at_most.tung
 bring order/lattice.tung
 bring order/lattice_distributive.tung
 bring order/order_partial.tung
-bring order/order_total.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
@@ -219,18 +213,6 @@ show let approximate_≤_cap
       split_norm sum_bound
   )
 
-let lemma_ℕ_≤_⋎_former: [m, n: ℕ; (m ≤ (m ⋎ n)) = yea]
-  ^ (m ≤ n) inspect @𝟚 @{c ^ (m ≤ (c if n m)) = yea} {
-    yea, k ^ k,
-    nay, _ ^ m ≤_reflect
-  }
-
-let lemma_ℕ_≤_⋎_latter: [m, n: ℕ; (n ≤ (m ⋎ n)) = yea]
-  ^ (m ≤ n) inspect @𝟚 @{c ^ (n ≤ (c if n m)) = yea} {
-    yea, _ ^ n ≤_reflect,
-    nay, k ^ m ≤_flip n k
-  }
-
 let scale_half: [a, b: ℝ; ℕ] ^ (a cap_step) ⋎ (b cap_step)
 
 ## symmetric multiplication scale step for `a · b`.
@@ -260,10 +242,10 @@ let multiply_regular
       let c_nonneg: (zero ≤ c_bound) = yea ^ 0 to_≤ (h next) reflect
       let bi_le: ((b_i ‖) ≤ c_bound) = yea
         ^ (b_i ‖) ≤_yea_transit ((b cap) to @ℚ) c_bound (b approximate_≤_cap i)
-          ((b cap) to_≤ (h next) ((a cap_step) lemma_ℕ_≤_⋎_latter (b cap_step)))
+          ((b cap) to_≤ (h next) ((a cap_step) ≤_⋎_latter (b cap_step)))
       let aj_le: ((a_j ‖) ≤ c_bound) = yea
         ^ (a_j ‖) ≤_yea_transit ((a cap) to @ℚ) c_bound (a approximate_≤_cap j)
-          ((a cap) to_≤ (h next) ((a cap_step) lemma_ℕ_≤_⋎_former (b cap_step)))
+          ((a cap) to_≤ (h next) ((a cap_step) ≤_⋎_former (b cap_step)))
       let prod_diff
         : ((a_i · b_i) -+ (a_j · b_j)) =
           (((a_i -+ a_j) · b_i) + (a_j · (b_i -+ b_j)))

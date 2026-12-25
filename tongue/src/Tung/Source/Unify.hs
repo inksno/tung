@@ -58,6 +58,7 @@ module Tung.Source.Unify
     located,
     speculate,
     trial,
+    orElse,
     repeatProgress,
     InstanceGoal (..),
     addInstanceGoal,
@@ -558,16 +559,10 @@ unifyUnremembered context left right = do
   same <- case (constantHead left, constantHead right) of
     (Just one, Just other) | one == other -> foldedEqual (K.contextDepth context) left right
     _ -> pure False
-  if same
-    then pure True
-    else do
-      spines <- sameSpines left right >>= \same -> if same then pure True else sameField left right
-      if spines
-        then pure True
-        else
-          meeting left right >>= \case
-            Just (one, other) -> unifyNow context one other
-            Nothing -> unifyForced context left right
+  pure same `orElse` sameSpines left right `orElse` sameField left right `orElse` do
+    meeting left right >>= \case
+      Just (one, other) -> unifyNow context one other
+      Nothing -> unifyForced context left right
   where
     -- two projections of one field of folded values are equal when the
     -- values are, as two applications of one definition are; forced, each
@@ -660,10 +655,13 @@ unifyUnremembered context left right = do
                   | N.NGlobal name _ <- headValue, Just Definition {definitionBody} <- Map.lookup name globals, computes definitionBody -> Just False
                   | otherwise -> Nothing
         _ -> pure Nothing
-    computes = \case
-      Eliminator {} -> True
-      Host {} -> True
-      _ -> False
+
+-- a definition that computeth on its inputs: an eliminator or a host operation.
+computes :: DefinitionBody -> Bool
+computes = \case
+  Eliminator {} -> True
+  Host {} -> True
+  _ -> False
 
 -- a constant applied to its inputs, folded or neutral. a stuck eliminator
 -- or host computation is no constant spine: it may wait on a hole, and its
@@ -671,16 +669,10 @@ unifyUnremembered context left right = do
 constantSpine :: Globals -> N.Value -> Maybe (SymbolId, [Level], [(Plicity, N.Value)])
 constantSpine globals = \case
   N.VGlued name levels spine _ -> Just (name, levels, spine)
-  N.VNeutral neutral
-    | (N.NGlobal name levels, spine) <- N.neutralSpine neutral,
-      not (computes name) ->
+  N.VConstant name levels spine
+    | not (maybe False (computes . definitionBody) (Map.lookup name globals)) ->
         Just (name, levels, spine)
   _ -> Nothing
-  where
-    computes name = case definitionBody <$> Map.lookup name globals of
-      Just Eliminator {} -> True
-      Just Host {} -> True
-      _ -> False
 
 -- the hole a dictionary is, itself or through parent projections. an
 -- application stuck on a hole is a computation, not a dictionary.
@@ -694,7 +686,7 @@ dictionaryHole = \case
 constantHead :: N.Value -> Maybe (SymbolId, [Level])
 constantHead = \case
   N.VGlued name levels _ _ -> Just (name, levels)
-  N.VNeutral neutral | (N.NGlobal name levels, _) <- N.neutralSpine neutral -> Just (name, levels)
+  N.VConstant name levels _ -> Just (name, levels)
   _ -> Nothing
 
 unifyForced :: K.Context -> N.Value -> N.Value -> Elaboration Bool
@@ -726,9 +718,8 @@ unifyForced context left right = do
     (N.VNeutral _, N.VNeutral _)
       | Just (left, _) <- metaSpine actual,
         Just (right, _) <- metaSpine expected,
-        left == right -> do
-          same <- quotedEqual actual expected
-          if same then pure True else flexible actual expected
+        left == right ->
+          quotedEqual actual expected `orElse` flexible actual expected
       | otherwise -> do
           pairs <- alikeStuck actual expected
           case pairs of
@@ -751,7 +742,7 @@ unifyForced context left right = do
     oriented flipped inner one other = True <$ if flipped then unify inner other one else unify inner one other
     sameNeutral one other = True <$ unify context (N.VNeutral one) (N.VNeutral other)
     -- equal folded forms have equal normal forms, which are far larger.
-    quotedEqual one other = foldedEqual depth one other >>= \same -> if same then pure True else (==) <$> quote depth one <*> quote depth other
+    quotedEqual one other = foldedEqual depth one other `orElse` ((==) <$> quote depth one <*> quote depth other)
     rigid value = case value of
       N.VNeutral _ -> isNothing (metaSpine value)
       _ -> False
@@ -764,9 +755,8 @@ unifyForced context left right = do
       globals <- currentGlobals
       let stuck = \case
             N.VNeutral (N.NField _ _) -> True
-            N.VNeutral neutral
-              | (N.NGlobal name _, _) <- N.neutralSpine neutral,
-                Just Definition {definitionBody = Eliminator {}} <- Map.lookup name globals ->
+            N.VConstant name _ _
+              | Just Definition {definitionBody = Eliminator {}} <- Map.lookup name globals ->
                   True
             _ -> False
       if rigid one && rigid other && stuck one && stuck other
@@ -794,20 +784,16 @@ unifyForced context left right = do
     -- its definitions folded.
     flexible actual expected = case (metaSpine actual, metaSpine expected) of
       (Just (leftId, _), Just (rightId, _)) | leftId == rightId -> pure False
-      (Just (identity, arguments), other) -> do
-        solved <- solvePattern context identity arguments right
-        if solved
-          then pure True
-          else case other of
-            Just (otherIdentity, otherArguments) -> solvePattern context otherIdentity otherArguments left
-            Nothing -> abstracted identity arguments expected actual expected
-      (Nothing, Just (identity, arguments)) -> do
-        solved <- solvePattern context identity arguments left
-        if solved then pure True else abstracted identity arguments actual actual expected
+      (Just (identity, arguments), other) ->
+        solvePattern context identity arguments right `orElse` case other of
+          Just (otherIdentity, otherArguments) -> solvePattern context otherIdentity otherArguments left
+          Nothing -> abstracted identity arguments expected actual expected
+      (Nothing, Just (identity, arguments)) ->
+        solvePattern context identity arguments left `orElse` abstracted identity arguments actual actual expected
       _ -> do
         blocked <- (||) <$> blockedComputation context actual <*> blockedComputation context expected
         if blocked
-          then fieldOfHole actual expected >>= \member -> if member then pure True else blockedEqual actual expected
+          then fieldOfHole actual expected `orElse` blockedEqual actual expected
           else structure actual expected
     -- a field of a hole, applied, equaleth the same field of a known value by
     -- that value and its inputs, as lean's first-order approximation of
@@ -886,15 +872,9 @@ unifyForced context left right = do
           pure True
     congruent (N.VNeutral (N.NField index value)) (N.VNeutral (N.NField otherIndex otherValue)) | index == otherIndex = sameNeutral value otherValue
     congruent (N.VNeutral (N.NCoerce family from to value)) (N.VNeutral (N.NCoerce otherFamily otherFrom otherTo otherValue))
-      | from == otherFrom,
-        to == otherTo = do
-          scoped unify line family otherFamily
-          True <$ unify context value otherValue
+      | (from, to) == (otherFrom, otherTo) = alongLine family value otherFamily otherValue
     congruent (N.VNeutral (N.NCarry family from to value)) (N.VNeutral (N.NCarry otherFamily otherFrom otherTo otherValue))
-      | from == otherFrom,
-        to == otherTo = do
-          scoped unify line family otherFamily
-          True <$ unify context value otherValue
+      | (from, to) == (otherFrom, otherTo) = alongLine family value otherFamily otherValue
     congruent (N.VNeutral (N.NCompose ty from to cases base)) (N.VNeutral (N.NCompose otherTy otherFrom otherTo otherCases otherBase))
       | from == otherFrom,
         to == otherTo,
@@ -933,6 +913,9 @@ unifyForced context left right = do
       -- both sides are forced at the head and keep their parts folded: normal
       -- forms of rational arithmetic on variables run to millions of nodes.
       failure =<< renderMismatchWith display depth <$> quoteFolded depth left <*> quoteFolded depth right
+    alongLine family value otherFamily otherValue = do
+      scoped unify line family otherFamily
+      True <$ unify context value otherValue
     -- a value of a fieldless family is its constructor or stuck, so another
     -- shape answereth without inference; a local's type is read first.
     orUnit left right fallback = do
@@ -944,7 +927,7 @@ unifyForced context left right = do
         if all (mayBeUnit globals) [left, right]
           then unitTyped first' >>= \known -> if known then unitTyped second' else pure False
           else pure False
-      if unit then pure True else fallback
+      pure unit `orElse` fallback
     mayBeUnit globals = \case
       N.VNeutral neutral -> case N.neutralSpine neutral of
         (N.NGlobal name _, _)
@@ -966,9 +949,8 @@ unifyForced context left right = do
               Just (ty, _) -> fieldless ty
               Nothing -> pure False
     fieldless = \case
-      N.VNeutral neutral
-        | (N.NGlobal family _, _) <- N.neutralSpine neutral ->
-            currentGlobals <&> \globals -> maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals family)
+      N.VConstant family _ _ ->
+        currentGlobals <&> \globals -> maybe False (\(_, _, count) -> count == 0) (N.etaFamily globals family)
       _ -> pure False
 
 -- the type of a neutral application whose head is a local or a global, read
@@ -1048,21 +1030,27 @@ blockedComputation context value = do
 solvePattern :: K.Context -> Int -> [(Plicity, N.Value)] -> N.Value -> Elaboration Bool
 solvePattern context identity arguments right = do
   meta <- unassigned identity
-  variables <- rigidLevels (map snd arguments)
-  case variables of
+  -- a folded solution nameth its definitions, so it stayeth small.
+  patternSolution context identity meta arguments (quoteFolded (K.contextDepth context) right)
+    >>= maybe (pure False) (settle identity)
+
+-- the closed solution that giveth the hole applied to these arguments the
+-- body, quoted in the context. there is none when the arguments are not
+-- distinct locals, or when the body or a domain mentioneth another local.
+patternSolution :: K.Context -> Int -> MetaEntry -> [(Plicity, N.Value)] -> Elaboration Term -> Elaboration (Maybe Term)
+patternSolution context identity meta arguments quoted =
+  rigidLevels (map snd arguments) >>= \case
+    Nothing -> pure Nothing
     Just levels -> do
       let depth = K.contextDepth context
           mapping = Map.fromList (zip levels [0 ..])
-      -- a folded solution nameth its definitions, so it stayeth small.
-      body <- quoteFolded depth right >>= prune depth mapping
+      body <- quoted >>= prune depth mapping
       acyclic identity body
       case rename depth (length levels) mapping body of
-        Left _ -> pure False
+        Left _ -> pure Nothing
         Right renamed -> do
           ty <- evaluate K.emptyContext (metaType meta)
-          domains <- patternDomains depth mapping ty arguments
-          maybe (pure False) (settle identity . foldr (uncurry Lambda) renamed) domains
-    _ -> pure False
+          fmap (foldr (uncurry Lambda) renamed) <$> patternDomains depth mapping ty arguments
 
 -- a hole that stood for an input checked later is filled by that input's
 -- term, which was checked against the hole's own type, so it is not checked
@@ -1076,25 +1064,14 @@ fillChecked context hole term value = do
   filled <- case metaSpine forced of
     Just (identity, arguments) -> do
       meta <- entry identity
-      variables <- rigidLevels (map snd arguments)
-      case variables of
-        Just levels
-          | isNothing (metaSolution meta),
-            length arguments == metaArity meta -> do
-              let depth = K.contextDepth context
-                  mapping = Map.fromList (zip levels [0 ..])
-              body <- prune depth mapping term
-              acyclic identity body
-              case rename depth (length levels) mapping body of
-                Left _ -> pure False
-                Right renamed -> do
-                  ty <- evaluate K.emptyContext (metaType meta)
-                  patternDomains depth mapping ty arguments >>= \case
-                    Nothing -> pure False
-                    Just domains -> do
-                      modify' \state -> state {metaEntries = Map.insert identity (meta {metaSolution = Just (foldr (uncurry Lambda) renamed domains)}) (metaEntries state), solutionVersion = solutionVersion state + 1}
-                      True <$ retry
-        _ -> pure False
+      if isNothing (metaSolution meta) && length arguments == metaArity meta
+        then
+          patternSolution context identity meta arguments (pure term) >>= \case
+            Nothing -> pure False
+            Just solution -> do
+              recordSolution identity meta solution
+              True <$ retry
+        else pure False
     Nothing -> pure False
   unless filled (value >>= unify context hole)
 
@@ -1270,13 +1247,19 @@ assign identity candidate = do
         [] -> do
           latest <- entry identity
           when (isJust (metaSolution latest)) (failure "term inference solution changed during checking")
-          modify' (\state -> state {metaEntries = Map.insert identity (latest {metaSolution = Just candidate}) (metaEntries state), checkingSolutions = Set.delete identity (checkingSolutions state), solutionVersion = solutionVersion state + 1})
+          recordSolution identity latest candidate
+          modify' (\state -> state {checkingSolutions = Set.delete identity (checkingSolutions state)})
           pure (Right ())
   where
     -- a definition's body hath no hole, so the folded sides name every hole.
     equationHoles (Equation _ context left right) = do
       let depth = K.contextDepth context
       (<>) <$> (quoteFolded depth left >>= openHoles) <*> (quoteFolded depth right >>= openHoles)
+
+-- recordeth a hole's solution.
+recordSolution :: Int -> MetaEntry -> Term -> Elaboration ()
+recordSolution identity meta solution =
+  modify' \state -> state {metaEntries = Map.insert identity (meta {metaSolution = Just solution}) (metaEntries state), solutionVersion = solutionVersion state + 1}
 
 -- a solution's lambdas are checked against the hole's own telescope: each
 -- domain is equated with the hole's domain, and the body is checked under it.
@@ -1349,7 +1332,13 @@ occurs target visited = \case
   term -> anyM (occurs target visited . snd) (children term)
 
 anyM :: (a -> Elaboration Bool) -> [a] -> Elaboration Bool
-anyM predicate = foldr (\value rest -> predicate value >>= \found -> if found then pure True else rest) (pure False)
+anyM predicate = foldr (\value rest -> predicate value `orElse` rest) (pure False)
+
+infixr 2 `orElse`
+
+-- the second question is asked only when the first is answered no.
+orElse :: Elaboration Bool -> Elaboration Bool -> Elaboration Bool
+orElse first second = first >>= \found -> if found then pure True else second
 
 -- quoted terms use indices, but inversion maps their original rigid levels.
 -- binders introduced inside the term retain their local indices unchanged.
