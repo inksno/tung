@@ -5,7 +5,7 @@ bring oid/category/isomorphism.tung
 bring oid/semigroupoid.tung
 
 ## initial algebra.
-show record initial: [@: object category; F: object ⇒ object; @m: object;
+show bundle initial: [@: object category; F: object ⇒ object; @m: object;
   f: (m F.object) ➝ m; *] {
     gather  : [@n: object; g: (n F.object) ➝ n; m ➝ n],
     gather_▽: [@n: object; g: (n F.object) ➝ n;

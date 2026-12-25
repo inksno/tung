@@ -122,7 +122,7 @@ processResultData = HostData "process/outcome.tung" "process_outcome"
 requestData = HostData "web/request.tung" "request"
 responseData = HostData "web/response.tung" "response"
 
--- a record's fields, in the order the runtime buildeth and readeth them.
+-- a bundle's fields, in the order the runtime buildeth and readeth them.
 processResultFields, requestFields, responseFields :: [(String, HostType)]
 processResultFields = [("status", integerType), ("output", textType), ("errors", textType)]
 requestFields = [("method", textType), ("target", textType), ("headers", headersType), ("body", textType)]

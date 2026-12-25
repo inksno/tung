@@ -167,7 +167,7 @@ let nonnegative_close
   }
 
 ## the lesser of two positive values.
-record lesser: [@: R continuum; a, b: R; *] {
+bundle lesser: [@: R continuum; a, b: R; *] {
   value         : R,
   value_positive: value positive,
   former        : value at_most a,
@@ -1153,7 +1153,7 @@ let within_between
       (>{‥, c, s, e, list~empty} solve (v₂ + ((v₀ + (v₁ -)) -))
         ((v₁ + v₂) + (v₀ -)) reflect))
 
-record measured: [@: R continuum; f: [R; R]; a, b: R; *] {
+bundle measured: [@: R continuum; f: [R; R]; a, b: R; *] {
   value: R,
   law  : value area f a b
 }
@@ -1214,7 +1214,7 @@ let measured_make
   }
 
 ## that `f` hath an integral from `a` to `b`, which cometh no later.
-record integrable: [@: R continuum; f: [R; R]; a, b: R; *] {
+bundle integrable: [@: R continuum; f: [R; R]; a, b: R; *] {
   order: ((a + (b -)) positive) ¬,
   value: R,
   law  : value area f a b

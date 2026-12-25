@@ -338,7 +338,7 @@ show let apart_tight: [s, t: ℝ quotient ≈; (s apart t) ¬; s = t] ^ {
 
 # the inverse. a real apart from `zero` hath one inverse, so its inverse is
 # found from any witness of apartness, which the truncation hideth.
-record reciprocate_of: [s: ℝ quotient ≈; *] {
+bundle reciprocate_of: [s: ℝ quotient ≈; *] {
   value: ℝ quotient ≈,
   law  : (s · value) = one
 }

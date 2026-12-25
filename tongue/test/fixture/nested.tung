@@ -14,11 +14,11 @@ let first: [rose; rose] ^ {
   (a ‥ _) node ^ a
 }
 
-let add: [n, m: ℕ; ℕ] ^ {_ ^ ℕ} unbuild ℕ m {_: ℕ ^ next} n
+let add: [n, m: ℕ; ℕ] ^ {_ ^ ℕ} recur ℕ m {_: ℕ ^ next} n
 
 ## joint induction taketh the rose motive, the list motive, then the node,
 ## empty, and ‥ methods. each method receiveth its child hypotheses.
-let count: [rose; ℕ] ^ {_ ^ ℕ} unbuild rose {_ ^ ℕ} {l: rose list ^ next} 0 {
+let count: [rose; ℕ] ^ {_ ^ ℕ} recur rose {_ ^ ℕ} {l: rose list ^ next} 0 {
   head: rose ^ {head_below: ℕ ^ {tail: rose list ^ head_below add}}
 }
 

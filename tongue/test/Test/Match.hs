@@ -9,7 +9,7 @@ import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "match.tung"
+  example <- fixtureSource "match.tung"
   pure (tests example ++ fixedIndexTests example ++ recursiveArityTests ++ repeatedScrutineeTests ++ etaTests)
 
 tests :: String -> [Test]

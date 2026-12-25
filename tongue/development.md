@@ -48,16 +48,16 @@ ignored `tongue/cabal.project.local`; a local build useth its own index.
 
 ## repository layout
 
-| path         | purpose                                                          |
-| ------------ | ---------------------------------------------------------------- |
-| `tongue/`    | haskell compiler, evaluator, tidier, repl, runner, and tests     |
-| `library/`   | standard library source and design guide                         |
-| `vscode/`    | npm workspace for the VS Code extension                          |
-| `Formula/`   | homebrew formula                                                 |
-| `tung.yaml`  | local and git-pinned library dependencies                        |
-| `byspel/`    | checked examples, including the walkthrough and checker fixtures |
-| `self/`      | tung ports of compiler stages and their oracles' edge cases      |
-| `benchmark/` | compiler and evaluator workloads                                 |
+| path         | purpose                                                      |
+| ------------ | ------------------------------------------------------------ |
+| `tongue/`    | haskell compiler, evaluator, tidier, repl, runner, and tests |
+| `library/`   | standard library source and design guide                     |
+| `vscode/`    | npm workspace for the VS Code extension                      |
+| `Formula/`   | homebrew formula                                             |
+| `tung.yaml`  | local and git-pinned library dependencies                    |
+| `byspel/`    | checked examples for people, the walkthrough first           |
+| `self/`      | tung ports of compiler stages and their oracles' edge cases  |
+| `benchmark/` | compiler and evaluator workloads                             |
 
 ## compiler stages
 
@@ -167,8 +167,8 @@ saith. the paths that cross modules:
 - tidying: `Tung.Format` buildeth the document, `Format.Shorten` rewriteth
   tokens first, and `Format.Layout` layeth it out.
 - tests: `tongue/test/Main.hs` runneth the compiler groups,
-  `Test.Harness` shareth compiled imports, `tool/byspel.test.mjs` runneth the
-  byspels, and `tool/self.test.mjs` compareth each tung port with its oracle.
+  `Test.Harness` shareth compiled imports, `test/fixture/` holdeth the sources that several tests
+  extend, `tool/byspel.test.mjs` runneth the byspels, and `tool/self.test.mjs` compareth each tung port with its oracle.
 
 ## editor
 

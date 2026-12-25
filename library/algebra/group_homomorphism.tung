@@ -12,7 +12,7 @@ bring is.tung
 
 ## a function between additive groups that keepeth sums: `f.map` is the
 ## function and `f.+_map` its law.
-show record homomorphism: [domain, codomain: *; @: domain group_+;
+show bundle homomorphism: [domain, codomain: *; @: domain group_+;
   @: codomain group_+; *] {
     map  : [domain; codomain],
     +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))]

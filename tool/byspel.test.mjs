@@ -21,7 +21,6 @@ const byspels = fs
   .map((name) => name.slice(0, -".tung".length))
   .sort();
 const outputs = {
-  asynchronous: "async\n42\n",
   fizzbuzz:
     Array.from({ length: 32 }, (_, n) =>
       n % 15 === 0

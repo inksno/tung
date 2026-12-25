@@ -255,7 +255,7 @@ briefName = spelling True
 
 spelling :: Bool -> Names -> SymbolId -> String
 spelling bare names identity
-  | Just family <- inducedFamily identity = "unbuild " ++ spelling bare names family
+  | Just family <- inducedFamily identity = "recur " ++ spelling bare names family
   | Just host <- modelledHost identity = spelling bare names host
   | otherwise = fromMaybe (symbolName identity) (listToMaybe ([name | bare, name <- visible, '~' `notElem` name] ++ [name | name <- visible, '~' `elem` name]))
   where

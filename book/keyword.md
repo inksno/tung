@@ -18,12 +18,13 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `bizen`                     | syntax                                 | give a class's members for a type, a row each: `bizen: ℤ hath_zero { zero ^ +0 }`.           |
 | `branch`                    | `control.tung`                         | pick and run one delayed branch.                                                             |
 | `bring`                     | syntax                                 | import a module.                                                                             |
+| `bundle`                    | syntax                                 | declare a type by its fields, read as `value.name`.                                          |
 | `cancel`                    | `_foreign.tung`                        | stop a task.                                                                                 |
 | `clamp`                     | `order/order_total.tung`               | keep a value within two bounds.                                                              |
 | `class`                     | syntax                                 | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.    |
 | `coerce`                    | compiler                               | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                       |
 | `coerce_≃`                  | compiler                               | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                             |
-| `comatch`                   | syntax                                 | build a record by a row per field: `comatch { name ^ value }`.                               |
+| `comatch`                   | syntax                                 | build a bundle by a row per field: `comatch { name ^ value }`.                               |
 | `compare`                   | `order/order_total.tung`               | compare two values: `fore`, `mid`, or `aft`.                                                 |
 | `complement`                | `order/complement.tung`                | a bounded lattice whose every value hath a complement `∁`.                                   |
 | `compose`                   | compiler                               | `{i ^ sides} compose r s a` composeth `a` from `r` to `s`, keeping the sides on their faces. |
@@ -89,7 +90,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `pure`                      | `class/functor/applicative.tung`       | a value inside an applicative, with no effect.                                               |
 | `random`                    | `_foreign.tung`                        | an effect giving a float from `0` up to, but not, `1`.                                       |
 | `read`                      | `_foreign.tung`                        | read a line of input, or none once input endeth.                                             |
-| `record`                    | syntax                                 | declare a type by its fields, read as `value.name`.                                          |
+| `recur`                     | syntax                                 | name the eliminator of a type or class.                                                      |
 | `reflect`                   | `is.tung`                              | the proof that a value equaleth itself.                                                      |
 | `ring`                      | `algebra/ring.tung`                    | a semiring with negation.                                                                    |
 | `ring_division`             | `algebra/ring_division.tung`           | a ring in which every value but `zero` hath a reciprocal.                                    |
@@ -111,7 +112,6 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `to`                        | `class/hath_to.tung`                   | convert a value to the type after `@`: `n to @ℤ`.                                            |
 | `transport`                 | compiler                               | `A transport a` is `A coerce 0 1 a`.                                                         |
 | `type`                      | syntax                                 | declare an inductive type and its constructors.                                              |
-| `unbuild`                   | syntax                                 | name the eliminator of a type or class.                                                      |
 | `unglue`                    | compiler                               | take a value of a glue type to its base.                                                     |
 | `unicode`                   | compiler                               | one unicode scalar, as `` `a ``.                                                             |
 | `void`                      | `class/functor.tung`                   | discard the values inside a functor.                                                         |

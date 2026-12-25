@@ -12,6 +12,6 @@ let parent: [odd; even] ^ {e from_even ^ e}
 let step: [@A: *; _: A; n: ℕ; ℕ] ^ n next
 
 ## both eliminators take both motives and all three constructor methods.
-let count_even: [even; ℕ] ^ {_ ^ ℕ} unbuild even {_ ^ ℕ} 0 step step
+let count_even: [even; ℕ] ^ {_ ^ ℕ} recur even {_ ^ ℕ} 0 step step
 
-let count_odd: [odd; ℕ] ^ {_ ^ ℕ} unbuild odd {_ ^ ℕ} 0 step step
+let count_odd: [odd; ℕ] ^ {_ ^ ℕ} recur odd {_ ^ ℕ} 0 step step

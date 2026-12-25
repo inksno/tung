@@ -2,7 +2,7 @@ bring homotopy/truncate.tung
 bring is.tung
 
 ## `b` is reached by `f` from `preimage`: `preimage f = b`.
-show record fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;
+show bundle fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;
   *] {
     preimage: domain,
     reach   : (preimage f) = b

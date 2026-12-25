@@ -92,7 +92,7 @@ ascii spelling of its class name.
   `limit/pushout.tung` of `limit/pullback.tung`.
   `universal.tung`, `cone.tung`, `limit.tung`, `adjoint.tung`,
   `equivalent.tung`, `algebra.tung`, `monad.tung`, and `kan.tung` declare no
-  class but state structures as records whose fields are the data,
+  class but state structures as bundles whose fields are the data,
   its laws, and its uniqueness where it hath one; a module owneth one data
   type, so each structure hath its own. `monoidal.tung` and `closed.tung` are
   classes of one category, and `⊗` is a `bifunctor`.

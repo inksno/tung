@@ -8,7 +8,7 @@ import Tung.Source (normaliseSourceExpression, sourceEnvironment)
 
 group :: IO [Test]
 group = do
-  source <- exampleSource "list_family.tung"
+  source <- fixtureSource "list_family.tung"
   pure (tests source)
 
 tests :: String -> [Test]

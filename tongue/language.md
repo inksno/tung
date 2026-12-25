@@ -17,13 +17,13 @@ name, and the common library names. `fallback` and `out` are keywords only in
 
 a `.tung` file containeth declarations, private unless shown:
 
-- `show let …`, `show type …`, `show record …`, and `show class …` export
+- `show let …`, `show type …`, `show bundle …`, and `show class …` export
   declarations; `show type` also exporteth its constructors and eliminator, and
-  `show record` its fields.
+  `show bundle` its fields.
 - `show name` re-exporteth a visible name; `show ns~name` exporteth it as
   `name`. a plain `bring` re-exporteth nothing.
 
-lets, types, records, constructors, classes, and members share one namespace, and a
+lets, types, bundles, constructors, classes, and members share one namespace, and a
 module declareth each top-level name once. declared names are unqualified.
 the library nameth the one constructor of a module's type `make`, read
 through the module as `file_path~make`, and the function that taketh a
@@ -392,7 +392,7 @@ well-foundedness proof, a step, and an input, and the step's recursive call
 requireth a smaller-measure proof. `number/natural.tung` provideth
 `below_wellfounded` and `collection/list_theorem.tung`
 `‥_cardinality_below` for list tails;
-[`wellfounded.tung`](../byspel/wellfounded.tung) is an example.
+[`wellfounded.tung`](test/fixture/wellfounded.tung) is an example.
 
 ## types
 
@@ -480,13 +480,13 @@ rather than refining `e`. when its result family cannot be inferred, write
 
 ### induction
 
-`unbuild name` is the eliminator of a type or class; `name` may be qualified,
+`recur name` is the eliminator of a type or class; `name` may be qualified,
 and other names are rejected. a single-family eliminator taketh implicit
 parameters, a motive, one method per constructor, indices, and the value:
 
 ```tung
 let doubled: [l: ℕ list; ℕ list] ^
-  {_: ℕ list ^ ℕ list} unbuild list empty {a, _, leftover ^ a ‥ (a ‥ leftover)} l
+  {_: ℕ list ^ ℕ list} recur list empty {a, _, leftover ^ a ‥ (a ‥ leftover)} l
 ```
 
 mutual induction taketh one motive per family, then methods in family and
@@ -494,14 +494,14 @@ constructor order; nested recursive containers add their own motives and
 methods. [inductive declarations](dependent.md#inductive-declarations-and-proofs)
 defineth the method signatures.
 
-## records
+## bundles
 
-`record` declareth a type by its fields. `value.field` projecteth one; chains
+`bundle` declareth a type by its fields. `value.field` projecteth one; chains
 read leftward. `comatch` buildeth a value by one row per field, as `match`
 taketh a value apart by one row per constructor.
 
 ```tung
-record wight: * {
+bundle wight: * {
   name: string,
   eld : ℤ
 }
@@ -515,15 +515,15 @@ a declaration:
   class requirements; an unnamed slot, an index, is an error.
 - each field is `name: type`, and commas part them, as a `type`'s
   constructors. a field's type may name the parameters and earlier fields. a repeated name is an error, but separate
-  records may share field names, and no field is a name of the module.
-- a field's type cannot name the record itself, nor a type that nameth it: a
+  bundles may share field names, and no field is a name of the module.
+- a field's type cannot name the bundle itself, nor a type that nameth it: a
   recursive structure is a `type`.
-- a record hath no constructor to name and no pattern to match: it is read by
+- a bundle hath no constructor to name and no pattern to match: it is read by
   its fields. it hath η, so `p` equaleth the comatch of its fields.
 
 a value, `comatch R { field ^ value, a field ^ value, … }`:
 
-- `R` is the whole record type, as `ℤ duo string`. it may be left out where
+- `R` is the whole bundle type, as `ℤ duo string`. it may be left out where
   the expected type, or later arguments of the application, name it.
 - a field that is a function may take its inputs left of `^`, where they stand
   as they do when the field is applied: `f natural @a₀ @a₁ ^ e` is
@@ -536,9 +536,9 @@ a value, `comatch R { field ^ value, a field ^ value, … }`:
 - a field's name before `^` is not a pattern, and is not in scope in any row:
   a value that needeth an earlier field bindeth it with `let` first.
 
-only records have fields. a name that a `type` giveth a constructor's input
+only bundles have fields. a name that a `type` giveth a constructor's input
 documenteth it and may serve later inputs, but is not projected. there is no
-anonymous record, default, or update syntax.
+anonymous bundle, default, or update syntax.
 
 ## classes, bizens, and laws
 
@@ -610,7 +610,7 @@ bizen: 𝟚 hath_≍ {
   `bizen: [@: A hath_≍; (A list) hath_≍] { … }`, where the requirement
   bindeth `A`. bizen parameters are implicit.
 - a bizen defineth its members by rows parted by commas, as `comatch` doth a
-  [record's fields](#records): `name ^ value`, or `a name b ^ value` with inputs
+  [bundle's fields](#bundles): `name ^ value`, or `a name b ^ value` with inputs
   as patterns, whose types come from the class. each required name is given
   once, in any order; missing, unknown, and repeated members, and duplicate
   instances, are rejected. members are checked in class order.
@@ -655,7 +655,7 @@ proveth through paths, the type negation `A ¬`, which is `[A; 𝟘]`, and
 `a ≠ b`, which is `(a = b) ¬`.
 
 computation includeth η. a function equaleth the lambda that applieth it, and a
-value of a record, or of a type with one constructor, no indices, and no field
+value of a bundle, or of a type with one constructor, no indices, and no field
 of its own type, equaleth that constructor applied to its fields, so a match on
 an unknown pair computeth and every `𝟙` is `only`:
 
@@ -759,7 +759,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   square that `transit` filleth.
 - `compose` without its two points and a base is rejected.
 - a composition in a function type composeth at each input, in a path type
-  at each point, and in a record each field. in a family with one
+  at each point, and in a bundle each field. in a family with one
   constructor, no indices, and no recursive field it composeth each field,
   so with `type box: [A: *; *] { put: [A; A box] }`,
   `{i ^ {j = 0 ^ (i p) put}} compose 0 1 (a put)` is
@@ -829,10 +829,10 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
     base: circle,
     loop: {_ ^ circle} path base base
   }
-  let around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+  let around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} recur circle 0 {_ ^ 0} c}
   ```
 
-  `unbuild` taketh a path constructor's method as a path over the motive
+  `recur` taketh a path constructor's method as a path over the motive
   between the point methods' results, so `{_ ^ 0}` above goeth from `0` to
   `0`, and `(i loop) around` computeth to `0` at every `i`. a recursive
   field that is an end is taken by its hypothesis.

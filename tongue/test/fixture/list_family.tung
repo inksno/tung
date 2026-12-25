@@ -5,14 +5,14 @@ type list: [A: *; *] {
 }
 
 ## induction descendeth through `l₀`.
-let ·: [@A: *; l₀, l₁: A list; A list] ^ {_ ^ A list} unbuild list @A l₁ {
+let ·: [@A: *; l₀, l₁: A list; A list] ^ {_ ^ A list} recur list @A l₁ {
   head, _, leftover ^ head ‥ @A leftover
 } l₀
 
-let map: [@A, @B: *; l: A list; f: [A; B]; B list] ^ {_ ^ B list} unbuild list
-  @A (∅ @B) {head, _, leftover ^ (head f) ‥ @B leftover} l
+let map: [@A, @B: *; l: A list; f: [A; B]; B list] ^ {_ ^ B list} recur list @A
+  (∅ @B) {head, _, leftover ^ (head f) ‥ @B leftover} l
 
 ## gathering replaceth ∅ with empty and ‥ with step, from the last value back.
 let gather: [@A, @B: *; l: A list; empty: B; step: [A; B; B]; B] ^ {
   _: A list ^ B
-} unbuild list @A empty {head, _, leftover ^ head step leftover} l
+} recur list @A empty {head, _, leftover ^ head step leftover} l

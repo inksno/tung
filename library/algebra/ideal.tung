@@ -12,7 +12,7 @@ bring is.tung
 ## a two-sided ideal of a ring: a part `p` that holdeth `zero`, is closed
 ## under sums and negation, and taketh in every product with a factor in it,
 ## from either side.
-show record ideal: [@: A ring; p: [A; *]; *] {
+show bundle ideal: [@: A ring; p: [A; *]; *] {
   zero_in: (zero @A) p,
   +_in   : [a, b: A; a p; b p; (a + b) p],
   -_in   : [a: A; a p; (a -) p],

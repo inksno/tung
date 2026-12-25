@@ -188,7 +188,7 @@ let margin_three: [n: ℕ; ℚ] ^ ((n unit) + (n unit)) + (n unit)
 ## constructive tight order on `ℝ`: `step` and `gap` witness that
 ## `b approximate step` lieth at least `3 / (step next)` above
 ## `a approximate step`.
-show record below: [a, b: ℝ; *] {
+show bundle below: [a, b: ℝ; *] {
   step: ℕ,
   gap : ((step margin_three) ≤ ((a approximate step) -+ (b approximate step))) =
     yea

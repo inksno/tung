@@ -816,7 +816,7 @@ unifyForced context left right = do
     -- dictionaries are coherent; another hole meeteth only a value stuck on a
     -- local whose type is its own, as `?m twice = b twice` doth in
     -- `sameSpines`, which no unfolding decideth. the types are equated first,
-    -- as two records' fields of one index need not agree. so `f ▽ g` with two
+    -- as two bundles' fields of one index need not agree. so `f ▽ g` with two
     -- categories in scope fixeth its dictionary by `f`'s morphism type, and a
     -- family `[@a: A; (a F.object) ➝ (a G.object)]` fixeth the functors it
     -- nameth. it is a guess as lean's is: `(a ?F.object) ➝ a` against

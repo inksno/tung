@@ -21,7 +21,7 @@ show let set: [A: *; *] ^ [a, b: A; p, q: a ≡ b; p ≡ q]
 show let out
   : [@A: *; @relation: [A; A; *]; @B: *; B_set: B set; f: [A; B];
     respect: [a, b: A; a relation b; (a f) ≡ (b f)]; t: A quotient relation; B]
-  ^ {_: A quotient relation ^ B} unbuild quotient f respect {
+  ^ {_: A quotient relation ^ B} recur quotient f respect {
     _, a, _, b, _, p, _, q ^ a B_set b p q
   } t
 

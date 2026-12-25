@@ -97,7 +97,7 @@ rendereth a type.
 | change         | tweak    |
 | condition      | kilter   |
 | default        | fallback |
-| eliminate      | unbuild  |
+| eliminate      | recur    |
 | example        | byspel   |
 | exchange       | trade    |
 | filter         | sift     |
@@ -106,6 +106,7 @@ rendereth a type.
 | identity monad | bare     |
 | instance       | bizen    |
 | language       | tongue   |
+| record         | bundle   |
 | remainder      | leftover |
 | remove         | rid      |
 | result         | outcome  |

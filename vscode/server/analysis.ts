@@ -51,7 +51,7 @@ type Definition = {
 };
 type Instance = { className: string; uri: string; range: Range };
 type DocumentModel = ReturnType<typeof analyzeDocument>;
-const ownedKinds = new Set(["type", "record", "class"]);
+const ownedKinds = new Set(["type", "bundle", "class"]);
 const localRoles = new Set(["parameter", "typeParameter"]);
 // lsp role names stay in the protocol; people read them in tung's terms.
 const roleNames: Record<string, string> = {

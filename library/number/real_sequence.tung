@@ -46,7 +46,7 @@ let regular_holdeth: [f: [ℕ; ℚ]; *] ^ [m, n: ℕ; (f regular_step m n) holde
 # and could not state completeness at one level. this module giveth `ℝ` its
 # operations and their laws in `=`; `real.tung` giveth its order and the laws
 # that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
-record _real: * {
+bundle _real: * {
   at   : [ℕ; ℚ],
   valid: at regular_holdeth
 }

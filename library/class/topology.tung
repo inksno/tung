@@ -11,7 +11,7 @@ bring mockingbird.tung
 # it, is not stated: that family is indexed by parts, one universe above the
 # parts that `join_open` joineth, and universes are predicative.
 ## `a` lieth in some part of the family `f`.
-show record among: [@I, @A: *; f: [I; A; *]; a: A; *] {
+show bundle among: [@I, @A: *; f: [I; A; *]; a: A; *] {
   index: I,
   held : a (index f)
 }

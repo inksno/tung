@@ -19,25 +19,25 @@ let reach: [n: unary; unary accessible before n] ^ match n {
 
 ## a direct measure useth the same decrease proof at each recursive call.
 let count: [n: unary; unary] ^ {_ ^ unary} wellfounded_recur_by {a ^ a} reach {
-  n, recur ^ match n {
+  n, again ^ match n {
     zero    ^ zero,
-    m after ^ (m recur step) after
+    m after ^ (m again step) after
   }
 } n
 
 ## further inputs are quantified in the outcome motive.
 let add: [n, k: unary; unary] ^ {_ ^ [unary; unary]} wellfounded_recur_by {
   a ^ a
-} reach {n, recur ^ {k ^ match n {
+} reach {n, again ^ {k ^ match n {
   zero    ^ k,
-  m after ^ m recur step (k after)
+  m after ^ m again step (k after)
 }}} n k
 
 ## a computed measure needeth no explicit equality transport at the call site.
 let shifted: [n: unary; unary] ^ {_ ^ unary} wellfounded_recur_by after reach {
-  n, recur ^ match n {
+  n, again ^ match n {
     zero    ^ zero,
-    m after ^ (m recur step) after
+    m after ^ (m again step) after
   }
 } n
 
@@ -47,17 +47,17 @@ type parcel: * { pack: [unary; parcel] }
 let weight: [parcel; unary] ^ {n pack ^ n}
 
 let unpack_count: [p: parcel; unary] ^ {_ ^ unary} wellfounded_recur_by weight
-  reach {p, recur ^ match p { n pack ^ match n {
+  reach {p, again ^ match p { n pack ^ match n {
     zero    ^ zero,
-    m after ^ ((m pack) recur step) after
+    m after ^ ((m pack) again step) after
   } }} p
 
 ## the outcome motive may depend on the whole input.
 let selfsame: [p: parcel; p = p] ^ {a ^ a = a} wellfounded_recur_by weight
-  reach {p, recur ^ match p { n pack ^ match n {
+  reach {p, again ^ match p { n pack ^ match n {
     zero    ^ reflect,
     m after ^ (
-      let known: (m pack) = (m pack) ^ (m pack) recur step
+      let known: (m pack) = (m pack) ^ (m pack) again step
       yield reflect
     )
   } }} p

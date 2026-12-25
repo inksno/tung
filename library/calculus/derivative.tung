@@ -21,7 +21,7 @@ show let between: [@: R continuum; c, a, b: R; *]
   ^ (a at_most c) ∧ (c at_most b)
 
 ## a positive value of which `P` holdeth.
-show record radius: [@: R continuum; P: [R; *]; *] {
+show bundle radius: [@: R continuum; P: [R; *]; *] {
   value         : R,
   value_positive: value positive,
   law           : value P

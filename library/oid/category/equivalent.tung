@@ -6,7 +6,7 @@ bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
 ## equivalence of categories.
-show record equivalent: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
+show bundle equivalent: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
   unit  : [@a: A; a ≅ ((a F.object) G.object)],
   counit: [@b: B; ((b G.object) F.object) ≅ b],
   unit_⇛: [@a₀, @a₁: A; f: a₀ ➝ a₁;

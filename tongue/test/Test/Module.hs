@@ -12,7 +12,7 @@ import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), 
 
 group :: IO [Test]
 group = do
-  files <- traverse (\name -> (name,) <$> exampleSource ("modules/" ++ name)) ["host.tung", "natural.tung", "main.tung"]
+  files <- traverse (\name -> (name,) <$> repositorySource ("byspel/modules/" ++ name)) ["host.tung", "natural.tung", "main.tung"]
   library <- loadLibrary ["_foreign.tung", "finite/one.tung"]
   pure (exampleRun library files : replacedFixture library : resolvedNames : tests ++ mutualModuleTests ++ proofAuditTests ++ cachedTests ++ map generatedGraph graphs)
 
@@ -48,7 +48,7 @@ resolvedNames =
       program <- compileProject (SourceModule "main.tung") source (Map.fromList [("dep.tung", dependency)])
       pure [(slice span, path, name, namesType) | (span, SymbolId (SourceModule path) name, namesType) <- sortOn (\(span, _, _) -> spanStart span) (sourceNames program)]
   where
-    dependency = "show type two: * { yea: two, nay: two } show record pair: * { left: two, right: two } "
+    dependency = "show type two: * { yea: two, nay: two } show bundle pair: * { left: two, right: two } "
     source = "bring dep.tung d let flip: [two; two] ^ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ^ p.left flip "
     slice (SourceSpan start end) = take (end - start) (drop start source)
 

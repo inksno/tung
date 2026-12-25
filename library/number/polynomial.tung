@@ -59,7 +59,7 @@ let lemma_shift
 
 ## a polynomial of degree one or more about the centre `z`: its value there,
 ## and the lower coefficients of what `h` multiplieth.
-show record expand: [@: A ring_commutative; c: A; l: A list; a, z: A; *] {
+show bundle expand: [@: A ring_commutative; c: A; l: A list; a, z: A; *] {
   base: A,
   rest: A list,
   cardinality_kept: (rest cardinality) = (l cardinality),

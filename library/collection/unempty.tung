@@ -43,7 +43,7 @@ bizen: unempty functor {
   (first ‥′ leftover) map f           ^ (first f) ‥′ (leftover map f),
   (first ‥′ leftover) identity_map @A ^
     (first ‥′) leibnitz
-      ({l: A list ^ (l functor~map identity) = l} unbuild list reflect {
+      ({l: A list ^ (l functor~map identity) = l} recur list reflect {
         head, _, proof ^ (head ‥) leibnitz proof
       } leftover),
   (first ‥′ leftover) map_map f g ^
@@ -57,8 +57,7 @@ bizen: [@A: *; (A unempty) semigroup_·] {
       ({
         l: A list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
           = >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
-      } unbuild list reflect {head, _, proof ^ (head ‥) leibnitz proof}
-        leftover)
+      } recur list reflect {head, _, proof ^ (head ‥) leibnitz proof} leftover)
 }
 
 bizen: unempty applicative {
@@ -67,7 +66,7 @@ bizen: unempty applicative {
     (first f) ‥′ ((leftover map f) · ((first ‥ leftover) apply f…)),
   (first ‥′ leftover) apply_identity_pure @A ^
     (first ‥′) leibnitz
-      ({l: A list ^ ((l map identity) · empty) = l} unbuild list reflect {
+      ({l: A list ^ ((l map identity) · empty) = l} recur list reflect {
         head, _, proof ^ (head ‥) leibnitz proof
       } leftover),
   _ pure_apply_pure _                    ^ reflect,
@@ -76,12 +75,12 @@ bizen: unempty applicative {
       ({
         l: A list ^
           (((l map f) · empty) map g $ · empty) = ((l map (f ▷ g)) · empty)
-      } unbuild list reflect {head, _, proof ^ ((head f $ g) ‥) leibnitz proof}
+      } recur list reflect {head, _, proof ^ ((head f $ g) ‥) leibnitz proof}
         leftover),
   a pure_apply @A @B (f ‥′ f…) ^
     ((a f) ‥′) leibnitz
       ({l: [A; B] list ^ ((a ‥ empty) applicative~apply l) = (l map (a ▶))}
-        unbuild list reflect {head, _, proof ^ ((a head) ‥) leibnitz proof} f…)
+        recur list reflect {head, _, proof ^ ((a head) ‥) leibnitz proof} f…)
 }
 
 ## flatten an unempty list of unempty lists by appending them in order.

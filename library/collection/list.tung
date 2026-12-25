@@ -57,7 +57,7 @@ let append: [@A: *; A list; A list; A list] ^ {
 
 bizen: [@A: *; (A list) semigroup_·] {
   ·            ^ append,
-  l₀ ·_· l₁ l₂ ^ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} unbuild list reflect {
+  l₀ ·_· l₁ l₂ ^ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} recur list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l₀
 }
@@ -65,7 +65,7 @@ bizen: [@A: *; (A list) semigroup_·] {
 bizen: [@A: *; (A list) monoid_·] {
   one     ^ empty,
   _ one_· ^ reflect,
-  l ·_one ^ {l ^ (l · empty) = l} unbuild list reflect {
+  l ·_one ^ {l ^ (l · empty) = l} recur list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l
 }
@@ -77,11 +77,11 @@ let map: [@A, @B: *; A list; [A; B]; B list] ^ {
 
 bizen: list functor {
   map               ^ map,
-  l identity_map @A ^ {l: A list ^ (l map identity) = l} unbuild list reflect {
+  l identity_map @A ^ {l: A list ^ (l map identity) = l} recur list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l,
-  l map_map @A f g ^ {l: A list ^ <{map, l, f, g} = (l map (f ▷ g))} unbuild
-    list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
+  l map_map @A f g ^ {l: A list ^ <{map, l, f, g} = (l map (f ▷ g))} recur list
+    reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l
 }
 
 let apply: [@A, @B: *; A list; [A; B] list; B list] ^ {
@@ -120,20 +120,20 @@ bizen: list monad {
   a pure        ^ a ‥ empty,
   apply         ^ apply,
   flat          ^ flat,
-  a pure_bind f ^ {l ^ (l · empty) = l} unbuild list reflect {
+  a pure_bind f ^ {l ^ (l · empty) = l} recur list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } (a f),
-  l map_pure_flat ^ {l ^ (l map pure $ flat) = l} unbuild list reflect {
+  l map_pure_flat ^ {l ^ (l map pure $ flat) = l} recur list reflect {
     first, _, proof ^ (first ‥) leibnitz proof
   } l,
-  l apply_identity_pure @A ^ {l: A list ^ (l apply (identity pure)) = l} unbuild
+  l apply_identity_pure @A ^ {l: A list ^ (l apply (identity pure)) = l} recur
     list reflect {first, _, proof ^ (first ‥) leibnitz proof} l,
   _ pure_apply_pure _  ^ reflect,
   l apply_apply @A f g ^ {
     l: A list ^ <{apply, l, f pure, g pure} = (l apply (f ▷ g $ pure))
-  } unbuild list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l,
+  } recur list reflect {first, _, proof ^ ((first f $ g) ‥) leibnitz proof} l,
   a pure_apply @A @B l ^ {l: [A; B] list ^ ((a pure) apply l) = (l map (a ▶))}
-    unbuild list reflect {first, _, proof ^ ((a first) ‥) leibnitz proof} l,
+    recur list reflect {first, _, proof ^ ((a first) ‥) leibnitz proof} l,
   bind_bind ^ lemma_bind_bind
 }
 

@@ -11,7 +11,7 @@ bring is.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
-show record homomorphism: [domain, codomain: *; @: domain ring;
+show bundle homomorphism: [domain, codomain: *; @: domain ring;
   @: codomain ring; *] {
     map  : [domain; codomain],
     +_map: [a, b: domain; ((a + b) map) = ((a map) + (b map))],

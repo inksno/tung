@@ -280,7 +280,7 @@ class WorkspaceIndex {
     module: string,
     name: string,
   ): Referent | undefined {
-    const bare = name.startsWith("unbuild ") ? name.slice(8) : name;
+    const bare = name.startsWith("recur ") ? name.slice("recur ".length) : name;
     if (module === "<primitive>") return primitiveNamed(bare);
     const target =
       module === "<root>" ? model : this.importModel(model, module);
@@ -289,12 +289,12 @@ class WorkspaceIndex {
       target.definitions.find(
         (definition) => !definition.local && definition.bareName === written,
       );
-    // a field `record.field` is a member of its record.
+    // a field `bundle.field` is a member of its bundle.
     const dot = bare.lastIndexOf(".");
     if (dot > 0) {
       const family = global(bare.slice(0, dot));
       const region =
-        family && smallestRegion(target.regions, family.token.offset, "record");
+        family && smallestRegion(target.regions, family.token.offset, "bundle");
       return (
         region &&
         target.definitions.find(

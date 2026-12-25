@@ -5,7 +5,7 @@ bring oid/category/functor.tung
 bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
-show record monad: [@: object category; F: object ⇒ object; *] {
+show bundle monad: [@: object category; F: object ⇒ object; *] {
   pure     : functor~identity ⇛ F,
   flat     : (F functor~▷ F) ⇛ F,
   pure_flat: [@a: object;

@@ -21,7 +21,7 @@ import Tung.Core.Universe (normaliseLevel)
 import Tung.Identity (shared)
 
 -- quotation for goals and messages, as agda simplifieth: a folded definition
--- unfoldeth only when that reacheth a constructor, literal, or record, and a
+-- unfoldeth only when that reacheth a constructor, literal, or bundle, and a
 -- stuck elimination that computeth the same normal form as an enclosing
 -- definition applied to the eliminated child is shown as that application, so
 -- a goal showeth `rest · l` rather than the eliminator that computeth it.

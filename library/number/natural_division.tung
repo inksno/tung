@@ -19,7 +19,7 @@ bring order/order_total.tung
 
 ## `divisor` divideth `dividend`: some number `factor` hath `divisor ·
 ## factor = dividend`.
-show record ∣: [divisor, dividend: ℕ; *] {
+show bundle ∣: [divisor, dividend: ℕ; *] {
   factor: ℕ,
   ·_=   : (divisor · factor) = dividend
 }

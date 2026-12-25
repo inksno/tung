@@ -11,7 +11,7 @@ show let through
   ^ (u ▽ (f F.map)) = g
 
 ## a universal morphism from the object `b` to the functor `F`.
-show record universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
+show bundle universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
   object        : A,
   morphism      : b ➝ (object F.object),
   factor        : [@a: A; g: b ➝ (a F.object); object ➝ a],

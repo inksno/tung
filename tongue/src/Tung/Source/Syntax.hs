@@ -21,7 +21,7 @@ module Tung.Source.Syntax
     pattern Comatch,
     pattern Projection,
     pattern Sorry,
-    pattern Induce,
+    pattern Recur,
     pattern Inferred,
     unlocated,
     expressionSpan,
@@ -74,16 +74,16 @@ data Expression
   | -- `{rows}` with more than one row or a non-variable pattern.
     RawCases [Row]
   | RawMatch [Expression] [Row]
-  | -- `comatch type { a field ^ value, … }` buildeth a record from its fields. the
+  | -- `comatch type { a field ^ value, … }` buildeth a bundle from its fields. the
     -- type may be left to the expected one. each row holdeth the field, a
     -- located name, the patterns of its inputs as written, and its value.
     RawComatch (Maybe Expression) [(Expression, [Argument], Expression)]
-  | -- `value.field` readeth a field of a record.
+  | -- `value.field` readeth a field of a bundle.
     RawProjection Expression String
   | -- `sorry` standeth for an omitted term of any type.
     RawSorry
-  | -- `unbuild name` is the eliminator of the type or class `name`.
-    RawInduce String
+  | -- `recur name` is the eliminator of the type or class `name`.
+    RawRecur String
   | -- `a:` leaveth a slot type to inference, as doth a last `;` a let's result.
     RawInferred
   | -- the source span of the expression inside.
@@ -97,7 +97,7 @@ expressionSpan = \case
   _ -> Nothing
 
 -- the span of a name that endeth an expression's span, as a field or the
--- family after `unbuild`, in utf-16 units.
+-- family after `recur`, in utf-16 units.
 trailingSpan :: SourceSpan -> String -> SourceSpan
 trailingSpan (SourceSpan _ end) name = SourceSpan (end - utf16Length name) end
 
@@ -106,11 +106,11 @@ unlocated = \case
   Located _ expression -> unlocated expression
   expression -> expression
 
-{-# COMPLETE Name, Universe, Product, Lambda, Application, Ascription, Block, LiteralExpression, Wildcard, Cases, Match, Comatch, Projection, Sorry, Induce, Inferred #-}
+{-# COMPLETE Name, Universe, Product, Lambda, Application, Ascription, Block, LiteralExpression, Wildcard, Cases, Match, Comatch, Projection, Sorry, Recur, Inferred #-}
 
-pattern Name, Induce :: String -> Expression
+pattern Name, Recur :: String -> Expression
 pattern Name a0 <- (unlocated -> RawName a0) where Name a0 = RawName a0
-pattern Induce a0 <- (unlocated -> RawInduce a0) where Induce a0 = RawInduce a0
+pattern Recur a0 <- (unlocated -> RawRecur a0) where Recur a0 = RawRecur a0
 
 pattern Universe, Wildcard, Sorry, Inferred :: Expression
 pattern Universe <- (unlocated -> RawUniverse) where Universe = RawUniverse
@@ -265,7 +265,7 @@ data ConstructorDeclaration = ConstructorDeclaration
   }
   deriving stock (Eq, Show)
 
--- `record name: [parameters; *] { field: type }` is a type whose one
+-- `bundle name: [parameters; *] { field: type }` is a type whose one
 -- constructor taketh the fields in order and hath no source name.
 recordDeclaration :: String -> Expression -> [(String, Expression)] -> Declaration
 recordDeclaration name signature fields =
@@ -277,7 +277,7 @@ recordDeclaration name signature fields =
         (Product [Parameter Explicit (Just field) ty | (field, ty) <- fields] (recordResult name signature))
     ]
 
--- the record applied to its own parameters: those no call writeth, and those
+-- the bundle applied to its own parameters: those no call writeth, and those
 -- without a name, are left to inference.
 recordResult :: String -> Expression -> Expression
 recordResult name = \case
@@ -286,13 +286,13 @@ recordResult name = \case
         Application (Name name) arguments
   _ -> Name name
 
--- a record's constructor for a signature that hath gained inputs.
+-- a bundle's constructor for a signature that hath gained inputs.
 rebuiltRecord :: String -> Expression -> ConstructorDeclaration -> ConstructorDeclaration
 rebuiltRecord name signature constructor = case constructorRecord constructor of
   Just fields -> constructor {constructorAnnotation = Product fields (recordResult name signature)}
   Nothing -> constructor
 
--- the fields of a record's constructor.
+-- the fields of a bundle's constructor.
 constructorRecord :: ConstructorDeclaration -> Maybe [Parameter]
 constructorRecord ConstructorDeclaration {..} = case recordFields (SymbolId RootModule constructorName) of
   Just _ | Product fields _ <- constructorAnnotation -> Just fields
@@ -316,7 +316,7 @@ subexpressions = \case
   Comatch annotation fields -> maybe [] pure annotation ++ [value | (_, _, value) <- fields]
   Projection record _ -> [record]
   Sorry -> []
-  Induce _ -> []
+  Recur _ -> []
   Inferred -> []
   where
     declarationExpressions = \case
@@ -378,7 +378,7 @@ freeNames isConstructor = go
       -- a written level nameth no value.
       Application Universe _ -> Set.empty
       Name name -> if name `Set.member` bound then Set.empty else Set.singleton name
-      Induce name -> if name `Set.member` bound then Set.empty else Set.singleton name
+      Recur name -> if name `Set.member` bound then Set.empty else Set.singleton name
       Product parameters result -> binders bound [(parameterName, [parameterType]) | Parameter {parameterName, parameterType} <- parameters] result
       Lambda lambdaBinders body ->
         binders bound [(binderName, maybe [] pure binderAnnotation) | Binder {binderName, binderAnnotation} <- lambdaBinders] body
@@ -456,7 +456,7 @@ sketch = \case
   Comatch annotation fields -> "comatch " ++ maybe "" ((++ " ") . sketch) annotation ++ "{" ++ intercalate ", " [sketch (if null inputs then field else Application field inputs) ++ " ^ " ++ sketch value | (field, inputs, value) <- fields] ++ "}"
   Projection record field -> sketch record ++ "." ++ field
   Sorry -> "sorry"
-  Induce name -> "unbuild " ++ name
+  Recur name -> "recur " ++ name
   Inferred -> "?"
   where
     parameter Parameter {..} = (if parameterPlicity == Implicit then "@" else "") ++ maybe (if parameterPlicity == Implicit then ": " else "") (++ ": ") parameterName ++ sketch parameterType

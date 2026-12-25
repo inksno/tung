@@ -19,7 +19,8 @@ module Test.Support
     withModules,
     compileWith,
     sameNormalIn,
-    exampleSource,
+    fixtureSource,
+    repositorySource,
     World (..),
     world,
     runWorld,
@@ -133,18 +134,22 @@ sameNormalIn program actual expected = do
   second <- normaliseSourceExpression program expected
   pure (eraseLevels first == eraseLevels second)
 
--- examples are byspels; tests may run from the package or repository root.
-exampleSource :: FilePath -> IO String
-exampleSource name = getCurrentDirectory >>= search
+-- a fixture is a source that several tests extend.
+fixtureSource :: FilePath -> IO String
+fixtureSource name = repositorySource ("tongue" </> "test" </> "fixture" </> name)
+
+-- a file of the repository; tests may run from the package or repository root.
+repositorySource :: FilePath -> IO String
+repositorySource name = getCurrentDirectory >>= search
   where
     search directory = do
-      let path = directory </> "byspel" </> name
+      let path = directory </> name
       found <- doesFileExist path
       if found
         then readFile path
         else
           if takeDirectory directory == directory
-            then fail ("cannot find byspel/" ++ name)
+            then fail ("cannot find " ++ name)
             else search (takeDirectory directory)
 
 -- a deterministic world for the dependent runner.

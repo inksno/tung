@@ -181,7 +181,7 @@ test("a constructor, a field, and a bizen's row keep their own docs", async () =
     "  ## a low bit.",
     "  low: bit",
     "}",
-    "record point: * {",
+    "bundle point: * {",
     "  ## how far.",
     "  far: ℤ",
     "}",

@@ -134,14 +134,14 @@ let lemma_unit: [@: R continuum; digits: [ℕ; 𝟚]; (digits place) unit_interv
         (one + (v₀ -)) reflect))
 
 ## around `a` and `b`, `f` falleth in proportion to the distance.
-record slow: [@: R continuum; f: [R; R; R]; a, b: R; *] {
+bundle slow: [@: R continuum; f: [R; R; R]; a, b: R; *] {
   limit: R,
   bound: [n: ℕ; c, d: R; n near a c; n near b d;
     (limit + (((n power_two) · ((a f b) + ((c f d) -))) -)) nonnegative]
 }
 
 ## `f` goeth lower somewhere than anywhere in the region `P`.
-record lower: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] {
+bundle lower: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] {
   former: R,
   latter: R,
   former_unit: former unit_interval,
@@ -213,7 +213,7 @@ let lemma_choose
   }
 
 ## digits whose every part is a good region.
-record course: [@: R continuum; f: [R; R; R]; *] {
+bundle course: [@: R continuum; f: [R; R; R]; *] {
   former: [ℕ; 𝟚],
   latter: [ℕ; 𝟚],
   kept  : [n: ℕ; f good (n square (former whole n) (latter whole n))]
@@ -302,7 +302,7 @@ let course_make: [@: R continuum; f: [R; R; R]; f course]
   ^ f lemma_course (f choose) (f lemma_choose)
 
 ## `f` is nowhere lower on the unit square than at a point of it.
-record least: [@: R continuum; f: [R; R; R]; *] {
+bundle least: [@: R continuum; f: [R; R; R]; *] {
   former     : R,
   latter     : R,
   former_unit: former unit_interval,
@@ -402,7 +402,7 @@ let least_make
   )
 
 ## a bound on the norm of `f` where the norm is at most `reach`.
-record bounded: [@: R continuum; f: [R complex; R complex]; reach: R; *] {
+bundle bounded: [@: R continuum; f: [R complex; R complex]; reach: R; *] {
   limit            : R,
   limit_nonnegative: limit nonnegative,
   bound            : [h: R complex; near: (reach + ((h ‖) -)) nonnegative;
@@ -453,7 +453,7 @@ let value_within
   }
 
 ## the norm of `f` is at least `least` where `z ‖` is at least `radius`.
-record far: [@: R continuum; f: [R complex; R complex]; least: R; *] {
+bundle far: [@: R continuum; f: [R complex; R complex]; least: R; *] {
   radius            : R,
   radius_nonnegative: radius nonnegative,
   grow              : [z: R complex; beyond: ((z ‖) + (radius -)) nonnegative;
@@ -654,7 +654,7 @@ let value_on_square
 # the norm of a polynomial taketh its least value over the whole plane: far away
 # it is great, and the rest lieth in a square.
 ## a polynomial's norm is nowhere less than at `place`.
-record low: [@: R continuum; f: [R complex; R complex]; *] {
+bundle low: [@: R continuum; f: [R complex; R complex]; *] {
   place: R complex,
   law  : [z: R complex; (((z f) ‖) + (((place f) ‖) -)) nonnegative]
 }
@@ -815,7 +815,7 @@ let low_make
 
 ## the least power of `h` in a polynomial `f`, at most `size`, with what
 ## multiplieth it.
-record lowest: [@: R continuum; f: [R complex; R complex]; size: ℕ; *] {
+bundle lowest: [@: R continuum; f: [R complex; R complex]; size: ℕ; *] {
   order: ℕ,
   within: (order ≤ size) = yea,
   lead: R complex,
@@ -1421,7 +1421,7 @@ let descent
   }
 
 ## a place where `f` is `zero`.
-show record root: [@: R continuum; f: [R complex; R complex]; *] {
+show bundle root: [@: R continuum; f: [R complex; R complex]; *] {
   place: R complex,
   law  : (place f) = zero
 }

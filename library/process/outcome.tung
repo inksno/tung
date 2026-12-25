@@ -1,5 +1,5 @@
 ## captured process status and standard streams.
-show record process_outcome: * {
+show bundle process_outcome: * {
   status: ℤ,
   output: string,
   errors: string

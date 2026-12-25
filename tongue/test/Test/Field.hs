@@ -1,4 +1,4 @@
--- records: declarations, `comatch` values, and field projection.
+-- bundles: declarations, `comatch` values, and field projection.
 module Test.Field (group) where
 
 import Test.Harness (Test, expectEq)
@@ -6,7 +6,7 @@ import Test.Support
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "fields.tung"
+  example <- fixtureSource "fields.tung"
   library <- loadLibrary ["finite/one.tung", "is.tung"]
   pure (tests library example)
 
@@ -20,7 +20,7 @@ tests library example =
     computesSource
       "an implicit family parameter retaineth its plicity"
       """
-      record wrapped: [@A: *; *] { value: A }
+      bundle wrapped: [@A: *; *] { value: A }
       let item: wrapped @ℤ ^ comatch { value ^ +2 }
       let value: ℤ ^ item.value
       """
@@ -28,7 +28,7 @@ tests library example =
     computesSource
       "field names cannot capture generated accessor binders"
       """
-      record holder: [field·value: *; *] {
+      bundle holder: [field·value: *; *] {
         field·0: field·value,
         sure: field·0 = field·0
       }
@@ -41,7 +41,7 @@ tests library example =
       "a dependent field may share a constructor's name"
       """
       type flag: * { yes: flag }
-      record sample: * { yes: ℤ, sure: yes = yes }
+      bundle sample: * { yes: ℤ, sure: yes = yes }
       let item: sample ^ comatch { yes ^ +4, sure ^ reflect }
       let value: ℤ ^ item.yes
       let sure: +4 = +4 ^ item.sure
@@ -50,7 +50,7 @@ tests library example =
     computesSource
       "a comatch taketh its fields in any order, and its written type may be anywhere"
       """
-      record duo: [A, B: *; *] { first: A, other: B }
+      bundle duo: [A, B: *; *] { first: A, other: B }
       let pair ^ comatch ℤ duo string { other ^ 'b', first ^ +1 }
       let first ^ pair.first
       let other ^ (comatch ℤ duo string { first ^ +2, other ^ 'c' }).other
@@ -59,7 +59,7 @@ tests library example =
     computesSource
       "an outer name in a field's value is not the field"
       """
-      record box: * { value: ℤ }
+      bundle box: * { value: ℤ }
       let value ^ +5
       let item: box ^ comatch { value ^ value }
       let inside ^ item.value
@@ -69,7 +69,7 @@ tests library example =
       "a row's inputs are patterns, `@` ones in the order of the field's type"
       """
       type pair: * { ⸴: [ℤ; ℤ; pair] }
-      record maps: [A: *; *] {
+      bundle maps: [A: *; *] {
         turn: [pair; pair],
         pick: [@B: *; a: A; @C: *; b: B; c: C; B],
         same: [@a: ℤ; a = a]
@@ -83,30 +83,30 @@ tests library example =
       let picked ^ +0 item.pick 'b' +3
       """
       [("turned", "+2 ⸴ +1"), ("picked", "'b'")],
-    -- the goal nameth the record of a comatch that a lambda or a further
+    -- the goal nameth the bundle of a comatch that a lambda or a further
     -- application holdeth.
-    accepts "a bare comatch learneth its record from the goal" $
+    accepts "a bare comatch learneth its bundle from the goal" $
       compiled
         """
-        record box: [A: *; *] { value: A }
+        bundle box: [A: *; *] { value: A }
         type row: [A: *; *] { stop: A row, more: [A; A row; A row] }
         let map: [@F: [*; *]; @A, @B: *; a: A F; f: [A; B]; B F] ^ sorry
         let two: (ℤ box) row ^ comatch { value ^ +1 } more (comatch { value ^ +2 } more stop)
         let boxes: [l: ℤ row; (ℤ box) row] ^ l map {a ^ comatch { value ^ a }}
         """,
-    accepts "a record equaleth the comatch of its fields" $
+    accepts "a bundle equaleth the comatch of its fields" $
       compiled
         """
-        record duo: [A, B: *; *] { first: A, other: B }
+        bundle duo: [A, B: *; *] { first: A, other: B }
         let eta: [@A, @B: *; p: A duo B; p = (comatch A duo B { first ^ p.first, other ^ p.other })] ^ reflect
         """,
-    accepts "a record may hold no field and may require a class" $
+    accepts "a bundle may hold no field and may require a class" $
       compiled
         """
         class tag: [A: *; *] { value: A }
-        record empty: * {}
+        bundle empty: * {}
         let nothing: empty ^ comatch {}
-        record tagged: [@: A tag; *] { sure: (value @A) = (value @A) }
+        bundle tagged: [@: A tag; *] { sure: (value @A) = (value @A) }
         """,
     rejectContaining "a missing field cannot be projected" "hath no field 'height'" $
       extended "let bad ^ someone.height ",
@@ -114,9 +114,9 @@ tests library example =
       extended "type box: * { put: [x: ℤ; box] } let bad ^ (+1 put).x ",
     rejectContaining "an accessor's hidden name cannot be written" "hath no field 'name'" $
       extended "let bad ^ someone wight.name ",
-    rejectContaining "a comatch lacketh no field" "the comatch lacketh field 'eld' of record 'wight'" $
+    rejectContaining "a comatch lacketh no field" "the comatch lacketh field 'eld' of bundle 'wight'" $
       extended "let bad: wight ^ comatch { name ^ 'a' } ",
-    rejectContaining "a comatch hath no other field" "record 'wight' hath no field 'height'" $
+    rejectContaining "a comatch hath no other field" "bundle 'wight' hath no field 'height'" $
       extended "let bad: wight ^ comatch { name ^ 'a', eld ^ +1, height ^ +2 } ",
     rejectContaining "a comatch giveth each field once" "a comatch repeateth field 'eld'" $
       extended "let bad: wight ^ comatch { name ^ 'a', eld ^ +1, eld ^ +2 } ",
@@ -125,7 +125,7 @@ tests library example =
     rejectContaining "a row taketh no more inputs than its field" "cannot unify [?; string] with string" $
       extended "let bad: wight ^ comatch { a name ^ 'a', eld ^ +1 } ",
     rejectContaining "an `@` input is a name" "an `@` input of a row is a name" $
-      extended "record box: * { get: [@a: ℤ; ℤ] } let bad: box ^ comatch { get @(a b) ^ +1 } ",
+      extended "bundle box: * { get: [@a: ℤ; ℤ] } let bad: box ^ comatch { get @(a b) ^ +1 } ",
     rejectContaining "a class's members are parted by commas" "expected ',' or '}' after a class member" $
       extended "class tag: [A: *; *] { a: A b: A } ",
     rejectContaining "a member hath no `let`" "expected a class member, as name: type, or '}'" $
@@ -134,19 +134,19 @@ tests library example =
       extended "let bad: wight ^ comatch { name ^ +1, eld ^ +1 } ",
     rejectContaining "a comatch needeth a type" "a comatch without a type needeth an expected type" $
       extended "let bad ^ comatch { name ^ 'a', eld ^ +1 } ",
-    rejectContaining "a comatch needeth a known type" "a comatch needeth a known record type" $
+    rejectContaining "a comatch needeth a known type" "a comatch needeth a known bundle type" $
       extended "let keep: [@A: *; a: A; ℤ] ^ +1 let bad ^ (comatch { name ^ 'a' }) keep ",
-    rejectContaining "a comatch buildeth only a record" "a comatch buildeth a record, and this type is not one" $
+    rejectContaining "a comatch buildeth only a bundle" "a comatch buildeth a bundle, and this type is not one" $
       extended "let bad: ℤ ^ comatch { name ^ 'a' } ",
-    rejectContaining "a record holdeth no value of its own type" "record 'loop' cannot hold a value of its own type; use a type" $
-      extended "record loop: * { again: loop } ",
-    rejectContaining "a record nameth each field once" "record 'twice' repeateth field 'a'" $
-      extended "record twice: * { a: ℤ, a: ℤ } ",
-    rejectContaining "a record hath no index" "a record's parameter is written name:type" $
-      extended "record vector: [ℤ; *] { a: ℤ } ",
+    rejectContaining "a bundle holdeth no value of its own type" "bundle 'loop' cannot hold a value of its own type; use a type" $
+      extended "bundle loop: * { again: loop } ",
+    rejectContaining "a bundle nameth each field once" "bundle 'twice' repeateth field 'a'" $
+      extended "bundle twice: * { a: ℤ, a: ℤ } ",
+    rejectContaining "a bundle hath no index" "a bundle's parameter is written name:type" $
+      extended "bundle vector: [ℤ; *] { a: ℤ } ",
     normalisesTo
-      "an importer projecteth and buildeth a shown record"
-      (compileWith (withModules [("people.tung", "show record wight: * { name: string, eld: ℤ } ")] library) "importer.tung" "bring people.tung let someone: people~wight ^ comatch wight { name ^ 'tung', eld ^ +1 } let name: string ^ someone.name ")
+      "an importer projecteth and buildeth a shown bundle"
+      (compileWith (withModules [("people.tung", "show bundle wight: * { name: string, eld: ℤ } ")] library) "importer.tung" "bring people.tung let someone: people~wight ^ comatch wight { name ^ 'tung', eld ^ +1 } let name: string ^ someone.name ")
       "name"
       "'tung'",
     expectEq "the runner projecteth fields" (Right (Right 0, "tung")) $

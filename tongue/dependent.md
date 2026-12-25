@@ -877,7 +877,7 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   `?d = e`, `a = c`, and `b = d`, undone if they contradict. the hole must be
   an instance goal's dictionary, since dictionaries are coherent, or else
   a hole whose type equaleth the stuck value's local's, which is equated
-  first, as two records' fields of one index need not agree. so `f ▽ g` with two categories in scope taketh
+  first, as two bundles' fields of one index need not agree. so `f ▽ g` with two categories in scope taketh
   its category from `f`'s morphisms, and a component of type
   `(a F.object) ➝ (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
   `((b G.object) F.object) ➝ b`, `(a ?F.object) ➝ a` taketh `F` where
@@ -897,7 +897,7 @@ type ℕ: * {
 }
 
 let rebuild: [a: ℕ; ℕ] ^
-  {_: ℕ ^ ℕ} unbuild ℕ zero {n, ih ^ ih next} a
+  {_: ℕ ^ ℕ} recur ℕ zero {n, ih ^ ih next} a
 
 type identity: [A: *; a: A; A; *] {
   refl: A identity a a
@@ -905,13 +905,13 @@ type identity: [A: *; a: A; A; *] {
 
 let rewrite: [@A: *; @a, @b: A; proof: A identity a b;
   family: [A; *]; value: a family; b family] ^
-  {c, _ ^ c family} unbuild identity @A @a value b proof
+  {c, _ ^ c family} recur identity @A @a value b proof
 ```
 
 ### families
 
 - `type name:signature { … }` declareth a family whose constructors share the
-  ordinary namespace. the eliminator is not a name: `unbuild name` denoteth it,
+  ordinary namespace. the eliminator is not a name: `recur name` denoteth it,
   resolving `name` as a family; a name resolving to anything but a type or
   class is rejected.
 - the prefix of named slots and requirements in the outer bracket declareth
@@ -943,7 +943,7 @@ regular_holdeth` in `_real` is not unfolded into the rational computation it
   positively, after aliases are normalised. recursive occurrences supply every
   parameter and index, with shared parameters unchanged. negative occurrences
   and group families inside their own arguments are rejected.
-- `unbuild name` taketh the implicit parameters, a motive over the indices and
+- `recur name` taketh the implicit parameters, a motive over the indices and
   value, one method per constructor in order, the indices, and the value. each
   recursive field is followed by its hypothesis; for a function field `k` it
   is `[inputs; motive (inputs k)]`.
@@ -967,7 +967,7 @@ regular_holdeth` in `_real` is not unfolded into the rational computation it
   index telescopes may differ. signatures and constructors are generalised
   jointly over the group's canonical universe vector, and the group exporteth
   its shared constraints.
-- the group's `unbuild name` taketh the shared implicit parameters, one motive
+- the group's `recur name` taketh the shared implicit parameters, one motive
   per family in group order, every constructor method in group then written
   order, and the requested family's indices and value. a field's hypothesis
   useth the motive of its own family. each motive hath its own result
@@ -997,7 +997,7 @@ regular_holdeth` in `_real` is not unfolded into the rational computation it
   signatures, alias bodies, and computation rules are rechecked with the new
   recursors opaque; the positivity certificate, not the rule types, justifieth
   termination.
-- a nested `unbuild` taketh root motives, then specialised container motives,
+- a nested `recur` taketh root motives, then specialised container motives,
   then all methods in that target order. roots follow source order; targets
   follow first occurrence in normalised constructor signatures, with ordinary
   container peers added together, and the worklist closeth over their fields.
@@ -1124,7 +1124,7 @@ the set quotient.
 
 ## pattern matching and recursion
 
-[`match.tung`](../byspel/match.tung) showeth case functions, `match`, nested
+the [walkthrough](../byspel/walkthrough.tung) showeth case functions, `match`, nested
 patterns, and structural recursion.
 
 ### rows
@@ -1283,7 +1283,7 @@ are accepted and a shadowing variable is judged by its own value.
   computeth when first inspected.
 - the passed value must be a proper descendant; the matched value or a rebuilt
   copy is rejected. the bare recursive name cannot be a value, and mutually
-  recursive lets are rejected; explicit joint induction through `unbuild`
+  recursive lets are rejected; explicit joint induction through `recur`
   remaineth.
 - nested recursive definitions keep enclosing evidence. a local binder
   shadoweth a recursive name ordinarily; calls to an unshadowed enclosing
@@ -1302,7 +1302,7 @@ shape: explicit leaf arguments must equal their parts, and implicit leaf inputs
 still need the shape to match. so a fixed `A vec 2` function cannot recurse on
 its `A vec 1` tail, and one on `A vec (n next)` may recurse on a tail of index
 `k` only after a split establisheth `k = m next`.
-[`index_recursion.tung`](../byspel/index_recursion.tung) showeth fixed
+[`index_recursion.tung`](test/fixture/index_recursion.tung) showeth fixed
 indices, dependent results, and leaf inputs.
 
 course-of-values recursion: a call on a deeper descendant, as
@@ -1321,7 +1321,7 @@ projections; no separate kernel record rule is needed.
   application prefix must match in full before the rest is applied. aliases
   keep evidence by normalised value; an unrelated or shadowing function gaineth
   none. this worketh through nested containers and mutual peers.
-  [`function_recursion.tung`](../byspel/function_recursion.tung) showeth
+  [`function_recursion.tung`](test/fixture/function_recursion.tung) showeth
   dependent function fields and partial calls.
 - a nested split of a descendant generaliseth over its tuple, so deeper
   tuples name their fields' tuples. ordinary container matches keep their
@@ -1335,26 +1335,26 @@ projections; no separate kernel record rule is needed.
   must match as for direct induction. outside that shape a root tuple's `now`
   is the inhabited `[goal; goal]`, which never justifieth a call, while its
   `below` still keepeth descendants that may re-enter the shape.
-  [`index_memo.tung`](../byspel/index_memo.tung) showeth indexed descendants
+  [`index_memo.tung`](test/fixture/index_memo.tung) showeth indexed descendants
   and re-entry.
 
-## records
+## bundles
 
-[records](language.md#records) owneth the syntax; [`fields.tung`](../byspel/fields.tung)
-useth plain, parameterised, chained, and dependent fields.
+[bundles](language.md#bundles) owneth the syntax; the [walkthrough](../byspel/walkthrough.tung)
+useth plain, parameterised, and dependent fields.
 
-- a record is an unindexed inductive declaration of one constructor, whose
-  name `record.comatch.field₀.field₁…` no source can write, since `.` cannot
+- a bundle is an unindexed inductive declaration of one constructor, whose
+  name `bundle.comatch.field₀.field₁…` no source can write, since `.` cannot
   occur in a name. the name carrieth the field names, so an importer, the
   runner's printer, and the audit need no other record of them, and
   `declaredNames` keepeth it from every scope.
-- after the record is checked, each field becometh a hidden global
-  `record.field`, the same checked core projection as a class member, with
+- after the bundle is checked, each field becometh a hidden global
+  `bundle.field`, the same checked core projection as a class member, with
   implicit header parameters. earlier fields in its type become projections of
   the same value. only `value.field` reacheth it.
-- a record in a declaration group is an error, since its fields could then
+- a bundle in a declaration group is an error, since its fields could then
   recur and it would lose η.
-- `comatch` forceth the target type to its record, applieth the hidden
+- `comatch` forceth the target type to its bundle, applieth the hidden
   constructor to that type's parameters, and checketh the rows as its explicit
   arguments in declared order, so a field's type is instantiated by the earlier
   values as in any application.
@@ -1365,7 +1365,7 @@ useth plain, parameterised, chained, and dependent fields.
   lambda, a case function, a `match`, a block, or an application, waiteth while
   its input's type nameth a hole: later arguments and then the goal are met
   first, and the bare comatch cometh last. so in
-  `l functor~map {a ^ comatch { value ^ a }}` the goal nameth the record. if
+  `l functor~map {a ^ comatch { value ^ a }}` the goal nameth the bundle. if
   the type is still a hole then, stuck equations as `?B ?F = w list` are split by
   first-order approximation, as at the end of a declaration; this is reached
   only where the comatch would otherwise fail.
@@ -1374,7 +1374,7 @@ useth plain, parameterised, chained, and dependent fields.
   no fields.
 - types, goals, and audits display named projections recovered from the
   receiver's checked type, changing neither conversion nor checking.
-- the kernel hath no separate records: records, classes, and
+- the kernel hath no separate record form: bundles, classes, and
   course-of-values tuples all lower to unindexed one-constructor inductive
   families projected by `Field`.
 
@@ -1391,7 +1391,7 @@ owneth visibility and lookup.
 ## classes and bizens
 
 [classes, bizens, and laws](language.md#classes-bizens-and-laws) owneth the
-syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
+syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 
 ### classes
 
@@ -1405,7 +1405,7 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 - a class is a one-constructor family `name` over its parameters. its
   constructor `name_make` holdeth one implicit field per parent dictionary,
   then one explicit field per member in order; its eliminator is
-  `unbuild name`.
+  `recur name`.
 - each member becometh a global accessor
   `member:[@parameters; @_:(parameters name); type]`, a core
   projection `Field index dictionary` built from and checked against the
@@ -1446,7 +1446,7 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
   application alone; explicit slots are rejected.
 - `bizen:type { a member ^ value, … }` lowereth members to local bindings and
   a dictionary constructor application. a row's inputs become a function as a
-  [record's](#records) do, ordered by the member's type. each member and law is supplied once;
+  [bundle's](#bundles) do, ordered by the member's type. each member and law is supplied once;
   missing, repeated, and unknown members are rejected.
 - class order fixeth checking and scope. each member is checked against its
   field's type, and an ascription in its value must agree. later fields
@@ -1550,8 +1550,7 @@ syntax; [`classes.tung`](../byspel/classes.tung) showeth these rules.
 
 ## ordinary lists
 
-[`list_family.tung`](../byspel/list_family.tung) useth one
-universe-polymorphic list at value and type levels. lists may index families
+one universe-polymorphic list serveth at value and type levels. lists may index families
 and compare by ordinary conversion; no native type-level list, element-kind
 rule, or implicit import is needed. concatenation recurseth on its former
 input, so `l · ∅` stayeth neutral while `l` is unknown and the right
@@ -1560,10 +1559,9 @@ no splits.
 
 ## effects and host bindings
 
-[`effect_loop.tung`](../byspel/effect_loop.tung) showeth host bindings, bounded
-repetition, and an effect loop; [`host_numbers.tung`](../byspel/host_numbers.tung)
-bindeth pure operations and [`host_effects.tung`](../byspel/host_effects.tung)
-useth files, tasks, and strings.
+the [walkthrough](../byspel/walkthrough.tung) showeth an effect loop and a task,
+[`host_numbers.tung`](test/fixture/host_numbers.tung) bindeth pure operations,
+and [`host_effects.tung`](../byspel/host_effects.tung) useth files.
 
 normalisation and execution share one catalogue, `hostBindings` in
 `Tung.Primitive`, and one failure convention: a fallible operation returneth
@@ -1581,10 +1579,10 @@ every name.
   bindings, and missing annotations are rejected.
 - primitive types match by name. a host data type, such as `𝟙`, `𝟚`,
   `option`, `∧`, `∨`, `list`, `table`, `process_outcome`, `request`, or
-  `response`, matcheth only the `type` or `record` of that name in its library file, as
+  `response`, matcheth only the `type` or `bundle` of that name in its library file, as
   `type/option.tung`; a lookalike elsewhere differeth.
 - the catalogue fixeth each data family's parameters, constructor identities,
-  a record's field names in order, and field types, including families used by fields. a canonical path alone
+  a bundle's field names in order, and field types, including families used by fields. a canonical path alone
   justifieth nothing; empty, renamed, indexed, or retyped replacements are
   rejected.
 - `effect` and `task` are opaque primitive families of kind `[*; *]` at each
@@ -1676,7 +1674,7 @@ well-founded recursion is library code in
 identity elimination keepeth computed measures usable after a match without
 axiom K. dependent inputs may be packed in a one-constructor type, or stay
 curried in the motive when the measure ignoreth them.
-[`wellfounded.tung`](../byspel/wellfounded.tung) showeth it; no
+[`wellfounded.tung`](test/fixture/wellfounded.tung) showeth it; no
 measured-recursion rule is added.
 
 the [library guide](../library/reference.md#law-proofs) owneth library

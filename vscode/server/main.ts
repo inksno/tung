@@ -112,8 +112,8 @@ const keywordHelp = new Map([
     "assume a named constant of a type without a proof; `--check` lists it, `--no-sorry` alloweth it, and `--no-axiom` refuseth it in a proof check.",
   ],
   [
-    "unbuild",
-    "name the eliminator of a type or class: `motive unbuild name methods target` performeth structural induction.",
+    "recur",
+    "name the eliminator of a type or class: `motive recur name methods target` performeth structural induction.",
   ],
   [
     "class",
@@ -136,12 +136,12 @@ const keywordHelp = new Map([
   ["effect", "the primitive type of an action the runner performeth."],
   ["type", "declare an inductive type and its constructors."],
   [
-    "record",
+    "bundle",
     "declare a type by its fields, each read as `value.field`; `comatch` buildeth its values.",
   ],
   [
     "comatch",
-    "build a record: `comatch record { field ^ value, a field ^ value, … }`, where the record may be omitted when the expected type nameth it.",
+    "build a bundle: `comatch bundle { field ^ value, a field ^ value, … }`, where the bundle may be omitted when the expected type nameth it.",
   ],
 ]);
 // a setting is a non-empty string or absent.

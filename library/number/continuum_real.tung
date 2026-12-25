@@ -38,7 +38,7 @@ bring order/order_total.tung
 # digits in base two over any commutative ring whose `half` is given. the
 # first `n` digits write a value at most `1 / 2ⁿ` below each later one.
 ## which values are nonnegative, and a half of `one`.
-record halves: [@: A ring_commutative; *] {
+bundle halves: [@: A ring_commutative; *] {
   above     : [A; *],
   add       : [@a, @b: A; a above; b above; (a + b) above],
   multiply  : [@a, @b: A; a above; b above; (a · b) above],
@@ -549,7 +549,7 @@ let order_apart
   }
 
 ## what `s` multiplieth to `one`.
-record inverse: [s: ℝ quotient ≈; *] {
+bundle inverse: [s: ℝ quotient ≈; *] {
   value: ℝ quotient ≈,
   law  : (s · value) = one
 }

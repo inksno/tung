@@ -1,4 +1,4 @@
-# a tour of tung. each section addeth one idea, and the whole file checketh.
+# a tour of tung. each section addeth one idea.
 #   tung byspel/walkthrough.tung          runneth `main`, at the end
 #   tung --check byspel/walkthrough.tung  checketh without running
 #   tung --tidy byspel/walkthrough.tung   writeth the canonical layout
@@ -27,7 +27,6 @@ bring type/option.tung
 # 1. values
 # `let name: type ^ value` defineth a name; the type may be left to
 # inference. a declaration is private to its file until `show` exporteth it.
-## the answer, shown to every file that bringeth this one.
 show let answer: ℕ ^ 42 # naturals and integers have no size limit
 
 let signed: ℤ ^ -7 # an integer always hath its sign: +7, -7, +0
@@ -36,13 +35,13 @@ let half: float ^ 0.5
 
 let letter: unicode ^ `λ
 
-let message: string ^ 'one\ttwo' # `\t`, `\n`, `\'`, and `\\` are escapes
+let message: string ^ 'zero\tone' # `\t`, `\n`, `\'`, and `\\` are escapes
 
 let truth: 𝟚 ^ yea # 𝟚 hath two values, yea and nay
 
 # 2. application
 # in a sequence the second word is the function: `a f b` is f applied to a
-# and b, so `+2 + +3` addeth. brackets group.
+# and b, so `+2 + +3` is +5.
 let nine: ℤ ^ (+2 + +1) · +3
 
 # `$` handeth what came before to the next function: `a f $ g` is `(a f) g`.
@@ -56,7 +55,7 @@ let ten: ℤ ^ <{+, +1, +2, +3, +4}
 # `[ℤ; ℤ]` is the type of functions from ℤ to ℤ: `;` separateth the inputs,
 # and the last part is the result. a named input, `a: ℤ`, is usable in the
 # body, and `a:` leaveth its type to inference, as a last `;` doth the result.
-# a bare input is taken by a lambda, `{a ^ body}`.
+# a bare input is taken by an abstraction, `{a ^ body}`.
 let double: [a: ℤ; ℤ] ^ a + a
 
 let triple: [ℤ; ℤ] ^ {a ^ (a + a) + a}
@@ -66,12 +65,12 @@ let quadruple: [a:; ℤ] ^ a double $ double
 let next_two: [a: ℤ;] ^ a + +2
 
 # a function taketh one input at a time, so fewer inputs make a function.
-# `_` maketh one too: `_ · _` is `{a, b ^ a · b}`.
 let add_two: [ℤ; ℤ] ^ +2 +
 
+# `_` maketh one too: `_ · _` is `{a, b ^ a · b}`.
 let times: [ℤ; ℤ; ℤ] ^ _ · _
 
-# a lambda's inputs may carry their types, and `(value: type)` stateth the
+# an abstraction's inputs may carry their types, and `(value: type)` stateth the
 # type of any value.
 let add_three ^ {a: ℤ ^ (a + +3: ℤ)}
 
@@ -126,9 +125,9 @@ let factorial: [ℕ; ℕ] ^ {
   n next ^ (n next) · (n factorial)
 }
 
-# `unbuild` is a type's own induction: a result type, then one method for
+# `recur` is a type's own induction: a result type, then one method for
 # each constructor, given its fields and the results for its smaller parts.
-let tally: [@A: *; l: A list; ℕ] ^ {_: A list ^ ℕ} unbuild list 0 {
+let tally: [@A: *; l: A list; ℕ] ^ {_: A list ^ ℕ} recur list 0 {
   _, _, n ^ n next
 } l
 
@@ -162,17 +161,26 @@ type even: * {
 
 type odd: * { even_next: [even; odd] }
 
+# a constructor may hold its own type inside another, as a tree doth a list of
+# trees, and recursion followeth it there.
+type tree: * { node: [tree list; tree] }
+
+let height: [tree; ℕ] ^ {
+  list~empty node ^ 1,
+  (a ‥ _) node    ^ (a height) next
+}
+
 # `*` hath a larger `*` as its type, and levels are inferred. `* @u` writeth
 # a level where it must be said, and `raise` lifteth a type higher, so types
 # of two levels share one list.
 let types: (* @1) list ^ >{‥, *, 𝟚 raise, list~empty}
 
-# 9. records
-# `record` declareth a type by its fields, read with `.`. as `match` taketh a
-# value apart by one row per constructor, `comatch` buildeth a record by one
+# 9. bundles
+# `bundle` declareth a type by its fields, read with `.`. as `match` taketh a
+# value apart by one row per constructor, `comatch` buildeth a bundle by one
 # row per field. a changed value is built anew. a field that is a function may
 # take its inputs before `^`, as `a move ^ a + 1`.
-record wight: * {
+bundle wight: * {
   name: string,
   eld : ℕ
 }
@@ -180,6 +188,15 @@ record wight: * {
 let someone: wight ^ comatch { name ^ 'tung', eld ^ 1 }
 
 let older: wight ^ comatch { name ^ someone.name, eld ^ (someone.eld + 1) }
+
+# a bundle may take inputs, and a field's type may name an earlier field.
+bundle tagged: [A: *; *] {
+  value: A,
+  copy : A,
+  same : value = copy
+}
+
+let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, same ^ reflect }
 
 # 10. collections
 # `‥` putteth a value before a list. `list~empty` is qualified, since tables
@@ -194,7 +211,7 @@ let ages: string hashmap~table ℕ ^ hashmap~empty hashmap~put 'tung' 1
 # a class nameth operations that many types may have, and laws they keep: a
 # law is a member whose type is an equation, which every bizen must prove. a
 # bizen giveth them for one type by one row per member, as `comatch` doth a
-# record's fields; elsewhere they are type classes and instances.
+# bundle's fields; elsewhere they are type classes and instances.
 class hath_mirror: [A: *; *] {
   mirror       : [A; A],
   mirror_mirror: [a: A; (a mirror $ mirror) = a]
@@ -230,8 +247,14 @@ let unmoved: 𝟚 hath_mirror ^ {a ^ a} hath_mirror_make {_ ^ reflect}
 
 let same: 𝟚 ^ yea mirror_twice @_ @unmoved
 
-# a class may require another: in `[A: *; @: A hath_≍; *]` each bizen
-# carrieth its own parent, and `@_: A hath_≍` shareth the one search findeth.
+# a class may name its parents after `*`. a bizen of it needeth theirs, and
+# their members come with it.
+class hath_face: [A: *; *] A hath_mirror { face: A }
+
+bizen: 𝟚 hath_face { face ^ yea }
+
+let other_face: [@: A hath_face; A] ^ face mirror
+
 # `bizen 10:` setteth a priority, `bizen fallback:` serveth when nothing else
 # fitteth, and `B: * out` marketh a class input that search findeth from the
 # others.
@@ -265,7 +288,7 @@ let turned: [@A: *; @a, @b: A; a = b; b = a] ^ {reflect ^ reflect}
 # so the function needeth no rows.
 let yea_not_nay: yea ≠ nay ^ {}
 
-# a value of a record or of a type with one constructor is built of its fields,
+# a value of a bundle or of a type with one constructor is built of its fields,
 # so a pair taken apart and put back is the same pair.
 let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect
 

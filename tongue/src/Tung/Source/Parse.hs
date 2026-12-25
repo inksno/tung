@@ -268,8 +268,8 @@ oneDeclaration tokens = case tokens of
   TImport : rest -> importDeclaration rest
   TExport : rest@(keyword : _) | keyword `elem` [TLet, TFix, TType, TRecord, TClass, TAxiom] -> shown rest
   TExport : rest@(TIdent _ : _) -> first ReExportDeclaration <$> separatedItems TComma shownName rest
-  TExport : _ -> failAt tokens "show must precede a let, fast, type, record, class, or axiom declaration or a name"
-  _ -> failAt tokens "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show"
+  TExport : _ -> failAt tokens "show must precede a let, fast, type, bundle, class, or axiom declaration or a name"
+  _ -> failAt tokens "expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show"
 
 -- `show a, b` re-exporteth visible names.
 shownName :: Parser String
@@ -300,19 +300,19 @@ classDeclaration tokens = localTerms memberNames tokens do
       valueNames classDeclarationParameters ++ [name | ClassMember name ty <- classDeclarationMembers, not (sorted ty)]
     memberNames _ = []
 
--- `record name: [parameters; *] { field: type, … }`. each field is seen by
+-- `bundle name: [parameters; *] { field: type, … }`. each field is seen by
 -- the later fields' types.
 recordHeader :: Parser Declaration
 recordHeader tokens = localTerms fieldNames tokens do
-  ((name, signature), afterSignature) <- familyHeader "record" "type" tokens
+  ((name, signature), afterSignature) <- familyHeader "bundle" "type" tokens
   forM_ [() | Product parameters _ <- [signature], Parameter {parameterPlicity = Explicit, parameterName} <- parameters, maybe True (== "_") parameterName] \_ ->
-    failAt (drop 2 tokens) "a record's parameter is written name:type"
+    failAt (drop 2 tokens) "a bundle's parameter is written name:type"
   case afterSignature of
     TLBrace : afterOpen -> do
       (fields, remaining) <- typedItems "field" (const ("property", ["declaration"])) afterOpen
-      forM_ (take 1 (repeatedNames (map fst fields))) \field -> failAt tokens ("record '" ++ name ++ "' repeateth field '" ++ field ++ "'")
+      forM_ (take 1 (repeatedNames (map fst fields))) \field -> failAt tokens ("bundle '" ++ name ++ "' repeateth field '" ++ field ++ "'")
       pure (recordDeclaration name signature fields, remaining)
-    _ -> failAt afterSignature "expected '{' after a record's signature"
+    _ -> failAt afterSignature "expected '{' after a bundle's signature"
   where
     fieldNames = \case
       InductiveDeclaration {inductiveSignature, inductiveConstructors} ->
@@ -333,7 +333,7 @@ parentClasses = \case
       markClass parent
       pure (parent, rest)
 
--- `name: signature`, which beginneth a type, a record, or a class. the
+-- `name: signature`, which beginneth a type, a bundle, or a class. the
 -- signature is one term, a bracket or parentheses where it is compound, so the
 -- brace after it openeth the declaration's body. a family with bracketed
 -- parameters is a type function.
@@ -345,7 +345,7 @@ familyHeader kind role = \case
     first (name,) <$> unscoped (typeRoles . atom) rest
   tokens -> failAt tokens ("expected " ++ kind ++ " name and ':signature'")
 
--- a type's constructors, a record's fields, or a class's members and laws, as
+-- a type's constructors, a bundle's fields, or a class's members and laws, as
 -- `name: type, …`. each name's role may depend on its type.
 typedItems :: String -> (Expression -> (String, [String])) -> Parser [(String, Expression)]
 typedItems kind roleOf = bracedItems kind (marked DeclarationNode item)
@@ -633,8 +633,8 @@ atomBase tokens = case tokens of
   TKindStar : rest -> pure (Universe, rest)
   TIdent "_" : rest -> pure (Wildcard, rest)
   TSorry : rest -> pure (Sorry, rest)
-  TInduce : token@(TIdent name) : rest -> markRole "type" [] token >> pure (Induce name, rest)
-  TInduce : rest -> failAt rest "expected a type or class name after 'unbuild'"
+  TRecur : token@(TIdent name) : rest -> markRole "type" [] token >> pure (Recur name, rest)
+  TRecur : rest -> failAt rest "expected a type or class name after 'recur'"
   TMatch : rest -> matchExpression rest
   TComatch : rest -> comatchExpression rest
   token@(TIdent name) : rest -> markRole "term" [] token >> pure (Name name, rest)
@@ -852,7 +852,7 @@ comatchExpression tokens = do
     TLBrace : rest -> first (Comatch annotation) <$> definedRows "field" "property" [] rest
     _ -> failAt afterType "expected '{' after a comatch's type"
 
--- the rows that define a record's fields or a class's members, to their closing
+-- the rows that define a bundle's fields or a class's members, to their closing
 -- brace. a row's left side is a pattern whose head is the name defined, so its
 -- inputs stand as they do where that name is applied.
 definedRows :: String -> String -> [String] -> Parser [(Expression, [Argument], Expression)]

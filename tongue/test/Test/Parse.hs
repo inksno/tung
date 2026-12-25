@@ -73,7 +73,7 @@ accepted =
 
 rejected :: [(String, String, String)]
 rejected =
-  [ ("bare final expression requireth yield", "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show", "42"),
+  [ ("bare final expression requireth yield", "expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show", "42"),
     ("axiom requireth a type annotation", "expected 'name:' after axiom", "axiom bad"),
     ("type composition requireth a closing brace", "expected ',' or '}' after composition item", "let bad:* ^ >{pair, ℤ, string"),
     ("declaration requireth a body", "expected an expression", "let answer ^"),
@@ -109,16 +109,16 @@ rejected =
     ("qualified class name", "declared name 'left~right' must be unqualified", "class left~right:[a:*; *] { op:[a; a] }"),
     ("qualified class member name", "declared name 'right~op' must be unqualified", "class left:[a:*; *] { right~op:[a; a] }"),
     ("a class member hath no body", "expected ',' or '}' after a class member", "class bad:[a:*; *] { same:[x: a; a] ^ x }"),
-    ("bizen evidence cannot be shown", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show bizen:ℤ missing {}"),
+    ("bizen evidence cannot be shown", "show must precede a let, fast, type, bundle, class, or axiom declaration or a name", "show bizen:ℤ missing {}"),
     ("foreign let requireth an annotation", "a foreign binding requireth a type annotation", "let plus ^ 'add_integer' foreign"),
     ("foreign marker cannot be nested", "foreign bindeth only an annotated top-level let", "let bad:ℤ ^ ('add_integer' foreign)"),
     ("foreign let must be file-level", "foreign bindings must be top-level", "let outer: [_:;] ^ (let plus:[ℤ; ℤ; ℤ] ^ 'add_integer' foreign yield +1)"),
     ("use alias must be unqualified", "bring alias 'list~short' must be one plain name", "bring collection/list.tung list~short"),
     ("use alias must be slash-free", "bring alias 'sequence/list' must be one plain name", "bring collection/list.tung sequence/list"),
-    ("show requireth a name", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show"),
-    ("show cannot prefix use", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show bring often.tung"),
-    ("show cannot prefix an expression", "show must precede a let, fast, type, record, class, or axiom declaration or a name", "show +42"),
-    ("local block requireth yield", "expected a declaration: let, fast, type, record, class, bizen, axiom, bring, or show", "yield (let x ^ +1 x)"),
+    ("show requireth a name", "show must precede a let, fast, type, bundle, class, or axiom declaration or a name", "show"),
+    ("show cannot prefix use", "show must precede a let, fast, type, bundle, class, or axiom declaration or a name", "show bring often.tung"),
+    ("show cannot prefix an expression", "show must precede a let, fast, type, bundle, class, or axiom declaration or a name", "show +42"),
+    ("local block requireth yield", "expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show", "yield (let x ^ +1 x)"),
     ("no comma before a closing brace", "expected a constructor, as name: type, or '}'", "type bit: * { low: bit, }"),
     ("a constructor needeth a name", "a constructor needeth a name", "type bit: * { _: bit }"),
     ("type requireth a body", "expected type name and ':signature'", "type option"),
@@ -156,7 +156,7 @@ expressions :: [(String, String, String)]
 expressions =
   [ ("term type ascription", "(+1: ℤ)", "(+1: ℤ)"),
     ("field access expression", "person.age", "person.age"),
-    ("chained record access expression", "person.address.city", "person.address.city"),
+    ("chained bundle access expression", "person.address.city", "person.address.city"),
     ("left-associated sequence", "<{+, a, b, c, d}", "(+ (+ (+ a b) c) d)"),
     ("right-associated sequence", ">{‥, a, b, c, d}", "(‥ a (‥ b (‥ c d)))"),
     ("separated left marker remaineth an ordinary name", "+1 < (+2)", "(< +1 +2)"),
@@ -228,7 +228,7 @@ recoveryCases =
 -- separators.
 treeCorpus :: Test
 treeCorpus = do
-  files <- concat <$> traverse (filesWithExtension ".tung") ["../library", "../byspel"]
+  files <- concat <$> traverse (filesWithExtension ".tung") ["../library", "../byspel", "test/fixture"]
   problems <- concat <$> traverse check files
   pure (if null problems then Nothing else Just (unlines (take 8 problems)))
   where

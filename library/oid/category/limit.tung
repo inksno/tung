@@ -7,7 +7,7 @@ bring oid/semigroupoid.tung
 
 ## a limit of the diagram `F`: a cone through which every cone factoreth by
 ## exactly one morphism.
-show record limit: [@: A category; @: B category; F: A ⇒ B; *] {
+show bundle limit: [@: A category; @: B category; F: A ⇒ B; *] {
   cone    : F cone~cone,
   factor  : [c: F cone~cone; c.apex ➝ cone.apex],
   factor_▽: [c: F cone~cone; @a: A;

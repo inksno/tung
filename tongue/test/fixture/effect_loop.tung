@@ -13,7 +13,7 @@ type nat: * {
 }
 
 ## bounded repetition is ordinary structural induction producing an effect.
-let times: [doing: 𝟙 effect; count: nat; 𝟙 effect] ^ {_ ^ 𝟙 effect} unbuild nat
+let times: [doing: 𝟙 effect; count: nat; 𝟙 effect] ^ {_ ^ 𝟙 effect} recur nat
   (only effect_pure) {_, leftover ^ doing then leftover} count
 
 ## an unbounded loop is a fast declaration, which nameth itself. it endeth

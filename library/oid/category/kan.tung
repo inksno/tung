@@ -17,7 +17,7 @@ bring oid/semigroupoid.tung
 # │       ╽       │
 # │               │
 # └───────h───────┘
-show record kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
+show bundle kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
   h: a ⇒ c; @ex: b ⇒ c; unit: (f functor~▷ ex) ⇛ h; *] {
     factor  : [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; g ⇛ ex],
     factor_▽: [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; @o: a;

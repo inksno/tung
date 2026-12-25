@@ -8,10 +8,10 @@ import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
-  indexed <- exampleSource "index_recursion.tung"
-  memo <- exampleSource "index_memo.tung"
-  functions <- exampleSource "function_recursion.tung"
-  wellFounded <- exampleSource "wellfounded.tung"
+  indexed <- fixtureSource "index_recursion.tung"
+  memo <- fixtureSource "index_memo.tung"
+  functions <- fixtureSource "function_recursion.tung"
+  wellFounded <- fixtureSource "wellfounded.tung"
   accessible <- loadLibrary ["type/accessible.tung", "collection/list_theorem.tung", "number/natural.tung", "often.tung"]
   pure (wellFoundedTests accessible wellFounded ++ boundedTests accessible ++ positiveTests ++ indexRecursionTests accessible indexed ++ indexMemoTests memo ++ functionRecursionTests accessible functions ++ rejectionTests)
 
@@ -29,8 +29,8 @@ wellFoundedTests library example =
     ]
     : [ rejectContaining label "cannot unify" (compile (example ++ source))
       | (label, source) <-
-          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ (m after) recur step }} n"),
-            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, recur ^ match n { zero ^ zero, m after ^ m recur }} n")
+          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ (m after) again step }} n"),
+            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ m again }} n")
           ]
       ]
   where
@@ -59,16 +59,16 @@ boundedTests library =
       bring number/natural.tung
       let halve: [n:ℕ; ℕ] ^
         {_ ^ ℕ} wellfounded_recur_by {x ^ x} below_wellfounded
-          {n, recur ^ match n {
+          {n, again ^ match n {
             0 ^ 0,
             1 ^ 0,
-            (k next) next ^ (k recur (k below_transit (k next) ((k next) next) (k below_next) ((k next) below_next))) + 1
+            (k next) next ^ (k again (k below_transit (k next) ((k next) next) (k below_next) ((k next) below_next))) + 1
           }} n
       let total: [l:ℕ list; ℕ] ^
         {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality below_wellfounded
-          {l, recur ^ match l {
+          {l, again ^ match l {
             empty ^ 0,
-            x ‥ leftover ^ x + (leftover recur (x ‥_cardinality_below leftover))
+            x ‥ leftover ^ x + (leftover again (x ‥_cardinality_below leftover))
           }} l
 
       """

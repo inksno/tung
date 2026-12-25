@@ -12,7 +12,7 @@ import Tung.Source (inferSourceExpression, normaliseSourceExpression, parseSourc
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "effect_loop.tung"
+  example <- fixtureSource "effect_loop.tung"
   library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "finite/one.tung", "type/option.tung", "logic/and.tung"]
   pure (hostSchemaTests ++ yieldTests ++ tests library example)
 
@@ -215,14 +215,14 @@ hostSchemaTests =
       [ ( "web/request.tung",
           """
           bring collection/table.tung
-          show record request:* { method:string, target:string, headers:string table string, body:string }
+          show bundle request:* { method:string, target:string, headers:string table string, body:string }
 
           """
         ),
         ( "web/response.tung",
           """
           bring collection/table.tung
-          show record response:* { status:ℕ, headers:string table string, body:string }
+          show bundle response:* { status:ℕ, headers:string table string, body:string }
 
           """
         ),
@@ -238,7 +238,7 @@ hostSchemaTests =
         ("collection/list.tung", wrongList)
       ],
     malformed
-      "a host record's fields keep their catalogued order"
+      "a host bundle's fields keep their catalogued order"
       """
       bring collection/list.tung
       bring logic/or.tung
@@ -246,7 +246,7 @@ hostSchemaTests =
       let run:[string; string list; (string ∨ process_outcome) effect] ^ 'run_process' foreign
 
       """
-      [ ("process/outcome.tung", "show record process_outcome:* { status:ℤ, errors:string, output:string } "),
+      [ ("process/outcome.tung", "show bundle process_outcome:* { status:ℤ, errors:string, output:string } "),
         ("collection/list.tung", "show type list:[A:*; *] { empty:A list, ‥:[A; A list; A list] } "),
         ("logic/or.tung", "show type ∨:[A:*; B:*; *] { inject₀:[A; A ∨ B], inject₁:[B; A ∨ B] } ")
       ],

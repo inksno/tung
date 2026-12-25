@@ -5,7 +5,7 @@ bring oid/category/isomorphism.tung
 bring oid/semigroupoid.tung
 
 ## natural transformation.
-show record ⇛: [@: A category; @: B category; F, G: A ⇒ B; *] {
+show bundle ⇛: [@: A category; @: B category; F, G: A ⇒ B; *] {
   component: [a: A; (a F.object) ➝ (a G.object)],
   natural  : [@a₀, @a₁: A; f: a₀ ➝ a₁;
     ((f F.map) semigroupoid~▽ (a₁ component)) =

@@ -105,7 +105,7 @@ show let proposition_path_over
   ^ {i ^ i ((C coerce 0 i a) (i each) (C coerce 1 i b))}
 
 ## a truth value: a type that is a proposition.
-show record truth: * {
+show bundle truth: * {
   proof            : *,
   proof_proposition: proof proposition
 }

@@ -293,10 +293,10 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
       families = [SymbolId owner name | (_, name, _, _) <- group]
   when ("_" `elem` members) (failure "type and constructor declarations require names")
   fromSource (repeated localNames members)
-  -- a record's value is taken apart by its fields alone, so nothing could
+  -- a bundle's value is taken apart by its fields alone, so nothing could
   -- recur over one that held another of its own type.
   forM_ [(name, ty) | (_, name, _, constructors) <- group, Just fields <- map constructorRecord constructors, ty <- map parameterType fields] \(name, ty) ->
-    unless (Set.disjoint (freeNames (const False) Set.empty ty) (Set.fromList [other | (_, other, _, _) <- group])) (failure ("record '" ++ name ++ "' cannot hold a value of its own type; use a type"))
+    unless (Set.disjoint (freeNames (const False) Set.empty ty) (Set.fromList [other | (_, other, _, _) <- group])) (failure ("bundle '" ++ name ++ "' cannot hold a value of its own type; use a type"))
   signaturesWithReferences <- for group \(span, name, annotation, constructors) -> maybe id atSpan span do
     let family = SymbolId owner name
         uniform = uniformParameters name constructors annotation
@@ -348,7 +348,7 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
   foldM register program {programEnvironment = environment, programReferences = provenance} members
   where
     context = case [inductiveName | (_, InductiveDeclaration {inductiveName}) <- declarations] of
-      [name] -> "in " ++ (if any (isJust . constructorRecord) (concat [inductiveConstructors | (_, InductiveDeclaration {inductiveConstructors}) <- declarations]) then "record" else "type") ++ " '" ++ name ++ "': "
+      [name] -> "in " ++ (if any (isJust . constructorRecord) (concat [inductiveConstructors | (_, InductiveDeclaration {inductiveConstructors}) <- declarations]) then "bundle" else "type") ++ " '" ++ name ++ "': "
       names -> "in mutual types '" ++ intercalate "', '" names ++ "': "
     -- a later constructor's path may name an earlier constructor.
     elaborateConstructor environment scope domains family levels names (index, ConstructorDeclaration {..}) = do
@@ -363,13 +363,13 @@ insertInductives owner program@SourceProgram {..} parents declarations = inConte
       E.provisional identity (Definition (length holes) [] template (DataConstructor family index))
       pure (insertName constructorName (FixedName identity holes) names, (identity, signature))
 
--- a record's fields use the same checked projections as class members.
+-- a bundle's fields use the same checked projections as class members.
 insertFields :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertFields owner program InductiveDeclaration {inductiveName, inductiveConstructors = [constructor]}
   | Just fields <- constructorRecord constructor,
     let family = SymbolId owner inductiveName,
     Just Definition {definitionType} <- Map.lookup family (globals (programEnvironment program)) = do
-      checked <- maybe (failure "missing record constructor") pure (Map.lookup (SymbolId owner (constructorName constructor)) (globals (programEnvironment program)))
+      checked <- maybe (failure "missing bundle constructor") pure (Map.lookup (SymbolId owner (constructorName constructor)) (globals (programEnvironment program)))
       let plicities = map fst (fst (termTelescope definitionType))
           accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities [] family checked
       foldM defineAccessor program [(SymbolId owner (inductiveName ++ "." ++ field), accessor) | (Parameter {parameterName = Just field}, accessor) <- zip fields accessors]

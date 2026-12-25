@@ -122,12 +122,12 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
             Just (AmbiguousName modules) -> E.failure (ambiguousName name modules)
             Nothing -> E.failure ("unknown name '" ++ name ++ "'")
     (term,) <$> inferCore scope term
-  Induce name -> do
+  Recur name -> do
     family <- E.fromEither (resolveVisible name names)
     term <- case Map.lookup (inductionSymbol family) (globals environment) of
       Just Definition {definitionUniverses, definitionBody = Eliminator _} ->
         Global (inductionSymbol family) <$> E.freshLevels definitionUniverses
-      _ -> E.failure ("'" ++ name ++ "' is not a type or class, so it cannot be unbuilt")
+      _ -> E.failure ("'" ++ name ++ "' is not a type or class, so 'recur' cannot take it")
     (term,) <$> inferCore scope term
   Universe -> do
     level <- E.freshLevel
@@ -284,8 +284,8 @@ placeholderLambda function arguments
       argument -> (index, argument)
     name index = '#' : show (index :: Int)
 
--- `comatch` applieth the record's hidden constructor to the fields in their
--- declared order. the record's parameters come from its type, so each field is
+-- `comatch` applieth the bundle's hidden constructor to the fields in their
+-- declared order. the bundle's parameters come from its type, so each field is
 -- checked against its declared type at them.
 comatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument], Expression)] -> Elaboration (Term, N.Value)
 comatch environment names scope target written = do
@@ -297,10 +297,10 @@ comatch environment names scope target written = do
         Just fields <- recordFields constructor ->
           pure (family, arguments, constructor, fields)
     _
-      | isJust (E.metaSpine forced) -> E.failure "a comatch needeth a known record type; write it before the fields"
-      | otherwise -> E.failure "a comatch buildeth a record, and this type is not one"
+      | isJust (E.metaSpine forced) -> E.failure "a comatch needeth a known bundle type; write it before the fields"
+      | otherwise -> E.failure "a comatch buildeth a bundle, and this type is not one"
   let given = [(name, (field, (inputs, value))) | (field@(Name name), inputs, value) <- written]
-      record = "record '" ++ K.symbolName family ++ "'"
+      record = "bundle '" ++ K.symbolName family ++ "'"
   forM_ (take 1 (repeatedNames (map fst given))) \name -> E.failure ("a comatch repeateth field '" ++ name ++ "'")
   forM_ given \(name, (field, _)) -> do
     unless (name `elem` fields) (maybe id E.located (expressionSpan field) (E.failure (record ++ " hath no field '" ++ name ++ "'")))
@@ -323,13 +323,13 @@ comatch environment names scope target written = do
             function <- rowFunction level domain inputs value
             next <- E.instantiate codomain (N.VNeutral (N.NLocal level))
             (function :) <$> fieldFunctions (level + 1) next rest
-          _ -> E.failure "a record's constructor taketh its fields after its parameters"
+          _ -> E.failure "a bundle's constructor taketh its fields after its parameters"
     parameter (term, ty) (_, value) =
       E.force ty >>= \case
         N.VPi plicity _ codomain | plicity /= Explicit -> do
           argument <- quoteFolded scope value
           (Apply plicity term argument,) <$> E.instantiate codomain value
-        _ -> E.failure "a record's constructor taketh its parameters first"
+        _ -> E.failure "a bundle's constructor taketh its parameters first"
 
 -- a row's inputs make its value a function of them. as in an application,
 -- `@` inputs and the others are separate queues, so where a row hath both,
@@ -503,9 +503,9 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
     isBareComatch = \case
       Comatch Nothing _ -> True
       _ -> False
-    -- a comatch that nameth no record may be what a lambda yieldeth or an
+    -- a comatch that nameth no bundle may be what a lambda yieldeth or an
     -- argument deeper down, as each member of a list is; the goal then nameth
-    -- its record.
+    -- its bundle.
     yieldsComatch = \case
       Comatch Nothing _ -> True
       Application _ arguments -> any (yieldsComatch . argumentExpression) arguments
@@ -701,7 +701,7 @@ checkExpression environment names scope expression folded = E.force folded >>= c
       -- checked, so a polymorphic value meeteth a polymorphic type.
       _
         | N.VPi Implicit domain codomain <- expected -> introduceImplicit domain codomain
-      -- a record still unknown may wait in a stuck equation, as `w` doth in
+      -- a bundle still unknown may wait in a stuck equation, as `w` doth in
       -- `?B ?F = w list`; without it the comatch would fail, so it is split.
       Comatch Nothing fields -> do
         when (isJust (E.metaSpine expected)) (E.repeatProgress (solveDeterminedInstances environment names >> E.approximate))
@@ -833,7 +833,7 @@ writtenLevel names Scope {scopeNames} = \case
       _ -> E.failure "a written level is a level name, a natural number, `u + n`, or `u ⊔ v`"
     raise count level = iterate LSucc level !! fromIntegral count
 
--- a written name, a field, or the family after `unbuild` that checking
+-- a written name, a field, or the family after `recur` that checking
 -- resolved to a global. an omitted implicit binder may wrap the term. a
 -- written `*` and a written global's universes are where their universe
 -- holes came from, for an inconsistency to name.
@@ -842,7 +842,7 @@ recordWritten span expression term = case expression of
   Name name -> forM_ (global term) \(symbol, levels) -> do
     E.recordName span symbol
     traverse_ (E.recordLevelOrigin span ("a universe of '" ++ name ++ "'")) levels
-  Induce name -> forM_ (global term) (E.recordName (trailingSpan span name) . fst)
+  Recur name -> forM_ (global term) (E.recordName (trailingSpan span name) . fst)
   Projection _ field -> forM_ (global term) (E.recordName (trailingSpan span field) . fst)
   Universe | Sort level <- term -> E.recordLevelOrigin span "`*`" level
   _ -> pure ()

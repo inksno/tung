@@ -10,7 +10,7 @@ import Tung.Source (SourceProgram, inferSourceExpression, sourceEnvironment, sou
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "host_numbers.tung"
+  example <- fixtureSource "host_numbers.tung"
   library <- loadLibrary ["finite/one.tung", "type/option.tung", "logic/and.tung", "finite/two.tung"]
   pure (tests (compileWith library "dependent_numbers.tung") example ++ numericIndexTests ++ subjectReductionTests)
 

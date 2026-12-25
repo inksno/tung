@@ -1,4 +1,4 @@
--- bare and qualified lookup, ambiguity, exports, shadowing, and record access.
+-- bare and qualified lookup, ambiguity, exports, shadowing, and bundle access.
 module Test.Name (group) where
 
 import Data.Map.Strict qualified as Map
@@ -17,7 +17,7 @@ resolutionCases =
     typeErrWith "bare imported types are ambiguous" "ambiguous name '_box' is shown by right~_box and left~_box" "bring left.tung bring right.tung let bad:_box ^ left~box" both,
     typeErrWith "private values stay hidden when qualified" "unknown name 'public~hidden'" "bring public.tung let bad ^ public~hidden" publicOnly,
     typeErrWith "private types stay hidden when qualified" "unknown name 'private_type~secret'" "bring private_type.tung let bad:private_type~secret ^ +1" privateType,
-    typeOkWith "qualified lookup remaineth distinct from field access" "bring public.tung record holder: * { visible: string } let public ^ comatch holder { visible ^ 'field' } let qualified:ℤ ^ public~visible let field:string ^ public.visible" publicOnly,
+    typeOkWith "qualified lookup remaineth distinct from field access" "bring public.tung bundle holder: * { visible: string } let public ^ comatch holder { visible ^ 'field' } let qualified:ℤ ^ public~visible let field:string ^ public.visible" publicOnly,
     typeOkWith "a qualified name can be re-exported" "bring middle.tung let bare:ℤ ^ value let qualified:ℤ ^ middle~value" reexported,
     typeErrWith "an ordinary use doth not re-export" "unknown name 'value'" "bring closed.tung let bad ^ value" notReexported,
     typeErrWith "an unknown re-export is rejected" "cannot show unknown name 'missing'" "show missing" Map.empty,

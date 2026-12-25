@@ -8,7 +8,7 @@ bring oid/category/universal.tung
 bring oid/semigroupoid.tung
 
 ## adjunction.
-show record ⊣: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
+show bundle ⊣: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
   unit     : functor~identity ⇛ (F functor~▷ G),
   counit   : (G functor~▷ F) ⇛ functor~identity,
   triangle₀: [@a: A;

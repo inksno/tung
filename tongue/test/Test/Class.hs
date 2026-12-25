@@ -10,7 +10,7 @@ import Tung.Source (SourceProgram, sorryAssumptions, sourceDefinitions, typeOfNa
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "classes.tung"
+  example <- fixtureSource "classes.tung"
   pure (tests example ++ selectionTests ++ constructionTests ++ morphismTests)
 
 tests :: String -> [Test]
@@ -144,7 +144,7 @@ tests example =
           """
           class labelled:[A:*; *] { label:* }
           bizen:ℤ labelled { label ^ string }
-          record tagged:[A:*; @: A labelled; *] { value:A, tag:label @A }
+          bundle tagged:[A:*; @: A labelled; *] { value:A, tag:label @A }
           let item:ℤ tagged ^ comatch { value ^ +1, tag ^ 'one' }
           """
       )

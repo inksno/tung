@@ -10,7 +10,7 @@ group = pure (map lexCase lexCases ++ map lexError lexErrors ++ scalarCases ++ p
 
 lexCases :: [(String, String, [Token])]
 lexCases =
-  [ ("record access separateth member names", "person.age", [TIdent "person", TDot, TIdent "age"]),
+  [ ("field access separateth member names", "person.age", [TIdent "person", TDot, TIdent "age"]),
     ("case separator is syntax", "^", [TMapsTo]),
     ("prefixed names and greek parameters are ordinary names", "*person list~*list @α:*", [TIdent "*person", TIdent "list~*list", TAt, TIdent "α", TColon, TKindStar]),
     ("type composition useth ordinary brace tokens", ">{pair,ℤ,string}:*", [TBraceKeyword ">", TIdent "pair", TComma, TIdent "ℤ", TComma, TIdent "string", TRBrace, TColon, TKindStar]),
@@ -74,7 +74,7 @@ keywordToken = \case
   "show" -> TExport
   "bring" -> TImport
   "type" -> TType
-  "record" -> TRecord
+  "bundle" -> TRecord
   "effect" -> TIdent "effect"
   "yield" -> TYield
   "foreign" -> TForeign
@@ -84,7 +84,7 @@ keywordToken = \case
   "comatch" -> TComatch
   "sorry" -> TSorry
   "axiom" -> TAxiom
-  "unbuild" -> TInduce
+  "recur" -> TRecur
   name -> error ("missing keyword token in test: " ++ name)
 
 -- pieces cover the source exactly; a comment traileth the token on its line.

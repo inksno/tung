@@ -4,7 +4,7 @@ bring oid/category/functor.tung
 bring oid/semigroupoid.tung
 
 ## a cone over the diagram `F`.
-show record cone: [@: A category; @: B category; F: A ⇒ B; *] {
+show bundle cone: [@: A category; @: B category; F: A ⇒ B; *] {
   apex   : B,
   project: [@a: A; apex ➝ (a F.object)],
   natural: [@a₀, @a₁: A; f: a₀ ➝ a₁;

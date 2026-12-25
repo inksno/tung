@@ -24,7 +24,7 @@
 -- - a declaration body of several items or holding declarations, and a case
 --   block of several rows, always break. declaration and `match` bodies are
 --   padded, `{ … }`; other braces are not. rows on consecutive lines align
---   their `^`, and the members of a type, record, or class their `:`.
+--   their `^`, and the members of a type, bundle, or class their `:`.
 -- - a class's parents break before the first or after a comma, two columns in,
 --   and each stayeth whole.
 -- - a `let` or `axiom` that fitteth stayeth on one line. otherwise `^ body`
@@ -234,7 +234,7 @@ headerDoc nodes = case break (atomIn [TColon]) nodes of
       (parent, comma : rest) -> (parent ++ [comma]) : clauses rest
       (parent, []) -> [parent]
 
--- a brace that holdeth a type's constructors, a record's fields, or a class's
+-- a brace that holdeth a type's constructors, a bundle's fields, or a class's
 -- or a bizen's members is a declaration body, and one after `match …` or
 -- `comatch …` is a match body: both are padded. a declaration body or case
 -- block of more than one row always breaketh, but a comatch that fitteth

@@ -404,7 +404,7 @@ glueTests library =
     up count = replicate count ("0", "1")
     down = [("1", "0")]
 
--- a higher inductive type's path constructor is unbuilt as a path between
+-- a higher inductive type's path constructor is induced as a path between
 -- the point methods, and coerced through its ends.
 higherTests :: [Test]
 higherTests =
@@ -412,11 +412,11 @@ higherTests =
       "a path constructor's method is a path between the point methods, and induction computeth on it"
       ( higher
           """
-          let around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}
+          let around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} recur circle 0 {_ ^ 0} c}
           let still: {_ ^ ℕ} path 0 0 ^ {i ^ (i loop) around}
-          let self: [circle; circle] ^ {c ^ {_: circle ^ circle} unbuild circle base loop c}
+          let self: [circle; circle] ^ {c ^ {_: circle ^ circle} recur circle base loop c}
           let same: {_ ^ ({_ ^ circle} path base base)} path {i ^ (i loop) self} loop ^ {_ ^ loop}
-          let wind: [@A: *; s: A suspension; circle] ^ {_: A suspension ^ circle} unbuild suspension base base {_ ^ loop} s
+          let wind: [@A: *; s: A suspension; circle] ^ {_: A suspension ^ circle} recur suspension base base {_ ^ loop} s
           let wound: {_ ^ ({_ ^ circle} path base base)} path {i ^ (i (3 meridian)) wind} loop ^ {_ ^ loop}
           """
       ),
@@ -424,14 +424,14 @@ higherTests =
       "a recursive field of a path constructor is an end, taken by its hypothesis"
       ( higher
           """
-          let map: [@A: *; @B: *; f: [A; B]; t: A truncate; B truncate] ^ {_: A truncate ^ B truncate} unbuild truncate {a ^ (a f) inside} {_, a, _, b ^ {i ^ i (a squash b)}} t
+          let map: [@A: *; @B: *; f: [A; B]; t: A truncate; B truncate] ^ {_: A truncate ^ B truncate} recur truncate {a ^ (a f) inside} {_, a, _, b ^ {i ^ i (a squash b)}} t
           let squashed: [@A: *; @B: *; f: [A; B]; a: A truncate; b: A truncate; {_ ^ ({_ ^ B truncate} path (a (f map)) (b (f map)))} path {i ^ (i (a squash b)) (f map)} ((a (f map)) squash (b (f map)))] ^ {_ ^ (a (f map)) squash (b (f map))}
           """
       ),
     accepts
       "coercion of a path constructor at a point composeth back through its ends"
       (higher "let moved: [i: 𝕀; {_ ^ ℕ suspension} path ({_ ^ ℕ suspension} transport (i (3 meridian))) ({_ ^ {i = 0 ^ north, i = 1 ^ south}} compose 1 0 (i (3 meridian)))] ^ {_ ^ {_ ^ ℕ suspension} transport (i (3 meridian))}"),
-    rejectContaining "a path constructor's method goeth between the point methods" "cannot unify 1 with 0" (higher "let wrong: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 1} c}"),
+    rejectContaining "a path constructor's method goeth between the point methods" "cannot unify 1 with 0" (higher "let wrong: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} recur circle 0 {_ ^ 1} c}"),
     accepts
       "a match row of a path constructor bindeth its points, and computeth as its method"
       ( higher
@@ -471,7 +471,7 @@ higherTests =
             here: [n: ℕ; n spot],
             turn: [n: ℕ; {_ ^ n spot} path (n here) (n here)]
           }
-          let size: [@n: ℕ; s: n spot; ℕ] ^ {_, _ ^ ℕ} unbuild spot {m ^ m} {m ^ {_ ^ m}} n s
+          let size: [@n: ℕ; s: n spot; ℕ] ^ {_, _ ^ ℕ} recur spot {m ^ m} {m ^ {_ ^ m}} n s
           let turned: {_ ^ ℕ} path 3 3 ^ {i ^ (i (3 turn)) size}
           """
       ),
@@ -497,7 +497,7 @@ higherTests =
             mark: [n: ℕ; A; A marked n],
             join: [n: ℕ; a: A; b: A; {_ ^ A marked n} path (n mark a) (n mark b)]
           }
-          let count: [@A: *; @n: ℕ; s: A marked n; ℕ] ^ {_, _ ^ ℕ} unbuild marked {_, _ ^ 1} {_, _, _ ^ {_ ^ 1}} n s
+          let count: [@A: *; @n: ℕ; s: A marked n; ℕ] ^ {_, _ ^ ℕ} recur marked {_, _ ^ 1} {_, _, _ ^ {_ ^ 1}} n s
           let computed
             : [@A: *; @B: *; p: {_ ^ *} path A B; @n: ℕ; @m: ℕ; q: {_ ^ ℕ} path n m; a: A; b: A; i: 𝕀;
               {_ ^ ℕ} path (({j ^ (j p) marked (j q)} transport (i (n join a b))) count) ({_ ^ {i = 0 ^ 1, i = 1 ^ 1}} compose 1 0 1)]
@@ -521,7 +521,7 @@ higherTests =
             b_base: b_side,
             b_hop: [a_side; b_side]
           }
-          let count: [a_side; ℕ] ^ {_ ^ ℕ} unbuild a_side {_ ^ ℕ} 0 {_, _ ^ 0} {_, _ ^ {_ ^ 0}} 0 {_, n ^ n}
+          let count: [a_side; ℕ] ^ {_ ^ ℕ} recur a_side {_ ^ ℕ} 0 {_, _ ^ 0} {_, _ ^ {_ ^ 0}} 0 {_, n ^ n}
           let hopped: {_ ^ ℕ} path 0 0 ^ {i ^ (i (b_base a_back)) count}
           """
       ),
@@ -529,14 +529,14 @@ higherTests =
       "a square's method is a square over the motive, and induction computeth on it"
       ( squares
           """
-          let map: [@A: *; @B: *; f: [A; B]; t: A set_truncate; B set_truncate] ^ {_: A set_truncate ^ B set_truncate} unbuild set_truncate {a ^ (a f) hold} {_, a, _, b, _, p, _, q ^ a flat b p q} t
+          let map: [@A: *; @B: *; f: [A; B]; t: A set_truncate; B set_truncate] ^ {_: A set_truncate ^ B set_truncate} recur set_truncate {a ^ (a f) hold} {_, a, _, b, _, p, _, q ^ a flat b p q} t
           let computed
             : [@A: *; @B: *; f: [A; B]; a: A set_truncate; b: A set_truncate; p: {_ ^ A set_truncate} path a b; q: {_ ^ A set_truncate} path a b;
               {_ ^ {_ ^ {_ ^ B set_truncate} path (f map a) (f map b)} path {k ^ f map (k p)} {k ^ f map (k q)}} path {i ^ {j ^ f map (j (i (a flat b p q)))}} {i ^ {j ^ j (i ((f map a) flat (f map b) {k ^ f map (k p)} {k ^ f map (k q)}))}}]
             ^ {_ ^ {i ^ {j ^ f map (j (i (a flat b p q)))}}}
-          let same: [torus; torus] ^ {t ^ {_: torus ^ torus} unbuild torus point around across face t}
+          let same: [torus; torus] ^ {t ^ {_: torus ^ torus} recur torus point around across face t}
           let same_face: {_ ^ {i ^ {_ ^ torus} path (i around) (i around)} path across across} path {i ^ {j ^ (j (i face)) same}} face ^ {_ ^ face}
-          let flat_sphere: [sphere; sphere] ^ {s ^ {_: sphere ^ sphere} unbuild sphere north {_ ^ {_ ^ north}} s}
+          let flat_sphere: [sphere; sphere] ^ {s ^ {_: sphere ^ sphere} recur sphere north {_ ^ {_ ^ north}} s}
           """
       ),
     accepts
@@ -595,15 +595,15 @@ higherTests =
             "yield {a ^ a next} map (1 (0 ((3 hold) flat (3 hold) p p)))"
           ]
       ),
-    rejectContaining "a square's method is a square between the path methods" "cannot unify" (squares "let wrong: [ℕ set_truncate; ℕ set_truncate] ^ {t ^ {_: ℕ set_truncate ^ ℕ set_truncate} unbuild set_truncate {a ^ a hold} {_, a, _, b, _, p, _, q ^ a flat b q p} t}"),
+    rejectContaining "a square's method is a square between the path methods" "cannot unify" (squares "let wrong: [ℕ set_truncate; ℕ set_truncate] ^ {t ^ {_: ℕ set_truncate ^ ℕ set_truncate} recur set_truncate {a ^ a hold} {_, a, _, b, _, p, _, q ^ a flat b q p} t}"),
     rejectContaining "a path constructor's ends name earlier constructors" "unknown name 'base'" (compile "type circle: * {\n  loop: {_ ^ circle} path base base,\n  base: circle\n}"),
     rejectContaining "a path constructor's type stayeth put along its path" "must remain uniform" (compile "type moving: [A: *; *] {\n  point: A moving,\n  bend: [p: {_ ^ *} path A A; {i ^ (i p) moving} path point point]\n}"),
     rejectContaining "a path field taketh no inputs" "a path field cannot take inputs" (compile "type many: * {\n  one: many,\n  two: many,\n  all: [f: [ℕ; {_ ^ many} path one two]; many]\n}"),
     rejectContaining "a path constructor's type recurreth through no container" "cannot recur through a container" (compile "type row: [A: *; *] {\n  stop: A row,\n  more: [A; A row; A row]\n}\ntype tree: * {\n  leaf: tree,\n  node: [tree row; tree],\n  twist: {_ ^ tree} path leaf leaf\n}"),
     rejectContaining "a type recurreth through no container with a path constructor" "cannot recur through a container" (higher "type tree: * {\n  leaf: tree,\n  node: [tree truncate; tree]\n}"),
-    runs "a square at its ends runneth as its sides" "eval ok: 0" (squaresSource ++ "\nlet count: [sphere; ℕ] ^ {s ^ {_: sphere ^ ℕ} unbuild sphere 0 {_ ^ {_ ^ 0}} s}\nyield (1 (0 surface)) count"),
-    runs "a path constructor at an end runneth as that end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}\nyield (0 loop) around"),
-    runs "a path constructor runneth at a point as its end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} unbuild circle 0 {_ ^ 0} c}\nlet middle: [𝕀; ℕ] ^ {i ^ (i loop) around}\nyield 0 middle")
+    runs "a square at its ends runneth as its sides" "eval ok: 0" (squaresSource ++ "\nlet count: [sphere; ℕ] ^ {s ^ {_: sphere ^ ℕ} recur sphere 0 {_ ^ {_ ^ 0}} s}\nyield (1 (0 surface)) count"),
+    runs "a path constructor at an end runneth as that end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} recur circle 0 {_ ^ 0} c}\nyield (0 loop) around"),
+    runs "a path constructor runneth at a point as its end" "eval ok: 0" (higherSource ++ "\nlet around: [circle; ℕ] ^ {c ^ {_: circle ^ ℕ} recur circle 0 {_ ^ 0} c}\nlet middle: [𝕀; ℕ] ^ {i ^ (i loop) around}\nyield 0 middle")
   ]
   where
     higher source = compile (higherSource ++ "\n" ++ source)
@@ -629,7 +629,7 @@ higherTests =
           "  here: [n: ℕ; n spot],",
           "  turn: [n: ℕ; {_ ^ n spot} path (n here) (n here)]",
           "}",
-          "let size: [@n: ℕ; s: n spot; ℕ] ^ {_, _ ^ ℕ} unbuild spot {m ^ m} {m ^ {_ ^ m}} n s",
+          "let size: [@n: ℕ; s: n spot; ℕ] ^ {_, _ ^ ℕ} recur spot {m ^ m} {m ^ {_ ^ m}} n s",
           source
         ]
     squares source = compile (squaresSource ++ "\n" ++ source)

@@ -5,206 +5,104 @@ bring logic/or.tung
 bring often.tung
 bring type/option.tung
 
-type team: * {
-  north: team,
-  south: team,
-  east : team,
-  west : team
-}
-
-bizen: team hath_to string { convert ^ {
-  north ^ 'north',
-  south ^ 'south',
-  east  ^ 'east',
-  west  ^ 'west'
-} }
-
-## each field is read as `g.home`; a value is built from its fields in order.
-record game: * {
-  home      : team,
+bundle game: * {
+  home      : string,
   home_score: ℤ,
-  away      : team,
+  away      : string,
   away_score: ℤ
 }
 
-record scoreline: * {
-  home       : team,
-  home_score : ℤ,
-  home_points: ℤ,
-  away       : team,
-  away_score : ℤ,
-  away_points: ℤ
-}
-
-record cancelled_game: * {
-  home  : team,
-  away  : team,
-  reason: string
-}
-
-type match_outcome: * {
-  finished : [scoreline; match_outcome],
-  cancelled: [cancelled_game; match_outcome]
-}
-
-record standing: * {
-  team  : team,
+bundle standing: * {
+  team  : string,
   played: ℤ,
   points: ℤ
 }
 
-let equal_team: [team; team; 𝟚] ^ {
-  north, north ^ yea,
-  south, south ^ yea,
-  east,  east  ^ yea,
-  west,  west  ^ yea,
-  _,     _     ^ nay
-}
-
-let checked_score: [score: ℤ; string ∨ ℤ] ^ match score < +0 {
-  yea ^ 'a score cannot be negative' inject₀,
-  nay ^ score inject₁
-}
-
-let ordered_scoreline: [g: game; home_score, away_score: ℤ; string ∨ scoreline]
-  ^ match home_score ≤ away_score, away_score ≤ home_score {
-    yea, yea ^
-      (comatch {
-        home        ^ g.home,
-        home_score  ^ home_score,
-        home_points ^ +1,
-        away        ^ g.away,
-        away_score  ^ away_score,
-        away_points ^ +1
-      }) inject₁,
-    nay, yea ^
-      (comatch {
-        home        ^ g.home,
-        home_score  ^ home_score,
-        home_points ^ +3,
-        away        ^ g.away,
-        away_score  ^ away_score,
-        away_points ^ +0
-      }) inject₁,
-    yea, nay ^
-      (comatch {
-        home        ^ g.home,
-        home_score  ^ home_score,
-        home_points ^ +0,
-        away        ^ g.away,
-        away_score  ^ away_score,
-        away_points ^ +3
-      }) inject₁,
-    nay, nay ^ 'scores are not ordered' inject₀
+## a game, or a message when it is cancelled.
+let settle: [g: game; string ∨ game]
+  ^ match g.home_score ⋏ g.away_score $ < +0 {
+    yea ^ >{·, g.home, ' - ', g.away, ':cancelled:a score cannot be negative'}
+      inject₀,
+    nay ^ g inject₁
   }
-
-let scoreline_of: [g: game; string ∨ scoreline]
-  ^ g.home_score checked_score $ bind {
-    home_score ^
-      g.away_score checked_score $ bind (g ordered_scoreline home_score)
-  }
-
-let settle: [g: game; match_outcome] ^ match g scoreline_of {
-  line inject₁   ^ line finished,
-  reason inject₀ ^
-    (comatch { home ^ g.home, away ^ g.away, reason ^ reason }) cancelled
-}
 
 let delay_of: [luck: float; ℕ] ^ match (luck · 30.0) ⌊ $ bind (to @(ℕ option)) {
   delay some ^ delay,
   none       ^ 0
 }
 
-let start: [g: game; (match_outcome task) effect]
+## settle the game in a task of its own, after a random delay.
+let start: [g: game; ((string ∨ game) task) effect]
   ^ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
 
-let add_outcome: [standing; match_outcome; standing] ^ {
-  s, _ cancelled ^ s,
-  s, line
-    finished ^ match s.team equal_team line.home, s.team equal_team line.away {
-      yea, _ ^ comatch {
-        team   ^ s.team,
-        played ^ (s.played + +1),
-        points ^ (s.points + line.home_points)
-      },
-      nay, yea ^ comatch {
-        team   ^ s.team,
-        played ^ (s.played + +1),
-        points ^ (s.points + line.away_points)
-      },
-      nay, nay ^ s
-    }
+let points_for: [own, other: ℤ; ℤ] ^ match own compare other {
+  fore ^ +0,
+  mid  ^ +1,
+  aft  ^ +3
 }
 
-let apply_outcome
-  : [standings: standing list; outcome: match_outcome; standing list]
-  ^ standings map {s ^ s add_outcome outcome}
+let add_points: [s: standing; points: ℤ; standing] ^ comatch {
+  team   ^ s.team,
+  played ^ (s.played + +1),
+  points ^ (s.points + points)
+}
 
-let print_outcome: [match_outcome; 𝟙 effect] ^ {
-  line finished ^ >{then,
-    line.home to @string $ write,
-    ' ' write,
-    line.home_score to @string $ write,
-    ' - ' write,
-    line.away_score to @string $ write,
-    ' ' write,
-    line.away to @string $ write_line
-  },
-  c cancelled ^ >{then,
-    c.home to @string $ write,
-    ' - ' write,
-    c.away to @string $ write,
-    ':cancelled:' write,
-    c.reason write_line
+let add_outcome: [standing; string ∨ game; standing] ^ {
+  s, _ inject₀ ^ s,
+  s, g inject₁ ^ match s.team ≍ g.home, s.team ≍ g.away {
+    yea, _   ^ s add_points (g.home_score points_for g.away_score),
+    nay, yea ^ s add_points (g.away_score points_for g.home_score),
+    nay, nay ^ s
   }
 }
 
-let print_standing: [s: standing; 𝟙 effect] ^ >{then,
-  s.team to @string $ write,
-  ':' write,
-  s.points to @string $ write,
-  ' points from ' write,
-  s.played to @string $ write,
-  match s.played ≤ +1 {
-    yea ^ ' game' write_line,
-    nay ^ ' games' write_line
-  }
+let print_outcome: [string ∨ game; 𝟙 effect] ^ {
+  message inject₀ ^ message write_line,
+  g inject₁       ^ >{·,
+    g.home,
+    ' ',
+    g.home_score to @string,
+    ' - ',
+    g.away_score to @string,
+    ' ',
+    g.away
+  } write_line
 }
+
+let print_standing: [s: standing; 𝟙 effect] ^ >{·,
+  s.team,
+  ':',
+  s.points to @string,
+  ' points from ',
+  s.played to @string,
+  (s.played ≤ +1) if ' game' ' games'
+} write_line
 
 let fixtures: game list ^ >{‥,
-  comatch { home ^ north, home_score ^ +3, away ^ south, away_score ^ +1 },
-  comatch { home ^ east, home_score ^ +2, away ^ west, away_score ^ +2 },
-  comatch { home ^ south, home_score ^ -1, away ^ east, away_score ^ +4 },
-  comatch { home ^ west, home_score ^ +1, away ^ north, away_score ^ +2 },
+  comatch { home ^ 'north', home_score ^ +3, away ^ 'south', away_score ^ +1 },
+  comatch { home ^ 'east', home_score ^ +2, away ^ 'west', away_score ^ +2 },
+  comatch { home ^ 'south', home_score ^ -1, away ^ 'east', away_score ^ +4 },
+  comatch { home ^ 'west', home_score ^ +1, away ^ 'north', away_score ^ +2 },
   empty
 }
 
-let initial_standings: standing list ^ >{‥,
-  comatch { team ^ north, played ^ +0, points ^ +0 },
-  comatch { team ^ south, played ^ +0, points ^ +0 },
-  comatch { team ^ east, played ^ +0, points ^ +0 },
-  comatch { team ^ west, played ^ +0, points ^ +0 },
-  empty
+let standings: standing list ^ >{‥, 'north', 'south', 'east', 'west', empty}
+  map {name ^ comatch { team ^ name, played ^ +0, points ^ +0 }}
+
+let report: [outcomes: (string ∨ game) list; 𝟙 effect] ^ >{then,
+  '\noutcomes' write_line,
+  outcomes each print_outcome,
+  '\nstandings' write_line,
+  standings map {s ^ outcomes gather₁ s add_outcome} $ each print_standing
 }
 
 ## a cancelled or crashed task leaveth no outcomes.
-let finished_outcomes: [waited: (match_outcome option) list; match_outcome list]
-  ^ match waited sequence {
-    outcomes some ^ outcomes,
-    none          ^ empty
-  }
-
-let report: [outcomes: match_outcome list; 𝟙 effect] ^ >{then,
-  '' write_line,
-  'outcomes' write_line,
-  outcomes each print_outcome,
-  '' write_line,
-  'standings' write_line,
-  outcomes gather₁ initial_standings apply_outcome $ each print_standing
-}
-
 let main: 𝟙 effect ^ >{then,
   'launching match jobs' write_line,
-  fixtures traverse start $ bind {tasks ^ tasks traverse wait} $ map
-    finished_outcomes $ bind report
+  fixtures traverse start $ bind {tasks ^ tasks traverse wait} $ bind {
+    waited ^ match waited sequence {
+      outcomes some ^ outcomes report,
+      none          ^ empty report
+    }
+  }
 }

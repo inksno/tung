@@ -2,7 +2,7 @@ bring collection/table.tung
 bring type/string/building.tung
 
 ## an http response with its status, headers, and utf-8 body.
-show record response: * {
+show bundle response: * {
   status : ℕ,
   headers: string table string,
   body   : string

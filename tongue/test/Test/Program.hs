@@ -55,7 +55,7 @@ integerTerms = binary ++ nested
 languagePrograms :: [(String, String, String)]
 languagePrograms =
   [ ("checked declaration annotations and inferred functions", "bring often.tung let count:* ^ ℤ let identity: [@A: *; x: A; A] ^ x let choose:[@A:*; @B:*; x:A; _:B; A] ^ x let hath_+: [x:; y:count; count] ^ x + y let number:count ^ (let value ^ +3 yield value identity) let outcome ^ number hath_+ (+4 choose @ℤ @string 'ignored') yield outcome", "eval ok: +7"),
-    ("checked field access", "record pair: * { left: ℤ, right: ℤ } let value ^ comatch pair { left ^ +1, right ^ +2 } yield value.right", "eval ok: +2"),
+    ("checked field access", "bundle pair: * { left: ℤ, right: ℤ } let value ^ comatch pair { left ^ +1, right ^ +2 } yield value.right", "eval ok: +2"),
     ("checked exhaustive match", "type 𝟚: * { yea: 𝟚, nay: 𝟚 } yield match nay { yea ^ +1, nay ^ +2 }", "eval ok: +2"),
     ("checked ℤ match", "yield match +1 { +0 ^ +10, +1 ^ +20, _ ^ +30 }", "eval ok: +20"),
     ("checked class evidence", "class hath_identity:[a:*; *] { identity:[a; a] } bizen:ℤ hath_identity { x identity ^ x } yield +7 identity", "eval ok: +7"),

@@ -50,15 +50,15 @@ respace split = go False
 
 cases :: [(String, String, String)]
 cases =
-  [ ( "a record's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
-      "show record duo:[A:*;*]{first:A, other:A}\nrecord box:*{value:ℤ}\nlet a: ℤ duo ^ comatch{first^+1,other^(+2)}\nlet b ^ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ^ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
+  [ ( "a bundle's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
+      "show bundle duo:[A:*;*]{first:A, other:A}\nbundle box:*{value:ℤ}\nlet a: ℤ duo ^ comatch{first^+1,other^(+2)}\nlet b ^ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ^ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
       """
-      show record duo: [A: *; *] {
+      show bundle duo: [A: *; *] {
         first: A,
         other: A
       }
 
-      record box: * { value: ℤ }
+      bundle box: * { value: ℤ }
 
       let a: ℤ duo ^ comatch { first ^ +1, other ^ +2 }
 

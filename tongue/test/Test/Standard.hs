@@ -915,7 +915,7 @@ categoryCases library =
       categoryTest
         [category "functor"]
         """
-        record adjoint: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
+        bundle adjoint: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
           unit: [@a: A; a ➝ ((a F.object) G.object)],
           counit: [@b: B; ((b G.object) F.object) ➝ b],
           triangle₀: [@a: A;

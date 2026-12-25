@@ -307,10 +307,10 @@ test("the compiler resolveth brings: exact library paths, ambiguous duplicates, 
     pathToFileURL(path.join(project, "extra.tung")).href,
   );
 });
-test("a field resolveth to its record's member", async (context) => {
+test("a field resolveth to its bundle's member", async (context) => {
   const { root, workspace, model } = await fixture(context, {
     "dep.tung":
-      "show record pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ^ p.right",
+      "show bundle pair: * { left: ℕ, right: ℕ }\nlet sum: [p: pair; ℕ] ^ p.right",
     "main.tung": "bring dep.tung\nlet first: [p: pair; ℕ] ^ p.left",
   });
   const read = model().tokens.find(({ text }) => text === "left");

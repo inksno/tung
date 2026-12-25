@@ -217,7 +217,7 @@ interfaceRoundTrip = withDirectory \root -> do
           type rose:* { leaf:rose, node:[rose box; rose] }
           show let rose_sample:rose ^ (leaf pack @rose) node
           show let depth:[rose; ℕ] ^
-            {_:rose ^ ℕ} unbuild rose {_:rose box ^ ℕ}
+            {_:rose ^ ℕ} recur rose {_:rose box ^ ℕ}
               0 {child:rose box ^ {below:ℕ ^ below next}}
               {child:rose ^ {below:ℕ ^ below}}
           """

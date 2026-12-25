@@ -8,8 +8,8 @@ import Tung.Source (SourceProgram, inferSourceExpression)
 
 group :: IO [Test]
 group = do
-  mutual <- exampleSource "mutual.tung"
-  nested <- exampleSource "nested.tung"
+  mutual <- fixtureSource "mutual.tung"
+  nested <- fixtureSource "nested.tung"
   pure (tests ++ mutualTests mutual ++ nestedTests nested)
 
 tests :: [Test]
@@ -45,8 +45,8 @@ tests =
           )
       inferSourceExpression program "(natural_tag:bool tag)",
     sameNormal "source identity transport computeth on reflexivity" (naturalSource ++ identitySource ++ transportSource) "transport" "{F:[nat; *] ^ {value:(zero F) ^ value}}",
-    rejectContaining "only a type or class can be unbuilt" "cannot be unbuilt" $
-      compile (naturalSource ++ "let origin ^ zero let bad ^ unbuild origin "),
+    rejectContaining "only a type or class hath a recursor" "'recur' cannot take it" $
+      compile (naturalSource ++ "let origin ^ zero let bad ^ recur origin "),
     rejectContaining "a transparent alias cannot hide negative source recursion" "strictly positive" $
       compile
         ( naturalSource
@@ -110,7 +110,7 @@ mutualTests example =
       type branch:[A:*; *] { node:[value:A; children:[ℕ; A forest]; A branch] }
       type forest:[A:*; *] { empty:A forest, link:[first:A branch; leftover:A forest; A forest] }
       let probe:[@A:*; A branch; ℕ] ^
-        {_:A branch ^ ℕ} unbuild branch @A {_:A forest ^ ℕ}
+        {_:A branch ^ ℕ} recur branch @A {_:A forest ^ ℕ}
           {value:A ^ {children:[ℕ; A forest] ^ {below:[ℕ; ℕ] ^ (0 below) next}}}
           0
           {first:A branch ^ {first_below:ℕ ^ {leftover:A forest ^ {leftover_below:ℕ ^ first_below}}}}
@@ -125,7 +125,7 @@ mutualTests example =
       type one_index:[ℕ; *] { initial:0 one_index, to_one:[n:ℕ; p:n two_index n; (n next) one_index] }
       type two_index:[ℕ; ℕ; *] { to_two:[n:ℕ; p:n one_index; n two_index n] }
       let depth:[n:ℕ; n one_index; ℕ] ^
-        {n:ℕ ^ {_:n one_index ^ ℕ}} unbuild one_index
+        {n:ℕ ^ {_:n one_index ^ ℕ}} recur one_index
           {n:ℕ ^ {m:ℕ ^ {_:n two_index m ^ ℕ}}}
           0
           {n:ℕ ^ {p:n two_index n ^ {below:ℕ ^ below next}}}
@@ -203,7 +203,7 @@ nestedTests example =
       type thunk:[A:*; *] { hold:[[ℕ; A]; A thunk] }
       type tree:* { tip:tree, node:[tree thunk; tree] }
       let count:[tree; ℕ] ^
-        {_:tree ^ ℕ} unbuild tree {_:tree thunk ^ ℕ}
+        {_:tree ^ ℕ} recur tree {_:tree thunk ^ ℕ}
           0 {stored:tree thunk ^ {below:ℕ ^ below next}}
           {call:[ℕ; tree] ^ {below:[ℕ; ℕ] ^ 0 below}}
 
@@ -217,7 +217,7 @@ nestedTests example =
         ((first cons _) cons _) node ^ (first depth) next
       }
       let count:[tree; ℕ] ^
-        {_:tree ^ ℕ} unbuild tree
+        {_:tree ^ ℕ} recur tree
           {_: (tree list) list ^ ℕ} {_:tree list ^ ℕ}
           {xs:(tree list) list ^ {below:ℕ ^ below next}}
           0
@@ -225,7 +225,7 @@ nestedTests example =
           0
           {first:tree ^ {first_below:ℕ ^ {leftover:tree list ^ {leftover_below:ℕ ^ first_below add leftover_below}}}}
       let add:[n:ℕ; m:ℕ; ℕ] ^
-        {_:ℕ ^ ℕ} unbuild ℕ m {_:ℕ ^ {below:ℕ ^ below next}} n
+        {_:ℕ ^ ℕ} recur ℕ m {_:ℕ ^ {below:ℕ ^ below next}} n
 
       """
 
@@ -236,14 +236,14 @@ vectorSource = "type vec:[A:*; [nat; *]] { nil:A vec zero, cons:[n:nat; head:A; 
 vectorProofSource = "type vec_proof:[A:*; [nat; *]] { nil:A vec_proof zero, cons:[n:nat; tail:A vec_proof n; proof:(n hath_≍ @nat n); A vec_proof (n next)] } "
 identitySource = "type hath_≍:[@A:*; x:A; [A; *]] { refl:(x hath_≍ @A x) } "
 vectorHead = "let head:[@A:*; @n:nat; v:A vec (n next); A] ^ match v { _ cons a _ ^ a } "
-transportSource = "let transport:[F:[nat; *]; value:zero F; zero F] ^ {y:nat ^ {proof:(zero hath_≍ @nat y) ^ y F}} unbuild hath_≍ @nat @zero value zero (refl @nat @zero) "
+transportSource = "let transport:[F:[nat; *]; value:zero F; zero F] ^ {y:nat ^ {proof:(zero hath_≍ @nat y) ^ y F}} recur hath_≍ @nat @zero value zero (refl @nat @zero) "
 
 naturalFold, vectorOne, vectorFold, vectorProofOne, vectorProofFold :: String
-naturalFold = "{n:nat ^ nat} unbuild nat zero {n:nat ^ {ih:nat ^ ih next}} ((zero next) next)"
+naturalFold = "{n:nat ^ nat} recur nat zero {n:nat ^ {ih:nat ^ ih next}} ((zero next) next)"
 vectorOne = "zero cons @nat zero (nil @nat)"
-vectorFold = "{n:nat ^ {value:(nat vec n) ^ nat vec n}} unbuild vec @nat (nil @nat) {n:nat ^ {head:nat ^ {tail:(nat vec n) ^ {ih:(nat vec n) ^ n cons @nat head ih}}}} (zero next) (" ++ vectorOne ++ ")"
+vectorFold = "{n:nat ^ {value:(nat vec n) ^ nat vec n}} recur vec @nat (nil @nat) {n:nat ^ {head:nat ^ {tail:(nat vec n) ^ {ih:(nat vec n) ^ n cons @nat head ih}}}} (zero next) (" ++ vectorOne ++ ")"
 vectorProofOne = "zero cons @nat (nil @nat) (refl @nat @zero)"
-vectorProofFold = "{n:nat ^ {value:(nat vec_proof n) ^ nat vec_proof n}} unbuild vec_proof @nat (nil @nat) {n:nat ^ {tail:(nat vec_proof n) ^ {ih:(nat vec_proof n) ^ {proof:(n hath_≍ @nat n) ^ n cons @nat ih proof}}}} (zero next) (" ++ vectorProofOne ++ ")"
+vectorProofFold = "{n:nat ^ {value:(nat vec_proof n) ^ nat vec_proof n}} recur vec_proof @nat (nil @nat) {n:nat ^ {tail:(nat vec_proof n) ^ {ih:(nat vec_proof n) ^ {proof:(n hath_≍ @nat n) ^ n cons @nat ih proof}}}} (zero next) (" ++ vectorProofOne ++ ")"
 
 compile :: String -> Either String SourceProgram
 compile = compileAs "inductive_example.tung"

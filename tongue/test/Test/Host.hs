@@ -13,7 +13,7 @@ import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
-  example <- exampleSource "host_effects.tung"
+  example <- fixtureSource "host_effects.tung"
   library <- loadLibrary ["_foreign.tung", "effect/file.tung", "finite/one.tung", "type/option.tung", "logic/and.tung", "logic/or.tung"]
   pure (tests (compileWith library "dependent_host.tung") example ++ requestCases)
 

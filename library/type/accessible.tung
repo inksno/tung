@@ -15,18 +15,18 @@ show let wellfounded: [A: *; smaller: [A; A; *]; *]
 
 ## recursion on an accessibility proof. `step` defineth the outcome at `a`
 ## from the outcomes at every smaller value.
-show let recur
+show let access_recur
   : [@A: *; @smaller: [A; A; *]; @motive: [A; *];
     step: [a: A; [b: A; b smaller a; b motive]; a motive]; a: A;
     smaller_accessible access: A accessible smaller a; a motive]
-  ^ a step {b, below ^ step recur b (b smaller_accessible below)}
+  ^ a step {b, below ^ step access_recur b (b smaller_accessible below)}
 
 ## recursion on every value of a wellfounded relation.
 show let wellfounded_recur
   : [@A: *; @smaller: [A; A; *]; @motive: [A; *];
     founded: A wellfounded smaller;
     step: [a: A; [b: A; b smaller a; b motive]; a motive]; a: A; a motive]
-  ^ step recur a (a founded)
+  ^ step access_recur a (a founded)
 
 ## wellfounded recursion with an explicit outcome motive.
 show let wellfounded_recur_toward
@@ -44,8 +44,8 @@ show let wellfounded_recur_by
   ^
   ## each measured value carrieth the original input and its equation.
   {at ^ [b: A; (b measure) = at; b motive]} wellfounded_recur_toward founded {
-    at, recur, c, equal ^
+    at, again, c, equal ^
       c step {
-        b, below ^ (b measure) recur (match equal { reflect ^ below }) b reflect
+        b, below ^ (b measure) again (match equal { reflect ^ below }) b reflect
       }
   } (a measure) a reflect

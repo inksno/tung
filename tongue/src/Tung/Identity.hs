@@ -86,7 +86,7 @@ internSymbols symbols = \symbol -> Map.findWithDefault symbol symbol canonical
   where
     canonical = Map.mapWithKey const symbols
 
--- the eliminator of a type or class, written `unbuild name`. its spelling
+-- the eliminator of a type or class, written `recur name`. its spelling
 -- containeth a space, so no source name can collide with it or name it.
 inductionSymbol :: SymbolId -> SymbolId
 inductionSymbol family = family {symbolName = inductionPrefix ++ symbolName family}
@@ -107,13 +107,13 @@ stripSymbolPrefix prefix symbol = case stripPrefix prefix (symbolName symbol) of
   Just name@(_ : _) -> Just symbol {symbolName = name}
   _ -> Nothing
 
--- a record's constructor hath no source name: `comatch` buildeth its values.
+-- a bundle's constructor hath no source name: `comatch` buildeth its values.
 -- its spelling keepeth the fields in order, as `wight.comatch.name.eld`, so a
 -- value printeth without the environment; the dot keepeth it out of source.
 recordConstructorName :: String -> [String] -> String
 recordConstructorName record fields = record ++ concatMap ('.' :) ("comatch" : fields)
 
--- the fields a record's constructor taketh, or nothing for another symbol.
+-- the fields a bundle's constructor taketh, or nothing for another symbol.
 recordFields :: SymbolId -> Maybe [String]
 recordFields symbol = case segments (symbolName symbol) of
   _ : "comatch" : fields -> Just fields
@@ -127,7 +127,7 @@ modelPrefix :: String
 modelPrefix = "model "
 
 inductionPrefix :: String
-inductionPrefix = "unbuild "
+inductionPrefix = "recur "
 
 importNamespace :: String -> String
 importNamespace path = fromMaybe path (stripExtension ".tung" path)

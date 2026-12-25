@@ -354,7 +354,7 @@ probeLine normaliser@Normaliser {probeLevel} family =
 -- line's type former at a fresh variable chooseth the rule: a universe, the
 -- interval, and a family or host type without parameters are constant lines,
 -- so a product over the interval carrieth its input unchanged; a product
--- coerceth its result at each input carried back along its domain; a record
+-- coerceth its result at each input carried back along its domain; a bundle
 -- coerceth each field; a path type composeth at each point along its line,
 -- its ends as the cases; a family without indices taketh a constructor to
 -- that constructor at the parameters' end, each field coerced along its
@@ -697,7 +697,7 @@ pathLayers = go []
     go layers neutral = (neutral, layers)
 
 -- a family's indices composed from one point to another in its index
--- telescope, along its parameters at each point, as a record's fields are,
+-- telescope, along its parameters at each point, as a bundle's fields are,
 -- with each side giving every index at a point where its face holdeth.
 composeIndices ::
   Normaliser ->

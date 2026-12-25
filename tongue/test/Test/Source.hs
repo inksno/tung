@@ -25,7 +25,7 @@ shadowingTests =
         ("a local binding hides its enclosing declaration's name", "let value ^ (let value ^ +1 yield value)", "value", "+1"),
         ("a case variable may share its declaration's name", "let predecessor:[ℕ; ℕ] ^ {0 ^ 0, predecessor next ^ predecessor}", "2 predecessor", "1"),
         ("a local function's binder is not a recursive reference", "let outer:[ℤ; ℤ] ^ {x ^ (let inner ^ {inner ^ inner} yield x inner)}", "+1 outer", "+1"),
-        ("capture surviveth fields and lets", "record box: * { value: ℤ } let keep: [ℤ; string; ℤ] ^ {x ^ (let stored ^ comatch box { value ^ x } yield {y ^ stored.value})}", "+1 keep 'ignored'", "+1"),
+        ("capture surviveth fields and lets", "bundle box: * { value: ℤ } let keep: [ℤ; string; ℤ] ^ {x ^ (let stored ^ comatch box { value ^ x } yield {y ^ stored.value})}", "+1 keep 'ignored'", "+1"),
         ("a product parameter may share its alias's name", "let endo ^ [endo:*; endo; endo]", "endo", "[A:*; A; A]")
       ]
   ]
@@ -340,7 +340,7 @@ rejectionTests =
           let twice:[n:ℕ; ℕ] ^ n add n
           let kept:[n:ℕ; e:(n twice) = (n twice); (n twice) = (n twice)] ^ match n { 0 ^ e, m next ^ e }
           """
-      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "unbuild ℕ"]),
+      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "recur ℕ"]),
     expectEq "a case function's input domains keep definitions folded" (Right 1) $ do
       program <-
         compile
@@ -350,7 +350,7 @@ rejectionTests =
           let given:[n:ℕ; f:[m:ℕ; (m twice) = (m twice); ℕ]; ℕ] ^ n f reflect
           let kept:[n:ℕ; ℕ] ^ n given { 0, _ ^ 0, m next, _ ^ m }
           """
-      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "unbuild ℕ"]),
+      pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "recur ℕ"]),
     expectEq "a constructor's field keepeth definitions folded" (Right "[@a: ℕ; (a twice) is~= (a twice); a kept]") $ do
       program <-
         compile
@@ -398,8 +398,8 @@ rejectionTests =
       map holeGoal . reverse . sourceHoles
         <$> compile
           """
-          record person:* { age:ℤ }
-          record holder:* { child:person, run:[ℤ; ℤ; ℤ] }
+          bundle person:* { age:ℤ }
+          bundle holder:* { child:person, run:[ℤ; ℤ; ℤ] }
           let plain:[p:person; p.age = p.age] ^ sorry
           let chained:[h:holder; h.child.age = h.child.age] ^ sorry
           let applied:[f:[ℤ; person]; x:ℤ; (x f).age = (x f).age] ^ sorry
@@ -409,7 +409,7 @@ rejectionTests =
       program <-
         compile
           """
-          record packed:* { value:ℤ, sure:value = value }
+          bundle packed:* { value:ℤ, sure:value = value }
           let inferred ^ {p:packed ^ p.sure}
           let unfinished:[p:packed; q:p.value = p.value; p.value = p.value] ^ sorry
           """
@@ -421,7 +421,7 @@ rejectionTests =
         <$> compileProject
           sourceModule
           (equalitySource ++ "bring people.tung other let proof:[p:other~person; p.age = p.age] ^ sorry")
-          (Map.singleton "people.tung" "show record person:* { age:ℤ }"),
+          (Map.singleton "people.tung" "show bundle person:* { age:ℤ }"),
     expectEq "a sorry recordeth its goal and named context" (Right [("A", [("A", "*"), ("b", "A box"), ("a", "A")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[A:*; *] {boxed:[A; A box]} let unbox:[@A:*; b:A box; A] ^ match b { a boxed ^ sorry }",

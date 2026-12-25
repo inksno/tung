@@ -3,7 +3,7 @@ bring oid/category.tung
 bring oid/semigroupoid.tung
 
 ## functor.
-show record ⇒: [A, B: *; @: A category; @: B category; *] {
+show bundle ⇒: [A, B: *; @: A category; @: B category; *] {
   object      : [A; B],
   map         : [@a₀, @a₁: A; a₀ ➝ a₁; (a₀ object) ➝ (a₁ object)],
   identity_map: [@a: A; ((category~identity @A @_ @a) map) = category~identity],

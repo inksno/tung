@@ -139,7 +139,7 @@ let lemma_·_cancel: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a 
 
 ## the primes of `l` with one `p` taken out: they multiply with `p` to the
 ## product of `l`, and with `p` put back hold what `l` doth.
-record taken: [p: ℕ; l: ℕ list; *] {
+bundle taken: [p: ℕ; l: ℕ list; *] {
   rest       : ℕ list,
   rest_primes: rest primes,
   product_=  : (p · (rest product)) = (l product),

@@ -57,7 +57,7 @@ primitiveDefinitions =
 
 -- `ℕ` is an inductive family with `0` and `next`, and `ℤ` one with
 -- `nonnegative` and `next_negative` over `ℕ`. each is checked like any
--- other and eliminated by `unbuild`. literals represent their values; the
+-- other and eliminated by `recur`. literals represent their values; the
 -- normaliser and the runner read a literal as its constructors.
 numberDefinitions :: Globals
 numberDefinitions = family integer [(integerPositiveId, fromNatural), (integerNegativeId, fromNatural)] (family natural [(naturalZeroId, Global natural []), (naturalSuccessorId, Pi Explicit (Global natural []) (Global natural []))] Map.empty)

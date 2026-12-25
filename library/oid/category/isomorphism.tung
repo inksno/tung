@@ -4,7 +4,7 @@ bring oid/category/functor.tung
 bring oid/semigroupoid.tung
 
 ## an isomorphism between the objects.
-show record ≅: [@: object category; a, b: object; *] {
+show bundle ≅: [@: object category; a, b: object; *] {
   forth     : a ➝ b,
   back      : b ➝ a,
   forth_back: (forth ▽ back) = (category~identity @object @_ @a),

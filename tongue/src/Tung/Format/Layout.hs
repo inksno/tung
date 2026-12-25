@@ -7,7 +7,7 @@
 -- consecutive case rows of one indentation and column count align their
 -- columns and `^` when the result still fitteth. zero-width tags in the laid
 -- out lines mark a row's start, its column ends, and its `^` or `;`; a row
--- whose patterns wrap is not aligned. the members of a type, record, or class
+-- whose patterns wrap is not aligned. the members of a type, bundle, or class
 -- are rows of one column whose `:` is aligned.
 module Tung.Format.Layout
   ( Doc (..),
