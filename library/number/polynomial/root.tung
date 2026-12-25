@@ -311,41 +311,6 @@ record least: [@: R continuum; f: [R; R; R]; *] {
     ((a f b) + ((former f latter) -)) nonnegative]
 }
 
-let times_nonnegative: [@: R continuum; n: ℕ; (n times (one @R)) nonnegative]
-  ^ match n {
-    0      ^ zero_nonnegative,
-    m next ^ (m times_nonnegative) add one_nonnegative
-  }
-
-let power_one
-  : [@: R continuum; n: ℕ; ((n (power_two @R)) + (one -)) nonnegative]
-  ^ match n {
-    0      ^ zero_nonnegative as (((one @R) ring~+_-) symmetry),
-    m next ^ (
-      let above: ((m (power_two @R)) + (one -)) nonnegative ^ m power_one
-      yield ((above add above) add one_nonnegative) as
-        (>{‥, m power_two, list~empty} solve
-          (((v₀ + (one -)) + (v₀ + (one -))) + one) ((v₀ + v₀) + (one -))
-          reflect)
-    )
-  }
-
-let power_times
-  : [@: R continuum; n: ℕ; ((n (power_two @R)) + ((n times one) -)) nonnegative]
-  ^ match n {
-    0 ^
-      (one_nonnegative @R) as
-        (>{‥, (one @R), list~empty} solve v₀ (v₀ + (zero -)) reflect),
-    m next ^ (
-      let above: ((m (power_two @R)) + (one -)) nonnegative ^ m power_one
-      let more: ((m (power_two @R)) + ((m times one) -)) nonnegative
-        ^ m power_times
-      yield (more add above) as
-        (>{‥, m power_two, m times one, list~empty} solve
-          ((v₀ + (v₁ -)) + (v₀ + (one -))) ((v₀ + v₀) + ((v₁ + one) -)) reflect)
-    )
-  }
-
 ## `e` is the fall from `p` to `v`, which `limit` bounds at each halving, so
 ## it is nothing.
 let lemma_fall
@@ -354,9 +319,9 @@ let lemma_fall
     bound: (limit + (((n power_two) · (p + (w -))) -)) nonnegative;
     (limit + ((n times (p + (v -))) -)) nonnegative]
   ^ (
-    let above: ((n (power_two @R)) + (one -)) nonnegative ^ n power_one
+    let above: ((n (power_two @R)) + (one -)) nonnegative ^ n power_two_one
     let more: ((n (power_two @R)) + ((n times one) -)) nonnegative
-      ^ n power_times
+      ^ n power_two_times
     yield
       ((bound add
         (((above add one_nonnegative) multiply low) add (more multiply fall)))
@@ -640,7 +605,7 @@ let value_on_square
       limit                       ^ (((c ‥ l) value a z) ‖) + (r · k.limit),
       n bound x′ y′ x_near y_near ^ (
         let m ^ n (power_two @R)
-        let above: (m + (one -)) nonnegative ^ n power_one
+        let above: (m + (one -)) nonnegative ^ n power_two_one
         let m_nonnegative: m nonnegative
           ^ (above add one_nonnegative) as
             (>{‥, m, list~empty} solve ((v₀ + (one -)) + one) v₀ reflect)

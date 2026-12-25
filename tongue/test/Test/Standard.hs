@@ -49,6 +49,7 @@ group = do
       ++ groupCases library
       ++ classicalCases library
       ++ polynomialCases library
+      ++ calculusCases library
       ++ setCases library
       ++ rationalCases library
       ++ realCases library
@@ -1209,7 +1210,7 @@ oneDataTypeCase files = firstWrittenFault files \path _ declarations ->
     _ -> Nothing
 
 -- classical logic is only for who bringeth it: no library module may, but
--- those of the classical real line and the roots of polynomials over it, and
+-- those of the classical real line, its integrals, and the roots of polynomials over it, and
 -- nothing else may bring those.
 classicalImportCase :: [(FilePath, String)] -> Test
 classicalImportCase files = firstModuleFault files \path name declarations ->
@@ -1218,7 +1219,36 @@ classicalImportCase files = firstModuleFault files \path name declarations ->
     else Nothing
   where
     classical name =
-      name `elem` ["logic/classical.tung", "number/continuum_real.tung", "number/polynomial/root.tung"]
+      name `elem` ["calculus/integral.tung", "logic/classical.tung", "number/continuum_real.tung", "number/polynomial/root.tung"]
+
+-- both parts of the fundamental theorem of calculus use `peirce` alone and hold
+-- of the real line. the second needeth its ends in order, and the rise of the
+-- function from the first end to the second.
+calculusCases :: Library -> [Test]
+calculusCases library =
+  [ expectEq (name ++ " resteth on peirce's law alone") (Right ["classical~peirce"]) do
+      checked <- libraryModule library "calculus/integral.tung"
+      audit <- Source.auditProof checked name
+      pure [Source.dependencyName used | used <- Source.auditDependencies audit, Source.dependencyKind used `elem` [Source.AxiomDependency, Source.SorryDependency]]
+  | name <- ["∫_∂", "∂_∫"]
+  ]
+    ++ [ accepts "an integral over the real line hath its function for derivative" $
+           calculus "let first:[f:[line; line]; a, b:line; f continuous a b; f ∂ (f ∫ a) a b] ^ f ∫_∂ a b",
+         accepts "the integral of a derivative over the real line is a rise" $
+           calculus (second "a derivative~at_most b" "((b f) + ((a f) -))"),
+         rejectContaining "an integral needeth its ends in order" "unify" $
+           calculus (second "b derivative~at_most a" "((b f) + ((a f) -))"),
+         rejectContaining "the rise goeth from the first end to the second" "unify" $
+           calculus (second "a derivative~at_most b" "((a f) + ((b f) -))")
+       ]
+  where
+    second order rise =
+      "let second:[f, g:[line; line]; a, b:line; order:" ++ order ++ "; law:g ∂ f a b; smooth:g continuous a b; (g ∫ a b) = " ++ rise ++ "] ^ f ∂_∫ g a b order law smooth"
+    calculus source =
+      compileWith library "calculus_test.tung" $
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/total/hath_add", "algebra/total/hath_negate", "calculus/derivative", "calculus/integral", "homotopy/quotient", "is", "number/continuum_real", "number/real", "number/real_quotient"]]
+          ++ " let line:* ^ ℝ quotient ≈ "
+          ++ source
 
 -- the fundamental theorem of algebra useth `peirce` alone, holdeth of every
 -- polynomial that is not constant, and needeth its leading coefficient.

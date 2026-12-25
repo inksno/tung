@@ -209,3 +209,42 @@ show let halve: [@: R continuum; a: R; held: (a + a) nonnegative; a nonnegative]
         (>{‥, a, list~empty} solve (v₀ + v₀) (((v₀ -) + (v₀ -)) -) reflect))
         ((a -) positive_+ (a -) (no not_nonnegative) (a turn no))) initial
   }
+
+## a multiple of `one` is nonnegative.
+show let times_nonnegative
+  : [@: R continuum; n: ℕ; (n times (one @R)) nonnegative]
+  ^ match n {
+    0      ^ zero_nonnegative,
+    m next ^ (m times_nonnegative) add one_nonnegative
+  }
+
+## a power of two is at least `one`.
+show let power_two_one
+  : [@: R continuum; n: ℕ; ((n (power_two @R)) + (one -)) nonnegative]
+  ^ match n {
+    0      ^ zero_nonnegative as (((one @R) ring~+_-) symmetry),
+    m next ^ (
+      let above: ((m (power_two @R)) + (one -)) nonnegative ^ m power_two_one
+      yield ((above add above) add one_nonnegative) as
+        (>{‥, m power_two, list~empty} solve
+          (((v₀ + (one -)) + (v₀ + (one -))) + one) ((v₀ + v₀) + (one -))
+          reflect)
+    )
+  }
+
+## a power of two is at least its exponent.
+show let power_two_times
+  : [@: R continuum; n: ℕ; ((n (power_two @R)) + ((n times one) -)) nonnegative]
+  ^ match n {
+    0 ^
+      (one_nonnegative @R) as
+        (>{‥, (one @R), list~empty} solve v₀ (v₀ + (zero -)) reflect),
+    m next ^ (
+      let above: ((m (power_two @R)) + (one -)) nonnegative ^ m power_two_one
+      let more: ((m (power_two @R)) + ((m times one) -)) nonnegative
+        ^ m power_two_times
+      yield (more add above) as
+        (>{‥, m power_two, m times one, list~empty} solve
+          ((v₀ + (v₁ -)) + (v₀ + (one -))) ((v₀ + v₀) + ((v₁ + one) -)) reflect)
+    )
+  }

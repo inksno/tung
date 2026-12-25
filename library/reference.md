@@ -17,13 +17,14 @@ ascii spelling of its class name.
   morphisms compose only where their ends meet.
 - `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
   classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
-  its other laws follow from it. only `number/continuum_real.tung` and
-  `number/polynomial/root.tung` may bring it, no other module may bring those,
-  and `often.tung` showeth none of them, so what is constructive stayeth so. its laws are for
+  its other laws follow from it. only `number/continuum_real.tung`,
+  `number/polynomial/root.tung`, and `calculus/integral.tung` may bring it, no
+  other module may bring those, and `often.tung` showeth none of them, so what is constructive stayeth so. its laws are for
   propositions: `¬_¬_type_¬` proveth, with no axiom, that double negation
   cannot hold of every type.
 - `homotopy/` holdeth paths, equivalences, and what is built from them:
   quotients, truncations, fibres, and truth values.
+- `calculus/` holdeth derivatives and integrals.
 - `finite/` holdeth the types with a known number of values, `number/` the
   number types, `collection/` the containers of many values, and `level/` what
   changeth a type's universe. the theory of one type standeth beside it.
@@ -50,9 +51,19 @@ ascii spelling of its class name.
   completeness is `place`, the value that digits in base two write.
   `ℝ quotient ≈` is one through `number/continuum_real.tung`, which needeth
   `peirce`. `number/polynomial/root.tung` proveth the fundamental theorem of
-  algebra over any such field by d'alembert's argument, and stateth it for the
+  algebra over any such field by argand's argument, and stateth it for the
   real line as `fundamental_theorem_real`. a root is found by excluded middle,
   so nothing computeth it.
+- `calculus/` holdeth the calculus of any `continuum`. `derivative.tung` hath
+  `continuous` and the relation `∂`, where `g ∂ f a b` saith that `g` is the
+  derivative of `f` at each point of `[a, b]`, one-sided at the ends.
+  `integral.tung` hath riemann's integral: `c area f a b` saith that `c` is the
+  integral, and `f ∫ a b` is that value, or `zero` where there is none. the
+  fundamental theorem is `∫_∂`, that the integral of a continuous function up
+  to `x` hath it for derivative, and `∂_∫`, that the integral of a continuous
+  derivative is the rise of its function; `∂_area` needeth only that the
+  derivative have an integral. a bound that is found, not given, is a
+  truncated `radius`.
 - `algebra/total/ring_solve.tung` proveth an identity of commutative rings by
   comparing normal forms. a proof about a concrete ring should state such an
   identity over any `ring_commutative` first, since the checker otherwise
