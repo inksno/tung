@@ -46,6 +46,12 @@ ascii spelling of its class name.
   `number/real.tung` its order and the laws that hold up to `≈`, and
   `number/real_quotient.tung` the real line for proofs, where those laws
   hold in `=`.
+- `number/arithmetic.tung` proveth the fundamental theorem of arithmetic with no
+  axiom. `n factors` computeth the primes of `n` as a list, and
+  `fundamental_theorem` saith that they are primes, that their product is `n`
+  when `n` is above zero, and that any primes with that product have the same
+  `bag`, which is how "but for their order" is said. it resteth on `euclid` of
+  `natural_division.tung` and `put_put` of `collection/bag.tung`.
 - `algebra/total/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.

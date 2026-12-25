@@ -329,6 +329,15 @@ numberCases library =
       [("5 Σ {i ^ i}", "10"), ("2 power 10", "1024"), ("5 !", "120"), ("5 choose 2", "10"), ("91 least_divisor", "7"), ("3 prime_above", "7")],
     accepts "the counting, prime, and diagonal theorems apply at concrete values" $
       counted theorems,
+    normalisesAll
+      "prime factors compute in increasing order"
+      (factored "")
+      [("360 factors", "2 ‥ (2 ‥ (2 ‥ (3 ‥ (3 ‥ (5 ‥ list~empty)))))"), ("97 factors", "97 ‥ list~empty"), ("1 factors", "list~empty @ℕ"), ("0 factors", "list~empty @ℕ")],
+    axiomFree "the fundamental theorem of arithmetic useth no axiom" (factored factorings) ["whole", "ordered", "other"],
+    rejectContaining "zero is no product of primes" "cannot unify" $
+      factored "let bad ^ 0 fundamental_theorem reflect",
+    rejectContaining "factors with another product are not the same primes" "cannot unify" $
+      factored "let bad: [l₀, l₁: ℕ list; l₀ primes; l₁ primes; (l₀ to @(ℕ bag)) = (l₁ to @(ℕ bag))] ^ {l₀, l₁, p, q ^ l₀ unique l₁ p q reflect}",
     rejectContaining "a wrong sum is rejected" "cannot unify" $
       counted "let bad: (4 Σ {i ^ i}) = 7 ^ reflect",
     rejectContaining "no number reacheth the diagonal subset" "cannot unify" $
@@ -372,6 +381,14 @@ numberCases library =
         }
       """
     counted source = compileWith library "counting_test.tung" (counting ++ source)
+    factored source = compileWith library "arithmetic_test.tung" (counting ++ "bring class/hath_to.tung bring collection/bag.tung bring collection/list.tung bring logic/and.tung bring number/arithmetic.tung " ++ source)
+    factorings =
+      """
+      let whole: [n: ℕ; positive: 0 below n; ((n factors) product) = n] ^ n factors_product positive
+      let ordered: [b: ℕ bag; ((b bag~put 2) bag~put 3) = ((b bag~put 3) bag~put 2)] ^ b put_put 2 3
+      let other: [n: ℕ; positive: 0 below n; l: ℕ list; l_primes: l primes; equal: (l product) = n; (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))] ^
+        l (((n fundamental_theorem positive) project₁) project₁) l_primes equal
+      """
     counting =
       """
       bring algebra/total/hath_add.tung

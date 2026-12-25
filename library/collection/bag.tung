@@ -1,4 +1,5 @@
 bring algebra/order/hath_at_most.tung
+bring algebra/order/order_partial.tung
 bring algebra/order/order_total.tung
 bring algebra/total/hath_add.tung
 bring algebra/total/hath_multiply.tung
@@ -88,6 +89,174 @@ show let put: [@: A order_total; entry… counted proof: A bag; a: A; A bag]
         }
         ((entry… map project₀) put_sorted a
           ((entry… keys_sorted) holdeth_to proof))))
+
+let lemma_put_same
+  : [@: A order_total; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
+    below: (a ≤ b) = yea; above: (b ≤ a) = yea;
+    (((b ⸴ k) ‥ entry…) put_entry a) = ((b ⸴ (k next)) ‥ entry…)]
+  ^ ({
+    c ^
+      c if ((b ≤ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
+        ((b ⸴ k) ‥ (entry… put_entry a))
+  } leibnitz below) transit
+    ((_ if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))) leibnitz
+      above)
+
+let lemma_put_before
+  : [@: A order_total; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
+    below: (a ≤ b) = yea; above: (b ≤ a) = nay;
+    (((b ⸴ k) ‥ entry…) put_entry a) = ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))]
+  ^ ({
+    c ^
+      c if ((b ≤ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
+        ((b ⸴ k) ‥ (entry… put_entry a))
+  } leibnitz below) transit
+    ((_ if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))) leibnitz
+      above)
+
+let lemma_put_after
+  : [@: A order_total; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
+    below: (a ≤ b) = nay;
+    (((b ⸴ k) ‥ entry…) put_entry a) = ((b ⸴ k) ‥ (entry… put_entry a))]
+  ^ {
+    c ^
+      c if ((b ≤ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
+        ((b ⸴ k) ‥ (entry… put_entry a))
+  } leibnitz below
+
+## what lieth above a value lieth above everything at most it.
+let lemma_above
+  : [@: A order_total; a, b, c: A; below: (b ≤ a) = yea; above: (c ≤ a) = nay;
+    (c ≤ b) = nay]
+  ^ (c ≤ b) inspect @𝟚 @{d ^ d = nay} {
+    yea, known ^ match ((c ≤_yea_transit b a known below)
+      symmetry) transit above {},
+    nay, _ ^ reflect
+  }
+
+## putting `a` and then a greater `c` is putting `c` and then `a`.
+let lemma_put_entry_below
+  : [@: A order_total; entry…: (A ∧ ℕ) list; a, c: A; below: (a ≤ c) = yea;
+    above: (c ≤ a) = nay;
+    ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)]
+  ^ match entry… {
+    list~empty ^
+      (a lemma_put_after 0 list~empty c above) transit
+        ((c lemma_put_before 0 list~empty a below above) symmetry),
+    (b ⸴ k) ‥ leftover ^ (
+      let entries ^ (b ⸴ k) ‥ leftover
+      let goal: *
+        ^ ((entries put_entry a) put_entry c) =
+          ((entries put_entry c) put_entry a)
+      yield (a ≤ b) inspect @𝟚 @{_ ^ goal} {
+        yea, a_below ^ (b ≤ a) inspect @𝟚 @{_ ^ goal} {
+          yea, b_below ^ (
+            let c_above ^ a lemma_above b c b_below above
+            yield >{transit,
+              (_ put_entry c) leibnitz
+                (b lemma_put_same k leftover a a_below b_below),
+              b lemma_put_after (k next) leftover c c_above,
+              (b lemma_put_same k (leftover put_entry c) a a_below b_below)
+                symmetry,
+              (_ put_entry a) leibnitz
+                ((b lemma_put_after k leftover c c_above) symmetry)
+            }
+          ),
+          nay, b_above ^ (
+            let former
+              : ((entries put_entry a) put_entry c) =
+                ((a ⸴ 0) ‥ (entries put_entry c))
+              ^ ((_ put_entry c) leibnitz
+                (b lemma_put_before k leftover a a_below b_above)) transit
+                (a lemma_put_after 0 entries c above)
+            let latter
+              : ((a ⸴ 0) ‥ (entries put_entry c)) =
+                ((entries put_entry c) put_entry a)
+              ^ (c ≤ b) inspect @𝟚 @{
+                _ ^
+                  ((a ⸴ 0) ‥ (entries put_entry c)) =
+                    ((entries put_entry c) put_entry a)
+              } {
+                yea, c_below ^
+                  (b ≤ c) inspect @𝟚 @{
+                    _ ^
+                      ((a ⸴ 0) ‥ (entries put_entry c)) =
+                        ((entries put_entry c) put_entry a)
+                  } {
+                    yea, c_same ^
+                      ((b lemma_put_same k leftover c c_below c_same) symmetry)
+                        rewrite @_ @_ @_ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
+                        ((b lemma_put_before (k next) leftover a a_below
+                          b_above) symmetry),
+                    nay, c_before ^
+                      ((b lemma_put_before k leftover c c_below c_before)
+                        symmetry) rewrite @_ @_ @_ @{
+                          l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)
+                        }
+                        ((c lemma_put_before 0 entries a below above) symmetry)
+                  },
+                nay, c_after ^
+                  ((b lemma_put_after k leftover c c_after) symmetry) rewrite @_
+                    @_ @_ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
+                    ((b lemma_put_before k (leftover put_entry c) a a_below
+                      b_above) symmetry)
+              }
+            yield former transit latter
+          )
+        },
+        nay, a_after ^ (
+          let c_after ^ a lemma_above b c (a ≤_flip b a_after) above
+          yield >{transit,
+            (_ put_entry c) leibnitz (b lemma_put_after k leftover a a_after),
+            b lemma_put_after k (leftover put_entry a) c c_after,
+            ((b ⸴ k) ‥) leibnitz
+              (leftover lemma_put_entry_below a c below above),
+            (b lemma_put_after k (leftover put_entry c) a a_after) symmetry,
+            (_ put_entry a) leibnitz
+              ((b lemma_put_after k leftover c c_after) symmetry)
+          }
+        )
+      }
+    )
+  }
+
+let lemma_put_entry_commute
+  : [@: A order_total; entry…: (A ∧ ℕ) list; a, c: A;
+    ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)]
+  ^ (
+    let goal: *
+      ^ ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)
+    yield (a ≤ c) inspect @𝟚 @{_ ^ goal} {
+      yea, below ^ (c ≤ a) inspect @𝟚 @{_ ^ goal} {
+        yea, above ^
+          (a ≤_= c below above) rewrite @A @a @c @{
+            d ^
+              ((entry… put_entry a) put_entry d) =
+                ((entry… put_entry d) put_entry a)
+          } reflect,
+        nay, above ^ entry… lemma_put_entry_below a c below above
+      },
+      nay, above ^
+        (entry… lemma_put_entry_below c a (a ≤_flip c above) above) symmetry
+    }
+  )
+
+## bags of the same entries are the same, whatever proveth them sorted.
+let lemma_counted_=
+  : [@: A order_total; @l₀, @l₁: (A ∧ ℕ) list; equal: l₀ = l₁;
+    @former: (l₀ keys_sorted) holdeth; @latter: (l₁ keys_sorted) holdeth;
+    (l₀ counted @A @keys_sorted former) = (l₁ counted @A @keys_sorted latter)]
+  ^ match equal {
+    reflect ^
+      (l₀ counted) leibnitz ((l₀ keys_sorted) holdeth_unique former latter)
+  }
+
+## the order in which two values are put into a bag is unseen.
+show let put_put
+  : [@: A order_total; b: A bag; a, c: A; ((b put a) put c) = ((b put c) put a)]
+  ^ match b {
+    entry… counted _ ^ (entry… lemma_put_entry_commute a c) lemma_counted_=
+  }
 
 ## a bag holding `a` once.
 show let singleton: [@: A order_total; a: A; A bag] ^ empty put a
