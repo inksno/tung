@@ -1,13 +1,6 @@
 bring algebra/continuum.tung
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
 bring algebra/hath_norm.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
@@ -16,23 +9,23 @@ bring algebra/semiring.tung
 bring class/hath_cardinality.tung
 bring collection/list.tung
 bring collection/list_theorem.tung
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/quotient.tung
 bring homotopy/truth.tung
-bring is.tung
 bring logic/and.tung
 bring logic/classical.tung
 bring logic/or.tung
 bring number/complex.tung
+bring number/complex_real.tung
 bring number/continuum_real.tung
 bring number/natural.tung
 bring number/polynomial.tung
 bring number/real.tung
 bring number/real_quotient.tung
 bring number/ring_complex.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
+bring order/order_decidable.tung
 
 # argand's proof of the fundamental theorem of algebra over any
 # `continuum`. the norm of a polynomial is least somewhere: far away it is
@@ -119,12 +112,12 @@ let lemma_near
   }
 
 let lemma_place
-  : [@: R continuum; digits: [ℕ; 𝟚]; n: ℕ; a: R; same: (digits whole n) = a;
+  : [@: R continuum; digits: [ℕ; 𝟚]; n: ℕ; a: R; equal: (digits whole n) = a;
     n cell a (digits place)]
   ^ ((digits place_from n) as
-    ({w ^ ((n power_two) · (digits place)) + (w -)} leibnitz same)) ⸴
+    ({w ^ ((n power_two) · (digits place)) + (w -)} leibnitz equal)) ⸴
     ((digits place_to n) as
-      ({w ^ (w + one) + (((n power_two) · (digits place)) -)} leibnitz same))
+      ({w ^ (w + one) + (((n power_two) · (digits place)) -)} leibnitz equal))
 
 let lemma_unit: [@: R continuum; digits: [ℕ; 𝟚]; (digits place) unit_interval]
   ^ ((digits place_from 0) as
@@ -817,7 +810,7 @@ let low_make
 ## multiplieth it.
 bundle lowest: [@: R continuum; f: [R complex; R complex]; size: ℕ; *] {
   order: ℕ,
-  within: (order ≤ size) = yea,
+  within: (order ⊑ size) = yea,
   lead: R complex,
   lead_apart: lead ≠ zero,
   rest: [R complex; R complex],
@@ -847,19 +840,19 @@ let lowest_make
       h law ^ >{‥, a, h, list~empty} solve v₀ (one · (v₀ + (v₁ · zero))) reflect
     },
     c ‥ m ^ match c ring_complex~zero_decide {
-      same inject₀ ^ (
+      equal inject₀ ^ (
         let k ^ m lowest_make a apart
         yield comatch {
           order  ^ k.order next,
           within ^
             ((c ‥_cardinality m) symmetry) rewrite @ℕ @((m cardinality) next)
-              @((c ‥ m) cardinality) @{n ^ ((k.order next) ≤ n) = yea} k.within,
+              @((c ‥ m) cardinality) @{n ^ ((k.order next) ⊑ n) = yea} k.within,
           lead         ^ k.lead,
           lead_apart   ^ k.lead_apart,
           rest         ^ k.rest,
           rest_bounded ^ k.rest_bounded,
           h law        ^
-            ({c ^ c + (h · (m value a h))} leibnitz same) transit
+            ({c ^ c + (h · (m value a h))} leibnitz equal) transit
               (({v ^ zero + (h · v)} leibnitz (h k.law)) transit
                 (>{‥, h, h power k.order, k.lead + (h · (h k.rest)), list~empty}
                   solve (zero + (v₀ · (v₁ · v₂))) ((v₀ · v₁) · v₂) reflect))
@@ -913,8 +906,8 @@ let lemma_four
 let probe
   : [@: R continuum; c: R complex; n: ℕ;
     each: [w: R complex; ((c · (w power n)) real) nonnegative]; w, z: R complex;
-    same: (w power n) = z; ((c · z) real) nonnegative]
-  ^ (w each) as ({z ^ (c · z) real} leibnitz same)
+    equal: (w power n) = z; ((c · z) real) nonnegative]
+  ^ (w each) as ({z ^ (c · z) real} leibnitz equal)
 
 let unit_square: [@: R continuum; ((complex~unit @R) · complex~unit) = (one -)]
   ^ +i leibnitz_both
@@ -931,22 +924,22 @@ let sign
   ^ match n {
     0      ^ reflect inject₀,
     m next ^ match m sign {
-      same inject₀ ^
-        (({p ^ (one -) · p} leibnitz same) transit
+      equal inject₀ ^
+        (({p ^ (one -) · p} leibnitz equal) transit
           (>{‥, (one @(R complex)), list~empty} solve ((one -) · one) (one -)
             reflect)) inject₁,
-      same inject₁ ^
-        (({p ^ (one -) · p} leibnitz same) transit
+      equal inject₁ ^
+        (({p ^ (one -) · p} leibnitz equal) transit
           (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -)) single
             reflect)) inject₀
     }
   }
 
 let odd_power
-  : [@: R continuum; w, z: R complex; n: ℕ; same: (w · w) = z;
+  : [@: R continuum; w, z: R complex; n: ℕ; equal: (w · w) = z;
     (w power ((n double) next)) = (w · (z power n))]
   ^ (w · _) leibnitz
-    ((w power_double n) transit ({z ^ z power n} leibnitz same))
+    ((w power_double n) transit ({z ^ z power n} leibnitz equal))
 
 ## each odd power is able.
 let able_odd: [@: R continuum; n: ℕ; ((n double) next) (able @R)] ^ {
@@ -970,25 +963,25 @@ let able_odd: [@: R continuum; n: ℕ; ((n double) next) (able @R)] ^ {
     let second: ((i -) power k) = ((i -) · ((one -) power n))
       ^ (i -) odd_power (one -) n below
     yield match n (sign @R) {
-      same inject₀ ^
+      equal inject₀ ^
         c lemma_four right left
           (c probe k each i i
             (first transit
-              (((i · _) leibnitz same) transit
+              (((i · _) leibnitz equal) transit
                 (>{‥, i, list~empty} solve (v₀ · one) v₀ reflect))))
           (c probe k each (i -) (i -)
             (second transit
-              ((((i -) · _) leibnitz same) transit
+              ((((i -) · _) leibnitz equal) transit
                 (>{‥, i, list~empty} solve ((v₀ -) · one) (v₀ -) reflect)))),
-      same inject₁ ^
+      equal inject₁ ^
         c lemma_four right left
           (c probe k each (i -) i
             (second transit
-              ((((i -) · _) leibnitz same) transit
+              ((((i -) · _) leibnitz equal) transit
                 (>{‥, i, list~empty} solve ((v₀ -) · (one -)) v₀ reflect))))
           (c probe k each i (i -)
             (first transit
-              (((i · _) leibnitz same) transit
+              (((i · _) leibnitz equal) transit
                 (>{‥, i, list~empty} solve (v₀ · (one -)) (v₀ -) reflect))))
     }
   )
@@ -1057,18 +1050,18 @@ let able_twice
   }
 
 let lemma_half
-  : [P: [ℕ; *]; n: ℕ; odd: [m: ℕ; (m ≤ n) = yea; ((m double) next) P];
-    even: [m: ℕ; m natural~below n; ((m next) double) P]; (n next) P]
+  : [P: [ℕ; *]; n: ℕ; odd: [m: ℕ; (m ⊑ n) = yea; ((m double) next) P];
+    even: [m: ℕ; m natural~< n; ((m next) double) P]; (n next) P]
   ^ match n {
     0      ^ 0 odd reflect,
     k next ^ {m ^ (m next) P} lemma_half k even {
       m, held ^
-        (m next) odd ((m next) ≤_yea_transit k (k next) held (k ≤_+_former 1))
+        (m next) odd ((m next) ⊑_yea_transit k (k next) held (k ⊑_+_former 1))
     }
   }
 
 let lemma_able
-  : [@: R continuum; fuel, n: ℕ; held: n natural~below fuel;
+  : [@: R continuum; fuel, n: ℕ; held: n natural~< fuel;
     root: [R complex; R complex];
     law: [z: R complex; ((z root) · (z root)) = z]; (n next) (able @R)]
   ^ match fuel {
@@ -1077,7 +1070,7 @@ let lemma_able
       (able @R) lemma_half n {m, _ ^ m (able_odd @R)} {
         m, under ^
           (m next) able_twice
-            (f lemma_able m ((m next) ≤_yea_transit n f under held) root law)
+            (f lemma_able m ((m next) ⊑_yea_transit n f under held) root law)
             root law
       }
   }
@@ -1086,7 +1079,7 @@ let lemma_able
 let able_every
   : [@: R continuum; n: ℕ; root: [R complex; R complex];
     law: [z: R complex; ((z root) · (z root)) = z]; (n next) (able @R)]
-  ^ (n next) lemma_able n (n below_next) root law
+  ^ (n next) lemma_able n (n <_next) root law
 
 # where a polynomial is not `zero`, some step maketh its norm less: its least
 # power of the step can point against the value there, and for a short step
@@ -1396,7 +1389,7 @@ let descent
       (((c + ((h power (n next)) · (b + (h · (h r))))) ‖) + ((c ‖) -))
         nonnegative]; c = zero]
   ^ match c ring_complex~zero_decide {
-    same inject₀  ^ same,
+    equal inject₀ ^ equal,
     apart inject₁ ^ (
       let known: ((c conjugate) · b) = zero
         ^ ((c conjugate) · b) held {
@@ -1464,7 +1457,7 @@ let lemma_zero
 let lemma_low
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
     apart: a ≠ zero;
-    each: [n: ℕ; (n ≤ (l cardinality)) = yea; (n next) (able @R)];
+    each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     m: ((c ‥ l) value a _) low; e: c expand l a m.place;
     k: (e.rest value a _) lowest (e.rest cardinality); ((c ‥ l) value a _) root]
   ^ comatch {
@@ -1472,14 +1465,14 @@ let lemma_low
     law  ^
       c lemma_zero l a m.place m.law e k
         (k.order each
-          ((({n ^ k.order ≤ n} leibnitz e.cardinality_kept) symmetry) transit
+          ((({n ^ k.order ⊑ n} leibnitz e.cardinality_kept) symmetry) transit
             k.within))
   }
 
 let lemma_low_place
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
     apart: a ≠ zero;
-    each: [n: ℕ; (n ≤ (l cardinality)) = yea; (n next) (able @R)];
+    each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     m: ((c ‥ l) value a _) low; e: c expand l a m.place;
     ((c ‥ l) value a _) root]
   ^ c lemma_low l a apart each m e (e.rest lowest_make a apart)
@@ -1487,7 +1480,7 @@ let lemma_low_place
 let lemma_centre
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
     apart: a ≠ zero;
-    each: [n: ℕ; (n ≤ (l cardinality)) = yea; (n next) (able @R)];
+    each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     m: ((c ‥ l) value a _) low; ((c ‥ l) value a _) root]
   ^ c lemma_low_place l a apart each m (c make_expand l a m.place)
 
@@ -1496,13 +1489,13 @@ let lemma_centre
 let lemma_root
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
     apart: a ≠ zero;
-    each: [n: ℕ; (n ≤ (l cardinality)) = yea; (n next) (able @R)];
+    each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     ((c ‥ l) value a _) root]
   ^ c lemma_centre l a apart each (c low_make l a apart)
 
 let lemma_one_apart: [@: R continuum; (one @(R complex)) ≠ zero] ^ {
-  same ^ (
-    let known: (one @R) = zero ^ real leibnitz same
+  equal ^ (
+    let known: (one @R) = zero ^ real leibnitz equal
     yield
       ((zero_nonnegative @R) as
         ((group_add~zero_- symmetry) transit (- leibnitz (known symmetry))))
@@ -1549,6 +1542,5 @@ show let fundamental_theorem
 ## polynomial of degree one or more whose leading coefficient `a` is not `zero`
 ## hath a root.
 show let fundamental_theorem_real
-  : [c: (ℝ quotient ≈) complex; l: ((ℝ quotient ≈) complex) list;
-    a: (ℝ quotient ≈) complex; apart: a ≠ zero; ((c ‥ l) value a _) root]
+  : [c: ℂ; l: ℂ list; a: ℂ; apart: a ≠ zero; ((c ‥ l) value a _) root]
   ^ c fundamental_theorem l a apart

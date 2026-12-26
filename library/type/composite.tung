@@ -1,6 +1,6 @@
 bring class/functor.tung
 bring combinator.tung
-bring is.tung
+bring equal.tung
 bring oid/category.tung
 bring oid/category/isomorphism.tung
 

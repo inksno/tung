@@ -1,6 +1,8 @@
 bring algebra/hath_add.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
+
+show +
 
 show class semigroup_+: [carrier: *; *] carrier hath_+ {
   +_+: [a, b, c: carrier; ((a + b) + c) = (a + (b + c))]

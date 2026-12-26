@@ -1,8 +1,6 @@
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_multiply.tung
-bring is.tung
+bring equal.tung
 bring type/option.tung
 
 ## a value that `·` keepeth when it cometh first: the leftmost `some`

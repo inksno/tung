@@ -1,10 +1,9 @@
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
 bring algebra/hath_reciprocate.tung
-bring algebra/hath_zero.tung
 bring algebra/ring.tung
-bring finite/zero.tung
-bring is.tung
+bring equal.tung
+
+show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
+  +_·, zero_·, ·_zero, -, -+, +_-, /, /·
 
 ## a ring whose `one` is not `zero` and in which every value but `zero` hath
 ## a reciprocal on both sides, so `b /· a` divideth `a` by `b`. when

@@ -1,0 +1,105 @@
+bring equal.tung
+bring finite/two.tung
+bring order/lattice_bounded.tung
+bring order/lattice_distributive.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
+  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+
+## a heyting algebra: a bounded lattice with an implication `⇨`. `a ⇨ b` is the
+## greatest value whose `⊓` with `a` is at most `b`. it is the algebra of
+## constructive logic, where `a ⇨ ⟂` is the denial of `a`, and a value joined to
+## its denial need not be `⊤`.
+show class heyting: [carrier: *; *] carrier lattice_bounded {
+  ⇨    : [carrier; carrier; carrier],
+  ⊓_≤_⇨: [a, b, c: carrier; below: (a ⊓ b) ≤ c; a ≤ (b ⇨ c)],
+  ⇨_≤_⊓: [a, b, c: carrier; below: a ≤ (b ⇨ c); (a ⊓ b) ≤ c]
+}
+
+bizen: [@: codomain heyting; @domain: *; [domain; codomain] heyting] {
+  f ⇨ g a         ^ (a f) ⇨ (a g),
+  f ⊓_≤_⇨ g h fgh ^ {a ^ (a f) ⊓_≤_⇨ (a g) (a h) (a fgh)},
+  f ⇨_≤_⊓ g h fgh ^ {a ^ (a f) ⇨_≤_⊓ (a g) (a h) (a fgh)}
+}
+
+# bounds through `⊓`, stated apart from a total order, whose own `⊓` would be
+# taken where both are at hand.
+let lemma_former
+  : [@: carrier lattice_bounded; a, b, c: carrier; ab: a ≤ b;
+    below: (a ⊓ b) ≤ c; a ≤ c]
+  ^ a ≤_transit (a ⊓ b) c (a ≤_⊓ a b (a ≤_reflect) ab) below
+
+let lemma_latter
+  : [@: carrier lattice_bounded; a, b, c: carrier; ba: b ≤ a;
+    below: (a ⊓ b) ≤ c; b ≤ c]
+  ^ b ≤_transit (a ⊓ b) c (b ≤_⊓ a b ba (b ≤_reflect)) below
+
+let lemma_either
+  : [@: carrier lattice_bounded; a, b, c: carrier; k: 𝟚;
+    under: [k = yea; b ≤ c]; below: a ≤ (k if ⊤ c); (a ⊓ b) ≤ c]
+  ^ match k, under, below {
+    yea, under′, _ ^ (a ⊓ b) ≤_transit b c (a ⊓_≤_latter b) (reflect under′),
+    nay, _, below′ ^ (a ⊓ b) ≤_transit a c (a ⊓_≤_former b) below′
+  }
+
+## in a bounded total order whose `⊑` decideth its `≤`, `a ⇨ b` is `⊤` when `a`
+## is at most `b`, and otherwise `b`.
+bizen: [@: carrier order_total_decidable; @: carrier lattice_bounded;
+  @: carrier ⊑_to_≤; carrier heyting] {
+    a ⇨ b             ^ (a ⊑ b) if ⊤ b,
+    a ⊓_≤_⇨ b c below ^ (b ⊑ c) inspect @𝟚 @{k ^ a ≤ (k if ⊤ c)} {
+      yea, _  ^ a ≤_⊤,
+      nay, k₀ ^ (a ⊑ b) inspect @𝟚 @{_ ^ a ≤ c} {
+        yea, k₁ ^ a lemma_former b c (a ⊑_≤ b k₁) below,
+        nay, k₁ ^ match (k₀ symmetry) transit (b ≤_⊑ c
+          (a lemma_latter b c (b ⊑_≤ a (a ⊑_flip b k₁)) below)) {}
+      }
+    },
+    a ⇨_≤_⊓ b c below ^ a lemma_either b c (b ⊑ c) (b ⊑_≤ c) below
+  }
+
+## `a` with `a ⇨ b` giveth `b`.
+show let ⇨_apply: [@: carrier heyting; a, b: carrier; ((a ⇨ b) ⊓ a) ≤ b]
+  ^ (a ⇨ b) ⇨_≤_⊓ a b ((a ⇨ b) ≤_reflect)
+
+## `a` is at most `b` just when `a ⇨ b` is `⊤`.
+show let ≤_to_⇨: [@: carrier heyting; a, b: carrier; below: a ≤ b; (a ⇨ b) = ⊤]
+  ^ (a ⇨ b) ≤_= ⊤ ((a ⇨ b) ≤_⊤)
+    (⊤ ⊓_≤_⇨ a b ((⊤ ⊓ a) ≤_transit a b (⊤ ⊓_≤_latter a) below))
+
+show let ⇨_to_≤: [@: carrier heyting; a, b: carrier; equal: (a ⇨ b) = ⊤; a ≤ b]
+  ^ a ≤_transit (⊤ ⊓ a) b (a ≤_⊓ ⊤ a (a ≤_⊤) (a ≤_reflect))
+    (⊤ ⇨_≤_⊓ a b
+      ((equal symmetry) rewrite @carrier @⊤ @(a ⇨ b) @(⊤ ≤) (⊤ ≤_reflect)))
+
+let lemma_swap: [@: carrier heyting; a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
+  ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_latter b) (a ⊓_≤_former b)
+
+## a value is at most the denial of its denial, where `b` is `⟂`.
+show let ≤_⇨_⇨: [@: carrier heyting; a, b: carrier; a ≤ ((a ⇨ b) ⇨ b)]
+  ^ a ⊓_≤_⇨ (a ⇨ b) b
+    ((a ⊓ (a ⇨ b)) ≤_transit ((a ⇨ b) ⊓ a) b (a lemma_swap (a ⇨ b))
+      (a ⇨_apply b))
+
+## a heyting algebra is a distributive lattice. it is no bizen, since a type may
+## have a `lattice_distributive` of its own.
+show let to_distributive: [@: carrier heyting; carrier lattice_distributive] ^ {
+  a, b, c ^ (
+    let whole ^ (a ⊓ b) ⊔ (a ⊓ c)
+    let part: [d: carrier; below: (a ⊓ d) ≤ whole; d ≤ (a ⇨ whole)]
+      ^ d ⊓_≤_⇨ a whole ((d ⊓ a) ≤_transit (a ⊓ d) whole (d lemma_swap a) below)
+    let inner: [d: carrier; below: d ≤ (b ⊔ c); (a ⊓ d) ≤ (a ⊓ (b ⊔ c))]
+      ^ (a ⊓ d) ≤_⊓ a (b ⊔ c) (a ⊓_≤_former d)
+        ((a ⊓ d) ≤_transit d (b ⊔ c) (a ⊓_≤_latter d) below)
+    yield (a ⊓ (b ⊔ c)) ≤_= whole
+      ((a ⊓ (b ⊔ c)) ≤_transit ((b ⊔ c) ⊓ a) whole (a lemma_swap (b ⊔ c))
+        ((b ⊔ c) ⇨_≤_⊓ a whole
+          (b ⊔_≤ c (a ⇨ whole) (b part ((a ⊓ b) ≤_⊔_former (a ⊓ c)))
+            (c part ((a ⊓ b) ≤_⊔_latter (a ⊓ c))))))
+      ((a ⊓ b) ⊔_≤ (a ⊓ c) (a ⊓ (b ⊔ c)) (b inner (b ≤_⊔_former c))
+        (c inner (b ≤_⊔_latter c)))
+  )
+} (lattice_distributive_make @carrier)

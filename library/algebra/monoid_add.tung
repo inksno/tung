@@ -1,8 +1,9 @@
-bring algebra/hath_add.tung
 bring algebra/hath_zero.tung
 bring algebra/semigroup_add.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
+
+show +, +_+, zero
 
 ## additive monoid.
 show class monoid_+: [carrier: *; *] carrier semigroup_+, carrier hath_zero {

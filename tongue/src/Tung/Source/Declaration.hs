@@ -29,9 +29,9 @@ import Control.Monad.Trans.Writer.Strict (Writer, runWriter, writer)
 import Data.Bifunctor (first)
 import Data.Containers.ListUtils (nubOrd)
 import Data.Functor.Identity (Identity (..))
-import Data.List (elemIndex, intercalate, nub, uncons)
+import Data.List (elemIndex, inits, intercalate, nub, uncons)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust, isNothing, mapMaybe)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Data.Traversable (for, mapAccumM)
 import Tung.Core.Check qualified as K
@@ -46,6 +46,7 @@ import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
 import Tung.Source.Expression
 import Tung.Source.Instance (implicitArgument, resolveInstance, sameInstance, settleAnnotation, solveDeterminedInstances, solveInstances)
+import Tung.Source.Parent
 import Tung.Source.Scope
 import Tung.Source.Syntax
 import Tung.Source.Unify qualified as E
@@ -237,8 +238,7 @@ elaborateWithParents program@SourceProgram {programEnvironment, globalNames} par
     result@(term, kind) <- inferExpression programEnvironment globalNames emptyScope annotation
     _ <- requireUniverse emptyScope kind
     (scope, _) <- bindUniform emptyScope parameters term
-    foldM_ (\current parent -> extend current Nothing . snd <$> inferAnnotation programEnvironment globalNames current parent) scope parents
-    pure result
+    result <$ bindParents programEnvironment globalNames scope parents
   _ -> elaborateSignature program annotation
 
 elaborateSignature :: SourceProgram -> Expression -> Checking (K.Inferred, Set.Set SymbolId)
@@ -396,8 +396,11 @@ declareInductives owner program@SourceProgram {..} parents declarations = inCont
       names -> "in mutual types '" ++ intercalate "', '" names ++ "': "
     -- a later constructor's path may name an earlier constructor.
     elaborateConstructor environment scope domains family levels names (index, ConstructorDeclaration {..}) = do
-      (annotation, kind) <- inferExpression environment names scope constructorAnnotation
-      requireUniverse scope kind
+      -- a class's parents come before its members, each as a field or merged.
+      (inner, bindings) <- bindParents environment names scope parents
+      (body, kind) <- inferExpression environment names inner constructorAnnotation
+      requireUniverse inner kind
+      let annotation = closeBindings bindings body
       let identity = SymbolId owner constructorName
           signature = foldr (uncurry Pi) annotation domains
           -- its universe holes become parameters, and its name supplieth
@@ -415,7 +418,7 @@ insertFields owner program InductiveDeclaration {inductiveName, inductiveConstru
     Just Definition {definitionType} <- Map.lookup family (globals (programEnvironment program)) = do
       checked <- maybe (failure "missing bundle constructor") pure (Map.lookup (SymbolId owner (constructorName constructor)) (globals (programEnvironment program)))
       let plicities = map fst (fst (termTelescope definitionType))
-          accessors = projections Explicit [if plicity == Explicit then Implicit else plicity | plicity <- plicities] plicities [] family checked
+          accessors = projections Explicit plicities [] family checked
       foldM defineAccessor program [(fieldAccessor family (unmarkedField field), accessor) | (Parameter {parameterName = Just field}, accessor) <- zip fields accessors]
 insertFields _ program _ = pure program
 
@@ -499,20 +502,24 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
       constructor = classDeclarationName ++ "_make"
       -- a requirement is found by search, which a written `@x` skippeth.
       family = Application (Name classDeclarationName) [Argument Explicit (Name name) | Parameter {parameterPlicity = Explicit, parameterName = Just name} <- parameters]
-      parentName = ("#parent_" ++) . show
-      -- generated local binders cannot capture source parameter names.
-      parentFields = [Parameter Implicit (Just (parentName index)) parent | (index, parent) <- zip [1 :: Int ..] parents]
       memberFields = [Parameter Explicit (Just name) ty | (name, ty) <- members]
       declaration =
         InductiveDeclaration
           classDeclarationName
           (Product parameters Universe)
-          [ConstructorDeclaration constructor (Product (parentFields ++ memberFields) family)]
+          [ConstructorDeclaration constructor (Product memberFields family)]
   defined <- insertInductives owner program parents [(Nothing, declaration)]
   familySymbol <- fromSource (symbolOf classDeclarationName defined)
   constructorSymbol <- fromSource (symbolOf constructor defined)
   parentFamilies <- traverse (`classOf` program) parents
-  let registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies [] [] outputs []) (globalNames defined)}
+  -- the pieces of merged parents are found once the constructor is checked.
+  -- each merged accessor is elaborated under the ones before it.
+  let merging current = mergedParents (programEnvironment current) (globalNames defined) familySymbol (map parameterName parameters) parents
+      overlapping = or (zipWith (any . (not .) . Set.disjoint) families (inits families))
+      families = map (reachable (globalNames program)) parentFamilies
+  merged <- if overlapping then fst <$> runWithHoles defined (globals (programEnvironment defined)) (map (\(index, pieces, _, _) -> (index, pieces)) <$> merging defined) else pure []
+  let pieces = map ((`lookup` merged) . fst) (zip [1 ..] parents)
+      registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies pieces [] [] outputs []) (globalNames defined)}
   -- parent projections come first, so a law's type can use a parent's
   -- members through the dictionary.
   -- each accessor is built from the checked constructor, not elaborated
@@ -521,23 +528,31 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- a header requirement is found wherever the class is applied, so no
   -- call writeth it; the dictionary is written as `@_: class`.
   let plicities = map parameterPlicity parameters
-      parentAccessor index = classDeclarationName ++ "_parent_" ++ show index
-      accessorNames = map parentAccessor [1 .. length parents] ++ map fst members
-      accessors = projections Implicit [if plicity == Explicit then Implicit else Searched | plicity <- plicities] plicities (map (SymbolId owner) accessorNames) familySymbol checked
-      define current (name, inferred) =
-        let identity = SymbolId owner name
-         in bindLocal name (FreshName identity (K.inferredUniverses inferred)) <$> defineAccessor current (identity, inferred)
-  withParents <-
-    foldM
-      ( \current (index, (parent, inferred)) -> do
-          let name = parentAccessor index
-          inserted <- define current (name, inferred)
-          parentFamily <- classOf parent inserted
-          pure (registerInstance True False parentFamily (SymbolId owner name) inserted)
-      )
-      registered
-      (zip [1 :: Int ..] (zip parents accessors))
-  foldM define withParents (zip (map fst members) (drop (length parents) accessors))
+      count = definitionUniverses checked
+      levels = map LParam [0 .. count - 1]
+      -- a merged parent's pieces are read as raw fields.
+      fieldSymbols = concat [maybe [Just (parentAccessor familySymbol index)] (map (const Nothing)) piece | (index, piece) <- zip [1 ..] pieces] ++ map (Just . SymbolId owner . fst) members
+      accessors = Map.fromList [(symbol, accessor) | (Just symbol, accessor) <- zip fieldSymbols (projections Implicit plicities fieldSymbols familySymbol checked)]
+      define rebuilt current symbol = do
+        accessor <- maybe (failure "missing class accessor") pure (Map.lookup symbol accessors)
+        introduceAccessor symbol accessor {K.inferredType = foldMerged rebuilt (K.inferredType accessor)} current
+      introduceAccessor symbol inferred current =
+        bindLocal (symbolName symbol) (FreshName symbol (K.inferredUniverses inferred)) <$> defineAccessor current (symbol, inferred)
+      defineParent (current, rebuilt) (index, parentFamily, piece) = do
+        let symbol = parentAccessor familySymbol index
+        (inserted, known) <- case piece of
+          Nothing -> (,rebuilt) <$> define rebuilt current symbol
+          Just _ -> do
+            (inferred, _) <- elaborateDependencies current do
+              (body, ty) <- merging current >>= \found -> maybe (E.failure "missing merged parent") pure (listToMaybe [(body, ty) | (number, _, body, ty) <- found, number == index])
+              let close binder = overDictionary Implicit plicities familySymbol checked binder
+              (close Core.Lambda body,) <$> eval emptyScope (close Pi ty)
+            shared <- fromString (lowerSurplus count inferred)
+            let body = iterate (\case Core.Lambda _ _ inner -> inner; other -> other) (K.inferredTerm shared) !! (length plicities + 1)
+            (,rebuilt ++ [(body, accessorApplied symbol levels plicities 0)]) <$> introduceAccessor symbol shared current
+        pure (registerInstance True False parentFamily symbol inserted, known)
+  (withParents, rebuilt) <- foldM defineParent (registered, []) (zip3 [1 ..] parentFamilies pieces)
+  foldM (define rebuilt) withParents [SymbolId owner name | (name, _) <- members]
   where
     classOf parent current = maybe (failure "a parent must apply a class") pure (classSymbol parent current)
     isClass current = isJust . (`classSymbol` current)
@@ -569,17 +584,15 @@ outputType = \case
 -- with a written `➝` by inputs, where the raw field would be stuck on the
 -- dictionary's hole. a data family, whose `_` fields have no accessor, giveth
 -- none and keepeth raw fields.
-projections :: Plicity -> [Plicity] -> [Plicity] -> [SymbolId] -> SymbolId -> Definition -> [K.Inferred]
-projections valuePlicity accessorPlicities parameterPlicities accessorSymbols family Definition {definitionUniverses, definitionConstraints, definitionType} =
+projections :: Plicity -> [Plicity] -> [Maybe SymbolId] -> SymbolId -> Definition -> [K.Inferred]
+projections valuePlicity parameterPlicities accessorSymbols family checked@Definition {definitionUniverses, definitionConstraints, definitionType} =
   [ K.Inferred definitionUniverses definitionConstraints (wrap Core.Lambda (Field index (Local 0))) (wrap Pi (project index field))
   | (index, (_, field)) <- zip [0 ..] fields
   ]
   where
-    parameterCount = length parameterPlicities
-    (parameters, fields) = splitAt parameterCount (fst (termTelescope definitionType))
+    fields = drop (length parameterPlicities) (fst (termTelescope definitionType))
     levels = map LParam [0 .. definitionUniverses - 1]
-    valueType = foldl (\function (plicity, index) -> Apply plicity function (Local index)) (Global family levels) (zip parameterPlicities (reverse [0 .. parameterCount - 1]))
-    wrap binder body = foldr (\(plicity, (_, domain)) -> binder plicity domain) (binder valuePlicity valueType body) (zip accessorPlicities parameters)
+    wrap binder = overDictionary valuePlicity parameterPlicities family checked binder
     -- field `index` seeth the parameters and earlier fields; under the
     -- accessor it seeth the parameters and the projected value.
     project index =
@@ -590,17 +603,20 @@ projections valuePlicity accessorPlicities parameterPlicities accessorSymbols fa
             outer < index,
             earlier <- index - 1 - outer ->
               pure case drop earlier accessorSymbols of
-                symbol : _ -> accessed bound symbol
-                [] -> Field earlier (Local bound)
+                Just symbol : _ -> accessorApplied symbol levels parameterPlicities bound
+                _ -> Field earlier (Local bound)
           | otherwise -> pure (Local (local - index + 1))
         _ -> descend
-    -- an accessor applied to the parameters and the value, which the
-    -- accessor's binders hold just outside `bound`.
-    accessed bound symbol =
-      Apply
-        valuePlicity
-        (foldl (\function (plicity, position) -> Apply plicity function (Local (bound + parameterCount - position))) (Global symbol levels) (zip accessorPlicities [0 ..]))
-        (Local bound)
+
+-- bindeth a family's parameters and then a value of it, as its accessors do.
+overDictionary :: Plicity -> [Plicity] -> SymbolId -> Definition -> (Plicity -> Term -> Term -> Term) -> Term -> Term
+overDictionary valuePlicity parameterPlicities family Definition {definitionUniverses, definitionType} binder body =
+  foldr (\(plicity, (_, domain)) -> binder (if valuePlicity == Implicit || plicity == Explicit then accessorPlicity plicity else plicity) domain) (binder valuePlicity valueType body) (zip parameterPlicities parameters)
+  where
+    parameterCount = length parameterPlicities
+    parameters = take parameterCount (fst (termTelescope definitionType))
+    levels = map LParam [0 .. definitionUniverses - 1]
+    valueType = foldl (\function (plicity, index) -> Apply plicity function (Local index)) (Global family levels) (zip parameterPlicities (reverse [0 .. parameterCount - 1]))
 
 -- members lower to ordinary lets and the class's checked constructor.
 -- registration addeth the complete, kernel-checked dictionary to instance search.
@@ -676,43 +692,62 @@ lowerDictionary SourceProgram {..} = bindHeader
             atName written' ("'" ++ name ++ "' is not a member of this class or a parent it witnesseth")
           pure (foldr (uncurry Let) term bindings)
     build scope target definitions = do
-      (family, arguments, info) <- classApplication target >>= maybe (E.failure "a bizen type must end in a class application") pure
-      constructor <- case Map.lookup family (globals programEnvironment) of
-        Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} -> pure constructor
-        _ -> E.failure "a class requireth one checked constructor"
-      levels <- E.freshUniverses constructor
-      ty <- inferCore scope (Global constructor levels)
-      (head, signature) <- foldM (applyParameter scope) (Global constructor levels, ty) arguments
-      (current, term, used, bindings) <- fields scope head signature (classMembers info) definitions
+      (family, familyLevels, arguments, info) <- classApplication globalNames target >>= maybe (E.failure "a bizen type must end in a class application") pure
+      constructor <- dictionaryConstructor programEnvironment family
+      ty <- inferCore scope (Global constructor familyLevels)
+      (head, signature) <- foldM (applyParameter scope) (Global constructor familyLevels, ty) arguments
+      let typeOf = parentType programEnvironment family familyLevels (map snd arguments)
+      (current, term, used, bindings) <- parents typeOf scope head signature [] [] (zip3 [1 ..] (classParents info) (classPieces info)) (classMembers info) definitions
       result <- inferCore current term
       E.unify (scopeContext current) result target
       pure (current, term, used, bindings)
-    fields scope term ty pending definitions =
+    -- each parent becometh one ordinary let. a whole parent is the next
+    -- field; a merged one giveth its pieces to the next fields, and what it
+    -- shareth with the parents before it must be theirs.
+    parents _ scope term ty _ _ [] pending definitions = members scope term ty pending definitions
+    parents typeOf scope term ty held dictionaries ((index, parentFamily, piece) : rest) pending definitions = do
+      domain <- case piece of
+        Nothing -> fst <$> E.ensurePi Implicit ty
+        Just _ -> typeOf held dictionaries index
+      (current, argument, used, bindings) <- parent scope domain definitions
+      annotation <- quoteFolded current domain
+      value <- evalArgument current argument
+      let bound = define current Nothing value domain
+          field (applied, currentType, values) path = do
+            let argument = projected path (Local 0)
+            actual <- inferCore bound argument
+            (plicity, expected, codomain) <-
+              E.force currentType >>= \case
+                N.VPi plicity expected codomain -> pure (plicity, expected, codomain)
+                _ -> E.failure "invalid class constructor"
+            unless (null path) (agreeing bound parentFamily actual expected)
+            fieldValue <- evalArgument bound argument
+            next <- E.instantiate codomain fieldValue
+            pure (Apply plicity applied argument, next, values ++ [fieldValue])
+      (applied, next, values) <- foldM field (shiftTerm (depth current - depth scope + 1) term, ty, held) (fromMaybe [[]] piece)
+      (final, body, later, following) <- parents typeOf bound applied next values (dictionaries ++ [value]) rest pending definitions
+      pure (final, body, Set.union used later, bindings ++ [(annotation, argument)] ++ following)
+    agreeing scope family actual expected =
+      E.attempt (E.unify (scopeContext scope) actual expected)
+        >>= maybe (E.failure ("the parent '" ++ displayName globalNames family ++ "' doth not share the dictionaries of the parents before it")) pure
+    parent scope domain definitions = do
+      applied <- classApplication globalNames domain
+      let inline = maybe False (\(family, _, _, _) -> not (Set.disjoint (Map.keysSet definitions) (inheritedMembers Set.empty family))) applied
+      -- ordinary parent evidence retaineth precedence over inline fields.
+      -- search compareth class identities, including imported namesakes.
+      existing <- if inline then E.attempt (resolveInstance programEnvironment globalNames (scopeContext scope) domain) else pure Nothing
+      case existing of
+        Just argument -> pure (scope, argument, Set.empty, [])
+        Nothing | inline -> build scope domain definitions
+        -- a parent whose class arguments are known is found now, so the
+        -- members' types see its fields, as `closed`'s see `➝` through
+        -- `monoidal` and `category`.
+        Nothing -> do
+          (argument, _) <- implicitArgument globalNames (scopeContext scope) domain
+          solveDeterminedInstances programEnvironment globalNames
+          pure (scope, argument, Set.empty, [])
+    members scope term ty pending definitions =
       E.force ty >>= \case
-        N.VPi Implicit domain codomain -> do
-          parent <- classApplication domain
-          let inline = maybe False (\(family, _, _) -> not (Set.disjoint (Map.keysSet definitions) (inheritedMembers Set.empty family))) parent
-          -- ordinary parent evidence retaineth precedence over inline fields.
-          -- search compareth class identities, including imported namesakes.
-          existing <- if inline then E.attempt (resolveInstance programEnvironment globalNames (scopeContext scope) domain) else pure Nothing
-          (current, argument, used, bindings) <-
-            case existing of
-              Just argument -> pure (scope, argument, Set.empty, [])
-              Nothing | inline -> build scope domain definitions
-              -- a parent whose class arguments are known is found now, so the
-              -- members' types see its fields, as `closed`'s see `➝` through
-              -- `monoidal` and `category`.
-              Nothing -> do
-                (argument, _) <- implicitArgument globalNames (scopeContext scope) domain
-                solveDeterminedInstances programEnvironment globalNames
-                pure (scope, argument, Set.empty, [])
-          annotation <- quoteFolded current domain
-          value <- evalArgument current argument
-          next <- E.instantiate codomain value
-          let bound = define current Nothing value domain
-              applied = Apply Implicit (shiftTerm (depth current - depth scope + 1) term) (Local 0)
-          (final, body, later, following) <- fields bound applied next pending definitions
-          pure (final, body, Set.union used later, bindings ++ [(annotation, argument)] ++ following)
         N.VPi Explicit domain codomain
           | name : rest <- pending -> do
               (_, inputs, value') <- maybe (E.failure ("bizen is missing member '" ++ name ++ "'")) pure (Map.lookup name definitions)
@@ -723,17 +758,11 @@ lowerDictionary SourceProgram {..} = bindHeader
               next <- E.instantiate codomain value
               let bound = define scope (Just name) value domain
                   applied = Apply Explicit (shiftTerm 1 term) (Local 0)
-              (current, body, used, bindings) <- fields bound applied next rest definitions
+              (current, body, used, bindings) <- members bound applied next rest definitions
               pure (current, body, Set.insert name used, (annotation, argument) : bindings)
         N.VPi Explicit _ _ -> E.failure "invalid class constructor"
         _ | null pending -> pure (scope, term, Set.empty, [])
         _ -> E.failure "invalid class constructor"
-    classApplication value =
-      E.force value >>= \case
-        N.VConstant family _ arguments
-          | Just info <- Map.lookup family classes ->
-              pure (Just (family, arguments, info))
-        _ -> pure Nothing
     inheritedMembers seen family
       | family `Set.member` seen = Set.empty
       | Just ClassInfo {classMembers, classParents} <- Map.lookup family classes =

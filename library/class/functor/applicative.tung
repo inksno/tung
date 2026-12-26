@@ -1,7 +1,9 @@
 bring class/functor.tung
 bring combinator.tung
-bring is.tung
+bring equal.tung
 bring oid/category.tung
+
+show map, identity_map, map_map
 
 show class applicative: [F: [*; *]; *] F functor {
   pure               : [@A: *; A; A F],

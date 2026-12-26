@@ -1,20 +1,18 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
 bring collection/list.tung
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
+bring homotopy/truth.tung
 bring logic/or.tung
 bring number/natural.tung
+
+show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
+  +_·, zero_·, ·_zero, -, -+, ring_commutative~+_-, ring_commutative~·_commute
 
 ## a value added to itself `n` times.
 show let times: [@: carrier ring_commutative; ℕ; carrier; carrier] ^ {
@@ -59,8 +57,9 @@ show let whole: [@: carrier ring_commutative; digits: [ℕ; 𝟚]; ℕ; carrier]
 ## doublings of it lie between the whole number of the first `n` digits and the
 ## next.
 show class continuum: [carrier: *; *] carrier ring_commutative {
-  nonnegative  : [carrier; *],
-  +_nonnegative: [a, b: carrier; a nonnegative; b nonnegative;
+  nonnegative            : [carrier; *],
+  nonnegative_proposition: [a: carrier; (a nonnegative) proposition],
+  +_nonnegative          : [a, b: carrier; a nonnegative; b nonnegative;
     (a + b) nonnegative],
   ·_nonnegative: [a, b: carrier; a nonnegative; b nonnegative;
     (a · b) nonnegative],
@@ -201,12 +200,12 @@ show let zero_decide
     yes inject₀ ^ match (a -) decide {
       also inject₀ ^ (a both yes also) inject₀,
       no inject₁   ^ {
-        same ^
+        equal ^
           ((zero_nonnegative @carrier) as
-            ((zero_- symmetry) transit (- leibnitz (same symmetry)))) no
+            ((zero_- symmetry) transit (- leibnitz (equal symmetry)))) no
       } inject₁
     },
-    no inject₁ ^ {same ^ ((zero_nonnegative @carrier) as (same symmetry)) no}
+    no inject₁ ^ {equal ^ ((zero_nonnegative @carrier) as (equal symmetry)) no}
       inject₁
   }
 

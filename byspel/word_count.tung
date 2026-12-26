@@ -1,4 +1,3 @@
-bring algebra/hath_multiply.tung
 bring class/functor/catamorphism.tung
 bring collection/list.tung
 bring collection/table.tung
@@ -18,7 +17,7 @@ let count_word: [counts: string table ℤ; word: string; string table ℤ]
 
 let count_words: [content: string; string table ℤ] ^ (
   let words ^ content words_string
-  yield words gather₁ table~empty count_word
+  yield words gather₁ ⟂ count_word
 )
 
 let write_count: [entry: string ∧ ℤ; 𝟙 effect] ^ >{then,

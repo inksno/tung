@@ -1,4 +1,3 @@
-bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/monoid_add.tung
 bring class/functor.tung
@@ -8,9 +7,8 @@ bring class/functor/monad.tung
 bring class/hath_cardinality.tung
 bring collection/list.tung
 bring combinator.tung
+bring equal.tung
 bring finite/two.tung
-bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring number/natural.tung
 bring oid/category.tung
@@ -194,9 +192,9 @@ show let ‥_cardinality
 
 ## a tail is below its list in cardinality, for wellfounded recursion by
 ## `cardinality`.
-show let ‥_cardinality_below
-  : [@A: *; a: A; a…: A list; (a… cardinality) below ((a ‥ a…) cardinality)]
-  ^ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) below_next)
+show let ‥_cardinality_<
+  : [@A: *; a: A; a…: A list; (a… cardinality) < ((a ‥ a…) cardinality)]
+  ^ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) <_next)
 
 ## mapping keepeth a list's cardinality.
 show let map_cardinality

@@ -119,6 +119,7 @@ without a layer:
 | `Tung.Source.Cache`            | checked module interfaces on disk                                                                                      |
 | `Tung.Source.Error`            | structured source failures, locations, and diagnostic context                                                          |
 | `Tung.Source.Instance`         | dictionary goals, candidate selection, and inherited instance search                                                   |
+| `Tung.Source.Parent`           | a class's parents: overlap, merged dictionaries, and their accessors                                                   |
 | `Tung.Source.Pattern`          | structural and course-of-values recursion lowering; facade for pattern compilation                                     |
 | `Tung.Source.Pattern.Match`    | pattern matrices, coverage, row splitting, and literal rows                                                            |
 | `Tung.Source.Pattern.Index`    | index unification and refined motives for indexed splits                                                               |

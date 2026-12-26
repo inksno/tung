@@ -1,7 +1,6 @@
 bring collection/powerset.tung
+bring equal.tung
 bring finite/two.tung
-bring finite/zero.tung
-bring is.tung
 bring order/complement.tung
 
 ## `f diagonal g` taketh each `a` to `g` of `a`'s own value `a (a f)`.

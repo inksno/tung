@@ -1,5 +1,5 @@
+bring equal.tung
 bring homotopy/truncate.tung
-bring is.tung
 
 ## `b` is reached by `f` from `preimage`: `preimage f = b`.
 show bundle fibre: [@domain, @codomain: *; f: [domain; codomain]; b: codomain;

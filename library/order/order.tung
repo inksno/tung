@@ -1,0 +1,99 @@
+bring class/equal_computed_to_equal.tung
+bring equal.tung
+bring finite/one.tung
+bring finite/three.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring order/preorder.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit
+
+## a partial order: a preorder whose values at most each other are equal. its
+## `≤` need not be decidable. where a program decideth it, by a boolean `⊑`,
+## `⊑_to_≤` saith so.
+show class order: [carrier: *; *] carrier preorder {
+  ≤_=: [a, b: carrier; ab: a ≤ b; ba: b ≤ a; a = b]
+}
+
+## functions are ordered at every input, so subsets, which are functions into
+## `truth` or `𝟚`, are ordered by inclusion.
+bizen: [@: codomain order; @domain: *; [domain; codomain] order] {
+  f ≤_= g ab ba ^ {a ^ (a f) ≤_= (a g) (a ab) (a ba)} equal~extend
+}
+
+## truth values are ordered by implication.
+bizen: truth order {
+  a ≤ b                 ^ [a.main; b.main],
+  _ ≤_proposition b     ^ {_ ^ b.main_proposition} function_proposition,
+  _ ≤_reflect           ^ {held ^ held},
+  _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
+  a ≤_= b ab ba         ^ (a truth~extend b ab ba) ≡_to_=
+}
+
+## `nay` is at most both values, and `yea` at most `yea`.
+bizen: 𝟚 order {
+  a ≤ b                 ^ [a = yea; b = yea],
+  _ ≤_proposition _     ^ {_ ^ ≍_to_=_set =_proposition} function_proposition,
+  _ ≤_reflect           ^ {held ^ held},
+  _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
+  a ≤_= b ab ba         ^ match a, b {
+    yea, yea;
+    nay, nay ^ reflect,
+    yea, nay ^ match reflect ab {},
+    nay, yea ^ match reflect ba {}
+  }
+}
+
+let at_most: [𝟛; 𝟛; *] ^ {
+  fore, _    ^ 𝟙,
+  mid,  fore ^ 𝟘,
+  mid,  _    ^ 𝟙,
+  aft,  aft  ^ 𝟙,
+  aft,  _    ^ 𝟘
+}
+
+bizen: 𝟛 order {
+  ≤             ^ at_most,
+  ≤_proposition ^ {
+    fore, _    ^ 𝟙_proposition,
+    mid,  fore ^ 𝟘_proposition,
+    mid,  mid  ^ 𝟙_proposition,
+    mid,  aft  ^ 𝟙_proposition,
+    aft,  aft  ^ 𝟙_proposition,
+    aft,  fore ^ 𝟘_proposition,
+    aft,  mid  ^ 𝟘_proposition
+  },
+  ≤_reflect ^ {
+    fore;
+    mid;
+    aft  ^ only
+  },
+  a ≤_transit b c ab bc ^ match a, b, c, ab, bc {
+    fore, _,    _,    _, _ ^ only,
+    mid,  mid,  mid,  _, _ ^ only,
+    mid,  _,    aft,  _, _ ^ only,
+    aft,  aft,  aft,  _, _ ^ only,
+    mid,  fore, _,    k, _ ^ match k {},
+    mid,  mid,  fore, _, k ^ match k {},
+    mid,  aft,  fore, _, k ^ match k {},
+    mid,  aft,  mid,  _, k ^ match k {},
+    aft,  fore, _,    k, _ ^ match k {},
+    aft,  mid,  _,    k, _ ^ match k {},
+    aft,  aft,  fore, _, k ^ match k {},
+    aft,  aft,  mid,  _, k ^ match k {}
+  },
+  a ≤_= b ab ba ^ match a, b, ab, ba {
+    fore, fore, _, _;
+    mid,  mid,  _, _;
+    aft,  aft,  _, _ ^ reflect,
+    fore, mid,  _, k ^ match k {},
+    fore, aft,  _, k ^ match k {},
+    mid,  fore, k, _ ^ match k {},
+    mid,  aft,  _, k ^ match k {},
+    aft,  fore, k, _ ^ match k {},
+    aft,  mid,  k, _ ^ match k {}
+  }
+}

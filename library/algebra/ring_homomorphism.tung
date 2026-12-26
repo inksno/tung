@@ -1,13 +1,9 @@
 bring algebra/group_homomorphism.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_zero.tung
 bring algebra/ideal.tung
 bring algebra/ring.tung
 bring algebra/semiring.tung
+bring equal.tung
 bring homotopy/quotient.tung
-bring is.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.

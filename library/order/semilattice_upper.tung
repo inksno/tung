@@ -1,86 +1,104 @@
-bring combinator.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
+bring order/presemilattice_upper.tung
 
-## a carrier whose every pair hath a supremum.
-show class semilattice_upper: [A: *; *] {
-  ⋎        : [A; A; A],
-  ⋎_swallow: [a: A; (a ⋎ a) = a],
-  ⋎_commute: [a, b: A; (a ⋎ b) = (b ⋎ a)],
-  ⋎_⋎      : [a, b, c: A; ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))]
-}
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤
 
-bizen: [@: B semilattice_upper; @A: *; (A → B) semilattice_upper] {
-  f ⋎ g a       ^ (a f) ⋎ (a g),
-  f ⋎_swallow   ^ {a ^ (a f) ⋎_swallow} extend,
-  f ⋎_commute g ^ {a ^ (a f) ⋎_commute (a g)} extend,
-  f ⋎_⋎ g h     ^ {a ^ (a f) ⋎_⋎ (a g) (a h)} extend
-}
+## a partial order whose every pair hath a least upper bound `⊔`.
+show class semilattice_upper: [carrier: *; *] carrier order,
+  carrier presemilattice_upper {}
 
-## for a total order, `a ⋎ b` is `b` when `a ≤ b` holdeth.
-show let ⋎_yea
-  : [@: A order_total; a, b: A; k: (a ≤ b) = yea; ((a ≤ b) if b a) = b]
+bizen: [@: codomain semilattice_upper; @domain: *;
+  [domain; codomain] semilattice_upper] {}
+
+## for a total order, `a ⊔ b` is `b` when `a ⊑ b` holdeth.
+show let ⊔_yea
+  : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = yea;
+    ((a ⊑ b) if b a) = b]
   ^ (_ if b a) leibnitz k
 
-## for a total order, `a ⋎ b` is `a` when `a ≤ b` faileth.
-show let ⋎_nay
-  : [@: A order_total; a, b: A; k: (a ≤ b) = nay; ((a ≤ b) if b a) = a]
+## for a total order, `a ⊔ b` is `a` when `a ⊑ b` faileth.
+show let ⊔_nay
+  : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = nay;
+    ((a ⊑ b) if b a) = a]
   ^ (_ if b a) leibnitz k
 
-bizen: [@: A order_total; A semilattice_upper] {
-  a ⋎ b ^ (a ≤ b) if b a,
-  # each comparison outcome chooseth a, so matching on it proveth the law.
-  a ⋎_swallow ^ match a ≤ a {
-    yea ^ reflect,
-    nay ^ reflect
-  },
-  a ⋎_commute b ^ (a ≤ b) inspect {
-    yea, k₀ ^ (b ≤ a) inspect {
-      yea, k₁ ^ (a ≤_= b k₀ k₁) symmetry,
-      nay, _  ^ reflect
-    },
-    nay, k₀ ^ (b ≤ a) inspect {
-      yea, _  ^ reflect,
-      nay, k₁ ^ match ((a ≤_flip b k₀) symmetry) transit k₁ {}
-    }
-  },
-  a ⋎_⋎ b c ^ (a ≤ b) inspect {
-    yea, k₀ ^ (b ≤ c) inspect {
-      yea, k₁ ^ (a ⋎_yea c (a ≤_yea_transit b c k₀ k₁)) symmetry,
-      nay, _  ^ (a ⋎_yea b k₀) symmetry
-    },
-    nay, k₀ ^ (b ≤ c) inspect {
-      yea, _  ^ reflect,
-      nay, k₁ ^ (a ≤ c) inspect {
-        yea, k₂ ^
-          ((a ≤_= c k₂ (c ≤_yea_transit b a (b ≤_flip c k₁) (a ≤_flip b k₀)))
-            symmetry) transit ((a ⋎_nay b k₀) symmetry),
-        nay, _ ^ (a ⋎_nay b k₀) symmetry
-      }
-    }
-  }
-}
-
-## for a total order, `a ⋎ b` is the least value above both.
-show let ≤_⋎_former: [@: A order_total; a, b: A; (a ≤ (a ⋎ b)) = yea]
-  ^ (a ≤ b) inspect @𝟚 @{c ^ (a ≤ (c if b a)) = yea} {
+## for a total order, `a ⊔ b` is the least value above both.
+show let ⊑_⊔_former
+  : [@: carrier order_total_decidable; a, b: carrier;
+    (a ⊑ ((a ⊑ b) if b a)) = yea]
+  ^ (a ⊑ b) inspect @𝟚 @{c ^ (a ⊑ (c if b a)) = yea} {
     yea, k ^ k,
-    nay, _ ^ a ≤_reflect
+    nay, _ ^ a ⊑_reflect
   }
 
-show let ≤_⋎_latter: [@: A order_total; a, b: A; (b ≤ (a ⋎ b)) = yea]
-  ^ (a ≤ b) inspect @𝟚 @{c ^ (b ≤ (c if b a)) = yea} {
-    yea, _ ^ b ≤_reflect,
-    nay, k ^ a ≤_flip b k
+show let ⊑_⊔_latter
+  : [@: carrier order_total_decidable; a, b: carrier;
+    (b ⊑ ((a ⊑ b) if b a)) = yea]
+  ^ (a ⊑ b) inspect @𝟚 @{c ^ (b ⊑ (c if b a)) = yea} {
+    yea, _ ^ b ⊑_reflect,
+    nay, k ^ a ⊑_flip b k
   }
 
-show let ⋎_≤
-  : [@: A order_total; a, b, c: A; ac: (a ≤ c) = yea; bc: (b ≤ c) = yea;
-    ((a ⋎ b) ≤ c) = yea]
-  ^ (a ≤ b) inspect @𝟚 @{k ^ ((k if b a) ≤ c) = yea} {
+show let ⊔_⊑
+  : [@: carrier order_total_decidable; a, b, c: carrier; ac: (a ⊑ c) = yea;
+    bc: (b ⊑ c) = yea; (((a ⊑ b) if b a) ⊑ c) = yea]
+  ^ (a ⊑ b) inspect @𝟚 @{k ^ ((k if b a) ⊑ c) = yea} {
     yea, _ ^ bc,
     nay, _ ^ ac
   }
+
+## a total order whose `⊑` decideth its `≤` hath the greater of two values.
+bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_≤;
+  carrier semilattice_upper] {
+    a ⊔ b           ^ (a ⊑ b) if b a,
+    a ≤_⊔_former b  ^ a ⊑_≤ ((a ⊑ b) if b a) (a ⊑_⊔_former b),
+    a ≤_⊔_latter b  ^ b ⊑_≤ ((a ⊑ b) if b a) (a ⊑_⊔_latter b),
+    a ⊔_≤ b c ac bc ^ (a ⊑ b) inspect @𝟚 @{k ^ (k if b a) ≤ c} {
+      yea, _ ^ bc,
+      nay, _ ^ ac
+    }
+  }
+
+show let ⊔_swallow: [@: carrier semilattice_upper; a: carrier; (a ⊔ a) = a]
+  ^ (a ⊔ a) ≤_= a (a ⊔_≤ a a (a ≤_reflect) (a ≤_reflect)) (a ≤_⊔_former a)
+
+show let ⊔_commute
+  : [@: carrier semilattice_upper; a, b: carrier; (a ⊔ b) = (b ⊔ a)]
+  ^ (
+    let half: [a, b: carrier; (a ⊔ b) ≤ (b ⊔ a)]
+      ^ a ⊔_≤ b (b ⊔ a) (b ≤_⊔_latter a) (b ≤_⊔_former a)
+    yield (a ⊔ b) ≤_= (b ⊔ a) (a half b) (b half a)
+  )
+
+show let ⊔_⊔
+  : [@: carrier semilattice_upper; a, b, c: carrier;
+    ((a ⊔ b) ⊔ c) = (a ⊔ (b ⊔ c))]
+  ^ (
+    let ab ^ a ⊔ b
+    let bc ^ b ⊔ c
+    let p ^ ab ⊔ c
+    let q ^ a ⊔ bc
+    let ab_p: ab ≤ p ^ ab ≤_⊔_former c
+    let bc_q: bc ≤ q ^ a ≤_⊔_latter bc
+    yield p ≤_= q
+      (ab ⊔_≤ c q
+        (a ⊔_≤ b q (a ≤_⊔_former bc) (b ≤_transit bc q (b ≤_⊔_former c) bc_q))
+        (c ≤_transit bc q (b ≤_⊔_latter c) bc_q))
+      (a ⊔_≤ bc p (a ≤_transit ab p (a ≤_⊔_former b) ab_p)
+        (b ⊔_≤ c p (b ≤_transit ab p (a ≤_⊔_latter b) ab_p) (ab ≤_⊔_latter c)))
+  )
+
+## `a` is at most `b` just when `a ⊔ b` is `b`.
+show let ≤_to_⊔
+  : [@: carrier semilattice_upper; a, b: carrier; below: a ≤ b; (a ⊔ b) = b]
+  ^ (a ⊔ b) ≤_= b (a ⊔_≤ b b below (b ≤_reflect)) (a ≤_⊔_latter b)
+
+show let ⊔_to_≤
+  : [@: carrier semilattice_upper; a, b: carrier; equal: (a ⊔ b) = b; a ≤ b]
+  ^ equal rewrite @carrier @(a ⊔ b) @b @(a ≤) (a ≤_⊔_former b)

@@ -4,7 +4,7 @@ bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring combinator.tung
 bring effect.tung
-bring is.tung
+bring equal.tung
 bring logic/or.tung
 bring oid/category.tung
 

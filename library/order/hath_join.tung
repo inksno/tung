@@ -1,0 +1,3 @@
+## a type with an operation `⊔`, the greater or united whole of two values,
+## without laws. `semilattice_upper` addeth the laws of a least upper bound.
+show class hath_⊔: [carrier: *; *] { ⊔: [carrier; carrier; carrier] }

@@ -1,5 +1,5 @@
+bring equal.tung
 bring homotopy/path.tung
-bring is.tung
 
 # the set quotient of a type by a relation: its values are the type's, with a
 # path between two values wherever the relation holdeth of them, and `squash`

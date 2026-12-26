@@ -1,8 +1,8 @@
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
+bring equal.tung
 bring homotopy/path.tung
-bring is.tung
 
 # the truncation of a type: it holdeth when the type hath a value, but keepeth
 # no word of which one, since `squash` joineth any two of its values by a path.

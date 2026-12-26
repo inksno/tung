@@ -1,9 +1,5 @@
 bring algebra/field.tung
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_reciprocate.tung
 bring algebra/hath_zero.tung
 bring algebra/linear/basis.tung
 bring algebra/linear/basis_subspace.tung
@@ -11,23 +7,21 @@ bring algebra/linear/matrix.tung
 bring algebra/linear/module_homomorphism.tung
 bring algebra/module.tung
 bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_division.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
+bring class/equal_computed_to_equal.tung
+bring equal.tung
 bring finite/natural_below.tung
 bring finite/natural_below_sum.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/fibre.tung
-bring is.tung
 bring logic/or.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
+bring order/order_decidable.tung
 
 # rank, dimension, and the fundamental theorem of linear algebra, over columns
 # of a field where being `zero` is decided.
@@ -38,7 +32,7 @@ bring order/order_partial.tung
 # column whose second part is `zero` addeth one weight to those dropped; any
 # other addeth one to the rank, and `along` maketh it a basis column. the four
 # bases are read from the split. that rows and columns have one rank followeth
-# from the exchange theorem, `independent_at_most`, both ways about.
+# from the exchange theorem, `independent_⊑`, both ways about.
 ## `n` values of `R`, the weights and the columns alike.
 let column: [R: *; n: ℕ; *] ^ [n natural_below; R]
 
@@ -59,9 +53,9 @@ let lemma_none: [@A: *; f, g: [0 natural_below; A]; f = g] ^ {i ^ match i {}}
   extend
 
 let lemma_at
-  : [@A: *; @n: ℕ; @f, @g: [n natural_below; A]; same: f = g;
+  : [@A: *; @n: ℕ; @f, @g: [n natural_below; A]; equal: f = g;
     i: n natural_below; (i f) = (i g)]
-  ^ {h: [n natural_below; A] ^ i h} leibnitz same
+  ^ {h: [n natural_below; A] ^ i h} leibnitz equal
 
 let lemma_none_or
   : [@: R ring; @n: ℕ; y: R column (n natural~next);
@@ -73,17 +67,19 @@ let lemma_none_or
   } extend
 
 ## `a + (-a + b)` is `b`, and the other way about.
-let lemma_back: [@: A group_+; a, b: A; (a + ((a -) + b)) = b] ^ >{transit,
-  (a +_+ (a -) b) symmetry,
-  (_ + b) leibnitz (a group_add~+_-),
-  b zero_+
-}
+let lemma_back: [@: carrier group_+; a, b: carrier; (a + ((a -) + b)) = b]
+  ^ >{transit,
+    (a +_+ (a -) b) symmetry,
+    (_ + b) leibnitz (a group_add~+_-),
+    b zero_+
+  }
 
-let lemma_forth: [@: A group_+; a, b: A; ((a -) + (a + b)) = b] ^ >{transit,
-  ((a -) +_+ a b) symmetry,
-  (_ + b) leibnitz (a group_add~-_+),
-  b zero_+
-}
+let lemma_forth: [@: carrier group_+; a, b: carrier; ((a -) + (a + b)) = b]
+  ^ >{transit,
+    ((a -) +_+ a b) symmetry,
+    (_ + b) leibnitz (a group_add~-_+),
+    b zero_+
+  }
 
 let zero_decide
   : [@: R ring_division;
@@ -92,11 +88,12 @@ let zero_decide
   ^ match n {
     0              ^ (v lemma_none hath_zero~zero) inject₀,
     m natural~next ^ match (natural_below~zero v) decide {
-      other inject₁ ^ {same ^ ({f ^ natural_below~zero f} leibnitz same) other}
-        inject₁,
+      other inject₁ ^ {
+        equal ^ ({f ^ natural_below~zero f} leibnitz equal) other
+      } inject₁,
       head inject₀ ^ match decide zero_decide m (v tail) {
         rest inject₀  ^ (v lemma_none_or head rest) inject₀,
-        other inject₁ ^ {same ^ (tail leibnitz same) other} inject₁
+        other inject₁ ^ {equal ^ (tail leibnitz equal) other} inject₁
       }
     }
   }
@@ -207,12 +204,14 @@ let along_of
   ^ match l {
     0 ^
       0 along_head y {
-        same ^ (y lemma_none_or same ((y tail) lemma_none hath_zero~zero)) held
+        equal ^
+          (y lemma_none_or equal ((y tail) lemma_none hath_zero~zero)) held
       } ((y tail) lemma_none hath_zero~zero),
     k natural~next ^ match decide zero_decide (k natural~next) (y tail) {
       none inject₀ ^
-        (k natural~next) along_head y {same ^ (y lemma_none_or same none) held}
-          none,
+        (k natural~next) along_head y {
+          equal ^ (y lemma_none_or equal none) held
+        } none,
       other inject₁ ^ k along_next y (decide along_of k (y tail) other)
     }
   }
@@ -681,19 +680,19 @@ let lemma_basis_none
   }
 
 ## a linear map that sendeth only `zero` to `zero` goeth into no fewer places.
-let lemma_at_most
+let lemma_⊑
   : [@: R ring_division;
     decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)]; m, n: ℕ;
     c: [m natural_below; R column n];
     only: [z: R column m; none: (c combine z) = hath_zero~zero;
-      z = hath_zero~zero]; (m ≤ n) = yea]
+      z = hath_zero~zero]; (m ⊑ n) = yea]
   ^ (
     let I ^ decide reduce n m c
     let full: I.rank = m
       ^ (((I.rank +) leibnitz (I.null lemma_basis_none (I kernel_basis) only))
         symmetry) transit I.rank_null
-    yield (_ ≤ n) yea_transport full
-      ((I.rank ≤) yea_transport I.rank_left (I.rank ≤_+_former I.left))
+    yield (_ ⊑ n) yea_transport full
+      ((I.rank ⊑) yea_transport I.rank_left (I.rank ⊑_+_former I.left))
   )
 
 let combining
@@ -707,13 +706,13 @@ let combining
 
 ## the exchange theorem: `m` independent columns that are all combined from
 ## `n` columns are no more than those.
-show let independent_at_most
+show let independent_⊑
   : [@: R ring_division;
     decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)]; @l, @m, @n: ℕ;
     v: [n natural_below; R column l]; w: [m natural_below; R column l];
     held: R independent w;
-    each: [j: m natural_below; (combine @R v) fibre (j w)]; (m ≤ n) = yea]
-  ^ decide lemma_at_most m n {j ^ (j each).preimage} {
+    each: [j: m natural_below; (combine @R v) fibre (j w)]; (m ⊑ n) = yea]
+  ^ decide lemma_⊑ m n {j ^ (j each).preimage} {
     z, none ^ {
       i ^
         z held >{transit,
@@ -732,11 +731,11 @@ show let dimension_unique
     decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)]; @l, @m, @n: ℕ;
     @part: [R column l; *]; former: R basis_subspace part m;
     latter: R basis_subspace part n; m = n]
-  ^ m ≤_= n
-    (decide independent_at_most latter.member former.member former.independent {
+  ^ m ⊑_= n
+    (decide independent_⊑ latter.member former.member former.independent {
       j ^ (j former.member) latter.reach (j former.inside)
     })
-    (decide independent_at_most former.member latter.member latter.independent {
+    (decide independent_⊑ former.member latter.member latter.independent {
       j ^ (j latter.member) former.reach (j latter.inside)
     })
 
@@ -760,8 +759,8 @@ let lemma_pick
     (v combine (j (n standard))) = (j v)]
   ^ {
     i ^
-      (n Σ_at m {k, l ^ (j same k) · (k v l)} i) transit
-        (n Σ_same j {k ^ k v i})
+      (n Σ_at m {k, l ^ (j kronecker k) · (k v l)} i) transit
+        (n Σ_kronecker j {k ^ k v i})
   } extend
 
 ## `transpose_multiply` over a field, whose ring is not found as a commutative
@@ -812,29 +811,28 @@ let lemma_factor
 let lemma_rank_transpose
   : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
     @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
-    J: R reduced ((A transpose) columns); (J.rank ≤ I.rank) = yea]
+    J: R reduced ((A transpose) columns); (J.rank ⊑ I.rank) = yea]
   ^ (
     let C ^ A factor_left I
     let F ^ A factor_right I
     let split: (A transpose) = ((F transpose) multiply (C transpose))
       ^ (transpose leibnitz (A lemma_factor I)) transit (C lemma_transpose F)
     let b ^ J image_basis
-    yield decide independent_at_most ((F transpose) columns) b.member
-      b.independent {
-        p ^ (
-          let q ^ p b.inside
-          yield comatch {
-            preimage ^ (C transpose) act q.preimage,
-            reach    ^ >{transit,
-              ((F transpose) lemma_act ((C transpose) act q.preimage)) symmetry,
-              ((F transpose) multiply_act (C transpose) q.preimage) symmetry,
-              (_ act q.preimage) leibnitz (split symmetry),
-              (A transpose) lemma_act q.preimage,
-              q.reach
-            }
+    yield decide independent_⊑ ((F transpose) columns) b.member b.independent {
+      p ^ (
+        let q ^ p b.inside
+        yield comatch {
+          preimage ^ (C transpose) act q.preimage,
+          reach    ^ >{transit,
+            ((F transpose) lemma_act ((C transpose) act q.preimage)) symmetry,
+            ((F transpose) multiply_act (C transpose) q.preimage) symmetry,
+            (_ act q.preimage) leibnitz (split symmetry),
+            (A transpose) lemma_act q.preimage,
+            q.reach
           }
-        )
-      }
+        }
+      )
+    }
   )
 
 ## the four subspaces of a matrix `A` of `m` rows and `n` columns, each with a
@@ -877,11 +875,11 @@ let act_kernel
     k, none ^ ((A lemma_act k) symmetry) transit none
   } (I kernel_basis)
 
-let lemma_same_rank
+let lemma_equal_rank
   : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
     @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
     J: R reduced ((A transpose) columns); J.rank = I.rank]
-  ^ J.rank ≤_= I.rank (decide lemma_rank_transpose A I J)
+  ^ J.rank ⊑_= I.rank (decide lemma_rank_transpose A I J)
     (decide lemma_rank_transpose (A transpose) J I)
 
 let recount
@@ -898,17 +896,17 @@ let assemble
     @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
     J: R reduced ((A transpose) columns); R subspaces A]
   ^ (
-    let same: J.rank = I.rank ^ decide lemma_same_rank A I J
+    let equal: J.rank = I.rank ^ decide lemma_equal_rank A I J
     yield comatch {
       rank                  ^ I.rank,
       null                  ^ I.null,
       null_transpose        ^ J.null,
       image                 ^ A act_image I,
-      row                   ^ same recount ((A transpose) act_image J),
+      row                   ^ equal recount ((A transpose) act_image J),
       kernel                ^ A act_kernel I,
       kernel_transpose      ^ (A transpose) act_kernel J,
       rank_+_null           ^ I.rank_null,
-      rank_+_null_transpose ^ same lemma_recount J.rank_null
+      rank_+_null_transpose ^ equal lemma_recount J.rank_null
     }
   )
 

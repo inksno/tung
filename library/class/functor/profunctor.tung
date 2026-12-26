@@ -1,5 +1,5 @@
 bring combinator.tung
-bring is.tung
+bring equal.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/bifunctor.tung category_bifunctor

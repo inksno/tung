@@ -51,7 +51,7 @@ tests compiled example =
     computes "division is euclidean for a negative divisor" "+7 divide_leftover -2" "-3 ⸴ +1",
     computes "division is euclidean for a negative dividend" "-7 divide_leftover +2" "-4 ⸴ +1",
     computes "division by zero giveth zero and the dividend" "+5 divide_leftover +0" "+0 ⸴ +5",
-    computes "a comparison yieldeth yea for true" "+1 ≤ +2" "yea",
+    computes "a comparison yieldeth yea for true" "+1 ⊑ +2" "yea",
     computes "a comparison yieldeth nay for false" "+2 ≍ +3" "nay",
     computes "integers convert to string" "+42 to_string" "'42'",
     computes "float addition computeth" "0.5 ⊕ 0.25" "0.75",

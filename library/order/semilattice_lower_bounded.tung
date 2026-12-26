@@ -1,34 +1,36 @@
-bring combinator.tung
+bring equal.tung
+bring finite/one.tung
 bring finite/three.tung
 bring finite/two.tung
-bring is.tung
+bring order/hath_top.tung
 bring order/semilattice_lower.tung
 
-## an infimum semilattice with a greatest value.
-show class semilattice_lower_bounded: [A: *; *] A semilattice_lower {
-  ⊤  : A,
-  ⊤_⋏: [a: A; (⊤ ⋏ a) = a]
-}
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
+  ≤_⊓, ⊤
 
-bizen: [@: B semilattice_lower_bounded; @A: *;
-  (A → B) semilattice_lower_bounded] {
+## a lower semilattice with a greatest value.
+show class semilattice_lower_bounded: [carrier: *; *] carrier semilattice_lower,
+  carrier hath_⊤ { ≤_⊤: [a: carrier; a ≤ ⊤] }
+
+bizen: [@: codomain semilattice_lower_bounded; @domain: *;
+  [domain; codomain] semilattice_lower_bounded] {
     _ ⊤   ^ ⊤,
-    f ⊤_⋏ ^ {a ^ (a f) ⊤_⋏} extend
+    f ≤_⊤ ^ {a ^ (a f) ≤_⊤}
   }
 
 bizen: 𝟚 semilattice_lower_bounded {
-  ⊤   ^ yea,
-  ⊤_⋏ ^ {
-    yea;
-    nay ^ reflect
-  }
+  ⊤     ^ yea,
+  _ ≤_⊤ ^ {_ ^ reflect}
 }
 
 bizen: 𝟛 semilattice_lower_bounded {
   ⊤   ^ aft,
-  ⊤_⋏ ^ {
+  ≤_⊤ ^ {
     fore;
     mid;
-    aft  ^ reflect
+    aft  ^ only
   }
 }
+
+show let ⊤_⊓: [@: carrier semilattice_lower_bounded; a: carrier; (⊤ ⊓ a) = a]
+  ^ (⊤ ⊓ a) ≤_= a (⊤ ⊓_≤_latter a) (a ≤_⊓ ⊤ a (a ≤_⊤) (a ≤_reflect))

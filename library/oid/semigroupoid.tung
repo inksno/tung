@@ -1,5 +1,5 @@
 bring combinator.tung
-bring is.tung
+bring equal.tung
 
 show class semigroupoid: [object: *; *] {
   ➝  : [object; object; *],

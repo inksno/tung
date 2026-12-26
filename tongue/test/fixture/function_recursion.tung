@@ -1,4 +1,4 @@
-bring is.tung
+bring equal.tung
 
 ## function fields retain descendant records at each argument.
 type tree: * {

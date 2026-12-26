@@ -4,12 +4,9 @@ bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
-bring algebra/semiring.tung
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
-bring order/hath_at_most.tung
+bring order/hath_order_computed.tung
 bring type/option.tung
 
 ## ieee floats keep their useful operations without claiming exact semiring
@@ -26,7 +23,7 @@ bizen: float hath_one { one ^ 1.0 }
 
 bizen: float hath_≍ { ≍ ^ equal_float }
 
-bizen: float hath_≤ { ≤ ^ at_most_float }
+bizen: float hath_⊑ { ⊑ ^ at_most_float }
 
 bizen: float hath_to string { convert ^ float_to_string }
 

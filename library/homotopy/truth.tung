@@ -1,11 +1,11 @@
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring equal.tung
 bring finite/one.tung
-bring finite/two.tung
+bring finite/zero.tung
 bring homotopy/equivalent.tung
+bring homotopy/fibre.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring is.tung
 
 # truth values. a type is a proposition when any two of its values are joined
 # by a path, and `truth` gathereth the propositions. it is a set, so a
@@ -30,6 +30,10 @@ show let proposition_set: [@A: *; A_proposition: A proposition; A set] ^ {
 show let proposition_proposition: [@A: *; (A proposition) proposition] ^ {
   h, h′ ^ {i ^ {a, b ^ i (a (h proposition_set) b (a h b) (a h′ b))}}
 }
+
+show let 𝟙_proposition: 𝟙 proposition ^ {only, only ^ {_ ^ only}}
+
+show let 𝟘_proposition: 𝟘 proposition ^ {a, _ ^ match a {}}
 
 ## functions into propositions form a proposition.
 show let function_proposition
@@ -106,6 +110,30 @@ show let path_proposition
 show let proposition_path_over
   : [C: [𝕀; *]; each: [i: 𝕀; (i C) proposition]; a: 0 C; b: 1 C; C path a b]
   ^ {i ^ i ((C coerce 0 i a) (i each) (C coerce 1 i b))}
+
+## the places that an injective function into a set reacheth `b` from are
+## joined, so there is one at most.
+show let fibre_proposition
+  : [@domain, @codomain: *; codomain_set: codomain set; f: [domain; codomain];
+    held: [a₀, a₁: domain; (a₀ f) = (a₁ f); a₀ = a₁]; b: codomain;
+    (f fibre b) proposition]
+  ^ {
+    p, q ^ (
+      let u: p.preimage ≡ q.preimage
+        ^ (p.preimage held q.preimage
+          (p.reach equal~transit (q.reach equal~symmetry))) =_to_≡
+      yield {
+        i ^ comatch {
+          preimage ^ i u,
+          reach    ^
+            i
+              ({j ^ ((j u) f) = b} proposition_path_over {
+                _ ^ codomain_set =_proposition
+              } p.reach q.reach)
+        }
+      }
+    )
+  }
 
 ## a truth value: a type that is a proposition.
 show bundle truth: * {

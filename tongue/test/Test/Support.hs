@@ -90,9 +90,9 @@ eraseLevels = \case
 compileAs :: FilePath -> String -> Either String SourceProgram
 compileAs = compileSource . SourceModule
 
--- a source that bringeth the equality family below as `is.tung`.
+-- a source that bringeth the equality family below as `equal.tung`.
 compileWithEquality :: FilePath -> String -> Either String SourceProgram
-compileWithEquality name source = compileProject (SourceModule name) ("bring is.tung\n" ++ source) (Map.singleton "is.tung" equalitySource)
+compileWithEquality name source = compileProject (SourceModule name) ("bring equal.tung\n" ++ source) (Map.singleton "equal.tung" equalitySource)
 
 -- isolated source tests may supply this ordinary family as an explicit fixture.
 -- library tests check the real declaration and its dependent lemmas.

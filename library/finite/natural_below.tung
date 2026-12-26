@@ -1,11 +1,9 @@
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
 bring class/hath_to.tung
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
 
 ## the numbers below `n`: `zero` is `0`, and `next` steppeth up while the
 ## bound steppeth with it, so `0 natural_below` hath no value.
@@ -23,20 +21,20 @@ let to_ℕ: [@n: ℕ; n natural_below; ℕ] ^ {
 bizen: [@n: ℕ; (n natural_below) hath_to ℕ] { convert ^ to_ℕ }
 
 ## a value of `n natural_below` lieth below `n`.
-show let to_below: [@n: ℕ; i: n natural_below; (i to @ℕ) below n] ^ match i {
+show let to_<: [@n: ℕ; i: n natural_below; (i to @ℕ) < n] ^ match i {
   zero   ^ reflect,
-  j next ^ j to_below
+  j next ^ j to_<
 }
 
 ## the number `k`, bounded below a bound it lieth below.
-show let bound: [n, k: ℕ; below: k below n; n natural_below] ^ match n, k {
+show let bound: [n, k: ℕ; below: k < n; n natural_below] ^ match n, k {
   0,              _              ^ match below {},
   _ natural~next, 0              ^ zero,
   m natural~next, j natural~next ^ (m bound j below) next
 }
 
 ## bounding a number and naming it again giveth the number back.
-show let bound_to: [n, k: ℕ; below: k below n; ((n bound k below) to @ℕ) = k]
+show let bound_to: [n, k: ℕ; below: k < n; ((n bound k below) to @ℕ) = k]
   ^ match n, k {
     0,              _              ^ match below {},
     _ natural~next, 0              ^ reflect,
@@ -51,12 +49,12 @@ show let last: [n: ℕ; (n natural~next) natural_below] ^ match n {
 
 ## values that name one number are one value.
 show let to_inject
-  : [@n: ℕ; i, j: n natural_below; same: (i to @ℕ) = (j to @ℕ); i = j]
+  : [@n: ℕ; i, j: n natural_below; equal: (i to @ℕ) = (j to @ℕ); i = j]
   ^ match i, j {
     zero,    zero    ^ reflect,
-    zero,    _ next  ^ match ({c ^ c ≍ 0} leibnitz same) {},
-    _ next,  zero    ^ match ({c ^ c ≍ 0} leibnitz same) {},
-    i′ next, j′ next ^ next leibnitz (i′ to_inject j′ (same next_inject))
+    zero,    _ next  ^ match ({c ^ c ≍ 0} leibnitz equal) {},
+    _ next,  zero    ^ match ({c ^ c ≍ 0} leibnitz equal) {},
+    i′ next, j′ next ^ next leibnitz (i′ to_inject j′ (equal next_inject))
   }
 
 ## the number `k` below `n next`, or `0` when `k` is above `n`.
@@ -67,7 +65,7 @@ let clamp: [n, k: ℕ; (n natural~next) natural_below] ^ match n, k {
 }
 
 let lemma_clamp_to
-  : [n, k: ℕ; below: k below (n natural~next); ((n clamp k) to @ℕ) = k]
+  : [n, k: ℕ; below: k < (n natural~next); ((n clamp k) to @ℕ) = k]
   ^ match n, k {
     0,              0              ^ reflect,
     _ natural~next, 0              ^ reflect,
@@ -79,8 +77,8 @@ let lemma_clamp_to
 ## numbers that are not equal compare `nay`.
 let lemma_≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay]
   ^ (a ≍ b) inspect @𝟚 @{c ^ c = nay} {
-    yea, same ^ ((a ≍_= b same) apart) initial,
-    nay, _    ^ reflect
+    yea, equal ^ ((a ≍_= b equal) apart) initial,
+    nay, _     ^ reflect
   }
 
 ## the pigeonhole principle on numbers: no `f` taketh the numbers up to `n` to
@@ -88,34 +86,33 @@ let lemma_≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay]
 ## number's value taketh the place of whichever number went to the greatest
 ## place.
 let lemma_pigeonhole
-  : [n: ℕ; f: [ℕ; ℕ]; into: [i: ℕ; i below (n natural~next); (i f) below n];
-    inject: [i, j: ℕ; i below (n natural~next); j below (n natural~next);
-      (i f) = (j f); i = j]; 𝟘]
+  : [n: ℕ; f: [ℕ; ℕ]; into: [i: ℕ; i < (n natural~next); (i f) < n];
+    inject: [i, j: ℕ; i < (n natural~next); j < (n natural~next); (i f) = (j f);
+      i = j]; 𝟘]
   ^ match n {
     0              ^ match (0 into reflect) {},
     m natural~next ^ (
       let t ^ m natural~next
-      let up: [i: ℕ; held: i below t; i below (t natural~next)]
-        ^ i below_transit t (t natural~next) held (t below_next)
-      let top_unique: [i: ℕ; held: i below t; same: (i f) = (t f); 𝟘]
-        ^ t below_self
-          ((i inject t (i up held) (t below_next) same) rewrite @ℕ @i @t @{
-            c ^ c below t
+      let up: [i: ℕ; held: i < t; i < (t natural~next)]
+        ^ i <_transit t (t natural~next) held (t <_next)
+      let top_unique: [i: ℕ; held: i < t; equal: (i f) = (t f); 𝟘]
+        ^ t <_self
+          ((i inject t (i up held) (t <_next) equal) rewrite @ℕ @i @t @{
+            c ^ c < t
           } held)
       let g: [ℕ; ℕ] ^ {i ^ ((i f) ≍ m) if (t f) (i f)}
-      let into_g: [i: ℕ; held: i below t; (i g) below m]
-        ^ ((i f) ≍ m) inspect @𝟚 @{c ^ (c if (t f) (i f)) below m} {
+      let into_g: [i: ℕ; held: i < t; (i g) < m]
+        ^ ((i f) ≍ m) inspect @𝟚 @{c ^ (c if (t f) (i f)) < m} {
           yea, hit ^
-            (t f) ≤_≭ m (t into (t below_next))
+            (t f) ⊑_≭ m (t into (t <_next))
               ((t f) lemma_≭ m {
-                same ^
-                  i top_unique held (((i f) ≍_= m hit) transit (same symmetry))
+                equal ^
+                  i top_unique held (((i f) ≍_= m hit) transit (equal symmetry))
               }),
-          nay, miss ^ (i f) ≤_≭ m (i into (i up held)) miss
+          nay, miss ^ (i f) ⊑_≭ m (i into (i up held)) miss
         }
       let inject_g
-        : [i, j: ℕ; below_i: i below t; below_j: j below t; (i g) = (j g);
-          i = j]
+        : [i, j: ℕ; below_i: i < t; below_j: j < t; (i g) = (j g); i = j]
         ^ ((i f) ≍ m) inspect @𝟚 @{c ^ [(c if (t f) (i f)) = (j g); i = j]} {
           yea, hit_i ^
             ((j f) ≍ m) inspect @𝟚 @{c ^ [(t f) = (c if (t f) (j f)); i = j]} {
@@ -124,12 +121,12 @@ let lemma_pigeonhole
                   i inject j (i up below_i) (j up below_j)
                     (((i f) ≍_= m hit_i) transit (((j f) ≍_= m hit_j) symmetry))
               },
-              nay, _ ^ {same ^ (j top_unique below_j (same symmetry)) initial}
+              nay, _ ^ {equal ^ (j top_unique below_j (equal symmetry)) initial}
             },
           nay, _ ^
             ((j f) ≍ m) inspect @𝟚 @{c ^ [(i f) = (c if (t f) (j f)); i = j]} {
-              yea, _ ^ {same ^ (i top_unique below_i same) initial},
-              nay, _ ^ {same ^ i inject j (i up below_i) (j up below_j) same}
+              yea, _ ^ {equal ^ (i top_unique below_i equal) initial},
+              nay, _ ^ {equal ^ i inject j (i up below_i) (j up below_j) equal}
             }
         }
       yield m lemma_pigeonhole g into_g inject_g
@@ -143,12 +140,12 @@ show let pigeonhole
     inject: [i, j: (n natural~next) natural_below; (i f) = (j f); i = j]; 𝟘]
   ^ (
     let h: [ℕ; ℕ] ^ {k ^ ((n clamp k) f) to @ℕ}
-    yield n lemma_pigeonhole h {k, _ ^ ((n clamp k) f) to_below} {
-      k, l, below_k, below_l, same ^ >{transit,
+    yield n lemma_pigeonhole h {k, _ ^ ((n clamp k) f) to_<} {
+      k, l, below_k, below_l, equal ^ >{transit,
         (n lemma_clamp_to k below_k) symmetry,
         (to @ℕ) leibnitz
           ((n clamp k) inject (n clamp l)
-            (((n clamp k) f) to_inject ((n clamp l) f) same)),
+            (((n clamp k) f) to_inject ((n clamp l) f) equal)),
         n lemma_clamp_to l below_l
       }
     }

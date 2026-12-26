@@ -1,4 +1,4 @@
-bring is.tung
+bring equal.tung
 
 ## a fixed index may retain a recursive child at the same index.
 type tag: [ℕ; *] {

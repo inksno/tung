@@ -5,6 +5,8 @@ bring algebra/hath_negate.tung
 bring constant.tung
 bring number/float.tung
 
+show ÷
+
 show class elementary: [A: *; *] A hath_÷ {
   exponent : [A; A],
   logarithm: [A; A],

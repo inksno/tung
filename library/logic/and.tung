@@ -1,20 +1,24 @@
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_multiply.tung
-bring class/equal_to_is.tung
+bring class/equal_computed_to_equal.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
+bring homotopy/truth.tung
 bring oid/category.tung
 bring order/lattice.tung
 bring order/lattice_distributive.tung
+bring order/order.tung
+bring order/prelattice.tung
+bring order/preorder.tung
+bring order/presemilattice_lower.tung
+bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
@@ -63,37 +67,65 @@ bizen: [@A: *; (A ∧) catamorphism] {
 
 bizen: [@A: *; (A ∧) hath_traverse] { (a ⸴ b) traverse f ^ (b f) map (a ⸴) }
 
+## pairs are ordered at both sides.
+bizen: [@: A preorder; @: B preorder; (A ∧ B) preorder] {
+  p ≤ q ^ ((p project₀) ≤ (q project₀)) ∧ ((p project₁) ≤ (q project₁)),
+  p ≤_proposition q ^
+    ((p project₀) ≤_proposition (q project₀)) ∧_proposition
+      ((p project₁) ≤_proposition (q project₁)),
+  p ≤_reflect ^ ((p project₀) ≤_reflect) ⸴ ((p project₁) ≤_reflect),
+  p ≤_transit q r (pq₀ ⸴ pq₁) (qr₀ ⸴ qr₁) ^
+    ((p project₀) ≤_transit (q project₀) (r project₀) pq₀ qr₀) ⸴
+      ((p project₁) ≤_transit (q project₁) (r project₁) pq₁ qr₁)
+}
+
+bizen: [@: A order; @: B order; (A ∧ B) order] {
+  (a₀ ⸴ b₀) ≤_= (a₁ ⸴ b₁) (ab₀ ⸴ ab₁) (ba₀ ⸴ ba₁) ^
+    (_ ⸴ _) leibnitz_both (a₀ ≤_= a₁ ab₀ ba₀) (b₀ ≤_= b₁ ab₁ ba₁)
+}
+
+bizen: [@: A presemilattice_lower; @: B presemilattice_lower;
+  (A ∧ B) presemilattice_lower] {
+    p ⊓ q ^ ((p project₀) ⊓ (q project₀)) ⸴ ((p project₁) ⊓ (q project₁)),
+    p ⊓_≤_former q ^
+      ((p project₀) ⊓_≤_former (q project₀)) ⸴
+        ((p project₁) ⊓_≤_former (q project₁)),
+    p ⊓_≤_latter q ^
+      ((p project₀) ⊓_≤_latter (q project₀)) ⸴
+        ((p project₁) ⊓_≤_latter (q project₁)),
+    p ≤_⊓ q r (pq₀ ⸴ pq₁) (pr₀ ⸴ pr₁) ^
+      ((p project₀) ≤_⊓ (q project₀) (r project₀) pq₀ pr₀) ⸴
+        ((p project₁) ≤_⊓ (q project₁) (r project₁) pq₁ pr₁)
+  }
+
 bizen: [@: A semilattice_lower; @: B semilattice_lower;
-  (A ∧ B) semilattice_lower] {
-    (a₀ ⸴ b₀) ⋏ (a₁ ⸴ b₁) ^ (a₀ ⋏ a₁) ⸴ (b₀ ⋏ b₁),
-    (a₀ ⸴ b₀) ⋏_swallow ^ (_ ⸴ _) leibnitz_both (a₀ ⋏_swallow) (b₀ ⋏_swallow),
-    (a₀ ⸴ b₀) ⋏_commute (a₁ ⸴ b₁) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⋏_commute a₁) (b₀ ⋏_commute b₁),
-    (a₀ ⸴ b₀) ⋏_⋏ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⋏_⋏ a₁ a₂) (b₀ ⋏_⋏ b₁ b₂)
+  (A ∧ B) semilattice_lower] {}
+
+bizen: [@: A presemilattice_upper; @: B presemilattice_upper;
+  (A ∧ B) presemilattice_upper] {
+    p ⊔ q ^ ((p project₀) ⊔ (q project₀)) ⸴ ((p project₁) ⊔ (q project₁)),
+    p ≤_⊔_former q ^
+      ((p project₀) ≤_⊔_former (q project₀)) ⸴
+        ((p project₁) ≤_⊔_former (q project₁)),
+    p ≤_⊔_latter q ^
+      ((p project₀) ≤_⊔_latter (q project₀)) ⸴
+        ((p project₁) ≤_⊔_latter (q project₁)),
+    p ⊔_≤ q r (pr₀ ⸴ pr₁) (qr₀ ⸴ qr₁) ^
+      ((p project₀) ⊔_≤ (q project₀) (r project₀) pr₀ qr₀) ⸴
+        ((p project₁) ⊔_≤ (q project₁) (r project₁) pr₁ qr₁)
   }
 
 bizen: [@: A semilattice_upper; @: B semilattice_upper;
-  (A ∧ B) semilattice_upper] {
-    (a₀ ⸴ b₀) ⋎ (a₁ ⸴ b₁) ^ (a₀ ⋎ a₁) ⸴ (b₀ ⋎ b₁),
-    (a₀ ⸴ b₀) ⋎_swallow ^ (_ ⸴ _) leibnitz_both (a₀ ⋎_swallow) (b₀ ⋎_swallow),
-    (a₀ ⸴ b₀) ⋎_commute (a₁ ⸴ b₁) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⋎_commute a₁) (b₀ ⋎_commute b₁),
-    (a₀ ⸴ b₀) ⋎_⋎ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⋎_⋎ a₁ a₂) (b₀ ⋎_⋎ b₁ b₂)
-  }
+  (A ∧ B) semilattice_upper] {}
 
-bizen: [@: A lattice; @: B lattice; (A ∧ B) lattice] {
-  (a₀ ⸴ b₀) ⋏_⋎_swallow (a₁ ⸴ b₁) ^
-    (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎_swallow a₁) (b₀ ⋏_⋎_swallow b₁),
-  (a₀ ⸴ b₀) ⋎_⋏_swallow (a₁ ⸴ b₁) ^
-    (_ ⸴ _) leibnitz_both (a₀ ⋎_⋏_swallow a₁) (b₀ ⋎_⋏_swallow b₁)
-}
+bizen: [@: A prelattice; @: B prelattice; (A ∧ B) prelattice] {}
+
+bizen: [@: A lattice; @: B lattice; (A ∧ B) lattice] {}
 
 bizen: [@: A lattice_distributive; @: B lattice_distributive;
   (A ∧ B) lattice_distributive] {
-    (a₀ ⸴ b₀) ⋏_⋎ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⋏_⋎ a₁ a₂) (b₀ ⋏_⋎ b₁ b₂)
+    (a₀ ⸴ b₀) ⊓_⊔ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^
+      (_ ⸴ _) leibnitz_both (a₀ ⊓_⊔ a₁ a₂) (b₀ ⊓_⊔ b₁ b₂)
   }
 
 show let uncurry: [@A, @B, @C: *; a ⸴ b: A ∧ B; f: [A; B; C]; C] ^ a f b
@@ -114,3 +146,13 @@ bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∧ B) ≍_to_=] {
   (a ⸴ b) ≍_reflect ^
     (_ if (b ≍ b) nay) yea_transport ((a ≍_reflect) symmetry) (b ≍_reflect)
 }
+
+## two propositions together are a proposition.
+show let ∧_proposition
+  : [@A, @B: *; A_proposition: A proposition; B_proposition: B proposition;
+    (A ∧ B) proposition]
+  ^ {
+    a₀ ⸴ b₀, a₁ ⸴ b₁ ^ {
+      i ^ (i (a₀ A_proposition a₁)) ⸴ (i (b₀ B_proposition b₁))
+    }
+  }

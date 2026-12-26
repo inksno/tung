@@ -1,10 +1,10 @@
-bring algebra/hath_add.tung
-bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
-bring order/hath_at_most.tung
-bring order/order_total.tung
+bring order/order_total_decidable.tung
+
+show +, +_+, zero, zero_+, +_zero, ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry,
+  ⊑_transit, ⊑_=, ⊑_total
 
 ## a distance space, or metric space: a `distance` between any two values of
 ## `A`, measured in `B`. no distance is below `zero`, a value is at distance
@@ -12,12 +12,13 @@ bring order/order_total.tung
 ## and going through a third value is never shorter. `B` is any totally
 ## ordered additive monoid, so distances may be rationals or naturals; reals,
 ## whose order is not decidable, cannot measure here.
-show class hath_distance: [A: *; B: * out; *] B monoid_+, B order_total {
-  distance            : [A; A; B],
-  distance_nonnegative: [a, b: A; (zero ≤ (a distance b)) = yea],
-  distance_self       : [a: A; (a distance a) = zero],
-  distance_zero       : [a, b: A; at_zero: (a distance b) = zero; a = b],
-  distance_commute    : [a, b: A; (a distance b) = (b distance a)],
-  distance_triangle   : [a, b, c: A;
-    ((a distance c) ≤ ((a distance b) + (b distance c))) = yea]
-}
+show class hath_distance: [A: *; B: * out; *] B monoid_+,
+  B order_total_decidable {
+    distance            : [A; A; B],
+    distance_nonnegative: [a, b: A; (zero ⊑ (a distance b)) = yea],
+    distance_self       : [a: A; (a distance a) = zero],
+    distance_zero       : [a, b: A; at_zero: (a distance b) = zero; a = b],
+    distance_commute    : [a, b: A; (a distance b) = (b distance a)],
+    distance_triangle   : [a, b, c: A;
+      ((a distance c) ⊑ ((a distance b) + (b distance c))) = yea]
+  }

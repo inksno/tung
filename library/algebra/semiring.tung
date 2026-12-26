@@ -1,12 +1,10 @@
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_add.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
+
+show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one
 
 show class semiring: [carrier: *; *] carrier monoid_+, carrier monoid_· {
   +_commute: [a, b: carrier; (a + b) = (b + a)],

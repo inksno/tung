@@ -4,21 +4,18 @@ bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
 bring collection/list.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring logic/and.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
+bring order/hath_order_computed.tung
 
 # a solver for equations that hold in every commutative ring. an equation is
 # written as two expressions, each is reduced to a sorted sum of signed
@@ -89,7 +86,7 @@ let value
 
 let put: [ℕ; ℕ list; ℕ list] ^ {
   i, list~empty ^ i ‥ list~empty,
-  i, j ‥ m      ^ (i ≤ j) if (i ‥ (j ‥ m)) (j ‥ (i put m))
+  i, j ‥ m      ^ (i ⊑ j) if (i ‥ (j ‥ m)) (j ‥ (i put m))
 }
 
 let multiply: [ℕ list; ℕ list; ℕ list] ^ {
@@ -100,7 +97,7 @@ let multiply: [ℕ list; ℕ list; ℕ list] ^ {
 let precede: [ℕ list; ℕ list; 𝟚] ^ {
   list~empty, _          ^ yea,
   _ ‥ _,      list~empty ^ nay,
-  i ‥ m,      j ‥ n      ^ (i ≍ j) if (m precede n) (i ≤ j)
+  i ‥ m,      j ‥ n      ^ (i ≍ j) if (m precede n) (i ⊑ j)
 }
 
 ## whether two signed products cancel.
@@ -162,7 +159,7 @@ let lemma_put
     ((i put m) value_product atoms) = ((atoms at i) · (m value_product atoms))]
   ^ match m {
     list~empty ^ reflect,
-    j ‥ n      ^ (i ≤ j) inspect {
+    j ‥ n      ^ (i ⊑ j) inspect {
       yea, _ ^ reflect,
       nay, _ ^ >{transit,
         ((atoms at j) · _) leibnitz (i lemma_put n atoms),
@@ -338,14 +335,14 @@ let lemma_reduce
   }
 
 ## two expressions that reduce to one sum are equal at every value of their
-## atoms. where the equation holdeth in every commutative ring, `same` is
+## atoms. where the equation holdeth in every commutative ring, `equal` is
 ## `reflect`.
 show let solve
   : [@: carrier ring_commutative; atoms: carrier list; e₀, e₁: expression;
-    same: (e₀ reduce) = (e₁ reduce); (e₀ denote atoms) = (e₁ denote atoms)]
+    equal: (e₀ reduce) = (e₁ reduce); (e₀ denote atoms) = (e₁ denote atoms)]
   ^ >{transit,
     (e₀ lemma_reduce atoms) symmetry,
-    (_ value atoms) leibnitz same,
+    (_ value atoms) leibnitz equal,
     e₁ lemma_reduce atoms
   }
 

@@ -11,6 +11,11 @@ paths, and library comments.
   concept, as `next`, `leftover`, or `sift`.
 - otherwise use the common word, whatever its root: `type`, `class`,
   `effect`, `function`, `axiom`, `proof`, `integer`, `map`.
+- a concept with a standard mathematical symbol taketh the symbol where it is
+  free and hath one meaning, as `∏`, `×`, and `⌊`. where a type is a lattice,
+  its meet, join, and least value are `⊓`, `⊔`, and `⟂`, with no names of
+  their own, as for `set` and `powerset`. an abbreviation such as
+  `ker` or `det` is no symbol: write the word.
 - a word the table below doth not list taketh its common spelling. a listed
   word may yet be replaced by its common term; once replaced, do not bring
   the old word back.
@@ -20,8 +25,8 @@ a reader of a right-to-left script seeth the other way round. name the
 order or the role instead:
 
 - an operand or a side of a law is `former` or `latter`, as
-  `lemma_ℕ_≤_⋎_former`, or the name spelleth the expression in term order,
-  as `zero_+_≈` and `+_zero_≈` or `·_≤_nonnegative` and `nonnegative_·_≤`.
+  `lemma_ℕ_⊑_⊔_former`, or the name spelleth the expression in term order,
+  as `zero_+_≈` and `+_zero_≈` or `·_⊑_nonnegative` and `nonnegative_·_⊑`.
 - a search tree's children are `low` and `high`, by their keys.
 - of two maps between two places, one goeth `forth` and the other `back`,
   as an equivalence's or an isomorphism's `forth` and `back`.
@@ -54,7 +59,14 @@ one concept taketh one word across the library:
   prose alike, as `u.morphism` of a universal morphism `u`; `➝` giveth a
   category's morphisms. `arrow` nameth only the symbol `→` of a function
   type.
-- the strict order is `below`, and its converse `above`.
+- a boolean order, which a program decideth, is `⊑`, with `⊏` its strict form.
+  an order that is a proposition is `≤`, with `<` its strict form, as in
+  `order` and a `continuum`, and `<` on `ℕ`. the meet and the join of a
+  lattice are `⊓` and `⊔`. prose and proof names say `below`, and `above` for
+  the converse.
+- a proof argument that is an equality, or an equality at every input, is
+  `equal`, and a name for values that are equal saith `equal`, never `same`.
+  the kronecker delta is `kronecker`, in `finite/natural_below_sum.tung`.
 - extensionality is `extend`.
 - a conversion between types is a `hath_to` bizen, whose member is
   `convert`, and a call useth `to`, naming its target: `n to @ℤ`. a law

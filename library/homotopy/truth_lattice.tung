@@ -1,0 +1,68 @@
+bring finite/one.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring logic/and.tung
+bring logic/or.tung
+bring order/heyting.tung
+bring order/lattice.tung
+bring order/lattice_bounded.tung
+bring order/order.tung
+bring order/prelattice.tung
+bring order/preorder.tung
+bring order/presemilattice_lower.tung
+bring order/presemilattice_upper.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_lower_bounded.tung
+bring order/semilattice_upper.tung
+bring order/semilattice_upper_bounded.tung
+
+## `a ⊓ b` holdeth when both hold.
+bizen: truth semilattice_lower {
+  a ⊓ b ^ comatch {
+    main             ^ a.main ∧ b.main,
+    main_proposition ^ a.main_proposition ∧_proposition b.main_proposition
+  },
+  _ ⊓_≤_former _    ^ project₀,
+  _ ⊓_≤_latter _    ^ project₁,
+  _ ≤_⊓ _ _ a_b a_c ^ {held ^ (held a_b) ⸴ (held a_c)}
+}
+
+## `a ⊔ b` holdeth when one of them doth, without telling which.
+bizen: truth semilattice_upper {
+  a ⊔ b ^ comatch {
+    main             ^ (a.main ∨ b.main) truncate,
+    main_proposition ^ squash
+  },
+  _ ≤_⊔_former _    ^ {held ^ (held inject₀) inside},
+  _ ≤_⊔_latter _    ^ {held ^ (held inject₁) inside},
+  _ ⊔_≤ _ c a_c b_c ^ c.main_proposition out {held ^ held either a_c b_c}
+}
+
+bizen: truth prelattice {}
+
+bizen: truth lattice {}
+
+## `⊤` holdeth always.
+bizen: truth semilattice_lower_bounded {
+  ⊤     ^ comatch { main ^ 𝟙, main_proposition ^ {only, only ^ {_ ^ only}} },
+  _ ≤_⊤ ^ {_ ^ only}
+}
+
+## `⟂` holdeth never.
+bizen: truth semilattice_upper_bounded {
+  ⟂     ^ comatch { main ^ 𝟘, main_proposition ^ {none ^ match none {}} },
+  _ ⟂_≤ ^ {none ^ match none {}}
+}
+
+bizen: truth lattice_bounded {}
+
+## `a ⇨ b` holdeth when `b` followeth from `a`.
+bizen: truth heyting {
+  a ⇨ b ^ comatch {
+    main             ^ [a.main; b.main],
+    main_proposition ^ {_ ^ b.main_proposition} function_proposition
+  },
+  _ ⊓_≤_⇨ _ _ below ^ {held, given ^ (held ⸴ given) below},
+  _ ⇨_≤_⊓ _ _ below ^ {(held ⸴ given) ^ held below given}
+}

@@ -1,6 +1,7 @@
 bring homotopy/quotient.tung
 bring oid/category.tung
-bring oid/semigroupoid.tung
+
+show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity
 
 ## a category whose morphisms from one object to another form a set, so that an
 ## equality of morphisms hath one proof at most. `*` is none, since functions

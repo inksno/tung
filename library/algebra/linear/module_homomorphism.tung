@@ -1,12 +1,7 @@
 bring algebra/group_add.tung
 bring algebra/group_homomorphism.tung
-bring algebra/hath_add.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_zero.tung
 bring algebra/module.tung
-bring algebra/monoid_add.tung
-bring algebra/semigroup_add.tung
-bring is.tung
+bring equal.tung
 bring relation/function.tung
 
 # linear maps between modules over one ring.
@@ -72,12 +67,12 @@ show let kernel_injective
     f: R homomorphism domain codomain; only: [a: domain; f kernel a; a = zero];
     (f.main) injective]
   ^ {
-    a, b, same ^ (
+    a, b, equal ^ (
       let apart: (a + (b -)) = zero
         ^ (a + (b -)) only >{transit,
           a f.+_main (b -),
           ((a f.main) +) leibnitz (f -_main b),
-          (_ + ((b f.main) -)) leibnitz same,
+          (_ + ((b f.main) -)) leibnitz equal,
           (b f.main) +_-
         }
       yield (b -) +_cancel a b (apart transit ((b +_-) symmetry))

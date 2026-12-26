@@ -13,7 +13,7 @@ import Tung.Source (DependencyKind (..), Hole (..), ProofDependency (..), Source
 
 group :: IO [Test]
 group = do
-  library <- loadLibrary ["is.tung"]
+  library <- loadLibrary ["equal.tung"]
   pure (elaborationTests ++ shadowingTests ++ implicitInferenceTests ++ delayedComputationTests ++ assumptionTests ++ inspectTests library ++ proofAuditTests ++ recoveryTests ++ rejectionTests ++ writtenLevelTests)
 
 shadowingTests :: [Test]
@@ -159,11 +159,11 @@ inspectTests library =
       [("yea dependent", "0"), ("nay dependent", "'x'"), ("yea retained", "(reflect:yea = yea)")]
   ]
   where
-    compile source = compileWith library "inspect.tung" ("bring is.tung type two:* {yea:two, nay:two} let flip:[b:two;two] ^ match b {yea ^ nay, nay ^ yea} " ++ source)
+    compile source = compileWith library "inspect.tung" ("bring equal.tung type two:* {yea:two, nay:two} let flip:[b:two;two] ^ match b {yea ^ nay, nay ^ yea} " ++ source)
 
 proofAuditTests :: [Test]
 proofAuditTests =
-  [ expectEq "a proved private declaration ignoreth unrelated assumptions" (Right ("proved", "0 is~= 0", [], Right ())) do
+  [ expectEq "a proved private declaration ignoreth unrelated assumptions" (Right ("proved", "0 equal~= 0", [], Right ())) do
       program <- compile "axiom unused:ℕ let unfinished:ℕ ^ sorry let proved:0 = 0 ^ reflect"
       audited <- auditProof program "proved"
       pure (auditName audited, auditType audited, auditDependencies audited, verifyProof program True (Just []) audited),
@@ -182,7 +182,7 @@ proofAuditTests =
       audited <- auditProof program "unfinished"
       pure (dependencies audited, [verifyProof program strict Nothing audited | strict <- [True, False]]),
     expectEq "a host model's sorry preventeth certification and retaineth host trust" (Right (expectedHostDependencies, Left "unfinished proof: sorry")) do
-      program <- compileProject naturalModule ("bring is.tung " ++ hostModel) (Map.singleton "is.tung" equalitySource)
+      program <- compileProject naturalModule ("bring equal.tung " ++ hostModel) (Map.singleton "equal.tung" equalitySource)
       audited <- auditProof program "selected"
       pure (dependencies audited, verifyProof program True Nothing audited),
     expectEq "an inductive field retaineth its private type assumption" (Right [(SymbolId sourceModule "hidden", AxiomDependency)]) do
@@ -319,7 +319,7 @@ rejectionTests =
           let assoc:[@A:*; a:A lst; b:A lst; c:A lst; (a app (b app c)) = ((a app b) app c)] ^
             match a { nil ^ sorry, first cons leftover ^ sorry }
           """,
-    expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: natural~ℕ; (a twice) is~= (a add a)]", "[natural~ℕ; natural~ℕ]"]) do
+    expectEq "a declared type is stored as written, and an alias of a type former unfoldeth" (Right ["[a: natural~ℕ; (a twice) equal~= (a add a)]", "[natural~ℕ; natural~ℕ]"]) do
       program <-
         compile
           """
@@ -351,7 +351,7 @@ rejectionTests =
           let kept:[n:ℕ; ℕ] ^ n given { 0, _ ^ 0, m next, _ ^ m }
           """
       pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "recur ℕ"]),
-    expectEq "a constructor's field keepeth definitions folded" (Right "[@a: natural~ℕ; (a twice) is~= (a twice); a kept]") $ do
+    expectEq "a constructor's field keepeth definitions folded" (Right "[@a: natural~ℕ; (a twice) equal~= (a twice); a kept]") $ do
       program <-
         compile
           """
@@ -405,7 +405,7 @@ rejectionTests =
           let applied:[f:[ℤ; person]; x:ℤ; (x f).age = (x f).age] ^ sorry
           let called:[h:holder; x:ℤ; y:ℤ; (x h.run y) = (x h.run y)] ^ sorry
           """,
-    expectEq "dependent field types and goal contexts retain their names" (Right ("[a: packed; a.value is~= a.value]", "[a: packed; a.value is~= a.value]", [("p.value = p.value", [("p", "packed"), ("q", "p.value = p.value")])])) do
+    expectEq "dependent field types and goal contexts retain their names" (Right ("[a: packed; a.value equal~= a.value]", "[a: packed; a.value equal~= a.value]", [("p.value = p.value", [("p", "packed"), ("q", "p.value = p.value")])])) do
       program <-
         compile
           """
@@ -425,9 +425,9 @@ rejectionTests =
     expectEq "a sorry recordeth its goal and named context" (Right [("A", [("A", "*"), ("b", "A box"), ("a", "A")])]) $
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[A:*; *] {boxed:[A; A box]} let unbox:[@A:*; b:A box; A] ^ match b { a boxed ^ sorry }",
-    expectEq "matching a proof rewriteth its index" (Right "[@A: * @u; @a, @b: A; a is~= b; b is~= a]") $
+    expectEq "matching a proof rewriteth its index" (Right "[@A: * @u; @a, @b: A; a equal~= b; b equal~= a]") $
       compile "let symmetry: [@A: *; @x: A; @y: A; p: x = y; y = x] ^ match p { reflect ^ reflect }" >>= (`typeOfName` "symmetry"),
-    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@A: * @u; @a, @b: A; a is~= b; b is~= a]") $
+    expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@A: * @u; @a, @b: A; a equal~= b; b equal~= a]") $
       compile "let symmetry: [@A: *; @x: A; @y: A; reflect: x = y; y = x] ^ reflect" >>= (`typeOfName` "symmetry")
   ]
 

@@ -14,7 +14,7 @@ let ·: [ℤ; ℤ; ℤ] ^ 'multiply_integer' foreign
 
 let divide_leftover: [ℤ; ℤ; ℤ ∧ ℤ] ^ 'divide_leftover_integer' foreign
 
-let ≤: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign
+let ⊑: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign
 
 let ≍: [ℤ; ℤ; 𝟚] ^ 'equal_integer' foreign
 
@@ -40,7 +40,7 @@ let to_integer: [ℕ; ℤ] ^ 'natural_to_integer' foreign
 let to_natural: [ℤ; ℕ option] ^ 'integer_to_natural' foreign
 
 ## a type may depend on a computed comparison.
-let by_cardinality: [n: ℤ; *] ^ match n ≤ +0 {
+let by_cardinality: [n: ℤ; *] ^ match n ⊑ +0 {
   yea ^ string,
   nay ^ ℤ
 }

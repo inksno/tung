@@ -1,32 +1,23 @@
 bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/monoid_multiply.tung
 bring algebra/semigroup_multiply.tung
-bring class/hath_equal.tung
+bring class/functor/catamorphism.tung
 bring class/hath_to.tung
 bring collection/bag.tung
 bring collection/list.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring logic/or.tung
 bring number/natural.tung
 bring number/natural_division.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
+bring order/order_decidable.tung
 
 # the fundamental theorem of arithmetic: every number above zero is a product
 # of primes, and of no others but in another order. that two lists hold the
 # same primes, each as often, is said by the equality of their bags. the primes
 # are found by taking the least divisor again and again, so they compute.
-## the numbers of a list multiplied together.
-show let product: [ℕ list; ℕ] ^ {
-  list~empty ^ 1,
-  a ‥ a…     ^ a · (a… product)
-}
-
 ## every number of a list is prime.
 show let primes: [ℕ list; *] ^ {
   list~empty ^ 𝟙,
@@ -40,7 +31,7 @@ let cofactor: [n: ℕ; ℕ] ^ (n least_divisor_∣).factor
 let collect: [f, n: ℕ; ℕ list] ^ match f {
   0       ^ list~empty,
   f′ next ^
-    (2 ≤ n) if ((n least_divisor) ‥ (f′ collect (n cofactor))) list~empty
+    (2 ⊑ n) if ((n least_divisor) ‥ (f′ collect (n cofactor))) list~empty
 }
 
 ## the prime factors of `n` in increasing order, each as often as it divideth
@@ -50,7 +41,7 @@ show let factors: [n: ℕ; ℕ list] ^ n collect n
 let lemma_collect_primes: [f, n: ℕ; (f collect n) primes] ^ match f {
   0       ^ only,
   f′ next ^
-    (2 ≤ n) inspect @𝟚 @{
+    (2 ⊑ n) inspect @𝟚 @{
       c ^
         (c if ((n least_divisor) ‥ (f′ collect (n cofactor))) list~empty) primes
     } {
@@ -64,9 +55,9 @@ let lemma_collect_primes: [f, n: ℕ; (f collect n) primes] ^ match f {
 show let factors_primes: [n: ℕ; (n factors) primes] ^ n lemma_collect_primes n
 
 ## a factor beside one above `1` is below the product.
-let lemma_factor_below
-  : [p, k, n: ℕ; above: 1 below p; positive: 0 below n; made: (p · k) = n;
-    (0 below k) ∧ (k below n)]
+let lemma_factor_<
+  : [p, k, n: ℕ; above: 1 < p; positive: 0 < n; made: (p · k) = n;
+    (0 < k) ∧ (k < n)]
   ^ match k {
     0       ^ match made { reflect ^ match positive {} },
     k′ next ^ match p {
@@ -76,73 +67,72 @@ let lemma_factor_below
         p″ next ^
           reflect ⸴
             ((((k′ next) ·_commute ((p″ next) next)) transit made) rewrite @ℕ @_
-              @n @((k′ next) below)
-              ((k′ next) ≤_yea_transit (((k′ next) · p″) + (k′ next))
+              @n @((k′ next) <)
+              ((k′ next) ⊑_yea_transit (((k′ next) · p″) + (k′ next))
                 ((((k′ next) · p″) + (k′ next)) + k′)
-                ((k′ next) ≤_+_latter ((k′ next) · p″))
-                ((((k′ next) · p″) + (k′ next)) ≤_+_former k′)))
+                ((k′ next) ⊑_+_latter ((k′ next) · p″))
+                ((((k′ next) · p″) + (k′ next)) ⊑_+_former k′)))
       }
     }
   }
 
 let lemma_collect_product
-  : [f, n: ℕ; fits: (n ≤ f) = yea; positive: 0 below n;
-    ((f collect n) product) = n]
+  : [f, n: ℕ; fits: (n ⊑ f) = yea; positive: 0 < n; ((f collect n) …·) = n]
   ^ match f {
-    0       ^ (0 below_self (1 ≤_yea_transit n 0 positive fits)) initial,
+    0       ^ (0 <_self (1 ⊑_yea_transit n 0 positive fits)) initial,
     f′ next ^
-      (2 ≤ n) inspect @𝟚 @{
+      (2 ⊑ n) inspect @𝟚 @{
         c ^
-          ((c if ((n least_divisor) ‥ (f′ collect (n cofactor))) list~empty)
-            product) = n
+          ((c if ((n least_divisor) ‥ (f′ collect (n cofactor))) list~empty) …·)
+            = n
       } {
-        yea, above ^ match (n least_divisor) lemma_factor_below (n
-          cofactor) n ((n least_divisor_prime above) project₀) positive (n
+        yea, above ^ match (n least_divisor) lemma_factor_< (n cofactor) n ((n
+          least_divisor_prime above) project₀) positive (n
           least_divisor_∣).·_= {
             left_positive ⸴ smaller ^
               (((n least_divisor) ·) leibnitz
                 (f′ lemma_collect_product (n cofactor)
-                  (((n cofactor) next) ≤_yea_transit n (f′ next) smaller fits)
+                  (((n cofactor) next) ⊑_yea_transit n (f′ next) smaller fits)
                   left_positive)) transit (n least_divisor_∣).·_=
           },
-        nay, small ^ 1 ≤_= n positive (1 below_nay n small)
+        nay, small ^ 1 ⊑_= n positive (1 <_nay n small)
       }
   }
 
 ## the factors of a number above zero multiply to it.
-show let factors_product: [n: ℕ; positive: 0 below n; ((n factors) product) = n]
-  ^ n lemma_collect_product n (n ≤_reflect) positive
+show let factors_…·: [n: ℕ; positive: 0 < n; ((n factors) …·) = n]
+  ^ n lemma_collect_product n (n ⊑_reflect) positive
 
 ## no prime divideth `1`.
 let lemma_prime_one: [p: ℕ; primality: p prime; held: p ∣ 1; 𝟘]
-  ^ 1 below_self (2 ≤_yea_transit p 1 (primality project₀) (p ∣_≤ 0 held))
+  ^ 1 <_self (2 ⊑_yea_transit p 1 (primality project₀) (p ∣_⊑ 0 held))
 
 ## the primes of `l` with one `p` taken out: they multiply with `p` to the
 ## product of `l`, and with `p` put back hold what `l` doth.
 bundle taken: [p: ℕ; l: ℕ list; *] {
   rest       : ℕ list,
   rest_primes: rest primes,
-  product_=  : (p · (rest product)) = (l product),
+  …·_=       : (p · (rest …·)) = (l …·),
   bag_=      : ((rest to @(ℕ bag)) put p) = (l to @(ℕ bag))
 }
 
 ## a prime that divideth a product of primes is one of them, by euclid's lemma.
 let lemma_take
-  : [p: ℕ; l: ℕ list; primality: p prime; l_primes: l primes;
-    held: p ∣ (l product); p taken l]
+  : [p: ℕ; l: ℕ list; primality: p prime; l_primes: l primes; held: p ∣ (l …·);
+    p taken l]
   ^ match l {
     list~empty ^ (p lemma_prime_one primality held) initial,
     a ‥ a…     ^ match l_primes {
-      a_prime ⸴ a…_primes ^ match p euclid a (a… product) primality held {
+      a_prime ⸴ a…_primes ^ match p euclid a (a… …·) primality held {
         on_a inject₀ ^ match p (a_prime project₁) on_a {
           one inject₀ ^
-            (1 below_self
-              (one rewrite @ℕ @p @1 @(1 below) (primality project₀))) initial,
-          same inject₁ ^ match same {
+            (1 <_self (one rewrite @ℕ @p @1 @(1 <) (primality project₀)))
+              initial,
+          equal inject₁ ^ match equal {
             reflect ^ comatch {
               rest        ^ a…,
               rest_primes ^ a…_primes,
-              product_=   ^ reflect,
+              …·_=        ^ reflect,
               bag_=       ^ reflect
             }
           }
@@ -152,11 +142,11 @@ let lemma_take
           yield comatch {
             rest        ^ a ‥ t.rest,
             rest_primes ^ a_prime ⸴ t.rest_primes,
-            product_=   ^ >{transit,
-              (p ·_· a (t.rest product)) symmetry,
-              (_ · (t.rest product)) leibnitz (p ·_commute a),
-              a ·_· p (t.rest product),
-              (a ·) leibnitz t.product_=
+            …·_=        ^ >{transit,
+              (p ·_· a (t.rest …·)) symmetry,
+              (_ · (t.rest …·)) leibnitz (p ·_commute a),
+              a ·_· p (t.rest …·),
+              (a ·) leibnitz t.…·_=
             },
             bag_= ^
               ((t.rest to @(ℕ bag)) put_put a p) transit
@@ -171,34 +161,32 @@ let lemma_take
 ## `again`. `t` is an input, so that the checker doth not unfold the taking.
 let lemma_unique_taken
   : [a: ℕ; a…, l: ℕ list; a_prime: a prime; t: a taken l;
-    equal: (a · (a… product)) = (l product);
-    again: [l₁: ℕ list; l₁ primes; (a… product) = (l₁ product);
+    equal: (a · (a… …·)) = (l …·);
+    again: [l₁: ℕ list; l₁ primes; (a… …·) = (l₁ …·);
       (a… to @(ℕ bag)) = (l₁ to @(ℕ bag))];
     ((a ‥ a…) to @(ℕ bag)) = (l to @(ℕ bag))]
-  ^ (let rest_equal: (a… product) = (t.rest product) ^ match a {
+  ^ (let rest_equal: (a… …·) = (t.rest …·) ^ match a {
     0       ^ match (a_prime project₀) {},
-    a′ next ^
-      a′ cancel_· (a… product) (t.rest product)
-        (equal transit (t.product_= symmetry))
+    a′ next ^ a′ cancel_· (a… …·) (t.rest …·) (equal transit (t.…·_= symmetry))
   } yield ((_ put a) leibnitz (t.rest again t.rest_primes rest_equal)) transit t.bag_=)
 
 ## two lists of primes with one product hold the same primes, each as often.
 show let unique
   : [l₀, l₁: ℕ list; l₀_primes: l₀ primes; l₁_primes: l₁ primes;
-    equal: (l₀ product) = (l₁ product); (l₀ to @(ℕ bag)) = (l₁ to @(ℕ bag))]
+    equal: (l₀ …·) = (l₁ …·); (l₀ to @(ℕ bag)) = (l₁ to @(ℕ bag))]
   ^ match l₀ {
     list~empty ^ match l₁ {
       list~empty ^ reflect,
       b ‥ b…     ^
         (b lemma_prime_one (l₁_primes project₀)
-          (comatch { factor ^ b… product, ·_= ^ equal symmetry })) initial
+          (comatch { factor ^ b… …·, ·_= ^ equal symmetry })) initial
     },
     a ‥ a… ^ match l₀_primes {
       a_prime ⸴ a…_primes ^
         a lemma_unique_taken a… l₁ a_prime
           (a lemma_take l₁ a_prime l₁_primes
-            (comatch { factor ^ a… product, ·_= ^ equal })) equal {
-              l, l_primes, same ^ a… unique l a…_primes l_primes same
+            (comatch { factor ^ a… …·, ·_= ^ equal })) equal {
+              l, l_primes, equal ^ a… unique l a…_primes l_primes equal
             }
     }
   }
@@ -207,13 +195,13 @@ show let unique
 ## its `factors`, which are primes, and any primes with that product are the
 ## same ones, each as often.
 show let fundamental_theorem
-  : [n: ℕ; positive: 0 below n;
+  : [n: ℕ; positive: 0 < n;
     ((n factors) primes) ∧
-      ((((n factors) product) = n) ∧
-        [l: ℕ list; l primes; (l product) = n;
+      ((((n factors) …·) = n) ∧
+        [l: ℕ list; l primes; (l …·) = n;
           (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))])]
   ^ (
-    let whole ^ n factors_product positive
+    let whole ^ n factors_…· positive
     yield (n factors_primes) ⸴
       (whole ⸴ {
         l, l_primes, equal ^

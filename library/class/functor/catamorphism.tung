@@ -1,13 +1,6 @@
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
-bring algebra/semigroup_multiply.tung
-bring order/semilattice_lower.tung
 bring order/semilattice_lower_bounded.tung
-bring order/semilattice_upper.tung
 bring order/semilattice_upper_bounded.tung
 
 show class catamorphism: [F: [*; *]; *] {
@@ -15,20 +8,27 @@ show class catamorphism: [F: [*; *]; *] {
   gather₁: [@A, @B: *; A F; B; [B; A; B]; B]
 }
 
-show let …·: [@: A monoid_·; @: F catamorphism; l: A F; A] ^ l gather₀ one ·
+show let …·: [@: carrier monoid_·; @: F catamorphism; l: carrier F; carrier]
+  ^ l gather₀ one ·
 
 ## map values into a monoid and combine them.
 show let gather_map
-  : [@: B monoid_·; @: F catamorphism; @A: *; af: A F; f: [A; B]; B]
+  : [@: codomain monoid_·; @: F catamorphism; @domain: *; af: domain F;
+    f: [domain; codomain]; codomain]
   ^ af gather₁ one {folded, a ^ folded · (a f)}
 
-## combine every value with ⋏; an empty collection yieldeth ⊤.
-show let …⋏: [@: F catamorphism; @: A semilattice_lower_bounded; af: A F; A]
-  ^ af gather₁ ⊤ ⋏
+## combine every value with ⊓; an empty collection yieldeth ⊤.
+show let …⊓
+  : [@: F catamorphism; @: carrier semilattice_lower_bounded; af: carrier F;
+    carrier]
+  ^ af gather₁ ⊤ ⊓
 
-## combine every value with ⋎; an empty collection yieldeth ⟂.
-show let …⋎: [@: F catamorphism; @: A semilattice_upper_bounded; af: A F; A]
-  ^ af gather₁ ⟂ ⋎
+## combine every value with ⊔; an empty collection yieldeth ⟂.
+show let …⊔
+  : [@: F catamorphism; @: carrier semilattice_upper_bounded; af: carrier F;
+    carrier]
+  ^ af gather₁ ⟂ ⊔
 
 ## add every value in a gatherable collection.
-show let …+: [@: F catamorphism; @: A monoid_+; af: A F; A] ^ af gather₁ zero +
+show let …+: [@: F catamorphism; @: carrier monoid_+; af: carrier F; carrier]
+  ^ af gather₁ zero +

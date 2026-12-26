@@ -1,6 +1,8 @@
-bring is.tung
+bring equal.tung
 bring oid/category.tung
 bring oid/semigroupoid.tung
+
+show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity
 
 show class groupoid: [object: *; *] object category {
   invert  : [@a, @b: object; a ➝ b; b ➝ a],

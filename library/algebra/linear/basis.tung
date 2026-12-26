@@ -1,22 +1,15 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/linear/module_homomorphism.tung
 bring algebra/module.tung
-bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
-bring algebra/semiring.tung
+bring equal.tung
 bring finite/natural_below.tung
 bring finite/natural_below_sum.tung
 bring homotopy/fibre.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
-bring is.tung
 bring logic/and.tung
 bring number/natural.tung
 
@@ -74,17 +67,17 @@ show let combine_-
     (v combine {i ^ (i k) + ((i l) -)}) = ((v combine k) + ((v combine l) -))]
   ^ (v combine_+ k {i ^ (i l) -}) transit
     (((v combine k) +) leibnitz
-      (((v combine) leibnitz ({i ^ ((i l) one_-_·) symmetry} is~extend)) transit
-        ((v combine_∘ (one -) l) transit ((v combine l) (one_-_∘ @R)))))
+      (((v combine) leibnitz ({i ^ ((i l) one_-_·) symmetry} equal~extend))
+        transit ((v combine_∘ (one -) l) transit ((v combine l) (one_-_∘ @R)))))
 
 ## weights over an independent family are known by what they combine to.
 show let independent_unique
   : [@: R module M; @n: ℕ; v: [n natural_below; M]; held: R independent v;
-    k, l: [n natural_below; R]; same: (v combine k) = (v combine l); k = l]
+    k, l: [n natural_below; R]; equal: (v combine k) = (v combine l); k = l]
   ^ (
     let none: (v combine {i ^ (i k) + ((i l) -)}) = hath_zero~zero ^ >{transit,
       v combine_- k l,
-      (_ + ((v combine l) -)) leibnitz same,
+      (_ + ((v combine l) -)) leibnitz equal,
       (v combine l) group_add~+_-
     }
     yield {
@@ -92,7 +85,7 @@ show let independent_unique
         ((i l) -) group_add~+_cancel (i k) (i l)
           (({j ^ (j k) + ((j l) -)} held none i) transit
             (((i l) ring~+_-) symmetry))
-    } is~extend
+    } equal~extend
   )
 
 ## linear maps that agree on a spanning family agree everywhere, when values
@@ -107,7 +100,7 @@ show let spanning_agree
     p: (combine @R v) fibre m ^ >{transit,
       f.main leibnitz (p.reach symmetry),
       f combine_main v p.preimage,
-      (_ combine p.preimage) leibnitz (agree is~extend),
+      (_ combine p.preimage) leibnitz (agree equal~extend),
       (g combine_main v p.preimage) symmetry,
       g.main leibnitz p.reach
     }
@@ -116,7 +109,7 @@ show let spanning_agree
 ## the `i`th column of the standard basis is `one` at `i` and `zero` elsewhere.
 show let standard
   : [@: carrier ring; n: ℕ; n natural_below; n natural_below; carrier]
-  ^ same
+  ^ kronecker
 
 ## a sum of functions is taken at each place.
 show let Σ_at
@@ -130,13 +123,13 @@ show let combine_standard
     ((n standard) combine k) = k]
   ^ {
     j ^ >{transit,
-      n Σ_at n {i, l ^ (i k) · (i same l)} j,
-      n Σ_agree {i ^ (i k) · (i same j)} {i ^ (j same i) · (i k)} {
-        i ^ i same_· j (i k)
+      n Σ_at n {i, l ^ (i k) · (i kronecker l)} j,
+      n Σ_agree {i ^ (i k) · (i kronecker j)} {i ^ (j kronecker i) · (i k)} {
+        i ^ i kronecker_· j (i k)
       },
-      n Σ_same j k
+      n Σ_kronecker j k
     }
-  } is~extend
+  } equal~extend
 
 show let standard_basis
   : [@: carrier ring; n: ℕ; carrier basis (n (standard @carrier))]

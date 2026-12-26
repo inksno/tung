@@ -1,7 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
 bring homotopy/truncate.tung
 bring logic/and.tung
 
@@ -10,15 +7,13 @@ bring logic/and.tung
 # one-sided. no norm is needed: that a value is small is said by the bounds that
 # it lieth within.
 ## `a` is at most `b`.
-show let at_most: [@: R continuum; a, b: R; *] ^ (b + (a -)) nonnegative
+show let ≤: [@: R continuum; a, b: R; *] ^ (b + (a -)) nonnegative
 
 ## `a` lieth from the negation of `e` to `e`.
-show let within: [@: R continuum; a, e: R; *]
-  ^ (a at_most e) ∧ ((e + a) nonnegative)
+show let within: [@: R continuum; a, e: R; *] ^ (a ≤ e) ∧ ((e + a) nonnegative)
 
 ## `c` lieth from `a` to `b`.
-show let between: [@: R continuum; c, a, b: R; *]
-  ^ (a at_most c) ∧ (c at_most b)
+show let between: [@: R continuum; c, a, b: R; *] ^ (a ≤ c) ∧ (c ≤ b)
 
 ## a positive value of which `P` holdeth.
 show bundle radius: [@: R continuum; P: [R; *]; *] {
@@ -41,7 +36,7 @@ show let continuous: [@: R continuum; f: [R; R]; a, b: R; *]
 ## differeth from the line through its value there whose slope is `c g` by at
 ## most `e` for each step of the distance. `s` is any bound on that distance.
 show let local: [@: R continuum; g, f: [R; R]; a, b, c, e, d: R; *]
-  ^ [x: R; x between a b; s: R; s at_most d; (x + (c -)) within s;
+  ^ [x: R; x between a b; s: R; s ≤ d; (x + (c -)) within s;
     (((x f) + ((c f) -)) + (((c g) · (x + (c -))) -)) within (e · s)]
 
 ## `g` is the derivative of `f` at each point `c` of the interval `[a, b]`: near

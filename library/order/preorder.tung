@@ -1,0 +1,19 @@
+bring homotopy/truth.tung
+
+## a preorder: a proposition `a ≤ b` for any two values, which holdeth of every
+## value and itself and goeth through. two values may be at most each other
+## without being equal, as two sequences of one real; `order` forbiddeth that.
+show class preorder: [carrier: *; *] {
+  ≤            : [carrier; carrier; *],
+  ≤_proposition: [a, b: carrier; (a ≤ b) proposition],
+  ≤_reflect    : [a: carrier; a ≤ a],
+  ≤_transit    : [a, b, c: carrier; ab: a ≤ b; bc: b ≤ c; a ≤ c]
+}
+
+## functions are ordered at every input.
+bizen: [@: codomain preorder; @domain: *; [domain; codomain] preorder] {
+  f ≤ g                 ^ [a: domain; (a f) ≤ (a g)],
+  f ≤_proposition g     ^ {a ^ (a f) ≤_proposition (a g)} function_proposition,
+  f ≤_reflect           ^ {a ^ (a f) ≤_reflect},
+  f ≤_transit g h ab bc ^ {a ^ (a f) ≤_transit (a g) (a h) (a ab) (a bc)}
+}

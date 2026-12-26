@@ -3,8 +3,8 @@ bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
 bring class/functor/monad.tung
 bring combinator.tung
+bring equal.tung
 bring finite/one.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
 

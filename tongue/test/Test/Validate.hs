@@ -33,7 +33,7 @@ rejected =
     ("duplicate type alias parameter", "'a' is bound twice in one row", "let bad:[a:*; a:*; *] ^ a"),
     ("duplicate constructor", "top-level name repeateth 'hath_≍'", "type bad: * { hath_≍: bad, hath_≍: bad }"),
     ("duplicate class member", "top-level name repeateth 'op'", "class bad:[a:*; *] { op:[a; a], op:[a; a] }"),
-    ("a law and a member share one namespace", "top-level name repeateth 'hath_≍'", "bring is.tung class bad:[a:*; *] { hath_≍:[a; a], hath_≍:[x: a; (x hath_≍) = x] }"),
+    ("a law and a member share one namespace", "top-level name repeateth 'hath_≍'", "bring equal.tung class bad:[a:*; *] { hath_≍:[a; a], hath_≍:[x: a; (x hath_≍) = x] }"),
     ("duplicate bizen member", "bizen member repeateth 'op'", "bizen:ℤ bad { x op ^ x, y op ^ y }")
   ]
 
@@ -50,4 +50,4 @@ validationCase name expected source =
       result = checkSource False source (Map.difference imports libraryPaths)
    in maybe (expectEq name "type ok" result) (\fragment -> expectFailure name "type error:" fragment result) expected
   where
-    libraryPaths = Map.fromList [(path, ()) | path <- ["collection/list.tung", "often.tung", "is.tung"]]
+    libraryPaths = Map.fromList [(path, ()) | path <- ["collection/list.tung", "often.tung", "equal.tung"]]

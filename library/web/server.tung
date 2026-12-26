@@ -1,5 +1,3 @@
-bring _foreign.tung
-bring finite/one.tung
 bring number/natural.tung
 bring web/request.tung
 bring web/response.tung

@@ -1,23 +1,17 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/linear/matrix.tung
-bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semigroup_add.tung
 bring algebra/semiring.tung
 bring collection/list.tung
+bring equal.tung
 bring finite/natural_below.tung
 bring finite/natural_below_sum.tung
 bring finite/one.tung
 bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring number/natural.tung
 
@@ -98,30 +92,31 @@ let put
 let lemma_first
   : [@: carrier ring_commutative; m: ℕ;
     D: [(m natural~next) natural_below; carrier];
-    ((m natural~next) Σ {j ^ ((j sign) · (natural_below~zero same j)) · (j D)})
-      = (natural_below~zero D)]
+    ((m natural~next) Σ {
+      j ^ ((j sign) · (natural_below~zero kronecker j)) · (j D)
+    }) = (natural_below~zero D)]
   ^ >{transit,
     (m natural~next) Σ_agree {
-      j ^ ((j sign) · (natural_below~zero same j)) · (j D)
-    } {j ^ (natural_below~zero same j) · ((j sign) · (j D))} {
-      j ^ >{‥, j sign, natural_below~zero same j, j D, list~empty} solve
+      j ^ ((j sign) · (natural_below~zero kronecker j)) · (j D)
+    } {j ^ (natural_below~zero kronecker j) · ((j sign) · (j D))} {
+      j ^ >{‥, j sign, natural_below~zero kronecker j, j D, list~empty} solve
         ((v₀ · v₁) · v₂) (v₁ · (v₀ · v₂)) reflect
     },
-    (m natural~next) Σ_same natural_below~zero {j ^ (j sign) · (j D)},
+    (m natural~next) Σ_kronecker natural_below~zero {j ^ (j sign) · (j D)},
     (natural_below~zero D) one_·
   }
 
 let lemma_one
-  : [@: carrier ring_commutative; n: ℕ; (n expand (same @carrier)) = one]
+  : [@: carrier ring_commutative; n: ℕ; (n expand (kronecker @carrier)) = one]
   ^ match n {
     0              ^ reflect,
     m natural~next ^ >{transit,
       m lemma_first {
-        j ^ m expand {i, k ^ (i natural_below~next) same (j skip k)}
+        j ^ m expand {i, k ^ (i natural_below~next) kronecker (j skip k)}
       },
       (m expand) leibnitz
         ({
-          i ^ {k ^ ((i natural_below~next) same) leibnitz (m lemma_skip k)}
+          i ^ {k ^ ((i natural_below~next) kronecker) leibnitz (m lemma_skip k)}
             extend
         } extend),
       m lemma_one
@@ -616,8 +611,8 @@ let alternate: [@: carrier ring_commutative; n: ℕ; *]
 let lemma_zero_next
   : [@n: ℕ; @y: n natural_below; natural_below~zero ≠ (y natural_below~next)]
   ^ {
-    same ^
-      same rewrite @((n natural~next) natural_below) @natural_below~zero @(y
+    equal ^
+      equal rewrite @((n natural~next) natural_below) @natural_below~zero @(y
         natural_below~next) @{
           natural_below~zero   ^ 𝟙,
           _ natural_below~next ^ 𝟘
@@ -649,9 +644,9 @@ let lemma_swapped
   )
 
 let lemma_past_-
-  : [@: carrier ring_commutative; a, b, c: carrier; same: b = (c -);
+  : [@: carrier ring_commutative; a, b, c: carrier; equal: b = (c -);
     (a · b) = ((a · c) -)]
-  ^ ((a ·) leibnitz same) transit (a ·_- c)
+  ^ ((a ·) leibnitz equal) transit (a ·_- c)
 
 ## the first row equal to one after the second. swapping the second row with
 ## that one bringeth the equal rows together.
@@ -759,7 +754,7 @@ let lemma_alternate_step
       natural_below~zero   ^ m lemma_below_first rest A x (rows symmetry),
       y natural_below~next ^
         m lemma_both_next rest A x y {
-          same ^ (natural_below~next leibnitz same) apart
+          equal ^ (natural_below~next leibnitz equal) apart
         } rows
     }
   }}

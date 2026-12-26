@@ -1,5 +1,6 @@
 bring collection/table.tung
 bring number/natural.tung
+bring order/hath_bottom.tung
 bring type/string/building.tung
 
 ## an http response with its status, headers, and utf-8 body.
@@ -11,7 +12,7 @@ show bundle response: * {
 
 show let respond: [status: ℕ; body: string; response] ^ comatch {
   status  ^ status,
-  headers ^ empty,
+  headers ^ ⟂,
   body    ^ body
 }
 

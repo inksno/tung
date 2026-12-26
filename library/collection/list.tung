@@ -1,9 +1,8 @@
 bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_multiply.tung
-bring class/equal_to_is.tung
+bring class/equal_computed_to_equal.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/catamorphism.tung
@@ -12,17 +11,16 @@ bring class/functor/hath_traverse.tung
 bring class/functor/monad.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
 bring combinator.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/two.tung
-bring is.tung
 bring logic/and.tung
 bring number/integer.tung
 bring number/natural.tung
 bring oid/category.tung
-bring order/hath_at_most.tung
 bring type/option.tung
 
 ## finite linked lists.
@@ -254,32 +252,35 @@ show let unzip: [@A, @B: *; pairs: (A ∧ B) list; (A list) ∧ (B list)]
 
 ## lists are the same when they have the same length and the same values in
 ## order.
-let equal: [@: A hath_≍; A list; A list; 𝟚] ^ {
+let equal_computed: [@: A hath_≍; A list; A list; 𝟚] ^ {
   empty,  empty  ^ yea,
-  a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal b…) nay,
+  a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal_computed b…) nay,
   _,      _      ^ nay
 }
 
-bizen: [@: A hath_≍; (A list) hath_≍] { ≍ ^ equal }
+bizen: [@: A hath_≍; (A list) hath_≍] { ≍ ^ equal_computed }
 
-let lemma_≍_=: [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal l₁) = yea; l₀ = l₁]
+let lemma_≍_=
+  : [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal_computed l₁) = yea; l₀ = l₁]
   ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     a ‥ a…, b ‥ b… ^
-      ((_ ‥ a…) leibnitz (a ≍_= b ((a ≍ b) yea_if_former (a… equal b…) held)))
-        transit
+      ((_ ‥ a…) leibnitz
+        (a ≍_= b ((a ≍ b) yea_if_former (a… equal_computed b…) held))) transit
         ((b ‥) leibnitz
-          (a… lemma_≍_= b… ((a ≍ b) yea_if_latter (a… equal b…) held))),
+          (a… lemma_≍_= b…
+            ((a ≍ b) yea_if_latter (a… equal_computed b…) held))),
     empty, _ ‥ _ ^ match held {},
     _ ‥ _, empty ^ match held {}
   }
 
-let lemma_≍_reflect: [@: A ≍_to_=; l: A list; (l equal l) = yea] ^ match l {
-  empty  ^ reflect,
-  a ‥ a… ^
-    (_ if (a… equal a…) nay) yea_transport ((a ≍_reflect) symmetry)
-      (a… lemma_≍_reflect)
-}
+let lemma_≍_reflect: [@: A ≍_to_=; l: A list; (l equal_computed l) = yea]
+  ^ match l {
+    empty  ^ reflect,
+    a ‥ a… ^
+      (_ if (a… equal_computed a…) nay) yea_transport ((a ≍_reflect) symmetry)
+        (a… lemma_≍_reflect)
+  }
 
 bizen: [@: A ≍_to_=; (A list) ≍_to_=] {
   ≍_=       ^ lemma_≍_=,

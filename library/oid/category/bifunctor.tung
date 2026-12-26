@@ -1,5 +1,5 @@
 bring class/functor/bifunctor.tung functor_bifunctor
-bring is.tung
+bring equal.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/product.tung

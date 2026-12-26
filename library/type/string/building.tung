@@ -1,20 +1,19 @@
-bring _foreign.tung
 bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_multiply.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
 bring collection/list.tung
 bring collection/list_order.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
-bring logic/and.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
-bring type/option.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 bring type/unicode.tung
 
 # the host's `string` is opaque: string equality, order, and joining are
@@ -45,7 +44,7 @@ show let equal_string: [string; string; 𝟚]
 
 show let at_most_string: [string; string; 𝟚]
   ^ 'at_most_string' foreign {
-    a, b ^ (a to @(unicode list)) ≤ (b to @(unicode list))
+    a, b ^ (a to @(unicode list)) ⊑ (b to @(unicode list))
   }
 
 show let join_string: [string; string; string]
@@ -55,7 +54,7 @@ show let join_string: [string; string; string]
 
 bizen: string hath_≍ { ≍ ^ equal_string }
 
-bizen: string hath_≤ { ≤ ^ at_most_string }
+bizen: string hath_⊑ { ⊑ ^ at_most_string }
 
 ## strings with one list of scalars are one string.
 let lemma_=
@@ -72,17 +71,31 @@ bizen: string ≍_to_= {
   a ≍_reflect   ^ (a string_to_list) ≍_reflect
 }
 
-bizen: string order_partial {
-  a ≤_reflect        ^ (a string_to_list) ≤_reflect,
-  a ≤_antisymmetry b ^ (a string_to_list) ≤_antisymmetry (b string_to_list),
-  a ≤_transit b c    ^
-    (a string_to_list) ≤_transit (b string_to_list) (c string_to_list),
-  a ≤_= b below above ^
-    a lemma_= b ((a string_to_list) ≤_= (b string_to_list) below above)
+bizen: string order_decidable {
+  a ⊑_reflect        ^ (a string_to_list) ⊑_reflect,
+  a ⊑_antisymmetry b ^ (a string_to_list) ⊑_antisymmetry (b string_to_list),
+  a ⊑_transit b c    ^
+    (a string_to_list) ⊑_transit (b string_to_list) (c string_to_list),
+  a ⊑_= b below above ^
+    a lemma_= b ((a string_to_list) ⊑_= (b string_to_list) below above)
 }
 
-bizen: string order_total {
-  a ≤_total b ^ (a string_to_list) ≤_total (b string_to_list)
+bizen: string order_total_decidable {
+  a ⊑_total b ^ (a string_to_list) ⊑_total (b string_to_list)
+}
+
+bizen: string order {
+  a ≤ b                 ^ (a string_to_list) ≤ (b string_to_list),
+  a ≤_proposition b     ^ (a string_to_list) ≤_proposition (b string_to_list),
+  a ≤_reflect           ^ (a string_to_list) ≤_reflect,
+  a ≤_transit b c ab bc ^
+    (a string_to_list) ≤_transit (b string_to_list) (c string_to_list) ab bc,
+  a ≤_= b ab ba ^ a lemma_= b ((a string_to_list) ≤_= (b string_to_list) ab ba)
+}
+
+bizen: string ⊑_to_≤ {
+  a ⊑_≤ b below ^ (a string_to_list) ⊑_≤ (b string_to_list) below,
+  a ≤_⊑ b below ^ (a string_to_list) ≤_⊑ (b string_to_list) below
 }
 
 bizen: string semigroup_· {

@@ -1,11 +1,14 @@
 bring combinator.tung
+bring equal.tung
 bring finite/one.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/monoidal.tung
 bring oid/semigroupoid.tung
+
+show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map, ⊗_⊗,
+  unit_⊗, ⊗_unit, ⊗_⊗_⇛, unit_⊗_⇛, ⊗_unit_⇛, pentagon, triangle
 
 ## a closed monoidal category: `b ⇨ c` holdeth the morphisms from `b` to `c`,
 ## so a morphism from `a ⊗ b` to `c` is exactly one from `a` to `b ⇨ c`, its

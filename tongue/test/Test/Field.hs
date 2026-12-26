@@ -7,7 +7,7 @@ import Test.Support
 group :: IO [Test]
 group = do
   example <- fixtureSource "fields.tung"
-  library <- loadLibrary ["finite/one.tung", "is.tung"]
+  library <- loadLibrary ["finite/one.tung", "equal.tung"]
   pure (tests library example)
 
 tests :: Library -> String -> [Test]
@@ -211,6 +211,6 @@ tests library example =
 
       """
     extended = compiled . (example ++)
-    compiled source = compileWith library "dependent_fields.tung" ("bring is.tung " ++ source)
+    compiled source = compileWith library "dependent_fields.tung" ("bring equal.tung " ++ source)
     computes label = normalisesTo label (compiled example)
     computesSource label source = normalisesAll label (compiled source)

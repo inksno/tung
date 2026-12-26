@@ -1,29 +1,35 @@
-bring class/hath_equal.tung
 bring collection/list.tung
+bring equal.tung
+bring finite/one.tung
 bring finite/two.tung
-bring is.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring finite/zero.tung
+bring homotopy/truth.tung
+bring logic/and.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 
-## the lexicographic step: `a` and `b` compare the heads both ways, as `≤`
+## the lexicographic step: `a` and `b` compare the heads both ways, as `⊑`
 ## and its reverse; unless both hold they decide, and then the tails decide
 ## by `t`.
 let step: [a, b, t: 𝟚; 𝟚] ^ a if (b if t yea) nay
 
 ## lists compared lexicographically: the first values that differ decide, and
-## a list goeth before its longer continuations. it useth `≤` alone, so the
+## a list goeth before its longer continuations. it useth `⊑` alone, so the
 ## values' equality never reacheth `=` by a second path.
-let at_most: [@: A hath_≤; A list; A list; 𝟚] ^ {
+let at_most_computed: [@: A hath_⊑; A list; A list; 𝟚] ^ {
   empty,  _      ^ yea,
   _ ‥ _,  empty  ^ nay,
-  a ‥ a…, b ‥ b… ^ (a ≤ b) step (b ≤ a) (a… at_most b…)
+  a ‥ a…, b ‥ b… ^ (a ⊑ b) step (b ⊑ a) (a… at_most_computed b…)
 }
 
-bizen: [@: A order_total; (A list) hath_≤] { ≤ ^ at_most }
+bizen: [@: A order_total_decidable; (A list) hath_⊑] { ⊑ ^ at_most_computed }
 
 # the laws below reduce each list case to `step` on boolean inputs.
-let lemma_≤_yea: [a: 𝟚; (a ≤ yea) = yea] ^ match a {
+let lemma_⊑_yea: [a: 𝟚; (a ⊑ yea) = yea] ^ match a {
   yea;
   nay ^ reflect
 }
@@ -36,8 +42,8 @@ let lemma_step_reflect
   }
 
 let lemma_step_antisymmetry
-  : [a, b, s, l, m, t: 𝟚; held: >{≤, a, b, s} = yea; tails: >{≤, l, m, t} = yea;
-    >{≤, a step b l, b step a m, s if t nay} = yea]
+  : [a, b, s, l, m, t: 𝟚; held: >{⊑, a, b, s} = yea; tails: >{⊑, l, m, t} = yea;
+    >{⊑, a step b l, b step a m, s if t nay} = yea]
   ^ match a, b, s {
     nay, _,   _   ^ reflect,
     yea, nay, _   ^ reflect,
@@ -46,27 +52,27 @@ let lemma_step_antisymmetry
   }
 
 let lemma_step_transit
-  : [ab, ba, bc, cb, ac, ca, l, m, n: 𝟚; abc: >{≤, ab, bc, ac} = yea;
-    cba: >{≤, cb, ba, ca} = yea; bca: >{≤, bc, ca, ba} = yea;
-    cab: >{≤, ca, ab, cb} = yea; tails: >{≤, l, m, n} = yea;
-    >{≤, ab step ba l, bc step cb m, ac step ca n} = yea]
+  : [ab, ba, bc, cb, ac, ca, l, m, n: 𝟚; abc: >{⊑, ab, bc, ac} = yea;
+    cba: >{⊑, cb, ba, ca} = yea; bca: >{⊑, bc, ca, ba} = yea;
+    cab: >{⊑, ca, ab, cb} = yea; tails: >{⊑, l, m, n} = yea;
+    >{⊑, ab step ba l, bc step cb m, ac step ca n} = yea]
   ^ match ab, ba, bc, cb, ac, ca {
     nay, _,   _,   _,   _,   _   ^ reflect,
     yea, nay, nay, _,   _,   _   ^ reflect,
-    yea, yea, nay, _,   _,   _   ^ l lemma_≤_yea,
+    yea, yea, nay, _,   _,   _   ^ l lemma_⊑_yea,
     yea, _,   yea, _,   nay, _   ^ match abc {},
     yea, nay, yea, _,   yea, yea ^ match bca {},
     yea, nay, yea, nay, yea, nay ^ reflect,
-    yea, nay, yea, yea, yea, nay ^ m lemma_≤_yea,
+    yea, nay, yea, yea, yea, nay ^ m lemma_⊑_yea,
     yea, yea, yea, nay, yea, yea ^ match cab {},
-    yea, yea, yea, nay, yea, nay ^ l lemma_≤_yea,
+    yea, yea, yea, nay, yea, nay ^ l lemma_⊑_yea,
     yea, yea, yea, yea, yea, nay ^ match cba {},
     yea, yea, yea, yea, yea, yea ^ tails
   }
 
 let lemma_step_total
-  : [a, b, l, m: 𝟚; held: ((a ≍ nay) ≤ b) = yea; tails: ((l ≍ nay) ≤ m) = yea;
-    (((a step b l) ≍ nay) ≤ (b step a m)) = yea]
+  : [a, b, l, m: 𝟚; held: ((a ≍ nay) ⊑ b) = yea; tails: ((l ≍ nay) ⊑ m) = yea;
+    (((a step b l) ≍ nay) ⊑ (b step a m)) = yea]
   ^ match a, b {
     nay, nay ^ match held {},
     nay, yea ^ reflect,
@@ -98,79 +104,197 @@ let lemma_step_tail
     yea, yea ^ held
   }
 
-let lemma_≤_reflect: [@: A order_total; l: A list; (l at_most l) = yea]
+let lemma_⊑_reflect
+  : [@: A order_total_decidable; l: A list; (l at_most_computed l) = yea]
   ^ match l {
     empty  ^ reflect,
     a ‥ a… ^
-      (a ≤ a) lemma_step_reflect (a… at_most a…) (a ≤_reflect)
-        (a… lemma_≤_reflect)
+      (a ⊑ a) lemma_step_reflect (a… at_most_computed a…) (a ⊑_reflect)
+        (a… lemma_⊑_reflect)
   }
 
-let lemma_≤_antisymmetry
-  : [@: A order_total; l₀, l₁: A list;
-    >{≤, l₀ at_most l₁, l₁ at_most l₀, l₀ ≍ l₁} = yea]
+let lemma_⊑_antisymmetry
+  : [@: A order_total_decidable; l₀, l₁: A list;
+    >{⊑, l₀ at_most_computed l₁, l₁ at_most_computed l₀, l₀ ≍ l₁} = yea]
   ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     empty,  _ ‥ _  ^ reflect,
     _ ‥ _,  empty  ^ reflect,
     a ‥ a…, b ‥ b… ^
-      (a ≤ b) lemma_step_antisymmetry (b ≤ a) (a ≍ b) (a… at_most b…)
-        (b… at_most a…) (a… ≍ b…) (a ≤_antisymmetry b)
-        (a… lemma_≤_antisymmetry b…)
+      (a ⊑ b) lemma_step_antisymmetry (b ⊑ a) (a ≍ b) (a… at_most_computed b…)
+        (b… at_most_computed a…) (a… ≍ b…) (a ⊑_antisymmetry b)
+        (a… lemma_⊑_antisymmetry b…)
   }
 
-let lemma_≤_transit
-  : [@: A order_total; l₀, l₁, l₂: A list;
-    >{≤, l₀ at_most l₁, l₁ at_most l₂, l₀ at_most l₂} = yea]
+let lemma_⊑_transit
+  : [@: A order_total_decidable; l₀, l₁, l₂: A list;
+    >{⊑, l₀ at_most_computed l₁, l₁ at_most_computed l₂, l₀ at_most_computed l₂}
+      = yea]
   ^ match l₀, l₁, l₂ {
-    empty,  _,      _      ^ (l₁ at_most l₂) lemma_≤_yea,
+    empty,  _,      _      ^ (l₁ at_most_computed l₂) lemma_⊑_yea,
     _ ‥ _,  empty,  _      ^ reflect,
-    a ‥ a…, b ‥ b…, empty  ^ ((a ‥ a…) at_most (b ‥ b…)) lemma_≤_yea,
+    a ‥ a…, b ‥ b…, empty  ^ ((a ‥ a…) at_most_computed (b ‥ b…)) lemma_⊑_yea,
     a ‥ a…, b ‥ b…, c ‥ c… ^
-      (a ≤ b) lemma_step_transit (b ≤ a) (b ≤ c) (c ≤ b) (a ≤ c) (c ≤ a)
-        (a… at_most b…) (b… at_most c…) (a… at_most c…) (a ≤_transit b c)
-        (c ≤_transit b a) (b ≤_transit c a) (c ≤_transit a b)
-        (a… lemma_≤_transit b… c…)
+      (a ⊑ b) lemma_step_transit (b ⊑ a) (b ⊑ c) (c ⊑ b) (a ⊑ c) (c ⊑ a)
+        (a… at_most_computed b…) (b… at_most_computed c…)
+        (a… at_most_computed c…) (a ⊑_transit b c) (c ⊑_transit b a)
+        (b ⊑_transit c a) (c ⊑_transit a b) (a… lemma_⊑_transit b… c…)
   }
 
-let lemma_≤_total
-  : [@: A order_total; l₀, l₁: A list;
-    (((l₀ at_most l₁) ≍ nay) ≤ (l₁ at_most l₀)) = yea]
+let lemma_⊑_total
+  : [@: A order_total_decidable; l₀, l₁: A list;
+    (((l₀ at_most_computed l₁) ≍ nay) ⊑ (l₁ at_most_computed l₀)) = yea]
   ^ match l₀, l₁ {
     empty,  _      ^ reflect,
     _ ‥ _,  empty  ^ reflect,
     a ‥ a…, b ‥ b… ^
-      (a ≤ b) lemma_step_total (b ≤ a) (a… at_most b…) (b… at_most a…)
-        (a ≤_total b) (a… lemma_≤_total b…)
+      (a ⊑ b) lemma_step_total (b ⊑ a) (a… at_most_computed b…)
+        (b… at_most_computed a…) (a ⊑_total b) (a… lemma_⊑_total b…)
   }
 
-let lemma_≤_=
-  : [@: A order_total; l₀, l₁: A list; below: (l₀ at_most l₁) = yea;
-    above: (l₁ at_most l₀) = yea; l₀ = l₁]
+let lemma_⊑_=
+  : [@: A order_total_decidable; l₀, l₁: A list;
+    below: (l₀ at_most_computed l₁) = yea;
+    above: (l₁ at_most_computed l₀) = yea; l₀ = l₁]
   ^ match l₀, l₁ {
     empty,  empty  ^ reflect,
     empty,  _ ‥ _  ^ match above {},
     _ ‥ _,  empty  ^ match below {},
     a ‥ a…, b ‥ b… ^ (
       let head: a = b
-        ^ a ≤_= b ((a ≤ b) lemma_step_former (b ≤ a) (a… at_most b…) below)
-          ((a ≤ b) lemma_step_latter (b ≤ a) (a… at_most b…) (b… at_most a…)
-            below above)
+        ^ a ⊑_= b
+          ((a ⊑ b) lemma_step_former (b ⊑ a) (a… at_most_computed b…) below)
+          ((a ⊑ b) lemma_step_latter (b ⊑ a) (a… at_most_computed b…)
+            (b… at_most_computed a…) below above)
       let leftover: a… = b…
-        ^ a… lemma_≤_= b…
-          ((a ≤ b) lemma_step_tail (b ≤ a) (a… at_most b…) (b… at_most a…) below
-            above)
-          ((b ≤ a) lemma_step_tail (a ≤ b) (b… at_most a…) (a… at_most b…) above
-            below)
+        ^ a… lemma_⊑_= b…
+          ((a ⊑ b) lemma_step_tail (b ⊑ a) (a… at_most_computed b…)
+            (b… at_most_computed a…) below above)
+          ((b ⊑ a) lemma_step_tail (a ⊑ b) (b… at_most_computed a…)
+            (a… at_most_computed b…) above below)
       yield ((_ ‥ a…) leibnitz head) transit ((b ‥) leibnitz leftover)
     )
   }
 
-bizen: [@: A order_total; (A list) order_partial] {
-  ≤_reflect      ^ lemma_≤_reflect,
-  ≤_antisymmetry ^ lemma_≤_antisymmetry,
-  ≤_transit      ^ lemma_≤_transit,
-  ≤_=            ^ lemma_≤_=
+bizen: [@: A order_total_decidable; (A list) order_decidable] {
+  ⊑_reflect      ^ lemma_⊑_reflect,
+  ⊑_antisymmetry ^ lemma_⊑_antisymmetry,
+  ⊑_transit      ^ lemma_⊑_transit,
+  ⊑_=            ^ lemma_⊑_=
 }
 
-bizen: [@: A order_total; (A list) order_total] { ≤_total ^ lemma_≤_total }
+bizen: [@: A order_total_decidable; (A list) order_total_decidable] {
+  ⊑_total ^ lemma_⊑_total
+}
+
+## the same order as a proposition, over any partial order: the heads are in
+## order, and where they are so both ways, the tails are.
+let at_most: [@: A order; A list; A list; *] ^ {
+  empty,  _      ^ 𝟙,
+  _ ‥ _,  empty  ^ 𝟘,
+  a ‥ a…, b ‥ b… ^ (a ≤ b) ∧ [b ≤ a; a… at_most b…]
+}
+
+let lemma_≤_proposition
+  : [@: A order; l₀, l₁: A list; (l₀ at_most l₁) proposition]
+  ^ match l₀, l₁ {
+    empty,  _      ^ 𝟙_proposition,
+    _ ‥ _,  empty  ^ 𝟘_proposition,
+    a ‥ a…, b ‥ b… ^
+      (a ≤_proposition b) ∧_proposition
+        ({_ ^ a… lemma_≤_proposition b…} function_proposition)
+  }
+
+let lemma_≤_reflect: [@: A order; l: A list; l at_most l] ^ match l {
+  empty  ^ only,
+  a ‥ a… ^ (a ≤_reflect) ⸴ {_ ^ a… lemma_≤_reflect}
+}
+
+let lemma_≤_transit
+  : [@: A order; l₀, l₁, l₂: A list; ab: l₀ at_most l₁; bc: l₁ at_most l₂;
+    l₀ at_most l₂]
+  ^ match l₀, l₁, l₂ {
+    empty,  _,      _      ^ only,
+    _ ‥ _,  empty,  _      ^ match ab {},
+    _ ‥ _,  _ ‥ _,  empty  ^ match bc {},
+    a ‥ a…, b ‥ b…, c ‥ c… ^ match ab, bc {
+      a_b ⸴ former, b_c ⸴ latter ^
+        (a ≤_transit b c a_b b_c) ⸴ {
+          c_a ^
+            a… lemma_≤_transit b… c… ((b ≤_transit c a b_c c_a) former)
+              ((c ≤_transit a b c_a a_b) latter)
+        }
+    }
+  }
+
+let lemma_≤_=
+  : [@: A order; l₀, l₁: A list; ab: l₀ at_most l₁; ba: l₁ at_most l₀; l₀ = l₁]
+  ^ match l₀, l₁ {
+    empty,  empty  ^ reflect,
+    empty,  _ ‥ _  ^ match ba {},
+    _ ‥ _,  empty  ^ match ab {},
+    a ‥ a…, b ‥ b… ^ match ab, ba {
+      a_b ⸴ former, b_a ⸴ latter ^
+        ((_ ‥ a…) leibnitz (a ≤_= b a_b b_a)) transit
+          ((b ‥) leibnitz (a… lemma_≤_= b… (b_a former) (a_b latter)))
+    }
+  }
+
+bizen: [@: A order; (A list) order] {
+  ≤             ^ at_most,
+  ≤_proposition ^ lemma_≤_proposition,
+  ≤_reflect     ^ lemma_≤_reflect,
+  ≤_transit     ^ lemma_≤_transit,
+  ≤_=           ^ lemma_≤_=
+}
+
+let lemma_step_then
+  : [a, b, t: 𝟚; held: (a step b t) = yea; reverse: b = yea; t = yea]
+  ^ match a, b {
+    nay, _   ^ match held {},
+    yea, nay ^ match reverse {},
+    yea, yea ^ held
+  }
+
+let lemma_step_make
+  : [a, b, t: 𝟚; held: a = yea; then: [b = yea; t = yea]; (a step b t) = yea]
+  ^ match a, b {
+    nay, _   ^ match held {},
+    yea, nay ^ reflect,
+    yea, yea ^ reflect then
+  }
+
+let lemma_⊑_≤
+  : [@: A order_total_decidable; @: A order; @: A ⊑_to_≤; l₀, l₁: A list;
+    below: (l₀ at_most_computed l₁) = yea; l₀ at_most l₁]
+  ^ match l₀, l₁ {
+    empty,  _      ^ only,
+    _ ‥ _,  empty  ^ match below {},
+    a ‥ a…, b ‥ b… ^
+      (a ⊑_≤ b
+        ((a ⊑ b) lemma_step_former (b ⊑ a) (a… at_most_computed b…) below)) ⸴ {
+          b_a ^
+            a… lemma_⊑_≤ b…
+              ((a ⊑ b) lemma_step_then (b ⊑ a) (a… at_most_computed b…) below
+                (b ≤_⊑ a b_a))
+        }
+  }
+
+let lemma_≤_⊑
+  : [@: A order_total_decidable; @: A order; @: A ⊑_to_≤; l₀, l₁: A list;
+    below: l₀ at_most l₁; (l₀ at_most_computed l₁) = yea]
+  ^ match l₀, l₁ {
+    empty,  _      ^ reflect,
+    _ ‥ _,  empty  ^ match below {},
+    a ‥ a…, b ‥ b… ^ match below {
+      a_b ⸴ then ^
+        (a ⊑ b) lemma_step_make (b ⊑ a) (a… at_most_computed b…) (a ≤_⊑ b a_b) {
+          b_a ^ a… lemma_≤_⊑ b… ((b ⊑_≤ a b_a) then)
+        }
+    }
+  }
+
+bizen: [@: A order_total_decidable; @: A order; @: A ⊑_to_≤; (A list) ⊑_to_≤] {
+  ⊑_≤ ^ lemma_⊑_≤,
+  ≤_⊑ ^ lemma_≤_⊑
+}

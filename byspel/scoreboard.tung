@@ -1,4 +1,3 @@
-bring class/functor/catamorphism.tung
 bring class/functor/hath_traverse.tung
 bring collection/list.tung
 bring logic/or.tung
@@ -20,7 +19,7 @@ bundle standing: * {
 
 ## a game, or a message when it is cancelled.
 let settle: [g: game; string ∨ game]
-  ^ match g.home_score ⋏ g.away_score $ < +0 {
+  ^ match g.home_score ⊓ g.away_score $ ⊏ +0 {
     yea ^ >{·, g.home, ' - ', g.away, ':cancelled:a score cannot be negative'}
       inject₀,
     nay ^ g inject₁
@@ -75,7 +74,7 @@ let print_standing: [s: standing; 𝟙 effect] ^ >{·,
   s.points to @string,
   ' points from ',
   s.played to @string,
-  (s.played ≤ +1) if ' game' ' games'
+  (s.played ⊑ +1) if ' game' ' games'
 } write_line
 
 let fixtures: game list ^ >{‥,

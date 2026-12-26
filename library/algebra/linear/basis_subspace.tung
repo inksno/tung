@@ -1,8 +1,8 @@
 bring algebra/linear/basis.tung
 bring algebra/module.tung
+bring equal.tung
 bring finite/natural_below.tung
 bring homotopy/fibre.tung
-bring is.tung
 bring number/natural.tung
 
 # bases of a part of a module, such as the kernel or the image of a linear map.

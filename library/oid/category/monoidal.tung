@@ -1,11 +1,12 @@
-bring combinator.tung
+bring equal.tung
 bring finite/one.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/isomorphism.tung
 bring oid/semigroupoid.tung
+
+show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map
 
 ## a monoidal category: the bifunctor `⊗` setteth objects beside each
 ## other, and `unit` beside an object leaveth it as it is. the

@@ -1,5 +1,5 @@
 bring algebra/hath_multiply.tung
-bring is.tung
+bring equal.tung
 
 ## the reciprocal, the unary inverse of `·`.
 show class hath_/: [carrier: *; *] { /: [carrier; carrier] }

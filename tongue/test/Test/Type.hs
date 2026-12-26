@@ -98,7 +98,7 @@ annotationScopeCases =
         ("type constructor variable requireth a declaration", "f", "let id:[x:ℤ f; ℤ f] ^ x"),
         ("constructor existential requireth a declaration", "a", "type packed: * { pack: [a; packed] }"),
         ("instance head requireth declared variables", "a", "type _box: [a:*; *] { box: [a; a _box] } class hath_≍:[a:*; *] {} bizen:(a _box) hath_≍ {}"),
-        ("law requireth declared variables", "b", "bring is.tung class hath_≍:[a:*; *] { rule:[x:b; x = x] }"),
+        ("law requireth declared variables", "b", "bring equal.tung class hath_≍:[a:*; *] { rule:[x:b; x = x] }"),
         ("a member's annotated input cannot declare a free variable", "b", "class hath_≍:[a:*; *] { same:[a; a] } bizen:ℤ hath_≍ { same ^ {x:b ^ x} }")
       ]
   ]
@@ -111,7 +111,7 @@ accepted =
     ("effect is a primitive unary type constructor", "let wrap:[@a:*; x: a effect; a effect] ^ x let nested:[(ℤ effect) effect; (ℤ effect) effect] ^ { x ^ x }"),
     ("second-position header pattern binds an argument", "type _box: [a:*; *] { box: [a; a _box] } let unbox:[@a:*; x box: a _box; a] ^ x let answer:ℤ ^ (+1 box) unbox"),
     ("second-position header pattern binds several fields", "type _pair: * { pair: [ℤ; string; _pair] } let first:[number pair word: _pair; ℤ] ^ number let answer:ℤ ^ (+1 pair 'x') first"),
-    ("law types may match distinct arguments", "bring is.tung type _box: [a:*; *] { box: [a; a _box] } class identity:[a:*; *] { rule:[left:a _box; right:a _box; match left, right { x box, y box ^ x = y }] }"),
+    ("law types may match distinct arguments", "bring equal.tung type _box: [a:*; *] { box: [a; a _box] } class identity:[a:*; *] { rule:[left:a _box; right:a _box; match left, right { x box, y box ^ x = y }] }"),
     ("bare argument after named prefix is supplied by the body", "bring often.tung let add_after:[x: ℤ; ℤ; ℤ] ^ { y ^ x + y } let answer:ℤ ^ +1 add_after +2"),
     ("an inferred result followeth a written slot type", "let identity: [x: ℤ;] ^ x let answer:ℤ ^ +1 identity"),
     ("inferred and written slot types mix", "bring often.tung let add_after: [x:; y: ℤ; ℤ] ^ x + y let answer:ℤ ^ +1 add_after +2"),
@@ -130,7 +130,7 @@ accepted =
     ("declared type parameters are in scope in the body", "let id:[@a:*; x:a; a] ^ x let forward:[@a:*; x:a; a] ^ x id @a let answer:ℤ ^ +1 forward @ℤ"),
     ("outer parameter scopes a local annotation", "let id:[@a:*; x:a; a] ^ (let y:a ^ x yield y)"),
     ("explicit higher-kinded parameters remain usable", "type _box: [a:*; *] { box: [a; a _box] } let id:[@f:[*; *]; @a:*; x:a f; a f] ^ x let answer:ℤ _box ^ (+1 box) id @_box @ℤ"),
-    ("law may declare a local parameter", "bring is.tung class hath_≍:[a:*; *] { rule:[@b:*; x:b; x = x] }"),
+    ("law may declare a local parameter", "bring equal.tung class hath_≍:[a:*; *] { rule:[@b:*; x:b; x = x] }"),
     ("method quantifiers cannot capture instance parameters", "bring often.tung type product: [a:*; b:*; *] { pair: [a; b; a product b] } class mapper:[f:[*; *]; *] { map:[@a:*; @b:*; a f; [a; b]; b f] } bizen:[@a:*; (a product) mapper] { (x pair y) map f ^ x pair (y f) } let good:ℤ product string ^ (+1 pair +2) map (to @string)"),
     ("instance parameter scopes explicit type inputs", "type _box: [a:*; *] { box: [a; a _box] } let id:[@a:*; x:a; a] ^ x class hath_copy:[a:*; *] { copy:[a; a] } bizen:[@a:*; (a _box) hath_copy] { (x box) copy ^ (x id @a) box } let answer:ℤ _box ^ (+1 box) copy"),
     ("an instance method bindeth its own type parameters", "let id:[@a:*; x:a; a] ^ x class owner:[a:*; *] { copy:[@b:*; a; b; b] } bizen:ℤ owner { _ copy @c x ^ x id @c } let answer:string ^ +1 copy 'x'"),
@@ -170,8 +170,8 @@ accepted =
     ("string match with fallback", "let ok:ℤ ^ match 'yes' { 'yes' ^ +1, _ ^ +0 }"),
     ("class constraint dischargeth member need", equalPrelude ++ "let alike:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ^ x ≍ y"),
     ("bizen context dischargeth inner need", equalPrelude ++ boxData ++ "bizen:[@a:*; @:a hath_≍; (a _box) hath_≍] { (x box) ≍ (y box) ^ x ≍ y }"),
-    ("class law useth its own methods", "bring is.tung class hath_identity:[a:*; *] { identity:[a; a], rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { x identity ^ x, rule ^ sorry }"),
-    ("a class may require a proposition that its instances must prove", "bring is.tung class claimed:[a:*; *] { rule:[x: ℤ; x = +0] }"),
+    ("class law useth its own methods", "bring equal.tung class hath_identity:[a:*; *] { identity:[a; a], rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { x identity ^ x, rule ^ sorry }"),
+    ("a class may require a proposition that its instances must prove", "bring equal.tung class claimed:[a:*; *] { rule:[x: ℤ; x = +0] }"),
     ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { value map f ^ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { pure ^ some, apply ^ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { value traverse f ^ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ option) option ^ (+1 some) traverse some"),
     ("existing parent bizen satisfieth child", classHierarchy ++ "bizen:ℤ hath_parent { x parent ^ x } bizen:ℤ hath_child { x child ^ x }"),
     ("child bizen may supply parent member", classHierarchy ++ "bizen:ℤ hath_child { x parent ^ x, x child ^ x } let ok:ℤ ^ +1 parent"),
@@ -185,7 +185,7 @@ rejected =
   [ ("literal type mismatch", "cannot unify string with ℤ", "let bad:ℤ ^ 'wrong'"),
     ("a hole belongeth to its innermost application", "cannot unify [nat", "type nat: * { zero: nat, succ: [nat; nat] } let bad:[nat; nat] ^ (_ succ) succ"),
     ("a lone hole is no term", "`_` discardeth an input and is not a term", "type nat: * { zero: nat } let bad:nat ^ _"),
-    ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring is.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
+    ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring equal.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
     ("effect taketh a type argument", "annotation is not a type", "let bad:[effect; effect] ^ { x ^ x }"),
     ("an effect is not its result", "cannot unify ℤ effect with ℤ", effectPrelude ++ "let bad:ℤ ^ +1 pure"),
     ("an annotated member must satisfy its interface", "cannot unify string with ℤ", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ {x:string ^ x} }"),
@@ -224,10 +224,10 @@ rejected =
     ("finite ℤ patterns are not exhaustive", "the match is not exhaustive", "let bad ^ match +1 { +0 ^ +0, +1 ^ +1 }"),
     ("finite string patterns are not exhaustive", "the match is not exhaustive", "let bad ^ match 'one' { 'one' ^ +1 }"),
     ("missing function constraint", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "let same:[@a:*; x: a; y: a; 𝟚] ^ x ≍ y"),
-    ("insufficient constraint", "no bizen of class 'order_partial' matcheth goal '? order_partial'", equalPrelude ++ "class order_partial:[a:*; *] a hath_≍ { ≤:[a; a; 𝟚] } let leq:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ^ x ≤ y"),
+    ("insufficient constraint", "no bizen of class 'order' matcheth goal '? order'", equalPrelude ++ "class order:[a:*; *] a hath_≍ { ⊑:[a; a; 𝟚] } let leq:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ^ x ⊑ y"),
     ("unknown bizen class", "unknown name 'missing'", "bizen:ℤ missing { x missing ^ x }"),
-    ("class law rejecteth an unbound value", "unknown name 'missing'", "bring is.tung class bad:[a:*; *] { rule:[x: a; x = missing] }"),
-    ("class law needeth must be declared", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "bring is.tung class bad:[a:*; *] { rule:[x: a; (x ≍ x) = (x ≍ x)] }"),
+    ("class law rejecteth an unbound value", "unknown name 'missing'", "bring equal.tung class bad:[a:*; *] { rule:[x: a; x = missing] }"),
+    ("class law needeth must be declared", "no bizen of class 'hath_≍' matcheth goal '? hath_≍'", equalPrelude ++ "bring equal.tung class bad:[a:*; *] { rule:[x: a; (x ≍ x) = (x ≍ x)] }"),
     ("class member constraint identity required at use", "no bizen of class 'applicative' matcheth goal '_box applicative'", memberConstraint ++ "bizen:_box hath_traverse { (x box) traverse f ^ (x f) map box } let bad:(ℤ _box) _box ^ (+1 box) traverse { x ^ x box }"),
     ("bizen arity followeth class", "annotation is not a type", "class hath_convert:[a:*; b:*; *] { convert:[a; b] } bizen:ℤ hath_convert { x convert ^ x }"),
     ("a slot pattern must name a constructor", "a pattern application must name a constructor", "let bad:[some x:*; *] ^ ℤ"),
@@ -346,66 +346,67 @@ importCases =
 tableAndSetCases :: Map.Map String String -> [Test]
 tableAndSetCases imports =
   [ typeOkWith "table, set, and powerset may qualify shared names" (source ++ qualifiedValues) imports,
-    typeErrWith "table, set, powerset, and list empty values are ambiguous bare" "ambiguous name 'empty' is shown by powerset~empty and set~empty and table~empty and list~empty" (source ++ "let bad ^ empty") imports
+    typeErrWith "table and set singletons are ambiguous bare" "ambiguous name 'singleton' is shown by powerset~singleton and set~singleton and table~singleton" (source ++ "let bad ^ singleton") imports,
+    typeErrWith "a table hath an empty value but no lattice" "no bizen of class 'semilattice_upper_bounded~semilattice_upper_bounded'" (source ++ "bring order/semilattice_upper_bounded.tung let least:[@: A semilattice_upper_bounded; A] ^ ⟂ let bad:ℤ table string ^ least") imports
   ]
   where
-    source = "bring number/integer.tung bring collection/list.tung bring collection/table.tung bring collection/set.tung bring collection/powerset.tung "
+    source = "bring number/integer.tung bring collection/list.tung bring collection/table.tung bring collection/set.tung bring collection/powerset.tung bring order/hath_bottom.tung "
     qualifiedValues =
-      "let table_value:ℤ table string ^ table~empty "
-        ++ "let set_value:ℤ set ^ set~empty "
-        ++ "let powerset_value:ℤ powerset ^ powerset~empty "
+      "let table_value:ℤ table string ^ ⟂ "
+        ++ "let set_value:ℤ set ^ ⟂ "
+        ++ "let powerset_value:ℤ powerset ^ ⟂ "
         ++ "let table_built:ℤ table string ^ list~empty table~from_list "
         ++ "let set_built:ℤ set ^ +1 set~singleton"
 
 orderCases :: Map.Map String String -> [Test]
 orderCases imports =
-  [ typeOkWith "partial order supplieth strict comparison" (partialPrefix ++ "let good ^ lesser < greater") imports,
-    typeErrWith "partial order doth not supply compare" "no bizen of class 'order_total~order_total' matcheth goal 'rank order_total~order_total'" (partialPrefix ++ "let bad ^ lesser compare greater") imports,
-    typeOkWith "total order inherits half operations" (totalPrefix ++ "let before ^ lesser < greater let compared ^ lesser compare greater let bounded ^ lesser clamp greater greater") imports,
-    typeErrWith "total order bizen requireth its half parent" "no bizen of class 'order_partial~order_partial' matcheth goal 'rank order_partial~order_partial'" (rankPrefix ++ "bizen:rank order_total {}") imports,
-    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_partial { ≤ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ≤_reflect ^ sorry, ≤_antisymmetry ^ sorry, ≤_transit ^ sorry, a ≤_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
-    typeOkWith "finite set supplieth partial order" (setPrefix ++ "let beneath ^ smaller ≤ larger") imports,
-    typeErrWith "finite set doth not claim total order" "no bizen of class 'often~order_total' matcheth goal '(ℤ _set sorted) often~order_total'" (setPrefix ++ "let bad ^ smaller compare larger") imports
+  [ typeOkWith "partial order supplieth strict comparison" (partialPrefix ++ "let good ^ lesser ⊏ greater") imports,
+    typeErrWith "partial order doth not supply compare" "no bizen of class 'order_total_decidable~order_total_decidable' matcheth goal 'rank order_total_decidable~order_total_decidable'" (partialPrefix ++ "let bad ^ lesser compare greater") imports,
+    typeOkWith "total order inherits half operations" (totalPrefix ++ "let before ^ lesser ⊏ greater let compared ^ lesser compare greater let bounded ^ lesser clamp greater greater") imports,
+    typeErrWith "total order bizen requireth its half parent" "no bizen of class 'order_decidable~order_decidable' matcheth goal 'rank order_decidable~order_decidable'" (rankPrefix ++ "bizen:rank order_total_decidable {}") imports,
+    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_antisymmetry ^ sorry, ⊑_transit ^ sorry, a ⊑_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
+    typeOkWith "finite set supplieth partial order" (setPrefix ++ "let beneath ^ smaller ⊑ larger") imports,
+    typeErrWith "finite set doth not claim total order" "no bizen of class 'often~order_total_decidable' matcheth goal '(ℤ _set sorted) often~order_total_decidable'" (setPrefix ++ "let bad ^ smaller compare larger") imports
   ]
   where
     rankPrefix =
-      "bring is.tung bring finite/two.tung bring class/hath_equal.tung bring order/hath_at_most.tung bring order/order_partial.tung bring order/order_total.tung "
+      "bring equal.tung bring finite/two.tung bring class/hath_equal_computed.tung bring order/hath_order_computed.tung bring order/order_decidable.tung bring order/order_total_decidable.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
         ++ "bizen:rank hath_≍ { ≍ ^ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
     partialPrefix =
       rankPrefix
-        ++ "bizen:rank order_partial { ≤ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ≤_reflect ^ sorry, ≤_antisymmetry ^ sorry, ≤_transit ^ sorry, ≤_= ^ sorry } "
-    totalPrefix = partialPrefix ++ "bizen:rank order_total { ≤_total ^ sorry } "
+        ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_antisymmetry ^ sorry, ⊑_transit ^ sorry, ⊑_= ^ sorry } "
+    totalPrefix = partialPrefix ++ "bizen:rank order_total_decidable { ⊑_total ^ sorry } "
     setPrefix =
       "bring often.tung bring collection/set.tung "
-        ++ "let smaller:ℤ set ^ empty put +1 "
+        ++ "let smaller:ℤ set ^ ⟂ put +1 "
         ++ "let larger:ℤ set ^ smaller put +2 "
 
 boundCases :: Map.Map String String -> [Test]
 boundCases imports =
   [ typeOkWith "finite orders provide both endpoints" (prefix ++ "let low:𝟚 ^ ⟂ let high:𝟛 ^ ⊤") imports,
-    typeOkWith "natural supporteth the lower-bound fold" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⋎") imports,
-    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'natural~ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⋏") imports,
-    typeOkWith "powerset is a bounded lattice without total order" (powersetPrefix ++ "let joined:ℤ powerset ^ (empty_set ‥ (full_set ‥ list~empty)) …⋎") imports,
-    typeErrWith "lattice doth not imply total order" "no bizen of class 'often~hath_≤' matcheth goal '[ℤ" (powersetPrefix ++ "let bad ^ empty_set ≤ full_set") imports,
-    typeErrWith "float doth not claim a lawful lattice" "no bizen of class 'often~semilattice_lower' matcheth goal 'float often~semilattice_lower'" "bring often.tung let bad:float ^ 1.0 ⋏ 2.0" imports,
-    typeOkWith "infimum semilattice stands without supremum" (semilatticePrefix ++ "let good ^ item ⋏ item") imports,
-    typeErrWith "infimum semilattice doth not supply supremum" "unknown name '⋎'" (semilatticePrefix ++ "let bad ^ item ⋎ item") imports,
-    typeOkWith "supremum semilattice stands without infimum" (supremumPrefix ++ "let good ^ item ⋎ item") imports,
-    typeErrWith "supremum semilattice doth not supply infimum" "unknown name '⋏'" (supremumPrefix ++ "let bad ^ item ⋏ item") imports
+    typeOkWith "natural supporteth the lower-bound fold" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⊔") imports,
+    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'natural~ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⊓") imports,
+    typeOkWith "powerset is a bounded lattice without total order" (powersetPrefix ++ "let joined:ℤ powerset ^ (empty_set ‥ (full_set ‥ list~empty)) …⊔") imports,
+    typeErrWith "lattice doth not imply total order" "no bizen of class 'often~hath_⊑' matcheth goal '[ℤ" (powersetPrefix ++ "let bad ^ empty_set ⊑ full_set") imports,
+    typeErrWith "float doth not claim a lawful lattice" "no bizen of class 'often~hath_⊓' matcheth goal 'float often~hath_⊓'" "bring often.tung let bad:float ^ 1.0 ⊓ 2.0" imports,
+    typeOkWith "infimum semilattice stands without supremum" (semilatticePrefix ++ "let good ^ item ⊓ item") imports,
+    typeErrWith "infimum semilattice doth not supply supremum" "unknown name '⊔'" (semilatticePrefix ++ "let bad ^ item ⊔ item") imports,
+    typeOkWith "supremum semilattice stands without infimum" (supremumPrefix ++ "let good ^ item ⊔ item") imports,
+    typeErrWith "supremum semilattice doth not supply infimum" "unknown name '⊓'" (supremumPrefix ++ "let bad ^ item ⊓ item") imports
   ]
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
-    powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ^ powerset~empty let full_set:ℤ powerset ^ ⊤ "
-    semilatticePrefix = "bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_lower { _ ⋏ _ ^ item, ⋏_swallow ^ sorry, ⋏_commute ^ sorry, ⋏_⋏ ^ sorry } "
-    supremumPrefix = "bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided semilattice_upper { _ ⋎ _ ^ item, ⋎_swallow ^ sorry, ⋎_commute ^ sorry, ⋎_⋎ ^ sorry } "
+    powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ^ ⟂ let full_set:ℤ powerset ^ ⊤ "
+    semilatticePrefix = "bring order/hath_meet.tung bring order/order.tung bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_lower { _ ⊓ _ ^ item, _ ⊓_≤_former _ ^ item, _ ⊓_≤_latter _ ^ item, _ ≤_⊓ _ _ _ _ ^ item } "
+    supremumPrefix = "bring order/hath_join.tung bring order/order.tung bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_upper { _ ⊔ _ ^ item, _ ≤_⊔_former _ ^ item, _ ≤_⊔_latter _ ^ item, _ ⊔_≤ _ _ _ _ ^ item } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
   [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring logic/and.tung let divide_with_leftover:[@a:*; @:a euclidean; x: a; y: a; a ∧ a] ^ x % y let value:ℤ ∧ ℤ ^ -5 divide_with_leftover +3" imports,
-    typeOkWith "float retaineth raw numeric and comparison operations" "bring often.tung let sum:float ^ 1.0 + 2.0 let quotient:float ^ 1.0 ÷ 2.0 let compared:𝟚 ^ 1.0 ≤ 2.0" imports,
+    typeOkWith "float retaineth raw numeric and comparison operations" "bring often.tung let sum:float ^ 1.0 + 2.0 let quotient:float ^ 1.0 ÷ 2.0 let compared:𝟚 ^ 1.0 ⊑ 2.0" imports,
     typeErrWith "float doth not claim exact semiring laws" "no bizen of class 'often~semiring' matcheth goal 'float often~semiring'" "bring often.tung let twice:[@a:*; @:a semiring; x: a; a] ^ x + x let bad:float ^ 1.0 twice" imports,
-    typeErrWith "float doth not claim partial-order laws" "no bizen of class 'often~order_partial' matcheth goal 'float often~order_partial'" "bring often.tung let reflect:[@a:*; @:a order_partial; x: a; 𝟚] ^ x ≤ x let bad:𝟚 ^ 1.0 reflect" imports
+    typeErrWith "float doth not claim partial-order laws" "no bizen of class 'often~order_decidable' matcheth goal 'float often~order_decidable'" "bring often.tung let reflect:[@a:*; @:a order_decidable; x: a; 𝟚] ^ x ⊑ x let bad:𝟚 ^ 1.0 reflect" imports
   ]
 
 redundantCoverageCases :: [Test]

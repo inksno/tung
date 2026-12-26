@@ -1,4 +1,4 @@
-bring is.tung
+bring equal.tung
 
 ## `a` is accessible under `smaller` when every `b smaller a` is
 ## accessible. recursion on an accessibility proof is structural, so a

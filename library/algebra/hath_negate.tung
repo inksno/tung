@@ -1,6 +1,6 @@
 bring algebra/hath_add.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 
 ## negation, the unary inverse of `+`.
 show class hath_-: [carrier: *; *] { -: [carrier; carrier] }

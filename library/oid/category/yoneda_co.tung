@@ -1,5 +1,5 @@
 bring class/functor.tung
-bring is.tung
+bring equal.tung
 bring oid/category.tung
 bring oid/category/functor.tung category_functor
 bring oid/semigroupoid.tung

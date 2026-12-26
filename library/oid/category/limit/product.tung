@@ -1,6 +1,6 @@
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 bring oid/category.tung
 bring oid/category/cone.tung
 bring oid/category/functor.tung
@@ -21,8 +21,7 @@ show let diagram
 ## `apex` with a projection to each, from the sources `yea` and `nay`, and
 ## through which every two morphisms from one object to `a₀` and `a₁` factor by
 ## exactly one morphism.
-show let product: [@: object category; a₀, a₁: object; *]
-  ^ (a₀ diagram a₁) limit
+show let ×: [@: object category; a₀, a₁: object; *] ^ (a₀ diagram a₁) limit
 
 ## the cone of two morphisms `f₀` and `f₁` from one object: a fan.
 show let fan
@@ -44,7 +43,7 @@ show let make
       ((f₀ factor f₁) ▽ project₁) = f₁];
     factor_unique: [@b: object; g, h: b ➝ apex;
       agree₀: (g ▽ project₀) = (h ▽ project₀);
-      agree₁: (g ▽ project₁) = (h ▽ project₁); g = h]; a₀ product a₁]
+      agree₁: (g ▽ project₁) = (h ▽ project₁); g = h]; a₀ × a₁]
   ^ (project₀ fan project₁) shape~make {b: 𝟘 ^ match b {}} {b: 𝟘 ^ match b {}} {
     c ^ (c.project @(yea source)) factor (c.project @(nay source))
   } {

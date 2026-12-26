@@ -52,7 +52,7 @@ show let exponent_float: [float; float] ^ 'exponent_float' foreign
 
 show let logarithm_float: [float; float] ^ 'logarithm_float' foreign
 
-show let ⌊: [float; ℤ option] ^ '⌊' foreign
+show let floor_float: [float; ℤ option] ^ '⌊' foreign
 
 show let equal_float: [float; float; 𝟚] ^ 'equal_float' foreign
 

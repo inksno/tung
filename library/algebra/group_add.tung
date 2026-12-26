@@ -1,17 +1,13 @@
 bring algebra/group_multiply.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_reciprocate.tung
-bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
-bring algebra/monoid_multiply.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring type/multiplicative.tung
+
+show +, +_+, zero, zero_+, +_zero, -, -+
 
 ## additive group.
 show class group_+: [carrier: *; *] carrier monoid_+, carrier hath_- {

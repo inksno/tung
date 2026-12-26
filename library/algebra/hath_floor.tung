@@ -1,0 +1,11 @@
+bring _foreign.tung
+bring number/float.tung
+bring number/integer.tung
+bring type/option.tung
+
+## rounding down to an integer. the answer is an `option` where a value may
+## have no integer below it.
+show class hath_⌊: [A: *; B: * out; *] { ⌊: [A; B] }
+
+## an infinite or nan float hath no floor.
+bizen: float hath_⌊ (ℤ option) { ⌊ ^ floor_float }

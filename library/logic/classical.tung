@@ -1,10 +1,10 @@
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/equivalent.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truth.tung
-bring is.tung
 bring logic/and.tung
 bring logic/diagonal.tung
 bring logic/or.tung
@@ -126,9 +126,9 @@ show let ¬_¬_type_¬: [f: [A: *; (A ¬) ¬; A]; 𝟘] ^ (
   let over: {i ^ ((i flip) ¬) ¬} path known known ^ {i ^ ((i flip) ¬) ¬}
     proposition_path_over {_ ^ lemma_¬_proposition} known known
   let chosen: flip path (𝟚 f known) (𝟚 f known) ^ {i ^ (i flip) f (i over)}
-  let same: ((𝟚 f known) ∁) ≡ (𝟚 f known)
+  let equal: ((𝟚 f known) ∁) ≡ (𝟚 f known)
     ^ ((lemma_∁_≃ ≃_to_path_transport (𝟚 f known)) path~symmetry) path~transit {
       i ^ flip coerce i 1 (i chosen)
     }
-  yield (same ≡_to_=) ((𝟚 f known) ∁_≠)
+  yield (equal ≡_to_=) ((𝟚 f known) ∁_≠)
 )

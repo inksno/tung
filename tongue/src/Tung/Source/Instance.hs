@@ -363,9 +363,8 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
           -- may wait for later unification: a nested search would commit to
           -- a path it can never check, so that candidate faileth.
           -- a parent projection of a known goal may take any fitting local.
-          -- through bizens each reacheth the same parent; a class whose
-          -- dictionaries must share one taketh it as a named requirement
-          -- instead. a goal with unknown inputs taketh only a lone fit, lest
+          -- through bizens each reacheth the same parent, and a class's own
+          -- parents share what they have in common. a goal with unknown inputs taketh only a lone fit, lest
           -- the first local fix those inputs.
           False ->
             localInstance (defer || localOnly mode) names context domain >>= \case

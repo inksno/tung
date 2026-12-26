@@ -1,11 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
-bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
@@ -14,9 +7,8 @@ bring calculus/derivative.tung
 bring calculus/derivative_product.tung
 bring calculus/derivative_rule.tung
 bring collection/list.tung
+bring equal.tung
 bring homotopy/truncate.tung
-bring is.tung
-bring logic/and.tung
 bring number/natural.tung
 
 # the power rule, by induction with the product rule.

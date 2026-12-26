@@ -1,4 +1,5 @@
 bring combinator.tung
+bring equal.tung
 bring finite/two.tung
 bring homotopy/equivalent.tung
 bring homotopy/fibre.tung
@@ -6,7 +7,6 @@ bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/monic.tung
@@ -41,9 +41,9 @@ show let undone_injective
   : [@domain, @codomain: *; f: [domain; codomain]; g: [codomain; domain];
     undo: [a: domain; ((a f) g) = a]; f injective]
   ^ {
-    a₀, a₁, unique ^ >{is~transit,
-      (a₀ undo) is~symmetry,
-      g is~leibnitz unique,
+    a₀, a₁, unique ^ >{equal~transit,
+      (a₀ undo) equal~symmetry,
+      g equal~leibnitz unique,
       a₁ undo
     }
   }
@@ -63,7 +63,7 @@ show let ▷_surjective
             p: f fibre (q.preimage) ^
               (comatch {
                 preimage ^ p.preimage,
-                reach    ^ (g is~leibnitz p.reach) is~transit q.reach
+                reach    ^ (g equal~leibnitz p.reach) equal~transit q.reach
               }) truncate~inside
           } (q.preimage first)
       } (c other)
@@ -80,8 +80,9 @@ show let injective_monic
   : [@domain, @codomain: *; f: [domain; codomain]; held: f injective;
     f monic @*]
   ^ {
-    @_, h₀, h₁, agree ^ {c ^ (c h₀) held (c h₁) ({h ^ c h} is~leibnitz agree)}
-      is~extend
+    @_, h₀, h₁, agree ^ {
+      c ^ (c h₀) held (c h₁) ({h ^ c h} equal~leibnitz agree)
+    } equal~extend
   } monic_make
 
 show let monic_injective
@@ -91,31 +92,8 @@ show let monic_injective
     a₀, a₁, unique ^ (
       let former: [𝟚; domain] ^ {_ ^ a₀}
       let latter: [𝟚; domain] ^ {_ ^ a₁}
-      let agree: (former ▽ f) = (latter ▽ f) ^ {_ ^ unique} is~extend
-      yield {h: [𝟚; domain] ^ yea h} is~leibnitz (former cancel latter agree)
-    )
-  }
-
-## the places that an injective function into a set reacheth `b` from are
-## joined, so there is one at most.
-let lemma_fibre
-  : [@domain, @codomain: *; codomain_set: codomain set; f: [domain; codomain];
-    held: f injective; b: codomain; (f fibre b) proposition]
-  ^ {
-    p, q ^ (
-      let u: p.preimage ≡ q.preimage
-        ^ (p.preimage held q.preimage
-          (p.reach is~transit (q.reach is~symmetry))) =_to_≡
-      yield {
-        i ^ comatch {
-          preimage ^ i u,
-          reach    ^
-            i
-              ({j ^ ((j u) f) = b} proposition_path_over {
-                _ ^ codomain_set =_proposition
-              } p.reach q.reach)
-        }
-      }
+      let agree: (former ▽ f) = (latter ▽ f) ^ {_ ^ unique} equal~extend
+      yield {h: [𝟚; domain] ^ yea h} equal~leibnitz (former cancel latter agree)
     )
   }
 
@@ -150,10 +128,10 @@ show let ⤖_transit
     a forth      ^ (a e.forth) h.forth,
     c back       ^ (c h.back) e.back,
     a forth_back ^
-      (e.back is~leibnitz ((a e.forth) h.forth_back)) is~transit
+      (e.back equal~leibnitz ((a e.forth) h.forth_back)) equal~transit
         (a e.forth_back),
     c back_forth ^
-      (h.forth is~leibnitz ((c h.back) e.back_forth)) is~transit
+      (h.forth equal~leibnitz ((c h.back) e.back_forth)) equal~transit
         (c h.back_forth)
   }
 
@@ -170,7 +148,8 @@ show let bijective_to_⤖
   ^ match held {
     first ⸴ other ^ (
       let reached: [b: codomain; f fibre b]
-        ^ (codomain_set lemma_fibre f first b) truncate~out {p ^ p} (b other)
+        ^ (codomain_set fibre_proposition f first b) truncate~out {p ^ p}
+          (b other)
       yield comatch {
         forth        ^ f,
         b back       ^ (b reached).preimage,
@@ -194,6 +173,6 @@ show let ≃_to_⤖
       forth        ^ f,
       back         ^ g,
       a forth_back ^ ((a f) g_f a ((a f) path~constant)) ≡_to_=,
-      b back_forth ^ ((b f_g) ≡_to_=) is~symmetry
+      b back_forth ^ ((b f_g) ≡_to_=) equal~symmetry
     }
   }

@@ -1,0 +1,60 @@
+bring class/topology.tung
+bring combinator.tung
+bring equal.tung
+bring finite/natural_below.tung
+bring homotopy/fibre.tung
+bring number/natural.tung
+
+## finitely many parts, chosen from the family `f`, that hold every value.
+show bundle subcover: [@I, @A: *; f: [I; A; *]; *] {
+  size   : ℕ,
+  choice : [size natural_below; I],
+  covered: [a: A; a ((choice ▷ f) among)]
+}
+
+## a compact space: every family of open parts that together hold every value
+## hath finitely many that do.
+show let compact: [A: *; @: A topology; *]
+  ^ [@I: *; f: [I; A; *]; each_open: [i: I; (i f) open];
+    covered: [a: A; a (f among)]; f subcover]
+
+## the numbers below `n` are compact in every topology: one part is chosen for
+## each number.
+show let natural_below_compact
+  : [n: ℕ; @: (n natural_below) topology; (n natural_below) compact]
+  ^ {
+    _, _, covered ^ comatch {
+      size      ^ n,
+      a choice  ^ (a covered).index,
+      a covered ^ comatch { index ^ a, held ^ (a covered).held }
+    }
+  }
+
+## a continuous function that reacheth every value carrieth compactness over.
+show let compact_image
+  : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
+    onto: [b: B; f fibre b]; whole: A compact; B compact]
+  ^ {
+    g, each_open, covered ^ (
+      let chosen ^ {i, a ^ (a f) (i g)} whole {
+        i ^ (i g) f_continuous (i each_open)
+      } {
+        a ^ comatch {
+          index ^ ((a f) covered).index,
+          held  ^ ((a f) covered).held
+        }
+      }
+      yield comatch {
+        size      ^ chosen.size,
+        k choice  ^ k chosen.choice,
+        b covered ^ comatch {
+          index ^ ((b onto).preimage chosen.covered).index,
+          held  ^
+            (b onto).reach rewrite @B @_ @_ @{
+              c ^
+                c (((((b onto).preimage chosen.covered).index) chosen.choice) g)
+            } (((b onto).preimage chosen.covered).held)
+        }
+      }
+    )
+  }

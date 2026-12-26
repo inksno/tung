@@ -129,10 +129,10 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     values = ["+0", "+1", "-2"]
     twos = ["yea", "nay"]
     twoLaws =
-      [ law "𝟚 ≤ is reflexive" twos (\a -> a ++ " ≤ " ++ a) (const "yea"),
-        law "𝟚 ≤ is antisymmetric" (pairs twos) (\(a, b) -> ">{≤, " ++ a ++ " ≤ " ++ b ++ ", " ++ b ++ " ≤ " ++ a ++ ", " ++ a ++ " ≍ " ++ b ++ "}") (const "yea"),
-        law "𝟚 ≤ is transitive" (triples twos) (\(a, b, c) -> ">{≤, " ++ a ++ " ≤ " ++ b ++ ", " ++ b ++ " ≤ " ++ c ++ ", " ++ a ++ ", " ++ c ++ "}") (const "yea"),
-        law "𝟚 ≤ is total" (pairs twos) (\(a, b) -> "((" ++ a ++ " ≤ " ++ b ++ ") ≍ nay) ≤ (" ++ b ++ " ≤ " ++ a ++ ")") (const "yea"),
+      [ law "𝟚 ⊑ is reflexive" twos (\a -> a ++ " ⊑ " ++ a) (const "yea"),
+        law "𝟚 ⊑ is antisymmetric" (pairs twos) (\(a, b) -> ">{⊑, " ++ a ++ " ⊑ " ++ b ++ ", " ++ b ++ " ⊑ " ++ a ++ ", " ++ a ++ " ≍ " ++ b ++ "}") (const "yea"),
+        law "𝟚 ⊑ is transitive" (triples twos) (\(a, b, c) -> ">{⊑, " ++ a ++ " ⊑ " ++ b ++ ", " ++ b ++ " ⊑ " ++ c ++ ", " ++ a ++ ", " ++ c ++ "}") (const "yea"),
+        law "𝟚 ⊑ is total" (pairs twos) (\(a, b) -> "((" ++ a ++ " ⊑ " ++ b ++ ") ≍ nay) ⊑ (" ++ b ++ " ⊑ " ++ a ++ ")") (const "yea"),
         law "𝟚 ≍ is reflexive" twos (\a -> a ++ " ≍ " ++ a) (const "yea")
       ]
     pairs items = [(a, b) | a <- items, b <- items]

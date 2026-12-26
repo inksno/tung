@@ -1,0 +1,374 @@
+bring class/equal_computed_to_equal.tung
+bring class/functor.tung
+bring collection/list.tung
+bring collection/set_list.tung
+bring collection/set_list_theorem.tung
+bring equal.tung
+bring finite/two.tung
+bring logic/and.tung
+bring number/natural.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
+
+# the entry lists behind `bag.tung`: an entry `a ⸴ k` counteth `a` `k next`
+# times, and the values strictly increase. a bag is known by its counts, so
+# every law of inclusion, `⊓`, and `⊔` cometh from the law of `ℕ` at each count.
+## the values of the entries.
+show let keys: [@A: *; (A ∧ ℕ) list; A list] ^ {l ^ l map project₀}
+
+show let keys_sorted: [@: A order_total_decidable; l: (A ∧ ℕ) list; 𝟚]
+  ^ (l keys) sorted
+
+## how many times the entries count `a`: 0 when no entry is for `a`.
+show let count_entry: [@: A order_total_decidable; (A ∧ ℕ) list; A; ℕ] ^ {
+  empty,            _ ^ 0,
+  (b ⸴ k) ‥ entry…, a ^ (a equal_computed b) if (k next) (entry… count_entry a)
+}
+
+# a value searched for is the first value, or lieth before it, or after it.
+let lemma_search
+  : [@: A order_total_decidable; @goal: *; c, a: A; equal: [c = a; goal];
+    before: [(c ⊑ a) = yea; (a ⊑ c) = nay; (c equal_computed a) = nay; goal];
+    after: [(c ⊑ a) = nay; (c equal_computed a) = nay; goal]; goal]
+  ^ (c ⊑ a) inspect @𝟚 @{_ ^ goal} {
+    yea, below ^ (a ⊑ c) inspect @𝟚 @{_ ^ goal} {
+      yea, above ^ (c ⊑_= a below above) equal,
+      nay, above ^
+        below before above (((_ if (a ⊑ c) nay) leibnitz below) transit above)
+    },
+    nay, below ^ below after ((_ if (a ⊑ c) nay) leibnitz below)
+  }
+
+let lemma_count_equal
+  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list;
+    (((a ⸴ k) ‥ e) count_entry a) = (k next)]
+  ^ (_ if (k next) (e count_entry a)) leibnitz
+    ((a ⊑ a) both_yea (a ⊑ a) (a ⊑_reflect) (a ⊑_reflect))
+
+let lemma_count_apart
+  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list; c: A;
+    apart: (c equal_computed a) = nay;
+    (((a ⸴ k) ‥ e) count_entry c) = (e count_entry c)]
+  ^ (_ if (k next) (e count_entry c)) leibnitz apart
+
+## what is not among the values is counted 0 times.
+show let count_absent
+  : [@: A order_total_decidable; e: (A ∧ ℕ) list; c: A;
+    held: (e keys_sorted) = yea; absent: ((e keys) contain c) = nay;
+    (e count_entry c) = 0]
+  ^ match e {
+    empty              ^ reflect,
+    (a ⸴ k) ‥ leftover ^ (
+      let tail_sorted ^ a sorted_tail (leftover keys) held
+      yield c lemma_search a {
+        equal ^ match (((((((a ⸴ k) ‥ leftover) keys) contain) leibnitz equal)
+          transit (a contain_first (leftover keys))) symmetry) transit absent {}
+      } {
+        below, _, apart ^
+          (a lemma_count_apart k leftover c apart) transit
+            (leftover count_absent c tail_sorted
+              (a above_absent (leftover keys) c
+                ((a above (leftover keys)) yea_if_former
+                  ((leftover keys) sorted) held) below))
+      } {
+        after, apart ^
+          (a lemma_count_apart k leftover c apart) transit
+            (leftover count_absent c tail_sorted
+              ((((_ if (a ⊑ c) ((leftover keys) contain c)) leibnitz after)
+                symmetry) transit absent))
+      }
+    )
+  }
+
+# the first value is counted by no later entry.
+let lemma_tail_absent
+  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list;
+    held: (((a ⸴ k) ‥ e) keys_sorted) = yea; (e count_entry a) = 0]
+  ^ e count_absent a (a sorted_tail (e keys) held)
+    (a above_absent (e keys) a
+      ((a above (e keys)) yea_if_former ((e keys) sorted) held) (a ⊑_reflect))
+
+# entries that count alike have tails that count alike, if the first value is
+# the same.
+let lemma_tail_equal
+  : [@: A order_total_decidable; a: A; k, m: ℕ; e₀, e₁: (A ∧ ℕ) list;
+    former: (((a ⸴ k) ‥ e₀) keys_sorted) = yea;
+    latter: (((a ⸴ m) ‥ e₁) keys_sorted) = yea;
+    equal: [c: A;
+      (((a ⸴ k) ‥ e₀) count_entry c) = (((a ⸴ m) ‥ e₁) count_entry c)]; c: A;
+    (e₀ count_entry c) = (e₁ count_entry c)]
+  ^ (
+    let apart
+      : [apart: (c equal_computed a) = nay;
+        (e₀ count_entry c) = (e₁ count_entry c)]
+      ^ >{transit,
+        (a lemma_count_apart k e₀ c apart) symmetry,
+        c equal,
+        a lemma_count_apart m e₁ c apart
+      }
+    yield c lemma_search a {
+      equal ^
+        (equal symmetry) rewrite @A @a @c @{
+          d ^ (e₀ count_entry d) = (e₁ count_entry d)
+        }
+          ((a lemma_tail_absent k e₀ former) transit
+            ((a lemma_tail_absent m e₁ latter) symmetry))
+    } {_, _, k ^ k apart} {_, k ^ k apart}
+  )
+
+# a value counted at all is not before the first.
+let lemma_first_below
+  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list; c: A; n: ℕ;
+    held: (((a ⸴ k) ‥ e) keys_sorted) = yea;
+    counted: (((a ⸴ k) ‥ e) count_entry c) = (n next); (a ⊑ c) = yea]
+  ^ c lemma_search a {equal ^ ((a ⊑) leibnitz equal) transit (a ⊑_reflect)} {
+    below, above, _ ^ match ((((a ⸴ k) ‥ e) count_absent c held
+      (((_ if (a ⊑ c) ((e keys) contain c)) leibnitz below) transit above))
+      symmetry) transit counted {}
+  } {after, _ ^ c ⊑_flip a after}
+
+let lemma_next: [@k, @m: ℕ; equal: (k next) = (m next); k = m] ^ match equal {
+  reflect ^ reflect
+}
+
+## entries that count every value alike are the same entries.
+show let extend
+  : [@: A order_total_decidable; e₀, e₁: (A ∧ ℕ) list;
+    former: (e₀ keys_sorted) = yea; latter: (e₁ keys_sorted) = yea;
+    equal: [c: A; (e₀ count_entry c) = (e₁ count_entry c)]; e₀ = e₁]
+  ^ match e₀, e₁ {
+    empty, empty ^ reflect,
+    empty, (b ⸴ m) ‥ b… ^ match (b equal) transit (b lemma_count_equal m b…) {},
+    (a ⸴ k) ‥ a…, empty ^ match ((a equal) symmetry) transit (a
+      lemma_count_equal k a…) {},
+    (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^ (
+      let head: a = b
+        ^ a ⊑_= b
+          (a lemma_first_below k a… b m former
+            ((b equal) transit (b lemma_count_equal m b…)))
+          (b lemma_first_below m b… a k latter
+            (((a equal) symmetry) transit (a lemma_count_equal k a…)))
+      let latter′: (((a ⸴ m) ‥ b…) keys_sorted) = yea
+        ^ (head symmetry) rewrite @A @b @a @{
+          d ^ (((d ⸴ m) ‥ b…) keys_sorted) = yea
+        } latter
+      let equal′
+        : [c: A;
+          (((a ⸴ k) ‥ a…) count_entry c) = (((a ⸴ m) ‥ b…) count_entry c)]
+        ^ (head symmetry) rewrite @A @b @a @{
+          d ^ (((a ⸴ k) ‥ a…) count_entry c) = (((d ⸴ m) ‥ b…) count_entry c)
+        } (c equal)
+      let often: k = m ^ >{transit,
+        (a lemma_count_equal k a…) symmetry,
+        a equal′,
+        a lemma_count_equal m b…
+      } lemma_next
+      let tails: a… = b…
+        ^ a… extend b… (a sorted_tail (a… keys) former)
+          (a sorted_tail (b… keys) latter′)
+          (a lemma_tail_equal k m a… b… former latter′ equal′)
+      yield >{transit,
+        ((a ⸴ k) ‥) leibnitz tails,
+        {n ^ (a ⸴ n) ‥ b…} leibnitz often,
+        {d ^ (d ⸴ m) ‥ b…} leibnitz head
+      }
+    )
+  }
+
+# an entry for `a` counted `n` times, or none when `n` is 0.
+let put_first: [@A: *; a: A; n: ℕ; e: (A ∧ ℕ) list; (A ∧ ℕ) list] ^ match n {
+  0      ^ e,
+  k next ^ (a ⸴ k) ‥ e
+}
+
+## the entries counting each value of the list `f` times, without those counted
+## 0 times.
+show let tabulate: [@: A order_total_decidable; A list; [A; ℕ]; (A ∧ ℕ) list]
+  ^ {
+    empty,  _ ^ empty,
+    a ‥ a…, f ^ a put_first (a f) (a… tabulate f)
+  }
+
+let lemma_tabulate_above
+  : [@: A order_total_decidable; b: A; l: A list; f: [A; ℕ];
+    held: (l sorted) = yea; below: (b above l) = yea;
+    (b above ((l tabulate f) keys)) = yea]
+  ^ match l {
+    empty  ^ reflect,
+    a ‥ a… ^ (
+      let first ^ (b tight a) yea_if_former (b above a…) below
+      let leftover
+        ^ b lemma_tabulate_above a… f (a sorted_tail a… held)
+          ((b tight a) yea_if_latter (b above a…) below)
+      yield match a f {
+        0      ^ leftover,
+        _ next ^
+          (b tight a) both_yea (b above ((a… tabulate f) keys)) first leftover
+      }
+    )
+  }
+
+show let tabulate_sorted
+  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; held: (l sorted) = yea;
+    ((l tabulate f) keys_sorted) = yea]
+  ^ match l {
+    empty  ^ reflect,
+    a ‥ a… ^ (
+      let leftover ^ a… tabulate_sorted f (a sorted_tail a… held)
+      let above_leftover
+        ^ a lemma_tabulate_above a… f (a sorted_tail a… held)
+          ((a above a…) yea_if_former (a… sorted) held)
+      yield match a f {
+        0      ^ leftover,
+        _ next ^
+          (a above ((a… tabulate f) keys)) both_yea
+            ((a… tabulate f) keys_sorted) above_leftover leftover
+      }
+    )
+  }
+
+let lemma_put_first_apart
+  : [@: A order_total_decidable; a: A; n: ℕ; e: (A ∧ ℕ) list; c: A;
+    apart: (c equal_computed a) = nay;
+    ((a put_first n e) count_entry c) = (e count_entry c)]
+  ^ match n {
+    0      ^ reflect,
+    k next ^ a lemma_count_apart k e c apart
+  }
+
+let lemma_put_first_equal
+  : [@: A order_total_decidable; a: A; n: ℕ; e: (A ∧ ℕ) list;
+    none: [n = 0; (e count_entry a) = 0]; ((a put_first n e) count_entry a) = n]
+  ^ match n {
+    0      ^ reflect none,
+    k next ^ a lemma_count_equal k e
+  }
+
+let lemma_tabulate_none
+  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; c: A; none: (c f) = 0;
+    ((l tabulate f) count_entry c) = 0]
+  ^ match l {
+    empty  ^ reflect,
+    a ‥ a… ^ (
+      let leftover ^ a… lemma_tabulate_none f c none
+      let apart
+        : [apart: (c equal_computed a) = nay;
+          (((a ‥ a…) tabulate f) count_entry c) = 0]
+        ^ (a lemma_put_first_apart (a f) (a… tabulate f) c apart) transit
+          leftover
+      yield c lemma_search a {
+        equal ^
+          none
+            ((equal symmetry) rewrite @A @a @c @{
+              d ^
+                [(d f) = 0; ((a… tabulate f) count_entry d) = 0;
+                  ((a put_first (a f) (a… tabulate f)) count_entry d) = 0]
+            } {
+              zero, other ^
+                (a lemma_put_first_equal (a f) (a… tabulate f) {_ ^ other})
+                  transit zero
+            }) leftover
+      } {_, _, k ^ k apart} {_, k ^ k apart}
+    )
+  }
+
+## a tabulated value is counted `f` times, if the list hath every value that is
+## not counted 0 times.
+show let tabulate_count
+  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; c: A;
+    absent: [(l contain c) = nay; (c f) = 0];
+    ((l tabulate f) count_entry c) = (c f)]
+  ^ match l {
+    empty  ^ (reflect absent) symmetry,
+    a ‥ a… ^
+      c lemma_search a {
+        equal ^
+          (equal symmetry) rewrite @A @a @c @{
+            d ^ (((a ‥ a…) tabulate f) count_entry d) = (d f)
+          }
+            (a lemma_put_first_equal (a f) (a… tabulate f)
+              (a… lemma_tabulate_none f a))
+      } {
+        below, above, _ ^ (
+          let none
+            ^ (((_ if (a ⊑ c) (a… contain c)) leibnitz below) transit above)
+              absent
+          yield ((a ‥ a…) lemma_tabulate_none f c none) transit (none symmetry)
+        )
+      } {
+        after, apart ^
+          (a lemma_put_first_apart (a f) (a… tabulate f) c apart) transit
+            (a… tabulate_count f c {
+              missing ^
+                (((_ if (a ⊑ c) (a… contain c)) leibnitz after) transit missing)
+                  absent
+            })
+      }
+  }
+
+## each entry counteth its value at most `f` times.
+show let within: [@A: *; (A ∧ ℕ) list; [A; ℕ]; 𝟚] ^ {
+  empty,            _ ^ yea,
+  (a ⸴ k) ‥ entry…, f ^ ((k next) ⊑ (a f)) if (entry… within f) nay
+}
+
+show let within_≤
+  : [@: A order_total_decidable; e: (A ∧ ℕ) list; f: [A; ℕ];
+    held: (e within f) = yea; c: A; (e count_entry c) ≤ (c f)]
+  ^ match e {
+    empty              ^ 0 ⊑_≤ (c f) reflect,
+    (a ⸴ k) ‥ leftover ^ (
+      let first ^ ((k next) ⊑ (a f)) yea_if_former (leftover within f) held
+      let apart
+        : [apart: (c equal_computed a) = nay;
+          (((a ⸴ k) ‥ leftover) count_entry c) ≤ (c f)]
+        ^ ((a lemma_count_apart k leftover c apart) symmetry) rewrite @ℕ @_ @_
+          @{n ^ n ≤ (c f)}
+          (leftover within_≤ f
+            (((k next) ⊑ (a f)) yea_if_latter (leftover within f) held) c)
+      yield c lemma_search a {
+        equal ^
+          (equal symmetry) rewrite @A @a @c @{
+            d ^ (((a ⸴ k) ‥ leftover) count_entry d) ≤ (d f)
+          }
+            (((a lemma_count_equal k leftover) symmetry) rewrite @ℕ @_ @_ @{
+              n ^ n ≤ (a f)
+            } ((k next) ⊑_≤ (a f) first))
+      } {_, _, k ^ k apart} {_, k ^ k apart}
+    )
+  }
+
+show let ≤_within
+  : [@: A order_total_decidable; e: (A ∧ ℕ) list; f: [A; ℕ];
+    sorted: (e keys_sorted) = yea; below: [c: A; (e count_entry c) ≤ (c f)];
+    (e within f) = yea]
+  ^ match e {
+    empty              ^ reflect,
+    (a ⸴ k) ‥ leftover ^ (
+      let first
+        ^ (k next) ≤_⊑ (a f)
+          ((a lemma_count_equal k leftover) rewrite @ℕ @_ @_ @{n ^ n ≤ (a f)}
+            (a below))
+      let tail: [c: A; (leftover count_entry c) ≤ (c f)] ^ (
+        let apart
+          : [apart: (c equal_computed a) = nay;
+            (leftover count_entry c) ≤ (c f)]
+          ^ (a lemma_count_apart k leftover c apart) rewrite @ℕ @_ @_ @{
+            n ^ n ≤ (c f)
+          } (c below)
+        yield c lemma_search a {
+          equal ^
+            (equal symmetry) rewrite @A @a @c @{
+              d ^ (leftover count_entry d) ≤ (d f)
+            }
+              (((a lemma_tail_absent k leftover sorted) symmetry) rewrite @ℕ @_
+                @_ @{n ^ n ≤ (a f)} (0 ⊑_≤ (a f) reflect))
+        } {_, _, k ^ k apart} {_, k ^ k apart}
+      )
+      yield ((k next) ⊑ (a f)) both_yea (leftover within f) first
+        (leftover ≤_within f (a sorted_tail (leftover keys) sorted) tail)
+    )
+  }

@@ -1,0 +1,50 @@
+bring class/hath_to.tung
+bring collection/list.tung
+bring collection/list_order.tung
+bring collection/unempty.tung
+bring equal.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
+
+# an unempty list is ordered as the list underneath, whose laws it taketh.
+let to_list: [@A: *; l: A unempty; A list] ^ l to @(A list)
+
+let lemma_=: [@A: *; a, b: A unempty; equal: (a to_list) = (b to_list); a = b]
+  ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
+
+## unempty lists are compared as lists: the first values that differ decide.
+bizen: [@: A order_total_decidable; (A unempty) hath_⊑] {
+  a ⊑ b ^ (a to_list) ⊑ (b to_list)
+}
+
+bizen: [@: A order_total_decidable; (A unempty) order_decidable] {
+  a ⊑_reflect        ^ (a to_list) ⊑_reflect,
+  a ⊑_antisymmetry b ^ match a, b {
+    first ‥′ a…, other ‥′ b… ^ (first ‥ a…) ⊑_antisymmetry (other ‥ b…)
+  },
+  a ⊑_transit b c     ^ (a to_list) ⊑_transit (b to_list) (c to_list),
+  a ⊑_= b below above ^ a lemma_= b ((a to_list) ⊑_= (b to_list) below above)
+}
+
+bizen: [@: A order_total_decidable; (A unempty) order_total_decidable] {
+  a ⊑_total b ^ (a to_list) ⊑_total (b to_list)
+}
+
+## the same order as a proposition, over any partial order.
+bizen: [@: A order; (A unempty) order] {
+  a ≤ b                 ^ (a to_list) ≤ (b to_list),
+  a ≤_proposition b     ^ (a to_list) ≤_proposition (b to_list),
+  a ≤_reflect           ^ (a to_list) ≤_reflect,
+  a ≤_transit b c ab bc ^ (a to_list) ≤_transit (b to_list) (c to_list) ab bc,
+  a ≤_= b ab ba         ^ a lemma_= b ((a to_list) ≤_= (b to_list) ab ba)
+}
+
+bizen: [@: A order_total_decidable; @: A order; @: A ⊑_to_≤;
+  (A unempty) ⊑_to_≤] {
+    a ⊑_≤ b below ^ (a to_list) ⊑_≤ (b to_list) below,
+    a ≤_⊑ b below ^ (a to_list) ≤_⊑ (b to_list) below
+  }

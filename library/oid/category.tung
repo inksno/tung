@@ -1,6 +1,7 @@
-bring combinator.tung
-bring is.tung
+bring equal.tung
 bring oid/semigroupoid.tung
+
+show ➝, ▽, ▽_▽
 
 show class category: [object: *; *] object semigroupoid {
   identity  : [@a: object; a ➝ a],

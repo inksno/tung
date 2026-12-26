@@ -1,8 +1,8 @@
+bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
-bring is.tung
 
 # equivalence relations, and the quotients by them: values that such a
 # relation joineth in the quotient were related before.
@@ -16,9 +16,9 @@ show bundle equivalence: [@carrier: *; ∼: [carrier; carrier; *]; *] {
 
 show let =_equivalence: [@carrier: *; {a, b: carrier ^ a = b} equivalence]
   ^ comatch {
-    _ reflect         ^ is~reflect,
-    _ symmetry _ e    ^ e is~symmetry,
-    _ transit _ _ e h ^ e is~transit h
+    _ reflect         ^ equal~reflect,
+    _ symmetry _ e    ^ e equal~symmetry,
+    _ transit _ _ e h ^ e equal~transit h
   }
 
 ## an equivalence relation on `codomain`, read on `domain` through `f`.
@@ -63,7 +63,8 @@ let lemma_related
 ## are related.
 show let exact
   : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ equivalence; a, b: carrier;
-    same: (a quotient~inside) = @(carrier quotient ∼) (b quotient~inside);
+    equal: (a quotient~inside) = @(carrier quotient ∼) (b quotient~inside);
     (a ∼ b) truncate]
-  ^ same rewrite @(carrier quotient ∼) @(a quotient~inside) @(b quotient~inside)
-    @{q ^ (held lemma_related a q).main} ((a held.reflect) truncate~inside)
+  ^ equal rewrite @(carrier quotient ∼) @(a quotient~inside) @(b
+    quotient~inside) @{q ^ (held lemma_related a q).main}
+    ((a held.reflect) truncate~inside)

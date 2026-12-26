@@ -1,13 +1,11 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
 bring algebra/semiring.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
+
+show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
+  +_·, zero_·, ·_zero, -, -+
 
 ## a semiring with negation. `ring` reacheth `+` only through `semiring`;
 ## the bizen below maketh every ring a `group_+` through that same addition,

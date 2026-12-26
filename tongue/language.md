@@ -391,8 +391,8 @@ well-founded recursion is library code in `type/accessible.tung`:
 `wellfounded_recur_by` taketh a result motive, a measure, a
 well-foundedness proof, a step, and an input, and the step's recursive call
 requireth a smaller-measure proof. `number/natural.tung` provideth
-`below_wellfounded` and `collection/list_theorem.tung`
-`‥_cardinality_below` for list tails;
+`<_wellfounded` and `collection/list_theorem.tung`
+`‥_cardinality_<` for list tails;
 [`wellfounded.tung`](test/fixture/wellfounded.tung) is an example.
 
 ## types
@@ -477,7 +477,7 @@ shapes; stuck computed indices are rejected. the
 [dependent rules](dependent.md#pattern-matching-and-recursion) state the
 precise restrictions.
 
-`inspect` from `is.tung` also passeth the branch equation:
+`inspect` from `equal.tung` also passeth the branch equation:
 `e inspect {p, known ^ body, …}` giveth `known: e = p`, matching a fresh input
 rather than refining `e`. when its result family cannot be inferred, write
 `e inspect @A @{_ ^ B} {p, known ^ body, …}`.
@@ -572,8 +572,8 @@ class hath_≍: [A: *; *] {
   ≍_reflect: [a: A; (a ≍ a) = yea]
 }
 
-class hath_≤: [A: *; *] A hath_≍ {
-  ≤: [A; A; 𝟚]
+class hath_⊑: [A: *; *] A hath_≍ {
+  ⊑: [A; A; 𝟚]
 }
 
 bizen: 𝟚 hath_≍ {
@@ -602,8 +602,17 @@ bizen: 𝟚 hath_≍ {
   name, and a parameter's type may use no parent, which needeth a requirement
   instead. a parent that holdeth a `{` is put in parentheses. each dictionary
   carrieth its own dictionary of every parent, so laws of two dictionaries
-  over one parent class cannot be joined, and parents that overlap are not
-  merged.
+  over one parent class cannot be joined.
+- parents of one class that overlap are merged: when two of them reach one
+  ancestor class at the same arguments, they share its dictionary, so with
+  `class grid: [A: *; *] A low, A high {}`, where `low` and `high` each have the
+  parent `order`, one `≤` serveth the laws of both. an ancestor at other
+  arguments, as `R hath_+` and `M hath_+` in `R module M`, stayeth apart, and
+  so doth a requirement in the header. a bizen of `grid` needeth its `low` and
+  `high` dictionaries to hold the same `order`, and is rejected otherwise. the
+  constructor `grid_make` taketh the first parent whole, then, for each parent
+  that overlappeth an earlier one, only what that one lacketh: a parent not
+  shared as an `@` input, and a member as a written one.
 - an output parameter is written without `@`.
 - `@: A hath_≍` requireth a dictionary that search findeth, and `@_: A hath_≍`
   or `@d: A hath_≍` one that a call may also pass as an `@` argument.
@@ -654,21 +663,21 @@ requirements, and depth limits.
 
 ## equality and assumptions
 
-`is.tung`, re-exported by `often.tung`, defineth the ordinary indexed identity
+`equal.tung`, re-exported by `often.tung`, defineth the ordinary indexed identity
 type `=` with sole constructor `reflect`, which proveth an equation that
 holdeth by computation. matching it rewriteth one endpoint to the other;
 matching equal constructors equateth their fields, and different constructors
 make the branch impossible. `≍` is boolean equality; `^` defineth a name.
 
 ```tung
-bring is.tung
+bring equal.tung
 let one: ℕ ^ 1
 let checked: one = 1 ^ reflect
 let symmetry: [@A: *; @a, @b: A; p: a = b; b = a] ^
   match p {reflect ^ reflect}
 ```
 
-`is.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
+`equal.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
 `inspect`, `=_to_≡`, `≡_to_=`, and `=_to_≡_to_=` between equalities and
 [paths](#paths), dependent function extensionality `extend`, which it
 proveth through paths, the type negation `A ¬`, which is `[A; 𝟘]`, and

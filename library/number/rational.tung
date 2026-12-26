@@ -2,6 +2,7 @@ bring algebra/field.tung
 bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/hath_divide_leftover.tung
+bring algebra/hath_floor.tung
 bring algebra/hath_inner.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -19,20 +20,23 @@ bring algebra/ring_solve.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
 bring collection/list.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring number/natural.tung
 bring number/natural_division.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 bring type/option.tung
@@ -97,7 +101,7 @@ let lemma_ℕ_·_one_both: [a, b: ℕ; equal: (a · b) = 1; a = 1] ^ match a, b 
   0, _ ^ match ({k ^ k ≍ 0} leibnitz (((b zero_·) symmetry) transit equal)) {},
   _, 0 ^ match ({k ^ k ≍ 0} leibnitz equal) {},
   0 next, _ next ^ reflect,
-  (a′ next) next, b′ next ^ match ({k ^ k ≤ 1} leibnitz equal) {}
+  (a′ next) next, b′ next ^ match ({k ^ k ⊑ 1} leibnitz equal) {}
 }
 
 let lemma_ℕ_nonzero_factor
@@ -132,7 +136,7 @@ let lemma_size_·: [a, b: ℤ; ((a · b) size) = ((a size) · (b size))]
   }
 
 let lemma_difference_nonnegative
-  : [n, m: ℕ; (+0 ≤ ((m to @ℤ) -+ (n to @ℤ))) = (m ≤ n)]
+  : [n, m: ℕ; (+0 ⊑ ((m to @ℤ) -+ (n to @ℤ))) = (m ⊑ n)]
   ^ match n, m {
     _,       0              ^ reflect,
     0,       _ next         ^ reflect,
@@ -140,7 +144,7 @@ let lemma_difference_nonnegative
     n′ next, (m′ next) next ^ n′ lemma_difference_nonnegative (m′ next)
   }
 
-let lemma_ℤ_≤_-+: [a, b: ℤ; (a ≤ b) = (+0 ≤ (a -+ b))] ^ match a, b {
+let lemma_ℤ_⊑_-+: [a, b: ℤ; (a ⊑ b) = (+0 ⊑ (a -+ b))] ^ match a, b {
   m nonnegative, n nonnegative ^ (n lemma_difference_nonnegative m) symmetry,
   0 nonnegative, _ next_negative ^ reflect,
   (_ next) nonnegative, _ next_negative ^ reflect,
@@ -151,8 +155,8 @@ let lemma_ℤ_≤_-+: [a, b: ℤ; (a ≤ b) = (+0 ≤ (a -+ b))] ^ match a, b {
 }
 
 let lemma_ℤ_nonnegative_both
-  : [a, b: ℤ; first: (+0 ≤ a) = yea; other: (+0 ≤ b) = yea;
-    ((+0 ≤ (a + b)) = yea) ∧ ((+0 ≤ (a · b)) = yea)]
+  : [a, b: ℤ; first: (+0 ⊑ a) = yea; other: (+0 ⊑ b) = yea;
+    ((+0 ⊑ (a + b)) = yea) ∧ ((+0 ⊑ (a · b)) = yea)]
   ^ match a, b {
     _ nonnegative,   _ nonnegative   ^ reflect ⸴ reflect,
     _ next_negative, _               ^ match first {},
@@ -176,31 +180,31 @@ let positive_·: [@e, @f: ℤ; p: e positive; q: f positive; (e · f) positive]
   }
 
 ## a positive factor keepeth the sign,
-let lemma_sign: [a, e: ℤ; p: e positive; (+0 ≤ (a · e)) = (+0 ≤ a)] ^ (
-  let at_step: (+0 ≤ (a · ((p.step next) to @ℤ))) = (+0 ≤ a) ^ match a {
+let lemma_sign: [a, e: ℤ; p: e positive; (+0 ⊑ (a · e)) = (+0 ⊑ a)] ^ (
+  let at_step: (+0 ⊑ (a · ((p.step next) to @ℤ))) = (+0 ⊑ a) ^ match a {
     _ nonnegative;
     _ next_negative ^ reflect
   }
-  yield ({f ^ +0 ≤ (a · f)} leibnitz (p.step_= symmetry)) transit at_step
+  yield ({f ^ +0 ⊑ (a · f)} leibnitz (p.step_= symmetry)) transit at_step
 )
 
 ## so it keepeth the order,
-let lemma_ℤ_·_≤: [a, b, e: ℤ; p: e positive; ((a · e) ≤ (b · e)) = (a ≤ b)]
+let lemma_ℤ_·_⊑: [a, b, e: ℤ; p: e positive; ((a · e) ⊑ (b · e)) = (a ⊑ b)]
   ^ >{transit,
-    (a · e) lemma_ℤ_≤_-+ (b · e),
-    (+0 ≤ _) leibnitz (a -+_· b e),
+    (a · e) lemma_ℤ_⊑_-+ (b · e),
+    (+0 ⊑ _) leibnitz (a -+_· b e),
     (a -+ b) lemma_sign e p,
-    (a lemma_ℤ_≤_-+ b) symmetry
+    (a lemma_ℤ_⊑_-+ b) symmetry
   }
 
 ## and it cancelleth.
 let lemma_ℤ_·_cancel
   : [a, b, e: ℤ; p: e positive; equal: (a · e) = (b · e); a = b]
   ^ (
-    let at_most: [a, b: ℤ; equal: (a · e) = (b · e); (a ≤ b) = yea]
-      ^ ((a lemma_ℤ_·_≤ b e p) symmetry) transit
-        (((a · e) ≤ _) yea_transport equal ((a · e) ≤_reflect))
-    yield a ≤_= b (a at_most b equal) (b at_most a (equal symmetry))
+    let at_most: [a, b: ℤ; equal: (a · e) = (b · e); (a ⊑ b) = yea]
+      ^ ((a lemma_ℤ_·_⊑ b e p) symmetry) transit
+        (((a · e) ⊑ _) yea_transport equal ((a · e) ⊑_reflect))
+    yield a ⊑_= b (a at_most b equal) (b at_most a (equal symmetry))
   )
 
 let lemma_ℤ_·_turn: [a, b, c: ℤ; ((a · b) · c) = ((a · c) · b)] ^ >{transit,
@@ -396,8 +400,8 @@ show let cross_=
       : [a, b: ℚ;
         equal: ((a numerator) · (b denominator_ℤ)) =
           ((b numerator) · (a denominator_ℤ));
-        ((a denominator) ≤ (b denominator)) = yea]
-      ^ (a denominator) ∣_≤ (b denominator_step)
+        ((a denominator) ⊑ (b denominator)) = yea]
+      ^ (a denominator) ∣_⊑ (b denominator_step)
         ((a numerator $ size) coprime_∣ (a denominator) (b denominator)
           (a coprime_gcd)
           (comatch {
@@ -410,7 +414,7 @@ show let cross_=
             }
           }))
     let step_eq: (a denominator_step) = (b denominator_step)
-      ^ ((a denominator) ≤_= (b denominator) (a at_most b equal)
+      ^ ((a denominator) ⊑_= (b denominator) (a at_most b equal)
         (b at_most a (equal symmetry))) next_inject
     yield a lemma_reduced_identity b
       ((a numerator) lemma_ℤ_·_cancel (b numerator) (a denominator_ℤ)
@@ -457,7 +461,7 @@ let ratio_representeth
 ## a rational representeth every fraction of the same worth.
 let refit
   : [@q: ℚ; @u, @e, @v, @f: ℤ; rep: q representeth u e; p: f positive;
-    same: (u · f) = (v · e); q representeth v f]
+    equal: (u · f) = (v · e); q representeth v f]
   ^ comatch {
     positive ^ p,
     cross    ^
@@ -466,16 +470,16 @@ let refit
           (q numerator) lemma_ℤ_·_turn f e,
           (_ · f) leibnitz rep.cross,
           u lemma_ℤ_·_turn (q denominator_ℤ) f,
-          (_ · (q denominator_ℤ)) leibnitz same,
+          (_ · (q denominator_ℤ)) leibnitz equal,
           v lemma_ℤ_·_turn e (q denominator_ℤ)
         }
   }
 
 let representeth_=
   : [@q, @r: ℚ; @u, @e, @v, @f: ℤ; rep₀: q representeth u e;
-    rep₁: r representeth v f; same: (u · f) = (v · e); q = r]
+    rep₁: r representeth v f; equal: (u · f) = (v · e); q = r]
   ^ q cross_= r
-    ((rep₀ refit rep₁.positive same) refit (r self).positive
+    ((rep₀ refit rep₁.positive equal) refit (r self).positive
       (rep₁.cross symmetry)).cross
 
 ## fractions with equal cross-products reduce to the same canonical rational.
@@ -512,7 +516,7 @@ bizen: ℚ hath_to (ℤ option) {
 }
 
 ## the greatest integer at most `q`, by euclidean division.
-show let floor: [q: ℚ; ℤ] ^ ((q numerator) % (q denominator_ℤ)) project₀
+bizen: ℚ hath_⌊ ℤ { q ⌊ ^ ((q numerator) % (q denominator_ℤ)) project₀ }
 
 # operations on `ℚ` and their `representeth` rules.
 let reciprocate_ℚ_parts: [ℤ; ℕ; ℚ] ^ {
@@ -546,11 +550,11 @@ bizen: ℚ hath_/ { / ^ reciprocate_ℚ }
 
 ## a fraction of `n₀ / d₀` and `n₁ / d₁`, on the way to `u₀ / e₀` and `u₁ / e₁`.
 let lemma_cross
-  : [n, d, u, e, x, y: ℤ; same: (n · e) = (u · d);
+  : [n, d, u, e, x, y: ℤ; equal: (n · e) = (u · d);
     ((n · x) · (e · y)) = ((u · y) · (d · x))]
   ^ >{transit,
     n ·_trade x e y,
-    · leibnitz_both same (x ring_commutative~·_commute y),
+    · leibnitz_both equal (x ring_commutative~·_commute y),
     u ·_trade d y x
   }
 
@@ -682,10 +686,11 @@ let lemma_worth
 
 let law
   : [e₀, e₁: expression; a, b, c: ℚ;
-    same: (((e₀ top) · (e₁ bottom)) reduce) = (((e₁ top) · (e₀ bottom)) reduce);
-    (a worth b c e₀) = (a worth b c e₁)]
+    equal: (((e₀ top) · (e₁ bottom)) reduce) =
+      (((e₁ top) · (e₀ bottom)) reduce); (a worth b c e₀) = (a worth b c e₁)]
   ^ (a lemma_worth b c e₀) representeth_= (a lemma_worth b c e₁)
-    ((a parts b c) solve ((e₀ top) · (e₁ bottom)) ((e₁ top) · (e₀ bottom)) same)
+    ((a parts b c) solve ((e₀ top) · (e₁ bottom)) ((e₁ top) · (e₀ bottom))
+      equal)
 
 bizen: ℚ monoid_+ {
   a +_+ b c ^ ((v₀ + v₁) + v₂) law (v₀ + (v₁ + v₂)) a b c reflect,
@@ -768,13 +773,13 @@ bizen: ℚ ≍_to_= {
       (((a numerator) ≍_reflect) symmetry) ((a denominator_step) ≍_reflect)
 }
 
-bizen: ℚ hath_≤ {
-  a ≤ b ^
-    ((a numerator) · (b denominator_ℤ)) ≤ ((b numerator) · (a denominator_ℤ))
+bizen: ℚ hath_⊑ {
+  a ⊑ b ^
+    ((a numerator) · (b denominator_ℤ)) ⊑ ((b numerator) · (a denominator_ℤ))
 }
 
 bizen: ℚ ring_division {
-  equal one_not_zero ^ ({q: ℚ ^ q ≤ zero} leibnitz equal) lemma_nay_yea,
+  equal one_not_zero ^ ({q: ℚ ^ q ⊑ zero} leibnitz equal) lemma_nay_yea,
   zero_/             ^ reflect,
   a ·_/ nonzero      ^ a lemma_·_reciprocate nonzero,
   a /_· nonzero      ^
@@ -783,7 +788,7 @@ bizen: ℚ ring_division {
 
 bizen: ℚ field { ·_commute ^ ring_commutative~·_commute }
 
-bizen: ℚ hath_‖ ℚ { a ‖ ^ (zero ≤ a) if a (a -) }
+bizen: ℚ hath_‖ ℚ { a ‖ ^ (zero ⊑ a) if a (a -) }
 
 let rational_string: [ℤ; ℕ; string] ^ {
   n, 0      ^ n to @string,
@@ -797,34 +802,34 @@ bizen: ℚ hath_to string {
 # order, norm (`‖`), and reciprocal-step (`unit`) theorems on `ℚ`.
 # a rational's sign is the sign of any fraction that it representeth.
 let representeth_sign
-  : [@q: ℚ; @u, @e: ℤ; rep: q representeth u e; (zero ≤ q) = (+0 ≤ u)]
+  : [@q: ℚ; @u, @e: ℤ; rep: q representeth u e; (zero ⊑ q) = (+0 ⊑ u)]
   ^ >{transit,
-    ≤ leibnitz_both ((q denominator_ℤ) zero_·) ((q numerator) ·_one),
+    ⊑ leibnitz_both ((q denominator_ℤ) zero_·) ((q numerator) ·_one),
     ((q numerator) lemma_sign e rep.positive) symmetry,
-    (+0 ≤ _) leibnitz rep.cross,
+    (+0 ⊑ _) leibnitz rep.cross,
     u lemma_sign (q denominator_ℤ) (q self).positive
   }
 
 ## ordering on `ℚ` is nonnegativity of the difference `a -+ b`.
-show let ≤_-+: [a, b: ℚ; (a ≤ b) = (zero ≤ (a -+ b))] ^ >{transit,
-  ((a numerator) · (b denominator_ℤ)) lemma_ℤ_≤_-+
+show let ⊑_-+: [a, b: ℚ; (a ⊑ b) = (zero ⊑ (a -+ b))] ^ >{transit,
+  ((a numerator) · (b denominator_ℤ)) lemma_ℤ_⊑_-+
     ((b numerator) · (a denominator_ℤ)),
-  {c ^ +0 ≤ (c + ((b numerator) · (a denominator_ℤ)))} leibnitz
+  {c ^ +0 ⊑ (c + ((b numerator) · (a denominator_ℤ)))} leibnitz
     (((a numerator) -_· (b denominator_ℤ)) symmetry),
   ((((a self) representeth_-) representeth_+ (b self)) representeth_sign)
     symmetry
 }
 
-let lemma_above: [q: ℚ; held: (zero ≤ q) = yea; (+0 ≤ (q numerator)) = yea]
+let lemma_above: [q: ℚ; held: (zero ⊑ q) = yea; (+0 ⊑ (q numerator)) = yea]
   ^ (((q self) representeth_sign) symmetry) transit held
 
 let lemma_nonnegative_+
-  : [a, b: ℚ; first: (zero ≤ a) = yea; other: (zero ≤ b) = yea;
-    (zero ≤ (a + b)) = yea]
+  : [a, b: ℚ; first: (zero ⊑ a) = yea; other: (zero ⊑ b) = yea;
+    (zero ⊑ (a + b)) = yea]
   ^ (
     let term
-      : [q, r: ℚ; held: (zero ≤ q) = yea;
-        (+0 ≤ ((q numerator) · (r denominator_ℤ))) = yea]
+      : [q, r: ℚ; held: (zero ⊑ q) = yea;
+        (+0 ⊑ ((q numerator) · (r denominator_ℤ))) = yea]
       ^ ((q numerator) lemma_sign (r denominator_ℤ) (r self).positive) transit
         (q lemma_above held)
     yield (((a self) representeth_+ (b self)) representeth_sign) transit
@@ -834,49 +839,80 @@ let lemma_nonnegative_+
   )
 
 let lemma_nonnegative_·
-  : [a, b: ℚ; first: (zero ≤ a) = yea; other: (zero ≤ b) = yea;
-    (zero ≤ (a · b)) = yea]
+  : [a, b: ℚ; first: (zero ⊑ a) = yea; other: (zero ⊑ b) = yea;
+    (zero ⊑ (a · b)) = yea]
   ^ (((a self) representeth_· (b self)) representeth_sign) transit
     (((a numerator) lemma_ℤ_nonnegative_both (b numerator) (a lemma_above first)
       (b lemma_above other)) project₁)
 
-let lemma_≤_implication_chain
-  : [p, q, r: 𝟚; prove: [p = yea; q = yea; r = yea]; >{≤, p, q, r} = yea]
+let lemma_⊑_implication_chain
+  : [p, q, r: 𝟚; prove: [p = yea; q = yea; r = yea]; >{⊑, p, q, r} = yea]
   ^ match p, q {
     yea, yea ^ reflect prove reflect,
     yea, nay;
     nay, _   ^ reflect
   }
 
-bizen: ℚ order_partial {
-  a ≤_reflect        ^ ((a numerator) · (a denominator_ℤ)) ≤_reflect,
-  a ≤_antisymmetry b ^
-    (a ≤ b) lemma_≤_implication_chain (b ≤ a) (a ≍ b) {
+bizen: ℚ order_decidable {
+  a ⊑_reflect        ^ ((a numerator) · (a denominator_ℤ)) ⊑_reflect,
+  a ⊑_antisymmetry b ^
+    (a ⊑ b) lemma_⊑_implication_chain (b ⊑ a) (a ≍ b) {
       below, above ^
         (a ≍ _) yea_transport
           (a cross_= b
-            (((a numerator) · (b denominator_ℤ)) ≤_=
+            (((a numerator) · (b denominator_ℤ)) ⊑_=
               ((b numerator) · (a denominator_ℤ)) below above)) (a ≍_reflect)
     },
-  a ≤_transit b c ^
-    (a ≤ b) lemma_≤_implication_chain (b ≤ c) (a ≤ c) {
+  a ⊑_transit b c ^
+    (a ⊑ b) lemma_⊑_implication_chain (b ⊑ c) (a ⊑ c) {
       ab, bc ^ >{transit,
-        a ≤_-+ c,
-        (zero ≤ _) leibnitz ((a -+_transit b c) symmetry),
-        (a -+ b) lemma_nonnegative_+ (b -+ c) (((a ≤_-+ b) symmetry) transit ab)
-          (((b ≤_-+ c) symmetry) transit bc)
+        a ⊑_-+ c,
+        (zero ⊑ _) leibnitz ((a -+_transit b c) symmetry),
+        (a -+ b) lemma_nonnegative_+ (b -+ c) (((a ⊑_-+ b) symmetry) transit ab)
+          (((b ⊑_-+ c) symmetry) transit bc)
       }
     },
-  a ≤_= b below above ^
+  a ⊑_= b below above ^
     a cross_= b
-      (((a numerator) · (b denominator_ℤ)) ≤_=
+      (((a numerator) · (b denominator_ℤ)) ⊑_=
         ((b numerator) · (a denominator_ℤ)) below above)
 }
 
-bizen: ℚ order_total {
-  a ≤_total b ^
-    ((a numerator) · (b denominator_ℤ)) ≤_total
+bizen: ℚ order_total_decidable {
+  a ⊑_total b ^
+    ((a numerator) · (b denominator_ℤ)) ⊑_total
       ((b numerator) · (a denominator_ℤ))
+}
+
+## fractions are ordered as their cross products are in `ℤ`.
+let at_most: [a, b: ℚ; *]
+  ^ ((a numerator) · (b denominator_ℤ)) ≤ ((b numerator) · (a denominator_ℤ))
+
+let lemma_⊑_≤: [a, b: ℚ; below: (a ⊑ b) = yea; a at_most b]
+  ^ ((a numerator) · (b denominator_ℤ)) ⊑_≤ ((b numerator) · (a denominator_ℤ))
+    below
+
+let lemma_≤_⊑: [a, b: ℚ; below: a at_most b; (a ⊑ b) = yea]
+  ^ ((a numerator) · (b denominator_ℤ)) ≤_⊑ ((b numerator) · (a denominator_ℤ))
+    below
+
+bizen: ℚ order {
+  ≤                 ^ at_most,
+  a ≤_proposition b ^
+    ((a numerator) · (b denominator_ℤ)) ≤_proposition
+      ((b numerator) · (a denominator_ℤ)),
+  a ≤_reflect           ^ ((a numerator) · (a denominator_ℤ)) ≤_reflect,
+  a ≤_transit b c ab bc ^
+    a lemma_⊑_≤ c (a ⊑_yea_transit b c (a lemma_≤_⊑ b ab) (b lemma_≤_⊑ c bc)),
+  a ≤_= b ab ba ^
+    a cross_= b
+      (((a numerator) · (b denominator_ℤ)) ≤_=
+        ((b numerator) · (a denominator_ℤ)) ab ba)
+}
+
+bizen: ℚ ⊑_to_≤ {
+  ⊑_≤ ^ lemma_⊑_≤,
+  ≤_⊑ ^ lemma_≤_⊑
 }
 
 ## `a + (a -+ b)` giveth `b`.
@@ -888,16 +924,16 @@ show let +_-+_cancel: [a, b: ℚ; (a + (a -+ b)) = b] ^ >{transit,
 }
 
 ## addition preserveth ordering on both sides.
-show let +_≤_+
-  : [a, b, c, d: ℚ; first: (a ≤ b) = yea; other: (c ≤ d) = yea;
-    ((a + c) ≤ (b + d)) = yea]
+show let +_⊑_+
+  : [a, b, c, d: ℚ; first: (a ⊑ b) = yea; other: (c ⊑ d) = yea;
+    ((a + c) ⊑ (b + d)) = yea]
   ^ (
-    let first′: (zero ≤ (a -+ b)) = yea ^ ((a ≤_-+ b) symmetry) transit first
-    let other′: (zero ≤ (c -+ d)) = yea ^ ((c ≤_-+ d) symmetry) transit other
-    let sum_ok: (zero ≤ ((a + c) -+ (b + d))) = yea
-      ^ (zero ≤ _) yea_transport ((a -+_+_both b c d) symmetry)
+    let first′: (zero ⊑ (a -+ b)) = yea ^ ((a ⊑_-+ b) symmetry) transit first
+    let other′: (zero ⊑ (c -+ d)) = yea ^ ((c ⊑_-+ d) symmetry) transit other
+    let sum_ok: (zero ⊑ ((a + c) -+ (b + d))) = yea
+      ^ (zero ⊑ _) yea_transport ((a -+_+_both b c d) symmetry)
         ((a -+ b) lemma_nonnegative_+ (c -+ d) first′ other′)
-    yield ((a + c) ≤_-+ (b + d)) transit sum_ok
+    yield ((a + c) ⊑_-+ (b + d)) transit sum_ok
   )
 
 ## adding the same latter term preserveth ordering.
@@ -905,103 +941,103 @@ show let +_≤_+
 # what each bound leaveth spare is `above`, a sum of such is, and the solver
 # showeth that the sum is what the wanted bound leaveth spare.
 ## `q` is at least `zero`.
-show let above: [q: ℚ; *] ^ (zero ≤ q) = yea
+show let above: [q: ℚ; *] ^ (zero ⊑ q) = yea
 
 show let above_+: [@a, @b: ℚ; p: a above; q: b above; (a + b) above]
   ^ a lemma_nonnegative_+ b p q
 
-show let ≤_above: [@a, @b: ℚ; below: (a ≤ b) = yea; (a -+ b) above]
-  ^ ((a ≤_-+ b) symmetry) transit below
+show let ⊑_above: [@a, @b: ℚ; below: (a ⊑ b) = yea; (a -+ b) above]
+  ^ ((a ⊑_-+ b) symmetry) transit below
 
-show let =_above: [@a, @b: ℚ; same: a = b; (a -+ b) above]
-  ^ (zero ≤ _) yea_transport ((a -+ _) leibnitz same) ((a ≤_reflect) ≤_above)
+show let =_above: [@a, @b: ℚ; equal: a = b; (a -+ b) above]
+  ^ (zero ⊑ _) yea_transport ((a -+ _) leibnitz equal) ((a ⊑_reflect) ⊑_above)
 
-show let above_≤
-  : [a, b: ℚ; @spare: ℚ; held: spare above; same: spare = (a -+ b);
-    (a ≤ b) = yea]
-  ^ (a ≤_-+ b) transit ((zero ≤ _) yea_transport same held)
+show let above_⊑
+  : [a, b: ℚ; @spare: ℚ; held: spare above; equal: spare = (a -+ b);
+    (a ⊑ b) = yea]
+  ^ (a ⊑_-+ b) transit ((zero ⊑ _) yea_transport equal held)
 
-show let +_≤: [a, b, c: ℚ; below: (a ≤ b) = yea; ((a + c) ≤ (b + c)) = yea]
-  ^ a +_≤_+ b c c below (c ≤_reflect)
+show let +_⊑: [a, b, c: ℚ; below: (a ⊑ b) = yea; ((a + c) ⊑ (b + c)) = yea]
+  ^ a +_⊑_+ b c c below (c ⊑_reflect)
 
 ## negation reverseth ordering.
-show let -_≤: [a, b: ℚ; below: (a ≤ b) = yea; ((b -) ≤ (a -)) = yea] ^ (
+show let -_⊑: [a, b: ℚ; below: (a ⊑ b) = yea; ((b -) ⊑ (a -)) = yea] ^ (
   let diff_eq: ((b -) -+ (a -)) = (a -+ b) ^ >{transit,
     (b -) -+_+ (a -),
     (_ + (a -)) leibnitz (b -_-),
     b +_commute (a -),
     (a -+_+ b) symmetry
   }
-  yield ((b -) ≤_-+ (a -)) transit
-    ((zero ≤ _) yea_transport (diff_eq symmetry)
-      (((a ≤_-+ b) symmetry) transit below))
+  yield ((b -) ⊑_-+ (a -)) transit
+    ((zero ⊑ _) yea_transport (diff_eq symmetry)
+      (((a ⊑_-+ b) symmetry) transit below))
 )
 
 ## multiplying by the same nonnegative latter factor preserveth ordering.
-show let ·_≤_nonnegative
-  : [a, b, c: ℚ; below: (a ≤ b) = yea; nonneg: (zero ≤ c) = yea;
-    ((a · c) ≤ (b · c)) = yea]
+show let ·_⊑_nonnegative
+  : [a, b, c: ℚ; below: (a ⊑ b) = yea; nonneg: (zero ⊑ c) = yea;
+    ((a · c) ⊑ (b · c)) = yea]
   ^ (
-    let diff_ok: (zero ≤ (a -+ b)) = yea ^ ((a ≤_-+ b) symmetry) transit below
-    let prod_ok: (zero ≤ ((a · c) -+ (b · c))) = yea
-      ^ (zero ≤ _) yea_transport ((a -+_· b c) symmetry)
+    let diff_ok: (zero ⊑ (a -+ b)) = yea ^ ((a ⊑_-+ b) symmetry) transit below
+    let prod_ok: (zero ⊑ ((a · c) -+ (b · c))) = yea
+      ^ (zero ⊑ _) yea_transport ((a -+_· b c) symmetry)
         ((a -+ b) lemma_nonnegative_· c diff_ok nonneg)
-    yield ((a · c) ≤_-+ (b · c)) transit prod_ok
+    yield ((a · c) ⊑_-+ (b · c)) transit prod_ok
   )
 
 show ‖_nonnegative
 
 ## every rational is at most its norm.
-show let ≤_‖_self: [a: ℚ; (a ≤ (a ‖)) = yea]
-  ^ (zero ≤ a) inspect @𝟚 @{c ^ (a ≤ (c if a (a -))) = yea} {
-    yea, _   ^ a ≤_reflect,
+show let ⊑_‖_self: [a: ℚ; (a ⊑ (a ‖)) = yea]
+  ^ (zero ⊑ a) inspect @𝟚 @{c ^ (a ⊑ (c if a (a -))) = yea} {
+    yea, _   ^ a ⊑_reflect,
     nay, neg ^ (
-      let az: (a ≤ zero) = yea ^ zero ≤_flip a neg
-      let z_na: (zero ≤ (a -)) = yea ^ {q ^ q ≤ (a -)} yea_transport zero_-
-        (a -_≤ zero az)
-      yield a ≤_yea_transit zero (a -) az z_na
+      let az: (a ⊑ zero) = yea ^ zero ⊑_flip a neg
+      let z_na: (zero ⊑ (a -)) = yea ^ {q ^ q ⊑ (a -)} yea_transport zero_-
+        (a -_⊑ zero az)
+      yield a ⊑_yea_transit zero (a -) az z_na
     )
   }
 
 ## the negation of a rational is at most its norm.
-show let -_≤_‖_self: [a: ℚ; ((a -) ≤ (a ‖)) = yea]
-  ^ (zero ≤ a) inspect @𝟚 @{c ^ ((a -) ≤ (c if a (a -))) = yea} {
+show let -_⊑_‖_self: [a: ℚ; ((a -) ⊑ (a ‖)) = yea]
+  ^ (zero ⊑ a) inspect @𝟚 @{c ^ ((a -) ⊑ (c if a (a -))) = yea} {
     yea, nonneg ^ (
-      let na_z: ((a -) ≤ zero) = yea
-        ^ ((a -) ≤ _) yea_transport zero_- (zero -_≤ a nonneg)
-      yield (a -) ≤_yea_transit zero a na_z nonneg
+      let na_z: ((a -) ⊑ zero) = yea
+        ^ ((a -) ⊑ _) yea_transport zero_- (zero -_⊑ a nonneg)
+      yield (a -) ⊑_yea_transit zero a na_z nonneg
     ),
-    nay, _ ^ (a -) ≤_reflect
+    nay, _ ^ (a -) ⊑_reflect
   }
 
 ## a rational bounded between `b -` and `b` hath norm at most `b`.
-show let ≤_‖
-  : [a, b: ℚ; lower_ok: ((b -) ≤ a) = yea; upper_ok: (a ≤ b) = yea;
-    ((a ‖) ≤ b) = yea]
-  ^ (zero ≤ a) inspect @𝟚 @{c ^ ((c if a (a -)) ≤ b) = yea} {
+show let ⊑_‖
+  : [a, b: ℚ; lower_ok: ((b -) ⊑ a) = yea; upper_ok: (a ⊑ b) = yea;
+    ((a ‖) ⊑ b) = yea]
+  ^ (zero ⊑ a) inspect @𝟚 @{c ^ ((c if a (a -)) ⊑ b) = yea} {
     yea, _ ^ upper_ok,
-    nay, _ ^ ((a -) ≤ _) yea_transport (b -_-) ((b -) -_≤ a lower_ok)
+    nay, _ ^ ((a -) ⊑ _) yea_transport (b -_-) ((b -) -_⊑ a lower_ok)
   }
 
 ## a bound on norm boundeth the rational above.
-show let ‖_≤_upper: [a, b: ℚ; bounded: ((a ‖) ≤ b) = yea; (a ≤ b) = yea]
-  ^ a ≤_yea_transit (a ‖) b (a ≤_‖_self) bounded
+show let ‖_⊑_upper: [a, b: ℚ; bounded: ((a ‖) ⊑ b) = yea; (a ⊑ b) = yea]
+  ^ a ⊑_yea_transit (a ‖) b (a ⊑_‖_self) bounded
 
 ## a bound on norm boundeth the rational below by `b -`.
-show let ‖_≤_lower: [a, b: ℚ; bounded: ((a ‖) ≤ b) = yea; ((b -) ≤ a) = yea]
-  ^ ((b -) ≤ _) yea_transport (a -_-)
-    ((a -) -_≤ b ((a -) ≤_yea_transit (a ‖) b (a -_≤_‖_self) bounded))
+show let ‖_⊑_lower: [a, b: ℚ; bounded: ((a ‖) ⊑ b) = yea; ((b -) ⊑ a) = yea]
+  ^ ((b -) ⊑ _) yea_transport (a -_-)
+    ((a -) -_⊑ b ((a -) ⊑_yea_transit (a ‖) b (a -_⊑_‖_self) bounded))
 
 ## negation keepeth norm.
 show let ‖_-: [a: ℚ; ((a -) ‖) = (a ‖)] ^ (
-  let forward: (((a -) ‖) ≤ (a ‖)) = yea
-    ^ (a -) ≤_‖ (a ‖) (a -_≤ (a ‖) (a ≤_‖_self)) (a -_≤_‖_self)
-  let backward: ((a ‖) ≤ ((a -) ‖)) = yea
-    ^ a ≤_‖ ((a -) ‖)
-      ({q ^ (((a -) ‖) -) ≤ q} yea_transport (a -_-)
-        ((a -) -_≤ ((a -) ‖) ((a -) ≤_‖_self)))
-      ({q ^ q ≤ ((a -) ‖)} yea_transport (a -_-) ((a -) -_≤_‖_self))
-  yield ((a -) ‖) ≤_= (a ‖) forward backward
+  let forward: (((a -) ‖) ⊑ (a ‖)) = yea
+    ^ (a -) ⊑_‖ (a ‖) (a -_⊑ (a ‖) (a ⊑_‖_self)) (a -_⊑_‖_self)
+  let backward: ((a ‖) ⊑ ((a -) ‖)) = yea
+    ^ a ⊑_‖ ((a -) ‖)
+      ({q ^ (((a -) ‖) -) ⊑ q} yea_transport (a -_-)
+        ((a -) -_⊑ ((a -) ‖) ((a -) ⊑_‖_self)))
+      ({q ^ q ⊑ ((a -) ‖)} yea_transport (a -_-) ((a -) -_⊑_‖_self))
+  yield ((a -) ‖) ⊑_= (a ‖) forward backward
 )
 
 ## distance is symmetric.
@@ -1009,54 +1045,54 @@ show let -+_‖_commute: [a, b: ℚ; ((a -+ b) ‖) = ((b -+ a) ‖)]
   ^ (((a -+ b) ‖_-) symmetry) transit (‖ leibnitz (a -+_negate b))
 
 ## triangle inequality for rational norm.
-show let ‖_+: [a, b: ℚ; (((a + b) ‖) ≤ ((a ‖) + (b ‖))) = yea] ^ (
-  let upper_ok: ((a + b) ≤ ((a ‖) + (b ‖))) = yea
-    ^ a +_≤_+ (a ‖) b (b ‖) (a ≤_‖_self) (b ≤_‖_self)
+show let ‖_+: [a, b: ℚ; (((a + b) ‖) ⊑ ((a ‖) + (b ‖))) = yea] ^ (
+  let upper_ok: ((a + b) ⊑ ((a ‖) + (b ‖))) = yea
+    ^ a +_⊑_+ (a ‖) b (b ‖) (a ⊑_‖_self) (b ⊑_‖_self)
   let neg_sum: (((a ‖) + (b ‖)) -) = (((a ‖) -) + ((b ‖) -))
     ^ ((a ‖) -_over_+ (b ‖)) transit (((b ‖) -) +_commute ((a ‖) -))
-  let lower_ok: ((((a ‖) + (b ‖)) -) ≤ (a + b)) = yea ^ {q ^ q ≤ (a + b)}
+  let lower_ok: ((((a ‖) + (b ‖)) -) ⊑ (a + b)) = yea ^ {q ^ q ⊑ (a + b)}
     yea_transport (neg_sum symmetry)
-    (((a ‖) -) +_≤_+ a ((b ‖) -) b (a ‖_≤_lower (a ‖) ((a ‖) ≤_reflect))
-      (b ‖_≤_lower (b ‖) ((b ‖) ≤_reflect)))
-  yield (a + b) ≤_‖ ((a ‖) + (b ‖)) lower_ok upper_ok
+    (((a ‖) -) +_⊑_+ a ((b ‖) -) b (a ‖_⊑_lower (a ‖) ((a ‖) ⊑_reflect))
+      (b ‖_⊑_lower (b ‖) ((b ‖) ⊑_reflect)))
+  yield (a + b) ⊑_‖ ((a ‖) + (b ‖)) lower_ok upper_ok
 )
 
 ## triangle inequality for rational distance.
 show let ‖_-+_transit
-  : [a, b, c: ℚ; (((a -+ c) ‖) ≤ (((a -+ b) ‖) + ((b -+ c) ‖))) = yea]
-  ^ {q ^ (q ‖) ≤ (((a -+ b) ‖) + ((b -+ c) ‖))} yea_transport (a -+_transit b c)
+  : [a, b, c: ℚ; (((a -+ c) ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))) = yea]
+  ^ {q ^ (q ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))} yea_transport (a -+_transit b c)
   ((a -+ b) ‖_+ (b -+ c))
 
 ## a bound of a difference both ways about boundeth its norm.
 let lemma_‖_both
-  : [a, b, e: ℚ; upper: ((a -+ b) ≤ e) = yea; lower: ((b -+ a) ≤ e) = yea;
-    (((a -+ b) ‖) ≤ e) = yea]
-  ^ (a -+ b) ≤_‖ e
-    (((e -) ≤ _) yea_transport (b -+_negate a) ((b -+ a) -_≤ e lower)) upper
+  : [a, b, e: ℚ; upper: ((a -+ b) ⊑ e) = yea; lower: ((b -+ a) ⊑ e) = yea;
+    (((a -+ b) ‖) ⊑ e) = yea]
+  ^ (a -+ b) ⊑_‖ e
+    (((e -) ⊑ _) yea_transport (b -+_negate a) ((b -+ a) -_⊑ e lower)) upper
 
 ## reverse triangle inequality for rational norm.
-show let ‖_‖: [a, b: ℚ; ((((a ‖) -+ (b ‖)) ‖) ≤ ((a -+ b) ‖)) = yea] ^ (
-  let upper: [a, b: ℚ; (((a ‖) -+ (b ‖)) ≤ ((a -+ b) ‖)) = yea]
-    ^ (a ‖) ≤_+_shift (b ‖) ((a -+ b) ‖)
-      ({q ^ (q ‖) ≤ ((a ‖) + ((a -+ b) ‖))} yea_transport (a +_-+_cancel b)
+show let ‖_‖: [a, b: ℚ; ((((a ‖) -+ (b ‖)) ‖) ⊑ ((a -+ b) ‖)) = yea] ^ (
+  let upper: [a, b: ℚ; (((a ‖) -+ (b ‖)) ⊑ ((a -+ b) ‖)) = yea]
+    ^ (a ‖) ⊑_+_shift (b ‖) ((a -+ b) ‖)
+      ({q ^ (q ‖) ⊑ ((a ‖) + ((a -+ b) ‖))} yea_transport (a +_-+_cancel b)
         (a ‖_+ (a -+ b)))
   yield (a ‖) lemma_‖_both (b ‖) ((a -+ b) ‖) (a upper b)
-    ((((b ‖) -+ (a ‖)) ≤ _) yea_transport (b -+_‖_commute a) (b upper a))
+    ((((b ‖) -+ (a ‖)) ⊑ _) yea_transport (b -+_‖_commute a) (b upper a))
 )
 
-let lemma_‖_yea: [a: ℚ; nonneg: (zero ≤ a) = yea; (a ‖) = a]
+let lemma_‖_yea: [a: ℚ; nonneg: (zero ⊑ a) = yea; (a ‖) = a]
   ^ (_ if a (a -)) leibnitz nonneg
 
-let lemma_neg_nonneg: [a: ℚ; neg: (zero ≤ a) = nay; (zero ≤ (a -)) = yea] ^ {
-  q ^ q ≤ (a -)
-} yea_transport zero_- (a -_≤ zero (zero ≤_flip a neg))
+let lemma_neg_nonneg: [a: ℚ; neg: (zero ⊑ a) = nay; (zero ⊑ (a -)) = yea] ^ {
+  q ^ q ⊑ (a -)
+} yea_transport zero_- (a -_⊑ zero (zero ⊑_flip a neg))
 
 ## what holdeth of the values not below `zero`, and of a value whose negation it
 ## holdeth of, holdeth of every value.
 let by_sign
   : [P: [ℚ; *]; turn: [a: ℚ; held: (a -) P; a P];
-    above: [a: ℚ; nonneg: (zero ≤ a) = yea; a P]; a: ℚ; a P]
-  ^ (zero ≤ a) inspect @𝟚 @{_ ^ a P} {
+    above: [a: ℚ; nonneg: (zero ⊑ a) = yea; a P]; a: ℚ; a P]
+  ^ (zero ⊑ a) inspect @𝟚 @{_ ^ a P} {
     yea, nonneg ^ a above nonneg,
     nay, neg    ^ a turn ((a -) above (a lemma_neg_nonneg neg))
   }
@@ -1088,79 +1124,79 @@ show let ‖_·: [a, b: ℚ; ((a · b) ‖) = ((a ‖) · (b ‖))] ^ {
 } a
 
 ## a bound on a difference shifteth to a bound on its latter term.
-show let -+_≤_shift
-  : [a, c, e: ℚ; below: ((a -+ c) ≤ e) = yea; (c ≤ (a + e)) = yea]
-  ^ {q ^ q ≤ (a + e)} yea_transport (a +_-+_cancel c)
-  (a +_≤_+ a (a -+ c) e (a ≤_reflect) below)
+show let -+_⊑_shift
+  : [a, c, e: ℚ; below: ((a -+ c) ⊑ e) = yea; (c ⊑ (a + e)) = yea]
+  ^ {q ^ q ⊑ (a + e)} yea_transport (a +_-+_cancel c)
+  (a +_⊑_+ a (a -+ c) e (a ⊑_reflect) below)
 
 ## a lower bound on a difference shifteth to an upper bound on a sum.
-show let ≤_-+_shift
-  : [a, c, e: ℚ; above: (e ≤ (a -+ c)) = yea; ((a + e) ≤ c) = yea]
-  ^ ((a + e) ≤ _) yea_transport (a +_-+_cancel c)
-    (a +_≤_+ a e (a -+ c) (a ≤_reflect) above)
+show let ⊑_-+_shift
+  : [a, c, e: ℚ; above: (e ⊑ (a -+ c)) = yea; ((a + e) ⊑ c) = yea]
+  ^ ((a + e) ⊑ _) yea_transport (a +_-+_cancel c)
+    (a +_⊑_+ a e (a -+ c) (a ⊑_reflect) above)
 
 ## a bound by a sum shifteth to a bound on a difference.
-show let ≤_+_shift
-  : [a, c, e: ℚ; below: (c ≤ (a + e)) = yea; ((a -+ c) ≤ e) = yea]
+show let ⊑_+_shift
+  : [a, c, e: ℚ; below: (c ⊑ (a + e)) = yea; ((a -+ c) ⊑ e) = yea]
   ^ (
-    let raw: (((a -) + c) ≤ ((a -) + (a + e))) = yea
-      ^ (a -) +_≤_+ (a -) c (a + e) ((a -) ≤_reflect) below
+    let raw: (((a -) + c) ⊑ ((a -) + (a + e))) = yea
+      ^ (a -) +_⊑_+ (a -) c (a + e) ((a -) ⊑_reflect) below
     let former_eq: ((a -) + c) = (a -+ c) ^ (a -+_+ c) symmetry
     let latter_eq: ((a -) + (a + e)) = e
       ^ ((a -+_+ (a + e)) symmetry) transit (a -+_+_latter e)
-    yield ((a -+ c) ≤ _) yea_transport latter_eq
-      ({q ^ q ≤ ((a -) + (a + e))} yea_transport former_eq raw)
+    yield ((a -+ c) ⊑ _) yea_transport latter_eq
+      ({q ^ q ⊑ ((a -) + (a + e))} yea_transport former_eq raw)
   )
 
-let lemma_⋎_diff_upper
-  : [a, b, c, d, e: ℚ; ac: ((a -+ c) ≤ e) = yea; bd: ((b -+ d) ≤ e) = yea;
-    (((a ⋎ b) -+ (c ⋎ d)) ≤ e) = yea]
+let lemma_⊔_diff_upper
+  : [a, b, c, d, e: ℚ; ac: ((a -+ c) ⊑ e) = yea; bd: ((b -+ d) ⊑ e) = yea;
+    (((a ⊔ b) -+ (c ⊔ d)) ⊑ e) = yea]
   ^ (
-    let c_le: (c ≤ ((a ⋎ b) + e)) = yea
-      ^ c ≤_yea_transit (a + e) ((a ⋎ b) + e) (a -+_≤_shift c e ac)
-        (a +_≤ (a ⋎ b) e (a ≤_⋎_former b))
-    let d_le: (d ≤ ((a ⋎ b) + e)) = yea
-      ^ d ≤_yea_transit (b + e) ((a ⋎ b) + e) (b -+_≤_shift d e bd)
-        (b +_≤ (a ⋎ b) e (a ≤_⋎_latter b))
-    yield (a ⋎ b) ≤_+_shift (c ⋎ d) e (c ⋎_≤ d ((a ⋎ b) + e) c_le d_le)
+    let c_le: (c ⊑ ((a ⊔ b) + e)) = yea
+      ^ c ⊑_yea_transit (a + e) ((a ⊔ b) + e) (a -+_⊑_shift c e ac)
+        (a +_⊑ (a ⊔ b) e (a ⊑_⊔_former b))
+    let d_le: (d ⊑ ((a ⊔ b) + e)) = yea
+      ^ d ⊑_yea_transit (b + e) ((a ⊔ b) + e) (b -+_⊑_shift d e bd)
+        (b +_⊑ (a ⊔ b) e (a ⊑_⊔_latter b))
+    yield (a ⊔ b) ⊑_+_shift (c ⊔ d) e (c ⊔_⊑ d ((a ⊔ b) + e) c_le d_le)
   )
 
-let lemma_⋏_diff_upper
-  : [a, b, c, d, e: ℚ; ac: ((a -+ c) ≤ e) = yea; bd: ((b -+ d) ≤ e) = yea;
-    (((a ⋏ b) -+ (c ⋏ d)) ≤ e) = yea]
-  ^ (a ⋏ b) ≤_+_shift (c ⋏ d) e
-    ((a ≤ b) inspect @𝟚 @{k ^ ((c ⋏ d) ≤ ((k if a b) + e)) = yea} {
+let lemma_⊓_diff_upper
+  : [a, b, c, d, e: ℚ; ac: ((a -+ c) ⊑ e) = yea; bd: ((b -+ d) ⊑ e) = yea;
+    (((a ⊓ b) -+ (c ⊓ d)) ⊑ e) = yea]
+  ^ (a ⊓ b) ⊑_+_shift (c ⊓ d) e
+    ((a ⊑ b) inspect @𝟚 @{k ^ ((c ⊓ d) ⊑ ((k if a b) + e)) = yea} {
       yea, _ ^
-        (c ⋏ d) ≤_yea_transit c (a + e) (c ⋏_≤_former d) (a -+_≤_shift c e ac),
+        (c ⊓ d) ⊑_yea_transit c (a + e) (c ⊓_⊑_former d) (a -+_⊑_shift c e ac),
       nay, _ ^
-        (c ⋏ d) ≤_yea_transit d (b + e) (c ⋏_≤_latter d) (b -+_≤_shift d e bd)
+        (c ⊓ d) ⊑_yea_transit d (b + e) (c ⊓_⊑_latter d) (b -+_⊑_shift d e bd)
     })
 
 let lemma_nonexpansive
   : [f: [ℚ; ℚ; ℚ];
-    upper: [a, b, c, d, e: ℚ; ac: ((a -+ c) ≤ e) = yea;
-      bd: ((b -+ d) ≤ e) = yea; (((a f b) -+ (c f d)) ≤ e) = yea];
-    a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ≤ e) = yea;
-    bd: (((b -+ d) ‖) ≤ e) = yea; ((((a f b) -+ (c f d)) ‖) ≤ e) = yea]
+    upper: [a, b, c, d, e: ℚ; ac: ((a -+ c) ⊑ e) = yea;
+      bd: ((b -+ d) ⊑ e) = yea; (((a f b) -+ (c f d)) ⊑ e) = yea];
+    a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ⊑ e) = yea;
+    bd: (((b -+ d) ‖) ⊑ e) = yea; ((((a f b) -+ (c f d)) ‖) ⊑ e) = yea]
   ^ (
-    let turned: [a, b: ℚ; held: (((a -+ b) ‖) ≤ e) = yea; ((b -+ a) ≤ e) = yea]
-      ^ (b -+ a) ‖_≤_upper e ((_ ≤ e) yea_transport (a -+_‖_commute b) held)
+    let turned: [a, b: ℚ; held: (((a -+ b) ‖) ⊑ e) = yea; ((b -+ a) ⊑ e) = yea]
+      ^ (b -+ a) ‖_⊑_upper e ((_ ⊑ e) yea_transport (a -+_‖_commute b) held)
     yield (a f b) lemma_‖_both (c f d) e
-      (a upper b c d e ((a -+ c) ‖_≤_upper e ac) ((b -+ d) ‖_≤_upper e bd))
+      (a upper b c d e ((a -+ c) ‖_⊑_upper e ac) ((b -+ d) ‖_⊑_upper e bd))
       (c upper d a b e (a turned c ac) (b turned d bd))
   )
 
-## supremum (`⋎`) is nonexpansive in rational distance.
-show let ⋎_-+_‖
-  : [a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ≤ e) = yea;
-    bd: (((b -+ d) ‖) ≤ e) = yea; ((((a ⋎ b) -+ (c ⋎ d)) ‖) ≤ e) = yea]
-  ^ ⋎ lemma_nonexpansive lemma_⋎_diff_upper a b c d e ac bd
+## supremum (`⊔`) is nonexpansive in rational distance.
+show let ⊔_-+_‖
+  : [a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ⊑ e) = yea;
+    bd: (((b -+ d) ‖) ⊑ e) = yea; ((((a ⊔ b) -+ (c ⊔ d)) ‖) ⊑ e) = yea]
+  ^ ⊔ lemma_nonexpansive lemma_⊔_diff_upper a b c d e ac bd
 
-## infimum (`⋏`) is nonexpansive in rational distance.
-show let ⋏_-+_‖
-  : [a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ≤ e) = yea;
-    bd: (((b -+ d) ‖) ≤ e) = yea; ((((a ⋏ b) -+ (c ⋏ d)) ‖) ≤ e) = yea]
-  ^ ⋏ lemma_nonexpansive lemma_⋏_diff_upper a b c d e ac bd
+## infimum (`⊓`) is nonexpansive in rational distance.
+show let ⊓_-+_‖
+  : [a, b, c, d, e: ℚ; ac: (((a -+ c) ‖) ⊑ e) = yea;
+    bd: (((b -+ d) ‖) ⊑ e) = yea; ((((a ⊓ b) -+ (c ⊓ d)) ‖) ⊑ e) = yea]
+  ^ ⊓ lemma_nonexpansive lemma_⊓_diff_upper a b c d e ac bd
 
 ## the reciprocal step `1 / (n next)`.
 show let unit: [n: ℕ; ℚ] ^ +1 ratio n
@@ -1179,30 +1215,30 @@ let ℤ_representeth: [a: ℤ; (a to @ℚ) representeth a +1] ^ comatch {
 }
 
 ## fractions are ordered as their cross-products.
-let representeth_≤
+let representeth_⊑
   : [@q, @r: ℚ; @u, @e, @v, @f: ℤ; rep₀: q representeth u e;
-    rep₁: r representeth v f; (q ≤ r) = ((u · f) ≤ (v · e))]
+    rep₁: r representeth v f; (q ⊑ r) = ((u · f) ⊑ (v · e))]
   ^ >{transit,
-    q ≤_-+ r,
+    q ⊑_-+ r,
     ((rep₀ representeth_-) representeth_+ rep₁) representeth_sign,
-    {c ^ +0 ≤ (c + (v · e))} leibnitz (u -_· f),
-    ((u · f) lemma_ℤ_≤_-+ (v · e)) symmetry
+    {c ^ +0 ⊑ (c + (v · e))} leibnitz (u -_· f),
+    ((u · f) lemma_ℤ_⊑_-+ (v · e)) symmetry
   }
 
 ## every reciprocal step `n unit` is nonnegative.
-show let unit_nonnegative: [n: ℕ; (zero ≤ (n unit)) = yea]
+show let unit_nonnegative: [n: ℕ; (zero ⊑ (n unit)) = yea]
   ^ (n unit_representeth) representeth_sign
 
 ## larger indices have smaller reciprocal steps.
-show let unit_≤: [m, n: ℕ; below: (m ≤ n) = yea; ((n unit) ≤ (m unit)) = yea]
+show let unit_⊑: [m, n: ℕ; below: (m ⊑ n) = yea; ((n unit) ⊑ (m unit)) = yea]
   ^ >{transit,
-    (n unit_representeth) representeth_≤ (m unit_representeth),
-    ≤ leibnitz_both (((m next) to @ℤ) one_·) (((n next) to @ℤ) one_·),
+    (n unit_representeth) representeth_⊑ (m unit_representeth),
+    ⊑ leibnitz_both (((m next) to @ℤ) one_·) (((n next) to @ℤ) one_·),
     below
   }
 
 ## every reciprocal step is at most `one`.
-show let unit_≤_one: [n: ℕ; ((n unit) ≤ one) = yea] ^ 0 unit_≤ n reflect
+show let unit_⊑_one: [n: ℕ; ((n unit) ⊑ one) = yea] ^ 0 unit_⊑ n reflect
 
 ## two half-steps at `(n + n) next` sum to `n unit`.
 show let unit_double
@@ -1239,16 +1275,16 @@ show let unit_scale
 show let ceiling_ℕ: [a: ℚ; ℕ] ^ (a numerator) size
 
 let lemma_ℤ_size_upper
-  : [n: ℤ; s: ℕ; (n ≤ (((n size) to @ℤ) · ((s next) to @ℤ))) = yea]
+  : [n: ℤ; s: ℕ; (n ⊑ (((n size) to @ℤ) · ((s next) to @ℤ))) = yea]
   ^ match n {
-    m nonnegative   ^ m ≤_+_latter (m · s),
+    m nonnegative   ^ m ⊑_+_latter (m · s),
     _ next_negative ^ reflect
   }
 
 let lemma_ℤ_size_lower
-  : [n: ℤ; s: ℕ; (((((n size) to @ℤ) -) · ((s next) to @ℤ)) ≤ n) = yea]
+  : [n: ℤ; s: ℕ; (((((n size) to @ℤ) -) · ((s next) to @ℤ)) ⊑ n) = yea]
   ^ match n {
-    0 nonnegative ^ {k ^ k ≤ +0} yea_transport
+    0 nonnegative ^ {k ^ k ⊑ +0} yea_transport
       (((_ nonnegative) leibnitz ((s next) zero_·)) symmetry) reflect,
     (_ next) nonnegative ^ reflect,
     m next_negative      ^ (
@@ -1256,86 +1292,86 @@ let lemma_ℤ_size_lower
         : ((((m next) to @ℤ) -) · ((s next) to @ℤ)) =
           ((((m next) · (s next)) to @ℤ) -)
         ^ ((m next) to @ℤ) -_· ((s next) to @ℤ)
-      yield {k ^ k ≤ (m next_negative)} yea_transport (prod_eq symmetry)
-        ((m next) ≤_+_latter ((m next) · s))
+      yield {k ^ k ⊑ (m next_negative)} yea_transport (prod_eq symmetry)
+        ((m next) ⊑_+_latter ((m next) · s))
     )
   }
 
 ## every rational's norm is at most its number ceiling.
-show let ‖_≤_ceiling: [a: ℚ; ((a ‖) ≤ ((a ceiling_ℕ) to @ℚ)) = yea] ^ (
+show let ‖_⊑_ceiling: [a: ℚ; ((a ‖) ⊑ ((a ceiling_ℕ) to @ℚ)) = yea] ^ (
   let m ^ a ceiling_ℕ
   let c ^ m to @ℚ
   let e_a ^ a denominator_ℤ
   let s_a ^ a denominator_step
-  let upper_ok: (a ≤ c) = yea ^ {k ^ k ≤ ((m to @ℤ) · e_a)} yea_transport
+  let upper_ok: (a ⊑ c) = yea ^ {k ^ k ⊑ ((m to @ℤ) · e_a)} yea_transport
     (((a numerator) ·_one) symmetry) ((a numerator) lemma_ℤ_size_upper s_a)
-  let lower_raw: ((((m to @ℤ) -) to @ℚ) ≤ a) = yea
-    ^ ((((m to @ℤ) -) · e_a) ≤ _) yea_transport (((a numerator) ·_one) symmetry)
+  let lower_raw: ((((m to @ℤ) -) to @ℚ) ⊑ a) = yea
+    ^ ((((m to @ℤ) -) · e_a) ⊑ _) yea_transport (((a numerator) ·_one) symmetry)
       ((a numerator) lemma_ℤ_size_lower s_a)
-  let lower_ok: ((c -) ≤ a) = yea ^ {q ^ q ≤ a} yea_transport
+  let lower_ok: ((c -) ⊑ a) = yea ^ {q ^ q ⊑ a} yea_transport
     (((((m to @ℤ) ℤ_representeth) representeth_-) representeth_=
       (((m to @ℤ) -) ℤ_representeth) reflect) symmetry) lower_raw
-  yield a ≤_‖ c lower_ok upper_ok
+  yield a ⊑_‖ c lower_ok upper_ok
 )
 
 ## a rational above `zero` exceedeth the unit step at the next of its
 ## denominator.
 let lemma_unit_below
-  : [d: ℚ; positive: (d ≤ zero) = nay; within: [k: ℕ; (d ≤ (k unit)) = yea]; 𝟘]
+  : [d: ℚ; positive: (d ⊑ zero) = nay; within: [k: ℕ; (d ⊑ (k unit)) = yea]; 𝟘]
   ^ match d { n reduced s valid ^ match n {
     (m next) nonnegative ^ (
       let e ^ (s next) next
-      let bounded: (((m next) · e) ≤ (1 · (s next))) = yea
-        ^ ((((((m next) nonnegative) reduced s valid) self) representeth_≤
+      let bounded: (((m next) · e) ⊑ (1 · (s next))) = yea
+        ^ ((((((m next) nonnegative) reduced s valid) self) representeth_⊑
           ((s next) unit_representeth)) symmetry) transit ((s next) within)
-      yield (s next) below_self
-        (e ≤_yea_transit ((m next) · e) (s next)
-          ((e ≤ _) yea_transport ((m next_· e) symmetry) (e ≤_+_latter (m · e)))
-          ((((m next) · e) ≤ _) yea_transport ((s next) one_·) bounded))
+      yield (s next) <_self
+        (e ⊑_yea_transit ((m next) · e) (s next)
+          ((e ⊑ _) yea_transport ((m next_· e) symmetry) (e ⊑_+_latter (m · e)))
+          ((((m next) · e) ⊑ _) yea_transport ((s next) one_·) bounded))
     ),
     _ ^
       ((positive symmetry) transit
-        (≤ leibnitz_both (n ·_one) (((s next) to @ℤ) zero_·))) lemma_nay_yea
+        (⊑ leibnitz_both (n ·_one) (((s next) to @ℤ) zero_·))) lemma_nay_yea
   } }
 
 ## archimedean margin law: a rational within every `k unit` above `b` is at
 ## most `b`.
-show let ≤_by_margin
-  : [a, b: ℚ; within: [k: ℕ; (a ≤ (b + (k unit))) = yea]; (a ≤ b) = yea]
-  ^ (a ≤ b) inspect @𝟚 @{c ^ c = yea} {
+show let ⊑_by_margin
+  : [a, b: ℚ; within: [k: ℕ; (a ⊑ (b + (k unit))) = yea]; (a ⊑ b) = yea]
+  ^ (a ⊑ b) inspect @𝟚 @{c ^ c = yea} {
     yea, _      ^ reflect,
     nay, not_ab ^ (
       let d ^ b -+ a
-      let neg_d: (d ≤ zero) = nay ^ (d ≤ zero) inspect @𝟚 @{c ^ c = nay} {
+      let neg_d: (d ⊑ zero) = nay ^ (d ⊑ zero) inspect @𝟚 @{c ^ c = nay} {
         yea, dz ^ (
-          let ab_yea: (a ≤ b) = yea
-            ^ (a ≤_-+ b) transit
-              ((zero ≤ _) yea_transport (b -+_negate a)
-                ({q ^ q ≤ (d -)} yea_transport zero_- (d -_≤ zero dz)))
+          let ab_yea: (a ⊑ b) = yea
+            ^ (a ⊑_-+ b) transit
+              ((zero ⊑ _) yea_transport (b -+_negate a)
+                ({q ^ q ⊑ (d -)} yea_transport zero_- (d -_⊑ zero dz)))
           yield ((not_ab symmetry) transit ab_yea) lemma_nay_yea
         ),
         nay, _ ^ reflect
       }
-      yield (d lemma_unit_below neg_d {k ^ b ≤_+_shift a (k unit) (k within)})
+      yield (d lemma_unit_below neg_d {k ^ b ⊑_+_shift a (k unit) (k within)})
         initial
     )
   }
 
 ## multiplying by the same nonnegative former factor preserveth ordering.
-show let nonnegative_·_≤
-  : [a, b, c: ℚ; below: (a ≤ b) = yea; nonneg: (zero ≤ c) = yea;
-    ((c · a) ≤ (c · b)) = yea]
-  ^ {q ^ q ≤ (c · b)} yea_transport (a ring_commutative~·_commute c)
-  (((a · c) ≤ _) yea_transport (b ring_commutative~·_commute c)
-    (a ·_≤_nonnegative b c below nonneg))
+show let nonnegative_·_⊑
+  : [a, b, c: ℚ; below: (a ⊑ b) = yea; nonneg: (zero ⊑ c) = yea;
+    ((c · a) ⊑ (c · b)) = yea]
+  ^ {q ^ q ⊑ (c · b)} yea_transport (a ring_commutative~·_commute c)
+  (((a · c) ⊑ _) yea_transport (b ring_commutative~·_commute c)
+    (a ·_⊑_nonnegative b c below nonneg))
 
 ## multiplying both sides of two orderings preserveth ordering when the lower
 ## former and the upper latter factors are nonnegative.
-show let ·_≤_·_nonnegative
-  : [a, b, c, d: ℚ; ab: (a ≤ b) = yea; cd: (c ≤ d) = yea; na: (zero ≤ a) = yea;
-    nd: (zero ≤ d) = yea; ((a · c) ≤ (b · d)) = yea]
-  ^ (a · c) ≤_yea_transit (a · d) (b · d) (c nonnegative_·_≤ d a cd na)
-    (a ·_≤_nonnegative b d ab nd)
+show let ·_⊑_·_nonnegative
+  : [a, b, c, d: ℚ; ab: (a ⊑ b) = yea; cd: (c ⊑ d) = yea; na: (zero ⊑ a) = yea;
+    nd: (zero ⊑ d) = yea; ((a · c) ⊑ (b · d)) = yea]
+  ^ (a · c) ⊑_yea_transit (a · d) (b · d) (c nonnegative_·_⊑ d a cd na)
+    (a ·_⊑_nonnegative b d ab nd)
 
 ## `0 unit` is `one`.
 show let zero_unit: (0 unit) = one
@@ -1353,21 +1389,21 @@ show let to_·: [m, n: ℕ; ((m to @ℚ) · (n to @ℚ)) = ((m · n) to @ℚ)]
     representeth_= (((m · n) to @ℤ) ℤ_representeth) reflect
 
 ## number embedding preserveth ordering.
-show let to_≤: [m, n: ℕ; below: (m ≤ n) = yea; ((m to @ℚ) ≤ (n to @ℚ)) = yea]
-  ^ {k ^ k ≤ ((n to @ℤ) · +1)} yea_transport (((m to @ℤ) ·_one) symmetry)
-  (((m to @ℤ) ≤ _) yea_transport (((n to @ℤ) ·_one) symmetry) below)
+show let to_⊑: [m, n: ℕ; below: (m ⊑ n) = yea; ((m to @ℚ) ⊑ (n to @ℚ)) = yea]
+  ^ {k ^ k ⊑ ((n to @ℤ) · +1)} yea_transport (((m to @ℤ) ·_one) symmetry)
+  (((m to @ℤ) ⊑ _) yea_transport (((n to @ℤ) ·_one) symmetry) below)
 
 ## rationals form a normed space over themselves, and hence a metric space.
 bizen: ℚ normed ℚ {
   # norm (`‖`) is never negative.
-  a ‖_nonnegative ^ {a: ℚ ^ (zero ≤ (a ‖)) = yea} by_sign {
-    a, held ^ (zero ≤) yea_transport (a ‖_-) held
+  a ‖_nonnegative ^ {a: ℚ ^ (zero ⊑ (a ‖)) = yea} by_sign {
+    a, held ^ (zero ⊑) yea_transport (a ‖_-) held
   } {
-    a, nonneg ^ (zero ≤) yea_transport ((a lemma_‖_yea nonneg) symmetry) nonneg
+    a, nonneg ^ (zero ⊑) yea_transport ((a lemma_‖_yea nonneg) symmetry) nonneg
   } a,
   zero_‖ ^ reflect,
   # a norm of `zero` belongeth to `zero` alone.
-  a ‖_zero at_zero ^ (zero ≤ a) inspect @𝟚 @{_ ^ a = zero} {
+  a ‖_zero at_zero ^ (zero ⊑ a) inspect @𝟚 @{_ ^ a = zero} {
     yea, held ^ (({c ^ c if a (a -)} leibnitz held) symmetry) transit at_zero,
     nay, held ^ >{transit,
       (a -_-) symmetry,
@@ -1389,8 +1425,8 @@ bizen: ℚ hath_inner ℚ {
   a +_inner b c     ^ a +_· b c,
   r ∘_inner a b     ^ r ·_· a b,
   # no square is below `zero`.
-  a inner_nonnegative ^ {a: ℚ ^ (zero ≤ (a · a)) = yea} by_sign {
-    a, held ^ (zero ≤) yea_transport (a -_·_- a) held
+  a inner_nonnegative ^ {a: ℚ ^ (zero ⊑ (a · a)) = yea} by_sign {
+    a, held ^ (zero ⊑) yea_transport (a -_·_- a) held
   } {a, nonneg ^ a lemma_nonnegative_· a nonneg nonneg} a,
   # only `zero` squareth to `zero`: any other value reciprocateth its square
   # back.

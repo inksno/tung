@@ -1,10 +1,10 @@
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
-bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/semigroup_multiply.tung
-bring is.tung
+bring equal.tung
 bring number/natural.tung
+
+show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
+  +_·, zero_·, ·_zero, -, -+, +_-
 
 ## a ring whose multiplication commuteth.
 show class ring_commutative: [carrier: *; *] carrier ring {

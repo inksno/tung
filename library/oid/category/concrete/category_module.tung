@@ -1,9 +1,8 @@
-bring algebra/hath_add.tung
 bring algebra/linear/module_homomorphism.tung
 bring algebra/module.tung
+bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring is.tung
 bring oid/category.tung
 bring oid/category/concrete.tung
 bring oid/category_set.tung
@@ -20,33 +19,38 @@ show bundle object: [R: *; *] {
 
 # a module in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
-let between: [@R, @A, @B: *; @first: R module A; @other: R module B; *]
-  ^ R homomorphism A B
+let between
+  : [@R, @domain, @codomain: *; @first: R module domain;
+    @other: R module codomain; *]
+  ^ R homomorphism domain codomain
 
 let lemma_agree
-  : [@R, @A, @B: *; @first: R module A; @other: R module B; B_set: B set;
-    f, g: R homomorphism A B; same: f.main ≡ g.main; f ≡ g]
+  : [@R, @domain, @codomain: *; @first: R module domain;
+    @other: R module codomain; B_set: codomain set;
+    f, g: R homomorphism domain codomain; equal: f.main ≡ g.main; f ≡ g]
   ^ {
     i ^ comatch {
-      main       ^ i same,
+      main       ^ i equal,
       a +_main b ^
         i
-          (B_set law_agree same {h ^ (a + b) h} {h ^ (a h) + (b h)}
+          (B_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
             (a f.+_main b) (a g.+_main b)),
       r ∘_main a ^
         i
-          (B_set law_agree same {h ^ (r ∘ a) h} {h ^ r ∘ (a h)} (r f.∘_main a)
+          (B_set law_agree equal {h ^ (r ∘ a) h} {h ^ r ∘ (a h)} (r f.∘_main a)
             (r g.∘_main a))
     }
   }
 
 let after
-  : [@R, @A, @B, @C: *; @first: R module A; @other: R module B;
-    @last: R module C; f: R homomorphism A B; g: R homomorphism B C;
-    R homomorphism A C]
+  : [@R, @domain, @middle, @codomain: *; @first: R module domain;
+    @other: R module middle; @last: R module codomain;
+    f: R homomorphism domain middle; g: R homomorphism middle codomain;
+    R homomorphism domain codomain]
   ^ f compose g
 
-let itself: [@R, @A: *; @first: R module A; R homomorphism A A]
+let itself
+  : [@R, @domain: *; @first: R module domain; R homomorphism domain domain]
   ^ module_homomorphism~identity
 
 let structured: [@R: *; (R object) concrete] ^ comatch {

@@ -5,7 +5,7 @@ module Test.Standard (group) where
 
 import Data.List (intercalate, isPrefixOf, nub, sort)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (catMaybes, fromMaybe, listToMaybe)
+import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import System.FilePath (takeBaseName, takeDirectory)
 import Test.Harness (Test, expectEq, filesWithExtension, typeErrWith, typeOkWith)
@@ -33,6 +33,7 @@ group = do
       : runnerEffectsCase imports
       : primitiveCatalogueCase imports
       : classLayoutCase files
+      : inheritedMembersCase files
       : classicalImportCase files
       : equalityCases library
       ++ soundnessCases library
@@ -53,6 +54,7 @@ group = do
       ++ calculusCases library
       ++ ruleCases library
       ++ functionCases library
+      ++ orderCases library
       ++ moduloCases library
       ++ linearCases library
       ++ setCases library
@@ -83,7 +85,7 @@ equalityCases library =
       compile "let bad ^ (reflect @ℤ @+1) transit (reflect @ℤ @+2)"
   ]
   where
-    compile source = compileWith library "is_test.tung" ("bring is.tung " ++ source)
+    compile source = compileWith library "is_test.tung" ("bring equal.tung " ++ source)
 
 -- classical laws use the axiom `peirce` alone, and the refutation of the
 -- unrestricted law useth none.
@@ -92,7 +94,7 @@ classicalCases library =
   [ expectEq "every classical theorem resteth on peirce's law alone" (replicate (length theorems) (Right ["peirce"])) (map axioms theorems),
     axiomFree "double negation of every type is refuted with no axiom" program ["¬_¬_type_¬"],
     rejectContaining "peirce's law needeth a proposition" "unify" $
-      compileWith library "classical_test.tung" "bring finite/two.tung bring homotopy/path.tung bring is.tung bring logic/classical.tung let bad: [((𝟚 ¬) ¬); 𝟚] ^ {f ^ {a, _ ^ a constant} ¬_¬ f}"
+      compileWith library "classical_test.tung" "bring finite/two.tung bring homotopy/path.tung bring equal.tung bring logic/classical.tung let bad: [((𝟚 ¬) ¬); 𝟚] ^ {f ^ {a, _ ^ a constant} ¬_¬ f}"
   ]
   where
     program = libraryModule library "logic/classical.tung"
@@ -110,13 +112,13 @@ setCases library =
       (compile values)
       [ ("left", "right"),
         ("left to @(𝟚 list)", "nay ‥ (yea ‥ list~empty)"),
-        ("left ⋎ right", "left"),
-        ("left ⋏ right", "left"),
-        ("set~empty ⋎ left", "left"),
+        ("left ⊔ right", "left"),
+        ("left ⊓ right", "left"),
+        ("⟂ ⊔ left", "left"),
         ("(left set~∖ (yea set~singleton)) to @(𝟚 list)", "nay ‥ list~empty")
       ],
-    rejectContaining "finite sets need a lawful element order" "order_total" $
-      compile "type token:* { only:token } let bad:token set ^ set~empty",
+    rejectContaining "finite sets need a lawful element order" "order_total_decidable" $
+      compile "type token:* { only:token } let bad:token set ^ ⟂",
     rejectContaining "the raw finite set constructor stayeth private" "unknown name 'ordered'" $
       compile "let bad ^ list~empty ordered",
     rejectContaining "distinct finite sets cannot be proved identical" "cannot unify" $
@@ -130,29 +132,32 @@ setCases library =
       bring collection/list.tung
       bring finite/two.tung
       bring class/hath_contain.tung
-      bring class/hath_equal.tung
+      bring class/hath_equal_computed.tung
       bring class/hath_to.tung
-      bring order/order_total.tung
+      bring order/hath_bottom.tung
+      bring order/hath_join.tung
+      bring order/hath_meet.tung
+      bring order/order_total_decidable.tung
       bring order/semilattice_lower.tung
       bring order/semilattice_upper.tung
       bring order/semilattice_upper_bounded.tung
       bring order/lattice_distributive.tung
-      bring class/equal_to_is.tung
-      bring is.tung
+      bring class/equal_computed_to_equal.tung
+      bring equal.tung
       """
     values =
       """
       let left ^ (yea ‥ (nay ‥ (yea ‥ list~empty))) to @(𝟚 set)
-      let right ^ (set~empty set~put nay) set~put yea
+      let right ^ (⟂ set~put nay) set~put yea
       """
     laws =
       """
-      let join_commute:[@A:*; @:A order_total; a:A set; b:A set; (a ⋎ b) = (b ⋎ a)] ^ a ⋎_commute b
-      let meet_commute:[@A:*; @:A order_total; a:A set; b:A set; (a ⋏ b) = (b ⋏ a)] ^ a ⋏_commute b
-      let join_associate:[@A:*; @:A order_total; a:A set; b:A set; c:A set; ((a ⋎ b) ⋎ c) = (a ⋎ (b ⋎ c))] ^ a ⋎_⋎ b c
-      let distribute:[@A:*; @:A order_total; a:A set; b:A set; c:A set; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ^ a ⋏_⋎ b c
-      let least:[@A:*; @:A order_total; a:A set; (set~empty ⋎ a) = a] ^ a ⟂_⋎
-      let equal_sound:[@A:*; @:A order_total; a:A set; b:A set; (a ≍ b) = yea; a = b] ^ a ≍_= b
+      let join_commute:[@A:*; @:A order_total_decidable; a:A set; b:A set; (a ⊔ b) = (b ⊔ a)] ^ a ⊔_commute b
+      let meet_commute:[@A:*; @:A order_total_decidable; a:A set; b:A set; (a ⊓ b) = (b ⊓ a)] ^ a ⊓_commute b
+      let join_associate:[@A:*; @:A order_total_decidable; a:A set; b:A set; c:A set; ((a ⊔ b) ⊔ c) = (a ⊔ (b ⊔ c))] ^ a ⊔_⊔ b c
+      let distribute:[@A:*; @:A order_total_decidable; a:A set; b:A set; c:A set; (a ⊓ (b ⊔ c)) = ((a ⊓ b) ⊔ (a ⊓ c))] ^ a ⊓_⊔ b c
+      let least:[@A:*; @:A order_total_decidable; a:A set; (⟂ ⊔ a) = a] ^ a ⟂_⊔
+      let equal_sound:[@A:*; @:A order_total_decidable; a:A set; b:A set; (a ≍ b) = yea; a = b] ^ a ≍_= b
       """
 
 -- canonical rationals prove their field, order, and metric laws with no axioms.
@@ -168,7 +173,8 @@ rationalCases library =
         ("(+1 ratio 1) + (+1 ratio 2)", "+5 ratio 5"),
         ("(+4 ratio 8) /· (+2 ratio 2)", "+3 ratio 1"),
         ("zero /· (+2 ratio 2)", "+0 ratio 0"),
-        ("((-7) ratio 2) floor", "-3"),
+        ("((-7) ratio 2) ⌊", "-3"),
+        ("2.5 ⌊", "+2 some"),
         ("(+6 ratio 2) to @(ℤ option)", "+2 some"),
         ("((-5) ratio 3) to @string", "'-5/4'")
       ],
@@ -194,15 +200,16 @@ rationalCases library =
       bring algebra/monoid_add.tung
       bring algebra/semigroup_add.tung
       bring algebra/semiring.tung
-      bring class/equal_to_is.tung
-      bring class/hath_equal.tung
+      bring class/equal_computed_to_equal.tung
+      bring class/hath_equal_computed.tung
       bring class/hath_to.tung
-      bring order/hath_at_most.tung
-      bring order/order_partial.tung
-      bring is.tung
+      bring order/hath_order_computed.tung
+      bring order/order_decidable.tung
+      bring equal.tung
       bring number/integer.tung
       bring number/natural.tung
       bring type/option.tung
+      bring algebra/hath_floor.tung
       bring number/rational.tung
       bring type/string/building.tung
       bring finite/two.tung
@@ -213,9 +220,9 @@ rationalCases library =
       let distribute: [a: ℚ; b: ℚ; c: ℚ; (a · (b + c)) = ((a · b) + (a · c))] ^ a ·_+ b c
       let reciprocate_back: [a: ℚ; p: a ≠ zero; ((a /) · a) = one] ^ a /_· p
       let reciprocate_zero: (zero /) = (zero @ℚ) ^ zero_/
-      let order_sound: [a: ℚ; b: ℚ; (a ≤ b) = yea; (b ≤ a) = yea; a = b] ^ a ≤_= b
+      let order_sound: [a: ℚ; b: ℚ; (a ⊑ b) = yea; (b ⊑ a) = yea; a = b] ^ a ⊑_= b
       let equal_sound: [a: ℚ; b: ℚ; (a ≍ b) = yea; a = b] ^ a ≍_= b
-      let margin: [a: ℚ; b: ℚ; [k: ℕ; (a ≤ (b + (k unit))) = yea]; (a ≤ b) = yea] ^ a ≤_by_margin b
+      let margin: [a: ℚ; b: ℚ; [k: ℕ; (a ⊑ (b + (k unit))) = yea]; (a ⊑ b) = yea] ^ a ⊑_by_margin b
       """
 
 -- regular cauchy reals prove constructive order, apartness, field, limit, and
@@ -231,16 +238,20 @@ realCases library =
       [ ("(((+1 ratio 1) to @ℝ) + ((+1 ratio 2) to @ℝ)) approximate 0", "+5 ratio 5"),
         ("(((+2 ratio 2) to @ℝ) · ((+3 ratio 3) to @ℝ)) approximate 0", "+1 ratio 1"),
         ("((+2 to @ℝ) reciprocate (comatch { step ^ 1, gap ^ reflect } inject₁)) approximate 0", "+1 ratio 1"),
+        ("((2 to @ℝ) ⊓ (3 to @ℝ)) approximate 0", "2 to @ℚ"),
+        ("((2 to @ℝ) ⊔ (3 to @ℝ)) approximate 0", "3 to @ℚ"),
         ("(((3 to @ℝ) +i (4 to @ℝ)) ‖) approximate 0", "25 to @ℚ")
       ],
     rejectContaining "the raw real constructor stayeth private" "unknown name 'real_sequence~make'" $
       compile "bring number/real_sequence.tung let bad ^ {_: ℕ ^ zero} real_sequence~make",
-    rejectContaining "reals claim no decidable partial order" "order_partial" $
-      compile "let need_order: [@A: *; @: A order_partial; A; A] ^ {a ^ a} let bad ^ need_order @ℝ (zero @ℝ)",
+    rejectContaining "reals claim no decidable partial order" "order_decidable" $
+      compile "let need_order: [@A: *; @: A order_decidable; A; A] ^ {a ^ a} let bad ^ need_order @ℝ (zero @ℝ)",
+    rejectContaining "reals have `⊓` but claim no semilattice" "semilattice_lower" $
+      compile "let need_laws: [@A: *; @: A semilattice_lower; A; A] ^ {a ^ a} let bad ^ need_laws @ℝ (zero @ℝ)",
     rejectContaining "reals claim no unguarded total reciprocal" "hath_/" $
       compile "let bad ^ (zero @ℝ) /",
     rejectContaining "a real reciprocal requireth apartness from zero" "cannot unify" $
-      compile "let bad: (zero @ℝ) below zero ^ comatch { step ^ 0, gap ^ reflect }",
+      compile "let bad: (zero @ℝ) < zero ^ comatch { step ^ 0, gap ^ reflect }",
     rejectContaining "a non-regular sequence cannot build a real" "cannot unify" $
       compile "let bad: ℝ ^ {n: ℕ ^ n to @ℚ} from_sequence {_, _ ^ reflect}",
     axiomFree "the real quotient's ring laws hold in = and use no axioms" (compile quotientLaws) ["add_commute", "negate_multiply", "inside_add"],
@@ -288,33 +299,37 @@ realCases library =
       bring algebra/hath_zero.tung
       bring algebra/hath_norm.tung
       bring class/hath_to.tung
+      bring order/hath_join.tung
+      bring order/hath_meet.tung
       bring order/lattice_distributive.tung
-      bring order/order_partial.tung
+      bring order/order_decidable.tung
+      bring order/preorder.tung
       bring order/semilattice_lower.tung
       bring order/semilattice_upper.tung
-      bring is.tung
+      bring equal.tung
       bring number/complex.tung
       bring number/integer.tung
       bring logic/or.tung
       bring number/rational.tung
+      bring number/real_sequence.tung
       bring number/real.tung
       bring finite/two.tung
       """
     laws =
       """
-      let order_transit: [a: ℝ; b: ℝ; c: ℝ; a at_most b; b at_most c; a at_most c] ^ a at_most_transit b c
+      let order_transit: [a: ℝ; b: ℝ; c: ℝ; a ≤ b; b ≤ c; a ≤ c] ^ a ≤_transit b c
       let add_associate: [a: ℝ; b: ℝ; c: ℝ; ((a + b) + c) ≈ (a + (b + c))] ^ a +_+_≈ b c
       let distribute: [a: ℝ; b: ℝ; c: ℝ; (a · (b + c)) ≈ ((a · b) + (a · c))] ^ a ·_+_≈ b c
-      let cotransitive: [a: ℝ; b: ℝ; c: ℝ; a real~below c; (a real~below b) ∨ (b real~below c)] ^ a below_split b c
+      let cotransitive: [a: ℝ; b: ℝ; c: ℝ; a real~< c; (a real~< b) ∨ (b real~< c)] ^ a <_split b c
       let tight: [a: ℝ; b: ℝ; (a apart b) ¬; a ≈ b] ^ a apart_tight b
       let reciprocal: [a: ℝ; p: a apart zero; (a · (a reciprocate p)) ≈ one] ^ a ·_reciprocate_≈ p
-      let archimedean_bound: [a: ℝ; (a ‖) at_most ((a cap) to @ℝ)] ^ a archimedean
-      let completeness: [s: [ℕ; ℝ]; ok: s cauchy; n: ℕ; (((n s) -+ (s limit ok)) ‖) at_most ((n rational~unit) to @ℝ)] ^ s limit_converge ok n
+      let archimedean_bound: [a: ℝ; (a ‖) ≤ ((a cap) to @ℝ)] ^ a archimedean
+      let completeness: [s: [ℕ; ℝ]; ok: s cauchy; n: ℕ; (((n s) -+ (s limit ok)) ‖) ≤ ((n rational~unit) to @ℝ)] ^ s limit_converge ok n
       """
     latticeLaws =
       """
-      let join_commute: [a: ℝ; b: ℝ; (a ⋎ b) = (b ⋎ a)] ^ a ⋎_commute b
-      let distribute_lattice: [a: ℝ; b: ℝ; c: ℝ; (a ⋏ (b ⋎ c)) = ((a ⋏ b) ⋎ (a ⋏ c))] ^ a ⋏_⋎ b c
+      let join_commute: [a: ℝ; b: ℝ; (a ⊔ b) = (b ⊔ a)] ^ a real_sequence~⊔_commute b
+      let distribute_lattice: [a: ℝ; b: ℝ; c: ℝ; (a ⊓ (b ⊔ c)) = ((a ⊓ b) ⊔ (a ⊓ c))] ^ a real_sequence~⊓_⊔ b c
       let multiply_commute: [a: ℝ; b: ℝ; (a · b) = (b · a)] ^ a ·_commute b
       """
 
@@ -322,9 +337,9 @@ realCases library =
 -- structural model otherwise; the two must agree, and proofs may use the model.
 numberCases :: Library -> [Test]
 numberCases library =
-  [ agreement "ℕ" (libraryModule library "number/natural.tung") ["equal", "at_most", "add", "subtract", "multiply", "divide_leftover"] (0, 12) (show :: Int -> String),
-    agreement "ℤ" (libraryModule library "number/integer.tung") ["equal", "at_most", "add", "subtract", "multiply", "divide_leftover"] (-12, 12) signed,
-    agreement "unicode" (libraryModule library "type/unicode.tung") ["equal", "at_most"] (0, 3) (\index -> ['`', characters !! index]),
+  [ agreement "ℕ" (libraryModule library "number/natural.tung") ["equal_computed", "at_most_computed", "add", "subtract", "multiply", "divide_leftover"] (0, 12) (show :: Int -> String),
+    agreement "ℤ" (libraryModule library "number/integer.tung") ["equal_computed", "at_most_computed", "add", "subtract", "multiply", "divide_leftover"] (-12, 12) signed,
+    agreement "unicode" (libraryModule library "type/unicode.tung") ["equal_computed", "at_most_computed"] (0, 3) (\index -> ['`', characters !! index]),
     agreement "string" (libraryModule library "type/string/building.tung") ["equal_string", "at_most_string", "join_string"] (0, 40) (\index -> "'" ++ spelled index ++ "'"),
     accepts "a modelled operation is proved by computation and by induction" $
       compileWith library "natural_proof.tung" proofs,
@@ -346,7 +361,12 @@ numberCases library =
     rejectContaining "a wrong sum is rejected" "cannot unify" $
       counted "let bad: (4 Σ {i ^ i}) = 7 ^ reflect",
     rejectContaining "no number reacheth the diagonal subset" "cannot unify" $
-      counted "let bad: [f: [ℕ; ℕ powerset]; a: ℕ; (a f) = (f diagonal ∁)] ^ reflect"
+      counted "let bad: [f: [ℕ; ℕ powerset]; a: ℕ; (a f) = (f diagonal ∁)] ^ reflect",
+    axiomFree "products over the numbers below a bound use no axiom" (libraryModule library "finite/natural_below_product.tung") ["∏_agree", "∏_one", "∏_·", "∏_map"],
+    accepts "a product below a bound computeth" $
+      below "let factorial: (4 ∏ {i: 4 natural_below ^ (i to @ℕ) natural~next}) = 24 ^ reflect",
+    rejectContaining "a wrong product below a bound is rejected" "cannot unify" $
+      below "let bad: (4 ∏ {i: 4 natural_below ^ (i to @ℕ) natural~next}) = 23 ^ reflect"
   ]
   where
     agreement label models operations range literal =
@@ -377,7 +397,7 @@ numberCases library =
       """
       bring number/natural.tung
       bring algebra/hath_add.tung
-      bring is.tung
+      bring equal.tung
       let right_zero: [n: ℕ; (n + 0) = n] ^ reflect
       let left_zero: [n: ℕ; (0 + n) = n] ^
         match n {
@@ -385,13 +405,14 @@ numberCases library =
           k next ^ {x: ℕ ^ x next} leibnitz (k left_zero)
         }
       """
+    below = bringing library ["class/hath_to", "equal", "finite/natural_below", "finite/natural_below_product", "number/natural"]
     counted source = compileWith library "counting_test.tung" (counting ++ source)
-    factored source = compileWith library "arithmetic_test.tung" (counting ++ "bring class/hath_to.tung bring collection/bag.tung bring collection/list.tung bring logic/and.tung bring number/arithmetic.tung " ++ source)
+    factored source = compileWith library "arithmetic_test.tung" (counting ++ "bring class/hath_to.tung bring collection/bag.tung bring collection/list.tung bring logic/and.tung bring number/arithmetic.tung bring class/functor/catamorphism.tung " ++ source)
     factorings =
       """
-      let whole: [n: ℕ; positive: 0 below n; ((n factors) product) = n] ^ n factors_product positive
+      let whole: [n: ℕ; positive: 0 < n; ((n factors) …·) = n] ^ n factors_…· positive
       let ordered: [b: ℕ bag; ((b bag~put 2) bag~put 3) = ((b bag~put 3) bag~put 2)] ^ b put_put 2 3
-      let other: [n: ℕ; positive: 0 below n; l: ℕ list; l_primes: l primes; equal: (l product) = n; (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))] ^
+      let other: [n: ℕ; positive: 0 < n; l: ℕ list; l_primes: l primes; equal: (l …·) = n; (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))] ^
         l (((n fundamental_theorem positive) project₁) project₁) l_primes equal
       """
     counting =
@@ -400,7 +421,7 @@ numberCases library =
       bring algebra/hath_multiply.tung
       bring order/complement.tung
       bring logic/diagonal.tung
-      bring is.tung
+      bring equal.tung
       bring number/natural.tung
       bring finite/natural_below.tung
       bring number/natural_binomial.tung
@@ -415,7 +436,7 @@ numberCases library =
       """
       let twice: ((5 Σ {i ^ i}) · 2) = (4 · 5) ^ 4 gauss
       let cube: ((1 + 2) power 3) = (4 Σ {k ^ (3 choose k) · ((1 power k) · (2 power (3 ∸ k)))}) ^ 1 binomial 2 3
-      let beyond: [n: ℕ; n below (n prime_above)] ^ n prime_above_above
+      let beyond: [n: ℕ; n < (n prime_above)] ^ n prime_above_above
       let split: [n: ℕ; a: ℕ; b: ℕ; held: (n prime_above) ∣ (a · b); ((n prime_above) ∣ a) ∨ ((n prime_above) ∣ b)] ^ (n prime_above) euclid a b (n prime_above_prime) held
       let apart: [c: ℕ; held: 9 ∣ (4 · c); 9 ∣ c] ^ 4 coprime_∣ 9 c reflect held
       let crowded: [f: [2 natural_below; 1 natural_below]; inject: [i: 2 natural_below; j: 2 natural_below; (i f) = (j f); i = j]; 𝟘] ^ 1 pigeonhole f inject
@@ -506,7 +527,7 @@ quotientCases library =
       compile "let inject: [n_set: ℕ set; s: ℕ quotient =; t: ℕ quotient =; (s (n_set out {a ^ a} {_, _, r ^ r =_to_≡})) = (t (n_set out {a ^ a} {_, _, r ^ r =_to_≡})); s = t] ^ n_set out_injective {a ^ a} {_, _, r ^ r =_to_≡} {_, _, e ^ e} s t"
   ]
   where
-    compile source = compileWith library "quotient_test.tung" ("bring often.tung bring is.tung bring finite/one.tung bring homotopy/path.tung bring homotopy/quotient.tung " ++ source)
+    compile source = compileWith library "quotient_test.tung" ("bring often.tung bring equal.tung bring finite/one.tung bring homotopy/path.tung bring homotopy/quotient.tung " ++ source)
 
 -- the group theorems hold for signs under multiplication; a monoid whose
 -- values lack inverses cannot be a group. homomorphisms join additive groups,
@@ -523,11 +544,11 @@ groupCases library =
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
       homomorphism "let turn: [𝟚; 𝟚] ^ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ^ comatch { main ^ turn, _ +_main _ ^ reflect }",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring is.tung bring algebra/group_multiply.tung bring algebra/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring equal.tung bring algebra/group_multiply.tung bring algebra/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
-    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/hath_add.tung bring algebra/hath_negate.tung bring algebra/hath_zero.tung bring algebra/group_homomorphism.tung bring is.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
+    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/hath_add.tung bring algebra/hath_negate.tung bring algebra/hath_zero.tung bring algebra/group_homomorphism.tung bring equal.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
     sign =
       """
       bring algebra/group_multiply.tung
@@ -536,7 +557,7 @@ groupCases library =
       bring algebra/hath_one.tung
       bring algebra/monoid_multiply.tung
       bring algebra/semigroup_multiply.tung
-      bring is.tung
+      bring equal.tung
       bring type/reverse.tung
       type sign: * { plus: sign, minus: sign }
       bizen: sign hath_· { · ^ {plus, b ^ b, minus, plus ^ minus, minus, minus ^ plus} }
@@ -594,8 +615,8 @@ concreteCases library =
     ++ [axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_set", "associate", "itself_compose", "compose_itself", "law_agree"]]
     ++ [axiomFree "full and faithful functors use no axiom" (libraryModule library "oid/category/functor_faithful.tung") ["▷_faithful", "▷_full", "monic_unmap", "map_⤖", "≅_unmap"]]
   where
-    faithful = bringing library ["is", "oid/category", "oid/semigroupoid", "oid/category/functor", "oid/category/functor_faithful", "oid/category/function", "oid/category/isomorphism", "oid/category/concrete/category_group"]
-    concrete = bringing library ["homotopy/path", "homotopy/truth", "is", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
+    faithful = bringing library ["equal", "oid/category", "oid/semigroupoid", "oid/category/functor", "oid/category/functor_faithful", "oid/category/function", "oid/category/isomorphism", "oid/category/concrete/category_group"]
+    concrete = bringing library ["homotopy/path", "homotopy/truth", "equal", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
 
 -- every ring is a module over itself; a module needeth a ring of scalars.
 moduleCases :: Library -> [Test]
@@ -670,6 +691,13 @@ topologyCases library =
         let left_twice: [@A: *; u: [A; *]; v: [A; *]; w: [A; *]; ((u meet v) meet w) subset u]
           ^ ((u meet v) meet w) subset_transit (u meet v) u ((u meet v) meet_subset_former w) (u meet_subset_former v)
         """,
+    axiomFree "separation and compactness use no axiom" (compile (discrete ++ "\n" ++ spaces)) ["discrete_hausdorff", "discrete_kolmogorov", "blurred", "finite_compact", "carried"],
+    rejectContaining "a frechet space need not be hausdorff" "cannot unify" $
+      compile "let bad: [@: A topology; apart: A frechet; A hausdorff] ^ {a, b, near ^ a apart b near}",
+    rejectContaining "a kolmogorov space need not be frechet" "cannot unify" $
+      compile "let bad: [@: A topology; apart: A kolmogorov; A frechet] ^ {a, b, within ^ a apart b within within}",
+    rejectContaining "a compact space is shown by a choice of parts" "cannot unify" $
+      compile "let bad: [@: A topology; A compact] ^ {_, _, covered ^ comatch { size ^ 1, _ choice ^ covered, a covered ^ comatch { index ^ natural_below~zero, held ^ (a covered).held } }}",
     rejectContaining "a part lieth not under its meet" "cannot unify" $
       compile "let bad: [@A: *; u: [A; *]; v: [A; *]; u subset (u meet v)] ^ {_, held ^ held}"
   ]
@@ -678,9 +706,34 @@ topologyCases library =
     imports =
       """
       bring class/topology.tung
+      bring class/topology/compact.tung
+      bring class/topology/separation.tung
       bring combinator.tung
+      bring equal.tung
+      bring finite/natural_below.tung
+      bring homotopy/fibre.tung
+      bring logic/and.tung
       bring finite/zero.tung
       bring finite/one.tung
+      """
+    spaces =
+      """
+      let discrete_hausdorff: [A: *; (A discrete) hausdorff] ^ {a, b, near ^ (
+        let shared ^ (_ = a) near (_ = b) only only reflect reflect
+        yield ((shared.held project₀) symmetry) transit (shared.held project₁)
+      )}
+      let discrete_kolmogorov: [A: *; (A discrete) kolmogorov] ^ ((A discrete_hausdorff) hausdorff_to_frechet) frechet_to_kolmogorov
+      type blur: * { left: blur, right: blur }
+      bizen: blur topology {
+        f open ^ [a, b: blur; a f; b f],
+        whole_open ^ {_, _, _ ^ only},
+        empty_open ^ {_, _, none ^ none},
+        f meet_open g f_open g_open ^ {a, b, held ^ (a f_open b (held project₀)) ⸴ (a g_open b (held project₁))},
+        f join_open each_open ^ {a, b, held ^ comatch { index ^ held.index, held ^ a (held.index each_open) b held.held }}
+      }
+      let blurred: [apart: blur kolmogorov; 𝟘] ^ match (left apart right {f, f_open, held ^ left f_open right held} {f, f_open, held ^ right f_open left held}) {}
+      let finite_compact: [@: (3 natural_below) topology; (3 natural_below) compact] ^ 3 natural_below_compact
+      let carried: [@: A topology; whole: A compact; A compact] ^ {a: A ^ a} compact_image {_, f_open ^ f_open} {a ^ comatch { preimage ^ a, reach ^ reflect }} whole
       """
     discrete =
       """
@@ -715,7 +768,7 @@ lawCases library =
       euclideanTest "let bad: (+7 % +0) = (+0 ⸴ +0) ^ +7 %_zero",
     rejectContaining "the leftover's bounds need a nonzero divisor" "not exhaustive" $
       euclideanTest "let bad ^ -7 %_nonnegative +0 {k ^ match k {}}",
-    -- `≤`'s inputs are unified while its dictionary waiteth on the carrier,
+    -- `⊑`'s inputs are unified while its dictionary waiteth on the carrier,
     -- which only its type input fixeth; instance search then filleth it.
     accepts "a law over a member is unified while the member's dictionary waiteth" $
       compileWith
@@ -723,34 +776,34 @@ lawCases library =
         "order_member_test.tung"
         """
         bring algebra/hath_one.tung
-        bring class/equal_to_is.tung
-        bring order/hath_at_most.tung
-        bring order/order_partial.tung
+        bring class/equal_computed_to_equal.tung
+        bring order/hath_order_computed.tung
+        bring order/order_decidable.tung
         bring number/integer.tung
         bring finite/two.tung
-        bring is.tung
-        let own: ((one @ℤ) ≤ one) = yea ^ one ≤_reflect
+        bring equal.tung
+        let own: ((one @ℤ) ⊑ one) = yea ^ one ⊑_reflect
         """,
     rejectContaining "an empty vector hath no head" "cannot unify" $
       compileWith library "vector_test.tung" "bring collection/vector.tung m let bad: ℤ ^ m~empty m~head",
     rejectContaining "a lax identity maketh no partial order" "cannot unify" $
       compileWith
         library
-        "partial_order_test.tung"
+        "order_decidable_test.tung"
         """
-        bring class/hath_equal.tung
-        bring order/hath_at_most.tung
-        bring order/order_partial.tung
+        bring class/hath_equal_computed.tung
+        bring order/hath_order_computed.tung
+        bring order/order_decidable.tung
         bring finite/two.tung
-        bring is.tung
+        bring equal.tung
         type rank: * { lesser: rank, greater: rank }
         bizen: rank hath_≍ { _ ≍ _ ^ yea }
-        bizen: rank order_partial {
-          _ ≤ _ ^ yea,
-          _ ≤_reflect ^ reflect,
-          _ ≤_antisymmetry _ ^ reflect,
-          _ ≤_transit _ _ ^ reflect,
-          _ ≤_= _ _ _ ^ reflect
+        bizen: rank order_decidable {
+          _ ⊑ _ ^ yea,
+          _ ⊑_reflect ^ reflect,
+          _ ⊑_antisymmetry _ ^ reflect,
+          _ ⊑_transit _ _ ^ reflect,
+          _ ⊑_= _ _ _ ^ reflect
         }
         """,
     -- `𝟚` with each value its own reciprocal is the two-element field; a
@@ -784,16 +837,16 @@ lawCases library =
           bring algebra/hath_divide_leftover.tung
           bring logic/and.tung
           bring number/integer.tung
-          bring is.tung
+          bring equal.tung
 
           """
             ++ source
         )
     integerHomomorphism function =
-      "bring often.tung bring algebra/ideal.tung bring algebra/ring_homomorphism.tung bring is.tung "
+      "bring often.tung bring algebra/ideal.tung bring algebra/ring_homomorphism.tung bring equal.tung "
         ++ ("let map: [ℤ; ℤ] ^ " ++ function ++ "\n")
         ++ "let f: ℤ homomorphism ℤ ^ comatch { main ^ map, _ +_main _ ^ reflect, _ ·_main _ ^ reflect } "
-    integerIdeal declaration = "bring often.tung bring algebra/ideal.tung bring is.tung " ++ declaration
+    integerIdeal declaration = "bring often.tung bring algebra/ideal.tung bring equal.tung " ++ declaration
     twoField reciprocal = "bizen: 𝟚 hath_/ { " ++ reciprocal ++ " }\n" ++ twoFieldLaws
     twoFieldLaws =
       """
@@ -801,7 +854,7 @@ lawCases library =
       bring algebra/field.tung
       bring algebra/hath_reciprocate.tung
       bring finite/two.tung
-      bring is.tung
+      bring equal.tung
       bizen: 𝟚 ring_division {
         equal one_not_zero ^ match equal {},
         zero_/ ^ reflect,
@@ -842,7 +895,7 @@ categoryCases library =
             f ▽_map @A @B @C g ^ {c: A box ^ match c { a wrap ^ reflect }} extend
           }
         let same: box_⇒ ⇛ box_⇒ ^ box_⇒ natural~identity
-        let twice: box_⇒ ⇛ box_⇒ ^ same ▽ same
+        let twice: box_⇒ ⇛ box_⇒ ^ same natural~▽ same
         """,
     rejectContaining "a map that swappeth sides keepeth no identity" "cannot unify" $
       functorTest
@@ -880,7 +933,7 @@ categoryCases library =
     -- projections that both take the first side make no product.
     normalisesTo
       "the pair product's factor pairth outcomes"
-      (categoryTest productPaths "let answer: ℤ ^ (+3 (({n: ℤ ^ n + +1} fan {n: ℤ ^ n · +2}) (∧_product @ℤ @ℤ).factor)) project₁")
+      (categoryTest productPaths "let answer: ℤ ^ (+3 (({n: ℤ ^ n + +1} fan {n: ℤ ^ n · +2}) (∧_× @ℤ @ℤ).factor)) project₁")
       "answer"
       "+6",
     normalisesTo
@@ -891,7 +944,7 @@ categoryCases library =
     rejectContaining "projections that both take the first side make no product" "cannot unify" $
       categoryTest
         [category "limit/product"]
-        "let bad: ℤ product ℤ ^ (ℤ ∧ ℤ) product~make project₀ project₀ {f₀, f₁ ^ {c ^ (c f₀) ⸴ (c f₁)}} {_, _ ^ reflect} {_, _ ^ reflect} {@C, g, h, agree₀, agree₁ ^ sorry}",
+        "let bad: ℤ × ℤ ^ (ℤ ∧ ℤ) product~make project₀ project₀ {f₀, f₁ ^ {c ^ (c f₀) ⸴ (c f₁)}} {_, _ ^ reflect} {_, _ ^ reflect} {@C, g, h, agree₀, agree₁ ^ sorry}",
     -- a terminal object is a limit of the empty diagram: two are isomorphic,
     -- and a type with two values hath two functions to it from any other.
     accepts "the terminal objects of types are isomorphic" $
@@ -1041,9 +1094,9 @@ categoryCases library =
         ]
         """
         let predicate_⇒ ^ (𝟚 ←) contravariant~to_⇒
-        let mapped: (+2 ({n: ℤ ^ +2 ≤ n} ({n: ℤ ^ n + +1} (predicate_⇒.map @(ℤ dual~make) @(ℤ dual~make))))) = yea ^ reflect
-        let yoneda_back: (({n: ℤ ^ +2 ≤ n} (lift @_ @predicate_⇒ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ≤ n}
-          ^ {n: ℤ ^ +2 ≤ n} (unlift_lift @_ @predicate_⇒ @(ℤ dual~make))
+        let mapped: (+2 ({n: ℤ ^ +2 ⊑ n} ({n: ℤ ^ n + +1} (predicate_⇒.map @(ℤ dual~make) @(ℤ dual~make))))) = yea ^ reflect
+        let yoneda_back: (({n: ℤ ^ +2 ⊑ n} (lift @_ @predicate_⇒ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ⊑ n}
+          ^ {n: ℤ ^ +2 ⊑ n} (unlift_lift @_ @predicate_⇒ @(ℤ dual~make))
         let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) → B} @(→ profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ reflect
         """,
     accepts "couniversal and its unique witness dual universal morphisms" $
@@ -1122,7 +1175,7 @@ categoryCases library =
       compileWith library "category_test.tung" $
         concatMap
           (\path -> "bring " ++ path ++ "\n")
-          (["often.tung", "oid/category.tung", "oid/semigroupoid.tung", "combinator.tung", "is.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/option.tung", "finite/two.tung"] ++ paths)
+          (["often.tung", "oid/category.tung", "oid/semigroupoid.tung", "combinator.tung", "equal.tung", "logic/and.tung", "number/integer.tung", "finite/one.tung", "type/option.tung", "finite/two.tung"] ++ paths)
           ++ source
     dualSource before after =
       "let f: [ℤ; ℤ] ^ {a ^ a + +1} let g: [ℤ; ℤ] ^ {a ^ a · +2} "
@@ -1136,7 +1189,7 @@ categoryCases library =
       bring oid/category/functor.tung category_functor
       bring oid/category/natural.tung
       bring combinator.tung
-      bring is.tung
+      bring equal.tung
 
       """
 
@@ -1178,7 +1231,7 @@ soundnessCases library =
     compile source =
       compileWith library "soundness_test.tung" $
         unlines
-          [ "bring is.tung",
+          [ "bring equal.tung",
             "bring algebra/hath_multiply.tung",
             "bring collection/list.tung",
             "bring collection/list_theorem.tung",
@@ -1307,18 +1360,18 @@ calculusCases library =
     ++ [ accepts "an integral over the real line hath its function for derivative" $
            calculus "let first:[f:[line; line]; a, b:line; f continuous a b; f ∂ (f ∫ a) a b] ^ f ∫_∂ a b",
          accepts "the integral of a derivative over the real line is a rise" $
-           calculus (second "a derivative~at_most b" "((b f) + ((a f) -))"),
+           calculus (second "a derivative~≤ b" "((b f) + ((a f) -))"),
          rejectContaining "an integral needeth its ends in order" "unify" $
-           calculus (second "b derivative~at_most a" "((b f) + ((a f) -))"),
+           calculus (second "b derivative~≤ a" "((b f) + ((a f) -))"),
          rejectContaining "the rise goeth from the first end to the second" "unify" $
-           calculus (second "a derivative~at_most b" "((a f) + ((b f) -))")
+           calculus (second "a derivative~≤ b" "((a f) + ((b f) -))")
        ]
   where
     second order rise =
       "let second:[f, g:[line; line]; a, b:line; order:" ++ order ++ "; law:g ∂ f a b; smooth:g continuous a b; (g ∫ a b) = " ++ rise ++ "] ^ f ∂_∫ g a b order law smooth"
     calculus source =
       compileWith library "calculus_test.tung" $
-        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_add", "algebra/hath_negate", "calculus/derivative", "calculus/integral", "homotopy/quotient", "is", "number/continuum_real", "number/real", "number/real_quotient"]]
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_add", "algebra/hath_negate", "calculus/derivative", "calculus/integral", "homotopy/quotient", "equal", "number/continuum_real", "number/real", "number/real_quotient"]]
           ++ " let line:* ^ ℝ quotient ≈ "
           ++ source
 
@@ -1344,12 +1397,12 @@ polynomialCases library =
   where
     root source =
       compileWith library "root_test.tung" $
-        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_zero", "algebra/ring_commutative", "collection/list", "homotopy/quotient", "is", "number/complex", "number/ring_complex", "number/polynomial", "number/polynomial/root", "number/real", "number/continuum_real", "number/real_quotient"]]
-          ++ " let plane:* ^ (ℝ quotient ≈) complex "
+        unwords ["bring " ++ path ++ ".tung" | path <- ["algebra/hath_zero", "algebra/ring_commutative", "collection/list", "homotopy/quotient", "equal", "number/complex", "number/complex_real", "number/ring_complex", "number/polynomial", "number/polynomial/root", "number/real", "number/continuum_real", "number/real_quotient"]]
+          ++ " let plane:* ^ ℂ "
           ++ source
     solver value =
       compileWith library "solve_test.tung" $
-        "bring algebra/hath_add.tung bring algebra/hath_multiply.tung bring algebra/hath_negate.tung bring algebra/ring_commutative.tung bring algebra/ring_solve.tung bring collection/list.tung bring is.tung "
+        "bring algebra/hath_add.tung bring algebra/hath_multiply.tung bring algebra/hath_negate.tung bring algebra/ring_commutative.tung bring algebra/ring_solve.tung bring collection/list.tung bring equal.tung "
           ++ "let same:[@:A ring_commutative; a, b:A; (((a + b) · (a + (b -))) + ((b · b) + (b · b))) = ((a · a) + (b · b))] ^ (a ‥ (b ‥ list~empty)) solve (((v₀ + v₁) · (v₀ + (v₁ -))) + ((v₁ · v₁) + (v₁ · v₁))) ("
           ++ value
           ++ ") reflect"
@@ -1379,10 +1432,152 @@ functionCases library =
     accepts "a type hath one count" $
       counted "let one:[n:ℕ; other:𝟚 finite n; n = 2] ^ other finite_unique 𝟚_finite",
     rejectContaining "a constant function is not injective" "cannot unify" $
-      counted "let bad:({_:𝟚 ^ yea}) injective ^ {_, _, same ^ same}"
+      counted "let bad:({_:𝟚 ^ yea}) injective ^ {_, _, same ^ same}",
+    accepts "no injection goeth from three values to two" $
+      counted "let crowded:[A:*; three:A finite 3; f:A ↣ 𝟚; 𝟘] ^ three count~pigeonhole 𝟚_finite reflect f",
+    rejectContaining "a constant function is no injection" "cannot unify" $
+      counted "let bad:𝟚 ↣ 𝟚 ^ comatch { _ main ^ yea, _ main_injective _ same ^ same }",
+    rejectContaining "a constant function is no surjection" "cannot unify" $
+      counted "let bad:𝟚 ↠ 𝟚 ^ comatch { _ main ^ yea, main_surjective ^ identity_surjective }"
   ]
   where
-    counted = bringing library ["finite/count", "finite/two", "is", "number/natural", "relation/function"]
+    counted = bringing library ["finite/count", "finite/two", "finite/zero", "equal", "number/natural", "relation/function", "relation/injection", "relation/surjection"]
+
+-- `≤` is a proposition and `⊑` a boolean, each defined by itself, and `⊑_to_≤`
+-- relateth them.
+orderCases :: Library -> [Test]
+orderCases library =
+  [ axiomFree "inclusion and the bounds of a lattice use no axiom" (ordered laws) ["included", "included_same", "least"],
+    axiomFree "the order of the real line useth no axiom" (real "let same: [s, t: ℝ quotient ≈; st: s ≤ t; ts: t ≤ s; s = t] ^ s ≤_= t st ts") ["same"],
+    axiomFree "the equations of a semilattice use no axiom" (libraryModule library "order/semilattice_lower.tung") ["⊓_swallow", "⊓_commute", "⊓_⊓", "≤_to_⊓", "⊓_to_≤", "from_⊓"],
+    axiomFree "the equations of a lattice use no axiom" (libraryModule library "order/lattice.tung") ["⊓_⊔_swallow", "⊔_⊓_swallow", "from_⊓_⊔"],
+    accepts "the order of a continuum is a partial order" $
+      ordered "bring algebra/continuum.tung bring calculus/order_continuum.tung let line: [@: R continuum; R order] ^ order_continuum~to_order",
+    axiomFree "`⊑` and `≤` agree on numbers, lists, and sets with no axiom" (ordered agreeing) ["natural", "integer", "rational", "listed", "set_of"],
+    accepts "a boolean comparison proveth a bound of large literals" $
+      ordered "let below: 1000000 ≤ 2000000 ^ 1000000 ⊑_≤ 2000000 reflect",
+    accepts "a bound on naturals is a sum" $
+      ordered "let below: 1 ≤ 3 ^ comatch { preimage ^ 2, reach ^ reflect }",
+    rejectContaining "a boolean comparison proveth no wrong bound" "cannot unify" $
+      ordered "let bad: 2 ≤ 1 ^ 2 ⊑_≤ 1 reflect",
+    axiomFree "complete lattices use no axiom" (libraryModule library "order/lattice_complete.tung") ["from_⨆"],
+    axiomFree "subsets have every union and intersection with no axiom" (complete families) ["union", "intersection", "subset_least", "lattice_of", "agreeing", "both", "bounded", "full", "none"],
+    rejectContaining "booleans are no complete lattice" "no bizen of class 'lattice_complete~lattice_complete'" $
+      complete "let bad: [f: [𝟚; 𝟚]; 𝟚] ^ f ⨆",
+    rejectContaining "one of two truth values doth not tell which" "cannot unify" $
+      complete "let bad: [a, b: truth; held: (a ⊔ b).main; a.main] ^ held project₀",
+    rejectContaining "the greatest truth value is not at most the least" "cannot unify" $
+      complete "let bad: (⊤ @truth) ≤ (⟂ @truth) ^ {held ^ held}",
+    rejectContaining "a join is not at most a meet" "cannot unify" $
+      complete "let bad: [@A: *; f: [A; truth]; (f ⨆) ≤ (f ⨅)] ^ {held ^ {a ^ held}}",
+    axiomFree "heyting algebras use no axiom" (libraryModule library "order/heyting.tung") ["⇨_apply", "≤_to_⇨", "⇨_to_≤", "≤_⇨_⇨", "to_distributive"],
+    accepts "truth values, subsets, and bounded total orders have an implication" $
+      implication
+        """
+        let denied: [@A: *; p: [A; truth]; p ≤ ((p ⇨ ⟂) ⇨ ⟂)] ^ p ≤_⇨_⇨ ⟂
+        let applied: [a, b: truth; held: (a ⇨ b).main; given: a.main; b.main] ^ given held
+        let computed: (yea ⇨ nay) = nay ^ reflect
+        let middle: (mid ⊔ (mid ⇨ ⟂)) = mid ^ reflect
+        """,
+    rejectContaining "a value joined to its denial need not be the greatest" "cannot unify" $
+      implication "let bad: (mid ⊔ (mid ⇨ ⟂)) = ⊤ ^ reflect",
+    rejectContaining "an implication giveth nothing without its premise" "cannot unify" $
+      implication "let bad: [a, b: truth; held: (a ⇨ b).main; b.main] ^ held",
+    rejectContaining "a bounded lattice need have no implication" "no bizen of class 'heyting~heyting'" $
+      implication "let bad: [@: A lattice_bounded; a, b: A; A] ^ a ⇨ b",
+    axiomFree "complete heyting algebras use no axiom" (libraryModule library "order/heyting_complete.tung") ["⊓_⨆", "⨆_⇨"],
+    accepts "a subset's meet distributeth over any union" $
+      frame "let spread: [@A, @I: *; p: [A; truth]; f: [I; A; truth]; (p ⊓ (f ⨆)) = ({i ^ p ⊓ (i f)} ⨆)] ^ p ⊓_⨆ f",
+    rejectContaining "a join doth not distribute over any meet" "cannot unify" $
+      frame "let bad: [@: A heyting_complete; @I: *; a: A; f: [I; A]; (a ⊔ (f ⨅)) = ({i ^ a ⊔ (i f)} ⨅)] ^ a ⊓_⨆ f",
+    axiomFree "boolean algebras use no axiom" (libraryModule library "order/boole.tung") ["∁_unique", "∁_∁", "∁_≤", "∁_⊔", "∁_⊓", "to_heyting", "⇨_="],
+    accepts "powersets obey de morgan's law" $
+      boolean "let morgan: [@A: *; p, q: A powerset; ((p ⊓ q) ∁) = ((p ∁) ⊔ (q ∁))] ^ p ∁_⊓ q",
+    accepts "a boolean algebra's implication is made of its complement" $
+      boolean "let sets: [@A: *; p, q: A powerset; (p ⇨ q) = ((p ∁) ⊔ q)] ^ p ⇨_= q",
+    rejectContaining "an implication is not made of the wrong complement" "cannot unify" $
+      boolean "let bad: [@: carrier boole; a, b: carrier; (a ⇨ b) = ((b ∁) ⊔ a)] ^ a ⇨_= b",
+    rejectContaining "a complement of a meet is not a meet" "cannot unify" $
+      boolean "let bad: [@A: *; p, q: A powerset; ((p ⊓ q) ∁) = ((p ∁) ⊓ (q ∁))] ^ p ∁_⊓ q",
+    rejectContaining "truth values are no boolean algebra without an axiom" "no bizen of class" $
+      boolean "let bad: [a: truth; ((a ∁) ∁) = a] ^ ∁_∁",
+    axiomFree "the lattice of bags useth no axiom" (libraryModule library "collection/bag.tung") ["extend", "count_⊓", "count_⊔"],
+    axiomFree "bags and unempty lists have the laws of their orders with no axiom" (gathered lawful) ["bag_order", "bag_agree", "bag_lattice", "bag_least", "unempty_order", "unempty_agree"],
+    normalisesAll
+      "bags are ordered by how often they hold each value"
+      (gathered few_many)
+      [ ("(few ⊓ many) to @string", "'{2}'"),
+        ("(few ⊔ many) to @string", "'{1, 2, 2, 3}'"),
+        ("few ⊑ (few ⊔ many)", "yea"),
+        ("(few ⊓ many) ⊑ many", "yea"),
+        ("few ⊑ many", "nay"),
+        ("many ⊑ few", "nay"),
+        ("(+2 ‥′ list~empty) ⊑ (+2 ‥′ (+0 ‥ list~empty))", "yea"),
+        ("(+2 ‥′ list~empty) ⊑ (+1 ‥′ (+3 ‥ list~empty))", "nay")
+      ],
+    rejectContaining "a bag holding a value twice is not within one holding it once" "cannot unify" $
+      gathered (few_many ++ "let bad: few ≤ many ^ few ⊑_≤ many reflect"),
+    rejectContaining "an unempty list is not at most its beginning" "cannot unify" $
+      gathered "let bad: (1 ‥′ (0 ‥ list~empty)) ≤ (1 ‥′ list~empty) ^ (1 ‥′ (0 ‥ list~empty)) ⊑_≤ (1 ‥′ list~empty) reflect",
+    rejectContaining "a type with `⊑` alone hath no `≤`" "no bizen of class 'preorder~preorder'" $
+      ordered "let bad: [@: A order_total_decidable; a: A; a ≤ a] ^ a ≤_reflect",
+    rejectContaining "a total order whose `≤` is unknown is no lattice" "no bizen of class" $
+      ordered "let bad: [@: A order_total_decidable; a, b: A; A] ^ a ⊓ b",
+    rejectContaining "the sequences behind the reals have no order in `=`" "no bizen of class 'order~order'" $
+      real "let bad: [a, b: ℝ; ab: a ≤ b; ba: b ≤ a; a = b] ^ a ≤_= b ab ba",
+    axiomFree "the sequences behind the reals are a prelattice with no axiom" (real "let lesser: [a, b, c: ℝ; ab: a ≤ b; (a ⊓ c) ≤ (b ⊔ c)] ^ (a ⊓ c) ≤_transit a (b ⊔ c) (a ⊓_≤_former c) (a ≤_transit b (b ⊔ c) ab (b ≤_⊔_former c)) let greatest: [a, b, c: ℝ; ca: c ≤ a; cb: c ≤ b; c ≤ (a ⊓ b)] ^ c ≤_⊓ a b ca cb") ["lesser", "greatest"],
+    rejectContaining "a prelattice hath no antisymmetry" "no bizen of class 'order~order'" $
+      real "let bad: [@: A prelattice; a, b: A; (a ⊓ b) = (b ⊓ a)] ^ (a ⊓ b) ≤_= (b ⊓ a) (b ≤_⊓ a (a ⊓ b) (a ⊓_≤_latter b) (a ⊓_≤_former b)) (a ≤_⊓ b (b ⊓ a) (b ⊓_≤_latter a) (b ⊓_≤_former a))"
+  ]
+  where
+    ordered = bringing library ["collection/list", "collection/list_order", "collection/set", "finite/two", "homotopy/fibre", "homotopy/quotient", "homotopy/truth", "equal", "number/integer", "number/natural", "number/rational", "order/hath_join", "order/hath_meet", "order/order_computed_to_order", "order/hath_order_computed", "order/lattice", "order/order", "order/preorder", "order/presemilattice_lower", "order/presemilattice_upper", "order/order_total_decidable", "order/semilattice_lower", "order/semilattice_upper"]
+    real = bringing library ["algebra/hath_zero", "homotopy/quotient", "equal", "number/real", "number/real_quotient", "order/hath_join", "order/hath_meet", "order/order", "order/prelattice", "order/preorder", "order/presemilattice_lower", "order/presemilattice_upper"]
+    complete = bringing library ["equal", "finite/one", "finite/two", "finite/zero", "homotopy/truth", "homotopy/truth_lattice", "logic/and", "order/hath_bottom", "order/hath_join", "order/hath_meet", "order/hath_top", "order/lattice", "order/lattice_complete", "order/order", "order/preorder", "order/presemilattice_lower", "order/presemilattice_upper", "order/semilattice_lower", "order/semilattice_lower_bounded", "order/semilattice_upper", "order/semilattice_upper_bounded"]
+    frame = bringing library ["equal", "homotopy/truth", "homotopy/truth_lattice", "order/heyting_complete"]
+    boolean = bringing library ["collection/powerset", "equal", "homotopy/truth", "homotopy/truth_lattice", "order/boole"]
+    implication = bringing library ["equal", "finite/three", "finite/two", "homotopy/truth", "homotopy/truth_lattice", "order/heyting", "order/lattice_bounded"]
+    families =
+      """
+      let union: [@A, @I: *; f: [I; A; truth]; i: I; a: A; held: (i f a).main; (a (f ⨆)).main] ^ held (a (f ≤_⨆ i))
+      let intersection: [@A, @I: *; f: [I; A; truth]; a: A; all: [i: I; (i f a).main]; (a (f ⨅)).main] ^ all
+      let subset_least: [@A, @I: *; f: [I; A; truth]; p: [A; truth]; each: [i: I; (i f) ≤ p]; (f ⨆) ≤ p] ^ f ⨆_≤ p each
+      let lattice_of: [@: A lattice_complete; a, b: A; (a ⊓ (a ⊔ b)) = a] ^ a ⊓_⊔_swallow b
+      let agreeing: [@: A lattice_complete; a, b: A; below: a ≤ b; (a ⊓ b) = a] ^ a ≤_to_⊓ b below
+      let both: [@A: *; p, q: [A; truth]; a: A; held: (a (p ⊓ q)).main; (a p).main] ^ held project₀
+      let bounded: [@: A lattice_complete; a: A; (⟂ ≤ a) ∧ (a ≤ ⊤)] ^ (a ⟂_≤) ⸴ (a ≤_⊤)
+      let full: [@A: *; a: A; (a (⊤ @[A; truth])).main] ^ only
+      let none: [@A: *; a: A; held: (a (⟂ @[A; truth])).main; 𝟘] ^ held
+      """
+    gathered = bringing library ["class/hath_to", "collection/bag", "collection/list", "collection/unempty", "collection/unempty_order", "equal", "finite/two", "number/integer", "number/natural", "order/hath_bottom", "order/hath_join", "order/hath_meet", "order/hath_top", "order/hath_order_computed", "order/lattice_distributive", "order/order", "order/preorder", "order/presemilattice_lower", "order/presemilattice_upper", "order/order_computed_to_order", "order/order_total_decidable", "order/semilattice_lower", "order/semilattice_upper", "order/semilattice_upper_bounded"]
+    few_many =
+      """
+      let few: ℤ bag ^ (+2 ‥ (+1 ‥ (+2 ‥ list~empty))) to @(ℤ bag)
+      let many: ℤ bag ^ (+2 ‥ (+3 ‥ list~empty)) to @(ℤ bag)
+
+      """
+    lawful =
+      """
+      let bag_order: [@: A order_total_decidable; a, b: A bag; ab: a ≤ b; ba: b ≤ a; a = b] ^ a ≤_= b ab ba
+      let bag_agree: [@: A order_total_decidable; a, b: A bag; below: [c: A; (a count c) ≤ (b count c)]; (a ⊑ b) = yea] ^ a ≤_⊑ b below
+      let bag_lattice: [@: A order_total_decidable; a, b, c: A bag; (a ⊓ (b ⊔ c)) = ((a ⊓ b) ⊔ (a ⊓ c))] ^ a ⊓_⊔ b c
+      let bag_least: [@: A order_total_decidable; a: A bag; (⟂ ⊔ a) = a] ^ a ⟂_⊔
+      let unempty_order: [@: A order; a, b: A unempty; ab: a ≤ b; ba: b ≤ a; a = b] ^ a ≤_= b ab ba
+      let unempty_agree: [a, b: ℕ unempty; below: (a ⊑ b) = yea; a ≤ b] ^ a ⊑_≤ b below
+      """
+    laws =
+      """
+      let included: [@A: *; p, q: [A; truth]; each: [a: A; (a p).main; (a q).main]; p ≤ q] ^ each
+      let included_same: [@A: *; p, q: [A; truth]; pq: p ≤ q; qp: q ≤ p; p = q] ^ p ≤_= q pq qp
+      let least: [@: A lattice; a, b, c: A; ab: a ≤ b; (a ⊓ c) ≤ (b ⊔ c)] ^ (a ⊓ c) ≤_transit a (b ⊔ c) (a ⊓_≤_former c) (a ≤_transit b (b ⊔ c) ab (b ≤_⊔_former c))
+      """
+    agreeing =
+      """
+      let natural: [a, b: ℕ; below: a ≤ b; (a ⊑ b) = yea] ^ a ≤_⊑ b below
+      let integer: [a, b: ℤ; below: (a ⊑ b) = yea; a ≤ b] ^ a ⊑_≤ b below
+      let rational: [a, b: ℚ; below: a ≤ b; (a ⊑ b) = yea] ^ a ≤_⊑ b below
+      let listed: [l₀, l₁: ℕ list; below: l₀ ≤ l₁; (l₀ ⊑ l₁) = yea] ^ l₀ ≤_⊑ l₁ below
+      let set_of: [@: A order_total_decidable; a, b: A set~set; below: (a ⊑ b) = yea; a ≤ b] ^ a ⊑_≤ b below
+      """
 
 -- congruence is shown by the factor of the difference.
 moduloCases :: Library -> [Test]
@@ -1394,7 +1589,7 @@ moduloCases library =
       modulo "let bad:((+3 quotient~inside) · (+4 quotient~inside)) = @(7 ℤ_modulo) one ^ (7 nonnegative) congruent_to_= +12 +1 (comatch { factor ^ +2, difference ^ reflect })"
   ]
   where
-    modulo = bringing library ["algebra/hath_multiply", "algebra/hath_one", "algebra/ring_modulo", "homotopy/quotient", "is", "number/integer", "number/integer_modulo"]
+    modulo = bringing library ["algebra/hath_multiply", "algebra/hath_one", "algebra/ring_modulo", "homotopy/quotient", "equal", "number/integer", "number/integer_modulo"]
 
 -- matrices and determinants compute on literals.
 linearCases :: Library -> [Test]
@@ -1418,11 +1613,11 @@ linearCases library =
   ]
   where
     ranks source =
-      bringing library ["algebra/hath_zero", "algebra/linear/matrix", "algebra/linear/rank", "class/hath_to", "finite/natural_below", "is", "logic/or", "number/integer", "number/natural", "number/rational"] $
+      bringing library ["algebra/hath_zero", "algebra/linear/matrix", "algebra/linear/rank", "class/hath_to", "finite/natural_below", "equal", "logic/or", "number/integer", "number/natural", "number/rational"] $
         "let row:[a, b, c:ℤ; 3 natural_below; ℚ] ^ { natural_below~zero ^ a to @ℚ, (natural_below~zero) natural_below~next ^ b to @ℚ, (_ natural_below~next) natural_below~next ^ c to @ℚ } let low:ℚ matrix 2 3 ^ comatch { at ^ { natural_below~zero ^ +1 row +2 +3, _ natural_below~next ^ +2 row +4 +6 } } let found ^ {a:ℚ ^ a ≍_decide hath_zero~zero} fundamental low "
           ++ source
     matrices source =
-      bringing library ["algebra/linear/determinant", "algebra/hath_multiply", "algebra/linear/matrix", "finite/natural_below", "is", "number/integer", "number/natural"] $
+      bringing library ["algebra/linear/determinant", "algebra/hath_multiply", "algebra/linear/matrix", "finite/natural_below", "equal", "number/integer", "number/natural"] $
         "let row:[a, b:ℤ; 2 natural_below; ℤ] ^ { natural_below~zero ^ a, _ natural_below~next ^ b } let square:[a, b, c, d:ℤ; ℤ matrix 2 2] ^ comatch { at ^ { natural_below~zero ^ a row b, _ natural_below~next ^ c row d } } "
           ++ source
 
@@ -1430,6 +1625,38 @@ linearCases library =
 bringing :: Library -> [FilePath] -> String -> Either String Source.SourceProgram
 bringing library paths source =
   compileWith library "bringing_test.tung" $ unwords ["bring " ++ path ++ ".tung" | path <- paths] ++ " " ++ source
+
+-- a class's module showeth again every member it inheriteth, so that one bring
+-- of the strongest class serveth. a name that two ancestors give two meanings
+-- is shown by neither.
+inheritedMembersCase :: [(FilePath, String)] -> Test
+inheritedMembersCase files = do
+  modules <- traverse (\(path, _) -> (path,) . either (const []) id . Source.parseSource <$> readFile path) files
+  let classes =
+        Map.fromList
+          [ (classDeclarationName, (mapMaybe Source.appliedName classDeclarationParents, [member | Source.ClassMember member _ <- classDeclarationMembers]))
+          | (_, declarations) <- modules,
+            Source.ClassDeclaration {..} <- map Source.unshown declarations
+          ]
+      inherited name =
+        Map.unionsWith
+          Set.union
+          [ Map.unionWith Set.union (Map.fromList [(member, Set.singleton parent) | member <- members]) (inherited parent)
+          | (parents, _) <- maybe [] pure (Map.lookup name classes),
+            parent <- parents,
+            (_, members) <- maybe [] pure (Map.lookup parent classes)
+          ]
+      hidden =
+        [ path ++ " doth not show inherited " ++ unwords missing
+        | (path, declarations) <- modules,
+          Source.ShownDeclaration Source.ClassDeclaration {Source.classDeclarationName} <- declarations,
+          let shown = concat [map unqualified names | Source.ReExportDeclaration names <- declarations],
+          let missing = [member | (member, owners) <- Map.toList (inherited classDeclarationName), Set.size owners == 1, member `notElem` shown],
+          not (null missing)
+        ]
+  pure (listToMaybe hidden)
+  where
+    unqualified = reverse . takeWhile (/= '~') . reverse
 
 -- a module below a class directory declareth at most one class, named as its
 -- file; one with none holdeth theory over a neighbouring class.
@@ -1444,4 +1671,4 @@ classLayoutCase files = firstModuleFault files \path name declarations ->
   where
     -- module paths keep the documented ascii spellings of symbolic terms.
     asciiName = concatMap \character -> fromMaybe [character] (lookup character spellings)
-    spellings = [('+', "add"), ('-', "negate"), ('/', "reciprocate"), ('÷', "divide"), ('%', "divide_leftover"), ('·', "multiply"), ('≤', "at_most"), ('≍', "equal"), ('=', "is"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]
+    spellings = [('+', "add"), ('-', "negate"), ('/', "reciprocate"), ('÷', "divide"), ('⌊', "floor"), ('%', "divide_leftover"), ('·', "multiply"), ('⊑', "order_computed"), ('⊓', "meet"), ('⊔', "join"), ('⟂', "bottom"), ('⊤', "top"), ('≤', "order"), ('≍', "equal_computed"), ('=', "equal"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]

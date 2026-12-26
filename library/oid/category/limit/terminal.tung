@@ -1,5 +1,5 @@
+bring equal.tung
 bring finite/zero.tung
-bring is.tung
 bring oid/category.tung
 bring oid/category/concrete/zero.tung category_zero
 bring oid/category/functor.tung

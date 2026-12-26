@@ -1,9 +1,8 @@
 bring algebra/group_add.tung
 bring algebra/group_homomorphism.tung
-bring algebra/hath_add.tung
+bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring is.tung
 bring oid/category.tung
 bring oid/category/concrete.tung
 bring oid/category_set.tung
@@ -20,28 +19,32 @@ show bundle object: * {
 
 # a group in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
-let between: [@A, @B: *; @first: A group_+; @other: B group_+; *]
-  ^ A homomorphism B
+let between
+  : [@domain, @codomain: *; @first: domain group_+; @other: codomain group_+; *]
+  ^ domain homomorphism codomain
 
 let lemma_agree
-  : [@A, @B: *; @first: A group_+; @other: B group_+; B_set: B set;
-    f, g: A homomorphism B; same: f.main ≡ g.main; f ≡ g]
+  : [@domain, @codomain: *; @first: domain group_+; @other: codomain group_+;
+    B_set: codomain set; f, g: domain homomorphism codomain;
+    equal: f.main ≡ g.main; f ≡ g]
   ^ {
     i ^ comatch {
-      main       ^ i same,
+      main       ^ i equal,
       a +_main b ^
         i
-          (B_set law_agree same {h ^ (a + b) h} {h ^ (a h) + (b h)}
+          (B_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
             (a f.+_main b) (a g.+_main b))
     }
   }
 
 let after
-  : [@A, @B, @C: *; @first: A group_+; @other: B group_+; @last: C group_+;
-    f: A homomorphism B; g: B homomorphism C; A homomorphism C]
+  : [@domain, @middle, @codomain: *; @first: domain group_+;
+    @other: middle group_+; @last: codomain group_+;
+    f: domain homomorphism middle; g: middle homomorphism codomain;
+    domain homomorphism codomain]
   ^ f compose g
 
-let itself: [@A: *; @first: A group_+; A homomorphism A]
+let itself: [@domain: *; @first: domain group_+; domain homomorphism domain]
   ^ group_homomorphism~identity
 
 let structured: object concrete ^ comatch {

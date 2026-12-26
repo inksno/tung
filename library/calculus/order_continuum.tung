@@ -1,0 +1,13 @@
+bring algebra/continuum.tung
+bring calculus/bound.tung
+bring order/order.tung
+bring order/preorder.tung
+
+## the `≤` of a continuum is a partial order. it is no bizen, since
+## `ℝ quotient ≈` hath an `order` of its own, which useth no classical
+## law.
+show let to_order: [@: R continuum; R order]
+  ^ equal_from
+    (order_make @R @({a, b ^ (b + (a -)) nonnegative} preorder_make {
+      a, b ^ (b + (a -)) nonnegative_proposition
+    } bound~≤_reflect {_, _, _, ab, bc ^ ab bound~≤_transit bc}))

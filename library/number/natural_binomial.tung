@@ -1,20 +1,15 @@
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring number/natural.tung
 bring number/natural_sum.tung
-bring order/hath_at_most.tung
+bring order/hath_order_computed.tung
 
 ## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: A monoid_·; a: A; ℕ; A] ^ {
+show let power: [@: carrier monoid_·; a: carrier; ℕ; carrier] ^ {
   0      ^ one,
   m next ^ (a power m) · a
 }
@@ -41,27 +36,25 @@ show let choose_zero: [n: ℕ; (n choose 0) = 1] ^ match n {
 }
 
 ## there is no way to choose more things than there are.
-show let choose_above: [n, k: ℕ; above: n below k; (n choose k) = 0]
-  ^ match n, k {
-    _,      0      ^ match above {},
-    0,      _ next ^ reflect,
-    m next, j next ^
-      ((_ + (m choose (j next))) leibnitz (m choose_above j above)) transit
-        ((0 + _) leibnitz
-          (m choose_above (j next)
-            (m below_transit j (j next) above (j below_next))))
-  }
+show let choose_above: [n, k: ℕ; above: n < k; (n choose k) = 0] ^ match n, k {
+  _,      0      ^ match above {},
+  0,      _ next ^ reflect,
+  m next, j next ^
+    ((_ + (m choose (j next))) leibnitz (m choose_above j above)) transit
+      ((0 + _) leibnitz
+        (m choose_above (j next) (m <_transit j (j next) above (j <_next))))
+}
 
 ## there is one way to choose every thing.
 show let choose_self: [n: ℕ; (n choose n) = 1] ^ match n {
   0      ^ reflect,
   m next ^
     ((_ + (m choose (m next))) leibnitz (m choose_self)) transit
-      ((1 + _) leibnitz (m choose_above (m next) (m below_next)))
+      ((1 + _) leibnitz (m choose_above (m next) (m <_next)))
 }
 
 ## taking away a smaller `j` leaveth one more than taking away `j next`.
-let lemma_∸_next: [m, j: ℕ; below: j below m; (m ∸ j) = ((m ∸ (j next)) next)]
+let lemma_∸_next: [m, j: ℕ; below: j < m; (m ∸ j) = ((m ∸ (j next)) next)]
   ^ match m, j {
     0,       _       ^ match below {},
     _ next,  0       ^ reflect,
@@ -88,7 +81,7 @@ let lemma_choose_power
   : [n, j, r, b: ℕ;
     ((n choose (j next)) · (r · (b power (n ∸ j)))) =
       ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))]
-  ^ ((j next) ≤ n) inspect @𝟚 @{
+  ^ ((j next) ⊑ n) inspect @𝟚 @{
     _ ^
       ((n choose (j next)) · (r · (b power (n ∸ j)))) =
         ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))
@@ -99,7 +92,7 @@ let lemma_choose_power
         (((n choose (j next)) · _) leibnitz
           ((r ·_· (b power (n ∸ (j next))) b) symmetry)),
     nay, above ^ (
-      let no_way ^ n choose_above (j next) (j below_nay n above)
+      let no_way ^ n choose_above (j next) (j <_nay n above)
       yield >{transit,
         (_ · (r · (b power (n ∸ j)))) leibnitz no_way,
         (r · (b power (n ∸ j))) zero_·,
@@ -149,7 +142,7 @@ show let binomial
       let last: ((m next) with_b) = 0 ^ >{transit,
         (_ · b) leibnitz
           ((_ · ((a power (m next)) · (b power (m ∸ (m next))))) leibnitz
-            (m choose_above (m next) (m below_next))),
+            (m choose_above (m next) (m <_next))),
         (_ · b) leibnitz
           (((a power (m next)) · (b power (m ∸ (m next)))) zero_·),
         b zero_·

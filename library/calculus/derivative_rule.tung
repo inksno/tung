@@ -1,11 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
-bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
@@ -14,10 +7,8 @@ bring calculus/derivative.tung
 bring calculus/share.tung
 bring calculus/size.tung
 bring collection/list.tung
+bring equal.tung
 bring homotopy/truncate.tung
-bring is.tung
-bring logic/and.tung
-bring number/natural.tung
 
 # the rules of derivatives over any `continuum`, on an interval `[a, b]`. each
 # rule writeth the error of the whole as a sum of terms that hold an error of a
@@ -85,8 +76,8 @@ show let ∂_+
           main_positive               ^ d.main_positive,
           x law inside_x s small near ^
             (x f₀) lemma_sum (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x + (c -)) e s
-              (x r.law inside_x s (small at_most_transit d.former) near)
-              (x q.law inside_x s (small at_most_transit d.latter) near)
+              (x r.law inside_x s (small ≤_transit d.former) near)
+              (x q.law inside_x s (small ≤_transit d.latter) near)
         }
       )
     } open₂ (c first held (e · half) (e_positive half_positive))
@@ -135,10 +126,10 @@ let lemma_continuous
     main_positive       ^ l.main_positive,
     x law inside_x near ^
       ((x f) rise_within (c f) (c g) (x + (c -)) k.main one l.main
-        (one at_most_reflect) near k.law
-        (x r.law inside_x l.main l.former near)) within_wide
-        (((one + k.main) scale_at_most l.main d.main
-          (k.main one_more k.main_nonnegative) l.latter) at_most_transit d.law)
+        (one ≤_reflect) near k.law (x r.law inside_x l.main l.former near))
+        within_wide
+        (((one + k.main) scale_≤ l.main d.main
+          (k.main one_more k.main_nonnegative) l.latter) ≤_transit d.law)
   }
 
 ## a function with a derivative is continuous.

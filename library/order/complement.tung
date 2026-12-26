@@ -1,16 +1,21 @@
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring order/lattice_bounded.tung
-bring order/semilattice_lower.tung
-bring order/semilattice_lower_bounded.tung
-bring order/semilattice_upper.tung
-bring order/semilattice_upper_bounded.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
+  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
 
 ## a bounded lattice with a chosen complement for every value.
-show class complement: [A: *; *] A lattice_bounded {
-  ∁  : [A; A],
-  ⋏_∁: [a: A; (a ⋏ (a ∁)) = ⟂],
-  ⋎_∁: [a: A; (a ⋎ (a ∁)) = ⊤]
+show class complement: [carrier: *; *] carrier lattice_bounded {
+  ∁  : [carrier; carrier],
+  ⊓_∁: [a: carrier; (a ⊓ (a ∁)) = ⟂],
+  ⊔_∁: [a: carrier; (a ⊔ (a ∁)) = ⊤]
+}
+
+bizen: [@: codomain complement; @domain: *; [domain; codomain] complement] {
+  f ∁ a ^ (a f) ∁,
+  f ⊓_∁ ^ {a ^ (a f) ⊓_∁} extend,
+  f ⊔_∁ ^ {a ^ (a f) ⊔_∁} extend
 }
 
 bizen: 𝟚 complement {
@@ -18,11 +23,11 @@ bizen: 𝟚 complement {
     yea ^ nay,
     nay ^ yea
   },
-  ⋏_∁ ^ {
+  ⊓_∁ ^ {
     yea;
     nay ^ reflect
   },
-  ⋎_∁ ^ {
+  ⊔_∁ ^ {
     yea;
     nay ^ reflect
   }

@@ -2,9 +2,9 @@
 -- first and refuseth what doth not parse, reporting the error and changing
 -- nothing. `Shorten` rewriteth the tokens, this module buildeth a document
 -- from the concrete tree, and `Layout` layeth it out. layout followeth only
--- the tokens, their brackets, and the comments between them: whitespace in the
--- source never changeth the output, so each concrete syntax tree hath one tidy
--- form, and tidying is idempotent. a final check refuseth output whose tokens
+-- the tokens, their brackets, and the comments between them: other whitespace
+-- in the source never changeth the output, so each concrete syntax tree hath
+-- one tidy form, and tidying is idempotent. a final check refuseth output whose tokens
 -- differ from the shortened source's. range tidying is not offered, since a
 -- canonical form keepeth no source lines.
 --
@@ -12,10 +12,10 @@
 --   are the nodes the parser marked, each with its separator; an unmarked
 --   inside is one item, and a row's `;` endeth each alternative.
 -- - one blank line parteth top-level declarations; consecutive `bring`s stay
---   together, sorted by path, and a block's lets stand on consecutive lines. no
---   other blank line surviveth.
+--   together, sorted by path, and a block's lets stand on consecutive lines.
 -- - a comment keepeth the lexer's attachment, a leading one at its item's
---   indentation; this is the only layout read from the source.
+--   indentation, and blank lines written between two comments become one. this
+--   is the only layout read from the source; no other blank line surviveth.
 -- - a bracket fitteth its line or breaketh. a broken brace or parenthesis
 --   putteth each item on its own line two columns in and closeth on its own
 --   line; a broken square bracket filleth its slots and wrappeth between them.
@@ -72,6 +72,7 @@ formatSource written = do
 data Piece = Piece
   { pieceText :: String,
     pieceToken :: Maybe Token,
+    -- an empty string is a blank line kept between two comments.
     pieceLeading :: [String],
     pieceTrailing :: Maybe String,
     -- zero-width tags around the text, which mark case rows for alignment.
@@ -82,7 +83,15 @@ data Piece = Piece
 piece :: Leaf -> Piece
 piece Leaf {..} = Piece (maybe "" T.pieceText leafPiece) (leafPiece >>= T.pieceToken) (comments leafLeading) (listToMaybe (comments leafTrailing)) [] []
   where
-    comments pieces = [dropWhileEnd isSpace (T.pieceText comment) | comment@T.Piece {pieceKind = T.Comment _} <- pieces]
+    comments pieces = case break isComment pieces of
+      (_, comment : rest) ->
+        let (gap, following) = break isComment rest
+            blank = ["" | not (null following), length (filter (== '\n') (concatMap T.pieceText gap)) > 1]
+         in dropWhileEnd isSpace (T.pieceText comment) : blank ++ comments following
+      _ -> []
+    isComment T.Piece {pieceKind} = case pieceKind of
+      T.Comment _ -> True
+      _ -> False
 
 -- a bracket's inside is its items, each with the separator that endeth it:
 -- the slots, rows, members, or declarations the parser marked, or else the

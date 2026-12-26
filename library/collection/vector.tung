@@ -2,8 +2,8 @@ bring class/hath_cardinality.tung
 bring class/hath_to.tung
 bring collection/list.tung
 bring collection/list_theorem.tung
+bring equal.tung
 bring finite/natural_below.tung
-bring is.tung
 bring logic/and.tung
 bring mockingbird.tung
 bring number/natural.tung

@@ -13,7 +13,7 @@ let read_user: float effect ^ read bind {
 }
 
 let outcome: [user, hidden: float; string]
-  ^ match user ≤ hidden, hidden ≤ user {
+  ^ match user ⊑ hidden, hidden ⊑ user {
     yea, nay ^ 'lose',
     nay, yea ^ 'win',
     _,   _   ^ 'draw'

@@ -18,7 +18,8 @@ idempotence = expect "tidying is idempotent" (all (\(_, source, _) -> formatSour
 
 -- the tidy form followeth the tokens alone: breaking every space into a
 -- line, or joining every line into one, changeth nothing while each
--- comment keepeth its place before or after a line end.
+-- comment keepeth its place before or after a line end, and its blank line
+-- before another.
 canonical :: Test
 canonical = expect "whitespace never changeth the tidy form" (all same cases)
   where
@@ -188,6 +189,31 @@ cases =
         0      ^ 0,
         k next ^ k
       }
+
+      """
+    ),
+    ( "blank lines between two comments become one; none is added, and none stayeth between a comment and what it standeth before",
+      "# the file.\n\n\n# a note.\n\n## a duty.\n# close by.\n\nbring finite/two.tung\n\nlet f: [𝟚; ℕ] ^ {\n  yea ^ 1,\n\n  # one\n  \n  # two\n  nay ^ 0 }\n# last\n\n# end\n\n",
+      """
+      # the file.
+
+      # a note.
+
+      ## a duty.
+      # close by.
+      bring finite/two.tung
+
+      let f: [𝟚; ℕ] ^ {
+        yea ^ 1,
+        # one
+
+        # two
+        nay ^ 0
+      }
+
+      # last
+
+      # end
 
       """
     ),

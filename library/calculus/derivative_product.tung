@@ -1,11 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
-bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
@@ -15,10 +8,8 @@ bring calculus/derivative_rule.tung
 bring calculus/share.tung
 bring calculus/size.tung
 bring collection/list.tung
+bring equal.tung
 bring homotopy/truncate.tung
-bring is.tung
-bring logic/and.tung
-bring number/natural.tung
 
 # the product rule: the error of a product is the rises multiplied, and each
 # error multiplied by the other value. the sizes, shares, and radii are inputs
@@ -42,9 +33,8 @@ let lemma_product_size
 let lemma_product
   : [@: R continuum; u, p, m, v, q, n, t, e, s: R; i: m size; j: n size;
     h: p size; k: q size;
-    d: ((i.main) product_size j.main h.main k.main) share e;
-    small: s at_most d.main; near: t within s;
-    former: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
+    d: ((i.main) product_size j.main h.main k.main) share e; small: s ≤ d.main;
+    near: t within s; former: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
     latter: ((v + (q -)) + ((n · t) -)) within ((d.main) · s);
     (((u · v) + ((p · q) -)) + ((((m · q) + (p · n)) · t) -)) within (e · s)]
   ^ (
@@ -55,7 +45,7 @@ let lemma_product
         within_·
         (v rise_within q n t j.main d.main s d.main_at_one near j.law latter))
         within_wide
-        (((((one + i.main) · (one + j.main)) · s) scale_at_most s d.main
+        (((((one + i.main) · (one + j.main)) · s) scale_≤ s d.main
           (((i.main one_more i.main_nonnegative) multiply
             (j.main one_more j.main_nonnegative)) multiply
             (near within_nonnegative)) small) as
@@ -94,11 +84,11 @@ let lemma_∂_·
     main_positive               ^ w.main_positive,
     x law inside_x s small near ^
       (x f₀) lemma_product (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x + (c -)) e s i
-        j h k d (small at_most_transit w.latter) near
-        (x r.law inside_x s
-          ((small at_most_transit w.former) at_most_transit l.former) near)
-        (x q.law inside_x s
-          ((small at_most_transit w.former) at_most_transit l.latter) near)
+        j h k d (small ≤_transit w.latter) near
+        (x r.law inside_x s ((small ≤_transit w.former) ≤_transit l.former)
+          near)
+        (x q.law inside_x s ((small ≤_transit w.former) ≤_transit l.latter)
+          near)
   }
 
 let lemma_open_·

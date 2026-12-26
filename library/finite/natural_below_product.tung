@@ -1,0 +1,68 @@
+bring algebra/monoid_multiply.tung
+bring equal.tung
+bring finite/natural_below.tung
+bring number/natural.tung
+
+# products over the numbers below a bound, as `natural_below_sum.tung` hath
+# sums. a law that regroupeth a product asketh that `·` commuteth, as an input,
+# so that it serveth every monoid.
+## `n ∏ f` multiplieth the values of `f` at every number below `n`, the value at
+## `zero` first.
+show let ∏: [@: carrier monoid_·; n: ℕ; f: [n natural_below; carrier]; carrier]
+  ^ match n {
+    0              ^ one,
+    m natural~next ^
+      (natural_below~zero f) · (m ∏ {i ^ (i natural_below~next) f})
+  }
+
+## families that agree everywhere have one product.
+show let ∏_agree
+  : [@: carrier monoid_·; n: ℕ; f, g: [n natural_below; carrier];
+    agree: [i: n natural_below; (i f) = (i g)]; (n ∏ f) = (n ∏ g)]
+  ^ (n ∏) leibnitz (agree extend)
+
+## a product of ones is one.
+show let ∏_one: [@: carrier monoid_·; n: ℕ; (n ∏ {_ ^ one @carrier}) = one]
+  ^ match n {
+    0              ^ reflect,
+    m natural~next ^ ((one ·) leibnitz (m ∏_one)) transit (one one_·)
+  }
+
+## multiplying two families together is multiplying their products.
+show let ∏_·
+  : [@: carrier monoid_·; commute: [a, b: carrier; (a · b) = (b · a)]; n: ℕ;
+    f, g: [n natural_below; carrier];
+    (n ∏ {i ^ (i f) · (i g)}) = ((n ∏ f) · (n ∏ g))]
+  ^ match n {
+    0              ^ (one one_·) symmetry,
+    m natural~next ^ (
+      let f₀ ^ natural_below~zero f
+      let g₀ ^ natural_below~zero g
+      let f_rest ^ m ∏ {i ^ (i natural_below~next) f}
+      let g_rest ^ m ∏ {i ^ (i natural_below~next) g}
+      yield >{transit,
+        ((f₀ · g₀) ·) leibnitz
+          (commute ∏_· m {i ^ (i natural_below~next) f} {
+            i ^ (i natural_below~next) g
+          }),
+        f₀ ·_· g₀ (f_rest · g_rest),
+        (f₀ ·) leibnitz ((g₀ ·_· f_rest g_rest) symmetry),
+        {a ^ f₀ · (a · g_rest)} leibnitz (g₀ commute f_rest),
+        (f₀ ·) leibnitz (f_rest ·_· g₀ g_rest),
+        (f₀ ·_· f_rest (g₀ · g_rest)) symmetry
+      }
+    )
+  }
+
+## a function that keepeth `one` and products keepeth `∏`.
+show let ∏_map
+  : [@: domain monoid_·; @: codomain monoid_·; h: [domain; codomain];
+    one_h: (one h) = one; ·_h: [a, b: domain; ((a · b) h) = ((a h) · (b h))];
+    n: ℕ; f: [n natural_below; domain]; ((n ∏ f) h) = (n ∏ {i ^ (i f) h})]
+  ^ match n {
+    0              ^ one_h,
+    m natural~next ^
+      ((natural_below~zero f) ·_h (m ∏ {i ^ (i natural_below~next) f})) transit
+        ((((natural_below~zero f) h) ·) leibnitz
+          (h ∏_map one_h ·_h m {i ^ (i natural_below~next) f}))
+  }

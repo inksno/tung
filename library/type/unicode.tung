@@ -1,13 +1,16 @@
 bring _foreign.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 bring type/option.tung
 
 # the host's `unicode` is opaque: scalar equality and order are modelled by
@@ -25,15 +28,15 @@ bizen: ℕ hath_to (unicode option) { convert ^ natural_to_unicode }
 show axiom natural_unicode: [a: unicode;
   ((a to @ℕ) to @(unicode option)) = (a some)]
 
-show let equal: [unicode; unicode; 𝟚]
+show let equal_computed: [unicode; unicode; 𝟚]
   ^ 'equal_unicode' foreign {a, b ^ (a to @ℕ) ≍ (b to @ℕ)}
 
-show let at_most: [unicode; unicode; 𝟚]
-  ^ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ≤ (b to @ℕ)}
+show let at_most_computed: [unicode; unicode; 𝟚]
+  ^ 'at_most_unicode' foreign {a, b ^ (a to @ℕ) ⊑ (b to @ℕ)}
 
-bizen: unicode hath_≍ { ≍ ^ equal }
+bizen: unicode hath_≍ { ≍ ^ equal_computed }
 
-bizen: unicode hath_≤ { ≤ ^ at_most }
+bizen: unicode hath_⊑ { ⊑ ^ at_most_computed }
 
 ## scalars with one code point are one scalar.
 let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
@@ -51,17 +54,34 @@ bizen: unicode ≍_to_= {
   a ≍_reflect ^ (a unicode_to_natural) ≍_reflect
 }
 
-bizen: unicode order_partial {
-  a ≤_reflect        ^ (a unicode_to_natural) ≤_reflect,
-  a ≤_antisymmetry b ^
-    (a unicode_to_natural) ≤_antisymmetry (b unicode_to_natural),
-  a ≤_transit b c ^
-    (a unicode_to_natural) ≤_transit (b unicode_to_natural)
+bizen: unicode order_decidable {
+  a ⊑_reflect        ^ (a unicode_to_natural) ⊑_reflect,
+  a ⊑_antisymmetry b ^
+    (a unicode_to_natural) ⊑_antisymmetry (b unicode_to_natural),
+  a ⊑_transit b c ^
+    (a unicode_to_natural) ⊑_transit (b unicode_to_natural)
       (c unicode_to_natural),
-  a ≤_= b below above ^
-    a lemma_= b ((a unicode_to_natural) ≤_= (b unicode_to_natural) below above)
+  a ⊑_= b below above ^
+    a lemma_= b ((a unicode_to_natural) ⊑_= (b unicode_to_natural) below above)
 }
 
-bizen: unicode order_total {
-  a ≤_total b ^ (a unicode_to_natural) ≤_total (b unicode_to_natural)
+bizen: unicode order_total_decidable {
+  a ⊑_total b ^ (a unicode_to_natural) ⊑_total (b unicode_to_natural)
+}
+
+bizen: unicode order {
+  a ≤ b             ^ (a unicode_to_natural) ≤ (b unicode_to_natural),
+  a ≤_proposition b ^
+    (a unicode_to_natural) ≤_proposition (b unicode_to_natural),
+  a ≤_reflect           ^ (a unicode_to_natural) ≤_reflect,
+  a ≤_transit b c ab bc ^
+    (a unicode_to_natural) ≤_transit (b unicode_to_natural)
+      (c unicode_to_natural) ab bc,
+  a ≤_= b ab ba ^
+    a lemma_= b ((a unicode_to_natural) ≤_= (b unicode_to_natural) ab ba)
+}
+
+bizen: unicode ⊑_to_≤ {
+  a ⊑_≤ b below ^ (a unicode_to_natural) ⊑_≤ (b unicode_to_natural) below,
+  a ≤_⊑ b below ^ (a unicode_to_natural) ≤_⊑ (b unicode_to_natural) below
 }

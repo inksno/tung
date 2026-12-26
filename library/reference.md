@@ -11,6 +11,13 @@ prelude. a module liveth in the folder of its subject, and in `class/` or
 `type/` only where no subject below fitteth it. a class module is named by the
 ascii spelling of its class name.
 
+a class's module showeth again every member that it inheriteth, operation or law,
+with the operators defined beside a lawless class, such as `-+` and `⊏`. so bring
+the strongest class that a module needeth, not its parents: `algebra/ring.tung`
+giveth `+`, `·`, `zero`, `one`, and `-` with their laws. bring a parent's module
+only for its class name or its theorems. a name that two ancestors give two
+meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
+
 - `algebra/` holdeth the classes whose operations take every pair of values,
   and the theory over them, as homomorphisms and ideals. the spaces, as
   `module` and `normed`, are classes and stay there, and `algebra/linear/`
@@ -37,8 +44,12 @@ ascii spelling of its class name.
   `type/string/`.
 
 - partial and total order are separate. lower and upper semilattices stand
-  alone; a lattice requireth both and swallowing. `lattice_distributive`
-  stateth `⋏_⋎` alone, and its module proveth `⋎_⋏` of every one.
+  alone, each an `order` with bounds of two values; a lattice is both over one
+  `≤`. each hath a form over a `preorder`, which lacketh antisymmetry:
+  `presemilattice_lower`, `presemilattice_upper`, and `prelattice` have the same
+  bounds, unique only up to `≤` both ways, and are parents of the full ones.
+  `lattice_distributive` stateth `⊓_⊔` alone, and its module proveth `⊔_⊓` of
+  every one.
 - naturals and integers provide exact euclidean division. dividing by zero
   giveth the quotient zero and the dividend as leftover, as lean's
   `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
@@ -50,7 +61,8 @@ ascii spelling of its class name.
   `number/real_sequence.tung` giveth it and its laws in `=`,
   `number/real.tung` its order and the laws that hold up to `≈`, and
   `number/real_quotient.tung` the real line for proofs, where those laws
-  hold in `=`.
+  hold in `=`. `ℂ` of `number/complex_real.tung` is `complex` over that line,
+  not over `ℝ`, so that its ring laws hold in `=`.
 - `number/arithmetic.tung` proveth the fundamental theorem of arithmetic with no
   axiom. `n factors` computeth the primes of `n` as a list, and
   `fundamental_theorem` saith that they are primes, that their product is `n`
@@ -59,11 +71,81 @@ ascii spelling of its class name.
   `natural_division.tung`, the prime case of gauss's lemma `coprime_∣`, and on
   `put_put` of `collection/bag.tung`.
 - a bound in `ℚ` is proved with `above` of `number/rational.tung`: write what
-  each known bound leaveth spare, add them with `above_+`, and let `above_≤`
+  each known bound leaveth spare, add them with `above_+`, and let `above_⊑`
   take the sum with an identity of `ring_solve`. state that identity in a lemma
   over variable rationals, never over the approximations of a real: the checker
   would else compute them. `number/real.tung` doth so for its order, inverse,
   and limits.
+- an order is a proposition `≤`, in `order`, or a boolean `⊑`, in
+  `order_decidable`. they are separate: a type with both defineth each by
+  itself, and `⊑_to_≤` saith that they agree. its `⊑_≤` and `≤_⊑` turn a proof
+  of the one into a proof of the other. `ℝ quotient ≈`, functions into an
+  ordered type, and `truth` have only `≤`, so subsets are ordered by inclusion.
+  `order_total_decidable` standeth on `⊑`, since sorting, `set`, and `compare`
+  must compute.
+- no bizen giveth `≤` from `⊑` for every type, since a type's own `≤` would then
+  have a rival, and which of them search findeth would differ by the goal. the
+  definition `order_decidable~to_order` maketh one where a type hath none.
+- `⊑_to_≤` hath `⊑` and `≤` as requirements and not parents, so that a law over
+  `[@: A order_total_decidable; @: A order; @: A ⊑_to_≤; …]`, as for lists,
+  speaketh of one `⊑`.
+- `a ≤ b` on `ℕ` is that some number added to `a` giveth `b`, not a definition by
+  steps, which would unfold large literals. for these write
+  `a ⊑_≤ b reflect`.
+- `order` is a `preorder` with antisymmetry, `≤_=`. a semilattice is an `order`
+  and a `presemilattice`, whose laws say only that `a ⊓ b` is the greatest lower
+  bound, or `a ⊔ b` the least upper. the equations, as `⊓_swallow`, `⊓_commute`,
+  `⊓_⊓`, and `⊓_⊔_swallow`, are proved from those, and so is that `a ≤ b` just
+  when `(a ⊓ b) = a`: `≤_to_⊓` and `⊓_to_≤`. so a type needeth its `order`
+  first, and the generic bizens for a total order need `order` and `⊑_to_≤`
+  beside `order_total_decidable`.
+- `heyting` is a bounded lattice with an implication `⇨`, given by `⊓_≤_⇨` and
+  `⇨_≤_⊓`: `a ⊓ b` is at most `c` just when `a` is at most `b ⇨ c`. `truth`,
+  functions into one, and every bounded total order whose `⊑` decideth its `≤`
+  are such. `a ⇨ ⟂` is the denial of `a`; it is no `complement`, since
+  `mid ⊔ (mid ⇨ ⟂)` in `𝟛` is `mid`. `to_distributive` proveth the lattice
+  distributive, and is no bizen, since a type may have a
+  `lattice_distributive` of its own.
+- `heyting_complete` is a `heyting` with a `lattice_complete`. its implication
+  maketh `⊓` distribute over the join of any family, `⊓_⨆`; `⊔` need not
+  distribute over every meet, and no theorem claimeth it. `truth` and functions
+  into one are such, so subsets are.
+- `boole` is a `lattice_distributive`, a `heyting`, and a `complement`, and hath
+  no law of its own. `𝟚` and functions into one, so powersets, are such. each value hath one
+  complement, `∁_unique`, whence `∁_∁` and de morgan's `∁_⊓` and `∁_⊔`.
+  `⇨` is fixed by its laws, so `⇨_=` proveth that `a ⇨ b` is `(a ∁) ⊔ b`.
+  `to_heyting` giveth a new `boole` the `heyting` it asketh, from a `complement`
+  and a proof of distributivity; it is no bizen, for the reason of
+  `to_distributive`. `truth` is no bizen of `boole`: that needeth `peirce`.
+- operations known by their equations alone make a lattice with `from_⊓` of
+  `semilattice_lower.tung` and `from_⊓_⊔` of `lattice.tung`, whose `≤` is
+  `(a ⊓ b) = a`. the order of a continuum is `calculus/order_continuum.tung`.
+  none is a bizen, for the same reason.
+- `⊓` and `⊔` are members of the lawless `hath_⊓` and `hath_⊔`, the parents of
+  the presemilattices beside `preorder`. `ℝ` is a `prelattice` and no lattice:
+  two sequences of one number are at most each other, and `=` keepeth them
+  apart. its `⊓` and `⊔` take the lesser and the greater at each place, and obey
+  a distributive lattice's equations, proved in `real_sequence.tung` under the
+  lattice modules' names, as `real_sequence~⊓_commute`. a float hath neither.
+- `⟂` and `⊤` are likewise members of the lawless `hath_⟂` and `hath_⊤`, the
+  parents of the bounded semilattices. `table` and `tree`, which are no lattice,
+  have `⟂` for the empty one, so no `empty` is shown beside it. `list` and
+  `option` have constructors for theirs.
+- a complete lattice, `lattice_complete`, is a `lattice_bounded` with the bounds
+  of whole families. `f ⨆` and `f ⨅` are the least upper and the greatest lower
+  bound of a family `f`, indexed by any type. `truth` is one, and so are
+  functions into one, whence subsets have every union and intersection. `𝟚` is
+  none, since no program decideth whether an endless family holdeth a `yea`.
+  `from_⨆` maketh one from `⨆` alone, where a family's index may be as big as
+  the carrier, which doth not hold for `truth`.
+- `class/topology/` holdeth propositions about a `topology`. `separation.tung`
+  hath `kolmogorov` (T₀), `frechet` (T₁), and `hausdorff` (T₂), each saying that
+  values which open parts do not tell apart are equal, so that each implieth the
+  one before with no axiom. `separate.tung` proveth `hausdorff` of the common
+  definition, by disjoint open parts, where equality is stable. `compact.tung`
+  hath `compact`, whose finite cover is a function from `size natural_below`, and
+  proveth finite types compact and compactness kept by continuous functions onto
+  a space.
 - `algebra/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.
@@ -84,13 +166,16 @@ ascii spelling of its class name.
   truncated `radius`. the rules need no axiom: constant, identity, sum, and
   negation, and that a function with a derivative is continuous, are in
   `derivative_rule.tung`, and the product, chain, and power rules each in a
-  module of its own. `bound.tung` hath the laws of `within` and `at_most` that
+  module of its own. `bound.tung` hath the laws of `within` and `≤` that
   the rules and the integral share, and `size.tung` and `share.tung` the bounds
   that the rules choose.
-- `relation/function.tung` hath `injective`, `surjective`, and `bijective`, and
-  the bundle `⤖` of a function each way. a surjective function is told by its
-  `image`, which is truncated, so a bijective one hath a function back only into
-  a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
+- `relation/function.tung` hath the predicates `injective`, `surjective`, and
+  `bijective`, and the type `⤖` of a function each way. the types of functions
+  with their proofs are `↣` in `injection.tung` and `↠` in `surjection.tung`:
+  a statement about any such function taketh `domain ↣ codomain`, and the
+  predicate is for a function already at hand, as a functor's `map`. a
+  surjective function is told by its `image`, which is truncated, so a bijective
+  one hath a function back only into a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
   the `monic` morphisms of the category of functions.
 - `finite/count.tung` counteth: `A finite n` is a bijection of `A` with
   `n natural_below`. sums, products, functions, and `option` are counted from
@@ -128,6 +213,10 @@ ascii spelling of its class name.
   which search cannot join with a field's. a basis of a part is
   `basis_subspace.tung`.
   `finite/natural_below_sum.tung` hath the sums that these need.
+- `Σ` and `∏` are for families over the numbers below a bound, the product being
+  in `finite/natural_below_product.tung`. the sum and the product of a list or
+  another collection are `…+` and `…·`, of `class/functor/catamorphism.tung`, so
+  no list hath a `∏` of its own.
 - `natural_below` hath the constructors `zero` and `next`, as `ℕ` hath, so a file
   that bringeth both writeth `natural~next` and `natural_below~next`, and
   `hath_zero~zero` for the zero of a ring.
@@ -142,7 +231,13 @@ ascii spelling of its class name.
   an unrestricted predicate. `set`, `bag`, and `table` are finite and
   list-backed; `set` and `bag` need a decidable total order and keep their
   constructors private, so equal contents are identical values, while
-  `table` may hold duplicate keys. `tree` is a balanced table ordered by key.
+  `table` may hold duplicate keys, and so hath no order. `set` and `bag` are
+  ordered by inclusion and are distributive lattices: a bag is at most another
+  when it holdeth no value more often, and `⊓` and `⊔` take the lesser and the
+  greater count. `bag_list.tung` hath the entry lists behind `bag`; a law of
+  bags is proved at each count by `bag~extend`, `count_⊓`, and `count_⊔`.
+  `list` and `unempty` are ordered lexicographically, in `list_order.tung` and
+  `unempty_order.tung`. `tree` is a balanced table ordered by key.
 - `oid/category/` holdeth category theory past the class
   `category`, one module for each concept and another, whose file name
   taketh the suffix `_co`, for its dual. the dual concept the module
@@ -223,7 +318,7 @@ ascii spelling of its class name.
   back. the final coalgebra of `algebra_co.tung` is `terminal`, the dual of
   the initial algebra `initial` of `algebra.tung`.
 - `limit/` holdeth the special limits, each a limit of a diagram from a small
-  shape: `object terminal` of the empty diagram from `𝟘`, `a₀ product a₁`,
+  shape: `object terminal` of the empty diagram from `𝟘`, `a₀ × a₁`,
   `f equaliser g`, and `f pullback g`. `terminal`'s shape is the empty
   category of `concrete/zero.tung`; the others share the one shape of
   `limit/shape.tung`, `edge shape`, whose objects are an `a source` for each
@@ -264,9 +359,12 @@ ascii spelling of its class name.
 `algebra/` holdeth two families. each parent is required, so
 `monoid_·` requireth `semigroup_·` and `hath_one`.
 
-a definition about one structure nameth its type `carrier`, and one about
-functions into it nameth where they start `domain`. a definition about several,
-as a module `M` over a ring `R`, keepeth a letter for each.
+a definition about one structure nameth its type `carrier`, never `A`, in
+`algebra/` and wherever else a structure is required. one about a function
+between two nameth them `domain` and `codomain`, with `middle` between two
+functions, and one about functions into a structure nameth where they start
+`domain`. a definition about several, as a module `M` over a ring `R`, keepeth
+a letter for each.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`
   with negation `-` from `hath_-` (laws `+_-` and `-_+`). the multiplicative
@@ -302,18 +400,22 @@ as a module `M` over a ring `R`, keepeth a letter for each.
 ## naming and style
 
 - a class that nameth one member and stateth no law is `hath_x`, after that
-  member: `hath_+`, `hath_≤`, `hath_≍`, `hath_zero`. a lawless class of
+  member: `hath_+`, `hath_⊑`, `hath_≍`, `hath_zero`. a lawless class of
   several members is named for what they share, as `catamorphism` for `gather₀`
   and `gather₁` and `elementary` for the elementary functions, never `hath_`
   of a non-member. a class with laws, or combining lawful parents, is named for
-  its structure, as `monoid_+` or `order_total`.
-- declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module
-  paths keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `≤`, `≍`, `=`,
-  `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`, `multiply`, `divide`,
-  `divide_leftover`, `at_most`, `equal`, `is`, `contain`, `functor`, and
+  its structure, as `monoid_+` or `order_total_decidable`.
+- declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module paths
+  keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `≤`, `⊑`, `⊓`, `⊔`, `⟂`,
+  `⊤`, `=`, `≍`, `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`,
+  `multiply`, `divide`, `divide_leftover`, `order`, `order_computed`, `meet`,
+  `join`, `bottom`, `top`, `equal`, `equal_computed`, `contain`, `functor`, and
   `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
-  `equal_to_is.tung`, `⇒` in `category/functor.tung`, and `hath_‖` in
-  `hath_norm.tung`.
+  `equal_computed_to_equal.tung`, `⇒` in `category/functor.tung`, and `hath_‖`
+  in `hath_norm.tung`.
+- `computed` nameth a boolean operation, which need obey no law, beside the
+  proposition of the bare name. `decidable` nameth a class of a boolean relation
+  with its laws, as `order_decidable` and `order_total_decidable`.
 - a shown name is read qualified, so it repeateth no module name:
   `collection/set.tung` showeth `put`, read `set~put`. a host binding taketh that
   name directly, with no second alias.
@@ -340,8 +442,8 @@ as a module `M` over a ring `R`, keepeth a letter for each.
   `match p { q ⸴ r ^ … }`. an input keepeth its name only when a later slot
   or the result nameth it.
 - a header leaveth out an input that a requirement bindeth by naming it:
-  `[@: A order_total; a: A; …]`, not `[@A: *; @: A order_total; a: A; …]`,
-  and `[@: object category; …]`, not `[@object: *; @: object category; …]`.
+  `[@: A order_total_decidable; a: A; …]`, not
+  `[@A: *; @: A order_total_decidable; a: A; …]`, and `[@: object category; …]`, not `[@object: *; @: object category; …]`.
   an input stayeth when leaving it out would change the order of written `@`
   inputs, as `@B: *` in `to: [@B: *; @: A hath_to B; …]`, or when the
   requirement nameth it only inside a larger argument, as `@F: [*; *]`
@@ -356,7 +458,7 @@ as a module `M` over a ring `R`, keepeth a letter for each.
 - a let whose named inputs are matched at once is a case function over bare
   slots: `let f: [ℕ; ℕ; ℕ] ^ {m, 0 ^ m, …}`, not
   `let f: [m, n: ℕ; ℕ] ^ match n {…}`. an input keepeth its name when the
-  type nameth it, as in a proof `[a: ℕ; (a ≤ a) = yea]`.
+  type nameth it, as in a proof `[a: ℕ; (a ⊑ a) = yea]`.
 
 ## law proofs
 
@@ -369,11 +471,11 @@ or a declaration applying a chosen bizen's law.
 
 - an associativity law equateth the form nested to the left with the form
   nested to the right, in that order:
-  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⋏_⋏`, `▽_▽`, `⊗_⊗`, and
+  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⊓_⊓`, `▽_▽`, `⊗_⊗`, and
   `bind_bind` do.
-- the library hath two equalities. `=` in `is.tung` computeth on `reflect`;
+- the library hath two equalities. `=` in `equal.tung` computeth on `reflect`;
   paths in `homotopy/path.tung` give function extensionality and univalence, and
-  `is.tung` reacheth extensionality for `=` through them. a proof that
+  `equal.tung` reacheth extensionality for `=` through them. a proof that
   coerceth along `=` doth not compute to `reflect`.
 - list, non-empty list, sum, option, and table mapping laws, finite boolean
   arithmetic, and finite bounds reduce by cases or induction; generic min/max
@@ -385,7 +487,7 @@ or a declaration applying a chosen bizen's law.
   carried by its dictionary; function-carrier laws hold pointwise from the
   result carrier's. no native equation is assumed.
 - a law needing sound equality requireth `≍_to_=` from
-  [`class/equal_to_is.tung`](class/equal_to_is.tung).
+  [`class/equal_computed_to_equal.tung`](class/equal_computed_to_equal.tung).
 
 ### assumptions
 

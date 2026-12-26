@@ -562,7 +562,7 @@ universes. along each axis:
 - equality is intensional: there is no equality reflection, and
   conversion is decided by evaluation. the inductive `=` hath no axiom K,
   which univalence would refute; the cubical paths give function
-  extensionality, through which `is.tung` proveth it for `=`.
+  extensionality, through which `equal.tung` proveth it for `=`.
 - the cubical part hath a cartesian interval, without meet, join, or
   reversal; faces with diagonals; dependent paths; coercion between any two
   points; homogeneous composition; glue types and univalence; composition
@@ -646,7 +646,7 @@ normalisation.
   `top-level name repeateth`.
 - primitive names from the [language reference](language.md#declarations-and-types)
   are visible everywhere, and an imported or local name of the same spelling
-  shadoweth them. `=` and `reflect` come from the ordinary module `is.tung`.
+  shadoweth them. `=` and `reflect` come from the ordinary module `equal.tung`.
 - local bindings are sequential and shadow visible names. binder annotations
   and local initialisers see only earlier bindings.
 - a let whose body hath a free reference to its own name is recursive, unless
@@ -690,6 +690,26 @@ normalisation.
   parameter is inferable when a later explicit parameter's type nameth it, or
   the type of a later inferable implicit one, as `@object: *` before
   `@a: object` and `f: a ➝ b`.
+- a class's parent that overlappeth an earlier one is merged by
+  `Tung.Source.Parent`, as in lean's `extends`. two dictionaries overlap when
+  one ancestor class is reached from both at arguments that unify and hold no
+  hole; only parents already bound are compared, never a header requirement.
+  such a parent is no field. its dictionary is rebuilt, recursively by its own
+  parents: a parent that is already known is used, one that overlappeth is
+  rebuilt in turn, and one apart, or a member, becometh a field of the new
+  class. while the constructor is elaborated the rebuilt dictionary is a
+  defined local, and the constructor's type hath it substituted. η on one-
+  constructor types maketh `grid_parent_2 d` hold `grid_parent_1 d`'s ancestor
+  by conversion, so the kernel hath no rule for it.
+- `classPieces` keepeth, for each parent, `Nothing` when it is whole, else the
+  path of each new field within the parent's dictionary. a merged parent's
+  accessor is elaborated after the constructor, with the class's universe
+  parameters rigid, and is an inherited instance like any other. later
+  accessors' types name it in place of the rebuilt dictionary.
+- a bizen findeth or buildeth a merged parent as it doth a whole one, then
+  giveth the constructor its pieces, whose types must convert to the fields'.
+  the check faileth when the parent's dictionary holdeth another ancestor than
+  the parents before it.
 - a bizen's parent whose class arguments are known is found before the
   members are checked, so a member's type computeth through it: `closed`'s
   members reach `➝` through `monoidal` and `category`.
@@ -750,7 +770,7 @@ normalisation.
   that doth not bind them itself, as in agda, so a polymorphic name meeteth a
   polymorphic type. a polymorphic value checked against any other type, even
   an unknown one, is specialised. so an equation between polymorphic
-  functions nameth its type, as `f = @[@a: A; a B] g` in `is.tung`'s
+  functions nameth its type, as `f = @[@a: A; a B] g` in `equal.tung`'s
   `extend_implicit`; `f = g` would compare `f` and `g` at a fresh implicit
   input.
 - an ascription with holes first learneth from the expected type. a header
@@ -797,8 +817,8 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   are unified, and an equation may still wait when one side is a bizen
   requirement's unfilled dictionary, itself or a parent projection of it:
   instance search filleth it once the types beside it are known, and
-  dictionaries are coherent. so `one ≤_reflect` against `(one ≤ one) = yea`
-  over `ℚ` fixeth the carrier through `≤`'s type input. the attempt may fix a
+  dictionaries are coherent. so `one ⊑_reflect` against `(one ⊑ one) = yea`
+  over `ℚ` fixeth the carrier through `⊑`'s type input. the attempt may fix a
   hole through a definition that is not injective: `?a + 0 = b + 0` fixeth
   `?a` as `b` though another solution may exist, a guess lean and rocq also
   make. an annotation or `@` argument chooseth otherwise. a side whose forced
@@ -817,10 +837,14 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   value unfoldeth to. so `#instance_n` against a parent projection of
   another bizen's dictionary meeteth at `#instance_n`, without either
   dictionary, nor the proofs of its laws, being taken apart; those proofs may
-  compute far, as one through `extend` doth. a bizen's parent found while its
+  compute far, as one through `extend` doth. one field of two
+  unlike values, as the `preorder` that a type's `presemilattice_lower` and
+  `presemilattice_upper` each hold, is followed on both sides to the first form
+  that they share but for universe levels, which are then equated; where they
+  share none, each side taketh one step. a bizen's parent found while its
   members are checked is such a projection in every member's type, so the
-  `ℝ lattice_distributive` laws in `real_sequence.tung` meet their `⋏` this
-  way rather than by comparing two dictionaries' law proofs.
+  laws of a `lattice_distributive` bizen meet their `⊓` this way rather than by
+  comparing two dictionaries' law proofs.
 - while one equation is unified, a pair of sides found unequal is
   remembered, and meeting it again faileth at once, as lean's
   definitional-equality cache doth. unfolding `(a -) + (a + e)` against
@@ -1171,7 +1195,7 @@ patterns, and structural recursion.
 
 - `match a, b { rows }` matcheth scrutinees in order. one that evaluateth to a
   neutral local is matched in place. one that evaluateth to a stuck
-  computation, as `a ≤ a`, becometh a new input: each occurrence of its normal
+  computation, as `a ⊑ a`, becometh a new input: each occurrence of its normal
   form in the expected type, up to universe levels, is replaced by it, so each
   row's goal nameth the row's constructor, as agda's `with` doth. instance
   goals with known class arguments are solved first, so a dictionary inside
@@ -1180,8 +1204,8 @@ patterns, and structural recursion.
   form hath a subterm with the scrutinee's head, for otherwise it cannot
   occur: the same constant, or the same former, such as a coercion, a formal
   coercion, a composition, a projection, or a path application. forced,
-  `a below_split c b ab` unfoldeth into a match on `ab` whose cases are the
-  whole proof of `below_split`, and `same extend` is a formal coercion whose normal form unfoldeth every
+  `a <_split c b ab` unfoldeth into a match on `ab` whose cases are the
+  whole proof of `<_split`, and `same extend` is a formal coercion whose normal form unfoldeth every
   rational field that its line composeth.
 - when no occurrence is found, the replaced type is ill-typed, or reinstating
   the scrutinee doth not restore the expected type, and for constructor and
@@ -1551,8 +1575,9 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   need not name a class that another of its requirements inheriteth, and one
   that it nameth is still preferred. bizens are
   unique per type, so through bizens each path reacheth the same parent, but
-  two local requirements may carry different parents; a class whose
-  dictionaries must share one taketh it as a named requirement. otherwise it
+  two local requirements may carry different parents; a definition whose
+  dictionaries must share one taketh one class that hath both as parents, or
+  the shared one as a named requirement. otherwise it
   waiteth only under the outermost goal's candidate; nested, the candidate
   faileth, since waiting would commit search to an unchecked path.
 - instance patterns and cycle keys compare global identities without universe
@@ -1664,7 +1689,7 @@ every name.
 
 ## proof construction
 
-`is.tung` defineth identity as an ordinary indexed family; `rewrite`,
+`equal.tung` defineth identity as an ordinary indexed family; `rewrite`,
 `leibnitz`, and `transit` prove substitution and composition without kernel
 rules. `inspect` passeth a matched value and its branch equation to a case
 function; a constant result family may need a written motive. function

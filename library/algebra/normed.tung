@@ -1,31 +1,28 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
 bring algebra/hath_norm.tung
-bring algebra/hath_zero.tung
 bring algebra/module.tung
-bring algebra/monoid_add.tung
-bring algebra/ring.tung
 bring class/hath_distance.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+
+show ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=, ⊑_total, ‖, +, +_+,
+  zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+, +_·, zero_·,
+  ·_zero, -, -+, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘
 
 ## a normed module: a module `M` over a totally ordered ring `R`, with a norm
 ## `‖` into `R`. the norm is never below `zero`, is `zero` at `zero` and
 ## nowhere else, is unchanged by negation, scaleth by the scalar's own norm,
 ## and sendeth a sum to at most the sum of the norms.
-show class normed: [R: * out; M: *; *] R order_total, R hath_‖ R, R module M,
-  M hath_‖ R {
-    ‖_nonnegative: [a: M; (zero ≤ (a ‖)) = yea],
+show class normed: [R: * out; M: *; *] R order_total_decidable, R hath_‖ R,
+  R module M, M hath_‖ R {
+    ‖_nonnegative: [a: M; (zero ⊑ (a ‖)) = yea],
     zero_‖       : ((zero @M) ‖) = zero,
     ‖_zero       : [a: M; at_zero: (a ‖) = zero; a = zero],
     -_‖          : [a: M; ((a -) ‖) = (a ‖)],
     ∘_‖          : [r: R; a: M; ((r ∘ a) ‖) = ((r ‖) · (a ‖))],
-    +_‖          : [a, b: M; (((a + b) ‖) ≤ ((a ‖) + (b ‖))) = yea]
+    +_‖          : [a, b: M; (((a + b) ‖) ⊑ ((a ‖) + (b ‖))) = yea]
   }
 
 ## every normed module is a metric space under the norm of a difference.
@@ -37,6 +34,6 @@ bizen: [@: R normed M; M hath_distance R] {
   a distance_commute b      ^
     (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_negate b)),
   a distance_triangle b c ^
-    ({d ^ (d ‖) ≤ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
+    ({d ^ (d ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
       ((a -+_transit b c) symmetry)) transit ((a -+ b) +_‖ (b -+ c))
 }

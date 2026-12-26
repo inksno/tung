@@ -1,0 +1,12 @@
+bring order/presemilattice_lower.tung
+bring order/presemilattice_upper.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ⊓, ⊓_≤_former, ⊓_≤_latter, ≤_⊓, ⊔,
+  ≤_⊔_former, ≤_⊔_latter, ⊔_≤
+
+## a preorder whose every pair hath a greatest lower bound `⊓` and a least upper
+## bound `⊔`, each up to `≤` both ways.
+show class prelattice: [carrier: *; *] carrier presemilattice_lower,
+  carrier presemilattice_upper {}
+
+bizen: [@: codomain prelattice; @domain: *; [domain; codomain] prelattice] {}

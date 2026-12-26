@@ -4,6 +4,7 @@ bring algebra/field.tung
 bring algebra/hath_add.tung
 bring algebra/hath_divide.tung
 bring algebra/hath_divide_leftover.tung
+bring algebra/hath_floor.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/hath_one.tung one_class
@@ -20,26 +21,36 @@ bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
 bring class/functor/monad.tung
 bring class/hath_contain.tung
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
 bring combinator.tung
 bring control.tung
 bring effect.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/three.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
-bring number/float.tung
-bring number/integer.tung
 bring number/natural.tung
+bring order/boole.tung
 bring order/complement.tung
-bring order/hath_at_most.tung
+bring order/hath_bottom.tung
+bring order/hath_join.tung
+bring order/hath_meet.tung
+bring order/hath_order_computed.tung
+bring order/hath_top.tung
+bring order/heyting.tung
 bring order/lattice.tung
 bring order/lattice_bounded.tung
 bring order/lattice_distributive.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/prelattice.tung
+bring order/preorder.tung
+bring order/presemilattice_lower.tung
+bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_lower_bounded.tung
 bring order/semilattice_upper.tung
@@ -70,12 +81,15 @@ show ℕ, next
 
 show hath_≍
 
-show hath_≤, order_partial, order_total
+show hath_⊑, preorder, order, order_decidable, order_total_decidable, ⊑_to_≤
 
-show semilattice_lower, semilattice_upper, lattice, lattice_distributive
+show hath_⊓, hath_⊔, hath_⟂, hath_⊤, semilattice_lower, semilattice_upper,
+  lattice, lattice_distributive
+
+show presemilattice_lower, presemilattice_upper, prelattice
 
 show semilattice_lower_bounded, semilattice_upper_bounded, lattice_bounded,
-  complement
+  complement, boole, heyting, ⇨
 
 show hath_to
 
@@ -102,7 +116,7 @@ show fork, wait, cancel, wait_for, sleep
 
 show ≍, ≭
 
-show ≤, <, compare, clamp, ⋏, ⋎, ⟂, ⊤
+show ⊑, ⊏, compare, clamp, ⊓, ⊔, ⟂, ⊤
 
 show ∋
 

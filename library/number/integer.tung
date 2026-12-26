@@ -14,16 +14,22 @@ bring algebra/ring_commutative.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
+bring equal.tung
+bring finite/one.tung
 bring finite/two.tung
-bring is.tung
+bring finite/zero.tung
+bring homotopy/truth.tung
 bring logic/and.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 bring type/option.tung
 
 ## `ℤ` is a primitive type with arbitrary precision whose values are
@@ -79,27 +85,27 @@ let multiply: [ℤ; ℤ; ℤ] ^ 'multiply_integer' foreign {
   m next_negative, n next_negative ^ ((m next) · (n next)) nonnegative
 }
 
-let equal: [ℤ; ℤ; 𝟚] ^ 'equal_integer' foreign {
+let equal_computed: [ℤ; ℤ; 𝟚] ^ 'equal_integer' foreign {
   m nonnegative,   n nonnegative   ^ m ≍ n,
   m next_negative, n next_negative ^ m ≍ n,
   _,               _               ^ nay
 }
 
-let at_most: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign {
-  m nonnegative,   n nonnegative   ^ m ≤ n,
+let at_most_computed: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign {
+  m nonnegative,   n nonnegative   ^ m ⊑ n,
   _ nonnegative,   _ next_negative ^ nay,
   _ next_negative, _ nonnegative   ^ yea,
-  m next_negative, n next_negative ^ n ≤ m
+  m next_negative, n next_negative ^ n ⊑ m
 }
 
-bizen: ℤ hath_≍ { ≍ ^ equal }
+bizen: ℤ hath_≍ { ≍ ^ equal_computed }
 
-bizen: ℤ hath_≤ { ≤ ^ at_most }
+bizen: ℤ hath_⊑ { ⊑ ^ at_most_computed }
 
 # the laws below are proved by sign cases, using the `ℕ` laws.
 ## antisymmetry with the comparisons of `ℕ` reversed, as for negative
 ## values.
-let antisymmetry_reversed: [a, b: ℕ; >{≤, b ≤ a, a ≤ b, a ≍ b} = yea]
+let antisymmetry_reversed: [a, b: ℕ; >{⊑, b ⊑ a, a ⊑ b, a ≍ b} = yea]
   ^ match a, b {
     0,       0       ^ reflect,
     0,       _ next  ^ reflect,
@@ -107,18 +113,18 @@ let antisymmetry_reversed: [a, b: ℕ; >{≤, b ≤ a, a ≤ b, a ≍ b} = yea]
     a′ next, b′ next ^ a′ antisymmetry_reversed b′
   }
 
-let lemma_≤_antisymmetry: [a, b: ℤ; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
+let lemma_⊑_antisymmetry: [a, b: ℤ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea]
   ^ match a, b {
-    m nonnegative,   n nonnegative   ^ m ≤_antisymmetry n,
+    m nonnegative,   n nonnegative   ^ m ⊑_antisymmetry n,
     _ nonnegative,   _ next_negative ^ reflect,
     _ next_negative, _ nonnegative   ^ reflect,
     m next_negative, n next_negative ^ m antisymmetry_reversed n
   }
 
 ## transitivity with the comparisons of `ℕ` reversed.
-let transit_reversed: [a, b, c: ℕ; >{≤, b ≤ a, c ≤ b, c ≤ a} = yea]
+let transit_reversed: [a, b, c: ℕ; >{⊑, b ⊑ a, c ⊑ b, c ⊑ a} = yea]
   ^ match a, b, c {
-    _, _, 0 ^ match b ≤ a {
+    _, _, 0 ^ match b ⊑ a {
       yea;
       nay ^ reflect
     },
@@ -352,44 +358,96 @@ let through_parts
     latter congruence (a parts) (b parts) (c parts) $ symmetry
   }
 
-bizen: ℤ order_partial {
-  ≤_reflect ^ {
-    m nonnegative   ^ m ≤_reflect,
-    m next_negative ^ m ≤_reflect
+bizen: ℤ order_decidable {
+  ⊑_reflect ^ {
+    m nonnegative   ^ m ⊑_reflect,
+    m next_negative ^ m ⊑_reflect
   },
-  ≤_antisymmetry ^ lemma_≤_antisymmetry,
-  ≤_transit      ^ {
-    m nonnegative, n nonnegative, o nonnegative   ^ m ≤_transit n o,
-    m nonnegative, n nonnegative, _ next_negative ^ match m ≤ n {
+  ⊑_antisymmetry ^ lemma_⊑_antisymmetry,
+  ⊑_transit      ^ {
+    m nonnegative, n nonnegative, o nonnegative   ^ m ⊑_transit n o,
+    m nonnegative, n nonnegative, _ next_negative ^ match m ⊑ n {
       yea;
       nay ^ reflect
     },
     _ nonnegative,   _ next_negative, _             ^ reflect,
-    _ next_negative, n nonnegative,   o nonnegative ^ match n ≤ o {
+    _ next_negative, n nonnegative,   o nonnegative ^ match n ⊑ o {
       yea;
       nay ^ reflect
     },
     _ next_negative, _ nonnegative,   _ next_negative ^ reflect,
-    m next_negative, n next_negative, _ nonnegative   ^ match n ≤ m {
+    m next_negative, n next_negative, _ nonnegative   ^ match n ⊑ m {
       yea;
       nay ^ reflect
     },
     m next_negative, n next_negative, o next_negative ^ m transit_reversed n o
   },
   ## antisymmetry holdeth in `=`, by sound equality.
-  a ≤_= b below above ^
+  a ⊑_= b below above ^
     a lemma_≍_= b
-      ((_ ≤ (a ≍ b)) yea_transport above
-        ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
-          (a lemma_≤_antisymmetry b)))
+      ((_ ⊑ (a ≍ b)) yea_transport above
+        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below
+          (a lemma_⊑_antisymmetry b)))
 }
 
-bizen: ℤ order_total { ≤_total ^ {
-  m nonnegative,   n nonnegative   ^ m ≤_total n,
+bizen: ℤ order_total_decidable { ⊑_total ^ {
+  m nonnegative,   n nonnegative   ^ m ⊑_total n,
   _ nonnegative,   _ next_negative ^ reflect,
   _ next_negative, _ nonnegative   ^ reflect,
-  m next_negative, n next_negative ^ n ≤_total m
+  m next_negative, n next_negative ^ n ⊑_total m
 } }
+
+## a negative number is at most every other, and two such are ordered the other
+## way about.
+let at_most: [ℤ; ℤ; *] ^ {
+  m nonnegative,   n nonnegative   ^ m ≤ n,
+  _ nonnegative,   _ next_negative ^ 𝟘,
+  _ next_negative, _ nonnegative   ^ 𝟙,
+  m next_negative, n next_negative ^ n ≤ m
+}
+
+bizen: ℤ order {
+  ≤             ^ at_most,
+  ≤_proposition ^ {
+    m nonnegative,   n nonnegative   ^ m ≤_proposition n,
+    _ nonnegative,   _ next_negative ^ 𝟘_proposition,
+    _ next_negative, _ nonnegative   ^ 𝟙_proposition,
+    m next_negative, n next_negative ^ n ≤_proposition m
+  },
+  ≤_reflect ^ {
+    m nonnegative   ^ m ≤_reflect,
+    m next_negative ^ m ≤_reflect
+  },
+  a ≤_transit b c ab bc ^ match a, b, c {
+    m nonnegative,   n nonnegative,   o nonnegative   ^ m ≤_transit n o ab bc,
+    _ nonnegative,   _ nonnegative,   _ next_negative ^ match bc {},
+    _ nonnegative,   _ next_negative, _               ^ match ab {},
+    _ next_negative, _,               _ nonnegative   ^ only,
+    _ next_negative, _ nonnegative,   _ next_negative ^ match bc {},
+    m next_negative, n next_negative, o next_negative ^ o ≤_transit n m bc ab
+  },
+  a ≤_= b ab ba ^ match a, b {
+    m nonnegative,   n nonnegative   ^ nonnegative leibnitz (m ≤_= n ab ba),
+    _ nonnegative,   _ next_negative ^ match ab {},
+    _ next_negative, _ nonnegative   ^ match ba {},
+    m next_negative, n next_negative ^ next_negative leibnitz (m ≤_= n ba ab)
+  }
+}
+
+bizen: ℤ ⊑_to_≤ {
+  a ⊑_≤ b below ^ match a, b {
+    m nonnegative,   n nonnegative   ^ m ⊑_≤ n below,
+    _ nonnegative,   _ next_negative ^ match below {},
+    _ next_negative, _ nonnegative   ^ only,
+    m next_negative, n next_negative ^ n ⊑_≤ m below
+  },
+  a ≤_⊑ b below ^ match a, b {
+    m nonnegative,   n nonnegative   ^ m ≤_⊑ n below,
+    _ nonnegative,   _ next_negative ^ match below {},
+    _ next_negative, _ nonnegative   ^ reflect,
+    m next_negative, n next_negative ^ n ≤_⊑ m below
+  }
+}
 
 ## the sign cases of euclidean division, from the natural quotient `q` and
 ## leftover `r` of the dividend number's size by the divisor's size `e next`. a
@@ -422,18 +480,18 @@ let rebuilt: [dividend, divisor: ℤ; p: ℤ ∧ ℤ; *]
     dividend
 
 let leftover_nonnegative: [p: ℤ ∧ ℤ; *]
-  ^ (match p { _ ⸴ leftover ^ zero ≤ leftover }) = yea
+  ^ (match p { _ ⸴ leftover ^ zero ⊑ leftover }) = yea
 
 let bounded: [divisor: ℤ; p: ℤ ∧ ℤ; *]
   ^ (match p {
     _ ⸴ leftover ^
-      (zero ≤ divisor) if (leftover < divisor) (leftover < (divisor -+ zero))
+      (zero ⊑ divisor) if (leftover ⊏ divisor) (leftover ⊏ (divisor -+ zero))
   }) = yea
 
 ## `(q + 1) · (e + 1)` is `(e ∸ r) + (m + 1)` when `m = q · (e + 1) + r` and `r
-## ≤ e`.
+## ⊑ e`.
 let lemma_grown
-  : [a, b, c, d: ℕ; rebuild: ((c · (b next)) + d) = a; below: (d ≤ b) = yea;
+  : [a, b, c, d: ℕ; rebuild: ((c · (b next)) + d) = a; below: (d ⊑ b) = yea;
     ((c next) · (b next)) = ((b ∸ d) + (a next))]
   ^ >{transit,
     c next_· (b next),
@@ -446,7 +504,7 @@ let lemma_grown
 
 ## `-((q + 1) · (e + 1)) + (e ∸ r)` is `-(m + 1)`.
 let lemma_rebuilt_below
-  : [m, e, q, r: ℕ; rebuild: ((q · (e next)) + r) = m; below: (r ≤ e) = yea;
+  : [m, e, q, r: ℕ; rebuild: ((q · (e next)) + r) = m; below: (r ⊑ e) = yea;
     (((((q next) · (e next)) nonnegative) -) + ((e ∸ r) nonnegative)) =
       (m next_negative)]
   ^ >{transit,
@@ -500,46 +558,46 @@ let lemma_rebuilt_below_below
   }
 
 ## a leftover at most `e` is below `e next`.
-let lemma_<_next
-  : [a, b: ℕ; below: (a ≤ b) = yea;
-    ((a nonnegative) < ((b next) nonnegative)) = yea]
+let lemma_⊏_next
+  : [a, b: ℕ; below: (a ⊑ b) = yea;
+    ((a nonnegative) ⊏ ((b next) nonnegative)) = yea]
   ^ match a, b {
     0,       _       ^ reflect,
     _ next,  0       ^ match below {},
-    a′ next, b′ next ^ a′ lemma_<_next b′ below
+    a′ next, b′ next ^ a′ lemma_⊏_next b′ below
   }
 
 ## against a negative divisor `e next_negative`, `divisor -+ zero` is `(e +
 ## 0) next`.
-let lemma_<_turned
-  : [a, b: ℕ; below: (a ≤ b) = yea;
-    ((a nonnegative) < ((b next_negative) -+ zero)) = yea]
+let lemma_⊏_turned
+  : [a, b: ℕ; below: (a ⊑ b) = yea;
+    ((a nonnegative) ⊏ ((b next_negative) -+ zero)) = yea]
   ^ (next leibnitz ((b +_zero) symmetry)) rewrite @ℕ @(b next) @((b + 0) next)
-    @{c ^ ((a nonnegative) < (c nonnegative)) = yea} (a lemma_<_next b below)
+    @{c ^ ((a nonnegative) ⊏ (c nonnegative)) = yea} (a lemma_⊏_next b below)
 
 let lemma_nonnegative
   : [f: [ℕ ∧ ℕ; ℤ ∧ ℤ];
-    kept: [q, r: ℕ; (match (q ⸴ r) f { _ ⸴ leftover ^ zero ≤ leftover }) = yea];
+    kept: [q, r: ℕ; (match (q ⸴ r) f { _ ⸴ leftover ^ zero ⊑ leftover }) = yea];
     p: ℕ ∧ ℕ; (p f) leftover_nonnegative]
   ^ match p { q ⸴ r ^ q kept r }
 
 let lemma_bounded_above_above
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     ((e next) nonnegative) bounded (p above_above)]
-  ^ match p { q ⸴ r ^ r lemma_<_next e (m %_leftover e q r divided) }
+  ^ match p { q ⸴ r ^ r lemma_⊏_next e (m %_leftover e q r divided) }
 
 let lemma_bounded_above_below
   : [m, e: ℕ; p: ℕ ∧ ℕ; divided: (m % (e next)) = p;
     (e next_negative) bounded (p above_below)]
-  ^ match p { q ⸴ r ^ r lemma_<_turned e (m %_leftover e q r divided) }
+  ^ match p { q ⸴ r ^ r lemma_⊏_turned e (m %_leftover e q r divided) }
 
 let lemma_bounded_below_above
   : [e: ℕ; p: ℕ ∧ ℕ; ((e next) nonnegative) bounded (p (e below_above))]
-  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_<_next e (e ∸_≤ r) }
+  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_⊏_next e (e ∸_⊑ r) }
 
 let lemma_bounded_below_below
   : [e: ℕ; p: ℕ ∧ ℕ; (e next_negative) bounded (p (e below_below))]
-  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_<_turned e (e ∸_≤ r) }
+  ^ match p { _ ⸴ r ^ (e ∸ r) lemma_⊏_turned e (e ∸_⊑ r) }
 
 bizen: ℤ euclidean {
   dividend %_zero        ^ reflect,

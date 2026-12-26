@@ -1,21 +1,8 @@
 bring algebra/continuum.tung
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_multiply.tung
-bring algebra/ring.tung
-bring algebra/ring_commutative.tung
-bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
-bring collection/list.tung
-bring finite/zero.tung
-bring homotopy/truncate.tung
-bring is.tung
+bring equal.tung
 bring logic/and.tung
 bring logic/or.tung
 
@@ -30,7 +17,7 @@ show let make: [@: R continuum; a: R; a size] ^ match a continuum~either {
   held inject₀ ^ comatch {
     main             ^ a,
     main_nonnegative ^ held,
-    law              ^ (a at_most_reflect) ⸴ (held add held)
+    law              ^ (a ≤_reflect) ⸴ (held add held)
   },
   held inject₁ ^ comatch {
     main ^ a -,

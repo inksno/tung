@@ -3,20 +3,21 @@ bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/hath_cardinality.tung
 bring class/hath_contain.tung
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
 bring collection/list.tung
 bring combinator.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
+bring order/hath_bottom.tung
 bring type/option.tung
 
 ## a list-backed finite association table. its constructor `from_list` is
 ## public, so a table may hold duplicate keys.
 show type table: [A, B: *; *] { from_list: [(A ∧ B) list; A table B] }
 
-show let empty: [@A, @B: *; A table B] ^ list~empty from_list
+bizen: [@A, @B: *; (A table B) hath_⟂] { ⟂ ^ list~empty from_list }
 
 show let singleton: [@A, @B: *; key: A; value: B; A table B]
   ^ key ⸴ value $ ‥ list~empty $ from_list

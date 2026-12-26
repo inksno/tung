@@ -12,10 +12,10 @@
 bring collection/list.tung
 bring collection/table.tung hashmap
 bring effect/fallible.tung
+bring equal.tung
 bring homotopy/equivalent.tung
 bring homotopy/path.tung
 bring homotopy/truncate.tung
-bring is.tung
 bring level/raise.tung
 bring logic/and.tung
 bring logic/or.tung
@@ -193,10 +193,10 @@ let older: wight ^ comatch { name ^ someone.name, eld ^ (someone.eld + 1) }
 bundle tagged: [A: *; *] {
   value: A,
   copy : A,
-  same : value = copy
+  equal: value = copy
 }
 
-let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, same ^ reflect }
+let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, equal ^ reflect }
 
 # a bundle may name parents after `*`. their fields become its own, and the
 # parent itself is a field that beareth its name.
@@ -213,9 +213,9 @@ let worker_eld: ℕ ^ worker.wight.eld + grown.eld
 # have an `empty` too.
 let numbers: ℕ list ^ >{‥, 1, 2, 3, list~empty}
 
-let found: ℕ option ^ numbers map (2 ·) $ find (4 ≤)
+let found: ℕ option ^ numbers map (2 ·) $ find (4 ⊑)
 
-let ages: string hashmap~table ℕ ^ hashmap~empty hashmap~put 'tung' 1
+let ages: string hashmap~table ℕ ^ ⟂ hashmap~put 'tung' 1
 
 # 11. classes and bizens
 # a class nameth operations that many types may have, and laws they keep: a
@@ -243,7 +243,7 @@ bizen: [@A: *; @: A hath_mirror; (A option) hath_mirror] {
     none   ^ none
   },
   mirror_mirror ^ {
-    a some ^ some is~leibnitz (a mirror_mirror),
+    a some ^ some equal~leibnitz (a mirror_mirror),
     none   ^ reflect
   }
 }
@@ -255,10 +255,11 @@ let mirror_twice: [@A: *; @_: A hath_mirror; a: A; A] ^ a mirror $ mirror
 
 let unmoved: 𝟚 hath_mirror ^ {a ^ a} hath_mirror_make {_ ^ reflect}
 
-let same: 𝟚 ^ yea mirror_twice @_ @unmoved
+let equal: 𝟚 ^ yea mirror_twice @_ @unmoved
 
 # a class may name its parents after `*`. a bizen of it needeth theirs, and
-# their members come with it.
+# their members come with it. two parents that share a parent of their own
+# share one bizen of it.
 class hath_face: [A: *; *] A hath_mirror { face: A }
 
 bizen: 𝟚 hath_face { face ^ yea }
@@ -287,7 +288,7 @@ let two_and_two: (+2 + +2) = +4 ^ reflect
 # `homotopy/path.tung` showeth a `leibnitz` for paths.
 let zero_+: [n: ℕ; (0 + n) = n] ^ match n {
   0      ^ reflect,
-  m next ^ next is~leibnitz (m zero_+)
+  m next ^ next equal~leibnitz (m zero_+)
 }
 
 # matching a proof on `reflect` maketh its two sides one.
@@ -376,7 +377,7 @@ fast echo: 𝟙 effect ^ read bind {
 }
 
 # `E fallible A` may stop with a failure E, which `handle` may recover from.
-let checked: [n: ℕ; string fallible ℕ] ^ match n ≤ 150 {
+let checked: [n: ℕ; string fallible ℕ] ^ match n ⊑ 150 {
   yea ^ n pure,
   nay ^ 'too old' fail
 }

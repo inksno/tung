@@ -1,14 +1,10 @@
 bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
 bring class/functor.tung
 bring class/functor/monad.tung
+bring equal.tung
 bring homotopy/fibre.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
-bring is.tung
 
 ## a function between additive groups that keepeth sums: `f.main` is
 ## the function and `f.+_main` its law.

@@ -160,7 +160,7 @@ fixedIndexTests example =
         pure (literalResults ++ customResults)
     )
     : ( do
-          actual <- Harness.evaluateSource ("bring is.tung " ++ vector ++ definitions ++ "yield " ++ pair ++ " second") Map.empty
+          actual <- Harness.evaluateSource ("bring equal.tung " ++ vector ++ definitions ++ "yield " ++ pair ++ " second") Map.empty
           expectEq "the runner computeth fixed-index constructor fields" "eval ok: +7" actual
       )
     : [ rejectContaining label reason (compiled (vector ++ source))

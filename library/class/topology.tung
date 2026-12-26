@@ -1,8 +1,8 @@
 bring combinator.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring mockingbird.tung
 

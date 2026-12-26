@@ -1,0 +1,3 @@
+## a type with an operation `⊓`, the lesser or common part of two values,
+## without laws. `semilattice_lower` addeth the laws of a greatest lower bound.
+show class hath_⊓: [carrier: *; *] { ⊓: [carrier; carrier; carrier] }

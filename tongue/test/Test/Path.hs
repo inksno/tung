@@ -56,7 +56,7 @@ libraryTests library =
           library
           "example.tung"
           """
-          bring is.tung
+          bring equal.tung
           let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a] ^ match p ≡_to_= { reflect ^ {_ ^ a} }
           """
       ),

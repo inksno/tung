@@ -26,17 +26,17 @@
 
 ## data, structure, and class
 
-|                                                 | tung                          | lean 4                  | rocq                                  | agda `--cubical`                      | arend                            |
-| ----------------------------------------------- | ----------------------------- | ----------------------- | ------------------------------------- | ------------------------------------- | -------------------------------- |
-| inductive type                                  | `type`                        | `inductive`             | `Inductive`                           | `data`                                | `\data`                          |
-| named fields                                    | `bundle`                      | `structure`             | `Record`                              | `record`                              | `\record`                        |
-| found by search                                 | `class`                       | `class`                 | `Class`                               | any `record`, as an instance argument | `\class`                         |
-| building a value                                | `comatch { a ^ …, b ^ … }`    | `{ a := …, b := … }`    | `{\| a := …; b := … \|}`              | `record { a = …; b = … }`             | `\new R { \| a => … \| b => … }` |
-| a value equaleth its constructor on its fields? | yes                           | yes                     | with primitive projections            | yes                                   | yes                              |
-| inheritance                                     | `bundle` and `class`          | `structure` and `class` | a field that coerceth, or a parameter | a field, or an instance argument      | `\record` and `\class`           |
-| shared parents merged?                          | no; a requirement shareth one | yes                     | no; a parameter shareth one           | no; a parameter shareth one           | yes                              |
-| defaults for members                            | -                             | `structure` and `class` | -                                     | -                                     | `\default`, in both              |
-| update syntax                                   | -                             | `{ a with … }`          | -                                     | `record a { … }`                      | `\new a { … }`                   |
+|                                                 | tung                         | lean 4                  | rocq                                  | agda `--cubical`                      | arend                            |
+| ----------------------------------------------- | ---------------------------- | ----------------------- | ------------------------------------- | ------------------------------------- | -------------------------------- |
+| inductive type                                  | `type`                       | `inductive`             | `Inductive`                           | `data`                                | `\data`                          |
+| named fields                                    | `bundle`                     | `structure`             | `Record`                              | `record`                              | `\record`                        |
+| found by search                                 | `class`                      | `class`                 | `Class`                               | any `record`, as an instance argument | `\class`                         |
+| building a value                                | `comatch { a ^ …, b ^ … }`   | `{ a := …, b := … }`    | `{\| a := …; b := … \|}`              | `record { a = …; b = … }`             | `\new R { \| a => … \| b => … }` |
+| a value equaleth its constructor on its fields? | yes                          | yes                     | with primitive projections            | yes                                   | yes                              |
+| inheritance                                     | `bundle` and `class`         | `structure` and `class` | a field that coerceth, or a parameter | a field, or an instance argument      | `\record` and `\class`           |
+| shared parents merged?                          | in a `class`, not a `bundle` | yes                     | no; a parameter shareth one           | no; a parameter shareth one           | yes                              |
+| defaults for members                            | -                            | `structure` and `class` | -                                     | -                                     | `\default`, in both              |
+| update syntax                                   | -                            | `{ a with … }`          | -                                     | `record a { … }`                      | `\new a { … }`                   |
 
 ## program and proof
 

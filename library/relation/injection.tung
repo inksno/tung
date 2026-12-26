@@ -1,0 +1,31 @@
+bring combinator.tung
+bring relation/function.tung
+
+# injections: the functions that are injective, as a type of their own. the
+# predicate is `injective` in `function.tung`.
+## an injection: a function with a proof that it is injective.
+show bundle ↣: [domain, codomain: *; *] {
+  main          : [domain; codomain],
+  main_injective: main injective
+}
+
+show let ↣_reflect: [@domain: *; domain ↣ domain] ^ comatch {
+  a main         ^ a,
+  main_injective ^ identity_injective
+}
+
+show let ↣_transit
+  : [@domain, @middle, @codomain: *; f: domain ↣ middle; g: middle ↣ codomain;
+    domain ↣ codomain]
+  ^ comatch {
+    main           ^ f.main ▷ g.main,
+    main_injective ^ f.main ▷_injective g.main f.main_injective g.main_injective
+  }
+
+## the function of a bijection is an injection.
+show let ⤖_to_↣
+  : [@domain, @codomain: *; e: domain ⤖ codomain; domain ↣ codomain]
+  ^ comatch {
+    main           ^ e.forth,
+    main_injective ^ e.forth undone_injective e.back e.forth_back
+  }

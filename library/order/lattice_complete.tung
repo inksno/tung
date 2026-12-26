@@ -1,0 +1,120 @@
+bring equal.tung
+bring finite/two.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring homotopy/truth_lattice.tung
+bring level/raise.tung
+bring order/hath_bottom.tung
+bring order/hath_join.tung
+bring order/hath_meet.tung
+bring order/hath_top.tung
+bring order/lattice.tung
+bring order/lattice_bounded.tung
+bring order/order.tung
+bring order/preorder.tung
+bring order/semilattice_lower.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
+  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+
+# the join and the meet of a whole family. the family's index may be any type,
+# so a subset is joined by the function that listeth its members. both `⨆` and
+# `⨅` are fields: each followeth from the other only where the index may be as
+# big as the carrier, as in `from_⨆`, and `truth` is bigger than the types that
+# index its families, since universes are predicative.
+## a complete lattice: a bounded lattice where every family `f` hath a least
+## upper bound `f ⨆` and a greatest lower bound `f ⨅`.
+show class lattice_complete: [carrier: *; *] carrier lattice_bounded {
+  ⨆  : [@I: *; f: [I; carrier]; carrier],
+  ≤_⨆: [@I: *; f: [I; carrier]; i: I; (i f) ≤ (f ⨆)],
+  ⨆_≤: [@I: *; f: [I; carrier]; a: carrier; each: [i: I; (i f) ≤ a]; (f ⨆) ≤ a],
+  ⨅  : [@I: *; f: [I; carrier]; carrier],
+  ⨅_≤: [@I: *; f: [I; carrier]; i: I; (f ⨅) ≤ (i f)],
+  ≤_⨅: [@I: *; f: [I; carrier]; a: carrier; each: [i: I; a ≤ (i f)]; a ≤ (f ⨅)]
+}
+
+## some truth value of the family holdeth.
+bundle some_held: [@I: *; f: [I; truth]; *] {
+  index: I,
+  held : (index f).main
+}
+
+## a family of truth values joineth to that some of them holdeth, and meeteth to
+## that all of them hold.
+bizen: truth lattice_complete {
+  f ⨆ ^ comatch { main ^ (f some_held) truncate, main_proposition ^ squash },
+  f ≤_⨆ i ^ {held ^ (comatch { index ^ i, held ^ held }) inside},
+  f ⨆_≤ a each ^
+    (a.main_proposition) out {some: f some_held ^ some.held (some.index each)},
+  f ⨅ @I ^ comatch {
+    main             ^ [i: I; (i f).main],
+    main_proposition ^ {i ^ (i f).main_proposition} function_proposition
+  },
+  f ⨅_≤ i      ^ {all ^ i all},
+  f ≤_⨅ a each ^ {held ^ {i ^ held (i each)}}
+}
+
+## functions into a complete lattice join and meet at every input. so subsets,
+## which are functions into `truth`, have every union and intersection.
+bizen: [@: codomain lattice_complete; @domain: *;
+  [domain; codomain] lattice_complete] {
+    f ⨆          ^ {a ^ {i ^ a (i f)} ⨆},
+    f ≤_⨆ i      ^ {a ^ {j ^ a (j f)} ≤_⨆ i},
+    f ⨆_≤ g each ^ {a ^ {i ^ a (i f)} ⨆_≤ (a g) {i ^ a (i each)}},
+    f ⨅          ^ {a ^ {i ^ a (i f)} ⨅},
+    f ⨅_≤ i      ^ {a ^ {j ^ a (j f)} ⨅_≤ i},
+    f ≤_⨅ g each ^ {a ^ {i ^ a (i f)} ≤_⨅ (a g) {i ^ a (i each)}}
+  }
+
+# a lower bound of the family `f`.
+bundle bound_lower: [@: carrier order; @I: *; f: [I; carrier]; *] {
+  main  : carrier,
+  main_≤: [i: I; main ≤ (i f)]
+}
+
+let pair: [@A: *; a, b: A; 𝟚 raise; A] ^ {
+  yea make ^ a,
+  nay make ^ b
+}
+
+## `⨆` alone maketh a complete lattice, where a family may be indexed by types
+## as big as the carrier: a meet is the join of the lower bounds.
+show let from_⨆
+  : [@: carrier order; join: [@I: *; f: [I; carrier]; carrier];
+    ≤_join: [@I: *; f: [I; carrier]; i: I; (i f) ≤ (f join)];
+    join_≤: [@I: *; f: [I; carrier]; a: carrier; each: [i: I; (i f) ≤ a];
+      (f join) ≤ a]; carrier lattice_complete]
+  ^ (
+    let meet: [@I: *; f: [I; carrier]; carrier] ^ {b: f bound_lower ^ b.main}
+      join
+    let meet_≤: [@I: *; f: [I; carrier]; i: I; (f meet) ≤ (i f)] ^ {
+      b: f bound_lower ^ b.main
+    } join_≤ (i f) {b ^ i b.main_≤}
+    let ≤_meet
+      : [@I: *; f: [I; carrier]; a: carrier; each: [i: I; a ≤ (i f)];
+        a ≤ (f meet)]
+      ^ {b: f bound_lower ^ b.main} ≤_join (comatch { main ^ a, main_≤ ^ each })
+    let none: [𝟘 raise; carrier] ^ {empty make ^ match empty {}}
+    let lower: carrier semilattice_lower ^ {a, b ^ (a pair b) meet_≤ (yea make)}
+      (semilattice_lower_make @carrier @_ @({a, b ^ (a pair b) meet}
+        hath_⊓_make)) {a, b ^ (a pair b) meet_≤ (nay make)} {
+          a, b, c, ab, ac ^ (b pair c) ≤_meet a {
+            yea make ^ ab,
+            nay make ^ ac
+          }
+        }
+    let both: carrier lattice ^ {a, b ^ (a pair b) ≤_join (yea make)}
+      (lattice_make @carrier @lower @({a, b ^ (a pair b) join} hath_⊔_make)) {
+        a, b ^ (a pair b) ≤_join (nay make)
+      } {a, b, c, ac, bc ^ (a pair b) join_≤ c {
+        yea make ^ ac,
+        nay make ^ bc
+      }}
+    let bounded: carrier lattice_bounded ^ {
+      a ^ none ≤_meet a {empty make ^ match empty {}}
+    } (lattice_bounded_make @carrier @both @((none meet) hath_⊤_make)) @((none
+      join) hath_⟂_make) {a ^ none join_≤ a {empty make ^ match empty {}}}
+    yield join (lattice_complete_make @carrier @bounded) ≤_join join_≤ meet
+      meet_≤ ≤_meet
+  )

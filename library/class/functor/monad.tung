@@ -1,8 +1,10 @@
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring combinator.tung
-bring finite/one.tung
-bring is.tung
+bring equal.tung
+
+show map, identity_map, map_map, pure, apply, apply_identity_pure,
+  pure_apply_pure, apply_apply, pure_apply
 
 show class monad: [F: [*; *]; *] F applicative {
   flat: [@A: *; (A F) F; A F],

@@ -1,5 +1,5 @@
+bring equal.tung
 bring homotopy/quotient.tung
-bring is.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/functor.tung

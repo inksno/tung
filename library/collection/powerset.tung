@@ -1,30 +1,19 @@
 bring class/hath_contain.tung
-bring class/hath_equal.tung
-bring combinator.tung
+bring class/hath_equal_computed.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring order/complement.tung
-bring order/semilattice_lower.tung
-bring order/semilattice_upper.tung
 
 ## a powerset represented by its membership predicate.
 show let powerset: [A: *; *] ^ [A; 𝟚]
-
-show let empty: [@A: *; A powerset] ^ nay constant
 
 show let singleton: [@: A hath_≍; A; A powerset] ^ ≍
 
 bizen: [@A: *; (A powerset) hath_∋ A] { p ∋ a ^ a p }
 
-show let put: [@: A hath_≍; s: A powerset; a: A; A powerset] ^ s ⋎ (a singleton)
+show let put: [@: A hath_≍; s: A powerset; a: A; A powerset] ^ s ⊔ (a singleton)
 
 show let rid: [@: A hath_≍; s: A powerset; a: A; A powerset]
-  ^ s ⋏ (a singleton $ ∁)
+  ^ s ⊓ (a singleton $ ∁)
 
-show let ∖: [@A: *; p₀, p₁: A powerset; A powerset] ^ p₀ ⋏ (p₁ ∁)
-
-bizen: [@A: *; (A powerset) complement] {
-  p ∁   ^ p ▷ ∁,
-  a ⋏_∁ ^ {b ^ (b a) ⋏_∁} extend,
-  a ⋎_∁ ^ {b ^ (b a) ⋎_∁} extend
-}
+show let ∖: [@A: *; p₀, p₁: A powerset; A powerset] ^ p₀ ⊓ (p₁ ∁)

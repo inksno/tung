@@ -44,8 +44,8 @@ boundedTests library =
       (compile "")
       [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
     evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
-    rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ; n below n] ^ n below_next"),
-    rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ; l: ℕ list; ((x ‥ l) cardinality) below ((x ‥ l) cardinality)] ^ x ‥_cardinality_below l")
+    rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ; n < n] ^ n <_next"),
+    rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ; l: ℕ list; ((x ‥ l) cardinality) < ((x ‥ l) cardinality)] ^ x ‥_cardinality_< l")
   ]
   where
     compile extra = compileWith library "below.tung" (prelude ++ extra)
@@ -58,17 +58,17 @@ boundedTests library =
       bring collection/list_theorem.tung
       bring number/natural.tung
       let halve: [n:ℕ; ℕ] ^
-        {_ ^ ℕ} wellfounded_recur_by {x ^ x} below_wellfounded
+        {_ ^ ℕ} wellfounded_recur_by {x ^ x} <_wellfounded
           {n, again ^ match n {
             0 ^ 0,
             1 ^ 0,
-            (k next) next ^ (k again (k below_transit (k next) ((k next) next) (k below_next) ((k next) below_next))) + 1
+            (k next) next ^ (k again (k <_transit (k next) ((k next) next) (k <_next) ((k next) <_next))) + 1
           }} n
       let total: [l:ℕ list; ℕ] ^
-        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality below_wellfounded
+        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality <_wellfounded
           {l, again ^ match l {
             empty ^ 0,
-            x ‥ leftover ^ x + (leftover again (x ‥_cardinality_below leftover))
+            x ‥ leftover ^ x + (leftover again (x ‥_cardinality_< leftover))
           }} l
 
       """

@@ -1,0 +1,7 @@
+bring homotopy/quotient.tung
+bring number/complex.tung
+bring number/real.tung
+
+## the complex numbers: pairs over the real line `ℝ quotient ≈`, where the ring
+## laws hold in `=`. over `ℝ` itself they would hold only up to `≈`.
+show let ℂ: * ^ (ℝ quotient ≈) complex

@@ -1,10 +1,12 @@
 bring algebra/hath_multiply.tung
+bring equal.tung
 bring finite/two.tung
-bring is.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 bring type/lower.tung
 bring type/upper.tung
+
+show ·
 
 show class semigroup_·: [carrier: *; *] carrier hath_· {
   ·_·: [a, b, c: carrier; ((a · b) · c) = (a · (b · c))]
@@ -18,15 +20,15 @@ bizen: [@: codomain semigroup_·; @domain: *; [domain; codomain] semigroup_·] {
 }
 
 bizen: [@: carrier semilattice_lower; (carrier lower) semigroup_·] {
-  (a lower~make) · (b lower~make)                  ^ (a ⋏ b) lower~make,
+  (a lower~make) · (b lower~make)                  ^ (a ⊓ b) lower~make,
   (a lower~make) ·_· (b lower~make) (c lower~make) ^
-    lower~make leibnitz (a ⋏_⋏ b c)
+    lower~make leibnitz (a ⊓_⊓ b c)
 }
 
 bizen: [@: carrier semilattice_upper; (carrier upper) semigroup_·] {
-  (a upper~make) · (b upper~make)                  ^ (a ⋎ b) upper~make,
+  (a upper~make) · (b upper~make)                  ^ (a ⊔ b) upper~make,
   (a upper~make) ·_· (b upper~make) (c upper~make) ^
-    upper~make leibnitz (a ⋎_⋎ b c)
+    upper~make leibnitz (a ⊔_⊔ b c)
 }
 
 bizen: 𝟚 semigroup_· { ·_· ^ {

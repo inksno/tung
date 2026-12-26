@@ -1,0 +1,74 @@
+bring equal.tung
+bring homotopy/truth.tung
+bring homotopy/truth_lattice.tung
+bring order/heyting.tung
+bring order/lattice_complete.tung
+
+show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
+  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⇨, ⊓_≤_⇨, ⇨_≤_⊓, ⨆, ≤_⨆,
+  ⨆_≤, ⨅, ⨅_≤, ≤_⨅
+
+## a complete heyting algebra: a heyting algebra whose every family hath a join
+## and a meet. the implication maketh `⊓` distribute over every join, `⊓_⨆`, so
+## it is what a topology's open sets are, a frame.
+show class heyting_complete: [carrier: *; *] carrier heyting,
+  carrier lattice_complete {}
+
+bizen: [@: codomain heyting_complete; @domain: *;
+  [domain; codomain] heyting_complete] {}
+
+bizen: truth heyting_complete {}
+
+let lemma_swap: [@: carrier heyting_complete; a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
+  ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_latter b) (a ⊓_≤_former b)
+
+## `⊓` distributeth over the join of any family.
+show let ⊓_⨆
+  : [@: carrier heyting_complete; @I: *; a: carrier; f: [I; carrier];
+    (a ⊓ (f ⨆)) = ({i ^ a ⊓ (i f)} ⨆)]
+  ^ (
+    let each: [i: I; carrier] ^ a ⊓ (i f)
+    let whole ^ each ⨆
+    yield (a ⊓ (f ⨆)) ≤_= whole
+      ((a ⊓ (f ⨆)) ≤_transit ((f ⨆) ⊓ a) whole (a lemma_swap (f ⨆))
+        ((f ⨆) ⇨_≤_⊓ a whole
+          (f ⨆_≤ (a ⇨ whole) {
+            i ^
+              (i f) ⊓_≤_⇨ a whole
+                (((i f) ⊓ a) ≤_transit (a ⊓ (i f)) whole ((i f) lemma_swap a)
+                  (each ≤_⨆ i))
+          })))
+      (each ⨆_≤ (a ⊓ (f ⨆)) {
+        i ^
+          (a ⊓ (i f)) ≤_⊓ a (f ⨆) (a ⊓_≤_former (i f))
+            ((a ⊓ (i f)) ≤_transit (i f) (f ⨆) (a ⊓_≤_latter (i f)) (f ≤_⨆ i))
+      })
+  )
+
+## an implication from a join is the meet of the implications.
+show let ⨆_⇨
+  : [@: carrier heyting_complete; @I: *; f: [I; carrier]; b: carrier;
+    ((f ⨆) ⇨ b) = ({i ^ (i f) ⇨ b} ⨅)]
+  ^ (
+    let each: [i: I; carrier] ^ (i f) ⇨ b
+    let all ^ each ⨅
+    let from ^ (f ⨆) ⇨ b
+    yield from ≤_= all
+      (each ≤_⨅ from {
+        i ^
+          from ⊓_≤_⇨ (i f) b
+            ((from ⊓ (i f)) ≤_transit (from ⊓ (f ⨆)) b
+              ((from ⊓ (i f)) ≤_⊓ from (f ⨆) (from ⊓_≤_former (i f))
+                ((from ⊓ (i f)) ≤_transit (i f) (f ⨆) (from ⊓_≤_latter (i f))
+                  (f ≤_⨆ i))) ((f ⨆) ⇨_apply b))
+      })
+      (all ⊓_≤_⇨ (f ⨆) b
+        ((all ⊓ (f ⨆)) ≤_transit ((f ⨆) ⊓ all) b (all lemma_swap (f ⨆))
+          ((f ⨆) ⇨_≤_⊓ all b
+            (f ⨆_≤ (all ⇨ b) {
+              i ^
+                (i f) ⊓_≤_⇨ all b
+                  (((i f) ⊓ all) ≤_transit (all ⊓ (i f)) b
+                    ((i f) lemma_swap all) (all ⇨_≤_⊓ (i f) b (each ⨅_≤ i)))
+            }))))
+  )

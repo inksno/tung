@@ -191,12 +191,17 @@ data Names = Names
   }
   deriving stock (Eq, Show, Generic)
 
--- a class is a one-constructor family. its implicit fields hold parent
--- dictionaries; its explicit fields are the members, in declaration order.
+-- a class is a one-constructor family. its first fields hold its parents (see
+-- `Tung.Source.Parent`); then cometh one explicit field per member, in
+-- declaration order.
 data ClassInfo = ClassInfo
   { classMembers :: [String],
     -- parent classes, which an instance's dictionary also needeth.
     classParents :: [SymbolId],
+    -- for each parent, how the dictionary holdeth it: whole, as one field, or
+    -- merged, as the pieces that no earlier parent hath. a piece is the fields
+    -- to read in turn from the parent's own dictionary.
+    classPieces :: [Maybe [[Int]]],
     -- registered instances, oldest first. they outrank inherited instances.
     classInstances :: [SymbolId],
     -- instances that project this class from a child class's dictionary.

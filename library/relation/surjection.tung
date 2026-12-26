@@ -1,0 +1,32 @@
+bring combinator.tung
+bring relation/function.tung
+
+# surjections: the functions that are surjective, as a type of their own. the
+# predicate is `surjective` in `function.tung`.
+## a surjection: a function with a proof that it is surjective.
+show bundle ↠: [domain, codomain: *; *] {
+  main           : [domain; codomain],
+  main_surjective: main surjective
+}
+
+show let ↠_reflect: [@domain: *; domain ↠ domain] ^ comatch {
+  a main          ^ a,
+  main_surjective ^ identity_surjective
+}
+
+show let ↠_transit
+  : [@domain, @middle, @codomain: *; f: domain ↠ middle; g: middle ↠ codomain;
+    domain ↠ codomain]
+  ^ comatch {
+    main            ^ f.main ▷ g.main,
+    main_surjective ^
+      f.main ▷_surjective g.main f.main_surjective g.main_surjective
+  }
+
+## the function of a bijection is a surjection.
+show let ⤖_to_↠
+  : [@domain, @codomain: *; e: domain ⤖ codomain; domain ↠ codomain]
+  ^ comatch {
+    main            ^ e.forth,
+    main_surjective ^ e.forth undone_surjective e.back e.back_forth
+  }

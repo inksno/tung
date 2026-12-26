@@ -1,0 +1,36 @@
+bring class/topology.tung
+bring class/topology/separation.tung
+bring equal.tung
+bring finite/zero.tung
+bring logic/and.tung
+
+## an open part that holdeth `a` and one that holdeth `b`, which share nothing.
+show bundle separate: [@: A topology; a, b: A; *] {
+  former     : [A; *],
+  latter     : [A; *],
+  former_open: former open,
+  latter_open: latter open,
+  former_held: a former,
+  latter_held: b latter,
+  disjoint   : [c: A; c former; c latter; 𝟘]
+}
+
+## the common definition of a hausdorff space, where unequal values are
+## separate, implieth `hausdorff` where two values that cannot be unequal are
+## equal, as when a program decideth equality.
+show let to_hausdorff
+  : [@: A topology; stable: [a, b: A; (a ≠ b) ¬; a = b];
+    apart: [a, b: A; a ≠ b; a separate b]; A hausdorff]
+  ^ {
+    a, b, near ^
+      a stable b {
+        unequal ^ (
+          let parts ^ a apart b unequal
+          let shared
+            ^ (parts.former) near (parts.latter) parts.former_open
+              parts.latter_open parts.former_held parts.latter_held
+          yield shared.main parts.disjoint (shared.held project₀)
+            (shared.held project₁)
+        )
+      }
+  }

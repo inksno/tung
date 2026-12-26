@@ -2,9 +2,9 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring combinator.tung
+bring equal.tung
 bring finite/one.tung
 bring finite/zero.tung
-bring is.tung
 bring logic/and.tung
 bring logic/or.tung
 bring oid/category.tung
@@ -54,7 +54,7 @@ show let 𝟘_initial: * initial~initial
 
 ## pairs are products of types: two functions from one type factor through
 ## the projections by the function that pairth their outcomes.
-show let ∧_product: [@A, @B: *; A product B]
+show let ∧_×: [@A, @B: *; A × B]
   ^ (A ∧ B) product~make project₀ project₁ {f₀, f₁ ^ {c ^ (c f₀) ⸴ (c f₁)}} {
     _, _ ^ reflect
   } {_, _ ^ reflect} {

@@ -1,4 +1,4 @@
-bring is.tung
+bring equal.tung
 
 let +: [ℤ; ℤ; ℤ] ^ 'add_integer' foreign
 

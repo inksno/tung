@@ -69,6 +69,8 @@ module Tung.Source
     Binder (..),
     Argument (..),
     Declaration (..),
+    ClassMember (..),
+    appliedName,
     unshown,
     ConstructorDeclaration (..),
     Row (..),

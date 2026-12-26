@@ -1,22 +1,19 @@
 bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
 bring algebra/semigroup_multiply.tung
 bring class/functor.tung
 bring class/hath_cardinality.tung
-bring class/hath_equal.tung
 bring collection/list.tung
 bring finite/three.tung
 bring finite/two.tung
 bring logic/and.tung
 bring number/natural.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/hath_bottom.tung
+bring order/order_total_decidable.tung
 bring type/option.tung
 
 ## a finite table kept as a weight-balanced search tree, ordered by its keys,
 ## which need only a total order. each node holdeth its weight, the number of
-## its entries. `empty`, `singleton`, `put`, and `rid` keep the tree ordered
+## its entries. `⟂`, `singleton`, `put`, and `rid` keep the tree ordered
 ## and balanced with correct weights, which logarithmic paths need; the public
 ## `node` constructor may break them. `entries` and `keys` follow stored
 ## order.
@@ -25,7 +22,7 @@ show type tree: [A, B: *; *] {
   node: [ℕ; A; B; A tree B; A tree B; A tree B]
 }
 
-show let empty: [@A, @B: *; A tree B] ^ leaf
+bizen: [@A, @B: *; (A tree B) hath_⟂] { ⟂ ^ leaf }
 
 show let singleton: [@A, @B: *; key: A; value: B; A tree B]
   ^ 1 node key value leaf leaf
@@ -75,22 +72,23 @@ let double_low: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B]
 let balance: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B] ^ (
   let l ^ low weight
   let r ^ high weight
-  yield ((l + r) ≤ 1) if (key make value low high)
-    (((3 · l) < r) if (match high {
+  yield ((l + r) ⊑ 1) if (key make value low high)
+    (((3 · l) ⊏ r) if (match high {
       _ node _ _ inner outer ^
-        ((inner weight) < (2 · (outer weight))) if
+        ((inner weight) ⊏ (2 · (outer weight))) if
           (key onefold_high value low high) (key double_high value low high),
       leaf ^ key make value low high
-    }) (((3 · r) < l) if (match low {
+    }) (((3 · r) ⊏ l) if (match low {
       _ node _ _ outer inner ^
-        ((inner weight) < (2 · (outer weight))) if
+        ((inner weight) ⊏ (2 · (outer weight))) if
           (key onefold_low value low high) (key double_low value low high),
       leaf ^ key make value low high
     }) (key make value low high)))
 )
 
 ## the value at a key, if present.
-show let lookup: [@: A order_total; @B: *; t: A tree B; key: A; B option]
+show let lookup
+  : [@: A order_total_decidable; @B: *; t: A tree B; key: A; B option]
   ^ match t {
     leaf           ^ none,
     _ node k v l r ^ match key compare k {
@@ -101,7 +99,8 @@ show let lookup: [@: A order_total; @B: *; t: A tree B; key: A; B option]
   }
 
 ## the tree with a value at a key, replacing any value there.
-show let put: [@: A order_total; @B: *; t: A tree B; key: A; value: B; A tree B]
+show let put
+  : [@: A order_total_decidable; @B: *; t: A tree B; key: A; value: B; A tree B]
   ^ match t {
     leaf           ^ key singleton value,
     n node k v l r ^ match key compare k {
@@ -127,7 +126,7 @@ let glue: [@A, @B: *; low, high: A tree B; A tree B] ^ match high behead {
 }
 
 ## the tree without a key.
-show let rid: [@: A order_total; @B: *; t: A tree B; key: A; A tree B]
+show let rid: [@: A order_total_decidable; @B: *; t: A tree B; key: A; A tree B]
   ^ match t {
     leaf           ^ leaf,
     _ node k v l r ^ match key compare k {

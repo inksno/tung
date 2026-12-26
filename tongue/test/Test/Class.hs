@@ -33,7 +33,7 @@ tests example =
       "make",
     normalisesTo
       "a shown class, its laws and bizens cross modules"
-      (compileProject (SourceModule "main.tung") "bring is.tung let proof:(nay ≍ nay) = yea ^ nay ≍_reflect bring same.tung let hath_≍:𝟚 ^ nay ≍ nay " (Map.fromList [("same.tung", "bring is.tung " ++ shown), ("is.tung", equalitySource)]))
+      (compileProject (SourceModule "main.tung") "bring equal.tung let proof:(nay ≍ nay) = yea ^ nay ≍_reflect bring same.tung let hath_≍:𝟚 ^ nay ≍ nay " (Map.fromList [("same.tung", "bring equal.tung " ++ shown), ("equal.tung", equalitySource)]))
       "hath_≍"
       "yea",
     normalisesTo
@@ -252,6 +252,21 @@ tests example =
       """
     computes label = normalisesTo label (compiled example)
 
+-- `low` and `high` both have the parent `order`.
+overlapping :: String
+overlapping =
+  """
+  class order:[A:*; *] { ≤:[A; A; *], ≤_transit:[a:A; b:A; c:A; a ≤ b; b ≤ c; a ≤ c] }
+  class low:[A:*; *] A order { ⊓:[A; A; A], ⊓_≤:[a:A; b:A; (a ⊓ b) ≤ a] }
+  class high:[A:*; *] A order { ⊔:[A; A; A], ≤_⊔:[a:A; b:A; a ≤ (a ⊔ b)] }
+  class grid:[A:*; *] A low, A high {}
+
+  """
+
+-- each line's declaration, shown.
+shown :: String -> String
+shown = unlines . map (\line -> if null line then line else "show " ++ line) . lines
+
 selectionTests :: [Test]
 selectionTests =
   [ -- a class with two parents of one class projecteth the one that fitteth,
@@ -277,6 +292,70 @@ selectionTests =
         let former_tag:[@A:*; @B:*; @:A last B; A] ^ tag
         let latter_tag:[@A:*; @B:*; @:A final B; A] ^ tag
         """,
+    -- two parents that reach one class at the same arguments share it, so a
+    -- law of each speaketh of one `≤`.
+    accepts "overlapping parents share their ancestor" $
+      compiled
+        ( overlapping
+            ++ """
+               let through:[@:A grid; a:A; b:A; c:A; (a ⊓ b) ≤ (a ⊔ c)] ^ (a ⊓ b) ≤_transit a (a ⊔ c) (a ⊓_≤ b) (a ≤_⊔ c)
+               let shared:[@d:A grid; (low_parent_1 @A @(grid_parent_1 @A @d)) = (high_parent_1 @A @(grid_parent_2 @A @d))] ^ reflect
+               let rebuilt:[@d:A grid; (grid_make @A @(grid_parent_1 @A @d) (⊔ @A @(grid_parent_2 @A @d)) (≤_⊔ @A @(grid_parent_2 @A @d))) = d] ^ reflect
+               """
+        ),
+    accepts "nested overlapping parents share every ancestor" $
+      compiled
+        ( overlapping
+            ++ """
+               class top:[A:*; *] A high { ⊤:A, ≤_⊤:[a:A; a ≤ ⊤] }
+               class full:[A:*; *] A grid, A top, A order { across:[a:A; (⊤ ⊓ a) ≤ ⊤] }
+               class turned:[A:*; *] A order, A top, A grid {}
+               class both:[A:*; *] A full, A turned {}
+               let through:[@:A both; a:A; b:A; (a ⊓ b) ≤ ⊤] ^ (a ⊓ b) ≤_transit a ⊤ (a ⊓_≤ b) (a ≤_⊤)
+               let shared:[@d:A both; (full_parent_1 @A @(both_parent_1 @A @d)) = (turned_parent_3 @A @(both_parent_2 @A @d))] ^ reflect
+               """
+        ),
+    rejectContaining "parents at different arguments are not merged" "cannot unify" $
+      compiled (overlapping ++ "class pair:[A:*; B:*; *] A low, B high {} let wrong:[@:A pair B; a:A; b:B; *] ^ a ≤ b"),
+    rejectContaining "a header requirement is not merged with a parent" "cannot unify" $
+      compiled (overlapping ++ "class over:[A:*; @d:A order; *] A low {} let wrong:[@A:*; @d:A order; @o:A over @d; d = (low_parent_1 @A @(over_parent_1 @A @d @o))] ^ reflect"),
+    normalisesAll
+      "a bizen giveth overlapping parents by bizens or by members"
+      ( compiled $
+          overlapping
+            ++ """
+               type one:* { only:one }
+               type two:* { yea:two, nay:two }
+               type three:* { fore:three, mid:three, aft:three }
+               bizen:[@A:*; A order] { _ ≤ _ ^ one, _ ≤_transit _ _ _ _ ^ only }
+               bizen:two low { a ⊓ _ ^ a, _ ⊓_≤ _ ^ only }
+               bizen:two high { _ ⊔ b ^ b, _ ≤_⊔ _ ^ only }
+               bizen:two grid {}
+               bizen:three grid { a ⊓ _ ^ a, _ ⊓_≤ _ ^ only, _ ⊔ b ^ b, _ ≤_⊔ _ ^ only }
+               """
+      )
+      [("yea ⊓ nay", "yea"), ("yea ⊔ nay", "nay"), ("fore ⊓ mid", "fore"), ("⊔ @three @(grid_parent_2 @three) fore mid", "mid")],
+    rejectContaining "a bizen's parents must hold the ancestor they share" "the parent 'first~high' doth not share the dictionaries of the parents before it" $
+      compileProject
+        (SourceModule "second.tung")
+        """
+        bring first.tung
+        bizen:two order { _ ≤ _ ^ two, _ ≤_transit _ _ _ _ ^ yea }
+        bizen:two low { a ⊓ _ ^ a, _ ⊓_≤ _ ^ yea }
+        bizen:two grid {}
+        """
+        ( Map.fromList
+            [ ( "first.tung",
+                shown overlapping
+                  ++ """
+                     show type one:* { only:one }
+                     show type two:* { yea:two, nay:two }
+                     bizen:[@A:*; A order] { _ ≤ _ ^ one, _ ≤_transit _ _ _ _ ^ only }
+                     bizen:two high { _ ⊔ b ^ b, _ ≤_⊔ _ ^ only }
+                     """
+              )
+            ]
+        ),
     -- `written` is a dictionary of its own, apart from the one in `held`.
     accepts "a written requirement is preferred to a parent's copy" $
       compiled

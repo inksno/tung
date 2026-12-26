@@ -10,16 +10,17 @@ bring algebra/ring_commutative.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
-bring finite/two.tung
+bring class/equal_computed_to_equal.tung
+bring equal.tung
 bring finite/zero.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
-bring is.tung
 bring logic/or.tung
 bring number/real.tung
+bring order/order.tung
+bring order/preorder.tung
 bring relation/equivalence.tung
 
 # `ℝ quotient ≈` is the real line for proofs: `+` and `·` are lifted by
@@ -28,13 +29,13 @@ bring relation/equivalence.tung
 # to `≈` holdeth here in `=`, through `induction_path` and `≡_to_=`, so
 # `ℝ quotient ≈` is a `ring` whose `·` commuteth. it hath no
 # `ring_division`, whose `/` is total and whose `zero_/` would decide whether
-# a real is zero. its order is lifted through `truth`: `at_most` is a
-# proposition already, while `below` and `apart` are truncated, as what
+# a real is zero. its order is lifted through `truth`: `≤` is a
+# proposition already, while `<` and `apart` are truncated, as what
 # showeth them is a step. `reciprocate` taketh a proof that a real is `apart`
 # from `zero`; a real hath one inverse at most, so it is found from any
-# witness the truncation hideth. no order bizen is given. `approximate` doth
-# not respect `≈`, so the sequences stay for computing and nothing printeth a
-# quotient real.
+# witness the truncation hideth. its order is an `order`, which decideth
+# nothing. `approximate` doth not respect `≈`, so the sequences stay for
+# computing and nothing printeth a quotient real.
 show let ≈_equivalence: ≈ equivalence ^ comatch {
   reflect  ^ ≈_reflect,
   symmetry ^ ≈_symmetry,
@@ -152,13 +153,8 @@ show let ·_commute: [a, b: ℝ quotient ≈; (a · b) = (b · a)]
 bizen: (ℝ quotient ≈) ring_commutative { ·_commute ^ ·_commute }
 
 # the order. a relation leaveth the quotient for `truth`, which is a set.
-# `at_most` is a proposition on `ℝ`, while `below` and `apart` carry the step
+# `≤` is a proposition on `ℝ`, while `<` and `apart` carry the step
 # that witnesseth them, so they leave truncated.
-## `a at_most b` is a proposition: its checks are equalities of `𝟚`, a set.
-let lemma_at_most_proposition: [a, b: ℝ; (a real~at_most b) proposition] ^ {
-  _ ^ ≍_to_=_set =_proposition
-} function_proposition
-
 ## a function carried under the truncation.
 let lemma_map: [@A, @B: *; f: [A; B]; A truncate; B truncate]
   ^ truncate~squash truncate~out {a ^ (a f) truncate~inside}
@@ -185,33 +181,29 @@ let lemma_truncate_proposition: [A: *; (A truncate) proposition]
   ^ truncate~squash
 
 ## each relation's truth value on `ℝ`, and how `≈` keepeth it on each side.
-let at_most_relation: [a, b: ℝ; truth] ^ comatch {
-  main             ^ a real~at_most b,
-  main_proposition ^ a lemma_at_most_proposition b
+let ≤_relation: [a, b: ℝ; truth] ^ comatch {
+  main             ^ a ≤ b,
+  main_proposition ^ a ≤_proposition b
 }
 
-let at_most_former
-  : [a, a′, b: ℝ; r: a ≈ a′; ab: a real~at_most b; a′ real~at_most b]
-  ^ a′ real~at_most_transit a b (a′ ≈_at_most_former a (a ≈_symmetry a′ r)) ab
+let ≤_former: [a, a′, b: ℝ; r: a ≈ a′; ab: a ≤ b; a′ ≤ b]
+  ^ a′ ≤_transit a b (a′ ≈_≤_former a (a ≈_symmetry a′ r)) ab
 
-let at_most_latter
-  : [a, b, b′: ℝ; r: b ≈ b′; ab: a real~at_most b; a real~at_most b′]
-  ^ a real~at_most_transit b b′ ab (b ≈_at_most_former b′ r)
+let ≤_latter: [a, b, b′: ℝ; r: b ≈ b′; ab: a ≤ b; a ≤ b′]
+  ^ a ≤_transit b b′ ab (b ≈_≤_former b′ r)
 
-let below_relation: [a, b: ℝ; truth] ^ comatch {
-  main             ^ (a real~below b) truncate,
-  main_proposition ^ (a real~below b) lemma_truncate_proposition
+let <_relation: [a, b: ℝ; truth] ^ comatch {
+  main             ^ (a real~< b) truncate,
+  main_proposition ^ (a real~< b) lemma_truncate_proposition
 }
 
-let below_former
-  : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~below b) truncate;
-    (a′ real~below b) truncate]
-  ^ {u ^ a ≈_below_≈ a′ b b r (b ≈_reflect) u} lemma_map ab
+let <_former
+  : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~< b) truncate; (a′ real~< b) truncate]
+  ^ {u ^ a ≈_<_≈ a′ b b r (b ≈_reflect) u} lemma_map ab
 
-let below_latter
-  : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~below b) truncate;
-    (a real~below b′) truncate]
-  ^ {u ^ a ≈_below_≈ a b b′ (a ≈_reflect) r u} lemma_map ab
+let <_latter
+  : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~< b) truncate; (a real~< b′) truncate]
+  ^ {u ^ a ≈_<_≈ a b b′ (a ≈_reflect) r u} lemma_map ab
 
 let apart_relation: [a, b: ℝ; truth] ^ comatch {
   main             ^ (a real~apart b) truncate,
@@ -222,108 +214,90 @@ let apart_former
   : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~apart b) truncate;
     (a′ real~apart b) truncate]
   ^ {
-    u inject₀ ^ (a ≈_below_≈ a′ b b r (b ≈_reflect) u) inject₀,
-    u inject₁ ^ (b ≈_below_≈ b a a′ (b ≈_reflect) r u) inject₁
+    u inject₀ ^ (a ≈_<_≈ a′ b b r (b ≈_reflect) u) inject₀,
+    u inject₁ ^ (b ≈_<_≈ b a a′ (b ≈_reflect) r u) inject₁
   } lemma_map ab
 
 let apart_latter
   : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~apart b) truncate;
     (a real~apart b′) truncate]
   ^ {
-    u inject₀ ^ (a ≈_below_≈ a b b′ (a ≈_reflect) r u) inject₀,
-    u inject₁ ^ (b ≈_below_≈ b′ a a r (a ≈_reflect) u) inject₁
+    u inject₀ ^ (a ≈_<_≈ a b b′ (a ≈_reflect) r u) inject₀,
+    u inject₁ ^ (b ≈_<_≈ b′ a a r (a ≈_reflect) u) inject₁
   } lemma_map ab
 
-let at_most_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
-  ^ at_most_relation lift at_most_former at_most_latter
+let ≤_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
+  ^ ≤_relation lift ≤_former ≤_latter
 
-let below_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
-  ^ below_relation lift below_former below_latter
+let <_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
+  ^ <_relation lift <_former <_latter
 
 let apart_truth: [ℝ quotient ≈; ℝ quotient ≈; truth]
   ^ apart_relation lift apart_former apart_latter
 
-## `s` is at most `t`: every representative of `s` is at most every one of
-## `t`, as `real.tung`'s `at_most` saith.
-show let at_most: [s, t: ℝ quotient ≈; *] ^ (s at_most_truth t).main
-
 ## `s` is tightly below `t`: some step showeth a representative of `t` above
 ## one of `s`, though not which.
-show let below: [s, t: ℝ quotient ≈; *] ^ (s below_truth t).main
+show let <: [s, t: ℝ quotient ≈; *] ^ (s <_truth t).main
 
 ## `s` and `t` are apart: one is tightly below the other, though not which.
 show let apart: [s, t: ℝ quotient ≈; *] ^ (s apart_truth t).main
 
-## the order's relations are propositions, as their truth values say.
-show let at_most_proposition: [s, t: ℝ quotient ≈; (s at_most t) proposition]
-  ^ {_, _ ^ proposition_proposition} induction₂ lemma_at_most_proposition s t
-
-show let below_proposition: [s, t: ℝ quotient ≈; (s below t) proposition] ^ {
+## `<` and `apart` are propositions, as their truth values say.
+show let <_proposition: [s, t: ℝ quotient ≈; (s < t) proposition] ^ {
   _, _ ^ proposition_proposition
-} induction₂ {a, b ^ (a below_relation b).main_proposition} s t
+} induction₂ {a, b ^ (a <_relation b).main_proposition} s t
 
 show let apart_proposition: [s, t: ℝ quotient ≈; (s apart t) proposition] ^ {
   _, _ ^ proposition_proposition
 } induction₂ {a, b ^ (a apart_relation b).main_proposition} s t
 
-## every real is at most itself.
-show let at_most_reflect: [s: ℝ quotient ≈; s at_most s] ^ {
-  t ^ t at_most_proposition t
-} quotient~induction real~at_most_reflect s
-
-## `at_most` goeth through.
-show let at_most_transit
-  : [s, t, u: ℝ quotient ≈; s at_most t; t at_most u; s at_most u]
-  ^ {
-    s′, _, u′ ^ {_ ^ {_ ^ s′ at_most_proposition u′} function_proposition}
+## `s` is at most `t`: every representative of `s` is at most every one of `t`,
+## as the `≤` of `ℝ` saith. no program decideth it, and reals at most each
+## other are equal.
+bizen: (ℝ quotient ≈) order {
+  s ≤ t             ^ (s ≤_truth t).main,
+  s ≤_proposition t ^ (s ≤_truth t).main_proposition,
+  s ≤_reflect       ^ {t ^ (t ≤_truth t).main_proposition} quotient~induction
+    ≤_reflect s,
+  s ≤_transit t u ^ {
+    s′, _, u′ ^ {
+      _ ^ {_ ^ (s′ ≤_truth u′).main_proposition} function_proposition
+    } function_proposition
+  } induction₃ ≤_transit s t u,
+  s ≤_= t ^ {
+    _, _ ^ {_ ^ {_ ^ quotient~squash =_proposition} function_proposition}
       function_proposition
-  } induction₃ real~at_most_transit s t u
+  } induction₂ {a, b, ab, ba ^ a relate_= b (a ≤_≈ b ab ba)} s t
+}
 
-## reals at most each other are equal.
-show let at_most_both: [s, t: ℝ quotient ≈; s at_most t; t at_most s; s = t] ^ {
-  _, _ ^ {_ ^ {_ ^ quotient~squash =_proposition} function_proposition}
-    function_proposition
-} induction₂ {a, b, ab, ba ^ a relate_= b (a at_most_≈ b ab ba)} s t
-
-## adding the same real keepeth `at_most`.
-show let +_at_most
-  : [s, t, u: ℝ quotient ≈; s at_most t; (s + u) at_most (t + u)]
-  ^ {
-    s′, t′, u′ ^ {_ ^ (s′ + u′) at_most_proposition (t′ + u′)}
-      function_proposition
-  } induction₃ {
-    a, b, c, ab ^ a real~+_at_most b c c ab (c real~at_most_reflect)
-  } s t u
+## adding the same real keepeth `≤`.
+show let +_≤: [s, t, u: ℝ quotient ≈; s ≤ t; (s + u) ≤ (t + u)] ^ {
+  s′, t′, u′ ^ {_ ^ (s′ + u′) ≤_proposition (t′ + u′)} function_proposition
+} induction₃ {a, b, c, ab ^ a real~+_≤ b c c ab (c ≤_reflect)} s t u
 
 ## no real is tightly below itself.
-show let below_self: [s: ℝ quotient ≈; s below s; 𝟘] ^ {
+show let <_self: [s: ℝ quotient ≈; s < s; 𝟘] ^ {
   _ ^ {_ ^ {}} function_proposition
-} quotient~induction {a, aa ^ {} truncate~out (a real~below_self) aa} s
+} quotient~induction {a, aa ^ {} truncate~out (a real~<_self) aa} s
 
-## `below` goeth through.
-show let below_transit: [s, t, u: ℝ quotient ≈; s below t; t below u; s below u]
-  ^ {
-    s′, _, u′ ^ {_ ^ {_ ^ s′ below_proposition u′} function_proposition}
-      function_proposition
-  } induction₃ {
-    a, b, c, ab, bc ^
-      truncate~squash truncate~out {
-        u ^ (a real~below_transit b c u) lemma_map bc
-      } ab
-  } s t u
+## `<` goeth through.
+show let <_transit: [s, t, u: ℝ quotient ≈; s < t; t < u; s < u] ^ {
+  s′, _, u′ ^ {_ ^ {_ ^ s′ <_proposition u′} function_proposition}
+    function_proposition
+} induction₃ {
+  a, b, c, ab, bc ^
+    truncate~squash truncate~out {u ^ (a real~<_transit b c u) lemma_map bc} ab
+} s t u
 
 ## a real tightly below another is at most it.
-show let below_at_most: [s, t: ℝ quotient ≈; s below t; s at_most t] ^ {
-  s′, t′ ^ {_ ^ s′ at_most_proposition t′} function_proposition
-} induction₂ {
-  a, b, ab ^
-    (a lemma_at_most_proposition b) truncate~out (a real~below_at_most b) ab
-} s t
+show let <_≤: [s, t: ℝ quotient ≈; s < t; s ≤ t] ^ {
+  s′, t′ ^ {_ ^ s′ ≤_proposition t′} function_proposition
+} induction₂ {a, b, ab ^ (a ≤_proposition b) truncate~out (a real~<_≤ b) ab} s t
 
-## adding the same real keepeth `below`.
-show let +_below: [s, t, u: ℝ quotient ≈; s below t; (s + u) below (t + u)] ^ {
-  s′, t′, u′ ^ {_ ^ (s′ + u′) below_proposition (t′ + u′)} function_proposition
-} induction₃ {a, b, c, ab ^ (a real~+_below b c) lemma_map ab} s t u
+## adding the same real keepeth `<`.
+show let +_<: [s, t, u: ℝ quotient ≈; s < t; (s + u) < (t + u)] ^ {
+  s′, t′, u′ ^ {_ ^ (s′ + u′) <_proposition (t′ + u′)} function_proposition
+} induction₃ {a, b, c, ab ^ (a real~+_< b c) lemma_map ab} s t u
 
 ## no real is apart from itself.
 show let apart_self: [s: ℝ quotient ≈; s apart s; 𝟘] ^ {
@@ -357,13 +331,13 @@ let lemma_reciprocate_of_proposition
     u, u′ ^ (
       let r ^ u.main
       let r′ ^ u′.main
-      let same: r = r′
-        ^ (((r ·_one) is~symmetry) is~transit
-          ((r ·) is~leibnitz (u′.law is~symmetry))) is~transit
-          ((((r ·_· s r′) is~symmetry) is~transit
-            ((_ · r′) is~leibnitz (r ·_commute s))) is~transit
-            (((_ · r′) is~leibnitz u.law) is~transit (r′ one_·)))
-      let path ^ same =_to_≡
+      let equal: r = r′
+        ^ (((r ·_one) equal~symmetry) equal~transit
+          ((r ·) equal~leibnitz (u′.law equal~symmetry))) equal~transit
+          ((((r ·_· s r′) equal~symmetry) equal~transit
+            ((_ · r′) equal~leibnitz (r ·_commute s))) equal~transit
+            (((_ · r′) equal~leibnitz u.law) equal~transit (r′ one_·)))
+      let path ^ equal =_to_≡
       yield {
         i ^ comatch {
           main ^ i path,
@@ -403,5 +377,5 @@ show let ·_reciprocate
 show let reciprocate_·
   : [s: ℝ quotient ≈; apart_zero: s apart zero;
     ((s reciprocate apart_zero) · s) = one]
-  ^ ((s reciprocate apart_zero) ·_commute s) is~transit
+  ^ ((s reciprocate apart_zero) ·_commute s) equal~transit
     (s ·_reciprocate apart_zero)

@@ -61,6 +61,7 @@ library
     , Tung.Source.Instance
     , Tung.Source.Level
     , Tung.Source.Module
+    , Tung.Source.Parent
     , Tung.Source.Parse
     , Tung.Source.Pattern
     , Tung.Source.Pattern.Common

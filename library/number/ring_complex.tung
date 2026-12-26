@@ -1,22 +1,15 @@
 bring algebra/continuum.tung
-bring algebra/hath_add.tung
-bring algebra/hath_multiply.tung
-bring algebra/hath_negate.tung
 bring algebra/hath_norm.tung
-bring algebra/hath_one.tung
-bring algebra/hath_zero.tung
-bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
 bring collection/list.tung
-bring finite/zero.tung
-bring is.tung
+bring equal.tung
 bring logic/or.tung
 bring number/complex.tung
 
 ## complex numbers over a commutative ring are a commutative ring.
-bizen: [@: A ring_commutative; (A complex) ring_commutative] {
+bizen: [@: carrier ring_commutative; (carrier complex) ring_commutative] {
   (a +i b) +_+ (c +i d) (e +i f) ^
     +i leibnitz_both
       (>{‥, a, c, e, list~empty} solve ((v₀ + v₁) + v₂) (v₀ + (v₁ + v₂))
@@ -136,11 +129,11 @@ show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)
   ^ match ((z ‖) -) decide {
     yes inject₀ ^ (z ‖_zero yes) inject₀,
     no inject₁  ^ {
-      same ^
+      equal ^
         ((zero_nonnegative @R) as
           ((>{‥, zero, list~empty} solve nothing
             (((zero · zero) + (zero · zero)) -) reflect) transit
-            ({w ^ (w ‖) -} leibnitz (same symmetry)))) no
+            ({w ^ (w ‖) -} leibnitz (equal symmetry)))) no
     } inject₁
   }
 

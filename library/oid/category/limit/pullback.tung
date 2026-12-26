@@ -1,6 +1,6 @@
+bring equal.tung
 bring finite/one.tung
 bring finite/two.tung
-bring is.tung
 bring oid/category.tung
 bring oid/category/cone.tung
 bring oid/category/functor.tung

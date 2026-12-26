@@ -3,9 +3,9 @@
 # variable whose ends are definitional, and `i p` is `p` at `i`. the interval
 # is cartesian, so reversing twice, and `transit`'s units and associativity,
 # hold only up to a square. `leibnitz`, `symmetry`, `transit`, `extend`, and
-# `extend_implicit` share their names with `is.tung`'s for `=`: `=` computeth
+# `extend_implicit` share their names with `equal.tung`'s for `=`: `=` computeth
 # on `reflect`, while paths give extensionality and univalence, so no one
-# name can serve both, and a module that bringeth both writeth `is~leibnitz`
+# name can serve both, and a module that bringeth both writeth `equal~leibnitz`
 # or `path~leibnitz`.
 ## a path along a type that standeth still: `a ≡ b` is
 ## `{_ ^ A} path a b`.

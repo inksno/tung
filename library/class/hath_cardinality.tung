@@ -1,4 +1,4 @@
-bring class/hath_equal.tung
+bring class/hath_equal_computed.tung
 bring finite/two.tung
 bring number/natural.tung
 bring type/option.tung

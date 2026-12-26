@@ -7,16 +7,21 @@ bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
+bring homotopy/fibre.tung
+bring homotopy/truth.tung
 bring logic/and.tung
-bring order/hath_at_most.tung
-bring order/order_partial.tung
-bring order/order_total.tung
+bring order/hath_order_computed.tung
+bring order/order.tung
+bring order/order_computed_to_order.tung
+bring order/order_decidable.tung
+bring order/order_total_decidable.tung
+bring order/preorder.tung
 bring order/semilattice_upper_bounded.tung
 bring type/accessible.tung
 
@@ -36,17 +41,17 @@ show ℕ, next
 ## a binding with a body after `foreign` computeth natively on literals and,
 ## on other inputs, unfoldeth that structural model, so proofs can reason
 ## about it.
-let equal: [ℕ; ℕ; 𝟚] ^ 'equal_natural' foreign {
+let equal_computed: [ℕ; ℕ; 𝟚] ^ 'equal_natural' foreign {
   0,      0      ^ yea,
   0,      _ next ^ nay,
   _ next, 0      ^ nay,
-  a next, b next ^ a equal b
+  a next, b next ^ a equal_computed b
 }
 
-let at_most: [ℕ; ℕ; 𝟚] ^ 'at_most_natural' foreign {
+let at_most_computed: [ℕ; ℕ; 𝟚] ^ 'at_most_natural' foreign {
   0,      _      ^ yea,
   _ next, 0      ^ nay,
-  a next, b next ^ a at_most b
+  a next, b next ^ a at_most_computed b
 }
 
 let add: [ℕ; ℕ; ℕ] ^ 'add_natural' foreign {
@@ -85,9 +90,9 @@ let divide_leftover: [ℕ; ℕ; ℕ ∧ ℕ] ^ 'divide_leftover_natural' foreign
 
 let to_string: [ℕ; string] ^ 'natural_to_string' foreign
 
-bizen: ℕ hath_≍ { ≍ ^ equal }
+bizen: ℕ hath_≍ { ≍ ^ equal_computed }
 
-bizen: ℕ hath_≤ { ≤ ^ at_most }
+bizen: ℕ hath_⊑ { ⊑ ^ at_most_computed }
 
 bizen: ℕ hath_+ { + ^ add }
 
@@ -106,37 +111,37 @@ bizen: ℕ hath_% { % ^ divide_leftover }
 bizen: ℕ hath_to string { convert ^ to_string }
 
 ## the laws below are proved by induction on the structural models.
-let lemma_≤_reflect: [a: ℕ; (a ≤ a) = yea] ^ match a {
+let lemma_⊑_reflect: [a: ℕ; (a ⊑ a) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_≤_reflect
+  a′ next ^ a′ lemma_⊑_reflect
 }
 
-let lemma_≤_antisymmetry: [a, b: ℕ; >{≤, a ≤ b, b ≤ a, a ≍ b} = yea]
+let lemma_⊑_antisymmetry: [a, b: ℕ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea]
   ^ match a, b {
     0,       0       ^ reflect,
     0,       _ next  ^ reflect,
     _ next,  0       ^ reflect,
-    a′ next, b′ next ^ a′ lemma_≤_antisymmetry b′
+    a′ next, b′ next ^ a′ lemma_⊑_antisymmetry b′
   }
 
-let lemma_≤_transit: [a, b, c: ℕ; >{≤, a ≤ b, b ≤ c, a ≤ c} = yea]
+let lemma_⊑_transit: [a, b, c: ℕ; >{⊑, a ⊑ b, b ⊑ c, a ⊑ c} = yea]
   ^ match a, b, c {
-    0, _, _ ^ match b ≤ c {
+    0, _, _ ^ match b ⊑ c {
       yea;
       nay ^ reflect
     },
     _ next,  0,       _ ^ reflect,
-    a′ next, b′ next, 0 ^ match a′ ≤ b′ {
+    a′ next, b′ next, 0 ^ match a′ ⊑ b′ {
       yea;
       nay ^ reflect
     },
-    a′ next, b′ next, c′ next ^ a′ lemma_≤_transit b′ c′
+    a′ next, b′ next, c′ next ^ a′ lemma_⊑_transit b′ c′
   }
 
-let lemma_≤_total: [a, b: ℕ; (((a ≤ b) ≍ nay) ≤ (b ≤ a)) = yea] ^ match a, b {
+let lemma_⊑_total: [a, b: ℕ; (((a ⊑ b) ≍ nay) ⊑ (b ⊑ a)) = yea] ^ match a, b {
   0,       _       ^ reflect,
   _ next,  0       ^ reflect,
-  a′ next, b′ next ^ a′ lemma_≤_total b′
+  a′ next, b′ next ^ a′ lemma_⊑_total b′
 }
 
 let lemma_zero_+: [a: ℕ; (0 + a) = a] ^ match a {
@@ -206,19 +211,19 @@ let lemma_·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ match c {
       ((a lemma_·_+ (b · c′) b) symmetry)
 }
 
-bizen: ℕ order_partial {
-  ≤_reflect      ^ lemma_≤_reflect,
-  ≤_antisymmetry ^ lemma_≤_antisymmetry,
-  ≤_transit      ^ lemma_≤_transit,
+bizen: ℕ order_decidable {
+  ⊑_reflect      ^ lemma_⊑_reflect,
+  ⊑_antisymmetry ^ lemma_⊑_antisymmetry,
+  ⊑_transit      ^ lemma_⊑_transit,
   ## antisymmetry holdeth in `=`, by sound equality.
-  a ≤_= b below above ^
+  a ⊑_= b below above ^
     a lemma_≍_= b
-      ((_ ≤ (a ≍ b)) yea_transport above
-        ({c ^ >{≤, c, b ≤ a, a ≍ b}} yea_transport below
-          (a lemma_≤_antisymmetry b)))
+      ((_ ⊑ (a ≍ b)) yea_transport above
+        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below
+          (a lemma_⊑_antisymmetry b)))
 }
 
-bizen: ℕ order_total { ≤_total ^ lemma_≤_total }
+bizen: ℕ order_total_decidable { ⊑_total ^ lemma_⊑_total }
 
 bizen: ℕ monoid_+ {
   +_+      ^ lemma_+_+,
@@ -256,11 +261,6 @@ let lemma_≍_reflect: [a: ℕ; (a ≍ a) = yea] ^ match a {
 bizen: ℕ ≍_to_= {
   ≍_=       ^ lemma_≍_=,
   ≍_reflect ^ lemma_≍_reflect
-}
-
-bizen: ℕ semilattice_upper_bounded {
-  ⟂     ^ 0,
-  _ ⟂_⋎ ^ reflect
 }
 
 ## `next` is injective.
@@ -311,83 +311,80 @@ show let cancel_·: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a =
           ((p next) +_cancel ((p next) · a′) ((p next) · b′) equal))
   }
 
-## `a` is below `b` when `a` is smaller: `(a next) ≤ b`. as a relation it is
+## `a` is below `b` when `a` is smaller: `(a next) ⊑ b`. as a relation it is
 ## wellfounded, so recursion may follow it on a measure in `ℕ`.
-show let below: [a, b: ℕ; *] ^ ((a next) ≤ b) = yea
+show let <: [a, b: ℕ; *] ^ ((a next) ⊑ b) = yea
 
 ## what is not at most is above, and what is not below is at most.
-show let ≤_nay: [a, b: ℕ; above: (a ≤ b) = nay; b below a] ^ match a, b {
+show let ⊑_nay: [a, b: ℕ; above: (a ⊑ b) = nay; b < a] ^ match a, b {
   0,       _       ^ match above {},
   _ next,  0       ^ reflect,
-  a′ next, b′ next ^ a′ ≤_nay b′ above
+  a′ next, b′ next ^ a′ ⊑_nay b′ above
 }
 
-show let below_nay: [a, b: ℕ; above: ((a next) ≤ b) = nay; (b ≤ a) = yea]
+show let <_nay: [a, b: ℕ; above: ((a next) ⊑ b) = nay; (b ⊑ a) = yea]
   ^ match a, b {
     _,       0       ^ reflect,
     0,       _ next  ^ match above {},
-    a′ next, b′ next ^ a′ below_nay b′ above
+    a′ next, b′ next ^ a′ <_nay b′ above
   }
 
-let lemma_≤_next: [a: ℕ; (a ≤ (a next)) = yea] ^ match a {
+let lemma_⊑_next: [a: ℕ; (a ⊑ (a next)) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_≤_next
+  a′ next ^ a′ lemma_⊑_next
 }
 
 ## a number is at most a sum where it is the latter term.
-show let ≤_+_latter: [a, b: ℕ; (a ≤ (b + a)) = yea] ^ match a {
+show let ⊑_+_latter: [a, b: ℕ; (a ⊑ (b + a)) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ ≤_+_latter b
+  a′ next ^ a′ ⊑_+_latter b
 }
 
 ## a number is at most a sum where it is the former term.
-show let ≤_+_former: [a, b: ℕ; (a ≤ (a + b)) = yea]
-  ^ (a ≤ _) yea_transport (b lemma_+_commute a) (a ≤_+_latter b)
+show let ⊑_+_former: [a, b: ℕ; (a ⊑ (a + b)) = yea]
+  ^ (a ⊑ _) yea_transport (b lemma_+_commute a) (a ⊑_+_latter b)
 
 ## every number is below its next.
-show let below_next: [a: ℕ; a below (a next)] ^ a lemma_≤_reflect
+show let <_next: [a: ℕ; a < (a next)] ^ a lemma_⊑_reflect
 
 ## being below goeth through.
-show let below_transit: [a, b, c: ℕ; a below b; b below c; a below c] ^ {
+show let <_transit: [a, b, c: ℕ; a < b; b < c; a < c] ^ {
   d₀, d₁ ^
-    (a next) ≤_yea_transit b c d₀
-      (b ≤_yea_transit (b next) c (b lemma_≤_next) d₁)
+    (a next) ⊑_yea_transit b c d₀
+      (b ⊑_yea_transit (b next) c (b lemma_⊑_next) d₁)
 }
 
 ## no number is below itself.
-show let below_self: [a: ℕ; a below a; 𝟘] ^ match a {
+show let <_self: [a: ℕ; a < a; 𝟘] ^ match a {
   0       ^ {},
-  a′ next ^ a′ below_self
+  a′ next ^ a′ <_self
 }
 
 ## everything below `n` is accessible, by induction on `n`.
-let lemma_below_accessible: [a, b: ℕ; held: b below a; ℕ accessible below b]
-  ^ match a {
-    0       ^ match held {},
-    a′ next ^ {
-      c: ℕ, q: c below b ^
-        a′ lemma_below_accessible c ((c next) ≤_yea_transit b a′ q held)
-    } access
-  }
-
-show let below_wellfounded: ℕ wellfounded below ^ {
-  n ^ (n lemma_below_accessible) access
+let lemma_<_accessible: [a, b: ℕ; held: b < a; ℕ accessible < b] ^ match a {
+  0       ^ match held {},
+  a′ next ^ {
+    c: ℕ, q: c < b ^
+      a′ lemma_<_accessible c ((c next) ⊑_yea_transit b a′ q held)
+  } access
 }
+
+show let <_wellfounded: ℕ wellfounded < ^ {n ^ (n lemma_<_accessible) access}
 
 ## `p` holdeth a quotient and leftover that rebuild `n` when dividing by `e
 ## next`.
 let rebuild: [n, e: ℕ; q ⸴ r: ℕ ∧ ℕ; *] ^ ((q · (e next)) + r) = n
 
 ## `p` holdeth a leftover at most `e`.
-let bound: [e: ℕ; _ ⸴ r: ℕ ∧ ℕ; *] ^ (r ≤ e) = yea
+let bound: [e: ℕ; _ ⸴ r: ℕ ∧ ℕ; *] ^ (r ⊑ e) = yea
 
 ## a number at most `b` that is not `b` is below it.
-show let ≤_≭: [a, b: ℕ; held: (a ≤ b) = yea; apart: (a ≍ b) = nay; a below b]
+show let ⊑_≭: [a, b: ℕ; held: (a ⊑ b) = yea; apart: (a ≍ b) = nay; a < b]
   ^ match a, b {
     0,       0       ^ match apart {},
     0,       _ next  ^ reflect,
     _ next,  0       ^ match held {},
-    a′ next, b′ next ^ a′ ≤_≭ b′ held apart
+    a′ next, b′ next ^ a′ ⊑_≭ b′ held apart
   }
 
 let lemma_divide_step_rebuild
@@ -415,7 +412,7 @@ let lemma_divide_step_bound
     q ⸴ r ^
       (r ≍ e) inspect @𝟚 @{c ^ e bound (c if ((q next) ⸴ 0) (q ⸴ (r next)))} {
         yea, _     ^ reflect,
-        nay, known ^ r ≤_≭ e held known
+        nay, known ^ r ⊑_≭ e held known
       }
   }
 
@@ -439,23 +436,60 @@ show let %_rebuild
 
 ## the leftover of dividing by `e next` is at most `e`.
 show let %_leftover
-  : [n, e, q, r: ℕ; divided: (n % (e next)) = (q ⸴ r); (r ≤ e) = yea]
+  : [n, e, q, r: ℕ; divided: (n % (e next)) = (q ⸴ r); (r ⊑ e) = yea]
   ^ divided rewrite @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(e bound)
     (n lemma_divide_bound e)
 
 ## taking away at most `e` and adding it back giveth `e`.
-show let ∸_+: [a, b: ℕ; below: (b ≤ a) = yea; ((a ∸ b) + b) = a] ^ match a, b {
+show let ∸_+: [a, b: ℕ; below: (b ⊑ a) = yea; ((a ∸ b) + b) = a] ^ match a, b {
   _,       0       ^ reflect,
   0,       _ next  ^ match below {},
   a′ next, b′ next ^ next leibnitz (a′ ∸_+ b′ below)
 }
 
+## `a` is at most `b` when some number added to it giveth `b`. it is told by a
+## sum and not by steps, so that large literals are compared at once. the number
+## is on the right, where `+` waiteth for it and unfoldeth no literal.
+let at_most: [a, b: ℕ; *] ^ (a +) fibre b
+
+let lemma_⊑_≤: [a, b: ℕ; below: (a ⊑ b) = yea; a at_most b] ^ comatch {
+  preimage ^ b ∸ a,
+  reach    ^ (a +_commute (b ∸ a)) transit (b ∸_+ a below)
+}
+
+let lemma_≤_⊑: [a, b: ℕ; below: a at_most b; (a ⊑ b) = yea]
+  ^ (a ⊑ _) yea_transport (below.reach) (a ⊑_+_former (below.preimage))
+
+bizen: ℕ order {
+  ≤                 ^ at_most,
+  a ≤_proposition b ^
+    ≍_to_=_set fibre_proposition (a +) {
+      c₀, c₁, equal ^
+        a +_cancel c₀ c₁ >{transit, c₀ +_commute a, equal, a +_commute c₁}
+    } b,
+  a ≤_reflect           ^ a lemma_⊑_≤ a (a ⊑_reflect),
+  a ≤_transit b c ab bc ^
+    a lemma_⊑_≤ c (a ⊑_yea_transit b c (a lemma_≤_⊑ b ab) (b lemma_≤_⊑ c bc)),
+  a ≤_= b ab ba ^ a ⊑_= b (a lemma_≤_⊑ b ab) (b lemma_≤_⊑ a ba)
+}
+
+bizen: ℕ ⊑_to_≤ {
+  ⊑_≤ ^ lemma_⊑_≤,
+  ≤_⊑ ^ lemma_≤_⊑
+}
+
+# it cometh after the two orders, which its `⊔` is found by.
+bizen: ℕ semilattice_upper_bounded {
+  ⟂     ^ 0,
+  a ⟂_≤ ^ 0 lemma_⊑_≤ a reflect
+}
+
 ## taking away never groweth a number.
-show let ∸_≤: [a, b: ℕ; ((a ∸ b) ≤ a) = yea] ^ match a, b {
-  _,       0       ^ a lemma_≤_reflect,
+show let ∸_⊑: [a, b: ℕ; ((a ∸ b) ⊑ a) = yea] ^ match a, b {
+  _,       0       ^ a lemma_⊑_reflect,
   0,       _ next  ^ reflect,
   a′ next, b′ next ^
-    (a′ ∸ b′) ≤_yea_transit a′ (a′ next) (a′ ∸_≤ b′) (a′ lemma_≤_next)
+    (a′ ∸ b′) ⊑_yea_transit a′ (a′ next) (a′ ∸_⊑ b′) (a′ lemma_⊑_next)
 }
 
 ## nothing is left when taking from zero.

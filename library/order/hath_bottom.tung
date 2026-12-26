@@ -1,0 +1,3 @@
+## a type with a value `⟂`, the least or empty one, without laws.
+## `semilattice_upper_bounded` addeth that it is at most every value.
+show class hath_⟂: [carrier: *; *] { ⟂: carrier }

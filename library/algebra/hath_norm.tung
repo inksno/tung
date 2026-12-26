@@ -2,10 +2,10 @@ bring algebra/hath_negate.tung
 bring finite/two.tung
 bring number/float.tung
 bring number/integer.tung
-bring order/hath_at_most.tung
+bring order/hath_order_computed.tung
 
 show class hath_‖: [A: *; B: * out; *] { ‖: [A; B] }
 
-bizen: ℤ hath_‖ ℤ { integer ‖ ^ (+0 ≤ integer) if integer (integer -) }
+bizen: ℤ hath_‖ ℤ { integer ‖ ^ (+0 ⊑ integer) if integer (integer -) }
 
-bizen: float hath_‖ float { a ‖ ^ (0.0 ≤ a) if a (a -) }
+bizen: float hath_‖ float { a ‖ ^ (0.0 ⊑ a) if a (a -) }

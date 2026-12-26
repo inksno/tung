@@ -215,7 +215,7 @@ data Interface = Interface (Map.Map SymbolId Definition) Names (Map.Map SymbolId
 -- source references must survive type computation. keys and decoding both
 -- reject an interface without that provenance.
 interfaceVersion :: Word8
-interfaceVersion = 13
+interfaceVersion = 14
 
 instance Binary Interface where
   put (Interface own exports references levelNames) = put interfaceVersion >> put own >> put exports >> put references >> put levelNames

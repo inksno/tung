@@ -1,9 +1,9 @@
-bring class/equal_to_is.tung
-bring class/hath_equal.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_equal_computed.tung
 bring class/hath_to.tung
+bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring is.tung
 
 show type 𝟙: * { only: 𝟙 }
 
