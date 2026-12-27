@@ -297,7 +297,7 @@ renderRuntime = \case
       N.VIntervalValue _ -> True
       N.VPath {} -> True
       N.VGlue {} -> True
-      N.VConstant _ _ _ -> True
+      N.VConstant {} -> True
       _ -> False
     constructorName = lastQualifiedSegment . symbolName
 
@@ -508,7 +508,7 @@ runtimeMachine globals = machine
           (Just (_, operation), _, _) -> do
             values <- traverse settled arguments
             maybe (Left ("invalid runtime host call '" ++ key ++ "'")) (pure . fromHostValue) (traverse toHostValue values >>= operation)
-          (_, "effect_pure", [value]) -> pure (REffect (DPure value))
+          (_, "effect_unit", [value]) -> pure (REffect (DPure value))
           (_, "effect_bind", [action, continuation]) -> pure (REffect (DBind action continuation))
           _ -> pure (REffect (DHost key arguments))
 

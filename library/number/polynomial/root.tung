@@ -1,6 +1,7 @@
 bring algebra/continuum.tung
 bring algebra/group_add.tung
 bring algebra/hath_norm.tung
+bring algebra/power.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
@@ -31,6 +32,7 @@ bring order/order_decidable.tung
 # `continuum`. the norm of a polynomial is least somewhere: far away it is
 # great, and on a square halving findeth the least. there it is `zero`, since
 # otherwise some short step would make it less.
+
 ## a value from `zero` to `one`.
 let unit_interval: [@: R continuum; a: R; *]
   ^ (a nonnegative) ∧ ((one + (a -)) nonnegative)
@@ -45,7 +47,7 @@ let cell: [@: R continuum; n: ℕ; a, x: R; *]
   ^ ((((n power_two) · x) + (a -)) nonnegative) ∧
     (((a + one) + (((n power_two) · x) -)) nonnegative)
 
-let lemma_cell
+let cell_next
   : [@: R continuum; n: ℕ; a, x: R; held: n cell a x;
     ((n next) cell ((a + a) + (yea digit)) x) ∨
       ((n next) cell ((a + a) + (nay digit)) x)]
@@ -62,7 +64,8 @@ let lemma_cell
         (>{‥, n power_two, a, x, list~empty} solve
           (((v₀ · v₂) + (v₁ -)) + ((v₀ · v₂) + (v₁ -)))
           (((v₀ + v₀) · v₂) + (((v₁ + v₁) + zero) -)) reflect)) ⸴
-        ((((((n next) power_two) · x) + (((a + a) + one) -)) turn no) as
+        ((((((n next) power_two) · x) + (((a + a) + one) -)) -_nonnegative no)
+          as
           (>{‥, n power_two, a, x, list~empty} solve
             ((((v₀ + v₀) · v₂) + (((v₁ + v₁) + one) -)) -)
             ((((v₁ + v₁) + zero) + one) + (((v₀ + v₀) · v₂) -)) reflect)))
@@ -75,24 +78,24 @@ let square: [@: R continuum; n: ℕ; a, b, x, y: R; *]
 let mixed: [@: R continuum; n: ℕ; a, b: R; i: 𝟚; x, y: R; *]
   ^ ((n next) cell ((a + a) + (i digit)) x) ∧ (n cell b y)
 
-let lemma_mixed
+let mixed_next
   : [@: R continuum; n: ℕ; a, b: R; i: 𝟚; x, y: R; n mixed a b i x y;
     ((n next) square ((a + a) + (i digit)) ((b + b) + (yea digit)) x y) ∨
       ((n next) square ((a + a) + (i digit)) ((b + b) + (nay digit)) x y)]
-  ^ {p ⸴ q ^ match n lemma_cell b y q {
+  ^ {p ⸴ q ^ match n cell_next b y q {
     r inject₀ ^ (p ⸴ r) inject₀,
     r inject₁ ^ (p ⸴ r) inject₁
   }}
 
-let lemma_square
+let square_mixed
   : [@: R continuum; n: ℕ; a, b, x, y: R; n square a b x y;
     (n mixed a b yea x y) ∨ (n mixed a b nay x y)]
-  ^ {p ⸴ q ^ match n lemma_cell a x p {
+  ^ {p ⸴ q ^ match n cell_next a x p {
     r inject₀ ^ (r ⸴ q) inject₀,
     r inject₁ ^ (r ⸴ q) inject₁
   }}
 
-let lemma_whole: [@: R continuum; x: R; x unit_interval; 0 cell zero x] ^ {
+let zero_cell: [@: R continuum; x: R; x unit_interval; 0 cell zero x] ^ {
   above ⸴ under ^
     (above as (>{‥, x, list~empty} solve v₀ ((one · v₀) + (zero -)) reflect)) ⸴
       (under as
@@ -100,7 +103,7 @@ let lemma_whole: [@: R continuum; x: R; x unit_interval; 0 cell zero x] ^ {
           ((zero + one) + ((one · v₀) -)) reflect))
 }
 
-let lemma_near
+let cell_near
   : [@: R continuum; n: ℕ; a, x, y: R; n cell a x; n cell a y; n near x y]
   ^ {
     from ⸴ to, from′ ⸴ to′ ^
@@ -111,7 +114,7 @@ let lemma_near
           (one + (((v₀ · (v₂ + (v₃ -))) · (v₀ · (v₂ + (v₃ -)))) -)) reflect)
   }
 
-let lemma_place
+let place_cell
   : [@: R continuum; digits: [ℕ; 𝟚]; n: ℕ; a: R; equal: (digits whole n) = a;
     n cell a (digits place)]
   ^ ((digits place_from n) as
@@ -119,7 +122,7 @@ let lemma_place
     ((digits place_to n) as
       ({w ^ (w + one) + (((n power_two) · (digits place)) -)} leibnitz equal))
 
-let lemma_unit: [@: R continuum; digits: [ℕ; 𝟚]; (digits place) unit_interval]
+let unit: [@: R continuum; digits: [ℕ; 𝟚]; (digits place) unit_interval]
   ^ ((digits place_from 0) as
     (>{‥, digits place, list~empty} solve ((one · v₀) + (zero -)) v₀ reflect)) ⸴
     ((digits place_to 0) as
@@ -135,57 +138,57 @@ bundle slow: [@: R continuum; f: [R; R; R]; a, b: R; *] {
 
 ## a point of the unit square.
 bundle unit_point: [@: R continuum; *] {
-  former     : R,
-  latter     : R,
-  former_unit: former unit_interval,
-  latter_unit: latter unit_interval
+  fore     : R,
+  hind     : R,
+  fore_unit: fore unit_interval,
+  hind_unit: hind unit_interval
 }
 
 ## `f` goeth lower somewhere than anywhere in the region `P`.
 bundle lower: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] unit_point @R {
-  refute: [a, b: R; a P b; (((former f latter) + ((a f b) -)) nonnegative) ¬]
+  refute: [a, b: R; a P b; (((fore f hind) + ((a f b) -)) nonnegative) ¬]
 }
 
 let good: [@: R continuum; f: [R; R; R]; P: [R; R; *]; *] ^ (f lower P) ¬
 
-let lemma_good_proposition
-  : [@: R continuum; f: [R; R; R]; P: [R; R; *]; (f good P) proposition]
-  ^ {_ ^ {a: 𝟘, _ ^ a initial}} function_proposition
+let good_is_proposition
+  : [@: R continuum; f: [R; R; R]; P: [R; R; *]; (f good P) is_proposition]
+  ^ {_ ^ {a: 𝟘, _ ^ a initial}} function_is_proposition
 
-let lemma_lower
+let lower_transit
   : [@: R continuum; a, b, c: R; low: (a + (b -)) nonnegative;
     under: (b + (c -)) nonnegative; (a + (c -)) nonnegative]
   ^ (low add under) as
     (>{‥, a, b, c, list~empty} solve ((v₀ + (v₁ -)) + (v₁ + (v₂ -)))
       (v₀ + (v₂ -)) reflect)
 
-let lemma_cover
+let cover_lower
   : [@: R continuum; f: [R; R; R]; P, Q, S: [R; R; *]; kept: f good P;
     cover: [a, b: R; a P b; (a Q b) ∨ (a S b)]; q: f lower Q; s: f lower S; 𝟘]
-  ^ match ((q.former f q.latter) + ((s.former f s.latter) -)) continuum~either {
+  ^ match ((q.fore f q.hind) + ((s.fore f s.hind) -)) continuum~either {
     held inject₀ ^ comatch {
-      former       ^ s.former,
-      latter       ^ s.latter,
-      former_unit  ^ s.former_unit,
-      latter_unit  ^ s.latter_unit,
+      fore         ^ s.fore,
+      hind         ^ s.hind,
+      fore_unit    ^ s.fore_unit,
+      hind_unit    ^ s.hind_unit,
       a refute b p ^ {under ^ match a cover b p {
         q′ inject₀ ^
-          ((q.former f q.latter) lemma_lower (s.former f s.latter) (a f b) held
-            under) (a q.refute b q′),
+          ((q.fore f q.hind) lower_transit (s.fore f s.hind) (a f b) held under)
+            (a q.refute b q′),
         s′ inject₁ ^ under (a s.refute b s′)
       }}
     } kept,
     held inject₁ ^ comatch {
-      former       ^ q.former,
-      latter       ^ q.latter,
-      former_unit  ^ q.former_unit,
-      latter_unit  ^ q.latter_unit,
+      fore         ^ q.fore,
+      hind         ^ q.hind,
+      fore_unit    ^ q.fore_unit,
+      hind_unit    ^ q.hind_unit,
       a refute b p ^ {under ^ match a cover b p {
         q′ inject₀ ^ under (a q.refute b q′),
         s′ inject₁ ^
-          ((s.former f s.latter) lemma_lower (q.former f q.latter) (a f b)
+          ((s.fore f s.hind) lower_transit (q.fore f q.hind) (a f b)
             (held as
-              (>{‥, q.former f q.latter, s.former f s.latter, list~empty} solve
+              (>{‥, q.fore f q.hind, s.fore f s.hind, list~empty} solve
                 ((v₀ + (v₁ -)) -) (v₁ + (v₀ -)) reflect)) under)
             (a s.refute b s′)
       }}
@@ -194,49 +197,49 @@ let lemma_cover
 
 ## the digit of a half that is good, if either is.
 let choose: [@: R continuum; f: [R; R; R]; P: [𝟚; R; R; *]; 𝟚] ^ match (f
-  lemma_good_proposition (yea P)) ∨_¬ {
+  good_is_proposition (yea P)) ∨_¬ {
     _ inject₀ ^ yea,
     _ inject₁ ^ nay
   }
 
 ## of two halves that cover a good region the chosen one is good.
-let lemma_choose
+let choose_good
   : [@: R continuum; f: [R; R; R]; W: [R; R; *]; P: [𝟚; R; R; *];
     kept: f good W; cover: [a, b: R; a W b; (yea P a b) ∨ (nay P a b)];
     f good ((f choose P) P)]
-  ^ match (f lemma_good_proposition (yea P)) ∨_¬ {
+  ^ match (f good_is_proposition (yea P)) ∨_¬ {
     yes inject₀ ^ yes,
-    no inject₁  ^ {s ^ {q ^ f lemma_cover W (yea P) (nay P) kept cover q s} no}
+    no inject₁  ^ {s ^ {q ^ f cover_lower W (yea P) (nay P) kept cover q s} no}
   }
 
 ## digits whose every part is a good region.
 bundle course: [@: R continuum; f: [R; R; R]; *] {
-  former: [ℕ; 𝟚],
-  latter: [ℕ; 𝟚],
-  kept  : [n: ℕ; f good (n square (former whole n) (latter whole n))]
+  fore: [ℕ; 𝟚],
+  hind: [ℕ; 𝟚],
+  kept: [n: ℕ; f good (n square (fore whole n) (hind whole n))]
 }
 
 # the choice is a parameter, so that no proof here unfoldeth it.
-let former_at: [@: R continuum; choose: [[𝟚; R; R; *]; 𝟚]; n: ℕ; a, b: R; 𝟚]
+let fore_at: [@: R continuum; choose: [[𝟚; R; R; *]; 𝟚]; n: ℕ; a, b: R; 𝟚]
   ^ (n mixed a b) choose
 
 let narrow: [@: R continuum; n: ℕ; a, b: R; i, j: 𝟚; x, y: R; *]
   ^ (n next) square ((a + a) + (i digit)) ((b + b) + (j digit)) x y
 
-let latter_at: [@: R continuum; choose: [[𝟚; R; R; *]; 𝟚]; n: ℕ; a, b: R; 𝟚]
-  ^ (n narrow a b (choose former_at n a b)) choose
+let hind_at: [@: R continuum; choose: [[𝟚; R; R; *]; 𝟚]; n: ℕ; a, b: R; 𝟚]
+  ^ (n narrow a b (choose fore_at n a b)) choose
 
 let parts: [@: R continuum; choose: [[𝟚; R; R; *]; 𝟚]; ℕ; R ∧ R] ^ {
   0      ^ zero ⸴ zero,
   m next ^ (
     let a ^ (choose parts m) project₀
     let b ^ (choose parts m) project₁
-    yield ((a + a) + ((choose former_at m a b) digit)) ⸴
-      ((b + b) + ((choose latter_at m a b) digit))
+    yield ((a + a) + ((choose fore_at m a b) digit)) ⸴
+      ((b + b) + ((choose hind_at m a b) digit))
   )
 }
 
-let lemma_kept
+let square_good
   : [@: R continuum; f: [R; R; R]; choose: [[𝟚; R; R; *]; 𝟚];
     law: [W: [R; R; *]; P: [𝟚; R; R; *]; f good W;
       [a, b: R; a W b; (yea P a b) ∨ (nay P a b)]; f good ((P choose) P)];
@@ -247,15 +250,15 @@ let lemma_kept
     m next ^ (
       let a ^ (choose parts m) project₀
       let b ^ (choose parts m) project₁
-      let i ^ choose former_at m a b
+      let i ^ choose fore_at m a b
       yield (m mixed a b i) law (m narrow a b i)
-        ((m square a b) law (m mixed a b) (f lemma_kept choose law start m)
-          (m lemma_square a b)) (m lemma_mixed a b i)
+        ((m square a b) law (m mixed a b) (f square_good choose law start m)
+          (m square_mixed a b)) (m mixed_next a b i)
     )
   }
 
 ## the digits whose parts are `parts` write them.
-let lemma_parts
+let whole_parts
   : [@: R continuum; digits: [ℕ; 𝟚]; parts: [ℕ; R]; first: (0 parts) = zero;
     each: [n: ℕ;
       ((n next) parts) = (((n parts) + (n parts)) + ((n digits) digit))]; n: ℕ;
@@ -264,18 +267,17 @@ let lemma_parts
     0      ^ first symmetry,
     m next ^
       ({a ^ (a + a) + ((m digits) digit)} leibnitz
-        (digits lemma_parts parts first each m)) transit ((m each) symmetry)
+        (digits whole_parts parts first each m)) transit ((m each) symmetry)
   }
 
-let lemma_start: [@: R continuum; f: [R; R; R]; f good (0 square zero zero)] ^ {
+let start_good: [@: R continuum; f: [R; R; R]; f good (0 square zero zero)] ^ {
   l ^
-    (zero_nonnegative as (((l.former f l.latter) ring~+_-) symmetry))
-      (l.former l.refute l.latter
-        ((l.former lemma_whole l.former_unit) ⸴
-          (l.latter lemma_whole l.latter_unit)))
+    (zero_nonnegative as (((l.fore f l.hind) ring~+_-) symmetry))
+      (l.fore l.refute l.hind
+        ((l.fore zero_cell l.fore_unit) ⸴ (l.hind zero_cell l.hind_unit)))
 }
 
-let lemma_course
+let choose_course
   : [@: R continuum; f: [R; R; R]; choose: [[𝟚; R; R; *]; 𝟚];
     law: [W: [R; R; *]; P: [𝟚; R; R; *]; f good W;
       [a, b: R; a W b; (yea P a b) ∨ (nay P a b)]; f good ((P choose) P)];
@@ -283,30 +285,30 @@ let lemma_course
   ^ (
     let a: [ℕ; R] ^ {m ^ (choose parts m) project₀}
     let b: [ℕ; R] ^ {m ^ (choose parts m) project₁}
-    let p: [ℕ; 𝟚] ^ {m ^ choose former_at m (m a) (m b)}
-    let q: [ℕ; 𝟚] ^ {m ^ choose latter_at m (m a) (m b)}
+    let p: [ℕ; 𝟚] ^ {m ^ choose fore_at m (m a) (m b)}
+    let q: [ℕ; 𝟚] ^ {m ^ choose hind_at m (m a) (m b)}
     yield comatch {
-      former ^ p,
-      latter ^ q,
+      fore   ^ p,
+      hind   ^ q,
       n kept ^
-        ((q lemma_parts b reflect {m ^ reflect} n) symmetry) rewrite
-          (((p lemma_parts a reflect {m ^ reflect} n) symmetry) rewrite
-            (f lemma_kept choose law (f lemma_start) n))
+        ((q whole_parts b reflect {m ^ reflect} n) symmetry) rewrite
+          (((p whole_parts a reflect {m ^ reflect} n) symmetry) rewrite
+            (f square_good choose law (f start_good) n))
     }
   )
 
 let course_make: [@: R continuum; f: [R; R; R]; f course]
-  ^ f lemma_course (f choose) (f lemma_choose)
+  ^ f choose_course (f choose) (f choose_good)
 
 ## `f` is nowhere lower on the unit square than at a point of it.
 bundle least: [@: R continuum; f: [R; R; R]; *] unit_point @R {
   law: [a, b: R; a unit_interval; b unit_interval;
-    ((a f b) + ((former f latter) -)) nonnegative]
+    ((a f b) + ((fore f hind) -)) nonnegative]
 }
 
 ## `e` is the fall from `p` to `v`, which `limit` bounds at each halving, so
 ## it is nothing.
-let lemma_fall
+let fall_times
   : [@: R continuum; n: ℕ; p, v, w, limit: R; fall: (p + (v -)) nonnegative;
     low: (v + (w -)) nonnegative;
     bound: (limit + (((n power_two) · (p + (w -))) -)) nonnegative;
@@ -327,7 +329,7 @@ let lemma_fall
       ({t ^ limit + (t -)} leibnitz ((n times_one (p + (v -))) symmetry))
   )
 
-let lemma_least
+let slow_least
   : [@: R continuum; f: [R; R; R]; p, q: R; s: f slow p q; n: ℕ; c, d: R;
     p_cell: n cell c p; q_cell: n cell d q; kept: f good (n square c d);
     a, b: R; a_unit: a unit_interval; b_unit: b unit_interval;
@@ -337,47 +339,48 @@ let lemma_least
     yes inject₀ ^ yes,
     no inject₁  ^
       (comatch {
-        former           ^ a,
-        latter           ^ b,
-        former_unit      ^ a_unit,
-        latter_unit      ^ b_unit,
+        fore             ^ a,
+        hind             ^ b,
+        fore_unit        ^ a_unit,
+        hind_unit        ^ b_unit,
         x refute y cells ^ {
           low ^
-            (n lemma_fall (p f q) (a f b) (x f y) s.limit fall low
-              (n s.bound x y (n lemma_near c p x p_cell (cells project₀))
-                (n lemma_near d q y q_cell (cells project₁)))) no
+            (n fall_times (p f q) (a f b) (x f y) s.limit fall low
+              (n s.bound x y (n cell_near c p x p_cell (cells project₀))
+                (n cell_near d q y q_cell (cells project₁)))) no
         }
       } kept) initial
   }
 
-let lemma_course_least
+let course_least
   : [@: R continuum; f: [R; R; R]; c: f course;
-    s: f slow (c.former place) (c.latter place); f least]
+    s: f slow (c.fore place) (c.hind place); f least]
   ^ comatch {
-    former                ^ c.former place,
-    latter                ^ c.latter place,
-    former_unit           ^ c.former lemma_unit,
-    latter_unit           ^ c.latter lemma_unit,
+    fore                  ^ c.fore place,
+    hind                  ^ c.hind place,
+    fore_unit             ^ c.fore unit,
+    hind_unit             ^ c.hind unit,
     a law b a_unit b_unit ^ match ((a f b) +
-      (((c.former place) f (c.latter place)) -)) decide {
+      (((c.fore place) f (c.hind place)) -)) decide {
         yes inject₀ ^ yes,
         no inject₁  ^ (
           let fall
-            ^ (((a f b) + (((c.former place) f (c.latter place)) -)) turn no) as
-              (>{‥, a f b, (c.former place) f (c.latter place), list~empty}
-                solve ((v₀ + (v₁ -)) -) (v₁ + (v₀ -)) reflect)
+            ^ (((a f b) + (((c.fore place) f (c.hind place)) -)) -_nonnegative
+              no) as
+              (>{‥, a f b, (c.fore place) f (c.hind place), list~empty} solve
+                ((v₀ + (v₁ -)) -) (v₁ + (v₀ -)) reflect)
           yield
-            ((((((c.former place) f (c.latter place)) + ((a f b) -))
+            ((((((c.fore place) f (c.hind place)) + ((a f b) -))
               continuum~archimedean s.limit {
                 n ^
-                  f lemma_least (c.former place) (c.latter place) s n
-                    (c.former whole n) (c.latter whole n)
-                    (c.former lemma_place n (c.former whole n) reflect)
-                    (c.latter lemma_place n (c.latter whole n) reflect)
-                    (n c.kept) a b a_unit b_unit fall
+                  f slow_least (c.fore place) (c.hind place) s n
+                    (c.fore whole n) (c.hind whole n)
+                    (c.fore place_cell n (c.fore whole n) reflect)
+                    (c.hind place_cell n (c.hind whole n) reflect) (n c.kept) a
+                    b a_unit b_unit fall
               }) as
-              (>{‥, a f b, (c.former place) f (c.latter place), list~empty}
-                solve ((v₁ + (v₀ -)) -) (v₀ + (v₁ -)) reflect)) no) initial
+              (>{‥, a f b, (c.fore place) f (c.hind place), list~empty} solve
+                ((v₁ + (v₀ -)) -) (v₀ + (v₁ -)) reflect)) no) initial
         )
       }
   }
@@ -388,10 +391,10 @@ let least_make
   : [@: R continuum; f: [R; R; R]; each: [a, b: R; f slow a b]; f least]
   ^ (
     let c ^ f course_make
-    let p ^ c.former place
-    let q ^ c.latter place
+    let p ^ c.fore place
+    let q ^ c.hind place
     let s ^ p each q
-    yield f lemma_course_least c s
+    yield f course_least c s
   )
 
 ## a bound on the norm of `f` where the norm is at most `reach`.
@@ -402,7 +405,7 @@ bundle bounded: [@: R continuum; f: [R complex; R complex]; reach: R; *] {
     (limit + (((h f) ‖) -)) nonnegative]
 }
 
-let lemma_bounded
+let grow_bounded
   : [@: R continuum; c, h, v: R complex; k, r: R; r_nonnegative: r nonnegative;
     near: (r + ((h ‖) -)) nonnegative; held: (k + ((v ‖) -)) nonnegative;
     ((((c ‖) + (c ‖)) + ((r · k) + (r · k))) + (((c + (h · v)) ‖) -))
@@ -439,7 +442,7 @@ let value_within
             ((r_nonnegative multiply k.limit_nonnegative) add
               (r_nonnegative multiply k.limit_nonnegative)),
         h bound near ^
-          c lemma_bounded h (m value a h) k.limit r r_nonnegative near
+          c grow_bounded h (m value a h) k.limit r r_nonnegative near
             (h k.bound near)
       }
     )
@@ -453,7 +456,7 @@ bundle far: [@: R continuum; f: [R complex; R complex]; least: R; *] {
     (((z f) ‖) + (least -)) nonnegative]
 }
 
-let lemma_grow
+let grow_beyond
   : [@: R continuum; c, z, v: R complex; r, b, m, t: R;
     r_nonnegative: r nonnegative; b_nonnegative: b nonnegative;
     made: (m · b) = ((t + t) + ((c ‖) + (c ‖)));
@@ -476,30 +479,30 @@ let lemma_grow
           reflect))
   )
 
-## `c + z · f` is at least `t` far away, where what
-## `z` multiplieth is somewhere at least a positive value.
+## `c + z · f` is at least `t` far away, where what `z` multiplieth is somewhere
+## at least a positive value.
 let grow_step
   : [@: R continuum; c: R complex; f: [R complex; R complex]; m, t: R;
     m_positive: m positive; t_nonnegative: t nonnegative; g: f far m;
     {z ^ c + (z · (z f))} far t]
   ^ (
     let total ^ (t + t) + ((c ‖) + (c ‖))
-    let b ^ (m invert m_positive) · total
+    let b ^ (m continuum~reciprocate m_positive) · total
     let total_nonnegative: total nonnegative
       ^ (t_nonnegative add t_nonnegative) add
         ((c ‖_nonnegative) add (c ‖_nonnegative))
     let b_nonnegative: b nonnegative
-      ^ (m invert_nonnegative m_positive) multiply total_nonnegative
+      ^ (m reciprocal_nonnegative m_positive) multiply total_nonnegative
     let made: (m · b) = total
-      ^ ((>{‥, m, m invert m_positive, total, list~empty} solve (v₀ · (v₁ · v₂))
-        ((v₀ · v₁) · v₂) reflect) transit
-        ((_ · total) leibnitz (m ·_invert m_positive))) transit
+      ^ ((>{‥, m, m continuum~reciprocate m_positive, total, list~empty} solve
+        (v₀ · (v₁ · v₂)) ((v₀ · v₁) · v₂) reflect) transit
+        ((_ · total) leibnitz (m continuum~·_reciprocate m_positive))) transit
         (>{‥, total, list~empty} solve (one · v₀) v₀ reflect)
     yield comatch {
       radius             ^ g.radius + b,
       radius_nonnegative ^ g.radius_nonnegative add b_nonnegative,
       z grow beyond      ^
-        c lemma_grow z (z f) g.radius b m t g.radius_nonnegative b_nonnegative
+        c grow_beyond z (z f) g.radius b m t g.radius_nonnegative b_nonnegative
           made beyond
           (z g.grow
             ((beyond add b_nonnegative) as
@@ -512,11 +515,11 @@ let grow_step
 ## is far away at least any value.
 let value_beyond
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero; t: R; t_nonnegative: t nonnegative;
+    nonzero: a ≠ zero; t: R; t_nonnegative: t nonnegative;
     ((c ‥ l) value a _) far t]
   ^ match l {
     list~empty ^
-      c grow_step {_ ^ a} (a ‖) t (a ‖_positive apart) t_nonnegative
+      c grow_step {_ ^ a} (a ‖) t (a ‖_positive nonzero) t_nonnegative
         (comatch {
           radius ^ zero,
           radius_nonnegative ^ zero_nonnegative,
@@ -524,7 +527,7 @@ let value_beyond
         }),
     d ‥ m ^
       c grow_step ((d ‥ m) value a _) one t one_positive t_nonnegative
-        (d value_beyond m a apart one one_nonnegative)
+        (d value_beyond m a nonzero one one_nonnegative)
   }
 
 ## the point of the square of half width `s` that `x` and `y` of the unit
@@ -532,7 +535,7 @@ let value_beyond
 let point: [@: R continuum; s, x, y: R; R complex]
   ^ (((s + s) · x) + (s -)) +i (((s + s) · y) + (s -))
 
-let lemma_side
+let side
   : [@: R continuum; s, x, u: R;
     ((((s + s) · u) + (s -)) + ((((s + s) · x) + (s -)) -)) =
       (((s + s) · (x + (u -))) -)]
@@ -540,7 +543,7 @@ let lemma_side
   ((((v₀ + v₀) · v₂) + (v₀ -)) + ((((v₀ + v₀) · v₁) + (v₀ -)) -))
   (((v₀ + v₀) · (v₁ + (v₂ -))) -) reflect
 
-let lemma_distance
+let distance
   : [@: R continuum; s, x, y, x′, y′, m: R;
     x_near: (one + (((m · (x + (x′ -))) · (m · (x + (x′ -)))) -)) nonnegative;
     y_near: (one + (((m · (y + (y′ -))) · (m · (y + (y′ -)))) -)) nonnegative;
@@ -556,12 +559,11 @@ let lemma_distance
           ((((v₀ · v₁) -) · ((v₀ · v₁) -)) + (((v₀ · v₂) -) · ((v₀ · v₂) -))))
           -)) reflect) transit
       ({w ^ (((s + s) · (s + s)) + ((s + s) · (s + s))) + (((m · m) · (w ‖)) -)}
-        leibnitz
-        ((+i leibnitz_both (s lemma_side x x′) (s lemma_side y y′)) symmetry)))
+        leibnitz ((+i leibnitz_both (s side x x′) (s side y y′)) symmetry)))
 
 ## a change of `c` by `w`, with `m · m · (w ‖)` at most `e`, lesseneth its norm
 ## by at most `(c ‖) + e` over `m`.
-let lemma_change
+let change
   : [@: R continuum; c, w: R complex; m, e: R; m_nonnegative: m nonnegative;
     held: (e + (((m · m) · (w ‖)) -)) nonnegative;
     (((c ‖) + e) + ((m · ((c ‖) + (((c + w) ‖) -))) -)) nonnegative]
@@ -588,12 +590,12 @@ let value_on_square
     s, x, y: R; {x, y ^ ((c ‥ l) value a (s point x y)) ‖} slow x y]
   ^ (
     let z ^ s point x y
-    let e ^ c make_expand l a z
+    let e ^ c polynomial~make l a z
     let r ^ ((s + s) · (s + s)) + ((s + s) · (s + s))
     let r_nonnegative: r nonnegative
       ^ ((s + s) square_nonnegative) add ((s + s) square_nonnegative)
     let k ^ e.rest value_within a r r_nonnegative
-    let base: e.base = ((c ‥ l) value a z) ^ e expand_base
+    let base: e.base = ((c ‥ l) value a z) ^ e expansion_base
     yield comatch {
       limit                       ^ (((c ‥ l) value a z) ‖) + (r · k.limit),
       n bound x′ y′ x_near y_near ^ (
@@ -604,7 +606,7 @@ let value_on_square
             (>{‥, m, list~empty} solve ((v₀ + (one -)) + one) v₀ reflect)
         let h ^ (s point x′ y′) + (z -)
         let far_near: (r + (((m · m) · (h ‖)) -)) nonnegative
-          ^ s lemma_distance x y x′ y′ m x_near y_near
+          ^ s distance x y x′ y′ m x_near y_near
         let near: (r + ((h ‖) -)) nonnegative
           ^ (far_near add
             (((above multiply above) add (above add above)) multiply
@@ -628,8 +630,7 @@ let value_on_square
             (((c ‥ l) value a _) leibnitz
               (>{‥, z, s point x′ y′, list~empty} solve (v₀ + (v₁ + (v₀ -))) v₁
                 reflect))
-        yield (e.base lemma_change (h · q) m (r · k.limit) m_nonnegative part)
-          as
+        yield (e.base change (h · q) m (r · k.limit) m_nonnegative part) as
           (({
             b ^
               ((b ‖) + (r · k.limit)) +
@@ -646,13 +647,14 @@ let value_on_square
 
 # the norm of a polynomial taketh its least value over the whole plane: far away
 # it is great, and the rest lieth in a square.
+
 ## a polynomial's norm is nowhere less than at `place`.
 bundle low: [@: R continuum; f: [R complex; R complex]; *] {
   place: R complex,
   law  : [z: R complex; (((z f) ‖) + (((place f) ‖) -)) nonnegative]
 }
 
-let lemma_beyond
+let square_beyond
   : [@: R continuum; a, b, r: R; r_nonnegative: r nonnegative;
     held: (a + ((r + one) -)) nonnegative;
     (((a · a) + (b · b)) + (r -)) nonnegative]
@@ -669,116 +671,115 @@ let lemma_beyond
         (((v₀ · v₀) + (v₁ · v₁)) + (v₂ -)) reflect)
   )
 
-let lemma_twice: [@: R continuum; s: R; s positive; (s + s) positive] ^ {
-  held ^ s positive_+ s held (held positive_nonnegative)
+let twice: [@: R continuum; s: R; s positive; (s + s) positive] ^ {
+  held ^ s positive_+ s held (held positive_to_nonnegative)
 }
 
 ## the unit interval's name for `a`.
 let name: [@: R continuum; s: R; s_positive: s positive; a: R; R]
-  ^ (a + s) · ((s + s) invert (s lemma_twice s_positive))
+  ^ (a + s) · ((s + s) continuum~reciprocate (s twice s_positive))
 
-let lemma_name
+let name_unit_interval
   : [@: R continuum; s: R; s_positive: s positive; a: R;
     above: (a + s) nonnegative; under: (s + (a -)) nonnegative;
     (s name s_positive a) unit_interval]
   ^ (
-    let d ^ s lemma_twice s_positive
-    let i_nonnegative ^ (s + s) invert_nonnegative d
+    let d ^ s twice s_positive
+    let i_nonnegative ^ (s + s) reciprocal_nonnegative d
     yield (above multiply i_nonnegative) ⸴
       ((under multiply i_nonnegative) as
-        ((>{‥, s, a, (s + s) invert d, list~empty} solve ((v₀ + (v₁ -)) · v₂)
-          (((v₀ + v₀) · v₂) + (((v₁ + v₀) · v₂) -)) reflect) transit
-          ((_ + (((a + s) · ((s + s) invert d)) -)) leibnitz
-            ((s + s) ·_invert d))))
+        ((>{‥, s, a, (s + s) continuum~reciprocate d, list~empty} solve
+          ((v₀ + (v₁ -)) · v₂) (((v₀ + v₀) · v₂) + (((v₁ + v₀) · v₂) -))
+          reflect) transit
+          ((_ + (((a + s) · ((s + s) continuum~reciprocate d)) -)) leibnitz
+            ((s + s) continuum~·_reciprocate d))))
   )
 
-let lemma_name_back
+let name_back
   : [@: R continuum; s: R; s_positive: s positive; a: R;
     (((s + s) · (s name s_positive a)) + (s -)) = a]
   ^ (
-    let d ^ s lemma_twice s_positive
+    let d ^ s twice s_positive
     yield
-      (>{‥, s, a, (s + s) invert d, list~empty} solve
+      (>{‥, s, a, (s + s) continuum~reciprocate d, list~empty} solve
         (((v₀ + v₀) · ((v₁ + v₀) · v₂)) + (v₀ -))
         ((((v₀ + v₀) · v₂) · (v₁ + v₀)) + (v₀ -)) reflect) transit
-      (({i ^ (i · (a + s)) + (s -)} leibnitz ((s + s) ·_invert d)) transit
+      (({i ^ (i · (a + s)) + (s -)} leibnitz
+        ((s + s) continuum~·_reciprocate d)) transit
         (>{‥, s, a, list~empty} solve ((one · (v₁ + v₀)) + (v₀ -)) v₁ reflect))
   )
 
-let lemma_inside
+let inside
   : [@: R continuum; f: [R complex; R complex]; s: R; s_positive: s positive;
     m: {x, y ^ ((s point x y) f) ‖} least; a, b: R;
     a_above: (a + s) nonnegative; a_under: (s + (a -)) nonnegative;
     b_above: (b + s) nonnegative; b_under: (s + (b -)) nonnegative;
-    ((((a +i b) f) ‖) + ((((s point m.former m.latter) f) ‖) -)) nonnegative]
+    ((((a +i b) f) ‖) + ((((s point m.fore m.hind) f) ‖) -)) nonnegative]
   ^ ((s name s_positive a) m.law (s name s_positive b)
-    (s lemma_name s_positive a a_above a_under)
-    (s lemma_name s_positive b b_above b_under)) as
-    ({z ^ ((z f) ‖) + ((((s point m.former m.latter) f) ‖) -)} leibnitz
-      (+i leibnitz_both (s lemma_name_back s_positive a)
-        (s lemma_name_back s_positive b)))
+    (s name_unit_interval s_positive a a_above a_under)
+    (s name_unit_interval s_positive b b_above b_under)) as
+    ({z ^ ((z f) ‖) + ((((s point m.fore m.hind) f) ‖) -)} leibnitz
+      (+i leibnitz_both (s name_back s_positive a) (s name_back s_positive b)))
 
-let lemma_all
+let all
   : [@: R continuum; f: [R complex; R complex]; g: f far ((zero f) ‖);
     s_positive: (g.radius + one) positive;
     m: {x, y ^ (((g.radius + one) point x y) f) ‖} least; a, b: R;
-    ((((a +i b) f) ‖) + (((((g.radius + one) point m.former m.latter) f) ‖) -))
+    ((((a +i b) f) ‖) + (((((g.radius + one) point m.fore m.hind) f) ‖) -))
       nonnegative]
   ^ (
     let s ^ g.radius + one
     let s_nonnegative: s nonnegative ^ g.radius_nonnegative add one_nonnegative
-    let centre
-      : (((zero f) ‖) + ((((s point m.former m.latter) f) ‖) -)) nonnegative
+    let centre: (((zero f) ‖) + ((((s point m.fore m.hind) f) ‖) -)) nonnegative
       ^ (
         let above: ((zero @R) + s) nonnegative
           ^ s_nonnegative as (>{‥, s, list~empty} solve v₀ (zero + v₀) reflect)
         let under: (s + ((zero @R) -)) nonnegative
           ^ s_nonnegative as
             (>{‥, s, list~empty} solve v₀ (v₀ + (zero -)) reflect)
-        yield f lemma_inside s s_positive m zero zero above under above under
+        yield f inside s s_positive m zero zero above under above under
       )
     let outside
       : [far_off: (((a · a) + (b · b)) + (g.radius -)) nonnegative;
-        ((((a +i b) f) ‖) + ((((s point m.former m.latter) f) ‖) -))
-          nonnegative]
+        ((((a +i b) f) ‖) + ((((s point m.fore m.hind) f) ‖) -)) nonnegative]
       ^ (((a +i b) g.grow far_off) add centre) as
         (>{‥,
           ((a +i b) f) ‖,
           (zero f) ‖,
-          ((s point m.former m.latter) f) ‖,
+          ((s point m.fore m.hind) f) ‖,
           list~empty
         } solve ((v₀ + (v₁ -)) + (v₁ + (v₂ -))) (v₀ + (v₂ -)) reflect)
     let r ^ g.radius
     let turned
       : [t: R; no: ((t + s) nonnegative) ¬; ((t -) + ((r + one) -)) nonnegative]
-      ^ ((t + s) turn no) as
+      ^ ((t + s) -_nonnegative no) as
         (>{‥, t, r, list~empty} solve ((v₀ + (v₁ + one)) -)
           ((v₀ -) + ((v₁ + one) -)) reflect)
     let turned_back
       : [t: R; no: ((s + (t -)) nonnegative) ¬; (t + ((r + one) -)) nonnegative]
-      ^ ((s + (t -)) turn no) as
+      ^ ((s + (t -)) -_nonnegative no) as
         (>{‥, t, r, list~empty} solve (((v₁ + one) + (v₀ -)) -)
           (v₀ + ((v₁ + one) -)) reflect)
     yield match (a + s) decide, (s + (a -)) decide, (b + s) decide, (s +
       (b -)) decide {
         no inject₁, _, _, _ ^
-          (((a -) lemma_beyond b r g.radius_nonnegative (a turned no)) as
+          (((a -) square_beyond b r g.radius_nonnegative (a turned no)) as
             (>{‥, a, b, r, list~empty} solve
               ((((v₀ -) · (v₀ -)) + (v₁ · v₁)) + (v₂ -))
               (((v₀ · v₀) + (v₁ · v₁)) + (v₂ -)) reflect)) outside,
         yes inject₀, no inject₁, _, _ ^
-          (a lemma_beyond b r g.radius_nonnegative (a turned_back no)) outside,
+          (a square_beyond b r g.radius_nonnegative (a turned_back no)) outside,
         yes inject₀, also inject₀, no inject₁, _ ^
-          (((b -) lemma_beyond a r g.radius_nonnegative (b turned no)) as
+          (((b -) square_beyond a r g.radius_nonnegative (b turned no)) as
             (>{‥, a, b, r, list~empty} solve
               ((((v₁ -) · (v₁ -)) + (v₀ · v₀)) + (v₂ -))
               (((v₀ · v₀) + (v₁ · v₁)) + (v₂ -)) reflect)) outside,
         yes inject₀, also inject₀, more inject₀, no inject₁ ^
-          ((b lemma_beyond a r g.radius_nonnegative (b turned_back no)) as
+          ((b square_beyond a r g.radius_nonnegative (b turned_back no)) as
             (>{‥, a, b, r, list~empty} solve (((v₁ · v₁) + (v₀ · v₀)) + (v₂ -))
               (((v₀ · v₀) + (v₁ · v₁)) + (v₂ -)) reflect)) outside,
         p inject₀, q inject₀, u inject₀, v inject₀ ^
-          f lemma_inside s s_positive m a b p q u v
+          f inside s s_positive m a b p q u v
       }
   )
 
@@ -786,11 +787,11 @@ let lemma_all
 ## not `zero` is least somewhere.
 let low_make
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero; ((c ‥ l) value a _) low]
+    nonzero: a ≠ zero; ((c ‥ l) value a _) low]
   ^ (
     let f: [R complex; R complex] ^ (c ‥ l) value a _
     let g: f far ((zero f) ‖)
-      ^ c value_beyond l a apart ((zero f) ‖) ((zero f) ‖_nonnegative)
+      ^ c value_beyond l a nonzero ((zero f) ‖) ((zero f) ‖_nonnegative)
     let s ^ g.radius + one
     let s_positive: s positive ^ {
       held ^
@@ -801,8 +802,8 @@ let low_make
     let m: {x, y ^ ((s point x y) f) ‖} least ^ {x, y ^ ((s point x y) f) ‖}
       least_make (c value_on_square l a s)
     yield comatch {
-      place ^ s point m.former m.latter,
-      z law ^ match z { a +i b ^ f lemma_all g s_positive m a b }
+      place ^ s point m.fore m.hind,
+      z law ^ match z { a +i b ^ f all g s_positive m a b }
     }
   )
 
@@ -812,7 +813,7 @@ bundle lowest: [@: R continuum; f: [R complex; R complex]; size: ℕ; *] {
   order: ℕ,
   within: (order ⊑ size) = yea,
   lead: R complex,
-  lead_apart: lead ≠ zero,
+  lead_nonzero: lead ≠ zero,
   rest: [R complex; R complex],
   rest_bounded: rest bounded one,
   law: [h: R complex; (h f) = ((h power order) · (lead + (h · (h rest))))]
@@ -820,14 +821,14 @@ bundle lowest: [@: R continuum; f: [R complex; R complex]; size: ℕ; *] {
 
 ## a polynomial with a coefficient that is not `zero` hath a least power.
 let lowest_make
-  : [@: R continuum; l: (R complex) list; a: R complex; apart: a ≠ zero;
+  : [@: R continuum; l: (R complex) list; a: R complex; nonzero: a ≠ zero;
     (l value a _) lowest (l cardinality)]
   ^ match l {
     list~empty ^ comatch {
       order        ^ 0,
       within       ^ reflect,
       lead         ^ a,
-      lead_apart   ^ apart,
+      lead_nonzero ^ nonzero,
       rest         ^ {_ ^ zero},
       rest_bounded ^ comatch {
         limit             ^ zero,
@@ -841,14 +842,14 @@ let lowest_make
     },
     c ‥ m ^ match c ring_complex~zero_decide {
       equal inject₀ ^ (
-        let k ^ m lowest_make a apart
+        let k ^ m lowest_make a nonzero
         yield comatch {
           order  ^ k.order next,
           within ^
             ((c ‥_cardinality m) symmetry) rewrite @ℕ @((m cardinality) next)
               @((c ‥ m) cardinality) @{n ^ ((k.order next) ⊑ n) = yea} k.within,
           lead         ^ k.lead,
-          lead_apart   ^ k.lead_apart,
+          lead_nonzero ^ k.lead_nonzero,
           rest         ^ k.rest,
           rest_bounded ^ k.rest_bounded,
           h law        ^
@@ -862,7 +863,7 @@ let lowest_make
         order ^ 0,
         within ^ reflect,
         lead ^ c,
-        lead_apart ^ other,
+        lead_nonzero ^ other,
         rest ^ m value a _,
         rest_bounded ^ m value_within a one one_nonnegative,
         h law ^ >{‥, c, h, m value a h, list~empty} solve (v₀ + (v₁ · v₂))
@@ -873,25 +874,26 @@ let lowest_make
 
 # some power turneth any value of the plane that is not `zero` so that its
 # real part is below `zero`.
+
 ## a value whose every product with an `n`th power hath a nonnegative real part
 ## is `zero`.
 let able: [@: R continuum; n: ℕ; *]
   ^ [c: R complex; each: [w: R complex; ((c · (w power n)) real) nonnegative];
     c = zero]
 
-let lemma_four
-  : [@: R continuum; c: R complex; right: ((c · one) real) nonnegative;
-    left: ((c · (one -)) real) nonnegative;
+let four
+  : [@: R continuum; c: R complex; hind: ((c · one) real) nonnegative;
+    fore: ((c · (one -)) real) nonnegative;
     above: ((c · complex~unit) real) nonnegative;
     under: ((c · (complex~unit -)) real) nonnegative; c = zero]
   ^ match c {
     a +i b ^
       +i leibnitz_both
         (a both
-          (right as
+          (hind as
             (>{‥, a, b, list~empty} solve (((v₁ · zero) -) + (v₀ · one)) v₀
               reflect))
-          (left as
+          (fore as
             (>{‥, a, b, list~empty} solve (((v₁ · (zero -)) -) + (v₀ · (one -)))
               (v₀ -) reflect)))
         (b both
@@ -935,7 +937,7 @@ let sign
     }
   }
 
-let odd_power
+let power_odd
   : [@: R continuum; w, z: R complex; n: ℕ; equal: (w · w) = z;
     (w power ((n double) next)) = (w · (z power n))]
   ^ (w · _) leibnitz
@@ -949,22 +951,22 @@ let able_odd: [@: R continuum; n: ℕ; ((n double) next) (able @R)] ^ {
     let below: ((i -) · (i -)) = (one -)
       ^ (>{‥, i, list~empty} solve ((v₀ -) · (v₀ -)) (v₀ · v₀) reflect) transit
         unit_square
-    let right ^ c probe k each one one (k one_power)
-    let left
+    let hind ^ c probe k each one one (k one_power)
+    let fore
       ^ c probe k each (one -) (one -)
-        ((((one @(R complex)) -) odd_power one n
+        ((((one @(R complex)) -) power_odd one n
           (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -)) single
             reflect)) transit
           ((((one -) · _) leibnitz (n one_power)) transit
             (>{‥, (one @(R complex)), list~empty} solve ((one -) · one) (one -)
               reflect)))
     let first: (i power k) = (i · ((one -) power n))
-      ^ i odd_power (one -) n unit_square
+      ^ i power_odd (one -) n unit_square
     let second: ((i -) power k) = ((i -) · ((one -) power n))
-      ^ (i -) odd_power (one -) n below
+      ^ (i -) power_odd (one -) n below
     yield match n (sign @R) {
       equal inject₀ ^
-        c lemma_four right left
+        c four hind fore
           (c probe k each i i
             (first transit
               (((i · _) leibnitz equal) transit
@@ -974,7 +976,7 @@ let able_odd: [@: R continuum; n: ℕ; ((n double) next) (able @R)] ^ {
               ((((i -) · _) leibnitz equal) transit
                 (>{‥, i, list~empty} solve ((v₀ -) · one) (v₀ -) reflect)))),
       equal inject₁ ^
-        c lemma_four right left
+        c four hind fore
           (c probe k each (i -) i
             (second transit
               ((((i -) · _) leibnitz equal) transit
@@ -1049,28 +1051,28 @@ let able_twice
       }
   }
 
-let lemma_half
+let half
   : [P: [ℕ; *]; n: ℕ; odd: [m: ℕ; (m ⊑ n) = yea; ((m double) next) P];
     even: [m: ℕ; m natural~< n; ((m next) double) P]; (n next) P]
   ^ match n {
     0      ^ 0 odd reflect,
-    k next ^ {m ^ (m next) P} lemma_half k even {
+    k next ^ {m ^ (m next) P} half k even {
       m, held ^
-        (m next) odd ((m next) ⊑_yea_transit k (k next) held (k ⊑_+_former 1))
+        (m next) odd ((m next) ⊑_yea_transit k (k next) held (k ⊑_+_fore 1))
     }
   }
 
-let lemma_able
+let able_fuel
   : [@: R continuum; fuel, n: ℕ; held: n natural~< fuel;
     root: [R complex; R complex];
     law: [z: R complex; ((z root) · (z root)) = z]; (n next) (able @R)]
   ^ match fuel {
     0      ^ match held {},
     f next ^
-      (able @R) lemma_half n {m, _ ^ m (able_odd @R)} {
+      (able @R) half n {m, _ ^ m (able_odd @R)} {
         m, under ^
           (m next) able_twice
-            (f lemma_able m ((m next) ⊑_yea_transit n f under held) root law)
+            (f able_fuel m ((m next) ⊑_yea_transit n f under held) root law)
             root law
       }
   }
@@ -1079,25 +1081,26 @@ let lemma_able
 let able_every
   : [@: R continuum; n: ℕ; root: [R complex; R complex];
     law: [z: R complex; ((z root) · (z root)) = z]; (n next) (able @R)]
-  ^ (n next) lemma_able n (n <_next) root law
+  ^ (n next) able_fuel n (n <_next) root law
 
 # where a polynomial is not `zero`, some step maketh its norm less: its least
 # power of the step can point against the value there, and for a short step
 # that power outweigheth the rest.
+
 ## a value that a positive value multiplieth to a nonnegative one is
 ## nonnegative.
 let cancel
   : [@: R continuum; t: R; @a: R; t_positive: t positive;
     held: (t · a) nonnegative; a nonnegative]
-  ^ ((t invert_nonnegative t_positive) multiply held) as
-    ((>{‥, t, t invert t_positive, a, list~empty} solve (v₁ · (v₀ · v₂))
-      ((v₀ · v₁) · v₂) reflect) transit
-      (((_ · a) leibnitz (t ·_invert t_positive)) transit
+  ^ ((t reciprocal_nonnegative t_positive) multiply held) as
+    ((>{‥, t, t continuum~reciprocate t_positive, a, list~empty} solve
+      (v₁ · (v₀ · v₂)) ((v₀ · v₁) · v₂) reflect) transit
+      (((_ · a) leibnitz (t continuum~·_reciprocate t_positive)) transit
         (>{‥, a, list~empty} solve (one · v₀) v₀ reflect)))
 
 ## `a` is nonnegative when every short step `s` bringeth its double within
 ## `s · k` of being so.
-let lemma_short
+let short_nonnegative
   : [@: R continuum; a, k, m: R; k_nonnegative: k nonnegative;
     m_large: (m + (one -)) nonnegative;
     each: [s: R; s positive; (one + ((s · m) -)) nonnegative;
@@ -1105,10 +1108,10 @@ let lemma_short
   ^ match a decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
-      let d_positive: ((a -) positive) ^ no not_nonnegative
-      let i ^ (a -) invert d_positive
+      let d_positive: ((a -) positive) ^ no ¬_nonnegative
+      let i ^ (a -) continuum~reciprocate d_positive
       let rest: (k · i) nonnegative
-        ^ k_nonnegative multiply ((a -) invert_nonnegative d_positive)
+        ^ k_nonnegative multiply ((a -) reciprocal_nonnegative d_positive)
       let n ^ m + (k · i)
       let n_positive: n positive ^ {
         held ^
@@ -1117,30 +1120,31 @@ let lemma_short
               ((((v₀ + (v₁ · v₂)) -) + (v₀ + (one -))) + (v₁ · v₂)) (one -)
               reflect)) one_positive
       }
-      let s ^ n invert n_positive
-      let s_nonnegative: s nonnegative ^ n invert_nonnegative n_positive
+      let s ^ n continuum~reciprocate n_positive
+      let s_nonnegative: s nonnegative ^ n reciprocal_nonnegative n_positive
       let s_positive: s positive ^ {
         held ^
-          (((n_positive positive_nonnegative) multiply held) as
+          (((n_positive positive_to_nonnegative) multiply held) as
             ((>{‥, n, s, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) reflect)
-              transit (- leibnitz (n ·_invert n_positive)))) one_positive
+              transit (- leibnitz (n continuum~·_reciprocate n_positive))))
+            one_positive
       }
       let near: (one + ((s · m) -)) nonnegative
         ^ (s_nonnegative multiply rest) as
           ((>{‥, s, m, k, i, list~empty} solve (v₀ · (v₂ · v₃))
             (((v₁ + (v₂ · v₃)) · v₀) + ((v₀ · v₁) -)) reflect) transit
-            ((_ + ((s · m) -)) leibnitz (n ·_invert n_positive)))
+            ((_ + ((s · m) -)) leibnitz (n continuum~·_reciprocate n_positive)))
       let fall: ((a -) + ((s · k) -)) nonnegative
-        ^ (((a turn no) multiply s_nonnegative) multiply
+        ^ (((a -_nonnegative no) multiply s_nonnegative) multiply
           (m_large add one_nonnegative)) as >{transit,
             >{‥, a, s, m, k, i, list~empty} solve
               (((v₀ -) · v₁) · ((v₂ + (one -)) + one))
               (((v₀ -) · ((v₂ + (v₃ · v₄)) · v₁)) +
                 ((((v₀ -) · v₄) · (v₁ · v₃)) -)) reflect,
             {w ^ ((a -) · w) + ((((a -) · i) · (s · k)) -)} leibnitz
-              (n ·_invert n_positive),
+              (n continuum~·_reciprocate n_positive),
             {w ^ ((a -) · one) + ((w · (s · k)) -)} leibnitz
-              ((a -) ·_invert d_positive),
+              ((a -) continuum~·_reciprocate d_positive),
             >{‥, a, s · k, list~empty} solve (((v₀ -) · one) + ((one · v₁) -))
               ((v₀ -) + (v₁ -)) reflect
           }
@@ -1153,7 +1157,7 @@ let lemma_short
 
 let conjugate: [@: R continuum; R complex; R complex] ^ {a +i b ^ a +i (b -)}
 
-let lemma_lean
+let lean
   : [@: R continuum; c, g, v: R complex; s, t: R;
     (((c + ((t +i zero) · (g + ((s +i zero) · v)))) ‖) + ((c ‖) -)) =
       (t ·
@@ -1187,7 +1191,7 @@ let lemma_lean
                 (v₃ + ((v₆ · v₅) + (zero · v₄)))))))) reflect
   }
 
-let lemma_apart
+let apart
   : [@: R continuum; c, v: R complex;
     (((c ‖) + (v ‖)) +
       (((((c conjugate) · v) real) + (((c conjugate) · v) real)) -)) =
@@ -1200,7 +1204,7 @@ let lemma_apart
       reflect
   }
 
-let lemma_scale
+let scale
   : [@: R continuum; s: R; v: R complex;
     (((s +i zero) · v) ‖) = ((s · s) · (v ‖))]
   ^ ((s +i zero) ‖_· v) transit
@@ -1209,7 +1213,7 @@ let lemma_scale
 
 ## where the step `t` times `g + s · v` doth not lessen the norm of `c`, `c`
 ## and `g` lean apart by at most `s` times a bound.
-let lemma_descent
+let descent
   : [@: R continuum; c, g, v: R complex; s, t, e: R; t_positive: t positive;
     s_nonnegative: s nonnegative; s_small: (one + (s -)) nonnegative;
     t_small: (s + (t -)) nonnegative; bound: (e + ((v ‖) -)) nonnegative;
@@ -1222,14 +1226,14 @@ let lemma_descent
     let w ^ ((c conjugate) · v) real
     let u ^ (g + ((s +i zero) · v)) ‖
     let main: (((x + x) + (s · (w + w))) + (t · u)) nonnegative
-      ^ t cancel t_positive (held as (c lemma_lean g v s t))
+      ^ t cancel t_positive (held as (c lean g v s t))
     let first: (((c ‖) + (v ‖)) + ((w + w) -)) nonnegative
-      ^ ((c + (v -)) ‖_nonnegative) as ((c lemma_apart v) symmetry)
+      ^ ((c + (v -)) ‖_nonnegative) as ((c apart v) symmetry)
     let second
       : ((((g ‖) + (g ‖)) + (((s · s) · (v ‖)) + ((s · s) · (v ‖)))) + (u -))
         nonnegative
       ^ (g ‖_+ ((s +i zero) · v)) as
-        ({n ^ (((g ‖) + (g ‖)) + (n + n)) + (u -)} leibnitz (s lemma_scale v))
+        ({n ^ (((g ‖) + (g ‖)) + (n + n)) + (u -)} leibnitz (s scale v))
     let short: ((one + ((s · s) -)) · (v ‖)) nonnegative
       ^ ((s_small add (s_nonnegative multiply s_small)) as
         (>{‥, s, list~empty} solve ((one + (v₀ -)) + (v₀ · (one + (v₀ -))))
@@ -1253,12 +1257,12 @@ let lemma_descent
         ((v₀ + v₀) + (v₃ · ((v₆ + v₅) + ((v₈ + v₈) + (v₅ + v₅))))) reflect)
   )
 
-let real_power
+let power_real
   : [@: R continuum; s: R; n: ℕ; ((s +i zero) power n) = ((s power n) +i zero)]
   ^ match n {
     0      ^ reflect,
     m next ^
-      (((s +i zero) · _) leibnitz (s real_power m)) transit
+      (((s +i zero) · _) leibnitz (s power_real m)) transit
         (+i leibnitz_both
           (>{‥, s, s power m, list~empty} solve (((zero · zero) -) + (v₀ · v₁))
             (v₀ · v₁) reflect)
@@ -1276,14 +1280,15 @@ let power_short
     m next ^ match s power_short m s_positive s_small {
       p_positive ⸴ p_small ^
         (s positive_· (s power m) s_positive p_positive) ⸴
-          ((s_small add ((s_positive positive_nonnegative) multiply p_small)) as
+          ((s_small add ((s_positive positive_to_nonnegative) multiply p_small))
+            as
             (>{‥, s, s power m, list~empty} solve
               ((one + (v₀ -)) + (v₀ · (one + (v₁ -)))) (one + ((v₀ · v₁) -))
               reflect))
     }
   }
 
-let lemma_shape
+let shape
   : [@: R continuum; c, b, w, r: R complex; s: R; n: ℕ;
     (c + ((((s +i zero) · w) power (n next)) · (b + (((s +i zero) · w) · r)))) =
       (c +
@@ -1294,7 +1299,7 @@ let lemma_shape
     {p ^ p · (b + (((s +i zero) · w) · r))} leibnitz
       ((s +i zero) ·_power w (n next)),
     {p ^ (p · (w power (n next))) · (b + (((s +i zero) · w) · r))} leibnitz
-      (s real_power (n next)),
+      (s power_real (n next)),
     >{‥,
       (s power (n next)) +i zero,
       w,
@@ -1307,7 +1312,7 @@ let lemma_shape
       (v₀ · ((v₂ · v₃) + (v₄ · ((v₂ · v₁) · v₅)))) reflect
   }
 
-let lemma_turn
+let turn
   : [@: R continuum; c, b: R complex; n: ℕ; r: [R complex; R complex];
     r_bounded: r bounded one;
     least: [h: R complex;
@@ -1320,7 +1325,7 @@ let lemma_turn
     let e_nonnegative: e nonnegative
       ^ (((w power (n next)) · w) ‖_nonnegative) multiply
         r_bounded.limit_nonnegative
-    yield (((c conjugate) · g) real) lemma_short
+    yield (((c conjugate) · g) real) short_nonnegative
       (((c ‖) + e) + (((g ‖) + (g ‖)) + (e + e))) (one + (w ‖))
       (((c ‖_nonnegative) add e_nonnegative) add
         (((g ‖_nonnegative) add (g ‖_nonnegative)) add
@@ -1328,7 +1333,8 @@ let lemma_turn
       ((w ‖_nonnegative) as
         (>{‥, w ‖, list~empty} solve v₀ ((one + v₀) + (one -)) reflect)) {
           s, s_positive, near ^ (
-            let s_nonnegative: s nonnegative ^ s_positive positive_nonnegative
+            let s_nonnegative: s nonnegative
+              ^ s_positive positive_to_nonnegative
             let part: (s · (w ‖)) nonnegative
               ^ s_nonnegative multiply (w ‖_nonnegative)
             let s_small: (one + (s -)) nonnegative
@@ -1344,7 +1350,7 @@ let lemma_turn
                   ((v₀ · (one + ((v₀ · (one + v₁)) -))) +
                     ((one + (v₀ -)) + (v₀ · v₀))) (one + (((v₀ · v₀) · v₁) -))
                   reflect)) as
-                ({n ^ one + (n -)} leibnitz ((s lemma_scale w) symmetry))
+                ({n ^ one + (n -)} leibnitz ((s scale w) symmetry))
             let v ^ ((w power (n next)) · w) · (h r)
             let v_bound: (e + ((v ‖) -)) nonnegative
               ^ ((((w power (n next)) · w) ‖_nonnegative) multiply
@@ -1360,56 +1366,55 @@ let lemma_turn
                     ((((w power (n next)) · w) ‖_· (h r)) symmetry)))
             yield match s power_short n s_positive s_small {
               p_positive ⸴ p_small ^
-                c lemma_descent g v s (s power (n next)) e
+                c descent g v s (s power (n next)) e
                   (s positive_· (s power n) s_positive p_positive) s_nonnegative
                   s_small
                   ((s_nonnegative multiply p_small) as
                     (>{‥, s, s power n, list~empty} solve (v₀ · (one + (v₁ -)))
                       (v₀ + ((v₀ · v₁) -)) reflect)) v_bound
                   ((h least) as
-                    ({x ^ (x ‖) + ((c ‖) -)} leibnitz
-                      (c lemma_shape b w (h r) s n)))
+                    ({x ^ (x ‖) + ((c ‖) -)} leibnitz (c shape b w (h r) s n)))
             }
           )
         }
   )
 
-let conjugate_norm: [@: R continuum; c: R complex; ((c conjugate) ‖) = (c ‖)]
+let conjugate_‖: [@: R continuum; c: R complex; ((c conjugate) ‖) = (c ‖)]
   ^ match c {
     a +i b ^ >{‥, a, b, list~empty} solve ((v₀ · v₀) + ((v₁ -) · (v₁ -)))
       ((v₀ · v₀) + (v₁ · v₁)) reflect
   }
 
 ## a value whose norm no step lesseneth is `zero`.
-let descent
-  : [@: R continuum; c, b: R complex; b_apart: b ≠ zero; n: ℕ;
+let descent_zero
+  : [@: R continuum; c, b: R complex; b_nonzero: b ≠ zero; n: ℕ;
     held: ((n next) (able @R)); r: [R complex; R complex];
     r_bounded: r bounded one;
     least: [h: R complex;
       (((c + ((h power (n next)) · (b + (h · (h r))))) ‖) + ((c ‖) -))
         nonnegative]; c = zero]
   ^ match c ring_complex~zero_decide {
-    equal inject₀ ^ equal,
-    apart inject₁ ^ (
-      let known: ((c conjugate) · b) = zero
+    equal inject₀   ^ equal,
+    nonzero inject₁ ^ (
+      let equal: ((c conjugate) · b) = zero
         ^ ((c conjugate) · b) held {
           w ^
-            (c lemma_turn b n r r_bounded least w) as
+            (c turn b n r r_bounded least w) as
               (real leibnitz
                 (>{‥, c conjugate, b, w power (n next), list~empty} solve
                   (v₀ · (v₂ · v₁)) ((v₀ · v₁) · v₂) reflect))
         }
       let size: ((c ‖) · (b ‖)) = zero
-        ^ (((_ · (b ‖)) leibnitz (c conjugate_norm)) symmetry) transit
+        ^ (((_ · (b ‖)) leibnitz (c conjugate_‖)) symmetry) transit
           ((((c conjugate) ‖_· b) symmetry) transit
-            ((‖ leibnitz known) transit
+            ((‖ leibnitz equal) transit
               (>{‥, (zero @R), list~empty} solve ((zero · zero) + (zero · zero))
                 nothing reflect)))
       yield
         (((zero_nonnegative @R) as
           ((group_add~zero_- symmetry) transit (- leibnitz (size symmetry))))
-          ((c ‖) positive_· (b ‖) (c ‖_positive apart) (b ‖_positive b_apart)))
-        initial
+          ((c ‖) positive_· (b ‖) (c ‖_positive nonzero)
+            (b ‖_positive b_nonzero))) initial
     )
   }
 
@@ -1421,9 +1426,9 @@ show bundle root: [@: R continuum; f: [R complex; R complex]; *] {
 
 # the minimum, the expansion about it, and its least power are parameters, so
 # that no proof here unfoldeth them.
-let lemma_expand
+let expand
   : [@: R continuum; c: R complex; l: (R complex) list; a, z: R complex;
-    e: c expand l a z; k: (e.rest value a _) lowest (e.rest cardinality);
+    e: c expansion l a z; k: (e.rest value a _) lowest (e.rest cardinality);
     h: R complex;
     ((c ‥ l) value a (z + h)) =
       (e.base + ((h power (k.order next)) · (k.lead + (h · (h k.rest)))))]
@@ -1434,71 +1439,72 @@ let lemma_expand
       solve (v₀ + (v₁ · (v₂ · v₃))) (v₀ + ((v₁ · v₂) · v₃)) reflect
   }
 
-let lemma_zero
+let least_zero
   : [@: R continuum; c: R complex; l: (R complex) list; a, z: R complex;
     least: [w: R complex;
       ((((c ‥ l) value a w) ‖) + ((((c ‥ l) value a z) ‖) -)) nonnegative];
-    e: c expand l a z; k: (e.rest value a _) lowest (e.rest cardinality);
+    e: c expansion l a z; k: (e.rest value a _) lowest (e.rest cardinality);
     held: ((k.order next) (able @R)); ((c ‥ l) value a z) = zero]
-  ^ ((e expand_base) symmetry) transit
-    (e.base descent k.lead k.lead_apart k.order held k.rest k.rest_bounded {
-      h ^
-        ((z + h) least) as
-          (({v ^ (v ‖) + ((((c ‥ l) value a z) ‖) -)} leibnitz
-            (c lemma_expand l a z e k h)) transit
-            ({
-              v ^
-                ((e.base +
-                  ((h power (k.order next)) · (k.lead + (h · (h k.rest))))) ‖) +
-                  ((v ‖) -)
-            } leibnitz ((e expand_base) symmetry)))
-    })
+  ^ ((e expansion_base) symmetry) transit
+    (e.base descent_zero k.lead k.lead_nonzero k.order held k.rest
+      k.rest_bounded {
+        h ^
+          ((z + h) least) as
+            (({v ^ (v ‖) + ((((c ‥ l) value a z) ‖) -)} leibnitz
+              (c expand l a z e k h)) transit
+              ({
+                v ^
+                  ((e.base +
+                    ((h power (k.order next)) · (k.lead + (h · (h k.rest))))) ‖)
+                    + ((v ‖) -)
+              } leibnitz ((e expansion_base) symmetry)))
+      })
 
-let lemma_low
+let low_root
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero;
+    nonzero: a ≠ zero;
     each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
-    m: ((c ‥ l) value a _) low; e: c expand l a m.place;
+    m: ((c ‥ l) value a _) low; e: c expansion l a m.place;
     k: (e.rest value a _) lowest (e.rest cardinality); ((c ‥ l) value a _) root]
   ^ comatch {
     main ^ m.place,
     law  ^
-      c lemma_zero l a m.place m.law e k
+      c least_zero l a m.place m.law e k
         (k.order each
           ((({n ^ k.order ⊑ n} leibnitz e.cardinality_kept) symmetry) transit
             k.within))
   }
 
-let lemma_low_place
+let low_place
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero;
+    nonzero: a ≠ zero;
     each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
-    m: ((c ‥ l) value a _) low; e: c expand l a m.place;
+    m: ((c ‥ l) value a _) low; e: c expansion l a m.place;
     ((c ‥ l) value a _) root]
-  ^ c lemma_low l a apart each m e (e.rest lowest_make a apart)
+  ^ c low_root l a nonzero each m e (e.rest lowest_make a nonzero)
 
-let lemma_centre
+let centre_root
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero;
+    nonzero: a ≠ zero;
     each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     m: ((c ‥ l) value a _) low; ((c ‥ l) value a _) root]
-  ^ c lemma_low_place l a apart each m (c make_expand l a m.place)
+  ^ c low_place l a nonzero each m (c polynomial~make l a m.place)
 
 ## a polynomial of degree one or more hath a root where each power up to its
 ## degree is able.
-let lemma_root
+let value_root
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero;
+    nonzero: a ≠ zero;
     each: [n: ℕ; (n ⊑ (l cardinality)) = yea; (n next) (able @R)];
     ((c ‥ l) value a _) root]
-  ^ c lemma_centre l a apart each (c low_make l a apart)
+  ^ c centre_root l a nonzero each (c low_make l a nonzero)
 
-let lemma_one_apart: [@: R continuum; (one @(R complex)) ≠ zero] ^ {
+let one_≠_zero: [@: R continuum; (one @(R complex)) ≠ zero] ^ {
   equal ^ (
-    let known: (one @R) = zero ^ real leibnitz equal
+    let held: (one @R) = zero ^ real leibnitz equal
     yield
       ((zero_nonnegative @R) as
-        ((group_add~zero_- symmetry) transit (- leibnitz (known symmetry))))
+        ((group_add~zero_- symmetry) transit (- leibnitz (held symmetry))))
       one_positive
   )
 }
@@ -1507,15 +1513,13 @@ let lemma_one_apart: [@: R continuum; (one @(R complex)) ≠ zero] ^ {
 let square_root
   : [@: R continuum; z: R complex;
     (((z -) ‥ (zero ‥ list~empty)) value one _) root]
-  ^ (z -) lemma_root (zero ‥ list~empty) one lemma_one_apart {
-    n, held ^ match n {
-      0             ^ 0 (able_odd @R),
-      0 next        ^ able_square @R,
-      (k next) next ^ match held {}
-    }
-  }
+  ^ (z -) value_root (zero ‥ list~empty) one one_≠_zero {n, held ^ match n {
+    0             ^ 0 (able_odd @R),
+    0 next        ^ able_square @R,
+    (k next) next ^ match held {}
+  }}
 
-let lemma_every
+let every
   : [@: R continuum;
     squares: [z: R complex; (((z -) ‥ (zero ‥ list~empty)) value one _) root];
     n: ℕ; (n next) (able @R)]
@@ -1535,12 +1539,12 @@ let lemma_every
 ## leading coefficient is not `zero` hath a root.
 show let fundamental_theorem
   : [@: R continuum; c: R complex; l: (R complex) list; a: R complex;
-    apart: a ≠ zero; ((c ‥ l) value a _) root]
-  ^ c lemma_root l a apart {n, _ ^ square_root lemma_every n}
+    nonzero: a ≠ zero; ((c ‥ l) value a _) root]
+  ^ c value_root l a nonzero {n, _ ^ square_root every n}
 
 ## the fundamental theorem of algebra for complex numbers over the real line: a
 ## polynomial of degree one or more whose leading coefficient `a` is not `zero`
 ## hath a root.
 show let fundamental_theorem_real
-  : [c: ℂ; l: ℂ list; a: ℂ; apart: a ≠ zero; ((c ‥ l) value a _) root]
-  ^ c fundamental_theorem l a apart
+  : [c: ℂ; l: ℂ list; a: ℂ; nonzero: a ≠ zero; ((c ‥ l) value a _) root]
+  ^ c fundamental_theorem l a nonzero

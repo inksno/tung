@@ -18,10 +18,10 @@ bizen: [@: A monoid_·; (A reverse) monoid_·] {
   (a make) ·_one ^ make leibnitz (a monoid_multiply~one_·)
 }
 
-let lemma_·_/: [@: A group_·; a: A; (a · (a /)) = one] ^ a ·_/
+let ·_/_cancel: [@: A group_·; a: A; (a · (a /)) = one] ^ a ·_/
 
 bizen: [@: A group_·; (A reverse) group_·] {
   (a make) /   ^ (a /) make,
   (a make) ·_/ ^ make leibnitz (a /_·),
-  (a make) /_· ^ make leibnitz (a lemma_·_/)
+  (a make) /_· ^ make leibnitz (a ·_/_cancel)
 }

@@ -46,7 +46,7 @@ tests library example =
     expectEq "a fast effect loopeth until input endeth" (Right (Right 0, "a\nb\n")) $
       run (withoutMain example ++ "let main:𝟙 effect ^ echo ") ["a", "b"],
     expectEq "building an effect performeth nothing; only main is executed" (Right (Right 0, "")) $
-      run (prelude ++ "let unused:𝟙 effect ^ 'never' write let main:𝟙 effect ^ only effect_pure ") [],
+      run (prelude ++ "let unused:𝟙 effect ^ 'never' write let main:𝟙 effect ^ only effect_unit ") [],
     expectEq "a bind continuation is inspected after the preceding host action" (Right (Left "reached sorry", "before")) $
       run (prelude ++ "let main:𝟙 effect ^ ('before' write) effect_bind (sorry:[𝟙; 𝟙 effect]) ") [],
     expectEq "a performed effect computeth every result field before its continuation" (Right (Left "reached sorry", "")) $
@@ -55,7 +55,7 @@ tests library example =
             ++ """
                type box: * { box_of: [nested: ℤ option; box] }
                let main:𝟙 effect ^
-                 ((((sorry:ℤ) some) box_of) effect_pure) effect_bind {_ ^ 'never' write}
+                 ((((sorry:ℤ) some) box_of) effect_unit) effect_bind {_ ^ 'never' write}
 
                """
         )
@@ -77,9 +77,9 @@ tests library example =
         )
         (replicate 20000 ""),
     expectEq "a fast main may name itself" (Right (Right 0, "a\n")) $
-      run (prelude ++ "fast main:𝟙 effect ^ read effect_bind {none ^ only effect_pure, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ main}}} ") ["a"],
+      run (prelude ++ "fast main:𝟙 effect ^ read effect_bind {none ^ only effect_unit, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ main}}} ") ["a"],
     expectEq "mockingbird's sage is a fast fixed point that loopeth until input endeth" (Right (Right 0, "a\nb\n")) $
-      run (prelude ++ "bring mockingbird.tung let main:𝟙 effect ^ {loop ^ read effect_bind {none ^ only effect_pure, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ loop}}}} sage ") ["a", "b"],
+      run (prelude ++ "bring mockingbird.tung let main:𝟙 effect ^ {loop ^ read effect_bind {none ^ only effect_unit, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ loop}}}} sage ") ["a", "b"],
     expectEq "a fast declaration may be universe-polymorphic" (Right (Right 0, "xx")) $
       run
         ( prelude
@@ -94,18 +94,18 @@ tests library example =
         )
         [],
     expectEq "a fast call doth not unfold during checking" (Right False) $ do
-      program <- compile (prelude ++ "fast turn:𝟙 effect ^ (only effect_pure) effect_bind {_ ^ turn} ")
+      program <- compile (prelude ++ "fast turn:𝟙 effect ^ (only effect_unit) effect_bind {_ ^ turn} ")
       left <- normaliseSourceExpression program "turn"
-      right <- normaliseSourceExpression program "(only effect_pure) effect_bind {_ ^ turn}"
+      right <- normaliseSourceExpression program "(only effect_unit) effect_bind {_ ^ turn}"
       pure (eraseLevels left == eraseLevels right),
     rejectContaining "a fast type endeth in an effect, so it cannot inhabit an empty type" "must end in an effect" $
       compile (prelude ++ "type none_at_all:* {} fast absurd:none_at_all ^ absurd "),
     rejectContaining "a fast function's result is an effect" "must end in an effect" $
       compile (prelude ++ "fast forever:[𝟙; 𝟙] ^ {x ^ x forever} "),
     rejectContaining "a looping effect let is pointed to fast" "'echo' needs a structurally decreasing input; an effect that loopeth without bound is a fast declaration" $
-      compile (prelude ++ "let echo:𝟙 effect ^ read effect_bind {none ^ only effect_pure, _ some ^ echo} "),
+      compile (prelude ++ "let echo:𝟙 effect ^ read effect_bind {none ^ only effect_unit, _ some ^ echo} "),
     rejectContaining "a fast declaration nameth itself" "one that doth not is a let" $
-      compile (prelude ++ "fast still:𝟙 effect ^ only effect_pure "),
+      compile (prelude ++ "fast still:𝟙 effect ^ only effect_unit "),
     rejectContaining "a fast declaration requireth an annotation" "requireth a type annotation" $
       parseSource "fast echo ^ echo ",
     rejectContaining "a fast declaration cannot bind a host key" "a foreign binding is a let, not fast" $
@@ -114,8 +114,8 @@ tests library example =
       parseSource "let value ^ (fast again:𝟙 effect ^ again yield *) ",
     expectEq "binding a pure effect doth not reduce during checking" (Right False) $ do
       program <- compile prelude
-      left <- normaliseSourceExpression program "(only effect_pure) effect_bind {x ^ x effect_pure}"
-      right <- normaliseSourceExpression program "only effect_pure"
+      left <- normaliseSourceExpression program "(only effect_unit) effect_bind {x ^ x effect_unit}"
+      right <- normaliseSourceExpression program "only effect_unit"
       pure (eraseLevels left == eraseLevels right),
     expectEq "same string literals convert and different ones do not" (Right [True, False]) $ do
       program <- compile (prelude ++ "type same:[@A:*; x:A; [A; *]] { refl:(x same @A x) } ")
@@ -128,9 +128,9 @@ tests library example =
     rejectContaining "an unknown host key is rejected" "unknown host key 'launch'" $
       compile "let launch:* ^ 'launch' foreign ",
     rejectContaining "a host type must match its catalogue signature" "requireth a different type" $
-      compile "let pure:[@A:*; A; A] ^ 'effect_pure' foreign ",
+      compile "let unit:[@A:*; A; A] ^ 'effect_unit' foreign ",
     rejectContaining "an effect operation cannot use a different effect type" "requireth a different type" $
-      compile "type _box:[A:*; *] { box:[A; A _box] } let pure:[@A:*; A; A _box] ^ 'effect_pure' foreign ",
+      compile "type _box:[A:*; *] { box:[A; A _box] } let unit:[@A:*; A; A _box] ^ 'effect_unit' foreign ",
     rejectContaining "host data is identified by its declaration" "requireth a different type" $
       compile "type 𝟙:* { only:𝟙 } let write:[string; 𝟙 effect] ^ 'write' foreign ",
     rejectContaining "one host key cannot be bound twice" "already bound" $
@@ -155,7 +155,7 @@ tests library example =
     rejectContaining "an operation without equations hath no model" "may have no model" $
       compileAlone "let shown:[ℕ; string] ^ 'natural_to_string' foreign {_ ^ ''} ",
     rejectContaining "only a pure operation hath a model" "cannot have a model" $
-      compile "let wrap:[@A:*; a: A; A effect] ^ 'effect_pure' foreign sorry ",
+      compile "let wrap:[@A:*; a: A; A effect] ^ 'effect_unit' foreign sorry ",
     rejectContaining "without a model, a foreign annotation cannot bind inputs" "cannot bind inputs" $
       parseSource "let plus:[m: ℕ; n: ℕ; ℕ] ^ 'add_natural' foreign ",
     rejectContaining "a foreign binding requireth an annotation" "requireth a type annotation" $

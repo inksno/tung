@@ -39,7 +39,7 @@ show let rewrite
 
 ## a computed value with the proof of what it is, so that a case function can
 ## match the value and still know it: in
-## `e inspect { yea, known ^ …, nay, known ^ … }` each case seeth `known`
+## `e inspect { yea, held ^ …, nay, held ^ … }` each case seeth `held`
 ## as `e = yea` or `e = nay`. the predicate is found as for `rewrite`.
 show let inspect
   : [@A: *; @predicate: [A; *]; a: A; f: [b: A; a = b; b predicate];
@@ -62,7 +62,7 @@ show let =_to_≡_to_=
   ^ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
-## input is the same as it, also when its result type dependeth on the input.
+## input is the same as it, also when its outcome type dependeth on the input.
 ## each equality becometh a path, a path of functions is a path at each
 ## input, and the path becometh an equality again. the proof coerceth along
 ## `=`, which stayeth stuck, so a proof built with it doth not compute to

@@ -20,9 +20,9 @@ bizen: [@: F monad; (F kleisli) semigroupoid] {
   f ▽_▽ g h ^ {a ^ (a f) bind_bind g h} extend
 }
 
-## `pure` is the identity morphism.
+## `unit` is the identity morphism.
 bizen: [@: F monad; (F kleisli) category] {
-  identity     ^ pure,
-  f identity_▽ ^ (_ pure_bind f) extend,
-  f ▽_identity ^ {a ^ (a f) map_pure_flat} extend
+  identity     ^ unit,
+  f identity_▽ ^ (_ unit_bind f) extend,
+  f ▽_identity ^ {a ^ (a f) map_unit_flat} extend
 }

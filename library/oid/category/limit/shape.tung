@@ -91,7 +91,7 @@ show let diagram
 
 ## the cone of a morphism into each source and target that agree along every
 ## edge.
-show let make_cone
+show let cone_make
   : [@: object category; @A, @B: *; @edge: [A; B; *]; @from: [A; object];
     @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
     @apex: object; to_source: [a: A; apex ➝ (a from)];

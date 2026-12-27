@@ -1,4 +1,5 @@
 bring algebra/continuum.tung
+bring algebra/power.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring algebra/semiring.tung
@@ -12,6 +13,7 @@ bring homotopy/truncate.tung
 bring number/natural.tung
 
 # the power rule, by induction with the product rule.
+
 ## the slope of the power `n next` at `x`: `n next` times the power `n`.
 let power_slope: [@: R continuum; n: ℕ; x: R; R]
   ^ ((n next) times one) · (x power n)

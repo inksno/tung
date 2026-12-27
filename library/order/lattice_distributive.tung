@@ -9,10 +9,10 @@ bring order/preorder.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
-  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
+  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
 
-## a lattice whose infimum and supremum distribute over each other.
+## a lattice whose meet and join distribute over each other.
 show class lattice_distributive: [carrier: *; *] carrier lattice {
   ⊓_⊔: [a, b, c: carrier; (a ⊓ (b ⊔ c)) = ((a ⊓ b) ⊔ (a ⊓ c))]
 }
@@ -49,7 +49,7 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
     }
   } }
 
-## the supremum distributeth over the infimum too.
+## the join distributeth over the meet too.
 show let ⊔_⊓
   : [@: carrier lattice_distributive; a, b, c: carrier;
     (a ⊔ (b ⊓ c)) = ((a ⊔ b) ⊓ (a ⊔ c))]

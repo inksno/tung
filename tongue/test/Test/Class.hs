@@ -54,7 +54,7 @@ tests example =
     rejectContaining "a bizen cannot add members" "'three' is not a member" $
       extended (pair ++ "bizen:𝟚 pair { one ^ yea, two ^ yea, three ^ yea } "),
     rejectContaining "a missing bizen is reported" "no bizen of class 'hath_≍'" $
-      extended "type unit:* { only: unit } let bad:𝟚 ^ only ≍ only ",
+      extended "type single:* { only: single } let bad:𝟚 ^ only ≍ only ",
     rejectContaining "a second bizen of one type is rejected" "a bizen with the same type already exists" $
       extended "bizen:𝟚 hath_≍ { _ ≍ _ ^ yea, ≍_reflect ^ sorry } ",
     -- neither module seeth the other's bizen, so bring order must not choose.
@@ -71,14 +71,14 @@ tests example =
     rejectContaining "a member must have its declared type" "in bizen of" $
       extended "bizen:(𝟚 option) option hath_≍ { ≍ ^ yea, ≍_reflect ^ sorry } ",
     rejectContaining "a bizen defineth each law" "bizen is missing member '≍_reflect'" $
-      extended "type unit:* { only: unit } bizen:unit hath_≍ { _ ≍ _ ^ yea } ",
+      extended "type single:* { only: single } bizen:single hath_≍ { _ ≍ _ ^ yea } ",
     rejectContaining "a law proof is checked against the bizen's members" "cannot unify nay with yea" $
-      extended "type unit:* { only: unit } bizen:unit hath_≍ { _ ≍ _ ^ nay, _ ≍_reflect ^ reflect } ",
+      extended "type single:* { only: single } bizen:single hath_≍ { _ ≍ _ ^ nay, _ ≍_reflect ^ reflect } ",
     rejectContaining "an ascribed sorry law must still have its declared type" "cannot unify string with" $
-      extended "type unit:* { only:unit } bizen:unit hath_≍ { _ ≍ _ ^ yea, ≍_reflect ^ (sorry:string) }",
+      extended "type single:* { only:single } bizen:single hath_≍ { _ ≍ _ ^ yea, ≍_reflect ^ (sorry:string) }",
     normalisesTo
       "a bizen may define a parent that hath no bizen"
-      (extended "type _box:[A:*; *] { box:[A; A _box] } bizen:_box applicative { (a box) map f ^ (a f) box, a pure ^ a box } let boxed:𝟚 _box ^ (yea box) map {x ^ x} ")
+      (extended "type _box:[A:*; *] { box:[A; A _box] } bizen:_box applicative { (a box) map f ^ (a f) box, a unit ^ a box } let boxed:𝟚 _box ^ (yea box) map {x ^ x} ")
       "boxed"
       "yea box",
     accepts "a law proof may match in its proposition" $
@@ -289,8 +289,8 @@ selectionTests =
         class middle:[A:*; B:*; *] A first, B base {}
         class last:[A:*; B:*; *] A middle B {}
         class final:[A:*; B:*; *] A last B { law:(tag:A) = tag }
-        let former_tag:[@A:*; @B:*; @:A last B; A] ^ tag
-        let latter_tag:[@A:*; @B:*; @:A final B; A] ^ tag
+        let fore_tag:[@A:*; @B:*; @:A last B; A] ^ tag
+        let hind_tag:[@A:*; @B:*; @:A final B; A] ^ tag
         """,
     -- two parents that reach one class at the same arguments share it, so a
     -- law of each speaketh of one `≤`.

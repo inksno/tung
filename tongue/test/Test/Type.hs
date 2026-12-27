@@ -172,7 +172,7 @@ accepted =
     ("bizen context dischargeth inner need", equalPrelude ++ boxData ++ "bizen:[@a:*; @:a hath_≍; (a _box) hath_≍] { (x box) ≍ (y box) ^ x ≍ y }"),
     ("class law useth its own methods", "bring equal.tung class hath_identity:[a:*; *] { identity:[a; a], rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { x identity ^ x, rule ^ sorry }"),
     ("a class may require a proposition that its instances must prove", "bring equal.tung class claimed:[a:*; *] { rule:[x: ℤ; x = +0] }"),
-    ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { value map f ^ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { pure ^ some, apply ^ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { value traverse f ^ match value { none ^ none pure, x some ^ (x f) map some } } let lifted:(ℤ option) option ^ (+1 some) traverse some"),
+    ("class member carrieth its own constraint", memberConstraint ++ "bizen:option functor { value map f ^ match value { none ^ none, x some ^ x f $ some } } bizen:option applicative { unit ^ some, apply ^ { x some, f some ^ x f $ some, _, _ ^ none } } bizen:option hath_traverse { value traverse f ^ match value { none ^ none unit, x some ^ (x f) map some } } let lifted:(ℤ option) option ^ (+1 some) traverse some"),
     ("existing parent bizen satisfieth child", classHierarchy ++ "bizen:ℤ hath_parent { x parent ^ x } bizen:ℤ hath_child { x child ^ x }"),
     ("child bizen may supply parent member", classHierarchy ++ "bizen:ℤ hath_child { x parent ^ x, x child ^ x } let ok:ℤ ^ +1 parent"),
     ("parametric child bizen useth its parent method", inheritedMethodHierarchy),
@@ -187,7 +187,7 @@ rejected =
     ("a lone hole is no term", "`_` discardeth an input and is not a term", "type nat: * { zero: nat } let bad:nat ^ _"),
     ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring equal.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
     ("effect taketh a type argument", "annotation is not a type", "let bad:[effect; effect] ^ { x ^ x }"),
-    ("an effect is not its result", "cannot unify ℤ effect with ℤ", effectPrelude ++ "let bad:ℤ ^ +1 pure"),
+    ("an effect is not its result", "cannot unify ℤ effect with ℤ", effectPrelude ++ "let bad:ℤ ^ +1 unit"),
     ("an annotated member must satisfy its interface", "cannot unify string with ℤ", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ {x:string ^ x} }"),
     ("an annotated member cannot claim false polymorphism", "cannot unify ℤ with v0", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ ({_ ^ +1}:[@b:*; b; b]) }"),
     ("explicit type argument cannot contradict a value argument", "cannot unify ℤ with string", "let id:[@a:*; x:a; a] ^ x let bad ^ +1 id @string"),
@@ -280,12 +280,12 @@ importCases =
     expectFailure "bad imported source is rejected" "parse error:" "expected let name" (checkSource False "bring bad.tung" (Map.singleton "bad.tung" "let []")),
     typeErrWith "self use cycle is rejected" "bring cycle: self.tung -> self.tung" "bring self.tung" (Map.singleton "self.tung" "bring self.tung"),
     typeErrWith "mutual use cycle is rejected" "bring cycle: left.tung -> right.tung -> left.tung" "bring left.tung" cyclic,
-    expectEq "a unit effect main is runnable" "type ok" (checkSource True (effectPrelude ++ "let main:𝟙 effect ^ only pure") unitModule),
-    expectEq "main's effect type may be inferred" "type ok" (checkSource True (effectPrelude ++ "let main ^ only pure") unitModule),
+    expectEq "a unit effect main is runnable" "type ok" (checkSource True (effectPrelude ++ "let main:𝟙 effect ^ only unit") unitModule),
+    expectEq "main's effect type may be inferred" "type ok" (checkSource True (effectPrelude ++ "let main ^ only unit") unitModule),
     runnableErr "main is a let or fast definition" "main must be a let or fast definition" (effectPrelude ++ "axiom main:𝟙 effect"),
-    runnableErr "main is not a function" "cannot unify [?; one~𝟙 effect] with one~𝟙 effect" (effectPrelude ++ "let main:[_: 𝟙; 𝟙 effect] ^ { _ ^ only pure }"),
+    runnableErr "main is not a function" "cannot unify [?; one~𝟙 effect] with one~𝟙 effect" (effectPrelude ++ "let main:[_: 𝟙; 𝟙 effect] ^ { _ ^ only unit }"),
     expectEq "reporteth a source type" (Right "[@A: * @u; A; A]") (inspectType "show let identity: [@A: *; x: A; A] ^ x" Map.empty "identity"),
-    expectEq "type display showeth an effect result" (Right "[@A: * @u; A; A effect]") (inspectType (effectPrelude ++ "let wrap: [@A: *; x: A; A effect] ^ x pure") unitModule "wrap"),
+    expectEq "type display showeth an effect result" (Right "[@A: * @u; A; A effect]") (inspectType (effectPrelude ++ "let wrap: [@A: *; x: A; A effect] ^ x unit") unitModule "wrap"),
     expectEq "reporteth an unknown inspected name" (Left "unknown name 'missing'") (inspectType "let answer ^ +42" Map.empty "missing")
   ]
   where
@@ -398,8 +398,8 @@ boundCases imports =
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
     powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ^ ⟂ let full_set:ℤ powerset ^ ⊤ "
-    semilatticePrefix = "bring order/hath_meet.tung bring order/order.tung bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_lower { _ ⊓ _ ^ item, _ ⊓_≤_former _ ^ item, _ ⊓_≤_latter _ ^ item, _ ≤_⊓ _ _ _ _ ^ item } "
-    supremumPrefix = "bring order/hath_join.tung bring order/order.tung bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_upper { _ ⊔ _ ^ item, _ ≤_⊔_former _ ^ item, _ ≤_⊔_latter _ ^ item, _ ⊔_≤ _ _ _ _ ^ item } "
+    semilatticePrefix = "bring order/hath_meet.tung bring order/order.tung bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_lower { _ ⊓ _ ^ item, _ ⊓_≤_fore _ ^ item, _ ⊓_≤_hind _ ^ item, _ ≤_⊓ _ _ _ _ ^ item } "
+    supremumPrefix = "bring order/hath_join.tung bring order/order.tung bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_upper { _ ⊔ _ ^ item, _ ≤_⊔_fore _ ^ item, _ ≤_⊔_hind _ ^ item, _ ⊔_≤ _ _ _ _ ^ item } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
@@ -422,7 +422,7 @@ memberConstraint :: String
 memberConstraint =
   "type option: [a:*; *] { none: a option, some: [a; a option] } type _box: [a:*; *] { box: [a; a _box] } "
     ++ "class functor:[f:[*; *]; *] { map:[@a:*; @b:*; a f; [a; b]; b f] } "
-    ++ "class applicative:[f:[*; *]; *] f functor { pure:[@a:*; a; a f], apply:[@a:*; @b:*; a f; [a; b] f; b f] } "
+    ++ "class applicative:[f:[*; *]; *] f functor { unit:[@a:*; a; a f], apply:[@a:*; @b:*; a f; [a; b] f; b f] } "
     ++ "class hath_traverse:[f:[*; *]; *] { traverse:[@m:[*; *]; @:m applicative; @a:*; @b:*; a f; [a; b m]; (b f) m] } "
 
 matchSource :: Int -> Maybe [String] -> String
@@ -547,4 +547,4 @@ parentDictionaryConstraint =
     ++ boxData
     ++ "bizen:[@a:*; @:a hath_parent; (a _box) hath_parent] { (x box) parent ^ (x parent) box } "
     ++ "bizen:[@a:*; @:a hath_parent; (a _box) child] {}"
-effectPrelude = "bring finite/one.tung let pure:[@a:*; a; a effect] ^ 'effect_pure' foreign "
+effectPrelude = "bring finite/one.tung let unit:[@a:*; a; a effect] ^ 'effect_unit' foreign "

@@ -25,7 +25,7 @@ show let equaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a�
 show let fork
   : [@: object category; @a₀, @a₁, @b: object; @f, @g: a₀ ➝ a₁; h: b ➝ a₀;
     agree: (h ▽ f) = (h ▽ g); (f diagram g) cone]
-  ^ {_ ^ h} make_cone {_ ^ h ▽ f} {@_, @_, e ^ match e {
+  ^ {_ ^ h} cone_make {_ ^ h ▽ f} {@_, @_, e ^ match e {
     yea ^ reflect,
     nay ^ agree symmetry
   }}

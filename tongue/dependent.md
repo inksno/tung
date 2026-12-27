@@ -66,7 +66,7 @@ and runtime erasure is separate.
   its whole regularity proof in normal form.
 - a field of a folded value stayeth folded too, as lean's projection of a
   stuck term doth, and a field's type is instantiated by the folded earlier
-  fields. forced, `(s lemma_reciprocate_of apart_zero).main` is a field of
+  fields. forced, `(s make apart_zero).main` is a field of
   the quotient eliminator its definition is stuck in, and quoting it, as the
   type of `.law` nameth it, would quote every method closure.
 - a declared type is stored as written, as lean's are: a definition whose
@@ -91,7 +91,7 @@ and runtime erasure is separate.
   side, unfolded a definition at a time, reacheth the other's head, a folded
   field being a head that unfoldeth with its value, as lean's lazy delta
   reduction doth: `s reciprocate apart_zero` meeteth
-  `(s lemma_reciprocate_of apart_zero).main` in one step, while forcing both
+  `(s make apart_zero).main` in one step, while forcing both
   reacheth the quotient eliminator beneath and quoteth every method.
   otherwise it hath both heads unfolded and is compared again; a pair that unfolding leaveth unchanged is compared
   by normal forms. two occurrences of one constant agree by structure only
@@ -205,8 +205,9 @@ and runtime erasure is separate.
   conversion and unification directed; tung keepeth lean's symmetric
   conversion.
 - maximum constraints keep their alternatives: inference never guesseth a
-  branch. generalisation discardeth tautologies by the same canonical atom
-  comparison as insertion.
+  branch. generalisation solveth a hole that a constant leaveth no level but
+  zero, as both holes of `max p q = 0`, and discardeth tautologies by the same
+  canonical atom comparison as insertion.
 - each global application instantiateth and checketh its exported constraints.
   a declaration's obligations share prepared assumption clauses and atoms. a
   conclusion clause holdeth when every alternative of one assumption clause
@@ -957,7 +958,7 @@ let rewrite: [@A: *; @a, @b: A; proof: A identity a b;
 regular_holdeth` in `_real` is not unfolded into the rational computation it
   nameth. the family's signature and its uniform parameters stay folded too,
   since they name no group family and parameters are matched by conversion:
-  normalised, `type reciprocate_of: [s: ℝ quotient ≈; *]` would unfold `≈`
+  normalised, `bundle reciprocal: [s: ℝ quotient ≈; *]` would unfold `≈`
   into real equivalence. the
   result and every field naming a group family are normalised, since
   positivity readeth their structure; a folded field hideth no family, for
@@ -1666,7 +1667,7 @@ every name.
   `sorry` that an equation meeteth faileth it. the
   equations and the native functions are trusted to agree, which the
   library tests exercise on generated literals.
-- effect constants never reduce in checking: `a effect_pure effect_bind f` doth not
+- effect constants never reduce in checking: `a effect_unit effect_bind f` doth not
   convert with `a f`.
 - a `fast` declaration is a kernel `Fixpoint`, which conversion never
   unfoldeth, so normalisation terminateth. its signature is elaborated and

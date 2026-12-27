@@ -44,7 +44,7 @@ show let ⊑_yea_chain
 show let to_order: [@: A order_decidable; A order]
   ^ ⊑_=
     (order_make @A @({a, b ^ (a ⊑ b) = yea} preorder_make {
-      _, _ ^ ≍_to_=_set =_proposition
+      _, _ ^ ≍_to_=_is_set =_is_proposition
     } ⊑_reflect ⊑_yea_transit))
 
 bizen: 𝟚 order_decidable {

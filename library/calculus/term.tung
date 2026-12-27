@@ -1,0 +1,256 @@
+bring algebra/continuum.tung
+bring algebra/ring_solve.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/series.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring logic/and.tung
+bring logic/classical.tung
+bring logic/or.tung
+bring number/natural.tung
+
+# the terms of the power series of the exponent, `x` to the power of `n` over
+# `n !`: from some number on each is at most half the one before, their sums
+# stay below a ceiling, and each lieth from its line at another value within the
+# square of the distance times the term two places lower.
+let count_positive: [@: R continuum; n: ℕ; ((n next) times (one @R)) positive]
+  ^ (one positive_+ (n times one) one_positive (n times_nonnegative))
+    positive_as (one +_commute (n times one))
+
+## one over `n next`.
+let fraction: [@: R continuum; n: ℕ; R]
+  ^ ((n next) times one) reciprocate (n count_positive)
+
+let fraction_scale
+  : [@: R continuum; n: ℕ; (((n next) times one) · (n (fraction @R))) = one]
+  ^ ((n next) times one) ·_reciprocate (n count_positive)
+
+let fraction_nonnegative: [@: R continuum; n: ℕ; (n (fraction @R)) nonnegative]
+  ^ ((n next) times one) reciprocal_nonnegative (n count_positive)
+
+## `x` to the power of `n`, over `n !`.
+show let term: [@: R continuum; x: R; ℕ; R] ^ {
+  0      ^ one,
+  m next ^ (x term m) · (x · (m fraction))
+}
+
+let term_scale
+  : [@: R continuum; x: R; n: ℕ;
+    (((n next) times one) · (x term (n next))) = (x · (x term n))]
+  ^ >{transit,
+    >{‥, (n next) times one, x term n, x, n fraction, list~empty} solve
+      (v₀ · (v₁ · (v₂ · v₃))) ((v₂ · v₁) · (v₀ · v₃)) reflect,
+    ((x · (x term n)) ·) leibnitz (n fraction_scale),
+    (x · (x term n)) ·_one
+  }
+
+show let term_nonnegative
+  : [@: R continuum; r: R; held: r nonnegative; n: ℕ; (r term n) nonnegative]
+  ^ match n {
+    0      ^ one_nonnegative,
+    m next ^
+      (r term_nonnegative held m) multiply
+        (held multiply (m fraction_nonnegative))
+  }
+
+let product_within
+  : [@: R continuum; t, s, x, r, q: R; first: t within s; held: x within r;
+    q_nonnegative: q nonnegative; (t · (x · q)) within (s · (r · q))]
+  ^ first within_·
+    ((held within_scale q_nonnegative) within_as (q continuum~·_commute x)
+      (q continuum~·_commute r))
+
+show let one_within: [@: R continuum; (one @R) within one]
+  ^ (one ≤_reflect) ⸴ (one_nonnegative add one_nonnegative)
+
+show let term_within
+  : [@: R continuum; x, r: R; held: x within r; n: ℕ;
+    (x term n) within (r term n)]
+  ^ match n {
+    0      ^ one_within,
+    m next ^
+      (x term m) product_within (r term m) x r (m fraction)
+        (x term_within r held m) held (m fraction_nonnegative)
+  }
+
+let times_more
+  : [@: R continuum; n, m: ℕ; (n times (one @R)) ≤ ((n + m) times one)]
+  ^ match m {
+    0      ^ (n times one) ≤_reflect,
+    k next ^
+      ((n times_more k) add one_nonnegative) as
+        (>{‥, n times one, (n + k) times one, list~empty} solve
+          ((v₁ + (v₀ -)) + one) ((v₁ + one) + (v₀ -)) reflect)
+  }
+
+let twice
+  : [@: R continuum; t, r, q, c: R; t_nonnegative: t nonnegative;
+    q_nonnegative: q nonnegative; whole: (c · q) = one; enough: (r + r) ≤ c;
+    ((t · (r · q)) + (t · (r · q))) ≤ t]
+  ^ (t_nonnegative multiply (q_nonnegative multiply enough)) as >{transit,
+    >{‥, t, q, r, c, list~empty} solve (v₀ · (v₁ · (v₃ + ((v₂ + v₂) -))))
+      ((v₀ · (v₃ · v₁)) + (((v₀ · (v₂ · v₁)) + (v₀ · (v₂ · v₁))) -)) reflect,
+    {w ^ (t · w) + (((t · (r · q)) + (t · (r · q))) -)} leibnitz whole,
+    (_ + (((t · (r · q)) + (t · (r · q))) -)) leibnitz (t ·_one)
+  }
+
+let down
+  : [@: R continuum; r: R; r_nonnegative: r nonnegative; from: ℕ;
+    enough: (r + r) ≤ (from times one); n: ℕ;
+    ((r term ((from + n) next)) + (r term ((from + n) next))) ≤
+      (r term (from + n))]
+  ^ (r term (from + n)) twice r ((from + n) fraction)
+    (((from + n) next) times one) (r term_nonnegative r_nonnegative (from + n))
+    ((from + n) fraction_nonnegative) ((from + n) fraction_scale)
+    (enough ≤_transit (from times_more (n next)))
+
+# a number that is at least a value.
+bundle above: [@: R continuum; r: R; *] {
+  main: ℕ,
+  law : r ≤ (main times one)
+}
+
+let above_found: [@: R continuum; r: R; (r above) truncate] ^ {
+  none ^
+    (one continuum~archimedean r {n ^ match ((n times one) + (r -)) decide {
+      yes inject₀ ^ (comatch { main ^ n, law ^ yes } none) initial,
+      no inject₁  ^
+        (((n times one) + (r -)) -_nonnegative no) as
+          (>{‥, n times one, r, list~empty} solve ((v₀ + (v₁ -)) -)
+            (v₁ + (v₀ -)) reflect)
+    }}) one_positive
+} ¬_¬_to_truncate
+
+show let term_down
+  : [@: R continuum; r: R; held: r nonnegative;
+    ((r term) halving_down) truncate]
+  ^ squash out {
+    p: (r + r) above ^
+      (comatch { from ^ p.main, n law ^ r down held p.main p.law n }) inside
+  } ((r + r) above_found)
+
+# how far a term lieth from its line. `b` and `a` are the terms of `y` and `x`
+# at
+# one place, `a₀` that of `x` a place lower, and `m` and `m₀` those of a bound;
+# `q` is one over the next place.
+let line_equal
+  : [@: R continuum; x, y, a, b, a₀, q, k: R; whole: ((k + one) · q) = one;
+    lower: (k · a) = (x · a₀);
+    (((b · (y · q)) + ((a · (x · q)) -)) + (((y + (x -)) · a) -)) =
+      (q ·
+        ((y · ((b + (a -)) + (((y + (x -)) · a₀) -))) +
+          (((y + (x -)) · (y + (x -))) · a₀)))]
+  ^ >{transit,
+    {w ^ ((b · (y · q)) + ((a · (x · q)) -)) + ((((y + (x -)) · a) · w) -)}
+      leibnitz (whole symmetry) $ {
+        e ^
+          (>{‥, (b · (y · q)) + ((a · (x · q)) -), (y + (x -)) · a, list~empty}
+            solve (v₀ + (v₁ -)) (v₀ + ((v₁ · one) -)) reflect) transit e
+      },
+    >{‥, x, y, a, b, q, k, list~empty} solve
+      (((v₃ · (v₁ · v₄)) + ((v₂ · (v₀ · v₄)) -)) +
+        ((((v₁ + (v₀ -)) · v₂) · ((v₅ + one) · v₄)) -))
+      (v₄ ·
+        ((((v₃ · v₁) + ((v₂ · v₀) -)) + (((v₁ + (v₀ -)) · v₂) -)) +
+          (((v₁ + (v₀ -)) · (v₅ · v₂)) -))) reflect,
+    {
+      w ^
+        q ·
+          ((((b · y) + ((a · x) -)) + (((y + (x -)) · a) -)) +
+            (((y + (x -)) · w) -))
+    } leibnitz lower,
+    >{‥, x, y, a, b, q, a₀, list~empty} solve
+      (v₄ ·
+        ((((v₃ · v₁) + ((v₂ · v₀) -)) + (((v₁ + (v₀ -)) · v₂) -)) +
+          (((v₁ + (v₀ -)) · (v₀ · v₅)) -)))
+      (v₄ ·
+        ((v₁ · ((v₃ + (v₂ -)) + (((v₁ + (v₀ -)) · v₅) -))) +
+          (((v₁ + (v₀ -)) · (v₁ + (v₀ -))) · v₅))) reflect
+  }
+
+let line_bound
+  : [@: R continuum; r, h, q, k, m, m₀: R; h_nonnegative: h nonnegative;
+    q_nonnegative: q nonnegative; m_nonnegative: m nonnegative;
+    whole: (((k + one) + one) · q) = one; lower: (r · m₀) = (k · m);
+    (q · ((r · (h · m₀)) + (h · m))) ≤ (h · m)]
+  ^ ((h_nonnegative multiply m_nonnegative) multiply q_nonnegative)
+    as >{transit,
+      >{‥, h, m, q, k, list~empty} solve ((v₀ · v₁) · v₂)
+        (((v₀ · v₁) · (((v₃ + one) + one) · v₂)) +
+          ((v₂ · ((v₀ · (v₃ · v₁)) + (v₀ · v₁))) -)) reflect,
+      {w, z ^ ((h · m) · w) + ((q · ((h · z) + (h · m))) -)} leibnitz_both whole
+        (lower symmetry),
+      >{‥, h, m, q, r, m₀, list~empty} solve
+        (((v₀ · v₁) · one) + ((v₂ · ((v₀ · (v₃ · v₄)) + (v₀ · v₁))) -))
+        ((v₀ · v₁) + ((v₂ · ((v₃ · (v₀ · v₄)) + (v₀ · v₁))) -)) reflect
+    }
+
+let line_step
+  : [@: R continuum; x, y, r, a, b, a₀, q, k, m, m₀: R; y_in: y within r;
+    q_nonnegative: q nonnegative; whole: (((k + one) + one) · q) = one;
+    lower: ((k + one) · a) = (x · a₀); lower_bound: (r · m₀) = (k · m);
+    a₀_in: a₀ within m;
+    held: ((b + (a -)) + (((y + (x -)) · a₀) -)) within
+      (((y + (x -)) · (y + (x -))) · m₀);
+    (((b · (y · q)) + ((a · (x · q)) -)) + (((y + (x -)) · a) -)) within
+      (((y + (x -)) · (y + (x -))) · m)]
+  ^ (
+    let d ^ y + (x -)
+    let h ^ d · d
+    yield
+      ((((y_in within_· held) within_+
+        (a₀_in within_scale (d square_nonnegative))) within_scale q_nonnegative)
+        within_wide
+        (r line_bound h q k m m₀ (d square_nonnegative) q_nonnegative
+          (a₀_in within_nonnegative) whole lower_bound)) within_as
+      ((x line_equal y a b a₀ q (k + one) whole lower) symmetry) reflect
+  )
+
+let line_first_within
+  : [@: R continuum; x, y, q: R; whole: ((zero + one) · q) = one;
+    (((one · (y · q)) + ((one · (x · q)) -)) + (((y + (x -)) · one) -)) within
+      (((y + (x -)) · (y + (x -))) · zero)]
+  ^ (zero within_centre zero_nonnegative) within_as >{transit,
+    >{‥, x, y, list~empty} solve zero
+      (((v₁ + (v₀ -)) · one) + (((v₁ + (v₀ -)) · one) -)) reflect,
+    {w ^ ((y + (x -)) · w) + (((y + (x -)) · one) -)} leibnitz (whole symmetry),
+    >{‥, x, y, q, list~empty} solve
+      (((v₁ + (v₀ -)) · ((zero + one) · v₂)) + (((v₁ + (v₀ -)) · one) -))
+      (((one · (v₁ · v₂)) + ((one · (v₀ · v₂)) -)) + (((v₁ + (v₀ -)) · one) -))
+      reflect
+  }
+    (>{‥, x, y, list~empty} solve zero (((v₁ + (v₀ -)) · (v₁ + (v₀ -))) · zero)
+      reflect)
+
+## the terms at one lie on their line.
+show let line_first
+  : [@: R continuum; x, y: R;
+    (((y term 1) + ((x term 1) -)) + (((y + (x -)) · one) -)) within
+      (((y + (x -)) · (y + (x -))) · zero)]
+  ^ x line_first_within y (0 fraction) (0 fraction_scale)
+
+## over `r`, a term lieth from its line within the square of the distance times
+## the term two places lower.
+show let term_line
+  : [@: R continuum; x, y, r: R; x_in: x within r; y_in: y within r; n: ℕ;
+    (((y term ((n next) next)) + ((x term ((n next) next)) -)) +
+      (((y + (x -)) · (x term (n next))) -)) within
+      (((y + (x -)) · (y + (x -))) · (r term n))]
+  ^ match n {
+    0 ^
+      x line_step y r (x term 1) (y term 1) one (1 fraction) zero one zero y_in
+        (1 fraction_nonnegative) (1 fraction_scale) (x term_scale 0)
+        (>{‥, r, list~empty} solve (v₀ · zero) (zero · one) reflect) one_within
+        (x line_first_within y (0 fraction) (0 fraction_scale)),
+    m next ^ (
+      let k ^ m next
+      yield x line_step y r (x term (k next)) (y term (k next)) (x term k)
+        ((k next) fraction) (k times one) (r term k) (r term m) y_in
+        ((k next) fraction_nonnegative) ((k next) fraction_scale)
+        (x term_scale k) ((r term_scale m) symmetry) (x term_within r x_in k)
+        (x term_line y r x_in y_in m)
+    )
+  }

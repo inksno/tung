@@ -1,102 +1,52 @@
 bring combinator.tung
 bring equal.tung
-bring finite/one.tung
 bring finite/two.tung
-bring finite/zero.tung
-bring logic/and.tung
+bring homotopy/truth.tung
 bring mockingbird.tung
+bring order/lattice_complete.tung
+bring order/preimage.tung
+
+# a part of `A` is a function into `truth`, so parts are a complete lattice
+# already: `f ≤ g` when every value of `f` is one of `g`. `f ⊓ g` holdeth the
+# values in both, `f ⊔ g` those in either, and `f ⨆` those in some part of the
+# family `f`, without telling which. a part is not a `powerset`, since a join
+# of many parts cannot always be computed.
 
 # openness is a type, not a proof-irrelevant claim, so two proofs that a part
 # is open may differ. the inner of a part, the join of every open part below
 # it, is not stated: that family is indexed by parts, one universe above the
-# parts that `join_open` joineth, and universes are predicative.
-## `a` lieth in some part of the family `f`.
-show bundle among: [@I, @A: *; f: [I; A; *]; a: A; *] {
-  index: I,
-  held : a (index f)
-}
+# parts that `⨆_open` joineth, and universes are predicative.
 
-## the values in both `f` and `g`.
-show let meet: [@A: *; f, g: [A; *]; A; *] ^ {a ^ (a f) ∧ (a g)}
-
-## a topology on `A`: which parts of `A` are open. the whole and the empty
+## a topology on `A`: which parts of `A` are open. the greatest and the least
 ## part are open, two open parts meet in an open part, and any family of open
-## parts joineth to an open part. a part is a type-valued predicate, not a
-## `powerset`, since a join of many parts cannot always be computed.
+## parts joineth to an open part.
 show class topology: [A: *; *] {
-  open      : [[A; *]; *],
-  whole_open: {_ ^ 𝟙} open,
-  empty_open: {_ ^ 𝟘} open,
-  meet_open : [f, g: [A; *]; f open; g open; (f meet g) open],
-  join_open : [@I: *; f: [I; A; *]; each_open: [i: I; (i f) open];
-    (f among) open]
+  open  : [[A; truth]; *],
+  ⊤_open: ⊤ open,
+  ⟂_open: ⟂ open,
+  ⊓_open: [f, g: [A; truth]; f open; g open; (f ⊓ g) open],
+  ⨆_open: [@I: *; f: [I; A; truth]; each_open: [i: I; (i f) open]; (f ⨆) open]
 }
-
-## every value of `f` is a value of `g`.
-show let subset: [@A: *; f, g: [A; *]; *] ^ [a: A; a f; a g]
-
-## every part lieth under itself.
-show let subset_reflect: [@A: *; f: [A; *]; f subset f] ^ {_, held ^ held}
-
-## lying under goeth through.
-show let subset_transit
-  : [@A: *; f, g, h: [A; *]; below_g: f subset g; below_h: g subset h;
-    f subset h]
-  ^ {a, held ^ a below_h (a below_g held)}
-
-## a meet lieth under its former part.
-show let meet_subset_former: [@A: *; f, g: [A; *]; (f meet g) subset f] ^ {
-  _, held ^ held project₀
-}
-
-## a meet lieth under its latter part.
-show let meet_subset_latter: [@A: *; f, g: [A; *]; (f meet g) subset g] ^ {
-  _, held ^ held project₁
-}
-
-## a part under both parts lieth under their meet.
-show let subset_meet
-  : [@A: *; f, g, h: [A; *]; below_f: h subset f; below_g: h subset g;
-    h subset (f meet g)]
-  ^ {a, held ^ (a below_f held) ⸴ (a below_g held)}
-
-## the values that `f` sendeth into `g`.
-show let preimage: [@A, @B: *; f: [A; B]; g: [B; *]; A; *] ^ {a: A ^ (a f) g}
-
-## the preimage by `identity` is the part.
-show let identity_preimage: [@A: *; f: [A; *]; ((identity @A) preimage f) = f]
-  ^ reflect
-
-## the preimage by a composite is the preimage of the preimage.
-show let ▷_preimage
-  : [@A, @B, @C: *; f: [A; B]; g: [B; C]; h: [C; *];
-    ((f ▷ g) preimage h) = >{preimage, f, g, h}]
-  ^ reflect
-
-## a preimage keepeth lying under.
-show let preimage_subset
-  : [@A, @B: *; f: [A; B]; g, h: [B; *]; below: g subset h;
-    (f preimage g) subset (f preimage h)]
-  ^ {a, held ^ (a f) below held}
-
-## a preimage keepeth meets.
-show let preimage_meet
-  : [@A, @B: *; f: [A; B]; g, h: [B; *];
-    (f preimage (g meet h)) = ((f preimage g) meet (f preimage h))]
-  ^ reflect
 
 ## two open parts join to an open part, as a family over `𝟚`.
-show let either_open
-  : [@: A topology; f, g: [A; *]; f_open: f open; g_open: g open;
-    ((_ if f g) among _) open]
-  ^ (_ if f g) join_open {c ^ match c {
-    yea ^ f_open,
-    nay ^ g_open
-  }}
+show let ⊔_open
+  : [@: A topology; f, g: [A; truth]; f_open: f open; g_open: g open;
+    (f ⊔ g) open]
+  ^ (
+    let each: [𝟚; A; truth] ^ {c ^ c if f g}
+    yield ((each ⨆) ≤_= (f ⊔ g) (each ⨆_≤ (f ⊔ g) {c ^ match c {
+      yea ^ f ≤_⊔_fore g,
+      nay ^ f ≤_⊔_hind g
+    }}) (f ⊔_≤ g (each ⨆) (each ≤_⨆ yea) (each ≤_⨆ nay))) rewrite @[A; truth]
+      @(each ⨆) @(f ⊔ g) @open (each ⨆_open {c ^ match c {
+        yea ^ f_open,
+        nay ^ g_open
+      }})
+  )
 
 ## a function is continuous when the preimage of every open part is open.
 show let continuous: [@: A topology; @: B topology; f: [A; B]; *]
-  ^ [g: [B; *]; g open; (f preimage g) open]
+  ^ [g: [B; truth]; g open; (f preimage g) open]
 
 ## `identity` is continuous.
 show let identity_continuous: [@: A topology; (identity @A) continuous] ^ {

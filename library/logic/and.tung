@@ -31,9 +31,9 @@ show let project₁: [@A, @B: *; a ⸴ b: A ∧ B; B] ^ b
 show let swap: [@A, @B: *; a ⸴ b: A ∧ B; B ∧ A] ^ b ⸴ a
 
 bizen: ∧ bifunctor {
-  (a ⸴ b) bimap f g               ^ (a f) ⸴ (b g),
-  (_ ⸴ _) bimap_identity_identity ^ reflect,
-  (_ ⸴ _) bimap_bimap _ _ _ _     ^ reflect
+  (a ⸴ b) bimap f g           ^ (a f) ⸴ (b g),
+  (_ ⸴ _) bimap_identity      ^ reflect,
+  (_ ⸴ _) bimap_bimap _ _ _ _ ^ reflect
 }
 
 bizen: [@A: *; (A ∧) functor] {
@@ -43,18 +43,18 @@ bizen: [@A: *; (A ∧) functor] {
 }
 
 bizen: [@: A monoid_·; (A ∧) applicative] {
-  b pure                      ^ one ⸴ b,
+  b unit                      ^ one ⸴ b,
   (a₀ ⸴ b) apply (a₁ ⸴ f)     ^ (a₀ · a₁) ⸴ (b f),
-  (a ⸴ b) apply_identity_pure ^ (_ ⸴ b) leibnitz (a ·_one),
-  a pure_apply_pure f         ^ (_ ⸴ (a f)) leibnitz (one ·_one),
+  (a ⸴ b) apply_identity_unit ^ (_ ⸴ b) leibnitz (a ·_one),
+  a unit_apply_unit f         ^ (_ ⸴ (a f)) leibnitz (one ·_one),
   (a ⸴ b) apply_apply f g     ^ (_ ⸴ (b f $ g)) leibnitz ((a · one) ·_one),
-  a pure_apply (b ⸴ f)        ^ (_ ⸴ (a f)) leibnitz (b one_·)
+  a unit_apply (b ⸴ f)        ^ (_ ⸴ (a f)) leibnitz (b one_·)
 }
 
 bizen: [@: A monoid_·; (A ∧) monad] {
   (a ⸴ (b ⸴ c)) flat    ^ (a · b) ⸴ c,
-  a pure_bind f         ^ (a f) inspect {c ⸴ b, _ ^ (_ ⸴ b) leibnitz (c one_·)},
-  (a ⸴ b) map_pure_flat ^ (_ ⸴ b) leibnitz (a ·_one),
+  a unit_bind f         ^ (a f) inspect {c ⸴ b, _ ^ (_ ⸴ b) leibnitz (c one_·)},
+  (a ⸴ b) map_unit_flat ^ (_ ⸴ b) leibnitz (a ·_one),
   (a ⸴ b) bind_bind f g ^ match b f {
     c ⸴ d ^ match d g { e ⸴ h ^ (_ ⸴ h) leibnitz (a ·_· c e) }
   }
@@ -70,9 +70,9 @@ bizen: [@A: *; (A ∧) hath_traverse] { (a ⸴ b) traverse f ^ (b f) map (a ⸴)
 ## pairs are ordered at both sides.
 bizen: [@: A preorder; @: B preorder; (A ∧ B) preorder] {
   p ≤ q ^ ((p project₀) ≤ (q project₀)) ∧ ((p project₁) ≤ (q project₁)),
-  p ≤_proposition q ^
-    ((p project₀) ≤_proposition (q project₀)) ∧_proposition
-      ((p project₁) ≤_proposition (q project₁)),
+  p ≤_is_proposition q ^
+    ((p project₀) ≤_is_proposition (q project₀)) ∧_is_proposition
+      ((p project₁) ≤_is_proposition (q project₁)),
   p ≤_reflect ^ ((p project₀) ≤_reflect) ⸴ ((p project₁) ≤_reflect),
   p ≤_transit q r (pq₀ ⸴ pq₁) (qr₀ ⸴ qr₁) ^
     ((p project₀) ≤_transit (q project₀) (r project₀) pq₀ qr₀) ⸴
@@ -87,12 +87,12 @@ bizen: [@: A order; @: B order; (A ∧ B) order] {
 bizen: [@: A presemilattice_lower; @: B presemilattice_lower;
   (A ∧ B) presemilattice_lower] {
     p ⊓ q ^ ((p project₀) ⊓ (q project₀)) ⸴ ((p project₁) ⊓ (q project₁)),
-    p ⊓_≤_former q ^
-      ((p project₀) ⊓_≤_former (q project₀)) ⸴
-        ((p project₁) ⊓_≤_former (q project₁)),
-    p ⊓_≤_latter q ^
-      ((p project₀) ⊓_≤_latter (q project₀)) ⸴
-        ((p project₁) ⊓_≤_latter (q project₁)),
+    p ⊓_≤_fore q ^
+      ((p project₀) ⊓_≤_fore (q project₀)) ⸴
+        ((p project₁) ⊓_≤_fore (q project₁)),
+    p ⊓_≤_hind q ^
+      ((p project₀) ⊓_≤_hind (q project₀)) ⸴
+        ((p project₁) ⊓_≤_hind (q project₁)),
     p ≤_⊓ q r (pq₀ ⸴ pq₁) (pr₀ ⸴ pr₁) ^
       ((p project₀) ≤_⊓ (q project₀) (r project₀) pq₀ pr₀) ⸴
         ((p project₁) ≤_⊓ (q project₁) (r project₁) pq₁ pr₁)
@@ -104,12 +104,12 @@ bizen: [@: A semilattice_lower; @: B semilattice_lower;
 bizen: [@: A presemilattice_upper; @: B presemilattice_upper;
   (A ∧ B) presemilattice_upper] {
     p ⊔ q ^ ((p project₀) ⊔ (q project₀)) ⸴ ((p project₁) ⊔ (q project₁)),
-    p ≤_⊔_former q ^
-      ((p project₀) ≤_⊔_former (q project₀)) ⸴
-        ((p project₁) ≤_⊔_former (q project₁)),
-    p ≤_⊔_latter q ^
-      ((p project₀) ≤_⊔_latter (q project₀)) ⸴
-        ((p project₁) ≤_⊔_latter (q project₁)),
+    p ≤_⊔_fore q ^
+      ((p project₀) ≤_⊔_fore (q project₀)) ⸴
+        ((p project₁) ≤_⊔_fore (q project₁)),
+    p ≤_⊔_hind q ^
+      ((p project₀) ≤_⊔_hind (q project₀)) ⸴
+        ((p project₁) ≤_⊔_hind (q project₁)),
     p ⊔_≤ q r (pr₀ ⸴ pr₁) (qr₀ ⸴ qr₁) ^
       ((p project₀) ⊔_≤ (q project₀) (r project₀) pr₀ qr₀) ⸴
         ((p project₁) ⊔_≤ (q project₁) (r project₁) pr₁ qr₁)
@@ -141,18 +141,18 @@ bizen: [@: A hath_≍; @: B hath_≍; (A ∧ B) hath_≍] {
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∧ B) ≍_to_=] {
   (a ⸴ b) ≍_= (c ⸴ d) held ^
-    ((_ ⸴ b) leibnitz (a ≍_= c ((a ≍ c) yea_if_former (b ≍ d) held))) transit
-      ((c ⸴) leibnitz (b ≍_= d ((a ≍ c) yea_if_latter (b ≍ d) held))),
+    ((_ ⸴ b) leibnitz (a ≍_= c ((a ≍ c) yea_if_fore (b ≍ d) held))) transit
+      ((c ⸴) leibnitz (b ≍_= d ((a ≍ c) yea_if_hind (b ≍ d) held))),
   (a ⸴ b) ≍_reflect ^
     (_ if (b ≍ b) nay) yea_transport ((a ≍_reflect) symmetry) (b ≍_reflect)
 }
 
 ## two propositions together are a proposition.
-show let ∧_proposition
-  : [@A, @B: *; A_proposition: A proposition; B_proposition: B proposition;
-    (A ∧ B) proposition]
+show let ∧_is_proposition
+  : [@A, @B: *; A_is_proposition: A is_proposition;
+    B_is_proposition: B is_proposition; (A ∧ B) is_proposition]
   ^ {
     a₀ ⸴ b₀, a₁ ⸴ b₁ ^ {
-      i ^ (i (a₀ A_proposition a₁)) ⸴ (i (b₀ B_proposition b₁))
+      i ^ (i (a₀ A_is_proposition a₁)) ⸴ (i (b₀ B_is_proposition b₁))
     }
   }

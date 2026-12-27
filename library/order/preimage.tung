@@ -1,0 +1,41 @@
+bring combinator.tung
+bring equal.tung
+bring homotopy/truth.tung
+bring mockingbird.tung
+bring order/lattice_complete.tung
+
+# the preimage of a subset, a function into `truth`, and what it keepeth.
+
+## the values that `f` sendeth into the subset `p`.
+show let preimage
+  : [@domain, @codomain: *; f: [domain; codomain]; p: [codomain; truth]; domain;
+    truth]
+  ^ {a ^ (a f) p}
+
+## the preimage by `identity` is the part.
+show let identity_preimage
+  : [@carrier: *; p: [carrier; truth]; ((identity @carrier) preimage p) = p]
+  ^ reflect
+
+## the preimage by a composite is the preimage of the preimage.
+show let ▷_preimage
+  : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
+    p: [codomain; truth]; ((f ▷ g) preimage p) = >{preimage, f, g, p}]
+  ^ reflect
+
+## a preimage keepeth the order.
+show let preimage_≤
+  : [@domain, @codomain: *; f: [domain; codomain]; p, q: [codomain; truth];
+    below: p ≤ q; (f preimage p) ≤ (f preimage q)]
+  ^ {a, held ^ (a f) below held}
+
+## a preimage keepeth `⊓` and `⨆`.
+show let preimage_⊓
+  : [@domain, @codomain: *; f: [domain; codomain]; p, q: [codomain; truth];
+    (f preimage (p ⊓ q)) = ((f preimage p) ⊓ (f preimage q))]
+  ^ reflect
+
+show let preimage_⨆
+  : [@I, @domain, @codomain: *; f: [domain; codomain]; p: [I; codomain; truth];
+    (f preimage (p ⨆)) = ({i ^ f preimage (i p)} ⨆)]
+  ^ reflect

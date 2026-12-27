@@ -57,7 +57,7 @@ bizen: string hath_≍ { ≍ ^ equal_string }
 bizen: string hath_⊑ { ⊑ ^ at_most_string }
 
 ## strings with one list of scalars are one string.
-let lemma_=
+let to_injective
   : [a, b: string; equal: (a to @(unicode list)) = (b to @(unicode list));
     a = b]
   ^ >{transit,
@@ -67,8 +67,9 @@ let lemma_=
   }
 
 bizen: string ≍_to_= {
-  a ≍_= b equal ^ a lemma_= b ((a string_to_list) ≍_= (b string_to_list) equal),
-  a ≍_reflect   ^ (a string_to_list) ≍_reflect
+  a ≍_= b equal ^
+    a to_injective b ((a string_to_list) ≍_= (b string_to_list) equal),
+  a ≍_reflect ^ (a string_to_list) ≍_reflect
 }
 
 bizen: string order_decidable {
@@ -77,7 +78,7 @@ bizen: string order_decidable {
   a ⊑_transit b c    ^
     (a string_to_list) ⊑_transit (b string_to_list) (c string_to_list),
   a ⊑_= b below above ^
-    a lemma_= b ((a string_to_list) ⊑_= (b string_to_list) below above)
+    a to_injective b ((a string_to_list) ⊑_= (b string_to_list) below above)
 }
 
 bizen: string order_total_decidable {
@@ -85,12 +86,13 @@ bizen: string order_total_decidable {
 }
 
 bizen: string order {
-  a ≤ b                 ^ (a string_to_list) ≤ (b string_to_list),
-  a ≤_proposition b     ^ (a string_to_list) ≤_proposition (b string_to_list),
-  a ≤_reflect           ^ (a string_to_list) ≤_reflect,
+  a ≤ b ^ (a string_to_list) ≤ (b string_to_list),
+  a ≤_is_proposition b ^ (a string_to_list) ≤_is_proposition (b string_to_list),
+  a ≤_reflect ^ (a string_to_list) ≤_reflect,
   a ≤_transit b c ab bc ^
     (a string_to_list) ≤_transit (b string_to_list) (c string_to_list) ab bc,
-  a ≤_= b ab ba ^ a lemma_= b ((a string_to_list) ≤_= (b string_to_list) ab ba)
+  a ≤_= b ab ba ^
+    a to_injective b ((a string_to_list) ≤_= (b string_to_list) ab ba)
 }
 
 bizen: string ⊑_to_≤ {

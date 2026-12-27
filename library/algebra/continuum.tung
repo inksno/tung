@@ -57,19 +57,19 @@ show let whole: [@: carrier ring_commutative; digits: [ℕ; 𝟚]; ℕ; carrier]
 ## doublings of it lie between the whole number of the first `n` digits and the
 ## next.
 show class continuum: [carrier: *; *] carrier ring_commutative {
-  nonnegative            : [carrier; *],
-  nonnegative_proposition: [a: carrier; (a nonnegative) proposition],
-  +_nonnegative          : [a, b: carrier; a nonnegative; b nonnegative;
+  nonnegative               : [carrier; *],
+  nonnegative_is_proposition: [a: carrier; (a nonnegative) is_proposition],
+  +_nonnegative             : [a, b: carrier; a nonnegative; b nonnegative;
     (a + b) nonnegative],
   ·_nonnegative: [a, b: carrier; a nonnegative; b nonnegative;
     (a · b) nonnegative],
-  decide      : [a: carrier; (a nonnegative) ∨ ((a nonnegative) ¬)],
-  turn        : [a: carrier; no: (a nonnegative) ¬; (a -) nonnegative],
-  both        : [a: carrier; a nonnegative; (a -) nonnegative; a = zero],
-  one_positive: (((one @carrier) -) nonnegative) ¬,
-  invert      : [a: carrier; positive: ((a -) nonnegative) ¬; carrier],
-  ·_invert    : [a: carrier; positive: ((a -) nonnegative) ¬;
-    (a · (a invert positive)) = one],
+  decide       : [a: carrier; (a nonnegative) ∨ ((a nonnegative) ¬)],
+  -_nonnegative: [a: carrier; no: (a nonnegative) ¬; (a -) nonnegative],
+  both         : [a: carrier; a nonnegative; (a -) nonnegative; a = zero],
+  one_positive : (((one @carrier) -) nonnegative) ¬,
+  reciprocate  : [a: carrier; positive: ((a -) nonnegative) ¬; carrier],
+  ·_reciprocate: [a: carrier; positive: ((a -) nonnegative) ¬;
+    (a · (a reciprocate positive)) = one],
   archimedean: [a, b: carrier; each: [n: ℕ; (b + ((n times a) -)) nonnegative];
     (a -) nonnegative],
   place     : [digits: [ℕ; 𝟚]; carrier],
@@ -105,7 +105,7 @@ show let either
   : [@: carrier continuum; a: carrier; (a nonnegative) ∨ ((a -) nonnegative)]
   ^ match a decide {
     yes inject₀ ^ yes inject₀,
-    no inject₁  ^ (a turn no) inject₁
+    no inject₁  ^ (a -_nonnegative no) inject₁
   }
 
 show let square_nonnegative
@@ -124,7 +124,7 @@ show let zero_nonnegative: [@: carrier continuum; (zero @carrier) nonnegative]
   ^ (zero square_nonnegative) as (zero ·_zero)
 
 ## a positive value is nonnegative.
-show let positive_nonnegative
+show let positive_to_nonnegative
   : [@: carrier continuum; @a: carrier; a positive; a nonnegative]
   ^ {held ^ match a either {
     yes inject₀ ^ yes,
@@ -132,50 +132,50 @@ show let positive_nonnegative
   }}
 
 ## a value that is not nonnegative hath a positive negation.
-show let not_nonnegative
+show let ¬_nonnegative
   : [@: carrier continuum; @a: carrier; (a nonnegative) ¬; (a -) positive]
   ^ {no, held ^ (held as (>{‥, a, list~empty} solve ((v₀ -) -) v₀ reflect)) no}
 
 show let positive_+
-  : [@: carrier continuum; a, b: carrier; former: a positive;
-    latter: b nonnegative; (a + b) positive]
+  : [@: carrier continuum; a, b: carrier; fore: a positive; hind: b nonnegative;
+    (a + b) positive]
   ^ {
     held ^
-      ((((a + b) -) +_nonnegative b held latter) as
-        (>{‥, a, b, list~empty} solve (((v₀ + v₁) -) + v₁) (v₀ -) reflect))
-        former
+      ((((a + b) -) +_nonnegative b held hind) as
+        (>{‥, a, b, list~empty} solve (((v₀ + v₁) -) + v₁) (v₀ -) reflect)) fore
   }
 
-## the inverse of a positive value is nonnegative.
-show let invert_nonnegative
+## the reciprocal of a positive value is nonnegative.
+show let reciprocal_nonnegative
   : [@: carrier continuum; a: carrier; held: a positive;
-    (a invert held) nonnegative]
-  ^ match (a invert held) either {
+    (a reciprocate held) nonnegative]
+  ^ match (a reciprocate held) either {
     yes inject₀ ^ yes,
     no inject₁  ^
-      (((a ·_nonnegative ((a invert held) -) (held positive_nonnegative) no) as
-        ((>{‥, a, a invert held, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -)
-          reflect) transit (- leibnitz (a ·_invert held)))) one_positive)
-        initial
+      (((a ·_nonnegative ((a reciprocate held) -) (held positive_to_nonnegative)
+        no) as
+        ((>{‥, a, a reciprocate held, list~empty} solve (v₀ · (v₁ -))
+          ((v₀ · v₁) -) reflect) transit (- leibnitz (a ·_reciprocate held))))
+        one_positive) initial
   }
 
 ## the product of positive values is positive.
 show let positive_·
-  : [@: carrier continuum; a, b: carrier; former: a positive;
-    latter: b positive; (a · b) positive]
+  : [@: carrier continuum; a, b: carrier; fore: a positive; hind: b positive;
+    (a · b) positive]
   ^ {
     held ^
-      (((a invert former) ·_nonnegative ((a · b) -)
-        (a invert_nonnegative former) held) as >{transit,
-          >{‥, a, b, a invert former, list~empty} solve (v₂ · ((v₀ · v₁) -))
+      (((a reciprocate fore) ·_nonnegative ((a · b) -)
+        (a reciprocal_nonnegative fore) held) as >{transit,
+          >{‥, a, b, a reciprocate fore, list~empty} solve (v₂ · ((v₀ · v₁) -))
             (((v₀ · v₂) · v₁) -) reflect,
-          {c ^ (c · b) -} leibnitz (a ·_invert former),
+          {c ^ (c · b) -} leibnitz (a ·_reciprocate fore),
           - leibnitz (b one_·)
-        }) latter
+        }) hind
   }
 
 ## a value whose square is `zero` or less is at most `zero`.
-let lemma_square_zero
+let square_nonpositive
   : [@: carrier continuum; a: carrier; held: ((a · a) -) nonnegative;
     (a -) nonnegative]
   ^ match (a -) decide {
@@ -187,11 +187,11 @@ let lemma_square_zero
 show let square_zero
   : [@: carrier continuum; a: carrier; held: ((a · a) -) nonnegative; a = zero]
   ^ a both
-    (((a -) lemma_square_zero
+    (((a -) square_nonpositive
       (held as
         (>{‥, a, list~empty} solve ((v₀ · v₀) -) (((v₀ -) · (v₀ -)) -)
           reflect))) as (>{‥, a, list~empty} solve ((v₀ -) -) v₀ reflect))
-    (a lemma_square_zero held)
+    (a square_nonpositive held)
 
 ## each value is `zero` or is not.
 show let zero_decide
@@ -217,7 +217,8 @@ show let halve
     no inject₁  ^
       ((held as
         (>{‥, a, list~empty} solve (v₀ + v₀) (((v₀ -) + (v₀ -)) -) reflect))
-        ((a -) positive_+ (a -) (no not_nonnegative) (a turn no))) initial
+        ((a -) positive_+ (a -) (no ¬_nonnegative) (a -_nonnegative no)))
+        initial
   }
 
 ## a multiple of `one` is nonnegative.

@@ -49,7 +49,7 @@ runnableFileCase imports path = do
   expectEq ("byspel " ++ path) "type ok" (checkFileSource source imports)
 
 mainEntry :: Imports -> Test
-mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ^ only pure" imports >>= expectEq "main entry" "ok 0"
+mainEntry imports = runMainSource "bring often.tung let main:𝟙 effect ^ only unit" imports >>= expectEq "main entry" "ok 0"
 
 rejectedMain :: Imports -> Test
 rejectedMain imports = runMainSource "bring often.tung let main:𝟙 effect ^ missing" imports >>= expectFailure "rejected main" "type error:" "unknown name 'missing'"

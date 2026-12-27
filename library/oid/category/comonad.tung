@@ -9,33 +9,33 @@ bring oid/semigroupoid.tung
 
 show let comonad: [@: object category; F: object ⇒ object; *] ^ (F dual_⇒) monad
 
-## a comonad from its natural transformations: `pure` taketh `F` of each
-## object back, `flat` taketh `F` once to `F` twice, `pure` undoeth `flat`
+## a comonad from its natural transformations: `unit` taketh `F` of each
+## object back, `flat` taketh `F` once to `F` twice, `unit` undoeth `flat`
 ## on either side, and both ways from `F` once to `F` thrice agree. their
 ## components are a monad's on the dual as they are, natural with each
 ## square turned round.
 show let make
-  : [@: object category; @F: object ⇒ object; pure: F ⇛ functor~identity;
+  : [@: object category; @F: object ⇒ object; unit: F ⇛ functor~identity;
     flat: F ⇛ (F functor~▷ F);
-    flat_pure: [@a: object;
-      ((a flat.main) semigroupoid~▽ ((a F.object) pure.main)) =
+    flat_unit: [@a: object;
+      ((a flat.main) semigroupoid~▽ ((a F.object) unit.main)) =
         category~identity];
-    flat_pure_map: [@a: object;
-      ((a flat.main) semigroupoid~▽ ((a pure.main) F.map)) = category~identity];
+    flat_unit_map: [@a: object;
+      ((a flat.main) semigroupoid~▽ ((a unit.main) F.map)) = category~identity];
     flat_flat: [@a: object;
       ((a flat.main) semigroupoid~▽ ((a F.object) flat.main)) =
         ((a flat.main) semigroupoid~▽ ((a flat.main) F.map))]; F comonad]
   ^ comatch ((F dual_⇒) monad) {
-    pure ^ comatch {
-      a main            ^ (a unmake) pure.main,
-      f natural @a₀ @a₁ ^ (f pure.natural) symmetry
+    unit ^ comatch {
+      a main            ^ (a unmake) unit.main,
+      f natural @a₀ @a₁ ^ (f unit.natural) symmetry
     },
     flat ^ comatch {
       a main            ^ (a unmake) flat.main,
       f natural @a₀ @a₁ ^ (f flat.natural) symmetry
     },
-    pure_flat @a     ^ flat_pure @(a unmake),
-    map_pure_flat @a ^ flat_pure_map @(a unmake),
+    unit_flat @a     ^ flat_unit @(a unmake),
+    map_unit_flat @a ^ flat_unit_map @(a unmake),
     flat_flat @a     ^ flat_flat @(a unmake)
   }
 

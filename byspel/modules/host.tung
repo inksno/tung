@@ -2,7 +2,7 @@
 bring _foreign.tung
 bring finite/one.tung
 
-show 𝟙, only, write, effect_pure, effect_bind
+show 𝟙, only, write, effect_unit, effect_bind
 
 show let then: [@A, @B: *; first: A effect; after: B effect; B effect]
   ^ first effect_bind {_ ^ after}

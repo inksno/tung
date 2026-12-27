@@ -97,9 +97,9 @@ equations globals key f = case key of
       [ one natural \m -> (f `on` [m, zero]) `is` zero,
         two natural natural \m n -> (f `on` [m, next n]) `is` (add `on` [f `on` [m, n], m])
       ]
-  -- the leftover groweth until it reacheth the divisor's predecessor `e`,
+  -- the remainder groweth until it reacheth the divisor's predecessor `e`,
   -- and then the quotient groweth.
-  "divide_leftover_natural" -> do
+  "divide_remainder_natural" -> do
     equal <- host "equal_natural"
     pair <- pairOf natural
     pure
@@ -107,9 +107,9 @@ equations globals key f = case key of
         one natural \e -> (f `on` [zero, next e]) `is` pair zero zero,
         two natural natural \n e ->
           let quotient = Field 0 (f `on` [n, next e])
-              leftover = Field 1 (f `on` [n, next e])
-              full = equal `on` [leftover, e]
-           in (f `on` [next n, next e]) `when` [([(full, yea)], pair (next quotient) zero), ([(full, nay)], pair quotient (next leftover))]
+              remainder = Field 1 (f `on` [n, next e])
+              full = equal `on` [remainder, e]
+           in (f `on` [next n, next e]) `when` [([(full, yea)], pair (next quotient) zero), ([(full, nay)], pair quotient (next remainder))]
       ]
   "natural_to_integer" -> pure [one natural \n -> (f `on` [n]) `is` above n]
   "integer_to_natural" -> do
@@ -172,25 +172,25 @@ equations globals key f = case key of
         two natural natural \m n -> (f `on` [above m, below n]) `is` nay,
         two natural natural \m n -> (f `on` [below m, above n]) `is` yea
       ]
-  -- the leftover is never negative: where `m = q · (e + 1) + r`, the dividend
+  -- the remainder is never negative: where `m = q · (e + 1) + r`, the dividend
   -- `-(m + 1)` is `-(q + 1) · (e + 1) + (e - r)`.
-  "divide_leftover_integer" -> do
-    divide <- host "divide_leftover_natural"
+  "divide_remainder_integer" -> do
+    divide <- host "divide_remainder_natural"
     subtract' <- host "subtract_natural"
     pair <- pairOf integer
     let quotient m e = Field 0 (divide `on` [m, next e])
-        leftover m e = Field 1 (divide `on` [m, next e])
-        rest m e = above (subtract' `on` [e, leftover m e])
+        remainder m e = Field 1 (divide `on` [m, next e])
+        rest m e = above (subtract' `on` [e, remainder m e])
         (m2, e1, k0) = (Local 2, Local 1, Local 0)
     pure
       [ one natural \m -> (f `on` [above m, above zero]) `is` pair (above zero) (above m),
         one natural \m -> (f `on` [below m, above zero]) `is` pair (above zero) (below m),
-        two natural natural \m e -> (f `on` [above m, above (next e)]) `is` pair (above (quotient m e)) (above (leftover m e)),
+        two natural natural \m e -> (f `on` [above m, above (next e)]) `is` pair (above (quotient m e)) (above (remainder m e)),
         Equation
           [natural, natural, natural]
           (f `on` [above m2, below e1])
-          [ ([(quotient m2 e1, zero)], pair (above zero) (above (leftover m2 e1))),
-            ([(quotient m2 e1, next k0)], pair (below k0) (above (leftover m2 e1)))
+          [ ([(quotient m2 e1, zero)], pair (above zero) (above (remainder m2 e1))),
+            ([(quotient m2 e1, next k0)], pair (below k0) (above (remainder m2 e1)))
           ],
         two natural natural \m e -> (f `on` [below m, above (next e)]) `is` pair (below (quotient m e)) (rest m e),
         two natural natural \m e -> (f `on` [below m, below e]) `is` pair (above (next (quotient m e))) (rest m e)

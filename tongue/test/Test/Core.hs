@@ -87,6 +87,9 @@ kernelTests =
     expectEq "maximum inference doth not guess an is branch" (Right (2, Sort (LMax (LParam 0) (LParam 1)), False)) $ do
       result <- check emptyEnvironment (Sort (LMeta 0)) maximumAnnotation
       pure (inferredUniverses result, inferredTerm result, universeEntails (inferredConstraints result) (LevelEqual (LParam 0) (LParam 1))),
+    expectEq "a maximum bounded by a constant forceth its holes to zero" (Right (0, [], Sort (level 1))) $ do
+      result <- check emptyEnvironment (sort 0) maximumAnnotation
+      pure (inferredUniverses result, inferredConstraints result, inferredType result),
     accepts "the kernel independently accepteth a constrained universe judgement" (validate emptyEnvironment constrained),
     expectEq "a value's own universe holes take their least values; a type keepeth its holes" (Right [(0, [], Just lowered), (1, [LevelBelow (level 2) (LParam 0)], Nothing)]) $ do
       environment <- defineInductive emptyEnvironment (InductiveDeclaration (name "wrap") (name "wrap_induction") 0 2 [LevelBelow (LSucc (LParam 1)) (LParam 0)] (Sort (LParam 0)) [(name "wrap_make", Pi Explicit (Sort (LParam 1)) (Global (name "wrap") [LParam 0, LParam 1]))])

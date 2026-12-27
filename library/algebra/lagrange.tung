@@ -1,0 +1,224 @@
+bring algebra/group_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/subgroup.tung
+bring class/equal_computed_to_equal.tung
+bring class/functor.tung
+bring class/hath_to.tung
+bring equal.tung
+bring finite/count.tung
+bring finite/count_part.tung
+bring finite/natural_below.tung
+bring finite/two.tung
+bring logic/and.tung
+bring number/natural.tung
+bring number/natural_division.tung
+bring order/order.tung
+bring relation/function.tung
+bring relation/injection.tung
+bring type/option.tung
+
+# lagrange's theorem: the size of a subgroup divideth the size of a finite
+# group. each coset is named by the least of its values, so a value is told by
+# its coset's name and its difference from that. what lieth in the subgroup is
+# told by a boolean, so that it can be counted.
+
+## the least number that `q` holdeth.
+let first_in: [n: ℕ; q: [n natural_below; 𝟚]; (n natural_below) option]
+  ^ match n {
+    0              ^ none,
+    m natural~next ^
+      (natural_below~zero q) if (natural_below~zero some)
+        ((m first_in {i ^ (i natural_below~next) q}) map natural_below~next)
+  }
+
+bundle found: [@n: ℕ; q: [n natural_below; 𝟚]; *] {
+  main  : n natural_below,
+  main_=: (n first_in q) = (main some),
+  held  : (main q) = yea
+}
+
+let found_at
+  : [n: ℕ; q: [n natural_below; 𝟚]; i: n natural_below; held: (i q) = yea;
+    q found]
+  ^ match n {
+    0              ^ match i {},
+    m natural~next ^ (
+      let after ^ {j: m natural_below ^ (j natural_below~next) q}
+      let later
+        : [below: after found; first: (natural_below~zero q) = nay; q found]
+        ^ comatch {
+          main   ^ below.main natural_below~next,
+          main_= ^
+            ({
+              c ^
+                c if (natural_below~zero some)
+                  ((m first_in after) map natural_below~next)
+            } leibnitz first) transit
+              ((_ map natural_below~next) leibnitz below.main_=),
+          held ^ below.held
+        }
+      let whole: [first: (natural_below~zero q) = yea; q found] ^ comatch {
+        main   ^ natural_below~zero,
+        main_= ^ {
+          c ^
+            c if (natural_below~zero some)
+              ((m first_in after) map natural_below~next)
+        } leibnitz first,
+        held ^ first
+      }
+      yield (natural_below~zero q) inspect @𝟚 @{_ ^ q found} {
+        yea, first ^ first whole,
+        nay, first ^ match i, held {
+          natural_below~zero,   held′ ^ match (first symmetry) transit held′ {},
+          j natural_below~next, held′ ^ (m found_at after j held′) later first
+        }
+      }
+    )
+  }
+
+# two booleans that are `yea` together are equal.
+let both: [a, b: 𝟚; there: [a = yea; b = yea]; back: [b = yea; a = yea]; a = b]
+  ^ a ≤_= b there back
+
+## the numbers of what lieth in one coset with `a`.
+let beside
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    a: carrier; i: n natural_below; 𝟚]
+  ^ (a -+ (i whole.back)) p
+
+## the name of the coset of `a`: its least value.
+let name
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    a: carrier; carrier]
+  ^ (n first_in (whole beside p a)) handle a whole.back
+
+let name_found
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup; a: carrier; (whole beside p a) found]
+  ^ n found_at (whole beside p a) (a whole.forth) >{transit,
+    {b ^ (a -+ b) p} leibnitz (a whole.forth_back),
+    p leibnitz (a -+_cancel),
+    held.zero_in
+  }
+
+## a value lieth in one coset with its name.
+let name_in
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup; a: carrier;
+    ((a -+ (whole name p a)) p) = yea]
+  ^ (
+    let least ^ whole name_found p held a
+    yield ({c ^ (a -+ (c handle a whole.back)) p} leibnitz least.main_=) transit
+      least.held
+  )
+
+## values of one coset have one name.
+let name_=
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup; a, b: carrier; r: ((a -+ b) p) = yea;
+    (whole name p a) = (whole name p b)]
+  ^ (
+    let least ^ whole name_found p held a
+    let equivalent ^ held coset_is_equivalence
+    let beside_=: (whole beside p a) = (whole beside p b) ^ {
+      i ^
+        (i (whole beside p a)) both (i (whole beside p b)) {
+          s ^
+            b equivalent.transit a (i whole.back) (a equivalent.symmetry b r) s
+        } {s ^ a equivalent.transit b (i whole.back) r s}
+    } extend
+    yield >{transit,
+      {c ^ c handle a whole.back} leibnitz least.main_=,
+      {c ^ c handle b whole.back} leibnitz (least.main_= symmetry),
+      {q ^ (n first_in q) handle b whole.back} leibnitz beside_=
+    }
+  )
+
+## the values that name their own cosets, one for each.
+let nameth
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    a: carrier; 𝟚]
+  ^ (((whole name p a) whole.forth) to @ℕ) ≍ ((a whole.forth) to @ℕ)
+
+let names
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    a: carrier; own: (whole nameth p a) = yea; (whole name p a) = a]
+  ^ (whole name p a) (whole ⤖_to_↣).main_injective a
+    (((whole name p a) whole.forth) to_injective (a whole.forth)
+      ((((whole name p a) whole.forth) to @ℕ) ≍_= ((a whole.forth) to @ℕ) own))
+
+let names_back
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    a: carrier; own: (whole name p a) = a; (whole nameth p a) = yea]
+  ^ ({b ^ ((b whole.forth) to @ℕ) ≍ ((a whole.forth) to @ℕ)} leibnitz own)
+    transit (((a whole.forth) to @ℕ) ≍_reflect)
+
+## a value is the name of its coset and its difference from that.
+let split
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup;
+    carrier ⤖ (((whole nameth p) part) ∧ (p part))]
+  ^ (
+    let equivalent ^ held coset_is_equivalence
+    let there: [a: carrier; ((whole nameth p) part) ∧ (p part)]
+      ^ (comatch {
+        main ^ whole name p a,
+        held ^
+          whole names_back p (whole name p a)
+            ((whole name_= p held a (whole name p a) (whole name_in p held a))
+              symmetry)
+      }) ⸴
+        (comatch {
+          main ^ (whole name p a) -+ a,
+          held ^ a equivalent.symmetry (whole name p a) (whole name_in p held a)
+        })
+    let back: [((whole nameth p) part) ∧ (p part); carrier] ^ {
+      r ⸴ h ^ r.main + h.main
+    }
+    yield comatch {
+      forth        ^ there,
+      back         ^ back,
+      a forth_back ^ >{transit,
+        ((whole name p a) +_+ ((whole name p a) -) a) symmetry,
+        (_ + a) leibnitz ((whole name p a) +_-),
+        a zero_+
+      },
+      back_forth ^ {
+        r ⸴ h ^ (
+          let kept: (whole name p (r.main + h.main)) = r.main
+            ^ ((whole name_= p held r.main (r.main + h.main)
+              ((p leibnitz (r.main -+_+_hind h.main)) transit h.held)) symmetry)
+              transit (whole names p r.main r.held)
+          yield ⸴ leibnitz_both ((whole nameth p) part_agree kept)
+            (p part_agree
+              (({c ^ c -+ (r.main + h.main)} leibnitz kept) transit
+                (r.main -+_+_hind h.main)))
+        )
+      }
+    }
+  )
+
+## how many cosets a subgroup hath.
+show let index
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚]; ℕ]
+  ^ whole part_size (whole nameth p)
+
+## the size of a group is the size of a subgroup by the number of its cosets.
+show let index_·
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup;
+    ((whole index p) · (whole part_size p)) = n]
+  ^ ((whole split p held) ⤖_transit
+    ((whole part_finite (whole nameth p)) ∧_finite (whole part_finite p)))
+    finite_unique whole
+
+## lagrange's theorem: the size of a subgroup divideth the size of the group.
+show let part_size_∣
+  : [@: carrier group_+; @n: ℕ; whole: carrier finite n; p: [carrier; 𝟚];
+    held: {a ^ (a p) = yea} is_subgroup; (whole part_size p) ∣ n]
+  ^ comatch {
+    factor ^ whole index p,
+    ·_=    ^
+      ((whole part_size p) ·_commute (whole index p)) transit
+        (whole index_· p held)
+  }

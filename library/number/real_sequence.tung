@@ -36,7 +36,7 @@ let regular_holdeth: [f: [ℕ; ℚ]; *] ^ [m, n: ℕ; (f regular_step m n) holde
 
 # `ℝ` lieth in `*` as bishop-style regular cauchy sequences of rationals,
 # certified by unit evidence, so `sequence_=` lifteth pointwise rational
-# identity through `extend`. a dedekind cut over `[ℚ; *]` would rise a world
+# identity through `extend`. a dedekind cut over `[ℚ; *]` would rise a universe
 # and could not state completeness at one level. this module giveth `ℝ` its
 # operations and their laws in `=`; `real.tung` giveth its order and the laws
 # that hold up to `≈`, and `real_quotient.tung` the real line for proofs.
@@ -50,9 +50,9 @@ bundle _real: * {
 show let ℝ: * ^ _real
 
 ## build a real number from a regular sequence of rationals.
-show let from_sequence: [f: [ℕ; ℚ]; ok: f regular; ℝ] ^ comatch {
+show let from_sequence: [f: [ℕ; ℚ]; held: f regular; ℝ] ^ comatch {
   main      ^ f,
-  m valid n ^ (f regular_step m n) holdeth_from (m ok n)
+  m valid n ^ (f regular_step m n) holdeth_from (m held n)
 }
 
 ## the `n`-th rational approximation, within `n unit` (`1 / (n next)`) of `a`.
@@ -63,7 +63,7 @@ show let approximate_regular: [a: ℝ; (a approximate) regular] ^ {
   m, n ^ (a.main regular_step m n) holdeth_to (m a.valid n)
 }
 
-let lemma_real_=
+let real_=
   : [f, g: [ℕ; ℚ]; equal: f = g; p: f regular_holdeth; q: g regular_holdeth;
     (comatch _real { main ^ f, valid ^ p }) =
       (comatch _real { main ^ g, valid ^ q })]
@@ -76,16 +76,16 @@ let lemma_real_=
 ## reals with pointwise identical rational approximations are identical.
 show let sequence_=
   : [a, b: ℝ; equal: [n: ℕ; (a approximate n) = (b approximate n)]; a = b]
-  ^ a.main lemma_real_= b.main (equal extend) a.valid b.valid
+  ^ a.main real_= b.main (equal extend) a.valid b.valid
 
 let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ^ {
   m, n ^ (
-    let zero_mod: (zero ⊑ (m modulus n)) = yea ^ {r ^ r ⊑ (m modulus n)}
+    let zero_modulus: (zero ⊑ (m modulus n)) = yea ^ {r ^ r ⊑ (m modulus n)}
       yea_transport ((zero @ℚ) +_zero)
       (zero +_⊑_+ (m unit) zero (n unit) (m unit_nonnegative)
         (n unit_nonnegative))
     yield {r ^ (r ‖) ⊑ (m modulus n)} yea_transport ((q -+_cancel) symmetry)
-      zero_mod
+      zero_modulus
   )
 }
 
@@ -100,19 +100,19 @@ bizen: ℤ hath_to ℝ { a convert ^ (a to @ℚ) ℚ_to_ℝ }
 ## a natural as a real number.
 bizen: ℕ hath_to ℝ { n convert ^ (n to @ℚ) ℚ_to_ℝ }
 
-let negate_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ^ {
+let -_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ^ {
   m, n ^ (
     let a_m ^ a approximate m
     let a_n ^ a approximate n
-    let diff_eq: ((a_m -) -+ (a_n -)) = (a_n -+ a_m) ^ >{transit,
+    let difference_=: ((a_m -) -+ (a_n -)) = (a_n -+ a_m) ^ >{transit,
       (a_m -) -+_+ (a_n -),
       (_ + (a_n -)) leibnitz (a_m group_add~-_-),
       a_m semiring~+_commute (a_n -),
       (a_n -+_+ a_m) symmetry
     }
-    let norm_eq: (((a_m -) -+ (a_n -)) ‖) = ((a_m -+ a_n) ‖)
-      ^ (‖ leibnitz diff_eq) transit (a_n -+_‖_commute a_m)
-    yield {r ^ r ⊑ (m modulus n)} yea_transport (norm_eq symmetry)
+    let ‖_=: (((a_m -) -+ (a_n -)) ‖) = ((a_m -+ a_n) ‖)
+      ^ (‖ leibnitz difference_=) transit (a_n -+_‖_commute a_m)
+    yield {r ^ r ⊑ (m modulus n)} yea_transport (‖_= symmetry)
       (a approximate_regular m n)
   )
 }
@@ -120,7 +120,7 @@ let negate_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ^ {
 ## the double step `(n + n) next`, halving `n unit`.
 show let double_step: [n: ℕ; ℕ] ^ (n + n) next
 
-let add_regular
+let +_regular
   : [a, b: ℝ;
     {n: ℕ ^ (a approximate (n double_step)) + (b approximate (n double_step))}
       regular]
@@ -132,35 +132,34 @@ let add_regular
       let a_j ^ a approximate j
       let b_i ^ b approximate i
       let b_j ^ b approximate j
-      let split_norm
+      let split_‖
         : ((((a_i + b_i) -+ (a_j + b_j)) ‖) ⊑
           (((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖))) = yea
         ^ {r ^ (r ‖) ⊑ (((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖))} yea_transport
         ((a_i -+_+_both a_j b_i b_j) symmetry) ((a_i -+ a_j) ‖_+ (b_i -+ b_j))
-      let sum_reg
+      let sum_bound
         : ((((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) ⊑
           ((i modulus j) + (i modulus j))) = yea
         ^ ((a_i -+ a_j) ‖) +_⊑_+ (i modulus j) ((b_i -+ b_j) ‖) (i modulus j)
           (a approximate_regular i j) (b approximate_regular i j)
-      let mod_eq: ((i modulus j) + (i modulus j)) = (m modulus n)
-        ^ ((i unit) +_trade (j unit) (i unit) (j unit)) transit
+      let modulus_=: ((i modulus j) + (i modulus j)) = (m modulus n)
+        ^ ((i unit) semiring~+_trade (j unit) (i unit) (j unit)) transit
           ((_ + _) leibnitz_both (m unit_double) (n unit_double))
       yield (((a_i + b_i) -+ (a_j + b_j)) ‖) ⊑_yea_transit
-        (((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) (m modulus n) split_norm
-        (((((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) ⊑ _) yea_transport mod_eq
-          sum_reg)
+        (((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) (m modulus n) split_‖
+        (((((a_i -+ a_j) ‖) + ((b_i -+ b_j) ‖)) ⊑ _) yea_transport modulus_=
+          sum_bound)
     )
   }
 
-let norm_regular: [a: ℝ; {n: ℕ ^ (a approximate n) ‖} regular] ^ {
+let ‖_regular: [a: ℝ; {n: ℕ ^ (a approximate n) ‖} regular] ^ {
   m, n ^
     ((((a approximate m) ‖) -+ ((a approximate n) ‖)) ‖) ⊑_yea_transit
       (((a approximate m) -+ (a approximate n)) ‖) (m modulus n)
       ((a approximate m) ‖_‖ (a approximate n)) (a approximate_regular m n)
 }
 
-let meet_regular
-  : [a, b: ℝ; {n: ℕ ^ (a approximate n) ⊓ (b approximate n)} regular]
+let ⊓_regular: [a, b: ℝ; {n: ℕ ^ (a approximate n) ⊓ (b approximate n)} regular]
   ^ {
     m, n ^
       (a approximate m) ⊓_-+_‖ (b approximate m) (a approximate n)
@@ -171,11 +170,10 @@ let meet_regular
 ## the lesser of two sequences at each place.
 bizen: ℝ hath_⊓ {
   a ⊓ b ^ {n ^ (a approximate n) ⊓ (b approximate n)} from_sequence
-    (a meet_regular b)
+    (a ⊓_regular b)
 }
 
-let join_regular
-  : [a, b: ℝ; {n: ℕ ^ (a approximate n) ⊔ (b approximate n)} regular]
+let ⊔_regular: [a, b: ℝ; {n: ℕ ^ (a approximate n) ⊔ (b approximate n)} regular]
   ^ {
     m, n ^
       (a approximate m) ⊔_-+_‖ (b approximate m) (a approximate n)
@@ -186,12 +184,12 @@ let join_regular
 ## the greater of two sequences at each place.
 bizen: ℝ hath_⊔ {
   a ⊔ b ^ {n ^ (a approximate n) ⊔ (b approximate n)} from_sequence
-    (a join_regular b)
+    (a ⊔_regular b)
 }
 
 let cap_step: [a: ℝ; ℕ] ^ ((a approximate 0) ceiling_ℕ) + 1
 
-## a number bound (`≥ 2`) on every rational approximation of `a`.
+## a natural bound, at least `2`, on every rational approximation of `a`.
 show let cap: [a: ℝ; ℕ] ^ (a cap_step) next
 
 ## every rational approximation of `a` hath norm at most `(a cap) to @ℚ`.
@@ -200,23 +198,23 @@ show let approximate_⊑_cap
   ^ (
     let a₀ ^ a approximate 0
     let aₙ ^ a approximate n
-    let split_norm: ((aₙ ‖) ⊑ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))) = yea ^ {
+    let split_‖: ((aₙ ‖) ⊑ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))) = yea ^ {
       r ^ (r ‖) ⊑ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))
     } yea_transport (a₀ +_-+_cancel aₙ) (a₀ ‖_+ (a₀ -+ aₙ))
     let u₀_one: ((0 unit) ⊑ one) = yea ^ {r ^ r ⊑ one} yea_transport
       (zero_unit symmetry) (one ⊑_reflect)
-    let mod_two: ((0 modulus n) ⊑ (2 to @ℚ)) = yea
+    let modulus_two: ((0 modulus n) ⊑ (2 to @ℚ)) = yea
       ^ ((0 modulus n) ⊑ _) yea_transport (1 to_+ 1)
         ((0 unit) +_⊑_+ one (n unit) one u₀_one (n unit_⊑_one))
-    let diff_two: (((a₀ -+ aₙ) ‖) ⊑ (2 to @ℚ)) = yea
+    let difference_two: (((a₀ -+ aₙ) ‖) ⊑ (2 to @ℚ)) = yea
       ^ ((a₀ -+ aₙ) ‖) ⊑_yea_transit (0 modulus n) (2 to @ℚ)
-        (a approximate_regular 0 n) mod_two
-    let sum_bound: (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ ((a cap) to @ℚ)) = yea
+        (a approximate_regular 0 n) modulus_two
+    let +_bound: (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ ((a cap) to @ℚ)) = yea
       ^ (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ _) yea_transport ((a₀ ceiling_ℕ) to_+ 2)
         ((a₀ ‖) +_⊑_+ ((a₀ ceiling_ℕ) to @ℚ) ((a₀ -+ aₙ) ‖) (2 to @ℚ)
-          (a₀ ‖_⊑_ceiling) diff_two)
-    yield (aₙ ‖) ⊑_yea_transit ((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ((a cap) to @ℚ)
-      split_norm sum_bound
+          (a₀ ‖_⊑_ceiling) difference_two)
+    yield (aₙ ‖) ⊑_yea_transit ((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ((a cap) to @ℚ) split_‖
+      +_bound
   )
 
 let scale_half: [a, b: ℝ; ℕ] ^ (a cap_step) ⊔ (b cap_step)
@@ -225,61 +223,59 @@ let scale_half: [a, b: ℝ; ℕ] ^ (a cap_step) ⊔ (b cap_step)
 show let scale_step: [a, b: ℝ; ℕ] ^ ((a scale_half b) next) + (a scale_half b)
 
 ## sample index at precision `n` for `a · b`.
-show let multiply_index: [a, b: ℝ; n: ℕ; ℕ] ^ (a scale_step b) product_step n
+show let ·_index: [a, b: ℝ; n: ℕ; ℕ] ^ (a scale_step b) ·_step n
 
-let multiply_regular
+let ·_regular
   : [a, b: ℝ;
-    {
-      n: ℕ ^
-        (a approximate (a multiply_index b n)) ·
-          (b approximate (a multiply_index b n))
-    } regular]
+    {n: ℕ ^ (a approximate (a ·_index b n)) · (b approximate (a ·_index b n))}
+      regular]
   ^ {
     m, n ^ (
       let h ^ a scale_half b
       let s ^ a scale_step b
-      let i ^ a multiply_index b m
-      let j ^ a multiply_index b n
+      let i ^ a ·_index b m
+      let j ^ a ·_index b n
       let a_i ^ a approximate i
       let a_j ^ a approximate j
       let b_i ^ b approximate i
       let b_j ^ b approximate j
       let c_bound ^ (h next) to @ℚ
-      let c_nonneg: (zero ⊑ c_bound) = yea ^ 0 to_⊑ (h next) reflect
+      let c_nonnegative: (zero ⊑ c_bound) = yea ^ 0 to_⊑ (h next) reflect
       let bi_le: ((b_i ‖) ⊑ c_bound) = yea
         ^ (b_i ‖) ⊑_yea_transit ((b cap) to @ℚ) c_bound (b approximate_⊑_cap i)
-          ((b cap) to_⊑ (h next) ((a cap_step) ⊑_⊔_latter (b cap_step)))
+          ((b cap) to_⊑ (h next) ((a cap_step) ⊑_⊔_hind (b cap_step)))
       let aj_le: ((a_j ‖) ⊑ c_bound) = yea
         ^ (a_j ‖) ⊑_yea_transit ((a cap) to @ℚ) c_bound (a approximate_⊑_cap j)
-          ((a cap) to_⊑ (h next) ((a cap_step) ⊑_⊔_former (b cap_step)))
-      let prod_diff
+          ((a cap) to_⊑ (h next) ((a cap_step) ⊑_⊔_fore (b cap_step)))
+      let product_difference
         : ((a_i · b_i) -+ (a_j · b_j)) =
           (((a_i -+ a_j) · b_i) + (a_j · (b_i -+ b_j)))
         ^ ((a_i · b_i) -+_transit (a_j · b_i) (a_j · b_j) $ symmetry) transit
           ((_ + _) leibnitz_both (a_i -+_· a_j b_i) (b_i ·_-+ b_j a_j))
-      let norm_split
+      let ‖_split
         : ((((a_i · b_i) -+ (a_j · b_j)) ‖) ⊑
           ((((a_i -+ a_j) ‖) · (b_i ‖)) + ((a_j ‖) · ((b_i -+ b_j) ‖)))) = yea
         ^ ((((a_i · b_i) -+ (a_j · b_j)) ‖) ⊑ _) yea_transport
           ((_ + _) leibnitz_both ((a_i -+ a_j) ‖_· b_i) (a_j ‖_· (b_i -+ b_j)))
           ({r ^ (r ‖) ⊑ ((((a_i -+ a_j) · b_i) ‖) + ((a_j · (b_i -+ b_j)) ‖))}
-            yea_transport (prod_diff symmetry)
+            yea_transport (product_difference symmetry)
             (((a_i -+ a_j) · b_i) ‖_+ (a_j · (b_i -+ b_j))))
-      let first_term
+      let fore_term
         : ((((a_i -+ a_j) ‖) · (b_i ‖)) ⊑ (c_bound · (i modulus j))) = yea
         ^ ((((a_i -+ a_j) ‖) · (b_i ‖)) ⊑ _) yea_transport
           ((i modulus j) field~·_commute c_bound)
           (((a_i -+ a_j) ‖) ·_⊑_·_nonnegative (i modulus j) (b_i ‖) c_bound
             (a approximate_regular i j) bi_le ((a_i -+ a_j) ‖_nonnegative)
-            c_nonneg)
-      let mod_nonneg: (zero ⊑ (i modulus j)) = yea ^ {r ^ r ⊑ (i modulus j)}
-        yea_transport ((zero @ℚ) +_zero)
+            c_nonnegative)
+      let modulus_nonnegative: (zero ⊑ (i modulus j)) = yea ^ {
+        r ^ r ⊑ (i modulus j)
+      } yea_transport ((zero @ℚ) +_zero)
         (zero +_⊑_+ (i unit) zero (j unit) (i unit_nonnegative)
           (j unit_nonnegative))
-      let other_term
+      let hind_term
         : (((a_j ‖) · ((b_i -+ b_j) ‖)) ⊑ (c_bound · (i modulus j))) = yea
         ^ (a_j ‖) ·_⊑_·_nonnegative c_bound ((b_i -+ b_j) ‖) (i modulus j) aj_le
-          (b approximate_regular i j) (a_j ‖_nonnegative) mod_nonneg
+          (b approximate_regular i j) (a_j ‖_nonnegative) modulus_nonnegative
       let collapse
         : ((c_bound · (i modulus j)) + (c_bound · (i modulus j))) =
           (m modulus n)
@@ -295,38 +291,34 @@ let multiply_regular
         ^ (((((a_i -+ a_j) ‖) · (b_i ‖)) + ((a_j ‖) · ((b_i -+ b_j) ‖))) ⊑ _)
           yea_transport collapse
           ((((a_i -+ a_j) ‖) · (b_i ‖)) +_⊑_+ (c_bound · (i modulus j))
-            ((a_j ‖) · ((b_i -+ b_j) ‖)) (c_bound · (i modulus j)) first_term
-            other_term)
+            ((a_j ‖) · ((b_i -+ b_j) ‖)) (c_bound · (i modulus j)) fore_term
+            hind_term)
       yield (((a_i · b_i) -+ (a_j · b_j)) ‖) ⊑_yea_transit
         ((((a_i -+ a_j) ‖) · (b_i ‖)) + ((a_j ‖) · ((b_i -+ b_j) ‖)))
-        (m modulus n) norm_split both_terms
+        (m modulus n) ‖_split both_terms
     )
   }
 
 bizen: ℝ hath_+ {
   a + b ^ {
     n ^ (a approximate (n double_step)) + (b approximate (n double_step))
-  } from_sequence (a add_regular b)
+  } from_sequence (a +_regular b)
 }
 
 bizen: ℝ hath_zero { zero ^ (zero @ℚ) ℚ_to_ℝ }
 
-bizen: ℝ hath_- {
-  a - ^ {n ^ (a approximate n) -} from_sequence (a negate_regular)
-}
+bizen: ℝ hath_- { a - ^ {n ^ (a approximate n) -} from_sequence (a -_regular) }
 
 bizen: ℝ hath_· {
   a · b ^ {
-    n ^
-      (a approximate (a multiply_index b n)) ·
-        (b approximate (a multiply_index b n))
-  } from_sequence (a multiply_regular b)
+    n ^ (a approximate (a ·_index b n)) · (b approximate (a ·_index b n))
+  } from_sequence (a ·_regular b)
 }
 
 bizen: ℝ hath_one { one ^ (one @ℚ) ℚ_to_ℝ }
 
 bizen: ℝ hath_‖ ℝ {
-  a ‖ ^ {n ^ (a approximate n) ‖} from_sequence (a norm_regular)
+  a ‖ ^ {n ^ (a approximate n) ‖} from_sequence (a ‖_regular)
 }
 
 # `⊓` and `⊔` obey the equations of a distributive lattice, at each place of
@@ -392,14 +384,14 @@ show let +_commute: [a, b: ℝ; (a + b) = (b + a)]
 show let ·_commute: [a, b: ℝ; (a · b) = (b · a)]
   ^ (a · b) sequence_= (b · a) {
     n ^ (
-      let idx_commute: (a multiply_index b n) = (b multiply_index a n) ^ {
-        h ^ ((h next) + h) product_step n
+      let index_commute: (a ·_index b n) = (b ·_index a n) ^ {
+        h ^ ((h next) + h) ·_step n
       } leibnitz ((a cap_step) semilattice_upper~⊔_commute (b cap_step))
       yield
-        ((_ · _) leibnitz_both ((a approximate _) leibnitz idx_commute)
-          ((b approximate _) leibnitz idx_commute)) transit
-        ((a approximate (b multiply_index a n)) field~·_commute
-          (b approximate (b multiply_index a n)))
+        ((_ · _) leibnitz_both ((a approximate _) leibnitz index_commute)
+          ((b approximate _) leibnitz index_commute)) transit
+        ((a approximate (b ·_index a n)) field~·_commute
+          (b approximate (b ·_index a n)))
     )
   }
 
@@ -414,7 +406,7 @@ show let zero_-: ((zero @ℝ) -) = zero
 ## `zero · a` on `ℝ` is `zero` in identity `=`.
 show let zero_·: [a: ℝ; (zero · a) = zero]
   ^ (zero · a) sequence_= zero {
-    n ^ (a approximate ((zero @ℝ) multiply_index a n)) semiring~zero_·
+    n ^ (a approximate ((zero @ℝ) ·_index a n)) semiring~zero_·
   }
 
 ## `a · zero` on `ℝ` is `zero` in identity `=`.

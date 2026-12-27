@@ -16,6 +16,7 @@ module Tung.Core.Universe
     entailsAll,
     instantiateConstraint,
     leastHoles,
+    zeroHoles,
   )
 where
 
@@ -61,6 +62,19 @@ levelAtoms level = case Map.lookup Zero atoms of
       LMeta index -> Map.singleton (Meta index) offset
       LSucc inner -> collect (offset + 1) inner
       LMax left right -> Map.unionWith max (collect offset left) (collect offset right)
+
+-- the holes that a constant bound leaveth no level but zero: `max p q = 0`
+-- forceth both, and `max (next p) q ≤ 1` forceth `p`. a hole left as a
+-- parameter there would make one definition differ between two places in
+-- levels that must be equal, and comparing them would unfold whole dictionaries.
+zeroHoles :: Constraint -> [Int]
+zeroHoles = \case
+  LevelEqual left right -> forced left right ++ forced right left
+  LevelBelow left right -> forced left right
+  where
+    forced bounded bound = case Map.toList (levelAtoms bound) of
+      [(Zero, constant)] -> [index | (Meta index, offset) <- Map.toList (levelAtoms bounded), offset == constant]
+      _ -> []
 
 satisfiable :: [Constraint] -> Bool
 satisfiable = isJust . satisfy

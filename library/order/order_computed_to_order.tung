@@ -17,7 +17,7 @@ show class ⊑_to_≤: [A: *; @_: A hath_⊑; @_: A order; *] {
 bizen: 𝟚 ⊑_to_≤ {
   a ⊑_≤ b below ^ match a {
     yea ^ {_ ^ below},
-    nay ^ {k ^ match k {}}
+    nay ^ {}
   },
   a ≤_⊑ _ below ^ match a {
     yea ^ reflect below,

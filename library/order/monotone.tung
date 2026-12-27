@@ -1,0 +1,42 @@
+bring homotopy/truth.tung
+bring order/preorder.tung
+bring order/presemilattice_lower.tung
+bring order/presemilattice_upper.tung
+
+## a monotone function keepeth the order.
+show let monotone
+  : [@: domain preorder; @: codomain preorder; f: [domain; codomain]; *]
+  ^ [a, b: domain; below: a ≤ b; (a f) ≤ (b f)]
+
+show let monotone_is_proposition
+  : [@: domain preorder; @: codomain preorder; f: [domain; codomain];
+    (f monotone) is_proposition]
+  ^ {
+    a ^ {b ^ {below ^ (a f) ≤_is_proposition (b f)} function_is_proposition}
+      function_is_proposition
+  } function_is_proposition
+
+show let identity_monotone: [@: carrier preorder; {a: carrier ^ a} monotone] ^ {
+  a, b, below ^ below
+}
+
+show let ▷_monotone
+  : [@: A preorder; @: B preorder; @: C preorder; f: [A; B]; g: [B; C];
+    f_monotone: f monotone; g_monotone: g monotone; {a ^ (a f) g} monotone]
+  ^ {a, b, below ^ (a f) g_monotone (b f) (a f_monotone b below)}
+
+## a monotone function taketh a meet to at most the meet.
+show let monotone_⊓
+  : [@: domain presemilattice_lower; @: codomain presemilattice_lower;
+    f: [domain; codomain]; keep: f monotone; a, b: domain;
+    ((a ⊓ b) f) ≤ ((a f) ⊓ (b f))]
+  ^ ((a ⊓ b) f) ≤_⊓ (a f) (b f) ((a ⊓ b) keep a (a ⊓_≤_fore b))
+    ((a ⊓ b) keep b (a ⊓_≤_hind b))
+
+## a monotone function taketh a join to at least the join.
+show let monotone_⊔
+  : [@: domain presemilattice_upper; @: codomain presemilattice_upper;
+    f: [domain; codomain]; keep: f monotone; a, b: domain;
+    ((a f) ⊔ (b f)) ≤ ((a ⊔ b) f)]
+  ^ (a f) ⊔_≤ (b f) ((a ⊔ b) f) (a keep (a ⊔ b) (a ≤_⊔_fore b))
+    (b keep (a ⊔ b) (a ≤_⊔_hind b))

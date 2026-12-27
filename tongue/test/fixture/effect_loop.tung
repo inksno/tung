@@ -14,12 +14,12 @@ type nat: * {
 
 ## bounded repetition is ordinary structural induction producing an effect.
 let times: [doing: 𝟙 effect; count: nat; 𝟙 effect] ^ {_ ^ 𝟙 effect} recur nat
-  (only effect_pure) {_, leftover ^ doing then leftover} count
+  (only effect_unit) {_, leftover ^ doing then leftover} count
 
 ## an unbounded loop is a fast declaration, which nameth itself. it endeth
 ## when input endeth.
 fast echo: 𝟙 effect ^ read effect_bind {
-  none      ^ only effect_pure,
+  none      ^ only effect_unit,
   line some ^ >{then, line write, '\n' write, echo}
 }
 

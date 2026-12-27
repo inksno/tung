@@ -1,0 +1,348 @@
+bring algebra/hath_multiply.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring equal.tung
+bring finite/one.tung
+bring finite/zero.tung
+bring homotopy/quotient.tung
+bring logic/and.tung
+bring number/natural.tung
+bring number/ring_polynomial.tung
+
+# the division of a polynomial by one whose leading coefficient is one, which
+# needeth no field. dividing `c + p · l` resteth on dividing `l`: its remainder
+# is moved up a place, and what goeth over the divisor's length is taken away.
+
+## the polynomial with the lower coefficients `d` and the leading one `one`.
+show let monic
+  : [@: carrier ring_commutative; carrier coefficients; carrier coefficients]
+  ^ {
+    empty ^ one ‥ empty,
+    b ‥ e ^ b ‥ (e monic)
+  }
+
+## two polynomials have equally many coefficients.
+show let level: [@A, @B: *; l: A coefficients; m: B coefficients; *]
+  ^ match l, m {
+    empty,  empty  ^ 𝟙,
+    _ ‥ l′, _ ‥ m′ ^ l′ level m′,
+    _,      _      ^ 𝟘
+  }
+
+## coefficients with `c` put before them, parted into all but the last and the
+## last.
+let part: [@A: *; c: A; A coefficients; (A coefficients) ∧ A] ^ {
+  empty ^ empty ⸴ c,
+  a ‥ m ^ (c ‥ ((a part m) project₀)) ⸴ ((a part m) project₁)
+}
+
+let part_level
+  : [@A: *; c: A; r, d: A coefficients; held: r level d;
+    ((c part r) project₀) level d]
+  ^ match r, d {
+    empty, empty ^ only,
+    a ‥ m, _ ‥ e ^ a part_level m e held,
+    empty, _ ‥ _ ^ match held {},
+    _ ‥ _, empty ^ match held {}
+  }
+
+let scale_level
+  : [@: carrier ring_commutative; c: carrier; d: carrier coefficients;
+    (c scale d) level d]
+  ^ match d {
+    empty ^ only,
+    _ ‥ e ^ c scale_level e
+  }
+
+let +_level
+  : [@: carrier ring_commutative; l, m, d: carrier coefficients;
+    fore: l level d; hind: m level d; (l + m) level d]
+  ^ match l, m, d {
+    empty,  _,      _     ^ hind,
+    _ ‥ _,  empty,  _     ^ fore,
+    _ ‥ l′, _ ‥ m′, empty ^ match fore {},
+    _ ‥ l′, _ ‥ m′, _ ‥ e ^ l′ +_level m′ e fore hind
+  }
+
+## taking the divisor away as often as the last value saith leaveth as many
+## coefficients as the divisor's lower ones.
+let reduce
+  : [@: carrier ring_commutative; c: carrier; r, d: carrier coefficients;
+    carrier coefficients]
+  ^ ((c part r) project₀) + ((((c part r) project₁) -) scale d)
+
+let reduce_coefficient
+  : [@: carrier ring_commutative; c: carrier; r, d: carrier coefficients;
+    held: r level d; n: ℕ;
+    ((c ‥ r) coefficient n) =
+      ((((c part r) project₁) · ((d monic) coefficient n)) +
+        ((c reduce r d) coefficient n))]
+  ^ match r, d {
+    empty, _ ‥ _ ^ match held {},
+    _ ‥ _, empty ^ match held {},
+    empty, empty ^ match n {
+      0      ^ (>{‥, c, empty} to_list) solve v₀ ((v₀ · one) + zero) reflect,
+      _ next ^ ((c ·_zero) symmetry) transit (((c · zero) +_zero) symmetry)
+    },
+    a ‥ m, b ‥ e ^ match n {
+      0 ^
+        (>{‥, c, (a part m) project₁, b, empty} to_list) solve v₀
+          ((v₁ · v₂) + (v₀ + ((v₁ -) · v₂))) reflect,
+      k next ^ a reduce_coefficient m e held k
+    }
+  }
+
+## as many zeros as `d` hath coefficients.
+let clear
+  : [@: carrier ring_commutative; carrier coefficients; carrier coefficients]
+  ^ {
+    empty ^ empty,
+    _ ‥ e ^ zero ‥ (e clear)
+  }
+
+let clear_coefficient
+  : [@: carrier ring_commutative; d: carrier coefficients; n: ℕ;
+    ((d clear) coefficient n) = zero]
+  ^ match d {
+    empty ^ reflect,
+    _ ‥ e ^ match n {
+      0      ^ reflect,
+      k next ^ e clear_coefficient k
+    }
+  }
+
+let clear_level
+  : [@: carrier ring_commutative; d: carrier coefficients; (d clear) level d]
+  ^ match d {
+    empty ^ only,
+    _ ‥ e ^ e clear_level
+  }
+
+let ‥_+
+  : [@: carrier ring_commutative; c: carrier; l, m: carrier coefficients; n: ℕ;
+    ((c ‥ (l + m)) coefficient n) =
+      (((zero ‥ l) coefficient n) + ((c ‥ m) coefficient n))]
+  ^ match n {
+    0      ^ (c zero_+) symmetry,
+    k next ^ l +_coefficient m k
+  }
+
+let ‥_agree
+  : [@: carrier ring_commutative; c: carrier; l, m: carrier coefficients;
+    held: l agreeth m; (c ‥ l) agreeth (c ‥ m)]
+  ^ {
+    0      ^ reflect,
+    k next ^ k held
+  }
+
+## the quotient and remainder of `l` by the polynomial with the lower
+## coefficients `d` and the leading coefficient one.
+show bundle divided: [@: carrier ring_commutative; l, d: carrier coefficients;
+  *] {
+    quotient         : carrier coefficients,
+    remainder        : carrier coefficients,
+    remainder_bounded: remainder level d,
+    law              : l agreeth ((quotient · (d monic)) + remainder)
+  }
+
+## every polynomial may be so divided.
+show let divide
+  : [@: carrier ring_commutative; l, d: carrier coefficients; l divided d]
+  ^ match l {
+    empty ^ comatch {
+      quotient          ^ empty,
+      remainder         ^ d clear,
+      remainder_bounded ^ d clear_level,
+      n law             ^ (d clear_coefficient n) symmetry
+    },
+    c ‥ l′ ^ (
+      let rest ^ l′ divide d
+      let q ^ rest.quotient
+      let r ^ rest.remainder
+      let e ^ (c part r) project₁
+      yield comatch {
+        quotient          ^ e ‥ q,
+        remainder         ^ c reduce r d,
+        remainder_bounded ^
+          ((c part r) project₀) +_level ((e -) scale d) d
+            (c part_level r d rest.remainder_bounded) ((e -) scale_level d),
+        n law ^ >{transit,
+          c ‥_agree l′ ((q · (d monic)) + r) rest.law n,
+          c ‥_+ (q · (d monic)) r n,
+          (((zero ‥ (q · (d monic))) coefficient n) + _) leibnitz
+            (c reduce_coefficient r d rest.remainder_bounded n),
+          (>{‥,
+            (zero ‥ (q · (d monic))) coefficient n,
+            e · ((d monic) coefficient n),
+            (c reduce r d) coefficient n,
+            empty
+          } to_list) solve (v₀ + (v₁ + v₂)) ((v₁ + v₀) + v₂) reflect,
+          (_ + ((c reduce r d) coefficient n)) leibnitz
+            ((e ·_coefficient q (d monic) n) symmetry),
+          (((e ‥ q) · (d monic)) +_coefficient (c reduce r d) n) symmetry
+        }
+      }
+    )
+  }
+
+## the value of a polynomial at `b`.
+show let value
+  : [@: carrier ring_commutative; carrier coefficients; carrier; carrier]
+  ^ {
+    empty, _ ^ zero,
+    c ‥ l, b ^ c + (b · (l value b))
+  }
+
+let value_zero
+  : [@: carrier ring_commutative; l: carrier coefficients; a: carrier;
+    none: l agreeth empty; (l value a) = zero]
+  ^ match l {
+    empty ^ reflect,
+    c ‥ m ^ >{transit,
+      + leibnitz_both (0 none)
+        ((a ·) leibnitz (m value_zero a {n ^ (n next) none})),
+      (>{‥, a, empty} to_list) solve (zero + (v₀ · zero)) (zero · v₀) reflect,
+      a zero_·
+    }
+  }
+
+## coefficients that agree have one value.
+show let value_agree
+  : [@: carrier ring_commutative; l, m: carrier coefficients; held: l agreeth m;
+    a: carrier; (l value a) = (m value a)]
+  ^ match l, m {
+    empty,  _      ^ (m value_zero a {n ^ (n held) symmetry}) symmetry,
+    _ ‥ _,  empty  ^ l value_zero a held,
+    c ‥ l′, d ‥ m′ ^
+      + leibnitz_both (0 held)
+        ((a ·) leibnitz (l′ value_agree m′ {n ^ (n next) held} a))
+  }
+
+show let value_+
+  : [@: carrier ring_commutative; l, m: carrier coefficients; a: carrier;
+    ((l + m) value a) = ((l value a) + (m value a))]
+  ^ match l, m {
+    empty,  _      ^ ((m value a) zero_+) symmetry,
+    _ ‥ _,  empty  ^ ((l value a) +_zero) symmetry,
+    c ‥ l′, d ‥ m′ ^
+      ({w ^ (c + d) + (a · w)} leibnitz (l′ value_+ m′ a)) transit
+        ((>{‥, c, d, a, l′ value a, m′ value a, empty} to_list) solve
+          ((v₀ + v₁) + (v₂ · (v₃ + v₄))) ((v₀ + (v₂ · v₃)) + (v₁ + (v₂ · v₄)))
+          reflect)
+  }
+
+let value_scale
+  : [@: carrier ring_commutative; c: carrier; l: carrier coefficients;
+    a: carrier; ((c scale l) value a) = (c · (l value a))]
+  ^ match l {
+    empty ^ (c ·_zero) symmetry,
+    d ‥ m ^
+      ({w ^ (c · d) + (a · w)} leibnitz (c value_scale m a)) transit
+        ((>{‥, c, d, a, m value a, empty} to_list) solve
+          ((v₀ · v₁) + (v₂ · (v₀ · v₃))) (v₀ · (v₁ + (v₂ · v₃))) reflect)
+  }
+
+show let value_·
+  : [@: carrier ring_commutative; l, m: carrier coefficients; a: carrier;
+    ((l · m) value a) = ((l value a) · (m value a))]
+  ^ match l {
+    empty  ^ ((m value a) zero_·) symmetry,
+    c ‥ l′ ^ >{transit,
+      (c scale m) value_+ (zero ‥ (l′ · m)) a,
+      {u, v ^ u + (zero + (a · v))} leibnitz_both (c value_scale m a)
+        (l′ value_· m a),
+      (>{‥, c, m value a, a, l′ value a, empty} to_list) solve
+        ((v₀ · v₁) + (zero + (v₂ · (v₃ · v₁)))) ((v₀ + (v₂ · v₃)) · v₁) reflect
+    }
+  }
+
+## `x + (a -)`, the factor a root `a` giveth.
+show let linear: [@: carrier ring_commutative; a: carrier; carrier coefficients]
+  ^ ((a -) ‥ empty) monic
+
+let linear_cancel
+  : [@: carrier ring_commutative; a, q, e: carrier;
+    ((q · ((a -) + (a · (one + (a · zero))))) + (e + (a · zero))) = e]
+  ^ (>{‥, a, q, e, empty} to_list) solve
+    ((v₁ · ((v₀ -) + (v₀ · (one + (v₀ · zero))))) + (v₂ + (v₀ · zero))) v₂
+    reflect
+
+let remainder_is_value
+  : [@: carrier ring_commutative; l, q: carrier coefficients; a: carrier;
+    r: carrier coefficients; remainder_bounded: r level ((a -) ‥ empty);
+    law: l agreeth ((q · (a linear)) + r);
+    l agreeth ((q · (a linear)) + ((l value a) ‥ empty))]
+  ^ match r {
+    empty  ^ match remainder_bounded {},
+    e ‥ r′ ^ match r′ {
+      _ ‥ _ ^ match remainder_bounded {},
+      empty ^ (
+        let equal: (l value a) = e ^ >{transit,
+          l value_agree ((q · (a linear)) + (e ‥ empty)) law a,
+          (q · (a linear)) value_+ (e ‥ empty) a,
+          (_ + ((e ‥ empty) value a)) leibnitz (q value_· (a linear) a),
+          a linear_cancel (q value a) e
+        }
+        yield {
+          n ^
+            (n law) transit
+              ({c ^ ((q · (a linear)) + (c ‥ empty)) coefficient n} leibnitz
+                (equal symmetry))
+        }
+      )
+    }
+  }
+
+## divided by `x + (a -)`, a polynomial leaveth its value at `a`.
+show let remainder_value
+  : [@: carrier ring_commutative; l: carrier coefficients; a: carrier;
+    l agreeth
+      ((((l divide ((a -) ‥ empty)).quotient) · (a linear)) +
+        ((l value a) ‥ empty))]
+  ^ (
+    let by ^ l divide ((a -) ‥ empty)
+    yield l remainder_is_value by.quotient a by.remainder by.remainder_bounded
+      by.law
+  )
+
+## a root is a factor: where `l` is zero at `a`, `x + (a -)` divideth it.
+show let factor
+  : [@: carrier ring_commutative; l: carrier coefficients; a: carrier;
+    root: (l value a) = zero;
+    l agreeth (((l divide ((a -) ‥ empty)).quotient) · (a linear))]
+  ^ (
+    let p ^ ((l divide ((a -) ‥ empty)).quotient) · (a linear)
+    yield {
+      n ^ >{transit,
+        l remainder_value a n,
+        {c ^ (p + (c ‥ empty)) coefficient n} leibnitz root,
+        p +_coefficient (zero ‥ empty) n,
+        ((p coefficient n) + _) leibnitz (match n {
+          0      ^ reflect,
+          _ next ^ reflect
+        }),
+        (p coefficient n) +_zero
+      }
+    }
+  )
+
+## the same in the ring of polynomials.
+show let factor_=
+  : [@: carrier ring_commutative; l: carrier coefficients; a: carrier;
+    root: (l value a) = zero;
+    (l inside) = @(carrier polynomial)
+      ((((l divide ((a -) ‥ empty)).quotient) inside) · ((a linear) inside))]
+  ^ l relate_= (((l divide ((a -) ‥ empty)).quotient) · (a linear))
+    (l factor a root)
+
+## and a factor hath its root.
+show let factor_root
+  : [@: carrier ring_commutative; l, q: carrier coefficients; a: carrier;
+    held: l agreeth (q · (a linear)); (l value a) = zero]
+  ^ >{transit,
+    l value_agree (q · (a linear)) held a,
+    q value_· (a linear) a,
+    (>{‥, a, q value a, empty} to_list) solve
+      (v₁ · ((v₀ -) + (v₀ · (one + (v₀ · zero))))) (zero · v₀) reflect,
+    a zero_·
+  }

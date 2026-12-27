@@ -1,0 +1,111 @@
+bring algebra/group_add.tung
+bring algebra/subgroup.tung
+bring equal.tung
+bring homotopy/fibre.tung
+bring relation/equivalence.tung
+
+## a group acteth on `A` when each of its values moveth `A`'s, `zero` leaveth
+## each where it is, and a sum moveth by the one, then by the other.
+show bundle is_action: [@: carrier group_+; @A: *; act: [A; carrier; A]; *] {
+  act_zero: [a: A; (a act zero) = a],
+  act_+   : [a: A; g, h: carrier; (a act (g + h)) = ((a act g) act h)]
+}
+
+## a group acteth on itself by adding.
+show let +_is_action: [@: carrier group_+; (+ @carrier) is_action] ^ comatch {
+  a act_zero  ^ a +_zero,
+  a act_+ g h ^ (a +_+ g h) symmetry
+}
+
+## a group acteth on itself by conjugating.
+show let conjugate_is_action
+  : [@: carrier group_+; {a, g: carrier ^ <{+, g -, a, g}} is_action]
+  ^ comatch {
+    a act_zero ^ >{transit,
+      ((zero -) + a) +_zero,
+      (_ + a) leibnitz zero_-,
+      a zero_+
+    },
+    a act_+ g h ^ >{transit,
+      {c ^ (c + a) + (g + h)} leibnitz (g -_over_+ h),
+      (_ + (g + h)) leibnitz ((h -) +_+ (g -) a),
+      (((h -) + ((g -) + a)) +_+ g h) symmetry,
+      (_ + h) leibnitz ((h -) +_+ ((g -) + a) g)
+    }
+  }
+
+## moving there and back.
+show let act_-
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; held: act is_action; a: A;
+    g: carrier; ((a act g) act (g -)) = a]
+  ^ >{transit,
+    (a held.act_+ g (g -)) symmetry,
+    (a act) leibnitz (g +_-),
+    a held.act_zero
+  }
+
+## `b` is in the orbit of `a`: some value moveth `a` to `b`.
+show let in_orbit: [@: carrier group_+; @A: *; act: [A; carrier; A]; a, b: A; *]
+  ^ (a act) fibre b
+
+## the orbits part `A`.
+show let orbit_is_equivalence
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; held: act is_action;
+    (act in_orbit) is_equivalence]
+  ^ comatch {
+    a reflect      ^ comatch { preimage ^ zero, reach ^ a held.act_zero },
+    a symmetry _ r ^ comatch {
+      preimage ^ r.preimage -,
+      reach    ^
+        ((_ act (r.preimage -)) leibnitz (r.reach symmetry)) transit
+          (act act_- held a r.preimage)
+    },
+    a transit _ _ r s ^ comatch {
+      preimage ^ r.preimage + s.preimage,
+      reach    ^ >{transit,
+        a held.act_+ r.preimage s.preimage,
+        (_ act s.preimage) leibnitz r.reach,
+        s.reach
+      }
+    }
+  }
+
+## the values that leave `a` where it is.
+show let stabiliser
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; a: A; g: carrier; *]
+  ^ (a act g) = a
+
+show let stabiliser_is_subgroup
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; held: act is_action; a: A;
+    (act stabiliser a) is_subgroup]
+  ^ comatch {
+    zero_in            ^ a held.act_zero,
+    g +_in h in_g in_h ^ >{transit,
+      a held.act_+ g h,
+      (_ act h) leibnitz in_g,
+      in_h
+    },
+    g -_in in_g ^
+      ((_ act (g -)) leibnitz (in_g symmetry)) transit (act act_- held a g)
+  }
+
+## what moveth `a` to one place lieth in one coset of its stabiliser, turned
+## about: `a act g` is `a act h` just when `g + (h -)` leaveth `a`.
+show let act_=_stabiliser
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; held: act is_action; a: A;
+    g, h: carrier; equal: (a act g) = (a act h); act stabiliser a (g + (h -))]
+  ^ >{transit,
+    a held.act_+ g (h -),
+    (_ act (h -)) leibnitz equal,
+    act act_- held a h
+  }
+
+show let stabiliser_act_=
+  : [@: carrier group_+; @A: *; act: [A; carrier; A]; held: act is_action; a: A;
+    g, h: carrier; in_a: act stabiliser a (g + (h -)); (a act g) = (a act h)]
+  ^ >{transit,
+    (a act) leibnitz
+      (>{transit, g +_+ (h -) h, (g +) leibnitz (h -_+), g +_zero} symmetry),
+    a held.act_+ (g + (h -)) h,
+    (_ act h) leibnitz in_a
+  }

@@ -30,7 +30,7 @@ show let fan
   ^ {
     yea ^ f₀,
     nay ^ f₁
-  } make_cone {b: 𝟘 ^ match b {}} {@_, @_, e ^ match e {}}
+  } cone_make {b: 𝟘 ^ match b {}} {@_, @_, e ^ match e {}}
 
 ## a product built from its projections `project₀` and `project₁`, through
 ## which every two morphisms factor by exactly one.

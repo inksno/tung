@@ -10,7 +10,7 @@ show class semigroup_+: [carrier: *; *] carrier hath_+ {
 
 ## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)` when `b` and `c`
 ## commute.
-show let trade
+show let +_trade
   : [@: carrier semigroup_+; a, b, c, d: carrier; commute: (b + c) = (c + b);
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
   ^ >{transit,

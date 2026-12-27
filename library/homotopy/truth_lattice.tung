@@ -20,23 +20,24 @@ bring order/semilattice_upper_bounded.tung
 ## `a ⊓ b` holdeth when both hold.
 bizen: truth semilattice_lower {
   a ⊓ b ^ comatch {
-    main             ^ a.main ∧ b.main,
-    main_proposition ^ a.main_proposition ∧_proposition b.main_proposition
+    main                ^ a.main ∧ b.main,
+    main_is_proposition ^
+      a.main_is_proposition ∧_is_proposition b.main_is_proposition
   },
-  _ ⊓_≤_former _    ^ project₀,
-  _ ⊓_≤_latter _    ^ project₁,
+  _ ⊓_≤_fore _      ^ project₀,
+  _ ⊓_≤_hind _      ^ project₁,
   _ ≤_⊓ _ _ a_b a_c ^ {held ^ (held a_b) ⸴ (held a_c)}
 }
 
 ## `a ⊔ b` holdeth when one of them doth, without telling which.
 bizen: truth semilattice_upper {
   a ⊔ b ^ comatch {
-    main             ^ (a.main ∨ b.main) truncate,
-    main_proposition ^ squash
+    main                ^ (a.main ∨ b.main) truncate,
+    main_is_proposition ^ squash
   },
-  _ ≤_⊔_former _    ^ {held ^ (held inject₀) inside},
-  _ ≤_⊔_latter _    ^ {held ^ (held inject₁) inside},
-  _ ⊔_≤ _ c a_c b_c ^ c.main_proposition out {held ^ held either a_c b_c}
+  _ ≤_⊔_fore _      ^ {held ^ (held inject₀) inside},
+  _ ≤_⊔_hind _      ^ {held ^ (held inject₁) inside},
+  _ ⊔_≤ _ c a_c b_c ^ c.main_is_proposition out {held ^ held either a_c b_c}
 }
 
 bizen: truth prelattice {}
@@ -45,14 +46,14 @@ bizen: truth lattice {}
 
 ## `⊤` holdeth always.
 bizen: truth semilattice_lower_bounded {
-  ⊤     ^ comatch { main ^ 𝟙, main_proposition ^ {only, only ^ {_ ^ only}} },
+  ⊤     ^ comatch { main ^ 𝟙, main_is_proposition ^ {only, only ^ {_ ^ only}} },
   _ ≤_⊤ ^ {_ ^ only}
 }
 
 ## `⟂` holdeth never.
 bizen: truth semilattice_upper_bounded {
-  ⟂     ^ comatch { main ^ 𝟘, main_proposition ^ {none ^ match none {}} },
-  _ ⟂_≤ ^ {none ^ match none {}}
+  ⟂     ^ comatch { main ^ 𝟘, main_is_proposition ^ {} },
+  _ ⟂_≤ ^ {}
 }
 
 bizen: truth lattice_bounded {}
@@ -60,8 +61,8 @@ bizen: truth lattice_bounded {}
 ## `a ⇨ b` holdeth when `b` followeth from `a`.
 bizen: truth heyting {
   a ⇨ b ^ comatch {
-    main             ^ [a.main; b.main],
-    main_proposition ^ {_ ^ b.main_proposition} function_proposition
+    main                ^ [a.main; b.main],
+    main_is_proposition ^ {_ ^ b.main_is_proposition} function_is_proposition
   },
   _ ⊓_≤_⇨ _ _ below ^ {held, given ^ (held ⸴ given) below},
   _ ⇨_≤_⊓ _ _ below ^ {(held ⸴ given) ^ held below given}

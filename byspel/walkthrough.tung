@@ -4,6 +4,7 @@
 #   tung --tidy byspel/walkthrough.tung   writeth the canonical layout
 # `#` beginneth a comment, `/* … */` spanneth lines, and `##` documenteth the
 # declaration after it.
+
 # 0. modules
 # `bring` importeth a file. its names are usable bare, or qualified by the
 # file's last name, as `list~empty`; a word after the path chooseth another
@@ -94,7 +95,7 @@ let seven: ℤ ^ (let six ^ +2 · +3 yield six + +1)
 # 6. matching
 # `match value { pattern ^ result, … }` taketh the first row that fitteth,
 # and the rows must cover every case. `_` fitteth anything.
-let sign: [a: ℤ; string] ^ match a {
+let sign: [ℤ; string] ^ {
   +0 ^ 'zero',
   _  ^ 'other'
 }
@@ -209,8 +210,8 @@ let grown: smith ^ comatch { wight ^ older, craft ^ worker.craft }
 let worker_eld: ℕ ^ worker.wight.eld + grown.eld
 
 # 10. collections
-# `‥` putteth a value before a list. `list~empty` is qualified, since tables
-# have an `empty` too.
+# `‥` putteth a value before a list. `list~empty` is qualified, since
+# vectors have an `empty` too.
 let numbers: ℕ list ^ >{‥, 1, 2, 3, list~empty}
 
 let found: ℕ option ^ numbers map (2 ·) $ find (4 ⊑)
@@ -268,6 +269,7 @@ let other_face: [@: A hath_face; A] ^ face mirror
 
 # `bizen fallback:` serveth when nothing else fitteth, and `B: * out` marketh a
 # class input that search findeth from the others.
+
 # a class's members may give types, as a category's morphisms: in
 # `semigroupoid: [object: *; *]`, `a ➝ b` is the morphisms between two objects,
 # and search findeth the category from the objects' type. a requirement
@@ -280,7 +282,7 @@ let add_six: [ℤ; ℤ] ^ add_two thrice @*
 
 # 12. proofs
 # `a = b` is the type of proofs that a and b are the same. `reflect` proveth
-# what computing both sides sheweth.
+# what computing both sides showeth.
 let two_and_two: (+2 + +2) = +4 ^ reflect
 
 # a proof for every natural recurreth: the call on `m` proveth the smaller
@@ -294,7 +296,7 @@ let zero_+: [n: ℕ; (0 + n) = n] ^ match n {
 # matching a proof on `reflect` maketh its two sides one.
 let turned: [@A: *; @a, @b: A; a = b; b = a] ^ {reflect ^ reflect}
 
-# `a ≠ b` sayeth that `a = b` cannot hold. no constructor maketh `yea = nay`,
+# `a ≠ b` saith that `a = b` cannot hold. no constructor maketh `yea = nay`,
 # so the function needeth no rows.
 let yea_not_nay: yea ≠ nay ^ {}
 
@@ -303,10 +305,11 @@ let yea_not_nay: yea ≠ nay ^ {}
 let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect
 
 # `sorry` standeth in for any value or proof not yet written, and
-# `axiom name: type` assumeth one. `--check` sheweth what each `sorry` must
+# `axiom name: type` assumeth one. `--check` showeth what each `sorry` must
 # be, `--no-sorry` refuseth them, and
 # `tung --no-sorry --no-axiom --name zero_+ byspel/walkthrough.tung`
 # checketh that one proof assumeth nothing.
+
 # 13. paths
 # the interval `𝕀` runneth from `0` to `1`. `a ≡ b` is the type
 # of paths from a to b: functions of a point of the interval whose ends are a
@@ -372,13 +375,13 @@ let line: [a: ℕ; 𝟙 effect] ^ a to @string $ write_line
 # `fast` declareth an effect that may call itself without bound; this one
 # writeth back each line it readeth until input endeth.
 fast echo: 𝟙 effect ^ read bind {
-  none      ^ only pure,
+  none      ^ only unit,
   text some ^ (text write_line) then echo
 }
 
 # `E fallible A` may stop with a failure E, which `handle` may recover from.
 let checked: [n: ℕ; string fallible ℕ] ^ match n ⊑ 150 {
-  yea ^ n pure,
+  yea ^ n unit,
   nay ^ 'too old' fail
 }
 
@@ -395,7 +398,7 @@ let counted: ℕ hade effect ℕ ^ >{then,
 }
 
 # `fork` starteth an effect beside the others, and `wait` taketh its result.
-let forked: 𝟙 effect ^ (7 pure) fork $ bind wait $ bind {
+let forked: 𝟙 effect ^ (7 unit) fork $ bind wait $ bind {
   n some ^ n line,
   none   ^ 'cancelled' write_line
 }
@@ -404,6 +407,7 @@ let forked: 𝟙 effect ^ (7 pure) fork $ bind wait $ bind {
 # `foreign` bindeth an operation of the host by its key, as the library
 # bindeth `let write: [string; 𝟙 effect] ^ 'write' foreign`. each key is
 # bound once, with the host's type.
+
 # `main` is where a program beginneth.
 let main: 𝟙 effect ^ >{then,
   'tung' greet,

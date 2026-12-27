@@ -9,7 +9,7 @@ bring homotopy/quotient.tung
 bring homotopy/truth.tung
 bring order/preorder.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit
 
 ## a partial order: a preorder whose values at most each other are equal. its
 ## `≤` need not be decidable. where a program decideth it, by a boolean `⊑`,
@@ -27,7 +27,7 @@ bizen: [@: codomain order; @domain: *; [domain; codomain] order] {
 ## truth values are ordered by implication.
 bizen: truth order {
   a ≤ b                 ^ [a.main; b.main],
-  _ ≤_proposition b     ^ {_ ^ b.main_proposition} function_proposition,
+  _ ≤_is_proposition b  ^ {_ ^ b.main_is_proposition} function_is_proposition,
   _ ≤_reflect           ^ {held ^ held},
   _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
   a ≤_= b ab ba         ^ (a truth~extend b ab ba) ≡_to_=
@@ -35,8 +35,9 @@ bizen: truth order {
 
 ## `nay` is at most both values, and `yea` at most `yea`.
 bizen: 𝟚 order {
-  a ≤ b                 ^ [a = yea; b = yea],
-  _ ≤_proposition _     ^ {_ ^ ≍_to_=_set =_proposition} function_proposition,
+  a ≤ b                ^ [a = yea; b = yea],
+  _ ≤_is_proposition _ ^ {_ ^ ≍_to_=_is_set =_is_proposition}
+    function_is_proposition,
   _ ≤_reflect           ^ {held ^ held},
   _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
   a ≤_= b ab ba         ^ match a, b {
@@ -56,15 +57,15 @@ let at_most: [𝟛; 𝟛; *] ^ {
 }
 
 bizen: 𝟛 order {
-  ≤             ^ at_most,
-  ≤_proposition ^ {
-    fore, _    ^ 𝟙_proposition,
-    mid,  fore ^ 𝟘_proposition,
-    mid,  mid  ^ 𝟙_proposition,
-    mid,  aft  ^ 𝟙_proposition,
-    aft,  aft  ^ 𝟙_proposition,
-    aft,  fore ^ 𝟘_proposition,
-    aft,  mid  ^ 𝟘_proposition
+  ≤                ^ at_most,
+  ≤_is_proposition ^ {
+    fore, _    ^ 𝟙_is_proposition,
+    mid,  fore ^ 𝟘_is_proposition,
+    mid,  mid  ^ 𝟙_is_proposition,
+    mid,  aft  ^ 𝟙_is_proposition,
+    aft,  aft  ^ 𝟙_is_proposition,
+    aft,  fore ^ 𝟘_is_proposition,
+    aft,  mid  ^ 𝟘_is_proposition
   },
   ≤_reflect ^ {
     fore;

@@ -10,7 +10,7 @@ bring order/order_total_decidable.tung
 bring order/preorder.tung
 bring order/presemilattice_lower.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter, ≤_⊓
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓
 
 ## a partial order whose every pair hath a greatest lower bound `⊓`.
 show class semilattice_lower: [carrier: *; *] carrier order,
@@ -32,7 +32,7 @@ show let ⊓_nay
   ^ (_ if a b) leibnitz k
 
 ## for a total order, `a ⊓ b` is below both.
-show let ⊓_⊑_former
+show let ⊓_⊑_fore
   : [@: carrier order_total_decidable; a, b: carrier;
     (((a ⊑ b) if a b) ⊑ a) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ ((c if a b) ⊑ a) = yea} {
@@ -40,7 +40,7 @@ show let ⊓_⊑_former
     nay, k ^ a ⊑_flip b k
   }
 
-show let ⊓_⊑_latter
+show let ⊓_⊑_hind
   : [@: carrier order_total_decidable; a, b: carrier;
     (((a ⊑ b) if a b) ⊑ b) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ ((c if a b) ⊑ b) = yea} {
@@ -52,8 +52,8 @@ show let ⊓_⊑_latter
 bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_≤;
   carrier semilattice_lower] {
     a ⊓ b           ^ (a ⊑ b) if a b,
-    a ⊓_≤_former b  ^ ((a ⊑ b) if a b) ⊑_≤ a (a ⊓_⊑_former b),
-    a ⊓_≤_latter b  ^ ((a ⊑ b) if a b) ⊑_≤ b (a ⊓_⊑_latter b),
+    a ⊓_≤_fore b    ^ ((a ⊑ b) if a b) ⊑_≤ a (a ⊓_⊑_fore b),
+    a ⊓_≤_hind b    ^ ((a ⊑ b) if a b) ⊑_≤ b (a ⊓_⊑_hind b),
     a ≤_⊓ b c ab ac ^ (b ⊑ c) inspect @𝟚 @{k ^ a ≤ (k if b c)} {
       yea, _ ^ ab,
       nay, _ ^ ac
@@ -61,13 +61,13 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
   }
 
 show let ⊓_swallow: [@: carrier semilattice_lower; a: carrier; (a ⊓ a) = a]
-  ^ (a ⊓ a) ≤_= a (a ⊓_≤_former a) (a ≤_⊓ a a (a ≤_reflect) (a ≤_reflect))
+  ^ (a ⊓ a) ≤_= a (a ⊓_≤_fore a) (a ≤_⊓ a a (a ≤_reflect) (a ≤_reflect))
 
 show let ⊓_commute
   : [@: carrier semilattice_lower; a, b: carrier; (a ⊓ b) = (b ⊓ a)]
   ^ (
     let half: [a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
-      ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_latter b) (a ⊓_≤_former b)
+      ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_hind b) (a ⊓_≤_fore b)
     yield (a ⊓ b) ≤_= (b ⊓ a) (a half b) (b half a)
   )
 
@@ -79,39 +79,39 @@ show let ⊓_⊓
     let bc ^ b ⊓ c
     let p ^ ab ⊓ c
     let q ^ a ⊓ bc
-    let p_ab: p ≤ ab ^ ab ⊓_≤_former c
-    let q_bc: q ≤ bc ^ a ⊓_≤_latter bc
+    let p_ab: p ≤ ab ^ ab ⊓_≤_fore c
+    let q_bc: q ≤ bc ^ a ⊓_≤_hind bc
     yield p ≤_= q
-      (p ≤_⊓ a bc (p ≤_transit ab a p_ab (a ⊓_≤_former b))
-        (p ≤_⊓ b c (p ≤_transit ab b p_ab (a ⊓_≤_latter b)) (ab ⊓_≤_latter c)))
+      (p ≤_⊓ a bc (p ≤_transit ab a p_ab (a ⊓_≤_fore b))
+        (p ≤_⊓ b c (p ≤_transit ab b p_ab (a ⊓_≤_hind b)) (ab ⊓_≤_hind c)))
       (q ≤_⊓ ab c
-        (q ≤_⊓ a b (a ⊓_≤_former bc) (q ≤_transit bc b q_bc (b ⊓_≤_former c)))
-        (q ≤_transit bc c q_bc (b ⊓_≤_latter c)))
+        (q ≤_⊓ a b (a ⊓_≤_fore bc) (q ≤_transit bc b q_bc (b ⊓_≤_fore c)))
+        (q ≤_transit bc c q_bc (b ⊓_≤_hind c)))
   )
 
 ## `a` is at most `b` just when `a ⊓ b` is `a`.
 show let ≤_to_⊓
   : [@: carrier semilattice_lower; a, b: carrier; below: a ≤ b; (a ⊓ b) = a]
-  ^ (a ⊓ b) ≤_= a (a ⊓_≤_former b) (a ≤_⊓ a b (a ≤_reflect) below)
+  ^ (a ⊓ b) ≤_= a (a ⊓_≤_fore b) (a ≤_⊓ a b (a ≤_reflect) below)
 
 show let ⊓_to_≤
   : [@: carrier semilattice_lower; a, b: carrier; equal: (a ⊓ b) = a; a ≤ b]
-  ^ equal rewrite @carrier @(a ⊓ b) @a @{c ^ c ≤ b} (a ⊓_≤_latter b)
+  ^ equal rewrite @carrier @(a ⊓ b) @a @{c ^ c ≤ b} (a ⊓_≤_hind b)
 
 ## an operation that swalloweth, commuteth, and associateth is the `⊓` of the
 ## order where `a` is at most `b` when `a meet b` is `a`. it is no bizen, since
 ## a type with an order of its own would then have two. the carrier must be a
-## set,
-## so that an equality in it is a proposition.
+## set, so that an equality in it is a proposition.
 show let from_⊓
-  : [@carrier: *; carrier_set: carrier set; meet: [carrier; carrier; carrier];
+  : [@carrier: *; carrier_is_set: carrier is_set;
+    meet: [carrier; carrier; carrier];
     meet_swallow: [a: carrier; (a meet a) = a];
     meet_commute: [a, b: carrier; (a meet b) = (b meet a)];
     meet_meet: [a, b, c: carrier; ((a meet b) meet c) = (a meet (b meet c))];
     carrier semilattice_lower]
   ^ (
     let before: carrier preorder ^ {a, b ^ (a meet b) = a} preorder_make {
-      _, _ ^ carrier_set =_proposition
+      _, _ ^ carrier_is_set =_is_proposition
     } meet_swallow {
       a, b, c, ab, bc ^ >{transit,
         (_ meet c) leibnitz (ab symmetry),

@@ -5,9 +5,9 @@ bring equal.tung
 bring number/natural.tung
 
 ## `n Σ f` addeth the values of `f` at the numbers below `n`, the lowest first.
-show let Σ: [@: carrier monoid_+; n: ℕ; f: [ℕ; carrier]; carrier] ^ match n {
-  0      ^ zero,
-  m next ^ (m Σ f) + (m f)
+show let Σ: [@: carrier monoid_+; ℕ; [ℕ; carrier]; carrier] ^ {
+  0,      _ ^ zero,
+  m next, f ^ (m Σ f) + (m f)
 }
 
 ## the first value may be taken out, leaving a sum shifted by one.
@@ -42,7 +42,7 @@ show let Σ_+
     0      ^ (zero zero_+) symmetry,
     m next ^
       ((_ + ((m f) + (m g))) leibnitz (m Σ_+ f g)) transit
-        ((m Σ f) +_trade (m Σ g) (m f) (m g))
+        ((m Σ f) semiring~+_trade (m Σ g) (m f) (m g))
   }
 
 ## a sum multiplied by `c` is the sum of each value multiplied by `c`.
@@ -56,13 +56,14 @@ show let Σ_·
   }
 
 ## the numbers up to `n`, added twice, make `n · (n next)`.
-let lemma_gauss
+let gauss_twice
   : [n: ℕ; (((n next) Σ {i ^ i}) + ((n next) Σ {i ^ i})) = (n · (n next))]
   ^ match n {
     0      ^ reflect,
     m next ^ >{transit,
-      ((m next) Σ {i ^ i}) +_trade (m next) ((m next) Σ {i ^ i}) (m next),
-      (_ + ((m next) + (m next))) leibnitz (m lemma_gauss),
+      ((m next) Σ {i ^ i}) semiring~+_trade (m next) ((m next) Σ {i ^ i})
+        (m next),
+      (_ + ((m next) + (m next))) leibnitz (m gauss_twice),
       ((m · (m next)) +_+ (m next) (m next)) symmetry,
       (_ + (m next)) leibnitz ((_ + (m next)) leibnitz (m ·_commute (m next)))
     }
@@ -71,4 +72,4 @@ let lemma_gauss
 ## gauss's sum: twice the numbers up to `n` is `n · (n next)`.
 show let gauss: [n: ℕ; (((n next) Σ {i ^ i}) · 2) = (n · (n next))]
   ^ ((_ + ((n next) Σ {i ^ i})) leibnitz (((n next) Σ {i ^ i}) zero_+)) transit
-    (n lemma_gauss)
+    (n gauss_twice)

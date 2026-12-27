@@ -70,8 +70,8 @@ deterministic =
     ("reaching an axiom is a runtime error", boolData ++ "axiom missing: 𝟚 yield missing", "eval error: reached axiom 'missing'"),
     ("a yielded value is computed in full", "type keep: * { keep_of: [kept: ℤ; missing: ℤ; keep] } yield +1 keep_of (sorry: ℤ)", "eval error: reached sorry"),
     ("a yielded effect is performed", "bring finite/one.tung " ++ sleepBinding ++ "yield 0 sleep", "eval ok: only"),
-    ("effect_bind passeth a result on", effectPrelude ++ "let plus:[ℤ; ℤ; ℤ] ^ 'add_integer' foreign yield (+2 pure) bind { x ^ (x plus +1) pure }", "eval ok: +3"),
-    ("an effect is a value until performed", effectPrelude ++ "let action:ℤ effect ^ +1 pure yield (let unused ^ action yield +2)", "eval ok: +2"),
+    ("effect_bind passeth a result on", effectPrelude ++ "let plus:[ℤ; ℤ; ℤ] ^ 'add_integer' foreign yield (+2 unit) bind { x ^ (x plus +1) unit }", "eval ok: +3"),
+    ("an effect is a value until performed", effectPrelude ++ "let action:ℤ effect ^ +1 unit yield (let unused ^ action yield +2)", "eval ok: +2"),
     ("class laws are erased", "bring equal.tung class hath_identity:[a:*; *] { identity:[a; a], rule:[x: a; (x identity) = x] } bizen:ℤ hath_identity { x identity ^ x, rule ^ sorry } yield +2 identity", "eval ok: +2"),
     ("result-only member useth expected type", "class hath_origin:[a:*; *] { origin:a } bizen:ℤ hath_origin { origin ^ +7 } let value:ℤ ^ origin yield value", "eval ok: +7"),
     ("different instances dispatch by inferred type", "class hath_label:[a:*; *] { label:[a; string] } bizen:ℤ hath_label { _ label ^ 'ℤ' } bizen:string hath_label { _ label ^ 'string' } yield 'x' label", "eval ok: 'string'"),
@@ -216,7 +216,7 @@ importedCases imports =
     evalOkWith "list replicate useth a nonnegative count" "bring collection/list.tung yield 'x' replicate 3" imports "eval ok: ('x' ('x' ('x' empty ‥) ‥) ‥)",
     evalOkWith "a vector head needeth no option" "bring often.tung bring collection/vector.tung m yield (+1 m~‥ (+2 m~‥ m~empty)) m~head" imports "eval ok: +1",
     evalOkWith "a zip at a place pairs the values there" "bring often.tung bring logic/and.tung bring finite/natural_below.tung bring collection/vector.tung m yield ((+1 m~‥ (+2 m~‥ m~empty)) m~zip ('a' m~‥ ('b' m~‥ m~empty))) m~at (natural_below~zero natural_below~next)" imports "eval ok: (+2 'b' ⸴)",
-    evalOkWith "the greatest common divisor of two numbers" "bring often.tung bring number/natural_division.tung yield 12 greatest_common_divisor 18" imports "eval ok: 6",
+    evalOkWith "the greatest common divisor of two numbers" "bring often.tung bring number/natural_division.tung yield 12 divisor_common_greatest 18" imports "eval ok: 6",
     evalOkWith "a hade over bare is pure state" "bring often.tung bring logic/and.tung bring type/bare.tung bring type/hade.tung bring class/functor/monad.tung yield ((((_ + 1) tweak) then get) hade~unmake 1) bare~unmake" imports "eval ok: (2 2 ⸴)",
     evalOkWith "holes make functions of their inputs" "bring often.tung bring logic/and.tung bring collection/list.tung yield ((+0 till +3) map (_ + +10)) ⸴ (+2 (_ · _) +3)" imports "eval ok: ((+10 (+11 (+12 empty ‥) ‥) ‥) +6 ⸴)",
     evalOkWith "list shedding preserveth order" "bring often.tung bring collection/list.tung yield (+0 till +5) shed { x ^ +2 ⊑ x }" imports "eval ok: ((+2 (+3 (+4 empty ‥) ‥) ‥) (+0 (+1 empty ‥) ‥) ⸴)",
@@ -289,12 +289,12 @@ importedCases imports =
     evalOkWith "time spans drive async sleep" "bring often.tung bring type/milliseconds.tung yield (0 milliseconds~make) sleep_for" imports "eval ok: only",
     evalOkWith "process captureth standard output" "bring often.tung bring effect/process.tung bring process/outcome.tung bring collection/list.tung bring logic/or.tung yield 'printf' process~run ('hello' ‥ empty) $ map { outcome ^ outcome map {result: process_outcome ^ result.output} }" imports "eval ok: ('hello' inject₁)",
     evalOkWith "arctan range is nonnegative" "bring _foreign.tung yield 0.0 arctan_float -1.0" imports "eval ok: 4.71238898038469",
-    evalOkWith "fork and wait" "bring often.tung let work:ℤ effect ^ +42 pure yield work fork $ bind wait" imports "eval ok: (+42 some)",
-    evalOkWith "task result may be awaited repeatedly" "bring often.tung let work:ℤ effect ^ +21 pure yield work fork $ bind { task ^ (task wait) lift₂ (task wait) { a, b ^ a lift₂ b + } }" imports "eval ok: (+42 some)",
-    evalOkWith "task wait may time out" "bring often.tung let work:ℤ effect ^ (200 sleep) then (+42 pure) yield work fork $ bind { task ^ task wait_for 0 }" imports "eval ok: none",
-    evalOkWith "task wait_for returneth a finished value" "bring often.tung let work:ℤ effect ^ +42 pure yield work fork $ bind { task ^ task wait_for 1000 }" imports "eval ok: (+42 some)",
-    evalOkWith "a cancelled task yieldeth none" "bring often.tung let work:ℤ effect ^ (1000 sleep) then (+42 pure) yield work fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
-    evalOkWith "cpu-bound task remaineth cancellable" "bring often.tung fast turn:ℤ effect ^ (only pure) bind { _ ^ turn } yield turn fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
+    evalOkWith "fork and wait" "bring often.tung let work:ℤ effect ^ +42 unit yield work fork $ bind wait" imports "eval ok: (+42 some)",
+    evalOkWith "task result may be awaited repeatedly" "bring often.tung let work:ℤ effect ^ +21 unit yield work fork $ bind { task ^ (task wait) lift₂ (task wait) { a, b ^ a lift₂ b + } }" imports "eval ok: (+42 some)",
+    evalOkWith "task wait may time out" "bring often.tung let work:ℤ effect ^ (200 sleep) then (+42 unit) yield work fork $ bind { task ^ task wait_for 0 }" imports "eval ok: none",
+    evalOkWith "task wait_for returneth a finished value" "bring often.tung let work:ℤ effect ^ +42 unit yield work fork $ bind { task ^ task wait_for 1000 }" imports "eval ok: (+42 some)",
+    evalOkWith "a cancelled task yieldeth none" "bring often.tung let work:ℤ effect ^ (1000 sleep) then (+42 unit) yield work fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
+    evalOkWith "cpu-bound task remaineth cancellable" "bring often.tung fast turn:ℤ effect ^ (only unit) bind { _ ^ turn } yield turn fork $ bind { task ^ (task cancel) then (task wait) }" imports "eval ok: none",
     evalTypeErrWith "an opaque task cannot be eliminated as an empty family" "the match is not exhaustive" "bring often.tung let unwrap:[value:ℤ task; ℤ] ^ match value {} yield +0" imports,
     concurrentForks imports,
     randomRange imports,
@@ -381,7 +381,7 @@ concurrentForks imports =
     -- already-available result testeth overlap without timing the whole compiler.
     source =
       "bring often.tung "
-        ++ "let work:ℤ effect ^ (600 sleep) then (+21 pure) "
+        ++ "let work:ℤ effect ^ (600 sleep) then (+21 unit) "
         ++ "yield work fork $ bind { left ^ work fork $ bind { right ^ (left wait) then (right wait_for 100) } }"
 
 systemArguments :: Map.Map String String -> Test
@@ -415,5 +415,5 @@ boolData, optionData, rowData, effectPrelude, sleepBinding :: String
 boolData = "type 𝟚: * { yea: 𝟚, nay: 𝟚 } "
 optionData = "type option: [a:*; *] { none: a option, some: [a; a option] } "
 rowData = boolData ++ "type row: * { stop: row, more: [𝟚; row; row] } let ones: [n: ℕ; row] ^ match n { 0 ^ stop, k next ^ yea more (k ones) } "
-effectPrelude = "let pure:[@a:*; a; a effect] ^ 'effect_pure' foreign let bind:[@a:*; @b:*; a effect; [a; b effect]; b effect] ^ 'effect_bind' foreign "
+effectPrelude = "let unit:[@a:*; a; a effect] ^ 'effect_unit' foreign let bind:[@a:*; @b:*; a effect; [a; b effect]; b effect] ^ 'effect_bind' foreign "
 sleepBinding = "let sleep:[ℕ; 𝟙 effect] ^ 'sleep' foreign "

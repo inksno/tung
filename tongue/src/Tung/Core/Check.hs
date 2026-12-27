@@ -323,7 +323,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
                             N.VPi _ domain codomain
                               | position == index -> pure domain
                               -- an earlier field only instantiateth the rest,
-                              -- so it stayeth folded, as `(s lemma_reciprocate_of
+                              -- so it stayeth folded, as `(s make
                               -- z).value` in the type of `.law`.
                               | otherwise -> argumentCheck context (Field position value) >>= instantiateCheck codomain >>= (`walk` (position + 1))
                             _ -> failCheck "invalid constructor type"
@@ -576,8 +576,8 @@ convert globals context actual expected = do
     -- two folded sides headed by different definitions meet where one,
     -- unfolded a definition at a time, reacheth the other's head, as lean's
     -- lazy delta reduction doth: `s inverse z` meeteth
-    -- `(s lemma_reciprocate_of z).value` after one step, while forcing both
-    -- would reach the eliminator `lemma_reciprocate_of` is stuck in and quote
+    -- `(s make z).value` after one step, while forcing both
+    -- would reach the eliminator `make` is stuck in and quote
     -- every method.
     meeting current left right = do
       let normaliser = N.closed globals
@@ -705,8 +705,9 @@ convert globals context actual expected = do
       where
         endpoint point = shiftTerm 1 (substituteTerm point body)
 
--- direct hole equations are substituted; max constraints are retained rather
--- than choosing one of their branches. exported constraints qualify generalised
+-- direct hole equations and the holes a constant forceth to zero are
+-- substituted; other max constraints are retained rather than choosing one of
+-- their branches. exported constraints qualify generalised
 -- parameters and are rechecked at every global application. a definition's
 -- holes that its type lacketh take their least values, so a proof doth not
 -- export the parameters of every constant it useth, and a type doth not carry
@@ -758,7 +759,7 @@ generaliseFrom written kept terms constraints = do
       LevelEqual left right
         | (index, level) : _ <- [(index, level) | (LMeta index, level) <- [(left, right), (right, left)], LMeta index `Set.notMember` levelAtoms level] ->
             Map.insert index level substitution
-      _ -> substitution
+      solved -> foldr (`Map.insert` LZero) substitution (U.zeroHoles solved)
     replace substitution = mapLevelAtoms \case
       LMeta index | Just level <- Map.lookup index substitution -> replace substitution level
       atom -> atom

@@ -2,6 +2,7 @@ bring _foreign.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
+bring class/functor/monad_bind.tung
 bring combinator.tung
 bring equal.tung
 bring finite/one.tung
@@ -12,79 +13,50 @@ bring oid/category.tung
 # one-element set in the model, and a free inductive effect hath many
 # elements, so an unbounded self-call could build an ill-founded one. a lawful
 # looping effect would need coinduction.
-## the host's effects form a monad. effects are opaque to conversion, so these
-## three laws of `effect_pure` and `effect_bind` are listed assumptions; every
-## effect law below is proved from them.
-show axiom effect_pure_bind: [@A, @B: *; a: A; f: [A; B effect];
-  ((a effect_pure) effect_bind f) = (a f)]
 
-show axiom effect_bind_pure: [@A: *; m: A effect;
-  (m effect_bind effect_pure) = m]
+## the host's effects form a monad. effects are opaque to conversion, so these
+## three laws of `effect_unit` and `effect_bind` are listed assumptions; every
+## effect law below is proved from them.
+show axiom effect_unit_bind: [@A, @B: *; a: A; f: [A; B effect];
+  ((a effect_unit) effect_bind f) = (a f)]
+
+show axiom effect_bind_unit: [@A: *; m: A effect;
+  (m effect_bind effect_unit) = m]
 
 show axiom effect_bind_bind: [@A, @B, @C: *; m: A effect; f: [A; B effect];
   g: [B; C effect];
   <{effect_bind, m, f, g} = (m effect_bind {a ^ (a f) effect_bind g})]
 
-## binding to a function is binding to any function that agreeth with it at
-## every outcome.
-show let bind_equal
-  : [@A, @B: *; m: A effect; @f, @g: [A; B effect];
-    pointwise: [a: A; (a f) = (a g)]; (m effect_bind f) = (m effect_bind g)]
-  ^ (m effect_bind) leibnitz (pointwise extend)
-
-## mapping and then flattening is binding.
-let map_flat
-  : [@A, @B: *; m: A effect; f: [A; B effect];
-    <{effect_bind, m, f ▷ effect_pure, identity} = (m effect_bind f)]
-  ^ (m effect_bind_bind (f ▷ effect_pure) identity) transit
-    (m bind_equal {a ^ (a f) effect_pure_bind {d ^ d}})
-
 ## effects compose as a monad: `map` tweaketh an outcome, and `bind` or `then`
 ## sequenceth effects.
+bizen: effect monad_bind {
+  unit      ^ effect_unit,
+  bind      ^ effect_bind,
+  unit_bind ^ effect_unit_bind,
+  bind_unit ^ effect_bind_unit,
+  bind_bind ^ effect_bind_bind
+}
+
 bizen: effect functor {
-  doing map tweak ^ doing effect_bind (tweak ▷ effect_pure),
-  m identity_map  ^ m effect_bind_pure,
-  ## mapping twice is mapping once with the composite.
-  m map_map f g ^
-    (m effect_bind_bind (f ▷ effect_pure) (g ▷ effect_pure)) transit
-      (m bind_equal {a ^ (a f) effect_pure_bind {b ^ (b g) effect_pure}})
+  map          ^ monad_bind~map,
+  identity_map ^ monad_bind~bind_unit,
+  map_map      ^ monad_bind~map_map
 }
 
 bizen: effect applicative {
-  pure                  ^ effect_pure,
-  doing apply tweaks    ^ tweaks effect_bind (doing map),
-  m apply_identity_pure ^
-    (identity effect_pure_bind (m map)) transit (m effect_bind_pure),
-  a pure_apply_pure f ^
-    (f effect_pure_bind ((a effect_pure) map _)) transit
-      (a effect_pure_bind (f ▷ effect_pure)),
-  m apply_apply f g ^ >{transit,
-    g effect_pure_bind (((f effect_pure) effect_bind (m map)) map _),
-    (_ map g) leibnitz (f effect_pure_bind (m map)),
-    m functor~map_map f g,
-    ((f ▷ g) effect_pure_bind (m map)) symmetry
-  },
-  a pure_apply f… ^
-    f… bind_equal {tweak ^ a effect_pure_bind (tweak ▷ effect_pure)}
+  unit                ^ monad_bind~unit,
+  apply               ^ monad_bind~apply,
+  apply_identity_unit ^ monad_bind~apply_identity_unit,
+  unit_apply_unit     ^ monad_bind~unit_apply_unit,
+  apply_apply         ^ monad_bind~apply_apply,
+  unit_apply          ^ monad_bind~unit_apply
 }
 
 bizen: effect monad {
-  doings flat   ^ doings effect_bind identity,
-  a pure_bind f ^
-    (flat leibnitz (a effect_pure_bind (f ▷ effect_pure))) transit
-      ((a f) effect_pure_bind {b ^ b}),
-  m map_pure_flat ^ >{transit,
-    m effect_bind_bind (effect_pure ▷ effect_pure) identity,
-    m bind_equal {a ^ (a effect_pure) effect_pure_bind {b ^ b}},
-    m effect_bind_pure
-  },
-  m bind_bind f g ^ >{transit,
-    (m map f $ flat) map_flat g,
-    (_ effect_bind g) leibnitz (m map_flat f),
-    m effect_bind_bind f g,
-    m bind_equal {a ^ ((a f) map_flat g) symmetry},
-    (m map_flat {a ^ (a f) map g $ flat}) symmetry
-  }
+  flat          ^ monad_bind~flat,
+  unit_bind     ^ monad_bind~unit_map_flat,
+  map_unit_flat ^ monad_bind~map_unit_flat,
+  bind_bind     ^ monad_bind~map_flat_map_flat
 }
 
 ## write string followed by a newline.

@@ -1,9 +1,7 @@
 bring algebra/group_homomorphism.tung
 bring algebra/ideal.tung
 bring algebra/ring.tung
-bring algebra/semiring.tung
 bring equal.tung
-bring homotopy/quotient.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
@@ -49,9 +47,9 @@ show let -_main
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
-show let kernel_ideal
+show let kernel_is_ideal
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    (f kernel) ideal]
+    (f kernel) is_ideal]
   ^ comatch {
     zero_in       ^ f zero_main,
     +_in          ^ f.homomorphism kernel_+,
@@ -79,25 +77,3 @@ show let kernel_fibre
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     a, b: domain; in_kernel: f kernel ((a -) + b); (a f.main) = (b f.main)]
   ^ f.homomorphism group_homomorphism~kernel_fibre a b in_kernel
-
-## `a` and `b` lie in one coset of the kernel.
-show let coset
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a, b: domain; *]
-  ^ f kernel ((a -) + b)
-
-## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
-## quotient by the kernel's cosets (`induced`), sending a coset to the image
-## of any member, and doth so injectively (`induced_injective`), so the
-## quotient is isomorphic to the image.
-show let induced
-  : [@: domain ring; @: codomain ring; codomain_set: codomain set;
-    f: domain homomorphism codomain; domain quotient (f coset); codomain]
-  ^ codomain_set out f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
-
-show let induced_injective
-  : [@: domain ring; @: codomain ring; codomain_set: codomain set;
-    f: domain homomorphism codomain; s, t: domain quotient (f coset);
-    (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
-  ^ codomain_set out_injective f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
-    (f fibre_kernel) s t

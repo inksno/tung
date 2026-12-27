@@ -4,7 +4,7 @@ bring finite/two.tung
 
 show ≍, ≭
 
-## a decidable at-most operation, without order laws.
+## a boolean at-most operation, without order laws.
 show class hath_⊑: [A: *; *] A hath_≍ { ⊑: [A; A; 𝟚] }
 
 show let ⊏: [@: A hath_⊑; a, b: A; 𝟚] ^ (a ⊑ b) if (a ≭ b) nay

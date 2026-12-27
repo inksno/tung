@@ -1,0 +1,28 @@
+bring algebra/semiring.tung
+bring equal.tung
+bring logic/and.tung
+bring number/natural.tung
+
+## `f` holdeth of each number from some one on.
+show bundle eventually: [f: [ℕ; *]; *] {
+  from: ℕ,
+  law : [n: ℕ; (from + n) f]
+}
+
+## what holdeth from one number on and what holdeth from another hold together
+## from their sum on.
+show let both
+  : [f, g: [ℕ; *]; fore: f eventually; hind: g eventually;
+    {n ^ (n f) ∧ (n g)} eventually]
+  ^ comatch {
+    from  ^ fore.from + hind.from,
+    n law ^
+      (((fore.from +_+ hind.from n) symmetry) rewrite @ℕ @(fore.from +
+        (hind.from + n)) @((fore.from + hind.from) + n) @f
+        ((hind.from + n) fore.law)) ⸴
+        (>{transit,
+          (hind.from +_+ fore.from n) symmetry,
+          (_ + n) leibnitz (hind.from +_commute fore.from)
+        } rewrite @ℕ @(hind.from + (fore.from + n)) @((fore.from + hind.from) +
+          n) @g ((fore.from + n) hind.law))
+  }

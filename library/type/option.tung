@@ -58,21 +58,21 @@ bizen: option functor {
 }
 
 bizen: option applicative {
-  pure  ^ some,
+  unit  ^ some,
   apply ^ {
     a some, f some ^ a f $ some,
     _,      _      ^ none
   },
-  apply_identity_pure ^ {
+  apply_identity_unit ^ {
     none   ^ reflect,
     _ some ^ reflect
   },
-  a pure_apply_pure f ^ reflect,
+  a unit_apply_unit f ^ reflect,
   apply_apply         ^ {
     none,   _, _ ^ reflect,
     _ some, _, _ ^ reflect
   },
-  pure_apply ^ {
+  unit_apply ^ {
     _, none   ^ reflect,
     _, _ some ^ reflect
   }
@@ -83,8 +83,8 @@ bizen: option monad {
     none   ^ none,
     a some ^ a
   },
-  a pure_bind f ^ reflect,
-  map_pure_flat ^ {
+  a unit_bind f ^ reflect,
+  map_unit_flat ^ {
     none   ^ reflect,
     _ some ^ reflect
   },
@@ -111,7 +111,7 @@ bizen: option catamorphism {
 }
 
 bizen: option hath_traverse { traverse ^ {
-  none,   _ ^ none pure,
+  none,   _ ^ none unit,
   a some, f ^ (a f) map some
 } }
 

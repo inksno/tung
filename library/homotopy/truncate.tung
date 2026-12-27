@@ -20,6 +20,11 @@ show let out: [@A, @B: *; joined: [a, b: B; a ≡ b]; f: [A; B]; t: A truncate; 
 ## any two values of a truncation are equal.
 show let squash_=: [@A: *; @a, @b: A truncate; a = b] ^ (a squash b) ≡_to_=
 
+## a function of two values under truncations.
+show let map₂
+  : [@A, @B, @C: *; f: [A; B; C]; a: A truncate; b: B truncate; C truncate]
+  ^ squash out {p ^ squash out {q ^ (p f q) inside} b} a
+
 bizen: truncate functor {
   t map f        ^ squash out {a ^ (a f) inside} t,
   _ identity_map ^ squash_=,
@@ -27,17 +32,17 @@ bizen: truncate functor {
 }
 
 bizen: truncate applicative {
-  pure                  ^ inside,
+  unit                  ^ inside,
   t apply fs            ^ squash out (t map) fs,
-  _ apply_identity_pure ^ squash_=,
-  _ pure_apply_pure _   ^ squash_=,
+  _ apply_identity_unit ^ squash_=,
+  _ unit_apply_unit _   ^ squash_=,
   _ apply_apply _ _     ^ squash_=,
-  _ pure_apply _        ^ squash_=
+  _ unit_apply _        ^ squash_=
 }
 
 bizen: truncate monad {
   t flat          ^ squash out {a ^ a} t,
-  _ pure_bind _   ^ squash_=,
-  _ map_pure_flat ^ squash_=,
+  _ unit_bind _   ^ squash_=,
+  _ map_unit_flat ^ squash_=,
   _ bind_bind _ _ ^ squash_=
 }

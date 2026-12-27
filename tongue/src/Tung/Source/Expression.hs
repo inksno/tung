@@ -285,8 +285,8 @@ projectField environment scope (term, ty) name = do
   let function = Global (fst accessor) levels
   functionType <- inferCore scope function
   -- the value only instantiateth the field's type, so it stayeth folded:
-  -- `(s lemma_reciprocate_of z).law` forced would name the quotient
-  -- eliminator `lemma_reciprocate_of` is stuck in.
+  -- `(s make z).law` forced would name the quotient
+  -- eliminator `make` is stuck in.
   value <- evalArgument scope term
   let project applied current =
         E.force current >>= \case

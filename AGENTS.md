@@ -49,15 +49,16 @@ the prose in the owning document.
   word. haskell and tooling identifiers use conventional compiler terms.
 - a name putteth a namespace-like part first, then the concept it owneth,
   then qualifiers: `⊑_reflect` is `⊑`'s `reflect`, `effect_bind` is
-  `effect`'s `bind`, and a helper proof is `lemma_≍_=`. a name that
-  spelleth an expression keepeth the expression's term order, as
-  `pure_bind` or `zero_+`, and a conversion stayeth `a_to_b`.
+  `effect`'s `bind`. a name that spelleth an expression keepeth the
+  expression's term order, as `unit_bind` or `zero_+`, and a conversion
+  stayeth `a_to_b`.
 - a file name putteth its concept first and what qualifieth it after:
   `ring_complex.tung` saith that complex numbers are a ring, `continuum_real`
   that the real line is a continuum, and `ring_commutative` is a kind of ring.
 - a compound declared name keepeth each term's own spelling, including symbols:
   `≍_to_=`, `≍_reflect`, and `⊑_=`. ordinary word-named terms such as
-  `identity` keep their spelling too, as in `map_identity`.
+  `identity` keep their spelling too, as in `map_identity`. how a term
+  that saith something is spelled there, [`naming.md`](naming.md) telleth.
 - a name doth not repeat its module's file name: a shown name is read
   qualified, so `a.tung` showeth `to_b`, read `a~to_b`, not `a_to_b`. the
   same name may be used in different files.

@@ -18,7 +18,7 @@ show let identity: [@: A category; @: B category; F: A ⇒ B; F ⇛ F] ^ comatch
     ((f F.map) ▽_identity) transit (((f F.map) identity_▽) symmetry)
 }
 
-## vetical composition.
+## vertical composition.
 # ╭───F───╮
 # │       │ │ │
 # │       │ s │
@@ -41,7 +41,7 @@ show let ▽
     }
   }
 
-##  whiskering of a natural transformation and a functor.
+## whiskering of a natural transformation and a functor.
 # ╭───F₀──╮           ╭─F₀▷G──╮
 # │       │           │       │
 # │   │   ╽           │   │   ╽
@@ -61,7 +61,7 @@ show let whisker
     }
   }
 
-##  whiskering of a functor and a natural transformation.
+## whiskering of a functor and a natural transformation.
 #         ╭───G₀──╮   ╭──F▷G₀─╮
 #         │       │   │   │   │
 #         ╽   │   ╽   │   │   ╽
@@ -69,7 +69,7 @@ show let whisker
 #         │   ╽   ╿   │   │   ╿
 #         │       │   │       │
 #         ╰───G₁──╯   ╰──F▷G₁─╯
-show let whisker_co
+show let cowhisker
   : [@: A category; @: B category; @: C category; F: A ⇒ B; @G₀, @G₁: B ⇒ C;
     t: G₀ ⇛ G₁; (F functor~▷ G₀) ⇛ (F functor~▷ G₁)]
   ^ comatch {
@@ -77,7 +77,7 @@ show let whisker_co
     f natural @a₀ @a₁ ^ (f F.map) t.natural
   }
 
-## horizontal composition
+## horizontal composition.
 # ╭───F₀──╮ ╭───G₀──╮   ╭─F₀▷G₀─╮
 # │       │ │       │   │       │
 # │   │   ╽ │   │   ╽   │   │   ╽
@@ -113,21 +113,22 @@ show let ▽_▷_▽
     @G₀, @G₁, @G₂: B ⇒ C; s₀: F₀ ⇛ F₁; s₁: F₁ ⇛ F₂; t₀: G₀ ⇛ G₁; t₁: G₁ ⇛ G₂;
     @a: A; (a ((s₀ ▽ s₁) ▷ (t₀ ▽ t₁)).main) = (a ((s₀ ▷ t₀) ▽ (s₁ ▷ t₁)).main)]
   ^ (
-    let first ^ (a s₀.main) G₀.map
-    let other ^ (a s₁.main) G₀.map
-    let last ^ (a F₂.object) t₁.main
+    let a_s₀_G₀ ^ (a s₀.main) G₀.map
+    let a_s₁_G₀ ^ (a s₁.main) G₀.map
+    let a_F₂_t₀ ^ (a F₂.object) t₀.main
+    let a_F₂_t₁ ^ (a F₂.object) t₁.main
     yield >{transit,
-      (_ semigroupoid~▽ (((a F₂.object) t₀.main) semigroupoid~▽ last)) leibnitz
+      (_ semigroupoid~▽ (a_F₂_t₀ semigroupoid~▽ a_F₂_t₁)) leibnitz
         ((a s₀.main) G₀.▽_map (a s₁.main)),
-      first ▽_▽ other (((a F₂.object) t₀.main) semigroupoid~▽ last),
-      (first semigroupoid~▽ _) leibnitz
-        ((other ▽_▽ ((a F₂.object) t₀.main) last) symmetry),
-      {e ^ first semigroupoid~▽ (e semigroupoid~▽ last)} leibnitz
+      a_s₀_G₀ ▽_▽ a_s₁_G₀ (a_F₂_t₀ semigroupoid~▽ a_F₂_t₁),
+      (a_s₀_G₀ semigroupoid~▽ _) leibnitz
+        ((a_s₁_G₀ ▽_▽ a_F₂_t₀ a_F₂_t₁) symmetry),
+      {e ^ a_s₀_G₀ semigroupoid~▽ (e semigroupoid~▽ a_F₂_t₁)} leibnitz
         ((a s₁.main) t₀.natural),
-      (first semigroupoid~▽ _) leibnitz
-        (((a F₁.object) t₀.main) ▽_▽ ((a s₁.main) G₁.map) last),
-      (first ▽_▽ ((a F₁.object) t₀.main)
-        (((a s₁.main) G₁.map) semigroupoid~▽ last)) symmetry
+      (a_s₀_G₀ semigroupoid~▽ _) leibnitz
+        (((a F₁.object) t₀.main) ▽_▽ ((a s₁.main) G₁.map) a_F₂_t₁),
+      (a_s₀_G₀ ▽_▽ ((a F₁.object) t₀.main)
+        (((a s₁.main) G₁.map) semigroupoid~▽ a_F₂_t₁)) symmetry
     }
   )
 

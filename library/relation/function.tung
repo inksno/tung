@@ -15,13 +15,14 @@ bring oid/semigroupoid.tung
 # injective, surjective, and bijective functions, and bijections, which carry
 # the function back. a bijective function into a set hath a function back,
 # since a value reached by an injective one is reached from one place only.
+
 ## `f` sendeth different values to different values.
 show let injective: [@domain, @codomain: *; f: [domain; codomain]; *]
   ^ [a₀, a₁: domain; unique: (a₀ f) = (a₁ f); a₀ = a₁]
 
 ## `f` reacheth every value.
 show let surjective: [@domain, @codomain: *; f: [domain; codomain]; *]
-  ^ [b: codomain; f image b]
+  ^ [b: codomain; f reacheth b]
 
 ## `f` reacheth every value, each from one place.
 show let bijective: [@domain, @codomain: *; f: [domain; codomain]; *]
@@ -33,8 +34,8 @@ show let identity_injective: [@domain: *; {a: domain ^ a} injective] ^ {
 
 show let ▷_injective
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    first: f injective; other: g injective; (f ▷ g) injective]
-  ^ {a₀, a₁, unique ^ a₀ first a₁ ((a₀ f) other (a₁ f) unique)}
+    fore: f injective; hind: g injective; (f ▷ g) injective]
+  ^ {a₀, a₁, unique ^ a₀ fore a₁ ((a₀ f) hind (a₁ f) unique)}
 
 ## a function that another undoeth is injective.
 show let undone_injective
@@ -54,7 +55,7 @@ show let identity_surjective: [@domain: *; {a: domain ^ a} surjective] ^ {
 
 show let ▷_surjective
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    first: f surjective; other: g surjective; (f ▷ g) surjective]
+    fore: f surjective; hind: g surjective; (f ▷ g) surjective]
   ^ {
     c ^
       truncate~squash truncate~out {
@@ -65,8 +66,8 @@ show let ▷_surjective
                 preimage ^ p.preimage,
                 reach    ^ (g equal~leibnitz p.reach) equal~transit q.reach
               }) truncate~inside
-          } (q.preimage first)
-      } (c other)
+          } (q.preimage fore)
+      } (c hind)
   }
 
 ## a function that undoeth another is surjective.
@@ -76,7 +77,7 @@ show let undone_surjective
   ^ {b ^ (comatch { preimage ^ b g, reach ^ b undo }) truncate~inside}
 
 ## the injective functions are the monic morphisms of the category of functions.
-show let injective_monic
+show let injective_to_monic
   : [@domain, @codomain: *; f: [domain; codomain]; held: f injective;
     f monic @*]
   ^ {
@@ -85,15 +86,15 @@ show let injective_monic
     } equal~extend
   } monic_make
 
-show let monic_injective
+show let monic_to_injective
   : [@domain, @codomain: *; f: [domain; codomain]; held: f monic @*;
     f injective]
   ^ {
     a₀, a₁, unique ^ (
-      let former: [𝟚; domain] ^ {_ ^ a₀}
-      let latter: [𝟚; domain] ^ {_ ^ a₁}
-      let agree: (former ▽ f) = (latter ▽ f) ^ {_ ^ unique} equal~extend
-      yield {h: [𝟚; domain] ^ yea h} equal~leibnitz (former cancel latter agree)
+      let fore: [𝟚; domain] ^ {_ ^ a₀}
+      let hind: [𝟚; domain] ^ {_ ^ a₁}
+      let agree: (fore ▽ f) = (hind ▽ f) ^ {_ ^ unique} equal~extend
+      yield {h: [𝟚; domain] ^ yea h} equal~leibnitz (fore cancel hind agree)
     )
   }
 
@@ -143,17 +144,17 @@ show let forth_bijective
 
 ## a bijective function into a set hath a function back.
 show let bijective_to_⤖
-  : [@domain, @codomain: *; codomain_set: codomain set; f: [domain; codomain];
-    held: f bijective; domain ⤖ codomain]
-  ^ match held {
-    first ⸴ other ^ (
+  : [@domain, @codomain: *; codomain_is_set: codomain is_set;
+    f: [domain; codomain]; f bijective; domain ⤖ codomain]
+  ^ {
+    fore ⸴ hind ^ (
       let reached: [b: codomain; f fibre b]
-        ^ (codomain_set fibre_proposition f first b) truncate~out {p ^ p}
-          (b other)
+        ^ (codomain_is_set fibre_is_proposition f fore b) truncate~out {p ^ p}
+          (b hind)
       yield comatch {
         forth        ^ f,
         b back       ^ (b reached).preimage,
-        a forth_back ^ ((a f) reached).preimage first a ((a f) reached).reach,
+        a forth_back ^ ((a f) reached).preimage fore a ((a f) reached).reach,
         b back_forth ^ (b reached).reach
       }
     )
@@ -166,9 +167,8 @@ show let ⤖_to_≃
     a ^ (a e.forth_back) =_to_≡
   }
 
-show let ≃_to_⤖
-  : [@domain, @codomain: *; e: domain ≃ codomain; domain ⤖ codomain]
-  ^ match e {
+show let ≃_to_⤖: [@domain, @codomain: *; domain ≃ codomain; domain ⤖ codomain]
+  ^ {
     f equivalent g f_g g_f _ ^ comatch {
       forth        ^ f,
       back         ^ g,

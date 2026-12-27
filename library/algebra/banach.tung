@@ -8,7 +8,7 @@ bring finite/two.tung
 bring number/natural.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, /, /·, one_not_zero, zero_/, ·_/, /_·,
+  +_·, zero_·, ·_zero, -, -+, /, /·, one_≠_zero, zero_/, ·_/, /_·,
   field~·_commute, ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=,
   ⊑_total, ‖, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘, ‖_nonnegative, zero_‖, ‖_zero, -_‖,
   ∘_‖, +_‖
@@ -30,7 +30,7 @@ show let cauchy: [@: R field; @: M hath_distance R; s: [ℕ; M]; *]
 
 ## banach space.
 show class banach: [R: * out; M: *; *] R field, R normed M {
-  limit         : [s: [ℕ; M]; ok: s cauchy @R; M],
-  limit_converge: [s: [ℕ; M]; ok: s cauchy @R; n: ℕ;
-    (((n s) distance (s limit ok)) ⊑ (n unit)) = yea]
+  limit         : [s: [ℕ; M]; held: s cauchy @R; M],
+  limit_converge: [s: [ℕ; M]; held: s cauchy @R; n: ℕ;
+    (((n s) distance (s limit held)) ⊑ (n unit)) = yea]
 }

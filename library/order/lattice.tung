@@ -12,8 +12,8 @@ bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
-  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
+  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
 
 ## a partial order whose every pair hath a greatest lower bound `⊓` and a least
 ## upper bound `⊔`. both speak of the one `≤` that the parents share.
@@ -29,17 +29,17 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
   carrier lattice] {}
 
 show let ⊓_⊔_swallow: [@: carrier lattice; a, b: carrier; (a ⊓ (a ⊔ b)) = a]
-  ^ a ≤_to_⊓ (a ⊔ b) (a ≤_⊔_former b)
+  ^ a ≤_to_⊓ (a ⊔ b) (a ≤_⊔_fore b)
 
 show let ⊔_⊓_swallow: [@: carrier lattice; a, b: carrier; (a ⊔ (a ⊓ b)) = a]
-  ^ (a ⊔ (a ⊓ b)) ≤_= a (a ⊔_≤ (a ⊓ b) a (a ≤_reflect) (a ⊓_≤_former b))
-    (a ≤_⊔_former (a ⊓ b))
+  ^ (a ⊔ (a ⊓ b)) ≤_= a (a ⊔_≤ (a ⊓ b) a (a ≤_reflect) (a ⊓_≤_fore b))
+    (a ≤_⊔_fore (a ⊓ b))
 
 ## two operations with the equations of a lattice, on a set, are the `⊓` and `⊔`
 ## of the order that `from_⊓` maketh of the former. it is no bizen, for the
 ## reason given there.
 show let from_⊓_⊔
-  : [@carrier: *; carrier_set: carrier set;
+  : [@carrier: *; carrier_is_set: carrier is_set;
     meet, join: [carrier; carrier; carrier];
     meet_swallow: [a: carrier; (a meet a) = a];
     meet_commute: [a, b: carrier; (a meet b) = (b meet a)];
@@ -65,8 +65,8 @@ show let from_⊓_⊔
         a under c ac
       }
     yield meet_join_swallow
-      (lattice_make @carrier @(carrier_set from_⊓ meet meet_swallow meet_commute
-        meet_meet) @(join hath_⊔_make)) {
+      (lattice_make @carrier @(carrier_is_set from_⊓ meet meet_swallow
+        meet_commute meet_meet) @(join hath_⊔_make)) {
           a, b ^
             ((b meet) leibnitz (a join_commute b)) transit
               (b meet_join_swallow a)

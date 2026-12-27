@@ -32,7 +32,7 @@ let delay_of: [luck: float; ℕ] ^ match (luck · 30.0) ⌊ $ bind (to @(ℕ opt
 
 ## settle the game in a task of its own, after a random delay.
 let start: [g: game; ((string ∨ game) task) effect]
-  ^ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ pure) $ fork}
+  ^ random bind {luck ^ ((luck delay_of) sleep) then (g settle $ unit) $ fork}
 
 let points_for: [own, other: ℤ; ℤ] ^ match own compare other {
   fore ^ +0,

@@ -1,0 +1,149 @@
+bring equal.tung
+bring finite/count.tung
+bring finite/natural_below.tung
+bring finite/two.tung
+bring homotopy/truth.tung
+bring number/natural.tung
+bring relation/function.tung
+bring type/option.tung
+
+# a part of a finite type is finite, where a boolean telleth what lieth in it.
+
+## the values of `A` that `p` holdeth.
+show bundle part: [@A: *; p: [A; 𝟚]; *] {
+  main: A,
+  held: (main p) = yea
+}
+
+let make: [@A: *; p: [A; 𝟚]; a: A; held: (a p) = yea; p part] ^ comatch {
+  main ^ a,
+  held ^ held
+}
+
+let agree
+  : [@A: *; p: [A; 𝟚]; a, b: A; reflect: a = b; g: (a p) = yea; h: (b p) = yea;
+    (p make a g) = (p make b h)]
+  ^ (p make a) leibnitz ((g (≍_to_=_is_set (=_is_proposition @𝟚)) h) ≡_to_=)
+
+## values of a part are equal where they are equal in the whole.
+show let part_agree
+  : [@A: *; p: [A; 𝟚]; @a, @b: p part; equal: a.main = b.main; a = b]
+  ^ p agree a.main b.main equal a.held b.held
+
+## a bijection of the whole is one of the parts.
+let part_⤖
+  : [@A, @B: *; e: A ⤖ B; p: [A; 𝟚]; (p part) ⤖ ({b ^ (b e.back) p} part)]
+  ^ comatch {
+    a forth ^ comatch {
+      main ^ a.main e.forth,
+      held ^ (p leibnitz (a.main e.forth_back)) transit a.held
+    },
+    b back       ^ comatch { main ^ b.main e.back, held ^ b.held },
+    a forth_back ^ p part_agree (a.main e.forth_back),
+    b back_forth ^ {c ^ (c e.back) p} part_agree (b.main e.back_forth)
+  }
+
+# the least value and those after it, taken apart by a pair of its number and
+# the proof that `p` holdeth it.
+let part_with
+  : [n: ℕ; p: [(n natural~next) natural_below; 𝟚];
+    first: (natural_below~zero p) = yea;
+    (p part) ⤖ (({i ^ (i natural_below~next) p} part) option)]
+  ^ (
+    let after ^ {i: n natural_below ^ (i natural_below~next) p}
+    let there
+      : [i: (n natural~next) natural_below; held: (i p) = yea;
+        (after part) option]
+      ^ match i, held {
+        natural_below~zero,   _    ^ none,
+        i natural_below~next, held ^ (after make i held) some
+      }
+    let back: [(after part) option; p part] ^ {
+      none   ^ p make natural_below~zero first,
+      a some ^ p make (a.main natural_below~next) a.held
+    }
+    let there_back
+      : [i: (n natural~next) natural_below; held: (i p) = yea;
+        ((i there held) back).main = i]
+      ^ match i, held {
+        natural_below~zero,   _ ^ reflect,
+        _ natural_below~next, _ ^ reflect
+      }
+    yield comatch {
+      a forth      ^ a.main there a.held,
+      back         ^ back,
+      a forth_back ^ p part_agree (a.main there_back a.held),
+      back_forth   ^ {
+        none   ^ reflect,
+        _ some ^ reflect
+      }
+    }
+  )
+
+let part_without
+  : [n: ℕ; p: [(n natural~next) natural_below; 𝟚];
+    first: (natural_below~zero p) = nay;
+    (p part) ⤖ ({i ^ (i natural_below~next) p} part)]
+  ^ (
+    let after ^ {i: n natural_below ^ (i natural_below~next) p}
+    let there
+      : [i: (n natural~next) natural_below; held: (i p) = yea; after part]
+      ^ match i, held {
+        natural_below~zero,   held ^ match (first symmetry) transit held {},
+        i natural_below~next, held ^ after make i held
+      }
+    let there_back
+      : [i: (n natural~next) natural_below; held: (i p) = yea;
+        ((i there held).main natural_below~next) = i]
+      ^ match i, held {
+        natural_below~zero,   held ^ match (first symmetry) transit held {},
+        _ natural_below~next, _    ^ reflect
+      }
+    yield comatch {
+      a forth      ^ a.main there a.held,
+      a back       ^ p make (a.main natural_below~next) a.held,
+      a forth_back ^ p part_agree (a.main there_back a.held),
+      _ back_forth ^ reflect
+    }
+  )
+
+## how many numbers below `n` a part holdeth.
+let size: [n: ℕ; p: [n natural_below; 𝟚]; ℕ] ^ match n {
+  0              ^ 0,
+  m natural~next ^ (
+    let rest ^ m size {i ^ (i natural_below~next) p}
+    yield (natural_below~zero p) if (rest natural~next) rest
+  )
+}
+
+let part_finite_ℕ: [n: ℕ; p: [n natural_below; 𝟚]; (p part) finite (n size p)]
+  ^ match n {
+    0 ^ comatch {
+      a forth      ^ a.main,
+      i back       ^ match i {},
+      a forth_back ^ match a.main {},
+      i back_forth ^ match i {}
+    },
+    m natural~next ^ (
+      let after ^ {i: m natural_below ^ (i natural_below~next) p}
+      let rest ^ m size after
+      yield (natural_below~zero p) inspect @𝟚 @{
+        c ^ (p part) finite (c if (rest natural~next) rest)
+      } {
+        yea, first ^
+          (m part_with p first) ⤖_transit
+            ((m part_finite_ℕ after) option_finite),
+        nay, first ^ (m part_without p first) ⤖_transit (m part_finite_ℕ after)
+      }
+    )
+  }
+
+## how many values a part of a finite type hath.
+show let part_size: [@A: *; @n: ℕ; whole: A finite n; p: [A; 𝟚]; ℕ]
+  ^ n size {i ^ (i whole.back) p}
+
+## a part of a finite type is finite.
+show let part_finite
+  : [@A: *; @n: ℕ; whole: A finite n; p: [A; 𝟚];
+    (p part) finite (whole part_size p)]
+  ^ (whole part_⤖ p) ⤖_transit (n part_finite_ℕ {i ^ (i whole.back) p})

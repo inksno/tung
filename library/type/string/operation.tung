@@ -31,18 +31,16 @@ show let prepend_string: [character: unicode; t: string; string]
 show let append_string: [t: string; character: unicode; string]
   ^ t to @(unicode list) $ · (character ‥ empty) $ to @string
 
-let split_unicode_by
-  : [l: unicode list; sheds: [unicode; 𝟚]; (unicode list) list]
-  ^ match l {
-    empty                ^ empty ‥ empty,
-    character ‥ leftover ^ match leftover split_unicode_by sheds {
-      empty              ^ (character ‥ empty) ‥ empty,
-      current ‥ previous ^ match character sheds {
-        yea ^ empty ‥ (current ‥ previous),
-        nay ^ (character ‥ current) ‥ previous
-      }
+let split_unicode_by: [unicode list; [unicode; 𝟚]; (unicode list) list] ^ {
+  empty,                _     ^ empty ‥ empty,
+  character ‥ leftover, sheds ^ match leftover split_unicode_by sheds {
+    empty              ^ (character ‥ empty) ‥ empty,
+    current ‥ previous ^ match character sheds {
+      yea ^ empty ‥ (current ‥ previous),
+      nay ^ (character ‥ current) ‥ previous
     }
   }
+}
 
 let split_unicode: [l: unicode list; shedder: unicode; (unicode list) list]
   ^ l split_unicode_by (_ ≍ shedder)

@@ -392,7 +392,7 @@ declareInductives owner program@SourceProgram {..} parents declarations = inCont
   foldM register program {programEnvironment = environment, programReferences = provenance} members
   where
     context = case [inductiveName | (_, InductiveDeclaration {inductiveName}) <- declarations] of
-      [name] -> "in " ++ (if any (isJust . constructorRecord) (concat [inductiveConstructors | (_, InductiveDeclaration {inductiveConstructors}) <- declarations]) then "bundle" else "type") ++ " '" ++ name ++ "': "
+      [name] -> "in " ++ (if or [isJust (constructorRecord constructor) | (_, InductiveDeclaration {inductiveConstructors}) <- declarations, constructor <- inductiveConstructors] then "bundle" else "type") ++ " '" ++ name ++ "': "
       names -> "in mutual types '" ++ intercalate "', '" names ++ "': "
     -- a later constructor's path may name an earlier constructor.
     elaborateConstructor environment scope domains family levels names (index, ConstructorDeclaration {..}) = do
@@ -518,7 +518,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
       overlapping = or (zipWith (any . (not .) . Set.disjoint) families (inits families))
       families = map (reachable (globalNames program)) parentFamilies
   merged <- if overlapping then fst <$> runWithHoles defined (globals (programEnvironment defined)) (map (\(index, pieces, _, _) -> (index, pieces)) <$> merging defined) else pure []
-  let pieces = map ((`lookup` merged) . fst) (zip [1 ..] parents)
+  let pieces = zipWith (\index _ -> lookup index merged) [1 ..] parents
       registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies pieces [] [] outputs []) (globalNames defined)}
   -- parent projections come first, so a law's type can use a parent's
   -- members through the dictionary.
@@ -545,7 +545,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
           Just _ -> do
             (inferred, _) <- elaborateDependencies current do
               (body, ty) <- merging current >>= \found -> maybe (E.failure "missing merged parent") pure (listToMaybe [(body, ty) | (number, _, body, ty) <- found, number == index])
-              let close binder = overDictionary Implicit plicities familySymbol checked binder
+              let close = overDictionary Implicit plicities familySymbol checked
               (close Core.Lambda body,) <$> eval emptyScope (close Pi ty)
             shared <- fromString (lowerSurplus count inferred)
             let body = iterate (\case Core.Lambda _ _ inner -> inner; other -> other) (K.inferredTerm shared) !! (length plicities + 1)
@@ -592,7 +592,7 @@ projections valuePlicity parameterPlicities accessorSymbols family checked@Defin
   where
     fields = drop (length parameterPlicities) (fst (termTelescope definitionType))
     levels = map LParam [0 .. definitionUniverses - 1]
-    wrap binder = overDictionary valuePlicity parameterPlicities family checked binder
+    wrap = overDictionary valuePlicity parameterPlicities family checked
     -- field `index` seeth the parameters and earlier fields; under the
     -- accessor it seeth the parameters and the projected value.
     project index =

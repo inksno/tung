@@ -9,42 +9,43 @@ bring oid/category_set.tung
 bring oid/semigroupoid.tung
 
 # the category of modules over a ring `R` and the linear maps between them.
+
 ## a module, whose values form a set: a linear map is then known by its
 ## function.
 show bundle object: [R: *; *] {
-  carrier    : *,
-  carrier_set: carrier set,
-  structure  : R module carrier
+  carrier       : *,
+  carrier_is_set: carrier is_set,
+  structure     : R module carrier
 }
 
 # a module in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
 let between
-  : [@R, @domain, @codomain: *; @first: R module domain;
-    @other: R module codomain; *]
+  : [@R, @domain, @codomain: *; @fore: R module domain;
+    @hind: R module codomain; *]
   ^ R homomorphism domain codomain
 
-let lemma_agree
-  : [@R, @domain, @codomain: *; @first: R module domain;
-    @other: R module codomain; B_set: codomain set;
+let homomorphism_extend
+  : [@R, @domain, @codomain: *; @fore: R module domain;
+    @hind: R module codomain; B_is_set: codomain is_set;
     f, g: R homomorphism domain codomain; equal: f.main ≡ g.main; f ≡ g]
   ^ {
     i ^ comatch {
       main       ^ i equal,
       a +_main b ^
         i
-          (B_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
+          (B_is_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
             (a f.+_main b) (a g.+_main b)),
       r ∘_main a ^
         i
-          (B_set law_agree equal {h ^ (r ∘ a) h} {h ^ r ∘ (a h)} (r f.∘_main a)
-            (r g.∘_main a))
+          (B_is_set law_agree equal {h ^ (r ∘ a) h} {h ^ r ∘ (a h)}
+            (r f.∘_main a) (r g.∘_main a))
     }
   }
 
 let after
   : [@R, @domain, @middle, @codomain: *; @first: R module domain;
-    @other: R module middle; @last: R module codomain;
+    @second: R module middle; @third: R module codomain;
     f: R homomorphism domain middle; g: R homomorphism middle codomain;
     R homomorphism domain codomain]
   ^ f compose g
@@ -54,14 +55,14 @@ let itself
   ^ module_homomorphism~identity
 
 let structured: [@R: *; (R object) concrete] ^ comatch {
-  a carrier     ^ a.carrier,
-  a carrier_set ^ a.carrier_set,
-  a morphism b  ^
+  a carrier        ^ a.carrier,
+  a carrier_is_set ^ a.carrier_is_set,
+  a morphism b     ^
     between @_ @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
   f main      ^ f.main,
   agree @a @b ^
-    b.carrier_set lemma_agree @_ @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure),
+    b.carrier_is_set homomorphism_extend @_ @(a.carrier) @(b.carrier)
+      @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @_ @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
       @(b.structure) @(c.structure),
@@ -83,5 +84,5 @@ bizen: [@R: *; (R object) category] {
 }
 
 bizen: [@R: *; (R object) category_set] {
-  ➝_set @a @b ^ (structured @R) morphism_set a b
+  ➝_is_set @a @b ^ (structured @R) morphism_is_set a b
 }

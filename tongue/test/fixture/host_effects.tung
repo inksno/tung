@@ -26,10 +26,10 @@ let await: [started: (string task) effect; 𝟙 effect]
   }}
 
 let main: 𝟙 effect ^ >{then,
-  ('note.txt' file~write 'saved') effect_bind {_ ^ only effect_pure},
+  ('note.txt' file~write 'saved') effect_bind {_ ^ only effect_unit},
   'note.txt' file~read $ report,
   'absent.txt' file~read $ report,
-  ('from a task' effect_pure) fork $ await,
+  ('from a task' effect_unit) fork $ await,
   match 'tung' behead_string {
     none                ^ 'empty' line,
     (_ ⸴ leftover) some ^ leftover line

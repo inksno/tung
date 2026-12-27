@@ -17,7 +17,6 @@ module Tung.Source.Scope
     applyValue,
     applyParameter,
     define,
-    bindingName,
     depth,
     localTerm,
     mentionedLevels,
@@ -36,6 +35,7 @@ import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (SymbolId)
+import Tung.Source.Syntax (bindingName)
 import Tung.Source.Unify qualified as E
 
 type Elaboration = E.Elaboration
@@ -98,7 +98,7 @@ data Memo = Memo
   }
 
 extend :: Scope -> Maybe String -> N.Value -> Scope
-extend Scope {..} name ty = Scope (K.bind scopeContext ty) (bindingName name : scopeNames) scopeRecursions
+extend Scope {..} name ty = Scope (K.bind scopeContext ty) ((name >>= bindingName) : scopeNames) scopeRecursions
 
 -- the codomain and extended scope share the same fresh neutral input.
 bindDomain :: Scope -> Maybe String -> N.Value -> N.Closure -> Elaboration (Scope, N.Value)
@@ -138,10 +138,6 @@ applyValue problem plicity (term, ty) input value =
 -- applieth a class's or bundle's constructor to a parameter of its family.
 applyParameter :: Scope -> (Term, N.Value) -> (Plicity, N.Value) -> Elaboration (Term, N.Value)
 applyParameter scope partial (_, value) = applyValue "a constructor taketh its family's parameters first" Implicit partial (quoteFolded scope value) value
-
-bindingName :: Maybe String -> Maybe String
-bindingName (Just "_") = Nothing
-bindingName name = name
 
 depth :: Scope -> Int
 depth = length . scopeNames
@@ -194,4 +190,4 @@ requireUniverse Scope {scopeContext} value =
 -- a let-bound local carrieth its value, so conversion seeth through it.
 define :: Scope -> Maybe String -> N.Value -> N.Value -> Scope
 define Scope {..} name value ty =
-  Scope (K.Context (value : K.contextValues scopeContext) (ty : K.contextTypes scopeContext)) (bindingName name : scopeNames) scopeRecursions
+  Scope (K.Context (value : K.contextValues scopeContext) (ty : K.contextTypes scopeContext)) ((name >>= bindingName) : scopeNames) scopeRecursions

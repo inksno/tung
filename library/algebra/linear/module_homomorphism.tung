@@ -5,6 +5,7 @@ bring equal.tung
 bring relation/function.tung
 
 # linear maps between modules over one ring.
+
 ## a function that keepeth sums and scaling.
 show bundle homomorphism: [R, domain, codomain: *; @: R module domain;
   @: R module codomain; *] domain group_homomorphism~homomorphism codomain {

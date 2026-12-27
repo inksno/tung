@@ -11,11 +11,6 @@ bring order/order_total_decidable.tung
 bring order/preorder.tung
 
 # an unempty list is ordered as the list underneath, whose laws it taketh.
-let to_list: [@A: *; l: A unempty; A list] ^ l to @(A list)
-
-let lemma_=: [@A: *; a, b: A unempty; equal: (a to_list) = (b to_list); a = b]
-  ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
-
 ## unempty lists are compared as lists: the first values that differ decide.
 bizen: [@: A order_total_decidable; (A unempty) hath_⊑] {
   a ⊑ b ^ (a to_list) ⊑ (b to_list)
@@ -24,10 +19,11 @@ bizen: [@: A order_total_decidable; (A unempty) hath_⊑] {
 bizen: [@: A order_total_decidable; (A unempty) order_decidable] {
   a ⊑_reflect        ^ (a to_list) ⊑_reflect,
   a ⊑_antisymmetry b ^ match a, b {
-    first ‥′ a…, other ‥′ b… ^ (first ‥ a…) ⊑_antisymmetry (other ‥ b…)
+    a ‥′ a…, b ‥′ b… ^ (a ‥ a…) ⊑_antisymmetry (b ‥ b…)
   },
   a ⊑_transit b c     ^ (a to_list) ⊑_transit (b to_list) (c to_list),
-  a ⊑_= b below above ^ a lemma_= b ((a to_list) ⊑_= (b to_list) below above)
+  a ⊑_= b below above ^
+    a to_list_injective b ((a to_list) ⊑_= (b to_list) below above)
 }
 
 bizen: [@: A order_total_decidable; (A unempty) order_total_decidable] {
@@ -36,11 +32,11 @@ bizen: [@: A order_total_decidable; (A unempty) order_total_decidable] {
 
 ## the same order as a proposition, over any partial order.
 bizen: [@: A order; (A unempty) order] {
-  a ≤ b                 ^ (a to_list) ≤ (b to_list),
-  a ≤_proposition b     ^ (a to_list) ≤_proposition (b to_list),
-  a ≤_reflect           ^ (a to_list) ≤_reflect,
+  a ≤ b ^ (a to_list) ≤ (b to_list),
+  a ≤_is_proposition b ^ (a to_list) ≤_is_proposition (b to_list),
+  a ≤_reflect ^ (a to_list) ≤_reflect,
   a ≤_transit b c ab bc ^ (a to_list) ≤_transit (b to_list) (c to_list) ab bc,
-  a ≤_= b ab ba         ^ a lemma_= b ((a to_list) ≤_= (b to_list) ab ba)
+  a ≤_= b ab ba ^ a to_list_injective b ((a to_list) ≤_= (b to_list) ab ba)
 }
 
 bizen: [@: A order_total_decidable; @: A order; @: A ⊑_to_≤;

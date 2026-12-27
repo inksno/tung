@@ -9,7 +9,7 @@ show type dual: [object: *; *] { make: [object; object dual] }
 
 show let unmake: [@object: *; a make: object dual; object] ^ a
 
-## dual semigroup.
+## the dual semigroupoid: every morphism turned around.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
   a ➝ b     ^ (b unmake) ➝ (a unmake),
   f ▽ g     ^ g ▽ f,

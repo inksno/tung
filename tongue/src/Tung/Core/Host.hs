@@ -180,13 +180,13 @@ coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
       let ty = (α `at`)
           start = ty r
           -- each field for coercion to `j`.
-          function j = lam start \x -> coerce ty r j x
+          function j = lam start (coerce ty r j)
           center j = coerce (\k -> pi (ty k) \_ -> start) r j (lam start id)
           centerPath j =
             coerce (\k -> pi (ty k) \b -> path (const (ty k)) b (function k `apply` (center k `apply` b))) r j $
-              lam start \b -> pathLam (const b)
+              lam start (pathLam . const)
           contractType k b a = pi (path (const (ty k)) b (function k `apply` a)) \_ -> path (const start) (center k `apply` b) a
-          contract j = coerce (\k -> pi (ty k) \b -> pi start \a -> contractType k b a) r j (lam start \b -> lam start \a -> lam (path (const start) b a) id)
+          contract j = coerce (\k -> pi (ty k) \b -> pi start (contractType k b)) r j (lam start \b -> lam start \a -> lam (path (const start) b a) id)
           contractPath j =
             coerce
               ( \k -> pi (ty k) \b -> pi start \a -> pi (path (const (ty k)) b (function k `apply` a)) \p ->
@@ -194,7 +194,7 @@ coerceEquivalence = K.Inferred 1 [] (body 0) (signature 0)
               )
               r
               j
-              (lam start \b -> lam start \a -> lam (path (const start) b a) \p -> meet start b a p)
+              (lam start \b -> lam start \a -> lam (path (const start) b a) (meet start b a))
        in foldl apply (const (Global equivalenceConstructorId [level, level]) `implicit` start `implicit` ty s) (map ($ s) [function, center, centerPath, contract, contractPath])
     -- terms built by levels: a builder taketh the depth it standeth at.
     var bound depth = Local (depth - bound - 1)

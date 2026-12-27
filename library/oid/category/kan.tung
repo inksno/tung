@@ -4,28 +4,28 @@ bring oid/category/functor.tung
 bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
-## a right kan extension of `h` along `f`: a functor `ex` with a natural
-## transformation `unit` from `f` followed by `ex` to `h`, through which every
-## natural transformation `s` from `f` followed by another functor `g` to `h`
-## factoreth by exactly one natural transformation from `g` to `ex`.
-#         ┌───g───┐
-#         │       ╽
-# a ──f─╼ b ┄ex┄╼ c
-# │               ╿
-# │       │       │
-# │      unit     │
-# │       ╽       │
-# │               │
-# └───────h───────┘
+## a right kan extension of `h` along `f`: a functor `extension` with a natural
+## transformation `unit` from `f` followed by `extension` to `h`, through which
+## every natural transformation `s` from `f` followed by another functor `g` to
+## `h` factoreth by exactly one natural transformation from `g` to `extension`.
+#         ┌──────g───────┐
+#         │              ╽
+# a ──f─╼ b ┄extension┄╼ c
+# │                      ╿
+# │          │           │
+# │         unit         │
+# │          ╽           │
+# │                      │
+# └──────────h───────────┘
 show bundle kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
-  h: a ⇒ c; @ex: b ⇒ c; unit: (f functor~▷ ex) ⇛ h; *] {
-    factor  : [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; g ⇛ ex],
+  h: a ⇒ c; @extension: b ⇒ c; unit: (f functor~▷ extension) ⇛ h; *] {
+    factor  : [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; g ⇛ extension],
     factor_▽: [@g: b ⇒ c; s: (f functor~▷ g) ⇛ h; @o: a;
       (((o f.object) (s factor).main) semigroupoid~▽ (o unit.main)) =
         (o s.main)],
-    factor_unique: [@g: b ⇒ c; s, t: g ⇛ ex;
+    factor_unique: [@g: b ⇒ c; s, t: g ⇛ extension;
       agree: [@o: a;
         (((o f.object) s.main) semigroupoid~▽ (o unit.main)) =
           (((o f.object) t.main) semigroupoid~▽ (o unit.main))];
-      s.main = @[o: b; (o g.object) ➝ (o ex.object)] t.main]
+      s.main = @[o: b; (o g.object) ➝ (o extension.object)] t.main]
   }

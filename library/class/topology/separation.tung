@@ -1,6 +1,9 @@
 bring class/topology.tung
 bring equal.tung
+bring homotopy/truth.tung
 bring logic/and.tung
+bring order/lattice_complete.tung
+bring order/preimage.tung
 bring relation/function.tung
 
 # how well open parts tell values apart. each property is stated as an equality
@@ -10,29 +13,30 @@ bring relation/function.tung
 # that `kolmogorov`.
 
 ## a value that the part `f` holdeth.
-show bundle member: [@A: *; f: [A; *]; *] {
+show bundle member: [@A: *; f: [A; truth]; *] {
   main: A,
-  held: main f
+  held: (main f).main
 }
 
 ## a kolmogorov space, or T₀: two values in the same open parts are equal.
 show let kolmogorov: [A: *; @: A topology; *]
-  ^ [a, b: A; former: [f: [A; *]; f open; a f; b f];
-    latter: [f: [A; *]; f open; b f; a f]; a = b]
+  ^ [a, b: A; fore: [f: [A; truth]; f open; (a f).main; (b f).main];
+    hind: [f: [A; truth]; f open; (b f).main; (a f).main]; a = b]
 
 ## a fréchet space, or T₁: `a` is `b` when every open part that holdeth `a`
 ## holdeth `b`.
 show let frechet: [A: *; @: A topology; *]
-  ^ [a, b: A; within: [f: [A; *]; f open; a f; b f]; a = b]
+  ^ [a, b: A; within: [f: [A; truth]; f open; (a f).main; (b f).main]; a = b]
 
 ## a hausdorff space, or T₂: `a` is `b` when every open part that holdeth `a`
 ## meeteth every one that holdeth `b`.
 show let hausdorff: [A: *; @: A topology; *]
-  ^ [a, b: A; near: [f, g: [A; *]; f open; g open; a f; b g; (f meet g) member];
-    a = b]
+  ^ [a, b: A;
+    near: [f, g: [A; truth]; f open; g open; (a f).main; (b g).main;
+      (f ⊓ g) member]; a = b]
 
 show let frechet_to_kolmogorov: [@: A topology; apart: A frechet; A kolmogorov]
-  ^ {a, b, former, _ ^ a apart b former}
+  ^ {a, b, fore, _ ^ a apart b fore}
 
 show let hausdorff_to_frechet: [@: A topology; apart: A hausdorff; A frechet]
   ^ {
@@ -46,20 +50,18 @@ show let hausdorff_to_frechet: [@: A topology; apart: A hausdorff; A frechet]
   }
 
 ## a continuous injection into a separated space separateth its domain.
-show let kolmogorov_injective
+show let domain_kolmogorov
   : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
     f_injective: f injective; apart: B kolmogorov; A kolmogorov]
   ^ {
-    a, b, former, latter ^
+    a, b, fore, hind ^
       a f_injective b
         ((a f) apart (b f) {
-          g, g_open, held ^ (f preimage g) former (g f_continuous g_open) held
-        } {
-          g, g_open, held ^ (f preimage g) latter (g f_continuous g_open) held
-        })
+          g, g_open, held ^ (f preimage g) fore (g f_continuous g_open) held
+        } {g, g_open, held ^ (f preimage g) hind (g f_continuous g_open) held})
   }
 
-show let frechet_injective
+show let domain_frechet
   : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
     f_injective: f injective; apart: B frechet; A frechet]
   ^ {
@@ -70,7 +72,7 @@ show let frechet_injective
         })
   }
 
-show let hausdorff_injective
+show let domain_hausdorff
   : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
     f_injective: f injective; apart: B hausdorff; A hausdorff]
   ^ {

@@ -6,13 +6,13 @@ bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
 show bundle monad: [@: object category; F: object ⇒ object; *] {
-  pure     : functor~identity ⇛ F,
+  unit     : functor~identity ⇛ F,
   flat     : (F functor~▷ F) ⇛ F,
-  pure_flat: [@a: object;
-    (((a F.object) pure.main) semigroupoid~▽ (a flat.main)) =
+  unit_flat: [@a: object;
+    (((a F.object) unit.main) semigroupoid~▽ (a flat.main)) =
       category~identity],
-  map_pure_flat: [@a: object;
-    (((a pure.main) F.map) semigroupoid~▽ (a flat.main)) = category~identity],
+  map_unit_flat: [@a: object;
+    (((a unit.main) F.map) semigroupoid~▽ (a flat.main)) = category~identity],
   flat_flat: [@a: object;
     (((a F.object) flat.main) semigroupoid~▽ (a flat.main)) =
       (((a flat.main) F.map) semigroupoid~▽ (a flat.main))]
@@ -23,7 +23,7 @@ show let ⊣_monad
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
     (F functor~▷ G) monad]
   ^ comatch {
-    pure ^ adjoint.unit,
+    unit ^ adjoint.unit,
     flat ^ comatch {
       a main            ^ ((a F.object) adjoint.counit.main) G.map,
       f natural @a₀ @a₁ ^ (
@@ -36,8 +36,8 @@ show let ⊣_monad
         }
       )
     },
-    pure_flat @a     ^ adjoint.triangle₁ @(a F.object),
-    map_pure_flat @a ^ >{transit,
+    unit_flat @a     ^ adjoint.triangle₁ @(a F.object),
+    map_unit_flat @a ^ >{transit,
       (((a adjoint.unit.main) F.map) G.▽_map ((a F.object) adjoint.counit.main))
         symmetry,
       G.map leibnitz (adjoint.triangle₀ @a),

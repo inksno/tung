@@ -1,0 +1,220 @@
+bring equal.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring order/heyting.tung
+bring order/lattice_complete.tung
+bring order/monotone.tung
+bring order/order.tung
+bring order/preimage.tung
+bring order/preorder.tung
+bring order/semilattice_lower.tung
+bring order/semilattice_upper.tung
+
+# a galois connection is an adjunction between preorders, so its names are those
+# of `oid/category/adjoint.tung`. the laws of an adjunction between categories
+# need no proof here, since two proofs of one `≤` are equal.
+
+## a galois connection.
+show bundle ⊣: [@: domain preorder; @: codomain preorder;
+  fore: [domain; codomain]; hind: [codomain; domain]; *] {
+    ♯: [a: domain; b: codomain; below: (a fore) ≤ b; a ≤ (b hind)],
+    ♭: [a: domain; b: codomain; below: a ≤ (b hind); (a fore) ≤ b]
+  }
+
+show let unit
+  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; a: domain; a ≤ ((a f) g)]
+  ^ a adjoint.♯ (a f) ((a f) ≤_reflect)
+
+show let counit
+  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; b: codomain; ((b g) f) ≤ b]
+  ^ (b g) adjoint.♭ b ((b g) ≤_reflect)
+
+## the fore function is monotone.
+show let fore_monotone
+  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; f monotone]
+  ^ {
+    a, b, below ^
+      a adjoint.♭ (b f) (a ≤_transit b ((b f) g) below (adjoint unit b))
+  }
+
+## the hind function is monotone.
+show let hind_monotone
+  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; g monotone]
+  ^ {
+    a, b, below ^
+      (a g) adjoint.♯ b (((a g) f) ≤_transit a b (adjoint counit a) below)
+  }
+
+show let ⊣_identity: [@: carrier preorder; {a: carrier ^ a} ⊣ {a: carrier ^ a}]
+  ^ comatch { ♯ ^ {_, _, below ^ below}, ♭ ^ {_, _, below ^ below} }
+
+show let ⊣_▷
+  : [@: A preorder; @: B preorder; @: C preorder; @f₀: [A; B]; @g₀: [B; A];
+    @f₁: [B; C]; @g₁: [C; B]; fore: f₀ ⊣ g₀; hind: f₁ ⊣ g₁;
+    {a ^ (a f₀) f₁} ⊣ {c ^ (c g₁) g₀}]
+  ^ comatch {
+    a ♯ c below ^ a fore.♯ (c g₁) ((a f₀) hind.♯ c below),
+    a ♭ c below ^ (a f₀) hind.♭ c (a fore.♭ (c g₁) below)
+  }
+
+## going there, back, and there again is going there once.
+show let fore_hind_fore
+  : [@: domain preorder; @: codomain order; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; a: domain; (((a f) g) f) = (a f)]
+  ^ (((a f) g) f) ≤_= (a f) (adjoint counit (a f))
+    (a (adjoint fore_monotone) ((a f) g) (adjoint unit a))
+
+show let hind_fore_hind
+  : [@: domain order; @: codomain preorder; @f: [domain; codomain];
+    @g: [codomain; domain]; adjoint: f ⊣ g; b: codomain; (((b g) f) g) = (b g)]
+  ^ (((b g) f) g) ≤_= (b g)
+    (((b g) f) (adjoint hind_monotone) b (adjoint counit b))
+    (adjoint unit (b g))
+
+## a function hath one hind function at most.
+show let hind_unique
+  : [@: domain order; @: codomain preorder; @f: [domain; codomain];
+    @g₀, @g₁: [codomain; domain]; fore: f ⊣ g₀; hind: f ⊣ g₁; b: codomain;
+    (b g₀) = (b g₁)]
+  ^ (b g₀) ≤_= (b g₁) ((b g₀) hind.♯ b (fore counit b))
+    ((b g₁) fore.♯ b (hind counit b))
+
+show let fore_unique
+  : [@: domain preorder; @: codomain order; @f₀, @f₁: [domain; codomain];
+    @g: [codomain; domain]; fore: f₀ ⊣ g; hind: f₁ ⊣ g; a: domain;
+    (a f₀) = (a f₁)]
+  ^ (a f₀) ≤_= (a f₁) (a fore.♭ (a f₁) (hind unit a))
+    (a hind.♭ (a f₀) (fore unit a))
+
+## the fore function keepeth every join.
+show let fore_⊔
+  : [@: domain semilattice_upper; @: codomain semilattice_upper;
+    @f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g;
+    a, b: domain; ((a ⊔ b) f) = ((a f) ⊔ (b f))]
+  ^ ((a ⊔ b) f) ≤_= ((a f) ⊔ (b f))
+    ((a ⊔ b) adjoint.♭ ((a f) ⊔ (b f))
+      (a ⊔_≤ b (((a f) ⊔ (b f)) g)
+        (a adjoint.♯ ((a f) ⊔ (b f)) ((a f) ≤_⊔_fore (b f)))
+        (b adjoint.♯ ((a f) ⊔ (b f)) ((a f) ≤_⊔_hind (b f)))))
+    (f monotone_⊔ (adjoint fore_monotone) a b)
+
+## the hind function keepeth meets.
+show let hind_⊓
+  : [@: domain semilattice_lower; @: codomain semilattice_lower;
+    @f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g;
+    a, b: codomain; ((a ⊓ b) g) = ((a g) ⊓ (b g))]
+  ^ ((a ⊓ b) g) ≤_= ((a g) ⊓ (b g)) (g monotone_⊓ (adjoint hind_monotone) a b)
+    (((a g) ⊓ (b g)) adjoint.♯ (a ⊓ b)
+      ((((a g) ⊓ (b g)) f) ≤_⊓ a b
+        (((a g) ⊓ (b g)) adjoint.♭ a ((a g) ⊓_≤_fore (b g)))
+        (((a g) ⊓ (b g)) adjoint.♭ b ((a g) ⊓_≤_hind (b g)))))
+
+## the fore function keepeth the join of any family.
+show let fore_⨆
+  : [@: domain lattice_complete; @: codomain lattice_complete;
+    @f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g; @I: *;
+    each: [I; domain]; ((each ⨆) f) = ({i ^ (i each) f} ⨆)]
+  ^ (
+    let there: [I; codomain] ^ {i ^ (i each) f}
+    yield ((each ⨆) f) ≤_= (there ⨆)
+      ((each ⨆) adjoint.♭ (there ⨆)
+        (each ⨆_≤ ((there ⨆) g) {
+          i ^ (i each) adjoint.♯ (there ⨆) (there ≤_⨆ i)
+        }))
+      (there ⨆_≤ ((each ⨆) f) {
+        i ^ (i each) (adjoint fore_monotone) (each ⨆) (each ≤_⨆ i)
+      })
+  )
+
+## the hind function keepeth the meet of any family.
+show let hind_⨅
+  : [@: domain lattice_complete; @: codomain lattice_complete;
+    @f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g; @I: *;
+    each: [I; codomain]; ((each ⨅) g) = ({i ^ (i each) g} ⨅)]
+  ^ (
+    let back: [I; domain] ^ {i ^ (i each) g}
+    yield ((each ⨅) g) ≤_= (back ⨅)
+      (back ≤_⨅ ((each ⨅) g) {
+        i ^ (each ⨅) (adjoint hind_monotone) (i each) (each ⨅_≤ i)
+      })
+      ((back ⨅) adjoint.♯ (each ⨅)
+        (each ≤_⨅ ((back ⨅) f) {i ^ (back ⨅) adjoint.♭ (i each) (back ⨅_≤ i)}))
+  )
+
+## in a heyting algebra, `⊓` with `b` is the fore function of `b ⇨`.
+show let ⊓_⊣_⇨: [@: carrier heyting; b: carrier; {a ^ a ⊓ b} ⊣ (b ⇨)]
+  ^ comatch { a ♯ c below ^ a ⊓_≤_⇨ b c below, a ♭ c below ^ a ⇨_≤_⊓ b c below }
+
+# a member of `p` that `f` sendeth to `b`.
+bundle reached: [@domain, @codomain: *; f: [domain; codomain];
+  p: [domain; truth]; b: codomain; *] {
+    from : domain,
+    held : (from p).main,
+    reach: (from f) = b
+  }
+
+## the values that `f` reacheth from the subset `p`.
+show let image
+  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth]; codomain;
+    truth]
+  ^ {
+    b ^ comatch {
+      main                ^ (f reached p b) truncate,
+      main_is_proposition ^ squash
+    }
+  }
+
+## the image lieth in `q` just when the subset lieth in the preimage of `q`. so
+## an image keepeth every union, and a preimage every intersection.
+show let image_⊣_preimage
+  : [@domain, @codomain: *; f: [domain; codomain]; (f image) ⊣ (f preimage)]
+  ^ comatch {
+    p ♯ q below ^ {
+      a, held ^
+        (a f) below
+          ((comatch { from ^ a, held ^ held, reach ^ reflect }) inside)
+    },
+    p ♭ q below ^ {
+      b ^
+        (b q).main_is_proposition out {
+          some: f reached p b ^
+            some.reach rewrite @codomain @(some.from f) @b @{c ^ (c q).main}
+              (some.from below some.held)
+        }
+    }
+  }
+
+let every
+  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth];
+    b: codomain; *]
+  ^ [a: domain; reach: (a f) = b; (a p).main]
+
+## the values that `f` reacheth from the subset `p` alone.
+show let image_only
+  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth]; codomain;
+    truth]
+  ^ {
+    b ^ comatch {
+      main                ^ f every p b,
+      main_is_proposition ^ {
+        a ^ {_ ^ (a p).main_is_proposition} function_is_proposition
+      } function_is_proposition
+    }
+  }
+
+## a preimage is a fore function too, so it keepeth every union as well.
+show let preimage_⊣_image_only
+  : [@domain, @codomain: *; f: [domain; codomain];
+    (f preimage) ⊣ (f image_only)]
+  ^ comatch {
+    q ♯ p below ^ {
+      b, held, a, reach ^
+        a below
+          ((reach symmetry) rewrite @codomain @b @(a f) @{c ^ (c q).main} held)
+    },
+    q ♭ p below ^ {a, held ^ (a f) below held a reflect}
+  }

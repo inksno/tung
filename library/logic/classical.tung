@@ -4,6 +4,7 @@ bring finite/zero.tung
 bring homotopy/equivalent.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
+bring homotopy/truncate.tung
 bring homotopy/truth.tung
 bring logic/and.tung
 bring logic/diagonal.tung
@@ -17,118 +18,128 @@ bring order/complement.tung
 # each law is for propositions. the same law for every type would choose a
 # value of each type that is not empty, which `¬_¬_type_¬`
 # refuteth.
+
 ## peirce's law: a proposition holdeth when it followeth from its implying
 ## something.
-show axiom peirce: [@A, @B: *; _: A proposition; f: [[A; B]; A]; A]
+show axiom peirce: [@A, @B: *; _: A is_proposition; f: [[A; B]; A]; A]
 
 ## a proposition that followeth from its own negation holdeth.
-show let clavius: [@A: *; A_proposition: A proposition; f: [A ¬; A]; A]
-  ^ A_proposition peirce f
+show let clavius: [@A: *; A_is_proposition: A is_proposition; f: [A ¬; A]; A]
+  ^ A_is_proposition peirce f
 
 ## a proposition whose negation cannot hold holdeth.
-show let ¬_¬: [@A: *; A_proposition: A proposition; f: (A ¬) ¬; A]
-  ^ A_proposition clavius {g ^ (g f) initial}
+show let ¬_¬: [@A: *; A_is_proposition: A is_proposition; f: (A ¬) ¬; A]
+  ^ A_is_proposition clavius {g ^ (g f) initial}
 
 ## a negation is a proposition.
-let lemma_¬_proposition: [@A: *; (A ¬) proposition] ^ {
+show let ¬_is_proposition: [@A: *; (A ¬) is_proposition] ^ {
   _ ^ {a: 𝟘, _ ^ a initial}
-} function_proposition
+} function_is_proposition
+
+## what is not missing is there, though no one saith which.
+show let ¬_¬_to_truncate: [@A: *; (A ¬) ¬; A truncate] ^ {
+  f ^ truncate~squash ¬_¬ {g ^ {a ^ (a truncate~inside) g} f}
+}
+
+show let truncate_to_¬_¬: [@A: *; t: A truncate; (A ¬) ¬]
+  ^ ¬_is_proposition truncate~out {a ^ {f ^ a f}} t
 
 ## a proposition and its negation are never both, so their sum is itself a
 ## proposition.
-let lemma_∨_¬_proposition
-  : [@A: *; A_proposition: A proposition; (A ∨ (A ¬)) proposition]
+let ∨_¬_is_proposition
+  : [@A: *; A_is_proposition: A is_proposition; (A ∨ (A ¬)) is_proposition]
   ^ {
-    a inject₀, b inject₀ ^ inject₀ path~leibnitz (a A_proposition b),
+    a inject₀, b inject₀ ^ inject₀ path~leibnitz (a A_is_proposition b),
     a inject₀, f inject₁ ^ (a f) initial,
     f inject₁, a inject₀ ^ (a f) initial,
-    f inject₁, g inject₁ ^ inject₁ path~leibnitz (f lemma_¬_proposition g)
+    f inject₁, g inject₁ ^ inject₁ path~leibnitz (f ¬_is_proposition g)
   }
 
 ## excluded middle: a proposition holdeth or its negation doth.
-show let ∨_¬: [@A: *; A_proposition: A proposition; A ∨ (A ¬)]
-  ^ (A_proposition lemma_∨_¬_proposition) clavius {
+show let ∨_¬: [@A: *; A_is_proposition: A is_proposition; A ∨ (A ¬)]
+  ^ (A_is_proposition ∨_¬_is_proposition) clavius {
     f ^ {a ^ (a inject₀) f} inject₁
   }
 
 ## an implication between negations turneth round.
 show let contrapose
-  : [@A, @B: *; B_proposition: B proposition; f: [B ¬; A ¬]; A; B]
-  ^ {a ^ B_proposition ¬_¬ {g ^ a (g f)}}
+  : [@A, @B: *; B_is_proposition: B is_proposition; f: [B ¬; A ¬]; A; B]
+  ^ {a ^ B_is_proposition ¬_¬ {g ^ a (g f)}}
 
-## an implication's former side faileth or its latter holdeth.
-show let implies_or
-  : [@A, @B: *; A_proposition: A proposition; f: [A; B]; (A ¬) ∨ B]
-  ^ match A_proposition ∨_¬ {
+## an implication's fore side faileth or its hind holdeth.
+show let →_∨
+  : [@A, @B: *; A_is_proposition: A is_proposition; f: [A; B]; (A ¬) ∨ B]
+  ^ match A_is_proposition ∨_¬ {
     a inject₀ ^ (a f) inject₁,
     g inject₁ ^ g inject₀
   }
 
-## an implication faileth only where its former side holdeth and its latter
+## an implication faileth only where its fore side holdeth and its hind
 ## faileth.
-show let not_implies_and
-  : [@A, @B: *; A_proposition: A proposition; f: [A; B] ¬; A ∧ (B ¬)]
-  ^ (A_proposition clavius {g ^ match ({a ^ (a g) initial} f) {}}) ⸴ {
+show let ¬_→_∧
+  : [@A, @B: *; A_is_proposition: A is_proposition; f: [A; B] ¬; A ∧ (B ¬)]
+  ^ (A_is_proposition clavius {g ^ match ({a ^ (a g) initial} f) {}}) ⸴ {
     b ^ {_ ^ b} f
   }
 
 ## de morgan's law: of two that cannot both hold, one faileth.
-show let not_and_or
-  : [@A, @B: *; A_proposition: A proposition; f: (A ∧ B) ¬; (A ¬) ∨ (B ¬)]
-  ^ match A_proposition ∨_¬ {
+show let ¬_∧_∨
+  : [@A, @B: *; A_is_proposition: A is_proposition; f: (A ∧ B) ¬; (A ¬) ∨ (B ¬)]
+  ^ match A_is_proposition ∨_¬ {
     a inject₀ ^ {b ^ (a ⸴ b) f} inject₁,
     g inject₁ ^ g inject₀
   }
 
 ## dummett's law: of two, one implieth the other.
-show let implies_either
-  : [@A, @B: *; A_proposition: A proposition; [A; B] ∨ [B; A]]
-  ^ match A_proposition ∨_¬ {
+show let →_∨_→: [@A, @B: *; A_is_proposition: A is_proposition; [A; B] ∨ [B; A]]
+  ^ match A_is_proposition ∨_¬ {
     a inject₀ ^ {_ ^ a} inject₁,
     f inject₁ ^ {a ^ (a f) initial} inject₀
   }
 
 ## a predicate that doth not hold of all faileth somewhere: any proposition
 ## that followeth from each failure holdeth.
-show let not_all
-  : [@A, @C: *; @B: [A; *]; each: [a: A; (a B) proposition];
-    C_proposition: C proposition; f: [a: A; a B] ¬; g: [a: A; (a B) ¬; C]; C]
-  ^ C_proposition clavius {h ^ match ({a ^ (a each) ¬_¬ {k ^ (a g k) h}} f) {}}
+show let ¬_all
+  : [@A, @C: *; @B: [A; *]; each: [a: A; (a B) is_proposition];
+    C_is_proposition: C is_proposition; f: [a: A; a B] ¬; g: [a: A; (a B) ¬; C];
+    C]
+  ^ C_is_proposition clavius {
+    h ^ match ({a ^ (a each) ¬_¬ {k ^ (a g k) h}} f) {}
+  }
 
 ## the drinker paradox: in a type with a value there is one of whom the
 ## predicate holdeth only if it holdeth of all. any proposition that
 ## followeth from such a one holdeth.
 show let drinker
-  : [@A, @C: *; @B: [A; *]; a: A; each: [b: A; (b B) proposition];
-    C_proposition: C proposition; g: [b: A; [b B; c: A; c B]; C]; C]
-  ^ C_proposition clavius {
+  : [@A, @C: *; @B: [A; *]; a: A; each: [b: A; (b B) is_proposition];
+    C_is_proposition: C is_proposition; g: [b: A; [b B; c: A; c B]; C]; C]
+  ^ C_is_proposition clavius {
     h ^ a g {_, c ^ (c each) ¬_¬ {k ^ (c g {held, _ ^ (held k) initial}) h}}
   }
 
 ## equality in a set is decidable.
-show let =_decide: [@A: *; A_set: A set; a, b: A; (a = b) ∨ (a ≠ b)]
-  ^ ((A_set =_proposition): (a = b) proposition) ∨_¬
+show let =_decide: [@A: *; A_is_set: A is_set; a, b: A; (a = b) ∨ (a ≠ b)]
+  ^ ((A_is_set =_is_proposition): (a = b) is_proposition) ∨_¬
 
-let lemma_∁_∁: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
+let ∁_∁: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
   yea ^ yea constant,
   nay ^ nay constant
 }
 
-let lemma_∁_≃: 𝟚 ≃ 𝟚 ^ ∁ invert_to_≃ ∁ lemma_∁_∁ lemma_∁_∁
+let ∁_≃: 𝟚 ≃ 𝟚 ^ ∁ invert_to_≃ ∁ ∁_∁ ∁_∁
 
-## double negation cannot hold of every type. `f` would choose a truth value,
-## and univalence carrieth the choice along the path that tradeth `yea` and
-## `nay`, so the value chosen would be its own complement. this useth no
-## axiom.
+## double negation cannot hold of every type. `f` would choose a boolean, and
+## univalence carrieth the choice along the path that tradeth `yea` and `nay`,
+## so the value chosen would be its own complement. this useth no axiom.
 show let ¬_¬_type_¬: [f: [A: *; (A ¬) ¬; A]; 𝟘] ^ (
-  let known: (𝟚 ¬) ¬ ^ {g ^ yea g}
-  let flip: 𝟚 ≡ 𝟚 ^ lemma_∁_≃ ≃_to_path
-  let over: {i ^ ((i flip) ¬) ¬} path known known ^ {i ^ ((i flip) ¬) ¬}
-    proposition_path_over {_ ^ lemma_¬_proposition} known known
-  let chosen: flip path (𝟚 f known) (𝟚 f known) ^ {i ^ (i flip) f (i over)}
-  let equal: ((𝟚 f known) ∁) ≡ (𝟚 f known)
-    ^ ((lemma_∁_≃ ≃_to_path_transport (𝟚 f known)) path~symmetry) path~transit {
+  let held: (𝟚 ¬) ¬ ^ {g ^ yea g}
+  let flip: 𝟚 ≡ 𝟚 ^ ∁_≃ ≃_to_path
+  let over: {i ^ ((i flip) ¬) ¬} path held held ^ {i ^ ((i flip) ¬) ¬}
+    proposition_path_over {_ ^ ¬_is_proposition} held held
+  let chosen: flip path (𝟚 f held) (𝟚 f held) ^ {i ^ (i flip) f (i over)}
+  let equal: ((𝟚 f held) ∁) ≡ (𝟚 f held)
+    ^ ((∁_≃ ≃_to_path_transport (𝟚 f held)) path~symmetry) path~transit {
       i ^ flip coerce i 1 (i chosen)
     }
-  yield (equal ≡_to_=) ((𝟚 f known) ∁_≠)
+  yield (equal ≡_to_=) ((𝟚 f held) ∁_≠)
 )

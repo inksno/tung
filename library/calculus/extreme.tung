@@ -1,0 +1,113 @@
+bring algebra/continuum.tung
+bring algebra/ring_solve.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/halving.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring logic/and.tung
+bring logic/classical.tung
+bring logic/or.tung
+
+# a continuous function on an interval hath a greatest value there, by
+# `halving.tung`: were there none, each point would have near it a bound that is
+# a value elsewhere, two such bounds join in the greater, and so the whole would
+# have one.
+
+## a point from `a` to `b` where `f` is at least its value at each other.
+show bundle greatest: [@: R continuum; f: [R; R]; a, b: R; *] {
+  main     : R,
+  main_in  : main between a b,
+  main_most: [x: R; x between a b; (x f) ≤ (main f)]
+}
+
+# a point whose value is above `f` from `u` to `v`.
+bundle bound: [@: R continuum; f: [R; R]; a, b, u, v: R; *] {
+  main   : R,
+  main_in: main between a b,
+  law    : [x: R; x between a b; x between u v; (x f) ≤ (main f)]
+}
+
+let join
+  : [@: R continuum; f: [R; R]; a, b, u, v, w: R; p: f bound a b u v;
+    q: f bound a b v w; f bound a b u w]
+  ^ match (p.main f) ≤_either (q.main f) {
+    less inject₀ ^ comatch {
+      main             ^ q.main,
+      main_in          ^ q.main_in,
+      x law x_in x_u_w ^ match x ≤_either v {
+        before inject₀ ^
+          (x p.law x_in ((x_u_w project₀) ⸴ before)) ≤_transit less,
+        after inject₁ ^ x q.law x_in (after ⸴ (x_u_w project₁))
+      }
+    },
+    more inject₁ ^ comatch {
+      main             ^ p.main,
+      main_in          ^ p.main_in,
+      x law x_in x_u_w ^ match x ≤_either v {
+        before inject₀ ^ x p.law x_in ((x_u_w project₀) ⸴ before),
+        after inject₁ ^ (x q.law x_in (after ⸴ (x_u_w project₁))) ≤_transit more
+      }
+    }
+  }
+
+## where `c` is not greatest some value is above its own, and about `c` the
+## function stayeth below that.
+let bound_near
+  : [@: R continuum; f: [R; R]; a, b: R; law: f continuous a b;
+    none: (f greatest a b) ¬; c: R; c_in: c between a b;
+    (f bound a b) near a b c]
+  ^ {
+    no ^
+      (comatch {
+        main             ^ c,
+        main_in          ^ c_in,
+        x main_most x_in ^ match ((c f) + ((x f) -)) decide {
+          yes inject₀ ^ yes,
+          low inject₁ ^ (
+            let gap ^ (x f) + ((c f) -)
+            let gap_positive: gap positive ^ {
+              held ^
+                (held as
+                  (>{‥, x f, c f, list~empty} solve ((v₀ + (v₁ -)) -)
+                    (v₁ + (v₀ -)) reflect)) low
+            }
+            yield (c law c_in gap gap_positive) truncate_to_¬_¬ {
+              r ^ comatch {
+                main                       ^ r.main,
+                main_positive              ^ r.main_positive,
+                u law v about low high way ^ comatch {
+                  main             ^ x,
+                  main_in          ^ x_in,
+                  y law y_in y_u_v ^
+                    ((y r.law y_in
+                      (c within_interval y r.main u v about y_u_v way))
+                      project₀) as
+                      (>{‥, x f, y f, c f, list~empty} solve
+                        ((v₀ + (v₂ -)) + ((v₁ + (v₂ -)) -)) (v₀ + (v₁ -))
+                        reflect)
+                }
+              } no
+            }
+          ) initial
+        }
+      }) none
+  }
+
+## a continuous function hath a greatest value on an interval.
+show let make
+  : [@: R continuum; f: [R; R]; a, b: R; order: a ≤ b; law: f continuous a b;
+    (f greatest a b) truncate]
+  ^ {
+    none ^
+      (f bound a b) halving a b order (f join a b) (f bound_near a b law none) {
+        whole ^
+          (comatch {
+            main             ^ whole.main,
+            main_in          ^ whole.main_in,
+            x main_most x_in ^ x whole.law x_in x_in
+          }) none
+      }
+  } ¬_¬_to_truncate

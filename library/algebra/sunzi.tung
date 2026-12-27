@@ -1,0 +1,82 @@
+bring algebra/combination.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_modulo.tung
+bring algebra/ring_solve.tung
+bring collection/list.tung
+bring equal.tung
+
+# sunzi's remainder theorem over a commutative ring: where one is a multiple
+# of `m` and a multiple of `n` together, a value modulo `m` and a value modulo
+# `n` are one value modulo `m · n`.
+
+## a value congruent to `a` modulo `m` and to `b` modulo `n`.
+show bundle remainder: [@: carrier ring_commutative; m, n, a, b: carrier; *] {
+  main   : carrier,
+  on_fore: m congruent main a,
+  on_hind: n congruent main b
+}
+
+## coprime values have a remainder for any two values.
+show let exist
+  : [@: carrier ring_commutative; m, n: carrier; coprime: m combination n one;
+    a, b: carrier; m remainder n a b]
+  ^ (
+    let d ^ coprime.fore
+    let p ^ coprime.hind
+    let main ^ (b · (d · m)) + (a · (p · n))
+    yield comatch {
+      main    ^ main,
+      on_fore ^ comatch {
+        factor     ^ (b + (a -)) · d,
+        difference ^ >{transit,
+          >{‥, main, a, list~empty} solve (v₀ + (v₁ -)) (v₀ + ((v₁ · one) -))
+            reflect,
+          {c ^ main + ((a · c) -)} leibnitz (coprime.law symmetry),
+          >{‥, a, b, d, p, m, n, list~empty} solve
+            (((v₁ · (v₂ · v₄)) + (v₀ · (v₃ · v₅))) +
+              ((v₀ · ((v₂ · v₄) + (v₃ · v₅))) -)) (((v₁ + (v₀ -)) · v₂) · v₄)
+            reflect
+        }
+      },
+      on_hind ^ comatch {
+        factor     ^ (a + (b -)) · p,
+        difference ^ >{transit,
+          >{‥, main, b, list~empty} solve (v₀ + (v₁ -)) (v₀ + ((v₁ · one) -))
+            reflect,
+          {c ^ main + ((b · c) -)} leibnitz (coprime.law symmetry),
+          >{‥, a, b, d, p, m, n, list~empty} solve
+            (((v₁ · (v₂ · v₄)) + (v₀ · (v₃ · v₅))) +
+              ((v₁ · ((v₂ · v₄) + (v₃ · v₅))) -)) (((v₀ + (v₁ -)) · v₃) · v₅)
+            reflect
+        }
+      }
+    }
+  )
+
+## values congruent modulo each of two coprime values are congruent modulo their
+## product.
+show let unique
+  : [@: carrier ring_commutative; m, n: carrier; coprime: m combination n one;
+    s, t: carrier; on_fore: m congruent s t; on_hind: n congruent s t;
+    (m · n) congruent s t]
+  ^ (
+    let a ^ coprime.fore
+    let b ^ coprime.hind
+    let d ^ s + (t -)
+    let f ^ on_fore.factor
+    let g ^ on_hind.factor
+    yield comatch {
+      factor     ^ (a · g) + (b · f),
+      difference ^ >{transit,
+        >{‥, d, list~empty} solve v₀ (one · v₀) reflect,
+        (_ · d) leibnitz (coprime.law symmetry),
+        >{‥, a, m, b, n, d, list~empty} solve (((v₀ · v₁) + (v₂ · v₃)) · v₄)
+          (((v₀ · v₁) · v₄) + ((v₂ · v₃) · v₄)) reflect,
+        {u, v ^ ((a · m) · u) + ((b · n) · v)} leibnitz_both on_hind.difference
+          on_fore.difference,
+        >{‥, a, m, b, n, f, g, list~empty} solve
+          (((v₀ · v₁) · (v₅ · v₃)) + ((v₂ · v₃) · (v₄ · v₁)))
+          (((v₀ · v₅) + (v₂ · v₄)) · (v₁ · v₃)) reflect
+      }
+    }
+  )

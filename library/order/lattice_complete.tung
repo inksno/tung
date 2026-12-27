@@ -15,14 +15,15 @@ bring order/order.tung
 bring order/preorder.tung
 bring order/semilattice_lower.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
-  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
+  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
 
 # the join and the meet of a whole family. the family's index may be any type,
 # so a subset is joined by the function that listeth its members. both `⨆` and
 # `⨅` are fields: each followeth from the other only where the index may be as
 # big as the carrier, as in `from_⨆`, and `truth` is bigger than the types that
 # index its families, since universes are predicative.
+
 ## a complete lattice: a bounded lattice where every family `f` hath a least
 ## upper bound `f ⨆` and a greatest lower bound `f ⨅`.
 show class lattice_complete: [carrier: *; *] carrier lattice_bounded {
@@ -35,7 +36,7 @@ show class lattice_complete: [carrier: *; *] carrier lattice_bounded {
 }
 
 ## some truth value of the family holdeth.
-bundle some_held: [@I: *; f: [I; truth]; *] {
+show bundle some_held: [@I: *; f: [I; truth]; *] {
   index: I,
   held : (index f).main
 }
@@ -43,13 +44,16 @@ bundle some_held: [@I: *; f: [I; truth]; *] {
 ## a family of truth values joineth to that some of them holdeth, and meeteth to
 ## that all of them hold.
 bizen: truth lattice_complete {
-  f ⨆ ^ comatch { main ^ (f some_held) truncate, main_proposition ^ squash },
+  f ⨆ ^ comatch { main ^ (f some_held) truncate, main_is_proposition ^ squash },
   f ≤_⨆ i ^ {held ^ (comatch { index ^ i, held ^ held }) inside},
   f ⨆_≤ a each ^
-    (a.main_proposition) out {some: f some_held ^ some.held (some.index each)},
+    (a.main_is_proposition) out {
+      some: f some_held ^ some.held (some.index each)
+    },
   f ⨅ @I ^ comatch {
-    main             ^ [i: I; (i f).main],
-    main_proposition ^ {i ^ (i f).main_proposition} function_proposition
+    main                ^ [i: I; (i f).main],
+    main_is_proposition ^ {i ^ (i f).main_is_proposition}
+      function_is_proposition
   },
   f ⨅_≤ i      ^ {all ^ i all},
   f ≤_⨅ a each ^ {held ^ {i ^ held (i each)}}

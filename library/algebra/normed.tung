@@ -32,7 +32,7 @@ bizen: [@: R normed M; M hath_distance R] {
   a distance_self           ^ ((_ ‖) leibnitz (a -+_cancel)) transit zero_‖,
   a distance_zero b at_zero ^ a -+_zero b ((a -+ b) ‖_zero at_zero),
   a distance_commute b      ^
-    (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_negate b)),
+    (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_- b)),
   a distance_triangle b c ^
     ({d ^ (d ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
       ((a -+_transit b c) symmetry)) transit ((a -+ b) +_‖ (b -+ c))

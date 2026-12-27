@@ -1,0 +1,161 @@
+bring algebra/continuum.tung
+bring algebra/ring_solve.tung
+bring calculus/bound.tung
+bring calculus/cauchy.tung
+bring calculus/convergent.tung
+bring calculus/derivative.tung
+bring calculus/limit.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring logic/classical.tung
+bring logic/or.tung
+bring number/natural.tung
+bring number/natural_sum.tung
+
+# series over a continuum: the limit of the sums of the first values of a
+# sequence. one is proved to have a limit by comparing it with a sequence each
+# of whose values, from some number on, is at least twice the next.
+
+## the values of `t` from some number on are each at least twice the next.
+show bundle halving_down: [@: R continuum; t: [ℕ; R]; *] {
+  from: ℕ,
+  law : [n: ℕ; ((((from + n) next) t) + (((from + n) next) t)) ≤ ((from + n) t)]
+}
+
+# a number of which `P` holdeth.
+bundle found: [P: [ℕ; *]; *] {
+  main: ℕ,
+  law : main P
+}
+
+let find: [P: [ℕ; *]; n: ℕ; held: n P; P found] ^ comatch {
+  main ^ n,
+  law  ^ held
+}
+
+let tail
+  : [@: R continuum; t, f: [ℕ; R]; from: ℕ;
+    law: [n: ℕ;
+      ((((from + n) next) t) + (((from + n) next) t)) ≤ ((from + n) t)];
+    each: [n: ℕ; (n f) within (n t)]; n: ℕ;
+    (((from + n) Σ f) + ((from Σ f) -)) within
+      (((from t) + (from t)) + ((((from + n) t) + ((from + n) t)) -))]
+  ^ match n {
+    0 ^
+      (zero within_centre zero_nonnegative) within_as
+        ((from Σ f) +_- $ symmetry) (((from t) + (from t)) +_- $ symmetry),
+    m next ^ (
+      let k ^ from + m
+      yield
+        (((t tail f from law each m) within_+ (k each)) within_wide
+          ((m law) as
+            (>{‥, from t, k t, (k next) t, list~empty} solve
+              (v₁ + ((v₂ + v₂) -))
+              (((v₀ + v₀) + ((v₂ + v₂) -)) +
+                ((((v₀ + v₀) + ((v₁ + v₁) -)) + v₁) -)) reflect))) within_as
+        (>{‥, k Σ f, from Σ f, k f, list~empty} solve ((v₀ + (v₁ -)) + v₂)
+          ((v₀ + v₂) + (v₁ -)) reflect) reflect
+    )
+  }
+
+let two_nonnegative: [@: R continuum; n: ℕ; (n (power_two @R)) nonnegative]
+  ^ match n {
+    0      ^ one_nonnegative,
+    m next ^ (m two_nonnegative) add (m two_nonnegative)
+  }
+
+let term_halving
+  : [@: R continuum; t: [ℕ; R]; held: t halving_down; n: ℕ;
+    ((n power_two) · ((held.from + n) t)) ≤ ((held.from) t)]
+  ^ match n {
+    0 ^
+      ((held.from t) ≤_reflect) as
+        (>{‥, held.from t, list~empty} solve (v₀ + (v₀ -)) (v₀ + ((one · v₀) -))
+          reflect),
+    m next ^ (
+      let k ^ held.from + m
+      yield
+        (((m (power_two @R)) scale_≤ (((k next) t) + ((k next) t)) (k t)
+          (m two_nonnegative) (m held.law)) ≤_transit (t term_halving held m))
+        as
+        (>{‥, m power_two, (k next) t, held.from t, list~empty} solve
+          (v₂ + ((v₀ · (v₁ + v₁)) -)) (v₂ + (((v₀ + v₀) · v₁) -)) reflect)
+    )
+  }
+
+# the values go below each positive bound.
+let below
+  : [@: R continuum; t: [ℕ; R]; held: t halving_down;
+    t_nonnegative: [n: ℕ; (n t) nonnegative]; e: R; positive: e positive;
+    ({n: ℕ ^ (((held.from + n) t) + ((held.from + n) t)) ≤ e} found) truncate]
+  ^ {
+    none ^
+      (e continuum~archimedean ((held.from t) + (held.from t)) {
+        n ^ (
+          let m ^ held.from + n
+          let above: e ≤ ((m t) + (m t)) ^ match (e +
+            (((m t) + (m t)) -)) decide {
+              yes inject₀ ^
+                (({i ^ (((held.from + i) t) + ((held.from + i) t)) ≤ e} find n
+                  yes) none) initial,
+              no inject₁ ^
+                ((e + (((m t) + (m t)) -)) -_nonnegative no) as
+                  (>{‥, e, m t, list~empty} solve ((v₀ + ((v₁ + v₁) -)) -)
+                    ((v₁ + v₁) + (v₀ -)) reflect)
+            }
+          let small ^ t term_halving held n
+          yield
+            (((small add small) add ((n two_nonnegative) multiply above)) add
+              ((n power_two_times) multiply (positive positive_to_nonnegative)))
+            as >{transit,
+              >{‥, held.from t, n power_two, m t, e, n times one, list~empty}
+                solve
+                ((((v₀ + ((v₁ · v₂) -)) + (v₀ + ((v₁ · v₂) -))) +
+                  (v₁ · ((v₂ + v₂) + (v₃ -)))) + ((v₁ + (v₄ -)) · v₃))
+                ((v₀ + v₀) + ((v₄ · v₃) -)) reflect,
+              (((held.from t) + (held.from t)) + _) leibnitz
+                (- leibnitz ((n times_one e) symmetry))
+            }
+        )
+      }) positive
+  } ¬_¬_to_truncate
+
+## the sums of the first values of `f` settle, where `f` lieth within such a
+## sequence.
+show let series_cauchy
+  : [@: R continuum; t, f: [ℕ; R]; held: t halving_down;
+    t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
+    e: R; positive: e positive; ({n ^ n Σ f} cauchy e) truncate]
+  ^ squash out {
+    place: {n: ℕ ^ (((held.from + n) t) + ((held.from + n) t)) ≤ e} found ^
+      (comatch {
+        from  ^ held.from + place.main,
+        n law ^ (
+          let k ^ held.from + place.main
+          yield
+            ((t tail f k {
+              m ^
+                ((held.from +_+ place.main m) symmetry) rewrite @ℕ @(held.from +
+                  (place.main + m)) @(k + m) @{
+                    i ^ (((i next) t) + ((i next) t)) ≤ (i t)
+                  } ((place.main + m) held.law)
+            } each n) within_wide
+              (((k + n) t_nonnegative) add ((k + n) t_nonnegative) $ as
+                (>{‥, k t, (k + n) t, list~empty} solve (v₁ + v₁)
+                  ((v₀ + v₀) + (((v₀ + v₀) + ((v₁ + v₁) -)) -)) reflect)))
+            within_wide place.law
+        )
+      }) inside
+  } (t below held t_nonnegative e positive)
+
+## the sum of all values of `f`, or `zero` where the sums have no limit.
+show let sum: [@: R continuum; f: [ℕ; R]; R] ^ {n ^ n Σ f} limit_of
+
+show let sum_is_limit
+  : [@: R continuum; t, f: [ℕ; R]; held: t halving_down;
+    t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
+    {n ^ n Σ f} given_limit (f sum)]
+  ^ {n ^ n Σ f} limit_of_is_limit
+  ({n ^ n Σ f} converge (t series_cauchy f held t_nonnegative each))

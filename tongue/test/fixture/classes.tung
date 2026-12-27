@@ -53,14 +53,14 @@ bizen: [@: A hath_≍; (A option) hath_≍] {
 class functor: [F: [*; *]; *] { map: [@A, @B: *; A F; [A; B]; B F] }
 
 ## a parent, named after the signature, maketh every applicative a functor.
-class applicative: [F: [*; *]; *] F functor { pure: [@A: *; A; A F] }
+class applicative: [F: [*; *]; *] F functor { unit: [@A: *; A; A F] }
 
 bizen: option functor { map ^ {
   none,   _ ^ none,
   a some, f ^ (a f) some
 } }
 
-bizen: option applicative { a pure ^ a some }
+bizen: option applicative { a unit ^ a some }
 
 ## the functor cometh from the applicative requirement.
-let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ^ (a pure) map f
+let lift: [@: F applicative; @A, @B: *; a: A; f: [A; B]; B F] ^ (a unit) map f

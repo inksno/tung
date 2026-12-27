@@ -3,7 +3,6 @@ bring class/functor.tung
 bring class/functor/monad.tung
 bring equal.tung
 bring homotopy/fibre.tung
-bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 
 ## a function between additive groups that keepeth sums: `f.main` is
@@ -80,8 +79,8 @@ show let kernel_-
     a: domain; in_a: f kernel a; f kernel (a -)]
   ^ >{transit, f -_main a, - leibnitz in_a, zero_-}
 
-## the kernel is normal: it is closed under turning by any value.
-show let kernel_turn
+## the kernel is normal: it is closed under conjugating by any value.
+show let kernel_conjugate
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
     a, b: domain; in_a: f kernel a; f kernel <{+, b, a, b -}]
   ^ >{transit,
@@ -94,15 +93,16 @@ show let kernel_turn
   }
 
 ## the image holdeth `zero`.
-show let image_zero
+show let reach_zero
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    f.main image (zero @codomain)]
+    f.main reacheth (zero @codomain)]
   ^ (comatch { preimage ^ zero, reach ^ f zero_main }) truncate~inside
 
 ## the image is closed under sums.
-show let image_+
+show let reach_+
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    c, d: codomain; s: f.main image c; t: f.main image d; f.main image (c + d)]
+    c, d: codomain; s: f.main reacheth c; t: f.main reacheth d;
+    f.main reacheth (c + d)]
   ^ s bind {
     p ^
       t functor~map {
@@ -118,9 +118,9 @@ show let image_+
   }
 
 ## the image is closed under negation.
-show let image_-
+show let reach_-
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    b: codomain; s: f.main image b; f.main image (b -)]
+    b: codomain; s: f.main reacheth b; f.main reacheth (b -)]
   ^ s functor~map {
     p ^ comatch {
       preimage ^ (p.preimage -),
@@ -148,26 +148,3 @@ show let kernel_fibre
     ((a -) f.+_main b) symmetry,
     in_kernel
   }
-
-## `a` and `b` lie in one coset of the kernel.
-show let coset
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; *]
-  ^ f kernel (a -+ b)
-
-## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
-## quotient by the kernel's cosets (`induced`), sending a coset to the image
-## of any member, and doth so injectively (`induced_injective`), so the
-## quotient is isomorphic to the image.
-show let induced
-  : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
-    f: domain homomorphism codomain; domain quotient (f coset); codomain]
-  ^ codomain_set quotient~out f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
-
-show let induced_injective
-  : [@: domain group_+; @: codomain group_+; codomain_set: codomain set;
-    f: domain homomorphism codomain; s, t: domain quotient (f coset);
-    (s (codomain_set induced f)) = (t (codomain_set induced f)); s = t]
-  ^ codomain_set quotient~out_injective f.main {
-    a, b, r ^ (f kernel_fibre a b r) =_to_≡
-  } (f fibre_kernel) s t

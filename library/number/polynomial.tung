@@ -8,136 +8,138 @@ bring equal.tung
 bring number/natural.tung
 
 # a polynomial is written by its lower coefficients, the constant first, and
-# its leading one apart, so `l value a z` is `l₀ + l₁ · z + … + a · zⁿ` where
+# its leading one apart, so `l value a b` is `l₀ + l₁ · b + … + a · bⁿ` where
 # `l` hath `n` coefficients.
-## the value of a polynomial at `z`.
+
+## the value of a polynomial at `b`.
 show let value
-  : [@: carrier ring_commutative; l: carrier list; a, z: carrier; carrier]
-  ^ match l {
-    list~empty ^ a,
-    c ‥ m      ^ c + (z · (m value a z))
+  : [@: carrier ring_commutative; carrier list; carrier; carrier; carrier]
+  ^ {
+    list~empty, a, _ ^ a,
+    c ‥ l,      a, b ^ c + (b · (l value a b))
   }
 
-# moving the centre: a polynomial in `z + h` is a polynomial in `h`.
-## the lower coefficients of `c + (z + h) · p` as a polynomial in `h`, where
+# moving the centre: a polynomial in `b + h` is a polynomial in `h`.
+
+## the lower coefficients of `c + (b + h) · p` as a polynomial in `h`, where
 ## `p` hath the lower coefficients `l`.
 let raise
-  : [@: carrier ring_commutative; c, z: carrier; l: carrier list; a: carrier;
+  : [@: carrier ring_commutative; c, b: carrier; carrier list; carrier;
     carrier list]
-  ^ match l {
-    list~empty ^ (c + (z · a)) ‥ list~empty,
-    d ‥ m      ^ (c + (z · d)) ‥ (d raise z m a)
+  ^ {
+    list~empty, a ^ (c + (b · a)) ‥ list~empty,
+    d ‥ l,      a ^ (c + (b · d)) ‥ (d raise b l a)
   }
 
-let lemma_raise
-  : [@: carrier ring_commutative; c, z: carrier; l: carrier list; a, h: carrier;
-    ((c raise z l a) value a h) = (c + ((z + h) · (l value a h)))]
+let raise_value
+  : [@: carrier ring_commutative; c, b: carrier; l: carrier list; a, h: carrier;
+    ((c raise b l a) value a h) = (c + ((b + h) · (l value a h)))]
   ^ match l {
-    list~empty ^ >{‥, c, z, a, h, list~empty} solve
+    list~empty ^ >{‥, c, b, a, h, list~empty} solve
       ((v₀ + (v₁ · v₂)) + (v₃ · v₂)) (v₀ + ((v₁ + v₃) · v₂)) reflect,
     d ‥ m ^
-      ({w ^ (c + (z · d)) + (h · w)} leibnitz (d lemma_raise z m a h)) transit
-        (>{‥, c, d, z, h, m value a h, list~empty} solve
+      ({w ^ (c + (b · d)) + (h · w)} leibnitz (d raise_value b m a h)) transit
+        (>{‥, c, d, b, h, m value a h, list~empty} solve
           ((v₀ + (v₂ · v₁)) + (v₃ · (v₁ + ((v₂ + v₃) · v₄))))
           (v₀ + ((v₂ + v₃) · (v₁ + (v₃ · v₄)))) reflect)
   }
 
 let shift
-  : [@: carrier ring_commutative; l: carrier list; a, z: carrier; carrier list]
-  ^ match l {
-    list~empty ^ list~empty,
-    c ‥ m      ^ c raise z (m shift a z) a
+  : [@: carrier ring_commutative; carrier list; carrier; carrier; carrier list]
+  ^ {
+    list~empty, _, _ ^ list~empty,
+    c ‥ l,      a, b ^ c raise b (l shift a b) a
   }
 
-let lemma_shift
-  : [@: carrier ring_commutative; l: carrier list; a, z, h: carrier;
-    ((l shift a z) value a h) = (l value a (z + h))]
+let shift_value
+  : [@: carrier ring_commutative; l: carrier list; a, b, h: carrier;
+    ((l shift a b) value a h) = (l value a (b + h))]
   ^ match l {
     list~empty ^ reflect,
     c ‥ m      ^
-      (c lemma_raise z (m shift a z) a h) transit
-        ({w ^ c + ((z + h) · w)} leibnitz (m lemma_shift a z h))
+      (c raise_value b (m shift a b) a h) transit
+        ({w ^ c + ((b + h) · w)} leibnitz (m shift_value a b h))
   }
 
-## a polynomial of degree one or more about the centre `z`: its value there,
+## a polynomial of degree one or more about the centre `b`: its value there,
 ## and the lower coefficients of what `h` multiplieth.
-show bundle expand: [@: carrier ring_commutative; c: carrier; l: carrier list;
-  a, z: carrier; *] {
+show bundle expansion: [@: carrier ring_commutative; c: carrier;
+  l: carrier list; a, b: carrier; *] {
     base            : carrier,
     rest            : carrier list,
     cardinality_kept: (rest cardinality) = (l cardinality),
     law             : [h: carrier;
-      (base + (h · (rest value a h))) = ((c ‥ l) value a (z + h))]
+      (base + (h · (rest value a h))) = ((c ‥ l) value a (b + h))]
   }
 
 let raise_cardinality
-  : [@: carrier ring_commutative; c, z: carrier; l: carrier list; a: carrier;
-    ((c raise z l a) cardinality) = ((l cardinality) next)]
+  : [@: carrier ring_commutative; c, b: carrier; l: carrier list; a: carrier;
+    ((c raise b l a) cardinality) = ((l cardinality) next)]
   ^ match l {
     list~empty ^ reflect,
     d ‥ m      ^
-      ((c + (z · d)) ‥_cardinality (d raise z m a)) transit
+      ((c + (b · d)) ‥_cardinality (d raise b m a)) transit
         (next leibnitz
-          ((d raise_cardinality z m a) transit ((d ‥_cardinality m) symmetry)))
+          ((d raise_cardinality b m a) transit ((d ‥_cardinality m) symmetry)))
   }
 
 let shift_cardinality
-  : [@: carrier ring_commutative; l: carrier list; a, z: carrier;
-    ((l shift a z) cardinality) = (l cardinality)]
+  : [@: carrier ring_commutative; l: carrier list; a, b: carrier;
+    ((l shift a b) cardinality) = (l cardinality)]
   ^ match l {
     list~empty ^ reflect,
     c ‥ m      ^ >{transit,
-      c raise_cardinality z (m shift a z) a,
-      next leibnitz (m shift_cardinality a z),
+      c raise_cardinality b (m shift a b) a,
+      next leibnitz (m shift_cardinality a b),
       (c ‥_cardinality m) symmetry
     }
   }
 
-let expand_by
-  : [@: carrier ring_commutative; c: carrier; l: carrier list; a, z: carrier;
-    m: carrier list; (l shift a z) = m; c expand l a z]
+let expansion_by
+  : [@: carrier ring_commutative; c: carrier; l: carrier list; a, b: carrier;
+    m: carrier list; (l shift a b) = m; c expansion l a b]
   ^ match m {
     list~empty ^ {
       equal ^ comatch {
-        base             ^ c + (z · a),
+        base             ^ c + (b · a),
         rest             ^ list~empty,
         cardinality_kept ^
           ((cardinality leibnitz equal) symmetry) transit
-            (l shift_cardinality a z),
+            (l shift_cardinality a b),
         h law ^
-          (({m ^ (c raise z m a) value a h} leibnitz equal) symmetry) transit
-            ((c ‥ l) lemma_shift a z h)
+          (({m ^ (c raise b m a) value a h} leibnitz equal) symmetry) transit
+            ((c ‥ l) shift_value a b h)
       }
     },
     d ‥ m ^ {
       equal ^ comatch {
-        base             ^ c + (z · d),
-        rest             ^ d raise z m a,
+        base             ^ c + (b · d),
+        rest             ^ d raise b m a,
         cardinality_kept ^ >{transit,
-          d raise_cardinality z m a,
+          d raise_cardinality b m a,
           (d ‥_cardinality m) symmetry,
           (cardinality leibnitz equal) symmetry,
-          l shift_cardinality a z
+          l shift_cardinality a b
         },
         h law ^
-          (({m ^ (c raise z m a) value a h} leibnitz equal) symmetry) transit
-            ((c ‥ l) lemma_shift a z h)
+          (({m ^ (c raise b m a) value a h} leibnitz equal) symmetry) transit
+            ((c ‥ l) shift_value a b h)
       }
     }
   }
 
-show let make_expand
-  : [@: carrier ring_commutative; c: carrier; l: carrier list; a, z: carrier;
-    c expand l a z]
-  ^ c expand_by l a z (l shift a z) reflect
+show let make
+  : [@: carrier ring_commutative; c: carrier; l: carrier list; a, b: carrier;
+    c expansion l a b]
+  ^ c expansion_by l a b (l shift a b) reflect
 
 ## the base is the polynomial's value at the centre.
-show let expand_base
+show let expansion_base
   : [@: carrier ring_commutative; @c: carrier; @l: carrier list;
-    @a, @z: carrier; e: c expand l a z; e.base = ((c ‥ l) value a z)]
+    @a, @b: carrier; e: c expansion l a b; e.base = ((c ‥ l) value a b)]
   ^ >{transit,
     >{‥, e.base, e.rest value a zero, list~empty} solve v₀ (v₀ + (zero · v₁))
       reflect,
     zero e.law,
-    ((c ‥ l) value a _) leibnitz (z +_zero)
+    ((c ‥ l) value a _) leibnitz (b +_zero)
   }

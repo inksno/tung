@@ -33,7 +33,7 @@ show let square
   ^ {
     yea ^ h₀,
     nay ^ h₁
-  } make_cone {_ ^ h₀ ▽ f} {@a, @_, _ ^ match a {
+  } cone_make {_ ^ h₀ ▽ f} {@a, @_, _ ^ match a {
     yea ^ reflect,
     nay ^ agree symmetry
   }}

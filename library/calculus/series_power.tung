@@ -1,0 +1,312 @@
+bring algebra/continuum.tung
+bring algebra/ring.tung
+bring algebra/ring_solve.tung
+bring calculus/bound.tung
+bring calculus/ceiling.tung
+bring calculus/derivative.tung
+bring calculus/limit.tung
+bring calculus/series.tung
+bring calculus/share.tung
+bring calculus/size.tung
+bring calculus/term.tung
+bring collection/list.tung
+bring equal.tung
+bring homotopy/truncate.tung
+bring logic/and.tung
+bring number/natural.tung
+bring number/natural_sum.tung
+
+# the power series whose `n`th term is `n u` times `x` to the `n` over `n !`,
+# for coefficients `u` that lie within one. each converges everywhere, and the
+# derivative of the one of `u` is the one of `u` moved down a place. the
+# exponent, the sine, and the cosine are three of these.
+
+## the coefficients `u` lie within one.
+show let small: [@: R continuum; u: [ℕ; R]; *] ^ [n: ℕ; (n u) within one]
+
+## the `n`th value of the series.
+let value: [@: R continuum; u: [ℕ; R]; x: R; ℕ; R] ^ {n ^ (n u) · (x term n)}
+
+## the sum of the series of `u` at `x`.
+show let power: [@: R continuum; u: [ℕ; R]; x: R; R] ^ (u value x) series~sum
+
+let value_within
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; x, r: R; held: x within r;
+    n: ℕ; (n (u value x)) within (r term n)]
+  ^ ((n u_small) within_· (x term_within r held n)) within_as reflect
+    ((r term n) one_·)
+
+show let power_is_limit
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; x: R;
+    {n ^ n Σ (u value x)} given_limit (u power x)]
+  ^ (
+    let r ^ x size~make
+    yield {
+      e, positive ^
+        squash out {
+          down: ((r.main) term) halving_down ^
+            ((r.main) term) sum_is_limit (u value x) down
+              ((r.main) term_nonnegative r.main_nonnegative)
+              (u value_within u_small x r.main r.law) e positive
+        } ((r.main) term_down r.main_nonnegative)
+    }
+  )
+
+## the coefficients moved down a place, those of the derivative.
+show let lower: [@A: *; u: [ℕ; A]; ℕ; A] ^ {n ^ (n next) u}
+
+let first_Σ
+  : [@: R continuum; v, u, a, b, d, h: R; u_in: u within one;
+    held: ((b + (a -)) + ((d · one) -)) within (h · zero);
+    ((((zero + (v · one)) + (u · b)) + (((zero + (v · one)) + (u · a)) -)) +
+      ((d · (zero + (u · one))) -)) within (h · zero)]
+  ^ (u_in within_· held) within_as
+    (>{‥, v, u, b, a, d, list~empty} solve
+      (v₁ · ((v₂ + (v₃ -)) + ((v₄ · one) -)))
+      ((((zero + (v₀ · one)) + (v₁ · v₂)) +
+        (((zero + (v₀ · one)) + (v₁ · v₃)) -)) + ((v₄ · (zero + (v₁ · one))) -))
+      reflect)
+    (>{‥, h, list~empty} solve (one · (v₀ · zero)) (v₀ · zero) reflect)
+
+let next_Σ
+  : [@: R continuum; s, t, d, w, u, b, a, a₀, h, c, m: R; u_in: u within one;
+    first: ((s + (t -)) + ((d · w) -)) within (h · c);
+    held: ((b + (a -)) + ((d · a₀) -)) within (h · m);
+    (((s + (u · b)) + ((t + (u · a)) -)) + ((d · (w + (u · a₀))) -)) within
+      (h · (c + m))]
+  ^ (first within_+ (u_in within_· held)) within_as >{transit,
+    >{‥, s + (t -), d · w, u, b + (a -), d · a₀, list~empty} solve
+      ((v₀ + (v₁ -)) + (v₂ · (v₃ + (v₄ -))))
+      ((v₀ + (v₂ · v₃)) + ((v₁ + (v₂ · v₄)) -)) reflect,
+    {p, q ^ p + (q -)} leibnitz_both
+      (>{‥, s, t, u, b, a, list~empty} solve
+        ((v₀ + (v₁ -)) + (v₂ · (v₃ + (v₄ -))))
+        ((v₀ + (v₂ · v₃)) + ((v₁ + (v₂ · v₄)) -)) reflect)
+      (>{‥, d, w, u, a₀, list~empty} solve ((v₀ · v₁) + (v₂ · (v₀ · v₃)))
+        (v₀ · (v₁ + (v₂ · v₃))) reflect)
+  }
+    (>{‥, h, c, m, list~empty} solve ((v₀ · v₁) + (one · (v₀ · v₂)))
+      (v₀ · (v₁ + v₂)) reflect)
+
+# the sums of the first values of the series lie from their line as their terms
+# do.
+let Σ_line
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; x, y, r: R; x_in: x within r;
+    y_in: y within r; n: ℕ;
+    (((((n next) next) Σ (u value y)) + ((((n next) next) Σ (u value x)) -)) +
+      (((y + (x -)) · ((n next) Σ ((u lower) value x))) -)) within
+      (((y + (x -)) · (y + (x -))) · (n Σ (r term)))]
+  ^ match n {
+    0 ^
+      (0 u) first_Σ (1 u) (x term 1) (y term 1) (y + (x -))
+        ((y + (x -)) · (y + (x -))) (1 u_small) (x line_first y),
+    m next ^ (
+      let k ^ m next
+      yield ((k next) Σ (u value y)) next_Σ ((k next) Σ (u value x)) (y + (x -))
+        (k Σ ((u lower) value x)) ((k next) u) (y term (k next))
+        (x term (k next)) (x term k) ((y + (x -)) · (y + (x -))) (m Σ (r term))
+        (r term m) ((k next) u_small) (u Σ_line u_small x y r x_in y_in m)
+        (x term_line y r x_in y_in m)
+    )
+  }
+
+# the series lieth from its line within the square of the distance times a
+# ceiling.
+let power_line
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; x, y, r: R; x_in: x within r;
+    y_in: y within r; c: r ceiling;
+    (((u power y) + ((u power x) -)) + ((((u lower) power x) · (y + (x -))) -))
+      within (((y + (x -)) · (y + (x -))) · c.main)]
+  ^ (
+    let d ^ y + (x -)
+    let far: [ℕ; R] ^ {n ^ ((n next) next) Σ (u value y)}
+    let near: [ℕ; R] ^ {n ^ ((n next) next) Σ (u value x)}
+    let slope: [ℕ; R] ^ {n ^ (n next) Σ ((u lower) value x)}
+    let far_limit: far given_limit (u power y) ^ {n ^ (n next) Σ (u value y)}
+      limit_next (u power y)
+      ({n ^ n Σ (u value y)} limit_next (u power y)
+        (u power_is_limit u_small y))
+    let near_limit: near given_limit (u power x) ^ {n ^ (n next) Σ (u value x)}
+      limit_next (u power x)
+      ({n ^ n Σ (u value x)} limit_next (u power x)
+        (u power_is_limit u_small x))
+    let slope_limit: slope given_limit ((u lower) power x) ^ {
+      n ^ n Σ ((u lower) value x)
+    } limit_next ((u lower) power x)
+      ((u lower) power_is_limit {n ^ (n next) u_small} x)
+    let first
+      : {n ^ (n far) + ((one -) · (n near))} given_limit
+        ((u power y) + ((one -) · (u power x)))
+      ^ far limit_+ {n ^ (one -) · (n near)} (u power y) ((one -) · (u power x))
+        far_limit ((one -) limit_scale near (u power x) near_limit)
+    let whole
+      : {n ^ ((n far) + ((one -) · (n near))) + ((d -) · (n slope))} given_limit
+        (((u power y) + ((one -) · (u power x))) +
+          ((d -) · ((u lower) power x)))
+      ^ {n ^ (n far) + ((one -) · (n near))} limit_+ {n ^ (d -) · (n slope)}
+      ((u power y) + ((one -) · (u power x))) ((d -) · ((u lower) power x))
+      first ((d -) limit_scale slope ((u lower) power x) slope_limit)
+    yield
+      ({n ^ ((n far) + ((one -) · (n near))) + ((d -) · (n slope))} limit_within
+        (((u power y) + ((one -) · (u power x))) +
+          ((d -) · ((u lower) power x))) ((d · d) · c.main) whole {
+            n ^
+              ((u Σ_line u_small x y r x_in y_in n) within_wide
+                ((d · d) scale_≤ (n Σ (r term)) c.main (d square_nonnegative)
+                  (n c.law))) within_as
+                (>{‥, n far, n near, d, n slope, list~empty} solve
+                  ((v₀ + (v₁ -)) + ((v₂ · v₃) -))
+                  ((v₀ + ((one -) · v₁)) + ((v₂ -) · v₃)) reflect) reflect
+          }) within_as
+      (>{‥, u power y, u power x, d, (u lower) power x, list~empty} solve
+        ((v₀ + ((one -) · v₁)) + ((v₂ -) · v₃)) ((v₀ + (v₁ -)) + ((v₃ · v₂) -))
+        reflect) reflect
+  )
+
+# with a ceiling `c` and a share `d` of `e` over it, the series is as near its
+# line as a derivative asketh.
+let share_within
+  : [@: R continuum; c, d, e, s, t: R; @w: R; c_nonnegative: c nonnegative;
+    small: (c · d) ≤ e; short: s ≤ d; near: t within s;
+    held: w within ((t · t) · c); w within (e · s)]
+  ^ (
+    let s_nonnegative ^ near within_nonnegative
+    yield held within_wide
+      (((c_nonnegative multiply ((near within_· near) project₀)) as
+        (>{‥, c, s, t, list~empty} solve (v₀ · ((v₁ · v₁) + ((v₂ · v₂) -)))
+          (((v₁ · v₁) · v₀) + (((v₂ · v₂) · v₀) -)) reflect)) ≤_transit
+        ((s_nonnegative multiply
+          ((c scale_≤ s d c_nonnegative short) ≤_transit small)) as
+          (>{‥, c, s, e, list~empty} solve (v₁ · (v₂ + ((v₀ · v₁) -)))
+            ((v₂ · v₁) + (((v₁ · v₁) · v₀) -)) reflect)))
+  )
+
+# every value of an interval lieth within the sizes of its ends together.
+let interval
+  : [@: R continuum; a, b, x: R; p: a size; q: b size; x_in: x between a b;
+    x within (p.main + q.main)]
+  ^ ((((x_in project₁) add ((q.law) project₀)) add p.main_nonnegative) as
+    (>{‥, a, b, x, p.main, q.main, list~empty} solve
+      (((v₁ + (v₂ -)) + (v₄ + (v₁ -))) + v₃) ((v₃ + v₄) + (v₂ -)) reflect)) ⸴
+    ((((x_in project₀) add ((p.law) project₁)) add q.main_nonnegative) as
+      (>{‥, a, b, x, p.main, q.main, list~empty} solve
+        (((v₂ + (v₀ -)) + (v₃ + v₀)) + v₄) ((v₃ + v₄) + v₂) reflect))
+
+let square_local
+  : [@: R continuum; g, f: [R; R]; a, b, c, x, e: R;
+    c_nonnegative: c nonnegative;
+    held: [y: R; y_in: y between a b;
+      (((y f) + ((x f) -)) + (((x g) · (y + (x -))) -)) within
+        (((y + (x -)) · (y + (x -))) · c)]; d: c share e;
+    (g local f a b x e) radius]
+  ^ comatch {
+    main                    ^ d.main,
+    main_positive           ^ d.main_positive,
+    y law y_in s short near ^
+      c share_within d.main e s (y + (x -)) c_nonnegative d.law short near
+        (y held y_in)
+  }
+
+# a function that lieth from its line within `c` times the square of the
+# distance hath the line's slope as its derivative.
+let square
+  : [@: R continuum; g, f: [R; R]; a, b, c: R; c_nonnegative: c nonnegative;
+    held: [x, y: R; x_in: x between a b; y_in: y between a b;
+      (((y f) + ((x f) -)) + (((x g) · (y + (x -))) -)) within
+        (((y + (x -)) · (y + (x -))) · c)]; g ∂ f a b]
+  ^ {
+    x, x_in, e, e_positive ^
+      (g square_local f a b c x e c_nonnegative {y, y_in ^ x held y x_in y_in}
+        (c share~make e c_nonnegative e_positive)) inside
+  }
+
+let power_∂
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; a, b: R; p: a size; q: b size;
+    c: (p.main + q.main) ceiling; ((u lower) power) ∂ (u power) a b]
+  ^ ((u lower) power) square (u power) a b c.main c.main_nonnegative {
+    x, y, x_in, y_in ^
+      u power_line u_small x y (p.main + q.main) (a interval b x p q x_in)
+        (a interval b y p q y_in) c
+  }
+
+## the derivative of the series of `u` is the series of `u lower`.
+show let ∂_power
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; a, b: R;
+    ((u lower) power) ∂ (u power) a b]
+  ^ (
+    let p ^ a size~make
+    let q ^ b size~make
+    yield {
+      x, x_in, e, e_positive ^
+        squash out {
+          c: (p.main + q.main) ceiling ^
+            u power_∂ u_small a b p q c x x_in e e_positive
+        }
+          ((p.main + q.main) ceiling~make
+            (p.main_nonnegative add q.main_nonnegative))
+    }
+  )
+
+let gone: [@: R continuum; t, @q: R; (t · (zero · q)) = zero]
+  ^ (>{‥, t, q, list~empty} solve (v₀ · (zero · v₁)) (zero · v₀) reflect)
+    transit (t zero_·)
+
+let zero_term: [@: R continuum; n: ℕ; ((zero @R) term (n next)) = zero]
+  ^ (zero term n) gone
+
+let zero_Σ
+  : [@: R continuum; u: [ℕ; R]; n: ℕ; ((n next) Σ (u value zero)) = (0 u)]
+  ^ match n {
+    0      ^ >{‥, 0 u, list~empty} solve (zero + (v₀ · one)) v₀ reflect,
+    m next ^
+      (+ leibnitz_both (u zero_Σ m) ((((m next) u) ·) leibnitz (m zero_term)))
+        transit
+        (>{‥, 0 u, (m next) u, list~empty} solve (v₀ + (v₁ · zero)) v₀ reflect)
+  }
+
+## the series of `u` at zero is its first coefficient.
+show let power_zero
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; (u power zero) = (0 u)]
+  ^ (
+    let sums: [ℕ; R] ^ {n ^ (n next) Σ (u value zero)}
+    yield sums limit_unique (u power zero) (0 u)
+      ({n ^ n Σ (u value zero)} limit_next (u power zero)
+        (u power_is_limit u_small zero)) {
+          e, e_positive ^
+            (comatch {
+              from  ^ 0,
+              n law ^
+                (e within_centre (e_positive positive_to_nonnegative)) within_as
+                  (((0 u) +_- $ symmetry) transit
+                    ((_ + ((0 u) -)) leibnitz ((u zero_Σ (0 + n)) symmetry)))
+                  reflect
+            }) inside
+        }
+  )
+
+let -_Σ
+  : [@: R continuum; u: [ℕ; R]; x: R; n: ℕ;
+    ((one -) · (n Σ (u value x))) = (n Σ ({n ^ (n u) -} value x))]
+  ^ match n {
+    0      ^ (one -) ·_zero,
+    m next ^
+      (>{‥, m Σ (u value x), m u, x term m, list~empty} solve
+        ((one -) · (v₀ + (v₁ · v₂))) (((one -) · v₀) + ((v₁ -) · v₂)) reflect)
+        transit ((_ + (((m u) -) · (x term m))) leibnitz (u -_Σ x m))
+  }
+
+## negated coefficients give the negated series.
+show let power_-
+  : [@: R continuum; u: [ℕ; R]; u_small: u small; x: R;
+    ({n ^ (n u) -} power x) = ((u power x) -)]
+  ^ (
+    let sums: [ℕ; R] ^ {n ^ n Σ ({n ^ (n u) -} value x)}
+    yield sums limit_unique ({n ^ (n u) -} power x) ((u power x) -)
+      ({n ^ (n u) -} power_is_limit {n ^ (n u_small) within_-} x)
+      (((u -_Σ x) extend) rewrite @[ℕ; R] @{n ^ (one -) · (n Σ (u value x))}
+        @sums @{s ^ s given_limit ((u power x) -)}
+        ((u power x) one_-_· $ rewrite @R @((one -) · (u power x)) @((u power x)
+          -) @{l ^ {n ^ (one -) · (n Σ (u value x))} given_limit l}
+          ((one -) limit_scale {n ^ n Σ (u value x)} (u power x)
+            (u power_is_limit u_small x))))
+  )

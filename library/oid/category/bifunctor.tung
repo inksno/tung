@@ -26,7 +26,7 @@ show let bimap
 ## category laws reach every bifunctor.
 bizen: [@: F functor_bifunctor~bifunctor; * bifunctor * * F] {
   (f ⸴ g) map thing ^ thing functor_bifunctor~bimap f g,
-  identity_map @A @B ^ {thing: A F B ^ thing bimap_identity_identity} extend,
+  identity_map @A @B ^ {thing: A F B ^ thing bimap_identity} extend,
   (f₀ ⸴ g₀) ▽_map @A₀ @_ @_ @B₀ (f₁ ⸴ g₁) ^ {
     thing: A₀ F B₀ ^ (thing bimap_bimap f₀ g₀ f₁ g₁) symmetry
   } extend

@@ -12,7 +12,7 @@ let subtract: [ℤ; ℤ; ℤ] ^ 'subtract_integer' foreign
 
 let ·: [ℤ; ℤ; ℤ] ^ 'multiply_integer' foreign
 
-let divide_leftover: [ℤ; ℤ; ℤ ∧ ℤ] ^ 'divide_leftover_integer' foreign
+let divide_remainder: [ℤ; ℤ; ℤ ∧ ℤ] ^ 'divide_remainder_integer' foreign
 
 let ⊑: [ℤ; ℤ; 𝟚] ^ 'at_most_integer' foreign
 

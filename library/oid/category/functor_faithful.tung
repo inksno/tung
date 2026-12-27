@@ -12,6 +12,7 @@ bring relation/function.tung
 # functors told apart by what their `map` doth to the morphisms from one object
 # to another. nothing is said of the objects: a full functor need not reach
 # every object, nor a faithful one keep different objects apart.
+
 ## `F` sendeth different morphisms between two objects to different morphisms.
 show let faithful: [@: A category; @: B category; F: A ⇒ B; *]
   ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) injective]
@@ -37,13 +38,13 @@ show let identity_full: [@: A category; (functor~identity @A) full] ^ {
 
 show let ▷_faithful
   : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
-    first: F faithful; other: G faithful; (F functor~▷ G) faithful]
-  ^ {@_, @_ ^ F.map ▷_injective G.map first other}
+    fore: F faithful; hind: G faithful; (F functor~▷ G) faithful]
+  ^ {@_, @_ ^ F.map ▷_injective G.map fore hind}
 
 show let ▷_full
   : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
-    first: F full; other: G full; (F functor~▷ G) full]
-  ^ {@_, @_ ^ F.map ▷_surjective G.map first other}
+    fore: F full; hind: G full; (F functor~▷ G) full]
+  ^ {@_, @_ ^ F.map ▷_surjective G.map fore hind}
 
 ## a morphism is monic when a faithful functor's image of it is.
 show let monic_unmap
@@ -65,7 +66,7 @@ show let monic_unmap
 show let map_⤖
   : [@: A category; @: B category_set; F: A ⇒ B; held: F full_faithful;
     @a₀, @a₁: A; (a₀ ➝ a₁) ⤖ ((a₀ F.object) ➝ (a₁ F.object))]
-  ^ ➝_set bijective_to_⤖ (F.map @a₀ @a₁)
+  ^ ➝_is_set bijective_to_⤖ (F.map @a₀ @a₁)
     ((held.faithful @a₀ @a₁) ⸴ (held.full @a₀ @a₁))
 
 ## objects are isomorphic when a full and faithful functor's images of them are.

@@ -1,5 +1,5 @@
+bring algebra/power.tung
 bring algebra/ring.tung
-bring algebra/semigroup_multiply.tung
 bring equal.tung
 bring number/natural.tung
 
@@ -9,12 +9,6 @@ show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·
 ## a ring whose multiplication commuteth.
 show class ring_commutative: [carrier: *; *] carrier ring {
   ·_commute: [a, b: carrier; (a · b) = (b · a)]
-}
-
-## `a power n` multiplieth `n` copies of `a`.
-show let power: [@: carrier ring_commutative; a: carrier; ℕ; carrier] ^ {
-  0      ^ one,
-  m next ^ a · (a power m)
 }
 
 ## the middle factors of a product of two products may be traded.
@@ -38,22 +32,4 @@ show let ·_power
     m next ^
       (((a · b) · _) leibnitz (a ·_power b m)) transit
         (a ·_trade b (a power m) (b power m))
-  }
-
-## a double power is the power of the square.
-show let power_double
-  : [@: carrier ring_commutative; a: carrier; n: ℕ;
-    (a power (n double)) = ((a · a) power n)]
-  ^ match n {
-    0      ^ reflect,
-    m next ^
-      ({p ^ a · (a · p)} leibnitz (a power_double m)) transit
-        ((a ·_· a ((a · a) power m)) symmetry)
-  }
-
-show let one_power
-  : [@: carrier ring_commutative; n: ℕ; ((one @carrier) power n) = one]
-  ^ match n {
-    0      ^ reflect,
-    m next ^ ((one · _) leibnitz (m one_power)) transit (one one_·)
   }

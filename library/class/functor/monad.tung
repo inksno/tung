@@ -3,13 +3,13 @@ bring class/functor/applicative.tung
 bring combinator.tung
 bring equal.tung
 
-show map, identity_map, map_map, pure, apply, apply_identity_pure,
-  pure_apply_pure, apply_apply, pure_apply
+show map, identity_map, map_map, unit, apply, apply_identity_unit,
+  unit_apply_unit, apply_apply, unit_apply
 
 show class monad: [F: [*; *]; *] F applicative {
   flat: [@A: *; (A F) F; A F],
-  pure_bind: [@A, @B: *; a: A; f: [A; B F]; ((a pure) map f $ flat) = (a f)],
-  map_pure_flat: [@A: *; a: A F; (a map pure $ flat) = a],
+  unit_bind: [@A, @B: *; a: A; f: [A; B F]; ((a unit) map f $ flat) = (a f)],
+  map_unit_flat: [@A: *; a: A F; (a map unit $ flat) = a],
   bind_bind: [@A, @B, @C: *; m: A F; f: [A; B F]; g: [B; C F];
     ((m map f $ flat) map g $ flat) =
       (m map {a ^ flat @C ((a f) map g)} $ flat)]
@@ -18,8 +18,8 @@ show class monad: [F: [*; *]; *] F applicative {
 ## the reader flatteneth by reading the same input twice.
 bizen: [@R: *; (R →) monad] {
   a flat r        ^ r (r a),
-  _ pure_bind _   ^ reflect,
-  _ map_pure_flat ^ reflect,
+  _ unit_bind _   ^ reflect,
+  _ map_unit_flat ^ reflect,
   _ bind_bind _ _ ^ reflect
 }
 

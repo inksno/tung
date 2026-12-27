@@ -85,6 +85,7 @@ bizen: [@: carrier ring_commutative; (carrier complex) ring_commutative] {
 
 # `z ‖` is the square of the absolute value, `a · a + b · b`, so no square root
 # is needed.
+
 ## the norm of a product is the product of the norms.
 show let ‖_·
   : [@: R ring_commutative; z, w: R complex; ((z · w) ‖) = ((z ‖) · (w ‖))]
@@ -122,8 +123,8 @@ show let ‖_zero
 
 ## a complex number that is not `zero` hath a positive norm.
 show let ‖_positive
-  : [@: R continuum; z: R complex; apart: z ≠ zero; (z ‖) positive]
-  ^ {held ^ (z ‖_zero held) apart}
+  : [@: R continuum; z: R complex; nonzero: z ≠ zero; (z ‖) positive]
+  ^ {held ^ (z ‖_zero held) nonzero}
 
 show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)]
   ^ match ((z ‖) -) decide {

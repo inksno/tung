@@ -19,7 +19,9 @@ bring type/option.tung
 ## a list with a statically known first member.
 show type unempty: [A: *; *] { ‥′: [A; A list; A unempty] }
 
-let to_list: [@A: *; (first ‥′ leftover): A unempty; A list] ^ first ‥ leftover
+## the list beneath.
+show let to_list: [@A: *; (first ‥′ leftover): A unempty; A list]
+  ^ first ‥ leftover
 
 ## an unempty list as an ordinary list.
 bizen: [@A: *; (A unempty) hath_to (A list)] { convert ^ to_list }
@@ -43,43 +45,43 @@ bizen: unempty functor {
   (first ‥′ leftover) identity_map @A ^
     (first ‥′) leibnitz
       ({l: A list ^ (l functor~map identity) = l} recur list reflect {
-        head, _, proof ^ (head ‥) leibnitz proof
+        head, _, held ^ (head ‥) leibnitz held
       } leftover),
   (first ‥′ leftover) map_map f g ^
     ((first f $ g) ‥′) leibnitz (leftover functor~map_map f g)
 }
 
 bizen: [@A: *; (A unempty) semigroup_·] {
-  (first ‥′ leftover) · right ^ first ‥′ (leftover · (right to_list)),
+  (first ‥′ leftover) · l ^ first ‥′ (leftover · (l to_list)),
   (first ‥′ leftover) ·_· (followand ‥′ middle) (last ‥′ end) ^
     (first ‥′) leibnitz
       ({
         l: A list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
           = >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
-      } recur list reflect {head, _, proof ^ (head ‥) leibnitz proof} leftover)
+      } recur list reflect {head, _, held ^ (head ‥) leibnitz held} leftover)
 }
 
 bizen: unempty applicative {
-  a pure                              ^ a ‥′ empty,
+  a unit                              ^ a ‥′ empty,
   (first ‥′ leftover) apply (f ‥′ f…) ^
     (first f) ‥′ ((leftover map f) · ((first ‥ leftover) apply f…)),
-  (first ‥′ leftover) apply_identity_pure @A ^
+  (first ‥′ leftover) apply_identity_unit @A ^
     (first ‥′) leibnitz
       ({l: A list ^ ((l map identity) · empty) = l} recur list reflect {
-        head, _, proof ^ (head ‥) leibnitz proof
+        head, _, held ^ (head ‥) leibnitz held
       } leftover),
-  _ pure_apply_pure _                    ^ reflect,
+  _ unit_apply_unit _                    ^ reflect,
   (first ‥′ leftover) apply_apply @A f g ^
     ((first f $ g) ‥′) leibnitz
       ({
         l: A list ^
           (((l map f) · empty) map g $ · empty) = ((l map (f ▷ g)) · empty)
-      } recur list reflect {head, _, proof ^ ((head f $ g) ‥) leibnitz proof}
+      } recur list reflect {head, _, held ^ ((head f $ g) ‥) leibnitz held}
         leftover),
-  a pure_apply @A @B (f ‥′ f…) ^
+  a unit_apply @A @B (f ‥′ f…) ^
     ((a f) ‥′) leibnitz
       ({l: [A; B] list ^ ((a ‥ empty) applicative~apply l) = (l map (a ▶))}
-        recur list reflect {head, _, proof ^ ((a head) ‥) leibnitz proof} f…)
+        recur list reflect {head, _, held ^ ((a head) ‥) leibnitz held} f…)
 }
 
 ## flatten an unempty list of unempty lists by appending them in order.
@@ -88,11 +90,11 @@ let flat: [@A: *; first ‥′ leftover: (A unempty) unempty; A unempty]
 
 bizen: unempty monad {
   flat                              ^ flat,
-  _ pure_bind _                     ^ reflect,
-  (first ‥′ leftover) map_pure_flat ^
+  _ unit_bind _                     ^ reflect,
+  (first ‥′ leftover) map_unit_flat ^
     leftover gather_singletons (first ‥′ empty),
   m bind_bind f g ^
-    ((m map f $ flat) map g $ flat) lemma_to_list_=
+    ((m map f $ flat) map g $ flat) to_list_injective
       (m map {a ^ (a f) map g $ flat} $ flat) >{transit,
         (m map f $ flat) bind_to_list g,
         {l ^ l map (g ▷ to_list) $ monad~flat} leibnitz (m bind_to_list f),
@@ -104,7 +106,7 @@ bizen: unempty monad {
 }
 
 ## unempty lists with one list are one unempty list.
-let lemma_to_list_=
+show let to_list_injective
   : [@A: *; a, b: A unempty; equal: (a to_list) = (b to_list); a = b]
   ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
 

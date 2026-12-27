@@ -9,5 +9,5 @@ bring order/preorder.tung
 show let to_order: [@: R continuum; R order]
   ^ equal_from
     (order_make @R @({a, b ^ (b + (a -)) nonnegative} preorder_make {
-      a, b ^ (b + (a -)) nonnegative_proposition
+      a, b ^ (b + (a -)) nonnegative_is_proposition
     } bound~≤_reflect {_, _, _, ab, bc ^ ab bound~≤_transit bc}))

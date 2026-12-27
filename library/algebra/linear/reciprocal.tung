@@ -1,0 +1,125 @@
+bring algebra/hath_zero.tung
+bring algebra/linear/determinant.tung
+bring algebra/linear/matrix.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring class/equal_computed_to_equal.tung
+bring class/hath_to.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/natural_below.tung
+bring finite/natural_below_sum.tung
+bring logic/or.tung
+bring number/natural.tung
+
+# the reciprocal of a square matrix over a commutative ring. it hath one
+# just when its determinant divideth `one`; in a field, when that is not `zero`.
+
+## the adjugate: at `j` and `i`, the determinant of `A` with its row `i` made
+## `one` at the column `j` and `zero` elsewhere.
+show let adjugate
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n;
+    carrier matrix n n]
+  ^ comatch { j at i ^ (A replace i (j (kronecker @carrier))) determinant }
+
+let decide: [@n: ℕ; i, r: n natural_below; (i = r) ∨ (i ≠ r)] ^ match (i to
+  @ℕ) ≍_decide (r to @ℕ) {
+    equal inject₀ ^ (i to_injective r equal) inject₀,
+    apart inject₁ ^ {equal ^ ((to @ℕ) leibnitz equal) apart} inject₁
+  }
+
+## a matrix times its adjugate is its determinant times the identity.
+show let multiply_adjugate
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n;
+    i, r: n natural_below;
+    (i (A multiply (A adjugate)).at r) = ((A determinant) · (i kronecker r))]
+  ^ (
+    let row: (i A.at) = {c ^ n Σ {j ^ (i A.at j) · (j kronecker c)}} ^ {
+      c ^
+        ((n Σ_kronecker c (i A.at)) symmetry) transit
+          (n Σ_agree {j ^ (c kronecker j) · (i A.at j)} {
+            j ^ (i A.at j) · (j kronecker c)
+          } {j ^ (j kronecker_· c (i A.at j)) symmetry})
+    } equal~extend
+    let whole
+      : (i (A multiply (A adjugate)).at r) =
+        ((A replace r (i A.at)) determinant)
+      ^ ((A determinant_Σ r n (i A.at) (kronecker @carrier)) symmetry) transit
+        ({v ^ (A replace r v) determinant} leibnitz (row symmetry))
+    yield match i decide r {
+      equal inject₀ ^ >{transit,
+        whole,
+        {q ^ (A replace r (q A.at)) determinant} leibnitz equal,
+        determinant leibnitz (A replace_self r),
+        ((A determinant) ·_one) symmetry,
+        ((A determinant) ·) leibnitz ((r kronecker_reflect) symmetry),
+        {q ^ (A determinant) · (q kronecker r)} leibnitz (equal symmetry)
+      },
+      apart inject₁ ^ >{transit,
+        whole,
+        (A replace r (i A.at)) determinant_alternate i r apart
+          ((A replace_other r i (i A.at) {equal ^ (equal symmetry) apart})
+            transit ((A replace_here r (i A.at)) symmetry)),
+        ((A determinant) ·_zero) symmetry,
+        ((A determinant) ·) leibnitz ((i kronecker_apart r apart) symmetry)
+      }
+    }
+  )
+
+## the reciprocal, where `u` times the determinant is `one`.
+show let reciprocate
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n; u: carrier;
+    carrier matrix n n]
+  ^ comatch { j at i ^ u · (j (A adjugate).at i) }
+
+## a matrix times its reciprocal is the identity.
+show let ·_reciprocate
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n; u: carrier;
+    unit: ((A determinant) · u) = one; (A · (A reciprocate u)) = one]
+  ^ (A · (A reciprocate u)) matrix~extend one {
+    i, r ^ >{transit,
+      n Σ_agree {j ^ (i A.at j) · (u · (j (A adjugate).at r))} {
+        j ^ u · ((i A.at j) · (j (A adjugate).at r))
+      } {
+        j ^ >{‥, i A.at j, u, j (A adjugate).at r, list~empty} solve
+          (v₀ · (v₁ · v₂)) (v₁ · (v₀ · v₂)) reflect
+      },
+      (u ·_Σ n {j ^ (i A.at j) · (j (A adjugate).at r)}) symmetry,
+      (u ·) leibnitz (A multiply_adjugate i r),
+      >{‥, u, A determinant, i kronecker r, list~empty} solve (v₀ · (v₁ · v₂))
+        ((v₁ · v₀) · v₂) reflect,
+      (_ · (i kronecker r)) leibnitz unit,
+      (i kronecker r) one_·
+    }
+  }
+
+## matrices whose product is the identity one way about are reciprocals the
+## other.
+show let reciprocal_flip
+  : [@: carrier ring_commutative; @n: ℕ; A, B: carrier matrix n n;
+    whole: (A · B) = one; (B · A) = one]
+  ^ (
+    let unit: ((B determinant) · (A determinant)) = one ^ >{transit,
+      (B determinant) ring_commutative~·_commute (A determinant),
+      (A determinant_· B) symmetry,
+      determinant leibnitz whole,
+      determinant_one
+    }
+    let C ^ B reciprocate (A determinant)
+    let same: A = C ^ >{transit,
+      (A ·_one) symmetry,
+      (A ·) leibnitz ((B ·_reciprocate (A determinant) unit) symmetry),
+      (A ·_· B C) symmetry,
+      (_ · C) leibnitz whole,
+      C one_·
+    }
+    yield ((B ·) leibnitz same) transit (B ·_reciprocate (A determinant) unit)
+  )
+
+## a reciprocal times its matrix is the identity.
+show let reciprocate_·
+  : [@: carrier ring_commutative; @n: ℕ; A: carrier matrix n n; u: carrier;
+    unit: ((A determinant) · u) = one; ((A reciprocate u) · A) = one]
+  ^ A reciprocal_flip (A reciprocate u) (A ·_reciprocate u unit)

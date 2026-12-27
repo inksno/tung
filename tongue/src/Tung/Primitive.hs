@@ -286,7 +286,7 @@ hostBindings =
   map fst pureBindings
     ++ [
          -- effects: actions that only the runner performeth.
-         effect "effect_pure" ["a"] [variable "a"] (action (variable "a")),
+         effect "effect_unit" ["a"] [variable "a"] (action (variable "a")),
          effect "effect_bind" ["a", "b"] [action (variable "a"), HostArrow [variable "a"] (action (variable "b"))] (action (variable "b")),
          effect "write" [] [textType] (action oneType),
          effect "read" [] [] (action (optionType textType)),
@@ -418,7 +418,7 @@ pureBindings =
       UnaryBinding "negate_integer" integer integer negate,
       BinaryBinding "subtract_natural" natural natural natural \a b -> if b > a then 0 else a - b,
       BinaryBinding "multiply_integer" integer integer integer (*),
-      BinaryBinding "divide_leftover_integer" integer integer (pairCodec integer integer) \a b -> if b == 0 then (0, a) else euclidean a b,
+      BinaryBinding "divide_remainder_integer" integer integer (pairCodec integer integer) \a b -> if b == 0 then (0, a) else euclidean a b,
       BinaryBinding "add_float" float float float (+),
       BinaryBinding "subtract_float" float float float (-),
       BinaryBinding "multiply_float" float float float (*),
@@ -450,7 +450,7 @@ pureBindings =
       BinaryBinding "at_most_natural" natural natural truth (<=),
       BinaryBinding "add_natural" natural natural natural (+),
       BinaryBinding "multiply_natural" natural natural natural (*),
-      BinaryBinding "divide_leftover_natural" natural natural (pairCodec natural natural) \a b -> if b == 0 then (0, a) else (a `div` b, a `mod` b),
+      BinaryBinding "divide_remainder_natural" natural natural (pairCodec natural natural) \a b -> if b == 0 then (0, a) else (a `div` b, a `mod` b),
       UnaryBinding "natural_to_string" natural text show
     ]
   where

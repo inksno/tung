@@ -6,7 +6,7 @@ bring order/order_decidable.tung
 
 show ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=
 
-## a partial order in which every pair is comparable.
+## a boolean partial order in which every pair is comparable.
 show class order_total_decidable: [A: *; *] A order_decidable {
   ⊑_total: [a, b: A; (((a ⊑ b) ≍ nay) ⊑ (b ⊑ a)) = yea]
 }

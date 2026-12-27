@@ -1,5 +1,5 @@
 bring algebra/hath_add.tung
-bring algebra/hath_divide_leftover.tung
+bring algebra/hath_divide_remainder.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/hath_one.tung
@@ -36,11 +36,11 @@ type ℕ: * {
 ## written `0`.
 show ℕ, next
 
-## the operations are host bindings, and the bizens give ℕ equality, order, and
-## semiring building.
-## a binding with a body after `foreign` computeth natively on literals and,
-## on other inputs, unfoldeth that structural model, so proofs can reason
-## about it.
+# the operations are host bindings, and the bizens give ℕ equality, order, and
+# semiring building.
+# a binding with a body after `foreign` computeth natively on literals and,
+# on other inputs, unfoldeth that structural model, so proofs can reason
+# about it.
 let equal_computed: [ℕ; ℕ; 𝟚] ^ 'equal_natural' foreign {
   0,      0      ^ yea,
   0,      _ next ^ nay,
@@ -71,19 +71,19 @@ let multiply: [ℕ; ℕ; ℕ] ^ 'multiply_natural' foreign {
   m, k next ^ (m multiply k) add m
 }
 
-## one step of dividing by `e next`: the leftover groweth until it reacheth
+## one step of dividing by `e next`: the remainder groweth until it reacheth
 ## `e`, and then the quotient groweth instead.
 let divide_step: [e: ℕ; q ⸴ r: ℕ ∧ ℕ; ℕ ∧ ℕ]
   ^ (r ≍ e) if ((q next) ⸴ 0) (q ⸴ (r next))
 
-## the quotient and leftover of dividing a number by `e next`.
+## the quotient and remainder of dividing a number by `e next`.
 let divide: [ℕ; ℕ; ℕ ∧ ℕ] ^ {
   0,      _ ^ 0 ⸴ 0,
   n next, e ^ e divide_step (n divide e)
 }
 
-## dividing by `0` giveth the quotient `0` and the dividend as leftover.
-let divide_leftover: [ℕ; ℕ; ℕ ∧ ℕ] ^ 'divide_leftover_natural' foreign {
+## dividing by `0` giveth the quotient `0` and the dividend as remainder.
+let divide_remainder: [ℕ; ℕ; ℕ ∧ ℕ] ^ 'divide_remainder_natural' foreign {
   n, 0      ^ 0 ⸴ n,
   n, e next ^ n divide e
 }
@@ -106,47 +106,45 @@ bizen: ℕ hath_· { · ^ multiply }
 
 bizen: ℕ hath_one { one ^ 1 }
 
-bizen: ℕ hath_% { % ^ divide_leftover }
+bizen: ℕ hath_% { % ^ divide_remainder }
 
 bizen: ℕ hath_to string { convert ^ to_string }
 
-## the laws below are proved by induction on the structural models.
-let lemma_⊑_reflect: [a: ℕ; (a ⊑ a) = yea] ^ match a {
+# the laws below are proved by induction on the structural models.
+let ⊑_reflect: [a: ℕ; (a ⊑ a) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_⊑_reflect
+  a′ next ^ a′ ⊑_reflect
 }
 
-let lemma_⊑_antisymmetry: [a, b: ℕ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea]
-  ^ match a, b {
-    0,       0       ^ reflect,
-    0,       _ next  ^ reflect,
-    _ next,  0       ^ reflect,
-    a′ next, b′ next ^ a′ lemma_⊑_antisymmetry b′
-  }
+let ⊑_antisymmetry: [a, b: ℕ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea] ^ match a, b {
+  0,       0       ^ reflect,
+  0,       _ next  ^ reflect,
+  _ next,  0       ^ reflect,
+  a′ next, b′ next ^ a′ ⊑_antisymmetry b′
+}
 
-let lemma_⊑_transit: [a, b, c: ℕ; >{⊑, a ⊑ b, b ⊑ c, a ⊑ c} = yea]
-  ^ match a, b, c {
-    0, _, _ ^ match b ⊑ c {
-      yea;
-      nay ^ reflect
-    },
-    _ next,  0,       _ ^ reflect,
-    a′ next, b′ next, 0 ^ match a′ ⊑ b′ {
-      yea;
-      nay ^ reflect
-    },
-    a′ next, b′ next, c′ next ^ a′ lemma_⊑_transit b′ c′
-  }
+let ⊑_transit: [a, b, c: ℕ; >{⊑, a ⊑ b, b ⊑ c, a ⊑ c} = yea] ^ match a, b, c {
+  0, _, _ ^ match b ⊑ c {
+    yea;
+    nay ^ reflect
+  },
+  _ next,  0,       _ ^ reflect,
+  a′ next, b′ next, 0 ^ match a′ ⊑ b′ {
+    yea;
+    nay ^ reflect
+  },
+  a′ next, b′ next, c′ next ^ a′ ⊑_transit b′ c′
+}
 
-let lemma_⊑_total: [a, b: ℕ; (((a ⊑ b) ≍ nay) ⊑ (b ⊑ a)) = yea] ^ match a, b {
+let ⊑_total: [a, b: ℕ; (((a ⊑ b) ≍ nay) ⊑ (b ⊑ a)) = yea] ^ match a, b {
   0,       _       ^ reflect,
   _ next,  0       ^ reflect,
-  a′ next, b′ next ^ a′ lemma_⊑_total b′
+  a′ next, b′ next ^ a′ ⊑_total b′
 }
 
-let lemma_zero_+: [a: ℕ; (0 + a) = a] ^ match a {
+let zero_+: [a: ℕ; (0 + a) = a] ^ match a {
   0       ^ reflect,
-  a′ next ^ next leibnitz (a′ lemma_zero_+)
+  a′ next ^ next leibnitz (a′ zero_+)
 }
 
 ## adding to a number's next is the next of the sum.
@@ -155,121 +153,117 @@ show let next_+: [a, b: ℕ; ((a next) + b) = ((a + b) next)] ^ match b {
   b′ next ^ next leibnitz (a next_+ b′)
 }
 
-let lemma_+_+: [a, b, c: ℕ; ((a + b) + c) = (a + (b + c))] ^ match c {
+let +_+: [a, b, c: ℕ; ((a + b) + c) = (a + (b + c))] ^ match c {
   0       ^ reflect,
-  c′ next ^ next leibnitz (a lemma_+_+ b c′)
+  c′ next ^ next leibnitz (a +_+ b c′)
 }
 
-let lemma_+_commute: [a, b: ℕ; (a + b) = (b + a)] ^ match b {
-  0       ^ (a lemma_zero_+) symmetry,
-  b′ next ^
-    (next leibnitz (a lemma_+_commute b′)) transit ((b′ next_+ a) symmetry)
+let +_commute: [a, b: ℕ; (a + b) = (b + a)] ^ match b {
+  0       ^ (a zero_+) symmetry,
+  b′ next ^ (next leibnitz (a +_commute b′)) transit ((b′ next_+ a) symmetry)
 }
 
-## (p + q) + (r + s) regroupeth as (p + r) + (q + s).
-let lemma_+_trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]
-  ^ (
-    let inner: [(b + (c + d)) = (c + (b + d))] ^ >{transit,
-      (b lemma_+_+ c d) symmetry,
-      (_ + d) leibnitz (b lemma_+_commute c),
-      c lemma_+_+ b d
-    }
-    yield >{transit,
-      a lemma_+_+ b (c + d),
-      (a +) leibnitz inner,
-      (a lemma_+_+ c (b + d)) symmetry
-    }
-  )
+## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)`.
+let +_trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ^ (
+  let inner: [(b + (c + d)) = (c + (b + d))] ^ >{transit,
+    (b +_+ c d) symmetry,
+    (_ + d) leibnitz (b +_commute c),
+    c +_+ b d
+  }
+  yield >{transit,
+    a +_+ b (c + d),
+    (a +) leibnitz inner,
+    (a +_+ c (b + d)) symmetry
+  }
+)
 
-let lemma_zero_·: [a: ℕ; (0 · a) = 0] ^ match a {
+let zero_·: [a: ℕ; (0 · a) = 0] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_zero_·
+  a′ next ^ a′ zero_·
 }
 
-let lemma_one_·: [a: ℕ; (1 · a) = a] ^ match a {
+let one_·: [a: ℕ; (1 · a) = a] ^ match a {
   0       ^ reflect,
-  a′ next ^ next leibnitz (a′ lemma_one_·)
+  a′ next ^ next leibnitz (a′ one_·)
 }
 
-let lemma_·_+: [a, b, c: ℕ; (a · (b + c)) = ((a · b) + (a · c))] ^ match c {
+let ·_+: [a, b, c: ℕ; (a · (b + c)) = ((a · b) + (a · c))] ^ match c {
   0       ^ reflect,
-  c′ next ^
-    ((_ + a) leibnitz (a lemma_·_+ b c′)) transit ((a · b) lemma_+_+ (a · c′) a)
+  c′ next ^ ((_ + a) leibnitz (a ·_+ b c′)) transit ((a · b) +_+ (a · c′) a)
 }
 
-let lemma_+_·: [a, b, c: ℕ; ((a + b) · c) = ((a · c) + (b · c))] ^ match c {
+let +_·: [a, b, c: ℕ; ((a + b) · c) = ((a · c) + (b · c))] ^ match c {
   0       ^ reflect,
   c′ next ^
-    ((_ + (a + b)) leibnitz (a lemma_+_· b c′)) transit
-      ((a · c′) lemma_+_trade (b · c′) a b)
+    ((_ + (a + b)) leibnitz (a +_· b c′)) transit
+      ((a · c′) +_trade (b · c′) a b)
 }
 
-let lemma_·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ match c {
+let ·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ match c {
   0       ^ reflect,
   c′ next ^
-    ((_ + (a · b)) leibnitz (a lemma_·_· b c′)) transit
-      ((a lemma_·_+ (b · c′) b) symmetry)
+    ((_ + (a · b)) leibnitz (a ·_· b c′)) transit ((a ·_+ (b · c′) b) symmetry)
 }
 
 bizen: ℕ order_decidable {
-  ⊑_reflect      ^ lemma_⊑_reflect,
-  ⊑_antisymmetry ^ lemma_⊑_antisymmetry,
-  ⊑_transit      ^ lemma_⊑_transit,
+  ⊑_reflect      ^ ⊑_reflect,
+  ⊑_antisymmetry ^ ⊑_antisymmetry,
+  ⊑_transit      ^ ⊑_transit,
   ## antisymmetry holdeth in `=`, by sound equality.
   a ⊑_= b below above ^
-    a lemma_≍_= b
+    a ≍_= b
       ((_ ⊑ (a ≍ b)) yea_transport above
-        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below
-          (a lemma_⊑_antisymmetry b)))
+        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below (a ⊑_antisymmetry b)))
 }
 
-bizen: ℕ order_total_decidable { ⊑_total ^ lemma_⊑_total }
+bizen: ℕ order_total_decidable { ⊑_total ^ ⊑_total }
 
 bizen: ℕ monoid_+ {
-  +_+      ^ lemma_+_+,
-  zero_+   ^ lemma_zero_+,
+  +_+      ^ +_+,
+  zero_+   ^ zero_+,
   _ +_zero ^ reflect
 }
 
 bizen: ℕ monoid_· {
-  ·_·   ^ lemma_·_·,
-  one_· ^ lemma_one_·,
-  ·_one ^ lemma_zero_+
+  ·_·   ^ ·_·,
+  one_· ^ one_·,
+  ·_one ^ zero_+
 }
 
 bizen: ℕ semiring {
-  +_commute ^ lemma_+_commute,
-  ·_+       ^ lemma_·_+,
-  +_·       ^ lemma_+_·,
-  a zero_·  ^ a lemma_zero_·,
+  +_commute ^ +_commute,
+  ·_+       ^ ·_+,
+  +_·       ^ +_·,
+  a zero_·  ^ a zero_·,
   _ ·_zero  ^ reflect
 }
 
 ## boolean equality of naturals agreeth with `=`.
-let lemma_≍_=: [a, b: ℕ; equal: (a ≍ b) = yea; a = b] ^ match a, b {
+let ≍_=: [a, b: ℕ; equal: (a ≍ b) = yea; a = b] ^ match a, b {
   0,       0       ^ reflect,
   0,       _ next  ^ match equal {},
   _ next,  0       ^ match equal {},
-  a′ next, b′ next ^ next leibnitz (a′ lemma_≍_= b′ equal)
+  a′ next, b′ next ^ next leibnitz (a′ ≍_= b′ equal)
 }
 
-let lemma_≍_reflect: [a: ℕ; (a ≍ a) = yea] ^ match a {
+let ≍_reflect: [a: ℕ; (a ≍ a) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_≍_reflect
+  a′ next ^ a′ ≍_reflect
 }
 
 bizen: ℕ ≍_to_= {
-  ≍_=       ^ lemma_≍_=,
-  ≍_reflect ^ lemma_≍_reflect
+  ≍_=       ^ ≍_=,
+  ≍_reflect ^ ≍_reflect
 }
 
 ## `next` is injective.
-show let next_inject: [@a, @b: ℕ; reflect: (a next) = (b next); a = b] ^ reflect
+show let next_injective: [@a, @b: ℕ; reflect: (a next) = (b next); a = b]
+  ^ reflect
 
-## the same sums with one right term have the same left terms.
+## the same sums with one hind term have the same fore terms.
 show let +_cancel: [a, b, c: ℕ; equal: (b + a) = (c + a); b = c] ^ match a {
   0       ^ equal,
-  a′ next ^ a′ +_cancel b c (equal next_inject)
+  a′ next ^ a′ +_cancel b c (equal next_injective)
 }
 
 ## adding and then taking away the same number giveth the number back.
@@ -279,10 +273,10 @@ show let +_∸: [a, b: ℕ; ((a + b) ∸ b) = a] ^ match b {
 }
 
 ## the last two of three summands may swap places.
-let lemma_+_turn: [a, b, c: ℕ; ((a + b) + c) = ((a + c) + b)] ^ >{transit,
-  a lemma_+_+ b c,
-  (a +) leibnitz (b lemma_+_commute c),
-  (a lemma_+_+ c b) symmetry
+let +_commute_hind: [a, b, c: ℕ; ((a + b) + c) = ((a + c) + b)] ^ >{transit,
+  a +_+ b c,
+  (a +) leibnitz (b +_commute c),
+  (a +_+ c b) symmetry
 }
 
 ## multiplying by a number's next addeth one more copy.
@@ -290,16 +284,16 @@ show let next_·: [a, b: ℕ; ((a next) · b) = ((a · b) + b)] ^ match b {
   0       ^ reflect,
   b′ next ^
     ((_ + (a next)) leibnitz (a next_· b′)) transit
-      (next leibnitz ((a · b′) lemma_+_turn b′ a))
+      (next leibnitz ((a · b′) +_commute_hind b′ a))
 }
 
 ## multiplication is commutative.
 show let ·_commute: [a, b: ℕ; (a · b) = (b · a)] ^ match b {
-  0       ^ (a lemma_zero_·) symmetry,
+  0       ^ (a zero_·) symmetry,
   b′ next ^ ((_ + a) leibnitz (a ·_commute b′)) transit ((b′ next_· a) symmetry)
 }
 
-## products with one former factor above zero have the same latter factors.
+## products with one fore factor above zero have the same hind factors.
 show let cancel_·: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a = b]
   ^ match a, b {
     0,       0       ^ reflect,
@@ -329,29 +323,28 @@ show let <_nay: [a, b: ℕ; above: ((a next) ⊑ b) = nay; (b ⊑ a) = yea]
     a′ next, b′ next ^ a′ <_nay b′ above
   }
 
-let lemma_⊑_next: [a: ℕ; (a ⊑ (a next)) = yea] ^ match a {
+let ⊑_next: [a: ℕ; (a ⊑ (a next)) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ lemma_⊑_next
+  a′ next ^ a′ ⊑_next
 }
 
-## a number is at most a sum where it is the latter term.
-show let ⊑_+_latter: [a, b: ℕ; (a ⊑ (b + a)) = yea] ^ match a {
+## a number is at most a sum where it is the hind term.
+show let ⊑_+_hind: [a, b: ℕ; (a ⊑ (b + a)) = yea] ^ match a {
   0       ^ reflect,
-  a′ next ^ a′ ⊑_+_latter b
+  a′ next ^ a′ ⊑_+_hind b
 }
 
-## a number is at most a sum where it is the former term.
-show let ⊑_+_former: [a, b: ℕ; (a ⊑ (a + b)) = yea]
-  ^ (a ⊑ _) yea_transport (b lemma_+_commute a) (a ⊑_+_latter b)
+## a number is at most a sum where it is the fore term.
+show let ⊑_+_fore: [a, b: ℕ; (a ⊑ (a + b)) = yea]
+  ^ (a ⊑ _) yea_transport (b +_commute a) (a ⊑_+_hind b)
 
 ## every number is below its next.
-show let <_next: [a: ℕ; a < (a next)] ^ a lemma_⊑_reflect
+show let <_next: [a: ℕ; a < (a next)] ^ a ⊑_reflect
 
 ## being below goeth through.
 show let <_transit: [a, b, c: ℕ; a < b; b < c; a < c] ^ {
   d₀, d₁ ^
-    (a next) ⊑_yea_transit b c d₀
-      (b ⊑_yea_transit (b next) c (b lemma_⊑_next) d₁)
+    (a next) ⊑_yea_transit b c d₀ (b ⊑_yea_transit (b next) c (b ⊑_next) d₁)
 }
 
 ## no number is below itself.
@@ -361,21 +354,20 @@ show let <_self: [a: ℕ; a < a; 𝟘] ^ match a {
 }
 
 ## everything below `n` is accessible, by induction on `n`.
-let lemma_<_accessible: [a, b: ℕ; held: b < a; ℕ accessible < b] ^ match a {
+let <_accessible: [a, b: ℕ; held: b < a; ℕ accessible < b] ^ match a {
   0       ^ match held {},
   a′ next ^ {
-    c: ℕ, q: c < b ^
-      a′ lemma_<_accessible c ((c next) ⊑_yea_transit b a′ q held)
+    c: ℕ, q: c < b ^ a′ <_accessible c ((c next) ⊑_yea_transit b a′ q held)
   } access
 }
 
-show let <_wellfounded: ℕ wellfounded < ^ {n ^ (n lemma_<_accessible) access}
+show let <_wellfounded: ℕ wellfounded < ^ {n ^ (n <_accessible) access}
 
-## `p` holdeth a quotient and leftover that rebuild `n` when dividing by `e
-## next`.
+## `q` and `r` are a quotient and remainder that rebuild `n` when dividing by
+## `e next`.
 let rebuild: [n, e: ℕ; q ⸴ r: ℕ ∧ ℕ; *] ^ ((q · (e next)) + r) = n
 
-## `p` holdeth a leftover at most `e`.
+## the remainder `r` is at most `e`.
 let bound: [e: ℕ; _ ⸴ r: ℕ ∧ ℕ; *] ^ (r ⊑ e) = yea
 
 ## a number at most `b` that is not `b` is below it.
@@ -387,7 +379,7 @@ show let ⊑_≭: [a, b: ℕ; held: (a ⊑ b) = yea; apart: (a ≍ b) = nay; a <
     a′ next, b′ next ^ a′ ⊑_≭ b′ held apart
   }
 
-let lemma_divide_step_rebuild
+let divide_step_rebuild
   : [n, e: ℕ; p: ℕ ∧ ℕ; held: n rebuild e p;
     (n next) rebuild e (e divide_step p)]
   ^ match p {
@@ -395,50 +387,47 @@ let lemma_divide_step_rebuild
       (r ≍ e) inspect @𝟚 @{
         c: 𝟚 ^ (n next) rebuild e (c if ((q next) ⸴ 0) (q ⸴ (r next)))
       } {
-        yea, known ^ >{transit,
+        yea, equal ^ >{transit,
           (_ + (q next)) leibnitz (q next_· e),
-          next leibnitz ((q · e) lemma_+_turn e q),
-          {a ^ <{+, q · e, q, a} next} leibnitz
-            ((r lemma_≍_= e known) symmetry),
+          next leibnitz ((q · e) +_commute_hind e q),
+          {a ^ <{+, q · e, q, a} next} leibnitz ((r ≍_= e equal) symmetry),
           next leibnitz held
         },
         nay, _ ^ next leibnitz held
       }
   }
 
-let lemma_divide_step_bound
+let divide_step_bound
   : [e: ℕ; p: ℕ ∧ ℕ; held: e bound p; e bound (e divide_step p)]
   ^ match p {
     q ⸴ r ^
       (r ≍ e) inspect @𝟚 @{c ^ e bound (c if ((q next) ⸴ 0) (q ⸴ (r next)))} {
         yea, _     ^ reflect,
-        nay, known ^ r ⊑_≭ e held known
+        nay, equal ^ r ⊑_≭ e held equal
       }
   }
 
-let lemma_divide_rebuild: [a, b: ℕ; a rebuild b (a divide b)] ^ match a {
-  0       ^ (b next) lemma_zero_·,
-  a′ next ^
-    a′ lemma_divide_step_rebuild b (a′ divide b) (a′ lemma_divide_rebuild b)
+let divide_rebuild: [a, b: ℕ; a rebuild b (a divide b)] ^ match a {
+  0       ^ (b next) zero_·,
+  a′ next ^ a′ divide_step_rebuild b (a′ divide b) (a′ divide_rebuild b)
 }
 
-let lemma_divide_bound: [a, b: ℕ; b bound (a divide b)] ^ match a {
+let divide_bound: [a, b: ℕ; b bound (a divide b)] ^ match a {
   0       ^ reflect,
-  a′ next ^ b lemma_divide_step_bound (a′ divide b) (a′ lemma_divide_bound b)
+  a′ next ^ b divide_step_bound (a′ divide b) (a′ divide_bound b)
 }
 
-## the quotient and leftover of dividing by `e next` rebuild the dividend
-## number.
+## the quotient and remainder of dividing by `e next` rebuild the dividend.
 show let %_rebuild
   : [n, e, q, r: ℕ; divided: (n % (e next)) = (q ⸴ r); ((q · (e next)) + r) = n]
   ^ divided rewrite @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(n rebuild e)
-    (n lemma_divide_rebuild e)
+    (n divide_rebuild e)
 
-## the leftover of dividing by `e next` is at most `e`.
-show let %_leftover
+## the remainder of dividing by `e next` is at most `e`.
+show let %_remainder
   : [n, e, q, r: ℕ; divided: (n % (e next)) = (q ⸴ r); (r ⊑ e) = yea]
   ^ divided rewrite @(ℕ ∧ ℕ) @(n divide e) @(q ⸴ r) @(e bound)
-    (n lemma_divide_bound e)
+    (n divide_bound e)
 
 ## taking away at most `e` and adding it back giveth `e`.
 show let ∸_+: [a, b: ℕ; below: (b ⊑ a) = yea; ((a ∸ b) + b) = a] ^ match a, b {
@@ -452,44 +441,44 @@ show let ∸_+: [a, b: ℕ; below: (b ⊑ a) = yea; ((a ∸ b) + b) = a] ^ match
 ## is on the right, where `+` waiteth for it and unfoldeth no literal.
 let at_most: [a, b: ℕ; *] ^ (a +) fibre b
 
-let lemma_⊑_≤: [a, b: ℕ; below: (a ⊑ b) = yea; a at_most b] ^ comatch {
+let ⊑_≤: [a, b: ℕ; below: (a ⊑ b) = yea; a at_most b] ^ comatch {
   preimage ^ b ∸ a,
   reach    ^ (a +_commute (b ∸ a)) transit (b ∸_+ a below)
 }
 
-let lemma_≤_⊑: [a, b: ℕ; below: a at_most b; (a ⊑ b) = yea]
-  ^ (a ⊑ _) yea_transport (below.reach) (a ⊑_+_former (below.preimage))
+let ≤_⊑: [a, b: ℕ; below: a at_most b; (a ⊑ b) = yea]
+  ^ (a ⊑ _) yea_transport (below.reach) (a ⊑_+_fore (below.preimage))
 
 bizen: ℕ order {
-  ≤                 ^ at_most,
-  a ≤_proposition b ^
-    ≍_to_=_set fibre_proposition (a +) {
+  ≤                    ^ at_most,
+  a ≤_is_proposition b ^
+    ≍_to_=_is_set fibre_is_proposition (a +) {
       c₀, c₁, equal ^
         a +_cancel c₀ c₁ >{transit, c₀ +_commute a, equal, a +_commute c₁}
     } b,
-  a ≤_reflect           ^ a lemma_⊑_≤ a (a ⊑_reflect),
+  a ≤_reflect           ^ a ⊑_≤ a (a ⊑_reflect),
   a ≤_transit b c ab bc ^
-    a lemma_⊑_≤ c (a ⊑_yea_transit b c (a lemma_≤_⊑ b ab) (b lemma_≤_⊑ c bc)),
-  a ≤_= b ab ba ^ a ⊑_= b (a lemma_≤_⊑ b ab) (b lemma_≤_⊑ a ba)
+    a ⊑_≤ c (a ⊑_yea_transit b c (a ≤_⊑ b ab) (b ≤_⊑ c bc)),
+  a ≤_= b ab ba ^ a ⊑_= b (a ≤_⊑ b ab) (b ≤_⊑ a ba)
 }
 
 bizen: ℕ ⊑_to_≤ {
-  ⊑_≤ ^ lemma_⊑_≤,
-  ≤_⊑ ^ lemma_≤_⊑
+  ⊑_≤ ^ ⊑_≤,
+  ≤_⊑ ^ ≤_⊑
 }
 
 # it cometh after the two orders, which its `⊔` is found by.
 bizen: ℕ semilattice_upper_bounded {
   ⟂     ^ 0,
-  a ⟂_≤ ^ 0 lemma_⊑_≤ a reflect
+  a ⟂_≤ ^ 0 ⊑_≤ a reflect
 }
 
 ## taking away never groweth a number.
 show let ∸_⊑: [a, b: ℕ; ((a ∸ b) ⊑ a) = yea] ^ match a, b {
-  _,       0       ^ a lemma_⊑_reflect,
+  _,       0       ^ a ⊑_reflect,
   0,       _ next  ^ reflect,
   a′ next, b′ next ^
-    (a′ ∸ b′) ⊑_yea_transit a′ (a′ next) (a′ ∸_⊑ b′) (a′ lemma_⊑_next)
+    (a′ ∸ b′) ⊑_yea_transit a′ (a′ next) (a′ ∸_⊑ b′) (a′ ⊑_next)
 }
 
 ## nothing is left when taking from zero.

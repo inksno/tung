@@ -1,0 +1,38 @@
+bring algebra/monoid_multiply.tung
+bring equal.tung
+bring number/natural.tung
+
+# powers in any monoid. `algebra/ring_commutative.tung` hath the power of a
+# product, which needeth factors that commute.
+
+## `a power n` multiplieth `n` copies of `a`.
+show let power: [@: carrier monoid_·; a: carrier; ℕ; carrier] ^ {
+  0      ^ one,
+  m next ^ a · (a power m)
+}
+
+## a further factor may come after as well as before.
+show let power_·
+  : [@: carrier monoid_·; a: carrier; n: ℕ;
+    ((a power n) · a) = (a · (a power n))]
+  ^ match n {
+    0      ^ (a one_·) transit ((a ·_one) symmetry),
+    m next ^ (a ·_· (a power m) a) transit ((a ·) leibnitz (a power_· m))
+  }
+
+## a double power is the power of the square.
+show let power_double
+  : [@: carrier monoid_·; a: carrier; n: ℕ;
+    (a power (n double)) = ((a · a) power n)]
+  ^ match n {
+    0      ^ reflect,
+    m next ^
+      ({p ^ a · (a · p)} leibnitz (a power_double m)) transit
+        ((a ·_· a ((a · a) power m)) symmetry)
+  }
+
+show let one_power: [@: carrier monoid_·; n: ℕ; ((one @carrier) power n) = one]
+  ^ match n {
+    0      ^ reflect,
+    m next ^ ((one · _) leibnitz (m one_power)) transit (one one_·)
+  }

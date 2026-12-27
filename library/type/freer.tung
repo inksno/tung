@@ -1,12 +1,13 @@
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
+bring class/functor/monad_bind.tung
 bring equal.tung
 bring oid/category.tung
 bring oid/semigroupoid.tung
 
 ## a computation: either an outcome, or one request and the continuation that
-## receiveth its answer. a request `X F` asketh for a `X`; F need not be a
+## receiveth its answer. a request `X F` asketh for an `X`; F need not be a
 ## functor, and the type stayeth tightly positive, so every function below
 ## recurreth structurally.
 show type freer: [F: [*; *]; A: *; *] {
@@ -31,48 +32,17 @@ show let map
 show let flat: [@F: [*; *]; @A: *; program: F freer (F freer A); F freer A]
   ^ program bind identity
 
-## mapping by `identity` keepeth a program, by induction on its requests.
-let lemma_identity_map
-  : [@F: [*; *]; @A: *; program: F freer A; (program map {a ^ a}) = program]
+## binding to `done` keepeth a program, by induction on its requests.
+let bind_done
+  : [@F: [*; *]; @A: *; program: F freer A; (program bind done) = program]
   ^ match program {
     _ done                ^ reflect,
     request more continue ^
-      (request more) leibnitz
-        ({answer ^ (answer continue) lemma_identity_map} extend)
-  }
-
-## mapping twice is mapping once with the composite.
-let map_map
-  : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; B]; g: [B; C];
-    <{map, program, f, g} = (program map {a ^ a f $ g})]
-  ^ match program {
-    _ done                ^ reflect,
-    request more continue ^
-      (request more) leibnitz ({answer ^ (answer continue) map_map f g} extend)
-  }
-
-## flattening a program whose outcomes are wrapped in `done` keepeth it.
-let map_done_flat
-  : [@F: [*; *]; @A: *; program: F freer A; ((program map done) flat) = program]
-  ^ match program {
-    _ done                ^ reflect,
-    request more continue ^
-      (request more) leibnitz
-        ({answer ^ (answer continue) map_done_flat} extend)
-  }
-
-## mapping into programs and then flattening is binding.
-let map_flat
-  : [@F: [*; *]; @A, @B: *; program: F freer A; f: [A; F freer B];
-    ((program map f) flat) = (program bind f)]
-  ^ match program {
-    _ done                ^ reflect,
-    request more continue ^
-      (request more) leibnitz ({answer ^ (answer continue) map_flat f} extend)
+      (request more) leibnitz ({answer ^ (answer continue) bind_done} extend)
   }
 
 ## binding twice is binding once to the bound continuation.
-let lemma_bind_bind
+let bind_bind
   : [@F: [*; *]; @A, @B, @C: *; program: F freer A; f: [A; F freer B];
     g: [B; F freer C];
     <{bind, program, f, g} = (program bind {a ^ (a f) bind g})]
@@ -80,7 +50,7 @@ let lemma_bind_bind
     _ done                ^ reflect,
     request more continue ^
       (request more) leibnitz
-        ({answer ^ (answer continue) lemma_bind_bind f g} extend)
+        ({answer ^ (answer continue) bind_bind f g} extend)
   }
 
 ## interpret a program: `handle` answereth each request by calling its
@@ -93,32 +63,34 @@ show let gather
       request handle {answer ^ leaf gather handle (answer continue)}
   }
 
-## general mapping and right-identity proofs need function extensionality
-## to make pointwise continuation proofs into equality of `more` programs.
+## the proofs by induction need function extensionality to make pointwise
+## continuation proofs into equality of `more` programs.
+bizen: [@F: [*; *]; (F freer) monad_bind] {
+  unit          ^ done,
+  bind          ^ bind,
+  _ unit_bind _ ^ reflect,
+  bind_unit     ^ bind_done,
+  bind_bind     ^ bind_bind
+}
+
 bizen: [@F: [*; *]; (F freer) functor] {
-  program map tweak ^ program map tweak,
-  identity_map      ^ lemma_identity_map,
-  map_map           ^ map_map
+  map          ^ monad_bind~map,
+  identity_map ^ monad_bind~bind_unit,
+  map_map      ^ monad_bind~map_map
 }
 
 bizen: [@F: [*; *]; (F freer) applicative] {
-  pure                 ^ done,
-  program apply tweaks ^ tweaks bind (program map),
-  apply_identity_pure  ^ lemma_identity_map,
-  _ pure_apply_pure _  ^ reflect,
-  a apply_apply f g    ^ a map_map f g,
-  _ pure_apply _       ^ reflect
+  unit                ^ monad_bind~unit,
+  apply               ^ monad_bind~apply,
+  apply_identity_unit ^ monad_bind~apply_identity_unit,
+  unit_apply_unit     ^ monad_bind~unit_apply_unit,
+  apply_apply         ^ monad_bind~apply_apply,
+  unit_apply          ^ monad_bind~unit_apply
 }
 
 bizen: [@F: [*; *]; (F freer) monad] {
-  program flat    ^ program flat,
-  _ pure_bind _   ^ reflect,
-  map_pure_flat   ^ map_done_flat,
-  m bind_bind f g ^ >{transit,
-    (m map f $ flat) map_flat g,
-    (_ bind g) leibnitz (m map_flat f),
-    m lemma_bind_bind f g,
-    (m bind) leibnitz ({a ^ ((a f) map_flat g) symmetry} extend),
-    (m map_flat {a ^ (a f) map g $ flat}) symmetry
-  }
+  flat          ^ monad_bind~flat,
+  unit_bind     ^ monad_bind~unit_map_flat,
+  map_unit_flat ^ monad_bind~map_unit_flat,
+  bind_bind     ^ monad_bind~map_flat_map_flat
 }

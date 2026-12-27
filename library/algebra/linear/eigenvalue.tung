@@ -1,0 +1,259 @@
+bring algebra/field.tung
+bring algebra/group_add.tung
+bring algebra/hath_zero.tung
+bring algebra/linear/basis.tung
+bring algebra/linear/basis_subspace.tung
+bring algebra/linear/determinant.tung
+bring algebra/linear/matrix.tung
+bring algebra/linear/rank.tung
+bring algebra/linear/reciprocal.tung
+bring algebra/module.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semiring.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/natural_below.tung
+bring finite/natural_below_sum.tung
+bring finite/zero.tung
+bring homotopy/fibre.tung
+bring logic/or.tung
+bring number/natural.tung
+
+# eigenvalues of a square matrix over a field where being zero is decided. a
+# value is one just when the characteristic determinant is zero there: a matrix
+# whose determinant is zero sendeth some column other than zero to zero, by the
+# fundamental theorem of linear algebra, and one whose determinant is not hath a
+# reciprocal.
+
+# a column other than zero that `A` sendeth to zero.
+bundle singular: [@: R field; @n: ℕ; A: R matrix n n; *] {
+  main        : [n natural_below; R],
+  main_nonzero: main ≠ hath_zero~zero,
+  law         : (A act main) = hath_zero~zero
+}
+
+let one_act
+  : [@: R ring; @n: ℕ; k: [n natural_below; R];
+    ((one @(R matrix n n)) act k) = k]
+  ^ {i ^ n Σ_kronecker i k} equal~extend
+
+let act_zero
+  : [@: R ring_commutative; @n: ℕ; A: R matrix n n;
+    (A act hath_zero~zero) = hath_zero~zero]
+  ^ {
+    i ^
+      (n Σ_agree {j ^ (i A.at j) · hath_zero~zero} {_ ^ hath_zero~zero} {
+        j ^ (i A.at j) ·_zero
+      }) transit (n Σ_zero)
+  } equal~extend
+
+# a matrix with a reciprocal on the left sendeth only zero to zero.
+let undone
+  : [@: R ring_commutative; @n: ℕ; A, B: R matrix n n; flip: (B · A) = one;
+    k: [n natural_below; R]; sent: (A act k) = hath_zero~zero;
+    k = hath_zero~zero]
+  ^ >{transit,
+    (k one_act) symmetry,
+    {C: R matrix n n ^ C act k} leibnitz (flip symmetry),
+    B multiply_act A k,
+    (B act) leibnitz sent,
+    B act_zero
+  }
+
+let determinant_zero
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; v: A singular; (A determinant) = hath_zero~zero]
+  ^ ((A determinant) decide) either {none ^ none} {
+    apart ^
+      ((A undone (A reciprocate ((A determinant) /))
+        (A reciprocate_· ((A determinant) /) ((A determinant) ·_/ apart)) v.main
+        v.law) v.main_nonzero) initial
+  }
+
+let only_zero
+  : [@: R field; @n: ℕ; @part: [[n natural_below; R]; *]; k: ℕ;
+    b: R basis_subspace part k; none: k = 0; a: [n natural_below; R];
+    held: a part; a = hath_zero~zero]
+  ^ match k {
+    0              ^ (a b.reach held).reach symmetry,
+    _ natural~next ^ match none {}
+  }
+
+# where no column but zero is sent to zero every column is reached.
+let act_reach
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; s: R subspaces A; none: s.null = 0;
+    b: [n natural_below; R]; (A act) fibre b]
+  ^ (
+    let none_transpose: s.null_transpose = 0
+      ^ s.rank natural~+_cancel s.null_transpose 0 >{transit,
+        s.null_transpose semiring~+_commute s.rank,
+        s.rank_+_null_transpose,
+        s.rank_+_null symmetry,
+        (s.rank +) leibnitz none,
+        s.rank semiring~+_commute 0
+      }
+    yield decide orthogonal_in_image A b {
+      c, sent ^
+        ((b dot) leibnitz
+          (s.null_transpose only_zero s.kernel_transpose none_transpose c sent))
+          transit
+          ((n Σ_agree {i ^ (i b) · hath_zero~zero} {_ ^ hath_zero~zero} {
+            i ^ (i b) ·_zero
+          }) transit (n Σ_zero))
+    }
+  )
+
+# such a matrix hath a reciprocal, so its determinant is not zero.
+let determinant_nonzero
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; s: R subspaces A; none: s.null = 0;
+    (A determinant) ≠ hath_zero~zero]
+  ^ {
+    zero_there ^ (
+      let reach ^ decide act_reach A s none
+      let B: R matrix n n ^ comatch {
+        i at j ^ i ((j (n standard)) reach).preimage
+      }
+      let whole: (A · B) = one
+        ^ (A · B) matrix~extend one {
+          i, j ^
+            ({c: [n natural_below; R] ^ i c} leibnitz
+              ((j (n standard)) reach).reach) transit (j kronecker_symmetry i)
+        }
+      yield >{transit,
+        (determinant_one @R @n) symmetry,
+        determinant leibnitz (whole symmetry),
+        A determinant_· B,
+        (_ · (B determinant)) leibnitz zero_there,
+        (B determinant) zero_·
+      } one_≠_zero
+    )
+  }
+
+let kernel_singular
+  : [@: R field; @n: ℕ; A: R matrix n n; k: ℕ;
+    b: R basis_subspace {a: [n natural_below; R] ^ (A act a) = hath_zero~zero}
+      k; (k = 0) ∨ (A singular)]
+  ^ match k {
+    0               ^ reflect inject₀,
+    k′ natural~next ^ (
+      let first: (k′ natural~next) natural_below ^ natural_below~zero
+      yield
+        (comatch {
+          main         ^ first b.member,
+          main_nonzero ^ {
+            equal ^
+              ((first ((k′ natural~next) standard)) b.member_independent
+                (((k′ natural~next) Σ_agree {
+                  i ^ (i (first ((k′ natural~next) standard))) ∘ (i b.member)
+                } {_ ^ hath_zero~zero} {i ^ match i {
+                  natural_below~zero ^
+                    ((one ∘) leibnitz equal) transit
+                      (one (∘_zero @R @[n natural_below; R])),
+                  j natural_below~next ^
+                    ((j natural_below~next) b.member) zero_∘
+                }}) transit ((k′ natural~next) Σ_zero)) first) one_≠_zero
+          },
+          law ^ first b.member_in
+        }) inject₁
+    )
+  }
+
+# a matrix whose determinant is zero sendeth a column other than zero to zero.
+let determinant_singular
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; none: (A determinant) = hath_zero~zero;
+    s: R subspaces A; A singular]
+  ^ (A kernel_singular (s.null) s.kernel) either {
+    bare ^ (none (decide determinant_nonzero A s bare)) initial
+  } {v ^ v}
+
+## `main` is a column other than zero that `A` only scaleth, by `value`.
+show bundle eigenvector: [@: R field; @n: ℕ; A: R matrix n n; value: R; *] {
+  main        : [n natural_below; R],
+  main_nonzero: main ≠ hath_zero~zero,
+  law         : (A act main) = {i ^ value · (i main)}
+}
+
+## the matrix `value · one - A`, which sendeth a column to zero just where `A`
+## scaleth it by `value`.
+show let shifted
+  : [@: R ring_commutative; @n: ℕ; A: R matrix n n; value: R; R matrix n n]
+  ^ comatch { i at j ^ (value · (i kronecker j)) + ((i A.at j) -) }
+
+## the characteristic polynomial of `A`, as a function of the value.
+show let characteristic
+  : [@: R ring_commutative; @n: ℕ; A: R matrix n n; value: R; R]
+  ^ (A shifted value) determinant
+
+let shifted_act
+  : [@: R ring_commutative; @n: ℕ; A: R matrix n n; value: R;
+    k: [n natural_below; R]; i: n natural_below;
+    (i ((A shifted value) act k)) = ((value · (i k)) + ((i (A act k)) -))]
+  ^ >{transit,
+    n Σ_agree {j ^ ((value · (i kronecker j)) + ((i A.at j) -)) · (j k)} {
+      j ^ (value · ((i kronecker j) · (j k))) + (((i A.at j) · (j k)) -)
+    } {
+      j ^ >{‥, value, i kronecker j, i A.at j, j k, list~empty} solve
+        (((v₀ · v₁) + (v₂ -)) · v₃) ((v₀ · (v₁ · v₃)) + ((v₂ · v₃) -)) reflect
+    },
+    semiring~+_commute Σ_+ n {j ^ value · ((i kronecker j) · (j k))} {
+      j ^ ((i A.at j) · (j k)) -
+    },
+    + leibnitz_both
+      (((value ·_Σ n {j ^ (i kronecker j) · (j k)}) symmetry) transit
+        ((value ·) leibnitz (n Σ_kronecker i k)))
+      (((_ -) Σ_map zero_- {
+        a, b ^ (a -_over_+ b) transit ((b -) semiring~+_commute (a -))
+      } n {j ^ (i A.at j) · (j k)}) symmetry)
+  }
+
+## where `A` hath an eigenvector of a value, the characteristic is zero there.
+show let characteristic_zero
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; value: R; v: A eigenvector value;
+    (A characteristic value) = hath_zero~zero]
+  ^ decide determinant_zero (A shifted value)
+    (comatch {
+      main         ^ v.main,
+      main_nonzero ^ v.main_nonzero,
+      law          ^ {
+        i ^ >{transit,
+          A shifted_act value (v.main) i,
+          {c: [n natural_below; R] ^ (value · (i v.main)) + ((i c) -)} leibnitz
+            v.law,
+          (value · (i v.main)) ring~+_-
+        }
+      } equal~extend
+    })
+
+let shifted_eigenvector
+  : [@: R field; @n: ℕ; A: R matrix n n; value: R;
+    v: (A shifted value) singular; A eigenvector value]
+  ^ comatch {
+    main         ^ v.main,
+    main_nonzero ^ v.main_nonzero,
+    law          ^ {
+      i ^ (
+        let none: (i ((A shifted value) act v.main)) = hath_zero~zero ^ {
+          c: [n natural_below; R] ^ i c
+        } leibnitz v.law
+        let less: ((i (A act v.main)) -+ (value · (i v.main))) = hath_zero~zero
+          ^ ((((i (A act v.main)) -) semiring~+_commute (value · (i v.main)))
+            transit ((A shifted_act value (v.main) i) symmetry)) transit none
+        yield (i (A act v.main)) -+_zero (value · (i v.main)) less
+      )
+    } equal~extend
+  }
+
+## where the characteristic is zero `A` hath an eigenvector of that value.
+show let eigenvector_exist
+  : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
+    @n: ℕ; A: R matrix n n; value: R;
+    none: (A characteristic value) = hath_zero~zero; A eigenvector value]
+  ^ A shifted_eigenvector value
+    (decide determinant_singular (A shifted value) none
+      (decide fundamental (A shifted value)))

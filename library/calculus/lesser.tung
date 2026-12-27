@@ -1,0 +1,30 @@
+bring algebra/continuum.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring logic/or.tung
+
+## the lesser of two positive values.
+show bundle lesser: [@: R continuum; a, b: R; *] {
+  main         : R,
+  main_positive: main positive,
+  main_≤_fore  : main ≤ a,
+  main_≤_hind  : main ≤ b
+}
+
+show let make
+  : [@: R continuum; a, b: R; a_positive: a positive; b_positive: b positive;
+    a lesser b]
+  ^ match a ≤_either b {
+    held inject₀ ^ comatch {
+      main          ^ a,
+      main_positive ^ a_positive,
+      main_≤_fore   ^ a ≤_reflect,
+      main_≤_hind   ^ held
+    },
+    held inject₁ ^ comatch {
+      main          ^ b,
+      main_positive ^ b_positive,
+      main_≤_fore   ^ held,
+      main_≤_hind   ^ b ≤_reflect
+    }
+  }

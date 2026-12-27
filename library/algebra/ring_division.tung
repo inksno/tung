@@ -12,8 +12,8 @@ show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·
 ## total and a theorem needeth no nonzero divisor where the zero case also
 ## holdeth. the cancelling laws still need one.
 show class ring_division: [carrier: *; *] carrier ring, carrier hath_/ {
-  one_not_zero: one ≠ zero,
-  zero_/      : (zero /) = zero,
-  ·_/         : [a: carrier; nonzero: a ≠ zero; (a · (a /)) = one],
-  /_·         : [a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
+  one_≠_zero: one ≠ zero,
+  zero_/    : (zero /) = zero,
+  ·_/       : [a: carrier; nonzero: a ≠ zero; (a · (a /)) = one],
+  /_·       : [a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
 }

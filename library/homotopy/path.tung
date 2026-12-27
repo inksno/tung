@@ -7,6 +7,7 @@
 # on `reflect`, while paths give extensionality and univalence, so no one
 # name can serve both, and a module that bringeth both writeth `equal~leibnitz`
 # or `path~leibnitz`.
+
 ## a path along a type that standeth still: `a ≡ b` is
 ## `{_ ^ A} path a b`.
 show let ≡: [@A: *; a, b: A; *] ^ {_ ^ A} path a b
@@ -83,7 +84,7 @@ show let leibnitz: [@A, @B: *; @a, @b: A; f: [A; B]; p: a ≡ b; (a f) ≡ (b f)
   ^ {i ^ (i p) f}
 
 ## function extensionality: functions with a path between their values at
-## every input have a path between them, also when the result type dependeth
+## every input have a path between them, also when the outcome type dependeth
 ## on the input.
 show let extend
   : [@A: *; @B: [A; *]; @f, @g: [a: A; a B]; h: [a: A; (a f) ≡ (a g)]; f ≡ g]
@@ -143,3 +144,50 @@ show let transit_square
     i = 0 ^ a,
     i = 1 ^ j q
   }} compose 0 k (i p)}}
+
+let symmetry_constant: [@A: *; a: A; ((a constant) symmetry) ≡ (a constant)] ^ {
+  k ^ {i ^ {_ ^ {
+    i = 0 ^ a,
+    i = 1 ^ a,
+    k = 1 ^ a
+  }} compose 0 1 a}
+}
+
+## a path read backwards, then forwards, standeth still up to a square.
+show let symmetry_transit
+  : [@A: *; @a, @b: A; p: a ≡ b; ((p symmetry) transit p) ≡ (b constant)]
+  ^ p induction {c, q ^ ((q symmetry) transit q) ≡ (c constant)}
+    ((((a constant) symmetry) transit_constant) transit (a symmetry_constant))
+
+## transport along two joined paths is transport along each in turn.
+show let transport_transit
+  : [@A: *; C: [A; *]; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; s: a C;
+    ({i ^ (i (p transit q)) C} transport s) ≡
+      ({i ^ (i q) C} transport ({i ^ (i p) C} transport s))]
+  ^ q induction {
+    d, r ^
+      ({i ^ (i (p transit r)) C} transport s) ≡
+        ({i ^ (i r) C} transport ({i ^ (i p) C} transport s))
+  }
+    (({r: a ≡ b ^ {i ^ (i r) C} transport s} leibnitz (p transit_constant))
+      transit ({_ ^ b C} transport_fill ({i ^ (i p) C} transport s)))
+
+## transport of a path's far end along `q` joineth `q` to it.
+show let transport_≡
+  : [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c;
+    ({i ^ a ≡ (i q)} transport p) ≡ (p transit q)]
+  ^ q induction {d, r ^ ({i ^ a ≡ (i r)} transport p) ≡ (p transit r)}
+    ((({_ ^ a ≡ b} transport_fill p) symmetry) transit
+      ((p transit_constant) symmetry))
+
+## a path between functions whose inputs move along `P` and outcomes along
+## `Q`: it is enough that moving a outcome is the function of the moved input.
+show let extend_over
+  : [@A, @B, @C, @D: *; P: A ≡ B; Q: C ≡ D; f: [A; C]; g: [B; D];
+    h: [a: A; (Q transport (a f)) ≡ ((P transport a) g)];
+    {i ^ [i P; i Q]} path f g]
+  ^ {i ^ {b ^ {k ^ {
+    i = 0 ^ b f,
+    i = 1 ^
+      k (((P coerce 1 0 b) h) transit {m ^ (P coerce m 1 (P coerce 1 m b)) g})
+  }} compose 0 1 (Q coerce 0 i ((P coerce i 0 b) f))}}

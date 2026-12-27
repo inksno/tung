@@ -1,10 +1,10 @@
+bring algebra/ring_commutative.tung
 bring algebra/ring_division.tung
-bring equal.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, /, /·, one_not_zero, zero_/, ·_/, /_·
+  +_·, zero_·, ·_zero, -, -+, +_-, /, /·, one_≠_zero, zero_/, ·_/, /_·,
+  ·_commute
 
 ## a division ring whose multiplication commuteth.
-show class field: [carrier: *; *] carrier ring_division {
-  ·_commute: [a, b: carrier; (a · b) = (b · a)]
-}
+show class field: [carrier: *; *] carrier ring_division,
+  carrier ring_commutative {}

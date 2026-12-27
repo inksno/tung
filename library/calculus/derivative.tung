@@ -6,6 +6,7 @@ bring logic/and.tung
 # `[a, b]`. only points of the interval are compared, so at its ends both are
 # one-sided. no norm is needed: that a value is small is said by the bounds that
 # it lieth within.
+
 ## `a` is at most `b`.
 show let ≤: [@: R continuum; a, b: R; *] ^ (b + (a -)) nonnegative
 

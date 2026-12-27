@@ -1,0 +1,197 @@
+bring algebra/monoid_add.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/equivalent.tung
+bring homotopy/path.tung
+bring number/integer.tung
+bring number/natural.tung
+
+# the circle, and its loops: a loop at the base goeth round some whole number
+# of times, and that number is all there is to it. the circle is covered by a
+# family of types that is `ℤ` at the base and goeth up by one along `loop`, so
+# transport along a path counteth its turns.
+
+## a point and a path from it to itself.
+show type circle: * {
+  base: circle,
+  loop: base ≡ base
+}
+
+let up: [ℤ; ℤ] ^ {
+  n nonnegative          ^ (n next) nonnegative,
+  0 next_negative        ^ 0 nonnegative,
+  (n next) next_negative ^ n next_negative
+}
+
+let down: [ℤ; ℤ] ^ {
+  0 nonnegative        ^ 0 next_negative,
+  (n next) nonnegative ^ n nonnegative,
+  n next_negative      ^ (n next) next_negative
+}
+
+let up_down: [n: ℤ; ((n up) down) ≡ n] ^ match n {
+  m nonnegative          ^ (m nonnegative) constant,
+  0 next_negative        ^ (0 next_negative) constant,
+  (m next) next_negative ^ ((m next) next_negative) constant
+}
+
+let down_up: [n: ℤ; ((n down) up) ≡ n] ^ match n {
+  0 nonnegative        ^ (0 nonnegative) constant,
+  (m next) nonnegative ^ ((m next) nonnegative) constant,
+  m next_negative      ^ (m next_negative) constant
+}
+
+let once: ℤ ≡ ℤ ^ (up invert_to_≃ down down_up up_down) ≃_to_path
+
+## the cover: `ℤ` over the base, one higher after each time round.
+let cover: [circle; *] ^ {
+  base   ^ ℤ,
+  i loop ^ i once
+}
+
+## how many times a loop goeth round.
+show let winding: [p: base ≡ base; ℤ] ^ {i ^ (i p) cover} transport +0
+
+let forward: [ℕ; base ≡ base] ^ {
+  0      ^ base constant,
+  n next ^ (n forward) path~transit loop
+}
+
+let backward: [ℕ; base ≡ base] ^ {
+  0      ^ loop path~symmetry,
+  n next ^ (n backward) path~transit (loop path~symmetry)
+}
+
+## the loop that goeth round `n` times.
+show let around: [ℤ; base ≡ base] ^ {
+  n nonnegative   ^ n forward,
+  n next_negative ^ n backward
+}
+
+let transit_undo
+  : [@A: *; @a, @b, @c: A; p: a ≡ b; q: c ≡ b;
+    ((p path~transit (q path~symmetry)) path~transit q) ≡ p]
+  ^ (p transit_transit (q path~symmetry) q) path~transit
+    (((p path~transit) path~leibnitz (q symmetry_transit)) path~transit
+      (p transit_constant))
+
+# a path carrieth a number of the cover along by its turns.
+let carry: [p: base ≡ base; n: ℤ; ℤ] ^ {i ^ (i p) cover} transport n
+
+let carry_next
+  : [p: base ≡ base; n: ℤ; ((p path~transit loop) carry n) ≡ ((p carry n) up)]
+  ^ (cover transport_transit p loop n) path~transit
+    ((up invert_to_≃ down down_up up_down) ≃_to_path_transport (p carry n))
+
+let below: [a, b: ℤ; above: (a up) ≡ b; a ≡ (b down)]
+  ^ ((a up_down) path~symmetry) path~transit (down path~leibnitz above)
+
+let carry_undo
+  : [p, q: base ≡ base; n: ℤ; undo: (q path~transit loop) ≡ p;
+    (q carry n) ≡ ((p carry n) down)]
+  ^ (q carry n) below (p carry n)
+    (((q carry_next n) path~symmetry) path~transit
+      ({r: base ≡ base ^ r carry n} path~leibnitz undo))
+
+let carry_before
+  : [p: base ≡ base; n: ℤ;
+    ((p path~transit (loop path~symmetry)) carry n) ≡ ((p carry n) down)]
+  ^ p carry_undo (p path~transit (loop path~symmetry)) n (p transit_undo loop)
+
+let up_+: [n: ℤ; (n up) = (n + +1)] ^ match n {
+  _ nonnegative          ^ reflect,
+  0 next_negative        ^ reflect,
+  (_ next) next_negative ^ reflect
+}
+
+let +_up: [a, b: ℤ; ((a + b) up) ≡ (a + (b up))]
+  ^ (((a + b) up_+) equal~transit
+    ((a +_+ b +1) equal~transit
+      ((a +) equal~leibnitz ((b up_+) equal~symmetry)))) =_to_≡
+
+let +_down: [a, b: ℤ; ((a + b) down) ≡ (a + (b down))]
+  ^ (down path~leibnitz
+    (((a +) path~leibnitz ((b down_up) path~symmetry)) path~transit
+      ((a +_up (b down)) path~symmetry))) path~transit ((a + (b down)) up_down)
+
+let carry_constant: [n: ℤ; ((base constant) carry n) ≡ n]
+  ^ ({_ ^ ℤ} transport_fill n) path~symmetry
+
+let carry_forward: [m: ℕ; n: ℤ; ((m forward) carry n) ≡ (n + (m nonnegative))]
+  ^ match m {
+    0 ^ (n carry_constant) path~transit (((n +_zero) equal~symmetry) =_to_≡),
+    k next ^
+      ((k forward) carry_next n) path~transit
+        ((up path~leibnitz (k carry_forward n)) path~transit
+          (n +_up (k nonnegative)))
+  }
+
+let carry_backward
+  : [m: ℕ; n: ℤ; ((m backward) carry n) ≡ (n + (m next_negative))]
+  ^ match m {
+    0 ^
+      ({q: base ≡ base ^ q carry n} path~leibnitz
+        (((loop path~symmetry) constant_transit) path~symmetry)) path~transit
+        (((base constant) carry_before n) path~transit
+          ((down path~leibnitz (0 carry_forward n)) path~transit
+            (n +_down +0))),
+    k next ^
+      ((k backward) carry_before n) path~transit
+        ((down path~leibnitz (k carry_backward n)) path~transit
+          (n +_down (k next_negative)))
+  }
+
+let carry_around: [m, n: ℤ; ((m around) carry n) ≡ (n + m)] ^ match m {
+  k nonnegative   ^ k carry_forward n,
+  k next_negative ^ k carry_backward n
+}
+
+## the loop round `n` times goeth round `n` times.
+show let around_winding: [n: ℤ; ((n around) winding) ≡ n]
+  ^ (n carry_around +0) path~transit ((n zero_+) =_to_≡)
+
+let around_up: [n: ℤ; ((n up) around) ≡ ((n around) path~transit loop)]
+  ^ match n {
+    m nonnegative          ^ ((m forward) path~transit loop) constant,
+    0 next_negative        ^ (loop symmetry_transit) path~symmetry,
+    (m next) next_negative ^ ((m backward) transit_undo loop) path~symmetry
+  }
+
+# a point of the cover over `c` is a path from the base to `c`.
+let unwind: [c: circle; c cover; base ≡ c] ^ match c {
+  base   ^ around,
+  i loop ^
+    i
+      (once extend_over {j ^ base ≡ (j loop)} around around {
+        n ^
+          ((n around) transport_≡ loop) path~transit
+            (((n around_up) path~symmetry) path~transit
+              (around path~leibnitz
+                (((up invert_to_≃ down down_up up_down) ≃_to_path_transport n)
+                  path~symmetry)))
+      })
+}
+
+## every loop is the one that goeth round as often as it doth.
+show let winding_around: [p: base ≡ base; ((p winding) around) ≡ p]
+  ^ p induction {c, q ^ (({i ^ (i q) cover} transport +0) (c unwind)) ≡ q}
+    (around path~leibnitz (({_ ^ ℤ} transport_fill +0) path~symmetry))
+
+## the loops of the circle are the integers.
+show let loops: (base ≡ base) ≃ ℤ
+  ^ winding invert_to_≃ around around_winding winding_around
+
+## two loops joined go round as often as both together.
+show let winding_transit
+  : [p, q: base ≡ base;
+    ((p path~transit q) winding) ≡ ((p winding) + (q winding))]
+  ^ (cover transport_transit p q +0) path~transit
+    (({r: base ≡ base ^ r carry (p winding)} path~leibnitz
+      ((q winding_around) path~symmetry)) path~transit
+      ((q winding) carry_around (p winding)))
+
+## the loop is not the one that standeth still.
+show let loop_apart: [still: loop ≡ (base constant); 𝟘] ^ match ((((+1
+  around_winding) path~symmetry) path~transit
+  ((winding path~leibnitz ((loop constant_transit) path~transit still))
+    path~transit (+0 around_winding))) ≡_to_=) {}

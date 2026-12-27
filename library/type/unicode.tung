@@ -15,6 +15,7 @@ bring type/option.tung
 
 # the host's `unicode` is opaque: scalar equality and order are modelled by
 # code points, so their laws follow from the round trip `natural_unicode`.
+
 ## a unicode scalar as its code point.
 bizen: unicode hath_to ℕ { convert ^ unicode_to_natural }
 
@@ -39,7 +40,7 @@ bizen: unicode hath_≍ { ≍ ^ equal_computed }
 bizen: unicode hath_⊑ { ⊑ ^ at_most_computed }
 
 ## scalars with one code point are one scalar.
-let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
+let to_injective: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
   none   ^ a,
   m some ^ m
 } leibnitz >{transit,
@@ -50,7 +51,7 @@ let lemma_=: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
 
 bizen: unicode ≍_to_= {
   a ≍_= b equal ^
-    a lemma_= b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal),
+    a to_injective b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal),
   a ≍_reflect ^ (a unicode_to_natural) ≍_reflect
 }
 
@@ -62,7 +63,8 @@ bizen: unicode order_decidable {
     (a unicode_to_natural) ⊑_transit (b unicode_to_natural)
       (c unicode_to_natural),
   a ⊑_= b below above ^
-    a lemma_= b ((a unicode_to_natural) ⊑_= (b unicode_to_natural) below above)
+    a to_injective b
+      ((a unicode_to_natural) ⊑_= (b unicode_to_natural) below above)
 }
 
 bizen: unicode order_total_decidable {
@@ -70,15 +72,15 @@ bizen: unicode order_total_decidable {
 }
 
 bizen: unicode order {
-  a ≤ b             ^ (a unicode_to_natural) ≤ (b unicode_to_natural),
-  a ≤_proposition b ^
-    (a unicode_to_natural) ≤_proposition (b unicode_to_natural),
+  a ≤ b                ^ (a unicode_to_natural) ≤ (b unicode_to_natural),
+  a ≤_is_proposition b ^
+    (a unicode_to_natural) ≤_is_proposition (b unicode_to_natural),
   a ≤_reflect           ^ (a unicode_to_natural) ≤_reflect,
   a ≤_transit b c ab bc ^
     (a unicode_to_natural) ≤_transit (b unicode_to_natural)
       (c unicode_to_natural) ab bc,
   a ≤_= b ab ba ^
-    a lemma_= b ((a unicode_to_natural) ≤_= (b unicode_to_natural) ab ba)
+    a to_injective b ((a unicode_to_natural) ≤_= (b unicode_to_natural) ab ba)
 }
 
 bizen: unicode ⊑_to_≤ {

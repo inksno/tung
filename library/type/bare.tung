@@ -19,17 +19,17 @@ bizen: bare functor {
 }
 
 bizen: bare applicative {
-  pure                         ^ make,
+  unit                         ^ make,
   (a make) apply (f make)      ^ (a f) make,
-  (_ make) apply_identity_pure ^ reflect,
-  _ pure_apply_pure _          ^ reflect,
+  (_ make) apply_identity_unit ^ reflect,
+  _ unit_apply_unit _          ^ reflect,
   (_ make) apply_apply _ _     ^ reflect,
-  _ pure_apply (_ make)        ^ reflect
+  _ unit_apply (_ make)        ^ reflect
 }
 
 bizen: bare monad {
   (a make) flat          ^ a,
-  _ pure_bind _          ^ reflect,
-  (_ make) map_pure_flat ^ reflect,
+  _ unit_bind _          ^ reflect,
+  (_ make) map_unit_flat ^ reflect,
   (_ make) bind_bind _ _ ^ reflect
 }

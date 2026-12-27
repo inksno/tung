@@ -1,4 +1,4 @@
 bring finite/two.tung
 
-## an container whose membership can be decided.
+## a container whose membership is a boolean.
 show class hath_∋: [A, B: *; *] { ∋: [A; B; 𝟚] }

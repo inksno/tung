@@ -1,0 +1,86 @@
+bring algebra/group_add.tung
+bring algebra/group_homomorphism.tung
+bring algebra/hath_add.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/semigroup_add.tung
+bring algebra/subgroup.tung
+bring equal.tung
+bring homotopy/quotient.tung
+
+# the group of the cosets of a normal subgroup. a proof that a part is a normal
+# subgroup is not found by search, so the group is a value and no bizen.
+## the cosets of a normal subgroup are a group.
+show let group
+  : [@: carrier group_+; @p: [carrier; *]; held: p is_subgroup;
+    p_normal: p normal; (carrier quotient (p subgroup~in_coset)) group_+]
+  ^ (
+    let cosets: * ^ carrier quotient (p subgroup~in_coset)
+    let sum: [cosets; cosets; cosets] ^ + map₂ (p coset_+ p_normal) (p +_coset)
+    let negate: [cosets; cosets] ^ - map (p coset_- held p_normal)
+    let none: cosets ^ (zero @carrier) inside
+    let semigroup: cosets semigroup_+
+      ^ semigroup_+_make @cosets @(sum hath_+_make)
+        ({a, b, c ^ (a sum b) sum c} induction_=₃ @carrier @(p
+          subgroup~in_coset) {a, b, c ^ a sum (b sum c)} {
+            a, b, c ^ inside equal~leibnitz (a +_+ b c)
+          })
+    let monoid: cosets monoid_+
+      ^ monoid_+_make @cosets @semigroup @(none hath_zero_make)
+        ((none sum) induction_= @carrier @(p subgroup~in_coset) {a ^ a} {
+          a ^ inside equal~leibnitz (a zero_+)
+        })
+        ({a ^ a sum none} induction_= @carrier @(p subgroup~in_coset) {a ^ a} {
+          a ^ inside equal~leibnitz (a +_zero)
+        })
+    yield group_+_make @cosets @monoid @(negate hath_-_make)
+      ({a ^ a sum (a negate)} induction_= @carrier @(p subgroup~in_coset) {
+        _ ^ none
+      } {a ^ inside equal~leibnitz (a +_-)})
+      ({a ^ (a negate) sum a} induction_= @carrier @(p subgroup~in_coset) {
+        _ ^ none
+      } {a ^ inside equal~leibnitz (a -_+)})
+  )
+
+# the group of cosets is not found by search, so a homomorphism into it taketh
+# it as a named input.
+let between
+  : [@domain, @codomain: *; @fore: domain group_+; @hind: codomain group_+; *]
+  ^ domain homomorphism codomain
+
+let make
+  : [@domain, @codomain: *; @fore: domain group_+; @hind: codomain group_+;
+    f: [domain; codomain]; keep: [a, b: domain; ((a + b) f) = ((a f) + (b f))];
+    domain homomorphism codomain]
+  ^ comatch { main ^ f, +_main ^ keep }
+
+## sending each value to its coset is a homomorphism.
+show let project
+  : [@: carrier group_+; @p: [carrier; *]; held: p is_subgroup;
+    p_normal: p normal;
+    between @carrier @(carrier quotient (p subgroup~in_coset)) @_ @(held group
+      p_normal)]
+  ^ make @carrier @(carrier quotient (p subgroup~in_coset)) @_ @(held group
+    p_normal) inside {_, _ ^ equal~reflect}
+
+## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
+## quotient by the kernel's cosets (`induced`), sending a coset to the image
+## of any member, and doth so injectively (`induced_injective`), so the
+## quotient is isomorphic to the image.
+show let induced
+  : [@: domain group_+; @: codomain group_+; codomain_is_set: codomain is_set;
+    f: domain homomorphism codomain; domain quotient ((f kernel) in_coset);
+    codomain]
+  ^ codomain_is_set quotient~out f.main {
+    a, b, r ^ (f kernel_fibre a b r) =_to_≡
+  }
+
+show let induced_injective
+  : [@: domain group_+; @: codomain group_+; codomain_is_set: codomain is_set;
+    f: domain homomorphism codomain;
+    s, t: domain quotient ((f kernel) in_coset);
+    (s (codomain_is_set induced f)) = (t (codomain_is_set induced f)); s = t]
+  ^ codomain_is_set quotient~out_injective f.main {
+    a, b, r ^ (f kernel_fibre a b r) =_to_≡
+  } (f fibre_kernel) s t

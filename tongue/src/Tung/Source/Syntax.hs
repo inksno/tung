@@ -39,6 +39,7 @@ module Tung.Source.Syntax
     appliedName,
     unshown,
     declaredNames,
+    bindingName,
     repeatedNames,
     freeNames,
     bindRequirementInputs,
@@ -236,6 +237,11 @@ data Declaration
         hostModel :: Maybe Expression
       }
   deriving stock (Eq, Show)
+
+-- the name a binder bringeth into scope: `_` bringeth none.
+bindingName :: String -> Maybe String
+bindingName "_" = Nothing
+bindingName name = Just name
 
 -- each name that occurreth again after its first occurrence, in order.
 repeatedNames :: [String] -> [String]

@@ -1,0 +1,145 @@
+bring algebra/continuum.tung
+bring algebra/ring_solve.tung
+bring calculus/bound.tung
+bring calculus/derivative.tung
+bring calculus/halving.tung
+bring collection/list.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring logic/and.tung
+bring logic/classical.tung
+bring logic/or.tung
+
+# a continuous function on an interval taketh every value between those at the
+# ends, by `halving.tung`: if it never took `w`, being below `w` would go on
+# from
+# one end of each short interval to the other, and so of the whole.
+
+## a point from `a` to `b` where `f` is `w`.
+show bundle reached: [@: R continuum; f: [R; R]; a, b, w: R; *] {
+  main   : R,
+  main_in: main between a b,
+  main_= : (main f) = w
+}
+
+# that `f` is below `w` at `v` if it is so at `u`.
+let below: [@: R continuum; f: [R; R]; w, u, v: R; *]
+  ^ [low: (w + ((u f) -)) positive; (w + ((v f) -)) positive]
+
+# where `f` is above `w` at `c` it is so near `c`.
+let above
+  : [@: R continuum; f: [R; R]; a, b, w: R; law: f continuous a b; c: R;
+    c_in: c between a b; gap: ((c f) + (w -)) positive; (f below w) near a b c]
+  ^ {
+    no ^
+      (c law c_in ((c f) + (w -)) gap) truncate_to_¬_¬ {
+        r ^
+          (comatch {
+            main                       ^ r.main,
+            main_positive              ^ r.main_positive,
+            u law v about low high way ^ {
+              under ^
+                ((((u r.law
+                  (low ⸴
+                    (((about project₀) ≤_transit (about project₁)) ≤_transit
+                      high))
+                  (c within_interval u r.main u v about
+                    ((u ≤_reflect) ⸴
+                      ((about project₀) ≤_transit (about project₁))) way))
+                  project₁) as
+                  (>{‥, c f, u f, w, list~empty} solve
+                    ((v₀ + (v₂ -)) + (v₁ + (v₀ -))) ((v₂ + (v₁ -)) -) reflect))
+                  under) initial
+            }
+          }) no
+      }
+  }
+
+# where `f` is below `w` at `c` it is so near `c`.
+let below_near
+  : [@: R continuum; f: [R; R]; a, b, w: R; law: f continuous a b; c: R;
+    c_in: c between a b; gap: (w + ((c f) -)) positive; (f below w) near a b c]
+  ^ {
+    no ^ (
+      let e ^ (w + ((c f) -)) · half
+      yield (c law c_in e (gap half_positive)) truncate_to_¬_¬ {
+        r ^
+          (comatch {
+            main                       ^ r.main,
+            main_positive              ^ r.main_positive,
+            u law v about low high way ^ {
+              _ ^
+                (e positive_+ (e + (((v f) + ((c f) -)) -)) (gap half_positive)
+                  ((v r.law
+                    ((low ≤_transit
+                      ((about project₀) ≤_transit (about project₁))) ⸴ high)
+                    (c within_interval v r.main u v about
+                      (((about project₀) ≤_transit (about project₁)) ⸴
+                        (v ≤_reflect)) way)) project₀)) positive_as >{transit,
+                          >{‥, e, v f, c f, list~empty} solve
+                            (v₀ + (v₀ + ((v₁ + (v₂ -)) -)))
+                            ((v₀ + v₀) + (v₂ + (v₁ -))) reflect,
+                          (_ + ((c f) + ((v f) -))) leibnitz
+                            ((w + ((c f) -)) halves),
+                          >{‥, w, v f, c f, list~empty} solve
+                            ((v₀ + (v₂ -)) + (v₂ + (v₁ -))) (v₀ + (v₁ -))
+                            reflect
+                        }
+            }
+          }) no
+      }
+    )
+  }
+
+## a continuous function that goeth from at most `w` to at least `w` is `w`
+## somewhere between.
+show let intermediate
+  : [@: R continuum; f: [R; R]; a, b, w: R; order: a ≤ b; law: f continuous a b;
+    low: (a f) ≤ w; high: w ≤ (b f); (f reached a b w) truncate]
+  ^ {
+    none: (f reached a b w) ¬ ^ (
+      let gap
+        : [c: R; c_in: c between a b; under: (c f) ≤ w;
+          (w + ((c f) -)) positive]
+        ^ {
+          over ^
+            (comatch {
+              main    ^ c,
+              main_in ^ c_in,
+              main_=  ^
+                (c f) equal_from w under
+                  (over as
+                    (>{‥, c f, w, list~empty} solve ((v₁ + (v₀ -)) -)
+                      (v₀ + (v₁ -)) reflect))
+            }) none
+        }
+      let start: a between a b ^ (a ≤_reflect) ⸴ order
+      let end: b between a b ^ order ⸴ (b ≤_reflect)
+      yield (f below w) halving a b order {_, _, _, p, q ^ {s ^ (s p) q}} {
+        c, c_in ^ match ((c f) + (w -)) decide {
+          yes inject₀ ^
+            f above a b w law c c_in {
+              under ^
+                (yes as
+                  (>{‥, c f, w, list~empty} solve (v₀ + (v₁ -))
+                    ((v₁ + (v₀ -)) -) reflect))
+                  (c gap c_in
+                    (under as
+                      (>{‥, c f, w, list~empty} solve ((v₀ + (v₁ -)) -)
+                        (v₁ + (v₀ -)) reflect)))
+            },
+          no inject₁ ^
+            f below_near a b w law c c_in
+              ((no ¬_nonnegative) positive_as
+                (>{‥, c f, w, list~empty} solve ((v₀ + (v₁ -)) -) (v₁ + (v₀ -))
+                  reflect))
+        }
+      } {
+        whole ^
+          (high as
+            (>{‥, b f, w, list~empty} solve (v₀ + (v₁ -)) ((v₁ + (v₀ -)) -)
+              reflect)) ((a gap start low) whole)
+      }
+    )
+  } ¬_¬_to_truncate

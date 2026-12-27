@@ -29,7 +29,7 @@ bizen: 𝟚 ring { +_- ^ {
   yea ^ reflect
 } }
 
-## a negated left factor negateth the product.
+## a negated fore factor negateth the product.
 show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
   ^ (a · b) group_add~-_unique ((a -) · b) >{transit,
     ((a -) +_· a b) symmetry,
@@ -37,7 +37,7 @@ show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
     b zero_·
   }
 
-## a negated right factor negateth the product.
+## a negated hind factor negateth the product.
 show let ·_-: [@: carrier ring; a, b: carrier; (a · (b -)) = ((a · b) -)]
   ^ (a · b) group_add~-_unique (a · (b -)) >{transit,
     (a ·_+ (b -) b) symmetry,
@@ -65,7 +65,7 @@ show let -+_+_both
     ((a -+ b) + _) leibnitz ((c -+_+ d) symmetry)
   }
 
-## a common latter factor cometh out of a difference.
+## a common hind factor cometh out of a difference.
 show let -+_·
   : [@: carrier ring; a, b, c: carrier; ((a · c) -+ (b · c)) = ((a -+ b) · c)]
   ^ >{transit,
@@ -75,7 +75,7 @@ show let -+_·
     (_ · c) leibnitz ((a -+_+ b) symmetry)
   }
 
-## a common former factor cometh out of a difference.
+## a common fore factor cometh out of a difference.
 show let ·_-+
   : [@: carrier ring; a, b, c: carrier; ((c · a) -+ (c · b)) = (c · (a -+ b))]
   ^ >{transit,

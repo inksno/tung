@@ -1,0 +1,72 @@
+bring algebra/continuum.tung
+bring algebra/ring_solve.tung
+bring calculus/derivative.tung
+bring calculus/derivative_product.tung
+bring calculus/derivative_rule.tung
+bring calculus/rolle.tung
+bring collection/list.tung
+bring equal.tung
+bring homotopy/truncate.tung
+
+# the mean value theorem: rolle's theorem, once the line through the ends is
+# taken away.
+
+## a point strictly within, where the derivative is the slope of the line
+## through the ends.
+show bundle mean: [@: R continuum; g, f: [R; R]; a, b: R; *] {
+  main   : R,
+  main_in: main between_tight a b,
+  law    : ((b f) + ((a f) -)) = ((main g) · (b + (a -)))
+}
+
+let line
+  : [@: R continuum; p, q, a, b, i: R; whole: ((b + (a -)) · i) = one;
+    (p + ((((q + (p -)) · i) · a) -)) = (q + ((((q + (p -)) · i) · b) -))]
+  ^ >{transit,
+    >{‥, p, q, i, a, b, list~empty} solve (v₀ + ((((v₁ + (v₀ -)) · v₂) · v₃) -))
+      ((v₀ + ((v₁ + (v₀ -)) · ((v₄ + (v₃ -)) · v₂))) +
+        ((((v₁ + (v₀ -)) · v₂) · v₄) -)) reflect,
+    {w ^ (p + ((q + (p -)) · w)) + ((((q + (p -)) · i) · b) -)} leibnitz whole,
+    >{‥, p, q, ((q + (p -)) · i) · b, list~empty} solve
+      ((v₀ + ((v₁ + (v₀ -)) · one)) + (v₂ -)) (v₁ + (v₂ -)) reflect
+  }
+
+let slope
+  : [@: R continuum; d, l, i, m: R; whole: (l · i) = one;
+    level: (m + (((d · i) · one) -)) = zero; d = (m · l)]
+  ^ >{transit,
+    >{‥, d, list~empty} solve v₀ (v₀ · one) reflect,
+    (d ·) leibnitz (whole symmetry),
+    >{‥, d, l, i, m, list~empty} solve (v₀ · (v₁ · v₂))
+      ((v₃ · v₁) + (((v₃ + (((v₀ · v₂) · one) -)) · v₁) -)) reflect,
+    {w ^ (m · l) + ((w · l) -)} leibnitz level,
+    >{‥, m, l, list~empty} solve ((v₀ · v₁) + ((zero · v₁) -)) (v₀ · v₁) reflect
+  }
+
+## the mean value theorem.
+show let make
+  : [@: R continuum; g, f: [R; R]; a, b: R; gap: (b + (a -)) positive;
+    law: g ∂ f a b; (g mean f a b) truncate]
+  ^ (
+    let l ^ b + (a -)
+    let i ^ l reciprocate gap
+    let d ^ (b f) + ((a f) -)
+    let k ^ d · i
+    let level_f: [R; R] ^ {x ^ (x f) + ((k · x) -)}
+    let level_g: [R; R] ^ {x ^ (x g) + ((k · one) -)}
+    let level_law: level_g ∂ level_f a b
+      ^ g ∂_+ f {_ ^ (k · one) -} {x ^ (k · x) -} a b law
+        ({_ ^ k · one} ∂_- (k ·) a b
+          (k ∂_scale {_ ^ one} {x ^ x} a b (a ∂_identity b)))
+    yield squash truncate~out {
+      point: level_g flat a b ^
+        (comatch {
+          main    ^ point.main,
+          main_in ^ point.main_in,
+          law     ^
+            d slope l i (point.main g) (l ·_reciprocate gap) point.main_level
+        }) truncate~inside
+    }
+      (level_g rolle level_f a b gap level_law
+        ((a f) line (b f) a b i (l ·_reciprocate gap)))
+  )

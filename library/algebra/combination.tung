@@ -1,0 +1,26 @@
+bring algebra/ring_commutative.tung
+bring algebra/ring_modulo.tung
+bring algebra/ring_solve.tung
+bring collection/list.tung
+bring equal.tung
+
+## `g` is a multiple of `m` and a multiple of `n` together. `m` and `n` are
+## coprime when one is.
+show bundle combination: [@: carrier ring_commutative; m, n, g: carrier; *] {
+  fore: carrier,
+  hind: carrier,
+  law : ((fore · m) + (hind · n)) = g
+}
+
+## of coprime values, the first hath a reciprocal modulo the other.
+show let fore_reciprocal
+  : [@: carrier ring_commutative; m, n: carrier; coprime: m combination n one;
+    n congruent (coprime.fore · m) one]
+  ^ comatch {
+    factor     ^ coprime.hind -,
+    difference ^ >{transit,
+      {c ^ (coprime.fore · m) + (c -)} leibnitz (coprime.law symmetry),
+      >{‥, coprime.fore, m, coprime.hind, n, list~empty} solve
+        ((v₀ · v₁) + (((v₀ · v₁) + (v₂ · v₃)) -)) ((v₂ -) · v₃) reflect
+    }
+  }

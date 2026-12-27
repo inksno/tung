@@ -2,6 +2,7 @@ bring _foreign.tung
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
+bring class/functor/monad_bind.tung
 bring combinator.tung
 bring effect.tung
 bring equal.tung
@@ -17,11 +18,11 @@ show type fallible: [E, A: *; *] { make: [(E ∨ A) effect; E fallible A] }
 show let unmake: [@E, @A: *; m make: E fallible A; (E ∨ A) effect] ^ m
 
 ## fail with a fault.
-show let fail: [@E, @A: *; e: E; E fallible A] ^ ((e inject₀) effect_pure) make
+show let fail: [@E, @A: *; e: E; E fallible A] ^ ((e inject₀) effect_unit) make
 
 ## run an effect that cannot fail.
 show let lift: [@E, @A: *; doing: A effect; E fallible A]
-  ^ (doing effect_bind (inject₁ ▷ effect_pure)) make
+  ^ (doing effect_bind (inject₁ ▷ effect_unit)) make
 
 ## run `m`; on a fault, run `handler` on it instead.
 show let handle
@@ -29,159 +30,76 @@ show let handle
     E′ fallible A]
   ^ ((m unmake) effect_bind {
     e inject₀ ^ (e handler) unmake,
-    a inject₁ ^ (a inject₁) effect_pure
+    a inject₁ ^ (a inject₁) effect_unit
   }) make
 
 ## an effect that yieldeth a sum misseth on its left side.
-show let from_sum: [@E, @A: *; doing: (E ∨ A) effect; E fallible A] ^ doing make
-
-let pure: [@E, @A: *; a: A; E fallible A] ^ ((a inject₁) effect_pure) make
-
-let map: [@E, @A, @B: *; m: E fallible A; f: [A; B]; E fallible B]
-  ^ ((m unmake) effect_bind {s ^ (s functor~map f) effect_pure}) make
-
-## the continuation of `flat`: a fault stayeth, an inner effect runneth.
-let unfold: [@E, @A: *; E ∨ (E fallible A); (E ∨ A) effect] ^ {
-  e inject₀     ^ (e inject₀) effect_pure,
-  inner inject₁ ^ inner unmake
-}
-
-let flat: [@E, @A: *; m: E fallible (E fallible A); E fallible A]
-  ^ ((m unmake) effect_bind unfold) make
+show let from_∨: [@E, @A: *; doing: (E ∨ A) effect; E fallible A] ^ doing make
 
 ## a fallible effect is `make` of the effect beneath.
 let make_unmake: [@E, @A: *; m: E fallible A; ((m unmake) make) = m] ^ match m {
   _ make ^ reflect
 }
 
-## changing a sum twice is changing it once with the composite.
-let lemma_map_map
-  : [@E, @A, @B, @C: *; s: E ∨ A; f: [A; B]; g: [B; C];
-    <{functor~map, s, f, g} = (s functor~map (f ▷ g))]
+## the continuation a bound effect runneth: a fault stayeth.
+let onward: [@E, @A, @B: *; s: E ∨ A; f: [A; E fallible B]; (E ∨ B) effect]
   ^ match s {
-    _ inject₀ ^ reflect,
+    e inject₀ ^ (e inject₀) effect_unit,
+    a inject₁ ^ (a f) unmake
+  }
+
+let unit: [@E, @A: *; a: A; E fallible A] ^ ((a inject₁) effect_unit) make
+
+let onward_unit: [@E, @A: *; s: E ∨ A; (s onward unit) = (s effect_unit)]
+  ^ match s {
+    _ inject₀;
     _ inject₁ ^ reflect
   }
 
-let pure_map
-  : [@E, @A, @B: *; a: A; f: [A; B]; ((a pure @E) map f) = ((a f) pure)]
-  ^ make leibnitz
-    ((a inject₁) effect_pure_bind {s ^ (s functor~map f) effect_pure})
-
-let pure_flat: [@E, @A: *; m: E fallible A; ((m pure @E) flat) = m]
-  ^ (make leibnitz ((m inject₁) effect_pure_bind unfold)) transit
-    (m make_unmake)
-
-## wrapping an outcome with `pure` and unfolding it yieldeth it again.
-let lemma_pure_unfold
-  : [@E, @A: *; s: E ∨ A;
-    (((s functor~map pure) effect_pure) effect_bind unfold) = (s effect_pure)]
-  ^ match s {
-    e inject₀ ^ (e inject₀) effect_pure_bind unfold,
-    a inject₁ ^ ((a pure) inject₁) effect_pure_bind unfold
-  }
-
-let map_pure_flat: [@E, @A: *; m: E fallible A; ((m map pure) flat) = m]
-  ^ match m {
-    d make ^
-      make leibnitz >{transit,
-        d effect_bind_bind {s ^ (s functor~map pure) effect_pure} unfold,
-        d bind_equal lemma_pure_unfold,
-        d effect_bind_pure
-      }
-  }
-
-## run an effect, then the fallible effect its outcome chooseth; a fault
-## stayeth.
 let bind: [@E, @A, @B: *; m: E fallible A; f: [A; E fallible B]; E fallible B]
-  ^ ((m unmake) effect_bind {s ^ (s functor~map f) unfold}) make
+  ^ ((m unmake) effect_bind (_ onward f)) make
 
-## mapping into fallible effects and then flattening is binding.
-let map_flat
-  : [@E, @A, @B: *; m: E fallible A; f: [A; E fallible B];
-    ((m map f) flat) = (m bind f)]
-  ^ make leibnitz >{transit,
-    (m unmake) effect_bind_bind {s ^ (s functor~map f) effect_pure} unfold,
-    (m unmake) bind_equal {s ^ (s functor~map f) effect_pure_bind unfold}
+let onward_bind
+  : [@E, @A, @B, @C: *; s: E ∨ A; f: [A; E fallible B]; g: [B; E fallible C];
+    ((s onward f) effect_bind (_ onward g)) = (s onward {a ^ (a f) bind g})]
+  ^ match s {
+    e inject₀ ^ (e inject₀) effect_unit_bind (_ onward g),
+    _ inject₁ ^ reflect
   }
 
-## binding twice is binding once by the bound continuation.
-let lemma_bind_bind
-  : [@E, @A, @B, @C: *; m: E fallible A; f: [A; E fallible B];
-    g: [B; E fallible C]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
-  ^ make leibnitz >{transit,
-    (m unmake) effect_bind_bind {s ^ (s functor~map f) unfold} {
-      s ^ (s functor~map g) unfold
-    },
-    (m unmake) bind_equal @(E ∨ A) @(E ∨ C) @{
-      s: E ∨ A ^
-        ((s functor~map f) unfold) effect_bind {t ^ (t functor~map g) unfold}
-    } @{s ^ (s functor~map {a ^ (a f) bind g}) unfold} {
-      e inject₀ ^ (e inject₀) effect_pure_bind {t ^ (t functor~map g) unfold},
-      _ inject₁ ^ reflect
-    }
-  }
+bizen: [@E: *; (E fallible) monad_bind] {
+  unit          ^ unit,
+  bind          ^ bind,
+  a unit_bind f ^
+    (make leibnitz ((a inject₁) effect_unit_bind (_ onward f))) transit
+      ((a f) make_unmake),
+  (d make) bind_unit ^
+    make leibnitz
+      ((d monad_bind~bind_equal onward_unit) transit (d effect_bind_unit)),
+  m bind_bind f g ^
+    make leibnitz
+      (((m unmake) effect_bind_bind (_ onward f) (_ onward g)) transit
+        ((m unmake) monad_bind~bind_equal (_ onward_bind f g)))
+}
 
 bizen: [@E: *; (E fallible) functor] {
-  map                   ^ map,
-  (d make) identity_map ^
-    make leibnitz
-      ((d bind_equal {s ^ effect_pure leibnitz (s functor~identity_map)})
-        transit (d effect_bind_pure)),
-  m map_map f g ^ match m {
-    d make ^
-      make leibnitz >{transit,
-        d effect_bind_bind {s ^ (s functor~map f) effect_pure} {
-          s ^ (s functor~map g) effect_pure
-        },
-        d bind_equal {
-          s ^
-            ((s functor~map f) effect_pure_bind {
-              t ^ (t functor~map g) effect_pure
-            }) transit (effect_pure leibnitz (s lemma_map_map f g))
-        }
-      }
-  }
+  map          ^ monad_bind~map,
+  identity_map ^ monad_bind~bind_unit,
+  map_map      ^ monad_bind~map_map
 }
 
 bizen: [@E: *; (E fallible) applicative] {
-  pure                  ^ pure,
-  m apply f…            ^ (f… map (m map)) flat,
-  m apply_identity_pure ^ >{transit,
-    flat leibnitz (identity pure_map (m map)),
-    (m map identity) pure_flat,
-    m functor~identity_map
-  },
-  a pure_apply_pure f ^ >{transit,
-    flat leibnitz (f pure_map ((a pure) map _)),
-    ((a pure) map f) pure_flat,
-    a pure_map f
-  },
-  m apply_apply f g ^ >{transit,
-    flat leibnitz (g pure_map ((((f pure) map (m map)) flat) map _)),
-    ((((f pure) map (m map)) flat) map g) pure_flat,
-    (_ map g) leibnitz
-      ((flat leibnitz (f pure_map (m map))) transit ((m map f) pure_flat)),
-    m functor~map_map f g,
-    ((flat leibnitz ((f ▷ g) pure_map (m map))) transit
-      ((m map (f ▷ g)) pure_flat)) symmetry
-  },
-  a pure_apply f… ^ >{transit,
-    {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
-    flat leibnitz ((f… functor~map_map (a ▶) pure) symmetry),
-    (f… map (a ▶)) map_pure_flat
-  }
+  unit                ^ unit,
+  apply               ^ monad_bind~apply,
+  apply_identity_unit ^ monad_bind~apply_identity_unit,
+  unit_apply_unit     ^ monad_bind~unit_apply_unit,
+  apply_apply         ^ monad_bind~apply_apply,
+  unit_apply          ^ monad_bind~unit_apply
 }
 
 bizen: [@E: *; (E fallible) monad] {
-  flat            ^ flat,
-  a pure_bind f   ^ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat),
-  map_pure_flat   ^ map_pure_flat,
-  m bind_bind f g ^ >{transit,
-    (m map f $ flat) map_flat g,
-    (_ bind g) leibnitz (m map_flat f),
-    m lemma_bind_bind f g,
-    (m bind) leibnitz ({a ^ ((a f) map_flat g) symmetry} extend),
-    (m map_flat {a ^ (a f) map g $ flat}) symmetry
-  }
+  flat          ^ monad_bind~flat,
+  unit_bind     ^ monad_bind~unit_map_flat,
+  map_unit_flat ^ monad_bind~map_unit_flat,
+  bind_bind     ^ monad_bind~map_flat_map_flat
 }

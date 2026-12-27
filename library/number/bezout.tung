@@ -1,0 +1,53 @@
+bring algebra/combination.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring collection/list.tung
+bring equal.tung
+bring number/natural.tung
+bring number/natural_division.tung
+
+let step
+  : [q, d, r, g, a, b: ℤ; law: ((a · d) + (b · r)) = g;
+    ((b · ((q · d) + r)) + ((a + ((b · q) -)) · d)) = g]
+  ^ (>{‥, q, d, r, a, b, list~empty} solve
+    ((v₄ · ((v₀ · v₁) + v₂)) + ((v₃ + ((v₄ · v₀) -)) · v₁))
+    ((v₃ · v₁) + (v₄ · v₂)) reflect) transit law
+
+## bézout's identity: the greatest common divisor of two numbers is a multiple
+## of the one and a multiple of the other together, with integer factors.
+show let bezout
+  : [a, b: ℕ;
+    (a nonnegative) combination (b nonnegative)
+      ((a divisor_common_greatest b) nonnegative)]
+  ^ {
+    a ^ comatch {
+      fore ^ one,
+      hind ^ zero,
+      law  ^ >{‥, a nonnegative, list~empty} solve ((one · v₀) + (zero · zero))
+        v₀ reflect
+    }
+  } divisor_common_greatest_recur @{
+    a, b, g ^ (a nonnegative) combination (b nonnegative) (g nonnegative)
+  } {
+    a, b, q, r, g, split, held ^ comatch {
+      fore ^ held.hind,
+      hind ^ held.fore + ((held.hind · (q nonnegative)) -),
+      law  ^
+        ({
+          c ^
+            (held.hind · (c nonnegative)) +
+              ((held.fore + ((held.hind · (q nonnegative)) -)) ·
+                ((b next) nonnegative))
+        } leibnitz (split symmetry)) transit
+          ((q nonnegative) step ((b next) nonnegative) (r nonnegative)
+            (g nonnegative) held.fore held.hind held.law)
+    }
+  } a b
+
+## a prime and a number it doth not divide are coprime as integers.
+show let bezout_prime
+  : [p, a: ℕ; primality: p prime; apart: (p ∣ a) ¬;
+    (a nonnegative) combination (p nonnegative) one]
+  ^ (p prime_coprime a primality apart) rewrite @ℕ @(a divisor_common_greatest
+    p) @1 @{g ^ (a nonnegative) combination (p nonnegative) (g nonnegative)}
+    (a bezout p)

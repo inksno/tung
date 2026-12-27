@@ -16,7 +16,7 @@ show let lawvere
     ((a (a f)) g) = (a (a f))]
   ^ ({h ^ a h} leibnitz hit) symmetry
 
-## no truth value is its own complement.
+## no boolean is its own complement.
 show let ∁_≠: [b: 𝟚; (b ∁) ≠ b] ^ match b {
   yea;
   nay ^ {}

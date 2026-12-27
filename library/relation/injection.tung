@@ -3,6 +3,7 @@ bring relation/function.tung
 
 # injections: the functions that are injective, as a type of their own. the
 # predicate is `injective` in `function.tung`.
+
 ## an injection: a function with a proof that it is injective.
 show bundle ↣: [domain, codomain: *; *] {
   main          : [domain; codomain],

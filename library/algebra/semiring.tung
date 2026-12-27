@@ -18,7 +18,7 @@ show class semiring: [carrier: *; *] carrier monoid_+, carrier monoid_· {
 show let +_trade
   : [@: carrier semiring; a, b, c, d: carrier;
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
-  ^ a semigroup_add~trade b c d (b +_commute c)
+  ^ a semigroup_add~+_trade b c d (b +_commute c)
 
 bizen: [@: carrier semiring; @domain: *; [domain; carrier] semiring] {
   f + g a       ^ (a f) + (a g),

@@ -16,23 +16,24 @@ bring number/natural.tung
 # span, independence, and bases of a module, for families of `n` values. a
 # basis giveth each value one column of coordinates, and a linear map is known
 # by where it sendeth a basis.
+
 ## the values of `v`, each scaled by its weight and added.
 show let combine
   : [@: R module M; @n: ℕ; v: [n natural_below; M]; k: [n natural_below; R]; M]
   ^ n Σ {i ^ (i k) ∘ (i v)}
 
 ## every value of the module is combined from `v`.
-show let spanning: [R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
-  ^ [m: M; (combine @R v) image m]
+show let spanneth: [@R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
+  ^ [m: M; (combine @R v) reacheth m]
 
 ## only weights that are all `zero` combine to `zero`.
-show let independent: [R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
+show let independent: [@R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
   ^ [k: [n natural_below; R]; (v combine k) = hath_zero~zero;
     i: n natural_below; (i k) = hath_zero~zero]
 
 ## an independent family that spanneth the module.
-show let basis: [R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
-  ^ (R independent v) ∧ (R spanning v)
+show let is_basis: [@R: *; @: R module M; @n: ℕ; v: [n natural_below; M]; *]
+  ^ (v independent) ∧ (v spanneth)
 
 ## a linear map goeth into a combination.
 show let combine_main
@@ -52,7 +53,7 @@ show let combine_+
   ^ (n Σ_agree {i ^ ((i k) + (i l)) ∘ (i v)} {
     i ^ ((i k) ∘ (i v)) + ((i l) ∘ (i v))
   } {i ^ (i k) +_∘ (i l) (i v)}) transit
-    ((module~commute @R) Σ_+ n {i ^ (i k) ∘ (i v)} {i ^ (i l) ∘ (i v)})
+    ((+_commute_module @R) Σ_+ n {i ^ (i k) ∘ (i v)} {i ^ (i l) ∘ (i v)})
 
 show let combine_∘
   : [@: R module M; @n: ℕ; v: [n natural_below; M]; r: R;
@@ -72,7 +73,7 @@ show let combine_-
 
 ## weights over an independent family are known by what they combine to.
 show let independent_unique
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; held: R independent v;
+  : [@: R module M; @n: ℕ; v: [n natural_below; M]; held: v independent;
     k, l: [n natural_below; R]; equal: (v combine k) = (v combine l); k = l]
   ^ (
     let none: (v combine {i ^ (i k) + ((i l) -)}) = hath_zero~zero ^ >{transit,
@@ -90,13 +91,13 @@ show let independent_unique
 
 ## linear maps that agree on a spanning family agree everywhere, when values
 ## of `codomain` are a set.
-show let spanning_agree
-  : [@: R module domain; @: R module codomain; codomain_set: codomain set;
+show let span_agree
+  : [@: R module domain; @: R module codomain; codomain_is_set: codomain is_set;
     f, g: R homomorphism domain codomain; @n: ℕ; v: [n natural_below; domain];
-    held: R spanning v;
+    held: v spanneth;
     agree: [i: n natural_below; ((i v) f.main) = ((i v) g.main)]; m: domain;
     (m f.main) = (m g.main)]
-  ^ (codomain_set =_proposition) truncate~out {
+  ^ (codomain_is_set =_is_proposition) truncate~out {
     p: (combine @R v) fibre m ^ >{transit,
       f.main leibnitz (p.reach symmetry),
       f combine_main v p.preimage,
@@ -131,16 +132,16 @@ show let combine_standard
     }
   } equal~extend
 
-show let standard_basis
-  : [@: carrier ring; n: ℕ; carrier basis (n (standard @carrier))]
+show let standard_is_basis
+  : [@: carrier ring; n: ℕ; (n (standard @carrier)) is_basis]
   ^ (
-    let independent: carrier independent (n (standard @carrier)) ^ {
+    let standard_independent: (n (standard @carrier)) independent ^ {
       k, none, i ^ {g: [n natural_below; carrier] ^ i g} leibnitz
         (((n combine_standard k) symmetry) transit none)
     }
-    let spanning: carrier spanning (n (standard @carrier)) ^ {
+    let standard_span: (n (standard @carrier)) spanneth ^ {
       k ^
         (comatch { preimage ^ k, reach ^ n combine_standard k }) truncate~inside
     }
-    yield independent ⸴ spanning
+    yield standard_independent ⸴ standard_span
   )

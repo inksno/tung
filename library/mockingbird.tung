@@ -1,4 +1,5 @@
 ## birds from smullyan's "to mock a mockingbird" and named variants.
+
 # I a = a
 show let identity: [@A: *; a: A; A] ^ a
 
@@ -199,11 +200,6 @@ show let psi: [@A, @B, @C: *; f: [B; B; C]; g: [A; B]; a, b: A; C]
 # performed, and then performeth `f` given `f sage` itself.
 show fast sage: [@A: *; f: [A effect; A effect]; A effect] ^ (f sage) f
 
-# L f a = f (a a)
-# show let f lark a [] (a a) f
-# M a = a a
-# show let a mockingbird [] a a
-# M2 a b = (a b) (a b)
-# show let a double-mockingbird b [] (b a) (b a)
-# U a b = b (a a b)
-# show let a turing b [] (b (a a)) b
+# four birds apply a value to itself, which no type alloweth, so they are not
+# defined: the lark, L f a = f (a a); the mockingbird, M a = a a; the double
+# mockingbird, M2 a b = (a b) (a b); and the turing bird, U a b = b (a a b).

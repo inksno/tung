@@ -23,6 +23,7 @@ bring order/hath_order_computed.tung
 # equal at every value of the atoms. only the value of a sum is proved to be
 # kept, not that its order is canonical, so a poor order could only make the
 # solver fail, never prove what is false.
+
 ## an expression over numbered atoms.
 show type expression: * {
   atom    : [ℕ; expression],
@@ -94,10 +95,10 @@ let multiply: [ℕ list; ℕ list; ℕ list] ^ {
   i ‥ m,      n ^ i put (m multiply n)
 }
 
-let precede: [ℕ list; ℕ list; 𝟚] ^ {
+let precedeth: [ℕ list; ℕ list; 𝟚] ^ {
   list~empty, _          ^ yea,
   _ ‥ _,      list~empty ^ nay,
-  i ‥ m,      j ‥ n      ^ (i ≍ j) if (m precede n) (i ⊑ j)
+  i ‥ m,      j ‥ n      ^ (i ≍ j) if (m precedeth n) (i ⊑ j)
 }
 
 ## whether two signed products cancel.
@@ -108,7 +109,7 @@ let opposite: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ^ {
   nay ⸴ _, nay ⸴ _ ^ nay
 }
 
-let before: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ^ {_ ⸴ m, _ ⸴ n ^ m precede n}
+let before: [𝟚 ∧ (ℕ list); 𝟚 ∧ (ℕ list); 𝟚] ^ {_ ⸴ m, _ ⸴ n ^ m precedeth n}
 
 ## add one signed product to a sum: it cancelleth its opposite where it
 ## meeteth it, and otherwise goeth before the first product not less.
@@ -154,7 +155,7 @@ show let reduce: [expression; (𝟚 ∧ (ℕ list)) list] ^ {
 }
 
 # each step keepeth the value.
-let lemma_put
+let put_value
   : [@: carrier ring_commutative; i: ℕ; m: ℕ list; atoms: carrier list;
     ((i put m) value_product atoms) = ((atoms at i) · (m value_product atoms))]
   ^ match m {
@@ -162,7 +163,7 @@ let lemma_put
     j ‥ n      ^ (i ⊑ j) inspect {
       yea, _ ^ reflect,
       nay, _ ^ >{transit,
-        ((atoms at j) · _) leibnitz (i lemma_put n atoms),
+        ((atoms at j) · _) leibnitz (i put_value n atoms),
         ((atoms at j) ·_· (atoms at i) (n value_product atoms)) symmetry,
         (_ · (n value_product atoms)) leibnitz
           ((atoms at j) ring_commutative~·_commute (atoms at i)),
@@ -171,55 +172,55 @@ let lemma_put
     }
   }
 
-let lemma_multiply
+let multiply_value
   : [@: carrier ring_commutative; m, n: ℕ list; atoms: carrier list;
     ((m multiply n) value_product atoms) =
       ((m value_product atoms) · (n value_product atoms))]
   ^ match m {
     list~empty ^ ((n value_product atoms) one_·) symmetry,
     i ‥ l      ^ >{transit,
-      i lemma_put (l multiply n) atoms,
-      ((atoms at i) · _) leibnitz (l lemma_multiply n atoms),
+      i put_value (l multiply n) atoms,
+      ((atoms at i) · _) leibnitz (l multiply_value n atoms),
       ((atoms at i) ·_· (l value_product atoms) (n value_product atoms))
         symmetry
     }
   }
 
-let lemma_multiply_signed
+let multiply_signed_value
   : [@: carrier ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: carrier list;
     ((t multiply_signed r) value_signed atoms) =
       ((t value_signed atoms) · (r value_signed atoms))]
   ^ match t, r {
-    yea ⸴ m, yea ⸴ n ^ m lemma_multiply n atoms,
+    yea ⸴ m, yea ⸴ n ^ m multiply_value n atoms,
     yea ⸴ m, nay ⸴ n ^
-      (- leibnitz (m lemma_multiply n atoms)) transit
+      (- leibnitz (m multiply_value n atoms)) transit
         (((m value_product atoms) ·_- (n value_product atoms)) symmetry),
     nay ⸴ m, yea ⸴ n ^
-      (- leibnitz (m lemma_multiply n atoms)) transit
+      (- leibnitz (m multiply_value n atoms)) transit
         (((m value_product atoms) -_· (n value_product atoms)) symmetry),
     nay ⸴ m, nay ⸴ n ^
-      (m lemma_multiply n atoms) transit
+      (m multiply_value n atoms) transit
         (((m value_product atoms) -_·_- (n value_product atoms)) symmetry)
   }
 
-let lemma_opposite
+let opposite_value
   : [@: carrier ring_commutative; t, r: 𝟚 ∧ (ℕ list); atoms: carrier list;
-    known: (t opposite r) = yea;
+    held: (t opposite r) = yea;
     ((t value_signed atoms) + (r value_signed atoms)) = zero]
   ^ match t, r {
     yea ⸴ m, nay ⸴ n ^
       ((_ + ((n value_product atoms) -)) leibnitz
-        ((_ value_product atoms) leibnitz (m ≍_= n known))) transit
+        ((_ value_product atoms) leibnitz (m ≍_= n held))) transit
         ((n value_product atoms) ring~+_-),
     nay ⸴ m, yea ⸴ n ^
       ((((m value_product atoms) -) + _) leibnitz
-        ((_ value_product atoms) leibnitz ((m ≍_= n known) symmetry))) transit
+        ((_ value_product atoms) leibnitz ((m ≍_= n held) symmetry))) transit
         ((m value_product atoms) -_+),
-    yea ⸴ _, yea ⸴ _ ^ match known {},
-    nay ⸴ _, nay ⸴ _ ^ match known {}
+    yea ⸴ _, yea ⸴ _ ^ match held {},
+    nay ⸴ _, nay ⸴ _ ^ match held {}
   }
 
-let lemma_swap
+let +_commute_fore
   : [@: carrier ring_commutative; a, b, c: carrier;
     (a + (b + c)) = (b + (a + c))]
   ^ >{transit,
@@ -228,43 +229,43 @@ let lemma_swap
     b +_+ a c
   }
 
-let lemma_add
+let add_value
   : [@: carrier ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
     atoms: carrier list;
     ((t add p) value atoms) = ((t value_signed atoms) + (p value atoms))]
   ^ match p {
     list~empty ^ reflect,
     r ‥ q      ^ (t opposite r) inspect {
-      yea, known ^ >{transit,
+      yea, held ^ >{transit,
         ((q value atoms) zero_+) symmetry,
         (_ + (q value atoms)) leibnitz
-          ((t lemma_opposite r atoms known) symmetry),
+          ((t opposite_value r atoms held) symmetry),
         (t value_signed atoms) +_+ (r value_signed atoms) (q value atoms)
       },
       nay, _ ^ (t before r) inspect {
         yea, _ ^ reflect,
         nay, _ ^
-          (((r value_signed atoms) + _) leibnitz (t lemma_add q atoms)) transit
-            ((r value_signed atoms) lemma_swap (t value_signed atoms)
+          (((r value_signed atoms) + _) leibnitz (t add_value q atoms)) transit
+            ((r value_signed atoms) +_commute_fore (t value_signed atoms)
               (q value atoms))
       }
     }
   }
 
-let lemma_add_all
+let add_all_value
   : [@: carrier ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list;
     atoms: carrier list;
     ((p add_all q) value atoms) = ((p value atoms) + (q value atoms))]
   ^ match p {
     list~empty ^ ((q value atoms) zero_+) symmetry,
     t ‥ l      ^ >{transit,
-      t lemma_add (l add_all q) atoms,
-      ((t value_signed atoms) + _) leibnitz (l lemma_add_all q atoms),
+      t add_value (l add_all q) atoms,
+      ((t value_signed atoms) + _) leibnitz (l add_all_value q atoms),
       ((t value_signed atoms) +_+ (l value atoms) (q value atoms)) symmetry
     }
   }
 
-let lemma_negate_signed
+let negate_signed
   : [@: carrier ring_commutative; s: 𝟚; m: ℕ list; atoms: carrier list;
     (((s if nay yea) ⸴ m) value_signed atoms) =
       (((s ⸴ m) value_signed atoms) -)]
@@ -273,20 +274,19 @@ let lemma_negate_signed
     nay ^ ((m value_product atoms) -_-) symmetry
   }
 
-let lemma_negate_all
+let negate_all_value
   : [@: carrier ring_commutative; p: (𝟚 ∧ (ℕ list)) list; atoms: carrier list;
     ((p negate_all) value atoms) = ((p value atoms) -)]
   ^ match p {
     list~empty  ^ zero_- symmetry,
     (s ⸴ m) ‥ l ^ >{transit,
-      + leibnitz_both (s lemma_negate_signed m atoms)
-        (l lemma_negate_all atoms),
+      + leibnitz_both (s negate_signed m atoms) (l negate_all_value atoms),
       (((s ⸴ m) value_signed atoms) -) semiring~+_commute ((l value atoms) -),
       (((s ⸴ m) value_signed atoms) -_over_+ (l value atoms)) symmetry
     }
   }
 
-let lemma_multiply_one
+let multiply_one_value
   : [@: carrier ring_commutative; t: 𝟚 ∧ (ℕ list); p: (𝟚 ∧ (ℕ list)) list;
     atoms: carrier list;
     ((t multiply_one p) value atoms) =
@@ -294,29 +294,29 @@ let lemma_multiply_one
   ^ match p {
     list~empty ^ ((t value_signed atoms) ·_zero) symmetry,
     r ‥ l      ^ >{transit,
-      (t multiply_signed r) lemma_add (t multiply_one l) atoms,
-      + leibnitz_both (t lemma_multiply_signed r atoms)
-        (t lemma_multiply_one l atoms),
+      (t multiply_signed r) add_value (t multiply_one l) atoms,
+      + leibnitz_both (t multiply_signed_value r atoms)
+        (t multiply_one_value l atoms),
       ((t value_signed atoms) ·_+ (r value_signed atoms) (l value atoms))
         symmetry
     }
   }
 
-let lemma_multiply_all
+let multiply_all_value
   : [@: carrier ring_commutative; p, q: (𝟚 ∧ (ℕ list)) list;
     atoms: carrier list;
     ((p multiply_all q) value atoms) = ((p value atoms) · (q value atoms))]
   ^ match p {
     list~empty ^ ((q value atoms) zero_·) symmetry,
     t ‥ l      ^ >{transit,
-      (t multiply_one q) lemma_add_all (l multiply_all q) atoms,
-      + leibnitz_both (t lemma_multiply_one q atoms)
-        (l lemma_multiply_all q atoms),
+      (t multiply_one q) add_all_value (l multiply_all q) atoms,
+      + leibnitz_both (t multiply_one_value q atoms)
+        (l multiply_all_value q atoms),
       ((t value_signed atoms) +_· (l value atoms) (q value atoms)) symmetry
     }
   }
 
-let lemma_reduce
+let reduce_value
   : [@: carrier ring_commutative; e: expression; atoms: carrier list;
     ((e reduce) value atoms) = (e denote atoms)]
   ^ match e {
@@ -324,14 +324,14 @@ let lemma_reduce
     nothing   ^ reflect,
     single    ^ one +_zero,
     e₀ sum e₁ ^
-      ((e₀ reduce) lemma_add_all (e₁ reduce) atoms) transit
-        (+ leibnitz_both (e₀ lemma_reduce atoms) (e₁ lemma_reduce atoms)),
+      ((e₀ reduce) add_all_value (e₁ reduce) atoms) transit
+        (+ leibnitz_both (e₀ reduce_value atoms) (e₁ reduce_value atoms)),
     e₀ product e₁ ^
-      ((e₀ reduce) lemma_multiply_all (e₁ reduce) atoms) transit
-        (· leibnitz_both (e₀ lemma_reduce atoms) (e₁ lemma_reduce atoms)),
+      ((e₀ reduce) multiply_all_value (e₁ reduce) atoms) transit
+        (· leibnitz_both (e₀ reduce_value atoms) (e₁ reduce_value atoms)),
     d negative ^
-      ((d reduce) lemma_negate_all atoms) transit
-        (- leibnitz (d lemma_reduce atoms))
+      ((d reduce) negate_all_value atoms) transit
+        (- leibnitz (d reduce_value atoms))
   }
 
 ## two expressions that reduce to one sum are equal at every value of their
@@ -341,9 +341,9 @@ show let solve
   : [@: carrier ring_commutative; atoms: carrier list; e₀, e₁: expression;
     equal: (e₀ reduce) = (e₁ reduce); (e₀ denote atoms) = (e₁ denote atoms)]
   ^ >{transit,
-    (e₀ lemma_reduce atoms) symmetry,
+    (e₀ reduce_value atoms) symmetry,
     (_ value atoms) leibnitz equal,
-    e₁ lemma_reduce atoms
+    e₁ reduce_value atoms
   }
 
 ## the first atoms, to write expressions with.

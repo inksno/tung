@@ -3,16 +3,13 @@ bring homotopy/path.tung
 # equivalences `A ≃ B`, the primitive that glue types compute with, and
 # univalence: an equivalence is a path of types, along which transport is
 # the equivalence's function.
+
 ## the function an equivalence taketh from `A` to `B`.
-show let forth: [@A, @B: *; e: A ≃ B; A; B] ^ match e {
-  f equivalent _ _ _ _ ^ f
-}
+show let forth: [@A, @B: *; A ≃ B; A; B] ^ {f equivalent _ _ _ _ ^ f}
 
 ## the function an equivalence taketh from `B` back to `A`: the centre of
 ## each fibre.
-show let back: [@A, @B: *; e: A ≃ B; B; A] ^ match e {
-  _ equivalent g _ _ _ ^ g
-}
+show let back: [@A, @B: *; A ≃ B; B; A] ^ {_ equivalent g _ _ _ ^ g}
 
 ## every type is equivalent to itself by the identity, whose fibre over `b`
 ## is contracted to `b` along its own path.
@@ -37,7 +34,7 @@ show let ≃_to_path_transport
       ({_ ^ {}} compose k 1 ({_ ^ B} coerce k 1 (a (e forth))))
   }
 
-let lemma_forth_to_path_former
+let forth_to_path_fore
   : [@A, @B: *; f: [A; B]; g: [B; A]; c: [b: B; b ≡ ((b g) f)];
     d: [b: B; a: A; p: b ≡ (a f); (b g) ≡ a];
     s: [b: B; a: A; p: b ≡ (a f); {i ^ b ≡ ((i (b d a p)) f)} path (b c) p];
@@ -52,7 +49,7 @@ let lemma_forth_to_path_former
     j = 1 ^ l (b d (i (b e a p)) (i (b t a p)))
   }} compose 0 k (b g)
 
-let lemma_forth_to_path_latter
+let forth_to_path_hind
   : [@A, @B: *; f: [A; B]; g: [B; A]; c: [b: B; b ≡ ((b g) f)];
     d: [b: B; a: A; p: b ≡ (a f); (b g) ≡ a];
     s: [b: B; a: A; p: b ≡ (a f); {i ^ b ≡ ((i (b d a p)) f)} path (b c) p];
@@ -66,10 +63,10 @@ let lemma_forth_to_path_latter
     j = 0 ^ m (k (b s (i (b d a p)) (i (b s a p)))),
     j = 1 ^ m (k (b s (i (b e a p)) (i (b t a p)))),
     m = 0 ^ b,
-    m = 1 ^ (f lemma_forth_to_path_former g c d s h q e t b a p i j k) f
+    m = 1 ^ (f forth_to_path_fore g c d s h q e t b a p i j k) f
   }} compose 0 1 (m (b c))
 
-let lemma_forth_to_path
+let equivalent_to_path
   : [@A, @B: *; f: [A; B]; g: [B; A]; c: [b: B; b ≡ ((b g) f)];
     d: [b: B; a: A; p: b ≡ (a f); (b g) ≡ a];
     s: [b: B; a: A; p: b ≡ (a f); {i ^ b ≡ ((i (b d a p)) f)} path (b c) p];
@@ -80,8 +77,8 @@ let lemma_forth_to_path
   ^ {
     j ^
       f equivalent {b ^ j (b d (b h) (b q))} {b ^ j (b s (b h) (b q))} {
-        b, a, p ^ {i ^ f lemma_forth_to_path_former g c d s h q e t b a p i j 1}
-      } {b, a, p ^ {i ^ f lemma_forth_to_path_latter g c d s h q e t b a p i j}}
+        b, a, p ^ {i ^ f forth_to_path_fore g c d s h q e t b a p i j 1}
+      } {b, a, p ^ {i ^ f forth_to_path_hind g c d s h q e t b a p i j}}
   }
 
 ## two equivalences whose functions are joined are joined: being an
@@ -90,10 +87,9 @@ let lemma_forth_to_path
 ## type's contractions are joined; a path of functions is then followed by
 ## induction.
 show let forth_to_path
-  : [@A, @B: *; former, latter: A ≃ B; r: (former forth) ≡ (latter forth);
-    former ≡ latter]
-  ^ match former {
-    f equivalent g c d s ^ match latter {
+  : [@A, @B: *; fore, hind: A ≃ B; r: (fore forth) ≡ (hind forth); fore ≡ hind]
+  ^ match fore {
+    f equivalent g c d s ^ match hind {
       _ equivalent h q e t ^
         r induction {
           k, _ ^
@@ -102,11 +98,11 @@ show let forth_to_path
               t: [b: B; a: A; p: b ≡ (a k);
                 {i ^ b ≡ ((i (b e a p)) k)} path (b q) p];
               (f equivalent g c d s) ≡ (k equivalent h q e t)]
-        } (f lemma_forth_to_path g c d s) h q e t
+        } (f equivalent_to_path g c d s) h q e t
     }
   }
 
-let lemma_invert_side
+let invert_side
   : [@A, @B: *; f: [A; B]; g: [B; A]; g_f: [a: A; ((a f) g) ≡ a]; b: B; a: A;
     p: b ≡ (a f); i, k: 𝕀; A]
   ^ {l ^ {
@@ -114,23 +110,23 @@ let lemma_invert_side
     i = 1 ^ l (a g_f)
   }} compose 0 k ((i p) g)
 
-let lemma_invert_middle
+let invert_middle
   : [@A, @B: *; f: [A; B]; g: [B; A]; g_f: [a: A; ((a f) g) ≡ a]; b: B; a: A;
     p: b ≡ (a f); c: A; q: b ≡ (c f); i, j: 𝕀; A]
   ^ {k ^ {
-    i = 0 ^ f lemma_invert_side g g_f b a p k 1,
-    i = 1 ^ f lemma_invert_side g g_f b c q k 1
+    i = 0 ^ f invert_side g g_f b a p k 1,
+    i = 1 ^ f invert_side g g_f b c q k 1
   }} compose 0 j (b g)
 
-let lemma_invert_square
+let invert_square
   : [@A, @B: *; f: [A; B]; g: [B; A]; g_f: [a: A; ((a f) g) ≡ a]; b: B; a: A;
     p: b ≡ (a f); c: A; q: b ≡ (c f); i, j: 𝕀; A]
   ^ {k ^ {
-    i = 0 ^ f lemma_invert_side g g_f b a p j k,
-    i = 1 ^ f lemma_invert_side g g_f b c q j k,
+    i = 0 ^ f invert_side g g_f b a p j k,
+    i = 1 ^ f invert_side g g_f b c q j k,
     j = 0 ^ b g,
-    j = 1 ^ k ((f lemma_invert_middle g g_f b a p c q i 1) g_f)
-  }} compose 1 0 (f lemma_invert_middle g g_f b a p c q i j)
+    j = 1 ^ k ((f invert_middle g g_f b a p c q i 1) g_f)
+  }} compose 1 0 (f invert_middle g g_f b a p c q i j)
 
 ## functions that undo each other are an equivalence: each fibre is
 ## contracted to `b g` along squares that `g_f` filleth and `f_g` moveth
@@ -139,18 +135,14 @@ show let invert_to_≃
   : [@A, @B: *; f: [A; B]; g: [B; A]; f_g: [b: B; ((b g) f) ≡ b];
     g_f: [a: A; ((a f) g) ≡ a]; A ≃ B]
   ^ f equivalent g {b ^ (b f_g) symmetry} {
-    b, a, p ^ {
-      i ^ f lemma_invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1
-    }
+    b, a, p ^ {i ^ f invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1}
   } {b, a, p ^ {i ^ {j ^ {k ^ {
     i = 0 ^ k ((j ((b f_g) symmetry)) f_g),
     i = 1 ^ k ((j p) f_g),
     j = 0 ^ k (b f_g),
     j = 1 ^
-      k
-        (((f lemma_invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1) f)
-          f_g)
-  }} compose 0 1 ((f lemma_invert_square g g_f b (b g) ((b f_g) symmetry) a p i j) f)}}}
+      k (((f invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1) f) f_g)
+  }} compose 0 1 ((f invert_square g g_f b (b g) ((b f_g) symmetry) a p i j) f)}}}
 
 ## a path of types is an equivalence by coercion along it, whose function is
 ## transport. it is the inverse of `≃_to_path` on both sides, by

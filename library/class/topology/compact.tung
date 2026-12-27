@@ -1,60 +1,166 @@
+bring algebra/hath_add.tung
 bring class/topology.tung
 bring combinator.tung
 bring equal.tung
+bring finite/count.tung
 bring finite/natural_below.tung
+bring finite/one.tung
 bring homotopy/fibre.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring logic/or.tung
 bring number/natural.tung
+bring order/lattice_complete.tung
+bring order/preimage.tung
+bring relation/function.tung
 
-## finitely many parts, chosen from the family `f`, that hold every value.
-show bundle subcover: [@I, @A: *; f: [I; A; *]; *] {
+# that `a` is in some part of the family `f`, and which.
+let holding: [@I, @A: *; f: [I; A; truth]; a: A; *] ^ {i ^ a (i f)} some_held
+
+## finitely many parts, chosen from the family `f`, that hold every value of the
+## part `p`.
+show bundle subcover: [@I, @A: *; f: [I; A; truth]; p: [A; truth]; *] {
   size   : ℕ,
   choice : [size natural_below; I],
-  covered: [a: A; a ((choice ▷ f) among)]
+  covered: p ≤ ((choice ▷ f) ⨆)
 }
 
+## two parts that finitely many cover each are covered together by finitely
+## many.
+show let subcover_either
+  : [@I, @A: *; f: [I; A; truth]; p, q, r: [A; truth]; split: r ≤ (p ⊔ q);
+    fore: f subcover p; hind: f subcover q; f subcover r]
+  ^ (
+    let both
+      ^ (fore.size natural_below_finite) ∨_finite
+        (hind.size natural_below_finite)
+    let pick: [(fore.size natural_below) ∨ (hind.size natural_below); I] ^ {
+      i inject₀ ^ i fore.choice,
+      i inject₁ ^ i hind.choice
+    }
+    let from
+      : [a: A; i: (fore.size natural_below) ∨ (hind.size natural_below);
+        held: (a ((i pick) f)).main; ({k ^ (k both.back) pick} ▷ f) holding a]
+      ^ comatch {
+        index ^ i both.forth,
+        held  ^
+          ((i both.forth_back) symmetry) rewrite @((fore.size natural_below) ∨
+            (hind.size natural_below)) @i @((i both.forth) both.back) @{
+              j ^ (a ((j pick) f)).main
+            } held
+      }
+    yield comatch {
+      size           ^ fore.size + hind.size,
+      k choice       ^ (k both.back) pick,
+      a covered held ^ squash out {
+        a_p inject₀ ^
+          squash out {
+            s: (fore.choice ▷ f) holding a ^
+              (a from (s.index inject₀) s.held) inside
+          } (a fore.covered a_p),
+        a_q inject₁ ^
+          squash out {
+            s: (hind.choice ▷ f) holding a ^
+              (a from (s.index inject₁) s.held) inside
+          } (a hind.covered a_q)
+      } (a split held)
+    }
+  )
+
 ## a compact space: every family of open parts that together hold every value
-## hath finitely many that do.
+## hath finitely many that do. both the cover and the finite one are truncated,
+## so that none is asked to choose a part for each value.
 show let compact: [A: *; @: A topology; *]
-  ^ [@I: *; f: [I; A; *]; each_open: [i: I; (i f) open];
-    covered: [a: A; a (f among)]; f subcover]
+  ^ [@I: *; f: [I; A; truth]; each_open: [i: I; (i f) open]; covered: ⊤ ≤ (f ⨆);
+    (f subcover ⊤) truncate]
 
 ## the numbers below `n` are compact in every topology: one part is chosen for
-## each number.
+## each number, and there are finitely many choices to make.
+let choose
+  : [@I: *; n: ℕ; f: [I; n natural_below; truth]; covered: ⊤ ≤ (f ⨆);
+    [a: n natural_below; f holding a] truncate]
+  ^ match n {
+    0 ^ (
+      let none: [a: 0 natural_below; f holding a] ^ match a {}
+      yield none inside
+    ),
+    m natural~next ^ (
+      let after: [I; m natural_below; truth] ^ {
+        i, a ^ (a natural_below~next) (i f)
+      }
+      let whole
+        : [first: f holding natural_below~zero;
+          others: [a: m natural_below; after holding a];
+          a: (m natural~next) natural_below; f holding a]
+        ^ match a {
+          natural_below~zero    ^ first,
+          a′ natural_below~next ^ comatch {
+            index ^ (a′ others).index,
+            held  ^ (a′ others).held
+          }
+        }
+      yield whole map₂ (natural_below~zero covered only)
+        (m choose after {
+          a, _ ^
+            squash out {
+              s: f holding (a natural_below~next) ^
+                (comatch { index ^ s.index, held ^ s.held }) inside
+            } ((a natural_below~next) covered only)
+        })
+    )
+  }
+
 show let natural_below_compact
   : [n: ℕ; @: (n natural_below) topology; (n natural_below) compact]
   ^ {
-    _, _, covered ^ comatch {
-      size      ^ n,
-      a choice  ^ (a covered).index,
-      a covered ^ comatch { index ^ a, held ^ (a covered).held }
-    }
+    f, _, covered ^
+      squash out {
+        each ^
+          (comatch {
+            size        ^ n,
+            a choice    ^ (a each).index,
+            a covered _ ^ (comatch { index ^ a, held ^ (a each).held }) inside
+          }) inside
+      } (n choose f covered)
   }
 
 ## a continuous function that reacheth every value carrieth compactness over.
-show let compact_image
+show let image_compact
   : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
-    onto: [b: B; f fibre b]; whole: A compact; B compact]
+    onto: f surjective; whole: A compact; B compact]
   ^ {
-    g, each_open, covered ^ (
-      let chosen ^ {i, a ^ (a f) (i g)} whole {
-        i ^ (i g) f_continuous (i each_open)
-      } {
-        a ^ comatch {
-          index ^ ((a f) covered).index,
-          held  ^ ((a f) covered).held
-        }
+    @I: *, g: [I; B; truth], each_open, covered ^ (
+      let back: [I; A; truth] ^ {i, a ^ (a f) (i g)}
+      let carry
+        : [chosen: back subcover ⊤; b: B;
+          ((chosen.choice ▷ g) holding b) truncate]
+        ^ squash out {
+          r: f fibre b ^
+            squash out {
+              s: (chosen.choice ▷ back) holding r.preimage ^
+                (comatch {
+                  index ^ s.index,
+                  held  ^
+                    r.reach rewrite @B @((r.preimage) f) @b @{
+                      c ^ (c (((s.index) chosen.choice) g)).main
+                    } s.held
+                }) inside
+            } ((r.preimage) chosen.covered only)
+        } (b onto)
+      yield squash out {
+        chosen: back subcover ⊤ ^
+          (comatch {
+            size        ^ chosen.size,
+            choice      ^ chosen.choice,
+            b covered _ ^ chosen carry b
+          }) inside
       }
-      yield comatch {
-        size      ^ chosen.size,
-        k choice  ^ k chosen.choice,
-        b covered ^ comatch {
-          index ^ ((b onto).preimage chosen.covered).index,
-          held  ^
-            (b onto).reach rewrite @B @_ @_ @{
-              c ^
-                c (((((b onto).preimage chosen.covered).index) chosen.choice) g)
-            } (((b onto).preimage chosen.covered).held)
-        }
-      }
+        (back whole {i ^ (i g) f_continuous (i each_open)} {
+          a, _ ^
+            squash out {
+              s: g holding (a f) ^
+                (comatch { index ^ s.index, held ^ s.held }) inside
+            } ((a f) covered only)
+        })
     )
   }

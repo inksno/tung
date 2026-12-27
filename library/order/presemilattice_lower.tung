@@ -1,21 +1,21 @@
 bring order/hath_meet.tung
 bring order/preorder.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ⊓
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ⊓
 
 ## a preorder whose every pair hath a greatest lower bound `⊓`, which is one
 ## only up to `≤` both ways.
 show class presemilattice_lower: [carrier: *; *] carrier preorder,
   carrier hath_⊓ {
-    ⊓_≤_former: [a, b: carrier; (a ⊓ b) ≤ a],
-    ⊓_≤_latter: [a, b: carrier; (a ⊓ b) ≤ b],
-    ≤_⊓       : [a, b, c: carrier; ab: a ≤ b; ac: a ≤ c; a ≤ (b ⊓ c)]
+    ⊓_≤_fore: [a, b: carrier; (a ⊓ b) ≤ a],
+    ⊓_≤_hind: [a, b: carrier; (a ⊓ b) ≤ b],
+    ≤_⊓     : [a, b, c: carrier; ab: a ≤ b; ac: a ≤ c; a ≤ (b ⊓ c)]
   }
 
 bizen: [@: codomain presemilattice_lower; @domain: *;
   [domain; codomain] presemilattice_lower] {
     f ⊓ g a         ^ (a f) ⊓ (a g),
-    f ⊓_≤_former g  ^ {a ^ (a f) ⊓_≤_former (a g)},
-    f ⊓_≤_latter g  ^ {a ^ (a f) ⊓_≤_latter (a g)},
+    f ⊓_≤_fore g    ^ {a ^ (a f) ⊓_≤_fore (a g)},
+    f ⊓_≤_hind g    ^ {a ^ (a f) ⊓_≤_hind (a g)},
     f ≤_⊓ g h fg fh ^ {a ^ (a f) ≤_⊓ (a g) (a h) (a fg) (a fh)}
   }

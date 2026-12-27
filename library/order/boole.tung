@@ -6,15 +6,14 @@ bring order/lattice_distributive.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_former, ⊓_≤_latter,
-  ≤_⊓, ⊔, ≤_⊔_former, ≤_⊔_latter, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⊓_⊔, ∁, ⊓_∁, ⊔_∁, ⇨,
-  ⊓_≤_⇨, ⇨_≤_⊓
+show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
+  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⊓_⊔, ∁, ⊓_∁, ⊔_∁, ⇨, ⊓_≤_⇨, ⇨_≤_⊓
 
-let lemma_from
+let from
   : [@: carrier complement; a, b, c: carrier; equal: a = b; bc: b ≤ c; a ≤ c]
   ^ (equal symmetry) rewrite @carrier @b @a @(_ ≤ c) bc
 
-let lemma_into
+let into
   : [@: carrier complement; a, b, c: carrier; equal: b = c; ac: a ≤ b; a ≤ c]
   ^ equal rewrite @carrier @b @c @(a ≤) ac
 
@@ -24,57 +23,56 @@ let distributive: [carrier: *; @: carrier complement; *]
   ^ [a, b, c: carrier; (a ⊓ (b ⊔ c)) = ((a ⊓ b) ⊔ (a ⊓ c))]
 
 ## `a` is at most `d` when it lieth in `b ⊔ c` and its parts in both are.
-let lemma_split
+let split
   : [@: carrier complement; spread: carrier distributive; a, b, c, d: carrier;
-    within: a ≤ (b ⊔ c); former: (a ⊓ b) ≤ d; latter: (a ⊓ c) ≤ d; a ≤ d]
+    within: a ≤ (b ⊔ c); fore: (a ⊓ b) ≤ d; hind: (a ⊓ c) ≤ d; a ≤ d]
   ^ a ≤_transit (a ⊓ (b ⊔ c)) d (a ≤_⊓ a (b ⊔ c) (a ≤_reflect) within)
-    ((a ⊓ (b ⊔ c)) lemma_from ((a ⊓ b) ⊔ (a ⊓ c)) d (a spread b c)
-      ((a ⊓ b) ⊔_≤ (a ⊓ c) d former latter))
+    ((a ⊓ (b ⊔ c)) from ((a ⊓ b) ⊔ (a ⊓ c)) d (a spread b c)
+      ((a ⊓ b) ⊔_≤ (a ⊓ c) d fore hind))
 
 ## `b` is at most `c` when nothing is in both `b` and `a`, and everything in `a`
 ## or `c`.
-let lemma_cut
+let cut
   : [@: carrier complement; spread: carrier distributive; a, b, c: carrier;
     apart: (b ⊓ a) ≤ ⟂; whole: ⊤ ≤ (a ⊔ c); b ≤ c]
-  ^ spread lemma_split b a c c (b ≤_transit ⊤ (a ⊔ c) (b ≤_⊤) whole)
-    ((b ⊓ a) ≤_transit ⟂ c apart (c ⟂_≤)) (b ⊓_≤_latter c)
+  ^ spread split b a c c (b ≤_transit ⊤ (a ⊔ c) (b ≤_⊤) whole)
+    ((b ⊓ a) ≤_transit ⟂ c apart (c ⟂_≤)) (b ⊓_≤_hind c)
 
-let lemma_apart: [@: carrier complement; a: carrier; ((a ∁) ⊓ a) ≤ ⟂]
-  ^ ((a ∁) ⊓ a) lemma_from (a ⊓ (a ∁)) ⟂ ((a ∁) ⊓_commute a)
-    ((a ⊓ (a ∁)) lemma_from ⟂ ⟂ (a ⊓_∁) (⟂ ≤_reflect))
+let ∁_⊓_≤: [@: carrier complement; a: carrier; ((a ∁) ⊓ a) ≤ ⟂]
+  ^ ((a ∁) ⊓ a) from (a ⊓ (a ∁)) ⟂ ((a ∁) ⊓_commute a)
+    ((a ⊓ (a ∁)) from ⟂ ⟂ (a ⊓_∁) (⟂ ≤_reflect))
 
-let lemma_whole: [@: carrier complement; a: carrier; ⊤ ≤ (a ⊔ (a ∁))]
-  ^ ⊤ lemma_into ⊤ (a ⊔ (a ∁)) ((a ⊔_∁) symmetry) (⊤ ≤_reflect)
+let ≤_⊔_∁: [@: carrier complement; a: carrier; ⊤ ≤ (a ⊔ (a ∁))]
+  ^ ⊤ into ⊤ (a ⊔ (a ∁)) ((a ⊔_∁) symmetry) (⊤ ≤_reflect)
 
 ## `(b ∁) ⊔ c` is above whatever meeteth `b` under `c`, and nothing else.
-let lemma_imply
+let imply
   : [@: carrier complement; spread: carrier distributive; a, b, c: carrier;
     below: (a ⊓ b) ≤ c; a ≤ ((b ∁) ⊔ c)]
-  ^ spread lemma_split a b (b ∁) ((b ∁) ⊔ c)
-    (a ≤_transit ⊤ (b ⊔ (b ∁)) (a ≤_⊤) (b lemma_whole))
-    ((a ⊓ b) ≤_transit c ((b ∁) ⊔ c) below ((b ∁) ≤_⊔_latter c))
-    ((a ⊓ (b ∁)) ≤_transit (b ∁) ((b ∁) ⊔ c) (a ⊓_≤_latter (b ∁))
-      ((b ∁) ≤_⊔_former c))
+  ^ spread split a b (b ∁) ((b ∁) ⊔ c)
+    (a ≤_transit ⊤ (b ⊔ (b ∁)) (a ≤_⊤) (b ≤_⊔_∁))
+    ((a ⊓ b) ≤_transit c ((b ∁) ⊔ c) below ((b ∁) ≤_⊔_hind c))
+    ((a ⊓ (b ∁)) ≤_transit (b ∁) ((b ∁) ⊔ c) (a ⊓_≤_hind (b ∁))
+      ((b ∁) ≤_⊔_fore c))
 
-let lemma_imply_back
+let imply_back
   : [@: carrier complement; spread: carrier distributive; a, b, c: carrier;
     below: a ≤ ((b ∁) ⊔ c); (a ⊓ b) ≤ c]
-  ^ spread lemma_split (a ⊓ b) (b ∁) c c
-    ((a ⊓ b) ≤_transit a ((b ∁) ⊔ c) (a ⊓_≤_former b) below)
+  ^ spread split (a ⊓ b) (b ∁) c c
+    ((a ⊓ b) ≤_transit a ((b ∁) ⊔ c) (a ⊓_≤_fore b) below)
     (((a ⊓ b) ⊓ (b ∁)) ≤_transit ((b ∁) ⊓ b) c
-      (((a ⊓ b) ⊓ (b ∁)) ≤_⊓ (b ∁) b ((a ⊓ b) ⊓_≤_latter (b ∁))
-        (((a ⊓ b) ⊓ (b ∁)) ≤_transit (a ⊓ b) b ((a ⊓ b) ⊓_≤_former (b ∁))
-          (a ⊓_≤_latter b)))
-      (((b ∁) ⊓ b) ≤_transit ⟂ c (b lemma_apart) (c ⟂_≤)))
-    ((a ⊓ b) ⊓_≤_latter c)
+      (((a ⊓ b) ⊓ (b ∁)) ≤_⊓ (b ∁) b ((a ⊓ b) ⊓_≤_hind (b ∁))
+        (((a ⊓ b) ⊓ (b ∁)) ≤_transit (a ⊓ b) b ((a ⊓ b) ⊓_≤_fore (b ∁))
+          (a ⊓_≤_hind b))) (((b ∁) ⊓ b) ≤_transit ⟂ c (b ∁_⊓_≤) (c ⟂_≤)))
+    ((a ⊓ b) ⊓_≤_hind c)
 
 ## a distributive lattice with a complement is a heyting algebra, where `a ⇨ b`
 ## is `(a ∁) ⊔ b`. it giveth a new `boole` its `heyting`, and is no bizen, since
 ## a type may have one of its own.
 show let to_heyting
   : [@: carrier complement; spread: carrier distributive; carrier heyting]
-  ^ (spread lemma_imply) (heyting_make @carrier @_ {a, b ^ (a ∁) ⊔ b})
-    (spread lemma_imply_back)
+  ^ (spread imply) (heyting_make @carrier @_ {a, b ^ (a ∁) ⊔ b})
+    (spread imply_back)
 
 ## a boolean algebra: a bounded distributive lattice whose every value hath a
 ## complement. it is the algebra of classical logic, where a value or its
@@ -91,11 +89,11 @@ show let ∁_unique
   : [@: carrier boole; a, b: carrier; apart: (a ⊓ b) = ⟂; whole: (a ⊔ b) = ⊤;
     b = (a ∁)]
   ^ b ≤_= (a ∁)
-    (⊓_⊔ lemma_cut a b (a ∁)
-      ((b ⊓ a) lemma_from ⟂ ⟂ ((b ⊓_commute a) transit apart) (⟂ ≤_reflect))
-      (a lemma_whole))
-    (⊓_⊔ lemma_cut a (a ∁) b (a lemma_apart)
-      (⊤ lemma_into ⊤ (a ⊔ b) (whole symmetry) (⊤ ≤_reflect)))
+    (⊓_⊔ cut a b (a ∁)
+      ((b ⊓ a) from ⟂ ⟂ ((b ⊓_commute a) transit apart) (⟂ ≤_reflect))
+      (a ≤_⊔_∁))
+    (⊓_⊔ cut a (a ∁) b (a ∁_⊓_≤)
+      (⊤ into ⊤ (a ⊔ b) (whole symmetry) (⊤ ≤_reflect)))
 
 ## the complement of the complement is the value itself.
 show let ∁_∁: [@: carrier boole; a: carrier; ((a ∁) ∁) = a]
@@ -104,26 +102,26 @@ show let ∁_∁: [@: carrier boole; a: carrier; ((a ∁) ∁) = a]
 
 ## the complement turneth `≤` about.
 show let ∁_≤: [@: carrier boole; a, b: carrier; below: a ≤ b; (b ∁) ≤ (a ∁)]
-  ^ ⊓_⊔ lemma_cut b (b ∁) (a ∁) (b lemma_apart)
-    (⊤ ≤_transit (a ⊔ (a ∁)) (b ⊔ (a ∁)) (a lemma_whole)
+  ^ ⊓_⊔ cut b (b ∁) (a ∁) (b ∁_⊓_≤)
+    (⊤ ≤_transit (a ⊔ (a ∁)) (b ⊔ (a ∁)) (a ≤_⊔_∁)
       (a ⊔_≤ (a ∁) (b ⊔ (a ∁))
-        (a ≤_transit b (b ⊔ (a ∁)) below (b ≤_⊔_former (a ∁)))
-        (b ≤_⊔_latter (a ∁))))
+        (a ≤_transit b (b ⊔ (a ∁)) below (b ≤_⊔_fore (a ∁)))
+        (b ≤_⊔_hind (a ∁))))
 
 ## de morgan's laws.
 show let ∁_⊔: [@: carrier boole; a, b: carrier; ((a ⊔ b) ∁) = ((a ∁) ⊓ (b ∁))]
   ^ (
     let both ^ (a ∁) ⊓ (b ∁)
     yield ((a ⊔ b) ∁) ≤_= both
-      (((a ⊔ b) ∁) ≤_⊓ (a ∁) (b ∁) (a ∁_≤ (a ⊔ b) (a ≤_⊔_former b))
-        (b ∁_≤ (a ⊔ b) (a ≤_⊔_latter b)))
-      (both lemma_from ((both ∁) ∁) ((a ⊔ b) ∁) ((both ∁_∁) symmetry)
+      (((a ⊔ b) ∁) ≤_⊓ (a ∁) (b ∁) (a ∁_≤ (a ⊔ b) (a ≤_⊔_fore b))
+        (b ∁_≤ (a ⊔ b) (a ≤_⊔_hind b)))
+      (both from ((both ∁) ∁) ((a ⊔ b) ∁) ((both ∁_∁) symmetry)
         ((a ⊔ b) ∁_≤ (both ∁)
           (a ⊔_≤ b (both ∁)
-            (a lemma_from ((a ∁) ∁) (both ∁) ((a ∁_∁) symmetry)
-              (both ∁_≤ (a ∁) ((a ∁) ⊓_≤_former (b ∁))))
-            (b lemma_from ((b ∁) ∁) (both ∁) ((b ∁_∁) symmetry)
-              (both ∁_≤ (b ∁) ((a ∁) ⊓_≤_latter (b ∁)))))))
+            (a from ((a ∁) ∁) (both ∁) ((a ∁_∁) symmetry)
+              (both ∁_≤ (a ∁) ((a ∁) ⊓_≤_fore (b ∁))))
+            (b from ((b ∁) ∁) (both ∁) ((b ∁_∁) symmetry)
+              (both ∁_≤ (b ∁) ((a ∁) ⊓_≤_hind (b ∁)))))))
   )
 
 show let ∁_⊓: [@: carrier boole; a, b: carrier; ((a ⊓ b) ∁) = ((a ∁) ⊔ (b ∁))]
@@ -136,6 +134,6 @@ show let ∁_⊓: [@: carrier boole; a, b: carrier; ((a ⊓ b) ∁) = ((a ∁) �
 ## the implication is what the complement and the join make.
 show let ⇨_=: [@: carrier boole; a, b: carrier; (a ⇨ b) = ((a ∁) ⊔ b)]
   ^ (a ⇨ b) ≤_= ((a ∁) ⊔ b)
-    (⊓_⊔ lemma_imply (a ⇨ b) a b ((a ⇨ b) ⇨_≤_⊓ a b ((a ⇨ b) ≤_reflect)))
+    (⊓_⊔ imply (a ⇨ b) a b ((a ⇨ b) ⇨_≤_⊓ a b ((a ⇨ b) ≤_reflect)))
     (((a ∁) ⊔ b) ⊓_≤_⇨ a b
-      (⊓_⊔ lemma_imply_back ((a ∁) ⊔ b) a b (((a ∁) ⊔ b) ≤_reflect)))
+      (⊓_⊔ imply_back ((a ∁) ⊔ b) a b (((a ∁) ⊔ b) ≤_reflect)))

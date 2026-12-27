@@ -6,6 +6,7 @@ bring number/natural.tung
 # products over the numbers below a bound, as `natural_below_sum.tung` hath
 # sums. a law that regroupeth a product asketh that `·` commuteth, as an input,
 # so that it serveth every monoid.
+
 ## `n ∏ f` multiplieth the values of `f` at every number below `n`, the value at
 ## `zero` first.
 show let ∏: [@: carrier monoid_·; n: ℕ; f: [n natural_below; carrier]; carrier]

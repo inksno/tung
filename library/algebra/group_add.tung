@@ -41,21 +41,21 @@ show let zero_unique
       a multiplicative~make ^ multiplicative~make leibnitz (a leaving)
     })
 
-## a value that undoeth `a` from the left is its negation.
+## a fore term that undoeth `a` is its negation.
 show let -_unique
   : [@: carrier group_+; a, b: carrier; undoing: (b + a) = zero; b = (a -)]
   ^ unmake leibnitz
     ((a multiplicative~make) /_unique (b multiplicative~make)
       (multiplicative~make leibnitz undoing))
 
-## the same sums with one left term have the same right terms.
+## the same sums with one fore term have the same hind terms.
 show let cancel_+
   : [@: carrier group_+; a, b, c: carrier; equal: (a + b) = (a + c); b = c]
   ^ unmake leibnitz
     ((a multiplicative~make) ·_cancel (b multiplicative~make)
       (c multiplicative~make) (multiplicative~make leibnitz equal))
 
-## the same sums with one right term have the same left terms.
+## the same sums with one hind term have the same fore terms.
 show let +_cancel
   : [@: carrier group_+; a, b, c: carrier; equal: (b + a) = (c + a); b = c]
   ^ unmake leibnitz
@@ -87,7 +87,7 @@ show let -+_zero
       (multiplicative~make leibnitz at_zero))
 
 ## negating a difference swappeth its sides.
-show let -+_negate: [@: carrier group_+; a, b: carrier; ((a -+ b) -) = (b -+ a)]
+show let -+_-: [@: carrier group_+; a, b: carrier; ((a -+ b) -) = (b -+ a)]
   ^ unmake leibnitz ((a multiplicative~make) /·_/ (b multiplicative~make))
 
 ## two consecutive differences add to the outer difference.
@@ -97,7 +97,14 @@ show let -+_transit
     ((a multiplicative~make) /·_transit (b multiplicative~make)
       (c multiplicative~make))
 
-## subtracting the former summand from a sum leaveth the latter.
-show let -+_+_latter: [@: carrier group_+; a, b: carrier; (a -+ (a + b)) = b]
-  ^ unmake leibnitz
-    ((a multiplicative~make) /·_·_latter (b multiplicative~make))
+## subtracting the fore summand from a sum leaveth the hind.
+show let -+_+_hind: [@: carrier group_+; a, b: carrier; (a -+ (a + b)) = b]
+  ^ unmake leibnitz ((a multiplicative~make) /·_·_hind (b multiplicative~make))
+
+## adding a value after its negation leaveth the hind summand.
+show let +_-_+: [@: carrier group_+; a, b: carrier; (a + ((a -) + b)) = b]
+  ^ >{transit, (a +_+ (a -) b) symmetry, (_ + b) leibnitz (a +_-), b zero_+}
+
+## adding a negation after its value leaveth the hind summand.
+show let -_+_+: [@: carrier group_+; a, b: carrier; ((a -) + (a + b)) = b]
+  ^ >{transit, ((a -) +_+ a b) symmetry, (_ + b) leibnitz (a -_+), b zero_+}

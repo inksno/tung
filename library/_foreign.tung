@@ -9,7 +9,7 @@ show task
 
 ## `A effect` is an effect that produceth an A when the runner performeth it.
 ## building or combining effects performeth nothing.
-show let effect_pure: [@A: *; A; A effect] ^ 'effect_pure' foreign
+show let effect_unit: [@A: *; A; A effect] ^ 'effect_unit' foreign
 
 show let effect_bind: [@A, @B: *; A effect; [A; B effect]; B effect]
   ^ 'effect_bind' foreign

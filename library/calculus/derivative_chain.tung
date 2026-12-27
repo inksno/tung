@@ -5,26 +5,28 @@ bring algebra/ring_solve.tung
 bring algebra/semiring.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
+bring calculus/lesser.tung
 bring calculus/share.tung
 bring calculus/size.tung
 bring collection/list.tung
 bring equal.tung
 bring homotopy/truncate.tung
 
-# the chain rule: the latter function erreth by a share of the former's rise,
-# and its slope multiplieth the former's error.
+# the chain rule: the hind function erreth by a share of the fore's rise,
+# and its slope multiplieth the fore's error.
+
 ## the error of a function after another: `g` erreth by a share of the rise of
 ## `f`, and its slope `n` multiplieth the error of `f`.
-let lemma_chain
+let chain
   : [@: R continuum; u, p, m, y, z, n, t, e, s: R; i: m size; j: n size;
     d: ((one + i.main) + j.main) share e; near: t within s;
-    former: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
-    latter: ((y + (z -)) + ((n · (u + (p -))) -)) within
+    fore: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
+    hind: ((y + (z -)) + ((n · (u + (p -))) -)) within
       ((d.main) · ((one + i.main) · s));
     ((y + (z -)) + (((n · m) · t) -)) within (e · s)]
   ^ ((one + i.main) + j.main) within_share e s ((y + (z -)) + (((n · m) · t) -))
     d (near within_nonnegative)
-    ((latter within_add (j.law within_· former)) within_as
+    ((hind within_+ (j.law within_· fore)) within_as
       (>{‥, u, p, m, y, z, n, t, list~empty} solve
         (((v₃ + (v₄ -)) + ((v₅ · (v₀ + (v₁ -))) -)) +
           (v₅ · ((v₀ + (v₁ -)) + ((v₂ · v₆) -))))
@@ -34,49 +36,50 @@ let lemma_chain
         ((((one + v₀) + v₁) · v₂) · v₃) reflect))
 
 ## the radius about `c` within which `f` riseth by at most `o`.
-let lemma_inner
+let inner
   : [@: R continuum; k, o, s: R; more: k positive; k_from: k nonnegative;
-    small: s ≤ (o · (k invert more)); (k · s) ≤ o]
-  ^ (k scale_≤ s (o · (k invert more)) k_from small) as >{transit,
-    >{‥, k, s, o, k invert more, list~empty} solve
+    small: s ≤ (o · (k reciprocate more)); (k · s) ≤ o]
+  ^ (k scale_≤ s (o · (k reciprocate more)) k_from small) as >{transit,
+    >{‥, k, s, o, k reciprocate more, list~empty} solve
       ((v₀ · (v₂ · v₃)) + ((v₀ · v₁) -)) ((v₂ · (v₀ · v₃)) + ((v₀ · v₁) -))
       reflect,
-    {w ^ (o · w) + ((k · s) -)} leibnitz (k ·_invert more),
+    {w ^ (o · w) + ((k · s) -)} leibnitz (k ·_reciprocate more),
     (_ + ((k · s) -)) leibnitz (o monoid_multiply~·_one)
   }
 
-let lemma_∂_▷
+let local_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
     j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
     r: (g₀ local f₀ a b c d.main) radius;
     q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) positive;
-    l: r.main lesser (q.main · ((one + i.main) invert more));
+    l: r.main lesser (q.main · ((one + i.main) reciprocate more));
     ({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius]
   ^ comatch {
     main                        ^ l.main,
     main_positive               ^ l.main_positive,
     x law inside_x s small near ^ (
-      let former
+      let fore
         : (((x f₀) + ((c f₀) -)) + (((c g₀) · (x + (c -))) -)) within
           ((d.main) · s)
-        ^ x r.law inside_x s (small ≤_transit l.former) near
-      yield (x f₀) lemma_chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
-        (x + (c -)) e s i j d near former
+        ^ x r.law inside_x s (small ≤_transit l.main_≤_fore) near
+      yield (x f₀) chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
+        (x + (c -)) e s i j d near fore
         ((x f₀) q.law (x into inside_x) ((one + i.main) · s)
-          ((one + i.main) lemma_inner q.main s more
-            (i.main one_more i.main_nonnegative) (small ≤_transit l.latter))
+          ((one + i.main) inner q.main s more
+            (i.main one_more i.main_nonnegative)
+            (small ≤_transit l.main_≤_hind))
           ((x f₀) rise_within (c f₀) (c g₀) (x + (c -)) i.main d.main s
-            d.main_at_one near i.law former))
+            d.main_at_one near i.law fore))
     )
   }
 
-let lemma_open_▷
+let open_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
     j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
-    first: ((g₀ local f₀ a b c d.main) radius) truncate;
-    other: ((g₁ local f₁ a′ b′ (c f₀) d.main) radius) truncate;
+    fore: ((g₀ local f₀ a b c d.main) radius) truncate;
+    hind: ((g₁ local f₁ a′ b′ (c f₀) d.main) radius) truncate;
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
       truncate]
   ^ (
@@ -85,18 +88,18 @@ let lemma_open_▷
     yield {
       r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a′ b′ (c f₀) d.main)
         radius ^
-        g₀ lemma_∂_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
-          (r.main lesser_make (q.main · ((one + i.main) invert more))
+        g₀ local_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
+          (r.main lesser~make (q.main · ((one + i.main) reciprocate more))
             r.main_positive
-            (q.main positive_· ((one + i.main) invert more) q.main_positive
-              ((one + i.main) invert_positive more)))
-    } open₂ first other
+            (q.main positive_· ((one + i.main) reciprocate more) q.main_positive
+              ((one + i.main) reciprocal_positive more)))
+    } map₂ fore hind
   )
 
-let lemma_shared
+let shared
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; first: g₀ ∂ f₀ a b;
-    other: g₁ ∂ f₁ a′ b′; c, e: R; held: c between a b; e_positive: e positive;
+    into: [x: R; x between a b; (x f₀) between a′ b′]; fore: g₀ ∂ f₀ a b;
+    hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c between a b; e_positive: e positive;
     i: (c g₀) size; j: ((c f₀) g₁) size;
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
       truncate]
@@ -105,9 +108,9 @@ let lemma_shared
       : [d: ((one + i.main) + j.main) share e;
         (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
           truncate]
-      ^ g₀ lemma_open_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d
-        (c first held d.main d.main_positive)
-        ((c f₀) other (c into held) d.main d.main_positive)
+      ^ g₀ open_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d
+        (c fore held d.main d.main_positive)
+        ((c f₀) hind (c into held) d.main d.main_positive)
     yield
       (((one + i.main) + j.main) share~make e
         ((i.main one_more i.main_nonnegative) add j.main_nonnegative)
@@ -115,14 +118,14 @@ let lemma_shared
   )
 
 ## the chain rule: a function after another hath the derivatives multiplied,
-## the latter's taken where the former leadeth. `f₀` must keep within the
+## the hind's taken where the fore leadeth. `f₀` must keep within the
 ## interval on which `f₁` hath its derivative.
 show let ∂_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; first: g₀ ∂ f₀ a b;
-    other: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
+    into: [x: R; x between a b; (x f₀) between a′ b′]; fore: g₀ ∂ f₀ a b;
+    hind: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
   ^ {
     c, held, e, e_positive ^
-      g₀ lemma_shared f₀ g₁ f₁ a b a′ b′ into first other c e held e_positive
+      g₀ shared f₀ g₁ f₁ a b a′ b′ into fore hind c e held e_positive
         ((c g₀) size~make) (((c f₀) g₁) size~make)
   }

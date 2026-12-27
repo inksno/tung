@@ -48,9 +48,9 @@ tests :: (String -> Either String SourceProgram) -> String -> [Test]
 tests compiled example =
   [ computes "integer addition computeth during checking" "+2 + +2" "+4",
     computes "integer arithmetic composeth" "(+7 · +6) subtract +2" "+40",
-    computes "division is euclidean for a negative divisor" "+7 divide_leftover -2" "-3 ⸴ +1",
-    computes "division is euclidean for a negative dividend" "-7 divide_leftover +2" "-4 ⸴ +1",
-    computes "division by zero giveth zero and the dividend" "+5 divide_leftover +0" "+0 ⸴ +5",
+    computes "division is euclidean for a negative divisor" "+7 divide_remainder -2" "-3 ⸴ +1",
+    computes "division is euclidean for a negative dividend" "-7 divide_remainder +2" "-4 ⸴ +1",
+    computes "division by zero giveth zero and the dividend" "+5 divide_remainder +0" "+0 ⸴ +5",
     computes "a comparison yieldeth yea for true" "+1 ⊑ +2" "yea",
     computes "a comparison yieldeth nay for false" "+2 ≍ +3" "nay",
     computes "integers convert to string" "+42 to_string" "'42'",
@@ -130,7 +130,7 @@ hostEncodingProgram =
     bring logic/and.tung
     bring collection/list.tung
     let compare:[ℤ;ℤ;𝟚] ^ 'equal_integer' foreign
-    let divide:[ℤ;ℤ;ℤ ∧ ℤ] ^ 'divide_leftover_integer' foreign
+    let divide:[ℤ;ℤ;ℤ ∧ ℤ] ^ 'divide_remainder_integer' foreign
     let scalars:[string;unicode list] ^ 'string_to_list' foreign
     """
     ( Map.fromList

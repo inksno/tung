@@ -5,6 +5,7 @@ bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
+bring algebra/power.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
@@ -13,15 +14,16 @@ bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring collection/list.tung
 bring equal.tung
-bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
+bring number/natural.tung
 bring relation/equivalence.tung
 
 # a commutative ring modulo a value `n`: values whose difference is a multiple
 # of `n` are joined. the relation keepeth sums, products, and negation, so
 # they are lifted to the quotient, and each ring law is the ring's own law
 # brought inside.
+
 ## `a` and `b` differ by a multiple of `n`.
 show bundle congruent: [@: carrier ring_commutative; n, a, b: carrier; *] {
   factor    : carrier,
@@ -75,8 +77,8 @@ show let congruent_transit
     }
   }
 
-show let congruent_equivalence
-  : [@: carrier ring_commutative; n: carrier; (n congruent) equivalence]
+show let congruent_is_equivalence
+  : [@: carrier ring_commutative; n: carrier; (n congruent) is_equivalence]
   ^ comatch {
     _ reflect ^ n =_to_congruent equal~reflect,
     symmetry  ^ n congruent_symmetry,
@@ -112,6 +114,16 @@ show let congruent_·
     }
   }
 
+## equal powers of congruent values are congruent.
+show let congruent_power
+  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b; m: ℕ;
+    n congruent (a power m) (b power m)]
+  ^ match m {
+    0      ^ n =_to_congruent equal~reflect,
+    k next ^
+      n congruent_· a b (a power k) (b power k) r (n congruent_power a b r k)
+  }
+
 show let congruent_-
   : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b;
     n congruent (a -) (b -)]
@@ -133,7 +145,7 @@ show let modulo: [@: carrier ring_commutative; n: carrier; *]
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) hath_+] {
     + ^
-      + map₂ {
+      + quotient~map₂ {
         a, a′, b, r ^ n congruent_+ a a′ b b r (n =_to_congruent equal~reflect)
       } {
         a, b, b′, r ^ n congruent_+ a a b b′ (n =_to_congruent equal~reflect) r
@@ -143,7 +155,7 @@ bizen: [@: carrier ring_commutative; @n: carrier;
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) hath_·] {
     · ^
-      · map₂ {
+      · quotient~map₂ {
         a, a′, b, r ^ n congruent_· a a′ b b r (n =_to_congruent equal~reflect)
       } {
         a, b, b′, r ^ n congruent_· a a b b′ (n =_to_congruent equal~reflect) r
@@ -163,39 +175,9 @@ bizen: [@: carrier ring_commutative; @n: carrier;
     one ^ (one @carrier) quotient~inside
   }
 
-## a law of one, two, or three values brought inside is a law of the
-## quotient.
-let lemma_law
-  : [@carrier: *; @relation: [carrier; carrier; *];
-    f, g: [carrier quotient relation; carrier quotient relation];
-    law: [a: carrier; ((a quotient~inside) f) = ((a quotient~inside) g)];
-    s: carrier quotient relation; (s f) = (s g)]
-  ^ (quotient~squash induction_path f g {a ^ (a law) =_to_≡} s) ≡_to_=
-
-let lemma_law₂
-  : [@carrier: *; @relation: [carrier; carrier; *];
-    f, g: [carrier quotient relation; carrier quotient relation;
-      carrier quotient relation];
-    law: [a, b: carrier;
-      ((a quotient~inside) f (b quotient~inside)) =
-        ((a quotient~inside) g (b quotient~inside))];
-    s, t: carrier quotient relation; (s f t) = (s g t)]
-  ^ (quotient~squash induction_path₂ f g {a, b ^ (a law b) =_to_≡} s t) ≡_to_=
-
-let lemma_law₃
-  : [@carrier: *; @relation: [carrier; carrier; *];
-    f, g: [carrier quotient relation; carrier quotient relation;
-      carrier quotient relation; carrier quotient relation];
-    law: [a, b, c: carrier;
-      ((a quotient~inside) f (b quotient~inside) (c quotient~inside)) =
-        ((a quotient~inside) g (b quotient~inside) (c quotient~inside))];
-    s, t, u: carrier quotient relation; (s f t u) = (s g t u)]
-  ^ (quotient~squash induction_path₃ f g {a, b, c ^ (a law b c) =_to_≡} s t u)
-    ≡_to_=
-
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) semigroup_+] {
-    s +_+ t u ^ {a, b, c ^ (a + b) + c} lemma_law₃ @carrier @(n congruent) {
+    s +_+ t u ^ {a, b, c ^ (a + b) + c} induction_=₃ @carrier @(n congruent) {
       a, b, c ^ a + (b + c)
     } {a, b, c ^ quotient~inside equal~leibnitz (a +_+ b c)} s t u
   }
@@ -203,17 +185,17 @@ bizen: [@: carrier ring_commutative; @n: carrier;
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) monoid_+] {
     s zero_+ ^
-      (zero +) lemma_law @carrier @(n congruent) {a ^ a} {
+      (zero +) induction_= @carrier @(n congruent) {a ^ a} {
         a ^ quotient~inside equal~leibnitz (a zero_+)
       } s,
-    s +_zero ^ {a ^ a + zero} lemma_law @carrier @(n congruent) {a ^ a} {
+    s +_zero ^ {a ^ a + zero} induction_= @carrier @(n congruent) {a ^ a} {
       a ^ quotient~inside equal~leibnitz (a +_zero)
     } s
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) semigroup_·] {
-    s ·_· t u ^ {a, b, c ^ (a · b) · c} lemma_law₃ @carrier @(n congruent) {
+    s ·_· t u ^ {a, b, c ^ (a · b) · c} induction_=₃ @carrier @(n congruent) {
       a, b, c ^ a · (b · c)
     } {a, b, c ^ quotient~inside equal~leibnitz (a ·_· b c)} s t u
   }
@@ -221,10 +203,10 @@ bizen: [@: carrier ring_commutative; @n: carrier;
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) monoid_·] {
     s one_· ^
-      (one ·) lemma_law @carrier @(n congruent) {a ^ a} {
+      (one ·) induction_= @carrier @(n congruent) {a ^ a} {
         a ^ quotient~inside equal~leibnitz (a one_·)
       } s,
-    s ·_one ^ {a ^ a · one} lemma_law @carrier @(n congruent) {a ^ a} {
+    s ·_one ^ {a ^ a · one} induction_= @carrier @(n congruent) {a ^ a} {
       a ^ quotient~inside equal~leibnitz (a ·_one)
     } s
   }
@@ -232,42 +214,40 @@ bizen: [@: carrier ring_commutative; @n: carrier;
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) semiring] {
     s +_commute t ^
-      + lemma_law₂ @carrier @(n congruent) {a, b ^ b + a} {
+      + induction_=₂ @carrier @(n congruent) {a, b ^ b + a} {
         a, b ^ quotient~inside equal~leibnitz (a +_commute b)
       } s t,
-    s ·_+ t u ^ {a, b, c ^ a · (b + c)} lemma_law₃ @carrier @(n congruent) {
+    s ·_+ t u ^ {a, b, c ^ a · (b + c)} induction_=₃ @carrier @(n congruent) {
       a, b, c ^ (a · b) + (a · c)
     } {a, b, c ^ quotient~inside equal~leibnitz (a ·_+ b c)} s t u,
-    s +_· t u ^ {a, b, c ^ (a + b) · c} lemma_law₃ @carrier @(n congruent) {
+    s +_· t u ^ {a, b, c ^ (a + b) · c} induction_=₃ @carrier @(n congruent) {
       a, b, c ^ (a · c) + (b · c)
     } {a, b, c ^ quotient~inside equal~leibnitz (a +_· b c)} s t u,
     s zero_· ^
-      (zero ·) lemma_law @carrier @(n congruent) {_ ^ zero} {
+      (zero ·) induction_= @carrier @(n congruent) {_ ^ zero} {
         a ^ quotient~inside equal~leibnitz (a zero_·)
       } s,
-    s ·_zero ^ {a ^ a · zero} lemma_law @carrier @(n congruent) {_ ^ zero} {
+    s ·_zero ^ {a ^ a · zero} induction_= @carrier @(n congruent) {_ ^ zero} {
       a ^ quotient~inside equal~leibnitz (a ·_zero)
     } s
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;
   (carrier quotient (n congruent)) ring] {
-    s +_- ^ {a ^ a + (a -)} lemma_law @carrier @(n congruent) {_ ^ zero} {
+    s +_- ^ {a ^ a + (a -)} induction_= @carrier @(n congruent) {_ ^ zero} {
       a ^ quotient~inside equal~leibnitz (a +_-)
     } s
   }
 
-let lemma_·_commute
+let ·_commute
   : [@: carrier ring_commutative; @n: carrier;
     s, t: carrier quotient (n congruent); (s · t) = (t · s)]
-  ^ · lemma_law₂ @carrier @(n congruent) {a, b ^ b · a} {
-    a, b ^ quotient~inside equal~leibnitz (a ·_commute b)
+  ^ · induction_=₂ @carrier @(n congruent) {a, b ^ b · a} {
+    a, b ^ quotient~inside equal~leibnitz (a ring_commutative~·_commute b)
   } s t
 
 bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) ring_commutative] {
-    ·_commute ^ lemma_·_commute
-  }
+  (carrier quotient (n congruent)) ring_commutative] { ·_commute ^ ·_commute }
 
 ## congruent values are equal modulo `n`.
 show let congruent_to_=
@@ -280,4 +260,4 @@ show let =_exact
   : [@: carrier ring_commutative; n, a, b: carrier;
     equal: (a quotient~inside) = @(n modulo) (b quotient~inside);
     (n congruent a b) truncate]
-  ^ (n congruent_equivalence) exact a b equal
+  ^ (n congruent_is_equivalence) exact a b equal

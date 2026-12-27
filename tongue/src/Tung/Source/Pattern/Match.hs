@@ -97,7 +97,7 @@ resolvePattern environment names = \case
     | Just (AmbiguousName modules) <- lookupName name names,
       any (\space -> isJust (constructorNamed environment names (space ++ "~" ++ name))) modules ->
         E.failure (ambiguousName name modules)
-    | Just (AmbiguousName _) <- lookupName name names -> pure (PVariable (bindingName (Just name)))
+    | Just (AmbiguousName _) <- lookupName name names -> pure (PVariable (bindingName name))
   Wildcard -> pure (PVariable Nothing)
   -- a natural literal is `0` or the successor of its predecessor.
   LiteralExpression (NaturalValue value) -> pure (naturalPattern value)
@@ -105,7 +105,7 @@ resolvePattern environment names = \case
   pattern@(Name name) -> do
     let constructor = constructorNamed environment names name
     forM_ ((,) <$> expressionSpan pattern <*> constructor) (uncurry E.recordName)
-    pure (maybe (PVariable (bindingName (Just name))) (`PConstructor` []) constructor)
+    pure (maybe (PVariable (bindingName name)) (`PConstructor` []) constructor)
   -- a path constructor's pattern taketh its fields, then its points, as a
   -- path is applied: `i loop` and `a squash b i` are paths at `i`.
   Application function@(Name name) arguments
@@ -138,7 +138,7 @@ resolvePattern environment names = \case
     point inner = \case
       Argument {argumentPlicity = Explicit, argumentExpression = Wildcard} -> pure (PPoint Nothing inner)
       Argument {argumentPlicity = Explicit, argumentExpression = Name name}
-        | isNothing (constructorNamed environment names name) -> pure (PPoint (bindingName (Just name)) inner)
+        | isNothing (constructorNamed environment names name) -> pure (PPoint (bindingName name) inner)
       _ -> E.failure "a path pattern's point is a name"
     pathPattern = \case
       PConstructor constructor _ -> pathDimension (globals environment) constructor > 0

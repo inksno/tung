@@ -3,6 +3,7 @@ bring algebra/monoid_multiply.tung
 bring algebra/ring_solve.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
+bring calculus/lesser.tung
 bring collection/list.tung
 bring equal.tung
 
@@ -19,24 +20,24 @@ show let make
     e_positive: e positive; k share e]
   ^ (
     let more: (one + k) positive ^ one positive_+ k one_positive k_nonnegative
-    let i ^ (one + k) invert more
+    let i ^ (one + k) reciprocate more
     let d
-      ^ (e · i) lesser_make one
-        (e positive_· i e_positive ((one + k) invert_positive more))
+      ^ (e · i) lesser~make one
+        (e positive_· i e_positive ((one + k) reciprocal_positive more))
         one_positive
     yield comatch {
       main          ^ d.main,
       main_positive ^ d.main_positive,
-      main_at_one   ^ d.latter,
+      main_at_one   ^ d.main_≤_hind,
       law           ^
-        (((d.main_positive) positive_nonnegative) add
-          ((one + k) scale_≤ d.main (e · i) (more positive_nonnegative)
-            d.former)) as >{transit,
+        (((d.main_positive) positive_to_nonnegative) add
+          ((one + k) scale_≤ d.main (e · i) (more positive_to_nonnegative)
+            d.main_≤_fore)) as >{transit,
               >{‥, d.main, k, e, i, list~empty} solve
                 (v₀ + (((one + v₁) · (v₂ · v₃)) + (((one + v₁) · v₀) -)))
                 ((v₂ · ((one + v₁) · v₃)) + ((v₁ · v₀) -)) reflect,
               {w ^ (e · w) + ((k · d.main) -)} leibnitz
-                ((one + k) ·_invert more),
+                ((one + k) ·_reciprocate more),
               (_ + ((k · d.main) -)) leibnitz (e monoid_multiply~·_one)
             }
     }

@@ -12,9 +12,9 @@ bring oid/category/adjoint.tung
 bring oid/category/dual.tung
 bring oid/category/functor.tung category_functor
 bring oid/category/limit.tung
+bring oid/category/limit/coproduct.tung
 bring oid/category/limit/initial.tung
 bring oid/category/limit/product.tung
-bring oid/category/limit/product_co.tung
 bring oid/category/limit/terminal.tung
 bring oid/category/monad.tung category_monad
 bring oid/category/natural.tung
@@ -79,16 +79,16 @@ show let ∨_coproduct: [@A, @B: *; A coproduct B]
   }
 
 ## a monad on types, of the class `monad`, is a monad of the category of
-## functions: its `pure` and `flat` are natural by its laws.
+## functions: its `unit` and `flat` are natural by its laws.
 show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch {
-  pure ^ comatch {
-    A main          ^ {a: A ^ a applicative~pure},
+  unit ^ comatch {
+    A main          ^ {a: A ^ a applicative~unit},
     f natural @A @B ^ {
       a: A ^ >{transit,
-        (a pure_bind {b ^ (b f) applicative~pure}) symmetry,
+        (a unit_bind {b ^ (b f) applicative~unit}) symmetry,
         (_ monad~flat) leibnitz
-          (((a applicative~pure) map_map f applicative~pure) symmetry),
-        ((a applicative~pure) functor~map f) map_pure_flat
+          (((a applicative~unit) map_map f applicative~unit) symmetry),
+        ((a applicative~unit) functor~map f) map_unit_flat
       }
     } extend
   },
@@ -100,25 +100,25 @@ show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch
           ((m functor~map _) leibnitz
             (({
               b: A F ^
-                (((_ monad~flat) leibnitz (b map_map f applicative~pure))
-                  symmetry) transit ((b functor~map f) map_pure_flat)
+                (((_ monad~flat) leibnitz (b map_map f applicative~unit))
+                  symmetry) transit ((b functor~map f) map_unit_flat)
             } extend) symmetry)),
-        (m bind_bind category~identity {b ^ (b f) applicative~pure}) symmetry,
-        {e ^ (e functor~map {b ^ (b f) applicative~pure}) monad~flat} leibnitz
+        (m bind_bind category~identity {b ^ (b f) applicative~unit}) symmetry,
+        {e ^ (e functor~map {b ^ (b f) applicative~unit}) monad~flat} leibnitz
           ((_ monad~flat) leibnitz (m functor~identity_map)),
         (_ monad~flat) leibnitz
-          (((m monad~flat) map_map f applicative~pure) symmetry),
-        ((m monad~flat) functor~map f) map_pure_flat
+          (((m monad~flat) map_map f applicative~unit) symmetry),
+        ((m monad~flat) functor~map f) map_unit_flat
       }
     } extend
   },
-  pure_flat @A ^ {
+  unit_flat @A ^ {
     m: A F ^
       ((_ monad~flat) leibnitz
-        (((m applicative~pure) functor~identity_map) symmetry)) transit
-        (m pure_bind category~identity)
+        (((m applicative~unit) functor~identity_map) symmetry)) transit
+        (m unit_bind category~identity)
   } extend,
-  map_pure_flat @A ^ {m: A F ^ m map_pure_flat} extend,
+  map_unit_flat @A ^ {m: A F ^ m map_unit_flat} extend,
   flat_flat @A     ^ {
     m: ((A F) F) F ^ >{transit,
       (_ monad~flat) leibnitz (((m monad~flat) functor~identity_map) symmetry),

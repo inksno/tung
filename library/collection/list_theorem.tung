@@ -13,20 +13,20 @@ bring logic/and.tung
 bring number/natural.tung
 bring oid/category.tung
 
-## a unempty list is never empty.
-show let ‥_not_empty: [@A: *; @a: A; @a…: A list; (a ‥ a…) ≠ empty] ^ {}
+## an unempty list is never empty.
+show let ‥_≠_empty: [@A: *; @a: A; @a…: A list; (a ‥ a…) ≠ empty] ^ {}
 
 ## the same unempty lists have the same first members.
-show let ‥_inject_first
+show let ‥_injective_first
   : [@A: *; @a, @b: A; @a…, @b…: A list; reflect: (a ‥ a…) = (b ‥ b…); a = b]
   ^ reflect
 
 ## the same unempty lists have the same rests.
-show let ‥_inject_leftover
+show let ‥_injective_leftover
   : [@A: *; @a, @b: A; @a…, @b…: A list; reflect: (a ‥ a…) = (b ‥ b…); a… = b…]
   ^ reflect
 
-## appending empty tweaketh nothing.
+## appending `empty` changeth nothing.
 show let ·_empty: [@A: *; l: A list; (l · empty) = l] ^ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover ·_empty)
@@ -39,7 +39,7 @@ show let ·_·: [@A: *; l₀, l₁, l₂: A list; ((l₀ · l₁) · l₂) = (l�
     first ‥ leftover ^ (first ‥) leibnitz (leftover ·_· l₁ l₂)
   }
 
-## mapping by `identity` tweaketh nothing.
+## mapping by `identity` changeth nothing.
 show let identity_map: [@A: *; l: A list; (l map identity) = l] ^ match l {
   empty            ^ reflect,
   first ‥ leftover ^ (first ‥) leibnitz (leftover identity_map)
@@ -177,18 +177,18 @@ show let map_replicate
   }
 
 ## counting from a number's next endeth one higher.
-let lemma_cardinality_next
+let cardinality_next
   : [@A: *; l: A list; m: ℕ;
     (l gather₁ (m next) {k, _ ^ k + 1}) = ((l gather₁ m {k, _ ^ k + 1}) next)]
   ^ match l {
     empty        ^ reflect,
-    _ ‥ leftover ^ leftover lemma_cardinality_next (m + 1)
+    _ ‥ leftover ^ leftover cardinality_next (m + 1)
   }
 
 ## a list with one more member hath one more in cardinality.
 show let ‥_cardinality
   : [@A: *; a: A; a…: A list; ((a ‥ a…) cardinality) = ((a… cardinality) next)]
-  ^ a… lemma_cardinality_next 0
+  ^ a… cardinality_next 0
 
 ## a tail is below its list in cardinality, for wellfounded recursion by
 ## `cardinality`.
@@ -285,11 +285,11 @@ show let drop_cardinality
   }
 
 ## a repeated value may be appended at either end.
-let lemma_replicate_·
+let replicate_·
   : [@A: *; a: A; m: ℕ; ((a replicate m) · (a ‥ empty)) = (a ‥ (a replicate m))]
   ^ match m {
     0       ^ reflect,
-    m′ next ^ (a ‥) leibnitz (a lemma_replicate_· m′)
+    m′ next ^ (a ‥) leibnitz (a replicate_· m′)
   }
 
 ## a repeated value readeth the same backwards.
@@ -300,7 +300,7 @@ show let reverse_replicate
     m′ next ^ >{transit,
       (a ‥ empty) reverse_· (a replicate m′),
       (_ · (a ‥ empty)) leibnitz (a reverse_replicate m′),
-      a lemma_replicate_· m′
+      a replicate_· m′
     }
   }
 

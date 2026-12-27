@@ -17,7 +17,7 @@ show let one_unique
     e = one]
   ^ ((e ·_one) symmetry) transit (one leaving)
 
-## a value that undoeth `a` from the left is its inverse.
+## a fore factor that undoeth `a` is its inverse.
 show let /_unique
   : [@: carrier group_·; a, b: carrier; undoing: (b · a) = one; b = (a /)]
   ^ >{transit,
@@ -28,7 +28,7 @@ show let /_unique
     (a /) one_·
   }
 
-## the same products with one left factor have the same right factors.
+## the same products with one fore factor have the same hind factors.
 show let ·_cancel
   : [@: carrier group_·; a, b, c: carrier; equal: (a · b) = (a · c); b = c]
   ^ >{transit,
@@ -41,7 +41,7 @@ show let ·_cancel
     c one_·
   }
 
-## the same products with one right factor have the same left factors.
+## the same products with one hind factor have the same fore factors.
 show let cancel_·
   : [@: carrier group_·; a, b, c: carrier; equal: (b · a) = (c · a); b = c]
   ^ >{transit,
@@ -100,6 +100,6 @@ show let /·_transit
     }
   }
 
-## dividing the former factor from a product leaveth the latter.
-show let /·_·_latter: [@: carrier group_·; a, b: carrier; (a /· (a · b)) = b]
+## dividing the fore factor from a product leaveth the hind.
+show let /·_·_hind: [@: carrier group_·; a, b: carrier; (a /· (a · b)) = b]
   ^ >{transit, ((a /) ·_· a b) symmetry, (_ · b) leibnitz (a /_·), b one_·}

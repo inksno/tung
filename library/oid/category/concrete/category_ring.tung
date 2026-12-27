@@ -10,41 +10,42 @@ bring oid/semigroupoid.tung
 
 # the category of rings and the homomorphisms between them, which need not keep
 # `one`.
+
 ## a ring, whose values form a set: a homomorphism is then known by its
 ## function.
 show bundle object: * {
-  carrier    : *,
-  carrier_set: carrier set,
-  structure  : carrier ring
+  carrier       : *,
+  carrier_is_set: carrier is_set,
+  structure     : carrier ring
 }
 
 # a ring in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
 let between
-  : [@domain, @codomain: *; @first: domain ring; @other: codomain ring; *]
+  : [@domain, @codomain: *; @fore: domain ring; @hind: codomain ring; *]
   ^ domain homomorphism codomain
 
-let lemma_agree
-  : [@domain, @codomain: *; @first: domain ring; @other: codomain ring;
-    B_set: codomain set; f, g: domain homomorphism codomain;
+let homomorphism_extend
+  : [@domain, @codomain: *; @fore: domain ring; @hind: codomain ring;
+    B_is_set: codomain is_set; f, g: domain homomorphism codomain;
     equal: f.main ≡ g.main; f ≡ g]
   ^ {
     i ^ comatch {
       main       ^ i equal,
       a +_main b ^
         i
-          (B_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
+          (B_is_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
             (a f.+_main b) (a g.+_main b)),
       a ·_main b ^
         i
-          (B_set law_agree equal {h ^ (a · b) h} {h ^ (a h) · (b h)}
+          (B_is_set law_agree equal {h ^ (a · b) h} {h ^ (a h) · (b h)}
             (a f.·_main b) (a g.·_main b))
     }
   }
 
 let after
-  : [@domain, @middle, @codomain: *; @first: domain ring; @other: middle ring;
-    @last: codomain ring; f: domain homomorphism middle;
+  : [@domain, @middle, @codomain: *; @first: domain ring; @second: middle ring;
+    @third: codomain ring; f: domain homomorphism middle;
     g: middle homomorphism codomain; domain homomorphism codomain]
   ^ f compose g
 
@@ -52,14 +53,14 @@ let itself: [@domain: *; @first: domain ring; domain homomorphism domain]
   ^ ring_homomorphism~identity
 
 let structured: object concrete ^ comatch {
-  a carrier     ^ a.carrier,
-  a carrier_set ^ a.carrier_set,
-  a morphism b  ^
+  a carrier        ^ a.carrier,
+  a carrier_is_set ^ a.carrier_is_set,
+  a morphism b     ^
     between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
   f main      ^ f.main,
   agree @a @b ^
-    b.carrier_set lemma_agree @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure),
+    b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
+      @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
       @(c.structure),
@@ -80,4 +81,4 @@ bizen: object category {
   ▽_identity ^ structured compose_itself
 }
 
-bizen: object category_set { ➝_set @a @b ^ structured morphism_set a b }
+bizen: object category_set { ➝_is_set @a @b ^ structured morphism_is_set a b }

@@ -3,7 +3,7 @@ bring algebra/euclidean.tung
 bring algebra/field.tung
 bring algebra/hath_add.tung
 bring algebra/hath_divide.tung
-bring algebra/hath_divide_leftover.tung
+bring algebra/hath_divide_remainder.tung
 bring algebra/hath_floor.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -132,7 +132,7 @@ show map
 
 show bimap
 
-show pure, apply, lift₂, lift₃, keep_first, keep_other
+show unit, apply, lift₂, lift₃, keep_first, keep_other
 
 show flat, bind, then, void
 

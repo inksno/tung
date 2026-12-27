@@ -2,6 +2,7 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/bifunctor.tung
 bring class/functor/monad.tung
+bring class/functor/monad_bind.tung
 bring combinator.tung
 bring equal.tung
 bring finite/one.tung
@@ -23,198 +24,68 @@ show let unmake
   ^ s step
 
 ## the current hade.
-show let get: [@S: *; @: F monad; S hade F S] ^ {s ^ (s ⸴ s) applicative~pure}
+show let get: [@S: *; @: F monad; S hade F S] ^ {s ^ (s ⸴ s) applicative~unit}
   make
 
 ## replace the hade.
 show let put: [@S: *; @: F monad; t: S; S hade F 𝟙] ^ {
-  _ ^ (only ⸴ t) applicative~pure
+  _ ^ (only ⸴ t) applicative~unit
 } make
 
 ## tweak the hade.
 show let tweak: [@S: *; @: F monad; f: [S; S]; S hade F 𝟙] ^ {
-  s ^ (only ⸴ (s f)) applicative~pure
+  s ^ (only ⸴ (s f)) applicative~unit
 } make
 
 ## run a step of `F` that leaveth the hade alone.
 show let lift: [@S: *; @: F monad; @A: *; doing: A F; S hade F A] ^ {
-  s ^ doing monad~bind {a ^ (a ⸴ s) applicative~pure}
+  s ^ doing monad~bind {a ^ (a ⸴ s) applicative~unit}
 } make
 
-## binding to a function is binding to any function that agreeth with it at
-## every outcome.
-let lemma_bind_equal
-  : [@: F monad; @A, @B: *; m: A F; @f, @g: [A; B F];
-    pointwise: [a: A; (a f) = (a g)]; (m monad~bind f) = (m monad~bind g)]
-  ^ (m monad~bind) leibnitz (pointwise extend)
-
-let pure: [@S: *; @: F monad; @A: *; a: A; S hade F A] ^ {
-  s ^ (a ⸴ s) applicative~pure
-} make
-
-let map: [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; B]; S hade F B]
-  ^ {s ^ (m unmake s) monad~bind {p ^ (p bimap f identity) applicative~pure}}
-  make
-
-## the continuation of `flat`: run the inner step from the hade left.
-let unfold: [@S: *; @F: [*; *]; @A: *; inner ⸴ t: (S hade F A) ∧ S; (A ∧ S) F]
-  ^ inner unmake t
-
-let flat: [@S: *; @: F monad; @A: *; m: S hade F (S hade F A); S hade F A] ^ {
-  s ^ (m unmake s) monad~bind unfold
-} make
-
-## a hade is `make` of its step.
-let make_unmake
-  : [@S: *; @F: [*; *]; @A: *; m: S hade F A; ((m unmake) make) = m]
-  ^ match m { _ make ^ reflect }
-
-let lemma_bimap_identity
-  : [@S: *; @: F monad; @A: *; p: A ∧ S;
-    ((p bimap identity identity) applicative~pure @F) = (p applicative~pure @F)]
-  ^ match p { _ ⸴ _ ^ reflect }
-
-let lemma_bimap_bimap
-  : [@S: *; @: F monad; @A, @B, @C: *; p: A ∧ S; f: [A; B]; g: [B; C];
-    (((p bimap f identity) bimap g identity) applicative~pure @F) =
-      ((p bimap (f ▷ g) identity) applicative~pure @F)]
-  ^ match p { _ ⸴ _ ^ reflect }
-
-let lemma_map_map
-  : [@S: *; @: F monad; @A, @B, @C: *; p: A ∧ S; f: [A; B]; g: [B; C];
-    (((p bimap f identity) applicative~pure @F) monad~bind {
-      q ^ (q bimap g identity) applicative~pure
-    }) = ((p bimap (f ▷ g) identity) applicative~pure)]
-  ^ ((p bimap f identity) pure_bind {q ^ (q bimap g identity) applicative~pure})
-    transit (p lemma_bimap_bimap f g)
-
-let pure_map
-  : [@S: *; @: F monad; @A, @B: *; a: A; f: [A; B];
-    ((a pure @S @F) map f) = ((a f) pure)]
-  ^ make leibnitz
-    ({s ^ (a ⸴ s) pure_bind {p ^ (p bimap f identity) applicative~pure}} extend)
-
-let pure_flat
-  : [@S: *; @: F monad; @A: *; m: S hade F A; ((m pure @S @F) flat) = m]
-  ^ (make leibnitz ({s ^ (m ⸴ s) pure_bind unfold} extend)) transit
-    (m make_unmake)
-
-## wrapping an outcome with `pure` and unfolding it yieldeth it again.
-let lemma_pure_unfold
-  : [@S: *; @: F monad; @A: *; p: A ∧ S;
-    (((p bimap pure identity) applicative~pure @F) monad~bind unfold) =
-      (p applicative~pure)]
-  ^ match p { a ⸴ t ^ ((a pure) ⸴ t) pure_bind unfold }
-
-let map_pure_flat
-  : [@S: *; @: F monad; @A: *; m: S hade F A; ((m map pure) flat) = m]
-  ^ match m {
-    step make ^
-      make leibnitz
-        ({
-          s ^ >{transit,
-            (s step) bind_bind {p ^ (p bimap pure identity) applicative~pure}
-              unfold,
-            (s step) lemma_bind_equal lemma_pure_unfold,
-            (s step) monad~map_pure_flat
-          }
-        } extend)
-  }
-
-## run a step, then the hade its outcome chooseth, from the hade left.
-let bind
-  : [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; S hade F B];
-    S hade F B]
-  ^ {s ^ (m unmake s) monad~bind {p ^ (p bimap f identity) unfold}} make
-
-## mapping into hades and then flattening is binding.
-let map_flat
-  : [@S: *; @: F monad; @A, @B: *; m: S hade F A; f: [A; S hade F B];
-    ((m map f) flat) = (m bind f)]
-  ^ make leibnitz
-    ({
-      s ^ >{transit,
-        (m unmake s) bind_bind {p ^ (p bimap f identity) applicative~pure}
-          unfold,
-        (m unmake s) lemma_bind_equal {
-          p ^ (p bimap f identity) pure_bind unfold
-        }
-      }
-    } extend)
-
-## binding twice is binding once by the bound continuation.
-let lemma_bind_bind
-  : [@S: *; @: F monad; @A, @B, @C: *; m: S hade F A; f: [A; S hade F B];
-    g: [B; S hade F C]; <{bind, m, f, g} = (m bind {a ^ (a f) bind g})]
-  ^ make leibnitz
-    ({
-      s ^
-        (m unmake s) bind_bind {p ^ (p bimap f identity) unfold} {
-          p ^ (p bimap g identity) unfold
-        }
-    } extend)
-
-bizen: [@S: *; @: F monad; (S hade F) functor] {
-  map                      ^ map,
-  (step make) identity_map ^
+bizen: [@S: *; @: F monad; (S hade F) monad_bind] {
+  a unit ^ {s ^ (a ⸴ s) applicative~unit} make,
+  ## run a step, then the hade its outcome chooseth, from the hade left.
+  m bind f      ^ {s ^ (m unmake s) monad~bind {a ⸴ t ^ (a f) unmake t}} make,
+  a unit_bind f ^
+    (make leibnitz
+      ({s ^ (a ⸴ s) monad~unit_bind {b ⸴ t ^ (b f) unmake t}} extend)) transit
+      (match a f { _ make ^ reflect }),
+  (step make) bind_unit ^
     make leibnitz
       ({
         s ^
-          ((s step) lemma_bind_equal lemma_bimap_identity) transit
-            ((s step) monad~map_pure_flat)
+          (((s step) monad~bind) leibnitz ({_ ⸴ _ ^ reflect} extend)) transit
+            ((s step) monad~map_unit_flat)
       } extend),
-  m map_map f g ^ match m {
-    step make ^
-      make leibnitz
-        ({
-          s ^ >{transit,
-            (s step) bind_bind {p ^ (p bimap f identity) applicative~pure} {
-              p ^ (p bimap g identity) applicative~pure
-            },
-            (s step) lemma_bind_equal (_ lemma_map_map f g)
-          }
-        } extend)
-  }
+  m bind_bind f g ^
+    make leibnitz
+      ({
+        s ^
+          ((m unmake s) monad~bind_bind {a ⸴ t ^ (a f) unmake t} {
+            b ⸴ t ^ (b g) unmake t
+          }) transit
+            (((m unmake s) monad~bind) leibnitz ({_ ⸴ _ ^ reflect} extend))
+      } extend)
+}
+
+bizen: [@S: *; @: F monad; (S hade F) functor] {
+  map          ^ monad_bind~map,
+  identity_map ^ monad_bind~bind_unit,
+  map_map      ^ monad_bind~map_map
 }
 
 bizen: [@S: *; @: F monad; (S hade F) applicative] {
-  pure                  ^ pure,
-  m apply f…            ^ (f… map (m map)) flat,
-  m apply_identity_pure ^ >{transit,
-    flat leibnitz (identity pure_map (m map)),
-    (m map identity) pure_flat,
-    m functor~identity_map
-  },
-  a pure_apply_pure f ^ >{transit,
-    flat leibnitz (f pure_map ((a pure) map _)),
-    ((a pure) map f) pure_flat,
-    a pure_map f
-  },
-  m apply_apply f g ^ >{transit,
-    flat leibnitz (g pure_map ((((f pure) map (m map)) flat) map _)),
-    ((((f pure) map (m map)) flat) map g) pure_flat,
-    (_ map g) leibnitz
-      ((flat leibnitz (f pure_map (m map))) transit ((m map f) pure_flat)),
-    m functor~map_map f g,
-    ((flat leibnitz ((f ▷ g) pure_map (m map))) transit
-      ((m map (f ▷ g)) pure_flat)) symmetry
-  },
-  a pure_apply f… ^ >{transit,
-    {k ^ (f… map k) flat} leibnitz ((a pure_map) extend),
-    flat leibnitz ((f… functor~map_map (a ▶) pure) symmetry),
-    (f… map (a ▶)) map_pure_flat
-  }
+  unit                ^ monad_bind~unit,
+  apply               ^ monad_bind~apply,
+  apply_identity_unit ^ monad_bind~apply_identity_unit,
+  unit_apply_unit     ^ monad_bind~unit_apply_unit,
+  apply_apply         ^ monad_bind~apply_apply,
+  unit_apply          ^ monad_bind~unit_apply
 }
 
 bizen: [@S: *; @: F monad; (S hade F) monad] {
-  flat            ^ flat,
-  a pure_bind f   ^ (flat leibnitz (a pure_map f)) transit ((a f) pure_flat),
-  map_pure_flat   ^ map_pure_flat,
-  m bind_bind f g ^ >{transit,
-    (m map f $ flat) map_flat g,
-    (_ bind g) leibnitz (m map_flat f),
-    m lemma_bind_bind f g,
-    (m bind) leibnitz ({a ^ ((a f) map_flat g) symmetry} extend),
-    (m map_flat {a ^ (a f) map g $ flat}) symmetry
-  }
+  flat          ^ monad_bind~flat,
+  unit_bind     ^ monad_bind~unit_map_flat,
+  map_unit_flat ^ monad_bind~map_unit_flat,
+  bind_bind     ^ monad_bind~map_flat_map_flat
 }

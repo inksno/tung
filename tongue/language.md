@@ -370,7 +370,7 @@ partly applied, or passed on, with no structural check:
 
 ```tung
 fast gather: [seen: string list; (string list) effect] ^ read bind {
-  none      ^ seen pure,
+  none      ^ seen unit,
   line some ^ (line ‥ seen) gather
 }
 ```
@@ -922,7 +922,7 @@ constructor fields; contained functions and effects stay unperformed.
 
 `effect.tung` provideth the monad operations:
 
-- `pure` wrappeth a value; `map` changeth the result; `bind` chooseth the
+- `unit` wrappeth a value; `map` changeth the result; `bind` chooseth the
   next effect from it; `then` performeth two and keepeth the latter result, and
   `>{then, a, b, c}` performeth several in order.
 - `lift₂`, `apply`, and `each` perform effects left to right.
@@ -1050,7 +1050,7 @@ the root manifest may restrict axioms:
 ```yaml
 dependencies: {}
 proof:
-  axioms: [effect~effect_pure_bind]
+  axioms: [effect~effect_unit_bind]
 ```
 
 - an absent policy alloweth every axiom; `axioms: []` alloweth none.

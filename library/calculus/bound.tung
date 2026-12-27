@@ -1,15 +1,11 @@
 bring algebra/continuum.tung
-bring algebra/group_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
-bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring calculus/derivative.tung
 bring collection/list.tung
 bring equal.tung
 bring finite/zero.tung
-bring homotopy/truncate.tung
 bring logic/and.tung
 bring logic/or.tung
 
@@ -21,7 +17,12 @@ show let within_as
     bound: d = e; b within e]
   ^ match equal, bound { reflect, reflect ^ held }
 
-show let within_add
+## a value equal to a positive one is positive.
+show let positive_as
+  : [@: R continuum; @a, @b: R; held: a positive; reflect: a = b; b positive]
+  ^ held
+
+show let within_+
   : [@: R continuum; @a, @b, @d, @e: R; a within d; b within e;
     (a + b) within (d + e)]
   ^ {
@@ -94,26 +95,29 @@ show let equal_from: [@: R continuum; a, b: R; low: a ≤ b; high: b ≤ a; a = 
     >{‥, b, list~empty} solve (v₀ + (zero -)) v₀ reflect
   }
 
-show let invert_positive
-  : [@: R continuum; a: R; held: a positive; (a invert held) positive]
+show let reciprocal_positive
+  : [@: R continuum; a: R; held: a positive; (a reciprocate held) positive]
   ^ {
     no ^
-      (((held positive_nonnegative) multiply no) as
-        ((>{‥, a, a invert held, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -)
-          reflect) transit (- leibnitz (a ·_invert held)))) one_positive
+      (((held positive_to_nonnegative) multiply no) as
+        ((>{‥, a, a reciprocate held, list~empty} solve (v₀ · (v₁ -))
+          ((v₀ · v₁) -) reflect) transit (- leibnitz (a ·_reciprocate held))))
+        one_positive
   }
 
 show let two_positive: [@: R continuum; ((one @R) + one) positive]
   ^ one positive_+ one one_positive one_nonnegative
 
-show let half: [@: R continuum; R] ^ (one + one) invert two_positive
+show let half: [@: R continuum; R] ^ (one + one) reciprocate two_positive
 
 show let half_+_half: [@: R continuum; ((half @R) + half) = one]
   ^ (>{‥, half @R, list~empty} solve (v₀ + v₀) ((one + one) · v₀) reflect)
-    transit ((one + one) ·_invert two_positive)
+    transit ((one + one) ·_reciprocate two_positive)
 
 show let half_positive: [@: R continuum; @e: R; e positive; (e · half) positive]
-  ^ {held ^ e positive_· half held ((one + one) invert_positive two_positive)}
+  ^ {
+    held ^ e positive_· half held ((one + one) reciprocal_positive two_positive)
+  }
 
 show let halves: [@: R continuum; e: R; ((e · half) + (e · half)) = e]
   ^ >{transit,
@@ -132,51 +136,25 @@ show let nonnegative_close
     no inject₁  ^ (
       let two ^ (one @R) + one
       let more: (two + k) positive ^ two positive_+ k two_positive k_nonnegative
-      let i ^ (two + k) invert more
+      let i ^ (two + k) reciprocate more
       let e ^ (a -) · i
       let e_positive: e positive
-        ^ (a -) positive_· i (no not_nonnegative)
-          ((two + k) invert_positive more)
+        ^ (a -) positive_· i (no ¬_nonnegative)
+          ((two + k) reciprocal_positive more)
       yield
-        ((((more positive_nonnegative) multiply (e each e_positive)) add
-          (a turn no)) as >{transit,
+        ((((more positive_to_nonnegative) multiply (e each e_positive)) add
+          (a -_nonnegative no)) as >{transit,
             >{‥, a, k, i, list~empty} solve
               ((((one + one) + v₁) · (v₀ + (((v₀ -) · v₂) · v₁))) + (v₀ -))
               (((((one + one) + v₁) · v₀) +
                 ((((one + one) + v₁) · v₂) · ((v₀ -) · v₁))) + (v₀ -)) reflect,
             {w ^ (((two + k) · a) + (w · ((a -) · k))) + (a -)} leibnitz
-              ((two + k) ·_invert more),
+              ((two + k) ·_reciprocate more),
             >{‥, a, k, list~empty} solve
               (((((one + one) + v₁) · v₀) + (one · ((v₀ -) · v₁))) + (v₀ -)) v₀
               reflect
           }) no
     ) initial
-  }
-
-## the lesser of two positive values.
-show bundle lesser: [@: R continuum; a, b: R; *] {
-  main         : R,
-  main_positive: main positive,
-  former       : main ≤ a,
-  latter       : main ≤ b
-}
-
-show let lesser_make
-  : [@: R continuum; a, b: R; a_positive: a positive; b_positive: b positive;
-    a lesser b]
-  ^ match a ≤_either b {
-    held inject₀ ^ comatch {
-      main          ^ a,
-      main_positive ^ a_positive,
-      former        ^ a ≤_reflect,
-      latter        ^ held
-    },
-    held inject₁ ^ comatch {
-      main          ^ b,
-      main_positive ^ b_positive,
-      former        ^ held,
-      latter        ^ b ≤_reflect
-    }
   }
 
 show let scale_≤
@@ -230,8 +208,8 @@ show let rise_within
   ^ ((held within_wide
     ((s scale_≤ e one (near within_nonnegative) small) as
       (>{‥, s, e, list~empty} solve ((v₀ · one) + ((v₀ · v₁) -))
-        ((one · v₀) + ((v₁ · v₀) -)) reflect))) within_add
-    (slope within_· near)) within_as
+        ((one · v₀) + ((v₁ · v₀) -)) reflect))) within_+ (slope within_· near))
+    within_as
     (>{‥, u, p, m, t, list~empty} solve
       (((v₀ + (v₁ -)) + ((v₂ · v₃) -)) + (v₂ · v₃)) (v₀ + (v₁ -)) reflect)
     (>{‥, s, k, list~empty} solve ((one · v₀) + (v₁ · v₀)) ((one + v₁) · v₀)
@@ -240,11 +218,3 @@ show let rise_within
 show let one_more
   : [@: R continuum; k: R; held: k nonnegative; (one + k) nonnegative]
   ^ one_nonnegative add held
-
-## a function of two values under truncations.
-show let open₂
-  : [@A, @B, @C: *; f: [A; B; C]; A truncate; B truncate; C truncate]
-  ^ {
-    a, b ^
-      squash truncate~out {p ^ squash truncate~out {q ^ (p f q) inside} b} a
-  }

@@ -48,7 +48,7 @@ bizen: [@A: *; (A table) functor] {
     from_list leibnitz
       ({l: (A ∧ B) list ^ (l functor~map (_ functor~map identity)) = l} recur
         list reflect {
-          first, _, proof ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz proof }
+          first, _, held ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz held }
         } entries),
   (entries from_list) map_map @B f g ^
     from_list leibnitz
@@ -56,8 +56,8 @@ bizen: [@A: *; (A table) functor] {
         l: (A ∧ B) list ^ <{functor~map, l, _ functor~map f, _ functor~map g} =
           (l functor~map (_ functor~map (f ▷ g)))
       } recur list reflect {
-        first, _, proof ^ match first {
-          a ⸴ b ^ ((a ⸴ (b f $ g)) ‥) leibnitz proof
+        first, _, held ^ match first {
+          a ⸴ b ^ ((a ⸴ (b f $ g)) ‥) leibnitz held
         }
       } entries)
 }
@@ -70,8 +70,8 @@ bizen: [@A, @B: *; (A table B) hath_cardinality] {
   t cardinality ^ (t entries) cardinality
 }
 
-show let join: [@: A hath_≍; @B: *; first, other: A table B; A table B]
-  ^ (other entries) gather₁ first {
+show let join: [@: A hath_≍; @B: *; fore, hind: A table B; A table B]
+  ^ (hind entries) gather₁ fore {
     t, pair ^ t put (pair project₀) (pair project₁)
   }
 

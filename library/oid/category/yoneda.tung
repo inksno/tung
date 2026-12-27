@@ -12,6 +12,7 @@ bring oid/semigroupoid.tung
 # such value giveth one. on types the category is that of functions and
 # every `F functor` giveth the functor `F to_⇒`, so `option yoneda ℤ` is
 # the components of the transformations to `option to_⇒`.
+
 ## a transformation from each morphism out of `a` to `F`: the components of a
 ## natural transformation from `a hom_⇒`, without their naturality.
 show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
@@ -72,11 +73,12 @@ show let lift_unlift
 ## as a morphism from `𝟙`, such that each value of `b F.object` is `v` mapped by
 ## exactly one morphism from `a`. it is a universal morphism from `𝟙` to `F`, so
 ## two objects that represent `F` are isomorphic by `unique`.
-show let represent: [@: object category; F: object ⇒ *; *] ^ 𝟙 universal F
+show let representation: [@: object category; F: object ⇒ *; *] ^ 𝟙 universal F
 
 ## the morphisms from `a` are represented by `a` and `identity`: each morphism
 ## from `a` is `identity` followed by itself.
-show let hom_⇒_represent: [@: object category; @a: object; (a hom_⇒) represent]
+show let hom_⇒_representation
+  : [@: object category; @a: object; (a hom_⇒) representation]
   ^ comatch {
     object                      ^ a,
     _ morphism                  ^ category~identity,

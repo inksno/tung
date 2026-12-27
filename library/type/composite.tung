@@ -22,29 +22,29 @@ show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ^ comatc
 }
 
 ## `F`'s map, named apart from the composite's.
-let lemma_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ^ a map f
+let functor_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ^ a map f
 
-let lemma_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
+let functor_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
   ^ a identity_map
 
-let lemma_map_map
+let functor_map_map
   : [@: F functor; @A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
     ((a map f) map g) = (a map (f ▷ g))]
   ^ a map_map f g
 
 ## a functor after a functor is a functor: it mappeth inside both.
 bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {
-  (a make) map @A f ^ (a (lemma_map @G) {b: A F ^ b (lemma_map @F) f}) make,
+  (a make) map @A f ^ (a (functor_map @G) {b: A F ^ b (functor_map @F) f}) make,
   (a make) identity_map @A ^
     make leibnitz
-      (({h: [A F; A F] ^ a (lemma_map @G) h} leibnitz
-        ({b: A F ^ b (lemma_identity_map @F)} extend)) transit
-        (a (lemma_identity_map @G))),
+      (({h: [A F; A F] ^ a (functor_map @G) h} leibnitz
+        ({b: A F ^ b (functor_identity_map @F)} extend)) transit
+        (a (functor_identity_map @G))),
   (a make) map_map @A @B @C f g ^
     make leibnitz
-      ((a (lemma_map_map @G) {b: A F ^ b (lemma_map @F) f} {
-        b: B F ^ b (lemma_map @F) g
+      ((a (functor_map_map @G) {b: A F ^ b (functor_map @F) f} {
+        b: B F ^ b (functor_map @F) g
       }) transit
-        ({h: [A F; C F] ^ a (lemma_map @G) h} leibnitz
-          ({b: A F ^ b (lemma_map_map @F) f g} extend)))
+        ({h: [A F; C F] ^ a (functor_map @G) h} leibnitz
+          ({b: A F ^ b (functor_map_map @F) f g} extend)))
 }

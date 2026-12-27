@@ -9,37 +9,38 @@ bring oid/category_set.tung
 bring oid/semigroupoid.tung
 
 # the category of additive groups and the homomorphisms between them.
+
 ## a group, whose values form a set: a homomorphism is then known by its
 ## function.
 show bundle object: * {
-  carrier    : *,
-  carrier_set: carrier set,
-  structure  : carrier group_+
+  carrier       : *,
+  carrier_is_set: carrier is_set,
+  structure     : carrier group_+
 }
 
 # a group in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
 let between
-  : [@domain, @codomain: *; @first: domain group_+; @other: codomain group_+; *]
+  : [@domain, @codomain: *; @fore: domain group_+; @hind: codomain group_+; *]
   ^ domain homomorphism codomain
 
-let lemma_agree
-  : [@domain, @codomain: *; @first: domain group_+; @other: codomain group_+;
-    B_set: codomain set; f, g: domain homomorphism codomain;
+let homomorphism_extend
+  : [@domain, @codomain: *; @fore: domain group_+; @hind: codomain group_+;
+    B_is_set: codomain is_set; f, g: domain homomorphism codomain;
     equal: f.main ≡ g.main; f ≡ g]
   ^ {
     i ^ comatch {
       main       ^ i equal,
       a +_main b ^
         i
-          (B_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
+          (B_is_set law_agree equal {h ^ (a + b) h} {h ^ (a h) + (b h)}
             (a f.+_main b) (a g.+_main b))
     }
   }
 
 let after
   : [@domain, @middle, @codomain: *; @first: domain group_+;
-    @other: middle group_+; @last: codomain group_+;
+    @second: middle group_+; @third: codomain group_+;
     f: domain homomorphism middle; g: middle homomorphism codomain;
     domain homomorphism codomain]
   ^ f compose g
@@ -48,14 +49,14 @@ let itself: [@domain: *; @first: domain group_+; domain homomorphism domain]
   ^ group_homomorphism~identity
 
 let structured: object concrete ^ comatch {
-  a carrier     ^ a.carrier,
-  a carrier_set ^ a.carrier_set,
-  a morphism b  ^
+  a carrier        ^ a.carrier,
+  a carrier_is_set ^ a.carrier_is_set,
+  a morphism b     ^
     between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
   f main      ^ f.main,
   agree @a @b ^
-    b.carrier_set lemma_agree @(a.carrier) @(b.carrier) @(a.structure)
-      @(b.structure),
+    b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
+      @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
       @(c.structure),
@@ -76,4 +77,4 @@ bizen: object category {
   ▽_identity ^ structured compose_itself
 }
 
-bizen: object category_set { ➝_set @a @b ^ structured morphism_set a b }
+bizen: object category_set { ➝_is_set @a @b ^ structured morphism_is_set a b }

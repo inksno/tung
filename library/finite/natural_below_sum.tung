@@ -4,11 +4,13 @@ bring algebra/semigroup_add.tung
 bring algebra/semiring.tung
 bring equal.tung
 bring finite/natural_below.tung
+bring finite/zero.tung
 bring number/natural.tung
 
 # sums over the numbers below a bound, as `number/natural_sum.tung` hath them
 # over functions of any number. a law that regroupeth a sum asketh that `+`
 # commuteth, as an input, so that it serveth semirings and modules alike.
+
 ## `n Σ f` addeth the values of `f` at every number below `n`.
 show let Σ: [@: carrier monoid_+; n: ℕ; f: [n natural_below; carrier]; carrier]
   ^ match n {
@@ -45,7 +47,7 @@ show let Σ_+
         (commute Σ_+ m {i ^ (i natural_below~next) f} {
           i ^ (i natural_below~next) g
         })) transit
-        ((natural_below~zero f) trade (natural_below~zero g)
+        ((natural_below~zero f) semigroup_add~+_trade (natural_below~zero g)
           (m Σ {i ^ (i natural_below~next) f})
           (m Σ {i ^ (i natural_below~next) g})
           ((natural_below~zero g) commute (m Σ {i ^ (i natural_below~next) f})))
@@ -120,7 +122,19 @@ show let kronecker_symmetry
     i′ natural_below~next, j′ natural_below~next ^ i′ kronecker_symmetry j′
   }
 
-let lemma_kronecker
+## `kronecker` is `zero` at two numbers that are not equal.
+show let kronecker_apart
+  : [@: carrier semiring; @n: ℕ; i, j: n natural_below; apart: i ≠ j;
+    (i (kronecker @carrier) j) = hath_zero~zero]
+  ^ match i, j {
+    natural_below~zero,    natural_below~zero    ^ (reflect apart) initial,
+    natural_below~zero,    _ natural_below~next  ^ reflect,
+    _ natural_below~next,  natural_below~zero    ^ reflect,
+    i′ natural_below~next, j′ natural_below~next ^
+      i′ kronecker_apart j′ {equal ^ (natural_below~next leibnitz equal) apart}
+  }
+
+let Σ_kronecker_step
   : [@: carrier semiring; m: ℕ; i: (m natural~next) natural_below;
     f: [(m natural~next) natural_below; carrier];
     rest: [j: m natural_below; g: [m natural_below; carrier];
@@ -145,7 +159,7 @@ show let Σ_kronecker
     f: [n natural_below; carrier]; (n Σ {j ^ (i kronecker j) · (j f)}) = (i f)]
   ^ match n {
     0              ^ match i {},
-    m natural~next ^ m lemma_kronecker i f (m Σ_kronecker)
+    m natural~next ^ m Σ_kronecker_step i f (m Σ_kronecker)
   }
 
 ## `kronecker` commuteth with every value, since it is `zero` or `one`.

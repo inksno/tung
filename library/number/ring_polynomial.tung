@@ -1,0 +1,525 @@
+bring algebra/hath_add.tung
+bring algebra/hath_multiply.tung
+bring algebra/hath_negate.tung
+bring algebra/hath_one.tung
+bring algebra/hath_zero.tung
+bring algebra/monoid_add.tung
+bring algebra/monoid_multiply.tung
+bring algebra/ring.tung
+bring algebra/ring_commutative.tung
+bring algebra/ring_solve.tung
+bring algebra/semigroup_add.tung
+bring algebra/semigroup_multiply.tung
+bring algebra/semiring.tung
+bring collection/list.tung
+bring equal.tung
+bring homotopy/quotient.tung
+bring number/natural.tung
+bring relation/equivalence.tung
+
+# polynomials over a commutative ring are written by their coefficients, the
+# constant first, and two such are one polynomial when they agree at every
+# place, past the end of either being zero. each law is proved place by place,
+# by induction on the coefficients, and lifted to the quotient.
+
+## the coefficients of a polynomial, the constant first: `c ‥ l` is
+## `c + b · l` at `b`, and `empty` is zero. it is no `list`, whose `·` joineth.
+## a file that bringeth both must qualify `empty` and `‥`.
+show type coefficients: [carrier: *; *] {
+  empty: carrier coefficients,
+  ‥    : [carrier; carrier coefficients; carrier coefficients]
+}
+
+## the same values as a list.
+show let to_list: [@carrier: *; carrier coefficients; carrier list] ^ {
+  empty ^ list~empty,
+  c ‥ l ^ c list~‥ (l to_list)
+}
+
+## the coefficient at a place, zero past the end.
+show let coefficient
+  : [@: carrier ring_commutative; carrier coefficients; ℕ; carrier]
+  ^ {
+    empty, _      ^ zero,
+    c ‥ _, 0      ^ c,
+    c ‥ l, n next ^ l coefficient n
+  }
+
+## two have equal coefficients at every place.
+show let agreeth: [@: carrier ring_commutative; l, m: carrier coefficients; *]
+  ^ [n: ℕ; (l coefficient n) = (m coefficient n)]
+
+## the sum, place by place.
+let add
+  : [@: carrier ring_commutative; carrier coefficients; carrier coefficients;
+    carrier coefficients]
+  ^ {
+    empty,   l₁      ^ l₁,
+    c ‥ l₀,  empty   ^ c ‥ l₀,
+    c₀ ‥ l₀, c₁ ‥ l₁ ^ (c₀ + c₁) ‥ (l₀ add l₁)
+  }
+
+bizen: [@: carrier ring_commutative; (carrier coefficients) hath_+] { + ^ add }
+
+## every coefficient times `c`.
+show let scale
+  : [@: carrier ring_commutative; c: carrier; carrier coefficients;
+    carrier coefficients]
+  ^ {
+    empty ^ empty,
+    d ‥ m ^ (c · d) ‥ (c scale m)
+  }
+
+bizen: [@: carrier ring_commutative; (carrier coefficients) hath_-] {
+  - ^ (one -) scale
+}
+
+bizen: [@: carrier ring_commutative; (carrier coefficients) hath_zero] {
+  zero ^ empty
+}
+
+bizen: [@: carrier ring_commutative; (carrier coefficients) hath_one] {
+  one ^ one ‥ empty
+}
+
+let multiply
+  : [@: carrier ring_commutative; carrier coefficients; carrier coefficients;
+    carrier coefficients]
+  ^ {
+    empty,  _  ^ empty,
+    c ‥ l₀, l₁ ^ (c scale l₁) + (zero ‥ (l₀ multiply l₁))
+  }
+
+bizen: [@: carrier ring_commutative; (carrier coefficients) hath_·] {
+  · ^ multiply
+}
+
+show let +_coefficient
+  : [@: carrier ring_commutative; l, m: carrier coefficients; n: ℕ;
+    ((l + m) coefficient n) = ((l coefficient n) + (m coefficient n))]
+  ^ match l {
+    empty  ^ ((m coefficient n) zero_+) symmetry,
+    c ‥ l′ ^ match m {
+      empty  ^ ((l coefficient n) +_zero) symmetry,
+      d ‥ m′ ^ match n {
+        0      ^ reflect,
+        k next ^ l′ +_coefficient m′ k
+      }
+    }
+  }
+
+show let scale_coefficient
+  : [@: carrier ring_commutative; c: carrier; l: carrier coefficients; n: ℕ;
+    ((c scale l) coefficient n) = (c · (l coefficient n))]
+  ^ match l {
+    empty ^ (c ·_zero) symmetry,
+    d ‥ m ^ match n {
+      0      ^ reflect,
+      k next ^ c scale_coefficient m k
+    }
+  }
+
+show let ·_coefficient
+  : [@: carrier ring_commutative; c: carrier; l, m: carrier coefficients; n: ℕ;
+    (((c ‥ l) · m) coefficient n) =
+      ((c · (m coefficient n)) + ((zero ‥ (l · m)) coefficient n))]
+  ^ ((c scale m) +_coefficient (zero ‥ (l · m)) n) transit
+    ((_ + ((zero ‥ (l · m)) coefficient n)) leibnitz (c scale_coefficient m n))
+
+## a zero put first keepeth what the rests have in common.
+let below
+  : [@: carrier ring_commutative; l, m: carrier coefficients; rest: l agreeth m;
+    (zero ‥ l) agreeth (zero ‥ m)]
+  ^ {
+    0      ^ reflect,
+    k next ^ k rest
+  }
+
+let zero_empty
+  : [@: carrier ring_commutative; n: ℕ;
+    (((zero @carrier) ‥ empty) coefficient n) = zero]
+  ^ match n {
+    0      ^ reflect,
+    _ next ^ reflect
+  }
+
+let below_+
+  : [@: carrier ring_commutative; l, m: carrier coefficients; n: ℕ;
+    ((zero ‥ (l + m)) coefficient n) =
+      (((zero ‥ l) coefficient n) + ((zero ‥ m) coefficient n))]
+  ^ match n {
+    0      ^ (zero zero_+) symmetry,
+    k next ^ l +_coefficient m k
+  }
+
+let below_scale
+  : [@: carrier ring_commutative; c: carrier; l: carrier coefficients; n: ℕ;
+    ((zero ‥ (c scale l)) coefficient n) = (c · ((zero ‥ l) coefficient n))]
+  ^ match n {
+    0      ^ (c ·_zero) symmetry,
+    k next ^ c scale_coefficient l k
+  }
+
+show let ·_+_agree
+  : [@: carrier ring_commutative; l, m, k: carrier coefficients;
+    (l · (m + k)) agreeth ((l · m) + (l · k))]
+  ^ {n ^ match l {
+    empty  ^ reflect,
+    c ‥ l′ ^ (
+      let a ^ m coefficient n
+      let b ^ k coefficient n
+      let u ^ (zero ‥ (l′ · m)) coefficient n
+      let v ^ (zero ‥ (l′ · k)) coefficient n
+      yield >{transit,
+        c ·_coefficient l′ (m + k) n,
+        + leibnitz_both ((c ·) leibnitz (m +_coefficient k n))
+          (((l′ · (m + k)) below ((l′ · m) + (l′ · k)) (l′ ·_+_agree m k) n)
+            transit ((l′ · m) below_+ (l′ · k) n)),
+        >{list~‥, c, a, b, u, v, list~empty} solve
+          ((v₀ · (v₁ + v₂)) + (v₃ + v₄)) (((v₀ · v₁) + v₃) + ((v₀ · v₂) + v₄))
+          reflect,
+        (+ leibnitz_both (c ·_coefficient l′ m n) (c ·_coefficient l′ k n))
+          symmetry,
+        (l · m) +_coefficient (l · k) n $ symmetry
+      }
+    )
+  }}
+
+let scale_·
+  : [@: carrier ring_commutative; c: carrier; l, m: carrier coefficients;
+    ((c scale l) · m) agreeth (c scale (l · m))]
+  ^ {n ^ match l {
+    empty  ^ reflect,
+    d ‥ l′ ^ (
+      let a ^ m coefficient n
+      let u ^ (zero ‥ (l′ · m)) coefficient n
+      yield >{transit,
+        (c · d) ·_coefficient (c scale l′) m n,
+        (((c · d) · a) + _) leibnitz
+          ((((c scale l′) · m) below (c scale (l′ · m)) (c scale_· l′ m) n)
+            transit (c below_scale (l′ · m) n)),
+        >{list~‥, c, d, a, u, list~empty} solve (((v₀ · v₁) · v₂) + (v₀ · v₃))
+          (v₀ · ((v₁ · v₂) + v₃)) reflect,
+        (c ·) leibnitz ((d ·_coefficient l′ m n) symmetry),
+        c scale_coefficient (l · m) n $ symmetry
+      }
+    )
+  }}
+
+let ·_empty
+  : [@: carrier ring_commutative; l: carrier coefficients; n: ℕ;
+    ((l · empty) coefficient n) = zero]
+  ^ match l {
+    empty  ^ reflect,
+    c ‥ l′ ^ match n {
+      0      ^ reflect,
+      k next ^ l′ ·_empty k
+    }
+  }
+
+## multiplying by coefficients that begin with `d`.
+let ·_‥
+  : [@: carrier ring_commutative; l: carrier coefficients; d: carrier;
+    m: carrier coefficients; n: ℕ;
+    ((l · (d ‥ m)) coefficient n) =
+      ((d · (l coefficient n)) + ((zero ‥ (l · m)) coefficient n))]
+  ^ match l {
+    empty ^
+      (>{list~‥, d, list~empty} solve zero ((v₀ · zero) + zero) reflect) transit
+        (((d · zero) + _) leibnitz ((n zero_empty) symmetry)),
+    c ‥ l′ ^ match n {
+      0 ^ >{list~‥, c, d, list~empty} solve ((v₀ · v₁) + zero)
+        ((v₁ · v₀) + zero) reflect,
+      k next ^ (
+        let a ^ m coefficient k
+        let b ^ l′ coefficient k
+        let u ^ (zero ‥ (l′ · m)) coefficient k
+        yield >{transit,
+          c ·_coefficient l′ (d ‥ m) (k next),
+          ((c · a) + _) leibnitz (l′ ·_‥ d m k),
+          >{list~‥, c, a, d, b, u, list~empty} solve
+            ((v₀ · v₁) + ((v₂ · v₃) + v₄)) ((v₂ · v₃) + ((v₀ · v₁) + v₄))
+            reflect,
+          ((d · b) + _) leibnitz ((c ·_coefficient l′ m k) symmetry)
+        }
+      )
+    }
+  }
+
+show let ·_commute_agree
+  : [@: carrier ring_commutative; l, m: carrier coefficients;
+    (l · m) agreeth (m · l)]
+  ^ {n ^ match l {
+    empty  ^ (m ·_empty n) symmetry,
+    c ‥ l′ ^ >{transit,
+      c ·_coefficient l′ m n,
+      ((c · (m coefficient n)) + _) leibnitz
+        ((l′ · m) below (m · l′) (l′ ·_commute_agree m) n),
+      (m ·_‥ c l′ n) symmetry
+    }
+  }}
+
+## coefficients that agree have products that agree.
+show let ·_agree
+  : [@: carrier ring_commutative; l, m, m′: carrier coefficients;
+    held: m agreeth m′; (l · m) agreeth (l · m′)]
+  ^ {n ^ match l {
+    empty  ^ reflect,
+    c ‥ l′ ^ >{transit,
+      c ·_coefficient l′ m n,
+      + leibnitz_both ((c ·) leibnitz (n held))
+        ((l′ · m) below (l′ · m′) (l′ ·_agree m m′ held) n),
+      (c ·_coefficient l′ m′ n) symmetry
+    }
+  }}
+
+let agree_·
+  : [@: carrier ring_commutative; l, l′, m: carrier coefficients;
+    held: l agreeth l′; (l · m) agreeth (l′ · m)]
+  ^ {
+    n ^ >{transit,
+      l ·_commute_agree m n,
+      m ·_agree l l′ held n,
+      m ·_commute_agree l′ n
+    }
+  }
+
+let +_·
+  : [@: carrier ring_commutative; l, m, k: carrier coefficients;
+    ((l + m) · k) agreeth ((l · k) + (m · k))]
+  ^ {
+    n ^ >{transit,
+      (l + m) ·_commute_agree k n,
+      k ·_+_agree l m n,
+      (k · l) +_coefficient (k · m) n,
+      + leibnitz_both (k ·_commute_agree l n) (k ·_commute_agree m n),
+      ((l · k) +_coefficient (m · k) n) symmetry
+    }
+  }
+
+show let ·_·_agree
+  : [@: carrier ring_commutative; l, m, k: carrier coefficients;
+    ((l · m) · k) agreeth (l · (m · k))]
+  ^ {n ^ match l {
+    empty  ^ reflect,
+    c ‥ l′ ^ (
+      let u ^ l′ · m
+      yield >{transit,
+        (c scale m) +_· (zero ‥ u) k n,
+        ((c scale m) · k) +_coefficient ((zero ‥ u) · k) n,
+        + leibnitz_both
+          ((c scale_· m k n) transit (c scale_coefficient (m · k) n))
+          (((zero ·_coefficient u k n) transit
+            (>{list~‥,
+              k coefficient n,
+              (zero ‥ (u · k)) coefficient n,
+              list~empty
+            } solve ((zero · v₀) + v₁) v₁ reflect)) transit
+            ((u · k) below (l′ · (m · k)) (l′ ·_·_agree m k) n)),
+        (c ·_coefficient l′ (m · k) n) symmetry
+      }
+    )
+  }}
+
+show let one_·_agree
+  : [@: carrier ring_commutative; l: carrier coefficients; (one · l) agreeth l]
+  ^ {
+    n ^ >{transit,
+      one ·_coefficient empty l n,
+      ((one · (l coefficient n)) + _) leibnitz (n zero_empty),
+      >{list~‥, l coefficient n, list~empty} solve ((one · v₀) + zero) v₀
+        reflect
+    }
+  }
+
+show let agreeth_is_equivalence
+  : [@: carrier ring_commutative; (agreeth @carrier) is_equivalence]
+  ^ comatch {
+    l reflect               ^ {_ ^ equal~reflect},
+    l symmetry m held       ^ {n ^ (n held) equal~symmetry},
+    l transit m k fore hind ^ {n ^ (n fore) equal~transit (n hind)}
+  }
+
+let +_agree
+  : [@: carrier ring_commutative; l, l′, m, m′: carrier coefficients;
+    fore: l agreeth l′; hind: m agreeth m′; (l + m) agreeth (l′ + m′)]
+  ^ {
+    n ^ >{equal~transit,
+      l +_coefficient m n,
+      + leibnitz_both (n fore) (n hind),
+      (l′ +_coefficient m′ n) equal~symmetry
+    }
+  }
+
+let scale_agree
+  : [@: carrier ring_commutative; c: carrier; l, m: carrier coefficients;
+    held: l agreeth m; (c scale l) agreeth (c scale m)]
+  ^ {
+    n ^ >{equal~transit,
+      c scale_coefficient l n,
+      (c ·) equal~leibnitz (n held),
+      (c scale_coefficient m n) equal~symmetry
+    }
+  }
+
+let +_associate
+  : [@: carrier ring_commutative; l, m, k: carrier coefficients;
+    ((l + m) + k) agreeth (l + (m + k))]
+  ^ {
+    n ^ >{equal~transit,
+      (l + m) +_coefficient k n,
+      (_ + (k coefficient n)) equal~leibnitz (l +_coefficient m n),
+      (l coefficient n) +_+ (m coefficient n) (k coefficient n),
+      ((l coefficient n) + _) equal~leibnitz
+        ((m +_coefficient k n) equal~symmetry),
+      (l +_coefficient (m + k) n) equal~symmetry
+    }
+  }
+
+let +_commute
+  : [@: carrier ring_commutative; l, m: carrier coefficients;
+    (l + m) agreeth (m + l)]
+  ^ {
+    n ^ >{equal~transit,
+      l +_coefficient m n,
+      (l coefficient n) semiring~+_commute (m coefficient n),
+      (m +_coefficient l n) equal~symmetry
+    }
+  }
+
+let +_empty
+  : [@: carrier ring_commutative; l: carrier coefficients;
+    (l + empty) agreeth l]
+  ^ {n ^ (l +_coefficient empty n) equal~transit ((l coefficient n) +_zero)}
+
+let +_-
+  : [@: carrier ring_commutative; l: carrier coefficients;
+    (l + ((one -) scale l)) agreeth empty]
+  ^ {
+    n ^ >{equal~transit,
+      l +_coefficient ((one -) scale l) n,
+      ((l coefficient n) + _) equal~leibnitz ((one -) scale_coefficient l n),
+      >{list~‥, l coefficient n, list~empty} solve (v₀ + ((one -) · v₀))
+        (zero · v₀) equal~reflect,
+      (l coefficient n) zero_·
+    }
+  }
+
+let ·_one
+  : [@: carrier ring_commutative; l: carrier coefficients; (l · one) agreeth l]
+  ^ {n ^ (l ·_commute_agree one n) equal~transit (l one_·_agree n)}
+
+## the polynomials over a commutative ring.
+show let polynomial: [carrier: *; @given: carrier ring_commutative; *]
+  ^ (carrier coefficients) quotient agreeth
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) hath_+] {
+    + ^
+      (+ @(carrier coefficients)) map₂ {
+        l, l′, m, held ^ l +_agree l′ m m held {_ ^ equal~reflect}
+      } {l, m, m′, held ^ l +_agree l m m′ {_ ^ equal~reflect} held}
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) hath_-] {
+    - ^
+      (- @(carrier coefficients)) map {
+        l, m, held ^ (one -) scale_agree l m held
+      }
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) hath_zero] {
+    zero ^ (zero @(carrier coefficients)) inside
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) hath_one] {
+    one ^ (one @(carrier coefficients)) inside
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) hath_·] {
+    · ^ (· @(carrier coefficients)) map₂ agree_· ·_agree
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) semigroup_+] {
+    s +_+ t u ^ {s, t, u ^ (s + t) + u} induction_=₃ @(carrier coefficients)
+      @agreeth {s, t, u ^ s + (t + u)} {
+        l, m, k ^ ((l + m) + k) relate_= (l + (m + k)) (l +_associate m k)
+      } s t u
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) monoid_+] {
+    s zero_+ ^
+      (zero +) induction_= @(carrier coefficients) @agreeth {s ^ s} {
+        _ ^ equal~reflect
+      } s,
+    s +_zero ^ {s ^ s + zero} induction_= @(carrier coefficients) @agreeth {
+      s ^ s
+    } {l ^ (l + empty) relate_= l (l +_empty)} s
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) semigroup_·] {
+    s ·_· t u ^ {s, t, u ^ (s · t) · u} induction_=₃ @(carrier coefficients)
+      @agreeth {s, t, u ^ s · (t · u)} {
+        l, m, k ^ ((l · m) · k) relate_= (l · (m · k)) (l ·_·_agree m k)
+      } s t u
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) monoid_·] {
+    s one_· ^
+      (one ·) induction_= @(carrier coefficients) @agreeth {s ^ s} {
+        l ^ (one · l) relate_= l (l one_·_agree)
+      } s,
+    s ·_one ^ {s ^ s · one} induction_= @(carrier coefficients) @agreeth {
+      s ^ s
+    } {l ^ (l · one) relate_= l (l ·_one)} s
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) semiring] {
+    s +_commute t ^
+      + induction_=₂ @(carrier coefficients) @agreeth {s, t ^ t + s} {
+        l, m ^ (l + m) relate_= (m + l) (l +_commute m)
+      } s t,
+    s ·_+ t u ^ {s, t, u ^ s · (t + u)} induction_=₃ @(carrier coefficients)
+      @agreeth {s, t, u ^ (s · t) + (s · u)} {
+        l, m, k ^ (l · (m + k)) relate_= ((l · m) + (l · k)) (l ·_+_agree m k)
+      } s t u,
+    s +_· t u ^ {s, t, u ^ (s + t) · u} induction_=₃ @(carrier coefficients)
+      @agreeth {s, t, u ^ (s · u) + (t · u)} {
+        l, m, k ^ ((l + m) · k) relate_= ((l · k) + (m · k)) (l +_· m k)
+      } s t u,
+    s zero_· ^
+      (zero ·) induction_= @(carrier coefficients) @agreeth {_ ^ zero} {
+        _ ^ equal~reflect
+      } s,
+    s ·_zero ^ {s ^ s · zero} induction_= @(carrier coefficients) @agreeth {
+      _ ^ zero
+    } {l ^ (l · empty) relate_= empty (l ·_empty)} s
+  }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) ring] {
+    s +_- ^ {s ^ s + (s -)} induction_= @(carrier coefficients) @agreeth {
+      _ ^ zero
+    } {l ^ (l + ((one -) scale l)) relate_= empty (l +_-)} s
+  }
+
+let ·_commute
+  : [@: carrier ring_commutative; s, t: (carrier coefficients) quotient agreeth;
+    (s · t) = (t · s)]
+  ^ · induction_=₂ @(carrier coefficients) @agreeth {s, t ^ t · s} {
+    l, m ^ (l · m) relate_= (m · l) (l ·_commute_agree m)
+  } s t
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) ring_commutative] {
+    ·_commute ^ ·_commute
+  }

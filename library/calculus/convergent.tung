@@ -1,0 +1,61 @@
+bring algebra/continuum.tung
+bring calculus/limit.tung
+bring equal.tung
+bring finite/zero.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring logic/classical.tung
+bring logic/or.tung
+bring number/natural.tung
+
+# sequences with a limit. a sequence hath one at most, so by excluded middle
+# the limit is a function of the sequence.
+
+## a limit and that it is one.
+show bundle convergent: [@: R continuum; f: [ℕ; R]; *] {
+  main: R,
+  law : f given_limit main
+}
+
+show let convergent_is_proposition
+  : [@: R continuum; s: [ℕ; R]; (s convergent) is_proposition]
+  ^ {
+    g, h ^ (
+      let equal ^ (s limit_unique g.main h.main g.law h.law) =_to_≡
+      yield {
+        i ^ comatch {
+          main ^ i equal,
+          law  ^
+            i
+              ({j ^ s given_limit (j equal)} proposition_path_over {
+                _ ^ {_ ^ {_ ^ squash} function_is_proposition}
+                  function_is_proposition
+              } g.law h.law)
+        }
+      }
+    )
+  }
+
+## the limit of a sequence, or `zero` where it hath none.
+let main_or_zero
+  : [@: R continuum; @s: [ℕ; R]; (s convergent) ∨ ((s convergent) ¬); R]
+  ^ {
+    held inject₀ ^ held.main,
+    _ inject₁    ^ zero
+  }
+
+show let limit_of: [@: R continuum; s: [ℕ; R]; R]
+  ^ (s convergent_is_proposition) ∨_¬ $ main_or_zero
+
+let main_or_zero_is_limit
+  : [@: R continuum; @s: [ℕ; R]; held: s convergent;
+    either_way: (s convergent) ∨ ((s convergent) ¬);
+    s given_limit (either_way main_or_zero)]
+  ^ match either_way {
+    equal inject₀ ^ equal.law,
+    no inject₁    ^ (held no) initial
+  }
+
+show let limit_of_is_limit
+  : [@: R continuum; s: [ℕ; R]; held: s convergent; s given_limit (s limit_of)]
+  ^ held main_or_zero_is_limit ((s convergent_is_proposition) ∨_¬)

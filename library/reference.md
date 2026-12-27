@@ -25,13 +25,21 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   whose morphisms compose only where their ends meet.
 - `logic/` holdeth the connectives `∧` and `∨`, the diagonal theorem, and
   classical logic. `logic/classical.tung` hath the one axiom `peirce`, and
-  its other laws follow from it. only `number/continuum_real.tung`,
-  `number/polynomial/root.tung`, and `calculus/integral.tung` may bring it, no
-  other module may bring those, and `often.tung` showeth none of them, so what is constructive stayeth so. its laws are for
+  its other laws follow from it. only the modules whose theorems need it may
+  bring it: `number/continuum_real.tung`, `number/polynomial/root.tung`,
+  `order/lattice_complete_classical.tung`, and of `calculus/` the integrals,
+  greatest values, between values, compact intervals, limits, series, and what
+  resteth on them. no other module may
+  bring those, the standard tests name each, and `often.tung` showeth none of them, so what is constructive stayeth so. its laws are for
   propositions: `¬_¬_type_¬` proveth, with no axiom, that double negation
   cannot hold of every type.
 - `homotopy/` holdeth paths, equivalences, and what is built from them:
-  quotients, truncations, fibres, and truth values.
+  quotients, truncations, fibres, truth values, and the circle.
+  `homotopy/circle.tung` proveth that the loops of the circle are `ℤ`: `winding`
+  counteth the turns of a loop by transport in a family of types that goeth up by
+  one along `loop`, and `winding_transit` that joining loops addeth them. a
+  composition with no sides is formal, so `winding` of a loop at hand is proved by
+  `around_winding` and doth not reduce to a literal.
 - `calculus/` holdeth derivatives and integrals.
 - `relation/` holdeth equivalence relations, and functions as relations: which
   are injective, surjective, or bijective.
@@ -51,7 +59,7 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `lattice_distributive` stateth `⊓_⊔` alone, and its module proveth `⊔_⊓` of
   every one.
 - naturals and integers provide exact euclidean division. dividing by zero
-  giveth the quotient zero and the dividend as leftover, as lean's
+  giveth the quotient zero and the dividend as remainder, as lean's
   `n / 0 = 0` and `n % 0 = n`. floats expose IEEE operations
   without claiming exact field or total-order laws.
 - numbers: `number/natural.tung` declareth `ℕ`, and must declare it as the
@@ -117,6 +125,20 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `to_heyting` giveth a new `boole` the `heyting` it asketh, from a `complement`
   and a proof of distributivity; it is no bizen, for the reason of
   `to_distributive`. `truth` is no bizen of `boole`: that needeth `peirce`.
+- `monotone` is a function and no bundle, since it is one law. `galois.tung`
+  hath the galois connection `f ⊣ g` of two preorders, with the names of
+  `oid/category/adjoint.tung`: `♯` and `♭` are its two halves. its fore function
+  keepeth every join, `fore_⊔` and `fore_⨆`, and its hind one meets. `⊓_⊣_⇨` saith
+  that a heyting algebra's `⊓` and `⇨` are one, and `image_⊣_preimage` and
+  `preimage_⊣_image_only` that a function's preimage hath one on either side.
+- `fixed.tung` hath the `least` and the `greatest` fixed point of a monotone
+  function on a complete lattice, by knaster and tarski. subsets into `truth`
+  are complete only for families smaller than themselves, so they do not serve;
+  `lattice_complete_classical.tung` proveth with `peirce` that `𝟚`, and so every
+  powerset, is complete for families of any size. it is a bizen that only a file
+  bringing that one seeth, and `f ⨆` or `f ⨅` of booleans is what taketh the
+  axiom: `⊔`, the order, and a join in `truth` do not, though the bizen be seen. no
+  module whose theorems use no axiom may bring it.
 - operations known by their equations alone make a lattice with `from_⊓` of
   `semilattice_lower.tung` and `from_⊓_⊔` of `lattice.tung`, whose `≤` is
   `(a ⊓ b) = a`. the order of a continuum is `calculus/order_continuum.tung`.
@@ -138,6 +160,10 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   none, since no program decideth whether an endless family holdeth a `yea`.
   `from_⨆` maketh one from `⨆` alone, where a family's index may be as big as
   the carrier, which doth not hold for `truth`.
+- a `topology` on `A` saith which parts of `A` are open. a part is a function
+  into `truth`, so its order, meet, and join are those of the complete lattice
+  `truth`: `f ≤ g`, `f ⊓ g`, `f ⊔ g`, `f ⨆`. a part of parts would lie a
+  universe higher, so the inner of a part is not stated.
 - `class/topology/` holdeth propositions about a `topology`. `separation.tung`
   hath `kolmogorov` (T₀), `frechet` (T₁), and `hausdorff` (T₂), each saying that
   values which open parts do not tell apart are equal, so that each implieth the
@@ -145,7 +171,8 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   definition, by disjoint open parts, where equality is stable. `compact.tung`
   hath `compact`, whose finite cover is a function from `size natural_below`, and
   proveth finite types compact and compactness kept by continuous functions onto
-  a space.
+  a space. the cover given and the finite one are truncated: that of an interval
+  is found by excluded middle, which chooseth no parts.
 - `algebra/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.
@@ -157,7 +184,7 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
 - `calculus/` holdeth the calculus of any `continuum`. `derivative.tung` hath
   `continuous` and the relation `∂`, where `g ∂ f a b` saith that `g` is the
   derivative of `f` at each point of `[a, b]`, one-sided at the ends.
-  `integral.tung` hath riemann's integral: `c area f a b` saith that `c` is the
+  `integral.tung` hath riemann's integral: `c is_area f a b` saith that `c` is the
   integral, and `f ∫ a b` is that value, or `zero` where there is none. the
   fundamental theorem is `∫_∂`, that the integral of a continuous function up
   to `x` hath it for derivative, and `∂_∫`, that the integral of a continuous
@@ -167,16 +194,70 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   negation, and that a function with a derivative is continuous, are in
   `derivative_rule.tung`, and the product, chain, and power rules each in a
   module of its own. `bound.tung` hath the laws of `within` and `≤` that
-  the rules and the integral share, and `size.tung` and `share.tung` the bounds
-  that the rules choose.
+  the rules and the integral share, and `size.tung`, `share.tung`, and `lesser.tung` the bounds
+  that the rules choose. each such module hath one bundle and its `make`.
+- `calculus/halving.tung` hath the one argument from completeness that the
+  calculus useth, `halving`: what joineth over neighbouring intervals, and
+  holdeth of each short one about each point, holdeth of the whole. the integral
+  resteth on it, and so do `extreme.tung`, that a continuous function hath a
+  greatest value on an interval, `intermediate.tung`, that it taketh every value
+  between two of its own, and `compact_interval.tung`, that an interval is
+  compact. each needeth `peirce`.
+- `calculus/rolle.tung` and `mean.tung` have rolle's theorem and the mean value
+  theorem, whose points are truncated, and `constant.tung` that a function whose
+  derivative is zero is constant. `limit.tung` hath the limits of sequences and
+  their laws, with no axiom. `convergent.tung` hath `limit_of`, the limit, or
+  `zero` where there is none, as `∫` is, and `cauchy.tung` hath `converge`, that
+  a cauchy sequence hath a limit. `series.tung` hath `sum`,
+  the limit of the sums of a sequence, and proveth one cauchy by comparing it
+  with a sequence that at least halveth from some place on.
+- `calculus/series_power.tung` hath the series `u power x` whose `n`th term is
+  `(n u) · xⁿ / n !`, for coefficients `u` that lie within one: that much is
+  enough for `exponent.tung` and `sine.tung`, and maketh each converge
+  everywhere. `∂_power` saith that the derivative moveth the coefficients down a
+  place. every other law is proved by a derivative that is zero: `exponent_+`,
+  `exponent_·_-`, and `sine_cosine`. the sums of angles, and that the sine cometh
+  round again, are not proved. all of these need `peirce`, through `cauchy~converge`,
+  `constant`, or `extreme~make`.
+- `calculus/topology_line.tung` giveth each part `P` of a continuum its
+  topology, `P topology_part`, on the values `P member`. it is a value and no
+  bizen, since a line may have another, so theorems about it are stated with
+  `opened`, `continuous_in`, `compact_in`, and `hausdorff_in`, which take the
+  topology as an input. `continuous_to_open` and `open_to_continuous` say that the
+  `continuous` of `derivative.tung` is that topology's. they need no axiom, nor
+  doth `topology_part_hausdorff`.
 - `relation/function.tung` hath the predicates `injective`, `surjective`, and
   `bijective`, and the type `⤖` of a function each way. the types of functions
   with their proofs are `↣` in `injection.tung` and `↠` in `surjection.tung`:
   a statement about any such function taketh `domain ↣ codomain`, and the
   predicate is for a function already at hand, as a functor's `map`. a
-  surjective function is told by its `image`, which is truncated, so a bijective
+  surjective function is told by `reacheth`, which is truncated, so a bijective
   one hath a function back only into a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
   the `monic` morphisms of the category of functions.
+- groups are studied in the additive family, whose `+` need not commute, since
+  homomorphisms are stated there. `algebra/subgroup.tung` hath the bundle
+  `is_subgroup` of a part, `normal`, which is one law and so a function, and the
+  relation `p in_coset`. `algebra/group_quotient.tung` maketh the group of the
+  cosets of a normal subgroup; `algebra/group_permutation.tung` the group of the
+  permutations of a set, where `e + h` is `e`, then `h`, and cayley's theorem,
+  `shift_injective` and `shift_+`. both groups are values and no bizens, since
+  search findeth no proof that a part is normal or that a type is a set.
+  `algebra/action.tung` hath actions from the right, orbits, and stabilisers.
+- the first isomorphism theorem is `induced` in `algebra/group_quotient.tung`,
+  for additive groups; a homomorphism of rings hath it through `f.homomorphism`.
+- `algebra/power.tung` hath the powers of any monoid, for numbers and rings alike,
+  and `ring_commutative.tung` the power of a product.
+- `order/preimage.tung` hath the preimage of a subset and what it keepeth, for
+  `galois.tung` and `class/topology.tung` alike.
+- `number/rational_bound.tung` proveth a bound on rationals from others by what
+  each leaveth spare, which is `nonnegative`. it is apart from `rational.tung`,
+  where `nonnegative` is the constructor of `ℤ`.
+- `algebra/module.tung` proveth that a module's `+` commuteth, as
+  `+_commute_module`: `+_commute`, which it showeth again, is the ring's.
+- `algebra/lagrange.tung` proveth lagrange's theorem, `index_·` and
+  `part_size_∣`, with no axiom. a subgroup is told there by a boolean, so that
+  it can be counted, and the least value of a coset nameth it, so that no choice
+  is made. `finite/count_part.tung` counteth the parts of a finite type.
 - `finite/count.tung` counteth: `A finite n` is a bijection of `A` with
   `n natural_below`. sums, products, functions, and `option` are counted from
   their parts, a type hath one count, and `pigeonhole` holdeth between any two
@@ -184,27 +265,64 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
 - a bundle that extendeth another nameth it as its parent, and passeth it whole
   to the parent's theorems, as `f.homomorphism`: the homomorphisms of rings and
   of modules extend that of additive groups, and `limit` extendeth `cone`.
-- `relation/equivalence.tung` hath the bundle `equivalence` of a relation. `exact`
+- `relation/equivalence.tung` hath the bundle `is_equivalence` of a relation. `exact`
   saith that values equal in the quotient by one are related, truncated.
 - `algebra/ring_modulo.tung` is a commutative ring modulo a value `n`, whose
   relation `n congruent a b` carrieth the factor of the difference.
   `number/integer_modulo.tung` taketh it to `ℤ`, as `n ℤ_modulo`. for a prime
   it is a field, by the value `p field_prime primality` and not by a bizen,
   since search findeth no proof that a number is prime.
+- `divisor_common_greatest_recur` of `number/natural_division.tung` is the way to
+  prove a thing of the greatest common divisor: its base is `a` and `0`, and its
+  step goeth from a divisor and its remainder. `number/bezout.tung` useth it for
+  bézout's identity, a `combination` over `ℤ`.
+- `algebra/sunzi.tung` proveth sunzi's remainder theorem over any
+  commutative ring. two values are coprime there when `one` is a `combination` of
+  them from `algebra/combination.tung`, which is stronger in a ring than having no common divisor; for `ℤ`
+  `bezout` giveth it. `number/fermat.tung` proveth fermat's little theorem by the
+  binomial theorem, for every integer as `little`, and for one coprime to the
+  prime as `little_coprime`.
+- `number/ring_polynomial.tung` hath the ring `carrier polynomial`: `carrier coefficients`,
+  the constant first, where two are one when `l agreeth m`, at every place, zero past
+  the end. `coefficients` is a type of its own and no `list`, whose `·` joineth, though its
+  constructors have the same names and `to_list` maketh it one;
+  it hath `+`, `-`, `·`, `zero`, and `one`, whose laws hold up to `agreeth`, as
+  `·_commute_agree`. `number/polynomial/division.tung` worketh on the
+  coefficients, so that it computeth: `divide` by a polynomial whose leading coefficient is one,
+  given by its lower coefficients, needeth no field, and its remainder is as long as
+  those. `remainder_value` and `factor` are that a polynomial leaveth its value, and that
+  a root is a factor. the `value` of `number/polynomial.tung` is another, taken with
+  the leading coefficient apart, for the fundamental theorem.
 - `algebra/linear/` resteth on `module`. `module_homomorphism.tung` hath linear
-  maps; `basis.tung` hath `combine`, `spanning`, `independent`, and `basis` for
-  families of `n` values, and the standard basis of columns; `matrix.tung` hath
+  maps; `basis.tung` hath `combine`, `spanneth`, `independent`, and `is_basis` for
+  families of `n` values, whose ring is found from what is in reach or named, as
+  `v (is_basis @ℚ)`, and the standard basis of columns; `matrix.tung` hath
   matrices as a bundle, since functions into a ring already multiply place by
-  place. square matrices are a ring, and `linear` and `from_linear` take a matrix
+  place. square matrices are a ring, and `linear` and `linear_to_matrix` take a matrix
   to its linear map and back. `determinant.tung` expandeth along the first row and
   proveth that the determinant of the identity is `one`, that it is linear in
-  each row, and that it is `zero` where two rows are the same. that it keepeth
-  products is not proved.
+  each row, that it is `zero` where two rows are the same, and that it keepeth
+  products, `determinant_·`. the last taketh the determinant as one of the
+  forms with the two laws before it, and a form's value at the rows of `A · B`
+  is the determinant of `A` times its value at `B`, by taking off the first
+  row; no permutation is named. that `transpose` keepeth it is not proved.
+- `algebra/linear/reciprocal.tung` hath the `adjugate`, with
+  `multiply_adjugate`, and `reciprocate`, which giveth the reciprocal of a matrix
+  whose determinant hath a reciprocal `u`, given as an input, so that `ℤ` and
+  `ℚ` are served alike. `reciprocal_flip` saith that a square matrix's
+  reciprocal on one side is its reciprocal on the other, over any commutative
+  ring.
+- `algebra/linear/eigenvalue.tung` hath the bundle `eigenvector` of a matrix and a
+  value, and `characteristic`, the determinant of `value · one - A` as a function
+  of the value, not as a polynomial. `characteristic_zero` and `eigenvector_exist`
+  say that a value hath an eigenvector just where that is zero. as `fundamental`,
+  they take that being `zero` is decided, and use no axiom. the determinant needeth
+  a `ring_commutative`, so `field` inheriteth it beside `ring_division`.
 - `algebra/linear/rank.tung` hath the fundamental theorem of linear algebra,
   `fundamental`: every matrix over a `field` hath `subspaces`, that is bases of
   its image, its rows, its kernel, and its transpose's kernel, where the image
   and the rows share the rank, and each rank and kernel fill up the columns or
-  the rows. `image_orthogonal` and `orthogonal_image` say that the image is what
+  the rows. `image_orthogonal` and `orthogonal_in_image` say that the image is what
   is orthogonal to the transpose's kernel. it taketh as an input that being
   `zero` is decided, `{a ^ a ≍_decide zero}` where `≍` is lawful, so it computeth
   and useth no axiom. `dimension_unique` saith that two bases of one part have
@@ -239,14 +357,13 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `list` and `unempty` are ordered lexicographically, in `list_order.tung` and
   `unempty_order.tung`. `tree` is a balanced table ordered by key.
 - `oid/category/` holdeth category theory past the class
-  `category`, one module for each concept and another, whose file name
-  taketh the suffix `_co`, for its dual. the dual concept the module
-  declareth taketh the prefix `co` instead, as `colimit` in `limit_co.tung`
-  and `comonad` in `monad_co.tung`, and its other names are those of the
+  `category`, one module for each concept and another for its dual. the dual concept
+  and its module take the prefix `co`, as `colimit` in `colimit.tung`
+  and `comonad` in `comonad.tung`, and its other names are those of the
   base module: two limits of a diagram in a dual, as two colimits, coproducts,
   coequalisers, pushouts, or initial objects, are compared by the one
-  `limit_co~unique`, as two limits by `limit~unique`. a comonad is built from its natural transformations by
-  `monad_co~make`, since its fields are a monad's on the dual. a dual with a name of its own keepeth it, in a module of
+  `colimit~unique`, as two limits by `limit~unique`. a comonad is built from its natural transformations by
+  `comonad~make`, since its fields are a monad's on the dual. a dual with a name of its own keepeth it, in a module of
   that name: `limit/initial.tung` is the dual of `limit/terminal.tung`, and
   `limit/pushout.tung` of `limit/pullback.tung`.
   `universal.tung`, `cone.tung`, `limit.tung`, `adjoint.tung`,
@@ -270,11 +387,11 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `category_group.tung`, `category_ring.tung`, and `category_module.tung`
   hold the categories of additive groups, of rings, and of the modules over one
   ring. a type may be a group in many ways, so an object is no bare type but
-  the bundle `object` of a `carrier`, the proof `carrier_set`, and its
+  the bundle `object` of a `carrier`, the proof `carrier_is_set`, and its
   `structure`. a ring homomorphism need not keep `one`. all three rest on the
   bundle `concrete` of `category/concrete.tung`: it saith that a morphism is
   known by its function, and its module proveth the category laws and
-  `morphism_set` from that. a new category of sets with structure giveth a
+  `morphism_is_set` from that. a new category of sets with structure giveth a
   `concrete` and taketh its laws from there.
 - `category` doth not ask that morphisms form a set, since `*` is a category
   whose functions need not. `category_set` is the class of those whose
@@ -293,7 +410,7 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   as `F ▷ G` and `F dual_⇒`. a natural transformation is a value too:
   `s: F ⇛ G` carrieth `a s.main` and `f s.natural`,
   and a structure whose parts are natural, as an adjunction's
-  unit or a monad's `pure`, holdeth them as such values. two with the same
+  unit or a monad's `unit`, holdeth them as such values. two with the same
   components may differ in their proofs, so laws about them compare
   components. `bifunctor.tung` is still a class of three categories: a
   functor from their product, whose `map` taketh a pair of morphisms and
@@ -315,7 +432,7 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   apart and compared by `unique`. a dual is the same structure over the duals
   of `dual.tung` and taketh the prefix `co`, as `couniversal`, `colimit`,
   `comonad`, `cokan`, and `coyoneda`; `≅_unmake` bringeth its isomorphism
-  back. the final coalgebra of `algebra_co.tung` is `terminal`, the dual of
+  back. the final coalgebra of `coalgebra.tung` is `terminal`, the dual of
   the initial algebra `initial` of `algebra.tung`.
 - `limit/` holdeth the special limits, each a limit of a diagram from a small
   shape: `object terminal` of the empty diagram from `𝟘`, `a₀ × a₁`,
@@ -327,12 +444,12 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `yea` and `nay`, and no target; an equaliser one source and one target with
   two edges; and a pullback two sources with one edge each to one target. the
   category's laws, the functor laws of `shape~diagram`, and the naturality of
-  `make_cone` are proved there once. `shape~make` buildeth a limit whose
+  `cone_make` are proved there once. `shape~make` buildeth a limit whose
   factoring is stated of the sources alone, since each target is reached by an
   edge. each special limit showeth its `diagram` and a `make` that buildeth it
   from its usual parts, and all but `terminal` a cone from those parts for
   `factor`: `fan`, `fork`, and `square`. a dual, `initial`, `coproduct` of
-  `product_co.tung`, `coequaliser` of `equaliser_co.tung`, or `pushout`, is
+  `coproduct.tung`, `coequaliser` of `coequaliser.tung`, or `pushout`, is
   the same limit in the dual category.
 - `monic.tung` and `epic.tung` are classes of a morphism, as lean's `Mono`
   and `Epi`: `f monic` cancelleth `f` on the right of a composition and
@@ -350,8 +467,14 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   monad of functions that a class `monad` giveth. `category/yoneda.tung` is
   the yoneda lemma for a functor `F: object ⇒ *`: `lift_⇛` giveth the natural
   transformation from `a hom_⇒` of a value; on types `F to_⇒` giveth it a
-  functor. `category/yoneda_co.tung` is the coyoneda lemma, whose
-  `F yoneda_co~to_⇒` is a functor for any `F`.
+  functor. `category/coyoneda.tung` is the coyoneda lemma, whose
+  `F coyoneda~to_⇒` is a functor for any `F`.
+- a monad given by `unit` and `bind` is a bizen of `monad_bind`, whose three
+  laws are all it proveth, and the members of its `functor`, `applicative`, and
+  `monad` are then those of `class/functor/monad_bind.tung`, as `effect`,
+  `fallible`, `hade`, and `freer` do. no bizen giveth the three from `monad_bind`
+  by itself: its head would be a bare `F`, which search would try for every
+  functor. a monad that flatteneth, as `list`, keepeth its own members.
 - fallible operations return `option` or `string ∨ A`; nothing throweth.
 
 ## algebra
@@ -408,7 +531,7 @@ a letter for each.
 - declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module paths
   keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `≤`, `⊑`, `⊓`, `⊔`, `⟂`,
   `⊤`, `=`, `≍`, `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`,
-  `multiply`, `divide`, `divide_leftover`, `order`, `order_computed`, `meet`,
+  `multiply`, `divide`, `divide_remainder`, `order`, `order_computed`, `meet`,
   `join`, `bottom`, `top`, `equal`, `equal_computed`, `contain`, `functor`, and
   `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
   `equal_computed_to_equal.tung`, `⇒` in `category/functor.tung`, and `hath_‖`
@@ -496,7 +619,7 @@ none. the axioms left are about opaque host types, which paths do not
 reach:
 
 - [`effect.tung`](effect.tung) assumeth the monad laws of the host's
-  `effect_pure` and `effect_bind`.
+  `effect_unit` and `effect_bind`.
 - [`type/unicode.tung`](type/unicode.tung) and
   [`type/string/building.tung`](type/string/building.tung) model the opaque
   host `unicode` and `string` by code points and scalar lists, through the

@@ -12,13 +12,13 @@ show let yea_transport
   ^ ((f leibnitz equal) symmetry) transit held
 
 ## both kilters hold when `c if t nay` holdeth: the first,
-show let yea_if_former: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ^ match c {
+show let yea_if_fore: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ^ match c {
   yea ^ reflect,
   nay ^ match held {}
 }
 
 ## and the other.
-show let yea_if_latter: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ^ match c {
+show let yea_if_hind: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ^ match c {
   yea ^ held,
   nay ^ match held {}
 }

@@ -87,28 +87,24 @@ let balance: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B] ^ (
 )
 
 ## the value at a key, if present.
-show let lookup
-  : [@: A order_total_decidable; @B: *; t: A tree B; key: A; B option]
-  ^ match t {
-    leaf           ^ none,
-    _ node k v l r ^ match key compare k {
-      fore ^ l lookup key,
-      mid  ^ v some,
-      aft  ^ r lookup key
-    }
+show let lookup: [@: A order_total_decidable; @B: *; A tree B; A; B option] ^ {
+  leaf,           _   ^ none,
+  _ node k v l r, key ^ match key compare k {
+    fore ^ l lookup key,
+    mid  ^ v some,
+    aft  ^ r lookup key
   }
+}
 
 ## the tree with a value at a key, replacing any value there.
-show let put
-  : [@: A order_total_decidable; @B: *; t: A tree B; key: A; value: B; A tree B]
-  ^ match t {
-    leaf           ^ key singleton value,
-    n node k v l r ^ match key compare k {
-      fore ^ k balance v (l put key value) r,
-      mid  ^ n node key value l r,
-      aft  ^ k balance v l (r put key value)
-    }
+show let put: [@: A order_total_decidable; @B: *; A tree B; A; B; A tree B] ^ {
+  leaf,           key, value ^ key singleton value,
+  n node k v l r, key, value ^ match key compare k {
+    fore ^ k balance v (l put key value) r,
+    mid  ^ n node key value l r,
+    aft  ^ k balance v l (r put key value)
   }
+}
 
 # the least entry and the leftover of the tree, if any.
 let behead: [@A, @B: *; A tree B; <{∧, A, B, A tree B} option] ^ {
@@ -126,15 +122,14 @@ let glue: [@A, @B: *; low, high: A tree B; A tree B] ^ match high behead {
 }
 
 ## the tree without a key.
-show let rid: [@: A order_total_decidable; @B: *; t: A tree B; key: A; A tree B]
-  ^ match t {
-    leaf           ^ leaf,
-    _ node k v l r ^ match key compare k {
-      fore ^ k balance v (l rid key) r,
-      mid  ^ l glue r,
-      aft  ^ k balance v l (r rid key)
-    }
+show let rid: [@: A order_total_decidable; @B: *; A tree B; A; A tree B] ^ {
+  leaf,           _   ^ leaf,
+  _ node k v l r, key ^ match key compare k {
+    fore ^ k balance v (l rid key) r,
+    mid  ^ l glue r,
+    aft  ^ k balance v l (r rid key)
   }
+}
 
 ## the entries in key order.
 show let entries: [@A, @B: *; A tree B; (A ∧ B) list] ^ {

@@ -1,0 +1,62 @@
+bring equal.tung
+bring finite/two.tung
+bring homotopy/truncate.tung
+bring homotopy/truth.tung
+bring logic/classical.tung
+bring logic/or.tung
+bring order/lattice_complete.tung
+
+# some value of the family is `yea`.
+bundle yea_exist: [@I: *; f: [I; 𝟚]; *] {
+  index: I,
+  held : (index f) = yea
+}
+
+# a boolean that is `yea` just when `A` holdeth.
+bundle decided: [A: *; *] {
+  main    : 𝟚,
+  to_yea  : [A; main = yea],
+  from_yea: [main = yea; A]
+}
+
+let decide: [@A: *; A_is_proposition: A is_proposition; A decided]
+  ^ match A_is_proposition ∨_¬ {
+    a inject₀ ^ comatch {
+      main     ^ yea,
+      to_yea   ^ {_ ^ reflect},
+      from_yea ^ {_ ^ a}
+    },
+    no inject₁ ^ comatch {
+      main     ^ nay,
+      to_yea   ^ {a ^ match a no {}},
+      from_yea ^ {}
+    }
+  }
+
+let some_yea: [@I: *; f: [I; 𝟚]; ((f yea_exist) truncate) decided]
+  ^ squash decide
+
+let every_yea: [@I: *; f: [I; 𝟚]; [i: I; (i f) = yea] decided] ^ {
+  i ^ ≍_to_=_is_set =_is_proposition
+} function_is_proposition $ decide
+
+## by excluded middle, the booleans have every join and meet, of families of any
+## size, and so hath every powerset. no program findeth them, so `f ⨆` and
+## `f ⨅` compute not, and what useth them resteth on `peirce`: only a file that
+## bringeth this one, itself or through another, seeth the bizen. a family of
+## propositions joineth in `truth`, with no axiom.
+bizen: 𝟚 lattice_complete {
+  f ⨆     ^ (f some_yea).main,
+  f ≤_⨆ i ^ {
+    held ^ ((comatch { index ^ i, held ^ held }) inside) (f some_yea).to_yea
+  },
+  f ⨆_≤ a each ^ {
+    held ^
+      (≍_to_=_is_set =_is_proposition) out {
+        some: f yea_exist ^ some.held (some.index each)
+      } (held (f some_yea).from_yea)
+  },
+  f ⨅          ^ (f every_yea).main,
+  f ⨅_≤ i      ^ {held ^ i (held (f every_yea).from_yea)},
+  f ≤_⨅ a each ^ {held ^ {i ^ held (i each)} (f every_yea).to_yea}
+}

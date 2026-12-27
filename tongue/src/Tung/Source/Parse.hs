@@ -552,10 +552,6 @@ lowerHeader annotation body = do
   when (any binds bare) (Left "named slots and requirements must precede bare slots")
   pure (if null leading then body else Lambda (zipWith binder [0 ..] leading) matched)
 
-bindingName :: String -> Maybe String
-bindingName "_" = Nothing
-bindingName name = Just name
-
 expression :: Parser Expression
 expression tokens = do
   (parts, rest) <- applicationParts tokens
