@@ -1,6 +1,8 @@
+bring algebra/euclidean.tung
 bring algebra/field.tung
 bring algebra/group_add.tung
 bring algebra/hath_add.tung
+bring algebra/hath_ceiling.tung
 bring algebra/hath_divide_remainder.tung
 bring algebra/hath_floor.tung
 bring algebra/hath_inner.tung
@@ -17,8 +19,6 @@ bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_division.tung
 bring algebra/ring_solve.tung
-bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring class/equal_computed_to_equal.tung
 bring class/hath_equal_computed.tung
@@ -36,7 +36,6 @@ bring order/order.tung
 bring order/order_computed_to_order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
-bring order/preorder.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 bring type/option.tung
@@ -499,6 +498,9 @@ bizen: ℚ hath_to (ℤ option) {
 
 ## the greatest integer at most `q`, by euclidean division.
 bizen: ℚ hath_⌊ ℤ { q ⌊ ^ ((q numerator) % (q denominator_ℤ)) project₀ }
+
+## the least integer at least `q`: the floor of `q -`, negated.
+bizen: ℚ hath_⌈ ℤ { q ⌈ ^ ((((q numerator) -) % (q denominator_ℤ)) project₀) - }
 
 # operations on `ℚ` and their `representeth` rules.
 let reciprocate_ℚ_parts: [ℤ; ℕ; ℚ] ^ {
@@ -1226,48 +1228,39 @@ show let unit_scale
         ((v₀ · single) · v₁) (single · (single · (v₀ · v₁))) reflect)
   )
 
-## a natural that is at least `a ‖`.
-show let ceiling_ℕ: [a: ℚ; ℕ] ^ (a numerator) size
+# a numerator `n` is at most the ceiling of `n` over `d`, times `d`: what it
+# lacketh is the remainder of dividing `n -`.
+let ⌈_spare
+  : [n, d, q, r: ℤ; rebuilt: ((q · d) + r) = (n -); held: (+0 ⊑ r) = yea;
+    (n ⊑ ((q -) · d)) = yea]
+  ^ (n ℤ_⊑_-+ ((q -) · d)) transit
+    ({k: ℤ ^ +0 ⊑ k} yea_transport >{transit,
+      >{‥, q, d, r, list~empty} solve v₂ (((v₀ · v₁) + v₂) + ((v₀ -) · v₁))
+        reflect,
+      {k: ℤ ^ k + ((q -) · d)} leibnitz rebuilt
+    } held)
 
-let ℤ_size_upper
-  : [n: ℤ; s: ℕ; (n ⊑ (((n size) to @ℤ) · ((s next) to @ℤ))) = yea]
-  ^ match n {
-    m nonnegative   ^ m ⊑_+_hind (m · s),
-    _ next_negative ^ reflect
-  }
-
-let ℤ_size_lower
-  : [n: ℤ; s: ℕ; (((((n size) to @ℤ) -) · ((s next) to @ℤ)) ⊑ n) = yea]
-  ^ match n {
-    0 nonnegative ^ {k ^ k ⊑ +0} yea_transport
-      (((_ nonnegative) leibnitz ((s next) zero_·)) symmetry) reflect,
-    (_ next) nonnegative ^ reflect,
-    m next_negative      ^ (
-      let product_=
-        : ((((m next) to @ℤ) -) · ((s next) to @ℤ)) =
-          ((((m next) · (s next)) to @ℤ) -)
-        ^ ((m next) to @ℤ) -_· ((s next) to @ℤ)
-      yield {k ^ k ⊑ (m next_negative)} yea_transport (product_= symmetry)
-        ((m next) ⊑_+_hind ((m next) · s))
-    )
-  }
-
-## every rational's norm is at most its `ceiling_ℕ`.
-show let ‖_⊑_ceiling: [a: ℚ; ((a ‖) ⊑ ((a ceiling_ℕ) to @ℚ)) = yea] ^ (
-  let m ^ a ceiling_ℕ
-  let c ^ m to @ℚ
-  let e_a ^ a denominator_ℤ
-  let s_a ^ a denominator_step
-  let upper: (a ⊑ c) = yea ^ {k ^ k ⊑ ((m to @ℤ) · e_a)} yea_transport
-    (((a numerator) ·_one) symmetry) ((a numerator) ℤ_size_upper s_a)
-  let lower_raw: ((((m to @ℤ) -) to @ℚ) ⊑ a) = yea
-    ^ ((((m to @ℤ) -) · e_a) ⊑ _) yea_transport (((a numerator) ·_one) symmetry)
-      ((a numerator) ℤ_size_lower s_a)
-  let lower: ((c -) ⊑ a) = yea ^ {q ^ q ⊑ a} yea_transport
-    (((((m to @ℤ) ℤ_representeth) representeth_-) representeth_=
-      (((m to @ℤ) -) ℤ_representeth) reflect) symmetry) lower_raw
-  yield a ⊑_‖ c lower upper
+## a rational is at most its ceiling.
+show let ⊑_⌈: [a: ℚ; (a ⊑ ((a ⌈) to @ℚ)) = yea] ^ (
+  let n ^ (a numerator) -
+  let d ^ a denominator_ℤ
+  let d_nonzero: d ≠ zero ^ {equal ^ match equal {}}
+  yield {k ^ k ⊑ ((a ⌈) · d)} yea_transport (((a numerator) ·_one) symmetry)
+    ((a numerator) ⌈_spare d ((n % d) project₀) ((n % d) project₁) (n %_·_+ d)
+      (n %_nonnegative d d_nonzero))
 )
+
+let ⊑_size: [n: ℤ; ((n to @ℚ) ⊑ ((n size) to @ℚ)) = yea] ^ match n {
+  m nonnegative   ^ ((m to @ℤ) to @ℚ) ⊑_reflect,
+  _ next_negative ^ reflect
+}
+
+## the ceiling of a rational's norm, as a natural.
+show let ‖_⌈: [a: ℚ; ℕ] ^ ((a ‖) ⌈) size
+
+show let ‖_⊑_‖_⌈: [a: ℚ; ((a ‖) ⊑ ((a ‖_⌈) to @ℚ)) = yea]
+  ^ (a ‖) ⊑_yea_transit (((a ‖) ⌈) to @ℚ) ((a ‖_⌈) to @ℚ) ((a ‖) ⊑_⌈)
+    (((a ‖) ⌈) ⊑_size)
 
 ## a rational above `zero` exceedeth the unit step at the next of its
 ## denominator.

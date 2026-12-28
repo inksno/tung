@@ -464,7 +464,7 @@ renderSignature SourceProgram {..} symbol Definition {definitionUniverses, defin
     available name = name `notElem` written && isNothing (lookupName name globalNames)
     universe level = maybe "*" (("* @" ++) . levelText names) (least level)
     least level
-      | null written && null free = Just (raise (parameterLevel (leastParameters definitionUniverses definitionConstraints) level) LZero)
+      | null written && null free = Just (raiseLevel (toInteger (parameterLevel (leastParameters definitionUniverses definitionConstraints) level)) LZero)
       | otherwise =
           let shown = U.normaliseLevel (mapLevelAtoms (snd (lowered free)) level)
            in if any hole (Set.toList (levelAtoms shown)) then Nothing else Just shown
@@ -484,7 +484,6 @@ renderSignature SourceProgram {..} symbol Definition {definitionUniverses, defin
     hole = \case
       LMeta _ -> True
       _ -> False
-    raise count level = iterate LSucc level !! fromIntegral count
 
 -- a level as `* @` writeth it: a name, a number, `(u + n)`, or `(a ⊔ b)`.
 levelText :: Map.Map Int String -> Level -> String

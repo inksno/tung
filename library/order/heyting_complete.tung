@@ -3,6 +3,7 @@ bring homotopy/truth.tung
 bring homotopy/truth_lattice.tung
 bring order/heyting.tung
 bring order/lattice_complete.tung
+bring order/presemilattice_lower.tung
 
 show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
   ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⇨, ⊓_≤_⇨, ⇨_≤_⊓, ⨆, ≤_⨆, ⨆_≤, ⨅,
@@ -18,9 +19,6 @@ bizen: [@: codomain heyting_complete; @domain: *;
   [domain; codomain] heyting_complete] {}
 
 bizen: truth heyting_complete {}
-
-let ⊓_commute_≤: [@: carrier heyting_complete; a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
-  ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_hind b) (a ⊓_≤_fore b)
 
 ## `⊓` distributeth over the join of any family.
 show let ⊓_⨆

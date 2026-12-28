@@ -3,7 +3,6 @@ bring oid/category.tung
 bring oid/category/cone.tung
 bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
-bring oid/semigroupoid.tung
 
 ## a limit of the diagram `F`: a cone through which every cone factoreth by
 ## exactly one morphism.

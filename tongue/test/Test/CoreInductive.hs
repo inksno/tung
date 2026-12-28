@@ -3,12 +3,14 @@ module Test.CoreInductive (group) where
 
 import Control.Monad (foldM)
 import Data.Either (isLeft, isRight)
-import Test.Harness (Test, expectEq)
+import Data.List (isInfixOf)
+import Test.Harness (Test, expectEq, propertyTest)
+import Test.QuickCheck qualified as QuickCheck
 import Test.Support
 import Tung.Core
 
 group :: IO [Test]
-group = pure (tests ++ mutualTests ++ nestedTests ++ higherTests)
+group = pure (tests ++ mutualTests ++ nestedTests ++ higherTests ++ [conversionTest])
 
 tests :: [Test]
 tests =
@@ -137,6 +139,11 @@ tests =
     rejectContaining "inductive names cannot replace checked globals" "duplicate inductive declaration name" $ do
       environment <- naturalEnvironment
       defineInductive environment naturalDeclaration,
+    rejectContaining "a family hath no negative count of universes" "negative inductive universe count" $
+      defineInductive emptyEnvironment naturalDeclaration {inductiveUniverses = -1},
+    rejectContaining "a nested target's name is new" "duplicate nested target identity" $ do
+      environment <- pairEnvironment >>= \pairs -> define pairs (symbol "#nested_bad_0") Nothing (sort 0)
+      defineInductive environment (badDeclaration (apply Explicit (global "pair" []) [bad, natural])),
     accepts "inductive inference generaliseth universe holes" $ do
       environment <- naturalEnvironment
       inferred <- inferInductive environment (symbol "inferred_box") (symbol "inferred_box_induction") 1 (Pi Implicit (Sort (LMeta 0)) (Sort (LMeta 0))) [(symbol "inferred_box_make", Pi Implicit (Sort (LMeta 0)) (Pi Explicit (Local 0) (Apply Implicit (global "inferred_box" [LMeta 0]) (Local 1))))] []
@@ -240,6 +247,71 @@ mutualTests =
       mutual owner 1 (Pi Implicit (sort 0) (sort 0)) [(constructor, Pi Implicit (sort 0) (Pi Explicit (Apply Implicit (global peer []) (Local 0)) (Apply Implicit (global owner []) (Local 1))))]
     mutual name parameters annotation constructors =
       InductiveDeclaration (symbol name) (inductionSymbol (symbol name)) parameters 0 [] annotation [(symbol constructor, ty) | (constructor, ty) <- constructors]
+
+-- a sum of naturals, which haskell reckoneth without the kernel.
+data Reckoning = Nought | After Reckoning | Plus Reckoning Reckoning | Times Reckoning Reckoning | Twice Reckoning
+  deriving stock (Show)
+
+reckoned :: Reckoning -> Integer
+reckoned = \case
+  Nought -> 0
+  After a -> reckoned a + 1
+  Plus a b -> reckoned a + reckoned b
+  Times a b -> reckoned a * reckoned b
+  Twice a -> 2 * reckoned a
+
+-- `add`, `multiply`, and `twice` are definitions, so conversion meeteth them
+-- folded and must choose what to unfold.
+reckoningTerm :: Reckoning -> Term
+reckoningTerm = \case
+  Nought -> zero
+  After a -> successor (reckoningTerm a)
+  Plus a b -> apply Explicit (global "add" []) [reckoningTerm a, reckoningTerm b]
+  Times a b -> apply Explicit (global "multiply" []) [reckoningTerm a, reckoningTerm b]
+  Twice a -> Apply Explicit (global "twice" []) (reckoningTerm a)
+
+-- conversion is asked through a predicate `P` that nothing unfoldeth: `P a`
+-- is `P b` exactly when `a` is `b`. two sums are asked bare, the other way
+-- about, and as two named definitions; each answer is haskell's.
+conversionTest :: Test
+conversionTest =
+  propertyTest "conversion agreeth with arithmetic, whichever way and however folded" $
+    QuickCheck.forAll pairs \(a, b) ->
+      let named = do
+            start <- arithmetic
+            foldM (\current (label, sum') -> define current (symbol label) (Just natural) (reckoningTerm sum')) start [("left", a), ("right", b)]
+          answers = [named >>= \environment -> same environment left right | (left, right) <- [(reckoningTerm a, reckoningTerm b), (reckoningTerm b, reckoningTerm a), (global "left" [], global "right" [])]]
+          expected answer
+            | reckoned a == reckoned b = isRight answer
+            | otherwise = either ("cannot unify" `isInfixOf`) (const False) answer
+       in QuickCheck.counterexample (show (map (either id (const "same")) answers)) (all expected answers)
+  where
+    predicate = Pi Explicit natural (sort 0)
+    same environment left right = check environment (Lambda Explicit predicate (Lambda Explicit (Apply Explicit (Local 0) left) (Local 0))) (Pi Explicit predicate (Pi Explicit (Apply Explicit (Local 0) left) (Apply Explicit (Local 1) right)))
+    binary = Pi Explicit natural (Pi Explicit natural natural)
+    recursion step = Lambda Explicit natural (Lambda Explicit natural step)
+    arithmetic = do
+      start <- naturalEnvironment
+      foldM
+        (\current (label, annotation, body) -> define current (symbol label) (Just annotation) body)
+        start
+        [ ("add", binary, recursion (naturalInduction naturalMotive (Local 0) successorMethod (Local 1))),
+          ("multiply", binary, recursion (naturalInduction naturalMotive zero (Lambda Explicit natural (Lambda Explicit natural (apply Explicit (global "add" []) [Local 2, Local 0]))) (Local 1))),
+          ("twice", Pi Explicit natural natural, Lambda Explicit natural (apply Explicit (global "add" []) [Local 0, Local 0]))
+        ]
+    numeral count = iterate After Nought !! count
+    sums :: Int -> QuickCheck.Gen Reckoning
+    sums size
+      | size <= 0 = numeral <$> QuickCheck.choose (0, 3)
+      | otherwise = QuickCheck.oneof [numeral <$> QuickCheck.choose (0, 3), After <$> smaller, Twice <$> smaller, Plus <$> smaller <*> smaller, Times <$> smaller <*> smaller]
+      where
+        smaller = sums (size - 1)
+    -- an unrelated sum is seldom equal, so half the pairs are made equal or
+    -- one apart.
+    pairs = do
+      a <- sums 3
+      b <- QuickCheck.oneof [sums 3, pure (numeral (fromInteger (reckoned a))), pure (After (numeral (fromInteger (reckoned a)))), pure (Plus Nought a), pure (Times a (numeral 1))]
+      pure (a, b)
 
 -- a path constructor's method is a path between the point methods' ends.
 higherTests :: [Test]
@@ -352,6 +424,10 @@ transportedIdentity = Lambda Explicit (Pi Explicit natural (sort 0)) (Lambda Exp
 
 bad :: Term
 bad = global "bad" []
+
+-- a container of two uniform parameters.
+pairEnvironment :: Either String Environment
+pairEnvironment = naturalEnvironment >>= (`defineInductive` InductiveDeclaration (symbol "pair") (symbol "pair_induction") 2 0 [] (Pi Explicit (sort 0) (Pi Explicit (sort 0) (sort 0))) [(symbol "pair_make", Pi Implicit (sort 0) (Pi Implicit (sort 0) (Pi Explicit (Local 1) (Pi Explicit (Local 1) (apply Explicit (global "pair" []) [Local 3, Local 2])))))])
 
 -- a family of one uniform parameter and one constructor.
 boxDeclaration :: Term -> InductiveDeclaration

@@ -4,7 +4,6 @@ bring algebra/linear/matrix.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semigroup_add.tung
 bring algebra/semiring.tung
 bring class/hath_to.tung
 bring collection/list.tung

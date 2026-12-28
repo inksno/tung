@@ -1,6 +1,5 @@
 bring class/hath_contain.tung
 bring class/hath_equal_computed.tung
-bring equal.tung
 bring finite/two.tung
 bring order/complement.tung
 

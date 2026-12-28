@@ -133,9 +133,8 @@ show let term_down
   } ((r + r) above_found)
 
 # how far a term lieth from its line. `b` and `a` are the terms of `y` and `x`
-# at
-# one place, `a₀` that of `x` a place lower, and `m` and `m₀` those of a bound;
-# `q` is one over the next place.
+# at one place, `a₀` that of `x` a place lower, and `m` and `m₀` those of a
+# bound; `q` is one over the next place.
 let line_equal
   : [@: R continuum; x, y, a, b, a₀, q, k: R; whole: ((k + one) · q) = one;
     lower: (k · a) = (x · a₀);

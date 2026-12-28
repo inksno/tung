@@ -4,7 +4,6 @@ bring algebra/module.tung
 bring class/hath_distance.tung
 bring equal.tung
 bring finite/two.tung
-bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 
 show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total, ‖, +, +_+,

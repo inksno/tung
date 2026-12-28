@@ -54,11 +54,11 @@ let is_whitespace: [c: unicode; 𝟚] ^ <{⊔,
 
 ## split string at each separator code point.
 show let split_string: [t: string; shedder: unicode; string list]
-  ^ t to @(unicode list) $ split_unicode shedder $ map (to @string)
+  ^ t to @(unicode list) $ split_unicode shedder $ ¨ (to @string)
 
 ## split string on runs of common ascii whitespace.
 show let words_string: [t: string; string list]
-  ^ t to @(unicode list) $ split_unicode_by is_whitespace $ map (to @string)
+  ^ t to @(unicode list) $ split_unicode_by is_whitespace $ ¨ (to @string)
     $ sift (is_empty ▷ ∁)
 
 ## join string values with a separator between neighbours.

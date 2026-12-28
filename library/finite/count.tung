@@ -1,7 +1,6 @@
 bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/power.tung
-bring class/equal_computed_to_equal.tung
 bring class/functor.tung
 bring class/functor/bifunctor.tung
 bring class/hath_to.tung
@@ -13,7 +12,6 @@ bring finite/zero.tung
 bring logic/and.tung
 bring logic/or.tung
 bring number/natural.tung
-bring number/natural_binomial.tung
 bring order/order_decidable.tung
 bring relation/function.tung
 bring relation/injection.tung
@@ -243,23 +241,21 @@ let function_option: [@A, @B: *; [A option; B] ⤖ ([A; B] ∧ B)] ^ comatch {
 }
 
 let function_finite_ℕ
-  : [m, n: ℕ; [m natural_below; n natural_below] finite (n power m)]
+  : [m, n: ℕ; [m natural_below; n natural_below] finite (m ↑ n)]
   ^ match m {
     0              ^ function_zero,
     k natural~next ^
       (((k next_⤖) function_⤖ ⤖_reflect) ⤖_transit function_option) ⤖_transit
-        ((n power_· k) rewrite @ℕ @((n power k) · n) @(n power (k natural~next))
-          @{
-            size ^
-              ([k natural_below; n natural_below] ∧ (n natural_below)) finite
-                size
-          } ((k function_finite_ℕ n) ∧_finite (n natural_below_finite)))
+        ((k ↑_commute n) rewrite @ℕ @((k ↑ n) · n) @((k natural~next) ↑ n) @{
+          size ^
+            ([k natural_below; n natural_below] ∧ (n natural_below)) finite size
+        } ((k function_finite_ℕ n) ∧_finite (n natural_below_finite)))
   }
 
 ## functions choose one of `n` values at each of `m` places.
 show let function_finite
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
-    [A; B] finite (n power m)]
+    [A; B] finite (m ↑ n)]
   ^ (A_finite function_⤖ B_finite) ⤖_transit (m function_finite_ℕ n)
 
 ## the numbers below `m` lie below any `n` that is at least `m`.

@@ -16,7 +16,7 @@ import System.Exit (ExitCode (..), exitFailure, exitWith)
 import System.FilePath ((</>))
 import System.IO (hPutStrLn, hSetEncoding, hSetNewlineMode, noNewlineTranslation, stderr, stdin, stdout)
 import Tung
-import Tung.Core (Environment)
+import Tung.Core (Environment, replay)
 import Tung.Run qualified as Run
 import Tung.Source qualified as Source
 
@@ -41,6 +41,8 @@ main = do
     ["--parse", path] -> readFile path >>= putStr . unlines . outlineSource
     ["--core", path] -> outlineFile outlineCore path
     ["--normal", path] -> outlineFile outlineNormal path
+    ["--replay", path] -> readFile path >>= putStr . unlines . outlineReplay
+    ["--recheck", path] -> recheckFile path
     ["--levels", path] -> readFile path >>= putStr . unlines . outlineLevels
     ["--tidy-stdin"] -> getContents >>= either (\message -> putStrLn ("tidy error: " ++ message) >> exitFailure) putStr . formatSource
     "--tidy" : paths | not (null paths) -> mapM formatFile paths >>= \results -> unless (and results) exitFailure
@@ -98,6 +100,15 @@ withProgram path = withProject path (`loadProjectFile` path) (\project diagnosti
 outlineFile :: (Environment -> ModuleId -> [String]) -> FilePath -> IO ()
 outlineFile outline path = withProject path (`loadProjectFile` path) report \program ->
   putStr (unlines (outline (Source.sourceEnvironment program) (maybe (SourceModule path) (symbolModule . fst) (listToMaybe (Source.sourceDefinitions program)))))
+
+-- every definition of a checked file and of all that it bringeth, cached or
+-- not, built again by the kernel from the primitives alone.
+recheckFile :: FilePath -> IO ()
+recheckFile path = withProgram path \program -> do
+  let verdicts = replay (Source.sourceEnvironment program)
+      refused = [symbolName name ++ ": " ++ problem | (name, Left problem) <- verdicts]
+  mapM_ putStrLn refused
+  if null refused then putStrLn ("rechecked " ++ show (length verdicts) ++ " definitions") else exitFailure
 
 -- a failure in an imported module is reported at that module's file.
 -- checking still faileth, but unrelated unfinished proofs retain their goals.
@@ -203,6 +214,7 @@ usage =
   """
   usage: tung <file.tung> [arguments...]
          tung --check <file.tung>
+         tung --recheck <file.tung>
          tung --name <name> <file.tung>
          tung --tidy <file.tung>...
          tung --tidy-stdin
@@ -210,10 +222,13 @@ usage =
          tung --parse <file.tung>
          tung --core <file.tung>
          tung --normal <file.tung>
+         tung --replay <file>
          tung --levels <file>
          tung --language-metadata
          tung --library-paths [project-path]
 
+  --recheck buildeth each definition that a checked file reacheth again, through
+  the kernel alone, trusting neither the elaborator nor cached interfaces.
   --name printeth the name's type and the sorry, axioms, and hosts it reacheth.
   --no-sorry before a command rejecteth any reachable sorry.
   --allow-axiom <name> may precede --name repeatedly; --no-axiom alloweth none.
@@ -223,6 +238,8 @@ usage =
   one node per line.
   --core printeth a file's checked core and all that it reacheth, and --normal
   the normal form of each of its own types and values.
+  --replay readeth the lines of --core and printeth the kernel's verdict on
+  each definition.
   --levels answereth a file of questions about universe levels, one per line.
 
   """

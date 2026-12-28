@@ -295,12 +295,12 @@ glueTests library =
           "example.tung"
           """
           bring homotopy/equivalent.tung
-          let law: [@A: *; @B: *; e: A ≃ B; a: A; {_ ^ B} path ((e ≃_to_path) transport a) (a (e forth))] ^ e ≃_to_path_transport a
-          let same: {_ ^ ℕ} path ((≃_reflect ≃_to_path) transport 3) ({_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 3)) ^ {_ ^ (≃_reflect ≃_to_path) transport 3}
+          let law: [@A: *; @B: *; e: A ≃ B; a: A; {_ ^ B} path ((e ≃_to_≡) transport a) (a (e forth))] ^ e ≃_to_≡_transport a
+          let same: {_ ^ ℕ} path ((≃_reflect ≃_to_≡) transport 3) ({_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 3)) ^ {_ ^ (≃_reflect ≃_to_≡) transport 3}
           """
       ),
     accepts
-      "univalence: path_to_≃ undoeth ≃_to_path on both sides, inverse functions are an equivalence, and the pair is one equivalence a universe up"
+      "univalence: ≡_to_≃ undoeth ≃_to_≡ on both sides, inverse functions are an equivalence, and the pair is one equivalence a universe up"
       ( compileWith
           library
           "example.tung"
@@ -310,8 +310,8 @@ glueTests library =
           let not: [bool; bool] ^ {yea ^ nay, nay ^ yea}
           let twice: [b: bool; {_ ^ bool} path ((b not) not) b] ^ match b {yea ^ {_ ^ yea}, nay ^ {_ ^ nay}}
           let flip: bool ≃ bool ^ not invert_to_≃ not twice twice
-          let there: {_ ^ bool ≃ bool} path ((flip ≃_to_path) path_to_≃) flip ^ flip ≃_to_path_to_≃
-          let back: [p: {_ ^ *} path bool bool; {_ ^ {_ ^ *} path bool bool} path ((p path_to_≃) ≃_to_path) p] ^ p path_to_≃_to_path
+          let there: {_ ^ bool ≃ bool} path ((flip ≃_to_≡) ≡_to_≃) flip ^ flip ≃_to_≡_to_≃
+          let back: [p: {_ ^ *} path bool bool; {_ ^ {_ ^ *} path bool bool} path ((p ≡_to_≃) ≃_to_≡) p] ^ p ≡_to_≃_to_≡
           let moved: {_ ^ bool} path (yea (flip forth)) nay ^ {_ ^ nay}
           let single: (bool ≃ bool) ≃ ({_ ^ *} path bool bool) ^ univalence
           """
@@ -345,22 +345,22 @@ glueTests library =
           "example.tung"
           ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping)
       )
-      [ ("((flip ≃_to_path) transit (flip ≃_to_path)) transport yea", formal (up 6) "yea"),
-        ("((flip ≃_to_path) symmetry) transport yea", formal (up 3 ++ down) "nay"),
-        ("((bool constant) transit (flip ≃_to_path)) transport yea", formal (up 4) "nay"),
-        ("((flip ≃_to_path) transit (bool constant)) transport nay", formal (up 4) "yea"),
-        ("(((flip ≃_to_path) transit (flip ≃_to_path)) transit (flip ≃_to_path)) transport yea", formal (up 10) "nay"),
-        ("yea (((flip ≃_to_path) coerce_≃ 0 1) forth)", formal (up 2) "nay"),
-        ("nay (((flip ≃_to_path) coerce_≃ 0 1) back)", formal (up 1 ++ down) "yea")
+      [ ("((flip ≃_to_≡) transit (flip ≃_to_≡)) transport yea", formal (up 6) "yea"),
+        ("((flip ≃_to_≡) symmetry) transport yea", formal (up 3 ++ down) "nay"),
+        ("((bool constant) transit (flip ≃_to_≡)) transport yea", formal (up 4) "nay"),
+        ("((flip ≃_to_≡) transit (bool constant)) transport nay", formal (up 4) "yea"),
+        ("(((flip ≃_to_≡) transit (flip ≃_to_≡)) transit (flip ≃_to_≡)) transport yea", formal (up 10) "nay"),
+        ("yea (((flip ≃_to_≡) coerce_≃ 0 1) forth)", formal (up 2) "nay"),
+        ("nay (((flip ≃_to_≡) coerce_≃ 0 1) back)", formal (up 1 ++ down) "yea")
       ],
     runs
       "univalence runneth, the formal compositions observed as their bases"
       "eval ok: nay"
-      ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_path) transit (flip ≃_to_path)) transit (flip ≃_to_path)) transport yea"),
+      ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_≡) transit (flip ≃_to_≡)) transit (flip ≃_to_≡)) transport yea"),
     runs
       "coercion along a path of types as an equivalence runneth"
       "eval ok: nay"
-      ("bring homotopy/equivalent.tung\n" ++ flipping ++ "yield yea (((flip ≃_to_path) path_to_≃) forth)"),
+      ("bring homotopy/equivalent.tung\n" ++ flipping ++ "yield yea (((flip ≃_to_≡) ≡_to_≃) forth)"),
     runs
       "univalence as one equivalence runneth there and back"
       "eval ok: nay"

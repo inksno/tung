@@ -6,7 +6,6 @@ bring oid/category/cone.tung
 bring oid/category/functor.tung
 bring oid/category/limit.tung
 bring oid/category/limit/shape.tung
-bring oid/semigroupoid.tung
 
 ## the diagram of two parallel morphisms `f` and `g`: one source and one target,
 ## with an edge `yea` that goeth to `f` and an edge `nay` that goeth to `g`.

@@ -25,13 +25,11 @@ show bundle cauchy: [@: R continuum; s: [ℕ; R]; e: R; *] {
 
 let join
   : [@: R continuum; s: [ℕ; R]; u, v, w: R;
-    fore: {n ^ ((n s) between u v) ¬} eventually;
-    hind: {n ^ ((n s) between v w) ¬} eventually;
-    {n ^ ((n s) between u w) ¬} eventually]
+    fore: {n ^ ((n s) ≬ u v) ¬} eventually;
+    hind: {n ^ ((n s) ≬ v w) ¬} eventually; {n ^ ((n s) ≬ u w) ¬} eventually]
   ^ (
-    let both ^ {n ^ ((n s) between u v) ¬} eventually~both {
-      n ^ ((n s) between v w) ¬
-    } fore hind
+    let both ^ {n ^ ((n s) ≬ u v) ¬} eventually~both {n ^ ((n s) ≬ v w) ¬} fore
+      hind
     yield comatch {
       from  ^ both.from,
       n law ^ {x_in ^ match ((both.from + n) s) ≤_either v {
@@ -45,7 +43,7 @@ let join
 let convergent_near
   : [@: R continuum; s: [ℕ; R]; a, b: R;
     held: [e: R; e positive; (s cauchy e) truncate]; none: (s convergent) ¬;
-    c: R; {u, v ^ {n ^ ((n s) between u v) ¬} eventually} near a b c]
+    c: R; {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} near a b c]
   ^ {
     no ^
       (comatch {
@@ -102,15 +100,13 @@ show let converge
             ^ (two_positive positive_to_nonnegative) as
               (>{‥, c, list~empty} solve (one + one)
                 ((v₀ + one) + ((v₀ + (one -)) -)) reflect)
-          yield {u, v ^ {n ^ ((n s) between u v) ¬} eventually} halving
-            (c + (one -)) (c + one) wide (s join) {
+          yield {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} halving (c + (one -))
+            (c + one) wide (s join) {
               c′, _ ^ s convergent_near (c + (one -)) (c + one) held none c′
             } {
               gone ^
                 ((p.from +_commute gone.from) rewrite @ℕ @(p.from + gone.from)
-                  @(gone.from + p.from) @{
-                    n ^ (n s) between (c + (one -)) (c + one)
-                  }
+                  @(gone.from + p.from) @{n ^ (n s) ≬ (c + (one -)) (c + one)}
                   (((gone.from p.law) project₁ $ as
                     (>{‥, (p.from + gone.from) s, c, list~empty} solve
                       (one + (v₀ + (v₁ -))) (v₀ + ((v₁ + (one -)) -)) reflect))

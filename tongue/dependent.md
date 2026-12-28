@@ -571,7 +571,7 @@ universes. along each axis:
   indexed families, which eliminators compute on, as [paths](#paths) saith.
   there is no regularity, so coercion along a line that standeth still is
   the value only up to a path. univalence is a theorem: the library
-  proveth that `≃_to_path` and coercion along a path of types undo each
+  proveth that `≃_to_≡` and coercion along a path of types undo each
   other, that being an equivalence is a proposition, and so that
   `(A ≃ B) ≃ ({_ ^ *} path A B)`; `≃` hath a universe for each side, so
   it joineth a universe and the one above without cumulativity. higher inductive
@@ -743,7 +743,7 @@ normalisation.
   `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a ➝ b` of a
   category whose dictionary is still a hole, learneth from the goal's objects
   that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
-  `hom_⇒_represent` applieth such a morphism. a lambda whose input's type
+  `hom_⇒_representation` applieth such a morphism. a lambda whose input's type
   is only a hole is checked in place, since its body may fix the hole, so one
   whose body matcheth inside a larger expression needeth a binder annotation.
 - before a lambda or case function argument is checked, the instance goals

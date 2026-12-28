@@ -1,6 +1,5 @@
 bring algebra/hath_multiply.tung
 bring algebra/monoid_add.tung
-bring class/functor.tung
 bring class/functor/catamorphism.tung
 bring class/functor/hath_sift.tung
 bring class/functor/monad.tung
@@ -40,27 +39,27 @@ show let ·_·: [@A: *; l₀, l₁, l₂: A list; ((l₀ · l₁) · l₂) = (l�
   }
 
 ## mapping by `identity` changeth nothing.
-show let identity_map: [@A: *; l: A list; (l map identity) = l] ^ match l {
+show let ¨_identity: [@A: *; l: A list; (l ¨ identity) = l] ^ match l {
   empty            ^ reflect,
-  first ‥ leftover ^ (first ‥) leibnitz (leftover identity_map)
+  first ‥ leftover ^ (first ‥) leibnitz (leftover ¨_identity)
 }
 
-## two maps are one map by the composite function.
-show let map_map
+## two maps are one ¨ by the composite function.
+show let ¨_¨
   : [@A, @B, @C: *; l: A list; f: [A; B]; g: [B; C];
-    <{map, l, f, g} = (l map (f ▷ g))]
+    <{¨, l, f, g} = (l ¨ (f ▷ g))]
   ^ match l {
     empty            ^ reflect,
-    first ‥ leftover ^ ((first f $ g) ‥) leibnitz (leftover map_map f g)
+    first ‥ leftover ^ ((first f $ g) ‥) leibnitz (leftover ¨_¨ f g)
   }
 
 ## mapping distributeth over appending.
-show let map_·
+show let ¨_·
   : [@A, @B: *; l₀, l₁: A list; f: [A; B];
-    ((l₀ · l₁) map f) = ((l₀ map f) · (l₁ map f))]
+    ((l₀ · l₁) ¨ f) = ((l₀ ¨ f) · (l₁ ¨ f))]
   ^ match l₀ {
     empty            ^ reflect,
-    first ‥ leftover ^ ((first f) ‥) leibnitz (leftover map_· l₁ f)
+    first ‥ leftover ^ ((first f) ‥) leibnitz (leftover ¨_· l₁ f)
   }
 
 ## folding from the right over an appended list foldeth the first part onto
@@ -155,25 +154,25 @@ show let reverse_reverse: [@A: *; l: A list; ((l reverse) reverse) = l]
   }
 
 ## mapping commuteth with reversing.
-show let map_reverse
-  : [@A, @B: *; l: A list; f: [A; B]; ((l reverse) map f) = ((l map f) reverse)]
+show let ¨_reverse
+  : [@A, @B: *; l: A list; f: [A; B]; ((l reverse) ¨ f) = ((l ¨ f) reverse)]
   ^ match l {
     empty            ^ reflect,
     first ‥ leftover ^ >{transit,
-      (_ map f) leibnitz (leftover reverse_onto (first ‥ empty)),
-      (leftover reverse) map_· (first ‥ empty) f,
-      (_ · ((first f) ‥ empty)) leibnitz (leftover map_reverse f),
-      ((leftover map f) reverse_onto ((first f) ‥ empty)) symmetry
+      (_ ¨ f) leibnitz (leftover reverse_onto (first ‥ empty)),
+      (leftover reverse) ¨_· (first ‥ empty) f,
+      (_ · ((first f) ‥ empty)) leibnitz (leftover ¨_reverse f),
+      ((leftover ¨ f) reverse_onto ((first f) ‥ empty)) symmetry
     }
   }
 
 ## mapping a repeated value repeateth the mapped value.
-show let map_replicate
+show let ¨_replicate
   : [@A, @B: *; a: A; count: ℕ; f: [A; B];
-    ((a replicate count) map f) = ((a f) replicate count)]
+    ((a replicate count) ¨ f) = ((a f) replicate count)]
   ^ match count {
     0      ^ reflect,
-    m next ^ ((a f) ‥) leibnitz (a map_replicate m f)
+    m next ^ ((a f) ‥) leibnitz (a ¨_replicate m f)
   }
 
 ## counting from a number's next endeth one higher.
@@ -197,13 +196,13 @@ show let ‥_cardinality_<
   ^ ((a ‥_cardinality a…) symmetry) rewrite ((a… cardinality) <_next)
 
 ## mapping keepeth a list's cardinality.
-show let map_cardinality
-  : [@A, @B: *; l: A list; f: [A; B]; ((l map f) cardinality) = (l cardinality)]
+show let ¨_cardinality
+  : [@A, @B: *; l: A list; f: [A; B]; ((l ¨ f) cardinality) = (l cardinality)]
   ^ match l {
     empty        ^ reflect,
     a ‥ leftover ^ >{transit,
-      (a f) ‥_cardinality (leftover map f),
-      next leibnitz (leftover map_cardinality f),
+      (a f) ‥_cardinality (leftover ¨ f),
+      next leibnitz (leftover ¨_cardinality f),
       (a ‥_cardinality leftover) symmetry
     }
   }
@@ -264,13 +263,12 @@ show let flat_·
   }
 
 ## mapping a flattened list mappeth each inner list.
-show let map_flat
+show let ¨_flat
   : [@A, @B: *; l: (A list) list; f: [A; B];
-    ((l flat) map f) = ((l map (_ map f)) flat)]
+    ((l flat) ¨ f) = ((l ¨ (_ ¨ f)) flat)]
   ^ match l {
     empty  ^ reflect,
-    a ‥ a… ^
-      (a map_· (a… flat) f) transit (((a map f) · _) leibnitz (a… map_flat f))
+    a ‥ a… ^ (a ¨_· (a… flat) f) transit (((a ¨ f) · _) leibnitz (a… ¨_flat f))
   }
 
 ## dropping count members leaveth the cardinality less that count.

@@ -1,6 +1,5 @@
 bring algebra/hath_divide_remainder.tung
 bring algebra/semiring.tung
-bring class/equal_computed_to_equal.tung
 bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
@@ -117,9 +116,8 @@ let divisor_common_from: [ℕ; ℕ; ℕ; ℕ] ^ {
 }
 
 ## the greatest common divisor of two numbers. each step's remainder is below
-## its
-## divisor, so `b` steps suffice. counting steps down keepeth the unfolding
-## plain, where recursion on a wellfounded relation would carry an
+## its divisor, so `b` steps suffice. counting steps down keepeth the
+## unfolding plain, where recursion on a wellfounded relation would carry an
 ## accessibility proof other than the recursive call's own.
 show let divisor_common_greatest: [a, b: ℕ; ℕ] ^ b divisor_common_from a b
 
@@ -268,35 +266,37 @@ let remainder_∣: [a, b: ℕ; zero: ((a remainder b) ≍ 0) = yea; (b next) ∣
 
 ## `d` divideth `n`, as a boolean: the remainder of the division is zero, or,
 ## dividing by zero, `n` is.
-let divideth: [ℕ; ℕ; 𝟚] ^ {
+let ∣_computed: [ℕ; ℕ; 𝟚] ^ {
   0,      n ^ n ≍ 0,
   e next, n ^ (n remainder e) ≍ 0
 }
 
-let divideth_yea: [d, n: ℕ; held: (d divideth n) = yea; d ∣ n] ^ match d {
+let ∣_computed_yea: [d, n: ℕ; held: (d ∣_computed n) = yea; d ∣ n] ^ match d {
   0      ^ ((n ≍_= 0 held) symmetry) rewrite @ℕ @0 @n @(0 ∣) (0 ∣_zero),
   e next ^ n remainder_∣ e held
 }
 
-let divideth_nay: [d, n: ℕ; equal: (d divideth n) = nay; (d ∣ n) ¬] ^ match d {
-  0 ^ {
-    held ^ match (((((held.factor zero_·) symmetry) transit held.·_=) symmetry)
-      rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} equal) {}
-  },
-  e next ^ {
-    held ^
-      (e next) ∣_< (n remainder e)
-        ((e next) ∣_cancel ((n quotient e) · (e next)) (n remainder e)
-          (n ∣_quotient_scale e (e next) ((e next) ∣_reflect))
-          ((e next) ∣_= ((n rebuild e) symmetry) held)) (n remainder_⊑ e) equal
+let ∣_computed_nay: [d, n: ℕ; equal: (d ∣_computed n) = nay; (d ∣ n) ¬]
+  ^ match d {
+    0 ^ {
+      held ^ match (((((held.factor zero_·) symmetry) transit held.·_=)
+        symmetry) rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} equal) {}
+    },
+    e next ^ {
+      held ^
+        (e next) ∣_< (n remainder e)
+          ((e next) ∣_cancel ((n quotient e) · (e next)) (n remainder e)
+            (n ∣_quotient_scale e (e next) ((e next) ∣_reflect))
+            ((e next) ∣_= ((n rebuild e) symmetry) held)) (n remainder_⊑ e)
+          equal
+    }
   }
-}
 
 ## divisibility is decidable: the remainder of the division telleth.
 show let ∣_decide: [a, b: ℕ; (a ∣ b) ∨ ((a ∣ b) ¬)]
-  ^ (a divideth b) inspect @𝟚 @{_ ^ (a ∣ b) ∨ ((a ∣ b) ¬)} {
-    yea, held ^ (a divideth_yea b held) inject₀,
-    nay, held ^ (a divideth_nay b held) inject₁
+  ^ (a ∣_computed b) inspect @𝟚 @{_ ^ (a ∣ b) ∨ ((a ∣ b) ¬)} {
+    yea, held ^ (a ∣_computed_yea b held) inject₀,
+    nay, held ^ (a ∣_computed_nay b held) inject₁
   }
 
 ## `p` is prime: it is above `1`, and its only divisors are `1` and itself.
@@ -319,7 +319,7 @@ let ≭_zero: [a: ℕ; positive: 0 < a; (a ≍ 0) = nay] ^ match a {
 ## none of them doth.
 let search: [ℕ; ℕ; ℕ; ℕ] ^ {
   0,      _, n ^ n,
-  f next, d, n ^ (d divideth n) if d (f search (d next) n)
+  f next, d, n ^ (d ∣_computed n) if d (f search (d next) n)
 }
 
 ## the least divisor of `n` above `1`, or `n` when `n` is below `2`. its laws
@@ -329,8 +329,8 @@ show let divisor_least: [n: ℕ; ℕ] ^ n search 2 n
 let search_∣: [f, d, n: ℕ; (f search d n) ∣ n] ^ match f {
   0       ^ n ∣_reflect,
   f′ next ^
-    (d divideth n) inspect @𝟚 @{c ^ (c if d (f′ search (d next) n)) ∣ n} {
-      yea, held ^ d divideth_yea n held,
+    (d ∣_computed n) inspect @𝟚 @{c ^ (c if d (f′ search (d next) n)) ∣ n} {
+      yea, held ^ d ∣_computed_yea n held,
       nay, _    ^ f′ search_∣ (d next) n
     }
 }
@@ -340,7 +340,7 @@ let search_above
   ^ match f {
     0       ^ n_above,
     f′ next ^
-      (d divideth n) inspect @𝟚 @{c ^ 1 < (c if d (f′ search (d next) n))} {
+      (d ∣_computed n) inspect @𝟚 @{c ^ 1 < (c if d (f′ search (d next) n))} {
         yea, _ ^ d_above,
         nay, _ ^
           f′ search_above (d next) n (1 <_transit d (d next) d_above (d <_next))
@@ -368,14 +368,14 @@ let search_least
           nay, apart′ ^ e′ none_below above′ (e′ ⊑_≭ d below′ apart′)
         }
       let decided: [e < ((f′ next) search d n); (e ∣ n) ¬]
-        ^ (d divideth n) inspect @𝟚 @{
+        ^ (d ∣_computed n) inspect @𝟚 @{
           c ^ [e < (c if d (f′ search (d next) n)); (e ∣ n) ¬]
         } {
           yea, _     ^ e none_below above,
           nay, equal ^ {
             below″ ^
               f′ search_least (d next) n cover′
-                ((d divideth_nay n equal) none_below′) e above below″
+                ((d ∣_computed_nay n equal) none_below′) e above below″
           }
         }
       yield held decided

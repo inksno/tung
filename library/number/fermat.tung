@@ -12,8 +12,8 @@ bring number/natural_division.tung
 bring number/natural_sum.tung
 
 # fermat's little theorem: a prime `p` divideth every number between the first
-# and the last of its row of `choose`, so `(a + 1) power p` is `a power p + 1`
-# modulo `p`, and by induction `a power p` is `a`.
+# and the last of its row of `choose`, so `p ↑ (a + 1)` is `(p ↑ a) + 1`
+# modulo `p`, and by induction `p ↑ a` is `a`.
 
 ## a sum of numbers that `d` divideth is divided by `d`.
 let Σ_∣: [d, n: ℕ; f: [ℕ; ℕ]; each: [i: ℕ; i < n; d ∣ (i f)]; d ∣ (n Σ f)]
@@ -26,50 +26,41 @@ let Σ_∣: [d, n: ℕ; f: [ℕ; ℕ]; each: [i: ℕ; i < n; d ∣ (i f)]; d ∣
         }) (m each (m <_next))
   }
 
-let one_power: [n: ℕ; (1 power n) = 1] ^ match n {
-  0      ^ reflect,
-  m next ^ ((1 power m) one_·) transit (m one_power)
-}
-
-## the term of `(a + 1) power (q next)` beside the `i`th.
+## the term of `(q next) ↑ (a + 1)` beside the `i`th.
 let term: [q, a, i: ℕ; ℕ]
-  ^ ((q next) choose (i next)) · ((a power (i next)) · (1 power (q ∸ i)))
+  ^ ((q next) choose (i next)) · (((i next) ↑ a) · ((q ∸ i) ↑ 1))
 
 let term_∣
   : [q, a, i: ℕ; primality: (q next) prime; below: i < q;
     (q next) ∣ (q term a i)]
-  ^ (q next) ∣_· ((q next) choose (i next))
-    ((a power (i next)) · (1 power (q ∸ i)))
+  ^ (q next) ∣_· ((q next) choose (i next)) (((i next) ↑ a) · ((q ∸ i) ↑ 1))
     ((q next) ∣_choose (i next) primality reflect below)
 
 let between_∣: [q, a: ℕ; primality: (q next) prime; (q next) ∣ (q Σ (q term a))]
   ^ (q next) Σ_∣ q (q term a) {i, below ^ q term_∣ a i primality below}
 
-let first: [p, a: ℕ; ((p choose 0) · (one · (1 power p))) = 1] ^ >{transit,
-  (_ · (one · (1 power p))) leibnitz (p choose_zero),
-  (one · (1 power p)) one_·,
-  (1 power p) one_·,
-  p one_power
+let first: [p, a: ℕ; ((p choose 0) · (one · (p ↑ 1))) = 1] ^ >{transit,
+  (_ · (one · (p ↑ 1))) leibnitz (p choose_zero),
+  (one · (p ↑ 1)) one_·,
+  (p ↑ 1) one_·,
+  p ↑_one
 }
 
-let last
-  : [p, a: ℕ; ((p choose p) · ((a power p) · (1 power (p ∸ p)))) = (a power p)]
-  ^ (
-    let b ^ a power p
-    yield >{transit,
-      (_ · (b · (1 power (p ∸ p)))) leibnitz (p choose_self),
-      (b · (1 power (p ∸ p))) one_·,
-      {c ^ b · (1 power c)} leibnitz (p ∸_cancel),
-      b ·_one
-    }
-  )
+let last: [p, a: ℕ; ((p choose p) · ((p ↑ a) · ((p ∸ p) ↑ 1))) = (p ↑ a)] ^ (
+  let b ^ p ↑ a
+  yield >{transit,
+    (_ · (b · ((p ∸ p) ↑ 1))) leibnitz (p choose_self),
+    (b · ((p ∸ p) ↑ 1)) one_·,
+    {c ^ b · (c ↑ 1)} leibnitz (p ∸_cancel),
+    b ·_one
+  }
+)
 
 let split
-  : [q, a: ℕ;
-    ((a next) power (q next)) = ((1 + (q Σ (q term a))) + (a power (q next)))]
+  : [q, a: ℕ; ((q next) ↑ (a next)) = ((1 + (q Σ (q term a))) + ((q next) ↑ a))]
   ^ (
     let p ^ q next
-    let every: [ℕ; ℕ] ^ {k ^ (p choose k) · ((a power k) · (1 power (p ∸ k)))}
+    let every: [ℕ; ℕ] ^ {k ^ (p choose k) · ((k ↑ a) · ((p ∸ k) ↑ 1))}
     yield >{transit,
       a binomial 1 p,
       (_ + (p every)) leibnitz (q Σ_first every),
@@ -95,24 +86,23 @@ let step
 ## the theorem for a natural, by induction on it.
 let natural
   : [q, a: ℕ; primality: (q next) prime;
-    ((q next) nonnegative) congruent ((a power (q next)) nonnegative)
+    ((q next) nonnegative) congruent (((q next) ↑ a) nonnegative)
       (a nonnegative)]
   ^ match a {
     0 ^
       ((q next) nonnegative) =_to_congruent
-        (nonnegative leibnitz ((0 power q) zero_·)),
+        (nonnegative leibnitz ((q ↑ 0) zero_·)),
     b next ^ (
       let held ^ q between_∣ b primality
       yield ((q split b) symmetry) rewrite @ℕ @((1 + (q Σ (q term b))) +
-        (b power (q next))) @((b next) power (q next)) @{
+        ((q next) ↑ b)) @((q next) ↑ (b next)) @{
           c ^
             ((q next) nonnegative) congruent (c nonnegative)
               ((b next) nonnegative)
         }
         (((q next) nonnegative) step ((q Σ (q term b)) nonnegative)
-          (held.factor nonnegative) ((b power (q next)) nonnegative)
-          (b nonnegative) (nonnegative leibnitz held.·_=)
-          (q natural b primality))
+          (held.factor nonnegative) (((q next) ↑ b) nonnegative) (b nonnegative)
+          (nonnegative leibnitz held.·_=) (q natural b primality))
     )
   }
 
@@ -142,33 +132,30 @@ let every_natural_near: [q: ℕ; a: ℤ; (q next) natural_near a] ^ match a {
   }
 }
 
-let power_nonnegative
-  : [a, n: ℕ; ((a nonnegative) power n) = ((a power n) nonnegative)]
+let ↑_nonnegative: [n, a: ℕ; (n ↑ (a nonnegative)) = ((n ↑ a) nonnegative)]
   ^ match n {
     0      ^ reflect,
-    m next ^ ((a nonnegative) · _) leibnitz (a power_nonnegative m)
+    m next ^ ((a nonnegative) · _) leibnitz (m ↑_nonnegative a)
   }
 
 let little_ℕ
   : [q: ℕ; primality: (q next) prime; a: ℤ;
-    ((q next) nonnegative) congruent (a power (q next)) a]
+    ((q next) nonnegative) congruent ((q next) ↑ a) a]
   ^ (
     let n ^ (q next) nonnegative
     let near ^ q every_natural_near a
     let m ^ near.main nonnegative
-    yield n congruent_transit (a power (q next)) (m power (q next)) a
-      (n congruent_power a m near.law (q next))
-      (n congruent_transit (m power (q next)) m a
-        (((near.main power_nonnegative (q next)) symmetry) rewrite @ℤ
-          @((near.main power (q next)) nonnegative) @(m power (q next)) @{
-            c ^ n congruent c m
-          } (q natural near.main primality))
-        (n congruent_symmetry a m near.law))
+    yield n congruent_transit ((q next) ↑ a) ((q next) ↑ m) a
+      (n congruent_↑ a m near.law (q next))
+      (n congruent_transit ((q next) ↑ m) m a
+        ((((q next) ↑_nonnegative near.main) symmetry) rewrite @ℤ @(((q next) ↑
+          near.main) nonnegative) @((q next) ↑ m) @{c ^ n congruent c m}
+          (q natural near.main primality)) (n congruent_symmetry a m near.law))
   )
 
-## fermat's little theorem: `a power p` is `a` modulo a prime `p`.
+## fermat's little theorem: `p ↑ a` is `a` modulo a prime `p`.
 show let little
-  : [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (a power p) a]
+  : [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (p ↑ a) a]
   ^ match p {
     0      ^ match (primality project₀) {},
     q next ^ q little_ℕ primality a
@@ -199,11 +186,11 @@ let cancel
 ## `p`.
 show let little_coprime
   : [p: ℕ; primality: p prime; a: ℤ; coprime: a combination (p nonnegative) one;
-    (p nonnegative) congruent (a power (p ∸ 1)) one]
+    (p nonnegative) congruent ((p ∸ 1) ↑ a) one]
   ^ match p {
     0      ^ match (primality project₀) {},
     q next ^
-      ((q next) nonnegative) cancel coprime.fore a (a power q)
+      ((q next) nonnegative) cancel coprime.fore a (q ↑ a)
         (a fore_reciprocal ((q next) nonnegative) coprime)
         (q little_ℕ primality a)
   }

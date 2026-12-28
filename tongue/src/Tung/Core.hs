@@ -21,6 +21,7 @@ module Tung.Core
     define,
     validate,
     normalise,
+    replay,
     InductiveDeclaration (..),
     defineInductive,
     defineInductives,
@@ -35,5 +36,6 @@ where
 
 import Tung.Core.Check
 import Tung.Core.Inductive
+import Tung.Core.Replay (replay)
 import Tung.Core.Syntax (GlueCase (..), HostLiteral (..), children, mapChildren, subterms)
 import Tung.Identity (inductionSymbol)

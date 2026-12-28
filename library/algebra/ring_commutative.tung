@@ -24,12 +24,11 @@ show let ·_trade
   }
 
 ## the power of a product is the product of the powers.
-show let ·_power
-  : [@: carrier ring_commutative; a, b: carrier; n: ℕ;
-    ((a · b) power n) = ((a power n) · (b power n))]
+show let ↑_·
+  : [@: carrier ring_commutative; n: ℕ; a, b: carrier;
+    (n ↑ (a · b)) = ((n ↑ a) · (n ↑ b))]
   ^ match n {
     0      ^ (one one_·) symmetry,
     m next ^
-      (((a · b) · _) leibnitz (a ·_power b m)) transit
-        (a ·_trade b (a power m) (b power m))
+      (((a · b) · _) leibnitz (m ↑_· a b)) transit (a ·_trade b (m ↑ a) (m ↑ b))
   }

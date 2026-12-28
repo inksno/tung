@@ -4,7 +4,6 @@ bring finite/three.tung
 bring finite/two.tung
 bring order/hath_order_computed.tung
 bring order/order.tung
-bring order/preorder.tung
 
 ## the boolean `⊑` and the proposition `≤` of one type agree, so `⊑` decideth
 ## `≤`. both are requirements and not parents, so the class is of the very `⊑`

@@ -19,14 +19,14 @@ bring logic/or.tung
 # where its ends are equal it is greatest or least within, or is constant.
 
 ## a point after `a` and before `b`.
-show let between_tight: [@: R continuum; c, a, b: R; *]
+show let ≬_tight: [@: R continuum; c, a, b: R; *]
   ^ ((c + (a -)) positive) ∧ ((b + (c -)) positive)
 
 # a value of the interval at distance `h` from `c` in a direction where the
 # slope `m` riseth by `s · h`.
 bundle toward: [@: R continuum; a, b, c, m, s, h: R; *] {
   main   : R,
-  main_in: main between a b,
+  main_in: main ≬ a b,
   near   : (main + (c -)) within h,
   rise   : (m · (main + (c -))) = (s · h)
 }
@@ -49,9 +49,9 @@ let too_high
 
 # no value beside a greatest one is higher, so no direction riseth.
 let no_rise
-  : [@: R continuum; g, f: [R; R]; a, b, c: R; law: g ∂ f a b;
-    c_in: c between a b; most: [x: R; x between a b; (x f) ≤ (c f)]; s: R;
-    s_positive: s positive; room: R; room_positive: room positive;
+  : [@: R continuum; g, f: [R; R]; a, b, c: R; law: g ∂ f a b; c_in: c ≬ a b;
+    most: [x: R; x ≬ a b; (x f) ≤ (c f)]; s: R; s_positive: s positive; room: R;
+    room_positive: room positive;
     go: [h: R; h positive; h ≤ room; a toward b c (c g) s h]; 𝟘]
   ^ (c law c_in (s · half) (s_positive half_positive)) truncate_to_¬_¬ {
     r ^ (
@@ -67,9 +67,9 @@ let no_rise
     )
   }
 
-let between_strict
-  : [@: R continuum; c, a, b: R; c_in: c between a b;
-    (c between_tight a b) ∨ ((c = a) ∨ (c = b))]
+let ≬_split
+  : [@: R continuum; c, a, b: R; c_in: c ≬ a b;
+    (c ≬_tight a b) ∨ ((c = a) ∨ (c = b))]
   ^ match ((c + (a -)) -) decide {
     fore inject₀ ^
       ((c equal_from a
@@ -89,43 +89,41 @@ let between_strict
 # where a value within is greatest the derivative is zero.
 let level
   : [@: R continuum; g, f: [R; R]; a, b, c: R; law: g ∂ f a b;
-    strict: c between_tight a b; most: [x: R; x between a b; (x f) ≤ (c f)];
-    (c g) = zero]
+    tight: c ≬_tight a b; most: [x: R; x ≬ a b; (x f) ≤ (c f)]; (c g) = zero]
   ^ (
-    let after ^ (strict project₀) positive_to_nonnegative
-    let before ^ (strict project₁) positive_to_nonnegative
-    let c_in: c between a b ^ after ⸴ before
+    let after ^ (tight project₀) positive_to_nonnegative
+    let before ^ (tight project₁) positive_to_nonnegative
+    let c_in: c ≬ a b ^ after ⸴ before
     let falling: ((c g) -) nonnegative ^ match ((c g) -) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
-        (g no_rise f a b c law c_in most (c g) no (b + (c -))
-          (strict project₁) {
-            h, h_positive, short ^ comatch {
-              main    ^ c + h,
-              main_in ^
-                ((after add (h_positive positive_to_nonnegative)) as
-                  (>{‥, c, a, h, list~empty} solve ((v₀ + (v₁ -)) + v₂)
-                    ((v₀ + v₂) + (v₁ -)) reflect)) ⸴
-                  (short as
-                    (>{‥, b, c, h, list~empty} solve ((v₀ + (v₁ -)) + (v₂ -))
-                      (v₀ + ((v₁ + v₂) -)) reflect)),
-              near ^
-                ((h ≤_reflect) ⸴
-                  ((h_positive positive_to_nonnegative) add
-                    (h_positive positive_to_nonnegative))) within_as
-                  (>{‥, c, h, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -)) reflect)
-                  reflect,
-              rise ^
-                ((c g) ·) leibnitz
-                  (>{‥, c, h, list~empty} solve ((v₀ + v₁) + (v₀ -)) v₁ reflect)
-            }
-          }) initial
+        (g no_rise f a b c law c_in most (c g) no (b + (c -)) (tight project₁) {
+          h, h_positive, short ^ comatch {
+            main    ^ c + h,
+            main_in ^
+              ((after add (h_positive positive_to_nonnegative)) as
+                (>{‥, c, a, h, list~empty} solve ((v₀ + (v₁ -)) + v₂)
+                  ((v₀ + v₂) + (v₁ -)) reflect)) ⸴
+                (short as
+                  (>{‥, b, c, h, list~empty} solve ((v₀ + (v₁ -)) + (v₂ -))
+                    (v₀ + ((v₁ + v₂) -)) reflect)),
+            near ^
+              ((h ≤_reflect) ⸴
+                ((h_positive positive_to_nonnegative) add
+                  (h_positive positive_to_nonnegative))) within_as
+                (>{‥, c, h, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -)) reflect)
+                reflect,
+            rise ^
+              ((c g) ·) leibnitz
+                (>{‥, c, h, list~empty} solve ((v₀ + v₁) + (v₀ -)) v₁ reflect)
+          }
+        }) initial
     }
     let rising: (c g) nonnegative ^ match (c g) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
         (g no_rise f a b c law c_in most ((c g) -) (no ¬_nonnegative)
-          (c + (a -)) (strict project₀) {
+          (c + (a -)) (tight project₀) {
             h, h_positive, short ^ comatch {
               main    ^ c + (h -),
               main_in ^
@@ -152,13 +150,13 @@ let level
 ## a point strictly within, where the derivative is zero.
 show bundle flat: [@: R continuum; g: [R; R]; a, b: R; *] {
   main      : R,
-  main_in   : main between_tight a b,
+  main_in   : main ≬_tight a b,
   main_level: (main g) = zero
 }
 
 let middle
   : [@: R continuum; a, b: R; gap: (b + (a -)) positive;
-    (a + ((b + (a -)) · half)) between_tight a b]
+    (a + ((b + (a -)) · half)) ≬_tight a b]
   ^ (
     let h ^ (b + (a -)) · half
     yield
@@ -195,7 +193,7 @@ show let rolle
             (under extreme~make a b order
               ({x ^ (x g) -} ∂_continuous under a b under_law))
               truncate_to_¬_¬ {
-                low ^ match (high.main) between_strict a b high.main_in {
+                low ^ match (high.main) ≬_split a b high.main_in {
                   within_high inject₀ ^
                     (comatch {
                       main       ^ high.main,
@@ -203,50 +201,48 @@ show let rolle
                       main_level ^
                         g level f a b high.main law within_high high.main_most
                     }) none,
-                  high_end
-                    inject₁ ^ match (low.main) between_strict a b low.main_in {
-                      within_low inject₀ ^
+                  high_end inject₁ ^ match (low.main) ≬_split a b low.main_in {
+                    within_low inject₀ ^
+                      (comatch {
+                        main       ^ low.main,
+                        main_in    ^ within_low,
+                        main_level ^ >{transit,
+                          >{‥, low.main g, list~empty} solve v₀ ((v₀ -) -)
+                            reflect,
+                          - leibnitz
+                            ({x ^ (x g) -} level under a b low.main under_law
+                              within_low low.main_most),
+                          zero_-
+                        }
+                      }) none,
+                    low_end inject₁ ^ (
+                      let m ^ a + ((b + (a -)) · half)
+                      let m_in ^ a middle b gap
+                      yield
                         (comatch {
-                          main       ^ low.main,
-                          main_in    ^ within_low,
-                          main_level ^ >{transit,
-                            >{‥, low.main g, list~empty} solve v₀ ((v₀ -) -)
-                              reflect,
-                            - leibnitz
-                              ({x ^ (x g) -} level under a b low.main under_law
-                                within_low low.main_most),
-                            zero_-
-                          }
-                        }) none,
-                      low_end inject₁ ^ (
-                        let m ^ a + ((b + (a -)) · half)
-                        let m_in ^ a middle b gap
-                        yield
-                          (comatch {
-                            main       ^ m,
-                            main_in    ^ m_in,
-                            main_level ^
-                              g level f a b m law m_in {
-                                x, x_in ^
-                                  ((x high.main_most x_in) as
-                                    ((_ + ((x f) -)) leibnitz
-                                      (f end_equal a b high.main ends
-                                        high_end))) ≤_transit
-                                    ((m low.main_most
-                                      (((m_in project₀) positive_to_nonnegative)
-                                        ⸴
-                                        ((m_in project₁)
-                                          positive_to_nonnegative))) as
-                                      (({w ^ (w -) + (((m f) -) -)} leibnitz
-                                        (f end_equal a b low.main ends low_end))
-                                        transit
-                                        (>{‥, a f, m f, list~empty} solve
-                                          ((v₀ -) + ((v₁ -) -)) (v₁ + (v₀ -))
-                                          reflect)))
-                              }
-                          }) none
-                      )
-                    }
+                          main       ^ m,
+                          main_in    ^ m_in,
+                          main_level ^
+                            g level f a b m law m_in {
+                              x, x_in ^
+                                ((x high.main_most x_in) as
+                                  ((_ + ((x f) -)) leibnitz
+                                    (f end_equal a b high.main ends high_end)))
+                                  ≤_transit
+                                  ((m low.main_most
+                                    (((m_in project₀) positive_to_nonnegative) ⸴
+                                      ((m_in project₁)
+                                        positive_to_nonnegative))) as
+                                    (({w ^ (w -) + (((m f) -) -)} leibnitz
+                                      (f end_equal a b low.main ends low_end))
+                                      transit
+                                      (>{‥, a f, m f, list~empty} solve
+                                        ((v₀ -) + ((v₁ -) -)) (v₁ + (v₀ -))
+                                        reflect)))
+                            }
+                        }) none
+                    )
+                  }
                 }
               }
         }

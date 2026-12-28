@@ -2,10 +2,8 @@ bring combinator.tung
 bring equal.tung
 bring finite/one.tung
 bring logic/and.tung
-bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/monoidal.tung
-bring oid/semigroupoid.tung
 
 show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map, ⊗_⊗,
   unit_⊗, ⊗_unit, ⊗_⊗_⇛, unit_⊗_⇛, ⊗_unit_⇛, pentagon, triangle

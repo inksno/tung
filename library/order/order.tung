@@ -1,11 +1,8 @@
-bring class/equal_computed_to_equal.tung
 bring equal.tung
 bring finite/one.tung
 bring finite/three.tung
 bring finite/two.tung
 bring finite/zero.tung
-bring homotopy/path.tung
-bring homotopy/quotient.tung
 bring homotopy/truth.tung
 bring order/preorder.tung
 

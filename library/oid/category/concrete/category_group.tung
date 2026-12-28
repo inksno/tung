@@ -3,10 +3,7 @@ bring algebra/group_homomorphism.tung
 bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring oid/category.tung
 bring oid/category/concrete.tung
-bring oid/category_set.tung
-bring oid/semigroupoid.tung
 
 # the category of additive groups and the homomorphisms between them.
 
@@ -43,38 +40,24 @@ let after
     @second: middle group_+; @third: codomain group_+;
     f: domain homomorphism middle; g: middle homomorphism codomain;
     domain homomorphism codomain]
-  ^ f compose g
+  ^ f group_homomorphism~compose g
 
 let itself: [@domain: *; @first: domain group_+; domain homomorphism domain]
   ^ group_homomorphism~identity
 
-let structured: object concrete ^ comatch {
+bizen: object concrete {
   a carrier        ^ a.carrier,
   a carrier_is_set ^ a.carrier_is_set,
   a morphism b     ^
     between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
-  f main      ^ f.main,
+  f function  ^ f.main,
   agree @a @b ^
     b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
       @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
       @(c.structure),
-  itself @a        ^ itself @(a.carrier) @(a.structure),
-  _ main_compose _ ^ reflect,
-  main_itself      ^ reflect
+  itself @a            ^ itself @(a.carrier) @(a.structure),
+  _ function_compose _ ^ reflect,
+  function_itself      ^ reflect
 }
-
-bizen: object semigroupoid {
-  ➝   ^ structured.morphism,
-  ▽   ^ structured.compose,
-  ▽_▽ ^ structured associate
-}
-
-bizen: object category {
-  identity   ^ structured.itself,
-  identity_▽ ^ structured itself_compose,
-  ▽_identity ^ structured compose_itself
-}
-
-bizen: object category_set { ➝_is_set @a @b ^ structured morphism_is_set a b }

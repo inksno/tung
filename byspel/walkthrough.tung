@@ -214,7 +214,7 @@ let worker_eld: ℕ ^ worker.wight.eld + grown.eld
 # vectors have an `empty` too.
 let numbers: ℕ list ^ >{‥, 1, 2, 3, list~empty}
 
-let found: ℕ option ^ numbers map (2 ·) $ find (4 ⊑)
+let found: ℕ option ^ numbers ¨ (2 ·) $ find (4 ⊑)
 
 let ages: string hashmap~table ℕ ^ ⟂ hashmap~put 'tung' 1
 
@@ -334,7 +334,7 @@ let four: (+2 + +2) ≡ +4 ^ two_and_two =_to_≡
 
 # 14. univalence
 # `A ≃ B` is an equivalence between types, here `∁`, which undoeth itself.
-# `≃_to_path`, built with `glue`, maketh it a path between the types.
+# `≃_to_≡`, built with `glue`, maketh it a path between the types.
 # `A coerce r s a` carrieth a value along a path of types from point r to s,
 # and `transport` is `coerce 0 1`: here `yea` becometh `nay`.
 let not_not: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
@@ -344,7 +344,7 @@ let not_not: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
 
 let not_≃: 𝟚 ≃ 𝟚 ^ ∁ invert_to_≃ ∁ not_not not_not
 
-let carried: 𝟚 ^ (not_≃ ≃_to_path) transport yea
+let carried: 𝟚 ^ (not_≃ ≃_to_≡) transport yea
 
 # 15. higher inductive types
 # a constructor may build a path. a circle is a point `base` and a path

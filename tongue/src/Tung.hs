@@ -13,6 +13,7 @@ module Tung
     outlineLevels,
     outlineCore,
     outlineNormal,
+    outlineReplay,
     tokenSpan,
     Tree (..),
     Leaf (..),
@@ -59,7 +60,7 @@ where
 
 import Data.List (intercalate)
 import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..), treeSpan, treeText)
-import Tung.Core.Outline (outlineCore, outlineLevels, outlineNormal)
+import Tung.Core.Outline (outlineCore, outlineLevels, outlineNormal, outlineReplay)
 import Tung.Diagnostic
 import Tung.Editor (editorSession)
 import Tung.Format (formatSource)

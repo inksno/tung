@@ -54,6 +54,8 @@ function run(args, { timeout = 120000, input = "" } = {}) {
             status,
           }),
     );
+    // a child that readeth no input may end before its input is written.
+    child.stdin.on("error", () => {});
     child.stdin.end(input);
   });
 }

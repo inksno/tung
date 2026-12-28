@@ -1,6 +1,5 @@
 bring equal.tung
 bring oid/category.tung
-bring oid/semigroupoid.tung
 
 show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity
 

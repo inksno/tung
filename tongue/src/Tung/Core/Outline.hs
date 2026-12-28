@@ -5,61 +5,46 @@
 -- `outlineCore` printeth checked definitions with all that they reach, one a
 -- line, and numbereth them; `known_…` lines give the numbers of those that
 -- literals and host operations need. `outlineNormal` printeth the normal form
--- of each definition's type and value by the same numbers.
+-- of each definition's type and value by the same numbers. `outlineReplay`
+-- readeth the lines of `outlineCore` back, with whatever was changed in them,
+-- and giveth the kernel's verdict on each definition by its number.
 --
--- for `outlineLevels`, each line of the input asketh about universe levels. it is three parts
--- between `|`: constraints that are assumed, constraints to prove from them,
+-- for `outlineLevels`, each line of the input asketh about universe levels.
+-- it is three parts between `|`: constraints that are assumed, constraints to prove from them,
 -- and the levels that instantiate the assumed ones. a level is `zero`,
 -- `parameter n`, `hole n`, `next l`, or `max l l`, and a constraint is
 -- `equal l l` or `below l l`.
-module Tung.Core.Outline (outlineLevels, outlineCore, outlineNormal) where
+module Tung.Core.Outline (outlineLevels, outlineCore, outlineNormal, outlineReplay) where
 
-import Data.Char (isDigit, ord)
+import Data.Char (ord)
+import Data.Containers.ListUtils (nubOrd)
+import Data.Foldable (toList)
 import Data.Map.Strict qualified as Map
+import Data.Maybe (isNothing)
 import Data.Set qualified as Set
 import Tung.Core.Check (Environment (..))
+import Tung.Core.Host (primitiveDefinitions)
 import Tung.Core.Normalise qualified as N
+import Tung.Core.Read
+import Tung.Core.Replay (replay)
 import Tung.Core.Syntax hiding (levelAtoms)
 import Tung.Core.Universe hiding (Atom (..), levelAtoms)
 import Tung.Core.Universe qualified as U
-import Tung.Identity (ModuleId (..), SymbolId (..))
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily)
 import Tung.Primitive
 
 outlineLevels :: String -> [String]
 outlineLevels = concatMap (maybe ["no question"] answer . question) . lines
 
-data Item = Number Int | ALevel Level | AConstraint Constraint
-
 question :: String -> Maybe ([Constraint], [Constraint], [Level])
-question text = case traverse (items . words) (parts text) of
-  Just [assumed, proved, given] -> (,,) <$> traverse constraint assumed <*> traverse constraint proved <*> traverse level given
+question text = case map words (parts text) of
+  [assumed, proved, given] -> (,,) <$> several constraintRead assumed <*> several constraintRead proved <*> several levelRead given
   _ -> Nothing
   where
     parts written = case break (== '|') written of
       (part, _ : rest) -> part : parts rest
       (part, []) -> [part]
-    constraint = \case
-      AConstraint value -> Just value
-      _ -> Nothing
-    level = \case
-      ALevel value -> Just value
-      _ -> Nothing
-
--- read from the last word, so each word findeth its inputs already read.
-items :: [String] -> Maybe [Item]
-items = foldr (\word rest -> rest >>= item word) (Just [])
-  where
-    item word rest = case (word, rest) of
-      ("zero", _) -> Just (ALevel LZero : rest)
-      ("parameter", Number index : later) -> Just (ALevel (LParam index) : later)
-      ("hole", Number index : later) -> Just (ALevel (LMeta index) : later)
-      ("next", ALevel inner : later) -> Just (ALevel (LSucc inner) : later)
-      ("max", ALevel left : ALevel right : later) -> Just (ALevel (LMax left right) : later)
-      ("equal", ALevel left : ALevel right : later) -> Just (AConstraint (LevelEqual left right) : later)
-      ("below", ALevel left : ALevel right : later) -> Just (AConstraint (LevelBelow left right) : later)
-      _
-        | all isDigit word -> Just (Number (read word) : rest)
-        | otherwise -> Nothing
+    several reading = either (const Nothing) Just . readWords (untilEnd reading)
 
 answer :: ([Constraint], [Constraint], [Level]) -> [String]
 answer (assumed, proved, given) =
@@ -134,26 +119,24 @@ knownSymbols =
   ]
     ++ [(name, SymbolId PrimitiveModule name) | name <- literalTypeNames]
 
-definitionReferences :: Definition -> [SymbolId]
-definitionReferences Definition {definitionType, definitionBody} =
-  termReferences definitionType ++ case definitionBody of
-    Transparent term -> termReferences term
-    TypeConstructor info -> metadata info
-    EliminationTarget info term -> metadata info ++ termReferences term
-    DataConstructor family _ -> [family]
-    Eliminator family -> [family]
-    Host _ model -> maybe [] pure model
-    Assumption -> []
-    Fixpoint _ term -> termReferences term
+-- the known symbols, the other primitives, and the data that host operations
+-- take and give, which a reader must also name but which are printed only
+-- where a definition reacheth them. a recursor's name, which hath a space,
+-- followeth from its family's.
+namedSymbols :: [(String, SymbolId)]
+namedSymbols = knownSymbols ++ [(symbolName symbol, symbol) | symbol <- nubOrd (Map.keys primitiveDefinitions ++ hostData), symbol `notElem` map snd knownSymbols, isNothing (inducedFamily symbol)]
   where
-    metadata InductiveInfo {inductiveFamilies, inductiveConstructorInfo, inductiveRules} =
-      inductiveFamilies
-        ++ concat [name : concat [termReferences ty | (_, ty, _) <- fields] | (name, fields) <- inductiveConstructorInfo]
-        ++ concatMap termReferences inductiveRules
+    hostData = concat [toList (hostTypeId hostDataType) ++ map fst hostDataConstructors | HostDataSchema {..} <- hostDataSchemas]
+
+outlineReplay :: String -> [String]
+outlineReplay text = case readCore namedSymbols text of
+  Left problem -> ["no core: " ++ problem]
+  Right Core {coreGlobals, coreNumbers} ->
+    map snd (Map.toAscList (Map.fromList [(number, unwords [show number, either ("refused: " ++) (const "accepted") verdict]) | (name, verdict) <- replay (Environment coreGlobals), let number = coreNumbers Map.! name]))
 
 outlineCore :: Environment -> ModuleId -> [String]
 outlineCore environment owner =
-  [unwords ["known_" ++ name, show number] | (name, symbol) <- knownSymbols, Just number <- [Map.lookup symbol reachedNumbers]]
+  [unwords ["known_" ++ name, show number] | (name, symbol) <- namedSymbols, Just number <- [Map.lookup symbol reachedNumbers]]
     ++ [unwords ("root" : [symbolNumber reached name]) | name <- reachedRoots]
     ++ [unwords (definitionWords reached name (reachedGlobals Map.! name)) | name <- Map.keys reachedNumbers]
   where

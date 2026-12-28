@@ -1,12 +1,10 @@
 bring equal.tung
-bring homotopy/quotient.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
 bring oid/category/monic.tung
 bring oid/category_set.tung
-bring oid/semigroupoid.tung
 bring relation/function.tung
 
 # functors told apart by what their `map` doth to the morphisms from one object

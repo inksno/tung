@@ -4,18 +4,19 @@
 -- processes, tasks, and the web server, against a simulated world.
 module Test.Host (group) where
 
+import Control.Exception (IOException, displayException, try)
 import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
 import Test.Harness (Test, expectEq)
 import Test.Support
-import Tung.Run (parseHead)
+import Tung.Run (parseHead, serve)
 import Tung.Source (SourceProgram)
 
 group :: IO [Test]
 group = do
   example <- fixtureSource "host_effects.tung"
   library <- loadLibrary ["_foreign.tung", "effect/file.tung", "finite/one.tung", "type/option.tung", "logic/and.tung", "logic/or.tung"]
-  pure (tests (compileWith library "dependent_host.tung") example ++ requestCases)
+  pure (tests (compileWith library "dependent_host.tung") example ++ requestCases ++ [portCase])
 
 tests :: (String -> Either String SourceProgram) -> String -> [Test]
 tests compiled example =
@@ -39,6 +40,13 @@ tests compiled example =
     host = unlines (takeWhile (not . isPrefixOf "let main:") (lines example))
     run source start = compiled source >>= runWorld start
     output source start = fmap worldOutput <$> run source start
+
+-- a port is one of 65,536; a greater number would wrap into another port,
+-- so it is refused before any socket openeth.
+portCase :: Test
+portCase =
+  expectEq "a port above 65,535 is refused" (Left "user error (no port 65536)") . either (\problem -> Left (displayException (problem :: IOException))) Right
+    =<< try (serve 65536 (\_ -> pure (Left ())))
 
 -- the web server readeth a request line and headers; any other head is a bad
 -- request.

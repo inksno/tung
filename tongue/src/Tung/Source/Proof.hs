@@ -25,7 +25,6 @@ where
 import Control.Monad (unless)
 import Data.List (intercalate, sortOn)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (maybeToList)
 import Data.Set qualified as Set
 import Tung.Core.Syntax
 import Tung.Identity (ModuleId (..), SymbolId (..))
@@ -130,20 +129,3 @@ auditVerified :: SourceProgram -> Bool -> Either String (Maybe [String]) -> Stri
 auditVerified program strict policy name = do
   audit <- auditProof program name
   pure (audit, policy >>= \allowed -> verifyProof program strict allowed audit)
-
-definitionReferences :: Definition -> [SymbolId]
-definitionReferences Definition {definitionType, definitionBody} = termReferences definitionType ++ body definitionBody
-  where
-    body = \case
-      Transparent term -> termReferences term
-      Fixpoint _ term -> termReferences term
-      Host _ model -> maybeToList model
-      TypeConstructor info -> metadata info
-      EliminationTarget info term -> termReferences term ++ metadata info
-      DataConstructor family _ -> [family]
-      Eliminator family -> [family]
-      Assumption -> []
-    metadata InductiveInfo {..} =
-      inductiveFamilies
-        ++ concat [constructor : concat [termReferences ty ++ maybeToList recursive | (_, ty, recursive) <- fields] | (constructor, fields) <- inductiveConstructorInfo]
-        ++ concatMap termReferences inductiveRules

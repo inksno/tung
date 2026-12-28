@@ -66,9 +66,9 @@ let bit_tokens: [bit; token list] ^ {
   }
 }
 
-let all_pieces: [l: bit list; piece list] ^ (l map bit_pieces) flat
+let all_pieces: [l: bit list; piece list] ^ (l ¨ bit_pieces) flat
 
-let all_tokens: [l: bit list; token list] ^ (l map bit_tokens) flat
+let all_tokens: [l: bit list; token list] ^ (l ¨ bit_tokens) flat
 
 let first_token: [bit; token] ^ {
   h lone            ^ h.token,
@@ -258,12 +258,12 @@ let without_expansion: [l: bit list; (bit list) option] ^ (
   }
   let is_applied ^ <{⊓,
     2 ⊑ remaining,
-    ((body drop remaining) map name_of) ≍ bound,
+    ((body drop remaining) ¨ name_of) ≍ bound,
     ((kept find {b: bit ^ (b is_free) ∁}) is_some) ∁
   }
   yield <{⊔, bound is_empty, (parted project₁) is_empty} if none (match body {
     a ‥ (f ‥ others) ^ <{⊓,
-      ((a ‥ others) map name_of) ≍ bound,
+      ((a ‥ others) ¨ name_of) ≍ bound,
       ((f name_of) ≍ '') ∁,
       (bound ∋ (f name_of)) ∁
     } if ((f singly) some) (is_applied if (kept some) none),
@@ -298,7 +298,7 @@ let lambda_short
   ^ (at.waits ⊔ ((o is_inside_bare inside c) ∁)) if none
     ((l without_expansion) map {
       kept ^ (
-        let written: bit list ^ kept map spaced
+        let written: bit list ^ kept ¨ spaced
         yield o.before put_before
           (c.after put_after
             (((1 ⊏ (kept cardinality)) ⊓ ((at is_whole) ∁)) if
@@ -419,14 +419,14 @@ let token_text: [t: token; string] ^ match t {
   s brace    ^ 'b' · s
 }
 
-let words_in: [l: token list; string list] ^ (l map {t: token ^ match t {
+let words_in: [l: token list; string list] ^ (l ¨ {t: token ^ match t {
   w word ^ w singly,
   _      ^ empty
 }}) flat
 
 # a slot's names and how it writeth them, before its colon.
 let slot_names: [l: bit list; ((string list) ∧ naming) option] ^ (
-  let parts ^ (l part_at ',' empty) map project₀
+  let parts ^ (l part_at ',' empty) ¨ project₀
   let named: [p: bit list; naming option] ^ match p {
     b ‥ empty       ^ ((b name_of) ≍ '') if none (by_plain some),
     b ‥ (d ‥ empty) ^
@@ -499,7 +499,7 @@ let joined
           l₀ is_slot_bare separator nay,
           (separator.after) are_bare,
           l₁ is_slot_bare ending yea,
-          (((a.type_of) all_tokens) map token_text) ≍ (types map token_text),
+          (((a.type_of) all_tokens) ¨ token_text) ≍ (types ¨ token_text),
           (((names₀ · names₁) find {w ^ (types words_in) ∋ w}) is_some) ∁,
           (((b.type_of) find (_ is_lone_sign ':')) is_some) ∁
         } if
@@ -561,7 +561,7 @@ let short_tree: [t: tree; (bit list) ∧ (piece list)] ^ {
   }
 } tree_fold {
   _, l ^ (
-    let bits: bit list ^ (l map project₀) flat
+    let bits: bit list ^ (l ¨ project₀) flat
     yield (match bits, (bits last) {
       (o lone) ‥ rest, (c lone) some ^ (
         let within: bit list ^ rest take ((rest cardinality) ∸ 1)
@@ -579,9 +579,9 @@ let short_tree: [t: tree; (bit list) ∧ (piece list)] ^ {
 } t
 
 let made_short: [l: piece list; piece list] ^ (
-  let short ^ (l trees empty) map short_tree
-  let bits ^ ((short map project₀) flat) all_short none nay none
-  yield (bits all_pieces) · ((short map project₁) flat)
+  let short ^ (l trees empty) ¨ short_tree
+  let bits ^ ((short ¨ project₀) flat) all_short none nay none
+  yield (bits all_pieces) · ((short ¨ project₁) flat)
 )
 
 # a repeated `bring` without a comment is dropped; one with a comment is always
@@ -595,7 +595,7 @@ let brings_single: [l: tree list; piece list] ^ (
   } tree_fold {_, k ^ k flat} t
   # the texts of a bring's tokens, or none.
   let key: [p: piece list; string list] ^ (
-    let written: string list ^ (p map {q: piece ^ match q.kind {
+    let written: string list ^ (p ¨ {q: piece ^ match q.kind {
       _ lexeme ^ (q.text) singly,
       _        ^ empty
     }}) flat
@@ -604,8 +604,8 @@ let brings_single: [l: tree list; piece list] ^ (
       _           ^ empty
     }
   )
-  let each_one ^ l map {t: tree ^ (let p ^ t pieces_of yield (p key) ⸴ p)}
-  let commented ^ (each_one sift {_ ⸴ p ^ (p are_bare) ∁}) map project₀
+  let each_one ^ l ¨ {t: tree ^ (let p ^ t pieces_of yield (p key) ⸴ p)}
+  let commented ^ (each_one sift {_ ⸴ p ^ (p are_bare) ∁}) ¨ project₀
   let go
     : [rest: ((string list) ∧ (piece list)) list; had: (string list) list;
       piece list]
@@ -624,5 +624,5 @@ let brings_single: [l: tree list; piece list] ^ (
 
 ## a source's text made short, from its trees as parsed.
 show let short_text: [l: tree list; string]
-  ^ ((((l brings_single) made_short) map {p: piece ^ p.text to @(unicode list)})
+  ^ ((((l brings_single) made_short) ¨ {p: piece ^ p.text to @(unicode list)})
     flat) to @string

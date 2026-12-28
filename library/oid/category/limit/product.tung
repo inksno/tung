@@ -6,7 +6,6 @@ bring oid/category/cone.tung
 bring oid/category/functor.tung
 bring oid/category/limit.tung
 bring oid/category/limit/shape.tung
-bring oid/semigroupoid.tung
 
 ## the diagram of the two objects `a₀` and `a₁`: two sources, `yea` and `nay`,
 ## and no edge.

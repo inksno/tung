@@ -138,4 +138,4 @@ show let entries: [@A, @B: *; A tree B; (A ∧ B) list] ^ {
 }
 
 ## the keys in order.
-show let keys: [@A, @B: *; t: A tree B; A list] ^ t entries $ map project₀
+show let keys: [@A, @B: *; t: A tree B; A list] ^ t entries $ ¨ project₀

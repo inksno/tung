@@ -1,7 +1,6 @@
 bring oid/category.tung
 bring oid/category/dual.tung
 bring oid/category/limit/equaliser.tung
-bring oid/semigroupoid.tung
 
 show let coequaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁; *]
   ^ f equaliser @(object dual) @(a₁ dual~make) @(a₀ dual~make) g

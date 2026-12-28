@@ -99,7 +99,7 @@ let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
 let detached: [l: cursor list; cursor list] ^ match l last {
   none       ^ l,
   final some ^
-    l map {
+    l ¨ {
       c: cursor ^ comatch {
         token    ^ c.token,
         span     ^ c.span,
@@ -215,7 +215,7 @@ let before: [@A, @B: *; first: A parser; after: B parser; B parser]
 
 # the tokens left, without taking any.
 let tokens: (token list) parser ^ {
-  l, _ ^ (l map {c: cursor ^ c.token}) taken l same empty
+  l, _ ^ (l ¨ {c: cursor ^ c.token}) taken l same empty
 }
 
 # the place reached, to fail there later or to measure a span.
@@ -266,8 +266,8 @@ let emit: [marks: mark list; 𝟙 parser] ^ {l, _ ^ only taken l same marks}
 # a parser with each mark changed, whether it faileth or not.
 let changed: [@A: *; p: A parser; change: [mark; mark]; A parser] ^ {
   l, inner ^ match l p inner {
-    f failed marks       ^ f failed (marks map change),
-    a taken rest q marks ^ a taken rest q (marks map change)
+    f failed marks       ^ f failed (marks ¨ change),
+    a taken rest q marks ^ a taken rest q (marks ¨ change)
   }
 }
 
@@ -494,7 +494,7 @@ let class_mark: [e: expression; mark list] ^ match e {
 }
 
 # the names of slots whose type is not a sort.
-let value_names: [l: parameter list; string list] ^ (l map {
+let value_names: [l: parameter list; string list] ^ (l ¨ {
   _ input (w some) ty ^ ((w ≍ '_') ⊔ (ty is_sorted)) if empty (w ‥ empty),
   _                   ^ empty
 }) flat
@@ -515,7 +515,7 @@ let name_spans: [l: cursor list; names: string list; stop: ℕ; span list]
 let with_locals: [@A: *; p: A parser; names_of: [A; string list]; A parser]
   ^ place then {from ^ p revised {a, s, marks ^ match a names_of {
     empty ^ marks,
-    names ^ marks map ((from name_spans names (s.stop)) as_local)
+    names ^ marks ¨ ((from name_spans names (s.stop)) as_local)
   }}}
 
 # a single value standeth alone. otherwise the second is the function, except
@@ -620,7 +620,7 @@ let is_explicit: [plicity; 𝟚] ^ {
 # inputs that nothing else bindeth, which only name resolution can tell.
 let requirement: [p: expression parser; expression parser]
   ^ p revised {ty, _, marks ^ match ty bare {
-    _ application l ^ marks map (((l map {_ given e ^ match e {
+    _ application l ^ marks ¨ (((l ¨ {_ given e ^ match e {
       s located inner ^ match inner bare {
         w variable ^ (w ≍ '_') if empty (s ‥ empty),
         _          ^ empty
@@ -641,8 +641,8 @@ let group_parameters
       ((binders find {p ⸴ _ ^ (p is_explicit) ∁}) is_some) if
         (slot_type requirement) slot_type $ then {
           ty ^
-            (binders map {p ⸴ (name ⸴ _) ^ p input (name some) ty}) mark_with
-              ((binders map {
+            (binders ¨ {p ⸴ (name ⸴ _) ^ p input (name some) ty}) mark_with
+              ((binders ¨ {
                 _ ⸴ (name ⸴ s) ^ name name_mark s (ty slot_role) declared
               }) flat)
         }
@@ -690,7 +690,7 @@ let parameter_group: (parameter list) parser
 let input_name: [parameter; string option] ^ {_ input name _ ^ name}
 
 let input_names: [l: parameter list; string list]
-  ^ (l map {p ^ (p input_name) written_name}) flat
+  ^ (l ¨ {p ^ (p input_name) written_name}) flat
 
 # the names that a product's value slots bind.
 let product_names: [e: expression; string list] ^ match e bare {
@@ -752,7 +752,7 @@ let case_groups: (group list) parser
 
 # each alternative is a row; a binder in a pattern row is a variable pattern.
 let rows: [groups: group list; row list]
-  ^ (groups map {alternatives ⸴ body ^ alternatives map {items ^ (items map {
+  ^ (groups ¨ {alternatives ⸴ body ^ alternatives ¨ {items ^ (items ¨ {
     (_ bound (w some) _) inject₀ ^ w variable,
     (_ bound none _) inject₀     ^ wildcard,
     e inject₁                    ^ e
@@ -775,7 +775,7 @@ let plain_binders: [items: (binder ∨ expression) list; (binder list) option]
   }
 
 let binder_names: [l: binder list; string list]
-  ^ (l map {_ bound name _ ^ name written_name}) flat
+  ^ (l ¨ {_ bound name _ ^ name written_name}) flat
 
 # one row of plain binders is an ordinary lambda. several rows, `;`
 # alternatives, or other patterns form a case function, as doth a repeated
@@ -820,7 +820,7 @@ let defined_rows
         f application _ ^ f,
         _               ^ written
       }) {
-        s located _ ^ marks map (s as_defined role_name modifiers),
+        s located _ ^ marks ¨ (s as_defined role_name modifiers),
         _           ^ marks
       }}
     let message ^ >{·,
@@ -898,11 +898,10 @@ let pattern_slots: (slot list) parser ^ {
           l ^
             (l starts ':') if
               (skip before
-                ((((all map {_ ⸴ marks ^ marks}) flat) map as_header) emit
-                  $ before
+                ((((all ¨ {_ ⸴ marks ^ marks}) flat) ¨ as_header) emit $ before
                   (slot_type then {
                     ty ^
-                      (all map {
+                      (all ¨ {
                         pattern ⸴ _ ^
                           (explicit input none ty) slotted (pattern some)
                       }) inject₁ $ succeed
@@ -924,7 +923,7 @@ let annotation_slot: (slot list) parser ^ (
     ^ parameter_single then {p ^ ((p bare_slot) ‥ empty) succeed}
   yield place then {l ^ match l group_ahead opening empty 0 {
     (binders ⸴ count) some ^
-      (binders group_parameters count) then {l ^ (l map bare_slot) succeed},
+      (binders group_parameters count) then {l ^ (l ¨ bare_slot) succeed},
     none ^ tokens then {
       ('@' sign) ‥ _              ^ named,
       (_ word) ‥ ((':' sign) ‥ _) ^ named,
@@ -971,19 +970,19 @@ let let_annotation: (expression ∧ (slot list)) parser
           none       ^ unslotted,
           items some ^ (
             let found ^ items flat
-            let names ^ (found map slot_parameter) input_names
-            let written ^ found map (names patterned)
+            let names ^ (found ¨ slot_parameter) input_names
+            let written ^ found ¨ (names patterned)
             let open_end ^ match items last {
               empty some ^ yea,
               _          ^ nay
             }
-            yield (from distinct ((written map slot_name) flat)) then {
+            yield (from distinct ((written ¨ slot_name) flat)) then {
               _ ^ match open_end, written, (written reverse) {
                 yea, _ ‥ _, _ ^
-                  (((written map slot_parameter) product inferred) ⸴ written)
+                  (((written ¨ slot_parameter) product inferred) ⸴ written)
                     succeed,
                 _, _, ((explicit input none ty) slotted none) ‥ before ^
-                  ((((before reverse) map slot_parameter) product ty) ⸴
+                  ((((before reverse) ¨ slot_parameter) product ty) ⸴
                     (before reverse)) succeed,
                 _, _, _ ^
                   from fail_from
@@ -994,7 +993,7 @@ let let_annotation: (expression ∧ (slot list)) parser
         }) unslotted
       }
     )
-  }) with_locals {_ ⸴ written ^ (written map slot_parameter) value_names}
+  }) with_locals {_ ⸴ written ^ (written ¨ slot_parameter) value_names}
 
 let leading_slots: [l: slot list; slot list] ^ match l {
   empty    ^ empty,
@@ -1010,7 +1009,7 @@ let lower
     none          ^ empty,
     (ty ⸴ l) some ^ match l {
       empty ^ match ty bare {
-        inputs product _ ^ inputs map bare_slot,
+        inputs product _ ^ inputs ¨ bare_slot,
         _                ^ empty
       },
       _ ^ l
@@ -1031,9 +1030,7 @@ let lower
     (_ slotted none) ‥ rest ^ rest patterns (index next)
   } let matched ^ leading patterns 0 let inner ^ match matched {
     empty ^ body,
-    _     ^
-      (matched map project₀) matching
-        (((matched map project₁) case body) ‥ empty)
+    _ ^ (matched ¨ project₀) matching (((matched ¨ project₁) case body) ‥ empty)
   } yield (((written drop (leading cardinality)) find binds) is_some) if ('named slots and requirements must precede bare slots' inject₀) ((match leading {
     empty ^ inner,
     _     ^ (leading binders 0) lambda inner
@@ -1245,7 +1242,7 @@ let class_after: declaration parser
   }) with_locals {
     _ class_family inputs _ l ^
       (inputs value_names) ·
-        ((l map {w typed ty ^ (ty is_sorted) if empty (w ‥ empty)}) flat),
+        ((l ¨ {w typed ty ^ (ty is_sorted) if empty (w ‥ empty)}) flat),
     _ ^ empty
   }
 
@@ -1279,9 +1276,9 @@ let is_wild: [parameter; 𝟚] ^ {
 # without a name, are left to inference.
 let bundle_applied: [name: string; ty: expression; expression] ^ (
   let arguments: argument list ^ match ty bare {
-    inputs product _ ^ (inputs map {
+    inputs product _ ^ (inputs ¨ {
       searched input _ _ ^ empty,
-      p input w _        ^ (w written_name) map {w ^ p given (w variable)}
+      p input w _        ^ (w written_name) ¨ {w ^ p given (w variable)}
     }) flat,
     _ ^ empty
   }
@@ -1303,10 +1300,10 @@ let bundle_after: declaration parser
         name ⸴ ty ^ (let unnamed ^ match ty bare {
           inputs product _ ^ (inputs find is_wild) is_some,
           _                ^ nay
-        } yield unnamed if ((from drop 2) fail_from 'a bundle\'s parameter is written name:type') (place then {from_parents ^ ('bundle' parent_items 'fields' (_ head_mark 'type')) then {parents ^ (let named ^ parents map applied_name let held: signature list ^ ((parents zip named) map {
+        } yield unnamed if ((from drop 2) fail_from 'a bundle\'s parameter is written name:type') (place then {from_parents ^ ('bundle' parent_items 'fields' (_ head_mark 'type')) then {parents ^ (let named ^ parents ¨ applied_name let held: signature list ^ ((parents zip named) ¨ {
           e ⸴ (w some) ^ (w typed e) ‥ empty,
           _ ⸴ none     ^ empty
-        }) flat yield ((held cardinality) ≍ (parents cardinality)) if ('{' expect 'expected \',\' or \'{\' after a bundle\'s parent' (('field' typed_items {_ ^ 'property' ⸴ declared}) then {fields ^ match ((held · fields) map signature_name) repeated empty {
+        }) flat yield ((held cardinality) ≍ (parents cardinality)) if ('{' expect 'expected \',\' or \'{\' after a bundle\'s parent' (('field' typed_items {_ ^ 'property' ⸴ declared}) then {fields ^ match ((held · fields) ¨ signature_name) repeated empty {
           w some ^
             from fail_from >{·,
               'bundle \'',
@@ -1316,21 +1313,21 @@ let bundle_after: declaration parser
               '\''
             },
           none ^ (
-            let all ^ (held map {w typed e ^ (':' · w) typed e}) · fields
+            let all ^ (held ¨ {w typed e ^ (':' · w) typed e}) · fields
             yield name type_family ty
               ((>{·,
                 name,
                 '.comatch',
-                (all map {w typed _ ^ '.' · w}) gather₁ '' ·
+                (all ¨ {w typed _ ^ '.' · w}) gather₁ '' ·
               } typed
-                ((all map {w typed e ^ explicit input (w some) e}) product
+                ((all ¨ {w typed e ^ explicit input (w some) e}) product
                   (name bundle_applied ty))) ‥ empty)
           ) succeed
         }})) (from_parents fail_from 'a bundle\'s parent must apply a bundle'))}}))
       }
   }) with_locals {
     _ type_family ty l ^
-      (ty product_names) · ((l map {_ typed to ^ to product_names}) flat),
+      (ty product_names) · ((l ¨ {_ typed to ^ to product_names}) flat),
     _ ^ empty
   }
 
@@ -1470,7 +1467,7 @@ let misplaced: [declaration; string option] ^ {
 let block_after: expression parser
   ^ (place then {
     from ^
-      declarations then {found ^ match ((found map {_ ⸴ d ^ match d misplaced {
+      declarations then {found ^ match ((found ¨ {_ ⸴ d ^ match d misplaced {
         none      ^ empty,
         what some ^ what ‥ empty
       }}) flat) {
@@ -1485,11 +1482,11 @@ let block_after: expression parser
       }}
   }) revised {
     # a local let is seen by the rest of its block, its own body included.
-    found ⸴ _, s, marks ^ marks · ((found map {
+    found ⸴ _, s, marks ^ marks · ((found ¨ {
       (w some) ⸴ (_ definition _ _ _) ^
         (w seen (comatch { start ^ w.start, stop ^ s.stop })) ‥ empty,
       _ ^ empty
-    }) flat)} $ then {found ⸴ body ^ ((found map project₁) block body) succeed}
+    }) flat)} $ then {found ⸴ body ^ ((found ¨ project₁) block body) succeed}
 
 # atoms
 let parenthesised: expression parser
@@ -1724,7 +1721,7 @@ let recovery: [lexed: 𝟚; recovered parser] ^ (
     ^ (let count ^ match from {
       empty    ^ 0,
       c ‥ rest ^ (rest until_head (c.token still_open empty)) next
-    } let silent ^ (lexed ∁) ⊓ ((f.span is_some) ∁) let failures ^ silent if (done project₁) ((from at_end f) ‥ (done project₁)) let marks ^ (((from take count) head_lines) map line_marks) flat yield ((count take_many) as_node region_broken) before ((((done project₀) ⸴ failures) inject₀) mark_with marks))
+    } let silent ^ (lexed ∁) ⊓ ((f.span is_some) ∁) let failures ^ silent if (done project₁) ((from at_end f) ‥ (done project₁)) let marks ^ (((from take count) head_lines) ¨ line_marks) flat yield ((count take_many) as_node region_broken) before ((((done project₀) ⸴ failures) inject₀) mark_with marks))
   let pass: [done: found; f: failure; (found ∨ recovered) parser]
     ^ place then {from ^ from pass_from done f}
   yield {
@@ -1822,13 +1819,13 @@ let first_failure
 
 # `@` and `*` are coloured wherever they stand.
 let keyword_marks: [l: cursor list; mark list]
-  ^ (l map {c: cursor ^ match c.token {
+  ^ (l ¨ {c: cursor ^ match c.token {
     s sign ^
       ((s ≍ '@') ⊔ (s ≍ '*')) if ((c.span role 'keyword' empty) ‥ empty) empty,
     _ ^ empty
   }}) flat
 
-let coverings: [marks: mark list; covering list] ^ (marks map {
+let coverings: [marks: mark list; covering list] ^ (marks ¨ {
   m covered ^ m ‥ empty,
   _         ^ empty
 }) flat
@@ -1843,8 +1840,7 @@ let write_declared: [(span option) ∧ declaration; 𝟙 effect] ^ {
 let write_found: [r: recovered; firsts: (string list) list; 𝟙 effect]
   ^ match r {
     (found ⸴ e) ⸴ failures ^ >{often~then,
-      ((firsts · (failures map failure_words)) unrepeated empty) each
-        write_words,
+      ((firsts · (failures ¨ failure_words)) unrepeated empty) each write_words,
       found each write_declared,
       match e {
         none   ^ 'end' write_line,

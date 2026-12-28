@@ -101,12 +101,16 @@ without a layer:
 | `Tung.Core.Syntax`             | core terms, binder-aware traversals, product telescopes, and application spines                                        |
 | `Tung.Core.Check`              | independent kernel checking and checked environments                                                                   |
 | `Tung.Core.Inductive`          | positivity, nested specialisation, and checked eliminator rules                                                        |
+| `Tung.Core.Value`              | the values of evaluation, and what is read from one without evaluating                                                 |
 | `Tung.Core.Normalise`          | glued normalisation by evaluation and quotation                                                                        |
+| `Tung.Core.Kan`                | coercion, composition, and glue, which evaluation calleth and which evaluate                                           |
 | `Tung.Core.Universe`           | universe constraints and exact entailment                                                                              |
 | `Tung.Core.Interval`           | cartesian interval points, solved faces, and their substitutions                                                       |
 | `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                                              |
 | `Tung.Core.Literal`            | literal types and host value conversion                                                                                |
 | `Tung.Core.Outline`            | checked core and kernel answers printed as lines, for the kernel's port                                                |
+| `Tung.Core.Read`               | the lines of `Tung.Core.Outline` read back as unchecked core                                                           |
+| `Tung.Core.Replay`             | a finished environment built again through the kernel from the primitives                                              |
 | `Tung.Core.Model`              | the equations that a host operation's model must satisfy                                                               |
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                                      |
 | `Tung.Source.Outline`          | a parse printed as lines, the oracle of the parser's port                                                              |
@@ -165,6 +169,16 @@ saith. the paths that cross modules:
 - recovery: `Token.lexPieces`, `Parse.recover`, and `Concrete` keep broken
   source readable; `Unify.recover`, `Declaration.recoverDeclarations`, and
   `Source.recoverSnapshotHoles` show goals after a failure.
+- rechecking: a cached interface is trusted when it is loaded. `Core.Replay`
+  trusteth neither it nor the elaborator: `tung --recheck` buildeth every
+  definition that a file reacheth again and requireth each to come out the
+  same, a family's metadata, rules, and recursors included, and `tung
+--replay` doth so for the lines of `tung --core`, however they were
+  changed. a new way to put a definition into an environment needeth its
+  case there.
+- evaluation and the kan rules are mutually recursive, so `Core.Kan`
+  importeth `Core.Normalise` by its `hs-boot` file, which listeth what those
+  rules use of evaluation. no other modules import each other.
 - runtime: `Tung.Run` evaluateth erased programs, and `Tung.Primitive` is
   the one host catalogue that the kernel and the runner share.
 - tidying: `Tung.Format` buildeth the document, `Format.Shorten` rewriteth

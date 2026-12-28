@@ -183,7 +183,7 @@ let share_within
 
 # every value of an interval lieth within the sizes of its ends together.
 let interval
-  : [@: R continuum; a, b, x: R; p: a size; q: b size; x_in: x between a b;
+  : [@: R continuum; a, b, x: R; p: a size; q: b size; x_in: x ≬ a b;
     x within (p.main + q.main)]
   ^ ((((x_in project₁) add ((q.law) project₀)) add p.main_nonnegative) as
     (>{‥, a, b, x, p.main, q.main, list~empty} solve
@@ -195,7 +195,7 @@ let interval
 let square_local
   : [@: R continuum; g, f: [R; R]; a, b, c, x, e: R;
     c_nonnegative: c nonnegative;
-    held: [y: R; y_in: y between a b;
+    held: [y: R; y_in: y ≬ a b;
       (((y f) + ((x f) -)) + (((x g) · (y + (x -))) -)) within
         (((y + (x -)) · (y + (x -))) · c)]; d: c share e;
     (g local f a b x e) radius]
@@ -211,7 +211,7 @@ let square_local
 # distance hath the line's slope as its derivative.
 let square
   : [@: R continuum; g, f: [R; R]; a, b, c: R; c_nonnegative: c nonnegative;
-    held: [x, y: R; x_in: x between a b; y_in: y between a b;
+    held: [x, y: R; x_in: x ≬ a b; y_in: y ≬ a b;
       (((y f) + ((x f) -)) + (((x g) · (y + (x -))) -)) within
         (((y + (x -)) · (y + (x -))) · c)]; g ∂ f a b]
   ^ {

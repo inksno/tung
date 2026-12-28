@@ -124,7 +124,7 @@ let fit: [d: doc; indent: ℕ; flat: 𝟚; after: [ℕ; 𝟚]; used: ℕ; 𝟚] 
   # a comment that will be wrapped is as wide as its widest line.
   s remark ^
     (used +
-      ((((s width_of) wrap (limit ∸ used) (s chars)) map {
+      ((((s width_of) wrap (limit ∸ used) (s chars)) ¨ {
         l: unicode list ^ l cardinality
       }) gather₁ 0 {a, b ^ (a ⊑ b) if b a})) within_limit after,
   gap       ^ (used next) within_limit after,
@@ -301,7 +301,7 @@ show let lines_laid: [d: doc; (laid list) list] ^ (
   yield (((written split empty) reverse) without_empty) reverse
 )
 
-let written: [l: laid list; string] ^ ((l map {
+let written: [l: laid list; string] ^ ((l ¨ {
   s kept   ^ s chars,
   n blanks ^ `\32; replicate n,
   _        ^ empty
@@ -399,7 +399,7 @@ let alike: [a, b: row_laid; 𝟚] ^ (
 
 let spaces: [n: ℕ; string] ^ (`\32; replicate n) to @string
 
-let wider: [a, b: ℕ list; ℕ list] ^ (a zip b) map {m ⸴ n ^ (m ⊑ n) if n m}
+let wider: [a, b: ℕ list; ℕ list] ^ (a zip b) ¨ {m ⸴ n ^ (m ⊑ n) if n m}
 
 let row_line: [r: row_laid; widths: ℕ list; string] ^ (
   let rest_of: string ^ match r.result {
@@ -425,14 +425,14 @@ let row_line: [r: row_laid; widths: ℕ list; string] ^ (
 # rows alike that stand together, the last first, each with its line as laid:
 # their columns are padded unless one would then pass the limit.
 let aligned: [l: (row_laid ∧ string) list; string list] ^ (
-  let measured ^ l map {r ⸴ _ ^ (r.columns) map width_of}
+  let measured ^ l ¨ {r ⸴ _ ^ (r.columns) ¨ width_of}
   let widths ^ match measured {
     empty      ^ empty,
     a ‥ others ^ others gather₁ a wider
   }
-  let padded ^ (l map {r ⸴ _ ^ r row_line widths}) reverse
+  let padded ^ (l ¨ {r ⸴ _ ^ r row_line widths}) reverse
   let too_wide ^ (padded find {s ^ ((s width_of) ⊑ limit) ∁}) is_some
-  yield too_wide if ((l map project₁) reverse) padded
+  yield too_wide if ((l ¨ project₁) reverse) padded
 )
 
 ## the text of some lines, with consecutive rows aligned.

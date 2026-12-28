@@ -2,7 +2,6 @@ bring algebra/continuum.tung
 bring algebra/hath_norm.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring collection/list.tung
 bring equal.tung
 bring logic/or.tung

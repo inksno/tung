@@ -1,5 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/group_add.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
 bring equal.tung

@@ -37,12 +37,16 @@ library
     , Tung.Core.Host
     , Tung.Core.Inductive
     , Tung.Core.Interval
+    , Tung.Core.Kan
     , Tung.Core.Literal
     , Tung.Core.Model
     , Tung.Core.Normalise
     , Tung.Core.Outline
+    , Tung.Core.Read
+    , Tung.Core.Replay
     , Tung.Core.Syntax
     , Tung.Core.Universe
+    , Tung.Core.Value
     , Tung.Diagnostic
     , Tung.Editor
     , Tung.Format
@@ -162,6 +166,7 @@ test-suite tung-test
     , Test.Program
     , Test.Project
     , Test.Recursion
+    , Test.Replay
     , Test.Path
     , Test.Source
     , Test.Standard

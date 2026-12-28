@@ -39,6 +39,7 @@ module Tung.Core.Syntax
     mapChildren,
     mapDefinitionSymbols,
     traverseScoped,
+    raiseLevel,
     mapLevelAtoms,
     levelAtoms,
     traverseConstraint,
@@ -55,6 +56,7 @@ module Tung.Core.Syntax
     abstractTerms,
     freeIndices,
     termReferences,
+    definitionReferences,
     termHoles,
     returnsSort,
     termTelescope,
@@ -65,6 +67,7 @@ module Tung.Core.Syntax
   )
 where
 
+import Data.Foldable (toList)
 import Data.Functor (void)
 import Data.Functor.Const (Const (..))
 import Data.Functor.Identity (Identity (..))
@@ -456,6 +459,10 @@ traverseLevelAtoms f = \case
   LMax left right -> LMax <$> traverseLevelAtoms f left <*> traverseLevelAtoms f right
   atom -> f atom
 
+-- a level that many steps up.
+raiseLevel :: Integer -> Level -> Level
+raiseLevel count level = foldr (const LSucc) level [1 .. count]
+
 mapLevelAtoms :: (Level -> Level) -> Level -> Level
 mapLevelAtoms f = runIdentity . traverseLevelAtoms (Identity . f)
 
@@ -553,6 +560,24 @@ termReferences term =
       Literal name _ -> [name]
       _ -> []
   ]
+
+-- the symbols a definition nameth in its type, body, and metadata.
+definitionReferences :: Definition -> [SymbolId]
+definitionReferences Definition {definitionType, definitionBody} =
+  termReferences definitionType ++ case definitionBody of
+    Transparent term -> termReferences term
+    TypeConstructor info -> metadata info
+    EliminationTarget info term -> metadata info ++ termReferences term
+    DataConstructor family _ -> [family]
+    Eliminator family -> [family]
+    Host _ model -> toList model
+    Assumption -> []
+    Fixpoint _ term -> termReferences term
+  where
+    metadata InductiveInfo {inductiveFamilies, inductiveConstructorInfo, inductiveRules} =
+      inductiveFamilies
+        ++ concat [name : concat [termReferences ty ++ toList recursive | (_, ty, recursive) <- fields] | (name, fields) <- inductiveConstructorInfo]
+        ++ concatMap termReferences inductiveRules
 
 -- the inference holes a term mentioneth.
 termHoles :: Term -> [Int]

@@ -30,4 +30,4 @@ let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
   }
 
 let main: 𝟙 effect
-  ^ +0 till +32 $ map (to_fizzbuzz ▷ (to @string)) $ each write_line
+  ^ +0 till +32 $ ¨ (to_fizzbuzz ▷ (to @string)) $ each write_line

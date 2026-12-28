@@ -1,6 +1,5 @@
 bring equal.tung
 bring oid/category.tung
-bring oid/semigroupoid.tung
 
 ## functor.
 show bundle ⇒: [A, B: *; @: A category; @: B category; *] {

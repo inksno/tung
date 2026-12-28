@@ -365,7 +365,7 @@ let written_words: [w: written; after: string list; string list] ^ match w {
   n written_unicode       ^ 'unicode' ‥ ((n number_word) ‥ after),
   n written_float         ^ 'float' ‥ ((n number_word) ‥ after),
   l written_text          ^
-    'text' ‥ (((l cardinality) number_word) ‥ ((l map number_word) · after))
+    'text' ‥ (((l cardinality) number_word) ‥ ((l ¨ number_word) · after))
 }
 
 ## a term's words before others, which are put on only once.

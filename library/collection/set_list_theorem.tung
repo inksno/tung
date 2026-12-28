@@ -3,7 +3,6 @@ bring collection/list.tung
 bring collection/set_list.tung
 bring equal.tung
 bring finite/two.tung
-bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 
 ## the tail of a sorted list is sorted.

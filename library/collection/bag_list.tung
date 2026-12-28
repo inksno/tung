@@ -7,9 +7,7 @@ bring equal.tung
 bring finite/two.tung
 bring logic/and.tung
 bring number/natural.tung
-bring order/order.tung
 bring order/order_computed_to_order.tung
-bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 bring order/preorder.tung
 
@@ -18,7 +16,7 @@ bring order/preorder.tung
 # every law of inclusion, `⊓`, and `⊔` cometh from the law of `ℕ` at each count.
 
 ## the values of the entries.
-show let keys: [@A: *; (A ∧ ℕ) list; A list] ^ {l ^ l map project₀}
+show let keys: [@A: *; (A ∧ ℕ) list; A list] ^ {l ^ l ¨ project₀}
 
 show let keys_sorted: [@: A order_total_decidable; l: (A ∧ ℕ) list; 𝟚]
   ^ (l keys) sorted

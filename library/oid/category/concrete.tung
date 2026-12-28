@@ -2,64 +2,69 @@ bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truth.tung
+bring oid/category.tung
+bring oid/category_set.tung
+bring oid/semigroupoid.tung
 
 # categories whose objects are sets with a structure and whose morphisms are
 # functions that keep it.
 
-## what maketh `object` such a category: each morphism is known by its function
-## `main` (`agree`), so the laws of composing hold as they do for functions.
-show bundle concrete: [object: *; *] {
+## what maketh `object` such a category: each morphism is known by its
+## `function` (`agree`), so the laws of composing hold as they do for functions.
+## a bizen of it is all that a new category of sets with structure giveth.
+show class concrete: [object: *; *] {
   carrier: [object; *],
   carrier_is_set: [a: object; (a carrier) is_set],
   morphism: [object; object; *],
-  main: [@a, @b: object; a morphism b; a carrier; b carrier],
-  agree: [@a, @b: object; f, g: a morphism b; (f main) ≡ (g main); f ≡ g],
+  function: [@a, @b: object; a morphism b; a carrier; b carrier],
+  agree: [@a, @b: object; f, g: a morphism b; (f function) ≡ (g function);
+    f ≡ g],
   compose: [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
   itself: [@a: object; a morphism a],
-  main_compose: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
-    ((f compose g) main) = {v ^ (v (f main)) (g main)}],
-  main_itself: [@a: object; ((itself @a) main) = {v ^ v}]
+  function_compose: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
+    ((f compose g) function) = {v ^ (v (f function)) (g function)}],
+  function_itself: [@a: object; ((itself @a) function) = {v ^ v}]
 }
 
 ## morphisms with one function are one morphism.
-let main_injective
-  : [@object: *; C: object concrete; @a, @b: object; f, g: a C.morphism b;
-    equal: (f C.main) = (g C.main); f = g]
-  ^ (f C.agree g (equal =_to_≡)) ≡_to_=
+let function_injective
+  : [@: object concrete; @a, @b: object; f, g: a morphism b;
+    equal: (f function) = (g function); f = g]
+  ^ (f agree g (equal =_to_≡)) ≡_to_=
 
 ## the morphisms from `a` to `b` form a set.
 show let morphism_is_set
-  : [@object: *; C: object concrete; a, b: object; (a C.morphism b) is_set]
-  ^ {f, g: a C.morphism b ^ (f C.main) ≡ (g C.main)} relation_to_set {
-    f, g ^ (f C.main) ((b C.carrier_is_set) function_is_set) (g C.main)
-  } C.agree {f, g, p ^ {i ^ (i p) C.main}}
+  : [@: object concrete; a, b: object; (a morphism b) is_set]
+  ^ {f, g: a morphism b ^ (f function) ≡ (g function)} relation_to_set {
+    f, g ^ (f function) ((b carrier_is_set) function_is_set) (g function)
+  } agree {f, g, p ^ {i ^ (i p) function}}
 
 show let associate
-  : [@object: *; C: object concrete; @a, @b, @c, @d: object; f: a C.morphism b;
-    g: b C.morphism c; h: c C.morphism d;
-    ((f C.compose g) C.compose h) = (f C.compose (g C.compose h))]
-  ^ C main_injective ((f C.compose g) C.compose h)
-    (f C.compose (g C.compose h)) >{equal~transit,
-      (f C.compose g) C.main_compose h,
-      {k ^ {v ^ (v k) (h C.main)}} equal~leibnitz (f C.main_compose g),
-      ({k ^ {v ^ (v (f C.main)) k}} equal~leibnitz (g C.main_compose h))
+  : [@: object concrete; @a, @b, @c, @d: object; f: a morphism b;
+    g: b morphism c; h: c morphism d;
+    ((f compose g) compose h) = (f compose (g compose h))]
+  ^ ((f compose g) compose h) function_injective
+    (f compose (g compose h)) >{equal~transit,
+      (f compose g) function_compose h,
+      {k ^ {v ^ (v k) (h function)}} equal~leibnitz (f function_compose g),
+      ({k ^ {v ^ (v (f function)) k}} equal~leibnitz (g function_compose h))
         equal~symmetry,
-      (f C.main_compose (g C.compose h)) equal~symmetry
+      (f function_compose (g compose h)) equal~symmetry
     }
 
 show let itself_compose
-  : [@object: *; C: object concrete; @a, @b: object; f: a C.morphism b;
-    (C.itself C.compose f) = f]
-  ^ C main_injective (C.itself C.compose f) f
-    ((C.itself C.main_compose f) equal~transit
-      ({k ^ {v ^ (v k) (f C.main)}} equal~leibnitz C.main_itself))
+  : [@: object concrete; @a, @b: object; f: a morphism b;
+    (itself compose f) = f]
+  ^ (itself compose f) function_injective f
+    ((itself function_compose f) equal~transit
+      ({k ^ {v ^ (v k) (f function)}} equal~leibnitz function_itself))
 
 show let compose_itself
-  : [@object: *; C: object concrete; @a, @b: object; f: a C.morphism b;
-    (f C.compose C.itself) = f]
-  ^ C main_injective (f C.compose C.itself) f
-    ((f C.main_compose C.itself) equal~transit
-      ({k ^ {v ^ (v (f C.main)) k}} equal~leibnitz C.main_itself))
+  : [@: object concrete; @a, @b: object; f: a morphism b;
+    (f compose itself) = f]
+  ^ (f compose itself) function_injective f
+    ((f function_compose itself) equal~transit
+      ({k ^ {v ^ (v (f function)) k}} equal~leibnitz function_itself))
 
 ## a law of functions, which saith that two values given by a function are the
 ## same, holdeth along a path of functions: into a set it is a proposition.
@@ -71,3 +76,20 @@ show let law_agree
   ^ {i ^ ((i equal) fore) = ((i equal) hind)} proposition_path_over {
     _ ^ B_is_set =_is_proposition
   } at_f at_g
+
+# the category of a `concrete`, whose morphisms form sets.
+bizen: [@: object concrete; object semigroupoid] {
+  ➝   ^ morphism,
+  ▽   ^ compose,
+  ▽_▽ ^ associate
+}
+
+bizen: [@: object concrete; object category] {
+  identity   ^ itself,
+  identity_▽ ^ itself_compose,
+  ▽_identity ^ compose_itself
+}
+
+bizen: [@: object concrete; object category_set] {
+  ➝_is_set @a @b ^ a morphism_is_set b
+}

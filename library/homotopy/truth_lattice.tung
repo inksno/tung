@@ -7,11 +7,7 @@ bring logic/or.tung
 bring order/heyting.tung
 bring order/lattice.tung
 bring order/lattice_bounded.tung
-bring order/order.tung
 bring order/prelattice.tung
-bring order/preorder.tung
-bring order/presemilattice_lower.tung
-bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_lower_bounded.tung
 bring order/semilattice_upper.tung

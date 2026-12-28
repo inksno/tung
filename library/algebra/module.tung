@@ -1,6 +1,5 @@
 bring algebra/group_add.tung
 bring algebra/ring.tung
-bring algebra/semiring.tung
 bring equal.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,

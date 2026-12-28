@@ -3,10 +3,7 @@ bring algebra/module.tung
 bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
-bring oid/category.tung
 bring oid/category/concrete.tung
-bring oid/category_set.tung
-bring oid/semigroupoid.tung
 
 # the category of modules over a ring `R` and the linear maps between them.
 
@@ -48,41 +45,25 @@ let after
     @second: R module middle; @third: R module codomain;
     f: R homomorphism domain middle; g: R homomorphism middle codomain;
     R homomorphism domain codomain]
-  ^ f compose g
+  ^ f module_homomorphism~compose g
 
 let itself
   : [@R, @domain: *; @first: R module domain; R homomorphism domain domain]
   ^ module_homomorphism~identity
 
-let structured: [@R: *; (R object) concrete] ^ comatch {
+bizen: [@R: *; (R object) concrete] {
   a carrier        ^ a.carrier,
   a carrier_is_set ^ a.carrier_is_set,
   a morphism b     ^
     between @_ @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
-  f main      ^ f.main,
+  f function  ^ f.main,
   agree @a @b ^
     b.carrier_is_set homomorphism_extend @_ @(a.carrier) @(b.carrier)
       @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @_ @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
       @(b.structure) @(c.structure),
-  itself @a        ^ itself @_ @(a.carrier) @(a.structure),
-  _ main_compose _ ^ reflect,
-  main_itself      ^ reflect
-}
-
-bizen: [@R: *; (R object) semigroupoid] {
-  ➝   ^ (structured @R).morphism,
-  ▽   ^ (structured @R).compose,
-  ▽_▽ ^ (structured @R) associate
-}
-
-bizen: [@R: *; (R object) category] {
-  identity   ^ (structured @R).itself,
-  identity_▽ ^ (structured @R) itself_compose,
-  ▽_identity ^ (structured @R) compose_itself
-}
-
-bizen: [@R: *; (R object) category_set] {
-  ➝_is_set @a @b ^ (structured @R) morphism_is_set a b
+  itself @a            ^ itself @_ @(a.carrier) @(a.structure),
+  _ function_compose _ ^ reflect,
+  function_itself      ^ reflect
 }

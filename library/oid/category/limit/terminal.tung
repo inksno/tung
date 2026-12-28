@@ -4,7 +4,6 @@ bring oid/category.tung
 bring oid/category/concrete/zero.tung category_zero
 bring oid/category/functor.tung
 bring oid/category/limit.tung
-bring oid/semigroupoid.tung
 
 ## the empty diagram in the category on `object`.
 show let diagram: [@: object category; 𝟘 ⇒ object] ^ comatch {

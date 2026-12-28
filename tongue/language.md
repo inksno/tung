@@ -188,6 +188,7 @@ when types are compared.
 a level is written only where inference cannot say what is meant, as an
 implicit argument of `*`: `* @u` is the universe at level `u`. a level is a
 level name, a natural number, `u + n`, or `u ⊔ v`, the greater of two;
+a number there is at most 32.
 operators group only by parentheses, as `* @((u ⊔ v) + 1)`. a universe so
 written is applied in parentheses, as `(* @u) list`, since `* @u list` would
 give `*` a second argument.
@@ -453,7 +454,9 @@ let classify: [string; ℤ] ^ {'yes' ^ +1, _ ^ +0}
 - a variable bindeth once per row; `_` discardeth.
 - constructors follow second-is-function order, as `a ‥ leftover`.
 - natural, integer, and string literals match exactly; integer and string
-  literal rows need a catch-all. `0` and `n next` cover the naturals.
+  literal rows need a catch-all. `0` and `n next` cover the naturals. a
+  natural number in a pattern is at most 1000, since the match goeth that
+  deep; compare a greater one with `≍`.
 - rows must be exhaustive and non-redundant; impossible constructors need no
   row. `{}` eliminateth an annotated uninhabited input.
 - a case function that destructureth constructors needeth an expected type.
@@ -809,16 +812,16 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   fibre with `p: {_ ^ B} path b (a f)`, and `b contract_path a p` the square
   between `b g_path` and `p` over it. `homotopy/equivalent.tung` giveth `forth`,
   `back`, and `≃_reflect`; `f invert_to_≃ g f_g g_f` is an equivalence of
-  functions that undo each other, and `a forth_to_path b r` joineth two
+  functions that undo each other, and `a forth_to_≡ b r` joineth two
   equivalences whose functions `r` joineth.
 - `{j = 0 ^ e, j = k ^ f} glue B` is a glue type: each case of the system
   is a face and an equivalence from some type to `B`, and where a face
   holdeth the glue type is that case's type. a case need only be an
   equivalence on its face, and two cases agree where both faces hold.
-  univalence, `homotopy/equivalent.tung`'s `≃_to_path`, is a glue type:
+  univalence, `homotopy/equivalent.tung`'s `≃_to_≡`, is a glue type:
 
   ```tung
-  show let ≃_to_path: [@A, @B: *; e: A ≃ B; A ≡ B] ^ {i ^ {
+  show let ≃_to_≡: [@A, @B: *; e: A ≃ B; A ≡ B] ^ {i ^ {
     i = 0 ^ e,
     i = 1 ^ ≃_reflect
   } glue B}
@@ -832,21 +835,21 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   a glued value without a glue type expected, one with the wrong number of
   sides, and `unglue` of any other value are rejected.
 - coercion and composition in a glue type go through each case's
-  equivalence, so transport along `e ≃_to_path` is `e`'s function: along
-  `{i ^ [i (e ≃_to_path); B]}`, transport of a function precomposeth `e`'s
+  equivalence, so transport along `e ≃_to_≡` is `e`'s function: along
+  `{i ^ [i (e ≃_to_≡); B]}`, transport of a function precomposeth `e`'s
   `back`. the steps that transport taketh stand still only up to a path,
-  which `≃_to_path_transport` giveth: in `bool`, transport along
-  `flip ≃_to_path` of `yea` is `nay` under two compositions without cases,
+  which `≃_to_≡_transport` giveth: in `bool`, transport along
+  `flip ≃_to_≡` of `yea` is `nay` under two compositions without cases,
   `{_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 nay)`.
 - a composition in a universe is a glue type: the base glued along each
   side by coercion back along it. so paths of types join and reverse, and
   transport along a joined path is transport along each:
-  `((e ≃_to_path) transit (e ≃_to_path)) transport a` is `e`'s function
+  `((e ≃_to_≡) transit (e ≃_to_≡)) transport a` is `e`'s function
   applied twice, under compositions without cases. `A coerce_≃ r s` is coercion from `r`
   to `s` along `A: [𝕀; *]` as an equivalence `r A ≃ s A`.
-- univalence is proved: `p path_to_≃`, coercion along a path of types as an
-  equivalence, undoeth `≃_to_path` on both sides, by `≃_to_path_to_≃` and
-  `path_to_≃_to_path`, and `univalence: (A ≃ B) ≃ (A ≡ B)` is
+- univalence is proved: `p ≡_to_≃`, coercion along a path of types as an
+  equivalence, undoeth `≃_to_≡` on both sides, by `≃_to_≡_to_≃` and
+  `≡_to_≃_to_≡`, and `univalence: (A ≃ B) ≃ (A ≡ B)` is
   the pair as one equivalence, whose right side lieth a universe above its
   left.
 - a higher inductive type hath path constructors, whose type endeth in a
@@ -907,7 +910,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   by the kernel's rules, keeping the types they read. a program's interval
   values are `0` and `1`, so each face is true or false, and a formal
   composition that keepeth no case is observed as its base. transport along
-  `e ≃_to_path` runneth `e`'s function. an effect or a task inside a value
+  `e ≃_to_≡` runneth `e`'s function. an effect or a task inside a value
   that a coercion taketh apart faileth.
 - `path`, `coerce`, `transport`, `compose`, `glue`, `englue`,
   `unglue`, `≃`, `equivalent`, `coerce_≃`, and `𝕀` are primitive names, so a local or

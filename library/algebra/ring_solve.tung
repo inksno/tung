@@ -6,8 +6,6 @@ bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
-bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring class/equal_computed_to_equal.tung
 bring collection/list.tung

@@ -2,7 +2,6 @@ bring equal.tung
 bring oid/category.tung
 bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
-bring oid/semigroupoid.tung
 
 ## `u through f g`: `u` followed by the image of `f` is `g`.
 show let through

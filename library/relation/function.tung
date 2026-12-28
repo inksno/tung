@@ -8,7 +8,6 @@ bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
 bring logic/and.tung
-bring oid/category.tung
 bring oid/category/monic.tung
 bring oid/semigroupoid.tung
 

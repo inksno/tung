@@ -1,5 +1,4 @@
 bring algebra/monoid_add.tung
-bring algebra/semigroup_add.tung
 bring algebra/semiring.tung
 bring equal.tung
 bring number/natural.tung

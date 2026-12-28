@@ -42,8 +42,8 @@ show let lift₄
     a₃: A₃ F; f: [A₀; A₁; A₂; A₃; B]; B F]
   ^ >{apply, a₃, a₂, a₁, a₀, f unit}
 
-show let keep_first: [@: F applicative; @A, @B: *; a: A F; b: B F; A F]
+show let keep_fore: [@: F applicative; @A, @B: *; a: A F; b: B F; A F]
   ^ a lift₂ b constant
 
-show let keep_other: [@: F applicative; @A, @B: *; a: A F; b: B F; B F]
+show let keep_hind: [@: F applicative; @A, @B: *; a: A F; b: B F; B F]
   ^ a lift₂ b (constant flip)

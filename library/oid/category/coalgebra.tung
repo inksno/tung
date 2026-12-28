@@ -3,7 +3,6 @@ bring oid/category/algebra.tung
 bring oid/category/dual.tung
 bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
-bring oid/semigroupoid.tung
 
 ## terminal coalgebra.
 show let terminal

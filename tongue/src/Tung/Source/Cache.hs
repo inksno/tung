@@ -24,7 +24,7 @@
 -- unchanged. an interface without checking references is rejected; reference
 -- keys must belong to the module and every referenced symbol must exist in the
 -- rebuilt environment. loading trusteth checked output and doth not rerun the
--- kernel.
+-- kernel; `tung --recheck` doth, through `Tung.Core.Replay`.
 --
 -- beside the interfaces, `recordUniverses` keepeth each imported module's
 -- shown names with their universe parameter counts and inferred constraints,

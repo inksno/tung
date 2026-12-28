@@ -109,23 +109,22 @@ show let induction₃
 
 ## two functions from a quotient into a set are joined when they are joined
 ## at every value brought inside.
-show let induction_path
+show let induction_≡
   : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set; f, g: [A quotient ∼; B];
     e: [a: A; ((a inside) f) ≡ ((a inside) g)]; q: A quotient ∼; (q f) ≡ (q g)]
   ^ {t, b, c ^ (t f) B_is_set (t g) b c} induction e q
 
-## `induction_path` in two values of a quotient.
+## `induction_≡` in two values of a quotient.
 show let induction_path₂
   : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set;
     f, g: [A quotient ∼; A quotient ∼; B];
     e: [a, b: A; ((a inside) f (b inside)) ≡ ((a inside) g (b inside))];
     s, t: A quotient ∼; (s f t) ≡ (s g t)]
-  ^ B_is_set induction_path {u ^ u f t} {u ^ u g t} {
-    a ^
-      B_is_set induction_path {u ^ (a inside) f u} {u ^ (a inside) g u} (a e) t
+  ^ B_is_set induction_≡ {u ^ u f t} {u ^ u g t} {
+    a ^ B_is_set induction_≡ {u ^ (a inside) f u} {u ^ (a inside) g u} (a e) t
   } s
 
-## `induction_path` in three values of a quotient.
+## `induction_≡` in three values of a quotient.
 show let induction_path₃
   : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set;
     f, g: [A quotient ∼; A quotient ∼; A quotient ∼; B];
@@ -133,7 +132,7 @@ show let induction_path₃
       ((a inside) f (b inside) (c inside)) ≡
         ((a inside) g (b inside) (c inside))]; s, t, u: A quotient ∼;
     (s f t u) ≡ (s g t u)]
-  ^ B_is_set induction_path {v ^ v f t u} {v ^ v g t u} {
+  ^ B_is_set induction_≡ {v ^ v f t u} {v ^ v g t u} {
     a ^
       B_is_set induction_path₂ {v, w ^ (a inside) f v w} {
         v, w ^ (a inside) g v w
@@ -146,7 +145,7 @@ show let induction_=
   : [@A: *; @∼: [A; A; *]; f, g: [A quotient ∼; A quotient ∼];
     law: [a: A; ((a inside) f) = ((a inside) g)]; s: A quotient ∼;
     (s f) = (s g)]
-  ^ (squash induction_path f g {a ^ (a law) =_to_≡} s) ≡_to_=
+  ^ (squash induction_≡ f g {a ^ (a law) =_to_≡} s) ≡_to_=
 
 show let induction_=₂
   : [@A: *; @∼: [A; A; *]; f, g: [A quotient ∼; A quotient ∼; A quotient ∼];
@@ -174,7 +173,7 @@ show let map₂
     ((squash function_is_set) out {a ^ (a f) map (a hind)} {
       a, a′, r ^ {
         t′ ^
-          squash induction_path {u ^ u ((a f) map (a hind))} {
+          squash induction_≡ {u ^ u ((a f) map (a hind))} {
             u ^ u ((a′ f) map (a′ hind))
           } {b ^ (a f b) relate (a′ f b) (a fore a′ b r)} t′
       } path~extend
@@ -191,7 +190,7 @@ show let out₂
     ((C_is_set function_is_set) out {a ^ C_is_set out (a f) (a hind)} {
       a, a′, r ^ {
         t′ ^
-          C_is_set induction_path {u ^ u (C_is_set out (a f) (a hind))} {
+          C_is_set induction_≡ {u ^ u (C_is_set out (a f) (a hind))} {
             u ^ u (C_is_set out (a′ f) (a′ hind))
           } {b ^ a fore a′ b r} t′
       } path~extend

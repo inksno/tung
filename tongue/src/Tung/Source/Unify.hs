@@ -578,7 +578,7 @@ unifyUnremembered context left right = do
     -- side's head meeteth it there, as lean's lazy delta reduction doth: two
     -- routes to one bizen are then equal without either dictionary, and the
     -- proofs of its laws, being taken apart. a folded field is a head too:
-    -- an accessor `reciprocate_of.value` unfoldeth to one, and a parent
+    -- an accessor `reciprocal.main` unfoldeth to one, and a parent
     -- `p.0` of a bizen's dictionary unfoldeth to the parent's bizen.
     meeting left right = case (headOf left, headOf right) of
       (Just one, Just other)

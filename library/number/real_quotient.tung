@@ -11,23 +11,20 @@ bring algebra/ring_commutative.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
-bring class/equal_computed_to_equal.tung
 bring equal.tung
 bring finite/zero.tung
-bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
 bring logic/or.tung
 bring number/real.tung
 bring order/order.tung
-bring order/preorder.tung
 bring relation/equivalence.tung
 
 # `ℝ quotient ≈` is the real line for proofs: `+` and `·` are lifted by
 # `map₂` and `-` by `map`, each through its `≈` congruence, and `inside_+`
 # and `inside_·` hold by `reflect`. each ring law that `real.tung` proveth up
-# to `≈` holdeth here in `=`, through `induction_path` and `≡_to_=`, so
+# to `≈` holdeth here in `=`, through `induction_≡` and `≡_to_=`, so
 # `ℝ quotient ≈` is a `ring` whose `·` commuteth. it hath no
 # `ring_division`, whose `/` is total and whose `zero_/` would decide whether
 # a real is zero. its order is lifted through `truth`: `≤` is a
@@ -84,11 +81,11 @@ bizen: (ℝ quotient ≈) semigroup_+ {
 
 bizen: (ℝ quotient ≈) monoid_+ {
   a zero_+ ^
-    (quotient~squash induction_path (zero +) {b ^ b} {
+    (quotient~squash induction_≡ (zero +) {b ^ b} {
       b ^ (zero + b) relate b (b zero_+_≈)
     } a) ≡_to_=,
   a +_zero ^
-    (quotient~squash induction_path {b ^ b + zero} {b ^ b} {
+    (quotient~squash induction_≡ {b ^ b + zero} {b ^ b} {
       b ^ (b + zero) relate b (b +_zero_≈)
     } a) ≡_to_=
 }
@@ -102,11 +99,11 @@ bizen: (ℝ quotient ≈) semigroup_· {
 
 bizen: (ℝ quotient ≈) monoid_· {
   a one_· ^
-    (quotient~squash induction_path (one ·) {b ^ b} {
+    (quotient~squash induction_≡ (one ·) {b ^ b} {
       b ^ (one · b) relate b (b one_·_≈)
     } a) ≡_to_=,
   a ·_one ^
-    (quotient~squash induction_path {b ^ b · one} {b ^ b} {
+    (quotient~squash induction_≡ {b ^ b · one} {b ^ b} {
       b ^ (b · one) relate b (b ·_one_≈)
     } a) ≡_to_=
 }
@@ -128,18 +125,18 @@ bizen: (ℝ quotient ≈) semiring {
     } {d, e, f ^ ((d + e) · f) relate ((d · f) + (e · f)) (d +_·_≈ e f)} a b c)
       ≡_to_=,
   a zero_· ^
-    (quotient~squash induction_path (zero ·) {_ ^ zero} {
+    (quotient~squash induction_≡ (zero ·) {_ ^ zero} {
       b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
     } a) ≡_to_=,
   a ·_zero ^
-    (quotient~squash induction_path {b ^ b · zero} {_ ^ zero} {
+    (quotient~squash induction_≡ {b ^ b · zero} {_ ^ zero} {
       b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
     } a) ≡_to_=
 }
 
 bizen: (ℝ quotient ≈) group_+ {
   a +_- ^
-    (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
+    (quotient~squash induction_≡ {b ^ b + (b -)} {_ ^ zero} {
       b ^ (b + (b -)) relate zero (b +_-_≈)
     } a) ≡_to_=
 }
@@ -324,8 +321,8 @@ show let apart_tight: [s, t: ℝ quotient ≈; (s apart t) ¬; s = t] ^ {
 } s t
 
 # the reciprocal. a real apart from `zero` hath one reciprocal, so its
-# reciprocal is
-# found from any witness of apartness, which the truncation hideth.
+# reciprocal is found from any witness of apartness, which the truncation
+# hideth.
 bundle reciprocal: [s: ℝ quotient ≈; *] {
   main: ℝ quotient ≈,
   law : (s · main) = one

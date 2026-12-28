@@ -2,9 +2,7 @@ bring equal.tung
 bring finite/two.tung
 bring order/order.tung
 bring order/order_computed_to_order.tung
-bring order/order_decidable.tung
 bring order/order_total_decidable.tung
-bring order/preorder.tung
 bring order/presemilattice_upper.tung
 
 show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤

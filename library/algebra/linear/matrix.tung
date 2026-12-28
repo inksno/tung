@@ -6,7 +6,6 @@ bring algebra/hath_one.tung
 bring algebra/hath_zero.tung
 bring algebra/linear/basis.tung
 bring algebra/linear/module_homomorphism.tung
-bring algebra/module.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/semiring.tung

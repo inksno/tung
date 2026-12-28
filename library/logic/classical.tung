@@ -133,12 +133,12 @@ let ∁_≃: 𝟚 ≃ 𝟚 ^ ∁ invert_to_≃ ∁ ∁_∁ ∁_∁
 ## so the value chosen would be its own complement. this useth no axiom.
 show let ¬_¬_type_¬: [f: [A: *; (A ¬) ¬; A]; 𝟘] ^ (
   let held: (𝟚 ¬) ¬ ^ {g ^ yea g}
-  let flip: 𝟚 ≡ 𝟚 ^ ∁_≃ ≃_to_path
+  let flip: 𝟚 ≡ 𝟚 ^ ∁_≃ ≃_to_≡
   let over: {i ^ ((i flip) ¬) ¬} path held held ^ {i ^ ((i flip) ¬) ¬}
     proposition_path_over {_ ^ ¬_is_proposition} held held
   let chosen: flip path (𝟚 f held) (𝟚 f held) ^ {i ^ (i flip) f (i over)}
   let equal: ((𝟚 f held) ∁) ≡ (𝟚 f held)
-    ^ ((∁_≃ ≃_to_path_transport (𝟚 f held)) path~symmetry) path~transit {
+    ^ ((∁_≃ ≃_to_≡_transport (𝟚 f held)) path~symmetry) path~transit {
       i ^ flip coerce i 1 (i chosen)
     }
   yield (equal ≡_to_=) ((𝟚 f held) ∁_≠)

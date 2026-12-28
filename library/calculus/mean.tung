@@ -15,7 +15,7 @@ bring homotopy/truncate.tung
 ## through the ends.
 show bundle mean: [@: R continuum; g, f: [R; R]; a, b: R; *] {
   main   : R,
-  main_in: main between_tight a b,
+  main_in: main ≬_tight a b,
   law    : ((b f) + ((a f) -)) = ((main g) · (b + (a -)))
 }
 

@@ -99,8 +99,11 @@ resolvePattern environment names = \case
         E.failure (ambiguousName name modules)
     | Just (AmbiguousName _) <- lookupName name names -> pure (PVariable (bindingName name))
   Wildcard -> pure (PVariable Nothing)
-  -- a natural literal is `0` or the successor of its predecessor.
-  LiteralExpression (NaturalValue value) -> pure (naturalPattern value)
+  -- a natural literal is `0` or the successor of its predecessor, so a match
+  -- goeth as deep as the number, and its cost groweth with the cube.
+  LiteralExpression (NaturalValue value)
+    | value > 1000 -> E.failure "a natural number in a pattern is at most 1000; compare a greater one with '≍'"
+    | otherwise -> pure (naturalPattern value)
   LiteralExpression literal -> pure (PLiteral literal)
   pattern@(Name name) -> do
     let constructor = constructorNamed environment names name

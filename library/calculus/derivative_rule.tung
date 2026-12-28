@@ -1,7 +1,5 @@
 bring algebra/continuum.tung
-bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
 bring calculus/lesser.tung
@@ -118,11 +116,8 @@ let continuous_radius
   : [@: R continuum; g, f: [R; R]; a, b, c, e: R; k: (c g) size;
     d: (one + k.main) share e; r: (g local f a b c one) radius;
     l: r.main lesser d.main;
-    {
-      h ^
-        [x: R; x between a b; (x + (c -)) within h;
-          ((x f) + ((c f) -)) within e]
-    } radius]
+    {h ^ [x: R; x ≬ a b; (x + (c -)) within h; ((x f) + ((c f) -)) within e]}
+      radius]
   ^ comatch {
     main                ^ l.main,
     main_positive       ^ l.main_positive,

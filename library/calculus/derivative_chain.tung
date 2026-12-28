@@ -1,8 +1,6 @@
 bring algebra/continuum.tung
 bring algebra/monoid_multiply.tung
-bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
 bring calculus/lesser.tung
@@ -49,9 +47,8 @@ let inner
 
 let local_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
-    j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
-    r: (g₀ local f₀ a b c d.main) radius;
+    into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
+    d: ((one + i.main) + j.main) share e; r: (g₀ local f₀ a b c d.main) radius;
     q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) positive;
     l: r.main lesser (q.main · ((one + i.main) reciprocate more));
     ({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius]
@@ -76,8 +73,8 @@ let local_▷
 
 let open_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; i: (c g₀) size;
-    j: ((c f₀) g₁) size; d: ((one + i.main) + j.main) share e;
+    into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
+    d: ((one + i.main) + j.main) share e;
     fore: ((g₀ local f₀ a b c d.main) radius) truncate;
     hind: ((g₁ local f₁ a′ b′ (c f₀) d.main) radius) truncate;
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
@@ -98,8 +95,8 @@ let open_▷
 
 let shared
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; fore: g₀ ∂ f₀ a b;
-    hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c between a b; e_positive: e positive;
+    into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
+    hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c ≬ a b; e_positive: e positive;
     i: (c g₀) size; j: ((c f₀) g₁) size;
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
       truncate]
@@ -122,7 +119,7 @@ let shared
 ## interval on which `f₁` hath its derivative.
 show let ∂_▷
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
-    into: [x: R; x between a b; (x f₀) between a′ b′]; fore: g₀ ∂ f₀ a b;
+    into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
     hind: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
   ^ {
     c, held, e, e_positive ^

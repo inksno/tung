@@ -1,6 +1,5 @@
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring class/hath_cardinality.tung
 bring collection/list.tung
 bring collection/list_theorem.tung

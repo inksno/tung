@@ -10,7 +10,6 @@ bring algebra/monoid_add.tung
 bring algebra/ring.tung
 bring algebra/ring_division.tung
 bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring class/equal_computed_to_equal.tung
 bring equal.tung
@@ -387,13 +386,13 @@ bundle reduced: [R: *; @m, @n: ℕ; @: R ring_division;
   v: [n natural_below; R column m]; *] {
     rank    : ℕ,
     null    : ℕ,
-    left    : ℕ,
+    leftover: ℕ,
     domain  : R split n rank null,
-    codomain: R split m rank left,
+    codomain: R split m rank leftover,
     reduce  : [b: R column n;
       (v combine b) = ((b domain.fore) codomain.join hath_zero~zero)],
-    rank_null: (rank + null) = n,
-    rank_left: (rank + left) = m
+    rank_null    : (rank + null) = n,
+    rank_leftover: (rank + leftover) = m
   }
 
 let step
@@ -424,7 +423,7 @@ let reduce_new
     D: R split n r k; E: R split m r l;
     reduce: [b: R column n;
       ((v tail) combine b) = ((b D.fore) E.join hath_zero~zero)];
-    rank_null: (r + k) = n; rank_left: (r + l) = m;
+    rank_null: (r + k) = n; rank_leftover: (r + l) = m;
     other: ((natural_below~zero v) E.hind) ≠ hath_zero~zero; R reduced v]
   ^ match l {
     0 ^
@@ -436,7 +435,7 @@ let reduce_new
       yield comatch {
         rank     ^ r natural~next,
         null     ^ k,
-        left     ^ l′,
+        leftover ^ l′,
         domain   ^ D split_fore,
         codomain ^ E split_move (a E.fore) (a E.hind) A,
         b reduce ^ >{transit,
@@ -447,8 +446,8 @@ let reduce_new
             ((((natural_below~zero b) ∘ (a E.hind)) +) leibnitz
               ((A back_zero) symmetry))
         },
-        rank_null ^ (r next_+ k) transit (natural~next leibnitz rank_null),
-        rank_left ^ (r next_+ l′) transit rank_left
+        rank_null     ^ (r next_+ k) transit (natural~next leibnitz rank_null),
+        rank_leftover ^ (r next_+ l′) transit rank_leftover
       }
     )
   }
@@ -460,11 +459,11 @@ let reduce_next
     R reduced v]
   ^ (
     let a ^ natural_below~zero v
-    yield match decide zero_decide I.left (a I.codomain.hind) {
+    yield match decide zero_decide I.leftover (a I.codomain.hind) {
       none inject₀ ^ comatch {
         rank     ^ I.rank,
         null     ^ I.null natural~next,
-        left     ^ I.left,
+        leftover ^ I.leftover,
         domain   ^ I.domain split_hind (a I.codomain.fore),
         codomain ^ I.codomain,
         b reduce ^ >{transit,
@@ -475,12 +474,12 @@ let reduce_next
             ((natural_below~zero b) scaled_zero (a I.codomain.hind)
               hath_zero~zero none)
         },
-        rank_null ^ natural~next leibnitz I.rank_null,
-        rank_left ^ I.rank_left
+        rank_null     ^ natural~next leibnitz I.rank_null,
+        rank_leftover ^ I.rank_leftover
       },
       other inject₁ ^
-        decide reduce_new m n v I.rank I.null I.left I.domain I.codomain
-          I.reduce I.rank_null I.rank_left other
+        decide reduce_new m n v I.rank I.null I.leftover I.domain I.codomain
+          I.reduce I.rank_null I.rank_leftover other
     }
   )
 
@@ -492,14 +491,14 @@ let reduce
     v: [n natural_below; R column m]; R reduced v]
   ^ match n {
     0 ^ comatch {
-      rank      ^ 0,
-      null      ^ 0,
-      left      ^ m,
-      domain    ^ 0 split_none,
-      codomain  ^ m split_none,
-      _ reduce  ^ reflect,
-      rank_null ^ reflect,
-      rank_left ^ m monoid_add~zero_+
+      rank          ^ 0,
+      null          ^ 0,
+      leftover      ^ m,
+      domain        ^ 0 split_none,
+      codomain      ^ m split_none,
+      _ reduce      ^ reflect,
+      rank_null     ^ reflect,
+      rank_leftover ^ m monoid_add~zero_+
     },
     k natural~next ^ decide reduce_next m k v (decide reduce m k (v tail))
   }
@@ -666,7 +665,7 @@ let kernel_zero_⊑
       ^ (((I.rank +) leibnitz (I.null basis_none (I kernel_basis) only))
         symmetry) transit I.rank_null
     yield (_ ⊑ n) yea_transport full
-      ((I.rank ⊑) yea_transport I.rank_left (I.rank ⊑_+_fore I.left))
+      ((I.rank ⊑) yea_transport I.rank_leftover (I.rank ⊑_+_fore I.leftover))
   )
 
 let combining
@@ -736,19 +735,6 @@ let pick
       (n Σ_at m {k, l ^ (j kronecker k) · (k v l)} i) transit
         (n Σ_kronecker j {k ^ k v i})
   } equal~extend
-
-## `transpose_multiply` over a field, whose ring is not found as a commutative
-## one by search.
-let transpose_multiply
-  : [@: R field; @l, @m, @n: ℕ; A: R matrix l m; B: R matrix m n;
-    ((A multiply B) transpose) = ((B transpose) multiply (A transpose))]
-  ^ ((A multiply B) transpose) matrix~extend
-    ((B transpose) multiply (A transpose)) {
-      i, j ^
-        m Σ_agree {k ^ (j A.at k) · (k B.at i)} {k ^ (k B.at i) · (j A.at k)} {
-          k ^ (j A.at k) field~·_commute (k B.at i)
-        }
-    }
 
 ## `A` is the product of its image's basis and the weights that its columns have
 ## over that.
@@ -980,7 +966,7 @@ let orthogonal_reduced
   ^ (
     let f ^ I.codomain hind_linear
     let none
-      : [i: I.left natural_below;
+      : [i: I.leftover natural_below;
         ((A transpose) act (f against i)) = hath_zero~zero]
       ^ {
         j ^ >{transit,

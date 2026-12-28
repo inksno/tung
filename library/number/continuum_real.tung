@@ -1,5 +1,4 @@
 bring algebra/continuum.tung
-bring algebra/field.tung
 bring algebra/group_add.tung
 bring algebra/monoid_add.tung
 bring algebra/normed.tung
@@ -27,7 +26,6 @@ bring number/real_quotient.tung
 bring order/order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
-bring order/preorder.tung
 
 # digits in base two over any commutative ring whose `half` is given. the
 # first `n` digits write a value at most `1 / 2ⁿ` below each later one.
@@ -382,7 +380,7 @@ let ‖_near
           nonnegative_as ((q ‖) gather q w)))
   )
 
-let four_times
+let four_·
   : [@: carrier ring_commutative; u: carrier;
     ((u + u) + (u + u)) = ((((one + one) + one) + one) · u)]
   ^ >{‥, u, list~empty} solve ((v₀ + v₀) + (v₀ + v₀))
@@ -392,7 +390,7 @@ let four_times
 let ‖_≈: [a: ℝ; held: zero ≤ a; (a ‖) ≈ a]
   ^ (a ‖) ≈_linear a {
     m ^ {r ^ ((((a approximate m) ‖) -+ (a approximate m)) ‖) ⊑ r} yea_transport
-      ((m rational~unit) four_times)
+      ((m rational~unit) four_·)
       ((a approximate m) ‖_near (m rational~unit) (m unit_nonnegative) (m held))
   }
 
@@ -437,26 +435,14 @@ let embed_·: [p, q: ℚ; ((p · q) embed) = ((p embed) · (q embed))]
 let back: [@: carrier ring_commutative; s, t: carrier; ((t + (s -)) + s) = t]
   ^ >{‥, s, t, list~empty} solve ((v₁ + (v₀ -)) + v₀) v₁ reflect
 
-let pull
-  : [@: carrier ring_commutative; s, i: carrier; (s · (i -)) = ((s · i) -)]
-  ^ >{‥, s, i, list~empty} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) reflect
-
 let pull_one
   : [@: carrier ring_commutative; s, i: carrier; equal: (s · i) = one;
     (s · (i -)) = (one -)]
-  ^ (s pull i) transit (- leibnitz equal)
-
-let twofold: [@: carrier ring_commutative; s: carrier; ((s -) -) = s] ^ >{‥,
-  s,
-  list~empty
-} solve ((v₀ -) -) v₀ reflect
+  ^ (s ring~·_- i) transit (- leibnitz equal)
 
 let flat
   : [@: carrier ring_commutative; s: carrier; equal: s = zero; (s -) = zero]
   ^ (- leibnitz equal) transit group_add~zero_-
-
-let flip: [@: carrier ring_commutative; q, p: carrier; ((q -+ p) -) = (p -+ q)]
-  ^ >{‥, q, p, list~empty} solve (((v₀ -) + v₁) -) ((v₁ -) + v₀) reflect
 
 let short
   : [@: carrier ring_commutative; c: carrier; (c + ((c + one) -)) = (one -)]
@@ -648,7 +634,7 @@ let order_archimedean
       let i ^ s make (s order_apart no)
       yield (t · i.main) order_bound
         (s archimedean_scale t i.main i.law
-          (zero along ((s -) -) s ((s -) order_- no) (s twofold)) each)
+          (zero along ((s -) -) s ((s -) order_- no) (s group_add~-_-)) each)
     )
   }
 
@@ -760,7 +746,7 @@ let digits_regular: [digits: [ℕ; 𝟚]; (digits part_rational _) regular] ^ {
         ({r ^ p ⊑ (q + r)} yea_transport (v semiring~+_commute u)
           (p widen q v u (digits part_unit m n) (m unit_nonnegative)))
     yield (p -+ q) ⊑_‖ (u + v)
-      ({r ^ ((u + v) -) ⊑ r} yea_transport (q flip p)
+      ({r ^ ((u + v) -) ⊑ r} yea_transport (q group_add~-+_- p)
         ((q -+ p) -_⊑ (u + v) hind)) fore
   )
 }

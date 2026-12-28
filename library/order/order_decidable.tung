@@ -2,7 +2,6 @@ bring class/equal_computed_to_equal.tung
 bring equal.tung
 bring finite/three.tung
 bring finite/two.tung
-bring homotopy/quotient.tung
 bring homotopy/truth.tung
 bring order/hath_order_computed.tung
 bring order/order.tung

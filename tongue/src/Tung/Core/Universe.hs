@@ -28,7 +28,7 @@ import Data.List qualified as List
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
-import Tung.Core.Syntax (Constraint (..), Level (..), constraintLevels, instantiateLevel, traverseConstraint, validLevel)
+import Tung.Core.Syntax (Constraint (..), Level (..), constraintLevels, instantiateLevel, raiseLevel, traverseConstraint, validLevel)
 
 data Atom = Zero | Parameter Int | Meta Int
   deriving stock (Eq, Ord)
@@ -43,7 +43,7 @@ normaliseLevel = atomsLevel . levelAtoms
 atomsLevel :: Map.Map Atom Integer -> Level
 atomsLevel = foldl1 LMax . map rebuild . Map.toAscList
   where
-    rebuild (atom, offset) = iterate LSucc (base atom) !! fromInteger offset
+    rebuild (atom, offset) = raiseLevel offset (base atom)
     base = \case
       Zero -> LZero
       Parameter index -> LParam index

@@ -1,7 +1,6 @@
 bring oid/category.tung
 bring oid/category/dual.tung
 bring oid/category/limit/pullback.tung
-bring oid/semigroupoid.tung
 
 show let pushout
   : [@: object category; @a₀, @a₁, @a₂: object; f: a₂ ➝ a₀; g: a₂ ➝ a₁; *]

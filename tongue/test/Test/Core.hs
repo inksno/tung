@@ -109,7 +109,9 @@ kernelTests =
     rejectContaining "the kernel rejecteth unresolved term inference holes" "unresolved term inference hole in core" (validate emptyEnvironment (Inferred 0 [] (Meta 0 []) (sort 0))),
     rejectContaining "the kernel rejecteth out-of-scope universe parameters" "unbound universe parameter" (validate emptyEnvironment constrained {inferredUniverses = 1}),
     rejectContaining "inconsistent assumptions cannot justify a judgement" "inconsistent universe constraints" (validate emptyEnvironment constrained {inferredConstraints = [LevelEqual (LParam 0) (LSucc (LParam 0))]}),
-    rejectContaining "the kernel checketh the claimed type" "inconsistent universe constraints" (validate emptyEnvironment (Inferred 0 [] (sort 0) (sort 0)))
+    rejectContaining "the kernel checketh the claimed type" "inconsistent universe constraints" (validate emptyEnvironment (Inferred 0 [] (sort 0) (sort 0))),
+    rejectContaining "a judgement hath no negative count of universes" "negative universe parameter count" (validate emptyEnvironment (Inferred (-1) [] (sort 0) (sort 1))),
+    rejectContaining "a literal cannot claim another type" "a literal requireth the primitive ℤ type" (infer emptyEnvironment (Literal (name "mine") (IntegerValue 1)))
   ]
   where
     constrained = Inferred 2 [LevelEqual (LSucc (LParam 0)) (LParam 1)] (Sort (LParam 0)) (Sort (LParam 1))

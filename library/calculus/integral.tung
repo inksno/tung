@@ -1,6 +1,5 @@
 bring algebra/continuum.tung
 bring algebra/monoid_multiply.tung
-bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
@@ -8,14 +7,12 @@ bring calculus/halving.tung
 bring calculus/lesser.tung
 bring collection/list.tung
 bring equal.tung
-bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
 bring logic/and.tung
 bring logic/classical.tung
 bring logic/or.tung
-bring number/natural.tung
 
 # riemann's integral over any `continuum`, and the fundamental theorem of
 # calculus. what joineth over neighbouring intervals and holdeth of each short
@@ -78,7 +75,7 @@ let within_zero
 ## that a step from `u` to `v` lieth within `d` of its tag, and the tag from `a`
 ## to `b`. a shorter step within it hath the same tag.
 let ball: [@: R continuum; a, b, d, t, u, v: R; *]
-  ^ (t between a b) ∧ (((u + (t -)) within d) ∧ ((v + (t -)) within d))
+  ^ (t ≬ a b) ∧ (((u + (t -)) within d) ∧ ((v + (t -)) within d))
 
 let shrink
   : [@: R continuum; d, t, u, m, v: R; low: u ≤ m; high: m ≤ v;
@@ -94,14 +91,14 @@ let shrink
 
 ## that `f` differeth by at most `e` at values within `d` of each other.
 let steady: [@: R continuum; f: [R; R]; a, b, d, e: R; *]
-  ^ [s, t: R; s between a b; t between a b; (s + (t -)) within d;
+  ^ [s, t: R; s ≬ a b; t ≬ a b; (s + (t -)) within d;
     ((s f) + ((t f) -)) within e]
 
 let steady_scale
   : [@: R continuum; f: [R; R]; a, b, d, e: R; law: f steady a b (d + d) e;
-    s, t, v: R; s_in: s between a b; t_in: t between a b;
-    v_s: (v + (s -)) within d; v_t: (v + (t -)) within d; m: R;
-    m_nonnegative: m nonnegative; (m · ((s f) + ((t f) -))) within (m · e)]
+    s, t, v: R; s_in: s ≬ a b; t_in: t ≬ a b; v_s: (v + (s -)) within d;
+    v_t: (v + (t -)) within d; m: R; m_nonnegative: m nonnegative;
+    (m · ((s f) + ((t f) -))) within (m · e)]
   ^ (s law t s_in t_in
     ((v_t within_+ (v_s within_-)) within_as
       (>{‥, s, t, v, list~empty} solve ((v₂ + (v₁ -)) + ((v₂ + (v₀ -)) -))
@@ -220,15 +217,14 @@ let join_total
 
 ## a step whose tag it holdeth and which is at most `d` long.
 show let mesh: [@: R continuum; d, t, u, v: R; *]
-  ^ (t between u v) ∧ ((v + (u -)) ≤ d)
+  ^ (t ≬ u v) ∧ ((v + (u -)) ≤ d)
 
 ## where each short step about each `c` is allowed there is a division.
 let fine_make
   : [@: R continuum; fine: [R; R; R; *]; a, b: R; order: a ≤ b;
-    each: [c: R; c between a b;
-      (({
-        d ^ [u, v: R; c between u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d; c fine u v]
-      } radius) ¬) ¬]; ((fine division a b) ¬) ¬]
+    each: [c: R; c ≬ a b;
+      (({d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d; c fine u v]}
+        radius) ¬) ¬]; ((fine division a b) ¬) ¬]
   ^ (fine division) halving a b order {_, _, _, p, q ^ p join q} {
     c, c_in ^ {
       no ^
@@ -310,7 +306,7 @@ let finer_total
 ## `v` near enough to it.
 let level: [@: R continuum; f: [R; R]; a, b, e, u, v: R; *] ^ {
   d ^
-    [x, y: R; x between u v; x between a b; y between a b; (y + (x -)) within d;
+    [x, y: R; x ≬ u v; x ≬ a b; y ≬ a b; (y + (x -)) within d;
       ((y f) + ((x f) -)) within e]
 } radius
 
@@ -339,17 +335,14 @@ let half_≤: [@: R continuum; d: R; d_positive: d positive; (d · half) ≤ d]
       ({w ^ w + ((d · half) -)} leibnitz (d halves)))
 
 let level_near
-  : [@: R continuum; f: [R; R]; a, b, e, c: R; c_in: c between a b;
+  : [@: R continuum; f: [R; R]; a, b, e, c: R; c_in: c ≬ a b;
     r: ({
       d ^
-        [x: R; x between a b; (x + (c -)) within d;
+        [x: R; x ≬ a b; (x + (c -)) within d;
           ((x f) + ((c f) -)) within (e · half)]
     } radius);
-    {
-      d ^
-        [u, v: R; c between u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d;
-          f level a b e u v]
-    } radius]
+    {d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d; f level a b e u v]}
+      radius]
   ^ comatch {
     main                    ^ r.main · half,
     main_positive           ^ r.main_positive half_positive,
@@ -537,13 +530,12 @@ show let area_unique
 
 ## that the sums over divisions fine enough do not lie from `u` to `v`.
 let avoideth: [@: R continuum; f: [R; R]; a, b, u, v: R; *] ^ {
-  d ^ [p: (d mesh) division a b; ((p total f) between u v) ¬]
+  d ^ [p: (d mesh) division a b; ((p total f) ≬ u v) ¬]
 } radius
 
-let between_as
-  : [@: R continuum; @c, @d, @u, @v: R; held: c between u v; c = d;
-    d between u v]
-  ^ {reflect ^ held}
+let ≬_as: [@: R continuum; @c, @d, @u, @v: R; held: c ≬ u v; c = d; d ≬ u v] ^ {
+  reflect ^ held
+}
 
 let avoid_join
   : [@: R continuum; f: [R; R]; a, b, u, v, w: R; fore: f avoideth a b u v;
@@ -556,11 +548,11 @@ let avoid_join
       main_positive ^ l.main_positive,
       p law about   ^ match (p total f) ≤_either v {
         before inject₀ ^
-          (((about project₀) ⸴ before) between_as
+          (((about project₀) ⸴ before) ≬_as
             ((p finer_total l.main_≤_fore f) symmetry))
             ((p finer l.main_≤_fore) fore.law),
         after inject₁ ^
-          ((after ⸴ (about project₁)) between_as
+          ((after ⸴ (about project₁)) ≬_as
             ((p finer_total l.main_≤_hind f) symmetry))
             ((p finer l.main_≤_hind) hind.law)
       }
@@ -575,7 +567,7 @@ let avoid_near
       radius) ¬; low, high: R;
     {
       d ^
-        [u, v: R; c between u v; low ≤ u; v ≤ high; (v + (u -)) ≤ d;
+        [u, v: R; c ≬ u v; low ≤ u; v ≤ high; (v + (u -)) ≤ d;
           f avoideth a b u v]
     } radius]
   ^ comatch {
@@ -597,9 +589,9 @@ let avoid_near
     }
   }
 
-let within_between
+let within_≬
   : [@: R continuum; c, s, e: R; held: (c + (s -)) within e;
-    c between (s + (e -)) (s + e)]
+    c ≬ (s + (e -)) (s + e)]
   ^ ((held project₁) as
     (>{‥, c, s, e, list~empty} solve (v₂ + (v₀ + (v₁ -)))
       (v₀ + ((v₁ + (v₂ -)) -)) reflect)) ⸴
@@ -655,7 +647,7 @@ let measured_make
                             ((_ + (s -)) leibnitz
                               (q finer_total l.main_≤_fore f)) reflect
                         yield
-                          (((q total f) within_between s one near_s) between_as
+                          (((q total f) within_≬ s one near_s) ≬_as
                             ((q finer_total l.main_≤_hind f) symmetry))
                           ((q finer l.main_≤_hind) far.law)
                       )
@@ -771,7 +763,7 @@ let continuous_narrow
 ## slope `m`.
 let flat_total
   : [@: R continuum; f: [R; R]; p, @q, d, m, e: R;
-    each: [t: R; t between p q; ((t f) + (m -)) within e]; @u: R; low: p ≤ u;
+    each: [t: R; t ≬ p q; ((t f) + (m -)) within e]; @u: R; low: p ≤ u;
     way: (d mesh) division u q;
     ((way total f) + ((m · (q + (u -))) -)) within (e · (q + (u -)))]
   ^ match way {
@@ -798,7 +790,7 @@ let flat_total
 let area_slope
   : [@: R continuum; f: [R; R]; a, p, q, c, d, m, e: R; low: a ≤ p;
     order: p ≤ q; fore: c is_area f a p; hind: d is_area f a q;
-    each: [t: R; t between p q; ((t f) + (m -)) within e];
+    each: [t: R; t ≬ p q; ((t f) + (m -)) within e];
     ((d + (c -)) + ((m · (q + (p -))) -)) within (e · (q + (p -)))]
   ^ ((d + (c -)) + ((m · (q + (p -))) -)) within_close (e · (q + (p -)))
     (one + one) (two_positive positive_to_nonnegative) {
@@ -858,7 +850,7 @@ let area_slope
 ## of `f` from `a` to `x`.
 show let area_∂
   : [@: R continuum; f, g: [R; R]; a, b: R; law: f continuous a b;
-    whole: [x: R; x between a b; (x g) is_area f a x]; f ∂ g a b]
+    whole: [x: R; x ≬ a b; (x g) is_area f a x]; f ∂ g a b]
   ^ {
     c, c_in, e, e_positive ^
       squash out {
@@ -867,7 +859,7 @@ show let area_∂
           main_positive           ^ r.main_positive,
           x law x_in s near close ^ (
             let steep
-              : [y: R; y between a b; y between (c + (s -)) (c + s);
+              : [y: R; y ≬ a b; y ≬ (c + (s -)) (c + s);
                 ((y f) + ((c f) -)) within e]
               ^ {
                 y_in, about ^
@@ -882,10 +874,9 @@ show let area_∂
               }
             let e_nonnegative: e nonnegative
               ^ e_positive positive_to_nonnegative
-            let around: x between (c + (s -)) (c + s)
-              ^ x within_between c s close
-            let centre: c between (c + (s -)) (c + s)
-              ^ c within_between c s
+            let around: x ≬ (c + (s -)) (c + s) ^ x within_≬ c s close
+            let centre: c ≬ (c + (s -)) (c + s)
+              ^ c within_≬ c s
                 ((s within_centre (close within_nonnegative)) within_as
                   (>{‥, c, list~empty} solve nothing (v₀ + (v₀ -)) reflect)
                   reflect)
@@ -945,12 +936,12 @@ let straight_near
   : [@: R continuum; f, g: [R; R]; a, b, c, d, h: R; d_positive: d positive;
     r: ({
       k ^
-        [x: R; x between a b; s: R; s ≤ k; (x + (c -)) within s;
+        [x: R; x ≬ a b; s: R; s ≤ k; (x + (c -)) within s;
           (((x f) + ((c f) -)) + (((c g) · (x + (c -))) -)) within (h · s)]
     } radius);
     {
       k ^
-        [u, v: R; c between u v; a ≤ u; v ≤ b; (v + (u -)) ≤ k;
+        [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v + (u -)) ≤ k;
           c (f straight g d h) u v]
     } radius]
   ^ (
@@ -961,8 +952,8 @@ let straight_near
       u law v c_in low high short ^ (
         let u_c ^ c_in project₀
         let c_v ^ c_in project₁
-        let u_in: u between a b ^ low ⸴ (u_c ≤_transit (c_v ≤_transit high))
-        let v_in: v between a b ^ (low ≤_transit (u_c ≤_transit c_v)) ⸴ high
+        let u_in: u ≬ a b ^ low ⸴ (u_c ≤_transit (c_v ≤_transit high))
+        let v_in: v ≬ a b ^ (low ≤_transit (u_c ≤_transit c_v)) ⸴ high
         let hind: (v + (c -)) ≤ (v + (u -))
           ^ u_c as
             (>{‥, c, u, v, list~empty} solve (v₀ + (v₁ -))

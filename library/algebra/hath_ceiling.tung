@@ -1,0 +1,16 @@
+bring _foreign.tung
+bring algebra/hath_floor.tung
+bring algebra/hath_negate.tung
+bring number/float.tung
+bring number/integer.tung
+bring type/option.tung
+
+## rounding up to an integer. the answer is an `option` where a value may have
+## no integer above it.
+show class hath_⌈: [A: *; B: * out; *] { ⌈: [A; B] }
+
+## an infinite or nan float hath no ceiling.
+bizen: float hath_⌈ (ℤ option) { a ⌈ ^ match (a -) ⌊ {
+  n some ^ (n -) some,
+  none   ^ none
+} }

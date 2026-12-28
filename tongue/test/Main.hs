@@ -48,6 +48,7 @@ import Test.Path qualified as Path
 import Test.Program qualified as Program
 import Test.Project qualified as Project
 import Test.Recursion qualified as Recursion
+import Test.Replay qualified as Replay
 import Test.Source qualified as Source
 import Test.Standard qualified as Standard
 import Test.Token qualified as Token
@@ -78,6 +79,7 @@ main = do
       ("program", Program.group),
       ("core", Core.group),
       ("core-inductive", CoreInductive.group),
+      ("replay", Replay.group),
       ("inductive", Inductive.group),
       ("effect", Effect.group),
       ("class", Class.group),

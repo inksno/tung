@@ -1,6 +1,4 @@
-bring algebra/group_add.tung
 bring algebra/ring.tung
-bring algebra/semiring.tung
 bring algebra/subgroup.tung
 bring equal.tung
 bring finite/one.tung

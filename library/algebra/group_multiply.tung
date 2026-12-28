@@ -1,6 +1,5 @@
 bring algebra/hath_reciprocate.tung
 bring algebra/monoid_multiply.tung
-bring algebra/semigroup_multiply.tung
 bring equal.tung
 
 show ·, ·_·, one, one_·, ·_one, /, /·

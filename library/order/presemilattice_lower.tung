@@ -12,6 +12,11 @@ show class presemilattice_lower: [carrier: *; *] carrier preorder,
     ≤_⊓     : [a, b, c: carrier; ab: a ≤ b; ac: a ≤ c; a ≤ (b ⊓ c)]
   }
 
+## `⊓` commuteth up to `≤`.
+show let ⊓_commute_≤
+  : [@: carrier presemilattice_lower; a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
+  ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_hind b) (a ⊓_≤_fore b)
+
 bizen: [@: codomain presemilattice_lower; @domain: *;
   [domain; codomain] presemilattice_lower] {
     f ⊓ g a         ^ (a f) ⊓ (a g),

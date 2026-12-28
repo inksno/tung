@@ -2,6 +2,7 @@ bring _foreign.tung
 bring algebra/euclidean.tung
 bring algebra/field.tung
 bring algebra/hath_add.tung
+bring algebra/hath_ceiling.tung
 bring algebra/hath_divide.tung
 bring algebra/hath_divide_remainder.tung
 bring algebra/hath_floor.tung
@@ -122,7 +123,7 @@ show ∋
 
 show +, zero, ·, one, -, /, ÷, %
 
-show sine, cosine, tangent, exponent, logarithm, ⌊
+show sine, cosine, tangent, exponent, logarithm, ⌊, ⌈
 
 show to
 
@@ -132,7 +133,7 @@ show map
 
 show bimap
 
-show unit, apply, lift₂, lift₃, keep_first, keep_other
+show unit, apply, lift₂, lift₃, keep_fore, keep_hind
 
 show flat, bind, then, void
 

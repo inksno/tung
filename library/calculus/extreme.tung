@@ -19,15 +19,15 @@ bring logic/or.tung
 ## a point from `a` to `b` where `f` is at least its value at each other.
 show bundle greatest: [@: R continuum; f: [R; R]; a, b: R; *] {
   main     : R,
-  main_in  : main between a b,
-  main_most: [x: R; x between a b; (x f) ≤ (main f)]
+  main_in  : main ≬ a b,
+  main_most: [x: R; x ≬ a b; (x f) ≤ (main f)]
 }
 
 # a point whose value is above `f` from `u` to `v`.
 bundle bound: [@: R continuum; f: [R; R]; a, b, u, v: R; *] {
   main   : R,
-  main_in: main between a b,
-  law    : [x: R; x between a b; x between u v; (x f) ≤ (main f)]
+  main_in: main ≬ a b,
+  law    : [x: R; x ≬ a b; x ≬ u v; (x f) ≤ (main f)]
 }
 
 let join
@@ -57,8 +57,7 @@ let join
 ## function stayeth below that.
 let bound_near
   : [@: R continuum; f: [R; R]; a, b: R; law: f continuous a b;
-    none: (f greatest a b) ¬; c: R; c_in: c between a b;
-    (f bound a b) near a b c]
+    none: (f greatest a b) ¬; c: R; c_in: c ≬ a b; (f bound a b) near a b c]
   ^ {
     no ^
       (comatch {

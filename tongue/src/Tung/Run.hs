@@ -32,6 +32,7 @@ module Tung.Run
     Web.Request (..),
     Web.Response (..),
     Web.parseHead,
+    Web.serve,
     ioHost,
     runMain,
     requireMain,

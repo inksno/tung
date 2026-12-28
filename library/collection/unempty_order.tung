@@ -1,14 +1,10 @@
-bring class/hath_to.tung
-bring collection/list.tung
 bring collection/list_order.tung
 bring collection/unempty.tung
-bring equal.tung
 bring order/hath_order_computed.tung
 bring order/order.tung
 bring order/order_computed_to_order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
-bring order/preorder.tung
 
 # an unempty list is ordered as the list underneath, whose laws it taketh.
 ## unempty lists are compared as lists: the first values that differ decide.

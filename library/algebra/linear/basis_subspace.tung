@@ -1,6 +1,5 @@
 bring algebra/linear/basis.tung
 bring algebra/module.tung
-bring equal.tung
 bring finite/natural_below.tung
 bring homotopy/fibre.tung
 bring number/natural.tung

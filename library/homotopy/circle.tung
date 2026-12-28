@@ -41,7 +41,7 @@ let down_up: [n: ℤ; ((n down) up) ≡ n] ^ match n {
   m next_negative      ^ (m next_negative) constant
 }
 
-let once: ℤ ≡ ℤ ^ (up invert_to_≃ down down_up up_down) ≃_to_path
+let once: ℤ ≡ ℤ ^ (up invert_to_≃ down down_up up_down) ≃_to_≡
 
 ## the cover: `ℤ` over the base, one higher after each time round.
 let cover: [circle; *] ^ {
@@ -81,7 +81,7 @@ let carry: [p: base ≡ base; n: ℤ; ℤ] ^ {i ^ (i p) cover} transport n
 let carry_next
   : [p: base ≡ base; n: ℤ; ((p path~transit loop) carry n) ≡ ((p carry n) up)]
   ^ (cover transport_transit p loop n) path~transit
-    ((up invert_to_≃ down down_up up_down) ≃_to_path_transport (p carry n))
+    ((up invert_to_≃ down down_up up_down) ≃_to_≡_transport (p carry n))
 
 let below: [a, b: ℤ; above: (a up) ≡ b; a ≡ (b down)]
   ^ ((a up_down) path~symmetry) path~transit (down path~leibnitz above)
@@ -167,7 +167,7 @@ let unwind: [c: circle; c cover; base ≡ c] ^ match c {
           ((n around) transport_≡ loop) path~transit
             (((n around_up) path~symmetry) path~transit
               (around path~leibnitz
-                (((up invert_to_≃ down down_up up_down) ≃_to_path_transport n)
+                (((up invert_to_≃ down down_up up_down) ≃_to_≡_transport n)
                   path~symmetry)))
       })
 }

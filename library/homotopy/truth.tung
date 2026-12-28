@@ -91,20 +91,20 @@ show let ≍_to_=_is_set: [@: A ≍_to_=; A is_set] ^ {a, b ^ (a ≍ b) holdeth}
 ## paths of types into a proposition form a proposition: by univalence each
 ## path is the path of its equivalence, and equivalences into a proposition
 ## are joined, since their functions are.
-show let path_is_proposition
+show let ≡_is_proposition
   : [@A, @B: *; B_is_proposition: B is_proposition; (A ≡ B) is_proposition]
   ^ {
     u, v ^
-      (((u path_to_≃_to_path) path~symmetry) path~transit
-        (≃_to_path path~leibnitz
-          ((u path_to_≃) forth_to_path (v path_to_≃) {
+      (((u ≡_to_≃_to_≡) path~symmetry) path~transit
+        (≃_to_≡ path~leibnitz
+          ((u ≡_to_≃) forth_to_≡ (v ≡_to_≃) {
             i ^ {
               a ^
                 i
-                  ((a ((u path_to_≃) forth)) B_is_proposition
-                    (a ((v path_to_≃) forth)))
+                  ((a ((u ≡_to_≃) forth)) B_is_proposition
+                    (a ((v ≡_to_≃) forth)))
             }
-          }))) path~transit (v path_to_≃_to_path)
+          }))) path~transit (v ≡_to_≃_to_≡)
   }
 
 ## a path over a family of propositions joineth any two ends: each point is
@@ -150,7 +150,7 @@ show let extend: [a, b: truth; f: [a.main; b.main]; g: [b.main; a.main]; a ≡ b
     let u
       ^ (f invert_to_≃ g {c ^ ((c g) f) b.main_is_proposition c} {
         c ^ ((c f) g) a.main_is_proposition c
-      }) ≃_to_path
+      }) ≃_to_≡
     yield {
       i ^ comatch {
         main                ^ i u,
@@ -193,7 +193,7 @@ let square
 show let truth_is_set: truth is_set ^ {
   a, b, p, q ^
     a square b p q
-      ({i ^ (i p).main} (b.main_is_proposition path_is_proposition) {
+      ({i ^ (i p).main} (b.main_is_proposition ≡_is_proposition) {
         i ^ (i q).main
       })
 }

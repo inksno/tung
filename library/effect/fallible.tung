@@ -7,7 +7,6 @@ bring combinator.tung
 bring effect.tung
 bring equal.tung
 bring logic/or.tung
-bring oid/category.tung
 
 ## an effect that may fail with a fault `E` instead of yielding an `A`. it
 ## wrappeth `(E ∨ A) effect`, so that it hath its own monad: `bind` stoppeth at

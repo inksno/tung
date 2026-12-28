@@ -18,6 +18,7 @@ module Tung.Source.Parse
     sourceSnapshot,
     recoverSnapshot,
     snapshotImportPaths,
+    snapshotSorry,
     parseSource,
     parseProgram,
     parseExpression,
@@ -116,6 +117,11 @@ atEnd tokens = \case
   Left failure@SourceFailure {failureSpan = Nothing}
     | Just SourceSpan {spanEnd} <- last (Nothing : map tokenSpan tokens) -> Left failure {failureSpan = Just (SourceSpan spanEnd spanEnd)}
   result -> result
+
+-- whether a source writeth `sorry`, which alone maketh a goal. a source the
+-- lexer refuseth may.
+snapshotSorry :: SourceSnapshot -> Bool
+snapshotSorry = either (const True) (any (\case TSorry -> True; _ -> False)) . located . snapshotText
 
 -- diagnostics may use complete declarations beside a parse error. only the
 -- strict result may be compiled for execution or proof verification.

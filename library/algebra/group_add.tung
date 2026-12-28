@@ -1,8 +1,6 @@
 bring algebra/group_multiply.tung
 bring algebra/hath_negate.tung
 bring algebra/monoid_add.tung
-bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring equal.tung
 bring finite/two.tung
 bring type/multiplicative.tung

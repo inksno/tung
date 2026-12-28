@@ -446,5 +446,5 @@ let main: 𝟙 effect
   ^ arguments bind {paths ^ paths each {path ^ path file~read $ bind {
     message inject₀ ^ ('error: ' · message) write_line,
     content inject₁ ^
-      (((content pieces) map line) · ('' ‥ empty)) join_lines $ often~write
+      (((content pieces) ¨ line) · ('' ‥ empty)) join_lines $ often~write
   }}}

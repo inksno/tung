@@ -187,7 +187,7 @@ bizen: ℝ hath_⊔ {
     (a ⊔_regular b)
 }
 
-let cap_step: [a: ℝ; ℕ] ^ ((a approximate 0) ceiling_ℕ) + 1
+let cap_step: [a: ℝ; ℕ] ^ ((a approximate 0) ‖_⌈) + 1
 
 ## a natural bound, at least `2`, on every rational approximation of `a`.
 show let cap: [a: ℝ; ℕ] ^ (a cap_step) next
@@ -210,9 +210,9 @@ show let approximate_⊑_cap
       ^ ((a₀ -+ aₙ) ‖) ⊑_yea_transit (0 modulus n) (2 to @ℚ)
         (a approximate_regular 0 n) modulus_two
     let +_bound: (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ ((a cap) to @ℚ)) = yea
-      ^ (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ _) yea_transport ((a₀ ceiling_ℕ) to_+ 2)
-        ((a₀ ‖) +_⊑_+ ((a₀ ceiling_ℕ) to @ℚ) ((a₀ -+ aₙ) ‖) (2 to @ℚ)
-          (a₀ ‖_⊑_ceiling) difference_two)
+      ^ (((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ⊑ _) yea_transport ((a₀ ‖_⌈) to_+ 2)
+        ((a₀ ‖) +_⊑_+ ((a₀ ‖_⌈) to @ℚ) ((a₀ -+ aₙ) ‖) (2 to @ℚ) (a₀ ‖_⊑_‖_⌈)
+          difference_two)
     yield (aₙ ‖) ⊑_yea_transit ((a₀ ‖) + ((a₀ -+ aₙ) ‖)) ((a cap) to @ℚ) split_‖
       +_bound
   )

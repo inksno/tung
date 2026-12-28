@@ -81,8 +81,8 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `inject₁`                   | `logic/or.tung`                           | the hind side of a sum `A ∨ B`.                                                                |
 | `is_action`                 | `algebra/action.tung`                     | a group moving the values of a type.                                                           |
 | `is_subgroup`               | `algebra/subgroup.tung`                   | a part of a group that holdeth `zero` and is closed under `+` and `-`.                         |
-| `keep_first`                | `class/functor/applicative.tung`          | run two steps and keep the first result.                                                       |
-| `keep_other`                | `class/functor/applicative.tung`          | run two steps and keep the other result.                                                       |
+| `keep_fore`                 | `class/functor/applicative.tung`          | run two steps and keep the first result.                                                       |
+| `keep_hind`                 | `class/functor/applicative.tung`          | run two steps and keep the other result.                                                       |
 | `lattice`                   | `order/lattice.tung`                      | a partial order whose every two values have both bounds, `⊓` and `⊔`.                          |
 | `lattice_bounded`           | `order/lattice_bounded.tung`              | a lattice with a least value `⟂` and a greatest value `⊤`.                                     |
 | `lattice_complete`          | `order/lattice_complete.tung`             | a lattice where every family hath a join `⨆` and a meet `⨅`.                                   |
@@ -169,6 +169,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `/·`                        | `algebra/hath_reciprocate.tung`           | `a /· b` is `b` divided by `a`.                                                                |
 | `<`                         | `number/natural.tung`, `number/real.tung` | the proposition that one number is below another.                                              |
 | `=`                         | `equal.tung`                              | `a = b` is the type of proofs that `a` and `b` are equal.                                      |
+| `¨`                         | `collection/list.tung`                    | `l ¨ f` is `f` of each value of the list `l`.                                                  |
 | `¬`                         | `equal.tung`                              | `A ¬` holdeth when `A` cannot.                                                                 |
 | `·`                         | `algebra/hath_multiply.tung`              | multiply, or combine, as lists and strings join.                                               |
 | `×`                         | `oid/category/limit/product.tung`         | the product of two objects of a category.                                                      |
@@ -177,6 +178,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `ℂ`                         | `number/complex_real.tung`                | the complex numbers over the real line.                                                        |
 | `ℕ`                         | `number/natural.tung`                     | a natural number of any size, as `42`.                                                         |
 | `ℤ`                         | compiler                                  | an integer of any size, as `+42` or `-7`.                                                      |
+| `↑`                         | `algebra/power.tung`                      | `n ↑ a` is `a` to the power of `n`, so `10 ↑ 2` is `1024`.                                     |
 | `→`                         | `combinator.tung`                         | `A → B` is the function type `[A; B]`.                                                         |
 | `↠`                         | `relation/surjection.tung`                | a surjection: a function with a proof that it is surjective.                                   |
 | `↣`                         | `relation/injection.tung`                 | an injection: a function with a proof that it is injective.                                    |
@@ -184,6 +186,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `∁`                         | `order/complement.tung`                   | the complement of a value.                                                                     |
 | `∋`                         | `class/hath_contain.tung`                 | `c ∋ a` is whether `c` holdeth `a`.                                                            |
 | `∏`                         | `finite/natural_below_product.tung`       | the product of a family over the numbers below a bound.                                        |
+| `∣`                         | `number/natural_division.tung`            | `a ∣ b` holdeth when `a` divideth `b`.                                                         |
 | `∧`                         | `logic/and.tung`                          | the pair type. its values are `a ⸴ b`.                                                         |
 | `∨`                         | `logic/or.tung`                           | the sum type: `inject₀` or `inject₁`.                                                          |
 | `∸`                         | `number/natural.tung`                     | subtraction of naturals that stoppeth at zero.                                                 |
@@ -191,6 +194,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `≍`                         | `class/hath_equal_computed.tung`          | boolean equality.                                                                              |
 | `≠`                         | `equal.tung`                              | `a ≠ b` holdeth when `a = b` cannot.                                                           |
 | `≤`                         | `order/preorder.tung`                     | the proposition that one value is at most another.                                             |
+| `≬`                         | `calculus/derivative.tung`                | `c ≬ a b` holdeth when `c` lieth from `a` to `b`.                                              |
 | `≭`                         | `class/hath_equal_computed.tung`          | boolean inequality.                                                                            |
 | `⊏`                         | `order/hath_order_computed.tung`          | boolean strictly below.                                                                        |
 | `⊑`                         | `order/hath_order_computed.tung`          | boolean at most.                                                                               |
@@ -198,6 +202,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `⊓`                         | `order/hath_meet.tung`                    | the lesser of two values, or what they share: their greatest lower bound.                      |
 | `⊔`                         | `order/hath_join.tung`                    | the greater of two values, or what they make up: their least upper bound.                      |
 | `⊤`                         | `order/hath_top.tung`                     | the greatest value.                                                                            |
+| `⌈`                         | `algebra/hath_ceiling.tung`               | round up to an integer; a float giveth none when it is not finite.                             |
 | `⌊`                         | `algebra/hath_floor.tung`                 | round down to an integer; a float giveth none when it is not finite.                           |
 | `⟂`                         | `order/hath_bottom.tung`                  | the least value; the empty one of sets, bags, tables, and trees.                               |
 | `⨅`                         | `order/lattice_complete.tung`             | the greatest lower bound of a family.                                                          |

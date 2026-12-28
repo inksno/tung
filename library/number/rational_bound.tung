@@ -8,8 +8,7 @@ bring order/order_decidable.tung
 
 # a bound that followeth from others by adding them is proved by one equation:
 # what each bound leaveth spare is `nonnegative`, a sum of such is, and the
-# solver
-# showeth that the sum is what the wanted bound leaveth spare.
+# solver showeth that the sum is what the wanted bound leaveth spare.
 
 ## `q` is at least `zero`.
 show let nonnegative: [q: ℚ; *] ^ (zero ⊑ q) = yea

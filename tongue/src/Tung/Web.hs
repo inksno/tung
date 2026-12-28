@@ -13,6 +13,7 @@ module Tung.Web
 where
 
 import Control.Exception (IOException, bracket, finally, onException, try)
+import Control.Monad (unless)
 import Control.Monad.Trans.Except (ExceptT (..), except, runExceptT)
 import Data.ByteString qualified as ByteString
 import Data.ByteString.Char8 qualified as Char8
@@ -50,6 +51,7 @@ serve port respond = Socket.withSocketsDo (bracket (openSocket port) Socket.clos
 
 openSocket :: Integer -> IO Socket.Socket
 openSocket port = do
+  unless (0 <= port && port <= 65535) (ioError (userError ("no port " ++ show port)))
   listener <- Socket.socket Socket.AF_INET Socket.Stream Socket.defaultProtocol
   ( do
       Socket.setSocketOption listener Socket.ReuseAddr 1

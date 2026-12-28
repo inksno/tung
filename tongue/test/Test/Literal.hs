@@ -26,6 +26,8 @@ numericIndexTests =
             ("a positive constructor cannot inhabit a negative index", "let bad:-3 integer_index ^ positive_case")
           ]
       ]
+    -- 2^64, which would read as `0` in a machine word.
+    ++ [rejectContaining "a natural pattern doth not wrap" "at most 1000" (compiled "let bad:[ℕ; ℕ] ^ { 18446744073709551616 ^ 0, _ ^ 1 }")]
   where
     compiled = compileAs "dependent_numeric_index.tung" . (source ++)
     source =

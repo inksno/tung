@@ -115,7 +115,7 @@ let clause: * ^ bound list
 
 # each term on the left must be under one on the right.
 let under: [left, right: sums; clause list]
-  ^ left map {a: atom ∧ ℕ ^ right map (a at_most)}
+  ^ left ¨ {a: atom ∧ ℕ ^ right ¨ (a at_most)}
 
 # a constraint as its two directions, each with the sums it compareth.
 let directions: [constraint; (sums ∧ sums) list] ^ {
@@ -140,8 +140,9 @@ let always: [bound; 𝟚] ^ {
 let never: [bound; 𝟚] ^ {(a ⸴ m) at_most (b ⸴ n) ^ (a same b) ⊓ (n ⊏ m)}
 
 let clauses: [c: constraint; clause list]
-  ^ ((c directions) bind {l ⸴ r ^ l under r}) sift {k ^ (k any always) ∁}
-    $ map {k: clause ^ k sift {b: bound ^ (b never) ∁}}
+  ^ ((c directions) bind {l ⸴ r ^ l under r}) sift {k ^ (k any always) ∁} $ ¨ {
+    k: clause ^ k sift {b: bound ^ (b never) ∁}
+  }
 
 # the value of each atom that is above zero, by its code.
 let assignment: * ^ ℕ tree ℕ
@@ -354,7 +355,7 @@ show let entail: [assumed, l: constraint list; 𝟚] ^ (
       yield (c clauses) all {
         k: clause ^
           (known any {j: clause ^ j all {b ^ k any (b stronger)}}) ⊔
-            (((nothing_known extend count ((k map contrary) · (split project₀))
+            (((nothing_known extend count ((k ¨ contrary) · (split project₀))
               (split project₁)) is_some) ∁)
       }
     )
@@ -458,7 +459,7 @@ show let least_holes: [l: constraint list; (ℕ ∧ level) list] ^ (
         t tree~put (h project₀) ((ground ⸴ 0) ‥ empty)
     }
   yield ((lowered cardinality) repeat start (lowered lower_once _)) tree~entries
-    $ map {i ⸴ l ^ i ⸴ ((l without_lesser) sums_level)}
+    $ ¨ {i ⸴ l ^ i ⸴ ((l without_lesser) sums_level)}
 )
 
 # both parts, or the first refusal.
@@ -578,7 +579,7 @@ let truth: [b: 𝟚; string] ^ b if 'yea' 'nay'
 let about: [c: constraint; given: level list; string list] ^ >{‥,
   (c normalise_constraint) constraint_words $ line,
   'trivial ' · ((c trivial) truth),
-  ('no level but zero' ‥ ((c zero_holes) map {n: ℕ ^ n to @string})) line,
+  ('no level but zero' ‥ ((c zero_holes) ¨ {n: ℕ ^ n to @string})) line,
   match c instantiate_constraint given {
     message inject₀ ^ 'refused ' · message,
     c inject₁       ^ ('instance' ‥ (c constraint_words)) line
@@ -593,10 +594,10 @@ let answer: [l, asked: constraint list; given: level list; string list] ^ (
     ('satisfiable ' · (solvable truth)) ‥
       (('one by one ' · ((one_by_one is_some) truth)) ‥ empty),
     l bind (_ about given),
-    asked map {c: constraint ^ 'proved ' · ((l entail (c ‥ empty)) truth)},
+    asked ¨ {c: constraint ^ 'proved ' · ((l entail (c ‥ empty)) truth)},
     ('all proved ' · ((l entail asked) truth)) ‥ empty,
     solvable if
-      ((l least_holes) map {
+      ((l least_holes) ¨ {
         i ⸴ l ^ ('least' ‥ ((i to @string) ‥ (l level_words))) line
       }) empty
   }

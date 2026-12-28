@@ -159,7 +159,7 @@ data World = World
     worldFiles :: Map.Map FilePath String,
     worldArguments :: [String],
     worldEnvironment :: [(String, String)],
-    -- `web_serve` answereth each queued request, then reporteth that none remain.
+    -- `serve` answereth each queued request, then reporteth that none remain.
     worldRequests :: [Request],
     worldResponses :: [Response],
     worldTasks :: Map.Map Int (Either String Runtime)

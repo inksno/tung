@@ -13,13 +13,12 @@ bring logic/or.tung
 
 # a continuous function on an interval taketh every value between those at the
 # ends, by `halving.tung`: if it never took `w`, being below `w` would go on
-# from
-# one end of each short interval to the other, and so of the whole.
+# from one end of each short interval to the other, and so of the whole.
 
 ## a point from `a` to `b` where `f` is `w`.
 show bundle reached: [@: R continuum; f: [R; R]; a, b, w: R; *] {
   main   : R,
-  main_in: main between a b,
+  main_in: main ≬ a b,
   main_= : (main f) = w
 }
 
@@ -30,7 +29,7 @@ let below: [@: R continuum; f: [R; R]; w, u, v: R; *]
 # where `f` is above `w` at `c` it is so near `c`.
 let above
   : [@: R continuum; f: [R; R]; a, b, w: R; law: f continuous a b; c: R;
-    c_in: c between a b; gap: ((c f) + (w -)) positive; (f below w) near a b c]
+    c_in: c ≬ a b; gap: ((c f) + (w -)) positive; (f below w) near a b c]
   ^ {
     no ^
       (c law c_in ((c f) + (w -)) gap) truncate_to_¬_¬ {
@@ -59,7 +58,7 @@ let above
 # where `f` is below `w` at `c` it is so near `c`.
 let below_near
   : [@: R continuum; f: [R; R]; a, b, w: R; law: f continuous a b; c: R;
-    c_in: c between a b; gap: (w + ((c f) -)) positive; (f below w) near a b c]
+    c_in: c ≬ a b; gap: (w + ((c f) -)) positive; (f below w) near a b c]
   ^ {
     no ^ (
       let e ^ (w + ((c f) -)) · half
@@ -99,9 +98,7 @@ show let intermediate
     low: (a f) ≤ w; high: w ≤ (b f); (f reached a b w) truncate]
   ^ {
     none: (f reached a b w) ¬ ^ (
-      let gap
-        : [c: R; c_in: c between a b; under: (c f) ≤ w;
-          (w + ((c f) -)) positive]
+      let gap: [c: R; c_in: c ≬ a b; under: (c f) ≤ w; (w + ((c f) -)) positive]
         ^ {
           over ^
             (comatch {
@@ -114,8 +111,8 @@ show let intermediate
                       (v₀ + (v₁ -)) reflect))
             }) none
         }
-      let start: a between a b ^ (a ≤_reflect) ⸴ order
-      let end: b between a b ^ order ⸴ (b ≤_reflect)
+      let start: a ≬ a b ^ (a ≤_reflect) ⸴ order
+      let end: b ≬ a b ^ order ⸴ (b ≤_reflect)
       yield (f below w) halving a b order {_, _, _, p, q ^ {s ^ (s p) q}} {
         c, c_in ^ match ((c f) + (w -)) decide {
           yes inject₀ ^

@@ -4,7 +4,6 @@ bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
 bring equal.tung
 bring oid/category.tung
-bring oid/semigroupoid.tung
 
 ## a computation: either an outcome, or one request and the continuation that
 ## receiveth its answer. a request `X F` asketh for an `X`; F need not be a

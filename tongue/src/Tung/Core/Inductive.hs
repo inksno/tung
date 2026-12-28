@@ -182,7 +182,7 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
     when (containsFamilies families inductiveType) (K.failure "inductive family signatures cannot depend on their group")
     K.checkType globals K.emptyContext inductiveType
     -- the signature nameth no family of the group, so its domains stay folded:
-    -- `type reciprocate_of: [s: ℝ quotient ≈; *]` would otherwise unfold `≈`
+    -- `bundle reciprocal: [s: ℝ quotient ≈; *]` would otherwise unfold `≈`
     -- into the whole computation of real equivalence.
     normal <- lift (N.normaliseSignature globals inductiveType)
     let (binders, result) = termTelescope normal

@@ -78,9 +78,10 @@ meanings is shown by neither.
   `bag`, which is how "but for their order" is said. it resteth on `euclid` of
   `natural_division.tung`, the prime case of gauss's lemma `coprime_∣`, and on
   `put_put` of `collection/bag.tung`.
-- a bound in `ℚ` is proved with `above` of `number/rational.tung`: write what
-  each known bound leaveth spare, add them with `above_+`, and let `above_⊑`
-  take the sum with an identity of `ring_solve`. state that identity in a lemma
+- a bound in `ℚ` is proved with `nonnegative` of `number/rational_bound.tung`:
+  write what each known bound leaveth spare with `⊑_nonnegative`, add them with
+  `nonnegative_+`, and let `nonnegative_⊑` take the sum with an identity that
+  `solve` of `algebra/ring_solve.tung` proveth. state that identity in a lemma
   over variable rationals, never over the approximations of a real: the checker
   would else compute them. `number/real.tung` doth so for its order, inverse,
   and limits.
@@ -104,7 +105,7 @@ meanings is shown by neither.
   steps, which would unfold large literals. for these write
   `a ⊑_≤ b reflect`.
 - `order` is a `preorder` with antisymmetry, `≤_=`. a semilattice is an `order`
-  and a `presemilattice`, whose laws say only that `a ⊓ b` is the greatest lower
+  and a presemilattice, whose laws say only that `a ⊓ b` is the greatest lower
   bound, or `a ⊔ b` the least upper. the equations, as `⊓_swallow`, `⊓_commute`,
   `⊓_⊓`, and `⊓_⊔_swallow`, are proved from those, and so is that `a ≤ b` just
   when `(a ⊓ b) = a`: `≤_to_⊓` and `⊓_to_≤`. so a type needeth its `order`
@@ -251,7 +252,10 @@ meanings is shown by neither.
 - the first isomorphism theorem is `induced` in `algebra/group_quotient.tung`,
   for additive groups; a homomorphism of rings hath it through `f.homomorphism`.
 - `algebra/power.tung` hath the powers of any monoid, for numbers and rings alike,
-  and `ring_commutative.tung` the power of a product.
+  and `ring_commutative.tung` the power of a product. `n ↑ a` putteth the exponent
+  first: it is `a` to the power of `n`. the library hath neither roots nor
+  logarithms to a base. were they added, `a /↑ b` would be `(a /) ↑ b`, the `a`th
+  root of `b`, and `a ↓ b` the logarithm of `b` to the base `a`.
 - `order/preimage.tung` hath the preimage of a subset and what it keepeth, for
   `galois.tung` and `class/topology.tung` alike.
 - `number/rational_bound.tung` proveth a bound on rationals from others by what
@@ -394,10 +398,11 @@ meanings is shown by neither.
   ring. a type may be a group in many ways, so an object is no bare type but
   the bundle `object` of a `carrier`, the proof `carrier_is_set`, and its
   `structure`. a ring homomorphism need not keep `one`. all three rest on the
-  bundle `concrete` of `category/concrete.tung`: it saith that a morphism is
-  known by its function, and its module proveth the category laws and
-  `morphism_is_set` from that. a new category of sets with structure giveth a
-  `concrete` and taketh its laws from there.
+  class `concrete` of `oid/category/concrete.tung`: it saith that a morphism
+  is known by its `function`, and its module proveth the category laws and
+  `morphism_is_set` from that, and holdeth the bizens of `semigroupoid`,
+  `category`, and `category_set` for every `concrete`. a new category of sets
+  with structure giveth a bizen of `concrete` alone.
 - `category` doth not ask that morphisms form a set, since `*` is a category
   whose functions need not. `category_set` is the class of those whose
   morphisms do, so that an equality of morphisms hath one proof; a theorem
@@ -527,6 +532,12 @@ a letter for each.
 
 ## naming and style
 
+- `l ¨ f` of `collection/list.tung` is `f` of each value of a list. it is the
+  `map` of `list`, so a program over lists alone, and the laws of
+  `list_theorem.tung`, as `¨_¨` and `¨_flat`, write `¨`; `map` is for any other
+  functor and for a law over every one.
+- `c ≬ a b` of `calculus/derivative.tung` saith that `c` lieth from `a` to `b`,
+  the ends among them, and `≬_tight` of `rolle.tung` that it is neither end.
 - a class that nameth one member and stateth no law is `hath_x`, after that
   member: `hath_+`, `hath_⊑`, `hath_≍`, `hath_zero`. a lawless class of
   several members is named for what they share, as `catamorphism` for `gather₀`
@@ -534,9 +545,9 @@ a letter for each.
   of a non-member. a class with laws, or combining lawful parents, is named for
   its structure, as `monoid_+` or `order_total_decidable`.
 - declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module paths
-  keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `≤`, `⊑`, `⊓`, `⊔`, `⟂`,
+  keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `⌊`, `⌈`, `≤`, `⊑`, `⊓`, `⊔`, `⟂`,
   `⊤`, `=`, `≍`, `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`,
-  `multiply`, `divide`, `divide_remainder`, `order`, `order_computed`, `meet`,
+  `multiply`, `divide`, `divide_remainder`, `floor`, `ceiling`, `order`, `order_computed`, `meet`,
   `join`, `bottom`, `top`, `equal`, `equal_computed`, `contain`, `functor`, and
   `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
   `equal_computed_to_equal.tung`, `⇒` in `category/functor.tung`, and `hath_‖`

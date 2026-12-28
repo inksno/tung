@@ -48,7 +48,13 @@ compileYieldWith compiled owner source modules = first failureText (compileYield
 
 compileYieldDetailed :: Map.Map String SourceProgram -> ModuleId -> String -> Map.Map String String -> Either CompileFailure (SourceProgram, Maybe Inferred)
 compileYieldDetailed compiled owner source modules =
-  compileSnapshot compiled owner (sourceSnapshot (bringNatural source)) (Map.map sourceSnapshot (Map.mapWithKey (\path -> if path == naturalPath then id else bringNatural) modules `Map.union` naturalModule))
+  compileSnapshot compiled owner (sourceSnapshot (bringNatural source)) (Map.map sourceSnapshot (Map.mapWithKey bringing modules `Map.union` naturalModule))
+  where
+    -- a library module bringeth what it nameth; one that only speaketh of
+    -- `ℕ` in a comment would bring the naturals into a cycle.
+    bringing path written
+      | path == naturalPath || Map.lookup path standardSources == Just written = written
+      | otherwise = bringNatural written
 
 -- `ℕ` is a library type, so a source that nameth it must bring it. sources
 -- about something else need not say so, and lie beside a file that only

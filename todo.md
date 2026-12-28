@@ -14,9 +14,9 @@ tracked `.tung` file and stage test input against an exact oracle.
   and glue in `self/normalise.tung`, then inductive families, conversion, and
   checking. a line that a rule of the haskell normaliser buildeth is a
   function on values, which a tung type may not hold, so the port must name
-  each kind of line by a constructor. the checker's oracle needeth the core of
-  `tung --core` in an order where each definition followeth what it useth, and
-  a reader of such lines in haskell, so that wrong core can be tried on both.
+  each kind of line by a constructor. the checker's oracle is
+  `tung --replay`, which readeth the lines of `tung --core`, wrong ones too, and
+  giveth a verdict on each definition.
 
 ## tooling and maintainability
 
@@ -33,9 +33,9 @@ tracked `.tung` file and stage test input against an exact oracle.
 
 - make ci pass; it hath failed on every push since 2026-12-17. the windows
   compiler job outlasteth its limit of two hours, where ubuntu needeth ten
-  minutes, though the windows byspel job passeth; the port job needeth
-  `self/`, which is not committed. the editor and tidy checks still run only
-  on ubuntu.
+  minutes, though the windows byspel job passeth; the port job hath not run
+  since `self/` was committed. the editor and tidy checks still run only on
+  ubuntu.
 - build and test runner and extension artefacts from a clean checkout. check
   that the installed runner resolveth a git-pinned library through `tung.yaml`
   and that the packaged extension connecteth to the installed compiler.

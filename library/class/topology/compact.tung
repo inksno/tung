@@ -11,7 +11,6 @@ bring homotopy/truth.tung
 bring logic/or.tung
 bring number/natural.tung
 bring order/lattice_complete.tung
-bring order/preimage.tung
 bring relation/function.tung
 
 # that `a` is in some part of the family `f`, and which.

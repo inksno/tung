@@ -175,6 +175,10 @@ rationalCases library =
         ("zero /· (+2 ratio 2)", "+0 ratio 0"),
         ("((-7) ratio 2) ⌊", "-3"),
         ("2.5 ⌊", "+2 some"),
+        ("((-7) ratio 2) ⌈", "-2"),
+        ("(+7 ratio 2) ⌈", "+3"),
+        ("(+6 ratio 2) ⌈", "+2"),
+        ("(+1 ratio 1) ‖_⌈", "1"),
         ("(+6 ratio 2) to @(ℤ option)", "+2 some"),
         ("((-5) ratio 3) to @string", "'-5/4'")
       ],
@@ -209,6 +213,7 @@ rationalCases library =
       bring number/integer.tung
       bring number/natural.tung
       bring type/option.tung
+      bring algebra/hath_ceiling.tung
       bring algebra/hath_floor.tung
       bring number/rational.tung
       bring type/string/building.tung
@@ -346,7 +351,7 @@ numberCases library =
     normalisesAll
       "sums, powers, choices, and least divisors compute on literals"
       (counted "")
-      [("5 Σ {i ^ i}", "10"), ("2 power 10", "1024"), ("5 !", "120"), ("5 choose 2", "10"), ("91 divisor_least", "7"), ("3 prime_above", "7")],
+      [("5 Σ {i ^ i}", "10"), ("10 ↑ 2", "1024"), ("5 !", "120"), ("5 choose 2", "10"), ("91 divisor_least", "7"), ("3 prime_above", "7")],
     accepts "the counting, prime, and diagonal theorems apply at concrete values" $
       counted theorems,
     normalisesAll
@@ -436,7 +441,7 @@ numberCases library =
     theorems =
       """
       let twice: ((5 Σ {i ^ i}) · 2) = (4 · 5) ^ 4 gauss
-      let cube: ((1 + 2) power 3) = (4 Σ {k ^ (3 choose k) · ((1 power k) · (2 power (3 ∸ k)))}) ^ 1 binomial 2 3
+      let cube: (3 ↑ (1 + 2)) = (4 Σ {k ^ (3 choose k) · ((k ↑ 1) · ((3 ∸ k) ↑ 2))}) ^ 1 binomial 2 3
       let beyond: [n: ℕ; n < (n prime_above)] ^ n prime_above_above
       let split: [n: ℕ; a: ℕ; b: ℕ; held: (n prime_above) ∣ (a · b); ((n prime_above) ∣ a) ∨ ((n prime_above) ∣ b)] ^ (n prime_above) euclid a b (n prime_above_prime) held
       let apart: [c: ℕ; held: 9 ∣ (4 · c); 9 ∣ c] ^ 4 coprime_∣ 9 c reflect held
@@ -521,9 +526,9 @@ quotientCases library =
       compile "let first: [s: ℕ is_set; ℕ quotient {_, _ ^ 𝟙}; ℕ] ^ {s, t ^ s out {a ^ a} {a, _, _ ^ {_ ^ a}} t}",
     normalisesAll "a binary map of quotients computeth on inside" (compile "let three: ℕ quotient {_, _ ^ 𝟙} ^ 3 inside let four: ℕ quotient {_, _ ^ 𝟙} ^ 4 inside let seven: ℕ quotient {_, _ ^ 𝟙} ^ {a: ℕ, b: ℕ ^ a + b} map₂ {_, _, _, _ ^ only} {_, _, _, _ ^ only} three four let sum: ℕ quotient {_, _ ^ 𝟙} ^ 7 inside") [("seven", "sum")],
     accepts "quotient induction joineth every value from the values brought inside" $
-      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}; s ≡ (0 inside)] ^ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ a relate 0 only} s",
+      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}; s ≡ (0 inside)] ^ squash induction_≡ {u ^ u} {_ ^ 0 inside} {a ^ a relate 0 only} s",
     rejectContaining "quotient induction needeth a path at every value brought inside" "cannot unify" $
-      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}; s ≡ (0 inside)] ^ squash induction_path {u ^ u} {_ ^ 0 inside} {a ^ constant} s",
+      compile "let joined: [s: ℕ quotient {_, _ ^ 𝟙}; s ≡ (0 inside)] ^ squash induction_≡ {u ^ u} {_ ^ 0 inside} {a ^ constant} s",
     accepts "a map out of a quotient whose equal outcomes force the relation is injective" $
       compile "let inject: [n_is_set: ℕ is_set; s: ℕ quotient =; t: ℕ quotient =; (s (n_is_set out {a ^ a} {_, _, r ^ r =_to_≡})) = (t (n_is_set out {a ^ a} {_, _, r ^ r =_to_≡})); s = t] ^ n_is_set out_injective {a ^ a} {_, _, r ^ r =_to_≡} {_, _, e ^ e} s t"
   ]
@@ -592,12 +597,7 @@ groupCases library =
 concreteCases :: Library -> [Test]
 concreteCases library =
   [ accepts "isomorphisms of groups, rings, and modules compose by one theorem" $
-      concrete
-        """
-        let groups: [@a, @b, @c: category_group~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
-        let rings: [@a, @b, @c: category_ring~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
-        let modules: [@R: *; @a, @b, @c: R category_module~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
-        """,
+      concrete composing,
     accepts "a group homomorphism with a left inverse is monic" $
       concrete "let split_group: [@a, @b: category_group~object; f: a ➝ b; g: b ➝ a; p: (f ▽ g) = (category~identity @category_group~object @_ @a); f monic] ^ f split g p",
     accepts "an equality of ring homomorphisms hath one proof" $
@@ -627,12 +627,17 @@ concreteCases library =
     rejectContaining "functions between any two types are no proven set" "category_set" $
       concrete "let one_proof: [@a, @b: *; @f, @g: a ➝ b; (f = g) is_proposition] ^ ➝_is_set truth~=_is_proposition"
   ]
-    ++ [ axiomFree ("the category in " ++ name ++ " useth no axiom") (libraryModule library ("oid/category/concrete/" ++ name ++ ".tung")) ["structured"]
-       | name <- ["category_group", "category_ring", "category_module"]
+    ++ [ axiomFree "the categories of groups, rings, and modules use no axiom" (concrete composing) ["groups", "rings", "modules"],
+         axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_is_set", "associate", "itself_compose", "compose_itself", "law_agree"]
        ]
-    ++ [axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_is_set", "associate", "itself_compose", "compose_itself", "law_agree"]]
     ++ [axiomFree "full and faithful functors use no axiom" (libraryModule library "oid/category/functor_faithful.tung") ["▷_faithful", "▷_full", "monic_unmap", "map_⤖", "≅_unmap"]]
   where
+    composing =
+      """
+      let groups: [@a, @b, @c: category_group~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
+      let rings: [@a, @b, @c: category_ring~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
+      let modules: [@R: *; @a, @b, @c: R category_module~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
+      """
     faithful = bringing library ["equal", "oid/category", "oid/semigroupoid", "oid/category/functor", "oid/category/functor_faithful", "oid/category/function", "oid/category/isomorphism", "oid/category/concrete/category_group"]
     concrete = bringing library ["homotopy/path", "homotopy/truth", "equal", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
 
@@ -1504,10 +1509,10 @@ polynomialCases library =
 ruleCases :: Library -> [Test]
 ruleCases library =
   [ axiomFree (name ++ " useth no axiom") (libraryModule library ("calculus/" ++ path ++ ".tung")) [name]
-  | (path, name) <- [("derivative_rule", "∂_+"), ("derivative_rule", "∂_continuous"), ("derivative_product", "∂_·"), ("derivative_chain", "∂_▷"), ("derivative_power", "∂_power")]
+  | (path, name) <- [("derivative_rule", "∂_+"), ("derivative_rule", "∂_continuous"), ("derivative_product", "∂_·"), ("derivative_chain", "∂_▷"), ("derivative_power", "∂_↑")]
   ]
     ++ [ accepts "a cube hath three squares for derivative" $
-           rule "let cube:[@:R continuum; a, b:R; {x ^ (3 times one) · (x power 2)} ∂ {x ^ x power 3} a b] ^ 2 ∂_power a b",
+           rule "let cube:[@:R continuum; a, b:R; {x ^ (3 times one) · (2 ↑ x)} ∂ {x ^ 3 ↑ x} a b] ^ 2 ∂_↑ a b",
          rejectContaining "the derivative of a product is not the product of the derivatives" "cannot unify" $
            rule "let bad:[@:R continuum; g₀, f₀, g₁, f₁:[R; R]; a, b:R; first:g₀ ∂ f₀ a b; other:g₁ ∂ f₁ a b; {x ^ (x g₀) · (x g₁)} ∂ {x ^ (x f₀) · (x f₁)} a b] ^ g₀ ∂_· f₀ g₁ f₁ a b first other"
        ]
@@ -1735,9 +1740,9 @@ moduloCases library =
     rejectContaining "moduli that are not coprime have no such theorem" "cannot unify" $
       remainder "let bad: [s, t: ℤ; +4 congruent s t; +6 congruent s t; +24 congruent s t] ^ +4 unique +6 (4 bezout 6) s t",
     accepts "the power of an integer by a prime is that integer modulo it" $
-      remainder "let kept: [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (a power p) a] ^ p little primality a",
+      remainder "let kept: [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (p ↑ a) a] ^ p little primality a",
     rejectContaining "a power is not one modulo a prime without coprimality" "cannot unify" $
-      remainder "let bad: [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (a power (p ∸ 1)) one] ^ p little_coprime primality a",
+      remainder "let bad: [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent ((p ∸ 1) ↑ a) one] ^ p little_coprime primality a",
     accepts "five is the reciprocal of three modulo seven" $
       modulo "let inverse:((+3 quotient~inside) · (+5 quotient~inside)) = @(7 ℤ_modulo) one ^ (7 nonnegative) congruent_to_= +15 +1 (comatch { factor ^ +2, difference ^ reflect })",
     rejectContaining "four is not the reciprocal of three modulo seven" "cannot unify +11 with +14" $
@@ -1852,4 +1857,4 @@ classLayoutCase files = firstModuleFault files \path name declarations ->
   where
     -- module paths keep the documented ascii spellings of symbolic terms.
     asciiName = concatMap \character -> fromMaybe [character] (lookup character spellings)
-    spellings = [('+', "add"), ('-', "negate"), ('/', "reciprocate"), ('÷', "divide"), ('⌊', "floor"), ('%', "divide_remainder"), ('·', "multiply"), ('⊑', "order_computed"), ('⊓', "meet"), ('⊔', "join"), ('⟂', "bottom"), ('⊤', "top"), ('≤', "order"), ('≍', "equal_computed"), ('=', "equal"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]
+    spellings = [('+', "add"), ('-', "negate"), ('/', "reciprocate"), ('÷', "divide"), ('⌈', "ceiling"), ('⌊', "floor"), ('%', "divide_remainder"), ('·', "multiply"), ('⊑', "order_computed"), ('⊓', "meet"), ('⊔', "join"), ('⟂', "bottom"), ('⊤', "top"), ('≤', "order"), ('≍', "equal_computed"), ('=', "equal"), ('∋', "contain"), ('⇒', "functor"), ('‖', "norm")]

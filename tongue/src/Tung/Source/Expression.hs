@@ -844,11 +844,15 @@ writtenLevel names Scope {scopeNames} = \case
       Name name
         | Just name `elem` scopeNames || isJust (lookupName name names) -> E.failure ("'" ++ name ++ "' nameth a value; a level name is a fresh name")
         | otherwise -> E.namedLevel name >>= maybe (E.failure ("the level '" ++ name ++ "' is not written in this declaration's type")) pure
-      LiteralExpression (NaturalValue count) -> pure (raise count LZero)
-      Application (Name "+") [Argument Explicit level, Argument Explicit (LiteralExpression (NaturalValue count))] -> raise count <$> written level
+      LiteralExpression (NaturalValue count) -> raised count LZero
+      Application (Name "+") [Argument Explicit level, Argument Explicit (LiteralExpression (NaturalValue count))] -> written level >>= raised count
       Application (Name "⊔") [Argument Explicit left, Argument Explicit right] -> LMax <$> written left <*> written right
       _ -> E.failure "a written level is a level name, a natural number, `u + n`, or `u ⊔ v`"
-    raise count level = iterate LSucc level !! fromIntegral count
+    -- a level is kept as its steps from a name or zero, so a great number
+    -- would only fill the memory.
+    raised count level
+      | count > 32 = E.failure "a written level goeth up by at most 32"
+      | otherwise = pure (raiseLevel (toInteger count) level)
 
 -- a written name, a field, or the family after `recur` that checking
 -- resolved to a global. an omitted implicit binder may wrap the term. a

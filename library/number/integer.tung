@@ -11,8 +11,6 @@ bring algebra/monoid_add.tung
 bring algebra/monoid_multiply.tung
 bring algebra/ring.tung
 bring algebra/ring_commutative.tung
-bring algebra/semigroup_add.tung
-bring algebra/semigroup_multiply.tung
 bring algebra/semiring.tung
 bring class/equal_computed_to_equal.tung
 bring class/hath_equal_computed.tung
@@ -29,7 +27,6 @@ bring order/order.tung
 bring order/order_computed_to_order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
-bring order/preorder.tung
 bring type/option.tung
 
 ## `ℤ` is a primitive type with arbitrary precision whose values are
@@ -128,7 +125,7 @@ let negate: [ℤ; ℤ] ^ 'negate_integer' foreign {
   n next_negative ^ (n next) nonnegative
 }
 
-let +_negate: [a: ℤ; (a add (a negate)) = +0] ^ match a {
+let add_negate: [a: ℤ; (a add (a negate)) = +0] ^ match a {
   0 nonnegative        ^ reflect,
   (m next) nonnegative ^ (m next) difference_self,
   n next_negative      ^ (n next) difference_self
@@ -701,7 +698,7 @@ bizen: ℤ semiring {
 
 bizen: ℤ hath_- { - ^ negate }
 
-bizen: ℤ group_+ { +_- ^ +_negate }
+bizen: ℤ group_+ { +_- ^ add_negate }
 
 bizen: ℤ ring {}
 

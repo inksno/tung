@@ -80,26 +80,21 @@ show let as_local: [l: span list; mark; mark] ^ {m ^ match m {
 
 ## the binders among a construct's marks are seen from themselves to its end,
 ## but for those that a construct within already gave a scope.
-show let scoped: [marks: mark list; stop: ℕ; mark list] ^ (
-  let done ^ (marks map {
-    s seen _ ^ s ‥ empty,
-    _        ^ empty
-  }) flat
-  let binders ^ (marks map {
-    s role name _ ^
-      (>{‥, 'typeParameter', 'headerPattern', 'parameter', empty} ∋ name) if
-        (s ‥ empty) empty,
-    _ ^ empty
-  }) flat
-  let scopes: [l, had: span list; mark list] ^ match l {
-    empty    ^ empty,
-    s ‥ rest ^
-      (s among had) if (rest scopes had)
-        ((s seen (comatch { start ^ s.start, stop ^ stop })) ‥
-          (rest scopes (s ‥ had)))
-  }
-  yield marks · (binders scopes done)
-)
+show let scoped: [marks: mark list; stop: ℕ; mark list] ^ (let done ^ (marks ¨ {
+  s seen _ ^ s ‥ empty,
+  _        ^ empty
+}) flat let binders ^ (marks ¨ {
+  s role name _ ^
+    (>{‥, 'typeParameter', 'headerPattern', 'parameter', empty} ∋ name) if
+      (s ‥ empty) empty,
+  _ ^ empty
+}) flat let scopes: [l, had: span list; mark list] ^ match l {
+  empty    ^ empty,
+  s ‥ rest ^
+    (s among had) if (rest scopes had)
+      ((s seen (comatch { start ^ s.start, stop ^ stop })) ‥
+        (rest scopes (s ‥ had)))
+} yield marks · (binders scopes done))
 
 ## a declaration's header is seen by the whole declaration, so what endeth with
 ## the header giveth its binders no scope.

@@ -101,7 +101,7 @@ import Tung.Source.Error qualified as Error
 import Tung.Source.Expression (inferExpression)
 import Tung.Source.Level (universeConflict, universeLeast)
 import Tung.Source.Module qualified as Modules
-import Tung.Source.Parse (SourceSnapshot, parseExpression, parseProgram, parseSource, recoverSnapshot, snapshotImportPaths, snapshotText, sourceSnapshot)
+import Tung.Source.Parse (SourceSnapshot, parseExpression, parseProgram, parseSource, recoverSnapshot, snapshotImportPaths, snapshotSorry, snapshotText, sourceSnapshot)
 import Tung.Source.Proof
 import Tung.Source.Scope
 import Tung.Source.Syntax
@@ -141,7 +141,11 @@ compileImportsCached directory keys known modules paths = do
 -- groups are never inserted, and no partial program escapeth this function.
 -- syntax recovery only retains complete declarations at safe boundaries.
 recoverSnapshotHoles :: Map.Map String SourceProgram -> ModuleId -> SourceSnapshot -> Map.Map String SourceSnapshot -> [Hole]
-recoverSnapshotHoles compiled owner source modules = sortOn (fmap spanStart . holeSpan) (reportHoles (recoverSnapshotReport compiled owner source modules))
+recoverSnapshotHoles compiled owner source modules
+  -- recovery checketh every declaration again, so a source with no `sorry`,
+  -- which hath no goal, is refused without it.
+  | snapshotSorry source = sortOn (fmap spanStart . holeSpan) (reportHoles (recoverSnapshotReport compiled owner source modules))
+  | otherwise = []
 
 -- the goals and resolved names of every declaration recovery can check.
 recoverSnapshotReport :: Map.Map String SourceProgram -> ModuleId -> SourceSnapshot -> Map.Map String SourceSnapshot -> Report

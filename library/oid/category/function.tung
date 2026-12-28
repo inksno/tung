@@ -17,8 +17,6 @@ bring oid/category/limit/initial.tung
 bring oid/category/limit/product.tung
 bring oid/category/limit/terminal.tung
 bring oid/category/monad.tung category_monad
-bring oid/category/natural.tung
-bring oid/semigroupoid.tung
 
 ## currying: pairing with `R` is left adjoint to functions from `R`. the
 ## unit pairth a value with each `R`, and the counit applieth a function to

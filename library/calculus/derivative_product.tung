@@ -1,7 +1,5 @@
 bring algebra/continuum.tung
-bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
 bring calculus/bound.tung
 bring calculus/derivative.tung
 bring calculus/derivative_rule.tung
@@ -111,7 +109,7 @@ let open_·
 
 let shared
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b;
-    hind: g₁ ∂ f₁ a b; c, e: R; held: c between a b; e_positive: e positive;
+    hind: g₁ ∂ f₁ a b; c, e: R; held: c ≬ a b; e_positive: e positive;
     i: (c g₀) size; j: (c g₁) size; h: (c f₀) size; k: (c f₁) size;
     (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a
       b c e) radius) truncate]

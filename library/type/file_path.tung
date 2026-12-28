@@ -1,4 +1,3 @@
-bring _foreign.tung
 bring algebra/hath_multiply.tung
 bring class/hath_to.tung
 bring effect/file.tung

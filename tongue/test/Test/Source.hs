@@ -252,6 +252,15 @@ recoveryTests =
         let blocked:(0 first) = 0 ^ sorry
         let independent:string ^ sorry
         """,
+    -- only `sorry` maketh a goal, so a source without one is not checked
+    -- again to be refused: `slow` would take a million million steps.
+    expectEq "a refused source without `sorry` is not checked again for goals" [] $
+      goals
+        """
+        let broken:ℕ ^ 'wrong'
+        let count:[ℕ;ℕ] ^ {0 ^ 0, n next ^ n count}
+        let slow:(1000000000000 count) = 0 ^ reflect
+        """,
     expectEq "a final yield retaineth its goal beside a declaration error" [("ℕ", [])] $
       goals "let broken:ℕ ^ 'wrong' yield (sorry:ℕ)",
     expectEq "a checked final yield retaineth its goal" (Right [("ℕ", [])]) $
@@ -471,6 +480,9 @@ writtenLevelTests =
     rejectContaining "a level name is fresh" "'u' nameth a value" (compile "let bad: [u: *; * @u] ^ u"),
     rejectContaining "a level is named in its declaration's type" "the level 'w' is not written" (compile "let bad: * @1 ^ * @w"),
     rejectContaining "a written level is built from names, numbers, + n, and ⊔" "a written level is" (compile "let bad: * @(u + u) ^ *"),
+    -- these numbers are 2^63 and 2^64 + 1, which no machine word holdeth.
+    rejectContaining "a written level is small" "at most 32" (compile "let bad: * @9223372036854775808 ^ *"),
+    rejectContaining "a written level's step doth not wrap" "at most 32" (compile "let bad: * @(u + 18446744073709551617) ^ *"),
     rejectContaining "a written universe is applied in parentheses" "`*` taketh one written level" (compile "let bad: * @u @v ^ *")
   ]
   where

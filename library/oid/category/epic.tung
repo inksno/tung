@@ -1,6 +1,5 @@
 bring equal.tung
 bring oid/category.tung
-bring oid/semigroupoid.tung
 
 ## epimorphism.
 show class epic: [@: object category; @a, @b: object; f: a ➝ b; *] {

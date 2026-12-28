@@ -1,11 +1,7 @@
-bring algebra/hath_zero.tung
 bring algebra/linear/determinant.tung
 bring algebra/linear/matrix.tung
-bring algebra/ring.tung
 bring algebra/ring_commutative.tung
 bring algebra/ring_solve.tung
-bring algebra/semiring.tung
-bring class/equal_computed_to_equal.tung
 bring class/hath_to.tung
 bring collection/list.tung
 bring equal.tung

@@ -24,9 +24,6 @@ bring order/order_computed_to_order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 bring order/prelattice.tung
-bring order/preorder.tung
-bring order/presemilattice_lower.tung
-bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 bring order/semilattice_upper_bounded.tung
@@ -56,9 +53,9 @@ let put_entry: [@: A order_total_decidable; (A ∧ ℕ) list; A; (A ∧ ℕ) lis
       ((b ⸴ k) ‥ (entry… put_entry a))
 }
 
-let map_if
+let ¨_if
   : [@A, @B: *; c: 𝟚; l₀, l₁: A list; f: [A; B];
-    ((c if l₀ l₁) map f) = (c if (l₀ map f) (l₁ map f))]
+    ((c if l₀ l₁) ¨ f) = (c if (l₀ ¨ f) (l₁ ¨ f))]
   ^ match c {
     yea ^ reflect,
     nay ^ reflect
@@ -67,23 +64,22 @@ let map_if
 ## putting into the entries putteth into their values.
 let put_keys
   : [@: A order_total_decidable; entry…: (A ∧ ℕ) list; a: A;
-    ((entry… put_entry a) map project₀) =
-      ((entry… map project₀) set_list~put a)]
+    ((entry… put_entry a) ¨ project₀) = ((entry… ¨ project₀) set_list~put a)]
   ^ match entry… {
     list~empty         ^ reflect,
     (b ⸴ k) ‥ leftover ^ >{transit,
-      (a ⊑ b) map_if
+      (a ⊑ b) ¨_if
         ((b ⊑ a) if ((b ⸴ (k next)) ‥ leftover)
           ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover))) ((b ⸴ k) ‥ (leftover put_entry a))
         project₀,
-      {c ^ (a ⊑ b) if c (b ‥ ((leftover put_entry a) map project₀))} leibnitz
-        ((b ⊑ a) map_if ((b ⸴ (k next)) ‥ leftover)
+      {c ^ (a ⊑ b) if c (b ‥ ((leftover put_entry a) ¨ project₀))} leibnitz
+        ((b ⊑ a) ¨_if ((b ⸴ (k next)) ‥ leftover)
           ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover)) project₀),
       {
         c ^
           (a ⊑ b) if
-            ((b ⊑ a) if (b ‥ (leftover map project₀))
-              (a ‥ (b ‥ (leftover map project₀)))) (b ‥ c)
+            ((b ⊑ a) if (b ‥ (leftover ¨ project₀))
+              (a ‥ (b ‥ (leftover ¨ project₀)))) (b ‥ c)
       } leibnitz (leftover put_keys a)
     }
   }
@@ -96,11 +92,11 @@ show let put
   : [@: A order_total_decidable; entry… counted held: A bag; a: A; A bag]
   ^ (entry… put_entry a) counted
     (((entry… put_entry a) keys_sorted) holdeth_from
-      (((entry… put_keys a) symmetry) rewrite @(A list) @((entry… map project₀)
-        set_list~put a) @((entry… put_entry a) map project₀) @{
+      (((entry… put_keys a) symmetry) rewrite @(A list) @((entry… ¨ project₀)
+        set_list~put a) @((entry… put_entry a) ¨ project₀) @{
           l ^ (l sorted) = yea
         }
-        ((entry… map project₀) put_sorted a
+        ((entry… ¨ project₀) put_sorted a
           ((entry… keys_sorted) holdeth_to held))))
 
 let put_below
@@ -277,7 +273,7 @@ bizen: [@: A order_total_decidable; (A list) hath_to (A bag)] {
 
 ## each value with how many times the bag holdeth it, in increasing order.
 bizen: [@: A order_total_decidable; (A bag) hath_to ((A ∧ ℕ) list)] {
-  (entry… counted _) convert ^ entry… map {a ⸴ k ^ a ⸴ (k next)}
+  (entry… counted _) convert ^ entry… ¨ {a ⸴ k ^ a ⸴ (k next)}
 }
 
 ## how many times the bag holdeth `a`.

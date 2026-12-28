@@ -1,5 +1,4 @@
 bring algebra/field.tung
-bring algebra/module.tung
 bring algebra/normed.tung
 bring algebra/semiring.tung
 bring class/hath_distance.tung

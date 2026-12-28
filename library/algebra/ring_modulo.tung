@@ -116,13 +116,12 @@ show let congruent_·
   }
 
 ## equal powers of congruent values are congruent.
-show let congruent_power
+show let congruent_↑
   : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b; m: ℕ;
-    n congruent (a power m) (b power m)]
+    n congruent (m ↑ a) (m ↑ b)]
   ^ match m {
     0      ^ n =_to_congruent equal~reflect,
-    k next ^
-      n congruent_· a b (a power k) (b power k) r (n congruent_power a b r k)
+    k next ^ n congruent_· a b (k ↑ a) (k ↑ b) r (n congruent_↑ a b r k)
   }
 
 show let congruent_-

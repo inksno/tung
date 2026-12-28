@@ -72,17 +72,13 @@ show let topology_part: [@: R continuum; P: [R; truth]; (P member) topology] ^ {
     } held
 }
 
-let between_is_proposition
-  : [@: R continuum; a, b, c: R; (c between a b) is_proposition]
+let ≬_is_proposition: [@: R continuum; a, b, c: R; (c ≬ a b) is_proposition]
   ^ ((c + (a -)) nonnegative_is_proposition) ∧_is_proposition
     ((b + (c -)) nonnegative_is_proposition)
 
 ## the values from `a` to `b`.
 show let interval: [@: R continuum; a, b: R; R; truth] ^ {
-  c ^ comatch {
-    main                ^ c between a b,
-    main_is_proposition ^ a between_is_proposition b c
-  }
+  c ^ comatch { main ^ c ≬ a b, main_is_proposition ^ a ≬_is_proposition b c }
 }
 
 ## the whole line, as a part of itself.

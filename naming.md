@@ -8,7 +8,7 @@ paths, and library comments.
 ## choosing a word
 
 - a concept with a standard mathematical symbol taketh the symbol where it is
-  free and hath one meaning, as `∏`, `×`, and `⌊`. where a type is a lattice,
+  free and hath one meaning, as `∏`, `×`, `⌊`, and `⌈`. where a type is a lattice,
   its meet, join, and least value are `⊓`, `⊔`, and `⟂`, with no names of
   their own, as for `set` and `powerset`. an abbreviation such as
   `ker` or `det` is no symbol: write the word.

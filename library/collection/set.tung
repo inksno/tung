@@ -22,9 +22,6 @@ bring order/order_computed_to_order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 bring order/prelattice.tung
-bring order/preorder.tung
-bring order/presemilattice_lower.tung
-bring order/presemilattice_upper.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 bring order/semilattice_upper_bounded.tung

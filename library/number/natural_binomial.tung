@@ -1,4 +1,3 @@
-bring algebra/monoid_multiply.tung
 bring algebra/power.tung
 bring algebra/semiring.tung
 bring equal.tung
@@ -101,35 +100,35 @@ let +_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ^ >{transit,
 }
 
 ## where `n choose (j next)` is not zero, `j` is below `n`, so
-## `b power (n ∸ j)` hath one more `b` than `b power (n ∸ (j next))`.
-let choose_power
+## `(n ∸ j) ↑ b` hath one more `b` than `(n ∸ (j next)) ↑ b`.
+let choose_↑
   : [n, j, r, b: ℕ;
-    ((n choose (j next)) · (r · (b power (n ∸ j)))) =
-      ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))]
+    ((n choose (j next)) · (r · ((n ∸ j) ↑ b))) =
+      ((n choose (j next)) · ((r · ((n ∸ (j next)) ↑ b)) · b))]
   ^ ((j next) ⊑ n) inspect @𝟚 @{
     _ ^
-      ((n choose (j next)) · (r · (b power (n ∸ j)))) =
-        ((n choose (j next)) · ((r · (b power (n ∸ (j next)))) · b))
+      ((n choose (j next)) · (r · ((n ∸ j) ↑ b))) =
+        ((n choose (j next)) · ((r · ((n ∸ (j next)) ↑ b)) · b))
   } {
     yea, below ^
-      ({c ^ (n choose (j next)) · (r · (b power c))} leibnitz
-        (n ∸_next j below)) transit
+      ({c ^ (n choose (j next)) · (r · (c ↑ b))} leibnitz (n ∸_next j below))
+        transit
         (((n choose (j next)) · _) leibnitz
-          (((r ·) leibnitz ((b power_· (n ∸ (j next))) symmetry)) transit
-            ((r ·_· (b power (n ∸ (j next))) b) symmetry))),
+          (((r ·) leibnitz (((n ∸ (j next)) ↑_commute b) symmetry)) transit
+            ((r ·_· ((n ∸ (j next)) ↑ b) b) symmetry))),
     nay, above ^ (
       let no_way ^ n choose_above (j next) (j <_nay n above)
       yield >{transit,
-        (_ · (r · (b power (n ∸ j)))) leibnitz no_way,
-        (r · (b power (n ∸ j))) zero_·,
-        (((r · (b power (n ∸ (j next)))) · b) zero_·) symmetry,
-        ((_ · ((r · (b power (n ∸ (j next)))) · b)) leibnitz no_way) symmetry
+        (_ · (r · ((n ∸ j) ↑ b))) leibnitz no_way,
+        (r · ((n ∸ j) ↑ b)) zero_·,
+        (((r · ((n ∸ (j next)) ↑ b)) · b) zero_·) symmetry,
+        ((_ · ((r · ((n ∸ (j next)) ↑ b)) · b)) leibnitz no_way) symmetry
       }
     )
   }
 
-## the `k`th term of `(a + b) power n`.
-let term: [a, b, n, k: ℕ; ℕ] ^ (n choose k) · ((a power k) · (b power (n ∸ k)))
+## the `k`th term of `n ↑ (a + b)`.
+let term: [a, b, n, k: ℕ; ℕ] ^ (n choose k) · ((k ↑ a) · ((n ∸ k) ↑ b))
 
 ## pascal's rule on terms: a term of the next power gathereth the term below
 ## it times `a` and the term beside it times `b`.
@@ -138,29 +137,28 @@ let term_next
     (a term b (m next) (j next)) =
       (((a term b m j) · a) + ((a term b m (j next)) · b))]
   ^ (
-    let p ^ a power j
-    let c ^ (a · p) · (b power (m ∸ j))
+    let p ^ j ↑ a
+    let c ^ (a · p) · ((m ∸ j) ↑ b)
     yield >{transit,
       (m choose j) +_· (m choose (j next)) c,
       (_ + ((m choose (j next)) · c)) leibnitz
         ((((m choose j) · _) leibnitz
-          (((_ · (b power (m ∸ j))) leibnitz ((a power_· j) symmetry)) transit
-            (p ·_commute_hind a (b power (m ∸ j))))) transit
-          (((m choose j) ·_· (p · (b power (m ∸ j))) a) symmetry)),
+          (((_ · ((m ∸ j) ↑ b)) leibnitz ((j ↑_commute a) symmetry)) transit
+            (p ·_commute_hind a ((m ∸ j) ↑ b)))) transit
+          (((m choose j) ·_· (p · ((m ∸ j) ↑ b)) a) symmetry)),
       (((a term b m j) · a) + _) leibnitz
-        ((m choose_power j (a · p) b) transit
-          (((m choose (j next)) ·_· ((a · p) · (b power (m ∸ (j next)))) b)
+        ((m choose_↑ j (a · p) b) transit
+          (((m choose (j next)) ·_· ((a · p) · ((m ∸ (j next)) ↑ b)) b)
             symmetry))
     }
   )
 
-## the binomial theorem: `(a + b) power n` is the sum, over `k` up to `n`, of
-## `n choose k` times `a power k` times `b power (n ∸ k)`. it is stated over
+## the binomial theorem: `n ↑ (a + b)` is the sum, over `k` up to `n`, of
+## `n choose k` times `k ↑ a` times `(n ∸ k) ↑ b`. it is stated over
 ## `ℕ`; a commutative semiring class would carry it further.
 show let binomial
   : [a, b, n: ℕ;
-    ((a + b) power n) =
-      ((n next) Σ {k ^ (n choose k) · ((a power k) · (b power (n ∸ k)))})]
+    (n ↑ (a + b)) = ((n next) Σ {k ^ (n choose k) · ((k ↑ a) · ((n ∸ k) ↑ b))})]
   ^ match n {
     0      ^ reflect,
     m next ^ (
@@ -169,22 +167,21 @@ show let binomial
       let with_b ^ {k ^ (a term b m k) · b}
       let last: ((m next) with_b) = 0 ^ >{transit,
         (_ · b) leibnitz
-          ((_ · ((a power (m next)) · (b power (m ∸ (m next))))) leibnitz
+          ((_ · (((m next) ↑ a) · ((m ∸ (m next)) ↑ b))) leibnitz
             (m choose_above (m next) (m <_next))),
-        (_ · b) leibnitz
-          (((a power (m next)) · (b power (m ∸ (m next)))) zero_·),
+        (_ · b) leibnitz ((((m next) ↑ a) · ((m ∸ (m next)) ↑ b)) zero_·),
         b zero_·
       }
       let first: (0 with_b) = (a term b (m next) 0) ^ >{transit,
-        (_ · b) leibnitz ((_ · (one · (b power m))) leibnitz (m choose_zero)),
-        (_ · b) leibnitz ((one · (b power m)) one_·),
-        (_ · b) leibnitz ((b power m) one_·),
-        b power_· m,
-        ((b · (b power m)) one_·) symmetry,
-        ((one · (b · (b power m))) one_·) symmetry
+        (_ · b) leibnitz ((_ · (one · (m ↑ b))) leibnitz (m choose_zero)),
+        (_ · b) leibnitz ((one · (m ↑ b)) one_·),
+        (_ · b) leibnitz ((m ↑ b) one_·),
+        m ↑_commute b,
+        ((b · (m ↑ b)) one_·) symmetry,
+        ((one · (b · (m ↑ b))) one_·) symmetry
       }
       yield >{transit,
-        ((a + b) power_· m) symmetry,
+        (m ↑_commute (a + b)) symmetry,
         (_ · (a + b)) leibnitz (a binomial b m),
         s ·_+ a b,
         (_ + (s · b)) leibnitz ((m next) Σ_· (a term b m) a),

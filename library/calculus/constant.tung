@@ -10,7 +10,7 @@ bring logic/or.tung
 
 # a function whose derivative is zero is constant: the integral of zero is the
 # difference of its ends, and of the ends of any constant.
-let constant_between
+let constant_≬
   : [@: R continuum; f: [R; R]; a, b: R; order: a ≤ b;
     law: {_: R ^ zero} ∂ f a b; (a f) = (b f)]
   ^ (
@@ -31,7 +31,7 @@ let constant_between
 show let constant
   : [@: R continuum; g, f: [R; R]; a, b: R; order: a ≤ b; law: g ∂ f a b;
     level: [x: R; (x g) = zero]; (a f) = (b f)]
-  ^ f constant_between a b order
+  ^ f constant_≬ a b order
     ((level extend) rewrite @[R; R] @g @{_ ^ zero} @{h ^ h ∂ f a b} law)
 
 ## one whose derivative is zero everywhere is equal at any two values.

@@ -3,8 +3,8 @@ bring finite/two.tung
 bring order/lattice_bounded.tung
 bring order/lattice_distributive.tung
 bring order/order_computed_to_order.tung
-bring order/order_decidable.tung
 bring order/order_total_decidable.tung
+bring order/presemilattice_lower.tung
 
 show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
   ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
@@ -74,9 +74,6 @@ show let ⇨_to_≤: [@: carrier heyting; a, b: carrier; equal: (a ⇨ b) = ⊤;
   ^ a ≤_transit (⊤ ⊓ a) b (a ≤_⊓ ⊤ a (a ≤_⊤) (a ≤_reflect))
     (⊤ ⇨_≤_⊓ a b
       ((equal symmetry) rewrite @carrier @⊤ @(a ⇨ b) @(⊤ ≤) (⊤ ≤_reflect)))
-
-let ⊓_commute_≤: [@: carrier heyting; a, b: carrier; (a ⊓ b) ≤ (b ⊓ a)]
-  ^ (a ⊓ b) ≤_⊓ b a (a ⊓_≤_hind b) (a ⊓_≤_fore b)
 
 ## a value is at most the denial of its denial, where `b` is `⟂`.
 show let ≤_⇨_⇨: [@: carrier heyting; a, b: carrier; a ≤ ((a ⇨ b) ⇨ b)]

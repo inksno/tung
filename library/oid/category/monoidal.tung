@@ -4,7 +4,6 @@ bring logic/and.tung
 bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/isomorphism.tung
-bring oid/semigroupoid.tung
 
 show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map
 

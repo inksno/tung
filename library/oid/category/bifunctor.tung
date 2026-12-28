@@ -3,7 +3,6 @@ bring equal.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/product.tung
-bring oid/semigroupoid.tung
 
 ## bifunctor.
 show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
