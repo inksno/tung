@@ -407,13 +407,7 @@ bizen: [@: A order_total_decidable; (A bag) ⊑_to_≤] {
 }
 
 bizen: [@: A order_total_decidable; (A bag) order_decidable] {
-  a ⊑_reflect        ^ a ≤_⊑ a (a ≤_reflect),
-  a ⊑_antisymmetry b ^
-    (a ⊑ b) ⊑_yea_chain (b ⊑ a) (a ≍ b) {
-      below, above ^
-        (a ≍) yea_transport (a ≤_= b (a ⊑_≤ b below) (b ⊑_≤ a above))
-          (a ≍_reflect)
-    },
+  a ⊑_reflect     ^ a ≤_⊑ a (a ≤_reflect),
   a ⊑_transit b c ^
     (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c) {
       first, hind ^ a ≤_⊑ c (a ≤_transit b c (a ⊑_≤ b first) (b ⊑_≤ c hind))

@@ -116,12 +116,13 @@ let ⊑_reflect: [a: ℕ; (a ⊑ a) = yea] ^ match a {
   a′ next ^ a′ ⊑_reflect
 }
 
-let ⊑_antisymmetry: [a, b: ℕ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea] ^ match a, b {
-  0,       0       ^ reflect,
-  0,       _ next  ^ reflect,
-  _ next,  0       ^ reflect,
-  a′ next, b′ next ^ a′ ⊑_antisymmetry b′
-}
+let ⊑_=: [a, b: ℕ; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
+  ^ match a, b {
+    0,       0       ^ reflect,
+    0,       _ next  ^ match above {},
+    _ next,  0       ^ match below {},
+    a′ next, b′ next ^ next leibnitz (a′ ⊑_= b′ below above)
+  }
 
 let ⊑_transit: [a, b, c: ℕ; >{⊑, a ⊑ b, b ⊑ c, a ⊑ c} = yea] ^ match a, b, c {
   0, _, _ ^ match b ⊑ c {
@@ -206,14 +207,9 @@ let ·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ match c {
 }
 
 bizen: ℕ order_decidable {
-  ⊑_reflect      ^ ⊑_reflect,
-  ⊑_antisymmetry ^ ⊑_antisymmetry,
-  ⊑_transit      ^ ⊑_transit,
-  ## antisymmetry holdeth in `=`, by sound equality.
-  a ⊑_= b below above ^
-    a ≍_= b
-      ((_ ⊑ (a ≍ b)) yea_transport above
-        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below (a ⊑_antisymmetry b)))
+  ⊑_reflect ^ ⊑_reflect,
+  ⊑_transit ^ ⊑_transit,
+  ⊑_=       ^ ⊑_=
 }
 
 bizen: ℕ order_total_decidable { ⊑_total ^ ⊑_total }

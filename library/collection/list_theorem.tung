@@ -146,11 +146,11 @@ show let reverse_·
 ## reversing twice giveth the list back.
 show let reverse_reverse: [@A: *; l: A list; ((l reverse) reverse) = l]
   ^ match l {
-    empty            ^ reflect,
-    first ‥ leftover ^ >{transit,
-      reverse leibnitz (leftover reverse_onto (first ‥ empty)),
-      (leftover reverse) reverse_· (first ‥ empty),
-      (first ‥) leibnitz (leftover reverse_reverse)
+    empty        ^ reflect,
+    first ‥ rest ^ >{transit,
+      reverse leibnitz (rest reverse_onto (first ‥ empty)),
+      (rest reverse) reverse_· (first ‥ empty),
+      (first ‥) leibnitz (rest reverse_reverse)
     }
   }
 

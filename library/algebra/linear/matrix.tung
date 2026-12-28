@@ -1,3 +1,4 @@
+bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -157,7 +158,7 @@ let ·_zero
   }
 
 ## square matrices are a ring, which doth not commute in general.
-bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) ring] {
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) semiring] {
   A +_+ B C ^
     ((A + B) + C) extend (A + (B + C)) {
       i, j ^ (i A.at j) +_+ (i B.at j) (i C.at j)
@@ -172,9 +173,14 @@ bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) ring] {
   A ·_+ B C ^ A multiply_+ B C,
   A +_· B C ^ A +_multiply B C,
   A zero_·  ^ A zero_·,
-  A ·_zero  ^ A ·_zero,
-  A +_-     ^ (A + (A -)) extend hath_zero~zero {i, j ^ (i A.at j) +_-}
+  A ·_zero  ^ A ·_zero
 }
+
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) group_+] {
+  A +_- ^ (A + (A -)) extend hath_zero~zero {i, j ^ (i A.at j) +_-}
+}
+
+bizen: [@: carrier ring; @n: ℕ; (carrier matrix n n) ring] {}
 
 ## changing a product about changeth the order of its factors.
 show let transpose_multiply

@@ -4,7 +4,7 @@ bring finite/three.tung
 bring finite/two.tung
 bring order/order_decidable.tung
 
-show ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=
+show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=
 
 ## a boolean partial order in which every pair is comparable.
 show class order_total_decidable: [A: *; *] A order_decidable {

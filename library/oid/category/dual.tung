@@ -24,8 +24,7 @@ bizen: [@: object category; (object dual) category] {
 
 bizen: [@: object groupoid; (object dual) groupoid] {
   f invert   ^ f invert @object,
-  f ▽_invert ^ f invert_▽ @object,
-  f invert_▽ ^ f groupoid~▽_invert @object
+  f ▽_invert ^ f invert_▽ @object
 }
 
 ## a functor is a functor between the duals of its categories.

@@ -21,11 +21,6 @@ show let +_trade
   ^ a semigroup_add~+_trade b c d (b +_commute c)
 
 bizen: [@: carrier semiring; @domain: *; [domain; carrier] semiring] {
-  f + g a       ^ (a f) + (a g),
-  _ zero        ^ zero,
-  f +_+ g h     ^ {a ^ (a f) +_+ (a g) (a h)} extend,
-  f zero_+      ^ {a ^ (a f) zero_+} extend,
-  f +_zero      ^ {a ^ (a f) +_zero} extend,
   f +_commute g ^ {a ^ (a f) +_commute (a g)} extend,
   f ·_+ g h     ^ {a ^ (a f) ·_+ (a g) (a h)} extend,
   f +_· g h     ^ {a ^ (a f) +_· (a g) (a h)} extend,

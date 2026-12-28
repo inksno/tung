@@ -9,6 +9,7 @@ module Tung
     Placement (..),
     lexPieces,
     renderPiece,
+    outlineSource,
     tokenSpan,
     Tree (..),
     Leaf (..),
@@ -63,6 +64,7 @@ import Tung.Identity
 import Tung.Library (axiomPolicy, cacheDirectory, findManifest, proofAxiomPolicy, readLibraryImportFiles, readLibraryImports, resolveLibraryRoots)
 import Tung.Primitive
 import Tung.Project
+import Tung.Source.Outline (outlineSource)
 import Tung.Source.Parse (sourceTree)
 import Tung.Token (Piece (..), PieceKind (..), Placement (..), SourceFailure (..), SourceSpan (..), Token (..), keywordNames, lexPieces, lexTokens, renderPiece, specialNameChars, tokenSpan)
 

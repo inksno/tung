@@ -1,6 +1,7 @@
 bring algebra/group_homomorphism.tung
 bring algebra/ideal.tung
 bring algebra/ring.tung
+bring algebra/subgroup.tung
 bring equal.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
@@ -51,9 +52,7 @@ show let kernel_is_ideal
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     (f kernel) is_ideal]
   ^ comatch {
-    zero_in       ^ f zero_main,
-    +_in          ^ f.homomorphism kernel_+,
-    -_in          ^ f.homomorphism kernel_-,
+    is_subgroup   ^ f.homomorphism kernel_is_subgroup,
     r ·_in a in_a ^ >{transit,
       r f.·_main a,
       ((r f.main) ·) leibnitz in_a,

@@ -6,8 +6,8 @@ bring logic/and.tung
 bring order/order_total_decidable.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, %, ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry,
-  ⊑_transit, ⊑_=, ⊑_total
+  +_·, zero_·, ·_zero, -, -+, +_-, -_+, %, ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏,
+  ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total
 
 ## euclidean division, whose remainder lieth between zero and the divisor's
 ## norm. dividing by zero giveth the quotient zero and the dividend as

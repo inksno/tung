@@ -6,9 +6,22 @@ show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity
 
 show class groupoid: [object: *; *] object category {
   invert  : [@a, @b: object; a ➝ b; b ➝ a],
-  ▽_invert: [@a, @b: object; f: a ➝ b; (f ▽ (f invert)) = identity],
-  invert_▽: [@a, @b: object; f: a ➝ b; ((f invert) ▽ f) = identity]
+  ▽_invert: [@a, @b: object; f: a ➝ b; (f ▽ (f invert)) = identity]
 }
+
+## an inverse on the hind side is one on the fore side too, since the inverse
+## hath an inverse itself.
+show let invert_▽
+  : [@: object groupoid; @a, @b: object; f: a ➝ b; ((f invert) ▽ f) = identity]
+  ^ >{transit,
+    (((f invert) ▽ f) ▽_identity) symmetry,
+    (((f invert) ▽ f) ▽) leibnitz (((f invert) ▽_invert) symmetry),
+    (f invert) ▽_▽ f ((f invert) ▽ ((f invert) invert)),
+    ((f invert) ▽) leibnitz ((f ▽_▽ (f invert) ((f invert) invert)) symmetry),
+    {g ^ (f invert) ▽ (g ▽ ((f invert) invert))} leibnitz (f ▽_invert),
+    ((f invert) ▽) leibnitz (((f invert) invert) identity_▽),
+    (f invert) ▽_invert
+  }
 
 ## the inverse is unique.
 show let invert_unique

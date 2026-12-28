@@ -73,9 +73,8 @@ bizen: string ≍_to_= {
 }
 
 bizen: string order_decidable {
-  a ⊑_reflect        ^ (a string_to_list) ⊑_reflect,
-  a ⊑_antisymmetry b ^ (a string_to_list) ⊑_antisymmetry (b string_to_list),
-  a ⊑_transit b c    ^
+  a ⊑_reflect     ^ (a string_to_list) ⊑_reflect,
+  a ⊑_transit b c ^
     (a string_to_list) ⊑_transit (b string_to_list) (c string_to_list),
   a ⊑_= b below above ^
     a to_injective b ((a string_to_list) ⊑_= (b string_to_list) below above)

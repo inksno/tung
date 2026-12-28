@@ -4,7 +4,7 @@ bring equal.tung
 bring number/natural.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-
+  +_·, zero_·, ·_zero, -, -+, +_-, -_+
 
 ## a ring whose multiplication commuteth.
 show class ring_commutative: [carrier: *; *] carrier ring {

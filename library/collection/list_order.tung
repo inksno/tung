@@ -40,16 +40,6 @@ let step_reflect: [a, t: 𝟚; held: a = yea; tails: t = yea; (a step a t) = yea
     nay ^ match held {}
   }
 
-let step_antisymmetry
-  : [a, b, s, l, m, t: 𝟚; held: >{⊑, a, b, s} = yea; tails: >{⊑, l, m, t} = yea;
-    >{⊑, a step b l, b step a m, s if t nay} = yea]
-  ^ match a, b, s {
-    nay, _,   _   ^ reflect,
-    yea, nay, _   ^ reflect,
-    yea, yea, nay ^ match held {},
-    yea, yea, yea ^ tails
-  }
-
 let step_transit
   : [ab, ba, bc, cb, ac, ca, l, m, n: 𝟚; abc: >{⊑, ab, bc, ac} = yea;
     cba: >{⊑, cb, ba, ca} = yea; bca: >{⊑, bc, ca, ba} = yea;
@@ -109,19 +99,6 @@ let ⊑_reflect
         (a order_decidable~⊑_reflect) (a… ⊑_reflect)
   }
 
-let ⊑_antisymmetry
-  : [@: A order_total_decidable; l₀, l₁: A list;
-    >{⊑, l₀ at_most_computed l₁, l₁ at_most_computed l₀, l₀ ≍ l₁} = yea]
-  ^ match l₀, l₁ {
-    empty,  empty  ^ reflect,
-    empty,  _ ‥ _  ^ reflect,
-    _ ‥ _,  empty  ^ reflect,
-    a ‥ a…, b ‥ b… ^
-      (a ⊑ b) step_antisymmetry (b ⊑ a) (a ≍ b) (a… at_most_computed b…)
-        (b… at_most_computed a…) (a… ≍ b…) (a order_decidable~⊑_antisymmetry b)
-        (a… ⊑_antisymmetry b…)
-  }
-
 let ⊑_transit
   : [@: A order_total_decidable; l₀, l₁, l₂: A list;
     >{⊑, l₀ at_most_computed l₁, l₁ at_most_computed l₂, l₀ at_most_computed l₂}
@@ -175,10 +152,9 @@ let ⊑_=
   }
 
 bizen: [@: A order_total_decidable; (A list) order_decidable] {
-  ⊑_reflect      ^ ⊑_reflect,
-  ⊑_antisymmetry ^ ⊑_antisymmetry,
-  ⊑_transit      ^ ⊑_transit,
-  ⊑_=            ^ ⊑_=
+  ⊑_reflect ^ ⊑_reflect,
+  ⊑_transit ^ ⊑_transit,
+  ⊑_=       ^ ⊑_=
 }
 
 bizen: [@: A order_total_decidable; (A list) order_total_decidable] {

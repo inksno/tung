@@ -5,29 +5,14 @@ bring equal.tung
 bring finite/two.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+
+  +_·, zero_·, ·_zero, -, -+, +_-, -_+
 
-## a semiring with negation. `ring` reacheth `+` only through `semiring`;
-## the bizen below maketh every ring a `group_+` through that same addition,
-## so laws about a ring and its additive group share one dictionary.
-show class ring: [carrier: *; *] carrier semiring, carrier hath_- {
-  +_-: [a: carrier; (a + (a -)) = zero]
-}
+## a semiring whose additive monoid is a group.
+show class ring: [carrier: *; *] carrier semiring, carrier group_+ {}
 
-bizen: [@: carrier ring; carrier group_+] {
-  a +_- ^ a +_-,
-  a -_+ ^ ((a -) +_commute a) transit (a +_-)
-}
+bizen: [@: codomain ring; @domain: *; [domain; codomain] ring] {}
 
-bizen: [@: codomain ring; @domain: *; [domain; codomain] ring] {
-  f - a ^ (a f) -,
-  f +_- ^ {a ^ (a f) +_-} extend
-}
-
-bizen: 𝟚 ring { +_- ^ {
-  nay;
-  yea ^ reflect
-} }
+bizen: 𝟚 ring {}
 
 ## a negated fore factor negateth the product.
 show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]

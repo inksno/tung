@@ -37,6 +37,7 @@ main = do
     ["--library-paths", path] -> listLibraryPaths path
     ["--check", path] -> checkFile strict path
     ["--pieces", path] -> readFile path >>= putStr . concatMap ((++ "\n") . renderPiece) . lexPieces
+    ["--parse", path] -> readFile path >>= putStr . unlines . outlineSource
     ["--tidy-stdin"] -> getContents >>= either (\message -> putStrLn ("tidy error: " ++ message) >> exitFailure) putStr . formatSource
     "--tidy" : paths | not (null paths) -> mapM formatFile paths >>= \results -> unless (and results) exitFailure
     ["--help"] -> putStr usage
@@ -196,6 +197,7 @@ usage =
          tung --tidy <file.tung>...
          tung --tidy-stdin
          tung --pieces <file.tung>
+         tung --parse <file.tung>
          tung --language-metadata
          tung --library-paths [project-path]
 
@@ -204,5 +206,6 @@ usage =
   --allow-axiom <name> may precede --name repeatedly; --no-axiom alloweth none.
   without either option, --name useth the nearest tung.yaml proof policy.
   --pieces printeth each lexed piece's utf-16 span and kind, one per line.
+  --parse printeth the syntax that a file parseth to, one node per line.
 
   """

@@ -104,23 +104,6 @@ bizen: ℤ hath_⊑ { ⊑ ^ at_most_computed }
 
 # the laws below are proved by sign cases, using the `ℕ` laws.
 
-## antisymmetry with the comparisons of `ℕ` reversed, as for negative
-## values.
-let antisymmetry_reversed: [a, b: ℕ; >{⊑, b ⊑ a, a ⊑ b, a ≍ b} = yea]
-  ^ match a, b {
-    0,       0       ^ reflect,
-    0,       _ next  ^ reflect,
-    _ next,  0       ^ reflect,
-    a′ next, b′ next ^ a′ antisymmetry_reversed b′
-  }
-
-let ⊑_antisymmetry: [a, b: ℤ; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea] ^ match a, b {
-  m nonnegative,   n nonnegative   ^ m order_decidable~⊑_antisymmetry n,
-  _ nonnegative,   _ next_negative ^ reflect,
-  _ next_negative, _ nonnegative   ^ reflect,
-  m next_negative, n next_negative ^ m antisymmetry_reversed n
-}
-
 ## transitivity with the comparisons of `ℕ` reversed.
 let transit_reversed: [a, b, c: ℕ; >{⊑, b ⊑ a, c ⊑ b, c ⊑ a} = yea]
   ^ match a, b, c {
@@ -362,8 +345,7 @@ bizen: ℤ order_decidable {
     m nonnegative   ^ m ⊑_reflect,
     m next_negative ^ m ⊑_reflect
   },
-  ⊑_antisymmetry ^ ⊑_antisymmetry,
-  ⊑_transit      ^ {
+  ⊑_transit ^ {
     m nonnegative, n nonnegative, o nonnegative   ^ m ⊑_transit n o,
     m nonnegative, n nonnegative, _ next_negative ^ match m ⊑ n {
       yea;
@@ -381,11 +363,14 @@ bizen: ℤ order_decidable {
     },
     m next_negative, n next_negative, o next_negative ^ m transit_reversed n o
   },
-  ## antisymmetry holdeth in `=`, by sound equality.
-  a ⊑_= b below above ^
-    a ≍_= b
-      ((_ ⊑ (a ≍ b)) yea_transport above
-        ({c ^ >{⊑, c, b ⊑ a, a ≍ b}} yea_transport below (a ⊑_antisymmetry b)))
+  ⊑_= ^ {
+    m nonnegative, n nonnegative, below, above ^
+      nonnegative leibnitz (m ⊑_= n below above),
+    _ nonnegative,   _ next_negative, below, _     ^ match below {},
+    _ next_negative, _ nonnegative,   _,     above ^ match above {},
+    m next_negative, n next_negative, below, above ^
+      next_negative leibnitz (m ⊑_= n above below)
+  }
 }
 
 bizen: ℤ order_total_decidable { ⊑_total ^ {
@@ -716,7 +701,9 @@ bizen: ℤ semiring {
 
 bizen: ℤ hath_- { - ^ negate }
 
-bizen: ℤ ring { +_- ^ +_negate }
+bizen: ℤ group_+ { +_- ^ +_negate }
+
+bizen: ℤ ring {}
 
 bizen: ℤ ring_commutative { ·_commute ^ ·_commute }
 

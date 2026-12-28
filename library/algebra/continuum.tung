@@ -12,7 +12,8 @@ bring logic/or.tung
 bring number/natural.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, ring_commutative~+_-, ring_commutative~·_commute
+  +_·, zero_·, ·_zero, -, -+, ring_commutative~+_-, ring_commutative~-_+,
+  ring_commutative~·_commute
 
 ## a value added to itself `n` times.
 show let times: [@: carrier ring_commutative; ℕ; carrier; carrier] ^ {

@@ -7,8 +7,19 @@ show ·, ·_·, one, one_·, ·_one, /, /·
 
 ## multiplicative group.
 show class group_·: [carrier: *; *] carrier monoid_·, carrier hath_/ {
-  ·_/: [a: carrier; (a · (a /)) = one],
-  /_·: [a: carrier; ((a /) · a) = one]
+  ·_/: [a: carrier; (a · (a /)) = one]
+}
+
+## an inverse on the hind side is one on the fore side too, since the inverse
+## hath an inverse itself.
+show let /_·: [@: carrier group_·; a: carrier; ((a /) · a) = one] ^ >{transit,
+  (((a /) · a) ·_one) symmetry,
+  (((a /) · a) ·) leibnitz (((a /) ·_/) symmetry),
+  (a /) ·_· a ((a /) · ((a /) /)),
+  ((a /) ·) leibnitz ((a ·_· (a /) ((a /) /)) symmetry),
+  {b ^ (a /) · (b · ((a /) /))} leibnitz (a ·_/),
+  ((a /) ·) leibnitz (((a /) /) one_·),
+  (a /) ·_/
 }
 
 ## a value that leaveth every value alone is `one`.

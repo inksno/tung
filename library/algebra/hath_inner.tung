@@ -6,8 +6,8 @@ bring order/order_total_decidable.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
   +_·, zero_·, ·_zero, -, -+, /, /·, one_≠_zero, zero_/, ·_/, /_·, ·_commute, ≍,
-  ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=, ⊑_total, -_+, ∘, ∘_+, +_∘,
-  ·_∘, one_∘
+  ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total, +_-, -_+, ∘, ∘_+,
+  +_∘, ·_∘, one_∘
 
 ## an inner product space: a module `M` over a totally ordered field `R`
 ## with an `inner` product of two values into `R`. the product is the same

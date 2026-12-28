@@ -23,6 +23,11 @@ show let +_trade
     (a +_+ c (b + d)) symmetry
   }
 
+bizen: [@: codomain semigroup_+; @domain: *; [domain; codomain] semigroup_+] {
+  f + g a   ^ (a f) + (a g),
+  f +_+ g h ^ {a ^ (a f) +_+ (a g) (a h)} extend
+}
+
 bizen: 𝟚 semigroup_+ { +_+ ^ {
   nay, nay, nay;
   nay, nay, yea;

@@ -3,7 +3,7 @@ bring equal.tung
 bring finite/two.tung
 bring order/order_total_decidable.tung
 
-show +, +_+, zero, zero_+, +_zero, ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry,
+show +, +_+, zero, zero_+, +_zero, ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect,
   ⊑_transit, ⊑_=, ⊑_total
 
 ## a distance space, or metric space: a `distance` between any two values of

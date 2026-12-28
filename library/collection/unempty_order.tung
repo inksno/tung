@@ -17,10 +17,7 @@ bizen: [@: A order_total_decidable; (A unempty) hath_⊑] {
 }
 
 bizen: [@: A order_total_decidable; (A unempty) order_decidable] {
-  a ⊑_reflect        ^ (a to_list) ⊑_reflect,
-  a ⊑_antisymmetry b ^ match a, b {
-    a ‥′ a…, b ‥′ b… ^ (a ‥ a…) ⊑_antisymmetry (b ‥ b…)
-  },
+  a ⊑_reflect         ^ (a to_list) ⊑_reflect,
   a ⊑_transit b c     ^ (a to_list) ⊑_transit (b to_list) (c to_list),
   a ⊑_= b below above ^
     a to_list_injective b ((a to_list) ⊑_= (b to_list) below above)

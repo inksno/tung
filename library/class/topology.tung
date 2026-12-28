@@ -1,6 +1,7 @@
 bring combinator.tung
 bring equal.tung
 bring finite/two.tung
+bring finite/zero.tung
 bring homotopy/truth.tung
 bring mockingbird.tung
 bring order/lattice_complete.tung
@@ -17,16 +18,22 @@ bring order/preimage.tung
 # it, is not stated: that family is indexed by parts, one universe above the
 # parts that `⨆_open` joineth, and universes are predicative.
 
-## a topology on `A`: which parts of `A` are open. the greatest and the least
-## part are open, two open parts meet in an open part, and any family of open
-## parts joineth to an open part.
+## a topology on `A`: which parts of `A` are open. the greatest part is open,
+## two open parts meet in an open part, and any family of open parts joineth to
+## an open part.
 show class topology: [A: *; *] {
   open  : [[A; truth]; *],
   ⊤_open: ⊤ open,
-  ⟂_open: ⟂ open,
   ⊓_open: [f, g: [A; truth]; f open; g open; (f ⊓ g) open],
   ⨆_open: [@I: *; f: [I; A; truth]; each_open: [i: I; (i f) open]; (f ⨆) open]
 }
+
+## the least part is open, as the join of no part.
+show let ⟂_open: [@: A topology; (⟂ @[A; truth]) open] ^ (
+  let none: [𝟘; A; truth] ^ {i ^ match i {}}
+  yield ((none ⨆) ≤_= ⟂ (none ⨆_≤ ⟂ {i ^ match i {}}) ((none ⨆) ⟂_≤)) rewrite
+    @[A; truth] @(none ⨆) @⟂ @open (none ⨆_open {i ^ match i {}})
+)
 
 ## two open parts join to an open part, as a family over `𝟚`.
 show let ⊔_open

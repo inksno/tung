@@ -16,7 +16,7 @@ with the operators defined beside a lawless class, such as `-+` and `⊏`. so br
 the strongest class that a module needeth, not its parents: `algebra/ring.tung`
 giveth `+`, `·`, `zero`, `one`, and `-` with their laws. bring a parent's module
 only for its class name or its theorems. a name that two ancestors give two
-meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
+meanings is shown by neither.
 
 - `algebra/` holdeth the classes whose operations take every pair of values,
   and the theory over them, as homomorphisms and ideals. the spaces, as
@@ -91,6 +91,9 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   ordered type, and `truth` have only `≤`, so subsets are ordered by inclusion.
   `order_total_decidable` standeth on `⊑`, since sorting, `set`, and `compare`
   must compute.
+- `order_decidable` hath the parents `hath_⊑` and `≍_to_=`, which share one `≍`, so
+  every decidable order hath sound equality, and `[@: A order_decidable; …]` needeth no
+  `≍_to_=` beside it. antisymmetry is `⊑_=` alone.
 - no bizen giveth `≤` from `⊑` for every type, since a type's own `≤` would then
   have a rival, and which of them search findeth would differ by the goal. the
   definition `order_decidable~to_order` maketh one where a type hath none.
@@ -243,6 +246,8 @@ meanings, as the `+_-` of `ring` and of `group_+`, is shown by neither.
   `shift_injective` and `shift_+`. both groups are values and no bizens, since
   search findeth no proof that a part is normal or that a type is a set.
   `algebra/action.tung` hath actions from the right, orbits, and stabilisers.
+- an ideal is a subgroup of its ring, with `is_subgroup` as its parent, so
+  `held.is_subgroup` giveth its cosets. it addeth only `·_in` and `in_·`.
 - the first isomorphism theorem is `induced` in `algebra/group_quotient.tung`,
   for additive groups; a homomorphism of rings hath it through `f.homomorphism`.
 - `algebra/power.tung` hath the powers of any monoid, for numbers and rings alike,
@@ -490,10 +495,10 @@ functions, and one about functions into a structure nameth where they start
 a letter for each.
 
 - the additive family is `semigroup_+`, `monoid_+` with `zero`, and `group_+`
-  with negation `-` from `hath_-` (laws `+_-` and `-_+`). the multiplicative
-  family is `semigroup_·`, `monoid_·` with `one`, and `group_·` with inverse
-  `/` from `hath_/` (laws `·_/` and `/_·`). `hath_-` and `hath_/` each hold
-  one unary inverse and no binary form.
+  with negation `-` from `hath_-` (law `+_-`). the multiplicative family is
+  `semigroup_·`, `monoid_·` with `one`, and `group_·` with inverse `/` from
+  `hath_/` (law `·_/`). `hath_-` and `hath_/` each hold one unary inverse and
+  no binary form.
 - binary forms are named for what they do, left to right: `b -+ a` negateth
   `b` then addeth `a`, so it is `a` less `b`, and `b /· a` reciprocateth `b` then
   multiplieth by `a`. both are plain functions beside their classes, `-+` in
@@ -511,9 +516,9 @@ a letter for each.
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
-  and `hath_-` and stateth `+_-` itself, from which `-_+` followeth as `+`
-  commuteth; a derived bizen maketh every ring a `group_+`, so a ring reacheth `+` through one dictionary path, as
-  pointwise function rings and modules need. `module` is an additive `group_+`
+  and `group_+`, and addeth no law: the two parents share one `monoid_+`, so a ring
+  reacheth `+` through one dictionary, as pointwise function rings and modules need.
+  a concrete ring commonly giveth its negation laws in a `group_+` bizen, and its `ring` bizen is empty. `module` is an additive `group_+`
   a ring acteth on by `∘`; every ring is a module over itself. `normed` addeth
   the norm laws over a totally ordered scalar ring and giveth every normed
   module a `hath_distance` bizen by the norm of a difference, which `ℚ`
@@ -592,6 +597,11 @@ checking it would not establish the law. the
 and [proof checking](../tongue/language.md#proof-checking) auditeth a theorem
 or a declaration applying a chosen bizen's law.
 
+- a class stateth no law that followeth from its other laws and its parents. the
+  class's module proveth it instead, as a shown theorem, so no bizen giveth it:
+  `-_+` in `group_add.tung`, `/_·` in `group_multiply.tung` and
+  `ring_division.tung`, `invert_▽` in `groupoid.tung`, and `⟂_open` in
+  `topology.tung`.
 - an associativity law equateth the form nested to the left with the form
   nested to the right, in that order:
   `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⊓_⊓`, `▽_▽`, `⊗_⊗`, and

@@ -56,9 +56,7 @@ bizen: unicode ≍_to_= {
 }
 
 bizen: unicode order_decidable {
-  a ⊑_reflect        ^ (a unicode_to_natural) ⊑_reflect,
-  a ⊑_antisymmetry b ^
-    (a unicode_to_natural) ⊑_antisymmetry (b unicode_to_natural),
+  a ⊑_reflect     ^ (a unicode_to_natural) ⊑_reflect,
   a ⊑_transit b c ^
     (a unicode_to_natural) ⊑_transit (b unicode_to_natural)
       (c unicode_to_natural),

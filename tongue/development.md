@@ -108,6 +108,7 @@ without a layer:
 | `Tung.Core.Literal`            | literal types and host value conversion                                                                                |
 | `Tung.Core.Model`              | the equations that a host operation's model must satisfy                                                               |
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                                      |
+| `Tung.Source.Outline`          | a parse printed as lines, the oracle of the parser's port                                                              |
 | `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                                       |
 | `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals                     |
 | `Tung.Source.Value`            | folded value comparison for unification and display quotation for goals                                                |
@@ -170,6 +171,26 @@ saith. the paths that cross modules:
 - tests: `tongue/test/Main.hs` runneth the compiler groups,
   `Test.Harness` shareth compiled imports, `test/fixture/` holdeth the sources that several tests
   extend, `tool/byspel.test.mjs` runneth the byspels, and `tool/self.test.mjs` compareth each tung port with its oracle.
+
+## ports
+
+`self/` holdeth the tung ports of compiler stages. each is run on source files
+and must print exactly what its oracle, a command of the haskell compiler,
+printeth.
+
+| port              | oracle          | what it doth not do yet               |
+| ----------------- | --------------- | ------------------------------------- |
+| `self/token.tung` | `tung --pieces` | the strict lexer's failure messages   |
+| `self/parse.tung` | `tung --parse`  | colouring roles, tree marks, recovery |
+
+- `self/syntax.tung` hath the syntax types, as `Tung.Source.Syntax`, and
+  `self/outline.tung` printeth a parse, as `Tung.Source.Outline`.
+- a parser of the port giveth a value, the tokens left, and a proof that they
+  are an end of the tokens it was given. an expression within another is parsed
+  by recursion on those ends, which `type/accessible.tung` maketh structural.
+  only the combinators at the head of `self/parse.tung` handle the proofs.
+- a change of the lexer, the grammar, or a parse error's message changeth its
+  port too, and `self/parse_edges.txt` hath a line for each failure.
 
 ## editor
 

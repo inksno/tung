@@ -1,3 +1,4 @@
+bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -506,11 +507,14 @@ bizen: [@: carrier ring_commutative;
   }
 
 bizen: [@: carrier ring_commutative;
-  ((carrier coefficients) quotient agreeth) ring] {
+  ((carrier coefficients) quotient agreeth) group_+] {
     s +_- ^ {s ^ s + (s -)} induction_= @(carrier coefficients) @agreeth {
       _ ^ zero
     } {l ^ (l + ((one -) scale l)) relate_= empty (l +_-)} s
   }
+
+bizen: [@: carrier ring_commutative;
+  ((carrier coefficients) quotient agreeth) ring] {}
 
 let ·_commute
   : [@: carrier ring_commutative; s, t: (carrier coefficients) quotient agreeth;

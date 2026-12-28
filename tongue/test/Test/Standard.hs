@@ -558,7 +558,7 @@ groupCases library =
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
       homomorphism "let turn: [𝟚; 𝟚] ^ {yea ^ nay, nay ^ yea} let bad: 𝟚 homomorphism 𝟚 ^ comatch { main ^ turn, _ +_main _ ^ reflect }",
     rejectContaining "a value without an inverse maketh no group" "cannot unify" $
-      compileWith library "group_test.tung" "bring often.tung bring equal.tung bring algebra/group_multiply.tung bring algebra/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect}, /_· ^ {yea ^ reflect, nay ^ reflect} }"
+      compileWith library "group_test.tung" "bring often.tung bring equal.tung bring algebra/group_multiply.tung bring algebra/hath_reciprocate.tung bizen: 𝟚 hath_/ { a / ^ a } bizen: 𝟚 group_· { ·_/ ^ {yea ^ reflect, nay ^ reflect} }"
   ]
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
@@ -583,7 +583,7 @@ groupCases library =
       bizen: sign semigroup_· { ·_· ^ {plus, _, _; minus, plus, _; minus, minus, plus; minus, minus, minus ^ reflect} }
       bizen: sign monoid_· { one_· ^ {plus; minus ^ reflect}, ·_one ^ {plus; minus ^ reflect} }
       bizen: sign hath_/ { a / ^ a }
-      bizen: sign group_· { ·_/ ^ {plus; minus ^ reflect}, /_· ^ {plus; minus ^ reflect} }
+      bizen: sign group_· { ·_/ ^ {plus; minus ^ reflect} }
 
       """
 
@@ -698,7 +698,6 @@ topologyCases library =
         bizen: point topology {
           _ open ^ 𝟘,
           ⊤_open ^ only,
-          ⟂_open ^ only,
           _ ⊓_open _ _ _ ^ only,
           _ ⨆_open _ ^ only
         }
@@ -753,7 +752,6 @@ topologyCases library =
       bizen: blur topology {
         f open ^ [a, b: blur; (a f).main; (b f).main],
         ⊤_open ^ {_, _, _ ^ only},
-        ⟂_open ^ {_, _, none ^ none},
         f ⊓_open g f_open g_open ^ {a, b, held ^ (a f_open b (held project₀)) ⸴ (a g_open b (held project₁))},
         f ⨆_open each_open ^ {a, b, held ^ truncate~squash truncate~out {
           s: {i ^ a (i f)} some_held ^ (comatch { index ^ s.index, held ^ a (s.index each_open) b s.held }) truncate~inside
@@ -769,7 +767,6 @@ topologyCases library =
       bizen: [@A: *; (A discrete) topology] {
         _ open ^ 𝟙,
         ⊤_open ^ only,
-        ⟂_open ^ only,
         _ ⊓_open _ _ _ ^ only,
         _ ⨆_open _ ^ only
       }
@@ -819,6 +816,7 @@ lawCases library =
         library
         "order_decidable_test.tung"
         """
+        bring class/equal_computed_to_equal.tung
         bring class/hath_equal_computed.tung
         bring order/hath_order_computed.tung
         bring order/order_decidable.tung
@@ -826,13 +824,28 @@ lawCases library =
         bring equal.tung
         type rank: * { lesser: rank, greater: rank }
         bizen: rank hath_≍ { _ ≍ _ ^ yea }
+        bizen: rank ≍_to_= { _ ≍_= _ _ ^ sorry, _ ≍_reflect ^ reflect }
         bizen: rank order_decidable {
           _ ⊑ _ ^ yea,
           _ ⊑_reflect ^ reflect,
-          _ ⊑_antisymmetry _ ^ reflect,
           _ ⊑_transit _ _ ^ reflect,
           _ ⊑_= _ _ _ ^ reflect
         }
+        """,
+    rejectContaining "a partial order needeth a boolean equality that agreeth with =" "≍_to_=" $
+      compileWith
+        library
+        "order_decidable_test.tung"
+        """
+        bring class/hath_equal_computed.tung
+        bring order/hath_order_computed.tung
+        bring order/order_decidable.tung
+        bring finite/two.tung
+        bring equal.tung
+        type rank: * { lesser: rank, greater: rank }
+        bizen: rank hath_≍ { _ ≍ _ ^ yea }
+        bizen: rank hath_⊑ { _ ⊑ _ ^ yea }
+        bizen: rank order_decidable { _ ⊑_reflect ^ reflect, _ ⊑_transit _ _ ^ reflect, _ ⊑_= _ _ _ ^ sorry }
         """,
     -- `𝟚` with each value its own reciprocal is the two-element field; a
     -- reciprocal that undoeth no multiplying is no division ring, nor is one
@@ -855,6 +868,10 @@ lawCases library =
     rejectContaining "a shift is no ring homomorphism" "cannot unify" $
       compileWith library "ring_homomorphism_test.tung" (integerHomomorphism "_ + +1")
   ]
+    -- a class leaveth out a law that its others prove, and its module proveth it.
+    ++ [ axiomFree ("a class need not state its law " ++ name) (libraryModule library path) [name]
+       | (path, name) <- [("algebra/group_add.tung", "-_+"), ("algebra/group_multiply.tung", "/_·"), ("algebra/ring_division.tung", "/_·"), ("oid/groupoid.tung", "invert_▽"), ("class/topology.tung", "⟂_open")]
+       ]
   where
     euclideanTest source =
       compileWith
@@ -887,10 +904,6 @@ lawCases library =
         equal one_≠_zero ^ match equal {},
         zero_/ ^ reflect,
         a ·_/ nonzero ^ match a {
-          yea ^ reflect,
-          nay ^ match reflect nonzero {}
-        },
-        a /_· nonzero ^ match a {
           yea ^ reflect,
           nay ^ match reflect nonzero {}
         }

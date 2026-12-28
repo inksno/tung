@@ -62,7 +62,7 @@ show let permutation: [@A: *; A_is_set: A is_set; (A ⤖ A) group_+] ^ (
     } {e ^ (e ⤖_transit ⤖_reflect) agree e {_ ^ equal~reflect}}
   yield group_+_make @(A ⤖ A) @monoid @(⤖_symmetry hath_-_make) {
     e ^ (e ⤖_transit (e ⤖_symmetry)) agree ⤖_reflect e.forth_back
-  } {e ^ ((e ⤖_symmetry) ⤖_transit e) agree ⤖_reflect e.back_forth}
+  }
 )
 
 ## adding `a` on the right, a permutation of a group.

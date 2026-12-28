@@ -1,40 +1,29 @@
 bring algebra/group_add.tung
 bring algebra/ring.tung
 bring algebra/semiring.tung
+bring algebra/subgroup.tung
 bring equal.tung
 bring finite/one.tung
 
-## a two-sided ideal of a ring: a part `p` that holdeth `zero`, is closed
-## under sums and negation, and taketh in every product with a factor in it,
-## from either side.
-show bundle is_ideal: [@: carrier ring; p: [carrier; *]; *] {
-  zero_in: (zero @carrier) p,
-  +_in   : [a, b: carrier; a p; b p; (a + b) p],
-  -_in   : [a: carrier; a p; (a -) p],
-  ·_in   : [r, a: carrier; a p; (r · a) p],
-  in_·   : [a, r: carrier; a p; (a · r) p]
+## a two-sided ideal of a ring: a subgroup that taketh in every product with a
+## factor in it, from either side.
+show bundle is_ideal: [@: carrier ring; p: [carrier; *]; *] p is_subgroup {
+  ·_in: [r, a: carrier; a p; (r · a) p],
+  in_·: [a, r: carrier; a p; (a · r) p]
 }
 
 ## the whole ring is an ideal.
 show let whole_is_ideal: [@: carrier ring; {_: carrier ^ 𝟙} is_ideal]
   ^ comatch {
-    zero_in      ^ only,
-    _ +_in _ _ _ ^ only,
-    _ -_in _     ^ only,
-    _ ·_in _ _   ^ only,
-    _ in_· _ _   ^ only
+    is_subgroup ^ whole_is_subgroup,
+    _ ·_in _ _  ^ only,
+    _ in_· _ _  ^ only
   }
 
 ## `zero` alone is an ideal.
 show let zero_is_ideal: [@: carrier ring; {a: carrier ^ a = zero} is_ideal]
   ^ comatch {
-    zero_in            ^ reflect,
-    a +_in b in_a in_b ^ >{transit,
-      (_ + b) leibnitz in_a,
-      (zero +) leibnitz in_b,
-      zero +_zero
-    },
-    _ -_in in_a   ^ ((_ -) leibnitz in_a) transit zero_-,
+    is_subgroup   ^ zero_is_subgroup,
     r ·_in _ in_a ^ ((r ·) leibnitz in_a) transit (r ·_zero),
     _ in_· r in_a ^ ((_ · r) leibnitz in_a) transit (r zero_·)
   }

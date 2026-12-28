@@ -1,3 +1,4 @@
+bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -136,12 +137,14 @@ bizen: (ℝ quotient ≈) semiring {
     } a) ≡_to_=
 }
 
-bizen: (ℝ quotient ≈) ring {
+bizen: (ℝ quotient ≈) group_+ {
   a +_- ^
     (quotient~squash induction_path {b ^ b + (b -)} {_ ^ zero} {
       b ^ (b + (b -)) relate zero (b +_-_≈)
     } a) ≡_to_=
 }
+
+bizen: (ℝ quotient ≈) ring {}
 
 ## multiplication of reals is commutative.
 show let ·_commute: [a, b: ℝ quotient ≈; (a · b) = (b · a)]

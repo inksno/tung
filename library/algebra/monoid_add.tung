@@ -11,6 +11,12 @@ show class monoid_+: [carrier: *; *] carrier semigroup_+, carrier hath_zero {
   +_zero: [a: carrier; (a + zero) = a]
 }
 
+bizen: [@: codomain monoid_+; @domain: *; [domain; codomain] monoid_+] {
+  _ zero   ^ zero,
+  f zero_+ ^ {a ^ (a f) zero_+} extend,
+  f +_zero ^ {a ^ (a f) +_zero} extend
+}
+
 bizen: 𝟚 monoid_+ {
   zero_+ ^ {
     nay;

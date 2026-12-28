@@ -232,7 +232,7 @@ show let field_prime: [p: ℕ; primality: p prime; (p ℤ_modulo) field] ^ (
         s, nonzero ^
           (s ring_commutative~·_commute (s (p modulo_reciprocate primality)))
             equal~transit (p reciprocate_· primality s nonzero)
-      } (p reciprocate_· primality)
+      }
   yield (ring_commutative~·_commute @(p ℤ_modulo)) field_make @(p ℤ_modulo)
     @division
 )

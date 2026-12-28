@@ -2,7 +2,7 @@ bring algebra/ring_commutative.tung
 bring algebra/ring_division.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, /, /·, one_≠_zero, zero_/, ·_/, /_·,
+  +_·, zero_·, ·_zero, -, -+, +_-, -_+, /, /·, one_≠_zero, zero_/, ·_/, /_·,
   ·_commute
 
 ## a division ring whose multiplication commuteth.

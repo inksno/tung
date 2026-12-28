@@ -699,7 +699,9 @@ bizen: ℚ semiring {
   a ·_zero ^ (v₀ · nothing) worth_= nothing a a a reflect
 }
 
-bizen: ℚ ring { a +_- ^ (v₀ + (v₀ -)) worth_= nothing a a a reflect }
+bizen: ℚ group_+ { a +_- ^ (v₀ + (v₀ -)) worth_= nothing a a a reflect }
+
+bizen: ℚ ring {}
 
 bizen: ℚ ring_commutative {
   a ·_commute b ^ (v₀ · v₁) worth_= (v₁ · v₀) a b b reflect
@@ -770,9 +772,7 @@ bizen: ℚ hath_⊑ {
 bizen: ℚ ring_division {
   equal one_≠_zero ^ ({q: ℚ ^ q ⊑ zero} leibnitz equal) nay_yea,
   zero_/           ^ reflect,
-  a ·_/ nonzero    ^ a ·_/_nonzero nonzero,
-  a /_· nonzero    ^
-    ((a /) ring_commutative~·_commute a) transit (a ·_/_nonzero nonzero)
+  a ·_/ nonzero    ^ a ·_/_nonzero nonzero
 }
 
 bizen: ℚ field {}
@@ -840,15 +840,7 @@ let nonnegative_·
       (a numerator_nonnegative fore) (b numerator_nonnegative hind)) project₁)
 
 bizen: ℚ order_decidable {
-  a ⊑_reflect        ^ ((a numerator) · (a denominator_ℤ)) ⊑_reflect,
-  a ⊑_antisymmetry b ^
-    (a ⊑ b) ⊑_yea_chain (b ⊑ a) (a ≍ b) {
-      below, above ^
-        (a ≍ _) yea_transport
-          (a cross_= b
-            (((a numerator) · (b denominator_ℤ)) ⊑_=
-              ((b numerator) · (a denominator_ℤ)) below above)) (a ≍_reflect)
-    },
+  a ⊑_reflect     ^ ((a numerator) · (a denominator_ℤ)) ⊑_reflect,
   a ⊑_transit b c ^
     (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c) {
       ab, bc ^ >{transit,

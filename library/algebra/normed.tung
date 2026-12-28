@@ -7,9 +7,9 @@ bring finite/two.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
 
-show ≍, ≭, ⊑, ⊏, ⊑_reflect, ⊑_antisymmetry, ⊑_transit, ⊑_=, ⊑_total, ‖, +, +_+,
+show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total, ‖, +, +_+,
   zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+, +_·, zero_·,
-  ·_zero, -, -+, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘
+  ·_zero, -, -+, +_-, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘
 
 ## a normed module: a module `M` over a totally ordered ring `R`, with a norm
 ## `‖` into `R`. the norm is never below `zero`, is `zero` at `zero` and

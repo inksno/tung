@@ -112,17 +112,6 @@ let subset_transit
     }
   }
 
-# mutual subsets give boolean set equality.
-let subset_antisymmetry
-  : [@: A order_total_decidable; l₀, l₁: A list;
-    ((l₀ is_subset l₁) ⊑
-      ((l₁ is_subset l₀) ⊑ ((l₀ is_subset l₁) if (l₁ is_subset l₀) nay))) = yea]
-  ^ match l₀ is_subset l₁, l₁ is_subset l₀ {
-    yea, yea;
-    yea, nay;
-    nay, _   ^ reflect
-  }
-
 # mutual subsets among canonical lists give equality.
 let subset_=
   : [@: A order_total_decidable; l₀, l₁: A list; fore: (l₀ sorted) = yea;
@@ -268,9 +257,8 @@ bizen: [@: A order_total_decidable; (A set) ≍_to_=] {
 }
 
 bizen: [@: A order_total_decidable; (A set) order_decidable] {
-  a ⊑_reflect        ^ (a to_list) subset_reflect (a members_sorted),
-  a ⊑_antisymmetry b ^ (a to_list) subset_antisymmetry (b to_list),
-  a ⊑_transit b c    ^
+  a ⊑_reflect     ^ (a to_list) subset_reflect (a members_sorted),
+  a ⊑_transit b c ^
     (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c) {
       fore, hind ^ (a to_list) subset_transit (b to_list) (c to_list) fore hind
     },

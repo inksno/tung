@@ -49,7 +49,7 @@ show let topology_part: [@: R continuum; P: [R; truth]; (P member) topology] ^ {
   _, _ ^
     (comatch { main ^ one, main_positive ^ one_positive, _ law _ ^ only })
       inside
-} {_, held ^ match held {}} {
+} {
   f, g, f_open, g_open, c, held ^
     P meet f g c (c f_open (held project₀)) (c g_open (held project₁))
 } {

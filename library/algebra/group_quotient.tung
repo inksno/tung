@@ -38,9 +38,6 @@ show let group
       ({a ^ a sum (a negate)} induction_= @carrier @(p subgroup~in_coset) {
         _ ^ none
       } {a ^ inside equal~leibnitz (a +_-)})
-      ({a ^ (a negate) sum a} induction_= @carrier @(p subgroup~in_coset) {
-        _ ^ none
-      } {a ^ inside equal~leibnitz (a -_+)})
   )
 
 # the group of cosets is not found by search, so a homomorphism into it taketh

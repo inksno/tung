@@ -8,19 +8,15 @@ bring order/hath_order_computed.tung
 bring order/order.tung
 bring order/preorder.tung
 
-show ≍, ≭, ⊑, ⊏
+show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏
 
 ## a boolean order `⊑` with the laws of a partial order. it standeth apart from
-## the proposition `≤` of `order`; `⊑_to_≤` saith that the two agree.
-## `⊑_antisymmetry` speaketh of boolean equality, which the class doth not bind
-## to `=`, so `⊑_=` stateth antisymmetry in `=` as well; without it any preorder
-## with a lax `≍` would pass. a separate `≍_to_=` requirement would not mend it,
-## since its `≍` need not be this one; only parents of one class share theirs.
-show class order_decidable: [A: *; *] A hath_⊑ {
-  ⊑_reflect     : [a: A; (a ⊑ a) = yea],
-  ⊑_antisymmetry: [a, b: A; >{⊑, a ⊑ b, b ⊑ a, a ≍ b} = yea],
-  ⊑_transit     : [a, b, c: A; >{⊑, a ⊑ b, b ⊑ c, a, c} = yea],
-  ⊑_=           : [a, b: A; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
+## the proposition `≤` of `order`; `⊑_to_≤` saith that the two agree. its `≍` is
+## the one that `≍_to_=` bindeth to `=`, so a type with a lax `≍` hath none.
+show class order_decidable: [A: *; *] A hath_⊑, A ≍_to_= {
+  ⊑_reflect: [a: A; (a ⊑ a) = yea],
+  ⊑_transit: [a, b, c: A; >{⊑, a ⊑ b, b ⊑ c, a, c} = yea],
+  ⊑_=      : [a, b: A; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
 }
 
 ## transitivity for comparisons known to hold.
@@ -52,12 +48,6 @@ bizen: 𝟚 order_decidable {
     yea;
     nay ^ reflect
   },
-  ⊑_antisymmetry ^ {
-    yea, yea;
-    yea, nay;
-    nay, yea;
-    nay, nay ^ reflect
-  },
   ⊑_transit ^ {
     yea, nay, _;
     yea, yea, yea;
@@ -80,17 +70,6 @@ bizen: 𝟛 order_decidable {
     fore;
     mid;
     aft  ^ reflect
-  },
-  ⊑_antisymmetry ^ {
-    fore, fore;
-    fore, mid;
-    fore, aft;
-    mid,  fore;
-    mid,  mid;
-    mid,  aft;
-    aft,  fore;
-    aft,  mid;
-    aft,  aft  ^ reflect
   },
   ⊑_transit ^ {
     mid,  fore, _;

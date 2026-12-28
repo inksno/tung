@@ -1,3 +1,4 @@
+bring algebra/group_add.tung
 bring algebra/hath_add.tung
 bring algebra/hath_multiply.tung
 bring algebra/hath_negate.tung
@@ -233,11 +234,14 @@ bizen: [@: carrier ring_commutative; @n: carrier;
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) ring] {
+  (carrier quotient (n congruent)) group_+] {
     s +_- ^ {a ^ a + (a -)} induction_= @carrier @(n congruent) {_ ^ zero} {
       a ^ quotient~inside equal~leibnitz (a +_-)
     } s
   }
+
+bizen: [@: carrier ring_commutative; @n: carrier;
+  (carrier quotient (n congruent)) ring] {}
 
 let ·_commute
   : [@: carrier ring_commutative; @n: carrier;

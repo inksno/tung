@@ -364,18 +364,19 @@ orderCases imports =
     typeErrWith "partial order doth not supply compare" "no bizen of class 'order_total_decidable~order_total_decidable' matcheth goal 'rank order_total_decidable~order_total_decidable'" (partialPrefix ++ "let bad ^ lesser compare greater") imports,
     typeOkWith "total order inherits half operations" (totalPrefix ++ "let before ^ lesser ⊏ greater let compared ^ lesser compare greater let bounded ^ lesser clamp greater greater") imports,
     typeErrWith "total order bizen requireth its half parent" "no bizen of class 'order_decidable~order_decidable' matcheth goal 'rank order_decidable~order_decidable'" (rankPrefix ++ "bizen:rank order_total_decidable {}") imports,
-    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_antisymmetry ^ sorry, ⊑_transit ^ sorry, a ⊑_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
+    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_transit ^ sorry, a ⊑_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
     typeOkWith "finite set supplieth partial order" (setPrefix ++ "let beneath ^ smaller ⊑ larger") imports,
     typeErrWith "finite set doth not claim total order" "no bizen of class 'often~order_total_decidable' matcheth goal '(ℤ _set sorted) often~order_total_decidable'" (setPrefix ++ "let bad ^ smaller compare larger") imports
   ]
   where
     rankPrefix =
-      "bring equal.tung bring finite/two.tung bring class/hath_equal_computed.tung bring order/hath_order_computed.tung bring order/order_decidable.tung bring order/order_total_decidable.tung "
+      "bring equal.tung bring finite/two.tung bring class/equal_computed_to_equal.tung bring class/hath_equal_computed.tung bring order/hath_order_computed.tung bring order/order_decidable.tung bring order/order_total_decidable.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
         ++ "bizen:rank hath_≍ { ≍ ^ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
+        ++ "bizen:rank ≍_to_= { ≍_= ^ sorry, ≍_reflect ^ sorry } "
     partialPrefix =
       rankPrefix
-        ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_antisymmetry ^ sorry, ⊑_transit ^ sorry, ⊑_= ^ sorry } "
+        ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_transit ^ sorry, ⊑_= ^ sorry } "
     totalPrefix = partialPrefix ++ "bizen:rank order_total_decidable { ⊑_total ^ sorry } "
     setPrefix =
       "bring often.tung bring collection/set.tung "
