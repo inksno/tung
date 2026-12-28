@@ -54,10 +54,12 @@
 --   graphs from source, and the language server discardeth a result if the
 --   root version or text, or the text of any module its names reached,
 --   changeth meanwhile.
--- - diagnostics carry `kind` (`parse`, `type`, or `goal`), optional import
+-- - diagnostics carry `kind` (`parse`, `type`, `goal`, or `unused`), optional import
 --   `path`, utf-16 `start` and `end`, and `message`; an empty array is
 --   success. goals are informational, with their context in the message, and a
---   failed check may return its error beside recoverable root goals.
+--   failed check may return its error beside recoverable root goals. an
+--   `unused` one spanneth a bring or a private name that the document never
+--   useth, as `Tung.Source.Unused` decideth; a failed check hath none.
 -- - locations come from source failures; an unlocated infrastructure failure
 --   useth the start of its file, and no client parseth error prose for one.
 -- - `cancel` nameth the target id; late replies to cancelled requests are
@@ -79,7 +81,7 @@ import Data.Map.Strict qualified as Map
 import System.Directory (getCurrentDirectory)
 import System.FilePath ((</>))
 import System.IO (hFlush, isEOF, stdout)
-import Tung.Diagnostic (Diagnostic (..), failureDiagnostic, goalDiagnostics, proofReport)
+import Tung.Diagnostic (Diagnostic (..), failureDiagnostic, goalDiagnostics, proofReport, unusedDiagnostics)
 import Tung.Format (formatSource)
 import Tung.Highlight (DeclarationSummary (..), ImportSummary (..), SourceSyntax (..), sourceSyntaxSummary)
 import Tung.Identity (ModuleId (..), SymbolId (..))
@@ -116,8 +118,14 @@ instance FromJSON EditorRequest where
       <*> request .:? "path"
       <*> request .:? "allowedAxioms"
 
--- the root's result, its goals and resolved names, and the names it may write.
-type CompilationReport = (Either Source.CompileFailure Source.SourceProgram, Source.Report, [(String, SymbolId, Bool)])
+-- the root's result, its goals and resolved names, the names it may write, and
+-- what it bringeth or declareth without use, which is empty when it faileth.
+data CompilationReport = CompilationReport
+  { reportResult :: Either Source.CompileFailure Source.SourceProgram,
+    reportFound :: Source.Report,
+    reportVisible :: [(String, SymbolId, Bool)],
+    reportUnused :: [Source.Unused]
+  }
 
 -- the session keepeth checked modules by interface key, so editing one file
 -- rechecketh only the modules that depend on it. a request that nameth its
@@ -214,18 +222,18 @@ projectResponse :: SessionCache -> EditorRequest -> ModuleId -> Map.Map String S
 projectResponse cache EditorRequest {requestCommand, requestName, requestSource = source, requestPath, requestAllowedAxioms} root imports files =
   case requestCommand of
     "check" ->
-      compilationReport cache requestPath root source imports <&> \(result, report, _) ->
-        object ["kind" .= ("check" :: String), "diagnostics" .= (either (pure . failureDiagnostic source imports) (const []) result ++ goalDiagnostics (Source.reportHoles report))]
+      compilationReport cache requestPath root source imports <&> \CompilationReport {..} ->
+        object ["kind" .= ("check" :: String), "diagnostics" .= (either (pure . failureDiagnostic source imports) (const []) reportResult ++ goalDiagnostics (Source.reportHoles reportFound) ++ unusedDiagnostics reportUnused)]
     -- each written name checking resolved to a global, by its span: the
     -- names of every declaration that checketh, even beside an error, and
     -- the file of each bring path.
     "names" ->
-      compilationReport cache requestPath root source imports <&> \(_, report, visible) ->
+      compilationReport cache requestPath root source imports <&> \CompilationReport {reportFound, reportVisible} ->
         object
           [ "kind" .= ("names" :: String),
             "files" .= files,
-            "resolved" .= [(spanStart span, spanEnd span, moduleLabel root owner, name, namesType) | (span, SymbolId owner name, namesType) <- Source.reportNames report],
-            "visible" .= [(written, moduleLabel root owner, name, constructor) | (written, SymbolId owner name, constructor) <- visible]
+            "resolved" .= [(spanStart span, spanEnd span, moduleLabel root owner, name, namesType) | (span, SymbolId owner name, namesType) <- Source.reportNames reportFound],
+            "visible" .= [(written, moduleLabel root owner, name, constructor) | (written, SymbolId owner name, constructor) <- reportVisible]
           ]
     "type" ->
       compiled cache requestPath root source imports <&> \case
@@ -286,7 +294,7 @@ moduleLabel root = \case
   PrimitiveModule -> "<primitive>"
 
 compiled :: SessionCache -> Maybe FilePath -> ModuleId -> String -> Map.Map String String -> IO (Either Source.CompileFailure Source.SourceProgram)
-compiled cache path root source = fmap (\(result, _, _) -> result) . compilationReport cache path root source
+compiled cache path root source = fmap reportResult . compilationReport cache path root source
 
 compilationReport :: SessionCache -> Maybe FilePath -> ModuleId -> String -> Map.Map String String -> IO CompilationReport
 compilationReport SessionCache {cacheBuild, cacheState} path owner source imports = modifyMVar cacheState \previous@(memory, latest) ->
@@ -302,12 +310,18 @@ compilationReport SessionCache {cacheBuild, cacheState} path owner source import
       (available, imported) <- Source.compileImportsCached directory keys remembered modules (Source.snapshotImportPaths snapshot)
       case imported of
         Left failure ->
-          let result = (Left failure, Source.recoverSnapshotReport available owner snapshot modules, Source.snapshotVisible available snapshot modules)
+          let result = CompilationReport (Left failure) (Source.recoverSnapshotReport available owner snapshot modules) (Source.snapshotVisible available snapshot modules) []
            in pure ((kept available, Just ((source, imports), result)), result)
         Right reached -> do
-          let result = fst <$> Source.compileSnapshot reached owner snapshot modules
-              report = (result, either (const (Source.recoverSnapshotReport reached owner snapshot modules)) (\program -> Source.Report (reverse (Source.sourceHoles program)) (Source.sourceNames program)) result, Source.snapshotVisible reached snapshot modules)
-          _ <- Exception.evaluate result
+          let compiledRoot = Source.compileSnapshot reached owner snapshot modules
+              report =
+                CompilationReport
+                  { reportResult = fst <$> compiledRoot,
+                    reportFound = either (const (Source.recoverSnapshotReport reached owner snapshot modules)) (\(program, _) -> Source.Report (reverse (Source.sourceHoles program)) (Source.sourceNames program)) compiledRoot,
+                    reportVisible = Source.snapshotVisible reached snapshot modules,
+                    reportUnused = either (const []) (uncurry (Source.unusedIn reached owner snapshot)) compiledRoot
+                  }
+          _ <- Exception.evaluate compiledRoot
           pure ((kept reached, Just ((source, imports), report)), report)
 
 sendEditorResponse :: MVar () -> Int -> Int -> Value -> IO ()

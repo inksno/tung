@@ -624,7 +624,8 @@ atom tokens = do
   (value, remaining) <- projections base rest
   pure (spanned tokens remaining value, remaining)
   where
-    projections value (TDot : token@(TIdent field) : rest) = markRole "property" [] token >> projections (Projection value field) rest
+    -- the receiver beareth its own span, so its name is recorded too.
+    projections value after@(TDot : token@(TIdent field) : rest) = markRole "property" [] token >> projections (Projection (spanned tokens after value) field) rest
     projections value rest = pure (value, rest)
 
 atomBase :: Parser Expression

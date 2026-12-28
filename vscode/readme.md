@@ -34,6 +34,7 @@ the extension provideth:
   source writeth them: a universe level by its written name or a fresh one,
   as `* @u`, or at its least value when a constraint fixeth it, as `* @0`;
 - the goal and named context of each `sorry`, as information and in hover;
+- private names and brings that a file never useth, faded once it checketh;
 - `Tung: Check Proof`, with the selected declaration's assumptions and project
   axiom policy;
 - completion, signature help, and doc comments in hover;

@@ -35,6 +35,8 @@ module Tung.Source
     snapshotVisible,
     sourceNames,
     Report (..),
+    Unused (..),
+    unusedIn,
     cacheKeys,
     compilerBuild,
     loadInterfaces,
@@ -94,7 +96,7 @@ import Tung.Identity (ModuleId (..), SymbolId (..))
 import Tung.Primitive (syntaxBuiltInNames)
 import Tung.Source.Cache (cacheKeys, compilerBuild, loadInterfaces, recordUniverses, saveInterfaces)
 import Tung.Source.Declaration (insertDeclarations, recoverDeclarations)
-import Tung.Source.Elaborate (elaborateHoles, elaborateHolesReport)
+import Tung.Source.Elaborate (elaborateHolesReport)
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
 import Tung.Source.Error qualified as Error
@@ -105,6 +107,7 @@ import Tung.Source.Parse (SourceSnapshot, parseExpression, parseProgram, parseSo
 import Tung.Source.Proof
 import Tung.Source.Scope
 import Tung.Source.Syntax
+import Tung.Source.Unused (Unused (..), unusedIn)
 import Tung.Token (SourceFailure (..), SourceSpan (..))
 
 -- a root module and the modules it useth, keyed by `bring` path. each is checked
@@ -114,9 +117,9 @@ import Tung.Token (SourceFailure (..), SourceSpan (..))
 compileSnapshot :: Map.Map String SourceProgram -> ModuleId -> SourceSnapshot -> Map.Map String SourceSnapshot -> Either CompileFailure (SourceProgram, Maybe K.Inferred)
 compileSnapshot compiled owner source modules = do
   (program, yielded) <- Modules.compileProject insertDeclarations compiled owner source modules
-  checked <- traverse (Error.compilationFailure CheckFailure . inferInHoles program) yielded
-  let holes = maybe [] snd checked
-  pure (program {programHoles = reverse holes ++ programHoles program}, fst <$> checked)
+  checked <- traverse (Error.compilationFailure CheckFailure . inferInReport program) yielded
+  let Report {reportHoles, reportNames} = maybe mempty snd checked
+  pure (program {programHoles = reverse reportHoles ++ programHoles program, programNames = reportNames ++ programNames program}, fst <$> checked)
 
 -- the named modules and everything they use.
 compileImports :: Map.Map String SourceProgram -> Map.Map String SourceSnapshot -> [String] -> Either CompileFailure (Map.Map String SourceProgram)
@@ -194,13 +197,14 @@ inferSourceExpression :: SourceProgram -> String -> Either String K.Inferred
 inferSourceExpression program source = parseExpression source >>= Error.toString . inferIn program
 
 inferIn :: SourceProgram -> Expression -> Either SourceFailure K.Inferred
-inferIn program = fmap fst . inferInHoles program
+inferIn program = fmap fst . inferInReport program
 
-inferInHoles :: SourceProgram -> Expression -> Either SourceFailure (K.Inferred, [Hole])
-inferInHoles program@SourceProgram {..} expression = do
-  (result, holes, _) <- elaborateHoles program (inferExpression programEnvironment globalNames emptyScope expression)
+inferInReport :: SourceProgram -> Expression -> Either SourceFailure (K.Inferred, Report)
+inferInReport program@SourceProgram {..} expression = do
+  let (elaborated, report) = elaborateHolesReport program (inferExpression programEnvironment globalNames emptyScope expression)
+  (result, _, _) <- elaborated
   Error.fromString (K.validate programEnvironment result)
-  pure (result, holes)
+  pure (result, report)
 
 normaliseSourceExpression :: SourceProgram -> String -> Either String Term
 normaliseSourceExpression program@SourceProgram {..} source = do

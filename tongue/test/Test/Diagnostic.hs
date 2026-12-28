@@ -134,6 +134,10 @@ encodedCases =
         ( "json goal diagnostic retaineth its kind",
           Diagnostic GoalDiagnostic Nothing (SourceSpan 2 3) "goal: ℕ",
           object ["kind" .= ("goal" :: String), "start" .= (2 :: Int), "end" .= (3 :: Int), "message" .= ("goal: ℕ" :: String)]
+        ),
+        ( "json unused diagnostic retaineth its kind",
+          Diagnostic UnusedDiagnostic Nothing (SourceSpan 2 3) "unused name 'a'",
+          object ["kind" .= ("unused" :: String), "start" .= (2 :: Int), "end" .= (3 :: Int), "message" .= ("unused name 'a'" :: String)]
         )
       ]
   ]

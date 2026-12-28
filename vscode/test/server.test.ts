@@ -505,6 +505,37 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     contentChanges: [{ text: completeUse }],
   });
   assert.deepEqual((await useDiagnostics).diagnostics, []);
+  const fadedText =
+    "bring dep.tung\nlet unused:truth ^ yea\nbring dep.tung again";
+  const fadedDiagnostics = nextDiagnostics(
+    connection,
+    mainUri,
+    ({ diagnostics }) => diagnostics.length === 2,
+    true,
+  );
+  connection.sendNotification("textDocument/didChange", {
+    textDocument: { uri: mainUri, version: 4 },
+    contentChanges: [{ text: fadedText }],
+  });
+  assert.deepEqual(
+    (await fadedDiagnostics).diagnostics.map(
+      ({ message, severity, tags, range }) => ({
+        message,
+        severity,
+        tags,
+        start: range.start,
+      }),
+    ),
+    [
+      ["unused name 'unused'", "unused"],
+      ["unused bring 'dep.tung'", "bring dep.tung again"],
+    ].map(([message, text]) => ({
+      message,
+      severity: 4,
+      tags: [1],
+      start: positionOf(fadedText, text),
+    })),
+  );
   const holeText = "let twice:[x:ℤ; ℤ] ^ sorry";
   const holeDiagnostics = nextDiagnostics(
     connection,
@@ -512,7 +543,7 @@ test("server implementeth the editor workflow over stdio", async (context) => {
     ({ diagnostics }) => diagnostics.length > 0,
   );
   connection.sendNotification("textDocument/didChange", {
-    textDocument: { uri: mainUri, version: 4 },
+    textDocument: { uri: mainUri, version: 5 },
     contentChanges: [{ text: holeText }],
   });
   const [goal] = (await holeDiagnostics).diagnostics;
@@ -532,7 +563,7 @@ test("server implementeth the editor workflow over stdio", async (context) => {
   assert.equal(unfinishedProof.audit.name, "twice");
   assert.equal(unfinishedProof.verified, false);
   assert.match(unfinishedProof.report, /unfinished proof: sorry/);
-  let version = 4;
+  let version = 5;
   for (const [kind, text] of [
     ["type", `let broken:ℤ ^ 'wrong'\n${holeText}`],
     ["parse", `${holeText}\nlet broken:ℤ ^`],
@@ -765,6 +796,8 @@ const nextDiagnostics = (
   connection: MessageConnection,
   uri: string,
   accept: (params: PublishDiagnosticsParams) => boolean = () => true,
+  // unused things come as hints, which tests of problems leave out.
+  hints = false,
 ) => {
   let waiters = diagnosticWaiters.get(connection);
   if (!waiters) {
@@ -784,7 +817,13 @@ const nextDiagnostics = (
       present.delete(receive);
       reject(new Error(`timed out waiting for diagnostics for ${uri}`));
     }, 30000);
-    const receive = (params: PublishDiagnosticsParams) => {
+    const receive = (published: PublishDiagnosticsParams) => {
+      const params = {
+        ...published,
+        diagnostics: published.diagnostics.filter(
+          ({ severity }) => hints || severity !== 4,
+        ),
+      };
       if (params.uri !== uri || !accept(params)) return;
       clearTimeout(timeout);
       present.delete(receive);

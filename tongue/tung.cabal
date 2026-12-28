@@ -78,6 +78,7 @@ library
     , Tung.Source.Scope
     , Tung.Source.Syntax
     , Tung.Source.Unify
+    , Tung.Source.Unused
     , Tung.Source.Value
     , Tung.Token
     , Tung.Web

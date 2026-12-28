@@ -12,7 +12,7 @@ interface PendingRequest {
 type CompilerCommand =
   "check" | "type" | "proof" | "format" | "highlight" | "names" | "cancel";
 interface CompilerDiagnostic {
-  kind: "parse" | "type" | "goal";
+  kind: "parse" | "type" | "goal" | "unused";
   path?: string;
   start: number;
   end: number;
@@ -465,7 +465,7 @@ const isRange = (start: unknown, end: unknown) =>
   (end as number) >= (start as number);
 const isDiagnostic = (value: unknown): value is CompilerDiagnostic =>
   isObject(value) &&
-  ["parse", "type", "goal"].includes(value.kind as string) &&
+  ["parse", "type", "goal", "unused"].includes(value.kind as string) &&
   (value.path === undefined || isString(value.path)) &&
   isRange(value.start, value.end) &&
   isString(value.message);

@@ -7,6 +7,7 @@ import {
   type Connection,
   type Diagnostic,
   DiagnosticSeverity,
+  DiagnosticTag,
   type Range,
   type TextDocuments,
 } from "vscode-languageserver/node";
@@ -100,29 +101,46 @@ class DiagnosticPublisher {
       current,
       output.kind === "error"
         ? output.message
-        : diagnostics.find(({ kind }) => kind !== "goal"),
+        : diagnostics.find(({ kind }) => kind === "parse" || kind === "type"),
       goals,
+      diagnostics.filter(({ kind }) => kind === "unused"),
     );
   }
   publish(
     document: TextDocument,
     problem: string | CompilerDiagnostic | undefined,
     goals: CompilerDiagnostic[] = [],
+    unused: CompilerDiagnostic[] = [],
   ) {
     const previous = this.reports.get(document.uri) ?? [];
     // a root buffer's goals retain their locations when an import hath an error.
-    const items: Report[] = goals.map(({ start, end, message }) => ({
+    const local = (
+      { start, end, message }: CompilerDiagnostic,
+      rest: Partial<Diagnostic>,
+    ): Report => ({
       targetUri: document.uri,
       diagnostic: {
         range: {
           start: document.positionAt(start),
           end: document.positionAt(end),
         },
-        severity: DiagnosticSeverity.Information,
         source: "tung",
         message,
+        ...rest,
       },
-    }));
+    });
+    // the editor fadeth what is tagged unnecessary; a hint is not a problem.
+    const items = [
+      ...goals.map((goal) =>
+        local(goal, { severity: DiagnosticSeverity.Information }),
+      ),
+      ...unused.map((found) =>
+        local(found, {
+          severity: DiagnosticSeverity.Hint,
+          tags: [DiagnosticTag.Unnecessary],
+        }),
+      ),
+    ];
     const message = typeof problem === "string" ? problem : problem?.message;
     if (problem && message) {
       const owner = this.owner(document, problem);

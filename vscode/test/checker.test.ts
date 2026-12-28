@@ -89,6 +89,12 @@ test("a successful check carrieth each sorry goal with its span and context", as
     kind: "check",
     diagnostics: [
       { kind: "goal", start, end: start + 5, message: "goal: ℤ\n  x: ℤ" },
+      ...["twice", "value"].map((name) => ({
+        kind: "unused",
+        start: source.indexOf(name),
+        end: source.indexOf(name) + name.length,
+        message: `unused name '${name}'`,
+      })),
     ],
   });
 });
@@ -131,7 +137,7 @@ test("checker reuseth one versioned session and cancellable requests", async (co
   bridge.configure(undefined, [], process.env.TUNG_EXECUTABLE);
   context.after(() => bridge.dispose());
   assert(bridge.findExecutable(), "install tung or set TUNG_EXECUTABLE");
-  const model = { text: "let value:ℤ ^ +1" };
+  const model = { text: "show let value:ℤ ^ +1" };
   const checked = bridge.check(model, [], 3);
   const typed = bridge.typeOf(model, [], "value", 3);
   const formatted = bridge.format(

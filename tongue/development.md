@@ -113,6 +113,7 @@ without a layer:
 | `Tung.Core.Replay`             | a finished environment built again through the kernel from the primitives                                              |
 | `Tung.Core.Model`              | the equations that a host operation's model must satisfy                                                               |
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                                      |
+| `Tung.Source.Unused`           | the brings and private names a checked root never useth                                                                |
 | `Tung.Source.Outline`          | a parse printed as lines, the oracle of the parser's port                                                              |
 | `Tung.Source.Syntax`           | one source expression syntax and lexical free-name analysis for types and values                                       |
 | `Tung.Source.Unify`            | the elaboration monad: contextual metavariables, unification, speculative checking, recorded goals                     |
@@ -141,7 +142,7 @@ without a layer:
 | `Tung.Format.Layout`           | the wadler–leijen layout to the line limit, and case-row alignment                                                     |
 | `Tung.Highlight`               | roles, tokens, declarations, imports, and rows of one parse for editors                                                |
 | `Tung.Project`, `Tung.Library` | project loading and manifest resolution                                                                                |
-| `Tung.Diagnostic`              | source failures, goals, and the proof report as command-line and editor clients print them                             |
+| `Tung.Diagnostic`              | source failures, goals, unused things, and the proof report as clients print them                                      |
 | `Tung.Editor`                  | the editor session protocol                                                                                            |
 
 `Tung` exposeth source services, diagnostics, the editor session, metadata,

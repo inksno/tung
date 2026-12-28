@@ -1,6 +1,7 @@
 -- modules: `bring`, `show`, qualification, ambiguity, and cycles.
 module Test.Module (group) where
 
+import Data.Bifunctor (first)
 import Data.List (intercalate, sortOn)
 import Data.Map.Strict qualified as Map
 import Test.Compile (compileProject, compileProjectDetailed, compileProjectWith)
@@ -8,13 +9,13 @@ import Test.Harness (Test, expectEq)
 import Test.Support
 import Tung (SourceSpan (..))
 import Tung.Core
-import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), ProofDependency (..), SourceProgram, auditDependencies, auditProof, parseSource, sourceNames, typeOfName, verifyProof)
+import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), ProofDependency (..), SourceProgram, Unused (..), auditDependencies, auditProof, compileImports, compileSnapshot, parseSource, sourceNames, sourceSnapshot, typeOfName, unusedIn, verifyProof)
 
 group :: IO [Test]
 group = do
   files <- traverse (\name -> (name,) <$> repositorySource ("byspel/modules/" ++ name)) ["host.tung", "natural.tung", "main.tung"]
   library <- loadLibrary ["_foreign.tung", "finite/one.tung"]
-  pure (exampleRun library files : replacedFixture library : resolvedNames : tests ++ mutualModuleTests ++ proofAuditTests ++ cachedTests ++ map generatedGraph graphs)
+  pure (exampleRun library files : replacedFixture library : resolvedNames : unusedTests ++ tests ++ mutualModuleTests ++ proofAuditTests ++ cachedTests ++ map generatedGraph graphs)
 
 -- the example's main useth bare and qualified imports, imported recursion, and
 -- library modules.
@@ -51,6 +52,55 @@ resolvedNames =
     dependency = "show type two: * { yea: two, nay: two } show bundle pair: * { left: two, right: two } "
     source = "bring dep.tung d let flip: [two; two] ^ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ^ p.left flip "
     slice (SourceSpan start end) = take (end - start) (drop start source)
+
+-- what the editor fadeth in a root, each as its source text.
+unusedTests :: [Test]
+unusedTests =
+  [ expectEq ("unused: " ++ name) (Right expected) (first failureText (unused source))
+  | (name, source, expected) <-
+      [ ("a bring that nothing useth, with its alias", "bring two.tung bring box.tung b show let a: two ^ yea ", ["bring box.tung b"]),
+        ("a qualified name useth its bring", "bring two.tung t show let a: t~two ^ t~yea ", []),
+        ("a pattern's constructor useth its bring", "bring two.tung show let a: [two; two] ^ {yea ^ nay, nay ^ yea} ", []),
+        ("a re-shown name useth its bring", "bring two.tung show yea ", []),
+        ("a yielded name useth its bring", "bring two.tung yield yea ", []),
+        ("a chosen bizen useth its bring", "bring two.tung bring turning.tung bring turning_two.tung show let a: two ^ yea turn ", []),
+        ("a bizen that is not chosen doth not", "bring two.tung bring turning_two.tung show let a: two ^ yea ", ["bring turning_two.tung"]),
+        ("a module that re-showeth names passeth bizens on", "bring two.tung bring turning_two.tung show yea ", []),
+        ("one of two brings that show one name sufficeth", "bring two.tung bring again.tung show let a: two ^ yea ", ["bring again.tung"]),
+        ("a bring that sheweth more than another replaceth it", "bring two.tung bring again.tung show let a: [two box] ^ yea wrap ", ["bring two.tung"]),
+        ("a private let", "bring two.tung let a: two ^ yea show let b: two ^ nay ", ["a"]),
+        ("a let that another useth is used", "bring two.tung let a: two ^ yea show let b: two ^ a ", []),
+        ("a yielded let is used", "bring two.tung let a: two ^ yea yield a ", []),
+        ("a re-shown let is used", "bring two.tung let a: two ^ yea show a ", []),
+        ("recursion alone is not a use", "type n: * { zero: n, next: [n; n] } let f: [n; n] ^ {zero ^ zero, a next ^ a f} ", ["f"]),
+        ("a type and a class", "type a: * { make_a: a } class c: [t: *; *] { m: t } ", ["a", "c"]),
+        ("a type is used by its constructor", "type a: * { make_a: a } show let b ^ make_a ", []),
+        ("a class is used by its member or its bizen", "type a: * { make_a: a } class c: [t: *; *] { m: t } bizen: a c { m ^ make_a } ", []),
+        ("a bundle is used by its field", "bring two.tung bundle p: * { left: two } show let f: [@_: two; two] ^ sorry let g: [p; two] ^ {a ^ a.left} ", ["g"]),
+        ("a field's receiver is used", "bring two.tung bundle p: * { left: two } let a: p ^ comatch {left ^ yea} show let b: two ^ a.left ", []),
+        ("offsets are utf-16", "bring two.tung # 𝟙𝟙\nlet a: two ^ yea ", ["a"])
+      ]
+  ]
+  where
+    unused source = do
+      let snapshot = sourceSnapshot source
+          owner = SourceModule "main.tung"
+      compiled <- compileImports Map.empty dependencies (Map.keys dependencies)
+      (program, yielded) <- compileSnapshot compiled owner snapshot dependencies
+      pure [slice source span | found <- unusedIn compiled owner snapshot program yielded, let span = case found of UnusedBring span _ -> span; UnusedName span _ -> span]
+    -- these sources hold astral letters only in the last case.
+    slice source (SourceSpan start end) = map snd (takeWhile ((< end) . fst) (dropWhile ((< start) . fst) (zip (scanl (+) 0 (map (\character -> if character > '\xFFFF' then 2 else 1) source)) source)))
+    dependencies =
+      Map.map
+        sourceSnapshot
+        ( Map.fromList
+            [ ("two.tung", "show type two: * { yea: two, nay: two } "),
+              ("box.tung", "show type box: [*; *] { wrap: [@a: *; a; a box] } "),
+              ("again.tung", "bring two.tung bring box.tung show two, yea, nay, box, wrap "),
+              ("turning.tung", "show class turning: [a: *; *] { turn: [a; a] } "),
+              ("turning_two.tung", "bring two.tung bring turning.tung bizen: two turning { a turn ^ a } ")
+            ]
+        )
 
 replacedFixture :: Library -> Test
 replacedFixture library =

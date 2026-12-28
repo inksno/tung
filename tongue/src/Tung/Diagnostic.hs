@@ -9,6 +9,7 @@ module Tung.Diagnostic
     renderFileDiagnostic,
     goalMessage,
     goalDiagnostics,
+    unusedDiagnostics,
     proofReport,
   )
 where
@@ -17,10 +18,10 @@ import Data.Aeson (ToJSON (..), object, (.=))
 import Data.List (intercalate)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe)
-import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), Hole (..), ProofAudit, ProofDependency (..), auditDependencies, auditName, auditType)
+import Tung.Source (CompileFailure (..), DependencyKind (..), FailureKind (..), Hole (..), ProofAudit, ProofDependency (..), Unused (..), auditDependencies, auditName, auditType)
 import Tung.Token (SourceSpan (..), utf16Length, utf16Width)
 
-data DiagnosticKind = ParseDiagnostic | TypeDiagnostic | GoalDiagnostic
+data DiagnosticKind = ParseDiagnostic | TypeDiagnostic | GoalDiagnostic | UnusedDiagnostic
   deriving (Eq, Show)
 
 data Diagnostic = Diagnostic
@@ -74,6 +75,7 @@ renderKind :: DiagnosticKind -> String
 renderKind ParseDiagnostic = "parse"
 renderKind TypeDiagnostic = "type"
 renderKind GoalDiagnostic = "goal"
+renderKind UnusedDiagnostic = "unused"
 
 -- a goal line, then each named local of its context, outermost first.
 goalMessage :: Hole -> String
@@ -84,6 +86,12 @@ goalMessage Hole {holeGoal, holeContext} =
 goalDiagnostics :: [Hole] -> [Diagnostic]
 goalDiagnostics holes =
   [Diagnostic GoalDiagnostic Nothing span (goalMessage hole) | hole@Hole {holeSpan = Just span} <- holes]
+
+-- only the editor asketh for these; the command line never reporteth them.
+unusedDiagnostics :: [Unused] -> [Diagnostic]
+unusedDiagnostics = map \case
+  UnusedBring span path -> Diagnostic UnusedDiagnostic Nothing span ("unused bring '" ++ path ++ "'")
+  UnusedName span name -> Diagnostic UnusedDiagnostic Nothing span ("unused name '" ++ name ++ "'")
 
 -- the cli and editor share the compiler's complete, deterministic report.
 proofReport :: ProofAudit -> Either String () -> String
