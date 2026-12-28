@@ -5,6 +5,7 @@ module Tung.Core.Universe
     levelAtoms,
     levelValue,
     satisfiable,
+    satisfiableInTurn,
     satisfy,
     Universes (..),
     universes,
@@ -20,6 +21,7 @@ module Tung.Core.Universe
   )
 where
 
+import Control.Monad (foldM)
 import Data.Foldable (asum, traverse_)
 import Data.Graph (flattenSCC, stronglyConnComp)
 import Data.List qualified as List
@@ -79,6 +81,11 @@ zeroHoles = \case
 satisfiable :: [Constraint] -> Bool
 satisfiable = isJust . satisfy
 
+-- the same answer, with each constraint added to those before it, as checking
+-- doth.
+satisfiableInTurn :: [Constraint] -> Bool
+satisfiableInTurn = isJust . foldM (flip constrain) (universes [])
+
 -- constraints with an assignment that satisfieth them, when one is known. a
 -- new constraint that the assignment already satisfieth keepeth it, so only a
 -- constraint that contradicteth the current assignment re-solveth the set.
@@ -120,7 +127,7 @@ resolve current@Universes {..} = (\solution -> current {universeWitness = Just s
 -- 'Nothing' when the extended set is unsatisfiable.
 constrain :: Constraint -> Universes -> Maybe Universes
 constrain constraint current@Universes {..}
-  | Just (assignment, _) <- universeWitness, holds assignment constraint = Just added
+  | Just solution@(assignment, _) <- universeWitness, holds assignment constraint = Just added {universeWitness = Just (keep solution)}
   | Just solution <- universeWitness >>= extend = Just added {universeWitness = Just solution}
   | otherwise = resolve added
   where
@@ -134,13 +141,19 @@ constrain constraint current@Universes {..}
           universeClauses = allClauses
         }
     allClauses = Set.union universeClauses (Set.fromList clauses)
+    edges = [Edge atom Zero 0 | atom <- Set.toList (Set.difference atoms universeAtoms), atom /= Zero] ++ concat [clause | clause@[_] <- clauses]
+    -- a constraint that the assignment meeteth still addeth its edges, or a
+    -- later one could be solved against it. a new atom taketh zero's value,
+    -- as `holds` readeth it.
+    keep (assignment, graph) =
+      (Map.union assignment (Map.fromSet (const (Map.findWithDefault 0 Zero assignment)) atoms), addEdges edges graph)
     -- the new single edges join the last solution's edges, and every clause
     -- of several alternatives is searched from that solution.
     extend previous =
       extendSolution
         previous
         (Set.union universeAtoms atoms)
-        ([Edge atom Zero 0 | atom <- Set.toList (Set.difference atoms universeAtoms), atom /= Zero] ++ concat [clause | clause@[_] <- clauses])
+        edges
         (List.sortOn length [clause | clause <- Set.toList allClauses, length clause /= 1])
 
 universeAssignment :: Universes -> Maybe (Map.Map Atom Integer)

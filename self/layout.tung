@@ -1,0 +1,452 @@
+## the tidier's layout, as `Tung.Format.Layout` doth it: a document of the kind
+## that wadler and leijen describe, laid out to the line limit, and consecutive
+## case rows and members aligned in the lines. a group lieth flat when it
+## fitteth up to the next possible break, a comment endeth its line without
+## breaking its group, and consecutive line breaks merge.
+bring class/functor/catamorphism.tung
+bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_equal_computed.tung
+bring collection/list.tung
+bring logic/and.tung
+bring often.tung
+bring token.tung
+bring tree.tung
+bring type/option.tung
+
+## what marketh a row in the lines, without width: its start, each end of a
+## column, and what followeth its last one.
+show type tag: * {
+  row_start      : tag,
+  column_end     : tag,
+  result_start   : tag,
+  type_start     : tag,
+  alternative_end: tag
+}
+
+show type doc: * {
+  nothing: doc,
+  ## a token's text.
+  words: [string; doc],
+  ## a comment.
+  remark: [string; doc],
+  ## a space that never breaketh.
+  gap: doc,
+  ## a line's end when its group is broken, and else a space, or nothing.
+  line     : doc,
+  line_soft: doc,
+  line_hard: doc,
+  indented : [ℕ; doc; doc],
+  grouped  : [doc; doc],
+  broken   : [doc; doc],
+  ## a block: its inside is indented from the line it beginneth on, so it
+  ## closeth at that line's indentation.
+  from_line: [doc; doc],
+  tagged   : [tag; doc],
+  beside   : [doc; doc; doc]
+}
+
+show let docs: [l: doc list; doc] ^ l gather₀ nothing beside
+
+## what is laid out: a token's or comment's text, which is kept whole, so many
+## spaces, a line's end, or a tag.
+show type laid: * {
+  kept    : [string; laid],
+  blanks  : [ℕ; laid],
+  line_end: laid,
+  tag_here: [tag; laid]
+}
+
+let chars: [s: string; unicode list] ^ s to @(unicode list)
+
+show let width_of: [s: string; ℕ] ^ (s chars) cardinality
+
+# the widest line the tidier leaveth when the line can be broken.
+let limit: ℕ ^ 80
+
+let is_empty: [@A: *; A list; 𝟚] ^ {
+  empty ^ yea,
+  _     ^ nay
+}
+
+let blank_start: [l: unicode list; ℕ] ^ match l {
+  empty    ^ 0,
+  c ‥ rest ^ (c is_space) if ((rest blank_start) next) 0
+}
+
+let trim_start: [l: unicode list; unicode list] ^ l drop (l blank_start)
+
+show let trim_end: [l: unicode list; unicode list]
+  ^ ((l reverse) trim_start) reverse
+
+# the index of a text's last space past its first character, among its first
+# so many characters.
+let last_space: [l: unicode list; index, most: ℕ; found: ℕ option; ℕ option]
+  ^ match l {
+    empty    ^ found,
+    c ‥ rest ^
+      (index ⊑ most) if
+        (rest last_space (index next) most
+          ((((index ≍ 0) ∁) ⊓ (c ≍ `\32;)) if (index some) found)) found
+  }
+
+# a comment wider than its room breaketh at its last fitting space, keeping its
+# marker; a block comment is never broken. each line taketh a character, so
+# `most`, the comment's own width, is never spent.
+let wrap: [most, room: ℕ; l: unicode list; (unicode list) list] ^ match most {
+  0          ^ l ‥ empty,
+  fewer next ^ (let marker ^ match l {
+    `# ‥ (`# ‥ _) ^ 2,
+    _             ^ 1
+  } let is_block ^ match l {
+    `/ ‥ _ ^ yea,
+    _      ^ nay
+  } let lead ^ (l take marker) · (`\32; ‥ empty) let written ^ (l drop marker) trim_start yield (((l cardinality) ⊑ room) ⊔ is_block) if (l ‥ empty) (match (marker next) ⊑ room {
+    nay ^ l ‥ empty,
+    yea ^ match written last_space 0 (room ∸ (marker next)) none {
+      none   ^ l ‥ empty,
+      n some ^
+        (lead · (written take n)) ‥
+          (fewer wrap room (lead · ((written drop n) trim_start)))
+    }
+  }))
+}
+
+# whether so many columns fit, and what followeth them too.
+let within_limit: [used: ℕ; after: [ℕ; 𝟚]; 𝟚]
+  ^ (used ⊑ limit) if (used after) nay
+
+# whether a document fitteth from a column to its first line's end, given
+# whether what followeth it doth.
+let fit: [d: doc; indent: ℕ; flat: 𝟚; after: [ℕ; 𝟚]; used: ℕ; 𝟚] ^ match d {
+  nothing ^ used after,
+  s words ^ (used + (s width_of)) within_limit after,
+  # a comment that will be wrapped is as wide as its widest line.
+  s remark ^
+    (used +
+      ((((s width_of) wrap (limit ∸ used) (s chars)) map {
+        l: unicode list ^ l cardinality
+      }) gather₁ 0 {a, b ^ (a ⊑ b) if b a})) within_limit after,
+  gap       ^ (used next) within_limit after,
+  line      ^ flat if ((used next) within_limit after) yea,
+  line_soft ^ flat if (used after) yea,
+  # what followeth a comment's line end must fit the next line.
+  line_hard    ^ indent within_limit after,
+  n indented e ^ e fit (indent + n) flat after used,
+  e grouped    ^ e fit indent flat after used,
+  e broken     ^ e fit indent nay after used,
+  e from_line  ^ e fit indent flat after used,
+  _ tagged     ^ used after,
+  a beside b   ^ a fit indent flat (b fit indent flat after) used
+}
+
+# where the layout standeth: its column, the indentation that a fresh line
+# awaiteth, so that consecutive breaks merge and leave no empty line, and the
+# indentation of the line being written.
+bundle position: * {
+  column : ℕ,
+  pending: ℕ option,
+  line_at: ℕ
+}
+
+let here: [at: position; ℕ] ^ match at.pending {
+  none   ^ at.column,
+  n some ^ n
+}
+
+let line_here: [at: position; ℕ] ^ match at.pending {
+  none   ^ at.line_at,
+  n some ^ n
+}
+
+let awaited: [at: position; laid list] ^ match at.pending {
+  none   ^ empty,
+  n some ^ (n ≍ 0) if empty ((n blanks) ‥ empty)
+}
+
+# what followeth a document: whether it fitteth, and how it is laid.
+bundle following: * {
+  fits: [ℕ; 𝟚],
+  lay : [position; laid list]
+}
+
+let moved: [at: position; column: ℕ; position] ^ comatch {
+  column  ^ column,
+  pending ^ none,
+  line_at ^ at line_here
+}
+
+let line_from: [at: position; indent: ℕ; after: following; laid list] ^ (
+  let next_line ^ comatch position {
+    column  ^ at.column,
+    pending ^ indent some,
+    line_at ^ at.line_at
+  }
+  yield match at.pending {
+    none   ^ line_end ‥ (next_line (after.lay)),
+    _ some ^ next_line (after.lay)
+  }
+)
+
+# a text's lines, without the spaces that end them.
+let text_lines: [l, line_so_far: unicode list; (unicode list) list] ^ match l {
+  empty    ^ ((line_so_far trim_start) reverse) ‥ empty,
+  c ‥ rest ^
+    (c ≍ `\10;) if
+      (((line_so_far trim_start) reverse) ‥ (rest text_lines empty))
+      (rest text_lines (c ‥ line_so_far))
+}
+
+let keep_lines: [l: (unicode list) list; laid list] ^ match l {
+  empty    ^ empty,
+  s ‥ rest ^ (
+    let kept_line ^ (s is_empty) if empty (((s to @string) kept) ‥ empty)
+    yield match rest {
+      empty ^ kept_line,
+      _     ^ kept_line · (line_end ‥ (rest keep_lines))
+    }
+  )
+}
+
+let lay: [d: doc; indent: ℕ; flat: 𝟚; after: following; at: position; laid list]
+  ^ match d {
+    nothing ^ at (after.lay),
+    s words ^ (
+      let size ^ s width_of
+      yield (size ≍ 0) if (at (after.lay))
+        ((at awaited) ·
+          ((s kept) ‥ ((at moved ((at here) + size)) (after.lay))))
+    ),
+    s remark ^ (
+      let rows ^ (s width_of) wrap (limit ∸ (at here)) (s chars)
+      let final ^ match rows last {
+        none   ^ 0,
+        l some ^ l cardinality
+      }
+      # a comment's own lines stand as written, and a wrapped one's under it.
+      let one: [l: unicode list; laid list] ^ (l text_lines empty) keep_lines
+      let all: [l: (unicode list) list; laid list] ^ match l {
+        empty    ^ empty,
+        r ‥ rest ^ match rest {
+          empty ^ r one,
+          _     ^ (r one) · (line_end ‥ (((at here) blanks) ‥ (rest all)))
+        }
+      }
+      yield >{·,
+        at awaited,
+        rows all,
+        (at moved ((at here) + final)) (after.lay)
+      }
+    ),
+    # a space beginneth no line.
+    gap ^ match at.pending {
+      none   ^ (1 blanks) ‥ ((at moved ((at.column) next)) (after.lay)),
+      _ some ^ at (after.lay)
+    },
+    line ^ flat if (match at.pending {
+      none ^
+        (1 blanks) ‥
+          ((comatch {
+            column  ^ (at.column) next,
+            pending ^ none,
+            line_at ^ at.line_at
+          }) (after.lay)),
+      _ some ^ at (after.lay)
+    }) (at line_from indent after),
+    line_soft    ^ flat if (at (after.lay)) (at line_from indent after),
+    line_hard    ^ at line_from indent after,
+    n indented e ^ e lay (indent + n) flat after at,
+    e grouped    ^
+      (flat ⊔ ((at here) within_limit (e fit indent yea (after.fits)))) if
+        (e lay indent yea after at) (e lay indent nay after at),
+    e broken    ^ e lay indent nay after at,
+    e from_line ^ e lay (at line_here) flat after at,
+    t tagged    ^ (t tag_here) ‥ (at (after.lay)),
+    a beside b  ^
+      a lay indent flat
+        (comatch {
+          fits ^ b fit indent flat (after.fits),
+          lay  ^ b lay indent flat after
+        }) at
+  }
+
+# what is left after the spaces and tags that begin a line.
+let blankless: [l: laid list; laid list] ^ match l {
+  empty    ^ empty,
+  x ‥ rest ^ match x {
+    _ blanks   ^ rest blankless,
+    _ tag_here ^ rest blankless,
+    _          ^ l
+  }
+}
+
+let blankless_end: [l: laid list; laid list] ^ ((l reverse) blankless) reverse
+
+## the lines of a document, each without the spaces that end it.
+show let lines_laid: [d: doc; (laid list) list] ^ (
+  let split: [l, so_far: laid list; (laid list) list] ^ match l {
+    empty    ^ ((so_far blankless) reverse) ‥ empty,
+    x ‥ rest ^ match x {
+      line_end ^ ((so_far blankless) reverse) ‥ (rest split empty),
+      _        ^ rest split (x ‥ so_far)
+    }
+  }
+  let without_empty: [l: (laid list) list; (laid list) list] ^ match l {
+    empty    ^ empty,
+    r ‥ rest ^ (r is_empty) if (rest without_empty) l
+  }
+  let written
+    ^ d lay 0 nay (comatch { fits ^ {_ ^ yea}, lay ^ {_ ^ empty} })
+      (comatch { column ^ 0, pending ^ 0 some, line_at ^ 0 })
+  yield (((written split empty) reverse) without_empty) reverse
+)
+
+let written: [l: laid list; string] ^ ((l map {
+  s kept   ^ s chars,
+  n blanks ^ `\32; replicate n,
+  _        ^ empty
+}) flat) to @string
+
+# a line that holdeth one whole row from its start: its indentation, its
+# columns, and the sign after them, `^`, or `:` of a member, with what
+# followeth it. a `;` alternative hath none.
+bundle row_laid: * {
+  indent : ℕ,
+  columns: string list,
+  result : (string ∧ string) option
+}
+
+let row_of: [l: laid list; row_laid option] ^ (
+  let lead: [l: laid list; indent, starts: ℕ; (ℕ ∧ ℕ) ∧ (laid list)] ^ match l {
+    empty    ^ (indent ⸴ starts) ⸴ empty,
+    x ‥ rest ^ match x {
+      n blanks           ^ rest lead (indent + n) starts,
+      row_start tag_here ^ rest lead indent (starts next),
+      _ tag_here         ^ rest lead indent starts,
+      _                  ^ (indent ⸴ starts) ⸴ l
+    }
+  }
+  let column: [so_far: laid list; string]
+    ^ (((so_far blankless) reverse) blankless) written
+  let without_comma: [s: string; string] ^ (
+    let commas: [l: unicode list; unicode list] ^ match l {
+      `, ‥ rest ^ rest commas,
+      _         ^ l
+    }
+    yield ((((s chars) reverse) commas) reverse) to @string
+  )
+  # what followeth a row's sign, which must stand first: a comment before it
+  # belongeth to the row's last column, and such a row is not aligned.
+  let signed: [l: laid list; m: string; string option] ^ match l blankless {
+    empty    ^ none,
+    x ‥ rest ^ match x {
+      s kept ^
+        (s ≍ m) if ((((rest blankless) blankless_end) written) some) none,
+      _ ^ none
+    }
+  }
+  let columns_of
+    : [l, so_far: laid list; done: string list; indent: ℕ; row_laid option]
+    ^ match l {
+      empty    ^ none,
+      x ‥ rest ^ (
+        let ended: [result: (string ∧ string) option; row_laid option]
+          ^ (comatch {
+            indent  ^ indent,
+            columns ^ ((so_far column) ‥ done) reverse,
+            result  ^ result
+          }) some
+        yield match x {
+          t tag_here ^ match t {
+            column_end ^
+              rest columns_of empty (((so_far column) without_comma) ‥ done)
+                indent,
+            result_start ^ match rest signed '^' {
+              s some ^ (('^' ⸴ s) some) ended,
+              none   ^ none
+            },
+            type_start ^ match rest signed ':' {
+              s some ^ ((':' ⸴ s) some) ended,
+              none   ^ none
+            },
+            alternative_end ^ match rest signed ';' {
+              s some ^ (s ≍ '') if (none ended) none,
+              none   ^ none
+            },
+            row_start ^ rest columns_of so_far done indent
+          },
+          _ ^ rest columns_of (x ‥ so_far) done indent
+        }
+      )
+    }
+  yield match l lead 0 0 {
+    (indent ⸴ starts) ⸴ content ^
+      (starts ≍ 1) if (content columns_of empty empty indent) none
+  }
+)
+
+let alike: [a, b: row_laid; 𝟚] ^ (
+  let is_member: [r: row_laid; 𝟚] ^ match r.result {
+    none         ^ nay,
+    (m ⸴ _) some ^ m ≍ ':'
+  }
+  yield <{⊓,
+    a.indent ≍ b.indent,
+    (a is_member) ≍ (b is_member),
+    ((a.columns) cardinality) ≍ ((b.columns) cardinality)
+  }
+)
+
+let spaces: [n: ℕ; string] ^ (`\32; replicate n) to @string
+
+let wider: [a, b: ℕ list; ℕ list] ^ (a zip b) map {m ⸴ n ^ (m ⊑ n) if n m}
+
+let row_line: [r: row_laid; widths: ℕ list; string] ^ (
+  let rest_of: string ^ match r.result {
+    none             ^ ';',
+    (m ⸴ after) some ^ >{·,
+      (m ≍ ':') if ':' (' ' · m),
+      (after ≍ '') if '' (' ' · after)
+    }
+  }
+  let padded: [l: (string ∧ ℕ) list; string] ^ match l {
+    empty                ^ '',
+    (s ⸴ width) ‥ others ^ match others {
+      empty ^ >{·, s, match r.result {
+        none ^ '',
+        _    ^ (width ∸ (s width_of)) spaces
+      }, rest_of},
+      _ ^ >{·, s, ',', ((width ∸ (s width_of)) next) spaces, others padded}
+    }
+  }
+  yield ((r.indent) spaces) · (((r.columns) zip widths) padded)
+)
+
+# rows alike that stand together, the last first, each with its line as laid:
+# their columns are padded unless one would then pass the limit.
+let aligned: [l: (row_laid ∧ string) list; string list] ^ (
+  let measured ^ l map {r ⸴ _ ^ (r.columns) map width_of}
+  let widths ^ match measured {
+    empty      ^ empty,
+    a ‥ others ^ others gather₁ a wider
+  }
+  let padded ^ (l map {r ⸴ _ ^ r row_line widths}) reverse
+  let too_wide ^ (padded find {s ^ ((s width_of) ⊑ limit) ∁}) is_some
+  yield too_wide if ((l map project₁) reverse) padded
+)
+
+## the text of some lines, with consecutive rows aligned.
+show let lines_text: [l: (laid list) list; string] ^ (
+  let align: [l: (laid list) list; held: (row_laid ∧ string) list; string list]
+    ^ match l {
+      empty    ^ held aligned,
+      x ‥ rest ^ match x row_of, held {
+        none, _ ^ (held aligned) · ((x written) ‥ (rest align empty)),
+        r some, (other ⸴ _) ‥ _ ^
+          (r alike other) if (rest align ((r ⸴ (x written)) ‥ held))
+            ((held aligned) · (rest align ((r ⸴ (x written)) ‥ empty))),
+        r some, empty ^ rest align ((r ⸴ (x written)) ‥ empty)
+      }
+    }
+  yield (l align empty) join_lines
+)

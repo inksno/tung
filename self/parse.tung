@@ -1,0 +1,1907 @@
+## the parser's port: a source's declarations and the expression it may
+## `yield`, its failures with what recovery keepeth between them, the roles and
+## scopes of its names, and its tree. run on files, it printeth each as
+## `tung --parse` doth.
+##
+## a parser taketh the tokens left, and giveth a value with the tokens after it
+## and a proof that they are an end of the first. an expression within another
+## is parsed by recursion on such ends, which are wellfounded, so no parser
+## needeth fuel. beside its outcome it giveth marks, and a failure keepeth those
+## of what was read before it. every grammar rule is built of the few parsers
+## that handle proofs and marks, and seeth neither.
+bring class/functor/catamorphism.tung
+bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
+bring class/hath_equal_computed.tung
+bring collection/list.tung
+bring effect/file.tung
+bring effect/system.tung
+bring logic/and.tung
+bring logic/or.tung
+bring mark.tung
+bring number/float.tung
+bring often.tung
+bring outline.tung
+bring syntax.tung
+bring token.tung
+bring tree.tung
+bring type/accessible.tung
+bring type/option.tung
+bring type/string/operation.tung
+
+## a token with its span, where the token before it ended, where the last token
+## of the source endeth, and whether it beginneth a line.
+bundle cursor: * {
+  token   : token,
+  span    : span,
+  previous: ℕ,
+  final   : ℕ,
+  leads   : 𝟚
+}
+
+# where each line beginneth, in utf-16 units.
+let line_starts: [source: string; ℕ list] ^ (
+  let after: [l: unicode list; position: ℕ; ℕ list] ^ match l {
+    empty    ^ empty,
+    c ‥ rest ^ (
+      let next_one ^ position + (c width)
+      let others ^ rest after next_one
+      yield ((c ≍ `\n) ⊔ (c ≍ `\r)) if (next_one ‥ others) others
+    )
+  }
+  yield 0 ‥ ((source to @(unicode list)) after 0)
+)
+
+let drop_below: [l: ℕ list; n: ℕ; ℕ list] ^ match l {
+  empty    ^ empty,
+  a ‥ rest ^ (a ⊏ n) if (rest drop_below n) l
+}
+
+# the tokens before the first unlexed piece.
+let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
+  let lexemes: [l: piece list; (token ∧ span) list] ^ match l {
+    empty    ^ empty,
+    p ‥ rest ^ match p.kind {
+      t lexeme ^ (t ⸴ p.span) ‥ (rest lexemes),
+      unlexed  ^ empty,
+      _        ^ rest lexemes
+    }
+  }
+  let place
+    : [l: (token ∧ span) list; previous, final: ℕ; starts: ℕ list; cursor list]
+    ^ match l {
+      empty             ^ empty,
+      (t ⸴ span) ‥ rest ^ (
+        let ahead ^ starts drop_below (span.start)
+        yield
+          (comatch {
+            token    ^ t,
+            span     ^ span,
+            previous ^ previous,
+            final    ^ final,
+            leads    ^ match ahead {
+              n ‥ _ ^ n ≍ span.start,
+              empty ^ nay
+            }
+          }) ‥ (rest place (span.stop) final ahead)
+      )
+    }
+  let found ^ l lexemes
+  yield found place 0 (match found last {
+    (_ ⸴ span) some ^ span.stop,
+    none            ^ 0
+  }) starts
+)
+
+# tokens cut from a source, so that what runneth to their end endeth with the
+# last of them.
+let detached: [l: cursor list; cursor list] ^ match l last {
+  none       ^ l,
+  final some ^
+    l map {
+      c: cursor ^ comatch {
+        token    ^ c.token,
+        span     ^ c.span,
+        previous ^ c.previous,
+        final    ^ final.span.stop,
+        leads    ^ c.leads
+      }
+    }
+}
+
+# the span from the first token of a list to the last before `rest`.
+let consumed: [from, rest: cursor list; span option] ^ match from {
+  empty ^ none,
+  c ‥ _ ^ (comatch { start ^ c.span.start, stop ^ match rest {
+    empty ^ c.final,
+    d ‥ _ ^ d.previous
+  } }) some
+}
+
+## `a` is an end of `b`, or `b` itself.
+type within: [cursor list; cursor list; *] {
+  same : [@l: cursor list; l within l],
+  later: [@c: cursor; @l₀, @l₁: cursor list; l₀ within l₁; l₀ within (c ‥ l₁)]
+}
+
+let within_transit
+  : [@l₀, @l₁, @l₂: cursor list; p: l₀ within l₁; q: l₁ within l₂; l₀ within l₂]
+  ^ match q {
+    same    ^ p,
+    r later ^ (p within_transit r) later
+  }
+
+# `a` is an end of `b` but not `b` itself.
+let ends: [a, b: cursor list; *] ^ match b {
+  empty ^ 𝟘,
+  _ ‥ l ^ a within l
+}
+
+let ends_accessible
+  : [l, a: cursor list; held: a ends l; (cursor list) accessible ends a]
+  ^ match l {
+    empty  ^ match held {},
+    _ ‥ l′ ^ match held {
+      same    ^ (l′ ends_accessible) access,
+      p later ^ l′ ends_accessible a p
+    }
+  }
+
+let ends_wellfounded: (cursor list) wellfounded ends ^ {
+  l ^ (l ends_accessible) access
+}
+
+bundle failure: * {
+  span   : span option,
+  message: string
+}
+
+type parsed: [A: *; l: cursor list; *] {
+  failed: [failure; mark list; A parsed l],
+  taken : [A; rest: cursor list; rest within l; mark list; A parsed l]
+}
+
+# which expression is parsed: a `whole` one, with its `$` segments; one that
+# endeth at an opening brace, as a match's `scrutinee`, with segments, or a
+# `header`'s type, without; or a `single` atom.
+type form: * {
+  whole    : form,
+  scrutinee: form,
+  header   : form,
+  single   : form
+}
+
+# the parser of every expression at the tokens `l` or an end of them.
+let reach: [l: cursor list; *]
+  ^ [form; l₀: cursor list; l₀ within l; expression parsed l₀]
+
+let onward: [@l₀, @l: cursor list; inner: l reach; p: l₀ within l; l₀ reach] ^ {
+  f, l₁, q ^ f inner l₁ (q within_transit p)
+}
+
+# an outcome among the tokens `l₀`, seen from `l`, with the marks before it.
+let rebase
+  : [@A: *; @l₀, @l: cursor list; found: A parsed l₀; p: l₀ within l;
+    marks: mark list; A parsed l]
+  ^ match found {
+    f failed more       ^ f failed (marks · more),
+    a taken rest q more ^ a taken rest (q within_transit p) (marks · more)
+  }
+
+## a parser of `A`. it is handed the parser of the expressions within.
+let parser: [A: *; *] ^ [l: cursor list; l reach; A parsed l]
+
+let fail_at
+  : [@A: *; @l: cursor list; at: cursor list; message: string; A parsed l]
+  ^ (comatch { span ^ match at {
+    empty ^ none,
+    c ‥ _ ^ (c.span) some
+  }, message ^ message }) failed empty
+
+let fail: [@A: *; message: string; A parser] ^ {l, _ ^ l fail_at message}
+
+let succeed: [@A: *; a: A; A parser] ^ {l, _ ^ a taken l same empty}
+
+let then: [@A, @B: *; first: A parser; after: [A; B parser]; B parser] ^ {
+  l, inner ^ match (l first inner: A parsed l) {
+    f failed marks       ^ f failed marks,
+    a taken rest p marks ^ (rest (a after) (inner onward p)) rebase p marks
+  }
+}
+
+let before: [@A, @B: *; first: A parser; after: B parser; B parser]
+  ^ first then {_ ^ after}
+
+# the tokens left, without taking any.
+let tokens: (token list) parser ^ {
+  l, _ ^ (l map {c: cursor ^ c.token}) taken l same empty
+}
+
+# the place reached, to fail there later or to measure a span.
+let place: (cursor list) parser ^ {l, _ ^ l taken l same empty}
+
+# a value with marks of its own.
+let mark_with: [@A: *; a: A; marks: mark list; A parser] ^ {
+  l, _ ^ a taken l same marks
+}
+
+let skip: 𝟙 parser ^ {
+  empty, _ ^ empty fail_at 'the parser read past the end; this is a fault',
+  c ‥ l, _ ^ only taken l (same later) empty
+}
+
+let expression_as: [form; expression parser] ^ {f, l, inner ^ f inner l same}
+
+# a step taken again and again, each time from a state, until it giveth an
+# outcome. a step that taketh no token may not be followed by another.
+let repeat: [@S, @A: *; step: [S; (S ∨ A) parser]; start: S; A parser] ^ {
+  l, inner ^ {l ^ [S; l reach; A parsed l]} wellfounded_recur_toward
+    ends_wellfounded {l, again, s, inner ^ match l (s step) inner {
+      f failed marks                 ^ f failed marks,
+      (a inject₁) taken rest p marks ^ a taken rest p marks,
+      (s inject₀) taken rest p marks ^ match p {
+        same    ^ l fail_at 'the parser standeth still; this is a fault',
+        q later ^
+          (rest again q s (inner onward (q later))) rebase (q later) marks
+      }
+    }} l start inner
+}
+
+# a parser's outcome where it succeedeth, and otherwise what a handler of its
+# failure giveth from the same place. the failure's marks are lost.
+let rescue: [@A: *; p: A parser; handler: [failure; A parser]; A parser] ^ {
+  l, inner ^ match l p inner {
+    f failed _ ^ l (f handler) inner,
+    found      ^ found
+  }
+}
+
+let attempt: [@A: *; p: A parser; (A option) parser]
+  ^ (p then {a ^ (a some) succeed}) rescue {_ ^ none succeed}
+
+# marks
+let emit: [marks: mark list; 𝟙 parser] ^ {l, _ ^ only taken l same marks}
+
+# a parser with each mark changed, whether it faileth or not.
+let changed: [@A: *; p: A parser; change: [mark; mark]; A parser] ^ {
+  l, inner ^ match l p inner {
+    f failed marks       ^ f failed (marks map change),
+    a taken rest q marks ^ a taken rest q (marks map change)
+  }
+}
+
+# a parser whose marks are revised once it succeedeth, by its value and the
+# span that it read.
+let revised
+  : [@A: *; p: A parser; revise: [A; span; mark list; mark list]; A parser]
+  ^ {l, inner ^ match l p inner {
+    f failed marks       ^ f failed marks,
+    a taken rest q marks ^ a taken rest q (match l consumed rest {
+      none   ^ marks,
+      s some ^ a revise s marks
+    })
+  }}
+
+# a parser that handeth over its marks beside its value.
+let marks_held: [@A: *; p: A parser; (A ∧ (mark list)) parser] ^ {
+  l, inner ^ match l p inner {
+    f failed marks       ^ f failed marks,
+    a taken rest q marks ^ (a ⸴ marks) taken rest q empty
+  }
+}
+
+let as_node: [@A: *; p: A parser; region: region; A parser]
+  ^ p revised {
+    _, s, marks ^
+      marks · (((comatch { region ^ region, span ^ s }) covered) ‥ empty)
+  }
+
+let with_scopes: [@A: *; p: A parser; A parser]
+  ^ p revised {_, s, marks ^ marks scoped (s.stop)}
+
+let without_scopes: [@A: *; p: A parser; A parser]
+  ^ p revised {_, s, marks ^ marks unscoped (s.stop)}
+
+# a role for a name; `_` hath none.
+let name_mark
+  : [name: string; at: span; role_name: string; modifiers: string list;
+    mark list]
+  ^ (name ≍ '_') if empty ((at role role_name modifiers) ‥ empty)
+
+# a role for the first of the tokens given, which is a name.
+let mark_first
+  : [from: cursor list; role_name: string; modifiers: string list; 𝟙 parser]
+  ^ match from {
+    c ‥ _ ^ match c.token {
+      w word ^ (w name_mark (c.span) role_name modifiers) emit,
+      _      ^ only succeed
+    },
+    empty ^ only succeed
+  }
+
+# a role for the next token.
+let mark_next: [role_name: string; modifiers: string list; 𝟙 parser]
+  ^ place then {l ^ l mark_first role_name modifiers}
+
+let fail_from: [@A: *; from: cursor list; message: string; A parser] ^ {
+  _, _ ^ from fail_at message
+}
+
+let take_many: [ℕ; 𝟙 parser] ^ {
+  0      ^ only succeed,
+  n next ^ skip before (n take_many)
+}
+
+let whole_expression: expression parser ^ whole expression_as
+
+let whole_type: expression parser ^ whole_expression changed as_type
+
+let declared: string list ^ 'declaration' ‥ empty
+
+# names and signs
+let starts: [l: token list; s: string; 𝟚] ^ match l {
+  (t sign) ‥ _ ^ t ≍ s,
+  _            ^ nay
+}
+
+let expect: [@A: *; s, message: string; p: A parser; A parser]
+  ^ tokens then {l ^ (l starts s) if (skip before p) (message fail)}
+
+let stoppers: string list ^ >{‥,
+  'let',
+  'fast',
+  'type',
+  'bring',
+  'show',
+  'bundle',
+  'class',
+  'bizen',
+  'axiom',
+  'yield',
+  ',',
+  ':',
+  ';',
+  '^',
+  ')',
+  ']',
+  '}',
+  '$',
+  empty
+}
+
+# whether a list beginneth with a token that endeth an expression.
+let stops: [l: token list; 𝟚] ^ match l {
+  (t sign) ‥ _ ^ stoppers ∋ t,
+  _            ^ nay
+}
+
+let is_end: [l: token list; 𝟚] ^ match l {
+  empty ^ yea,
+  _     ^ nay
+}
+
+let has_character: [name: string; c: unicode; 𝟚]
+  ^ ((name to @(unicode list)) find (_ ≍ c)) is_some
+
+# a declared name is unqualified; `~` only reacheth an import.
+let plain_name: [name: string; 𝟙 parser]
+  ^ ((name has_character `~) ⊓ (name ≭ '~')) if
+    (>{·, 'declared name \'', name, '\' must be unqualified'} fail)
+    (only succeed)
+
+let repeated: [names, had: string list; string option] ^ match names {
+  empty       ^ none,
+  name ‥ rest ^ (had ∋ name) if (name some) (rest repeated (name ‥ had))
+}
+
+# a bracket nameth each slot once.
+let distinct: [from: cursor list; names: string list; 𝟙 parser]
+  ^ match names repeated empty {
+    none      ^ only succeed,
+    name some ^
+      from fail_from >{·, '\'', name, '\' nameth two slots of one bracket'}
+  }
+
+let written_name: [name: string option; string list] ^ match name {
+  none      ^ empty,
+  name some ^ (name ≍ '_') if empty (name ‥ empty)
+}
+
+let binding_name: [name: string; string option]
+  ^ (name ≍ '_') if none (name some)
+
+# lists
+let separated: [@A: *; mark: string; item: A parser; (A list) parser] ^ {
+  done: A list ^
+    item then {
+      a ^
+        tokens then {
+          l ^
+            (l starts mark) if (skip before ((a ‥ done) inject₀ $ succeed))
+              (((a ‥ done) reverse) inject₁ $ succeed)
+        }
+    }
+} repeat empty
+
+let closed
+  : [@A: *; mark, closing, message: string; item: A parser; (A list) parser]
+  ^ (mark separated item) then {
+    items ^
+      tokens then {
+        l ^
+          (l starts closing) if (skip before (items succeed))
+            (((mark ≍ ';') ⊓ (l starts ',')) if
+              ('a bracket\'s slots are separated by \';\', and \',\' joineth names that share one type, as in [a, b: A; B]'
+                fail) (message fail))
+      }
+  }
+
+# the items after an opened brace, parted by commas; there may be none.
+let braced: [@A: *; kind: string; item: A parser; (A list) parser]
+  ^ tokens then {
+    l ^
+      (l starts '}') if (skip before (empty succeed))
+        (',' closed '}' ('expected \',\' or \'}\' after a ' · kind) item)
+  }
+
+# expressions
+let spanned: [p: expression parser; expression parser]
+  ^ place then {
+    from ^ p then {e ^ place then {rest ^ (match from consumed rest {
+      none      ^ e,
+      span some ^ span located e
+    }) succeed}}
+  }
+
+# an expression without its spans at the head.
+let bare: [e: expression; expression] ^ match e {
+  _ located inner ^ inner bare,
+  other           ^ other
+}
+
+let is_sorted: [e: expression; 𝟚] ^ match e {
+  _ located inner ^ inner is_sorted,
+  universe        ^ yea,
+  _ product to    ^ to is_sorted,
+  _               ^ nay
+}
+
+let is_callable: [e: expression; 𝟚] ^ match e bare {
+  (_ ‥ _) product _ ^ yea,
+  _ lambda _        ^ yea,
+  _ cases           ^ yea,
+  _                 ^ nay
+}
+
+# the role of the name that an expression applieth, or is.
+let head_mark: [e: expression; role_name: string; mark list] ^ match e {
+  s located inner ^ match inner bare {
+    w variable ^ w name_mark s role_name ('applied' ‥ empty),
+    _          ^ inner head_mark role_name
+  },
+  f application _ ^ f head_mark role_name,
+  _               ^ empty
+}
+
+let class_mark: [e: expression; mark list] ^ match e {
+  _ located inner ^ match inner bare {
+    _ product _ ^ inner class_mark,
+    _           ^ e head_mark 'class'
+  },
+  _ product to ^ to class_mark,
+  _            ^ e head_mark 'class'
+}
+
+# the names of slots whose type is not a sort.
+let value_names: [l: parameter list; string list] ^ (l map {
+  _ input (w some) ty ^ ((w ≍ '_') ⊔ (ty is_sorted)) if empty (w ‥ empty),
+  _                   ^ empty
+}) flat
+
+# the spans of the tokens before `stop` that are one of some names.
+let name_spans: [l: cursor list; names: string list; stop: ℕ; span list]
+  ^ match l {
+    empty    ^ empty,
+    c ‥ rest ^
+      (c.span.start ⊏ stop) if
+        (let others ^ rest name_spans names stop yield match c.token {
+          w word ^ (names ∋ w) if ((c.span) ‥ others) others,
+          _      ^ others
+        }) empty
+  }
+
+# a construct whose value slots' names stay terms in its types.
+let with_locals: [@A: *; p: A parser; names_of: [A; string list]; A parser]
+  ^ place then {from ^ p revised {a, s, marks ^ match a names_of {
+    empty ^ marks,
+    names ^ marks map ((from name_spans names (s.stop)) as_local)
+  }}}
+
+# a single value standeth alone. otherwise the second is the function, except
+# that an implicit argument after the first already identifyeth it.
+let apply_parts: [parts: argument list; expression option] ^ match parts {
+  (explicit given e) ‥ empty                       ^ e some,
+  (explicit given f) ‥ ((implicit given a) ‥ rest) ^
+    (f application ((implicit given a) ‥ rest)) some,
+  first ‥ ((explicit given f) ‥ rest) ^ (f application (first ‥ rest)) some,
+  _                                   ^ none
+}
+
+let binary: [f, a, b: expression; expression]
+  ^ f application ((explicit given a) ‥ ((explicit given b) ‥ empty))
+
+# `<{f, a, b, c}` nesteth to the left and `>{f, a, b, c}` to the right.
+let composition: [marker: string; expression parser]
+  ^ place then {
+    from ^
+      ({
+        done: expression list ^
+          tokens then {
+            l ^
+              (l starts '}') if (skip before ((done reverse) inject₁ $ succeed))
+                ((whole_expression as_node region_item) then {
+                  e ^
+                    tokens then {
+                      l ^
+                        (l starts ',') if
+                          (skip before ((e ‥ done) inject₀ $ succeed))
+                          ((l starts '}') if
+                            (skip before
+                              (((e ‥ done) reverse) inject₁ $ succeed))
+                            ('expected \',\' or \'}\' after composition item'
+                              fail))
+                    }
+                })
+          }
+      } repeat empty) then {
+        f ‥ (a ‥ (b ‥ rest)) ^ (match marker ≍ '<' {
+          yea ^ (b ‥ rest) gather₁ a (f binary),
+          nay ^ match (a ‥ (b ‥ rest)) reverse {
+            empty         ^ a,
+            last ‥ before ^ before gather₁ last {done, e ^ f binary e done}
+          }
+        }) mark_with (f head_mark 'call'),
+        _ ^
+          from fail_from
+            'composition requireth a function and at least two operands'
+      }
+  }
+
+# slots and brackets
+
+# where the scan of a group's binders standeth: before one, after its `@`,
+# after its `@:`, or after its name.
+type binder_place: * {
+  opening : binder_place,
+  marked  : binder_place,
+  remarked: binder_place,
+  named   : [plicity; string ∧ span; binder_place]
+}
+
+# the binders of a group of two or more that share one type, each `name`,
+# `@name`, or `@: name`, and how many tokens they and their colon take.
+let group_ahead
+  : [l: cursor list; at: binder_place; done: (plicity ∧ (string ∧ span)) list;
+    count: ℕ; (((plicity ∧ (string ∧ span)) list) ∧ ℕ) option]
+  ^ match l {
+    empty    ^ none,
+    c ‥ rest ^ match at, c.token {
+      opening, '@' sign ^ rest group_ahead marked done (count next),
+      opening, w word   ^
+        rest group_ahead (explicit named (w ⸴ c.span)) done (count next),
+      marked, ':' sign ^ rest group_ahead remarked done (count next),
+      marked, w word   ^
+        rest group_ahead (implicit named (w ⸴ c.span)) done (count next),
+      remarked, w word ^
+        rest group_ahead (searched named (w ⸴ c.span)) done (count next),
+      p named w, ',' sign ^
+        rest group_ahead opening ((p ⸴ w) ‥ done) (count next),
+      p named w, ':' sign ^ match done {
+        empty ^ none,
+        _     ^ ((((p ⸴ w) ‥ done) reverse) ⸴ (count next)) some
+      },
+      _, _ ^ none
+    }
+  }
+
+# `name:` with nothing before the next item leaveth its type to inference.
+let slot_type: expression parser
+  ^ tokens then {
+    l ^ ((l starts ';') ⊔ (l starts ']')) if (inferred succeed) whole_type
+  }
+
+let is_explicit: [plicity; 𝟚] ^ {
+  explicit ^ yea,
+  _        ^ nay
+}
+
+# the type of a slot that no call must write: its bare arguments may bind
+# inputs that nothing else bindeth, which only name resolution can tell.
+let requirement: [p: expression parser; expression parser]
+  ^ p revised {ty, _, marks ^ match ty bare {
+    _ application l ^ marks map (((l map {_ given e ^ match e {
+      s located inner ^ match inner bare {
+        w variable ^ (w ≍ '_') if empty (s ‥ empty),
+        _          ^ empty
+      },
+      _ ^ empty
+    }}) flat) as_input),
+    _ ^ marks
+  }}
+
+let slot_role: [ty: expression; string]
+  ^ (ty is_sorted) if 'typeParameter' 'headerPattern'
+
+let group_parameters
+  : [binders: (plicity ∧ (string ∧ span)) list; count: ℕ;
+    (parameter list) parser]
+  ^ (count take_many) then {
+    _ ^
+      ((binders find {p ⸴ _ ^ (p is_explicit) ∁}) is_some) if
+        (slot_type requirement) slot_type $ then {
+          ty ^
+            (binders map {p ⸴ (name ⸴ _) ^ p input (name some) ty}) mark_with
+              ((binders map {
+                _ ⸴ (name ⸴ s) ^ name name_mark s (ty slot_role) declared
+              }) flat)
+        }
+  }
+
+let parameter_single: parameter parser ^ (
+  # the name and its colon are the last of the `count` tokens.
+  let named: [p: plicity; name: string; count: ℕ; parameter parser]
+    ^ place then {
+      from ^
+        (count take_many) then {
+          _ ^
+            (p is_explicit) if slot_type (slot_type requirement) $ then {
+              ty ^
+                ((from drop (count ∸ 2)) mark_first (ty slot_role) declared)
+                  before ((p input (name some) ty) succeed)
+            }
+        }
+    }
+  yield tokens then {
+    ('@' sign) ‥ ((w word) ‥ ((':' sign) ‥ _)) ^ implicit named w 3,
+    ('@' sign) ‥ ((':' sign) ‥ ((w word) ‥ ((':' sign) ‥ _))) ^
+      searched named w 4,
+    ('@' sign) ‥ ((':' sign) ‥ _) ^
+      (2 take_many) then {
+        _ ^
+          (whole_type requirement) then {
+            ty ^ (searched input none ty) mark_with (ty class_mark)
+          }
+      },
+    ('@' sign) ‥ _ ^
+      'implicit parameters require \'@name:type\', \'@_:type\', or \'@:requirement\''
+        fail,
+    (w word) ‥ ((':' sign) ‥ _) ^ explicit named w 2,
+    _ ^ whole_type then {ty ^ (explicit input none ty) succeed}
+  }
+)
+
+let parameter_group: (parameter list) parser
+  ^ place then {l ^ match l group_ahead opening empty 0 {
+    (binders ⸴ count) some ^ binders group_parameters count,
+    none                   ^ parameter_single then {p ^ (p ‥ empty) succeed}
+  }}
+
+let input_name: [parameter; string option] ^ {_ input name _ ^ name}
+
+let input_names: [l: parameter list; string list]
+  ^ (l map {p ^ (p input_name) written_name}) flat
+
+# the names that a product's value slots bind.
+let product_names: [e: expression; string list] ^ match e bare {
+  l product _ ^ l value_names,
+  _           ^ empty
+}
+
+let bracket: expression parser
+  ^ (place then {
+    from ^
+      (';' closed ']' 'expected \';\' or \']\' after bracket item'
+        (parameter_group as_node region_item)) then {
+          groups ^ (
+            let items ^ groups flat
+            yield (from distinct (items input_names)) then {
+              _ ^ match items reverse {
+                (explicit input none ty) ‥ before ^
+                  ((before reverse) product ty) succeed,
+                _ ^
+                  from fail_from 'brackets requireth a final result expression'
+              }
+            }
+          )
+        }
+  }) with_locals product_names
+
+# rows
+let binder_named: [p: plicity; binder parser]
+  ^ ('parameter' mark_next declared) before (tokens then {
+    (w word) ‥ ((':' sign) ‥ _) ^
+      (2 take_many) then {
+        _ ^ whole_type then {ty ^ (p bound (w binding_name) (ty some)) succeed}
+      },
+    (w word) ‥ _ ^ skip before ((p bound (w binding_name) none) succeed),
+    _            ^ 'a typed or implicit binder requireth a name' fail
+  })
+
+let whole_pattern: expression parser ^ whole_expression changed as_pattern
+
+# `@x`, `x:type`, and `x` are binders; any other expression is a pattern.
+let row_item: (binder ∨ expression) parser ^ tokens then {
+  ('@' sign) ‥ _ ^
+    skip before ((implicit binder_named) then {b ^ (b inject₀) succeed}),
+  (_ word) ‥ ((':' sign) ‥ _) ^
+    (explicit binder_named) then {b ^ (b inject₀) succeed},
+  _ ^ whole_pattern then {e ^ (e inject₁) succeed}
+}
+
+# the alternatives of one written case, each a list of items, and its body.
+let group: * ^ (((binder ∨ expression) list) list) ∧ expression
+
+let case_groups: (group list) parser
+  ^ ',' closed '}' 'expected \',\' or \'}\' after a case'
+    (((';' separated (',' separated row_item)) then {
+      alternatives ^
+        '^' expect 'expected \'^\' after patterns'
+          (whole_expression then {body ^ (alternatives ⸴ body) succeed})
+    }) with_scopes $ as_node region_row)
+
+# each alternative is a row; a binder in a pattern row is a variable pattern.
+let rows: [groups: group list; row list]
+  ^ (groups map {alternatives ⸴ body ^ alternatives map {items ^ (items map {
+    (_ bound (w some) _) inject₀ ^ w variable,
+    (_ bound none _) inject₀     ^ wildcard,
+    e inject₁                    ^ e
+  }) case body}}) flat
+
+let plain_binders: [items: (binder ∨ expression) list; (binder list) option]
+  ^ match items {
+    empty       ^ empty some,
+    item ‥ rest ^ (let first: binder option ^ match item {
+      b inject₀ ^ b some,
+      e inject₁ ^ match e bare {
+        w variable ^ (explicit bound (w binding_name) none) some,
+        wildcard   ^ (explicit bound none none) some,
+        _          ^ none
+      }
+    } yield match first, (rest plain_binders) {
+      b some, l some ^ (b ‥ l) some,
+      _,      _      ^ none
+    })
+  }
+
+let binder_names: [l: binder list; string list]
+  ^ (l map {_ bound name _ ^ name written_name}) flat
+
+# one row of plain binders is an ordinary lambda. several rows, `;`
+# alternatives, or other patterns form a case function, as doth a repeated
+# bare name, which may be a constructor.
+let lambda_body: expression parser
+  ^ tokens then {
+    l ^
+      (l starts '}') if (skip before ((empty cases) succeed))
+        (case_groups then {
+          groups ^ (let several ^ (groups rows) cases yield match groups {
+            ((items ‥ empty) ⸴ body) ‥ empty ^ match items plain_binders {
+              binders some ^
+                (((binders binder_names) repeated empty) is_some) if several
+                  (binders lambda body),
+              none ^ several
+            },
+            _ ^ several
+          }) succeed
+        })
+  }
+
+let match_body: expression parser
+  ^ (',' separated (scrutinee expression_as)) then {scrutinees ^ tokens then {
+    ('{' sign) ‥ (('}' sign) ‥ _) ^
+      (2 take_many) then {_ ^ (scrutinees matching empty) succeed},
+    ('{' sign) ‥ _ ^
+      skip before
+        (case_groups then {
+          groups ^ (scrutinees matching (groups rows)) succeed
+        }),
+    _ ^ 'expected \'{\' after match scrutinees' fail
+  }}
+
+# the rows that define a bundle's fields or a class's members. a row's left
+# side is a pattern whose head is the name defined.
+let defined_rows
+  : [kind, role_name: string; modifiers: string list; (member list) parser]
+  ^ (
+    # every bare name but the head bindeth or is a constructor.
+    let left: expression parser
+      ^ whole_pattern revised {written, _, marks ^ match (match written bare {
+        f application _ ^ f,
+        _               ^ written
+      }) {
+        s located _ ^ marks map (s as_defined role_name modifiers),
+        _           ^ marks
+      }}
+    let message ^ >{·,
+      'expected a ',
+      kind,
+      ', as name ^ value or a name ^ value'
+    }
+    yield kind braced
+      ((place then {
+        from ^
+          tokens then {
+            l ^
+              (l stops) if (message fail)
+                (left then {
+                  written ^ (
+                    let finish
+                      : [name: expression; inputs: argument list; member parser]
+                      ^ '^' expect message
+                        (whole_expression then {
+                          value ^ (name defined inputs value) succeed
+                        })
+                    yield match written bare {
+                      f application inputs ^ match f bare {
+                        _ variable ^ f finish inputs,
+                        _          ^ from fail_from message
+                      },
+                      _ variable ^ written finish empty,
+                      _          ^ from fail_from message
+                    }
+                  )
+                })
+          }
+      }) with_scopes $ as_node region_row)
+  )
+
+let comatch_body: expression parser
+  ^ tokens then {
+    l ^ (
+      let fields: [annotation: expression option; expression parser]
+        ^ '{' expect 'expected \'{\' after a comatch\'s type'
+          (('field' defined_rows 'property' empty) then {
+            l ^ (annotation comatching l) succeed
+          })
+      yield (l starts '{') if (none fields)
+        (((header expression_as) changed as_type) then {ty ^ (ty some) fields})
+    )
+  }
+
+# let annotations
+
+# a let annotation's slot, with the pattern that bindeth it when written.
+type slot: * { slotted: [parameter; expression option; slot] }
+
+let bare_slot: [parameter; slot] ^ {p ^ p slotted none}
+
+# an explicit named or pattern slot, and any implicit one, bind an input.
+let binds: [slot; 𝟚] ^ {
+  (explicit input none _) slotted none ^ nay,
+  _                                    ^ yea
+}
+
+let binds_input: [slot; 𝟚] ^ {
+  (explicit input none _) slotted none ^ nay,
+  (explicit input _ _) slotted _       ^ yea,
+  _                                    ^ nay
+}
+
+# a bracket may also bind patterns, and a group of them that share one type.
+let pattern_slots: (slot list) parser ^ {
+  done: (expression ∧ (mark list)) list ^
+    (whole_expression marks_held) then {
+      found ^ (
+        let all ^ (found ‥ done) reverse
+        yield tokens then {
+          l ^
+            (l starts ':') if
+              (skip before
+                ((((all map {_ ⸴ marks ^ marks}) flat) map as_header) emit
+                  $ before
+                  (slot_type then {
+                    ty ^
+                      (all map {
+                        pattern ⸴ _ ^
+                          (explicit input none ty) slotted (pattern some)
+                      }) inject₁ $ succeed
+                  })))
+              ((l starts ',') if
+                (skip before ((found ‥ done) inject₀ $ succeed)) (match done {
+                  empty ^
+                    ((((explicit input none (found project₀)) bare_slot) ‥
+                      empty) inject₁) mark_with (found project₁),
+                  _ ^ 'expected \':\' after the patterns of a slot group' fail
+                }))
+        }
+      )
+    }
+} repeat empty
+
+let annotation_slot: (slot list) parser ^ (
+  let named: (slot list) parser
+    ^ parameter_single then {p ^ ((p bare_slot) ‥ empty) succeed}
+  yield place then {l ^ match l group_ahead opening empty 0 {
+    (binders ⸴ count) some ^
+      (binders group_parameters count) then {l ^ (l map bare_slot) succeed},
+    none ^ tokens then {
+      ('@' sign) ‥ _              ^ named,
+      (_ word) ‥ ((':' sign) ‥ _) ^ named,
+      _                           ^ pattern_slots
+    }
+  }}
+)
+
+# a repeated slot name may be a constructor, as in two `reflect:` slots, so
+# it becometh a pattern.
+let patterned: [names: string list; s: slot; slot] ^ match s {
+  (explicit input (w some) ty) slotted none ^
+    (1 ⊏ ((names sift (_ ≍ w)) cardinality)) if
+      ((explicit input (w some) ty) slotted ((w variable) some)) s,
+  _ ^ s
+}
+
+let slot_parameter: [slot; parameter] ^ {p slotted _ ^ p}
+
+let slot_name: [slot; string list] ^ {
+  (_ input name _) slotted none ^ name written_name,
+  _                             ^ empty
+}
+
+let unslotted: (expression ∧ (slot list)) parser
+  ^ whole_expression then {e ^ (e ⸴ empty) succeed}
+
+# a let's annotation, with its slots where it is one bracket before `^`.
+let let_annotation: (expression ∧ (slot list)) parser
+  ^ (place then {
+    from ^ (
+      let slots: ((slot list) list) parser
+        ^ (';' closed ']' 'expected \';\' or \']\' after bracket item'
+          (tokens then {
+            l ^
+              (l starts ']') if (empty succeed)
+                (annotation_slot as_node region_item)
+          })) then {
+            items ^
+              tokens then {l ^ (l starts '^') if (items succeed) ('' fail)}
+          }
+      yield tokens then {
+        l ^ (l starts '[') if ((skip before slots) attempt $ then {
+          none       ^ unslotted,
+          items some ^ (
+            let found ^ items flat
+            let names ^ (found map slot_parameter) input_names
+            let written ^ found map (names patterned)
+            let open_end ^ match items last {
+              empty some ^ yea,
+              _          ^ nay
+            }
+            yield (from distinct ((written map slot_name) flat)) then {
+              _ ^ match open_end, written, (written reverse) {
+                yea, _ ‥ _, _ ^
+                  (((written map slot_parameter) product inferred) ⸴ written)
+                    succeed,
+                _, _, ((explicit input none ty) slotted none) ‥ before ^
+                  ((((before reverse) map slot_parameter) product ty) ⸴
+                    (before reverse)) succeed,
+                _, _, _ ^
+                  from fail_from
+                    'brackets requireth a final result expression; end the bracket with \';\' to infer it'
+              }
+            }
+          )
+        }) unslotted
+      }
+    )
+  }) with_locals {_ ⸴ written ^ (written map slot_parameter) value_names}
+
+let leading_slots: [l: slot list; slot list] ^ match l {
+  empty    ^ empty,
+  s ‥ rest ^ (s binds) if (s ‥ (rest leading_slots)) empty
+}
+
+# written named slots, pattern slots, and `@:` requirements supply lambda
+# binders. pattern slots bind hidden names that the body matcheth.
+let lower
+  : [annotation: (expression ∧ (slot list)) option; body: expression;
+    string ∨ expression]
+  ^ (let written: slot list ^ match annotation {
+    none          ^ empty,
+    (ty ⸴ l) some ^ match l {
+      empty ^ match ty bare {
+        inputs product _ ^ inputs map bare_slot,
+        _                ^ empty
+      },
+      _ ^ l
+    }
+  } let leading ^ written leading_slots let hidden: [index: ℕ; string] ^ '#slot' · (index to @string) let binders: [l: slot list; index: ℕ; binder list] ^ match l {
+    empty                            ^ empty,
+    ((p input w _) slotted s) ‥ rest ^ (match s {
+      _ some ^ explicit bound ((index hidden) some) none,
+      none   ^ p bound (match w {
+        none   ^ none,
+        w some ^ w binding_name
+      }) none
+    }) ‥ (rest binders (index next))
+  } let patterns: [l: slot list; index: ℕ; (expression ∧ expression) list] ^ match l {
+    empty                       ^ empty,
+    (_ slotted (e some)) ‥ rest ^
+      (((index hidden) variable) ⸴ e) ‥ (rest patterns (index next)),
+    (_ slotted none) ‥ rest ^ rest patterns (index next)
+  } let matched ^ leading patterns 0 let inner ^ match matched {
+    empty ^ body,
+    _     ^
+      (matched map project₀) matching
+        (((matched map project₁) case body) ‥ empty)
+  } yield (((written drop (leading cardinality)) find binds) is_some) if ('named slots and requirements must precede bare slots' inject₀) ((match leading {
+    empty ^ inner,
+    _     ^ (leading binders 0) lambda inner
+  }) inject₁))
+
+let lowered
+  : [from: cursor list; annotation: (expression ∧ (slot list)) option;
+    body: expression; expression parser]
+  ^ match annotation lower body {
+    message inject₀ ^ from fail_from message,
+    e inject₁       ^ e succeed
+  }
+
+# declarations
+
+# a let header is one name; arguments are annotation slots. a `fast` header is
+# a let header with a required annotation.
+let definition_after: [fixpoint: 𝟚; declaration parser] ^ (
+  let keyword ^ fixpoint if 'fast' 'let'
+  let annotated: ((expression ∧ (slot list)) option) parser
+    ^ tokens then {
+      l ^
+        (l starts ':') if
+          (skip before
+            (((let_annotation changed as_type) without_scopes) then {
+              found ^
+                '^' expect >{·, 'expected \'^\' after ', keyword, ' annotation'}
+                  ((found some) succeed)
+            }))
+          ((l starts '^') if
+            (fixpoint if ('a fast declaration requireth a type annotation' fail)
+              (skip before (none succeed)))
+            (>{·, 'expected \':\' or \'^\' after ', keyword, ' name'} fail))
+    }
+  let host_binding
+    : [name: string; key: ℕ list; annotation: (expression ∧ (slot list)) option;
+      from: cursor list; declaration parser]
+    ^ fixpoint if ('a foreign binding is a let, not fast' fail)
+      (match annotation {
+        none ^ 'a foreign binding requireth a type annotation' fail,
+        (ty ⸴ written) some ^
+          (2 take_many) then {
+            _ ^
+              place then {
+                from_model ^
+                  tokens then {
+                    l ^
+                      ((l is_end) ⊔ (l stops)) if
+                        (((written find binds_input) is_some) if
+                          (from fail_from
+                            'a foreign annotation without a model cannot bind inputs')
+                          ((name host ty key none) succeed))
+                        (whole_expression then {
+                          model ^
+                            (from_model lowered ((ty ⸴ written) some) model)
+                              then {e ^ (name host ty key (e some)) succeed}
+                        })
+                  }
+              }
+          }
+      })
+  let binding
+    : [from, at_name: cursor list; name: string;
+      annotation: (expression ∧ (slot list)) option; declaration parser]
+    ^ (
+      let ty ^ annotation map project₀
+      let holds: [p: [expression; 𝟚]; 𝟚] ^ match ty {
+        none         ^ nay,
+        some_ty some ^ some_ty p
+      }
+      let sort ^ is_sorted holds
+      let callable ^ is_callable holds
+      let role_name ^ sort if 'type' (callable if 'function' 'variable')
+      let modifiers
+        ^ 'declaration' ‥
+          (callable if ((sort if 'typeFunction' 'applied') ‥ empty) empty)
+      yield (at_name mark_first role_name modifiers) before (tokens then {
+        ((key text) token~constant) ‥ (('foreign' sign) ‥ _) ^
+          name host_binding key annotation from,
+        _ ^
+          sort if whole_type whole_expression $ then {
+            body ^
+              (<{⊓, sort ∁, callable ∁, body is_callable} if
+                (at_name mark_first 'function' >{‥,
+                  'declaration',
+                  'applied',
+                  empty
+                }) (only succeed)) before
+                ((from lowered annotation body) then {
+                  e ^ (fixpoint definition name ty e) succeed
+                })
+          }
+      })
+    )
+  yield place then {at_name ^ tokens then {
+    (name word) ‥ _ ^
+      (name plain_name) before
+        (skip before
+          (annotated then {
+            annotation ^
+              place then {from ^ from binding at_name name annotation}
+          })),
+    _ ^ >{·, 'expected ', keyword, ' name'} fail
+  }}
+)
+
+# `name: signature`, which beginneth a type, a bundle, or a class.
+let family_header: [kind, role_name: string; (string ∧ expression) parser]
+  ^ tokens then {
+    (name word) ‥ ((':' sign) ‥ rest) ^ <{before,
+      name plain_name,
+      role_name mark_next
+        ('declaration' ‥ ((rest starts '[') if ('typeFunction' ‥ empty) empty)),
+      2 take_many,
+      (((single expression_as) changed as_type) without_scopes) then {
+        e ^ (name ⸴ e) succeed
+      }
+    },
+    _ ^ >{·, 'expected ', kind, ' name and \':signature\''} fail
+  }
+
+# a type's constructors, a bundle's fields, or a class's members and laws. a
+# name's role and what modifieth it may hang on its type.
+let typed_items
+  : [kind: string; role_of: [expression; string ∧ (string list)];
+    (signature list) parser]
+  ^ kind braced ((place then {from ^ tokens then {
+    (name word) ‥ ((':' sign) ‥ _) ^
+      (name plain_name) then {
+        _ ^
+          (name ≍ '_') if (>{·, 'a ', kind, ' needeth a name'} fail)
+            ((2 take_many) then {
+              _ ^
+                whole_type then {
+                  ty ^ match ty role_of {
+                    role_name ⸴ modifiers ^
+                      (from mark_first role_name modifiers) before
+                        ((name typed ty) succeed)
+                  }
+                }
+            })
+      },
+    _ ^ >{·, 'expected a ', kind, ', as name: type, or \'}\''} fail
+  }}) as_node region_declaration)
+
+let type_after: declaration parser
+  ^ (('type' family_header 'type') then {
+    name ⸴ ty ^
+      '{' expect 'expected \'{\' after type signature'
+        (('constructor' typed_items {
+          ty ^
+            ((ty is_callable) if 'function' 'enumMember') ⸴ >{‥,
+              'declaration',
+              'constructor',
+              empty
+            }
+        }) then {l ^ (name type_family ty l) succeed})
+  }) with_locals {
+    _ type_family ty _ ^ ty product_names,
+    _                  ^ empty
+  }
+
+let parent_items
+  : [kind, inside: string; mark_of: [expression; mark list];
+    (expression list) parser]
+  ^ tokens then {
+    l ^
+      (l starts '{') if (empty succeed)
+        (',' separated
+          (tokens then {
+            l ^ <{⊔, l is_end, l starts '{', l stops} if
+              (>{·,
+                'expected a ',
+                kind,
+                '\'s parent, or \'{\' and its ',
+                inside
+              } fail)
+              (((header expression_as) changed as_type) then {
+                e ^ e mark_with (e mark_of)
+              })
+          }))
+  }
+
+let class_after: declaration parser
+  ^ (place then {
+    from ^
+      ('class' family_header 'class') then {
+        name ⸴ ty ^ (
+          let finish: [inputs: parameter list; declaration parser]
+            ^ ('class' parent_items 'members' class_mark) then {
+              parents ^
+                '{' expect 'expected \',\' or \'{\' after a class\'s parent'
+                  (('class member' typed_items {
+                    _ ^ 'call' ⸴ >{‥, 'declaration', 'applied', empty}
+                  }) then {l ^ (name class_family inputs parents l) succeed})
+            }
+          let wrong: declaration parser
+            ^ (from drop 2) fail_from 'a class signature endeth in \'*\''
+          yield match ty bare {
+            universe          ^ empty finish,
+            inputs product to ^ match to bare {
+              universe ^ inputs finish,
+              _        ^ wrong
+            },
+            _ ^ wrong
+          }
+        )
+      }
+  }) with_locals {
+    _ class_family inputs _ l ^
+      (inputs value_names) ·
+        ((l map {w typed ty ^ (ty is_sorted) if empty (w ‥ empty)}) flat),
+    _ ^ empty
+  }
+
+# the last part of a qualified name.
+let last_segment: [name: string; string] ^ (
+  let l ^ name to @(unicode list)
+  let count: [l: unicode list; ℕ] ^ match l {
+    empty    ^ 0,
+    c ‥ rest ^ (c ≍ `~) if 0 ((rest count) next)
+  }
+  let before ^ l count
+  let member ^ l drop (before next)
+  yield ((before ≍ 0) ⊔ ((member cardinality) ≍ 0)) if name (member to @string)
+)
+
+# the name of the family a parent applieth, without its module.
+let applied_name: [e: expression; string option] ^ match e {
+  _ located inner ^ inner applied_name,
+  f application _ ^ f applied_name,
+  w variable      ^ (w last_segment) some,
+  _               ^ none
+}
+
+let is_wild: [parameter; 𝟚] ^ {
+  explicit input none _     ^ yea,
+  explicit input (w some) _ ^ w ≍ '_',
+  _                         ^ nay
+}
+
+# the bundle applied to its own parameters: those no call writeth, and those
+# without a name, are left to inference.
+let bundle_applied: [name: string; ty: expression; expression] ^ (
+  let arguments: argument list ^ match ty bare {
+    inputs product _ ^ (inputs map {
+      searched input _ _ ^ empty,
+      p input w _        ^ (w written_name) map {w ^ p given (w variable)}
+    }) flat,
+    _ ^ empty
+  }
+  yield match arguments {
+    empty ^ name variable,
+    _     ^ (name variable) application arguments
+  }
+)
+
+let signature_name: [signature; string] ^ {name typed _ ^ name}
+
+# a bundle is a type whose one constructor taketh the parents and then the
+# fields, and hath a name that no source spelleth. a parent is a field named
+# as its bundle, with a mark that no binder can capture.
+let bundle_after: declaration parser
+  ^ (place then {
+    from ^
+      ('bundle' family_header 'type') then {
+        name ⸴ ty ^ (let unnamed ^ match ty bare {
+          inputs product _ ^ (inputs find is_wild) is_some,
+          _                ^ nay
+        } yield unnamed if ((from drop 2) fail_from 'a bundle\'s parameter is written name:type') (place then {from_parents ^ ('bundle' parent_items 'fields' (_ head_mark 'type')) then {parents ^ (let named ^ parents map applied_name let held: signature list ^ ((parents zip named) map {
+          e ⸴ (w some) ^ (w typed e) ‥ empty,
+          _ ⸴ none     ^ empty
+        }) flat yield ((held cardinality) ≍ (parents cardinality)) if ('{' expect 'expected \',\' or \'{\' after a bundle\'s parent' (('field' typed_items {_ ^ 'property' ⸴ declared}) then {fields ^ match ((held · fields) map signature_name) repeated empty {
+          w some ^
+            from fail_from >{·,
+              'bundle \'',
+              name,
+              '\' repeateth field \'',
+              w,
+              '\''
+            },
+          none ^ (
+            let all ^ (held map {w typed e ^ (':' · w) typed e}) · fields
+            yield name type_family ty
+              ((>{·,
+                name,
+                '.comatch',
+                (all map {w typed _ ^ '.' · w}) gather₁ '' ·
+              } typed
+                ((all map {w typed e ^ explicit input (w some) e}) product
+                  (name bundle_applied ty))) ‥ empty)
+          ) succeed
+        }})) (from_parents fail_from 'a bundle\'s parent must apply a bundle'))}}))
+      }
+  }) with_locals {
+    _ type_family ty l ^
+      (ty product_names) · ((l map {_ typed to ^ to product_names}) flat),
+    _ ^ empty
+  }
+
+# `bizen: type { … }`; `fallback` may precede the colon.
+let instance_after: [fallback: 𝟚; declaration parser]
+  ^ ':' expect 'expected \':\' after bizen'
+    ((((header expression_as) changed as_type) without_scopes) then {
+      ty ^
+        ((ty class_mark) emit) before
+          ('{' expect 'expected \'{\' after bizen type'
+            (('member' defined_rows 'call' declared) then {
+              l ^ (fallback instance ty l) succeed
+            }))
+    })
+
+let axiom_after: declaration parser ^ place then {from ^ tokens then {
+  (name word) ‥ ((':' sign) ‥ _) ^
+    (name plain_name) then {
+      _ ^
+        (2 take_many) then {
+          _ ^
+            whole_type then {
+              ty ^
+                (from mark_first ((ty is_callable) if 'function' 'variable')
+                  declared) before ((name assumption ty) succeed)
+            }
+        }
+    },
+  _ ^ 'expected \'name:\' after axiom' fail
+}}
+
+# the path is one name with dotted segments; a following name is its alias.
+let bring_after: declaration parser ^ place then {from ^ tokens then {
+  (first word) ‥ _ ^
+    ('import' mark_next empty) before
+      (skip before (({path: string ^ tokens then {
+        ('.' sign) ‥ ((w word) ‥ _) ^
+          (2 take_many) then {_ ^ (>{·, path, '.', w} inject₀) succeed},
+        (alias word) ‥ _ ^
+          ((alias has_character `~) ⊔ (alias has_character `/)) if
+            (>{·, 'bring alias \'', alias, '\' must be one plain name'} fail)
+            (('namespace' mark_next declared) before
+              (skip before (((path ⸴ (alias some)) inject₁) succeed))),
+        _ ^ ((path ⸴ none) inject₁) succeed
+      }} repeat first) then {path ⸴ alias ^ (((path reverse_string) take_string 5) ≍ 'gnut.') if ((path importing alias) succeed) (from fail_from >{·, 'bring path \'', path, '\' must end in \'.tung\''})})),
+  _ ^ 'expected a bring path' fail
+}}
+
+let unshown_declaration: declaration parser ^ (
+  let wrong: declaration parser
+    ^ 'expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show'
+      fail
+  yield tokens then {
+    (t sign) ‥ rest ^ match t {
+      'let'    ^ skip before ((nay definition_after) with_scopes),
+      'fast'   ^ skip before ((yea definition_after) with_scopes),
+      'type'   ^ skip before (type_after with_scopes),
+      'class'  ^ skip before (class_after with_scopes),
+      'bundle' ^ skip before (bundle_after with_scopes),
+      'bizen'  ^ skip before ((match rest {
+        ('fallback' word) ‥ _ ^
+          ('keyword' mark_next empty) before (skip before (yea instance_after)),
+        _ ^ nay instance_after
+      }) with_scopes),
+      'axiom' ^ skip before axiom_after,
+      'bring' ^ skip before bring_after,
+      _       ^ wrong
+    },
+    _ ^ wrong
+  }
+)
+
+let shown_name_item: string parser ^ tokens then {
+  (w word) ‥ _ ^ skip before (w succeed),
+  _            ^ 'expected a shown name' fail
+}
+
+# one declaration; `show` before one wrapeth it, and before names re-exporteth
+# them.
+let declaration_single: declaration parser ^ (
+  let wrong: declaration parser
+    ^ 'show must precede a let, fast, type, bundle, class, or axiom declaration or a name'
+      fail
+  let showable ^ >{‥, 'let', 'fast', 'type', 'bundle', 'class', 'axiom', empty}
+  yield tokens then {
+    ('show' sign) ‥ ((t sign) ‥ _) ^
+      (showable ∋ t) if
+        (skip before (unshown_declaration then {d ^ (d shown) succeed})) wrong,
+    ('show' sign) ‥ ((_ word) ‥ _) ^
+      skip before
+        ((',' separated shown_name_item) then {l ^ (l shown_name) succeed}),
+    ('show' sign) ‥ _ ^ wrong,
+    _                 ^ unshown_declaration
+  }
+)
+
+# the span of the name that a declaration declareth, or of its keyword.
+let name_span: [l: cursor list; span option] ^ match l {
+  empty    ^ none,
+  c ‥ rest ^ (let is_show ^ match c.token {
+    'show' sign ^ yea,
+    _           ^ nay
+  } yield match rest {
+    empty ^ (c.span) some,
+    d ‥ _ ^ is_show if (rest name_span) (match d.token {
+      _ word ^ (d.span) some,
+      _      ^ (c.span) some
+    })
+  })
+}
+
+let declarations: (((span option) ∧ declaration) list) parser ^ {
+  done: ((span option) ∧ declaration) list ^
+    tokens then {
+      l ^ <{⊔, l is_end, l starts 'yield', l starts '}'} if
+        (((done reverse) inject₁) succeed)
+        (place then {
+          from ^
+            (declaration_single as_node region_declaration) then {
+              d ^ ((((from name_span) ⸴ d) ‥ done) inject₀) succeed
+            }
+        })
+    }
+} repeat empty
+
+# what a declaration is that may stand only at the top level.
+let misplaced: [declaration; string option] ^ {
+  _ type_family _ _    ^ 'type declarations' some,
+  _ host _ _ _         ^ 'foreign bindings' some,
+  yea definition _ _ _ ^ 'fast declarations' some,
+  _ importing _        ^ 'bring and show' some,
+  _ shown              ^ 'bring and show' some,
+  _ shown_name         ^ 'bring and show' some,
+  _                    ^ none
+}
+
+let block_after: expression parser
+  ^ (place then {
+    from ^
+      declarations then {found ^ match ((found map {_ ⸴ d ^ match d misplaced {
+        none      ^ empty,
+        what some ^ what ‥ empty
+      }}) flat) {
+        what ‥ _ ^ from fail_from (what · ' must be top-level'),
+        empty    ^
+          (('yield' expect 'expected \'yield\' after local bindings'
+            whole_expression) as_node region_item) then {
+              body ^
+                ')' expect 'expected \')\' after block result'
+                  ((found ⸴ body) succeed)
+            }
+      }}
+  }) revised {
+    # a local let is seen by the rest of its block, its own body included.
+    found ⸴ _, s, marks ^ marks · ((found map {
+      (w some) ⸴ (_ definition _ _ _) ^
+        (w seen (comatch { start ^ w.start, stop ^ s.stop })) ‥ empty,
+      _ ^ empty
+    }) flat)} $ then {found ⸴ body ^ ((found map project₁) block body) succeed}
+
+# atoms
+let parenthesised: expression parser
+  ^ whole_expression then {
+    e ^
+      tokens then {
+        l ^
+          (l starts ')') if (skip before (e succeed))
+            ((l starts ':') if
+              (skip before
+                (whole_type then {
+                  ty ^
+                    ')' expect 'expected \')\' after annotation'
+                      ((e ascription ty) succeed)
+                })) ('expected \')\' after expression' fail))
+      }
+  }
+
+let atom_base: expression parser ^ (
+  let wrong: expression parser ^ 'expected an expression' fail
+  yield tokens then {
+    (w word) ‥ _ ^
+      ('term' mark_next empty) before
+        (skip before (((w ≍ '_') if wildcard (w variable)) succeed)),
+    ((_ text) token~constant) ‥ (('foreign' sign) ‥ _) ^
+      'foreign bindeth only an annotated top-level let' fail,
+    (value token~constant) ‥ _ ^ skip before ((value syntax~constant) succeed),
+    (marker brace) ‥ _         ^ skip before (marker composition),
+    (t sign) ‥ rest            ^ match t {
+      '*'     ^ skip before (universe succeed),
+      'sorry' ^ skip before (omitted succeed),
+      'recur' ^ skip before (tokens then {
+        (w word) ‥ _ ^
+          ('type' mark_next empty) before
+            (skip before ((w eliminator) succeed)),
+        _ ^ 'expected a type or class name after \'recur\'' fail
+      }),
+      'match'   ^ skip before match_body,
+      'comatch' ^ skip before comatch_body,
+      '['       ^ skip before (bracket with_scopes),
+      '{'       ^ skip before lambda_body,
+      '('       ^ skip before (match rest {
+        (k sign) ‥ _ ^
+          (>{‥, 'let', 'fast', 'bring', 'show', empty} ∋ k) if block_after
+            parenthesised,
+        _ ^ parenthesised
+      }),
+      _ ^ wrong
+    },
+    _ ^ wrong
+  }
+)
+
+# `.field` projections bind tighter than application.
+let atom: expression parser
+  ^ (atom_base then {e ^ {e: expression ^ tokens then {
+    ('.' sign) ‥ ((w word) ‥ _) ^ <{before,
+      skip,
+      'property' mark_next empty,
+      skip,
+      ((e projection w) inject₀) succeed
+    },
+    _ ^ (e inject₁) succeed
+  }} repeat e}) spanned
+
+# the values of one application, up to what endeth an expression, or to an
+# opening brace where `to_brace` saith so.
+let parts: [to_brace: 𝟚; (argument list) parser] ^ {
+  done: argument list ^
+    tokens then {
+      l ^ <{⊔, l is_end, l stops, to_brace ⊓ (l starts '{')} if (match done {
+        empty ^ 'expected an expression' fail,
+        _     ^ ((done reverse) inject₁) succeed
+      }) ((l starts '@') if (skip before ((atom changed (match done {
+        (explicit given e) ‥ empty ^ match e bare {
+          universe ^ as_level,
+          _        ^ as_type
+        },
+        _ ^ as_type
+      })) then {e ^ (((implicit given e) ‥ done) inject₀) succeed})) (atom then {e ^ (((explicit given e) ‥ done) inject₀) succeed}))
+    }
+} repeat empty
+
+let applied: [to_brace: 𝟚; expression parser]
+  ^ place then {from ^ (to_brace parts) then {l ^ match l apply_parts {
+    e some ^ e succeed,
+    none   ^ from fail_from 'implicit arguments requireth a function'
+  }}}
+
+# a `$` segment putteth its function first and supplieth the value before it
+# as its first explicit argument.
+let dollars: [to_brace: 𝟚; start: expression; expression parser] ^ {
+  e: expression ^
+    tokens then {
+      l ^
+        (l starts '$') if
+          (skip before (place then {from ^ (to_brace parts) then {
+            (explicit given f) ‥ rest ^
+              ((f application ((explicit given e) ‥ rest)) inject₀) mark_with
+                (f head_mark 'call'),
+            _ ^ from fail_from 'expected function after \'$\''
+          }})) ((e inject₁) succeed)
+    }
+} repeat start
+
+let rule: [form; expression parser] ^ {
+  whole ^ ((nay applied) then {e ^ ((match e bare {
+    f application _ ^ f head_mark 'call',
+    _               ^ empty
+  }) emit) before (nay dollars e)}) spanned,
+  scrutinee ^ (yea applied) then (yea dollars),
+  header    ^ yea applied,
+  single    ^ atom
+}
+
+# every form's rule, which findeth the expressions within by recursion on the
+# tokens left.
+let expression_at: [l: cursor list; form; expression parsed l] ^ {
+  l ^ [form; expression parsed l]
+} wellfounded_recur_toward ends_wellfounded {
+  l, again, f ^ l (f rule) {g, l₀, held ^ match held {
+    same ^ l fail_at 'an expression cannot begin with itself; this is a fault',
+    p later ^ l₀ again p g
+  }}
+} l
+
+# a source's declarations, each with the span of its name, and what it may
+# `yield`.
+let program: * ^ (((span option) ∧ declaration) list) ∧ (expression option)
+
+let yielded: expression parser
+  ^ (skip before whole_expression) as_node region_declaration
+
+let trailing: [@A: *; A parser]
+  ^ 'unexpected token; expected a declaration or the end of the input' fail
+
+let whole_program: program parser
+  ^ declarations then {
+    found ^ (let finish: [e: expression option; program parser] ^ tokens then {
+      empty ^ (found ⸴ e) succeed,
+      _     ^ trailing
+    } yield tokens then {
+      ('yield' sign) ‥ _ ^ yielded then {e ^ (e some) finish},
+      _                  ^ none finish
+    })
+  }
+
+let at_once: [@A: *; l: cursor list; p: A parser; A parsed l] ^ (
+  let inner: l reach ^ {f, l₀, _ ^ l₀ expression_at f}
+  yield l p inner
+)
+
+# recovery
+
+# a declaration's keyword that beginneth a line.
+let is_head: [c: cursor; 𝟚] ^ match c.token {
+  s sign ^
+    (c.leads) ⊓
+      (>{‥,
+        'let',
+        'fast',
+        'type',
+        'bundle',
+        'class',
+        'bizen',
+        'axiom',
+        'bring',
+        'show',
+        'yield',
+        empty
+      } ∋ s),
+  _ ^ nay
+}
+
+# the signs that close the brackets open after a token, innermost first.
+let still_open: [t: token; closing: string list; string list]
+  ^ match t closing_sign {
+    s some ^ s ‥ closing,
+    none   ^ match closing, t {
+      s ‥ others, u sign ^ (s ≍ u) if others closing,
+      _,          _      ^ closing
+    }
+  }
+
+# how many tokens stand before the next head outside every bracket.
+let until_head: [l: cursor list; closing: string list; ℕ] ^ match l {
+  empty    ^ 0,
+  c ‥ rest ^
+    (((closing cardinality) ≍ 0) ⊓ (c is_head)) if 0
+      ((rest until_head (c.token still_open closing)) next)
+}
+
+# tokens parted before each head but the first.
+let head_lines: [l: cursor list; (cursor list) list] ^ match l {
+  empty    ^ empty,
+  c ‥ rest ^ match rest head_lines {
+    empty         ^ (c ‥ empty) ‥ empty,
+    line ‥ others ^ match line {
+      d ‥ _ ^
+        (d is_head) if ((c ‥ empty) ‥ (line ‥ others)) ((c ‥ line) ‥ others),
+      empty ^ (c ‥ empty) ‥ others
+    }
+  }
+}
+
+let line_marks: [l: cursor list; mark list] ^ match (l
+  detached) at_once whole_program {
+    _ failed marks    ^ marks,
+    _ taken _ _ marks ^ marks
+  }
+
+# a failure past the last token pointeth just after it.
+let at_end: [l: cursor list; f: failure; failure] ^ match f.span, l {
+  none, c ‥ _ ^ comatch {
+    span    ^ (comatch { start ^ c.final, stop ^ c.final }) some,
+    message ^ f.message
+  },
+  _, _ ^ f
+}
+
+# a source's declarations, its yield, and the failures between them.
+let recovered: * ^ program ∧ (failure list)
+
+# recovery keepeth each whole declaration. what cannot be read is one broken
+# node up to the next head outside brackets, and its lines are parsed one by
+# one for their marks only. a failure at the end of a source that is not
+# `lexed` whole is the lexer's own, and is not told again.
+let recovery: [lexed: 𝟚; recovered parser] ^ (
+  let found: * ^ (((span option) ∧ declaration) list) ∧ (failure list)
+  let pass_from
+    : [from: cursor list; done: found; f: failure; (found ∨ recovered) parser]
+    ^ (let count ^ match from {
+      empty    ^ 0,
+      c ‥ rest ^ (rest until_head (c.token still_open empty)) next
+    } let silent ^ (lexed ∁) ⊓ ((f.span is_some) ∁) let failures ^ silent if (done project₁) ((from at_end f) ‥ (done project₁)) let marks ^ (((from take count) head_lines) map line_marks) flat yield ((count take_many) as_node region_broken) before ((((done project₀) ⸴ failures) inject₀) mark_with marks))
+  let pass: [done: found; f: failure; (found ∨ recovered) parser]
+    ^ place then {from ^ from pass_from done f}
+  yield {
+    done: found ^ (
+      let finish: [e: expression option; (found ∨ recovered) parser]
+        ^ ((((done project₀) reverse) ⸴ e) ⸴ ((done project₁) reverse)) inject₁
+          $ succeed
+      yield tokens then {
+        empty              ^ none finish,
+        ('yield' sign) ‥ _ ^ (yielded then {e ^ tokens then {
+          empty ^ (e some) finish,
+          _     ^ trailing
+        }}) rescue (done pass),
+        _ ^
+          (place then {
+            from ^
+              (declaration_single as_node region_declaration) then {
+                d ^
+                  ((((from name_span) ⸴ d) ‥ (done project₀)) ⸴ (done project₁))
+                    inject₀ $ succeed
+              }
+          }) rescue (done pass)
+      }
+    )
+  } repeat (empty ⸴ empty)
+)
+
+# a name spelled as a numbered universe, as `*1`, which only a display writeth.
+let is_level: [name: string; 𝟚] ^ match name to @(unicode list) {
+  c ‥ rest ^ <{⊓,
+    c ≍ `*,
+    ((rest cardinality) ≍ 0) ∁,
+    ((rest find {c ^ ((`0 ⊑ c) ⊓ (c ⊑ `9)) ∁}) is_some) ∁
+  },
+  empty ^ nay
+}
+
+let failure_words: [f: failure; string list] ^ ('failure' ‥ (match f.span {
+  none   ^ empty,
+  s some ^ s span_words
+})) · (f.message ‥ empty)
+
+# what a source is refused for before it is parsed.
+let refused: [l: piece list; (string list) option] ^ (
+  let broken ^ l find {p: piece ^ match p.kind {
+    unlexed ^ yea,
+    _       ^ nay
+  }}
+  let level ^ l find {p: piece ^ match p.kind {
+    (w word) lexeme ^ w is_level,
+    _               ^ nay
+  }}
+  yield match broken, level {
+    p some, _      ^ ('unlexed' ‥ (p.span span_words)) some,
+    _,      p some ^
+      ((comatch {
+        span    ^ (p.span) some,
+        message ^
+          'a universe\'s level is written as an implicit argument, as `* @1`, or left to inference, as `*`'
+      }) failure_words) some,
+    _, _ ^ none
+  }
+)
+
+# lines without those that a line before them already said.
+let unrepeated: [l, had: (string list) list; (string list) list] ^ match l {
+  empty       ^ empty,
+  line ‥ rest ^
+    (had ∋ line) if (rest unrepeated had)
+      (line ‥ (rest unrepeated (line ‥ had)))
+}
+
+# the failure of a source that lexeth, which may differ from what recovery
+# telleth of the same place.
+let strict_failure: [l: cursor list; failures: failure list; failure option]
+  ^ match failures {
+    empty ^ none,
+    _     ^ match l at_once whole_program {
+      f failed _ ^ (l at_end f) some,
+      _          ^ none
+    }
+  }
+
+# the first failure told is the lexer's, or that of the whole source.
+let first_failure
+  : [l: cursor list; refusal: (string list) option; failures: failure list;
+    (string list) list]
+  ^ match refusal {
+    line some ^ line ‥ empty,
+    none      ^ match l strict_failure failures {
+      f some ^ (f failure_words) ‥ empty,
+      none   ^ empty
+    }
+  }
+
+# `@` and `*` are coloured wherever they stand.
+let keyword_marks: [l: cursor list; mark list]
+  ^ (l map {c: cursor ^ match c.token {
+    s sign ^
+      ((s ≍ '@') ⊔ (s ≍ '*')) if ((c.span role 'keyword' empty) ‥ empty) empty,
+    _ ^ empty
+  }}) flat
+
+let coverings: [marks: mark list; covering list] ^ (marks map {
+  m covered ^ m ‥ empty,
+  _         ^ empty
+}) flat
+
+let write_declared: [(span option) ∧ declaration; 𝟙 effect] ^ {
+  span ⸴ d ^ (('declaration' ‥ (match span {
+    none   ^ empty,
+    s some ^ s span_words
+  })) write_words) often~then (d write_declaration)
+}
+
+let write_found: [r: recovered; firsts: (string list) list; 𝟙 effect]
+  ^ match r {
+    (found ⸴ e) ⸴ failures ^ >{often~then,
+      ((firsts · (failures map failure_words)) unrepeated empty) each
+        write_words,
+      found each write_declared,
+      match e {
+        none   ^ 'end' write_line,
+        e some ^ ('yield' write_line) often~then (e write_expression)
+      }
+    }
+  }
+
+## what a source is read as: its pieces, its trees, and the message of its first
+## failure, if it hath one.
+show bundle reading: * {
+  pieces : piece list,
+  trees  : tree list,
+  refusal: string option
+}
+
+show let read_source: [source: string; reading] ^ (
+  let read ^ source pieces
+  let l ^ read cursors (source line_starts)
+  let refusal ^ read refused
+  let outcome: recovered parsed l ^ l at_once (((refusal is_some) ∁) recovery)
+  yield match outcome {
+    f failed _ ^ comatch {
+      pieces  ^ read,
+      trees   ^ empty,
+      refusal ^ f.message some
+    },
+    r taken _ _ marks ^ comatch {
+      pieces  ^ read,
+      trees   ^ read trees (marks coverings),
+      refusal ^ match refusal {
+        ('failure' ‥ words) some ^ words last,
+        _ some ^ 'the source doth not lex whole' some,
+        none ^ (l strict_failure (r project₁)) map {f: failure ^ f.message}
+      }
+    }
+  }
+)
+
+let write_parse: [source: string; 𝟙 effect] ^ (
+  let read ^ source pieces
+  let l ^ read cursors (source line_starts)
+  let refusal ^ read refused
+  let outcome: recovered parsed l ^ l at_once (((refusal is_some) ∁) recovery)
+  yield match outcome {
+    f failed _        ^ (f failure_words) write_words,
+    r taken _ _ marks ^ >{often~then,
+      r write_found (l first_failure refusal (r project₁)),
+      ((l keyword_marks) · marks) write_marks,
+      (read trees (marks coverings)) write_trees
+    }
+  }
+)
+
+# each file's parse, ended by an empty line.
+let main: 𝟙 effect
+  ^ arguments bind {paths ^ paths each {path ^ path file~read $ bind {
+    message inject₀ ^ ('error: ' · message) write_line,
+    content inject₁ ^ (content write_parse) often~then ('' write_line)
+  }}}

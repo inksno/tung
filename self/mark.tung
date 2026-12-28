@@ -1,0 +1,109 @@
+## what the parser marketh beside the syntax: a role for a name's colour, the
+## span of a node of the tree, and where a local binder is seen. a role
+## changeth with the place its name standeth in: a term within a type is a type,
+## and within a pattern a binder.
+bring class/functor/hath_sift.tung
+bring class/hath_contain.tung
+bring class/hath_equal_computed.tung
+bring collection/list.tung
+bring often.tung
+bring token.tung
+bring tree.tung
+bring type/option.tung
+
+show type mark: * {
+  ## the span, the role, and what modifieth it.
+  role: [span; string; string list; mark],
+  ## a node of the tree.
+  covered: [covering; mark],
+  ## a binder's span, and the span where it is seen.
+  seen: [span; span; mark]
+}
+
+show let same_span: [a, b: span; 𝟚] ^ (a.start ≍ b.start) ⊓ (a.stop ≍ b.stop)
+
+let among: [s: span; l: span list; 𝟚] ^ (l find (_ same_span s)) is_some
+
+## a term in a type's place is a type, unless a slot of the type bindeth it.
+show let as_type: [mark; mark] ^ {
+  s role name modifiers ^
+    s role
+      (((>{‥, 'term', 'call', empty} ∋ name) ⊓ ((modifiers ∋ 'local') ∁)) if
+        'type' name) modifiers,
+  other ^ other
+}
+
+## a name in a universe's level is a level.
+show let as_level: [mark; mark] ^ {
+  s role 'term' _ ^ s role 'typeParameter' empty,
+  other           ^ other
+}
+
+## a name in a slot's pattern bindeth or is a constructor.
+show let as_header: [mark; mark] ^ {
+  s role name modifiers ^
+    (>{‥, 'term', 'call', empty} ∋ name) if (s role 'headerPattern' empty)
+      (s role name modifiers),
+  other ^ other
+}
+
+## a name in a row's pattern bindeth, and one that is applied is a constructor.
+show let as_pattern: [mark; mark] ^ {
+  s role 'term' _ ^ s role 'parameter' ('declaration' ‥ empty),
+  s role 'call' _ ^ s role 'enumMember' empty,
+  other           ^ other
+}
+
+## the head of a row that defineth a member, whose span is given.
+show let as_defined
+  : [at: span; name: string; modifiers: string list; mark; mark]
+  ^ {m ^ match m {
+    s role _ _ ^ (s same_span at) if (s role name modifiers) m,
+    _          ^ m
+  }}
+
+## a bare argument of a requirement, which may bind an input.
+show let as_input: [l: span list; mark; mark] ^ {m ^ match m {
+  s role name modifiers ^ (s among l) if (s role name ('input' ‥ modifiers)) m,
+  _                     ^ m
+}}
+
+## a name bound by a value slot stayeth a term in the later types. `local`
+## keepeth the types around it from recolouring it.
+show let as_local: [l: span list; mark; mark] ^ {m ^ match m {
+  s role name modifiers ^
+    ((>{‥, 'term', 'type', 'call', empty} ∋ name) ⊓ (s among l)) if
+      (s role (((name ≍ 'call') ⊔ (modifiers ∋ 'applied')) if 'call' 'term')
+        ('local' ‥ (modifiers sift (_ ≭ 'local')))) m,
+  _ ^ m
+}}
+
+## the binders among a construct's marks are seen from themselves to its end,
+## but for those that a construct within already gave a scope.
+show let scoped: [marks: mark list; stop: ℕ; mark list] ^ (
+  let done ^ (marks map {
+    s seen _ ^ s ‥ empty,
+    _        ^ empty
+  }) flat
+  let binders ^ (marks map {
+    s role name _ ^
+      (>{‥, 'typeParameter', 'headerPattern', 'parameter', empty} ∋ name) if
+        (s ‥ empty) empty,
+    _ ^ empty
+  }) flat
+  let scopes: [l, had: span list; mark list] ^ match l {
+    empty    ^ empty,
+    s ‥ rest ^
+      (s among had) if (rest scopes had)
+        ((s seen (comatch { start ^ s.start, stop ^ stop })) ‥
+          (rest scopes (s ‥ had)))
+  }
+  yield marks · (binders scopes done)
+)
+
+## a declaration's header is seen by the whole declaration, so what endeth with
+## the header giveth its binders no scope.
+show let unscoped: [marks: mark list; stop: ℕ; mark list] ^ marks sift {
+  _ seen scope ^ (scope.stop ≍ stop) ∁,
+  _            ^ yea
+}

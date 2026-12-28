@@ -1,0 +1,450 @@
+## the lexer's port: a source cut into pieces, which are spaces, comments,
+## tokens, and unlexed rests, each with its span in utf-16 units. run on a
+## file, it printeth them as `tung --pieces` doth. every walk recurreth on a
+## list's tail: a lookahead measureth each
+## piece, and the main walk passeth its characters one at a time.
+bring collection/list.tung
+bring effect/file.tung
+bring effect/system.tung
+bring logic/and.tung
+bring logic/or.tung
+bring often.tung
+bring type/option.tung
+bring type/string/operation.tung
+
+let code: [c: unicode; ℕ] ^ c to @ℕ
+
+let between: [n, low, high: ℕ; 𝟚] ^ (low ⊑ n) ⊓ (n ⊑ high)
+
+let has: [l: unicode list; c: unicode; 𝟚] ^ match l find (_ ≍ c) {
+  none   ^ nay,
+  _ some ^ yea
+}
+
+## haskell's `isSpace`: tab to carriage return and the space separators.
+show let is_space: [c: unicode; 𝟚] ^ (
+  let n ^ c code
+  yield <{⊔,
+    n between 9 13,
+    n ≍ 32,
+    n ≍ 160,
+    n ≍ 5760,
+    n between 8192 8202,
+    n ≍ 8239,
+    n ≍ 8287,
+    n ≍ 12288
+  }
+)
+
+let is_digit: [c: unicode; 𝟚] ^ (c code) between 48 57
+
+let is_name: [c: unicode; 𝟚]
+  ^ ((c is_space) ⊔ (('#()[]{}:,;$`\'@^.' to @(unicode list)) has c)) ∁
+
+let is_scalar: [n: ℕ; 𝟚] ^ (n ⊑ 1114111) ⊓ ((n between 55296 57343) ∁)
+
+let is_line: [c: unicode; 𝟚] ^ (c ≍ `\10;) ∁
+
+## how many utf-16 units a character taketh.
+show let width: [c: unicode; ℕ] ^ ((c code) ⊑ 65535) if 1 2
+
+# how many leading characters have a property.
+let count_while: [l: unicode list; p: [unicode; 𝟚]; ℕ] ^ match l {
+  empty    ^ 0,
+  c ‥ rest ^ match c p {
+    yea ^ (rest count_while p) next,
+    nay ^ 0
+  }
+}
+
+# the value of leading decimal digits, after the digits before them.
+let decimal_value: [l: unicode list; so_far: ℕ; ℕ] ^ match l {
+  empty    ^ so_far,
+  c ‥ rest ^ match c is_digit {
+    yea ^ rest decimal_value ((so_far · 10) + ((c code) ∸ 48)),
+    nay ^ so_far
+  }
+}
+
+# a whole number is not followed by `.` and a digit.
+let dot_digit: [l: unicode list; 𝟚] ^ match l {
+  c ‥ (d ‥ _) ^ (c ≍ `.) ⊓ (d is_digit),
+  _           ^ nay
+}
+
+let simple_escape: [n: ℕ; ℕ option]
+  ^ (n ≍ 110) if (10 some)
+    ((n ≍ 114) if (13 some)
+      ((n ≍ 116) if (9 some)
+        ((n ≍ 39) if (39 some) ((n ≍ 92) if (92 some) none))))
+
+# where a text literal's scan standeth: in plain text, after a backslash,
+# or within a decimal escape's digits.
+type text_place: * {
+  plain   : text_place,
+  escaped : text_place,
+  numbered: [ℕ; text_place]
+}
+
+# a text literal's body after its opening quote: its code points, newest
+# first, and its length with the closing quote. none when it is not
+# closed or an escape is wrong.
+let text_body
+  : [l: unicode list; place: text_place; written: ℕ list; length: ℕ;
+    ((ℕ list) ∧ ℕ) option]
+  ^ match l {
+    empty    ^ none,
+    c ‥ rest ^ match place {
+      plain ^ match c ≍ `' {
+        yea ^ (written ⸴ (length next)) some,
+        nay ^ match c ≍ `\\ {
+          yea ^ rest text_body escaped written (length next),
+          nay ^ rest text_body plain ((c code) ‥ written) (length next)
+        }
+      },
+      escaped ^ match c is_digit {
+        yea ^ rest text_body (((c code) ∸ 48) numbered) written (length next),
+        nay ^ match (c code) simple_escape {
+          n some ^ rest text_body plain (n ‥ written) (length next),
+          none   ^ none
+        }
+      },
+      value numbered ^ match c is_digit {
+        yea ^
+          rest text_body (((value · 10) + ((c code) ∸ 48)) numbered) written
+            (length next),
+        nay ^ match (c ≍ `;) ⊓ (value is_scalar) {
+          yea ^ rest text_body plain (value ‥ written) (length next),
+          nay ^ none
+        }
+      }
+    }
+  }
+
+# a unicode literal after its backquote: its code point and length.
+let unicode_body: [l: unicode list; (ℕ ∧ ℕ) option] ^ match l {
+  empty    ^ none,
+  c ‥ rest ^ match c ≍ `\\ {
+    yea ^ match rest {
+      empty ^ none,
+      e ‥ _ ^ match e is_digit {
+        yea ^ (
+          let digits ^ rest count_while is_digit
+          let value ^ rest decimal_value 0
+          yield match rest drop digits {
+            semi ‥ _ ^
+              ((semi ≍ `;) ⊓ (value is_scalar)) if ((value ⸴ (digits + 2)) some)
+                none,
+            empty ^ none
+          }
+        ),
+        nay ^ match (e code) simple_escape {
+          n some ^ (n ⸴ 2) some,
+          none   ^ none
+        }
+      }
+    },
+    nay ^ ((c code) ⸴ 1) some
+  }
+}
+
+# a block comment's length after its `/*`, through its `*/`. none when it
+# is not closed.
+let comment_rest: [l: unicode list; starred: 𝟚; length: ℕ; ℕ option] ^ match l {
+  empty    ^ none,
+  c ‥ rest ^ match starred ⊓ (c ≍ `/) {
+    yea ^ (length next) some,
+    nay ^ rest comment_rest (c ≍ `*) (length next)
+  }
+}
+
+# a `~` standeth between one namespace and a member without `~`, in a
+# name without `/`, or is the whole name.
+let qualified_well: [name: unicode list; 𝟚] ^ (
+  let namespace ^ name count_while {c ^ (c ≍ `~) ∁}
+  yield match name drop namespace {
+    empty      ^ yea,
+    _ ‥ empty  ^ namespace ≍ 0,
+    _ ‥ member ^ <{⊓, (namespace ≍ 0) ∁, (member has `~) ∁, (name has `/) ∁}
+  }
+)
+
+## a run of a source, in utf-16 units.
+show bundle span: * {
+  start: ℕ,
+  stop : ℕ
+}
+
+## a literal's value. a float keepeth its spelling, and a character and a text
+## their code points.
+show type literal: * {
+  natural  : [ℕ; literal],
+  integer  : [ℤ; literal],
+  decimal  : [string; literal],
+  character: [ℕ; literal],
+  text     : [ℕ list; literal]
+}
+
+## what one lexeme is. a `sign` is a keyword or a mark that the grammar
+## readeth by its spelling; a name so spelled lexeth as a sign, never a `word`.
+show type token: * {
+  word    : [string; token],
+  sign    : [string; token],
+  constant: [literal; token],
+  brace   : [string; token]
+}
+
+let keywords: string list ^ >{‥,
+  'let',
+  'fast',
+  'show',
+  'bring',
+  'type',
+  'bundle',
+  'yield',
+  'foreign',
+  'class',
+  'bizen',
+  'match',
+  'comatch',
+  'sorry',
+  'axiom',
+  'recur',
+  empty
+}
+
+let is_keyword: [name: string; 𝟚] ^ (keywords find (_ ≍ name)) is_some
+
+let named: [name: string; token]
+  ^ ((name ≍ '*') ⊔ (name is_keyword)) if (name sign) (name word)
+
+# code points, each after a space.
+show let codes: [l: ℕ list; string] ^ match l {
+  empty    ^ '',
+  n ‥ rest ^ (' ' · (n to @string)) · (rest codes)
+}
+
+## a literal's kind, and its value but for a float.
+show let label_literal: [literal; string] ^ {
+  n natural   ^ 'natural ' · (n to @string),
+  i integer   ^ 'integer ' · (i to @string),
+  s decimal   ^ 'float ' · s,
+  n character ^ 'unicode ' · (n to @string),
+  l text      ^ 'text' · (l codes)
+}
+
+let label: [token; string] ^ {
+  _ word ^ 'name',
+  s sign ^ (s ≍ '*') if 'star' (((s is_keyword) if 'keyword ' 'symbol ') · s),
+  l constant ^ l label_literal,
+  s brace ^ 'brace ' · s
+}
+
+# a float's length: digits, `.`, and digits.
+let float_length: [l: unicode list; ℕ option] ^ (
+  let whole ^ l count_while is_digit
+  yield match l drop whole {
+    dot ‥ rest ^ (
+      let part ^ rest count_while is_digit
+      yield <{⊓, dot ≍ `., (whole ≍ 0) ∁, (part ≍ 0) ∁} if
+        ((whole + (part next)) some) none
+    ),
+    empty ^ none
+  }
+)
+
+# the token at a list's start, as the lexer's raw token parser taketh it,
+# and its length, or none.
+let lex: [c: unicode; rest: unicode list; (token ∧ ℕ) option] ^ (
+  let l ^ c ‥ rest
+  let digits ^ rest count_while is_digit
+  let signed ^ <{⊓,
+    (c ≍ `+) ⊔ (c ≍ `-),
+    (digits ≍ 0) ∁,
+    ((rest drop digits) dot_digit) ∁
+  }
+  let name_length ^ l count_while is_name
+  let name ^ l take name_length
+  let alone ^ ('()[]{}:,;.^$@' to @(unicode list)) has c
+  yield match signed {
+    yea ^ (
+      let size ^ (rest decimal_value 0) to @ℤ
+      yield (((((c ≍ `-) if (size -) size) integer) constant) ⸴ (digits next))
+        some
+    ),
+    nay ^ match (c ≍ `-) if (rest float_length) (l float_length) {
+      n some ^ (
+        let length ^ (c ≍ `-) if (n next) n
+        yield (((((l take length) to @string) decimal) constant) ⸴ length) some
+      ),
+      none ^ match c is_digit {
+        yea ^
+          ((((l decimal_value 0) natural) constant) ⸴ (l count_while is_digit))
+            some,
+        nay ^ match c ≍ `` {
+          yea ^ match rest unicode_body {
+            (n ⸴ length) some ^ (((n character) constant) ⸴ (length next)) some,
+            none              ^ none
+          },
+          nay ^ match c ≍ `' {
+            yea ^ match rest text_body plain empty 0 {
+              (written ⸴ length) some ^
+                ((((written reverse) text) constant) ⸴ (length next)) some,
+              none ^ none
+            },
+            nay ^ match ((c ≍ `<) ⊔ (c ≍ `>)) ⊓ (match rest {
+              d ‥ _ ^ d ≍ `{,
+              empty ^ nay
+            }) {
+              yea ^ ((((c ‥ empty) to @string) brace) ⸴ 2) some,
+              nay ^ match (name_length ≍ 0) ∁ {
+                yea ^
+                  (name qualified_well) if
+                    ((((name to @string) named) ⸴ name_length) some) none,
+                nay ^ alone if (((((c ‥ empty) to @string) sign) ⸴ 1) some) none
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+)
+
+## what a piece of a source is. a comment `trailing` another token standeth on
+## its line; any other leadeth the next one.
+show type kind: * {
+  space  : kind,
+  comment: [𝟚; kind],
+  unlexed: kind,
+  lexeme : [token; kind]
+}
+
+# the piece at a list's start: its kind and length. a comment's placement
+# hangeth on the pieces before it, so the walk setteth it.
+let measure: [c: unicode; rest: unicode list; kind ∧ ℕ] ^ match c is_space {
+  yea ^ space ⸴ ((rest count_while is_space) next),
+  nay ^ match c ≍ `# {
+    yea ^ (nay comment) ⸴ ((rest count_while is_line) next),
+    nay ^ match (c ≍ `/) ⊓ (match rest {
+      d ‥ _ ^ d ≍ `*,
+      empty ^ nay
+    }) {
+      yea ^ match (rest drop 1) comment_rest nay 0 {
+        n some ^ (nay comment) ⸴ (n + 2),
+        none   ^ unlexed ⸴ ((rest count_while {_ ^ yea}) next)
+      },
+      nay ^ match c lex rest {
+        (t ⸴ n) some ^ (t lexeme) ⸴ n,
+        none         ^ unlexed ⸴ ((rest count_while is_line) next)
+      }
+    }
+  }
+}
+
+## a piece of a source, its utf-16 span, and its text.
+show bundle piece: * {
+  span: span,
+  kind: kind,
+  text: string
+}
+
+# where the walk standeth: the characters of the current piece still to
+# pass, those passed, newest first, its kind as placed, where it began, whether
+# it held a line feed,
+# whether a token came before it, and whether no line feed came since.
+bundle place: * {
+  left       : ℕ,
+  passed     : unicode list,
+  kind       : kind,
+  start      : ℕ,
+  newline    : 𝟚,
+  after_token: 𝟚,
+  same_line  : 𝟚
+}
+
+# the pieces of a list, newest first.
+let walk
+  : [l: unicode list; position: ℕ; now: place; done: piece list; piece list]
+  ^ match l {
+    empty    ^ done,
+    c ‥ rest ^ (
+      let fresh ^ now.left ≍ 0
+      let measured ^ c measure rest
+      let placed ^ fresh if (match measured project₀ {
+        _ comment ^ (now.after_token ⊓ now.same_line) comment,
+        other     ^ other
+      }) now.kind
+      let passed ^ c ‥ (fresh if empty now.passed)
+      let begun ^ fresh if position now.start
+      let remaining ^ (fresh if (measured project₁) now.left) ∸ 1
+      let ended ^ position + (c width)
+      let fed ^ ((fresh ∁) ⊓ now.newline) ⊔ (c ≍ `\10;)
+      yield match remaining ≍ 0 {
+        nay ^
+          rest walk ended
+            (comatch {
+              left        ^ remaining,
+              passed      ^ passed,
+              kind        ^ placed,
+              start       ^ begun,
+              newline     ^ fed,
+              after_token ^ now.after_token,
+              same_line   ^ now.same_line
+            }) done,
+        yea ^ (let is_token ^ match placed {
+          _ lexeme ^ yea,
+          _        ^ nay
+        } let is_blank ^ match placed {
+          space ^ yea,
+          _     ^ nay
+        } yield rest walk ended (comatch { left ^ 0, passed ^ empty, kind ^ space, start ^ ended, newline ^ nay, after_token ^ (now.after_token ⊔ is_token), same_line ^ is_token ⊔ <{⊓, is_blank, now.same_line, fed ∁} }) ((comatch { span ^ comatch { start ^ begun, stop ^ ended }, kind ^ placed, text ^ (passed reverse) to @string }) ‥ done))
+      }
+    )
+  }
+
+## every piece of a source, in order.
+show let pieces: [source: string; piece list]
+  ^ ((source to @(unicode list)) walk 0
+    (comatch {
+      left        ^ 0,
+      passed      ^ empty,
+      kind        ^ space,
+      start       ^ 0,
+      newline     ^ nay,
+      after_token ^ nay,
+      same_line   ^ nay
+    }) empty) reverse
+
+## lines joined, each with its line feed. it goeth through one list of
+## characters, since joining strings one by one would copy the first again and
+## again.
+show let join_lines: [lines: string list; string] ^ (
+  let flatten: [lines: string list; unicode list] ^ match lines {
+    empty         ^ empty,
+    line ‥ others ^ (line to @(unicode list)) · (`\10; ‥ (others flatten))
+  }
+  yield (lines flatten) to @string
+)
+
+let line: [p: piece; string] ^ >{·,
+  p.span.start to @string,
+  ' ',
+  p.span.stop to @string,
+  ' ',
+  match p.kind {
+    space       ^ 'space',
+    yea comment ^ 'comment trailing',
+    nay comment ^ 'comment leading',
+    unlexed     ^ 'unlexed',
+    t lexeme    ^ t label
+  }
+}
+
+# each file's pieces, ended by an empty line.
+let main: 𝟙 effect
+  ^ arguments bind {paths ^ paths each {path ^ path file~read $ bind {
+    message inject₀ ^ ('error: ' · message) write_line,
+    content inject₁ ^
+      (((content pieces) map line) · ('' ‥ empty)) join_lines $ often~write
+  }}}

@@ -1,0 +1,212 @@
+## what `normalise.tung` is tried on beside the library: every host operation it
+## doth, each on literals and on an open input, and each rule of the kernel's
+## normaliser that is not about coercion, composition, or glue. no value here
+## is used; `tung --normal` telleth their normal forms.
+bring collection/list.tung
+bring equal.tung
+bring finite/one.tung
+bring finite/two.tung
+bring logic/and.tung
+bring number/integer.tung
+bring number/natural.tung
+bring often.tung
+bring type/option.tung
+bring type/string/building.tung
+bring type/string/operation.tung
+bring type/unicode.tung
+
+let add: [ℕ; ℕ; ℕ] ^ +
+
+let take: [ℕ; ℕ; ℕ] ^ ∸
+
+let times: [ℕ; ℕ; ℕ] ^ ·
+
+let split: [ℕ; ℕ; ℕ ∧ ℕ] ^ %
+
+let equal: [ℕ; ℕ; 𝟚] ^ ≍
+
+let at_most: [ℕ; ℕ; 𝟚] ^ ⊑
+
+let naturals: ((((ℕ ∧ ℕ) ∧ ℕ) ∧ (ℕ ∧ ℕ)) ∧ ((ℕ ∧ ℕ) ∧ 𝟚)) ∧ (𝟚 ∧ 𝟚)
+  ^ (((((2 add 3) ⸴ (7 take 9)) ⸴ (9 take 7)) ⸴ (7 split 0)) ⸴
+    ((17 split 5) ⸴ (3 equal 3))) ⸴ ((4 at_most 3) ⸴ ((3 times 4) at_most 12))
+
+let add_open: [m, n: ℕ; ℕ ∧ ((ℕ ∧ ℕ) ∧ ℕ)]
+  ^ (m add 2) ⸴ (((2 add m) ⸴ (m add n)) ⸴ ((m add 1) times 2))
+
+let to_integer: [ℕ; ℤ] ^ {n ^ n to @ℤ}
+
+let to_natural: [ℤ; ℕ option] ^ {z ^ z to @(ℕ option)}
+
+let sum: [ℤ; ℤ; ℤ] ^ +
+
+let less: [ℤ; ℤ; ℤ] ^ {a, b ^ a + (b -)}
+
+let product: [ℤ; ℤ; ℤ] ^ ·
+
+let opposite: [ℤ; ℤ] ^ -
+
+let split_integer: [ℤ; ℤ; ℤ ∧ ℤ] ^ %
+
+let equal_integer: [ℤ; ℤ; 𝟚] ^ ≍
+
+let at_most_integer: [ℤ; ℤ; 𝟚] ^ ⊑
+
+let spell: [ℤ; string] ^ {z ^ z to @string}
+
+let integers: ℤ list
+  ^ (3 to_integer) ‥
+    ((+3 sum -5) ‥
+      ((+3 less +5) ‥
+        ((-3 product -5) ‥ ((-1 opposite) ‥ ((+0 opposite) ‥ empty)))))
+
+let divisions: (ℤ ∧ ℤ) list
+  ^ (+7 split_integer +2) ‥
+    ((-7 split_integer +2) ‥
+      ((+7 split_integer -2) ‥
+        ((-7 split_integer -2) ‥ ((-7 split_integer +0) ‥ empty))))
+
+let compared: 𝟚 list
+  ^ (+2 equal_integer +2) ‥
+    ((-2 equal_integer +2) ‥
+      ((-3 at_most_integer -2) ‥ ((+0 at_most_integer -1) ‥ empty)))
+
+let spelled: string list ^ (+12 spell) ‥ ((-12 spell) ‥ ((+0 spell) ‥ empty))
+
+let back: (ℕ option) list ^ (+4 to_natural) ‥ ((-4 to_natural) ‥ empty)
+
+let code: [unicode; ℕ] ^ {c ^ c to @ℕ}
+
+let character: [ℕ; unicode option] ^ {n ^ n to @(unicode option)}
+
+let behead: [string; (unicode ∧ string) option] ^ behead_string
+
+let letters: [string; unicode list] ^ {t ^ t to @(unicode list)}
+
+let join_letters: [unicode list; string] ^ {l ^ l to @string}
+
+let join: [string; string; string] ^ ·
+
+let equal_string: [string; string; 𝟚] ^ ≍
+
+let at_most_string: [string; string; 𝟚] ^ ⊑
+
+let equal_unicode: [unicode; unicode; 𝟚] ^ ≍
+
+let at_most_unicode: [unicode; unicode; 𝟚] ^ ⊑
+
+let number: [ℕ; string] ^ {n ^ n to @string}
+
+let codes: ℕ list ^ (`a code) ‥ ((`𝟚 code) ‥ empty)
+
+let characters: (unicode option) list
+  ^ (120794 character) ‥ ((55296 character) ‥ ((1114112 character) ‥ empty))
+
+let beheaded: ((unicode ∧ string) option) list
+  ^ ('tung' behead) ‥ (('' behead) ‥ empty)
+
+let respelled: string ∧ ((unicode list) ∧ string)
+  ^ (('añ𝟚' letters) join_letters) ⸴ (('ab' letters) ⸴ (empty join_letters))
+
+let letters_open: [c: unicode; string] ^ (`a ‥ (c ‥ empty)) join_letters
+
+let strings: string ∧ (𝟚 list)
+  ^ ('tu' join 'ng') ⸴
+    (('a' equal_string 'a') ‥
+      (('ab' at_most_string 'b') ‥
+        (('b' at_most_string 'ab') ‥
+          (('' at_most_string '') ‥ (('a' at_most_string '') ‥ empty)))))
+
+let letters_compared: 𝟚 list
+  ^ (`a equal_unicode `b) ‥
+    ((`a at_most_unicode `b) ‥ ((`b at_most_unicode `a) ‥ empty))
+
+let numbers: string ^ (0 number) join (120 number)
+
+let named: [string; ℕ] ^ {
+  'one' ^ 1,
+  'two' ^ 2,
+  _     ^ 0
+}
+
+let names: [t: string; (ℕ ∧ ℕ) ∧ ℕ]
+  ^ (('two' named) ⸴ ('ten' named)) ⸴ (t named)
+
+let sign: [ℤ; ℕ] ^ {
+  n nonnegative   ^ n,
+  n next_negative ^ n next
+}
+
+let signs: (ℕ ∧ ℕ) ∧ ℤ ^ ((+5 sign) ⸴ (-5 sign)) ⸴ ((2 next) next_negative)
+
+let next_open: [n: ℕ; ℤ] ^ (n next) nonnegative
+
+# a bundle's values are told by their fields, though none is written.
+bundle duo: [A: *; *] {
+  former: A,
+  second: A
+}
+
+let turned: [@A: *; d: A duo; A duo] ^ comatch {
+  former ^ d.second,
+  second ^ d.former
+}
+
+let turned_twice: [@A: *; d: A duo; A] ^ ((d turned) turned).former
+
+let of_pair: [p: ℕ ∧ ℕ; ℕ] ^ match p { a ⸴ b ^ a add (b next) }
+
+let of_only: [u: 𝟙; ℕ] ^ match u { only ^ 4 }
+
+type rose: * { rose_of: [rose list; rose] }
+
+let height: [rose; ℕ] ^ {
+  empty rose_of   ^ 1,
+  (a ‥ _) rose_of ^ (a height) next
+}
+
+let heights: [r: rose; ℕ ∧ ℕ]
+  ^ (((empty rose_of) ‥ empty) rose_of $ height) ⸴
+    ((r ‥ empty) rose_of $ height)
+
+type even: * {
+  even_zero: even,
+  even_next: [odd; even]
+}
+
+type odd: * { odd_next: [even; odd] }
+
+let half: [even; ℕ] ^ {
+  even_zero              ^ 0,
+  (e odd_next) even_next ^ (e half) next
+}
+
+let halves: [e: even; ℕ ∧ ℕ]
+  ^ (((even_zero odd_next) even_next) half) ⸴ (((e odd_next) even_next) half)
+
+type row: [A: *; ℕ; *] {
+  row_empty: A row 0,
+  row_put  : [@n: ℕ; A; A row n; A row (n next)]
+}
+
+let row_list: [@A: *; @n: ℕ; A row n; A list] ^ {
+  row_empty      ^ empty,
+  a row_put rest ^ a ‥ (rest row_list)
+}
+
+let rows: [r: ℕ row 1; (ℕ list) ∧ (ℕ list)]
+  ^ ((1 row_put (2 row_put row_empty)) row_list) ⸴ (r row_list)
+
+let along
+  : [@A: *; f: [A; A]; a, b: A; p: {_ ^ A} path a b; {_ ^ A} path (a f) (b f)]
+  ^ {i ^ (i p) f}
+
+let extend
+  : [@A, @B: *; @f, @g: [A; B]; h: [a: A; {_ ^ B} path (a f) (a g)];
+    {_ ^ [A; B]} path f g]
+  ^ {i ^ {a ^ i (a h)}}
+
+let ends: [f: [𝕀; 𝕀; ℕ]; ℕ ∧ ℕ] ^ (
+  let diagonal: {_ ^ ℕ} path (0 (0 f)) (1 (1 f)) ^ {i ^ i (i f)}
+  yield (0 diagonal) ⸴ (1 diagonal)
+)

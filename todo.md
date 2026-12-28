@@ -10,14 +10,13 @@ planned work in priority order. current behaviour belongeth to the
 the haskell stage stayeth authoritative until its tung port matcheth every
 tracked `.tung` file and stage test input against an exact oracle.
 
-- port the parser with well-founded recursion from `type/accessible.tung`,
-  reading the pieces of `self/token.tung`, the lexer's port. recursive
-  descent over a token list is not structural; fuel is a stopgap, not the
-  design.
-- port the tidier after it, since it readeth tokens, comments, and the
-  parse. `tung --tidy-stdin` is its oracle: a differential test runneth the
-  port on all tracked `.tung` files and the tidy test inputs and compareth
-  bytes.
+- port the rest of the checker's kernel, `Tung.Core`: coercion, composition,
+  and glue in `self/normalise.tung`, then inductive families, conversion, and
+  checking. a line that a rule of the haskell normaliser buildeth is a
+  function on values, which a tung type may not hold, so the port must name
+  each kind of line by a constructor. the checker's oracle needeth the core of
+  `tung --core` in an order where each definition followeth what it useth, and
+  a reader of such lines in haskell, so that wrong core can be tried on both.
 
 ## tooling and maintainability
 
@@ -32,15 +31,18 @@ tracked `.tung` file and stage test input against an exact oracle.
 
 ## release
 
-- run the windows ci jobs, which have never run, and fix what they find. the
-  runner and tests read and write utf-8 with line feeds, library module
-  names use `/`, and the makefile nameth the installed runner with its
-  suffix; the editor and tidy checks still run only on ubuntu.
+- make ci pass; it hath failed on every push since 2026-12-17. the windows
+  compiler job outlasteth its limit of two hours, where ubuntu needeth ten
+  minutes, though the windows byspel job passeth; the port job needeth
+  `self/`, which is not committed. the editor and tidy checks still run only
+  on ubuntu.
 - build and test runner and extension artefacts from a clean checkout. check
   that the installed runner resolveth a git-pinned library through `tung.yaml`
   and that the packaged extension connecteth to the installed compiler.
-- after publishing the monorepo, update `Formula/tung.rb` to that commit and
-  test the installed formula with an external library pin.
+- mend the homebrew job, whose checkout cannot read the tree of the commit that
+  `Formula/tung.rb` nameth, though github hath that commit. then pin the
+  formula to the published monorepo and test the installed formula with an
+  external library pin.
 - define a release-version policy shared by `tongue/` and `vscode/`. then add
   changelogs and signed runner artefacts.
 

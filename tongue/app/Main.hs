@@ -8,7 +8,7 @@ import Control.Exception qualified as Exception
 import Control.Monad (unless)
 import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, listToMaybe)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
@@ -16,6 +16,7 @@ import System.Exit (ExitCode (..), exitFailure, exitWith)
 import System.FilePath ((</>))
 import System.IO (hPutStrLn, hSetEncoding, hSetNewlineMode, noNewlineTranslation, stderr, stdin, stdout)
 import Tung
+import Tung.Core (Environment)
 import Tung.Run qualified as Run
 import Tung.Source qualified as Source
 
@@ -38,6 +39,9 @@ main = do
     ["--check", path] -> checkFile strict path
     ["--pieces", path] -> readFile path >>= putStr . concatMap ((++ "\n") . renderPiece) . lexPieces
     ["--parse", path] -> readFile path >>= putStr . unlines . outlineSource
+    ["--core", path] -> outlineFile outlineCore path
+    ["--normal", path] -> outlineFile outlineNormal path
+    ["--levels", path] -> readFile path >>= putStr . unlines . outlineLevels
     ["--tidy-stdin"] -> getContents >>= either (\message -> putStrLn ("tidy error: " ++ message) >> exitFailure) putStr . formatSource
     "--tidy" : paths | not (null paths) -> mapM formatFile paths >>= \results -> unless (and results) exitFailure
     ["--help"] -> putStr usage
@@ -88,6 +92,12 @@ withProject base load failed action =
 -- a file's failure is reported in the file that raised it.
 withProgram :: FilePath -> (Source.SourceProgram -> IO ()) -> IO ()
 withProgram path = withProject path (`loadProjectFile` path) (\project diagnostic _ -> report project diagnostic [])
+
+-- a checked file's own core definitions, printed in one of the kernel's
+-- outlines.
+outlineFile :: (Environment -> ModuleId -> [String]) -> FilePath -> IO ()
+outlineFile outline path = withProject path (`loadProjectFile` path) report \program ->
+  putStr (unlines (outline (Source.sourceEnvironment program) (maybe (SourceModule path) (symbolModule . fst) (listToMaybe (Source.sourceDefinitions program)))))
 
 -- a failure in an imported module is reported at that module's file.
 -- checking still faileth, but unrelated unfinished proofs retain their goals.
@@ -198,6 +208,9 @@ usage =
          tung --tidy-stdin
          tung --pieces <file.tung>
          tung --parse <file.tung>
+         tung --core <file.tung>
+         tung --normal <file.tung>
+         tung --levels <file>
          tung --language-metadata
          tung --library-paths [project-path]
 
@@ -206,6 +219,10 @@ usage =
   --allow-axiom <name> may precede --name repeatedly; --no-axiom alloweth none.
   without either option, --name useth the nearest tung.yaml proof policy.
   --pieces printeth each lexed piece's utf-16 span and kind, one per line.
-  --parse printeth the syntax that a file parseth to, one node per line.
+  --parse printeth a file's parse failures, syntax, roles, scopes, and tree,
+  one node per line.
+  --core printeth a file's checked core and all that it reacheth, and --normal
+  the normal form of each of its own types and values.
+  --levels answereth a file of questions about universe levels, one per line.
 
   """

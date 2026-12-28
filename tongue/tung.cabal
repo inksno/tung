@@ -40,6 +40,7 @@ library
     , Tung.Core.Literal
     , Tung.Core.Model
     , Tung.Core.Normalise
+    , Tung.Core.Outline
     , Tung.Core.Syntax
     , Tung.Core.Universe
     , Tung.Diagnostic

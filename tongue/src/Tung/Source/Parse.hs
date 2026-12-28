@@ -162,7 +162,7 @@ recover source = walk tokens
             (Left _, Left SourceFailure {failureSpan = Nothing}) -> []
             _ -> either pure (const []) (atEnd input outcome)
           broken = take (length input - length following) input
-          lines' = concatMap (toList . rolesOf . program) (groupBy (\_ next -> not (boundary next)) broken)
+          lines' = concatMap (toList . rolesOf . program . detached) (groupBy (\_ next -> not (boundary next)) broken)
           brokenNode = Seq.fromList [MarkNode BrokenNode span | Just span <- [consumedSpan input following]]
        in rest {recoveredFailures = current ++ recoveredFailures rest, recoveredMarks = brokenNode <> Seq.fromList lines' <> recoveredMarks rest}
     -- the input from the first later boundary outside every delimiter.

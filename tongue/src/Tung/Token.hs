@@ -26,6 +26,7 @@ module Tung.Token
     renderPiece,
     tokenSpan,
     consumedSpan,
+    detached,
     SourceFailure (..),
     sourceFailure,
     lexTokens,
@@ -195,6 +196,17 @@ consumedSpan (Token (Just (TokenCursor (SourceSpan start _) _ finalEnd)) _ : _) 
         _ -> finalEnd
    in Just (SourceSpan start end)
 consumedSpan _ _ = Nothing
+
+-- a run of tokens cut from its source, so that what runneth to its end endeth
+-- with its own last token.
+detached :: [Token] -> [Token]
+detached tokens = case reverse tokens of
+  Token (Just (TokenCursor (SourceSpan _ end) _ _)) _ : _ -> map (ending end) tokens
+  _ -> tokens
+  where
+    ending end = \case
+      Token (Just (TokenCursor span previous _)) kind -> Token (Just (TokenCursor span previous end)) kind
+      token -> token
 
 type Lexer = Parsec Void String
 

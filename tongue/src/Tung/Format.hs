@@ -5,6 +5,7 @@
 -- the tokens, their brackets, and the comments between them: other whitespace
 -- in the source never changeth the output, so each concrete syntax tree hath
 -- one tidy form, and tidying is idempotent. a final check refuseth output whose tokens
+-- or comments
 -- differ from the shortened source's. range tidying is not offered, since a
 -- canonical form keepeth no source lines.
 --
@@ -38,13 +39,13 @@
 --   fill their line and continue two columns in; a `match` head and a block-
 --   opening brace stay on the line before.
 -- - no line passeth 80 characters while a break remaineth; quoted text never
---   breaketh, and a wide `#` or `##` comment wrappeth at its last fitting
---   space.
+--   breaketh, and a wide `#` or `##` comment on a line of its own wrappeth at
+--   its last fitting space.
 module Tung.Format (formatSource) where
 
 import Control.Monad (guard)
 import Data.Char (isSpace)
-import Data.List (dropWhileEnd, groupBy, mapAccumL, sort, sortOn)
+import Data.List (dropWhileEnd, groupBy, isPrefixOf, mapAccumL, sort, sortOn)
 import Data.Maybe (listToMaybe)
 import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..))
 import Tung.Format.Layout (Doc (..), Out (..), Tag (..), layout, render)
@@ -59,13 +60,16 @@ formatSource written = do
   let source = shorten written
       (declarations, closing) = topLevel (sourceTree source)
       result = render (renderDeclarations (sortBrings declarations) closing)
-      output = if all isSpace result then "" else dropWhileEnd (== '\n') result ++ "\n"
+      output = if null result then "" else result ++ "\n"
   -- layout only moveth whitespace and comments, so the tokens agree.
   after <- lexTokens output
   before <- lexTokens source
-  if sort (map show after) == sort (map show before)
+  if sort (map show after) == sort (map show before) && commentWords output == commentWords source
     then Right output
-    else Left "the tidier changed the tokens; this is a compiler fault"
+    else Left "the tidier changed the tokens or comments; this is a compiler fault"
+  where
+    -- wrapping changeth a comment's lines, but not its words.
+    commentWords text = sort (concat [words (dropWhile (== '#') (T.pieceText comment)) | comment@T.Piece {pieceKind = T.Comment _} <- T.lexPieces text])
 
 -- a token's own text with the comments before it and the one that endeth its
 -- line, as the concrete tree attacheth them.
@@ -397,7 +401,11 @@ fillItems = \case
 
 pieceDoc :: Piece -> Doc
 pieceDoc Piece {..} =
-  commentsDoc pieceLeading <> foldMap Marker pieceBefore <> Text pieceText <> foldMap Marker pieceAfter <> maybe Nil (\comment -> Text " " <> Comment comment <> HardLine) pieceTrailing
+  commentsDoc pieceLeading <> foldMap Marker pieceBefore <> Text pieceText <> foldMap Marker pieceAfter <> maybe Nil (\comment -> Text " " <> trailing comment <> HardLine) pieceTrailing
+  where
+    -- a line's comment is never wrapped, since its next line would belong to
+    -- the token after it.
+    trailing comment = if "#" `isPrefixOf` comment then Text comment else Comment comment
 
 commentsDoc :: [String] -> Doc
 commentsDoc comments = mconcat [HardLine <> Comment comment <> HardLine | comment <- comments]

@@ -115,7 +115,7 @@ before handoff:
 - run `make compiler-test` for compiler or library work;
 - run `make editor-test` after editor, tidier, or syntax work;
 - run `make byspel-test` after runner or checker changes;
-- run `make self-test` after lexer, parser, or `self/` changes;
+- run `make self-test` after lexer, parser, tidier, or `self/` changes;
 - run `make prose-test` after prose changes;
 - run `git diff --check`;
 - report every check that could not run.

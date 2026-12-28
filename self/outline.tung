@@ -1,0 +1,214 @@
+## a parse as lines, one node each, as `Tung.Source.Outline` printeth it: a
+## node's line nameth it and counteth the parts that vary in number, and its
+## parts follow it in written order.
+bring class/hath_cardinality.tung
+bring collection/list.tung
+bring mark.tung
+bring number/float.tung
+bring often.tung
+bring syntax.tung
+bring token.tung
+bring tree.tung
+bring type/option.tung
+
+let words: [l: string list; 𝟙 effect] ^ match l {
+  empty    ^ '' write_line,
+  w ‥ rest ^ match rest {
+    empty ^ w write_line,
+    _     ^ (w write) then ((' ' write) then (rest words))
+  }
+}
+
+let size: [@A: *; l: A list; string] ^ (l cardinality) to @string
+
+show let span_words: [s: span; string list]
+  ^ (s.start to @string) ‥ ((s.stop to @string) ‥ empty)
+
+# whether an optional part followeth.
+let given_word: [@A: *; a: A option; string] ^ (a is_some) if 'given' 'omitted'
+
+let plicity_word: [plicity; string] ^ {
+  explicit ^ 'explicit',
+  implicit ^ 'implicit',
+  searched ^ 'searched'
+}
+
+let option_list: [@A: *; A option; A list] ^ {
+  none   ^ empty,
+  a some ^ a ‥ empty
+}
+
+# a float is printed by its value, in its shortest spelling.
+let literal_word: [literal; string] ^ {
+  s decimal ^ 'float ' · (match s to @(float option) {
+    none   ^ s,
+    f some ^ f to @string
+  }),
+  other ^ other label_literal
+}
+
+# the lines of a part, given how the expressions within are printed.
+let part: [E: *; *] ^ [E; [expression; 𝟙 effect]; 𝟙 effect]
+
+let all
+  : [@E: *; l: E list; show_: E part; inner: [expression; 𝟙 effect]; 𝟙 effect]
+  ^ l each {e ^ e show_ inner}
+
+let itself: expression part ^ {e, inner ^ e inner}
+
+let parameter_part: parameter part ^ {
+  p input w ty, inner ^
+    (('parameter' ‥ ((p plicity_word) ‥ (w option_list))) words) then (ty inner)
+}
+
+let binder_part: binder part ^ {
+  p bound w ty, inner ^
+    (('binder' ‥ ((ty given_word) ‥ ((p plicity_word) ‥ (w option_list))))
+      words) then ((ty option_list) all itself inner)
+}
+
+let argument_part: argument part ^ {
+  p given e, inner ^
+    (('argument ' · (p plicity_word)) write_line) then (e inner)
+}
+
+let row_part: row part ^ {
+  l case body, inner ^ >{then,
+    ('row ' · (l size)) write_line,
+    l all itself inner,
+    body inner
+  }
+}
+
+let member_part: member part ^ {
+  name defined inputs value, inner ^ >{then,
+    ('member ' · (inputs size)) write_line,
+    name inner,
+    inputs all argument_part inner,
+    value inner
+  }
+}
+
+let signature_part: [kind: string; signature part] ^ {
+  name typed ty, inner ^ (>{·, kind, ' ', name} write_line) then (ty inner)
+}
+
+let declaration_part: declaration part ^ {
+  fixpoint definition name ty body, inner ^ >{then,
+    >{‥, fixpoint if 'fast' 'let', name, ty given_word, empty} words,
+    (ty option_list) all itself inner,
+    body inner
+  },
+  name type_family ty l, inner ^ >{then,
+    >{‥, 'type', name, l size, empty} words,
+    ty inner,
+    l all ('constructor' signature_part) inner
+  },
+  name class_family inputs parents l, inner ^ >{then,
+    >{‥, 'class', name, inputs size, parents size, l size, empty} words,
+    inputs all parameter_part inner,
+    parents all itself inner,
+    l all ('law' signature_part) inner
+  },
+  fallback instance ty l, inner ^ >{then,
+    >{‥, 'bizen', fallback if 'fallback' 'ordinary', l size, empty} words,
+    ty inner,
+    l all member_part inner
+  },
+  path importing alias, inner ^ ('bring' ‥ (path ‥ (alias option_list))) words,
+  d shown, inner ^ ('show' write_line) then (d declaration_part inner),
+  l shown_name, inner ^ ('again' ‥ l) words,
+  name assumption ty, inner ^ (name typed ty) ('axiom' signature_part) inner,
+  name host ty key model, inner ^ >{then,
+    >{·, >{·, 'foreign ', name, ' '}, model given_word, key codes} write_line,
+    ty inner,
+    (model option_list) all itself inner
+  }
+}
+
+let expression_part: [e: expression; inner: [expression; 𝟙 effect]; 𝟙 effect]
+  ^ match e {
+    s located e       ^ (('at' ‥ (s span_words)) words) then (e inner),
+    w variable        ^ ('name ' · w) write_line,
+    universe          ^ 'universe' write_line,
+    inputs product ty ^ >{then,
+      ('product ' · (inputs size)) write_line,
+      inputs all parameter_part inner,
+      ty inner
+    },
+    binders lambda body ^ >{then,
+      ('lambda ' · (binders size)) write_line,
+      binders all binder_part inner,
+      body inner
+    },
+    f application l ^ >{then,
+      ('application ' · (l size)) write_line,
+      f inner,
+      l all argument_part inner
+    },
+    e ascription ty ^ >{then, 'ascription' write_line, e inner, ty inner},
+    l block body    ^ >{then,
+      ('block ' · (l size)) write_line,
+      l all declaration_part inner,
+      body inner
+    },
+    value syntax~constant ^ (value literal_word) write_line,
+    wildcard ^ 'wildcard' write_line,
+    l cases ^ (('cases ' · (l size)) write_line) then (l all row_part inner),
+    l matching k ^ >{then,
+      >{‥, 'match', l size, k size, empty} words,
+      l all itself inner,
+      k all row_part inner
+    },
+    ty comatching l ^ >{then,
+      >{‥, 'comatch', ty given_word, l size, empty} words,
+      (ty option_list) all itself inner,
+      l all member_part inner
+    },
+    e projection w ^ (('projection ' · w) write_line) then (e inner),
+    omitted        ^ 'sorry' write_line,
+    w eliminator   ^ ('recur ' · w) write_line,
+    inferred       ^ 'inferred' write_line
+  }
+
+show fast write_expression: [e: expression; 𝟙 effect]
+  ^ e expression_part write_expression
+
+show let write_declaration: [d: declaration; 𝟙 effect]
+  ^ d declaration_part write_expression
+
+show let write_words: [l: string list; 𝟙 effect] ^ l words
+
+## the roles, and then the scopes.
+show let write_marks: [l: mark list; 𝟙 effect] ^ (l each {
+  s role name modifiers ^
+    ('role' ‥ ((s span_words) · (name ‥ modifiers))) words,
+  _ ^ only unit
+}) then (l each {
+  s seen scope ^ ('scope' ‥ ((s span_words) · (scope span_words))) words,
+  _            ^ only unit
+})
+
+let region_word: [region; string] ^ {
+  region_broken      ^ 'broken',
+  region_declaration ^ 'declaration',
+  region_row         ^ 'row',
+  region_item        ^ 'item',
+  region_bracket     ^ 'bracket'
+}
+
+# a leaf is the count of the pieces before its token, the token's span, and the
+# count of those after it.
+let tree_part: [t: tree; inner: [tree; 𝟙 effect]; 𝟙 effect] ^ match t {
+  leading leaf p trailing ^ ('leaf' ‥ ((leading size) ‥ ((match p {
+    none   ^ empty,
+    p some ^ p.span span_words
+  }) · ((trailing size) ‥ empty)))) words,
+  r node _ l ^
+    (>{‥, 'node', r region_word, l size, empty} words) then (l each inner)
+}
+
+fast write_tree: [t: tree; 𝟙 effect] ^ t tree_part write_tree
+
+show let write_trees: [l: tree list; 𝟙 effect]
+  ^ (('node file ' · (l size)) write_line) then (l each write_tree)

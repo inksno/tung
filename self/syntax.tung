@@ -1,0 +1,72 @@
+## the source syntax that `parse.tung` readeth, as `Tung.Source.Syntax` hath
+## it. types and values share one form of expression.
+bring collection/list.tung
+bring often.tung
+bring token.tung
+bring type/option.tung
+
+## whether a call writeth an input: `explicit` as it standeth, `implicit` after
+## `@`, and `searched`, declared by `@:`, never.
+show type plicity: * {
+  explicit: plicity,
+  implicit: plicity,
+  searched: plicity
+}
+
+show type expression: * {
+  ## the span of the expression inside.
+  located    : [span; expression; expression],
+  variable   : [string; expression],
+  universe   : expression,
+  product    : [parameter list; expression; expression],
+  lambda     : [binder list; expression; expression],
+  application: [expression; argument list; expression],
+  ascription : [expression; expression; expression],
+  block      : [declaration list; expression; expression],
+  constant   : [literal; expression],
+  wildcard   : expression,
+  cases      : [row list; expression],
+  matching   : [expression list; row list; expression],
+  comatching : [expression option; member list; expression],
+  projection : [expression; string; expression],
+  omitted    : expression,
+  eliminator : [string; expression],
+  inferred   : expression
+}
+
+show type parameter: * {
+  input: [plicity; string option; expression; parameter]
+}
+
+show type binder: * {
+  bound: [plicity; string option; expression option; binder]
+}
+
+show type argument: * { given: [plicity; expression; argument] }
+
+## one pattern per column, and the body.
+show type row: * { case: [expression list; expression; row] }
+
+## a field or a class member defined by a row: its name, its inputs'
+## patterns, and its value.
+show type member: * { defined: [expression; argument list; expression; member] }
+
+## a name with its type: a constructor, or a class's member.
+show type signature: * { typed: [string; expression; signature] }
+
+show type declaration: * {
+  ## whether it is `fast`, its name, annotation, and body.
+  definition : [𝟚; string; expression option; expression; declaration],
+  type_family: [string; expression; signature list; declaration],
+  ## parameters, parents, and members.
+  class_family: [string; parameter list; expression list; signature list;
+    declaration],
+  ## whether it is a fallback, its type, and its members.
+  instance  : [𝟚; expression; member list; declaration],
+  importing : [string; string option; declaration],
+  shown     : [declaration; declaration],
+  shown_name: [string list; declaration],
+  assumption: [string; expression; declaration],
+  ## its name, type, host key, and model.
+  host: [string; expression; ℕ list; expression option; declaration]
+}

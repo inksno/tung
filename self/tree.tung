@@ -1,0 +1,287 @@
+## the concrete tree of a source, as `Tung.Concrete` buildeth it. it endeth in
+## the lexer's pieces, so it loseth nothing. brackets pair by their tokens;
+## declarations, items, and rows are the spans that the parser marked, and each
+## that covereth whole siblings nesteth them.
+bring class/functor/catamorphism.tung
+bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_equal_computed.tung
+bring collection/list.tung
+bring logic/and.tung
+bring often.tung
+bring sort.tung
+bring token.tung
+bring type/option.tung
+
+## what a node covereth. a `region_broken` one could not be read.
+show type region: * {
+  region_broken     : region,
+  region_declaration: region,
+  region_row        : region,
+  region_item       : region,
+  region_bracket    : region
+}
+
+## a leaf is a token, or an unlexed rest, with the spaces and comments before
+## it, and the comment
+## that endeth its line; one without a token holdeth what followeth the last. a
+## node hath the span from its first token to its last. a source is a list of
+## trees.
+show type tree: * {
+  leaf: [piece list; piece option; piece list; tree],
+  node: [region; span; tree list; tree]
+}
+
+## a span that the parser marked as a node.
+show bundle covering: * {
+  region: region,
+  span  : span
+}
+
+let tree_span: [tree; span option] ^ {
+  _ leaf p _ ^ p map {p: piece ^ p.span},
+  _ node s _ ^ s some
+}
+
+# how many pieces after a token are its line's trailing comment and the space
+# before it.
+let trailing_count: [l: piece list; ℕ] ^ (let trails: [piece list; 𝟚] ^ {
+  p ‥ _ ^ match p.kind {
+    yea comment ^ yea,
+    _           ^ nay
+  },
+  empty ^ nay
+} yield match l {
+  empty    ^ 0,
+  p ‥ rest ^ match p.kind {
+    yea comment ^ 1,
+    space       ^ (rest trails) if 2 0,
+    _           ^ 0
+  }
+})
+
+# every token, or unlexed rest, with what belongeth to it. `passed` pieces
+# belong to the token
+# before.
+let leaves: [l, leading: piece list; passed: ℕ; tree list] ^ match l {
+  empty ^ match leading {
+    empty ^ empty,
+    _     ^ ((leading reverse) leaf none empty) ‥ empty
+  },
+  p ‥ rest ^ match passed {
+    n next ^ rest leaves empty n,
+    0      ^ match p.kind {
+      space     ^ rest leaves (p ‥ leading) 0,
+      _ comment ^ rest leaves (p ‥ leading) 0,
+      _         ^ (
+        let n ^ rest trailing_count
+        yield ((leading reverse) leaf (p some) (rest take n)) ‥
+          (rest leaves empty n)
+      )
+    }
+  }
+}
+
+## the sign that closeth an opening token's bracket.
+show let closing_sign: [token; string option] ^ {
+  _ brace ^ '}' some,
+  s sign  ^ match s {
+    '(' ^ ')' some,
+    '[' ^ ']' some,
+    '{' ^ '}' some,
+    _   ^ none
+  },
+  _ ^ none
+}
+
+let is_closing: [s: string; 𝟚] ^ <{⊔, s ≍ ')', s ≍ ']', s ≍ '}'}
+
+# an opened bracket: its opening leaf and that one's span, the sign that
+# closeth it, and the trees within so far, newest first.
+bundle opened: * {
+  opener : tree,
+  span   : span,
+  closing: string,
+  within : tree list
+}
+
+# the brackets opened, innermost first, and the trees before them, newest
+# first.
+let standing: * ^ (opened list) ∧ (tree list)
+
+# trees, newest first, put after what standeth.
+let put: [l: tree list; at: standing; standing] ^ match at {
+  empty ⸴ outside        ^ empty ⸴ (l · outside),
+  (o ‥ others) ⸴ outside ^
+    ((comatch {
+      opener  ^ o.opener,
+      span    ^ o.span,
+      closing ^ o.closing,
+      within  ^ l · o.within
+    }) ‥ others) ⸴ outside
+}
+
+# a closing leaf endeth the bracket that it matcheth. the brackets within that
+# one have no close, and their trees, gathered in `loose`, stand plain; so doth
+# the leaf itself where it matcheth none.
+let close
+  : [opened_all: opened list; outside, loose: tree list; t: tree; s: string;
+    stop: ℕ; standing]
+  ^ match opened_all {
+    empty      ^ empty ⸴ (t ‥ (loose · outside)),
+    o ‥ others ^ (
+      let within ^ loose · o.within
+      yield (o.closing ≍ s) if
+        (((region_bracket node (comatch { start ^ o.span.start, stop ^ stop })
+          (o.opener ‥ ((t ‥ within) reverse))) ‥ empty) put (others ⸴ outside))
+        (others close outside (within · (o.opener ‥ empty)) t s stop)
+    )
+  }
+
+# at the end every bracket still open standeth plain.
+let settle: [opened_all: opened list; outside, loose: tree list; tree list]
+  ^ match opened_all {
+    empty      ^ (loose · outside) reverse,
+    o ‥ others ^ others settle outside >{·, loose, o.within, o.opener ‥ empty}
+  }
+
+let brackets: [l: tree list; at: standing; tree list] ^ match l {
+  empty    ^ (at project₀) settle (at project₁) empty,
+  t ‥ rest ^ (let plain ^ (t ‥ empty) put at yield rest brackets (match t {
+    _ leaf (p some) _ ^ match p.kind {
+      k lexeme ^ match k closing_sign, k {
+        c some, _ ^
+          ((comatch { opener ^ t, span ^ p.span, closing ^ c, within ^ empty })
+            ‥ (at project₀)) ⸴ (at project₁),
+        _, s sign ^
+          (s is_closing) if
+            ((at project₀) close (at project₁) empty t s (p.span.stop)) plain,
+        _, _ ^ plain
+      },
+      _ ^ plain
+    },
+    _ ^ plain
+  }))
+}
+
+# the outermost first where two begin together, and among equals the region
+# that holdeth the other.
+let precede: [a, b: covering; 𝟚] ^ (let rank: [region; ℕ] ^ {
+  region_broken      ^ 0,
+  region_declaration ^ 1,
+  region_row         ^ 2,
+  _                  ^ 3
+} yield (a.span.start ≍ b.span.start) if ((a.span.stop ≍ b.span.stop) if ((a.region rank) ⊑ (b.region rank)) (b.span.stop ⊏ a.span.stop)) (a.span.start ⊏ b.span.start))
+
+## a list parted before its first value that a predicate refuseth.
+show let part_while: [@A: *; l: A list; p: [A; 𝟚]; (A list) ∧ (A list)]
+  ^ match l {
+    empty  ^ empty ⸴ empty,
+    a ‥ a… ^
+      (a p) if
+        (
+          let rest ^ a… part_while p
+          yield (a ‥ (rest project₀)) ⸴ (rest project₁)
+        ) (empty ⸴ l)
+  }
+
+# how many siblings a span that beginneth with the first and endeth at `stop`
+# covereth, if it covereth whole ones.
+let covered_count: [l: tree list; stop: ℕ; ℕ option] ^ match l {
+  empty    ^ none,
+  t ‥ rest ^ match t tree_span {
+    none   ^ (rest covered_count stop) map next,
+    s some ^
+      (s.stop ≍ stop) if (1 some)
+        ((s.stop ⊏ stop) if ((rest covered_count stop) map next) none)
+  }
+}
+
+# the first marked span that beginneth at `start` and covereth whole siblings,
+# with their number and the marks after it.
+let first_covering
+  : [marks: covering list; start: ℕ; l: tree list;
+    (covering ∧ (ℕ ∧ (covering list))) option]
+  ^ match marks {
+    empty    ^ none,
+    m ‥ rest ^ (m.span.start ≍ start) if (match l covered_count (m.span.stop) {
+      n some ^ (m ⸴ (n ⸴ rest)) some,
+      none   ^ rest first_covering start l
+    }) none
+  }
+
+# the marks, in order, laid on siblings. each step inward leaveth a mark or a
+# bracket behind, so a `bound` above both together is never spent.
+let nest: [bound: ℕ; marks: covering list; l: tree list; tree list]
+  ^ match bound {
+    0          ^ l,
+    fewer next ^ (
+      let lay: [l: tree list; marks: covering list; passed: ℕ; tree list]
+        ^ match l {
+          empty    ^ empty,
+          t ‥ rest ^ match passed {
+            n next ^ rest lay marks n,
+            0      ^ match t tree_span {
+              none   ^ t ‥ (rest lay marks 0),
+              s some ^ (
+                let from
+                  ^ (marks part_while {m: covering ^ m.span.start ⊏ s.start})
+                    project₁
+                yield match from first_covering (s.start) l {
+                  (m ⸴ (n ⸴ others)) some ^ (
+                    let parted
+                      ^ others part_while {
+                        o: covering ^ o.span.start ⊏ m.span.stop
+                      }
+                    let near: covering list ^ parted project₀
+                    let inner
+                      ^ near sift {
+                        o: covering ^
+                          (o.span.stop ⊑ m.span.stop) ⊓
+                            ((m precede o) ⊓ ((o precede m) ∁))
+                      }
+                    yield (m.region node (m.span) (fewer nest inner (l take n)))
+                      ‥ (rest lay (parted project₁) (n ∸ 1))
+                  ),
+                  none ^ (
+                    let parted
+                      ^ from part_while {m: covering ^ m.span.start ⊏ s.stop}
+                    let near: covering list ^ parted project₀
+                    let inner
+                      ^ near sift {
+                        m: covering ^
+                          (s.start ⊏ m.span.start) ⊓ (m.span.stop ⊑ s.stop)
+                      }
+                    yield (match t {
+                      r node s children ^ r node s (fewer nest inner children),
+                      _                 ^ t
+                    }) ‥ (rest lay (parted project₁) 0)
+                  )
+                }
+              )
+            }
+          }
+        }
+      yield match marks {
+        empty ^ l,
+        _     ^ l lay marks 0
+      }
+    )
+  }
+
+## the trees of a source's pieces with the spans that the parser marked.
+show let trees: [l: piece list; marks: covering list; tree list] ^ (
+  let ordered
+    ^ (marks sift {m: covering ^ m.span.start ⊏ m.span.stop}) sort precede
+  yield (((ordered cardinality) + (l cardinality)) next) nest ordered
+    ((l leaves empty 0) brackets (empty ⸴ empty))
+)
+
+## what is gathered from a tree, given what a leaf giveth, and what a node
+## giveth from its children's.
+show let tree_fold
+  : [@A: *; from_leaf: [piece list; piece option; piece list; A];
+    from_node: [region; A list; A]; t: tree; A]
+  ^ {_: tree ^ A} recur tree {_: tree list ^ A list} from_leaf {
+    r, _, _, held ^ r from_node held
+  } empty {_, a, _, held ^ a ‥ held} t

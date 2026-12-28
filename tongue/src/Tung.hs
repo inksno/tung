@@ -10,6 +10,9 @@ module Tung
     lexPieces,
     renderPiece,
     outlineSource,
+    outlineLevels,
+    outlineCore,
+    outlineNormal,
     tokenSpan,
     Tree (..),
     Leaf (..),
@@ -56,6 +59,7 @@ where
 
 import Data.List (intercalate)
 import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..), treeSpan, treeText)
+import Tung.Core.Outline (outlineCore, outlineLevels, outlineNormal)
 import Tung.Diagnostic
 import Tung.Editor (editorSession)
 import Tung.Format (formatSource)

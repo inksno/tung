@@ -18,7 +18,8 @@
 --   one, where `f` agreeth with the match on every input.
 -- - redundant parentheses are dropped where the parse cannot change: around
 --   one atom (a name, literal, `*`, `sorry`, or bracketed group), unless
---   `@(…)` writeth an implicit argument or a `:` or `.` followeth; and around
+--   `@(…)` writeth an implicit argument or a `:` or `.` followeth, or a
+--   braced group standeth in the head of a `match`; and around
 --   a run of atoms that is a whole expression, as a let's body, a row's, or an
 --   item. a pair holding `:`, `$`, a keyword, a projection, or a comment is
 --   kept.
@@ -97,7 +98,7 @@ shortenBrings source = case sourceTree source of
 shortenEta :: String -> String
 shortenEta = rewritePieces \before -> \case
   opening@T.Piece {T.pieceKind = T.Lexeme TLBrace} : rest
-    | not (matchRows before),
+    | not (awaitsRows before),
       (inside, T.Piece {T.pieceKind = T.Lexeme TRBrace} : after) <- break closing rest,
       all spaceOrLexeme inside,
       Just kept <- reduced [(token, T.pieceText piece) | piece@T.Piece {T.pieceKind = T.Lexeme token} <- inside] ->
@@ -106,22 +107,9 @@ shortenEta = rewritePieces \before -> \case
               [single] -> single
               _ | alone -> unwords kept
               _ -> "(" ++ unwords kept ++ ")"
-         in Just (opening {T.pieceText = text} : after)
+         in Just (opening {T.pieceText = " " ++ text ++ " "} : after)
   _ -> Nothing
   where
-    -- `match scrutinees {rows}`, `comatch type {fields}`, or `bizen: type
-    -- {members}`: its brace holdeth rows, not a function. a closed bracket
-    -- between them is passed over whole.
-    matchRows = opened (0 :: Int)
-    opened depth = \case
-      [] -> False
-      token : earlier
-        | isClosingBracket token -> opened (depth + 1) earlier
-        | depth > 0 -> opened (if isJust (closingBracket token) then depth - 1 else depth) earlier
-        | token `elem` rowed -> True
-        | token `elem` expressionStarts -> False
-        | otherwise -> opened depth earlier
-    rowed = [TMatch, TComatch, TInstance]
     closing = \case
       T.Piece {T.pieceKind = T.Lexeme token} -> token `elem` [TLBrace, TRBrace]
       _ -> False
@@ -168,6 +156,8 @@ shortenParens = rewritePieces \before -> \case
     | (inside, closer@T.Piece {T.pieceKind = T.Lexeme TRParen} : after) <- matching rest,
       all spaceOrLexeme inside,
       Just items <- atoms (concatMap lexemes inside),
+      -- a lambda that endeth a `match` head would be read as its rows.
+      not (awaitsRows before && take 1 items == [TLBrace]),
       redundant before after items ->
         Just (blanked opening : inside ++ blanked closer : after)
   _ -> Nothing
@@ -206,7 +196,7 @@ shortenBrackets = rewritePieces \before -> \case
 -- slot's type is kept, and the earlier's colon becometh the comma.
 shortenGroups :: String -> String
 shortenGroups = rewritePieces \before pieces -> do
-  guard (listToMaybe before `elem` [Just TLBracket, Just TSemicolon])
+  guard (listToMaybe before == Just TLBracket || (listToMaybe before == Just TSemicolon && fst (enclosing before) == Just TLBracket))
   let (slot₀, after₀) = slotRest pieces
   separator : between <- Just after₀
   guard (T.pieceToken separator == Just TSemicolon)
@@ -265,6 +255,31 @@ rewritePieces step source = maybe source (rewritePieces step . concatMap T.piece
   where
     go _ [] = Nothing
     go before pieces@(first : rest) = step before pieces <|> ((first :) <$> go (lexemes first ++ before) rest)
+
+-- the innermost bracket open after some lexemes, given nearest first, and the
+-- lexemes before it.
+enclosing :: [Token] -> (Maybe Token, [Token])
+enclosing = go (0 :: Int)
+  where
+    go depth = \case
+      [] -> (Nothing, [])
+      token : earlier
+        | closer token -> go (depth + 1) earlier
+        | opener token, depth == 0 -> (Just token, earlier)
+        | opener token -> go (depth - 1) earlier
+        | otherwise -> go depth earlier
+
+-- whether the next brace holdeth rows, not a function: it endeth the head of
+-- a `match`, a `comatch`, or a `bizen` that no brace hath ended yet. a closed
+-- bracket in the head is passed over whole.
+awaitsRows :: [Token] -> Bool
+awaitsRows = \case
+  [] -> False
+  token : earlier
+    | token `elem` [TMatch, TComatch, TInstance] -> True
+    | closer token -> let (opening, outside) = enclosing earlier in opening /= Just TLBrace && awaitsRows outside
+    | opener token || token `elem` [TMapsTo, TSemicolon] -> False
+    | otherwise -> awaitsRows earlier
 
 -- a bracket that is dropped becometh a space, so no tokens join.
 blanked :: T.Piece -> T.Piece

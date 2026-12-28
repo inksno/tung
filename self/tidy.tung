@@ -1,0 +1,700 @@
+## the tidier's port, as `Tung.Format`: a source that parseth is made short, a
+## document is built of its trees, and that is laid out. output whose tokens
+## differ from the short source's is refused. run on files, it printeth each as
+## `tung --tidy-stdin` doth, and after each a line of one null character, since
+## a tidy source hath empty lines of its own.
+bring class/functor/catamorphism.tung
+bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring class/hath_contain.tung
+bring class/hath_equal_computed.tung
+bring collection/list.tung
+bring effect/file.tung
+bring effect/system.tung
+bring layout.tung
+bring logic/and.tung
+bring logic/or.tung
+bring often.tung
+bring parse.tung
+bring shorten.tung
+bring sort.tung
+bring token.tung
+bring tree.tung
+bring type/option.tung
+
+let is_empty: [@A: *; A list; 𝟚] ^ {
+  empty ^ yea,
+  _     ^ nay
+}
+
+let parted_end: [@A: *; l: A list; ((A list) ∧ A) option] ^ match l reverse {
+  empty      ^ none,
+  a ‥ before ^ ((before reverse) ⸴ a) some
+}
+
+# a token's own text with the comments before it and the one that endeth its
+# line, and the tags about it. an empty comment is a blank line kept between
+# two others.
+bundle leaf_text: * {
+  text    : string,
+  token   : token option,
+  leading : string list,
+  trailing: string option,
+  before  : tag list,
+  after   : tag list
+}
+
+let is_comment: [p: piece; 𝟚] ^ match p.kind {
+  _ comment ^ yea,
+  _         ^ nay
+}
+
+let line_feeds: [l: piece list; ℕ]
+  ^ (((l map {p: piece ^ p.text to @(unicode list)}) flat) sift (_ ≍ `\10;))
+    cardinality
+
+# each comment, without the spaces that end it, after a blank line where one
+# was written since the last.
+let comments: [l: piece list; string list] ^ (
+  let go: [l, between: piece list; first: 𝟚; string list] ^ match l {
+    empty    ^ empty,
+    p ‥ rest ^
+      (p is_comment) if
+        (
+          let written ^ (((p.text) to @(unicode list)) trim_end) to @string
+          let others ^ written ‥ (rest go empty nay)
+          yield ((first ∁) ⊓ (1 ⊏ (between line_feeds))) if ('' ‥ others) others
+        ) (rest go (p ‥ between) first)
+  }
+  yield l go empty yea
+)
+
+let text_of
+  : [leading: piece list; p: piece option; trailing: piece list; leaf_text]
+  ^ comatch { text ^ match p {
+    none   ^ '',
+    q some ^ q.text
+  }, token ^ match p {
+    none   ^ none,
+    q some ^ match q.kind {
+      t lexeme ^ t some,
+      _        ^ none
+    }
+  }, leading ^ leading comments, trailing ^ (trailing comments) head, before ^ empty, after ^ empty }
+
+# how a brace is written: that of a type's constructors, a bundle's fields, or a
+# class's or bizen's members is a declaration's body, and one after a `match` or
+# `comatch` head is theirs. these are padded.
+type place: * {
+  ordinary     : place,
+  body_declared: place,
+  body_match   : place,
+  body_comatch : place
+}
+
+# an atom, or a bracket with its opening and closing texts, whether it holdeth
+# declarations, and its document given those of its ends.
+type term: * {
+  atom   : [leaf_text; term],
+  bracket: [leaf_text; leaf_text; 𝟚; [place; doc; doc; doc]; term]
+}
+
+let first_text: [term; leaf_text] ^ {
+  x atom          ^ x,
+  x bracket _ _ _ ^ x
+}
+
+let last_text: [term; leaf_text] ^ {
+  x atom          ^ x,
+  _ bracket x _ _ ^ x
+}
+
+let change_first: [t: term; f: [leaf_text; leaf_text]; term] ^ match t {
+  x atom                  ^ (x f) atom,
+  x bracket y holds inner ^ (x f) bracket y holds inner
+}
+
+let change_last: [t: term; f: [leaf_text; leaf_text]; term] ^ match t {
+  x atom                  ^ (x f) atom,
+  x bracket y holds inner ^ x bracket (y f) holds inner
+}
+
+let retagged: [before, after: tag list; x: leaf_text; leaf_text] ^ comatch {
+  text     ^ x.text,
+  token    ^ x.token,
+  leading  ^ x.leading,
+  trailing ^ x.trailing,
+  before   ^ before · x.before,
+  after    ^ x.after · after
+}
+
+let tag_start: [t: term; term]
+  ^ t change_first ((row_start ‥ empty) retagged empty)
+
+let tag_after: [t: term; g: tag; term]
+  ^ t change_last (empty retagged (g ‥ empty))
+
+let is_sign: [x: leaf_text; s: string; 𝟚] ^ match x.token {
+  (u sign) some ^ u ≍ s,
+  _             ^ nay
+}
+
+let is_sign_in: [x: leaf_text; l: string list; 𝟚] ^ match x.token {
+  (s sign) some ^ l ∋ s,
+  _             ^ nay
+}
+
+let is_brace: [x: leaf_text; 𝟚] ^ match x.token {
+  (_ brace) some ^ yea,
+  _              ^ nay
+}
+
+let opens_brace: [x: leaf_text; 𝟚] ^ (x is_sign '{') ⊔ (x is_brace)
+
+let atom_is: [t: term; s: string; 𝟚] ^ match t {
+  x atom ^ x is_sign s,
+  _      ^ nay
+}
+
+let atom_in: [t: term; l: string list; 𝟚] ^ match t {
+  x atom ^ x is_sign_in l,
+  _      ^ nay
+}
+
+# terms parted at the first of a sign, with the sign's text.
+let part_at
+  : [l: term list; s: string; ((term list) ∧ (leaf_text ∧ (term list))) option]
+  ^ (
+    let parted ^ l part_while {t: term ^ (t atom_is s) ∁}
+    yield match parted project₁ {
+      (x atom) ‥ rest ^ ((parted project₀) ⸴ (x ⸴ rest)) some,
+      _               ^ none
+    }
+  )
+
+# rows
+let tag_last: [l: term list; g: tag; term list] ^ match l parted_end {
+  none              ^ empty,
+  (before ⸴ t) some ^ before · ((t tag_after g) ‥ empty)
+}
+
+let tag_first: [l: term list; term list] ^ match l {
+  empty    ^ empty,
+  t ‥ rest ^ (t tag_start) ‥ rest
+}
+
+let tag_columns: [l: term list; term list]
+  ^ l map {t ^ (t atom_is ',') if (t tag_after column_end) t}
+
+# a row's columns end at its pattern commas, and its patterns before `^` or
+# `;`. the tags let alignment find them in the lines.
+let tag_row: [l: term list; term list] ^ (
+  let of_alternative ^ match l parted_end {
+    none              ^ l,
+    (before ⸴ t) some ^
+      ((t atom_is ';') ⊓ ((before is_empty) ∁)) if
+        ((((before tag_last alternative_end) tag_columns) tag_first) ·
+          (t ‥ empty)) l
+  }
+  yield match l part_at '^' {
+    none                      ^ of_alternative,
+    (left ⸴ (x ⸴ right)) some ^
+      (left is_empty) if of_alternative
+        ((((left tag_last result_start) tag_columns) tag_first) ·
+          ((x atom) ‥ right))
+  }
+)
+
+# a member's name endeth before its `:`.
+let tag_member: [l: term list; term list] ^ match l {
+  (x atom) ‥ (colon ‥ rest) ^
+    (colon atom_is ':') if
+      ((((x atom) tag_start) tag_after type_start) ‥ (colon ‥ rest)) l,
+  _ ^ l
+}
+
+# a row's `;` endeth one alternative and beginneth the next.
+let alternatives: [l, so_far: term list; (term list) list] ^ match l {
+  empty ^ match so_far {
+    empty ^ empty,
+    _     ^ (so_far reverse) ‥ empty
+  },
+  t ‥ rest ^
+    (t atom_is ';') if (((t ‥ so_far) reverse) ‥ (rest alternatives empty))
+      (rest alternatives (t ‥ so_far))
+}
+
+# documents
+let comment_docs: [l: string list; doc]
+  ^ (l map {s ^ >{beside, line_hard, s remark, line_hard}}) docs
+
+let text_doc: [x: leaf_text; doc] ^ >{beside,
+  x.leading comment_docs,
+  ((x.before) map tagged) docs,
+  x.text words,
+  ((x.after) map tagged) docs,
+  match x.trailing {
+    none ^ nothing,
+    # a line's comment is never wrapped, since its next line would belong to
+    # the token after it.
+    s some ^ >{beside, gap, match s to @(unicode list) {
+      `# ‥ _ ^ s words,
+      _      ^ s remark
+    }, line_hard}
+  }
+}
+
+let term_doc: [t: term; at: place; doc] ^ match t {
+  x atom              ^ x text_doc,
+  x bracket y _ inner ^ at inner (x text_doc) (y text_doc)
+}
+
+# there is no space inside a name such as `x.field` or `@A`, within brackets, or
+# before a mark that endeth what it followeth.
+let glued: [a, b: leaf_text; 𝟚] ^ <{⊔,
+  a is_sign_in >{‥, '(', '[', '{', '@', '.', empty},
+  a is_brace,
+  b is_sign_in >{‥, ')', ']', '}', ',', ';', ':', '.', empty}
+}
+
+# the terms of one item: each space may break, filling lines, except after `:`
+# and `$`. a term that doth not fit beginneth a continuation line, two columns
+# in. a `match` head and a brace opening a block stay on the line before them.
+let sequence_doc: [l: term list; doc] ^ (
+  let place_after: [t: term; at: place; place] ^ match t {
+    x atom ^
+      (x is_sign 'match') if body_match
+        ((x is_sign 'comatch') if body_comatch at),
+    x bracket _ _ _ ^ (x opens_brace) if ordinary at
+  }
+  let is_ordinary: [place; 𝟚] ^ {
+    ordinary ^ yea,
+    _        ^ nay
+  }
+  let go: [l: term list; earlier: leaf_text option; at: place; doc] ^ match l {
+    empty    ^ nothing,
+    t ‥ rest ^ (
+      let d ^ t term_doc at
+      let b ^ t first_text
+      yield (match earlier {
+        none   ^ d,
+        a some ^
+          (a glued b) if d
+            (<{⊔,
+              (at is_ordinary) ∁,
+              a is_sign_in >{‥, ':', '$', empty},
+              b opens_brace
+            } if (gap beside d) ((2 indented (line beside d)) grouped))
+      }) beside (rest go ((t last_text) some) (t place_after at))
+    )
+  }
+  yield l go none ordinary
+)
+
+# a right side that beginneth with a brace, a block of declarations, or a
+# `match` keepeth to the line of its sign.
+let opens_block: [l: term list; 𝟚] ^ match l {
+  t ‥ _ ^ match t {
+    x bracket _ holds _ ^ (x opens_brace) ⊔ holds,
+    x atom              ^ x is_sign_in >{‥, 'match', 'comatch', empty}
+  },
+  empty ^ nay
+}
+
+let annotation_doc: [x: leaf_text; l: term list; doc] ^ >{beside,
+  x text_doc,
+  gap,
+  l sequence_doc
+}
+
+# a `let`, `fast`, or `axiom` that doth not fit on one line putteth its `^ body`
+# on a line of its own, two columns in, and its `: annotation` too when the name
+# and annotation do not fit together. a body that openeth a block standeth
+# outside the group, so the binding need fit only up to the block's opening.
+# without `^`, the annotation stayeth beside the name and wrappeth.
+let binding_doc: [l: term list; doc option] ^ (
+  let binders ^ >{‥, 'let', 'fast', 'axiom', empty}
+  let parted ^ l part_while (_ atom_in ('show' ‥ binders))
+  let keywords ^ parted project₀
+  let with_body: [named: doc; x: leaf_text; right: term list; doc]
+    ^ (right opens_block) if >{beside,
+      (named beside (2 indented (line beside (x text_doc)))) grouped,
+      gap,
+      right sequence_doc
+    }
+      ((named beside
+        (2 indented >{beside,
+          line,
+          x text_doc,
+          (right is_empty) if nothing (gap beside (right sequence_doc))
+        })) grouped)
+  let of_name: [name: term; rest: term list; doc] ^ (
+    let head ^ (keywords · (name ‥ empty)) sequence_doc
+    let named: [x: leaf_text; l: term list; doc]
+      ^ (head beside (2 indented (line_soft beside (x annotation_doc l))))
+        grouped
+    let unannotated ^ match rest part_at '^' {
+      none                   ^ head grouped,
+      (_ ⸴ (y ⸴ right)) some ^ (head grouped) with_body y right
+    }
+    yield match rest {
+      (x atom) ‥ others ^ (x is_sign ':') if (match others part_at '^' {
+        none ^ (head beside (x annotation_doc others)) grouped,
+        (written ⸴ (y ⸴ right)) some ^ (x named written) with_body y right
+      }) unannotated,
+      _ ^ unannotated
+    }
+  )
+  yield match parted project₁ {
+    name ‥ rest ^
+      ((keywords find (_ atom_in binders)) is_some) if
+        ((name of_name rest) some) none,
+    empty ^ none
+  }
+)
+
+# a row's `^`, or a binding's outside a declaration, keepeth its left side on
+# the line and breaketh before the right one unless that openeth a block.
+let arrow_doc: [l: term list; doc] ^ match l part_at '^' {
+  none                      ^ l sequence_doc,
+  (left ⸴ (x ⸴ right)) some ^ >{beside,
+    left sequence_doc,
+    gap,
+    x text_doc,
+    (right is_empty) if nothing
+      ((right opens_block) if (gap beside (right sequence_doc))
+        ((2 indented (line beside (right sequence_doc))) grouped))
+  }
+}
+
+# the comments before an item stand at the item's own indentation.
+let hoisted: [l: term list; doc ∧ (term list)] ^ match l {
+  empty    ^ nothing ⸴ empty,
+  t ‥ rest ^
+    (((t first_text).leading) comment_docs) ⸴
+      ((t change_first {
+        x ^ comatch leaf_text {
+          text     ^ x.text,
+          token    ^ x.token,
+          leading  ^ empty,
+          trailing ^ x.trailing,
+          before   ^ x.before,
+          after    ^ x.after
+        }
+      }) ‥ rest)
+}
+
+let item_doc: [l: term list; doc] ^ match l hoisted {
+  comments ⸴ inner ^ comments beside (match inner binding_doc {
+    d some ^ d,
+    none   ^ inner arrow_doc
+  })
+}
+
+# brackets
+
+# a bracket's inside: its items, each with what endeth it, and whether it
+# holdeth declarations or rows.
+bundle contents: * {
+  items         : (term list) list,
+  holds_declared: 𝟚,
+  holds_rows    : 𝟚
+}
+
+# a bracket fitteth its line or breaketh. a broken brace or parenthesis putteth
+# each item on its own line two columns in and closeth on its own line, and a
+# broken square bracket filleth its slots. a declaration body or case block of
+# more than one row always breaketh, but a comatch that fitteth stayeth on its
+# line.
+let bracket_doc
+  : [x: leaf_text; k: contents; at: place; opening, closing: doc; doc]
+  ^ (let is_declared: 𝟚 ^ match at {
+    body_declared ^ yea,
+    _             ^ nay
+  } let is_padded: 𝟚 ^ match at {
+    ordinary ^ nay,
+    _        ^ yea
+  } let is_comatch: 𝟚 ^ match at {
+    body_comatch ^ yea,
+    _            ^ nay
+  } let all: (doc list) ^ (is_declared if ((k.items) map tag_member) (k.items)) map item_doc let several ^ 1 ⊏ ((k.items) cardinality) let after_first: [each_one: [doc; doc]; doc] ^ match all {
+    empty    ^ nothing,
+    d ‥ rest ^ d beside ((rest map each_one) docs)
+  } let block: [padded, forced: 𝟚; doc] ^ (let edge ^ padded if line line_soft let body ^ >{beside, opening, 2 indented (edge beside ((line beside) after_first)), edge, closing} yield (forced if (body broken) (body grouped)) from_line) yield match all {
+    empty    ^ opening beside closing,
+    d ‥ rest ^
+      (x is_sign '[') if >{beside,
+        opening,
+        2 indented ({d ^ (line beside d) grouped} after_first),
+        closing
+      }
+        ((x is_sign '(') if
+          ((k.holds_declared) if (nay block nay) >{beside,
+            opening,
+            ((k.items) flat) item_doc,
+            closing
+          })
+          ((x is_brace) if
+            ((>{beside,
+              opening,
+              d,
+              2 indented ((rest map (line beside)) docs),
+              line_soft,
+              closing
+            } grouped) from_line)
+            (is_padded block
+              (several ⊓ (is_declared ⊔ ((k.holds_rows) ⊓ (is_comatch ∁)))))))
+  })
+
+# what a tree giveth to the one about it: which region it is, and its terms.
+bundle branch: * {
+  region: region option,
+  terms : term list
+}
+
+let is_region: [b: branch; r: region; 𝟚] ^ match b.region, r {
+  region_declaration some, region_declaration;
+  region_item some,        region_item;
+  region_row some,         region_row         ^ yea,
+  _,                       _                  ^ nay
+}
+
+let is_marked: [b: branch; 𝟚] ^ <{⊔,
+  b is_region region_declaration,
+  b is_region region_item,
+  b is_region region_row
+}
+
+let contents_of: [l: branch list; contents] ^ (
+  # each marked branch, with the separators after it.
+  let groups: [l: branch list; now: (branch list) option; (branch list) list]
+    ^ match l {
+      empty ^ match now {
+        none   ^ empty,
+        k some ^ (k reverse) ‥ empty
+      },
+      b ‥ rest ^ match now {
+        none   ^ rest groups ((b ‥ empty) some),
+        k some ^
+          (b is_marked) if ((k reverse) ‥ (rest groups ((b ‥ empty) some)))
+            (rest groups ((b ‥ k) some))
+      }
+    }
+  let terms_in: [l: branch list; term list] ^ (l map {b: branch ^ b.terms}) flat
+  let expanded: [l: branch list; (term list) list] ^ match l {
+    empty ^ empty,
+    b ‥ _ ^
+      (b is_region region_row) if
+        (((l terms_in) alternatives empty) map tag_row) ((l terms_in) ‥ empty)
+  }
+  let holds: [r: region; 𝟚] ^ (l find (_ is_region r)) is_some
+  yield ((l find is_marked) is_some) if
+    (comatch {
+      items          ^ ((l groups none) map expanded) flat,
+      holds_declared ^ region_declaration holds,
+      holds_rows     ^ region_row holds
+    }) (comatch { items ^ match l {
+      empty ^ empty,
+      _     ^ (l terms_in) ‥ empty
+    }, holds_declared ^ nay, holds_rows ^ nay })
+)
+
+let tree_branch: [t: tree; branch] ^ {
+  before, p, after ^ comatch {
+    region ^ none,
+    terms  ^ ((before text_of p after) atom) ‥ empty
+  }
+} tree_fold {
+  r, l: branch list ^ (
+    let plain: branch ^ comatch {
+      region ^ r some,
+      terms  ^ (l map {b: branch ^ b.terms}) flat
+    }
+    yield match r {
+      region_bracket ^ match l {
+        empty    ^ plain,
+        a ‥ rest ^ match rest parted_end, (a.terms) {
+          (inner ⸴ z) some, (x atom) ‥ empty ^ match z.terms {
+            (y atom) ‥ empty ^ (
+              let k ^ inner contents_of
+              yield comatch branch {
+                region ^ region_bracket some,
+                terms  ^
+                  (x bracket y (k.holds_declared) (x bracket_doc k)) ‥ empty
+              }
+            ),
+            _ ^ plain
+          },
+          _, _ ^ plain
+        }
+      },
+      _ ^ plain
+    }
+  )
+} t
+
+# declarations
+
+# a class's or a bundle's parents, all that followeth the one term of its
+# signature, break before the first or after a comma, and one that fitteth a
+# line is never split.
+let header_doc: [l: term list; doc] ^ (
+  let clauses: [l, so_far: term list; (term list) list] ^ match l {
+    empty    ^ (so_far reverse) ‥ empty,
+    t ‥ rest ^
+      (t atom_is ',') if (((t ‥ so_far) reverse) ‥ (rest clauses empty))
+        (rest clauses (t ‥ so_far))
+  }
+  yield match l part_at ':' {
+    none                        ^ l sequence_doc,
+    (before ⸴ (x ⸴ after)) some ^ match after {
+      signature ‥ (t ‥ rest) ^
+        ((before find (_ atom_in >{‥, 'class', 'bundle', empty})) is_some) if
+          (((before · ((x atom) ‥ (signature ‥ empty))) sequence_doc) beside
+            ((((t ‥ rest) clauses empty) map {
+              parent ^ (2 indented (line beside (parent sequence_doc))) grouped
+            }) docs)) (l sequence_doc),
+      _ ^ l sequence_doc
+    }
+  }
+)
+
+let declaration_doc: [l: term list; doc] ^ match l hoisted {
+  comments ⸴ inner ^ (
+    let is_family: [t: term; 𝟚]
+      ^ t atom_in >{‥, 'type', 'bundle', 'class', 'bizen', empty}
+    let declares: 𝟚 ^ match inner {
+      a ‥ (b ‥ _) ^ (a is_family) ⊔ ((a atom_is 'show') ⊓ (b is_family)),
+      _           ^ nay
+    }
+    yield comments beside (match declares, (inner parted_end) {
+      yea, (before ⸴ t) some ^ match t {
+        x bracket _ _ _ ^
+          (x opens_brace) if >{beside,
+            before header_doc,
+            gap,
+            t term_doc body_declared
+          } (inner item_doc),
+        _ ^ inner item_doc
+      },
+      _, _ ^ inner item_doc
+    })
+  )
+}
+
+let is_bring: [l: term list; 𝟚] ^ match l {
+  t ‥ _ ^ t atom_is 'bring',
+  empty ^ nay
+}
+
+let codes_precede: [a, b: unicode list; 𝟚] ^ match a {
+  empty  ^ yea,
+  c ‥ a′ ^ match b {
+    empty  ^ nay,
+    d ‥ b′ ^ (c ≍ d) if (a′ codes_precede b′) (c ⊑ d)
+  }
+}
+
+let texts_precede: [a, b: string list; 𝟚] ^ match a {
+  empty  ^ yea,
+  s ‥ a′ ^ match b {
+    empty  ^ nay,
+    t ‥ b′ ^
+      (s ≍ t) if (a′ texts_precede b′)
+        ((s to @(unicode list)) codes_precede (t to @(unicode list)))
+  }
+}
+
+let by_path: [l: (term list) list; (term list) list] ^ (
+  let key: [l: term list; string list] ^ l map {t: term ^ (t first_text).text}
+  yield l sort {a, b ^ (a key) texts_precede (b key)}
+)
+
+# consecutive brings, gathered in `now`, are sorted by path.
+let brings_sorted: [l, now: (term list) list; (term list) list] ^ match l {
+  empty    ^ (now reverse) by_path,
+  d ‥ rest ^
+    (d is_bring) if (rest brings_sorted (d ‥ now))
+      (((now reverse) by_path) · (d ‥ (rest brings_sorted empty)))
+}
+
+# one blank line between declarations, and none between brings.
+let declarations_laid
+  : [l: (term list) list; after_bring: 𝟚 option; (laid list) list]
+  ^ match l {
+    empty    ^ empty,
+    d ‥ rest ^ >{·, match after_bring {
+      none     ^ empty,
+      yes some ^ (yes ⊓ (d is_bring)) if empty (empty ‥ empty)
+    }, (d declaration_doc) lines_laid, rest declarations_laid ((d is_bring) some)}
+  }
+
+let laid_text: [l: tree list; string] ^ (let found ^ (l map {t: tree ^ match t {
+  region_declaration node _ _ ^ ((t tree_branch).terms) ‥ empty,
+  _                           ^ empty
+}}) flat let closing ^ (l map {t: tree ^ match t {
+  leading leaf none _ ^ leading comments,
+  _                   ^ empty
+}}) flat let lines ^ (found brings_sorted empty) declarations_laid none yield (lines · ((closing is_empty) if empty ((lines is_empty) if ((closing comment_docs) lines_laid) (empty ‥ ((closing comment_docs) lines_laid))))) lines_text)
+
+# the texts of a source's tokens, in order.
+let token_texts: [l: piece list; string list]
+  ^ (l map {p: piece ^ match p.kind {
+    _ lexeme ^ (p.text) ‥ empty,
+    _        ^ empty
+  }}) flat
+
+let is_text_before: [a, b: string; 𝟚]
+  ^ (a to @(unicode list)) codes_precede (b to @(unicode list))
+
+# the words of a source's comments: wrapping changeth a comment's lines, but not
+# its words.
+let comment_words: [l: piece list; string list] ^ (
+  let word_done: [now: unicode list; string list]
+    ^ (now is_empty) if empty (((now reverse) to @string) ‥ empty)
+  let split: [l, now: unicode list; string list] ^ match l {
+    empty    ^ now word_done,
+    c ‥ rest ^
+      (c is_space) if ((now word_done) · (rest split empty))
+        (rest split (c ‥ now))
+  }
+  yield
+    (l map {
+      p: piece ^
+        (p is_comment) if
+          ((((p.text to @(unicode list)) part_while (_ ≍ `#)) project₁) split
+            empty) empty
+    }) flat
+)
+
+let agree: [l₀, l₁: string list; 𝟚]
+  ^ (l₀ sort is_text_before) ≍ (l₁ sort is_text_before)
+
+## a source in its tidy form, or why it is refused.
+show let tidied: [source: string; string ∨ string] ^ (
+  let first ^ source read_source
+  yield match first.refusal {
+    message some ^ message inject₀,
+    none         ^ (
+      let short ^ (first.trees) short_text
+      let again: reading ^ (short ≍ source) if first (short read_source)
+      let text ^ (again.trees) laid_text
+      let after ^ text pieces
+      yield
+        (((again.pieces token_texts) agree (after token_texts)) ⊓
+          ((again.pieces comment_words) agree (after comment_words))) if
+        (text inject₁)
+        ('the tidier changed the tokens or comments; this is a compiler fault'
+          inject₀)
+    )
+  }
+)
+
+let main: 𝟙 effect
+  ^ arguments bind {paths ^ paths each {path ^ path file~read $ bind {
+    message inject₀ ^ ('error: ' · message) write_line,
+    content inject₁ ^ ((match content tidied {
+      message inject₀ ^ >{·, 'tidy error: ', message, '\10;'},
+      s inject₁       ^ s
+    }) often~write) often~then ('\0;' write_line)
+  }}}

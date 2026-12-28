@@ -22,6 +22,7 @@ module Tung.Core.Check
     normalise,
     universeNormalise,
     universeSatisfiable,
+    universeSatisfiableInTurn,
     universeEntails,
     Typing,
     Context (..),
@@ -182,6 +183,9 @@ universeNormalise = U.normaliseLevel
 
 universeSatisfiable :: [Constraint] -> Bool
 universeSatisfiable = U.satisfiable
+
+universeSatisfiableInTurn :: [Constraint] -> Bool
+universeSatisfiableInTurn = U.satisfiableInTurn
 
 universeEntails :: [Constraint] -> Constraint -> Bool
 universeEntails = U.entails

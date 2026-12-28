@@ -1,0 +1,32 @@
+let f ^ {0; # zero↵1 # one↵^ a, b ^ c}↵
+let a ^ b # word word word word word word word word word word word word word word word word word word word word↵let c ^↵# word word word word word word word word word word word word word word word word word word word word↵d↵
+let a ^ f{b ^ b m}↵
+let f ^ match a, b {x, y ^ m k x y}↵let g ^ match a {b ^ m} {b ^ m t b}↵
+let f ^ match a ({x ^ y k}) {b ^ m}↵
+let f ^ {0; n: ℕ; m: ℕ; k ^ n}↵
+let a ^ 'b  ↵c'↵
+show bundle duo:[A:*;*]{first:A, other:A}↵bundle box:*{value:ℤ}↵let a: ℤ duo ^ comatch{first^+1,other^(+2)}↵let b ^ comatch box{value^(a.first f)}↵let long_name: ℤ duo ^ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}↵
+bundle box: [A:*;*] A   duo,(ℤ duo) other{value:A}↵bundle holder: [domain: *; codomain: *; *] domain long_parent_name codomain, codomain other_parent{value: ℤ}↵
+let a ^ (m map)↵let b ^ g ((x)) (h) f(x)y [(q r); (c)]↵let c ^ g (m tweak) @([A; B]) @({a ^ a}) @(A) @(ℕ list) (p).left (x: ℕ) ((a b) c)↵let d ^ ({a ^ (a f)})↵let e ^ (a /* kept */ b)↵yield (a b)↵
+type count: [[ℕ; *]] {}↵type row: [A: *; [ℕ; *]] {}↵let f: [x: ℤ; [[ℤ; ℤ]]] ^ sorry↵let g: [x: ℤ; [y: ℤ; ℤ]] ^ sorry↵let h: [[ℤ; ℤ]; ℤ] ^ sorry↵let i: [@a: *; [@b: *; b]] ^ sorry↵let j: [x: ℤ; [/* kept */ ℤ; ℤ]] ^ sorry↵
+let a ^ g {x, y ^ x f y} {x ^ x {y ^ y h}}↵let t ^ g {b ^ m tweak b} ({b ^ m tweak b}) {b ^ b tweak m}↵let b ^ match q { x ^ x f, y ^ {x ^ x f} }↵let c ^ {x: ℕ ^ x f} {@x ^ x f} {x ^ x x} {x, x ^ x f x}↵let d ^ {x ^ /* kept */ x f}↵
+let a: [@A: *; @B: *; x: A; y: A; z: B; A] ^ x↵let b: [n: ℕ; i: n fin; j: n fin; a: a fin; b: a fin; ℕ] ^ n↵let c: [a lower: A; b lower: A; f: ℕ; ℕ] ^ f↵let d: [n: ℕ; m: n fin; @: A hath_≍; @: A hath_≍; ℕ] ^ n↵let e: [x: ℕ; /* kept */ y: ℕ; ℕ] ^ x↵let f: [[a: ℕ; [c: ℕ; ℕ]]; ℕ] ^ sorry↵let g: [(a: ℕ); (a: ℕ); ℕ] ^ sorry↵
+bring finite/two.tung↵↵↵bring collection/list.tung↵bring finite/two.tung↵bring collection/list.tung items↵bring finite/one.tung↵# kept note↵bring finite/one.tung↵bring finite/zero.tung # trailing↵bring finite/zero.tung↵let   a:ℕ^1↵let b↵  :ℕ ^↵   2↵
+## doc for f.↵let f: [𝟚; ℕ] ^ { yea ^ 1, nay ^ 0 } # trailing↵# before g↵let g: [x: ℕ; ℕ] ^ match x { 0 ^ 0, k next ^ k }↵
+# the file.↵↵↵# a note.↵↵## a duty.↵# close by.↵↵bring finite/two.tung↵↵let f: [𝟚; ℕ] ^ {↵  yea ^ 1,↵↵  # one↵  ↵  # two↵  nay ^ 0 }↵# last↵↵# end↵↵
+let exchange: [a: ℕ; b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ^ sorry↵let total: ℕ ^ first_long_name + second_long_name + third_long_name + fourth_name↵let chain: [a = d] ^ >{transit, first_long_proof_step, second_long_proof_step, third_long_proof_step}↵
+class laws: [A, B, C: *; *] { regroup: [a: A; b: A; longer: A; c, d: B; e: C; ((a + b) + (c + d)) = ((a + c) + (b + d))] }↵axiom regroup_numbers: [a, b: ℕ; c, d: ℤ; e: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))]↵
+## a comment that runneth past the limit is broken at the last space that fitteth within it.↵let greeting: string ^ 'a long quoted greeting that must never be broken across two lines and more'↵/* a block↵   comment */↵let after ^ 1↵
+show class hath_inner_yield: [R: * out; M: *; *] R field, R order_total, R module M { inner: [M; M; R] }↵show class hath_inner_of_a_whole_space: [scalar, vector: *; *] scalar module vector { inner: [vector; scalar] }↵
+class hath_flip: [A: *; *] { flip: [A; A], flip_flip: [x: A; (x flip $ flip) = x] }↵let twice: [ℕ; ℕ] ^ {x ^ (x + x)}↵
+bizen: ℕ hath_flip {↵# a method↵ a flip^a next,↵↵↵  flip_flip ^ sorry }↵bizen: (ℕ box) hath_flip { a flip ^ a next }↵
+let kept ^ (let a ^ 1 yield a)↵let wide ^ (let first_long_name ^ 1 let second_long_name ^ 2 let third_long_name ^ 3 yield first_long_name)↵
+let value ^ (↵
+
+# only↵↵↵# comments  ↵
+bring b.tung # two↵bring a.tung↵bring a.tung↵let c ^ d
+let f ^ {0 # zero↵; 1 /* one */ ^ a, b ^ c}↵
+type f: * {a # z↵: b, c: d}
+let a ^ /* one   ↵   two */ b /* three ↵ four */
+let f: [(f a): A; (g b): A; @C: *; @D: *; [B; C]] ^ {(a) ^ ((a b)), (b) ^ ({x ^ m t x} k)}
+let a ^ <{f, (a), (b c), {d ^ d g}}↵let b ^ 'a long text that runneth on' f 'a long text that runneth on' g 'and on'

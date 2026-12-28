@@ -28,6 +28,7 @@ module Tung.Core
     inferInductives,
     universeNormalise,
     universeSatisfiable,
+    universeSatisfiableInTurn,
     universeEntails,
   )
 where

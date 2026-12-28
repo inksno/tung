@@ -276,6 +276,13 @@ universeTests =
           z = LParam 2
           w = LParam 3
        in not (universeSatisfiable [LevelEqual y z, LevelEqual x w, LevelBelow x (LMax y z), LevelBelow (LSucc y) (LMax x w)]),
+    -- the second constraint already holdeth when it is added, and the third
+    -- contradicteth it.
+    expect "a constraint that already holdeth still bindeth later ones"
+      $ not
+      $ universeSatisfiableInTurn [LevelBelow (LParam 5) (LParam 6), LevelBelow (LParam 0) (LParam 1), LevelBelow (LSucc (LParam 1)) (LParam 0)],
+    propertyTest "constraints added one by one hold when they do together" $ QuickCheck.forAll constraintGenerator $ \constraints ->
+      universeSatisfiableInTurn constraints QuickCheck.=== universeSatisfiable constraints,
     propertyTest "universe generalisation discardeth exactly tautological constraints" $ QuickCheck.forAll singleConstraintGenerator $ \constraint ->
       let generalised = do
             environment <- inferInductive emptyEnvironment (name "constraint") (name "constraint_induction") 0 (Sort (LMax (LParam 0) (LParam 1))) [] [constraint]

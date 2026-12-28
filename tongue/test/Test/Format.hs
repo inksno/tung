@@ -51,7 +51,35 @@ respace split = go False
 
 cases :: [(String, String, String)]
 cases =
-  [ ( "a bundle's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
+  [ ( "a row whose sign a comment precedeth or whose `;` one followeth keepeth it",
+      "let f ^ {0; # zero\n1 # one\n^ a, b ^ c}\n",
+      "let f ^ {\n  0; # zero\n  1 # one\n  ^ a,\n  b ^ c\n}\n"
+    ),
+    ( "a wide comment that endeth a line is not wrapped, and one on its own line decideth no break",
+      "let a ^ b # word word word word word word word word word word word word word word word word word word word word\nlet c ^\n# word word word word word word word word word word word word word word word word word word word word\nd\n",
+      "let a\n  ^ b # word word word word word word word word word word word word word word word word word word word word\n\nlet c ^\n  # word word word word word word word word word word word word word word word\n  # word word word word word\n  d\n"
+    ),
+    ( "a shortened lambda joineth no name beside it",
+      "let a ^ f{b ^ b m}\n",
+      "let a ^ f m\n"
+    ),
+    ( "the rows after several scrutinees are no lambda, and a lambda after them is one",
+      "let f ^ match a, b {x, y ^ m k x y}\nlet g ^ match a {b ^ m} {b ^ m t b}\n",
+      "let f ^ match a, b { x, y ^ m k x y }\n\nlet g ^ match a { b ^ m } (m t)\n"
+    ),
+    ( "a lambda in a match head keepeth its parentheses",
+      "let f ^ match a ({x ^ y k}) {b ^ m}\n",
+      "let f ^ match a ({x ^ y k}) { b ^ m }\n"
+    ),
+    ( "alternatives of one type are not one row of several patterns",
+      "let f ^ {0; n: ℕ; m: ℕ; k ^ n}\n",
+      "let f ^ {\n  0;\n  n: ℕ;\n  m: ℕ;\n  k    ^ n\n}\n"
+    ),
+    ( "a literal keepeth the spaces that end its lines",
+      "let a ^ 'b  \nc'\n",
+      "let a ^ 'b  \nc'\n"
+    ),
+    ( "a bundle's fields stand on their own lines, and a comatch's rows align unless it fitteth on one line",
       "show bundle duo:[A:*;*]{first:A, other:A}\nbundle box:*{value:ℤ}\nlet a: ℤ duo ^ comatch{first^+1,other^(+2)}\nlet b ^ comatch box{value^(a.first f)}\nlet long_name: ℤ duo ^ comatch{first^a.first long_function a.other,f other@a^a.other long_function a.first}\n",
       """
       show bundle duo: [A: *; *] {

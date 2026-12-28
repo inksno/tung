@@ -58,8 +58,9 @@ instance Monoid Doc where
 data Mode = Flat | Broken
   deriving (Eq)
 
--- laid-out text with the zero-width tags that mark case rows.
-data Out = Out Char | Tag Tag
+-- laid-out text with the zero-width tags that mark case rows. a token's own
+-- characters are kept, so a literal may hold a line feed or end in a space.
+data Out = Out Char | Kept Char | Tag Tag
 
 data Tag = RowStart | ColumnEnd | ResultStart | TypeStart | AlternativeEnd
   deriving (Eq)
@@ -67,6 +68,7 @@ data Tag = RowStart | ColumnEnd | ResultStart | TypeStart | AlternativeEnd
 blank :: Out -> Bool
 blank = \case
   Out character -> isSpace character
+  Kept _ -> False
   Tag _ -> True
 
 outLines :: [Out] -> [[Out]]
@@ -85,7 +87,9 @@ layout doc = dropWhileEnd blank (go 0 (Just 0) 0 [(0, Broken, doc)])
     go column pending lineAt ((indent, mode, current) : rest) = case current of
       Nil -> go column pending lineAt rest
       Text "" -> go column pending lineAt rest
-      Text text -> map Out (start ++ text) ++ go (here + length text) Nothing current' rest
+      -- a space beginneth no line.
+      Text " " -> if isNothing pending then Out ' ' : go (column + 1) Nothing lineAt rest else go column pending lineAt rest
+      Text text -> map Out start ++ map Kept text ++ go (here + length text) Nothing current' rest
       Comment comment ->
         let wrapped = wrapComment (lineLimit - here) comment
          in map Out (start ++ intercalate ("\n" ++ replicate here ' ') wrapped) ++ go (here + length (last wrapped)) Nothing current' rest
@@ -116,7 +120,8 @@ layout doc = dropWhileEnd blank (go 0 (Just 0) 0 [(0, Broken, doc)])
           (indent, mode, current) : others -> case current of
             Nil -> fits width others rest
             Text text -> fits (width - length text) others rest
-            Comment comment -> fits (width - length comment) others rest
+            -- a comment that will be wrapped is as wide as its widest line.
+            Comment comment -> fits (width - maximum (map length (wrapComment width comment))) others rest
             Marker _ -> fits width others rest
             left :<> right -> fits width ((indent, mode, left) : (indent, mode, right) : others) rest
             Nest more inner -> fits width ((indent + more, mode, inner) : others) rest
@@ -167,7 +172,7 @@ alignRows = \case
          in (if all ((<= lineLimit) . length) aligned then aligned else original) ++ alignRows remaining
     | otherwise -> plain line : alignRows rest
   where
-    plain line = [character | Out character <- line]
+    plain = concatMap written
     spanRows first = \case
       line : rest
         | Just row <- caseRow line,
@@ -194,13 +199,26 @@ caseRow line = do
     _ -> Nothing
   pure (CaseRow [character | Out character@' ' <- lead] columns ending)
   where
-    text outs = trim [character | Out character <- outs]
+    text = concatMap written . trim
     columnsOf done outs = case break (\case Tag tag -> tag `elem` [ColumnEnd, ResultStart, TypeStart, AlternativeEnd]; _ -> False) outs of
       (column, Tag ColumnEnd : rest) -> columnsOf (done ++ [dropWhileEnd (== ',') (text column)]) rest
-      (column, Tag ResultStart : rest) -> Just (done ++ [text column], Just ('^', trim (drop 1 (text rest))))
-      (column, Tag TypeStart : rest) -> Just (done ++ [text column], Just (':', trim (drop 1 (text rest))))
-      (column, Tag AlternativeEnd : _) -> Just (done ++ [text column], Nothing)
+      (column, Tag ResultStart : rest) | Just after <- signed '^' rest -> Just (done ++ [text column], Just ('^', after))
+      (column, Tag TypeStart : rest) | Just after <- signed ':' rest -> Just (done ++ [text column], Just (':', after))
+      (column, Tag AlternativeEnd : rest) | signed ';' rest == Just "" -> Just (done ++ [text column], Nothing)
       _ -> Nothing
 
-trim :: String -> String
-trim = dropWhile isSpace . dropWhileEnd isSpace
+-- the characters after a row's sign, which must stand first: a comment before
+-- it belongeth to the row's last column, and such a row is not aligned.
+signed :: Char -> [Out] -> Maybe String
+signed sign outs = case filter (\case Tag _ -> False; _ -> True) (trim outs) of
+  Kept character : rest | character == sign -> Just (concatMap written (trim rest))
+  _ -> Nothing
+
+written :: Out -> String
+written = \case
+  Out character -> [character]
+  Kept character -> [character]
+  Tag _ -> ""
+
+trim :: [Out] -> [Out]
+trim = dropWhile blank . dropWhileEnd blank

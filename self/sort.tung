@@ -1,0 +1,36 @@
+## sorting that keepeth the order of equals.
+bring class/functor/catamorphism.tung
+bring collection/list.tung
+bring often.tung
+bring type/option.tung
+
+let merge: [@A: *; l₀, l₁: A list; precede: [A; A; 𝟚]; A list] ^ match l₀ {
+  empty  ^ l₁,
+  a ‥ a… ^ (let onto: [l: A list; A list] ^ match l {
+    empty  ^ l₀,
+    b ‥ b… ^ (a precede b) if (a ‥ (a… merge l precede)) (b ‥ (b… onto))
+  } yield l₁ onto)
+}
+
+# sorted runs, the newest first; each place holdeth twice as many as the one
+# before it, or none.
+let run_add
+  : [@A: *; runs: ((A list) option) list; l: A list; precede: [A; A; 𝟚];
+    ((A list) option) list]
+  ^ match runs {
+    empty               ^ (l some) ‥ empty,
+    none ‥ rest         ^ (l some) ‥ rest,
+    (older some) ‥ rest ^ none ‥ (rest run_add (older merge l precede) precede)
+  }
+
+## a list in order, where `precede` saith whether one value may stand before
+## another, and equals may.
+show let sort: [@A: *; l: A list; precede: [A; A; 𝟚]; A list] ^ (
+  let none_yet: ((A list) option) list ^ empty
+  let nought: A list ^ empty
+  yield (l gather₁ none_yet {runs, a ^ runs run_add (a ‥ empty) precede})
+    gather₁ nought {
+      l, none       ^ l,
+      l, older some ^ older merge l precede
+    }
+)

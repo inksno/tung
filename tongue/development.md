@@ -106,6 +106,7 @@ without a layer:
 | `Tung.Core.Interval`           | cartesian interval points, solved faces, and their substitutions                                                       |
 | `Tung.Core.Host`               | trusted primitive definitions and host signature checking                                                              |
 | `Tung.Core.Literal`            | literal types and host value conversion                                                                                |
+| `Tung.Core.Outline`            | checked core and kernel answers printed as lines, for the kernel's port                                                |
 | `Tung.Core.Model`              | the equations that a host operation's model must satisfy                                                               |
 | `Tung.Source.Parse`            | declarations, expressions, source roles, node marks, and recovery                                                      |
 | `Tung.Source.Outline`          | a parse printed as lines, the oracle of the parser's port                                                              |
@@ -178,19 +179,46 @@ saith. the paths that cross modules:
 and must print exactly what its oracle, a command of the haskell compiler,
 printeth.
 
-| port              | oracle          | what it doth not do yet               |
-| ----------------- | --------------- | ------------------------------------- |
-| `self/token.tung` | `tung --pieces` | the strict lexer's failure messages   |
-| `self/parse.tung` | `tung --parse`  | colouring roles, tree marks, recovery |
+| port                  | oracle              | what it doth not do yet                                                                  |
+| --------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| `self/token.tung`     | `tung --pieces`     | the strict lexer's failure messages                                                      |
+| `self/parse.tung`     | `tung --parse`      | nothing                                                                                  |
+| `self/tidy.tung`      | `tung --tidy-stdin` | the lexer's message, for a source that lexeth not                                        |
+| `self/universe.tung`  | `tung --levels`     | nothing                                                                                  |
+| `self/normalise.tung` | `tung --normal`     | coercion, composition, glue, path constructors under an eliminator, and float operations |
 
-- `self/syntax.tung` hath the syntax types, as `Tung.Source.Syntax`, and
+- `self/syntax.tung` hath the syntax types, as `Tung.Source.Syntax`,
+  `self/mark.tung` the roles, node spans, and scopes that the parser marketh,
+  `self/tree.tung` buildeth the concrete tree of them, as `Tung.Concrete`, and
   `self/outline.tung` printeth a parse, as `Tung.Source.Outline`.
 - a parser of the port giveth a value, the tokens left, and a proof that they
   are an end of the tokens it was given. an expression within another is parsed
   by recursion on those ends, which `type/accessible.tung` maketh structural.
-  only the combinators at the head of `self/parse.tung` handle the proofs.
+  only the combinators at the head of `self/parse.tung` handle the proofs and
+  gather the marks.
+- `self/shorten.tung` and `self/layout.tung` are the tidier's `Shorten` and
+  `Layout`. the haskell stage rewriteth the source's text until nothing
+  applieth; the port shorteneth each bracket's inside before the bracket, in
+  one fold over the tree.
+- `self/universe.tung` is the kernel's `Universe`. its input is no tung source
+  but a file of questions, whose form `Tung.Core.Outline` stateth. where the
+  haskell solver relaxeth integer differences, the port raiseth natural
+  numbers from zero, so only verdicts and least levels are compared, not
+  assignments. a change of the solver changeth its port, and
+  `self/universe_edges.txt` hath a line for each case.
+- `self/core.tung` hath the kernel's terms and definitions, and readeth them
+  from the lines of `tung --core`, which name each definition by a number.
+  `self/normalise.tung` evaluateth and quoteth them as `Tung.Core.Normalise`
+  doth, and is run on such lines, not on tung source. no measure that tung
+  seeth boundeth evaluation, so its rules take the others from an `engine` that
+  recurreth on a count of nested calls. the count is an input and not a
+  literal beside its use, or checking the port would unfold it.
+  `self/normalise_edges.tung` hath a declaration for each rule and host
+  operation, and a change of the normaliser changeth both.
 - a change of the lexer, the grammar, or a parse error's message changeth its
-  port too, and `self/parse_edges.txt` hath a line for each failure.
+  port too, and `self/parse_edges.txt` hath a line for each failure and for
+  each way that recovery resumeth. a change of the tidier changeth its
+  port, and `self/tidy_edges.txt` hath a line for each form.
 
 ## editor
 

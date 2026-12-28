@@ -3,29 +3,57 @@
 -- vary in number, and its parts follow it in written order, so the lines read
 -- back in one way only.
 --
--- a source that doth not lex whole hath no parse: its only line is the span of
--- its first unlexed piece, since the lexer's message is its library's own.
+-- the failures come first, then the declarations that recovery keepeth and the
+-- yield, the roles, the scopes, and the concrete tree. a source that doth not
+-- lex whole hath the span of its first unlexed piece for its first failure,
+-- since the lexer's message is its library's own.
 module Tung.Source.Outline (outlineSource) where
 
 import Data.Char (ord)
 import Data.Maybe (isJust)
 import GHC.Float (castWord64ToDouble)
+import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..))
 import Tung.Core.Syntax (HostLiteral (..), Plicity (..))
-import Tung.Source.Parse (SourceSnapshot (..), sourceSnapshot)
+import Tung.Source.Parse (SourceRole (..), recoverSnapshot, sourceSnapshot, sourceSyntax)
 import Tung.Source.Syntax
 import Tung.Token
 
 type Lines = [String] -> [String]
 
 outlineSource :: String -> [String]
-outlineSource source = case [pieceSpan | Piece {pieceSpan, pieceKind = Unlexed} <- lexPieces source] of
-  span : _ -> [unwords ("unlexed" : spanWords span)]
-  [] -> case snapshotProgram (sourceSnapshot source) of
-    Left SourceFailure {failureSpan, failureMessage} -> [unwords ("failure" : maybe [] spanWords failureSpan ++ [failureMessage])]
-    Right (declarations, yielded) ->
-      (many located declarations . maybe (line ["end"]) ((line ["yield"] .) . expression) yielded) []
+outlineSource source =
+  ( many id lexical
+      . many failure (drop (length lexical) failures)
+      . many located declarations
+      . maybe (line ["end"]) ((line ["yield"] .) . expression) yielded
+      . many role roles
+      . many scope scopes
+      . tree syntax
+  )
+    []
   where
+    (declarations, yielded, failures) = recoverSnapshot (sourceSnapshot source)
+    (syntax, roles, scopes) = sourceSyntax source
+    lexical = take 1 [line ("unlexed" : spanWords pieceSpan) | Piece {pieceSpan, pieceKind = Unlexed} <- lexPieces source]
+    failure SourceFailure {failureSpan, failureMessage} = line ("failure" : maybe [] spanWords failureSpan ++ [failureMessage])
     located (span, value) = line ("declaration" : maybe [] spanWords span) . declaration value
+    role (SourceRole span name modifiers) = line ("role" : spanWords span ++ name : modifiers)
+    scope (binder, seen) = line ("scope" : spanWords binder ++ spanWords seen)
+
+-- a leaf is the count of the pieces before its token, the token's span, and the
+-- count of those after it.
+tree :: Tree -> Lines
+tree = \case
+  TreeNode kind children -> line ["node", node kind, size children] . many tree children
+  TreeLeaf Leaf {leafLeading, leafPiece, leafTrailing} -> line (["leaf", size leafLeading] ++ maybe [] (spanWords . pieceSpan) leafPiece ++ [size leafTrailing])
+  where
+    node = \case
+      FileNode -> "file"
+      DeclarationNode -> "declaration"
+      ItemNode -> "item"
+      RowNode -> "row"
+      BracketNode -> "bracket"
+      BrokenNode -> "broken"
 
 line :: [String] -> Lines
 line parts = (unwords parts :)

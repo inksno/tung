@@ -1,0 +1,260 @@
+
+
+yield 1
+yield
+yield 1 2 $
+yield 1 let
+}
+1
+let
+let a
+let 1 ^ 2
+let a~b ^ 1
+let ~ ^ 1
+let a: ℕ
+let a: ℕ ^
+let a, b ^ 1
+fast a ^ 1
+fast a
+fast a: 𝟙 effect ^ a
+fast a: ℕ ^ 'a' foreign
+let a ^ 'a' foreign
+let a: ℕ ^ 'a b' foreign
+let a: [b: ℕ; ℕ] ^ 'a' foreign
+let a: [b: ℕ; ℕ] ^ 'a' foreign b
+let a: [ℕ; ℕ] ^ 'a' foreign let b ^ 1
+let a: [ℕ; ℕ] ^ 'a' foreign $
+yield 'a' foreign
+let a: [b, c: ℕ; ℕ] ^ b
+let a: [@b, c, @: d: ℕ; ℕ] ^ c
+let a: [@b, 1: ℕ; ℕ] ^ c
+let a: [@b: *; @:b hath_≍; b; b] ^ {c ^ c}
+let a: [b:; ] ^ b
+let a: [b:;] ^ b
+let a: [] ^ b
+let a: [b: ℕ] ^ b
+let a: [ℕ; b: ℕ; ℕ] ^ b
+let a: [b ⸴ c: ℕ ∧ ℕ; ℕ] ^ b
+let a: [b next, c next: ℕ; ℕ] ^ b
+let a: [b next, c next; ℕ] ^ b
+let a: [reflect: b = c; reflect: c = d; b = d] ^ reflect
+let a: [@b: *; @b: *; b] ^ 1
+let a: [@b: *; b: ℕ; b] ^ 1
+let a: [_: ℕ; _: ℕ; ℕ] ^ 1
+let a: [b: ℕ, c: ℕ; ℕ] ^ 1
+let a: [ℕ; ℕ] list ^ 1
+let a: [ℕ; ℕ] ^ {b ^ b}
+let a: ([b: ℕ; ℕ]) ^ b
+let a: [b ^ 1
+let a: [b; c) ^ 1
+let a: * ^ ℕ
+let a: [b: *; *] ^ b
+type a
+type a: *
+type 1: * {}
+type a b
+type a: * {}
+type a: * { b }
+type a: * { b: a, }
+type a: * { b: a c: a }
+type a: * { _: a }
+type a: * { b~c: a }
+type a: [b: *; *] { c: [b; b a], d: b a }
+type a: b { }
+type a~b: * {}
+class a: * { b: ℕ }
+class a: ℕ { b: ℕ }
+class a: [b: *; ℕ] { b: ℕ }
+class a: [b: *; *] b c, b d { e: b }
+class a: [b: *; *] b c, { e: b }
+class a: [b: *; *] b c e: b
+class a: [b: *; *]
+class a: [b: *; *] , { e: b }
+class a: [b: *; *] @b { e: b }
+class a: [b: *; *] b c { e }
+bundle a: * { b: ℕ, c: b }
+bundle a: [ℕ; *] { b: ℕ }
+bundle a: [_: ℕ; *] { b: ℕ }
+bundle a: [@b: *; c: b; @: d: b; @: b e; *] { f: c }
+bundle a: [b: *; *] b c, b m~d { e: b }
+bundle a: [b: *; *] 1 { e: b }
+bundle a: [b: *; *] [b; b] { e: b }
+bundle a: * { b: ℕ, b: ℕ }
+bundle a: [b: *; *] b c { c: b }
+bundle a: [b: *; *] b c
+bundle a: [b: *; *] b c, { d: b }
+bundle a: * { b ^ 1 }
+bundle a: * b { c: ℕ
+bizen: a b { c ^ 1, d e f ^ d, (d g) e ^ 1 }
+bizen fallback: a b { }
+bizen fallback fallback: a b { }
+bizen a b { }
+bizen: a b
+bizen: { }
+bizen: a b { c }
+bizen: a b { 1 ^ 1 }
+bizen: a b { 1 c ^ 1 }
+bizen: a b { b (c d) e ^ 1 }
+bizen: a b { , }
+bizen: a b { c ^ 1,
+bizen: a b { c ^ 1; d ^ 1 }
+axiom a: ℕ
+axiom a
+axiom a~b: ℕ
+bring
+bring a
+bring a.tung
+bring a/b.tung c
+bring a.tung c~d
+bring a c/d
+bring a.b.tung
+bring a. b
+bring a.tung bring b.tung
+show
+show a
+show a, b let c ^ 1
+show a,
+show show a
+show let a ^ 1
+show bizen: a b {}
+show bring a.tung
+show yield 1
+yield 1 b 2 c 3
+yield 1 @2 3
+yield @1
+yield @1 2
+yield 1 @2
+yield @1 @2 3
+yield * @a
+yield * @(a next) b
+yield 1 $ a $ b c
+yield 1 $
+yield 1 $ @2
+yield 1 $ @2 b
+yield a.b.c d
+yield a.1
+yield a . b
+yield (1)
+yield (1: ℕ)
+yield (1: ℕ
+yield (1
+yield ()
+yield (1; 2)
+yield (let a ^ 1 yield a)
+yield (let a: ℕ ^ 1 let b ^ a yield a + b)
+yield (let a ^ 1 a)
+yield (let a ^ 1)
+yield (let a ^ 1 yield a
+yield (let a ^ 1
+yield (fast a: 𝟙 effect ^ a yield a)
+yield (bring a.tung yield a)
+yield (show a yield a)
+yield (let a ^ 1 type b: * {} yield a)
+yield (let a: ℕ ^ 'a' foreign yield a)
+yield (let a ^ 1 class b: * {} yield a)
+yield (let a ^ 1 bizen: b c {} yield a)
+yield (let a ^ 1 axiom b: ℕ yield a)
+yield (type a: * {} yield a)
+yield (yield 1)
+yield [ℕ; ℕ]
+yield [ℕ]
+yield []
+yield [ℕ;]
+yield [ℕ; a: ℕ]
+yield [a, b: ℕ; a = b]
+yield [a: ℕ; a: ℕ; ℕ]
+yield [a:; ℕ]
+yield [@a; ℕ]
+yield [@: a; ℕ]
+yield [@_: a; ℕ]
+yield [@: b: a; ℕ]
+yield [@1: a; ℕ]
+yield [a, ℕ]
+yield [ℕ, 1; ℕ]
+yield [ℕ; ℕ
+yield {}
+yield {a ^ a}
+yield {a, b ^ a}
+yield {a; b ^ a}
+yield {a, a ^ a}
+yield {_, _ ^ 1}
+yield {a: ℕ, @b, @c: *, _: ℕ ^ a}
+yield {a: ℕ, 1 ^ a}
+yield {@a, 1 ^ a}
+yield {@1 ^ a}
+yield {a ^ 1, b ^ 2}
+yield {a ^ 1,}
+yield {a ^ 1 b ^ 2}
+yield {a}
+yield {a ^}
+yield {, ^ 1}
+yield {(a) ^ a}
+yield {a ^ 1
+yield match a {}
+yield match a, b { c, d; e, f ^ 1, _, _ ^ 2 }
+yield match a b c $ d { e ^ 1 }
+yield match a b c
+yield match { e ^ 1 }
+yield match a, { e ^ 1 }
+yield match a { e }
+yield match (a {b ^ b}) { e ^ 1 }
+yield comatch { a ^ 1, b c ^ b }
+yield comatch a b { a ^ 1 }
+yield comatch a
+yield comatch @a { b ^ 1 }
+yield comatch { a ^ 1
+yield comatch { a: ℕ }
+yield recur a b
+yield recur
+yield recur 1
+yield sorry
+yield _
+yield <{a, 1, 2, 3}
+yield >{a, 1, 2, 3}
+yield >{a, 1, 2, 3,}
+yield >{a, 1}
+yield >{}
+yield >{a, 1; 2}
+yield >{a, 1
+yield <{(a b c), 1, 2}
+yield >{1, 2, 3} 4 5
+yield 1.5
+yield -1.50
+yield 0.0001
+yield 12345678.0
+yield 100000000000000000000000.0
+yield +1 - -2
+yield `a
+yield 'a\10;b' · ''
+yield *1
+yield a~b
+yield 'unclosed
+yield foreign
+yield a: b
+yield ^
+yield ]
+let a ^ 1 let b ^ 2 yield a yield b
+let a ^ 1; let b ^ 2
+let a ^ 1 }
+# only a comment
+let 𝔸 ^ '😀' + 1 )
+let a ^ 1↵let b ^↵let c ^ 2
+let a ^ (↵let b ^ {x ^ x}↵let c ^ 2
+let a ^ (↵let b ^ {x ^ x}↵let c ^ ) 2↵let d ^ 3
+let a ^ [↵  let b ^ 1↵] )↵let c ^ 2 # last↵
+let a ^ ( ] }↵let b ^ 1↵) ↵let c ^ 2
+}↵let a ^ 1↵yield a↵let b ^ 2
+yield a b $↵let a ^ 1↵yield a
+let a ^ 'open↵let b ^ 2↵yield b
+let a ^ 1↵'open↵yield a
+let a ^ 1 /* open↵let b ^ 2
+let a ^ *1↵let b ^
+# first↵↵let a ^ 1 # one↵# between↵/* two */ let b ^ 2 /* a↵b */ # three↵↵# last
+let a ^ 1↵let b ^↵let c ^ 2
+show let 𝔸 ^↵let 𝔹: [@A: *; a, b: A; @c: a = b; c = c] ^ {@x, y: a, (z f), _ ^ x}
+let f: [@: A ring; @: B: *; x next, y next: ℕ; A * @u @B] ^ (let g ^ x yield g.h)
+bizen fallback: [@A: *; @: A k; (A list) k] { (a f) g b ^ a, h ^ {↵let a ^ b }
+class c: [a: b; F: [*; *]; *] a d, F e { m: a; n: m }↵class c: [a: b; F: [*; *]; *] a d, F e { m: a, n: m = a }
+bundle p: [a: b; *] a q { x: a, y: x r }↵type t: [a: b; *] { n: a t, k: [a; t] }
+let n: * ^ [a; b]↵let n: [a; *] ^ a k↵let n: [a; b] ^ c↵let n ^ {a ^ a}↵let n ^ (↵fast n: * ^ a↵
+bring a.b.tung c↵show c, d↵bring a↵axiom x: [a; b]↵axiom y: a b @c

@@ -1,0 +1,398 @@
+## the kernel's terms and definitions, as `Tung.Core.Syntax` hath them, with
+## the reader and printer of the lines in which `Tung.Core.Outline` writeth
+## them. a definition is named by its number there.
+##
+## the terms of coercion, composition, and glue are not read yet: a line that
+## hath one is refused.
+bring class/functor/catamorphism.tung
+bring class/hath_cardinality.tung
+bring collection/list.tung
+bring collection/tree.tung
+bring logic/and.tung
+bring logic/or.tung
+bring often.tung
+bring syntax.tung
+bring type/option.tung
+bring type/string/operation.tung
+bring universe.tung
+
+show plicity, explicit, implicit, searched
+
+show type written: * {
+  written_natural: [ℕ; written],
+  ## `n` itself, and `-(n + 1)`.
+  written_nonnegative  : [ℕ; written],
+  written_next_negative: [ℕ; written],
+  written_text         : [ℕ list; written],
+  written_unicode      : [ℕ; written],
+  ## a float's bits.
+  written_float: [ℕ; written]
+}
+
+show type term: * {
+  ## a de bruijn index.
+  term_local   : [ℕ; term],
+  term_global  : [ℕ; level list; term],
+  term_sort    : [level; term],
+  term_pi      : [plicity; term; term; term],
+  term_lambda  : [plicity; term; term; term],
+  term_apply   : [plicity; term; term; term],
+  term_let     : [term; term; term; term],
+  term_field   : [ℕ; term; term],
+  term_written : [written; term],
+  term_interval: term,
+  term_zero    : term,
+  term_one     : term,
+  ## a family, scoped over an interval variable, and its two ends.
+  term_path       : [term; term; term; term],
+  term_path_lambda: [term; term],
+  ## a path at a point, with its type's ends.
+  term_path_apply: [term; term; term; term; term],
+  ## what no rule could make.
+  term_broken: [string; term]
+}
+
+## a constructor's input: its plicity, the family it is of when it is
+## recursive, and its type.
+show type field: * { field_of: [plicity; ℕ option; term; field] }
+
+show bundle metadata: * {
+  families              : ℕ list,
+  parameters            : ℕ,
+  constructor_parameters: ℕ,
+  indices               : plicity list,
+  constructors          : (ℕ ∧ (field list)) list,
+  rules                 : term list
+}
+
+show type body: * {
+  body_transparent: [term; body],
+  body_family     : [metadata; body],
+  body_target     : [metadata; term; body],
+  ## its family and its place there.
+  body_constructor: [ℕ; ℕ; body],
+  body_eliminator : [ℕ; body],
+  ## its key and its model.
+  body_host      : [string; ℕ option; body],
+  body_assumption: body,
+  body_fixpoint  : [ℕ; term; body]
+}
+
+show bundle definition: * {
+  universes : ℕ,
+  bounds    : constraint list,
+  annotation: term,
+  content   : body
+}
+
+# what the words of a line are read as, the last word first.
+type item: * {
+  item_number    : [ℕ; item],
+  item_word      : [string; item],
+  item_level     : [level; item],
+  item_constraint: [constraint; item],
+  item_plicity   : [plicity; item],
+  item_term      : [term; item],
+  item_field     : [field; item],
+  item_made      : [ℕ ∧ (field list); item],
+  item_metadata  : [metadata; item],
+  item_body      : [body; item],
+  item_definition: [ℕ; definition; item],
+  item_root      : [ℕ; item]
+}
+
+let as_number: [item; ℕ option] ^ {
+  n item_number ^ n some,
+  _             ^ none
+}
+
+let as_level: [item; level option] ^ {
+  l item_level ^ l some,
+  _            ^ none
+}
+
+let as_constraint: [item; constraint option] ^ {
+  c item_constraint ^ c some,
+  _                 ^ none
+}
+
+let as_plicity: [item; plicity option] ^ {
+  p item_plicity ^ p some,
+  _              ^ none
+}
+
+let as_term: [item; term option] ^ {
+  t item_term ^ t some,
+  _           ^ none
+}
+
+let as_field: [item; field option] ^ {
+  f item_field ^ f some,
+  _            ^ none
+}
+
+let as_made: [item; (ℕ ∧ (field list)) option] ^ {
+  m item_made ^ m some,
+  _           ^ none
+}
+
+# so many items of one kind, and the rest.
+let take_items
+  : [@A: *; count: ℕ; l: item list; as_kind: [item; A option];
+    ((A list) ∧ (item list)) option]
+  ^ match count {
+    0      ^ (empty ⸴ l) some,
+    n next ^ match l {
+      empty    ^ none,
+      i ‥ rest ^ match i as_kind, n take_items rest as_kind {
+        a some, (a… ⸴ after) some ^ ((a ‥ a…) ⸴ after) some,
+        _,      _                 ^ none
+      }
+    }
+  }
+
+# a count and so many items.
+let counted
+  : [@A: *; l: item list; as_kind: [item; A option];
+    ((A list) ∧ (item list)) option]
+  ^ match l {
+    (n item_number) ‥ rest ^ n take_items rest as_kind,
+    _                      ^ none
+  }
+
+let without: [item; (ℕ option) option] ^ {
+  n item_number       ^ (n some) some,
+  'without' item_word ^ none some,
+  _                   ^ none
+}
+
+let as_term_put: [t: term; l: item list; (item list) option]
+  ^ ((t item_term) ‥ l) some
+
+let as_body_put: [b: body; l: item list; (item list) option]
+  ^ ((b item_body) ‥ l) some
+
+let as_level_put: [a: level; l: item list; (item list) option]
+  ^ ((a item_level) ‥ l) some
+
+let level_word: [w: string; l: item list; (item list) option] ^ match w, l {
+  'zero', l ^ level_zero as_level_put l,
+  'parameter', (n item_number) ‥ l ^ (n level_parameter) as_level_put l,
+  'hole', (n item_number) ‥ l ^ (n level_hole) as_level_put l,
+  'next', (a item_level) ‥ l ^ (a level_next) as_level_put l,
+  'max', (a item_level) ‥ ((b item_level) ‥ l) ^ (a level_max b) as_level_put l,
+  'equal', (a item_level) ‥ ((b item_level) ‥ l) ^
+    (((a equals b) item_constraint) ‥ l) some,
+  'below', (a item_level) ‥ ((b item_level) ‥ l) ^
+    (((a below b) item_constraint) ‥ l) some,
+  _, _ ^ none
+}
+
+let term_word: [w: string; l: item list; (item list) option] ^ match w, l {
+  'apply', (p item_plicity) ‥ ((a item_term) ‥ ((b item_term) ‥ l)) ^
+    (p term_apply a b) as_term_put l,
+  'local',  (n item_number) ‥ l ^ (n term_local) as_term_put l,
+  'global', (n item_number) ‥ l ^
+    (l counted as_level) bind {
+      levels ⸴ l ^ (n term_global levels) as_term_put l
+    },
+  'sort', (a item_level) ‥ l ^ (a term_sort) as_term_put l,
+  'pi', (p item_plicity) ‥ ((a item_term) ‥ ((b item_term) ‥ l)) ^
+    (p term_pi a b) as_term_put l,
+  'lambda', (p item_plicity) ‥ ((a item_term) ‥ ((b item_term) ‥ l)) ^
+    (p term_lambda a b) as_term_put l,
+  'let', (a item_term) ‥ ((b item_term) ‥ ((c item_term) ‥ l)) ^
+    (a term_let b c) as_term_put l,
+  'field', (n item_number) ‥ ((a item_term) ‥ l) ^
+    (n term_field a) as_term_put l,
+  'interval', l ^ term_interval as_term_put l,
+  'interval_zero', l ^ term_zero as_term_put l,
+  'interval_one', l ^ term_one as_term_put l,
+  'path', (a item_term) ‥ ((b item_term) ‥ ((c item_term) ‥ l)) ^
+    (a term_path b c) as_term_put l,
+  'path_lambda', (a item_term) ‥ l ^ (a term_path_lambda) as_term_put l,
+  'path_apply', (a item_term) ‥
+    ((b item_term) ‥ ((c item_term) ‥ ((d item_term) ‥ l))) ^
+    (a term_path_apply b c d) as_term_put l,
+  'natural', (n item_number) ‥ l ^
+    ((n written_natural) term_written) as_term_put l,
+  'nonnegative', (n item_number) ‥ l ^
+    ((n written_nonnegative) term_written) as_term_put l,
+  'next_negative', (n item_number) ‥ l ^
+    ((n written_next_negative) term_written) as_term_put l,
+  'float', (n item_number) ‥ l ^ ((n written_float) term_written) as_term_put l,
+  'unicode', (n item_number) ‥ l ^
+    ((n written_unicode) term_written) as_term_put l,
+  'text', l ^
+    (l counted as_number) bind {
+      codes ⸴ l ^ ((codes written_text) term_written) as_term_put l
+    },
+  _, _ ^ none
+}
+
+let metadata_word: [l: item list; (item list) option]
+  ^ (l counted as_number) bind {
+    families ⸴ ((n item_number) ‥ ((k item_number) ‥ l)) ^
+      (l counted as_plicity) bind {
+        indices ⸴ l ^
+          (l counted as_made) bind {
+            made ⸴ l ^
+              (l counted as_term) bind {
+                rules ⸴ l ^
+                  (((comatch {
+                    families               ^ families,
+                    parameters             ^ n,
+                    constructor_parameters ^ k,
+                    indices                ^ indices,
+                    constructors           ^ made,
+                    rules                  ^ rules
+                  }) item_metadata) ‥ l) some
+              }
+          }
+      },
+    _ ^ none
+  }
+
+let body_word: [w: string; l: item list; (item list) option] ^ match w, l {
+  'transparent', (t item_term) ‥ l ^ (t body_transparent) as_body_put l,
+  'family', (m item_metadata) ‥ l ^ (m body_family) as_body_put l,
+  'target', (m item_metadata) ‥ ((t item_term) ‥ l) ^
+    (m body_target t) as_body_put l,
+  'constructor', (n item_number) ‥ ((k item_number) ‥ l) ^
+    (n body_constructor k) as_body_put l,
+  'eliminator', (n item_number) ‥ l ^ (n body_eliminator) as_body_put l,
+  'host', (key item_word) ‥ (model ‥ l) ^
+    (model without) bind {model ^ (key body_host model) as_body_put l},
+  'assumption', l ^ body_assumption as_body_put l,
+  'fixpoint', (n item_number) ‥ ((t item_term) ‥ l) ^
+    (n body_fixpoint t) as_body_put l,
+  _, _ ^ none
+}
+
+let line_word: [w: string; l: item list; (item list) option] ^ match w, l {
+  'input', (p item_plicity) ‥ (r ‥ ((t item_term) ‥ l)) ^
+    (r without) bind {r ^ (((p field_of r t) item_field) ‥ l) some},
+  'made', (n item_number) ‥ l ^
+    (l counted as_field) bind {
+      fields ⸴ l ^ (((n ⸴ fields) item_made) ‥ l) some
+    },
+  'metadata', l ^ l metadata_word,
+  'root', (n item_number) ‥ l ^ ((n item_root) ‥ l) some,
+  'definition', (n item_number) ‥ ((k item_number) ‥ l) ^
+    (l counted as_constraint) bind {
+      bounds ⸴ ((t item_term) ‥ ((b item_body) ‥ l)) ^
+        ((n item_definition
+          (comatch {
+            universes  ^ k,
+            bounds     ^ bounds,
+            annotation ^ t,
+            content    ^ b
+          })) ‥ l) some,
+      _ ^ none
+    },
+  _, _ ^ none
+}
+
+let or_try: [@A: *; a, b: A option; A option] ^ match a {
+  none   ^ b,
+  a some ^ a some
+}
+
+let plicity_put: [p: plicity; l: item list; item list] ^ (p item_plicity) ‥ l
+
+# a word that no rule taketh standeth for itself. the commonest words are tried
+# first.
+let item_put: [w: string; l: item list; item list] ^ match w {
+  'explicit' ^ explicit plicity_put l,
+  'implicit' ^ implicit plicity_put l,
+  'searched' ^ searched plicity_put l,
+  _          ^ match w digit_value {
+    n some ^ (n item_number) ‥ l,
+    none   ^
+      (((w term_word l) or_try (w level_word l)) or_try
+        ((w line_word l) or_try (w body_word l))) fallback ((w item_word) ‥ l)
+  }
+}
+
+## a file of core: its definitions by number, the numbers that literals and
+## host operations need, and those to answer for.
+show bundle core: * {
+  definitions: ℕ tree definition,
+  known      : (string ∧ ℕ) list,
+  roots      : ℕ list
+}
+
+## a line that cannot be read, or the whole.
+show let read_core: [t: string; string ∨ core]
+  ^ (t lines) gather₁
+    ((comatch { definitions ^ ⟂, known ^ empty, roots ^ empty }) inject₁) {
+      message inject₀, _    ^ message inject₀,
+      c inject₁,       line ^ match (line words_string) gather₀ empty item_put {
+        (n item_definition d) ‥ empty ^
+          (comatch {
+            definitions ^ c.definitions tree~put n d,
+            known       ^ c.known,
+            roots       ^ c.roots
+          }) inject₁,
+        (w item_word) ‥ ((n item_number) ‥ empty) ^
+          (comatch {
+            definitions ^ c.definitions,
+            known       ^ (w ⸴ n) ‥ c.known,
+            roots       ^ c.roots
+          }) inject₁,
+        (n item_root) ‥ empty ^
+          (comatch {
+            definitions ^ c.definitions,
+            known       ^ c.known,
+            roots       ^ n ‥ c.roots
+          }) inject₁,
+        _ ^ ('no core: ' · (line take_string 60)) inject₀
+      }
+    }
+
+let number_word: [n: ℕ; string] ^ n to @string
+
+show let plicity_word: [plicity; string] ^ {
+  explicit ^ 'explicit',
+  implicit ^ 'implicit',
+  searched ^ 'searched'
+}
+
+let written_words: [w: written; after: string list; string list] ^ match w {
+  n written_natural       ^ 'natural' ‥ ((n number_word) ‥ after),
+  n written_nonnegative   ^ 'nonnegative' ‥ ((n number_word) ‥ after),
+  n written_next_negative ^ 'next_negative' ‥ ((n number_word) ‥ after),
+  n written_unicode       ^ 'unicode' ‥ ((n number_word) ‥ after),
+  n written_float         ^ 'float' ‥ ((n number_word) ‥ after),
+  l written_text          ^
+    'text' ‥ (((l cardinality) number_word) ‥ ((l map number_word) · after))
+}
+
+## a term's words before others, which are put on only once.
+show let term_words: [t: term; after: string list; string list] ^ match t {
+  n term_local         ^ 'local' ‥ ((n number_word) ‥ after),
+  n term_global levels ^
+    'global' ‥
+      ((n number_word) ‥
+        (((levels cardinality) number_word) ‥
+          (levels gather₀ after {l, after ^ (l level_words) · after}))),
+  l term_sort   ^ 'sort' ‥ ((l level_words) · after),
+  p term_pi a b ^
+    'pi' ‥ ((p plicity_word) ‥ (a term_words (b term_words after))),
+  p term_lambda a b ^
+    'lambda' ‥ ((p plicity_word) ‥ (a term_words (b term_words after))),
+  p term_apply f a ^
+    'apply' ‥ ((p plicity_word) ‥ (f term_words (a term_words after))),
+  a term_let b c ^ 'let' ‥ (a term_words (b term_words (c term_words after))),
+  n term_field a ^ 'field' ‥ ((n number_word) ‥ (a term_words after)),
+  w term_written ^ w written_words after,
+  term_interval ^ 'interval' ‥ after,
+  term_zero ^ 'interval_zero' ‥ after,
+  term_one ^ 'interval_one' ‥ after,
+  a term_path b c ^ 'path' ‥ (a term_words (b term_words (c term_words after))),
+  a term_path_lambda ^ 'path_lambda' ‥ (a term_words after),
+  a term_path_apply b c d ^
+    'path_apply' ‥
+      (a term_words (b term_words (c term_words (d term_words after)))),
+  message term_broken ^ 'broken' ‥ (message ‥ after)
+}

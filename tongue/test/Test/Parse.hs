@@ -16,7 +16,7 @@ group =
       ++ map expressionCase expressions
       ++ parserProperties
       ++ recoveryCases
-      ++ [treeCorpus, brokenTree, localScopes]
+      ++ [treeCorpus, brokenTree, brokenLines, localScopes]
 
 accepted :: [(String, String)]
 accepted =
@@ -271,6 +271,19 @@ brokenTree =
     )
   where
     source = "let a ^ 1\nlet b ^\nlet c ^ 2\n"
+
+-- a line of an unreadable region endeth where it is written: neither its node
+-- nor its binders' scope reacheth into the lines after it.
+brokenLines :: Test
+brokenLines =
+  expectEq
+    "each line of an unreadable region hath its own node and scopes"
+    (["let b ^ {x ^ x}", "let c ^ 2"], ["x ^ x"])
+    ( [text | TreeNode FileNode children <- [sourceTree source], TreeNode BrokenNode region <- children, node@(TreeNode DeclarationNode _) <- region, text <- [dropWhile (== '\n') (treeText node)]],
+      [take (end - start) (drop start source) | (_, _, start, end) <- syntaxScopes (sourceSyntaxSummary source)]
+    )
+  where
+    source = "let a ^ (\nlet b ^ {x ^ x}\nlet c ^ 2"
 
 -- each local binder is seen from itself to the end of what bindeth it: a
 -- slot by the later slots and the body, a block's let by the rest of the

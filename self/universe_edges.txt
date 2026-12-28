@@ -1,0 +1,21 @@
+
+zero |
+foo | |
+max zero | |
+below zero zero | | next
+zero | zero | 3
+below zero zero | below next zero zero | zero
+below next zero zero | below zero zero |
+below parameter 0 parameter 1 below next parameter 1 parameter 0 | |
+below parameter 5 parameter 6 below parameter 0 parameter 1 below next parameter 1 parameter 0 | |
+equal parameter 1 parameter 2 equal parameter 3 parameter 0 below parameter 0 max parameter 1 parameter 2 below next parameter 1 max parameter 0 parameter 3 | |
+equal max parameter 0 parameter 1 zero | equal parameter 0 zero equal parameter 0 parameter 1 | zero zero
+equal max hole 0 hole 1 zero below max next hole 2 hole 3 next zero | |
+below next zero max parameter 0 parameter 1 | below next zero parameter 0 below next zero parameter 1 below next zero max parameter 0 max parameter 1 parameter 2 | next zero hole 4
+below max next next zero next parameter 0 max parameter 0 next next next parameter 1 | below zero parameter 7 below parameter 0 parameter 1 | max zero parameter 0 next hole 2
+below next parameter 0 hole 1 below next hole 1 hole 2 | below next next parameter 0 hole 2 below next next next parameter 0 hole 2 |
+below hole 0 hole 1 below hole 1 hole 0 below parameter 2 hole 1 | equal hole 0 hole 1 |
+below parameter 0 next hole 1 below next next zero hole 1 | |
+below hole 0 max hole 1 parameter 0 below next zero hole 1 below hole 1 hole 2 | |
+below hole 0 parameter 0 | | parameter 1
+below parameter 0 parameter 1 | | zero
