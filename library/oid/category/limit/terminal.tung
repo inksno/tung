@@ -20,8 +20,8 @@ show let terminal: [object: *; @: object category; *] ^ (diagram @object) limit
 ## a terminal object built from its morphisms: `factor` from each object to
 ## `a`, and the only one.
 show let make
-  : [@: object category; a: object; factor: [@b: object; b ➝ a];
-    factor_unique: [@b: object; f: b ➝ a; f = (factor @b)]; object terminal]
+  : [@: object category; a: object; factor: [@b: object; b → a];
+    factor_unique: [@b: object; f: b → a; f = (factor @b)]; object terminal]
   ^ comatch {
     cone ^ comatch {
       apex       ^ a,
@@ -33,3 +33,13 @@ show let make
     g factor_unique @b h _ ^
       (g factor_unique) transit ((h factor_unique) symmetry)
   }
+
+## the one morphism from `b` to the apex of a terminal object.
+show let factor: [@: object category; l: object terminal; b: object; b → l.apex]
+  ^ (comatch { apex ^ b, project @c ^ match c {}, natural @c ^ match c {} })
+    l.factor
+
+## two morphisms to the apex of a terminal object are equal.
+show let factor_unique
+  : [@: object category; l: object terminal; b: object; f, g: b → l.apex; f = g]
+  ^ f l.factor_unique g {@c ^ match c {}}

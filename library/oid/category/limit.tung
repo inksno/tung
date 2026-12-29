@@ -7,15 +7,15 @@ bring oid/category/isomorphism.tung
 ## a limit of the diagram `F`: a cone through which every cone factoreth by
 ## exactly one morphism.
 show bundle limit: [@: A category; @: B category; F: A ⇒ B; *] F cone {
-  factor: [c: F cone; c.apex ➝ apex],
+  factor: [c: F cone; c.apex → apex],
   factor_▽: [c: F cone; @a: A; ((c factor) ▽ (project @a)) = (c.project @a)],
-  factor_unique: [@b: B; g, h: b ➝ apex;
+  factor_unique: [@b: B; g, h: b → apex;
     agree: [@a: A; (g ▽ (project @a)) = (h ▽ (project @a))]; g = h]
 }
 
 ## a morphism through which the limit factoreth itself is `identity`.
 show let factor_self
-  : [@: A category; @: B category; @F: A ⇒ B; l: F limit; g: l.apex ➝ l.apex;
+  : [@: A category; @: B category; @F: A ⇒ B; l: F limit; g: l.apex → l.apex;
     agree: [@a: A; (g ▽ (l.project @a)) = (l.project @a)];
     g = category~identity]
   ^ g l.factor_unique category~identity {

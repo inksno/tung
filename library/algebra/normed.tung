@@ -1,6 +1,7 @@
 bring algebra/group_add.tung
 bring algebra/hath_norm.tung
 bring algebra/module.tung
+bring algebra/ring.tung
 bring class/hath_distance.tung
 bring equal.tung
 bring finite/two.tung
@@ -14,8 +15,8 @@ show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, �
 ## `‖` into `R`. the norm is never below `zero`, is `zero` at `zero` and
 ## nowhere else, is unchanged by negation, scaleth by the scalar's own norm,
 ## and sendeth a sum to at most the sum of the norms.
-show class normed: [R: * out; M: *; *] R order_total_decidable, R hath_‖ R,
-  R module M, M hath_‖ R {
+show class normed: [R: * out; M: *; *] R ring, R order_total_decidable,
+  R hath_‖ R, R module M, M hath_‖ R {
     ‖_nonnegative: [a: M; (zero ⊑ (a ‖)) = yea],
     zero_‖       : ((zero @M) ‖) = zero,
     ‖_zero       : [a: M; at_zero: (a ‖) = zero; a = zero],

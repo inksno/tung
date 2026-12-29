@@ -238,19 +238,43 @@ meanings is shown by neither.
   surjective function is told by `reacheth`, which is truncated, so a bijective
   one hath a function back only into a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
   the `monic` morphisms of the category of functions.
-- groups are studied in the additive family, whose `+` need not commute, since
-  homomorphisms are stated there. `algebra/subgroup.tung` hath the bundle
+- groups are studied in the multiplicative family, whose `·` need not commute, and
+  the additive theorems are read from there through `multiplicative`, as
+  `group_add.tung` taketh its own from `group_multiply.tung`. rings and modules
+  need additive homomorphisms and subgroups, so `algebra/group_homomorphism_add.tung`
+  and `algebra/subgroup_add.tung` state those bundles for `+`, with
+  `to_multiplicative` for the rest: cosets, quotients, actions, and lagrange's
+  theorem are stated for `·` alone. `unmake_⤖` maketh the wrapper of a finite
+  group finite. `algebra/subgroup.tung` hath the bundle
   `is_subgroup` of a part, `normal`, which is one law and so a function, and the
   relation `p in_coset`. `algebra/group_quotient.tung` maketh the group of the
-  cosets of a normal subgroup; `algebra/group_permutation.tung` the group of the
-  permutations of a set, where `e + h` is `e`, then `h`, and cayley's theorem,
-  `shift_injective` and `shift_+`. both groups are values and no bizens, since
-  search findeth no proof that a part is normal or that a type is a set.
-  `algebra/action.tung` hath actions from the right, orbits, and stabilisers.
-- an ideal is a subgroup of its ring, with `is_subgroup` as its parent, so
-  `held.is_subgroup` giveth its cosets. it addeth only `·_in` and `in_·`.
+  cosets of a normal subgroup; `algebra/group_automorphism.tung` the group of
+  the isomorphisms `a ≅ a` of an object of any `category_set`, where `i · j` is
+  `i`, then `j`. the permutations of a set are those of the category of sets, so
+  `algebra/group_permutation.tung` hath only cayley's theorem,
+  `shift_homomorphism` and `shift_injective`. all these groups are values and no
+  bizens, since search findeth no proof that a part is normal or that a type is
+  a set. `algebra/monoid_endomorphism.tung` is the monoid of the morphisms `a → a`
+  of any category, a value too, since functions multiply place by place
+  already. `algebra/action.tung` hath actions from the right, orbits, and
+  stabilisers.
+- a monoid is a category with one object, and a group a groupoid with one. the
+  classes stay apart, so that arithmetic nameth no object and a carrier with
+  both `+` and `·` is no trouble, and wrappers relate them. `carrier deoidify`,
+  in `oid/category/concrete/deoidify.tung`, is the category or groupoid of a
+  `monoid_·` or `group_·`. it is
+  no `category_set`, since search findeth no proof that a carrier is a set.
+  `homomorphism_to_⇒` and `⇒_to_homomorphism` say that the homomorphisms of
+  groups are the functors. the other way, `endomorphism` of
+  `algebra/monoid_endomorphism.tung` and `algebra/group_endomorphism.tung` is the
+  monoid or group of the morphisms `a → a`. `object core`, in
+  `oid/category/concrete/core.tung`, is the groupoid of the isomorphisms of a
+  `category_set`, and `automorphism` is `endomorphism` there.
+- an ideal is an additive subgroup of its ring, with `is_subgroup` as its parent,
+  so `held.is_subgroup to_multiplicative` giveth its cosets. it addeth only `·_in` and `in_·`.
 - the first isomorphism theorem is `induced` in `algebra/group_quotient.tung`,
-  for additive groups; a homomorphism of rings hath it through `f.homomorphism`.
+  for groups; a homomorphism of rings hath it through
+  `f.homomorphism to_multiplicative`.
 - `algebra/power.tung` hath the powers of any monoid, for numbers and rings alike,
   and `ring_commutative.tung` the power of a product. `n ↑ a` putteth the exponent
   first: it is `a` to the power of `n`. the library hath neither roots nor
@@ -303,18 +327,22 @@ meanings is shown by neither.
   a root is a factor. the `value` of `number/polynomial.tung` is another, taken with
   the leading coefficient apart, for the fundamental theorem.
 - `algebra/linear/` resteth on `module`. `module_homomorphism.tung` hath linear
-  maps; `basis.tung` hath `combine`, `spanneth`, `independent`, and `is_basis` for
-  families of `n` values, whose ring is found from what is in reach or named, as
-  `v (is_basis @ℚ)`, and the standard basis of columns; `matrix.tung` hath
-  matrices as a bundle, since functions into a ring already multiply place by
-  place. square matrices are a ring, and `linear` and `linear_to_matrix` take a matrix
-  to its linear map and back. `determinant.tung` expandeth along the first row and
-  proveth that the determinant of the identity is `one`, that it is linear in
-  each row, that it is `zero` where two rows are the same, and that it keepeth
-  products, `determinant_·`. the last taketh the determinant as one of the
-  forms with the two laws before it, and a form's value at the rows of `A · B`
-  is the determinant of `A` times its value at `B`, by taking off the first
-  row; no permutation is named. that `transpose` keepeth it is not proved.
+  maps; `basis.tung` hath `combine`, `spanneth`, `independent`, and `is_basis`
+  for families of `n` values, whose ring is found from what is in reach or
+  named, as `v (is_basis @ℚ)`, and the standard basis of columns;
+  `basis_universal.tung` proveth that a basis of a module is a universal
+  morphism from its places to the functor that leaveth the module's set:
+  `extend` is the one linear map that sendeth the basis as a function saith;
+  `matrix.tung` hath matrices as a bundle, since functions into a ring already
+  multiply place by place. square matrices are a ring, and `linear` and
+  `linear_to_matrix` take a matrix to its linear map and back.
+  `determinant.tung` expandeth along the first row and proveth that the
+  determinant of the identity is `one`, that it is linear in each row, that it
+  is `zero` where two rows are the same, and that it keepeth products,
+  `determinant_·`. the last taketh the determinant as one of the forms with the
+  two laws before it, and a form's value at the rows of `A · B` is the
+  determinant of `A` times its value at `B`, by taking off the first row; no
+  permutation is named. that `transpose` keepeth it is not proved.
 - `algebra/linear/reciprocal.tung` hath the `adjugate`, with
   `multiply_adjugate`, and `reciprocate`, which giveth the reciprocal of a matrix
   whose determinant hath a reciprocal `u`, given as an input, so that `ℤ` and
@@ -331,14 +359,12 @@ meanings is shown by neither.
   `fundamental`: every matrix over a `field` hath `subspaces`, that is bases of
   its image, its rows, its kernel, and its transpose's kernel, where the image
   and the rows share the rank, and each rank and kernel fill up the columns or
-  the rows. `image_orthogonal` and `orthogonal_in_image` say that the image is what
-  is orthogonal to the transpose's kernel. it taketh as an input that being
-  `zero` is decided, `{a ^ a ≍_decide zero}` where `≍` is lawful, so it computeth
-  and useth no axiom. `dimension_unique` saith that two bases of one part have
-  equally many columns, and needeth only a `ring_division`. both speak of
-  columns rather than of any module, since a `module` carrieth its own ring,
-  which search cannot join with a field's. a basis of a part is
-  `basis_subspace.tung`.
+  the rows. `image_orthogonal` and `orthogonal_in_image` say that the image is
+  what is orthogonal to the transpose's kernel. it taketh as an input that being
+  `zero` is decided, `{a ^ a ≍_decide zero}` where `≍` is lawful, so it
+  computeth and useth no axiom. `dimension_unique` saith that two bases of one
+  part have equally many columns, and needeth only a `ring_division`. both are
+  stated for columns alone. a basis of a part is `basis_subspace.tung`.
   `finite/natural_below_sum.tung` hath the sums that these need.
 - `Σ` and `∏` are for families over the numbers below a bound, the product being
   in `finite/natural_below_product.tung`. the sum and the product of a list or
@@ -382,38 +408,82 @@ meanings is shown by neither.
   type, so each structure hath its own. `monoidal.tung` and `closed.tung` are
   classes of one category, and `⊗` is a `bifunctor`.
 - a category is found from its objects' type: `object category`, whose member
-  `a ➝ b` giveth the morphisms, so a type hath one category. functions are the
+  `a → b` giveth the morphisms, so a type hath one category. functions are the
   fallback `* category`, with types as objects. another category on the same
   objects wrappeth them, as the dual `object dual` of `dual.tung`, whose objects
   are `a dual~make` and whose morphisms are the base morphisms turned round, or
-  the kleisli `F kleisli` of `oid/category/kleisli.tung`. pairs of objects, `A ∧ B`,
-  have the product of the categories on `A` and `B`, of `product.tung`, whose
-  morphisms are pairs of morphisms; it liveth under `oid/`
-  with the rest of category theory, not beside `∧`. likewise `concrete/`
-  holdeth the categories on particular types, not `type/`: `zero.tung` the
-  empty category on `𝟘`, and `one.tung` the category on `𝟙`, whose one
-  object hath only its identity.
-  `category_group.tung`, `category_ring.tung`, and `category_module.tung`
-  hold the categories of additive groups, of rings, and of the modules over one
-  ring. a type may be a group in many ways, so an object is no bare type but
-  the bundle `object` of a `carrier`, the proof `carrier_is_set`, and its
-  `structure`. a ring homomorphism need not keep `one`. all three rest on the
-  class `concrete` of `oid/category/concrete.tung`: it saith that a morphism
-  is known by its `function`, and its module proveth the category laws and
-  `morphism_is_set` from that, and holdeth the bizens of `semigroupoid`,
-  `category`, and `category_set` for every `concrete`. a new category of sets
-  with structure giveth a bizen of `concrete` alone.
+  the kleisli `m kleisli` of `oid/category/kleisli.tung`, for a monad `m` of any
+  category; a class `monad` on types giveth it through `to_monad`. pairs of
+  objects, `A ∧ B`, have the product of the categories on `A` and `B`, of
+  `product.tung`, whose morphisms are pairs of morphisms; it liveth under `oid/`
+  with the rest of category theory, not beside `∧`. likewise `concrete/` holdeth
+  the categories on particular types, not `type/`: `zero.tung` the empty
+  category on `𝟘`, and `one.tung` the category on `𝟙`, whose one object hath
+  only its identity. `category_group.tung`, `category_ring.tung`, and
+  `category_module.tung` hold the categories of groups, of rings, and
+  of the modules over one ring. `set.tung` holdeth the category of sets, whose
+  `object` is a `carrier` with the proof `carrier_is_set`; it is complete, and
+  its isomorphisms are the bijections. a type may be a group in many ways, so an
+  object of the three is a set with its `structure`, whose bundle hath the set's
+  as its parent. a ring homomorphism need not keep `one`. all three rest on the
+  class `concrete` of `oid/category/concrete.tung`: `object concrete base` saith
+  that an object is one of the category `base` with a structure, that `forget`
+  leaveth, and that a morphism is known by its `forget_map`. its module proveth
+  the category laws and `morphism_is_set` from those of `base`, holdeth the
+  bizens of `semigroupoid`, `category`, and `category_set` for every `concrete`,
+  and hath the functor `forget_⇒` to `base`, which is faithful. a new category
+  of things with structure giveth a bizen of `concrete` alone.
+  `category_arrow.tung`, the morphisms from an object to the images of a
+  functor, `category_cone.tung`, the cones over a diagram, and
+  `category_algebra.tung`, the algebras of a functor, are `concrete` over any
+  `category_set`. they prove that a universal morphism, a limit, and an initial
+  algebra are an initial arrow, a terminal cone, and an initial object of the
+  algebras, and the other way round. `universal`, `limit`, and `algebra~initial`
+  keep their own definitions, since those serve `*` too, which is no
+  `category_set`. `category_functor.tung` holdeth the category on `A ⇒ B`, whose
+  morphisms are the natural transformations. it needeth `B` to be a
+  `category_set`: naturality then hath one proof, so its `extend` maketh natural
+  transformations with equal components equal, which the category laws rest on.
+  `*` is no `category_set`, so functors to `*` have no such category. it is a
+  `category_set` itself, so functors to functors have one too. `≅_extend` maketh
+  two functors isomorphic from isomorphisms of their objects. `equivalent`,
+  `monad`, `⊣`, and `monoidal` are stated for every `category`, `*` among them,
+  so they keep laws of components.
+- `category_complete` is the class of the categories with a limit of every
+  diagram whose shape is small, its `hath_limit`; the shape's levels are the
+  class's own. `category_cocomplete` is that with a colimit, its `hath_colimit`,
+  and the dual of such a category is `category_complete`, where coproducts and
+  other duals are found by `hath_limit`. sets are both: a limit is the set of
+  the diagram's families, and a colimit the `quotient` of its members. `*` hath
+  no bizen of either: the values of the evident limit of types hold proofs of
+  naturality, which are known to be unique for sets alone.
+- `concrete/set_closed.tung` maketh sets a `closed` category, with their pairs
+  `⊗`, the set of one value `unit`, and their functions `⇨`. sets are no topos:
+  the truth values of one universe level are a set one level up.
 - `category` doth not ask that morphisms form a set, since `*` is a category
   whose functions need not. `category_set` is the class of those whose
   morphisms do, so that an equality of morphisms hath one proof; a theorem
   that needeth this asketh for it, and every other asketh for `category`.
+- `category_univalent` is the class of a `category_set` whose isomorphic objects
+  are equal: what the hott book calleth a category, as `category_set` is its
+  precategory and `category` a wild category. it asketh for a path of every
+  isomorphism, `≅_to_≡`, and that the path carrieth `identity` back to the
+  isomorphism, `≅_to_≡_≅`. that the path of an equality's isomorphism is the
+  equality followeth, so `≡_to_≅_to_≡` is proved outside the class, and
+  `univalence` maketh the equivalence. `limit_unique` maketh the apexes of two
+  limits equal, where `limit~unique` maketh them isomorphic in any `category`.
+  the category of sets is univalent, and so is the dual of a univalent
+  category. `*` is not, being no `category_set`, and a kleisli category may have
+  isomorphic objects that differ. groups, rings, and modules have no bizen yet.
 - composition is vertical, `▽`, or horizontal, `▷`. morphisms of a category
   compose with `semigroupoid`'s `▽`, and `△` composeth them from the other
-  side; functions compose with `combinator.tung`'s `▷`, which the category on
-  functions taketh as its `▽`. functors compose with `▷`, and natural
+  side. functions are the morphisms of the category `*`, so `A → B` is `[A; B]`
+  and they compose with `▽` too; `combinator.tung` hath neither arrow nor
+  composition of its own. `(_ → R)` is the functions into `R`. where `→` or `▽`
+  standeth alone, `@(*)` nameth the category. functors compose with `▷`, and natural
   transformations with `▽` along one pair of categories and with `▷` across
   two. where a module seeth two of these, each use is qualified, as
-  `semigroupoid~▽`, `functor~▷`, and `combinator~▷`.
+  `semigroupoid~▽` and `functor~▷`.
 - a functor is a value, as a homomorphism is: `F: A ⇒ B` carrieth
   `F.object`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,
@@ -421,8 +491,8 @@ meanings is shown by neither.
   `s: F ⇛ G` carrieth `a s.main` and `f s.natural`,
   and a structure whose parts are natural, as an adjunction's
   unit or a monad's `unit`, holdeth them as such values. two with the same
-  components may differ in their proofs, so laws about them compare
-  components. `bifunctor.tung` is still a class of three categories: a
+  components may differ in their proofs unless the codomain is a
+  `category_set`, so laws about them compare components. `bifunctor.tung` is still a class of three categories: a
   functor from their product, whose `map` taketh a pair of morphisms and
   whose `bimap` taketh the pair's parts apart, and which every bifunctor on
   types is, by a bizen there. `functor_faithful.tung` hath `faithful` and `full`,
@@ -445,22 +515,22 @@ meanings is shown by neither.
   back. the final coalgebra of `coalgebra.tung` is `terminal`, the dual of
   the initial algebra `initial` of `algebra.tung`.
 - `limit/` holdeth the special limits, each a limit of a diagram from a small
-  shape: `object terminal` of the empty diagram from `𝟘`, `a₀ × a₁`,
-  `f equaliser g`, and `f pullback g`. `terminal`'s shape is the empty
-  category of `concrete/zero.tung`; the others share the one shape of
-  `limit/shape.tung`, `edge shape`, whose objects are an `a source` for each
-  `a: A` and a `b target` for each `b: B`, and whose morphisms are `a edge b`
-  beside the identities, `a₀ = a₁` and `b₀ = b₁`. a product hath two sources,
-  `yea` and `nay`, and no target; an equaliser one source and one target with
-  two edges; and a pullback two sources with one edge each to one target. the
-  category's laws, the functor laws of `shape~diagram`, and the naturality of
-  `cone_make` are proved there once. `shape~make` buildeth a limit whose
-  factoring is stated of the sources alone, since each target is reached by an
-  edge. each special limit showeth its `diagram` and a `make` that buildeth it
-  from its usual parts, and all but `terminal` a cone from those parts for
-  `factor`: `fan`, `fork`, and `square`. a dual, `initial`, `coproduct` of
-  `coproduct.tung`, `coequaliser` of `coequaliser.tung`, or `pushout`, is
-  the same limit in the dual category.
+  shape: `object terminal` of the empty diagram from `𝟘`, `a₀ × a₁`, `f
+equaliser g`, and `f pullback g`. `terminal`'s shape is the empty category of
+  `concrete/zero.tung`; the others share the one shape of `limit/shape.tung`,
+  `edge shape`, whose objects are an `a source` for each `a: A` and a `b target`
+  for each `b: B`, and whose morphisms are `a edge b` beside the identities, `a₀
+= a₁` and `b₀ = b₁`. a product hath two sources, `yea` and `nay`, and no
+  target; an equaliser one source and one target with two edges; and a pullback
+  two sources with one edge each to one target. the category's laws, the functor
+  laws of `shape~diagram`, and the naturality of `cone_make` are proved there
+  once. `shape~make` buildeth a limit whose factoring is stated of the sources
+  alone, since each target is reached by an edge. each special limit showeth its
+  `diagram` and a `make` that buildeth it from its usual parts, and all but
+  `terminal` a cone from those parts for `factor`: `fan`, `fork`, and `square`.
+  a dual, `initial`, which hath a `make`, an `apex`, and a `factor` of its own,
+  `coproduct` of `coproduct.tung`, `coequaliser` of `coequaliser.tung`, or
+  `pushout`, is the same limit in the dual category.
 - `monic.tung` and `epic.tung` are classes of a morphism, as lean's `Mono`
   and `Epi`: `f monic` cancelleth `f` on the right of a composition and
   `f epic` on the left. each is its own module, as a class module owneth one
@@ -521,13 +591,16 @@ a letter for each.
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
-  and `group_+`, and addeth no law: the two parents share one `monoid_+`, so a ring
-  reacheth `+` through one dictionary, as pointwise function rings and modules need.
-  a concrete ring commonly giveth its negation laws in a `group_+` bizen, and its `ring` bizen is empty. `module` is an additive `group_+`
-  a ring acteth on by `∘`; every ring is a module over itself. `normed` addeth
-  the norm laws over a totally ordered scalar ring and giveth every normed
-  module a `hath_distance` bizen by the norm of a difference, which `ℚ`
-  inhabiteth; `banach` addeth limits of regular cauchy sequences stated over
+  and `group_+`, and addeth no law: the two parents share one `monoid_+`, so a
+  ring reacheth `+` through one dictionary, as pointwise function rings and
+  modules need. a concrete ring commonly giveth its negation laws in a `group_+`
+  bizen, and its `ring` bizen is empty. `module` is an additive `group_+` a ring
+  acteth on by `∘`. the ring is an input, `[R, M: *; @: R ring; *]`, and no
+  parent, so two modules in one theorem are over one ring, which the first
+  `@: R module M` bindeth unwritten. every ring is a module over itself.
+  `normed` addeth the norm laws over a totally ordered scalar ring and giveth
+  every normed module a `hath_distance` bizen by the norm of a difference, which
+  `ℚ` inhabiteth; `banach` addeth limits of regular cauchy sequences stated over
   `hath_distance`, and `hilbert` tieth the norm to `hath_inner`.
 
 ## naming and style

@@ -354,6 +354,11 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
       headType <- E.infer context headTerm
       (term, ty, pending) <- instantiate headTerm headType []
       E.unify context ty goal
+      -- a known goal's one requirement hath no input that later unification
+      -- could fix, so it doth not wait, and a refusal nameth the goal.
+      lone <- case pending of
+        [_] -> not <$> E.mentionsHole context goal
+        _ -> pure False
       forM_ pending \(holeValue, domain) ->
         determined names (K.contextDepth context) domain >>= \case
           True -> searchInstance environment names mode path context domain >>= fill context holeValue
@@ -370,7 +375,7 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
             localInstance (defer || localOnly mode) names context domain >>= \case
               Just sub -> fill context holeValue sub
               Nothing
-                | defer && null ancestors -> E.addInstanceGoal (E.InstanceGoal holeValue context domain)
+                | defer && null ancestors && not lone -> E.addInstanceGoal (E.InstanceGoal holeValue context domain)
                 | followParents mode -> searchInstance environment names mode {localOnly = True} path context domain >>= fill context holeValue
                 | otherwise -> E.failure "a nested requirement's inputs are unknown"
       pure term

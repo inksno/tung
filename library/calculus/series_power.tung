@@ -38,7 +38,7 @@ let value_within
 
 show let power_is_limit
   : [@: R continuum; u: [ℕ; R]; u_small: u small; x: R;
-    {n ^ n Σ (u value x)} given_limit (u power x)]
+    (_ Σ (u value x)) given_limit (u power x)]
   ^ (
     let r ^ x size~make
     yield {
@@ -124,16 +124,13 @@ let power_line
     let slope: [ℕ; R] ^ {n ^ (n next) Σ ((u lower) value x)}
     let far_limit: far given_limit (u power y) ^ {n ^ (n next) Σ (u value y)}
       limit_next (u power y)
-      ({n ^ n Σ (u value y)} limit_next (u power y)
-        (u power_is_limit u_small y))
+      ((_ Σ (u value y)) limit_next (u power y) (u power_is_limit u_small y))
     let near_limit: near given_limit (u power x) ^ {n ^ (n next) Σ (u value x)}
       limit_next (u power x)
-      ({n ^ n Σ (u value x)} limit_next (u power x)
-        (u power_is_limit u_small x))
-    let slope_limit: slope given_limit ((u lower) power x) ^ {
-      n ^ n Σ ((u lower) value x)
-    } limit_next ((u lower) power x)
-      ((u lower) power_is_limit {n ^ (n next) u_small} x)
+      ((_ Σ (u value x)) limit_next (u power x) (u power_is_limit u_small x))
+    let slope_limit: slope given_limit ((u lower) power x)
+      ^ (_ Σ ((u lower) value x)) limit_next ((u lower) power x)
+        ((u lower) power_is_limit {n ^ (n next) u_small} x)
     let first
       : {n ^ (n far) + ((one -) · (n near))} given_limit
         ((u power y) + ((one -) · (u power x)))
@@ -216,7 +213,7 @@ let square
         (((y + (x -)) · (y + (x -))) · c)]; g ∂ f a b]
   ^ {
     x, x_in, e, e_positive ^
-      (g square_local f a b c x e c_nonnegative {y, y_in ^ x held y x_in y_in}
+      (g square_local f a b c x e c_nonnegative (x held _ x_in _)
         (c share~make e c_nonnegative e_positive)) inside
   }
 
@@ -270,7 +267,7 @@ show let power_zero
   ^ (
     let sums: [ℕ; R] ^ {n ^ (n next) Σ (u value zero)}
     yield sums limit_unique (u power zero) (0 u)
-      ({n ^ n Σ (u value zero)} limit_next (u power zero)
+      ((_ Σ (u value zero)) limit_next (u power zero)
         (u power_is_limit u_small zero)) {
           e, e_positive ^
             (comatch {
@@ -304,9 +301,9 @@ show let power_-
     yield sums limit_unique ({n ^ (n u) -} power x) ((u power x) -)
       ({n ^ (n u) -} power_is_limit {n ^ (n u_small) within_-} x)
       (((u -_Σ x) extend) rewrite @[ℕ; R] @{n ^ (one -) · (n Σ (u value x))}
-        @sums @{s ^ s given_limit ((u power x) -)}
+        @sums @(_ given_limit ((u power x) -))
         ((u power x) one_-_· $ rewrite @R @((one -) · (u power x)) @((u power x)
-          -) @{l ^ {n ^ (one -) · (n Σ (u value x))} given_limit l}
-          ((one -) limit_scale {n ^ n Σ (u value x)} (u power x)
+          -) @({n ^ (one -) · (n Σ (u value x))} given_limit _)
+          ((one -) limit_scale (_ Σ (u value x)) (u power x)
             (u power_is_limit u_small x))))
   )

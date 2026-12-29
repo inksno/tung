@@ -1,0 +1,52 @@
+bring algebra/group_homomorphism.tung
+bring algebra/group_multiply.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
+bring oid/category.tung
+bring oid/category/functor.tung
+bring oid/groupoid.tung
+bring oid/semigroupoid.tung
+
+# a monoid is a category with one object, and a group a groupoid with one
+# object. the classes stay apart from this, so that a product of a carrier's
+# values nameth no object; `deoidify` is for a theorem about categories.
+
+## the one object of the category whose morphisms are the values of `carrier`.
+show type deoidify: [carrier: *; *] { only: carrier deoidify }
+
+bizen: [@: carrier semigroup_·; (carrier deoidify) semigroupoid] {
+  _ → _     ^ carrier,
+  a ▽ b     ^ a · b,
+  a ▽_▽ b c ^ a ·_· b c
+}
+
+bizen: [@: carrier monoid_·; (carrier deoidify) category] {
+  identity     ^ one @carrier,
+  a identity_▽ ^ a one_·,
+  a ▽_identity ^ a ·_one
+}
+
+bizen: [@: carrier group_·; (carrier deoidify) groupoid] {
+  a invert   ^ a /,
+  a ▽_invert ^ a ·_/
+}
+
+## a homomorphism of groups is a functor between their categories.
+show let homomorphism_to_⇒
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    (domain deoidify) ⇒ (codomain deoidify)]
+  ^ comatch {
+    _ object     ^ only,
+    a map        ^ a f.main,
+    identity_map ^ f one_main,
+    a ▽_map b    ^ a f.·_main b
+  }
+
+## a functor between the categories of two groups is a homomorphism.
+show let ⇒_to_homomorphism
+  : [@: domain group_·; @: codomain group_·;
+    F: (domain deoidify) ⇒ (codomain deoidify); domain homomorphism codomain]
+  ^ comatch {
+    a main     ^ a (F.map @only @only),
+    a ·_main b ^ a F.▽_map @only @only @only b
+  }

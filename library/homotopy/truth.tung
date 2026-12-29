@@ -41,6 +41,12 @@ show let function_is_proposition
     [a: A; a B] is_proposition]
   ^ {f, g ^ {i ^ {a ^ i ((a f) (a each) (a g))}}}
 
+## being a set is a proposition: a set is a type whose paths between any two
+## values form a proposition.
+show let is_set_is_proposition: [@A: *; (A is_set) is_proposition] ^ {
+  _ ^ {_ ^ proposition_is_proposition} function_is_proposition
+} function_is_proposition
+
 ## an equality in a set is a proposition: each equality is the equality of
 ## its path, and the paths are joined.
 show let =_is_proposition

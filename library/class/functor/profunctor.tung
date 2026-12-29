@@ -1,9 +1,9 @@
-bring combinator.tung
 bring equal.tung
 bring logic/and.tung
 bring oid/category.tung
 bring oid/category/bifunctor.tung category_bifunctor
 bring oid/category/dual.tung
+bring oid/semigroupoid.tung
 
 ## a binary type maker that taketh morphisms backwards in its first argument and
 ## forwards in its second: a function into `A` before and a function out of
@@ -14,13 +14,13 @@ show class profunctor: [⇸: [*; *; *]; *] {
     (thing dimap (identity @* @_ @A) (identity @* @_ @B)) = thing],
   dimap_dimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ ⇸ A₁; f₀: [B₀; A₀];
     f₁: [A₁; B₁]; g₀: [C₀; B₀]; g₁: [B₁; C₁];
-    ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▷ f₀) (f₁ ▷ g₁))]
+    ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▽ f₀) (f₁ ▽ g₁))]
 }
 
 ## functions are a profunctor: the function before and the function after
 ## compose around one. a function type is no application, so search cannot
-## find `⇸` from one: write `dimap @→`.
-bizen: → profunctor {
+## find `⇸` from one: write `dimap @(→ @(*))`.
+bizen: (→ @*) profunctor {
   h dimap f g c         ^ (c f) h $ g,
   _ identity_dimap      ^ reflect,
   _ dimap_dimap _ _ _ _ ^ reflect
@@ -32,11 +32,10 @@ bizen: → profunctor {
 show let to_bifunctor
   : [⇸: [*; *; *]; @: ⇸ profunctor;
     (* dual) category_bifunctor~bifunctor * * {A, B ^ (A unmake) ⇸ B}]
-  ^ {f, thing ^ thing dimap (f project₀) (f project₁)}
-  category_bifunctor~bifunctor_make {
-    @A, @B ^ {thing: (A unmake) ⇸ B ^ thing identity_dimap} extend
-  } {
-    @A₀, @A₁, @A₂, @B₀, @B₁, @B₂, f₀, f₁ ^ {
+  ^ comatch {
+    f map ^ {thing ^ thing dimap (f project₀) (f project₁)},
+    identity_map @A @B ^ {thing: (A unmake) ⇸ B ^ thing identity_dimap} extend,
+    f₀ ▽_map @A₀ @_ @_ @B₀ f₁ ^ {
       thing: (A₀ unmake) ⇸ B₀ ^
         (thing dimap_dimap (f₀ project₀) (f₀ project₁) (f₁ project₀)
           (f₁ project₁)) symmetry

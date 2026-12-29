@@ -204,7 +204,7 @@ let choose_good
     f good ((f choose P) P)]
   ^ match (f good_is_proposition (yea P)) ∨_¬ {
     yes inject₀ ^ yes,
-    no inject₁  ^ {s ^ {q ^ f cover_lower W (yea P) (nay P) kept cover q s} no}
+    no inject₁  ^ {s ^ (f cover_lower W (yea P) (nay P) kept cover _ s) no}
   }
 
 ## digits whose every part is a good region.
@@ -848,7 +848,7 @@ let lowest_make
           rest         ^ k.rest,
           rest_bounded ^ k.rest_bounded,
           h law        ^
-            ({c ^ c + (h · (m value a h))} leibnitz equal) transit
+            ((_ + (h · (m value a h))) leibnitz equal) transit
               (({v ^ zero + (h · v)} leibnitz (h k.law)) transit
                 (>{‥, h, k.order ↑ h, k.lead + (h · (h k.rest)), list~empty}
                   solve (zero + (v₀ · (v₁ · v₂))) ((v₀ · v₁) · v₂) reflect))
@@ -922,11 +922,11 @@ let sign
     0      ^ reflect inject₀,
     m next ^ match m sign {
       equal inject₀ ^
-        (({p ^ (one -) · p} leibnitz equal) transit
+        ((((one -) · _) leibnitz equal) transit
           (>{‥, (one @(R complex)), list~empty} solve ((one -) · one) (one -)
             reflect)) inject₁,
       equal inject₁ ^
-        (({p ^ (one -) · p} leibnitz equal) transit
+        ((((one -) · _) leibnitz equal) transit
           (>{‥, (one @(R complex)), list~empty} solve ((one -) · (one -)) single
             reflect)) inject₀
     }
@@ -1286,8 +1286,7 @@ let shape
         ((((n next) ↑ s) +i zero) ·
           ((((n next) ↑ w) · b) + ((s +i zero) · ((((n next) ↑ w) · w) · r)))))]
   ^ (c + _) leibnitz >{transit,
-    {p ^ p · (b + (((s +i zero) · w) · r))} leibnitz
-      ((n next) ↑_· (s +i zero) w),
+    (_ · (b + (((s +i zero) · w) · r))) leibnitz ((n next) ↑_· (s +i zero) w),
     {p ^ (p · ((n next) ↑ w)) · (b + (((s +i zero) · w) · r))} leibnitz
       ((n next) ↑_real s),
     >{‥, ((n next) ↑ s) +i zero, w, (n next) ↑ w, b, s +i zero, r, list~empty}
@@ -1453,7 +1452,7 @@ let low_root
     law  ^
       c least_zero l a m.place m.law e k
         (k.order each
-          ((({n ^ k.order ⊑ n} leibnitz e.cardinality_kept) symmetry) transit
+          ((((k.order ⊑ _) leibnitz e.cardinality_kept) symmetry) transit
             k.within))
   }
 

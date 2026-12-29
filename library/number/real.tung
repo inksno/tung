@@ -54,8 +54,7 @@ let ⊑_equal: [@a, @b, @c: ℚ; below: (a ⊑ b) = yea; equal: b = c; (a ⊑ c)
 let ‖_shift_fore
   : [a, b, e: ℚ; bounded: (((a -+ b) ‖) ⊑ e) = yea; (a ⊑ (b + e)) = yea]
   ^ b -+_⊑_shift a e
-    ((b -+ a) ‖_⊑_upper e
-      ({q ^ q ⊑ e} yea_transport (a -+_‖_commute b) bounded))
+    ((b -+ a) ‖_⊑_upper e ((_ ⊑ e) yea_transport (a -+_‖_commute b) bounded))
 
 let ‖_shift_hind
   : [a, b, e: ℚ; bounded: (((a -+ b) ‖) ⊑ e) = yea; (b ⊑ (a + e)) = yea]
@@ -326,8 +325,9 @@ show let =_to_≈: [a, b: ℝ; equal: a = b; a ≈ b]
 
 ## real equivalence is symmetric.
 show let ≈_symmetry: [a, b: ℝ; held: a ≈ b; b ≈ a] ^ {
-  n ^ {q ^ q ⊑ (n modulus n)} yea_transport
-    ((a approximate n) -+_‖_commute (b approximate n)) (n held)
+  n ^
+    (_ ⊑ (n modulus n)) yea_transport
+      ((a approximate n) -+_‖_commute (b approximate n)) (n held)
 }
 
 ## real equivalence goeth through.
@@ -387,9 +387,8 @@ show let to_·: [p, q: ℚ; ((p · q) to @ℝ) ≈ ((p to @ℝ) · (q to @ℝ))]
 
 ## rational embedding preserveth ordering: `(p ⊑ q) = yea` giveth
 ## `(p to @ℝ) ≤ (q to @ℝ)`.
-show let ⊑_to_≤: [p, q: ℚ; below: (p ⊑ q) = yea; (p to @ℝ) ≤ (q to @ℝ)] ^ {
-  n ^ n loosen below
-}
+show let ⊑_to_≤: [p, q: ℚ; below: (p ⊑ q) = yea; (p to @ℝ) ≤ (q to @ℝ)]
+  ^ _ loosen below
 
 ## rational embedding reflecteth `≤` back to `⊑`.
 show let ≤_to_⊑: [p, q: ℚ; below: (p to @ℝ) ≤ (q to @ℝ); (p ⊑ q) = yea]
@@ -660,7 +659,7 @@ show let <_≤_¬: [a, b: ℝ; ab: a < b; ba: b ≤ a; 𝟘]
   ^ ab.step above_unit_nonzero zero (ab.gap gap_¬ (ab.step ba)) reflect
 
 ## no real lieth tightly below itself.
-show let <_self: [a: ℝ; a < a; 𝟘] ^ {u ^ a <_≤_¬ a u (a ≤_reflect)}
+show let <_self: [a: ℝ; a < a; 𝟘] ^ a <_≤_¬ a _ (a ≤_reflect)
 
 ## a gap at one step, less what the approximations may move, is left at a later
 ## one.
@@ -898,17 +897,17 @@ let /_nonnegative: [q: ℚ; q_nonnegative: (zero ⊑ q) = yea; (zero ⊑ (q /)) 
   ^ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ⊑ (q /)) = yea} {
     yea, held ^ {r ^ zero ⊑ (r /)} yea_transport ((q ≍_= zero held) symmetry)
       ((zero ⊑) yea_transport ((zero_/ @ℚ) symmetry) (zero ⊑_reflect)),
-    nay, held ^ (zero ⊑ (q /)) inspect @𝟚 @{c ^ c = yea} {
+    nay, held ^ (zero ⊑ (q /)) inspect @𝟚 @(_ = yea) {
       yea, _     ^ reflect,
       nay, below ^ (
         let nonzero: q ≠ zero ^ {
           equal ^ match (held symmetry) transit ((_ ≍ zero) leibnitz equal) {}
         }
         let r_⊑_zero: ((q /) ⊑ zero) = yea ^ zero ⊑_flip (q /) below
-        let one_⊑_zero: ((one @ℚ) ⊑ zero) = yea ^ {r ^ r ⊑ zero} yea_transport
-          (q /_· nonzero)
-          ((((q /) · q) ⊑ _) yea_transport (q semiring~zero_·)
-            ((q /) ·_⊑_nonnegative zero q r_⊑_zero q_nonnegative))
+        let one_⊑_zero: ((one @ℚ) ⊑ zero) = yea
+          ^ (_ ⊑ zero) yea_transport (q /_· nonzero)
+            ((((q /) · q) ⊑ _) yea_transport (q semiring~zero_·)
+              ((q /) ·_⊑_nonnegative zero q r_⊑_zero q_nonnegative))
         yield match one_⊑_zero {}
       )
     }
@@ -924,9 +923,9 @@ let above_unit_/
     let nonzero ^ k above_unit_nonzero q above
     let r_nonnegative ^ k above_unit_/_nonnegative q above
     let c ^ (k next) to @ℚ
-    let one_⊑_cq: (one ⊑ (c · q)) = yea ^ {r ^ r ⊑ (c · q)} yea_transport
-      (k scale_unit_one)
-      ((k unit) nonnegative_·_⊑ q c above (0 to_⊑ (k next) reflect))
+    let one_⊑_cq: (one ⊑ (c · q)) = yea
+      ^ (_ ⊑ (c · q)) yea_transport (k scale_unit_one)
+        ((k unit) nonnegative_·_⊑ q c above (0 to_⊑ (k next) reflect))
     let scaled: ((one · (q /)) ⊑ ((c · q) · (q /))) = yea
       ^ one ·_⊑_nonnegative (c · q) (q /) one_⊑_cq r_nonnegative
     let cancel_q: (((c · q) · (q /)) = c) ^ >{transit,
@@ -935,15 +934,15 @@ let above_unit_/
       c ·_one
     }
     yield ((q /) ⊑ _) yea_transport cancel_q
-      ({r ^ r ⊑ ((c · q) · (q /))} yea_transport ((q /) one_·) scaled)
+      ((_ ⊑ ((c · q) · (q /))) yea_transport ((q /) one_·) scaled)
   )
 
 let /_‖
   : [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea;
     (((q /) ‖) ⊑ ((k next) to @ℚ)) = yea]
-  ^ {r ^ r ⊑ ((k next) to @ℚ)} yea_transport
-  (((_ if (q /) ((q /) -)) leibnitz (k above_unit_/_nonnegative q above))
-    symmetry) (k above_unit_/ q above)
+  ^ (_ ⊑ ((k next) to @ℚ)) yea_transport
+    (((_ if (q /) ((q /) -)) leibnitz (k above_unit_/_nonnegative q above))
+      symmetry) (k above_unit_/ q above)
 
 let /_-+_‖
   : [p, q: ℚ; nz_p: p ≠ zero; nz_q: q ≠ zero;

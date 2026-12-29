@@ -251,10 +251,13 @@ bizen: [@A: *; @: A hath_mirror; (A option) hath_mirror] {
 
 # `@: A hath_mirror` asketh for a bizen that search findeth. `@_:` asketh the
 # same, but a call may hand one in after `@`: a dictionary is a value, and
-# `hath_mirror_make` buildeth one from members.
+# `comatch` buildeth one from members, as it doth a bundle.
 let mirror_twice: [@A: *; @_: A hath_mirror; a: A; A] ^ a mirror $ mirror
 
-let unmoved: 𝟚 hath_mirror ^ {a ^ a} hath_mirror_make {_ ^ reflect}
+let unmoved: 𝟚 hath_mirror ^ comatch {
+  mirror        ^ {a ^ a},
+  mirror_mirror ^ {_ ^ reflect}
+}
 
 let equal: 𝟚 ^ yea mirror_twice @_ @unmoved
 
@@ -271,12 +274,12 @@ let other_face: [@: A hath_face; A] ^ face mirror
 # class input that search findeth from the others.
 
 # a class's members may give types, as a category's morphisms: in
-# `semigroupoid: [object: *; *]`, `a ➝ b` is the morphisms between two objects,
+# `semigroupoid: [object: *; *]`, `a → b` is the morphisms between two objects,
 # and search findeth the category from the objects' type. a requirement
 # bindeth the names nothing else bindeth, as `object` in
 # `@: object semigroupoid`, so `@*` nameth the category on functions, whose
 # objects are types.
-let thrice: [@: object semigroupoid; @a: object; f: a ➝ a; a ➝ a] ^ f ▽ (f ▽ f)
+let thrice: [@: object semigroupoid; @a: object; f: a → a; a → a] ^ f ▽ (f ▽ f)
 
 let add_six: [ℤ; ℤ] ^ add_two thrice @*
 
@@ -392,8 +395,8 @@ let report: 𝟙 effect ^ (200 checked $ fallible~unmake) bind {
 
 # `S hade F A` readeth and changeth a state S as it runneth in F.
 let counted: ℕ hade effect ℕ ^ >{then,
-  {n ^ n + 1} hade~tweak,
-  {n ^ n + 1} hade~tweak,
+  (_ + 1) hade~tweak,
+  (_ + 1) hade~tweak,
   get
 }
 

@@ -115,7 +115,7 @@ show let standard
 ## a sum of functions is taken at each place.
 show let Σ_at
   : [@: carrier ring; m, n: ℕ; f: [m natural_below; n natural_below; carrier];
-    j: n natural_below; (j (m Σ f)) = (m Σ {i ^ i f j})]
+    j: n natural_below; (j (m Σ f)) = (m Σ (_ f j))]
   ^ {g: [n natural_below; carrier] ^ j g} Σ_map reflect {_, _ ^ reflect} m f
 
 ## a column is combined from the standard basis by its own values.

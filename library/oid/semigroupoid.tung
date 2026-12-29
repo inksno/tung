@@ -1,20 +1,19 @@
-bring combinator.tung
 bring equal.tung
 
 show class semigroupoid: [object: *; *] {
-  ➝  : [object; object; *],
-  ▽  : [@a, @b, @c: object; a ➝ b; b ➝ c; a ➝ c],
-  ▽_▽: [@a, @b, @c, @d: object; f: a ➝ b; g: b ➝ c; h: c ➝ d;
+  →  : [object; object; *],
+  ▽  : [@a, @b, @c: object; a → b; b → c; a → c],
+  ▽_▽: [@a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d;
     ((f ▽ g) ▽ h) = (f ▽ (g ▽ h))]
 }
 
 ## reversed composition.
 show let △
-  : [@: object semigroupoid; @a, @b, @c: object; g: b ➝ c; f: a ➝ b; a ➝ c]
+  : [@: object semigroupoid; @a, @b, @c: object; g: b → c; f: a → b; a → c]
   ^ f ▽ g
 
 bizen fallback: * semigroupoid {
-  ➝         ^ →,
-  f ▽ g     ^ f ▷ g,
+  A → B     ^ [A; B],
+  f ▽ g     ^ {a ^ (a f) g},
   _ ▽_▽ _ _ ^ reflect
 }

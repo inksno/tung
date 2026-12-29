@@ -1,6 +1,7 @@
 bring class/functor/applicative.tung
 bring combinator.tung
 bring equal.tung
+bring oid/semigroupoid.tung
 
 show map, identity_map, map_map, unit, apply, apply_identity_unit,
   unit_apply_unit, apply_apply, unit_apply

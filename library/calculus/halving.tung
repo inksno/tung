@@ -75,7 +75,7 @@ let power_two_·
     m next ^ >{transit,
       >{‥, m (power_two @R), m ↑ c, c, list~empty} solve ((v₀ + v₀) · (v₂ · v₁))
         ((v₀ · v₁) · (v₂ + v₂)) reflect,
-      {w ^ w · (c + c)} leibnitz (c power_two_· split m),
+      (_ · (c + c)) leibnitz (c power_two_· split m),
       (one ·) leibnitz split,
       one one_·
     }
@@ -143,8 +143,8 @@ let whole_chosen
     ((choose digits) whole n) = (choose chosen n)]
   ^ match n {
     0      ^ reflect,
-    m next ^ {w ^ w double (m choose (choose chosen m))} leibnitz
-      (choose whole_chosen m)
+    m next ^
+      (_ double (m choose (choose chosen m))) leibnitz (choose whole_chosen m)
   }
 
 let digit_nonnegative: [@: R continuum; d: 𝟚; (d (digit @R)) nonnegative]
@@ -236,7 +236,7 @@ let archimedean
         (((v₂ · v₃) · v₀) + ((v₄ · v₁) -)) reflect,
       {w ^ (w · l) + (((n times one) · d) -)} leibnitz equal,
       {w ^ (one · l) + (w -)} leibnitz ((n times_one d) symmetry),
-      {w ^ w + ((n times d) -)} leibnitz (l one_·)
+      (_ + ((n times d) -)) leibnitz (l one_·)
     }
 
 let inside

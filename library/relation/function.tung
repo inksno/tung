@@ -1,4 +1,3 @@
-bring combinator.tung
 bring equal.tung
 bring finite/two.tung
 bring homotopy/equivalent.tung
@@ -31,9 +30,9 @@ show let identity_injective: [@domain: *; {a: domain ^ a} injective] ^ {
   _, _, unique ^ unique
 }
 
-show let ▷_injective
+show let ▽_injective
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    fore: f injective; hind: g injective; (f ▷ g) injective]
+    fore: f injective; hind: g injective; (f ▽ g) injective]
   ^ {a₀, a₁, unique ^ a₀ fore a₁ ((a₀ f) hind (a₁ f) unique)}
 
 ## a function that another undoeth is injective.
@@ -52,9 +51,9 @@ show let identity_surjective: [@domain: *; {a: domain ^ a} surjective] ^ {
   b ^ (comatch { preimage ^ b, reach ^ reflect }) truncate~inside
 }
 
-show let ▷_surjective
+show let ▽_surjective
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    fore: f surjective; hind: g surjective; (f ▷ g) surjective]
+    fore: f surjective; hind: g surjective; (f ▽ g) surjective]
   ^ {
     c ^
       truncate~squash truncate~out {

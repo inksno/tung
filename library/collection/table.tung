@@ -5,11 +5,11 @@ bring class/hath_cardinality.tung
 bring class/hath_contain.tung
 bring class/hath_equal_computed.tung
 bring collection/list.tung
-bring combinator.tung
 bring equal.tung
 bring finite/two.tung
 bring logic/and.tung
 bring oid/category.tung
+bring oid/semigroupoid.tung
 bring order/hath_bottom.tung
 bring type/option.tung
 
@@ -54,7 +54,7 @@ bizen: [@A: *; (A table) functor] {
     from_list leibnitz
       ({
         l: (A ∧ B) list ^ <{¨, l, _ functor~map f, _ functor~map g} =
-          (l ¨ (_ functor~map (f ▷ g)))
+          (l ¨ (_ functor~map (f ▽ g)))
       } recur list reflect {
         first, _, held ^ match first {
           a ⸴ b ^ ((a ⸴ (b f $ g)) ‥) leibnitz held
@@ -63,7 +63,7 @@ bizen: [@A: *; (A table) functor] {
 }
 
 bizen: [@A: *; (A table) hath_sift] {
-  (l from_list) sift predicate ^ l sift (project₁ ▷ predicate) $ from_list
+  (l from_list) sift predicate ^ l sift (project₁ ▽ predicate) $ from_list
 }
 
 bizen: [@A, @B: *; (A table B) hath_cardinality] {

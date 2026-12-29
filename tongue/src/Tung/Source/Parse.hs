@@ -759,8 +759,8 @@ namedParameter plicity token name tokens = do
   markRole (if sorted ty then "typeParameter" else "headerPattern") ["declaration"] token
   pure (Parameter plicity (Just name) ty, rest)
 
--- an implicit slot's bare-name arguments, as `➝` and `object` in
--- `@: ➝ category @object`, may bind inputs that nothing else bindeth, which only
+-- an implicit slot's bare-name arguments, as `→` and `object` in
+-- `@: → category @object`, may bind inputs that nothing else bindeth, which only
 -- name resolution can tell. the `input` modifier letteth the editor take one
 -- as a binder when no other name of its spelling is in scope.
 requirementInputs :: Result (Expression, [Token]) -> Result (Expression, [Token])

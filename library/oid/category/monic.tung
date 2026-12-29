@@ -2,8 +2,8 @@ bring equal.tung
 bring oid/category.tung
 
 ## monomorphism.
-show class monic: [@: object category; @b, @c: object; g: b ➝ c; *] {
-  cancel: [@a: object; f₀, f₁: a ➝ b; agree: (f₀ ▽ g) = (f₁ ▽ g); f₀ = f₁]
+show class monic: [@: object category; @b, @c: object; g: b → c; *] {
+  cancel: [@a: object; f₀, f₁: a → b; agree: (f₀ ▽ g) = (f₁ ▽ g); f₀ = f₁]
 }
 
 ## `identity` is monic.
@@ -13,7 +13,7 @@ bizen: [@: object category; @a: object;
   }
 
 ## monomorphisms compose to a monomorphism.
-bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c;
+bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c;
   @: f monic; @: g monic; (f ▽ g) monic] {
     h cancel k agree ^
       h cancel k
@@ -26,7 +26,7 @@ bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c;
 
 ## a morphism with a retraction is monic.
 show let split
-  : [@: object category; @a, @b: object; f: a ➝ b; g: b ➝ a;
+  : [@: object category; @a, @b: object; f: a → b; g: b → a;
     p: (f ▽ g) = (category~identity @object @_ @a); f monic]
   ^ {
     @_, h₀, h₁, agree ^ >{transit,

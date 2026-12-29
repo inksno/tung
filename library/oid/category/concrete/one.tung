@@ -5,7 +5,7 @@ bring oid/semigroupoid.tung
 
 ## the singleton category.
 bizen: 𝟙 semigroupoid {
-  _ ➝ _     ^ 𝟙,
+  _ → _     ^ 𝟙,
   _ ▽ _     ^ only,
   _ ▽_▽ _ _ ^ reflect
 }

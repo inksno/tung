@@ -77,8 +77,8 @@ let equivalent_to_≡
   ^ {
     j ^
       f equivalent {b ^ j (b d (b h) (b q))} {b ^ j (b s (b h) (b q))} {
-        b, a, p ^ {i ^ f forth_to_≡_fore g c d s h q e t b a p i j 1}
-      } {b, a, p ^ {i ^ f forth_to_≡_hind g c d s h q e t b a p i j}}
+        b, a, p ^ f forth_to_≡_fore g c d s h q e t b a p _ j 1
+      } {b, a, p ^ f forth_to_≡_hind g c d s h q e t b a p _ j}
   }
 
 ## two equivalences whose functions are joined are joined: being an
@@ -135,7 +135,7 @@ show let invert_to_≃
   : [@A, @B: *; f: [A; B]; g: [B; A]; f_g: [b: B; ((b g) f) ≡ b];
     g_f: [a: A; ((a f) g) ≡ a]; A ≃ B]
   ^ f equivalent g {b ^ (b f_g) symmetry} {
-    b, a, p ^ {i ^ f invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1}
+    b, a, p ^ f invert_middle g g_f b (b g) ((b f_g) symmetry) a p _ 1
   } {b, a, p ^ {i ^ {j ^ {k ^ {
     i = 0 ^ k ((j ((b f_g) symmetry)) f_g),
     i = 1 ^ k ((j p) f_g),
@@ -170,9 +170,8 @@ show let ≃_to_≡_to_≃: [@A, @B: *; e: A ≃ B; ((e ≃_to_≡) ≡_to_≃) 
 show let ≡_to_≃_to_≡: [@A, @B: *; p: A ≡ B; ((p ≡_to_≃) ≃_to_≡) ≡ p]
   ^ p induction {C, r ^ ((r ≡_to_≃) ≃_to_≡) ≡ r}
     ((≃_to_≡ leibnitz
-      (((A constant) ≡_to_≃) forth_to_≡ ≃_reflect {
-        i ^ {a ^ {_ ^ A} coerce i 1 a}
-      })) transit ≃_reflect_≃_to_≡)
+      (((A constant) ≡_to_≃) forth_to_≡ ≃_reflect {i ^ {_ ^ A} coerce i 1 _}))
+      transit ≃_reflect_≃_to_≡)
 
 ## univalence: the equivalences between two types are the paths between
 ## them. the paths lie in the universe above the types, which `≃` joineth

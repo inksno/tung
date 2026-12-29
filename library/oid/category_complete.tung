@@ -1,0 +1,13 @@
+bring oid/category.tung
+bring oid/category/functor.tung
+bring oid/category/limit.tung
+
+show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity
+
+## a complete category: every diagram `F` of a small shape hath a limit. how big
+## a shape may be is a universe level of the class, and it cannot be every
+## level: a category with a limit of every diagram as big as itself is little
+## more than an order.
+show class category_complete: [object: *; *] object category {
+  hath_limit: [@shape: *; @: shape category; F: shape ⇒ object; F limit]
+}

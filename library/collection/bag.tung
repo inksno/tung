@@ -72,7 +72,7 @@ let put_keys
         ((b ⊑ a) if ((b ⸴ (k next)) ‥ leftover)
           ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover))) ((b ⸴ k) ‥ (leftover put_entry a))
         project₀,
-      {c ^ (a ⊑ b) if c (b ‥ ((leftover put_entry a) ¨ project₀))} leibnitz
+      ((a ⊑ b) if _ (b ‥ ((leftover put_entry a) ¨ project₀))) leibnitz
         ((b ⊑ a) ¨_if ((b ⸴ (k next)) ‥ leftover)
           ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover)) project₀),
       {
@@ -134,7 +134,7 @@ let put_after
 let ⊑_nay_transit
   : [@: A order_total_decidable; a, b, c: A; below: (b ⊑ a) = yea;
     above: (c ⊑ a) = nay; (c ⊑ b) = nay]
-  ^ (c ⊑ b) inspect @𝟚 @{d ^ d = nay} {
+  ^ (c ⊑ b) inspect @𝟚 @(_ = nay) {
     yea, held ^ match ((c ⊑_yea_transit b a held below)
       symmetry) transit above {},
     nay, _ ^ reflect
@@ -323,7 +323,7 @@ let entries_equal_=
       let first: heads = yea
         ^ heads yea_if_fore (a… entries_equal_computed b…) equal
       yield >{transit,
-        {l ^ (a ⸴ k) ‥ l} leibnitz
+        ((a ⸴ k) ‥ _) leibnitz
           (a… entries_equal_= b…
             (heads yea_if_hind (a… entries_equal_computed b…) equal)),
         {n ^ (a ⸴ n) ‥ b…} leibnitz
@@ -478,17 +478,17 @@ bizen: [@: A order_total_decidable; (A bag) semilattice_lower] {
   ⊓            ^ meet,
   a ⊓_≤_fore b ^ {
     c ^
-      ((a count_⊓ b c) symmetry) rewrite @ℕ @_ @_ @{n ^ n ≤ (a count c)}
+      ((a count_⊓ b c) symmetry) rewrite @ℕ @_ @_ @(_ ≤ (a count c))
         ((a count c) ⊓_≤_fore (b count c))
   },
   a ⊓_≤_hind b ^ {
     c ^
-      ((a count_⊓ b c) symmetry) rewrite @ℕ @_ @_ @{n ^ n ≤ (b count c)}
+      ((a count_⊓ b c) symmetry) rewrite @ℕ @_ @_ @(_ ≤ (b count c))
         ((a count c) ⊓_≤_hind (b count c))
   },
   a ≤_⊓ b c ab ac ^ {
     d ^
-      ((b count_⊓ c d) symmetry) rewrite @ℕ @_ @_ @{n ^ (a count d) ≤ n}
+      ((b count_⊓ c d) symmetry) rewrite @ℕ @_ @_ @((a count d) ≤ _)
         ((a count d) ≤_⊓ (b count d) (c count d) (d ab) (d ac))
   }
 }
@@ -497,17 +497,17 @@ bizen: [@: A order_total_decidable; (A bag) semilattice_upper] {
   ⊔            ^ join,
   a ≤_⊔_fore b ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @{n ^ (a count c) ≤ n}
+      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @((a count c) ≤ _)
         ((a count c) ≤_⊔_fore (b count c))
   },
   a ≤_⊔_hind b ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @{n ^ (b count c) ≤ n}
+      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @((b count c) ≤ _)
         ((a count c) ≤_⊔_hind (b count c))
   },
   a ⊔_≤ b d ad bd ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @{n ^ n ≤ (d count c)}
+      ((a count_⊔ b c) symmetry) rewrite @ℕ @_ @_ @(_ ≤ (d count c))
         ((a count c) ⊔_≤ (b count c) (d count c) (c ad) (c bd))
   }
 }

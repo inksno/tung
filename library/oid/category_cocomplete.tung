@@ -1,0 +1,54 @@
+bring oid/category.tung
+bring oid/category/colimit.tung
+bring oid/category/cone.tung
+bring oid/category/dual.tung
+bring oid/category/functor.tung
+bring oid/category_complete.tung
+
+show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity
+
+## a cocomplete category: every diagram `F` of a small shape hath a colimit. how
+## big a shape may be is a universe level of the class, as in
+## `category_complete`.
+show class category_cocomplete: [object: *; *] object category {
+  hath_colimit: [@shape: *; @: shape category; F: shape ⇒ object; F colimit]
+}
+
+# a diagram in the dual, turned around.
+let turned
+  : [@: shape category; @: object category; F: shape ⇒ (object dual);
+    (shape dual) ⇒ object]
+  ^ comatch {
+    a object        ^ ((a unmake) F.object) unmake,
+    f map           ^ f F.map,
+    identity_map @a ^ F.identity_map @(a unmake),
+    f ▽_map g       ^ g F.▽_map f
+  }
+
+let turned_cone
+  : [@: shape category; @: object category; @F: shape ⇒ (object dual);
+    c: F cone; ((F turned) dual_⇒) cone]
+  ^ comatch {
+    apex              ^ c.apex,
+    project @a        ^ c.project @((a unmake) unmake),
+    f natural @a₀ @a₁ ^ f c.natural
+  }
+
+## the dual of a cocomplete category is complete, so a coproduct, a coequaliser,
+## and a pushout, which are limits in the dual, are found there.
+bizen: [@: object category_cocomplete; (object dual) category_complete] {
+  F hath_limit ^ (
+    let l ^ (F turned) hath_colimit
+    yield comatch {
+      cone ^ comatch {
+        apex              ^ l.apex,
+        project @a        ^ l.project @((a dual~make) dual~make),
+        f natural @a₀ @a₁ ^ f l.natural
+      },
+      c factor ^ (c turned_cone) l.factor,
+      c factor_▽ @a ^ (c turned_cone) l.factor_▽ @((a dual~make) dual~make),
+      g factor_unique h agree ^
+        g l.factor_unique h {@a ^ agree @((a unmake) unmake)}
+    }
+  )
+}

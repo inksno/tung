@@ -10,7 +10,7 @@ bring oid/category/limit/shape.tung
 ## the diagram of two morphisms `f` and `g` into one object: two sources, `yea`
 ## and `nay`, with an edge from each to the one target.
 show let diagram
-  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂;
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ → a₂; g: a₁ → a₂;
     ({_: 𝟚, _: 𝟙 ^ 𝟙} shape) ⇒ object]
   ^ {
     yea ^ a₀,
@@ -21,14 +21,14 @@ show let diagram
   }}
 
 show let pullback
-  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ ➝ a₂; g: a₁ ➝ a₂; *]
+  : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ → a₂; g: a₁ → a₂; *]
   ^ (f diagram g) limit
 
 ## the cone of two morphisms `h₀` and `h₁` that agree after `f` and `g`: a
 ## square.
 show let square
-  : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
-    h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
+  : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ → a₂; @g: a₁ → a₂;
+    h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
   ^ {
     yea ^ h₀,
     nay ^ h₁
@@ -41,16 +41,16 @@ show let square
 ## agree after `f` and `g`, through which every two such morphisms factor
 ## by exactly one.
 show let make
-  : [@: object category; @a₀, @a₁, @a₂: object; @f: a₀ ➝ a₂; @g: a₁ ➝ a₂;
-    apex: object; project₀: apex ➝ a₀; project₁: apex ➝ a₁;
+  : [@: object category; @a₀, @a₁, @a₂: object; @f: a₀ → a₂; @g: a₁ → a₂;
+    apex: object; project₀: apex → a₀; project₁: apex → a₁;
     agree: (project₀ ▽ f) = (project₁ ▽ g);
-    factor: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
-      b ➝ apex];
-    factor_▽₀: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+    factor: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+      b → apex];
+    factor_▽₀: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
       ((h₀ factor h₁ agree) ▽ project₀) = h₀];
-    factor_▽₁: [@b: object; h₀: b ➝ a₀; h₁: b ➝ a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+    factor_▽₁: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
       ((h₀ factor h₁ agree) ▽ project₁) = h₁];
-    factor_unique: [@b: object; k₀, k₁: b ➝ apex;
+    factor_unique: [@b: object; k₀, k₁: b → apex;
       agree₀: (k₀ ▽ project₀) = (k₁ ▽ project₀);
       agree₁: (k₀ ▽ project₁) = (k₁ ▽ project₁); k₀ = k₁]; f pullback g]
   ^ (

@@ -120,9 +120,8 @@ one concept taketh one word across the library:
   `_commute_hind`, by the pair it exchangeth, as `·_commute_hind` for
   `(a · b) · c = (a · c) · b`. `swap` exchangeth a pair, two sums, or two rows.
 - what goeth between two objects of a category is a `morphism`, in names and
-  prose alike, as `u.morphism` of a universal morphism `u`; `➝` giveth a
-  category's morphisms. `arrow` nameth only the symbol `→` of a function
-  type.
+  prose alike, as `u.morphism` of a universal morphism `u`; `→` giveth
+  them, functions among them. `arrow` nameth only that symbol.
 - a boolean order, which a program decideth, is `⊑`, with `⊏` its strict form.
   an order that is a proposition is `≤`, with `<` its strict form, as in
   `order` and a `continuum`, and `<` on `ℕ`. the meet and the join of a

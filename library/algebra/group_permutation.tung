@@ -1,99 +1,73 @@
-bring algebra/group_add.tung
-bring algebra/hath_add.tung
-bring algebra/hath_negate.tung
-bring algebra/hath_zero.tung
-bring algebra/monoid_add.tung
-bring algebra/semigroup_add.tung
+bring algebra/group_automorphism.tung
+bring algebra/group_homomorphism.tung
+bring algebra/group_multiply.tung
 bring equal.tung
 bring homotopy/quotient.tung
-bring homotopy/truth.tung
+bring oid/category/concrete/set.tung
+bring oid/category/isomorphism.tung
 bring relation/function.tung
 
-# the permutations of a set, which are its bijections with itself, are a group:
-# `e + h` is `e`, then `h`. that a type is a set is not found by search, so the
-# group is a value and no bizen.
-let make
-  : [@A, @B: *; f: [A; B]; g: [B; A]; f_g: [a: A; ((a f) g) = a];
-    g_f: [b: B; ((b g) f) = b]; A ⤖ B]
-  ^ comatch { forth ^ f, back ^ g, forth_back ^ f_g, back_forth ^ g_f }
+# cayley's theorem: every group is one of permutations. the permutations of a
+# set are its automorphisms in the category of sets.
+let set_of: [@A: *; A_is_set: A is_set; set~object] ^ comatch {
+  carrier        ^ A,
+  carrier_is_set ^ A_is_set
+}
 
-let make_extend
-  : [@A, @B: *; A_is_set: A is_set; B_is_set: B is_set; @f₀, @f₁: [A; B];
-    @g₀, @g₁: [B; A]; f₀_=: f₀ = f₁; g₀_=: g₀ = g₁;
-    f₀_g₀: [a: A; ((a f₀) g₀) = a]; g₀_f₀: [b: B; ((b g₀) f₀) = b];
-    f₁_g₁: [a: A; ((a f₁) g₁) = a]; g₁_f₁: [b: B; ((b g₁) f₁) = b];
-    (f₀ make g₀ f₀_g₀ g₀_f₀) = (f₁ make g₁ f₁_g₁ g₁_f₁)]
-  ^ match f₀_=, g₀_= {
-    reflect, reflect ^
-      (f₀ make g₀) equal~leibnitz_both
-        ({a ^ ((a f₀_g₀) (A_is_set =_is_proposition) (a f₁_g₁)) ≡_to_=}
-          equal~extend)
-        ({b ^ ((b g₀_f₀) (B_is_set =_is_proposition) (b g₁_f₁)) ≡_to_=}
-          equal~extend)
-  }
+## the permutations of a set.
+show let permutation: [@A: *; A_is_set: A is_set; *]
+  ^ (A_is_set set_of) ≅ (A_is_set set_of)
 
-## two bijections of sets that send every value alike are equal.
-show let ⤖_agree
-  : [@A, @B: *; A_is_set: A is_set; B_is_set: B is_set; e, h: A ⤖ B;
-    forth_=: [a: A; (a e.forth) = (a h.forth)]; e = h]
-  ^ A_is_set make_extend B_is_set (forth_= equal~extend)
-    ({
-      b ^ >{equal~transit,
-        ((b e.back) h.forth_back) equal~symmetry,
-        h.back equal~leibnitz (((b e.back) forth_=) equal~symmetry),
-        h.back equal~leibnitz (b e.back_forth)
+show let permutation_group
+  : [@A: *; A_is_set: A is_set; (A_is_set permutation) group_·]
+  ^ (A_is_set set_of) automorphism
+
+## multiplying by `a` on the right, a permutation of a group.
+show let shift
+  : [@: carrier group_·; carrier_is_set: carrier is_set; a: carrier;
+    carrier_is_set permutation]
+  ^ (carrier_is_set set_of) ⤖_to_≅ (carrier_is_set set_of)
+    (comatch {
+      b forth      ^ b · a,
+      b back       ^ b · (a /),
+      b forth_back ^ >{equal~transit,
+        b ·_· a (a /),
+        (b ·) equal~leibnitz (a ·_/),
+        b ·_one
+      },
+      b back_forth ^ >{equal~transit,
+        b ·_· (a /) a,
+        (b ·) equal~leibnitz (a /_·),
+        b ·_one
       }
-    } equal~extend) e.forth_back e.back_forth h.forth_back h.back_forth
+    })
 
-## the group of the permutations of a set.
-show let permutation: [@A: *; A_is_set: A is_set; (A ⤖ A) group_+] ^ (
-  let agree: [e, h: A ⤖ A; forth_=: [a: A; (a e.forth) = (a h.forth)]; e = h]
-    ^ A_is_set ⤖_agree A_is_set e h forth_=
-  let semigroup: (A ⤖ A) semigroup_+
-    ^ semigroup_+_make @(A ⤖ A) @(⤖_transit hath_+_make) {
-      e, h, k ^
-        ((e ⤖_transit h) ⤖_transit k) agree (e ⤖_transit (h ⤖_transit k)) {
-          _ ^ equal~reflect
-        }
+# the group of the permutations is not found by search, so it is a named input.
+let into
+  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·; *]
+  ^ domain homomorphism codomain
+
+## multiplying by a product is multiplying by the one, then by the other.
+show let shift_homomorphism
+  : [@: carrier group_·; carrier_is_set: carrier is_set;
+    into @carrier @(carrier_is_set permutation) @_ @(carrier_is_set
+      permutation_group)]
+  ^ comatch {
+    main       ^ carrier_is_set shift,
+    a ·_main b ^
+      ((a · b) (carrier_is_set shift)) ≅_agree
+        ((a (carrier_is_set shift)) ≅_transit (b (carrier_is_set shift)))
+        ({c ^ (c ·_· a b) equal~symmetry} equal~extend)
+  }
+
+## different values shift differently, so no two are one permutation.
+show let shift_injective
+  : [@: carrier group_·; carrier_is_set: carrier is_set;
+    (carrier_is_set shift) injective]
+  ^ {
+    a, b, equal ^ >{equal~transit,
+      (a one_·) equal~symmetry,
+      {e: carrier_is_set permutation ^ one e.forth} equal~leibnitz equal,
+      b one_·
     }
-  let monoid: (A ⤖ A) monoid_+
-    ^ monoid_+_make @(A ⤖ A) @semigroup @(⤖_reflect hath_zero_make) {
-      e ^ (⤖_reflect ⤖_transit e) agree e {_ ^ equal~reflect}
-    } {e ^ (e ⤖_transit ⤖_reflect) agree e {_ ^ equal~reflect}}
-  yield group_+_make @(A ⤖ A) @monoid @(⤖_symmetry hath_-_make) {
-    e ^ (e ⤖_transit (e ⤖_symmetry)) agree ⤖_reflect e.forth_back
   }
-)
-
-## adding `a` on the right, a permutation of a group.
-show let shift: [@: carrier group_+; a: carrier; carrier ⤖ carrier] ^ comatch {
-  b forth      ^ b + a,
-  b back       ^ b + (a -),
-  b forth_back ^ >{equal~transit,
-    b +_+ a (a -),
-    (b +) equal~leibnitz (a +_-),
-    b +_zero
-  },
-  b back_forth ^ >{equal~transit,
-    b +_+ (a -) a,
-    (b +) equal~leibnitz (a -_+),
-    b +_zero
-  }
-}
-
-## adding a sum is adding the one, then the other.
-show let shift_+
-  : [@: carrier group_+; carrier_is_set: carrier is_set; a, b: carrier;
-    ((a + b) shift) = ((a shift) ⤖_transit (b shift))]
-  ^ carrier_is_set ⤖_agree carrier_is_set ((a + b) shift)
-    ((a shift) ⤖_transit (b shift)) {c ^ (c +_+ a b) equal~symmetry}
-
-## cayley's theorem: every group is one of permutations of itself, since
-## different values shift differently, and `shift_+` keepeth sums.
-show let shift_injective: [@: carrier group_+; (shift @carrier) injective] ^ {
-  a, b, equal ^ >{equal~transit,
-    (a zero_+) equal~symmetry,
-    {e: carrier ⤖ carrier ^ zero e.forth} equal~leibnitz equal,
-    b zero_+
-  }
-}

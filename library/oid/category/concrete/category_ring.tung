@@ -4,17 +4,14 @@ bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring oid/category/concrete.tung
+bring oid/category/concrete/set.tung
 
 # the category of rings and the homomorphisms between them, which need not keep
 # `one`.
 
 ## a ring, whose values form a set: a homomorphism is then known by its
 ## function.
-show bundle object: * {
-  carrier       : *,
-  carrier_is_set: carrier is_set,
-  structure     : carrier ring
-}
+show bundle object: * set~object { structure: carrier ring }
 
 # a ring in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
@@ -49,19 +46,18 @@ let after
 let itself: [@domain: *; @first: domain ring; domain homomorphism domain]
   ^ ring_homomorphism~identity
 
-bizen: object concrete {
-  a carrier        ^ a.carrier,
-  a carrier_is_set ^ a.carrier_is_set,
-  a morphism b     ^
+bizen: object concrete set~object {
+  a forget     ^ a.object,
+  a morphism b ^
     between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
-  f function  ^ f.main,
-  agree @a @b ^
+  f forget_map ^ f.main,
+  agree @a @b  ^
     b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
       @(a.structure) @(b.structure),
   compose @a @b @c ^
     after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
       @(c.structure),
-  itself @a            ^ itself @(a.carrier) @(a.structure),
-  _ function_compose _ ^ reflect,
-  function_itself      ^ reflect
+  itself @a       ^ itself @(a.carrier) @(a.structure),
+  _ forget_▽ _    ^ reflect,
+  forget_identity ^ reflect
 }

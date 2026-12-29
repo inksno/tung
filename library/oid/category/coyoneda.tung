@@ -6,7 +6,7 @@ bring oid/semigroupoid.tung
 
 ## the coyoneda lemma.
 show type coyoneda: [@: object semigroupoid; F: [object; *]; a: object; *] {
-  make: [@b: object; b F; b ➝ a; F coyoneda a]
+  make: [@b: object; b F; b → a; F coyoneda a]
 }
 
 ## a coyoneda's functor: mapping composeth the waiting morphism.

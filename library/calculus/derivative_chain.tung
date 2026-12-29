@@ -9,6 +9,7 @@ bring calculus/size.tung
 bring collection/list.tung
 bring equal.tung
 bring homotopy/truncate.tung
+bring oid/semigroupoid.tung
 
 # the chain rule: the hind function erreth by a share of the fore's rise,
 # and its slope multiplieth the fore's error.
@@ -45,7 +46,7 @@ let inner
     (_ + ((k · s) -)) leibnitz (o monoid_multiply~·_one)
   }
 
-let local_▷
+let local_▽
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
     d: ((one + i.main) + j.main) share e; r: (g₀ local f₀ a b c d.main) radius;
@@ -71,7 +72,7 @@ let local_▷
     )
   }
 
-let open_▷
+let open_▽
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
     d: ((one + i.main) + j.main) share e;
@@ -85,7 +86,7 @@ let open_▷
     yield {
       r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a′ b′ (c f₀) d.main)
         radius ^
-        g₀ local_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
+        g₀ local_▽ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
           (r.main lesser~make (q.main · ((one + i.main) reciprocate more))
             r.main_positive
             (q.main positive_· ((one + i.main) reciprocate more) q.main_positive
@@ -105,7 +106,7 @@ let shared
       : [d: ((one + i.main) + j.main) share e;
         (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
           truncate]
-      ^ g₀ open_▷ f₀ g₁ f₁ a b a′ b′ c e into i j d
+      ^ g₀ open_▽ f₀ g₁ f₁ a b a′ b′ c e into i j d
         (c fore held d.main d.main_positive)
         ((c f₀) hind (c into held) d.main d.main_positive)
     yield
@@ -117,7 +118,7 @@ let shared
 ## the chain rule: a function after another hath the derivatives multiplied,
 ## the hind's taken where the fore leadeth. `f₀` must keep within the
 ## interval on which `f₁` hath its derivative.
-show let ∂_▷
+show let ∂_▽
   : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
     hind: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]

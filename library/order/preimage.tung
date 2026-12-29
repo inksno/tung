@@ -1,7 +1,7 @@
-bring combinator.tung
 bring equal.tung
 bring homotopy/truth.tung
 bring mockingbird.tung
+bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 
 # the preimage of a subset, a function into `truth`, and what it keepeth.
@@ -18,9 +18,9 @@ show let identity_preimage
   ^ reflect
 
 ## the preimage by a composite is the preimage of the preimage.
-show let ▷_preimage
+show let ▽_preimage
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    p: [codomain; truth]; ((f ▷ g) preimage p) = >{preimage, f, g, p}]
+    p: [codomain; truth]; ((f ▽ g) preimage p) = >{preimage, f, g, p}]
   ^ reflect
 
 ## a preimage keepeth the order.

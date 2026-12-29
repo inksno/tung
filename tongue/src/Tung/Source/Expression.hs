@@ -47,11 +47,28 @@ patternChecker :: K.Environment -> Names -> Patterns.ExpressionChecker
 patternChecker environment names =
   Patterns.ExpressionChecker environment names (inferExpression environment names) (\scope annotation -> snd <$> inferAnnotation environment names scope annotation) (checkExpression environment names) (\scope -> applyTo environment names scope Nothing) (solveDeterminedInstances environment names)
 
--- whether a slot type applieth a class, as `➝ category @object`.
-appliesClass :: Names -> Expression -> Bool
-appliesClass names = \case
-  Application (Name name) _ -> maybe False (`Map.member` nameClasses names) (lookupName name names >>= bindingSymbol)
-  _ -> False
+-- how slot types use the visible classes, as `→ category @object`.
+classUses :: Names -> ClassUses
+classUses names =
+  ClassUses
+    { appliesClass = isJust . applied,
+      classNeeds = \ty -> [at arguments use | Just (_, ClassInfo {classRequirements}, arguments) <- [applied ty], use <- classRequirements, fits arguments use],
+      classGives = \ty -> concat [spelled symbol arguments : [at arguments use | use <- classHoldings, fits arguments use] | Just (symbol, ClassInfo {classHoldings}, arguments) <- [applied ty]]
+    }
+  where
+    applied = \case
+      Application (Name name) arguments
+        | Just symbol <- lookupName name names >>= bindingSymbol,
+          Just info <- Map.lookup symbol (nameClasses names) ->
+            Just (symbol, info, [unplaced argument | Argument Explicit argument <- arguments])
+      _ -> Nothing
+    -- a name is compared without its source position.
+    unplaced = \case
+      Name name -> Name name
+      argument -> argument
+    fits arguments (ClassUse _ positions) = all (< length arguments) positions
+    at arguments (ClassUse binding positions) = maybe Inferred (\symbol -> spelled symbol (map (arguments !!) positions)) (bindingSymbol binding)
+    spelled symbol arguments = Application (Name (requiredName symbol)) (map (Argument Explicit) arguments)
 
 -- a let's requirements bind their unbound inputs in its header, and the
 -- lambda the parser lowered from the header's first bracket bindeth them in
@@ -61,9 +78,9 @@ bindDefinitionRequirements :: Names -> (String -> Bool) -> Expression -> Express
 bindDefinitionRequirements names known body = \case
   Located span annotation -> first (Located span) (bindDefinitionRequirements names known body annotation)
   Product written result ->
-    let bound = bindRequirementInputs known (appliesClass names) written
-        inputs = Set.fromList [name | Parameter {parameterName = Just name} <- bound]
-        rest = bindRequirementChain (\name -> Set.member name inputs || known name) (appliesClass names) result
+    let bound = bindRequirementInputs known uses emptyHeader written
+        uses = classUses names
+        rest = bindRequirementChain known uses (extendHeader uses bound emptyHeader) result
      in ( Product bound rest,
           case body of
             Lambda binders inner | length bound /= length written -> Lambda (interleave bound written binders) inner
@@ -84,11 +101,11 @@ bindDefinitionRequirements names known body = \case
 -- its brackets, so a type's uniform parameters and a bizen's written names
 -- count them as elaboration doth.
 bindHeaderRequirements :: Names -> Set.Set String -> Expression -> Expression
-bindHeaderRequirements names declared = bindRequirementChain (knownName names declared) (appliesClass names)
+bindHeaderRequirements names declared = bindRequirementChain (knownName names declared) (classUses names) emptyHeader
 
 -- a class header's requirements bind their unbound inputs as class parameters.
 bindParameterRequirements :: Names -> Set.Set String -> [Parameter] -> [Parameter]
-bindParameterRequirements names declared = bindRequirementInputs (knownName names declared) (appliesClass names)
+bindParameterRequirements names declared = bindRequirementInputs (knownName names declared) (classUses names) emptyHeader
 
 knownName :: Names -> Set.Set String -> String -> Bool
 knownName names declared name = Set.member name declared || isJust (lookupName name names)
@@ -505,7 +522,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       _ -> False
     -- a case function cannot split an input whose type is still a hole, nor
     -- read inputs from a type that is one or waiteth on one, as the morphisms
-    -- `a ➝ b` of a category whose dictionary the result nameth.
+    -- `a → b` of a category whose dictionary the result nameth.
     unknownCaseInput expression domain = case expression of
       Comatch Nothing _ -> isJust . E.metaSpine <$> E.force domain
       _ | yieldsComatch expression -> E.mentionsHole context domain
@@ -533,7 +550,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       _ -> False
     -- a lambda is checked in place when an input's type is only a hole,
     -- which its body may fix. one whose own type, or an unannotated input's
-    -- type, waiteth on a hole, as a morphism `a ➝ b` of a category whose
+    -- type, waiteth on a hole, as a morphism `a → b` of a category whose
     -- dictionary the result nameth, can neither bind nor apply that input,
     -- so it waiteth like a case function.
     blockedBinder current binders@(Binder {binderPlicity, binderAnnotation} : rest) ty =
@@ -622,7 +639,7 @@ checkExpression environment names scope (Located span inner) expected = E.locate
   recordWritten span inner term
   pure term
 -- the expected type is forced to choose a rule, but an inferred expression
--- meeteth it folded: a folded `a ➝ b` unifieth with another by inputs, as
+-- meeteth it folded: a folded `a → b` unifieth with another by inputs, as
 -- lean's same-head check doth, where both forced may be stuck apart.
 checkExpression environment names scope expression folded = E.force folded >>= check
   where

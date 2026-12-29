@@ -22,18 +22,18 @@ show bundle ⊣: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
 ## left transposition.
 show let ♭
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
-    @adjoint: F ⊣ G; @: a: A; @: b: B; f: a ➝ (b G.object); (a F.object) ➝ b]
+    @adjoint: F ⊣ G; @: a: A; @: b: B; f: a → (b G.object); (a F.object) → b]
   ^ (f F.map) semigroupoid~▽ (b adjoint.counit.main)
 
 ## right transposition.
 show let ♯
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
-    @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.object) ➝ b; a ➝ (b G.object)]
+    @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.object) → b; a → (b G.object)]
   ^ (a adjoint.unit.main) semigroupoid~▽ (g G.map)
 
 show let ♯_♭
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b: B; g: (a F.object) ➝ b; ((g ♯ @adjoint) ♭ @adjoint) = g]
+    @b: B; g: (a F.object) → b; ((g ♯ @adjoint) ♭ @adjoint) = g]
   ^ (
     let up ^ (a adjoint.unit.main) F.map
     let back ^ (g G.map) F.map
@@ -50,7 +50,7 @@ show let ♯_♭
 
 show let ♭_♯
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b: B; f: a ➝ (b G.object); ((f ♭ @adjoint) ♯ @adjoint) = f]
+    @b: B; f: a → (b G.object); ((f ♭ @adjoint) ♯ @adjoint) = f]
   ^ (
     let across ^ (f F.map) G.map
     let down ^ (b adjoint.counit.main) G.map
@@ -67,7 +67,7 @@ show let ♭_♯
 
 show let ♭_▽
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b₀, @b₁: B; f: a ➝ (b₀ G.object); k: b₀ ➝ b₁;
+    @b₀, @b₁: B; f: a → (b₀ G.object); k: b₀ → b₁;
     ((f semigroupoid~▽ (k G.map)) ♭ @adjoint) =
       ((f ♭ @adjoint) semigroupoid~▽ k)]
   ^ (
@@ -84,7 +84,7 @@ show let ♭_▽
 
 show let ♯_▽
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b₀, @b₁: B; g: (a F.object) ➝ b₀; k: b₀ ➝ b₁;
+    @b₀, @b₁: B; g: (a F.object) → b₀; k: b₀ → b₁;
     ((g semigroupoid~▽ k) ♯ @adjoint) =
       ((g ♯ @adjoint) semigroupoid~▽ (k G.map))]
   ^ (((a adjoint.unit.main) semigroupoid~▽ _) leibnitz (g G.▽_map k)) transit

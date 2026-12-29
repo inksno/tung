@@ -16,13 +16,13 @@ bring oid/semigroupoid.tung
 ## a transformation from each morphism out of `a` to `F`: the components of a
 ## natural transformation from `a hom_⇒`, without their naturality.
 show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
-  ^ [@b: object; a ➝ b; b F]
+  ^ [@b: object; a → b; b F]
 
 ## the morphisms from `a`: a functor to the category of functions taking each
-## object `b` to `a ➝ b` and each morphism to composing with it.
+## object `b` to `a → b` and each morphism to composing with it.
 show let hom_⇒: [@: object category; a: object; object ⇒ *] ^ comatch {
-  object          ^ a ➝,
-  g map           ^ {f ^ f semigroupoid~▽ g},
+  object          ^ a →,
+  g map           ^ _ semigroupoid~▽ g,
   identity_map @b ^ ▽_identity extend,
   g ▽_map h       ^ {f ^ (f ▽_▽ g h) symmetry} extend
 }

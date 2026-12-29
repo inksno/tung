@@ -80,10 +80,10 @@ show let sequence_=
 
 let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ^ {
   m, n ^ (
-    let zero_modulus: (zero ⊑ (m modulus n)) = yea ^ {r ^ r ⊑ (m modulus n)}
-      yea_transport ((zero @ℚ) +_zero)
-      (zero +_⊑_+ (m unit) zero (n unit) (m unit_nonnegative)
-        (n unit_nonnegative))
+    let zero_modulus: (zero ⊑ (m modulus n)) = yea
+      ^ (_ ⊑ (m modulus n)) yea_transport ((zero @ℚ) +_zero)
+        (zero +_⊑_+ (m unit) zero (n unit) (m unit_nonnegative)
+          (n unit_nonnegative))
     yield {r ^ (r ‖) ⊑ (m modulus n)} yea_transport ((q -+_cancel) symmetry)
       zero_modulus
   )
@@ -112,7 +112,7 @@ let -_regular: [a: ℝ; {n: ℕ ^ (a approximate n) -} regular] ^ {
     }
     let ‖_=: (((a_m -) -+ (a_n -)) ‖) = ((a_m -+ a_n) ‖)
       ^ (‖ leibnitz difference_=) transit (a_n -+_‖_commute a_m)
-    yield {r ^ r ⊑ (m modulus n)} yea_transport (‖_= symmetry)
+    yield (_ ⊑ (m modulus n)) yea_transport (‖_= symmetry)
       (a approximate_regular m n)
   )
 }
@@ -201,8 +201,8 @@ show let approximate_⊑_cap
     let split_‖: ((aₙ ‖) ⊑ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))) = yea ^ {
       r ^ (r ‖) ⊑ ((a₀ ‖) + ((a₀ -+ aₙ) ‖))
     } yea_transport (a₀ +_-+_cancel aₙ) (a₀ ‖_+ (a₀ -+ aₙ))
-    let u₀_one: ((0 unit) ⊑ one) = yea ^ {r ^ r ⊑ one} yea_transport
-      (zero_unit symmetry) (one ⊑_reflect)
+    let u₀_one: ((0 unit) ⊑ one) = yea
+      ^ (_ ⊑ one) yea_transport (zero_unit symmetry) (one ⊑_reflect)
     let modulus_two: ((0 modulus n) ⊑ (2 to @ℚ)) = yea
       ^ ((0 modulus n) ⊑ _) yea_transport (1 to_+ 1)
         ((0 unit) +_⊑_+ one (n unit) one u₀_one (n unit_⊑_one))
@@ -267,11 +267,10 @@ let ·_regular
           (((a_i -+ a_j) ‖) ·_⊑_·_nonnegative (i modulus j) (b_i ‖) c_bound
             (a approximate_regular i j) bi_le ((a_i -+ a_j) ‖_nonnegative)
             c_nonnegative)
-      let modulus_nonnegative: (zero ⊑ (i modulus j)) = yea ^ {
-        r ^ r ⊑ (i modulus j)
-      } yea_transport ((zero @ℚ) +_zero)
-        (zero +_⊑_+ (i unit) zero (j unit) (i unit_nonnegative)
-          (j unit_nonnegative))
+      let modulus_nonnegative: (zero ⊑ (i modulus j)) = yea
+        ^ (_ ⊑ (i modulus j)) yea_transport ((zero @ℚ) +_zero)
+          (zero +_⊑_+ (i unit) zero (j unit) (i unit_nonnegative)
+            (j unit_nonnegative))
       let hind_term
         : (((a_j ‖) · ((b_i -+ b_j) ‖)) ⊑ (c_bound · (i modulus j))) = yea
         ^ (a_j ‖) ·_⊑_·_nonnegative c_bound ((b_i -+ b_j) ‖) (i modulus j) aj_le

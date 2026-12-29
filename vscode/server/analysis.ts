@@ -158,7 +158,7 @@ const compilerRoles = (
   }
   return { roles, callableConstructors, inputs };
 };
-// a requirement's bare-name argument, as `object` in `@: ➝ category @object`, bindeth
+// a requirement's bare-name argument, as `object` in `@: → category @object`, bindeth
 // an input when nothing else bindeth its name, which only resolution can
 // tell. each is kept apart from the definitions and seen from itself to its
 // declaration's end.

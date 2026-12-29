@@ -12,6 +12,7 @@ bring collection/list.tung
 bring equal.tung
 bring logic/and.tung
 bring number/natural.tung
+bring oid/semigroupoid.tung
 
 # the exponent, the power series with every coefficient one. it is its own
 # derivative, and the laws of powers follow, since what they compare hath the
@@ -33,7 +34,7 @@ show let ∂_exponent: [@: R continuum; a, b: R; (exponent @R) ∂ exponent a b]
 let shifted
   : [@: R continuum; c, a, b: R;
     {x ^ ((x + c) exponent) · (one + zero)} ∂ {x ^ (x + c) exponent} a b]
-  ^ {_ ^ one + zero} ∂_▷ {x ^ x + c} exponent exponent a b (a + c) (b + c) {
+  ^ {_ ^ one + zero} ∂_▽ (_ + c) exponent exponent a b (a + c) (b + c) {
     x, x_in ^
       ((x_in project₀) as
         (>{‥, a, x, c, list~empty} solve (v₁ + (v₀ -))
@@ -48,7 +49,7 @@ let shifted
 let mirrored
   : [@: R continuum; a, b: R;
     {x ^ ((x -) exponent) · (one -)} ∂ {x ^ (x -) exponent} a b]
-  ^ {_ ^ one -} ∂_▷ - exponent exponent a b (b -) (a -) {
+  ^ {_ ^ one -} ∂_▽ - exponent exponent a b (b -) (a -) {
     x, x_in ^
       ((x_in project₁) as
         (>{‥, x, b, list~empty} solve (v₁ + (v₀ -)) ((v₀ -) + ((v₁ -) -))

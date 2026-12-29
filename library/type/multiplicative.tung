@@ -3,11 +3,20 @@ bring algebra/monoid_multiply.tung
 bring algebra/semigroup_add.tung
 bring algebra/semigroup_multiply.tung
 bring equal.tung
+bring relation/function.tung
 
 ## a value whose `·`, `one`, and `/` are `+`, `zero`, and `-` in `A`.
 show type multiplicative: [A: *; *] { make: [A; A multiplicative] }
 
 show let unmake: [@A: *; a make: A multiplicative; A] ^ a
+
+## the wrapper holdeth as many values as `A`, so it is finite when `A` is.
+show let unmake_⤖: [@A: *; (A multiplicative) ⤖ A] ^ comatch {
+  forth               ^ unmake,
+  back                ^ make,
+  (_ make) forth_back ^ reflect,
+  _ back_forth        ^ reflect
+}
 
 bizen: [@: A semigroup_+; (A multiplicative) semigroup_·] {
   (a make) · (b make)            ^ (a + b) make,

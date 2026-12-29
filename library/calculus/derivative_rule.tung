@@ -17,7 +17,7 @@ bring homotopy/truncate.tung
 let zero_within
   : [@: R continuum; e, s, w: R; e_positive: e positive;
     s_nonnegative: s nonnegative; none: w = zero; w within (e · s)]
-  ^ (none symmetry) rewrite @R @zero @w @{v ^ v within (e · s)}
+  ^ (none symmetry) rewrite @R @zero @w @(_ within (e · s))
     ((e · s) within_centre
       ((e_positive positive_to_nonnegative) multiply s_nonnegative))
 

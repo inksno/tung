@@ -953,8 +953,8 @@ show let ⊑_‖_self: [a: ℚ; (a ⊑ (a ‖)) = yea]
     yea, _          ^ a ⊑_reflect,
     nay, a_negative ^ (
       let a_⊑_zero: (a ⊑ zero) = yea ^ zero ⊑_flip a a_negative
-      let zero_⊑_na: (zero ⊑ (a -)) = yea ^ {q ^ q ⊑ (a -)} yea_transport zero_-
-        (a -_⊑ zero a_⊑_zero)
+      let zero_⊑_na: (zero ⊑ (a -)) = yea
+        ^ (_ ⊑ (a -)) yea_transport zero_- (a -_⊑ zero a_⊑_zero)
       yield a ⊑_yea_transit zero (a -) a_⊑_zero zero_⊑_na
     )
   }
@@ -993,9 +993,9 @@ show let ‖_-: [a: ℚ; ((a -) ‖) = (a ‖)] ^ (
     ^ (a -) ⊑_‖ (a ‖) (a -_⊑ (a ‖) (a ⊑_‖_self)) (a -_⊑_‖_self)
   let backward: ((a ‖) ⊑ ((a -) ‖)) = yea
     ^ a ⊑_‖ ((a -) ‖)
-      ({q ^ (((a -) ‖) -) ⊑ q} yea_transport (a -_-)
+      (((((a -) ‖) -) ⊑ _) yea_transport (a -_-)
         ((a -) -_⊑ ((a -) ‖) ((a -) ⊑_‖_self)))
-      ({q ^ q ⊑ ((a -) ‖)} yea_transport (a -_-) ((a -) -_⊑_‖_self))
+      ((_ ⊑ ((a -) ‖)) yea_transport (a -_-) ((a -) -_⊑_‖_self))
   yield ((a -) ‖) ⊑_= (a ‖) forward backward
 )
 
@@ -1009,10 +1009,10 @@ show let ‖_+: [a, b: ℚ; (((a + b) ‖) ⊑ ((a ‖) + (b ‖))) = yea] ^ (
     ^ a +_⊑_+ (a ‖) b (b ‖) (a ⊑_‖_self) (b ⊑_‖_self)
   let negated: (((a ‖) + (b ‖)) -) = (((a ‖) -) + ((b ‖) -))
     ^ ((a ‖) -_over_+ (b ‖)) transit (((b ‖) -) +_commute ((a ‖) -))
-  let lower: ((((a ‖) + (b ‖)) -) ⊑ (a + b)) = yea ^ {q ^ q ⊑ (a + b)}
-    yea_transport (negated symmetry)
-    (((a ‖) -) +_⊑_+ a ((b ‖) -) b (a ‖_⊑_lower (a ‖) ((a ‖) ⊑_reflect))
-      (b ‖_⊑_lower (b ‖) ((b ‖) ⊑_reflect)))
+  let lower: ((((a ‖) + (b ‖)) -) ⊑ (a + b)) = yea
+    ^ (_ ⊑ (a + b)) yea_transport (negated symmetry)
+      (((a ‖) -) +_⊑_+ a ((b ‖) -) b (a ‖_⊑_lower (a ‖) ((a ‖) ⊑_reflect))
+        (b ‖_⊑_lower (b ‖) ((b ‖) ⊑_reflect)))
   yield (a + b) ⊑_‖ ((a ‖) + (b ‖)) lower upper
 )
 
@@ -1043,7 +1043,7 @@ let ‖_yea: [a: ℚ; a_nonnegative: (zero ⊑ a) = yea; (a ‖) = a]
   ^ (_ if a (a -)) leibnitz a_nonnegative
 
 let -_nonnegative: [a: ℚ; a_negative: (zero ⊑ a) = nay; (zero ⊑ (a -)) = yea]
-  ^ {q ^ q ⊑ (a -)} yea_transport zero_- (a -_⊑ zero (zero ⊑_flip a a_negative))
+  ^ (_ ⊑ (a -)) yea_transport zero_- (a -_⊑ zero (zero ⊑_flip a a_negative))
 
 ## what holdeth of the values not below `zero`, and of a value whose negation it
 ## holdeth of, holdeth of every value.
@@ -1083,8 +1083,8 @@ show let ‖_·: [a, b: ℚ; ((a · b) ‖) = ((a ‖) · (b ‖))] ^ {
 ## a bound on a difference shifteth to a bound on its hind term.
 show let -+_⊑_shift
   : [a, c, e: ℚ; below: ((a -+ c) ⊑ e) = yea; (c ⊑ (a + e)) = yea]
-  ^ {q ^ q ⊑ (a + e)} yea_transport (a +_-+_cancel c)
-  (a +_⊑_+ a (a -+ c) e (a ⊑_reflect) below)
+  ^ (_ ⊑ (a + e)) yea_transport (a +_-+_cancel c)
+    (a +_⊑_+ a (a -+ c) e (a ⊑_reflect) below)
 
 ## a lower bound on a difference shifteth to an upper bound on a sum.
 show let ⊑_-+_shift
@@ -1102,7 +1102,7 @@ show let ⊑_+_shift
     let hind_=: ((a -) + (a + e)) = e
       ^ ((a -+_+ (a + e)) symmetry) transit (a -+_+_hind e)
     yield ((a -+ c) ⊑ _) yea_transport hind_=
-      ({q ^ q ⊑ ((a -) + (a + e))} yea_transport fore_= raw)
+      ((_ ⊑ ((a -) + (a + e))) yea_transport fore_= raw)
   )
 
 let ⊔_difference_upper
@@ -1245,7 +1245,7 @@ show let ⊑_⌈: [a: ℚ; (a ⊑ ((a ⌈) to @ℚ)) = yea] ^ (
   let n ^ (a numerator) -
   let d ^ a denominator_ℤ
   let d_nonzero: d ≠ zero ^ {equal ^ match equal {}}
-  yield {k ^ k ⊑ ((a ⌈) · d)} yea_transport (((a numerator) ·_one) symmetry)
+  yield (_ ⊑ ((a ⌈) · d)) yea_transport (((a numerator) ·_one) symmetry)
     ((a numerator) ⌈_spare d ((n % d) project₀) ((n % d) project₁) (n %_·_+ d)
       (n %_nonnegative d d_nonzero))
 )
@@ -1287,16 +1287,16 @@ let unit_below
 ## most `b`.
 show let ⊑_by_margin
   : [a, b: ℚ; within: [k: ℕ; (a ⊑ (b + (k unit))) = yea]; (a ⊑ b) = yea]
-  ^ (a ⊑ b) inspect @𝟚 @{c ^ c = yea} {
+  ^ (a ⊑ b) inspect @𝟚 @(_ = yea) {
     yea, _      ^ reflect,
     nay, not_ab ^ (
       let d ^ b -+ a
-      let d_negative: (d ⊑ zero) = nay ^ (d ⊑ zero) inspect @𝟚 @{c ^ c = nay} {
+      let d_negative: (d ⊑ zero) = nay ^ (d ⊑ zero) inspect @𝟚 @(_ = nay) {
         yea, dz ^ (
           let ab_yea: (a ⊑ b) = yea
             ^ (a ⊑_-+ b) transit
               ((zero ⊑ _) yea_transport (b -+_- a)
-                ({q ^ q ⊑ (d -)} yea_transport zero_- (d -_⊑ zero dz)))
+                ((_ ⊑ (d -)) yea_transport zero_- (d -_⊑ zero dz)))
           yield ((not_ab symmetry) transit ab_yea) nay_yea
         ),
         nay, _ ^ reflect
@@ -1310,9 +1310,9 @@ show let ⊑_by_margin
 show let nonnegative_·_⊑
   : [a, b, c: ℚ; below: (a ⊑ b) = yea; c_nonnegative: (zero ⊑ c) = yea;
     ((c · a) ⊑ (c · b)) = yea]
-  ^ {q ^ q ⊑ (c · b)} yea_transport (a ring_commutative~·_commute c)
-  (((a · c) ⊑ _) yea_transport (b ring_commutative~·_commute c)
-    (a ·_⊑_nonnegative b c below c_nonnegative))
+  ^ (_ ⊑ (c · b)) yea_transport (a ring_commutative~·_commute c)
+    (((a · c) ⊑ _) yea_transport (b ring_commutative~·_commute c)
+      (a ·_⊑_nonnegative b c below c_nonnegative))
 
 ## multiplying both sides of two orderings preserveth ordering when the lower
 ## fore and the upper hind factors are nonnegative.
@@ -1339,8 +1339,8 @@ show let to_·: [m, n: ℕ; ((m to @ℚ) · (n to @ℚ)) = ((m · n) to @ℚ)]
 
 ## embedding the naturals preserveth ordering.
 show let to_⊑: [m, n: ℕ; below: (m ⊑ n) = yea; ((m to @ℚ) ⊑ (n to @ℚ)) = yea]
-  ^ {k ^ k ⊑ ((n to @ℤ) · +1)} yea_transport (((m to @ℤ) ·_one) symmetry)
-  (((m to @ℤ) ⊑ _) yea_transport (((n to @ℤ) ·_one) symmetry) below)
+  ^ (_ ⊑ ((n to @ℤ) · +1)) yea_transport (((m to @ℤ) ·_one) symmetry)
+    (((m to @ℤ) ⊑ _) yea_transport (((n to @ℤ) ·_one) symmetry) below)
 
 ## rationals form a normed space over themselves, and hence a metric space.
 bizen: ℚ normed ℚ {
@@ -1354,11 +1354,11 @@ bizen: ℚ normed ℚ {
   zero_‖ ^ reflect,
   # a norm of `zero` belongeth to `zero` alone.
   a ‖_zero at_zero ^ (zero ⊑ a) inspect @𝟚 @{_ ^ a = zero} {
-    yea, held ^ (({c ^ c if a (a -)} leibnitz held) symmetry) transit at_zero,
+    yea, held ^ (((_ if a (a -)) leibnitz held) symmetry) transit at_zero,
     nay, held ^ >{transit,
       (a -_-) symmetry,
       (_ -) leibnitz
-        ((({c ^ c if a (a -)} leibnitz held) symmetry) transit at_zero),
+        ((((_ if a (a -)) leibnitz held) symmetry) transit at_zero),
       zero_- @ℚ
     }
   },

@@ -117,6 +117,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     prelude =
       unlines
         [ "bring combinator.tung",
+          "bring oid/semigroupoid.tung",
           "bring oid/category.tung",
           "bring often.tung",
           "bring collection/list.tung",
@@ -145,7 +146,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
       ]
     carrierLaws (carrier, written, unitType, k, fs) =
       [ law (carrier ++ " map keepeth identity") bracketed (++ " map identity") id,
-        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (++ " map (f ▷ g)"),
+        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (++ " map (f ▽ g)"),
         law (carrier ++ " apply keepeth unit identity") bracketed (++ " apply ((identity: [ℤ; ℤ]) unit)") id,
         law (carrier ++ " unit apply unit") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") apply (f unit)") (\a -> "((" ++ a ++ " f) unit: " ++ unitType ++ ")"),
         law (carrier ++ " unit apply") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") apply (" ++ fs ++ ")") (\a -> "(" ++ fs ++ ") map (" ++ a ++ " ▶)"),

@@ -1,13 +1,13 @@
-bring algebra/group_homomorphism.tung
+bring algebra/group_homomorphism_add.tung
 bring algebra/ideal.tung
 bring algebra/ring.tung
-bring algebra/subgroup.tung
+bring algebra/subgroup_add.tung
 bring equal.tung
 
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
 show bundle homomorphism: [domain, codomain: *; @: domain ring;
-  @: codomain ring; *] domain group_homomorphism~homomorphism codomain {
+  @: codomain ring; *] domain group_homomorphism_add~homomorphism codomain {
     ·_main: [a, b: domain; ((a · b) main) = ((a main) · (b main))]
   }
 
@@ -23,7 +23,7 @@ show let compose
     f: domain homomorphism middle; g: middle homomorphism codomain;
     domain homomorphism codomain]
   ^ comatch {
-    homomorphism ^ f.homomorphism group_homomorphism~compose g.homomorphism,
+    homomorphism ^ f.homomorphism group_homomorphism_add~compose g.homomorphism,
     a ·_main b   ^
       (g.main leibnitz (a f.·_main b)) transit ((a f.main) g.·_main (b f.main))
   }
@@ -38,13 +38,13 @@ show let kernel
 show let zero_main
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     ((zero @domain) f.main) = zero]
-  ^ f.homomorphism group_homomorphism~zero_main
+  ^ f.homomorphism group_homomorphism_add~zero_main
 
 ## a homomorphism sendeth a negation to the negation.
 show let -_main
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     a: domain; ((a -) f.main) = ((a f.main) -)]
-  ^ f.homomorphism group_homomorphism~-_main a
+  ^ f.homomorphism group_homomorphism_add~-_main a
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
@@ -70,9 +70,9 @@ show let kernel_is_ideal
 show let fibre_kernel
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     a, b: domain; equal: (a f.main) = (b f.main); f kernel ((a -) + b)]
-  ^ f.homomorphism group_homomorphism~fibre_kernel a b equal
+  ^ f.homomorphism group_homomorphism_add~fibre_kernel a b equal
 
 show let kernel_fibre
   : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
     a, b: domain; in_kernel: f kernel ((a -) + b); (a f.main) = (b f.main)]
-  ^ f.homomorphism group_homomorphism~kernel_fibre a b in_kernel
+  ^ f.homomorphism group_homomorphism_add~kernel_fibre a b in_kernel

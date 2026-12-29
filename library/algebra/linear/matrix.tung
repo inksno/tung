@@ -95,7 +95,7 @@ show let multiply_multiply
 let one_·
   : [@: carrier ring; @m, @n: ℕ; A: carrier matrix m n;
     ((one @(carrier matrix m m)) multiply A) = A]
-  ^ (one multiply A) extend A {i, j ^ m Σ_kronecker i {k ^ k A.at j}}
+  ^ (one multiply A) extend A {i, j ^ m Σ_kronecker i (_ A.at j)}
 
 let ·_one
   : [@: carrier ring; @m, @n: ℕ; A: carrier matrix m n;
@@ -104,8 +104,7 @@ let ·_one
     i, j ^
       (n Σ_agree {k ^ (i A.at k) · (k kronecker j)} {
         k ^ (j kronecker k) · (i A.at k)
-      } {k ^ k kronecker_· j (i A.at k)}) transit
-        (n Σ_kronecker j {k ^ i A.at k})
+      } {k ^ k kronecker_· j (i A.at k)}) transit (n Σ_kronecker j (i A.at _))
   }
 
 show let multiply_+
@@ -249,7 +248,7 @@ show let linear_to_matrix_linear
       (n Σ_agree {k ^ (i A.at k) · (j kronecker k)} {
         k ^ (j kronecker k) · (i A.at k)
       } {k ^ (i A.at k) ring_commutative~·_commute (j kronecker k)}) transit
-        (n Σ_kronecker j {k ^ i A.at k})
+        (n Σ_kronecker j (i A.at _))
   }
 
 ## the linear map of a linear map's matrix is the map, on every column.

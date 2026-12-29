@@ -246,10 +246,9 @@ let function_finite_ℕ
     0              ^ function_zero,
     k natural~next ^
       (((k next_⤖) function_⤖ ⤖_reflect) ⤖_transit function_option) ⤖_transit
-        ((k ↑_commute n) rewrite @ℕ @((k ↑ n) · n) @((k natural~next) ↑ n) @{
-          size ^
-            ([k natural_below; n natural_below] ∧ (n natural_below)) finite size
-        } ((k function_finite_ℕ n) ∧_finite (n natural_below_finite)))
+        ((k ↑_commute n) rewrite @ℕ @((k ↑ n) · n) @((k natural~next) ↑ n) @(([k
+            natural_below; n natural_below] ∧ (n natural_below)) finite _)
+          ((k function_finite_ℕ n) ∧_finite (n natural_below_finite)))
   }
 
 ## functions choose one of `n` values at each of `m` places.
@@ -301,7 +300,7 @@ let above: [m, n: ℕ; less: (m ⊑ n) = nay; n < m] ^ match m, n {
 show let ↣_⊑
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n; f: A ↣ B;
     (m ⊑ n) = yea]
-  ^ (m ⊑ n) inspect @𝟚 @{c ^ c = yea} {
+  ^ (m ⊑ n) inspect @𝟚 @(_ = yea) {
     yea, _    ^ reflect,
     nay, less ^ (A_finite pigeonhole B_finite (m above n less) f) initial
   }

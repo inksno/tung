@@ -54,8 +54,7 @@ let loop
     c step t u order _ q ^ >{transit,
       {w ^ ((t f) · (w + (c -))) + (q total f)} leibnitz
         (u equal_from c ((q division_order) ≤_transit back) order),
-      {w ^ ((t f) · (c + (c -))) + w} leibnitz
-        (q loop f (back ≤_transit order)),
+      (((t f) · (c + (c -))) + _) leibnitz (q loop f (back ≤_transit order)),
       >{‥, t f, c, list~empty} solve ((v₀ · (v₁ + (v₁ -))) + zero) nothing
         reflect
     }
@@ -69,8 +68,7 @@ let within_zero
       ({x ^ (e · (w + (w -))) + (x -)} leibnitz (equal symmetry)))) ⸴
     ((zero_nonnegative @R) as
       ((>{‥, e, w, list~empty} solve nothing ((v₀ · (v₁ + (v₁ -))) + zero)
-        reflect) transit
-        ({x ^ (e · (w + (w -))) + x} leibnitz (equal symmetry))))
+        reflect) transit (((e · (w + (w -))) + _) leibnitz (equal symmetry))))
 
 ## that a step from `u` to `v` lieth within `d` of its tag, and the tag from `a`
 ## to `b`. a shorter step within it hath the same tag.
@@ -332,7 +330,7 @@ let level_join
 let half_≤: [@: R continuum; d: R; d_positive: d positive; (d · half) ≤ d]
   ^ ((d_positive half_positive) positive_to_nonnegative) as
     ((>{‥, d · half, list~empty} solve v₀ ((v₀ + v₀) + (v₀ -)) reflect) transit
-      ({w ^ w + ((d · half) -)} leibnitz (d halves)))
+      ((_ + ((d · half) -)) leibnitz (d halves)))
 
 let level_near
   : [@: R continuum; f: [R; R]; a, b, e, c: R; c_in: c ≬ a b;
@@ -369,7 +367,7 @@ let level_near
 ## a function that is continuous at each point is steady over the whole.
 let steady_make
   : [@: R continuum; f: [R; R]; a, b, e: R; order: a ≤ b; law: f continuous a b;
-    e_positive: e positive; (({d ^ f steady a b d e} radius) ¬) ¬]
+    e_positive: e positive; (((f steady a b _ e) radius) ¬) ¬]
   ^ {
     no ^
       (f level a b e) halving a b order (f level_join a b e) {
@@ -409,7 +407,7 @@ let total_near_make
             ((v₀ · ((one + v₂) · v₁)) + (((v₀ · v₁) · v₂) -)) reflect) transit
             (({w ^ (e · w) + (((e · i) · l) -)} leibnitz
               ((one + l) ·_reciprocate more)) transit
-              ({w ^ w + (((e · i) · l) -)} leibnitz (e monoid_multiply~·_one))))
+              ((_ + (((e · i) · l) -)) leibnitz (e monoid_multiply~·_one))))
       yield f steady_make a b (e · i) order law small {
         r ^ comatch {
           main          ^ r.main · half,

@@ -1,0 +1,92 @@
+bring equal.tung
+bring homotopy/truth.tung
+bring oid/category.tung
+bring oid/category/algebra.tung
+bring oid/category/concrete.tung
+bring oid/category/functor.tung
+bring oid/category/limit/initial.tung category_initial
+bring oid/category_set.tung
+
+# the category of the algebras of a functor `F` from a category to itself. an
+# initial algebra is its initial object.
+
+## an object with a morphism `act` to it from its image.
+show bundle algebra: [@: A category; F: A ⇒ A; *] {
+  object: A,
+  act   : (object F.object) → object
+}
+
+## a morphism of objects that keepeth `act`.
+bundle between: [@: A category; @F: A ⇒ A; m, n: F algebra; *] {
+  main: m.object → n.object,
+  keep: (m.act ▽ main) = ((main F.map) ▽ n.act)
+}
+
+bizen: [@: A category_set; @F: A ⇒ A; (F algebra) concrete A] {
+  m forget          ^ m.object,
+  morphism          ^ between,
+  f forget_map      ^ f.main,
+  f agree @m @n g p ^ {
+    i ^ comatch {
+      main ^ i p,
+      keep ^
+        i
+          ({j ^ (m.act ▽ (j p)) = (((j p) F.map) ▽ n.act)}
+            proposition_path_over {_ ^ →_is_set =_is_proposition} f.keep g.keep)
+    }
+  },
+  f compose @m @n @o g ^ comatch {
+    main ^ f.main ▽ g.main,
+    keep ^ >{equal~transit,
+      (m.act ▽_▽ f.main g.main) equal~symmetry,
+      (_ ▽ g.main) equal~leibnitz f.keep,
+      (f.main F.map) ▽_▽ n.act g.main,
+      ((f.main F.map) ▽ _) equal~leibnitz g.keep,
+      ((f.main F.map) ▽_▽ (g.main F.map) o.act) equal~symmetry,
+      (_ ▽ o.act) equal~leibnitz ((f.main F.▽_map g.main) equal~symmetry)
+    }
+  },
+  itself @m ^ comatch {
+    main ^ category~identity,
+    keep ^ >{equal~transit,
+      m.act ▽_identity,
+      (m.act identity_▽) equal~symmetry,
+      (_ ▽ m.act) equal~leibnitz ((F.identity_map @m.object) equal~symmetry)
+    }
+  },
+  _ forget_▽ _    ^ equal~reflect,
+  forget_identity ^ equal~reflect
+}
+
+let start: [@: A category_set; @F: A ⇒ A; @m: A; f: (m F.object) → m; F algebra]
+  ^ comatch { object ^ m, act ^ f }
+
+let factor
+  : [@: A category_set; @F: A ⇒ A; @m: A; @f: (m F.object) → m;
+    initiality: F algebra~initial f; n: F algebra; (f start) between n]
+  ^ comatch { main ^ n.act initiality.gather, keep ^ n.act initiality.gather_▽ }
+
+## an initial algebra is an initial object of the algebras.
+show let algebra_to_initial
+  : [@: A category_set; @F: A ⇒ A; @m: A; @f: (m F.object) → m;
+    initiality: F algebra~initial f; (F algebra) category_initial~initial]
+  ^ (f start) category_initial~make (initiality factor) {
+    @n, h ^
+      h (forget_injective @(F algebra)) (initiality factor n)
+        (n.act initiality.gather_unique h.main h.keep)
+  }
+
+## an initial object of the algebras is an initial algebra.
+show let initial_to_algebra
+  : [@: A category_set; @F: A ⇒ A; l: (F algebra) category_initial~initial;
+    F algebra~initial (l category_initial~apex).act]
+  ^ comatch {
+    g gather                ^ (l category_initial~factor (g start)).main,
+    g gather_▽              ^ (l category_initial~factor (g start)).keep,
+    g gather_unique h agree ^ {
+      e: (l category_initial~apex) between (g start) ^ e.main
+    } equal~leibnitz
+      (l category_initial~factor_unique (g start)
+        (comatch { main ^ h, keep ^ agree })
+        (l category_initial~factor (g start)))
+  }

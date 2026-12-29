@@ -1,0 +1,78 @@
+bring equal.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring oid/category.tung
+bring oid/category/functor.tung
+bring oid/category/isomorphism.tung
+bring oid/category/natural.tung
+bring oid/category_set.tung
+bring oid/semigroupoid.tung
+
+# the category of the functors from `A` to `B` and the natural transformations
+# between them. the morphisms of `B` form sets, so that naturality hath one
+# proof and a natural transformation is known by its components.
+
+## a path between their components joineth two natural transformations.
+let extend_main
+  : [@: A category; @: B category_set; @F, @G: A ⇒ B; s, t: F ⇛ G;
+    equal: s.main ≡ t.main; s ≡ t]
+  ^ {
+    i ^ comatch {
+      a main            ^ a (i equal),
+      f natural @a₀ @a₁ ^
+        i
+          ({
+            j ^
+              ((f F.map) semigroupoid~▽ (a₁ (j equal))) =
+                ((a₀ (j equal)) semigroupoid~▽ (f G.map))
+          } proposition_path_over {_ ^ →_is_set =_is_proposition} (f s.natural)
+            (f t.natural))
+    }
+  }
+
+## natural transformations with equal components are equal.
+show let extend
+  : [@: A category; @: B category_set; @F, @G: A ⇒ B; @s, @t: F ⇛ G;
+    h: [a: A; (a s.main) = (a t.main)]; s = t]
+  ^ (s extend_main t ({a ^ (a h) =_to_≡} path~extend)) ≡_to_=
+
+## the natural transformations from `F` to `G` form a set.
+show let ⇛_is_set
+  : [@: A category; @: B category_set; F, G: A ⇒ B; (F ⇛ G) is_set]
+  ^ {s, t: F ⇛ G ^ [a: A; (a s.main) ≡ (a t.main)]} relation_to_set {
+    s, t ^ {a ^ (a s.main) →_is_set (a t.main)} function_is_proposition
+  } {s, t, h ^ s extend_main t (h path~extend)} {
+    s, t, p ^ {a ^ {i ^ a (i p).main}}
+  }
+
+bizen: [@: A category; @: B category_set; (A ⇒ B) semigroupoid] {
+  →         ^ ⇛,
+  ▽         ^ natural~▽,
+  s ▽_▽ t u ^ {a ^ (a s.main) semigroupoid~▽_▽ (a t.main) (a u.main)} extend
+}
+
+bizen: [@: A category; @: B category_set; (A ⇒ B) category] {
+  identity @F  ^ F natural~identity,
+  s identity_▽ ^ {a ^ (a s.main) category~identity_▽} extend,
+  s ▽_identity ^ {a ^ (a s.main) category~▽_identity} extend
+}
+
+bizen: [@: A category; @: B category_set; (A ⇒ B) category_set] {
+  →_is_set @F @G ^ F ⇛_is_set G
+}
+
+## isomorphisms between the objects that two functors reach, whose forth
+## morphisms are natural, make the functors isomorphic.
+show let ≅_extend
+  : [@: A category; @: B category_set; @F, @G: A ⇒ B;
+    i: [@a: A; (a F.object) ≅ (a G.object)];
+    forth_⇛: [@a₀, @a₁: A; f: a₀ → a₁;
+      ((f F.map) semigroupoid~▽ (i @a₁).forth) =
+        ((i @a₀).forth semigroupoid~▽ (f G.map))]; F ≅ G]
+  ^ comatch {
+    forth      ^ comatch { a main ^ (i @a).forth, f natural ^ f forth_⇛ },
+    back       ^ i back_⇛ forth_⇛,
+    forth_back ^ {a ^ (i @a).forth_back} extend,
+    back_forth ^ {a ^ (i @a).back_forth} extend
+  }

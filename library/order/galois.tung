@@ -1,6 +1,7 @@
 bring equal.tung
 bring homotopy/truncate.tung
 bring homotopy/truth.tung
+bring oid/semigroupoid.tung
 bring order/heyting.tung
 bring order/lattice_complete.tung
 bring order/monotone.tung
@@ -52,7 +53,7 @@ show let hind_monotone
 show let ⊣_identity: [@: carrier preorder; {a: carrier ^ a} ⊣ {a: carrier ^ a}]
   ^ comatch { ♯ ^ {_, _, below ^ below}, ♭ ^ {_, _, below ^ below} }
 
-show let ⊣_▷
+show let ⊣_▽
   : [@: A preorder; @: B preorder; @: C preorder; @f₀: [A; B]; @g₀: [B; A];
     @f₁: [B; C]; @g₁: [C; B]; fore: f₀ ⊣ g₀; hind: f₁ ⊣ g₁;
     {a ^ (a f₀) f₁} ⊣ {c ^ (c g₁) g₀}]

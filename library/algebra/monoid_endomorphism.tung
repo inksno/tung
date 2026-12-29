@@ -1,0 +1,12 @@
+bring algebra/hath_multiply.tung
+bring algebra/hath_one.tung
+bring algebra/monoid_multiply.tung
+bring algebra/semigroup_multiply.tung
+bring oid/category.tung
+
+## the morphisms from an object to itself are a monoid: `f · g` is `f`, then
+## `g`. functions have the product of their values already, so the monoid is a
+## value and no bizen.
+show let endomorphism: [@: object category; a: object; (a → a) monoid_·]
+  ^ monoid_·_make @(a → a) @(semigroup_·_make @(a → a) @(▽ hath_·_make) ▽_▽)
+    @(category~identity hath_one_make) identity_▽ ▽_identity

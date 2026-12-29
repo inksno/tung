@@ -44,6 +44,9 @@ module Tung.Source.Syntax
     freeNames,
     bindRequirementInputs,
     bindRequirementChain,
+    ClassUses (..),
+    emptyHeader,
+    extendHeader,
     levelNames,
     sketch,
   )
@@ -340,24 +343,30 @@ subexpressions = \case
       Declaration {..} -> maybe [] pure declarationAnnotation ++ [declarationBody]
       _ -> []
 
--- an implicit slot whose type applieth a class, as `@: ➝ category @object`,
+-- an implicit slot whose type applieth a class, as `@: → category @object`,
 -- bindeth each argument that is a bare name nothing else bindeth: it becometh
 -- an input just before the slot, its type left to inference. an `@` argument
 -- becometh an input that no call writeth, as `@: object:`, and any other a written
--- one, as `@➝:`. `@` arguments come first, since a class's objects precede
+-- one, as `@→:`. `@` arguments come first, since a class's objects precede
 -- the morphisms whose types name them. a name a later slot of the bracket
 -- bindeth stayeth unknown, so that slot cannot silently shadow the input.
--- `known` answereth for a name bound outside the bracket, and `applieth`
--- for a type that applieth a class.
-bindRequirementInputs :: (String -> Bool) -> (Expression -> Bool) -> [Parameter] -> [Parameter]
-bindRequirementInputs known applieth parameters = go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) parameters
+-- `known` answereth for a name bound outside the bracket.
+--
+-- a class whose header hath a requirement, as `module: [R, M: *; @: R ring; *]`,
+-- needeth it wherever it is applied. a slot `@: R module M` therefore bindeth
+-- `@: R ring` before itself, unless a requirement of the header giveth it, so
+-- two modules over `R` share one ring. only one whose arguments are all the
+-- header's own inputs is bound: any other may be met by a bizen.
+bindRequirementInputs :: (String -> Bool) -> ClassUses -> Header -> [Parameter] -> [Parameter]
+bindRequirementInputs known ClassUses {appliesClass, classNeeds, classGives} outer parameters =
+  go (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]) (headerGiven (extendHeader ClassUses {..} parameters outer)) parameters
   where
-    go _ [] = []
-    go bound (parameter@Parameter {parameterPlicity, parameterType} : rest) =
+    go _ _ [] = []
+    go bound given (parameter@Parameter {parameterPlicity, parameterType} : rest) =
       let inputs = case parameterType of
             Application _ arguments
               | parameterPlicity /= Explicit,
-                applieth parameterType ->
+                appliesClass parameterType ->
                   nubOrdOn
                     snd
                     [ (plicity, name)
@@ -371,17 +380,44 @@ bindRequirementInputs known applieth parameters = go (Set.fromList [name | Param
                     ]
             _ -> []
           bound' = Set.union bound (Set.fromList (map snd inputs))
-       in [Parameter plicity (Just name) Inferred | (plicity, name) <- inputs] ++ parameter : go bound' rest
+          own name = Set.member name bound' || Set.member name (headerInputs outer)
+          needs = [need | parameterPlicity /= Explicit, need@(Application _ arguments) <- classNeeds parameterType, need `notElem` given, and [own name | Argument _ (Name name) <- arguments]]
+          given' = concatMap classGives needs ++ given
+       in [Parameter plicity (Just name) Inferred | (plicity, name) <- inputs]
+            ++ go bound' given' [Parameter Searched Nothing need | need <- needs]
+            ++ parameter
+            : go bound' given' rest
+
+-- what a header's requirements need of the classes in reach: whether a type
+-- applieth a class, the requirements its class's header hath at its
+-- arguments, and the class applications a dictionary of it holdeth, itself
+-- among them. the last two spell each class alike, so they are compared.
+data ClassUses = ClassUses
+  { appliesClass :: Expression -> Bool,
+    classNeeds :: Expression -> [Expression],
+    classGives :: Expression -> [Expression]
+  }
+
+-- the inputs of a header's earlier brackets, and what their requirements give.
+data Header = Header {headerInputs :: Set.Set String, headerGiven :: [Expression]}
+
+emptyHeader :: Header
+emptyHeader = Header Set.empty []
+
+extendHeader :: ClassUses -> [Parameter] -> Header -> Header
+extendHeader ClassUses {classGives} parameters (Header inputs given) =
+  Header
+    (Set.union inputs (Set.fromList [name | Parameter {parameterName = Just name} <- parameters]))
+    (concat [classGives parameterType | Parameter {parameterPlicity, parameterType} <- parameters, parameterPlicity /= Explicit] ++ given)
 
 -- the same through a header's chain of brackets, whose later brackets see
 -- the earlier inputs.
-bindRequirementChain :: (String -> Bool) -> (Expression -> Bool) -> Expression -> Expression
-bindRequirementChain known applieth = \case
-  Located span inner -> Located span (bindRequirementChain known applieth inner)
+bindRequirementChain :: (String -> Bool) -> ClassUses -> Header -> Expression -> Expression
+bindRequirementChain known uses header = \case
+  Located span inner -> Located span (bindRequirementChain known uses header inner)
   RawProduct parameters result ->
-    let bound = bindRequirementInputs known applieth parameters
-        names = Set.fromList [name | Parameter {parameterName = Just name} <- bound]
-     in RawProduct bound (bindRequirementChain (\name -> Set.member name names || known name) applieth result)
+    let bound = bindRequirementInputs (\name -> Set.member name (headerInputs header) || known name) uses header parameters
+     in RawProduct bound (bindRequirementChain known uses (extendHeader uses bound header) result)
   expression -> expression
 
 -- names an expression useth but doth not bind. in a pattern, a name is a use

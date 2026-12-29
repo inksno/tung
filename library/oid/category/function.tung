@@ -1,7 +1,6 @@
 bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
-bring combinator.tung
 bring equal.tung
 bring finite/one.tung
 bring finite/zero.tung
@@ -23,7 +22,7 @@ bring oid/category/monad.tung category_monad
 ## the `R` beside it, so the transposes curry and uncurry over the pair's
 ## first part, where `closed`'s `curry` is over the second.
 show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ^ comatch {
-  unit   ^ comatch { _ main a ^ {r ^ r ⸴ a}, f natural @A @B ^ reflect },
+  unit   ^ comatch { _ main a ^ _ ⸴ a, f natural @A @B ^ reflect },
   counit ^ comatch {
     _ main (r ⸴ f)  ^ r f,
     f natural @A @B ^ {p: R ∧ (R → A) ^ match p { _ ⸴ _ ^ reflect }} extend
@@ -46,9 +45,7 @@ show let 𝟙_terminal: * terminal~terminal
 
 ## `𝟘` is initial among types: every type hath one function from it.
 show let 𝟘_initial: * initial~initial
-  ^ (𝟘 dual~make) terminal~make {@A ^ zero~initial} {
-    @A, f ^ {a: 𝟘 ^ match a {}} extend
-  }
+  ^ 𝟘 initial~make {A ^ zero~initial} {@A, f ^ {a: 𝟘 ^ match a {}} extend}
 
 ## pairs are products of types: two functions from one type factor through
 ## the projections by the function that pairth their outcomes.
@@ -58,23 +55,20 @@ show let ∧_×: [@A, @B: *; A × B]
   } {_, _ ^ reflect} {
     @C, g, h, agree₀, agree₁ ^ {
       c: C ^
-        ({e ^ e ⸴ ((c g) project₁)} leibnitz ({e ^ c e} leibnitz agree₀))
-          transit
-          ({e ^ ((c h) project₀) ⸴ e} leibnitz ({e ^ c e} leibnitz agree₁))
+        ((_ ⸴ ((c g) project₁)) leibnitz ({e ^ c e} leibnitz agree₀)) transit
+          ((((c h) project₀) ⸴ _) leibnitz ({e ^ c e} leibnitz agree₁))
     } extend
   }
 
 ## sums are coproducts of types: two functions from `A` and `B` factor
 ## through the injections by `either`.
 show let ∨_coproduct: [@A, @B: *; A coproduct B]
-  ^ ((A ∨ B) dual~make) product~make inject₀ inject₁ {
-    f₀, f₁ ^ {c ^ c either f₀ f₁}
-  } {_, _ ^ reflect} {_, _ ^ reflect} {
-    @C, g, h, agree₀, agree₁ ^ {c: A ∨ B ^ match c {
-      a inject₀ ^ {e ^ a e} leibnitz agree₀,
-      b inject₁ ^ {e ^ b e} leibnitz agree₁
-    }} extend
-  }
+  ^ ((A ∨ B) dual~make) product~make inject₀ inject₁ {f₀, f₁ ^ _ either f₀ f₁} {
+    _, _ ^ reflect
+  } {_, _ ^ reflect} {@C, g, h, agree₀, agree₁ ^ {c: A ∨ B ^ match c {
+    a inject₀ ^ {e ^ a e} leibnitz agree₀,
+    b inject₁ ^ {e ^ b e} leibnitz agree₁
+  }} extend}
 
 ## a monad on types, of the class `monad`, is a monad of the category of
 ## functions: its `unit` and `flat` are natural by its laws.

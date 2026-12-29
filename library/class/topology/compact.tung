@@ -1,6 +1,5 @@
 bring algebra/hath_add.tung
 bring class/topology.tung
-bring combinator.tung
 bring equal.tung
 bring finite/count.tung
 bring finite/natural_below.tung
@@ -10,6 +9,7 @@ bring homotopy/truncate.tung
 bring homotopy/truth.tung
 bring logic/or.tung
 bring number/natural.tung
+bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 bring relation/function.tung
 
@@ -21,7 +21,7 @@ let holding: [@I, @A: *; f: [I; A; truth]; a: A; *] ^ {i ^ a (i f)} some_held
 show bundle subcover: [@I, @A: *; f: [I; A; truth]; p: [A; truth]; *] {
   size   : ℕ,
   choice : [size natural_below; I],
-  covered: p ≤ ((choice ▷ f) ⨆)
+  covered: p ≤ ({k ^ (k choice) f} ⨆)
 }
 
 ## two parts that finitely many cover each are covered together by finitely
@@ -39,7 +39,7 @@ show let subcover_either
     }
     let from
       : [a: A; i: (fore.size natural_below) ∨ (hind.size natural_below);
-        held: (a ((i pick) f)).main; ({k ^ (k both.back) pick} ▷ f) holding a]
+        held: (a ((i pick) f)).main; {k ^ ((k both.back) pick) f} holding a]
       ^ comatch {
         index ^ i both.forth,
         held  ^
@@ -54,12 +54,12 @@ show let subcover_either
       a covered held ^ squash out {
         a_p inject₀ ^
           squash out {
-            s: (fore.choice ▷ f) holding a ^
+            s: {k ^ (k fore.choice) f} holding a ^
               (a from (s.index inject₀) s.held) inside
           } (a fore.covered a_p),
         a_q inject₁ ^
           squash out {
-            s: (hind.choice ▷ f) holding a ^
+            s: {k ^ (k hind.choice) f} holding a ^
               (a from (s.index inject₁) s.held) inside
           } (a hind.covered a_q)
       } (a split held)
@@ -132,11 +132,11 @@ show let image_compact
       let back: [I; A; truth] ^ {i, a ^ (a f) (i g)}
       let carry
         : [chosen: back subcover ⊤; b: B;
-          ((chosen.choice ▷ g) holding b) truncate]
+          ({k ^ (k chosen.choice) g} holding b) truncate]
         ^ squash out {
           r: f fibre b ^
             squash out {
-              s: (chosen.choice ▷ back) holding r.preimage ^
+              s: {k ^ (k chosen.choice) back} holding r.preimage ^
                 (comatch {
                   index ^ s.index,
                   held  ^

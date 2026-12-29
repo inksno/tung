@@ -1,5 +1,5 @@
 bring algebra/group_add.tung
-bring algebra/group_homomorphism.tung
+bring algebra/group_homomorphism_add.tung
 bring algebra/module.tung
 bring equal.tung
 bring relation/function.tung
@@ -8,7 +8,7 @@ bring relation/function.tung
 
 ## a function that keepeth sums and scaling.
 show bundle homomorphism: [R, domain, codomain: *; @: R module domain;
-  @: R module codomain; *] domain group_homomorphism~homomorphism codomain {
+  @: R module codomain; *] domain group_homomorphism_add~homomorphism codomain {
     ∘_main: [r: R; a: domain; ((r ∘ a) main) = (r ∘ (a main))]
   }
 
@@ -21,7 +21,7 @@ show let compose
     f: R homomorphism domain middle; g: R homomorphism middle codomain;
     R homomorphism domain codomain]
   ^ comatch {
-    homomorphism ^ f.homomorphism group_homomorphism~compose g.homomorphism,
+    homomorphism ^ f.homomorphism group_homomorphism_add~compose g.homomorphism,
     r ∘_main a   ^
       (g.main leibnitz (r f.∘_main a)) transit (r g.∘_main (a f.main))
   }
@@ -35,13 +35,13 @@ show let kernel
 show let zero_main
   : [@: R module domain; @: R module codomain;
     f: R homomorphism domain codomain; ((zero @domain) f.main) = zero]
-  ^ f.homomorphism group_homomorphism~zero_main
+  ^ f.homomorphism group_homomorphism_add~zero_main
 
 show let -_main
   : [@: R module domain; @: R module codomain;
     f: R homomorphism domain codomain; a: domain;
     ((a -) f.main) = ((a f.main) -)]
-  ^ f.homomorphism group_homomorphism~-_main a
+  ^ f.homomorphism group_homomorphism_add~-_main a
 
 ## the kernel is a submodule: it holdeth `zero` and is closed under sums and
 ## scaling.
@@ -54,7 +54,7 @@ show let kernel_+
   : [@: R module domain; @: R module codomain;
     f: R homomorphism domain codomain; a, b: domain; in_a: f kernel a;
     in_b: f kernel b; f kernel (a + b)]
-  ^ f.homomorphism group_homomorphism~kernel_+ a b in_a in_b
+  ^ f.homomorphism group_homomorphism_add~kernel_+ a b in_a in_b
 
 show let kernel_∘
   : [@: R module domain; @: R module codomain;

@@ -269,10 +269,11 @@ let integer_type: * ^ ℤ
 ```
 
 `(term: type)` ascribeth any expression. `A ∧ B` is the product type and
-`a ⸴ b` a product value. `→`, from `combinator.tung` and re-exported by
-`often.tung`, is `show let →: [A, B: *; *] ^ [A; B]`. it hath no special
-associativity, so write `A → (B → C)`, and may be passed unapplied, as in
-`let ➝ ^ →`, the morphisms of the category on types.
+`a ⸴ b` a product value. `A → B` is `[A; B]`: `→`, of the class
+`semigroupoid` and re-exported by `often.tung`, giveth the morphisms of any
+category, and those of `*` are functions. it hath no special associativity, so
+write `A → (B → C)`. it may be passed unapplied, as in `(R →) functor`; alone it
+needeth its category, as `(→ @(*)) profunctor`.
 
 ### implicit arguments and polymorphism
 
@@ -285,8 +286,8 @@ an implicit input is written one of four ways:
 - `@: name: type` is one that no call writeth but the body nameth. inference
   filleth it, or search when its type applieth a class. it bindeth a type
   that a later input's type fixeth, as the objects in
-  `[@: object: *; @➝: [object; object; *]; …]`, so a written `@` argument
-  still reacheth `➝`.
+  `[@: object: *; @→: [object; object; *]; …]`, so a written `@` argument
+  still reacheth `→`.
 
 a requirement may name inputs that nothing bindeth yet. in a declaration's
 header, a slot whose type applieth a class bindeth each bare-name argument
@@ -294,17 +295,28 @@ that no visible name and no slot of its bracket bindeth, just before itself,
 with the type the class giveth it, and a written one:
 
 ```tung
-let twice: [@: object category; @a: object; f: a ➝ a; a ➝ a] ^ f ▽ f
+let twice: [@: object category; @a: object; f: a → a; a → a] ^ f ▽ f
 ```
 
-is `[@object: *; @: object category; @a: object; f: a ➝ a; a ➝ a]`, and
+is `[@object: *; @: object category; @a: object; f: a → a; a → a]`, and
 `add_two twice @*` nameth the category on functions. a name written after `@`
 in a class application becometh an input that no call writeth: for a class
-`compose: [@object: *; ➝: [object; object; *]; *]`, `[@: ➝ compose @object; …]`
-is `[@: object: *; @➝: [object; object; *]; @: ➝ compose; …]`, so the objects
-precede the morphism and a written `@` reacheth the morphism. this holdeth in let, type, constructor,
-bizen, axiom, and foreign headers and their later brackets. a class's header
-and members bind no input so, nor doth a bracket inside a slot's type.
+`compose: [@object: *; →: [object; object; *]; *]`, `[@: → compose @object; …]`
+is `[@: object: *; @→: [object; object; *]; @: → compose; …]`, so the objects
+precede the morphism and a written `@` reacheth the morphism.
+
+a slot also bindeth what the header of its class requireth: with
+`class module: [R, M: *; @: R ring; *]`, the input `@: R module M` bindeth
+`@: R ring` before itself, as an input that no call writeth. a requirement that
+another of the same or an earlier bracket giveth, itself or as an ancestor, is
+not bound again, so `[@: R module M; @: R module N; …]` hath one ring for both
+modules, and `[@: R field; @: R module M; …]` the field's. nor is one that
+nameth anything but the header's own inputs, as `ℤ ring` for `@: ℤ module M`,
+which a bizen must meet. one that a later requirement giveth is an error: that
+requirement must come first.
+
+both hold in let, type, constructor, bizen, axiom, and foreign headers and their
+later brackets. a class's header and members bind no input so, nor doth a bracket inside a slot's type.
 
 type parameters are `@A: *`, a unary type constructor `@F: [*; *]`; they may
 also range over values.
@@ -559,7 +571,8 @@ a value, `comatch R { field ^ value, a field ^ value, … }`:
 - a field's name before `^` is not a pattern, and is not in scope in any row:
   a value that needeth an earlier field bindeth it with `let` first.
 
-only bundles have fields. a name that a `type` giveth a constructor's input
+a [class's](#classes-bizens-and-laws) value is built and read in the same way.
+other types have no fields: a name that a `type` giveth a constructor's input
 documenteth it and may serve later inputs, but is not projected. there is no
 anonymous bundle, default, or update syntax.
 
@@ -587,13 +600,13 @@ bizen: 𝟚 hath_≍ {
 
 - class parameters omit `@`; members may add their own implicit parameters.
   an implicit class parameter that applieth no class, as `@object: *` in
-  `compose: [@object: *; ➝: [object; object; *]; *]`, is inferred where the class is
+  `compose: [@object: *; →: [object; object; *]; *]`, is inferred where the class is
   applied, so a later explicit parameter's type must name it; accessors and
   constructors take it as `@: object: *`.
 - a named requirement, as `@category₀: object₀ category`, is a parameter that
   search findeth wherever the class is applied, so every dictionary over the
   same arguments shareth it. `@: object category` is one that no call writeth,
-  and a later parameter's type may use it, as `g: b ➝ c` doth its `➝`. the
+  and a later parameter's type may use it, as `g: b → c` doth its `→`. the
   name `_` bindeth nothing, so
   `class bifunctor: [A, B, C: *; @_: A category; @_: B category;
 @_: C category; F: [A; B; C]; *]` shareth its categories with every user of
@@ -612,21 +625,30 @@ bizen: 𝟚 hath_≍ {
   parent `order`, one `≤` serveth the laws of both. an ancestor at other
   arguments, as `R hath_+` and `M hath_+` in `R module M`, stayeth apart, and
   so doth a requirement in the header. a bizen of `grid` needeth its `low` and
-  `high` dictionaries to hold the same `order`, and is rejected otherwise. the
-  constructor `grid_make` taketh the first parent whole, then, for each parent
-  that overlappeth an earlier one, only what that one lacketh: a parent not
-  shared as an `@` input, and a member as a written one.
+  `high` dictionaries to hold the same `order`, and is rejected otherwise.
 - an output parameter is written without `@`.
 - `@: A hath_≍` requireth a dictionary that search findeth, and `@_: A hath_≍`
   or `@d: A hath_≍` one that a call may also pass as an `@` argument.
   in a class header, requirements may interleave with implicit parameters
   but name only preceding ones, and a requirement bindeth what it nameth
   first as an implicit class parameter, so
-  `class monic: [@: object category; @b, @c: object; g: b ➝ c; *]` is
+  `class monic: [@: object category; @b, @c: object; g: b → c; *]` is
   applied as `g monic`. elsewhere a requirement bindeth what it nameth
   first as an implicit input, as
   [above](#implicit-arguments-and-polymorphism).
-- a dictionary is a value, so a definition may build one where a bizen
+- a dictionary is a value: `comatch` buildeth it and `value.member` readeth it,
+  as they do a [bundle's](#bundles), so with `G: A group_·`, `G.one` is an `A`
+  and `G.monoid_·` the parent whole.
+  - a class hath no constructor to name.
+  - `value.member` nameth a member of the class or of any ancestor, or a parent
+    by its class. parents that share an ancestor give one member. a member that
+    two parents give at different arguments is ambiguous, and the parent must be
+    projected first.
+  - `comatch (A group_·) { … }` taketh the rows that a bizen's braces do, but no
+    row seeth another's value: in one, a member's name is the global accessor.
+    a parent of which no row giveth anything is found by search, and one that
+    the rows give is built from them, whatever search would find.
+- a definition may thus build a dictionary where a bizen
   cannot, as `to_bifunctor` doth for a profunctor, whose bifunctor's objects
   are an unwrapped lambda, and a call passeth it:
   `bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) ⇸ B} @(⇸ to_bifunctor)`.
@@ -648,8 +670,10 @@ bizen: 𝟚 hath_≍ {
   instances, are rejected. members are checked in class order.
 - later members may use earlier ones; a member's own body referreth to its
   global accessor, so recursive methods need ordinary recursive helpers.
-- an available parent dictionary taketh precedence; otherwise supplied parent
-  members construct the parent inline.
+- in a bizen an available parent dictionary taketh precedence; otherwise
+  supplied parent members construct the parent inline. a row named as a parent's
+  class giveth it whole, as `magma ^ m`, over what search would find; giving a
+  parent both whole and by members is an error.
 
 search trieth local dictionaries, then registered bizens, then inherited
 instances. registered bizens go newest first, and the first success is

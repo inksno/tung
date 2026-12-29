@@ -3,10 +3,10 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
-bring combinator.tung
 bring effect.tung
 bring equal.tung
 bring logic/or.tung
+bring oid/semigroupoid.tung
 
 ## an effect that may fail with a fault `E` instead of yielding an `A`. it
 ## wrappeth `(E ∨ A) effect`, so that it hath its own monad: `bind` stoppeth at
@@ -21,7 +21,7 @@ show let fail: [@E, @A: *; e: E; E fallible A] ^ ((e inject₀) effect_unit) mak
 
 ## run an effect that cannot fail.
 show let lift: [@E, @A: *; doing: A effect; E fallible A]
-  ^ (doing effect_bind (inject₁ ▷ effect_unit)) make
+  ^ (doing effect_bind (inject₁ ▽ effect_unit)) make
 
 ## run `m`; on a fault, run `handler` on it instead.
 show let handle

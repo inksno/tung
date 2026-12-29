@@ -6,8 +6,8 @@ bring oid/semigroupoid.tung
 
 ## natural transformation.
 show bundle ⇛: [@: A category; @: B category; F, G: A ⇒ B; *] {
-  main   : [a: A; (a F.object) ➝ (a G.object)],
-  natural: [@a₀, @a₁: A; f: a₀ ➝ a₁;
+  main   : [a: A; (a F.object) → (a G.object)],
+  natural: [@a₀, @a₁: A; f: a₀ → a₁;
     ((f F.map) semigroupoid~▽ (a₁ main)) = ((a₀ main) semigroupoid~▽ (f G.map))]
 }
 
@@ -138,7 +138,7 @@ show let ▽_▷_▽
 show let back_⇛
   : [@: A category; @: B category; @F, @G: A ⇒ B;
     i: [@a: A; (a F.object) ≅ (a G.object)];
-    forth_⇛: [@a₀, @a₁: A; f: a₀ ➝ a₁;
+    forth_⇛: [@a₀, @a₁: A; f: a₀ → a₁;
       ((f F.map) semigroupoid~▽ (i @a₁).forth) =
         ((i @a₀).forth semigroupoid~▽ (f G.map))]; G ⇛ F]
   ^ comatch {

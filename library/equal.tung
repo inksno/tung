@@ -59,7 +59,7 @@ show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ^ {i ^ a = (i p)} coerc
 ## coerceth from each point to the end.
 show let =_to_≡_to_=
   : [@A: *; @a, @b: A; reflect: a = b; ((reflect =_to_≡) ≡_to_=) = reflect]
-  ^ {k ^ {_ ^ a = a} coerce k 1 reflect} ≡_to_=
+  ^ ({_ ^ a = a} coerce _ 1 reflect) ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
 ## input is the same as it, also when its outcome type dependeth on the input.

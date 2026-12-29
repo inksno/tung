@@ -1,18 +1,18 @@
 bring algebra/linear/module_homomorphism.tung
 bring algebra/module.tung
+bring algebra/ring.tung
 bring equal.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring oid/category/concrete.tung
+bring oid/category/concrete/set.tung
 
 # the category of modules over a ring `R` and the linear maps between them.
 
 ## a module, whose values form a set: a linear map is then known by its
 ## function.
-show bundle object: [R: *; *] {
-  carrier       : *,
-  carrier_is_set: carrier is_set,
-  structure     : R module carrier
+show bundle object: [R: *; @: R ring; *] set~object {
+  structure: R module carrier
 }
 
 # a module in a field is not found by search, so what needeth one taketh it as
@@ -51,19 +51,18 @@ let itself
   : [@R, @domain: *; @first: R module domain; R homomorphism domain domain]
   ^ module_homomorphism~identity
 
-bizen: [@R: *; (R object) concrete] {
-  a carrier        ^ a.carrier,
-  a carrier_is_set ^ a.carrier_is_set,
-  a morphism b     ^
-    between @_ @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
-  f function  ^ f.main,
-  agree @a @b ^
-    b.carrier_is_set homomorphism_extend @_ @(a.carrier) @(b.carrier)
+bizen: [@: R ring; (R object) concrete set~object] {
+  a forget     ^ a.object,
+  a morphism b ^
+    between @R @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
+  f forget_map ^ f.main,
+  agree @a @b  ^
+    b.carrier_is_set homomorphism_extend @R @(a.carrier) @(b.carrier)
       @(a.structure) @(b.structure),
   compose @a @b @c ^
-    after @_ @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
+    after @R @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
       @(b.structure) @(c.structure),
-  itself @a            ^ itself @_ @(a.carrier) @(a.structure),
-  _ function_compose _ ^ reflect,
-  function_itself      ^ reflect
+  itself @a       ^ itself @R @(a.carrier) @(a.structure),
+  _ forget_▽ _    ^ reflect,
+  forget_identity ^ reflect
 }

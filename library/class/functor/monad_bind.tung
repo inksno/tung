@@ -1,5 +1,6 @@
 bring combinator.tung
 bring equal.tung
+bring oid/semigroupoid.tung
 
 # a monad given by `unit` and `bind`. three laws of these two yield every
 # member of `functor`, `applicative`, and `monad`, so an effect or a program
@@ -32,7 +33,7 @@ show let apply: [@: F monad_bind; @A, @B: *; m: A F; f…: [A; B] F; B F]
 
 show let map_map
   : [@: F monad_bind; @A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
-    <{map, m, f, g} = (m map (f ▷ g))]
+    <{map, m, f, g} = (m map (f ▽ g))]
   ^ (m bind_bind {a ^ (a f) unit} {b ^ (b g) unit}) transit
     (m bind_equal {a ^ (a f) unit_bind {b ^ (b g) unit}})
 
@@ -57,12 +58,12 @@ show let unit_apply_unit
 
 show let apply_apply
   : [@: F monad_bind; @A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
-    <{apply, m, f unit, g unit} = (m apply (f ▷ g $ unit))]
+    <{apply, m, f unit, g unit} = (m apply (f ▽ g $ unit))]
   ^ >{transit,
     (m apply (f unit)) apply_unit g,
     (_ map g) leibnitz (m apply_unit f),
     m map_map f g,
-    (m apply_unit (f ▷ g)) symmetry
+    (m apply_unit (f ▽ g)) symmetry
   }
 
 show let unit_apply

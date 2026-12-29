@@ -16,6 +16,8 @@ module Tung.Source.Environment
     Names (..),
     NameBinding (..),
     ClassInfo (..),
+    ClassUse (..),
+    requiredName,
     lookupName,
     resolveVisible,
     bindingSymbol,
@@ -134,8 +136,11 @@ internNames intern Names {nameTable, nameClasses} =
         { classParents = map intern classParents,
           classInstances = map intern classInstances,
           classInherited = map intern classInherited,
-          classFallbacks = map intern classFallbacks
+          classFallbacks = map intern classFallbacks,
+          classRequirements = map use classRequirements,
+          classHoldings = map use classHoldings
         }
+    use (ClassUse used positions) = ClassUse (binding used) positions
 
 -- public accessors are ordinary functions. an exported record selector would
 -- let callers replace a checked environment even with its constructor hidden.
@@ -211,9 +216,22 @@ data ClassInfo = ClassInfo
     classOutputs :: [Bool],
     -- instances written `bizen fallback`, tried only for a goal whose
     -- inputs stay unknown, as lean's `default_instance` is.
-    classFallbacks :: [SymbolId]
+    classFallbacks :: [SymbolId],
+    -- the header's requirements, and every ancestor, near or far, where each
+    -- argument is one of the class's explicit parameters.
+    classRequirements :: [ClassUse],
+    classHoldings :: [ClassUse]
   }
   deriving stock (Eq, Show, Generic)
+
+-- a class applied to some of another's explicit parameters, by position.
+data ClassUse = ClassUse NameBinding [Int]
+  deriving stock (Eq, Show, Generic)
+
+-- the name that a requirement bound for a slot's class calleth its own class
+-- by, since the module need not see that class.
+requiredName :: SymbolId -> String
+requiredName symbol = "#class " ++ show symbol
 
 mergeClass :: ClassInfo -> ClassInfo -> ClassInfo
 mergeClass left right =
@@ -239,7 +257,10 @@ registerInstance inherited fallback family instanceSymbol program@SourceProgram 
             }
 
 lookupName :: String -> Names -> Maybe NameBinding
-lookupName name = Map.lookup name . nameTable
+lookupName name Names {nameTable, nameClasses} = case name of
+  '#' : 'c' : 'l' : 'a' : 's' : 's' : ' ' : _ ->
+    listToMaybe [binding | ClassInfo {classRequirements} <- Map.elems nameClasses, ClassUse binding _ <- classRequirements, fmap requiredName (bindingSymbol binding) == Just name]
+  _ -> Map.lookup name nameTable
 
 resolveVisible :: String -> Names -> Either String SymbolId
 resolveVisible name names = case lookupName name names of

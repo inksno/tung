@@ -1,5 +1,5 @@
 bring algebra/ring.tung
-bring algebra/subgroup.tung
+bring algebra/subgroup_add.tung
 bring equal.tung
 bring finite/one.tung
 

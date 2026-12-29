@@ -37,7 +37,7 @@ let term_∣
     ((q next) ∣_choose (i next) primality reflect below)
 
 let between_∣: [q, a: ℕ; primality: (q next) prime; (q next) ∣ (q Σ (q term a))]
-  ^ (q next) Σ_∣ q (q term a) {i, below ^ q term_∣ a i primality below}
+  ^ (q next) Σ_∣ q (q term a) (q term_∣ a _ primality _)
 
 let first: [p, a: ℕ; ((p choose 0) · (one · (p ↑ 1))) = 1] ^ >{transit,
   (_ · (one · (p ↑ 1))) leibnitz (p choose_zero),
@@ -149,7 +149,7 @@ let little_ℕ
       (n congruent_↑ a m near.law (q next))
       (n congruent_transit ((q next) ↑ m) m a
         ((((q next) ↑_nonnegative near.main) symmetry) rewrite @ℤ @(((q next) ↑
-          near.main) nonnegative) @((q next) ↑ m) @{c ^ n congruent c m}
+          near.main) nonnegative) @((q next) ↑ m) @(n congruent _ m)
           (q natural near.main primality)) (n congruent_symmetry a m near.law))
   )
 

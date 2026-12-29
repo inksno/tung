@@ -3,7 +3,6 @@ bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
-bring combinator.tung
 bring equal.tung
 bring finite/one.tung
 bring oid/category.tung

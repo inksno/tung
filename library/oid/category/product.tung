@@ -5,7 +5,7 @@ bring oid/semigroupoid.tung
 
 ## product semigroupoid.
 bizen: [@: A semigroupoid; @: B semigroupoid; (A ∧ B) semigroupoid] {
-  a ➝ b ^ ((a project₀) ➝ (b project₀)) ∧ ((a project₁) ➝ (b project₁)),
+  a → b ^ ((a project₀) → (b project₀)) ∧ ((a project₁) → (b project₁)),
   f ▽ g ^ ((f project₀) ▽ (g project₀)) ⸴ ((f project₁) ▽ (g project₁)),
   (f₀ ⸴ f₁) ▽_▽ (g₀ ⸴ g₁) (h₀ ⸴ h₁) ^
     (_ ⸴ _) leibnitz_both (f₀ ▽_▽ g₀ h₀) (f₁ ▽_▽ g₁ h₁)

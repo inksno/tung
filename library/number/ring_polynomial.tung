@@ -424,10 +424,7 @@ bizen: [@: carrier ring_commutative;
 
 bizen: [@: carrier ring_commutative;
   ((carrier coefficients) quotient agreeth) hath_-] {
-    - ^
-      (- @(carrier coefficients)) map {
-        l, m, held ^ (one -) scale_agree l m held
-      }
+    - ^ (- @(carrier coefficients)) map ((one -) scale_agree _ _ _)
   }
 
 bizen: [@: carrier ring_commutative;
@@ -459,9 +456,10 @@ bizen: [@: carrier ring_commutative;
       (zero +) induction_= @(carrier coefficients) @agreeth {s ^ s} {
         _ ^ equal~reflect
       } s,
-    s +_zero ^ {s ^ s + zero} induction_= @(carrier coefficients) @agreeth {
-      s ^ s
-    } {l ^ (l + empty) relate_= l (l +_empty)} s
+    s +_zero ^
+      (_ + zero) induction_= @(carrier coefficients) @agreeth {s ^ s} {
+        l ^ (l + empty) relate_= l (l +_empty)
+      } s
   }
 
 bizen: [@: carrier ring_commutative;
@@ -478,9 +476,10 @@ bizen: [@: carrier ring_commutative;
       (one ·) induction_= @(carrier coefficients) @agreeth {s ^ s} {
         l ^ (one · l) relate_= l (l one_·_agree)
       } s,
-    s ·_one ^ {s ^ s · one} induction_= @(carrier coefficients) @agreeth {
-      s ^ s
-    } {l ^ (l · one) relate_= l (l ·_one)} s
+    s ·_one ^
+      (_ · one) induction_= @(carrier coefficients) @agreeth {s ^ s} {
+        l ^ (l · one) relate_= l (l ·_one)
+      } s
   }
 
 bizen: [@: carrier ring_commutative;
@@ -501,9 +500,10 @@ bizen: [@: carrier ring_commutative;
       (zero ·) induction_= @(carrier coefficients) @agreeth {_ ^ zero} {
         _ ^ equal~reflect
       } s,
-    s ·_zero ^ {s ^ s · zero} induction_= @(carrier coefficients) @agreeth {
-      _ ^ zero
-    } {l ^ (l · empty) relate_= empty (l ·_empty)} s
+    s ·_zero ^
+      (_ · zero) induction_= @(carrier coefficients) @agreeth {_ ^ zero} {
+        l ^ (l · empty) relate_= empty (l ·_empty)
+      } s
   }
 
 bizen: [@: carrier ring_commutative;

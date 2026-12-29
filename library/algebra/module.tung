@@ -8,8 +8,9 @@ show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·
 ## a module over a ring: an additive group `M` that the ring `R` acteth on by
 ## `∘`. the acting distributeth over both additions, composeth with the
 ## ring's multiplication, and leaveth values alone at `one`. the laws imply
-## that `+` on `M` is commutative, so no law stateth it.
-show class module: [R, M: *; *] R ring, M group_+ {
+## that `+` on `M` is commutative, so no law stateth it. the ring is an input
+## and no parent, so that two modules may be over one ring.
+show class module: [R, M: *; @: R ring; *] M group_+ {
   ∘    : [R; M; M],
   ∘_+  : [r: R; a, b: M; (r ∘ (a + b)) = ((r ∘ a) + (r ∘ b))],
   +_∘  : [r, s: R; a: M; ((r + s) ∘ a) = ((r ∘ a) + (s ∘ a))],

@@ -2,8 +2,8 @@ bring equal.tung
 bring oid/category.tung
 
 ## epimorphism.
-show class epic: [@: object category; @a, @b: object; f: a ➝ b; *] {
-  cancel: [@c: object; g₀, g₁: b ➝ c; agree: (f ▽ g₀) = (f ▽ g₁); g₀ = g₁]
+show class epic: [@: object category; @a, @b: object; f: a → b; *] {
+  cancel: [@c: object; g₀, g₁: b → c; agree: (f ▽ g₀) = (f ▽ g₁); g₀ = g₁]
 }
 
 ## `identity` is epic.
@@ -17,7 +17,7 @@ bizen: [@: object category; @a: object;
   }
 
 ## epimorphisms compose to an epimorphism.
-bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c; @: f epic;
+bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c; @: f epic;
   @: g epic; (f ▽ g) epic] {
     h₀ cancel h₁ agree ^
       h₀ cancel h₁
@@ -30,7 +30,7 @@ bizen: [@: object category; @a, @b, @c: object; @f: a ➝ b; @g: b ➝ c; @: f e
 
 ## a morphism with a section is epic.
 show let split
-  : [@: object category; @a, @b: object; f: a ➝ b; g: b ➝ a;
+  : [@: object category; @a, @b: object; f: a → b; g: b → a;
     p: (g ▽ f) = (category~identity @object @_ @b); f epic]
   ^ {
     @_, h₀, h₁, agree ^ >{transit,

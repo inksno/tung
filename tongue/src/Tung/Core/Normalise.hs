@@ -107,7 +107,7 @@ evaluateGlued normaliser environment = \case
             | otherwise -> Right (VNeutral (NGlobal name (map normaliseLevel levels)))
   Sort level -> Right (VSort (normaliseLevel level))
   -- a domain stayeth folded, as lean's binder type is stored as written: a
-  -- morphism `(a ⸴ b) ➝ (c ⸴ d)` keepeth its category for unification, which
+  -- morphism `(a ⸴ b) → (c ⸴ d)` keepeth its category for unification, which
   -- its forced form, a pair of morphisms, hath lost.
   Pi plicity domain codomain -> do
     domainValue <- evaluateGlued normaliser environment domain

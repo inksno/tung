@@ -24,7 +24,7 @@ show let ×: [@: object category; a₀, a₁: object; *] ^ (a₀ diagram a₁) l
 
 ## the cone of two morphisms `f₀` and `f₁` from one object: a fan.
 show let fan
-  : [@: object category; @a₀, @a₁, @b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+  : [@: object category; @a₀, @a₁, @b: object; f₀: b → a₀; f₁: b → a₁;
     (a₀ diagram a₁) cone]
   ^ {
     yea ^ f₀,
@@ -34,13 +34,13 @@ show let fan
 ## a product built from its projections `project₀` and `project₁`, through
 ## which every two morphisms factor by exactly one.
 show let make
-  : [@: object category; @a₀, @a₁: object; apex: object; project₀: apex ➝ a₀;
-    project₁: apex ➝ a₁; factor: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁; b ➝ apex];
-    factor_▽₀: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+  : [@: object category; @a₀, @a₁: object; apex: object; project₀: apex → a₀;
+    project₁: apex → a₁; factor: [@b: object; f₀: b → a₀; f₁: b → a₁; b → apex];
+    factor_▽₀: [@b: object; f₀: b → a₀; f₁: b → a₁;
       ((f₀ factor f₁) ▽ project₀) = f₀];
-    factor_▽₁: [@b: object; f₀: b ➝ a₀; f₁: b ➝ a₁;
+    factor_▽₁: [@b: object; f₀: b → a₀; f₁: b → a₁;
       ((f₀ factor f₁) ▽ project₁) = f₁];
-    factor_unique: [@b: object; g, h: b ➝ apex;
+    factor_unique: [@b: object; g, h: b → apex;
       agree₀: (g ▽ project₀) = (h ▽ project₀);
       agree₁: (g ▽ project₁) = (h ▽ project₁); g = h]; a₀ × a₁]
   ^ (project₀ fan project₁) shape~make {b: 𝟘 ^ match b {}} {b: 𝟘 ^ match b {}} {

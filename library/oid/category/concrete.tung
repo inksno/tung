@@ -3,68 +3,78 @@ bring homotopy/path.tung
 bring homotopy/quotient.tung
 bring homotopy/truth.tung
 bring oid/category.tung
+bring oid/category/functor.tung
+bring oid/category/functor_faithful.tung
 bring oid/category_set.tung
 bring oid/semigroupoid.tung
 
-# categories whose objects are sets with a structure and whose morphisms are
-# functions that keep it.
+show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity, →_is_set
 
-## what maketh `object` such a category: each morphism is known by its
-## `function` (`agree`), so the laws of composing hold as they do for functions.
-## a bizen of it is all that a new category of sets with structure giveth.
-show class concrete: [object: *; *] {
-  carrier: [object; *],
-  carrier_is_set: [a: object; (a carrier) is_set],
+# categories whose objects are those of a base category with a structure, and
+# whose morphisms are the base's that keep it: groups over sets, or cones over
+# the category of their apexes.
+
+## what maketh `object` such a category over `base`: `forget` leaveth the
+## structure of an object, `forget_map` that of a morphism, and a morphism is
+## known by what is left (`agree`), so the laws of composing hold as they do in
+## `base`. a bizen of it is all that a new category of this kind giveth.
+show class concrete: [object: *; base: * out; *] base category_set {
+  forget: [object; base],
   morphism: [object; object; *],
-  function: [@a, @b: object; a morphism b; a carrier; b carrier],
-  agree: [@a, @b: object; f, g: a morphism b; (f function) ≡ (g function);
+  forget_map: [@a, @b: object; a morphism b; (a forget) → (b forget)],
+  agree: [@a, @b: object; f, g: a morphism b; (f forget_map) ≡ (g forget_map);
     f ≡ g],
-  compose: [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
-  itself: [@a: object; a morphism a],
-  function_compose: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
-    ((f compose g) function) = {v ^ (v (f function)) (g function)}],
-  function_itself: [@a: object; ((itself @a) function) = {v ^ v}]
+  compose : [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
+  itself  : [@a: object; a morphism a],
+  forget_▽: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
+    ((f compose g) forget_map) = ((f forget_map) ▽ (g forget_map))],
+  forget_identity: [@a: object;
+    ((itself @a) forget_map) = (category~identity @base @_ @(a forget))]
 }
 
-## morphisms with one function are one morphism.
-let function_injective
-  : [@: object concrete; @a, @b: object; f, g: a morphism b;
-    equal: (f function) = (g function); f = g]
+## morphisms that leave one morphism of the base are one morphism.
+show let forget_injective
+  : [@: object concrete base; @a, @b: object; f, g: a morphism b;
+    equal: (f forget_map) = (g forget_map); f = g]
   ^ (f agree g (equal =_to_≡)) ≡_to_=
 
 ## the morphisms from `a` to `b` form a set.
 show let morphism_is_set
-  : [@: object concrete; a, b: object; (a morphism b) is_set]
-  ^ {f, g: a morphism b ^ (f function) ≡ (g function)} relation_to_set {
-    f, g ^ (f function) ((b carrier_is_set) function_is_set) (g function)
-  } agree {f, g, p ^ {i ^ (i p) function}}
+  : [@: object concrete base; a, b: object; (a morphism b) is_set]
+  ^ {f, g: a morphism b ^ (f forget_map) ≡ (g forget_map)} relation_to_set {
+    f, g ^ (f forget_map) →_is_set (g forget_map)
+  } agree {f, g, p ^ {i ^ (i p) forget_map}}
 
 show let associate
-  : [@: object concrete; @a, @b, @c, @d: object; f: a morphism b;
+  : [@: object concrete base; @a, @b, @c, @d: object; f: a morphism b;
     g: b morphism c; h: c morphism d;
     ((f compose g) compose h) = (f compose (g compose h))]
-  ^ ((f compose g) compose h) function_injective
+  ^ ((f compose g) compose h) forget_injective
     (f compose (g compose h)) >{equal~transit,
-      (f compose g) function_compose h,
-      {k ^ {v ^ (v k) (h function)}} equal~leibnitz (f function_compose g),
-      ({k ^ {v ^ (v (f function)) k}} equal~leibnitz (g function_compose h))
-        equal~symmetry,
-      (f function_compose (g compose h)) equal~symmetry
+      (f compose g) forget_▽ h,
+      (_ ▽ (h forget_map)) equal~leibnitz (f forget_▽ g),
+      (f forget_map) ▽_▽ (g forget_map) (h forget_map),
+      (((f forget_map) ▽ _) equal~leibnitz (g forget_▽ h)) equal~symmetry,
+      (f forget_▽ (g compose h)) equal~symmetry
     }
 
 show let itself_compose
-  : [@: object concrete; @a, @b: object; f: a morphism b;
+  : [@: object concrete base; @a, @b: object; f: a morphism b;
     (itself compose f) = f]
-  ^ (itself compose f) function_injective f
-    ((itself function_compose f) equal~transit
-      ({k ^ {v ^ (v k) (f function)}} equal~leibnitz function_itself))
+  ^ (itself compose f) forget_injective f >{equal~transit,
+    itself forget_▽ f,
+    (_ ▽ (f forget_map)) equal~leibnitz forget_identity,
+    (f forget_map) identity_▽
+  }
 
 show let compose_itself
-  : [@: object concrete; @a, @b: object; f: a morphism b;
+  : [@: object concrete base; @a, @b: object; f: a morphism b;
     (f compose itself) = f]
-  ^ (f compose itself) function_injective f
-    ((f function_compose itself) equal~transit
-      ({k ^ {v ^ (v (f function)) k}} equal~leibnitz function_itself))
+  ^ (f compose itself) forget_injective f >{equal~transit,
+    f forget_▽ itself,
+    ((f forget_map) ▽ _) equal~leibnitz forget_identity,
+    (f forget_map) ▽_identity
+  }
 
 ## a law of functions, which saith that two values given by a function are the
 ## same, holdeth along a path of functions: into a set it is a proposition.
@@ -78,18 +88,31 @@ show let law_agree
   } at_f at_g
 
 # the category of a `concrete`, whose morphisms form sets.
-bizen: [@: object concrete; object semigroupoid] {
-  ➝   ^ morphism,
+bizen: [@: object concrete base; object semigroupoid] {
+  →   ^ morphism,
   ▽   ^ compose,
   ▽_▽ ^ associate
 }
 
-bizen: [@: object concrete; object category] {
+bizen: [@: object concrete base; object category] {
   identity   ^ itself,
   identity_▽ ^ itself_compose,
   ▽_identity ^ compose_itself
 }
 
-bizen: [@: object concrete; object category_set] {
-  ➝_is_set @a @b ^ a morphism_is_set b
+bizen: [@: object concrete base; object category_set] {
+  →_is_set @a @b ^ a morphism_is_set b
 }
+
+## the functor that leaveth the structure.
+show let forget_⇒: [@: object concrete base; object ⇒ base] ^ comatch {
+  object       ^ forget,
+  map          ^ forget_map,
+  identity_map ^ forget_identity,
+  ▽_map        ^ forget_▽
+}
+
+## no morphism is lost when the structure is left.
+show let forget_faithful
+  : [@: object concrete base; (forget_⇒ @object @base) faithful]
+  ^ {@_, @_ ^ forget_injective}

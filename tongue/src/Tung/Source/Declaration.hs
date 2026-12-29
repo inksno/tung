@@ -484,9 +484,9 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   -- a parent is a field of each dictionary.
   unless (and [parameterPlicity parameter == Explicit | (parameter, True) <- zip parameters outputs]) (failure "an output parameter is written name:type out, without '@'")
   -- an implicit parameter that applieth no class, as `@object: *` before
-  -- `➝: [object; object; *]`, is inferred where the class is applied, so a later
+  -- `→: [object; object; *]`, is inferred where the class is applied, so a later
   -- explicit parameter's type nameth it, or the type of a later implicit one
-  -- that is itself inferred, as `@a: object` before `f: a ➝ b`.
+  -- that is itself inferred, as `@a: object` before `f: a → b`.
   -- from the last parameter back, `named` holdeth what later types name.
   let inferred named Parameter {parameterPlicity, parameterName, parameterType}
         | parameterPlicity == Explicit = Just (Set.union named (mentioned parameterType))
@@ -519,7 +519,22 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
       families = map (reachable (globalNames program)) parentFamilies
   merged <- if overlapping then fst <$> runWithHoles defined (globals (programEnvironment defined)) (map (\(index, pieces, _, _) -> (index, pieces)) <$> merging defined) else pure []
   let pieces = zipWith (\index _ -> lookup index merged) [1 ..] parents
-      registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies pieces [] [] outputs []) (globalNames defined)}
+      registered = defined {globalNames = registerClass familySymbol (ClassInfo (map fst members) parentFamilies pieces [] [] outputs [] (mapMaybe use [parameterType | Parameter {parameterPlicity, parameterType} <- parameters, parameterPlicity /= Explicit]) (concatMap holdings (mapMaybe use parents))) (globalNames defined)}
+      explicit = [name | Parameter {parameterPlicity = Explicit, parameterName = Just name} <- parameters]
+      use = \case
+        Application (Name name) arguments
+          | Just binding <- lookupName name (globalNames program),
+            Just symbol <- bindingSymbol binding,
+            Map.member symbol (nameClasses (globalNames program)),
+            Just positions <- traverse (\case Argument Explicit (Name argument) -> elemIndex argument explicit; _ -> Nothing) arguments ->
+              Just (ClassUse binding positions)
+        _ -> Nothing
+      holdings held@(ClassUse binding positions) =
+        held
+          : [ ClassUse ancestor (map (positions !!) places)
+            | Just ClassInfo {classHoldings} <- [bindingSymbol binding >>= (`Map.lookup` nameClasses (globalNames program))],
+              ClassUse ancestor places <- classHoldings
+            ]
   -- parent projections come first, so a law's type can use a parent's
   -- members through the dictionary.
   -- each accessor is built from the checked constructor, not elaborated
@@ -580,8 +595,8 @@ outputType = \case
 -- the family keepeth its own. de bruijn indices avoid generated source binders.
 -- a class's earlier fields are projected by their accessors, given in field
 -- order, as lean's structure projections are, so a later member's type
--- keepeth that member's head: a category's `▽` taketh `a ➝ b`, which unifieth
--- with a written `➝` by inputs, where the raw field would be stuck on the
+-- keepeth that member's head: a category's `▽` taketh `a → b`, which unifieth
+-- with a written `→` by inputs, where the raw field would be stuck on the
 -- dictionary's hole. a data family, whose `_` fields have no accessor, giveth
 -- none and keepeth raw fields.
 projections :: Plicity -> [Plicity] -> [Maybe SymbolId] -> SymbolId -> Definition -> [K.Inferred]
@@ -740,7 +755,7 @@ lowerDictionary SourceProgram {..} = bindHeader
         Just argument -> pure (scope, argument, Set.empty, [])
         Nothing | inline -> build scope domain definitions
         -- a parent whose class arguments are known is found now, so the
-        -- members' types see its fields, as `closed`'s see `➝` through
+        -- members' types see its fields, as `closed`'s see `→` through
         -- `monoidal` and `category`.
         Nothing -> do
           (argument, _) <- implicitArgument globalNames (scopeContext scope) domain

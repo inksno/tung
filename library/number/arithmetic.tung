@@ -188,9 +188,8 @@ show let unique
       a_prime ⸴ a…_are_prime ^
         a unique_taken a… l₁ a_prime
           (a take l₁ a_prime l₁_are_prime
-            (comatch { factor ^ a… …·, ·_= ^ equal })) equal {
-              l, l_are_prime, equal ^ a… unique l a…_are_prime l_are_prime equal
-            }
+            (comatch { factor ^ a… …·, ·_= ^ equal })) equal
+          (a… unique _ a…_are_prime _ _)
     }
   }
 

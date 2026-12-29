@@ -256,9 +256,8 @@ bizen: [@: A order_total_decidable; (A set) ≍_to_=] {
 bizen: [@: A order_total_decidable; (A set) order_decidable] {
   a ⊑_reflect     ^ (a to_list) subset_reflect (a members_sorted),
   a ⊑_transit b c ^
-    (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c) {
-      fore, hind ^ (a to_list) subset_transit (b to_list) (c to_list) fore hind
-    },
+    (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c)
+      ((a to_list) subset_transit (b to_list) (c to_list) _ _),
   a ⊑_= b below above ^ a ≍_= b ((a ⊑ b) both_yea (b ⊑ a) below above)
 }
 
@@ -273,9 +272,7 @@ bizen: [@: A order_total_decidable; (A set) order] {
 }
 
 bizen: [@: A order_total_decidable; (A set) ⊑_to_≤] {
-  a ⊑_≤ b below ^ {
-    c ^ {member ^ (a to_list) subset_member (b to_list) c below member}
-  },
+  a ⊑_≤ b below ^ {c ^ (a to_list) subset_member (b to_list) c below _},
   a ≤_⊑ b below ^
     (a to_list) subset_by (b to_list) (a members_sorted) {
       c, member ^ member (c below)
@@ -286,17 +283,17 @@ bizen: [@: A order_total_decidable; (A set) semilattice_lower] {
   ⊓            ^ meet,
   a ⊓_≤_fore b ^ {
     c ^
-      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @{n ^ n ≤ (a ∋ c)}
+      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (a ∋ c))
         ((a ∋ c) ⊓_≤_fore (b ∋ c))
   },
   a ⊓_≤_hind b ^ {
     c ^
-      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @{n ^ n ≤ (b ∋ c)}
+      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (b ∋ c))
         ((a ∋ c) ⊓_≤_hind (b ∋ c))
   },
   a ≤_⊓ b c ab ac ^ {
     d ^
-      ((b ∋_meet c d) symmetry) rewrite @𝟚 @_ @_ @{n ^ (a ∋ d) ≤ n}
+      ((b ∋_meet c d) symmetry) rewrite @𝟚 @_ @_ @((a ∋ d) ≤ _)
         ((a ∋ d) ≤_⊓ (b ∋ d) (c ∋ d) (d ab) (d ac))
   }
 }
@@ -305,17 +302,17 @@ bizen: [@: A order_total_decidable; (A set) semilattice_upper] {
   ⊔            ^ join,
   a ≤_⊔_fore b ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @{n ^ (a ∋ c) ≤ n}
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @((a ∋ c) ≤ _)
         ((a ∋ c) ≤_⊔_fore (b ∋ c))
   },
   a ≤_⊔_hind b ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @{n ^ (b ∋ c) ≤ n}
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @((b ∋ c) ≤ _)
         ((a ∋ c) ≤_⊔_hind (b ∋ c))
   },
   a ⊔_≤ b d ad bd ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @{n ^ n ≤ (d ∋ c)}
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (d ∋ c))
         ((a ∋ c) ⊔_≤ (b ∋ c) (d ∋ c) (c ad) (c bd))
   }
 }

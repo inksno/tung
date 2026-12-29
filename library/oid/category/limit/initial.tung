@@ -1,3 +1,4 @@
+bring equal.tung
 bring oid/category.tung
 bring oid/category/dual.tung
 bring oid/category/limit/terminal.tung
@@ -5,3 +6,26 @@ bring oid/category/limit/terminal.tung
 ## an initial object: a terminal object of the dual, so every object hath
 ## exactly one morphism from its apex.
 show let initial: [object: *; @: object category; *] ^ (object dual) terminal
+
+## an initial object built from its morphisms: `factor` from `a` to each
+## object, and the only one.
+show let make
+  : [@: object category; a: object; factor: [b: object; a → b];
+    factor_unique: [@b: object; f: a → b; f = (b factor)]; object initial]
+  ^ (a dual~make) terminal~make {@b ^ (b unmake) factor} {
+    @b, f ^ f (factor_unique @(b unmake))
+  }
+
+## the object that hath one morphism to every object.
+show let apex: [@: object category; l: object initial; object] ^ l.apex unmake
+
+## the one morphism from it to `b`.
+show let factor
+  : [@: object category; l: object initial; b: object; (l apex) → b]
+  ^ l terminal~factor (b dual~make)
+
+## two morphisms from it are equal.
+show let factor_unique
+  : [@: object category; l: object initial; b: object; f, g: (l apex) → b;
+    f = g]
+  ^ l terminal~factor_unique (b dual~make) f g

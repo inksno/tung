@@ -1,7 +1,7 @@
 bring collection/list.tung
-bring combinator.tung
 bring logic/and.tung
 bring often.tung
+bring oid/semigroupoid.tung
 
 let can_divide
   : [@: A hath_%; @: A hath_zero; @: A hath_≍; divisor, dividend: A; 𝟚]
@@ -30,4 +30,4 @@ let to_fizzbuzz: [integer: ℤ; _fizzbuzz]
   }
 
 let main: 𝟙 effect
-  ^ +0 till +32 $ ¨ (to_fizzbuzz ▷ (to @string)) $ each write_line
+  ^ +0 till +32 $ ¨ (to_fizzbuzz ▽ (to @string)) $ each write_line

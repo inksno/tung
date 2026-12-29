@@ -71,7 +71,7 @@ show let Σ_map
 show let Σ_swap
   : [@: carrier monoid_+; commute: [a, b: carrier; (a + b) = (b + a)]; m, n: ℕ;
     f: [m natural_below; n natural_below; carrier];
-    (m Σ {i ^ n Σ (i f)}) = (n Σ {j ^ m Σ {i ^ i f j}})]
+    (m Σ {i ^ n Σ (i f)}) = (n Σ {j ^ m Σ (_ f j)})]
   ^ match m {
     0              ^ (n Σ_zero) symmetry,
     k natural~next ^
@@ -91,7 +91,7 @@ show let ·_Σ
 show let Σ_·
   : [@: carrier semiring; n: ℕ; f: [n natural_below; carrier]; a: carrier;
     ((n Σ f) · a) = (n Σ {i ^ (i f) · a})]
-  ^ (_ · a) Σ_map (a zero_·) {b, c ^ b +_· c a} n f
+  ^ (_ · a) Σ_map (a zero_·) (_ +_· _ a) n f
 
 ## the kronecker delta: `one` where the two numbers are equal, and `zero`
 ## elsewhere.

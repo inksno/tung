@@ -3,12 +3,13 @@ bring equal.tung
 bring finite/one.tung
 bring oid/category.tung
 bring oid/category/functor.tung category_functor
+bring oid/semigroupoid.tung
 
 show class functor: [F: [*; *]; *] {
   map         : [@A, @B: *; A F; [A; B]; B F],
   identity_map: [@A: *; af: A F; (af map category~identity) = af],
   map_map     : [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
-    <{map, af, f, g} = (af map (f combinator~▷ g))]
+    <{map, af, f, g} = (af map (f ▽ g))]
 }
 
 ## a function from `R` mappeth its outcome: `(R →)` is the reader. a function

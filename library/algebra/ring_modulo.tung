@@ -188,9 +188,10 @@ bizen: [@: carrier ring_commutative; @n: carrier;
       (zero +) induction_= @carrier @(n congruent) {a ^ a} {
         a ^ quotient~inside equal~leibnitz (a zero_+)
       } s,
-    s +_zero ^ {a ^ a + zero} induction_= @carrier @(n congruent) {a ^ a} {
-      a ^ quotient~inside equal~leibnitz (a +_zero)
-    } s
+    s +_zero ^
+      (_ + zero) induction_= @carrier @(n congruent) {a ^ a} {
+        a ^ quotient~inside equal~leibnitz (a +_zero)
+      } s
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;
@@ -206,9 +207,10 @@ bizen: [@: carrier ring_commutative; @n: carrier;
       (one ·) induction_= @carrier @(n congruent) {a ^ a} {
         a ^ quotient~inside equal~leibnitz (a one_·)
       } s,
-    s ·_one ^ {a ^ a · one} induction_= @carrier @(n congruent) {a ^ a} {
-      a ^ quotient~inside equal~leibnitz (a ·_one)
-    } s
+    s ·_one ^
+      (_ · one) induction_= @carrier @(n congruent) {a ^ a} {
+        a ^ quotient~inside equal~leibnitz (a ·_one)
+      } s
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;
@@ -227,9 +229,10 @@ bizen: [@: carrier ring_commutative; @n: carrier;
       (zero ·) induction_= @carrier @(n congruent) {_ ^ zero} {
         a ^ quotient~inside equal~leibnitz (a zero_·)
       } s,
-    s ·_zero ^ {a ^ a · zero} induction_= @carrier @(n congruent) {_ ^ zero} {
-      a ^ quotient~inside equal~leibnitz (a ·_zero)
-    } s
+    s ·_zero ^
+      (_ · zero) induction_= @carrier @(n congruent) {_ ^ zero} {
+        a ^ quotient~inside equal~leibnitz (a ·_zero)
+      } s
   }
 
 bizen: [@: carrier ring_commutative; @n: carrier;

@@ -1,0 +1,30 @@
+bring oid/category.tung
+bring oid/category/isomorphism.tung
+bring oid/category_set.tung
+bring oid/groupoid.tung
+bring oid/semigroupoid.tung
+
+## the core of a category: its objects, with the isomorphisms alone as the
+## morphisms, so that it is a groupoid.
+show type core: [object: *; *] { make: [object; object core] }
+
+show let unmake: [@object: *; a make: object core; object] ^ a
+
+bizen: [@: object category_set; (object core) semigroupoid] {
+  a → b     ^ (a unmake) ≅ (b unmake),
+  i ▽ j     ^ i ≅_transit j,
+  i ▽_▽ j k ^
+    ((i ≅_transit j) ≅_transit k) ≅_agree (i ≅_transit (j ≅_transit k))
+      (i.forth ▽_▽ @object j.forth k.forth)
+}
+
+bizen: [@: object category_set; (object core) category] {
+  identity     ^ ≅_reflect,
+  i identity_▽ ^ (≅_reflect ≅_transit i) ≅_agree i (i.forth identity_▽ @object),
+  i ▽_identity ^ (i ≅_transit ≅_reflect) ≅_agree i (i.forth ▽_identity @object)
+}
+
+bizen: [@: object category_set; (object core) groupoid] {
+  i invert   ^ i ≅_symmetry,
+  i ▽_invert ^ (i ≅_transit (i ≅_symmetry)) ≅_agree ≅_reflect i.forth_back
+}

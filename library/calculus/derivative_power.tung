@@ -16,13 +16,13 @@ let ↑_slope: [@: R continuum; n: ℕ; x: R; R] ^ ((n next) times one) · (n �
 ## the power rule.
 show let ∂_↑
   : [@: R continuum; n: ℕ; a, b: R;
-    {x ^ ((n next) times one) · (n ↑ x)} ∂ {x ^ (n next) ↑ x} a b]
+    {x ^ ((n next) times one) · (n ↑ x)} ∂ ((n next) ↑ _) a b]
   ^ match n {
     0 ^
       ({x ^ >{‥, x, list~empty} solve one ((zero + one) · one) reflect} extend)
-        rewrite @[R; R] @{_ ^ one} @(0 ↑_slope) @{h ^ h ∂ (1 ↑) a b}
+        rewrite @[R; R] @{_ ^ one} @(0 ↑_slope) @(_ ∂ (1 ↑) a b)
         (({x ^ >{‥, x, list~empty} solve v₀ (v₀ · one) reflect} extend) rewrite
-          @[R; R] @{x ^ x} @(1 ↑) @{h ^ {_ ^ one} ∂ h a b} (a ∂_identity b)),
+          @[R; R] @{x ^ x} @(1 ↑) @({_ ^ one} ∂ _ a b) (a ∂_identity b)),
     m next ^
       ({
         x ^ >{‥, x, m ↑ x, (m next) times one, list~empty} solve
@@ -30,7 +30,7 @@ show let ∂_↑
           reflect
       } extend) rewrite @[R; R] @{
         x ^ (one · ((m next) ↑ x)) + (x · (x (m ↑_slope)))
-      } @((m next) ↑_slope) @{h ^ h ∂ {x ^ ((m next) next) ↑ x} a b}
-        ({_ ^ one} ∂_· {x ^ x} (m ↑_slope) {x ^ (m next) ↑ x} a b
-          (a ∂_identity b) (m ∂_↑ a b))
+      } @((m next) ↑_slope) @(_ ∂ (((m next) next) ↑ _) a b)
+        ({_ ^ one} ∂_· {x ^ x} (m ↑_slope) ((m next) ↑ _) a b (a ∂_identity b)
+          (m ∂_↑ a b))
   }

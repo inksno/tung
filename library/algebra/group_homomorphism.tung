@@ -1,150 +1,150 @@
-bring algebra/group_add.tung
+bring algebra/group_multiply.tung
 bring class/functor.tung
 bring class/functor/monad.tung
 bring equal.tung
 bring homotopy/fibre.tung
 bring homotopy/truncate.tung
 
-## a function between additive groups that keepeth sums: `f.main` is
-## the function and `f.+_main` its law.
-show bundle homomorphism: [domain, codomain: *; @: domain group_+;
-  @: codomain group_+; *] {
+## a function between groups that keepeth products: `f.main` is the
+## function and `f.·_main` its law.
+show bundle homomorphism: [domain, codomain: *; @: domain group_·;
+  @: codomain group_·; *] {
     main  : [domain; codomain],
-    +_main: [a, b: domain; ((a + b) main) = ((a main) + (b main))]
+    ·_main: [a, b: domain; ((a · b) main) = ((a main) · (b main))]
   }
 
-show let identity: [@: domain group_+; domain homomorphism domain] ^ comatch {
+show let identity: [@: domain group_·; domain homomorphism domain] ^ comatch {
   a main     ^ a,
-  _ +_main _ ^ reflect
+  _ ·_main _ ^ reflect
 }
 
 ## a homomorphism after another is one.
 show let compose
-  : [@: domain group_+; @: middle group_+; @: codomain group_+;
+  : [@: domain group_·; @: middle group_·; @: codomain group_·;
     f: domain homomorphism middle; g: middle homomorphism codomain;
     domain homomorphism codomain]
   ^ comatch {
     a main     ^ (a f.main) g.main,
-    a +_main b ^
-      (g.main leibnitz (a f.+_main b)) transit ((a f.main) g.+_main (b f.main))
+    a ·_main b ^
+      (g.main leibnitz (a f.·_main b)) transit ((a f.main) g.·_main (b f.main))
   }
 
-## the values that `f` sendeth to `zero`.
+## the values that `f` sendeth to `one`.
 show let kernel
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
     a: domain; *]
-  ^ (a f.main) = zero
+  ^ (a f.main) = one
 
-## a homomorphism sendeth `zero` to `zero`: the image of `zero` added to
-## itself is itself, and cancelling it leaveth `zero`.
-show let zero_main
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    ((zero @domain) f.main) = zero]
-  ^ ((zero @domain) f.main) +_cancel ((zero @domain) f.main) zero >{transit,
-    ((zero @domain) f.+_main zero) symmetry,
-    f.main leibnitz ((zero @domain) +_zero),
-    (((zero @domain) f.main) zero_+) symmetry
+## a homomorphism sendeth `one` to `one`: the image of `one` by
+## itself is itself, and cancelling it leaveth `one`.
+show let one_main
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    ((one @domain) f.main) = one]
+  ^ ((one @domain) f.main) cancel_· ((one @domain) f.main) one >{transit,
+    ((one @domain) f.·_main one) symmetry,
+    f.main leibnitz ((one @domain) ·_one),
+    (((one @domain) f.main) one_·) symmetry
   }
 
-## a homomorphism sendeth a negation to the negation.
-show let -_main
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a: domain; ((a -) f.main) = ((a f.main) -)]
-  ^ (a f.main) -_unique ((a -) f.main) >{transit,
-    ((a -) f.+_main a) symmetry,
-    f.main leibnitz (a -_+),
-    f zero_main
+## a homomorphism sendeth an inverse to the inverse.
+show let /_main
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a: domain; ((a /) f.main) = ((a f.main) /)]
+  ^ (a f.main) /_unique ((a /) f.main) >{transit,
+    ((a /) f.·_main a) symmetry,
+    f.main leibnitz (a /_·),
+    f one_main
   }
 
-## the kernel holdeth `zero`.
-show let kernel_zero
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    f kernel (zero @domain)]
-  ^ f zero_main
+## the kernel holdeth `one`.
+show let kernel_one
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    f kernel (one @domain)]
+  ^ f one_main
 
-## the kernel is closed under sums.
-show let kernel_+
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a + b)]
+## the kernel is closed under products.
+show let kernel_·
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a · b)]
   ^ >{transit,
-    a f.+_main b,
-    (_ + (b f.main)) leibnitz in_a,
-    (zero +) leibnitz in_b,
-    zero zero_+
+    a f.·_main b,
+    (_ · (b f.main)) leibnitz in_a,
+    (one ·) leibnitz in_b,
+    one one_·
   }
 
-## the kernel is closed under negation.
-show let kernel_-
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a: domain; in_a: f kernel a; f kernel (a -)]
-  ^ >{transit, f -_main a, - leibnitz in_a, zero_-}
+## the kernel is closed under inverses.
+show let kernel_/
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a: domain; in_a: f kernel a; f kernel (a /)]
+  ^ >{transit, f /_main a, / leibnitz in_a, one_/}
 
 ## the kernel is normal: it is closed under conjugating by any value.
 show let kernel_conjugate
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; in_a: f kernel a; f kernel <{+, b, a, b -}]
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a, b: domain; in_a: f kernel a; f kernel <{·, b, a, b /}]
   ^ >{transit,
-    (b + a) f.+_main (b -),
-    (_ + ((b -) f.main)) leibnitz (b f.+_main a),
-    {c ^ <{+, b f.main, c, (b -) f.main}} leibnitz in_a,
-    (_ + ((b -) f.main)) leibnitz ((b f.main) +_zero),
-    ((b f.main) + _) leibnitz (f -_main b),
-    (b f.main) +_-
+    (b · a) f.·_main (b /),
+    (_ · ((b /) f.main)) leibnitz (b f.·_main a),
+    {c ^ <{·, b f.main, c, (b /) f.main}} leibnitz in_a,
+    (_ · ((b /) f.main)) leibnitz ((b f.main) ·_one),
+    ((b f.main) · _) leibnitz (f /_main b),
+    (b f.main) ·_/
   }
 
-## the image holdeth `zero`.
-show let reach_zero
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    f.main reacheth (zero @codomain)]
-  ^ (comatch { preimage ^ zero, reach ^ f zero_main }) truncate~inside
+## the image holdeth `one`.
+show let reach_one
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    f.main reacheth (one @codomain)]
+  ^ (comatch { preimage ^ one, reach ^ f one_main }) truncate~inside
 
-## the image is closed under sums.
-show let reach_+
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+## the image is closed under products.
+show let reach_·
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
     c, d: codomain; s: f.main reacheth c; t: f.main reacheth d;
-    f.main reacheth (c + d)]
+    f.main reacheth (c · d)]
   ^ s bind {
     p ^
       t functor~map {
         q ^ comatch {
-          preimage ^ (p.preimage + q.preimage),
+          preimage ^ (p.preimage · q.preimage),
           reach    ^ >{transit,
-            p.preimage f.+_main q.preimage,
-            (_ + (q.preimage f.main)) leibnitz p.reach,
-            (c +) leibnitz q.reach
+            p.preimage f.·_main q.preimage,
+            (_ · (q.preimage f.main)) leibnitz p.reach,
+            (c ·) leibnitz q.reach
           }
         }
       }
   }
 
-## the image is closed under negation.
-show let reach_-
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    b: codomain; s: f.main reacheth b; f.main reacheth (b -)]
+## the image is closed under inverses.
+show let reach_/
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    b: codomain; s: f.main reacheth b; f.main reacheth (b /)]
   ^ s functor~map {
     p ^ comatch {
-      preimage ^ (p.preimage -),
-      reach    ^ (f -_main p.preimage) transit (- leibnitz p.reach)
+      preimage ^ (p.preimage /),
+      reach    ^ (f /_main p.preimage) transit (/ leibnitz p.reach)
     }
   }
 
 ## two values have one image exactly when they lie in one coset of the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; equal: (a f.main) = (b f.main); f kernel (a -+ b)]
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a, b: domain; equal: (a f.main) = (b f.main); f kernel (a /· b)]
   ^ >{transit,
-    (a -) f.+_main b,
-    (_ + (b f.main)) leibnitz (f -_main a),
-    {c ^ (c -) + (b f.main)} leibnitz equal,
-    (b f.main) -_+
+    (a /) f.·_main b,
+    (_ · (b f.main)) leibnitz (f /_main a),
+    {c ^ (c /) · (b f.main)} leibnitz equal,
+    (b f.main) /_·
   }
 
 show let kernel_fibre
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; in_kernel: f kernel (a -+ b); (a f.main) = (b f.main)]
-  ^ (a f.main) -+_zero (b f.main) <{transit,
-    ((_ + (b f.main)) leibnitz (f -_main a)) symmetry,
-    ((a -) f.+_main b) symmetry,
+  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
+    a, b: domain; in_kernel: f kernel (a /· b); (a f.main) = (b f.main)]
+  ^ (a f.main) /·_one (b f.main) <{transit,
+    ((_ · (b f.main)) leibnitz (f /_main a)) symmetry,
+    ((a /) f.·_main b) symmetry,
     in_kernel
   }

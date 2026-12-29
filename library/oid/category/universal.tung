@@ -6,23 +6,23 @@ bring oid/category/isomorphism.tung
 ## `u through f g`: `u` followed by the image of `f` is `g`.
 show let through
   : [@: A category; @: B category; @F: A ⇒ B; @b: B; @a₀, @a₁: A;
-    u: b ➝ (a₀ F.object); f: a₀ ➝ a₁; g: b ➝ (a₁ F.object); *]
+    u: b → (a₀ F.object); f: a₀ → a₁; g: b → (a₁ F.object); *]
   ^ (u ▽ (f F.map)) = g
 
 ## a universal morphism from the object `b` to the functor `F`.
 show bundle universal: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
   object        : A,
-  morphism      : b ➝ (object F.object),
-  factor        : [@a: A; g: b ➝ (a F.object); object ➝ a],
-  factor_through: [@a: A; g: b ➝ (a F.object); morphism through (g factor) g],
-  factor_unique : [@a: A; g: b ➝ (a F.object); f: object ➝ a;
+  morphism      : b → (object F.object),
+  factor        : [@a: A; g: b → (a F.object); object → a],
+  factor_through: [@a: A; g: b → (a F.object); morphism through (g factor) g],
+  factor_unique : [@a: A; g: b → (a F.object); f: object → a;
     factoring: morphism through f g; f = (g factor)]
 }
 
 ## a morphism through which a universal morphism factoreth itself is `identity`.
 show let factor_self
   : [@: A category; @: B category; @b: B; @F: A ⇒ B; u: b universal F;
-    g: u.object ➝ u.object; factoring: u.morphism through g u.morphism;
+    g: u.object → u.object; factoring: u.morphism through g u.morphism;
     g = category~identity]
   ^ (u.morphism u.factor_unique g factoring) transit
     ((u.morphism u.factor_unique category~identity >{transit,

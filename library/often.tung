@@ -24,7 +24,6 @@ bring class/functor/monad.tung
 bring class/hath_contain.tung
 bring class/hath_equal_computed.tung
 bring class/hath_to.tung
-bring combinator.tung
 bring control.tung
 bring effect.tung
 bring equal.tung
@@ -33,6 +32,7 @@ bring finite/three.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring number/natural.tung
+bring oid/semigroupoid.tung
 bring order/boole.tung
 bring order/complement.tung
 bring order/hath_bottom.tung
@@ -99,11 +99,11 @@ show hath_+, hath_zero, monoid_+, hath_·, hath_one, monoid_·, semiring
 show hath_-, -+, ∸, ring, hath_/, /·, hath_÷, ring_division, field, hath_%,
   euclidean
 
+show →
+
 show functor, bifunctor, applicative, monad, hath_∋
 
 show elementary
-
-show →
 
 show ∁, if
 

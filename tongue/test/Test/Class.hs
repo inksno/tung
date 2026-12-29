@@ -149,6 +149,32 @@ tests example =
           """
       )
       [("item.tag", "'one'"), ("item.value", "+1")],
+    -- a slot also bindeth the requirements of its class's header: one for two
+    -- slots, a nested one too, and none where another requirement giveth it.
+    normalisesAll
+      "a requirement bindeth what its class's header needeth, once"
+      ( compiled $
+          scaling
+            ++ """
+               type marked:[A:*; @: A unit; *] { mark:A marked }
+               let mark_of:[@: R over A; A; R marked] ^ {_ ^ mark}
+               let join:[@T:*; T; T; T] ^ {t, _ ^ t}
+               let both:[@: R over A; @: R over B; a:A; b:B; R marked] ^ (a (mark_of @R)) join (b (mark_of @R))
+               let given:[@: R strong; @: R over A; a:A; A] ^ (two @R) scale ((one @R) scale a)
+               let later:[@: R over A; a:A; [@: R over B; b:B; B]] ^ {b ^ (one @R) scale b}
+               let nested:[@: R twice A; a:A; A] ^ (one @R) again a
+               let known:[@: ℤ over A; a:A; A] ^ (one @ℤ) scale a
+               bizen:ℤ strong { one ^ +2, two ^ +3 }
+               bizen:ℤ over ℤ { r scale _ ^ r }
+               bizen:ℤ over string { _ scale a ^ a }
+               bizen:ℤ twice ℤ { r again _ ^ r }
+               """
+      )
+      [("+5 (given @ℤ)", "+3"), ("'b' (+5 (later @ℤ))", "'b'"), ("+5 (nested @ℤ)", "+2"), ("+5 known", "+2")],
+    rejectContaining "a requirement that a later slot giveth is not bound again" "no bizen of class 'unit'" $
+      compiled (scaling ++ "let late:[@: R over A; @: R strong; a:A; A] ^ (one @R) scale a"),
+    rejectContaining "a requirement of a known type is left to its bizens" "no bizen of class 'unit'" $
+      compiled (scaling ++ "let known:[@: ℤ over A; a:A; A] ^ +1 scale a"),
     rejectContaining "a requirement's `@` argument is an input no call writeth" "a written `@` argument hath no implicit input left to fill" $
       compiled "let →:[A:*; B:*; *] ^ [A; B] class compose:[@object:*; ➝:[object; object; *]; *] { then:[@A:object; A ➝ A] } let count:[@: ➝ compose @object; @A:object; ℤ] ^ +1 let wrong:ℤ ^ count @→ @ℤ @ℤ",
     rejectContaining "a name outside a requirement is still unknown" "unknown name 'object'" $
@@ -223,6 +249,14 @@ tests example =
   ]
   where
     extended = compiled . (example ++)
+    scaling =
+      """
+      class unit:[A:*; *] { one:A }
+      class strong:[A:*; *] A unit { two:A }
+      class over:[R, A:*; @: R unit; *] { scale:[R; A; A] }
+      class twice:[R, A:*; @: R over A; *] { again:[R; A; A] }
+
+      """
     composes =
       """
       let →:[A:*; B:*; *] ^ [A; B]

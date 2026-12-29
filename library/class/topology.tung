@@ -1,9 +1,9 @@
-bring combinator.tung
 bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/truth.tung
 bring mockingbird.tung
+bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 bring order/preimage.tung
 
@@ -40,7 +40,7 @@ show let ⊔_open
   : [@: A topology; f, g: [A; truth]; f_open: f open; g_open: g open;
     (f ⊔ g) open]
   ^ (
-    let each: [𝟚; A; truth] ^ {c ^ c if f g}
+    let each: [𝟚; A; truth] ^ _ if f g
     yield ((each ⨆) ≤_= (f ⊔ g) (each ⨆_≤ (f ⊔ g) {c ^ match c {
       yea ^ f ≤_⊔_fore g,
       nay ^ f ≤_⊔_hind g
@@ -61,7 +61,7 @@ show let identity_continuous: [@: A topology; (identity @A) continuous] ^ {
 }
 
 ## a continuous function after a continuous function is continuous.
-show let ▷_continuous
+show let ▽_continuous
   : [@: A topology; @: B topology; @: C topology; f: [A; B]; g: [B; C];
-    f_continuous: f continuous; g_continuous: g continuous; (f ▷ g) continuous]
+    f_continuous: f continuous; g_continuous: g continuous; (f ▽ g) continuous]
   ^ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}

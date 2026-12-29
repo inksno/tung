@@ -85,7 +85,7 @@ bizen: (ℝ quotient ≈) monoid_+ {
       b ^ (zero + b) relate b (b zero_+_≈)
     } a) ≡_to_=,
   a +_zero ^
-    (quotient~squash induction_≡ {b ^ b + zero} {b ^ b} {
+    (quotient~squash induction_≡ (_ + zero) {b ^ b} {
       b ^ (b + zero) relate b (b +_zero_≈)
     } a) ≡_to_=
 }
@@ -103,7 +103,7 @@ bizen: (ℝ quotient ≈) monoid_· {
       b ^ (one · b) relate b (b one_·_≈)
     } a) ≡_to_=,
   a ·_one ^
-    (quotient~squash induction_≡ {b ^ b · one} {b ^ b} {
+    (quotient~squash induction_≡ (_ · one) {b ^ b} {
       b ^ (b · one) relate b (b ·_one_≈)
     } a) ≡_to_=
 }
@@ -129,7 +129,7 @@ bizen: (ℝ quotient ≈) semiring {
       b ^ (zero · b) relate zero ((zero · b) =_to_≈ zero (b real~zero_·))
     } a) ≡_to_=,
   a ·_zero ^
-    (quotient~squash induction_≡ {b ^ b · zero} {_ ^ zero} {
+    (quotient~squash induction_≡ (_ · zero) {_ ^ zero} {
       b ^ (b · zero) relate zero ((b · zero) =_to_≈ zero (b real~·_zero))
     } a) ≡_to_=
 }
@@ -199,11 +199,11 @@ let <_relation: [a, b: ℝ; truth] ^ comatch {
 
 let <_fore
   : [a, a′, b: ℝ; r: a ≈ a′; ab: (a real~< b) truncate; (a′ real~< b) truncate]
-  ^ {u ^ a ≈_<_≈ a′ b b r (b ≈_reflect) u} truncate_map ab
+  ^ (a ≈_<_≈ a′ b b r (b ≈_reflect) _) truncate_map ab
 
 let <_hind
   : [a, b, b′: ℝ; r: b ≈ b′; ab: (a real~< b) truncate; (a real~< b′) truncate]
-  ^ {u ^ a ≈_<_≈ a b b′ (a ≈_reflect) r u} truncate_map ab
+  ^ (a ≈_<_≈ a b b′ (a ≈_reflect) r _) truncate_map ab
 
 let apart_relation: [a, b: ℝ; truth] ^ comatch {
   main                ^ (a real~apart b) truncate,

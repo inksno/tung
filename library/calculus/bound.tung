@@ -115,9 +115,7 @@ show let half_+_half: [@: R continuum; ((half @R) + half) = one]
     transit ((one + one) ·_reciprocate two_positive)
 
 show let half_positive: [@: R continuum; @e: R; e positive; (e · half) positive]
-  ^ {
-    held ^ e positive_· half held ((one + one) reciprocal_positive two_positive)
-  }
+  ^ e positive_· half _ ((one + one) reciprocal_positive two_positive)
 
 show let halves: [@: R continuum; e: R; ((e · half) + (e · half)) = e]
   ^ >{transit,

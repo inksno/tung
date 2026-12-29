@@ -86,4 +86,4 @@ show let fixed_≤_greatest
   : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     fixed: (a f) = a; a ≤ (f greatest)]
   ^ f ≤_greatest a
-    (fixed rewrite @carrier @(a f) @a @{b ^ b ≤ (a f)} ((a f) ≤_reflect))
+    (fixed rewrite @carrier @(a f) @a @(_ ≤ (a f)) ((a f) ≤_reflect))

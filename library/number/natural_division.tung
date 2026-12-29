@@ -438,9 +438,8 @@ show let ∣_!: [k, n: ℕ; positive: 0 < k; below: (k ⊑ n) = yea; k ∣ (n !)
     0      ^ (0 <_self (1 ⊑_yea_transit k 0 positive below)) initial,
     m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
       yea, equal ^
-        ((k ≍_= (m next) equal) symmetry) rewrite @ℕ @(m next) @k @{
-          c ^ c ∣ ((m !) · (m next))
-        }
+        ((k ≍_= (m next) equal) symmetry) rewrite @ℕ @(m next) @k @(_ ∣
+          ((m !) · (m next)))
           ((m next) ∣_= ((m next) ·_commute (m !))
             ((m next) ∣_· (m next) (m !) ((m next) ∣_reflect))),
       nay, apart ^

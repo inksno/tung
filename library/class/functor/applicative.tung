@@ -2,6 +2,7 @@ bring class/functor.tung
 bring combinator.tung
 bring equal.tung
 bring oid/category.tung
+bring oid/semigroupoid.tung
 
 show map, identity_map, map_map
 
@@ -13,7 +14,7 @@ show class applicative: [F: [*; *]; *] F functor {
   unit_apply_unit: [@A, @B: *; a: A; f: [A; B];
     ((a unit) apply (f unit)) = ((a f) unit)],
   apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
-    <{apply, a, f unit, g unit} = (a apply (f ▷ g $ unit))],
+    <{apply, a, f unit, g unit} = (a apply (f ▽ g $ unit))],
   unit_apply: [@A, @B: *; a: A; fs: [A; B] F;
     ((a unit) apply fs) = (fs map (a ▶))]
 }

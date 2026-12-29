@@ -1,8 +1,8 @@
 bring class/functor.tung
-bring combinator.tung
 bring equal.tung
 bring oid/category.tung
 bring oid/category/isomorphism.tung
+bring oid/semigroupoid.tung
 
 ## `A (F ⨾ G)` wrappeth `(A F) G`: the functor `F`, then `G`, in the order
 ## they apply. a wrap keepeth instance search on a type maker of its own; a
@@ -29,7 +29,7 @@ let functor_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
 
 let functor_map_map
   : [@: F functor; @A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
-    ((a map f) map g) = (a map (f ▷ g))]
+    ((a map f) map g) = (a map (f ▽ g))]
   ^ a map_map f g
 
 ## a functor after a functor is a functor: it mappeth inside both.

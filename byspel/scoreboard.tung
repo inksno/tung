@@ -93,7 +93,7 @@ let report: [outcomes: (string ∨ game) list; 𝟙 effect] ^ >{then,
   '\noutcomes' write_line,
   outcomes each print_outcome,
   '\nstandings' write_line,
-  standings ¨ {s ^ outcomes gather₁ s add_outcome} $ each print_standing
+  standings ¨ (outcomes gather₁ _ add_outcome) $ each print_standing
 }
 
 ## a cancelled or crashed task leaveth no outcomes.

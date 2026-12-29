@@ -127,7 +127,7 @@ let below
 show let series_cauchy
   : [@: R continuum; t, f: [ℕ; R]; held: t halving_down;
     t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
-    e: R; positive: e positive; ({n ^ n Σ f} cauchy e) truncate]
+    e: R; positive: e positive; ((_ Σ f) cauchy e) truncate]
   ^ squash out {
     place: {n: ℕ ^ (((held.from + n) t) + ((held.from + n) t)) ≤ e} found ^
       (comatch {
@@ -151,11 +151,11 @@ show let series_cauchy
   } (t below held t_nonnegative e positive)
 
 ## the sum of all values of `f`, or `zero` where the sums have no limit.
-show let sum: [@: R continuum; f: [ℕ; R]; R] ^ {n ^ n Σ f} limit_of
+show let sum: [@: R continuum; f: [ℕ; R]; R] ^ (_ Σ f) limit_of
 
 show let sum_is_limit
   : [@: R continuum; t, f: [ℕ; R]; held: t halving_down;
     t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
-    {n ^ n Σ f} given_limit (f sum)]
-  ^ {n ^ n Σ f} limit_of_is_limit
-  ({n ^ n Σ f} converge (t series_cauchy f held t_nonnegative each))
+    (_ Σ f) given_limit (f sum)]
+  ^ (_ Σ f) limit_of_is_limit
+    ((_ Σ f) converge (t series_cauchy f held t_nonnegative each))

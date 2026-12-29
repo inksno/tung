@@ -1,0 +1,90 @@
+bring equal.tung
+bring finite/one.tung unit_type
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring logic/and.tung
+bring oid/category/bifunctor.tung
+bring oid/category/closed.tung
+bring oid/category/concrete/set.tung
+bring oid/category/monoidal.tung
+
+# the category of sets is closed, as that of functions is: the pairs of two sets
+# and the functions between them are sets.
+let pair_is_set
+  : [@A, @B: *; A_is_set: A is_set; B_is_set: B is_set; (A ∧ B) is_set]
+  ^ {
+    u, v, p, q ^ {
+      j ^ {
+        i ^
+          (i
+            (j
+              ((u project₀) A_is_set (v project₀) {k ^ (k p) project₀} {
+                k ^ (k q) project₀
+              }))) ⸴
+            (i
+              (j
+                ((u project₁) B_is_set (v project₁) {k ^ (k p) project₁} {
+                  k ^ (k q) project₁
+                })))
+      }
+    }
+  }
+
+## the set of the pairs of two sets.
+show let ⊗: [a, b: set~object; set~object] ^ comatch {
+  carrier        ^ a.carrier ∧ b.carrier,
+  carrier_is_set ^ a.carrier_is_set pair_is_set b.carrier_is_set
+}
+
+## the set of one value.
+show let unit: set~object ^ comatch {
+  carrier        ^ unit_type~𝟙,
+  carrier_is_set ^ 𝟙_is_proposition proposition_is_set
+}
+
+## the set of the functions between two sets.
+show let ⇨: [a, b: set~object; set~object] ^ comatch {
+  carrier        ^ [a.carrier; b.carrier],
+  carrier_is_set ^ b.carrier_is_set function_is_set
+}
+
+bizen: set~object bifunctor set~object set~object ⊗ {
+  (f ⸴ g) map (a ⸴ b) ^ (a f) ⸴ (b g),
+  identity_map        ^ reflect,
+  _ ▽_map _           ^ reflect
+}
+
+bizen: set~object monoidal ⊗ unit {
+  ⊗_⊗ ^ comatch {
+    ((a ⸴ b) ⸴ c) forth ^ a ⸴ (b ⸴ c),
+    (a ⸴ (b ⸴ c)) back  ^ (a ⸴ b) ⸴ c,
+    forth_back          ^ reflect,
+    back_forth          ^ reflect
+  },
+  unit_⊗ ^ comatch {
+    (_ ⸴ a) forth ^ a,
+    back          ^ only ⸴,
+    forth_back    ^ reflect,
+    back_forth    ^ reflect
+  },
+  ⊗_unit ^ comatch {
+    (a ⸴ _) forth ^ a,
+    a back        ^ a ⸴ only,
+    forth_back    ^ reflect,
+    back_forth    ^ reflect
+  },
+  _ ⊗_⊗_⇛ _ _ ^ reflect,
+  _ unit_⊗_⇛  ^ reflect,
+  _ ⊗_unit_⇛  ^ reflect,
+  pentagon    ^ reflect,
+  triangle    ^ reflect
+}
+
+bizen: set~object closed ⊗ unit ⇨ {
+  (f ⸴ b) apply          ^ b f,
+  f curry a b            ^ (a ⸴ b) f,
+  _ curry_apply          ^ reflect,
+  f curry_unique g agree ^ {
+    a ^ {b ^ {e ^ (a ⸴ b) e} leibnitz agree} equal~extend
+  } equal~extend
+}

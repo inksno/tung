@@ -14,6 +14,7 @@ bring collection/list_theorem.tung
 bring combinator.tung
 bring equal.tung
 bring oid/category.tung
+bring oid/semigroupoid.tung
 bring type/option.tung
 
 ## a list with a statically known first member.
@@ -73,7 +74,7 @@ bizen: unempty applicative {
   _ unit_apply_unit _                    ^ reflect,
   (first ‥′ leftover) apply_apply @A f g ^
     ((first f $ g) ‥′) leibnitz
-      ({l: A list ^ (((l ¨ f) · empty) ¨ g $ · empty) = ((l ¨ (f ▷ g)) · empty)}
+      ({l: A list ^ (((l ¨ f) · empty) ¨ g $ · empty) = ((l ¨ (f ▽ g)) · empty)}
         recur list reflect {head, _, held ^ ((head f $ g) ‥) leibnitz held}
         leftover),
   a unit_apply @A @B (f ‥′ f…) ^
@@ -95,8 +96,8 @@ bizen: unempty monad {
     ((m map f $ flat) map g $ flat) to_list_injective
       (m map {a ^ (a f) map g $ flat} $ flat) >{transit,
         (m map f $ flat) bind_to_list g,
-        {l ^ l ¨ (g ▷ to_list) $ monad~flat} leibnitz (m bind_to_list f),
-        (m to_list) bind_bind (f ▷ to_list) (g ▷ to_list),
+        {l ^ l ¨ (g ▽ to_list) $ monad~flat} leibnitz (m bind_to_list f),
+        (m to_list) bind_bind (f ▽ to_list) (g ▽ to_list),
         {h ^ (m to_list) ¨ h $ monad~flat} leibnitz
           ({a ^ ((a f) bind_to_list g) symmetry} extend),
         (m bind_to_list {a ^ (a f) map g $ flat}) symmetry
@@ -122,7 +123,7 @@ let gather_to_list
 ## binding an unempty list is binding its list.
 let bind_to_list
   : [@A, @B: *; a: A unempty; f: [A; B unempty];
-    ((a map f $ flat) to_list) = ((a to_list) ¨ (f ▷ to_list) $ monad~flat)]
+    ((a map f $ flat) to_list) = ((a to_list) ¨ (f ▽ to_list) $ monad~flat)]
   ^ match a {
     b ‥′ b… ^
       ((b… ¨ f) gather_to_list (b f)) transit

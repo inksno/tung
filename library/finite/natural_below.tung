@@ -82,11 +82,10 @@ let clamp_to: [n, k: ℕ; below: k < (n natural~next); ((n clamp k) to @ℕ) = k
   }
 
 ## numbers that are not equal compare `nay`.
-let ≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay]
-  ^ (a ≍ b) inspect @𝟚 @{c ^ c = nay} {
-    yea, equal ^ ((a ≍_= b equal) apart) initial,
-    nay, _     ^ reflect
-  }
+let ≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay] ^ (a ≍ b) inspect @𝟚 @(_ = nay) {
+  yea, equal ^ ((a ≍_= b equal) apart) initial,
+  nay, _     ^ reflect
+}
 
 ## the pigeonhole principle on numbers: no `f` taketh the numbers up to `n` to
 ## numbers below `n`, different numbers to different numbers. the last
@@ -104,9 +103,8 @@ let pigeonhole_ℕ
         ^ i <_transit t (t natural~next) held (t <_next)
       let top_unique: [i: ℕ; held: i < t; equal: (i f) = (t f); 𝟘]
         ^ t <_self
-          ((i inject t (i up held) (t <_next) equal) rewrite @ℕ @i @t @{
-            c ^ c < t
-          } held)
+          ((i inject t (i up held) (t <_next) equal) rewrite @ℕ @i @t @(_ < t)
+            held)
       let g: [ℕ; ℕ] ^ {i ^ ((i f) ≍ m) if (t f) (i f)}
       let into_g: [i: ℕ; held: i < t; (i g) < m]
         ^ ((i f) ≍ m) inspect @𝟚 @{c ^ (c if (t f) (i f)) < m} {
@@ -133,7 +131,7 @@ let pigeonhole_ℕ
           nay, _ ^
             ((j f) ≍ m) inspect @𝟚 @{c ^ [(i f) = (c if (t f) (j f)); i = j]} {
               yea, _ ^ {equal ^ (i top_unique below_i equal) initial},
-              nay, _ ^ {equal ^ i inject j (i up below_i) (j up below_j) equal}
+              nay, _ ^ i inject j (i up below_i) (j up below_j) _
             }
         }
       yield m pigeonhole_ℕ g into_g inject_g

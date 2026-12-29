@@ -4,7 +4,7 @@ bring often.tung
 
 ## a fallible effect returneth `string ∨ A`: a message or an outcome.
 let report: [(string ∨ string) effect; 𝟙 effect]
-  ^ _ bind {outcome ^ outcome either write_line write_line}
+  ^ _ bind (_ either write_line write_line)
 
 let main: 𝟙 effect ^ >{then,
   'note.txt' file~write 'saved',

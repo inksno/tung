@@ -2,6 +2,7 @@ bring equal.tung
 bring oid/category.tung
 bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
+bring oid/category_set.tung
 bring oid/groupoid.tung
 bring oid/semigroupoid.tung
 
@@ -11,7 +12,7 @@ show let unmake: [@object: *; a make: object dual; object] ^ a
 
 ## the dual semigroupoid: every morphism turned around.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
-  a ➝ b     ^ (b unmake) ➝ (a unmake),
+  a → b     ^ (b unmake) → (a unmake),
   f ▽ g     ^ g ▽ f,
   f ▽_▽ g h ^ (h ▽_▽ g f) symmetry
 }
@@ -20,6 +21,10 @@ bizen: [@: object category; (object dual) category] {
   identity     ^ category~identity @object,
   f identity_▽ ^ f ▽_identity @object,
   f ▽_identity ^ f category~identity_▽ @object
+}
+
+bizen: [@: object category_set; (object dual) category_set] {
+  →_is_set @a @b ^ →_is_set @object @_ @(b unmake) @(a unmake)
 }
 
 bizen: [@: object groupoid; (object dual) groupoid] {

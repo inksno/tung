@@ -76,9 +76,9 @@ and runtime erasure is separate.
   `ℤ`, and `ℕ` beneath it, which every use would otherwise unify.
 - a binder's type stayeth folded, as lean storeth it as written: a pi type's
   domain is evaluated folded, and so is a slot's type while the slots after
-  it are checked. a morphism `f₀: (a₀ ⸴ b₀) ➝ (a₁ ⸴ b₁)` of the product
+  it are checked. a morphism `f₀: (a₀ ⸴ b₀) → (a₁ ⸴ b₁)` of the product
   category of `product.tung` thus keepeth its category, so `f₀ ▽ f₁` findeth
-  it; forced, `f₀`'s type is a pair of morphisms, which no category's `➝`
+  it; forced, `f₀`'s type is a pair of morphisms, which no category's `→`
   can be read back from. an inferred expression meeteth its expected type
   folded too, though the forced type chooseth the checking rule. kernel
   values are otherwise forced at the head, so the kernel forceth a folded
@@ -676,7 +676,12 @@ normalisation.
   inferred type just before it, `@` arguments first as `@:` inputs, then the
   rest as written ones. the rewrite is on source, so uniform parameters, a
   bizen header's names, and lowered slots count the inputs as elaboration
-  doth; a let's lowered lambda gaineth binders at the same places. in a class
+  doth; a let's lowered lambda gaineth binders at the same places. the slot's
+  class then addeth its own header's requirements, as `@:` slots. a class
+  keepeth them, and all its ancestors, as `ClassUse`s: a class with the
+  positions of its arguments among the explicit parameters, so what one
+  requirement needeth and another giveth are compared as source. one with an
+  argument that is no such parameter is not kept, and must be written. in a class
   header an input becometh an implicit class parameter. a parent, which
   standeth after the header, bindeth none.
   class members are not rewritten, since an input there would be a dictionary
@@ -690,7 +695,7 @@ normalisation.
   dropped and only the equations they solve remain. an implicit class
   parameter is inferable when a later explicit parameter's type nameth it, or
   the type of a later inferable implicit one, as `@object: *` before
-  `@a: object` and `f: a ➝ b`.
+  `@a: object` and `f: a → b`.
 - a class's parent that overlappeth an earlier one is merged by
   `Tung.Source.Parent`, as in lean's `extends`. two dictionaries overlap when
   one ancestor class is reached from both at arguments that unify and hold no
@@ -700,7 +705,7 @@ normalisation.
   rebuilt in turn, and one apart, or a member, becometh a field of the new
   class. while the constructor is elaborated the rebuilt dictionary is a
   defined local, and the constructor's type hath it substituted. η on one-
-  constructor types maketh `grid_parent_2 d` hold `grid_parent_1 d`'s ancestor
+  constructor types maketh `d.high` hold `d.low`'s ancestor
   by conversion, so the kernel hath no rule for it.
 - `classPieces` keepeth, for each parent, `Nothing` when it is whole, else the
   path of each new field within the parent's dictionary. a merged parent's
@@ -713,7 +718,7 @@ normalisation.
   the parents before it.
 - a bizen's parent whose class arguments are known is found before the
   members are checked, so a member's type computeth through it: `closed`'s
-  members reach `➝` through `monoidal` and `category`.
+  members reach `→` through `monoidal` and `category`.
 - `{}` is the case function on an empty family and `match a {}` matcheth one.
   before a match decideth that no constructor fiteth, instance goals with known
   class arguments are solved, so an impossible case seeth the selected
@@ -740,7 +745,7 @@ normalisation.
   the fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its
   input type from `p`. one whose input the later arguments leave unknown
   waiteth until the result meeteth the expected type, so
-  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a ➝ b` of a
+  `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a → b` of a
   category whose dictionary is still a hole, learneth from the goal's objects
   that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
   `hom_⇒_representation` applieth such a morphism. a lambda whose input's type
@@ -748,7 +753,7 @@ normalisation.
   whose body matcheth inside a larger expression needeth a binder annotation.
 - before a lambda or case function argument is checked, the instance goals
   whose inputs earlier arguments fixed are solved, since its inputs' types
-  may wait on them: once `@(* dual)` is written, the morphisms `a ➝ b` of the
+  may wait on them: once `@(* dual)` is written, the morphisms `a → b` of the
   category on `* dual` compute to functions the other way round.
 - an input checked after later ones filleth the hole that stood for it with
   its checked term, which is not checked or evaluated again, as the kernel
@@ -898,14 +903,14 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   on variables the normal form unfoldeth every model's case tree.
 - the exception is a field of a hole against the same field of a stuck value
   without holes, split at once by first-order approximation, as lean's
-  `@hom ?c ?i a b =?= @hom c i x y` is: `?d.➝ a b = e.➝ c d` becometh
+  `@hom ?c ?i a b =?= @hom c i x y` is: `?d.→ a b = e.→ c d` becometh
   `?d = e`, `a = c`, and `b = d`, undone if they contradict. the hole must be
   an instance goal's dictionary, since dictionaries are coherent, or else
   a hole whose type equaleth the stuck value's local's, which is equated
   first, as two bundles' fields of one index need not agree. so `f ▽ g` with two categories in scope taketh
   its category from `f`'s morphisms, and a component of type
-  `(a F.object) ➝ (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
-  `((b G.object) F.object) ➝ b`, `(a ?F.object) ➝ a` taketh `F` where
+  `(a F.object) → (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
+  `((b G.object) F.object) → b`, `(a ?F.object) → a` taketh `F` where
   `G ▷ F` was meant, so such a call writeth the composite.
 - a one-field wrapper's projection of a hole is not inverted: `?x unmake = ℤ`
   waiteth, so the dual objects behind a function, as `@(ℤ dual~make)`, are
@@ -1411,8 +1416,9 @@ useth plain, parameterised, and dependent fields.
   first-order approximation, as at the end of a declaration; this is reached
   only where the comatch would otherwise fail.
 - `value.field` inferreth the value, readeth the type from its type's head, and
-  applieth that accessor, solving parameters by unification; other values have
-  no fields.
+  applieth that accessor, solving parameters by unification. on a class's
+  value it followeth the [parents' accessors](#classes-and-bizens) to the
+  member. other values have no fields.
 - types, goals, and audits display named projections recovered from the
   receiver's checked type, changing neither conversion nor checking.
 - the kernel hath no separate record form: bundles, classes, and
@@ -1439,12 +1445,13 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - a class parameter is `name:type`, or a named implicit `@name:type`, which
   the family taketh as an implicit parameter, so a requirement there is found
   where the class is applied. a named implicit that applieth no class, as
-  `@object: *` in `compose: [@object: *; ➝: [object; object; *]; *]`, is
+  `@object: *` in `compose: [@object: *; →: [object; object; *]; *]`, is
   inferred there instead, so a later explicit parameter's type must name it. an unnamed slot that is
   neither a requirement nor a parent is rejected, an output parameter is explicit, and a class needeth a member or a
   parent.
 - a class is a one-constructor family `name` over its parameters. its
-  constructor `name_make` holdeth one implicit field per parent dictionary,
+  constructor `name.class.member₀.member₁…`, hidden and printed as a
+  [bundle's](#bundles), holdeth one implicit field per parent dictionary,
   then one explicit field per member in order; its eliminator is
   `recur name`.
 - each member becometh a global accessor
@@ -1456,14 +1463,14 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   inferred implicits are `@:`, since search or inference findeth them
   wherever the class is applied; its other parameters and its dictionary may
   be written.
-- each parent becometh an inherited instance `name_parent_i` projecting the
-  parent dictionary.
+- each parent becometh an inherited instance `name.parent_i` projecting the
+  parent dictionary, which only `value.parent` reacheth.
 - member types use the ordinary elaborator; a law is a member whose type
   requireth an equality proof, as `[a:A; (a keep) = a]`, with no separate
   syntax tree. earlier members in its type refer to earlier fields, which
   its accessor's type projecteth through their own accessors, as lean's
-  structure projections do: `▽`'s accessor taketh `a ➝ b`, whose head
-  unifieth with a written `➝` by its inputs, where a raw field of the
+  structure projections do: `▽`'s accessor taketh `a → b`, whose head
+  unifieth with a written `→` by its inputs, where a raw field of the
   dictionary would be stuck on the dictionary's hole. patterns use an
   ordinary `match`. laws trigger no rewriting; their accessors supply proofs
   through a requirement.
@@ -1486,7 +1493,9 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - a bizen's type is implicit slots ending in a class application, or the
   application alone; explicit slots are rejected.
 - `bizen:type { a member ^ value, … }` lowereth members to local bindings and
-  a dictionary constructor application. a row's inputs become a function as a
+  a dictionary constructor application, by `dictionary` in `Tung.Source.Expression`. `comatch`
+  at a class useth the same function, but bindeth its members without names and
+  searcheth no parent that its rows give. a row's inputs become a function as a
   [bundle's](#bundles) do, ordered by the member's type. each member and law is supplied once;
   missing, repeated, and unknown members are rejected.
 - class order fixeth checking and scope. each member is checked against its
@@ -1498,7 +1507,8 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - parent dictionaries are implicit fields. search findeth requirements or
   registered instances by class identity before supplied ancestor members build
   a missing parent inline under the same rules; an existing parent keepeth
-  precedence even when another class hath same-spelled members.
+  precedence even when another class hath same-spelled members. a row named as
+  the parent's class is the dictionary itself, checked at the parent's type.
 - the head fixeth constructor parameters before members are checked, so case
   functions receive expected types. the dictionary is registered only after
   its whole term checketh; there is no kernel rule.
@@ -1580,7 +1590,9 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   dictionaries must share one taketh one class that hath both as parents, or
   the shared one as a named requirement. otherwise it
   waiteth only under the outermost goal's candidate; nested, the candidate
-  faileth, since waiting would commit search to an unchecked path.
+  faileth, since waiting would commit search to an unchecked path. it waiteth
+  not where the goal nameth no hole and this is the candidate's one requirement, as
+  a parent's dictionary is, since nothing later could fix its inputs.
 - instance patterns and cycle keys compare global identities without universe
   instantiations; sort arguments stay significant and the kernel still
   checketh universes.

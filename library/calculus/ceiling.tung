@@ -42,7 +42,7 @@ show let make: [@: R continuum; r: R; held: r nonnegative; (r ceiling) truncate]
   ^ squash out {
     down: (r term) halving_down ^
       squash out {
-        p: {n ^ n Σ (r term)} cauchy one ^
+        p: (_ Σ (r term)) cauchy one ^
           (comatch {
             main             ^ (p.from Σ (r term)) + one,
             main_nonnegative ^

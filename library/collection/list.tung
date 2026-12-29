@@ -21,6 +21,7 @@ bring logic/and.tung
 bring number/integer.tung
 bring number/natural.tung
 bring oid/category.tung
+bring oid/semigroupoid.tung
 bring type/option.tung
 
 ## finite linked lists.
@@ -79,7 +80,7 @@ bizen: list functor {
   l identity_map @A ^ {l: A list ^ (l ¨ identity) = l} recur list reflect {
     first, _, held ^ (first ‥) leibnitz held
   } l,
-  l map_map @A f g ^ {l: A list ^ <{¨, l, f, g} = (l ¨ (f ▷ g))} recur list
+  l map_map @A f g ^ {l: A list ^ <{¨, l, f, g} = (l ¨ (f ▽ g))} recur list
     reflect {first, _, held ^ ((first f $ g) ‥) leibnitz held} l
 }
 
@@ -129,7 +130,7 @@ bizen: list monad {
     list reflect {first, _, held ^ (first ‥) leibnitz held} l,
   _ unit_apply_unit _  ^ reflect,
   l apply_apply @A f g ^ {
-    l: A list ^ <{apply, l, f unit, g unit} = (l apply (f ▷ g $ unit))
+    l: A list ^ <{apply, l, f unit, g unit} = (l apply (f ▽ g $ unit))
   } recur list reflect {first, _, held ^ ((first f $ g) ‥) leibnitz held} l,
   a unit_apply @A @B l ^ {l: [A; B] list ^ ((a unit) apply l) = (l ¨ (a ▶))}
     recur list reflect {first, _, held ^ ((a first) ‥) leibnitz held} l,

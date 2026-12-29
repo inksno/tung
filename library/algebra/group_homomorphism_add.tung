@@ -1,0 +1,91 @@
+bring algebra/group_add.tung
+bring algebra/group_homomorphism.tung
+bring equal.tung
+bring type/multiplicative.tung
+
+# homomorphisms of additive groups, as rings and modules have them. their
+# theorems are those of `group_homomorphism.tung`, read through
+# `multiplicative`.
+
+## a function between additive groups that keepeth sums: `f.main` is the
+## function and `f.+_main` its law.
+show bundle homomorphism: [domain, codomain: *; @: domain group_+;
+  @: codomain group_+; *] {
+    main  : [domain; codomain],
+    +_main: [a, b: domain; ((a + b) main) = ((a main) + (b main))]
+  }
+
+## it is a homomorphism of the groups that `multiplicative` maketh.
+show let to_multiplicative
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    (domain multiplicative) group_homomorphism~homomorphism
+      (codomain multiplicative)]
+  ^ comatch {
+    a main ^ ((a unmake) f.main) multiplicative~make,
+    (a multiplicative~make) ·_main (b multiplicative~make) ^
+      multiplicative~make leibnitz (a f.+_main b)
+  }
+
+## a homomorphism after another is one.
+show let compose
+  : [@: domain group_+; @: middle group_+; @: codomain group_+;
+    f: domain homomorphism middle; g: middle homomorphism codomain;
+    domain homomorphism codomain]
+  ^ comatch {
+    a main     ^ (a f.main) g.main,
+    a +_main b ^
+      (g.main leibnitz (a f.+_main b)) transit ((a f.main) g.+_main (b f.main))
+  }
+
+## the values that `f` sendeth to `zero`.
+show let kernel
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a: domain; *]
+  ^ (a f.main) = zero
+
+## a homomorphism sendeth `zero` to `zero`.
+show let zero_main
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    ((zero @domain) f.main) = zero]
+  ^ unmake leibnitz ((f to_multiplicative) one_main)
+
+## a homomorphism sendeth a negation to the negation.
+show let -_main
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a: domain; ((a -) f.main) = ((a f.main) -)]
+  ^ unmake leibnitz ((f to_multiplicative) /_main (a multiplicative~make))
+
+## the kernel is closed under sums.
+show let kernel_+
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a + b)]
+  ^ unmake leibnitz
+    ((f to_multiplicative) kernel_· (a multiplicative~make)
+      (b multiplicative~make) (multiplicative~make leibnitz in_a)
+      (multiplicative~make leibnitz in_b))
+
+## the kernel is closed under negation.
+show let kernel_-
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a: domain; in_a: f kernel a; f kernel (a -)]
+  ^ unmake leibnitz
+    ((f to_multiplicative) kernel_/ (a multiplicative~make)
+      (multiplicative~make leibnitz in_a))
+
+## two values have one image exactly when their difference lieth in the kernel:
+## `fibre_kernel` and `kernel_fibre` give the two ways.
+show let fibre_kernel
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a, b: domain; equal: (a f.main) = (b f.main); f kernel (a -+ b)]
+  ^ unmake leibnitz
+    ((f to_multiplicative) group_homomorphism~fibre_kernel
+      (a multiplicative~make) (b multiplicative~make)
+      (multiplicative~make leibnitz equal))
+
+show let kernel_fibre
+  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+    a, b: domain; in_kernel: f kernel (a -+ b); (a f.main) = (b f.main)]
+  ^ unmake leibnitz
+    ((f to_multiplicative) group_homomorphism~kernel_fibre
+      (a multiplicative~make) (b multiplicative~make)
+      (multiplicative~make leibnitz in_kernel))

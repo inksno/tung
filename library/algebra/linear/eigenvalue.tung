@@ -37,7 +37,7 @@ bundle singular: [@: R field; @n: ℕ; A: R matrix n n; *] {
 let one_act
   : [@: R ring; @n: ℕ; k: [n natural_below; R];
     ((one @(R matrix n n)) act k) = k]
-  ^ {i ^ n Σ_kronecker i k} equal~extend
+  ^ (n Σ_kronecker _ k) equal~extend
 
 let act_zero
   : [@: R ring_commutative; @n: ℕ; A: R matrix n n;

@@ -1,11 +1,11 @@
 bring homotopy/quotient.tung
 bring oid/category.tung
 
-show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity
+show →, ▽, ▽_▽, identity, identity_▽, ▽_identity
 
 ## a category whose morphisms from one object to another form a set, so that an
 ## equality of morphisms hath one proof at most. `*` is none, since functions
 ## between any two types need not form a set.
 show class category_set: [object: *; *] object category {
-  ➝_is_set: [@a, @b: object; (a ➝ b) is_set]
+  →_is_set: [@a, @b: object; (a → b) is_set]
 }

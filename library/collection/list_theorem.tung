@@ -5,12 +5,12 @@ bring class/functor/hath_sift.tung
 bring class/functor/monad.tung
 bring class/hath_cardinality.tung
 bring collection/list.tung
-bring combinator.tung
 bring equal.tung
 bring finite/two.tung
 bring logic/and.tung
 bring number/natural.tung
 bring oid/category.tung
+bring oid/semigroupoid.tung
 
 ## an unempty list is never empty.
 show let ‥_≠_empty: [@A: *; @a: A; @a…: A list; (a ‥ a…) ≠ empty] ^ {}
@@ -47,7 +47,7 @@ show let ¨_identity: [@A: *; l: A list; (l ¨ identity) = l] ^ match l {
 ## two maps are one ¨ by the composite function.
 show let ¨_¨
   : [@A, @B, @C: *; l: A list; f: [A; B]; g: [B; C];
-    <{¨, l, f, g} = (l ¨ (f ▷ g))]
+    <{¨, l, f, g} = (l ¨ (f ▽ g))]
   ^ match l {
     empty            ^ reflect,
     first ‥ leftover ^ ((first f $ g) ‥) leibnitz (leftover ¨_¨ f g)

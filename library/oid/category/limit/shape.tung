@@ -16,7 +16,7 @@ show type shape: [@A, @B: *; edge: [A; B; *]; *] {
 }
 
 bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) semigroupoid] {
-  s ➝ t ^ match s, t {
+  s → t ^ match s, t {
     a₀ source, a₁ source ^ a₀ = a₁,
     b₀ target, b₁ target ^ b₀ = b₁,
     a source,  b target  ^ a edge b,
@@ -59,7 +59,7 @@ bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) category] {
 ## to a morphism.
 show let diagram
   : [@: object category; @A, @B: *; @edge: [A; B; *]; from: [A; object];
-    onto: [B; object]; across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
+    onto: [B; object]; across: [@a: A; @b: B; a edge b; (a from) → (b onto)];
     (edge shape) ⇒ object]
   ^ comatch { s object ^ match s {
     a source ^ a from,
@@ -93,9 +93,9 @@ show let diagram
 ## edge.
 show let cone_make
   : [@: object category; @A, @B: *; @edge: [A; B; *]; @from: [A; object];
-    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
-    @apex: object; to_source: [a: A; apex ➝ (a from)];
-    to_target: [b: B; apex ➝ (b onto)];
+    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) → (b onto)];
+    @apex: object; to_source: [a: A; apex → (a from)];
+    to_target: [b: B; apex → (b onto)];
     agree: [@a: A; @b: B; e: a edge b;
       ((a to_source) ▽ (e across)) = (b to_target)];
     (from diagram onto across) cone]
@@ -113,13 +113,13 @@ show let cone_make
 ## target that some edge reacheth followeth from that edge's source.
 show let make
   : [@: object category; @A, @B: *; @edge: [A; B; *]; @from: [A; object];
-    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) ➝ (b onto)];
+    @onto: [B; object]; @across: [@a: A; @b: B; a edge b; (a from) → (b onto)];
     top: (from diagram onto across) cone; near: [B; A];
     reach: [b: B; (b near) edge b];
-    factor: [c: (from diagram onto across) cone; c.apex ➝ top.apex];
+    factor: [c: (from diagram onto across) cone; c.apex → top.apex];
     factor_▽: [c: (from diagram onto across) cone; a: A;
       ((c factor) ▽ (top.project @(a source))) = (c.project @(a source))];
-    factor_unique: [@b: object; g, h: b ➝ top.apex;
+    factor_unique: [@b: object; g, h: b → top.apex;
       agree: [a: A;
         (g ▽ (top.project @(a source))) = (h ▽ (top.project @(a source)))];
       g = h]; (from diagram onto across) limit]

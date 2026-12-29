@@ -194,8 +194,7 @@ let linear_step
           j: (m natural~next) natural_below;
           (w minor j) =
             (m expand ({i, k ^ i lower (j skip k)} put q {k ^ (j skip k) w}))]
-        ^ (m expand) leibnitz
-          ({i ^ lower put_column q w (j skip) i} equal~extend)
+        ^ (m expand) leibnitz ((lower put_column q w (j skip) _) equal~extend)
       yield (m natural~next) Σ_linear a {
         j ^ ((j sign) · (natural_below~zero A j)) · (u minor j)
       } {j ^ ((j sign) · (natural_below~zero A j)) · (v minor j)} {
@@ -234,8 +233,7 @@ let expand_linear
       ((a · (n expand (A put r u))) + (n expand (A put r v)))]
   ^ match n {
     0              ^ match r {},
-    m natural~next ^
-      m linear_step A r a u v {B, q, b, c ^ m expand_linear B q a b c}
+    m natural~next ^ m linear_step A r a u v (m expand_linear _ _ a _ _)
   }
 
 ## `A` with the row `v` in place of its row `r`.
@@ -417,10 +415,11 @@ let pairs_opposite
     (p natural~next) opposite G]
   ^ match p {
     0              ^ (0 meet a E G law) ⸴ only,
-    q natural~next ^ {k ^ (q natural~next) meet a E G law k} ⸴
-      (q pairs_opposite {j ^ (j natural_below~next) a} {g ^ (g before) E} {
-        j, k ^ (j natural_below~next) G (k natural_below~next)
-      } (q next a E G law))
+    q natural~next ^
+      ((q natural~next) meet a E G law _) ⸴
+        (q pairs_opposite {j ^ (j natural_below~next) a} {g ^ (g before) E} {
+          j, k ^ (j natural_below~next) G (k natural_below~next)
+        } (q next a E G law))
   }
 
 ## two equal first rows give `zero`.
@@ -854,7 +853,7 @@ let double_zero
     a = hath_zero~zero]
   ^ >{transit,
     >{‥, a, list~empty} solve v₀ (((one · v₀) + v₀) + (v₀ -)) reflect,
-    {b ^ b + (a -)} leibnitz (equal symmetry),
+    (_ + (a -)) leibnitz (equal symmetry),
     a ring_commutative~+_-
   }
 

@@ -10,19 +10,19 @@ bring oid/category/limit/shape.tung
 ## the diagram of two parallel morphisms `f` and `g`: one source and one target,
 ## with an edge `yea` that goeth to `f` and an edge `nay` that goeth to `g`.
 show let diagram
-  : [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁;
+  : [@: object category; @a₀, @a₁: object; f, g: a₀ → a₁;
     ({_: 𝟙, _: 𝟙 ^ 𝟚} shape) ⇒ object]
   ^ {_ ^ a₀} shape~diagram {_ ^ a₁} {@_, @_, e ^ e if f g}
 
 ## an equaliser of the parallel morphisms `f` and `g`: a limit of their
 ## diagram, whose projection to `a₀` they agree after, through which every
 ## morphism they agree after factoreth by exactly one morphism.
-show let equaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ ➝ a₁; *]
+show let equaliser: [@: object category; @a₀, @a₁: object; f, g: a₀ → a₁; *]
   ^ (f diagram g) limit
 
 ## the cone of a morphism `h` that `f` and `g` agree after: a fork.
 show let fork
-  : [@: object category; @a₀, @a₁, @b: object; @f, @g: a₀ ➝ a₁; h: b ➝ a₀;
+  : [@: object category; @a₀, @a₁, @b: object; @f, @g: a₀ → a₁; h: b → a₀;
     agree: (h ▽ f) = (h ▽ g); (f diagram g) cone]
   ^ {_ ^ h} cone_make {_ ^ h ▽ f} {@_, @_, e ^ match e {
     yea ^ reflect,
@@ -32,12 +32,12 @@ show let fork
 ## an equaliser built from its morphism `project` to `a₀`, which `f` and `g`
 ## agree after, through which every such morphism factoreth by exactly one.
 show let make
-  : [@: object category; @a₀, @a₁: object; @f, @g: a₀ ➝ a₁; apex: object;
-    project: apex ➝ a₀; equalise: (project ▽ f) = (project ▽ g);
-    factor: [@b: object; h: b ➝ a₀; agree: (h ▽ f) = (h ▽ g); b ➝ apex];
-    factor_▽: [@b: object; h: b ➝ a₀; agree: (h ▽ f) = (h ▽ g);
+  : [@: object category; @a₀, @a₁: object; @f, @g: a₀ → a₁; apex: object;
+    project: apex → a₀; equalise: (project ▽ f) = (project ▽ g);
+    factor: [@b: object; h: b → a₀; agree: (h ▽ f) = (h ▽ g); b → apex];
+    factor_▽: [@b: object; h: b → a₀; agree: (h ▽ f) = (h ▽ g);
       ((h factor agree) ▽ project) = h];
-    factor_unique: [@b: object; k₀, k₁: b ➝ apex;
+    factor_unique: [@b: object; k₀, k₁: b → apex;
       agree: (k₀ ▽ project) = (k₁ ▽ project); k₀ = k₁]; f equaliser g]
   ^ (
     let agreement

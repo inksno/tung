@@ -99,7 +99,7 @@ show let extend_implicit
 
 ## the path over `p` from a value to its transport along `p`.
 show let transport_fill: [@A, @B: *; p: A ≡ B; a: A; p path a (p transport a)]
-  ^ {i ^ p coerce 0 i a}
+  ^ p coerce 0 _ a
 
 ## paths join end to end: the composition of `p` with `q` above it.
 show let transit: [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; a ≡ c] ^ {

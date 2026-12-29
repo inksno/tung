@@ -1,0 +1,11 @@
+bring algebra/group_endomorphism.tung
+bring algebra/group_multiply.tung
+bring oid/category/concrete/core.tung
+bring oid/category/isomorphism.tung
+bring oid/category_set.tung
+
+## the isomorphisms of an object with itself are a group: `i · j` is `i`, then
+## `j`. it is the group of the object in the groupoid of isomorphisms, and a
+## value and no bizen, as `endomorphism` is.
+show let automorphism: [@: object category_set; a: object; (a ≅ a) group_·]
+  ^ (a core~make) endomorphism

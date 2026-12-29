@@ -536,28 +536,32 @@ quotientCases library =
     compile source = compileWith library "quotient_test.tung" ("bring often.tung bring equal.tung bring finite/one.tung bring homotopy/path.tung bring homotopy/quotient.tung " ++ source)
 
 -- the group theorems hold for signs under multiplication; a monoid whose
--- values lack inverses cannot be a group. homomorphisms join additive groups,
--- so theirs use `𝟚` under exclusive or.
+-- values lack inverses cannot be a group. `𝟚` under exclusive or is an
+-- additive group, so theorems of groups are used on `𝟚 multiplicative`.
 groupCases :: Library -> [Test]
 groupCases library =
   [ normalisesAll "the inverse of a product computeth for a small group and its reversed wrapper" (compile "") [("(minus · minus) /", "plus"), ("minus /· plus", "minus"), ("(minus reverse~make) /", "minus reverse~make")],
     accepts "group theorems apply to a concrete group and its reversed wrapper" $
       compile "let twice: ((minus /) /) = minus ^ minus /_/ let turned: ((plus · minus) /) = ((minus /) · (plus /)) ^ plus /_over_· minus let reversed_cancel: ((minus reverse~make) /· (minus reverse~make)) = one ^ (minus reverse~make) /·_cancel",
     accepts "the homomorphism theorems apply to a concrete homomorphism" $
-      homomorphism "let trivial: 𝟚 homomorphism 𝟚 ^ comatch { _ main ^ nay, _ +_main _ ^ reflect } let sent: ((zero @𝟚) trivial.main) = zero ^ trivial zero_main let same: (nay trivial.main) = (yea trivial.main) ^ trivial kernel_fibre nay yea (trivial fibre_kernel nay yea reflect) let reached: trivial.main reacheth (nay + (nay -)) ^ trivial reach_+ nay (nay -) (trivial reach_zero) (trivial reach_- nay (trivial reach_zero))",
-    axiomFree "subgroups and their cosets use no axiom" (libraryModule library "algebra/subgroup.tung") ["whole_is_subgroup", "zero_is_subgroup", "every_is_subgroup", "kernel_is_subgroup", "kernel_normal", "image_is_subgroup", "commute_normal", "coset_is_equivalence", "+_coset", "coset_+", "coset_-"],
+      homomorphism "let trivial: 𝟚 homomorphism 𝟚 ^ comatch { _ main ^ nay, _ +_main _ ^ reflect } let sent: ((zero @𝟚) trivial.main) = zero ^ trivial zero_main let same: (nay trivial.main) = (yea trivial.main) ^ trivial kernel_fibre nay yea (trivial fibre_kernel nay yea reflect)",
+    accepts "an additive homomorphism is one of multiplicative groups, whose image is a subgroup" $
+      homomorphism "bring algebra/group_homomorphism.tung bring algebra/hath_one.tung bring algebra/subgroup.tung bring type/multiplicative.tung let still: 𝟚 group_homomorphism_add~homomorphism 𝟚 ^ comatch { a main ^ a, _ +_main _ ^ reflect } let image: ((still to_multiplicative).main reacheth) is_subgroup ^ (still to_multiplicative) image_is_subgroup",
+    axiomFree "subgroups and their cosets use no axiom" (libraryModule library "algebra/subgroup.tung") ["whole_is_subgroup", "one_is_subgroup", "every_is_subgroup", "kernel_is_subgroup", "kernel_normal", "image_is_subgroup", "commute_normal", "coset_is_equivalence", "·_coset", "coset_·", "coset_/"],
+    axiomFree "additive subgroups use no axiom" (libraryModule library "algebra/subgroup_add.tung") ["to_multiplicative", "whole_is_subgroup", "zero_is_subgroup", "kernel_is_subgroup"],
+    axiomFree "additive homomorphisms use no axiom" (libraryModule library "algebra/group_homomorphism_add.tung") ["to_multiplicative", "zero_main", "-_main", "kernel_+", "kernel_-", "fibre_kernel", "kernel_fibre"],
     axiomFree "the group of cosets useth no axiom" (libraryModule library "algebra/group_quotient.tung") ["group", "project"],
-    axiomFree "cayley's theorem useth no axiom" (libraryModule library "algebra/group_permutation.tung") ["permutation", "shift_+", "shift_injective"],
-    axiomFree "group actions use no axiom" (libraryModule library "algebra/action.tung") ["+_is_action", "conjugate_is_action", "act_-", "orbit_is_equivalence", "stabiliser_is_subgroup", "act_=_stabiliser", "stabiliser_act_="],
+    axiomFree "cayley's theorem useth no axiom" (libraryModule library "algebra/group_permutation.tung") ["permutation_group", "shift_homomorphism", "shift_injective"],
+    axiomFree "group actions use no axiom" (libraryModule library "algebra/action.tung") ["·_is_action", "conjugate_is_action", "act_/", "orbit_is_equivalence", "stabiliser_is_subgroup", "act_=_stabiliser", "stabiliser_act_="],
     axiomFree "lagrange's theorem useth no axiom" (libraryModule library "algebra/lagrange.tung") ["index_·", "part_size_∣"],
     axiomFree "a part of a finite type is finite with no axiom" (libraryModule library "finite/count_part.tung") ["part_agree", "part_finite"],
-    normalisesAll "the parts and the cosets of a small group are counted" (counted "") [("𝟚_finite part_size none", "1"), ("𝟚_finite index none", "2"), ("𝟚_finite index {_ ^ yea}", "1")],
+    normalisesAll "the parts and the cosets of a small group are counted" (counted "") [("whole part_size none", "1"), ("whole index none", "2"), ("whole index {_ ^ yea}", "1")],
     accepts "the size of a subgroup divideth the size of the group" $
-      counted "let held: {a ^ (a none) = yea} is_subgroup ^ comatch { zero_in ^ reflect, +_in ^ {yea, _, h, _ ^ match h {}, nay, yea, _, h ^ match h {}, nay, nay, _, _ ^ reflect}, -_in ^ {yea, h ^ match h {}, nay, _ ^ reflect} } let whole: 1 ∣ 2 ^ 𝟚_finite part_size_∣ none held",
+      counted "let nays: {a: 𝟚 ^ ((a multiplicative~make) none) = yea} subgroup_add~is_subgroup ^ comatch { zero_in ^ reflect, +_in ^ {yea, _, h, _ ^ match h {}, nay, yea, _, h ^ match h {}, nay, nay, _, _ ^ reflect}, -_in ^ {yea, h ^ match h {}, nay, _ ^ reflect} } let held: {a ^ (a none) = yea} subgroup~is_subgroup ^ nays to_multiplicative let divided: 1 ∣ 2 ^ whole part_size_∣ none held",
     rejectContaining "a part without `zero` is no subgroup" "cannot unify" $
-      counted "let bad: {a: 𝟚 ^ a = yea} is_subgroup ^ comatch { zero_in ^ reflect, a +_in b in_a in_b ^ reflect, _ -_in in_a ^ in_a }",
+      counted "let bad: {a: 𝟚 ^ a = yea} subgroup_add~is_subgroup ^ comatch { zero_in ^ reflect, a +_in b in_a in_b ^ reflect, _ -_in in_a ^ in_a }",
     rejectContaining "a coset of a part that is not normal is not kept on the right" "cannot unify" $
-      counted "let bad: [@: carrier group_+; p: [carrier; *]; held: p is_subgroup; a, b, c: carrier; r: p in_coset a b; p in_coset (a + c) (b + c)] ^ p +_coset c a b r",
+      counted "let bad: [@: carrier group_·; p: [carrier; *]; held: p subgroup~is_subgroup; a, b, c: carrier; r: p in_coset a b; p in_coset (a · c) (b · c)] ^ p ·_coset c a b r",
     rejectContaining "an image keepeth no witness" "cannot unify" $
       homomorphism "bring homotopy/truncate.tung let witness: [{_: 𝟚 ^ nay} reacheth nay; 𝟚] ^ {_ inside ^ nay, i (a squash b) ^ yea}",
     rejectContaining "a map that turneth bits is no homomorphism" "cannot unify" $
@@ -568,10 +572,10 @@ groupCases library =
   where
     compile source = compileWith library "group_test.tung" (sign ++ source)
     counted source =
-      bringing library ["algebra/group_add", "algebra/hath_add", "algebra/lagrange", "algebra/subgroup", "equal", "finite/count", "finite/count_part", "finite/two", "number/natural", "number/natural_division"] $
-        "let none: [𝟚; 𝟚] ^ { yea ^ nay, nay ^ yea } "
+      bringing library ["algebra/group_multiply", "algebra/hath_multiply", "algebra/lagrange", "algebra/subgroup", "algebra/subgroup_add", "relation/function", "type/multiplicative", "equal", "finite/count", "finite/count_part", "finite/two", "number/natural", "number/natural_division"] $
+        "let none: [𝟚 multiplicative; 𝟚] ^ {a multiplicative~make ^ match a { yea ^ nay, nay ^ yea }} let whole: (𝟚 multiplicative) finite 2 ^ unmake_⤖ ⤖_transit 𝟚_finite "
           ++ source
-    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/hath_add.tung bring algebra/hath_negate.tung bring algebra/hath_zero.tung bring algebra/group_homomorphism.tung bring equal.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
+    homomorphism source = compileWith library "group_homomorphism_test.tung" ("bring algebra/hath_add.tung bring algebra/hath_negate.tung bring algebra/hath_zero.tung bring algebra/group_homomorphism_add.tung bring equal.tung bring homotopy/fibre.tung bring finite/two.tung " ++ source)
     sign =
       """
       bring algebra/group_multiply.tung
@@ -599,9 +603,9 @@ concreteCases library =
   [ accepts "isomorphisms of groups, rings, and modules compose by one theorem" $
       concrete composing,
     accepts "a group homomorphism with a left inverse is monic" $
-      concrete "let split_group: [@a, @b: category_group~object; f: a ➝ b; g: b ➝ a; p: (f ▽ g) = (category~identity @category_group~object @_ @a); f monic] ^ f split g p",
+      concrete "let split_group: [@a, @b: category_group~object; f: a → b; g: b → a; p: (f ▽ g) = (category~identity @category_group~object @_ @a); f monic] ^ f split g p",
     accepts "an equality of ring homomorphisms hath one proof" $
-      concrete "let one_proof: [@a, @b: category_ring~object; @f, @g: a ➝ b; (f = g) is_proposition] ^ ➝_is_set truth~=_is_proposition",
+      concrete "let one_proof: [@a, @b: category_ring~object; @f, @g: a → b; (f = g) is_proposition] ^ →_is_set truth~=_is_proposition",
     accepts "a full and faithful functor bringeth an isomorphism back" $
       faithful "let back: [@a, @b: category_group~object; i: a ≅ b; a ≅ b] ^ (functor~identity @category_group~object) ≅_unmap (comatch { full ^ identity_full, faithful ^ identity_faithful }) i",
     accepts "a functor that pairs a value with itself is faithful, and so is it twice" $
@@ -625,10 +629,131 @@ concreteCases library =
         let bad: one_⇒ faithful ^ {@_, @_, _, _, agree ^ agree}
         """,
     rejectContaining "functions between any two types are no proven set" "category_set" $
-      concrete "let one_proof: [@a, @b: *; @f, @g: a ➝ b; (f = g) is_proposition] ^ ➝_is_set truth~=_is_proposition"
+      concrete "let one_proof: [@a, @b: *; @f, @g: a → b; (f = g) is_proposition] ^ →_is_set truth~=_is_proposition"
   ]
     ++ [ axiomFree "the categories of groups, rings, and modules use no axiom" (concrete composing) ["groups", "rings", "modules"],
-         axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_is_set", "associate", "itself_compose", "compose_itself", "law_agree"]
+         axiomFree "categories of sets with structure use no axiom" (libraryModule library "oid/category/concrete.tung") ["morphism_is_set", "associate", "itself_compose", "compose_itself", "law_agree", "forget_faithful"]
+       ]
+    ++ [ accepts "isomorphic functors compose by the theorem of any category, and functors to functors have a category" $
+           functors
+             """
+             let functors: [@F, @G, @H: category_group~object ⇒ category_ring~object; i: F ≅ G; j: G ≅ H; F ≅ H] ^ i ≅_transit j
+             let nested: [@: A category; @: B category; @: C category_set; @F, @G, @H: A ⇒ (B ⇒ C); s: F → G; t: G → H; F → H] ^ s category~▽ t
+             let unchanged: [@F, @G: 𝟙 ⇒ (𝟙 ⇒ category_group~object); s: F → G; (s category~▽ (category~identity @(𝟙 ⇒ (𝟙 ⇒ category_group~object)))) = s] ^ s category~▽_identity
+             """,
+         accepts "natural transformations with equal components are equal" $
+           functors "let same: [@F, @G: 𝟙 ⇒ category_group~object; s, t: F ⇛ G; h: (only s.main) = (only t.main); s = t] ^ {a: 𝟙 ^ match a {only ^ h}} category_functor~extend",
+         accepts "an equivalence, turned around too, maketh isomorphisms of functors" $
+           functors
+             """
+             bring oid/category/equivalent.tung
+             let still: [@: A category; (functor~identity @A) equivalent functor~identity] ^ comatch {
+               unit       ^ ≅_reflect,
+               counit     ^ ≅_reflect,
+               f unit_⇛   ^ (f ▽_identity) transit ((f identity_▽) symmetry),
+               f counit_⇛ ^ (f ▽_identity) transit ((f identity_▽) symmetry)
+             }
+             let types: (functor~identity @(*)) equivalent functor~identity ^ still invert
+             let joined: [@: A category_set; @: B category; @F: A ⇒ B; @G: B ⇒ A; e: F equivalent G; (functor~identity @A) ≅ (F functor~▷ G)] ^ e.unit ≅_extend e.unit_⇛
+             """,
+         rejectContaining "functors to the category of functions have no proven category" "no bizen of class 'semigroupoid~semigroupoid'" $
+           functors "let bad: [@F, @G: 𝟙 ⇒ *; s: F → G; (s category~▽ category~identity) = s] ^ s category~▽_identity",
+         axiomFree "the category of functors useth no axiom" (libraryModule library "oid/category/concrete/category_functor.tung") ["extend", "⇛_is_set", "≅_extend"]
+       ]
+    ++ [ accepts "a complete category hath products, equalisers, pullbacks, and a terminal object" $
+           complete
+             """
+             let last: [@: object category_complete; object terminal~terminal] ^ (terminal~diagram @object) hath_limit
+             let pair: [@: object category_complete; a, b: object; a × b] ^ (a product~diagram b) hath_limit
+             let same: [@: object category_complete; @a, @b: object; f, g: a → b; f equaliser g] ^ (f equaliser~diagram g) hath_limit
+             let over: [@: object category_complete; @a, @b, @c: object; f: a → c; g: b → c; f pullback g] ^ (f pullback~diagram g) hath_limit
+             """,
+         accepts "the category of one object is complete" $
+           complete
+             """
+             bizen: 𝟙 category_complete {
+               F hath_limit ^ comatch {
+                 cone ^ comatch {
+                   apex              ^ only,
+                   project @_        ^ only,
+                   f natural @_ @_ ^ match f F.map { only ^ reflect }
+                 },
+                 _ factor                ^ only,
+                 c factor_▽ @a           ^ match c.project @a { only ^ reflect },
+                 g factor_unique @_ h _ ^ match g, h { only, only ^ reflect }
+               }
+             }
+             let one: 𝟙 ^ ((functor~identity @𝟙) hath_limit).cone.apex
+             """,
+         rejectContaining "a category is not complete by itself" "category_complete" $
+           complete "let last: [@: object category; object terminal~terminal] ^ (terminal~diagram @object) hath_limit"
+       ]
+    ++ [ accepts "sets have a limit of every small diagram, and an initial arrow for every universal morphism" $
+           structured
+             """
+             let pair: [a, b: set~object; a × b] ^ (a product~diagram b) hath_limit
+             let lone: set~object terminal ^ (terminal~diagram @set~object) hath_limit
+             let free: [@: R ring; @b: set~object; u: b universal (forget_⇒ @(R category_module~object) @set~object); (b arrow (forget_⇒ @(R category_module~object) @set~object)) initial] ^ u universal_to_initial
+             """,
+         accepts "the isomorphisms of a group with itself are a group, and the morphisms of any object with itself a monoid" $
+           structured
+             """
+             let undone: [@carrier: *; @group: carrier group_·; c: carrier; (c · (c /)) = one] ^ c ·_/
+             let turned: [a: category_group~object; i: a ≅ a; (i ≅_transit (i ≅_symmetry)) = ≅_reflect] ^ i (undone @(a ≅ a) @(a automorphism))
+             let after: [@carrier: *; @monoid: carrier monoid_·; c: carrier; (c · one) = c] ^ c ·_one
+             let steps: [@: A category; @a: A; f: a → a; (f ▽ category~identity) = f] ^ f (after @(a → a) @(a endomorphism))
+             """,
+         accepts "a cocomplete category, as sets are, hath coproducts and an initial object" $
+           cocomplete
+             """
+             let sum: [@: A category_cocomplete; a, b: A; a coproduct b] ^ ((a dual~make) product~diagram (b dual~make)) hath_limit
+             let first: [@: A category_cocomplete; A initial] ^ (terminal~diagram @(A dual)) hath_limit
+             let sets: [a, b: set~object; a coproduct b] ^ a sum b
+             """,
+         accepts "a function of a pair of sets is one that returneth a function" $
+           cocomplete "let curried: [a, b, c: set~object; f: (a ⊗ b) → c; a → (b ⇨ c)] ^ f (curry @set~object @⊗ @set_closed~unit @⇨ @_ @a @b @c)",
+         rejectContaining "a category is not cocomplete by itself" "category_cocomplete" $
+           cocomplete "let first: [@: A category; F: A ⇒ A; F colimit] ^ F hath_colimit",
+         axiomFree "the dual of a cocomplete category is complete with no axiom" (cocomplete "let first: [@: A category_cocomplete; A initial] ^ (terminal~diagram @(A dual)) hath_limit let sets: set~object initial ^ first") ["first", "sets"],
+         rejectContaining "the isomorphisms of a type with itself have no proven group" "category_set" $
+           structured "let bad: [A: *; (A ≅ A) group_·] ^ A automorphism",
+         accepts "a group is a groupoid with one object, and back, and isomorphisms are a groupoid" $
+           grouped
+             """
+             let product: [@carrier: *; @group: carrier group_·; a, b: carrier; carrier] ^ a · b
+             let there: [@: carrier group_·; a, b: carrier; (a ▽ @(carrier deoidify) @_ @only @only @only b) = (a · b)] ^ reflect
+             let back: [@carrier: *; @G: carrier group_·; a, b: carrier; (a (product @_ @((only @carrier) group_endomorphism~endomorphism)) b) = (a · b)] ^ reflect
+             let kept: [@: A group_·; @: B group_·; f: A homomorphism B; a: A; (a ((f homomorphism_to_⇒) ⇒_to_homomorphism).main) = (a f.main)] ^ reflect
+             let undone: [@: A category_set; @a, @b: A; i: a ≅ b; ((i ≅_symmetry) ≅_transit i) = ≅_reflect] ^ i (invert_▽ @(A core) @(a make) @(b make))
+             let twice: [@: A category_set; @a: A; i, j: a ≅ a; (i (product @_ @(a automorphism)) j) = (i ≅_transit j)] ^ reflect
+             """,
+         rejectContaining "a monoid is a category with one object, but no groupoid" "groupoid" $
+           grouped "let bad: [@: carrier monoid_·; a: carrier; carrier] ^ a (invert @(carrier deoidify) @_ @only @only)",
+         rejectContaining "the isomorphisms of types have no proven groupoid" "category_set" $
+           grouped "let bad: [@A, @B: *; i: A ≅ B; B ≅ A] ^ i (invert @(* core) @_ @(A make) @(B make))",
+         axiomFree "a group is a groupoid with no axiom" (libraryModule library "oid/category/concrete/deoidify.tung") ["homomorphism_to_⇒", "⇒_to_homomorphism"],
+         axiomFree "the group of an object of a groupoid useth no axiom" (libraryModule library "algebra/group_endomorphism.tung") ["endomorphism"],
+         accepts "in a univalent category, as sets are, isomorphic objects and the apexes of limits are equal" $
+           univalent
+             """
+             let moved: [@: A category_univalent; P: [A; *]; @a, @b: A; i: a ≅ b; a P; b P] ^ {held ^ {j ^ (j (i ≅_to_≡)) P} transport held}
+             let last: [@: A category_univalent; l, m: A terminal; l.apex ≡ m.apex] ^ l category_univalent~limit_unique m
+             let sets: [@a, @b: set~object; i: a ≅ b; a ≡ b] ^ i ≅_to_≡
+             let same: [@a, @b: set~object; (a ≡ b) ≃ (a ≅ b)] ^ category_univalent~univalence
+             let first: [@: A category_univalent; l, m: A initial; (l initial~apex) ≡ (m initial~apex)] ^ unmake path~leibnitz (l category_univalent~limit_unique m)
+             """,
+         rejectContaining "a category whose morphisms form sets is not univalent by itself" "category_univalent" $
+           univalent "let bad: [@: A category_set; @a, @b: A; i: a ≅ b; a ≡ b] ^ i ≅_to_≡",
+         rejectContaining "the category of functions is not univalent" "category_univalent" $
+           univalent "let bad: [@A, @B: *; i: A ≅ B; A ≡ B] ^ i ≅_to_≡",
+         axiomFree "univalent categories use no axiom" (libraryModule library "oid/category_univalent.tung") ["≡_to_≅_to_≡", "univalence", "limit_unique"],
+         axiomFree "sets are univalent with no axiom" (univalent "let sets: [@a, @b: set~object; i: a ≅ b; ((i ≅_to_≡) ≡_to_≅).forth = i.forth] ^ i ≅_to_≡_≅") ["sets"],
+         axiomFree "the category of sets useth no axiom" (libraryModule library "oid/category/concrete/set.tung") ["⤖_to_≅", "≅_to_⤖"],
+         axiomFree "universal morphisms are initial arrows with no axiom" (libraryModule library "oid/category/concrete/category_arrow.tung") ["universal_to_initial", "initial_to_universal"],
+         axiomFree "limits are terminal cones with no axiom" (libraryModule library "oid/category/concrete/category_cone.tung") ["limit_to_terminal", "terminal_to_limit"],
+         axiomFree "initial algebras are initial objects with no axiom" (libraryModule library "oid/category/concrete/category_algebra.tung") ["algebra_to_initial", "initial_to_algebra"],
+         axiomFree "automorphisms use no axiom" (libraryModule library "algebra/group_automorphism.tung") ["automorphism"],
+         axiomFree "a basis is a universal morphism with no axiom" (libraryModule library "algebra/linear/basis_universal.tung") ["extend", "extend_member", "extend_unique", "basis_to_universal"]
        ]
     ++ [axiomFree "full and faithful functors use no axiom" (libraryModule library "oid/category/functor_faithful.tung") ["▷_faithful", "▷_full", "monic_unmap", "map_⤖", "≅_unmap"]]
   where
@@ -636,10 +761,16 @@ concreteCases library =
       """
       let groups: [@a, @b, @c: category_group~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
       let rings: [@a, @b, @c: category_ring~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
-      let modules: [@R: *; @a, @b, @c: R category_module~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
+      let modules: [@: R ring; @a, @b, @c: R category_module~object; i: a ≅ b; j: b ≅ c; a ≅ c] ^ i ≅_transit j
       """
     faithful = bringing library ["equal", "oid/category", "oid/semigroupoid", "oid/category/functor", "oid/category/functor_faithful", "oid/category/function", "oid/category/isomorphism", "oid/category/concrete/category_group"]
-    concrete = bringing library ["homotopy/path", "homotopy/truth", "equal", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
+    grouped = bringing library ["equal", "algebra/hath_multiply", "algebra/group_multiply", "algebra/monoid_multiply", "algebra/group_automorphism", "algebra/group_endomorphism", "algebra/group_homomorphism", "oid/category", "oid/category_set", "oid/category/isomorphism", "oid/category/concrete/core", "oid/category/concrete/deoidify", "oid/groupoid", "oid/semigroupoid"]
+    univalent = bringing library ["equal", "homotopy/path", "homotopy/equivalent", "oid/category", "oid/category_set", "oid/category_univalent", "oid/category/isomorphism", "oid/category/dual", "oid/category/limit", "oid/category/limit/initial", "oid/category/limit/terminal", "oid/category/concrete/set"]
+    cocomplete = bringing library ["equal", "oid/category", "oid/category_complete", "oid/category_cocomplete", "oid/category/dual", "oid/category/functor", "oid/category/closed", "oid/category/bifunctor", "oid/category/colimit", "oid/category/limit", "oid/category/limit/coproduct", "oid/category/limit/initial", "oid/category/limit/product", "oid/category/limit/terminal", "oid/category/concrete/set", "oid/category/concrete/set_closed"]
+    structured = bringing library ["equal", "homotopy/quotient", "algebra/hath_multiply", "algebra/hath_one", "algebra/monoid_multiply", "algebra/group_multiply", "algebra/hath_reciprocate", "algebra/group_automorphism", "algebra/group_permutation", "algebra/monoid_endomorphism", "algebra/ring", "algebra/linear/basis", "algebra/linear/basis_universal", "finite/natural_below", "oid/category", "oid/category_set", "oid/category_complete", "oid/category/functor", "oid/category/limit", "oid/category/limit/initial", "oid/category/limit/terminal", "oid/category/limit/product", "oid/category/isomorphism", "oid/category/universal", "oid/category/concrete", "oid/category/concrete/set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_arrow"]
+    complete = bringing library ["equal", "oid/category", "oid/category_complete", "oid/category/functor", "oid/category/limit", "oid/category/limit/equaliser", "oid/category/limit/product", "oid/category/limit/pullback", "oid/category/limit/terminal", "oid/category/concrete/one"] . ("bring finite/one.tung unit " ++)
+    functors = bringing library ["equal", "oid/category", "oid/category_set", "oid/semigroupoid", "oid/category/functor", "oid/category/natural", "oid/category/isomorphism", "oid/category/concrete/one", "oid/category/concrete/category_functor", "oid/category/concrete/category_group", "oid/category/concrete/category_ring"] . ("bring finite/one.tung unit " ++)
+    concrete = bringing library ["algebra/ring", "homotopy/path", "homotopy/truth", "equal", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
 
 -- every ring is a module over itself; a module needeth a ring of scalars.
 moduleCases :: Library -> [Test]
@@ -776,8 +907,8 @@ topologyCases library =
         _ ⨆_open _ ^ only
       }
       let discrete_continuous: [@A: *; @B: *; @: B topology; f: [A discrete; B]; f continuous] ^ {_, _ ^ only}
-      let both: [@A: *; @B: *; @C: *; @: C topology; f: [A discrete; B discrete]; g: [B discrete; C]; (f ▷ g) continuous]
-        ^ f ▷_continuous g (f discrete_continuous) (g discrete_continuous)
+      let both: [@A: *; @B: *; @C: *; @: C topology; f: [A discrete; B discrete]; g: [B discrete; C]; (f ▽ g) continuous]
+        ^ f ▽_continuous g (f discrete_continuous) (g discrete_continuous)
       """
 
 -- class laws must rule out lax bizens: euclidean division yieldeth an outcome
@@ -1070,8 +1201,8 @@ categoryCases library =
         [category "functor"]
         """
         bundle adjoint: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
-          unit: [@a: A; a ➝ ((a F.object) G.object)],
-          counit: [@b: B; ((b G.object) F.object) ➝ b],
+          unit: [@a: A; a → ((a F.object) G.object)],
+          counit: [@b: B; ((b G.object) F.object) → b],
           triangle₀: [@a: A;
             (((unit @a) F.map) ▽ (counit @(a F.object))) = category~identity],
           triangle₁: [@b: B;
@@ -1099,15 +1230,15 @@ categoryCases library =
       ( categoryTest
           [category "product"]
           """
-          let step: (ℤ ⸴ ℤ) ➝ (ℤ ⸴ ℤ) ^ {n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +2}
-          let twice: (ℤ ⸴ ℤ) ➝ (ℤ ⸴ ℤ) ^ step ▽ @(* ∧ *) @_ @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) step
+          let step: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ {n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +2}
+          let twice: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ step ▽ @(* ∧ *) @_ @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) step
           let answer: ℤ ∧ ℤ ^ (+1 (twice project₀)) ⸴ (+1 (twice project₁))
           """
       )
       "answer"
       "+3 ⸴ +4",
     rejectContaining "one function is no product morphism" "cannot unify" $
-      categoryTest [category "product"] "let bad: (ℤ ⸴ ℤ) ➝ (ℤ ⸴ ℤ) ^ {n: ℤ ^ n}",
+      categoryTest [category "product"] "let bad: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ {n: ℤ ^ n}",
     -- a bifunctor on types is a bifunctor of the category of functions; a
     -- bimap that turneth a flag over keepeth no identity.
     normalisesTo
@@ -1139,11 +1270,11 @@ categoryCases library =
           "class/functor/profunctor.tung"
         ]
         """
-        let predicate_⇒ ^ (𝟚 ←) contravariant~to_⇒
+        let predicate_⇒ ^ (_ → 𝟚) contravariant~to_⇒
         let mapped: (+2 ({n: ℤ ^ +2 ⊑ n} ({n: ℤ ^ n + +1} (predicate_⇒.map @(ℤ dual~make) @(ℤ dual~make))))) = yea ^ reflect
         let yoneda_back: (({n: ℤ ^ +2 ⊑ n} (lift @_ @predicate_⇒ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ⊑ n}
           ^ {n: ℤ ^ +2 ⊑ n} (unlift_lift @_ @predicate_⇒ @(ℤ dual~make))
-        let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) → B} @(→ profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ reflect
+        let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) → B} @((→ @(*)) profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ reflect
         """,
     accepts "couniversal and its unique witness dual universal morphisms" $
       categoryTest
@@ -1176,7 +1307,7 @@ categoryCases library =
       categoryTest
         ["class/functor/contravariant.tung"]
         """
-        let bad: (+1 (<{contramap @(ℤ ←), {n: ℤ ^ n}, {n: ℤ ^ n + +1}, {n: ℤ ^ n · +2}})) = (+1 (contramap @(ℤ ←) {n: ℤ ^ n} ({n: ℤ ^ n + +1} ▷ {n: ℤ ^ n · +2}))) ^ reflect
+        let bad: (+1 (<{contramap @(_ → ℤ), {n: ℤ ^ n}, {n: ℤ ^ n + +1}, {n: ℤ ^ n · +2}})) = (+1 (contramap @(_ → ℤ) {n: ℤ ^ n} ({n: ℤ ^ n + +1} ▽ {n: ℤ ^ n · +2}))) ^ reflect
         """
   ]
   where
@@ -1509,7 +1640,7 @@ polynomialCases library =
 ruleCases :: Library -> [Test]
 ruleCases library =
   [ axiomFree (name ++ " useth no axiom") (libraryModule library ("calculus/" ++ path ++ ".tung")) [name]
-  | (path, name) <- [("derivative_rule", "∂_+"), ("derivative_rule", "∂_continuous"), ("derivative_product", "∂_·"), ("derivative_chain", "∂_▷"), ("derivative_power", "∂_↑")]
+  | (path, name) <- [("derivative_rule", "∂_+"), ("derivative_rule", "∂_continuous"), ("derivative_product", "∂_·"), ("derivative_chain", "∂_▽"), ("derivative_power", "∂_↑")]
   ]
     ++ [ accepts "a cube hath three squares for derivative" $
            rule "let cube:[@:R continuum; a, b:R; {x ^ (3 times one) · (2 ↑ x)} ∂ {x ^ 3 ↑ x} a b] ^ 2 ∂_↑ a b",
@@ -1596,8 +1727,8 @@ orderCases library =
       boolean "let bad: [@: carrier boole; a, b: carrier; (a ⇨ b) = ((b ∁) ⊔ a)] ^ a ⇨_= b",
     rejectContaining "a complement of a meet is not a meet" "cannot unify" $
       boolean "let bad: [@A: *; p, q: A powerset; ((p ⊓ q) ∁) = ((p ∁) ⊓ (q ∁))] ^ p ∁_⊓ q",
-    axiomFree "monotone functions use no axiom" (libraryModule library "order/monotone.tung") ["monotone_is_proposition", "identity_monotone", "▷_monotone", "monotone_⊓", "monotone_⊔"],
-    axiomFree "galois connections use no axiom" (libraryModule library "order/galois.tung") ["unit", "counit", "fore_monotone", "hind_monotone", "⊣_identity", "⊣_▷", "fore_hind_fore", "hind_fore_hind", "fore_unique", "hind_unique", "fore_⊔", "hind_⊓", "fore_⨆", "hind_⨅", "⊓_⊣_⇨", "image_⊣_preimage", "preimage_⊣_image_only"],
+    axiomFree "monotone functions use no axiom" (libraryModule library "order/monotone.tung") ["monotone_is_proposition", "identity_monotone", "▽_monotone", "monotone_⊓", "monotone_⊔"],
+    axiomFree "galois connections use no axiom" (libraryModule library "order/galois.tung") ["unit", "counit", "fore_monotone", "hind_monotone", "⊣_identity", "⊣_▽", "fore_hind_fore", "hind_fore_hind", "fore_unique", "hind_unique", "fore_⊔", "hind_⊓", "fore_⨆", "hind_⨅", "⊓_⊣_⇨", "image_⊣_preimage", "preimage_⊣_image_only"],
     accepts "an implication into a meet is a meet of implications" $
       connected "let spread: [@: carrier heyting; a, b, c: carrier; (a ⇨ (b ⊓ c)) = ((a ⇨ b) ⊓ (a ⇨ c))] ^ (a ⊓_⊣_⇨) hind_⊓ b c",
     accepts "a preimage keepeth every union" $

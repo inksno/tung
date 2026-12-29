@@ -579,9 +579,8 @@ let kernel_basis
       I.codomain join_zero
     },
     member_independent ^
-      (I.domain embed_hind) sent_independent I.domain.hind {
-        w ^ hath_zero~zero I.domain.hind_join w
-      },
+      (I.domain embed_hind) sent_independent I.domain.hind
+        (hath_zero~zero I.domain.hind_join _),
     b reach held ^ comatch {
       preimage ^ b I.domain.hind,
       reach    ^ (
@@ -615,9 +614,8 @@ let image_basis
             ((i (I.rank standard)) I.domain.fore_join hath_zero~zero))
     },
     member_independent ^
-      (I.codomain embed_fore) sent_independent I.codomain.fore {
-        u ^ u I.codomain.fore_join hath_zero~zero
-      },
+      (I.codomain embed_fore) sent_independent I.codomain.fore
+        (_ I.codomain.fore_join hath_zero~zero),
     _ reach p ^ comatch {
       preimage ^ p.preimage I.domain.fore,
       reach    ^ >{transit,
@@ -713,7 +711,7 @@ show let dimension_unique
     })
 
 let columns: [@R: *; @m, @n: ℕ; A: R matrix m n; j: n natural_below; R column m]
-  ^ {i ^ i A.at j}
+  ^ _ A.at j
 
 ## a matrix acteth on weights by combining its columns.
 let act_combine
@@ -733,7 +731,7 @@ let pick
   ^ {
     i ^
       (n Σ_at m {k, l ^ (j kronecker k) · (k v l)} i) transit
-        (n Σ_kronecker j {k ^ k v i})
+        (n Σ_kronecker j (_ v i))
   } equal~extend
 
 ## `A` is the product of its image's basis and the weights that its columns have

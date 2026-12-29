@@ -1,0 +1,219 @@
+bring equal.tung
+bring homotopy/equivalent.tung
+bring homotopy/path.tung
+bring homotopy/quotient.tung
+bring homotopy/truth.tung
+bring oid/category.tung
+bring oid/category/cone.tung
+bring oid/category/dual.tung
+bring oid/category/functor.tung
+bring oid/category/isomorphism.tung
+bring oid/category_cocomplete.tung
+bring oid/category_complete.tung
+bring oid/category_set.tung
+bring oid/category_univalent.tung
+bring oid/semigroupoid.tung
+bring relation/function.tung
+
+# the category of sets and the functions between them. `*` holdeth every type,
+# and functions into a type that is no set need not form one.
+
+## a type whose values form a set.
+show bundle object: * {
+  carrier       : *,
+  carrier_is_set: carrier is_set
+}
+
+bizen: object semigroupoid {
+  a → b     ^ [a.carrier; b.carrier],
+  f ▽ g     ^ {v ^ (v f) g},
+  _ ▽_▽ _ _ ^ reflect
+}
+
+bizen: object category {
+  identity     ^ {v ^ v},
+  _ identity_▽ ^ reflect,
+  _ ▽_identity ^ reflect
+}
+
+bizen: object category_set { →_is_set @_ @b ^ b.carrier_is_set function_is_set }
+
+## a value of every set of a diagram, each sent to the next by the diagram's
+## functions.
+bundle family: [@: shape category; F: shape ⇒ object; *] {
+  point  : [a: shape; (a F.object).carrier],
+  natural: [@a₀, @a₁: shape; f: a₀ → a₁; ((a₀ point) (f F.map)) = (a₁ point)]
+}
+
+## families with the same values are one family.
+let family_≡
+  : [@: shape category; @F: shape ⇒ object; p, q: F family;
+    equal: p.point ≡ q.point; p ≡ q]
+  ^ {
+    i ^ comatch {
+      point             ^ i equal,
+      f natural @a₀ @a₁ ^
+        i
+          ({j ^ ((a₀ (j equal)) (f F.map)) = (a₁ (j equal))}
+            proposition_path_over {
+              _ ^ (a₁ F.object).carrier_is_set =_is_proposition
+            } (f p.natural) (f q.natural))
+    }
+  }
+
+let family_is_set: [@: shape category; F: shape ⇒ object; (F family) is_set] ^ {
+  p: F family, q: F family ^ p.point ≡ q.point
+} relation_to_set {
+  p, q, u, v ^ {
+    j ^ {
+      i ^ {
+        a ^
+          i
+            (j
+              ((a p.point) (a F.object).carrier_is_set (a q.point) {
+                k ^ a (k u)
+              } {k ^ a (k v)}))
+      }
+    }
+  }
+} family_≡ {p, q, u ^ {i ^ (i u).point}}
+
+## sets are a complete category: the limit of a diagram is the set of its
+## families.
+bizen: object category_complete {
+  hath_limit @_ F ^ comatch {
+    cone ^ comatch {
+      apex ^ comatch { carrier ^ F family, carrier_is_set ^ F family_is_set },
+      project @a ^ {p: F family ^ a p.point},
+      f natural ^ {p: F family ^ f p.natural} equal~extend
+    },
+    c factor ^ {
+      v: c.apex.carrier ^ comatch {
+        a point           ^ v (c.project @a),
+        f natural @a₀ @a₁ ^ {h: [c.apex.carrier; (a₁ F.object).carrier] ^ v h}
+          equal~leibnitz (f c.natural)
+      }
+    },
+    _ factor_▽ @_           ^ reflect,
+    g factor_unique h agree ^ {
+      v ^
+        ((v g) family_≡ (v h) {
+          i ^ {a ^ i (({e ^ v e} equal~leibnitz (agree @a)) =_to_≡)}
+        }) ≡_to_=
+    } equal~extend
+  }
+}
+
+## the isomorphisms of sets are the bijections.
+show let ⤖_to_≅: [a, b: object; e: a.carrier ⤖ b.carrier; a ≅ b] ^ comatch {
+  forth      ^ e.forth,
+  back       ^ e.back,
+  forth_back ^ e.forth_back equal~extend,
+  back_forth ^ e.back_forth equal~extend
+}
+
+show let ≅_to_⤖: [a, b: object; i: a ≅ b; a.carrier ⤖ b.carrier] ^ comatch {
+  forth        ^ i.forth,
+  back         ^ i.back,
+  v forth_back ^ {f: [a.carrier; a.carrier] ^ v f} equal~leibnitz i.forth_back,
+  v back_forth ^ {f: [b.carrier; b.carrier] ^ v f} equal~leibnitz i.back_forth
+}
+
+## a value of one set of a diagram, with its place.
+bundle member: [@: shape category; F: shape ⇒ object; *] {
+  place: shape,
+  value: (place F.object).carrier
+}
+
+## a member goeth to another along a function of the diagram.
+bundle reaching: [@: shape category; @F: shape ⇒ object; p, q: F member; *] {
+  along: p.place → q.place,
+  sent : (p.value (along F.map)) = q.value
+}
+
+## the members of a diagram, joined where one goeth to the other.
+let joined: [@: shape category; F: shape ⇒ object; object] ^ comatch {
+  carrier        ^ (F member) quotient reaching,
+  carrier_is_set ^ squash
+}
+
+let at
+  : [@: shape category; @F: shape ⇒ object; a: shape; v: (a F.object).carrier;
+    F member]
+  ^ comatch { place ^ a, value ^ v }
+
+let joined_cone: [@: shape category; F: shape ⇒ object; (F dual_⇒) cone]
+  ^ comatch {
+    apex              ^ (F joined) dual~make,
+    project @a        ^ {v ^ ((a unmake) at v) inside},
+    f natural @a₀ @a₁ ^ {
+      v ^
+        (((a₁ unmake) at v) relate_= ((a₀ unmake) at (v (f F.map)))
+          (comatch { along ^ f, sent ^ reflect })) equal~symmetry
+    } equal~extend
+  }
+
+## sets are a cocomplete category: the colimit of a diagram is the set of its
+## members, joined.
+bizen: object category_cocomplete {
+  hath_colimit @_ F ^ comatch {
+    cone     ^ F joined_cone,
+    c factor ^
+      (c.apex unmake).carrier_is_set out {
+        m: F member ^ m.value (c.project @(m.place dual~make))
+      } {
+        m, n, r ^
+          (({
+            e: [(m.place F.object).carrier; (c.apex unmake).carrier] ^ m.value e
+          } equal~leibnitz
+            ((r.along c.natural @(n.place dual~make) @(m.place dual~make))
+              equal~symmetry)) equal~transit
+            ((c.project @(n.place dual~make)) equal~leibnitz r.sent)) =_to_≡
+      },
+    _ factor_▽ @_              ^ reflect,
+    g factor_unique @b h agree ^ {
+      q ^ {_ ^ (b unmake).carrier_is_set =_is_proposition} quotient~induction {
+        m: F member ^ {
+          e: [(m.place F.object).carrier; (b unmake).carrier] ^ m.value e
+        } equal~leibnitz (agree @(m.place dual~make))
+      } q
+    } equal~extend
+  }
+}
+
+## a bijection of sets is a path between their carriers.
+let carrier_≡: [@a, @b: object; i: a ≅ b; a.carrier ≡ b.carrier]
+  ^ ((a ≅_to_⤖ b i) ⤖_to_≃) ≃_to_≡
+
+## sets with equal carriers are equal, since being a set is a proposition.
+let carrier_to_≡: [a, b: object; u: a.carrier ≡ b.carrier; a ≡ b] ^ {
+  j ^ comatch {
+    carrier        ^ j u,
+    carrier_is_set ^
+      j
+        ({k ^ (k u) is_set} proposition_path_over {_ ^ is_set_is_proposition}
+          a.carrier_is_set b.carrier_is_set)
+  }
+}
+
+## the isomorphism of such an equality moveth a value along the carriers' path.
+let carrier_to_≡_forth
+  : [a, b: object; u: a.carrier ≡ b.carrier; v: a.carrier;
+    (v ((a carrier_to_≡ b u) ≡_to_≅).forth) ≡ (u transport v)]
+  ^ (u transport) path~leibnitz (({_ ^ a.carrier} coerce _ 0 v) path~symmetry)
+
+## moving a value along the path of an isomorphism applieth the isomorphism.
+let carrier_≡_transport
+  : [@a, @b: object; i: a ≅ b; v: a.carrier;
+    ((i carrier_≡) transport v) ≡ (v i.forth)]
+  ^ ((a ≅_to_⤖ b i) ⤖_to_≃) ≃_to_≡_transport v
+
+## isomorphic sets are equal.
+bizen: object category_univalent {
+  i ≅_to_≡ @a @b   ^ a carrier_to_≡ b (i carrier_≡),
+  i ≅_to_≡_≅ @a @b ^ {
+    v ^
+      ((a carrier_to_≡_forth b (i carrier_≡) v) path~transit
+        (i carrier_≡_transport v)) ≡_to_=
+  } equal~extend
+}

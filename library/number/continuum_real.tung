@@ -80,7 +80,7 @@ let gap_scale
     m next ^ >{transit,
       >{‥, m power_two, o gap m, o.half, list~empty} solve
         ((v₀ + v₀) · (v₁ · v₂)) ((v₀ · v₁) · (v₂ + v₂)) reflect,
-      {w ^ w · (o.half + o.half)} leibnitz (o gap_scale m),
+      (_ · (o.half + o.half)) leibnitz (o gap_scale m),
       (one ·) leibnitz o.half_half,
       one one_·
     }
@@ -303,8 +303,8 @@ let nonnegative_as
 let nonnegative_·
   : [@a, @b: ℚ; p: a rational_bound~nonnegative;
     q: b rational_bound~nonnegative; (a · b) rational_bound~nonnegative]
-  ^ {r ^ r ⊑ (a · b)} yea_transport (b semiring~zero_·)
-  (zero ·_⊑_nonnegative a b p q)
+  ^ (_ ⊑ (a · b)) yea_transport (b semiring~zero_·)
+    (zero ·_⊑_nonnegative a b p q)
 
 ## `a` is at most `b` where the difference is at least `zero`, and back.
 let difference_⊑: [a, b: ℚ; held: (zero ⊑ (b + (a -))) = yea; (a ⊑ b) = yea]
@@ -389,9 +389,11 @@ let four_·
 ## a real at least `zero` is its own norm.
 let ‖_≈: [a: ℝ; held: zero ≤ a; (a ‖) ≈ a]
   ^ (a ‖) ≈_linear a {
-    m ^ {r ^ ((((a approximate m) ‖) -+ (a approximate m)) ‖) ⊑ r} yea_transport
-      ((m rational~unit) four_·)
-      ((a approximate m) ‖_near (m rational~unit) (m unit_nonnegative) (m held))
+    m ^
+      (((((a approximate m) ‖) -+ (a approximate m)) ‖) ⊑ _) yea_transport
+        ((m rational~unit) four_·)
+        ((a approximate m) ‖_near (m rational~unit) (m unit_nonnegative)
+          (m held))
   }
 
 ## a product of norms is at least `zero`.
@@ -575,11 +577,12 @@ let count_embed
   ^ embed count_kept zero_embed one_embed embed_+ n
 
 let ≤_‖: [a: ℝ; a ≤ (a ‖)] ^ {
-  n ^ {q ^ q ⊑ (((a approximate n) ‖) + (n modulus n))} yea_transport
-    ((a approximate n) monoid_add~+_zero)
-    ((a approximate n) +_⊑_+ ((a approximate n) ‖) zero (n modulus n)
-      ((a approximate n) ⊑_‖_self)
-      ((n unit_nonnegative) nonnegative_+ (n unit_nonnegative)))
+  n ^
+    (_ ⊑ (((a approximate n) ‖) + (n modulus n))) yea_transport
+      ((a approximate n) monoid_add~+_zero)
+      ((a approximate n) +_⊑_+ ((a approximate n) ‖) zero (n modulus n)
+        ((a approximate n) ⊑_‖_self)
+        ((n unit_nonnegative) nonnegative_+ (n unit_nonnegative)))
 }
 
 let next_over: [c: ℕ; near: (((c next) to @ℚ) ⊑ (c to @ℚ)) = yea; 𝟘] ^ (
@@ -729,7 +732,7 @@ let widen
     (p ⊑ (q + (u + v))) = yea]
   ^ p ⊑_yea_transit (q + u) (q + (u + v)) held
     (q +_⊑_+ q u (u + v) (q ⊑_reflect)
-      ({r ^ r ⊑ (u + v)} yea_transport (u monoid_add~+_zero)
+      ((_ ⊑ (u + v)) yea_transport (u monoid_add~+_zero)
         (u +_⊑_+ u zero v (u ⊑_reflect) v_nonnegative)))
 
 let digits_regular: [digits: [ℕ; 𝟚]; (digits part_rational _) regular] ^ {
@@ -746,7 +749,7 @@ let digits_regular: [digits: [ℕ; 𝟚]; (digits part_rational _) regular] ^ {
         ({r ^ p ⊑ (q + r)} yea_transport (v semiring~+_commute u)
           (p widen q v u (digits part_unit m n) (m unit_nonnegative)))
     yield (p -+ q) ⊑_‖ (u + v)
-      ({r ^ ((u + v) -) ⊑ r} yea_transport (q group_add~-+_- p)
+      ((((u + v) -) ⊑ _) yea_transport (q group_add~-+_- p)
         ((q -+ p) -_⊑ (u + v) hind)) fore
   )
 }
@@ -822,7 +825,7 @@ let atop
     held: (n · g) = one; (n · ((f + g) + (p -))) = ((w + one) + ((n · p) -))]
   ^ (>{‥, n, p, f, g, list~empty} solve (v₀ · ((v₂ + v₃) + (v₁ -)))
     (((v₀ · v₂) + (v₀ · v₃)) + ((v₀ · v₁) -)) reflect) transit
-    ({v ^ v + ((n · p) -)} leibnitz (+ leibnitz_both equal held))
+    ((_ + ((n · p) -)) leibnitz (+ leibnitz_both equal held))
 
 let order_place: [digits: [ℕ; 𝟚]; ℝ quotient ≈]
   ^ (digits digits_real) quotient~inside

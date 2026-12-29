@@ -93,8 +93,8 @@ show let induction₂
   : [@A: *; @∼: [A; A; *]; @P: [A quotient ∼; A quotient ∼; *];
     P_is_proposition: [s, t: A quotient ∼; c, d: s P t; c ≡ d];
     f: [a, b: A; (a inside) P (b inside)]; s, t: A quotient ∼; s P t]
-  ^ {q ^ q P_is_proposition t} induction {
-    a ^ {v ^ (a inside) P_is_proposition v} induction (a f) t
+  ^ (_ P_is_proposition t) induction {
+    a ^ ((a inside) P_is_proposition _) induction (a f) t
   } s
 
 ## `induction` in three values of a quotient.
@@ -103,8 +103,8 @@ show let induction₃
     P_is_proposition: [s, t, u: A quotient ∼; d, p: s P t u; d ≡ p];
     f: [a, b, c: A; (a inside) P (b inside) (c inside)]; s, t, u: A quotient ∼;
     s P t u]
-  ^ {q ^ q P_is_proposition t u} induction {
-    a ^ {v, w ^ (a inside) P_is_proposition v w} induction₂ (a f) t u
+  ^ (_ P_is_proposition t u) induction {
+    a ^ ((a inside) P_is_proposition _ _) induction₂ (a f) t u
   } s
 
 ## two functions from a quotient into a set are joined when they are joined
@@ -120,8 +120,8 @@ show let induction_path₂
     f, g: [A quotient ∼; A quotient ∼; B];
     e: [a, b: A; ((a inside) f (b inside)) ≡ ((a inside) g (b inside))];
     s, t: A quotient ∼; (s f t) ≡ (s g t)]
-  ^ B_is_set induction_≡ {u ^ u f t} {u ^ u g t} {
-    a ^ B_is_set induction_≡ {u ^ (a inside) f u} {u ^ (a inside) g u} (a e) t
+  ^ B_is_set induction_≡ (_ f t) (_ g t) {
+    a ^ B_is_set induction_≡ ((a inside) f _) ((a inside) g _) (a e) t
   } s
 
 ## `induction_≡` in three values of a quotient.
@@ -132,11 +132,8 @@ show let induction_path₃
       ((a inside) f (b inside) (c inside)) ≡
         ((a inside) g (b inside) (c inside))]; s, t, u: A quotient ∼;
     (s f t u) ≡ (s g t u)]
-  ^ B_is_set induction_≡ {v ^ v f t u} {v ^ v g t u} {
-    a ^
-      B_is_set induction_path₂ {v, w ^ (a inside) f v w} {
-        v, w ^ (a inside) g v w
-      } (a e) t u
+  ^ B_is_set induction_≡ (_ f t u) (_ g t u) {
+    a ^ B_is_set induction_path₂ ((a inside) f _ _) ((a inside) g _ _) (a e) t u
   } s
 
 ## two functions of a quotient into a quotient that agree on what is brought
@@ -192,7 +189,7 @@ show let out₂
         t′ ^
           C_is_set induction_≡ {u ^ u (C_is_set out (a f) (a hind))} {
             u ^ u (C_is_set out (a′ f) (a′ hind))
-          } {b ^ a fore a′ b r} t′
+          } (a fore a′ _ r) t′
       } path~extend
     } s)
 

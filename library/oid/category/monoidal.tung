@@ -5,7 +5,7 @@ bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/isomorphism.tung
 
-show ➝, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map
+show →, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map
 
 ## a monoidal category: the bifunctor `⊗` setteth objects beside each
 ## other, and `unit` beside an object leaveth it as it is. the
@@ -17,14 +17,14 @@ show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
     ⊗_⊗   : [@a, @b, @c: object; ((a ⊗ b) ⊗ c) ≅ (a ⊗ (b ⊗ c))],
     unit_⊗: [@a: object; (unit ⊗ a) ≅ a],
     ⊗_unit: [@a: object; (a ⊗ unit) ≅ a],
-    ⊗_⊗_⇛ : [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ ➝ b₀; f₁: a₁ ➝ b₁;
-      f₂: a₂ ➝ b₂;
+    ⊗_⊗_⇛ : [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ → b₀; f₁: a₁ → b₁;
+      f₂: a₂ → b₂;
       (((f₀ bimap f₁) bimap f₂) ▽ (⊗_⊗ @b₀ @b₁ @b₂).forth) =
         ((⊗_⊗ @a₀ @a₁ @a₂).forth ▽ (f₀ bimap (f₁ bimap f₂)))],
-    unit_⊗_⇛: [@a, @b: object; f: a ➝ b;
+    unit_⊗_⇛: [@a, @b: object; f: a → b;
       (((identity @object @_ @unit) bimap f) ▽ (unit_⊗ @b).forth) =
         ((unit_⊗ @a).forth ▽ f)],
-    ⊗_unit_⇛: [@a, @b: object; f: a ➝ b;
+    ⊗_unit_⇛: [@a, @b: object; f: a → b;
       ((f bimap (identity @object @_ @unit)) ▽ (⊗_unit @b).forth) =
         ((⊗_unit @a).forth ▽ f)],
     pentagon: [@a, @b, @c, @d: object;

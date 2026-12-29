@@ -148,5 +148,5 @@ show let ∂_scale
     x ^ >{‥, k, x f, x g, list~empty} solve ((zero · v₁) + (v₀ · v₂)) (v₀ · v₂)
       reflect
   } extend) rewrite @[R; R] @{x ^ (zero · (x f)) + (k · (x g))} @{x ^ k · (x g)}
-    @{h ^ h ∂ {x ^ k · (x f)} a b}
+    @(_ ∂ {x ^ k · (x f)} a b)
     ({_ ^ zero} ∂_· {_ ^ k} g f a b (k ∂_constant a b) held)

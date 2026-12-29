@@ -37,17 +37,17 @@ show let identity_full: [@: A category; (functor~identity @A) full] ^ {
 show let ▷_faithful
   : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
     fore: F faithful; hind: G faithful; (F functor~▷ G) faithful]
-  ^ {@_, @_ ^ F.map ▷_injective G.map fore hind}
+  ^ {@_, @_ ^ F.map ▽_injective G.map fore hind}
 
 show let ▷_full
   : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
     fore: F full; hind: G full; (F functor~▷ G) full]
-  ^ {@_, @_ ^ F.map ▷_surjective G.map fore hind}
+  ^ {@_, @_ ^ F.map ▽_surjective G.map fore hind}
 
 ## a morphism is monic when a faithful functor's image of it is.
 show let monic_unmap
   : [@: A category; @: B category; F: A ⇒ B; held: F faithful; @a₀, @a₁: A;
-    f: a₀ ➝ a₁; @: (f F.map) monic; f monic]
+    f: a₀ → a₁; @: (f F.map) monic; f monic]
   ^ {
     @_, h₀, h₁, agree ^
       h₀ held h₁
@@ -63,8 +63,8 @@ show let monic_unmap
 ## form a set, since fullness alone telleth not which morphism is reached.
 show let map_⤖
   : [@: A category; @: B category_set; F: A ⇒ B; held: F full_faithful;
-    @a₀, @a₁: A; (a₀ ➝ a₁) ⤖ ((a₀ F.object) ➝ (a₁ F.object))]
-  ^ ➝_is_set bijective_to_⤖ (F.map @a₀ @a₁)
+    @a₀, @a₁: A; (a₀ → a₁) ⤖ ((a₀ F.object) → (a₁ F.object))]
+  ^ →_is_set bijective_to_⤖ (F.map @a₀ @a₁)
     ((held.faithful @a₀ @a₁) ⸴ (held.full @a₀ @a₁))
 
 ## objects are isomorphic when a full and faithful functor's images of them are.

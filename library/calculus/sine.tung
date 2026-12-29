@@ -54,9 +54,9 @@ show let ∂_sine: [@: R continuum; a, b: R; (cosine @R) ∂ sine a b]
 
 ## the derivative of the cosine is the sine negated.
 show let ∂_cosine: [@: R continuum; a, b: R; {x: R ^ (x sine) -} ∂ cosine a b]
-  ^ ((sines power_- sines_small) extend) rewrite @[R; R] @{
-    x ^ {n ^ (n sines) -} power x
-  } @{x ^ (x sine) -} @{g ^ g ∂ cosine a b} (cosines ∂_power cosines_small a b)
+  ^ ((sines power_- sines_small) extend) rewrite @[R; R] @({n ^ (n sines) -}
+    power _) @{x ^ (x sine) -} @(_ ∂ cosine a b)
+    (cosines ∂_power cosines_small a b)
 
 # it is stated of any two such functions, so that the checker need not open the
 # series.

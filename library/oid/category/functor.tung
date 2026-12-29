@@ -4,9 +4,9 @@ bring oid/category.tung
 ## functor.
 show bundle ⇒: [A, B: *; @: A category; @: B category; *] {
   object      : [A; B],
-  map         : [@a₀, @a₁: A; a₀ ➝ a₁; (a₀ object) ➝ (a₁ object)],
+  map         : [@a₀, @a₁: A; a₀ → a₁; (a₀ object) → (a₁ object)],
   identity_map: [@a: A; ((category~identity @A @_ @a) map) = category~identity],
-  ▽_map       : [@a₀, @a₁, @a₂: A; f₀: a₀ ➝ a₁; f₁: a₁ ➝ a₂;
+  ▽_map       : [@a₀, @a₁, @a₂: A; f₀: a₀ → a₁; f₁: a₁ → a₂;
     ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]
 }
 

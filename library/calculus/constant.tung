@@ -32,7 +32,7 @@ show let constant
   : [@: R continuum; g, f: [R; R]; a, b: R; order: a ≤ b; law: g ∂ f a b;
     level: [x: R; (x g) = zero]; (a f) = (b f)]
   ^ f constant_≬ a b order
-    ((level extend) rewrite @[R; R] @g @{_ ^ zero} @{h ^ h ∂ f a b} law)
+    ((level extend) rewrite @[R; R] @g @{_ ^ zero} @(_ ∂ f a b) law)
 
 ## one whose derivative is zero everywhere is equal at any two values.
 show let constant_everywhere

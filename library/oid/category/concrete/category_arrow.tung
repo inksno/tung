@@ -1,0 +1,101 @@
+bring equal.tung
+bring homotopy/truth.tung
+bring oid/category.tung
+bring oid/category/concrete.tung
+bring oid/category/functor.tung
+bring oid/category/limit/initial.tung
+bring oid/category/universal.tung
+bring oid/category_set.tung
+
+# the category of the morphisms from one object `b` into the images of a
+# functor `F`. a universal morphism is its initial object.
+
+## a morphism from `b` to the image of `object`.
+show bundle arrow: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
+  object  : A,
+  morphism: b → (object F.object)
+}
+
+## a morphism of `A` through which one arrow goeth to another.
+bundle between: [@: A category; @: B category; @b: B; @F: A ⇒ B;
+  u, v: b arrow F; *] {
+    main : u.object → v.object,
+    along: u.morphism through main v.morphism
+  }
+
+bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
+  (b arrow F) concrete A] {
+    u forget          ^ u.object,
+    morphism          ^ between,
+    f forget_map      ^ f.main,
+    f agree @u @v g p ^ {
+      i ^ comatch {
+        main  ^ i p,
+        along ^
+          i
+            ({j ^ (u.morphism ▽ ((j p) F.map)) = v.morphism}
+              proposition_path_over {_ ^ →_is_set =_is_proposition} f.along
+              g.along)
+      }
+    },
+    f compose @u @v @w g ^ comatch {
+      main  ^ f.main ▽ g.main,
+      along ^ >{equal~transit,
+        (u.morphism ▽ _) equal~leibnitz (f.main F.▽_map g.main),
+        (u.morphism ▽_▽ (f.main F.map) (g.main F.map)) equal~symmetry,
+        (_ ▽ (g.main F.map)) equal~leibnitz f.along,
+        g.along
+      }
+    },
+    itself @u ^ comatch {
+      main  ^ category~identity,
+      along ^
+        ((u.morphism ▽ _) equal~leibnitz F.identity_map) equal~transit
+          (u.morphism ▽_identity)
+    },
+    _ forget_▽ _    ^ equal~reflect,
+    forget_identity ^ equal~reflect
+  }
+
+## the arrow of a universal morphism.
+let start
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+    b arrow F]
+  ^ comatch { object ^ u.object, morphism ^ u.morphism }
+
+let factor
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+    v: b arrow F; (u start) between v]
+  ^ comatch { main ^ v.morphism u.factor, along ^ v.morphism u.factor_through }
+
+## a universal morphism is an initial object of the arrows.
+show let universal_to_initial
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+    (b arrow F) initial]
+  ^ (u start) initial~make (u factor) {
+    @v, f ^
+      f (forget_injective @(b arrow F)) (u factor v)
+        (v.morphism u.factor_unique f.main f.along)
+  }
+
+## an initial object of the arrows is a universal morphism.
+show let initial_to_universal
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
+    l: (b arrow F) initial; b universal F]
+  ^ (
+    let to: [@a: A; g: b → (a F.object); b arrow F] ^ comatch {
+      object   ^ a,
+      morphism ^ g
+    }
+    yield comatch {
+      object                      ^ (l initial~apex).object,
+      morphism                    ^ (l initial~apex).morphism,
+      g factor                    ^ (l initial~factor (g to)).main,
+      g factor_through            ^ (l initial~factor (g to)).along,
+      g factor_unique f factoring ^ {
+        e: (l initial~apex) between (g to) ^ e.main
+      } equal~leibnitz
+        (l initial~factor_unique (g to)
+          (comatch { main ^ f, along ^ factoring }) (l initial~factor (g to)))
+    }
+  )

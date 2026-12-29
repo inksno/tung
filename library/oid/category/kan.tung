@@ -27,5 +27,5 @@ show bundle kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
       agree: [@o: a;
         (((o f.object) s.main) semigroupoid~▽ (o unit.main)) =
           (((o f.object) t.main) semigroupoid~▽ (o unit.main))];
-      s.main = @[o: b; (o g.object) ➝ (o extension.object)] t.main]
+      s.main = @[o: b; (o g.object) → (o extension.object)] t.main]
   }
