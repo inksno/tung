@@ -1,0 +1,8 @@
+## a composition of types is a glue type, whose equivalences are `coerce_≃`'s
+## though nothing here nameth it.
+let joined
+  : [@A, @B, @C: *; p: {_ ^ *} path A B; q: {_ ^ *} path B C; {_ ^ *} path A C]
+  ^ {i ^ {j ^ {
+    i = 0 ^ A,
+    i = 1 ^ j q
+  }} compose 0 1 (i p)}

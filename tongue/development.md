@@ -195,13 +195,13 @@ saith. the paths that cross modules:
 and must print exactly what its oracle, a command of the haskell compiler,
 printeth.
 
-| port                  | oracle              | what it doth not do yet                                                                  |
-| --------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| `self/token.tung`     | `tung --pieces`     | the strict lexer's failure messages                                                      |
-| `self/parse.tung`     | `tung --parse`      | nothing                                                                                  |
-| `self/tidy.tung`      | `tung --tidy-stdin` | the lexer's message, for a source that lexeth not                                        |
-| `self/universe.tung`  | `tung --levels`     | nothing                                                                                  |
-| `self/normalise.tung` | `tung --normal`     | coercion, composition, glue, path constructors under an eliminator, and float operations |
+| port                  | oracle              | what it doth not do yet                           |
+| --------------------- | ------------------- | ------------------------------------------------- |
+| `self/token.tung`     | `tung --pieces`     | the strict lexer's failure messages               |
+| `self/parse.tung`     | `tung --parse`      | nothing                                           |
+| `self/tidy.tung`      | `tung --tidy-stdin` | the lexer's message, for a source that lexeth not |
+| `self/universe.tung`  | `tung --levels`     | nothing                                           |
+| `self/normalise.tung` | `tung --normal`     | float operations                                  |
 
 - `self/syntax.tung` hath the syntax types, as `Tung.Source.Syntax`,
   `self/mark.tung` the roles, node spans, and scopes that the parser marketh,
@@ -229,8 +229,15 @@ printeth.
   seeth boundeth evaluation, so its rules take the others from an `engine` that
   recurreth on a count of nested calls. the count is an input and not a
   literal beside its use, or checking the port would unfold it.
-  `self/normalise_edges.tung` hath a declaration for each rule and host
-  operation, and a change of the normaliser changeth both.
+- `self/interval.tung`, `self/value.tung`, and `self/kan.tung` are the kernel's
+  `Interval`, `Value`, and `Kan`. a haskell rule buildeth a line as a function
+  on values, which a tung type may not hold, so `closure` hath a constructor
+  for each kind of line, holding what the function captureth, and `open_line`
+  saith what each giveth. a new line in `Kan` or in the eliminator's rules
+  needeth its constructor there.
+- `self/normalise_edges.tung` hath a declaration for each host operation and
+  each rule of `Normalise`, and `self/kan_edges.tung` one for each rule of
+  `Kan`. a change of the normaliser changeth its port and those.
 - a change of the lexer, the grammar, or a parse error's message changeth its
   port too, and `self/parse_edges.txt` hath a line for each failure and for
   each way that recovery resumeth. a change of the tidier changeth its

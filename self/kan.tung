@@ -1,0 +1,844 @@
+## the kan rules of cartesian cubical type theory, as `Tung.Core.Kan` hath them:
+## coercion along a line of types, composition, and glue types, with the walk
+## that restricteth a value to a face. that module's comments say why each rule
+## is as it is. a line that one of its rules maketh as a function is named by a
+## constructor of `closure` here, and `open_line` saith what each giveth.
+bring class/functor/catamorphism.tung
+bring class/functor/hath_sift.tung
+bring class/hath_cardinality.tung
+bring collection/list.tung
+bring collection/tree.tung
+bring core.tung
+bring interval.tung
+bring logic/and.tung
+bring often.tung
+bring type/option.tung
+bring universe.tung
+bring value.tung
+
+let no_family: value ^ 'a_coerced_family_changed_its_type_former' value_broken
+
+let no_path: value
+  ^ 'a_path_constructor_is_applied_beyond_its_paths' value_broken
+
+# the faces where two points are equal, which is one or none.
+let faces_equal: [a, b: point; face list] ^ match ((a ⸴ b) ‥ empty) solve {
+  f some ^ f ‥ empty,
+  none   ^ empty
+}
+
+let values: [l: inputs; value list] ^ l ¨ project₁
+
+let family_at: [e: engine; family: closure; p: point; applied option]
+  ^ e.scene as_applied (e line_at family p)
+
+let parameters_at: [e: engine; family: closure; p: point; inputs]
+  ^ match e family_at family p {
+    a some ^ a.parameters,
+    none   ^ empty
+  }
+
+show let indices_at: [e: engine; family: closure; p: point; inputs]
+  ^ match e family_at family p {
+    a some ^ a.indices,
+    none   ^ empty
+  }
+
+let levels_at: [e: engine; family: closure; p: point; level list]
+  ^ match e family_at family p {
+    a some ^ a.levels,
+    none   ^ empty
+  }
+
+# a line's family at other indices.
+let family_with: [e: engine; family: closure; p: point; indices: inputs; value]
+  ^ match e family_at family p {
+    a some ^ a family_type indices,
+    none   ^ no_family
+  }
+
+# a type that is scoped over a family's parameters and a constructor's first
+# fields, at given ones.
+let field_type
+  : [e: engine; levels: level list; parameters: inputs; before: value list;
+    t: term; value]
+  ^ ((((parameters values) · before) reverse) e.glued (t with_levels levels))
+    e.force
+
+# the types of a telescope, and what it endeth in.
+let telescope: [t: term; term list] ^ match t {
+  _ term_pi a b ^ a ‥ (b telescope),
+  _             ^ empty
+}
+
+let telescope_end: [t: term; term] ^ match t {
+  _ term_pi _ b ^ b telescope_end,
+  _             ^ t
+}
+
+## heterogeneous composition along a line of types: the base is coerced to the
+## second point, and each side from its own point, and they compose there.
+show let compose_along
+  : [e: engine; line: closure; from, to: point; sides: cases; base: value;
+    value]
+  ^ (e line_at line to) e.compose from to
+    (sides ¨ {f ⸴ c ^ f ⸴ (line line_carried to c)})
+    (line e.coerce from to base)
+
+# the first fields of a motion, at a point.
+let moved: [e: engine; m: motion; count: ℕ; p: point; value list] ^ match m {
+  _ motion_of _ types fields from way ^
+    ((types zip fields) take count) gather₁ empty {
+      so_far, t ⸴ a ^ (
+        let i ^ so_far cardinality
+        let line ^ i line_field_type m
+        let own: [l: cases list; cases] ^ (l at i) fallback empty
+        yield so_far · ((match way {
+          mover_coerced    ^ line e.coerce from p a,
+          l mover_composed ^ e compose_along line from p (l own) a,
+          l mover_fixed    ^ match t mention_below i {
+            yea ^ e compose_along line from p (l own) a,
+            nay ^ (e line_at line p) e.compose from p (l own) a
+          }
+        }) ‥ empty)
+      )
+    }
+}
+
+# all of them.
+let moved_all: [e: engine; m: motion; p: point; value list] ^ match m {
+  _ motion_of _ types _ _ _ ^ e moved m (types cardinality) p
+}
+
+# the type of a motion's field at a point. one that nameth no field before it
+# taketh them unmoved.
+let moved_type: [e: engine; i: ℕ; m: motion; p: point; value] ^ match m {
+  levels motion_of family types fields _ _ ^ match types at i {
+    t some ^
+      e field_type levels (e parameters_at family p)
+        ((t mention_below i) if (e moved m i p) (fields take i)) t,
+    none ^ 'a_missing_field_is_moved' value_broken
+  }
+}
+
+# the types of a family's indices, each scoped over the parameters and the
+# indices before it.
+let index_types: [g: scene; a: applied; term list]
+  ^ match g.definitions tree~lookup a.name {
+    d some ^ (d.annotation telescope) drop (a.parameters cardinality),
+    none   ^ empty
+  }
+
+# a family's indices composed from one point to another in their telescope,
+# along the parameters at each point, with the line's own indices as the side
+# on some faces.
+let compose_indices
+  : [e: engine; family: closure; from, to: point; faces: face list;
+    base: inputs; inputs]
+  ^ match e family_at family from {
+    none   ^ base,
+    a some ^ (
+      let types ^ e.scene index_types a
+      let sides
+        ^ ((types cardinality) count_up_to) ¨ {
+          i ^ faces ¨ {f: face ^ f ⸴ (i line_index family)}
+        }
+      let m
+        ^ a.levels motion_of family types (base values) from
+          (sides mover_composed)
+      yield (base ¨ project₀) zip (e moved_all m to)
+    )
+  }
+
+# a constructor of its family's parameters and fields. a number constructor of
+# a literal is a literal.
+let rebuilt
+  : [e: engine; n: ℕ; levels: level list; parameters, fields: inputs;
+    new: value list; value]
+  ^ e apply_head (n head_global levels)
+    ((parameters ¨ {_ ⸴ a ^ implicit ⸴ a}) · ((fields ¨ project₀) zip new))
+
+## a constructor's type at its parameters and fields.
+show let constructor_result
+  : [e: engine; n: ℕ; levels: level list; parameters: inputs;
+    fields: value list; value]
+  ^ match e.scene.definitions tree~lookup n {
+    d some ^ e field_type levels parameters fields (d.annotation telescope_end),
+    none   ^ 'missing_constructor' value_broken
+  }
+
+let field_types: [l: core~field list; term list] ^ l ¨ {_ field_of _ t ^ t}
+
+# the types of a constructor's fields.
+let types_of: [g: scene; n: ℕ; term list] ^ match g constructor_fields n {
+  (_ ⸴ l) some ^ l field_types,
+  none         ^ empty
+}
+
+# a value of a family as its constructor and fields, when it is one applied in
+# full.
+let constructed: [g: scene; family: ℕ; v: value; (ℕ ∧ inputs) option]
+  ^ match g constructor_form v {
+    (n head_global _) value_stuck
+      l ^ match l doing_inputs empty, g constructor_fields n {
+        given some, (owner ⸴ fields) some ^ (
+          let count ^ match g metadata_of owner {
+            m some ^ m.parameters,
+            none   ^ 0
+          }
+          yield match owner ≍ family, (given cardinality) ≍ (count +
+            (fields cardinality)) {
+              yea, yea ^ (n ⸴ (given drop count)) some,
+              _,   _   ^ none
+            }
+        ),
+        _, _ ^ none
+      },
+    _ ^ none
+  }
+
+# nested path types' codomain at each point in turn.
+let path_type_at: [e: engine; ty: value; l: point list; value]
+  ^ l gather₁ ty {ty, p ^ match ty e.force {
+    line value_path _ _ ^ e line_at line p,
+    _                   ^ no_path
+  }}
+
+## a value of a path type at each point in turn, and the type that remaineth.
+## the ends of each application are made from the type's line and ends.
+show let apply_points
+  : [e: engine; ends: [closure; value; value; value ∧ value]; v, ty: value;
+    l: point list; value ∧ value]
+  ^ l gather₁ (v ⸴ ty) {v ⸴ ty, p ^ match ty e.force {
+    line value_path left right ^ match line ends left right {
+      start ⸴ end ^ (e path_at v p start end) ⸴ (e line_at line p)
+    },
+    _ ^ no_path ⸴ no_path
+  }}
+
+let ends_themselves: [closure; value; value; value ∧ value] ^ {
+  _, left, right ^ left ⸴ right
+}
+
+# a constructor with its fields moved to a point, and its type there.
+let built_at: [e: engine; m: pushed; p: point; value ∧ value] ^ match m {
+  family pushed_of from _ n fields _ ^ (
+    let levels ^ e levels_at family p
+    let parameters ^ e parameters_at family p
+    let new
+      ^ e moved_all
+        (levels motion_of family (e.scene types_of n) (fields values) from
+          mover_coerced) p
+    yield (e rebuilt n levels parameters fields new) ⸴
+      (e constructor_result n levels parameters new)
+  )
+}
+
+# the constructor's own indices there. a path constructor's are those of the
+# family that its paths lie in.
+let own_indices: [e: engine; m: pushed; p: point; inputs] ^ match m {
+  _ pushed_of _ _ _ _ points ^ match e.scene as_applied ((e path_type_at
+    ((e built_at m p) project₁) points) e.force) {
+      a some ^ a.indices,
+      none   ^ empty
+    }
+}
+
+# the square `r y x` composeth from the constructor's own indices at `x = y`
+# toward `x`, with the line's as its side where `y` is the start.
+let square: [e: engine; m: pushed; y, x: point; inputs] ^ match m {
+  family pushed_of from _ _ _ _ ^
+    e compose_indices family y x (y faces_equal from) (e own_indices m y)
+}
+
+# the family at a formal coercion's indices, composed along the line that it is
+# coerced along, with the line's indices where the point is the coercion's end.
+let carried_square
+  : [e: engine; family, inner: closure; from, end, x, p: point; inputs]
+  ^ e compose_indices family from p (x faces_equal end) (e indices_at inner x)
+
+let is_indexed: [e: engine; family: closure; p: point; 𝟚]
+  ^ match e indices_at family p {
+    empty ^ nay,
+    _     ^ yea
+  }
+
+# a value with an interval variable replaced by a point.
+let value_at: [e: engine; k: ℤ; v: value; p: point; value]
+  ^ v e.replace ((k ⸴ p) ‥ empty)
+
+# a constructor's boundary where its point at a place is an end. in a family
+# with indices it lieth at the constructor's own, so it is carried from there.
+let boundary: [e: engine; m: pushed; place: ℕ; end, p: point; value] ^ match m {
+  family pushed_of from to _ _ points ^ (
+    let ty ^ e path_type_at ((e built_at m p) project₁) (points take place)
+    let coerced: [line: closure; side: value; value] ^ (
+      let v
+        ^ (e apply_points ends_themselves side (e line_at line end)
+          (points drop (place next))) project₀
+      yield (e is_indexed family p) if
+        ((m line_carriage) formal_coerce p from
+          ((m line_boundary_type p) e.coerce p to v)) (family e.coerce p to v)
+    )
+    yield match ty e.force {
+      line value_path left right ^ line coerced (match end {
+        point_zero ^ left,
+        _          ^ right
+      }),
+      _ ^ no_path
+    }
+  )
+}
+
+# a closure restricted to a face. a body is restricted in the values of its
+# locals, so that its own input is never replaced.
+let replaced_closure: [e: engine; c: closure; r: face; closure] ^ match c {
+  env closure_of t ^ (env ¨ (_ e.replace r)) closure_of t,
+  _                ^ r line_replaced c
+}
+
+let glued_cases_at
+  : [e: engine; l: glued_case list; replaced: face; glued_case list]
+  ^ l gather₀ empty {f glued_case_of a v, rest ^ match f face_at replaced {
+    g some ^
+      (g glued_case_of (a e.replace replaced) (v e.replace replaced)) ‥ rest,
+    none ^ rest
+  }}
+
+let apply_equivalence: [e: engine; f, a: value; value]
+  ^ (f e.field 0) e.apply explicit a
+
+## a value of a glue type taken to the base: by a case's equivalence where that
+## case's face holdeth, and to the base value of a glued value.
+show let unglue: [e: engine; base: value; l: glued_case list; a: value; value]
+  ^ match l glue_equivalence {
+    f some ^ e apply_equivalence f a,
+    none   ^ match a e.force {
+      _ value_glue_in _ b ^ b,
+      h value_stuck done  ^ h value_stuck ((base done_unglue l) ‥ done),
+      _                   ^ 'unglue_of_a_value_that_is_not_glued' value_broken
+    }
+  }
+
+# a glue type's case's value composed in its type under its face.
+let filled
+  : [e: engine; c: glued_case; from: point; sides: cases; base: value;
+    to: point; value]
+  ^ match c {
+    f glued_case_of a _ ^
+      (a e.replace f) e.compose from to
+        (sides gather₀ empty {g ⸴ c, rest ^ match g face_at f {
+          h some ^ (h ⸴ (f line_replaced c)) ‥ rest,
+          none   ^ rest
+        }}) (base e.replace f)
+  }
+
+# a value restricted to a glue type's case's face, coerced along its type,
+# whose variable is `k`.
+let carried_on
+  : [e: engine; k: ℤ; c: glued_case; from: point; a: value; to: point; value]
+  ^ match c {
+    f glued_case_of ty _ ^ (k line_moved ty) e.coerce from to (a e.replace f)
+  }
+
+# an elimination at indices of a value.
+show let eliminated
+  : [e: engine; m: elimination; indices: inputs; v: value; value]
+  ^ match m {
+    n elimination_of levels before p _ ^
+      e apply_head (n head_global levels)
+        (before · (indices · ((p ⸴ v) ‥ empty)))
+  }
+
+let motive_at: [e: engine; m: elimination; indices: inputs; v: value; value]
+  ^ match m {
+    _ elimination_of _ _ _ motive ^
+      e apply_all motive (indices · ((explicit ⸴ v) ‥ empty))
+  }
+
+# a value of a type that endeth in the family under paths, eliminated at each
+# of their points.
+show let lifted
+  : [e: engine; m: elimination; indices: inputs; ty, v: value; value]
+  ^ match ty e.force {
+    line value_path left right ^
+      (m line_lifted indices line left right v) value_path_lambda,
+    _ ^ e eliminated m indices v
+  }
+
+# the parts of a line of products at a point, and of a line of path types.
+let product_at
+  : [e: engine; family: closure; p: point; use: [value; closure; value]; value]
+  ^ match e line_at family p {
+    _ value_pi a b ^ a use b,
+    _              ^ 'a_coerced_product_changed_its_type_former' value_broken
+  }
+
+let path_type_parts
+  : [e: engine; family: closure; p: point; use: [closure; value; value; value];
+    value]
+  ^ match e line_at family p {
+    line value_path left right ^ line use left right,
+    _ ^ 'a_coerced_path_changed_its_type_former' value_broken
+  }
+
+# the two ends of a path type as cases, where a point is one of them.
+let end_cases: [p: point; left, right: closure; cases]
+  ^ ((p faces_equal point_zero) ¨ (_ ⸴ left)) ·
+    ((p faces_equal point_one) ¨ (_ ⸴ right))
+
+let coerced_path
+  : [e: engine; family: closure; from, to: point; v: value; p: point; value]
+  ^ e path_type_parts family from {
+    _, left, right ^
+      e compose_along (family line_path_at p) from to
+        (p end_cases (family line_path_zero) (family line_path_one))
+        (e path_at v p left right)
+  }
+
+let composed_path
+  : [e: engine; line: closure; left, right: value; from, to: point;
+    sides: cases; base: value; p: point; value]
+  ^ (e line_at line p) e.compose from to
+    ((sides ¨ {f ⸴ c ^ f ⸴ (p line_applied_at left right c)}) ·
+      (p end_cases (left line_same) (right line_same)))
+    (e path_at base p left right)
+
+let index_at: [e: engine; i: ℕ; family: closure; p: point; value]
+  ^ (((e indices_at family p) at i) map project₁) fallback no_family
+
+let glued_side
+  : [e: engine; k: ℤ; c: glued_case; from: point; a: value; p: point; value]
+  ^ match c {
+    _ glued_case_of _ f ^
+      e apply_equivalence (e value_at k f p) (e carried_on k c from a p)
+  }
+
+let filled_side
+  : [e: engine; c: glued_case; from: point; sides: cases; base: value; p: point;
+    value]
+  ^ match c {
+    f glued_case_of _ g ^
+      e apply_equivalence (g e.replace f) (e filled c from sides base p)
+  }
+
+let boundary_type: [e: engine; m: pushed; y, p: point; value] ^ match m {
+  family pushed_of _ _ _ _ _ ^ e family_with family p (e square m y p)
+}
+
+let carriage: [e: engine; m: pushed; p: point; value] ^ match m {
+  family pushed_of _ to _ _ _ ^ e family_with family to (e square m p to)
+}
+
+# what a line whose input is a point giveth there.
+let open_point: [e: engine; c: closure; p: point; value] ^ match c {
+  k line_moved a                  ^ e value_at k a p,
+  a line_path left right          ^ e path_at a p left right,
+  p₀ line_applied_at left right c ^ e path_at (e line_at c p) p₀ left right,
+  i line_field c                  ^ (e line_at c p) e.field i,
+  i line_index family             ^ e index_at i family p,
+  h line_applied a c              ^ (e line_at c p) e.apply h a,
+  family line_domain              ^ e product_at family p {a, _ ^ a},
+  family line_codomain to a       ^
+    e product_at family p {
+      _, b ^ e closure_at b ((family line_domain) e.coerce to p a)
+    },
+  family line_path_at q ^
+    e path_type_parts family p {line, _, _ ^ e line_at line q},
+  family line_path_zero ^ e path_type_parts family p {_, a, _ ^ a},
+  family line_path_one ^ e path_type_parts family p {_, _, a ^ a},
+  family line_coerced from to c ^ family e.coerce from to (e line_at c p),
+  line line_carried to c ^ line e.coerce p to (e line_at c p),
+  family line_coerced_path from to a ^ e coerced_path family from to a p,
+  line line_composed_path left right from to sides base ^
+    e composed_path line left right from to sides base p,
+  i line_field_type m                           ^ e moved_type i m p,
+  m line_carriage                               ^ e carriage m p,
+  m line_boundary_type y                        ^ e boundary_type m y p,
+  m line_boundary place end                     ^ e boundary m place end p,
+  family line_square_start inner from start end ^
+    e family_with family p (e carried_square family inner from end start p),
+  family line_square_end inner from to end ^
+    e family_with family to (e carried_square family inner from end p to),
+  k line_glued_side c from a            ^ e glued_side k c from a p,
+  base line_fibre over f ty sides start ^
+    (base line_same) value_path over
+      (f e.apply explicit (ty e.compose point_zero p sides start)),
+  f line_unglued base l c ^
+    e unglue (base e.replace f) (e glued_cases_at l f) (e line_at c p),
+  c line_filled from sides base ^ e filled_side c from sides base p,
+  m line_eliminated indices c ^ e eliminated m indices (e line_at c p),
+  m line_lifted indices line left right v ^
+    e lifted m indices (e line_at line p) (e path_at v p left right),
+  m line_motive_composed indices ty from sides base ^
+    e motive_at m indices (ty e.compose from p sides base),
+  m line_motive_carried line from base ^
+    e motive_at m (e indices_at line p) (line formal_coerce from p base),
+  _ ^ 'no_line' value_broken
+}
+
+## a closure at an input, with definitions folded. a line that is restricted
+## runneth with fresh variables below every one that is replaced, since a rule
+## would otherwise take one for its own.
+show let open_line: [e: engine; c: closure; a: value; value] ^ match c {
+  env closure_of t  ^ (a ‥ env) e.glued t,
+  v line_same       ^ v,
+  f line_replaced c ^ match c {
+    env closure_of t ^ (a ‥ (env ¨ (_ e.replace f))) e.glued t,
+    _                ^ (match f {
+      ((k next_negative) ⸴ _) ‥ _ ^ (k next) e.open_below c a,
+      _                           ^ c e.open a
+    }) e.replace f
+  },
+  p line_coerced_product family from to v ^ (
+    let start ^ (family line_domain) e.coerce to from a
+    yield (family line_codomain to a) e.coerce from to (v e.apply p start)
+  ),
+  p line_composed_product b from to sides base ^
+    (e closure_at b a) e.compose from to
+      (sides ¨ {f ⸴ c ^ f ⸴ (p line_applied a c)}) (base e.apply p a),
+  _ ^ a with_point (e open_point c _)
+}
+
+# whether a family without parameters or indices, or a host type.
+let is_closed: [g: scene; n: ℕ; 𝟚] ^ match g.definitions tree~lookup n {
+  d some ^ match d.annotation, d.content {
+    _ term_sort, m body_family ^ (m.parameters ≍ 0) if (match m.indices {
+      empty ^ yea,
+      _     ^ nay
+    }) nay,
+    _ term_sort, _ body_host _ ^ yea,
+    _,           _             ^ nay
+  },
+  none ^ nay
+}
+
+# the points that a path was applied to last, in order, and what was done
+# before.
+let path_points: [l: doing list; after: point list; (point list) ∧ (doing list)]
+  ^ match l {
+    (k done_path _ _) ‥ rest ^ rest path_points ((k point_variable) ‥ after),
+    _                        ^ after ⸴ l
+  }
+
+## the points that a path constructor is at, in order, and the constructor.
+show let points_of: [h: value~head; l: doing list; (point list) ∧ value]
+  ^ match l path_points empty { points ⸴ rest ^ points ⸴ (h value_stuck rest) }
+
+# coercion along a line of a family with parameters.
+let coerce_family
+  : [e: engine; family: closure; a: applied; from, to: point; v, stuck: value;
+    value]
+  ^ match e.scene constructed a.name v {
+    (n ⸴ fields) some ^ (
+      let m ^ family pushed_of from to n fields empty
+      let built ^ (e built_at m to) project₀
+      yield match a.indices {
+        empty ^ built,
+        _     ^ (m line_carriage) formal_coerce to from built
+      }
+    ),
+    none ^ match v {
+      (_ head_compose start end sides base) value_stuck empty ^
+        (e line_at family to) e.compose start end
+          (sides ¨ {f ⸴ c ^ f ⸴ (family line_coerced from to c)})
+          (family e.coerce from to base),
+      (inner head_carry start end b) value_stuck empty ^
+        (family line_square_end inner from to end) formal_coerce start end
+          ((family line_square_start inner from start end) e.coerce from to b),
+      h value_stuck l ^ match h points_of l {
+        empty ⸴ _     ^ stuck,
+        points ⸴ core ^ match e.scene constructed a.name core {
+          none              ^ stuck,
+          (n ⸴ fields) some ^ (
+            let m ^ family pushed_of from to n fields points
+            let sides
+              ^ (((points cardinality) count_up_to) zip points) gather₀ empty {
+                i ⸴ p, rest ^
+                  ((p faces_equal point_zero) ¨
+                    (_ ⸴ (m line_boundary i point_zero))) ·
+                    (((p faces_equal point_one) ¨
+                      (_ ⸴ (m line_boundary i point_one))) · rest)
+              }
+            let start ^ match e built_at m to {
+              b ⸴ ty ^ (e apply_points ends_themselves b ty points) project₀
+            }
+            yield (e line_at family to) e.compose to from sides
+              (match a.indices {
+                empty ^ start,
+                _     ^ (m line_carriage) formal_coerce to from start
+              })
+          )
+        }
+      },
+      _ ^ stuck
+    }
+  }
+
+## coercion along a line of types from one point to another: from a point to
+## itself it is the value, and otherwise the line's type former at a fresh
+## variable chooseth the rule.
+show let coerce: [e: engine; family: closure; from, to: point; v: value; value]
+  ^ match from same_point to {
+    yea ^ v,
+    nay ^ (
+      let stuck ^ (family head_coerce from to v) value_stuck empty
+      yield match family e.probed {
+        _ value_sort   ^ v,
+        value_interval ^ v,
+        p value_pi _ _ ^
+          p value_lambda (e line_at (family line_domain) to)
+            (p line_coerced_product family from to v),
+        _ value_path _ _ ^
+          (family line_coerced_path from to v) value_path_lambda,
+        _ value_glue _                       ^ family e.coerce_glue from to v,
+        (n head_global levels) value_stuck l ^ match l, e.scene is_closed n {
+          empty, yea ^ v,
+          _, _ ^ match e.scene as_applied ((n head_global levels) value_stuck
+            l) {
+              none   ^ stuck,
+              a some ^ match a.parameters, a.indices {
+                empty, _ ‥ _ ^ family formal_coerce from to v,
+                _, _ ^ e coerce_family family a from to (v e.force) stuck
+              }
+            }
+        },
+        message value_broken ^ message value_broken,
+        _                    ^ stuck
+      }
+    )
+  }
+
+# a case of a repeated face is redundant, as its sides agree there.
+let without_repeated: [l: cases; cases]
+  ^ (l gather₁ (empty @(face ∧ closure)) {
+    so_far, f ⸴ c ^ match (so_far find {g ⸴ _ ^ g same_face f}) {
+      _ some ^ so_far,
+      none   ^ (f ⸴ c) ‥ so_far
+    }
+  }) reverse
+
+# composition in a universe: the glue type of the base along each side at the
+# second point, by coercion back along that side.
+let compose_universe
+  : [e: engine; l: level; from, to: point; sides: cases; base: value; value]
+  ^ (
+    let equivalence: [c: closure; value]
+      ^ match e.scene known_number 'known_coerce_≃' {
+        n some ^
+          (empty e.glued (n term_global (l ‥ empty))) e.apply_glued >{‥,
+            explicit ⸴ (explicit value_lambda value_interval c),
+            explicit ⸴ (to point_value),
+            explicit ⸴ (from point_value),
+            empty
+          },
+        none ^ 'known_coerce_≃_is_missing' value_broken
+      }
+    yield base glue_type
+      (((from faces_equal to) ¨ {
+        f ^ f glued_case_of base ((base line_same) equivalence)
+      }) · (sides ¨ {f ⸴ c ^ f glued_case_of (e line_at c to) (c equivalence)}))
+  )
+
+# composition in a glue type: each case's value is composed in its type under
+# its face, and the base value with the sides taken to the base and each case's
+# composition taken there as further sides.
+let compose_glue
+  : [e: engine; b: value; l: glued_case list; from, to: point; sides: cases;
+    base: value; value]
+  ^ b glue_value (l ¨ {c ^ c ⸴ (e filled c from sides base to)})
+    (b e.compose from to
+      ((sides ¨ {f ⸴ c ^ f ⸴ (f line_unglued b l c)}) ·
+        (l ¨ {
+          f glued_case_of a g ^
+            f ⸴ ((f glued_case_of a g) line_filled from sides base)
+        })) (e unglue b l base))
+
+# the one constructor of a family with η, and its fields.
+let eta_constructor: [g: scene; n: ℕ; (ℕ ∧ (core~field list)) option]
+  ^ (g metadata_of n) bind {
+    m: metadata ^ (m eta_count) bind {_: ℕ ^ m.constructors at 0}
+  }
+
+## homogeneous composition from one point to another: from a point to itself it
+## is the base, and where a case's face holdeth it is that side at the second
+## point. otherwise the type's former chooseth the rule.
+show let compose
+  : [e: engine; ty: value; from, to: point; written: cases; base: value; value]
+  ^ match from same_point to, written side_that_holds {
+    yea, _      ^ base,
+    _,   c some ^ e line_at c to,
+    _,   none   ^ (
+      # a side is typed only on its face, so the rules read it there.
+      let sides: cases ^ written ¨ {f ⸴ c ^ f ⸴ (f line_replaced c)}
+      let ty ^ ty e.force
+      let stuck
+        ^ (ty head_compose from to (written without_repeated) base) value_stuck
+          empty
+      yield match ty {
+        p value_pi a b ^
+          p value_lambda a (p line_composed_product b from to sides base),
+        line value_path left right ^
+          (line line_composed_path left right from to sides base)
+            value_path_lambda,
+        b value_glue l       ^ e compose_glue b l from to sides base,
+        l value_sort         ^ e compose_universe l from to sides base,
+        message value_broken ^ message value_broken,
+        _                    ^ match e.scene as_applied ty {
+          none   ^ stuck,
+          a some ^ match e.scene eta_constructor a.name {
+            none            ^ stuck,
+            (n ⸴ info) some ^ (
+              let count ^ (info cardinality) count_up_to
+              let fields ^ count ¨ (base e.field _)
+              let own ^ count ¨ {i ^ sides ¨ {f ⸴ c ^ f ⸴ (i line_field c)}}
+              let new
+                ^ e moved_all
+                  (a.levels motion_of (ty line_same) (info field_types) fields
+                    from (own mover_fixed)) to
+              yield e rebuilt n a.levels a.parameters
+                ((info ¨ {p field_of _ _ ^ p}) zip fields) new
+            )
+          }
+        }
+      }
+    )
+  }
+
+# a fibre of an equivalence over a base value, as a point and a path from the
+# base value to the point's image, that is each partial fibre on its face: the
+# equivalence's centre, composed along the contraction to each partial fibre.
+let extend_fibre
+  : [e: engine; base, ty, equivalence, over: value;
+    partials: (face ∧ (value ∧ value)) list; value ∧ value]
+  ^ (
+    let function ^ equivalence e.field 0
+    let start ^ (equivalence e.field 1) e.apply explicit over
+    let start_path ^ (equivalence e.field 2) e.apply explicit over
+    let contracted: [i: ℕ; point, path: value; value]
+      ^ e apply_all (equivalence e.field i) >{‥,
+        explicit ⸴ over,
+        explicit ⸴ point,
+        explicit ⸴ path,
+        empty
+      }
+    let point_sides
+      ^ partials ¨ {
+        f ⸴ (a ⸴ path) ^ f ⸴ ((3 contracted a path) line_path start a)
+      }
+    let path_sides
+      ^ partials ¨ {
+        f ⸴ (a ⸴ path) ^ f ⸴ ((4 contracted a path) line_path start_path path)
+      }
+    yield (ty e.compose point_zero point_one point_sides start) ⸴
+      (e compose_along (base line_fibre over function ty point_sides start)
+        point_zero point_one path_sides start_path)
+  )
+
+## coercion along a line of glue types, which is read at the fresh variable
+## `k`. the value taken to the base is composed along the base's line, with each
+## case that holdeth along all of it as a side. then a fibre of each case's
+## equivalence over that is extended from where the coerced value is already
+## known, and the base value is composed along each fibre's path and glued with
+## the fibres' points.
+show let coerce_glue
+  : [e: engine; k: ℤ; family: closure; from, to: point; v: value; value]
+  ^ match e closure_at family (k local) {
+    b value_glue l ^ (
+      let constant ^ l sift {f glued_case_of _ _ ^ (f mention k) ∁}
+      let base_line ^ k line_moved b
+      let composed
+        ^ e compose_along base_line from to
+          (constant ¨ {
+            f glued_case_of a g ^
+              f ⸴ (k line_glued_side (f glued_case_of a g) from v)
+          })
+          (e unglue (e value_at k b from)
+            (e glued_cases_at l ((k ⸴ from) ‥ empty)) v)
+      let base ^ e value_at k b to
+      # where the coerced value is known, and that value.
+      let known: (face ∧ value) list
+        ^ (constant ¨ {
+          f glued_case_of a g ^
+            f ⸴ (e carried_on k (f glued_case_of a g) from v to)
+        }) · ((from faces_equal to) ¨ (_ ⸴ v))
+      # each case's value, and the side that taketh the base there.
+      let fibres: ((glued_case ∧ value) ∧ (face ∧ closure)) list
+        ^ (e glued_cases_at l ((k ⸴ to) ‥ empty)) ¨ {
+          f glued_case_of a g ^ (
+            let over ^ composed e.replace f
+            let g′ ^ g e.replace f
+            let partials ^ known gather₀ empty {h ⸴ v, rest ^ match f meet h {
+              i some ^
+                (i ⸴
+                  ((v e.replace i) ⸴
+                    (((over e.replace i) line_same) value_path_lambda))) ‥ rest,
+              none ^ rest
+            }}
+            yield match e extend_fibre (base e.replace f) (a e.replace
+              f) g′ over partials {
+                point ⸴ path ^
+                  ((f glued_case_of a g) ⸴ point) ⸴
+                    (f ⸴ (path line_path over (e apply_equivalence g′ point)))
+              }
+          )
+        }
+      yield base glue_value (fibres ¨ project₀)
+        (base e.compose point_zero point_one
+          ((fibres ¨ project₁) · (known ¨ {f ⸴ _ ^ f ⸴ (composed line_same)}))
+          composed)
+    ),
+    _ ^ 'a_coerced_glue_type_changed_its_type_former' value_broken
+  }
+
+## a value with interval variables replaced by points, computed again where a
+## replaced variable unblocketh it.
+show let replace: [e: engine; v: value; r: face; value] ^ match r {
+  empty ^ v,
+  _     ^ (
+    let go: [v: value; value] ^ v e.replace r
+    let cases_at: [l: cases; cases]
+      ^ l gather₀ empty {f ⸴ c, rest ^ match f face_at r {
+        g some ^ (g ⸴ (e replaced_closure c r)) ‥ rest,
+        none   ^ rest
+      }}
+    yield match v {
+      p value_pi a c ^ p value_pi (a go) (e replaced_closure c r),
+      p value_lambda a c ^ p value_lambda (a go) (e replaced_closure c r),
+      n value_folded levels l v ^
+        n value_folded levels (l ¨ {p ⸴ a ^ p ⸴ (a go)}) (v go),
+      n value_folded_field a v ^ n value_folded_field (a go) (v go),
+      c value_path a b ^ (e replaced_closure c r) value_path (a go) (b go),
+      c value_path_lambda ^ (e replaced_closure c r) value_path_lambda,
+      b value_glue l ^ (b go) glue_type (e glued_cases_at l r),
+      b value_glue_in l a ^
+        (b go) glue_value
+          (l gather₀ empty {
+            (f glued_case_of ty g) ⸴ side, rest ^ match f face_at r {
+              h some ^ ((h glued_case_of (ty go) (g go)) ⸴ (side go)) ‥ rest,
+              none   ^ rest
+            }
+          }) (a go),
+      h value_stuck l ^ l gather₀ (match h {
+        k head_local            ^ ((k point_variable) point_at r) point_value,
+        n head_global levels    ^ (n head_global levels) value_stuck empty,
+        c head_coerce from to a ^
+          (e replaced_closure c r) e.coerce (from point_at r) (to point_at r)
+            (a go),
+        c head_carry from to a ^
+          (e replaced_closure c r) formal_coerce (from point_at r)
+            (to point_at r) (a go),
+        ty head_compose from to l base ^
+          (ty go) e.compose (from point_at r) (to point_at r) (l cases_at)
+            (base go)
+      }) {
+        p done_apply a,  f ^ f e.apply p (a go),
+        n done_field,    f ^ f e.field n,
+        k done_path a b, f ^
+          e path_at f ((k point_variable) point_at r) (a go) (b go),
+        b done_unglue l, f ^ e unglue (b go) (e glued_cases_at l r) f
+      },
+      _ ^ v
+    }
+  )
+}

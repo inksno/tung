@@ -10,13 +10,10 @@ planned work in priority order. current behaviour belongeth to the
 the haskell stage stayeth authoritative until its tung port matcheth every
 tracked `.tung` file and stage test input against an exact oracle.
 
-- port the rest of the checker's kernel, `Tung.Core`: coercion, composition,
-  and glue in `self/normalise.tung`, then inductive families, conversion, and
-  checking. a line that a rule of the haskell normaliser buildeth is a
-  function on values, which a tung type may not hold, so the port must name
-  each kind of line by a constructor. the checker's oracle is
-  `tung --replay`, which readeth the lines of `tung --core`, wrong ones too, and
-  giveth a verdict on each definition.
+- port the rest of the checker's kernel, `Tung.Core`: conversion, checking,
+  and inductive families, then operations on floats in `self/normalise.tung`.
+  the checker's oracle is `tung --replay`, which readeth the lines of
+  `tung --core`, wrong ones too, and giveth a verdict on each definition.
 
 ## tooling and maintainability
 

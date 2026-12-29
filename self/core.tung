@@ -1,9 +1,6 @@
 ## the kernel's terms and definitions, as `Tung.Core.Syntax` hath them, with
 ## the reader and printer of the lines in which `Tung.Core.Outline` writeth
 ## them. a definition is named by its number there.
-##
-## the terms of coercion, composition, and glue are not read yet: a line that
-## hath one is refused.
 bring class/functor/catamorphism.tung
 bring class/hath_cardinality.tung
 bring collection/list.tung
@@ -48,6 +45,26 @@ show type term: * {
   term_path_lambda: [term; term],
   ## a path at a point, with its type's ends.
   term_path_apply: [term; term; term; term; term],
+  ## a line of types, scoped over an interval variable, the points from which
+  ## and to which a value is carried along it, and the value.
+  term_coerce: [term; term; term; term; term],
+  term_carry : [term; term; term; term; term],
+  ## a type, two points, the cases, and the base.
+  term_compose: [term; term; term; term; term; term],
+  ## a base and the cases, and a value where there is one.
+  term_glue   : [term; term; term],
+  term_glue_in: [term; term; term; term],
+  term_unglue : [term; term; term; term],
+  ## the equations of a face and the cases are lists, which are terms too, so
+  ## that a function on terms may recur on them. each putteth its parts before
+  ## the rest of its list: an equation's two points; the face of a
+  ## composition's case and its side, scoped over an interval variable; and
+  ## the face of a glue type's case, its type, its equivalence, and its value,
+  ## `term_end` where it hath none.
+  term_end  : term,
+  term_equal: [term; term; term; term],
+  term_side : [term; term; term; term],
+  term_glued: [term; term; term; term; term; term],
   ## what no rule could make.
   term_broken: [string; term]
 }
@@ -93,6 +110,8 @@ type item: * {
   item_constraint: [constraint; item],
   item_plicity   : [plicity; item],
   item_term      : [term; item],
+  # a glue type's case: its face, type, and equivalence.
+  item_glued     : [term; term; term; item],
   item_field     : [field; item],
   item_made      : [ℕ ∧ (field list); item],
   item_metadata  : [metadata; item],
@@ -136,29 +155,56 @@ let as_made: [item; (ℕ ∧ (field list)) option] ^ {
   _           ^ none
 }
 
-# so many items of one kind, and the rest.
-let take_items
-  : [@A: *; count: ℕ; l: item list; as_kind: [item; A option];
-    ((A list) ∧ (item list)) option]
+# a list whose parts stand before the rest of the items, read by a part's
+# reader, which giveth its part put before others.
+let take_parts
+  : [@A: *; count: ℕ; l: item list; end: A;
+    part: [item list; ([A; A] ∧ (item list)) option]; (A ∧ (item list)) option]
   ^ match count {
-    0      ^ (empty ⸴ l) some,
-    n next ^ match l {
-      empty    ^ none,
-      i ‥ rest ^ match i as_kind, n take_items rest as_kind {
-        a some, (a… ⸴ after) some ^ ((a ‥ a…) ⸴ after) some,
-        _,      _                 ^ none
+    0      ^ (end ⸴ l) some,
+    n next ^
+      (l part) bind {
+        put ⸴ l ^ (n take_parts l end part) map {a ⸴ l ^ (a put) ⸴ l}
       }
-    }
   }
 
-# a count and so many items.
+# a count and so many parts.
+let counted_parts
+  : [@A: *; l: item list; end: A;
+    part: [item list; ([A; A] ∧ (item list)) option]; (A ∧ (item list)) option]
+  ^ match l {
+    (n item_number) ‥ rest ^ n take_parts rest end part,
+    _                      ^ none
+  }
+
+# a count and so many items of one kind.
 let counted
   : [@A: *; l: item list; as_kind: [item; A option];
     ((A list) ∧ (item list)) option]
-  ^ match l {
-    (n item_number) ‥ rest ^ n take_items rest as_kind,
-    _                      ^ none
+  ^ l counted_parts empty {
+    empty    ^ none,
+    i ‥ rest ^ (i as_kind) map {a: A ^ (a ‥) ⸴ rest}
   }
+
+let equation_part: [item list; ([term; term] ∧ (item list)) option] ^ {
+  (a item_term) ‥ ((b item_term) ‥ l) ^ ((a term_equal b) ⸴ l) some,
+  _                                   ^ none
+}
+
+let side_part: [item list; ([term; term] ∧ (item list)) option] ^ {
+  (f item_term) ‥ ((a item_term) ‥ l) ^ ((f term_side a) ⸴ l) some,
+  _                                   ^ none
+}
+
+let glued_part: [item list; ([term; term] ∧ (item list)) option] ^ {
+  (f item_glued a e) ‥ l ^ ((f term_glued a e term_end) ⸴ l) some,
+  _                      ^ none
+}
+
+let glued_value_part: [item list; ([term; term] ∧ (item list)) option] ^ {
+  (f item_glued a e) ‥ ((b item_term) ‥ l) ^ ((f term_glued a e b) ⸴ l) some,
+  _                                        ^ none
+}
 
 let without: [item; (ℕ option) option] ^ {
   n item_number       ^ (n some) some,
@@ -214,6 +260,34 @@ let term_word: [w: string; l: item list; (item list) option] ^ match w, l {
   'path_apply', (a item_term) ‥
     ((b item_term) ‥ ((c item_term) ‥ ((d item_term) ‥ l))) ^
     (a term_path_apply b c d) as_term_put l,
+  'coerce', (a item_term) ‥
+    ((b item_term) ‥ ((c item_term) ‥ ((d item_term) ‥ l))) ^
+    (a term_coerce b c d) as_term_put l,
+  'carry', (a item_term) ‥
+    ((b item_term) ‥ ((c item_term) ‥ ((d item_term) ‥ l))) ^
+    (a term_carry b c d) as_term_put l,
+  'compose', (a item_term) ‥ ((b item_term) ‥ ((c item_term) ‥ l)) ^
+    (l counted_parts term_end side_part) bind {
+      parts ⸴ ((d item_term) ‥ l) ^ (a term_compose b c parts d) as_term_put l,
+      _                           ^ none
+    },
+  'glue', (a item_term) ‥ l ^
+    (l counted_parts term_end glued_part) bind {
+      parts ⸴ l ^ (a term_glue parts) as_term_put l
+    },
+  'glue_in', (a item_term) ‥ l ^
+    (l counted_parts term_end glued_value_part) bind {
+      parts ⸴ ((b item_term) ‥ l) ^ (a term_glue_in parts b) as_term_put l,
+      _                           ^ none
+    },
+  'unglue', (a item_term) ‥ l ^ (l counted_parts term_end glued_part) bind {
+    parts ⸴ ((b item_term) ‥ l) ^ (a term_unglue parts b) as_term_put l,
+    _                           ^ none
+  },
+  'face', l ^
+    (l counted_parts term_end equation_part) bind {f ⸴ l ^ f as_term_put l},
+  'glue_case', (f item_term) ‥ ((a item_term) ‥ ((e item_term) ‥ l)) ^
+    ((f item_glued a e) ‥ l) some,
   'natural', (n item_number) ‥ l ^
     ((n written_natural) term_written) as_term_put l,
   'nonnegative', (n item_number) ‥ l ^
@@ -293,7 +367,8 @@ let line_word: [w: string; l: item list; (item list) option] ^ match w, l {
   _, _ ^ none
 }
 
-let or_try: [@A: *; a, b: A option; A option] ^ match a {
+## a value, or another where there is none.
+show let or_try: [@A: *; a, b: A option; A option] ^ match a {
   none   ^ b,
   a some ^ a some
 }
@@ -368,6 +443,140 @@ let written_words: [w: written; after: string list; string list] ^ match w {
     'text' ‥ (((l cardinality) number_word) ‥ ((l ¨ number_word) · after))
 }
 
+let level_given: [l: level; levels: level list; level] ^ match l {
+  level_zero        ^ level_zero,
+  i level_parameter ^ (levels at i) fallback l,
+  _ level_hole      ^ l,
+  a level_next      ^ (a level_given levels) level_next,
+  a level_max b     ^ (a level_given levels) level_max (b level_given levels)
+}
+
+let term_given: [t: term; levels: level list; term] ^ match t {
+  n term_global own ^ n term_global (own ¨ (_ level_given levels)),
+  l term_sort       ^ (l level_given levels) term_sort,
+  p term_pi a b     ^ p term_pi (a term_given levels) (b term_given levels),
+  p term_lambda a b ^ p term_lambda (a term_given levels) (b term_given levels),
+  p term_apply a b  ^ p term_apply (a term_given levels) (b term_given levels),
+  a term_let b c    ^
+    (a term_given levels) term_let (b term_given levels) (c term_given levels),
+  n term_field a  ^ n term_field (a term_given levels),
+  a term_path b c ^
+    (a term_given levels) term_path (b term_given levels) (c term_given levels),
+  a term_path_lambda      ^ (a term_given levels) term_path_lambda,
+  a term_path_apply b c d ^
+    (a term_given levels) term_path_apply (b term_given levels)
+      (c term_given levels) (d term_given levels),
+  a term_coerce b c d ^
+    (a term_given levels) term_coerce (b term_given levels)
+      (c term_given levels) (d term_given levels),
+  a term_carry b c d ^
+    (a term_given levels) term_carry (b term_given levels) (c term_given levels)
+      (d term_given levels),
+  a term_compose b c l d ^
+    (a term_given levels) term_compose (b term_given levels)
+      (c term_given levels) (l term_given levels) (d term_given levels),
+  a term_glue l      ^ (a term_given levels) term_glue (l term_given levels),
+  a term_glue_in l b ^
+    (a term_given levels) term_glue_in (l term_given levels)
+      (b term_given levels),
+  a term_unglue l b ^
+    (a term_given levels) term_unglue (l term_given levels)
+      (b term_given levels),
+  a term_equal b rest ^
+    (a term_given levels) term_equal (b term_given levels)
+      (rest term_given levels),
+  f term_side a rest ^
+    (f term_given levels) term_side (a term_given levels)
+      (rest term_given levels),
+  f term_glued a e b rest ^
+    (f term_given levels) term_glued (a term_given levels) (e term_given levels)
+      (b term_given levels) (rest term_given levels),
+  term_end            ^ term_end,
+  n term_local        ^ n term_local,
+  w term_written      ^ w term_written,
+  term_interval       ^ term_interval,
+  term_zero           ^ term_zero,
+  term_one            ^ term_one,
+  message term_broken ^ message term_broken
+}
+
+## a definition's term at its levels. without levels it keepeth its body.
+show let with_levels: [t: term; levels: level list; term] ^ match levels {
+  empty ^ t,
+  _     ^ t term_given levels
+}
+
+let either: [a, b: 𝟚; 𝟚] ^ a if yea b
+
+# whether a term nameth one of the first `count` locals that are outside `depth`
+# binders.
+let mention_under: [t: term; depth, count: ℕ; 𝟚] ^ match t {
+  n term_local  ^ (depth ⊑ n) if (n ⊏ (depth + count)) nay,
+  _ term_pi a b ^
+    (a mention_under depth count) either (b mention_under (depth + 1) count),
+  _ term_lambda a b ^
+    (a mention_under depth count) either (b mention_under (depth + 1) count),
+  _ term_apply a b ^
+    (a mention_under depth count) either (b mention_under depth count),
+  a term_let b c ^
+    ((a mention_under depth count) either (b mention_under depth count)) either
+      (c mention_under (depth + 1) count),
+  _ term_field a  ^ a mention_under depth count,
+  a term_path b c ^
+    ((a mention_under (depth + 1) count) either (b mention_under depth count))
+      either (c mention_under depth count),
+  a term_path_lambda      ^ a mention_under (depth + 1) count,
+  a term_path_apply b c d ^
+    ((a mention_under depth count) either (b mention_under depth count)) either
+      ((c mention_under depth count) either (d mention_under depth count)),
+  a term_coerce b c d ^
+    ((a mention_under (depth + 1) count) either (b mention_under depth count))
+      either
+      ((c mention_under depth count) either (d mention_under depth count)),
+  a term_carry b c d ^
+    ((a mention_under (depth + 1) count) either (b mention_under depth count))
+      either
+      ((c mention_under depth count) either (d mention_under depth count)),
+  a term_compose b c l d ^
+    ((a mention_under depth count) either (b mention_under depth count)) either
+      ((c mention_under depth count) either
+        ((l mention_under depth count) either (d mention_under depth count))),
+  a term_glue l ^
+    (a mention_under depth count) either (l mention_under depth count),
+  a term_glue_in l b ^
+    (a mention_under depth count) either
+      ((l mention_under depth count) either (b mention_under depth count)),
+  a term_unglue l b ^
+    (a mention_under depth count) either
+      ((l mention_under depth count) either (b mention_under depth count)),
+  a term_equal b rest ^
+    (a mention_under depth count) either
+      ((b mention_under depth count) either (rest mention_under depth count)),
+  f term_side a rest ^
+    (f mention_under depth count) either
+      ((a mention_under (depth + 1) count) either
+        (rest mention_under depth count)),
+  f term_glued a e b rest ^
+    ((f mention_under depth count) either (a mention_under depth count)) either
+      ((e mention_under depth count) either
+        ((b mention_under depth count) either
+          (rest mention_under depth count))),
+  _ ^ nay
+}
+
+## whether a term nameth one of its first `count` locals.
+show let mention_below: [t: term; count: ℕ; 𝟚] ^ t mention_under 0 count
+
+# how many parts a list of equations or cases hath.
+let part_count: [t: term; ℕ] ^ match t {
+  _ term_equal _ rest     ^ (rest part_count) next,
+  _ term_side _ rest      ^ (rest part_count) next,
+  _ term_glued _ _ _ rest ^ (rest part_count) next,
+  _                       ^ 0
+}
+
+let count_word: [t: term; string] ^ (t part_count) number_word
+
 ## a term's words before others, which are put on only once.
 show let term_words: [t: term; after: string list; string list] ^ match t {
   n term_local         ^ 'local' ‥ ((n number_word) ‥ after),
@@ -394,5 +603,38 @@ show let term_words: [t: term; after: string list; string list] ^ match t {
   a term_path_apply b c d ^
     'path_apply' ‥
       (a term_words (b term_words (c term_words (d term_words after)))),
+  a term_coerce b c d ^
+    'coerce' ‥
+      (a term_words (b term_words (c term_words (d term_words after)))),
+  a term_carry b c d ^
+    'carry' ‥ (a term_words (b term_words (c term_words (d term_words after)))),
+  a term_compose b c parts d ^
+    'compose' ‥
+      (a term_words
+        (b term_words
+          (c term_words
+            ((parts count_word) ‥ (parts term_words (d term_words after)))))),
+  a term_glue parts ^
+    'glue' ‥ (a term_words ((parts count_word) ‥ (parts term_words after))),
+  a term_glue_in parts b ^
+    'glue_in' ‥
+      (a term_words
+        ((parts count_word) ‥ (parts term_words (b term_words after)))),
+  a term_unglue parts b ^
+    'unglue' ‥
+      (a term_words
+        ((parts count_word) ‥ (parts term_words (b term_words after)))),
+  term_end            ^ after,
+  a term_equal b rest ^ a term_words (b term_words (rest term_words after)),
+  f term_side a rest  ^
+    'face' ‥
+      ((f count_word) ‥ (f term_words (a term_words (rest term_words after)))),
+  f term_glued a e b rest ^
+    'glue_case' ‥
+      ('face' ‥
+        ((f count_word) ‥
+          (f term_words
+            (a term_words
+              (e term_words (b term_words (rest term_words after))))))),
   message term_broken ^ 'broken' ‥ (message ‥ after)
 }

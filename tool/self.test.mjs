@@ -247,6 +247,8 @@ const compareNormal = async (modules) => {
 describe("the normaliser's port", { concurrency: true }, () => {
   for (const modules of [
     ["self/normalise_edges.tung"],
+    ["self/kan_edges.tung", "tongue/test/fixture/universe_composition.tung"],
+    ["library/homotopy/path.tung", "library/homotopy/quotient.tung"],
     ["tongue/test/fixture/match.tung"],
     [
       "library/algebra/power.tung",

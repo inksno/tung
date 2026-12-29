@@ -1,0 +1,90 @@
+## the interval of cartesian cubical type theory, as `Tung.Core.Interval` hath
+## it. its points are zero, one, and variables, with no operations on them.
+bring class/functor/catamorphism.tung
+bring collection/list.tung
+bring logic/and.tung
+bring often.tung
+bring type/option.tung
+
+show type point: * {
+  point_zero: point,
+  point_one : point,
+  ## a variable is its level, which is negative for one that a rule made to
+  ## look at a line.
+  point_variable: [ℤ; point]
+}
+
+## equations between points that hold at once, solved: each variable that is
+## equated with a lesser point, the least variable first, with the least point
+## of its class. the endpoints are the least points. so equal faces are equal
+## values, and a face that holdeth everywhere is empty. it is also what
+## replaceth variables by points.
+show let face: * ^ (ℤ ∧ point) list
+
+show let same_point: [point; point; 𝟚] ^ {
+  point_zero,       point_zero       ^ yea,
+  point_one,        point_one        ^ yea,
+  k point_variable, n point_variable ^ k ≍ n,
+  _,                _                ^ nay
+}
+
+show let same_face: [face; face; 𝟚] ^ {
+  empty,       empty       ^ yea,
+  (k ⸴ p) ‥ f, (n ⸴ q) ‥ g ^
+    (k ≍ n) if ((p same_point q) if (f same_face g) nay) nay,
+  _, _ ^ nay
+}
+
+let precede: [point; point; 𝟚] ^ {
+  point_zero,       _                ^ yea,
+  _,                point_zero       ^ nay,
+  point_one,        _                ^ yea,
+  _,                point_one        ^ nay,
+  k point_variable, n point_variable ^ k ⊑ n
+}
+
+## a point with its variable replaced.
+show let point_at: [p: point; f: face; point] ^ match p {
+  k point_variable ^ (f find {e ^ (e project₀) ≍ k}) handle p project₁,
+  _                ^ p
+}
+
+let put: [f: face; k: ℤ; p: point; face] ^ match f {
+  empty          ^ (k ⸴ p) ‥ empty,
+  (n ⸴ q) ‥ rest ^ (k ⊏ n) if ((k ⸴ p) ‥ f) ((n ⸴ q) ‥ (rest put k p))
+}
+
+# the class of a variable joined to that of a lesser point.
+let join: [f: face; k: ℤ; p: point; face]
+  ^ (f ¨ {n ⸴ q ^ n ⸴ (q point_at ((k ⸴ p) ‥ empty))}) put k p
+
+let equate: [f: face; a, b: point; face option] ^ (
+  let a ^ a point_at f
+  let b ^ b point_at f
+  yield match a same_point b {
+    yea ^ f some,
+    nay ^ match (a precede b) if (a ⸴ b) (b ⸴ a) {
+      p ⸴ (k point_variable) ^ (f join k p) some,
+      _                      ^ none
+    }
+  }
+)
+
+## the face where equations hold, or nothing where they cannot, as where zero
+## is one.
+show let solve: [l: (point ∧ point) list; face option]
+  ^ l gather₁ (empty some) {f, a ⸴ b ^ f bind (_ equate a b)}
+
+let equations: [f: face; (point ∧ point) list]
+  ^ f ¨ {k ⸴ p ^ (k point_variable) ⸴ p}
+
+show let meet: [f, g: face; face option] ^ ((f equations) · (g equations)) solve
+
+## a face with variables replaced, or nothing where it can no longer hold.
+show let face_at: [f, replaced: face; face option]
+  ^ ((f equations) ¨ {a ⸴ b ^ (a point_at replaced) ⸴ (b point_at replaced)})
+    solve
+
+## whether a face nameth a variable.
+show let mention: [f: face; k: ℤ; 𝟚]
+  ^ (f find {n ⸴ p ^ (n ≍ k) if yea (p same_point (k point_variable))}) is_some

@@ -1,7 +1,8 @@
 ## what `normalise.tung` is tried on beside the library: every host operation it
 ## doth, each on literals and on an open input, and each rule of the kernel's
-## normaliser that is not about coercion, composition, or glue. no value here
-## is used; `tung --normal` telleth their normal forms.
+## normaliser but those of coercion, composition, and glue, which
+## `kan_edges.tung` trieth. no value here is used; `tung --normal` telleth their
+## normal forms.
 bring collection/list.tung
 bring equal.tung
 bring finite/one.tung

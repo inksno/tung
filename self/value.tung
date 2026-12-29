@@ -1,0 +1,427 @@
+## what the kernel's terms are evaluated to, as `Tung.Core.Value` hath it, with
+## the calls that the rules of `kan.tung` and `normalise.tung` make to each
+## other.
+bring class/functor/catamorphism.tung
+bring class/hath_cardinality.tung
+bring collection/list.tung
+bring collection/tree.tung
+bring core.tung
+bring interval.tung
+bring logic/and.tung
+bring often.tung
+bring type/option.tung
+bring universe.tung
+
+## a head that no rule reduceth, and what is done to it, the last first.
+show type head: * {
+  head_local : [ℤ; head],
+  head_global: [ℕ; level list; head],
+  ## a coercion along a line whose type is stuck, between two points.
+  head_coerce: [closure; point; point; value; head],
+  ## a formal coercion along the indices of a family, which only an
+  ## eliminator taketh apart.
+  head_carry: [closure; point; point; value; head],
+  ## a composition whose type is stuck, or of a family, with the cases whose
+  ## faces do not hold everywhere, and the base.
+  head_compose: [value; point; point; (face ∧ closure) list; value; head]
+}
+
+show type value: * {
+  value_sort   : [level; value],
+  value_pi     : [plicity; value; closure; value],
+  value_lambda : [plicity; value; closure; value],
+  value_stuck  : [head; doing list; value],
+  value_written: [written; value],
+  ## a definition with its levels and inputs, and what it unfoldeth to.
+  value_folded: [ℕ; level list; (plicity ∧ value) list; value; value],
+  ## a field of a folded value, and what it unfoldeth to.
+  value_folded_field: [ℕ; value; value; value],
+  value_interval    : value,
+  value_zero        : value,
+  value_one         : value,
+  value_path        : [closure; value; value; value],
+  value_path_lambda : [closure; value],
+  ## a glue type whose cases' faces do not hold everywhere: its base and its
+  ## cases.
+  value_glue: [value; glued_case list; value],
+  ## a value of a glue type: the type's base and cases, each with its value,
+  ## and the base's value.
+  value_glue_in: [value; (glued_case ∧ value) list; value; value],
+  value_broken : [string; value]
+}
+
+## a glue type's case: its face, its type, and the equivalence from that type
+## to the base.
+show type glued_case: * { glued_case_of: [face; value; value; glued_case] }
+
+show type doing: * {
+  done_apply: [plicity; value; doing],
+  done_field: [ℕ; doing],
+  ## at an interval variable, with the path's ends.
+  done_path: [ℤ; value; value; doing],
+  ## a value of a glue type taken to its base, with the type's base and cases.
+  done_unglue: [value; glued_case list; doing]
+}
+
+## what giveth a value from an input: a body and the values of its locals, the
+## innermost first, or a line that a rule of `kan.tung` or an eliminator maketh.
+## a line is named by its rule and holdeth what that rule captureth, since a
+## value may not hold a function on values. below, a line's point is its input.
+show type closure: * {
+  closure_of: [value list; term; closure],
+  ## the same value at every point.
+  line_same: [value; closure],
+  ## a value with an interval variable replaced by the point.
+  line_moved: [ℤ; value; closure],
+  ## a line restricted to a face.
+  line_replaced: [face; closure; closure],
+  ## a path between two ends at the point.
+  line_path: [value; value; value; closure],
+  ## a field, or a family's index, of the line's value.
+  line_field: [ℕ; closure; closure],
+  line_index: [ℕ; closure; closure],
+  ## the line's value applied to an input, or as a path at a point.
+  line_applied   : [plicity; value; closure; closure],
+  line_applied_at: [point; value; value; closure; closure],
+  ## along a line of products, the domain, and the codomain at an input
+  ## carried from an end.
+  line_domain  : [closure; closure],
+  line_codomain: [closure; point; value; closure],
+  ## along a line of path types, the type at a point, and the ends.
+  line_path_at  : [closure; point; closure],
+  line_path_zero: [closure; closure],
+  line_path_one : [closure; closure],
+  ## a side carried along a line between two points, and one carried from its
+  ## own point to an end.
+  line_coerced: [closure; point; point; closure; closure],
+  line_carried: [closure; point; closure; closure],
+  ## a coerced product at an input, and a coerced path at the point, each from
+  ## its line, the two points, and the value.
+  line_coerced_product: [plicity; closure; point; point; value; closure],
+  line_coerced_path   : [closure; point; point; value; closure],
+  ## a composed product at an input, from the codomain, the two points, the
+  ## cases, and the base; and a composed path at the point, from its line and
+  ## ends too.
+  line_composed_product: [plicity; closure; point; point; (face ∧ closure) list;
+    value; closure],
+  line_composed_path: [closure; value; value; point; point;
+    (face ∧ closure) list; value; closure],
+  ## the type of a moved field.
+  line_field_type: [ℕ; motion; closure],
+  ## what a constructor that is coerced giveth: the family at the indices
+  ## that its own compose to, from the point and to it, and its boundary, by
+  ## the place of the point that is an end, and that end.
+  line_carriage     : [pushed; closure],
+  line_boundary_type: [pushed; point; closure],
+  line_boundary     : [pushed; ℕ; point; closure],
+  ## the start and the end of the square that a formal coercion is coerced
+  ## through: a line of a family, the line it was coerced along, the first's
+  ## start and end, and the second's.
+  line_square_start: [closure; closure; point; point; point; closure],
+  line_square_end  : [closure; closure; point; point; point; closure],
+  ## along a line of glue types, the side of a case that holdeth along all of
+  ## it, from the line's variable, its case, the start, and the value.
+  line_glued_side: [ℤ; glued_case; point; value; closure],
+  ## the paths from a base value to a function's image of the points composed
+  ## so far.
+  line_fibre: [value; value; value; value; (face ∧ closure) list; value;
+    closure],
+  ## a side of a composition in a glue type taken to the base, and the image
+  ## of a case's own composition.
+  line_unglued: [face; value; glued_case list; closure; closure],
+  line_filled : [glued_case; point; (face ∧ closure) list; value; closure],
+  ## what an eliminator giveth, at indices, of the line's value.
+  line_eliminated: [elimination; (plicity ∧ value) list; closure; closure],
+  ## a path of eliminated values, from the type's line and the ends, and the
+  ## path that is eliminated.
+  line_lifted: [elimination; (plicity ∧ value) list; closure; value; value;
+    value; closure],
+  ## the motive at a composition or a formal coercion to the point.
+  line_motive_composed: [elimination; (plicity ∧ value) list; value; point;
+    (face ∧ closure) list; value; closure],
+  line_motive_carried: [elimination; closure; point; value; closure]
+}
+
+## a constructor's fields, or a family's indices, that move from a point: the
+## levels, a line whose type giveth the parameters, the fields' types, each
+## scoped over the parameters and the fields before it, the fields, and the
+## point.
+show type motion: * {
+  motion_of: [level list; closure; term list; value list; point; mover; motion]
+}
+
+## how a field moveth: coerced along its type; composed along it with cases of
+## its own; or so only where its type nameth a field before it, and otherwise
+## composed in its type.
+show type mover: * {
+  mover_coerced : mover,
+  mover_composed: [((face ∧ closure) list) list; mover],
+  mover_fixed   : [((face ∧ closure) list) list; mover]
+}
+
+## a constructor coerced along a line of its family between two points, with
+## its fields, and the points that it is at if it is a path constructor.
+show type pushed: * {
+  pushed_of: [closure; point; point; ℕ; (plicity ∧ value) list; point list;
+    pushed]
+}
+
+## an eliminator with its levels, its inputs before the indices, the plicity
+## of the value it taketh, and that value's motive.
+show type elimination: * {
+  elimination_of: [ℕ; level list; (plicity ∧ value) list; plicity; value;
+    elimination]
+}
+
+show let inputs: * ^ (plicity ∧ value) list
+
+show let cases: * ^ (face ∧ closure) list
+
+## what a host operation giveth, before its type telleth its parameters: a
+## literal, or a constructor by the name that `known_…` lines have.
+show type given: * {
+  given_written: [written; given],
+  given_made   : [string; given list; given]
+}
+
+show bundle scene: * {
+  definitions  : ℕ tree definition,
+  known        : (string ∧ ℕ) list,
+  zero         : ℕ,
+  next         : ℕ,
+  nonnegative  : ℕ,
+  next_negative: ℕ
+}
+
+## what the rules call each other through. a rule that looketh at a line at a
+## fresh variable taketh a negative one, below all that are in use: `probe`
+## counteth those, so `-(probe + 1)` is the next.
+show bundle engine: * {
+  scene      : scene,
+  probe      : ℕ,
+  glued      : [value list; term; value],
+  force      : [value; value],
+  apply_glued: [value; inputs; value],
+  apply      : [value; plicity; value; value],
+  field      : [value; ℕ; value],
+  quote      : [value; ℕ; term],
+  encode     : [value; given; value],
+  codes      : [value; (ℕ list) option],
+  ## a closure at an input, with definitions folded.
+  open: [closure; value; value],
+  ## that, where at least so many fresh variables are in use.
+  open_below: [ℕ; closure; value; value],
+  ## a line at a fresh variable.
+  probed: [closure; value],
+  coerce: [closure; point; point; value; value],
+  ## the rule for a line of glue types, at a fresh variable.
+  coerce_glue: [closure; point; point; value; value],
+  compose    : [value; point; point; cases; value; value],
+  ## a value with interval variables replaced.
+  replace: [value; face; value]
+}
+
+let find_known: [l: (string ∧ ℕ) list; w: string; ℕ option]
+  ^ (l find {p ^ (p project₀) ≍ w}) map project₁
+
+## the number that a `known_…` line giveth a name.
+show let known_number: [g: scene; w: string; ℕ option] ^ g.known find_known w
+
+# a number that no definition hath.
+let absent: ℕ ^ 1000000000000000
+
+show let scene_of: [c: core; scene] ^ (
+  let known: [w: string; ℕ] ^ (c.known find_known w) fallback absent
+  yield comatch {
+    definitions   ^ c.definitions,
+    known         ^ c.known,
+    zero          ^ 'known_zero' known,
+    next          ^ 'known_next' known,
+    nonnegative   ^ 'known_nonnegative' known,
+    next_negative ^ 'known_next_negative' known
+  }
+)
+
+show let content_of: [g: scene; n: ℕ; body option]
+  ^ (g.definitions tree~lookup n) map {d: definition ^ d.content}
+
+show let metadata_of: [g: scene; n: ℕ; metadata option] ^ match g content_of n {
+  (m body_family) some   ^ m some,
+  (m body_target _) some ^ m some,
+  _                      ^ none
+}
+
+## a local by its level.
+show let local: [k: ℤ; value] ^ (k head_local) value_stuck empty
+
+show let point_value: [p: point; value] ^ match p {
+  point_zero       ^ value_zero,
+  point_one        ^ value_one,
+  k point_variable ^ k local
+}
+
+## what a value of the interval giveth as a point.
+show let with_point: [v: value; use: [point; value]; value] ^ match v {
+  value_zero ^ point_zero use,
+  value_one ^ point_one use,
+  (k head_local) value_stuck empty ^ (k point_variable) use,
+  _ ^ 'an_interval_value_is_required' value_broken
+}
+
+## a value of the interval as a point, where another value is zero.
+show let as_point: [v: value; point] ^ match v {
+  value_one                        ^ point_one,
+  (k head_local) value_stuck empty ^ k point_variable,
+  _                                ^ point_zero
+}
+
+## the inputs of a value to which nothing else was done, in order.
+show let doing_inputs: [l: doing list; after: inputs; inputs option] ^ match l {
+  empty                   ^ after some,
+  (p done_apply a) ‥ rest ^ rest doing_inputs ((p ⸴ a) ‥ after),
+  _                       ^ none
+}
+
+show let put_inputs: [l: inputs; before: doing list; doing list]
+  ^ l gather₁ before {before, p ⸴ a ^ (p done_apply a) ‥ before}
+
+show let closure_at: [e: engine; c: closure; a: value; value]
+  ^ (c e.open a) e.force
+
+## a line at a point.
+show let line_at: [e: engine; c: closure; p: point; value]
+  ^ e closure_at c (p point_value)
+
+show let apply_all: [e: engine; f: value; l: inputs; value]
+  ^ l gather₁ f {f, p ⸴ a ^ f e.apply p a}
+
+## a head on its inputs, reduced once.
+show let apply_head: [e: engine; h: head; l: inputs; value]
+  ^ match l put_inputs empty {
+    (p done_apply a) ‥ rest ^ (h value_stuck rest) e.apply p a,
+    l                       ^ h value_stuck l
+  }
+
+## a path at a point, between its type's ends.
+show let path_at: [e: engine; path: value; p: point; left, right: value; value]
+  ^ match p {
+    point_zero       ^ left,
+    point_one        ^ right,
+    k point_variable ^ match path e.force {
+      c value_path_lambda ^ e closure_at c (k local),
+      h value_stuck l     ^ h value_stuck ((k done_path left right) ‥ l),
+      _                   ^ 'path_application_of_a_non-path' value_broken
+    }
+  }
+
+## a formal coercion, which from a point to itself is its value.
+show let formal_coerce: [line: closure; from, to: point; a: value; value]
+  ^ (from same_point to) if a ((line head_carry from to a) value_stuck empty)
+
+let holds: [face; 𝟚] ^ {
+  empty ^ yea,
+  _     ^ nay
+}
+
+## a glue type, which is its case's type where that case's face holdeth.
+show let glue_type: [base: value; l: glued_case list; value] ^ match (l find {
+  f glued_case_of _ _ ^ f holds
+}) {
+  (_ glued_case_of a _) some ^ a,
+  none                       ^ base value_glue l
+}
+
+## a value of a glue type, which is its case's value where that case's face
+## holdeth.
+show let glue_value
+  : [base: value; l: (glued_case ∧ value) list; a: value; value]
+  ^ match (l find {(f glued_case_of _ _) ⸴ _ ^ f holds}) {
+    (_ ⸴ a) some ^ a,
+    none         ^ base value_glue_in l a
+  }
+
+## the equivalence of a glue type's case whose face holdeth.
+show let glue_equivalence: [l: glued_case list; value option]
+  ^ (l find {f glued_case_of _ _ ^ f holds}) map {_ glued_case_of _ v ^ v}
+
+## the side of a case whose face holdeth.
+show let side_that_holds: [l: cases; closure option]
+  ^ (l find {f ⸴ _ ^ f holds}) map project₁
+
+## a value of 'zero' or another number as its outer constructor.
+show let constructor_form: [g: scene; v: value; value] ^ (
+  let made: [n: ℕ; l: doing list; value] ^ (n head_global empty) value_stuck l
+  let one: [n, k: ℕ; value]
+    ^ n made ((explicit done_apply ((k written_natural) value_written)) ‥ empty)
+  yield match v {
+    (n written_natural) value_written ^ match n {
+      0      ^ g.zero made empty,
+      k next ^ g.next one k
+    },
+    (n written_nonnegative) value_written   ^ g.nonnegative one n,
+    (n written_next_negative) value_written ^ g.next_negative one n,
+    _                                       ^ v
+  }
+)
+
+## a family applied in full.
+show bundle applied: * {
+  name      : ℕ,
+  levels    : level list,
+  parameters: inputs,
+  indices   : inputs
+}
+
+## a type as a family applied in full.
+show let as_applied: [g: scene; v: value; applied option] ^ match v {
+  (n head_global levels) value_stuck
+    l ^ match g content_of n, l doing_inputs empty {
+      (m body_family) some, given some ^
+        ((given cardinality) ≍ (m.parameters + (m.indices cardinality))) if
+          ((comatch {
+            name       ^ n,
+            levels     ^ levels,
+            parameters ^ given take m.parameters,
+            indices    ^ given drop m.parameters
+          }) some) none,
+      _, _ ^ none
+    },
+  _ ^ none
+}
+
+## a family's type at its parameters and indices.
+show let family_type: [a: applied; indices: inputs; value]
+  ^ (a.name head_global a.levels) value_stuck
+    ((a.parameters · indices) put_inputs empty)
+
+## a constructor's family, and its fields.
+show let constructor_fields: [g: scene; n: ℕ; (ℕ ∧ (core~field list)) option]
+  ^ match g content_of n {
+    (owner body_constructor i) some ^
+      (g metadata_of owner) bind {
+        m: metadata ^
+          (m.constructors at i) bind {
+            k ⸴ fields ^ (k ≍ n) if ((owner ⸴ fields) some) none
+          }
+      },
+    _ ^ none
+  }
+
+let is_recursive: [f: core~field; 𝟚] ^ match f { _ field_of r _ ^ r is_some }
+
+## how many fields the values of a family with η have: one constructor, no
+## index, and no recursive field.
+show let eta_count: [m: metadata; ℕ option]
+  ^ match m.families, m.indices, m.constructors {
+    _ ‥ empty, empty, (_ ⸴ fields) ‥ empty ^ match fields find is_recursive {
+      none ^ (fields cardinality) some,
+      _    ^ none
+    },
+    _, _, _ ^ none
+  }
+
+## the numbers below `n`, in order.
+show let count_up_to: [n: ℕ; ℕ list] ^ match n {
+  0      ^ empty,
+  k next ^ (k count_up_to) · (k ‥ empty)
+}

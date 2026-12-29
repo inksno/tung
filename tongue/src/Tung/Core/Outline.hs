@@ -4,10 +4,11 @@
 --
 -- `outlineCore` printeth checked definitions with all that they reach, one a
 -- line, and numbereth them; `known_…` lines give the numbers of those that
--- literals and host operations need. `outlineNormal` printeth the normal form
--- of each definition's type and value by the same numbers. `outlineReplay`
--- readeth the lines of `outlineCore` back, with whatever was changed in them,
--- and giveth the kernel's verdict on each definition by its number.
+-- literals, host operations, and compositions of types need. `outlineNormal`
+-- printeth the normal form of each definition's type and value by the same
+-- numbers. `outlineReplay` readeth the lines of `outlineCore` back, with
+-- whatever was changed in them, and giveth the kernel's verdict on each
+-- definition by its number.
 --
 -- for `outlineLevels`, each line of the input asketh about universe levels.
 -- it is three parts between `|`: constraints that are assumed, constraints to prove from them,
@@ -115,7 +116,9 @@ knownSymbols =
     ("some", someConstructorId),
     ("pair", productConstructorId),
     ("empty", emptyConstructorId),
-    ("cons", consConstructorId)
+    ("cons", consConstructorId),
+    -- a composition of types giveth it, though no definition nameth it.
+    ("coerce_≃", coerceEquivalenceId)
   ]
     ++ [(name, SymbolId PrimitiveModule name) | name <- literalTypeNames]
 

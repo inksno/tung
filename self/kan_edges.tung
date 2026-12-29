@@ -1,0 +1,268 @@
+## what `kan.tung` is tried on beside the library: each rule of coercion,
+## composition, and glue, on values that compute and on open ones. no value
+## here is used; `tung --normal` telleth their normal forms.
+bring collection/list.tung
+bring homotopy/equivalent.tung
+bring homotopy/path.tung
+bring logic/and.tung
+bring often.tung
+
+type row: [A: *; ℕ; *] {
+  row_empty: A row 0,
+  row_put  : [@n: ℕ; A; A row n; A row (n next)]
+}
+
+type circle: * {
+  base: circle,
+  loop: base ≡ base
+}
+
+# two points and a path between them for each value.
+type suspension: [A: *; *] {
+  north   : A suspension,
+  south   : A suspension,
+  meridian: [A; north ≡ @(A suspension) south]
+}
+
+# any two paths between two points are joined by a square.
+type flat: [A: *; *] {
+  inside : [A; A flat],
+  flatten: [a, b: A flat; p, q: a ≡ b; p ≡ q]
+}
+
+# a path constructor in a family with an index, and one whose index moveth its
+# field.
+type spot: [A: *; ℕ; *] {
+  here: [A; n: ℕ; A spot n],
+  turn: [a: A; n: ℕ; (a here n) ≡ (a here n)]
+}
+
+type tag: [ℕ; *] {
+  tagged : [n: ℕ; n tag],
+  retaged: [n: ℕ; (n tagged) ≡ (n tagged)]
+}
+
+bundle both: [A: *; B: [A; *]; *] {
+  former: A,
+  latter: former B
+}
+
+let along: [@A, @B: *; p: A ≡ B; a: A; B] ^ p transport a
+
+let kept: [n: ℕ; A: *; ℕ ∧ *] ^ ({_ ^ ℕ} transport n) ⸴ ({_ ^ *} transport A)
+
+let back_and_still: [A: [𝕀; *]; i: 𝕀; a: 1 A; b: i A; (0 A) ∧ (i A)]
+  ^ (A coerce 1 0 a) ⸴ (A coerce i i b)
+
+let moved_function: [@A, @B, @C: *; p: A ≡ B; q: B ≡ C; f: [A; B]; B; C] ^ {
+  i ^ [i p; i q]
+} transport f
+
+let moved_dependent
+  : [@A, @B: *; p: A ≡ B; P: [i: 𝕀; i p; *]; f: [a: A; 0 P a]; b: B; 1 P b]
+  ^ {i ^ [a: i p; i P a]} transport f b
+
+let moved_line: [@A, @B: *; p: A ≡ B; f: [𝕀; A]; 𝕀; B] ^ {i ^ [𝕀; i p]}
+  transport f
+
+let moved_path
+  : [@A, @B: *; p: A ≡ B; a: [i: 𝕀; i p]; q: (0 a) ≡ (0 a); (1 a) ≡ (1 a)]
+  ^ {i ^ (i a) ≡ @(i p) (i a)} transport q
+
+let moved_square: [@A: *; @a, @b: A; p: a ≡ b; (p ≡ p) ∧ ((b ≡ b) ∧ (a ≡ a))]
+  ^ ({_ ^ p ≡ p} transport (p constant)) ⸴
+    (({i ^ (i p) ≡ (i p)} transport (a constant)) ⸴
+      ({i ^ (i p) ≡ (i p)} coerce 1 0 (b constant)))
+
+let moved_list: [@A, @B: *; p: A ≡ B; a: A; l: A list; (B list) ∧ (B list)]
+  ^ ({i ^ (i p) list} transport (a ‥ (a ‥ empty))) ⸴
+    ({i ^ (i p) list} transport l)
+
+let moved_pair
+  : [@A, @B: *; p: A ≡ B; P: [i: 𝕀; i p; *]; a: A; b: 0 P a; B both (1 P)]
+  ^ {i ^ (i p) both (i P)} transport (comatch { former ^ a, latter ^ b })
+
+let moved_pair_open
+  : [@A, @B: *; p: A ≡ B; P: [i: 𝕀; i p; *]; a: A both (0 P); B]
+  ^ ({i ^ (i p) both (i P)} transport a).former
+
+let row_size: [@A: *; @n: ℕ; A row n; ℕ] ^ {
+  row_empty   ^ 0,
+  _ row_put r ^ (r row_size) next
+}
+
+let moved_row: [@A, @B: *; p: A ≡ B; @m: ℕ; q: 1 ≡ m; a: A; (B row m) ∧ ℕ]
+  ^ ({i ^ (i p) row (i q)} transport (a row_put row_empty)) ⸴
+    (({i ^ (i p) row (i q)} transport (a row_put row_empty)) row_size)
+
+let moved_row_between
+  : [@A, @B: *; p: A ≡ B; @m: ℕ; q: 0 ≡ m; i: 𝕀; (i p) row (i q)]
+  ^ {i ^ (i p) row (i q)} coerce 0 i row_empty
+
+# a formal coercion is carried through a square of indices.
+let moved_twice: [@A, @B: *; p: A ≡ B; @m: ℕ; q: 0 ≡ m; (B row m) ∧ ℕ] ^ (
+  let r: B row m ^ {i ^ (i p) row m} transport
+    ({k ^ A row (k q)} transport row_empty)
+  yield r ⸴ (r row_size)
+)
+
+let equal_size: [@A: *; @a, @b: A; a = b; ℕ] ^ {reflect ^ 3}
+
+let moved_equality: [@A: *; @a, @b: A; p: a ≡ b; (a = b) ∧ ℕ]
+  ^ ({i ^ a = (i p)} transport reflect) ⸴
+    (({i ^ a = (i p)} transport reflect) equal_size)
+
+let joined: [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; a ≡ c] ^ {i ^ {j ^ {
+  i = 0 ^ a,
+  i = 1 ^ j q
+}} compose 0 1 (i p)}
+
+let filled: [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; i, k: 𝕀; A] ^ {j ^ {
+  i = 0 ^ a,
+  i = 1 ^ j q
+}} compose 0 k (i p)
+
+let diagonal: [@A: *; @a, @b: A; p: a ≡ b; j, k: 𝕀; A ∧ A]
+  ^ ({_ ^ {j = k ^ j p}} compose 0 1 (k p)) ⸴ ({_ ^ {
+    j = k, k = 0 ^ 0 p,
+    j = k, j = 0 ^ 0 p
+  }} compose j k (0 p))
+
+let composed_function
+  : [@A, @B: *; f, g: [A; B]; h: [a: A; (a f) ≡ (a g)]; j: 𝕀; A; B]
+  ^ {i ^ {j = 0 ^ {a ^ i (a h)}}} compose 0 1 f
+
+let composed_path: [@A: *; @a, @b: A; p: a ≡ b; j: 𝕀; a ≡ b] ^ {_ ^ {j = 1 ^ p}}
+  compose 1 0 p
+
+let composed_pair: [@A: *; @B: [A; *]; a: A both B; p: a ≡ a; j: 𝕀; A both B]
+  ^ {i ^ {j = 0 ^ i p}} compose 0 1 a
+
+let composed_plain: [@A: *; a, b: A; p: a ≡ a; j: 𝕀; A ∧ A] ^ {
+  i ^ {j = 0 ^ (i p) ⸴ b}
+} compose 0 1 (a ⸴ b)
+
+let is_empty: [@A: *; l: A list; 𝟚] ^ match l {
+  empty ^ yea,
+  _ ‥ _ ^ nay
+}
+
+let composed_list: [@A, @B: *; p: A ≡ B; a: A; j: 𝕀; (A list) ∧ (𝟚 ∧ (B list))]
+  ^ (
+    let l: A list ^ {_ ^ {j = 0 ^ a ‥ empty}} compose 0 1 (a ‥ empty)
+    yield l ⸴ ((l is_empty) ⸴ ({i ^ (i p) list} transport l))
+  )
+
+let composed_row: [@A: *; j: 𝕀; ℕ]
+  ^ ({_ ^ {j = 0 ^ row_empty @A}} compose 0 1 (row_empty @A)) row_size
+
+# a composition in a universe is a glue type.
+let composed_type: [@A, @B, @C: *; p: A ≡ B; q: B ≡ C; i: 𝕀; a: A; * ∧ C]
+  ^ (i (p joined q)) ⸴ ((p joined q) transport a)
+
+let around: [circle; ℕ] ^ {
+  base   ^ 0,
+  _ loop ^ 0
+}
+
+let turned: [circle; circle] ^ {
+  base   ^ base,
+  i loop ^ i loop
+}
+
+let looped: [i: 𝕀; ℕ ∧ (circle ∧ circle)]
+  ^ ((i loop) around) ⸴ (((i loop) turned) ⸴ ({_ ^ circle} transport (i loop)))
+
+let looped_twice: [i: 𝕀; (circle ∧ ℕ) ∧ circle]
+  ^ ((i (loop joined loop)) ⸴ ((i (loop joined loop)) around)) ⸴
+    ((i (loop joined loop)) turned)
+
+let suspended: [@A, @B: *; p: A ≡ B; a: A; i: 𝕀; (B suspension) ∧ circle] ^ (
+  let wind: [A suspension; circle] ^ {
+    north          ^ base,
+    south          ^ base,
+    i (_ meridian) ^ i loop
+  }
+  yield ({i ^ (i p) suspension} transport (i (a meridian))) ⸴
+    ((i (a meridian)) wind)
+)
+
+let flat_map: [@A, @B: *; f: [A; B]; t: A flat; B flat] ^ match t {
+  a inside                ^ (a f) inside,
+  j (i (a flatten b p q)) ^
+    j
+      (i
+        ((f flat_map a) flatten (f flat_map b) {k ^ f flat_map (k p)} {
+          k ^ f flat_map (k q)
+        }))
+}
+
+let flattened
+  : [@A, @B: *; p: A ≡ B; f: [A; B]; a: A; q: (a inside) ≡ (a inside); i, j: 𝕀;
+    (B flat) ∧ (B flat)]
+  ^ (f flat_map (j (i ((a inside) flatten (a inside) q q)))) ⸴
+    ({i ^ (i p) flat} transport (j (i ((a inside) flatten (a inside) q q))))
+
+let spot_size: [@A: *; @n: ℕ; A spot n; ℕ] ^ {
+  _ here n     ^ n,
+  _ (_ turn n) ^ n
+}
+
+let moved_spot
+  : [@A, @B: *; p: A ≡ B; @m: ℕ; q: 3 ≡ m; a: A; i: 𝕀; (B spot m) ∧ ℕ]
+  ^ (
+    let s: B spot m ^ {i ^ (i p) spot (i q)} transport (i (a turn 3))
+    yield s ⸴ (s spot_size)
+  )
+
+let tag_size: [@n: ℕ; n tag; ℕ] ^ {
+  n tagged      ^ n,
+  _ (n retaged) ^ n
+}
+
+let moved_tag: [@m: ℕ; q: 3 ≡ m; i: 𝕀; (m tag) ∧ ℕ] ^ (
+  let t: m tag ^ {i ^ (i q) tag} transport (i (3 retaged))
+  yield t ⸴ (t tag_size)
+)
+
+let glued_between: [@A, @B: *; e, f: A ≃ B; i, j: 𝕀; * ∧ *] ^ ({
+  i = 0, j = 1 ^ e,
+  i = 1 ^ f
+} glue B) ⸴ ({i = j ^ e} glue B)
+
+let glued_value: [@A, @B: *; e: A ≃ B; a: A; i: 𝕀; (i (e ≃_to_≡)) ∧ B] ^ (
+  let g: i (e ≃_to_≡) ^ {
+    i = 0 ^ a,
+    i = 1 ^ a (e forth)
+  } englue (a (e forth))
+  yield g ⸴ (g unglue)
+)
+
+let unglued: [@A, @B: *; e: A ≃ B; i: 𝕀; g: i (e ≃_to_≡); B] ^ g unglue
+
+let along_glue: [@A, @B: *; e: A ≃ B; a: A; b: B; B ∧ A]
+  ^ ((e ≃_to_≡) transport a) ⸴ ((e ≃_to_≡) coerce 1 0 b)
+
+let along_glue_between: [@A, @B: *; e: A ≃ B; a: A; i: 𝕀; i (e ≃_to_≡)]
+  ^ (e ≃_to_≡) coerce 0 i a
+
+# a case that holdeth along the whole line, and a line of bases.
+let along_constant_case
+  : [@A, @B, @C: *; e: A ≃ B; p: B ≡ C; f: [k: 𝕀; A ≃ (k p)]; j: 𝕀;
+    b: ({j = 0 ^ 0 f} glue B); {j = 0 ^ 1 f} glue C]
+  ^ {k ^ {j = 0 ^ k f} glue (k p)} transport b
+
+let composed_glue: [@A, @B: *; e: A ≃ B; i, j: 𝕀; g: i (e ≃_to_≡); i (e ≃_to_≡)]
+  ^ {_ ^ {j = 0 ^ g}} compose 0 1 g
+
+let forth_and_back: [p: 𝟚 ≡ 𝟚; b: 𝟚; 𝟚 ∧ 𝟚]
+  ^ (b ((p coerce_≃ 0 1) forth)) ⸴ (b ((p coerce_≃ 0 1) back))
+
+let by_identity: 𝟚 ∧ 𝟚
+  ^ ((≃_reflect ≃_to_≡) transport yea) ⸴
+    (((≃_reflect ≃_to_≡) joined (≃_reflect ≃_to_≡)) transport nay)
+
+let restricted: [@A, @B: *; p: A ≡ B; r, s: 𝕀; a: r p; (s p) list] ^ (
+  let moved: (s p) list ^ {i ^ (i p) list} coerce r s (a ‥ empty)
+  yield {_ ^ {s = r ^ a ‥ empty}} compose 0 1 moved
+)
