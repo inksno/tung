@@ -11,7 +11,7 @@ bring oid/semigroupoid.tung
 show class profunctor: [⇸: [*; *; *]; *] {
   dimap         : [@A, @B, @C, @D: *; A ⇸ B; [C; A]; [B; D]; C ⇸ D],
   identity_dimap: [@A, @B: *; thing: A ⇸ B;
-    (thing dimap (identity @* @_ @A) (identity @* @_ @B)) = thing],
+    (thing dimap (identity @* @ @A) (identity @* @ @B)) = thing],
   dimap_dimap: [@A₀, @A₁, @B₀, @B₁, @C₀, @C₁: *; thing: A₀ ⇸ A₁; f₀: [B₀; A₀];
     f₁: [A₁; B₁]; g₀: [C₀; B₀]; g₁: [B₁; C₁];
     ((thing dimap f₀ f₁) dimap g₀ g₁) = (thing dimap (g₀ ▽ f₀) (f₁ ▽ g₁))]

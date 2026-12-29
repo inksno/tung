@@ -26,8 +26,8 @@ show let invert
     unit @b   ^ (e.counit @b) ≅_symmetry,
     counit @a ^ (e.unit @a) ≅_symmetry,
     unit_⇛    ^
-      (back_⇛ @_ @_ @(G functor~▷ F) @functor~identity e.counit
+      (back_⇛ @ @ @(G functor~▷ F) @functor~identity e.counit
         e.counit_⇛).natural,
     counit_⇛ ^
-      (back_⇛ @_ @_ @functor~identity @(F functor~▷ G) e.unit e.unit_⇛).natural
+      (back_⇛ @ @ @functor~identity @(F functor~▷ G) e.unit e.unit_⇛).natural
   }

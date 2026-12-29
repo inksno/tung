@@ -455,23 +455,23 @@ numberCases library =
 -- false round trips are rejected.
 yonedaCases :: Library -> [Test]
 yonedaCases library =
-  [ normalisesTo "lifting a value and taking it back computeth to the value" (yoneda "") "((+3 some) (lift @_ @(option to_⇒))) unlift" "+3 some",
+  [ normalisesTo "lifting a value and taking it back computeth to the value" (yoneda "") "((+3 some) (lift @ @(option to_⇒))) unlift" "+3 some",
     accepts "a proved round trip computeth to reflect" $
-      yoneda "let back: (((+3 some) (lift @_ @(option to_⇒))) unlift) = (+3 some) ^ (+3 some) (unlift_lift @_ @(option to_⇒))",
+      yoneda "let back: (((+3 some) (lift @ @(option to_⇒))) unlift) = (+3 some) ^ (+3 some) (unlift_lift @ @(option to_⇒))",
     rejectContaining "a transformation without naturality is not the lift of its value" "cannot unify" $
-      yoneda "let bad: [n: option yoneda ℤ; ((n unlift) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) n] ^ reflect",
+      yoneda "let bad: [n: option yoneda ℤ; ((n unlift) (lift @ @(option to_⇒))) = @(option yoneda ℤ) n] ^ reflect",
     accepts "a value's lift is a natural transformation from hom_⇒" $
       yoneda "bring oid/category/natural.tung let natural_lift: [v: ℤ option; (ℤ hom_⇒) ⇛ (option to_⇒)] ^ v lift_⇛",
     accepts "a natural transformation's components are the lift of its value" $
-      yoneda "bring oid/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (option to_⇒); ((category~identity (ℤ n.main)) (lift @_ @(option to_⇒))) = @(option yoneda ℤ) {@b ^ b n.main}] ^ n lift_unlift",
+      yoneda "bring oid/category/natural.tung let back: [n: (ℤ hom_⇒) ⇛ (option to_⇒); ((category~identity (ℤ n.main)) (lift @ @(option to_⇒))) = @(option yoneda ℤ) {@b ^ b n.main}] ^ n lift_unlift",
     rejectContaining "lifting doth not give the value under another function" "cannot unify" $
-      yoneda "let bad: [v: ℤ option; ({x ^ x + +1} (v (lift @_ @(option to_⇒)))) = v] ^ v (unlift_lift @_ @(option to_⇒))",
+      yoneda "let bad: [v: ℤ option; ({x ^ x + +1} (v (lift @ @(option to_⇒)))) = v] ^ v (unlift_lift @ @(option to_⇒))",
     accepts "coyoneda mappeth a type that hath no functor" $
       coyoneda "type twice: [A: *; *] { twice_of: [A; A; A twice] } let changed: twice coyoneda string ^ ((+1 twice_of +2) coyoneda~lift) map (to @string)",
-    normalisesTo "coyoneda unlifteth after composed changes" (coyoneda "let changed ^ (((+1 some) coyoneda~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed (coyoneda~unlift @_ @(option functor~to_⇒))" "+3 some",
-    normalisesTo "a coyoneda round trip computeth to the value" (coyoneda "") "((+3 some) coyoneda~lift) (coyoneda~unlift @_ @(option functor~to_⇒))" "+3 some",
+    normalisesTo "coyoneda unlifteth after composed changes" (coyoneda "let changed ^ (((+1 some) coyoneda~lift) map {x ^ x + +1}) map {x ^ x + +1}") "changed (coyoneda~unlift @ @(option functor~to_⇒))" "+3 some",
+    normalisesTo "a coyoneda round trip computeth to the value" (coyoneda "") "((+3 some) coyoneda~lift) (coyoneda~unlift @ @(option functor~to_⇒))" "+3 some",
     rejectContaining "a coyoneda is not the lift of its unlift without quotients" "cannot unify" $
-      coyoneda "let bad: [c: option coyoneda ℤ; ((c (coyoneda~unlift @_ @(option functor~to_⇒))) coyoneda~lift) = c] ^ reflect"
+      coyoneda "let bad: [c: option coyoneda ℤ; ((c (coyoneda~unlift @ @(option functor~to_⇒))) coyoneda~lift) = c] ^ reflect"
   ]
   where
     -- both modules show `lift` and `unlift`, so a case bringeth one of them,
@@ -603,7 +603,7 @@ concreteCases library =
   [ accepts "isomorphisms of groups, rings, and modules compose by one theorem" $
       concrete composing,
     accepts "a group homomorphism with a left inverse is monic" $
-      concrete "let split_group: [@a, @b: category_group~object; f: a → b; g: b → a; p: (f ▽ g) = (category~identity @category_group~object @_ @a); f monic] ^ f split g p",
+      concrete "let split_group: [@a, @b: category_group~object; f: a → b; g: b → a; p: (f ▽ g) = (category~identity @category_group~object @ @a); f monic] ^ f split g p",
     accepts "an equality of ring homomorphisms hath one proof" $
       concrete "let one_proof: [@a, @b: category_ring~object; @f, @g: a → b; (f = g) is_proposition] ^ →_is_set truth~=_is_proposition",
     accepts "a full and faithful functor bringeth an isomorphism back" $
@@ -711,7 +711,7 @@ concreteCases library =
              let sets: [a, b: set~object; a coproduct b] ^ a sum b
              """,
          accepts "a function of a pair of sets is one that returneth a function" $
-           cocomplete "let curried: [a, b, c: set~object; f: (a ⊗ b) → c; a → (b ⇨ c)] ^ f (curry @set~object @⊗ @set_closed~unit @⇨ @_ @a @b @c)",
+           cocomplete "let curried: [a, b, c: set~object; f: (a ⊗ b) → c; a → (b ⇨ c)] ^ f (curry @set~object @⊗ @set_closed~unit @⇨ @ @a @b @c)",
          rejectContaining "a category is not cocomplete by itself" "category_cocomplete" $
            cocomplete "let first: [@: A category; F: A ⇒ A; F colimit] ^ F hath_colimit",
          axiomFree "the dual of a cocomplete category is complete with no axiom" (cocomplete "let first: [@: A category_cocomplete; A initial] ^ (terminal~diagram @(A dual)) hath_limit let sets: set~object initial ^ first") ["first", "sets"],
@@ -721,16 +721,16 @@ concreteCases library =
            grouped
              """
              let product: [@carrier: *; @group: carrier group_·; a, b: carrier; carrier] ^ a · b
-             let there: [@: carrier group_·; a, b: carrier; (a ▽ @(carrier deoidify) @_ @only @only @only b) = (a · b)] ^ reflect
-             let back: [@carrier: *; @G: carrier group_·; a, b: carrier; (a (product @_ @((only @carrier) group_endomorphism~endomorphism)) b) = (a · b)] ^ reflect
+             let there: [@: carrier group_·; a, b: carrier; (a ▽ @(carrier deoidify) @ @only @only @only b) = (a · b)] ^ reflect
+             let back: [@carrier: *; @G: carrier group_·; a, b: carrier; (a (product @ @((only @carrier) group_endomorphism~endomorphism)) b) = (a · b)] ^ reflect
              let kept: [@: A group_·; @: B group_·; f: A homomorphism B; a: A; (a ((f homomorphism_to_⇒) ⇒_to_homomorphism).main) = (a f.main)] ^ reflect
              let undone: [@: A category_set; @a, @b: A; i: a ≅ b; ((i ≅_symmetry) ≅_transit i) = ≅_reflect] ^ i (invert_▽ @(A core) @(a make) @(b make))
-             let twice: [@: A category_set; @a: A; i, j: a ≅ a; (i (product @_ @(a automorphism)) j) = (i ≅_transit j)] ^ reflect
+             let twice: [@: A category_set; @a: A; i, j: a ≅ a; (i (product @ @(a automorphism)) j) = (i ≅_transit j)] ^ reflect
              """,
          rejectContaining "a monoid is a category with one object, but no groupoid" "groupoid" $
-           grouped "let bad: [@: carrier monoid_·; a: carrier; carrier] ^ a (invert @(carrier deoidify) @_ @only @only)",
+           grouped "let bad: [@: carrier monoid_·; a: carrier; carrier] ^ a (invert @(carrier deoidify) @ @only @only)",
          rejectContaining "the isomorphisms of types have no proven groupoid" "category_set" $
-           grouped "let bad: [@A, @B: *; i: A ≅ B; B ≅ A] ^ i (invert @(* core) @_ @(A make) @(B make))",
+           grouped "let bad: [@A, @B: *; i: A ≅ B; B ≅ A] ^ i (invert @(* core) @ @(A make) @(B make))",
          axiomFree "a group is a groupoid with no axiom" (libraryModule library "oid/category/concrete/deoidify.tung") ["homomorphism_to_⇒", "⇒_to_homomorphism"],
          axiomFree "the group of an object of a groupoid useth no axiom" (libraryModule library "algebra/group_endomorphism.tung") ["endomorphism"],
          accepts "in a univalent category, as sets are, isomorphic objects and the apexes of limits are equal" $
@@ -1116,7 +1116,7 @@ categoryCases library =
       "+6",
     normalisesTo
       "the sum coproduct's factor taketh either side"
-      (categoryTest (productPaths ++ [category "dual", "logic/or.tung"]) "let answer: ℤ ^ (+3 inject₀) (({n: ℤ ^ n + +1} fan @_ @_ @_ @(ℤ dual~make) {_: 𝟚 ^ +0}) (∨_coproduct @ℤ @𝟚).factor)")
+      (categoryTest (productPaths ++ [category "dual", "logic/or.tung"]) "let answer: ℤ ^ (+3 inject₀) (({n: ℤ ^ n + +1} fan @ @ @ @(ℤ dual~make) {_: 𝟚 ^ +0}) (∨_coproduct @ℤ @𝟚).factor)")
       "answer"
       "+4",
     rejectContaining "projections that both take the first side make no product" "cannot unify" $
@@ -1232,7 +1232,7 @@ categoryCases library =
           [category "product"]
           """
           let step: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ {n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +2}
-          let twice: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ step ▽ @(* ∧ *) @_ @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) step
+          let twice: (ℤ ⸴ ℤ) → (ℤ ⸴ ℤ) ^ step ▽ @(* ∧ *) @ @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) @(ℤ ⸴ ℤ) step
           let answer: ℤ ∧ ℤ ^ (+1 (twice project₀)) ⸴ (+1 (twice project₁))
           """
       )
@@ -1273,8 +1273,8 @@ categoryCases library =
         """
         let predicate_⇒ ^ (_ → 𝟚) contravariant~to_⇒
         let mapped: (+2 ({n: ℤ ^ +2 ⊑ n} ({n: ℤ ^ n + +1} (predicate_⇒.map @(ℤ dual~make) @(ℤ dual~make))))) = yea ^ reflect
-        let yoneda_back: (({n: ℤ ^ +2 ⊑ n} (lift @_ @predicate_⇒ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ⊑ n}
-          ^ {n: ℤ ^ +2 ⊑ n} (unlift_lift @_ @predicate_⇒ @(ℤ dual~make))
+        let yoneda_back: (({n: ℤ ^ +2 ⊑ n} (lift @ @predicate_⇒ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ⊑ n}
+          ^ {n: ℤ ^ +2 ⊑ n} (unlift_lift @ @predicate_⇒ @(ℤ dual~make))
         let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) → B} @((→ @(*)) profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ reflect
         """,
     accepts "couniversal and its unique witness dual universal morphisms" $
@@ -1342,7 +1342,7 @@ categoryCases library =
       let pair: [ℤ; ℤ ∧ ℤ] ^ {n ^ n ⸴ n}
       let pair_monic: pair monic ^ pair monic~split project₀ reflect
       let project_epic: project₀ epic ^ project₀ epic~split pair reflect
-      let pair_cancel: [@C: *; g, h: [C; ℤ]; agree: (g semigroupoid~▽ pair) = (h semigroupoid~▽ pair); g = h] ^ g (monic~cancel @_ @pair_monic) h agree
+      let pair_cancel: [@C: *; g, h: [C; ℤ]; agree: (g semigroupoid~▽ pair) = (h semigroupoid~▽ pair); g = h] ^ g (monic~cancel @ @pair_monic) h agree
       """
     emptyLimit agree =
       "let empty_limit: (functor~identity @*) limit ^ comatch { cone ^ comatch { apex ^ 𝟘, project ^ initial, _ natural ^ {a: 𝟘 ^ match a {}} extend }, c factor ^ c.project @𝟘, c factor_▽ @A ^ "
@@ -1358,7 +1358,7 @@ categoryCases library =
     dualSource before after =
       "let f: [ℤ; ℤ] ^ {a ^ a + +1} let g: [ℤ; ℤ] ^ {a ^ a · +2} "
         ++ before
-        ++ "+1 (f (▽ @_ @_ @(ℤ dual~make) @(ℤ dual~make) @(ℤ dual~make)) g)"
+        ++ "+1 (f (▽ @ @ @(ℤ dual~make) @(ℤ dual~make) @(ℤ dual~make)) g)"
         ++ after
     functorTest source = compileWith library "functor_test.tung" (functorPrelude ++ source)
     functorPrelude =

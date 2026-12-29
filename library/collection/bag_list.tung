@@ -317,7 +317,7 @@ show let within_≤
       let apart
         : [apart: (c equal_computed a) = nay;
           (((a ⸴ k) ‥ leftover) count_entry c) ≤ (c f)]
-        ^ ((a count_apart k leftover c apart) symmetry) rewrite @ℕ @_ @_ @(_ ≤
+        ^ ((a count_apart k leftover c apart) symmetry) rewrite @ℕ @ @ @(_ ≤
           (c f))
           (leftover within_≤ f
             (((k next) ⊑ (a f)) yea_if_hind (leftover within f) held) c)
@@ -326,7 +326,7 @@ show let within_≤
           (equal symmetry) rewrite @A @a @c @{
             d ^ (((a ⸴ k) ‥ leftover) count_entry d) ≤ (d f)
           }
-            (((a count_equal k leftover) symmetry) rewrite @ℕ @_ @_ @(_ ≤ (a f))
+            (((a count_equal k leftover) symmetry) rewrite @ℕ @ @ @(_ ≤ (a f))
               ((k next) ⊑_≤ (a f) first))
       } {_, _, k ^ k apart} {_, k ^ k apart}
     )
@@ -341,20 +341,20 @@ show let ≤_within
     (a ⸴ k) ‥ leftover ^ (
       let first
         ^ (k next) ≤_⊑ (a f)
-          ((a count_equal k leftover) rewrite @ℕ @_ @_ @(_ ≤ (a f)) (a below))
+          ((a count_equal k leftover) rewrite @ℕ @ @ @(_ ≤ (a f)) (a below))
       let tail: [c: A; (leftover count_entry c) ≤ (c f)] ^ (
         let apart
           : [apart: (c equal_computed a) = nay;
             (leftover count_entry c) ≤ (c f)]
-          ^ (a count_apart k leftover c apart) rewrite @ℕ @_ @_ @(_ ≤ (c f))
+          ^ (a count_apart k leftover c apart) rewrite @ℕ @ @ @(_ ≤ (c f))
             (c below)
         yield c search a {
           equal ^
             (equal symmetry) rewrite @A @a @c @{
               d ^ (leftover count_entry d) ≤ (d f)
             }
-              (((a tail_absent k leftover sorted) symmetry) rewrite @ℕ @_ @_ @(_
-                ≤ (a f)) (0 ⊑_≤ (a f) reflect))
+              (((a tail_absent k leftover sorted) symmetry) rewrite @ℕ @ @ @(_ ≤
+                (a f)) (0 ⊑_≤ (a f) reflect))
         } {_, _, k ^ k apart} {_, k ^ k apart}
       )
       yield ((k next) ⊑ (a f)) both_yea (leftover within f) first

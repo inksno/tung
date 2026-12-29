@@ -42,7 +42,7 @@ show let invert_invert
 ## `identity` is its own inverse.
 show let identity_invert
   : [@: object groupoid; @a: object;
-    ((identity @object @_ @a) invert) = identity]
+    ((identity @object @ @a) invert) = identity]
   ^ (identity invert_unique identity (identity identity_▽)) symmetry
 
 ## the inverse of a composite is the composite of the inverses, turned

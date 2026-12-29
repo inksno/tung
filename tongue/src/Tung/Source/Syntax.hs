@@ -180,7 +180,7 @@ data Binder = Binder
   }
   deriving stock (Eq, Show)
 
--- `a` or `@a`; `@_` leaveth an implicit input to inference or search.
+-- `a` or `@a`; a bare `@` leaveth an implicit input to inference or search.
 data Argument = Argument
   { argumentPlicity :: Plicity,
     argumentExpression :: Expression
@@ -514,7 +514,7 @@ sketch = \case
   where
     parameter Parameter {..} = (if parameterPlicity == Implicit then "@" else "") ++ maybe (if parameterPlicity == Implicit then ": " else "") (++ ": ") parameterName ++ sketch parameterType
     binder Binder {..} = (if binderPlicity == Implicit then "@" else "") ++ fromMaybe "_" binderName ++ maybe "" ((": " ++) . sketch) binderAnnotation
-    argument Argument {..} = (if argumentPlicity == Implicit then "@" else "") ++ sketch argumentExpression
+    argument Argument {..} = (if argumentPlicity == Implicit then "@" else "") ++ case argumentExpression of Inferred -> ""; written -> sketch written
     row Row {..} = intercalate ", " (map sketch rowPatterns) ++ " ^ " ++ sketch rowBody
     declaration = \case
       Declaration {..} -> (if declarationFixpoint then "fast " else "let ") ++ declarationName ++ maybe "" ((": " ++) . sketch) declarationAnnotation ++ " ^ " ++ sketch declarationBody ++ " "

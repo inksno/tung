@@ -688,8 +688,10 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
             _ : _ <- implicit ->
               E.failure "a written `@` argument hath no implicit input left to fill"
         _ -> E.failure "application requireth a function"
-    -- `@_` leaveth its input to inference or search.
-    supplied domain Argument {argumentPlicity = Implicit, argumentExpression = Wildcard} _ explicit implicit deferred = do
+    supplied _ Argument {argumentPlicity = Implicit, argumentExpression = Wildcard} _ _ _ _ =
+      E.failure "`_` discardeth an input; a bare `@` leaveth an implicit one to inference or search"
+    -- a bare `@` leaveth its input to inference or search.
+    supplied domain Argument {argumentPlicity = Implicit, argumentExpression = Inferred} _ explicit implicit deferred = do
       (term, value) <- implicitArgument names (scopeContext scope) domain
       pure (term, value, explicit, implicit, deferred, True)
     supplied domain argument afterGoal explicit implicit deferred = do

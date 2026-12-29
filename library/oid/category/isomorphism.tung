@@ -8,8 +8,8 @@ bring oid/category_set.tung
 show bundle ≅: [@: object category; a, b: object; *] {
   forth     : a → b,
   back      : b → a,
-  forth_back: (forth ▽ back) = (category~identity @object @_ @a),
-  back_forth: (back ▽ forth) = (category~identity @object @_ @b)
+  forth_back: (forth ▽ back) = (category~identity @object @ @a),
+  back_forth: (back ▽ forth) = (category~identity @object @ @b)
 }
 
 ## every object is isomorphic to itself by `identity`.

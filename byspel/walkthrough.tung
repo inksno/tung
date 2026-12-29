@@ -77,11 +77,11 @@ let add_three ^ {a: ℤ ^ (a + +3: ℤ)}
 
 # 4. type inputs
 # `@A: *` is an implicit input: `*` is the type of types. a call leaveth A to
-# inference, or giveth it after `@`; `@_` leaveth one to inference. names
+# inference, or giveth it after `@`; a bare `@` leaveth one to inference. names
 # joined by `,` share one type, so `@A, @B: *` is `@A: *; @B: *`.
 let constant: [@A, @B: *; a: A; _: B; A] ^ a
 
-let hello: string ^ 'hello' constant @string @_ +1
+let hello: string ^ 'hello' constant @string @ +1
 
 # an input may itself be a function for every type.
 let both: [f: [@A: *; A; A]; ℤ ∧ string] ^ (+1 f) ⸴ ('one' f)
@@ -259,7 +259,7 @@ let unmoved: 𝟚 hath_mirror ^ comatch {
   mirror_mirror ^ {_ ^ reflect}
 }
 
-let equal: 𝟚 ^ yea mirror_twice @_ @unmoved
+let equal: 𝟚 ^ yea mirror_twice @ @unmoved
 
 # a class may name its parents after `*`. a bizen of it needeth theirs, and
 # their members come with it. two parents that share a parent of their own

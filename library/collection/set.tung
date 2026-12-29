@@ -283,17 +283,17 @@ bizen: [@: A order_total_decidable; (A set) semilattice_lower] {
   ⊓            ^ meet,
   a ⊓_≤_fore b ^ {
     c ^
-      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (a ∋ c))
+      ((a ∋_meet b c) symmetry) rewrite @𝟚 @ @ @(_ ≤ (a ∋ c))
         ((a ∋ c) ⊓_≤_fore (b ∋ c))
   },
   a ⊓_≤_hind b ^ {
     c ^
-      ((a ∋_meet b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (b ∋ c))
+      ((a ∋_meet b c) symmetry) rewrite @𝟚 @ @ @(_ ≤ (b ∋ c))
         ((a ∋ c) ⊓_≤_hind (b ∋ c))
   },
   a ≤_⊓ b c ab ac ^ {
     d ^
-      ((b ∋_meet c d) symmetry) rewrite @𝟚 @_ @_ @((a ∋ d) ≤ _)
+      ((b ∋_meet c d) symmetry) rewrite @𝟚 @ @ @((a ∋ d) ≤ _)
         ((a ∋ d) ≤_⊓ (b ∋ d) (c ∋ d) (d ab) (d ac))
   }
 }
@@ -302,17 +302,17 @@ bizen: [@: A order_total_decidable; (A set) semilattice_upper] {
   ⊔            ^ join,
   a ≤_⊔_fore b ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @((a ∋ c) ≤ _)
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @ @ @((a ∋ c) ≤ _)
         ((a ∋ c) ≤_⊔_fore (b ∋ c))
   },
   a ≤_⊔_hind b ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @((b ∋ c) ≤ _)
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @ @ @((b ∋ c) ≤ _)
         ((a ∋ c) ≤_⊔_hind (b ∋ c))
   },
   a ⊔_≤ b d ad bd ^ {
     c ^
-      ((a ∋_join b c) symmetry) rewrite @𝟚 @_ @_ @(_ ≤ (d ∋ c))
+      ((a ∋_join b c) symmetry) rewrite @𝟚 @ @ @(_ ≤ (d ∋ c))
         ((a ∋ c) ⊔_≤ (b ∋ c) (d ∋ c) (c ad) (c bd))
   }
 }

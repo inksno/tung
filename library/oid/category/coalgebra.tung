@@ -7,7 +7,7 @@ bring oid/category/isomorphism.tung
 ## terminal coalgebra.
 show let terminal
   : [@: object category; F: object ⇒ object; @m: object; f: m → (m F.object); *]
-  ^ initial @_ @(m dual~make) (F dual_⇒) f
+  ^ initial @ @(m dual~make) (F dual_⇒) f
 
 ## a terminal coalgebra is an isomorphism, by lambek's lemma in the dual.
 show let lambek

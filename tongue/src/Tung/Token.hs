@@ -13,7 +13,7 @@
 module Tung.Token
   ( utf16Width,
     utf16Length,
-    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TDollar, TAt),
+    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt),
     closingBracket,
     isClosingBracket,
     isKeywordToken,
@@ -114,6 +114,7 @@ data TokenKind
   | KTDot
   | KTMapsTo
   | KTKindStar
+  | KTSkip
   | KTDollar
   | KTAt
   deriving (Eq, Show)
@@ -141,7 +142,7 @@ pattern TFloat value <- Token _ (KTFloat value) where TFloat value = Token Nothi
 pattern TUnicode :: Char -> Token
 pattern TUnicode value <- Token _ (KTUnicode value) where TUnicode value = Token Nothing (KTUnicode value)
 
-pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TDollar, TAt :: Token
+pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt :: Token
 pattern TLet <- Token _ KTLet where TLet = Token Nothing KTLet
 pattern TFix <- Token _ KTFix where TFix = Token Nothing KTFix
 pattern TExport <- Token _ KTExport where TExport = Token Nothing KTExport
@@ -169,10 +170,11 @@ pattern TSemicolon <- Token _ KTSemicolon where TSemicolon = Token Nothing KTSem
 pattern TDot <- Token _ KTDot where TDot = Token Nothing KTDot
 pattern TMapsTo <- Token _ KTMapsTo where TMapsTo = Token Nothing KTMapsTo
 pattern TKindStar <- Token _ KTKindStar where TKindStar = Token Nothing KTKindStar
+pattern TSkip <- Token _ KTSkip where TSkip = Token Nothing KTSkip
 pattern TDollar <- Token _ KTDollar where TDollar = Token Nothing KTDollar
 pattern TAt <- Token _ KTAt where TAt = Token Nothing KTAt
 
-{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TDollar, TAt #-}
+{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt #-}
 
 -- the token that closeth an opening bracket; a brace keyword openeth a brace.
 closingBracket :: Token -> Maybe Token
@@ -308,6 +310,7 @@ renderPiece Piece {pieceSpan = SourceSpan start end, pieceText, pieceKind} = unw
         KTText value -> "text" : map (show . ord) value
         KTBraceKeyword marker -> ["brace", marker]
         KTKindStar -> ["star"]
+        KTSkip -> ["skip"]
         _ -> fromMaybe [] (listToMaybe ([["keyword", name] | (name, keyword) <- keywordTokens, keyword == token] ++ [["symbol", [character]] | (character, symbol) <- symbolTokens, symbol == token]))
 
 -- the tokens of the pieces, each knowing the end of the token before it.
@@ -347,7 +350,12 @@ specialOpenParser = M.try do
   pure (TBraceKeyword marker)
 
 singleTokenParser :: Lexer Token
-singleTokenParser = M.choice [token <$ C.char character | (character, token) <- symbolTokens]
+singleTokenParser = M.choice (skipParser : [token <$ C.char character | (character, token) <- symbolTokens])
+
+-- an `@` that toucheth nothing skippeth an implicit input: `@ x` is a skip and
+-- then `x`, and `@x` giveth `x` implicitly.
+skipParser :: Lexer Token
+skipParser = TSkip <$ M.try (C.char '@' <* M.lookAhead (M.choice [M.eof, void (M.satisfy \next -> isSpace next || next `elem` ")]},;#$^")]))
 
 symbolTokens :: [(Char, Token)]
 symbolTokens =

@@ -165,7 +165,7 @@ expressions =
     ("an unsigned literal is a natural", "match 1 { 0 ^ 2 }", "match 1 {0 ^ 2}"),
     ("explicit types are separate from value argument order", "a f @string @(string list) b", "(f a @string @(list string) b)"),
     ("explicit type application alone", "f @ℤ", "(f @ℤ)"),
-    ("a skipped implicit argument is written `@_`", "a f @_ @(d ▷ e) b", "(f a @_ @(▷ d e) b)"),
+    ("a skipped implicit argument is a bare `@`", "a f @ @(d ▷ e) b", "(f a @ @(▷ d e) b)"),
     ("dollar application accepteth type inputs", "a $f @string b", "(f a @string b)"),
     ("unmarked sequence sendeth every argument", "a f b g", "(f a b g)"),
     ("dollar bare segment", "a f $h b g", "(h (f a) b g)"),

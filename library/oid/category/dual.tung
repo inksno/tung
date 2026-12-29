@@ -24,7 +24,7 @@ bizen: [@: object category; (object dual) category] {
 }
 
 bizen: [@: object category_set; (object dual) category_set] {
-  →_is_set @a @b ^ →_is_set @object @_ @(b unmake) @(a unmake)
+  →_is_set @a @b ^ →_is_set @object @ @(b unmake) @(a unmake)
 }
 
 bizen: [@: object groupoid; (object dual) groupoid] {

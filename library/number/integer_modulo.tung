@@ -217,7 +217,7 @@ let reciprocate_·
   : [p: ℕ; primality: p prime; s: p ℤ_modulo; nonzero: s ≠ zero;
     ((s (p modulo_reciprocate primality)) · s) = one]
   ^ {_ ^ {_ ^ quotient~squash =_is_proposition} function_is_proposition}
-  quotient~induction @_ @_ @{
+  quotient~induction @ @ @{
     q ^ [nonzero: q ≠ zero; ((q (p modulo_reciprocate primality)) · q) = one]
   } {a ^ (a quotient~inside) plain @(p ℤ_modulo) (p integer primality a)} s
   nonzero

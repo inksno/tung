@@ -22,20 +22,20 @@ show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
       (((f₀ bimap f₁) bimap f₂) ▽ (⊗_⊗ @b₀ @b₁ @b₂).forth) =
         ((⊗_⊗ @a₀ @a₁ @a₂).forth ▽ (f₀ bimap (f₁ bimap f₂)))],
     unit_⊗_⇛: [@a, @b: object; f: a → b;
-      (((identity @object @_ @unit) bimap f) ▽ (unit_⊗ @b).forth) =
+      (((identity @object @ @unit) bimap f) ▽ (unit_⊗ @b).forth) =
         ((unit_⊗ @a).forth ▽ f)],
     ⊗_unit_⇛: [@a, @b: object; f: a → b;
-      ((f bimap (identity @object @_ @unit)) ▽ (⊗_unit @b).forth) =
+      ((f bimap (identity @object @ @unit)) ▽ (⊗_unit @b).forth) =
         ((⊗_unit @a).forth ▽ f)],
     pentagon: [@a, @b, @c, @d: object;
       ((⊗_⊗ @(a ⊗ b) @c @d).forth ▽ (⊗_⊗ @a @b @(c ⊗ d)).forth) =
-        (((⊗_⊗ @a @b @c).forth bimap (identity @object @_ @d)) ▽
+        (((⊗_⊗ @a @b @c).forth bimap (identity @object @ @d)) ▽
           ((⊗_⊗ @a @(b ⊗ c) @d).forth ▽
-            ((identity @object @_ @a) bimap (⊗_⊗ @b @c @d).forth)))],
+            ((identity @object @ @a) bimap (⊗_⊗ @b @c @d).forth)))],
     triangle: [@a, @b: object;
       ((⊗_⊗ @a @unit @b).forth ▽
-        ((identity @object @_ @a) bimap (unit_⊗ @b).forth)) =
-        ((⊗_unit @a).forth bimap (identity @object @_ @b))]
+        ((identity @object @ @a) bimap (unit_⊗ @b).forth)) =
+        ((⊗_unit @a).forth bimap (identity @object @ @b))]
   }
 
 ## functions with pairs and `𝟙` are monoidal: pairs reassociate and drop

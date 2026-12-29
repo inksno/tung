@@ -7,14 +7,13 @@ show class epic: [@: object category; @a, @b: object; f: a → b; *] {
 }
 
 ## `identity` is epic.
-bizen: [@: object category; @a: object;
-  (category~identity @object @_ @a) epic] {
-    g₀ cancel g₁ agree ^ >{transit,
-      (g₀ identity_▽) symmetry,
-      agree,
-      g₁ identity_▽
-    }
+bizen: [@: object category; @a: object; (category~identity @object @ @a) epic] {
+  g₀ cancel g₁ agree ^ >{transit,
+    (g₀ identity_▽) symmetry,
+    agree,
+    g₁ identity_▽
   }
+}
 
 ## epimorphisms compose to an epimorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c; @: f epic;
@@ -31,7 +30,7 @@ bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c; @: f e
 ## a morphism with a section is epic.
 show let split
   : [@: object category; @a, @b: object; f: a → b; g: b → a;
-    p: (g ▽ f) = (category~identity @object @_ @b); f epic]
+    p: (g ▽ f) = (category~identity @object @ @b); f epic]
   ^ comatch {
     h₀ cancel h₁ agree ^ >{transit,
       (h₀ identity_▽) symmetry,

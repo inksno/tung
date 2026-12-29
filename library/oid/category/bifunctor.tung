@@ -10,7 +10,7 @@ show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
     map: [@a₀, @a₁: A; @b₀, @b₁: B; (a₀ ⸴ b₀) → (a₁ ⸴ b₁);
       (a₀ F b₀) → (a₁ F b₁)],
     identity_map: [@a: A; @b: B;
-      ((identity @(A ∧ B) @_ @(a ⸴ b)) map) = identity],
+      ((identity @(A ∧ B) @ @(a ⸴ b)) map) = identity],
     ▽_map: [@a₀, @a₁, @a₂: A; @b₀, @b₁, @b₂: B; f₀: (a₀ ⸴ b₀) → (a₁ ⸴ b₁);
       f₁: (a₁ ⸴ b₁) → (a₂ ⸴ b₂); ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]
   }

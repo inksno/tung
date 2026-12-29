@@ -161,6 +161,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `yield`                     | syntax                                    | give the result of a local block.                                                              |
 | `zero`                      | `algebra/hath_zero.tung`                  | the unit of `+`.                                                                               |
 | `%`                         | `algebra/hath_divide_remainder.tung`      | `a % b` is the euclidean quotient and remainder of `a` by `b`, as a pair.                      |
+| `@`                         | syntax                                    | mark an implicit input: `@ℤ` giveth one, and a bare `@` skippeth one, as in `f @ @ℤ`.          |
 | `*`                         | compiler                                  | the type of types. `* @u` nameth its level.                                                    |
 | `+`                         | `algebra/hath_add.tung`                   | add.                                                                                           |
 | `-`                         | `algebra/hath_negate.tung`                | negate: `a -`.                                                                                 |

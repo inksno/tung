@@ -69,7 +69,7 @@ let factor_<
         0       ^ match above {},
         p″ next ^
           reflect ⸴
-            ((((k′ next) ·_commute ((p″ next) next)) transit made) rewrite @ℕ @_
+            ((((k′ next) ·_commute ((p″ next) next)) transit made) rewrite @ℕ @
               @n @((k′ next) <)
               ((k′ next) ⊑_yea_transit (((k′ next) · p″) + (k′ next))
                 ((((k′ next) · p″) + (k′ next)) + k′)

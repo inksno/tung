@@ -72,8 +72,8 @@ show let ≅_unmap
   : [@: A category; @: B category_set; F: A ⇒ B; held: F full_faithful;
     @a₀, @a₁: A; i: (a₀ F.object) ≅ (a₁ F.object); a₀ ≅ a₁]
   ^ (
-    let there ^ F map_⤖ held @_ @_ @a₀ @a₁
-    let again ^ F map_⤖ held @_ @_ @a₁ @a₀
+    let there ^ F map_⤖ held @ @ @a₀ @a₁
+    let again ^ F map_⤖ held @ @ @a₁ @a₀
     let f ^ i.forth there.back
     let g ^ i.back again.back
     let f_map: (f F.map) = i.forth ^ i.forth there.back_forth

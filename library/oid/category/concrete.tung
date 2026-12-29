@@ -29,7 +29,7 @@ show class concrete: [object: *; base: * out; *] base category_set {
   forget_▽: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
     ((f compose g) forget_map) = ((f forget_map) ▽ (g forget_map))],
   forget_identity: [@a: object;
-    ((itself @a) forget_map) = (category~identity @base @_ @(a forget))]
+    ((itself @a) forget_map) = (category~identity @base @ @(a forget))]
 }
 
 ## morphisms that leave one morphism of the base are one morphism.

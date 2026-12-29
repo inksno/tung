@@ -202,7 +202,7 @@ show let out_injective
     equal: (s (B_is_set out f respect)) = (t (B_is_set out f respect)); s = t]
   ^ (equal
     ({s′, t′, p, q ^ {i ^ {e ^ i (s′ squash t′ (e p) (e q))}}}
-      (induction₂ @_ @_ @{
+      (induction₂ @ @ @{
         s′, t′ ^
           [(s′ (B_is_set out f respect)) = (t′ (B_is_set out f respect));
             s′ ≡ t′]

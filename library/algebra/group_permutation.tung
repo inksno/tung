@@ -50,7 +50,7 @@ let into
 ## multiplying by a product is multiplying by the one, then by the other.
 show let shift_homomorphism
   : [@: carrier group_·; carrier_is_set: carrier is_set;
-    into @carrier @(carrier_is_set permutation) @_ @(carrier_is_set
+    into @carrier @(carrier_is_set permutation) @ @(carrier_is_set
       permutation_group)]
   ^ comatch {
     main       ^ carrier_is_set shift,

@@ -531,7 +531,7 @@ selectionTests =
           let given:ℤ tag ^ comatch { value ^ +1 }
           """
       )
-      [("read @ℤ", "+0"), ("read @ℤ @given", "+1"), ("read @_ @given", "+1"), ("value @ℤ @given", "+1"), ("value @ℤ @_", "+0")],
+      [("read @ℤ", "+0"), ("read @ℤ @given", "+1"), ("read @ @given", "+1"), ("value @ℤ @given", "+1"), ("value @ℤ @", "+0")],
     rejectContaining "no call writeth an `@:` requirement" "a written `@` argument hath no implicit input left to fill" $
       compiled "class tag:[A:*; *] { value:ℤ } let read:[@A:*; @:A tag; ℤ] ^ value @A let given:ℤ tag ^ comatch { value ^ +1 } let wrong:ℤ ^ read @ℤ @given",
     normalisesTo

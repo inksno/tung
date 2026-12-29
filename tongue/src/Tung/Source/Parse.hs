@@ -190,7 +190,7 @@ sourceSyntax source = (concreteTree (lexPieces source) [(kind, span) | MarkNode 
     marks = toList case program prefix of
       Result (Right _) found -> found
       Result (Left _) _ -> recoveredMarks (recover source)
-    lexical = [SourceRole span "keyword" [] | token <- prefix, token `elem` [TAt, TKindStar], Just span <- [tokenSpan token]]
+    lexical = [SourceRole span "keyword" [] | token <- prefix, token `elem` [TAt, TKindStar, TSkip], Just span <- [tokenSpan token]]
 
 program :: [Token] -> Result ([(Maybe SourceSpan, Declaration)], Maybe Expression)
 program tokens = do
@@ -500,7 +500,7 @@ letAnnotation tokens = unslotted tokens
 annotationSlot :: Parser [Slot]
 annotationSlot items = case items of
   _ | Just (binders, afterColon) <- groupBinders items -> first (map (`Slot` Nothing)) <$> groupParameters binders afterColon
-  TAt : _ -> named
+  at : _ | at `elem` [TAt, TSkip] -> named
   TIdent _ : TColon : _ -> named
   _ -> patterns [] items
   where
@@ -592,6 +592,7 @@ stopsExpression :: Token -> Bool
 stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
 
 parseArgument :: Parser Argument
+parseArgument (TSkip : rest) = pure (Argument Implicit Inferred, rest)
 parseArgument (TAt : rest) = first (Argument Implicit) <$> typeRoles (atom rest)
 parseArgument tokens = first (Argument Explicit) <$> atom tokens
 
@@ -737,7 +738,7 @@ parameter (TAt : TColon : rest) = do
   (ty, remaining) <- requirementInputs (typeRoles (expression rest))
   markClass ty
   pure (Parameter Searched Nothing ty, remaining)
-parameter tokens@(TAt : _) = failAt tokens "implicit parameters require '@name:type', '@_:type', or '@:requirement'"
+parameter tokens@(at : _) | at `elem` [TAt, TSkip] = failAt tokens "implicit parameters require '@name:type', '@_:type', or '@:requirement'"
 parameter (token@(TIdent name) : TColon : rest) = namedParameter Explicit token name rest
 parameter tokens = first (Parameter Explicit Nothing) <$> typeRoles (expression tokens)
 
@@ -815,6 +816,7 @@ caseGroups = closedItems TComma TRBrace "expected ',' or '}' after a case" (mark
 rowItem :: Parser (Either Binder Expression)
 rowItem tokens = case tokens of
   TAt : _ -> first Left <$> lambdaBinder tokens
+  TSkip : _ -> failAt tokens "a bare '@' skippeth an input of a call; an input is discarded by '@_'"
   TIdent _ : TColon : _ -> first Left <$> lambdaBinder tokens
   _ -> first Right <$> patternRoles (expression tokens)
 

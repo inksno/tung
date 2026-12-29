@@ -43,7 +43,7 @@ show let make
 show let ⊣_comonad
   : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
     (G functor~▷ F) comonad]
-  ^ adjoint.counit (make @_ @(G functor~▷ F))
+  ^ adjoint.counit (make @ @(G functor~▷ F))
     (comatch {
       b main            ^ ((b G.object) adjoint.unit.main) F.map,
       f natural @b₀ @b₁ ^ (

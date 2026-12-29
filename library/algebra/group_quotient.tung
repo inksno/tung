@@ -58,9 +58,9 @@ let make
 show let project
   : [@: carrier group_·; @p: [carrier; *]; held: p is_subgroup;
     p_normal: p normal;
-    between @carrier @(carrier quotient (p subgroup~in_coset)) @_ @(held group
+    between @carrier @(carrier quotient (p subgroup~in_coset)) @ @(held group
       p_normal)]
-  ^ make @carrier @(carrier quotient (p subgroup~in_coset)) @_ @(held group
+  ^ make @carrier @(carrier quotient (p subgroup~in_coset)) @ @(held group
     p_normal) inside {_, _ ^ equal~reflect}
 
 ## the first isomorphism theorem: when the codomain is a set, `f` leaveth the

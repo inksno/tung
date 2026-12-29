@@ -1524,7 +1524,7 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   than its hole; other goals are solved after the declaration's unification
   and before the kernel check. a written `@d` bypasseth search: written `@`
   arguments fill the implicit slots not marked `@:` in declaration order,
-  whatever their types, and `@_` leaveth its slot to inference or search. an
+  whatever their types, and a bare `@` leaveth its slot to inference or search. an
   argument with no slot left is rejected.
 - an annotation is closed, as lean's declaration header is, so its goals are
   settled before the body: goals with known input heads are solved, and

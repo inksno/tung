@@ -8,7 +8,7 @@ show class monic: [@: object category; @b, @c: object; g: b → c; *] {
 
 ## `identity` is monic.
 bizen: [@: object category; @a: object;
-  (category~identity @object @_ @a) monic] {
+  (category~identity @object @ @a) monic] {
     g cancel h agree ^ >{transit, (g ▽_identity) symmetry, agree, h ▽_identity}
   }
 
@@ -27,7 +27,7 @@ bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c;
 ## a morphism with a retraction is monic.
 show let split
   : [@: object category; @a, @b: object; f: a → b; g: b → a;
-    p: (f ▽ g) = (category~identity @object @_ @a); f monic]
+    p: (f ▽ g) = (category~identity @object @ @a); f monic]
   ^ comatch {
     h₀ cancel h₁ agree ^ >{transit,
       (h₀ ▽_identity) symmetry,

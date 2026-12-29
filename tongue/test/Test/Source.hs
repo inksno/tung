@@ -300,6 +300,12 @@ rejectionTests =
     rejectContaining "a product domain must itself be a type" "annotation is not a type" (compile "let bad:[x:{y:* ^ y}; *] ^ *"),
     rejectContaining "a type cannot inhabit itself" "cannot unify * with v0" (compile "let bad:[u:*; u] ^ u"),
     rejectContaining "anonymous slots create no accessible binding" "`_` discardeth an input and is not a term" (compile "let bad:[A:*; _:A; A] ^ _"),
+    accepts "a bare `@` leaveth an implicit input to inference" (compile "let one:[@A:*; @B:*; a:A; b:B; A] ^ a let skipped:[A:*; B:*; a:A; b:B; A] ^ a one @ @B b let ended:[A:*; a:A; A] ^ a one @A @ a"),
+    -- the first `one` skippeth `@A` and taketh `B` as its written input.
+    rejectContaining "`@ B` is a skip and then an input" "cannot unify" (compile "let one:[@A:*; a:A; b:A; A] ^ a let bad:[A:*; B:*; a:A; b:A; A] ^ a one @ B"),
+    rejectContaining "`@_` skippeth no input" "a bare `@` leaveth an implicit one to inference or search" (compile "let one:[@A:*; a:A; A] ^ a let bad:[A:*; a:A; A] ^ a one @_"),
+    rejectContaining "a skipped input that nothing determineth is an error" "unknown" (compile "let one:[@A:*; @B:*; a:A; A] ^ a let bad:[A:*; a:A; A] ^ a one @A @"),
+    rejectContaining "a function discardeth an implicit input by name" "an input is discarded by '@_'" (compile "let bad:[@A:*; a:A; A] ^ {@, a ^ a}"),
     rejectContaining "local names do not escape their scope" "unknown name 'inside'" (compile "let local ^ (let inside ^ * yield inside) let outside ^ inside"),
     rejectContaining "a shadowing value cannot be resolved as the former type" "annotation is not a type" (compile "let bad:[@A:*; x:A; A] ^ (let A ^ x let y:A ^ x yield y)"),
     -- a top-level let is never generalised over its holes.

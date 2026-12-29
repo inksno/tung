@@ -110,7 +110,7 @@ most non-space, non-reserved characters may occur in names. punctuation:
 | `.`      | field projection, as `wight.name`   |
 | `^`      | names or patterns, then their body  |
 | `*`      | universe, only when standalone      |
-| `_`      | discarded input or pattern          |
+| `_`      | discarded input, or a lambda's hole |
 
 outside import paths, a name hath at most one `~`, with nonempty, slash-free
 parts. `‥`, `·`, `→`, and `=` are ordinary names; there is no general infix
@@ -157,6 +157,8 @@ that is itself an application is put in parentheses, as `a $ (m map)`. for value
   `{a, b ^ a + b}`. a nested application is a function of its own holes, so
   `+1 ‥ (+2 ‥ _)` giveth the outer `‥` a function. a lone `_` is no term; in
   patterns and binders `_` still discardeth an input.
+- `_` is never inferred: an implicit input is
+  [skipped](#implicit-arguments-and-polymorphism) by a bare `@`.
 
 evaluation is call-by-need: inputs, lets, globals, and constructor fields are
 shared and computed when inspected. `match` computeth only its selected branch,
@@ -323,8 +325,10 @@ also range over values.
 
 calls may supply implicit inputs: written `@` arguments fill implicit
 parameters in declaration order, even after value arguments, skipping those
-written `@:`, and a function without one rejecteth `@`. `@_` leaveth its input
-to inference or search. omitted inputs are inferred, or searched when their
+written `@:`, and a function without one rejecteth `@`. an `@` that toucheth
+nothing leaveth its input to inference or search, so `f @ x` skippeth one and
+giveth `x` as a written input, where `f @x` giveth `x` as the implicit one.
+`@_` is only a binder that discardeth its input. omitted inputs are inferred, or searched when their
 type applieth a class. a supplied input must have its declared type, even when
 unused.
 
@@ -333,7 +337,7 @@ let f: [@A, @B: *; a: A; _: B; A] ^ a
 'x' f empty
 'x' f @string empty
 'x' f @string @(string list) empty
-'x' f @_ @(string list) empty
+'x' f @ @(string list) empty
 ```
 
 type inputs carry no data at run time: the runner keepeth them only for
@@ -654,7 +658,7 @@ bizen: 𝟚 hath_≍ {
   `bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) ⇸ B} @(⇸ to_bifunctor)`.
 - a member's accessor taketh the class's parameters, then the dictionary as
   `@_:`, then the member's own inputs. a header requirement is `@:` there, so
-  `identity @* @_ @ℤ` nameth the objects' type, leaveth the dictionary to
+  `identity @* @ @ℤ` nameth the objects' type, leaveth the dictionary to
   search, and nameth the object.
 - a member is `name: type`, and commas part them. a law is a member whose type
   requireth a proof; it hath no separate syntax, is no rewrite rule, and is

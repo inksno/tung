@@ -9,9 +9,8 @@ show map, identity_map, map_map
 show class applicative: [F: [*; *]; *] F functor {
   unit               : [@A: *; A; A F],
   apply              : [@A, @B: *; A F; [A; B] F; B F],
-  apply_identity_unit: [@A: *; a: A F;
-    (a apply ((identity @* @_ @A) unit)) = a],
-  unit_apply_unit: [@A, @B: *; a: A; f: [A; B];
+  apply_identity_unit: [@A: *; a: A F; (a apply ((identity @* @ @A) unit)) = a],
+  unit_apply_unit    : [@A, @B: *; a: A; f: [A; B];
     ((a unit) apply (f unit)) = ((a f) unit)],
   apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
     <{apply, a, f unit, g unit} = (a apply (f ▽ g $ unit))],

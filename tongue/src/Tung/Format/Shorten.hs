@@ -107,7 +107,7 @@ shortenEta = rewritePieces \before -> \case
               [single] -> single
               _ | alone -> unwords kept
               _ -> "(" ++ unwords kept ++ ")"
-         in Just (opening {T.pieceText = " " ++ text ++ " "} : after)
+         in Just ((leading before opening) {T.pieceText = T.pieceText (leading before opening) ++ text ++ " "} : after)
   _ -> Nothing
   where
     closing = \case
@@ -159,7 +159,7 @@ shortenParens = rewritePieces \before -> \case
       -- a lambda that endeth a `match` head would be read as its rows.
       not (awaitsRows before && take 1 items == [TLBrace]),
       redundant before after items ->
-        Just (blanked opening : inside ++ blanked closer : after)
+        Just (leading before opening : inside ++ blanked closer : after)
   _ -> Nothing
   where
     redundant before after = \case
@@ -282,6 +282,10 @@ awaitsRows = \case
     | otherwise -> awaitsRows earlier
 
 -- a bracket that is dropped becometh a space, so no tokens join.
+-- a dropped opening leaveth no space after `@`, for `@ x` would be a skip.
+leading :: [Token] -> T.Piece -> T.Piece
+leading before piece = (blanked piece) {T.pieceText = if listToMaybe before == Just TAt then "" else " "}
+
 blanked :: T.Piece -> T.Piece
 blanked piece = piece {T.pieceText = " ", T.pieceKind = T.Space}
 
