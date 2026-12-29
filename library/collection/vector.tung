@@ -5,7 +5,6 @@ bring collection/list_theorem.tung
 bring equal.tung
 bring finite/natural_below.tung
 bring logic/and.tung
-bring mockingbird.tung
 bring number/natural.tung
 
 ## a list of exactly `n` values. its cardinality is in its type, so `head`
@@ -63,8 +62,8 @@ show let map: [@A, @B: *; @n: ℕ; A vector n; [A; B]; B vector n] ^ {
   a ‥ leftover, f ^ (a f) ‥ (leftover map f)
 }
 
-## mapping by `identity` tweaketh nothing.
-show let identity_map: [@A: *; @n: ℕ; l: A vector n; (l map identity) = l]
+## mapping by the identity tweaketh nothing.
+show let identity_map: [@A: *; @n: ℕ; l: A vector n; (l map {a ^ a}) = l]
   ^ match l {
     empty        ^ reflect,
     a ‥ leftover ^ (a ‥ _) leibnitz (leftover identity_map)

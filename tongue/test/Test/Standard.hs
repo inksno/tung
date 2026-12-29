@@ -784,15 +784,15 @@ moduleCases library =
   where
     compile source = compileWith library "module_test.tung" ("bring often.tung bring algebra/module.tung " ++ source)
 
--- `first` and `last` keep the leftmost and rightmost `some`, and `reverse`
--- swappeth a product's sides; `first` is no commutative product.
+-- `first` keepeth the leftmost `some`, and `reverse` swappeth a product's sides,
+-- so a reversed `first` keepeth the rightmost; `first` is no commutative product.
 carrierCases :: Library -> [Test]
 carrierCases library =
   [ normalisesAll
-      "first, last, and reversed carriers combine"
+      "first and reversed carriers combine"
       (compile "")
       [ ("((none first~make) · ((+1 some) first~make)) · ((+2 some) first~make)", "(+1 some) first~make"),
-        ("((+1 some) last_of) · (((+2 some) last_of) · (none last_of))", "(+2 some) last_of"),
+        ("(((+1 some) first~make) reverse~make) · ((((+2 some) first~make) reverse~make) · ((none first~make) reverse~make))", "((+2 some) first~make) reverse~make"),
         ("((+1 ‥ empty) reverse~make) · ((+2 ‥ empty) reverse~make)", "(+2 ‥ (+1 ‥ empty)) reverse~make"),
         ("((+1 ‥ empty) reverse~make) · one", "(+1 ‥ empty) reverse~make"),
         ("(((+3 multiplicative~make) · (+4 multiplicative~make)) /) unmake", "-7")
@@ -817,7 +817,7 @@ carrierCases library =
       compile "let bad: ℕ multiplicative ^ (3 multiplicative~make) /"
   ]
   where
-    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/group_add.tung bring algebra/group_multiply.tung bring type/first.tung bring type/last.tung bring collection/list.tung bring type/multiplicative.tung bring type/option.tung bring type/reverse.tung " ++ source)
+    compile source = compileWith library "carrier_test.tung" ("bring often.tung bring algebra/group_add.tung bring algebra/group_multiply.tung bring type/first.tung bring collection/list.tung bring type/multiplicative.tung bring type/option.tung bring type/reverse.tung " ++ source)
     bagCompile source = compileWith library "bag_test.tung" ("bring often.tung bring class/hath_cardinality.tung bring collection/bag.tung bring collection/list.tung bring finite/one.tung " ++ source)
 
 -- the discrete topology satisfieth every law, so every function out of it is

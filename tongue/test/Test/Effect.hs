@@ -13,7 +13,7 @@ import Tung.Source (inferSourceExpression, normaliseSourceExpression, parseSourc
 group :: IO [Test]
 group = do
   example <- fixtureSource "effect_loop.tung"
-  library <- loadLibrary ["_foreign.tung", "mockingbird.tung", "finite/one.tung", "type/option.tung", "logic/and.tung"]
+  library <- loadLibrary ["_foreign.tung", "finite/one.tung", "type/option.tung", "logic/and.tung"]
   pure (hostSchemaTests ++ yieldTests ++ tests library example)
 
 -- public erasure requireth a complete, validated typing judgement.
@@ -78,8 +78,8 @@ tests library example =
         (replicate 20000 ""),
     expectEq "a fast main may name itself" (Right (Right 0, "a\n")) $
       run (prelude ++ "fast main:𝟙 effect ^ read effect_bind {none ^ only effect_unit, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ main}}} ") ["a"],
-    expectEq "mockingbird's sage is a fast fixed point that loopeth until input endeth" (Right (Right 0, "a\nb\n")) $
-      run (prelude ++ "bring mockingbird.tung let main:𝟙 effect ^ {loop ^ read effect_bind {none ^ only effect_unit, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ loop}}}} sage ") ["a", "b"],
+    expectEq "a fast fixed point loopeth until input endeth" (Right (Right 0, "a\nb\n")) $
+      run (prelude ++ "fast sage: [@A: *; f: [A effect; A effect]; A effect] ^ (f sage) f let main:𝟙 effect ^ {loop ^ read effect_bind {none ^ only effect_unit, line some ^ (line write) effect_bind {_ ^ ('\\n' write) effect_bind {_ ^ loop}}}} sage ") ["a", "b"],
     expectEq "a fast declaration may be universe-polymorphic" (Right (Right 0, "xx")) $
       run
         ( prelude

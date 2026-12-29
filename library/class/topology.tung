@@ -2,7 +2,6 @@ bring equal.tung
 bring finite/two.tung
 bring finite/zero.tung
 bring homotopy/truth.tung
-bring mockingbird.tung
 bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 bring order/preimage.tung
@@ -55,8 +54,8 @@ show let ⊔_open
 show let continuous: [@: A topology; @: B topology; f: [A; B]; *]
   ^ [g: [B; truth]; g open; (f preimage g) open]
 
-## `identity` is continuous.
-show let identity_continuous: [@: A topology; (identity @A) continuous] ^ {
+## the identity is continuous.
+show let identity_continuous: [@: A topology; {a: A ^ a} continuous] ^ {
   _, f_open ^ f_open
 }
 

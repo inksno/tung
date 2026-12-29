@@ -14,7 +14,7 @@ const compiler = new CompilerBridge();
 compiler.configure(`${root}/tongue`, [], process.env.TUNG_EXECUTABLE);
 const samples = [
   ["path", readFileSync(`${root}/library/homotopy/path.tung`, "utf8")],
-  ["mockingbird", readFileSync(`${root}/library/mockingbird.tung`, "utf8")],
+  ["list", readFileSync(`${root}/library/collection/list.tung`, "utf8")],
   ...[1000, 5000].flatMap((size) =>
     [false, true].map((broken) => [
       `${size} ${broken ? "incomplete" : "complete"}`,

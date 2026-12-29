@@ -285,8 +285,6 @@ importedCases imports =
     evalOkWith "string cardinality counteth unicode code points" "bring often.tung bring type/string/operation.tung bring class/hath_cardinality.tung bring number/natural.tung yield ('aβ字' cardinality) to @ℤ" imports "eval ok: +3",
     evalOkWith "string split and join preserve empty fields" "bring often.tung bring type/string/operation.tung yield ('a,b,,c' split_string `,) join_with_string '.'" imports "eval ok: 'a.b..c'",
     evalOkWith "string words collapse whitespace runs" "bring often.tung bring type/string/operation.tung yield ' red\\tblue\\nred ' words_string $ join_with_string '.'" imports "eval ok: 'red.blue.red'",
-    evalOkWith "typed paths join components" "bring often.tung bring type/file_path.tung yield (('root' file_path~make) file_path~join ('leaf' file_path~make)) to @string" imports "eval ok: 'root/leaf'",
-    evalOkWith "time spans drive async sleep" "bring often.tung bring type/milliseconds.tung yield (0 milliseconds~make) sleep_for" imports "eval ok: only",
     evalOkWith "process captureth standard output" "bring often.tung bring effect/process.tung bring process/outcome.tung bring collection/list.tung bring logic/or.tung yield 'printf' process~run ('hello' ‥ empty) $ map { outcome ^ outcome map {result: process_outcome ^ result.output} }" imports "eval ok: ('hello' inject₁)",
     evalOkWith "arctan range is nonnegative" "bring _foreign.tung yield 0.0 arctan_float -1.0" imports "eval ok: 4.71238898038469",
     evalOkWith "fork and wait" "bring often.tung let work:ℤ effect ^ +42 unit yield work fork $ bind wait" imports "eval ok: (+42 some)",

@@ -255,7 +255,6 @@ describe("the normaliser's port", { concurrency: true }, () => {
       "library/class/functor/bifunctor.tung",
       "library/combinator.tung",
       "library/finite/one.tung",
-      "library/mockingbird.tung",
       "library/class/functor/applicative.tung",
       "tongue/test/fixture/list_family.tung",
     ],

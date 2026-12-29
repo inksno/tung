@@ -1,6 +1,5 @@
 bring equal.tung
 bring homotopy/truth.tung
-bring mockingbird.tung
 bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 
@@ -12,9 +11,9 @@ show let preimage
     truth]
   ^ {a ^ (a f) p}
 
-## the preimage by `identity` is the part.
+## the preimage by the identity is the subset itself.
 show let identity_preimage
-  : [@carrier: *; p: [carrier; truth]; ((identity @carrier) preimage p) = p]
+  : [@carrier: *; p: [carrier; truth]; ({a: carrier ^ a} preimage p) = p]
   ^ reflect
 
 ## the preimage by a composite is the preimage of the preimage.

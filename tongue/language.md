@@ -26,7 +26,7 @@ a `.tung` file containeth declarations, private unless shown:
 lets, types, bundles, constructors, classes, and members share one namespace, and a
 module declareth each top-level name once. declared names are unqualified.
 the library nameth the one constructor of a module's type `make`, read
-through the module as `file_path~make`, and the function that taketh a
+through the module as `dual~make`, and the function that taketh a
 one-field `make` apart `unmake`, as `dual~unmake`, and useth `hath_zero`
 beside member `zero`, to avoid collisions.
 
