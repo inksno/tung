@@ -45,8 +45,12 @@ tests =
           )
       inferSourceExpression program "(natural_tag:bool tag)",
     sameNormal "source identity transport computeth on reflexivity" (naturalSource ++ identitySource ++ transportSource) "transport" "{F:[nat; *] ^ {value:(zero F) ^ value}}",
-    rejectContaining "only a type or class hath a recursor" "'recur' cannot take it" $
+    rejectContaining "only a type hath a recursor" "'origin' is not a type, so 'recur' cannot take it" $
       compile (naturalSource ++ "let origin ^ zero let bad ^ recur origin "),
+    rejectContaining "a class hath no recursor" "'pointed' is read by its members, so 'recur' cannot take it" $
+      compile "class pointed: [A: *; *] { point: A } let bad ^ recur pointed ",
+    rejectContaining "a bundle hath no recursor" "'pair' is read by its members, so 'recur' cannot take it" $
+      compile "bundle pair: [A: *; *] { fore: A, hind: A } let bad ^ recur pair ",
     rejectContaining "a transparent alias cannot hide negative source recursion" "strictly positive" $
       compile
         ( naturalSource

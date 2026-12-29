@@ -16,7 +16,6 @@ lexCases =
     ("type composition useth ordinary brace tokens", ">{pair,ℤ,string}:*", [TBraceKeyword ">", TIdent "pair", TComma, TIdent "ℤ", TComma, TIdent "string", TRBrace, TColon, TKindStar]),
     ("an `@` that toucheth nothing is a skip", "@ a @a (@) @: @\n@{", [TSkip, TIdent "a", TAt, TIdent "a", TLParen, TSkip, TRParen, TAt, TColon, TSkip, TAt, TLBrace]),
     ("kind marker leaveth compound names intact", "@a:* ‥ …* magma~·", [TAt, TIdent "a", TColon, TKindStar, TIdent "‥", TIdent "…*", TIdent "magma~·"]),
-    ("the function arrow is an ordinary name", "ℤ → ℤ", [TIdent "ℤ", TIdent "→", TIdent "ℤ"]),
     ("minus signs an ℤ", "-1", [TInteger (-1)]),
     ("ℤ literals are arbitrary precision", "+123456789012345678901234567890", [TInteger 123456789012345678901234567890]),
     ("unsigned digits are a natural", "123456789012345678901234567890", [TNatural 123456789012345678901234567890]),
@@ -74,7 +73,6 @@ keywordToken = \case
   "bring" -> TImport
   "type" -> TType
   "bundle" -> TRecord
-  "effect" -> TIdent "effect"
   "yield" -> TYield
   "foreign" -> TForeign
   "class" -> TClass

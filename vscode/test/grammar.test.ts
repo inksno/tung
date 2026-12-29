@@ -63,7 +63,6 @@ test("textmate immediately scopeth lexical syntax", async () => {
     ["match value {x ^ x}", "match", "keyword.control.tung"],
     ["comatch {x ^ 1}", "comatch", "keyword.control.tung"],
     ["show bundle box: * {}", "bundle", "keyword.declaration.tung"],
-    ["let main: 𝟙 effect ^ only unit", "effect", "keyword.control.tung"],
     ["let proof ^ sorry", "sorry", "keyword.control.tung"],
     ["let gather ^ recur list", "recur", "keyword.control.tung"],
     ["@a:*", "*", "keyword.other.tung"],

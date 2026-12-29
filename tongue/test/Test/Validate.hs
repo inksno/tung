@@ -34,7 +34,7 @@ rejected =
     ("duplicate constructor", "top-level name repeateth 'hath_≍'", "type bad: * { hath_≍: bad, hath_≍: bad }"),
     ("duplicate class member", "top-level name repeateth 'op'", "class bad:[a:*; *] { op:[a; a], op:[a; a] }"),
     ("a law and a member share one namespace", "top-level name repeateth 'hath_≍'", "bring equal.tung class bad:[a:*; *] { hath_≍:[a; a], hath_≍:[x: a; (x hath_≍) = x] }"),
-    ("duplicate bizen member", "bizen member repeateth 'op'", "bizen:ℤ bad { x op ^ x, y op ^ y }")
+    ("duplicate bizen member", "the bizen repeateth 'op'", "bizen:ℤ bad { x op ^ x, y op ^ y }")
   ]
 
 validationOk :: String -> String -> Test

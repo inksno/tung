@@ -446,12 +446,15 @@ let braced: [@A: *; kind: string; item: A parser; (A list) parser]
   }
 
 # expressions
+let between: [from, rest: cursor list; e: expression; expression]
+  ^ match from consumed rest {
+    none      ^ e,
+    span some ^ span located e
+  }
+
 let spanned: [p: expression parser; expression parser]
   ^ place then {
-    from ^ p then {e ^ place then {rest ^ (match from consumed rest {
-      none      ^ e,
-      span some ^ span located e
-    }) succeed}}
+    from ^ p then {e ^ place then {rest ^ (from between rest e) succeed}}
   }
 
 # an expression without its spans at the head.
@@ -673,7 +676,8 @@ let parameter_single: parameter parser ^ (
             ty ^ (searched input none ty) mark_with (ty class_mark)
           }
       },
-    ('@' sign) ‥ _ ^
+    ('@' sign) ‥ _;
+    ('@ ' sign) ‥ _ ^
       'implicit parameters require \'@name:type\', \'@_:type\', or \'@:requirement\''
         fail,
     (w word) ‥ ((':' sign) ‥ _) ^ explicit named w 2,
@@ -734,6 +738,9 @@ let whole_pattern: expression parser ^ whole_expression changed as_pattern
 let row_item: (binder ∨ expression) parser ^ tokens then {
   ('@' sign) ‥ _ ^
     skip before ((implicit binder_named) then {b ^ (b inject₀) succeed}),
+  ('@ ' sign) ‥ _ ^
+    'a bare \'@\' skippeth an input of a call; an input is discarded by \'@_\''
+      fail,
   (_ word) ‥ ((':' sign) ‥ _) ^
     (explicit binder_named) then {b ^ (b inject₀) succeed},
   _ ^ whole_pattern then {e ^ (e inject₁) succeed}
@@ -925,7 +932,8 @@ let annotation_slot: (slot list) parser ^ (
     (binders ⸴ count) some ^
       (binders group_parameters count) then {l ^ (l ¨ bare_slot) succeed},
     none ^ tokens then {
-      ('@' sign) ‥ _              ^ named,
+      ('@' sign) ‥ _;
+      ('@ ' sign) ‥ _;
       (_ word) ‥ ((':' sign) ‥ _) ^ named,
       _                           ^ pattern_slots
     }
@@ -1522,7 +1530,7 @@ let atom_base: expression parser ^ (
         (w word) ‥ _ ^
           ('type' mark_next empty) before
             (skip before ((w eliminator) succeed)),
-        _ ^ 'expected a type or class name after \'recur\'' fail
+        _ ^ 'expected a type name after \'recur\'' fail
       }),
       'match'   ^ skip before match_body,
       'comatch' ^ skip before comatch_body,
@@ -1540,17 +1548,20 @@ let atom_base: expression parser ^ (
   }
 )
 
-# `.field` projections bind tighter than application.
+# `.field` projections bind tighter than application. each receiver keepeth its
+# own span.
 let atom: expression parser
-  ^ (atom_base then {e ^ {e: expression ^ tokens then {
-    ('.' sign) ‥ ((w word) ‥ _) ^ <{before,
-      skip,
-      'property' mark_next empty,
-      skip,
-      ((e projection w) inject₀) succeed
-    },
-    _ ^ (e inject₁) succeed
-  }} repeat e}) spanned
+  ^ (place then {
+    from ^ atom_base then {e ^ {e: expression ^ place then {rest ^ tokens then {
+      ('.' sign) ‥ ((w word) ‥ _) ^ <{before,
+        skip,
+        'property' mark_next empty,
+        skip,
+        (((from between rest e) projection w) inject₀) succeed
+      },
+      _ ^ (e inject₁) succeed
+    }}} repeat e}
+  }) spanned
 
 # the values of one application, up to what endeth an expression, or to an
 # opening brace where `to_brace` saith so.
@@ -1560,13 +1571,17 @@ let parts: [to_brace: 𝟚; (argument list) parser] ^ {
       l ^ <{⊔, l is_end, l stops, to_brace ⊓ (l starts '{')} if (match done {
         empty ^ 'expected an expression' fail,
         _     ^ ((done reverse) inject₁) succeed
-      }) ((l starts '@') if (skip before ((atom changed (match done {
-        (explicit given e) ‥ empty ^ match e bare {
-          universe ^ as_level,
-          _        ^ as_type
-        },
-        _ ^ as_type
-      })) then {e ^ (((implicit given e) ‥ done) inject₀) succeed})) (atom then {e ^ (((explicit given e) ‥ done) inject₀) succeed}))
+      })
+        ((l starts '@ ') if
+          (skip before ((((implicit given inferred) ‥ done) inject₀) succeed))
+          ((l starts '@') if (skip before ((atom changed (match done {
+            (explicit given e) ‥ empty ^ match e bare {
+              universe ^ as_level,
+              _        ^ as_type
+            },
+            _ ^ as_type
+          })) then {e ^ (((implicit given e) ‥ done) inject₀) succeed}))
+            (atom then {e ^ (((explicit given e) ‥ done) inject₀) succeed})))
     }
 } repeat empty
 
@@ -1821,7 +1836,8 @@ let first_failure
 let keyword_marks: [l: cursor list; mark list]
   ^ (l ¨ {c: cursor ^ match c.token {
     s sign ^
-      ((s ≍ '@') ⊔ (s ≍ '*')) if ((c.span role 'keyword' empty) ‥ empty) empty,
+      (((s ≍ '@') ⊔ (s ≍ '*')) ⊔ (s ≍ '@ ')) if
+        ((c.span role 'keyword' empty) ‥ empty) empty,
     _ ^ empty
   }}) flat
 

@@ -460,7 +460,7 @@ const collectFiles = (root: string, result: string[]) => {
     if (entry.isFile() && entry.name.endsWith(".tung")) result.push(file);
   }
 };
-// what the cubical primitives do, as a hover sheweth it.
+// what the built-in names are, as a hover sheweth it.
 const primitiveHelp = new Map([
   [
     "𝕀",
@@ -475,6 +475,7 @@ const primitiveHelp = new Map([
     "`A coerce r s a`, with `a: r A`, carrieth `a` along `A` to `s A`.",
   ],
   ["transport", "`A transport a` is `A coerce 0 1 a`."],
+  ["effect", "the type of an action the runner performeth."],
   [
     "compose",
     "`{i ^ {j = 0 ^ u, …}} compose r s a` composeth `a` from `r` to `s`, the sides fixing it on their faces.",

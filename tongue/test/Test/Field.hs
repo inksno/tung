@@ -108,17 +108,17 @@ tests library example =
         let nothing: empty ^ comatch {}
         bundle tagged: [@: A tag; *] { sure: (value @A) = (value @A) }
         """,
-    rejectContaining "a missing field cannot be projected" "hath no field 'height'" $
+    rejectContaining "a missing field cannot be projected" "hath no member 'height'" $
       extended "let bad ^ someone.height ",
-    rejectContaining "a type hath no fields, though its constructor nameth its input" "hath no field 'x'" $
+    rejectContaining "a type hath no fields, though its constructor nameth its input" "hath no member 'x'" $
       extended "type box: * { put: [x: ℤ; box] } let bad ^ (+1 put).x ",
-    rejectContaining "an accessor's hidden name cannot be written" "hath no field 'name'" $
+    rejectContaining "an accessor's hidden name cannot be written" "hath no member 'name'" $
       extended "let bad ^ someone wight.name ",
     rejectContaining "a comatch lacketh no field" "the comatch lacketh field 'eld' of bundle 'wight'" $
       extended "let bad: wight ^ comatch { name ^ 'a' } ",
     rejectContaining "a comatch hath no other field" "bundle 'wight' hath no field 'height'" $
       extended "let bad: wight ^ comatch { name ^ 'a', eld ^ +1, height ^ +2 } ",
-    rejectContaining "a comatch giveth each field once" "a comatch repeateth field 'eld'" $
+    rejectContaining "a comatch giveth each field once" "the comatch repeateth 'eld'" $
       extended "let bad: wight ^ comatch { name ^ 'a', eld ^ +1, eld ^ +2 } ",
     rejectContaining "a comatch's row is headed by its field" "expected a field, as name ^ value or a name ^ value" $
       extended "let bad: wight ^ comatch { 'a' ^ 'a' } ",

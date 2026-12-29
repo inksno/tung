@@ -185,7 +185,7 @@ rejected =
   [ ("literal type mismatch", "cannot unify string with ℤ", "let bad:ℤ ^ 'wrong'"),
     ("a hole belongeth to its innermost application", "cannot unify [nat", "type nat: * { zero: nat, succ: [nat; nat] } let bad:[nat; nat] ^ (_ succ) succ"),
     ("a lone hole is no term", "`_` discardeth an input and is not a term", "type nat: * { zero: nat } let bad:nat ^ _"),
-    ("a bizen oweth the laws of a parent it witnesseth", "bizen is missing member 'tagged'", "bring equal.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
+    ("a bizen oweth the laws of a parent it witnesseth", "the bizen lacketh member 'tagged'", "bring equal.tung class parent:[a:*; *] { tag:[a; ℤ], tagged:[x: a; (x tag) = (x tag)] } class child:[a:*; *] a parent {} bizen:ℤ child { _ tag ^ +1 }"),
     ("effect taketh a type argument", "annotation is not a type", "let bad:[effect; effect] ^ { x ^ x }"),
     ("an effect is not its result", "cannot unify ℤ effect with ℤ", effectPrelude ++ "let bad:ℤ ^ +1 unit"),
     ("an annotated member must satisfy its interface", "cannot unify string with ℤ", "class hath_copy:[a:*; *] { copy:[a; a] } bizen:ℤ hath_copy { copy ^ {x:string ^ x} }"),

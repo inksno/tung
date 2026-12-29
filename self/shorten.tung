@@ -125,10 +125,11 @@ let made: [k: kind; s: string; piece] ^ comatch {
 # a bracket that is dropped becometh a space, so no tokens join.
 let blank: piece ^ space made ' '
 
-# the inside of a bracket in the place of the whole.
-let spliced: [o: held; l: bit list; c: held; bit list] ^ >{·,
+# the inside of a bracket in the place of the whole, with `lead` for its
+# opening.
+let spliced: [o: held; l: bit list; c: held; lead: piece list; bit list] ^ >{·,
   o.before,
-  blank singly,
+  lead,
   o.after
 } put_before (>{·, c.before, blank singly, c.after} put_after l)
 
@@ -204,6 +205,13 @@ let ends_whole: string list ^ >{‥,
   empty
 }
 
+# what standeth in a dropped opening's place: a space, but nothing after `@`,
+# since `@ x` would be a skip.
+let lead: [at: beside_bit; piece list] ^ match at.previous {
+  none   ^ blank singly,
+  t some ^ (t is_sign '@') if empty (blank singly)
+}
+
 # whether what standeth there is a whole expression.
 let is_whole: [at: beside_bit; 𝟚] ^ (match at.previous {
   none   ^ nay,
@@ -271,12 +279,12 @@ let without_expansion: [l: bit list; (bit list) option] ^ (
   })
 )
 
-# a kept token of a lambda, with a space about it.
-let spaced: [b: bit; bit] ^ match b {
+# a kept token of a lambda, with `lead` before it and a space after.
+let spaced: [b: bit; lead: piece list; bit] ^ match b {
   h lone ^
     (comatch held {
       token  ^ h.token,
-      before ^ blank singly,
+      before ^ lead,
       own    ^ h.own,
       after  ^ blank singly
     }) lone,
@@ -296,16 +304,10 @@ let lambda_short
   : [o: held; l: bit list; inside: content; c: held; at: beside_bit;
     (bit list) option]
   ^ (at.waits ⊔ ((o is_inside_bare inside c) ∁)) if none
-    ((l without_expansion) map {
-      kept ^ (
-        let written: bit list ^ kept ¨ spaced
-        yield o.before put_before
-          (c.after put_after
-            (((1 ⊏ (kept cardinality)) ⊓ ((at is_whole) ∁)) if
-              ((('(' made_sign) bracket_of written (')' made_sign)) singly)
-              written))
-      )
-    })
+    ((l without_expansion) map {kept ^ (let written: bit list ^ match kept {
+      empty    ^ empty,
+      k ‥ rest ^ (k spaced (at lead)) ‥ (rest ¨ (_ spaced (blank singly)))
+    } yield o.before put_before (c.after put_after (((1 ⊏ (kept cardinality)) ⊓ ((at is_whole) ∁)) if ((('(' made_sign) bracket_of written (')' made_sign)) singly) written)))})
 
 # a product whose last item is a product of bare slots is that product's rest.
 let is_rest: [o: held; l: bit list; inside: content; c: held; at: beside_bit; 𝟚]
@@ -340,7 +342,7 @@ let is_redundant
 
 let bracket_short
   : [o: held; l: bit list; inside: content; c: held; at: beside_bit; bit list]
-  ^ (o is_rest l inside c at) if (o spliced l c)
+  ^ (o is_rest l inside c at) if (o spliced l c (at lead))
     ((o bracketed l inside c) singly)
 
 let bit_short: [b: bit; at: beside_bit; bit list] ^ match b {
@@ -353,7 +355,7 @@ let bit_short: [b: bit; at: beside_bit; bit list] ^ match b {
     '[' sign ^ o bracket_short l inside c at,
     '(' sign ^ (o is_redundant l inside c at) if (
       # a bracket alone in parentheses standeth where they stood.
-      let bare_bits ^ o spliced l c yield match bare_bits {
+      let bare_bits ^ o spliced l c (at lead) yield match bare_bits {
         (p bracketed k within d) ‥ empty ^
           ((p.token) is_sign '[') if (p bracket_short k within d at) bare_bits,
         _ ^ bare_bits

@@ -106,7 +106,7 @@ obtain environment names ty = do
 rebuild :: K.Environment -> Names -> N.Value -> StateT Building Elaboration (N.Value, [[Int]])
 rebuild environment names ty = do
   (family, levels, arguments, ClassInfo {classPieces}) <- lift (classApplication names ty >>= maybe (E.failure "a parent must apply a class") pure)
-  constructor <- lift (dictionaryConstructor environment family)
+  constructor <- lift (valueConstructor environment family)
   signature <- lift (inferCore emptyScope (Global constructor levels) >>= \start -> foldM (flip instantiated) start (map snd arguments))
   let parents (fields, dictionaries, paths, current) (index, held) = case held of
         Nothing -> do
@@ -239,7 +239,7 @@ closeBindings bindings body = foldr close body bindings
 -- the class's universe parameters stay rigid, so its accessors share them.
 mergedParents :: K.Environment -> Names -> SymbolId -> [Maybe String] -> [Expression] -> Elaboration [(Int, [[Int]], Term, Term)]
 mergedParents environment names family parameters parents = do
-  constructor <- dictionaryConstructor environment family
+  constructor <- valueConstructor environment family
   let Definition {definitionUniverses, definitionType} = globals environment Map.! constructor
       levels = map LParam [0 .. definitionUniverses - 1]
       Definition {definitionType = familyType} = globals environment Map.! family

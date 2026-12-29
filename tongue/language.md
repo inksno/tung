@@ -503,7 +503,8 @@ rather than refining `e`. when its result family cannot be inferred, write
 
 ### induction
 
-`recur name` is the eliminator of a type or class; `name` may be qualified,
+`recur name` is the eliminator of a type, but not of a class or a bundle,
+which is read by its members; `name` may be qualified,
 and other names are rejected. a single-family eliminator taketh implicit
 parameters, a motive, one method per constructor, indices, and the value:
 
@@ -541,8 +542,8 @@ a declaration:
 - the signature endeth in `*`. its slots before that are named parameters or
   class requirements; an unnamed slot, an index, is an error.
 - each field is `name: type`, and commas part them, as a `type`'s
-  constructors. a field's type may name the parameters and earlier fields. a repeated name is an error, but separate
-  bundles may share field names, and no field is a name of the module.
+  constructors. a field's type may name the parameters and earlier fields. a repeated
+  name is an error, but separate bundles may share field names, and no field is a name of the module.
 - a field's type cannot name the bundle itself, nor a type that nameth it: a
   recursive structure is a `type`.
 - a bundle may name parents between its signature and its brace, as a class
@@ -674,8 +675,8 @@ bizen: 𝟚 hath_≍ {
   instances, are rejected. members are checked in class order.
 - later members may use earlier ones; a member's own body referreth to its
   global accessor, so recursive methods need ordinary recursive helpers.
-- in a bizen an available parent dictionary taketh precedence; otherwise
-  supplied parent members construct the parent inline. a row named as a parent's
+- in a bizen a parent that search findeth taketh precedence, so rows for its
+  members are an error; otherwise they construct the parent inline. a row named as a parent's
   class giveth it whole, as `magma ^ m`, over what search would find; giving a
   parent both whole and by members is an error.
 

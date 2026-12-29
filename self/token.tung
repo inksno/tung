@@ -235,9 +235,11 @@ show let label_literal: [literal; string] ^ {
 
 let label: [token; string] ^ {
   _ word ^ 'name',
-  s sign ^ (s ≍ '*') if 'star' (((s is_keyword) if 'keyword ' 'symbol ') · s),
+  s sign ^
+    (s ≍ '*') if 'star'
+      ((s ≍ '@ ') if 'skip' (((s is_keyword) if 'keyword ' 'symbol ') · s)),
   l constant ^ l label_literal,
-  s brace ^ 'brace ' · s
+  s brace    ^ 'brace ' · s
 }
 
 # a float's length: digits, `.`, and digits.
@@ -252,6 +254,13 @@ let float_length: [l: unicode list; ℕ option] ^ (
     empty ^ none
   }
 )
+
+# whether an `@` before the list toucheth nothing, and so skippeth an input: its
+# sign is `@ `, and that of one that toucheth its input is `@`.
+let is_apart: [l: unicode list; 𝟚] ^ match l {
+  empty ^ yea,
+  c ‥ _ ^ (c is_space) ⊔ ((')]},;#$^' to @(unicode list)) has c)
+}
 
 # the token at a list's start, as the lexer's raw token parser taketh it,
 # and its length, or none.
@@ -301,7 +310,10 @@ let lex: [c: unicode; rest: unicode list; (token ∧ ℕ) option] ^ (
                 yea ^
                   (name qualified_well) if
                     ((((name to @string) named) ⸴ name_length) some) none,
-                nay ^ alone if (((((c ‥ empty) to @string) sign) ⸴ 1) some) none
+                nay ^
+                  alone if
+                    ((((((c ≍ `@) ⊓ (rest is_apart)) if '@ '
+                      ((c ‥ empty) to @string)) sign) ⸴ 1) some) none
               }
             }
           }

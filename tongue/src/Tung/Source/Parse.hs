@@ -635,7 +635,7 @@ atomBase tokens = case tokens of
   TIdent "_" : rest -> pure (Wildcard, rest)
   TSorry : rest -> pure (Sorry, rest)
   TRecur : token@(TIdent name) : rest -> markRole "type" [] token >> pure (Recur name, rest)
-  TRecur : rest -> failAt rest "expected a type or class name after 'recur'"
+  TRecur : rest -> failAt rest "expected a type name after 'recur'"
   TMatch : rest -> matchExpression rest
   TComatch : rest -> comatchExpression rest
   token@(TIdent name) : rest -> markRole "term" [] token >> pure (Name name, rest)

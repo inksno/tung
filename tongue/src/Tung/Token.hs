@@ -470,9 +470,8 @@ blockComment = C.string "/*" *> M.manyTill M.anySingle (C.string "*/")
 lexeme :: Lexer a -> Lexer a
 lexeme = L.lexeme spaceConsumer
 
--- `effect`, the type of actions, is lexed as a name but presented as a keyword.
 keywordNames :: [String]
-keywordNames = map fst keywordTokens ++ ["effect"]
+keywordNames = map fst keywordTokens
 
 isKeywordToken :: Token -> Bool
 isKeywordToken token = token `elem` map snd keywordTokens

@@ -49,7 +49,6 @@ elaborationTests =
     normal "an anonymous function is checked against its product" "let identity:[A:*; A; A] ^ {x ^ x}" "identity" explicitIdentity,
     normal "a lambda with typed binders inferreth its type" "let identity ^ {A:*, x:A ^ x}" "identity" explicitIdentity,
     normal "a lambda binder may be implicit" "let identity ^ {@A:*, x:A ^ x}" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
-    normal "function is an ordinary name" "let function:[A:*; x:A; A] ^ x" "function" explicitIdentity,
     normal "a local definition preserveth the outer type binding" "let local:[A:*; x:A; A] ^ (let y:A ^ x yield y)" "local" explicitIdentity,
     normal "a local type alias preserveth its surrounding implicit binder" "let identity:[@A:*; x:A; A] ^ (let B ^ A yield x)" "identity" (Lambda Implicit (Sort LZero) (Lambda Explicit (Local 0) (Local 0))),
     expectEq "lexical shadowing preserveth local capture beneath a binder" (Right [nested 1, nested 0]) $ do

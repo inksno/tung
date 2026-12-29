@@ -114,7 +114,7 @@
     "control-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:yield|match|comatch|effect|sorry|recur)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:yield|match|comatch|sorry|recur)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "keyword.control.tung"
         }
       ]

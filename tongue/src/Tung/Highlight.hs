@@ -58,7 +58,6 @@ sourceSyntaxSummary source =
     (tree, roles, scopes) = sourceSyntax source
     nodes = universe tree
     kind = \case
-      TIdent name | name `elem` keywordNames -> "keyword"
       TIdent _ -> "name"
       TText _ -> "string"
       TUnicode _ -> "character"

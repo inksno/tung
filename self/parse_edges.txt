@@ -258,3 +258,4 @@ class c: [a: b; F: [*; *]; *] a d, F e { m: a; n: m }↵class c: [a: b; F: [*; *
 bundle p: [a: b; *] a q { x: a, y: x r }↵type t: [a: b; *] { n: a t, k: [a; t] }
 let n: * ^ [a; b]↵let n: [a; *] ^ a k↵let n: [a; b] ^ c↵let n ^ {a ^ a}↵let n ^ (↵fast n: * ^ a↵
 bring a.b.tung c↵show c, d↵bring a↵axiom x: [a; b]↵axiom y: a b @c
+let a ^ b f @ @c @ d↵let a ^ b @, c↵let a ^ {@, b ^ b}↵let a: [@ b: c; b] ^ b↵let a: [@; b] ^ b↵let a ^ @ b↵let a ^ * @ b

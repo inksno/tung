@@ -109,11 +109,11 @@ const keywordHelp = new Map([
   ],
   [
     "axiom",
-    "assume a named constant of a type without a proof; `--check` lists it, `--no-sorry` alloweth it, and `--no-axiom` refuseth it in a proof check.",
+    "assume a named constant of a type without a proof; `--check` listeth it, `--no-sorry` alloweth it, and `--no-axiom` refuseth it in a proof check.",
   ],
   [
     "recur",
-    "name the eliminator of a type or class: `motive recur name methods target` performeth structural induction.",
+    "name the eliminator of a type: `motive recur name methods target` performeth structural induction.",
   ],
   [
     "class",
@@ -133,7 +133,6 @@ const keywordHelp = new Map([
     "fast",
     "declare an annotated effect whose body may call it without bound; checking never unfoldeth it.",
   ],
-  ["effect", "the primitive type of an action the runner performeth."],
   ["type", "declare an inductive type and its constructors."],
   [
     "bundle",

@@ -30,3 +30,4 @@ type f: * {a # z↵: b, c: d}
 let a ^ /* one   ↵   two */ b /* three ↵ four */
 let f: [(f a): A; (g b): A; @C: *; @D: *; [B; C]] ^ {(a) ^ ((a b)), (b) ^ ({x ^ m t x} k)}
 let a ^ <{f, (a), (b c), {d ^ d g}}↵let b ^ 'a long text that runneth on' f 'a long text that runneth on' g 'and on'
+let a ^ f @(x) @ (x) @ @({b ^ b g}) @{b ^ b g} @ {b ^ b g} (b f @ ) @↵let b ^ (a @↵)

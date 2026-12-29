@@ -289,13 +289,8 @@ inheritedFields :: SourceProgram -> ConstructorDeclaration -> Either SourceFailu
 inheritedFields SourceProgram {programEnvironment, globalNames} constructor =
   concat <$> for [(marked, name) | Just fields <- [constructorRecord constructor], Parameter {parameterName = Just marked@(mark : _), parameterType} <- fields, mark == parentMark, Just name <- [headName parameterType]] \(marked, name) -> do
     family <- Error.fromString (resolveVisible name globalNames)
-    fields <- maybe (Error.failure ("a bundle's parent must apply a bundle, and '" ++ name ++ "' is none")) Right (bundleFields (globals programEnvironment) family)
-    pure [(fieldName, if fieldHoldsParent then Nothing else Just (InheritedName marked fieldPath (lookupName fieldName globalNames))) | BundleField {..} <- fields]
-  where
-    headName = \case
-      Application function _ -> headName function
-      Name name -> Just name
-      _ -> Nothing
+    fields <- maybe (Error.failure ("a bundle's parent must apply a bundle, and '" ++ name ++ "' is none")) Right (if Map.member family (nameClasses globalNames) then Nothing else membersOf (globals programEnvironment) globalNames family)
+    pure [(memberName, if memberHoldsParent then Nothing else Just (InheritedName marked memberPath (lookupName memberName globalNames))) | Member {..} <- fields]
 
 insertInductive :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertInductive owner program declaration = insertInductives owner program [] [(Nothing, declaration)]
@@ -572,16 +567,10 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   where
     classOf parent current = maybe (failure "a parent must apply a class") pure (classSymbol parent current)
     isClass current = isJust . (`classSymbol` current)
-    classSymbol ty current = case ty of
-      Application (Name name) _ -> named name
-      Name name -> named name
-      _ -> Nothing
-      where
-        named name
-          | Just (FreshName symbol _) <- lookupName name (globalNames current),
-            Map.member symbol (nameClasses (globalNames current)) =
-              Just symbol
-          | otherwise = Nothing
+    classSymbol ty current =
+      case headName ty >>= (`lookupName` globalNames current) of
+        Just (FreshName symbol _) | Map.member symbol (nameClasses (globalNames current)) -> Just symbol
+        _ -> Nothing
 insertClass _ _ _ = failure "expected class declaration"
 
 -- `B: * out` marketh a parameter that instance search findeth.
@@ -690,4 +679,4 @@ lowerDictionary SourceProgram {..} = bindHeader
           (annotation, current, next) <- bindQuoted scope name domain codomain
           Core.Lambda Implicit annotation <$> bindHeader current next rest rows
         N.VPi Explicit _ _ -> E.failure "a bizen type taketh only implicit parameters"
-        target -> dictionary programEnvironment globalNames BizenRows scope target rows
+        target -> comatch programEnvironment globalNames BizenRows scope target rows

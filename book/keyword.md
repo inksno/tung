@@ -124,7 +124,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `random`                    | `_foreign.tung`                           | an effect giving a float from `0` up to, but not, `1`.                                         |
 | `read`                      | `_foreign.tung`                           | read a line of input, or none once input endeth.                                               |
 | `reciprocate`               | `algebra/linear/reciprocal.tung`          | the reciprocal of a square matrix whose determinant hath a reciprocal.                         |
-| `recur`                     | syntax                                    | name the eliminator of a type or class.                                                        |
+| `recur`                     | syntax                                    | name the eliminator of a type.                                                                 |
 | `reflect`                   | `equal.tung`                              | the proof that a value equaleth itself.                                                        |
 | `ring`                      | `algebra/ring.tung`                       | a semiring with negation.                                                                      |
 | `ring_division`             | `algebra/ring_division.tung`              | a ring in which every value but `zero` hath a reciprocal.                                      |

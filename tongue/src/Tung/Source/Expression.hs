@@ -11,7 +11,7 @@ module Tung.Source.Expression
     bindDefinitionRequirements,
     RowsOf (..),
     rowsByName,
-    dictionary,
+    comatch,
   )
 where
 
@@ -20,7 +20,7 @@ import Data.Bifunctor (first)
 import Data.Foldable (fold, traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
+import Data.Maybe (fromMaybe, isJust, isNothing, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
@@ -30,7 +30,7 @@ import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
 import Tung.Core.Universe qualified as U
-import Tung.Identity (SymbolId (..), inductionSymbol, recordFields, recordParents)
+import Tung.Identity (SymbolId (..), inductionSymbol)
 import Tung.Primitive (equivalenceId)
 import Tung.Source.Dictionary
 import Tung.Source.Environment
@@ -133,7 +133,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
   Name name
     | Nothing <- elemIndex (Just name) locals,
       Just (InheritedName parent path earlier) <- lookupName name names -> case elemIndex (Just parent) locals of
-        Just index -> inferCore scope (Local index) >>= \ty -> foldM (projectField environment scope) (Local index, ty) path
+        Just index -> inferCore scope (Local index) >>= \ty -> foldM (projectMember environment scope) (Local index, ty) path
         -- before its parent, the name is not yet inherited.
         Nothing -> inferExpression environment (maybe (withoutName name) (insertName name) earlier names) scope (Name name)
   Name name -> do
@@ -150,10 +150,11 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     (term,) <$> inferCore scope term
   Recur name -> do
     family <- E.fromEither (resolveVisible name names)
+    when (isJust (familyShape (globals environment) names family)) (E.failure ("'" ++ name ++ "' is read by its members, so 'recur' cannot take it"))
     term <- case Map.lookup (inductionSymbol family) (globals environment) of
       Just Definition {definitionUniverses, definitionBody = Eliminator _} ->
         Global (inductionSymbol family) <$> E.freshLevels definitionUniverses
-      _ -> E.failure ("'" ++ name ++ "' is not a type or class, so 'recur' cannot take it")
+      _ -> E.failure ("'" ++ name ++ "' is not a type, so 'recur' cannot take it")
     (term,) <$> inferCore scope term
   Universe -> do
     level <- E.freshLevel
@@ -248,16 +249,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     level <- E.freshLevel
     (ty, tyValue) <- E.newMeta context (N.VSort level)
     pure (Apply Implicit (Global H.sorrySymbol [level]) ty, tyValue)
-  Projection record name -> do
-    value@(_, ty) <- inferExpression environment names scope record
-    let missing = E.failure ("the value hath no field '" ++ name ++ "'")
-    E.force ty >>= \case
-      N.VConstant family _ _
-        | Map.member family (nameClasses names) ->
-            classMember environment names scope value family name
-        | Just path <- listToMaybe [fieldPath | BundleField {fieldName, fieldPath} <- fold (bundleFields (globals environment) family), fieldName == name] ->
-            foldM (projectField environment scope) value path
-      _ -> missing
+  Projection value name -> inferExpression environment names scope value >>= \inferred -> member environment names scope inferred name
   -- `_` only discardeth an input; it is no term or type.
   Wildcard -> E.failure "`_` discardeth an input and is not a term"
   Inferred -> do
@@ -265,9 +257,9 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     (term, _) <- E.newMeta (scopeContext scope) (N.VSort level)
     pure (term, N.VSort level)
   Cases _ -> E.failure "a case function needs a type annotation"
-  Comatch (Just annotation) fields -> do
+  Comatch (Just annotation) rows -> do
     (_, target) <- inferAnnotation environment names scope annotation
-    comatch environment names scope target fields
+    (,target) <$> (comatch environment names ComatchRows scope target =<< rowsByName ComatchRows rows)
   Comatch Nothing _ -> E.failure "a comatch without a type needeth an expected type"
   -- without an expected type, every row shareth one inferred result type.
   Match scrutinees rows -> do
@@ -291,72 +283,42 @@ placeholderLambda function arguments
       argument -> (index, argument)
     name index = '#' : show (index :: Int)
 
--- `value.field` applieth the accessor its type declared, found by the
--- value's type.
-projectField :: K.Environment -> Scope -> (Term, N.Value) -> String -> Elaboration (Term, N.Value)
-projectField environment scope (term, ty) name = do
-  accessor <-
-    E.force ty >>= \case
-      N.VConstant family _ _
-        | let accessor = fieldAccessor family name,
-          Just definition <- Map.lookup accessor (globals environment) ->
-            pure (accessor, definition)
-      _ -> E.failure ("the value hath no field '" ++ name ++ "'")
-  levels <- E.freshLevels (definitionUniverses (snd accessor))
-  let function = Global (fst accessor) levels
-  functionType <- inferCore scope function
-  -- the value only instantiateth the field's type, so it stayeth folded:
-  -- `(s make z).law` forced would name the quotient
-  -- eliminator `make` is stuck in.
-  value <- evalArgument scope term
-  let project applied current =
-        E.force current >>= \case
-          N.VPi Implicit domain codomain -> do
-            (hole, holeValue) <- E.newMeta (scopeContext scope) domain
-            E.instantiate codomain holeValue >>= project (Apply Implicit applied hole)
-          N.VPi Explicit domain codomain -> do
-            E.unify (scopeContext scope) domain ty
-            (Apply Explicit applied term,) <$> E.instantiate codomain value
-          _ -> E.failure "a field accessor requireth its value"
-  project function functionType
-
--- every way from a class's dictionary to a member, or to a parent whole, by the
--- parent's class name.
-memberPaths :: Names -> SymbolId -> String -> [[SymbolId]]
-memberPaths names family name
-  | Just ClassInfo {classMembers, classParents} <- Map.lookup family (nameClasses names) =
-      if name `elem` classMembers
-        then [[family {symbolName = name}]]
-        else concat [if symbolName parent == name then [[accessor]] else map (accessor :) (memberPaths names parent name) | (index, parent) <- zip [1 ..] classParents, let accessor = parentAccessor family index]
-  | otherwise = []
-
--- parents that share an ancestor lead to one member by several ways. two that
--- hold a class at different arguments lead to two, and the name telleth not
--- which.
-classMember :: K.Environment -> Names -> Scope -> (Term, N.Value) -> SymbolId -> String -> Elaboration (Term, N.Value)
-classMember environment names scope value family name = case memberPaths names family name of
-  [] -> E.failure ("the value hath no member '" ++ name ++ "'")
-  first : others -> do
-    member@(term, ty) <- along first
-    found <- evalArgument scope term
-    forM_ others \path -> do
-      (otherTerm, otherType) <- along path
-      other <- evalArgument scope otherTerm
-      E.attempt (E.unify (scopeContext scope) ty otherType >> E.unify (scopeContext scope) found other)
-        >>= maybe (E.failure ("the value hath several members '" ++ name ++ "'; project the parent first")) pure
-    pure member
+-- `value.member`, found by the value's type. a bundle reacheth a field by one
+-- way, but a class's parents that share an ancestor lead to one member by
+-- several. two that hold a class at different arguments lead to two, and the
+-- name telleth not which.
+member :: K.Environment -> Names -> Scope -> (Term, N.Value) -> String -> Elaboration (Term, N.Value)
+member environment names scope value@(_, valueType) name = do
+  reached <-
+    E.force valueType >>= \case
+      N.VConstant family _ _ -> pure [memberPath | Member {..} <- fold (membersOf (globals environment) names family), memberName == name]
+      _ -> pure []
+  case reached of
+    [] -> E.failure ("the value hath no member '" ++ name ++ "'")
+    first' : others -> do
+      found@(term, ty) <- along first'
+      forM_ others \path -> do
+        (otherTerm, otherType) <- along path
+        same <- E.attempt do
+          E.unify (scopeContext scope) ty otherType
+          given <- evalArgument scope term
+          evalArgument scope otherTerm >>= E.unify (scopeContext scope) given
+        when (isNothing same) (E.failure ("the value hath several members '" ++ name ++ "'; project the parent first"))
+      pure found
   where
     along = foldM (projectMember environment scope) value
 
--- `value.member` giveth a class's accessor the dictionary that search would
--- find: the class's parameters come first, fixed by the dictionary's type.
+-- one accessor, applied to the family's parameters, which the value's type
+-- fixeth, and then to the value. the value only instantiateth the member's
+-- type, so it stayeth folded: `(s make z).law` forced would name the quotient
+-- eliminator `make` is stuck in.
 projectMember :: K.Environment -> Scope -> (Term, N.Value) -> SymbolId -> Elaboration (Term, N.Value)
 projectMember environment scope (term, ty) accessor = do
   parameters <-
     E.force ty >>= \case
       N.VConstant _ _ arguments -> pure arguments
-      _ -> E.failure "a class's member requireth its dictionary"
-  Definition {definitionUniverses} <- maybe (E.failure "missing class accessor") pure (Map.lookup accessor (globals environment))
+      _ -> E.failure "a member is read from a class's or a bundle's value"
+  Definition {definitionUniverses} <- maybe (E.failure "missing accessor") pure (Map.lookup accessor (globals environment))
   levels <- E.freshLevels definitionUniverses
   let function = Global accessor levels
   functionType <- inferCore scope function
@@ -366,73 +328,16 @@ projectMember environment scope (term, ty) accessor = do
           N.VPi plicity domain codomain -> do
             (hole, holeValue) <- E.newMeta (scopeContext scope) domain
             (Apply plicity applied hole,) <$> E.instantiate codomain holeValue
-          _ -> E.failure "a class accessor requireth its parameters"
+          _ -> E.failure "an accessor requireth its parameters"
   (applied, rest) <- foldM parameter (function, functionType) parameters
   E.force rest >>= \case
     N.VPi plicity domain codomain -> do
       E.unify (scopeContext scope) domain ty
       (Apply plicity applied term,) <$> E.instantiate codomain value
-    _ -> E.failure "a class accessor requireth its dictionary"
+    _ -> E.failure "an accessor requireth its value"
 
--- `comatch` applieth the bundle's hidden constructor to the fields in their
--- declared order. a parent not given whole is a comatch of the rows that name
--- its fields. the bundle's parameters come from its type, so each field is
--- checked against its declared type at them.
-comatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument], Expression)] -> Elaboration (Term, N.Value)
-comatch environment names scope target written = do
-  forced <- E.force target
-  case forced of
-    N.VConstant family _ _ | Map.member family (nameClasses names) -> (,target) <$> (dictionary environment names ComatchRows scope target =<< rowsByName ComatchRows written)
-    _ -> bundleComatch environment names scope target written
-
-bundleComatch :: K.Environment -> Names -> Scope -> N.Value -> [(Expression, [Argument], Expression)] -> Elaboration (Term, N.Value)
-bundleComatch environment names scope target written = do
-  forced <- E.force target
-  (family, arguments, constructor, fields) <- case forced of
-    N.VConstant family _ arguments
-      | Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family (globals environment),
-        Just fields <- recordFields constructor ->
-          pure (family, arguments, constructor, fields)
-    _
-      | isJust (E.metaSpine forced) -> E.failure "a comatch needeth a known bundle or class type; write it before the fields"
-      | otherwise -> E.failure "a comatch buildeth a bundle or a class's value, and this type is neither"
-  let given = [(name, (field, (inputs, value))) | (field@(Name name), inputs, value) <- written]
-      record = "bundle '" ++ K.symbolName family ++ "'"
-      parents = recordParents constructor
-      -- each reachable field, with the bundle's own field it lieth in.
-      owners = [(fieldName, owner) | BundleField {fieldName, fieldPath = owner : _} <- fold (bundleFields (globals environment) family)]
-      within owner = [row | row@(Name name, _, _) <- written, lookup name owners == Just owner, name /= owner]
-  forM_ (take 1 (repeatedNames (map fst given))) \name -> E.failure ("a comatch repeateth field '" ++ name ++ "'")
-  forM_ given \(name, (field, _)) -> do
-    unless (name `elem` map fst owners) (maybe id E.located (expressionSpan field) (E.failure (record ++ " hath no field '" ++ name ++ "'")))
-    when (name `elem` fields) (forM_ (expressionSpan field) \span -> E.recordName span (fieldAccessor family name))
-  values <- forM fields \name -> case (lookup name given, within name) of
-    (Just _, (Name inner, _, _) : _) -> E.failure ("the comatch giveth '" ++ name ++ "' whole, so it cannot give its field '" ++ inner ++ "' too")
-    (Just (_, value), _) -> pure value
-    (Nothing, rows) | name `elem` parents -> pure ([], Comatch Nothing rows)
-    _ -> E.failure ("the comatch lacketh field '" ++ name ++ "' of " ++ record)
-  levels <- E.freshUniverses constructor
-  constructorType <- inferCore scope (Global constructor levels)
-  (term, ty) <- foldM (applyParameter scope) (Global constructor levels, constructorType) arguments
-  functions <- fieldFunctions (depth scope) ty values
-  (built, actual) <- applyTo environment names scope (Just target) term ty (map (Argument Explicit) functions) []
-  E.unify (scopeContext scope) actual target
-  pure (built, target)
-  where
-    fieldFunctions level ty = \case
-      values | all (null . fst) values -> pure (map snd values)
-      [] -> pure []
-      (inputs, value) : rest ->
-        E.force ty >>= \case
-          N.VPi _ domain codomain -> do
-            function <- rowFunction level domain inputs value
-            next <- E.instantiate codomain (N.VNeutral (N.NLocal level))
-            (function :) <$> fieldFunctions (level + 1) next rest
-          _ -> E.failure "a bundle's constructor taketh its fields after its parameters"
-
--- what a class's rows are written in. in a bizen a member's name, in the rows
--- after it, is the value just given; a comatch's rows see no other, as a
--- bundle's.
+-- what rows are written in. in a bizen a member's name, in the rows after it,
+-- is the value just given; a comatch's rows see no other.
 data RowsOf = BizenRows | ComatchRows
   deriving stock (Eq)
 
@@ -441,12 +346,14 @@ rowsKind = \case
   BizenRows -> "bizen"
   ComatchRows -> "comatch"
 
--- a class's rows by their members. each is given once.
-rowsByName :: RowsOf -> [(Expression, [Argument], Expression)] -> Elaboration (Map.Map String (Expression, [Argument], Expression))
+type Rows = Map.Map String (Expression, [Argument], Expression)
+
+-- rows by their members. each is given once.
+rowsByName :: RowsOf -> [(Expression, [Argument], Expression)] -> Elaboration Rows
 rowsByName rowsOf = foldM add Map.empty
   where
     add given row@(written, _, _) = case written of
-      Name name | Map.member name given -> atName written (rowsKind rowsOf ++ " member repeateth '" ++ name ++ "'")
+      Name name | Map.member name given -> atName written ("the " ++ rowsKind rowsOf ++ " repeateth '" ++ name ++ "'")
       Name name -> pure (Map.insert name row given)
       _ -> atName written ("a " ++ rowsKind rowsOf ++ "'s member needeth a name")
 
@@ -454,77 +361,90 @@ rowsByName rowsOf = foldM add Map.empty
 atName :: Expression -> String -> Elaboration a
 atName written = maybe id E.located (expressionSpan written) . E.failure
 
--- a class's dictionary from its rows, through the class's checked constructor.
--- constructor domains type the members. each supplied one becometh an ordinary
--- let, in constructor order, so later ones see earlier values and types. its own
--- right-hand side still seeth the global accessor. no retry changeth how a
--- source name is resolved.
-dictionary :: K.Environment -> Names -> RowsOf -> Scope -> N.Value -> Map.Map String (Expression, [Argument], Expression) -> Elaboration Term
-dictionary environment names rowsOf outer expected given = do
-  (_, term, used, bindings) <- build outer expected given
+-- a class's or a bundle's value from its rows, through its checked
+-- constructor, whose domains type the members. in a bizen each supplied one
+-- becometh an ordinary let, in constructor order, so later ones see earlier
+-- values and types. its own right-hand side still seeth the global accessor. no
+-- retry changeth how a source name is resolved.
+comatch :: K.Environment -> Names -> RowsOf -> Scope -> N.Value -> Rows -> Elaboration Term
+comatch environment names rowsOf outer expected given = do
+  (family, _, _, shape) <- shaped expected
+  forM_ (take 1 (Map.toList (given `Map.withoutKeys` reached family))) \(name, (written, _, _)) ->
+    atName written (titled family shape ++ " hath no " ++ memberNoun shape ++ " '" ++ name ++ "'")
+  (_, term, used, bindings) <- build outer expected
   forM_ (take 1 (Map.toList (given `Map.withoutKeys` used))) \(name, (written, _, _)) ->
-    atName written ("'" ++ name ++ "' is not a member of this class or a parent it witnesseth")
+    atName written ("the bizen cannot give '" ++ name ++ "', since the parent that holdeth it already hath a bizen")
   pure (foldr (uncurry Let) term bindings)
   where
-    classes = nameClasses names
     kind = rowsKind rowsOf
-    build scope target definitions = do
-      (family, familyLevels, arguments, info) <- classApplication names target >>= maybe (E.failure "a bizen type must end in a class application") pure
-      constructor <- dictionaryConstructor environment family
-      ty <- inferCore scope (Global constructor familyLevels)
-      (function, signature) <- foldM (applyParameter scope) (Global constructor familyLevels, ty) arguments
-      let typeOf = parentType environment family familyLevels (map snd arguments)
-      (current, term, used, bindings) <- parents typeOf scope function signature [] [] (zip3 [1 ..] (classParents info) (classPieces info)) (classMembers info) definitions
-      result <- inferCore current term
-      E.unify (scopeContext current) result target
-      pure (current, term, used, bindings)
-    -- each parent becometh one ordinary let. a whole parent is the next
-    -- field; a merged one giveth its pieces to the next fields, and what it
-    -- shareth with the parents before it must be theirs.
-    parents _ scope term ty _ _ [] pending definitions = members scope term ty pending definitions
-    parents typeOf scope term ty held dictionaries ((index, parentFamily, piece) : rest) pending definitions = do
-      domain <- case piece of
-        Nothing -> fst <$> E.ensurePi Implicit ty
-        Just _ -> typeOf held dictionaries index
-      (current, argument, used, bindings) <- parent scope domain definitions
-      annotation <- quoteFolded current domain
+    reached = reachedNames (globals environment) names
+    titled family shape = (if shapeIsClass shape then "class '" else "bundle '") ++ K.symbolName family ++ "'"
+    shaped target =
+      E.force target >>= \case
+        N.VConstant family levels arguments
+          | Just shape <- familyShape (globals environment) names family,
+            shapeIsClass shape || rowsOf == ComatchRows ->
+              pure (family, levels, arguments, shape)
+        other
+          | rowsOf == BizenRows -> E.failure "a bizen type must end in a class application"
+          | isJust (E.metaSpine other) -> E.failure "a comatch needeth a known bundle or class type; write it before the fields"
+          | otherwise -> E.failure "a comatch buildeth a bundle or a class's value, and this type is neither"
+    build scope target = do
+      (family, levels, arguments, shape) <- shaped target
+      constructor <- valueConstructor environment family
+      ty <- inferCore scope (Global constructor levels)
+      (function, signature) <- foldM (applyParameter scope) (Global constructor levels, ty) arguments
+      let typeOf = parentType environment family levels (map snd arguments)
+      (inner, held, rest, _, _, above, usedAbove) <- foldM (parent typeOf (shapeIsClass shape)) (scope, function, signature, [], [], [], Set.empty) (zip [1 ..] (shapeParents shape))
+      (final, term, _, below) <- foldM (memberRow family shape) (inner, held, rest, []) (shapeMembers shape)
+      pure (final, term, Set.union usedAbove (Set.fromList (shapeMembers shape)), above ++ below)
+    slot ty =
+      E.force ty >>= \case
+        N.VPi plicity domain codomain -> pure (plicity, domain, codomain)
+        _ -> E.failure "invalid constructor"
+    -- a parent held whole is the constructor's next input. a merged one giveth
+    -- its pieces to the next inputs, and what it shareth with the parents
+    -- before it must be theirs. a class's parents are bound, so that a
+    -- dictionary still being sought is read through one local.
+    parent typeOf bindeth (scope, term, ty, held, values, before, usedBefore) (index, Parent {..}) = do
+      domain <- maybe ((\(_, domain, _) -> domain) <$> slot ty) (const (typeOf held values index)) parentPieces
+      (current, argument, usedHere, bindings) <- parentValue scope parentName parentFamily domain
       value <- evalArgument current argument
-      let bound = define current Nothing value domain
-          field (applied, currentType, values) path = do
-            let projection = projected path (Local 0)
-            actual <- inferCore bound projection
-            (plicity, wanted, codomain) <-
-              E.force currentType >>= \case
-                N.VPi plicity wanted codomain -> pure (plicity, wanted, codomain)
-                _ -> E.failure "invalid class constructor"
-            unless (null path) (agreeing bound parentFamily actual wanted)
-            fieldValue <- evalArgument bound projection
-            next <- E.instantiate codomain fieldValue
-            pure (Apply plicity applied projection, next, values ++ [fieldValue])
-      (applied, next, values) <- foldM field (shiftTerm (depth current - depth scope + 1) term, ty, held) (fromMaybe [[]] piece)
-      (final, body, later, following) <- parents typeOf bound applied next values (dictionaries ++ [value]) rest pending definitions
-      pure (final, body, Set.union used later, bindings ++ [(annotation, argument)] ++ following)
+      let outward = depth current - depth scope
+          used = Set.union usedBefore usedHere
+      if not bindeth
+        then do
+          (plicity, _, codomain) <- slot ty
+          next <- E.instantiate codomain value
+          pure (current, Apply plicity (shiftTerm outward term) argument, next, held ++ [value], values ++ [value], before ++ bindings, used)
+        else do
+          annotation <- quoteFolded current domain
+          let bound = define current Nothing value domain
+              piece (applied, currentType, pieces) path = do
+                let projection = projected path (Local 0)
+                actual <- inferCore bound projection
+                (plicity, wanted, codomain) <- slot currentType
+                unless (null path) (agreeing bound parentFamily actual wanted)
+                pieceValue <- evalArgument bound projection
+                next <- E.instantiate codomain pieceValue
+                pure (Apply plicity applied projection, next, pieces ++ [pieceValue])
+          (applied, next, pieces) <- foldM piece (shiftTerm (outward + 1) term, ty, held) (fromMaybe [[]] parentPieces)
+          pure (bound, applied, next, pieces, values ++ [value], before ++ bindings ++ [(annotation, argument)], used)
     agreeing scope family actual wanted =
       E.attempt (E.unify (scopeContext scope) actual wanted)
         >>= maybe (E.failure ("the parent '" ++ displayName names family ++ "' doth not share the dictionaries of the parents before it")) pure
-    parent scope domain definitions = do
-      applied <- classApplication names domain
-      let family = fmap (\(symbol, _, _, _) -> symbol) applied
-          inline = Set.intersection (Map.keysSet definitions) (maybe Set.empty (inheritedMembers Set.empty) family)
-      case family >>= \symbol -> Map.lookup (symbolName symbol) definitions of
-        -- a row named as the parent giveth it whole.
-        Just (written@(Name name), inputs, value) -> do
-          forM_ (take 1 (Set.toList inline)) \inner -> atName written ("the " ++ kind ++ " giveth '" ++ name ++ "' whole, so it cannot give its member '" ++ inner ++ "' too")
-          source <- rowFunction (depth scope) domain inputs value
-          argument <- checkExpression environment names scope source domain
+    parentValue scope name family domain
+      | Just (written, inputs, value) <- Map.lookup name given = do
+          forM_ (take 1 (Set.toList inline)) \inner -> atName written ("the " ++ kind ++ " giveth '" ++ name ++ "' whole, so it cannot give its " ++ maybe "member" memberNoun shape ++ " '" ++ inner ++ "' too")
+          argument <- rowFunction (depth scope) domain inputs value >>= \source -> checkExpression environment names scope source domain
           pure (scope, argument, Set.singleton name, [])
-        _ -> do
-          -- ordinary parent evidence retaineth precedence over inline fields.
-          -- search compareth class identities, including imported namesakes.
+      -- in a bizen, ordinary parent evidence outranketh rows for the parent.
+      | otherwise = do
           existing <- if Set.null inline || rowsOf == ComatchRows then pure Nothing else E.attempt (resolveInstance environment names (scopeContext scope) domain)
           case existing of
             Just argument -> pure (scope, argument, Set.empty, [])
-            Nothing | not (Set.null inline) -> build scope domain definitions
+            -- a bundle is never searched for.
+            Nothing | not (Set.null inline) || not (any shapeIsClass shape) -> build scope domain
             -- a parent whose class arguments are known is found now, so the
             -- members' types see its fields, as `closed`'s see `→` through
             -- `monoidal` and `category`.
@@ -532,30 +452,21 @@ dictionary environment names rowsOf outer expected given = do
               (argument, _) <- implicitArgument names (scopeContext scope) domain
               solveDeterminedInstances environment names
               pure (scope, argument, Set.empty, [])
-    members scope term ty pending definitions =
-      E.force ty >>= \case
-        N.VPi Explicit domain codomain
-          | name : rest <- pending -> do
-              (_, inputs, value') <- maybe (E.failure (kind ++ " is missing member '" ++ name ++ "'")) pure (Map.lookup name definitions)
-              source <- rowFunction (depth scope) domain inputs value'
-              annotation <- quoteFolded scope domain
-              argument <- checkExpression environment names scope source domain
-              value <- evalArgument scope argument
-              next <- E.instantiate codomain value
-              let bound = define scope (if rowsOf == BizenRows then Just name else Nothing) value domain
-                  applied = Apply Explicit (shiftTerm 1 term) (Local 0)
-              (current, body, used, bindings) <- members bound applied next rest definitions
-              pure (current, body, Set.insert name used, (annotation, argument) : bindings)
-        N.VPi Explicit _ _ -> E.failure "invalid class constructor"
-        _ | null pending -> pure (scope, term, Set.empty, [])
-        _ -> E.failure "invalid class constructor"
-    -- what a class's rows may name: its members, and those of its ancestors
-    -- with the ancestors themselves.
-    inheritedMembers seen family
-      | family `Set.member` seen = Set.empty
-      | Just ClassInfo {classMembers, classParents} <- Map.lookup family classes =
-          Set.unions (Set.fromList (classMembers ++ map symbolName classParents) : map (inheritedMembers (Set.insert family seen)) classParents)
-      | otherwise = Set.empty
+      where
+        shape = familyShape (globals environment) names family
+        inline = Set.intersection (Map.keysSet given) (reached family)
+    memberRow family shape (scope, term, ty, bindings) name = do
+      (plicity, domain, codomain) <- slot ty
+      (written, inputs, body) <- maybe (E.failure ("the " ++ kind ++ " lacketh " ++ memberNoun shape ++ " '" ++ name ++ "' of " ++ titled family shape)) pure (Map.lookup name given)
+      forM_ (expressionSpan written) \span -> E.recordName span (shapeAccessor shape name)
+      argument <- rowFunction (depth scope) domain inputs body >>= \source -> checkExpression environment names scope source domain
+      value <- evalArgument scope argument
+      next <- E.instantiate codomain value
+      case rowsOf of
+        ComatchRows -> pure (scope, Apply plicity term argument, next, bindings)
+        BizenRows -> do
+          annotation <- quoteFolded scope domain
+          pure (define scope (Just name) value domain, Apply plicity (shiftTerm 1 term) (Local 0), next, bindings ++ [(annotation, argument)])
 
 -- a row's inputs make its value a function of them. as in an application,
 -- `@` inputs and the others are separate queues, so where a row hath both,
@@ -931,10 +842,9 @@ checkExpression environment names scope expression folded = E.force folded >>= c
         | N.VPi Implicit domain codomain <- expected -> introduceImplicit domain codomain
       -- a bundle still unknown may wait in a stuck equation, as `w` doth in
       -- `?B ?F = w list`; without it the comatch would fail, so it is split.
-      Comatch Nothing fields -> do
+      Comatch Nothing rows -> do
         when (isJust (E.metaSpine expected)) (E.repeatProgress (solveDeterminedInstances environment names >> E.approximate))
-        (term, actual) <- E.force expected >>= \record -> comatch environment names scope record fields
-        specialise names scope term actual folded
+        comatch environment names ComatchRows scope expected =<< rowsByName ComatchRows rows
       _ -> inferred expected
     -- an omitted implicit binder shifteth the context but introduceth no name.
     introduceImplicit domain codomain = do

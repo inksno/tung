@@ -30,6 +30,7 @@ import Tung.Core.Host qualified as H
 import Tung.Core.Syntax (Definition (..), Plicity (..), Term (..))
 import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, lastQualifiedSegment, parentMark, shared)
 import Tung.Identity qualified as Identity
+import Tung.Source.Dictionary (Member (..), membersOf)
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
 import Tung.Source.Error qualified as Error
@@ -283,10 +284,6 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
         go' seen (parent : rest)
           | parent `Set.member` seen = go' seen rest
           | otherwise = parent : go' (Set.insert parent seen) (Map.findWithDefault [] parent parentsOf ++ rest)
-    headName = \case
-      Application (Name name) _ -> Just name
-      Name name -> Just name
-      _ -> Nothing
     constructors = Set.fromList [constructorName constructor | InductiveDeclaration {inductiveConstructors} <- map unshown declarations, constructor <- inductiveConstructors]
     mentioned declaration = Set.toList . Set.unions . map (freeNames (`Set.member` constructors) Set.empty) $ case unshown declaration of
       Declaration {..} -> maybe [] pure declarationAnnotation ++ [declarationBody]
@@ -314,7 +311,7 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       | Set.member name seen = []
       | Just fields <- Map.lookup name records =
           concat [maybe (maybe [] pure (parameterName field)) (fieldsOf (Set.insert name seen)) (parentOf field) | field <- fields]
-      | otherwise = [fieldName | Just symbol <- [bindingSymbol =<< lookupName name (globalNames program)], BundleField {fieldName, fieldHoldsParent = False} <- fold (bundleFields (globals (programEnvironment program)) symbol)]
+      | otherwise = [memberName | Just symbol <- [bindingSymbol =<< lookupName name (globalNames program)], Member {memberName, memberHoldsParent = False} <- fold (membersOf (globals (programEnvironment program)) (globalNames program) symbol)]
     records = Map.fromList [(inductiveName, fields) | InductiveDeclaration {inductiveName, inductiveConstructors = [constructor]} <- map unshown declarations, Just fields <- [constructorRecord constructor]]
     instanceClass InstanceDeclaration {instanceType} = lastQualifiedSegment <$> written instanceType
       where

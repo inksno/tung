@@ -36,6 +36,7 @@ module Tung.Source.Syntax
     recordDeclaration,
     rebuiltRecord,
     constructorRecord,
+    headName,
     appliedName,
     unshown,
     declaredNames,
@@ -290,12 +291,16 @@ recordDeclaration name signature parents written =
   where
     fields = map (first (parentMark :)) parents ++ written
 
--- the name of the family a parent applieth, without its module.
-appliedName :: Expression -> Maybe String
-appliedName = \case
-  Application function _ -> appliedName function
-  Name name -> Just (lastQualifiedSegment name)
+-- the name an application applieth, as a parent's family, as it is written.
+headName :: Expression -> Maybe String
+headName = \case
+  Application function _ -> headName function
+  Name name -> Just name
   _ -> Nothing
+
+-- that name without its module.
+appliedName :: Expression -> Maybe String
+appliedName = fmap lastQualifiedSegment . headName
 
 -- the bundle applied to its own parameters: those no call writeth, and those
 -- without a name, are left to inference.

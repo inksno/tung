@@ -49,10 +49,12 @@ tests example =
       )
       "answer"
       "'ok' box_value",
-    rejectContaining "a bizen needeth every member" "bizen is missing member 'two'" $
+    rejectContaining "a bizen needeth every member" "the bizen lacketh member 'two'" $
       extended (pair ++ "bizen:𝟚 pair { one ^ yea } "),
-    rejectContaining "a bizen cannot add members" "'three' is not a member" $
+    rejectContaining "a bizen cannot add members" "hath no member 'three'" $
       extended (pair ++ "bizen:𝟚 pair { one ^ yea, two ^ yea, three ^ yea } "),
+    rejectContaining "a bizen cannot give a parent that hath a bizen" "the bizen cannot give 'fore', since the parent that holdeth it already hath a bizen" $
+      compiled "class eld:[A:*; *] { fore:A } class young:[A:*; *] A eld { hind:A } bizen:ℤ eld { fore ^ +1 } bizen:ℤ young { fore ^ +2, hind ^ +3 }",
     rejectContaining "a missing bizen is reported" "no bizen of class 'hath_≍'" $
       extended "type single:* { only: single } let bad:𝟚 ^ only ≍ only ",
     rejectContaining "a second bizen of one type is rejected" "a bizen with the same type already exists" $
@@ -70,7 +72,7 @@ tests example =
         ),
     rejectContaining "a member must have its declared type" "in bizen of" $
       extended "bizen:(𝟚 option) option hath_≍ { ≍ ^ yea, ≍_reflect ^ sorry } ",
-    rejectContaining "a bizen defineth each law" "bizen is missing member '≍_reflect'" $
+    rejectContaining "a bizen defineth each law" "the bizen lacketh member '≍_reflect'" $
       extended "type single:* { only: single } bizen:single hath_≍ { _ ≍ _ ^ yea } ",
     rejectContaining "a law proof is checked against the bizen's members" "cannot unify nay with yea" $
       extended "type single:* { only: single } bizen:single hath_≍ { _ ≍ _ ^ nay, _ ≍_reflect ^ reflect } ",
@@ -331,14 +333,6 @@ valueTests =
       "no",
     accepts "a class's value crosseth modules" $
       compileProject (SourceModule "main.tung") "bring heap.tung let two:[@A:*; G:A pointed; A] ^ (G.one) G.· (G.one) let kept:[@A:*; G:A pointed; A pointed] ^ comatch { magma ^ G.magma, one ^ G two } " (Map.singleton "heap.tung" (shown heap)),
-    rejectContaining "a comatch cannot leave out a member" "comatch is missing member 'one'" $
-      compiled (heap ++ "let bad:[m:bit magma; bit pointed] ^ comatch { magma ^ m }"),
-    rejectContaining "a comatch cannot add a member" "'two' is not a member of this class" $
-      compiled (heap ++ "let bad:bit magma ^ comatch { a · _ ^ a, two ^ yes }"),
-    rejectContaining "a comatch cannot repeat a member" "comatch member repeateth '·'" $
-      compiled (heap ++ "let bad:bit magma ^ comatch { a · _ ^ a, _ · b ^ b }"),
-    rejectContaining "a comatch cannot give a parent whole and in part" "the comatch giveth 'magma' whole, so it cannot give its member '·' too" $
-      compiled (heap ++ "let bad:[m:bit magma; bit pointed] ^ comatch { magma ^ m, a · _ ^ a, one ^ yes }"),
     rejectContaining "a bizen cannot give a parent whole and in part" "the bizen giveth 'magma' whole" $
       compiled (heap ++ "let and:bit magma ^ comatch { a · _ ^ a } bizen:bit pointed { magma ^ and, a · _ ^ a, one ^ yes }"),
     rejectContaining "a parent given whole hath the parent's type" "cannot unify" $
@@ -348,9 +342,7 @@ valueTests =
     rejectContaining "a class's value hath only its members" "the value hath no member 'two'" $
       compiled (heap ++ "let bad:[@A:*; G:A magma; A] ^ G.two"),
     rejectContaining "a member that two parents give apart is ambiguous" "the value hath several members 'mark'" $
-      compiled "class tag:[A:*; *] { mark:A } class two:[A:*; B:*; *] A tag, B tag {} let bad:[@A:*; @B:*; G:A two B; A] ^ G.mark",
-    rejectContaining "a class hath no constructor to name" "unknown name 'magma_make'" $
-      compiled (heap ++ "let bad ^ magma_make @bit")
+      compiled "class tag:[A:*; *] { mark:A } class two:[A:*; B:*; *] A tag, B tag {} let bad:[@A:*; @B:*; G:A two B; A] ^ G.mark"
   ]
   where
     heap =

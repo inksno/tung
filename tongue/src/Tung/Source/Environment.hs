@@ -21,9 +21,6 @@ module Tung.Source.Environment
     lookupName,
     resolveVisible,
     bindingSymbol,
-    BundleField (..),
-    bundleFields,
-    fieldAccessor,
     displayName,
     briefName,
     insertName,
@@ -53,7 +50,6 @@ where
 
 import Control.Monad (foldM, forM_)
 import Control.Monad.Trans.State.Strict (evalStateT)
-import Data.Foldable (fold)
 import Data.Functor.Identity (Identity (..))
 import Data.List (intercalate, isPrefixOf, nub)
 import Data.Map.Strict qualified as Map
@@ -64,7 +60,7 @@ import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Core.Universe qualified as U
-import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, lastQualifiedSegment, modelledHost, recordFields, recordParents)
+import Tung.Identity (ModuleId (..), SymbolId (..), inducedFamily, internSymbols, lastQualifiedSegment, modelledHost)
 import Tung.Source.Error qualified as Error
 import Tung.Source.Level (leastParameters, parameterLevel)
 import Tung.Source.Render (renderTermLevelled, renderTermWith)
@@ -184,8 +180,8 @@ data NameBinding
   | -- a bare name shown by several imports; qualification selecteth one.
     AmbiguousName [String]
   | -- while a bundle is checked, a parent's field: the parent's marked input,
-    -- the fields read from it in turn, and what the name meant before.
-    InheritedName String [String] (Maybe NameBinding)
+    -- the accessors to apply to it in turn, and what the name meant before.
+    InheritedName String [SymbolId] (Maybe NameBinding)
   deriving stock (Eq, Show, Generic)
 
 -- visible names and the instances registered for each class family. every
@@ -266,29 +262,6 @@ resolveVisible :: String -> Names -> Either String SymbolId
 resolveVisible name names = case lookupName name names of
   Just (AmbiguousName modules) -> Left (ambiguousName name modules)
   binding -> maybe (Left ("unknown name '" ++ name ++ "'")) Right (binding >>= bindingSymbol)
-
--- the hidden accessor of a bundle's field.
-fieldAccessor :: SymbolId -> String -> SymbolId
-fieldAccessor family field = family {symbolName = symbolName family ++ "." ++ field}
-
--- a name that `value.name` reacheth on a bundle, with the fields to read in
--- turn, and whether it holdeth a parent whole.
-data BundleField = BundleField {fieldName :: String, fieldPath :: [String], fieldHoldsParent :: Bool}
-
--- a bundle's own fields, each parent among them and followed by what it
--- reacheth itself.
-bundleFields :: Globals -> SymbolId -> Maybe [BundleField]
-bundleFields definitions family = do
-  Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} <- Map.lookup family definitions
-  fields <- recordFields constructor
-  let parents = recordParents constructor
-      through name
-        | name `elem` parents,
-          Just Definition {definitionType} <- Map.lookup (fieldAccessor family name) definitions,
-          (Global parent _, _) <- termSpine (snd (termTelescope definitionType)) =
-            [field {fieldPath = name : fieldPath field} | field <- fold (bundleFields definitions parent)]
-        | otherwise = []
-  pure (concat [BundleField name [name] (name `elem` parents) : through name | name <- fields])
 
 -- imported identities print through a visible qualified alias; local and
 -- primitive identities retain their bare names. aliases never change equality.

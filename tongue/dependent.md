@@ -1378,6 +1378,14 @@ projections; no separate kernel record rule is needed.
 [bundles](language.md#bundles) owneth the syntax; the [walkthrough](../byspel/walkthrough.tung)
 useth plain, parameterised, and dependent fields.
 
+a bundle and a [class](#classes) are one kind of type to the compiler: one
+hidden constructor that taketh the parents and then the members, and an
+accessor for each. `familyShape` in `Tung.Source.Dictionary` giveth either's
+parents, members, and accessors, and `value.name` and `comatch` read no more
+than that. they differ where a class is searched for: its parents are implicit
+and may be merged, its accessors are names of the module, and its values may
+be registered as bizens.
+
 - a bundle is an unindexed inductive declaration of one constructor, whose
   name `bundle.comatch.field₀.field₁…` no source can write, since `.` cannot
   occur in a name. the name carrieth the field names, so an importer, the
@@ -1390,9 +1398,9 @@ useth plain, parameterised, and dependent fields.
 - a parent is the constructor's leading field, named as its bundle after a
   colon, as in `smith.comatch.:wight.craft`. the mark telleth an importer which
   fields hold parents, and keepeth the input from capture by a field type's
-  binder. `bundleFields` followeth the accessors' types to every field reached
-  through a parent. while the constructor is elaborated, a name of such a field
-  is bound to its path from the parent's input, and to its former meaning
+  binder. `membersOf` followeth the parents to every member reached through
+  one. while the constructor is elaborated, a name of such a field
+  is bound to the accessors that lead to it from the parent's input, and to its former meaning
   before that input; `Tung.Source.Module` bindeth it too, so that it ordereth
   no declaration.
 - `value.field` on an inherited field, and a row for one, lower to nested
@@ -1400,10 +1408,10 @@ useth plain, parameterised, and dependent fields.
   runner knoweth of parents.
 - a bundle in a declaration group is an error, since its fields could then
   recur and it would lose η.
-- `comatch` forceth the target type to its bundle, applieth the hidden
-  constructor to that type's parameters, and checketh the rows as its explicit
-  arguments in declared order, so a field's type is instantiated by the earlier
-  values as in any application.
+- `comatch` forceth the target type to its bundle or class, applieth the hidden
+  constructor to that type's parameters, and checketh the rows against its
+  inputs in declared order, so a member's type is instantiated by the earlier
+  values as in any application. a bizen's rows are read by the same function.
 - a row's inputs are patterns whose head is the field. each becometh a lambda or
   a one-row case function, and where a row hath both `@` and other inputs, the
   field's type, at neutral earlier fields, giveth their order.
@@ -1416,9 +1424,9 @@ useth plain, parameterised, and dependent fields.
   first-order approximation, as at the end of a declaration; this is reached
   only where the comatch would otherwise fail.
 - `value.field` inferreth the value, readeth the type from its type's head, and
-  applieth that accessor, solving parameters by unification. on a class's
-  value it followeth the [parents' accessors](#classes-and-bizens) to the
-  member. other values have no fields.
+  applieth the accessors that lead from it to the member, solving parameters by
+  unification. a class whose parents share an ancestor reacheth a member by
+  several ways, which must be convertible. other values have no members.
 - types, goals, and audits display named projections recovered from the
   receiver's checked type, changing neither conversion nor checking.
 - the kernel hath no separate record form: bundles, classes, and
@@ -1452,8 +1460,8 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - a class is a one-constructor family `name` over its parameters. its
   constructor `name.class.member₀.member₁…`, hidden and printed as a
   [bundle's](#bundles), holdeth one implicit field per parent dictionary,
-  then one explicit field per member in order; its eliminator is
-  `recur name`.
+  then one explicit field per member in order. as a bundle, it hath an
+  eliminator for the kernel, which `recur` refuseth to name.
 - each member becometh a global accessor
   `member:[@parameters; @_:(parameters name); type]`, a core
   projection `Field index dictionary` built from and checked against the
@@ -1493,9 +1501,9 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - a bizen's type is implicit slots ending in a class application, or the
   application alone; explicit slots are rejected.
 - `bizen:type { a member ^ value, … }` lowereth members to local bindings and
-  a dictionary constructor application, by `dictionary` in `Tung.Source.Expression`. `comatch`
-  at a class useth the same function, but bindeth its members without names and
-  searcheth no parent that its rows give. a row's inputs become a function as a
+  a dictionary constructor application, by `comatch` in
+  `Tung.Source.Expression`. written as `comatch`, the rows bind no member, and
+  a parent that they give is not searched for. a row's inputs become a function as a
   [bundle's](#bundles) do, ordered by the member's type. each member and law is supplied once;
   missing, repeated, and unknown members are rejected.
 - class order fixeth checking and scope. each member is checked against its
@@ -1507,7 +1515,8 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
 - parent dictionaries are implicit fields. search findeth requirements or
   registered instances by class identity before supplied ancestor members build
   a missing parent inline under the same rules; an existing parent keepeth
-  precedence even when another class hath same-spelled members. a row named as
+  precedence even when another class hath same-spelled members, and a row that
+  no parent or member then taketh is rejected. a row named as
   the parent's class is the dictionary itself, checked at the parent's type.
 - the head fixeth constructor parameters before members are checked, so case
   functions receive expected types. the dictionary is registered only after
