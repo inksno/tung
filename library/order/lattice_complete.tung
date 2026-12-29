@@ -98,25 +98,30 @@ show let from_⨆
         a ≤ (f meet)]
       ^ {b: f bound_lower ^ b.main} ≤_join (comatch { main ^ a, main_≤ ^ each })
     let none: [𝟘 raise; carrier] ^ {empty make ^ match empty {}}
-    let lower: carrier semilattice_lower ^ {a, b ^ (a pair b) meet_≤ (yea make)}
-      (semilattice_lower_make @carrier @_ @({a, b ^ (a pair b) meet}
-        hath_⊓_make)) {a, b ^ (a pair b) meet_≤ (nay make)} {
-          a, b, c, ab, ac ^ (b pair c) ≤_meet a {
-            yea make ^ ab,
-            nay make ^ ac
-          }
-        }
-    let both: carrier lattice ^ {a, b ^ (a pair b) ≤_join (yea make)}
-      (lattice_make @carrier @lower @({a, b ^ (a pair b) join} hath_⊔_make)) {
-        a, b ^ (a pair b) ≤_join (nay make)
-      } {a, b, c, ac, bc ^ (a pair b) join_≤ c {
+    yield comatch {
+      a ⊓ b           ^ (a pair b) meet,
+      a ⊓_≤_fore b    ^ (a pair b) meet_≤ (yea make),
+      a ⊓_≤_hind b    ^ (a pair b) meet_≤ (nay make),
+      a ≤_⊓ b c ab ac ^ (b pair c) ≤_meet a {
+        yea make ^ ab,
+        nay make ^ ac
+      },
+      a ⊔ b           ^ (a pair b) join,
+      a ≤_⊔_fore b    ^ (a pair b) ≤_join (yea make),
+      a ≤_⊔_hind b    ^ (a pair b) ≤_join (nay make),
+      a ⊔_≤ b c ac bc ^ (a pair b) join_≤ c {
         yea make ^ ac,
         nay make ^ bc
-      }}
-    let bounded: carrier lattice_bounded ^ {
-      a ^ none ≤_meet a {empty make ^ match empty {}}
-    } (lattice_bounded_make @carrier @both @((none meet) hath_⊤_make)) @((none
-      join) hath_⟂_make) {a ^ none join_≤ a {empty make ^ match empty {}}}
-    yield join (lattice_complete_make @carrier @bounded) ≤_join join_≤ meet
-      meet_≤ ≤_meet
+      },
+      ⊤     ^ none meet,
+      a ≤_⊤ ^ none ≤_meet a {empty make ^ match empty {}},
+      ⟂     ^ none join,
+      a ⟂_≤ ^ none join_≤ a {empty make ^ match empty {}},
+      ⨆     ^ join,
+      ≤_⨆   ^ ≤_join,
+      ⨆_≤   ^ join_≤,
+      ⨅     ^ meet,
+      ⨅_≤   ^ meet_≤,
+      ≤_⨅   ^ ≤_meet
+    }
   )

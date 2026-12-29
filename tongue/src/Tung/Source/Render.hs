@@ -13,7 +13,7 @@ import Data.List (find, intercalate)
 import Data.Maybe (fromMaybe, isJust)
 import Tung.Core.Literal (renderLiteral)
 import Tung.Core.Syntax
-import Tung.Identity (SymbolId (..), recordFields)
+import Tung.Identity (SymbolId (..), shownFields)
 
 -- how globals and universes print.
 data Shown = Shown
@@ -63,7 +63,7 @@ render display names = \case
   Unglue _ _ value -> argument value ++ " unglue"
   term@Apply {} -> case explicitSpine term of
     (Global symbol _, values)
-      | Just fields <- recordFields symbol,
+      | Just fields <- shownFields symbol,
         length fields == length values ->
           "comatch {" ++ intercalate ", " [field ++ " ^ " ++ rendered names value | (field, value) <- zip fields values] ++ "}"
     (Global symbol _, value : rest)
@@ -108,7 +108,7 @@ atom display names = \case
 -- its receiver and field suffice even when the type hath an imported alias.
 accessorField :: SymbolId -> Maybe String
 accessorField symbol
-  | isJust (recordFields symbol) = Nothing
+  | isJust (shownFields symbol) = Nothing
   | otherwise = case break (== '.') (symbolName symbol) of
       (owner, '.' : field) | not (null owner), not (null field) -> Just field
       _ -> Nothing

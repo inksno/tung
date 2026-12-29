@@ -22,24 +22,24 @@ show let group
       ^ · map₂ (p coset_· p_normal) (p ·_coset)
     let invert: [cosets; cosets] ^ / map (p coset_/ held p_normal)
     let none: cosets ^ (one @carrier) inside
-    let semigroup: cosets semigroup_·
-      ^ semigroup_·_make @cosets @(product hath_·_make)
-        ({a, b, c ^ (a product b) product c} induction_=₃ @carrier @(p
-          subgroup~in_coset) {a, b, c ^ a product (b product c)} {
-            a, b, c ^ inside equal~leibnitz (a ·_· b c)
-          })
-    let monoid: cosets monoid_·
-      ^ monoid_·_make @cosets @semigroup @(none hath_one_make)
-        ((none product) induction_= @carrier @(p subgroup~in_coset) {a ^ a} {
+    yield comatch {
+      ·   ^ product,
+      ·_· ^ {a, b, c ^ (a product b) product c} induction_=₃ @carrier @(p
+        subgroup~in_coset) {a, b, c ^ a product (b product c)} {
+          a, b, c ^ inside equal~leibnitz (a ·_· b c)
+        },
+      one   ^ none,
+      one_· ^
+        (none product) induction_= @carrier @(p subgroup~in_coset) {a ^ a} {
           a ^ inside equal~leibnitz (a one_·)
-        })
-        ({a ^ a product none} induction_= @carrier @(p subgroup~in_coset) {
-          a ^ a
-        } {a ^ inside equal~leibnitz (a ·_one)})
-    yield group_·_make @cosets @monoid @(invert hath_/_make)
-      ({a ^ a product (a invert)} induction_= @carrier @(p subgroup~in_coset) {
-        _ ^ none
-      } {a ^ inside equal~leibnitz (a ·_/)})
+        },
+      ·_one ^ {a ^ a product none} induction_= @carrier @(p subgroup~in_coset) {
+        a ^ a
+      } {a ^ inside equal~leibnitz (a ·_one)},
+      /   ^ invert,
+      ·_/ ^ {a ^ a product (a invert)} induction_= @carrier @(p
+        subgroup~in_coset) {_ ^ none} {a ^ inside equal~leibnitz (a ·_/)}
+    }
   )
 
 # the group of cosets is not found by search, so a homomorphism into it taketh

@@ -132,9 +132,9 @@ tests library example =
       extended "let bad: wight ^ comatch { name ^ +1, eld ^ +1 } ",
     rejectContaining "a comatch needeth a type" "a comatch without a type needeth an expected type" $
       extended "let bad ^ comatch { name ^ 'a', eld ^ +1 } ",
-    rejectContaining "a comatch needeth a known type" "a comatch needeth a known bundle type" $
+    rejectContaining "a comatch needeth a known type" "a comatch needeth a known bundle or class type" $
       extended "let keep: [@A: *; a: A; ℤ] ^ +1 let bad ^ (comatch { name ^ 'a' }) keep ",
-    rejectContaining "a comatch buildeth only a bundle" "a comatch buildeth a bundle, and this type is not one" $
+    rejectContaining "a comatch buildeth only a bundle or a class's value" "a comatch buildeth a bundle or a class's value, and this type is neither" $
       extended "let bad: ℤ ^ comatch { name ^ 'a' } ",
     rejectContaining "a bundle holdeth no value of its own type" "bundle 'loop' cannot hold a value of its own type; use a type" $
       extended "bundle loop: * { again: loop } ",

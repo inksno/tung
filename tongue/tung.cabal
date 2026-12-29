@@ -59,6 +59,7 @@ library
     , Tung.Project
     , Tung.Source.Cache
     , Tung.Source.Declaration
+    , Tung.Source.Dictionary
     , Tung.Source.Elaborate
     , Tung.Source.Environment
     , Tung.Source.Error

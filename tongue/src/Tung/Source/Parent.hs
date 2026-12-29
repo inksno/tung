@@ -15,13 +15,6 @@ module Tung.Source.Parent
     closeBindings,
     mergedParents,
     foldMerged,
-    parentType,
-    parentAccessor,
-    accessorApplied,
-    accessorPlicity,
-    projected,
-    classApplication,
-    dictionaryConstructor,
     reachable,
   )
 where
@@ -38,6 +31,7 @@ import Tung.Core.Check qualified as K
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
 import Tung.Identity (SymbolId (..))
+import Tung.Source.Dictionary
 import Tung.Source.Environment
 import Tung.Source.Expression (inferAnnotation)
 import Tung.Source.Instance (solveDeterminedInstances)
@@ -231,32 +225,6 @@ ancestors environment names wanted dictionary@(ty, value) =
         <$> E.evaluateGlued context parentLevelled
         <*> E.evaluateGlued context (applyArguments (Global accessor levels) [(plicity, Local (count - 1 - position)) | (position, (plicity, _)) <- zip [0 ..] binders])
 
--- the type of a class's parent, for a dictionary still being built: given the
--- class's arguments, its fields so far, and its parents' dictionaries so far.
--- the accessor's type nameth the dictionary only to read those.
-parentType :: K.Environment -> SymbolId -> [Level] -> [N.Value] -> [N.Value] -> [N.Value] -> Int -> Elaboration N.Value
-parentType environment family levels arguments fields dictionaries index = do
-  let Definition {definitionType} = globals environment Map.! parentAccessor family index
-  template <- E.fromEither (instantiateLevels levels (snd (termTelescope definitionType)))
-  opened <- E.fromEither (traverseScoped open template)
-  E.evaluateGlued (K.Context (reverse (arguments ++ fields ++ dictionaries)) []) opened
-  where
-    earlier = Map.fromList [(parentAccessor family position, position - 1) | position <- [1 .. length dictionaries]]
-    inner = length dictionaries
-    outer = inner + length fields
-    open bound term descend = case term of
-      Field position (Local local) | local == bound, position < length fields -> Right (Local (bound + outer - 1 - position))
-      Apply {}
-        | (Global symbol _, inputs@(_ : _)) <- termSpine term,
-          Just position <- Map.lookup symbol earlier,
-          (_, Local local) <- last inputs,
-          local == bound ->
-            Right (Local (bound + inner - 1 - position))
-      Local local
-        | local == bound -> Left "a parent's type nameth its class's own dictionary"
-        | local > bound -> Right (Local (local - 1 + outer))
-      _ -> descend
-
 -- the constructor type under the class's parameters: a merged parent is no
 -- field, so its value taketh its place.
 closeBindings :: [Binding] -> Term -> Term
@@ -322,33 +290,3 @@ foldMerged merged term = foldl one term merged
     constant inner = case fst (termSpine inner) of
       Global symbol _ -> Just symbol
       _ -> Nothing
-
-parentAccessor :: SymbolId -> Int -> SymbolId
-parentAccessor (SymbolId owner name) index = SymbolId owner (name ++ "_parent_" ++ show index)
-
--- an accessor taketh each written parameter of its class implicitly.
-accessorPlicity :: Plicity -> Plicity
-accessorPlicity plicity = if plicity == Explicit then Implicit else Searched
-
--- an accessor applied to the class's parameters and its dictionary, which
--- stand just outside `bound` binders.
-accessorApplied :: SymbolId -> [Level] -> [Plicity] -> Int -> Term
-accessorApplied symbol levels plicities bound =
-  Apply
-    Implicit
-    (foldl (\function (plicity, position) -> Apply (accessorPlicity plicity) function (Local (bound + length plicities - position))) (Global symbol levels) (zip plicities [0 ..]))
-    (Local bound)
-
-projected :: [Int] -> Term -> Term
-projected path value = foldl (flip Field) value path
-
-dictionaryConstructor :: K.Environment -> SymbolId -> Elaboration SymbolId
-dictionaryConstructor environment family = case Map.lookup family (globals environment) of
-  Just Definition {definitionBody = TypeConstructor InductiveInfo {inductiveConstructorInfo = [(constructor, _)]}} -> pure constructor
-  _ -> E.failure "a class requireth one checked constructor"
-
-classApplication :: Names -> N.Value -> Elaboration (Maybe (SymbolId, [Level], [(Plicity, N.Value)], ClassInfo))
-classApplication names value =
-  E.force value >>= \case
-    N.VConstant family levels arguments | Just info <- Map.lookup family (nameClasses names) -> pure (Just (family, levels, arguments, info))
-    _ -> pure Nothing

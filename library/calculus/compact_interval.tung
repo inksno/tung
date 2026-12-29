@@ -27,7 +27,7 @@ let from_to: [@: R continuum; a, b, u, v: R; (a interval b) member; truth] ^ {
 
 let subcover_near
   : [@: R continuum; a, b: R; @I: *; f: [I; (a interval b) member; truth];
-    each_open: [i: I; opened @_ @((a interval b) topology_part) (i f)];
+    each_open: [i: I; (i f) ((a interval b) topology_part).open];
     covered: ⊤ lattice_complete~≤ (f ⨆); c: R; c_in: c ≬ a b;
     {u, v ^ f subcover (a from_to b u v)} near a b c]
   ^ {

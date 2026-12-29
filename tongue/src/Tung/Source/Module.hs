@@ -326,4 +326,3 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
 defines :: Declaration -> [String]
 defines declaration =
   map fst (declaredNames declaration)
-    ++ [classDeclarationName ++ "_make" | ClassDeclaration {classDeclarationName} <- [unshown declaration]]

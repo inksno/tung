@@ -26,7 +26,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `class`                     | syntax                                    | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.      |
 | `coerce`                    | compiler                                  | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                         |
 | `coerce_≃`                  | compiler                                  | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                               |
-| `comatch`                   | syntax                                    | build a bundle by a row per field: `comatch { name ^ value }`.                                 |
+| `comatch`                   | syntax                                    | build a bundle's or a class's value by a row per field: `comatch { name ^ value }`.            |
 | `coefficients`              | `number/ring_polynomial.tung`             | a polynomial written out, the constant first, as `+1 ‥ (+2 ‥ empty)`.                          |
 | `combination`               | `algebra/combination.tung`                | a value that is a multiple of one value and a multiple of another together.                    |
 | `compare`                   | `order/order_total_decidable.tung`        | compare two values: `fore`, `mid`, or `aft`.                                                   |
@@ -80,7 +80,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `inject₀`                   | `logic/or.tung`                           | the fore side of a sum `A ∨ B`.                                                                |
 | `inject₁`                   | `logic/or.tung`                           | the hind side of a sum `A ∨ B`.                                                                |
 | `is_action`                 | `algebra/action.tung`                     | a group moving the values of a type.                                                           |
-| `is_subgroup`               | `algebra/subgroup.tung`                   | a part of a group that holdeth `zero` and is closed under `+` and `-`.                         |
+| `is_subgroup`               | `algebra/subgroup.tung`                   | a part of a group that holdeth `one` and is closed under `·` and `/`.                          |
 | `keep_fore`                 | `class/functor/applicative.tung`          | run two steps and keep the first result.                                                       |
 | `keep_hind`                 | `class/functor/applicative.tung`          | run two steps and keep the other result.                                                       |
 | `lattice`                   | `order/lattice.tung`                      | a partial order whose every two values have both bounds, `⊓` and `⊔`.                          |
@@ -179,7 +179,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `ℕ`                         | `number/natural.tung`                     | a natural number of any size, as `42`.                                                         |
 | `ℤ`                         | compiler                                  | an integer of any size, as `+42` or `-7`.                                                      |
 | `↑`                         | `algebra/power.tung`                      | `n ↑ a` is `a` to the power of `n`, so `10 ↑ 2` is `1024`.                                     |
-| `→`                         | `combinator.tung`                         | `A → B` is the function type `[A; B]`.                                                         |
+| `→`                         | `oid/semigroupoid.tung`                   | `A → B` is the function type `[A; B]`, and in any category the morphisms from `A` to `B`.      |
 | `↠`                         | `relation/surjection.tung`                | a surjection: a function with a proof that it is surjective.                                   |
 | `↣`                         | `relation/injection.tung`                 | an injection: a function with a proof that it is injective.                                    |
 | `⇨`                         | `order/heyting.tung`                      | `a ⇨ b` is the greatest value whose `⊓` with `a` is at most `b`.                               |

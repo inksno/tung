@@ -147,8 +147,10 @@ show let hind_⨅
   )
 
 ## in a heyting algebra, `⊓` with `b` is the fore function of `b ⇨`.
-show let ⊓_⊣_⇨: [@: carrier heyting; b: carrier; {a ^ a ⊓ b} ⊣ (b ⇨)]
-  ^ comatch { a ♯ c below ^ a ⊓_≤_⇨ b c below, a ♭ c below ^ a ⇨_≤_⊓ b c below }
+show let ⊓_⊣_⇨: [@: carrier heyting; b: carrier; (_ ⊓ b) ⊣ (b ⇨)] ^ comatch {
+  a ♯ c below ^ a ⊓_≤_⇨ b c below,
+  a ♭ c below ^ a ⇨_≤_⊓ b c below
+}
 
 # a member of `p` that `f` sendeth to `b`.
 bundle reached: [@domain, @codomain: *; f: [domain; codomain];

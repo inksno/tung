@@ -60,15 +60,15 @@ show let from_⊓_⊔
         (a join) leibnitz (b under c bc),
         a under c ac
       }
-    yield meet_join_swallow
-      (lattice_make @carrier @(carrier_is_set from_⊓ meet meet_swallow
-        meet_commute meet_meet) @(join hath_⊔_make)) {
-          a, b ^
-            ((b meet) leibnitz (a join_commute b)) transit
-              (b meet_join_swallow a)
-        } {
-          a, b, c, ac, bc ^
-            (((a join b) meet) leibnitz ((a whole b c ac bc) symmetry)) transit
-              ((a join b) meet_join_swallow c)
-        }
+    yield comatch {
+      semilattice_lower ^
+        carrier_is_set from_⊓ meet meet_swallow meet_commute meet_meet,
+      ⊔            ^ join,
+      ≤_⊔_fore     ^ meet_join_swallow,
+      a ≤_⊔_hind b ^
+        ((b meet) leibnitz (a join_commute b)) transit (b meet_join_swallow a),
+      a ⊔_≤ b c ac bc ^
+        (((a join b) meet) leibnitz ((a whole b c ac bc) symmetry)) transit
+          ((a join b) meet_join_swallow c)
+    }
   )

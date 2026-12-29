@@ -12,7 +12,9 @@ module Tung.Identity
     inducedFamily,
     modelSymbol,
     modelledHost,
+    classConstructorName,
     recordConstructorName,
+    shownFields,
     recordFields,
     recordParents,
     parentMark,
@@ -121,6 +123,16 @@ recordConstructorName record fields = record ++ concatMap ('.' :) ("comatch" : f
 recordFields :: SymbolId -> Maybe [String]
 recordFields = fmap (map unmarkedField) . markedFields
 
+-- a class's constructor is hidden as a bundle's is, and keepeth its members.
+classConstructorName :: String -> [String] -> String
+classConstructorName name members = name ++ concatMap ('.' :) ("class" : members)
+
+-- the rows that a bundle's value or a class's printeth as.
+shownFields :: SymbolId -> Maybe [String]
+shownFields symbol = case nameSegments symbol of
+  _ : "class" : members -> Just members
+  _ -> recordFields symbol
+
 -- the fields that hold a bundle's parents.
 recordParents :: SymbolId -> [String]
 recordParents symbol = [field | Just fields <- [markedFields symbol], mark : field <- fields, mark == parentMark]
@@ -135,9 +147,12 @@ unmarkedField = \case
   field -> field
 
 markedFields :: SymbolId -> Maybe [String]
-markedFields symbol = case segments (symbolName symbol) of
+markedFields symbol = case nameSegments symbol of
   _ : "comatch" : fields -> Just fields
   _ -> Nothing
+
+nameSegments :: SymbolId -> [String]
+nameSegments = segments . symbolName
   where
     segments name = case break (== '.') name of
       (segment, _ : rest) -> segment : segments rest

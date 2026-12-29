@@ -7,5 +7,8 @@ bring oid/groupoid.tung
 ## of them, each with its inverse. it is a value and no bizen, as that monoid
 ## is.
 show let endomorphism: [@: object groupoid; a: object; (a → a) group_·]
-  ^ group_·_make @(a → a) @(a monoid_endomorphism~endomorphism) @(invert
-    hath_/_make) ▽_invert
+  ^ comatch {
+    monoid_· ^ a monoid_endomorphism~endomorphism,
+    /        ^ invert,
+    ·_/      ^ ▽_invert
+  }

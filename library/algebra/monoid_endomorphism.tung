@@ -8,5 +8,10 @@ bring oid/category.tung
 ## `g`. functions have the product of their values already, so the monoid is a
 ## value and no bizen.
 show let endomorphism: [@: object category; a: object; (a → a) monoid_·]
-  ^ monoid_·_make @(a → a) @(semigroup_·_make @(a → a) @(▽ hath_·_make) ▽_▽)
-    @(category~identity hath_one_make) identity_▽ ▽_identity
+  ^ comatch {
+    ·     ^ ▽,
+    ·_·   ^ ▽_▽,
+    one   ^ category~identity,
+    one_· ^ identity_▽,
+    ·_one ^ ▽_identity
+  }

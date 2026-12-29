@@ -224,15 +224,11 @@ let reciprocate_·
 
 ## the integers modulo a prime are a field. a proof that a number is prime is
 ## no class, so this is a value to hand over, not a bizen that search findeth.
-show let field_prime: [p: ℕ; primality: p prime; (p ℤ_modulo) field] ^ (
-  let divide: (p ℤ_modulo) hath_/ ^ (p modulo_reciprocate primality) hath_/_make
-  let division: (p ℤ_modulo) ring_division
-    ^ (p one_≠_zero (primality project₀)) ring_division_make @(p ℤ_modulo) @_
-      @divide (p reciprocate_zero primality) {
-        s, nonzero ^
-          (s ring_commutative~·_commute (s (p modulo_reciprocate primality)))
-            equal~transit (p reciprocate_· primality s nonzero)
-      }
-  yield (ring_commutative~·_commute @(p ℤ_modulo)) field_make @(p ℤ_modulo)
-    @division
-)
+show let field_prime: [p: ℕ; primality: p prime; (p ℤ_modulo) field] ^ comatch {
+  /             ^ p modulo_reciprocate primality,
+  one_≠_zero    ^ p one_≠_zero (primality project₀),
+  zero_/        ^ p reciprocate_zero primality,
+  s ·_/ nonzero ^
+    (s ring_commutative~·_commute (s (p modulo_reciprocate primality)))
+      equal~transit (p reciprocate_· primality s nonzero)
+}

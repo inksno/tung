@@ -78,11 +78,11 @@ show let undone_surjective
 show let injective_to_monic
   : [@domain, @codomain: *; f: [domain; codomain]; held: f injective;
     f monic @*]
-  ^ {
-    @_, h₀, h₁, agree ^ {
+  ^ comatch {
+    h₀ cancel h₁ agree ^ {
       c ^ (c h₀) held (c h₁) ({h ^ c h} equal~leibnitz agree)
     } equal~extend
-  } monic_make
+  }
 
 show let monic_to_injective
   : [@domain, @codomain: *; f: [domain; codomain]; held: f monic @*;

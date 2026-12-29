@@ -83,21 +83,22 @@ show let ≤_⇨_⇨: [@: carrier heyting; a, b: carrier; a ≤ ((a ⇨ b) ⇨ b
 
 ## a heyting algebra is a distributive lattice. it is no bizen, since a type may
 ## have a `lattice_distributive` of its own.
-show let to_distributive: [@: carrier heyting; carrier lattice_distributive] ^ {
-  a, b, c ^ (
-    let whole ^ (a ⊓ b) ⊔ (a ⊓ c)
-    let part: [d: carrier; below: (a ⊓ d) ≤ whole; d ≤ (a ⇨ whole)]
-      ^ d ⊓_≤_⇨ a whole
-        ((d ⊓ a) ≤_transit (a ⊓ d) whole (d ⊓_commute_≤ a) below)
-    let inner: [d: carrier; below: d ≤ (b ⊔ c); (a ⊓ d) ≤ (a ⊓ (b ⊔ c))]
-      ^ (a ⊓ d) ≤_⊓ a (b ⊔ c) (a ⊓_≤_fore d)
-        ((a ⊓ d) ≤_transit d (b ⊔ c) (a ⊓_≤_hind d) below)
-    yield (a ⊓ (b ⊔ c)) ≤_= whole
-      ((a ⊓ (b ⊔ c)) ≤_transit ((b ⊔ c) ⊓ a) whole (a ⊓_commute_≤ (b ⊔ c))
-        ((b ⊔ c) ⇨_≤_⊓ a whole
-          (b ⊔_≤ c (a ⇨ whole) (b part ((a ⊓ b) ≤_⊔_fore (a ⊓ c)))
-            (c part ((a ⊓ b) ≤_⊔_hind (a ⊓ c))))))
-      ((a ⊓ b) ⊔_≤ (a ⊓ c) (a ⊓ (b ⊔ c)) (b inner (b ≤_⊔_fore c))
-        (c inner (b ≤_⊔_hind c)))
-  )
-} (lattice_distributive_make @carrier)
+show let to_distributive: [@: carrier heyting; carrier lattice_distributive]
+  ^ comatch {
+    a ⊓_⊔ b c ^ (
+      let whole ^ (a ⊓ b) ⊔ (a ⊓ c)
+      let part: [d: carrier; below: (a ⊓ d) ≤ whole; d ≤ (a ⇨ whole)]
+        ^ d ⊓_≤_⇨ a whole
+          ((d ⊓ a) ≤_transit (a ⊓ d) whole (d ⊓_commute_≤ a) below)
+      let inner: [d: carrier; below: d ≤ (b ⊔ c); (a ⊓ d) ≤ (a ⊓ (b ⊔ c))]
+        ^ (a ⊓ d) ≤_⊓ a (b ⊔ c) (a ⊓_≤_fore d)
+          ((a ⊓ d) ≤_transit d (b ⊔ c) (a ⊓_≤_hind d) below)
+      yield (a ⊓ (b ⊔ c)) ≤_= whole
+        ((a ⊓ (b ⊔ c)) ≤_transit ((b ⊔ c) ⊓ a) whole (a ⊓_commute_≤ (b ⊔ c))
+          ((b ⊔ c) ⇨_≤_⊓ a whole
+            (b ⊔_≤ c (a ⇨ whole) (b part ((a ⊓ b) ≤_⊔_fore (a ⊓ c)))
+              (c part ((a ⊓ b) ≤_⊔_hind (a ⊓ c))))))
+        ((a ⊓ b) ⊔_≤ (a ⊓ c) (a ⊓ (b ⊔ c)) (b inner (b ≤_⊔_fore c))
+          (c inner (b ≤_⊔_hind c)))
+    )
+  }

@@ -11,7 +11,7 @@ import Tung.Source (SourceProgram, sorryAssumptions, sourceDefinitions, typeOfNa
 group :: IO [Test]
 group = do
   example <- fixtureSource "classes.tung"
-  pure (tests example ++ selectionTests ++ constructionTests ++ morphismTests)
+  pure (tests example ++ valueTests ++ selectionTests ++ constructionTests ++ morphismTests)
 
 tests :: String -> [Test]
 tests example =
@@ -301,6 +301,67 @@ overlapping =
 shown :: String -> String
 shown = unlines . map (\line -> if null line then line else "show " ++ line) . lines
 
+-- a class's value is built and read as a bundle's: search is only one way to
+-- come by it.
+valueTests :: [Test]
+valueTests =
+  [ normalisesAll
+      "a comatch buildeth a class's value, and a dot readeth its members"
+      ( compiled
+          ( heap
+              ++ """
+                 let and:bit magma ^ comatch { a · b ^ match a {yes ^ b, no ^ no} }
+                 let whole:bit pointed ^ comatch { magma ^ and, one ^ yes }
+                 let flat ^ comatch (bit pointed) { a · _ ^ a, one ^ no }
+                 let outer:bit ringish ^ comatch { + ^ and.·, pointed ^ whole }
+                 let twice:[@A:*; G:A ringish; A] ^ (G.one) G.· (G.one)
+                 bizen:bit pointed { one ^ no, magma ^ and }
+                 """
+          )
+      )
+      [("yes and.· no", "no"), ("whole.one", "yes"), ("yes whole.magma.· no", "no"), ("no flat.· yes", "no"), ("outer twice", "yes"), ("outer.pointed.magma", "and"), ("one @bit", "no")],
+    accepts "a class's value equaleth the comatch of its members" $
+      compiled (heap ++ "let same:[@A:*; G:A pointed; (comatch (A pointed) { magma ^ G.magma, one ^ G.one }) = G] ^ reflect"),
+    accepts "a comatch findeth a parent that its rows give not" $
+      compiled (heap ++ "bizen:bit magma { a · _ ^ a } let found:bit pointed ^ comatch { one ^ yes }"),
+    normalisesTo
+      "a comatch's own members outrank a parent's bizen"
+      (compiled (heap ++ "bizen:bit magma { a · _ ^ a } let own:bit pointed ^ comatch { _ · b ^ b, one ^ yes }"))
+      "yes own.· no"
+      "no",
+    accepts "a class's value crosseth modules" $
+      compileProject (SourceModule "main.tung") "bring heap.tung let two:[@A:*; G:A pointed; A] ^ (G.one) G.· (G.one) let kept:[@A:*; G:A pointed; A pointed] ^ comatch { magma ^ G.magma, one ^ G two } " (Map.singleton "heap.tung" (shown heap)),
+    rejectContaining "a comatch cannot leave out a member" "comatch is missing member 'one'" $
+      compiled (heap ++ "let bad:[m:bit magma; bit pointed] ^ comatch { magma ^ m }"),
+    rejectContaining "a comatch cannot add a member" "'two' is not a member of this class" $
+      compiled (heap ++ "let bad:bit magma ^ comatch { a · _ ^ a, two ^ yes }"),
+    rejectContaining "a comatch cannot repeat a member" "comatch member repeateth '·'" $
+      compiled (heap ++ "let bad:bit magma ^ comatch { a · _ ^ a, _ · b ^ b }"),
+    rejectContaining "a comatch cannot give a parent whole and in part" "the comatch giveth 'magma' whole, so it cannot give its member '·' too" $
+      compiled (heap ++ "let bad:[m:bit magma; bit pointed] ^ comatch { magma ^ m, a · _ ^ a, one ^ yes }"),
+    rejectContaining "a bizen cannot give a parent whole and in part" "the bizen giveth 'magma' whole" $
+      compiled (heap ++ "let and:bit magma ^ comatch { a · _ ^ a } bizen:bit pointed { magma ^ and, a · _ ^ a, one ^ yes }"),
+    rejectContaining "a parent given whole hath the parent's type" "cannot unify" $
+      compiled (heap ++ "let bad:[@A:*; m:A magma; bit pointed] ^ comatch { magma ^ m, one ^ yes }"),
+    rejectContaining "a comatch's row nameth a member of a bizen, not of its own" "no bizen of class 'two' matcheth goal 'unit two'" $
+      compiled "class two:[A:*; *] { one:A, other:A } type unit:* { only:unit } let bad:[a:unit; unit two] ^ comatch { one ^ a, other ^ one }",
+    rejectContaining "a class's value hath only its members" "the value hath no member 'two'" $
+      compiled (heap ++ "let bad:[@A:*; G:A magma; A] ^ G.two"),
+    rejectContaining "a member that two parents give apart is ambiguous" "the value hath several members 'mark'" $
+      compiled "class tag:[A:*; *] { mark:A } class two:[A:*; B:*; *] A tag, B tag {} let bad:[@A:*; @B:*; G:A two B; A] ^ G.mark",
+    rejectContaining "a class hath no constructor to name" "unknown name 'magma_make'" $
+      compiled (heap ++ "let bad ^ magma_make @bit")
+  ]
+  where
+    heap =
+      """
+      type bit:* { yes:bit, no:bit }
+      class magma:[A:*; *] { ·:[A; A; A] }
+      class pointed:[A:*; *] A magma { one:A }
+      class ringish:[A:*; *] A pointed { +:[A; A; A] }
+
+      """
+
 selectionTests :: [Test]
 selectionTests =
   [ -- a class with two parents of one class projecteth the one that fitteth,
@@ -333,8 +394,8 @@ selectionTests =
         ( overlapping
             ++ """
                let through:[@:A grid; a:A; b:A; c:A; (a ⊓ b) ≤ (a ⊔ c)] ^ (a ⊓ b) ≤_transit a (a ⊔ c) (a ⊓_≤ b) (a ≤_⊔ c)
-               let shared:[@d:A grid; (low_parent_1 @A @(grid_parent_1 @A @d)) = (high_parent_1 @A @(grid_parent_2 @A @d))] ^ reflect
-               let rebuilt:[@d:A grid; (grid_make @A @(grid_parent_1 @A @d) (⊔ @A @(grid_parent_2 @A @d)) (≤_⊔ @A @(grid_parent_2 @A @d))) = d] ^ reflect
+               let shared:[@d:A grid; d.low.order = d.high.order] ^ reflect
+               let rebuilt:[@d:A grid; (comatch (A grid) { low ^ d.low, ⊔ ^ d.⊔, ≤_⊔ ^ d.≤_⊔ }) = d] ^ reflect
                """
         ),
     accepts "nested overlapping parents share every ancestor" $
@@ -346,13 +407,13 @@ selectionTests =
                class turned:[A:*; *] A order, A top, A grid {}
                class both:[A:*; *] A full, A turned {}
                let through:[@:A both; a:A; b:A; (a ⊓ b) ≤ ⊤] ^ (a ⊓ b) ≤_transit a ⊤ (a ⊓_≤ b) (a ≤_⊤)
-               let shared:[@d:A both; (full_parent_1 @A @(both_parent_1 @A @d)) = (turned_parent_3 @A @(both_parent_2 @A @d))] ^ reflect
+               let shared:[@d:A both; d.full.grid = d.turned.grid] ^ reflect
                """
         ),
     rejectContaining "parents at different arguments are not merged" "cannot unify" $
       compiled (overlapping ++ "class pair:[A:*; B:*; *] A low, B high {} let wrong:[@:A pair B; a:A; b:B; *] ^ a ≤ b"),
     rejectContaining "a header requirement is not merged with a parent" "cannot unify" $
-      compiled (overlapping ++ "class over:[A:*; @d:A order; *] A low {} let wrong:[@A:*; @d:A order; @o:A over @d; d = (low_parent_1 @A @(over_parent_1 @A @d @o))] ^ reflect"),
+      compiled (overlapping ++ "class over:[A:*; @d:A order; *] A low {} let wrong:[@A:*; @d:A order; @o:A over @d; d = o.low.order] ^ reflect"),
     normalisesAll
       "a bizen giveth overlapping parents by bizens or by members"
       ( compiled $
@@ -368,7 +429,7 @@ selectionTests =
                bizen:three grid { a ⊓ _ ^ a, _ ⊓_≤ _ ^ only, _ ⊔ b ^ b, _ ≤_⊔ _ ^ only }
                """
       )
-      [("yea ⊓ nay", "yea"), ("yea ⊔ nay", "nay"), ("fore ⊓ mid", "fore"), ("⊔ @three @(grid_parent_2 @three) fore mid", "mid")],
+      [("yea ⊓ nay", "yea"), ("yea ⊔ nay", "nay"), ("fore ⊓ mid", "fore"), ("fore ⊔ mid", "mid")],
     rejectContaining "a bizen's parents must hold the ancestor they share" "the parent 'first~high' doth not share the dictionaries of the parents before it" $
       compileProject
         (SourceModule "second.tung")
@@ -398,12 +459,30 @@ selectionTests =
         class first:[A:*; *] A base {}
         class middle:[A:*; B:*; *] A first, B base {}
         class last:[A:*; B:*; *] A middle B {}
-        let chosen:[@A:*; @B:*; @written:A first; @held:A last B; (tag:A) = (tag @A @(first_parent_1 @A @written))] ^ reflect
+        let chosen:[@A:*; @B:*; @written:A first; @held:A last B; (tag:A) = written.tag] ^ reflect
         """,
     -- as in lean, the latest bizen is tried first.
     expectEq "the latest matching bizen is chosen" (Right [True, True]) $
       traverse (\(instances, expected) -> compiled (choice ++ instances) >>= \program -> sameNormalIn program "selected @ℤ @ℤ" expected) [(blanket ++ repeated, "+1"), (repeated ++ blanket, "+0")],
     normalisesTo "a fallback bizen fixeth a carrier that only it fiteth" (compiled (marker "bizen fallback")) "value" "+7",
+    -- the fallback telleth the unknown type, so the only local `tag` is not
+    -- taken for a type it doth not have.
+    normalisesTo
+      "an annotation's fallback cometh before a local requirement that would guess"
+      ( compiled
+          """
+          type box:* { full:box }
+          class arrow:[object:*; *] { ⇒:[object; object; *], join:[@a:object; @b:object; @c:object; a ⇒ b; b ⇒ c; a ⇒ c] }
+          bizen fallback:* arrow { a ⇒ b ^ [a; b], f join g ^ {a ^ (a f) g} }
+          class tag:[A:*; *] { mark:A }
+          bizen:box tag { mark ^ full }
+          let start:[@A:*; @B:*; @:A tag; f:[A; B]; B] ^ mark f
+          let both:[@C:*; @:C tag; f:[box; box]; g:[box; C]; ((f join g) start) = ((f join g) start)] ^ reflect
+          let value:box ^ ({a ^ a} join {a ^ a}) start
+          """
+      )
+      "value"
+      "full",
     -- an annotation is closed, so its fallback is chosen before the body is
     -- checked: the body applieth a morphism of the category on functions,
     -- and a wrong body faileth to unify rather than leaving the goal unknown.
@@ -449,16 +528,16 @@ selectionTests =
           bizen:ℤ tag { value ^ +0 }
           bizen:ℤ other { other_value ^ +5 }
           let read:[@A:*; @:A other; @_:A tag; ℤ] ^ value @A
-          let given:ℤ tag ^ +1 tag_make
+          let given:ℤ tag ^ comatch { value ^ +1 }
           """
       )
       [("read @ℤ", "+0"), ("read @ℤ @given", "+1"), ("read @_ @given", "+1"), ("value @ℤ @given", "+1"), ("value @ℤ @_", "+0")],
     rejectContaining "no call writeth an `@:` requirement" "a written `@` argument hath no implicit input left to fill" $
-      compiled "class tag:[A:*; *] { value:ℤ } let read:[@A:*; @:A tag; ℤ] ^ value @A let given:ℤ tag ^ +1 tag_make let wrong:ℤ ^ read @ℤ @given",
+      compiled "class tag:[A:*; *] { value:ℤ } let read:[@A:*; @:A tag; ℤ] ^ value @A let given:ℤ tag ^ comatch { value ^ +1 } let wrong:ℤ ^ read @ℤ @given",
     normalisesTo
       "the innermost local dictionary outranketh a global instance"
       (compiled "class tag:[A:*; *] { value:ℤ } bizen:ℤ tag { value ^ +0 } let choose:[outer:ℤ tag; inner:ℤ tag; ℤ] ^ value @ℤ")
-      "(+1 tag_make) choose (+2 tag_make)"
+      "(comatch (ℤ tag) { value ^ +1 }) choose (comatch (ℤ tag) { value ^ +2 })"
       "+2",
     normalisesAll
       "a dictionary's private identity cannot capture source names"
@@ -555,7 +634,7 @@ constructionTests =
       pure [name | (symbol, result) <- sourceDefinitions program, symbolName symbol == "twice", name <- globals (inferredTerm result)],
     normalisesTo
       "a bizen may reuse an ordinary dictionary defined before its class"
-      (compiled "let dictionary ^ 7 tag_make class tag:* { value:ℕ } let read_value:[dictionary:tag; ℕ] ^ value bizen:tag { value ^ dictionary read_value } let answer:ℕ ^ value")
+      (compiled "let dictionary ^ comatch tag { value ^ 7 } class tag:* { value:ℕ } let read_value:[dictionary:tag; ℕ] ^ value bizen:tag { value ^ dictionary read_value } let answer:ℕ ^ value")
       "answer"
       "7",
     normalisesTo

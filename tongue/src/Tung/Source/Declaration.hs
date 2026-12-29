@@ -23,7 +23,7 @@ module Tung.Source.Declaration
   )
 where
 
-import Control.Monad (foldM, foldM_, forM_, unless, when)
+import Control.Monad (foldM, forM_, unless, when)
 import Control.Monad.Trans.Except (ExceptT (..), except, mapExceptT, runExceptT)
 import Control.Monad.Trans.Writer.Strict (Writer, runWriter, writer)
 import Data.Bifunctor (first)
@@ -40,12 +40,13 @@ import Tung.Core.Inductive qualified as I
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Core.Syntax qualified as Core
-import Tung.Identity (ModuleId (..), SymbolId (..), inductionSymbol, modelSymbol, parentMark, unmarkedField)
+import Tung.Identity (ModuleId (..), SymbolId (..), classConstructorName, inductionSymbol, modelSymbol, parentMark, unmarkedField)
+import Tung.Source.Dictionary
 import Tung.Source.Elaborate qualified as Elaborate
 import Tung.Source.Environment
 import Tung.Source.Error qualified as Error
 import Tung.Source.Expression
-import Tung.Source.Instance (implicitArgument, resolveInstance, sameInstance, settleAnnotation, solveDeterminedInstances, solveInstances)
+import Tung.Source.Instance (sameInstance, settleAnnotation, solveInstances)
 import Tung.Source.Parent
 import Tung.Source.Scope
 import Tung.Source.Syntax
@@ -499,7 +500,7 @@ insertClass owner program ClassDeclaration {..} = inContext ("in class '" ++ cla
   fromSource (repeated (localNames program) (classDeclarationName : [name | ClassMember name _ <- classDeclarationMembers]))
   -- member types may name earlier fields, including laws.
   let members = [(name, ty) | ClassMember name ty <- classDeclarationMembers]
-      constructor = classDeclarationName ++ "_make"
+      constructor = classConstructorName classDeclarationName (map fst members)
       -- a requirement is found by search, which a written `@x` skippeth.
       family = Application (Name classDeclarationName) [Argument Explicit (Name name) | Parameter {parameterPlicity = Explicit, parameterName = Just name} <- parameters]
       memberFields = [Parameter Explicit (Just name) ty | (name, ty) <- members]
@@ -638,14 +639,13 @@ overDictionary valuePlicity parameterPlicities family Definition {definitionUniv
 insertInstance :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inContext ("in bizen of '" ++ writtenClass instanceType ++ "': ") do
   let identity = fresh (0 :: Int)
-  let definitions = Map.fromList [(name, row) | row@(Name name, _, _) <- instanceMembers]
   (result, memberHoles, references) <- elaborateHoles program do
-    foldM_ member Set.empty instanceMembers
+    rows <- rowsByName BizenRows instanceMembers
     annotation <- settleAnnotation programEnvironment globalNames do
       (annotation, kind) <- inferExpression programEnvironment globalNames emptyScope instanceType
       annotation <$ requireUniverse emptyScope kind
     expected <- eval emptyScope annotation
-    term <- lowerDictionary program emptyScope expected (writtenNames instanceType) definitions
+    term <- lowerDictionary program emptyScope expected (writtenNames instanceType) rows
     pure (term, expected)
   family <- resultClass (K.inferredType result)
   environment <- fromString (K.defineInferred programEnvironment identity result)
@@ -655,10 +655,6 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
   let registered = registerInstance False instanceFallback family identity program {programEnvironment = environment, checkedDefinitions = (identity, result) : checkedDefinitions}
   pure registered {programHoles = reverse memberHoles ++ programHoles, programReferences = Map.insert identity references programReferences}
   where
-    member seen (written, _, _) = case written of
-      Name name | Set.member name seen -> atName written ("bizen member repeateth '" ++ name ++ "'")
-      Name name -> pure (Set.insert name seen)
-      _ -> atName written "a bizen's member needeth a name"
     writtenNames (Product parameters result) = map parameterName parameters ++ writtenNames result
     writtenNames _ = []
     -- private spellings cannot collide with present or later source names;
@@ -682,104 +678,16 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
       _ -> "?"
 insertInstance _ _ _ = failure "expected bizen declaration"
 
--- an error at the name of a member's row.
-atName :: Expression -> String -> Elaboration a
-atName written = maybe id E.located (expressionSpan written) . E.failure
-
--- constructor domains type the members. each
--- supplied field becometh one ordinary let, in constructor order, so later
--- fields see earlier values and types. its own right-hand side still seeth the
--- global accessor. no retry changeth how a source name is resolved.
+-- a bizen's type taketh only implicit inputs, which its dictionary is a
+-- function of.
 lowerDictionary :: SourceProgram -> Scope -> N.Value -> [Maybe String] -> Map.Map String (Expression, [Argument], Expression) -> Elaboration Term
 lowerDictionary SourceProgram {..} = bindHeader
   where
-    classes = nameClasses globalNames
-    bindHeader scope expected written definitions =
+    bindHeader scope expected written rows =
       E.force expected >>= \case
         N.VPi Implicit domain codomain -> do
           let (name, rest) = fromMaybe (Nothing, []) (uncons written)
           (annotation, current, next) <- bindQuoted scope name domain codomain
-          Core.Lambda Implicit annotation <$> bindHeader current next rest definitions
+          Core.Lambda Implicit annotation <$> bindHeader current next rest rows
         N.VPi Explicit _ _ -> E.failure "a bizen type taketh only implicit parameters"
-        target -> do
-          (_, term, used, bindings) <- build scope target definitions
-          forM_ (take 1 (Map.toList (definitions `Map.withoutKeys` used))) \(name, (written', _, _)) ->
-            atName written' ("'" ++ name ++ "' is not a member of this class or a parent it witnesseth")
-          pure (foldr (uncurry Let) term bindings)
-    build scope target definitions = do
-      (family, familyLevels, arguments, info) <- classApplication globalNames target >>= maybe (E.failure "a bizen type must end in a class application") pure
-      constructor <- dictionaryConstructor programEnvironment family
-      ty <- inferCore scope (Global constructor familyLevels)
-      (head, signature) <- foldM (applyParameter scope) (Global constructor familyLevels, ty) arguments
-      let typeOf = parentType programEnvironment family familyLevels (map snd arguments)
-      (current, term, used, bindings) <- parents typeOf scope head signature [] [] (zip3 [1 ..] (classParents info) (classPieces info)) (classMembers info) definitions
-      result <- inferCore current term
-      E.unify (scopeContext current) result target
-      pure (current, term, used, bindings)
-    -- each parent becometh one ordinary let. a whole parent is the next
-    -- field; a merged one giveth its pieces to the next fields, and what it
-    -- shareth with the parents before it must be theirs.
-    parents _ scope term ty _ _ [] pending definitions = members scope term ty pending definitions
-    parents typeOf scope term ty held dictionaries ((index, parentFamily, piece) : rest) pending definitions = do
-      domain <- case piece of
-        Nothing -> fst <$> E.ensurePi Implicit ty
-        Just _ -> typeOf held dictionaries index
-      (current, argument, used, bindings) <- parent scope domain definitions
-      annotation <- quoteFolded current domain
-      value <- evalArgument current argument
-      let bound = define current Nothing value domain
-          field (applied, currentType, values) path = do
-            let argument = projected path (Local 0)
-            actual <- inferCore bound argument
-            (plicity, expected, codomain) <-
-              E.force currentType >>= \case
-                N.VPi plicity expected codomain -> pure (plicity, expected, codomain)
-                _ -> E.failure "invalid class constructor"
-            unless (null path) (agreeing bound parentFamily actual expected)
-            fieldValue <- evalArgument bound argument
-            next <- E.instantiate codomain fieldValue
-            pure (Apply plicity applied argument, next, values ++ [fieldValue])
-      (applied, next, values) <- foldM field (shiftTerm (depth current - depth scope + 1) term, ty, held) (fromMaybe [[]] piece)
-      (final, body, later, following) <- parents typeOf bound applied next values (dictionaries ++ [value]) rest pending definitions
-      pure (final, body, Set.union used later, bindings ++ [(annotation, argument)] ++ following)
-    agreeing scope family actual expected =
-      E.attempt (E.unify (scopeContext scope) actual expected)
-        >>= maybe (E.failure ("the parent '" ++ displayName globalNames family ++ "' doth not share the dictionaries of the parents before it")) pure
-    parent scope domain definitions = do
-      applied <- classApplication globalNames domain
-      let inline = maybe False (\(family, _, _, _) -> not (Set.disjoint (Map.keysSet definitions) (inheritedMembers Set.empty family))) applied
-      -- ordinary parent evidence retaineth precedence over inline fields.
-      -- search compareth class identities, including imported namesakes.
-      existing <- if inline then E.attempt (resolveInstance programEnvironment globalNames (scopeContext scope) domain) else pure Nothing
-      case existing of
-        Just argument -> pure (scope, argument, Set.empty, [])
-        Nothing | inline -> build scope domain definitions
-        -- a parent whose class arguments are known is found now, so the
-        -- members' types see its fields, as `closed`'s see `→` through
-        -- `monoidal` and `category`.
-        Nothing -> do
-          (argument, _) <- implicitArgument globalNames (scopeContext scope) domain
-          solveDeterminedInstances programEnvironment globalNames
-          pure (scope, argument, Set.empty, [])
-    members scope term ty pending definitions =
-      E.force ty >>= \case
-        N.VPi Explicit domain codomain
-          | name : rest <- pending -> do
-              (_, inputs, value') <- maybe (E.failure ("bizen is missing member '" ++ name ++ "'")) pure (Map.lookup name definitions)
-              source <- rowFunction (depth scope) domain inputs value'
-              annotation <- quoteFolded scope domain
-              argument <- checkExpression programEnvironment globalNames scope source domain
-              value <- evalArgument scope argument
-              next <- E.instantiate codomain value
-              let bound = define scope (Just name) value domain
-                  applied = Apply Explicit (shiftTerm 1 term) (Local 0)
-              (current, body, used, bindings) <- members bound applied next rest definitions
-              pure (current, body, Set.insert name used, (annotation, argument) : bindings)
-        N.VPi Explicit _ _ -> E.failure "invalid class constructor"
-        _ | null pending -> pure (scope, term, Set.empty, [])
-        _ -> E.failure "invalid class constructor"
-    inheritedMembers seen family
-      | family `Set.member` seen = Set.empty
-      | Just ClassInfo {classMembers, classParents} <- Map.lookup family classes =
-          Set.unions (Set.fromList classMembers : map (inheritedMembers (Set.insert family seen)) classParents)
-      | otherwise = Set.empty
+        target -> dictionary programEnvironment globalNames BizenRows scope target rows

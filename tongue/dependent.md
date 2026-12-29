@@ -1533,7 +1533,10 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   against computing members, as in `((l sift p) sift p) = (l sift p)`. last,
   the goals the annotation made try local requirements and then fallback
   bizens, so a bizen of `(initial @ℤ) monic` nameth the category on
-  functions while its members apply the morphisms as functions; goals that
+  functions while its members apply the morphisms as functions. a class with a
+  fallback is settled before the others, so in `(f ▽ g) continuous` the
+  category of `▽` telleth the type whose topology is sought, before the only
+  local topology is taken as a guess; goals that
   waited before the annotation wait on for the enclosing declaration.
 - a product solveth its known goals after each slot's type, before later
   slots add equations. waiting together, a type's dictionary holes would

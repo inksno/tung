@@ -71,8 +71,11 @@ let imply_back
 ## a type may have one of its own.
 show let to_heyting
   : [@: carrier complement; spread: carrier distributive; carrier heyting]
-  ^ (spread imply) (heyting_make @carrier @_ {a, b ^ (a ∁) ⊔ b})
-    (spread imply_back)
+  ^ comatch {
+    a ⇨ b ^ (a ∁) ⊔ b,
+    ⊓_≤_⇨ ^ spread imply,
+    ⇨_≤_⊓ ^ spread imply_back
+  }
 
 ## a boolean algebra: a bounded distributive lattice whose every value hath a
 ## complement. it is the algebra of classical logic, where a value or its

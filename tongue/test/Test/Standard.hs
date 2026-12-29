@@ -875,6 +875,7 @@ topologyCases library =
       bring relation/function.tung
       bring finite/zero.tung
       bring finite/one.tung
+      bring oid/semigroupoid.tung
       """
     spaces =
       """

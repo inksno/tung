@@ -36,11 +36,13 @@ show let ⊑_yea_chain
 
 ## a decided order giveth a partial order, where `a` is at most `b` when `a ⊑ b`
 ## is `yea`. it is no bizen, since a type's own `≤` would then have a rival.
-show let to_order: [@: A order_decidable; A order]
-  ^ ⊑_=
-    (order_make @A @({a, b ^ (a ⊑ b) = yea} preorder_make {
-      _, _ ^ ≍_to_=_is_set =_is_proposition
-    } ⊑_reflect ⊑_yea_transit))
+show let to_order: [@: A order_decidable; A order] ^ comatch {
+  a ≤ b                ^ (a ⊑ b) = yea,
+  _ ≤_is_proposition _ ^ ≍_to_=_is_set =_is_proposition,
+  ≤_reflect            ^ ⊑_reflect,
+  ≤_transit            ^ ⊑_yea_transit,
+  ≤_=                  ^ ⊑_=
+}
 
 bizen: 𝟚 order_decidable {
   ⊑_reflect ^ {

@@ -95,7 +95,7 @@ show let ≤_to_⊓
 
 show let ⊓_to_≤
   : [@: carrier semilattice_lower; a, b: carrier; equal: (a ⊓ b) = a; a ≤ b]
-  ^ equal rewrite @carrier @(a ⊓ b) @a @{c ^ c ≤ b} (a ⊓_≤_hind b)
+  ^ equal rewrite @carrier @(a ⊓ b) @a @(_ ≤ b) (a ⊓_≤_hind b)
 
 ## an operation that swalloweth, commuteth, and associateth is the `⊓` of the
 ## order where `a` is at most `b` when `a meet b` is `a`. it is no bizen, since
@@ -108,33 +108,28 @@ show let from_⊓
     meet_commute: [a, b: carrier; (a meet b) = (b meet a)];
     meet_meet: [a, b, c: carrier; ((a meet b) meet c) = (a meet (b meet c))];
     carrier semilattice_lower]
-  ^ (
-    let before: carrier preorder ^ {a, b ^ (a meet b) = a} preorder_make {
-      _, _ ^ carrier_is_set =_is_proposition
-    } meet_swallow {
-      a, b, c, ab, bc ^ >{transit,
-        (_ meet c) leibnitz (ab symmetry),
-        a meet_meet b c,
-        (a meet) leibnitz bc,
-        ab
-      }
+  ^ comatch {
+    a ≤ b                 ^ (a meet b) = a,
+    _ ≤_is_proposition _  ^ carrier_is_set =_is_proposition,
+    ≤_reflect             ^ meet_swallow,
+    a ≤_transit b c ab bc ^ >{transit,
+      (_ meet c) leibnitz (ab symmetry),
+      a meet_meet b c,
+      (a meet) leibnitz bc,
+      ab
+    },
+    a ≤_= b ab ba ^ >{transit, ab symmetry, a meet_commute b, ba},
+    ⊓             ^ meet,
+    a ⊓_≤_fore b  ^ >{transit,
+      (a meet b) meet_commute a,
+      (a meet_meet a b) symmetry,
+      (_ meet b) leibnitz (a meet_swallow)
+    },
+    a ⊓_≤_hind b ^
+      (a meet_meet b b) transit ((a meet) leibnitz (b meet_swallow)),
+    a ≤_⊓ b c ab ac ^ >{transit,
+      (a meet_meet b c) symmetry,
+      (_ meet c) leibnitz ab,
+      ac
     }
-    let ordered: carrier order ^ {
-      a, b, ab, ba ^ >{transit, ab symmetry, a meet_commute b, ba}
-    } (order_make @carrier @before)
-    yield {
-      a, b ^ >{transit,
-        (a meet b) meet_commute a,
-        (a meet_meet a b) symmetry,
-        (_ meet b) leibnitz (a meet_swallow)
-      }
-    } (semilattice_lower_make @carrier @ordered @(meet hath_⊓_make)) {
-      a, b ^ (a meet_meet b b) transit ((a meet) leibnitz (b meet_swallow))
-    } {
-      a, b, c, ab, ac ^ >{transit,
-        (a meet_meet b c) symmetry,
-        (_ meet c) leibnitz ab,
-        ac
-      }
-    }
-  )
+  }

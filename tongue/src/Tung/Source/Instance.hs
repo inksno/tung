@@ -141,7 +141,9 @@ solveDeterminedInstances environment names = E.repeatProgress do
 -- class calls such as `(l sift p) sift p` need. last, the goals the
 -- annotation made try local requirements and then fallback bizens, so
 -- `f mono` for a function `f` nameth the category on functions while the
--- body is checked; goals that waited before the annotation wait on for the
+-- body is checked. a class with a fallback goeth before the others: in
+-- `(f ▽ g) continuous` the category of `▽` telleth the type whose topology is
+-- sought, where the only local topology would be a guess. goals that waited before the annotation wait on for the
 -- enclosing declaration.
 settleAnnotation :: K.Environment -> Names -> Elaboration a -> Elaboration a
 settleAnnotation environment names annotation = do
@@ -154,11 +156,22 @@ settleAnnotation environment names annotation = do
     E.approximate `E.orElse` E.approximateFlexible `E.orElse` do
       (others, own) <- partition earlier <$> E.takeInstanceGoals
       mapM_ E.addInstanceGoal others
-      still <- solveLocally environment names own
-      if length still < length own
-        then True <$ mapM_ E.addInstanceGoal still
-        else solveFallback environment names still
+      (hinted, plain) <- partitionM (fallible names) own
+      still <- solveLocally environment names hinted
+      if length still < length hinted
+        then True <$ mapM_ E.addInstanceGoal (still ++ plain)
+        else do
+          chosen <- solveFallback environment names still
+          rest <- if chosen then pure plain else solveLocally environment names plain
+          mapM_ E.addInstanceGoal rest
+          pure (chosen || length rest < length plain)
   pure result
+
+-- whether a goal's class hath a fallback bizen.
+fallible :: Names -> E.InstanceGoal -> Elaboration Bool
+fallible names goal = do
+  family <- classFamily names (E.goalType goal)
+  pure (maybe False (not . null . classFallbacks) (family >>= (`Map.lookup` nameClasses names)))
 
 -- the same ordered partition serveth body and annotation phases.
 takeReadyGoals :: Names -> Elaboration ([E.InstanceGoal], [E.InstanceGoal])

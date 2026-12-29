@@ -70,7 +70,7 @@ import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (constructedLiteral, literalConstructor, literalType, literalTypeNames, literalValue, renderLiteral, valueLiteral)
 import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax
-import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment, recordFields)
+import Tung.Identity (ModuleId (..), SymbolId (..), lastQualifiedSegment, shownFields)
 import Tung.Primitive
   ( HostBinding (..),
     HostSignature (HostSignature, hostVariables),
@@ -274,7 +274,7 @@ renderRuntime :: Runtime -> String
 renderRuntime = \case
   RLiteral literal -> renderLiteral literal
   RConstructor name values
-    | Just fields <- recordFields name ->
+    | Just fields <- shownFields name ->
         "comatch {" ++ intercalate ", " [field ++ " ^ " ++ renderRuntime value | (field, value) <- zip fields (drop (length values - length fields) values), not (erased value)] ++ "}"
   RConstructor name values -> case filter (not . erased) values of
     [] -> constructorName name
