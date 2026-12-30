@@ -26,7 +26,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `class`                     | syntax                                    | declare a class: `class lattice: [A: *; *] A order { … }`, with parents before the brace.      |
 | `coerce`                    | compiler                                  | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                         |
 | `coerce_≃`                  | compiler                                  | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                               |
-| `comatch`                   | syntax                                    | build a bundle's or a class's value by a row per field: `comatch { name ^ value }`.            |
+| `comatch`                   | syntax                                    | build a bundle's or a class's value by a row per field: `comatch { name ^ value, _ ^ rest }`.  |
 | `coefficients`              | `number/ring_polynomial.tung`             | a polynomial written out, the constant first, as `+1 ‥ (+2 ‥ ∅)`.                              |
 | `combination`               | `algebra/combination.tung`                | a value that is a multiple of one value and a multiple of another together.                    |
 | `compare`                   | `order/order_total_decidable.tung`        | compare two values: `fore`, `mid`, or `aft`.                                                   |

@@ -7,6 +7,7 @@ module Tung.Source.Scope
     IndexPattern (..),
     Recursion (..),
     Memo (..),
+    Evidence (..),
     emptyScope,
     recursiveBinding,
     recursionFailure,
@@ -66,6 +67,8 @@ data IndexPattern = IndexVariable Int | IndexConstructor SymbolId [IndexPattern]
 
 data Recursion = Recursion
   { recursionName :: String,
+    -- a mutual let's identity, which a call of it resolveth to.
+    recursionSymbol :: Maybe SymbolId,
     recursionRoles :: [Role],
     -- each child must match this declared shape before its hypothesis is used.
     recursionIndices :: [IndexPattern],
@@ -87,14 +90,28 @@ recursionFailure loops message = E.failure (message ++ if loops then "; an effec
 -- course-of-values recursion, as lean's `brecOn`: the motive paireth
 -- `Below x` with `P x`, where `Below x` holdeth the tuples of every
 -- recursive descendant. joint tuples also retain ordinary nested containers;
--- only the chosen root's tuples may justify a call. each known descendant
--- mapeth to its checked target, a local, and its field indices. a function
--- field's projection taketh the same arguments as the field.
+-- only the root's tuples may justify a call.
 data Memo = Memo
   { memoRoot :: SymbolId,
+    -- the definition that made the tuples. mutual functions share one's.
+    memoOwner :: String,
+    -- the field indices of this function's result among those `P` paireth.
+    memoResultPath :: [Int],
     -- target indices precede the value in each joint tuple motive.
     memoTypes :: [(SymbolId, ([Plicity], N.Value))],
-    memoEntries :: [(N.Value, (SymbolId, Int, [Int]))]
+    memoEntries :: [(N.Value, Evidence)]
+  }
+
+-- where a known value's tuple is: its checked target, a local, and the
+-- tuple's field indices in it. a function field's projection taketh the same
+-- arguments as the field.
+data Evidence = Evidence
+  { evidenceTarget :: SymbolId,
+    evidenceLevel :: Int,
+    evidencePath :: [Int],
+    -- a proper descendant hath its `P`; the matched input itself hath only
+    -- its `Below`, and so justifieth no call.
+    evidenceProper :: Bool
   }
 
 extend :: Scope -> Maybe String -> N.Value -> Scope

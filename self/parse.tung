@@ -98,16 +98,7 @@ let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
 # last of them.
 let detached: [l: cursor list; cursor list] ^ match l last {
   none       ^ l,
-  final some ^
-    l ¨ {
-      c: cursor ^ comatch {
-        token    ^ c.token,
-        span     ^ c.span,
-        previous ^ c.previous,
-        final    ^ final.span.stop,
-        leads    ^ c.leads
-      }
-    }
+  final some ^ l ¨ {c: cursor ^ comatch { final ^ final.span.stop, _ ^ c }}
 }
 
 # the span from the first token of a list to the last before `rest`.
@@ -857,6 +848,7 @@ let defined_rows
                         _          ^ from fail_from message
                       },
                       _ variable ^ written finish ∅,
+                      wildcard   ^ written finish ∅,
                       _          ^ from fail_from message
                     }
                   )

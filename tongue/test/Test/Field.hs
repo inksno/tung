@@ -108,6 +108,40 @@ tests library example =
         let nothing: empty ^ comatch {}
         bundle tagged: [@: A tag; *] { sure: (value @A) = (value @A) }
         """,
+    computesSource
+      "a `_` row keepeth the fields that no other row giveth"
+      """
+      bundle wight: * { name: string, eld: ℤ }
+      bundle smith: * wight { craft: string }
+      let wayland: smith ^ comatch { name ^ 'wayland', eld ^ +40, craft ^ 'iron' }
+      let twice: [a: smith; smith] ^ comatch { craft ^ a.name, _ ^ a }
+      let older ^ comatch { eld ^ +41, _ ^ wayland }
+      let again: smith ^ comatch { _ ^ wayland twice, wight ^ older.wight }
+      let name ^ older.name
+      let eld ^ older.eld
+      let craft ^ older.craft
+      let craft_again ^ again.craft
+      """
+      [("name", "'wayland'"), ("eld", "+41"), ("craft", "'iron'"), ("craft_again", "'wayland'")],
+    accepts "a kept field's type may name kept fields, and the kept value may name the type for an argument" $
+      compiled
+        """
+        bundle proved: [A: *; *] { a: A, b: A, same: a = b, tag: ℤ }
+        let tagged: [@A: *; p: A proved; A proved] ^ comatch { tag ^ +1, _ ^ p }
+        let kept: [@A: *; p: A proved; ((p tagged).a) = (p.a)] ^ =1
+        let id: [@A: *; a: A; A] ^ a
+        let argument: [p: ℤ proved; ℤ proved] ^ (comatch { tag ^ +2, _ ^ p }) id
+        """,
+    rejectContaining "a kept field cannot depend on a changed one" "'_' cannot keep 'same', whose type changeth with another row, so it needeth its own" $
+      extended "bundle proved: * { a: ℤ, same: a = a } let bad: [p: proved; proved] ^ comatch { a ^ +1, _ ^ p } ",
+    rejectContaining "a `_` row keepeth something" "the comatch's other rows give everything, so '_' keepeth nothing" $
+      extended "let bad: wight ^ comatch { name ^ 'a', eld ^ +1, _ ^ someone } ",
+    rejectContaining "a comatch hath one `_` row" "the comatch repeateth '_'" $
+      extended "let bad: wight ^ comatch { _ ^ someone, _ ^ someone } ",
+    rejectContaining "a `_` row's value hath the whole type" "cannot unify string with wight" $
+      extended "let bad: wight ^ comatch { name ^ 'a', _ ^ 'b' } ",
+    rejectContaining "a `_` row taketh no inputs" "expected a field, as name ^ value or a name ^ value" $
+      extended "let bad: wight ^ comatch { a _ ^ someone, name ^ 'a' } ",
     rejectContaining "a missing field cannot be projected" "hath no member 'height'" $
       extended "let bad ^ someone.height ",
     rejectContaining "a type hath no fields, though its constructor nameth its input" "hath no member 'x'" $

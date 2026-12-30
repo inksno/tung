@@ -26,7 +26,8 @@ exampleRun library files = expectEq "a multi-module program runneth" (Right (Rig
   runSimulated program []
 
 -- each written global, with its span: bare and qualified names, constructors
--- in patterns, a call, and a field read by its receiver's type. locals and
+-- in patterns, a call, a field read by its receiver's type, and a call of a
+-- mutual let. locals and
 -- binders are not globals.
 resolvedNames :: Test
 resolvedNames =
@@ -42,7 +43,22 @@ resolvedNames =
           ("pair", "dep.tung", "pair", True),
           ("two", "dep.tung", "two", True),
           ("left", "dep.tung", "pair.left", False),
-          ("flip", "main.tung", "flip", False)
+          ("flip", "main.tung", "flip", False),
+          ("line", "main.tung", "line", True),
+          ("line", "main.tung", "line", True),
+          ("line", "main.tung", "line", True),
+          ("line", "main.tung", "line", True),
+          ("two", "dep.tung", "two", True),
+          ("end", "main.tung", "end", False),
+          ("yea", "dep.tung", "yea", False),
+          ("more", "main.tung", "more", False),
+          ("odd", "main.tung", "odd", False),
+          ("line", "main.tung", "line", True),
+          ("two", "dep.tung", "two", True),
+          ("end", "main.tung", "end", False),
+          ("nay", "dep.tung", "nay", False),
+          ("more", "main.tung", "more", False),
+          ("even", "main.tung", "even", False)
         ]
     )
     do
@@ -50,7 +66,7 @@ resolvedNames =
       pure [(slice span, path, name, namesType) | (span, SymbolId (SourceModule path) name, namesType) <- sortOn (\(span, _, _) -> spanStart span) (sourceNames program)]
   where
     dependency = "show type two: * { yea: two, nay: two } show bundle pair: * { left: two, right: two } "
-    source = "bring dep.tung d let flip: [two; two] ^ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ^ p.left flip "
+    source = "bring dep.tung d let flip: [two; two] ^ {yea ^ nay, nay ^ d~yea} let first: [p: pair; two] ^ p.left flip type line: * { end: line, more: [line; line] } let even: [line; two] ^ {end ^ yea, l more ^ l odd} let odd: [line; two] ^ {end ^ nay, l more ^ l even} "
     slice (SourceSpan start end) = take (end - start) (drop start source)
 
 -- what the editor fadeth in a root, each as its source text.
@@ -73,6 +89,7 @@ unusedTests =
         ("a yielded let is used", "bring two.tung let a: two ^ yea yield a ", []),
         ("a re-shown let is used", "bring two.tung let a: two ^ yea show a ", []),
         ("recursion alone is not a use", "type n: * { zero: n, next: [n; n] } let f: [n; n] ^ {zero ^ zero, a next ^ a f} ", ["f"]),
+        ("a call from a peer is a use", "type n: * { zero: n, next: [n; n] } let f: [n; n] ^ {zero ^ zero, a next ^ a g} let g: [n; n] ^ {zero ^ zero, a next ^ a f} show let h: [n; n] ^ g ", []),
         ("a type and a class", "type a: * { make_a: a } class c: [t: *; *] { m: t } ", ["a", "c"]),
         ("a type is used by its constructor", "type a: * { make_a: a } show let b ^ make_a ", []),
         ("a class is used by its member or its bizen", "type a: * { make_a: a } class c: [t: *; *] { m: t } bizen: a c { m ^ make_a } ", []),
@@ -167,7 +184,7 @@ mutualModuleTests =
     rejectContaining "an unshown sibling family remaineth private" "unknown name 'odd'" $
       compile "bring mutual.tung let bad ^ odd" [mutual],
     expectEq "declaration cycle diagnostics retain the first name's span" (Right expected) $
-      case compileProjectDetailed Map.empty (SourceModule "cycle.tung") "let a:* ^ b let b:* ^ a" Map.empty of
+      case compileProjectDetailed Map.empty (SourceModule "cycle.tung") "let a:b ^ b let b:* ^ a" Map.empty of
         Left failure -> Right failure
         Right _ -> Left "accepted a declaration cycle",
     -- `helper` meeteth its use of `other` with its own requirement, so its

@@ -209,7 +209,7 @@ rejected =
     ("term type ascription rejecteth a mismatch", "cannot unify string with ℤ", "let bad ^ ('wrong': ℤ)"),
     ("parameterised type alias needeth its argument", "annotation is not a type", "let predicate:[a:*; *] ^ [a; ℤ] let bad: [_:; predicate] ^ +1"),
     ("parameterised type alias rejecteth extra arguments", "application requireth a function", "let predicate:[a:*; *] ^ [a; ℤ] let bad: [_:; ℤ predicate ℤ] ^ +1"),
-    ("recursive type aliases are rejected", "declaration cycle: first -> second", "let first:* ^ second let second:* ^ first"),
+    ("recursive type aliases are rejected", "'first' needs a structurally decreasing input", "let first:* ^ second let second:* ^ first"),
     ("occurs check followeth constructor fields", "occurs check failed for term inference hole", "type box: [a:*; *] { box_of: [value: a; a box] } let omega: [x:;] ^ (x box_of) x"),
     ("annotation cannot claim false polymorphism", "cannot unify ℤ with v0", "let bad:[@a:*; _: a; a] ^ +1"),
     ("function branches must agree", "cannot unify string with ℤ", boolData ++ "let bad: [b: 𝟚;] ^ match b { yea ^ +1, nay ^ 'no' }"),

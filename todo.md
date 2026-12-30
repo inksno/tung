@@ -5,20 +5,6 @@ planned work in priority order. current behaviour belongeth to the
 [dependent.md](tongue/dependent.md), and workflow to
 [development.md](tongue/development.md).
 
-## language
-
-- allow functions that call each other to recur over mutual types. mutual
-  types are accepted, but `size` of a tree and `sizes` of its forest, each a
-  `match` that calleth the other, are refused as a declaration cycle, so such a
-  pair must be written by one `recur` with a motive for each family. lower the
-  group to that recursor; cycles that do not descend stay errors.
-- choose a syntax that copieth a bundle's value with some fields changed.
-  `comatch` must now write every field, those that stay the same included.
-- choose whether a class member may have a default. `effect`, `fallible`,
-  `hade`, and `freer` each write the same `functor`, `applicative`, and `monad`
-  bizens from their `monad_bind` by hand. a default must be checked as a
-  written member is, and must not make two dictionaries of one class differ.
-
 ## self-hosting
 
 the haskell stage stayeth authoritative until its tung port matcheth every
@@ -28,10 +14,13 @@ tracked `.tung` file and stage test input against an exact oracle.
   and inductive families, then operations on floats in `self/normalise.tung`.
   the checker's oracle is `tung --replay`, which readeth the lines of
   `tung --core`, wrong ones too, and giveth a verdict on each definition.
-- make the runner faster. on 2026-12-30 `self/tidy.tung` took 5.3 seconds for
-  the walkthrough's 431 lines, and 1.5 for a file of 33, where the haskell
-  tidier took 0.06 for the walkthrough. profile it on the ports, then choose
-  between a better evaluator and compiling erased programs.
+- make the runner faster. on 2026-12-30 `self/tidy.tung` took 3.7 seconds for
+  the walkthrough's 431 lines, where the haskell tidier took 0.06. about 1.1
+  are loading the checked program, 1 is garbage collection, and half of the
+  rest is the evaluator's own steps, such as finding a local in its environment;
+  applying eliminators to all their inputs at once gained 1%. choose between
+  environments that keep only what a closure useth and compiling erased
+  programs.
 
 ## tooling and maintainability
 

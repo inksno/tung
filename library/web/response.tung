@@ -21,7 +21,6 @@ show let ok: [body: string; response] ^ 200 respond body
 show let not_found: [body: string; response] ^ 404 respond body
 
 show let with_header: [r: response; name, value: string; response] ^ comatch {
-  status  ^ r.status,
   headers ^ r.headers put name value,
-  body    ^ r.body
+  _       ^ r
 }

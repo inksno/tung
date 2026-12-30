@@ -162,6 +162,14 @@ type even: * {
 
 type odd: * { even_next: [even; odd] }
 
+# functions may call each other too, each on a smaller part of its input.
+let even_height: [even; ℕ] ^ {
+  zero_even  ^ 0,
+  o odd_next ^ (o odd_height) next
+}
+
+let odd_height: [odd; ℕ] ^ {e even_next ^ (e even_height) next}
+
 # a constructor may hold its own type inside another, as a tree doth a list of
 # trees, and recursion followeth it there.
 type tree: * { node: [tree list; tree] }
@@ -179,8 +187,8 @@ let types: (* @1) list ^ >{‥, *, 𝟚 raise, ∅}
 # 9. bundles
 # `bundle` declareth a type by its fields, read with `.`. as `match` taketh a
 # value apart by one row per constructor, `comatch` buildeth a bundle by one
-# row per field. a changed value is built anew. a field that is a function may
-# take its inputs before `^`, as `a move ^ a + 1`.
+# row per field, where `_` keepeth the other fields of a value. a field that is
+# a function may take its inputs before `^`, as `a move ^ a + 1`.
 bundle wight: * {
   name: string,
   eld : ℕ
@@ -188,7 +196,7 @@ bundle wight: * {
 
 let someone: wight ^ comatch { name ^ 'tung', eld ^ 1 }
 
-let older: wight ^ comatch { name ^ someone.name, eld ^ (someone.eld + 1) }
+let older: wight ^ comatch { eld ^ (someone.eld + 1), _ ^ someone }
 
 # a bundle may take inputs, and a field's type may name an earlier field.
 bundle tagged: [A: *; *] {

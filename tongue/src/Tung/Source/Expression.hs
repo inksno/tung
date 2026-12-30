@@ -5,6 +5,7 @@ module Tung.Source.Expression
     inferAnnotation,
     checkExpression,
     inferDefinition,
+    inferMutual,
     checkDefinition,
     bindHeaderRequirements,
     bindParameterRequirements,
@@ -20,7 +21,7 @@ import Data.Bifunctor (first)
 import Data.Foldable (fold, traverse_)
 import Data.List (elemIndex, mapAccumL, partition)
 import Data.Map.Strict qualified as Map
-import Data.Maybe (fromMaybe, isJust, isNothing, mapMaybe)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
@@ -231,9 +232,10 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
         quoteFolded scope forced >>= \case
           Glue baseTerm cases | N.VGlue base _ <- forced -> pure (Unglue baseTerm cases valueTerm, base)
           _ -> E.failure "'unglue' taketh a value of a glue type"
-  Application (Name name) arguments
+  Application function@(Name name) arguments
     | Nothing <- elemIndex (Just name) locals,
-      Just recursion <- recursiveBinding name scope ->
+      Just recursion <- recursiveBinding name scope -> do
+        forM_ ((,) <$> expressionSpan function <*> recursionSymbol recursion) (uncurry E.recordName)
         Patterns.recursiveCall (patternChecker environment names) scope recursion arguments
   Application function arguments -> inferApplication environment names scope Nothing function arguments
   Ascription expression annotation -> do
@@ -260,7 +262,12 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
   Comatch (Just annotation) rows -> do
     (_, target) <- inferAnnotation environment names scope annotation
     (,target) <$> (comatch environment names ComatchRows scope target =<< rowsByName ComatchRows rows)
-  Comatch Nothing _ -> E.failure "a comatch without a type needeth an expected type"
+  -- the value that a `_` row keepeth nameth the type.
+  Comatch Nothing rows
+    | Just kept <- keptValue rows -> do
+        (term, ty) <- inferExpression environment names scope kept
+        (,ty) <$> (comatchKeeping (Just term) environment names ComatchRows scope ty =<< rowsByName ComatchRows rows)
+    | otherwise -> E.failure "a comatch without a type needeth an expected type"
   -- without an expected type, every row shareth one inferred result type.
   Match scrutinees rows -> do
     level <- E.freshLevel
@@ -348,13 +355,19 @@ rowsKind = \case
 
 type Rows = Map.Map String (Expression, [Argument], Expression)
 
--- rows by their members. each is given once.
+-- the value whose members a `_` row keepeth.
+keptValue :: [(Expression, [Argument], Expression)] -> Maybe Expression
+keptValue rows = listToMaybe [value | (Wildcard, _, value) <- rows]
+
+-- rows by their members, and the `_` row by that name. each is given once.
 rowsByName :: RowsOf -> [(Expression, [Argument], Expression)] -> Elaboration Rows
 rowsByName rowsOf = foldM add Map.empty
   where
     add given row@(written, _, _) = case written of
       Name name | Map.member name given -> atName written ("the " ++ rowsKind rowsOf ++ " repeateth '" ++ name ++ "'")
       Name name -> pure (Map.insert name row given)
+      Wildcard | Map.member "_" given -> atName written ("the " ++ rowsKind rowsOf ++ " repeateth '_'")
+      Wildcard -> pure (Map.insert "_" row given)
       _ -> atName written ("a " ++ rowsKind rowsOf ++ "'s member needeth a name")
 
 -- an error at the name of a member's row.
@@ -366,17 +379,65 @@ atName written = maybe id E.located (expressionSpan written) . E.failure
 -- becometh an ordinary let, in constructor order, so later ones see earlier
 -- values and types. its own right-hand side still seeth the global accessor. no
 -- retry changeth how a source name is resolved.
+--
+-- a `_` row's value is of the whole type, and is bound once, unless it is a
+-- bare name. a member that no other row giveth is read from it, and must have
+-- the type that the given ones leave it. a parent of which some rows give
+-- members is built from them and from the value's own parent.
 comatch :: K.Environment -> Names -> RowsOf -> Scope -> N.Value -> Rows -> Elaboration Term
-comatch environment names rowsOf outer expected given = do
+comatch = comatchKeeping Nothing
+
+-- with the `_` row's value, where it is already checked.
+comatchKeeping :: Maybe Term -> K.Environment -> Names -> RowsOf -> Scope -> N.Value -> Rows -> Elaboration Term
+comatchKeeping checked environment names rowsOf start expected written = do
   (family, _, _, shape) <- shaped expected
+  (outer, kept, bound) <- case Map.lookup "_" written of
+    Nothing -> pure (start, Nothing, [])
+    Just (_, _, value) -> do
+      term <- maybe (checkExpression environment names start value expected) pure checked
+      case term of
+        Local _ -> pure (start, Just (depth start, term), [])
+        Global _ _ -> pure (start, Just (depth start, term), [])
+        _ -> do
+          annotation <- quoteFolded start expected
+          whole <- evalArgument start term
+          let inner = define start Nothing whole expected
+          pure (inner, Just (depth inner, Local 0), [(annotation, term)])
   forM_ (take 1 (Map.toList (given `Map.withoutKeys` reached family))) \(name, (written, _, _)) ->
     atName written (titled family shape ++ " hath no " ++ memberNoun shape ++ " '" ++ name ++ "'")
-  (_, term, used, bindings) <- build outer expected
-  forM_ (take 1 (Map.toList (given `Map.withoutKeys` used))) \(name, (written, _, _)) ->
-    atName written ("the bizen cannot give '" ++ name ++ "', since the parent that holdeth it already hath a bizen")
-  pure (foldr (uncurry Let) term bindings)
+  let source = (\(level, term) -> (level, term, expected)) <$> kept
+  whole <- maybe (pure False) (\value -> if Map.null given then allM (agreeth outer value) (shapeParents shape) else pure False) source
+  case kept of
+    Just (level, term) | whole -> pure (foldr (uncurry Let) (shiftTerm (depth outer - level) term) bound)
+    _ -> do
+      (_, term, used, bindings) <- build outer expected source
+      forM_ (Map.lookup "_" written) \(place, _, _) ->
+        unless (Set.member "_" used) (atName place ("the " ++ kind ++ "'s other rows give everything, so '_' keepeth nothing"))
+      forM_ (take 1 (Map.toList (given `Map.withoutKeys` used))) \(name, (written, _, _)) ->
+        atName written ("the bizen cannot give '" ++ name ++ "', since the parent that holdeth it already hath a bizen")
+      pure (foldr (uncurry Let) term (bound ++ bindings))
   where
+    given = Map.delete "_" written
     kind = rowsKind rowsOf
+    allM check = foldM (\holds item -> if holds then check item else pure False) True
+    -- a row that keepeth everything is its value, so that conversion meeteth
+    -- no rebuilt copy, unless a bizen's search findeth another parent.
+    agreeth scope value Parent {parentName}
+      | rowsOf == ComatchRows = pure True
+      | otherwise = do
+          (own, ty) <- keptMember scope parentName value
+          E.attempt (resolveInstance environment names (scopeContext scope) ty) >>= \case
+            Nothing -> pure True
+            Just found -> do
+              ownValue <- evalArgument scope own
+              foundValue <- evalArgument scope found
+              isJust <$> E.attempt (E.unify (scopeContext scope) foundValue ownValue)
+    -- the kept value's own member, at a scope within the one it was bound in.
+    keptMember scope name (level, term, ty) = member environment names scope (shiftTerm (depth scope - level) term, ty) name
+    keptAs scope domain name (term, ty) =
+      E.attempt (E.unify (scopeContext scope) ty domain) >>= \case
+        Just () -> pure term
+        Nothing -> maybe E.failure (\(place, _, _) -> atName place) (Map.lookup "_" written) ("'_' cannot keep '" ++ name ++ "', whose type changeth with another row, so it needeth its own")
     reached = reachedNames (globals environment) names
     titled family shape = (if shapeIsClass shape then "class '" else "bundle '") ++ K.symbolName family ++ "'"
     shaped target =
@@ -389,15 +450,16 @@ comatch environment names rowsOf outer expected given = do
           | rowsOf == BizenRows -> E.failure "a bizen type must end in a class application"
           | isJust (E.metaSpine other) -> E.failure "a comatch needeth a known bundle or class type; write it before the fields"
           | otherwise -> E.failure "a comatch buildeth a bundle or a class's value, and this type is neither"
-    build scope target = do
+    build scope target kept = do
       (family, levels, arguments, shape) <- shaped target
       constructor <- valueConstructor environment family
       ty <- inferCore scope (Global constructor levels)
       (function, signature) <- foldM (applyParameter scope) (Global constructor levels, ty) arguments
       let typeOf = parentType environment family levels (map snd arguments)
-      (inner, held, rest, _, _, above, usedAbove) <- foldM (parent typeOf (shapeIsClass shape)) (scope, function, signature, [], [], [], Set.empty) (zip [1 ..] (shapeParents shape))
-      (final, term, _, below) <- foldM (memberRow family shape) (inner, held, rest, []) (shapeMembers shape)
-      pure (final, term, Set.union usedAbove (Set.fromList (shapeMembers shape)), above ++ below)
+      (inner, held, rest, _, _, above, usedAbove) <- foldM (parent kept typeOf (shapeIsClass shape)) (scope, function, signature, [], [], [], Set.empty) (zip [1 ..] (shapeParents shape))
+      (final, term, _, below) <- foldM (memberRow kept family shape) (inner, held, rest, []) (shapeMembers shape)
+      let own = Set.fromList (shapeMembers shape)
+      pure (final, term, Set.unions [usedAbove, own, Set.fromList ["_" | isJust kept, not (own `Set.isSubsetOf` Map.keysSet given)]], above ++ below)
     slot ty =
       E.force ty >>= \case
         N.VPi plicity domain codomain -> pure (plicity, domain, codomain)
@@ -406,9 +468,9 @@ comatch environment names rowsOf outer expected given = do
     -- its pieces to the next inputs, and what it shareth with the parents
     -- before it must be theirs. a class's parents are bound, so that a
     -- dictionary still being sought is read through one local.
-    parent typeOf bindeth (scope, term, ty, held, values, before, usedBefore) (index, Parent {..}) = do
+    parent kept typeOf bindeth (scope, term, ty, held, values, before, usedBefore) (index, Parent {..}) = do
       domain <- maybe ((\(_, domain, _) -> domain) <$> slot ty) (const (typeOf held values index)) parentPieces
-      (current, argument, usedHere, bindings) <- parentValue scope parentName parentFamily domain
+      (current, argument, usedHere, bindings) <- parentValue kept scope parentName parentFamily domain
       value <- evalArgument current argument
       let outward = depth current - depth scope
           used = Set.union usedBefore usedHere
@@ -433,18 +495,23 @@ comatch environment names rowsOf outer expected given = do
     agreeing scope family actual wanted =
       E.attempt (E.unify (scopeContext scope) actual wanted)
         >>= maybe (E.failure ("the parent '" ++ displayName names family ++ "' doth not share the dictionaries of the parents before it")) pure
-    parentValue scope name family domain
+    parentValue kept scope name family domain
       | Just (written, inputs, value) <- Map.lookup name given = do
           forM_ (take 1 (Set.toList inline)) \inner -> atName written ("the " ++ kind ++ " giveth '" ++ name ++ "' whole, so it cannot give its " ++ maybe "member" memberNoun shape ++ " '" ++ inner ++ "' too")
           argument <- rowFunction (depth scope) domain inputs value >>= \source -> checkExpression environment names scope source domain
           pure (scope, argument, Set.singleton name, [])
       -- in a bizen, ordinary parent evidence outranketh rows for the parent.
       | otherwise = do
-          existing <- if Set.null inline || rowsOf == ComatchRows then pure Nothing else E.attempt (resolveInstance environment names (scopeContext scope) domain)
+          existing <- if (Set.null inline && isNothing kept) || rowsOf == ComatchRows then pure Nothing else E.attempt (resolveInstance environment names (scopeContext scope) domain)
           case existing of
             Just argument -> pure (scope, argument, Set.empty, [])
+            Nothing | Just value <- kept -> do
+              found@(term, ty) <- keptMember scope name value
+              if Set.null inline
+                then (scope,,Set.singleton "_",[]) <$> keptAs scope domain name found
+                else build scope domain (Just (depth scope, term, ty))
             -- a bundle is never searched for.
-            Nothing | not (Set.null inline) || not (any shapeIsClass shape) -> build scope domain
+            Nothing | not (Set.null inline) || not (any shapeIsClass shape) -> build scope domain Nothing
             -- a parent whose class arguments are known is found now, so the
             -- members' types see its fields, as `closed`'s see `→` through
             -- `monoidal` and `category`.
@@ -455,11 +522,14 @@ comatch environment names rowsOf outer expected given = do
       where
         shape = familyShape (globals environment) names family
         inline = Set.intersection (Map.keysSet given) (reached family)
-    memberRow family shape (scope, term, ty, bindings) name = do
+    memberRow kept family shape (scope, term, ty, bindings) name = do
       (plicity, domain, codomain) <- slot ty
-      (written, inputs, body) <- maybe (E.failure ("the " ++ kind ++ " lacketh " ++ memberNoun shape ++ " '" ++ name ++ "' of " ++ titled family shape)) pure (Map.lookup name given)
-      forM_ (expressionSpan written) \span -> E.recordName span (shapeAccessor shape name)
-      argument <- rowFunction (depth scope) domain inputs body >>= \source -> checkExpression environment names scope source domain
+      argument <- case (Map.lookup name given, kept) of
+        (Just (place, inputs, body), _) -> do
+          forM_ (expressionSpan place) \span -> E.recordName span (shapeAccessor shape name)
+          rowFunction (depth scope) domain inputs body >>= \source -> checkExpression environment names scope source domain
+        (Nothing, Just value) -> keptMember scope name value >>= keptAs scope domain name
+        _ -> E.failure ("the " ++ kind ++ " lacketh " ++ memberNoun shape ++ " '" ++ name ++ "' of " ++ titled family shape)
       value <- evalArgument scope argument
       next <- E.instantiate codomain value
       case rowsOf of
@@ -632,7 +702,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
     -- read inputs from a type that is one or waiteth on one, as the morphisms
     -- `a → b` of a category whose dictionary the result nameth.
     unknownInput expression domain = case expression of
-      Comatch Nothing _ -> isJust . E.metaSpine <$> E.force domain
+      Comatch Nothing rows | isNothing (keptValue rows) -> isJust . E.metaSpine <$> E.force domain
       _ | yieldsComatch expression -> E.mentionsHole context domain
       Cases _ ->
         E.force domain >>= \case
@@ -643,13 +713,13 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       Lambda binders _ -> blockedBinder scope binders domain
       _ -> pure False
     isBareComatch = \case
-      Comatch Nothing _ -> True
+      Comatch Nothing rows -> isNothing (keptValue rows)
       _ -> False
     -- a comatch that nameth no bundle may be what a lambda yieldeth or an
     -- argument deeper down, as each member of a list is; the goal then nameth
     -- its bundle.
     yieldsComatch = \case
-      Comatch Nothing _ -> True
+      Comatch Nothing rows -> isNothing (keptValue rows)
       Application _ arguments -> any (yieldsComatch . argumentExpression) arguments
       Lambda _ body -> yieldsComatch body
       Cases rows -> any (yieldsComatch . rowBody) rows
@@ -858,7 +928,10 @@ checkExpression environment names scope expression folded = E.force folded >>= c
       -- `?B ?F = w list`; without it the comatch would fail, so it is split.
       Comatch Nothing rows -> do
         when (isJust (E.metaSpine expected)) (E.repeatProgress (solveDeterminedInstances environment names >> E.approximate))
-        comatch environment names ComatchRows scope expected =<< rowsByName ComatchRows rows
+        known <- isNothing . E.metaSpine <$> E.force expected
+        if known || isNothing (keptValue rows)
+          then comatch environment names ComatchRows scope expected =<< rowsByName ComatchRows rows
+          else inferred expected
       _ -> inferred expected
     -- an omitted implicit binder shifteth the context but introduceth no name.
     introduceImplicit domain codomain = do
@@ -1107,19 +1180,34 @@ localDefinitions _ _ _ (declaration : _) _ = E.failure (kind ++ " must be top-le
 -- outer binding, including active recursion evidence, still referreth to it.
 inferDefinition :: K.Environment -> Names -> Scope -> String -> Maybe Expression -> Expression -> Elaboration (Term, N.Value)
 inferDefinition environment names scope name declared declaredBody =
-  let known input = Just input `elem` scopeNames scope || isJust (lookupName input names)
-      (written, body) = maybe (Nothing, declaredBody) (first Just . bindDefinitionRequirements names known declaredBody) declared
-      (annotated, source) = case (written, body) of
-        (Nothing, Ascription inner annotation) -> (Just annotation, inner)
-        _ -> (written, body)
-   in case annotated of
-        Nothing
-          | recursiveDefinition environment names scope name source -> E.failure "a recursive definition needs a type annotation"
-          | otherwise -> inferExpression environment names scope source
-        Just annotation -> do
-          (_, expected) <- settleAnnotation environment names (inferAnnotation environment names scope annotation)
-          term <- checkDefinition environment names scope name source expected
-          pure (term, expected)
+  case definitionHeader names scope declared declaredBody of
+    (Nothing, source)
+      | recursiveDefinition environment names scope name source -> E.failure "a recursive definition needs a type annotation"
+      | otherwise -> inferExpression environment names scope source
+    (Just annotation, source) -> do
+      (_, expected) <- settleAnnotation environment names (inferAnnotation environment names scope annotation)
+      term <- checkDefinition environment names scope name source expected
+      pure (term, expected)
+
+-- a let's type, which may stand on its body, and the body, with the inputs
+-- its requirements bind.
+definitionHeader :: Names -> Scope -> Maybe Expression -> Expression -> (Maybe Expression, Expression)
+definitionHeader names scope declared declaredBody = case maybe (Nothing, declaredBody) (first Just . bindDefinitionRequirements names known declaredBody) declared of
+  (Nothing, Ascription inner annotation) -> (Just annotation, inner)
+  header -> header
+  where
+    known input = Just input `elem` scopeNames scope || isJust (lookupName input names)
+
+-- top-level lets that call each other, each with its term and type.
+inferMutual :: K.Environment -> Names -> [(Maybe SourceSpan, SymbolId, Maybe Expression, Expression)] -> Elaboration [(Term, N.Value)]
+inferMutual environment names declarations = do
+  lets <- forM declarations \(span, symbol, declared, declaredBody) -> maybe id E.located span case definitionHeader names emptyScope declared declaredBody of
+    (Nothing, _) -> E.failure ("'" ++ symbolName symbol ++ "' is called by a let it calleth, so it needs a type annotation")
+    (Just annotation, source) -> do
+      (_, expected) <- settleAnnotation environment names (inferAnnotation environment names emptyScope annotation)
+      pure (Patterns.MutualLet span symbol expected source)
+  terms <- Patterns.elaborateMutual (patternChecker environment names) lets
+  pure (zip terms (map Patterns.mutualType lets))
 
 -- a let's body against its known type. a free reference to its own name is
 -- structural recursion.

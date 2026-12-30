@@ -85,12 +85,7 @@ let bracket_of: [o: held; l: bit list; c: held; bit]
 
 # pieces put before the first bit, or after the last.
 let put_before: [l: piece list; bits: bit list; bit list] ^ (
-  let onto: [h: held; held] ^ comatch {
-    token  ^ h.token,
-    before ^ l · h.before,
-    own    ^ h.own,
-    after  ^ h.after
-  }
+  let onto: [h: held; held] ^ comatch { before ^ l · h.before, _ ^ h }
   yield match bits {
     ∅        ^ ∅,
     b ‥ rest ^ (match b {
@@ -101,12 +96,7 @@ let put_before: [l: piece list; bits: bit list; bit list] ^ (
 )
 
 let put_after: [l: piece list; bits: bit list; bit list] ^ (
-  let onto: [h: held; held] ^ comatch {
-    token  ^ h.token,
-    before ^ h.before,
-    own    ^ h.own,
-    after  ^ h.after · l
-  }
+  let onto: [h: held; held] ^ comatch { after ^ h.after · l, _ ^ h }
   yield match bits reverse {
     ∅          ^ ∅,
     b ‥ before ^ ((match b {
@@ -273,14 +263,8 @@ let without_expansion: [l: bit list; (bit list) option] ^ (
 
 # a kept token of a lambda, with `lead` before it and a space after.
 let spaced: [b: bit; lead: piece list; bit] ^ match b {
-  h lone ^
-    (comatch held {
-      token  ^ h.token,
-      before ^ lead,
-      own    ^ h.own,
-      after  ^ blank singly
-    }) lone,
-  _ ^ b
+  h lone ^ (comatch held { before ^ lead, after ^ blank singly, _ ^ h }) lone,
+  _      ^ b
 }
 
 let made_sign: [s: string; held] ^ comatch {

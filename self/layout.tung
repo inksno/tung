@@ -177,11 +177,7 @@ let moved: [at: position; column: ℕ; position] ^ comatch {
 }
 
 let line_from: [at: position; indent: ℕ; after: following; laid list] ^ (
-  let next_line ^ comatch position {
-    column  ^ at.column,
-    pending ^ indent some,
-    line_at ^ at.line_at
-  }
+  let next_line ^ comatch position { pending ^ indent some, _ ^ at }
   yield match at.pending {
     none   ^ line_end ‥ (next_line (after.lay)),
     _ some ^ next_line (after.lay)

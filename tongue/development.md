@@ -150,7 +150,7 @@ without a layer:
 | `Tung.Source.Instance`         | dictionary goals, candidate selection, and inherited instance search                                                   |
 | `Tung.Source.Dictionary`       | the one shape of classes and bundles: constructor, parents, members, and accessors                                     |
 | `Tung.Source.Parent`           | a class's parents: overlap, merged dictionaries, and their accessors                                                   |
-| `Tung.Source.Pattern`          | structural and course-of-values recursion lowering; facade for pattern compilation                                     |
+| `Tung.Source.Pattern`          | structural, course-of-values, and mutual recursion lowering; facade for pattern compilation                            |
 | `Tung.Source.Pattern.Match`    | pattern matrices, coverage, row splitting, and literal rows                                                            |
 | `Tung.Source.Pattern.Index`    | index unification and refined motives for indexed splits                                                               |
 | `Tung.Source.Pattern.Common`   | match types, family splits, binder walks, and memo tuples                                                              |

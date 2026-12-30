@@ -892,6 +892,8 @@ definedRows kind role modifiers = bracedItems kind (marked RowNode (scoped row))
       (name, inputs) <- case written of
         Application name@(Name _) inputs -> pure (name, inputs)
         name@(Name _) -> pure (name, [])
+        -- `_ ^ value` giveth what no other row giveth.
+        rest@Wildcard -> pure (rest, [])
         _ -> failAt tokens message
       case afterName of
         TMapsTo : rest -> first (name,inputs,) <$> expression rest

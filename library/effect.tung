@@ -1,11 +1,8 @@
 bring _foreign.tung
-bring class/functor.tung
-bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
 bring equal.tung
 bring finite/one.tung
-bring oid/category.tung
 
 # a free inductive `effect` cannot replace the assumptions below while `fast`
 # existeth: a fast declaration is sound only because every effect type is a
@@ -36,27 +33,7 @@ bizen: effect monad_bind {
   bind_bind ^ effect_bind_bind
 }
 
-bizen: effect functor {
-  ¨    ^ monad_bind~¨,
-  ¨_→1 ^ bind_unit,
-  ¨_¨  ^ monad_bind~¨_¨
-}
-
-bizen: effect applicative {
-  unit            ^ monad_bind~unit,
-  apply           ^ monad_bind~apply,
-  apply_→1_unit   ^ monad_bind~apply_→1_unit,
-  unit_apply_unit ^ monad_bind~unit_apply_unit,
-  apply_apply     ^ monad_bind~apply_apply,
-  unit_apply      ^ monad_bind~unit_apply
-}
-
-bizen: effect monad {
-  flat        ^ monad_bind~flat,
-  unit_bind   ^ unit_¨_flat,
-  ¨_unit_flat ^ monad_bind~¨_unit_flat,
-  bind_bind   ^ ¨_flat_¨_flat
-}
+bizen: effect monad { _ ^ monad_bind~to_monad }
 
 ## write string followed by a newline.
 show let write_line: [t: string; 𝟙 effect] ^ (t write) then ('\n' write)

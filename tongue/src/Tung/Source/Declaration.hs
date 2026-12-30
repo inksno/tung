@@ -99,12 +99,59 @@ runWithHoles program base = ExceptT . writer . Elaborate.runWithHoles program ba
 checkDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
 checkDeclarations _ program [] = pure program
 checkDeclarations owner program [(span, declaration)] = maybe id atSpan span (checkDeclaration owner program (bindRequirements program [declaration] declaration))
-checkDeclarations owner program declarations@((span, _) : _) = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
-  let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], (name, _) <- declaredNames InductiveDeclaration {..}]
-      plain = [(span, bindRequirements program (map snd declarations) (unshown declaration)) | (span, declaration) <- declarations]
-  defined <- insertInductives owner program [] plain
-  withFields <- foldM (insertFields owner) defined (map snd plain)
-  pure (exportNames shownNames withFields)
+checkDeclarations owner program declarations@((span, _) : _)
+  | Just lets <- traverse (\(place, declaration) -> (place,,isShown declaration) <$> plainLet declaration) declarations =
+      maybe id atSpan span (withLevels (map snd declarations) program \program -> insertMutual owner program lets)
+  | otherwise = maybe id atSpan span $ withLevels (map snd declarations) program \program -> do
+      let shownNames = Set.fromList [name | (_, ShownDeclaration declaration) <- declarations, InductiveDeclaration {..} <- [unshown declaration], (name, _) <- declaredNames InductiveDeclaration {..}]
+          plain = [(span, bindRequirements program (map snd declarations) (unshown declaration)) | (span, declaration) <- declarations]
+      defined <- insertInductives owner program [] plain
+      withFields <- foldM (insertFields owner) defined (map snd plain)
+      pure (exportNames shownNames withFields)
+  where
+    isShown = \case
+      ShownDeclaration _ -> True
+      _ -> False
+    plainLet declaration = case unshown declaration of
+      Declaration {declarationFixpoint = False, declarationName, declarationAnnotation, declarationBody} -> Just (declarationName, declarationAnnotation, declarationBody)
+      _ -> Nothing
+
+-- lets that call each other are checked in one run, as one tuple, so that
+-- they share their universes and each goal is told once. the tuple's parts
+-- then enter the environment as separate definitions.
+insertMutual :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, (String, Maybe Expression, Expression), Bool)] -> Checking SourceProgram
+insertMutual owner program@SourceProgram {programEnvironment, globalNames, localNames} lets = inContext ("in mutual lets '" ++ intercalate "', '" names ++ "': ") do
+  when ("_" `elem` names) (failure "a top-level let requireth a name")
+  fromSource (repeated localNames names)
+  (result, holes, references) <- elaborateHoles program do
+    inferMutual programEnvironment globalNames [(span, SymbolId owner name, annotation, body) | (span, (name, annotation, body), _) <- lets] >>= tuple
+  parts <- maybe (failure "invalid mutual lets") pure (components (length lets) result)
+  let define current@SourceProgram {programEnvironment = checked} (name, inferred) = do
+        let identity = SymbolId owner name
+        environment <- fromString (K.defineInferred checked identity inferred)
+        pure (introduce name identity environment references (recorded identity inferred [] current))
+  defined <- foldM define program (zip names parts)
+  pure (exportNames (Set.fromList [name | (_, (name, _, _), True) <- lets]) defined {programHoles = reverse holes ++ programHoles defined})
+  where
+    names = [name | (_, (name, _, _), _) <- lets]
+    tuple = \case
+      [] -> E.failure "invalid mutual lets"
+      [part] -> pure part
+      (term, ty) : rest -> do
+        (others, othersType) <- tuple rest
+        annotation <- quoteFolded emptyScope ty
+        othersAnnotation <- quoteFolded emptyScope othersType
+        level <- inferCore emptyScope annotation >>= requireUniverse emptyScope
+        othersLevel <- inferCore emptyScope othersAnnotation >>= requireUniverse emptyScope
+        let applied plicity symbol = applyArguments (Global symbol [level, othersLevel]) [(plicity, annotation), (plicity, othersAnnotation)]
+        (applyArguments (applied Implicit H.pairConstructorSymbol) [(Explicit, term), (Explicit, others)],) <$> eval emptyScope (applied Explicit H.pairSymbol)
+    components :: Int -> K.Inferred -> Maybe [K.Inferred]
+    components 1 inferred = Just [inferred]
+    components count inferred
+      | (_, [_, _, (_, term), (_, others)]) <- termSpine (K.inferredTerm inferred),
+        (_, [(_, ty), (_, othersType)]) <- termSpine (K.inferredType inferred) =
+          (inferred {K.inferredTerm = term, K.inferredType = ty} :) <$> components (count - 1) inferred {K.inferredTerm = others, K.inferredType = othersType}
+      | otherwise = Nothing
 
 -- a header requirement's unbound inputs become header inputs before any
 -- step readeth a bracket. a constructor seeth its type's header inputs, and

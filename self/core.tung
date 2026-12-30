@@ -404,24 +404,11 @@ show let read_core: [t: string; string ∨ core]
       message inject₀, _    ^ message inject₀,
       c inject₁,       line ^ match (line words_string) gather₀ ∅ item_put {
         (n item_definition d) ‥ ∅ ^
-          (comatch {
-            definitions ^ c.definitions put n d,
-            known       ^ c.known,
-            roots       ^ c.roots
-          }) inject₁,
+          (comatch { definitions ^ c.definitions put n d, _ ^ c }) inject₁,
         (w item_word) ‥ ((n item_number) ‥ ∅) ^
-          (comatch {
-            definitions ^ c.definitions,
-            known       ^ (w ⸴ n) ‥ c.known,
-            roots       ^ c.roots
-          }) inject₁,
-        (n item_root) ‥ ∅ ^
-          (comatch {
-            definitions ^ c.definitions,
-            known       ^ c.known,
-            roots       ^ n ‥ c.roots
-          }) inject₁,
-        _ ^ ('no core: ' · (line take_string 60)) inject₀
+          (comatch { known ^ (w ⸴ n) ‥ c.known, _ ^ c }) inject₁,
+        (n item_root) ‥ ∅ ^ (comatch { roots ^ n ‥ c.roots, _ ^ c }) inject₁,
+        _                 ^ ('no core: ' · (line take_string 60)) inject₀
       }
     }
 

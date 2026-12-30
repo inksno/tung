@@ -551,9 +551,11 @@ equaliser g`, and `f pullback g`. `terminal`'s shape is the empty category of
   functor. `category/coyoneda.tung` is the coyoneda lemma, whose
   `F coyoneda~to_⇒` is a functor for any `F`.
 - a monad given by `unit` and `bind` is a bizen of `monad_bind`, whose three
-  laws are all it proveth, and the members of its `functor`, `applicative`, and
-  `monad` are then those of `class/functor/monad_bind.tung`, as `effect`,
-  `fallible`, `hade`, and `freer` do. no bizen giveth the three from `monad_bind`
+  laws are all it proveth. its other bizens are `{ _ ^ monad_bind~to_applicative }`,
+  whose functor is within, and `{ _ ^ monad_bind~to_monad }`, as `effect`,
+  `fallible`, `hade`, and `freer` do. the applicative is given apart where `F`
+  may yield types of a higher level than it taketh, as `freer` doth, since a
+  monad's levels are equal and its functor's then too. no bizen giveth it from `monad_bind`
   by itself: its head would be a bare `F`, which search would try for every
   functor. a monad that flatteneth, as `list`, keepeth its own members.
 - fallible operations return `option` or `string ∨ A`; nothing throweth.

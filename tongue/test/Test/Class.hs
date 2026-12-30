@@ -361,6 +361,28 @@ valueTests =
       [("yes and.· no", "no"), ("whole.one", "yes"), ("yes whole.magma.· no", "no"), ("no flat.· yes", "no"), ("outer twice", "yes"), ("outer.pointed.magma", "and"), ("one @bit", "no")],
     accepts "a class's value equaleth the comatch of its members" $
       compiled (heap ++ "let same:[@A:*; G:A pointed; (comatch (A pointed) { magma ^ G.magma, one ^ G.one }) = G] ^ =1"),
+    normalisesAll
+      "a `_` row keepeth a dictionary's other members, in a bizen too, where a found parent cometh first"
+      ( compiled
+          ( heap
+              ++ """
+                 let whole:bit ringish ^ comatch { a · _ ^ a, one ^ yes, _ + b ^ b }
+                 let turned:bit ringish ^ comatch { one ^ no, _ ^ whole }
+                 let first ^ yes (turned.·) no
+                 let one_in ^ turned.one
+                 let second ^ yes (turned.+) no
+                 bizen:bit magma { _ · b ^ b }
+                 bizen:bit ringish { _ ^ whole }
+                 let found ^ yes · no
+                 let through ^ (one @bit)
+                 """
+          )
+      )
+      [("first", "yes"), ("one_in", "no"), ("second", "no"), ("found", "no"), ("through", "yes")],
+    rejectContaining "a `_` row in a bizen is of the bizen's type" "cannot unify pointed with magma" $
+      compiled (heap ++ "let whole:bit pointed ^ comatch { a · _ ^ a, one ^ yes } bizen:bit magma { _ ^ whole }"),
+    rejectContaining "a bizen's `_` row keepeth something" "the bizen's other rows give everything, so '_' keepeth nothing" $
+      compiled (heap ++ "let first:bit magma ^ comatch { a · _ ^ a } bizen:bit magma { _ · b ^ b, _ ^ first }"),
     accepts "a comatch findeth a parent that its rows give not" $
       compiled (heap ++ "bizen:bit magma { a · _ ^ a } let found:bit pointed ^ comatch { one ^ yes }"),
     normalisesTo

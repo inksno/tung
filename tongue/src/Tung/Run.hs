@@ -10,7 +10,8 @@
 -- runner keepeth types only as kernel values, `RKernel`, and implementeth the
 -- evaluation rules of `tongue/language.md` with haskell thunks shared by
 -- delayed arguments, lets, globals, fields, eliminator methods, and recursive
--- hypotheses. a failure is an `RFailure` value that faileth when inspected.
+-- hypotheses. each definition and each eliminator's rule is `compiled` once to
+-- closures over the environment. a failure is an `RFailure` value that faileth when inspected.
 -- `settled` computeth a value fully where the language requireth it, and
 -- `execute` keepeth bind and `fast` unfoldings in tail position. a fixpoint's
 -- global entry nameth itself through the lazy table of globals; a full
@@ -480,23 +481,23 @@ runtimeMachine globals = machine
     -- both evaluators execute the same checked constructor rule. runtime
     -- constructors have already discarded their original uniform parameters.
     -- a formal form, which no runtime constructor is, the kernel eliminateth.
-    eliminator name family levels = do
-      (info, prefixSize, total) <- eliminatorCounts globals family
-      let indexCount = total - prefixSize - 1
-          induct arguments = do
-            let (prefix, rest) = splitAt prefixSize arguments
-            scrutinee <- case drop indexCount rest of
-              [value] -> inspected value
-              _ -> Left "invalid runtime induction arguments"
-            case literalView scrutinee of
-              RConstructor constructorName values
-                | Just (fields, rule) <- constructorRule globals family info constructorName,
-                  length fields == length values ->
-                    evaluate machine (reverse (prefix ++ values)) rule
-              RKernel _ -> foldM (kernelApply machine Explicit) (RKernel (N.VNeutral (N.NGlobal name levels))) arguments
-              RFailure message -> Left message
-              _ -> Left ("induction " ++ show name ++ " received a non-constructor")
-      curried total induct
+    eliminator name family = case eliminatorCounts globals family of
+      Left message -> shared (Left message)
+      Right (info, prefixSize, total) ->
+        let rules = Lazy.fromList [(constructorName, (length fields, compiled machine rule)) | (constructorName, _) <- inductiveConstructorInfo info, Just (fields, rule) <- [constructorRule globals family info constructorName]]
+         in \levels -> curried total \arguments -> do
+              let (prefix, rest) = splitAt prefixSize arguments
+              scrutinee <- case drop (total - prefixSize - 1) rest of
+                [value] -> inspected value
+                _ -> Left "invalid runtime induction arguments"
+              case literalView scrutinee of
+                RConstructor constructorName values
+                  | Just (count, rule) <- Lazy.lookup constructorName rules,
+                    count == length values ->
+                      runCode rule (reverse (prefix ++ values))
+                RKernel _ -> foldM (kernelApply machine Explicit) (RKernel (N.VNeutral (N.NGlobal name levels))) arguments
+                RFailure message -> Left message
+                _ -> Left ("induction " ++ show name ++ " received a non-constructor")
     literalView = \case
       RLiteral literal | Just (constructor, fields) <- literalConstructor literal -> RConstructor constructor (map RLiteral fields)
       value -> value
@@ -520,40 +521,76 @@ curried arity body = go arity []
     go 0 arguments = body (reverse arguments)
     go remaining arguments = pure (RFunction \argument -> go (remaining - 1) (argument : arguments))
 
+-- a term compiled once to a function of its environment, so that running it
+-- again neither walketh the term nor looketh a global up. the box keepeth
+-- haskell from joining the two stages and compiling at each run.
+data Code = Code {runCode :: [Runtime] -> Either String Runtime}
+
 evaluate :: Machine -> [Runtime] -> Term -> Either String Runtime
-evaluate machine environment term = case term of
-  Local index -> case drop index environment of
-    value : _ -> pure value
-    [] -> Left "unbound runtime local"
-  Global name levels -> maybe (Left "unknown runtime global") ($ levels) (Lazy.lookup name (machineTable machine))
-  Lambda _ _ body -> pure (RFunction \argument -> evaluate machine (argument : environment) body)
-  Apply plicity function argument ->
-    evaluate machine environment function >>= \case
-      RKernel value -> kernelApply machine plicity (RKernel value) (delayed (evaluate machine environment argument))
-      value -> apply value (delayed (evaluate machine environment argument))
-  Let _ value body -> evaluate machine (delayed (evaluate machine environment value) : environment) body
-  Meta {} -> Left "runtime term containeth an inference hole"
-  Literal _ value -> pure (RLiteral value)
-  Field index value ->
-    evaluate machine environment value >>= inspected >>= \case
-      RConstructor _ fields | field : _ <- drop index fields -> inspected field
-      kernelValue@(RKernel _) -> kernel machine [kernelValue] (Field index (Local 0))
-      _ -> Left "runtime field of a non-constructor"
-  PathLambda body -> pure (RPath \argument -> evaluate machine (argument : environment) body)
-  -- a path at an end is that end of its type, whatever the path. a program
-  -- reacheth only the ends, since its interval values are points; a
-  -- variable cometh only from the kernel, which computeth a path there.
-  PathApply path at left right ->
-    evaluate machine environment at >>= inspected >>= \case
-      RKernel (N.VIntervalValue I.Zero) -> evaluate machine environment left
-      RKernel (N.VIntervalValue I.One) -> evaluate machine environment right
-      point ->
-        evaluate machine environment path >>= \case
-          RKernel _ -> kernel machine environment term
-          path -> apply path point
-  -- types, interval points, coercion, composition, and glue compute in the
-  -- kernel, which keepeth the types that the runner would erase.
-  _ -> kernel machine environment term
+evaluate machine environment term = runCode (compiled machine term) environment
+
+compiled :: Machine -> Term -> Code
+compiled machine = go
+  where
+    go term = case term of
+      Local index -> Code \environment -> local index environment
+      Global name levels ->
+        let found = maybe (Left "unknown runtime global") ($ levels) (Lazy.lookup name (machineTable machine))
+         in Code (const found)
+      Lambda _ _ body ->
+        let inner = go body
+         in Code \environment -> pure (RFunction \argument -> runCode inner (argument : environment))
+      Apply plicity function argument ->
+        let called = go function
+            given = argumentOf argument
+         in Code \environment ->
+              runCode called environment >>= \case
+                value@(RKernel _) -> kernelApply machine plicity value (given environment)
+                value -> apply value (given environment)
+      Let _ value body ->
+        let bound = argumentOf value
+            inner = go body
+         in Code \environment -> runCode inner (bound environment : environment)
+      Meta {} -> Code (const (Left "runtime term containeth an inference hole"))
+      Literal _ value ->
+        let literal = pure (RLiteral value)
+         in Code (const literal)
+      Field index value ->
+        let record = go value
+         in Code \environment ->
+              runCode record environment >>= inspected >>= \case
+                RConstructor _ fields | field : _ <- drop index fields -> inspected field
+                kernelValue@(RKernel _) -> kernel machine [kernelValue] (Field index (Local 0))
+                _ -> Left "runtime field of a non-constructor"
+      PathLambda body ->
+        let inner = go body
+         in Code \environment -> pure (RPath \argument -> runCode inner (argument : environment))
+      -- a path at an end is that end of its type, whatever the path. a program
+      -- reacheth only the ends, since its interval values are points; a
+      -- variable cometh only from the kernel, which computeth a path there.
+      PathApply path at left right ->
+        let point = go at
+            line = go path
+            first' = go left
+            last' = go right
+         in Code \environment ->
+              runCode point environment >>= inspected >>= \case
+                RKernel (N.VIntervalValue I.Zero) -> runCode first' environment
+                RKernel (N.VIntervalValue I.One) -> runCode last' environment
+                place ->
+                  runCode line environment >>= \case
+                    RKernel _ -> kernel machine environment term
+                    path' -> apply path' place
+      -- types, interval points, coercion, composition, and glue compute in the
+      -- kernel, which keepeth the types that the runner would erase.
+      _ -> Code \environment -> kernel machine environment term
+    -- an argument is computed when first inspected; a local is already so.
+    argumentOf = \case
+      Local index -> either RFailure id . local index
+      term -> let code = go term in \environment -> delayed (runCode code environment)
+    local index environment = case drop index environment of
+      value : _ -> pure value
+      [] -> Left "unbound runtime local"
 
 apply :: Runtime -> Runtime -> Either String Runtime
 apply function argument = case function of

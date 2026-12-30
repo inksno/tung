@@ -1,5 +1,4 @@
 bring _foreign.tung
-bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
@@ -79,24 +78,6 @@ bizen: [@E: *; (E fallible) monad_bind] {
       ((m unmake) bind_equal (_ onward_bind f g))) =¨ make
 }
 
-bizen: [@E: *; (E fallible) functor] {
-  ¨    ^ monad_bind~¨,
-  ¨_→1 ^ bind_unit,
-  ¨_¨  ^ monad_bind~¨_¨
-}
+bizen: [@E: *; (E fallible) applicative] { _ ^ monad_bind~to_applicative }
 
-bizen: [@E: *; (E fallible) applicative] {
-  unit            ^ unit,
-  apply           ^ monad_bind~apply,
-  apply_→1_unit   ^ monad_bind~apply_→1_unit,
-  unit_apply_unit ^ monad_bind~unit_apply_unit,
-  apply_apply     ^ monad_bind~apply_apply,
-  unit_apply      ^ monad_bind~unit_apply
-}
-
-bizen: [@E: *; (E fallible) monad] {
-  flat        ^ monad_bind~flat,
-  unit_bind   ^ unit_¨_flat,
-  ¨_unit_flat ^ monad_bind~¨_unit_flat,
-  bind_bind   ^ ¨_flat_¨_flat
-}
+bizen: [@E: *; (E fallible) monad] { _ ^ monad_bind~to_monad }

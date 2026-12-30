@@ -843,8 +843,10 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
 - two applications of different constants are not forced at once: a folded
   side is first unfolded one definition at a time, each unfolding keeping the
   definitions it nameth folded, until its head is the other side's constant,
-  and the two are compared there; only when neither side reacheth the other's
-  constant are both forced. a field of a folded value is a head too, and
+  and the two are compared there. where neither side reacheth the other's
+  constant, they are compared at the first constant that both reach, as a bizen
+  and a dictionary's parent that one function giveth do; only when there is none
+  are both forced. a field of a folded value is a head too, and
   unfoldeth with its value: the field is read, still folded, from what the
   value unfoldeth to. so `#instance_n` against a parent projection of
   another bizen's dictionary meeteth at `#instance_n`, without either
@@ -993,8 +995,10 @@ regular_holdeth` in `_real` is not unfolded into the rational computation it
 ### mutual groups
 
 - a dependency cycle of `type` declarations alone formeth a group, ordered by
-  source position; no keyword is needed. a cycle through any other
-  declaration is rejected, so lets and imports stay acyclic.
+  source position; no keyword is needed. a cycle of plain lets whose
+  annotations name none of them is [lowered to one
+  eliminator](#mutual-lets). a cycle through any other declaration is
+  rejected, and imports stay acyclic.
 - signatures are checked before the families enter the environment and cannot
   depend on group members. names and constructors are inserted atomically
   once the whole group checketh.
@@ -1323,9 +1327,7 @@ are accepted and a shadowing variable is judged by its own value.
   and hypotheses included: only the chosen method computeth, and a hypothesis
   computeth when first inspected.
 - the passed value must be a proper descendant; the matched value or a rebuilt
-  copy is rejected. the bare recursive name cannot be a value, and mutually
-  recursive lets are rejected; explicit joint induction through `recur`
-  remaineth.
+  copy is rejected. the bare recursive name cannot be a value.
 - nested recursive definitions keep enclosing evidence. a local binder
   shadoweth a recursive name ordinarily; calls to an unshadowed enclosing
   function use its own evidence, and nested matches keep every applicable
@@ -1379,6 +1381,36 @@ projections; no separate kernel record rule is needed.
   [`index_memo.tung`](test/fixture/index_memo.tung) showeth indexed descendants
   and re-entry.
 
+### mutual lets
+
+top-level lets that call each other are elaborated in one run and enter the
+kernel as separate closed definitions, each rechecked; no fixpoint and no
+name of a peer remaineth in them.
+
+- each member taketh one structural input. every choice of inputs, one for
+  each member, is tried in the order that a single let trieth its own, and
+  the first whose branches and calls check is selected.
+- the structural types must be targets of one joint eliminator at the same
+  parameters: a family, its mutual peers, or the containers it nesteth in.
+- the inputs that stay fixed, the implicit ones and those that the structural
+  types' parameters name, must be one telescope: their number, order, and
+  types agree across the members.
+- each index of a structural input is a variable bound by an earlier input.
+  constructor-shaped indices are rejected, as are types with path
+  constructors, along whose paths no record of descendants is built.
+- a target's motive paireth `Below` with the results of every member that
+  recurreth there, in source order; a target without a member hath `#unit`.
+- a member's body is compiled once, to a step that taketh its inputs and the
+  `Below` record of its structural input. a call of any member readeth that
+  member's place in a descendant's record. the matched input's own record is
+  known but not proper, so a call on it is refused.
+- each definition is the joint eliminator, whose methods run every step,
+  projected at its member's place. equations therefore compute on
+  constructors, and proofs by mutual lets are checked likewise.
+- an error in a group beginneth `in mutual lets 'a', 'b': `. cycles through
+  `fast`, a type, a class, a bizen, or a let's annotation stay declaration
+  cycles. no local block holdeth mutual lets.
+
 ## bundles
 
 [bundles](language.md#bundles) owneth the syntax; the [walkthrough](../byspel/walkthrough.tung)
@@ -1421,6 +1453,14 @@ be registered as bizens.
 - a row's inputs are patterns whose head is the field. each becometh a lambda or
   a one-row case function, and where a row hath both `@` and other inputs, the
   field's type, at neutral earlier fields, giveth their order.
+- a `_` row's value is checked against the target, or inferreth it where the
+  target is unknown, and is bound by a `let` unless it is a bare name. each
+  missing member is its projection, whose type must equal the constructor's
+  next input at the values before it; a parent with some rows is built from
+  them and the value's projected parent. in a bizen, search for a parent cometh
+  before the value's. a row that keepeth everything is the value itself, not a
+  rebuilt copy, unless that search findeth a parent unlike the value's. the
+  kernel checketh the result as any other comatch.
 - a comatch without a type, and an argument that yieldeth one through a
   lambda, a case function, a `match`, a block, or an application, waiteth while
   its input's type nameth a hole: later arguments and then the goal are met

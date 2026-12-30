@@ -19,6 +19,10 @@ module Tung.Source.Pattern.Match
     wrapInputs,
     bindCaseInputs,
     checkMatch,
+    compileMatch,
+    memoResult,
+    pairOf,
+    fieldPlicity,
     requireUsed,
     splitColumn,
     unnamed,
@@ -324,14 +328,13 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
               -- computation. bind both, then apply them to the checked pair.
               let fresh = N.VNeutral (N.NLocal level)
                   bindRecords inner [] = bindScrutinees inner remaining (Column level ty Nothing : columns) (fromMaybe goal abstracted) continue
-                  bindRecords inner ((name, memo, target, _) : rest) = do
-                    recordType <- applyMemo inner memo target fresh
-                    domain <- eval inner recordType
-                    let recordLevel = depth inner
-                        entered = remember name [(fresh, (target, recordLevel, []))] (extend inner Nothing domain)
-                    Core.Lambda Explicit recordType <$> bindRecords entered rest
+                  bindRecords inner ((memo, evidence, _) : rest) = do
+                    annotation <- recordType inner memo evidence fresh
+                    domain <- eval inner annotation
+                    let entered = remember memo [(fresh, evidence {evidenceLevel = depth inner, evidencePath = []})] (extend inner Nothing domain)
+                    Core.Lambda Explicit annotation <$> bindRecords entered rest
               body <- bindRecords (extend current Nothing ty) records
-              pure (applyArguments (Core.Lambda Explicit annotation body) ((Explicit, term) : [(Explicit, record) | (_, _, _, record) <- records]))
+              pure (applyArguments (Core.Lambda Explicit annotation body) ((Explicit, term) : [(Explicit, record) | (_, _, record) <- records]))
     -- the goal over a new input in place of each occurrence of a stuck
     -- computation. constructors and literals are not abstracted, nor is a
     -- goal that doth not mention the value or would be ill-typed without it.
@@ -474,14 +477,19 @@ compileMatch checker@ExpressionChecker {checkerEnvironment = environment} scope 
       first (Let annotation term) <$> bindKnown (define current Nothing value ty) rest (Column level ty known : fields) continue
 
 -- every enclosing recursive definition may carry evidence for this value.
-memoRecords :: Scope -> N.Value -> Elaboration [(String, Memo, SymbolId, Term)]
-memoRecords scope value = fmap catMaybes . forM [(name, memo) | Recursion {recursionName = name, recursionMemo = Just memo} <- scopeRecursions scope] $ \(name, memo) ->
-  memoRecord scope memo value <&> fmap (\(target, record) -> (name, memo, target, record))
+-- mutual functions share their tuples, so one of them speaketh for all.
+memoRecords :: Scope -> N.Value -> Elaboration [(Memo, Evidence, Term)]
+memoRecords scope value = fmap catMaybes . forM (nubBy ((==) `on` memoOwner) (mapMaybe recursionMemo (scopeRecursions scope))) $ \memo ->
+  memoRecord scope memo value <&> fmap (\(evidence, record) -> (memo, evidence, record))
 
 -- each enclosing recursion retaineth its own checked descendant projections.
-remember :: String -> [(N.Value, (SymbolId, Int, [Int]))] -> Scope -> Scope
-remember name entries current =
-  current {scopeRecursions = [if recursionName recursion == name then recursion {recursionMemo = (\memo -> memo {memoEntries = entries ++ memoEntries memo}) <$> recursionMemo recursion} else recursion | recursion <- scopeRecursions current]}
+remember :: Memo -> [(N.Value, Evidence)] -> Scope -> Scope
+remember Memo {memoOwner = owner} entries current =
+  current {scopeRecursions = [recursion {recursionMemo = add <$> recursionMemo recursion} | recursion <- scopeRecursions current]}
+  where
+    add memo
+      | memoOwner memo == owner = memo {memoEntries = entries ++ memoEntries memo}
+      | otherwise = memo
 
 expandConstructorRow :: Int -> [(Plicity, Term, Maybe SymbolId)] -> N.Value -> N.Value -> MatchRow -> Elaboration MatchRow
 expandConstructorRow index fields constructed columnTy row@MatchRow {..} = do
@@ -555,11 +563,13 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
     Nothing -> memoRecords scope (columnValue scope level)
     Just _ -> pure []
   -- indexed matches revert inputs that depend on their indices or value.
-  -- carried records form the inner telescope, after those reverted inputs.
+  -- carried records form the inner telescope, after those reverted inputs;
+  -- the matched input's own record is one, and is not reverted twice.
+  let own = [evidenceLevel evidence | (_, evidence, _) <- generalised, not (evidenceProper evidence)]
   dependents <-
-    if isJust recursive || (null indexLevels && not (null generalised))
+    if isJust recursive || (null indexLevels && not (null generalised) && null own)
       then pure []
-      else dependentInputs scope (level : indexLevels)
+      else filter (`notElem` own) <$> dependentInputs scope (level : indexLevels)
   motive <- case recursive of
     Just (motive, _, _) -> pure motive
     Nothing -> do
@@ -567,10 +577,10 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
       -- contributeth a checked record binder. index abstraction then refineth
       -- that same telescope with the ordinary goal.
       let bindRecords current [] = quoteFolded current expected
-          bindRecords current ((_, memo, target, _) : rest) = do
-            record <- applyMemo current memo target (columnValue current level)
-            recordType <- eval current record
-            Pi Explicit record <$> bindRecords (extend current Nothing recordType) rest
+          bindRecords current ((memo, evidence, _) : rest) = do
+            record <- recordType current memo evidence (columnValue current level)
+            domain <- eval current record
+            Pi Explicit record <$> bindRecords (extend current Nothing domain) rest
       result <- bindRecords scope generalised >>= eval scope
       unifiedMotive environment scope level Split {..} levels parameterTerms (fromMaybe (map IndexVariable simple) unified) dependents result
   let memo = recursive >>= \(_, memo, _) -> memo
@@ -595,7 +605,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
       targets
   (term, resultType) <-
     foldM
-      (\partial (_, _, _, record) -> fst <$> applyInput "invalid generalised motive" scope partial \_ -> pure (record, ()))
+      (\partial (_, _, record) -> fst <$> applyInput "invalid generalised motive" scope partial \_ -> pure (record, ()))
       (target, targetType)
       generalised
   when (isNothing recursive) (E.unify (scopeContext scope) resultType expected)
@@ -678,7 +688,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
         let boundFields = map (columnValue current) fieldLevels
             recursiveFields = [field | field@(_, _, Just _) <- fields]
             childHypotheses = [(target, field, hypothesis) | ((_, _, Just target), (field, hypothesis)) <- zip recursiveFields hypotheses]
-            memoBody expected = memoResult current expected [hypothesis | (_, _, hypothesis) <- childHypotheses]
+            memoBody expected now = memoResult current expected [hypothesis | (_, _, hypothesis) <- childHypotheses] \_ _ -> pure now
         let proceed here goal constructed selectedRows = do
               -- the constructed value's own type carrieth its refined indices.
               constructedType <-
@@ -721,31 +731,32 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                         [] -> []
                       rebind entered ty = bindQuantified checker entered ty [(moved position, plicity) | (position, plicity) <- quantified] columns' rows'
                   case scopeRecursions inner of
-                    Recursion {recursionName, recursionMemo = Just _} : _ -> do
+                    Recursion {recursionMemo = Just memo} : _ -> do
                       now <- memoNow goal
-                      let entries = [(N.VNeutral (N.NLocal field), (target, hypothesis, [])) | (target, field, hypothesis) <- childHypotheses]
-                      (body, used) <- rebind (remember recursionName entries inner) now
+                      let entries = [(N.VNeutral (N.NLocal field), Evidence target hypothesis [] True) | (target, field, hypothesis) <- childHypotheses]
+                      (body, used) <- rebind (remember memo entries inner) now
                       (,used) <$> memoBody goal body
                     _ -> rebind inner goal
                 Nothing ->
                   revert scope here goal dependents columns' rows' ((columnLevel (columns !! index), constructed) : refinedIndices) \entered result moved refined replacements ->
                     let bindRecords inner ty [] = compileMatch checker inner moved refined ty
-                        bindRecords inner ty ((name, _, target, _) : rest) = do
+                        bindRecords inner ty ((memo, evidence@Evidence {evidenceTarget = target, evidenceProper}, _) : rest) = do
                           -- specialised metadata retaineth children beneath an
                           -- ordinary container whose eliminator hath no such IH.
                           info <- E.fromEither (inductiveInfo (globals environment) target)
                           specialised <- maybe (E.failure "missing memo constructor") pure (lookup constructor (inductiveConstructorInfo info))
                           let children = [(childTarget, field) | ((_, _, Just childTarget), field) <- zip specialised fieldLevels]
                           E.force ty >>= \case
-                            N.VPi Explicit recordType codomain -> do
-                              recordTerm <- quote inner recordType
+                            N.VPi Explicit domain codomain -> do
+                              recordTerm <- quote inner domain
                               let recordLevel = depth inner
+                                  below = [0 | evidenceProper]
                                   known =
-                                    (constructed, (target, recordLevel, []))
-                                      : [(columnValue here field, (childTarget, recordLevel, 0 : replicate child 1 ++ [0])) | (child, (childTarget, field)) <- zip [0 ..] children]
+                                    (constructed, evidence {evidenceLevel = recordLevel, evidencePath = []})
+                                      : [(columnValue here field, Evidence childTarget recordLevel (below ++ replicate child 1 ++ [0]) True) | (child, (childTarget, field)) <- zip [0 ..] children]
                               entries <- forM known \(value, place) -> (,place) <$> refineValue inner replacements value
-                              (afterRecord, resultType) <- bindDomain inner Nothing recordType codomain
-                              (body, used) <- bindRecords (remember name entries afterRecord) resultType rest
+                              (afterRecord, resultType) <- bindDomain inner Nothing domain codomain
+                              (body, used) <- bindRecords (remember memo entries afterRecord) resultType rest
                               pure (Core.Lambda Explicit recordTerm body, used)
                             _ -> E.failure "invalid generalised motive"
                      in bindRecords entered result generalised
@@ -781,17 +792,15 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                   value <- atPoints here built builtType levels
                   proceed here goal value (map stripPoints selected)
 
--- each tuple carrieth the direct child tuples in their field order.
-memoResult :: Scope -> N.Value -> [Int] -> Term -> Elaboration Term
-memoResult current expected hypotheses now = do
+-- each tuple carrieth the direct child tuples in their field order. `result`
+-- buildeth the goal beside them from its type and those tuples.
+memoResult :: Scope -> N.Value -> [Int] -> (N.Value -> Term -> Elaboration Term) -> Elaboration Term
+memoResult current expected hypotheses result = do
   (belowLevel, nowLevel, belowType, nowType) <- pairFields expected
   below <- belowTuple belowType hypotheses
-  pairOf belowLevel nowLevel belowType nowType below now
+  now <- result nowType below
+  pairOf current belowLevel nowLevel belowType nowType below now
   where
-    pairOf firstLevel secondLevel firstType secondType first second = do
-      firstTerm <- quoteFolded current firstType
-      secondTerm <- quoteFolded current secondType
-      pure (Apply Explicit (Apply Explicit (Apply Implicit (Apply Implicit (Global H.pairConstructorSymbol [firstLevel, secondLevel]) firstTerm) secondTerm) first) second)
     belowTuple ty [] =
       E.force ty >>= \case
         N.VConstant family [level] []
@@ -801,11 +810,18 @@ memoResult current expected hypotheses now = do
     belowTuple ty (hypothesis : rest) = do
       (firstLevel, secondLevel, firstType, restType) <- pairFields ty
       tailTuple <- belowTuple restType rest
-      pairOf firstLevel secondLevel firstType restType (localTerm current hypothesis) tailTuple
+      pairOf current firstLevel secondLevel firstType restType (localTerm current hypothesis) tailTuple
+
+-- `#pair`'s value at the universes and types of its components.
+pairOf :: Scope -> Level -> Level -> N.Value -> N.Value -> Term -> Term -> Elaboration Term
+pairOf current firstLevel secondLevel firstType secondType first second = do
+  firstTerm <- quoteFolded current firstType
+  secondTerm <- quoteFolded current secondType
+  pure (Apply Explicit (Apply Explicit (Apply Implicit (Apply Implicit (Global H.pairConstructorSymbol [firstLevel, secondLevel]) firstTerm) secondTerm) first) second)
 
 -- peer methods retain descendant tuples but compute no source result.
 memoMethod :: Scope -> N.Value -> [(Plicity, Term, Maybe SymbolId)] -> [Int] -> Elaboration Term
-memoMethod current ty [] hypotheses = memoResult current ty (reverse hypotheses) (Global H.onlySymbol [LZero])
+memoMethod current ty [] hypotheses = memoResult current ty (reverse hypotheses) \_ _ -> pure (Global H.onlySymbol [LZero])
 memoMethod current ty (field : rest) hypotheses = do
   (_, hypothesis, inner, next, wrap) <- methodField current ty field
   wrap <$> memoMethod inner next rest (maybeToList hypothesis ++ hypotheses)
@@ -837,12 +853,12 @@ revert outer current ty (dependent : rest) columns' rows' replacements continue 
 -- substituted together, so aliases cannot retain stale index locals.
 refineMemo :: Scope -> [(Int, N.Value)] -> Memo -> Elaboration Memo
 refineMemo current replacements memo@Memo {memoEntries} = do
-  entries <- forM memoEntries \(value, (target, level, path)) -> do
+  entries <- forM memoEntries \(value, evidence@Evidence {evidenceLevel = level}) -> do
     refined <- refineValue current replacements value
     let moved = case lookup level replacements of
           Just (N.VNeutral (N.NLocal new)) -> new
           _ -> level
-    pure (refined, (target, moved, path))
+    pure (refined, evidence {evidenceLevel = moved})
   pure memo {memoEntries = entries}
 
 -- each definition visible in `outer` that mentioneth a reverted input is

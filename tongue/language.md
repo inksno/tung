@@ -410,7 +410,32 @@ qualification still reacheth them, but an outer local of that name keepeth
 precedence. recursion descendeth structurally: a
 call supplieth a checked descendant, fixed explicit inputs, and explicit
 indices, and may leave trailing other inputs unapplied. the bare recursive
-name cannot be passed on, and mutually recursive lets are rejected.
+name cannot be passed on.
+
+top-level lets that call each other are recursive together, in any order and
+with no keyword. each is annotated and recurreth over one input, and those
+inputs are of one type, of mutual types, or of a type and the containers it
+nesteth in. every call among them passeth a descendant of the caller's matched
+input, as in a single recursive let:
+
+```tung
+let size: [@A: *; A tree; ℕ] ^ {_ node f ^ (f sizes) next}
+
+let sizes: [@A: *; A forest; ℕ] ^ {
+  empty    ^ 0,
+  t more f ^ (t size) add (f sizes)
+}
+```
+
+- their implicit inputs agree in number, order, and type, as do explicit ones
+  that are parameters of the structural type.
+- each index of a structural input is itself an input, as `n` in
+  `[n: ℕ; n row; ℕ]`; an index such as `n next` is rejected.
+- a type with path constructors is rejected.
+- lets of a local block cannot call later ones, so none are mutual there.
+- a cycle through anything but plain lets, or through a let's annotation, is
+  rejected as a declaration cycle, as is one that useth `fast`.
+
 [pattern matching and recursion](dependent.md#pattern-matching-and-recursion)
 stateth the indexed, mutual, nested-container, and function-field rules.
 
@@ -612,7 +637,23 @@ a value, `comatch R { field ^ value, a field ^ value, … }`:
 a [class's](#classes-bizens-and-laws) value is built and read in the same way.
 other types have no fields: a name that a `type` giveth a constructor's input
 documenteth it and may serve later inputs, but is not projected. there is no
-anonymous bundle, default, or update syntax.
+anonymous bundle, and a field hath no default.
+
+a row `_ ^ value` keepeth, from a value of the whole type, every field that no
+other row giveth, so a value is copied with some fields changed:
+
+```tung
+let older ^ comatch { eld ^ (someone.eld + +1), _ ^ someone }
+let aged: smith ^ comatch { eld ^ +99, _ ^ wayland }
+```
+
+- it may stand in any place, once, and taketh no inputs. it is an error where
+  the other rows give everything.
+- without a written type or a known goal, its value nameth the bundle.
+- a row may give a field of a parent; the parent's other fields are kept.
+- a kept field must have the type that the other rows leave it. where its type
+  nameth a changed field, as a proof about it, it needeth its own row.
+- the value is computed once at most, however many fields are kept.
 
 ## classes, bizens, and laws
 
@@ -708,6 +749,12 @@ bizen: 𝟚 hath_≍ {
   instances, are rejected. members are checked in class order.
 - later members may use earlier ones; a member's own body referreth to its
   global accessor, so recursive methods need ordinary recursive helpers.
+- `_ ^ value` in a bizen keepeth every member that no other row giveth from a
+  dictionary of the bizen's own type, as in a
+  [bundle's comatch](#bundles). a class member hath no default: members that
+  several bizens share are one dictionary, built by a definition, as
+  `monad_bind~to_monad` is, and `bizen: effect monad { _ ^ monad_bind~to_monad }`
+  taketh it. a parent that search findeth is still taken before the value's.
 - in a bizen a parent that search findeth taketh precedence, so rows for its
   members are an error; otherwise they construct the parent inline. a row named as a parent's
   class giveth it whole, as `magma ^ m`, over what search would find; giving a

@@ -11,9 +11,10 @@ group = do
   indexed <- fixtureSource "index_recursion.tung"
   memo <- fixtureSource "index_memo.tung"
   functions <- fixtureSource "function_recursion.tung"
+  mutual <- fixtureSource "mutual_recursion.tung"
   wellFounded <- fixtureSource "wellfounded.tung"
   accessible <- loadLibrary ["type/accessible.tung", "collection/list_theorem.tung", "number/natural.tung", "often.tung"]
-  pure (wellFoundedTests accessible wellFounded ++ boundedTests accessible ++ positiveTests ++ indexRecursionTests accessible indexed ++ indexMemoTests memo ++ functionRecursionTests accessible functions ++ rejectionTests)
+  pure (wellFoundedTests accessible wellFounded ++ boundedTests accessible ++ positiveTests ++ indexRecursionTests accessible indexed ++ indexMemoTests memo ++ functionRecursionTests accessible functions ++ mutualTests mutual ++ rejectionTests)
 
 -- library measure recursion retaineth checked decrease proofs and dependent results.
 wellFoundedTests :: Library -> String -> [Test]
@@ -319,6 +320,72 @@ positiveTests =
         ("an index input may be matched beside its indexed value", vector ++ "let cardinality:[@A:*; n:nat; v:A vec n; nat] ^ match n, v { zero, nil ^ zero, _, k cons _ t ^ (k cardinality t) next }", two ++ " cardinality " ++ pair, two)
       ]
   ]
+
+-- lets that call each other lower to one joint eliminator, so they compute,
+-- are proved about, and are refused as single recursive lets are.
+mutualTests :: String -> [Test]
+mutualTests example =
+  normalisesAll
+    "mutual lets compute over one type, peers, containers, and indices"
+    (compile proofs >>= validateDefinitions)
+    [ ("5 odd", "yea"),
+      ("6 odd", "nay"),
+      ("5 first", "5"),
+      ("copse size", "4"),
+      ("(({n ^ n next} map copse) size) add 1", "5"),
+      ("copse gather empty", "(1 node empty) more ((2 node empty) more ((3 node empty) more ((4 node empty) more empty)))"),
+      ("bloom count", "4"),
+      ("2 fill", "5"),
+      ("3 fill", "yea"),
+      ("2 height climb", "4"),
+      ("copse sized", "(=1:4 = 4)")
+    ]
+    : evalOkWith "the runner computeth mutual lets" (example ++ "yield (copse size) add (bloom count)") Map.empty "eval ok: 8"
+    : accepts "an input whose type nameth the matched value is refined in each branch" (compile dependent)
+    : accepts "a let's requirements are fixed across its peers" (compile "class hath_unit: [A: *; *] { unit: A } let walk: [@A: *; @: A hath_unit; A tree; A] ^ {_ node f ^ f walks} let walks: [@A: *; @: A hath_unit; A forest; A] ^ {empty ^ unit, t more _ ^ t walk}")
+    : [ rejectContaining label expected (compile source)
+      | (label, expected, source) <-
+          [ ("a peer cannot take the matched input itself", descendant, "let f: [n: ℕ; ℕ] ^ match n {0 ^ 0, _ next ^ n g} let g: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n f}"),
+            ("a peer cannot take a rebuilt input", descendant, "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ (n next) g} let g: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n f}"),
+            ("a peer cannot take a greater input", descendant, "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n g} let g: [n: ℕ; ℕ] ^ (n next) f"),
+            ("lets that only call each other never end", descendant, "let f: [n: ℕ; ℕ] ^ n g let g: [n: ℕ; ℕ] ^ n f"),
+            ("a peer cannot take an unrelated value", descendant, "let f: [ℕ; ℕ; ℕ] ^ {0, _ ^ 0, _ next, m ^ m g} let g: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n f n}"),
+            ("a peer cannot be passed on", "a recursive reference to 'f' must only be called", "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n g} let g: [n: ℕ; ℕ] ^ (let h ^ f yield 0)"),
+            ("a peer's rows cover its type", "the match is not exhaustive", "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n g} let g: [ℕ; ℕ] ^ {n next ^ n f}"),
+            ("a peer's rows are all used", "case 3 is redundant", "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n g} let g: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n f, _ ^ 0}"),
+            ("a peer's call is typed", "cannot unify truth with", "let f: [ℕ; ℕ] ^ {0 ^ 0, n next ^ n g} let g: [ℕ; truth] ^ {0 ^ yea, n next ^ match (n f) {0 ^ yea, _ next ^ nay}}"),
+            ("mutual lets need annotations", "'f' is called by a let it calleth, so it needs a type annotation", "let f ^ {0 ^ 0, n next ^ n g} let g: [n: ℕ; ℕ] ^ n f"),
+            ("mutual lets need an input to recur on", "'f' needs a structurally decreasing input", "let f: ℕ ^ g let g: ℕ ^ f"),
+            ("mutual lets recur over types of one group", "'f', 'g' call each other, so they must recur over one type, mutual types, or a type and what containeth it", "let f: [truth; ℕ] ^ {yea ^ 0 g, nay ^ 0} let g: [ℕ; ℕ] ^ {0 ^ 0, n next ^ yea f}"),
+            ("mutual lets share their implicit inputs", "they must take the same implicit inputs", "let f: [@A: *; A tree; ℕ] ^ {_ node f ^ f g} let g: [ℕ forest; ℕ] ^ {empty ^ 0, t more _ ^ t f}"),
+            ("mutual lets agree in their implicit inputs' types", "cannot unify", "let f: [@A: *; @a: A; A tree; ℕ] ^ {_ node l ^ l g} let g: [@A: *; @a: ℕ; A forest; ℕ] ^ {empty ^ 0, t more _ ^ t f}"),
+            ("mutual lets need plain indices", "each index of its structural input must be an input", "let f: [1 up; ℕ] ^ {_ raise d ^ d g} let g: [@n: ℕ; n down; ℕ] ^ {_ lower ^ (0 raise (start lower)) f}"),
+            ("mutual lets need types without path constructors", "they must recur over types without path constructors", "type wheel: * { hub: wheel, arm: [wheel; wheel], rim: {_ ^ wheel} path hub hub } let f: [wheel; ℕ] ^ {hub ^ 0, w arm ^ w g, i rim ^ 0} let g: [wheel; ℕ] ^ {hub ^ 0, w arm ^ w f, i rim ^ 0}"),
+            ("a type in the cycle is no mutual let", "declaration cycle: f -> f_type", "let f: [ℕ; f_type] ^ {_ ^ 0} let f_type: * ^ (0 f) = 0"),
+            ("fast declarations are not mutual", "declaration cycle: f -> g", "fast f: [ℕ; ℕ effect] ^ {n ^ n g} fast g: [ℕ; ℕ effect] ^ {n ^ n f}")
+          ]
+      ]
+  where
+    compile = compileWithEquality "mutual_recursion.tung" . (example ++)
+    descendant = "a recursive call must pass a descendant of the matched input"
+    proofs =
+      """
+      let both: [@a, @b, @c, @d: ℕ; a = b; c = d; (a add c) = (b add d)] ^ {=1, =1 ^ =1}
+      let raised: [@a, @b: ℕ; a = b; (a next) = (b next)] ^ {=1 ^ =1}
+      let sized: [@A: *; t: A tree; (({a: A ^ a} map t) size) = (t size)] ^ match t {
+        _ node f ^ (f all_sized) raised
+      }
+      let all_sized: [@A: *; f: A forest; (({a: A ^ a} maps f) sizes) = (f sizes)] ^ match f {
+        empty ^ =1,
+        t more f ^ (t sized) both (f all_sized)
+      }
+      """
+    dependent =
+      """
+      let absurd: [@A: *; nay = yea; A] ^ {}
+      let halve: [n: ℕ; (n even) = yea; ℕ] ^ match n {0 ^ {_ ^ 0}, m next ^ {p ^ m halve_odd p}}
+      let halve_odd: [n: ℕ; p: (n odd) = yea; ℕ] ^ match n {0 ^ p absurd, m next ^ (m halve p) next}
+      """
 
 rejectionTests :: [Test]
 rejectionTests =

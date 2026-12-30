@@ -171,7 +171,8 @@ moduleEnvironment declarations compiled = do
 -- matter. a declaration followeth the declarations whose names it useth, and a
 -- let or bizen that useth a class member, or an imported name whose type
 -- requireth the class, followeth the module's bizens of that class. a cycle of types is
--- checked together; every other cycle is rejected.
+-- checked together, as is a cycle of lets whose types name none of them;
+-- every other cycle is rejected.
 -- among ready groups, source order winneth, as it doth within each group.
 data DeclarationGroup = DeclarationGroup
   { groupIndices :: Set.Set Int,
@@ -209,13 +210,20 @@ declarationGroups program located = go (sortOn (Set.findMin . groupIndices) (map
       _ -> [component]
     entryOf (_, entry, _, _) = entry
     inductive (_, declaration) = case unshown declaration of InductiveDeclaration {} -> True; _ -> False
+    -- a let that calleth itself alone is an ordinary recursive let.
+    mutualLets entries =
+      let names = Set.fromList [declarationName | Declaration {declarationName} <- map (unshown . snd) entries]
+          plain = \case
+            Declaration {declarationFixpoint = False, declarationAnnotation} -> all (Set.disjoint names . freeNames (`Set.member` constructors) Set.empty) declarationAnnotation
+            _ -> False
+       in all (plain . unshown . snd) entries
     group component =
       let nodes = sortOn (\(index, _, _, _) -> index) (flattenSCC component)
           indices = Set.fromList [index | (index, _, _, _) <- nodes]
           entries = map entryOf nodes
           required = Set.unions [hard <> soft | (_, _, hard, soft) <- nodes] `Set.difference` indices
           failure = case component of
-            CyclicSCC _ | not (all inductive entries) -> Just (cycleError entries)
+            CyclicSCC _ | not (all inductive entries || mutualLets entries) -> Just (cycleError entries)
             _ -> Nothing
        in DeclarationGroup indices entries required failure
     go [] = pure []

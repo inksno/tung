@@ -120,12 +120,9 @@ let change_last: [t: term; f: [leaf_text; leaf_text]; term] ^ match t {
 }
 
 let retagged: [before, after: tag list; x: leaf_text; leaf_text] ^ comatch {
-  text     ^ x.text,
-  token    ^ x.token,
-  leading  ^ x.leading,
-  trailing ^ x.trailing,
-  before   ^ before · x.before,
-  after    ^ x.after · after
+  before ^ before · x.before,
+  after  ^ x.after · after,
+  _      ^ x
 }
 
 let tag_start: [t: term; term] ^ t change_first ((row_start ‥ ∅) retagged ∅)
@@ -370,16 +367,7 @@ let hoisted: [l: term list; doc ∧ (term list)] ^ match l {
   ∅        ^ nothing ⸴ ∅,
   t ‥ rest ^
     (((t first_text).leading) comment_docs) ⸴
-      ((t change_first {
-        x ^ comatch leaf_text {
-          text     ^ x.text,
-          token    ^ x.token,
-          leading  ^ ∅,
-          trailing ^ x.trailing,
-          before   ^ x.before,
-          after    ^ x.after
-        }
-      }) ‥ rest)
+      ((t change_first {x ^ comatch leaf_text { leading ^ ∅, _ ^ x }}) ‥ rest)
 }
 
 let item_doc: [l: term list; doc] ^ match l hoisted {

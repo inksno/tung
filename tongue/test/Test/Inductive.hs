@@ -100,7 +100,6 @@ mutualTests example =
       | (label, reason, source) <-
           [ ("a sibling family cannot occur negatively", "strictly positive", "type a:* { make:[[b; ℕ]; a] } type b:* { wrap:[a; b] }"),
             ("an alias cannot hide a negative sibling occurrence", "strictly positive", "let negative:[A:*; *] ^ [A; ℕ] type a:* { make:[b negative; a] } type b:* { wrap:[a; b] }"),
-            ("cross-family recursive lets remain a declaration cycle", "declaration cycle", example ++ "let walk_even:[even; ℕ] ^ { zero_even ^ 0, o from_odd ^ o walk_odd } let walk_odd:[odd; ℕ] ^ { e from_even ^ e walk_even }"),
             ("a sibling child cannot be passed to the same recursive function", "direct child", example ++ "let bad:[even; ℕ] ^ { zero_even ^ 0, o from_odd ^ o bad }"),
             ("quantified inputs cannot turn a sibling hypothesis into recursion", "direct child", example ++ "let bad:[v:even; change:[ℕ; ℕ]; ℕ] ^ match v { zero_even ^ 0, o from_odd ^ o bad change }")
           ]

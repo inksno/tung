@@ -1,3 +1,5 @@
+bring class/functor/applicative.tung
+bring class/functor/monad.tung
 bring combinator.tung
 bring equal.tung
 bring oid/semigroupoid.tung
@@ -6,7 +8,8 @@ have F monad_bind
 
 # a monad given by `unit` and `bind`. three laws of these two yield every
 # member of `functor`, `applicative`, and `monad`, so an effect or a program
-# that is bound rather than flattened proveth only the three.
+# that is bound rather than flattened proveth only the three, and taketh the
+# rest by `{ _ ^ monad_bind~to_applicative }` and `{ _ ^ monad_bind~to_monad }`.
 
 ## the laws are the category laws of the functions `[A; B F]`.
 show class monad_bind: [F: [*; *]; *] {
@@ -89,3 +92,26 @@ show let ¨_flat_¨_flat
     m bind_equal {a ^ ((a f) ¨_flat g) =/},
     (m ¨_flat {a ^ ((a f) ¨ g) flat}) =/
   }
+
+## the applicative that `unit` and `bind` give, its functor within. `F` may
+## yield types of a higher level than it taketh, as `freer` doth, which no
+## monad may.
+show let to_applicative: F applicative ^ comatch {
+  ¨               ^ ¨,
+  ¨_→1            ^ bind_unit,
+  ¨_¨             ^ ¨_¨,
+  unit            ^ unit,
+  apply           ^ apply,
+  apply_→1_unit   ^ apply_→1_unit,
+  unit_apply_unit ^ unit_apply_unit,
+  apply_apply     ^ apply_apply,
+  unit_apply      ^ unit_apply
+}
+
+show let to_monad: F monad ^ comatch {
+  applicative ^ to_applicative,
+  flat        ^ flat,
+  unit_bind   ^ unit_¨_flat,
+  ¨_unit_flat ^ ¨_unit_flat,
+  bind_bind   ^ ¨_flat_¨_flat
+}

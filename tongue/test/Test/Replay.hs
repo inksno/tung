@@ -18,7 +18,7 @@ import Tung.Source (SourceProgram, sourceDefinitions, sourceEnvironment)
 group :: IO [Test]
 group = do
   library <- loadLibrary modules
-  fixtures <- traverse (\name -> (name,) . compileWith library name <$> fixtureSource name) ["match.tung", "classes.tung", "fields.tung", "list_family.tung", "mutual.tung", "nested.tung"]
+  fixtures <- traverse (\name -> (name,) . compileWith library name <$> fixtureSource name) ["match.tung", "classes.tung", "fields.tung", "list_family.tung", "mutual.tung", "mutual_recursion.tung", "nested.tung"]
   let programs = fixtures ++ [(path, libraryModule library path) | path <- modules]
       families = coreText <$> compileWith library "families.tung" familySource
   pure (concatMap (uncurry honest) programs ++ map (uncurry normal) fixtures ++ map forged forgeries ++ [readingTest, familyTest families])

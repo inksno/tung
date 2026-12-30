@@ -1,4 +1,3 @@
-bring class/functor.tung
 bring class/functor/applicative.tung
 bring class/functor/monad.tung
 bring class/functor/monad_bind.tung
@@ -71,24 +70,6 @@ bizen: [@F: [*; *]; (F freer) monad_bind] {
   bind_bind     ^ bind_bind
 }
 
-bizen: [@F: [*; *]; (F freer) functor] {
-  ¨    ^ monad_bind~¨,
-  ¨_→1 ^ bind_unit,
-  ¨_¨  ^ monad_bind~¨_¨
-}
+bizen: [@F: [*; *]; (F freer) applicative] { _ ^ monad_bind~to_applicative }
 
-bizen: [@F: [*; *]; (F freer) applicative] {
-  unit            ^ monad_bind~unit,
-  apply           ^ monad_bind~apply,
-  apply_→1_unit   ^ monad_bind~apply_→1_unit,
-  unit_apply_unit ^ monad_bind~unit_apply_unit,
-  apply_apply     ^ monad_bind~apply_apply,
-  unit_apply      ^ monad_bind~unit_apply
-}
-
-bizen: [@F: [*; *]; (F freer) monad] {
-  flat        ^ monad_bind~flat,
-  unit_bind   ^ unit_¨_flat,
-  ¨_unit_flat ^ monad_bind~¨_unit_flat,
-  bind_bind   ^ ¨_flat_¨_flat
-}
+bizen: [@F: [*; *]; (F freer) monad] { _ ^ monad_bind~to_monad }

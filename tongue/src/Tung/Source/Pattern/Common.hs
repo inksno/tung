@@ -21,7 +21,7 @@ module Tung.Source.Pattern.Common
     memoNow,
     memoRecord,
     applyIndexedMotive,
-    applyMemo,
+    recordType,
     Clauses (..),
   )
 where
@@ -260,26 +260,28 @@ memoNow ty = (\(_, _, _, now) -> now) <$> pairFields ty
 
 -- a function field's tuple taketh the same arguments as the field. a known
 -- prefix must match before its remaining arguments may select a descendant.
-memoRecord :: Scope -> Memo -> N.Value -> Elaboration (Maybe (SymbolId, Term))
+memoRecord :: Scope -> Memo -> N.Value -> Elaboration (Maybe (Evidence, Term))
 memoRecord scope Memo {memoEntries} value = do
   wanted <- quote scope value
   known <- traverse (\(entry, place) -> (,place) <$> quote scope entry) memoEntries
   let (function, arguments) = termSpine wanted
   pure $
     listToMaybe
-      [ (target, applyArguments (foldl (flip Field) (localTerm scope level) path) (drop (length prefix) arguments))
-      | (entry, (target, level, path)) <- known,
+      [ (evidence, applyArguments (foldl (flip Field) (localTerm scope evidenceLevel) evidencePath) (drop (length prefix) arguments))
+      | (entry, evidence@Evidence {evidenceLevel, evidencePath}) <- known,
         let (entryFunction, prefix) = termSpine entry,
         sameUpToLevels function entryFunction,
         length prefix <= length arguments,
         and (zipWith (\(plicity, value) (other, entry) -> plicity == other && sameUpToLevels value entry) arguments prefix)
       ]
 
--- the memoised motive applied to a value, quoted in the given scope.
-applyMemo :: Scope -> Memo -> SymbolId -> N.Value -> Elaboration Term
-applyMemo scope Memo {memoTypes} target value = do
-  (plicities, motive) <- maybe (E.failure "missing joint memo motive") pure (lookup target memoTypes)
-  applyIndexedMotive scope plicities motive value >>= quote scope
+-- the type of a value's tuple, or of its `Below` part alone, quoted in the
+-- given scope.
+recordType :: Scope -> Memo -> Evidence -> N.Value -> Elaboration Term
+recordType scope Memo {memoTypes} Evidence {evidenceTarget, evidenceProper} value = do
+  (plicities, motive) <- maybe (E.failure "missing joint memo motive") pure (lookup evidenceTarget memoTypes)
+  whole <- applyIndexedMotive scope plicities motive value
+  if evidenceProper then quote scope whole else pairFields whole >>= \(_, _, below, _) -> quote scope below
 
 -- a child's checked type giveth its own indices, including dependent ones.
 -- public container heads may differ from specialised target labels, so only

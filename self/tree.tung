@@ -113,12 +113,7 @@ let standing: * ^ (opened list) ∧ (tree list)
 let put: [l: tree list; at: standing; standing] ^ match at {
   ∅ ⸴ outside            ^ ∅ ⸴ (l · outside),
   (o ‥ others) ⸴ outside ^
-    ((comatch {
-      opener  ^ o.opener,
-      span    ^ o.span,
-      closing ^ o.closing,
-      within  ^ l · o.within
-    }) ‥ others) ⸴ outside
+    ((comatch { within ^ l · o.within, _ ^ o }) ‥ others) ⸴ outside
 }
 
 # a closing leaf endeth the bracket that it matcheth. the brackets within that

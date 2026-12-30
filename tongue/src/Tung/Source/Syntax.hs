@@ -82,6 +82,7 @@ data Expression
     RawCases [Row]
   | RawMatch [Expression] [Row]
   | -- `comatch type { a field ^ value, … }` buildeth a bundle from its fields. the
+    -- row `_ ^ value` giveth those of `value` that no other row giveth. the
     -- type may be left to the expected one. each row holdeth the field, a
     -- located name, the patterns of its inputs as written, and its value.
     RawComatch (Maybe Expression) [(Expression, [Argument], Expression)]

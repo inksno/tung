@@ -585,7 +585,7 @@ unifyUnremembered context left right = do
         | one /= other ->
             reach one right >>= \case
               Just unfolded -> pure (Just (left, unfolded))
-              Nothing -> fmap (,right) <$> reach other left
+              Nothing -> reach other left >>= maybe (third left right) (pure . Just . (,right))
         -- one field of two unlike values, as the `order` that a type's bizens
         -- of two classes each hold: both unfold to the bizen that each
         -- nameth, though one may take more steps, where forcing would open its
@@ -597,17 +597,24 @@ unifyUnremembered context left right = do
           unfolded <- normalised (`N.unfoldOnceWith` left)
           otherUnfolded <- normalised (`N.unfoldOnceWith` right)
           pure if isJust unfolded || isJust otherUnfolded then Just (fromMaybe left unfolded, fromMaybe right otherUnfolded) else Nothing
+    -- two routes may also meet at a third definition, as a bizen and a
+    -- dictionary's parent that one function giveth. the inputs there may
+    -- still differ, by a requirement's unfilled dictionary.
+    third left right = do
+      values <- unfoldings left
+      others <- unfoldings right
+      pure $ listToMaybe [(value, other) | (Just name, value) <- values, Just other <- [lookup (Just name) others]]
     -- the first forms that the unfoldings of two folded values share but for
     -- universe levels, which the equation between the two then fixeth.
     shared left right = do
-      forms <- unfoldings left
-      others <- unfoldings right
+      forms <- unfoldings left >>= traverse formed
+      others <- unfoldings right >>= traverse formed
       pure $ listToMaybe [(value, other) | (form, value) <- forms, Just other <- [lookup form others]]
+    formed (_, value) = (,value) . mapLevels (const LZero) <$> quoteFolded (K.contextDepth context) value
+    -- a value and what it unfoldeth to, one definition at a time, by heads.
     unfoldings value = case headOf value of
       Nothing -> pure []
-      Just _ -> do
-        form <- mapLevels (const LZero) <$> quoteFolded (K.contextDepth context) value
-        ((form, value) :) <$> (normalised (`N.unfoldOnceWith` value) >>= maybe (pure []) unfoldings)
+      name -> ((name, value) :) <$> (normalised (`N.unfoldOnceWith` value) >>= maybe (pure []) unfoldings)
     reach name value = case headOf value of
       Just head | head == name -> pure (Just value)
       _ -> normalised (`N.unfoldOnceWith` value) >>= maybe (pure Nothing) (reach name)

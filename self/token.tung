@@ -397,13 +397,12 @@ let walk
         nay ^
           rest walk ended
             (comatch {
-              left        ^ remaining,
-              passed      ^ passed,
-              kind        ^ placed,
-              start       ^ begun,
-              newline     ^ fed,
-              after_token ^ now.after_token,
-              same_line   ^ now.same_line
+              left    ^ remaining,
+              passed  ^ passed,
+              kind    ^ placed,
+              start   ^ begun,
+              newline ^ fed,
+              _       ^ now
             }) done,
         yea ^ (let is_token ^ match placed {
           _ lexeme ^ yea,
