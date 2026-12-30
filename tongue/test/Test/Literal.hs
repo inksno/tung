@@ -139,6 +139,6 @@ hostEncodingProgram =
         [ ("finite/two.tung", "show type 𝟚:* { yea:𝟚, nay:𝟚 }"),
           ("type/option.tung", "show type option:[A:*;*] { none:A option, some:[A;A option] }"),
           ("logic/and.tung", "show type ∧:[A:*;B:*;*] { ⸴:[A;B;A ∧ B] }"),
-          ("collection/list.tung", "show type list:[A:*;*] { empty:A list, ‥:[A;A list;A list] }")
+          ("collection/list.tung", "show type list:[A:*;*] { ∅:A list, ‥:[A;A list;A list] }")
         ]
     )

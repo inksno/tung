@@ -24,20 +24,20 @@ show let bind: [@F: [*; *]; @A, @B: *; F freer A; [A; F freer B]; F freer B] ^ {
 ## a program of one request, whose answer is its outcome.
 show let lift: [@F: [*; *]; @A: *; request: A F; F freer A] ^ request more done
 
-show let map
+show let ¨
   : [@F: [*; *]; @A, @B: *; program: F freer A; tweak: [A; B]; F freer B]
   ^ program bind {value ^ (value tweak) done}
 
-show let flat: [@F: [*; *]; @A: *; program: F freer (F freer A); F freer A]
-  ^ program bind identity
+show let flat: [@F: [*; *]; @A: *; program: >{freer, F, F, A}; F freer A]
+  ^ program bind →1
 
 ## binding to `done` keepeth a program, by induction on its requests.
 let bind_done
   : [@F: [*; *]; @A: *; program: F freer A; (program bind done) = program]
   ^ match program {
-    _ done                ^ reflect,
+    _ done                ^ =1,
     request more continue ^
-      (request more) leibnitz ({answer ^ (answer continue) bind_done} extend)
+      ({answer ^ (answer continue) bind_done} extend) =¨ (request more)
   }
 
 ## binding twice is binding once to the bound continuation.
@@ -46,20 +46,19 @@ let bind_bind
     g: [B; F freer C];
     <{bind, program, f, g} = (program bind {a ^ (a f) bind g})]
   ^ match program {
-    _ done                ^ reflect,
+    _ done                ^ =1,
     request more continue ^
-      (request more) leibnitz
-        ({answer ^ (answer continue) bind_bind f g} extend)
+      ({answer ^ (answer continue) bind_bind f g} extend) =¨ (request more)
   }
 
 ## interpret a program: `handle` answereth each request by calling its
 ## continuation, and `leaf` turneth the outcome into the answer.
 show let gather
-  : [@F: [*; *]; @A, @B: *; [A; B]; [@X: *; X F; [X; B]; B]; F freer A; B]
+  : [@F: [*; *]; @A, @B: *; F freer A; [A; B]; [@X: *; X F; [X; B]; B]; B]
   ^ {
-    leaf, _,      value done            ^ value leaf,
-    leaf, handle, request more continue ^
-      request handle {answer ^ leaf gather handle (answer continue)}
+    value done,            leaf, _      ^ value leaf,
+    request more continue, leaf, handle ^
+      request handle {answer ^ (answer continue) gather leaf handle}
   }
 
 ## the proofs by induction need function extensionality to make pointwise
@@ -67,29 +66,29 @@ show let gather
 bizen: [@F: [*; *]; (F freer) monad_bind] {
   unit          ^ done,
   bind          ^ bind,
-  _ unit_bind _ ^ reflect,
+  _ unit_bind _ ^ =1,
   bind_unit     ^ bind_done,
   bind_bind     ^ bind_bind
 }
 
 bizen: [@F: [*; *]; (F freer) functor] {
-  map          ^ monad_bind~map,
-  identity_map ^ monad_bind~bind_unit,
-  map_map      ^ monad_bind~map_map
+  ¨    ^ monad_bind~¨,
+  ¨_→1 ^ bind_unit,
+  ¨_¨  ^ monad_bind~¨_¨
 }
 
 bizen: [@F: [*; *]; (F freer) applicative] {
-  unit                ^ monad_bind~unit,
-  apply               ^ monad_bind~apply,
-  apply_identity_unit ^ monad_bind~apply_identity_unit,
-  unit_apply_unit     ^ monad_bind~unit_apply_unit,
-  apply_apply         ^ monad_bind~apply_apply,
-  unit_apply          ^ monad_bind~unit_apply
+  unit            ^ monad_bind~unit,
+  apply           ^ monad_bind~apply,
+  apply_→1_unit   ^ monad_bind~apply_→1_unit,
+  unit_apply_unit ^ monad_bind~unit_apply_unit,
+  apply_apply     ^ monad_bind~apply_apply,
+  unit_apply      ^ monad_bind~unit_apply
 }
 
 bizen: [@F: [*; *]; (F freer) monad] {
-  flat          ^ monad_bind~flat,
-  unit_bind     ^ monad_bind~unit_map_flat,
-  map_unit_flat ^ monad_bind~map_unit_flat,
-  bind_bind     ^ monad_bind~map_flat_map_flat
+  flat        ^ monad_bind~flat,
+  unit_bind   ^ unit_¨_flat,
+  ¨_unit_flat ^ monad_bind~¨_unit_flat,
+  bind_bind   ^ ¨_flat_¨_flat
 }

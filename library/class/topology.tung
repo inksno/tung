@@ -6,6 +6,8 @@ bring oid/semigroupoid.tung
 bring order/lattice_complete.tung
 bring order/preimage.tung
 
+have A topology
+
 # a part of `A` is a function into `truth`, so parts are a complete lattice
 # already: `f ≤ g` when every value of `f` is one of `g`. `f ⊓ g` holdeth the
 # values in both, `f ⊔ g` those in either, and `f ⨆` those in some part of the
@@ -28,7 +30,7 @@ show class topology: [A: *; *] {
 }
 
 ## the least part is open, as the join of no part.
-show let ⟂_open: [@: A topology; (⟂ @[A; truth]) open] ^ (
+show let ⟂_open: [(⟂ @[A; truth]) open] ^ (
   let none: [𝟘; A; truth] ^ {i ^ match i {}}
   yield ((none ⨆) ≤_= ⟂ (none ⨆_≤ ⟂ {i ^ match i {}}) ((none ⨆) ⟂_≤)) rewrite
     @[A; truth] @(none ⨆) @⟂ @open (none ⨆_open {i ^ match i {}})
@@ -36,8 +38,7 @@ show let ⟂_open: [@: A topology; (⟂ @[A; truth]) open] ^ (
 
 ## two open parts join to an open part, as a family over `𝟚`.
 show let ⊔_open
-  : [@: A topology; f, g: [A; truth]; f_open: f open; g_open: g open;
-    (f ⊔ g) open]
+  : [f, g: [A; truth]; f_open: f open; g_open: g open; (f ⊔ g) open]
   ^ (
     let each: [𝟚; A; truth] ^ _ if f g
     yield ((each ⨆) ≤_= (f ⊔ g) (each ⨆_≤ (f ⊔ g) {c ^ match c {
@@ -51,16 +52,14 @@ show let ⊔_open
   )
 
 ## a function is continuous when the preimage of every open part is open.
-show let continuous: [@: A topology; @: B topology; f: [A; B]; *]
-  ^ [g: [B; truth]; g open; (f preimage g) open]
+show let continuous: [@: B topology; f: [A; B]; *]
+  ^ [g: [B; truth]; g open; (g preimage f) open]
 
 ## the identity is continuous.
-show let identity_continuous: [@: A topology; {a: A ^ a} continuous] ^ {
-  _, f_open ^ f_open
-}
+show let →1_continuous: [{a: A ^ a} continuous] ^ {_, f_open ^ f_open}
 
 ## a continuous function after a continuous function is continuous.
-show let ▽_continuous
-  : [@: A topology; @: B topology; @: C topology; f: [A; B]; g: [B; C];
-    f_continuous: f continuous; g_continuous: g continuous; (f ▽ g) continuous]
-  ^ {h, h_open ^ (g preimage h) f_continuous (h g_continuous h_open)}
+show let →·_continuous
+  : [@: B topology; @: C topology; f: [A; B]; g: [B; C];
+    f_continuous: f continuous; g_continuous: g continuous; (f →· g) continuous]
+  ^ {h, h_open ^ (h preimage g) f_continuous (h g_continuous h_open)}

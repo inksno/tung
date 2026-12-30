@@ -43,7 +43,7 @@ bundle cursor: * {
 # where each line beginneth, in utf-16 units.
 let line_starts: [source: string; ℕ list] ^ (
   let after: [l: unicode list; position: ℕ; ℕ list] ^ match l {
-    empty    ^ empty,
+    ∅        ^ ∅,
     c ‥ rest ^ (
       let next_one ^ position + (c width)
       let others ^ rest after next_one
@@ -54,24 +54,24 @@ let line_starts: [source: string; ℕ list] ^ (
 )
 
 let drop_below: [l: ℕ list; n: ℕ; ℕ list] ^ match l {
-  empty    ^ empty,
+  ∅        ^ ∅,
   a ‥ rest ^ (a ⊏ n) if (rest drop_below n) l
 }
 
 # the tokens before the first unlexed piece.
 let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
   let lexemes: [l: piece list; (token ∧ span) list] ^ match l {
-    empty    ^ empty,
+    ∅        ^ ∅,
     p ‥ rest ^ match p.kind {
       t lexeme ^ (t ⸴ p.span) ‥ (rest lexemes),
-      unlexed  ^ empty,
+      unlexed  ^ ∅,
       _        ^ rest lexemes
     }
   }
   let place
     : [l: (token ∧ span) list; previous, final: ℕ; starts: ℕ list; cursor list]
     ^ match l {
-      empty             ^ empty,
+      ∅                 ^ ∅,
       (t ⸴ span) ‥ rest ^ (
         let ahead ^ starts drop_below (span.start)
         yield
@@ -82,7 +82,7 @@ let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
             final    ^ final,
             leads    ^ match ahead {
               n ‥ _ ^ n ≍ span.start,
-              empty ^ nay
+              ∅     ^ nay
             }
           }) ‥ (rest place (span.stop) final ahead)
       )
@@ -112,9 +112,9 @@ let detached: [l: cursor list; cursor list] ^ match l last {
 
 # the span from the first token of a list to the last before `rest`.
 let consumed: [from, rest: cursor list; span option] ^ match from {
-  empty ^ none,
+  ∅     ^ none,
   c ‥ _ ^ (comatch { start ^ c.span.start, stop ^ match rest {
-    empty ^ c.final,
+    ∅     ^ c.final,
     d ‥ _ ^ d.previous
   } }) some
 }
@@ -134,14 +134,14 @@ let within_transit
 
 # `a` is an end of `b` but not `b` itself.
 let ends: [a, b: cursor list; *] ^ match b {
-  empty ^ 𝟘,
+  ∅     ^ 𝟘,
   _ ‥ l ^ a within l
 }
 
 let ends_accessible
   : [l, a: cursor list; held: a ends l; (cursor list) accessible ends a]
   ^ match l {
-    empty  ^ match held {},
+    ∅      ^ match held {},
     _ ‥ l′ ^ match held {
       same    ^ (l′ ends_accessible) access,
       p later ^ l′ ends_accessible a p
@@ -195,13 +195,13 @@ let parser: [A: *; *] ^ [l: cursor list; l reach; A parsed l]
 let fail_at
   : [@A: *; @l: cursor list; at: cursor list; message: string; A parsed l]
   ^ (comatch { span ^ match at {
-    empty ^ none,
+    ∅     ^ none,
     c ‥ _ ^ (c.span) some
-  }, message ^ message }) failed empty
+  }, message ^ message }) failed ∅
 
 let fail: [@A: *; message: string; A parser] ^ {l, _ ^ l fail_at message}
 
-let succeed: [@A: *; a: A; A parser] ^ {l, _ ^ a taken l same empty}
+let succeed: [@A: *; a: A; A parser] ^ {l, _ ^ a taken l same ∅}
 
 let then: [@A, @B: *; first: A parser; after: [A; B parser]; B parser] ^ {
   l, inner ^ match (l first inner: A parsed l) {
@@ -215,11 +215,11 @@ let before: [@A, @B: *; first: A parser; after: B parser; B parser]
 
 # the tokens left, without taking any.
 let tokens: (token list) parser ^ {
-  l, _ ^ (l ¨ {c: cursor ^ c.token}) taken l same empty
+  l, _ ^ (l ¨ {c: cursor ^ c.token}) taken l same ∅
 }
 
 # the place reached, to fail there later or to measure a span.
-let place: (cursor list) parser ^ {l, _ ^ l taken l same empty}
+let place: (cursor list) parser ^ {l, _ ^ l taken l same ∅}
 
 # a value with marks of its own.
 let mark_with: [@A: *; a: A; marks: mark list; A parser] ^ {
@@ -227,8 +227,8 @@ let mark_with: [@A: *; a: A; marks: mark list; A parser] ^ {
 }
 
 let skip: 𝟙 parser ^ {
-  empty, _ ^ empty fail_at 'the parser read past the end; this is a fault',
-  c ‥ l, _ ^ only taken l (same later) empty
+  ∅,     _ ^ ∅ fail_at 'the parser read past the end; this is a fault',
+  c ‥ l, _ ^ only taken l (same later) ∅
 }
 
 let expression_as: [form; expression parser] ^ {f, l, inner ^ f inner l same}
@@ -236,16 +236,18 @@ let expression_as: [form; expression parser] ^ {f, l, inner ^ f inner l same}
 # a step taken again and again, each time from a state, until it giveth an
 # outcome. a step that taketh no token may not be followed by another.
 let repeat: [@S, @A: *; step: [S; (S ∨ A) parser]; start: S; A parser] ^ {
-  l, inner ^ {l ^ [S; l reach; A parsed l]} wellfounded_recur_toward
-    ends_wellfounded {l, again, s, inner ^ match l (s step) inner {
-      f failed marks                 ^ f failed marks,
-      (a inject₁) taken rest p marks ^ a taken rest p marks,
-      (s inject₀) taken rest p marks ^ match p {
-        same    ^ l fail_at 'the parser standeth still; this is a fault',
-        q later ^
-          (rest again q s (inner onward (q later))) rebase (q later) marks
+  l, inner ^
+    l wellfounded_recur_toward {l ^ [S; l reach; A parsed l]} ends_wellfounded {
+      l, again, s, inner ^ match l (s step) inner {
+        f failed marks                 ^ f failed marks,
+        (a inject₁) taken rest p marks ^ a taken rest p marks,
+        (s inject₀) taken rest p marks ^ match p {
+          same    ^ l fail_at 'the parser standeth still; this is a fault',
+          q later ^
+            (rest again q s (inner onward (q later))) rebase (q later) marks
+        }
       }
-    }} l start inner
+    } start inner
 }
 
 # a parser's outcome where it succeedeth, and otherwise what a handler of its
@@ -287,14 +289,14 @@ let revised
 let marks_held: [@A: *; p: A parser; (A ∧ (mark list)) parser] ^ {
   l, inner ^ match l p inner {
     f failed marks       ^ f failed marks,
-    a taken rest q marks ^ (a ⸴ marks) taken rest q empty
+    a taken rest q marks ^ (a ⸴ marks) taken rest q ∅
   }
 }
 
 let as_node: [@A: *; p: A parser; region: region; A parser]
   ^ p revised {
     _, s, marks ^
-      marks · (((comatch { region ^ region, span ^ s }) covered) ‥ empty)
+      marks · (((comatch { region ^ region, span ^ s }) covered) ‥ ∅)
   }
 
 let with_scopes: [@A: *; p: A parser; A parser]
@@ -307,7 +309,7 @@ let without_scopes: [@A: *; p: A parser; A parser]
 let name_mark
   : [name: string; at: span; role_name: string; modifiers: string list;
     mark list]
-  ^ (name ≍ '_') if empty ((at role role_name modifiers) ‥ empty)
+  ^ (name ≍ '_') if ∅ ((at role role_name modifiers) ‥ ∅)
 
 # a role for the first of the tokens given, which is a name.
 let mark_first
@@ -317,7 +319,7 @@ let mark_first
       w word ^ (w name_mark (c.span) role_name modifiers) emit,
       _      ^ only succeed
     },
-    empty ^ only succeed
+    ∅ ^ only succeed
   }
 
 # a role for the next token.
@@ -337,7 +339,7 @@ let whole_expression: expression parser ^ whole expression_as
 
 let whole_type: expression parser ^ whole_expression changed as_type
 
-let declared: string list ^ 'declaration' ‥ empty
+let declared: string list ^ 'declaration' ‥ ∅
 
 # names and signs
 let starts: [l: token list; s: string; 𝟚] ^ match l {
@@ -358,6 +360,7 @@ let stoppers: string list ^ >{‥,
   'class',
   'bizen',
   'axiom',
+  'have',
   'yield',
   ',',
   ':',
@@ -367,7 +370,7 @@ let stoppers: string list ^ >{‥,
   ']',
   '}',
   '$',
-  empty
+  ∅
 }
 
 # whether a list beginneth with a token that endeth an expression.
@@ -377,8 +380,8 @@ let stops: [l: token list; 𝟚] ^ match l {
 }
 
 let is_end: [l: token list; 𝟚] ^ match l {
-  empty ^ yea,
-  _     ^ nay
+  ∅ ^ yea,
+  _ ^ nay
 }
 
 let has_character: [name: string; c: unicode; 𝟚]
@@ -391,21 +394,21 @@ let plain_name: [name: string; 𝟙 parser]
     (only succeed)
 
 let repeated: [names, had: string list; string option] ^ match names {
-  empty       ^ none,
+  ∅           ^ none,
   name ‥ rest ^ (had ∋ name) if (name some) (rest repeated (name ‥ had))
 }
 
 # a bracket nameth each slot once.
 let distinct: [from: cursor list; names: string list; 𝟙 parser]
-  ^ match names repeated empty {
+  ^ match names repeated ∅ {
     none      ^ only succeed,
     name some ^
       from fail_from >{·, '\'', name, '\' nameth two slots of one bracket'}
   }
 
 let written_name: [name: string option; string list] ^ match name {
-  none      ^ empty,
-  name some ^ (name ≍ '_') if empty (name ‥ empty)
+  none      ^ ∅,
+  name some ^ (name ≍ '_') if ∅ (name ‥ ∅)
 }
 
 let binding_name: [name: string; string option]
@@ -422,7 +425,7 @@ let separated: [@A: *; mark: string; item: A parser; (A list) parser] ^ {
               (((a ‥ done) reverse) inject₁ $ succeed)
         }
     }
-} repeat empty
+} repeat ∅
 
 let closed
   : [@A: *; mark, closing, message: string; item: A parser; (A list) parser]
@@ -441,7 +444,7 @@ let closed
 let braced: [@A: *; kind: string; item: A parser; (A list) parser]
   ^ tokens then {
     l ^
-      (l starts '}') if (skip before (empty succeed))
+      (l starts '}') if (skip before (∅ succeed))
         (',' closed '}' ('expected \',\' or \'}\' after a ' · kind) item)
   }
 
@@ -480,11 +483,11 @@ let is_callable: [e: expression; 𝟚] ^ match e bare {
 # the role of the name that an expression applieth, or is.
 let head_mark: [e: expression; role_name: string; mark list] ^ match e {
   s located inner ^ match inner bare {
-    w variable ^ w name_mark s role_name ('applied' ‥ empty),
+    w variable ^ w name_mark s role_name ('applied' ‥ ∅),
     _          ^ inner head_mark role_name
   },
   f application _ ^ f head_mark role_name,
-  _               ^ empty
+  _               ^ ∅
 }
 
 let class_mark: [e: expression; mark list] ^ match e {
@@ -498,33 +501,33 @@ let class_mark: [e: expression; mark list] ^ match e {
 
 # the names of slots whose type is not a sort.
 let value_names: [l: parameter list; string list] ^ (l ¨ {
-  _ input (w some) ty ^ ((w ≍ '_') ⊔ (ty is_sorted)) if empty (w ‥ empty),
-  _                   ^ empty
+  _ input (w some) ty ^ ((w ≍ '_') ⊔ (ty is_sorted)) if ∅ (w ‥ ∅),
+  _                   ^ ∅
 }) flat
 
 # the spans of the tokens before `stop` that are one of some names.
 let name_spans: [l: cursor list; names: string list; stop: ℕ; span list]
   ^ match l {
-    empty    ^ empty,
+    ∅        ^ ∅,
     c ‥ rest ^
       (c.span.start ⊏ stop) if
         (let others ^ rest name_spans names stop yield match c.token {
           w word ^ (names ∋ w) if ((c.span) ‥ others) others,
           _      ^ others
-        }) empty
+        }) ∅
   }
 
 # a construct whose value slots' names stay terms in its types.
 let with_locals: [@A: *; p: A parser; names_of: [A; string list]; A parser]
   ^ place then {from ^ p revised {a, s, marks ^ match a names_of {
-    empty ^ marks,
+    ∅     ^ marks,
     names ^ marks ¨ ((from name_spans names (s.stop)) as_local)
   }}}
 
 # a single value standeth alone. otherwise the second is the function, except
 # that an implicit argument after the first already identifyeth it.
 let apply_parts: [parts: argument list; expression option] ^ match parts {
-  (explicit given e) ‥ empty                       ^ e some,
+  (explicit given e) ‥ ∅                           ^ e some,
   (explicit given f) ‥ ((implicit given a) ‥ rest) ^
     (f application ((implicit given a) ‥ rest)) some,
   first ‥ ((explicit given f) ‥ rest) ^ (f application (first ‥ rest)) some,
@@ -532,7 +535,7 @@ let apply_parts: [parts: argument list; expression option] ^ match parts {
 }
 
 let binary: [f, a, b: expression; expression]
-  ^ f application ((explicit given a) ‥ ((explicit given b) ‥ empty))
+  ^ f application >{‥, explicit given a, explicit given b, ∅}
 
 # `<{f, a, b, c}` nesteth to the left and `>{f, a, b, c}` to the right.
 let composition: [marker: string; expression parser]
@@ -557,11 +560,11 @@ let composition: [marker: string; expression parser]
                     }
                 })
           }
-      } repeat empty) then {
+      } repeat ∅) then {
         f ‥ (a ‥ (b ‥ rest)) ^ (match marker ≍ '<' {
           yea ^ (b ‥ rest) gather₁ a (f binary),
           nay ^ match (a ‥ (b ‥ rest)) reverse {
-            empty         ^ a,
+            ∅             ^ a,
             last ‥ before ^ before gather₁ last {done, e ^ f binary e done}
           }
         }) mark_with (f head_mark 'call'),
@@ -588,7 +591,7 @@ let group_ahead
   : [l: cursor list; at: binder_place; done: (plicity ∧ (string ∧ span)) list;
     count: ℕ; (((plicity ∧ (string ∧ span)) list) ∧ ℕ) option]
   ^ match l {
-    empty    ^ none,
+    ∅        ^ none,
     c ‥ rest ^ match at, c.token {
       opening, '@' sign ^ rest group_ahead marked done (count next),
       opening, w word   ^
@@ -601,8 +604,8 @@ let group_ahead
       p named w, ',' sign ^
         rest group_ahead opening ((p ⸴ w) ‥ done) (count next),
       p named w, ':' sign ^ match done {
-        empty ^ none,
-        _     ^ ((((p ⸴ w) ‥ done) reverse) ⸴ (count next)) some
+        ∅ ^ none,
+        _ ^ ((((p ⸴ w) ‥ done) reverse) ⸴ (count next)) some
       },
       _, _ ^ none
     }
@@ -625,10 +628,10 @@ let requirement: [p: expression parser; expression parser]
   ^ p revised {ty, _, marks ^ match ty bare {
     _ application l ^ marks ¨ (((l ¨ {_ given e ^ match e {
       s located inner ^ match inner bare {
-        w variable ^ (w ≍ '_') if empty (s ‥ empty),
-        _          ^ empty
+        w variable ^ (w ≍ '_') if ∅ (s ‥ ∅),
+        _          ^ ∅
       },
-      _ ^ empty
+      _ ^ ∅
     }}) flat) as_input),
     _ ^ marks
   }}
@@ -651,6 +654,11 @@ let group_parameters
         }
   }
 
+let requirement_slot: parameter parser
+  ^ (whole_type requirement) then {
+    ty ^ (searched input none ty) mark_with (ty class_mark)
+  }
+
 let parameter_single: parameter parser ^ (
   # the name and its colon are the last of the `count` tokens.
   let named: [p: plicity; name: string; count: ℕ; parameter parser]
@@ -669,15 +677,9 @@ let parameter_single: parameter parser ^ (
     ('@' sign) ‥ ((w word) ‥ ((':' sign) ‥ _)) ^ implicit named w 3,
     ('@' sign) ‥ ((':' sign) ‥ ((w word) ‥ ((':' sign) ‥ _))) ^
       searched named w 4,
-    ('@' sign) ‥ ((':' sign) ‥ _) ^
-      (2 take_many) then {
-        _ ^
-          (whole_type requirement) then {
-            ty ^ (searched input none ty) mark_with (ty class_mark)
-          }
-      },
+    ('@' sign) ‥ ((':' sign) ‥ _) ^ (2 take_many) then {_ ^ requirement_slot},
     ('@' sign) ‥ _;
-    ('@ ' sign) ‥ _ ^
+    ('@ ' sign) ‥ _               ^
       'implicit parameters require \'@name:type\', \'@_:type\', or \'@:requirement\''
         fail,
     (w word) ‥ ((':' sign) ‥ _) ^ explicit named w 2,
@@ -686,9 +688,9 @@ let parameter_single: parameter parser ^ (
 )
 
 let parameter_group: (parameter list) parser
-  ^ place then {l ^ match l group_ahead opening empty 0 {
+  ^ place then {l ^ match l group_ahead opening ∅ 0 {
     (binders ⸴ count) some ^ binders group_parameters count,
-    none                   ^ parameter_single then {p ^ (p ‥ empty) succeed}
+    none                   ^ parameter_single then {p ^ (p ‥ ∅) succeed}
   }}
 
 let input_name: [parameter; string option] ^ {_ input name _ ^ name}
@@ -699,7 +701,7 @@ let input_names: [l: parameter list; string list]
 # the names that a product's value slots bind.
 let product_names: [e: expression; string list] ^ match e bare {
   l product _ ^ l value_names,
-  _           ^ empty
+  _           ^ ∅
 }
 
 let bracket: expression parser
@@ -751,7 +753,7 @@ let group: * ^ (((binder ∨ expression) list) list) ∧ expression
 
 let case_groups: (group list) parser
   ^ ',' closed '}' 'expected \',\' or \'}\' after a case'
-    (((';' separated (',' separated row_item)) then {
+    ((>{separated, ';', ',', row_item} then {
       alternatives ^
         '^' expect 'expected \'^\' after patterns'
           (whole_expression then {body ^ (alternatives ⸴ body) succeed})
@@ -767,7 +769,7 @@ let rows: [groups: group list; row list]
 
 let plain_binders: [items: (binder ∨ expression) list; (binder list) option]
   ^ match items {
-    empty       ^ empty some,
+    ∅           ^ ∅ some,
     item ‥ rest ^ (let first: binder option ^ match item {
       b inject₀ ^ b some,
       e inject₁ ^ match e bare {
@@ -790,12 +792,12 @@ let binder_names: [l: binder list; string list]
 let lambda_body: expression parser
   ^ tokens then {
     l ^
-      (l starts '}') if (skip before ((empty cases) succeed))
+      (l starts '}') if (skip before ((∅ cases) succeed))
         (case_groups then {
           groups ^ (let several ^ (groups rows) cases yield match groups {
-            ((items ‥ empty) ⸴ body) ‥ empty ^ match items plain_binders {
+            ((items ‥ ∅) ⸴ body) ‥ ∅ ^ match items plain_binders {
               binders some ^
-                (((binders binder_names) repeated empty) is_some) if several
+                (((binders binder_names) repeated ∅) is_some) if several
                   (binders lambda body),
               none ^ several
             },
@@ -807,7 +809,7 @@ let lambda_body: expression parser
 let match_body: expression parser
   ^ (',' separated (scrutinee expression_as)) then {scrutinees ^ tokens then {
     ('{' sign) ‥ (('}' sign) ‥ _) ^
-      (2 take_many) then {_ ^ (scrutinees matching empty) succeed},
+      (2 take_many) then {_ ^ (scrutinees matching ∅) succeed},
     ('{' sign) ‥ _ ^
       skip before
         (case_groups then {
@@ -854,7 +856,7 @@ let defined_rows
                         _ variable ^ f finish inputs,
                         _          ^ from fail_from message
                       },
-                      _ variable ^ written finish empty,
+                      _ variable ^ written finish ∅,
                       _          ^ from fail_from message
                     }
                   )
@@ -868,7 +870,7 @@ let comatch_body: expression parser
     l ^ (
       let fields: [annotation: expression option; expression parser]
         ^ '{' expect 'expected \'{\' after a comatch\'s type'
-          (('field' defined_rows 'property' empty) then {
+          (('field' defined_rows 'property' ∅) then {
             l ^ (annotation comatching l) succeed
           })
       yield (l starts '{') if (none fields)
@@ -915,20 +917,20 @@ let pattern_slots: (slot list) parser ^ {
                   })))
               ((l starts ',') if
                 (skip before ((found ‥ done) inject₀ $ succeed)) (match done {
-                  empty ^
-                    ((((explicit input none (found project₀)) bare_slot) ‥
-                      empty) inject₁) mark_with (found project₁),
+                  ∅ ^
+                    ((((explicit input none (found project₀)) bare_slot) ‥ ∅)
+                      inject₁) mark_with (found project₁),
                   _ ^ 'expected \':\' after the patterns of a slot group' fail
                 }))
         }
       )
     }
-} repeat empty
+} repeat ∅
 
 let annotation_slot: (slot list) parser ^ (
   let named: (slot list) parser
-    ^ parameter_single then {p ^ ((p bare_slot) ‥ empty) succeed}
-  yield place then {l ^ match l group_ahead opening empty 0 {
+    ^ parameter_single then {p ^ ((p bare_slot) ‥ ∅) succeed}
+  yield place then {l ^ match l group_ahead opening ∅ 0 {
     (binders ⸴ count) some ^
       (binders group_parameters count) then {l ^ (l ¨ bare_slot) succeed},
     none ^ tokens then {
@@ -940,7 +942,7 @@ let annotation_slot: (slot list) parser ^ (
   }}
 )
 
-# a repeated slot name may be a constructor, as in two `reflect:` slots, so
+# a repeated slot name may be a constructor, as in two `=1:` slots, so
 # it becometh a pattern.
 let patterned: [names: string list; s: slot; slot] ^ match s {
   (explicit input (w some) ty) slotted none ^
@@ -953,11 +955,11 @@ let slot_parameter: [slot; parameter] ^ {p slotted _ ^ p}
 
 let slot_name: [slot; string list] ^ {
   (_ input name _) slotted none ^ name written_name,
-  _                             ^ empty
+  _                             ^ ∅
 }
 
 let unslotted: (expression ∧ (slot list)) parser
-  ^ whole_expression then {e ^ (e ⸴ empty) succeed}
+  ^ whole_expression then {e ^ (e ⸴ ∅) succeed}
 
 # a let's annotation, with its slots where it is one bracket before `^`.
 let let_annotation: (expression ∧ (slot list)) parser
@@ -967,7 +969,7 @@ let let_annotation: (expression ∧ (slot list)) parser
         ^ (';' closed ']' 'expected \';\' or \']\' after bracket item'
           (tokens then {
             l ^
-              (l starts ']') if (empty succeed)
+              (l starts ']') if (∅ succeed)
                 (annotation_slot as_node region_item)
           })) then {
             items ^
@@ -981,8 +983,8 @@ let let_annotation: (expression ∧ (slot list)) parser
             let names ^ (found ¨ slot_parameter) input_names
             let written ^ found ¨ (names patterned)
             let open_end ^ match items last {
-              empty some ^ yea,
-              _          ^ nay
+              ∅ some ^ yea,
+              _      ^ nay
             }
             yield (from distinct ((written ¨ slot_name) flat)) then {
               _ ^ match open_end, written, (written reverse) {
@@ -1004,8 +1006,8 @@ let let_annotation: (expression ∧ (slot list)) parser
   }) with_locals {_ ⸴ written ^ (written ¨ slot_parameter) value_names}
 
 let leading_slots: [l: slot list; slot list] ^ match l {
-  empty    ^ empty,
-  s ‥ rest ^ (s binds) if (s ‥ (rest leading_slots)) empty
+  ∅        ^ ∅,
+  s ‥ rest ^ (s binds) if (s ‥ (rest leading_slots)) ∅
 }
 
 # written named slots, pattern slots, and `@:` requirements supply lambda
@@ -1014,16 +1016,16 @@ let lower
   : [annotation: (expression ∧ (slot list)) option; body: expression;
     string ∨ expression]
   ^ (let written: slot list ^ match annotation {
-    none          ^ empty,
+    none          ^ ∅,
     (ty ⸴ l) some ^ match l {
-      empty ^ match ty bare {
+      ∅ ^ match ty bare {
         inputs product _ ^ inputs ¨ bare_slot,
-        _                ^ empty
+        _                ^ ∅
       },
       _ ^ l
     }
   } let leading ^ written leading_slots let hidden: [index: ℕ; string] ^ '#slot' · (index to @string) let binders: [l: slot list; index: ℕ; binder list] ^ match l {
-    empty                            ^ empty,
+    ∅                                ^ ∅,
     ((p input w _) slotted s) ‥ rest ^ (match s {
       _ some ^ explicit bound ((index hidden) some) none,
       none   ^ p bound (match w {
@@ -1032,16 +1034,16 @@ let lower
       }) none
     }) ‥ (rest binders (index next))
   } let patterns: [l: slot list; index: ℕ; (expression ∧ expression) list] ^ match l {
-    empty                       ^ empty,
+    ∅                           ^ ∅,
     (_ slotted (e some)) ‥ rest ^
       (((index hidden) variable) ⸴ e) ‥ (rest patterns (index next)),
     (_ slotted none) ‥ rest ^ rest patterns (index next)
   } let matched ^ leading patterns 0 let inner ^ match matched {
-    empty ^ body,
-    _ ^ (matched ¨ project₀) matching (((matched ¨ project₁) case body) ‥ empty)
+    ∅ ^ body,
+    _ ^ (matched ¨ project₀) matching (((matched ¨ project₁) case body) ‥ ∅)
   } yield (((written drop (leading cardinality)) find binds) is_some) if ('named slots and requirements must precede bare slots' inject₀) ((match leading {
-    empty ^ inner,
-    _     ^ (leading binders 0) lambda inner
+    ∅ ^ inner,
+    _ ^ (leading binders 0) lambda inner
   }) inject₁))
 
 let lowered
@@ -1104,7 +1106,7 @@ let definition_after: [fixpoint: 𝟚; declaration parser] ^ (
     : [from, at_name: cursor list; name: string;
       annotation: (expression ∧ (slot list)) option; declaration parser]
     ^ (
-      let ty ^ annotation map project₀
+      let ty ^ annotation ¨ project₀
       let holds: [p: [expression; 𝟚]; 𝟚] ^ match ty {
         none         ^ nay,
         some_ty some ^ some_ty p
@@ -1114,7 +1116,7 @@ let definition_after: [fixpoint: 𝟚; declaration parser] ^ (
       let role_name ^ sort if 'type' (callable if 'function' 'variable')
       let modifiers
         ^ 'declaration' ‥
-          (callable if ((sort if 'typeFunction' 'applied') ‥ empty) empty)
+          (callable if ((sort if 'typeFunction' 'applied') ‥ ∅) ∅)
       yield (at_name mark_first role_name modifiers) before (tokens then {
         ((key text) token~constant) ‥ (('foreign' sign) ‥ _) ^
           name host_binding key annotation from,
@@ -1125,7 +1127,7 @@ let definition_after: [fixpoint: 𝟚; declaration parser] ^ (
                 (at_name mark_first 'function' >{‥,
                   'declaration',
                   'applied',
-                  empty
+                  ∅
                 }) (only succeed)) before
                 ((from lowered annotation body) then {
                   e ^ (fixpoint definition name ty e) succeed
@@ -1151,7 +1153,7 @@ let family_header: [kind, role_name: string; (string ∧ expression) parser]
     (name word) ‥ ((':' sign) ‥ rest) ^ <{before,
       name plain_name,
       role_name mark_next
-        ('declaration' ‥ ((rest starts '[') if ('typeFunction' ‥ empty) empty)),
+        ('declaration' ‥ ((rest starts '[') if ('typeFunction' ‥ ∅) ∅)),
       2 take_many,
       (((single expression_as) changed as_type) without_scopes) then {
         e ^ (name ⸴ e) succeed
@@ -1193,12 +1195,12 @@ let type_after: declaration parser
             ((ty is_callable) if 'function' 'enumMember') ⸴ >{‥,
               'declaration',
               'constructor',
-              empty
+              ∅
             }
         }) then {l ^ (name type_family ty l) succeed})
   }) with_locals {
     _ type_family ty _ ^ ty product_names,
-    _                  ^ empty
+    _                  ^ ∅
   }
 
 let parent_items
@@ -1206,7 +1208,7 @@ let parent_items
     (expression list) parser]
   ^ tokens then {
     l ^
-      (l starts '{') if (empty succeed)
+      (l starts '{') if (∅ succeed)
         (',' separated
           (tokens then {
             l ^ <{⊔, l is_end, l starts '{', l stops} if
@@ -1232,13 +1234,13 @@ let class_after: declaration parser
               parents ^
                 '{' expect 'expected \',\' or \'{\' after a class\'s parent'
                   (('class member' typed_items {
-                    _ ^ 'call' ⸴ >{‥, 'declaration', 'applied', empty}
+                    _ ^ 'call' ⸴ >{‥, 'declaration', 'applied', ∅}
                   }) then {l ^ (name class_family inputs parents l) succeed})
             }
           let wrong: declaration parser
             ^ (from drop 2) fail_from 'a class signature endeth in \'*\''
           yield match ty bare {
-            universe          ^ empty finish,
+            universe          ^ ∅ finish,
             inputs product to ^ match to bare {
               universe ^ inputs finish,
               _        ^ wrong
@@ -1250,15 +1252,15 @@ let class_after: declaration parser
   }) with_locals {
     _ class_family inputs _ l ^
       (inputs value_names) ·
-        ((l ¨ {w typed ty ^ (ty is_sorted) if empty (w ‥ empty)}) flat),
-    _ ^ empty
+        ((l ¨ {w typed ty ^ (ty is_sorted) if ∅ (w ‥ ∅)}) flat),
+    _ ^ ∅
   }
 
 # the last part of a qualified name.
 let last_segment: [name: string; string] ^ (
   let l ^ name to @(unicode list)
   let count: [l: unicode list; ℕ] ^ match l {
-    empty    ^ 0,
+    ∅        ^ 0,
     c ‥ rest ^ (c ≍ `~) if 0 ((rest count) next)
   }
   let before ^ l count
@@ -1285,14 +1287,14 @@ let is_wild: [parameter; 𝟚] ^ {
 let bundle_applied: [name: string; ty: expression; expression] ^ (
   let arguments: argument list ^ match ty bare {
     inputs product _ ^ (inputs ¨ {
-      searched input _ _ ^ empty,
+      searched input _ _ ^ ∅,
       p input w _        ^ (w written_name) ¨ {w ^ p given (w variable)}
     }) flat,
-    _ ^ empty
+    _ ^ ∅
   }
   yield match arguments {
-    empty ^ name variable,
-    _     ^ (name variable) application arguments
+    ∅ ^ name variable,
+    _ ^ (name variable) application arguments
   }
 )
 
@@ -1309,9 +1311,9 @@ let bundle_after: declaration parser
           inputs product _ ^ (inputs find is_wild) is_some,
           _                ^ nay
         } yield unnamed if ((from drop 2) fail_from 'a bundle\'s parameter is written name:type') (place then {from_parents ^ ('bundle' parent_items 'fields' (_ head_mark 'type')) then {parents ^ (let named ^ parents ¨ applied_name let held: signature list ^ ((parents zip named) ¨ {
-          e ⸴ (w some) ^ (w typed e) ‥ empty,
-          _ ⸴ none     ^ empty
-        }) flat yield ((held cardinality) ≍ (parents cardinality)) if ('{' expect 'expected \',\' or \'{\' after a bundle\'s parent' (('field' typed_items {_ ^ 'property' ⸴ declared}) then {fields ^ match ((held · fields) ¨ signature_name) repeated empty {
+          e ⸴ (w some) ^ (w typed e) ‥ ∅,
+          _ ⸴ none     ^ ∅
+        }) flat yield ((held cardinality) ≍ (parents cardinality)) if ('{' expect 'expected \',\' or \'{\' after a bundle\'s parent' (('field' typed_items {_ ^ 'property' ⸴ declared}) then {fields ^ match ((held · fields) ¨ signature_name) repeated ∅ {
           w some ^
             from fail_from >{·,
               'bundle \'',
@@ -1329,14 +1331,14 @@ let bundle_after: declaration parser
                 (all ¨ {w typed _ ^ '.' · w}) gather₁ '' ·
               } typed
                 ((all ¨ {w typed e ^ explicit input (w some) e}) product
-                  (name bundle_applied ty))) ‥ empty)
+                  (name bundle_applied ty))) ‥ ∅)
           ) succeed
         }})) (from_parents fail_from 'a bundle\'s parent must apply a bundle'))}}))
       }
   }) with_locals {
     _ type_family ty l ^
       (ty product_names) · ((l ¨ {_ typed to ^ to product_names}) flat),
-    _ ^ empty
+    _ ^ ∅
   }
 
 # `bizen: type { … }`; `fallback` may precede the colon.
@@ -1367,26 +1369,60 @@ let axiom_after: declaration parser ^ place then {from ^ tokens then {
   _ ^ 'expected \'name:\' after axiom' fail
 }}
 
+# whether a slot is none that `have` may share.
+let is_unshared: [parameter; 𝟚] ^ {
+  implicit input (w some) ty ^ (w ≍ '_') ⊔ (match ty bare {
+    inferred ^ yea,
+    _        ^ nay
+  }),
+  _ ^ yea
+}
+
+# `have R ring` shareth a requirement, and `have @A, @B: *` implicit names.
+let have_after: declaration parser
+  ^ place then {
+    from ^ (
+      let explicit: declaration parser
+        ^ from fail_from 'have shareth implicit names, as in \'have @A: *\''
+      yield tokens then {
+        ('@' sign) ‥ ((':' sign) ‥ _) ^
+          'a requirement shared by have is written without \'@:\', as in \'have R ring\''
+            fail,
+        ('@' sign) ‥ _ ^ parameter_group then {l ^ match l find is_unshared {
+          (implicit input ('_' some) _) some ^
+            from fail_from 'a name shared by have cannot be \'_\'',
+          (implicit input _ _) some ^
+            from fail_from
+              'a name shared by have needeth a type, as in \'have @A: *\'',
+          _ some ^ explicit,
+          none   ^ (l having) succeed
+        }},
+        (_ word) ‥ ((':' sign) ‥ _);
+        (_ word) ‥ ((',' sign) ‥ _) ^ explicit,
+        _ ^ requirement_slot then {p ^ ((p ‥ ∅) having) succeed}
+      }
+    )
+  }
+
 # the path is one name with dotted segments; a following name is its alias.
 let bring_after: declaration parser ^ place then {from ^ tokens then {
   (first word) ‥ _ ^
-    ('import' mark_next empty) before
-      (skip before (({path: string ^ tokens then {
-        ('.' sign) ‥ ((w word) ‥ _) ^
-          (2 take_many) then {_ ^ (>{·, path, '.', w} inject₀) succeed},
-        (alias word) ‥ _ ^
-          ((alias has_character `~) ⊔ (alias has_character `/)) if
-            (>{·, 'bring alias \'', alias, '\' must be one plain name'} fail)
-            (('namespace' mark_next declared) before
-              (skip before (((path ⸴ (alias some)) inject₁) succeed))),
-        _ ^ ((path ⸴ none) inject₁) succeed
-      }} repeat first) then {path ⸴ alias ^ (((path reverse_string) take_string 5) ≍ 'gnut.') if ((path importing alias) succeed) (from fail_from >{·, 'bring path \'', path, '\' must end in \'.tung\''})})),
+    ('import' mark_next ∅) before (skip before (({path: string ^ tokens then {
+      ('.' sign) ‥ ((w word) ‥ _) ^
+        (2 take_many) then {_ ^ (>{·, path, '.', w} inject₀) succeed},
+      (alias word) ‥ _ ^
+        ((alias has_character `~) ⊔ (alias has_character `/)) if
+          (>{·, 'bring alias \'', alias, '\' must be one plain name'} fail)
+          (('namespace' mark_next declared) before
+            (skip before (((path ⸴ (alias some)) inject₁) succeed))),
+      _ ^ ((path ⸴ none) inject₁) succeed
+    }} repeat first) then {path ⸴ alias ^ (((path reverse_string) take_string 5) ≍ 'gnut.') if ((path importing alias) succeed) (from fail_from >{·, 'bring path \'', path, '\' must end in \'.tung\''})})),
   _ ^ 'expected a bring path' fail
 }}
 
 let unshown_declaration: declaration parser ^ (
   let wrong: declaration parser
-    ^ 'expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show'
+    ^ 'expected a declaration: let, fast, type, bundle, class, bizen, axiom, have, bring, or show'
       fail
   yield tokens then {
     (t sign) ‥ rest ^ match t {
@@ -1397,10 +1433,11 @@ let unshown_declaration: declaration parser ^ (
       'bundle' ^ skip before (bundle_after with_scopes),
       'bizen'  ^ skip before ((match rest {
         ('fallback' word) ‥ _ ^
-          ('keyword' mark_next empty) before (skip before (yea instance_after)),
+          ('keyword' mark_next ∅) before (skip before (yea instance_after)),
         _ ^ nay instance_after
       }) with_scopes),
       'axiom' ^ skip before axiom_after,
+      'have'  ^ skip before have_after,
       'bring' ^ skip before bring_after,
       _       ^ wrong
     },
@@ -1419,7 +1456,7 @@ let declaration_single: declaration parser ^ (
   let wrong: declaration parser
     ^ 'show must precede a let, fast, type, bundle, class, or axiom declaration or a name'
       fail
-  let showable ^ >{‥, 'let', 'fast', 'type', 'bundle', 'class', 'axiom', empty}
+  let showable ^ >{‥, 'let', 'fast', 'type', 'bundle', 'class', 'axiom', ∅}
   yield tokens then {
     ('show' sign) ‥ ((t sign) ‥ _) ^
       (showable ∋ t) if
@@ -1434,12 +1471,12 @@ let declaration_single: declaration parser ^ (
 
 # the span of the name that a declaration declareth, or of its keyword.
 let name_span: [l: cursor list; span option] ^ match l {
-  empty    ^ none,
+  ∅        ^ none,
   c ‥ rest ^ (let is_show ^ match c.token {
     'show' sign ^ yea,
     _           ^ nay
   } yield match rest {
-    empty ^ (c.span) some,
+    ∅     ^ (c.span) some,
     d ‥ _ ^ is_show if (rest name_span) (match d.token {
       _ word ^ (d.span) some,
       _      ^ (c.span) some
@@ -1459,7 +1496,7 @@ let declarations: (((span option) ∧ declaration) list) parser ^ {
             }
         })
     }
-} repeat empty
+} repeat ∅
 
 # what a declaration is that may stand only at the top level.
 let misplaced: [declaration; string option] ^ {
@@ -1469,6 +1506,7 @@ let misplaced: [declaration; string option] ^ {
   _ importing _        ^ 'bring and show' some,
   _ shown              ^ 'bring and show' some,
   _ shown_name         ^ 'bring and show' some,
+  _ having             ^ 'have declarations' some,
   _                    ^ none
 }
 
@@ -1476,11 +1514,11 @@ let block_after: expression parser
   ^ (place then {
     from ^
       declarations then {found ^ match ((found ¨ {_ ⸴ d ^ match d misplaced {
-        none      ^ empty,
-        what some ^ what ‥ empty
+        none      ^ ∅,
+        what some ^ what ‥ ∅
       }}) flat) {
         what ‥ _ ^ from fail_from (what · ' must be top-level'),
-        empty    ^
+        ∅        ^
           (('yield' expect 'expected \'yield\' after local bindings'
             whole_expression) as_node region_item) then {
               body ^
@@ -1492,8 +1530,8 @@ let block_after: expression parser
     # a local let is seen by the rest of its block, its own body included.
     found ⸴ _, s, marks ^ marks · ((found ¨ {
       (w some) ⸴ (_ definition _ _ _) ^
-        (w seen (comatch { start ^ w.start, stop ^ s.stop })) ‥ empty,
-      _ ^ empty
+        (w seen (comatch { start ^ w.start, stop ^ s.stop })) ‥ ∅,
+      _ ^ ∅
     }) flat)} $ then {found ⸴ body ^ ((found ¨ project₁) block body) succeed}
 
 # atoms
@@ -1517,7 +1555,7 @@ let atom_base: expression parser ^ (
   let wrong: expression parser ^ 'expected an expression' fail
   yield tokens then {
     (w word) ‥ _ ^
-      ('term' mark_next empty) before
+      ('term' mark_next ∅) before
         (skip before (((w ≍ '_') if wildcard (w variable)) succeed)),
     ((_ text) token~constant) ‥ (('foreign' sign) ‥ _) ^
       'foreign bindeth only an annotated top-level let' fail,
@@ -1528,8 +1566,7 @@ let atom_base: expression parser ^ (
       'sorry' ^ skip before (omitted succeed),
       'recur' ^ skip before (tokens then {
         (w word) ‥ _ ^
-          ('type' mark_next empty) before
-            (skip before ((w eliminator) succeed)),
+          ('type' mark_next ∅) before (skip before ((w eliminator) succeed)),
         _ ^ 'expected a type name after \'recur\'' fail
       }),
       'match'   ^ skip before match_body,
@@ -1538,7 +1575,7 @@ let atom_base: expression parser ^ (
       '{'       ^ skip before lambda_body,
       '('       ^ skip before (match rest {
         (k sign) ‥ _ ^
-          (>{‥, 'let', 'fast', 'bring', 'show', empty} ∋ k) if block_after
+          (>{‥, 'let', 'fast', 'bring', 'show', ∅} ∋ k) if block_after
             parenthesised,
         _ ^ parenthesised
       }),
@@ -1555,7 +1592,7 @@ let atom: expression parser
     from ^ atom_base then {e ^ {e: expression ^ place then {rest ^ tokens then {
       ('.' sign) ‥ ((w word) ‥ _) ^ <{before,
         skip,
-        'property' mark_next empty,
+        'property' mark_next ∅,
         skip,
         (((from between rest e) projection w) inject₀) succeed
       },
@@ -1569,13 +1606,13 @@ let parts: [to_brace: 𝟚; (argument list) parser] ^ {
   done: argument list ^
     tokens then {
       l ^ <{⊔, l is_end, l stops, to_brace ⊓ (l starts '{')} if (match done {
-        empty ^ 'expected an expression' fail,
-        _     ^ ((done reverse) inject₁) succeed
+        ∅ ^ 'expected an expression' fail,
+        _ ^ ((done reverse) inject₁) succeed
       })
         ((l starts '@ ') if
           (skip before ((((implicit given inferred) ‥ done) inject₀) succeed))
           ((l starts '@') if (skip before ((atom changed (match done {
-            (explicit given e) ‥ empty ^ match e bare {
+            (explicit given e) ‥ ∅ ^ match e bare {
               universe ^ as_level,
               _        ^ as_type
             },
@@ -1583,7 +1620,7 @@ let parts: [to_brace: 𝟚; (argument list) parser] ^ {
           })) then {e ^ (((implicit given e) ‥ done) inject₀) succeed}))
             (atom then {e ^ (((explicit given e) ‥ done) inject₀) succeed})))
     }
-} repeat empty
+} repeat ∅
 
 let applied: [to_brace: 𝟚; expression parser]
   ^ place then {from ^ (to_brace parts) then {l ^ match l apply_parts {
@@ -1610,7 +1647,7 @@ let dollars: [to_brace: 𝟚; start: expression; expression parser] ^ {
 let rule: [form; expression parser] ^ {
   whole ^ ((nay applied) then {e ^ ((match e bare {
     f application _ ^ f head_mark 'call',
-    _               ^ empty
+    _               ^ ∅
   }) emit) before (nay dollars e)}) spanned,
   scrutinee ^ (yea applied) then (yea dollars),
   header    ^ yea applied,
@@ -1619,14 +1656,13 @@ let rule: [form; expression parser] ^ {
 
 # every form's rule, which findeth the expressions within by recursion on the
 # tokens left.
-let expression_at: [l: cursor list; form; expression parsed l] ^ {
-  l ^ [form; expression parsed l]
-} wellfounded_recur_toward ends_wellfounded {
-  l, again, f ^ l (f rule) {g, l₀, held ^ match held {
-    same ^ l fail_at 'an expression cannot begin with itself; this is a fault',
-    p later ^ l₀ again p g
-  }}
-} l
+let expression_at: [l: cursor list; form; expression parsed l]
+  ^ l wellfounded_recur_toward {l ^ [form; expression parsed l]}
+    ends_wellfounded {l, again, f ^ l (f rule) {g, l₀, held ^ match held {
+      same ^
+        l fail_at 'an expression cannot begin with itself; this is a fault',
+      p later ^ l₀ again p g
+    }}}
 
 # a source's declarations, each with the span of its name, and what it may
 # `yield`.
@@ -1641,8 +1677,8 @@ let trailing: [@A: *; A parser]
 let whole_program: program parser
   ^ declarations then {
     found ^ (let finish: [e: expression option; program parser] ^ tokens then {
-      empty ^ (found ⸴ e) succeed,
-      _     ^ trailing
+      ∅ ^ (found ⸴ e) succeed,
+      _ ^ trailing
     } yield tokens then {
       ('yield' sign) ‥ _ ^ yielded then {e ^ (e some) finish},
       _                  ^ none finish
@@ -1668,10 +1704,11 @@ let is_head: [c: cursor; 𝟚] ^ match c.token {
         'class',
         'bizen',
         'axiom',
+        'have',
         'bring',
         'show',
         'yield',
-        empty
+        ∅
       } ∋ s),
   _ ^ nay
 }
@@ -1688,7 +1725,7 @@ let still_open: [t: token; closing: string list; string list]
 
 # how many tokens stand before the next head outside every bracket.
 let until_head: [l: cursor list; closing: string list; ℕ] ^ match l {
-  empty    ^ 0,
+  ∅        ^ 0,
   c ‥ rest ^
     (((closing cardinality) ≍ 0) ⊓ (c is_head)) if 0
       ((rest until_head (c.token still_open closing)) next)
@@ -1696,13 +1733,12 @@ let until_head: [l: cursor list; closing: string list; ℕ] ^ match l {
 
 # tokens parted before each head but the first.
 let head_lines: [l: cursor list; (cursor list) list] ^ match l {
-  empty    ^ empty,
+  ∅        ^ ∅,
   c ‥ rest ^ match rest head_lines {
-    empty         ^ (c ‥ empty) ‥ empty,
+    ∅             ^ (c ‥ ∅) ‥ ∅,
     line ‥ others ^ match line {
-      d ‥ _ ^
-        (d is_head) if ((c ‥ empty) ‥ (line ‥ others)) ((c ‥ line) ‥ others),
-      empty ^ (c ‥ empty) ‥ others
+      d ‥ _ ^ (d is_head) if ((c ‥ ∅) ‥ (line ‥ others)) ((c ‥ line) ‥ others),
+      ∅     ^ (c ‥ ∅) ‥ others
     }
   }
 }
@@ -1734,8 +1770,8 @@ let recovery: [lexed: 𝟚; recovered parser] ^ (
   let pass_from
     : [from: cursor list; done: found; f: failure; (found ∨ recovered) parser]
     ^ (let count ^ match from {
-      empty    ^ 0,
-      c ‥ rest ^ (rest until_head (c.token still_open empty)) next
+      ∅        ^ 0,
+      c ‥ rest ^ (rest until_head (c.token still_open ∅)) next
     } let silent ^ (lexed ∁) ⊓ ((f.span is_some) ∁) let failures ^ silent if (done project₁) ((from at_end f) ‥ (done project₁)) let marks ^ (((from take count) head_lines) ¨ line_marks) flat yield ((count take_many) as_node region_broken) before ((((done project₀) ⸴ failures) inject₀) mark_with marks))
   let pass: [done: found; f: failure; (found ∨ recovered) parser]
     ^ place then {from ^ from pass_from done f}
@@ -1745,10 +1781,10 @@ let recovery: [lexed: 𝟚; recovered parser] ^ (
         ^ ((((done project₀) reverse) ⸴ e) ⸴ ((done project₁) reverse)) inject₁
           $ succeed
       yield tokens then {
-        empty              ^ none finish,
+        ∅                  ^ none finish,
         ('yield' sign) ‥ _ ^ (yielded then {e ^ tokens then {
-          empty ^ (e some) finish,
-          _     ^ trailing
+          ∅ ^ (e some) finish,
+          _ ^ trailing
         }}) rescue (done pass),
         _ ^
           (place then {
@@ -1761,7 +1797,7 @@ let recovery: [lexed: 𝟚; recovered parser] ^ (
           }) rescue (done pass)
       }
     )
-  } repeat (empty ⸴ empty)
+  } repeat (∅ ⸴ ∅)
 )
 
 # a name spelled as a numbered universe, as `*1`, which only a display writeth.
@@ -1771,13 +1807,13 @@ let is_level: [name: string; 𝟚] ^ match name to @(unicode list) {
     ((rest cardinality) ≍ 0) ∁,
     ((rest find {c ^ ((`0 ⊑ c) ⊓ (c ⊑ `9)) ∁}) is_some) ∁
   },
-  empty ^ nay
+  ∅ ^ nay
 }
 
 let failure_words: [f: failure; string list] ^ ('failure' ‥ (match f.span {
-  none   ^ empty,
+  none   ^ ∅,
   s some ^ s span_words
-})) · (f.message ‥ empty)
+})) · (f.message ‥ ∅)
 
 # what a source is refused for before it is parsed.
 let refused: [l: piece list; (string list) option] ^ (
@@ -1803,7 +1839,7 @@ let refused: [l: piece list; (string list) option] ^ (
 
 # lines without those that a line before them already said.
 let unrepeated: [l, had: (string list) list; (string list) list] ^ match l {
-  empty       ^ empty,
+  ∅           ^ ∅,
   line ‥ rest ^
     (had ∋ line) if (rest unrepeated had)
       (line ‥ (rest unrepeated (line ‥ had)))
@@ -1813,8 +1849,8 @@ let unrepeated: [l, had: (string list) list; (string list) list] ^ match l {
 # telleth of the same place.
 let strict_failure: [l: cursor list; failures: failure list; failure option]
   ^ match failures {
-    empty ^ none,
-    _     ^ match l at_once whole_program {
+    ∅ ^ none,
+    _ ^ match l at_once whole_program {
       f failed _ ^ (l at_end f) some,
       _          ^ none
     }
@@ -1825,10 +1861,10 @@ let first_failure
   : [l: cursor list; refusal: (string list) option; failures: failure list;
     (string list) list]
   ^ match refusal {
-    line some ^ line ‥ empty,
+    line some ^ line ‥ ∅,
     none      ^ match l strict_failure failures {
-      f some ^ (f failure_words) ‥ empty,
-      none   ^ empty
+      f some ^ (f failure_words) ‥ ∅,
+      none   ^ ∅
     }
   }
 
@@ -1836,19 +1872,19 @@ let first_failure
 let keyword_marks: [l: cursor list; mark list]
   ^ (l ¨ {c: cursor ^ match c.token {
     s sign ^
-      (((s ≍ '@') ⊔ (s ≍ '*')) ⊔ (s ≍ '@ ')) if
-        ((c.span role 'keyword' empty) ‥ empty) empty,
-    _ ^ empty
+      (((s ≍ '@') ⊔ (s ≍ '*')) ⊔ (s ≍ '@ ')) if ((c.span role 'keyword' ∅) ‥ ∅)
+        ∅,
+    _ ^ ∅
   }}) flat
 
 let coverings: [marks: mark list; covering list] ^ (marks ¨ {
-  m covered ^ m ‥ empty,
-  _         ^ empty
+  m covered ^ m ‥ ∅,
+  _         ^ ∅
 }) flat
 
 let write_declared: [(span option) ∧ declaration; 𝟙 effect] ^ {
   span ⸴ d ^ (('declaration' ‥ (match span {
-    none   ^ empty,
+    none   ^ ∅,
     s some ^ s span_words
   })) write_words) often~then (d write_declaration)
 }
@@ -1856,7 +1892,7 @@ let write_declared: [(span option) ∧ declaration; 𝟙 effect] ^ {
 let write_found: [r: recovered; firsts: (string list) list; 𝟙 effect]
   ^ match r {
     (found ⸴ e) ⸴ failures ^ >{often~then,
-      ((firsts · (failures ¨ failure_words)) unrepeated empty) each write_words,
+      ((firsts · (failures ¨ failure_words)) unrepeated ∅) each write_words,
       found each write_declared,
       match e {
         none   ^ 'end' write_line,
@@ -1879,18 +1915,14 @@ show let read_source: [source: string; reading] ^ (
   let refusal ^ read refused
   let outcome: recovered parsed l ^ l at_once (((refusal is_some) ∁) recovery)
   yield match outcome {
-    f failed _ ^ comatch {
-      pieces  ^ read,
-      trees   ^ empty,
-      refusal ^ f.message some
-    },
+    f failed _ ^ comatch { pieces ^ read, trees ^ ∅, refusal ^ f.message some },
     r taken _ _ marks ^ comatch {
       pieces  ^ read,
       trees   ^ read trees (marks coverings),
       refusal ^ match refusal {
         ('failure' ‥ words) some ^ words last,
         _ some ^ 'the source doth not lex whole' some,
-        none ^ (l strict_failure (r project₁)) map {f: failure ^ f.message}
+        none ^ (l strict_failure (r project₁)) ¨ {f: failure ^ f.message}
       }
     }
   }

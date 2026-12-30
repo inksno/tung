@@ -3,16 +3,17 @@ bring class/hath_equal_computed.tung
 bring finite/two.tung
 bring order/complement.tung
 
+have A hath_≍
+
 ## a powerset represented by its membership predicate.
 show let powerset: [A: *; *] ^ [A; 𝟚]
 
-show let singleton: [@: A hath_≍; A; A powerset] ^ ≍
+show let singleton: [A; A powerset] ^ ≍
 
 bizen: [@A: *; (A powerset) hath_∋ A] { p ∋ a ^ a p }
 
-show let put: [@: A hath_≍; s: A powerset; a: A; A powerset] ^ s ⊔ (a singleton)
+show let put: [s: A powerset; a: A; A powerset] ^ s ⊔ (a singleton)
 
-show let rid: [@: A hath_≍; s: A powerset; a: A; A powerset]
-  ^ s ⊓ (a singleton $ ∁)
+show let rid: [s: A powerset; a: A; A powerset] ^ s ⊓ (a singleton $ ∁)
 
 show let ∖: [@A: *; p₀, p₁: A powerset; A powerset] ^ p₀ ⊓ (p₁ ∁)

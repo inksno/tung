@@ -5,7 +5,7 @@ bring oid/category.tung
 bring oid/category/bifunctor.tung
 bring oid/category/isomorphism.tung
 
-show →, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map
+show →, →·, →·_→·, →1, →1_→·, →·_→1, map, →1_map, →·_map
 
 ## a monoidal category: the bifunctor `⊗` setteth objects beside each
 ## other, and `unit` beside an object leaveth it as it is. the
@@ -19,23 +19,22 @@ show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
     ⊗_unit: [@a: object; (a ⊗ unit) ≅ a],
     ⊗_⊗_⇛ : [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ → b₀; f₁: a₁ → b₁;
       f₂: a₂ → b₂;
-      (((f₀ bimap f₁) bimap f₂) ▽ (⊗_⊗ @b₀ @b₁ @b₂).forth) =
-        ((⊗_⊗ @a₀ @a₁ @a₂).forth ▽ (f₀ bimap (f₁ bimap f₂)))],
+      (<{bimap, f₀, f₁, f₂} →· (⊗_⊗ @b₀ @b₁ @b₂).forth) =
+        ((⊗_⊗ @a₀ @a₁ @a₂).forth →· >{bimap, f₀, f₁, f₂})],
     unit_⊗_⇛: [@a, @b: object; f: a → b;
-      (((identity @object @ @unit) bimap f) ▽ (unit_⊗ @b).forth) =
-        ((unit_⊗ @a).forth ▽ f)],
+      (((→1 @object @ @unit) bimap f) →· (unit_⊗ @b).forth) =
+        ((unit_⊗ @a).forth →· f)],
     ⊗_unit_⇛: [@a, @b: object; f: a → b;
-      ((f bimap (identity @object @ @unit)) ▽ (⊗_unit @b).forth) =
-        ((⊗_unit @a).forth ▽ f)],
+      ((f bimap (→1 @object @ @unit)) →· (⊗_unit @b).forth) =
+        ((⊗_unit @a).forth →· f)],
     pentagon: [@a, @b, @c, @d: object;
-      ((⊗_⊗ @(a ⊗ b) @c @d).forth ▽ (⊗_⊗ @a @b @(c ⊗ d)).forth) =
-        (((⊗_⊗ @a @b @c).forth bimap (identity @object @ @d)) ▽
-          ((⊗_⊗ @a @(b ⊗ c) @d).forth ▽
-            ((identity @object @ @a) bimap (⊗_⊗ @b @c @d).forth)))],
+      ((⊗_⊗ @(a ⊗ b) @c @d).forth →· (⊗_⊗ @a @b @(c ⊗ d)).forth) =
+        (((⊗_⊗ @a @b @c).forth bimap (→1 @object @ @d)) →·
+          ((⊗_⊗ @a @(b ⊗ c) @d).forth →·
+            ((→1 @object @ @a) bimap (⊗_⊗ @b @c @d).forth)))],
     triangle: [@a, @b: object;
-      ((⊗_⊗ @a @unit @b).forth ▽
-        ((identity @object @ @a) bimap (unit_⊗ @b).forth)) =
-        ((⊗_unit @a).forth bimap (identity @object @ @b))]
+      ((⊗_⊗ @a @unit @b).forth →· ((→1 @object @ @a) bimap (unit_⊗ @b).forth)) =
+        ((⊗_unit @a).forth bimap (→1 @object @ @b))]
   }
 
 ## functions with pairs and `𝟙` are monoidal: pairs reassociate and drop
@@ -44,24 +43,24 @@ bizen: * monoidal ∧ 𝟙 {
   ⊗_⊗ ^ comatch {
     ((a ⸴ b) ⸴ c) forth ^ a ⸴ (b ⸴ c),
     (a ⸴ (b ⸴ c)) back  ^ (a ⸴ b) ⸴ c,
-    forth_back          ^ reflect,
-    back_forth          ^ reflect
+    forth_back          ^ =1,
+    back_forth          ^ =1
   },
   unit_⊗ ^ comatch {
     (_ ⸴ a) forth ^ a,
     back          ^ only ⸴,
-    forth_back    ^ reflect,
-    back_forth    ^ reflect
+    forth_back    ^ =1,
+    back_forth    ^ =1
   },
   ⊗_unit ^ comatch {
     (a ⸴ _) forth ^ a,
     a back        ^ a ⸴ only,
-    forth_back    ^ reflect,
-    back_forth    ^ reflect
+    forth_back    ^ =1,
+    back_forth    ^ =1
   },
-  _ ⊗_⊗_⇛ _ _ ^ reflect,
-  _ unit_⊗_⇛  ^ reflect,
-  _ ⊗_unit_⇛  ^ reflect,
-  pentagon    ^ reflect,
-  triangle    ^ reflect
+  _ ⊗_⊗_⇛ _ _ ^ =1,
+  _ unit_⊗_⇛  ^ =1,
+  _ ⊗_unit_⇛  ^ =1,
+  pentagon    ^ =1,
+  triangle    ^ =1
 }

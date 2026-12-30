@@ -13,71 +13,64 @@ bring oid/semigroupoid.tung
 bring order/hath_bottom.tung
 bring type/option.tung
 
+have A hath_≍
+
 ## a list-backed finite association table. its constructor `from_list` is
 ## public, so a table may hold duplicate keys.
 show type table: [A, B: *; *] { from_list: [(A ∧ B) list; A table B] }
 
-bizen: [@A, @B: *; (A table B) hath_⟂] { ⟂ ^ list~empty from_list }
+bizen: [@A, @B: *; (A table B) hath_⟂] { ⟂ ^ ∅ from_list }
 
 show let singleton: [@A, @B: *; key: A; value: B; A table B]
-  ^ key ⸴ value $ ‥ list~empty $ from_list
+  ^ key ⸴ value $ ‥ ∅ $ from_list
 
 show let entries: [@A, @B: *; l from_list: A table B; (A ∧ B) list] ^ l
 
-show let lookup: [@: A hath_≍; @B: *; l from_list: A table B; key: A; B option]
-  ^ l find {pair ^ key ≍ (pair project₀)} $ map project₁
+show let lookup: [@B: *; l from_list: A table B; key: A; B option]
+  ^ l find {pair ^ key ≍ (pair project₀)} $ ¨ project₁
 
-show let put
-  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; value: B; A table B]
+show let put: [@B: *; l from_list: A table B; key: A; value: B; A table B]
   ^ (key ⸴ value) ‥ (l sift {pair ^ key ≭ (pair project₀)}) $ from_list
 
-show let rid: [@: A hath_≍; @B: *; l from_list: A table B; key: A; A table B]
+show let rid: [@B: *; l from_list: A table B; key: A; A table B]
   ^ l sift {pair ^ key ≭ (pair project₀)} $ from_list
 
 show let keys: [@A, @B: *; l from_list: A table B; A list] ^ l ¨ project₀
 
 show let values: [@A, @B: *; l from_list: A table B; B list] ^ l ¨ project₁
 
-bizen: [@: A hath_≍; @B: *; (A table B) hath_∋ A] {
-  t ∋ key ^ (t lookup key) is_some
-}
+bizen: [@B: *; (A table B) hath_∋ A] { t ∋ key ^ (t lookup key) is_some }
 
 bizen: [@A: *; (A table) functor] {
-  (l from_list) map f                 ^ l ¨ (_ map f) $ from_list,
-  (entries from_list) identity_map @B ^
-    from_list leibnitz
-      ({l: (A ∧ B) list ^ (l ¨ (_ functor~map identity)) = l} recur list
-        reflect {
-          first, _, held ^ match first { a ⸴ b ^ ((a ⸴ b) ‥) leibnitz held }
-        } entries),
-  (entries from_list) map_map @B f g ^
-    from_list leibnitz
-      ({
-        l: (A ∧ B) list ^ <{¨, l, _ functor~map f, _ functor~map g} =
-          (l ¨ (_ functor~map (f ▽ g)))
-      } recur list reflect {
-        first, _, held ^ match first {
-          a ⸴ b ^ ((a ⸴ (b f $ g)) ‥) leibnitz held
-        }
-      } entries)
+  (l from_list) ¨ f           ^ l ¨ (_ ¨ f) $ from_list,
+  (entries from_list) ¨_→1 @B ^
+    ({l: (A ∧ B) list ^ (l functor~¨ (_ functor~¨ →1)) = l} recur list =1 {
+      first, _, held ^ match first { a ⸴ b ^ held =¨ ((a ⸴ b) ‥) }
+    } entries) =¨ from_list,
+  (entries from_list) ¨_¨ @B f g ^
+    ({
+      l: (A ∧ B) list ^ <{functor~¨, l, _ functor~¨ f, _ functor~¨ g} =
+        (l functor~¨ (_ functor~¨ (f →· g)))
+    } recur list =1 {
+      first, _, held ^ match first { a ⸴ b ^ held =¨ ((a ⸴ (b f $ g)) ‥) }
+    } entries) =¨ from_list
 }
 
 bizen: [@A: *; (A table) hath_sift] {
-  (l from_list) sift predicate ^ l sift (project₁ ▽ predicate) $ from_list
+  (l from_list) sift predicate ^ l sift (project₁ →· predicate) $ from_list
 }
 
 bizen: [@A, @B: *; (A table B) hath_cardinality] {
   t cardinality ^ (t entries) cardinality
 }
 
-show let join: [@: A hath_≍; @B: *; fore, hind: A table B; A table B]
+show let join: [@B: *; fore, hind: A table B; A table B]
   ^ (hind entries) gather₁ fore {
     t, pair ^ t put (pair project₀) (pair project₁)
   }
 
-show let tweak
-  : [@: A hath_≍; @B: *; l from_list: A table B; key: A; f: [B; B]; A table B]
+show let tweak: [@B: *; l from_list: A table B; key: A; f: [B; B]; A table B]
   ^ l ¨ {pair ^ match key ≍ (pair project₀) {
     nay ^ pair,
-    yea ^ pair map f
+    yea ^ pair ¨ f
   }} $ from_list

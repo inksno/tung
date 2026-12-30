@@ -5,7 +5,7 @@ bring oid/category/dual.tung
 bring oid/category/functor.tung
 bring oid/category_complete.tung
 
-show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity
+show →, →·, →·_→·, →1, →1_→·, →·_→1
 
 ## a cocomplete category: every diagram `F` of a small shape hath a colimit. how
 ## big a shape may be is a universe level of the class, as in
@@ -19,10 +19,10 @@ let turned
   : [@: shape category; @: object category; F: shape ⇒ (object dual);
     (shape dual) ⇒ object]
   ^ comatch {
-    a object        ^ ((a unmake) F.object) unmake,
-    f map           ^ f F.map,
-    identity_map @a ^ F.identity_map @(a unmake),
-    f ▽_map g       ^ g F.▽_map f
+    a object   ^ ((a unmake) F.object) unmake,
+    f map      ^ f F.map,
+    →1_map @a  ^ F.→1_map @(a unmake),
+    f →·_map g ^ g F.→·_map f
   }
 
 let turned_cone
@@ -46,7 +46,7 @@ bizen: [@: object category_cocomplete; (object dual) category_complete] {
         f natural @a₀ @a₁ ^ f l.natural
       },
       c factor ^ (c turned_cone) l.factor,
-      c factor_▽ @a ^ (c turned_cone) l.factor_▽ @((a dual~make) dual~make),
+      c factor_→· @a ^ (c turned_cone) l.factor_→· @((a dual~make) dual~make),
       g factor_unique h agree ^
         g l.factor_unique h {@a ^ agree @((a unmake) unmake)}
     }

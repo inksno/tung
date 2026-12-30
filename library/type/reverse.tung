@@ -9,16 +9,16 @@ show type reverse: [A: *; *] { make: [A; A reverse] }
 
 bizen: [@: A semigroup_·; (A reverse) semigroup_·] {
   (a make) · (b make)            ^ (b · a) make,
-  (a make) ·_· (b make) (c make) ^ make leibnitz ((c ·_· b a) symmetry)
+  (a make) ·_· (b make) (c make) ^ ((c ·_· b a) =/) =¨ make
 }
 
 bizen: [@: A monoid_·; (A reverse) monoid_·] {
   one            ^ one make,
-  (a make) one_· ^ make leibnitz (a ·_one),
-  (a make) ·_one ^ make leibnitz (a monoid_multiply~one_·)
+  (a make) one_· ^ (a ·_one) =¨ make,
+  (a make) ·_one ^ (a monoid_multiply~one_·) =¨ make
 }
 
 bizen: [@: A group_·; (A reverse) group_·] {
   (a make) /   ^ (a /) make,
-  (a make) ·_/ ^ make leibnitz (a /_·)
+  (a make) ·_/ ^ (a /_·) =¨ make
 }

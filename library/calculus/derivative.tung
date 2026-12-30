@@ -2,22 +2,21 @@ bring algebra/continuum.tung
 bring homotopy/truncate.tung
 bring logic/and.tung
 
+have R continuum
+
 # continuity and derivatives over any `continuum`, at each point of the interval
 # `[a, b]`. only points of the interval are compared, so at its ends both are
 # one-sided. no norm is needed: that a value is small is said by the bounds that
 # it lieth within.
 
-## `a` is at most `b`.
-show let ≤: [@: R continuum; a, b: R; *] ^ (b + (a -)) nonnegative
-
 ## `a` lieth from the negation of `e` to `e`.
-show let within: [@: R continuum; a, e: R; *] ^ (a ≤ e) ∧ ((e + a) nonnegative)
+show let within: [a, e: R; *] ^ (a ≤ e) ∧ ((e + a) nonnegative)
 
 ## `c` lieth from `a` to `b`.
-show let ≬: [@: R continuum; c, a, b: R; *] ^ (a ≤ c) ∧ (c ≤ b)
+show let ≬: [c, a, b: R; *] ^ (a ≤ c) ∧ (c ≤ b)
 
 ## a positive value of which `P` holdeth.
-show bundle radius: [@: R continuum; P: [R; *]; *] {
+show bundle radius: [P: [R; *]; *] {
   main         : R,
   main_positive: main positive,
   law          : main P
@@ -25,20 +24,20 @@ show bundle radius: [@: R continuum; P: [R; *]; *] {
 
 ## `f` is continuous at each point `c` of the interval `[a, b]`: near `c` its
 ## value is near `c f`.
-show let continuous: [@: R continuum; f: [R; R]; a, b: R; *]
+show let continuous: [f: [R; R]; a, b: R; *]
   ^ [c: R; c ≬ a b; e: R; e positive;
-    ({d ^ [x: R; x ≬ a b; (x + (c -)) within d; ((x f) + ((c f) -)) within e]}
-      radius) truncate]
+    ({d ^ [x: R; x ≬ a b; (x +- c) within d; ((x f) +- (c f)) within e]} radius)
+      truncate]
 
 ## what the derivative asketh of a radius `d` at the point `c`: near `c`, `f`
 ## differeth from the line through its value there whose slope is `c g` by at
 ## most `e` for each step of the distance. `s` is any bound on that distance.
-show let local: [@: R continuum; g, f: [R; R]; a, b, c, e, d: R; *]
-  ^ [x: R; x ≬ a b; s: R; s ≤ d; (x + (c -)) within s;
-    (((x f) + ((c f) -)) + (((c g) · (x + (c -))) -)) within (e · s)]
+show let local: [g, f: [R; R]; a, b, c, e, d: R; *]
+  ^ [x: R; x ≬ a b; s: R; s ≤ d; (x +- c) within s;
+    <{+-, x f, c f, (c g) · (x +- c)} within (e · s)]
 
 ## `g` is the derivative of `f` at each point `c` of the interval `[a, b]`: near
 ## `c`, `f` differeth from the line through its value there whose slope is `c g`
 ## by as small a share of the distance as is asked.
-show let ∂: [@: R continuum; g, f: [R; R]; a, b: R; *]
+show let ∂: [g, f: [R; R]; a, b: R; *]
   ^ [c: R; c ≬ a b; e: R; e positive; ((g local f a b c e) radius) truncate]

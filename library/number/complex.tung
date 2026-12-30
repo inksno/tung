@@ -53,7 +53,7 @@ bizen: [@: A hath_+; @: A hath_·; (A complex) hath_‖ A] {
 ## the complex exponential is shared directly by each trigonometric function.
 bizen: (float complex) elementary {
   (a +i b) exponent ^ (
-    let c ^ a elementary~exponent
+    let c ^ a exponent
     yield (c · (b cosine)) +i (c · (b sine))
   ),
   (a +i b) logarithm ^ ((a · a) + (b · b) $ logarithm) +i (a arctan_float b),

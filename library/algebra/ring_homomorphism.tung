@@ -4,6 +4,9 @@ bring algebra/ring.tung
 bring algebra/subgroup_add.tung
 bring equal.tung
 
+have domain ring
+have codomain ring
+
 ## a function between rings that keepeth sums and products. it need not keep
 ## `one`, so the kernel of the zero map, the whole ring, is an ideal too.
 show bundle homomorphism: [domain, codomain: *; @: domain ring;
@@ -11,56 +14,49 @@ show bundle homomorphism: [domain, codomain: *; @: domain ring;
     ·_main: [a, b: domain; ((a · b) main) = ((a main) · (b main))]
   }
 
-show let identity: [@: domain ring; domain homomorphism domain] ^ comatch {
+show let identity: [domain homomorphism domain] ^ comatch {
   a main     ^ a,
-  _ +_main _ ^ reflect,
-  _ ·_main _ ^ reflect
+  _ +_main _ ^ =1,
+  _ ·_main _ ^ =1
 }
 
 ## a homomorphism after another is one.
 show let compose
-  : [@: domain ring; @: middle ring; @: codomain ring;
-    f: domain homomorphism middle; g: middle homomorphism codomain;
-    domain homomorphism codomain]
+  : [@: middle ring; @: codomain ring; f: domain homomorphism middle;
+    g: middle homomorphism codomain; domain homomorphism codomain]
   ^ comatch {
     homomorphism ^ f.homomorphism group_homomorphism_add~compose g.homomorphism,
-    a ·_main b   ^
-      (g.main leibnitz (a f.·_main b)) transit ((a f.main) g.·_main (b f.main))
+    a ·_main b ^ ((a f.·_main b) =¨ g.main) =· ((a f.main) g.·_main (b f.main))
   }
 
 ## the values that `f` sendeth to `zero`.
-show let kernel
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a: domain; *]
+show let kernel: [f: domain homomorphism codomain; a: domain; *]
   ^ (a f.main) = zero
 
 ## a homomorphism sendeth `zero` to `zero`.
 show let zero_main
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    ((zero @domain) f.main) = zero]
+  : [f: domain homomorphism codomain; ((zero @domain) f.main) = zero]
   ^ f.homomorphism group_homomorphism_add~zero_main
 
 ## a homomorphism sendeth a negation to the negation.
 show let -_main
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a: domain; ((a -) f.main) = ((a f.main) -)]
+  : [f: domain homomorphism codomain; a: domain;
+    ((a -) f.main) = ((a f.main) -)]
   ^ f.homomorphism group_homomorphism_add~-_main a
 
 ## the kernel is an ideal: it holdeth `zero`, is closed under sums and
 ## negation, and taketh in every product with a factor in it.
-show let kernel_is_ideal
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    (f kernel) is_ideal]
+show let kernel_is_ideal: [f: domain homomorphism codomain; (f kernel) is_ideal]
   ^ comatch {
     is_subgroup   ^ f.homomorphism kernel_is_subgroup,
-    r ·_in a in_a ^ >{transit,
+    r ·_in a in_a ^ >{=·,
       r f.·_main a,
-      ((r f.main) ·) leibnitz in_a,
+      in_a =¨ ((r f.main) ·),
       (r f.main) ·_zero
     },
-    a in_· r in_a ^ >{transit,
+    a in_· r in_a ^ >{=·,
       a f.·_main r,
-      (_ · (r f.main)) leibnitz in_a,
+      in_a =¨ (_ · (r f.main)),
       (r f.main) zero_·
     }
   }
@@ -68,11 +64,11 @@ show let kernel_is_ideal
 ## two values have one image exactly when their difference lieth in the
 ## kernel: `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a, b: domain; equal: (a f.main) = (b f.main); f kernel ((a -) + b)]
+  : [f: domain homomorphism codomain; a, b: domain;
+    equal: (a f.main) = (b f.main); f kernel ((a -) + b)]
   ^ f.homomorphism group_homomorphism_add~fibre_kernel a b equal
 
 show let kernel_fibre
-  : [@: domain ring; @: codomain ring; f: domain homomorphism codomain;
-    a, b: domain; in_kernel: f kernel ((a -) + b); (a f.main) = (b f.main)]
+  : [f: domain homomorphism codomain; a, b: domain;
+    in_kernel: f kernel ((a -) + b); (a f.main) = (b f.main)]
   ^ f.homomorphism group_homomorphism_add~kernel_fibre a b in_kernel

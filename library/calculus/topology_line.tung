@@ -16,20 +16,22 @@ bring logic/and.tung
 bring logic/or.tung
 bring order/lattice_complete.tung
 
+have R continuum
+
 # the topology of a `continuum`, and of each part `P` of it, whose values are
 # those of `P member`: a part is open when it holdeth, with each value, all of
 # `P` near enough to it. a line may have another topology, so these are values
 # and no bizens. `continuous` of `derivative.tung` is this topology's.
 
 ## that near `c` everything of `P` is in `g`.
-let near: [@: R continuum; P: [R; truth]; g: [P member; truth]; c: P member; *]
-  ^ ({d ^ [x: P member; ((x.main) + (c.main -)) within d; (x g).main]} radius)
+let near: [P: [R; truth]; g: [P member; truth]; c: P member; *]
+  ^ ({d ^ [x: P member; ((x.main) +- c.main) within d; (x g).main]} radius)
     truncate
 
 let meet
-  : [@: R continuum; P: [R; truth]; f, g: [P member; truth]; c: P member;
-    fore: P near f c; hind: P near g c; P near (f ⊓ g) c]
-  ^ {
+  : [P: [R; truth]; f, g: [P member; truth]; c: P member; fore: P near f c;
+    hind: P near g c; P near (f ⊓ g) c]
+  ^ fore map₂ hind {
     r, s ^ (
       let l ^ r.main lesser~make s.main r.main_positive s.main_positive
       yield comatch {
@@ -40,109 +42,104 @@ let meet
             (x s.law (close within_wide l.main_≤_hind))
       }
     )
-  } map₂ fore hind
-
-## the topology of the part `P` of the line.
-show let topology_part: [@: R continuum; P: [R; truth]; (P member) topology]
-  ^ comatch {
-    g open ^ [c: P member; (c g).main; P near g c],
-    ⊤_open ^ {
-      _, _ ^
-        (comatch { main ^ one, main_positive ^ one_positive, _ law _ ^ only })
-          inside
-    },
-    f ⊓_open g f_open g_open ^ {
-      c, held ^
-        P meet f g c (c f_open (held project₀)) (c g_open (held project₁))
-    },
-    f ⨆_open each ^ {
-      c, held ^
-        squash out {
-          s: {i ^ c (i f)} some_held ^
-            squash out {
-              r: {
-                d ^
-                  [x: P member; ((x.main) + (c.main -)) within d;
-                    (x (s.index f)).main]
-              } radius ^
-                (comatch {
-                  main          ^ r.main,
-                  main_positive ^ r.main_positive,
-                  x law close   ^
-                    (comatch { index ^ s.index, held ^ x r.law close }) inside
-                }) inside
-            } (c (s.index each) s.held)
-        } held
-    }
   }
 
-let ≬_is_proposition: [@: R continuum; a, b, c: R; (c ≬ a b) is_proposition]
-  ^ ((c + (a -)) nonnegative_is_proposition) ∧_is_proposition
-    ((b + (c -)) nonnegative_is_proposition)
+## the topology of the part `P` of the line.
+show let topology_part: [P: [R; truth]; (P member) topology] ^ comatch {
+  g open ^ [c: P member; (c g).main; P near g c],
+  ⊤_open ^ {
+    _, _ ^
+      (comatch { main ^ one, main_positive ^ one_positive, _ law _ ^ only })
+        inside
+  },
+  f ⊓_open g f_open g_open ^ {
+    c, held ^ P meet f g c (c f_open (held project₀)) (c g_open (held project₁))
+  },
+  f ⨆_open each ^ {
+    c, held ^
+      held out squash {
+        s: {i ^ c (i f)} some_held ^
+          (c (s.index each) s.held) out squash {
+            r: {
+              d ^
+                [x: P member; ((x.main) +- c.main) within d;
+                  (x (s.index f)).main]
+            } radius ^
+              (comatch {
+                main          ^ r.main,
+                main_positive ^ r.main_positive,
+                x law close   ^
+                  (comatch { index ^ s.index, held ^ x r.law close }) inside
+              }) inside
+          }
+      }
+  }
+}
+
+let ≬_is_proposition: [a, b, c: R; (c ≬ a b) is_proposition]
+  ^ ((c +- a) nonnegative_is_proposition) ∧_is_proposition
+    ((b +- c) nonnegative_is_proposition)
 
 ## the values from `a` to `b`.
-show let interval: [@: R continuum; a, b: R; R; truth] ^ {
+show let interval: [a, b: R; R; truth] ^ {
   c ^ comatch { main ^ c ≬ a b, main_is_proposition ^ a ≬_is_proposition b c }
 }
 
 ## the whole line, as a part of itself.
-show let line: [@: R continuum; R; truth] ^ ⊤
+show let line: [R; truth] ^ ⊤
 
-let positive_is_proposition: [@: R continuum; a: R; (a positive) is_proposition]
-  ^ {_ ^ 𝟘_is_proposition} function_is_proposition
+let positive_is_proposition: [a: R; (a positive) is_proposition] ^ {
+  _ ^ 𝟘_is_proposition
+} function_is_proposition
 
-let positive_truth: [@: R continuum; a: R; truth] ^ comatch {
+let positive_truth: [a: R; truth] ^ comatch {
   main                ^ a positive,
   main_is_proposition ^ a positive_is_proposition
 }
 
 ## the values of `P` above `m`, and those below it, are open.
-show let above: [@: R continuum; P: [R; truth]; m: R; P member; truth] ^ {
-  x ^ ((x.main) + (m -)) positive_truth
+show let above: [P: [R; truth]; m: R; P member; truth] ^ {
+  x ^ ((x.main) +- m) positive_truth
 }
 
-show let below: [@: R continuum; P: [R; truth]; m: R; P member; truth] ^ {
-  x ^ (m + (x.main -)) positive_truth
+show let below: [P: [R; truth]; m: R; P member; truth] ^ {
+  x ^ (m +- x.main) positive_truth
 }
 
-show let above_open
-  : [@: R continuum; P: [R; truth]; m: R; (P above m) (P topology_part).open]
+show let above_open: [P: [R; truth]; m: R; (P above m) (P topology_part).open]
   ^ {
     c, gap ^
       (comatch {
-        main          ^ ((c.main) + (m -)) · half,
+        main          ^ ((c.main) +- m) · half,
         main_positive ^ gap half_positive,
         x law close   ^
-          ((((c.main) + (m -)) · half) positive_+
-            ((((c.main) + (m -)) · half) + ((x.main) + (c.main -)))
-            (gap half_positive) (close project₁)) positive_as >{transit,
-              >{‥, ((c.main) + (m -)) · half, x.main, c.main, list~empty} solve
-                (v₀ + (v₀ + (v₁ + (v₂ -)))) ((v₀ + v₀) + (v₁ + (v₂ -))) reflect,
-              (_ + ((x.main) + (c.main -))) leibnitz
-                (((c.main) + (m -)) halves),
-              >{‥, m, x.main, c.main, list~empty} solve
-                ((v₂ + (v₀ -)) + (v₁ + (v₂ -))) (v₁ + (v₀ -)) reflect
+          ((((c.main) +- m) · half) positive_+
+            ((((c.main) +- m) · half) + ((x.main) +- c.main))
+            (gap half_positive) (close project₁)) positive_as >{=·,
+              >{‥, ((c.main) +- m) · half, x.main, c.main, ∅} solve
+                (v₀ + (v₀ + (v₁ +- v₂))) ((v₀ + v₀) + (v₁ +- v₂)) =1,
+              (((c.main) +- m) halves) =¨ (_ + ((x.main) +- c.main)),
+              >{‥, m, x.main, c.main, ∅} solve ((v₂ +- v₀) + (v₁ +- v₂))
+                (v₁ +- v₀) =1
             }
       }) inside
   }
 
-show let below_open
-  : [@: R continuum; P: [R; truth]; m: R; (P below m) (P topology_part).open]
+show let below_open: [P: [R; truth]; m: R; (P below m) (P topology_part).open]
   ^ {
     c, gap ^
       (comatch {
-        main          ^ (m + (c.main -)) · half,
+        main          ^ (m +- c.main) · half,
         main_positive ^ gap half_positive,
         x law close   ^
-          (((m + (c.main -)) · half) positive_+
-            (((m + (c.main -)) · half) + (((x.main) + (c.main -)) -))
-            (gap half_positive) (close project₀)) positive_as >{transit,
-              >{‥, (m + (c.main -)) · half, x.main, c.main, list~empty} solve
-                (v₀ + (v₀ + ((v₁ + (v₂ -)) -))) ((v₀ + v₀) + (v₂ + (v₁ -)))
-                reflect,
-              (_ + ((c.main) + (x.main -))) leibnitz ((m + (c.main -)) halves),
-              >{‥, m, x.main, c.main, list~empty} solve
-                ((v₀ + (v₂ -)) + (v₂ + (v₁ -))) (v₀ + (v₁ -)) reflect
+          (((m +- c.main) · half) positive_+
+            (((m +- c.main) · half) +- ((x.main) +- c.main)) (gap half_positive)
+            (close project₀)) positive_as >{=·,
+              >{‥, (m +- c.main) · half, x.main, c.main, ∅} solve
+                (v₀ + (v₀ +- (v₁ +- v₂))) ((v₀ + v₀) + (v₂ +- v₁)) =1,
+              ((m +- c.main) halves) =¨ (_ + ((c.main) +- x.main)),
+              >{‥, m, x.main, c.main, ∅} solve ((v₀ +- v₂) + (v₂ +- v₁))
+                (v₀ +- v₁) =1
             }
       }) inside
   }
@@ -152,80 +149,80 @@ show let continuous_in
   ^ f topology~continuous
 
 ## a function of the line, on the interval from `a` to `b`.
-let on: [@: R continuum; f: [R; R]; a, b: R; (a interval b) member; line member]
-  ^ {x ^ comatch { main ^ (x.main) f, held ^ only }}
+let on: [f: [R; R]; a, b: R; (a interval b) member; line member] ^ {
+  x ^ comatch { main ^ (x.main) f, held ^ only }
+}
 
 ## continuity by bounds is continuity by open parts.
 show let continuous_to_open
-  : [@: R continuum; f: [R; R]; a, b: R; law: f derivative~continuous a b;
+  : [f: [R; R]; a, b: R; law: f derivative~continuous a b;
     continuous_in @((a interval b) member) @(line member) @((a interval b)
       topology_part) @(line topology_part) (f on a b)]
   ^ {
     g, g_open, c, held ^ (
       let image ^ c (f on a b)
       let near_image: * ^ {
-        d ^ [y: line member; ((y.main) + (image.main -)) within d; (y g).main]
+        d ^ [y: line member; ((y.main) +- image.main) within d; (y g).main]
       } radius
       let near_c: * ^ {
         d ^
-          [x: (a interval b) member; ((x.main) + (c.main -)) within d;
+          [x: (a interval b) member; ((x.main) +- c.main) within d;
             ((x (f on a b)) g).main]
       } radius
       let carry: [e: near_image; near_c truncate]
-        ^ squash out {
+        ^ (c.main law c.held e.main e.main_positive) out squash {
           r ^
             (comatch {
               main          ^ r.main,
               main_positive ^ r.main_positive,
               x law close   ^ (x (f on a b)) e.law ((x.main) r.law x.held close)
             }) inside
-        } (c.main law c.held e.main e.main_positive)
-      yield squash out carry (image g_open held)
+        }
+      yield (image g_open held) out squash carry
     )
   }
 
 show let open_to_continuous
-  : [@: R continuum; f: [R; R]; a, b: R;
+  : [f: [R; R]; a, b: R;
     law: continuous_in @((a interval b) member) @(line member) @((a interval b)
       topology_part) @(line topology_part) (f on a b);
     f derivative~continuous a b]
   ^ {
     c, c_in, e, e_positive ^ (
       let y ^ c f
-      let low ^ line above (y + (e -))
+      let low ^ line above (y +- e)
       let high ^ line below (y + e)
       let ball ^ low ⊓ high
       let ball_open: ball (line topology_part).open
-        ^ low (line topology_part).⊓_open high (line above_open (y + (e -)))
+        ^ low (line topology_part).⊓_open high (line above_open (y +- e))
           (line below_open (y + e))
       let near_c: * ^ {
         d ^
-          [x: (a interval b) member; ((x.main) + (c -)) within d;
+          [x: (a interval b) member; ((x.main) +- c) within d;
             ((x (f on a b)) ball).main]
       } radius
-      yield squash out {
-        r: near_c ^
-          (comatch {
-            main             ^ r.main,
-            main_positive    ^ r.main_positive,
-            x law x_in close ^ (
-              let held ^ (comatch { main ^ x, held ^ x_in }) r.law close
-              yield
-                (((held project₁) positive_to_nonnegative) as
-                  (>{‥, x f, y, e, list~empty} solve ((v₁ + v₂) + (v₀ -))
-                    (v₂ + ((v₀ + (v₁ -)) -)) reflect)) ⸴
-                (((held project₀) positive_to_nonnegative) as
-                  (>{‥, x f, y, e, list~empty} solve (v₀ + ((v₁ + (v₂ -)) -))
-                    (v₂ + (v₀ + (v₁ -))) reflect))
-            )
-          }) inside
-      }
+      yield
         (ball law ball_open (comatch { main ^ c, held ^ c_in })
           ((e_positive positive_as
-            (>{‥, y, e, list~empty} solve v₁ (v₀ + ((v₀ + (v₁ -)) -)) reflect))
-            ⸴
+            (>{‥, y, e, ∅} solve v₁ (v₀ +- (v₀ +- v₁)) =1)) ⸴
             (e_positive positive_as
-              (>{‥, y, e, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -)) reflect))))
+              (>{‥, y, e, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)))) out squash {
+                r: near_c ^
+                  (comatch {
+                    main             ^ r.main,
+                    main_positive    ^ r.main_positive,
+                    x law x_in close ^ (
+                      let held ^ (comatch { main ^ x, held ^ x_in }) r.law close
+                      yield
+                        (((held project₁) positive_to_nonnegative) as
+                          (>{‥, x f, y, e, ∅} solve ((v₁ + v₂) +- v₀)
+                            (v₂ +- (v₀ +- v₁)) =1)) ⸴
+                        (((held project₀) positive_to_nonnegative) as
+                          (>{‥, x f, y, e, ∅} solve (v₀ +- (v₁ +- v₂))
+                            (v₂ + (v₀ +- v₁)) =1))
+                    )
+                  }) inside
+              }
     )
   }
 
@@ -240,48 +237,45 @@ let make: [@A: *; P: [A; truth]; a: A; held: (a P).main; P member] ^ comatch {
 }
 
 let member_extend
-  : [@A: *; @P: [A; truth]; a, b: A; reflect: a = b; g: (a P).main;
-    h: (b P).main; (P make a g) = (P make b h)]
-  ^ (P make a) leibnitz ((g (a P).main_is_proposition h) ≡_to_=)
+  : [@A: *; @P: [A; truth]; a, b: A; =1: a = b; g: (a P).main; h: (b P).main;
+    (P make a g) = (P make b h)]
+  ^ ((g (a P).main_is_proposition h) ≡_to_=) =¨ (P make a)
 
 let under
-  : [@: R continuum; P: [R; truth]; a, b: P member;
+  : [P: [R; truth]; a, b: P member;
     near: [f, g: [P member; truth]; f (P topology_part).open;
       g (P topology_part).open; (a f).main; (b g).main; (f ⊓ g) member];
-    (a.main) derivative~≤ (b.main)]
-  ^ match ((b.main) + (a.main -)) decide {
+    (a.main) continuum~≤ (b.main)]
+  ^ match ((b.main) +- a.main) decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
-      let gap ^ (a.main) + (b.main -)
+      let gap ^ (a.main) +- b.main
       let gap_positive: gap positive
         ^ (no ¬_nonnegative) positive_as
-          (>{‥, a.main, b.main, list~empty} solve ((v₁ + (v₀ -)) -)
-            (v₀ + (v₁ -)) reflect)
+          (>{‥, a.main, b.main, ∅} solve ((v₁ +- v₀) -) (v₀ +- v₁) =1)
       let m ^ (b.main) + (gap · half)
       let shared
         ^ (P above m) near (P below m) (P above_open m) (P below_open m)
-          ((gap_positive half_positive) positive_as >{transit,
-            >{‥, gap · half, list~empty} solve v₀ ((v₀ + v₀) + (v₀ -)) reflect,
-            (_ + ((gap · half) -)) leibnitz (gap halves),
-            >{‥, a.main, b.main, gap · half, list~empty} solve
-              ((v₀ + (v₁ -)) + (v₂ -)) (v₀ + ((v₁ + v₂) -)) reflect
+          ((gap_positive half_positive) positive_as >{=·,
+            >{‥, gap · half, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1,
+            (gap halves) =¨ (_ +- (gap · half)),
+            >{‥, a.main, b.main, gap · half, ∅} solve ((v₀ +- v₁) +- v₂)
+              (v₀ +- (v₁ + v₂)) =1
           })
           ((gap_positive half_positive) positive_as
-            (>{‥, b.main, gap · half, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -))
-              reflect))
+            (>{‥, b.main, gap · half, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1))
       let x ^ shared.main.main
       yield
         (((zero_nonnegative @R) as
-          (>{‥, x, m, list~empty} solve zero (((v₀ + (v₁ -)) + (v₁ + (v₀ -))) -)
-            reflect))
-          ((x + (m -)) positive_+ (m + (x -)) (shared.held project₀)
+          (>{‥, x, m, ∅} solve zero (((v₀ +- v₁) + (v₁ +- v₀)) -) =1))
+          ((x +- m) positive_+ (m +- x) (shared.held project₀)
             ((shared.held project₁) positive_to_nonnegative))) initial
     )
   }
 
 ## a part of the line is hausdorff.
 show let topology_part_hausdorff
-  : [@: R continuum; P: [R; truth]; hausdorff_in @(P member) @(P topology_part)]
+  : [P: [R; truth]; hausdorff_in @(P member) @(P topology_part)]
   ^ {
     a, b, near ^
       (a.main) member_extend (b.main)

@@ -8,7 +8,7 @@ bring oid/category/functor_faithful.tung
 bring oid/category_set.tung
 bring oid/semigroupoid.tung
 
-show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity, →_is_set
+show →, →·, →·_→·, →1, →1_→·, →·_→1, →_is_set
 
 # categories whose objects are those of a base category with a structure, and
 # whose morphisms are the base's that keep it: groups over sets, or cones over
@@ -24,12 +24,11 @@ show class concrete: [object: *; base: * out; *] base category_set {
   forget_map: [@a, @b: object; a morphism b; (a forget) → (b forget)],
   agree: [@a, @b: object; f, g: a morphism b; (f forget_map) ≡ (g forget_map);
     f ≡ g],
-  compose : [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
-  itself  : [@a: object; a morphism a],
-  forget_▽: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
-    ((f compose g) forget_map) = ((f forget_map) ▽ (g forget_map))],
-  forget_identity: [@a: object;
-    ((itself @a) forget_map) = (category~identity @base @ @(a forget))]
+  compose  : [@a, @b, @c: object; a morphism b; b morphism c; a morphism c],
+  itself   : [@a: object; a morphism a],
+  forget_→·: [@a, @b, @c: object; f: a morphism b; g: b morphism c;
+    ((f compose g) forget_map) = ((f forget_map) →· (g forget_map))],
+  forget_→1: [@a: object; ((itself @a) forget_map) = (→1 @base @ @(a forget))]
 }
 
 ## morphisms that leave one morphism of the base are one morphism.
@@ -47,33 +46,31 @@ show let morphism_is_set
 
 show let associate
   : [@: object concrete base; @a, @b, @c, @d: object; f: a morphism b;
-    g: b morphism c; h: c morphism d;
-    ((f compose g) compose h) = (f compose (g compose h))]
-  ^ ((f compose g) compose h) forget_injective
-    (f compose (g compose h)) >{equal~transit,
-      (f compose g) forget_▽ h,
-      (_ ▽ (h forget_map)) equal~leibnitz (f forget_▽ g),
-      (f forget_map) ▽_▽ (g forget_map) (h forget_map),
-      (((f forget_map) ▽ _) equal~leibnitz (g forget_▽ h)) equal~symmetry,
-      (f forget_▽ (g compose h)) equal~symmetry
-    }
+    g: b morphism c; h: c morphism d; <{compose, f, g, h} = >{compose, f, g, h}]
+  ^ <{compose, f, g, h} forget_injective >{compose, f, g, h} >{=·,
+    (f compose g) forget_→· h,
+    (f forget_→· g) =¨ (_ →· (h forget_map)),
+    (f forget_map) →·_→· (g forget_map) (h forget_map),
+    ((g forget_→· h) =¨ ((f forget_map) →·)) =/,
+    (f forget_→· (g compose h)) =/
+  }
 
 show let itself_compose
   : [@: object concrete base; @a, @b: object; f: a morphism b;
     (itself compose f) = f]
-  ^ (itself compose f) forget_injective f >{equal~transit,
-    itself forget_▽ f,
-    (_ ▽ (f forget_map)) equal~leibnitz forget_identity,
-    (f forget_map) identity_▽
+  ^ (itself compose f) forget_injective f >{=·,
+    itself forget_→· f,
+    forget_→1 =¨ (_ →· (f forget_map)),
+    (f forget_map) →1_→·
   }
 
 show let compose_itself
   : [@: object concrete base; @a, @b: object; f: a morphism b;
     (f compose itself) = f]
-  ^ (f compose itself) forget_injective f >{equal~transit,
-    f forget_▽ itself,
-    ((f forget_map) ▽ _) equal~leibnitz forget_identity,
-    (f forget_map) ▽_identity
+  ^ (f compose itself) forget_injective f >{=·,
+    f forget_→· itself,
+    forget_→1 =¨ ((f forget_map) →·),
+    (f forget_map) →·_→1
   }
 
 ## a law of functions, which saith that two values given by a function are the
@@ -89,15 +86,15 @@ show let law_agree
 
 # the category of a `concrete`, whose morphisms form sets.
 bizen: [@: object concrete base; object semigroupoid] {
-  →   ^ morphism,
-  ▽   ^ compose,
-  ▽_▽ ^ associate
+  →     ^ morphism,
+  →·    ^ compose,
+  →·_→· ^ associate
 }
 
 bizen: [@: object concrete base; object category] {
-  identity   ^ itself,
-  identity_▽ ^ itself_compose,
-  ▽_identity ^ compose_itself
+  →1    ^ itself,
+  →1_→· ^ itself_compose,
+  →·_→1 ^ compose_itself
 }
 
 bizen: [@: object concrete base; object category_set] {
@@ -106,10 +103,10 @@ bizen: [@: object concrete base; object category_set] {
 
 ## the functor that leaveth the structure.
 show let forget_⇒: [@: object concrete base; object ⇒ base] ^ comatch {
-  object       ^ forget,
-  map          ^ forget_map,
-  identity_map ^ forget_identity,
-  ▽_map        ^ forget_▽
+  object ^ forget,
+  map    ^ forget_map,
+  →1_map ^ forget_→1,
+  →·_map ^ forget_→·
 }
 
 ## no morphism is lost when the structure is left.

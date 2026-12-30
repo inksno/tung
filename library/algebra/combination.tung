@@ -18,9 +18,9 @@ show let fore_reciprocal
     n congruent (coprime.fore · m) one]
   ^ comatch {
     factor     ^ coprime.hind -,
-    difference ^ >{transit,
-      {c ^ (coprime.fore · m) + (c -)} leibnitz (coprime.law symmetry),
-      >{‥, coprime.fore, m, coprime.hind, n, list~empty} solve
-        ((v₀ · v₁) + (((v₀ · v₁) + (v₂ · v₃)) -)) ((v₂ -) · v₃) reflect
+    difference ^ >{=·,
+      (coprime.law =/) =¨ {c ^ (coprime.fore · m) +- c},
+      >{‥, coprime.fore, m, coprime.hind, n, ∅} solve
+        ((v₀ · v₁) +- ((v₀ · v₁) + (v₂ · v₃))) ((v₂ -) · v₃) =1
     }
   }

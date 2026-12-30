@@ -62,7 +62,7 @@ bizen: [@: R ring; (R object) concrete set~object] {
   compose @a @b @c ^
     after @R @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure)
       @(b.structure) @(c.structure),
-  itself @a       ^ itself @R @(a.carrier) @(a.structure),
-  _ forget_▽ _    ^ reflect,
-  forget_identity ^ reflect
+  itself @a     ^ itself @R @(a.carrier) @(a.structure),
+  _ forget_→· _ ^ =1,
+  forget_→1     ^ =1
 }

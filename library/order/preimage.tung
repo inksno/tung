@@ -7,34 +7,34 @@ bring order/lattice_complete.tung
 
 ## the values that `f` sendeth into the subset `p`.
 show let preimage
-  : [@domain, @codomain: *; f: [domain; codomain]; p: [codomain; truth]; domain;
+  : [@domain, @codomain: *; p: [codomain; truth]; f: [domain; codomain]; domain;
     truth]
   ^ {a ^ (a f) p}
 
 ## the preimage by the identity is the subset itself.
-show let identity_preimage
-  : [@carrier: *; p: [carrier; truth]; ({a: carrier ^ a} preimage p) = p]
-  ^ reflect
+show let →1_preimage
+  : [@carrier: *; p: [carrier; truth]; (p preimage {a: carrier ^ a}) = p]
+  ^ =1
 
 ## the preimage by a composite is the preimage of the preimage.
-show let ▽_preimage
+show let →·_preimage
   : [@domain, @middle, @codomain: *; f: [domain; middle]; g: [middle; codomain];
-    p: [codomain; truth]; ((f ▽ g) preimage p) = >{preimage, f, g, p}]
-  ^ reflect
+    p: [codomain; truth]; (p preimage (f →· g)) = <{preimage, p, g, f}]
+  ^ =1
 
 ## a preimage keepeth the order.
 show let preimage_≤
   : [@domain, @codomain: *; f: [domain; codomain]; p, q: [codomain; truth];
-    below: p ≤ q; (f preimage p) ≤ (f preimage q)]
+    below: p ≤ q; (p preimage f) ≤ (q preimage f)]
   ^ {a, held ^ (a f) below held}
 
 ## a preimage keepeth `⊓` and `⨆`.
 show let preimage_⊓
   : [@domain, @codomain: *; f: [domain; codomain]; p, q: [codomain; truth];
-    (f preimage (p ⊓ q)) = ((f preimage p) ⊓ (f preimage q))]
-  ^ reflect
+    ((p ⊓ q) preimage f) = ((p preimage f) ⊓ (q preimage f))]
+  ^ =1
 
 show let preimage_⨆
   : [@I, @domain, @codomain: *; f: [domain; codomain]; p: [I; codomain; truth];
-    (f preimage (p ⨆)) = ({i ^ f preimage (i p)} ⨆)]
-  ^ reflect
+    ((p ⨆) preimage f) = ({i ^ (i p) preimage f} ⨆)]
+  ^ =1

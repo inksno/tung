@@ -187,6 +187,10 @@ cases =
 
       """
     ),
+    ( "neighbouring shared inputs stand together",
+      "bring ring.tung\nhave   R ring\n\nhave @A,@B:*\nlet a: R ^ zero\nhave R field\n",
+      "bring ring.tung\n\nhave R ring\nhave @A, @B: *\n\nlet a: R ^ zero\n\nhave R field\n"
+    ),
     ( "spacing is fixed and brings are sorted and deduplicated while keeping aliases and comments",
       "bring finite/two.tung\n\n\nbring collection/list.tung\nbring finite/two.tung\nbring collection/list.tung items\nbring finite/one.tung\n# kept note\nbring finite/one.tung\nbring finite/zero.tung # trailing\nbring finite/zero.tung\nlet   a:ℕ^1\nlet b\n  :ℕ ^\n   2\n",
       """

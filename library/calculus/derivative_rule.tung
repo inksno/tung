@@ -9,139 +9,134 @@ bring collection/list.tung
 bring equal.tung
 bring homotopy/truncate.tung
 
+have R continuum
+
 # the rules of derivatives over any `continuum`, on an interval `[a, b]`. each
 # rule writeth the error of the whole as a sum of terms that hold an error of a
 # part, and asketh of each part a share small enough. no axiom is needed.
 
 ## `w` is `zero`, so it lieth within any share.
 let zero_within
-  : [@: R continuum; e, s, w: R; e_positive: e positive;
-    s_nonnegative: s nonnegative; none: w = zero; w within (e · s)]
-  ^ (none symmetry) rewrite @R @zero @w @(_ within (e · s))
+  : [e, s, w: R; e_positive: e positive; s_nonnegative: s nonnegative;
+    none: w = zero; w within (e · s)]
+  ^ (none =/) rewrite @R @zero @w @(_ within (e · s))
     ((e · s) within_centre
       ((e_positive positive_to_nonnegative) multiply s_nonnegative))
 
 ## a function that keepeth one value hath the derivative `zero`.
-show let ∂_constant: [@: R continuum; k, a, b: R; {_: R ^ zero} ∂ {_ ^ k} a b]
-  ^ {
-    c, _, e, e_positive ^
-      (comatch {
-        main             ^ one,
-        main_positive    ^ one_positive,
-        x law _ s _ near ^
-          e zero_within s ((k + (k -)) + ((zero · (x + (c -))) -)) e_positive
-            (near within_nonnegative)
-            (>{‥, k, x, c, list~empty} solve
-              ((v₀ + (v₀ -)) + ((zero · (v₁ + (v₂ -))) -)) nothing reflect)
-      }) inside
-  }
-
-## the identity hath the derivative `one`.
-show let ∂_identity: [@: R continuum; a, b: R; {_: R ^ one} ∂ {x ^ x} a b] ^ {
+show let ∂_constant: [k, a, b: R; {_: R ^ zero} ∂ {_ ^ k} a b] ^ {
   c, _, e, e_positive ^
     (comatch {
       main             ^ one,
       main_positive    ^ one_positive,
       x law _ s _ near ^
-        e zero_within s ((x + (c -)) + ((one · (x + (c -))) -)) e_positive
+        e zero_within s ((k + (k -)) +- (zero · (x +- c))) e_positive
           (near within_nonnegative)
-          (>{‥, x, c, list~empty} solve
-            ((v₀ + (v₁ -)) + ((one · (v₀ + (v₁ -))) -)) nothing reflect)
+          (>{‥, k, x, c, ∅} solve ((v₀ + (v₀ -)) +- (zero · (v₁ +- v₂))) nothing
+            =1)
+    }) inside
+}
+
+## the identity hath the derivative `one`.
+show let ∂_→1: [a, b: R; {_: R ^ one} ∂ {x ^ x} a b] ^ {
+  c, _, e, e_positive ^
+    (comatch {
+      main             ^ one,
+      main_positive    ^ one_positive,
+      x law _ s _ near ^
+        e zero_within s <{+-, x, c, one · (x +- c)} e_positive
+          (near within_nonnegative)
+          (>{‥, x, c, ∅} solve <{+-, v₀, v₁, one · (v₀ +- v₁)} nothing =1)
     }) inside
 }
 
 ## the error of a sum, over values so that no function is unfolded.
 let sum_within
-  : [@: R continuum; u, p, m, v, q, n, t, e, s: R;
-    fore: ((u + (p -)) + ((m · t) -)) within ((e · half) · s);
-    hind: ((v + (q -)) + ((n · t) -)) within ((e · half) · s);
-    (((u + v) + ((p + q) -)) + (((m + n) · t) -)) within (e · s)]
+  : [u, p, m, v, q, n, t, e, s: R;
+    fore: <{+-, u, p, m · t} within ((e · half) · s);
+    hind: <{+-, v, q, n · t} within ((e · half) · s);
+    <{+-, u + v, p + q, (m + n) · t} within (e · s)]
   ^ (fore within_+ hind) within_as
-    (>{‥, u, p, m, v, q, n, t, list~empty} solve
-      (((v₀ + (v₁ -)) + ((v₂ · v₆) -)) + ((v₃ + (v₄ -)) + ((v₅ · v₆) -)))
-      (((v₀ + v₃) + ((v₁ + v₄) -)) + (((v₂ + v₅) · v₆) -)) reflect)
-    ((((e · half) +_· (e · half) s) symmetry) transit
-      ((_ · s) leibnitz (e halves)))
+    (>{‥, u, p, m, v, q, n, t, ∅} solve
+      (<{+-, v₀, v₁, v₂ · v₆} + <{+-, v₃, v₄, v₅ · v₆})
+      (((v₀ + v₃) +- (v₁ + v₄)) +- ((v₂ + v₅) · v₆)) =1)
+    (((e · half) +_· (e · half) s) =/· ((e halves) =¨ (_ · s)))
 
 ## a sum hath the sum of the derivatives.
 show let ∂_+
-  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b;
-    hind: g₁ ∂ f₁ a b; {x ^ (x g₀) + (x g₁)} ∂ {x ^ (x f₀) + (x f₁)} a b]
+  : [g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b; hind: g₁ ∂ f₁ a b;
+    {x ^ (x g₀) + (x g₁)} ∂ {x ^ (x f₀) + (x f₁)} a b]
   ^ {
-    c, held, e, e_positive ^ {
-      r, q ^ (
-        let d ^ r.main lesser~make q.main r.main_positive q.main_positive
-        yield comatch {
-          main                        ^ d.main,
-          main_positive               ^ d.main_positive,
-          x law inside_x s small near ^
-            (x f₀) sum_within (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x + (c -)) e s
-              (x r.law inside_x s (small ≤_transit d.main_≤_fore) near)
-              (x q.law inside_x s (small ≤_transit d.main_≤_hind) near)
+    c, held, e, e_positive ^
+      (c fore held (e · half) (e_positive half_positive)) map₂
+        (c hind held (e · half) (e_positive half_positive)) {
+          r, q ^ (
+            let d ^ r.main lesser~make q.main r.main_positive q.main_positive
+            yield comatch {
+              main                        ^ d.main,
+              main_positive               ^ d.main_positive,
+              x law inside_x s small near ^
+                (x f₀) sum_within (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x +- c) e
+                  s (x r.law inside_x s (small ≤· d.main_≤_fore) near)
+                  (x q.law inside_x s (small ≤· d.main_≤_hind) near)
+            }
+          )
         }
-      )
-    } map₂ (c fore held (e · half) (e_positive half_positive))
-      (c hind held (e · half) (e_positive half_positive))
   }
 
 let negate_within
-  : [@: R continuum; u, p, m, t, d: R;
-    held: ((u + (p -)) + ((m · t) -)) within d;
-    (((u -) + ((p -) -)) + (((m -) · t) -)) within d]
+  : [u, p, m, t, d: R; held: <{+-, u, p, m · t} within d;
+    <{+-, u -, p -, (m -) · t} within d]
   ^ (held within_-) within_as
-    (>{‥, u, p, m, t, list~empty} solve (((v₀ + (v₁ -)) + ((v₂ · v₃) -)) -)
-      (((v₀ -) + ((v₁ -) -)) + (((v₂ -) · v₃) -)) reflect) reflect
+    (>{‥, u, p, m, t, ∅} solve (<{+-, v₀, v₁, v₂ · v₃} -)
+      (((v₀ -) +- (v₁ -)) +- ((v₂ -) · v₃)) =1) =1
 
 ## a negated function hath the negated derivative.
 show let ∂_-
-  : [@: R continuum; g, f: [R; R]; a, b: R; held: g ∂ f a b;
-    {x ^ (x g) -} ∂ {x ^ (x f) -} a b]
+  : [g, f: [R; R]; a, b: R; held: g ∂ f a b; {x ^ (x g) -} ∂ {x ^ (x f) -} a b]
   ^ {
     c, inside_c, e, e_positive ^
-      squash truncate~out {
+      (c held inside_c e e_positive) out squash {
         r ^
           (comatch {
             main                        ^ r.main,
             main_positive               ^ r.main_positive,
             x law inside_x s small near ^
-              (x f) negate_within (c f) (c g) (x + (c -)) (e · s)
+              (x f) negate_within (c f) (c g) (x +- c) (e · s)
                 (x r.law inside_x s small near)
           }) inside
-      } (c held inside_c e e_positive)
+      }
   }
 
 # the sizes, shares, and radii are inputs, so that no proof here unfoldeth how
 # they were made.
 let continuous_radius
-  : [@: R continuum; g, f: [R; R]; a, b, c, e: R; k: (c g) size;
-    d: (one + k.main) share e; r: (g local f a b c one) radius;
-    l: r.main lesser d.main;
-    {h ^ [x: R; x ≬ a b; (x + (c -)) within h; ((x f) + ((c f) -)) within e]}
-      radius]
+  : [g, f: [R; R]; a, b, c, e: R; k: (c g) size; d: (one + k.main) share e;
+    r: (g local f a b c one) radius; l: r.main lesser d.main;
+    {h ^ [x: R; x ≬ a b; (x +- c) within h; ((x f) +- (c f)) within e]} radius]
   ^ comatch {
     main                ^ l.main,
     main_positive       ^ l.main_positive,
     x law inside_x near ^
-      ((x f) rise_within (c f) (c g) (x + (c -)) k.main one l.main
-        (one ≤_reflect) near k.law (x r.law inside_x l.main l.main_≤_fore near))
-        within_wide
+      ((x f) rise_within (c f) (c g) (x +- c) k.main one l.main (one ≤1) near
+        k.law (x r.law inside_x l.main l.main_≤_fore near)) within_wide
         (((one + k.main) scale_≤ l.main d.main
-          (k.main one_more k.main_nonnegative) l.main_≤_hind) ≤_transit d.law)
+          (k.main one_more k.main_nonnegative) l.main_≤_hind) ≤· d.law)
   }
 
 ## a function with a derivative is continuous.
 show let ∂_continuous
-  : [@: R continuum; g, f: [R; R]; a, b: R; held: g ∂ f a b; f continuous a b]
+  : [g, f: [R; R]; a, b: R; held: g ∂ f a b; f continuous a b]
   ^ {
     c, inside_c, e, e_positive ^ (
       let k ^ (c g) size~make
       let d
         ^ (one + k.main) share~make e (k.main one_more k.main_nonnegative)
           e_positive
-      yield squash truncate~out {
+      yield (c held inside_c one one_positive) out squash {
         r ^
           (g continuous_radius f a b c e k d r
             (r.main lesser~make d.main r.main_positive d.main_positive)) inside
-      } (c held inside_c one one_positive)
+      }
     )
   }

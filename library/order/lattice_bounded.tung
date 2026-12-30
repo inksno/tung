@@ -4,8 +4,8 @@ bring order/lattice.tung
 bring order/semilattice_lower_bounded.tung
 bring order/semilattice_upper_bounded.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
 
 ## a lattice with greatest and least values.
 show class lattice_bounded: [carrier: *; *] carrier lattice,

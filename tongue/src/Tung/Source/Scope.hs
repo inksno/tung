@@ -59,7 +59,7 @@ recursiveBinding name = find ((== name) . recursionName) . scopeRecursions
 data Role = Fixed Int | Structural | Quantified | Index Int
   deriving stock (Eq)
 
--- an index in constructor form over variables, as `n s` or `a ‥ empty`.
+-- an index in constructor form over variables, as `n s` or `a ‥ ∅`.
 -- leaf levels identify the declaration's inputs, even after branch refinement.
 data IndexPattern = IndexVariable Int | IndexConstructor SymbolId [IndexPattern]
   deriving stock (Eq)

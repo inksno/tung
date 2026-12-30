@@ -12,8 +12,8 @@ type option: [A: *; *] {
 
 ## a class nameth the members that each bizen supplieth.
 class hath_≍: [A: *; *] {
-  ≍        : [A; A; 𝟚],
-  ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍ : [A; A; 𝟚],
+  ≍1: [a: A; (a ≍ a) = yea]
 }
 
 ## an anonymous requirement `@:` is found by instance search. it bindeth
@@ -23,7 +23,7 @@ let ≭: [@: A hath_≍; a, b: A; 𝟚] ^ match a ≍ b {
   nay ^ yea
 }
 
-## a bizen proveth each law of its class. `reflect` proveth a law that holdeth
+## a bizen proveth each law of its class. `=1` proveth a law that holdeth
 ## by computation.
 bizen: 𝟚 hath_≍ {
   ≍ ^ {
@@ -31,9 +31,9 @@ bizen: 𝟚 hath_≍ {
     nay, nay ^ yea,
     _,   _   ^ nay
   },
-  ≍_reflect ^ {
-    yea ^ reflect,
-    nay ^ reflect
+  ≍1 ^ {
+    yea ^ =1,
+    nay ^ =1
   }
 }
 
@@ -44,9 +44,9 @@ bizen: [@: A hath_≍; (A option) hath_≍] {
     a some, b some ^ a ≍ b,
     _,      _      ^ nay
   },
-  ≍_reflect ^ {
-    none   ^ reflect,
-    a some ^ a ≍_reflect
+  ≍1 ^ {
+    none   ^ =1,
+    a some ^ a ≍1
   }
 }
 

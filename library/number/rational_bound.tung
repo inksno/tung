@@ -15,16 +15,15 @@ show let nonnegative: [q: ℚ; *] ^ (zero ⊑ q) = yea
 
 show let nonnegative_+
   : [@a, @b: ℚ; p: a nonnegative; q: b nonnegative; (a + b) nonnegative]
-  ^ (_ ⊑ (a + b)) yea_transport ((zero @ℚ) +_zero) (zero +_⊑_+ a zero b p q)
+  ^ (((zero @ℚ) +_zero) =¨ (_ ⊑ (a + b))) =/· (zero +_⊑_+ a zero b p q)
 
 show let ⊑_nonnegative: [@a, @b: ℚ; below: (a ⊑ b) = yea; (a -+ b) nonnegative]
-  ^ ((a ⊑_-+ b) symmetry) transit below
+  ^ (a ⊑_-+ b) =/· below
 
 show let =_nonnegative: [@a, @b: ℚ; equal: a = b; (a -+ b) nonnegative]
-  ^ (zero ⊑ _) yea_transport ((a -+ _) leibnitz equal)
-    ((a ⊑_reflect) ⊑_nonnegative)
+  ^ ((equal =¨ (a -+)) =¨ (zero ⊑)) =/· ((a ⊑1) ⊑_nonnegative)
 
 show let nonnegative_⊑
   : [a, b: ℚ; @spare: ℚ; held: spare nonnegative; equal: spare = (a -+ b);
     (a ⊑ b) = yea]
-  ^ (a ⊑_-+ b) transit ((zero ⊑ _) yea_transport equal held)
+  ^ (a ⊑_-+ b) =· ((equal =¨ (zero ⊑)) =/· held)

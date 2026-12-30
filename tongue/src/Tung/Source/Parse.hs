@@ -28,7 +28,7 @@ module Tung.Source.Parse
   )
 where
 
-import Control.Monad (ap, forM_, when)
+import Control.Monad (ap, forM_, void, when)
 import Data.Bifunctor (bimap, first)
 import Data.Either (fromRight)
 import Data.Foldable (toList, traverse_)
@@ -272,11 +272,12 @@ oneDeclaration tokens = case tokens of
   TRecord : rest -> scoped recordHeader rest
   TInstance : rest -> scoped (instanceHeader False) rest
   TAxiom : rest -> axiomDeclaration rest
+  THave : rest -> haveDeclaration rest
   TImport : rest -> importDeclaration rest
   TExport : rest@(keyword : _) | keyword `elem` [TLet, TFix, TType, TRecord, TClass, TAxiom] -> shown rest
   TExport : rest@(TIdent _ : _) -> first ReExportDeclaration <$> separatedItems TComma shownName rest
   TExport : _ -> failAt tokens "show must precede a let, fast, type, bundle, class, or axiom declaration or a name"
-  _ -> failAt tokens "expected a declaration: let, fast, type, bundle, class, bizen, axiom, bring, or show"
+  _ -> failAt tokens "expected a declaration: let, fast, type, bundle, class, bizen, axiom, have, bring, or show"
 
 -- `show a, b` re-exporteth visible names.
 shownName :: Parser String
@@ -393,6 +394,28 @@ axiomDeclaration tokens = case tokens of
     pure (AssumptionDeclaration name ty, remaining)
   _ -> failAt tokens "expected 'name:' after axiom"
 
+-- `have R ring` shareth a requirement, and `have @A, @B: *` implicit names.
+haveDeclaration :: Parser Declaration
+haveDeclaration tokens = case tokens of
+  TAt : TColon : _ -> failAt tokens "a requirement shared by have is written without '@:', as in 'have R ring'"
+  TAt : _ -> named
+  TIdent _ : TColon : _ -> explicit
+  TIdent _ : TComma : _ -> explicit
+  _ -> first (HaveDeclaration . pure) <$> requirementSlot tokens
+  where
+    explicit = failAt tokens "have shareth implicit names, as in 'have @A: *'"
+    named = do
+      (parameters, rest) <- parameterGroup tokens
+      forM_ parameters \Parameter {parameterPlicity, parameterName, parameterType} -> do
+        -- `Implicit` matcheth a searched input too.
+        case parameterPlicity of
+          Searched -> void explicit
+          Implicit -> pure ()
+          Explicit -> void explicit
+        when (parameterName == Just "_") (failAt tokens "a name shared by have cannot be '_'")
+        when (parameterType == Inferred) (failAt tokens "a name shared by have needeth a type, as in 'have @A: *'")
+      pure (HaveDeclaration parameters, rest)
+
 -- the path is one name with dotted segments; a following name is its alias.
 importDeclaration :: Parser Declaration
 importDeclaration tokens = case tokens of
@@ -471,7 +494,7 @@ letAnnotation tokens@(TLBracket : rest) = localTerms (valueNames . map slotParam
     let parsedSlots = concat items
         names = [name | Slot {slotParameter = Parameter {parameterName = Just name}} <- parsedSlots, name /= "_"]
         repeated name = length (filter (== name) names) > 1
-        -- a repeated slot name may be a constructor, as in two `reflect:`
+        -- a repeated slot name may be a constructor, as in two `=1:`
         -- slots, so it becometh a pattern; matching rejecteth a variable
         -- bound twice once constructors are known.
         patterned = \case
@@ -589,7 +612,7 @@ applicationPartsUntil stop = go []
     finish accumulated rest = pure (reverse accumulated, rest)
 
 stopsExpression :: Token -> Bool
-stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, TYield, TComma, TColon, TSemicolon, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
+stopsExpression token = token `elem` [TLet, TFix, TType, TImport, TExport, TRecord, TClass, TInstance, TAxiom, THave, TYield, TComma, TColon, TSemicolon, TMapsTo, TRParen, TRBracket, TRBrace, TDollar]
 
 parseArgument :: Parser Argument
 parseArgument (TSkip : rest) = pure (Argument Implicit Inferred, rest)
@@ -734,13 +757,16 @@ parameter (TAt : token@(TIdent name) : TColon : rest) = namedParameter Implicit 
 parameter (TAt : TColon : token@(TIdent name) : TColon : rest) = namedParameter Searched token name rest
 -- `@:class` is a requirement that only search filleth: no call writeth it.
 -- `@_:class` is one a call may write and the body doth not name.
-parameter (TAt : TColon : rest) = do
-  (ty, remaining) <- requirementInputs (typeRoles (expression rest))
-  markClass ty
-  pure (Parameter Searched Nothing ty, remaining)
+parameter (TAt : TColon : rest) = requirementSlot rest
 parameter tokens@(at : _) | at `elem` [TAt, TSkip] = failAt tokens "implicit parameters require '@name:type', '@_:type', or '@:requirement'"
 parameter (token@(TIdent name) : TColon : rest) = namedParameter Explicit token name rest
 parameter tokens = first (Parameter Explicit Nothing) <$> typeRoles (expression tokens)
+
+requirementSlot :: Parser Parameter
+requirementSlot tokens = do
+  (ty, remaining) <- requirementInputs (typeRoles (expression tokens))
+  markClass ty
+  pure (Parameter Searched Nothing ty, remaining)
 
 -- a declared name is unqualified; `~` only reacheth an import.
 plainName :: [Token] -> String -> Result ()
@@ -786,7 +812,7 @@ lambda :: Parser Expression
 lambda (TRBrace : rest) = pure (Cases [], rest)
 lambda tokens = do
   (groups, remaining) <- caseGroups tokens
-  -- a repeated bare name may be a constructor, as in `{reflect, reflect ^ …}`,
+  -- a repeated bare name may be a constructor, as in `{=1, =1 ^ …}`,
   -- so such a row is a case function; elaboration rejecteth a variable bound
   -- twice once constructors are resolved.
   pure case groups of
@@ -915,6 +941,7 @@ block tokens = do
       ImportDeclaration {} -> Just "bring and show"
       ShownDeclaration {} -> Just "bring and show"
       ReExportDeclaration {} -> Just "bring and show"
+      HaveDeclaration {} -> Just "have declarations"
       _ -> Nothing
 
 -- successful speculative parses defer their events until a delimiter selecteth
@@ -1054,6 +1081,6 @@ recoveryHead :: String -> Token -> Bool
 recoveryHead source = boundary
   where
     boundary token =
-      token `elem` [TLet, TFix, TType, TRecord, TClass, TInstance, TAxiom, TImport, TExport, TYield]
+      token `elem` [TLet, TFix, TType, TRecord, TClass, TInstance, TAxiom, THave, TImport, TExport, TYield]
         && maybe False ((`Set.member` starts) . spanStart) (tokenSpan token)
     starts = Set.fromList (0 : [after | (character, after) <- zip source (drop 1 (scanl (+) 0 (map utf16Width source))), character `elem` "\n\r"])

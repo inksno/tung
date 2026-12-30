@@ -7,9 +7,9 @@ bring equal.tung
 bring finite/two.tung
 bring order/order_total_decidable.tung
 
-show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total, ‖, +, +_+,
-  zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+, +_·, zero_·,
-  ·_zero, -, -+, +_-, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘
+show ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·, ⊑_=, ⊑_total, ‖, +, +_+, zero, zero_+, +_zero,
+  ·, ·_·, one, one_·, ·_one, +_commute, ·_+, +_·, zero_·, ·_zero, -, -+, +-,
+  +_-, -_+, ∘, ∘_+, +_∘, ·_∘, one_∘
 
 ## a normed module: a module `M` over a totally ordered ring `R`, with a norm
 ## `‖` into `R`. the norm is never below `zero`, is `zero` at `zero` and
@@ -29,11 +29,10 @@ show class normed: [R: * out; M: *; *] R ring, R order_total_decidable,
 bizen: [@: R normed M; M hath_distance R] {
   a distance b              ^ (a -+ b) ‖,
   a distance_nonnegative b  ^ (a -+ b) ‖_nonnegative,
-  a distance_self           ^ ((_ ‖) leibnitz (a -+_cancel)) transit zero_‖,
+  a distance_self           ^ ((a -+_cancel) =¨ ‖) =· zero_‖,
   a distance_zero b at_zero ^ a -+_zero b ((a -+ b) ‖_zero at_zero),
-  a distance_commute b      ^
-    (((a -+ b) -_‖) symmetry) transit ((_ ‖) leibnitz (a -+_- b)),
-  a distance_triangle b c ^
-    ({d ^ (d ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))} leibnitz
-      ((a -+_transit b c) symmetry)) transit ((a -+ b) +_‖ (b -+ c))
+  a distance_commute b      ^ ((a -+ b) -_‖) =/· ((a -+_- b) =¨ ‖),
+  a distance_triangle b c   ^
+    (((a -+_transit b c) =/) =¨ {d ^ (d ‖) ⊑ (((a -+ b) ‖) + ((b -+ c) ‖))}) =·
+      ((a -+ b) +_‖ (b -+ c))
 }

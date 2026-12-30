@@ -22,35 +22,35 @@ bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) semigroupoid] {
     a source,  b target  ^ a edge b,
     _ target,  _ source  ^ 𝟘
   },
-  f ▽ @r @s @t g ^ match r, s, t {
-    _ source, _ source, _        ^ match f { reflect ^ g },
-    _ target, _ target, _        ^ match f { reflect ^ g },
-    _ source, _ target, _ target ^ match g { reflect ^ f },
+  f →· @r @s @t g ^ match r, s, t {
+    _ source, _ source, _        ^ match f { =1 ^ g },
+    _ target, _ target, _        ^ match f { =1 ^ g },
+    _ source, _ target, _ target ^ match g { =1 ^ f },
     _ source, _ target, _ source ^ match g {},
     _ target, _ source, _        ^ match f {}
   },
-  f ▽_▽ @r @s @t @u g h ^ match r, s, t, u {
-    _ source, _ source, _,        _ ^ match f { reflect ^ reflect },
-    _ target, _ target, _,        _ ^ match f { reflect ^ reflect },
-    _ source, _ target, _ target, _ ^ match g { reflect ^ reflect },
+  f →·_→· @r @s @t @u g h ^ match r, s, t, u {
+    _ source, _ source, _,        _ ^ match f { =1 ^ =1 },
+    _ target, _ target, _,        _ ^ match f { =1 ^ =1 },
+    _ source, _ target, _ target, _ ^ match g { =1 ^ =1 },
     _ source, _ target, _ source, _ ^ match g {},
     _ target, _ source, _,        _ ^ match f {}
   }
 }
 
 bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) category] {
-  identity @s ^ match s {
-    _ source ^ reflect,
-    _ target ^ reflect
+  →1 @s ^ match s {
+    _ source ^ =1,
+    _ target ^ =1
   },
-  f identity_▽ @s ^ match s {
-    _ source ^ reflect,
-    _ target ^ reflect
+  f →1_→· @s ^ match s {
+    _ source ^ =1,
+    _ target ^ =1
   },
-  f ▽_identity @s @t ^ match s, t {
-    _ source, _ source ^ match f { reflect ^ reflect },
-    _ target, _ target ^ match f { reflect ^ reflect },
-    _ source, _ target ^ reflect,
+  f →·_→1 @s @t ^ match s, t {
+    _ source, _ source ^ match f { =1 ^ =1 },
+    _ target, _ target ^ match f { =1 ^ =1 },
+    _ source, _ target ^ =1,
     _ target, _ source ^ match f {}
   }
 }
@@ -65,26 +65,22 @@ show let diagram
     a source ^ a from,
     b target ^ b onto
   }, f map @s @t ^ match s, t {
-    _ source, _ source ^ match f { reflect ^ category~identity },
-    _ target, _ target ^ match f { reflect ^ category~identity },
+    _ source, _ source ^ match f { =1 ^ →1 },
+    _ target, _ target ^ match f { =1 ^ →1 },
     _ source, _ target ^ f across,
     _ target, _ source ^ match f {}
-  }, identity_map @s ^ match s {
-    _ source ^ reflect,
-    _ target ^ reflect
-  }, f ▽_map @r @s @t g ^ match r, s, t {
+  }, →1_map @s ^ match s {
+    _ source ^ =1,
+    _ target ^ =1
+  }, f →·_map @r @s @t g ^ match r, s, t {
     _ source, _ source, _ source ^ match f {
-      reflect ^ match g { reflect ^ (category~identity identity_▽) symmetry }
+      =1 ^ match g { =1 ^ (→1 →1_→·) =/ }
     },
     _ target, _ target, _ target ^ match f {
-      reflect ^ match g { reflect ^ (category~identity identity_▽) symmetry }
+      =1 ^ match g { =1 ^ (→1 →1_→·) =/ }
     },
-    _ source, _ source, _ target ^ match f {
-      reflect ^ ((g across) identity_▽) symmetry
-    },
-    _ source, _ target, _ target ^ match g {
-      reflect ^ ((f across) ▽_identity) symmetry
-    },
+    _ source, _ source, _ target ^ match f { =1 ^ ((g across) →1_→·) =/ },
+    _ source, _ target, _ target ^ match g { =1 ^ ((f across) →·_→1) =/ },
     _ target, _ source, _        ^ match f {},
     _,        _ target, _ source ^ match g {}
   } }
@@ -97,14 +93,14 @@ show let cone_make
     @apex: object; to_source: [a: A; apex → (a from)];
     to_target: [b: B; apex → (b onto)];
     agree: [@a: A; @b: B; e: a edge b;
-      ((a to_source) ▽ (e across)) = (b to_target)];
+      ((a to_source) →· (e across)) = (b to_target)];
     (from diagram onto across) cone]
   ^ comatch { apex ^ apex, project @s ^ match s {
     a source ^ a to_source,
     b target ^ b to_target
   }, f natural @s @t ^ match s, t {
-    a source, _ source ^ match f { reflect ^ (a to_source) ▽_identity },
-    b target, _ target ^ match f { reflect ^ (b to_target) ▽_identity },
+    a source, _ source ^ match f { =1 ^ (a to_source) →·_→1 },
+    b target, _ target ^ match f { =1 ^ (b to_target) →·_→1 },
     _ source, _ target ^ f agree,
     _ target, _ source ^ match f {}
   } }
@@ -117,20 +113,19 @@ show let make
     top: (from diagram onto across) cone; near: [B; A];
     reach: [b: B; (b near) edge b];
     factor: [c: (from diagram onto across) cone; c.apex → top.apex];
-    factor_▽: [c: (from diagram onto across) cone; a: A;
-      ((c factor) ▽ (top.project @(a source))) = (c.project @(a source))];
+    factor_→·: [c: (from diagram onto across) cone; a: A;
+      ((c factor) →· (top.project @(a source))) = (c.project @(a source))];
     factor_unique: [@b: object; g, h: b → top.apex;
       agree: [a: A;
-        (g ▽ (top.project @(a source))) = (h ▽ (top.project @(a source)))];
+        (g →· (top.project @(a source))) = (h →· (top.project @(a source)))];
       g = h]; (from diagram onto across) limit]
-  ^ comatch { cone ^ top, factor ^ factor, c factor_▽ @s ^ match s {
-    a source ^ c factor_▽ a,
-    b target ^ >{transit,
-      ((c factor) ▽ _) leibnitz
-        (((b reach) (top.natural @((b near) source) @(b target))) symmetry),
-      ((c factor) ▽_▽ (top.project @((b near) source)) ((b reach) across))
-        symmetry,
-      (_ ▽ ((b reach) across)) leibnitz (c factor_▽ (b near)),
+  ^ comatch { cone ^ top, factor ^ factor, c factor_→· @s ^ match s {
+    a source ^ c factor_→· a,
+    b target ^ >{=·,
+      (((b reach) (top.natural @((b near) source) @(b target))) =/) =¨
+        ((c factor) →·),
+      ((c factor) →·_→· (top.project @((b near) source)) ((b reach) across)) =/,
+      (c factor_→· (b near)) =¨ (_ →· ((b reach) across)),
       (b reach) (c.natural @((b near) source) @(b target))
     }
   }, g factor_unique @b h agree ^ g factor_unique h {a ^ agree @(a source)} }

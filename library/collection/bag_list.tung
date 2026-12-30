@@ -11,6 +11,8 @@ bring order/order_computed_to_order.tung
 bring order/order_total_decidable.tung
 bring order/preorder.tung
 
+have A order_total_decidable
+
 # the entry lists behind `bag.tung`: an entry `a ⸴ k` counteth `a` `k next`
 # times, and the values strictly increase. a bag is known by its counts, so
 # every law of inclusion, `⊓`, and `⊔` cometh from the law of `ℕ` at each count.
@@ -18,83 +20,77 @@ bring order/preorder.tung
 ## the values of the entries.
 show let keys: [@A: *; (A ∧ ℕ) list; A list] ^ _ ¨ project₀
 
-show let keys_sorted: [@: A order_total_decidable; l: (A ∧ ℕ) list; 𝟚]
-  ^ (l keys) sorted
+show let keys_sorted: [l: (A ∧ ℕ) list; 𝟚] ^ (l keys) sorted
 
 ## how many times the entries count `a`: 0 when no entry is for `a`.
-show let count_entry: [@: A order_total_decidable; (A ∧ ℕ) list; A; ℕ] ^ {
-  empty,            _ ^ 0,
+show let count_entry: [(A ∧ ℕ) list; A; ℕ] ^ {
+  ∅,                _ ^ 0,
   (b ⸴ k) ‥ entry…, a ^ (a equal_computed b) if (k next) (entry… count_entry a)
 }
 
 # a value searched for is the first value, or lieth before it, or after it.
 let search
-  : [@: A order_total_decidable; @goal: *; c, a: A; equal: [c = a; goal];
+  : [@goal: *; c, a: A; equal: [c = a; goal];
     before: [(c ⊑ a) = yea; (a ⊑ c) = nay; (c equal_computed a) = nay; goal];
     after: [(c ⊑ a) = nay; (c equal_computed a) = nay; goal]; goal]
   ^ (c ⊑ a) inspect @𝟚 @{_ ^ goal} {
     yea, below ^ (a ⊑ c) inspect @𝟚 @{_ ^ goal} {
       yea, above ^ (c ⊑_= a below above) equal,
-      nay, above ^
-        below before above (((_ if (a ⊑ c) nay) leibnitz below) transit above)
+      nay, above ^ below before above ((below =¨ (_ if (a ⊑ c) nay)) =· above)
     },
-    nay, below ^ below after ((_ if (a ⊑ c) nay) leibnitz below)
+    nay, below ^ below after (below =¨ (_ if (a ⊑ c) nay))
   }
 
 let count_equal
-  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list;
-    (((a ⸴ k) ‥ e) count_entry a) = (k next)]
-  ^ (_ if (k next) (e count_entry a)) leibnitz
-    ((a ⊑ a) both_yea (a ⊑ a) (a ⊑_reflect) (a ⊑_reflect))
+  : [a: A; k: ℕ; e: (A ∧ ℕ) list; (((a ⸴ k) ‥ e) count_entry a) = (k next)]
+  ^ ((a ⊑ a) both_yea (a ⊑ a) (a ⊑1) (a ⊑1)) =¨
+    (_ if (k next) (e count_entry a))
 
 let count_apart
-  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list; c: A;
-    apart: (c equal_computed a) = nay;
+  : [a: A; k: ℕ; e: (A ∧ ℕ) list; c: A; apart: (c equal_computed a) = nay;
     (((a ⸴ k) ‥ e) count_entry c) = (e count_entry c)]
-  ^ (_ if (k next) (e count_entry c)) leibnitz apart
+  ^ apart =¨ (_ if (k next) (e count_entry c))
 
 ## what is not among the values is counted 0 times.
 show let count_absent
-  : [@: A order_total_decidable; e: (A ∧ ℕ) list; c: A;
-    held: (e keys_sorted) = yea; absent: ((e keys) containeth c) = nay;
-    (e count_entry c) = 0]
+  : [e: (A ∧ ℕ) list; c: A; held: (e keys_sorted) = yea;
+    absent: ((e keys) containeth c) = nay; (e count_entry c) = 0]
   ^ match e {
-    empty              ^ reflect,
+    ∅                  ^ =1,
     (a ⸴ k) ‥ leftover ^ (
       let leftover_sorted ^ a tail_sorted (leftover keys) held
       yield c search a {
-        equal ^ match (((((((a ⸴ k) ‥ leftover) keys) containeth) leibnitz
-          equal) transit (a contain_first (leftover keys)))
-          symmetry) transit absent {}
+        equal ^ match (((equal =¨ ((((a ⸴ k) ‥ leftover) keys) containeth)) =·
+          (a contain_first (leftover keys))) =/) =· absent {}
       } {
         below, _, apart ^
-          (a count_apart k leftover c apart) transit
+          (a count_apart k leftover c apart) =·
             (leftover count_absent c leftover_sorted
               (a above_absent (leftover keys) c
                 ((a above (leftover keys)) yea_if_fore ((leftover keys) sorted)
                   held) below))
       } {
         after, apart ^
-          (a count_apart k leftover c apart) transit
+          (a count_apart k leftover c apart) =·
             (leftover count_absent c leftover_sorted
-              ((((_ if (a ⊑ c) ((leftover keys) containeth c)) leibnitz after)
-                symmetry) transit absent))
+              ((after =¨ (_ if (a ⊑ c) ((leftover keys) containeth c))) =/·
+                absent))
       }
     )
   }
 
 # the first value is counted by no later entry.
 let tail_absent
-  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list;
-    held: (((a ⸴ k) ‥ e) keys_sorted) = yea; (e count_entry a) = 0]
+  : [a: A; k: ℕ; e: (A ∧ ℕ) list; held: (((a ⸴ k) ‥ e) keys_sorted) = yea;
+    (e count_entry a) = 0]
   ^ e count_absent a (a tail_sorted (e keys) held)
     (a above_absent (e keys) a
-      ((a above (e keys)) yea_if_fore ((e keys) sorted) held) (a ⊑_reflect))
+      ((a above (e keys)) yea_if_fore ((e keys) sorted) held) (a ⊑1))
 
 # entries that count alike have tails that count alike, if the first value is
 # the same.
 let tail_equal
-  : [@: A order_total_decidable; a: A; k, m: ℕ; e₀, e₁: (A ∧ ℕ) list;
+  : [a: A; k, m: ℕ; e₀, e₁: (A ∧ ℕ) list;
     fore: (((a ⸴ k) ‥ e₀) keys_sorted) = yea;
     hind: (((a ⸴ m) ‥ e₁) keys_sorted) = yea;
     equal: [c: A;
@@ -104,71 +100,66 @@ let tail_equal
     let apart
       : [apart: (c equal_computed a) = nay;
         (e₀ count_entry c) = (e₁ count_entry c)]
-      ^ >{transit,
-        (a count_apart k e₀ c apart) symmetry,
+      ^ >{=·,
+        (a count_apart k e₀ c apart) =/,
         c equal,
         a count_apart m e₁ c apart
       }
     yield c search a {
       equal ^
-        (equal symmetry) rewrite @A @a @c @{
+        (equal =/) rewrite @A @a @c @{
           d ^ (e₀ count_entry d) = (e₁ count_entry d)
-        }
-          ((a tail_absent k e₀ fore) transit
-            ((a tail_absent m e₁ hind) symmetry))
+        } ((a tail_absent k e₀ fore) =·/ (a tail_absent m e₁ hind))
     } {_, _, k ^ k apart} {_, k ^ k apart}
   )
 
 # a value counted at all is not before the first.
 let first_below
-  : [@: A order_total_decidable; a: A; k: ℕ; e: (A ∧ ℕ) list; c: A; n: ℕ;
+  : [a: A; k: ℕ; e: (A ∧ ℕ) list; c: A; n: ℕ;
     held: (((a ⸴ k) ‥ e) keys_sorted) = yea;
     counted: (((a ⸴ k) ‥ e) count_entry c) = (n next); (a ⊑ c) = yea]
-  ^ c search a {equal ^ ((a ⊑) leibnitz equal) transit (a ⊑_reflect)} {
+  ^ c search a {equal ^ (equal =¨ (a ⊑)) =· (a ⊑1)} {
     below, above, _ ^ match ((((a ⸴ k) ‥ e) count_absent c held
-      (((_ if (a ⊑ c) ((e keys) containeth c)) leibnitz below) transit above))
-      symmetry) transit counted {}
+      ((below =¨ (_ if (a ⊑ c) ((e keys) containeth c))) =· above))
+      =/) =· counted {}
   } {after, _ ^ c ⊑_flip a after}
 
 ## entries that count every value alike are the same entries.
 show let extend
-  : [@: A order_total_decidable; e₀, e₁: (A ∧ ℕ) list;
-    fore: (e₀ keys_sorted) = yea; hind: (e₁ keys_sorted) = yea;
+  : [e₀, e₁: (A ∧ ℕ) list; fore: (e₀ keys_sorted) = yea;
+    hind: (e₁ keys_sorted) = yea;
     equal: [c: A; (e₀ count_entry c) = (e₁ count_entry c)]; e₀ = e₁]
   ^ match e₀, e₁ {
-    empty, empty ^ reflect,
-    empty, (b ⸴ m) ‥ b… ^ match (b equal) transit (b count_equal m b…) {},
-    (a ⸴ k) ‥ a…, empty ^ match ((a equal) symmetry) transit (a count_equal k
-      a…) {},
+    ∅, ∅ ^ =1,
+    ∅, (b ⸴ m) ‥ b… ^ match (b equal) =· (b count_equal m b…) {},
+    (a ⸴ k) ‥ a…, ∅ ^ match ((a equal) =/) =· (a count_equal k a…) {},
     (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^ (
       let head: a = b
         ^ a ⊑_= b
-          (a first_below k a… b m fore ((b equal) transit (b count_equal m b…)))
-          (b first_below m b… a k hind
-            (((a equal) symmetry) transit (a count_equal k a…)))
+          (a first_below k a… b m fore ((b equal) =· (b count_equal m b…)))
+          (b first_below m b… a k hind ((a equal) =/· (a count_equal k a…)))
       let hind′: (((a ⸴ m) ‥ b…) keys_sorted) = yea
-        ^ (head symmetry) rewrite @A @b @a @{
-          d ^ (((d ⸴ m) ‥ b…) keys_sorted) = yea
-        } hind
+        ^ (head =/) rewrite @A @b @a @{d ^ (((d ⸴ m) ‥ b…) keys_sorted) = yea}
+          hind
       let equal′
         : [c: A;
           (((a ⸴ k) ‥ a…) count_entry c) = (((a ⸴ m) ‥ b…) count_entry c)]
-        ^ (head symmetry) rewrite @A @b @a @{
+        ^ (head =/) rewrite @A @b @a @{
           d ^ (((a ⸴ k) ‥ a…) count_entry c) = (((d ⸴ m) ‥ b…) count_entry c)
         } (c equal)
-      let often: k = m ^ >{transit,
-        (a count_equal k a…) symmetry,
+      let often: k = m ^ >{=·,
+        (a count_equal k a…) =/,
         a equal′,
         a count_equal m b…
-      } natural~next_injective
+      } next_injective
       let tails: a… = b…
         ^ a… extend b… (a tail_sorted (a… keys) fore)
           (a tail_sorted (b… keys) hind′)
           (a tail_equal k m a… b… fore hind′ equal′)
-      yield >{transit,
-        ((a ⸴ k) ‥) leibnitz tails,
-        {n ^ (a ⸴ n) ‥ b…} leibnitz often,
-        {d ^ (d ⸴ m) ‥ b…} leibnitz head
+      yield >{=·,
+        tails =¨ ((a ⸴ k) ‥),
+        often =¨ {n ^ (a ⸴ n) ‥ b…},
+        head =¨ {d ^ (d ⸴ m) ‥ b…}
       }
     )
   }
@@ -181,18 +172,16 @@ let put_first: [@A: *; a: A; ℕ; (A ∧ ℕ) list; (A ∧ ℕ) list] ^ {
 
 ## the entries counting each value of the list `f` times, without those counted
 ## 0 times.
-show let tabulate: [@: A order_total_decidable; A list; [A; ℕ]; (A ∧ ℕ) list]
-  ^ {
-    empty,  _ ^ empty,
-    a ‥ a…, f ^ a put_first (a f) (a… tabulate f)
-  }
+show let tabulate: [A list; [A; ℕ]; (A ∧ ℕ) list] ^ {
+  ∅,      _ ^ ∅,
+  a ‥ a…, f ^ a put_first (a f) (a… tabulate f)
+}
 
 let tabulate_above
-  : [@: A order_total_decidable; b: A; l: A list; f: [A; ℕ];
-    held: (l sorted) = yea; below: (b above l) = yea;
-    (b above ((l tabulate f) keys)) = yea]
+  : [b: A; l: A list; f: [A; ℕ]; held: (l sorted) = yea;
+    below: (b above l) = yea; (b above ((l tabulate f) keys)) = yea]
   ^ match l {
-    empty  ^ reflect,
+    ∅      ^ =1,
     a ‥ a… ^ (
       let first ^ (b tight a) yea_if_fore (b above a…) below
       let leftover
@@ -207,10 +196,10 @@ let tabulate_above
   }
 
 show let tabulate_sorted
-  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; held: (l sorted) = yea;
+  : [l: A list; f: [A; ℕ]; held: (l sorted) = yea;
     ((l tabulate f) keys_sorted) = yea]
   ^ match l {
-    empty  ^ reflect,
+    ∅      ^ =1,
     a ‥ a… ^ (
       let leftover ^ a… tabulate_sorted f (a tail_sorted a… held)
       let above_leftover
@@ -226,44 +215,42 @@ show let tabulate_sorted
   }
 
 let put_first_apart
-  : [@: A order_total_decidable; a: A; n: ℕ; e: (A ∧ ℕ) list; c: A;
-    apart: (c equal_computed a) = nay;
+  : [a: A; n: ℕ; e: (A ∧ ℕ) list; c: A; apart: (c equal_computed a) = nay;
     ((a put_first n e) count_entry c) = (e count_entry c)]
   ^ match n {
-    0      ^ reflect,
+    0      ^ =1,
     k next ^ a count_apart k e c apart
   }
 
 let put_first_equal
-  : [@: A order_total_decidable; a: A; n: ℕ; e: (A ∧ ℕ) list;
-    none: [n = 0; (e count_entry a) = 0]; ((a put_first n e) count_entry a) = n]
+  : [a: A; n: ℕ; e: (A ∧ ℕ) list; none: [n = 0; (e count_entry a) = 0];
+    ((a put_first n e) count_entry a) = n]
   ^ match n {
-    0      ^ reflect none,
+    0      ^ =1 none,
     k next ^ a count_equal k e
   }
 
 let tabulate_none
-  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; c: A; none: (c f) = 0;
+  : [l: A list; f: [A; ℕ]; c: A; none: (c f) = 0;
     ((l tabulate f) count_entry c) = 0]
   ^ match l {
-    empty  ^ reflect,
+    ∅      ^ =1,
     a ‥ a… ^ (
       let leftover ^ a… tabulate_none f c none
       let apart
         : [apart: (c equal_computed a) = nay;
           (((a ‥ a…) tabulate f) count_entry c) = 0]
-        ^ (a put_first_apart (a f) (a… tabulate f) c apart) transit leftover
+        ^ (a put_first_apart (a f) (a… tabulate f) c apart) =· leftover
       yield c search a {
         equal ^
           none
-            ((equal symmetry) rewrite @A @a @c @{
+            ((equal =/) rewrite @A @a @c @{
               d ^
                 [(d f) = 0; ((a… tabulate f) count_entry d) = 0;
                   ((a put_first (a f) (a… tabulate f)) count_entry d) = 0]
             } {
               zero, other ^
-                (a put_first_equal (a f) (a… tabulate f) {_ ^ other}) transit
-                  zero
+                (a put_first_equal (a f) (a… tabulate f) {_ ^ other}) =· zero
             }) leftover
       } {_, _, k ^ k apart} {_, k ^ k apart}
     )
@@ -272,72 +259,67 @@ let tabulate_none
 ## a tabulated value is counted `f` times, if the list hath every value that is
 ## not counted 0 times.
 show let tabulate_count
-  : [@: A order_total_decidable; l: A list; f: [A; ℕ]; c: A;
-    absent: [(l containeth c) = nay; (c f) = 0];
+  : [l: A list; f: [A; ℕ]; c: A; absent: [(l containeth c) = nay; (c f) = 0];
     ((l tabulate f) count_entry c) = (c f)]
   ^ match l {
-    empty  ^ (reflect absent) symmetry,
+    ∅      ^ (=1 absent) =/,
     a ‥ a… ^
       c search a {
         equal ^
-          (equal symmetry) rewrite @A @a @c @{
+          (equal =/) rewrite @A @a @c @{
             d ^ (((a ‥ a…) tabulate f) count_entry d) = (d f)
           } (a put_first_equal (a f) (a… tabulate f) (a… tabulate_none f a))
       } {
         below, above, _ ^ (
           let none
-            ^ (((_ if (a ⊑ c) (a… containeth c)) leibnitz below) transit above)
-              absent
-          yield ((a ‥ a…) tabulate_none f c none) transit (none symmetry)
+            ^ ((below =¨ (_ if (a ⊑ c) (a… containeth c))) =· above) absent
+          yield ((a ‥ a…) tabulate_none f c none) =·/ none
         )
       } {
         after, apart ^
-          (a put_first_apart (a f) (a… tabulate f) c apart) transit
+          (a put_first_apart (a f) (a… tabulate f) c apart) =·
             (a… tabulate_count f c {
               missing ^
-                (((_ if (a ⊑ c) (a… containeth c)) leibnitz after) transit
-                  missing) absent
+                ((after =¨ (_ if (a ⊑ c) (a… containeth c))) =· missing) absent
             })
       }
   }
 
 ## each entry counteth its value at most `f` times.
 show let within: [@A: *; (A ∧ ℕ) list; [A; ℕ]; 𝟚] ^ {
-  empty,            _ ^ yea,
+  ∅,                _ ^ yea,
   (a ⸴ k) ‥ entry…, f ^ ((k next) ⊑ (a f)) if (entry… within f) nay
 }
 
 show let within_≤
-  : [@: A order_total_decidable; e: (A ∧ ℕ) list; f: [A; ℕ];
-    held: (e within f) = yea; c: A; (e count_entry c) ≤ (c f)]
+  : [e: (A ∧ ℕ) list; f: [A; ℕ]; held: (e within f) = yea; c: A;
+    (e count_entry c) ≤ (c f)]
   ^ match e {
-    empty              ^ 0 ⊑_≤ (c f) reflect,
+    ∅                  ^ 0 ⊑_≤ (c f) =1,
     (a ⸴ k) ‥ leftover ^ (
       let first ^ ((k next) ⊑ (a f)) yea_if_fore (leftover within f) held
       let apart
         : [apart: (c equal_computed a) = nay;
           (((a ⸴ k) ‥ leftover) count_entry c) ≤ (c f)]
-        ^ ((a count_apart k leftover c apart) symmetry) rewrite @ℕ @ @ @(_ ≤
-          (c f))
+        ^ ((a count_apart k leftover c apart) =/) rewrite @ℕ @ @ @(_ ≤ (c f))
           (leftover within_≤ f
             (((k next) ⊑ (a f)) yea_if_hind (leftover within f) held) c)
       yield c search a {
         equal ^
-          (equal symmetry) rewrite @A @a @c @{
+          (equal =/) rewrite @A @a @c @{
             d ^ (((a ⸴ k) ‥ leftover) count_entry d) ≤ (d f)
           }
-            (((a count_equal k leftover) symmetry) rewrite @ℕ @ @ @(_ ≤ (a f))
+            (((a count_equal k leftover) =/) rewrite @ℕ @ @ @(_ ≤ (a f))
               ((k next) ⊑_≤ (a f) first))
       } {_, _, k ^ k apart} {_, k ^ k apart}
     )
   }
 
 show let ≤_within
-  : [@: A order_total_decidable; e: (A ∧ ℕ) list; f: [A; ℕ];
-    sorted: (e keys_sorted) = yea; below: [c: A; (e count_entry c) ≤ (c f)];
-    (e within f) = yea]
+  : [e: (A ∧ ℕ) list; f: [A; ℕ]; sorted: (e keys_sorted) = yea;
+    below: [c: A; (e count_entry c) ≤ (c f)]; (e within f) = yea]
   ^ match e {
-    empty              ^ reflect,
+    ∅                  ^ =1,
     (a ⸴ k) ‥ leftover ^ (
       let first
         ^ (k next) ≤_⊑ (a f)
@@ -350,11 +332,9 @@ show let ≤_within
             (c below)
         yield c search a {
           equal ^
-            (equal symmetry) rewrite @A @a @c @{
-              d ^ (leftover count_entry d) ≤ (d f)
-            }
-              (((a tail_absent k leftover sorted) symmetry) rewrite @ℕ @ @ @(_ ≤
-                (a f)) (0 ⊑_≤ (a f) reflect))
+            (equal =/) rewrite @A @a @c @{d ^ (leftover count_entry d) ≤ (d f)}
+              (((a tail_absent k leftover sorted) =/) rewrite @ℕ @ @ @(_ ≤
+                (a f)) (0 ⊑_≤ (a f) =1))
         } {_, _, k ^ k apart} {_, k ^ k apart}
       )
       yield ((k next) ⊑ (a f)) both_yea (leftover within f) first

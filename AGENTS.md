@@ -48,7 +48,7 @@ the prose in the owning document.
   words, a germanic word where one naturally fitteth, otherwise the common
   word. haskell and tooling identifiers use conventional compiler terms.
 - a name putteth a namespace-like part first, then the concept it owneth,
-  then qualifiers: `⊑_reflect` is `⊑`'s `reflect`, `effect_bind` is
+  then qualifiers: `⊑_total` is `⊑`'s `total`, `effect_bind` is
   `effect`'s `bind`. a name that spelleth an expression keepeth the
   expression's term order, as `unit_bind` or `zero_+`, and a conversion
   stayeth `a_to_b`.
@@ -56,8 +56,8 @@ the prose in the owning document.
   `ring_complex.tung` saith that complex numbers are a ring, `continuum_real`
   that the real line is a continuum, and `ring_commutative` is a kind of ring.
 - a compound declared name keepeth each term's own spelling, including symbols:
-  `≍_to_=`, `≍_reflect`, and `⊑_=`. ordinary word-named terms such as
-  `identity` keep their spelling too, as in `map_identity`. how a term
+  `≍_to_=`, `⊑_total`, and `⊑_=`. ordinary word-named terms such as
+  `unit` keep their spelling too, as in `bind_unit`. how a term
   that saith something is spelled there, [`naming.md`](naming.md) telleth.
 - a name doth not repeat its module's file name: a shown name is read
   qualified, so `a.tung` showeth `to_b`, read `a~to_b`, not `a_to_b`. the
@@ -124,8 +124,10 @@ before handoff:
 
 `TUNG_TEST_GROUP="parse type"` selecteth compiler groups; the names are listed in
 `tongue/test/Main.hs`. `TUNG_TEST_PROGRESS=1` printeth each case number. the
-`evaluate` and `standard` groups take several minutes because many cases
-check library imports; run narrow groups while iterating. editor tests
+first run after a compiler change checketh the whole library, which taketh
+minutes; it is saved, so later runs check only edited modules and what
+bringeth them. run narrow groups while iterating, and the whole round once
+before handoff. editor tests
 need a built compiler: `TUNG_EXECUTABLE=$(cd tongue && cabal list-bin exe:tung)
 npm test --workspace=tung-vscode`.
 

@@ -3,30 +3,28 @@ bring oid/category.tung
 
 ## functor.
 show bundle ⇒: [A, B: *; @: A category; @: B category; *] {
-  object      : [A; B],
-  map         : [@a₀, @a₁: A; a₀ → a₁; (a₀ object) → (a₁ object)],
-  identity_map: [@a: A; ((category~identity @A @ @a) map) = category~identity],
-  ▽_map       : [@a₀, @a₁, @a₂: A; f₀: a₀ → a₁; f₁: a₁ → a₂;
-    ((f₀ ▽ f₁) map) = ((f₀ map) ▽ (f₁ map))]
+  object: [A; B],
+  map   : [@a₀, @a₁: A; a₀ → a₁; (a₀ object) → (a₁ object)],
+  →1_map: [@a: A; ((→1 @A @ @a) map) = →1],
+  →·_map: [@a₀, @a₁, @a₂: A; f₀: a₀ → a₁; f₁: a₁ → a₂;
+    ((f₀ →· f₁) map) = ((f₀ map) →· (f₁ map))]
 }
 
 ## functor composition.
-show let ▷
+show let ⇒·
   : [@: A category; @: B category; @: C category; f: A ⇒ B; g: B ⇒ C; A ⇒ C]
   ^ comatch {
-    a object        ^ (a f.object) g.object,
-    h map           ^ (h f.map) g.map,
-    identity_map @a ^
-      (g.map leibnitz (f.identity_map @a)) transit
-        (g.identity_map @(a f.object)),
-    h₀ ▽_map h₁ ^
-      (g.map leibnitz (h₀ f.▽_map h₁)) transit ((h₀ f.map) g.▽_map (h₁ f.map))
+    a object     ^ (a f.object) g.object,
+    h map        ^ (h f.map) g.map,
+    →1_map @a    ^ ((f.→1_map @a) =¨ g.map) =· (g.→1_map @(a f.object)),
+    h₀ →·_map h₁ ^
+      ((h₀ f.→·_map h₁) =¨ g.map) =· ((h₀ f.map) g.→·_map (h₁ f.map))
   }
 
 ## the identity functor.
-show let identity: [@: A category; A ⇒ A] ^ comatch {
-  a object        ^ a,
-  h map           ^ h,
-  identity_map @a ^ reflect,
-  h₀ ▽_map h₁     ^ reflect
+show let ⇒1: [@: A category; A ⇒ A] ^ comatch {
+  a object     ^ a,
+  h map        ^ h,
+  →1_map @a    ^ =1,
+  h₀ →·_map h₁ ^ =1
 }

@@ -8,50 +8,48 @@ bring oid/category_set.tung
 show bundle ≅: [@: object category; a, b: object; *] {
   forth     : a → b,
   back      : b → a,
-  forth_back: (forth ▽ back) = (category~identity @object @ @a),
-  back_forth: (back ▽ forth) = (category~identity @object @ @b)
+  forth_back: (forth →· back) = (→1 @object @ @a),
+  back_forth: (back →· forth) = (→1 @object @ @b)
 }
 
-## every object is isomorphic to itself by `identity`.
-show let ≅_reflect: [@: object category; @a: object; a ≅ a] ^ comatch {
-  forth      ^ category~identity,
-  back       ^ category~identity,
-  forth_back ^ category~identity identity_▽,
-  back_forth ^ category~identity identity_▽
+## every object is isomorphic to itself by `→1`.
+show let ≅1: [@: object category; @a: object; a ≅ a] ^ comatch {
+  forth      ^ →1,
+  back       ^ →1,
+  forth_back ^ →1 →1_→·,
+  back_forth ^ →1 →1_→·
 }
 
 ## an isomorphism turned around is an isomorphism.
-show let ≅_symmetry: [@: object category; @a, @b: object; i: a ≅ b; b ≅ a]
-  ^ comatch {
-    forth      ^ i.back,
-    back       ^ i.forth,
-    forth_back ^ i.back_forth,
-    back_forth ^ i.forth_back
-  }
+show let ≅/: [@: object category; @a, @b: object; i: a ≅ b; b ≅ a] ^ comatch {
+  forth      ^ i.back,
+  back       ^ i.forth,
+  forth_back ^ i.back_forth,
+  back_forth ^ i.forth_back
+}
 
 ## two isomorphisms in a row compose to an isomorphism.
-show let ≅_transit
-  : [@: object category; @a, @b, @c: object; i: a ≅ b; j: b ≅ c; a ≅ c]
+show let ≅·: [@: object category; @a, @b, @c: object; i: a ≅ b; j: b ≅ c; a ≅ c]
   ^ (
     let f ^ i.forth
     let g ^ i.back
     let h ^ j.forth
     let k ^ j.back
     yield comatch {
-      forth      ^ f ▽ h,
-      back       ^ k ▽ g,
-      forth_back ^ >{transit,
-        ((f ▽ h) ▽_▽ k g) symmetry,
-        (_ ▽ g) leibnitz (f ▽_▽ h k),
-        {e ^ (f ▽ e) ▽ g} leibnitz j.forth_back,
-        (_ ▽ g) leibnitz (f ▽_identity),
+      forth      ^ f →· h,
+      back       ^ k →· g,
+      forth_back ^ >{=·,
+        ((f →· h) →·_→· k g) =/,
+        (f →·_→· h k) =¨ (_ →· g),
+        j.forth_back =¨ {e ^ (f →· e) →· g},
+        (f →·_→1) =¨ (_ →· g),
         i.forth_back
       },
-      back_forth ^ >{transit,
-        ((k ▽ g) ▽_▽ f h) symmetry,
-        (_ ▽ h) leibnitz (k ▽_▽ g f),
-        {e ^ (k ▽ e) ▽ h} leibnitz i.back_forth,
-        (_ ▽ h) leibnitz (k ▽_identity),
+      back_forth ^ >{=·,
+        ((k →· g) →·_→· f h) =/,
+        (k →·_→· g f) =¨ (_ →· h),
+        i.back_forth =¨ {e ^ (k →· e) →· h},
+        (k →·_→1) =¨ (_ →· h),
         j.back_forth
       }
     }
@@ -64,46 +62,43 @@ show let ≅_map
   ^ comatch {
     forth      ^ (i.forth F.map),
     back       ^ (i.back F.map),
-    forth_back ^ >{transit,
-      (i.forth F.▽_map i.back) symmetry,
-      F.map leibnitz i.forth_back,
-      F.identity_map
+    forth_back ^ >{=·,
+      (i.forth F.→·_map i.back) =/,
+      i.forth_back =¨ F.map,
+      F.→1_map
     },
-    back_forth ^ >{transit,
-      (i.back F.▽_map i.forth) symmetry,
-      F.map leibnitz i.back_forth,
-      F.identity_map
+    back_forth ^ >{=·,
+      (i.back F.→·_map i.forth) =/,
+      i.back_forth =¨ F.map,
+      F.→1_map
     }
   }
 
 let make
-  : [@: object category; @a, @b: object; f: a → b; g: b → a;
-    f_g: (f ▽ g) = category~identity; g_f: (g ▽ f) = category~identity; a ≅ b]
+  : [@: object category; @a, @b: object; f: a → b; g: b → a; f_g: (f →· g) = →1;
+    g_f: (g →· f) = →1; a ≅ b]
   ^ comatch { forth ^ f, back ^ g, forth_back ^ f_g, back_forth ^ g_f }
 
 let make_extend
   : [@: object category_set; @a, @b: object; @f₀, @f₁: a → b; @g₀, @g₁: b → a;
-    f_=: f₀ = f₁; g_=: g₀ = g₁; f₀_g₀: (f₀ ▽ g₀) = category~identity;
-    g₀_f₀: (g₀ ▽ f₀) = category~identity; f₁_g₁: (f₁ ▽ g₁) = category~identity;
-    g₁_f₁: (g₁ ▽ f₁) = category~identity;
+    f_=: f₀ = f₁; g_=: g₀ = g₁; f₀_g₀: (f₀ →· g₀) = →1; g₀_f₀: (g₀ →· f₀) = →1;
+    f₁_g₁: (f₁ →· g₁) = →1; g₁_f₁: (g₁ →· f₁) = →1;
     (f₀ make g₀ f₀_g₀ g₀_f₀) = (f₁ make g₁ f₁_g₁ g₁_f₁)]
   ^ match f_=, g_= {
-    reflect, reflect ^
-      (f₀ make g₀) equal~leibnitz_both
-        ((f₀_g₀ (→_is_set =_is_proposition) f₁_g₁) ≡_to_=)
-        ((g₀_f₀ (→_is_set =_is_proposition) g₁_f₁) ≡_to_=)
+    =1, =1 ^
+      ((f₀_g₀ (→_is_set =_is_proposition) f₁_g₁) ≡_to_=) =¨_both
+        ((g₀_f₀ (→_is_set =_is_proposition) g₁_f₁) ≡_to_=) (f₀ make g₀)
   }
 
 ## where morphisms form sets, an isomorphism is known by its `forth`.
 show let ≅_agree
   : [@: object category_set; @a, @b: object; i, j: a ≅ b;
     forth_=: i.forth = j.forth; i = j]
-  ^ forth_= make_extend >{equal~transit,
-    (i.back ▽_identity) equal~symmetry,
-    (i.back ▽ _) equal~leibnitz (j.forth_back equal~symmetry),
-    (i.back ▽_▽ j.forth j.back) equal~symmetry,
-    (_ ▽ j.back) equal~leibnitz
-      ((i.back ▽ _) equal~leibnitz (forth_= equal~symmetry)),
-    (_ ▽ j.back) equal~leibnitz i.back_forth,
-    j.back identity_▽
+  ^ forth_= make_extend >{=·,
+    (i.back →·_→1) =/,
+    (j.forth_back =/) =¨ (i.back →·),
+    (i.back →·_→· j.forth j.back) =/,
+    <{=¨, forth_= =/, (i.back →·), (_ →· j.back)},
+    i.back_forth =¨ (_ →· j.back),
+    j.back →1_→·
   } i.forth_back i.back_forth j.forth_back j.back_forth

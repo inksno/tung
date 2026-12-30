@@ -227,6 +227,9 @@ data Declaration
     ShownDeclaration Declaration
   | -- `show a, b` publisheth visible names, including imported ones.
     ReExportDeclaration [String]
+  | -- `have R ring` or `have @A, @B: *` shareth inputs with the declarations
+    -- after it: `Tung.Source.Have` writeth them into the headers.
+    HaveDeclaration [Parameter]
   | -- `axiom name:type` assumeth a constant of a type without a proof.
     AssumptionDeclaration
       { assumptionName :: String,

@@ -31,34 +31,34 @@ bring number/natural.tung
 bundle singular: [@: R field; @n: ℕ; A: R matrix n n; *] {
   main        : [n natural_below; R],
   main_nonzero: main ≠ hath_zero~zero,
-  law         : (A act main) = hath_zero~zero
+  law         : (main act A) = hath_zero~zero
 }
 
 let one_act
   : [@: R ring; @n: ℕ; k: [n natural_below; R];
-    ((one @(R matrix n n)) act k) = k]
+    (k act (one @(R matrix n n))) = k]
   ^ (n Σ_kronecker _ k) equal~extend
 
 let act_zero
   : [@: R ring_commutative; @n: ℕ; A: R matrix n n;
-    (A act hath_zero~zero) = hath_zero~zero]
+    (hath_zero~zero act A) = hath_zero~zero]
   ^ {
     i ^
       (n Σ_agree {j ^ (i A.at j) · hath_zero~zero} {_ ^ hath_zero~zero} {
         j ^ (i A.at j) ·_zero
-      }) transit (n Σ_zero)
+      }) =· (n Σ_zero)
   } equal~extend
 
 # a matrix with a reciprocal on the left sendeth only zero to zero.
 let undone
   : [@: R ring_commutative; @n: ℕ; A, B: R matrix n n; flip: (B · A) = one;
-    k: [n natural_below; R]; sent: (A act k) = hath_zero~zero;
+    k: [n natural_below; R]; sent: (k act A) = hath_zero~zero;
     k = hath_zero~zero]
-  ^ >{transit,
-    (k one_act) symmetry,
-    {C: R matrix n n ^ C act k} leibnitz (flip symmetry),
+  ^ >{=·,
+    (k one_act) =/,
+    (flip =/) =¨ {C: R matrix n n ^ k act C},
     B multiply_act A k,
-    (B act) leibnitz sent,
+    sent =¨ (_ act B),
     B act_zero
   }
 
@@ -77,7 +77,7 @@ let only_zero
     b: R basis_subspace part k; none: k = 0; a: [n natural_below; R];
     held: a part; a = hath_zero~zero]
   ^ match k {
-    0              ^ (a b.reach held).reach symmetry,
+    0              ^ (a b.reach held).reach =/,
     _ natural~next ^ match none {}
   }
 
@@ -85,24 +85,23 @@ let only_zero
 let act_reach
   : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
     @n: ℕ; A: R matrix n n; s: R subspaces A; none: s.null = 0;
-    b: [n natural_below; R]; (A act) fibre b]
+    b: [n natural_below; R]; (_ act A) fibre b]
   ^ (
     let none_transpose: s.null_transpose = 0
-      ^ s.rank natural~+_cancel s.null_transpose 0 >{transit,
-        s.null_transpose semiring~+_commute s.rank,
+      ^ s.rank natural~+_cancel s.null_transpose 0 >{=·,
+        s.null_transpose +_commute s.rank,
         s.rank_+_null_transpose,
-        s.rank_+_null symmetry,
-        (s.rank +) leibnitz none,
-        s.rank semiring~+_commute 0
+        s.rank_+_null =/,
+        none =¨ (s.rank +),
+        s.rank +_commute 0
       }
     yield decide orthogonal_in_image A b {
       c, sent ^
-        ((b dot) leibnitz
-          (s.null_transpose only_zero s.kernel_transpose none_transpose c sent))
-          transit
+        ((s.null_transpose only_zero s.kernel_transpose none_transpose c sent)
+          =¨ (b dot)) =·
           ((n Σ_agree {i ^ (i b) · hath_zero~zero} {_ ^ hath_zero~zero} {
             i ^ (i b) ·_zero
-          }) transit (n Σ_zero))
+          }) =· (n Σ_zero))
     }
   )
 
@@ -120,14 +119,14 @@ let determinant_nonzero
       let whole: (A · B) = one
         ^ (A · B) matrix~extend one {
           i, j ^
-            ({c: [n natural_below; R] ^ i c} leibnitz
-              ((j (n standard)) reach).reach) transit (j kronecker_symmetry i)
+            (((j (n standard)) reach).reach =¨ {c: [n natural_below; R] ^ i c})
+              =· (j kronecker_symmetry i)
         }
-      yield >{transit,
-        (determinant_one @R @n) symmetry,
-        determinant leibnitz (whole symmetry),
+      yield >{=·,
+        (determinant_one @R @n) =/,
+        (whole =/) =¨ determinant,
         A determinant_· B,
-        (_ · (B determinant)) leibnitz zero_there,
+        zero_there =¨ (_ · (B determinant)),
         (B determinant) zero_·
       } one_≠_zero
     )
@@ -135,10 +134,10 @@ let determinant_nonzero
 
 let kernel_singular
   : [@: R field; @n: ℕ; A: R matrix n n; k: ℕ;
-    b: R basis_subspace {a: [n natural_below; R] ^ (A act a) = hath_zero~zero}
+    b: R basis_subspace {a: [n natural_below; R] ^ (a act A) = hath_zero~zero}
       k; (k = 0) ∨ (A singular)]
   ^ match k {
-    0               ^ reflect inject₀,
+    0               ^ =1 inject₀,
     k′ natural~next ^ (
       let first: (k′ natural~next) natural_below ^ natural_below~zero
       yield
@@ -151,11 +150,11 @@ let kernel_singular
                   i ^ (i (first ((k′ natural~next) standard))) ∘ (i b.member)
                 } {_ ^ hath_zero~zero} {i ^ match i {
                   natural_below~zero ^
-                    ((one ∘) leibnitz equal) transit
+                    (equal =¨ (one ∘)) =·
                       (one (∘_zero @R @[n natural_below; R])),
                   j natural_below~next ^
                     ((j natural_below~next) b.member) zero_∘
-                }}) transit ((k′ natural~next) Σ_zero)) first) one_≠_zero
+                }}) =· ((k′ natural~next) Σ_zero)) first) one_≠_zero
           },
           law ^ first b.member_in
         }) inject₁
@@ -175,14 +174,14 @@ let determinant_singular
 show bundle eigenvector: [@: R field; @n: ℕ; A: R matrix n n; value: R; *] {
   main        : [n natural_below; R],
   main_nonzero: main ≠ hath_zero~zero,
-  law         : (A act main) = {i ^ value · (i main)}
+  law         : (main act A) = {i ^ value · (i main)}
 }
 
 ## the matrix `value · one - A`, which sendeth a column to zero just where `A`
 ## scaleth it by `value`.
 show let shifted
   : [@: R ring_commutative; @n: ℕ; A: R matrix n n; value: R; R matrix n n]
-  ^ comatch { i at j ^ (value · (i kronecker j)) + ((i A.at j) -) }
+  ^ comatch { i at j ^ (value · (i kronecker j)) +- (i A.at j) }
 
 ## the characteristic polynomial of `A`, as a function of the value.
 show let characteristic
@@ -192,23 +191,22 @@ show let characteristic
 let shifted_act
   : [@: R ring_commutative; @n: ℕ; A: R matrix n n; value: R;
     k: [n natural_below; R]; i: n natural_below;
-    (i ((A shifted value) act k)) = ((value · (i k)) + ((i (A act k)) -))]
-  ^ >{transit,
-    n Σ_agree {j ^ ((value · (i kronecker j)) + ((i A.at j) -)) · (j k)} {
-      j ^ (value · ((i kronecker j) · (j k))) + (((i A.at j) · (j k)) -)
+    (i (k act (A shifted value))) = ((value · (i k)) +- (i (k act A)))]
+  ^ >{=·,
+    n Σ_agree {j ^ ((value · (i kronecker j)) +- (i A.at j)) · (j k)} {
+      j ^ >{·, value, i kronecker j, j k} +- ((i A.at j) · (j k))
     } {
-      j ^ >{‥, value, i kronecker j, i A.at j, j k, list~empty} solve
-        (((v₀ · v₁) + (v₂ -)) · v₃) ((v₀ · (v₁ · v₃)) + ((v₂ · v₃) -)) reflect
+      j ^ >{‥, value, i kronecker j, i A.at j, j k, ∅} solve
+        (((v₀ · v₁) +- v₂) · v₃) ((v₀ · (v₁ · v₃)) +- (v₂ · v₃)) =1
     },
-    semiring~+_commute Σ_+ n {j ^ value · ((i kronecker j) · (j k))} {
+    +_commute Σ_+ n {j ^ >{·, value, i kronecker j, j k}} {
       j ^ ((i A.at j) · (j k)) -
     },
-    + leibnitz_both
-      (((value ·_Σ n {j ^ (i kronecker j) · (j k)}) symmetry) transit
-        ((value ·) leibnitz (n Σ_kronecker i k)))
-      (((_ -) Σ_map zero_- {
-        a, b ^ (a -_over_+ b) transit ((b -) semiring~+_commute (a -))
-      } n {j ^ (i A.at j) · (j k)}) symmetry)
+    ((value ·_Σ n {j ^ (i kronecker j) · (j k)}) =/·
+      ((n Σ_kronecker i k) =¨ (value ·))) =¨_both
+      ((- Σ_map zero_- {a, b ^ (a -_over_+ b) =· ((b -) +_commute (a -))} n {
+        j ^ (i A.at j) · (j k)
+      }) =/) +
   }
 
 ## where `A` hath an eigenvector of a value, the characteristic is zero there.
@@ -221,11 +219,10 @@ show let characteristic_zero
       main         ^ v.main,
       main_nonzero ^ v.main_nonzero,
       law          ^ {
-        i ^ >{transit,
+        i ^ >{=·,
           A shifted_act value (v.main) i,
-          {c: [n natural_below; R] ^ (value · (i v.main)) + ((i c) -)} leibnitz
-            v.law,
-          (value · (i v.main)) ring~+_-
+          v.law =¨ {c: [n natural_below; R] ^ (value · (i v.main)) +- (i c)},
+          (value · (i v.main)) +_-
         }
       } equal~extend
     })
@@ -238,13 +235,12 @@ let shifted_eigenvector
     main_nonzero ^ v.main_nonzero,
     law          ^ {
       i ^ (
-        let none: (i ((A shifted value) act v.main)) = hath_zero~zero ^ {
-          c: [n natural_below; R] ^ i c
-        } leibnitz v.law
-        let less: ((i (A act v.main)) -+ (value · (i v.main))) = hath_zero~zero
-          ^ ((((i (A act v.main)) -) semiring~+_commute (value · (i v.main)))
-            transit ((A shifted_act value (v.main) i) symmetry)) transit none
-        yield (i (A act v.main)) -+_zero (value · (i v.main)) less
+        let none: (i (v.main act (A shifted value))) = hath_zero~zero
+          ^ v.law =¨ {c: [n natural_below; R] ^ i c}
+        let less: ((i (v.main act A)) -+ (value · (i v.main))) = hath_zero~zero
+          ^ ((((i (v.main act A)) -) +_commute (value · (i v.main))) =·/
+            (A shifted_act value (v.main) i)) =· none
+        yield (i (v.main act A)) -+_zero (value · (i v.main)) less
       )
     } equal~extend
   }

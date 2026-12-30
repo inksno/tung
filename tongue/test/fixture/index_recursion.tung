@@ -14,8 +14,8 @@ let depth: [1 tag; ℕ] ^ {
 
 ## the recursive outcome may depend on the matched value.
 let copy: [a: 1 tag; a = a] ^ match a {
-  one_case   ^ reflect,
-  child grow ^ (let known: child = child ^ child copy yield reflect)
+  one_case   ^ =1,
+  child grow ^ (let known: child = child ^ child copy yield =1)
 }
 
 ## other inputs are quantified, so a recursive call may change them.

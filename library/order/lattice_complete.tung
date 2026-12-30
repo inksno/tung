@@ -13,8 +13,8 @@ bring order/lattice_bounded.tung
 bring order/order.tung
 bring order/semilattice_lower.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
 
 # the join and the meet of a whole family. the family's index may be any type,
 # so a subset is joined by the function that listeth its members. both `⨆` and
@@ -45,7 +45,7 @@ bizen: truth lattice_complete {
   f ⨆ ^ comatch { main ^ (f some_held) truncate, main_is_proposition ^ squash },
   f ≤_⨆ i ^ {held ^ (comatch { index ^ i, held ^ held }) inside},
   f ⨆_≤ a each ^
-    (a.main_is_proposition) out {
+    _ out (a.main_is_proposition) {
       some: f some_held ^ some.held (some.index each)
     },
   f ⨅ @I ^ comatch {
@@ -97,7 +97,7 @@ show let from_⨆
       : [@I: *; f: [I; carrier]; a: carrier; each: [i: I; a ≤ (i f)];
         a ≤ (f meet)]
       ^ {b: f bound_lower ^ b.main} ≤_join (comatch { main ^ a, main_≤ ^ each })
-    let none: [𝟘 raise; carrier] ^ {empty make ^ match empty {}}
+    let none: [𝟘 raise; carrier] ^ {∅ make ^ match ∅ {}}
     yield comatch {
       a ⊓ b           ^ (a pair b) meet,
       a ⊓_≤_fore b    ^ (a pair b) meet_≤ (yea make),
@@ -114,9 +114,9 @@ show let from_⨆
         nay make ^ bc
       },
       ⊤     ^ none meet,
-      a ≤_⊤ ^ none ≤_meet a {empty make ^ match empty {}},
+      a ≤_⊤ ^ none ≤_meet a {∅ make ^ match ∅ {}},
       ⟂     ^ none join,
-      a ⟂_≤ ^ none join_≤ a {empty make ^ match empty {}},
+      a ⟂_≤ ^ none join_≤ a {∅ make ^ match ∅ {}},
       ⨆     ^ join,
       ≤_⨆   ^ ≤_join,
       ⨆_≤   ^ join_≤,

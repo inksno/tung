@@ -4,12 +4,15 @@
 --
 -- - a full run checketh the library once in the parent process and saveth its
 --   interfaces in `dist-newstyle/test-interfaces`; each group process
---   beginneth from them, and a single selected group checketh what it needeth.
+--   beginneth from them, and a single selected group reuseth what is there,
+--   checketh what else it needeth, and saveth that.
 --   their keys hash the compiler library's sources rather than the test
 --   executable, so a later run reuseth every interface whose module and
 --   library are unchanged, and removeth the rest. a module whose private names
 --   a test readeth is checked again from source.
--- - a full run starteth one group process per processor, slowest groups first.
+-- - a run of several groups starteth one process per processor, slowest groups
+--   first. each process hath a bounded heap, so a runaway case faileth with a
+--   heap overflow instead of exhausting the machine.
 --   `TUNG_TEST_JOBS` boundeth that count: the `standard` group peaketh near 6
 --   GB, so ci runneth two on ubuntu runners and one on macos runners.
 -- - the runner forceth each outcome before the next test, so checks keep no

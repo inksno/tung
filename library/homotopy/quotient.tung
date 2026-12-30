@@ -18,8 +18,8 @@ show let is_set: [A: *; *] ^ [a, b: A; p, q: a ≡ b; p ≡ q]
 ## a quotient is left for a set by a function that sendeth related values to
 ## joined ones.
 show let out
-  : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set; f: [A; B];
-    respect: [a, b: A; a ∼ b; (a f) ≡ (b f)]; t: A quotient ∼; B]
+  : [@A: *; @∼: [A; A; *]; @B: *; t: A quotient ∼; B_is_set: B is_set;
+    f: [A; B]; respect: [a, b: A; a ∼ b; (a f) ≡ (b f)]; B]
   ^ {_: A quotient ∼ ^ B} recur quotient f respect {
     _, a, _, b, _, p, _, q ^ a B_is_set b p q
   } t
@@ -27,10 +27,11 @@ show let out
 ## a function that sendeth related values to related ones mappeth one
 ## quotient to another.
 show let map
-  : [@A: *; @∼: [A; A; *]; @B: *; @∼′: [B; B; *]; f: [A; B];
-    respect: [a, b: A; a ∼ b; (a f) ∼′ (b f)]; t: A quotient ∼; B quotient ∼′]
-  ^ squash out {a ^ (a f) inside} {a, b, r ^ (a f) relate (b f) (a respect b r)}
-    t
+  : [@A: *; @∼: [A; A; *]; @B: *; @∼′: [B; B; *]; t: A quotient ∼; f: [A; B];
+    respect: [a, b: A; a ∼ b; (a f) ∼′ (b f)]; B quotient ∼′]
+  ^ t out squash {a ^ (a f) inside} {
+    a, b, r ^ (a f) relate (b f) (a respect b r)
+  }
 
 ## related values are equal in the quotient.
 show let relate_=
@@ -48,9 +49,9 @@ show let function_is_set: [@A, @B: *; B_is_set: B is_set; [A; B] is_set] ^ {
 ## a family of propositions holdeth of every value of a quotient when it
 ## holdeth of every value brought inside.
 show let induction
-  : [@A: *; @∼: [A; A; *]; @P: [A quotient ∼; *];
+  : [@A: *; @∼: [A; A; *]; @P: [A quotient ∼; *]; q: A quotient ∼;
     P_is_proposition: [q: A quotient ∼; c, d: q P; c ≡ d];
-    f: [a: A; (a inside) P]; q: A quotient ∼; q P]
+    f: [a: A; (a inside) P]; q P]
   ^ match q {
     a inside         ^ a f,
     i (a relate b r) ^
@@ -63,135 +64,135 @@ show let induction
         k
           ((j p) P_is_proposition
             ({l ^ (l (i (a squash b p q))) P} coerce 0 j
-              (P_is_proposition induction f a))
-            (P_is_proposition induction f (j p))),
+              (a induction P_is_proposition f))
+            ((j p) induction P_is_proposition f)),
       i = 1 ^
         k
           ((j q) P_is_proposition
             ({l ^ (l (i (a squash b p q))) P} coerce 0 j
-              (P_is_proposition induction f a))
-            (P_is_proposition induction f (j q))),
+              (a induction P_is_proposition f))
+            ((j q) induction P_is_proposition f)),
       j = 0 ^
         k
           (a P_is_proposition
             ({l ^ (l (i (a squash b p q))) P} coerce 0 j
-              (P_is_proposition induction f a))
-            (P_is_proposition induction f a)),
+              (a induction P_is_proposition f))
+            (a induction P_is_proposition f)),
       j = 1 ^
         k
           (b P_is_proposition
             ({l ^ (l (i (a squash b p q))) P} coerce 0 j
-              (P_is_proposition induction f a))
-            (P_is_proposition induction f b))
+              (a induction P_is_proposition f))
+            (b induction P_is_proposition f))
     }} compose 0 1
       ({l ^ (l (i (a squash b p q))) P} coerce 0 j
-        (P_is_proposition induction f a))
+        (a induction P_is_proposition f))
   }
 
 ## `induction` in two values of a quotient.
 show let induction₂
   : [@A: *; @∼: [A; A; *]; @P: [A quotient ∼; A quotient ∼; *];
+    s, t: A quotient ∼;
     P_is_proposition: [s, t: A quotient ∼; c, d: s P t; c ≡ d];
-    f: [a, b: A; (a inside) P (b inside)]; s, t: A quotient ∼; s P t]
-  ^ (_ P_is_proposition t) induction {
-    a ^ ((a inside) P_is_proposition _) induction (a f) t
-  } s
+    f: [a, b: A; (a inside) P (b inside)]; s P t]
+  ^ s induction (_ P_is_proposition t) {
+    a ^ t induction ((a inside) P_is_proposition) (a f)
+  }
 
 ## `induction` in three values of a quotient.
 show let induction₃
   : [@A: *; @∼: [A; A; *]; @P: [A quotient ∼; A quotient ∼; A quotient ∼; *];
+    s, t, u: A quotient ∼;
     P_is_proposition: [s, t, u: A quotient ∼; d, p: s P t u; d ≡ p];
-    f: [a, b, c: A; (a inside) P (b inside) (c inside)]; s, t, u: A quotient ∼;
-    s P t u]
-  ^ (_ P_is_proposition t u) induction {
-    a ^ ((a inside) P_is_proposition _ _) induction₂ (a f) t u
-  } s
+    f: [a, b, c: A; (a inside) P (b inside) (c inside)]; s P t u]
+  ^ s induction (_ P_is_proposition t u) {
+    a ^ t induction₂ u ((a inside) P_is_proposition) (a f)
+  }
 
 ## two functions from a quotient into a set are joined when they are joined
 ## at every value brought inside.
 show let induction_≡
-  : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set; f, g: [A quotient ∼; B];
-    e: [a: A; ((a inside) f) ≡ ((a inside) g)]; q: A quotient ∼; (q f) ≡ (q g)]
-  ^ {t, b, c ^ (t f) B_is_set (t g) b c} induction e q
+  : [@A: *; @∼: [A; A; *]; @B: *; q: A quotient ∼; B_is_set: B is_set;
+    f, g: [A quotient ∼; B]; e: [a: A; ((a inside) f) ≡ ((a inside) g)];
+    (q f) ≡ (q g)]
+  ^ q induction {t, b, c ^ (t f) B_is_set (t g) b c} e
 
 ## `induction_≡` in two values of a quotient.
 show let induction_path₂
-  : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set;
+  : [@A: *; @∼: [A; A; *]; @B: *; s, t: A quotient ∼; B_is_set: B is_set;
     f, g: [A quotient ∼; A quotient ∼; B];
     e: [a, b: A; ((a inside) f (b inside)) ≡ ((a inside) g (b inside))];
-    s, t: A quotient ∼; (s f t) ≡ (s g t)]
-  ^ B_is_set induction_≡ (_ f t) (_ g t) {
-    a ^ B_is_set induction_≡ ((a inside) f _) ((a inside) g _) (a e) t
-  } s
+    (s f t) ≡ (s g t)]
+  ^ s induction_≡ B_is_set (_ f t) (_ g t) {
+    a ^ t induction_≡ B_is_set ((a inside) f) ((a inside) g) (a e)
+  }
 
 ## `induction_≡` in three values of a quotient.
 show let induction_path₃
-  : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set;
+  : [@A: *; @∼: [A; A; *]; @B: *; s, t, u: A quotient ∼; B_is_set: B is_set;
     f, g: [A quotient ∼; A quotient ∼; A quotient ∼; B];
     e: [a, b, c: A;
       ((a inside) f (b inside) (c inside)) ≡
-        ((a inside) g (b inside) (c inside))]; s, t, u: A quotient ∼;
-    (s f t u) ≡ (s g t u)]
-  ^ B_is_set induction_≡ (_ f t u) (_ g t u) {
-    a ^ B_is_set induction_path₂ ((a inside) f _ _) ((a inside) g _ _) (a e) t u
-  } s
+        ((a inside) g (b inside) (c inside))]; (s f t u) ≡ (s g t u)]
+  ^ s induction_≡ B_is_set (_ f t u) (_ g t u) {
+    a ^ t induction_path₂ u B_is_set ((a inside) f) ((a inside) g) (a e)
+  }
 
 ## two functions of a quotient into a quotient that agree on what is brought
 ## inside agree, so a law of one, two, or three values goeth to the quotient.
 show let induction_=
-  : [@A: *; @∼: [A; A; *]; f, g: [A quotient ∼; A quotient ∼];
-    law: [a: A; ((a inside) f) = ((a inside) g)]; s: A quotient ∼;
-    (s f) = (s g)]
-  ^ (squash induction_≡ f g {a ^ (a law) =_to_≡} s) ≡_to_=
+  : [@A: *; @∼: [A; A; *]; s: A quotient ∼; f, g: [A quotient ∼; A quotient ∼];
+    law: [a: A; ((a inside) f) = ((a inside) g)]; (s f) = (s g)]
+  ^ (s induction_≡ squash f g {a ^ (a law) =_to_≡}) ≡_to_=
 
 show let induction_=₂
-  : [@A: *; @∼: [A; A; *]; f, g: [A quotient ∼; A quotient ∼; A quotient ∼];
+  : [@A: *; @∼: [A; A; *]; s, t: A quotient ∼;
+    f, g: [A quotient ∼; A quotient ∼; A quotient ∼];
     law: [a, b: A; ((a inside) f (b inside)) = ((a inside) g (b inside))];
-    s, t: A quotient ∼; (s f t) = (s g t)]
-  ^ (squash induction_path₂ f g {a, b ^ (a law b) =_to_≡} s t) ≡_to_=
+    (s f t) = (s g t)]
+  ^ (s induction_path₂ t squash f g {a, b ^ (a law b) =_to_≡}) ≡_to_=
 
 show let induction_=₃
-  : [@A: *; @∼: [A; A; *];
+  : [@A: *; @∼: [A; A; *]; s, t, u: A quotient ∼;
     f, g: [A quotient ∼; A quotient ∼; A quotient ∼; A quotient ∼];
     law: [a, b, c: A;
       ((a inside) f (b inside) (c inside)) =
-        ((a inside) g (b inside) (c inside))]; s, t, u: A quotient ∼;
-    (s f t u) = (s g t u)]
-  ^ (squash induction_path₃ f g {a, b, c ^ (a law b c) =_to_≡} s t u) ≡_to_=
+        ((a inside) g (b inside) (c inside))]; (s f t u) = (s g t u)]
+  ^ (s induction_path₃ t u squash f g {a, b, c ^ (a law b c) =_to_≡}) ≡_to_=
 
 ## a function of two arguments that sendeth related values to related ones
 ## on each side mappeth two quotients to a third.
 show let map₂
   : [@A: *; @∼: [A; A; *]; @B: *; @∼′: [B; B; *]; @C: *; @∼″: [C; C; *];
-    f: [A; B; C]; fore: [a, a′: A; b: B; a ∼ a′; (a f b) ∼″ (a′ f b)];
-    hind: [a: A; b, b′: B; b ∼′ b′; (a f b) ∼″ (a f b′)]; s: A quotient ∼;
-    t: B quotient ∼′; C quotient ∼″]
+    s: A quotient ∼; t: B quotient ∼′; f: [A; B; C];
+    fore: [a, a′: A; b: B; a ∼ a′; (a f b) ∼″ (a′ f b)];
+    hind: [a: A; b, b′: B; b ∼′ b′; (a f b) ∼″ (a f b′)]; C quotient ∼″]
   ^ t
-    ((squash function_is_set) out {a ^ (a f) map (a hind)} {
+    (s out (squash function_is_set) {a ^ _ map (a f) (a hind)} {
       a, a′, r ^ {
         t′ ^
-          squash induction_≡ {u ^ u ((a f) map (a hind))} {
-            u ^ u ((a′ f) map (a′ hind))
-          } {b ^ (a f b) relate (a′ f b) (a fore a′ b r)} t′
+          t′ induction_≡ squash (_ map (a f) (a hind))
+            (_ map (a′ f) (a′ hind)) {
+              b ^ (a f b) relate (a′ f b) (a fore a′ b r)
+            }
       } path~extend
-    } s)
+    })
 
 ## a function of two arguments that sendeth related values to joined ones on
 ## each side is left for a set from two quotients.
 show let out₂
-  : [@A: *; @∼: [A; A; *]; @B: *; @∼′: [B; B; *]; @C: *; C_is_set: C is_set;
-    f: [A; B; C]; fore: [a, a′: A; b: B; a ∼ a′; (a f b) ≡ (a′ f b)];
-    hind: [a: A; b, b′: B; b ∼′ b′; (a f b) ≡ (a f b′)]; s: A quotient ∼;
-    t: B quotient ∼′; C]
+  : [@A: *; @∼: [A; A; *]; @B: *; @∼′: [B; B; *]; @C: *; s: A quotient ∼;
+    t: B quotient ∼′; C_is_set: C is_set; f: [A; B; C];
+    fore: [a, a′: A; b: B; a ∼ a′; (a f b) ≡ (a′ f b)];
+    hind: [a: A; b, b′: B; b ∼′ b′; (a f b) ≡ (a f b′)]; C]
   ^ t
-    ((C_is_set function_is_set) out {a ^ C_is_set out (a f) (a hind)} {
+    (s out (C_is_set function_is_set) {a ^ _ out C_is_set (a f) (a hind)} {
       a, a′, r ^ {
         t′ ^
-          C_is_set induction_≡ {u ^ u (C_is_set out (a f) (a hind))} {
-            u ^ u (C_is_set out (a′ f) (a′ hind))
-          } (a fore a′ _ r) t′
+          t′ induction_≡ C_is_set (_ out C_is_set (a f) (a hind))
+            (_ out C_is_set (a′ f) (a′ hind)) (a fore a′ _ r)
       } path~extend
-    } s)
+    })
 
 ## a function left from a quotient is injective when equal outcomes force the
 ## relation.
@@ -199,11 +200,11 @@ show let out_injective
   : [@A: *; @∼: [A; A; *]; @B: *; B_is_set: B is_set; f: [A; B];
     respect: [a, b: A; a ∼ b; (a f) ≡ (b f)];
     reflect_∼: [a, b: A; (a f) = (b f); a ∼ b]; s, t: A quotient ∼;
-    equal: (s (B_is_set out f respect)) = (t (B_is_set out f respect)); s = t]
+    equal: (s out B_is_set f respect) = (t out B_is_set f respect); s = t]
   ^ (equal
-    ({s′, t′, p, q ^ {i ^ {e ^ i (s′ squash t′ (e p) (e q))}}}
-      (induction₂ @ @ @{
-        s′, t′ ^
-          [(s′ (B_is_set out f respect)) = (t′ (B_is_set out f respect));
-            s′ ≡ t′]
-      }) {a, b, e ^ a relate b (a reflect_∼ b e)} s t)) ≡_to_=
+    (s induction₂ @ @ @{
+      s′, t′ ^
+        [(s′ out B_is_set f respect) = (t′ out B_is_set f respect); s′ ≡ t′]
+    } t {s′, t′, p, q ^ {i ^ {e ^ i (s′ squash t′ (e p) (e q))}}} {
+      a, b, e ^ a relate b (a reflect_∼ b e)
+    })) ≡_to_=

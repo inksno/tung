@@ -125,7 +125,7 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
           "let f: [ℤ; ℤ] ^ {x ^ x + +1}",
           "let g: [ℤ; ℤ] ^ {x ^ x · +2}"
         ]
-    listed items = "yield >{‥, " ++ concatMap (++ ", ") items ++ "empty}"
+    listed items = "yield >{‥, " ++ concatMap (++ ", ") items ++ "∅}"
     law name inputs left right = (name, prelude ++ listed (map left inputs), prelude ++ listed (map right inputs))
     values = ["+0", "+1", "-2"]
     twos = ["yea", "nay"]
@@ -141,19 +141,19 @@ lawPrograms = twoLaws ++ concatMap carrierLaws carriers
     -- a carrier's name, its small bracketed, its `unit` type, and a function
     -- into it.
     carriers =
-      [ ("list", ["empty", "+0 ‥ empty", "+1 ‥ (-2 ‥ empty)", "+1 ‥ (+1 ‥ (+0 ‥ empty))"], "ℤ list", "{x: ℤ ^ x ‥ ((x + +1) ‥ empty)}", "f ‥ (g ‥ empty)"),
+      [ ("list", ["∅", "+0 ‥ ∅", "+1 ‥ (-2 ‥ ∅)", "+1 ‥ (+1 ‥ (+0 ‥ ∅))"], "ℤ list", "{x: ℤ ^ x ‥ ((x + +1) ‥ ∅)}", "f ‥ (g ‥ ∅)"),
         ("option", ["none", "+0 some", "-2 some"], "ℤ option", "{x: ℤ ^ (x ≍ +0) if none ((x + +1) some)}", "f some")
       ]
     carrierLaws (carrier, written, unitType, k, fs) =
-      [ law (carrier ++ " map keepeth identity") bracketed (++ " map identity") id,
-        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " map f) map g") (++ " map (f ▽ g)"),
-        law (carrier ++ " apply keepeth unit identity") bracketed (++ " apply ((identity: [ℤ; ℤ]) unit)") id,
+      [ law (carrier ++ " map keepeth identity") bracketed (++ " ¨ →1") id,
+        law (carrier ++ " map composeth") bracketed (\l -> "(" ++ l ++ " ¨ f) ¨ g") (++ " ¨ (f →· g)"),
+        law (carrier ++ " apply keepeth unit identity") bracketed (++ " apply ((→1: [ℤ; ℤ]) unit)") id,
         law (carrier ++ " unit apply unit") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") apply (f unit)") (\a -> "((" ++ a ++ " f) unit: " ++ unitType ++ ")"),
-        law (carrier ++ " unit apply") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") apply (" ++ fs ++ ")") (\a -> "(" ++ fs ++ ") map (" ++ a ++ " ▶)"),
+        law (carrier ++ " unit apply") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") apply (" ++ fs ++ ")") (\a -> "(" ++ fs ++ ") ¨ (" ++ a ++ " ▶)"),
         law (carrier ++ " unit bind") values (\a -> "((" ++ a ++ " unit): " ++ unitType ++ ") bind " ++ k) (\a -> a ++ " " ++ k),
         law (carrier ++ " bind unit") bracketed (++ " bind unit") id,
         law (carrier ++ " bind associateth") bracketed (\l -> "(" ++ l ++ " bind " ++ k ++ ") bind " ++ k) (\l -> l ++ " bind {y: ℤ ^ (y " ++ k ++ ") bind " ++ k ++ "}"),
-        law (carrier ++ " map unit flat") bracketed (\l -> "(" ++ l ++ " map unit) flat") id
+        law (carrier ++ " map unit flat") bracketed (\l -> "(" ++ l ++ " ¨ unit) flat") id
       ]
       where
         bracketed = ["(" ++ item ++ ")" | item <- written]

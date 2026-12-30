@@ -126,7 +126,7 @@ accepted =
     ("ascribed anonymous function remaineth recursive", "bring often.tung let factorial ^ ({ 0 ^ 1, n next ^ (n next) · (n factorial) }: [ℕ; ℕ]) let answer:ℕ ^ 5 factorial"),
     ("type ascription preserveth a constraint", equalPrelude ++ "let alike:[@a:*; @:a hath_≍; x: a; y: a; 𝟚] ^ (x ≍ y: 𝟚)"),
     ("declared type parameters remain inferred at calls", "let constant:[@a:*; @b:*; x:a; _:b; a] ^ x let number:ℤ ^ +1 constant 'x' let word:string ^ 'x' constant +1"),
-    ("explicit type arguments select declaration order around value arguments", "type list: [a:*; *] { empty: a list } let f:[@a:*; @b:*; x:a; _:b; a] ^ x let explicit:string ^ 'a' f @string @(string list) empty"),
+    ("explicit type arguments select declaration order around value arguments", "type list: [a:*; *] { ∅: a list } let f:[@a:*; @b:*; x:a; _:b; a] ^ x let explicit:string ^ 'a' f @string @(string list) ∅"),
     ("declared type parameters are in scope in the body", "let id:[@a:*; x:a; a] ^ x let forward:[@a:*; x:a; a] ^ x id @a let answer:ℤ ^ +1 forward @ℤ"),
     ("outer parameter scopes a local annotation", "let id:[@a:*; x:a; a] ^ (let y:a ^ x yield y)"),
     ("explicit higher-kinded parameters remain usable", "type _box: [a:*; *] { box: [a; a _box] } let id:[@f:[*; *]; @a:*; x:a f; a f] ^ x let answer:ℤ _box ^ (+1 box) id @_box @ℤ"),
@@ -159,7 +159,7 @@ accepted =
     ("constructor application is curried", "type option: [a:*; *] { none: a option, some: [a; a option] } let make ^ some let value:ℤ option ^ +1 make"),
     ("indexed constructor refines a scrutinee in each branch", "type tag: [a:*; *] { integer: ℤ tag, textual: string tag } let inspect:[@a:*; x:a tag; ℤ] ^ match x { integer ^ +1, textual ^ +2 }"),
     ("indexed payload returneth the refined result type", "type tag: [a:*; *] { integer: [ℤ; ℤ tag], textual: [string; string tag] } let unpack:[@a:*; x:a tag; a] ^ match x { n integer ^ n, s textual ^ s }"),
-    ("higher-kinded GADT index refineth a type constructor", "type list: [a:*; *] { empty: a list } type option: [a:*; *] { none: a option } type tag: [f:[*; *]; *] { listed: list tag, optioned: option tag } let choose:[@f:[*; *]; @a:*; x:f tag; a f] ^ match x { listed ^ empty, optioned ^ none }"),
+    ("higher-kinded GADT index refineth a type constructor", "type list: [a:*; *] { ∅: a list } type option: [a:*; *] { none: a option } type tag: [f:[*; *]; *] { listed: list tag, optioned: option tag } let choose:[@f:[*; *]; @a:*; x:f tag; a f] ^ match x { listed ^ ∅, optioned ^ none }"),
     ("existential payload may be inspected without escaping", "type packed: * { pack: [@a:*; a; packed] } let discard:[x:packed; ℤ] ^ match x { value pack ^ +1 }"),
     ("empty type eliminator", "type 𝟘: * {} let initial:[@a:*; 𝟘; a] ^ {} let eliminate:[𝟘; ℤ] ^ initial"),
     ("alternative rows contribute to coverage", boolData ++ "let ok:ℤ ^ match yea, nay { yea, _; _, yea ^ +1, nay, nay ^ +0 }"),
@@ -355,7 +355,7 @@ tableAndSetCases imports =
       "let table_value:ℤ table string ^ ⟂ "
         ++ "let set_value:ℤ set ^ ⟂ "
         ++ "let powerset_value:ℤ powerset ^ ⟂ "
-        ++ "let table_built:ℤ table string ^ list~empty table~from_list "
+        ++ "let table_built:ℤ table string ^ list~∅ table~from_list "
         ++ "let set_built:ℤ set ^ +1 set~singleton"
 
 orderCases :: Map.Map String String -> [Test]
@@ -364,7 +364,7 @@ orderCases imports =
     typeErrWith "partial order doth not supply compare" "no bizen of class 'order_total_decidable~order_total_decidable' matcheth goal 'rank order_total_decidable~order_total_decidable'" (partialPrefix ++ "let bad ^ lesser compare greater") imports,
     typeOkWith "total order inherits half operations" (totalPrefix ++ "let before ^ lesser ⊏ greater let compared ^ lesser compare greater let bounded ^ lesser clamp greater greater") imports,
     typeErrWith "total order bizen requireth its half parent" "no bizen of class 'order_decidable~order_decidable' matcheth goal 'rank order_decidable~order_decidable'" (rankPrefix ++ "bizen:rank order_total_decidable {}") imports,
-    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_transit ^ sorry, a ⊑_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ reflect, greater, greater, _, _ ^ reflect, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
+    typeOkWith "a bizen member seeth its parent compute in an impossible case" (rankPrefix ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑1 ^ sorry, ⊑· ^ sorry, a ⊑_= b below above ^ match a, b, below, above { lesser, lesser, _, _ ^ =1, greater, greater, _, _ ^ =1, greater, lesser, k, _ ^ match k {}, lesser, greater, _, k ^ match k {} } }") imports,
     typeOkWith "finite set supplieth partial order" (setPrefix ++ "let beneath ^ smaller ⊑ larger") imports,
     typeErrWith "finite set doth not claim total order" "no bizen of class 'often~order_total_decidable' matcheth goal '(ℤ _set sorted) often~order_total_decidable'" (setPrefix ++ "let bad ^ smaller compare larger") imports
   ]
@@ -373,10 +373,10 @@ orderCases imports =
       "bring equal.tung bring finite/two.tung bring class/equal_computed_to_equal.tung bring class/hath_equal_computed.tung bring order/hath_order_computed.tung bring order/order_decidable.tung bring order/order_total_decidable.tung "
         ++ "type rank: * { lesser: rank, greater: rank } "
         ++ "bizen:rank hath_≍ { ≍ ^ { lesser, lesser ^ yea, greater, greater ^ yea, _, _ ^ nay } } "
-        ++ "bizen:rank ≍_to_= { ≍_= ^ sorry, ≍_reflect ^ sorry } "
+        ++ "bizen:rank ≍_to_= { ≍_= ^ sorry, ≍1 ^ sorry } "
     partialPrefix =
       rankPrefix
-        ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑_reflect ^ sorry, ⊑_transit ^ sorry, ⊑_= ^ sorry } "
+        ++ "bizen:rank order_decidable { ⊑ ^ { lesser, _ ^ yea, greater, greater ^ yea, greater, lesser ^ nay }, ⊑1 ^ sorry, ⊑· ^ sorry, ⊑_= ^ sorry } "
     totalPrefix = partialPrefix ++ "bizen:rank order_total_decidable { ⊑_total ^ sorry } "
     setPrefix =
       "bring often.tung bring collection/set.tung "
@@ -386,9 +386,9 @@ orderCases imports =
 boundCases :: Map.Map String String -> [Test]
 boundCases imports =
   [ typeOkWith "finite orders provide both endpoints" (prefix ++ "let low:𝟚 ^ ⟂ let high:𝟛 ^ ⊤") imports,
-    typeOkWith "natural supporteth the lower-bound fold" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⊔") imports,
-    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'natural~ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~empty) …⊓") imports,
-    typeOkWith "powerset is a bounded lattice without total order" (powersetPrefix ++ "let joined:ℤ powerset ^ (empty_set ‥ (full_set ‥ list~empty)) …⊔") imports,
+    typeOkWith "natural supporteth the lower-bound fold" (prefix ++ "let value:ℕ ^ (0 ‥ list~∅) …⊔") imports,
+    typeErrWith "natural doth not claim an upper bound" "no bizen of class 'often~semilattice_lower_bounded' matcheth goal 'natural~ℕ often~semilattice_lower_bounded'" (prefix ++ "let value:ℕ ^ (0 ‥ list~∅) …⊓") imports,
+    typeOkWith "powerset is a bounded lattice without total order" (powersetPrefix ++ "let joined:ℤ powerset ^ (empty_set ‥ (full_set ‥ list~∅)) …⊔") imports,
     typeErrWith "lattice doth not imply total order" "no bizen of class 'often~hath_⊑' matcheth goal '[ℤ" (powersetPrefix ++ "let bad ^ empty_set ⊑ full_set") imports,
     typeErrWith "float doth not claim a lawful lattice" "no bizen of class 'often~hath_⊓' matcheth goal 'float often~hath_⊓'" "bring often.tung let bad:float ^ 1.0 ⊓ 2.0" imports,
     typeOkWith "infimum semilattice stands without supremum" (semilatticePrefix ++ "let good ^ item ⊓ item") imports,
@@ -399,15 +399,15 @@ boundCases imports =
   where
     prefix = "bring often.tung bring collection/list.tung bring number/natural.tung bring class/functor/catamorphism.tung "
     powersetPrefix = "bring often.tung bring collection/list.tung bring collection/powerset.tung bring class/functor/catamorphism.tung let empty_set:ℤ powerset ^ ⟂ let full_set:ℤ powerset ^ ⊤ "
-    semilatticePrefix = "bring order/hath_meet.tung bring order/order.tung bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_lower { _ ⊓ _ ^ item, _ ⊓_≤_fore _ ^ item, _ ⊓_≤_hind _ ^ item, _ ≤_⊓ _ _ _ _ ^ item } "
-    supremumPrefix = "bring order/hath_join.tung bring order/order.tung bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤_reflect ^ item, _ ≤_transit _ _ _ _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_upper { _ ⊔ _ ^ item, _ ≤_⊔_fore _ ^ item, _ ≤_⊔_hind _ ^ item, _ ⊔_≤ _ _ _ _ ^ item } "
+    semilatticePrefix = "bring order/hath_meet.tung bring order/order.tung bring order/semilattice_lower.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤1 ^ item, _ ≤· _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_lower { _ ⊓ _ ^ item, _ ⊓_≤_fore _ ^ item, _ ⊓_≤_hind _ ^ item, _ ≤_⊓ _ _ _ _ ^ item } "
+    supremumPrefix = "bring order/hath_join.tung bring order/order.tung bring order/semilattice_upper.tung type one_sided: * { item: one_sided } bizen:one_sided order { _ ≤ _ ^ one_sided, ≤_is_proposition ^ sorry, _ ≤1 ^ item, _ ≤· _ ^ item, ≤_= ^ sorry } bizen:one_sided semilattice_upper { _ ⊔ _ ^ item, _ ≤_⊔_fore _ ^ item, _ ≤_⊔_hind _ ^ item, _ ⊔_≤ _ _ _ _ ^ item } "
 
 numericHierarchyCases :: Map.Map String String -> [Test]
 numericHierarchyCases imports =
   [ typeOkWith "ℤ supplieth euclidean division" "bring often.tung bring logic/and.tung let divide_with_leftover:[@a:*; @:a euclidean; x: a; y: a; a ∧ a] ^ x % y let value:ℤ ∧ ℤ ^ -5 divide_with_leftover +3" imports,
     typeOkWith "float retaineth raw numeric and comparison operations" "bring often.tung let sum:float ^ 1.0 + 2.0 let quotient:float ^ 1.0 ÷ 2.0 let compared:𝟚 ^ 1.0 ⊑ 2.0" imports,
     typeErrWith "float doth not claim exact semiring laws" "no bizen of class 'often~semiring' matcheth goal 'float often~semiring'" "bring often.tung let twice:[@a:*; @:a semiring; x: a; a] ^ x + x let bad:float ^ 1.0 twice" imports,
-    typeErrWith "float doth not claim partial-order laws" "no bizen of class 'often~order_decidable' matcheth goal 'float often~order_decidable'" "bring often.tung let reflect:[@a:*; @:a order_decidable; x: a; 𝟚] ^ x ⊑ x let bad:𝟚 ^ 1.0 reflect" imports
+    typeErrWith "float doth not claim partial-order laws" "no bizen of class 'often~order_decidable' matcheth goal 'float often~order_decidable'" "bring often.tung let =1:[@a:*; @:a order_decidable; x: a; 𝟚] ^ x ⊑ x let bad:𝟚 ^ 1.0 =1" imports
   ]
 
 redundantCoverageCases :: [Test]

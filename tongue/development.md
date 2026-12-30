@@ -121,6 +121,7 @@ without a layer:
 | `Tung.Source.Level`            | universe display assignment and least-conflict explanation                                                             |
 | `Tung.Source.Render`           | source-style core rendering, with visible aliases for diagnostics                                                      |
 | `Tung.Source.Environment`      | checked module state, checking references, visibility, exports, class registries, and source display                   |
+| `Tung.Source.Have`             | the slots that `have` shareth, written into later headers before declarations are ordered                              |
 | `Tung.Source.Proof`            | dependency closure, assumption auditing, and axiom policy checking                                                     |
 | `Tung.Source.Module`           | import graphs, namespaces, and declaration scheduling                                                                  |
 | `Tung.Source.Cache`            | checked module interfaces on disk                                                                                      |

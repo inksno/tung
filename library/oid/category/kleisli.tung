@@ -20,7 +20,7 @@ show let unmake
 let after
   : [@: object category; @F: object ⇒ object; m: F monad; @a, @b, @c: object;
     f: a → (b F.object); g: b → (c F.object); a → (c F.object)]
-  ^ (f ▽ (g F.map)) ▽ (c m.flat.main)
+  ^ <{→·, f, g F.map, c m.flat.main}
 
 let after_after
   : [@: object category; @F: object ⇒ object; m: F monad;
@@ -34,59 +34,59 @@ let after_after
     let F_h ^ h F.map
     let F_F_h ^ F_h F.map
     let F_flat ^ flat_d F.map
-    yield >{transit,
-      (_ ▽ flat_d) leibnitz ((f ▽ F_g) ▽_▽ flat_c F_h),
-      {e ^ ((f ▽ F_g) ▽ e) ▽ flat_d} leibnitz ((h m.flat.natural) symmetry),
-      (f ▽ F_g) ▽_▽ (F_F_h ▽ flat_F) flat_d,
-      ((f ▽ F_g) ▽ _) leibnitz >{transit,
-        F_F_h ▽_▽ flat_F flat_d,
-        (F_F_h ▽ _) leibnitz (m.flat_flat @d),
-        (F_F_h ▽_▽ F_flat flat_d) symmetry
-      },
-      ((f ▽ F_g) ▽_▽ (F_F_h ▽ F_flat) flat_d) symmetry,
-      (_ ▽ flat_d) leibnitz >{transit,
-        f ▽_▽ F_g (F_F_h ▽ F_flat),
-        (f ▽ _) leibnitz >{transit,
-          (F_g ▽_▽ F_F_h F_flat) symmetry,
-          (_ ▽ F_flat) leibnitz ((g F.▽_map F_h) symmetry),
-          ((g ▽ F_h) F.▽_map flat_d) symmetry
-        }
-      }
+    yield >{=·,
+      ((f →· F_g) →·_→· flat_c F_h) =¨ (_ →· flat_d),
+      ((h m.flat.natural) =/) =¨ {e ^ <{→·, f, F_g, e, flat_d}},
+      (f →· F_g) →·_→· (F_F_h →· flat_F) flat_d,
+      >{=·,
+        F_F_h →·_→· flat_F flat_d,
+        (m.flat_flat @d) =¨ (F_F_h →·),
+        (F_F_h →·_→· F_flat flat_d) =/
+      } =¨ ((f →· F_g) →·),
+      ((f →· F_g) →·_→· (F_F_h →· F_flat) flat_d) =/,
+      >{=·,
+        f →·_→· F_g (F_F_h →· F_flat),
+        >{=·,
+          (F_g →·_→· F_F_h F_flat) =/,
+          ((g F.→·_map F_h) =/) =¨ (_ →· F_flat),
+          ((g →· F_h) F.→·_map flat_d) =/
+        } =¨ (f →·)
+      } =¨ (_ →· flat_d)
     }
   )
 
 let unit_after
   : [@: object category; @F: object ⇒ object; m: F monad; @a, @b: object;
     f: a → (b F.object); (m after (a m.unit.main) f) = f]
-  ^ >{transit,
-    (_ ▽ (b m.flat.main)) leibnitz ((f m.unit.natural) symmetry),
-    f ▽_▽ ((b F.object) m.unit.main) (b m.flat.main),
-    (f ▽ _) leibnitz (m.unit_flat @b),
-    f ▽_identity
+  ^ >{=·,
+    ((f m.unit.natural) =/) =¨ (_ →· (b m.flat.main)),
+    f →·_→· ((b F.object) m.unit.main) (b m.flat.main),
+    (m.unit_flat @b) =¨ (f →·),
+    f →·_→1
   }
 
 let after_unit
   : [@: object category; @F: object ⇒ object; m: F monad; @a, @b: object;
     f: a → (b F.object); (m after f (b m.unit.main)) = f]
-  ^ >{transit,
-    f ▽_▽ ((b m.unit.main) F.map) (b m.flat.main),
-    (f ▽ _) leibnitz (m.map_unit_flat @b),
-    f ▽_identity
+  ^ >{=·,
+    f →·_→· ((b m.unit.main) F.map) (b m.flat.main),
+    (m.map_unit_flat @b) =¨ (f →·),
+    f →·_→1
   }
 
 ## a morphism goeth into the image of an object, so one after another goeth
 ## into an image of an image, which `flat` maketh one image.
 bizen: [@: object category; @F: object ⇒ object; @m: F monad;
   (m kleisli) semigroupoid] {
-    a → b     ^ (a unmake) → ((b unmake) F.object),
-    f ▽ g     ^ m after f g,
-    f ▽_▽ g h ^ m after_after f g h
+    a → b       ^ (a unmake) → ((b unmake) F.object),
+    f →· g      ^ m after f g,
+    f →·_→· g h ^ m after_after f g h
   }
 
 ## `unit` is the identity morphism.
 bizen: [@: object category; @F: object ⇒ object; @m: F monad;
   (m kleisli) category] {
-    identity @a  ^ (a unmake) m.unit.main,
-    f identity_▽ ^ m unit_after f,
-    f ▽_identity ^ m after_unit f
+    →1 @a   ^ (a unmake) m.unit.main,
+    f →1_→· ^ m unit_after f,
+    f →·_→1 ^ m after_unit f
   }

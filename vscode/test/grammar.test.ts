@@ -60,6 +60,7 @@ test("textmate immediately scopeth lexical syntax", async () => {
     ["/* a comment */", "a comment", "comment.block.tung"],
     ["show let identity:[x:ℤ; ℤ] ^ x", "let", "keyword.declaration.tung"],
     ["show fast echo: 𝟙 effect ^ echo", "fast", "keyword.declaration.tung"],
+    ["have R ring", "have", "keyword.declaration.tung"],
     ["match value {x ^ x}", "match", "keyword.control.tung"],
     ["comatch {x ^ 1}", "comatch", "keyword.control.tung"],
     ["show bundle box: * {}", "bundle", "keyword.declaration.tung"],

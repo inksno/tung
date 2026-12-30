@@ -23,26 +23,25 @@ show let choose: [ℕ; ℕ; ℕ] ^ {
 ## there is one way to choose nothing. it is proved, not computed, for any
 ## `n`, since `choose` taketh `n` apart first.
 show let choose_zero: [n: ℕ; (n choose 0) = 1] ^ match n {
-  0      ^ reflect,
-  _ next ^ reflect
+  0      ^ =1,
+  _ next ^ =1
 }
 
 ## there is no way to choose more things than there are.
 show let choose_above: [n, k: ℕ; above: n < k; (n choose k) = 0] ^ match n, k {
   _,      0      ^ match above {},
-  0,      _ next ^ reflect,
+  0,      _ next ^ =1,
   m next, j next ^
-    ((_ + (m choose (j next))) leibnitz (m choose_above j above)) transit
-      ((0 + _) leibnitz
-        (m choose_above (j next) (m <_transit j (j next) above (j <_next))))
+    ((m choose_above j above) =¨ (_ + (m choose (j next)))) =·
+      ((m choose_above (j next) (above <· @m @j @(j next) (j <_next))) =¨ (0 +))
 }
 
 ## there is one way to choose every thing.
 show let choose_self: [n: ℕ; (n choose n) = 1] ^ match n {
-  0      ^ reflect,
+  0      ^ =1,
   m next ^
-    ((_ + (m choose (m next))) leibnitz (m choose_self)) transit
-      ((1 + _) leibnitz (m choose_above (m next) (m <_next)))
+    ((m choose_self) =¨ (_ + (m choose (m next)))) =·
+      ((m choose_above (m next) (m <_next)) =¨ (1 +))
 }
 
 ## `n next` things with one of the `k next` chosen marked are as many as `n
@@ -51,13 +50,13 @@ show let choose_·
   : [n, k: ℕ;
     (((n next) choose (k next)) · (k next)) = ((n choose k) · (n next))]
   ^ match n, k {
-    0,      0       ^ reflect,
+    0,      0       ^ =1,
     0,      k′ next ^ ((k′ next) next) zero_·,
-    m next, 0       ^ >{transit,
+    m next, 0       ^ >{=·,
       (1 + ((m next) choose 1)) ·_one,
-      (1 + _) leibnitz (((m next) choose 1) ·_one $ symmetry),
-      (1 + _) leibnitz (m choose_· 0),
-      (1 + _) leibnitz ((_ · (m next)) leibnitz (m choose_zero)),
+      (((m next) choose 1) ·_one $ =/) =¨ (1 +),
+      (m choose_· 0) =¨ (1 +),
+      ((m choose_zero) =¨ (_ · (m next))) =¨ (1 +),
       1 +_commute (1 · (m next))
     },
     m next, j next ^ (
@@ -65,14 +64,14 @@ show let choose_·
       let b ^ m choose (j next)
       let s ^ a + b
       let t ^ (m next) choose ((j next) next)
-      yield >{transit,
+      yield >{=·,
         s +_· t ((j next) next),
-        {c ^ (c + s) + (t · ((j next) next))} leibnitz (m choose_· j),
-        (((a · (m next)) + s) + _) leibnitz (m choose_· (j next)),
+        (m choose_· j) =¨ {c ^ (c + s) + (t · ((j next) next))},
+        (m choose_· (j next)) =¨ (((a · (m next)) + s) +),
         (a · (m next)) +_+ s (b · (m next)),
-        ((a · (m next)) + _) leibnitz (s +_commute (b · (m next))),
-        ((a · (m next)) +_+ (b · (m next)) s) symmetry,
-        (_ + s) leibnitz ((a +_· b (m next)) symmetry)
+        (s +_commute (b · (m next))) =¨ ((a · (m next)) +),
+        ((a · (m next)) +_+ (b · (m next)) s) =/,
+        ((a +_· b (m next)) =/) =¨ (_ + s)
       }
     )
   }
@@ -81,21 +80,21 @@ show let choose_·
 let ∸_next: [m, j: ℕ; below: j < m; (m ∸ j) = ((m ∸ (j next)) next)]
   ^ match m, j {
     0,       _       ^ match below {},
-    _ next,  0       ^ reflect,
+    _ next,  0       ^ =1,
     m′ next, j′ next ^ m′ ∸_next j′ below
   }
 
 ## the last two of three factors may swap places.
-let ·_commute_hind: [a, b, c: ℕ; ((a · b) · c) = ((a · c) · b)] ^ >{transit,
+let ·_commute_hind: [a, b, c: ℕ; ((a · b) · c) = ((a · c) · b)] ^ >{=·,
   a ·_· b c,
-  (a · _) leibnitz (b ·_commute c),
-  (a ·_· c b) symmetry
+  (b ·_commute c) =¨ (a ·),
+  (a ·_· c b) =/
 }
 
 ## the first two of three summands may swap places.
-let +_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ^ >{transit,
-  (a +_+ b c) symmetry,
-  (_ + c) leibnitz (a +_commute b),
+let +_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ^ >{=·,
+  (a +_+ b c) =/,
+  (a +_commute b) =¨ (_ + c),
   b +_+ a c
 }
 
@@ -103,26 +102,23 @@ let +_inner: [a, b, c: ℕ; (a + (b + c)) = (b + (a + c))] ^ >{transit,
 ## `(n ∸ j) ↑ b` hath one more `b` than `(n ∸ (j next)) ↑ b`.
 let choose_↑
   : [n, j, r, b: ℕ;
-    ((n choose (j next)) · (r · ((n ∸ j) ↑ b))) =
+    >{·, n choose (j next), r, (n ∸ j) ↑ b} =
       ((n choose (j next)) · ((r · ((n ∸ (j next)) ↑ b)) · b))]
   ^ ((j next) ⊑ n) inspect @𝟚 @{
-    _ ^
-      ((n choose (j next)) · (r · ((n ∸ j) ↑ b))) =
-        ((n choose (j next)) · ((r · ((n ∸ (j next)) ↑ b)) · b))
+    _ ^ >{·, n choose (j next), r, (n ∸ j) ↑ b} =
+      ((n choose (j next)) · ((r · ((n ∸ (j next)) ↑ b)) · b))
   } {
     yea, below ^
-      ({c ^ (n choose (j next)) · (r · (c ↑ b))} leibnitz (n ∸_next j below))
-        transit
-        (((n choose (j next)) · _) leibnitz
-          (((r ·) leibnitz (((n ∸ (j next)) ↑_commute b) symmetry)) transit
-            ((r ·_· ((n ∸ (j next)) ↑ b) b) symmetry))),
+      ((n ∸_next j below) =¨ {c ^ (n choose (j next)) · (r · (c ↑ b))}) =·
+        ((((((n ∸ (j next)) ↑_commute b) =/) =¨ (r ·)) =·/
+          (r ·_· ((n ∸ (j next)) ↑ b) b)) =¨ ((n choose (j next)) ·)),
     nay, above ^ (
       let no_way ^ n choose_above (j next) (j <_nay n above)
-      yield >{transit,
-        (_ · (r · ((n ∸ j) ↑ b))) leibnitz no_way,
+      yield >{=·,
+        no_way =¨ (_ · (r · ((n ∸ j) ↑ b))),
         (r · ((n ∸ j) ↑ b)) zero_·,
-        (((r · ((n ∸ (j next)) ↑ b)) · b) zero_·) symmetry,
-        ((_ · ((r · ((n ∸ (j next)) ↑ b)) · b)) leibnitz no_way) symmetry
+        (((r · ((n ∸ (j next)) ↑ b)) · b) zero_·) =/,
+        (no_way =¨ (_ · ((r · ((n ∸ (j next)) ↑ b)) · b))) =/
       }
     )
   }
@@ -139,17 +135,15 @@ let term_next
   ^ (
     let p ^ j ↑ a
     let c ^ (a · p) · ((m ∸ j) ↑ b)
-    yield >{transit,
+    yield >{=·,
       (m choose j) +_· (m choose (j next)) c,
-      (_ + ((m choose (j next)) · c)) leibnitz
-        ((((m choose j) · _) leibnitz
-          (((_ · ((m ∸ j) ↑ b)) leibnitz ((j ↑_commute a) symmetry)) transit
-            (p ·_commute_hind a ((m ∸ j) ↑ b)))) transit
-          (((m choose j) ·_· (p · ((m ∸ j) ↑ b)) a) symmetry)),
-      (((a term b m j) · a) + _) leibnitz
-        ((m choose_↑ j (a · p) b) transit
-          (((m choose (j next)) ·_· ((a · p) · ((m ∸ (j next)) ↑ b)) b)
-            symmetry))
+      ((((((j ↑_commute a) =/) =¨ (_ · ((m ∸ j) ↑ b))) =·
+        (p ·_commute_hind a ((m ∸ j) ↑ b))) =¨ ((m choose j) ·)) =·/
+        ((m choose j) ·_· (p · ((m ∸ j) ↑ b)) a)) =¨
+        (_ + ((m choose (j next)) · c)),
+      ((m choose_↑ j (a · p) b) =·/
+        ((m choose (j next)) ·_· ((a · p) · ((m ∸ (j next)) ↑ b)) b)) =¨
+        (((a term b m j) · a) +)
     }
   )
 
@@ -158,47 +152,43 @@ let term_next
 ## `ℕ`; a commutative semiring class would carry it further.
 show let binomial
   : [a, b, n: ℕ;
-    (n ↑ (a + b)) = ((n next) Σ {k ^ (n choose k) · ((k ↑ a) · ((n ∸ k) ↑ b))})]
+    (n ↑ (a + b)) = ((n next) Σ {k ^ >{·, n choose k, k ↑ a, (n ∸ k) ↑ b}})]
   ^ match n {
-    0      ^ reflect,
+    0      ^ =1,
     m next ^ (
       let s ^ (m next) Σ (a term b m)
       let with_a ^ {k ^ (a term b m k) · a}
       let with_b ^ {k ^ (a term b m k) · b}
-      let last: ((m next) with_b) = 0 ^ >{transit,
-        (_ · b) leibnitz
-          ((_ · (((m next) ↑ a) · ((m ∸ (m next)) ↑ b))) leibnitz
-            (m choose_above (m next) (m <_next))),
-        (_ · b) leibnitz ((((m next) ↑ a) · ((m ∸ (m next)) ↑ b)) zero_·),
+      let last: ((m next) with_b) = 0 ^ >{=·,
+        ((m choose_above (m next) (m <_next)) =¨
+          (_ · (((m next) ↑ a) · ((m ∸ (m next)) ↑ b)))) =¨ (_ · b),
+        ((((m next) ↑ a) · ((m ∸ (m next)) ↑ b)) zero_·) =¨ (_ · b),
         b zero_·
       }
-      let first: (0 with_b) = (a term b (m next) 0) ^ >{transit,
-        (_ · b) leibnitz ((_ · (one · (m ↑ b))) leibnitz (m choose_zero)),
-        (_ · b) leibnitz ((one · (m ↑ b)) one_·),
-        (_ · b) leibnitz ((m ↑ b) one_·),
+      let first: (0 with_b) = (a term b (m next) 0) ^ >{=·,
+        <{=¨, m choose_zero, _ · (one · (m ↑ b)), _ · b},
+        ((one · (m ↑ b)) one_·) =¨ (_ · b),
+        ((m ↑ b) one_·) =¨ (_ · b),
         m ↑_commute b,
-        ((b · (m ↑ b)) one_·) symmetry,
-        ((one · (b · (m ↑ b))) one_·) symmetry
+        ((b · (m ↑ b)) one_·) =/,
+        ((one · (b · (m ↑ b))) one_·) =/
       }
-      yield >{transit,
-        (m ↑_commute (a + b)) symmetry,
-        (_ · (a + b)) leibnitz (a binomial b m),
+      yield >{=·,
+        (m ↑_commute (a + b)) =/,
+        (a binomial b m) =¨ (_ · (a + b)),
         s ·_+ a b,
-        (_ + (s · b)) leibnitz ((m next) Σ_· (a term b m) a),
-        (((m next) Σ with_a) + _) leibnitz
-          (((m next) Σ_· (a term b m) b) transit
-            (((((m next) Σ with_b) + _) leibnitz last) symmetry)),
-        (((m next) Σ with_a) + _) leibnitz ((m next) Σ_first with_b),
+        ((m next) Σ_· (a term b m) a) =¨ (_ + (s · b)),
+        (((m next) Σ_· (a term b m) b) =·/ (last =¨ (((m next) Σ with_b) +))) =¨
+          (((m next) Σ with_a) +),
+        ((m next) Σ_first with_b) =¨ (((m next) Σ with_a) +),
         ((m next) Σ with_a) +_inner (0 with_b)
           ((m next) Σ {k ^ (k next) with_b}),
-        ((0 with_b) + _) leibnitz
-          (((m next) Σ_+ with_a {k ^ (k next) with_b}) symmetry),
-        ((0 with_b) + _) leibnitz
-          ((m next) Σ_agree {k ^ (k with_a) + ((k next) with_b)} {
-            k ^ a term b (m next) (k next)
-          } {k, _ ^ (a term_next b m k) symmetry}),
-        (_ + ((m next) Σ {k ^ a term b (m next) (k next)})) leibnitz first,
-        ((m next) Σ_first (a term b (m next))) symmetry
+        (((m next) Σ_+ with_a {k ^ (k next) with_b}) =/) =¨ ((0 with_b) +),
+        ((m next) Σ_agree {k ^ (k with_a) + ((k next) with_b)} {
+          k ^ a term b (m next) (k next)
+        } {k, _ ^ (a term_next b m k) =/}) =¨ ((0 with_b) +),
+        first =¨ (_ + ((m next) Σ {k ^ a term b (m next) (k next)})),
+        ((m next) Σ_first (a term b (m next))) =/
       }
     )
   }

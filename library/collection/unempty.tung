@@ -29,7 +29,7 @@ bizen: [@A: *; (A unempty) hath_to (A list)] { convert ^ to_list }
 
 ## an unempty list when the list hath a first member, and none otherwise.
 bizen: [@A: *; (A list) hath_to ((A unempty) option)] { l convert ^ match l {
-  empty            ^ none,
+  ∅                ^ none,
   first ‥ leftover ^ (first ‥′ leftover) some
 } }
 
@@ -42,45 +42,39 @@ bizen: [@: (A list) hath_∋ A; (A unempty) hath_∋ A] {
 }
 
 bizen: unempty functor {
-  (first ‥′ leftover) map f           ^ (first f) ‥′ (leftover ¨ f),
-  (first ‥′ leftover) identity_map @A ^
-    (first ‥′) leibnitz
-      ({l: A list ^ (l ¨ identity) = l} recur list reflect {
-        head, _, held ^ (head ‥) leibnitz held
-      } leftover),
-  (first ‥′ leftover) map_map f g ^
-    ((first f $ g) ‥′) leibnitz (leftover functor~map_map f g)
+  (first ‥′ leftover) ¨ f     ^ (first f) ‥′ (leftover ¨ f),
+  (first ‥′ leftover) ¨_→1 @A ^
+    ({l: A list ^ (l functor~¨ →1) = l} recur list =1 {
+      head, _, held ^ held =¨ (head ‥)
+    } leftover) =¨ (first ‥′),
+  (first ‥′ leftover) ¨_¨ f g ^ (leftover functor~¨_¨ f g) =¨ ((first f $ g) ‥′)
 }
 
 bizen: [@A: *; (A unempty) semigroup_·] {
   (first ‥′ leftover) · l ^ first ‥′ (leftover · (l to_list)),
   (first ‥′ leftover) ·_· (followand ‥′ middle) (last ‥′ end) ^
-    (first ‥′) leibnitz
-      ({
-        l: A list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
-          = >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
-      } recur list reflect {head, _, held ^ (head ‥) leibnitz held} leftover)
+    ({
+      l: A list ^ <{hath_multiply~·, l, followand ‥ middle, last ‥ end}
+        = >{hath_multiply~·, l, followand ‥ middle, last ‥ end}
+    } recur list =1 {head, _, held ^ held =¨ (head ‥)} leftover) =¨ (first ‥′)
 }
 
 bizen: unempty applicative {
-  a unit                              ^ a ‥′ empty,
+  a unit                              ^ a ‥′ ∅,
   (first ‥′ leftover) apply (f ‥′ f…) ^
     (first f) ‥′ ((leftover ¨ f) · ((first ‥ leftover) apply f…)),
-  (first ‥′ leftover) apply_identity_unit @A ^
-    (first ‥′) leibnitz
-      ({l: A list ^ ((l ¨ identity) · empty) = l} recur list reflect {
-        head, _, held ^ (head ‥) leibnitz held
-      } leftover),
-  _ unit_apply_unit _                    ^ reflect,
+  (first ‥′ leftover) apply_→1_unit @A ^
+    ({l: A list ^ ((l ¨ →1) · ∅) = l} recur list =1 {
+      head, _, held ^ held =¨ (head ‥)
+    } leftover) =¨ (first ‥′),
+  _ unit_apply_unit _                    ^ =1,
   (first ‥′ leftover) apply_apply @A f g ^
-    ((first f $ g) ‥′) leibnitz
-      ({l: A list ^ (((l ¨ f) · empty) ¨ g $ · empty) = ((l ¨ (f ▽ g)) · empty)}
-        recur list reflect {head, _, held ^ ((head f $ g) ‥) leibnitz held}
-        leftover),
+    ({l: A list ^ (((l ¨ f) · ∅) ¨ g $ · ∅) = ((l ¨ (f →· g)) · ∅)} recur list
+      =1 {head, _, held ^ held =¨ ((head f $ g) ‥)} leftover) =¨
+      ((first f $ g) ‥′),
   a unit_apply @A @B (f ‥′ f…) ^
-    ((a f) ‥′) leibnitz
-      ({l: [A; B] list ^ ((a ‥ empty) applicative~apply l) = (l ¨ (a ▶))} recur
-        list reflect {head, _, held ^ ((a head) ‥) leibnitz held} f…)
+    ({l: [A; B] list ^ ((a ‥ ∅) applicative~apply l) = (l ¨ (a ▶))} recur list
+      =1 {head, _, held ^ held =¨ ((a head) ‥)} f…) =¨ ((a f) ‥′)
 }
 
 ## flatten an unempty list of unempty lists by appending them in order.
@@ -88,62 +82,58 @@ let flat: [@A: *; first ‥′ leftover: (A unempty) unempty; A unempty]
   ^ leftover gather₁ first ·
 
 bizen: unempty monad {
-  flat                              ^ flat,
-  _ unit_bind _                     ^ reflect,
-  (first ‥′ leftover) map_unit_flat ^
-    leftover gather_singletons (first ‥′ empty),
-  m bind_bind f g ^
-    ((m map f $ flat) map g $ flat) to_list_injective
-      (m map {a ^ (a f) map g $ flat} $ flat) >{transit,
-        (m map f $ flat) bind_to_list g,
-        {l ^ l ¨ (g ▽ to_list) $ monad~flat} leibnitz (m bind_to_list f),
-        (m to_list) bind_bind (f ▽ to_list) (g ▽ to_list),
-        {h ^ (m to_list) ¨ h $ monad~flat} leibnitz
-          ({a ^ ((a f) bind_to_list g) symmetry} extend),
-        (m bind_to_list {a ^ (a f) map g $ flat}) symmetry
+  flat                            ^ flat,
+  _ unit_bind _                   ^ =1,
+  (first ‥′ leftover) ¨_unit_flat ^ leftover gather_singletons (first ‥′ ∅),
+  m bind_bind f g                 ^
+    ((m ¨ f $ flat) ¨ g $ flat) to_list_injective
+      (m ¨ {a ^ (a f) ¨ g $ flat} $ flat) >{=·,
+        (m ¨ f $ flat) bind_to_list g,
+        (m bind_to_list f) =¨ {l ^ l ¨ (g →· to_list) $ monad~flat},
+        (m to_list) bind_bind (f →· to_list) (g →· to_list),
+        ({a ^ ((a f) bind_to_list g) =/} extend) =¨ {
+          h ^ (m to_list) ¨ h $ monad~flat
+        },
+        (m bind_to_list {a ^ (a f) ¨ g $ flat}) =/
       }
 }
 
 ## unempty lists with one list are one unempty list.
 show let to_list_injective
   : [@A: *; a, b: A unempty; equal: (a to_list) = (b to_list); a = b]
-  ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { reflect ^ reflect } }
+  ^ match a, b { _ ‥′ _, _ ‥′ _ ^ match equal { =1 ^ =1 } }
 
 ## flattening by a gathering is flattening the lists beneath.
 let gather_to_list
   : [@A: *; l: (A unempty) list; b: A unempty;
     ((l gather₁ b ·) to_list) = ((b to_list) · ((l ¨ to_list) monad~flat))]
   ^ match l {
-    empty  ^ ((b to_list) list_theorem~·_empty) symmetry,
+    ∅      ^ ((b to_list) list_theorem~·_∅) =/,
     c ‥ c… ^
-      (c… gather_to_list (b · c)) transit
+      (c… gather_to_list (b · c)) =·
         ((b to_list) list_theorem~·_· (c to_list) ((c… ¨ to_list) monad~flat))
   }
 
 ## binding an unempty list is binding its list.
 let bind_to_list
   : [@A, @B: *; a: A unempty; f: [A; B unempty];
-    ((a map f $ flat) to_list) = ((a to_list) ¨ (f ▽ to_list) $ monad~flat)]
+    ((a ¨ f $ flat) to_list) = ((a to_list) ¨ (f →· to_list) $ monad~flat)]
   ^ match a {
     b ‥′ b… ^
-      ((b… ¨ f) gather_to_list (b f)) transit
-        ((((b f) to_list) ·) leibnitz
-          (monad~flat leibnitz (b… list_theorem~¨_¨ f to_list)))
+      ((b… ¨ f) gather_to_list (b f)) =·
+        (((b… ¨_¨ f to_list) =¨ monad~flat) =¨ (((b f) to_list) ·))
   }
 
 ## gathering singleton lists appendeth every member to the initial value.
 let gather_singletons
   : [@A: *; l: A list; start: A unempty;
-    (l ¨ (_ ‥′ empty) $ gather₁ start ·) =
+    (l ¨ (_ ‥′ ∅) $ gather₁ start ·) =
       (match start { first ‥′ leftover ^ first ‥′ (leftover · l) })]
   ^ match l, start {
-    empty, first ‥′ leftover ^
-      ((first ‥′) leibnitz (leftover list_theorem~·_empty)) symmetry,
+    ∅, first ‥′ leftover ^ ((leftover list_theorem~·_∅) =¨ (first ‥′)) =/,
     followand ‥ tail, first ‥′ leftover ^
-      (tail gather_singletons ((first ‥′ leftover) · (followand ‥′ empty)))
-        transit
-        ((first ‥′) leibnitz
-          (leftover list_theorem~·_· (followand ‥ empty) tail))
+      (tail gather_singletons ((first ‥′ leftover) · (followand ‥′ ∅))) =·
+        ((leftover list_theorem~·_· (followand ‥ ∅) tail) =¨ (first ‥′))
   }
 
 bizen: unempty catamorphism {
@@ -161,8 +151,6 @@ bizen: [@: A hath_≍; (A unempty) hath_≍] {
 }
 
 bizen: [@: A ≍_to_=; (A unempty) ≍_to_=] {
-  (a ‥′ a…) ≍_= (b ‥′ b…) held ^ match (a ‥ a…) ≍_= (b ‥ b…) held {
-    reflect ^ reflect
-  },
-  (a ‥′ a…) ≍_reflect ^ (a ‥ a…) ≍_reflect
+  (a ‥′ a…) ≍_= (b ‥′ b…) held ^ match (a ‥ a…) ≍_= (b ‥ b…) held { =1 ^ =1 },
+  (a ‥′ a…) ≍1                 ^ (a ‥ a…) ≍1
 }

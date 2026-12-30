@@ -5,15 +5,9 @@ bring finite/two.tung
 
 show ≍, ≭
 
-## a boolean predicate that holdeth of one side of an equality holdeth of the
-## other.
-show let yea_transport
-  : [@A: *; @a, @b: A; f: [A; 𝟚]; equal: a = b; held: (a f) = yea; (b f) = yea]
-  ^ ((f leibnitz equal) symmetry) transit held
-
 ## both kilters hold when `c if t nay` holdeth: the first,
 show let yea_if_fore: [c, t: 𝟚; held: (c if t nay) = yea; c = yea] ^ match c {
-  yea ^ reflect,
+  yea ^ =1,
   nay ^ match held {}
 }
 
@@ -28,28 +22,28 @@ show let yea_if_hind: [c, t: 𝟚; held: (c if t nay) = yea; t = yea] ^ match c 
 ## or pairs, is proved from its components' `≍_to_=` and requireth that
 ## alone, so its parent `≍` is the one the structural `≍` useth.
 show class ≍_to_=: [A: *; *] A hath_≍ {
-  ≍_=      : [a, b: A; equal: (a ≍ b) = yea; a = b],
-  ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍_=: [a, b: A; equal: (a ≍ b) = yea; a = b],
+  ≍1 : [a: A; (a ≍ a) = yea]
 }
 
 bizen: 𝟚 ≍_to_= {
   a ≍_= b equal ^ match a, b {
-    yea, yea ^ reflect,
-    nay, nay ^ reflect,
+    yea, yea ^ =1,
+    nay, nay ^ =1,
     yea, nay ^ match equal {},
     nay, yea ^ match equal {}
   },
-  ≍_reflect ^ {
-    yea ^ reflect,
-    nay ^ reflect
+  ≍1 ^ {
+    yea ^ =1,
+    nay ^ =1
   }
 }
 
 bizen: 𝟛 ≍_to_= {
   a ≍_= b equal ^ match a, b {
-    fore, fore ^ reflect,
-    mid,  mid  ^ reflect,
-    aft,  aft  ^ reflect,
+    fore, fore ^ =1,
+    mid,  mid  ^ =1,
+    aft,  aft  ^ =1,
     fore, mid  ^ match equal {},
     fore, aft  ^ match equal {},
     mid,  fore ^ match equal {},
@@ -57,9 +51,9 @@ bizen: 𝟛 ≍_to_= {
     aft,  fore ^ match equal {},
     aft,  mid  ^ match equal {}
   },
-  ≍_reflect ^ {
-    fore ^ reflect,
-    mid  ^ reflect,
-    aft  ^ reflect
+  ≍1 ^ {
+    fore ^ =1,
+    mid  ^ =1,
+    aft  ^ =1
   }
 }

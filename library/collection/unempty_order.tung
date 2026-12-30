@@ -13,8 +13,8 @@ bizen: [@: A order_total_decidable; (A unempty) hath_⊑] {
 }
 
 bizen: [@: A order_total_decidable; (A unempty) order_decidable] {
-  a ⊑_reflect         ^ (a to_list) ⊑_reflect,
-  a ⊑_transit b c     ^ (a to_list) ⊑_transit (b to_list) (c to_list),
+  a ⊑1                ^ (a to_list) ⊑1,
+  ⊑· @a @b @c ab bc   ^ ab ⊑· @ @ @(a to_list) @(b to_list) @(c to_list) bc,
   a ⊑_= b below above ^
     a to_list_injective b ((a to_list) ⊑_= (b to_list) below above)
 }
@@ -27,8 +27,8 @@ bizen: [@: A order_total_decidable; (A unempty) order_total_decidable] {
 bizen: [@: A order; (A unempty) order] {
   a ≤ b ^ (a to_list) ≤ (b to_list),
   a ≤_is_proposition b ^ (a to_list) ≤_is_proposition (b to_list),
-  a ≤_reflect ^ (a to_list) ≤_reflect,
-  a ≤_transit b c ab bc ^ (a to_list) ≤_transit (b to_list) (c to_list) ab bc,
+  a ≤1 ^ (a to_list) ≤1,
+  ≤· @a @b @c ab bc ^ ab ≤· @ @ @(a to_list) @(b to_list) @(c to_list) bc,
   a ≤_= b ab ba ^ a to_list_injective b ((a to_list) ≤_= (b to_list) ab ba)
 }
 

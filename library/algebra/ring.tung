@@ -5,7 +5,9 @@ bring equal.tung
 bring finite/two.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, -_+
+  +_·, zero_·, ·_zero, -, -+, +-, +_-, -_+
+
+have carrier ring
 
 ## a semiring whose additive monoid is a group.
 show class ring: [carrier: *; *] carrier semiring, carrier group_+ {}
@@ -15,57 +17,55 @@ bizen: [@: codomain ring; @domain: *; [domain; codomain] ring] {}
 bizen: 𝟚 ring {}
 
 ## a negated fore factor negateth the product.
-show let -_·: [@: carrier ring; a, b: carrier; ((a -) · b) = ((a · b) -)]
-  ^ (a · b) group_add~-_unique ((a -) · b) >{transit,
-    ((a -) +_· a b) symmetry,
-    (_ · b) leibnitz (a -_+),
+show let -_·: [a, b: carrier; ((a -) · b) = ((a · b) -)]
+  ^ (a · b) -_unique ((a -) · b) >{=·,
+    ((a -) +_· a b) =/,
+    (a -_+) =¨ (_ · b),
     b zero_·
   }
 
 ## a negated hind factor negateth the product.
-show let ·_-: [@: carrier ring; a, b: carrier; (a · (b -)) = ((a · b) -)]
-  ^ (a · b) group_add~-_unique (a · (b -)) >{transit,
-    (a ·_+ (b -) b) symmetry,
-    (a ·) leibnitz (b -_+),
+show let ·_-: [a, b: carrier; (a · (b -)) = ((a · b) -)]
+  ^ (a · b) -_unique (a · (b -)) >{=·,
+    (a ·_+ (b -) b) =/,
+    (b -_+) =¨ (a ·),
     a ·_zero
   }
 
 ## two negations in a product cancel each other.
-show let -_·_-: [@: carrier ring; a, b: carrier; ((a -) · (b -)) = (a · b)]
-  ^ >{transit, (a -) ·_- b, - leibnitz (a -_· b), (a · b) group_add~-_-}
+show let -_·_-: [a, b: carrier; ((a -) · (b -)) = (a · b)] ^ >{=·,
+  (a -) ·_- b,
+  (a -_· b) =¨ -,
+  (a · b) -_-
+}
 
 ## the negated unit negateth.
-show let one_-_·: [@: carrier ring; a: carrier; ((one -) · a) = (a -)]
-  ^ (one -_· a) transit (- leibnitz (a one_·))
+show let one_-_·: [a: carrier; ((one -) · a) = (a -)]
+  ^ (one -_· a) =· ((a one_·) =¨ -)
 
 ## the difference of two sums is the sum of the differences.
 show let -+_+_both
-  : [@: carrier ring; a, b, c, d: carrier;
-    ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
-  ^ >{transit,
+  : [a, b, c, d: carrier; ((a + c) -+ (b + d)) = ((a -+ b) + (c -+ d))]
+  ^ >{=·,
     (a + c) -+_+ (b + d),
-    (_ + (b + d)) leibnitz ((a -_over_+ c) transit ((c -) +_commute (a -))),
+    ((a -_over_+ c) =· ((c -) +_commute (a -))) =¨ (_ + (b + d)),
     (a -) +_trade (c -) b d,
-    (_ + ((c -) + d)) leibnitz ((a -+_+ b) symmetry),
-    ((a -+ b) + _) leibnitz ((c -+_+ d) symmetry)
+    ((a -+_+ b) =/) =¨ (_ + ((c -) + d)),
+    ((c -+_+ d) =/) =¨ ((a -+ b) +)
   }
 
 ## a common hind factor cometh out of a difference.
-show let -+_·
-  : [@: carrier ring; a, b, c: carrier; ((a · c) -+ (b · c)) = ((a -+ b) · c)]
-  ^ >{transit,
-    (a · c) -+_+ (b · c),
-    (_ + (b · c)) leibnitz ((a -_· c) symmetry),
-    ((a -) +_· b c) symmetry,
-    (_ · c) leibnitz ((a -+_+ b) symmetry)
-  }
+show let -+_·: [a, b, c: carrier; ((a · c) -+ (b · c)) = ((a -+ b) · c)] ^ >{=·,
+  (a · c) -+_+ (b · c),
+  ((a -_· c) =/) =¨ (_ + (b · c)),
+  ((a -) +_· b c) =/,
+  ((a -+_+ b) =/) =¨ (_ · c)
+}
 
 ## a common fore factor cometh out of a difference.
-show let ·_-+
-  : [@: carrier ring; a, b, c: carrier; ((c · a) -+ (c · b)) = (c · (a -+ b))]
-  ^ >{transit,
-    (c · a) -+_+ (c · b),
-    (_ + (c · b)) leibnitz ((c ·_- a) symmetry),
-    (c ·_+ (a -) b) symmetry,
-    (c ·) leibnitz ((a -+_+ b) symmetry)
-  }
+show let ·_-+: [a, b, c: carrier; ((c · a) -+ (c · b)) = (c · (a -+ b))] ^ >{=·,
+  (c · a) -+_+ (c · b),
+  ((c ·_- a) =/) =¨ (_ + (c · b)),
+  (c ·_+ (a -) b) =/,
+  ((a -+_+ b) =/) =¨ (c ·)
+}

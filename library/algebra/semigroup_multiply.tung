@@ -21,19 +21,17 @@ bizen: [@: codomain semigroup_·; @domain: *; [domain; codomain] semigroup_·] {
 
 bizen: [@: carrier semilattice_lower; (carrier lower) semigroup_·] {
   (a lower~make) · (b lower~make)                  ^ (a ⊓ b) lower~make,
-  (a lower~make) ·_· (b lower~make) (c lower~make) ^
-    lower~make leibnitz (a ⊓_⊓ b c)
+  (a lower~make) ·_· (b lower~make) (c lower~make) ^ (a ⊓_⊓ b c) =¨ lower~make
 }
 
 bizen: [@: carrier semilattice_upper; (carrier upper) semigroup_·] {
   (a upper~make) · (b upper~make)                  ^ (a ⊔ b) upper~make,
-  (a upper~make) ·_· (b upper~make) (c upper~make) ^
-    upper~make leibnitz (a ⊔_⊔ b c)
+  (a upper~make) ·_· (b upper~make) (c upper~make) ^ (a ⊔_⊔ b c) =¨ upper~make
 }
 
 bizen: 𝟚 semigroup_· { ·_· ^ {
   nay, _,   _;
   yea, nay, _;
   yea, yea, nay;
-  yea, yea, yea ^ reflect
+  yea, yea, yea ^ =1
 } }

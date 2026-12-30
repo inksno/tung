@@ -9,6 +9,6 @@ bring oid/groupoid.tung
 show let endomorphism: [@: object groupoid; a: object; (a → a) group_·]
   ^ comatch {
     monoid_· ^ a monoid_endomorphism~endomorphism,
-    /        ^ invert,
-    ·_/      ^ ▽_invert
+    /        ^ →/,
+    ·_/      ^ →·_→/
   }

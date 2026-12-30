@@ -3,7 +3,7 @@ bring class/functor/applicative.tung
 bring class/functor/catamorphism.tung
 bring oid/category.tung
 
-show map, identity_map, map_map, gather₀, gather₁
+show ¨, ¨_→1, ¨_¨, gather₀, gather₁
 
 show class hath_traverse: [F: [*; *]; *] F functor, F catamorphism {
   traverse: [@M: [*; *]; @: M applicative; @A, @B: *; A F; [A; B M]; (B F) M]
@@ -11,4 +11,4 @@ show class hath_traverse: [F: [*; *]; *] F functor, F catamorphism {
 
 show let sequence
   : [@: F hath_traverse; @: M applicative; @A: *; amf: (A M) F; (A F) M]
-  ^ amf traverse identity
+  ^ amf traverse →1

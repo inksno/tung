@@ -67,7 +67,13 @@ runGroups groups = do
     -- each group runneth in its own process, so caches stay per group. groups
     -- run in parallel, slowest first, and print whole when they finish. they
     -- begin with the library's interfaces, checked once here.
-    Nothing -> do
+    Nothing -> runTogether (map fst groups)
+    Just names -> case selectGroups groups names of
+      Left message -> putStrLn message >> exitFailure
+      Right [single] -> go progress 0 [] [single]
+      Right several -> runTogether (map fst several)
+  where
+    runTogether chosen = do
       shared <- shareStandard
       executable <- Environment.getExecutablePath
       environment <- Environment.getEnvironment
@@ -75,7 +81,7 @@ runGroups groups = do
       jobs <- maybe processors (max 1) . (>>= readMaybe) <$> Environment.lookupEnv "TUNG_TEST_JOBS"
       slots <- newQSem jobs
       printing <- newMVar ()
-      let names = sortOn (\name -> fromMaybe (length slowGroups) (elemIndex name slowGroups)) (map fst groups)
+      let names = sortOn (\name -> fromMaybe (length slowGroups) (elemIndex name slowGroups)) chosen
           run name = bracket_ (waitQSem slots) (signalQSem slots) do
             let childEnvironment = ("TUNG_TEST_GROUP", name) : shared : filter ((`notElem` ["TUNG_TEST_GROUP", fst shared]) . fst) environment
             (status, output, errors) <- readCreateProcessWithExitCode (proc executable []) {env = Just childEnvironment} ""
@@ -89,10 +95,6 @@ runGroups groups = do
       case [failure | failure@(ExitFailure _) <- statuses] of
         failure : _ -> exitWith failure
         [] -> pure ()
-    Just names -> case selectGroups groups names of
-      Left message -> putStrLn message >> exitFailure
-      Right selected -> go progress 0 [] selected
-  where
     go _ count failures [] =
       if null failures
         then putStrLn ("ok (" ++ show count ++ " tests)")

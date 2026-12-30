@@ -6,11 +6,11 @@ bring oid/category/isomorphism.tung
 ## initial algebra.
 show bundle initial: [@: object category; F: object ⇒ object; @m: object;
   f: (m F.object) → m; *] {
-    gather  : [@n: object; g: (n F.object) → n; m → n],
-    gather_▽: [@n: object; g: (n F.object) → n;
-      (f ▽ (g gather)) = (((g gather) F.map) ▽ g)],
+    gather   : [@n: object; g: (n F.object) → n; m → n],
+    gather_→·: [@n: object; g: (n F.object) → n;
+      (f →· (g gather)) = (((g gather) F.map) →· g)],
     gather_unique: [@n: object; g: (n F.object) → n; h: m → n;
-      agree: (f ▽ h) = ((h F.map) ▽ g); h = (g gather)]
+      agree: (f →· h) = ((h F.map) →· g); h = (g gather)]
   }
 
 ## lambek's lemma.
@@ -19,25 +19,25 @@ show let lambek
     initiality: F initial f; (m F.object) ≅ m]
   ^ (
     let h ^ (f F.map) initiality.gather
-    let h_f: (h ▽ f) = category~identity
-      ^ (f initiality.gather_unique (h ▽ f) >{transit,
-        (f ▽_▽ h f) symmetry,
-        (_ ▽ f) leibnitz ((f F.map) initiality.gather_▽),
-        (_ ▽ f) leibnitz ((h F.▽_map f) symmetry)
-      }) transit
-        ((f initiality.gather_unique category~identity >{transit,
-          f ▽_identity,
-          (f identity_▽) symmetry,
-          (_ ▽ f) leibnitz ((F.identity_map @m) symmetry)
-        }) symmetry)
+    let h_f: (h →· f) = →1
+      ^ (f initiality.gather_unique (h →· f) >{=·,
+        (f →·_→· h f) =/,
+        ((f F.map) initiality.gather_→·) =¨ (_ →· f),
+        ((h F.→·_map f) =/) =¨ (_ →· f)
+      }) =·/
+        (f initiality.gather_unique →1 >{=·,
+          f →·_→1,
+          (f →1_→·) =/,
+          ((F.→1_map @m) =/) =¨ (_ →· f)
+        })
     yield comatch {
       forth      ^ f,
       back       ^ h,
-      forth_back ^ >{transit,
-        (f F.map) initiality.gather_▽,
-        (h F.▽_map f) symmetry,
-        F.map leibnitz h_f,
-        F.identity_map @m
+      forth_back ^ >{=·,
+        (f F.map) initiality.gather_→·,
+        (h F.→·_map f) =/,
+        h_f =¨ F.map,
+        F.→1_map @m
       },
       back_forth ^ h_f
     }

@@ -39,7 +39,7 @@ and runtime erasure is separate.
   solved by assignment. a recursive family is excluded, since eliminating its
   neutral child would unfold without end.
 - when such a family hath no fields, any two of its values are equal, as
-  lean's unit-like structures, so `[a, b: 𝟙; a = b] ^ reflect` holdeth.
+  lean's unit-like structures, so `[a, b: 𝟙; a = b] ^ =1` holdeth.
   only types can tell this, so it is the last resort: where kernel conversion
   or the unifier would report a mismatch, or would fail to equate two
   applications part by part, it infereth both sides' types, with the context
@@ -77,7 +77,7 @@ and runtime erasure is separate.
 - a binder's type stayeth folded, as lean storeth it as written: a pi type's
   domain is evaluated folded, and so is a slot's type while the slots after
   it are checked. a morphism `f₀: (a₀ ⸴ b₀) → (a₁ ⸴ b₁)` of the product
-  category of `product.tung` thus keepeth its category, so `f₀ ▽ f₁` findeth
+  category of `product.tung` thus keepeth its category, so `f₀ →· f₁` findeth
   it; forced, `f₀`'s type is a pair of morphisms, which no category's `→`
   can be read back from. an inferred expression meeteth its expected type
   folded too, though the forced type chooseth the checking rule. kernel
@@ -647,7 +647,7 @@ normalisation.
   `top-level name repeateth`.
 - primitive names from the [language reference](language.md#declarations-and-types)
   are visible everywhere, and an imported or local name of the same spelling
-  shadoweth them. `=` and `reflect` come from the ordinary module `equal.tung`.
+  shadoweth them. `=` and `=1` come from the ordinary module `equal.tung`.
 - local bindings are sequential and shadow visible names. binder annotations
   and local initialisers see only earlier bindings.
 - a let whose body hath a free reference to its own name is recursive, unless
@@ -742,15 +742,21 @@ normalisation.
   type, or whose own type, is still a hole or waiteth on one, and a lambda
   whose own type, or an unannotated input's type, waiteth on one: a hole
   standeth for it, later arguments are checked, and then it is checked against
-  the fixed type. so `{ empty ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its
-  input type from `p`. one whose input the later arguments leave unknown
+  the fixed type. so `{ ∅ ^ 𝟘, _ ‥ _ ^ 𝟙 } rewrite p only` learneth its
+  input type from `p`. a function given a case function directly, as in
+  `({a ⸴ b ^ =1} extend) =¨ f`, waiteth the same way while its input's type
+  nameth a hole, but only for the later arguments, since the goal may hold
+  larger terms; one given it deeper down doth not, since its inner application
+  waiteth. a bare case function whose input the later arguments leave unknown
   waiteth until the result meeteth the expected type, so
   `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a → b` of a
   category whose dictionary is still a hole, learneth from the goal's objects
   that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
   `hom_⇒_representation` applieth such a morphism. a lambda whose input's type
   is only a hole is checked in place, since its body may fix the hole, so one
-  whose body matcheth inside a larger expression needeth a binder annotation.
+  whose body matcheth inside a larger expression needeth a binder annotation. a
+  written binder type is unified with the goal's and is then the input's type,
+  so the body may apply the input while the goal's type still waiteth.
 - before a lambda or case function argument is checked, the instance goals
   whose inputs earlier arguments fixed are solved, since its inputs' types
   may wait on them: once `@(* dual)` is written, the morphisms `a → b` of the
@@ -823,7 +829,7 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   are unified, and an equation may still wait when one side is a bizen
   requirement's unfilled dictionary, itself or a parent projection of it:
   instance search filleth it once the types beside it are known, and
-  dictionaries are coherent. so `one ⊑_reflect` against `(one ⊑ one) = yea`
+  dictionaries are coherent. so `one ⊑1` against `(one ⊑ one) = yea`
   over `ℚ` fixeth the carrier through `⊑`'s type input. the attempt may fix a
   hole through a definition that is not injective: `?a + 0 = b + 0` fixeth
   `?a` as `b` though another solution may exist, a guess lean and rocq also
@@ -907,11 +913,11 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   `?d = e`, `a = c`, and `b = d`, undone if they contradict. the hole must be
   an instance goal's dictionary, since dictionaries are coherent, or else
   a hole whose type equaleth the stuck value's local's, which is equated
-  first, as two bundles' fields of one index need not agree. so `f ▽ g` with two categories in scope taketh
+  first, as two bundles' fields of one index need not agree. so `f →· g` with two categories in scope taketh
   its category from `f`'s morphisms, and a component of type
   `(a F.object) → (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
   `((b G.object) F.object) → b`, `(a ?F.object) → a` taketh `F` where
-  `G ▷ F` was meant, so such a call writeth the composite.
+  `G ⇒· F` was meant, so such a call writeth the composite.
 - a one-field wrapper's projection of a hole is not inverted: `?x unmake = ℤ`
   waiteth, so the dual objects behind a function, as `@(ℤ dual~make)`, are
   written.
@@ -1163,7 +1169,7 @@ patterns, and structural recursion.
   of plain binders is an ordinary lambda. a row whose binder nameth a
   constructor is a pattern row. leading implicit binders stay lambda binders
   and only the explicit ones form the row, so a header slot named by a
-  constructor, as `reflect:a = b`, matcheth its input.
+  constructor, as `=1:a = b`, matcheth its input.
 - a case function needeth an expected type. a `match` without one inferreth a
   single result type for every row.
 - every row hath one pattern per column, also inside recursive definitions.
@@ -1171,7 +1177,7 @@ patterns, and structural recursion.
   before recursive clause collection projecteth columns or patterns are
   intersected.
 - a name is bound once per written row. a name repeated in a lambda row or a
-  let bracket becometh a pattern, so a constructor such as `reflect` may
+  let bracket becometh a pattern, so a constructor such as `=1` may
   repeat, while a repeated variable is rejected.
 - rows are tried in order. a missing constructor case and an unreachable row
   are errors.
@@ -1255,7 +1261,7 @@ patterns, and structural recursion.
   that branch's indices. an eta-expanded local `λ a. f a` is the local `f`, so
   `{n ^ n f} = {n ^ n g}` from `extend` is matched as `f = g`.
 - an index may be a constructor over distinct locals, as `n s` in
-  `A vec (n s)` or `b ‥ empty` in `(a ‥ empty) = (b ‥ empty)`. the split then
+  `A vec (n s)` or `b ‥ ∅` in `(a ‥ ∅) = (b ‥ ∅)`. the split then
   unifieth it with each constructor's index by large elimination, without the
   identity type: the motive matcheth fresh indices against the written ones
   and replaceth each written variable by the matching part. a constructor with
@@ -1419,7 +1425,7 @@ be registered as bizens.
   lambda, a case function, a `match`, a block, or an application, waiteth while
   its input's type nameth a hole: later arguments and then the goal are met
   first, and the bare comatch cometh last. so in
-  `l functor~map {a ^ comatch { value ^ a }}` the goal nameth the bundle. if
+  `l functor~¨ {a ^ comatch { value ^ a }}` the goal nameth the bundle. if
   the type is still a hole then, stuck equations as `?B ?F = w list` are split by
   first-order approximation, as at the end of a declaration; this is reached
   only where the comatch would otherwise fail.
@@ -1477,7 +1483,7 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   requireth an equality proof, as `[a:A; (a keep) = a]`, with no separate
   syntax tree. earlier members in its type refer to earlier fields, which
   its accessor's type projecteth through their own accessors, as lean's
-  structure projections do: `▽`'s accessor taketh `a → b`, whose head
+  structure projections do: `→·`'s accessor taketh `a → b`, whose head
   unifieth with a written `→` by its inputs, where a raw field of the
   dictionary would be stuck on the dictionary's hole. patterns use an
   ordinary `match`. laws trigger no rewriting; their accessors supply proofs
@@ -1543,8 +1549,8 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   the goals the annotation made try local requirements and then fallback
   bizens, so a bizen of `(initial @ℤ) monic` nameth the category on
   functions while its members apply the morphisms as functions. a class with a
-  fallback is settled before the others, so in `(f ▽ g) continuous` the
-  category of `▽` telleth the type whose topology is sought, before the only
+  fallback is settled before the others, so in `(f →· g) continuous` the
+  category of `→·` telleth the type whose topology is sought, before the only
   local topology is taken as a guess; goals that
   waited before the annotation wait on for the enclosing declaration.
 - a product solveth its known goals after each slot's type, before later
@@ -1715,27 +1721,27 @@ every name.
 ## proof construction
 
 `equal.tung` defineth identity as an ordinary indexed family; `rewrite`,
-`leibnitz`, and `transit` prove substitution and composition without kernel
+`=¨`, and `=·` prove substitution and composition without kernel
 rules. `inspect` passeth a matched value and its branch equation to a case
 function; a constant result family may need a written motive. function
 extensionality `extend` is a theorem through paths: `=_to_≡` matcheth
-`reflect` to the path that standeth still, a path of functions is a path at
-each input, and `≡_to_=` coerceth `reflect` along `{i ^ a = (i p)}`. that
-coercion carrieth `reflect` formally, so a proof built with `extend` is no
-`reflect` by computation, but an eliminator computeth on it by coercion in
+`=1` to the path that standeth still, a path of functions is a path at
+each input, and `≡_to_=` coerceth `=1` along `{i ^ a = (i p)}`. that
+coercion carrieth `=1` formally, so a proof built with `extend` is no
+`=1` by computation, but an eliminator computeth on it by coercion in
 its motive, and matching on it still unifieth its sides. so `=` stayeth an
-ordinary indexed family whose eliminator computeth on `reflect`, rather than
+ordinary indexed family whose eliminator computeth on `=1`, rather than
 a swan identity type, and `=_to_≡_to_=` proveth that an equality made a
 path and back is itself. [`homotopy/path.tung`](../library/homotopy/path.tung) proveth
 path induction, `induction`, by coercion along a path and its `meet`
 square; the meet and join squares by compositions whose sides are fillers;
-and reversing twice and `transit`'s units and associativity by squares and
+and reversing twice and `≡·`'s units and associativity by squares and
 induction.
 
 well-founded recursion is library code in
 [`type/accessible.tung`](../library/type/accessible.tung):
 `wellfounded_recur` recurseth structurally on accessibility evidence, and
-`wellfounded_recur_by` taketh a result motive `[A; *]` and a measure
+`wellfounded_recur_by` taketh the input, a result motive `[A; *]`, and a measure
 `[A; M]`, its callback requiring a proof that the new measure is smaller.
 identity elimination keepeth computed measures usable after a match without
 axiom K. dependent inputs may be packed in a one-constructor type, or stay

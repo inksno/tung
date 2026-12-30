@@ -137,7 +137,7 @@ tests =
     expectEq "one module imported twice keepeth one identity" (Right True) $
       checked "bring bool.tung bring wrap.tung let a:bool ^ yes keep " [bool, ("wrap.tung", "bring bool.tung show let keep:[bool; bool] ^ {x ^ x} ")],
     expectEq "a forward assumption is scheduled before its users" (Right True) $
-      checked (equalitySource ++ "let proved:[x:T;x = x] ^ reflect axiom T:*") [],
+      checked (equalitySource ++ "let proved:[x:T;x = x] ^ =1 axiom T:*") [],
     normalisesTo "later lambda annotations seeth earlier binders" (compile "let shadow ^ identity let identity ^ {shadow:*, x:shadow ^ x}" []) "* shadow *" "*",
     normalisesTo "a later local let doth not hide an earlier global use" (compile "let before ^ (let x ^ later let later ^ +0 yield x) let later ^ +1" []) "before" "+1",
     expectEq "a bizen may precede a helper that useth its class at another type" (Right True) $

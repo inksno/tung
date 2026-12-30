@@ -11,49 +11,43 @@ bring order/preorder.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
+have domain preorder
+have codomain preorder
+
 # a galois connection is an adjunction between preorders, so its names are those
 # of `oid/category/adjoint.tung`. the laws of an adjunction between categories
 # need no proof here, since two proofs of one `≤` are equal.
 
 ## a galois connection.
-show bundle ⊣: [@: domain preorder; @: codomain preorder;
-  fore: [domain; codomain]; hind: [codomain; domain]; *] {
-    ♯: [a: domain; b: codomain; below: (a fore) ≤ b; a ≤ (b hind)],
-    ♭: [a: domain; b: codomain; below: a ≤ (b hind); (a fore) ≤ b]
-  }
+show bundle ⊣: [fore: [domain; codomain]; hind: [codomain; domain]; *] {
+  ♯: [a: domain; b: codomain; below: (a fore) ≤ b; a ≤ (b hind)],
+  ♭: [a: domain; b: codomain; below: a ≤ (b hind); (a fore) ≤ b]
+}
 
 show let unit
-  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
-    @g: [codomain; domain]; adjoint: f ⊣ g; a: domain; a ≤ ((a f) g)]
-  ^ a adjoint.♯ (a f) ((a f) ≤_reflect)
+  : [@f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g; a: domain;
+    a ≤ ((a f) g)]
+  ^ a adjoint.♯ (a f) ((a f) ≤1)
 
 show let counit
-  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
-    @g: [codomain; domain]; adjoint: f ⊣ g; b: codomain; ((b g) f) ≤ b]
-  ^ (b g) adjoint.♭ b ((b g) ≤_reflect)
+  : [@f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g;
+    b: codomain; ((b g) f) ≤ b]
+  ^ (b g) adjoint.♭ b ((b g) ≤1)
 
 ## the fore function is monotone.
 show let fore_monotone
-  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
-    @g: [codomain; domain]; adjoint: f ⊣ g; f monotone]
-  ^ {
-    a, b, below ^
-      a adjoint.♭ (b f) (a ≤_transit b ((b f) g) below (adjoint unit b))
-  }
+  : [@f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g; f monotone]
+  ^ {a, b, below ^ a adjoint.♭ (b f) (below ≤· (adjoint unit b))}
 
 ## the hind function is monotone.
 show let hind_monotone
-  : [@: domain preorder; @: codomain preorder; @f: [domain; codomain];
-    @g: [codomain; domain]; adjoint: f ⊣ g; g monotone]
-  ^ {
-    a, b, below ^
-      (a g) adjoint.♯ b (((a g) f) ≤_transit a b (adjoint counit a) below)
-  }
+  : [@f: [domain; codomain]; @g: [codomain; domain]; adjoint: f ⊣ g; g monotone]
+  ^ {a, b, below ^ (a g) adjoint.♯ b ((adjoint counit a) ≤· below)}
 
-show let ⊣_identity: [@: carrier preorder; {a: carrier ^ a} ⊣ {a: carrier ^ a}]
+show let ⊣1: [@: carrier preorder; {a: carrier ^ a} ⊣ {a: carrier ^ a}]
   ^ comatch { ♯ ^ {_, _, below ^ below}, ♭ ^ {_, _, below ^ below} }
 
-show let ⊣_▽
+show let ⊣·
   : [@: A preorder; @: B preorder; @: C preorder; @f₀: [A; B]; @g₀: [B; A];
     @f₁: [B; C]; @g₁: [C; B]; fore: f₀ ⊣ g₀; hind: f₁ ⊣ g₁;
     {a ^ (a f₀) f₁} ⊣ {c ^ (c g₁) g₀}]
@@ -64,8 +58,8 @@ show let ⊣_▽
 
 ## going there, back, and there again is going there once.
 show let fore_hind_fore
-  : [@: domain preorder; @: codomain order; @f: [domain; codomain];
-    @g: [codomain; domain]; adjoint: f ⊣ g; a: domain; (((a f) g) f) = (a f)]
+  : [@: codomain order; @f: [domain; codomain]; @g: [codomain; domain];
+    adjoint: f ⊣ g; a: domain; (((a f) g) f) = (a f)]
   ^ (((a f) g) f) ≤_= (a f) (adjoint counit (a f))
     (a (adjoint fore_monotone) ((a f) g) (adjoint unit a))
 
@@ -85,9 +79,8 @@ show let hind_unique
     ((b g₁) fore.♯ b (hind counit b))
 
 show let fore_unique
-  : [@: domain preorder; @: codomain order; @f₀, @f₁: [domain; codomain];
-    @g: [codomain; domain]; fore: f₀ ⊣ g; hind: f₁ ⊣ g; a: domain;
-    (a f₀) = (a f₁)]
+  : [@: codomain order; @f₀, @f₁: [domain; codomain]; @g: [codomain; domain];
+    fore: f₀ ⊣ g; hind: f₁ ⊣ g; a: domain; (a f₀) = (a f₁)]
   ^ (a f₀) ≤_= (a f₁) (a fore.♭ (a f₁) (hind unit a))
     (a hind.♭ (a f₀) (fore unit a))
 
@@ -153,8 +146,8 @@ show let ⊓_⊣_⇨: [@: carrier heyting; b: carrier; (_ ⊓ b) ⊣ (b ⇨)] ^ 
 }
 
 # a member of `p` that `f` sendeth to `b`.
-bundle reached: [@domain, @codomain: *; f: [domain; codomain];
-  p: [domain; truth]; b: codomain; *] {
+bundle reached: [@domain, @codomain: *; p: [domain; truth];
+  f: [domain; codomain]; b: codomain; *] {
     from : domain,
     held : (from p).main,
     reach: (from f) = b
@@ -162,11 +155,11 @@ bundle reached: [@domain, @codomain: *; f: [domain; codomain];
 
 ## the values that `f` reacheth from the subset `p`.
 show let image
-  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth]; codomain;
+  : [@domain, @codomain: *; p: [domain; truth]; f: [domain; codomain]; codomain;
     truth]
   ^ {
     b ^ comatch {
-      main                ^ (f reached p b) truncate,
+      main                ^ (p reached f b) truncate,
       main_is_proposition ^ squash
     }
   }
@@ -174,17 +167,16 @@ show let image
 ## the image lieth in `q` just when the subset lieth in the preimage of `q`. so
 ## an image keepeth every union, and a preimage every intersection.
 show let image_⊣_preimage
-  : [@domain, @codomain: *; f: [domain; codomain]; (f image) ⊣ (f preimage)]
+  : [@domain, @codomain: *; f: [domain; codomain]; (_ image f) ⊣ (_ preimage f)]
   ^ comatch {
     p ♯ q below ^ {
       a, held ^
-        (a f) below
-          ((comatch { from ^ a, held ^ held, reach ^ reflect }) inside)
+        (a f) below ((comatch { from ^ a, held ^ held, reach ^ =1 }) inside)
     },
     p ♭ q below ^ {
       b ^
-        (b q).main_is_proposition out {
-          some: f reached p b ^
+        _ out (b q).main_is_proposition {
+          some: p reached f b ^
             some.reach rewrite @codomain @(some.from f) @b @{c ^ (c q).main}
               (some.from below some.held)
         }
@@ -192,17 +184,17 @@ show let image_⊣_preimage
   }
 
 let every
-  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth];
+  : [@domain, @codomain: *; p: [domain; truth]; f: [domain; codomain];
     b: codomain; *]
   ^ [a: domain; reach: (a f) = b; (a p).main]
 
 ## the values that `f` reacheth from the subset `p` alone.
 show let image_only
-  : [@domain, @codomain: *; f: [domain; codomain]; p: [domain; truth]; codomain;
+  : [@domain, @codomain: *; p: [domain; truth]; f: [domain; codomain]; codomain;
     truth]
   ^ {
     b ^ comatch {
-      main                ^ f every p b,
+      main                ^ p every f b,
       main_is_proposition ^ {
         a ^ {_ ^ (a p).main_is_proposition} function_is_proposition
       } function_is_proposition
@@ -212,12 +204,11 @@ show let image_only
 ## a preimage is a fore function too, so it keepeth every union as well.
 show let preimage_⊣_image_only
   : [@domain, @codomain: *; f: [domain; codomain];
-    (f preimage) ⊣ (f image_only)]
+    (_ preimage f) ⊣ (_ image_only f)]
   ^ comatch {
     q ♯ p below ^ {
       b, held, a, reach ^
-        a below
-          ((reach symmetry) rewrite @codomain @b @(a f) @{c ^ (c q).main} held)
+        a below ((reach =/) rewrite @codomain @b @(a f) @{c ^ (c q).main} held)
     },
-    q ♭ p below ^ {a, held ^ (a f) below held a reflect}
+    q ♭ p below ^ {a, held ^ (a f) below held a =1}
   }

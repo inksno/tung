@@ -22,20 +22,20 @@ libraryTests library =
   [ normalisesAll
       "a path's lemmas compute at its ends"
       (compileWith library "example.tung" "bring homotopy/path.tung bring number/natural.tung")
-      [ ("0 ((3 constant) symmetry)", "3"),
-        ("1 (next leibnitz (3 constant))", "4"),
-        ("1 ((3 constant) symmetry)", "3"),
-        ("0 ((ℕ constant) transport_fill 3)", "3"),
-        ("1 ((ℕ constant) transport_fill 3)", "3"),
-        ("0 ((3 constant) transit (3 constant))", "3"),
-        ("1 ((3 constant) transit (3 constant))", "3"),
-        ("1 (0 ((3 constant) transit_square (3 constant)))", "3"),
-        ("1 ({_ ^ {_ ^ ℕ} path 3 3} transport (3 constant))", "3"),
-        ("1 (0 ((3 constant) meet))", "3"),
-        ("0 (1 ((3 constant) join))", "3"),
-        ("1 ((3 constant) symmetry_symmetry)", "3 constant"),
-        ("1 ((3 constant) constant_transit)", "3 constant"),
-        ("1 ((3 constant) transit_constant)", "3 constant")
+      [ ("0 ((3 ≡1) ≡/)", "3"),
+        ("1 ((3 ≡1) ≡¨ next)", "4"),
+        ("1 ((3 ≡1) ≡/)", "3"),
+        ("0 ((ℕ ≡1) transport_fill 3)", "3"),
+        ("1 ((ℕ ≡1) transport_fill 3)", "3"),
+        ("0 ((3 ≡1) ≡· (3 ≡1))", "3"),
+        ("1 ((3 ≡1) ≡· (3 ≡1))", "3"),
+        ("1 (0 ((3 ≡1) ≡·_square (3 ≡1)))", "3"),
+        ("1 ({_ ^ {_ ^ ℕ} path 3 3} transport (3 ≡1))", "3"),
+        ("1 (0 ((3 ≡1) meet))", "3"),
+        ("0 (1 ((3 ≡1) join))", "3"),
+        ("1 ((3 ≡1) ≡/_≡/)", "3 ≡1"),
+        ("1 ((3 ≡1) ≡1_≡·)", "3 ≡1"),
+        ("1 ((3 ≡1) ≡·_≡1)", "3 ≡1")
       ],
     accepts
       "path induction proveth reversing twice and associativity"
@@ -44,8 +44,8 @@ libraryTests library =
           "example.tung"
           """
           bring homotopy/path.tung
-          let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ {_ ^ A} path a b} path ((p symmetry) symmetry) p] ^ p symmetry_symmetry
-          let three: [@A: *; @a: A; @b: A; @c: A; @d: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c; r: {_ ^ A} path c d; {_ ^ {_ ^ A} path a d} path ((p transit q) transit r) (p transit (q transit r))] ^ p transit_transit q r
+          let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ {_ ^ A} path a b} path ((p ≡/) ≡/) p] ^ p ≡/_≡/
+          let three: [@A: *; @a: A; @b: A; @c: A; @d: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c; r: {_ ^ A} path c d; {_ ^ {_ ^ A} path a d} path ((p ≡· q) ≡· r) (p ≡· (q ≡· r))] ^ p ≡·_≡· q r
           """
       ),
     -- the scrutinee is a formal coercion, whose normal form is built only
@@ -57,7 +57,7 @@ libraryTests library =
           "example.tung"
           """
           bring equal.tung
-          let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a] ^ match p ≡_to_= { reflect ^ {_ ^ a} }
+          let back: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a] ^ match p ≡_to_= { =1 ^ {_ ^ a} }
           """
       ),
     rejectContaining
@@ -156,13 +156,13 @@ acceptedTests =
 
 transportTests :: [Test]
 transportTests =
-  [ accepts "transport keepeth a value of a type without parameters and a type in a universe" (compileWithEquality "example.tung" "let same: [n: ℕ; ({_ ^ ℕ} transport n) = n] ^ reflect\nlet kept: [A: *; ({_ ^ *} transport A) = A] ^ reflect"),
-    accepts "transport of a function transporteth its result at its input carried back" (compileWithEquality "example.tung" "let along: [f: [ℕ; ℕ]; ({_ ^ [ℕ; ℕ]} transport f) = f] ^ reflect"),
+  [ accepts "transport keepeth a value of a type without parameters and a type in a universe" (compileWithEquality "example.tung" "let same: [n: ℕ; ({_ ^ ℕ} transport n) = n] ^ =1\nlet kept: [A: *; ({_ ^ *} transport A) = A] ^ =1"),
+    accepts "transport of a function transporteth its result at its input carried back" (compileWithEquality "example.tung" "let along: [f: [ℕ; ℕ]; ({_ ^ [ℕ; ℕ]} transport f) = f] ^ =1"),
     accepts "transport along a path of types coerceth" (compile "let carry: [@A: *; @B: *; p: {_ ^ *} path A B; A; B] ^ {a ^ {i ^ i p} transport a}"),
     accepts "coercion goeth between any two points" (compile "let back: [A: [𝕀; *]; a: 1 A; 0 A] ^ A coerce 1 0 a\nlet still: [A: [𝕀; *]; i: 𝕀; a: i A; i A] ^ A coerce i i a"),
-    accepts "coercion from a point to itself is the value" (compileWithEquality "example.tung" "let same: [A: [𝕀; *]; i: 𝕀; a: i A; (A coerce i i a) = a] ^ reflect"),
+    accepts "coercion from a point to itself is the value" (compileWithEquality "example.tung" "let same: [A: [𝕀; *]; i: 𝕀; a: i A; (A coerce i i a) = a] ^ =1"),
     accepts "a local may be named `coerce`" (compile "let coerce: [ℕ; ℕ] ^ {n ^ n}\nlet three: ℕ ^ 3 coerce"),
-    rejectContaining "a line of neutral types stayeth stuck" "cannot unify" (compileWithEquality "example.tung" "let wrong: [A: [𝕀; *]; a: 0 A; (A transport a) = (A transport a)] ^ reflect\nlet loose: [A: *; a: A; ({_ ^ A} transport a) = a] ^ reflect"),
+    rejectContaining "a line of neutral types stayeth stuck" "cannot unify" (compileWithEquality "example.tung" "let wrong: [A: [𝕀; *]; a: 0 A; (A transport a) = (A transport a)] ^ =1\nlet loose: [A: *; a: A; ({_ ^ A} transport a) = a] ^ =1"),
     rejectContaining
       "nested coercions probe distinct interval variables"
       "cannot unify"
@@ -170,7 +170,7 @@ transportTests =
           "example.tung"
           """
           let line: [j: 𝕀; *] ^ {l ^ {_ ^ {j = 0 ^ *, j = 1 ^ *, j = l ^ *}} compose 0 1 *} coerce 0 1 ℕ
-          let wrong: (({j ^ j line} transport 3) = 3) ^ reflect
+          let wrong: (({j ^ j line} transport 3) = 3) ^ =1
           """
       )
   ]
@@ -179,45 +179,45 @@ transportTests =
 -- constructor's fields.
 familyTests :: [Test]
 familyTests =
-  [ accepts "coercion carrieth a constructor's field along its moving parameter" (family "let carried: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; ({i ^ (i p) box} transport (a put)) = ((p transport a) put)] ^ reflect"),
-    accepts "coercion keepeth a constructor without fields" (family "let still: [A: *; ({_ ^ A maybe} transport none) = none] ^ reflect"),
+  [ accepts "coercion carrieth a constructor's field along its moving parameter" (family "let carried: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; ({i ^ (i p) box} transport (a put)) = ((p transport a) put)] ^ =1"),
+    accepts "coercion keepeth a constructor without fields" (family "let still: [A: *; ({_ ^ A maybe} transport none) = none] ^ =1"),
     accepts
       "coercion carrieth a later field along its type at the earlier fields"
-      (family "let both: [f: [ℕ; *]; b: 3 f; ({_ ^ ℕ S f} transport (3 pair b)) = (3 pair ({_ ^ 3 f} transport b))] ^ reflect"),
-    rejectContaining "coercion of a family's value that is no constructor is stuck" "cannot unify" (family "let wrong: [A: *; b: A box; ({_ ^ A box} transport b) = b] ^ reflect"),
+      (family "let both: [f: [ℕ; *]; b: 3 f; ({_ ^ ℕ S f} transport (3 pair b)) = (3 pair ({_ ^ 3 f} transport b))] ^ =1"),
+    rejectContaining "coercion of a family's value that is no constructor is stuck" "cannot unify" (family "let wrong: [A: *; b: A box; ({_ ^ A box} transport b) = b] ^ =1"),
     accepts
       "composition of a constructor whose sides are that constructor composeth its field"
-      (family "let boxed: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; j: 𝕀; ({i ^ {j = 0 ^ (i p) put}} compose 0 1 (a put)) = (({i ^ {j = 0 ^ i p}} compose 0 1 a) put)] ^ reflect"),
+      (family "let boxed: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; j: 𝕀; ({i ^ {j = 0 ^ (i p) put}} compose 0 1 (a put)) = (({i ^ {j = 0 ^ i p}} compose 0 1 a) put)] ^ =1"),
     accepts
       "composition of a constructor composeth a later field along its type at the earlier fields composed"
-      (family "let four: ℕ S {_ ^ ℕ} ^ 3 pair 4\nlet both: [j: 𝕀; ({_ ^ {j = 0 ^ four}} compose 0 1 four) = (({_ ^ {j = 0 ^ 3}} compose 0 1 3) pair ({_ ^ {j = 0 ^ 4}} compose 0 1 4))] ^ reflect"),
+      (family "let four: ℕ S {_ ^ ℕ} ^ 3 pair 4\nlet both: [j: 𝕀; ({_ ^ {j = 0 ^ four}} compose 0 1 four) = (({_ ^ {j = 0 ^ 3}} compose 0 1 3) pair ({_ ^ {j = 0 ^ 4}} compose 0 1 4))] ^ =1"),
     rejectContaining
       "a later field whose type nameth a moving earlier field is composed heterogeneously"
       "cannot unify"
-      (family "let both: [f: [ℕ; *]; b: 3 f; j: 𝕀; ({_ ^ {j = 0 ^ 3 pair b}} compose 0 1 (3 pair b)) = (3 pair ({_ ^ {j = 0 ^ b}} compose 0 1 b))] ^ reflect"),
+      (family "let both: [f: [ℕ; *]; b: 3 f; j: 𝕀; ({_ ^ {j = 0 ^ 3 pair b}} compose 0 1 (3 pair b)) = (3 pair ({_ ^ {j = 0 ^ b}} compose 0 1 b))] ^ =1"),
     rejectContaining
       "composition of a family with one constructor composeth each side's field, not the side"
       "cannot unify"
-      (family "let wrong: [@A: *; a: A; q: {_ ^ A box} path (a put) (a put); j: 𝕀; ({i ^ {j = 0 ^ i q}} compose 0 1 (a put)) = (({_ ^ {j = 0 ^ a}} compose 0 1 a) put)] ^ reflect"),
+      (family "let wrong: [@A: *; a: A; q: {_ ^ A box} path (a put) (a put); j: 𝕀; ({i ^ {j = 0 ^ i q}} compose 0 1 (a put)) = (({_ ^ {j = 0 ^ a}} compose 0 1 a) put)] ^ =1"),
     rejectContaining
       "composition in a family of several constructors is formal, even of a constructor"
       "cannot unify"
-      (family "let wrong: [j: 𝕀; ({_ ^ {j = 0 ^ 3}} compose 0 1 3) = 3] ^ reflect"),
+      (family "let wrong: [j: 𝕀; ({_ ^ {j = 0 ^ 3}} compose 0 1 3) = 3] ^ =1"),
     accepts
       "elimination of a formal composition composeth in the motive"
       ( family
           """
           let size: [@A: *; m: A maybe; ℕ] ^ match m { none ^ 0, _ some ^ 1 }
-          let through: [@A: *; a: A; j: 𝕀; (({_ ^ {j = 0 ^ a some}} compose 0 1 (a some)) size) = ({_ ^ {j = 0 ^ 1}} compose 0 1 1)] ^ reflect
+          let through: [@A: *; a: A; j: 𝕀; (({_ ^ {j = 0 ^ a some}} compose 0 1 (a some)) size) = ({_ ^ {j = 0 ^ 1}} compose 0 1 1)] ^ =1
           """
       ),
     accepts
       "coercion carrieth a formal composition's base and sides"
-      (family "let carried: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; j: 𝕀; ({i ^ (i p) maybe} transport ({_ ^ {j = 0 ^ a some}} compose 0 1 (a some))) = ({_ ^ {j = 0 ^ (p transport a) some}} compose 0 1 ((p transport a) some))] ^ reflect"),
+      (family "let carried: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; j: 𝕀; ({i ^ (i p) maybe} transport ({_ ^ {j = 0 ^ a some}} compose 0 1 (a some))) = ({_ ^ {j = 0 ^ (p transport a) some}} compose 0 1 ((p transport a) some))] ^ =1"),
     rejectContaining
       "coercion along an indexed family moveth a constructor's fields, then carrieth it formally along the indices left unmatched"
       "carry 1 0 (({a ^ a v2} transport v3) cons"
-      (family "let shown: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; ({i ^ (i p) vec 1} transport (a cons nil)) = ((p transport a) cons nil)] ^ reflect"),
+      (family "let shown: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; ({i ^ (i p) vec 1} transport (a cons nil)) = ((p transport a) cons nil)] ^ =1"),
     -- `moved` is computed before the face maketh its two points one, so its
     -- normal form must then be the value itself.
     accepts
@@ -238,16 +238,16 @@ familyTests =
         ],
     accepts
       "an eliminator computeth on a formal coercion by coercing in the motive"
-      (family "let one: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; (({i ^ (i p) vec 1} transport (a cons nil)) vec_size) = 1] ^ reflect\nlet zero: [@m: ℕ; q: {_ ^ ℕ} path 0 m; (({i ^ ℕ vec (i q)} transport nil) vec_size) = 0] ^ reflect"),
+      (family "let one: [@A: *; @B: *; p: {_ ^ *} path A B; a: A; (({i ^ (i p) vec 1} transport (a cons nil)) vec_size) = 1] ^ =1\nlet zero: [@m: ℕ; q: {_ ^ ℕ} path 0 m; (({i ^ ℕ vec (i q)} transport nil) vec_size) = 0] ^ =1"),
     accepts
-      "an equality coerced along a path is matched as `reflect`"
-      (family "let count: [@A: *; @a: A; @b: A; a = b; ℕ] ^ {reflect ^ 3}\nlet three: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; (({i ^ a = (i p)} transport reflect) count) = 3] ^ reflect"),
+      "an equality coerced along a path is matched as `=1`"
+      (family "let count: [@A: *; @a: A; @b: A; a = b; ℕ] ^ {=1 ^ 3}\nlet three: [@A: *; @a: A; @b: A; p: {_ ^ A} path a b; (({i ^ a = (i p)} transport =1) count) = 3] ^ =1"),
     accepts
       "an eliminator computeth on a formal composition in an indexed family"
-      (family "let empty: ℕ vec 0 ^ nil\nlet same: [j: 𝕀; (({_ ^ {j = 0 ^ empty}} compose 0 1 empty) vec_size) = ({_ ^ {j = 0 ^ 0}} compose 0 1 0)] ^ reflect"),
+      (family "let empty: ℕ vec 0 ^ nil\nlet same: [j: 𝕀; (({_ ^ {j = 0 ^ empty}} compose 0 1 empty) vec_size) = ({_ ^ {j = 0 ^ 0}} compose 0 1 0)] ^ =1"),
     accepts
       "coercion carrieth a formal coercion through a square of indices"
-      (family "let zero: [@A: *; @B: *; p: {_ ^ *} path A B; @m: ℕ; q: {_ ^ ℕ} path 0 m; (({i ^ (i p) vec m} transport ({k ^ A vec (k q)} transport nil)) vec_size) = 0] ^ reflect")
+      (family "let zero: [@A: *; @B: *; p: {_ ^ *} path A B; @m: ℕ; q: {_ ^ ℕ} path 0 m; (({i ^ (i p) vec m} transport ({k ^ A vec (k q)} transport nil)) vec_size) = 0] ^ =1")
   ]
   where
     family source =
@@ -296,7 +296,7 @@ glueTests library =
           """
           bring homotopy/equivalent.tung
           let law: [@A: *; @B: *; e: A ≃ B; a: A; {_ ^ B} path ((e ≃_to_≡) transport a) (a (e forth))] ^ e ≃_to_≡_transport a
-          let same: {_ ^ ℕ} path ((≃_reflect ≃_to_≡) transport 3) ({_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 3)) ^ {_ ^ (≃_reflect ≃_to_≡) transport 3}
+          let same: {_ ^ ℕ} path ((≃1 ≃_to_≡) transport 3) ({_ ^ {}} compose 0 1 ({_ ^ {}} compose 0 1 3)) ^ {_ ^ (≃1 ≃_to_≡) transport 3}
           """
       ),
     accepts
@@ -345,18 +345,18 @@ glueTests library =
           "example.tung"
           ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping)
       )
-      [ ("((flip ≃_to_≡) transit (flip ≃_to_≡)) transport yea", formal (up 6) "yea"),
-        ("((flip ≃_to_≡) symmetry) transport yea", formal (up 3 ++ down) "nay"),
-        ("((bool constant) transit (flip ≃_to_≡)) transport yea", formal (up 4) "nay"),
-        ("((flip ≃_to_≡) transit (bool constant)) transport nay", formal (up 4) "yea"),
-        ("(((flip ≃_to_≡) transit (flip ≃_to_≡)) transit (flip ≃_to_≡)) transport yea", formal (up 10) "nay"),
+      [ ("((flip ≃_to_≡) ≡· (flip ≃_to_≡)) transport yea", formal (up 6) "yea"),
+        ("((flip ≃_to_≡) ≡/) transport yea", formal (up 3 ++ down) "nay"),
+        ("((bool ≡1) ≡· (flip ≃_to_≡)) transport yea", formal (up 4) "nay"),
+        ("((flip ≃_to_≡) ≡· (bool ≡1)) transport nay", formal (up 4) "yea"),
+        ("(((flip ≃_to_≡) ≡· (flip ≃_to_≡)) ≡· (flip ≃_to_≡)) transport yea", formal (up 10) "nay"),
         ("yea (((flip ≃_to_≡) coerce_≃ 0 1) forth)", formal (up 2) "nay"),
         ("nay (((flip ≃_to_≡) coerce_≃ 0 1) back)", formal (up 1 ++ down) "yea")
       ],
     runs
       "univalence runneth, the formal compositions observed as their bases"
       "eval ok: nay"
-      ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_≡) transit (flip ≃_to_≡)) transit (flip ≃_to_≡)) transport yea"),
+      ("bring homotopy/equivalent.tung\nbring homotopy/path.tung\n" ++ flipping ++ "yield (((flip ≃_to_≡) ≡· (flip ≃_to_≡)) ≡· (flip ≃_to_≡)) transport yea"),
     runs
       "coercion along a path of types as an equivalence runneth"
       "eval ok: nay"
@@ -375,7 +375,7 @@ glueTests library =
       ),
     rejectContaining "a glued value's side is its base value under the equivalence" "cannot unify" (glued "let wrong: [i: 𝕀; i (flip glued_path)] ^ {i = 0 ^ yea, i = 1 ^ yea} englue nay"),
     rejectContaining "a glue type's case is an equivalence to its base" "cannot unify" (glued "let wrong: [i: 𝕀; *] ^ {i = 0 ^ not} glue bool"),
-    rejectContaining "a glue type's cases agree where both faces hold" "cannot unify" (glued "let wrong: [A: *; e: A ≃ bool; i: 𝕀; *] ^ {i = 0 ^ e, i = 0 ^ ≃_reflect} glue bool"),
+    rejectContaining "a glue type's cases agree where both faces hold" "cannot unify" (glued "let wrong: [A: *; e: A ≃ bool; i: 𝕀; *] ^ {i = 0 ^ e, i = 0 ^ ≃1} glue bool"),
     rejectContaining "only a value of a glue type is unglued" "a value of a glue type" (glued "let wrong: bool ^ yea unglue"),
     rejectContaining "a glued value needeth its glue type" "against a glue type" (glued "let wrong: bool ^ {} englue yea"),
     rejectContaining "a glued value hath one side for each case" "one side for each case" (glued "let wrong: [i: 𝕀; i (flip glued_path)] ^ {i = 0 ^ yea} englue nay"),
@@ -392,8 +392,8 @@ glueTests library =
       """
     glued source =
       compile . (flipping ++) . unlines $
-        [ "let ≃_reflect: [@B: *; B ≃ B] ^ {a ^ a} equivalent {b ^ b} {b ^ {_ ^ b}} {_, _, p ^ p} sorry",
-          "let glued_path: [@A: *; @B: *; e: A ≃ B; {_ ^ *} path A B] ^ {i ^ {i = 0 ^ e, i = 1 ^ ≃_reflect} glue B}",
+        [ "let ≃1: [@B: *; B ≃ B] ^ {a ^ a} equivalent {b ^ b} {b ^ {_ ^ b}} {_, _, p ^ p} sorry",
+          "let glued_path: [@A: *; @B: *; e: A ≃ B; {_ ^ *} path A B] ^ {i ^ {i = 0 ^ e, i = 1 ^ ≃1} glue B}",
           source
         ]
     runs name expected source = evaluateSource source Map.empty >>= expectEq name expected

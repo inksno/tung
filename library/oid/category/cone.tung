@@ -7,5 +7,5 @@ show bundle cone: [@: A category; @: B category; F: A ⇒ B; *] {
   apex   : B,
   project: [@a: A; apex → (a F.object)],
   natural: [@a₀, @a₁: A; f: a₀ → a₁;
-    ((project @a₀) ▽ (f F.map)) = (project @a₁)]
+    ((project @a₀) →· (f F.map)) = (project @a₁)]
 }

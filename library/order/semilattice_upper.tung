@@ -5,7 +5,7 @@ bring order/order_computed_to_order.tung
 bring order/order_total_decidable.tung
 bring order/presemilattice_upper.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
 
 ## a partial order whose every pair hath a least upper bound `⊔`.
 show class semilattice_upper: [carrier: *; *] carrier order,
@@ -18,13 +18,13 @@ bizen: [@: codomain semilattice_upper; @domain: *;
 show let ⊔_yea
   : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = yea;
     ((a ⊑ b) if b a) = b]
-  ^ (_ if b a) leibnitz k
+  ^ k =¨ (_ if b a)
 
 ## for a total order, `a ⊔ b` is `a` when `a ⊑ b` faileth.
 show let ⊔_nay
   : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = nay;
     ((a ⊑ b) if b a) = a]
-  ^ (_ if b a) leibnitz k
+  ^ k =¨ (_ if b a)
 
 ## for a total order, `a ⊔ b` is the least value above both.
 show let ⊑_⊔_fore
@@ -32,14 +32,14 @@ show let ⊑_⊔_fore
     (a ⊑ ((a ⊑ b) if b a)) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ (a ⊑ (c if b a)) = yea} {
     yea, k ^ k,
-    nay, _ ^ a ⊑_reflect
+    nay, _ ^ a ⊑1
   }
 
 show let ⊑_⊔_hind
   : [@: carrier order_total_decidable; a, b: carrier;
     (b ⊑ ((a ⊑ b) if b a)) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ (b ⊑ (c if b a)) = yea} {
-    yea, _ ^ b ⊑_reflect,
+    yea, _ ^ b ⊑1,
     nay, k ^ a ⊑_flip b k
   }
 
@@ -64,7 +64,7 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
   }
 
 show let ⊔_swallow: [@: carrier semilattice_upper; a: carrier; (a ⊔ a) = a]
-  ^ (a ⊔ a) ≤_= a (a ⊔_≤ a a (a ≤_reflect) (a ≤_reflect)) (a ≤_⊔_fore a)
+  ^ (a ⊔ a) ≤_= a (a ⊔_≤ a a (a ≤1) (a ≤1)) (a ≤_⊔_fore a)
 
 show let ⊔_commute
   : [@: carrier semilattice_upper; a, b: carrier; (a ⊔ b) = (b ⊔ a)]
@@ -85,17 +85,16 @@ show let ⊔_⊔
     let ab_p: ab ≤ p ^ ab ≤_⊔_fore c
     let bc_q: bc ≤ q ^ a ≤_⊔_hind bc
     yield p ≤_= q
-      (ab ⊔_≤ c q
-        (a ⊔_≤ b q (a ≤_⊔_fore bc) (b ≤_transit bc q (b ≤_⊔_fore c) bc_q))
-        (c ≤_transit bc q (b ≤_⊔_hind c) bc_q))
-      (a ⊔_≤ bc p (a ≤_transit ab p (a ≤_⊔_fore b) ab_p)
-        (b ⊔_≤ c p (b ≤_transit ab p (a ≤_⊔_hind b) ab_p) (ab ≤_⊔_hind c)))
+      (ab ⊔_≤ c q (a ⊔_≤ b q (a ≤_⊔_fore bc) ((b ≤_⊔_fore c) ≤· bc_q))
+        ((b ≤_⊔_hind c) ≤· bc_q))
+      (a ⊔_≤ bc p ((a ≤_⊔_fore b) ≤· ab_p)
+        (b ⊔_≤ c p ((a ≤_⊔_hind b) ≤· ab_p) (ab ≤_⊔_hind c)))
   )
 
 ## `a` is at most `b` just when `a ⊔ b` is `b`.
 show let ≤_to_⊔
   : [@: carrier semilattice_upper; a, b: carrier; below: a ≤ b; (a ⊔ b) = b]
-  ^ (a ⊔ b) ≤_= b (a ⊔_≤ b b below (b ≤_reflect)) (a ≤_⊔_hind b)
+  ^ (a ⊔ b) ≤_= b (a ⊔_≤ b b below (b ≤1)) (a ≤_⊔_hind b)
 
 show let ⊔_to_≤
   : [@: carrier semilattice_upper; a, b: carrier; equal: (a ⊔ b) = b; a ≤ b]

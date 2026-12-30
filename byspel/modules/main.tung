@@ -7,7 +7,4 @@ let repeat: [nat; 𝟙 effect; 𝟙 effect] ^ {
   n next, doing ^ doing then (n repeat doing)
 }
 
-let main: 𝟙 effect ^ >{then,
-  number~four repeat ('tung ' write),
-  '\n' host~write
-}
+let main: 𝟙 effect ^ >{then, four repeat ('tung ' write), '\n' write}

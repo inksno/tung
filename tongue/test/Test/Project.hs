@@ -277,7 +277,7 @@ interfaceProofAudit = withDirectory \root -> do
                let annotation:* ^ hidden ignore
                show let secret:annotation ^ 0
                let add:[ℕ;ℕ;ℕ] ^ 'add_natural' foreign
-               show let computed:(0 add 0) = 0 ^ reflect
+               show let computed:(0 add 0) = 0 ^ =1
                """
         )
       ]

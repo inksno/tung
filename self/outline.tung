@@ -12,17 +12,17 @@ bring tree.tung
 bring type/option.tung
 
 let words: [l: string list; 𝟙 effect] ^ match l {
-  empty    ^ '' write_line,
+  ∅        ^ '' write_line,
   w ‥ rest ^ match rest {
-    empty ^ w write_line,
-    _     ^ (w write) then ((' ' write) then (rest words))
+    ∅ ^ w write_line,
+    _ ^ >{then, w write, ' ' write, rest words}
   }
 }
 
 let size: [@A: *; l: A list; string] ^ (l cardinality) to @string
 
 show let span_words: [s: span; string list]
-  ^ (s.start to @string) ‥ ((s.stop to @string) ‥ empty)
+  ^ (s.start to @string) ‥ ((s.stop to @string) ‥ ∅)
 
 # whether an optional part followeth.
 let given_word: [@A: *; a: A option; string] ^ (a is_some) if 'given' 'omitted'
@@ -34,8 +34,8 @@ let plicity_word: [plicity; string] ^ {
 }
 
 let option_list: [@A: *; A option; A list] ^ {
-  none   ^ empty,
-  a some ^ a ‥ empty
+  none   ^ ∅,
+  a some ^ a ‥ ∅
 }
 
 # a float is printed by its value, in its shortest spelling.
@@ -58,13 +58,13 @@ let itself: expression part ^ {e, inner ^ e inner}
 
 let parameter_part: parameter part ^ {
   p input w ty, inner ^
-    (('parameter' ‥ ((p plicity_word) ‥ (w option_list))) words) then (ty inner)
+    (>{‥, 'parameter', p plicity_word, w option_list} words) then (ty inner)
 }
 
 let binder_part: binder part ^ {
   p bound w ty, inner ^
-    (('binder' ‥ ((ty given_word) ‥ ((p plicity_word) ‥ (w option_list))))
-      words) then ((ty option_list) all itself inner)
+    (>{‥, 'binder', ty given_word, p plicity_word, w option_list} words) then
+      ((ty option_list) all itself inner)
 }
 
 let argument_part: argument part ^ {
@@ -95,29 +95,32 @@ let signature_part: [kind: string; signature part] ^ {
 
 let declaration_part: declaration part ^ {
   fixpoint definition name ty body, inner ^ >{then,
-    >{‥, fixpoint if 'fast' 'let', name, ty given_word, empty} words,
+    >{‥, fixpoint if 'fast' 'let', name, ty given_word, ∅} words,
     (ty option_list) all itself inner,
     body inner
   },
   name type_family ty l, inner ^ >{then,
-    >{‥, 'type', name, l size, empty} words,
+    >{‥, 'type', name, l size, ∅} words,
     ty inner,
     l all ('constructor' signature_part) inner
   },
   name class_family inputs parents l, inner ^ >{then,
-    >{‥, 'class', name, inputs size, parents size, l size, empty} words,
+    >{‥, 'class', name, inputs size, parents size, l size, ∅} words,
     inputs all parameter_part inner,
     parents all itself inner,
     l all ('law' signature_part) inner
   },
   fallback instance ty l, inner ^ >{then,
-    >{‥, 'bizen', fallback if 'fallback' 'ordinary', l size, empty} words,
+    >{‥, 'bizen', fallback if 'fallback' 'ordinary', l size, ∅} words,
     ty inner,
     l all member_part inner
   },
   path importing alias, inner ^ ('bring' ‥ (path ‥ (alias option_list))) words,
   d shown, inner ^ ('show' write_line) then (d declaration_part inner),
   l shown_name, inner ^ ('again' ‥ l) words,
+  parameters having, inner ^
+    (('have ' · (parameters size)) write_line) then
+      (parameters all parameter_part inner),
   name assumption ty, inner ^ (name typed ty) ('axiom' signature_part) inner,
   name host ty key model, inner ^ >{then,
     >{·, >{·, 'foreign ', name, ' '}, model given_word, key codes} write_line,
@@ -156,12 +159,12 @@ let expression_part: [e: expression; inner: [expression; 𝟙 effect]; 𝟙 effe
     wildcard ^ 'wildcard' write_line,
     l cases ^ (('cases ' · (l size)) write_line) then (l all row_part inner),
     l matching k ^ >{then,
-      >{‥, 'match', l size, k size, empty} words,
+      >{‥, 'match', l size, k size, ∅} words,
       l all itself inner,
       k all row_part inner
     },
     ty comatching l ^ >{then,
-      >{‥, 'comatch', ty given_word, l size, empty} words,
+      >{‥, 'comatch', ty given_word, l size, ∅} words,
       (ty option_list) all itself inner,
       l all member_part inner
     },
@@ -201,11 +204,11 @@ let region_word: [region; string] ^ {
 # count of those after it.
 let tree_part: [t: tree; inner: [tree; 𝟙 effect]; 𝟙 effect] ^ match t {
   leading leaf p trailing ^ ('leaf' ‥ ((leading size) ‥ ((match p {
-    none   ^ empty,
+    none   ^ ∅,
     p some ^ p.span span_words
-  }) · ((trailing size) ‥ empty)))) words,
+  }) · ((trailing size) ‥ ∅)))) words,
   r node _ l ^
-    (>{‥, 'node', r region_word, l size, empty} words) then (l each inner)
+    (>{‥, 'node', r region_word, l size, ∅} words) then (l each inner)
 }
 
 fast write_tree: [t: tree; 𝟙 effect] ^ t tree_part write_tree

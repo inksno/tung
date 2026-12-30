@@ -1,7 +1,7 @@
 ## a recursive field may use an ordinary, already checked container.
 type list: [A: *; *] {
-  empty: A list,
-  ‥    : [A; A list; A list]
+  ∅: A list,
+  ‥: [A; A list; A list]
 }
 
 type rose: * { node: [rose list; rose] }
@@ -10,24 +10,24 @@ type rose: * { node: [rose list; rose] }
 let children: [l node: rose; rose list] ^ l
 
 let first: [rose; rose] ^ {
-  empty node   ^ (empty @rose) node,
+  ∅ node       ^ (∅ @rose) node,
   (a ‥ _) node ^ a
 }
 
 let add: [n, m: ℕ; ℕ] ^ {_ ^ ℕ} recur ℕ m {_: ℕ ^ next} n
 
 ## joint induction taketh the rose motive, the list motive, then the node,
-## empty, and ‥ methods. each method receiveth its child hypotheses.
+## ∅, and ‥ methods. each method receiveth its child hypotheses.
 let count: [rose; ℕ] ^ {_ ^ ℕ} recur rose {_ ^ ℕ} {l: rose list ^ next} 0 {
   head: rose ^ {head_below: ℕ ^ {tail: rose list ^ head_below add}}
 }
 
 ## recursion may follow a child through its ordinary container.
 let height: [rose; ℕ] ^ {
-  empty node   ^ 1,
+  ∅ node       ^ 1,
   (a ‥ _) node ^ (a height) next
 }
 
-let leaf: rose ^ (empty @rose) node
+let leaf: rose ^ (∅ @rose) node
 
-let fork: rose ^ (leaf ‥ @rose (leaf ‥ @rose (empty @rose))) node
+let fork: rose ^ (leaf ‥ @rose (leaf ‥ @rose (∅ @rose))) node

@@ -3,7 +3,7 @@ bring algebra/ring.tung
 bring equal.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, -_+, /, /·
+  +_·, zero_·, ·_zero, -, -+, +-, +_-, -_+, /, /·, ·/
 
 ## a ring whose `one` is not `zero` and in which every value but `zero` hath
 ## a reciprocal, so `b /· a` divideth `a` by `b`. the law is on the hind side,
@@ -20,21 +20,18 @@ show class ring_division: [carrier: *; *] carrier ring, carrier hath_/ {
 ## the reciprocal of a nonzero value is nonzero.
 show let /_≠_zero
   : [@: carrier ring_division; a: carrier; nonzero: a ≠ zero; (a /) ≠ zero]
-  ^ {
-    equal ^ >{transit, (a ·_/ nonzero) symmetry, (a ·) leibnitz equal, a ·_zero}
-      one_≠_zero
-  }
+  ^ {equal ^ >{=·, (a ·_/ nonzero) =/, equal =¨ (a ·), a ·_zero} one_≠_zero}
 
 ## a reciprocal on the hind side is one on the fore side too, since the
 ## reciprocal hath a reciprocal itself.
 show let /_·
   : [@: carrier ring_division; a: carrier; nonzero: a ≠ zero; ((a /) · a) = one]
-  ^ >{transit,
-    (((a /) · a) ·_one) symmetry,
-    (((a /) · a) ·) leibnitz (((a /) ·_/ (a /_≠_zero nonzero)) symmetry),
+  ^ >{=·,
+    (((a /) · a) ·_one) =/,
+    (((a /) ·_/ (a /_≠_zero nonzero)) =/) =¨ (((a /) · a) ·),
     (a /) ·_· a ((a /) · ((a /) /)),
-    ((a /) ·) leibnitz ((a ·_· (a /) ((a /) /)) symmetry),
-    {b ^ (a /) · (b · ((a /) /))} leibnitz (a ·_/ nonzero),
-    ((a /) ·) leibnitz (((a /) /) one_·),
+    ((a ·_· (a /) ((a /) /)) =/) =¨ ((a /) ·),
+    (a ·_/ nonzero) =¨ {b ^ (a /) · (b ·/ (a /))},
+    (((a /) /) one_·) =¨ ((a /) ·),
     (a /) ·_/ (a /_≠_zero nonzero)
   }

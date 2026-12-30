@@ -3,39 +3,34 @@ bring oid/category.tung
 
 ## monomorphism.
 show class monic: [@: object category; @b, @c: object; g: b → c; *] {
-  cancel: [@a: object; f₀, f₁: a → b; agree: (f₀ ▽ g) = (f₁ ▽ g); f₀ = f₁]
+  cancel: [@a: object; f₀, f₁: a → b; agree: (f₀ →· g) = (f₁ →· g); f₀ = f₁]
 }
 
-## `identity` is monic.
-bizen: [@: object category; @a: object;
-  (category~identity @object @ @a) monic] {
-    g cancel h agree ^ >{transit, (g ▽_identity) symmetry, agree, h ▽_identity}
-  }
+## `→1` is monic.
+bizen: [@: object category; @a: object; (→1 @object @ @a) monic] {
+  g cancel h agree ^ >{=·, (g →·_→1) =/, agree, h →·_→1}
+}
 
 ## monomorphisms compose to a monomorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c;
-  @: f monic; @: g monic; (f ▽ g) monic] {
+  @: f monic; @: g monic; (f →· g) monic] {
     h cancel k agree ^
       h cancel k
-        ((h ▽ f) cancel (k ▽ f) >{transit,
-          h ▽_▽ f g,
-          agree,
-          (k ▽_▽ f g) symmetry
-        })
+        ((h →· f) cancel (k →· f) >{=·, h →·_→· f g, agree, (k →·_→· f g) =/})
   }
 
 ## a morphism with a retraction is monic.
 show let split
   : [@: object category; @a, @b: object; f: a → b; g: b → a;
-    p: (f ▽ g) = (category~identity @object @ @a); f monic]
+    p: (f →· g) = (→1 @object @ @a); f monic]
   ^ comatch {
-    h₀ cancel h₁ agree ^ >{transit,
-      (h₀ ▽_identity) symmetry,
-      (h₀ ▽ _) leibnitz (p symmetry),
-      (h₀ ▽_▽ f g) symmetry,
-      (_ ▽ g) leibnitz agree,
-      h₁ ▽_▽ f g,
-      (h₁ ▽ _) leibnitz p,
-      h₁ ▽_identity
+    h₀ cancel h₁ agree ^ >{=·,
+      (h₀ →·_→1) =/,
+      (p =/) =¨ (h₀ →·),
+      (h₀ →·_→· f g) =/,
+      agree =¨ (_ →· g),
+      h₁ →·_→· f g,
+      p =¨ (h₁ →·),
+      h₁ →·_→1
     }
   }

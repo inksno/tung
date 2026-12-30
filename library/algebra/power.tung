@@ -2,35 +2,32 @@ bring algebra/monoid_multiply.tung
 bring equal.tung
 bring number/natural.tung
 
+have carrier monoid_·
+
 # powers in any monoid. `algebra/ring_commutative.tung` hath the power of a
 # product, which needeth factors that commute.
 
 ## `n ↑ a` multiplieth `n` copies of `a`: `a` to the power of `n`.
-show let ↑: [@: carrier monoid_·; n: ℕ; a: carrier; carrier] ^ match n {
+show let ↑: [n: ℕ; a: carrier; carrier] ^ match n {
   0      ^ one,
   m next ^ a · (m ↑ a)
 }
 
 ## a further factor may come after as well as before.
-show let ↑_commute
-  : [@: carrier monoid_·; n: ℕ; a: carrier; ((n ↑ a) · a) = (a · (n ↑ a))]
+show let ↑_commute: [n: ℕ; a: carrier; ((n ↑ a) · a) = (a · (n ↑ a))]
   ^ match n {
-    0      ^ (a one_·) transit ((a ·_one) symmetry),
-    m next ^ (a ·_· (m ↑ a) a) transit ((a ·) leibnitz (m ↑_commute a))
+    0      ^ (a one_·) =·/ (a ·_one),
+    m next ^ (a ·_· (m ↑ a) a) =· ((m ↑_commute a) =¨ (a ·))
   }
 
 ## a double power is the power of the square.
-show let double_↑
-  : [@: carrier monoid_·; n: ℕ; a: carrier; ((n double) ↑ a) = (n ↑ (a · a))]
+show let double_↑: [n: ℕ; a: carrier; ((n double) ↑ a) = (n ↑ (a · a))]
   ^ match n {
-    0      ^ reflect,
-    m next ^
-      ({p ^ a · (a · p)} leibnitz (m double_↑ a)) transit
-        ((a ·_· a (m ↑ (a · a))) symmetry)
+    0      ^ =1,
+    m next ^ ((m double_↑ a) =¨ {p ^ a · (a · p)}) =·/ (a ·_· a (m ↑ (a · a)))
   }
 
-show let ↑_one: [@: carrier monoid_·; n: ℕ; (n ↑ (one @carrier)) = one]
-  ^ match n {
-    0      ^ reflect,
-    m next ^ ((one · _) leibnitz (m ↑_one)) transit (one one_·)
-  }
+show let ↑_one: [n: ℕ; (n ↑ (one @carrier)) = one] ^ match n {
+  0      ^ =1,
+  m next ^ ((m ↑_one) =¨ (one ·)) =· (one one_·)
+}

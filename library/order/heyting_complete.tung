@@ -5,9 +5,8 @@ bring order/heyting.tung
 bring order/lattice_complete.tung
 bring order/presemilattice_lower.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⇨, ⊓_≤_⇨, ⇨_≤_⊓, ⨆, ≤_⨆, ⨆_≤, ⨅,
-  ⨅_≤, ≤_⨅
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤, ⇨, ⊓_≤_⇨, ⇨_≤_⊓, ⨆, ≤_⨆, ⨆_≤, ⨅, ⨅_≤, ≤_⨅
 
 ## a complete heyting algebra: a heyting algebra whose every family hath a join
 ## and a meet. the implication maketh `⊓` distribute over every join, `⊓_⨆`, so
@@ -28,18 +27,15 @@ show let ⊓_⨆
     let each: [i: I; carrier] ^ a ⊓ (i f)
     let whole ^ each ⨆
     yield (a ⊓ (f ⨆)) ≤_= whole
-      ((a ⊓ (f ⨆)) ≤_transit ((f ⨆) ⊓ a) whole (a ⊓_commute_≤ (f ⨆))
+      ((a ⊓_commute_≤ (f ⨆)) ≤·
         ((f ⨆) ⇨_≤_⊓ a whole
           (f ⨆_≤ (a ⇨ whole) {
-            i ^
-              (i f) ⊓_≤_⇨ a whole
-                (((i f) ⊓ a) ≤_transit (a ⊓ (i f)) whole ((i f) ⊓_commute_≤ a)
-                  (each ≤_⨆ i))
+            i ^ (i f) ⊓_≤_⇨ a whole (((i f) ⊓_commute_≤ a) ≤· (each ≤_⨆ i))
           })))
       (each ⨆_≤ (a ⊓ (f ⨆)) {
         i ^
           (a ⊓ (i f)) ≤_⊓ a (f ⨆) (a ⊓_≤_fore (i f))
-            ((a ⊓ (i f)) ≤_transit (i f) (f ⨆) (a ⊓_≤_hind (i f)) (f ≤_⨆ i))
+            ((a ⊓_≤_hind (i f)) ≤· (f ≤_⨆ i))
       })
   )
 
@@ -55,18 +51,15 @@ show let ⨆_⇨
       (each ≤_⨅ from {
         i ^
           from ⊓_≤_⇨ (i f) b
-            ((from ⊓ (i f)) ≤_transit (from ⊓ (f ⨆)) b
-              ((from ⊓ (i f)) ≤_⊓ from (f ⨆) (from ⊓_≤_fore (i f))
-                ((from ⊓ (i f)) ≤_transit (i f) (f ⨆) (from ⊓_≤_hind (i f))
-                  (f ≤_⨆ i))) ((f ⨆) ⇨_apply b))
+            (((from ⊓ (i f)) ≤_⊓ from (f ⨆) (from ⊓_≤_fore (i f))
+              ((from ⊓_≤_hind (i f)) ≤· (f ≤_⨆ i))) ≤· ((f ⨆) ⇨_apply b))
       })
       (all ⊓_≤_⇨ (f ⨆) b
-        ((all ⊓ (f ⨆)) ≤_transit ((f ⨆) ⊓ all) b (all ⊓_commute_≤ (f ⨆))
+        ((all ⊓_commute_≤ (f ⨆)) ≤·
           ((f ⨆) ⇨_≤_⊓ all b
             (f ⨆_≤ (all ⇨ b) {
               i ^
                 (i f) ⊓_≤_⇨ all b
-                  (((i f) ⊓ all) ≤_transit (all ⊓ (i f)) b
-                    ((i f) ⊓_commute_≤ all) (all ⇨_≤_⊓ (i f) b (each ⨅_≤ i)))
+                  (((i f) ⊓_commute_≤ all) ≤· (all ⇨_≤_⊓ (i f) b (each ⨅_≤ i)))
             }))))
   )

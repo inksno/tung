@@ -26,7 +26,7 @@ show axiom effect_bind_bind: [@A, @B, @C: *; m: A effect; f: [A; B effect];
   g: [B; C effect];
   <{effect_bind, m, f, g} = (m effect_bind {a ^ (a f) effect_bind g})]
 
-## effects compose as a monad: `map` tweaketh an outcome, and `bind` or `then`
+## effects compose as a monad: `¨` tweaketh an outcome, and `bind` or `then`
 ## sequenceth effects.
 bizen: effect monad_bind {
   unit      ^ effect_unit,
@@ -37,25 +37,25 @@ bizen: effect monad_bind {
 }
 
 bizen: effect functor {
-  map          ^ monad_bind~map,
-  identity_map ^ monad_bind~bind_unit,
-  map_map      ^ monad_bind~map_map
+  ¨    ^ monad_bind~¨,
+  ¨_→1 ^ bind_unit,
+  ¨_¨  ^ monad_bind~¨_¨
 }
 
 bizen: effect applicative {
-  unit                ^ monad_bind~unit,
-  apply               ^ monad_bind~apply,
-  apply_identity_unit ^ monad_bind~apply_identity_unit,
-  unit_apply_unit     ^ monad_bind~unit_apply_unit,
-  apply_apply         ^ monad_bind~apply_apply,
-  unit_apply          ^ monad_bind~unit_apply
+  unit            ^ monad_bind~unit,
+  apply           ^ monad_bind~apply,
+  apply_→1_unit   ^ monad_bind~apply_→1_unit,
+  unit_apply_unit ^ monad_bind~unit_apply_unit,
+  apply_apply     ^ monad_bind~apply_apply,
+  unit_apply      ^ monad_bind~unit_apply
 }
 
 bizen: effect monad {
-  flat          ^ monad_bind~flat,
-  unit_bind     ^ monad_bind~unit_map_flat,
-  map_unit_flat ^ monad_bind~map_unit_flat,
-  bind_bind     ^ monad_bind~map_flat_map_flat
+  flat        ^ monad_bind~flat,
+  unit_bind   ^ unit_¨_flat,
+  ¨_unit_flat ^ monad_bind~¨_unit_flat,
+  bind_bind   ^ ¨_flat_¨_flat
 }
 
 ## write string followed by a newline.

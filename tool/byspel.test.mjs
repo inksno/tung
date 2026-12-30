@@ -199,9 +199,9 @@ test("name checking reporteth one name and enforceeth its policies", async (cont
   const file = path.join(directory, "proof.tung");
   fs.writeFileSync(
     file,
-    `type =:[@A:*; x:A; A; *] { reflect:x = @A x }
+    `type =:[@A:*; x:A; A; *] { =1:x = @A x }
 type one:* { only:one }
-let proved:only = only ^ reflect
+let proved:only = only ^ =1
 let unfinished:one ^ sorry
 axiom assumed:only = only
 axiom unused:one

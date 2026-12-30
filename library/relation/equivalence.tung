@@ -10,27 +10,19 @@ bring homotopy/truth.tung
 ## a relation that every value beareth to itself, that goeth both ways, and
 ## that goeth through.
 show bundle is_equivalence: [@carrier: *; ∼: [carrier; carrier; *]; *] {
-  reflect : [a: carrier; a ∼ a],
-  symmetry: [a, b: carrier; a ∼ b; b ∼ a],
-  transit : [a, b, c: carrier; a ∼ b; b ∼ c; a ∼ c]
+  ∼1: [a: carrier; a ∼ a],
+  ∼/: [@a, @b: carrier; a ∼ b; b ∼ a],
+  ∼·: [@a, @b, @c: carrier; a ∼ b; b ∼ c; a ∼ c]
 }
 
 show let =_is_equivalence: [@carrier: *; {a, b: carrier ^ a = b} is_equivalence]
-  ^ comatch {
-    _ reflect         ^ equal~reflect,
-    _ symmetry _ e    ^ e equal~symmetry,
-    _ transit _ _ e h ^ e equal~transit h
-  }
+  ^ comatch { _ ∼1 ^ =1, e ∼/ ^ e =/, e ∼· h ^ e =· h }
 
 ## an equivalence relation on `codomain`, read on `domain` through `f`.
 show let pull
   : [@domain, @codomain: *; f: [domain; codomain]; @∼: [codomain; codomain; *];
     held: ∼ is_equivalence; {a, b: domain ^ (a f) ∼ (b f)} is_equivalence]
-  ^ comatch {
-    a reflect     ^ (a f) held.reflect,
-    a symmetry b  ^ (a f) held.symmetry (b f),
-    a transit b c ^ (a f) held.transit (b f) (c f)
-  }
+  ^ comatch { a ∼1 ^ (a f) held.∼1, ∼/ ^ held.∼/, ∼· ^ held.∼· }
 
 ## having one image under `f` is an equivalence relation.
 show let kernel
@@ -46,18 +38,16 @@ let respect
   : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ is_equivalence;
     a, b, c: carrier; r: b ∼ c; (∼ related_truth a b) ≡ (∼ related_truth a c)]
   ^ (∼ related_truth a b) truth~extend (∼ related_truth a c)
-    (truncate~squash truncate~out {
-      h ^ (a held.transit b c h r) truncate~inside
-    })
-    (truncate~squash truncate~out {
-      h ^ (a held.transit c b h (b held.symmetry c r)) truncate~inside
+    (_ truncate~out truncate~squash {h ^ (h held.∼· r) truncate~inside})
+    (_ truncate~out truncate~squash {
+      h ^ (h held.∼· (r held.∼/)) truncate~inside
     })
 
 ## `related_truth`, left from the quotient for the set of truth values.
 let related
   : [@carrier: *; @∼: [carrier; carrier; *]; held: ∼ is_equivalence; a: carrier;
     q: carrier quotient ∼; truth]
-  ^ truth_is_set quotient~out (∼ related_truth a) (held respect a) q
+  ^ q quotient~out truth_is_set (∼ related_truth a) (held respect a)
 
 ## values equal in the quotient by an equivalence relation are related. the
 ## relation is truncated, since the quotient keepeth no word of how two values
@@ -69,4 +59,4 @@ show let exact
     (a ∼ b) truncate]
   ^ equal rewrite @(carrier quotient ∼) @(a quotient~inside) @(b
     quotient~inside) @{q ^ (held related a q).main}
-    ((a held.reflect) truncate~inside)
+    ((a held.∼1) truncate~inside)

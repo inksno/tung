@@ -11,6 +11,8 @@ bring order/hath_bottom.tung
 bring order/order_total_decidable.tung
 bring type/option.tung
 
+have A order_total_decidable
+
 ## a finite table kept as a weight-balanced search tree, ordered by its keys,
 ## which need only a total order. each node holdeth its weight, the number of
 ## its entries. `⟂`, `singleton`, `put`, and `rid` keep the tree ordered
@@ -87,7 +89,7 @@ let balance: [@A, @B: *; key: A; value: B; low, high: A tree B; A tree B] ^ (
 )
 
 ## the value at a key, if present.
-show let lookup: [@: A order_total_decidable; @B: *; A tree B; A; B option] ^ {
+show let lookup: [@B: *; A tree B; A; B option] ^ {
   leaf,           _   ^ none,
   _ node k v l r, key ^ match key compare k {
     fore ^ l lookup key,
@@ -97,7 +99,7 @@ show let lookup: [@: A order_total_decidable; @B: *; A tree B; A; B option] ^ {
 }
 
 ## the tree with a value at a key, replacing any value there.
-show let put: [@: A order_total_decidable; @B: *; A tree B; A; B; A tree B] ^ {
+show let put: [@B: *; A tree B; A; B; A tree B] ^ {
   leaf,           key, value ^ key singleton value,
   n node k v l r, key, value ^ match key compare k {
     fore ^ k balance v (l put key value) r,
@@ -122,7 +124,7 @@ let glue: [@A, @B: *; low, high: A tree B; A tree B] ^ match high behead {
 }
 
 ## the tree without a key.
-show let rid: [@: A order_total_decidable; @B: *; A tree B; A; A tree B] ^ {
+show let rid: [@B: *; A tree B; A; A tree B] ^ {
   leaf,           _   ^ leaf,
   _ node k v l r, key ^ match key compare k {
     fore ^ k balance v (l rid key) r,
@@ -133,7 +135,7 @@ show let rid: [@: A order_total_decidable; @B: *; A tree B; A; A tree B] ^ {
 
 ## the entries in key order.
 show let entries: [@A, @B: *; A tree B; (A ∧ B) list] ^ {
-  leaf           ^ list~empty,
+  leaf           ^ ∅,
   _ node k v l r ^ (l entries) · ((k ⸴ v) ‥ (r entries))
 }
 

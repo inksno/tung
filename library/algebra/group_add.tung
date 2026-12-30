@@ -5,7 +5,9 @@ bring equal.tung
 bring finite/two.tung
 bring type/multiplicative.tung
 
-show +, +_+, zero, zero_+, +_zero, -, -+
+show +, +_+, zero, zero_+, +_zero, -, -+, +-
+
+have carrier group_+
 
 ## additive group.
 show class group_+: [carrier: *; *] carrier monoid_+, carrier hath_- {
@@ -14,7 +16,7 @@ show class group_+: [carrier: *; *] carrier monoid_+, carrier hath_- {
 
 bizen: 𝟚 group_+ { +_- ^ {
   nay;
-  yea ^ reflect
+  yea ^ =1
 } }
 
 bizen: [@: codomain group_+; @domain: *; [domain; codomain] group_+] {
@@ -22,88 +24,80 @@ bizen: [@: codomain group_+; @domain: *; [domain; codomain] group_+] {
   f +_- ^ {a ^ (a f) +_-} extend
 }
 
-bizen: [@: carrier group_+; (carrier multiplicative) group_·] {
+bizen: [(carrier multiplicative) group_·] {
   (a multiplicative~make) /   ^ (a -) multiplicative~make,
-  (a multiplicative~make) ·_/ ^ multiplicative~make leibnitz (a +_-)
+  (a multiplicative~make) ·_/ ^ (a +_-) =¨ multiplicative~make
 }
 
 ## a negation on the hind side is one on the fore side too.
-show let -_+: [@: carrier group_+; a: carrier; ((a -) + a) = zero]
-  ^ unmake leibnitz ((a multiplicative~make) /_·)
+show let -_+: [a: carrier; ((a -) + a) = zero]
+  ^ ((a multiplicative~make) /_·) =¨ unmake
 
 ## a value that leaveth every value alone is `zero`.
-show let zero_unique
-  : [@: carrier group_+; e: carrier; leaving: [a: carrier; (e + a) = a];
-    e = zero]
-  ^ unmake leibnitz
-    ((e multiplicative~make) one_unique {
-      a multiplicative~make ^ multiplicative~make leibnitz (a leaving)
-    })
+show let zero_unique: [e: carrier; leaving: [a: carrier; (e + a) = a]; e = zero]
+  ^ ((e multiplicative~make) one_unique {
+    a multiplicative~make ^ (a leaving) =¨ multiplicative~make
+  }) =¨ unmake
 
 ## a fore term that undoeth `a` is its negation.
-show let -_unique
-  : [@: carrier group_+; a, b: carrier; undoing: (b + a) = zero; b = (a -)]
-  ^ unmake leibnitz
-    ((a multiplicative~make) /_unique (b multiplicative~make)
-      (multiplicative~make leibnitz undoing))
+show let -_unique: [a, b: carrier; undoing: (b + a) = zero; b = (a -)]
+  ^ ((a multiplicative~make) /_unique (b multiplicative~make)
+    (undoing =¨ multiplicative~make)) =¨ unmake
 
 ## the same sums with one fore term have the same hind terms.
-show let cancel_+
-  : [@: carrier group_+; a, b, c: carrier; equal: (a + b) = (a + c); b = c]
-  ^ unmake leibnitz
-    ((a multiplicative~make) ·_cancel (b multiplicative~make)
-      (c multiplicative~make) (multiplicative~make leibnitz equal))
+show let cancel_+: [a, b, c: carrier; equal: (a + b) = (a + c); b = c]
+  ^ ((a multiplicative~make) ·_cancel (b multiplicative~make)
+    (c multiplicative~make) (equal =¨ multiplicative~make)) =¨ unmake
 
 ## the same sums with one hind term have the same fore terms.
-show let +_cancel
-  : [@: carrier group_+; a, b, c: carrier; equal: (b + a) = (c + a); b = c]
-  ^ unmake leibnitz
-    ((a multiplicative~make) cancel_· (b multiplicative~make)
-      (c multiplicative~make) (multiplicative~make leibnitz equal))
+show let +_cancel: [a, b, c: carrier; equal: (b + a) = (c + a); b = c]
+  ^ ((a multiplicative~make) cancel_· (b multiplicative~make)
+    (c multiplicative~make) (equal =¨ multiplicative~make)) =¨ unmake
 
 ## the negation of a negation is the value.
-show let -_-: [@: carrier group_+; a: carrier; ((a -) -) = a]
-  ^ unmake leibnitz ((a multiplicative~make) /_/)
+show let -_-: [a: carrier; ((a -) -) = a]
+  ^ ((a multiplicative~make) /_/) =¨ unmake
 
 ## `zero` is its own negation.
 show let zero_-: [@: carrier group_+; (zero -) = zero]
-  ^ unmake leibnitz (one_/ @(carrier multiplicative))
+  ^ (one_/ @(carrier multiplicative)) =¨ unmake
 
 ## the negation of a sum is the sum of the negations, turned around.
-show let -_over_+
-  : [@: carrier group_+; a, b: carrier; ((a + b) -) = ((b -) + (a -))]
-  ^ unmake leibnitz ((a multiplicative~make) /_over_· (b multiplicative~make))
+show let -_over_+: [a, b: carrier; ((a + b) -) = ((b -) + (a -))]
+  ^ ((a multiplicative~make) /_over_· (b multiplicative~make)) =¨ unmake
 
 ## a value less itself is `zero`.
-show let -+_cancel: [@: carrier group_+; a: carrier; (a -+ a) = zero]
-  ^ unmake leibnitz ((a multiplicative~make) /·_cancel)
+show let -+_cancel: [a: carrier; (a -+ a) = zero]
+  ^ ((a multiplicative~make) /·_cancel) =¨ unmake
 
 ## a difference of `zero` joineth its two values.
-show let -+_zero
-  : [@: carrier group_+; a, b: carrier; at_zero: (a -+ b) = zero; a = b]
-  ^ unmake leibnitz
-    ((a multiplicative~make) /·_one (b multiplicative~make)
-      (multiplicative~make leibnitz at_zero))
+show let -+_zero: [a, b: carrier; at_zero: (a -+ b) = zero; a = b]
+  ^ ((a multiplicative~make) /·_one (b multiplicative~make)
+    (at_zero =¨ multiplicative~make)) =¨ unmake
 
 ## negating a difference swappeth its sides.
-show let -+_-: [@: carrier group_+; a, b: carrier; ((a -+ b) -) = (b -+ a)]
-  ^ unmake leibnitz ((a multiplicative~make) /·_/ (b multiplicative~make))
+show let -+_-: [a, b: carrier; ((a -+ b) -) = (b -+ a)]
+  ^ ((a multiplicative~make) /·_/ (b multiplicative~make)) =¨ unmake
 
 ## two consecutive differences add to the outer difference.
-show let -+_transit
-  : [@: carrier group_+; a, b, c: carrier; ((a -+ b) + (b -+ c)) = (a -+ c)]
-  ^ unmake leibnitz
-    ((a multiplicative~make) /·_transit (b multiplicative~make)
-      (c multiplicative~make))
+show let -+_transit: [a, b, c: carrier; ((a -+ b) + (b -+ c)) = (a -+ c)]
+  ^ ((a multiplicative~make) /·_transit (b multiplicative~make)
+    (c multiplicative~make)) =¨ unmake
 
 ## subtracting the fore summand from a sum leaveth the hind.
-show let -+_+_hind: [@: carrier group_+; a, b: carrier; (a -+ (a + b)) = b]
-  ^ unmake leibnitz ((a multiplicative~make) /·_·_hind (b multiplicative~make))
+show let -+_+_hind: [a, b: carrier; (a -+ (a + b)) = b]
+  ^ ((a multiplicative~make) /·_·_hind (b multiplicative~make)) =¨ unmake
 
 ## adding a value after its negation leaveth the hind summand.
-show let +_-_+: [@: carrier group_+; a, b: carrier; (a + ((a -) + b)) = b]
-  ^ >{transit, (a +_+ (a -) b) symmetry, (_ + b) leibnitz (a +_-), b zero_+}
+show let +_-_+: [a, b: carrier; (a + ((a -) + b)) = b] ^ >{=·,
+  (a +_+ (a -) b) =/,
+  (a +_-) =¨ (_ + b),
+  b zero_+
+}
 
 ## adding a negation after its value leaveth the hind summand.
-show let -_+_+: [@: carrier group_+; a, b: carrier; ((a -) + (a + b)) = b]
-  ^ >{transit, ((a -) +_+ a b) symmetry, (_ + b) leibnitz (a -_+), b zero_+}
+show let -_+_+: [a, b: carrier; ((a -) + (a + b)) = b] ^ >{=·,
+  ((a -) +_+ a b) =/,
+  (a -_+) =¨ (_ + b),
+  b zero_+
+}

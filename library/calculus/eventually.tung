@@ -17,12 +17,12 @@ show let both
   ^ comatch {
     from  ^ fore.from + hind.from,
     n law ^
-      (((fore.from +_+ hind.from n) symmetry) rewrite @ℕ @(fore.from +
+      (((fore.from +_+ hind.from n) =/) rewrite @ℕ @(fore.from +
         (hind.from + n)) @((fore.from + hind.from) + n) @f
         ((hind.from + n) fore.law)) ⸴
-        (>{transit,
-          (hind.from +_+ fore.from n) symmetry,
-          (_ + n) leibnitz (hind.from +_commute fore.from)
+        (>{=·,
+          (hind.from +_+ fore.from n) =/,
+          (hind.from +_commute fore.from) =¨ (_ + n)
         } rewrite @ℕ @(hind.from + (fore.from + n)) @((fore.from + hind.from) +
           n) @g ((fore.from + n) hind.law))
   }

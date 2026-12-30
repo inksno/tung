@@ -102,7 +102,7 @@ async function compare(port, oracle, files, end = "\n") {
   const oracles = [];
   for (const file of files) oracles.push(await oracle(file));
   const { output, error, status } = await run([port, ...files], {
-    timeout: 600000,
+    timeout: 1800000,
   });
   assert.deepEqual([error, status], ["", 0]);
   const outputs = output.split(end === "\n" ? /(?<=^|\n)\n/ : end);

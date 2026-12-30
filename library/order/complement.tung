@@ -2,8 +2,8 @@ bring equal.tung
 bring finite/two.tung
 bring order/lattice_bounded.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
 
 ## a bounded lattice with a chosen complement for every value.
 show class complement: [carrier: *; *] carrier lattice_bounded {
@@ -25,10 +25,10 @@ bizen: 𝟚 complement {
   },
   ⊓_∁ ^ {
     yea;
-    nay ^ reflect
+    nay ^ =1
   },
   ⊔_∁ ^ {
     yea;
-    nay ^ reflect
+    nay ^ =1
   }
 }

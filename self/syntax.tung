@@ -67,6 +67,8 @@ show type declaration: * {
   shown     : [declaration; declaration],
   shown_name: [string list; declaration],
   assumption: [string; expression; declaration],
+  ## the inputs shared with the declarations after it.
+  having: [parameter list; declaration],
   ## its name, type, host key, and model.
   host: [string; expression; ℕ list; expression option; declaration]
 }

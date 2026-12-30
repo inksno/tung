@@ -11,104 +11,102 @@ bring homotopy/truncate.tung
 bring logic/and.tung
 bring number/natural.tung
 
+have R continuum
+
 # limits of sequences in a continuum, and their laws, which need no axiom.
 
 ## `f` cometh to within each positive bound of `l`, and stayeth: `l` is the
 ## limit of `f`.
-show let given_limit: [@: R continuum; f: [ℕ; R]; l: R; *]
-  ^ [e: R; e positive; ({n ^ ((n f) + (l -)) within e} eventually) truncate]
+show let given_limit: [f: [ℕ; R]; l: R; *]
+  ^ [e: R; e positive; ({n ^ ((n f) +- l) within e} eventually) truncate]
 
 # two bounds that hold from some number on hold together at some number.
 let at
-  : [@: R continuum; f, g: [ℕ; R]; l, m, d, e: R;
-    fore: ({n ^ ((n f) + (l -)) within d} eventually) truncate;
-    hind: ({n ^ ((n g) + (m -)) within e} eventually) truncate;
-    ({n ^ (((n f) + (l -)) within d) ∧ (((n g) + (m -)) within e)} eventually)
+  : [f, g: [ℕ; R]; l, m, d, e: R;
+    fore: ({n ^ ((n f) +- l) within d} eventually) truncate;
+    hind: ({n ^ ((n g) +- m) within e} eventually) truncate;
+    ({n ^ (((n f) +- l) within d) ∧ (((n g) +- m) within e)} eventually)
       truncate]
-  ^ ({n ^ ((n f) + (l -)) within d} eventually~both {
-    n ^ ((n g) + (m -)) within e
-  }) map₂ fore hind
+  ^ fore map₂ hind
+    ({n ^ ((n f) +- l) within d} eventually~both {n ^ ((n g) +- m) within e})
 
 let limit_≤
-  : [@: R continuum; f: [ℕ; R]; l, m: R; fore: f given_limit l;
-    hind: f given_limit m; l ≤ m]
-  ^ (m + (l -)) nonnegative_close (one + one)
+  : [f: [ℕ; R]; l, m: R; fore: f given_limit l; hind: f given_limit m; l ≤ m]
+  ^ (m +- l) nonnegative_close (one + one)
     (two_positive positive_to_nonnegative) {
       e, e_positive ^
-        ((m + (l -)) + (e · (one + one))) nonnegative_is_proposition $ out {
-          p: {n ^ (((n f) + (l -)) within e) ∧ (((n f) + (m -)) within e)}
-            eventually ^
-            ((((0 p.law) project₀) project₁) add
-              (((0 p.law) project₁) project₀)) as
-              (>{‥, (p.from + 0) f, l, m, e, list~empty} solve
-                ((v₃ + (v₀ + (v₁ -))) + (v₃ + ((v₀ + (v₂ -)) -)))
-                ((v₂ + (v₁ -)) + (v₃ · (one + one))) reflect)
-        } (f at f l m e e (e fore e_positive) (e hind e_positive))
+        (f at f l m e e (e fore e_positive) (e hind e_positive)) out
+          (((m +- l) + (e · (one + one))) nonnegative_is_proposition) {
+            p: {n ^ (((n f) +- l) within e) ∧ (((n f) +- m) within e)}
+              eventually ^
+              ((((0 p.law) project₀) project₁) add
+                (((0 p.law) project₁) project₀)) as
+                (>{‥, (p.from + 0) f, l, m, e, ∅} solve
+                  ((v₃ + (v₀ +- v₁)) + (v₃ +- (v₀ +- v₂)))
+                  ((v₂ +- v₁) + (v₃ · (one + one))) =1)
+          }
     }
 
 ## a sequence hath one limit at most.
 show let limit_unique
-  : [@: R continuum; f: [ℕ; R]; l, m: R; fore: f given_limit l;
-    hind: f given_limit m; l = m]
+  : [f: [ℕ; R]; l, m: R; fore: f given_limit l; hind: f given_limit m; l = m]
   ^ l equal_from m (f limit_≤ l m fore hind) (f limit_≤ m l hind fore)
 
-show let constant_is_limit: [@: R continuum; l: R; {_: ℕ ^ l} given_limit l] ^ {
+show let constant_is_limit: [l: R; {_: ℕ ^ l} given_limit l] ^ {
   e, e_positive ^
     (comatch {
       from  ^ 0,
       _ law ^
         (e within_centre (e_positive positive_to_nonnegative)) within_as
-          ((l +_-) symmetry) reflect
+          ((l +_-) =/) =1
     }) inside
 }
 
 show let limit_+
-  : [@: R continuum; f, g: [ℕ; R]; l, m: R; fore: f given_limit l;
-    hind: g given_limit m; {n ^ (n f) + (n g)} given_limit (l + m)]
+  : [f, g: [ℕ; R]; l, m: R; fore: f given_limit l; hind: g given_limit m;
+    {n ^ (n f) + (n g)} given_limit (l + m)]
   ^ {
     e, e_positive ^
-      squash out {
-        p: {
-          n ^
-            (((n f) + (l -)) within (e · half)) ∧
-              (((n g) + (m -)) within (e · half))
-        } eventually ^
-          (comatch {
-            from  ^ p.from,
-            n law ^
-              (((n p.law) project₀) within_+ ((n p.law) project₁)) within_as
-                (>{‥, (p.from + n) f, (p.from + n) g, l, m, list~empty} solve
-                  ((v₀ + (v₂ -)) + (v₁ + (v₃ -))) ((v₀ + v₁) + ((v₂ + v₃) -))
-                  reflect) (e halves)
-          }) inside
-      }
-        (f at g l m (e · half) (e · half)
-          ((e · half) fore (e_positive half_positive))
-          ((e · half) hind (e_positive half_positive)))
+      (f at g l m (e · half) (e · half)
+        ((e · half) fore (e_positive half_positive))
+        ((e · half) hind (e_positive half_positive))) out squash {
+          p: {
+            n ^
+              (((n f) +- l) within (e · half)) ∧
+                (((n g) +- m) within (e · half))
+          } eventually ^
+            (comatch {
+              from  ^ p.from,
+              n law ^
+                (((n p.law) project₀) within_+ ((n p.law) project₁)) within_as
+                  (>{‥, (p.from + n) f, (p.from + n) g, l, m, ∅} solve
+                    ((v₀ +- v₂) + (v₁ +- v₃)) ((v₀ + v₁) +- (v₂ + v₃)) =1)
+                  (e halves)
+            }) inside
+        }
   }
 
 let scale
-  : [@: R continuum; k, b, d, e, x, l: R; k_in: k within b; small: (b · d) ≤ e;
-    near: (x + (l -)) within d; ((k · x) + ((k · l) -)) within e]
+  : [k, b, d, e, x, l: R; k_in: k within b; small: (b · d) ≤ e;
+    near: (x +- l) within d; ((k · x) +- (k · l)) within e]
   ^ ((k_in within_· near) within_wide small) within_as
-    (>{‥, k, x, l, list~empty} solve (v₀ · (v₁ + (v₂ -)))
-      ((v₀ · v₁) + ((v₀ · v₂) -)) reflect) reflect
+    (>{‥, k, x, l, ∅} solve (v₀ · (v₁ +- v₂)) ((v₀ · v₁) +- (v₀ · v₂)) =1) =1
 
 let limit_scale_open
-  : [@: R continuum; k: R; f: [ℕ; R]; l: R; held: f given_limit l; z: k size;
-    e: R; d: (z.main) share e;
-    ({n ^ ((k · (n f)) + ((k · l) -)) within e} eventually) truncate]
-  ^ squash out {
-    p: {n ^ ((n f) + (l -)) within d.main} eventually ^
+  : [k: R; f: [ℕ; R]; l: R; held: f given_limit l; z: k size; e: R;
+    d: (z.main) share e;
+    ({n ^ ((k · (n f)) +- (k · l)) within e} eventually) truncate]
+  ^ (d.main held d.main_positive) out squash {
+    p: {n ^ ((n f) +- l) within d.main} eventually ^
       (comatch {
         from  ^ p.from,
         n law ^ k scale z.main d.main e ((p.from + n) f) l z.law d.law (n p.law)
       }) inside
-  } (d.main held d.main_positive)
+  }
 
 ## a limit times `k`.
 show let limit_scale
-  : [@: R continuum; k: R; f: [ℕ; R]; l: R; held: f given_limit l;
+  : [k: R; f: [ℕ; R]; l: R; held: f given_limit l;
     {n ^ k · (n f)} given_limit (k · l)]
   ^ {
     e, e_positive ^ (
@@ -120,37 +118,36 @@ show let limit_scale
 
 ## a sequence whose every value lieth within `b` hath its limit there.
 show let limit_within
-  : [@: R continuum; f: [ℕ; R]; l, b: R; held: f given_limit l;
-    each: [n: ℕ; (n f) within b]; l within b]
-  ^ ((b + (l -)) nonnegative_close one one_nonnegative {
+  : [f: [ℕ; R]; l, b: R; held: f given_limit l; each: [n: ℕ; (n f) within b];
+    l within b]
+  ^ ((b +- l) nonnegative_close one one_nonnegative {
     e, e_positive ^
-      ((b + (l -)) + (e · one)) nonnegative_is_proposition $ out {
-        p: {n ^ ((n f) + (l -)) within e} eventually ^
-          ((((p.from + 0) each) project₀) add ((0 p.law) project₁)) as
-            (>{‥, (p.from + 0) f, l, b, e, list~empty} solve
-              ((v₂ + (v₀ -)) + (v₃ + (v₀ + (v₁ -))))
-              ((v₂ + (v₁ -)) + (v₃ · one)) reflect)
-      } (e held e_positive)
+      (e held e_positive) out
+        (((b +- l) + (e · one)) nonnegative_is_proposition) {
+          p: {n ^ ((n f) +- l) within e} eventually ^
+            ((((p.from + 0) each) project₀) add ((0 p.law) project₁)) as
+              (>{‥, (p.from + 0) f, l, b, e, ∅} solve
+                ((v₂ +- v₀) + (v₃ + (v₀ +- v₁))) ((v₂ +- v₁) + (v₃ · one)) =1)
+        }
   }) ⸴
     ((b + l) nonnegative_close one one_nonnegative {
       e, e_positive ^
-        ((b + l) + (e · one)) nonnegative_is_proposition $ out {
-          p: {n ^ ((n f) + (l -)) within e} eventually ^
-            ((((p.from + 0) each) project₁) add ((0 p.law) project₀)) as
-              (>{‥, (p.from + 0) f, l, b, e, list~empty} solve
-                ((v₂ + v₀) + (v₃ + ((v₀ + (v₁ -)) -))) ((v₂ + v₁) + (v₃ · one))
-                reflect)
-        } (e held e_positive)
+        (e held e_positive) out
+          (((b + l) + (e · one)) nonnegative_is_proposition) {
+            p: {n ^ ((n f) +- l) within e} eventually ^
+              ((((p.from + 0) each) project₁) add ((0 p.law) project₀)) as
+                (>{‥, (p.from + 0) f, l, b, e, ∅} solve
+                  ((v₂ + v₀) + (v₃ +- (v₀ +- v₁))) ((v₂ + v₁) + (v₃ · one)) =1)
+          }
     })
 
 ## a sequence without its first value hath the same limit.
 show let limit_next
-  : [@: R continuum; f: [ℕ; R]; l: R; held: f given_limit l;
-    {n ^ (n next) f} given_limit l]
+  : [f: [ℕ; R]; l: R; held: f given_limit l; {n ^ (n next) f} given_limit l]
   ^ {
     e, e_positive ^
-      squash out {
-        p: {n ^ ((n f) + (l -)) within e} eventually ^
+      (e held e_positive) out squash {
+        p: {n ^ ((n f) +- l) within e} eventually ^
           (comatch { from ^ p.from, n law ^ (n next) p.law }) inside
-      } (e held e_positive)
+      }
   }

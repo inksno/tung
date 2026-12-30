@@ -24,7 +24,7 @@ bring type/option.tung
 ## `A` hath `n` values.
 show let finite: [A: *; n: ℕ; *] ^ A ⤖ (n natural_below)
 
-show let natural_below_finite: [n: ℕ; (n natural_below) finite n] ^ ⤖_reflect
+show let natural_below_finite: [n: ℕ; (n natural_below) finite n] ^ ⤖1
 
 show let 𝟘_finite: 𝟘 finite 0 ^ comatch {
   forth      ^ {},
@@ -34,11 +34,11 @@ show let 𝟘_finite: 𝟘 finite 0 ^ comatch {
 }
 
 show let 𝟙_finite: 𝟙 finite 1 ^ comatch {
-  forth      ^ {_ ^ natural_below~zero},
+  forth      ^ {_ ^ zero},
   back       ^ {_ ^ only},
-  forth_back ^ {only ^ reflect},
+  forth_back ^ {only ^ =1},
   back_forth ^ {
-    natural_below~zero   ^ reflect,
+    zero                 ^ =1,
     i natural_below~next ^ match i {}
   }
 }
@@ -47,29 +47,29 @@ show let 𝟙_finite: 𝟙 finite 1 ^ comatch {
 let next_⤖
   : [n: ℕ; ((n natural~next) natural_below) ⤖ ((n natural_below) option)]
   ^ comatch { forth ^ {
-    natural_below~zero   ^ none,
+    zero                 ^ none,
     i natural_below~next ^ i some
   }, back ^ {
-    none   ^ natural_below~zero,
+    none   ^ zero,
     i some ^ i natural_below~next
   }, forth_back ^ {
-    natural_below~zero   ^ reflect,
-    _ natural_below~next ^ reflect
+    zero                 ^ =1,
+    _ natural_below~next ^ =1
   }, back_forth ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+    none   ^ =1,
+    _ some ^ =1
   } }
 
 let option_⤖: [@A, @B: *; e: A ⤖ B; (A option) ⤖ (B option)] ^ comatch {
-  a forth    ^ a map e.forth,
-  b back     ^ b map e.back,
+  a forth    ^ a ¨ e.forth,
+  b back     ^ b ¨ e.back,
   forth_back ^ {
-    none   ^ reflect,
-    a some ^ some leibnitz (a e.forth_back)
+    none   ^ =1,
+    a some ^ (a e.forth_back) =¨ some
   },
   back_forth ^ {
-    none   ^ reflect,
-    b some ^ some leibnitz (b e.back_forth)
+    none   ^ =1,
+    b some ^ (b e.back_forth) =¨ some
   }
 }
 
@@ -77,20 +77,20 @@ let ∨_⤖: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; (A ∨ B) ⤖ (C ∨ D)
   a forth    ^ a bimap e.forth h.forth,
   c back     ^ c bimap e.back h.back,
   forth_back ^ {
-    a inject₀ ^ inject₀ leibnitz (a e.forth_back),
-    b inject₁ ^ inject₁ leibnitz (b h.forth_back)
+    a inject₀ ^ (a e.forth_back) =¨ inject₀,
+    b inject₁ ^ (b h.forth_back) =¨ inject₁
   },
   back_forth ^ {
-    c inject₀ ^ inject₀ leibnitz (c e.back_forth),
-    d inject₁ ^ inject₁ leibnitz (d h.back_forth)
+    c inject₀ ^ (c e.back_forth) =¨ inject₀,
+    d inject₁ ^ (d h.back_forth) =¨ inject₁
   }
 }
 
 let ∧_⤖: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; (A ∧ B) ⤖ (C ∧ D)] ^ comatch {
   a forth    ^ a bimap e.forth h.forth,
   c back     ^ c bimap e.back h.back,
-  forth_back ^ {a ⸴ b ^ ⸴ leibnitz_both (a e.forth_back) (b h.forth_back)},
-  back_forth ^ {c ⸴ d ^ ⸴ leibnitz_both (c e.back_forth) (d h.back_forth)}
+  forth_back ^ {a ⸴ b ^ (a e.forth_back) =¨_both (b h.forth_back) ⸴},
+  back_forth ^ {c ⸴ d ^ (c e.back_forth) =¨_both (d h.back_forth) ⸴}
 }
 
 let function_⤖: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; [A; B] ⤖ [C; D]]
@@ -98,21 +98,17 @@ let function_⤖: [@A, @B, @C, @D: *; e: A ⤖ C; h: B ⤖ D; [A; B] ⤖ [C; D]]
     f forth      ^ {c ^ ((c e.back) f) h.forth},
     g back       ^ {a ^ ((a e.forth) g) h.back},
     f forth_back ^ {
-      a ^
-        ((((a e.forth) e.back) f) h.forth_back) transit
-          (f leibnitz (a e.forth_back))
+      a ^ ((((a e.forth) e.back) f) h.forth_back) =· ((a e.forth_back) =¨ f)
     } extend,
     g back_forth ^ {
-      c ^
-        ((((c e.back) e.forth) g) h.back_forth) transit
-          (g leibnitz (c e.back_forth))
+      c ^ ((((c e.back) e.forth) g) h.back_forth) =· ((c e.back_forth) =¨ g)
     } extend
   }
 
 ## a type with one value more hath one value more.
 show let option_finite
   : [@A: *; @n: ℕ; A_finite: A finite n; (A option) finite (n natural~next)]
-  ^ (A_finite option_⤖) ⤖_transit ((n next_⤖) ⤖_symmetry)
+  ^ (A_finite option_⤖) ⤖· ((n next_⤖) ⤖/)
 
 let 𝟚_⤖: 𝟚 ⤖ (𝟙 option) ^ comatch { forth ^ {
   yea ^ none,
@@ -121,22 +117,22 @@ let 𝟚_⤖: 𝟚 ⤖ (𝟙 option) ^ comatch { forth ^ {
   none   ^ yea,
   _ some ^ nay
 }, forth_back ^ {
-  yea ^ reflect,
-  nay ^ reflect
+  yea ^ =1,
+  nay ^ =1
 }, back_forth ^ {
-  none      ^ reflect,
-  only some ^ reflect
+  none      ^ =1,
+  only some ^ =1
 } }
 
-show let 𝟚_finite: 𝟚 finite 2 ^ 𝟚_⤖ ⤖_transit (𝟙_finite option_finite)
+show let 𝟚_finite: 𝟚 finite 2 ^ 𝟚_⤖ ⤖· (𝟙_finite option_finite)
 
 let ∨_zero: [@A: *; (A ∨ (0 natural_below)) ⤖ A] ^ comatch { forth ^ {
   a inject₀ ^ a,
   i inject₁ ^ match i {}
 }, back ^ inject₀, forth_back ^ {
-  _ inject₀ ^ reflect,
+  _ inject₀ ^ =1,
   i inject₁ ^ match i {}
-}, back_forth ^ {_ ^ reflect} }
+}, back_forth ^ {_ ^ =1} }
 
 let ∨_option: [@A, @B: *; (A ∨ (B option)) ⤖ ((A ∨ B) option)] ^ comatch {
   forth ^ {
@@ -150,14 +146,14 @@ let ∨_option: [@A, @B: *; (A ∨ (B option)) ⤖ ((A ∨ B) option)] ^ comatch
     (b inject₁) some ^ (b some) inject₁
   },
   forth_back ^ {
-    _ inject₀        ^ reflect,
-    none inject₁     ^ reflect,
-    (_ some) inject₁ ^ reflect
+    _ inject₀        ^ =1,
+    none inject₁     ^ =1,
+    (_ some) inject₁ ^ =1
   },
   back_forth ^ {
-    none             ^ reflect,
-    (_ inject₀) some ^ reflect,
-    (_ inject₁) some ^ reflect
+    none             ^ =1,
+    (_ inject₀) some ^ =1,
+    (_ inject₁) some ^ =1
   }
 }
 
@@ -166,15 +162,14 @@ let ∨_finite_ℕ
   ^ match n {
     0              ^ ∨_zero,
     k natural~next ^
-      ((⤖_reflect ∨_⤖ (k next_⤖)) ⤖_transit ∨_option) ⤖_transit
-        ((m ∨_finite_ℕ k) option_finite)
+      ((⤖1 ∨_⤖ (k next_⤖)) ⤖· ∨_option) ⤖· ((m ∨_finite_ℕ k) option_finite)
   }
 
 ## a sum hath the values of both sides.
 show let ∨_finite
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
     (A ∨ B) finite (m + n)]
-  ^ (A_finite ∨_⤖ B_finite) ⤖_transit (m ∨_finite_ℕ n)
+  ^ (A_finite ∨_⤖ B_finite) ⤖· (m ∨_finite_ℕ n)
 
 let ∧_zero: [@A: *; (A ∧ (0 natural_below)) ⤖ (0 natural_below)] ^ comatch {
   forth      ^ project₁,
@@ -193,12 +188,12 @@ let ∧_option: [@A, @B: *; (A ∧ (B option)) ⤖ ((A ∧ B) ∨ A)] ^ comatch 
     a inject₁       ^ a ⸴ none
   },
   forth_back ^ {
-    _ ⸴ none     ^ reflect,
-    _ ⸴ (_ some) ^ reflect
+    _ ⸴ none     ^ =1,
+    _ ⸴ (_ some) ^ =1
   },
   back_forth ^ {
-    (_ ⸴ _) inject₀ ^ reflect,
-    _ inject₁       ^ reflect
+    (_ ⸴ _) inject₀ ^ =1,
+    _ inject₁       ^ =1
   }
 }
 
@@ -207,7 +202,7 @@ let ∧_finite_ℕ
   ^ match n {
     0              ^ ∧_zero,
     k natural~next ^
-      ((⤖_reflect ∧_⤖ (k next_⤖)) ⤖_transit ∧_option) ⤖_transit
+      ((⤖1 ∧_⤖ (k next_⤖)) ⤖· ∧_option) ⤖·
         ((m ∧_finite_ℕ k) ∨_finite (m natural_below_finite))
   }
 
@@ -215,14 +210,14 @@ let ∧_finite_ℕ
 show let ∧_finite
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
     (A ∧ B) finite (m · n)]
-  ^ (A_finite ∧_⤖ B_finite) ⤖_transit (m ∧_finite_ℕ n)
+  ^ (A_finite ∧_⤖ B_finite) ⤖· (m ∧_finite_ℕ n)
 
 let function_zero: [@A: *; [0 natural_below; A] ⤖ (1 natural_below)] ^ comatch {
-  forth        ^ {_ ^ natural_below~zero},
+  forth        ^ {_ ^ zero},
   back         ^ {_, i ^ match i {}},
   _ forth_back ^ {} extend,
   back_forth   ^ {
-    natural_below~zero   ^ reflect,
+    zero                 ^ =1,
     i natural_below~next ^ match i {}
   }
 }
@@ -234,10 +229,10 @@ let function_option: [@A, @B: *; [A option; B] ⤖ ([A; B] ∧ B)] ^ comatch {
     g ⸴ _, a some ^ a g
   },
   _ forth_back ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+    none   ^ =1,
+    _ some ^ =1
   } extend,
-  back_forth ^ {_ ⸴ _ ^ reflect}
+  back_forth ^ {_ ⸴ _ ^ =1}
 }
 
 let function_finite_ℕ
@@ -245,9 +240,9 @@ let function_finite_ℕ
   ^ match m {
     0              ^ function_zero,
     k natural~next ^
-      (((k next_⤖) function_⤖ ⤖_reflect) ⤖_transit function_option) ⤖_transit
+      (((k next_⤖) function_⤖ ⤖1) ⤖· function_option) ⤖·
         ((k ↑_commute n) rewrite @ℕ @((k ↑ n) · n) @((k natural~next) ↑ n) @(([k
-            natural_below; n natural_below] ∧ (n natural_below)) finite _)
+            natural_below; n natural_below] ∧ (n natural_below)) finite)
           ((k function_finite_ℕ n) ∧_finite (n natural_below_finite)))
   }
 
@@ -255,19 +250,18 @@ let function_finite_ℕ
 show let function_finite
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
     [A; B] finite (m ↑ n)]
-  ^ (A_finite function_⤖ B_finite) ⤖_transit (m function_finite_ℕ n)
+  ^ (A_finite function_⤖ B_finite) ⤖· (m function_finite_ℕ n)
 
 ## the numbers below `m` lie below any `n` that is at least `m`.
 let raise: [m, n: ℕ; held: (m ⊑ n) = yea; (m natural_below) ↣ (n natural_below)]
   ^ (
-    let fits: [i: m natural_below; (i to @ℕ) < n]
-      ^ ((i to) natural~next) ⊑_yea_transit m n (i to_<) held
+    let fits: [i: m natural_below; (i to @ℕ) < n] ^ (i to_<) ⊑· held
     yield comatch {
       i main                   ^ n bound (i to) (i fits),
       i main_injective j equal ^
-        i to_injective j >{transit,
-          (n bound_to (i to) (i fits)) symmetry,
-          (to @ℕ) leibnitz equal,
+        i to_injective j >{=·,
+          (n bound_to (i to) (i fits)) =/,
+          equal =¨ (to @ℕ),
           n bound_to (j to) (j fits)
         }
     }
@@ -279,20 +273,19 @@ show let pigeonhole
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n;
     more: n < m; f: A ↣ B; 𝟘]
   ^ (
-    let whole: ((n natural~next) natural_below) ↣ (n natural_below)
-      ^ >{↣_transit,
-        (n natural~next) raise m more,
-        (A_finite ⤖_symmetry) ⤖_to_↣,
-        f,
-        B_finite ⤖_to_↣
-      }
+    let whole: ((n natural~next) natural_below) ↣ (n natural_below) ^ >{↣·,
+      (n natural~next) raise m more,
+      (A_finite ⤖/) ⤖_to_↣,
+      f,
+      B_finite ⤖_to_↣
+    }
     yield n natural_below~pigeonhole (whole.main) (whole.main_injective)
   )
 
 ## a number that is not at most `n` is above it.
 let above: [m, n: ℕ; less: (m ⊑ n) = nay; n < m] ^ match m, n {
   0,              _              ^ match less {},
-  _ natural~next, 0              ^ reflect,
+  _ natural~next, 0              ^ =1,
   j natural~next, k natural~next ^ j above k less
 }
 
@@ -301,14 +294,14 @@ show let ↣_⊑
   : [@A, @B: *; @m, @n: ℕ; A_finite: A finite m; B_finite: B finite n; f: A ↣ B;
     (m ⊑ n) = yea]
   ^ (m ⊑ n) inspect @𝟚 @(_ = yea) {
-    yea, _    ^ reflect,
+    yea, _    ^ =1,
     nay, less ^ (A_finite pigeonhole B_finite (m above n less) f) initial
   }
 
 ## a type hath one count.
 show let finite_unique
   : [@A: *; @m, @n: ℕ; fore: A finite m; hind: A finite n; m = n]
-  ^ m ⊑_= n (fore ↣_⊑ hind ↣_reflect) (hind ↣_⊑ fore ↣_reflect)
+  ^ m ⊑_= n (fore ↣_⊑ hind ↣1) (hind ↣_⊑ fore ↣1)
 
 ## equality in a finite type is decided by the numbers of its values.
 show let finite_decide
@@ -321,9 +314,9 @@ show let finite_decide
           ((a A_finite.forth) to_injective (b A_finite.forth)
             ((a place) ≍_= (b place) equal))) inject₀,
       nay, apart ^ {
-        equal ^ match >{transit,
-          ((a place) ≍_reflect) symmetry,
-          ((a place) ≍ _) leibnitz (place leibnitz equal),
+        equal ^ match >{=·,
+          ((a place) ≍1) =/,
+          <{=¨, equal, place, (a place) ≍},
           apart
         } {}
       } inject₁

@@ -13,14 +13,10 @@ show class semigroup_+: [carrier: *; *] carrier hath_+ {
 show let +_trade
   : [@: carrier semigroup_+; a, b, c, d: carrier; commute: (b + c) = (c + b);
     ((a + b) + (c + d)) = ((a + c) + (b + d))]
-  ^ >{transit,
+  ^ >{=·,
     a +_+ b (c + d),
-    (a +) leibnitz >{transit,
-      (b +_+ c d) symmetry,
-      (_ + d) leibnitz commute,
-      c +_+ b d
-    },
-    (a +_+ c (b + d)) symmetry
+    >{=·, (b +_+ c d) =/, commute =¨ (_ + d), c +_+ b d} =¨ (a +),
+    (a +_+ c (b + d)) =/
   }
 
 bizen: [@: codomain semigroup_+; @domain: *; [domain; codomain] semigroup_+] {
@@ -36,5 +32,5 @@ bizen: 𝟚 semigroup_+ { +_+ ^ {
   yea, nay, nay;
   yea, nay, yea;
   yea, yea, nay;
-  yea, yea, yea ^ reflect
+  yea, yea, yea ^ =1
 } }

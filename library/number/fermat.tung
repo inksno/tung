@@ -20,10 +20,8 @@ let Σ_∣: [d, n: ℕ; f: [ℕ; ℕ]; each: [i: ℕ; i < n; d ∣ (i f)]; d ∣
   ^ match n {
     0      ^ d ∣_zero,
     m next ^
-      d ∣_+ (m Σ f) (m f)
-        (d Σ_∣ m f {
-          i, below ^ i each (i <_transit m (m next) below (m <_next))
-        }) (m each (m <_next))
+      d ∣_+ (m Σ f) (m f) (d Σ_∣ m f {i, below ^ i each (below <· (m <_next))})
+        (m each (m <_next))
   }
 
 ## the term of `(q next) ↑ (a + 1)` beside the `i`th.
@@ -34,38 +32,38 @@ let term_∣
   : [q, a, i: ℕ; primality: (q next) prime; below: i < q;
     (q next) ∣ (q term a i)]
   ^ (q next) ∣_· ((q next) choose (i next)) (((i next) ↑ a) · ((q ∸ i) ↑ 1))
-    ((q next) ∣_choose (i next) primality reflect below)
+    ((q next) ∣_choose (i next) primality =1 below)
 
 let between_∣: [q, a: ℕ; primality: (q next) prime; (q next) ∣ (q Σ (q term a))]
-  ^ (q next) Σ_∣ q (q term a) (q term_∣ a _ primality _)
+  ^ (q next) Σ_∣ q (q term a) (q term_∣ a _ primality)
 
-let first: [p, a: ℕ; ((p choose 0) · (one · (p ↑ 1))) = 1] ^ >{transit,
-  (_ · (one · (p ↑ 1))) leibnitz (p choose_zero),
+let first: [p, a: ℕ; >{·, p choose 0, one, p ↑ 1} = 1] ^ >{=·,
+  (p choose_zero) =¨ (_ · (one · (p ↑ 1))),
   (one · (p ↑ 1)) one_·,
   (p ↑ 1) one_·,
   p ↑_one
 }
 
-let last: [p, a: ℕ; ((p choose p) · ((p ↑ a) · ((p ∸ p) ↑ 1))) = (p ↑ a)] ^ (
+let last: [p, a: ℕ; >{·, p choose p, p ↑ a, (p ∸ p) ↑ 1} = (p ↑ a)] ^ (
   let b ^ p ↑ a
-  yield >{transit,
-    (_ · (b · ((p ∸ p) ↑ 1))) leibnitz (p choose_self),
+  yield >{=·,
+    (p choose_self) =¨ (_ · (b · ((p ∸ p) ↑ 1))),
     (b · ((p ∸ p) ↑ 1)) one_·,
-    {c ^ b · (c ↑ 1)} leibnitz (p ∸_cancel),
+    (p ∸_cancel) =¨ {c ^ b · (c ↑ 1)},
     b ·_one
   }
 )
 
 let split
-  : [q, a: ℕ; ((q next) ↑ (a next)) = ((1 + (q Σ (q term a))) + ((q next) ↑ a))]
+  : [q, a: ℕ; ((q next) ↑ (a next)) = <{+, 1, q Σ (q term a), (q next) ↑ a}]
   ^ (
     let p ^ q next
-    let every: [ℕ; ℕ] ^ {k ^ (p choose k) · ((k ↑ a) · ((p ∸ k) ↑ 1))}
-    yield >{transit,
+    let every: [ℕ; ℕ] ^ {k ^ >{·, p choose k, k ↑ a, (p ∸ k) ↑ 1}}
+    yield >{=·,
       a binomial 1 p,
-      (_ + (p every)) leibnitz (q Σ_first every),
-      {c ^ (c + (q Σ (q term a))) + (p every)} leibnitz (p first a),
-      ((1 + (q Σ (q term a))) + _) leibnitz (p last a)
+      (q Σ_first every) =¨ (_ + (p every)),
+      (p first a) =¨ {c ^ <{+, c, q Σ (q term a), p every}},
+      (p last a) =¨ ((1 + (q Σ (q term a))) +)
     }
   )
 
@@ -74,12 +72,12 @@ let step
     p congruent ((+1 + s) + a) (b + +1)]
   ^ comatch {
     factor     ^ k + rest.factor,
-    difference ^ >{transit,
-      >{‥, s, a, b, list~empty} solve (((one + v₀) + v₁) + ((v₂ + one) -))
-        (v₀ + (v₁ + (v₂ -))) reflect,
-      + leibnitz_both (divided symmetry) rest.difference,
-      >{‥, p, k, rest.factor, list~empty} solve ((v₀ · v₁) + (v₂ · v₀))
-        ((v₁ + v₂) · v₀) reflect
+    difference ^ >{=·,
+      >{‥, s, a, b, ∅} solve (((one + v₀) + v₁) +- (v₂ + one)) (v₀ + (v₁ +- v₂))
+        =1,
+      (divided =/) =¨_both rest.difference +,
+      >{‥, p, k, rest.factor, ∅} solve ((v₀ · v₁) + (v₂ · v₀)) ((v₁ + v₂) · v₀)
+        =1
     }
   }
 
@@ -89,20 +87,18 @@ let natural
     ((q next) nonnegative) congruent (((q next) ↑ a) nonnegative)
       (a nonnegative)]
   ^ match a {
-    0 ^
-      ((q next) nonnegative) =_to_congruent
-        (nonnegative leibnitz ((q ↑ 0) zero_·)),
+    0 ^ ((q next) nonnegative) =_to_congruent (((q ↑ 0) zero_·) =¨ nonnegative),
     b next ^ (
       let held ^ q between_∣ b primality
-      yield ((q split b) symmetry) rewrite @ℕ @((1 + (q Σ (q term b))) +
-        ((q next) ↑ b)) @((q next) ↑ (b next)) @{
+      yield ((q split b) =/) rewrite @ℕ @<{+, 1, q Σ (q term b), (q next) ↑ b}
+        @((q next) ↑ (b next)) @{
           c ^
             ((q next) nonnegative) congruent (c nonnegative)
               ((b next) nonnegative)
         }
         (((q next) nonnegative) step ((q Σ (q term b)) nonnegative)
           (held.factor nonnegative) (((q next) ↑ b) nonnegative) (b nonnegative)
-          (nonnegative leibnitz held.·_=) (q natural b primality))
+          (held.·_= =¨ nonnegative) (q natural b primality))
     )
   }
 
@@ -112,16 +108,13 @@ bundle natural_near: [n: ℕ; a: ℤ; *] {
   law : (n nonnegative) congruent a (main nonnegative)
 }
 
-let negative: [q, c: ℤ; ((c -) + ((q · c) -)) = ((c -) · (q + +1))] ^ >{‥,
-  q,
-  c,
-  list~empty
-} solve ((v₁ -) + ((v₀ · v₁) -)) ((v₁ -) · (v₀ + one)) reflect
+let negative: [q, c: ℤ; ((c -) +- (q · c)) = ((c -) · (q + +1))] ^ >{‥, q, c, ∅}
+  solve ((v₁ -) +- (v₀ · v₁)) ((v₁ -) · (v₀ + one)) =1
 
 let every_natural_near: [q: ℕ; a: ℤ; (q next) natural_near a] ^ match a {
   m nonnegative ^ comatch {
     main ^ m,
-    law  ^ ((q next) nonnegative) =_to_congruent reflect
+    law  ^ ((q next) nonnegative) =_to_congruent =1
   },
   k next_negative ^ comatch {
     main ^ q · (k next),
@@ -134,8 +127,8 @@ let every_natural_near: [q: ℕ; a: ℤ; (q next) natural_near a] ^ match a {
 
 let ↑_nonnegative: [n, a: ℕ; (n ↑ (a nonnegative)) = ((n ↑ a) nonnegative)]
   ^ match n {
-    0      ^ reflect,
-    m next ^ ((a nonnegative) · _) leibnitz (m ↑_nonnegative a)
+    0      ^ =1,
+    m next ^ (m ↑_nonnegative a) =¨ ((a nonnegative) ·)
   }
 
 let little_ℕ
@@ -148,7 +141,7 @@ let little_ℕ
     yield n congruent_transit ((q next) ↑ a) ((q next) ↑ m) a
       (n congruent_↑ a m near.law (q next))
       (n congruent_transit ((q next) ↑ m) m a
-        ((((q next) ↑_nonnegative near.main) symmetry) rewrite @ℤ @(((q next) ↑
+        ((((q next) ↑_nonnegative near.main) =/) rewrite @ℤ @(((q next) ↑
           near.main) nonnegative) @((q next) ↑ m) @(n congruent _ m)
           (q natural near.main primality)) (n congruent_symmetry a m near.law))
   )
@@ -168,16 +161,17 @@ let cancel
     let f ^ one_there.factor
     let g ^ rest.factor
     yield comatch {
-      factor     ^ ((b · g) + ((f · t) -)) + f,
-      difference ^ >{transit,
-        >{‥, b, a, t, list~empty} solve (v₂ + (one -))
-          (((v₀ · ((v₁ · v₂) + (v₁ -))) + ((((v₀ · v₁) + (one -)) · v₂) -)) +
-            ((v₀ · v₁) + (one -))) reflect,
-        {u, v ^ ((b · u) + ((v · t) -)) + v} leibnitz_both rest.difference
-          one_there.difference,
-        >{‥, b, g, n, f, t, list~empty} solve
-          (((v₀ · (v₁ · v₂)) + (((v₃ · v₂) · v₄) -)) + (v₃ · v₂))
-          ((((v₀ · v₁) + ((v₃ · v₄) -)) + v₃) · v₂) reflect
+      factor     ^ ((b · g) +- (f · t)) + f,
+      difference ^ >{=·,
+        >{‥, b, a, t, ∅} solve (v₂ +- one)
+          (((v₀ · ((v₁ · v₂) +- v₁)) +- (((v₀ · v₁) +- one) · v₂)) +
+            ((v₀ · v₁) +- one)) =1,
+        rest.difference =¨_both one_there.difference {
+          u, v ^ ((b · u) +- (v · t)) + v
+        },
+        >{‥, b, g, n, f, t, ∅} solve
+          (((v₀ · (v₁ · v₂)) +- ((v₃ · v₂) · v₄)) + (v₃ · v₂))
+          ((((v₀ · v₁) +- (v₃ · v₄)) + v₃) · v₂) =1
       }
     }
   )

@@ -28,29 +28,29 @@ let among: [s: span; l: span list; 𝟚] ^ (l find (_ same_span s)) is_some
 show let as_type: [mark; mark] ^ {
   s role name modifiers ^
     s role
-      (((>{‥, 'term', 'call', empty} ∋ name) ⊓ ((modifiers ∋ 'local') ∁)) if
-        'type' name) modifiers,
+      (((>{‥, 'term', 'call', ∅} ∋ name) ⊓ ((modifiers ∋ 'local') ∁)) if 'type'
+        name) modifiers,
   other ^ other
 }
 
 ## a name in a universe's level is a level.
 show let as_level: [mark; mark] ^ {
-  s role 'term' _ ^ s role 'typeParameter' empty,
+  s role 'term' _ ^ s role 'typeParameter' ∅,
   other           ^ other
 }
 
 ## a name in a slot's pattern bindeth or is a constructor.
 show let as_header: [mark; mark] ^ {
   s role name modifiers ^
-    (>{‥, 'term', 'call', empty} ∋ name) if (s role 'headerPattern' empty)
+    (>{‥, 'term', 'call', ∅} ∋ name) if (s role 'headerPattern' ∅)
       (s role name modifiers),
   other ^ other
 }
 
 ## a name in a row's pattern bindeth, and one that is applied is a constructor.
 show let as_pattern: [mark; mark] ^ {
-  s role 'term' _ ^ s role 'parameter' ('declaration' ‥ empty),
-  s role 'call' _ ^ s role 'enumMember' empty,
+  s role 'term' _ ^ s role 'parameter' ('declaration' ‥ ∅),
+  s role 'call' _ ^ s role 'enumMember' ∅,
   other           ^ other
 }
 
@@ -72,7 +72,7 @@ show let as_input: [l: span list; mark; mark] ^ {m ^ match m {
 ## keepeth the types around it from recolouring it.
 show let as_local: [l: span list; mark; mark] ^ {m ^ match m {
   s role name modifiers ^
-    ((>{‥, 'term', 'type', 'call', empty} ∋ name) ⊓ (s among l)) if
+    ((>{‥, 'term', 'type', 'call', ∅} ∋ name) ⊓ (s among l)) if
       (s role (((name ≍ 'call') ⊔ (modifiers ∋ 'applied')) if 'call' 'term')
         ('local' ‥ (modifiers sift (_ ≭ 'local')))) m,
   _ ^ m
@@ -81,15 +81,15 @@ show let as_local: [l: span list; mark; mark] ^ {m ^ match m {
 ## the binders among a construct's marks are seen from themselves to its end,
 ## but for those that a construct within already gave a scope.
 show let scoped: [marks: mark list; stop: ℕ; mark list] ^ (let done ^ (marks ¨ {
-  s seen _ ^ s ‥ empty,
-  _        ^ empty
+  s seen _ ^ s ‥ ∅,
+  _        ^ ∅
 }) flat let binders ^ (marks ¨ {
   s role name _ ^
-    (>{‥, 'typeParameter', 'headerPattern', 'parameter', empty} ∋ name) if
-      (s ‥ empty) empty,
-  _ ^ empty
+    (>{‥, 'typeParameter', 'headerPattern', 'parameter', ∅} ∋ name) if (s ‥ ∅)
+      ∅,
+  _ ^ ∅
 }) flat let scopes: [l, had: span list; mark list] ^ match l {
-  empty    ^ empty,
+  ∅        ^ ∅,
   s ‥ rest ^
     (s among had) if (rest scopes had)
       ((s seen (comatch { start ^ s.start, stop ^ stop })) ‥

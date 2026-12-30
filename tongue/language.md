@@ -39,8 +39,8 @@ namespace is the last path segment before its first dot.
 bring collection/list.tung
 bring collection/table.tung hashmap
 
-let l ^ list~empty
-let entries ^ hashmap~empty
+let l ^ list~∅
+let entries: string table ℕ ^ ⟂ hashmap~put 'tung' 1
 ```
 
 - an imported name may stay bare while unambiguous; otherwise qualify it.
@@ -106,7 +106,7 @@ most non-space, non-reserved characters may occur in names. punctuation:
 
 | spelling | meaning                             |
 | -------- | ----------------------------------- |
-| `~`      | imported namespace, as `list~empty` |
+| `~`      | imported namespace, as `list~∅`     |
 | `.`      | field projection, as `wight.name`   |
 | `^`      | names or patterns, then their body  |
 | `*`      | universe, only when standalone      |
@@ -297,7 +297,7 @@ that no visible name and no slot of its bracket bindeth, just before itself,
 with the type the class giveth it, and a written one:
 
 ```tung
-let twice: [@: object category; @a: object; f: a → a; a → a] ^ f ▽ f
+let twice: [@: object category; @a: object; f: a → a; a → a] ^ f →· f
 ```
 
 is `[@object: *; @: object category; @a: object; f: a → a; a → a]`, and
@@ -320,6 +320,39 @@ requirement must come first.
 both hold in let, type, constructor, bizen, axiom, and foreign headers and their
 later brackets. a class's header and members bind no input so, nor doth a bracket inside a slot's type.
 
+### shared inputs
+
+`have` giveth the declarations after it an input that they would each repeat:
+
+```tung
+have @object: *
+have object category
+
+let twice: [@a: object; f: a → a; a → a] ^ f →· f
+let thrice: [@a: object; f: a → a; a → a] ^ f →· (f →· f)
+```
+
+- `have R ring` shareth a requirement, as the slot `@: R ring`, and
+  `have @A, @B: *` implicit names. an explicit input is not shared, since a
+  call would then hide what it must give. `have` standeth only at the top
+  level, is never shown, and holdeth to the end of its file.
+- a declaration taketh a shared input when its header nameth it: a shared
+  name when the header useth it unbound, and a requirement when the header so
+  nameth each of its variables. a variable is a bare-name argument that no
+  visible name is, as `R` and `M` in `R module M`. so `[a: M; M]` taketh
+  neither `R module M` nor `R ring`.
+- only the header counteth, and never the body: a let without an annotation
+  taketh nothing, and a body that nameth `R` where the header doth not is
+  rejected as an unknown name. a bundle's header is its signature, parents, and
+  fields; a constructor taketh what its type's signature doth not bind.
+- shared inputs stand before the header's own, in the order of their
+  `have`s, and a call seeth them as written ones.
+- a header that bindeth a name itself keepeth its own. a requirement is left out
+  when the header, or a later `have`, writeth one that giveth it: under
+  `have R ring`, the slot `@: R field` is the only ring of its declaration.
+- a class taketh no shared input, since its header bindeth none that is not
+  written.
+
 type parameters are `@A: *`, a unary type constructor `@F: [*; *]`; they may
 also range over values.
 
@@ -334,10 +367,10 @@ unused.
 
 ```tung
 let f: [@A, @B: *; a: A; _: B; A] ^ a
-'x' f empty
-'x' f @string empty
-'x' f @string @(string list) empty
-'x' f @ @(string list) empty
+'x' f ∅
+'x' f @string ∅
+'x' f @string @(string list) ∅
+'x' f @ @(string list) ∅
 ```
 
 type inputs carry no data at run time: the runner keepeth them only for
@@ -368,7 +401,7 @@ let seven ^ (
 )
 ```
 
-imports, exports, types, axioms, foreign bindings, and fast declarations
+imports, exports, types, axioms, `have`, foreign bindings, and fast declarations
 are top-level only.
 
 a let whose body nameth itself is recursive and needeth an annotation,
@@ -405,8 +438,8 @@ there are no mutual fast declarations. checking never unfoldeth one, so
 nothing is proved by its body; [effects](#effects) stateth how one runneth.
 
 well-founded recursion is library code in `type/accessible.tung`:
-`wellfounded_recur_by` taketh a result motive, a measure, a
-well-foundedness proof, a step, and an input, and the step's recursive call
+`wellfounded_recur_by` taketh an input, a result motive, a measure, a
+well-foundedness proof, and a step, and the step's recursive call
 requireth a smaller-measure proof. `number/natural.tung` provideth
 `<_wellfounded` and `collection/list_theorem.tung`
 `‥_cardinality_<` for list tails;
@@ -420,8 +453,8 @@ in every brace, and state full result types:
 
 ```tung
 type list: [A: *; *] {
-  empty: A list,
-  ‥    : [A; A list; A list]
+  ∅: A list,
+  ‥: [A; A list; A list]
 }
 ```
 
@@ -479,7 +512,7 @@ let classify: [string; ℤ] ^ {'yes' ^ +1, _ ^ +0}
 
 a named annotation slot may hold a constructor pattern without parentheses,
 `[a ⸴ b: A ∧ B; A]`; literal patterns belong in `match`. matching
-`reflect: a = b` refineth the result, while `_: a = b` discardeth the proof.
+`=1: a = b` refineth the result, while `_: a = b` discardeth the proof.
 
 `number/natural.tung` declareth `ℕ` as any other type, with the constructors
 `zero` and `next`, and showeth `ℕ` and `next`; `zero` is written `0`. `n next`
@@ -510,7 +543,7 @@ parameters, a motive, one method per constructor, indices, and the value:
 
 ```tung
 let doubled: [l: ℕ list; ℕ list] ^
-  {_: ℕ list ^ ℕ list} recur list empty {a, _, leftover ^ a ‥ (a ‥ leftover)} l
+  {_: ℕ list ^ ℕ list} recur list ∅ {a, _, leftover ^ a ‥ (a ‥ leftover)} l
 ```
 
 mutual induction taketh one motive per family, then methods in family and
@@ -589,8 +622,8 @@ parents after that `*`:
 
 ```tung
 class hath_≍: [A: *; *] {
-  ≍        : [A; A; 𝟚],
-  ≍_reflect: [a: A; (a ≍ a) = yea]
+  ≍ : [A; A; 𝟚],
+  ≍1: [a: A; (a ≍ a) = yea]
 }
 
 class hath_⊑: [A: *; *] A hath_≍ {
@@ -598,8 +631,8 @@ class hath_⊑: [A: *; *] A hath_≍ {
 }
 
 bizen: 𝟚 hath_≍ {
-  ≍ ^ {yea, yea ^ yea, nay, nay ^ yea, _, _ ^ nay},
-  ≍_reflect ^ {yea ^ reflect, nay ^ reflect}
+  ≍  ^ {yea, yea ^ yea, nay, nay ^ yea, _, _ ^ nay},
+  ≍1 ^ {yea ^ =1, nay ^ =1}
 }
 ```
 
@@ -615,7 +648,7 @@ bizen: 𝟚 hath_≍ {
   name `_` bindeth nothing, so
   `class bifunctor: [A, B, C: *; @_: A category; @_: B category;
 @_: C category; F: [A; B; C]; *]` shareth its categories with every user of
-  them, as a monoidal category's `▽` and its bifunctor's `bimap` must.
+  them, as a monoidal category's `→·` and its bifunctor's `bimap` must.
 - a class is `class name: [parameters; *] parent, parent { members }`,
   or `class name: [parameters; *] { members }` without parents. the signature
   is one term, so all between it and `{` is parents. each part useth only what cometh before it: a
@@ -696,7 +729,7 @@ requirements, and depth limits.
 ## equality and assumptions
 
 `equal.tung`, re-exported by `often.tung`, defineth the ordinary indexed identity
-type `=` with sole constructor `reflect`, which proveth an equation that
+type `=` with sole constructor `=1`, which proveth an equation that
 holdeth by computation. matching it rewriteth one endpoint to the other;
 matching equal constructors equateth their fields, and different constructors
 make the branch impossible. `≍` is boolean equality; `^` defineth a name.
@@ -704,12 +737,13 @@ make the branch impossible. `≍` is boolean equality; `^` defineth a name.
 ```tung
 bring equal.tung
 let one: ℕ ^ 1
-let checked: one = 1 ^ reflect
-let symmetry: [@A: *; @a, @b: A; p: a = b; b = a] ^
-  match p {reflect ^ reflect}
+let checked: one = 1 ^ =1
+let =/: [@A: *; @a, @b: A; p: a = b; b = a] ^
+  match p {=1 ^ =1}
 ```
 
-`equal.tung` also provideth `leibnitz`, `symmetry`, `transit`, `rewrite`,
+`equal.tung` also provideth `p =¨ f`, which putteth an equality through a
+function, `=/`, which turneth one round, `=·`, which joineth two, `rewrite`,
 `inspect`, `=_to_≡`, `≡_to_=`, and `=_to_≡_to_=` between equalities and
 [paths](#paths), dependent function extensionality `extend`, which it
 proveth through paths, the type negation `A ¬`, which is `[A; 𝟘]`, and
@@ -722,7 +756,7 @@ an unknown pair computeth and every `𝟙` is `only`:
 
 ```tung
 let swap: [@A, @B: *; A ∧ B; B ∧ A] ^ {a ⸴ b ^ b ⸴ a}
-let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect
+let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ =1
 ```
 
 - `sorry` inhabiteth any expected type as an unfinished assumption. inspecting
@@ -781,8 +815,8 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   source form; a match on it computeth by coercing the match's results.
   an indexed family without parameters carrieth every value so, a path
   constructor at its points too. so
-  `{i ^ a = (i p)} transport reflect` is no `reflect`, but a match of it
-  that giveth `3` for `reflect` giveth `3`. a line of a type variable, and
+  `{i ^ a = (i p)} transport =1` is no `=1`, but a match of it
+  that giveth `3` for `=1` giveth `3`. a line of a type variable, and
   a family's value that is no constructor or formal form, stay stuck. `A transport a` is `A coerce 0 1 a`, and
   `{i ^ A coerce 0 i a}` is the path over `A` from `a` to `A transport a`.
 - `{i ^ {j = 0 ^ u, j = k ^ v}} compose r s a` composeth `a` from the
@@ -795,12 +829,12 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   path is reversed and two paths are joined by composition:
 
   ```tung
-  let symmetry: [@A: *; @a, @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a]
+  let ≡/: [@A: *; @a, @b: A; p: {_ ^ A} path a b; {_ ^ A} path b a]
     ^ {i ^ {j ^ {
       i = 0 ^ j p,
       i = 1 ^ a
     }} compose 0 1 a}
-  let transit
+  let ≡·
     : [@A: *; @a, @b, @c: A; p: {_ ^ A} path a b; q: {_ ^ A} path b c;
       {_ ^ A} path a c]
     ^ {i ^ {j ^ {
@@ -817,7 +851,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   `{j ^ sides compose r j a}` is the path that at `j` composeth from `r` to
   `j`: it is `a` at `r`, and its ends are `sides compose r 0 a` and
   `sides compose r 1 a`. so `{i ^ {k ^ … compose 0 k (i p)}}` is the
-  square that `transit` filleth.
+  square that `≡·` filleth.
 - `compose` without its two points and a base is rejected.
 - a composition in a function type composeth at each input, in a path type
   at each point, and in a bundle each field. in a family with one
@@ -840,7 +874,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   `(b g) f`, `b contract a p` a path from `b g` to any point `a` of the
   fibre with `p: {_ ^ B} path b (a f)`, and `b contract_path a p` the square
   between `b g_path` and `p` over it. `homotopy/equivalent.tung` giveth `forth`,
-  `back`, and `≃_reflect`; `f invert_to_≃ g f_g g_f` is an equivalence of
+  `back`, `≃1`, `≃·`, and `≃/`; `f invert_to_≃ g f_g g_f` is an equivalence of
   functions that undo each other, and `a forth_to_≡ b r` joineth two
   equivalences whose functions `r` joineth.
 - `{j = 0 ^ e, j = k ^ f} glue B` is a glue type: each case of the system
@@ -852,7 +886,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
   ```tung
   show let ≃_to_≡: [@A, @B: *; e: A ≃ B; A ≡ B] ^ {i ^ {
     i = 0 ^ e,
-    i = 1 ^ ≃_reflect
+    i = 1 ^ ≃1
   } glue B}
   ```
 
@@ -873,7 +907,7 @@ line that moveth, as `{i ^ (i p) ≡ (i q)}`, is written as a lambda.
 - a composition in a universe is a glue type: the base glued along each
   side by coercion back along it. so paths of types join and reverse, and
   transport along a joined path is transport along each:
-  `((e ≃_to_≡) transit (e ≃_to_≡)) transport a` is `e`'s function
+  `((e ≃_to_≡) ≡· (e ≃_to_≡)) transport a` is `e`'s function
   applied twice, under compositions without cases. `A coerce_≃ r s` is coercion from `r`
   to `s` along `A: [𝕀; *]` as an equivalence `r A ≃ s A`.
 - univalence is proved: `p ≡_to_≃`, coercion along a path of types as an
@@ -954,7 +988,7 @@ constructor fields; contained functions and effects stay unperformed.
 
 `effect.tung` provideth the monad operations:
 
-- `unit` wrappeth a value; `map` changeth the result; `bind` chooseth the
+- `unit` wrappeth a value; `¨` changeth the result; `bind` chooseth the
   next effect from it; `then` performeth two and keepeth the latter result, and
   `>{then, a, b, c}` performeth several in order.
 - `lift₂`, `apply`, and `each` perform effects left to right.

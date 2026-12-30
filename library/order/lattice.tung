@@ -8,8 +8,8 @@ bring order/prelattice.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤
 
 ## a partial order whose every pair hath a greatest lower bound `⊓` and a least
 ## upper bound `⊔`. both speak of the one `≤` that the parents share.
@@ -28,7 +28,7 @@ show let ⊓_⊔_swallow: [@: carrier lattice; a, b: carrier; (a ⊓ (a ⊔ b)) 
   ^ a ≤_to_⊓ (a ⊔ b) (a ≤_⊔_fore b)
 
 show let ⊔_⊓_swallow: [@: carrier lattice; a, b: carrier; (a ⊔ (a ⊓ b)) = a]
-  ^ (a ⊔ (a ⊓ b)) ≤_= a (a ⊔_≤ (a ⊓ b) a (a ≤_reflect) (a ⊓_≤_fore b))
+  ^ (a ⊔ (a ⊓ b)) ≤_= a (a ⊔_≤ (a ⊓ b) a (a ≤1) (a ⊓_≤_fore b))
     (a ≤_⊔_fore (a ⊓ b))
 
 ## two operations with the equations of a lattice, on a set, are the `⊓` and `⊔`
@@ -39,36 +39,32 @@ show let from_⊓_⊔
     meet, join: [carrier; carrier; carrier];
     meet_swallow: [a: carrier; (a meet a) = a];
     meet_commute: [a, b: carrier; (a meet b) = (b meet a)];
-    meet_meet: [a, b, c: carrier; ((a meet b) meet c) = (a meet (b meet c))];
+    meet_meet: [a, b, c: carrier; <{meet, a, b, c} = >{meet, a, b, c}];
     join_commute: [a, b: carrier; (a join b) = (b join a)];
-    join_join: [a, b, c: carrier; ((a join b) join c) = (a join (b join c))];
+    join_join: [a, b, c: carrier; <{join, a, b, c} = >{join, a, b, c}];
     meet_join_swallow: [a, b: carrier; (a meet (a join b)) = a];
     join_meet_swallow: [a, b: carrier; (a join (a meet b)) = a];
     carrier lattice]
   ^ (
-    let under: [a, c: carrier; ac: (a meet c) = a; (a join c) = c] ^ >{transit,
-      (_ join c) leibnitz (ac symmetry),
+    let under: [a, c: carrier; ac: (a meet c) = a; (a join c) = c] ^ >{=·,
+      (ac =/) =¨ (_ join c),
       (a meet c) join_commute c,
-      (c join) leibnitz (a meet_commute c),
+      (a meet_commute c) =¨ (c join),
       c join_meet_swallow a
     }
     let whole
       : [a, b, c: carrier; ac: (a meet c) = a; bc: (b meet c) = b;
-        ((a join b) join c) = c]
-      ^ >{transit,
-        a join_join b c,
-        (a join) leibnitz (b under c bc),
-        a under c ac
-      }
+        <{join, a, b, c} = c]
+      ^ >{=·, a join_join b c, (b under c bc) =¨ (a join), a under c ac}
     yield comatch {
       semilattice_lower ^
         carrier_is_set from_⊓ meet meet_swallow meet_commute meet_meet,
       ⊔            ^ join,
       ≤_⊔_fore     ^ meet_join_swallow,
       a ≤_⊔_hind b ^
-        ((b meet) leibnitz (a join_commute b)) transit (b meet_join_swallow a),
+        ((a join_commute b) =¨ (b meet)) =· (b meet_join_swallow a),
       a ⊔_≤ b c ac bc ^
-        (((a join b) meet) leibnitz ((a whole b c ac bc) symmetry)) transit
+        (((a whole b c ac bc) =/) =¨ ((a join b) meet)) =·
           ((a join b) meet_join_swallow c)
     }
   )

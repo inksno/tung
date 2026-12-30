@@ -1,7 +1,7 @@
 bring class/functor.tung
 bring finite/two.tung
 
-show map, identity_map, map_map
+show ¨, ¨_→1, ¨_¨
 
 show class hath_sift: [F: [*; *]; *] F functor {
   sift: [@A: *; A F; [A; 𝟚]; A F]

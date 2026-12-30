@@ -3,6 +3,9 @@ bring algebra/group_homomorphism.tung
 bring equal.tung
 bring type/multiplicative.tung
 
+have domain group_+
+have codomain group_+
+
 # homomorphisms of additive groups, as rings and modules have them. their
 # theorems are those of `group_homomorphism.tung`, read through
 # `multiplicative`.
@@ -17,75 +20,66 @@ show bundle homomorphism: [domain, codomain: *; @: domain group_+;
 
 ## it is a homomorphism of the groups that `multiplicative` maketh.
 show let to_multiplicative
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
+  : [f: domain homomorphism codomain;
     (domain multiplicative) group_homomorphism~homomorphism
       (codomain multiplicative)]
   ^ comatch {
     a main ^ ((a unmake) f.main) multiplicative~make,
     (a multiplicative~make) ·_main (b multiplicative~make) ^
-      multiplicative~make leibnitz (a f.+_main b)
+      (a f.+_main b) =¨ multiplicative~make
   }
 
 ## a homomorphism after another is one.
 show let compose
-  : [@: domain group_+; @: middle group_+; @: codomain group_+;
-    f: domain homomorphism middle; g: middle homomorphism codomain;
-    domain homomorphism codomain]
+  : [@: middle group_+; @: codomain group_+; f: domain homomorphism middle;
+    g: middle homomorphism codomain; domain homomorphism codomain]
   ^ comatch {
     a main     ^ (a f.main) g.main,
-    a +_main b ^
-      (g.main leibnitz (a f.+_main b)) transit ((a f.main) g.+_main (b f.main))
+    a +_main b ^ ((a f.+_main b) =¨ g.main) =· ((a f.main) g.+_main (b f.main))
   }
 
 ## the values that `f` sendeth to `zero`.
-show let kernel
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a: domain; *]
+show let kernel: [f: domain homomorphism codomain; a: domain; *]
   ^ (a f.main) = zero
 
 ## a homomorphism sendeth `zero` to `zero`.
 show let zero_main
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    ((zero @domain) f.main) = zero]
-  ^ unmake leibnitz ((f to_multiplicative) one_main)
+  : [f: domain homomorphism codomain; ((zero @domain) f.main) = zero]
+  ^ ((f to_multiplicative) one_main) =¨ unmake
 
 ## a homomorphism sendeth a negation to the negation.
 show let -_main
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a: domain; ((a -) f.main) = ((a f.main) -)]
-  ^ unmake leibnitz ((f to_multiplicative) /_main (a multiplicative~make))
+  : [f: domain homomorphism codomain; a: domain;
+    ((a -) f.main) = ((a f.main) -)]
+  ^ ((f to_multiplicative) /_main (a multiplicative~make)) =¨ unmake
 
 ## the kernel is closed under sums.
 show let kernel_+
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; in_a: f kernel a; in_b: f kernel b; f kernel (a + b)]
-  ^ unmake leibnitz
-    ((f to_multiplicative) kernel_· (a multiplicative~make)
-      (b multiplicative~make) (multiplicative~make leibnitz in_a)
-      (multiplicative~make leibnitz in_b))
+  : [f: domain homomorphism codomain; a, b: domain; in_a: f kernel a;
+    in_b: f kernel b; f kernel (a + b)]
+  ^ ((f to_multiplicative) kernel_· (a multiplicative~make)
+    (b multiplicative~make) (in_a =¨ multiplicative~make)
+    (in_b =¨ multiplicative~make)) =¨ unmake
 
 ## the kernel is closed under negation.
 show let kernel_-
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a: domain; in_a: f kernel a; f kernel (a -)]
-  ^ unmake leibnitz
-    ((f to_multiplicative) kernel_/ (a multiplicative~make)
-      (multiplicative~make leibnitz in_a))
+  : [f: domain homomorphism codomain; a: domain; in_a: f kernel a;
+    f kernel (a -)]
+  ^ ((f to_multiplicative) kernel_/ (a multiplicative~make)
+    (in_a =¨ multiplicative~make)) =¨ unmake
 
 ## two values have one image exactly when their difference lieth in the kernel:
 ## `fibre_kernel` and `kernel_fibre` give the two ways.
 show let fibre_kernel
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; equal: (a f.main) = (b f.main); f kernel (a -+ b)]
-  ^ unmake leibnitz
-    ((f to_multiplicative) group_homomorphism~fibre_kernel
-      (a multiplicative~make) (b multiplicative~make)
-      (multiplicative~make leibnitz equal))
+  : [f: domain homomorphism codomain; a, b: domain;
+    equal: (a f.main) = (b f.main); f kernel (a -+ b)]
+  ^ ((f to_multiplicative) group_homomorphism~fibre_kernel
+    (a multiplicative~make) (b multiplicative~make)
+    (equal =¨ multiplicative~make)) =¨ unmake
 
 show let kernel_fibre
-  : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    a, b: domain; in_kernel: f kernel (a -+ b); (a f.main) = (b f.main)]
-  ^ unmake leibnitz
-    ((f to_multiplicative) group_homomorphism~kernel_fibre
-      (a multiplicative~make) (b multiplicative~make)
-      (multiplicative~make leibnitz in_kernel))
+  : [f: domain homomorphism codomain; a, b: domain;
+    in_kernel: f kernel (a -+ b); (a f.main) = (b f.main)]
+  ^ ((f to_multiplicative) group_homomorphism~kernel_fibre
+    (a multiplicative~make) (b multiplicative~make)
+    (in_kernel =¨ multiplicative~make)) =¨ unmake

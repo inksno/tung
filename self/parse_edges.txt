@@ -37,7 +37,7 @@ let a: [ℕ; b: ℕ; ℕ] ^ b
 let a: [b ⸴ c: ℕ ∧ ℕ; ℕ] ^ b
 let a: [b next, c next: ℕ; ℕ] ^ b
 let a: [b next, c next; ℕ] ^ b
-let a: [reflect: b = c; reflect: c = d; b = d] ^ reflect
+let a: [=1: b = c; =1: c = d; b = d] ^ =1
 let a: [@b: *; @b: *; b] ^ 1
 let a: [@b: *; b: ℕ; b] ^ 1
 let a: [_: ℕ; _: ℕ; ℕ] ^ 1
@@ -259,3 +259,18 @@ bundle p: [a: b; *] a q { x: a, y: x r }↵type t: [a: b; *] { n: a t, k: [a; t]
 let n: * ^ [a; b]↵let n: [a; *] ^ a k↵let n: [a; b] ^ c↵let n ^ {a ^ a}↵let n ^ (↵fast n: * ^ a↵
 bring a.b.tung c↵show c, d↵bring a↵axiom x: [a; b]↵axiom y: a b @c
 let a ^ b f @ @c @ d↵let a ^ b @, c↵let a ^ {@, b ^ b}↵let a: [@ b: c; b] ^ b↵let a: [@; b] ^ b↵let a ^ @ b↵let a ^ * @ b
+have R ring
+have R ring S
+have @A: *
+have @A, @B: *↵let a: A ^ b
+have @: R ring
+have a: b
+have a, b: *
+have @a, @: b: *
+have @_: *
+have @a: ]
+have
+have [a; b]
+show have R ring
+yield (let a ^ 1 have @A: * yield a)
+have R (a ring↵have S ring

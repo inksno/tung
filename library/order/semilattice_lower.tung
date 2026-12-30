@@ -9,7 +9,7 @@ bring order/order_total_decidable.tung
 bring order/preorder.tung
 bring order/presemilattice_lower.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓
 
 ## a partial order whose every pair hath a greatest lower bound `⊓`.
 show class semilattice_lower: [carrier: *; *] carrier order,
@@ -22,20 +22,20 @@ bizen: [@: codomain semilattice_lower; @domain: *;
 show let ⊓_yea
   : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = yea;
     ((a ⊑ b) if a b) = a]
-  ^ (_ if a b) leibnitz k
+  ^ k =¨ (_ if a b)
 
 ## for a total order, `a ⊓ b` is `b` when `a ⊑ b` faileth.
 show let ⊓_nay
   : [@: carrier order_total_decidable; a, b: carrier; k: (a ⊑ b) = nay;
     ((a ⊑ b) if a b) = b]
-  ^ (_ if a b) leibnitz k
+  ^ k =¨ (_ if a b)
 
 ## for a total order, `a ⊓ b` is below both.
 show let ⊓_⊑_fore
   : [@: carrier order_total_decidable; a, b: carrier;
     (((a ⊑ b) if a b) ⊑ a) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ ((c if a b) ⊑ a) = yea} {
-    yea, _ ^ a ⊑_reflect,
+    yea, _ ^ a ⊑1,
     nay, k ^ a ⊑_flip b k
   }
 
@@ -44,7 +44,7 @@ show let ⊓_⊑_hind
     (((a ⊑ b) if a b) ⊑ b) = yea]
   ^ (a ⊑ b) inspect @𝟚 @{c ^ ((c if a b) ⊑ b) = yea} {
     yea, k ^ k,
-    nay, _ ^ b ⊑_reflect
+    nay, _ ^ b ⊑1
   }
 
 ## a total order whose `⊑` decideth its `≤` hath the lesser of two values.
@@ -60,7 +60,7 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
   }
 
 show let ⊓_swallow: [@: carrier semilattice_lower; a: carrier; (a ⊓ a) = a]
-  ^ (a ⊓ a) ≤_= a (a ⊓_≤_fore a) (a ≤_⊓ a a (a ≤_reflect) (a ≤_reflect))
+  ^ (a ⊓ a) ≤_= a (a ⊓_≤_fore a) (a ≤_⊓ a a (a ≤1) (a ≤1))
 
 show let ⊓_commute
   : [@: carrier semilattice_lower; a, b: carrier; (a ⊓ b) = (b ⊓ a)]
@@ -81,17 +81,16 @@ show let ⊓_⊓
     let p_ab: p ≤ ab ^ ab ⊓_≤_fore c
     let q_bc: q ≤ bc ^ a ⊓_≤_hind bc
     yield p ≤_= q
-      (p ≤_⊓ a bc (p ≤_transit ab a p_ab (a ⊓_≤_fore b))
-        (p ≤_⊓ b c (p ≤_transit ab b p_ab (a ⊓_≤_hind b)) (ab ⊓_≤_hind c)))
-      (q ≤_⊓ ab c
-        (q ≤_⊓ a b (a ⊓_≤_fore bc) (q ≤_transit bc b q_bc (b ⊓_≤_fore c)))
-        (q ≤_transit bc c q_bc (b ⊓_≤_hind c)))
+      (p ≤_⊓ a bc (p_ab ≤· (a ⊓_≤_fore b))
+        (p ≤_⊓ b c (p_ab ≤· (a ⊓_≤_hind b)) (ab ⊓_≤_hind c)))
+      (q ≤_⊓ ab c (q ≤_⊓ a b (a ⊓_≤_fore bc) (q_bc ≤· (b ⊓_≤_fore c)))
+        (q_bc ≤· (b ⊓_≤_hind c)))
   )
 
 ## `a` is at most `b` just when `a ⊓ b` is `a`.
 show let ≤_to_⊓
   : [@: carrier semilattice_lower; a, b: carrier; below: a ≤ b; (a ⊓ b) = a]
-  ^ (a ⊓ b) ≤_= a (a ⊓_≤_fore b) (a ≤_⊓ a b (a ≤_reflect) below)
+  ^ (a ⊓ b) ≤_= a (a ⊓_≤_fore b) (a ≤_⊓ a b (a ≤1) below)
 
 show let ⊓_to_≤
   : [@: carrier semilattice_lower; a, b: carrier; equal: (a ⊓ b) = a; a ≤ b]
@@ -106,30 +105,25 @@ show let from_⊓
     meet: [carrier; carrier; carrier];
     meet_swallow: [a: carrier; (a meet a) = a];
     meet_commute: [a, b: carrier; (a meet b) = (b meet a)];
-    meet_meet: [a, b, c: carrier; ((a meet b) meet c) = (a meet (b meet c))];
+    meet_meet: [a, b, c: carrier; <{meet, a, b, c} = >{meet, a, b, c}];
     carrier semilattice_lower]
   ^ comatch {
-    a ≤ b                 ^ (a meet b) = a,
-    _ ≤_is_proposition _  ^ carrier_is_set =_is_proposition,
-    ≤_reflect             ^ meet_swallow,
-    a ≤_transit b c ab bc ^ >{transit,
-      (_ meet c) leibnitz (ab symmetry),
+    a ≤ b                ^ (a meet b) = a,
+    _ ≤_is_proposition _ ^ carrier_is_set =_is_proposition,
+    ≤1                   ^ meet_swallow,
+    ≤· @a @b @c ab bc    ^ >{=·,
+      (ab =/) =¨ (_ meet c),
       a meet_meet b c,
-      (a meet) leibnitz bc,
+      bc =¨ (a meet),
       ab
     },
-    a ≤_= b ab ba ^ >{transit, ab symmetry, a meet_commute b, ba},
+    a ≤_= b ab ba ^ >{=·, ab =/, a meet_commute b, ba},
     ⊓             ^ meet,
-    a ⊓_≤_fore b  ^ >{transit,
+    a ⊓_≤_fore b  ^ >{=·,
       (a meet b) meet_commute a,
-      (a meet_meet a b) symmetry,
-      (_ meet b) leibnitz (a meet_swallow)
+      (a meet_meet a b) =/,
+      (a meet_swallow) =¨ (_ meet b)
     },
-    a ⊓_≤_hind b ^
-      (a meet_meet b b) transit ((a meet) leibnitz (b meet_swallow)),
-    a ≤_⊓ b c ab ac ^ >{transit,
-      (a meet_meet b c) symmetry,
-      (_ meet c) leibnitz ab,
-      ac
-    }
+    a ⊓_≤_hind b    ^ (a meet_meet b b) =· ((b meet_swallow) =¨ (a meet)),
+    a ≤_⊓ b c ab ac ^ >{=·, (a meet_meet b c) =/, ab =¨ (_ meet c), ac}
   }

@@ -4,46 +4,45 @@ bring equal.tung
 bring oid/category.tung
 bring oid/semigroupoid.tung
 
-show map, identity_map, map_map
+show ¨, ¨_→1, ¨_¨
+
+have F applicative
 
 show class applicative: [F: [*; *]; *] F functor {
-  unit               : [@A: *; A; A F],
-  apply              : [@A, @B: *; A F; [A; B] F; B F],
-  apply_identity_unit: [@A: *; a: A F; (a apply ((identity @* @ @A) unit)) = a],
-  unit_apply_unit    : [@A, @B: *; a: A; f: [A; B];
+  unit           : [@A: *; A; A F],
+  apply          : [@A, @B: *; A F; [A; B] F; B F],
+  apply_→1_unit  : [@A: *; a: A F; (a apply ((→1 @* @ @A) unit)) = a],
+  unit_apply_unit: [@A, @B: *; a: A; f: [A; B];
     ((a unit) apply (f unit)) = ((a f) unit)],
   apply_apply: [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
-    <{apply, a, f unit, g unit} = (a apply (f ▽ g $ unit))],
+    <{apply, a, f unit, g unit} = (a apply (f →· g $ unit))],
   unit_apply: [@A, @B: *; a: A; fs: [A; B] F;
-    ((a unit) apply fs) = (fs map (a ▶))]
+    ((a unit) apply fs) = (fs ¨ (a ▶))]
 }
 
 ## the reader's `unit` is a constant function, and it applieth pointwise.
 bizen: [@R: *; (R →) applicative] {
-  a unit _              ^ a,
-  a apply fs r          ^ (r a) (r fs),
-  _ apply_identity_unit ^ reflect,
-  _ unit_apply_unit _   ^ reflect,
-  _ apply_apply _ _     ^ reflect,
-  _ unit_apply _        ^ reflect
+  a unit _            ^ a,
+  a apply fs r        ^ (r a) (r fs),
+  _ apply_→1_unit     ^ =1,
+  _ unit_apply_unit _ ^ =1,
+  _ apply_apply _ _   ^ =1,
+  _ unit_apply _      ^ =1
 }
 
-show let lift₂
-  : [@: F applicative; @A₀, @A₁, @B: *; a₀: A₀ F; a₁: A₁ F; f: [A₀; A₁; B]; B F]
+show let lift₂: [@A₀, @A₁, @B: *; a₀: A₀ F; a₁: A₁ F; f: [A₀; A₁; B]; B F]
   ^ >{apply, a₁, a₀, f unit}
 
 show let lift₃
-  : [@: F applicative; @A₀, @A₁, @A₂, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
-    f: [A₀; A₁; A₂; B]; B F]
+  : [@A₀, @A₁, @A₂, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F; f: [A₀; A₁; A₂; B];
+    B F]
   ^ >{apply, a₂, a₁, a₀, f unit}
 
 show let lift₄
-  : [@: F applicative; @A₀, @A₁, @A₂, @A₃, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F;
-    a₃: A₃ F; f: [A₀; A₁; A₂; A₃; B]; B F]
+  : [@A₀, @A₁, @A₂, @A₃, @B: *; a₀: A₀ F; a₁: A₁ F; a₂: A₂ F; a₃: A₃ F;
+    f: [A₀; A₁; A₂; A₃; B]; B F]
   ^ >{apply, a₃, a₂, a₁, a₀, f unit}
 
-show let keep_fore: [@: F applicative; @A, @B: *; a: A F; b: B F; A F]
-  ^ a lift₂ b constant
+show let keep_fore: [@A, @B: *; a: A F; b: B F; A F] ^ a lift₂ b constant
 
-show let keep_hind: [@: F applicative; @A, @B: *; a: A F; b: B F; B F]
-  ^ a lift₂ b (constant flip)
+show let keep_hind: [@A, @B: *; a: A F; b: B F; B F] ^ a lift₂ b (constant flip)

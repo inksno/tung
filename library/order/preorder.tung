@@ -6,8 +6,8 @@ bring homotopy/truth.tung
 show class preorder: [carrier: *; *] {
   ≤               : [carrier; carrier; *],
   ≤_is_proposition: [a, b: carrier; (a ≤ b) is_proposition],
-  ≤_reflect       : [a: carrier; a ≤ a],
-  ≤_transit       : [a, b, c: carrier; ab: a ≤ b; bc: b ≤ c; a ≤ c]
+  ≤1              : [a: carrier; a ≤ a],
+  ≤·              : [@a, @b, @c: carrier; ab: a ≤ b; bc: b ≤ c; a ≤ c]
 }
 
 ## functions are ordered at every input.
@@ -15,6 +15,6 @@ bizen: [@: codomain preorder; @domain: *; [domain; codomain] preorder] {
   f ≤ g                ^ [a: domain; (a f) ≤ (a g)],
   f ≤_is_proposition g ^ {a ^ (a f) ≤_is_proposition (a g)}
     function_is_proposition,
-  f ≤_reflect           ^ {a ^ (a f) ≤_reflect},
-  f ≤_transit g h ab bc ^ {a ^ (a f) ≤_transit (a g) (a h) (a ab) (a bc)}
+  f ≤1     ^ {a ^ (a f) ≤1},
+  ab ≤· bc ^ {a ^ (a ab) ≤· (a bc)}
 }

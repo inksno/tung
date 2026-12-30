@@ -12,6 +12,8 @@ bring logic/classical.tung
 bring logic/or.tung
 bring number/natural.tung
 
+have R continuum
+
 # what holdeth of each short interval about each point holdeth of the whole. a
 # property that joineth over neighbouring intervals cannot fail from `a` to `b`
 # unless it fail in one of the two halves, and halves of halves close in on a
@@ -21,46 +23,40 @@ bring number/natural.tung
 
 ## with `P` of the interval from `a` to `b` cut into two to the `n` parts, `P`
 ## of the `m`th.
-let part: [@: R continuum; P: [R; R; *]; c, a, b: R; n: ℕ; m: R; *]
-  ^ (a + ((b + (a -)) · (m · (n ↑ c)))) P
-    (a + ((b + (a -)) · ((m + one) · (n ↑ c))))
+let part: [P: [R; R; *]; c, a, b: R; n: ℕ; m: R; *]
+  ^ (a + >{·, b +- a, m, n ↑ c}) P (a + >{·, b +- a, m + one, n ↑ c})
 
-let double: [@: R continuum; m: R; d: 𝟚; R] ^ (m + m) + (d digit)
+let double: [m: R; d: 𝟚; R] ^ (m + m) + (d digit)
 
 let half_scale
-  : [@: R continuum; c: R; split: (c + c) = one; a, l, m, h, k: R;
-    equal: (m · ((one + one) · (h · c))) = k;
-    (a + (l · k)) = (a + (l · (m · h)))]
-  ^ {w ^ a + (l · w)} leibnitz
-  ((equal symmetry) transit >{transit,
-    >{‥, m, h, c, list~empty} solve (v₀ · ((one + one) · (v₁ · v₂)))
-      (v₀ · (v₁ · (v₂ + v₂))) reflect,
-    {w ^ m · (h · w)} leibnitz split,
-    >{‥, m, h, list~empty} solve (v₀ · (v₁ · one)) (v₀ · v₁) reflect
-  })
+  : [c: R; split: (c + c) = one; a, l, m, h, k: R;
+    equal: >{·, m, one + one, h, c} = k; (a + (l · k)) = (a + (l · (m · h)))]
+  ^ (equal =/· >{=·,
+    >{‥, m, h, c, ∅} solve >{·, v₀, one + one, v₁, v₂} (v₀ · (v₁ · (v₂ + v₂)))
+      =1,
+    split =¨ {w ^ m · (h · w)},
+    >{‥, m, h, ∅} solve (v₀ · (v₁ · one)) (v₀ · v₁) =1
+  }) =¨ {w ^ a + (l · w)}
 
 let part_join
-  : [@: R continuum; P: [R; R; *]; c: R; split: (c + c) = one; a, b: R;
+  : [P: [R; R; *]; c: R; split: (c + c) = one; a, b: R;
     join: [u, v, w: R; u P v; v P w; u P w]; n: ℕ; m: R;
     fore: P part c a b (n next) (m double yea);
     hind: P part c a b (n next) (m double nay); P part c a b n m]
   ^ (
-    let l ^ b + (a -)
+    let l ^ b +- a
     let h ^ n ↑ c
-    let at: [R; R] ^ {w ^ a + (l · (w · (c · h)))}
+    let at: [R; R] ^ {w ^ a + >{·, l, w, c, h}}
     let from: ((m double yea) at) = (a + (l · (m · h)))
       ^ c half_scale split a l m h ((m double yea) · (c · h))
-        (>{‥, m, h, c, list~empty} solve (v₀ · ((one + one) · (v₁ · v₂)))
-          (((v₀ + v₀) + zero) · (v₂ · v₁)) reflect)
+        (>{‥, m, h, c, ∅} solve >{·, v₀, one + one, v₁, v₂}
+          (((v₀ + v₀) + zero) · (v₂ · v₁)) =1)
     let to: (((m double nay) + one) at) = (a + (l · ((m + one) · h)))
       ^ c half_scale split a l (m + one) h (((m double nay) + one) · (c · h))
-        (>{‥, m, h, c, list~empty} solve
-          ((v₀ + one) · ((one + one) · (v₁ · v₂)))
-          ((((v₀ + v₀) + one) + one) · (v₂ · v₁)) reflect)
+        (>{‥, m, h, c, ∅} solve >{·, v₀ + one, one + one, v₁, v₂}
+          (<{+, v₀, v₀, one, one} · (v₂ · v₁)) =1)
     let middle: (((m double yea) + one) at) = ((m double nay) at)
-      ^ at leibnitz
-        (>{‥, m, list~empty} solve (((v₀ + v₀) + zero) + one) ((v₀ + v₀) + one)
-          reflect)
+      ^ (>{‥, m, ∅} solve <{+, v₀, v₀, zero, one} ((v₀ + v₀) + one) =1) =¨ at
     yield from rewrite
       (to rewrite
         (((m double yea) at) join ((m double nay) at)
@@ -68,36 +64,34 @@ let part_join
   )
 
 let power_two_·
-  : [@: R continuum; c: R; split: (c + c) = one; n: ℕ;
-    ((n power_two) · (n ↑ c)) = one]
+  : [c: R; split: (c + c) = one; n: ℕ; ((n power_two) · (n ↑ c)) = one]
   ^ match n {
     0      ^ one one_·,
-    m next ^ >{transit,
-      >{‥, m (power_two @R), m ↑ c, c, list~empty} solve ((v₀ + v₀) · (v₂ · v₁))
-        ((v₀ · v₁) · (v₂ + v₂)) reflect,
-      (_ · (c + c)) leibnitz (c power_two_· split m),
-      (one ·) leibnitz split,
+    m next ^ >{=·,
+      >{‥, m (power_two @R), m ↑ c, c, ∅} solve ((v₀ + v₀) · (v₂ · v₁))
+        ((v₀ · v₁) · (v₂ + v₂)) =1,
+      (c power_two_· split m) =¨ (_ · (c + c)),
+      split =¨ (one ·),
       one one_·
     }
   }
 
 let ↑_nonnegative
-  : [@: R continuum; n: ℕ; c: R; c_nonnegative: c nonnegative;
-    (n ↑ c) nonnegative]
+  : [n: ℕ; c: R; c_nonnegative: c nonnegative; (n ↑ c) nonnegative]
   ^ match n {
     0      ^ one_nonnegative,
     m next ^ c_nonnegative multiply (m ↑_nonnegative c c_nonnegative)
   }
 
 ## the half in which `P` faileth, if it faileth in the first.
-let pick: [@: R continuum; P: [R; R; *]; c, a, b: R; n: ℕ; m: R; 𝟚]
-  ^ match (¬_is_proposition @(P part c a b (n next) (m double yea))) ∨_¬ {
+let pick: [P: [R; R; *]; c, a, b: R; n: ℕ; m: R; 𝟚] ^ match (¬_is_proposition
+  @(P part c a b (n next) (m double yea))) ∨_¬ {
     _ inject₀ ^ yea,
     _ inject₁ ^ nay
   }
 
 let pick_bad
-  : [@: R continuum; P: [R; R; *]; c: R; split: (c + c) = one; a, b: R;
+  : [P: [R; R; *]; c: R; split: (c + c) = one; a, b: R;
     join: [u, v, w: R; u P v; v P w; u P w]; n: ℕ; m: R;
     bad: (P part c a b n m) ¬;
     (P part c a b (n next) (m double (P pick c a b n m))) ¬]
@@ -111,25 +105,20 @@ let pick_bad
 # the choice of a half is a parameter, so that no proof here unfoldeth it.
 
 ## the part reached after `n` choices.
-let chosen: [@: R continuum; choose: [ℕ; R; 𝟚]; ℕ; R] ^ {
+let chosen: [choose: [ℕ; R; 𝟚]; ℕ; R] ^ {
   0      ^ zero,
   n next ^ (choose chosen n) double (n choose (choose chosen n))
 }
 
-let digits: [@: R continuum; choose: [ℕ; R; 𝟚]; ℕ; 𝟚] ^ {
-  n ^ n choose (choose chosen n)
-}
+let digits: [choose: [ℕ; R; 𝟚]; ℕ; 𝟚] ^ {n ^ n choose (choose chosen n)}
 
-let part_start
-  : [@: R continuum; P: [R; R; *]; c, a, b: R; held: P part c a b 0 zero; a P b]
-  ^ (P leibnitz_both
-    (>{‥, a, b, list~empty} solve (v₀ + ((v₁ + (v₀ -)) · (zero · one))) v₀
-      reflect)
-    (>{‥, a, b, list~empty} solve (v₀ + ((v₁ + (v₀ -)) · ((zero + one) · one)))
-      v₁ reflect)) rewrite held
+let part_start: [P: [R; R; *]; c, a, b: R; held: P part c a b 0 zero; a P b]
+  ^ ((>{‥, a, b, ∅} solve (v₀ + ((v₁ +- v₀) · (zero · one))) v₀ =1) =¨_both
+    (>{‥, a, b, ∅} solve (v₀ + >{·, v₁ +- v₀, zero + one, one}) v₁ =1) P)
+    rewrite held
 
 let chosen_bad
-  : [@: R continuum; P: [R; R; *]; c, a, b: R; choose: [ℕ; R; 𝟚];
+  : [P: [R; R; *]; c, a, b: R; choose: [ℕ; R; 𝟚];
     law: [n: ℕ; m: R; (P part c a b n m) ¬;
       (P part c a b (n next) (m double (n choose m))) ¬];
     start: (P part c a b 0 zero) ¬; n: ℕ; (P part c a b n (choose chosen n)) ¬]
@@ -139,29 +128,23 @@ let chosen_bad
   }
 
 let whole_chosen
-  : [@: R continuum; choose: [ℕ; R; 𝟚]; n: ℕ;
-    ((choose digits) whole n) = (choose chosen n)]
+  : [choose: [ℕ; R; 𝟚]; n: ℕ; ((choose digits) whole n) = (choose chosen n)]
   ^ match n {
-    0      ^ reflect,
-    m next ^
-      (_ double (m choose (choose chosen m))) leibnitz (choose whole_chosen m)
+    0      ^ =1,
+    m next ^ (choose whole_chosen m) =¨ (_ double (m choose (choose chosen m)))
   }
 
-let digit_nonnegative: [@: R continuum; d: 𝟚; (d (digit @R)) nonnegative]
-  ^ match d {
-    yea ^ zero_nonnegative,
-    nay ^ one_nonnegative
-  }
-
-let digit_≤: [@: R continuum; d: 𝟚; (d (digit @R)) ≤ one] ^ match d {
-  yea ^
-    one_nonnegative as
-      (>{‥, (one @R), list~empty} solve one (one + (zero -)) reflect),
-  nay ^ one ≤_reflect
+let digit_nonnegative: [d: 𝟚; (d (digit @R)) nonnegative] ^ match d {
+  yea ^ zero_nonnegative,
+  nay ^ one_nonnegative
 }
 
-let chosen_nonnegative
-  : [@: R continuum; choose: [ℕ; R; 𝟚]; n: ℕ; (choose chosen n) nonnegative]
+let digit_≤: [d: 𝟚; (d (digit @R)) ≤ one] ^ match d {
+  yea ^ one_nonnegative as (>{‥, (one @R), ∅} solve one (one +- zero) =1),
+  nay ^ one ≤1
+}
+
+let chosen_nonnegative: [choose: [ℕ; R; 𝟚]; n: ℕ; (choose chosen n) nonnegative]
   ^ match n {
     0      ^ zero_nonnegative,
     m next ^
@@ -170,13 +153,11 @@ let chosen_nonnegative
   }
 
 let chosen_≤
-  : [@: R continuum; choose: [ℕ; R; 𝟚]; n: ℕ;
-    ((choose chosen n) + one) ≤ (n power_two)]
+  : [choose: [ℕ; R; 𝟚]; n: ℕ; ((choose chosen n) + one) ≤ (n power_two)]
   ^ match n {
     0 ^
       (zero_nonnegative @R) as
-        (>{‥, (one @R), list~empty} solve zero (one + ((zero + one) -))
-          reflect),
+        (>{‥, (one @R), ∅} solve zero (one +- (zero + one)) =1),
     m next ^
       (((choose chosen_≤ m) add (choose chosen_≤ m)) add
         ((m choose (choose chosen m)) digit_≤)) as
@@ -184,97 +165,86 @@ let chosen_≤
           choose chosen m,
           m power_two,
           (m choose (choose chosen m)) digit,
-          list~empty
-        } solve
-          (((v₁ + ((v₀ + one) -)) + (v₁ + ((v₀ + one) -))) + (one + (v₂ -)))
-          ((v₁ + v₁) + ((((v₀ + v₀) + v₂) + one) -)) reflect)
+          ∅
+        } solve <{+, v₁ +- (v₀ + one), v₁ +- (v₀ + one), one +- v₂}
+          ((v₁ + v₁) +- <{+, v₀, v₀, v₂, one}) =1)
   }
 
 let scale
-  : [@: R continuum; a, l, h, t, p, q: R; equal: (t · h) = one;
-    l_nonnegative: l nonnegative; h_nonnegative: h nonnegative;
-    held: ((t · p) + (q -)) nonnegative; (a + (l · (q · h))) ≤ (a + (l · p))]
-  ^ (l_nonnegative multiply (h_nonnegative multiply held)) as >{transit,
-    >{‥, l, h, t, p, q, list~empty} solve (v₀ · (v₁ · ((v₂ · v₃) + (v₄ -))))
-      (v₀ · (((v₂ · v₁) · v₃) + ((v₄ · v₁) -))) reflect,
-    {w ^ l · ((w · p) + ((q · h) -))} leibnitz equal,
-    >{‥, a, l, h, p, q, list~empty} solve (v₁ · ((one · v₃) + ((v₄ · v₂) -)))
-      ((v₀ + (v₁ · v₃)) + ((v₀ + (v₁ · (v₄ · v₂))) -)) reflect
+  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_nonnegative: l nonnegative;
+    h_nonnegative: h nonnegative; held: q ≤ (t · p);
+    (a + (l · (q · h))) ≤ (a + (l · p))]
+  ^ >{multiply, l_nonnegative, h_nonnegative, held} as >{=·,
+    >{‥, l, h, t, p, q, ∅} solve (v₀ · (v₁ · ((v₂ · v₃) +- v₄)))
+      (v₀ · (((v₂ · v₁) · v₃) +- (v₄ · v₁))) =1,
+    equal =¨ {w ^ l · ((w · p) +- (q · h))},
+    >{‥, a, l, h, p, q, ∅} solve (v₁ · ((one · v₃) +- (v₄ · v₂)))
+      ((v₀ + (v₁ · v₃)) +- (v₀ + (v₁ · (v₄ · v₂)))) =1
   }
 
 let scale_from
-  : [@: R continuum; a, l, h, t, p, q: R; equal: (t · h) = one;
-    l_nonnegative: l nonnegative; h_nonnegative: h nonnegative;
-    held: (q + ((t · p) -)) nonnegative; (a + (l · p)) ≤ (a + (l · (q · h)))]
-  ^ (l_nonnegative multiply (h_nonnegative multiply held)) as >{transit,
-    >{‥, l, h, t, p, q, list~empty} solve (v₀ · (v₁ · (v₄ + ((v₂ · v₃) -))))
-      (v₀ · ((v₄ · v₁) + (((v₂ · v₁) · v₃) -))) reflect,
-    {w ^ l · ((q · h) + ((w · p) -))} leibnitz equal,
-    >{‥, a, l, h, p, q, list~empty} solve (v₁ · ((v₄ · v₂) + ((one · v₃) -)))
-      ((v₀ + (v₁ · (v₄ · v₂))) + ((v₀ + (v₁ · v₃)) -)) reflect
+  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_nonnegative: l nonnegative;
+    h_nonnegative: h nonnegative; held: (t · p) ≤ q;
+    (a + (l · p)) ≤ (a + (l · (q · h)))]
+  ^ >{multiply, l_nonnegative, h_nonnegative, held} as >{=·,
+    >{‥, l, h, t, p, q, ∅} solve (v₀ · (v₁ · (v₄ +- (v₂ · v₃))))
+      (v₀ · ((v₄ · v₁) +- ((v₂ · v₁) · v₃))) =1,
+    equal =¨ {w ^ l · ((q · h) +- (w · p))},
+    >{‥, a, l, h, p, q, ∅} solve (v₁ · ((v₄ · v₂) +- (one · v₃)))
+      ((v₀ + (v₁ · (v₄ · v₂))) +- (v₀ + (v₁ · v₃))) =1
   }
 
 ## that near each `c` from `a` to `b` each short interval about it hath `P`.
-show let near: [@: R continuum; P: [R; R; *]; a, b, c: R; *]
-  ^ (({d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d; u P v]} radius) ¬)
-    ¬
+show let near: [P: [R; R; *]; a, b, c: R; *]
+  ^ (({d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; u P v]} radius) ¬) ¬
 
-let end: [@: R continuum; a, b: R; (a + ((b + (a -)) · one)) ≤ b]
+let end: [a, b: R; (a + ((b +- a) · one)) ≤ b]
   ^ (zero_nonnegative @R) as
-    (>{‥, a, b, list~empty} solve zero (v₁ + ((v₀ + ((v₁ + (v₀ -)) · one)) -))
-      reflect)
+    (>{‥, a, b, ∅} solve zero (v₁ +- (v₀ + ((v₁ +- v₀) · one))) =1)
 
 let archimedean
-  : [@: R continuum; l, d, t, h: R; n: ℕ; equal: (t · h) = one;
-    t_nonnegative: t nonnegative; more: (t + ((n times one) -)) nonnegative;
-    d_nonnegative: d nonnegative; far: ((d + ((l · h) -)) -) nonnegative;
-    (l + ((n times d) -)) nonnegative]
-  ^ ((t_nonnegative multiply far) add (more multiply d_nonnegative))
-    as >{transit,
-      >{‥, l, d, t, h, n times one, list~empty} solve
-        ((v₂ · ((v₁ + ((v₀ · v₃) -)) -)) + ((v₂ + (v₄ -)) · v₁))
-        (((v₂ · v₃) · v₀) + ((v₄ · v₁) -)) reflect,
-      {w ^ (w · l) + (((n times one) · d) -)} leibnitz equal,
-      {w ^ (one · l) + (w -)} leibnitz ((n times_one d) symmetry),
-      (_ + ((n times d) -)) leibnitz (l one_·)
-    }
+  : [l, d, t, h: R; n: ℕ; equal: (t · h) = one; t_nonnegative: t nonnegative;
+    more: (n times one) ≤ t; d_nonnegative: d nonnegative;
+    far: ((d +- (l · h)) -) nonnegative; (n times d) ≤ l]
+  ^ ((t_nonnegative multiply far) add (more multiply d_nonnegative)) as >{=·,
+    >{‥, l, d, t, h, n times one, ∅} solve
+      ((v₂ · ((v₁ +- (v₀ · v₃)) -)) + ((v₂ +- v₄) · v₁))
+      (((v₂ · v₃) · v₀) +- (v₄ · v₁)) =1,
+    equal =¨ {w ^ (w · l) +- ((n times one) · d)},
+    ((n times_one d) =/) =¨ {w ^ (one · l) +- w},
+    (l one_·) =¨ (_ +- (n times d))
+  }
 
 let inside
-  : [@: R continuum; a, b, x: R; order: a ≤ b;
-    from: ((one · x) + (zero -)) nonnegative;
-    to: ((zero + one) + ((one · x) -)) nonnegative;
-    (a + ((b + (a -)) · x)) ≬ a b]
+  : [a, b, x: R; order: a ≤ b; from: zero ≤ (one · x);
+    to: (one · x) ≤ (zero + one); (a + ((b +- a) · x)) ≬ a b]
   ^ ((order multiply from) as
-    (>{‥, a, b, x, list~empty} solve ((v₁ + (v₀ -)) · ((one · v₂) + (zero -)))
-      ((v₀ + ((v₁ + (v₀ -)) · v₂)) + (v₀ -)) reflect)) ⸴
+    (>{‥, a, b, x, ∅} solve ((v₁ +- v₀) · ((one · v₂) +- zero))
+      ((v₀ + ((v₁ +- v₀) · v₂)) +- v₀) =1)) ⸴
     ((order multiply to) as
-      (>{‥, a, b, x, list~empty} solve
-        ((v₁ + (v₀ -)) · ((zero + one) + ((one · v₂) -)))
-        (v₁ + ((v₀ + ((v₁ + (v₀ -)) · v₂)) -)) reflect))
+      (>{‥, a, b, x, ∅} solve ((v₁ +- v₀) · ((zero + one) +- (one · v₂)))
+        (v₁ +- (v₀ + ((v₁ +- v₀) · v₂))) =1))
 
 let width_halving
-  : [@: R continuum; P: [R; R; *]; c: R; split: (c + c) = one;
-    c_nonnegative: c nonnegative; a, b: R; order: a ≤ b; choose: [ℕ; R; 𝟚];
+  : [P: [R; R; *]; c: R; split: (c + c) = one; c_nonnegative: c nonnegative;
+    a, b: R; order: a ≤ b; choose: [ℕ; R; 𝟚];
     bad: [n: ℕ; (P part c a b n (choose chosen n)) ¬]; x: R;
-    from: [n: ℕ; (((n power_two) · x) + ((choose chosen n) -)) nonnegative];
-    to: [n: ℕ;
-      (((choose chosen n) + one) + (((n power_two) · x) -)) nonnegative];
+    from: [n: ℕ; (choose chosen n) ≤ ((n power_two) · x)];
+    to: [n: ℕ; ((n power_two) · x) ≤ ((choose chosen n) + one)];
     r: ({
       d ^
-        [u, v: R; (a + ((b + (a -)) · x)) ≬ u v; a ≤ u; v ≤ b; (v + (u -)) ≤ d;
-          u P v]
-    } radius); n: ℕ; ((b + (a -)) + ((n times r.main) -)) nonnegative]
+        [u, v: R; (a + ((b +- a) · x)) ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; u P v]
+    } radius); n: ℕ; <{+-, b, a, n times r.main} nonnegative]
   ^ (
-    let l ^ b + (a -)
+    let l ^ b +- a
     let h ^ n ↑ c
     let m ^ choose chosen n
     let equal: ((n power_two) · h) = one ^ c power_two_· split n
     let h_nonnegative: h nonnegative ^ n ↑_nonnegative c c_nonnegative
     let t_nonnegative: (n (power_two @R)) nonnegative
       ^ ((n power_two_one) add one_nonnegative) as
-        (>{‥, n (power_two @R), list~empty} solve ((v₀ + (one -)) + one) v₀
-          reflect)
-    yield match (r.main + ((l · h) -)) decide {
+        (>{‥, n (power_two @R), ∅} solve ((v₀ +- one) + one) v₀ =1)
+    yield match (r.main +- (l · h)) decide {
       yes inject₀ ^
         (((a + (l · (m · h))) r.law (a + (l · ((m + one) · h)))
           ((a scale l h (n power_two) x m equal order h_nonnegative (n from)) ⸴
@@ -282,45 +252,39 @@ let width_halving
               h_nonnegative (n to)))
           ((order multiply
             ((choose chosen_nonnegative n) multiply h_nonnegative)) as
-            (>{‥, a, l · (m · h), list~empty} solve v₁ ((v₀ + v₁) + (v₀ -))
-              reflect))
+            (>{‥, a, l · (m · h), ∅} solve v₁ ((v₀ + v₁) +- v₀) =1))
           ((a scale l h (n power_two) one (m + one) equal order h_nonnegative
             ((choose chosen_≤ n) as
-              (>{‥, n (power_two @R), m + one, list~empty} solve (v₀ + (v₁ -))
-                ((v₀ · one) + (v₁ -)) reflect))) ≤_transit (a end b))
+              (>{‥, n (power_two @R), m + one, ∅} solve (v₀ +- v₁)
+                ((v₀ · one) +- v₁) =1))) ≤· (a end b))
           (yes as
-            ({w ^ r.main + (w -)} leibnitz
-              (>{‥, a, l, m, h, list~empty} solve (v₁ · v₃)
-                ((v₀ + (v₁ · ((v₂ + one) · v₃))) + ((v₀ + (v₁ · (v₂ · v₃))) -))
-                reflect)))) (n bad)) initial,
+            ((>{‥, a, l, m, h, ∅} solve (v₁ · v₃)
+              ((v₀ + (v₁ · ((v₂ + one) · v₃))) +- (v₀ + (v₁ · (v₂ · v₃)))) =1)
+              =¨ {w ^ r.main +- w}))) (n bad)) initial,
       no inject₁ ^
         l archimedean r.main (n power_two) h n equal t_nonnegative
           (n power_two_times) (r.main_positive positive_to_nonnegative)
-          ((r.main + ((l · h) -)) -_nonnegative no)
+          ((r.main +- (l · h)) -_nonnegative no)
     }
   )
 
 ## the halving with its half `c` given, so that no proof unfoldeth it.
 let close_in
-  : [@: R continuum; P: [R; R; *]; c: R; split: (c + c) = one;
-    c_nonnegative: c nonnegative; a, b: R; order: a ≤ b;
-    join: [u, v, w: R; u P v; v P w; u P w];
+  : [P: [R; R; *]; c: R; split: (c + c) = one; c_nonnegative: c nonnegative;
+    a, b: R; order: a ≤ b; join: [u, v, w: R; u P v; v P w; u P w];
     each: [d: R; d ≬ a b; P near a b d]; choose: [ℕ; R; 𝟚];
     bad: [n: ℕ; (P part c a b n (choose chosen n)) ¬]; 𝟘]
   ^ (
     let x ^ (choose digits) place
-    let from: [n: ℕ; (((n power_two) · x) + ((choose chosen n) -)) nonnegative]
+    let from: [n: ℕ; (choose chosen n) ≤ ((n power_two) · x)]
       ^ ((choose digits) place_from n) as
-        ({w ^ ((n power_two) · x) + (w -)} leibnitz (choose whole_chosen n))
-    let to
-      : [n: ℕ;
-        (((choose chosen n) + one) + (((n power_two) · x) -)) nonnegative]
+        ((choose whole_chosen n) =¨ {w ^ ((n power_two) · x) +- w})
+    let to: [n: ℕ; ((n power_two) · x) ≤ ((choose chosen n) + one)]
       ^ ((choose digits) place_to n) as
-        ({w ^ (w + one) + (((n power_two) · x) -)} leibnitz
-          (choose whole_chosen n))
-    yield (a + ((b + (a -)) · x)) each (a inside b x order (0 from) (0 to)) {
+        ((choose whole_chosen n) =¨ {w ^ (w + one) +- ((n power_two) · x)})
+    yield (a + ((b +- a) · x)) each (a inside b x order (0 from) (0 to)) {
       r ^
-        (r.main continuum~archimedean (b + (a -))
+        (r.main continuum~archimedean (b +- a)
           (P width_halving c split c_nonnegative a b order choose bad x from to
             r)) r.main_positive
     }
@@ -330,7 +294,7 @@ let close_in
 ## each `c`, cannot fail from `a` to `b`: of the halves where it failed one
 ## would fail, and the halves close in on some `c`.
 show let halving
-  : [@: R continuum; P: [R; R; *]; a, b: R; order: a ≤ b;
+  : [P: [R; R; *]; a, b: R; order: a ≤ b;
     join: [u, v, w: R; u P v; v P w; u P w];
     each: [c: R; c ≬ a b; P near a b c]; ((a P b) ¬) ¬]
   ^ {
@@ -349,16 +313,16 @@ show let halving
 
 ## two values of an interval at most `d` long lie within `d` of each other.
 show let within_interval
-  : [@: R continuum; c, x, d, u, v: R; c_in: c ≬ u v; x_in: x ≬ u v;
-    way: (v + (u -)) ≤ d; (x + (c -)) within d]
+  : [c, x, d, u, v: R; c_in: c ≬ u v; x_in: x ≬ u v; way: (v +- u) ≤ d;
+    (x +- c) within d]
   ^ match c_in, x_in {
     u_c ⸴ c_v, u_x ⸴ x_v ^
       (((way add u_c) add x_v) as
-        (>{‥, c, x, d, u, v, list~empty} solve
-          (((v₂ + ((v₄ + (v₃ -)) -)) + (v₀ + (v₃ -))) + (v₄ + (v₁ -)))
-          (v₂ + ((v₁ + (v₀ -)) -)) reflect)) ⸴
+        (>{‥, c, x, d, u, v, ∅} solve
+          (((v₂ +- (v₄ +- v₃)) + (v₀ +- v₃)) + (v₄ +- v₁)) (v₂ +- (v₁ +- v₀))
+          =1)) ⸴
         (((way add u_x) add c_v) as
-          (>{‥, c, x, d, u, v, list~empty} solve
-            (((v₂ + ((v₄ + (v₃ -)) -)) + (v₁ + (v₃ -))) + (v₄ + (v₀ -)))
-            (v₂ + (v₁ + (v₀ -))) reflect))
+          (>{‥, c, x, d, u, v, ∅} solve
+            (((v₂ +- (v₄ +- v₃)) + (v₁ +- v₃)) + (v₄ +- v₀)) (v₂ + (v₁ +- v₀))
+            =1))
   }

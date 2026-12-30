@@ -3,42 +3,38 @@ bring oid/category.tung
 
 ## epimorphism.
 show class epic: [@: object category; @a, @b: object; f: a → b; *] {
-  cancel: [@c: object; g₀, g₁: b → c; agree: (f ▽ g₀) = (f ▽ g₁); g₀ = g₁]
+  cancel: [@c: object; g₀, g₁: b → c; agree: (f →· g₀) = (f →· g₁); g₀ = g₁]
 }
 
-## `identity` is epic.
-bizen: [@: object category; @a: object; (category~identity @object @ @a) epic] {
-  g₀ cancel g₁ agree ^ >{transit,
-    (g₀ identity_▽) symmetry,
-    agree,
-    g₁ identity_▽
-  }
+## `→1` is epic.
+bizen: [@: object category; @a: object; (→1 @object @ @a) epic] {
+  g₀ cancel g₁ agree ^ >{=·, (g₀ →1_→·) =/, agree, g₁ →1_→·}
 }
 
 ## epimorphisms compose to an epimorphism.
 bizen: [@: object category; @a, @b, @c: object; @f: a → b; @g: b → c; @: f epic;
-  @: g epic; (f ▽ g) epic] {
+  @: g epic; (f →· g) epic] {
     h₀ cancel h₁ agree ^
       h₀ cancel h₁
-        ((g ▽ h₀) cancel (g ▽ h₁) >{transit,
-          (f ▽_▽ g h₀) symmetry,
+        ((g →· h₀) cancel (g →· h₁) >{=·,
+          (f →·_→· g h₀) =/,
           agree,
-          f ▽_▽ g h₁
+          f →·_→· g h₁
         })
   }
 
 ## a morphism with a section is epic.
 show let split
   : [@: object category; @a, @b: object; f: a → b; g: b → a;
-    p: (g ▽ f) = (category~identity @object @ @b); f epic]
+    p: (g →· f) = (→1 @object @ @b); f epic]
   ^ comatch {
-    h₀ cancel h₁ agree ^ >{transit,
-      (h₀ identity_▽) symmetry,
-      (_ ▽ h₀) leibnitz (p symmetry),
-      g ▽_▽ f h₀,
-      (g ▽ _) leibnitz agree,
-      (g ▽_▽ f h₁) symmetry,
-      (_ ▽ h₁) leibnitz p,
-      h₁ identity_▽
+    h₀ cancel h₁ agree ^ >{=·,
+      (h₀ →1_→·) =/,
+      (p =/) =¨ (_ →· h₀),
+      g →·_→· f h₀,
+      agree =¨ (g →·),
+      (g →·_→· f h₁) =/,
+      p =¨ (_ →· h₁),
+      h₁ →1_→·
     }
   }

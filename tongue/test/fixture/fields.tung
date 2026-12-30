@@ -29,4 +29,4 @@ bundle tagged: * {
   sure : label = label
 }
 
-let entry: tagged ^ comatch { who ^ older, label ^ 'x', sure ^ reflect }
+let entry: tagged ^ comatch { who ^ older, label ^ 'x', sure ^ =1 }

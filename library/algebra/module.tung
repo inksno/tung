@@ -3,7 +3,9 @@ bring algebra/ring.tung
 bring equal.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, -_+
+  +_·, zero_·, ·_zero, -, -+, +-, +_-, -_+
+
+have R module M
 
 ## a module over a ring: an additive group `M` that the ring `R` acteth on by
 ## `∘`. the acting distributeth over both additions, composeth with the
@@ -29,59 +31,57 @@ bizen: [@: carrier ring; carrier module carrier] {
 
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth
 ## `b = zero` by cancelling.
-show let zero_∘: [@: R module M; a: M; ((zero @R) ∘ a) = zero] ^ (
+show let zero_∘: [a: M; ((zero @R) ∘ a) = zero] ^ (
   let doubled: ((((zero @R) ∘ a) + ((zero @R) ∘ a)) = ((zero @R) ∘ a))
-    ^ ((+_∘ @R @M zero zero a) symmetry) transit
-      ((_ ∘ a) leibnitz (zero_+ @R zero))
+    ^ (+_∘ @R @M zero zero a) =/· ((zero_+ @R zero) =¨ (_ ∘ a))
   yield ((zero @R) ∘ a) +_cancel ((zero @R) ∘ a) zero
-    (doubled transit ((zero_+ @M ((zero @R) ∘ a)) symmetry))
+    (doubled =·/ (zero_+ @M ((zero @R) ∘ a)))
 )
 
 ## every scalar sendeth `zero` to `zero`.
-show let ∘_zero: [@: R module M; r: R; (r ∘ (zero @M)) = zero] ^ (
+show let ∘_zero: [r: R; (r ∘ (zero @M)) = zero] ^ (
   let doubled: (((r ∘ (zero @M)) + (r ∘ (zero @M))) = (r ∘ (zero @M)))
-    ^ ((∘_+ @R @M r zero zero) symmetry) transit
-      ((r ∘) leibnitz (zero_+ @M zero))
+    ^ (∘_+ @R @M r zero zero) =/· ((zero_+ @M zero) =¨ (r ∘))
   yield (r ∘ (zero @M)) +_cancel (r ∘ (zero @M)) zero
-    (doubled transit ((zero_+ @M (r ∘ (zero @M))) symmetry))
+    (doubled =·/ (zero_+ @M (r ∘ (zero @M))))
 )
 
 ## a negated scalar negateth the outcome.
-show let -_∘: [@: R module M; r: R; a: M; ((r -) ∘ a) = ((r ∘ a) -)]
-  ^ (r ∘ a) -_unique ((r -) ∘ a) >{transit,
-    ((r -) +_∘ r a) symmetry,
-    (_ ∘ a) leibnitz (r group_add~-_+),
+show let -_∘: [r: R; a: M; ((r -) ∘ a) = ((r ∘ a) -)]
+  ^ (r ∘ a) -_unique ((r -) ∘ a) >{=·,
+    ((r -) +_∘ r a) =/,
+    (r -_+) =¨ (_ ∘ a),
     a zero_∘
   }
 
 ## scaling a negated value negateth the outcome.
-show let ∘_-: [@: R module M; r: R; a: M; (r ∘ (a -)) = ((r ∘ a) -)]
-  ^ (r ∘ a) -_unique (r ∘ (a -)) >{transit,
-    (r ∘_+ (a -) a) symmetry,
-    (r ∘) leibnitz (a group_add~-_+),
+show let ∘_-: [r: R; a: M; (r ∘ (a -)) = ((r ∘ a) -)]
+  ^ (r ∘ a) -_unique (r ∘ (a -)) >{=·,
+    (r ∘_+ (a -) a) =/,
+    (a -_+) =¨ (r ∘),
     r ∘_zero
   }
 
 ## the negated unit scalar negateth.
-show let one_-_∘: [@: R module M; a: M; (((one @R) -) ∘ a) = (a -)]
-  ^ (one -_∘ a) transit (- leibnitz (a one_∘))
+show let one_-_∘: [a: M; (((one @R) -) ∘ a) = (a -)]
+  ^ (one -_∘ a) =· ((a one_∘) =¨ -)
 
-let double: [@: R module M; a: M; (((one @R) + one) ∘ a) = (a + a)]
-  ^ (one +_∘ one a) transit (+ leibnitz_both (a one_∘) (a one_∘))
+let double: [a: M; (((one @R) + one) ∘ a) = (a + a)]
+  ^ (one +_∘ one a) =· ((a one_∘) =¨_both (a one_∘) +)
 
 ## `+` on a module commuteth: doubling a sum is the sum of the doubles, and
 ## the outer terms cancel. `+_commute` is the law of the ring.
 show let +_commute_module: [@: R module M; a, b: M; (a + b) = (b + a)]
-  ^ b +_cancel (a + b) (b + a) >{transit,
+  ^ b +_cancel (a + b) (b + a) >{=·,
     a +_+ b b,
-    (a cancel_+ (b + (a + b)) (a + (b + b)) >{transit,
-      (a +_+ b (a + b)) symmetry,
-      ((a + b) (double @R)) symmetry,
+    (a cancel_+ (b + (a + b)) (a + (b + b)) >{=·,
+      (a +_+ b (a + b)) =/,
+      ((a + b) (double @R)) =/,
       ((one @R) + one) ∘_+ a b,
-      + leibnitz_both (a (double @R)) (b (double @R)),
+      (a (double @R)) =¨_both (b (double @R)) +,
       a +_+ a (b + b)
-    }) symmetry,
-    (b +_+ a b) symmetry
+    }) =/,
+    (b +_+ a b) =/
   }
 
 ## functions into a ring are a module over it, scaled at each place, so the

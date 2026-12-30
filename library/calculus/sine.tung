@@ -11,57 +11,55 @@ bring collection/list.tung
 bring equal.tung
 bring number/natural.tung
 
+have R continuum
+
 # the sine and the cosine, the power series whose coefficients go round through
 # zero, one, zero, and minus one, the cosine beginning a place later. each is
 # the derivative of the other, but for a sign.
-let zero_within: [@: R continuum; (zero @R) within one]
-  ^ one within_centre one_nonnegative
+let zero_within: [(zero @R) within one] ^ one within_centre one_nonnegative
 
 ## the coefficients of the sine from its `n`th on, two places at a time.
-let round: [@: R continuum; even, odd: R; ℕ; R] ^ {
+let round: [even, odd: R; ℕ; R] ^ {
   0             ^ even,
   0 next        ^ odd,
   (n next) next ^ (even round odd n) -
 }
 
-let sines: [@: R continuum; ℕ; R] ^ zero round one
+let sines: [ℕ; R] ^ zero round one
 
-let cosines: [@: R continuum; ℕ; R] ^ sines lower
+let cosines: [ℕ; R] ^ sines lower
 
-let sines_small: [@: R continuum; (sines @R) small] ^ {
+let sines_small: [(sines @R) small] ^ {
   0             ^ zero_within,
   0 next        ^ one_within,
   (n next) next ^ (n sines_small) within_-
 }
 
-let cosines_small: [@: R continuum; (cosines @R) small] ^ {
-  n ^ (n next) sines_small
-}
+let cosines_small: [(cosines @R) small] ^ {n ^ (n next) sines_small}
 
-show let sine: [@: R continuum; x: R; R] ^ sines power x
+show let sine: [x: R; R] ^ sines power x
 
-show let cosine: [@: R continuum; x: R; R] ^ cosines power x
+show let cosine: [x: R; R] ^ cosines power x
 
-show let sine_zero: [@: R continuum; ((zero @R) sine) = zero]
-  ^ sines power_zero sines_small
+show let sine_zero: [((zero @R) sine) = zero] ^ sines power_zero sines_small
 
-show let cosine_zero: [@: R continuum; ((zero @R) cosine) = one]
+show let cosine_zero: [((zero @R) cosine) = one]
   ^ cosines power_zero cosines_small
 
 ## the derivative of the sine is the cosine.
-show let ∂_sine: [@: R continuum; a, b: R; (cosine @R) ∂ sine a b]
+show let ∂_sine: [a, b: R; (cosine @R) ∂ sine a b]
   ^ sines ∂_power sines_small a b
 
 ## the derivative of the cosine is the sine negated.
-show let ∂_cosine: [@: R continuum; a, b: R; {x: R ^ (x sine) -} ∂ cosine a b]
+show let ∂_cosine: [a, b: R; {x: R ^ (x sine) -} ∂ cosine a b]
   ^ ((sines power_- sines_small) extend) rewrite @[R; R] @({n ^ (n sines) -}
-    power _) @{x ^ (x sine) -} @(_ ∂ cosine a b)
+    power) @{x ^ (x sine) -} @(_ ∂ cosine a b)
     (cosines ∂_power cosines_small a b)
 
 # it is stated of any two such functions, so that the checker need not open the
 # series.
 let squares
-  : [@: R continuum; s, c: [R; R]; s_law: [a, b: R; c ∂ s a b];
+  : [s, c: [R; R]; s_law: [a, b: R; c ∂ s a b];
     c_law: [a, b: R; {x ^ (x s) -} ∂ c a b]; x: R;
     (((x s) · (x s)) + ((x c) · (x c))) =
       (((zero s) · (zero s)) + ((zero c) · (zero c)))]
@@ -76,20 +74,19 @@ let squares
       ({y ^ (y s) -} ∂_· c {y ^ (y s) -} c a b (a c_law b) (a c_law b))
   } {
     y ^
-      (>{‥, y s, y c, list~empty} solve
+      (>{‥, y s, y c, ∅} solve
         (((v₁ · v₀) + (v₀ · v₁)) + (((v₀ -) · v₁) + (v₁ · (v₀ -)))) (zero · v₀)
-        reflect) transit ((y s) zero_·)
+        =1) =· ((y s) zero_·)
   } x zero
 
-let ends: [@: R continuum; ((zero · zero) + (one · one)) = (one @R)]
-  ^ (+ leibnitz_both (zero zero_·) (one one_·)) transit (one zero_+)
+let ends: [((zero · zero) + (one · one)) = (one @R)]
+  ^ ((zero zero_·) =¨_both (one one_·) +) =· (one zero_+)
 
 ## the squares of the sine and the cosine sum to one.
 show let sine_cosine
-  : [@: R continuum; x: R;
-    (((x sine) · (x sine)) + ((x cosine) · (x cosine))) = one]
-  ^ >{transit,
+  : [x: R; (((x sine) · (x sine)) + ((x cosine) · (x cosine))) = one]
+  ^ >{=·,
     (sine @R) squares (cosine @R) (∂_sine @R) (∂_cosine @R) x,
-    {p, q ^ (p · p) + (q · q)} leibnitz_both sine_zero cosine_zero,
+    sine_zero =¨_both cosine_zero {p, q ^ (p · p) + (q · q)},
     ends
   }

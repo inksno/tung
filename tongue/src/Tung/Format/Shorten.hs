@@ -313,7 +313,7 @@ wholeExpression before after =
   maybe False (`elem` (TYield : expressionStarts)) (listToMaybe before)
     && maybe True (`elem` ends) (listToMaybe (concatMap lexemes after))
   where
-    ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TRecord, TClass, TInstance, TAxiom, TImport, TYield]
+    ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TRecord, TClass, TInstance, TAxiom, THave, TImport, TYield]
 
 lexemes :: T.Piece -> [Token]
 lexemes = maybeToList . T.pieceToken

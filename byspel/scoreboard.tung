@@ -82,10 +82,10 @@ let fixtures: game list ^ >{‥,
   comatch { home ^ 'east', home_score ^ +2, away ^ 'west', away_score ^ +2 },
   comatch { home ^ 'south', home_score ^ -1, away ^ 'east', away_score ^ +4 },
   comatch { home ^ 'west', home_score ^ +1, away ^ 'north', away_score ^ +2 },
-  empty
+  ∅
 }
 
-let standings: standing list ^ >{‥, 'north', 'south', 'east', 'west', empty} ¨ {
+let standings: standing list ^ >{‥, 'north', 'south', 'east', 'west', ∅} ¨ {
   name ^ comatch { team ^ name, played ^ +0, points ^ +0 }
 }
 
@@ -102,7 +102,7 @@ let main: 𝟙 effect ^ >{then,
   fixtures traverse start $ bind {tasks ^ tasks traverse wait} $ bind {
     waited ^ match waited sequence {
       outcomes some ^ outcomes report,
-      none          ^ empty report
+      none          ^ ∅ report
     }
   }
 }

@@ -585,7 +585,7 @@ outputType = \case
 -- the family keepeth its own. de bruijn indices avoid generated source binders.
 -- a class's earlier fields are projected by their accessors, given in field
 -- order, as lean's structure projections are, so a later member's type
--- keepeth that member's head: a category's `▽` taketh `a → b`, which unifieth
+-- keepeth that member's head: a category's `→·` taketh `a → b`, which unifieth
 -- with a written `→` by inputs, where the raw field would be stuck on the
 -- dictionary's hole. a data family, whose `_` fields have no accessor, giveth
 -- none and keepeth raw fields.

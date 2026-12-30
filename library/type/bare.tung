@@ -11,23 +11,23 @@ show type bare: [A: *; *] { make: [A; A bare] }
 show let unmake: [@A: *; a make: A bare; A] ^ a
 
 bizen: bare functor {
-  (a make) map f        ^ (a f) make,
-  (_ make) identity_map ^ reflect,
-  (_ make) map_map _ _  ^ reflect
+  (a make) ¨ f     ^ (a f) make,
+  (_ make) ¨_→1    ^ =1,
+  (_ make) ¨_¨ _ _ ^ =1
 }
 
 bizen: bare applicative {
-  unit                         ^ make,
-  (a make) apply (f make)      ^ (a f) make,
-  (_ make) apply_identity_unit ^ reflect,
-  _ unit_apply_unit _          ^ reflect,
-  (_ make) apply_apply _ _     ^ reflect,
-  _ unit_apply (_ make)        ^ reflect
+  unit                     ^ make,
+  (a make) apply (f make)  ^ (a f) make,
+  (_ make) apply_→1_unit   ^ =1,
+  _ unit_apply_unit _      ^ =1,
+  (_ make) apply_apply _ _ ^ =1,
+  _ unit_apply (_ make)    ^ =1
 }
 
 bizen: bare monad {
   (a make) flat          ^ a,
-  _ unit_bind _          ^ reflect,
-  (_ make) map_unit_flat ^ reflect,
-  (_ make) bind_bind _ _ ^ reflect
+  _ unit_bind _          ^ =1,
+  (_ make) ¨_unit_flat   ^ =1,
+  (_ make) bind_bind _ _ ^ =1
 }

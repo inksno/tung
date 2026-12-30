@@ -7,131 +7,124 @@ bring oid/category/natural.tung
 bring oid/category/universal.tung
 bring oid/semigroupoid.tung
 
+have A category
+have B category
+
 ## adjunction.
-show bundle ⊣: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
-  unit     : functor~identity ⇛ (F functor~▷ G),
-  counit   : (G functor~▷ F) ⇛ functor~identity,
+show bundle ⊣: [F: A ⇒ B; G: B ⇒ A; *] {
+  unit     : ⇒1 ⇛ (F ⇒· G),
+  counit   : (G ⇒· F) ⇛ ⇒1,
   triangle₀: [@a: A;
-    (((a unit.main) F.map) semigroupoid~▽ ((a F.object) counit.main)) =
-      category~identity],
-  triangle₁: [@b: B;
-    (((b G.object) unit.main) semigroupoid~▽ ((b counit.main) G.map)) =
-      category~identity]
+    (((a unit.main) F.map) →· ((a F.object) counit.main)) = →1],
+  triangle₁: [@b: B; (((b G.object) unit.main) →· ((b counit.main) G.map)) = →1]
 }
 
 ## left transposition.
 show let ♭
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
     @adjoint: F ⊣ G; @: a: A; @: b: B; f: a → (b G.object); (a F.object) → b]
-  ^ (f F.map) semigroupoid~▽ (b adjoint.counit.main)
+  ^ (f F.map) →· (b adjoint.counit.main)
 
 ## right transposition.
 show let ♯
   : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
     @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.object) → b; a → (b G.object)]
-  ^ (a adjoint.unit.main) semigroupoid~▽ (g G.map)
+  ^ (a adjoint.unit.main) →· (g G.map)
 
 show let ♯_♭
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b: B; g: (a F.object) → b; ((g ♯ @adjoint) ♭ @adjoint) = g]
+  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b: B; g: (a F.object) → b;
+    ((g ♯ @adjoint) ♭ @adjoint) = g]
   ^ (
     let up ^ (a adjoint.unit.main) F.map
     let back ^ (g G.map) F.map
-    yield >{transit,
-      (_ semigroupoid~▽ (b adjoint.counit.main)) leibnitz
-        ((a adjoint.unit.main) F.▽_map (g G.map)),
-      up ▽_▽ back (b adjoint.counit.main),
-      (up semigroupoid~▽ _) leibnitz (g adjoint.counit.natural),
-      (up ▽_▽ ((a F.object) adjoint.counit.main) g) symmetry,
-      (_ semigroupoid~▽ g) leibnitz (adjoint.triangle₀ @a),
-      g identity_▽
+    yield >{=·,
+      ((a adjoint.unit.main) F.→·_map (g G.map)) =¨
+        (_ →· (b adjoint.counit.main)),
+      up →·_→· back (b adjoint.counit.main),
+      (g adjoint.counit.natural) =¨ (up →·),
+      (up →·_→· ((a F.object) adjoint.counit.main) g) =/,
+      (adjoint.triangle₀ @a) =¨ (_ →· g),
+      g →1_→·
     }
   )
 
 show let ♭_♯
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b: B; f: a → (b G.object); ((f ♭ @adjoint) ♯ @adjoint) = f]
+  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b: B; f: a → (b G.object);
+    ((f ♭ @adjoint) ♯ @adjoint) = f]
   ^ (
     let across ^ (f F.map) G.map
     let down ^ (b adjoint.counit.main) G.map
-    yield >{transit,
-      ((a adjoint.unit.main) semigroupoid~▽ _) leibnitz
-        ((f F.map) G.▽_map (b adjoint.counit.main)),
-      ((a adjoint.unit.main) ▽_▽ across down) symmetry,
-      (_ semigroupoid~▽ down) leibnitz ((f adjoint.unit.natural) symmetry),
-      f ▽_▽ ((b G.object) adjoint.unit.main) down,
-      (f semigroupoid~▽ _) leibnitz (adjoint.triangle₁ @b),
-      f ▽_identity
+    yield >{=·,
+      ((f F.map) G.→·_map (b adjoint.counit.main)) =¨
+        ((a adjoint.unit.main) →·),
+      ((a adjoint.unit.main) →·_→· across down) =/,
+      ((f adjoint.unit.natural) =/) =¨ (_ →· down),
+      f →·_→· ((b G.object) adjoint.unit.main) down,
+      (adjoint.triangle₁ @b) =¨ (f →·),
+      f →·_→1
     }
   )
 
-show let ♭_▽
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b₀, @b₁: B; f: a → (b₀ G.object); k: b₀ → b₁;
-    ((f semigroupoid~▽ (k G.map)) ♭ @adjoint) =
-      ((f ♭ @adjoint) semigroupoid~▽ k)]
+show let ♭_→·
+  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
+    f: a → (b₀ G.object); k: b₀ → b₁;
+    ((f →· (k G.map)) ♭ @adjoint) = ((f ♭ @adjoint) →· k)]
   ^ (
     let across ^ f F.map
     let back ^ (k G.map) F.map
-    yield >{transit,
-      (_ semigroupoid~▽ (b₁ adjoint.counit.main)) leibnitz
-        (f F.▽_map (k G.map)),
-      across ▽_▽ back (b₁ adjoint.counit.main),
-      (across semigroupoid~▽ _) leibnitz (k adjoint.counit.natural),
-      (across ▽_▽ (b₀ adjoint.counit.main) k) symmetry
+    yield >{=·,
+      (f F.→·_map (k G.map)) =¨ (_ →· (b₁ adjoint.counit.main)),
+      across →·_→· back (b₁ adjoint.counit.main),
+      (k adjoint.counit.natural) =¨ (across →·),
+      (across →·_→· (b₀ adjoint.counit.main) k) =/
     }
   )
 
-show let ♯_▽
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    @b₀, @b₁: B; g: (a F.object) → b₀; k: b₀ → b₁;
-    ((g semigroupoid~▽ k) ♯ @adjoint) =
-      ((g ♯ @adjoint) semigroupoid~▽ (k G.map))]
-  ^ (((a adjoint.unit.main) semigroupoid~▽ _) leibnitz (g G.▽_map k)) transit
-    (((a adjoint.unit.main) ▽_▽ (g G.map) (k G.map)) symmetry)
+show let ♯_→·
+  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
+    g: (a F.object) → b₀; k: b₀ → b₁;
+    ((g →· k) ♯ @adjoint) = ((g ♯ @adjoint) →· (k G.map))]
+  ^ ((g G.→·_map k) =¨ ((a adjoint.unit.main) →·)) =·/
+    ((a adjoint.unit.main) →·_→· (g G.map) (k G.map))
 
 ## mapping by `G` keepeth a cone over the diagram `D`.
-let keep_cone
-  : [@: A category; @: B category; @: C category; @G: B ⇒ A; @D: C ⇒ B;
-    s: D cone; (D functor~▷ G) cone]
+let keep_cone: [@: C category; @G: B ⇒ A; @D: C ⇒ B; s: D cone; (D ⇒· G) cone]
   ^ comatch {
     apex              ^ (s.apex G.object),
     project @c        ^ (s.project @c) G.map,
     f natural @c₀ @c₁ ^
-      (((s.project @c₀) G.▽_map (f D.map)) symmetry) transit
-        (G.map leibnitz (f s.natural))
+      ((s.project @c₀) G.→·_map (f D.map)) =/· ((f s.natural) =¨ G.map)
   }
 
 ## right adjoints keep limits.
 show let keep_limit
-  : [@: A category; @: B category; @: C category; @F: A ⇒ B; @G: B ⇒ A;
-    @D: C ⇒ B; adjoint: F ⊣ G; l: D limit; (D functor~▷ G) limit]
+  : [@: C category; @F: A ⇒ B; @G: B ⇒ A; @D: C ⇒ B; adjoint: F ⊣ G; l: D limit;
+    (D ⇒· G) limit]
   ^ (
-    let lower: [s: (D functor~▷ G) cone; D cone] ^ comatch {
+    let lower: [s: (D ⇒· G) cone; D cone] ^ comatch {
       apex              ^ (s.apex F.object),
       project @c        ^ (s.project @c) ♭ @adjoint,
       f natural @c₀ @c₁ ^
-        ((adjoint ♭_▽ (s.project @c₀) (f D.map)) symmetry) transit
-          ((_ ♭ @adjoint) leibnitz (f s.natural))
+        (adjoint ♭_→· (s.project @c₀) (f D.map)) =/·
+          ((f s.natural) =¨ (_ ♭ @adjoint))
     }
     yield comatch {
-      cone          ^ l.cone keep_cone,
-      s factor      ^ ((s lower) l.factor) ♯ @adjoint,
-      s factor_▽ @c ^ >{transit,
-        (adjoint ♯_▽ ((s lower) l.factor) (l.project @c)) symmetry,
-        (_ ♯ @adjoint) leibnitz ((s lower) l.factor_▽ @c),
+      cone           ^ l.cone keep_cone,
+      s factor       ^ ((s lower) l.factor) ♯ @adjoint,
+      s factor_→· @c ^ >{=·,
+        (adjoint ♯_→· ((s lower) l.factor) (l.project @c)) =/,
+        ((s lower) l.factor_→· @c) =¨ (_ ♯ @adjoint),
         adjoint ♭_♯ (s.project @c)
       },
-      g factor_unique @m h agree ^ >{transit,
-        (adjoint ♭_♯ g) symmetry,
-        (_ ♯ @adjoint) leibnitz
-          ((g ♭ @adjoint) l.factor_unique (h ♭ @adjoint) {
-            @c ^ >{transit,
-              (adjoint ♭_▽ g (l.project @c)) symmetry,
-              (_ ♭ @adjoint) leibnitz (agree @c),
-              adjoint ♭_▽ h (l.project @c)
-            }
-          }),
+      g factor_unique @m h agree ^ >{=·,
+        (adjoint ♭_♯ g) =/,
+        ((g ♭ @adjoint) l.factor_unique (h ♭ @adjoint) {
+          @c ^ >{=·,
+            (adjoint ♭_→· g (l.project @c)) =/,
+            (agree @c) =¨ (_ ♭ @adjoint),
+            adjoint ♭_→· h (l.project @c)
+          }
+        }) =¨ (_ ♯ @adjoint),
         adjoint ♭_♯ h
       }
     }
@@ -141,13 +134,12 @@ show let keep_limit
 ## morphism `f` into an object of `G` factoreth through it by its transpose, and
 ## by nothing else.
 show let unit_universal
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A;
-    a universal G]
+  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; a universal G]
   ^ comatch {
     object                         ^ (a F.object),
     morphism                       ^ (a adjoint.unit.main),
     f factor @b                    ^ f ♭ @adjoint,
     f factor_through @b            ^ adjoint ♭_♯ f,
     f factor_unique @b g factoring ^
-      ((adjoint ♯_♭ g) symmetry) transit ((_ ♭ @adjoint) leibnitz factoring)
+      (adjoint ♯_♭ g) =/· (factoring =¨ (_ ♭ @adjoint))
   }

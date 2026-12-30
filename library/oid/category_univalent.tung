@@ -8,15 +8,15 @@ bring oid/category/isomorphism.tung
 bring oid/category/limit.tung
 bring oid/category_set.tung
 
-show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity, →_is_set
+show →, →·, →·_→·, →1, →1_→·, →·_→1, →_is_set
 
-## equal objects are isomorphic: `identity`, carried along the path.
+## equal objects are isomorphic: `→1`, carried along the path.
 show let ≡_to_≅: [@: object category; @a, @b: object; p: a ≡ b; a ≅ b] ^ {
   i ^ a ≅ (i p)
-} transport ≅_reflect
+} transport ≅1
 
 ## a category whose isomorphic objects are equal, and whose equalities of
-## objects are its isomorphisms: the path of an isomorphism carrieth `identity`
+## objects are its isomorphisms: the path of an isomorphism carrieth `→1`
 ## back to it. `*` is none, being no `category_set`.
 show class category_univalent: [object: *; *] object category_set {
   ≅_to_≡  : [@a, @b: object; i: a ≅ b; a ≡ b],
@@ -32,26 +32,19 @@ show let ≡_to_≅_to_≡
     ((p ≡_to_≅) ≅_to_≡) ≡ p]
   ^ (
     let again: [@b: object; p: a ≡ b; a ≡ b] ^ (p ≡_to_≅) ≅_to_≡
-    let still: a ≡ a ^ (a constant) again
-    let again_still: [@b: object; p: a ≡ b; (p again) ≡ (still path~transit p)]
-      ^ p induction {c, q ^ (q again) ≡ (still path~transit q)}
-        ((still transit_constant) path~symmetry)
+    let still: a ≡ a ^ (a ≡1) again
+    let again_still: [@b: object; p: a ≡ b; (p again) ≡ (still ≡· p)]
+      ^ p induction {c, q ^ (q again) ≡ (still ≡· q)} ((still ≡·_≡1) ≡/)
     let again_again: (still again) ≡ still
-      ^ ≅_to_≡ path~leibnitz
-        (((still ≡_to_≅) ≅_agree ((a constant) ≡_to_≅)
-          (((a constant) ≡_to_≅) ≅_to_≡_≅)) =_to_≡)
-    let twice: (still path~transit still) ≡ still
-      ^ ((still again_still) path~symmetry) path~transit again_again
-    let still_constant: still ≡ (a constant)
-      ^ ((still constant_transit) path~symmetry) path~transit
-        (((_ path~transit still) path~leibnitz
-          ((still symmetry_transit) path~symmetry)) path~transit
-          (((still path~symmetry) transit_transit still still) path~transit
-            ((((still path~symmetry) path~transit) path~leibnitz twice)
-              path~transit (still symmetry_transit))))
-    yield (p again_still) path~transit
-      (((_ path~transit p) path~leibnitz still_constant) path~transit
-        (p constant_transit))
+      ^ (((still ≡_to_≅) ≅_agree ((a ≡1) ≡_to_≅) (((a ≡1) ≡_to_≅) ≅_to_≡_≅))
+        =_to_≡) ≡¨ ≅_to_≡
+    let twice: (still ≡· still) ≡ still ^ (still again_still) ≡/· again_again
+    let still_constant: still ≡ (a ≡1)
+      ^ (still ≡1_≡·) ≡/·
+        ((((still ≡/_≡·) ≡/) ≡¨ (_ ≡· still)) ≡·
+          (((still ≡/) ≡·_≡· still still) ≡·
+            ((twice ≡¨ (still ≡/·)) ≡· (still ≡/_≡·))))
+    yield (p again_still) ≡· ((still_constant ≡¨ (_ ≡· p)) ≡· (p ≡1_≡·))
   )
 
 ## the equalities of two objects are their isomorphisms.
@@ -65,21 +58,19 @@ show let univalence
 show let limit_unique
   : [@: A category; @: B category_univalent; @F: A ⇒ B; l₀, l₁: F limit;
     l₀.apex ≡ l₁.apex]
-  ^ (l₀ limit~unique l₁) ≅_to_≡
+  ^ (l₀ unique l₁) ≅_to_≡
 
 let dual_≡: [@: object category_univalent; a, b: object dual; [i: a ≅ b; a ≡ b]]
-  ^ match a, b {
-    a make, b make ^ {i ^ dual~make path~leibnitz ((i ≅_unmake) ≅_to_≡)}
-  }
+  ^ match a, b { a make, b make ^ {i ^ ((i ≅_unmake) ≅_to_≡) ≡¨ dual~make} }
 
 let dual_≡_≅
   : [@: object category_univalent; a, b: object dual;
     [i: a ≅ b; ((a dual_≡ b i) ≡_to_≅).forth = i.forth]]
   ^ match a, b {
     a make, b make ^ {
-      i ^ {j: a ≅ b ^ j.back} equal~leibnitz
+      i ^
         ((((i ≅_unmake) ≅_to_≡) ≡_to_≅) ≅_agree (i ≅_unmake)
-          ((i ≅_unmake) ≅_to_≡_≅))
+          ((i ≅_unmake) ≅_to_≡_≅)) =¨ {j: a ≅ b ^ j.back}
     }
   }
 

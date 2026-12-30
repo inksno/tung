@@ -7,46 +7,43 @@ bring finite/natural_below.tung
 bring finite/zero.tung
 bring number/natural.tung
 
+have carrier monoid_+
+
 # sums over the numbers below a bound, as `number/natural_sum.tung` hath them
 # over functions of any number. a law that regroupeth a sum asketh that `+`
 # commuteth, as an input, so that it serveth semirings and modules alike.
 
 ## `n Σ f` addeth the values of `f` at every number below `n`.
-show let Σ: [@: carrier monoid_+; n: ℕ; f: [n natural_below; carrier]; carrier]
-  ^ match n {
-    0              ^ hath_zero~zero,
-    m natural~next ^
-      (natural_below~zero f) + (m Σ {i ^ (i natural_below~next) f})
-  }
+show let Σ: [n: ℕ; f: [n natural_below; carrier]; carrier] ^ match n {
+  0              ^ hath_zero~zero,
+  m natural~next ^ (natural_below~zero f) + (m Σ {i ^ (i natural_below~next) f})
+}
 
 ## families that agree everywhere have one sum.
 show let Σ_agree
-  : [@: carrier monoid_+; n: ℕ; f, g: [n natural_below; carrier];
+  : [n: ℕ; f, g: [n natural_below; carrier];
     agree: [i: n natural_below; (i f) = (i g)]; (n Σ f) = (n Σ g)]
-  ^ (n Σ) leibnitz (agree extend)
+  ^ (agree extend) =¨ (n Σ)
 
 ## a sum of zeros is zero.
-show let Σ_zero
-  : [@: carrier monoid_+; n: ℕ;
-    (n Σ {_ ^ hath_zero~zero @carrier}) = hath_zero~zero]
+show let Σ_zero: [n: ℕ; (n Σ {_ ^ hath_zero~zero @carrier}) = hath_zero~zero]
   ^ match n {
-    0              ^ reflect,
+    0              ^ =1,
     m natural~next ^
-      ((hath_zero~zero +) leibnitz (m Σ_zero)) transit (hath_zero~zero zero_+)
+      ((m Σ_zero) =¨ (hath_zero~zero +)) =· (hath_zero~zero zero_+)
   }
 
 ## summing two families together is adding their sums.
 show let Σ_+
-  : [@: carrier monoid_+; commute: [a, b: carrier; (a + b) = (b + a)]; n: ℕ;
+  : [commute: [a, b: carrier; (a + b) = (b + a)]; n: ℕ;
     f, g: [n natural_below; carrier];
     (n Σ {i ^ (i f) + (i g)}) = ((n Σ f) + (n Σ g))]
   ^ match n {
-    0              ^ (hath_zero~zero zero_+) symmetry,
+    0              ^ (hath_zero~zero zero_+) =/,
     m natural~next ^
-      ((((natural_below~zero f) + (natural_below~zero g)) +) leibnitz
-        (commute Σ_+ m {i ^ (i natural_below~next) f} {
-          i ^ (i natural_below~next) g
-        })) transit
+      ((commute Σ_+ m {i ^ (i natural_below~next) f} {
+        i ^ (i natural_below~next) g
+      }) =¨ (((natural_below~zero f) + (natural_below~zero g)) +)) =·
         ((natural_below~zero f) semigroup_add~+_trade (natural_below~zero g)
           (m Σ {i ^ (i natural_below~next) f})
           (m Σ {i ^ (i natural_below~next) g})
@@ -62,24 +59,24 @@ show let Σ_map
   ^ match n {
     0              ^ zero_h,
     m natural~next ^
-      ((natural_below~zero f) +_h (m Σ {i ^ (i natural_below~next) f})) transit
-        ((((natural_below~zero f) h) +) leibnitz
-          (h Σ_map zero_h +_h m {i ^ (i natural_below~next) f}))
+      ((natural_below~zero f) +_h (m Σ {i ^ (i natural_below~next) f})) =·
+        ((h Σ_map zero_h +_h m {i ^ (i natural_below~next) f}) =¨
+          (((natural_below~zero f) h) +))
   }
 
 ## a double sum may be taken in either order.
 show let Σ_swap
-  : [@: carrier monoid_+; commute: [a, b: carrier; (a + b) = (b + a)]; m, n: ℕ;
+  : [commute: [a, b: carrier; (a + b) = (b + a)]; m, n: ℕ;
     f: [m natural_below; n natural_below; carrier];
     (m Σ {i ^ n Σ (i f)}) = (n Σ {j ^ m Σ (_ f j)})]
   ^ match m {
-    0              ^ (n Σ_zero) symmetry,
+    0              ^ (n Σ_zero) =/,
     k natural~next ^
-      (((n Σ (natural_below~zero f)) +) leibnitz
-        (commute Σ_swap k n {i ^ (i natural_below~next) f})) transit
-        ((commute Σ_+ n (natural_below~zero f) {
+      ((commute Σ_swap k n {i ^ (i natural_below~next) f}) =¨
+        ((n Σ (natural_below~zero f)) +)) =·/
+        (commute Σ_+ n (natural_below~zero f) {
           j ^ k Σ {i ^ (i natural_below~next) f j}
-        }) symmetry)
+        })
   }
 
 ## a factor goeth into a sum from either side.
@@ -108,7 +105,7 @@ show let kronecker_reflect
   : [@: carrier semiring; @n: ℕ; i: n natural_below;
     (i (kronecker @carrier) i) = one]
   ^ match i {
-    natural_below~zero    ^ reflect,
+    natural_below~zero    ^ =1,
     i′ natural_below~next ^ i′ kronecker_reflect
   }
 
@@ -116,9 +113,9 @@ show let kronecker_symmetry
   : [@: carrier semiring; @n: ℕ; i, j: n natural_below;
     (i (kronecker @carrier) j) = (j kronecker i)]
   ^ match i, j {
-    natural_below~zero,    natural_below~zero    ^ reflect,
-    natural_below~zero,    _ natural_below~next  ^ reflect,
-    _ natural_below~next,  natural_below~zero    ^ reflect,
+    natural_below~zero,    natural_below~zero    ^ =1,
+    natural_below~zero,    _ natural_below~next  ^ =1,
+    _ natural_below~next,  natural_below~zero    ^ =1,
     i′ natural_below~next, j′ natural_below~next ^ i′ kronecker_symmetry j′
   }
 
@@ -127,11 +124,11 @@ show let kronecker_apart
   : [@: carrier semiring; @n: ℕ; i, j: n natural_below; apart: i ≠ j;
     (i (kronecker @carrier) j) = hath_zero~zero]
   ^ match i, j {
-    natural_below~zero,    natural_below~zero    ^ (reflect apart) initial,
-    natural_below~zero,    _ natural_below~next  ^ reflect,
-    _ natural_below~next,  natural_below~zero    ^ reflect,
+    natural_below~zero,    natural_below~zero    ^ (=1 apart) initial,
+    natural_below~zero,    _ natural_below~next  ^ =1,
+    _ natural_below~next,  natural_below~zero    ^ =1,
     i′ natural_below~next, j′ natural_below~next ^
-      i′ kronecker_apart j′ {equal ^ (natural_below~next leibnitz equal) apart}
+      i′ kronecker_apart j′ {equal ^ (equal =¨ natural_below~next) apart}
   }
 
 let Σ_kronecker_step
@@ -142,14 +139,14 @@ let Σ_kronecker_step
     ((m natural~next) Σ {j ^ (i kronecker j) · (j f)}) = (i f)]
   ^ match i {
     natural_below~zero ^
-      (+ leibnitz_both ((natural_below~zero f) one_·)
+      (((natural_below~zero f) one_·) =¨_both
         ((m Σ_agree {j ^ hath_zero~zero · ((j natural_below~next) f)} {
           _ ^ hath_zero~zero
-        } {j ^ ((j natural_below~next) f) zero_·}) transit (m Σ_zero))) transit
+        } {j ^ ((j natural_below~next) f) zero_·}) =· (m Σ_zero)) +) =·
         ((natural_below~zero f) +_zero),
     j natural_below~next ^
-      (+ leibnitz_both ((natural_below~zero f) zero_·)
-        (j rest {k ^ (k natural_below~next) f})) transit
+      (((natural_below~zero f) zero_·) =¨_both
+        (j rest {k ^ (k natural_below~next) f}) +) =·
         (((j natural_below~next) f) zero_+)
   }
 
@@ -167,11 +164,8 @@ show let kronecker_·
   : [@: carrier semiring; @n: ℕ; i, j: n natural_below; a: carrier;
     (a · (i kronecker j)) = ((j kronecker i) · a)]
   ^ match i, j {
-    natural_below~zero, natural_below~zero ^
-      (a ·_one) transit ((a one_·) symmetry),
-    natural_below~zero, _ natural_below~next ^
-      (a ·_zero) transit ((a zero_·) symmetry),
-    _ natural_below~next, natural_below~zero ^
-      (a ·_zero) transit ((a zero_·) symmetry),
+    natural_below~zero,    natural_below~zero    ^ (a ·_one) =·/ (a one_·),
+    natural_below~zero,    _ natural_below~next  ^ (a ·_zero) =·/ (a zero_·),
+    _ natural_below~next,  natural_below~zero    ^ (a ·_zero) =·/ (a zero_·),
     i′ natural_below~next, j′ natural_below~next ^ i′ kronecker_· j′ a
   }

@@ -8,7 +8,7 @@ bring oid/semigroupoid.tung
 
 # the yoneda lemma for a functor `F` from any category to the category of
 # functions: a natural transformation from the morphisms out of `a` to `F` is
-# determined by one value of `a F.object`, its image of `identity`, and every
+# determined by one value of `a F.object`, its image of `→1`, and every
 # such value giveth one. on types the category is that of functions and
 # every `F functor` giveth the functor `F to_⇒`, so `option yoneda ℤ` is
 # the components of the transformations to `option to_⇒`.
@@ -21,10 +21,10 @@ show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
 ## the morphisms from `a`: a functor to the category of functions taking each
 ## object `b` to `a → b` and each morphism to composing with it.
 show let hom_⇒: [@: object category; a: object; object ⇒ *] ^ comatch {
-  object          ^ a →,
-  g map           ^ _ semigroupoid~▽ g,
-  identity_map @b ^ ▽_identity extend,
-  g ▽_map h       ^ {f ^ (f ▽_▽ g h) symmetry} extend
+  object     ^ a →,
+  g map      ^ _ →· g,
+  →1_map @b  ^ →·_→1 extend,
+  g →·_map h ^ {f ^ (f →·_→· g h) =/} extend
 }
 
 ## the transformation that a value giveth: map it by each morphism.
@@ -40,32 +40,29 @@ show let lift_⇛
     (a hom_⇒) ⇛ F]
   ^ comatch {
     b main f        ^ f (v lift),
-    g natural @b @c ^ {f ^ {e ^ v e} leibnitz (f F.▽_map g)} extend
+    g natural @b @c ^ {f ^ (f F.→·_map g) =¨ {e ^ v e}} extend
   }
 
-## the value that a transformation determineth: its image of `identity`.
+## the value that a transformation determineth: its image of `→1`.
 show let unlift
   : [@: object category; @F: [object; *]; @a: object; n: F yoneda a; a F]
-  ^ category~identity n
+  ^ →1 n
 
 ## lifting a value and taking it back giveth the value.
 show let unlift_lift
   : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
     ((v lift) unlift) = v]
-  ^ {e ^ v e} leibnitz (F.identity_map @a)
+  ^ (F.→1_map @a) =¨ {e ^ v e}
 
 ## a natural transformation's components are the lift of its own value,
-## its component at `a` applied to `identity`.
+## its component at `a` applied to `→1`.
 show let lift_unlift
   : [@: object category; @F: object ⇒ *; @a: object; n: (a hom_⇒) ⇛ F;
-    ((category~identity (a n.main)) lift) = @(F.object yoneda a) {
-      @b ^ b n.main
-    }]
+    ((→1 (a n.main)) lift) = @(F.object yoneda a) {@b ^ b n.main}]
   ^ {
     @b ^ {
       f ^
-        ({h ^ category~identity h} leibnitz ((f (n.natural @a @b)) symmetry))
-          transit ((b n.main) leibnitz (f identity_▽))
+        (((f (n.natural @a @b)) =/) =¨ {h ^ →1 h}) =· ((f →1_→·) =¨ (b n.main))
     } extend
   } extend_implicit
 
@@ -75,15 +72,14 @@ show let lift_unlift
 ## two objects that represent `F` are isomorphic by `unique`.
 show let representation: [@: object category; F: object ⇒ *; *] ^ 𝟙 universal F
 
-## the morphisms from `a` are represented by `a` and `identity`: each morphism
-## from `a` is `identity` followed by itself.
+## the morphisms from `a` are represented by `a` and `→1`: each morphism
+## from `a` is `→1` followed by itself.
 show let hom_⇒_representation
   : [@: object category; @a: object; (a hom_⇒) representation]
   ^ comatch {
     object                      ^ a,
-    _ morphism                  ^ category~identity,
+    _ morphism                  ^ →1,
     f factor                    ^ only f,
-    f factor_through            ^ {o: 𝟙 ^ (only f) identity_▽} extend,
-    f factor_unique g factoring ^
-      ((g identity_▽) symmetry) transit ({e ^ only e} leibnitz factoring)
+    f factor_through            ^ {o: 𝟙 ^ (only f) →1_→·} extend,
+    f factor_unique g factoring ^ (g →1_→·) =/· (factoring =¨ {e ^ only e})
   }

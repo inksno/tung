@@ -22,7 +22,7 @@ bizen: [@n: ℕ; (n natural_below) hath_to ℕ] { convert ^ to_ℕ }
 
 ## a value of `n natural_below` lieth below `n`.
 show let to_<: [@n: ℕ; i: n natural_below; (i to @ℕ) < n] ^ match i {
-  zero   ^ reflect,
+  zero   ^ =1,
   j next ^ j to_<
 }
 
@@ -37,8 +37,8 @@ show let bound: [n, k: ℕ; below: k < n; n natural_below] ^ match n, k {
 show let bound_to: [n, k: ℕ; below: k < n; ((n bound k below) to @ℕ) = k]
   ^ match n, k {
     0,              _              ^ match below {},
-    _ natural~next, 0              ^ reflect,
-    m natural~next, j natural~next ^ natural~next leibnitz (m bound_to j below)
+    _ natural~next, 0              ^ =1,
+    m natural~next, j natural~next ^ (m bound_to j below) =¨ natural~next
   }
 
 ## the value `a` put before the values `v`.
@@ -60,10 +60,10 @@ show let last: [n: ℕ; (n natural~next) natural_below] ^ match n {
 show let to_injective
   : [@n: ℕ; i, j: n natural_below; equal: (i to @ℕ) = (j to @ℕ); i = j]
   ^ match i, j {
-    zero,    zero    ^ reflect,
-    zero,    _ next  ^ match ({c ^ c ≍ 0} leibnitz equal) {},
-    _ next,  zero    ^ match ({c ^ c ≍ 0} leibnitz equal) {},
-    i′ next, j′ next ^ next leibnitz (i′ to_injective j′ (equal next_injective))
+    zero,    zero    ^ =1,
+    zero,    _ next  ^ match (equal =¨ {c ^ c ≍ 0}) {},
+    _ next,  zero    ^ match (equal =¨ {c ^ c ≍ 0}) {},
+    i′ next, j′ next ^ (i′ to_injective j′ (equal next_injective)) =¨ next
   }
 
 ## the number `k` below `n next`, or `0` when `k` is above `n`.
@@ -75,16 +75,16 @@ let clamp: [n, k: ℕ; (n natural~next) natural_below] ^ match n, k {
 
 let clamp_to: [n, k: ℕ; below: k < (n natural~next); ((n clamp k) to @ℕ) = k]
   ^ match n, k {
-    0,              0              ^ reflect,
-    _ natural~next, 0              ^ reflect,
+    0,              0              ^ =1,
+    _ natural~next, 0              ^ =1,
     0,              _ natural~next ^ match below {},
-    m natural~next, j natural~next ^ natural~next leibnitz (m clamp_to j below)
+    m natural~next, j natural~next ^ (m clamp_to j below) =¨ natural~next
   }
 
 ## numbers that are not equal compare `nay`.
 let ≭: [a, b: ℕ; apart: a ≠ b; (a ≍ b) = nay] ^ (a ≍ b) inspect @𝟚 @(_ = nay) {
   yea, equal ^ ((a ≍_= b equal) apart) initial,
-  nay, _     ^ reflect
+  nay, _     ^ =1
 }
 
 ## the pigeonhole principle on numbers: no `f` taketh the numbers up to `n` to
@@ -96,11 +96,10 @@ let pigeonhole_ℕ
     inject: [i, j: ℕ; i < (n natural~next); j < (n natural~next); (i f) = (j f);
       i = j]; 𝟘]
   ^ match n {
-    0              ^ match (0 into reflect) {},
+    0              ^ match (0 into =1) {},
     m natural~next ^ (
       let t ^ m natural~next
-      let up: [i: ℕ; held: i < t; i < (t natural~next)]
-        ^ i <_transit t (t natural~next) held (t <_next)
+      let up: [i: ℕ; held: i < t; i < (t natural~next)] ^ held <· (t <_next)
       let top_unique: [i: ℕ; held: i < t; equal: (i f) = (t f); 𝟘]
         ^ t <_self
           ((i inject t (i up held) (t <_next) equal) rewrite @ℕ @i @t @(_ < t)
@@ -111,8 +110,7 @@ let pigeonhole_ℕ
           yea, hit ^
             (t f) ⊑_≭ m (t into (t <_next))
               ((t f) ≭ m {
-                equal ^
-                  i top_unique held (((i f) ≍_= m hit) transit (equal symmetry))
+                equal ^ i top_unique held (((i f) ≍_= m hit) =·/ equal)
               }),
           nay, miss ^ (i f) ⊑_≭ m (i into (i up held)) miss
         }
@@ -124,14 +122,14 @@ let pigeonhole_ℕ
               yea, hit_j ^ {
                 _ ^
                   i inject j (i up below_i) (j up below_j)
-                    (((i f) ≍_= m hit_i) transit (((j f) ≍_= m hit_j) symmetry))
+                    (((i f) ≍_= m hit_i) =·/ ((j f) ≍_= m hit_j))
               },
-              nay, _ ^ {equal ^ (j top_unique below_j (equal symmetry)) initial}
+              nay, _ ^ {equal ^ (j top_unique below_j (equal =/)) initial}
             },
           nay, _ ^
             ((j f) ≍ m) inspect @𝟚 @{c ^ [(i f) = (c if (t f) (j f)); i = j]} {
               yea, _ ^ {equal ^ (i top_unique below_i equal) initial},
-              nay, _ ^ i inject j (i up below_i) (j up below_j) _
+              nay, _ ^ i inject j (i up below_i) (j up below_j)
             }
         }
       yield m pigeonhole_ℕ g into_g inject_g
@@ -146,11 +144,10 @@ show let pigeonhole
   ^ (
     let h: [ℕ; ℕ] ^ {k ^ ((n clamp k) f) to @ℕ}
     yield n pigeonhole_ℕ h {k, _ ^ ((n clamp k) f) to_<} {
-      k, l, below_k, below_l, equal ^ >{transit,
-        (n clamp_to k below_k) symmetry,
-        (to @ℕ) leibnitz
-          ((n clamp k) inject (n clamp l)
-            (((n clamp k) f) to_injective ((n clamp l) f) equal)),
+      k, l, below_k, below_l, equal ^ >{=·,
+        (n clamp_to k below_k) =/,
+        ((n clamp k) inject (n clamp l)
+          (((n clamp k) f) to_injective ((n clamp l) f) equal)) =¨ (to @ℕ),
         n clamp_to l below_l
       }
     }

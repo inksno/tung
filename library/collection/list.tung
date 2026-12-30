@@ -24,73 +24,76 @@ bring oid/category.tung
 bring oid/semigroupoid.tung
 bring type/option.tung
 
+show ¨, ¨_→1, ¨_¨
+
+have A hath_≍
+
 ## finite linked lists.
 show type list: [A: *; *] {
-  empty: A list,
-  ‥    : [A; A list; A list]
+  ∅: A list,
+  ‥: [A; A list; A list]
 }
 
-let containeth: [@: A hath_≍; A list; A; 𝟚] ^ {
-  empty,            _ ^ nay,
+let containeth: [A list; A; 𝟚] ^ {
+  ∅,                _ ^ nay,
   first ‥ leftover, a ^ (a ≍ first) if yea (leftover containeth a)
 }
 
-bizen: [@: A hath_≍; (A list) hath_∋ A] { ∋ ^ containeth }
+bizen: [(A list) hath_∋ A] { ∋ ^ containeth }
 
 ## `count` integers from start.
 let count_up: [ℤ; ℕ; ℤ list] ^ {
-  _,     0      ^ empty,
+  _,     0      ^ ∅,
   start, n next ^ start ‥ (start + +1 $ count_up n)
 }
 
 ## integer range from start up to stop, excluding stop.
 show let till: [start, stop: ℤ; ℤ list] ^ match (start -+ stop) to @(ℕ option) {
-  none       ^ empty,
+  none       ^ ∅,
   count some ^ start count_up count
 }
 
 let append: [@A: *; A list; A list; A list] ^ {
-  empty,            l ^ l,
+  ∅,                l ^ l,
   first ‥ leftover, l ^ first ‥ (leftover append l)
 }
 
 bizen: [@A: *; (A list) semigroup_·] {
   ·            ^ append,
-  l₀ ·_· l₁ l₂ ^ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} recur list reflect {
-    first, _, held ^ (first ‥) leibnitz held
+  l₀ ·_· l₁ l₂ ^ {l ^ ((l · l₁) · l₂) = (l · (l₁ · l₂))} recur list =1 {
+    first, _, held ^ held =¨ (first ‥)
   } l₀
 }
 
 bizen: [@A: *; (A list) monoid_·] {
-  one     ^ empty,
-  _ one_· ^ reflect,
-  l ·_one ^ {l ^ (l · empty) = l} recur list reflect {
-    first, _, held ^ (first ‥) leibnitz held
-  } l
+  one     ^ ∅,
+  _ one_· ^ =1,
+  l ·_one ^ {l ^ (l · ∅) = l} recur list =1 {first, _, held ^ held =¨ (first ‥)}
+    l
 }
 
-## `f` of each value of a list. it is the `map` of `list`, written `l ¨ f`.
-show let ¨: [@A, @B: *; A list; [A; B]; B list] ^ {
-  empty,            _ ^ empty,
-  first ‥ leftover, f ^ (first f) ‥ (leftover ¨ f)
+let map: [@A, @B: *; A list; [A; B]; B list] ^ {
+  ∅,                _ ^ ∅,
+  first ‥ leftover, f ^ (first f) ‥ (leftover map f)
 }
 
 bizen: list functor {
-  map               ^ ¨,
-  l identity_map @A ^ {l: A list ^ (l ¨ identity) = l} recur list reflect {
-    first, _, held ^ (first ‥) leibnitz held
+  ¨         ^ map,
+  l ¨_→1 @A ^ {l: A list ^ (l ¨ →1) = l} recur list =1 {
+    first, _, held ^ held =¨ (first ‥)
   } l,
-  l map_map @A f g ^ {l: A list ^ <{¨, l, f, g} = (l ¨ (f ▽ g))} recur list
-    reflect {first, _, held ^ ((first f $ g) ‥) leibnitz held} l
+  l ¨_¨ @A f g ^ {l: A list ^ <{¨, l, f, g} = (l ¨ (f →· g))} recur list =1 {
+    first, _, held ^ held =¨ ((first f $ g) ‥)
+  } l
 }
 
 let apply: [@A, @B: *; A list; [A; B] list; B list] ^ {
-  _, empty            ^ empty,
+  _, ∅                ^ ∅,
   l, first ‥ leftover ^ (l ¨ first) append (l apply leftover)
 }
 
 let flat: [@A: *; (A list) list; A list] ^ {
-  empty            ^ empty,
+  ∅                ^ ∅,
   first ‥ leftover ^ first append (leftover flat)
 }
 
@@ -99,10 +102,10 @@ let bind_·
   : [@A, @B: *; l₀, l₁: A list; f: [A; B list];
     (((l₀ · l₁) ¨ f) flat) = (((l₀ ¨ f) flat) · ((l₁ ¨ f) flat))]
   ^ match l₀ {
-    empty  ^ reflect,
+    ∅      ^ =1,
     a ‥ a… ^
-      (((a f) ·) leibnitz (a… bind_· l₁ f)) transit
-        (((a f) ·_· ((a… ¨ f) flat) ((l₁ ¨ f) flat)) symmetry)
+      ((a… bind_· l₁ f) =¨ ((a f) ·)) =·/
+        ((a f) ·_· ((a… ¨ f) flat) ((l₁ ¨ f) flat))
   }
 
 ## binding twice is binding once to the bound continuation.
@@ -110,35 +113,36 @@ let bind_bind
   : [@A, @B, @C: *; l: A list; f: [A; B list]; g: [B; C list];
     ((((l ¨ f) flat) ¨ g) flat) = ((l ¨ {a ^ ((a f) ¨ g) flat}) flat)]
   ^ match l {
-    empty  ^ reflect,
+    ∅      ^ =1,
     a ‥ a… ^
-      ((a f) bind_· ((a… ¨ f) flat) g) transit
-        (((((a f) ¨ g) flat) ·) leibnitz (a… bind_bind f g))
+      ((a f) bind_· ((a… ¨ f) flat) g) =·
+        ((a… bind_bind f g) =¨ ((((a f) ¨ g) flat) ·))
   }
 
 bizen: list monad {
-  a unit        ^ a ‥ empty,
+  a unit        ^ a ‥ ∅,
   apply         ^ apply,
   flat          ^ flat,
-  a unit_bind f ^ {l ^ (l · empty) = l} recur list reflect {
-    first, _, held ^ (first ‥) leibnitz held
+  a unit_bind f ^ {l ^ (l · ∅) = l} recur list =1 {
+    first, _, held ^ held =¨ (first ‥)
   } (a f),
-  l map_unit_flat ^ {l ^ (l ¨ unit $ flat) = l} recur list reflect {
-    first, _, held ^ (first ‥) leibnitz held
+  l ¨_unit_flat ^ {l ^ (l ¨ unit $ flat) = l} recur list =1 {
+    first, _, held ^ held =¨ (first ‥)
   } l,
-  l apply_identity_unit @A ^ {l: A list ^ (l apply (identity unit)) = l} recur
-    list reflect {first, _, held ^ (first ‥) leibnitz held} l,
-  _ unit_apply_unit _  ^ reflect,
+  l apply_→1_unit @A ^ {l: A list ^ (l apply (→1 unit)) = l} recur list =1 {
+    first, _, held ^ held =¨ (first ‥)
+  } l,
+  _ unit_apply_unit _  ^ =1,
   l apply_apply @A f g ^ {
-    l: A list ^ <{apply, l, f unit, g unit} = (l apply (f ▽ g $ unit))
-  } recur list reflect {first, _, held ^ ((first f $ g) ‥) leibnitz held} l,
+    l: A list ^ <{apply, l, f unit, g unit} = (l apply (f →· g $ unit))
+  } recur list =1 {first, _, held ^ held =¨ ((first f $ g) ‥)} l,
   a unit_apply @A @B l ^ {l: [A; B] list ^ ((a unit) apply l) = (l ¨ (a ▶))}
-    recur list reflect {first, _, held ^ ((a first) ‥) leibnitz held} l,
+    recur list =1 {first, _, held ^ held =¨ ((a first) ‥)} l,
   bind_bind ^ bind_bind
 }
 
 let sift: [@A: *; A list; [A; 𝟚]; A list] ^ {
-  empty,            _ ^ empty,
+  ∅,                _ ^ ∅,
   first ‥ leftover, f ^ match first f {
     yea ^ first ‥ (leftover sift f),
     nay ^ leftover sift f
@@ -153,38 +157,38 @@ show let each: [@A: *; @: F applicative; l: A list; doing: [A; 𝟙 F]; 𝟙 F]
 
 ## first list member, if present.
 show let head: [@A: *; A list; A option] ^ {
-  empty     ^ none,
+  ∅         ^ none,
   first ‥ _ ^ first some
 }
 
 ## list without its first member, if present.
 show let tail: [@A: *; A list; (A list) option] ^ {
-  empty        ^ none,
+  ∅            ^ none,
   _ ‥ leftover ^ leftover some
 }
 
 show let behead: [@A: *; A list; (A ∧ (A list)) option] ^ {
-  empty            ^ none,
+  ∅                ^ none,
   first ‥ leftover ^ (first ⸴ leftover) some
 }
 
 ## first count members.
 show let take: [@A: *; A list; ℕ; A list] ^ {
   _,                0;
-  empty,            _ ^ empty,
+  ∅,                _ ^ ∅,
   first ‥ leftover, n ^ first ‥ (leftover take (n ∸ 1))
 }
 
 ## list after ridding count members.
 show let drop: [@A: *; A list; ℕ; A list] ^ {
   l,            0 ^ l,
-  empty,        _ ^ empty,
+  ∅,            _ ^ ∅,
   _ ‥ leftover, n ^ leftover drop (n ∸ 1)
 }
 
 ## first member accepted by a predicate.
 show let find: [@A: *; A list; [A; 𝟚]; A option] ^ {
-  empty,            _ ^ none,
+  ∅,                _ ^ none,
   first ‥ leftover, f ^ match first f {
     yea ^ first some,
     nay ^ leftover find f
@@ -192,12 +196,12 @@ show let find: [@A: *; A list; [A; 𝟚]; A option] ^ {
 }
 
 let gather₀: [@A, @B: *; A list; B; [A; B; B]; B] ^ {
-  empty,            b, _ ^ b,
+  ∅,                b, _ ^ b,
   first ‥ leftover, b, f ^ first f (leftover gather₀ b f)
 }
 
 let gather₁: [@A, @B: *; A list; B; [B; A; B]; B] ^ {
-  empty,            b, _ ^ b,
+  ∅,                b, _ ^ b,
   first ‥ leftover, b, f ^ leftover gather₁ (b f first) f
 }
 
@@ -207,7 +211,7 @@ bizen: list catamorphism {
 }
 
 let traverse: [@: M applicative; @A, @B: *; A list; [A; B M]; (B list) M] ^ {
-  empty,            _ ^ empty unit,
+  ∅,                _ ^ ∅ unit,
   first ‥ leftover, f ^ (first f) lift₂ (leftover traverse f) ‥
 }
 
@@ -218,17 +222,17 @@ bizen: [@A: *; (A list) hath_cardinality] {
 }
 
 show let reverse: [@A: *; l: A list; A list]
-  ^ l gather₁ empty {outcome, a ^ a ‥ outcome}
+  ^ l gather₁ ∅ {outcome, a ^ a ‥ outcome}
 
 show let zip: [@A, @B: *; A list; B list; (A ∧ B) list] ^ {
-  empty,  _;
-  _,      empty  ^ empty,
+  ∅,      _;
+  _,      ∅      ^ ∅,
   a ‥ a…, b ‥ b… ^ (a ⸴ b) ‥ (a… zip b…)
 }
 
 ## member at a zero-based index, if present.
 show let at: [@A: *; l: A list; index: ℕ; A option] ^ match l drop index {
-  empty     ^ none,
+  ∅         ^ none,
   first ‥ _ ^ first some
 }
 
@@ -237,53 +241,52 @@ show let last: [@A: *; l: A list; A option] ^ l gather₁ none {_, a ^ a some}
 
 ## repeat a value count times.
 show let replicate: [@A: *; A; ℕ; A list] ^ {
-  _, 0      ^ empty,
+  _, 0      ^ ∅,
   a, n next ^ a ‥ (a replicate n)
 }
 
 ## split values accepted and forsaken by a predicate.
 show let shed: [@A: *; l: A list; f: [A; 𝟚]; (A list) ∧ (A list)]
-  ^ l gather₀ (empty ⸴ empty) {
+  ^ l gather₀ (∅ ⸴ ∅) {
     a, accepted ⸴ forsaken ^
       (a f) if ((a ‥ accepted) ⸴ forsaken) (accepted ⸴ (a ‥ forsaken))
   }
 
 ## split a list of products into two lists.
 show let unzip: [@A, @B: *; pairs: (A ∧ B) list; (A list) ∧ (B list)]
-  ^ pairs gather₀ (empty ⸴ empty) {a ⸴ b, a… ⸴ b… ^ (a ‥ a…) ⸴ (b ‥ b…)}
+  ^ pairs gather₀ (∅ ⸴ ∅) {a ⸴ b, a… ⸴ b… ^ (a ‥ a…) ⸴ (b ‥ b…)}
 
 ## lists are the same when they have the same length and the same values in
 ## order.
-let equal_computed: [@: A hath_≍; A list; A list; 𝟚] ^ {
-  empty,  empty  ^ yea,
+let equal_computed: [A list; A list; 𝟚] ^ {
+  ∅,      ∅      ^ yea,
   a ‥ a…, b ‥ b… ^ (a ≍ b) if (a… equal_computed b…) nay,
   _,      _      ^ nay
 }
 
-bizen: [@: A hath_≍; (A list) hath_≍] { ≍ ^ equal_computed }
+bizen: [(A list) hath_≍] { ≍ ^ equal_computed }
 
 let ≍_=
   : [@: A ≍_to_=; l₀, l₁: A list; held: (l₀ equal_computed l₁) = yea; l₀ = l₁]
   ^ match l₀, l₁ {
-    empty,  empty  ^ reflect,
+    ∅,      ∅      ^ =1,
     a ‥ a…, b ‥ b… ^
-      ((_ ‥ a…) leibnitz
-        (a equal_computed_to_equal~≍_= b
-          ((a ≍ b) yea_if_fore (a… equal_computed b…) held))) transit
-        ((b ‥) leibnitz
-          (a… ≍_= b… ((a ≍ b) yea_if_hind (a… equal_computed b…) held))),
-    empty, _ ‥ _ ^ match held {},
-    _ ‥ _, empty ^ match held {}
+      ((a equal_computed_to_equal~≍_= b
+        ((a ≍ b) yea_if_fore (a… equal_computed b…) held)) =¨ (_ ‥ a…)) =·
+        ((a… ≍_= b… ((a ≍ b) yea_if_hind (a… equal_computed b…) held)) =¨
+          (b ‥)),
+    ∅,     _ ‥ _ ^ match held {},
+    _ ‥ _, ∅     ^ match held {}
   }
 
-let ≍_reflect: [@: A ≍_to_=; l: A list; (l equal_computed l) = yea] ^ match l {
-  empty  ^ reflect,
+let ≍1: [@: A ≍_to_=; l: A list; (l equal_computed l) = yea] ^ match l {
+  ∅      ^ =1,
   a ‥ a… ^
-    (_ if (a… equal_computed a…) nay) yea_transport
-      ((a equal_computed_to_equal~≍_reflect) symmetry) (a… ≍_reflect)
+    (((a equal_computed_to_equal~≍1) =/) =¨ (_ if (a… equal_computed a…) nay))
+      =/· (a… ≍1)
 }
 
 bizen: [@: A ≍_to_=; (A list) ≍_to_=] {
-  ≍_=       ^ ≍_=,
-  ≍_reflect ^ ≍_reflect
+  ≍_= ^ ≍_=,
+  ≍1  ^ ≍1
 }

@@ -33,14 +33,14 @@ bizen: 𝟚 semiring {
     nay, nay;
     nay, yea;
     yea, nay;
-    yea, yea ^ reflect
+    yea, yea ^ =1
   },
   ·_+ ^ {
     nay, _,   _;
     yea, nay, nay;
     yea, nay, yea;
     yea, yea, nay;
-    yea, yea, yea ^ reflect
+    yea, yea, yea ^ =1
   },
   +_· ^ {
     nay, nay, nay;
@@ -50,11 +50,11 @@ bizen: 𝟚 semiring {
     yea, nay, nay;
     yea, nay, yea;
     yea, yea, nay;
-    yea, yea, yea ^ reflect
+    yea, yea, yea ^ =1
   },
-  _ zero_· ^ reflect,
+  _ zero_· ^ =1,
   ·_zero   ^ {
     nay;
-    yea ^ reflect
+    yea ^ =1
   }
 }

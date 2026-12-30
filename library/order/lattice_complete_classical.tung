@@ -21,11 +21,7 @@ bundle decided: [A: *; *] {
 
 let decide: [@A: *; A_is_proposition: A is_proposition; A decided]
   ^ match A_is_proposition ∨_¬ {
-    a inject₀ ^ comatch {
-      main     ^ yea,
-      to_yea   ^ {_ ^ reflect},
-      from_yea ^ {_ ^ a}
-    },
+    a inject₀  ^ comatch { main ^ yea, to_yea ^ {_ ^ =1}, from_yea ^ {_ ^ a} },
     no inject₁ ^ comatch {
       main     ^ nay,
       to_yea   ^ {a ^ match a no {}},
@@ -52,9 +48,9 @@ bizen: 𝟚 lattice_complete {
   },
   f ⨆_≤ a each ^ {
     held ^
-      (≍_to_=_is_set =_is_proposition) out {
+      (held (f some_yea).from_yea) out (≍_to_=_is_set =_is_proposition) {
         some: f yea_exist ^ some.held (some.index each)
-      } (held (f some_yea).from_yea)
+      }
   },
   f ⨅          ^ (f every_yea).main,
   f ⨅_≤ i      ^ {held ^ i (held (f every_yea).from_yea)},

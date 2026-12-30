@@ -7,10 +7,10 @@ bring oid/category/limit.tung
 
 ## the empty diagram in the category on `object`.
 show let diagram: [@: object category; 𝟘 ⇒ object] ^ comatch {
-  a object        ^ match a {},
-  map @a          ^ match a {},
-  identity_map @a ^ match a {},
-  ▽_map @a        ^ match a {}
+  a object  ^ match a {},
+  map @a    ^ match a {},
+  →1_map @a ^ match a {},
+  →·_map @a ^ match a {}
 }
 
 ## a terminal object of the category on `object`: a limit of the empty
@@ -29,9 +29,8 @@ show let make
       natural @c ^ match c {}
     },
     c factor               ^ factor @c.apex,
-    _ factor_▽ @c          ^ match c {},
-    g factor_unique @b h _ ^
-      (g factor_unique) transit ((h factor_unique) symmetry)
+    _ factor_→· @c         ^ match c {},
+    g factor_unique @b h _ ^ (g factor_unique) =·/ (h factor_unique)
   }
 
 ## the one morphism from `b` to the apex of a terminal object.

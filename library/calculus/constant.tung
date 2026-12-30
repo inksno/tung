@@ -8,37 +8,39 @@ bring collection/list.tung
 bring equal.tung
 bring logic/or.tung
 
+have R continuum
+
 # a function whose derivative is zero is constant: the integral of zero is the
 # difference of its ends, and of the ends of any constant.
 let constant_≬
-  : [@: R continuum; f: [R; R]; a, b: R; order: a ≤ b;
-    law: {_: R ^ zero} ∂ f a b; (a f) = (b f)]
+  : [f: [R; R]; a, b: R; order: a ≤ b; law: {_: R ^ zero} ∂ f a b;
+    (a f) = (b f)]
   ^ (
     let level: [R; R] ^ {_ ^ zero}
     let level_law: level ∂ level a b ^ zero ∂_constant a b
     let level_continuous ^ level ∂_continuous level a b level_law
-    let equal: ((b f) + ((a f) -)) = (zero + (zero -))
-      ^ ((f ∂_∫ level a b order law level_continuous) symmetry) transit
+    let equal: ((b f) +- (a f)) = (zero + (zero -))
+      ^ (f ∂_∫ level a b order law level_continuous) =/·
         (level ∂_∫ level a b order level_law level_continuous)
-    yield >{transit,
-      >{‥, a f, b f, list~empty} solve v₀ (v₁ + ((v₁ + (v₀ -)) -)) reflect,
-      {w ^ (b f) + (w -)} leibnitz equal,
-      >{‥, b f, list~empty} solve (v₀ + ((zero + (zero -)) -)) v₀ reflect
+    yield >{=·,
+      >{‥, a f, b f, ∅} solve v₀ (v₁ +- (v₁ +- v₀)) =1,
+      equal =¨ {w ^ (b f) +- w},
+      >{‥, b f, ∅} solve (v₀ +- (zero + (zero -))) v₀ =1
     }
   )
 
 ## a function whose derivative is zero from `a` to `b` is equal at both.
 show let constant
-  : [@: R continuum; g, f: [R; R]; a, b: R; order: a ≤ b; law: g ∂ f a b;
+  : [g, f: [R; R]; a, b: R; order: a ≤ b; law: g ∂ f a b;
     level: [x: R; (x g) = zero]; (a f) = (b f)]
   ^ f constant_≬ a b order
     ((level extend) rewrite @[R; R] @g @{_ ^ zero} @(_ ∂ f a b) law)
 
 ## one whose derivative is zero everywhere is equal at any two values.
 show let constant_everywhere
-  : [@: R continuum; g, f: [R; R]; law: [a, b: R; g ∂ f a b];
-    level: [x: R; (x g) = zero]; a, b: R; (a f) = (b f)]
+  : [g, f: [R; R]; law: [a, b: R; g ∂ f a b]; level: [x: R; (x g) = zero];
+    a, b: R; (a f) = (b f)]
   ^ match a ≤_either b {
     held inject₀ ^ g constant f a b held (a law b) level,
-    held inject₁ ^ (g constant f b a held (b law a) level) symmetry
+    held inject₁ ^ (g constant f b a held (b law a) level) =/
   }

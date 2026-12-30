@@ -10,7 +10,7 @@ type circle: * {
 ## between the point rows' results: here `loop` twice.
 let double: [circle; circle] ^ {
   base   ^ base,
-  i loop ^ i (loop transit loop)
+  i loop ^ i (loop ≡· loop)
 }
 
 ## a suspension hath a meridian from north to south for each value.

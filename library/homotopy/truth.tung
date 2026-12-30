@@ -7,6 +7,8 @@ bring homotopy/fibre.tung
 bring homotopy/path.tung
 bring homotopy/quotient.tung
 
+have A ≍_to_=
+
 # truth values. a type is a proposition when any two of its values are joined
 # by a path, and `truth` gathereth the propositions. it is a set, so a
 # relation that respecteth a quotient's relation may leave the quotient for
@@ -53,19 +55,19 @@ show let =_is_proposition
   : [@A: *; A_is_set: A is_set; @a, @b: A; (a = b) is_proposition]
   ^ {
     e, e′ ^
-      ((((e =_to_≡_to_=) =_to_≡) path~symmetry) path~transit
-        (≡_to_= path~leibnitz (a A_is_set b (e =_to_≡) (e′ =_to_≡))))
-        path~transit ((e′ =_to_≡_to_=) =_to_≡)
+      (((e =_to_≡_to_=) =_to_≡) ≡/·
+        ((a A_is_set b (e =_to_≡) (e′ =_to_≡)) ≡¨ ≡_to_=)) ≡·
+        ((e′ =_to_≡_to_=) =_to_≡)
   }
 
 ## the path that a lawful `≍` giveth between values it findeth equal.
-let collapse_held: [@: A ≍_to_=; a, b: A; (a ≍ b) holdeth; a ≡ b] ^ {
+let collapse_held: [a, b: A; (a ≍ b) holdeth; a ≡ b] ^ {
   held ^ (a ≍_= b ((a ≍ b) holdeth_to held)) =_to_≡
 }
 
 ## `≍` findeth the ends of a path equal.
-let collapse_holdeth: [@: A ≍_to_=; a, b: A; a ≡ b; (a ≍ b) holdeth] ^ {
-  p ^ {i ^ (a ≍ (i p)) holdeth} transport ((a ≍ a) holdeth_from (a ≍_reflect))
+let collapse_holdeth: [a, b: A; a ≡ b; (a ≍ b) holdeth] ^ {
+  p ^ {i ^ (a ≍ (i p)) holdeth} transport ((a ≍ a) holdeth_from (a ≍1))
 }
 
 ## a type is a set when some relation of propositions holdeth of just the
@@ -78,10 +80,9 @@ show let relation_to_set
     a, b, p, q ^ (
       let again: [b: A; p: a ≡ b; a ≡ b] ^ a into b (a from b p)
       let constantly: (b again p) ≡ (b again q)
-        ^ (a into b) path~leibnitz
-          (a R_is_proposition b (a from b p) (a from b q))
+        ^ (a R_is_proposition b (a from b p) (a from b q)) ≡¨ (a into b)
       yield {j ^ {i ^ {k ^ {
-        i = 0 ^ k (a again (a constant)),
+        i = 0 ^ k (a again (a ≡1)),
         i = 1 ^ k (j constantly),
         j = 0 ^ k ((i p) again (i (p meet))),
         j = 1 ^ k ((i q) again (i (q meet)))
@@ -90,9 +91,9 @@ show let relation_to_set
   }
 
 ## a type whose `≍` agreeth with `=` is a set, as hedberg's theorem saith.
-show let ≍_to_=_is_set: [@: A ≍_to_=; A is_set] ^ {a, b ^ (a ≍ b) holdeth}
-  relation_to_set {a, b, p, q ^ ((a ≍ b) holdeth_unique p q) =_to_≡}
-  collapse_held collapse_holdeth
+show let ≍_to_=_is_set: [A is_set] ^ {a, b ^ (a ≍ b) holdeth} relation_to_set {
+  a, b, p, q ^ ((a ≍ b) holdeth_unique p q) =_to_≡
+} collapse_held collapse_holdeth
 
 ## paths of types into a proposition form a proposition: by univalence each
 ## path is the path of its equivalence, and equivalences into a proposition
@@ -101,16 +102,13 @@ show let ≡_is_proposition
   : [@A, @B: *; B_is_proposition: B is_proposition; (A ≡ B) is_proposition]
   ^ {
     u, v ^
-      (((u ≡_to_≃_to_≡) path~symmetry) path~transit
-        (≃_to_≡ path~leibnitz
-          ((u ≡_to_≃) forth_to_≡ (v ≡_to_≃) {
-            i ^ {
-              a ^
-                i
-                  ((a ((u ≡_to_≃) forth)) B_is_proposition
-                    (a ((v ≡_to_≃) forth)))
-            }
-          }))) path~transit (v ≡_to_≃_to_≡)
+      ((u ≡_to_≃_to_≡) ≡/·
+        (((u ≡_to_≃) forth_to_≡ (v ≡_to_≃) {
+          i ^ {
+            a ^
+              i ((a ((u ≡_to_≃) forth)) B_is_proposition (a ((v ≡_to_≃) forth)))
+          }
+        }) ≡¨ ≃_to_≡)) ≡· (v ≡_to_≃_to_≡)
   }
 
 ## a path over a family of propositions joineth any two ends: each point is
@@ -128,8 +126,7 @@ show let fibre_is_proposition
   ^ {
     p, q ^ (
       let u: p.preimage ≡ q.preimage
-        ^ (p.preimage held q.preimage
-          (p.reach equal~transit (q.reach equal~symmetry))) =_to_≡
+        ^ (p.preimage held q.preimage (p.reach =·/ q.reach)) =_to_≡
       yield {
         i ^ comatch {
           preimage ^ i u,

@@ -1,7 +1,7 @@
 bring order/hath_join.tung
 bring order/preorder.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ⊔
+show ≤, ≤_is_proposition, ≤1, ≤·, ⊔
 
 ## a preorder whose every pair hath a least upper bound `⊔`, which is one only
 ## up to `≤` both ways.

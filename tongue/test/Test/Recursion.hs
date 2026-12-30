@@ -25,12 +25,12 @@ wellFoundedTests library example =
       ("three add (zero after)", "three after"),
       ("three shifted", "three"),
       ("(three pack) unpack_count", "three"),
-      ("(three pack) selfsame", "(reflect:(three pack) = (three pack))")
+      ("(three pack) selfsame", "(=1:(three pack) = (three pack))")
     ]
     : [ rejectContaining label "cannot unify" (compile (example ++ source))
       | (label, source) <-
-          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ (m after) again step }} n"),
-            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ^ {_ ^ unary} wellfounded_recur_by {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ m again }} n")
+          [ ("a callback cannot recurse at the same measure", "let bad:[n:unary; unary] ^ n wellfounded_recur_by {_ ^ unary} {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ (m after) again step }}"),
+            ("a callback requires the decrease proof", "let bad:[n:unary; unary] ^ n wellfounded_recur_by {_ ^ unary} {x ^ x} reach {n, again ^ match n { zero ^ zero, m after ^ m again }}")
           ]
       ]
   where
@@ -42,8 +42,8 @@ boundedTests library =
   [ normalisesAll
       "below measures count down by two and over list cardinality"
       (compile "")
-      [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ empty))) total", "6")],
-    evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ empty))) total") Map.empty "eval ok: 6",
+      [("7 halve", "3"), ("(1 ‥ (2 ‥ (3 ‥ ∅))) total", "6")],
+    evalOkWith "the runner computeth library measure recursion" (prelude ++ "yield (1 ‥ (2 ‥ (3 ‥ ∅))) total") Map.empty "eval ok: 6",
     rejectContaining "a number is not below itself" "cannot unify" (compile "let bad: [n: ℕ; n < n] ^ n <_next"),
     rejectContaining "a list is not below its own cardinality" "cannot unify" (compile "let bad: [x: ℕ; l: ℕ list; ((x ‥ l) cardinality) < ((x ‥ l) cardinality)] ^ x ‥_cardinality_< l")
   ]
@@ -58,18 +58,18 @@ boundedTests library =
       bring collection/list_theorem.tung
       bring number/natural.tung
       let halve: [n:ℕ; ℕ] ^
-        {_ ^ ℕ} wellfounded_recur_by {x ^ x} <_wellfounded
+        n wellfounded_recur_by {_ ^ ℕ} {x ^ x} <_wellfounded
           {n, again ^ match n {
             0 ^ 0,
             1 ^ 0,
-            (k next) next ^ (k again (k <_transit (k next) ((k next) next) (k <_next) ((k next) <_next))) + 1
-          }} n
+            (k next) next ^ (k again ((k <_next) <· ((k next) <_next))) + 1
+          }}
       let total: [l:ℕ list; ℕ] ^
-        {_:ℕ list ^ ℕ} wellfounded_recur_by cardinality <_wellfounded
+        l wellfounded_recur_by {_:ℕ list ^ ℕ} cardinality <_wellfounded
           {l, again ^ match l {
-            empty ^ 0,
+            ∅ ^ 0,
             x ‥ leftover ^ x + (leftover again (x ‥_cardinality_< leftover))
-          }} l
+          }}
 
       """
 
@@ -82,10 +82,10 @@ functionRecursionTests library example =
       ("sample deep_accumulate 4", "6"),
       ("3 accumulate 4", "7"),
       ("leaf depth", "1"),
-      ("sample proof", "(reflect:sample = sample)"),
+      ("sample proof", "(=1:sample = sample)"),
       ("fan_sample fan_depth", "2"),
       ("rose_sample height", "2"),
-      ("2 retain reflect", "0")
+      ("2 retain =1", "0")
     ]
     : evalOkWith "the runner computeth pointwise descendant records" (example ++ "yield sample deep_accumulate 4") Map.empty "eval ok: 6"
     : [ rejectContaining label expected (compileFunctions (example ++ source))
@@ -94,7 +94,7 @@ functionRecursionTests library example =
             ("a shadowing function cannot supply descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[x:tree;ℕ] ^ match x {tip ^ 0, _ node children ^ (let children:[ℕ;tree] ^ {_ ^ x} yield (0 children) bad)}"),
             ("a function field must return the decreasing value before a recursive call", "cannot unify [natural~ℕ; natural~ℕ] with natural~ℕ", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ children bad}"),
             ("a generic function input cannot inherit pointwise evidence", "a recursive call must pass a direct child of the matched input", "let bad:[tree;ℕ] ^ {tip ^ 0, _ node children ^ (let run:[call:[ℕ;tree];ℕ] ^ (0 call) bad yield children run)}"),
-            ("a function descendant must retain its actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n fan;ℕ] ^ match x {stop ^ 0, children more ^ match reflect children @0 {stop ^ 1, smaller more ^ 0 bad (reflect smaller @1)}}"),
+            ("a function descendant must retain its actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n fan;ℕ] ^ match x {stop ^ 0, children more ^ match =1 children @0 {stop ^ 1, smaller more ^ 0 bad (=1 smaller @1)}}"),
             ("a recursive name without a decreasing input cannot be passed as a value", "a recursive reference to 'bad' must only be called", "let bad:[ℕ;ℕ] ^ {0 ^ 0, n next ^ (let run ^ bad yield n run)}"),
             ("a partial call cannot omit its structural input", "a recursive call must supply its structural, fixed, and index inputs", "type chain:[ℕ;*] {halt:0 chain, step:[n:ℕ;n chain;(n next) chain]} let bad:[n:ℕ;x:n chain;total:ℕ;ℕ] ^ match x {halt ^ total, k step child ^ (let leftover ^ k bad yield 0 leftover)}")
           ]
@@ -108,7 +108,7 @@ indexRecursionTests library example =
     "constructor-index recursion retaineth fixed domains, dependent results, and quantified inputs"
     (compileIndex (example ++ vectorSource ++ nonemptyDefinitions) >>= validateDefinitions)
     [ (grown ++ " depth", "2"),
-      (grown ++ " copy", "(reflect:" ++ grown ++ " = " ++ grown ++ ")"),
+      (grown ++ " copy", "(=1:" ++ grown ++ " = " ++ grown ++ ")"),
       (grown ++ " accumulate 3", "5"),
       ("0 shifted " ++ grown, "2"),
       (vectorPair ++ " unempty_length", "2"),
@@ -164,20 +164,20 @@ indexMemoTests example =
       | (label, expected, source) <-
           [ ("a constructor-shaped memo call must pass the matching leaf", "a recursive call must pass a direct child of the matched input", "let bad:[k:ℕ;x:(k next) cycle;ℕ] ^ match x {stop up ^ 0,(child down) up ^ 1 bad child}"),
             ("an off-domain memo result cannot be used as the source result", "the indices do not match the declared index shape", "let bad:[0 cycle;ℕ] ^ {stop ^ 0, child down ^ child bad}"),
-            ("a deep indexed recursive call must pass the child's actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n chain;ℕ] ^ match x {empty ^ 0,_ link empty ^ 1,_ link (_ link child) ^ 0 bad child}"),
-            ("an unrelated indexed value carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;v:n chain;other:n chain;ℕ] ^ match v {empty ^ 0,_ link _ ^ other bad other}"),
-            ("a rebuilt indexed root carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;n chain;ℕ] ^ {empty ^ 0,k link child ^ (k link child) bad}")
+            ("a deep indexed recursive call must pass the child's actual index", "a recursive call must pass a direct child of the matched input", "let bad:[n:ℕ;x:n chain;ℕ] ^ match x {∅ ^ 0,_ link ∅ ^ 1,_ link (_ link child) ^ 0 bad child}"),
+            ("an unrelated indexed value carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;v:n chain;other:n chain;ℕ] ^ match v {∅ ^ 0,_ link _ ^ other bad other}"),
+            ("a rebuilt indexed root carrieth no descendant evidence", "a recursive call must pass a direct child of the matched input", "let bad:[@n:ℕ;n chain;ℕ] ^ {∅ ^ 0,k link child ^ (k link child) bad}")
           ]
       ]
   where
     compileMemo = compileAs "dependent_index_memo.tung"
-    chain3 = "(2 link (1 link (0 link empty)))"
+    chain3 = "(2 link (1 link (0 link ∅)))"
     aliases =
       """
       let named_depth:[@n:ℕ;x:n chain;ℕ] ^ match x {
-        empty ^ 0,
+        ∅ ^ 0,
         _ link tail ^ (let alias ^ tail yield match alias {
-          empty ^ 1,
+          ∅ ^ 1,
           _ link child ^ (let known ^ child yield ((known named_depth) next) next)
         })
       }

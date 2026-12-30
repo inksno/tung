@@ -96,8 +96,8 @@ show hath_to
 
 show hath_+, hath_zero, monoid_+, hath_·, hath_one, monoid_·, semiring
 
-show hath_-, -+, ∸, ring, hath_/, /·, hath_÷, ring_division, field, hath_%,
-  euclidean
+show hath_-, -+, +-, ∸, ring, hath_/, /·, ·/, hath_÷, ring_division, field,
+  hath_%, euclidean
 
 show →
 
@@ -129,7 +129,7 @@ show to
 
 show behead_string
 
-show map
+show ¨
 
 show bimap
 
@@ -137,4 +137,4 @@ show unit, apply, lift₂, lift₃, keep_fore, keep_hind
 
 show flat, bind, then, void
 
-show =, reflect, ≠, ¬
+show =, =1, ≠, ¬

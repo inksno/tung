@@ -3,34 +3,33 @@ bring algebra/semiring.tung
 bring equal.tung
 bring number/natural.tung
 
+have carrier monoid_+
+
 ## `n Σ f` addeth the values of `f` at the numbers below `n`, the lowest first.
-show let Σ: [@: carrier monoid_+; ℕ; [ℕ; carrier]; carrier] ^ {
+show let Σ: [ℕ; [ℕ; carrier]; carrier] ^ {
   0,      _ ^ zero,
   m next, f ^ (m Σ f) + (m f)
 }
 
 ## the first value may be taken out, leaving a sum shifted by one.
 show let Σ_first
-  : [@: carrier monoid_+; n: ℕ; f: [ℕ; carrier];
-    ((n next) Σ f) = ((0 f) + (n Σ {i ^ (i next) f}))]
+  : [n: ℕ; f: [ℕ; carrier]; ((n next) Σ f) = ((0 f) + (n Σ {i ^ (i next) f}))]
   ^ match n {
-    0      ^ ((0 f) zero_+) transit (((0 f) +_zero) symmetry),
+    0      ^ ((0 f) zero_+) =·/ ((0 f) +_zero),
     m next ^
-      ((_ + ((m next) f)) leibnitz (m Σ_first f)) transit
+      ((m Σ_first f) =¨ (_ + ((m next) f))) =·
         ((0 f) +_+ (m Σ {i ^ (i next) f}) ((m next) f))
   }
 
 ## families that agree below `n` have one sum.
 show let Σ_agree
-  : [@: carrier monoid_+; n: ℕ; f, g: [ℕ; carrier];
-    agree: [i: ℕ; i < n; (i f) = (i g)]; (n Σ f) = (n Σ g)]
+  : [n: ℕ; f, g: [ℕ; carrier]; agree: [i: ℕ; i < n; (i f) = (i g)];
+    (n Σ f) = (n Σ g)]
   ^ match n {
-    0      ^ reflect,
+    0      ^ =1,
     m next ^
-      ((_ + (m f)) leibnitz
-        (m Σ_agree f g {
-          i, below ^ i agree (i <_transit m (m next) below (m <_next))
-        })) transit (((m Σ g) + _) leibnitz (m agree (m <_next)))
+      ((m Σ_agree f g {i, below ^ i agree (below <· (m <_next))}) =¨
+        (_ + (m f))) =· ((m agree (m <_next)) =¨ ((m Σ g) +))
   }
 
 ## summing two families together is adding their sums.
@@ -38,10 +37,10 @@ show let Σ_+
   : [@: carrier semiring; n: ℕ; f, g: [ℕ; carrier];
     (n Σ {i ^ (i f) + (i g)}) = ((n Σ f) + (n Σ g))]
   ^ match n {
-    0      ^ (zero zero_+) symmetry,
+    0      ^ (zero zero_+) =/,
     m next ^
-      ((_ + ((m f) + (m g))) leibnitz (m Σ_+ f g)) transit
-        ((m Σ f) semiring~+_trade (m Σ g) (m f) (m g))
+      ((m Σ_+ f g) =¨ (_ + ((m f) + (m g)))) =·
+        ((m Σ f) +_trade (m Σ g) (m f) (m g))
   }
 
 ## a sum multiplied by `c` is the sum of each value multiplied by `c`.
@@ -50,25 +49,23 @@ show let Σ_·
     ((n Σ f) · c) = (n Σ {i ^ (i f) · c})]
   ^ match n {
     0      ^ c zero_·,
-    m next ^
-      ((m Σ f) +_· (m f) c) transit ((_ + ((m f) · c)) leibnitz (m Σ_· f c))
+    m next ^ ((m Σ f) +_· (m f) c) =· ((m Σ_· f c) =¨ (_ + ((m f) · c)))
   }
 
 ## the numbers up to `n`, added twice, make `n · (n next)`.
 let gauss_twice
   : [n: ℕ; (((n next) Σ {i ^ i}) + ((n next) Σ {i ^ i})) = (n · (n next))]
   ^ match n {
-    0      ^ reflect,
-    m next ^ >{transit,
-      ((m next) Σ {i ^ i}) semiring~+_trade (m next) ((m next) Σ {i ^ i})
-        (m next),
-      (_ + ((m next) + (m next))) leibnitz (m gauss_twice),
-      ((m · (m next)) +_+ (m next) (m next)) symmetry,
-      (_ + (m next)) leibnitz ((_ + (m next)) leibnitz (m ·_commute (m next)))
+    0      ^ =1,
+    m next ^ >{=·,
+      ((m next) Σ {i ^ i}) +_trade (m next) ((m next) Σ {i ^ i}) (m next),
+      (m gauss_twice) =¨ (_ + ((m next) + (m next))),
+      ((m · (m next)) +_+ (m next) (m next)) =/,
+      <{=¨, m ·_commute (m next), _ + (m next), _ + (m next)}
     }
   }
 
 ## gauss's sum: twice the numbers up to `n` is `n · (n next)`.
 show let gauss: [n: ℕ; (((n next) Σ {i ^ i}) · 2) = (n · (n next))]
-  ^ ((_ + ((n next) Σ {i ^ i})) leibnitz (((n next) Σ {i ^ i}) zero_+)) transit
+  ^ ((((n next) Σ {i ^ i}) zero_+) =¨ (_ + ((n next) Σ {i ^ i}))) =·
     (n gauss_twice)

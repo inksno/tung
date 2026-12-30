@@ -6,6 +6,9 @@ bring order/lattice_complete.tung
 bring order/preimage.tung
 bring relation/function.tung
 
+have A topology
+have B topology
+
 # how well open parts tell values apart. each property is stated as an equality
 # that holdeth when they fail to, and not as open parts found for two unequal
 # values. the two agree in classical logic, as `separate.tung` saith of
@@ -35,53 +38,53 @@ show let hausdorff: [A: *; @: A topology; *]
     near: [f, g: [A; truth]; f open; g open; (a f).main; (b g).main;
       (f ⊓ g) member]; a = b]
 
-show let frechet_to_kolmogorov: [@: A topology; apart: A frechet; A kolmogorov]
-  ^ {a, b, fore, _ ^ a apart b fore}
+show let frechet_to_kolmogorov: [apart: A frechet; A kolmogorov] ^ {
+  a, b, fore, _ ^ a apart b fore
+}
 
-show let hausdorff_to_frechet: [@: A topology; apart: A hausdorff; A frechet]
-  ^ {
-    a, b, within ^
-      a apart b {
-        f, _, f_open, _, a_f, b_g ^ comatch {
-          main ^ b,
-          held ^ (f within f_open a_f) ⸴ b_g
-        }
+show let hausdorff_to_frechet: [apart: A hausdorff; A frechet] ^ {
+  a, b, within ^
+    a apart b {
+      f, _, f_open, _, a_f, b_g ^ comatch {
+        main ^ b,
+        held ^ (f within f_open a_f) ⸴ b_g
       }
-  }
+    }
+}
 
 ## a continuous injection into a separated space separateth its domain.
 show let domain_kolmogorov
-  : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
-    f_injective: f injective; apart: B kolmogorov; A kolmogorov]
+  : [f: [A; B]; f_continuous: f continuous; f_injective: f injective;
+    apart: B kolmogorov; A kolmogorov]
   ^ {
     a, b, fore, hind ^
       a f_injective b
         ((a f) apart (b f) {
-          g, g_open, held ^ (f preimage g) fore (g f_continuous g_open) held
-        } {g, g_open, held ^ (f preimage g) hind (g f_continuous g_open) held})
+          g, g_open, held ^ (g preimage f) fore (g f_continuous g_open) held
+        } {g, g_open, held ^ (g preimage f) hind (g f_continuous g_open) held})
   }
 
 show let domain_frechet
-  : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
-    f_injective: f injective; apart: B frechet; A frechet]
+  : [f: [A; B]; f_continuous: f continuous; f_injective: f injective;
+    apart: B frechet; A frechet]
   ^ {
     a, b, within ^
       a f_injective b
         ((a f) apart (b f) {
-          g, g_open, held ^ (f preimage g) within (g f_continuous g_open) held
+          g, g_open, held ^ (g preimage f) within (g f_continuous g_open) held
         })
   }
 
 show let domain_hausdorff
-  : [@: A topology; @: B topology; f: [A; B]; f_continuous: f continuous;
-    f_injective: f injective; apart: B hausdorff; A hausdorff]
+  : [f: [A; B]; f_continuous: f continuous; f_injective: f injective;
+    apart: B hausdorff; A hausdorff]
   ^ {
     a, b, near ^
       a f_injective b
         ((a f) apart (b f) {
           g, h, g_open, h_open, a_g, b_h ^ (
             let shared
-              ^ (f preimage g) near (f preimage h) (g f_continuous g_open)
+              ^ (g preimage f) near (h preimage f) (g f_continuous g_open)
                 (h f_continuous h_open) a_g b_h
             yield comatch { main ^ shared.main f, held ^ shared.held }
           )

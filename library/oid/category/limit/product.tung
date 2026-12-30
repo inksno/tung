@@ -36,16 +36,16 @@ show let fan
 show let make
   : [@: object category; @a₀, @a₁: object; apex: object; project₀: apex → a₀;
     project₁: apex → a₁; factor: [@b: object; f₀: b → a₀; f₁: b → a₁; b → apex];
-    factor_▽₀: [@b: object; f₀: b → a₀; f₁: b → a₁;
-      ((f₀ factor f₁) ▽ project₀) = f₀];
-    factor_▽₁: [@b: object; f₀: b → a₀; f₁: b → a₁;
-      ((f₀ factor f₁) ▽ project₁) = f₁];
+    factor_→·₀: [@b: object; f₀: b → a₀; f₁: b → a₁;
+      ((f₀ factor f₁) →· project₀) = f₀];
+    factor_→·₁: [@b: object; f₀: b → a₀; f₁: b → a₁;
+      ((f₀ factor f₁) →· project₁) = f₁];
     factor_unique: [@b: object; g, h: b → apex;
-      agree₀: (g ▽ project₀) = (h ▽ project₀);
-      agree₁: (g ▽ project₁) = (h ▽ project₁); g = h]; a₀ × a₁]
+      agree₀: (g →· project₀) = (h →· project₀);
+      agree₁: (g →· project₁) = (h →· project₁); g = h]; a₀ × a₁]
   ^ (project₀ fan project₁) shape~make {b: 𝟘 ^ match b {}} {b: 𝟘 ^ match b {}} {
     c ^ (c.project @(yea source)) factor (c.project @(nay source))
   } {
-    c, yea ^ (c.project @(yea source)) factor_▽₀ (c.project @(nay source)),
-    c, nay ^ (c.project @(yea source)) factor_▽₁ (c.project @(nay source))
+    c, yea ^ (c.project @(yea source)) factor_→·₀ (c.project @(nay source)),
+    c, nay ^ (c.project @(yea source)) factor_→·₁ (c.project @(nay source))
   } {@_, g, h, agree ^ g factor_unique h (yea agree) (nay agree)}

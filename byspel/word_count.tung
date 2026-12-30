@@ -27,8 +27,8 @@ let write_count: [entry: string ∧ ℤ; 𝟙 effect] ^ >{then,
 }
 
 let main: 𝟙 effect ^ arguments bind {
-  list~empty ^ 'usage: tung word_count.tung <file>' write_line,
-  path ‥ _   ^ path file~read $ bind {
+  ∅        ^ 'usage: tung word_count.tung <file>' write_line,
+  path ‥ _ ^ path file~read $ bind {
     message inject₀ ^ 'error:' · message $ write_line,
     content inject₁ ^ content count_words $ entries $ each write_count
   }

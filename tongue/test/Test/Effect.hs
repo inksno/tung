@@ -249,7 +249,7 @@ hostSchemaTests =
 
       """
       [ ("process/outcome.tung", "show bundle process_outcome:* { status:ℤ, errors:string, output:string } "),
-        ("collection/list.tung", "show type list:[A:*; *] { empty:A list, ‥:[A; A list; A list] } "),
+        ("collection/list.tung", "show type list:[A:*; *] { ∅:A list, ‥:[A; A list; A list] } "),
         ("logic/or.tung", "show type ∨:[A:*; B:*; *] { inject₀:[A; A ∨ B], inject₁:[B; A ∨ B] } ")
       ],
     normalisesTo "canonical host constructors may be reordered" (compileProject (SourceModule "host_schema.tung") truthBinding (Map.singleton "finite/two.tung" "show type 𝟚:* { nay:𝟚, yea:𝟚 } ")) "+0 same +0" "yea"
@@ -261,7 +261,7 @@ hostSchemaTests =
       let same:[ℤ; ℤ; 𝟚] ^ 'equal_integer' foreign
 
       """
-    wrongList = "show type list:[A:*; *] { empty:A list, ‥:[ℤ; A list; A list] } "
+    wrongList = "show type list:[A:*; *] { ∅:A list, ‥:[ℤ; A list; A list] } "
     malformed label source modules = rejectContaining label "requireth its catalogued constructors" (compileProject (SourceModule "host_schema.tung") source (Map.fromList modules))
 
 -- main is the example's final declaration.

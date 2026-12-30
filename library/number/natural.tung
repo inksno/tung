@@ -111,105 +111,93 @@ bizen: ℕ hath_% { % ^ divide_remainder }
 bizen: ℕ hath_to string { convert ^ to_string }
 
 # the laws below are proved by induction on the structural models.
-let ⊑_reflect: [a: ℕ; (a ⊑ a) = yea] ^ match a {
-  0       ^ reflect,
-  a′ next ^ a′ ⊑_reflect
+let ⊑1: [a: ℕ; (a ⊑ a) = yea] ^ match a {
+  0       ^ =1,
+  a′ next ^ a′ ⊑1
 }
 
 let ⊑_=: [a, b: ℕ; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
   ^ match a, b {
-    0,       0       ^ reflect,
+    0,       0       ^ =1,
     0,       _ next  ^ match above {},
     _ next,  0       ^ match below {},
-    a′ next, b′ next ^ next leibnitz (a′ ⊑_= b′ below above)
+    a′ next, b′ next ^ (a′ ⊑_= b′ below above) =¨ next
   }
 
-let ⊑_transit: [a, b, c: ℕ; >{⊑, a ⊑ b, b ⊑ c, a ⊑ c} = yea] ^ match a, b, c {
-  0, _, _ ^ match b ⊑ c {
-    yea;
-    nay ^ reflect
-  },
-  _ next,  0,       _ ^ reflect,
-  a′ next, b′ next, 0 ^ match a′ ⊑ b′ {
-    yea;
-    nay ^ reflect
-  },
-  a′ next, b′ next, c′ next ^ a′ ⊑_transit b′ c′
-}
+let ⊑_transit: [a, b, c: ℕ; ab: (a ⊑ b) = yea; bc: (b ⊑ c) = yea; (a ⊑ c) = yea]
+  ^ match a, b, c {
+    0,       _,       _       ^ =1,
+    _ next,  0,       _       ^ match ab {},
+    _ next,  _ next,  0       ^ match bc {},
+    a′ next, b′ next, c′ next ^ a′ ⊑_transit b′ c′ ab bc
+  }
 
 let ⊑_total: [a, b: ℕ; (((a ⊑ b) ≍ nay) ⊑ (b ⊑ a)) = yea] ^ match a, b {
-  0,       _       ^ reflect,
-  _ next,  0       ^ reflect,
+  0,       _       ^ =1,
+  _ next,  0       ^ =1,
   a′ next, b′ next ^ a′ ⊑_total b′
 }
 
 let zero_+: [a: ℕ; (0 + a) = a] ^ match a {
-  0       ^ reflect,
-  a′ next ^ next leibnitz (a′ zero_+)
+  0       ^ =1,
+  a′ next ^ (a′ zero_+) =¨ next
 }
 
 ## adding to a number's next is the next of the sum.
 show let next_+: [a, b: ℕ; ((a next) + b) = ((a + b) next)] ^ match b {
-  0       ^ reflect,
-  b′ next ^ next leibnitz (a next_+ b′)
+  0       ^ =1,
+  b′ next ^ (a next_+ b′) =¨ next
 }
 
 let +_+: [a, b, c: ℕ; ((a + b) + c) = (a + (b + c))] ^ match c {
-  0       ^ reflect,
-  c′ next ^ next leibnitz (a +_+ b c′)
+  0       ^ =1,
+  c′ next ^ (a +_+ b c′) =¨ next
 }
 
 let +_commute: [a, b: ℕ; (a + b) = (b + a)] ^ match b {
-  0       ^ (a zero_+) symmetry,
-  b′ next ^ (next leibnitz (a +_commute b′)) transit ((b′ next_+ a) symmetry)
+  0       ^ (a zero_+) =/,
+  b′ next ^ ((a +_commute b′) =¨ next) =·/ (b′ next_+ a)
 }
 
 ## `(a + b) + (c + d)` regroupeth as `(a + c) + (b + d)`.
 let +_trade: [a, b, c, d: ℕ; ((a + b) + (c + d)) = ((a + c) + (b + d))] ^ (
-  let inner: [(b + (c + d)) = (c + (b + d))] ^ >{transit,
-    (b +_+ c d) symmetry,
-    (_ + d) leibnitz (b +_commute c),
+  let inner: [(b + (c + d)) = (c + (b + d))] ^ >{=·,
+    (b +_+ c d) =/,
+    (b +_commute c) =¨ (_ + d),
     c +_+ b d
   }
-  yield >{transit,
-    a +_+ b (c + d),
-    (a +) leibnitz inner,
-    (a +_+ c (b + d)) symmetry
-  }
+  yield >{=·, a +_+ b (c + d), inner =¨ (a +), (a +_+ c (b + d)) =/}
 )
 
 let zero_·: [a: ℕ; (0 · a) = 0] ^ match a {
-  0       ^ reflect,
+  0       ^ =1,
   a′ next ^ a′ zero_·
 }
 
 let one_·: [a: ℕ; (1 · a) = a] ^ match a {
-  0       ^ reflect,
-  a′ next ^ next leibnitz (a′ one_·)
+  0       ^ =1,
+  a′ next ^ (a′ one_·) =¨ next
 }
 
 let ·_+: [a, b, c: ℕ; (a · (b + c)) = ((a · b) + (a · c))] ^ match c {
-  0       ^ reflect,
-  c′ next ^ ((_ + a) leibnitz (a ·_+ b c′)) transit ((a · b) +_+ (a · c′) a)
+  0       ^ =1,
+  c′ next ^ ((a ·_+ b c′) =¨ (_ + a)) =· ((a · b) +_+ (a · c′) a)
 }
 
 let +_·: [a, b, c: ℕ; ((a + b) · c) = ((a · c) + (b · c))] ^ match c {
-  0       ^ reflect,
-  c′ next ^
-    ((_ + (a + b)) leibnitz (a +_· b c′)) transit
-      ((a · c′) +_trade (b · c′) a b)
+  0       ^ =1,
+  c′ next ^ ((a +_· b c′) =¨ (_ + (a + b))) =· ((a · c′) +_trade (b · c′) a b)
 }
 
 let ·_·: [a, b, c: ℕ; ((a · b) · c) = (a · (b · c))] ^ match c {
-  0       ^ reflect,
-  c′ next ^
-    ((_ + (a · b)) leibnitz (a ·_· b c′)) transit ((a ·_+ (b · c′) b) symmetry)
+  0       ^ =1,
+  c′ next ^ ((a ·_· b c′) =¨ (_ + (a · b))) =·/ (a ·_+ (b · c′) b)
 }
 
 bizen: ℕ order_decidable {
-  ⊑_reflect ^ ⊑_reflect,
-  ⊑_transit ^ ⊑_transit,
-  ⊑_=       ^ ⊑_=
+  ⊑1                ^ ⊑1,
+  ⊑· @a @b @c ab bc ^ a ⊑_transit b c ab bc,
+  ⊑_=               ^ ⊑_=
 }
 
 bizen: ℕ order_total_decidable { ⊑_total ^ ⊑_total }
@@ -217,7 +205,7 @@ bizen: ℕ order_total_decidable { ⊑_total ^ ⊑_total }
 bizen: ℕ monoid_+ {
   +_+      ^ +_+,
   zero_+   ^ zero_+,
-  _ +_zero ^ reflect
+  _ +_zero ^ =1
 }
 
 bizen: ℕ monoid_· {
@@ -231,30 +219,29 @@ bizen: ℕ semiring {
   ·_+       ^ ·_+,
   +_·       ^ +_·,
   a zero_·  ^ a zero_·,
-  _ ·_zero  ^ reflect
+  _ ·_zero  ^ =1
 }
 
 ## boolean equality of naturals agreeth with `=`.
 let ≍_=: [a, b: ℕ; equal: (a ≍ b) = yea; a = b] ^ match a, b {
-  0,       0       ^ reflect,
+  0,       0       ^ =1,
   0,       _ next  ^ match equal {},
   _ next,  0       ^ match equal {},
-  a′ next, b′ next ^ next leibnitz (a′ ≍_= b′ equal)
+  a′ next, b′ next ^ (a′ ≍_= b′ equal) =¨ next
 }
 
-let ≍_reflect: [a: ℕ; (a ≍ a) = yea] ^ match a {
-  0       ^ reflect,
-  a′ next ^ a′ ≍_reflect
+let ≍1: [a: ℕ; (a ≍ a) = yea] ^ match a {
+  0       ^ =1,
+  a′ next ^ a′ ≍1
 }
 
 bizen: ℕ ≍_to_= {
-  ≍_=       ^ ≍_=,
-  ≍_reflect ^ ≍_reflect
+  ≍_= ^ ≍_=,
+  ≍1  ^ ≍1
 }
 
 ## `next` is injective.
-show let next_injective: [@a, @b: ℕ; reflect: (a next) = (b next); a = b]
-  ^ reflect
+show let next_injective: [@a, @b: ℕ; =1: (a next) = (b next); a = b] ^ =1
 
 ## the same sums with one hind term have the same fore terms.
 show let +_cancel: [a, b, c: ℕ; equal: (b + a) = (c + a); b = c] ^ match a {
@@ -264,41 +251,40 @@ show let +_cancel: [a, b, c: ℕ; equal: (b + a) = (c + a); b = c] ^ match a {
 
 ## adding and then taking away the same number giveth the number back.
 show let +_∸: [a, b: ℕ; ((a + b) ∸ b) = a] ^ match b {
-  0       ^ reflect,
+  0       ^ =1,
   b′ next ^ a +_∸ b′
 }
 
 ## the last two of three summands may swap places.
-let +_commute_hind: [a, b, c: ℕ; ((a + b) + c) = ((a + c) + b)] ^ >{transit,
+let +_commute_hind: [a, b, c: ℕ; ((a + b) + c) = ((a + c) + b)] ^ >{=·,
   a +_+ b c,
-  (a +) leibnitz (b +_commute c),
-  (a +_+ c b) symmetry
+  (b +_commute c) =¨ (a +),
+  (a +_+ c b) =/
 }
 
 ## multiplying by a number's next addeth one more copy.
 show let next_·: [a, b: ℕ; ((a next) · b) = ((a · b) + b)] ^ match b {
-  0       ^ reflect,
+  0       ^ =1,
   b′ next ^
-    ((_ + (a next)) leibnitz (a next_· b′)) transit
-      (next leibnitz ((a · b′) +_commute_hind b′ a))
+    ((a next_· b′) =¨ (_ + (a next))) =·
+      (((a · b′) +_commute_hind b′ a) =¨ next)
 }
 
 ## multiplication is commutative.
 show let ·_commute: [a, b: ℕ; (a · b) = (b · a)] ^ match b {
-  0       ^ (a zero_·) symmetry,
-  b′ next ^ ((_ + a) leibnitz (a ·_commute b′)) transit ((b′ next_· a) symmetry)
+  0       ^ (a zero_·) =/,
+  b′ next ^ ((a ·_commute b′) =¨ (_ + a)) =·/ (b′ next_· a)
 }
 
 ## products with one fore factor above zero have the same hind factors.
 show let cancel_·: [p, a, b: ℕ; equal: ((p next) · a) = ((p next) · b); a = b]
   ^ match a, b {
-    0,       0       ^ reflect,
-    0,       _ next  ^ match ({c ^ c ≍ 0} leibnitz equal) {},
-    _ next,  0       ^ match ({c ^ c ≍ 0} leibnitz equal) {},
+    0,       0       ^ =1,
+    0,       _ next  ^ match (equal =¨ {c ^ c ≍ 0}) {},
+    _ next,  0       ^ match (equal =¨ {c ^ c ≍ 0}) {},
     a′ next, b′ next ^
-      next leibnitz
-        (p cancel_· a′ b′
-          ((p next) +_cancel ((p next) · a′) ((p next) · b′) equal))
+      (p cancel_· a′ b′
+        ((p next) +_cancel ((p next) · a′) ((p next) · b′) equal)) =¨ next
   }
 
 ## `a` is below `b` when `a` is smaller: `(a next) ⊑ b`. as a relation it is
@@ -308,39 +294,38 @@ show let <: [a, b: ℕ; *] ^ ((a next) ⊑ b) = yea
 ## what is not at most is above, and what is not below is at most.
 show let ⊑_nay: [a, b: ℕ; above: (a ⊑ b) = nay; b < a] ^ match a, b {
   0,       _       ^ match above {},
-  _ next,  0       ^ reflect,
+  _ next,  0       ^ =1,
   a′ next, b′ next ^ a′ ⊑_nay b′ above
 }
 
 show let <_nay: [a, b: ℕ; above: ((a next) ⊑ b) = nay; (b ⊑ a) = yea]
   ^ match a, b {
-    _,       0       ^ reflect,
+    _,       0       ^ =1,
     0,       _ next  ^ match above {},
     a′ next, b′ next ^ a′ <_nay b′ above
   }
 
 let ⊑_next: [a: ℕ; (a ⊑ (a next)) = yea] ^ match a {
-  0       ^ reflect,
+  0       ^ =1,
   a′ next ^ a′ ⊑_next
 }
 
 ## a number is at most a sum where it is the hind term.
 show let ⊑_+_hind: [a, b: ℕ; (a ⊑ (b + a)) = yea] ^ match a {
-  0       ^ reflect,
+  0       ^ =1,
   a′ next ^ a′ ⊑_+_hind b
 }
 
 ## a number is at most a sum where it is the fore term.
 show let ⊑_+_fore: [a, b: ℕ; (a ⊑ (a + b)) = yea]
-  ^ (a ⊑ _) yea_transport (b +_commute a) (a ⊑_+_hind b)
+  ^ ((b +_commute a) =¨ (a ⊑)) =/· (a ⊑_+_hind b)
 
 ## every number is below its next.
-show let <_next: [a: ℕ; a < (a next)] ^ a ⊑_reflect
+show let <_next: [a: ℕ; a < (a next)] ^ a ⊑1
 
 ## being below goeth through.
-show let <_transit: [a, b, c: ℕ; a < b; b < c; a < c] ^ {
-  d₀, d₁ ^
-    (a next) ⊑_yea_transit b c d₀ (b ⊑_yea_transit (b next) c (b ⊑_next) d₁)
+show let <·: [@a, @b, @c: ℕ; a < b; b < c; a < c] ^ {
+  d₀, d₁ ^ d₀ ⊑· ((b ⊑_next) ⊑· d₁)
 }
 
 ## no number is below itself.
@@ -352,9 +337,7 @@ show let <_self: [a: ℕ; a < a; 𝟘] ^ match a {
 ## everything below `n` is accessible, by induction on `n`.
 let <_accessible: [a, b: ℕ; held: b < a; ℕ accessible < b] ^ match a {
   0       ^ match held {},
-  a′ next ^ {
-    c: ℕ, q: c < b ^ a′ <_accessible c ((c next) ⊑_yea_transit b a′ q held)
-  } access
+  a′ next ^ {c: ℕ, q: c < b ^ a′ <_accessible c (q ⊑· held)} access
 }
 
 show let <_wellfounded: ℕ wellfounded < ^ {n ^ (n <_accessible) access}
@@ -370,7 +353,7 @@ let bound: [e: ℕ; _ ⸴ r: ℕ ∧ ℕ; *] ^ (r ⊑ e) = yea
 show let ⊑_≭: [a, b: ℕ; held: (a ⊑ b) = yea; apart: (a ≍ b) = nay; a < b]
   ^ match a, b {
     0,       0       ^ match apart {},
-    0,       _ next  ^ reflect,
+    0,       _ next  ^ =1,
     _ next,  0       ^ match held {},
     a′ next, b′ next ^ a′ ⊑_≭ b′ held apart
   }
@@ -383,13 +366,13 @@ let divide_step_rebuild
       (r ≍ e) inspect @𝟚 @{
         c: 𝟚 ^ (n next) rebuild e (c if ((q next) ⸴ 0) (q ⸴ (r next)))
       } {
-        yea, equal ^ >{transit,
-          (_ + (q next)) leibnitz (q next_· e),
-          next leibnitz ((q · e) +_commute_hind e q),
-          {a ^ <{+, q · e, q, a} next} leibnitz ((r ≍_= e equal) symmetry),
-          next leibnitz held
+        yea, equal ^ >{=·,
+          (q next_· e) =¨ (_ + (q next)),
+          ((q · e) +_commute_hind e q) =¨ next,
+          ((r ≍_= e equal) =/) =¨ {a ^ <{+, q · e, q, a} next},
+          held =¨ next
         },
-        nay, _ ^ next leibnitz held
+        nay, _ ^ held =¨ next
       }
   }
 
@@ -398,7 +381,7 @@ let divide_step_bound
   ^ match p {
     q ⸴ r ^
       (r ≍ e) inspect @𝟚 @{c ^ e bound (c if ((q next) ⸴ 0) (q ⸴ (r next)))} {
-        yea, _     ^ reflect,
+        yea, _     ^ =1,
         nay, equal ^ r ⊑_≭ e held equal
       }
   }
@@ -409,7 +392,7 @@ let divide_rebuild: [a, b: ℕ; a rebuild b (a divide b)] ^ match a {
 }
 
 let divide_bound: [a, b: ℕ; b bound (a divide b)] ^ match a {
-  0       ^ reflect,
+  0       ^ =1,
   a′ next ^ b divide_step_bound (a′ divide b) (a′ divide_bound b)
 }
 
@@ -427,9 +410,9 @@ show let %_remainder
 
 ## taking away at most `e` and adding it back giveth `e`.
 show let ∸_+: [a, b: ℕ; below: (b ⊑ a) = yea; ((a ∸ b) + b) = a] ^ match a, b {
-  _,       0       ^ reflect,
+  _,       0       ^ =1,
   0,       _ next  ^ match below {},
-  a′ next, b′ next ^ next leibnitz (a′ ∸_+ b′ below)
+  a′ next, b′ next ^ (a′ ∸_+ b′ below) =¨ next
 }
 
 ## `a` is at most `b` when some number added to it giveth `b`. it is told by a
@@ -439,23 +422,22 @@ let at_most: [a, b: ℕ; *] ^ (a +) fibre b
 
 let ⊑_≤: [a, b: ℕ; below: (a ⊑ b) = yea; a at_most b] ^ comatch {
   preimage ^ b ∸ a,
-  reach    ^ (a +_commute (b ∸ a)) transit (b ∸_+ a below)
+  reach    ^ (a +_commute (b ∸ a)) =· (b ∸_+ a below)
 }
 
 let ≤_⊑: [a, b: ℕ; below: a at_most b; (a ⊑ b) = yea]
-  ^ (a ⊑ _) yea_transport (below.reach) (a ⊑_+_fore (below.preimage))
+  ^ ((below.reach) =¨ (a ⊑)) =/· (a ⊑_+_fore (below.preimage))
 
 bizen: ℕ order {
   ≤                    ^ at_most,
   a ≤_is_proposition b ^
     ≍_to_=_is_set fibre_is_proposition (a +) {
       c₀, c₁, equal ^
-        a +_cancel c₀ c₁ >{transit, c₀ +_commute a, equal, a +_commute c₁}
+        a +_cancel c₀ c₁ >{=·, c₀ +_commute a, equal, a +_commute c₁}
     } b,
-  a ≤_reflect           ^ a ⊑_≤ a (a ⊑_reflect),
-  a ≤_transit b c ab bc ^
-    a ⊑_≤ c (a ⊑_yea_transit b c (a ≤_⊑ b ab) (b ≤_⊑ c bc)),
-  a ≤_= b ab ba ^ a ⊑_= b (a ≤_⊑ b ab) (b ≤_⊑ a ba)
+  a ≤1              ^ a ⊑_≤ a (a ⊑1),
+  ≤· @a @b @c ab bc ^ a ⊑_≤ c ((a ≤_⊑ b ab) ⊑· (b ≤_⊑ c bc)),
+  a ≤_= b ab ba     ^ a ⊑_= b (a ≤_⊑ b ab) (b ≤_⊑ a ba)
 }
 
 bizen: ℕ ⊑_to_≤ {
@@ -466,32 +448,31 @@ bizen: ℕ ⊑_to_≤ {
 # it cometh after the two orders, which its `⊔` is found by.
 bizen: ℕ semilattice_upper_bounded {
   ⟂     ^ 0,
-  a ⟂_≤ ^ 0 ⊑_≤ a reflect
+  a ⟂_≤ ^ 0 ⊑_≤ a =1
 }
 
 ## taking away never groweth a number.
 show let ∸_⊑: [a, b: ℕ; ((a ∸ b) ⊑ a) = yea] ^ match a, b {
-  _,       0       ^ a ⊑_reflect,
-  0,       _ next  ^ reflect,
-  a′ next, b′ next ^
-    (a′ ∸ b′) ⊑_yea_transit a′ (a′ next) (a′ ∸_⊑ b′) (a′ ⊑_next)
+  _,       0       ^ a ⊑1,
+  0,       _ next  ^ =1,
+  a′ next, b′ next ^ (a′ ∸_⊑ b′) ⊑· (a′ ⊑_next)
 }
 
 ## nothing is left when taking from zero.
 show let zero_∸: [a: ℕ; (0 ∸ a) = 0] ^ match a {
-  0      ^ reflect,
-  _ next ^ reflect
+  0      ^ =1,
+  _ next ^ =1
 }
 
 ## a number taken from itself leaveth zero.
 show let ∸_cancel: [a: ℕ; (a ∸ a) = 0] ^ match a {
-  0       ^ reflect,
+  0       ^ =1,
   a′ next ^ a′ ∸_cancel
 }
 
 ## taking away twice is taking away the sum.
 show let ∸_∸: [a, b, c: ℕ; ((a ∸ b) ∸ c) = (a ∸ (c + b))] ^ match a, b {
-  _,       0       ^ reflect,
+  _,       0       ^ =1,
   0,       _ next  ^ c zero_∸,
   a′ next, b′ next ^ a′ ∸_∸ b′ c
 }

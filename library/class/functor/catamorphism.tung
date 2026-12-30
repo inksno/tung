@@ -3,6 +3,8 @@ bring algebra/monoid_multiply.tung
 bring order/semilattice_lower_bounded.tung
 bring order/semilattice_upper_bounded.tung
 
+have F catamorphism
+
 show class catamorphism: [F: [*; *]; *] {
   gather₀: [@A, @B: *; A F; B; [A; B; B]; B],
   gather₁: [@A, @B: *; A F; B; [B; A; B]; B]
@@ -18,17 +20,12 @@ show let gather_map
   ^ af gather₁ one {folded, a ^ folded · (a f)}
 
 ## combine every value with ⊓; an empty collection yieldeth ⊤.
-show let …⊓
-  : [@: F catamorphism; @: carrier semilattice_lower_bounded; af: carrier F;
-    carrier]
+show let …⊓: [@: carrier semilattice_lower_bounded; af: carrier F; carrier]
   ^ af gather₁ ⊤ ⊓
 
 ## combine every value with ⊔; an empty collection yieldeth ⟂.
-show let …⊔
-  : [@: F catamorphism; @: carrier semilattice_upper_bounded; af: carrier F;
-    carrier]
+show let …⊔: [@: carrier semilattice_upper_bounded; af: carrier F; carrier]
   ^ af gather₁ ⟂ ⊔
 
 ## add every value in a gatherable collection.
-show let …+: [@: F catamorphism; @: carrier monoid_+; af: carrier F; carrier]
-  ^ af gather₁ zero +
+show let …+: [@: carrier monoid_+; af: carrier F; carrier] ^ af gather₁ zero +

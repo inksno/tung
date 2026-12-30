@@ -37,15 +37,15 @@ let sample: tree ^ tip node {_ ^ leaf}
 
 ## dependent matches carry the record with the computed child and its aliases.
 let proof: [a: tree; a = a] ^ match a {
-  tip             ^ reflect,
+  tip             ^ =1,
   _ node children ^ (
     let call ^ children
     let child ^ 0 call
     let known: child = child ^ match child {
-      tip            ^ reflect,
-      _ node smaller ^ (let child_known ^ (0 smaller) proof yield reflect)
+      tip            ^ =1,
+      _ node smaller ^ (let child_known ^ (0 smaller) proof yield =1)
     }
-    yield reflect
+    yield =1
   )
 }
 
@@ -57,9 +57,9 @@ type fan: [ℕ; *] {
 
 let fan_depth: [@n: ℕ; n fan; ℕ] ^ {
   stop          ^ 0,
-  children more ^ match reflect children @0 {
+  children more ^ match =1 children @0 {
     stop         ^ 1,
-    smaller more ^ (((reflect smaller @1) fan_depth) next) next
+    smaller more ^ (((=1 smaller @1) fan_depth) next) next
   }
 }
 
@@ -95,5 +95,5 @@ let rose_sample: rose ^ ({_ ^ rose_leaf} hold @rose) bloom
 ## an open quantified input keepeth the child's specialised dependent type.
 let retain: [n: ℕ; known: n = n; ℕ] ^ match n {
   0      ^ 0,
-  m next ^ (let leftover: [m = m; ℕ] ^ m retain yield reflect leftover)
+  m next ^ (let leftover: [m = m; ℕ] ^ m retain yield =1 leftover)
 }

@@ -63,6 +63,7 @@ library
     , Tung.Source.Elaborate
     , Tung.Source.Environment
     , Tung.Source.Error
+    , Tung.Source.Have
     , Tung.Source.Expression
     , Tung.Source.Instance
     , Tung.Source.Level
@@ -140,7 +141,7 @@ test-suite tung-test
   main-is: Main.hs
   hs-source-dirs: test
   -- the runner's allocation area: checking allocateth much and keepeth little.
-  ghc-options: -threaded -with-rtsopts=-A64m
+  ghc-options: -threaded -rtsopts "-with-rtsopts=-A64m -M12g"
   default-extensions: MultilineStrings
   other-modules:
       Test.Class

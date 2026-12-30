@@ -17,11 +17,11 @@ show let monotone_is_proposition
       function_is_proposition
   } function_is_proposition
 
-show let identity_monotone: [@: carrier preorder; {a: carrier ^ a} monotone] ^ {
+show let →1_monotone: [@: carrier preorder; {a: carrier ^ a} monotone] ^ {
   a, b, below ^ below
 }
 
-show let ▽_monotone
+show let →·_monotone
   : [@: A preorder; @: B preorder; @: C preorder; f: [A; B]; g: [B; C];
     f_monotone: f monotone; g_monotone: g monotone; {a ^ (a f) g} monotone]
   ^ {a, b, below ^ (a f) g_monotone (b f) (a f_monotone b below)}

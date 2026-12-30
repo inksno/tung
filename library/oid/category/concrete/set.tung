@@ -25,15 +25,15 @@ show bundle object: * {
 }
 
 bizen: object semigroupoid {
-  a → b     ^ [a.carrier; b.carrier],
-  f ▽ g     ^ {v ^ (v f) g},
-  _ ▽_▽ _ _ ^ reflect
+  a → b       ^ [a.carrier; b.carrier],
+  f →· g      ^ {v ^ (v f) g},
+  _ →·_→· _ _ ^ =1
 }
 
 bizen: object category {
-  identity     ^ {v ^ v},
-  _ identity_▽ ^ reflect,
-  _ ▽_identity ^ reflect
+  →1      ^ {v ^ v},
+  _ →1_→· ^ =1,
+  _ →·_→1 ^ =1
 }
 
 bizen: object category_set { →_is_set @_ @b ^ b.carrier_is_set function_is_set }
@@ -90,16 +90,15 @@ bizen: object category_complete {
     c factor ^ {
       v: c.apex.carrier ^ comatch {
         a point           ^ v (c.project @a),
-        f natural @a₀ @a₁ ^ {h: [c.apex.carrier; (a₁ F.object).carrier] ^ v h}
-          equal~leibnitz (f c.natural)
+        f natural @a₀ @a₁ ^
+          (f c.natural) =¨ {h: [c.apex.carrier; (a₁ F.object).carrier] ^ v h}
       }
     },
-    _ factor_▽ @_           ^ reflect,
+    _ factor_→· @_          ^ =1,
     g factor_unique h agree ^ {
       v ^
-        ((v g) family_≡ (v h) {
-          i ^ {a ^ i (({e ^ v e} equal~leibnitz (agree @a)) =_to_≡)}
-        }) ≡_to_=
+        ((v g) family_≡ (v h) {i ^ {a ^ i (((agree @a) =¨ {e ^ v e}) =_to_≡)}})
+          ≡_to_=
     } equal~extend
   }
 }
@@ -115,8 +114,8 @@ show let ⤖_to_≅: [a, b: object; e: a.carrier ⤖ b.carrier; a ≅ b] ^ comat
 show let ≅_to_⤖: [a, b: object; i: a ≅ b; a.carrier ⤖ b.carrier] ^ comatch {
   forth        ^ i.forth,
   back         ^ i.back,
-  v forth_back ^ {f: [a.carrier; a.carrier] ^ v f} equal~leibnitz i.forth_back,
-  v back_forth ^ {f: [b.carrier; b.carrier] ^ v f} equal~leibnitz i.back_forth
+  v forth_back ^ i.forth_back =¨ {f: [a.carrier; a.carrier] ^ v f},
+  v back_forth ^ i.back_forth =¨ {f: [b.carrier; b.carrier] ^ v f}
 }
 
 ## a value of one set of a diagram, with its place.
@@ -149,7 +148,7 @@ let joined_cone: [@: shape category; F: shape ⇒ object; (F dual_⇒) cone]
     f natural @a₀ @a₁ ^ {
       v ^
         (((a₁ unmake) at v) relate_= ((a₀ unmake) at (v (f F.map)))
-          (comatch { along ^ f, sent ^ reflect })) equal~symmetry
+          (comatch { along ^ f, sent ^ =1 })) =/
     } equal~extend
   }
 
@@ -159,24 +158,25 @@ bizen: object category_cocomplete {
   hath_colimit @_ F ^ comatch {
     cone     ^ F joined_cone,
     c factor ^
-      (c.apex unmake).carrier_is_set out {
+      _ out (c.apex unmake).carrier_is_set {
         m: F member ^ m.value (c.project @(m.place dual~make))
       } {
         m, n, r ^
-          (({
-            e: [(m.place F.object).carrier; (c.apex unmake).carrier] ^ m.value e
-          } equal~leibnitz
-            ((r.along c.natural @(n.place dual~make) @(m.place dual~make))
-              equal~symmetry)) equal~transit
-            ((c.project @(n.place dual~make)) equal~leibnitz r.sent)) =_to_≡
+          ((((r.along c.natural @(n.place dual~make) @(m.place dual~make)) =/)
+            =¨ {
+              e: [(m.place F.object).carrier; (c.apex unmake).carrier] ^
+                m.value e
+            }) =· (r.sent =¨ (c.project @(n.place dual~make)))) =_to_≡
       },
-    _ factor_▽ @_              ^ reflect,
+    _ factor_→· @_             ^ =1,
     g factor_unique @b h agree ^ {
-      q ^ {_ ^ (b unmake).carrier_is_set =_is_proposition} quotient~induction {
-        m: F member ^ {
-          e: [(m.place F.object).carrier; (b unmake).carrier] ^ m.value e
-        } equal~leibnitz (agree @(m.place dual~make))
-      } q
+      q ^
+        q quotient~induction {_ ^ (b unmake).carrier_is_set =_is_proposition} {
+          m: F member ^
+            (agree @(m.place dual~make)) =¨ {
+              e: [(m.place F.object).carrier; (b unmake).carrier] ^ m.value e
+            }
+        }
     } equal~extend
   }
 }
@@ -200,7 +200,7 @@ let carrier_to_≡: [a, b: object; u: a.carrier ≡ b.carrier; a ≡ b] ^ {
 let carrier_to_≡_forth
   : [a, b: object; u: a.carrier ≡ b.carrier; v: a.carrier;
     (v ((a carrier_to_≡ b u) ≡_to_≅).forth) ≡ (u transport v)]
-  ^ (u transport) path~leibnitz (({_ ^ a.carrier} coerce _ 0 v) path~symmetry)
+  ^ (({_ ^ a.carrier} coerce _ 0 v) ≡/) ≡¨ (u transport)
 
 ## moving a value along the path of an isomorphism applieth the isomorphism.
 let carrier_≡_transport
@@ -213,7 +213,7 @@ bizen: object category_univalent {
   i ≅_to_≡ @a @b   ^ a carrier_to_≡ b (i carrier_≡),
   i ≅_to_≡_≅ @a @b ^ {
     v ^
-      ((a carrier_to_≡_forth b (i carrier_≡) v) path~transit
-        (i carrier_≡_transport v)) ≡_to_=
+      ((a carrier_to_≡_forth b (i carrier_≡) v) ≡· (i carrier_≡_transport v))
+        ≡_to_=
   } equal~extend
 }

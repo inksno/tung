@@ -60,7 +60,7 @@ let precede: [atom; atom; 𝟚] ^ {
 let sums: * ^ (atom ∧ ℕ) list
 
 let put_greater: [l: sums; a: atom; n: ℕ; sums] ^ match l {
-  empty             ^ (a ⸴ n) ‥ empty,
+  ∅                 ^ (a ⸴ n) ‥ ∅,
   (b ⸴ m) ‥ greater ^ match a same b {
     yea ^ (b ⸴ (m ⊔ n)) ‥ greater,
     nay ^ match a precede b {
@@ -84,7 +84,7 @@ let without_lesser: [l: sums; sums] ^ match l {
   _                     ^ l
 }
 
-let level_sums: [l: level; sums] ^ (l collect 0 empty) without_lesser
+let level_sums: [l: level; sums] ^ (l collect 0 ∅) without_lesser
 
 let raised: [l: level; steps: ℕ; level] ^ match steps {
   0      ^ l,
@@ -98,7 +98,7 @@ let atom_level: [atom; level] ^ {
 }
 
 let sums_level: [l: sums; level] ^ match l {
-  empty            ^ level_zero,
+  ∅                ^ level_zero,
   (a ⸴ n) ‥ others ^
     others gather₁ ((a atom_level) raised n) {
       l, b ⸴ m ^ l level_max ((b atom_level) raised m)
@@ -122,9 +122,9 @@ let directions: [constraint; (sums ∧ sums) list] ^ {
   l equals r ^ (
     let a ^ l level_sums
     let b ^ r level_sums
-    yield (a ⸴ b) ‥ ((b ⸴ a) ‥ empty)
+    yield (a ⸴ b) ‥ ((b ⸴ a) ‥ ∅)
   ),
-  l below r ^ ((l level_sums) ⸴ (r level_sums)) ‥ empty
+  l below r ^ ((l level_sums) ⸴ (r level_sums)) ‥ ∅
 }
 
 let any: [@A: *; l: A list; p: [A; 𝟚]; 𝟚] ^ (l find p) is_some
@@ -149,7 +149,7 @@ let assignment: * ^ ℕ tree ℕ
 
 let value: [v: assignment; a: atom; ℕ] ^ match a {
   ground ^ 0,
-  _      ^ (v tree~lookup (a code)) fallback 0
+  _      ^ (v lookup (a code)) fallback 0
 }
 
 let holdeth: [v: assignment; bound; 𝟚] ^ {
@@ -161,14 +161,14 @@ let holdeth: [v: assignment; bound; 𝟚] ^ {
 let raise_each
   : [l: bound list; v: assignment; changed: 𝟚; (assignment ∧ 𝟚) option]
   ^ match l {
-    empty                              ^ (v ⸴ changed) some,
+    ∅                                  ^ (v ⸴ changed) some,
     ((a ⸴ m) at_most (b ⸴ n)) ‥ others ^ (
       let least ^ (v value a) + m
       yield match least ⊑ ((v value b) + n) {
         yea ^ others raise_each v changed,
         nay ^ match b {
           ground ^ none,
-          _      ^ others raise_each (v tree~put (b code) (least ∸ n)) yea
+          _      ^ others raise_each (v put (b code) (least ∸ n)) yea
         }
       }
     )
@@ -195,16 +195,16 @@ let solution: * ^ (bound list) ∧ assignment
 let first_unmet
   : [l: clause list; v: assignment; (clause ∧ (clause list)) option]
   ^ match l {
-    empty      ^ none,
+    ∅          ^ none,
     k ‥ others ^ match k any (v holdeth) {
       nay ^ (k ⸴ others) some,
-      yea ^ (others first_unmet v) map {j ⸴ rest ^ j ⸴ (k ‥ rest)}
+      yea ^ (others first_unmet v) ¨ {j ⸴ rest ^ j ⸴ (k ‥ rest)}
     }
   }
 
 let add: [b: bound; passes: ℕ; s: solution; solution option] ^ (
   let bounds ^ b ‥ (s project₀)
-  yield (passes settle bounds (s project₁)) map (bounds ⸴)
+  yield (passes settle bounds (s project₁)) ¨ (bounds ⸴)
 )
 
 # whether no choice of a clause can meet it beside the bounds chosen before.
@@ -239,9 +239,9 @@ let search: [count: ℕ; l: clause list; passes: ℕ; s: solution; solution opti
 
 # a clause of one bound is no choice.
 let split_choices: [l: clause list; (bound list) ∧ (clause list)]
-  ^ l gather₀ (empty ⸴ empty) {
-    b ‥ empty, bounds ⸴ choices ^ (b ‥ bounds) ⸴ choices,
-    k,         bounds ⸴ choices ^ bounds ⸴ (k ‥ choices)
+  ^ l gather₀ (∅ ⸴ ∅) {
+    b ‥ ∅, bounds ⸴ choices ^ (b ‥ bounds) ⸴ choices,
+    k,     bounds ⸴ choices ^ bounds ⸴ (k ‥ choices)
   }
 
 let extend
@@ -255,7 +255,7 @@ let extend
     }
   )
 
-let nothing_known: solution ^ empty ⸴ ⟂
+let nothing_known: solution ^ ∅ ⸴ ⟂
 
 ## constraints with an assignment that meeteth them all.
 show bundle universes: * {
@@ -269,16 +269,16 @@ show bundle universes: * {
 }
 
 show let no_universes: universes ^ comatch {
-  constraints ^ empty,
+  constraints ^ ∅,
   atoms       ^ ⟂,
-  units       ^ empty,
-  choices     ^ empty,
+  units       ^ ∅,
+  choices     ^ ∅,
   solution    ^ nothing_known
 }
 
 let atoms_with: [t: ℕ tree 𝟙; c: constraint; ℕ tree 𝟙]
   ^ (c directions) gather₁ t {
-    t, l ⸴ r ^ (l · r) gather₁ t {t, a ⸴ _ ^ t tree~put (a code) only}
+    t, l ⸴ r ^ (l · r) gather₁ t {t, a ⸴ _ ^ t put (a code) only}
   }
 
 ## the constraints with one more, or none when they cannot all hold. the
@@ -303,7 +303,7 @@ show let constrain: [u: universes; c: constraint; universes option] ^ (
         with) some,
     nay ^ match u.solution extend (atoms cardinality) (split project₀) choices {
       s some ^ (s with) some,
-      none   ^ (nothing_known extend (atoms cardinality) units choices) map with
+      none   ^ (nothing_known extend (atoms cardinality) units choices) ¨ with
     }
   }
 )
@@ -314,7 +314,7 @@ show let satisfy: [l: constraint list; universes option] ^ (
   let atoms ^ l gather₁ ⟂ atoms_with
   yield
     (nothing_known extend (atoms cardinality) (split project₀) (split project₁))
-    map {
+    ¨ {
       s ^ comatch {
         constraints ^ l,
         atoms       ^ atoms,
@@ -327,8 +327,8 @@ show let satisfy: [l: constraint list; universes option] ^ (
 
 ## whether a constraint holdeth at every value of its atoms.
 show let trivial: [c: constraint; 𝟚] ^ match c clauses {
-  empty ^ yea,
-  _     ^ nay
+  ∅ ^ yea,
+  _ ^ nay
 }
 
 # whether one bound maketh another hold.
@@ -365,18 +365,18 @@ show let entail: [assumed, l: constraint list; 𝟚] ^ (
 ## the holes that a constant leaveth no level but zero, as both of
 ## `max p q = 0`.
 show let zero_holes: [c: constraint; ℕ list] ^ (c directions) bind {
-  l ⸴ ((ground ⸴ n) ‥ empty) ^ l bind {
-    (i hole) ⸴ m ^ (m ≍ n) if (i ‥ empty) empty,
-    _            ^ empty
+  l ⸴ ((ground ⸴ n) ‥ ∅) ^ l bind {
+    (i hole) ⸴ m ^ (m ≍ n) if (i ‥ ∅) ∅,
+    _            ^ ∅
   },
-  _ ^ empty
+  _ ^ ∅
 }
 
 # what bindeth a hole from below, or none when it may not be lowered.
 let floor: * ^ sums option
 
 let floors_put: [t: ℕ tree floor; i: ℕ; new: floor; ℕ tree floor]
-  ^ t tree~put i (match (t tree~lookup i) fallback (empty some), new {
+  ^ t put i (match (t lookup i) fallback (∅ some), new {
     l some, k some ^ (l · k) some,
     _,      _      ^ none
   })
@@ -389,8 +389,8 @@ let classify: [t: ℕ tree floor; a ⸴ m: atom ∧ ℕ; right: sums; ℕ tree f
     t, _            ^ t
   }
   yield match right {
-    ((i hole) ⸴ n) ‥ empty ^ match (a same ground) ⊔ (n ⊑ m) {
-      yea ^ t floors_put i (((a ⸴ (m ∸ n)) ‥ empty) some),
+    ((i hole) ⸴ n) ‥ ∅ ^ match (a same ground) ⊔ (n ⊑ m) {
+      yea ^ t floors_put i (((a ⸴ (m ∸ n)) ‥ ∅) some),
       nay ^ kept
     },
     _ ^ kept
@@ -410,16 +410,16 @@ let sums_join: [l, new: sums; steps: ℕ; sums]
 
 # a sum's atom, or the last sums of a hole that is lowered.
 let atom_sums: [a: atom; known: ℕ tree sums; sums] ^ match a {
-  j hole ^ (known tree~lookup j) fallback ((a ⸴ 0) ‥ empty),
-  _      ^ (a ⸴ 0) ‥ empty
+  j hole ^ (known lookup j) fallback ((a ⸴ 0) ‥ ∅),
+  _      ^ (a ⸴ 0) ‥ ∅
 }
 
 # one round, that giveth each hole the greatest of its floors at the last sums.
 let lower_once: [l: (ℕ ∧ sums) list; known: ℕ tree sums; ℕ tree sums]
   ^ l gather₁ ⟂ {
     t: ℕ tree sums, h: ℕ ∧ sums ^
-      t tree~put (h project₀)
-        ((h project₁) gather₁ ((ground ⸴ 0) ‥ empty) {
+      t put (h project₀)
+        ((h project₁) gather₁ ((ground ⸴ 0) ‥ ∅) {
           so_far: sums, a: atom ∧ ℕ ^
             so_far sums_join ((a project₀) atom_sums known) (a project₁)
         })
@@ -442,24 +442,22 @@ show let least_holes: [l: constraint list; (ℕ ∧ level) list] ^ (
   let holes
     ^ (sides bind {l ⸴ r ^ l · r}) gather₁ ⟂ {
       t: ℕ tree 𝟙, p: atom ∧ ℕ ^ match p project₀ {
-        i hole ^ t tree~put i only,
+        i hole ^ t put i only,
         _      ^ t
       }
     }
   let lowered: (ℕ ∧ sums) list
-    ^ (holes tree~keys) bind {
-      i ^ match (floors tree~lookup i) fallback (empty some) {
-        floors some ^ (i ⸴ floors) ‥ empty,
-        none        ^ empty
-      }
-    }
+    ^ (holes keys) bind {i ^ match (floors lookup i) fallback (∅ some) {
+      floors some ^ (i ⸴ floors) ‥ ∅,
+      none        ^ ∅
+    }}
   let start
     ^ lowered gather₁ ⟂ {
-      t: ℕ tree sums, h: ℕ ∧ sums ^
-        t tree~put (h project₀) ((ground ⸴ 0) ‥ empty)
+      t: ℕ tree sums, h: ℕ ∧ sums ^ t put (h project₀) ((ground ⸴ 0) ‥ ∅)
     }
-  yield ((lowered cardinality) repeat start (lowered lower_once _)) tree~entries
-    $ ¨ {i ⸴ l ^ i ⸴ ((l without_lesser) sums_level)}
+  yield ((lowered cardinality) repeat start (lowered lower_once)) entries $ ¨ {
+    i ⸴ l ^ i ⸴ ((l without_lesser) sums_level)
+  }
 )
 
 # both parts, or the first refusal.
@@ -511,7 +509,7 @@ type item: * {
 show let digit_value: [w: string; ℕ option] ^ (w to @(unicode list)) digits 0
 
 let digits: [l: unicode list; so_far: ℕ; ℕ option] ^ match l {
-  empty    ^ so_far some,
+  ∅        ^ so_far some,
   c ‥ rest ^ match (48 ⊑ (c to @ℕ)) ⊓ ((c to @ℕ) ⊑ 57) {
     yea ^ rest digits ((so_far · 10) + ((c to @ℕ) ∸ 48)),
     nay ^ none
@@ -530,15 +528,15 @@ let item_put: [w: string; l: item list; (item list) option] ^ match w, l {
     (((a equals b) item_constraint) ‥ l) some,
   'below', (a item_level) ‥ ((b item_level) ‥ l) ^
     (((a below b) item_constraint) ‥ l) some,
-  w, l ^ (w digit_value) map {n ^ (n item_number) ‥ l}
+  w, l ^ (w digit_value) ¨ {n ^ (n item_number) ‥ l}
 }
 
 # read from the last word, so each word findeth its inputs already read.
 let items: [t: string; (item list) option]
-  ^ (t words_string) gather₀ (empty some) {w, l ^ l bind (w item_put _)}
+  ^ (t words_string) gather₀ (∅ some) {w, l ^ l bind (w item_put)}
 
 let every: [@A, @B: *; l: A list; f: [A; B option]; (B list) option]
-  ^ l gather₀ (empty some) {a, l ^ match a f, l {
+  ^ l gather₀ (∅ some) {a, l ^ match a f, l {
     b some, l some ^ (b ‥ l) some,
     _,      _      ^ none
   }}
@@ -555,9 +553,9 @@ let levels_of: [t: string; (level list) option] ^ (t items) bind {l ^ l every {
 }}
 
 show let level_words: [l: level; string list] ^ match l {
-  level_zero        ^ 'zero' ‥ empty,
-  i level_parameter ^ 'parameter' ‥ ((i to @string) ‥ empty),
-  i level_hole      ^ 'hole' ‥ ((i to @string) ‥ empty),
+  level_zero        ^ 'zero' ‥ ∅,
+  i level_parameter ^ 'parameter' ‥ ((i to @string) ‥ ∅),
+  i level_hole      ^ 'hole' ‥ ((i to @string) ‥ ∅),
   l level_next      ^ 'next' ‥ (l level_words),
   a level_max b     ^ 'max' ‥ ((a level_words) · (b level_words))
 }
@@ -584,7 +582,7 @@ let about: [c: constraint; given: level list; string list] ^ >{‥,
     message inject₀ ^ 'refused ' · message,
     c inject₁       ^ ('instance' ‥ (c constraint_words)) line
   },
-  empty
+  ∅
 }
 
 let answer: [l, asked: constraint list; given: level list; string list] ^ (
@@ -592,27 +590,25 @@ let answer: [l, asked: constraint list; given: level list; string list] ^ (
   let one_by_one ^ l gather₁ (no_universes some) {u, c ^ u bind (_ constrain c)}
   yield >{·,
     ('satisfiable ' · (solvable truth)) ‥
-      (('one by one ' · ((one_by_one is_some) truth)) ‥ empty),
+      (('one by one ' · ((one_by_one is_some) truth)) ‥ ∅),
     l bind (_ about given),
-    asked ¨ {c: constraint ^ 'proved ' · ((l entail (c ‥ empty)) truth)},
-    ('all proved ' · ((l entail asked) truth)) ‥ empty,
+    asked ¨ {c: constraint ^ 'proved ' · ((l entail (c ‥ ∅)) truth)},
+    ('all proved ' · ((l entail asked) truth)) ‥ ∅,
     solvable if
       ((l least_holes) ¨ {
         i ⸴ l ^ ('least' ‥ ((i to @string) ‥ (l level_words))) line
-      }) empty
+      }) ∅
   }
 )
 
 # one question for each line, as `Tung.Core.Outline` saith.
 let question: [t: string; string list] ^ (
-  let refused: string list ^ 'no question' ‥ empty
+  let refused: string list ^ 'no question' ‥ ∅
   yield match t split_string `| {
-    a ‥
-      (b ‥
-        (c ‥ empty)) ^ match a constraints_of, b constraints_of, c levels_of {
-          l some, asked some, given some ^ l answer asked given,
-          _,      _,          _          ^ refused
-        },
+    a ‥ (b ‥ (c ‥ ∅)) ^ match a constraints_of, b constraints_of, c levels_of {
+      l some, asked some, given some ^ l answer asked given,
+      _,      _,          _          ^ refused
+    },
     _ ^ refused
   }
 )

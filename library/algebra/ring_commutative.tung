@@ -4,7 +4,7 @@ bring equal.tung
 bring number/natural.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, +_-, -_+
+  +_·, zero_·, ·_zero, -, -+, +-, +_-, -_+
 
 ## a ring whose multiplication commuteth.
 show class ring_commutative: [carrier: *; *] carrier ring {
@@ -15,12 +15,12 @@ show class ring_commutative: [carrier: *; *] carrier ring {
 show let ·_trade
   : [@: carrier ring_commutative; a, b, c, d: carrier;
     ((a · b) · (c · d)) = ((a · c) · (b · d))]
-  ^ >{transit,
+  ^ >{=·,
     a ·_· b (c · d),
-    (a ·) leibnitz ((b ·_· c d) symmetry),
-    {e ^ a · (e · d)} leibnitz (b ·_commute c),
-    (a ·) leibnitz (c ·_· b d),
-    (a ·_· c (b · d)) symmetry
+    ((b ·_· c d) =/) =¨ (a ·),
+    (b ·_commute c) =¨ {e ^ a · (e · d)},
+    (c ·_· b d) =¨ (a ·),
+    (a ·_· c (b · d)) =/
   }
 
 ## the power of a product is the product of the powers.
@@ -28,7 +28,6 @@ show let ↑_·
   : [@: carrier ring_commutative; n: ℕ; a, b: carrier;
     (n ↑ (a · b)) = ((n ↑ a) · (n ↑ b))]
   ^ match n {
-    0      ^ (one one_·) symmetry,
-    m next ^
-      (((a · b) · _) leibnitz (m ↑_· a b)) transit (a ·_trade b (m ↑ a) (m ↑ b))
+    0      ^ (one one_·) =/,
+    m next ^ ((m ↑_· a b) =¨ ((a · b) ·)) =· (a ·_trade b (m ↑ a) (m ↑ b))
   }

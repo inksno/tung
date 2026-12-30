@@ -164,7 +164,7 @@ let take_parts
     0      ^ (end ⸴ l) some,
     n next ^
       (l part) bind {
-        put ⸴ l ^ (n take_parts l end part) map {a ⸴ l ^ (a put) ⸴ l}
+        put ⸴ l ^ (n take_parts l end part) ¨ {a ⸴ l ^ (a put) ⸴ l}
       }
   }
 
@@ -181,9 +181,9 @@ let counted_parts
 let counted
   : [@A: *; l: item list; as_kind: [item; A option];
     ((A list) ∧ (item list)) option]
-  ^ l counted_parts empty {
-    empty    ^ none,
-    i ‥ rest ^ (i as_kind) map {a: A ^ (a ‥) ⸴ rest}
+  ^ l counted_parts ∅ {
+    ∅        ^ none,
+    i ‥ rest ^ (i as_kind) ¨ {a: A ^ (a ‥) ⸴ rest}
   }
 
 let equation_part: [item list; ([term; term] ∧ (item list)) option] ^ {
@@ -400,22 +400,22 @@ show bundle core: * {
 ## a line that cannot be read, or the whole.
 show let read_core: [t: string; string ∨ core]
   ^ (t lines) gather₁
-    ((comatch { definitions ^ ⟂, known ^ empty, roots ^ empty }) inject₁) {
+    ((comatch { definitions ^ ⟂, known ^ ∅, roots ^ ∅ }) inject₁) {
       message inject₀, _    ^ message inject₀,
-      c inject₁,       line ^ match (line words_string) gather₀ empty item_put {
-        (n item_definition d) ‥ empty ^
+      c inject₁,       line ^ match (line words_string) gather₀ ∅ item_put {
+        (n item_definition d) ‥ ∅ ^
           (comatch {
-            definitions ^ c.definitions tree~put n d,
+            definitions ^ c.definitions put n d,
             known       ^ c.known,
             roots       ^ c.roots
           }) inject₁,
-        (w item_word) ‥ ((n item_number) ‥ empty) ^
+        (w item_word) ‥ ((n item_number) ‥ ∅) ^
           (comatch {
             definitions ^ c.definitions,
             known       ^ (w ⸴ n) ‥ c.known,
             roots       ^ c.roots
           }) inject₁,
-        (n item_root) ‥ empty ^
+        (n item_root) ‥ ∅ ^
           (comatch {
             definitions ^ c.definitions,
             known       ^ c.known,
@@ -502,8 +502,8 @@ let term_given: [t: term; levels: level list; term] ^ match t {
 
 ## a definition's term at its levels. without levels it keepeth its body.
 show let with_levels: [t: term; levels: level list; term] ^ match levels {
-  empty ^ t,
-  _     ^ t term_given levels
+  ∅ ^ t,
+  _ ^ t term_given levels
 }
 
 let either: [a, b: 𝟚; 𝟚] ^ a if yea b

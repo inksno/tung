@@ -136,6 +136,7 @@ declaration = \case
   ImportDeclaration path alias -> line ("bring" : path : maybe [] pure alias)
   ShownDeclaration value -> line ["show"] . declaration value
   ReExportDeclaration names -> line ("again" : names)
+  HaveDeclaration parameters -> line ["have", size parameters] . many parameter parameters
   AssumptionDeclaration name ty -> typed "axiom" name ty
   HostDeclaration name annotation key model -> line (["foreign", name, given model] ++ codes key) . expression annotation . many expression model
   where

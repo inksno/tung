@@ -19,8 +19,8 @@ bizen: 𝟚 ⊑_to_≤ {
     nay ^ {}
   },
   a ≤_⊑ _ below ^ match a {
-    yea ^ reflect below,
-    nay ^ reflect
+    yea ^ =1 below,
+    nay ^ =1
   }
 }
 
@@ -38,7 +38,7 @@ bizen: 𝟛 ⊑_to_≤ {
     fore, _,    _;
     mid,  mid,  _;
     mid,  aft,  _;
-    aft,  aft,  _ ^ reflect,
+    aft,  aft,  _ ^ =1,
     mid,  fore, k ^ match k {},
     aft,  fore, k ^ match k {},
     aft,  mid,  k ^ match k {}

@@ -60,22 +60,18 @@ bizen: string hath_⊑ { ⊑ ^ at_most_string }
 let to_injective
   : [a, b: string; equal: (a to @(unicode list)) = (b to @(unicode list));
     a = b]
-  ^ >{transit,
-    (a list_string) symmetry,
-    (to @string) leibnitz equal,
-    b list_string
-  }
+  ^ >{=·, (a list_string) =/, equal =¨ (to @string), b list_string}
 
 bizen: string ≍_to_= {
   a ≍_= b equal ^
     a to_injective b ((a string_to_list) ≍_= (b string_to_list) equal),
-  a ≍_reflect ^ (a string_to_list) ≍_reflect
+  a ≍1 ^ (a string_to_list) ≍1
 }
 
 bizen: string order_decidable {
-  a ⊑_reflect     ^ (a string_to_list) ⊑_reflect,
-  a ⊑_transit b c ^
-    (a string_to_list) ⊑_transit (b string_to_list) (c string_to_list),
+  a ⊑1              ^ (a string_to_list) ⊑1,
+  ⊑· @a @b @c ab bc ^
+    ab ⊑· @ @ @(a string_to_list) @(b string_to_list) @(c string_to_list) bc,
   a ⊑_= b below above ^
     a to_injective b ((a string_to_list) ⊑_= (b string_to_list) below above)
 }
@@ -85,12 +81,11 @@ bizen: string order_total_decidable {
 }
 
 bizen: string order {
-  a ≤ b ^ (a string_to_list) ≤ (b string_to_list),
+  a ≤ b                ^ (a string_to_list) ≤ (b string_to_list),
   a ≤_is_proposition b ^ (a string_to_list) ≤_is_proposition (b string_to_list),
-  a ≤_reflect ^ (a string_to_list) ≤_reflect,
-  a ≤_transit b c ab bc ^
-    (a string_to_list) ≤_transit (b string_to_list) (c string_to_list) ab bc,
-  a ≤_= b ab ba ^
+  a ≤1                 ^ (a string_to_list) ≤1,
+  ≤· @a @b @c ab bc    ^ ab ≤· bc,
+  a ≤_= b ab ba        ^
     a to_injective b ((a string_to_list) ≤_= (b string_to_list) ab ba)
 }
 
@@ -101,20 +96,19 @@ bizen: string ⊑_to_≤ {
 
 bizen: string semigroup_· {
   ·         ^ join_string,
-  a ·_· b c ^ >{transit,
-    {l ^ (l hath_multiply~· (c string_to_list)) list_to_string} leibnitz
-      (((a string_to_list) hath_multiply~· (b string_to_list)) string_list),
-    list_to_string leibnitz
-      ((a string_to_list) ·_· (b string_to_list) (c string_to_list)),
-    {l ^ ((a string_to_list) hath_multiply~· l) list_to_string} leibnitz
-      ((((b string_to_list) hath_multiply~· (c string_to_list)) string_list)
-        symmetry)
+  a ·_· b c ^ >{=·,
+    (((a string_to_list) hath_multiply~· (b string_to_list)) string_list) =¨ {
+      l ^ (l hath_multiply~· (c string_to_list)) list_to_string
+    },
+    ((a string_to_list) ·_· (b string_to_list) (c string_to_list)) =¨
+      list_to_string,
+    ((((b string_to_list) hath_multiply~· (c string_to_list)) string_list) =/)
+      =¨ {l ^ ((a string_to_list) hath_multiply~· l) list_to_string}
   }
 }
 
 bizen: string monoid_· {
   one     ^ '',
   a one_· ^ a list_string,
-  a ·_one ^
-    (list_to_string leibnitz ((a string_to_list) ·_one)) transit (a list_string)
+  a ·_one ^ (((a string_to_list) ·_one) =¨ list_to_string) =· (a list_string)
 }

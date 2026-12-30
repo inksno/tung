@@ -1,59 +1,56 @@
 bring equal.tung
 bring oid/category.tung
 
-show →, ▽, ▽_▽, identity, identity_▽, ▽_identity
+show →, →·, →·_→·, →1, →1_→·, →·_→1
 
 show class groupoid: [object: *; *] object category {
-  invert  : [@a, @b: object; a → b; b → a],
-  ▽_invert: [@a, @b: object; f: a → b; (f ▽ (f invert)) = identity]
+  →/   : [@a, @b: object; a → b; b → a],
+  →·_→/: [@a, @b: object; f: a → b; (f →· (f →/)) = →1]
 }
 
 ## an inverse on the hind side is one on the fore side too, since the inverse
 ## hath an inverse itself.
-show let invert_▽
-  : [@: object groupoid; @a, @b: object; f: a → b; ((f invert) ▽ f) = identity]
-  ^ >{transit,
-    (((f invert) ▽ f) ▽_identity) symmetry,
-    (((f invert) ▽ f) ▽) leibnitz (((f invert) ▽_invert) symmetry),
-    (f invert) ▽_▽ f ((f invert) ▽ ((f invert) invert)),
-    ((f invert) ▽) leibnitz ((f ▽_▽ (f invert) ((f invert) invert)) symmetry),
-    {g ^ (f invert) ▽ (g ▽ ((f invert) invert))} leibnitz (f ▽_invert),
-    ((f invert) ▽) leibnitz (((f invert) invert) identity_▽),
-    (f invert) ▽_invert
+show let →/_→·
+  : [@: object groupoid; @a, @b: object; f: a → b; ((f →/) →· f) = →1]
+  ^ >{=·,
+    (((f →/) →· f) →·_→1) =/,
+    (((f →/) →·_→/) =/) =¨ (((f →/) →· f) →·),
+    (f →/) →·_→· f ((f →/) →· ((f →/) →/)),
+    ((f →·_→· (f →/) ((f →/) →/)) =/) =¨ ((f →/) →·),
+    (f →·_→/) =¨ {g ^ >{→·, f →/, g, (f →/) →/}},
+    (((f →/) →/) →1_→·) =¨ ((f →/) →·),
+    (f →/) →·_→/
   }
 
 ## the inverse is unique.
-show let invert_unique
+show let →/_unique
   : [@: object groupoid; @a, @b: object; f: a → b; g: b → a;
-    undoing: (g ▽ f) = identity; g = (f invert)]
-  ^ >{transit,
-    (g ▽_identity) symmetry,
-    (g ▽) leibnitz ((f ▽_invert) symmetry),
-    (g ▽_▽ f (f invert)) symmetry,
-    (_ ▽ (f invert)) leibnitz undoing,
-    (f invert) identity_▽
+    undoing: (g →· f) = →1; g = (f →/)]
+  ^ >{=·,
+    (g →·_→1) =/,
+    ((f →·_→/) =/) =¨ (g →·),
+    (g →·_→· f (f →/)) =/,
+    undoing =¨ (_ →· (f →/)),
+    (f →/) →1_→·
   }
 
 ## the inverse of an inverse is the morphism.
-show let invert_invert
-  : [@: object groupoid; @a, @b: object; f: a → b; ((f invert) invert) = f]
-  ^ ((f invert) invert_unique f (f ▽_invert)) symmetry
+show let →/_→/: [@: object groupoid; @a, @b: object; f: a → b; ((f →/) →/) = f]
+  ^ ((f →/) →/_unique f (f →·_→/)) =/
 
-## `identity` is its own inverse.
-show let identity_invert
-  : [@: object groupoid; @a: object;
-    ((identity @object @ @a) invert) = identity]
-  ^ (identity invert_unique identity (identity identity_▽)) symmetry
+## `→1` is its own inverse.
+show let →1_→/: [@: object groupoid; @a: object; ((→1 @object @ @a) →/) = →1]
+  ^ (→1 →/_unique →1 (→1 →1_→·)) =/
 
 ## the inverse of a composite is the composite of the inverses, turned
 ## around.
-show let invert_over_▽
+show let →/_over_→·
   : [@: object groupoid; @a, @b, @c: object; f: a → b; g: b → c;
-    ((f ▽ g) invert) = ((g invert) ▽ (f invert))]
-  ^ ((f ▽ g) invert_unique ((g invert) ▽ (f invert)) >{transit,
-    (g invert) ▽_▽ (f invert) (f ▽ g),
-    ((g invert) ▽ _) leibnitz (((f invert) ▽_▽ f g) symmetry),
-    {a ^ (g invert) ▽ (a ▽ g)} leibnitz (f invert_▽),
-    ((g invert) ▽ _) leibnitz (g identity_▽),
-    g invert_▽
-  }) symmetry
+    ((f →· g) →/) = ((g →/) →· (f →/))]
+  ^ ((f →· g) →/_unique ((g →/) →· (f →/)) >{=·,
+    (g →/) →·_→· (f →/) (f →· g),
+    (((f →/) →·_→· f g) =/) =¨ ((g →/) →·),
+    (f →/_→·) =¨ {a ^ (g →/) →· (a →· g)},
+    (g →1_→·) =¨ ((g →/) →·),
+    g →/_→·
+  }) =/

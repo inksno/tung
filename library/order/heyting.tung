@@ -6,8 +6,10 @@ bring order/order_computed_to_order.tung
 bring order/order_total_decidable.tung
 bring order/presemilattice_lower.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤, ⊤, ≤_⊤, ⟂, ⟂_≤
+
+have carrier lattice_bounded
 
 ## a heyting algebra: a bounded lattice with an implication `⇨`. `a ⇨ b` is the
 ## greatest value whose `⊓` with `a` is at most `b`. it is the algebra of
@@ -27,22 +29,18 @@ bizen: [@: codomain heyting; @domain: *; [domain; codomain] heyting] {
 
 # bounds through `⊓`, stated apart from a total order, whose own `⊓` would be
 # taken where both are at hand.
-let fore
-  : [@: carrier lattice_bounded; a, b, c: carrier; ab: a ≤ b;
-    below: (a ⊓ b) ≤ c; a ≤ c]
-  ^ a ≤_transit (a ⊓ b) c (a ≤_⊓ a b (a ≤_reflect) ab) below
+let fore: [a, b, c: carrier; ab: a ≤ b; below: (a ⊓ b) ≤ c; a ≤ c]
+  ^ (a ≤_⊓ a b (a ≤1) ab) ≤· below
 
-let hind
-  : [@: carrier lattice_bounded; a, b, c: carrier; ba: b ≤ a;
-    below: (a ⊓ b) ≤ c; b ≤ c]
-  ^ b ≤_transit (a ⊓ b) c (b ≤_⊓ a b ba (b ≤_reflect)) below
+let hind: [a, b, c: carrier; ba: b ≤ a; below: (a ⊓ b) ≤ c; b ≤ c]
+  ^ (b ≤_⊓ a b ba (b ≤1)) ≤· below
 
 let either
-  : [@: carrier lattice_bounded; a, b, c: carrier; k: 𝟚;
-    under: [k = yea; b ≤ c]; below: a ≤ (k if ⊤ c); (a ⊓ b) ≤ c]
+  : [a, b, c: carrier; k: 𝟚; under: [k = yea; b ≤ c]; below: a ≤ (k if ⊤ c);
+    (a ⊓ b) ≤ c]
   ^ match k, under, below {
-    yea, under′, _      ^ (a ⊓ b) ≤_transit b c (a ⊓_≤_hind b) (reflect under′),
-    nay, _,      below′ ^ (a ⊓ b) ≤_transit a c (a ⊓_≤_fore b) below′
+    yea, under′, _      ^ (a ⊓_≤_hind b) ≤· (=1 under′),
+    nay, _,      below′ ^ (a ⊓_≤_fore b) ≤· below′
   }
 
 ## in a bounded total order whose `⊑` decideth its `≤`, `a ⇨ b` is `⊤` when `a`
@@ -54,7 +52,7 @@ bizen: [@: carrier order_total_decidable; @: carrier lattice_bounded;
       yea, _  ^ a ≤_⊤,
       nay, k₀ ^ (a ⊑ b) inspect @𝟚 @{_ ^ a ≤ c} {
         yea, k₁ ^ a fore b c (a ⊑_≤ b k₁) below,
-        nay, k₁ ^ match (k₀ symmetry) transit (b ≤_⊑ c
+        nay, k₁ ^ match (k₀ =/) =· (b ≤_⊑ c
           (a hind b c (b ⊑_≤ a (a ⊑_flip b k₁)) below)) {}
       }
     },
@@ -63,23 +61,19 @@ bizen: [@: carrier order_total_decidable; @: carrier lattice_bounded;
 
 ## `a` with `a ⇨ b` giveth `b`.
 show let ⇨_apply: [@: carrier heyting; a, b: carrier; ((a ⇨ b) ⊓ a) ≤ b]
-  ^ (a ⇨ b) ⇨_≤_⊓ a b ((a ⇨ b) ≤_reflect)
+  ^ (a ⇨ b) ⇨_≤_⊓ a b ((a ⇨ b) ≤1)
 
 ## `a` is at most `b` just when `a ⇨ b` is `⊤`.
 show let ≤_to_⇨: [@: carrier heyting; a, b: carrier; below: a ≤ b; (a ⇨ b) = ⊤]
-  ^ (a ⇨ b) ≤_= ⊤ ((a ⇨ b) ≤_⊤)
-    (⊤ ⊓_≤_⇨ a b ((⊤ ⊓ a) ≤_transit a b (⊤ ⊓_≤_hind a) below))
+  ^ (a ⇨ b) ≤_= ⊤ ((a ⇨ b) ≤_⊤) (⊤ ⊓_≤_⇨ a b ((⊤ ⊓_≤_hind a) ≤· below))
 
 show let ⇨_to_≤: [@: carrier heyting; a, b: carrier; equal: (a ⇨ b) = ⊤; a ≤ b]
-  ^ a ≤_transit (⊤ ⊓ a) b (a ≤_⊓ ⊤ a (a ≤_⊤) (a ≤_reflect))
-    (⊤ ⇨_≤_⊓ a b
-      ((equal symmetry) rewrite @carrier @⊤ @(a ⇨ b) @(⊤ ≤) (⊤ ≤_reflect)))
+  ^ (a ≤_⊓ ⊤ a (a ≤_⊤) (a ≤1)) ≤·
+    (⊤ ⇨_≤_⊓ a b ((equal =/) rewrite @carrier @⊤ @(a ⇨ b) @(⊤ ≤) (⊤ ≤1)))
 
 ## a value is at most the denial of its denial, where `b` is `⟂`.
 show let ≤_⇨_⇨: [@: carrier heyting; a, b: carrier; a ≤ ((a ⇨ b) ⇨ b)]
-  ^ a ⊓_≤_⇨ (a ⇨ b) b
-    ((a ⊓ (a ⇨ b)) ≤_transit ((a ⇨ b) ⊓ a) b (a ⊓_commute_≤ (a ⇨ b))
-      (a ⇨_apply b))
+  ^ a ⊓_≤_⇨ (a ⇨ b) b ((a ⊓_commute_≤ (a ⇨ b)) ≤· (a ⇨_apply b))
 
 ## a heyting algebra is a distributive lattice. it is no bizen, since a type may
 ## have a `lattice_distributive` of its own.
@@ -88,13 +82,11 @@ show let to_distributive: [@: carrier heyting; carrier lattice_distributive]
     a ⊓_⊔ b c ^ (
       let whole ^ (a ⊓ b) ⊔ (a ⊓ c)
       let part: [d: carrier; below: (a ⊓ d) ≤ whole; d ≤ (a ⇨ whole)]
-        ^ d ⊓_≤_⇨ a whole
-          ((d ⊓ a) ≤_transit (a ⊓ d) whole (d ⊓_commute_≤ a) below)
+        ^ d ⊓_≤_⇨ a whole ((d ⊓_commute_≤ a) ≤· below)
       let inner: [d: carrier; below: d ≤ (b ⊔ c); (a ⊓ d) ≤ (a ⊓ (b ⊔ c))]
-        ^ (a ⊓ d) ≤_⊓ a (b ⊔ c) (a ⊓_≤_fore d)
-          ((a ⊓ d) ≤_transit d (b ⊔ c) (a ⊓_≤_hind d) below)
+        ^ (a ⊓ d) ≤_⊓ a (b ⊔ c) (a ⊓_≤_fore d) ((a ⊓_≤_hind d) ≤· below)
       yield (a ⊓ (b ⊔ c)) ≤_= whole
-        ((a ⊓ (b ⊔ c)) ≤_transit ((b ⊔ c) ⊓ a) whole (a ⊓_commute_≤ (b ⊔ c))
+        ((a ⊓_commute_≤ (b ⊔ c)) ≤·
           ((b ⊔ c) ⇨_≤_⊓ a whole
             (b ⊔_≤ c (a ⇨ whole) (b part ((a ⊓ b) ≤_⊔_fore (a ⊓ c)))
               (c part ((a ⊓ b) ≤_⊔_hind (a ⊓ c))))))

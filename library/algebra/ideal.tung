@@ -3,25 +3,25 @@ bring algebra/subgroup_add.tung
 bring equal.tung
 bring finite/one.tung
 
+have carrier ring
+
 ## a two-sided ideal of a ring: a subgroup that taketh in every product with a
 ## factor in it, from either side.
-show bundle is_ideal: [@: carrier ring; p: [carrier; *]; *] p is_subgroup {
+show bundle is_ideal: [p: [carrier; *]; *] p is_subgroup {
   ·_in: [r, a: carrier; a p; (r · a) p],
   in_·: [a, r: carrier; a p; (a · r) p]
 }
 
 ## the whole ring is an ideal.
-show let whole_is_ideal: [@: carrier ring; {_: carrier ^ 𝟙} is_ideal]
-  ^ comatch {
-    is_subgroup ^ whole_is_subgroup,
-    _ ·_in _ _  ^ only,
-    _ in_· _ _  ^ only
-  }
+show let whole_is_ideal: [{_: carrier ^ 𝟙} is_ideal] ^ comatch {
+  is_subgroup ^ whole_is_subgroup,
+  _ ·_in _ _  ^ only,
+  _ in_· _ _  ^ only
+}
 
 ## `zero` alone is an ideal.
-show let zero_is_ideal: [@: carrier ring; {a: carrier ^ a = zero} is_ideal]
-  ^ comatch {
-    is_subgroup   ^ zero_is_subgroup,
-    r ·_in _ in_a ^ ((r ·) leibnitz in_a) transit (r ·_zero),
-    _ in_· r in_a ^ ((_ · r) leibnitz in_a) transit (r zero_·)
-  }
+show let zero_is_ideal: [{a: carrier ^ a = zero} is_ideal] ^ comatch {
+  is_subgroup   ^ zero_is_subgroup,
+  r ·_in _ in_a ^ (in_a =¨ (r ·)) =· (r ·_zero),
+  _ in_· r in_a ^ (in_a =¨ (_ · r)) =· (r zero_·)
+}

@@ -96,8 +96,40 @@ one concept taketh one word across the library:
   equivalence or what a quotient is taken by. an order, or a relation that is
   only wellfounded, is not.
 - a law that an operation's operands trade places is `_commute`, as
-  `+_commute` and `distance_commute`; a law that a relation's sides trade
-  places is `_symmetry`, as `symmetry` for `=` and `≈_symmetry`.
+  `+_commute` and `distance_commute`.
+- a relation or an arrow that a sign spelleth taketh `1`, `·`, and `/` after
+  that sign, as a group hath `1`, `·`, and `/`: `1` is what every value beareth
+  to itself, `·` joineth two end to end, and `/` turneth one round. so `=1`,
+  `=·`, and `=/` are the proofs of `=`; `≡1`, `≡·`, and `≡/` the paths; `≤1`
+  and `≤·`, `⊑1` and `⊑·`, `≈1`, `≈·`, and `≈/`, `<·`, `∣1` and `∣·`, `⤖·`, and
+  `≅/` the same of other relations; `→1`, `→·`, and `→/` the morphisms of a
+  category or groupoid, `⇒1` and `⇒·` functors, and `⇛1` and `⇛·` natural
+  transformations. the values that the proofs join are implicit, as in
+  `p ≤· q`. a lemma about them writeth the sign, as `≡·_≡1` and `→/_→·`. where
+  `·` joineth two different relations it standeth between them: `ab <·≤ bc`
+  proveth `a < c` of `a < b` and `b ≤ c`.
+- a relation that a word spelleth hath the words, `_reflect`, `_transit`, and
+  `_symmetry`, as `near_transit`, and so doth a law that is no such operation,
+  as `-+_transit`, an equation between differences. a private proof that
+  recurreth taketh its values explicitly, since recursion followeth no implicit
+  input, and hath the word too: `a ⊑_transit b c ab bc` giveth `ℕ` its `⊑·`.
+- `¨` putteth what standeth before it through the function after it: `l ¨ f`
+  the values of a list or of any other `functor`, `p =¨ f` a proof of `=`, and
+  `p ≡¨ f` a path. `F.map` of a functor of categories is a word, since it giveth
+  a morphism for a morphism. `∘` is not used so, since bare `r ∘ a` scaleth,
+  with the scalar first.
+- a value cometh before the function it is given to, so a function that taketh
+  both hath the value first and the function after, then the function's laws:
+  `l ¨ f`, `t out B_is_set f respect` and `t map f respect` of a quotient,
+  `a wellfounded_recur founded step`, `p image f` and `p preimage f` of a subset,
+  and `k act A` of a matrix. `a map₂ b f` hath both values first. a statement about a function
+  hath that function as its subject and first, as `f continuous a b`, and a type
+  keepeth last the input that a functor of it varieth, as `F coyoneda a`.
+- `∅` is the value with nothing in it that `‥` buildeth on, of lists, vectors,
+  and written-out polynomials, and in a law's name, as `·_∅`. the least value of
+  an order is `⟂`, also of sets and bags, and the type with no value is `𝟘`. the
+  question is a word, `is_empty`.
+- `=·/` and `=/·` join one proof to another turned round.
 - a law that only one value hath a property is `_unique`, as `zero_unique`
   and `factor_unique`.
 - the unary inverse of `·` where `+` standeth beside it is to reciprocate,

@@ -6,14 +6,14 @@ bring oid/semigroupoid.tung
 ## product semigroupoid.
 bizen: [@: A semigroupoid; @: B semigroupoid; (A ∧ B) semigroupoid] {
   a → b ^ ((a project₀) → (b project₀)) ∧ ((a project₁) → (b project₁)),
-  f ▽ g ^ ((f project₀) ▽ (g project₀)) ⸴ ((f project₁) ▽ (g project₁)),
-  (f₀ ⸴ f₁) ▽_▽ (g₀ ⸴ g₁) (h₀ ⸴ h₁) ^
-    (_ ⸴ _) leibnitz_both (f₀ ▽_▽ g₀ h₀) (f₁ ▽_▽ g₁ h₁)
+  f →· g ^ ((f project₀) →· (g project₀)) ⸴ ((f project₁) →· (g project₁)),
+  (f₀ ⸴ f₁) →·_→· (g₀ ⸴ g₁) (h₀ ⸴ h₁) ^
+    (f₀ →·_→· g₀ h₀) =¨_both (f₁ →·_→· g₁ h₁) ⸴
 }
 
 ## product category.
 bizen: [@: A category; @: B category; (A ∧ B) category] {
-  identity             ^ identity ⸴ identity,
-  (f₀ ⸴ f₁) identity_▽ ^ (_ ⸴ _) leibnitz_both (f₀ identity_▽) (f₁ identity_▽),
-  (f₀ ⸴ f₁) ▽_identity ^ (_ ⸴ _) leibnitz_both (f₀ ▽_identity) (f₁ ▽_identity)
+  →1              ^ →1 ⸴ →1,
+  (f₀ ⸴ f₁) →1_→· ^ (f₀ →1_→·) =¨_both (f₁ →1_→·) ⸴,
+  (f₀ ⸴ f₁) →·_→1 ^ (f₀ →·_→1) =¨_both (f₁ →·_→1) ⸴
 }

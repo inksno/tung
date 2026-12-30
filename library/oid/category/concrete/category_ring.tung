@@ -57,7 +57,7 @@ bizen: object concrete set~object {
   compose @a @b @c ^
     after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
       @(c.structure),
-  itself @a       ^ itself @(a.carrier) @(a.structure),
-  _ forget_▽ _    ^ reflect,
-  forget_identity ^ reflect
+  itself @a     ^ itself @(a.carrier) @(a.structure),
+  _ forget_→· _ ^ =1,
+  forget_→1     ^ =1
 }

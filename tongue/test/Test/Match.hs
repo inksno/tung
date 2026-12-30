@@ -49,6 +49,7 @@ tests example =
         )
         >>= \program -> sameNormalIn program "yes pick" "zero",
     normalisesTo "a case function argument waiteth for a later argument to fix its input" (extended "let apply_to:[@A:*; @B:*; f:[A; B]; a:A; B] ^ a f let answer ^ { yes ^ no, no ^ yes } apply_to yes ") "answer" "no",
+    normalisesTo "a case function given to a function waiteth for a later argument too" (extended "let same:[@A:*; @B:*; f:[A; B]; A; B] ^ f let apply_to:[@A:*; @B:*; f:[A; B]; a:A; B] ^ a f let answer ^ ({ yes ^ no, no ^ yes } same) apply_to yes ") "answer" "no",
     -- a constructor's morphism in a category its result nameth is a hole
     -- until the result meeteth the goal; a class carrier is no motive.
     normalisesTo "a case function whose type is a hole waiteth for the goal" (extended (morphisms ++ "let negation: bool morphism bool @to ^ { yes ^ no, no ^ yes } morphism_of let answer ^ match negation { f morphism_of ^ yes f } ")) "answer" "no",
@@ -61,7 +62,7 @@ tests example =
         ( example
             ++ """
                let constant:[b:bool; bool] ^ match b { yes ^ no, no ^ no }
-               let law:[b:bool; (b not $ constant) = no] ^ match b not { yes ^ reflect, no ^ reflect }
+               let law:[b:bool; (b not $ constant) = no] ^ match b not { yes ^ =1, no ^ =1 }
 
                """
         ),
@@ -116,7 +117,7 @@ tests example =
     rejectContaining "an index computed by a function cannot be matched" "a variable or a constructor applied to variables" $
       extended (tags ++ "let bad:[b:bool; (b not) tag; bool] ^ { mark ^ yes, other ^ no } "),
     rejectContaining "an index a parameter also useth needeth axiom K" "axiom K" $
-      compiled "let k:[@A:*; @a:A; p:a = a; p = reflect] ^ match p { reflect ^ reflect } "
+      compiled "let k:[@A:*; @a:A; p:a = a; p = =1] ^ match p { =1 ^ =1 } "
   ]
   where
     extended = compiled . (example ++)
@@ -143,7 +144,7 @@ fixedIndexTests example =
               (pair ++ " tail", "0 cons @ℤ +7 (nil @ℤ)"),
               (pair ++ " second", "+7"),
               (pair ++ " keep", pair),
-              (pair ++ " known_input reflect", "1"),
+              (pair ++ " known_input =1", "1"),
               (pair ++ " forced_tail", "0 cons @ℤ +7 (nil @ℤ)"),
               ("0 shifted_tail " ++ pair, "0 cons @ℤ +7 (nil @ℤ)"),
               ("(yes pack 0) extract", "0"),
@@ -183,16 +184,16 @@ fixedIndexTests example =
       """
       let predecessor:[@A:*; v:A vec 2; ℕ] ^ match v { n cons _ _ ^ n }
       let tail:[@A:*; v:A vec 2; A vec 1] ^ match v {
-        n cons _ t ^ (let known:n = 1 ^ reflect yield t)
+        n cons _ t ^ (let known:n = 1 ^ =1 yield t)
       }
       let second:[@A:*; A vec 2; A] ^ { _ cons _ (_ cons x nil) ^ x }
       let keep:[@A:*; v:A vec 2; A vec 2] ^ match v { _ cons _ _ ^ v }
       let known_input:[@A:*; v:A vec 2; known:(v predecessor) = 1; ℕ] ^ match v {
-        _ cons _ _ ^ match known { reflect ^ 1 }
+        _ cons _ _ ^ match known { =1 ^ 1 }
       }
       let forced_tail:[@A:*; A vec 2; A vec 1] ^ { 1 cons _ t ^ t }
       let shifted_tail:[@A:*; k:ℕ; v:A vec ((k next) next); A vec (k next)] ^ match v {
-        n cons _ t ^ (let known:n = (k next) ^ reflect yield t)
+        n cons _ t ^ (let known:n = (k next) ^ =1 yield t)
       }
       let high:[@A:*; v:A vec 2; p:* vec (v predecessor); ℕ] ^ match v { _ cons _ _ ^ 1 }
 
@@ -299,29 +300,29 @@ compiled = compileWithEquality "dependent_match.tung"
 etaTests :: [Test]
 etaTests =
   [ accepts "a pair equaleth its fields, and a match on an unknown pair reduceth" $
-      compileAs "eta.tung" (families ++ "let eta: [@A: *; @B: *; p: A ∧ B; p = ((p first) ⸴ (p second))] ^ reflect let swap: [@A: *; @B: *; A ∧ B; B ∧ A] ^ {a ⸴ b ^ b ⸴ a} let swap_swap: [@A: *; @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect let unit: [a: one; a = only] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let eta: [@A: *; @B: *; p: A ∧ B; p = ((p first) ⸴ (p second))] ^ =1 let swap: [@A: *; @B: *; A ∧ B; B ∧ A] ^ {a ⸴ b ^ b ⸴ a} let swap_swap: [@A: *; @B: *; p: A ∧ B; ((p swap) swap) = p] ^ =1 let unit: [a: one; a = only] ^ =1 "),
     -- without fields, any two values are equal; only their types tell so.
     accepts "any two values of a fieldless family are equal" $
-      compileAs "eta.tung" (families ++ "let units: [a: one; b: one; a = b] ^ reflect let under: [f: [two; one]; g: [two; one]; b: two; (b f) = (b g)] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let units: [a: one; b: one; a = b] ^ =1 let under: [f: [two; one]; g: [two; one]; b: two; (b f) = (b g)] ^ =1 "),
     -- the kernel meeteth an application of another head by η, not by its
     -- spine.
     accepts "an applied pair equaleth its fields on either side" $
-      compileAs "eta.tung" (families ++ "let applied: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (c f) = (((c f) first) ⸴ ((c f) second))] ^ reflect let back: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (((c f) first) ⸴ ((c f) second)) = (c f)] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let applied: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (c f) = (((c f) first) ⸴ ((c f) second))] ^ =1 let back: [@A: *; @B: *; @C: *; f: [C; A ∧ B]; c: C; (((c f) first) ⸴ ((c f) second)) = (c f)] ^ =1 "),
     rejectContaining "a pair is not determined by its type" "cannot unify" $
-      compileAs "eta.tung" (families ++ "let bad: [p: one ∧ two; q: one ∧ two; p = q] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let bad: [p: one ∧ two; q: one ∧ two; p = q] ^ =1 "),
     rejectContaining "an applied pair is not its fields swapped" "cannot unify" $
-      compileAs "eta.tung" (families ++ "let bad: [f: [one; two ∧ two]; c: one; (c f) = (((c f) second) ⸴ ((c f) first))] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let bad: [f: [one; two ∧ two]; c: one; (c f) = (((c f) second) ⸴ ((c f) first))] ^ =1 "),
     rejectContaining "a family of two constructors hath no η" "cannot unify" $
-      compileAs "eta.tung" (families ++ "let bad: [a: two; a = yea] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let bad: [a: two; a = yea] ^ =1 "),
     rejectContaining "a recursive family hath no η" "cannot unify" $
-      compileAs "eta.tung" (families ++ "let bad: [s: stream; s = ((match s { a more _ ^ a }) more s)] ^ reflect "),
+      compileAs "eta.tung" (families ++ "let bad: [s: stream; s = ((match s { a more _ ^ a }) more s)] ^ =1 "),
     rejectContaining "an indexed family hath no η" "cannot unify" $
-      compileAs "eta.tung" (families ++ "let bad: [v: yea vec; v = nil] ^ reflect ")
+      compileAs "eta.tung" (families ++ "let bad: [v: yea vec; v = nil] ^ =1 ")
   ]
   where
     families =
       """
-      type =: [@A: *; x: A; A; *] { reflect: x = x }
+      type =: [@A: *; x: A; A; *] { =1: x = x }
       type ∧: [A: *; B: *; *] { ⸴: [A; B; A ∧ B] }
       type one: * { only: one }
       type two: * { yea: two, nay: two }

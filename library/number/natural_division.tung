@@ -17,17 +17,17 @@ show bundle ∣: [divisor, dividend: ℕ; *] {
 }
 
 ## every number divideth itself.
-show let ∣_reflect: [a: ℕ; a ∣ a] ^ comatch { factor ^ 1, ·_= ^ a ·_one }
+show let ∣1: [a: ℕ; a ∣ a] ^ comatch { factor ^ 1, ·_= ^ a ·_one }
 
 ## every number divideth zero.
-show let ∣_zero: [a: ℕ; a ∣ 0] ^ comatch { factor ^ 0, ·_= ^ reflect }
+show let ∣_zero: [a: ℕ; a ∣ 0] ^ comatch { factor ^ 0, ·_= ^ =1 }
 
 ## divisibility goeth through.
-show let ∣_transit: [a, b, c: ℕ; fore: a ∣ b; hind: b ∣ c; a ∣ c] ^ comatch {
+show let ∣·: [@a, @b, @c: ℕ; fore: a ∣ b; hind: b ∣ c; a ∣ c] ^ comatch {
   factor ^ (fore.factor · hind.factor),
-  ·_=    ^ >{transit,
-    (a ·_· fore.factor hind.factor) symmetry,
-    (_ · hind.factor) leibnitz fore.·_=,
+  ·_=    ^ >{=·,
+    (a ·_· fore.factor hind.factor) =/,
+    fore.·_= =¨ (_ · hind.factor),
     hind.·_=
   }
 }
@@ -35,17 +35,17 @@ show let ∣_transit: [a, b, c: ℕ; fore: a ∣ b; hind: b ∣ c; a ∣ c] ^ co
 ## a divisor of two numbers divideth their sum.
 show let ∣_+: [a, b, c: ℕ; fore: a ∣ b; hind: a ∣ c; a ∣ (b + c)] ^ comatch {
   factor ^ (fore.factor + hind.factor),
-  ·_=    ^ >{transit,
+  ·_=    ^ >{=·,
     a ·_+ fore.factor hind.factor,
-    (_ + (a · hind.factor)) leibnitz fore.·_=,
-    (b + _) leibnitz hind.·_=
+    fore.·_= =¨ (_ + (a · hind.factor)),
+    hind.·_= =¨ (b +)
   }
 }
 
 ## a divisor of a number divideth what it is multiplied by.
 show let ∣_·: [a, b, c: ℕ; first: a ∣ b; a ∣ (b · c)] ^ comatch {
   factor ^ (first.factor · c),
-  ·_= ^ ((a ·_· first.factor c) symmetry) transit ((_ · c) leibnitz first.·_=)
+  ·_=    ^ (a ·_· first.factor c) =/· (first.·_= =¨ (_ · c))
 }
 
 ## dividing a number is dividing any number the same as it.
@@ -54,27 +54,26 @@ let ∣_=: [d: ℕ; @a, @b: ℕ; equal: a = b; held: d ∣ a; d ∣ b]
 
 ## adding one number to both sides keepeth the difference.
 let +_∸_+: [a, b, c: ℕ; ((a + c) ∸ (b + c)) = (a ∸ b)] ^ match c {
-  0       ^ reflect,
+  0       ^ =1,
   c′ next ^ a +_∸_+ b c′
 }
 
 ## multiplication distributeth over taking away.
 let ·_∸: [a, m, n: ℕ; (a · (m ∸ n)) = ((a · m) ∸ (a · n))] ^ match m, n {
-  _,       0       ^ reflect,
-  0,       _ next  ^ (a · n) zero_∸ $ symmetry,
-  m′ next, n′ next ^
-    (a ·_∸ m′ n′) transit (((a · m′) +_∸_+ (a · n′) a) symmetry)
+  _,       0       ^ =1,
+  0,       _ next  ^ (a · n) zero_∸ $ =/,
+  m′ next, n′ next ^ (a ·_∸ m′ n′) =·/ ((a · m′) +_∸_+ (a · n′) a)
 }
 
 ## a divisor of a number and of a sum with it divideth the other summand.
 show let ∣_cancel: [a, b, c: ℕ; first: a ∣ b; both: a ∣ (b + c); a ∣ c]
   ^ comatch {
     factor ^ (both.factor ∸ first.factor),
-    ·_=    ^ >{transit,
+    ·_=    ^ >{=·,
       a ·_∸ both.factor first.factor,
-      (_ ∸ (a · first.factor)) leibnitz both.·_=,
-      ((b + c) ∸ _) leibnitz first.·_=,
-      (_ ∸ b) leibnitz (b +_commute c),
+      both.·_= =¨ (_ ∸ (a · first.factor)),
+      first.·_= =¨ ((b + c) ∸),
+      (b +_commute c) =¨ (_ ∸ b),
       c +_∸ b
     }
   }
@@ -94,7 +93,7 @@ let remainder_⊑_at
 
 ## the remainder of dividing `a` by `b next` is at most `b`.
 let remainder_⊑: [a, b: ℕ; (((a % (b next)) project₁) ⊑ b) = yea]
-  ^ a remainder_⊑_at b (a % (b next)) reflect
+  ^ a remainder_⊑_at b (a % (b next)) =1
 
 let rebuild_at
   : [a, b: ℕ; m: ℕ ∧ ℕ; (a % (b next)) = m;
@@ -105,7 +104,7 @@ let rebuild_at
 let rebuild
   : [a, b: ℕ;
     ((((a % (b next)) project₀) · (b next)) + ((a % (b next)) project₁)) = a]
-  ^ a rebuild_at b (a % (b next)) reflect
+  ^ a rebuild_at b (a % (b next)) =1
 
 ## euclid's division with `f` steps to spare: `a` and `0` give `a`, and `a`
 ## and `b next` give the division of `b next` and the remainder of `a`.
@@ -129,10 +128,11 @@ let ∣_quotient_scale
     (d ∣_· (b next) ((a % (b next)) project₀) divisor)
 
 let divisor_common_recur
-  : [@holds: [ℕ; ℕ; ℕ; *]; base: [a: ℕ; a holds 0 a];
+  : [@holds: [ℕ; ℕ; ℕ; *]; f, a, b: ℕ; fits: (b ⊑ f) = yea;
+    base: [a: ℕ; a holds 0 a];
     step: [a, b, q, r, g: ℕ; split: ((q · (b next)) + r) = a;
-      held: (b next) holds r g; a holds (b next) g]; f, a, b: ℕ;
-    fits: (b ⊑ f) = yea; a holds b (f divisor_common_from a b)]
+      held: (b next) holds r g; a holds (b next) g];
+    a holds b (f divisor_common_from a b)]
   ^ match f {
     0 ^ match b {
       0      ^ a base,
@@ -143,8 +143,8 @@ let divisor_common_recur
       b′ next ^
         a step b′ (a quotient b′) (a remainder b′)
           (f′ divisor_common_from (b′ next) (a remainder b′)) (a rebuild b′)
-          (base divisor_common_recur step f′ (b′ next) (a remainder b′)
-            ((a remainder b′) ⊑_yea_transit b′ f′ (a remainder_⊑ b′) fits))
+          (f′ divisor_common_recur (b′ next) (a remainder b′)
+            ((a remainder_⊑ b′) ⊑· fits) base step)
     }
   }
 
@@ -152,54 +152,51 @@ let divisor_common_recur
 ## to the number divided and the divisor, holdeth of any two numbers and their
 ## greatest common divisor.
 show let divisor_common_greatest_recur
-  : [@holds: [ℕ; ℕ; ℕ; *]; base: [a: ℕ; a holds 0 a];
+  : [@holds: [ℕ; ℕ; ℕ; *]; a, b: ℕ; base: [a: ℕ; a holds 0 a];
     step: [a, b, q, r, g: ℕ; split: ((q · (b next)) + r) = a;
-      held: (b next) holds r g; a holds (b next) g]; a, b: ℕ;
+      held: (b next) holds r g; a holds (b next) g];
     a holds b (a divisor_common_greatest b)]
-  ^ base divisor_common_recur @holds step b a b (b ⊑_reflect)
+  ^ b divisor_common_recur @holds a b (b ⊑1) base step
 
 ## the greatest common divisor divideth both numbers.
 show let divisor_common_greatest_∣
   : [a, b: ℕ;
     ((a divisor_common_greatest b) ∣ a) ∧ ((a divisor_common_greatest b) ∣ b)]
-  ^ {a ^ (a ∣_reflect) ⸴ (a ∣_zero)} divisor_common_greatest_recur @{
-    a, b, g ^ (g ∣ a) ∧ (g ∣ b)
+  ^ a divisor_common_greatest_recur @{a, b, g ^ (g ∣ a) ∧ (g ∣ b)} b {
+    a ^ (a ∣1) ⸴ (a ∣_zero)
   } {
     a, b, q, r, g, split, held ^
       (g ∣_= split
         (g ∣_+ (q · (b next)) r
           (g ∣_= ((b next) ·_commute q) (g ∣_· (b next) q (held project₀)))
           (held project₁))) ⸴ (held project₀)
-  } a b
+  }
 
 ## a divisor of both numbers, each multiplied by `c`, divideth their greatest
 ## common divisor multiplied by `c`.
 let ∣_divisor_·
   : [a, b, c, d: ℕ; on_a: d ∣ (a · c); on_b: d ∣ (b · c);
     d ∣ ((a divisor_common_greatest b) · c)]
-  ^ {_, on_a, _ ^ on_a} divisor_common_greatest_recur @{
+  ^ a divisor_common_greatest_recur @{
     a, b, g ^ [on_a: d ∣ (a · c); on_b: d ∣ (b · c); d ∣ (g · c)]
-  } {
+  } b {_, on_a, _ ^ on_a} {
     a, b, q, r, g, split, held, on_a, on_b ^ (
       let on_quotient: d ∣ ((q · (b next)) · c)
-        ^ d ∣_=
-          ((((b next) · c) ·_commute q) transit ((q ·_· (b next) c) symmetry))
+        ^ d ∣_= ((((b next) · c) ·_commute q) =·/ (q ·_· (b next) c))
           (d ∣_· ((b next) · c) q on_b)
       let on_sum: d ∣ (((q · (b next)) · c) + (r · c))
-        ^ d ∣_=
-          (((_ · c) leibnitz (split symmetry)) transit ((q · (b next)) +_· r c))
-          on_a
+        ^ d ∣_= (((split =/) =¨ (_ · c)) =· ((q · (b next)) +_· r c)) on_a
       yield on_b held
         (d ∣_cancel ((q · (b next)) · c) (r · c) on_quotient on_sum)
     )
-  } a b on_a on_b
+  } on_a on_b
 
 ## every divisor of both numbers divideth the greatest common divisor.
 show let ∣_divisor_common_greatest
   : [a, b, d: ℕ; on_a: d ∣ a; on_b: d ∣ b; d ∣ (a divisor_common_greatest b)]
   ^ d ∣_= ((a divisor_common_greatest b) ·_one)
-    (a ∣_divisor_· b 1 d (d ∣_= ((a ·_one) symmetry) on_a)
-      (d ∣_= ((b ·_one) symmetry) on_b))
+    (a ∣_divisor_· b 1 d (d ∣_= ((a ·_one) =/) on_a)
+      (d ∣_= ((b ·_one) =/) on_b))
 
 ## the quotient by a divisor is exact.
 show let ∣_quotient
@@ -212,15 +209,10 @@ show let ∣_quotient
       yea, zero  ^ r ≍_= 0 zero,
       nay, apart ^
         (g ∣_< r
-          (g ∣_cancel (q · g) r (a ∣_quotient_scale b g (g ∣_reflect))
-            (g ∣_= ((a rebuild b) symmetry) held)) (a remainder_⊑ b) apart)
-          initial
+          (g ∣_cancel (q · g) r (a ∣_quotient_scale b g (g ∣1))
+            (g ∣_= ((a rebuild b) =/) held)) (a remainder_⊑ b) apart) initial
     }
-    yield >{transit,
-      g ·_commute q,
-      ((q · g) + _) leibnitz (none symmetry),
-      a rebuild b
-    }
+    yield >{=·, g ·_commute q, (none =/) =¨ ((q · g) +), a rebuild b}
   )
 
 ## gauss's lemma: what divideth a product and hath no divisor in common with one
@@ -228,12 +220,12 @@ show let ∣_quotient
 show let coprime_∣
   : [a, b, c: ℕ; coprime: (a divisor_common_greatest b) = 1; held: b ∣ (a · c);
     b ∣ c]
-  ^ b ∣_= (((_ · c) leibnitz coprime) transit (c one_·))
-    (a ∣_divisor_· b c b held (b ∣_· b c (b ∣_reflect)))
+  ^ b ∣_= ((coprime =¨ (_ · c)) =· (c one_·))
+    (a ∣_divisor_· b c b held (b ∣_· b c (b ∣1)))
 
 let ∣_⊑_at: [a, b, k: ℕ; made: (a · k) = (b next); (a ⊑ (b next)) = yea]
   ^ match k {
-    0       ^ match ({c ^ c ≍ 0} leibnitz made) {},
+    0       ^ match (made =¨ {c ^ c ≍ 0}) {},
     k′ next ^
       made rewrite @ℕ @((a · k′) + a) @(b next) @{c ^ (a ⊑ c) = yea}
         (a ⊑_+_hind (a · k′))
@@ -247,19 +239,16 @@ show let ∣_⊑: [a, b: ℕ; held: a ∣ (b next); (a ⊑ (b next)) = yea]
 let ∣_<: [d, r: ℕ; held: d ∣ r; below: r < d; apart: (r ≍ 0) = nay; 𝟘]
   ^ match r {
     0       ^ match apart {},
-    r′ next ^
-      (r′ next) <_self
-        (((r′ next) next) ⊑_yea_transit d (r′ next) below (d ∣_⊑ r′ held))
+    r′ next ^ (r′ next) <_self (below ⊑· (d ∣_⊑ r′ held))
   }
 
 ## a remainder of zero maketh the divisor divide.
 let remainder_∣: [a, b: ℕ; zero: ((a remainder b) ≍ 0) = yea; (b next) ∣ a]
   ^ comatch {
     factor ^ a quotient b,
-    ·_=    ^ >{transit,
+    ·_=    ^ >{=·,
       (b next) ·_commute (a quotient b),
-      (((a quotient b) · (b next)) + _) leibnitz
-        (((a remainder b) ≍_= 0 zero) symmetry),
+      (((a remainder b) ≍_= 0 zero) =/) =¨ (((a quotient b) · (b next)) +),
       a rebuild b
     }
   }
@@ -272,23 +261,23 @@ let ∣_computed: [ℕ; ℕ; 𝟚] ^ {
 }
 
 let ∣_computed_yea: [d, n: ℕ; held: (d ∣_computed n) = yea; d ∣ n] ^ match d {
-  0      ^ ((n ≍_= 0 held) symmetry) rewrite @ℕ @0 @n @(0 ∣) (0 ∣_zero),
+  0      ^ ((n ≍_= 0 held) =/) rewrite @ℕ @0 @n @(0 ∣) (0 ∣_zero),
   e next ^ n remainder_∣ e held
 }
 
 let ∣_computed_nay: [d, n: ℕ; equal: (d ∣_computed n) = nay; (d ∣ n) ¬]
   ^ match d {
     0 ^ {
-      held ^ match (((((held.factor zero_·) symmetry) transit held.·_=)
-        symmetry) rewrite @ℕ @n @0 @{c ^ (c ≍ 0) = nay} equal) {}
+      held ^ match ((((held.factor zero_·) =/· held.·_=) =/) rewrite @ℕ @n @0 @{
+        c ^ (c ≍ 0) = nay
+      } equal) {}
     },
     e next ^ {
       held ^
         (e next) ∣_< (n remainder e)
           ((e next) ∣_cancel ((n quotient e) · (e next)) (n remainder e)
-            (n ∣_quotient_scale e (e next) ((e next) ∣_reflect))
-            ((e next) ∣_= ((n rebuild e) symmetry) held)) (n remainder_⊑ e)
-          equal
+            (n ∣_quotient_scale e (e next) ((e next) ∣1))
+            ((e next) ∣_= ((n rebuild e) =/) held)) (n remainder_⊑ e) equal
     }
   }
 
@@ -312,7 +301,7 @@ let ∣_⊑_≭: [a, b: ℕ; held: a ∣ b; apart: (b ≍ 0) = nay; (a ⊑ b) = 
 ## a number above zero is not zero.
 let ≭_zero: [a: ℕ; positive: 0 < a; (a ≍ 0) = nay] ^ match a {
   0      ^ match positive {},
-  _ next ^ reflect
+  _ next ^ =1
 }
 
 ## the least of `d` and the `f` numbers after it that divideth `n`, or `n` when
@@ -327,7 +316,7 @@ let search: [ℕ; ℕ; ℕ; ℕ] ^ {
 show let divisor_least: [n: ℕ; ℕ] ^ n search 2 n
 
 let search_∣: [f, d, n: ℕ; (f search d n) ∣ n] ^ match f {
-  0       ^ n ∣_reflect,
+  0       ^ n ∣1,
   f′ next ^
     (d ∣_computed n) inspect @𝟚 @{c ^ (c if d (f′ search (d next) n)) ∣ n} {
       yea, held ^ d ∣_computed_yea n held,
@@ -342,9 +331,7 @@ let search_above
     f′ next ^
       (d ∣_computed n) inspect @𝟚 @{c ^ 1 < (c if d (f′ search (d next) n))} {
         yea, _ ^ d_above,
-        nay, _ ^
-          f′ search_above (d next) n (1 <_transit d (d next) d_above (d <_next))
-            n_above
+        nay, _ ^ f′ search_above (d next) n (d_above <· (d <_next)) n_above
       }
   }
 
@@ -353,18 +340,18 @@ let search_least
     none_below: [e: ℕ; 1 < e; e < d; (e ∣ n) ¬]; e: ℕ; above: 1 < e;
     held: e < (f search d n); (e ∣ n) ¬]
   ^ match f {
-    0       ^ e none_below above ((e next) ⊑_yea_transit n d held cover),
+    0       ^ e none_below above (held ⊑· cover),
     f′ next ^ (
       let cover′: (n ⊑ ((d next) + f′)) = yea
-        ^ ((d next_+ f′) symmetry) rewrite @ℕ @((d + f′) next) @((d next) + f′)
-          @{c ^ (n ⊑ c) = yea} cover
+        ^ ((d next_+ f′) =/) rewrite @ℕ @((d + f′) next) @((d next) + f′) @{
+          c ^ (n ⊑ c) = yea
+        } cover
       let none_below′
         : [apart: (d ∣ n) ¬; e′: ℕ; above′: 1 < e′; below′: e′ < (d next);
           (e′ ∣ n) ¬]
         ^ (e′ ≍ d) inspect @𝟚 @{_ ^ (e′ ∣ n) ¬} {
           yea, equal ^
-            ((e′ ≍_= d equal) symmetry) rewrite @ℕ @d @e′ @{c ^ (c ∣ n) ¬}
-              apart,
+            ((e′ ≍_= d equal) =/) rewrite @ℕ @d @e′ @{c ^ (c ∣ n) ¬} apart,
           nay, apart′ ^ e′ none_below above′ (e′ ⊑_≭ d below′ apart′)
         }
       let decided: [e < ((f′ next) search d n); (e ∣ n) ¬]
@@ -389,8 +376,7 @@ show let divisor_least_∣: [n: ℕ; (n divisor_least) ∣ n] ^ n search_∣ 2 n
 show let divisor_least_below
   : [n, e: ℕ; above: 1 < e; below: e < (n divisor_least); (e ∣ n) ¬]
   ^ n search_least 2 n (n ⊑_+_hind 2) {
-    e′, above′, below′, _ ^
-      e′ <_self ((e′ next) ⊑_yea_transit 2 e′ below′ above′)
+    e′, above′, below′, _ ^ e′ <_self (below′ ⊑· above′)
   } e above below
 
 ## a divisor of the least divisor is `1`, or the least divisor itself.
@@ -399,20 +385,20 @@ let divisor_least_unique
     (e = 1) ∨ (e = (n divisor_least))]
   ^ (
     let p ^ n divisor_least
-    let p_apart: (p ≍ 0) = nay
-      ^ p ≭_zero (0 <_transit 1 p reflect (n search_above 2 n reflect above))
+    let p_apart: (p ≍ 0) = nay ^ p ≭_zero (=1 <· (n search_above 2 n =1 above))
     yield match e {
-      0 ^ match (((((held.factor zero_·) symmetry) transit held.·_=) symmetry)
-        rewrite @ℕ @p @0 @{c ^ (c ≍ 0) = nay} p_apart) {},
+      0 ^ match ((((held.factor zero_·) =/· held.·_=) =/) rewrite @ℕ @p @0 @{
+        c ^ (c ≍ 0) = nay
+      } p_apart) {},
       e′ next ^ match e′ {
-        0       ^ reflect inject₀,
+        0       ^ =1 inject₀,
         e″ next ^ (
           let d ^ (e″ next) next
           yield (d ≍ p) inspect @𝟚 @{_ ^ (d = 1) ∨ (d = p)} {
             yea, equal ^ (d ≍_= p equal) inject₁,
             nay, apart ^
-              ((d ∣_transit p n held (n divisor_least_∣))
-                (n divisor_least_below d reflect
+              ((held ∣· (n divisor_least_∣))
+                (n divisor_least_below d =1
                   (d ⊑_≭ p (d ∣_⊑_≭ p held p_apart) apart))) initial
           }
         )
@@ -422,26 +408,24 @@ let divisor_least_unique
 
 ## the least divisor of a number above `1` is prime.
 show let divisor_least_prime: [n: ℕ; above: 1 < n; (n divisor_least) prime]
-  ^ (n search_above 2 n reflect above) ⸴ (n divisor_least_unique above)
+  ^ (n search_above 2 n =1 above) ⸴ (n divisor_least_unique above)
 
 ## `n !` is above zero.
 let !_above: [n: ℕ; 0 < (n !)] ^ match n {
-  0      ^ reflect,
-  m next ^
-    1 ⊑_yea_transit (m !) (((m !) · m) + (m !)) (m !_above)
-      ((m !) ⊑_+_hind ((m !) · m))
+  0      ^ =1,
+  m next ^ (m !_above) ⊑· ((m !) ⊑_+_hind ((m !) · m))
 }
 
 ## every number from `1` up to `n` divideth `n !`.
 show let ∣_!: [k, n: ℕ; positive: 0 < k; below: (k ⊑ n) = yea; k ∣ (n !)]
   ^ match n {
-    0      ^ (0 <_self (1 ⊑_yea_transit k 0 positive below)) initial,
+    0      ^ (0 <_self (positive ⊑· below)) initial,
     m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
       yea, equal ^
-        ((k ≍_= (m next) equal) symmetry) rewrite @ℕ @(m next) @k @(_ ∣
+        ((k ≍_= (m next) equal) =/) rewrite @ℕ @(m next) @k @(_ ∣
           ((m !) · (m next)))
           ((m next) ∣_= ((m next) ·_commute (m !))
-            ((m next) ∣_· (m next) (m !) ((m next) ∣_reflect))),
+            ((m next) ∣_· (m next) (m !) ((m next) ∣1))),
       nay, apart ^
         k ∣_· (m !) (m next) (k ∣_! m positive (k ⊑_≭ (m next) below apart))
     }
@@ -463,9 +447,9 @@ show let prime_above_above: [n: ℕ; n < (n prime_above)] ^ (
   yield (p ⊑ n) inspect @𝟚 @{_ ^ n < p} {
     yea, below ^ (
       let one: p ∣ 1
-        ^ p ∣_cancel (n !) 1 (p ∣_! n (0 <_transit 1 p reflect p_above) below)
+        ^ p ∣_cancel (n !) 1 (p ∣_! n (=1 <· p_above) below)
           (((n !) next) divisor_least_∣)
-      yield (1 <_self (2 ⊑_yea_transit p 1 p_above (p ∣_⊑ 0 one))) initial
+      yield (1 <_self (p_above ⊑· (p ∣_⊑ 0 one))) initial
     ),
     nay, above ^ p ⊑_nay n above
   }
@@ -505,12 +489,10 @@ show let ∣_choose
     0,      _ next ^ match below {},
     q next, j next ^ match (q next) euclid ((q next) choose (j next)) (j
       next) primality ((q next) ∣_=
-      (((q next) ·_commute (q choose j)) transit ((q choose_· j) symmetry))
-      ((q next) ∣_· (q next) (q choose j) ((q next) ∣_reflect))) {
+      (((q next) ·_commute (q choose j)) =·/ (q choose_· j))
+      ((q next) ∣_· (q next) (q choose j) ((q next) ∣1))) {
         held inject₀ ^ held,
         on_k inject₁ ^
-          ((j next) <_self
-            (((j next) next) ⊑_yea_transit (q next) (j next) below
-              ((q next) ∣_⊑ j on_k))) initial
+          ((j next) <_self (below ⊑· ((q next) ∣_⊑ j on_k))) initial
       }
   }

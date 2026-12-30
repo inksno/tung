@@ -7,54 +7,51 @@ bring oid/category/monic.tung
 bring oid/category_set.tung
 bring relation/function.tung
 
+have A category
+have B category
+
 # functors told apart by what their `map` doth to the morphisms from one object
 # to another. nothing is said of the objects: a full functor need not reach
 # every object, nor a faithful one keep different objects apart.
 
 ## `F` sendeth different morphisms between two objects to different morphisms.
-show let faithful: [@: A category; @: B category; F: A ⇒ B; *]
-  ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) injective]
+show let faithful: [F: A ⇒ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) injective]
 
 ## `F` reacheth every morphism between the images of two objects.
-show let full: [@: A category; @: B category; F: A ⇒ B; *]
-  ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) surjective]
+show let full: [F: A ⇒ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) surjective]
 
 ## `F` reacheth every morphism between the images of two objects, each from one
 ## morphism.
-show bundle full_faithful: [@: A category; @: B category; F: A ⇒ B; *] {
+show bundle full_faithful: [F: A ⇒ B; *] {
   full    : F full,
   faithful: F faithful
 }
 
-show let identity_faithful: [@: A category; (functor~identity @A) faithful] ^ {
-  @_, @_ ^ identity_injective
-}
+show let ⇒1_faithful: [(⇒1 @A) faithful] ^ {@_, @_ ^ →1_injective}
 
-show let identity_full: [@: A category; (functor~identity @A) full] ^ {
-  @_, @_ ^ identity_surjective
-}
+show let ⇒1_full: [(⇒1 @A) full] ^ {@_, @_ ^ →1_surjective}
 
-show let ▷_faithful
-  : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
-    fore: F faithful; hind: G faithful; (F functor~▷ G) faithful]
-  ^ {@_, @_ ^ F.map ▽_injective G.map fore hind}
+show let ⇒·_faithful
+  : [@: C category; F: A ⇒ B; G: B ⇒ C; fore: F faithful; hind: G faithful;
+    (F ⇒· G) faithful]
+  ^ {@_, @_ ^ F.map →·_injective G.map fore hind}
 
-show let ▷_full
-  : [@: A category; @: B category; @: C category; F: A ⇒ B; G: B ⇒ C;
-    fore: F full; hind: G full; (F functor~▷ G) full]
-  ^ {@_, @_ ^ F.map ▽_surjective G.map fore hind}
+show let ⇒·_full
+  : [@: C category; F: A ⇒ B; G: B ⇒ C; fore: F full; hind: G full;
+    (F ⇒· G) full]
+  ^ {@_, @_ ^ F.map →·_surjective G.map fore hind}
 
 ## a morphism is monic when a faithful functor's image of it is.
 show let monic_unmap
-  : [@: A category; @: B category; F: A ⇒ B; held: F faithful; @a₀, @a₁: A;
-    f: a₀ → a₁; @: (f F.map) monic; f monic]
+  : [F: A ⇒ B; held: F faithful; @a₀, @a₁: A; f: a₀ → a₁; @: (f F.map) monic;
+    f monic]
   ^ comatch {
     h₀ cancel h₁ agree ^
       h₀ held h₁
-        ((h₀ F.map) cancel (h₁ F.map) >{transit,
-          (h₀ F.▽_map f) symmetry,
-          F.map leibnitz agree,
-          h₁ F.▽_map f
+        ((h₀ F.map) cancel (h₁ F.map) >{=·,
+          (h₀ F.→·_map f) =/,
+          agree =¨ F.map,
+          h₁ F.→·_map f
         })
   }
 
@@ -62,15 +59,15 @@ show let monic_unmap
 ## those between their images, one to one. the morphisms of its codomain must
 ## form a set, since fullness alone telleth not which morphism is reached.
 show let map_⤖
-  : [@: A category; @: B category_set; F: A ⇒ B; held: F full_faithful;
-    @a₀, @a₁: A; (a₀ → a₁) ⤖ ((a₀ F.object) → (a₁ F.object))]
+  : [@: B category_set; F: A ⇒ B; held: F full_faithful; @a₀, @a₁: A;
+    (a₀ → a₁) ⤖ ((a₀ F.object) → (a₁ F.object))]
   ^ →_is_set bijective_to_⤖ (F.map @a₀ @a₁)
     ((held.faithful @a₀ @a₁) ⸴ (held.full @a₀ @a₁))
 
 ## objects are isomorphic when a full and faithful functor's images of them are.
 show let ≅_unmap
-  : [@: A category; @: B category_set; F: A ⇒ B; held: F full_faithful;
-    @a₀, @a₁: A; i: (a₀ F.object) ≅ (a₁ F.object); a₀ ≅ a₁]
+  : [@: B category_set; F: A ⇒ B; held: F full_faithful; @a₀, @a₁: A;
+    i: (a₀ F.object) ≅ (a₁ F.object); a₀ ≅ a₁]
   ^ (
     let there ^ F map_⤖ held @ @ @a₀ @a₁
     let again ^ F map_⤖ held @ @ @a₁ @a₀
@@ -82,20 +79,20 @@ show let ≅_unmap
       forth      ^ f,
       back       ^ g,
       forth_back ^
-        (f ▽ g) held.faithful category~identity >{transit,
-          f F.▽_map g,
-          (_ ▽ (g F.map)) leibnitz f_map,
-          (i.forth ▽ _) leibnitz g_map,
+        (f →· g) held.faithful →1 >{=·,
+          f F.→·_map g,
+          f_map =¨ (_ →· (g F.map)),
+          g_map =¨ (i.forth →·),
           i.forth_back,
-          F.identity_map symmetry
+          F.→1_map =/
         },
       back_forth ^
-        (g ▽ f) held.faithful category~identity >{transit,
-          g F.▽_map f,
-          (_ ▽ (f F.map)) leibnitz g_map,
-          (i.back ▽ _) leibnitz f_map,
+        (g →· f) held.faithful →1 >{=·,
+          g F.→·_map f,
+          g_map =¨ (_ →· (f F.map)),
+          f_map =¨ (i.back →·),
           i.back_forth,
-          F.identity_map symmetry
+          F.→1_map =/
         }
     }
   )

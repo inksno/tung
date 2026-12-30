@@ -8,16 +8,17 @@ bring oid/category/limit.tung
 bring oid/category/limit/terminal.tung
 bring oid/category_set.tung
 
+have A category
+
 # the category of the cones over a diagram `F`. a limit is its terminal object.
 
 ## a morphism of apexes that keepeth every projection.
-show bundle between: [@: A category; @: B category; @F: A ⇒ B; c, d: F cone;
-  *] {
-    main: c.apex → d.apex,
-    keep: [@a: A; (main ▽ (d.project @a)) = (c.project @a)]
-  }
+show bundle between: [@: B category; @F: A ⇒ B; c, d: F cone; *] {
+  main: c.apex → d.apex,
+  keep: [@a: A; (main →· (d.project @a)) = (c.project @a)]
+}
 
-bizen: [@: A category; @: B category_set; @F: A ⇒ B; (F cone) concrete B] {
+bizen: [@: B category_set; @F: A ⇒ B; (F cone) concrete B] {
   c forget          ^ c.apex,
   morphism          ^ between,
   f forget_map      ^ f.main,
@@ -26,60 +27,58 @@ bizen: [@: A category; @: B category_set; @F: A ⇒ B; (F cone) concrete B] {
       main    ^ i p,
       keep @a ^
         i
-          ({j ^ ((j p) ▽ (d.project @a)) = (c.project @a)}
+          ({j ^ ((j p) →· (d.project @a)) = (c.project @a)}
             proposition_path_over {_ ^ →_is_set =_is_proposition} (f.keep @a)
             (g.keep @a))
     }
   },
   f compose @c @d @e g ^ comatch {
-    main    ^ f.main ▽ g.main,
-    keep @a ^ >{equal~transit,
-      f.main ▽_▽ g.main (e.project @a),
-      (f.main ▽ _) equal~leibnitz (g.keep @a),
+    main    ^ f.main →· g.main,
+    keep @a ^ >{=·,
+      f.main →·_→· g.main (e.project @a),
+      (g.keep @a) =¨ (f.main →·),
       f.keep @a
     }
   },
-  itself @c ^ comatch {
-    main    ^ category~identity,
-    keep @a ^ (c.project @a) identity_▽
-  },
-  _ forget_▽ _    ^ equal~reflect,
-  forget_identity ^ equal~reflect
+  itself @c     ^ comatch { main ^ →1, keep @a ^ (c.project @a) →1_→· },
+  _ forget_→· _ ^ =1,
+  forget_→1     ^ =1
 }
 
 let factor
-  : [@: A category; @: B category_set; @F: A ⇒ B; l: F limit; c: F cone;
-    c between l.cone]
-  ^ comatch { main ^ c l.factor, keep @a ^ c l.factor_▽ @a }
+  : [@: B category_set; @F: A ⇒ B; l: F limit; c: F cone; c between l.cone]
+  ^ comatch { main ^ c l.factor, keep @a ^ c l.factor_→· @a }
 
 ## a limit is a terminal object of the cones.
 show let limit_to_terminal
-  : [@: A category; @: B category_set; @F: A ⇒ B; l: F limit; (F cone) terminal]
+  : [@: B category_set; @F: A ⇒ B; l: F limit; (F cone) terminal]
   ^ l.cone terminal~make {@c ^ l factor c} {
     @c, f ^
       f (forget_injective @(F cone)) (l factor c)
         (f.main l.factor_unique (c l.factor) {
-          @a ^ (f.keep @a) equal~transit ((c l.factor_▽ @a) equal~symmetry)
+          @a ^ (f.keep @a) =·/ (c l.factor_→· @a)
         })
   }
 
 ## a terminal object of the cones is a limit.
 show let terminal_to_limit
-  : [@: A category; @: B category_set; @F: A ⇒ B; l: (F cone) terminal; F limit]
+  : [@: B category_set; @F: A ⇒ B; l: (F cone) terminal; F limit]
   ^ comatch {
     cone                       ^ l.apex,
     c factor                   ^ (l terminal~factor c).main,
-    c factor_▽ @a              ^ (l terminal~factor c).keep @a,
+    c factor_→· @a             ^ (l terminal~factor c).keep @a,
     g factor_unique @b h agree ^ (
       let c: F cone ^ comatch {
         apex              ^ b,
-        project @a        ^ h ▽ (l.apex.project @a),
+        project @a        ^ h →· (l.apex.project @a),
         f natural @a₀ @a₁ ^
-          (h ▽_▽ (l.apex.project @a₀) (f F.map)) equal~transit
-            ((h ▽ _) equal~leibnitz (f l.apex.natural))
+          (h →·_→· (l.apex.project @a₀) (f F.map)) =·
+            ((f l.apex.natural) =¨ (h →·))
       }
-      yield {e: c between l.apex ^ e.main} equal~leibnitz
-        (l terminal~factor_unique c (comatch { main ^ g, keep @a ^ agree @a })
-          (comatch { main ^ h, keep @a ^ equal~reflect }))
+      yield
+        (l factor_unique c (comatch { main ^ g, keep @a ^ agree @a })
+          (comatch { main ^ h, keep @a ^ =1 })) =¨ {
+            e: c between l.apex ^ e.main
+          }
     )
   }

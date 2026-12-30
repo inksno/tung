@@ -16,7 +16,7 @@ tests library example =
     computes "a value built from old fields" "older.eld" "+2",
     computes "projections chain leftward" "entry.who.eld" "+2",
     computes "a parameterised type projecteth at its argument" "pair.other" "+2",
-    computes "a dependent field retaineth earlier fields" "entry.sure" "(reflect: 'x' = 'x')",
+    computes "a dependent field retaineth earlier fields" "entry.sure" "(=1: 'x' = 'x')",
     computesSource
       "an implicit family parameter retaineth its plicity"
       """
@@ -32,21 +32,21 @@ tests library example =
         field·0: field·value,
         sure: field·0 = field·0
       }
-      let item: ℤ holder ^ comatch { field·0 ^ +3, sure ^ reflect }
+      let item: ℤ holder ^ comatch { field·0 ^ +3, sure ^ =1 }
       let value: ℤ ^ item.field·0
       let sure: +3 = +3 ^ item.sure
       """
-      [("value", "+3"), ("sure", "(reflect: +3 = +3)")],
+      [("value", "+3"), ("sure", "(=1: +3 = +3)")],
     computesSource
       "a dependent field may share a constructor's name"
       """
       type flag: * { yes: flag }
       bundle sample: * { yes: ℤ, sure: yes = yes }
-      let item: sample ^ comatch { yes ^ +4, sure ^ reflect }
+      let item: sample ^ comatch { yes ^ +4, sure ^ =1 }
       let value: ℤ ^ item.yes
       let sure: +4 = +4 ^ item.sure
       """
-      [("value", "+4"), ("sure", "(reflect: +4 = +4)")],
+      [("value", "+4"), ("sure", "(=1: +4 = +4)")],
     computesSource
       "a comatch taketh its fields in any order, and its written type may be anywhere"
       """
@@ -77,7 +77,7 @@ tests library example =
       let item: ℤ maps ^ comatch {
         (a ⸴ b) turn ^ b ⸴ a,
         _ pick @B @C b c ^ (b: B),
-        same @a ^ (reflect: a = a)
+        same @a ^ (=1: a = a)
       }
       let turned ^ (+1 ⸴ +2) item.turn
       let picked ^ +0 item.pick 'b' +3
@@ -98,7 +98,7 @@ tests library example =
       compiled
         """
         bundle duo: [A, B: *; *] { first: A, other: B }
-        let eta: [@A, @B: *; p: A duo B; p = (comatch A duo B { first ^ p.first, other ^ p.other })] ^ reflect
+        let eta: [@A, @B: *; p: A duo B; p = (comatch A duo B { first ^ p.first, other ^ p.other })] ^ =1
         """,
     accepts "a bundle may hold no field and may require a class" $
       compiled
@@ -147,15 +147,15 @@ tests library example =
       ( smith
           ++ """
              bundle master: * string smith { pupils: ℤ, first: craft = craft, other: wight }
-             let whole: master ^ comatch { name ^ 'a', eld ^ +3, craft ^ 'c', same ^ reflect, _ keep ^ reflect, pupils ^ +2, first ^ reflect, other ^ someone }
+             let whole: master ^ comatch { name ^ 'a', eld ^ +3, craft ^ 'c', same ^ =1, _ keep ^ =1, pupils ^ +2, first ^ =1, other ^ someone }
              let greet: [w: wight; string] ^ w.name
              let greeted ^ (whole.wight) greet
              let through ^ whole.smith.eld
-             let again ^ comatch master { smith ^ whole.smith, pupils ^ +5, first ^ reflect, other ^ someone }
+             let again ^ comatch master { smith ^ whole.smith, pupils ^ +5, first ^ =1, other ^ someone }
              let passed ^ again.name
-             let deep: string smith ^ comatch { wight ^ someone, craft ^ 'x', same ^ reflect, _ keep ^ reflect }
-             let nested: [p: string smith; p.name = p.wight.name] ^ reflect
-             let eta: [p: string smith; p = (comatch string smith { wight ^ p.wight, craft ^ p.craft, same ^ p.same, keep ^ p.keep })] ^ reflect
+             let deep: string smith ^ comatch { wight ^ someone, craft ^ 'x', same ^ =1, _ keep ^ =1 }
+             let nested: [p: string smith; p.name = p.wight.name] ^ =1
+             let eta: [p: string smith; p = (comatch string smith { wight ^ p.wight, craft ^ p.craft, same ^ p.same, keep ^ p.keep })] ^ =1
              """
       )
       [("greeted", "'a'"), ("through", "+3"), ("passed", "'a'"), ("deep.eld", "+1"), ("whole.smith.wight", "comatch wight {name ^ 'a', eld ^ +3}")],
@@ -165,7 +165,7 @@ tests library example =
       let it: * ^ ℤ
       bundle box: [A: *; *] { it: A }
       bundle pair: * it box { more: it = it, other: ℤ }
-      let one: pair ^ comatch { it ^ +1, more ^ reflect, other ^ +2 }
+      let one: pair ^ comatch { it ^ +1, more ^ =1, other ^ +2 }
       """
       [("one.it", "+1")],
     rejectContaining "a parent is a bundle" "a bundle's parent must apply a bundle, and 'ℤ' is none" $

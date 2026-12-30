@@ -146,7 +146,7 @@ hostDataSchemas =
     schema oneData [] [("only", [])],
     schema twoData [] [("yea", []), ("nay", [])],
     schema optionData ["a"] [("none", []), ("some", [a])],
-    schema listData ["a"] [("empty", []), ("‥", [a, listType a])],
+    schema listData ["a"] [("∅", []), ("‥", [a, listType a])],
     schema productData ["a", "b"] [("⸴", [a, b])],
     schema sumData ["a", "b"] [("inject₀", [a]), ("inject₁", [b])],
     schema tableData ["a", "b"] [("from_list", [listType (HostApp productName [a, b])])],
@@ -224,7 +224,7 @@ yeaConstructorId = constructorId twoData "yea"
 nayConstructorId = constructorId twoData "nay"
 
 emptyConstructorId, consConstructorId :: SymbolId
-emptyConstructorId = constructorId listData "empty"
+emptyConstructorId = constructorId listData "∅"
 consConstructorId = constructorId listData "‥"
 
 noneConstructorId, someConstructorId :: SymbolId

@@ -13,13 +13,15 @@ bring homotopy/truth.tung
 bring logic/and.tung
 bring number/natural.tung
 
+have R module M
+have carrier ring
+
 # span, independence, and bases of a module, for families of `n` values. a
 # basis giveth each value one column of coordinates, and a linear map is known
 # by where it sendeth a basis.
 
 ## the values of `v`, each scaled by its weight and added.
-show let combine
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; k: [n natural_below; R]; M]
+show let combine: [@n: ℕ; v: [n natural_below; M]; k: [n natural_below; R]; M]
   ^ n Σ {i ^ (i k) ∘ (i v)}
 
 ## every value of the module is combined from `v`.
@@ -41,51 +43,50 @@ show let combine_main
     f: R homomorphism domain codomain; @n: ℕ; v: [n natural_below; domain];
     k: [n natural_below; R];
     ((v combine k) f.main) = ({i ^ (i v) f.main} combine k)]
-  ^ (f.main Σ_map (f zero_main) f.+_main n {i ^ (i k) ∘ (i v)}) transit
+  ^ (f.main Σ_map (f zero_main) f.+_main n {i ^ (i k) ∘ (i v)}) =·
     (n Σ_agree {i ^ ((i k) ∘ (i v)) f.main} {i ^ (i k) ∘ ((i v) f.main)} {
       i ^ (i k) f.∘_main (i v)
     })
 
 ## combining is linear in the weights.
 show let combine_+
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; k, l: [n natural_below; R];
+  : [@n: ℕ; v: [n natural_below; M]; k, l: [n natural_below; R];
     (v combine {i ^ (i k) + (i l)}) = ((v combine k) + (v combine l))]
   ^ (n Σ_agree {i ^ ((i k) + (i l)) ∘ (i v)} {
     i ^ ((i k) ∘ (i v)) + ((i l) ∘ (i v))
-  } {i ^ (i k) +_∘ (i l) (i v)}) transit
+  } {i ^ (i k) +_∘ (i l) (i v)}) =·
     ((+_commute_module @R) Σ_+ n {i ^ (i k) ∘ (i v)} {i ^ (i l) ∘ (i v)})
 
 show let combine_∘
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; r: R;
-    k: [n natural_below; R]; (v combine {i ^ r · (i k)}) = (r ∘ (v combine k))]
-  ^ (n Σ_agree {i ^ (r · (i k)) ∘ (i v)} {i ^ r ∘ ((i k) ∘ (i v))} {
+  : [@n: ℕ; v: [n natural_below; M]; r: R; k: [n natural_below; R];
+    (v combine {i ^ r · (i k)}) = (r ∘ (v combine k))]
+  ^ (n Σ_agree {i ^ (r · (i k)) ∘ (i v)} {i ^ >{∘, r, i k, i v}} {
     i ^ r ·_∘ (i k) (i v)
-  }) transit (((r ∘) Σ_map (r ∘_zero) (r ∘_+) n {i ^ (i k) ∘ (i v)}) symmetry)
+  }) =·/ ((r ∘) Σ_map (r ∘_zero) (r ∘_+) n {i ^ (i k) ∘ (i v)})
 
 ## taking one combination from another.
 show let combine_-
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; k, l: [n natural_below; R];
-    (v combine {i ^ (i k) + ((i l) -)}) = ((v combine k) + ((v combine l) -))]
-  ^ (v combine_+ k {i ^ (i l) -}) transit
-    (((v combine k) +) leibnitz
-      (((v combine) leibnitz ({i ^ ((i l) one_-_·) symmetry} equal~extend))
-        transit ((v combine_∘ (one -) l) transit ((v combine l) (one_-_∘ @R)))))
+  : [@n: ℕ; v: [n natural_below; M]; k, l: [n natural_below; R];
+    (v combine {i ^ (i k) +- (i l)}) = ((v combine k) +- (v combine l))]
+  ^ (v combine_+ k {i ^ (i l) -}) =·
+    (((({i ^ ((i l) one_-_·) =/} equal~extend) =¨ (v combine)) =·
+      ((v combine_∘ (one -) l) =· ((v combine l) (one_-_∘ @R)))) =¨
+      ((v combine k) +))
 
 ## weights over an independent family are known by what they combine to.
 show let independent_unique
-  : [@: R module M; @n: ℕ; v: [n natural_below; M]; held: v independent;
+  : [@n: ℕ; v: [n natural_below; M]; held: v independent;
     k, l: [n natural_below; R]; equal: (v combine k) = (v combine l); k = l]
   ^ (
-    let none: (v combine {i ^ (i k) + ((i l) -)}) = hath_zero~zero ^ >{transit,
+    let none: (v combine {i ^ (i k) +- (i l)}) = hath_zero~zero ^ >{=·,
       v combine_- k l,
-      (_ + ((v combine l) -)) leibnitz equal,
-      (v combine l) group_add~+_-
+      equal =¨ (_ +- (v combine l)),
+      (v combine l) +_-
     }
     yield {
       i ^
         ((i l) -) group_add~+_cancel (i k) (i l)
-          (({j ^ (j k) + ((j l) -)} held none i) transit
-            (((i l) ring~+_-) symmetry))
+          (({j ^ (j k) +- (j l)} held none i) =·/ ((i l) +_-))
     } equal~extend
   )
 
@@ -97,33 +98,30 @@ show let span_agree
     held: v spanneth;
     agree: [i: n natural_below; ((i v) f.main) = ((i v) g.main)]; m: domain;
     (m f.main) = (m g.main)]
-  ^ (codomain_is_set =_is_proposition) truncate~out {
-    p: (combine @R v) fibre m ^ >{transit,
-      f.main leibnitz (p.reach symmetry),
+  ^ (m held) truncate~out (codomain_is_set =_is_proposition) {
+    p: (combine @R v) fibre m ^ >{=·,
+      (p.reach =/) =¨ f.main,
       f combine_main v p.preimage,
-      (_ combine p.preimage) leibnitz (agree equal~extend),
-      (g combine_main v p.preimage) symmetry,
-      g.main leibnitz p.reach
+      (agree equal~extend) =¨ (_ combine p.preimage),
+      (g combine_main v p.preimage) =/,
+      p.reach =¨ g.main
     }
-  } (m held)
+  }
 
 ## the `i`th column of the standard basis is `one` at `i` and `zero` elsewhere.
-show let standard
-  : [@: carrier ring; n: ℕ; n natural_below; n natural_below; carrier]
-  ^ kronecker
+show let standard: [n: ℕ; n natural_below; n natural_below; carrier] ^ kronecker
 
 ## a sum of functions is taken at each place.
 show let Σ_at
-  : [@: carrier ring; m, n: ℕ; f: [m natural_below; n natural_below; carrier];
+  : [m, n: ℕ; f: [m natural_below; n natural_below; carrier];
     j: n natural_below; (j (m Σ f)) = (m Σ (_ f j))]
-  ^ {g: [n natural_below; carrier] ^ j g} Σ_map reflect {_, _ ^ reflect} m f
+  ^ {g: [n natural_below; carrier] ^ j g} Σ_map =1 {_, _ ^ =1} m f
 
 ## a column is combined from the standard basis by its own values.
 show let combine_standard
-  : [@: carrier ring; n: ℕ; k: [n natural_below; carrier];
-    ((n standard) combine k) = k]
+  : [n: ℕ; k: [n natural_below; carrier]; ((n standard) combine k) = k]
   ^ {
-    j ^ >{transit,
+    j ^ >{=·,
       n Σ_at n {i, l ^ (i k) · (i kronecker l)} j,
       n Σ_agree {i ^ (i k) · (i kronecker j)} {i ^ (j kronecker i) · (i k)} {
         i ^ i kronecker_· j (i k)
@@ -132,16 +130,13 @@ show let combine_standard
     }
   } equal~extend
 
-show let standard_is_basis
-  : [@: carrier ring; n: ℕ; (n (standard @carrier)) is_basis]
-  ^ (
-    let standard_independent: (n (standard @carrier)) independent ^ {
-      k, none, i ^ {g: [n natural_below; carrier] ^ i g} leibnitz
-        (((n combine_standard k) symmetry) transit none)
-    }
-    let standard_span: (n (standard @carrier)) spanneth ^ {
-      k ^
-        (comatch { preimage ^ k, reach ^ n combine_standard k }) truncate~inside
-    }
-    yield standard_independent ⸴ standard_span
-  )
+show let standard_is_basis: [n: ℕ; (n (standard @carrier)) is_basis] ^ (
+  let standard_independent: (n (standard @carrier)) independent ^ {
+    k, none, i ^
+      ((n combine_standard k) =/· none) =¨ {g: [n natural_below; carrier] ^ i g}
+  }
+  let standard_span: (n (standard @carrier)) spanneth ^ {
+    k ^ (comatch { preimage ^ k, reach ^ n combine_standard k }) truncate~inside
+  }
+  yield standard_independent ⸴ standard_span
+)

@@ -26,12 +26,18 @@ bring number/real_quotient.tung
 bring order/order.tung
 bring order/order_decidable.tung
 bring order/order_total_decidable.tung
+bring order/preorder.tung
+
+## `≤` here is that of a `preorder`, not that which a continuum defineth.
+let ≤: [@A: *; @: A preorder; a, b: A; *] ^ a preorder~≤ b
+
+have carrier ring_commutative
 
 # digits in base two over any commutative ring whose `half` is given. the
 # first `n` digits write a value at most `1 / 2ⁿ` below each later one.
 
 ## which values are nonnegative, and a half of `one`.
-bundle halves: [@: carrier ring_commutative; *] {
+bundle halves: [*] {
   nonnegative: [carrier; *],
   add: [@a, @b: carrier; a nonnegative; b nonnegative; (a + b) nonnegative],
   multiply: [@a, @b: carrier; a nonnegative; b nonnegative;
@@ -44,119 +50,97 @@ bundle halves: [@: carrier ring_commutative; *] {
 }
 
 let halves_as
-  : [@: carrier ring_commutative; o: halves @carrier; @a, @b: carrier;
-    held: a o.nonnegative; equal: a = b; b o.nonnegative]
+  : [o: halves @carrier; @a, @b: carrier; held: a o.nonnegative; equal: a = b;
+    b o.nonnegative]
   ^ equal rewrite held
 
 ## `o gap n` is `1 / 2ⁿ`.
-let gap: [@: carrier ring_commutative; o: halves @carrier; ℕ; carrier] ^ {
+let gap: [o: halves @carrier; ℕ; carrier] ^ {
   0      ^ one,
   m next ^ (o gap m) · o.half
 }
 
-let gap_nonnegative
-  : [@: carrier ring_commutative; o: halves @carrier; n: ℕ;
-    ((o gap n) o.nonnegative)]
+let gap_nonnegative: [o: halves @carrier; n: ℕ; ((o gap n) o.nonnegative)]
   ^ match n {
     0      ^ o.one_nonnegative,
     m next ^ (o gap_nonnegative m) o.multiply o.half_nonnegative
   }
 
 ## `o part digits n` is the value that the first `n` digits write.
-let part
-  : [@: carrier ring_commutative; o: halves @carrier; digits: [ℕ; 𝟚]; ℕ;
-    carrier]
-  ^ {
-    0      ^ zero,
-    m next ^ (o part digits m) + (((m digits) digit) · ((o gap m) · o.half))
-  }
+let part: [o: halves @carrier; digits: [ℕ; 𝟚]; ℕ; carrier] ^ {
+  0      ^ zero,
+  m next ^ (o part digits m) + >{·, (m digits) digit, o gap m, o.half}
+}
 
 ## the gap is one over a power of two.
-let gap_scale
-  : [@: carrier ring_commutative; o: halves @carrier; n: ℕ;
-    ((n power_two) · (o gap n)) = one]
+let gap_scale: [o: halves @carrier; n: ℕ; ((n power_two) · (o gap n)) = one]
   ^ match n {
     0      ^ one one_·,
-    m next ^ >{transit,
-      >{‥, m power_two, o gap m, o.half, list~empty} solve
-        ((v₀ + v₀) · (v₁ · v₂)) ((v₀ · v₁) · (v₂ + v₂)) reflect,
-      (_ · (o.half + o.half)) leibnitz (o gap_scale m),
-      (one ·) leibnitz o.half_half,
+    m next ^ >{=·,
+      >{‥, m power_two, o gap m, o.half, ∅} solve ((v₀ + v₀) · (v₁ · v₂))
+        ((v₀ · v₁) · (v₂ + v₂)) =1,
+      (o gap_scale m) =¨ (_ · (o.half + o.half)),
+      o.half_half =¨ (one ·),
       one one_·
     }
   }
 
 ## the parts are the whole numbers of the digits over powers of two.
 let part_scale
-  : [@: carrier ring_commutative; o: halves @carrier; digits: [ℕ; 𝟚]; n: ℕ;
+  : [o: halves @carrier; digits: [ℕ; 𝟚]; n: ℕ;
     ((n power_two) · (o part digits n)) = (digits whole n)]
   ^ match n {
     0      ^ one semiring~·_zero,
-    m next ^ >{transit,
-      >{‥,
-        m power_two,
-        o part digits m,
-        (m digits) digit,
-        o gap m,
-        o.half,
-        list~empty
-      } solve ((v₀ + v₀) · (v₁ + (v₂ · (v₃ · v₄))))
-        (((v₀ · v₁) + (v₀ · v₁)) + (((v₀ · v₃) · (v₄ + v₄)) · v₂)) reflect,
-      {
+    m next ^ >{=·,
+      >{‥, m power_two, o part digits m, (m digits) digit, o gap m, o.half, ∅}
+        solve ((v₀ + v₀) · (v₁ + (v₂ · (v₃ · v₄))))
+        (((v₀ · v₁) + (v₀ · v₁)) + <{·, v₀, v₃, v₄ + v₄, v₂}) =1,
+      (o part_scale digits m) =¨ {
         w ^
           (w + w) +
-            ((((m power_two) · (o gap m)) · (o.half + o.half)) ·
-              ((m digits) digit))
-      } leibnitz (o part_scale digits m),
-      {
+            (<{·, m power_two, o gap m, o.half + o.half} · ((m digits) digit))
+      },
+      (o gap_scale m) =¨ {
         w ^
           ((digits whole m) + (digits whole m)) +
             ((w · (o.half + o.half)) · ((m digits) digit))
-      } leibnitz (o gap_scale m),
-      {
-        w ^
-          ((digits whole m) + (digits whole m)) +
-            ((one · w) · ((m digits) digit))
-      } leibnitz o.half_half,
-      >{‥, digits whole m, (m digits) digit, list~empty} solve
-        ((v₀ + v₀) + ((one · one) · v₁)) ((v₀ + v₀) + v₁) reflect
+      },
+      o.half_half =¨ {
+        w ^ <{+, digits whole m, digits whole m, (one · w) · ((m digits) digit)}
+      },
+      >{‥, digits whole m, (m digits) digit, ∅} solve
+        ((v₀ + v₀) + ((one · one) · v₁)) ((v₀ + v₀) + v₁) =1
     }
   }
 
-let digit_nonnegative
-  : [@: carrier ring_commutative; o: halves @carrier; d: 𝟚;
-    ((d digit) o.nonnegative)]
+let digit_nonnegative: [o: halves @carrier; d: 𝟚; ((d digit) o.nonnegative)]
   ^ match d {
     yea ^ o.zero_nonnegative,
     nay ^ o.one_nonnegative
   }
 
-let digit_under
-  : [@: carrier ring_commutative; o: halves @carrier; d: 𝟚;
-    ((one + ((d digit) -)) o.nonnegative)]
+let digit_under: [o: halves @carrier; d: 𝟚; ((one +- (d digit)) o.nonnegative)]
   ^ match d {
     yea ^
       o halves_as o.one_nonnegative
-        (>{‥, (one @carrier), list~empty} solve single (one + (zero -))
-          reflect),
+        (>{‥, (one @carrier), ∅} solve single (one +- zero) =1),
     nay ^
       o halves_as o.zero_nonnegative
-        (>{‥, (one @carrier), list~empty} solve nothing (one + (one -)) reflect)
+        (>{‥, (one @carrier), ∅} solve nothing (one + (one -)) =1)
   }
 
 let later
-  : [@: carrier ring_commutative; o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
-    (((o part digits (n + k)) + ((o part digits n) -)) o.nonnegative) ∧
-      ((((o part digits n) + (o gap n)) +
-        (((o part digits (n + k)) + (o gap (n + k))) -)) o.nonnegative)]
+  : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
+    (((o part digits (n + k)) +- (o part digits n)) o.nonnegative) ∧
+      ((((o part digits n) + (o gap n)) +-
+        ((o part digits (n + k)) + (o gap (n + k)))) o.nonnegative)]
   ^ match k {
     0 ^
       (o halves_as o.zero_nonnegative
-        (>{‥, o part digits n, list~empty} solve nothing (v₀ + (v₀ -)) reflect))
-        ⸴
+        (>{‥, o part digits n, ∅} solve nothing (v₀ + (v₀ -)) =1)) ⸴
         (o halves_as o.zero_nonnegative
-          (>{‥, o part digits n, o gap n, list~empty} solve nothing
-            ((v₀ + v₁) + ((v₀ + v₁) -)) reflect)),
+          (>{‥, o part digits n, o gap n, ∅} solve nothing
+            ((v₀ + v₁) + ((v₀ + v₁) -)) =1)),
     j next ^ match o later digits n j {
       more ⸴ less ^ (
         let m ^ n + j
@@ -168,65 +152,57 @@ let later
           (o halves_as
             (more o.add
               ((o digit_nonnegative (m digits)) o.multiply g_nonnegative))
-            (>{‥, o part digits m, o part digits n, d · g, list~empty} solve
-              ((v₀ + (v₁ -)) + v₂) ((v₀ + v₂) + (v₁ -)) reflect)) ⸴
+            (>{‥, o part digits m, o part digits n, d · g, ∅} solve
+              ((v₀ +- v₁) + v₂) ((v₀ + v₂) +- v₁) =1)) ⸴
           (o halves_as
             (less o.add ((o digit_under (m digits)) o.multiply g_nonnegative))
-            (({
+            (((((o gap m) ·_one) =/) =¨ {
               a ^
-                (((o part digits n) + (o gap n)) + (((o part digits m) + a) -))
-                  + ((one + (d -)) · g)
-            } leibnitz (((o gap m) ·_one) symmetry)) transit
-              (({
+                (((o part digits n) + (o gap n)) +- ((o part digits m) + a)) +
+                  ((one +- d) · g)
+            }) =·
+              (((o.half_half =/) =¨ {
                 w ^
-                  (((o part digits n) + (o gap n)) +
-                    (((o part digits m) + ((o gap m) · w)) -)) +
-                    ((one + (d -)) · g)
-              } leibnitz (o.half_half symmetry)) transit
+                  (((o part digits n) + (o gap n)) +-
+                    ((o part digits m) + ((o gap m) · w))) + ((one +- d) · g)
+              }) =·
                 (>{‥,
                   o part digits m,
                   (o part digits n) + (o gap n),
                   d,
                   o gap m,
                   o.half,
-                  list~empty
+                  ∅
                 } solve
-                  ((v₁ + ((v₀ + (v₃ · (v₄ + v₄))) -)) +
-                    ((one + (v₂ -)) · (v₃ · v₄)))
-                  (v₁ + (((v₀ + (v₂ · (v₃ · v₄))) + (v₃ · v₄)) -)) reflect))))
+                  ((v₁ +- (v₀ + (v₃ · (v₄ + v₄)))) + ((one +- v₂) · (v₃ · v₄)))
+                  (v₁ +- <{+, v₀, v₂ · (v₃ · v₄), v₃ · v₄}) =1))))
       )
     }
   }
 
 let part_near_decided
-  : [@: carrier ring_commutative; o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
-    m: 𝟚; equal: (n ⊑ k) = m;
-    ((((o part digits k) + (o gap k)) + ((o part digits n) -)) o.nonnegative)]
+  : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ; m: 𝟚; equal: (n ⊑ k) = m;
+    ((((o part digits k) + (o gap k)) +- (o part digits n)) o.nonnegative)]
   ^ match m {
     yea ^ (
       let j ^ k ∸ n
-      let made: (n + j) = k ^ (n semiring~+_commute j) transit (k ∸_+ n equal)
+      let made: (n + j) = k ^ (n semiring~+_commute j) =· (k ∸_+ n equal)
       let held
-        : (((o part digits (n + j)) + (o gap (n + j))) + ((o part digits n) -))
+        : (((o part digits (n + j)) + (o gap (n + j))) +- (o part digits n))
           o.nonnegative
         ^ o halves_as
           (((o later digits n j) project₀) o.add (o gap_nonnegative (n + j)))
-          (>{‥,
-            o part digits (n + j),
-            o part digits n,
-            o gap (n + j),
-            list~empty
-          } solve ((v₀ + (v₁ -)) + v₂) ((v₀ + v₂) + (v₁ -)) reflect)
+          (>{‥, o part digits (n + j), o part digits n, o gap (n + j), ∅} solve
+            ((v₀ +- v₁) + v₂) ((v₀ + v₂) +- v₁) =1)
       yield o halves_as held
-        ({k ^ ((o part digits k) + (o gap k)) + ((o part digits n) -)} leibnitz
-          made)
+        (made =¨ {k ^ ((o part digits k) + (o gap k)) +- (o part digits n)})
     ),
     nay ^ (
       let j ^ n ∸ k
       let made: (k + j) = n
-        ^ (k semiring~+_commute j) transit (n ∸_+ k (n ⊑_flip k equal))
+        ^ (k semiring~+_commute j) =· (n ∸_+ k (n ⊑_flip k equal))
       let held
-        : (((o part digits k) + (o gap k)) + ((o part digits (k + j)) -))
+        : (((o part digits k) + (o gap k)) +- (o part digits (k + j)))
           o.nonnegative
         ^ o halves_as
           (((o later digits k j) project₁) o.add (o gap_nonnegative (k + j)))
@@ -234,61 +210,56 @@ let part_near_decided
             o part digits (k + j),
             (o part digits k) + (o gap k),
             o gap (k + j),
-            list~empty
-          } solve ((v₁ + ((v₀ + v₂) -)) + v₂) (v₁ + (v₀ -)) reflect)
+            ∅
+          } solve ((v₁ +- (v₀ + v₂)) + v₂) (v₁ +- v₀) =1)
       yield o halves_as held
-        ({n ^ ((o part digits k) + (o gap k)) + ((o part digits n) -)} leibnitz
-          made)
+        (made =¨ {n ^ ((o part digits k) + (o gap k)) +- (o part digits n)})
     )
   }
 
 ## each part is at most `1 / 2ᵏ` over the `k`th.
 let part_near
-  : [@: carrier ring_commutative; o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
-    ((((o part digits k) + (o gap k)) + ((o part digits n) -)) o.nonnegative)]
-  ^ o part_near_decided digits n k (n ⊑ k) reflect
+  : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
+    ((((o part digits k) + (o gap k)) +- (o part digits n)) o.nonnegative)]
+  ^ o part_near_decided digits n k (n ⊑ k) =1
 
 let power_nonnegative
-  : [@: carrier ring_commutative; o: halves @carrier; n: ℕ;
-    (((n power_two) + (((n next) times one) -)) o.nonnegative) ∧
+  : [o: halves @carrier; n: ℕ;
+    (((n power_two) +- ((n next) times one)) o.nonnegative) ∧
       ((n times one) o.nonnegative)]
   ^ match n {
     0 ^
       (o halves_as o.zero_nonnegative
-        (>{‥, (one @carrier), list~empty} solve nothing (one + ((zero + one) -))
-          reflect)) ⸴ o.zero_nonnegative,
+        (>{‥, (one @carrier), ∅} solve nothing (one +- (zero + one)) =1)) ⸴
+        o.zero_nonnegative,
     m next ^ match o power_nonnegative m {
       more ⸴ large ^
         (o halves_as ((more o.add more) o.add large)
-          (>{‥, m power_two, m times one, list~empty} solve
-            (((v₀ + ((v₁ + one) -)) + (v₀ + ((v₁ + one) -))) + v₁)
-            ((v₀ + v₀) + (((v₁ + one) + one) -)) reflect)) ⸴
+          (>{‥, m power_two, m times one, ∅} solve
+            (((v₀ +- (v₁ + one)) + (v₀ +- (v₁ + one))) + v₁)
+            ((v₀ + v₀) +- ((v₁ + one) + one)) =1)) ⸴
           (large o.add o.one_nonnegative)
     }
   }
 
 ## the `n`th gap is at most the reciprocal `u` of `n next`.
 let gap_unit
-  : [@: carrier ring_commutative; o: halves @carrier; n: ℕ; u: carrier;
-    u_nonnegative: u o.nonnegative; made: (((n next) times one) · u) = one;
-    ((u + ((o gap n) -)) o.nonnegative)]
+  : [o: halves @carrier; n: ℕ; u: carrier; u_nonnegative: u o.nonnegative;
+    made: (((n next) times one) · u) = one; ((u +- (o gap n)) o.nonnegative)]
   ^ o halves_as
     ((u_nonnegative o.multiply (o gap_nonnegative n)) o.multiply
-      ((o power_nonnegative n) project₀)) >{transit,
-        >{‥, u, o gap n, n power_two, (n next) times one, list~empty} solve
-          ((v₀ · v₁) · (v₂ + (v₃ -))) ((v₀ · (v₂ · v₁)) + ((v₁ · (v₃ · v₀)) -))
-          reflect,
-        {w ^ (u · w) + (((o gap n) · (((n next) times one) · u)) -)} leibnitz
-          (o gap_scale n),
-        {w ^ (u · one) + (((o gap n) · w) -)} leibnitz made,
-        >{‥, u, o gap n, list~empty} solve ((v₀ · one) + ((v₁ · one) -))
-          (v₀ + (v₁ -)) reflect
+      ((o power_nonnegative n) project₀)) >{=·,
+        >{‥, u, o gap n, n power_two, (n next) times one, ∅} solve
+          ((v₀ · v₁) · (v₂ +- v₃)) ((v₀ · (v₂ · v₁)) +- (v₁ · (v₃ · v₀))) =1,
+        (o gap_scale n) =¨ {
+          w ^ (u · w) +- >{·, o gap n, (n next) times one, u}
+        },
+        made =¨ {w ^ (u · one) +- ((o gap n) · w)},
+        >{‥, u, o gap n, ∅} solve ((v₀ · one) +- (v₁ · one)) (v₀ +- v₁) =1
       }
 
 ## a power of two is at least `zero`.
-let two_nonnegative
-  : [@: carrier ring_commutative; o: halves @carrier; n: ℕ;
-    ((n power_two) o.nonnegative)]
+let two_nonnegative: [o: halves @carrier; n: ℕ; ((n power_two) o.nonnegative)]
   ^ match n {
     0      ^ o.one_nonnegative,
     m next ^ (o two_nonnegative m) o.add (o two_nonnegative m)
@@ -303,14 +274,13 @@ let nonnegative_as
 let nonnegative_·
   : [@a, @b: ℚ; p: a rational_bound~nonnegative;
     q: b rational_bound~nonnegative; (a · b) rational_bound~nonnegative]
-  ^ (_ ⊑ (a · b)) yea_transport (b semiring~zero_·)
-    (zero ·_⊑_nonnegative a b p q)
+  ^ ((b semiring~zero_·) =¨ (_ ⊑ (a · b))) =/· (zero ·_⊑_nonnegative a b p q)
 
 ## `a` is at most `b` where the difference is at least `zero`, and back.
-let difference_⊑: [a, b: ℚ; held: (zero ⊑ (b + (a -))) = yea; (a ⊑ b) = yea]
-  ^ (a ⊑_-+ b) transit (held nonnegative_as (b semiring~+_commute (a -)))
+let difference_⊑: [a, b: ℚ; held: (zero ⊑ (b +- a)) = yea; (a ⊑ b) = yea]
+  ^ (a ⊑_-+ b) =· (held nonnegative_as (b semiring~+_commute (a -)))
 
-let ⊑_difference: [a, b: ℚ; held: (a ⊑ b) = yea; (zero ⊑ (b + (a -))) = yea]
+let ⊑_difference: [a, b: ℚ; held: (a ⊑ b) = yea; (zero ⊑ (b +- a)) = yea]
   ^ (held ⊑_nonnegative) nonnegative_as ((a -) semiring~+_commute b)
 
 ## the half of `one`, with what is at least `zero`.
@@ -318,11 +288,11 @@ let halves_rational: halves @ℚ ^ comatch {
   nonnegative      ^ rational_bound~nonnegative,
   add              ^ nonnegative_+,
   multiply         ^ nonnegative_·,
-  zero_nonnegative ^ reflect,
-  one_nonnegative  ^ reflect,
-  half             ^ 1 rational~unit,
-  half_nonnegative ^ reflect,
-  half_half        ^ reflect
+  zero_nonnegative ^ =1,
+  one_nonnegative  ^ =1,
+  half             ^ 1 unit,
+  half_nonnegative ^ =1,
+  half_half        ^ =1
 }
 
 # further laws of the order on `ℝ quotient ≈`, in terms of what is at least
@@ -331,27 +301,23 @@ let halves_rational: halves @ℚ ^ comatch {
 # the solver's identities over any commutative ring, so that no proof here
 # unfoldeth the rationals' or the reals' own operations.
 let twice
-  : [@: carrier ring_commutative; q, u: carrier;
-    ((q + (u + u)) + (q + (u + u))) = (q + (((q + ((u + u) + (u + u))) -) -))]
-  ^ >{‥, q, u, list~empty} solve ((v₀ + (v₁ + v₁)) + (v₀ + (v₁ + v₁)))
-  (v₀ + (((v₀ + ((v₁ + v₁) + (v₁ + v₁))) -) -)) reflect
+  : [q, u: carrier;
+    >{+, q + (u + u), q, u, u} = (q +- (>{+, q, u + u, u, u} -))]
+  ^ >{‥, q, u, ∅} solve >{+, v₀ + (v₁ + v₁), v₀, v₁, v₁}
+  (v₀ +- (>{+, v₀, v₁ + v₁, v₁, v₁} -)) =1
 
-let over
-  : [@: carrier ring_commutative; q, u: carrier;
-    (u + u) = ((q + (u + u)) + (q -))]
-  ^ >{‥, q, u, list~empty} solve (v₁ + v₁) ((v₀ + (v₁ + v₁)) + (v₀ -)) reflect
+let over: [q, u: carrier; (u + u) = ((q + (u + u)) +- q)] ^ >{‥, q, u, ∅} solve
+  (v₁ + v₁) ((v₀ + (v₁ + v₁)) +- v₀) =1
 
-let turn_over
-  : [@: carrier ring_commutative; n, q, w: carrier;
-    ((q + w) + (n -)) = (((n -) + q) + ((w -) -))]
-  ^ >{‥, n, q, w, list~empty} solve ((v₁ + v₂) + (v₀ -))
-  (((v₀ -) + v₁) + ((v₂ -) -)) reflect
+let turn_over: [n, q, w: carrier; ((q + w) +- n) = (((n -) + q) +- (w -))]
+  ^ >{‥, n, q, w, ∅} solve ((v₁ + v₂) +- v₀) (((v₀ -) + v₁) +- (v₂ -)) =1
 
-let gather
-  : [@: carrier ring_commutative; n, q, w: carrier;
-    (w + (n + (q -))) = (w + (((n -) + q) -))]
-  ^ >{‥, n, q, w, list~empty} solve (v₂ + (v₀ + (v₁ -)))
-  (v₂ + (((v₀ -) + v₁) -)) reflect
+let gather: [n, q, w: carrier; (w + (n +- q)) = (w +- ((n -) + q))] ^ >{‥,
+  n,
+  q,
+  w,
+  ∅
+} solve (v₂ + (v₀ +- v₁)) (v₂ +- ((v₀ -) + v₁)) =1
 
 let ‖_nonnegative_bound: [q: ℚ; (q ‖) rational_bound~nonnegative]
   ^ q ‖_nonnegative
@@ -380,20 +346,16 @@ let ‖_near
           nonnegative_as ((q ‖) gather q w)))
   )
 
-let four_·
-  : [@: carrier ring_commutative; u: carrier;
-    ((u + u) + (u + u)) = ((((one + one) + one) + one) · u)]
-  ^ >{‥, u, list~empty} solve ((v₀ + v₀) + (v₀ + v₀))
-  ((((one + one) + one) + one) · v₀) reflect
+let four_·: [u: carrier; ((u + u) + (u + u)) = (<{+, one, one, one, one} · u)]
+  ^ >{‥, u, ∅} solve ((v₀ + v₀) + (v₀ + v₀)) (<{+, one, one, one, one} · v₀) =1
 
 ## a real at least `zero` is its own norm.
 let ‖_≈: [a: ℝ; held: zero ≤ a; (a ‖) ≈ a]
   ^ (a ‖) ≈_linear a {
     m ^
-      (((((a approximate m) ‖) -+ (a approximate m)) ‖) ⊑ _) yea_transport
-        ((m rational~unit) four_·)
-        ((a approximate m) ‖_near (m rational~unit) (m unit_nonnegative)
-          (m held))
+      (((m unit) four_·) =¨
+        (((((a approximate m) ‖) -+ (a approximate m)) ‖) ⊑)) =/·
+        ((a approximate m) ‖_near (m unit) (m unit_nonnegative) (m held))
   }
 
 ## a product of norms is at least `zero`.
@@ -408,20 +370,22 @@ let norms_nonnegative: [a, b: ℝ; zero ≤ ((a ‖) · (b ‖))] ^ {
 }
 
 ## reals at least `zero` have a product at least `zero`.
-let ·_at_least: [s, t: ℝ quotient ≈; zero ≤ s; zero ≤ t; zero ≤ (s · t)] ^ {
-  s′, t′ ^ {_ ^ {_ ^ zero ≤_is_proposition (s′ · t′)} function_is_proposition}
-    function_is_proposition
-} induction₂ {
-  a, b, a_nonnegative, b_nonnegative ^
-    zero ≤_transit ((a ‖) · (b ‖)) (a · b) (a norms_nonnegative b)
-      (((a ‖) · (b ‖)) ≈_≤_fore (a · b)
-        ((a ‖) ·_≈ a (b ‖) b (a ‖_≈ a_nonnegative) (b ‖_≈ b_nonnegative)))
-} s t
+let ·_at_least: [s, t: ℝ quotient ≈; zero ≤ s; zero ≤ t; zero ≤ (s · t)]
+  ^ s induction₂ t {
+    s′, t′ ^ {_ ^ {_ ^ zero ≤_is_proposition (s′ · t′)} function_is_proposition}
+      function_is_proposition
+  } {
+    a, b, a_nonnegative, b_nonnegative ^
+      (a norms_nonnegative b) ≤· @ @ @zero @((a ‖) · (b ‖)) @(a · b)
+        (((a ‖) · (b ‖)) ≈_≤_fore (a · b)
+          ((a ‖) ·_≈ a (b ‖) b (a ‖_≈ a_nonnegative) (b ‖_≈ b_nonnegative)))
+  }
 
 ## a real not above another is at most it.
-let order_¬_<: [s, t: ℝ quotient ≈; (t real_quotient~< s) ¬; s ≤ t] ^ {
-  s′, t′ ^ {_ ^ s′ ≤_is_proposition t′} function_is_proposition
-} induction₂ {a, b, no ^ a real~¬_<_≤ b {k ^ (k truncate~inside) no}} s t
+let order_¬_<: [s, t: ℝ quotient ≈; (t real_quotient~< s) ¬; s ≤ t]
+  ^ s induction₂ t {
+    s′, t′ ^ {_ ^ s′ ≤_is_proposition t′} function_is_proposition
+  } {a, b, no ^ a ¬_<_≤ b {k ^ (k truncate~inside) no}}
 
 ## a rational in the quotient.
 let embed: [q: ℚ; ℝ quotient ≈] ^ (q to @ℝ) quotient~inside
@@ -434,32 +398,27 @@ let embed_·: [p, q: ℚ; ((p · q) embed) = ((p embed) · (q embed))]
 
 # the solver's identities over any commutative ring, so that no proof here
 # unfoldeth the reals' own operations.
-let back: [@: carrier ring_commutative; s, t: carrier; ((t + (s -)) + s) = t]
-  ^ >{‥, s, t, list~empty} solve ((v₁ + (v₀ -)) + v₀) v₁ reflect
+let back: [s, t: carrier; ((t +- s) + s) = t] ^ >{‥, s, t, ∅} solve
+  ((v₁ +- v₀) + v₀) v₁ =1
 
-let pull_one
-  : [@: carrier ring_commutative; s, i: carrier; equal: (s · i) = one;
-    (s · (i -)) = (one -)]
-  ^ (s ring~·_- i) transit (- leibnitz equal)
+let pull_one: [s, i: carrier; equal: (s · i) = one; (s · (i -)) = (one -)]
+  ^ (s ·_- i) =· (equal =¨ -)
 
-let flat
-  : [@: carrier ring_commutative; s: carrier; equal: s = zero; (s -) = zero]
-  ^ (- leibnitz equal) transit group_add~zero_-
+let flat: [s: carrier; equal: s = zero; (s -) = zero]
+  ^ (equal =¨ -) =· group_add~zero_-
 
-let short
-  : [@: carrier ring_commutative; c: carrier; (c + ((c + one) -)) = (one -)]
-  ^ >{‥, c, list~empty} solve (v₀ + ((v₀ + one) -)) (one -) reflect
+let short: [c: carrier; (c +- (c + one)) = (one -)] ^ >{‥, c, ∅} solve
+  (v₀ +- (v₀ + one)) (one -) =1
 
 let ring_split
-  : [@: carrier ring_commutative; a, b, i: carrier; n: ℕ; equal: (a · i) = one;
-    (i · (b + ((n times a) -))) = ((b · i) + ((n times one) -))]
-  ^ >{transit,
-    {w ^ i · (b + (w -))} leibnitz (n times_one a),
-    >{‥, a, b, i, n times one, list~empty} solve (v₂ · (v₁ + ((v₃ · v₀) -)))
-      ((v₁ · v₂) + ((v₃ · (v₀ · v₂)) -)) reflect,
-    {w ^ (b · i) + (((n times one) · w) -)} leibnitz equal,
-    >{‥, b · i, n times one, list~empty} solve (v₀ + ((v₁ · one) -))
-      (v₀ + (v₁ -)) reflect
+  : [a, b, i: carrier; n: ℕ; equal: (a · i) = one;
+    (i · (b +- (n times a))) = ((b · i) +- (n times one))]
+  ^ >{=·,
+    (n times_one a) =¨ {w ^ i · (b +- w)},
+    >{‥, a, b, i, n times one, ∅} solve (v₂ · (v₁ +- (v₃ · v₀)))
+      ((v₁ · v₂) +- (v₃ · (v₀ · v₂))) =1,
+    equal =¨ {w ^ (b · i) +- ((n times one) · w)},
+    >{‥, b · i, n times one, ∅} solve (v₀ +- (v₁ · one)) (v₀ +- v₁) =1
   }
 
 # `≤` goeth along equalities of its sides.
@@ -470,47 +429,42 @@ let along_fore: [s, t, u: ℝ quotient ≈; held: s ≤ t; equal: s = u; u ≤ t
   ^ equal rewrite held
 
 # `s` at least `zero` in the terms of the class.
-let from: [s, t: ℝ quotient ≈; held: zero ≤ (t + (s -)); s ≤ t]
+let from: [s, t: ℝ quotient ≈; held: zero ≤ (t +- s); s ≤ t]
   ^ (zero + s) along_fore t s
-    ((zero + s) along ((t + (s -)) + s) t
-      (zero real_quotient~+_≤ (t + (s -)) s held) (s back t))
-    (s monoid_add~zero_+)
+    ((zero + s) along ((t +- s) + s) t (zero real_quotient~+_≤ (t +- s) s held)
+      (s back t)) (s zero_+)
 
-let into: [s, t: ℝ quotient ≈; held: s ≤ t; zero ≤ (t + (s -))]
-  ^ (s + (s -)) along_fore (t + (s -)) zero (s real_quotient~+_≤ t (s -) held)
-    (s ring~+_-)
+let into: [s, t: ℝ quotient ≈; held: s ≤ t; zero ≤ (t +- s)]
+  ^ (s + (s -)) along_fore (t +- s) zero (s real_quotient~+_≤ t (s -) held)
+    (s +_-)
 
 let order_+: [s, t: ℝ quotient ≈; p: zero ≤ s; q: zero ≤ t; zero ≤ (s + t)]
-  ^ zero ≤_transit t (s + t) q
-    ((zero + t) along_fore (s + t) t (zero real_quotient~+_≤ s t p)
-      (t monoid_add~zero_+))
+  ^ q ≤·
+    ((zero + t) along_fore (s + t) t (zero real_quotient~+_≤ s t p) (t zero_+))
 
 let order_decide: [s: ℝ quotient ≈; (zero ≤ s) ∨ ((zero ≤ s) ¬)]
   ^ (zero ≤_is_proposition s) ∨_¬
 
 let order_-: [s: ℝ quotient ≈; no: (zero ≤ s) ¬; zero ≤ (s -)]
-  ^ zero along (zero + (s -)) (s -)
+  ^ zero along (zero +- s) (s -)
     (s into zero
       (s order_¬_< zero {under ^ (zero real_quotient~<_≤ s under) no}))
-    ((s -) monoid_add~zero_+)
+    ((s -) zero_+)
 
 let order_both: [s: ℝ quotient ≈; p: zero ≤ s; q: zero ≤ (s -); s = zero]
   ^ s ≤_= zero
-    (s from zero
-      (zero along (s -) (zero + (s -)) q (((s -) monoid_add~zero_+) symmetry)))
-    p
+    (s from zero (zero along (s -) (zero +- s) q (((s -) zero_+) =/))) p
 
 let order_one: (zero ≤ ((one @(ℝ quotient ≈)) -)) ¬ ^ {
   held ^
-    zero real~<_≤_¬ one zero_<_one
+    zero <_≤_¬ one zero_<_one
       ((one from zero
-        (zero along (one -) (zero + (one -)) held
-          (((one -) monoid_add~zero_+) symmetry))): (one @ℝ) ≤ zero)
+        (zero along (one -) (zero +- one) held (((one -) zero_+) =/))): (one @ℝ)
+        ≤ zero)
 }
 
 let zero_-: [s: ℝ quotient ≈; equal: s = zero; zero ≤ (s -)]
-  ^ zero along zero (s -) ((zero @(ℝ quotient ≈)) ≤_reflect)
-    ((s flat equal) symmetry)
+  ^ zero along zero (s -) ((zero @(ℝ quotient ≈)) ≤1) ((s flat equal) =/)
 
 let order_apart
   : [s: ℝ quotient ≈; positive: (zero ≤ (s -)) ¬; s real_quotient~apart zero]
@@ -553,13 +507,13 @@ let times_kept
   ^ match n {
     0      ^ zero_kept,
     m next ^
-      ((m times one) +_kept one) transit
-        (+ leibnitz_both (f times_kept zero_kept one_kept +_kept m) one_kept)
+      ((m times one) +_kept one) =·
+        ((f times_kept zero_kept one_kept +_kept m) =¨_both one_kept +)
   }
 
 let count: [n: ℕ; (n times (one @ℚ)) = (n to @ℚ)] ^ match n {
-  0      ^ reflect,
-  m next ^ ((_ + one) leibnitz (m count)) transit (m rational~to_+ 1)
+  0      ^ =1,
+  m next ^ ((m count) =¨ (_ + one)) =· (m rational~to_+ 1)
 }
 
 let count_kept
@@ -568,9 +522,9 @@ let count_kept
     ((n times (one @ℚ)) f) = (n times (one @(ℝ quotient ≈)))]
   ^ f times_kept zero_kept one_kept +_kept n
 
-let zero_embed: (((zero @ℚ) embed) = (zero @(ℝ quotient ≈))) ^ reflect
+let zero_embed: (((zero @ℚ) embed) = (zero @(ℝ quotient ≈))) ^ =1
 
-let one_embed: (((one @ℚ) embed) = (one @(ℝ quotient ≈))) ^ reflect
+let one_embed: (((one @ℚ) embed) = (one @(ℝ quotient ≈))) ^ =1
 
 let count_embed
   : [n: ℕ; ((n times (one @ℚ)) embed) = (n times (one @(ℝ quotient ≈)))]
@@ -578,60 +532,56 @@ let count_embed
 
 let ≤_‖: [a: ℝ; a ≤ (a ‖)] ^ {
   n ^
-    (_ ⊑ (((a approximate n) ‖) + (n modulus n))) yea_transport
-      ((a approximate n) monoid_add~+_zero)
+    (((a approximate n) +_zero) =¨
+      (_ ⊑ (((a approximate n) ‖) + (n modulus n)))) =/·
       ((a approximate n) +_⊑_+ ((a approximate n) ‖) zero (n modulus n)
         ((a approximate n) ⊑_‖_self)
         ((n unit_nonnegative) nonnegative_+ (n unit_nonnegative)))
 }
 
 let next_over: [c: ℕ; near: (((c next) to @ℚ) ⊑ (c to @ℚ)) = yea; 𝟘] ^ (
-  let equal: ((c to @ℚ) + (((c next) to @ℚ) -)) = ((one @ℚ) -)
-    ^ ({q ^ (c to @ℚ) + (q -)} leibnitz ((c rational~to_+ 1) symmetry)) transit
-      ((c to @ℚ) short)
+  let equal: ((c to @ℚ) +- ((c next) to @ℚ)) = ((one @ℚ) -)
+    ^ (((c rational~to_+ 1) =/) =¨ {q ^ (c to @ℚ) +- q}) =· ((c to @ℚ) short)
   let bad: (zero ⊑ ((one @ℚ) -)) = yea
-    ^ (zero ⊑) yea_transport equal
-      (((c next) to @ℚ) ⊑_difference (c to @ℚ) near)
+    ^ (equal =¨ (zero ⊑)) =/· (((c next) to @ℚ) ⊑_difference (c to @ℚ) near)
   yield match bad {}
 )
 
 let count_under
   : [a: ℝ; n: ℕ;
-    held: zero ≤ ((a quotient~inside) + ((n times (one @(ℝ quotient ≈))) -));
+    held: zero ≤ ((a quotient~inside) +- (n times (one @(ℝ quotient ≈))));
     ((n to @ℚ) embed) ≤ (a quotient~inside)]
   ^ (n times (one @(ℝ quotient ≈))) along_fore (a quotient~inside)
     ((n to @ℚ) embed)
     ((n times (one @(ℝ quotient ≈))) from (a quotient~inside) held)
-    (((n count_embed) symmetry) transit (embed leibnitz (n count)))
+    ((n count_embed) =/· ((n count) =¨ embed))
 
 let cap_over: [a: ℝ; a ≤ (((a cap) to @ℚ) to @ℝ)]
-  ^ a ≤_transit (a ‖) (((a cap) to @ℚ) to @ℝ) (a ≤_‖) (a real~archimedean)
+  ^ (a ≤_‖) ≤· @ @ @a @(a ‖) @(((a cap) to @ℚ) to @ℝ) (a real~archimedean)
 
 let bound
   : [a: ℝ;
     each: [n: ℕ;
-      zero ≤ ((a quotient~inside) + ((n times (one @(ℝ quotient ≈))) -))]; 𝟘]
+      zero ≤ ((a quotient~inside) +- (n times (one @(ℝ quotient ≈))))]; 𝟘]
   ^ (a cap) next_over
     ((((a cap) next) to @ℚ) ≤_to_⊑ ((a cap) to @ℚ)
-      (((((a cap) next) to @ℚ) to @ℝ) ≤_transit a (((a cap) to @ℚ) to @ℝ)
-        (a count_under ((a cap) next) (((a cap) next) each)) (a cap_over)))
+      ((a count_under ((a cap) next) (((a cap) next) each)) ≤· @ @ @((((a cap)
+        next) to @ℚ) to @ℝ) @a @(((a cap) to @ℚ) to @ℝ) (a cap_over)))
 
 ## no real is over every number.
-let order_bound: [s: ℝ quotient ≈; [n: ℕ; zero ≤ (s + ((n times one) -))]; 𝟘]
-  ^ {_ ^ {_ ^ {}} function_is_proposition} quotient~induction bound s
+let order_bound: [s: ℝ quotient ≈; [n: ℕ; zero ≤ (s +- (n times one))]; 𝟘]
+  ^ s induction {_ ^ {_ ^ {}} function_is_proposition} bound
 
 let archimedean_scale
   : [s, t, i: ℝ quotient ≈; equal: (s · i) = one; s_above: zero ≤ s;
-    each: [n: ℕ; zero ≤ (t + ((n times s) -))]; n: ℕ;
-    zero ≤ ((t · i) + ((n times one) -))]
-  ^ zero along (i · (t + ((n times s) -))) ((t · i) + ((n times one) -))
-    (i ·_at_least (t + ((n times s) -))
-      (s reciprocal_nonnegative i equal s_above) (n each))
-    (s ring_split t i n equal)
+    each: [n: ℕ; zero ≤ (t +- (n times s))]; n: ℕ;
+    zero ≤ ((t · i) +- (n times one))]
+  ^ zero along (i · (t +- (n times s))) ((t · i) +- (n times one))
+    (i ·_at_least (t +- (n times s)) (s reciprocal_nonnegative i equal s_above)
+      (n each)) (s ring_split t i n equal)
 
 let order_archimedean
-  : [s, t: ℝ quotient ≈; each: [n: ℕ; zero ≤ (t + ((n times s) -))];
-    zero ≤ (s -)]
+  : [s, t: ℝ quotient ≈; each: [n: ℕ; zero ≤ (t +- (n times s))]; zero ≤ (s -)]
   ^ (s -) order_¬ {
     no ^ (
       let i ^ s make (s order_apart no)
@@ -652,8 +602,8 @@ let power_kept
   ^ match n {
     0      ^ one_kept,
     m next ^
-      ((m power_two) +_kept (m power_two)) transit
-        ({w ^ w + w} leibnitz (f power_kept one_kept +_kept m))
+      ((m power_two) +_kept (m power_two)) =·
+        ((f power_kept one_kept +_kept m) =¨ {w ^ w + w})
   }
 
 let digit_kept
@@ -675,12 +625,10 @@ let whole_kept
   ^ match n {
     0      ^ zero_kept,
     m next ^
-      (((digits whole m) + (digits whole m)) +_kept ((m digits) digit)) transit
-        (+ leibnitz_both
-          (((digits whole m) +_kept (digits whole m)) transit
-            ({w ^ w + w} leibnitz
-              (f whole_kept zero_kept one_kept +_kept digits m)))
-          (f digit_kept zero_kept one_kept (m digits)))
+      (((digits whole m) + (digits whole m)) +_kept ((m digits) digit)) =·
+        ((((digits whole m) +_kept (digits whole m)) =·
+          ((f whole_kept zero_kept one_kept +_kept digits m) =¨ {w ^ w + w}))
+          =¨_both (f digit_kept zero_kept one_kept (m digits)) +)
   }
 
 # the same with the rationals' and the reals' own operations named.
@@ -700,70 +648,64 @@ let part_rational: [digits: [ℕ; 𝟚]; n: ℕ; ℚ] ^ halves_rational part dig
 
 let gap_rational: [n: ℕ; ℚ] ^ halves_rational gap n
 
-let scale_unit: [k: ℕ; (((k next) times (one @ℚ)) · (k rational~unit)) = one]
-  ^ ((_ · (k rational~unit)) leibnitz ((k next) count)) transit >{transit,
-    (((k next) to @ℚ) · _) leibnitz
-      (rational~unit leibnitz ((k zero_+) symmetry)),
+let scale_unit: [k: ℕ; (((k next) times (one @ℚ)) · (k unit)) = one]
+  ^ (((k next) count) =¨ (_ · (k unit))) =· >{=·,
+    <{=¨, (k zero_+) =/, unit, ((k next) to @ℚ) ·},
     k unit_scale 0,
     zero_unit
   }
 
-let bridge
-  : [@: carrier ring_commutative; p, g, q, u: carrier;
-    (((p + g) + (q -)) + (u + (g -))) = ((p + u) + (q -))]
-  ^ >{‥, p, g, q, u, list~empty} solve (((v₀ + v₁) + (v₂ -)) + (v₃ + (v₁ -)))
-  ((v₀ + v₃) + (v₂ -)) reflect
+let bridge: [p, g, q, u: carrier; (((p + g) +- q) + (u +- g)) = ((p + u) +- q)]
+  ^ >{‥, p, g, q, u, ∅} solve (((v₀ + v₁) +- v₂) + (v₃ +- v₁)) ((v₀ + v₃) +- v₂)
+  =1
 
 ## a part is at most `k unit` over the `k`th.
 let part_unit
   : [digits: [ℕ; 𝟚]; n, k: ℕ;
-    ((digits part_rational n) ⊑ ((digits part_rational k) + (k rational~unit)))
-      = yea]
-  ^ (digits part_rational n) difference_⊑
-    ((digits part_rational k) + (k rational~unit))
+    ((digits part_rational n) ⊑ ((digits part_rational k) + (k unit))) = yea]
+  ^ (digits part_rational n) difference_⊑ ((digits part_rational k) + (k unit))
     (((halves_rational part_near digits n k) nonnegative_+
-      (halves_rational gap_unit k (k rational~unit) (k unit_nonnegative)
-        (k scale_unit))) nonnegative_as
+      (halves_rational gap_unit k (k unit) (k unit_nonnegative) (k scale_unit)))
+      nonnegative_as
       ((digits part_rational k) bridge (k gap_rational) (digits part_rational n)
-        (k rational~unit)))
+        (k unit)))
 
 let widen
   : [p, q, u, v: ℚ; held: (p ⊑ (q + u)) = yea; v_nonnegative: (zero ⊑ v) = yea;
     (p ⊑ (q + (u + v))) = yea]
-  ^ p ⊑_yea_transit (q + u) (q + (u + v)) held
-    (q +_⊑_+ q u (u + v) (q ⊑_reflect)
-      ((_ ⊑ (u + v)) yea_transport (u monoid_add~+_zero)
-        (u +_⊑_+ u zero v (u ⊑_reflect) v_nonnegative)))
+  ^ held ⊑·
+    (q +_⊑_+ q u (u + v) (q ⊑1)
+      (((u +_zero) =¨ (_ ⊑ (u + v))) =/·
+        (u +_⊑_+ u zero v (u ⊑1) v_nonnegative)))
 
-let digits_regular: [digits: [ℕ; 𝟚]; (digits part_rational _) regular] ^ {
+let digits_regular: [digits: [ℕ; 𝟚]; (digits part_rational) regular] ^ {
   m, n ^ (
     let p ^ digits part_rational m
     let q ^ digits part_rational n
-    let u ^ m rational~unit
-    let v ^ n rational~unit
+    let u ^ m unit
+    let v ^ n unit
     let fore: ((p -+ q) ⊑ (u + v)) = yea
       ^ p ⊑_+_shift q (u + v)
         (q widen p u v (digits part_unit n m) (n unit_nonnegative))
     let hind: ((q -+ p) ⊑ (u + v)) = yea
       ^ q ⊑_+_shift p (u + v)
-        ({r ^ p ⊑ (q + r)} yea_transport (v semiring~+_commute u)
+        (((v semiring~+_commute u) =¨ {r ^ p ⊑ (q + r)}) =/·
           (p widen q v u (digits part_unit m n) (m unit_nonnegative)))
     yield (p -+ q) ⊑_‖ (u + v)
-      ((((u + v) -) ⊑ _) yea_transport (q group_add~-+_- p)
-        ((q -+ p) -_⊑ (u + v) hind)) fore
+      (((q -+_- p) =¨ (((u + v) -) ⊑)) =/· ((q -+ p) -_⊑ (u + v) hind)) fore
   )
 }
 
 let digits_real: [digits: [ℕ; 𝟚]; ℝ]
-  ^ (digits part_rational _) from_sequence (digits digits_regular)
+  ^ (digits part_rational) from_sequence (digits digits_regular)
 
 let real_from
   : [digits: [ℕ; 𝟚]; n: ℕ;
     ((digits part_rational n) to @ℝ) ≤ (digits digits_real)]
   ^ {
     k ^
-      (digits part_rational n) widen (digits part_rational k) (k rational~unit)
-        (k rational~unit) (digits part_unit n k) (k unit_nonnegative)
+      (digits part_rational n) widen (digits part_rational k) (k unit) (k unit)
+        (digits part_unit n k) (k unit_nonnegative)
   }
 
 let real_to
@@ -771,19 +713,20 @@ let real_to
     (digits digits_real) ≤
       (((digits part_rational n) + (n gap_rational)) to @ℝ)]
   ^ {
-    k ^ {
-      r ^
-        r ⊑
-          (((digits part_rational n) + (n gap_rational)) +
-            ((k rational~unit) + (k rational~unit)))
-    } yea_transport ((digits part_rational k) monoid_add~+_zero)
-      ((digits part_rational k) +_⊑_+
-        ((digits part_rational n) + (n gap_rational)) zero
-        ((k rational~unit) + (k rational~unit))
-        ((digits part_rational k) difference_⊑
-          ((digits part_rational n) + (n gap_rational))
-          (halves_rational part_near digits k n))
-        ((k unit_nonnegative) nonnegative_+ (k unit_nonnegative)))
+    k ^
+      (((digits part_rational k) +_zero) =¨ {
+        r ^
+          r ⊑
+            (((digits part_rational n) + (n gap_rational)) +
+              ((k unit) + (k unit)))
+      }) =/·
+        ((digits part_rational k) +_⊑_+
+          ((digits part_rational n) + (n gap_rational)) zero
+          ((k unit) + (k unit))
+          ((digits part_rational k) difference_⊑
+            ((digits part_rational n) + (n gap_rational))
+            (halves_rational part_near digits k n))
+          ((k unit_nonnegative) nonnegative_+ (k unit_nonnegative)))
   }
 
 let power_at_least: [n: ℕ; zero ≤ (n (power_two @(ℝ quotient ≈)))]
@@ -795,37 +738,35 @@ let part_scaled
   : [digits: [ℕ; 𝟚]; n: ℕ;
     ((n (power_two @(ℝ quotient ≈))) · ((digits part_rational n) embed)) =
       (digits (whole @(ℝ quotient ≈)) n)]
-  ^ >{transit,
-    (_ · ((digits part_rational n) embed)) leibnitz
-      ((embed power_fixed one_embed embed_+ n) symmetry),
-    ((n (power_two @ℚ)) embed_· (digits part_rational n)) symmetry,
-    embed leibnitz (halves_rational part_scale digits n),
+  ^ >{=·,
+    ((embed power_fixed one_embed embed_+ n) =/) =¨
+      (_ · ((digits part_rational n) embed)),
+    ((n (power_two @ℚ)) embed_· (digits part_rational n)) =/,
+    (halves_rational part_scale digits n) =¨ embed,
     embed whole_fixed zero_embed one_embed embed_+ digits n
   }
 
 let gap_scaled
   : [n: ℕ; ((n (power_two @(ℝ quotient ≈))) · ((n gap_rational) embed)) = one]
-  ^ >{transit,
-    (_ · ((n gap_rational) embed)) leibnitz
-      ((embed power_fixed one_embed embed_+ n) symmetry),
-    ((n (power_two @ℚ)) embed_· (n gap_rational)) symmetry,
-    embed leibnitz (halves_rational gap_scale n),
+  ^ >{=·,
+    ((embed power_fixed one_embed embed_+ n) =/) =¨
+      (_ · ((n gap_rational) embed)),
+    ((n (power_two @ℚ)) embed_· (n gap_rational)) =/,
+    (halves_rational gap_scale n) =¨ embed,
     one_embed
   }
 
 let under
-  : [@: carrier ring_commutative; n, p, f, w: carrier; equal: (n · f) = w;
-    (n · (p + (f -))) = ((n · p) + (w -))]
-  ^ (>{‥, n, p, f, list~empty} solve (v₀ · (v₁ + (v₂ -)))
-    ((v₀ · v₁) + ((v₀ · v₂) -)) reflect) transit
-    ({w ^ (n · p) + (w -)} leibnitz equal)
+  : [n, p, f, w: carrier; equal: (n · f) = w; (n · (p +- f)) = ((n · p) +- w)]
+  ^ (>{‥, n, p, f, ∅} solve (v₀ · (v₁ +- v₂)) ((v₀ · v₁) +- (v₀ · v₂)) =1) =·
+    (equal =¨ {w ^ (n · p) +- w})
 
 let atop
-  : [@: carrier ring_commutative; n, p, f, g, w: carrier; equal: (n · f) = w;
-    held: (n · g) = one; (n · ((f + g) + (p -))) = ((w + one) + ((n · p) -))]
-  ^ (>{‥, n, p, f, g, list~empty} solve (v₀ · ((v₂ + v₃) + (v₁ -)))
-    (((v₀ · v₂) + (v₀ · v₃)) + ((v₀ · v₁) -)) reflect) transit
-    ((_ + ((n · p) -)) leibnitz (+ leibnitz_both equal held))
+  : [n, p, f, g, w: carrier; equal: (n · f) = w; held: (n · g) = one;
+    (n · ((f + g) +- p)) = ((w + one) +- (n · p))]
+  ^ (>{‥, n, p, f, g, ∅} solve (v₀ · ((v₂ + v₃) +- v₁))
+    (((v₀ · v₂) + (v₀ · v₃)) +- (v₀ · v₁)) =1) =·
+    ((equal =¨_both held +) =¨ (_ +- (n · p)))
 
 let order_place: [digits: [ℕ; 𝟚]; ℝ quotient ≈]
   ^ (digits digits_real) quotient~inside
@@ -833,15 +774,15 @@ let order_place: [digits: [ℕ; 𝟚]; ℝ quotient ≈]
 let order_from
   : [digits: [ℕ; 𝟚]; n: ℕ;
     zero ≤
-      (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) +
-        ((digits (whole @(ℝ quotient ≈)) n) -))]
+      (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) +-
+        (digits (whole @(ℝ quotient ≈)) n))]
   ^ zero along
     ((n (power_two @(ℝ quotient ≈))) ·
-      ((digits order_place) + (((digits part_rational n) embed) -)))
-    (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) +
-      ((digits (whole @(ℝ quotient ≈)) n) -))
+      ((digits order_place) +- ((digits part_rational n) embed)))
+    (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) +-
+      (digits (whole @(ℝ quotient ≈)) n))
     ((n (power_two @(ℝ quotient ≈))) ·_at_least
-      ((digits order_place) + (((digits part_rational n) embed) -))
+      ((digits order_place) +- ((digits part_rational n) embed))
       (n power_at_least)
       (((digits part_rational n) embed) into (digits order_place)
         (digits real_from n)))
@@ -851,17 +792,17 @@ let order_from
 let order_to
   : [digits: [ℕ; 𝟚]; n: ℕ;
     zero ≤
-      (((digits (whole @(ℝ quotient ≈)) n) + one) +
-        (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) -))]
+      (((digits (whole @(ℝ quotient ≈)) n) + one) +-
+        ((n (power_two @(ℝ quotient ≈))) · (digits order_place)))]
   ^ zero along
     ((n (power_two @(ℝ quotient ≈))) ·
-      ((((digits part_rational n) embed) + ((n gap_rational) embed)) +
-        ((digits order_place) -)))
-    (((digits (whole @(ℝ quotient ≈)) n) + one) +
-      (((n (power_two @(ℝ quotient ≈))) · (digits order_place)) -))
+      ((((digits part_rational n) embed) + ((n gap_rational) embed)) +-
+        (digits order_place)))
+    (((digits (whole @(ℝ quotient ≈)) n) + one) +-
+      ((n (power_two @(ℝ quotient ≈))) · (digits order_place)))
     ((n (power_two @(ℝ quotient ≈))) ·_at_least
-      ((((digits part_rational n) embed) + ((n gap_rational) embed)) +
-        ((digits order_place) -)) (n power_at_least)
+      ((((digits part_rational n) embed) + ((n gap_rational) embed)) +-
+        (digits order_place)) (n power_at_least)
       ((digits order_place) into
         (((digits part_rational n) embed) + ((n gap_rational) embed))
         ((digits order_place) along

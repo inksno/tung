@@ -106,7 +106,7 @@
     "declaration-keyword": {
       "patterns": [
         {
-          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:let|fast|bring|type|bundle|class|bizen|axiom|show)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
+          "match": "(?<![^\\s#()\\[\\]{}:,;$`'@^.])(?:let|fast|bring|type|bundle|class|bizen|axiom|have|show)(?![^\\s#()\\[\\]{}:,;$`'@^.])",
           "name": "keyword.declaration.tung"
         }
       ]

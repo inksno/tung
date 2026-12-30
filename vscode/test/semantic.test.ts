@@ -74,8 +74,8 @@ test("a written level's names are universe parameters", async () => {
 });
 test("names bound by value slots stay terms inside later types", async () => {
   const source =
-    "type =:[@A:*; a:A; A; *] { reflect:a = a }\n" +
-    "let leibnitz:[@A:*; @B:*; @a:A; @b:A; f:[A; B]; reflect:a = b; (a f) = (b f)] ^ reflect\n" +
+    "type =:[@A:*; a:A; A; *] { =1:a = a }\n" +
+    "let leibnitz:[@A:*; @B:*; @a:A; @b:A; f:[A; B]; =1:a = b; (a f) = (b f)] ^ =1\n" +
     "let other:[@a:*; a] ^ sorry";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("a"), [
@@ -130,7 +130,7 @@ test("declaration annotations retain compiler roles for prefixed names and type 
   ]);
 });
 test("right composition useth ordinary function roles", async () => {
-  const source = "let values:ℤ list ^ >{cons, +1, empty}";
+  const source = "let values:ℤ list ^ >{cons, +1, ∅}";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("values"), ["variable:declaration"]);
   assert.deepEqual(labels("list"), ["type:applied"]);
@@ -151,7 +151,7 @@ test("nested polymorphic binders use compiler type roles", async () => {
 });
 test("explicit type arguments retain type roles among value arguments", async () => {
   const source =
-    "let f:[@a:*; @b:*; x:a; _:b; a] ^ x\nyield 'x' f @string @(string list) empty";
+    "let f:[@a:*; @b:*; x:a; _:b; a] ^ x\nyield 'x' f @string @(string list) ∅";
   const labels = await sourceLabels(source);
   assert.deepEqual(labels("string"), ["type:", "type:"]);
   assert.deepEqual(labels("list"), ["type:applied"]);

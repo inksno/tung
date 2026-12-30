@@ -20,10 +20,10 @@ bizen: [@: codomain monoid_+; @domain: *; [domain; codomain] monoid_+] {
 bizen: 𝟚 monoid_+ {
   zero_+ ^ {
     nay;
-    yea ^ reflect
+    yea ^ =1
   },
   +_zero ^ {
     nay;
-    yea ^ reflect
+    yea ^ =1
   }
 }

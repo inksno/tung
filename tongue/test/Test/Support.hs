@@ -16,6 +16,8 @@ module Test.Support
     Library,
     loadLibrary,
     libraryModule,
+    auditingModule,
+    axiomFreeIn,
     withModules,
     compileWith,
     sameNormalIn,
@@ -97,7 +99,7 @@ compileWithEquality name source = compileProject (SourceModule name) ("bring equ
 -- isolated source tests may supply this ordinary family as an explicit fixture.
 -- library tests check the real declaration and its dependent lemmas.
 equalitySource :: String
-equalitySource = "show type =:[@A:*; x:A; A;*] { reflect:x = @A x }\n"
+equalitySource = "show type =:[@A:*; x:A; A;*] { =1:x = @A x }\n"
 
 -- library sources and the modules a group useth, compiled once.
 data Library = Library (Map.Map String String) (Map.Map String SourceProgram)
@@ -114,6 +116,17 @@ libraryModule :: Library -> String -> Either String SourceProgram
 libraryModule (Library _ compiled) path
   | Map.member path compiled = checkStandardModule (Map.delete path compiled) path
   | otherwise = Left ("library module was not loaded: " ++ path)
+
+-- a module whose named proofs are to be audited. the loaded one answereth for
+-- shown names, so only a private name hath the module checked again.
+auditingModule :: Library -> String -> [String] -> Either String SourceProgram
+auditingModule library@(Library _ compiled) path names = case Map.lookup path compiled of
+  Just loaded | Right _ <- traverse (auditProof loaded) names -> Right loaded
+  _ -> libraryModule library path
+
+-- in a library module, the named proofs rest on no hole and no axiom.
+axiomFreeIn :: Library -> String -> String -> [String] -> Test
+axiomFreeIn library label path names = axiomFree label (auditingModule library path names) names
 
 -- further sources beside the library, keyed by bring path. a changed source
 -- invalidateth every cached module, including its transitive dependants.

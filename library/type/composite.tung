@@ -4,6 +4,8 @@ bring oid/category.tung
 bring oid/category/isomorphism.tung
 bring oid/semigroupoid.tung
 
+have F functor
+
 ## `A (F ⨾ G)` wrappeth `(A F) G`: the functor `F`, then `G`, in the order
 ## they apply. a wrap keepeth instance search on a type maker of its own; a
 ## definition `{A ^ (A F) G}` would match every type function, so a search
@@ -17,34 +19,32 @@ show let unmake: [@F, @G: [*; *]; @A: *; a make: A (F ⨾ G); (A F) G] ^ a
 show let make_≅: [@F, @G: [*; *]; @A: *; ((A F) G) ≅ (A (F ⨾ G))] ^ comatch {
   forth      ^ make,
   back       ^ unmake,
-  forth_back ^ reflect,
-  back_forth ^ {c: A (F ⨾ G) ^ match c { _ make ^ reflect }} extend
+  forth_back ^ =1,
+  back_forth ^ {c: A (F ⨾ G) ^ match c { _ make ^ =1 }} extend
 }
 
 ## `F`'s map, named apart from the composite's.
-let functor_map: [@: F functor; @A, @B: *; a: A F; f: [A; B]; B F] ^ a map f
+let functor_¨: [@A, @B: *; a: A F; f: [A; B]; B F] ^ a ¨ f
 
-let functor_identity_map: [@: F functor; @A: *; a: A F; (a map identity) = a]
-  ^ a identity_map
+let functor_¨_→1: [@A: *; a: A F; (a ¨ →1) = a] ^ a ¨_→1
 
-let functor_map_map
-  : [@: F functor; @A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
-    ((a map f) map g) = (a map (f ▽ g))]
-  ^ a map_map f g
+let functor_¨_¨
+  : [@A, @B, @C: *; a: A F; f: [A; B]; g: [B; C];
+    ((a ¨ f) ¨ g) = (a ¨ (f →· g))]
+  ^ a ¨_¨ f g
 
 ## a functor after a functor is a functor: it mappeth inside both.
-bizen: [@: F functor; @: G functor; (F ⨾ G) functor] {
-  (a make) map @A f ^ (a (functor_map @G) {b: A F ^ b (functor_map @F) f}) make,
-  (a make) identity_map @A ^
-    make leibnitz
-      (({h: [A F; A F] ^ a (functor_map @G) h} leibnitz
-        ({b: A F ^ b (functor_identity_map @F)} extend)) transit
-        (a (functor_identity_map @G))),
-  (a make) map_map @A @B @C f g ^
-    make leibnitz
-      ((a (functor_map_map @G) {b: A F ^ b (functor_map @F) f} {
-        b: B F ^ b (functor_map @F) g
-      }) transit
-        ({h: [A F; C F] ^ a (functor_map @G) h} leibnitz
-          ({b: A F ^ b (functor_map_map @F) f g} extend)))
+bizen: [@: G functor; (F ⨾ G) functor] {
+  (a make) ¨ @A f  ^ (a (functor_¨ @G) {b: A F ^ b (functor_¨ @F) f}) make,
+  (a make) ¨_→1 @A ^
+    ((({b: A F ^ b (functor_¨_→1 @F)} extend) =¨ {
+      h: [A F; A F] ^ a (functor_¨ @G) h
+    }) =· (a (functor_¨_→1 @G))) =¨ make,
+  (a make) ¨_¨ @A @B @C f g ^
+    ((a (functor_¨_¨ @G) {b: A F ^ b (functor_¨ @F) f} {
+      b: B F ^ b (functor_¨ @F) g
+    }) =·
+      (({b: A F ^ b (functor_¨_¨ @F) f g} extend) =¨ {
+        h: [A F; C F] ^ a (functor_¨ @G) h
+      })) =¨ make
 }

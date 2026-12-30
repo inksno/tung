@@ -13,19 +13,20 @@ bring logic/classical.tung
 bring logic/or.tung
 bring number/natural.tung
 
+have R continuum
+
 # the completeness of a continuum: a sequence whose values draw together hath a
 # limit. were there none, near each value some short interval would be left for
 # good, so by `halving.tung` any whole one that holdeth the sequence would.
 
 ## from some number on the values of `s` lie within `e` of the one there.
-show bundle cauchy: [@: R continuum; s: [ℕ; R]; e: R; *] {
+show bundle cauchy: [s: [ℕ; R]; e: R; *] {
   from: ℕ,
-  law : [n: ℕ; (((from + n) s) + ((from s) -)) within e]
+  law : [n: ℕ; (((from + n) s) +- (from s)) within e]
 }
 
 let join
-  : [@: R continuum; s: [ℕ; R]; u, v, w: R;
-    fore: {n ^ ((n s) ≬ u v) ¬} eventually;
+  : [s: [ℕ; R]; u, v, w: R; fore: {n ^ ((n s) ≬ u v) ¬} eventually;
     hind: {n ^ ((n s) ≬ v w) ¬} eventually; {n ^ ((n s) ≬ u w) ¬} eventually]
   ^ (
     let both ^ {n ^ ((n s) ≬ u v) ¬} eventually~both {n ^ ((n s) ≬ v w) ¬} fore
@@ -41,9 +42,9 @@ let join
 
 # a value that is no limit of a settling sequence is left for good.
 let convergent_near
-  : [@: R continuum; s: [ℕ; R]; a, b: R;
-    held: [e: R; e positive; (s cauchy e) truncate]; none: (s convergent) ¬;
-    c: R; {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} near a b c]
+  : [s: [ℕ; R]; a, b: R; held: [e: R; e positive; (s cauchy e) truncate];
+    none: (s convergent) ¬; c: R;
+    {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} near a b c]
   ^ {
     no ^
       (comatch {
@@ -62,22 +63,22 @@ let convergent_near
                         x_in ^
                           (comatch {
                             from  ^ p.from,
-                            m law ^
-                              (((m p.law) within_+ ((n p.law) within_-))
-                                within_+
-                                (c within_interval ((p.from + n) s) (e · half) u
-                                  v c_in x_in way)) within_as
-                                (>{‥,
-                                  (p.from + m) s,
-                                  p.from s,
-                                  (p.from + n) s,
-                                  c,
-                                  list~empty
-                                } solve
-                                  (((v₀ + (v₁ -)) + ((v₂ + (v₁ -)) -)) +
-                                    (v₂ + (v₃ -))) (v₀ + (v₃ -)) reflect)
-                                ((_ + (e · half)) leibnitz ((e · half) halves)
-                                  $ transit (e halves))
+                            m law ^ <{within_+,
+                              m p.law,
+                              (n p.law) within_-,
+                              c within_interval ((p.from + n) s) (e · half) u v
+                                c_in x_in way
+                            } within_as
+                              (>{‥,
+                                (p.from + m) s,
+                                p.from s,
+                                (p.from + n) s,
+                                c,
+                                ∅
+                              } solve (>{+-, v₀ +- v₁, v₂, v₁} + (v₂ +- v₃))
+                                (v₀ +- v₃) =1)
+                              (((e · half) halves) =¨ (_ + (e · half)) $ =·
+                                (e halves))
                           }) never
                       }
                     }
@@ -89,8 +90,7 @@ let convergent_near
 
 ## a sequence that settleth within each positive bound hath a limit.
 show let converge
-  : [@: R continuum; s: [ℕ; R]; held: [e: R; e positive; (s cauchy e) truncate];
-    s convergent]
+  : [s: [ℕ; R]; held: [e: R; e positive; (s cauchy e) truncate]; s convergent]
   ^ (s convergent_is_proposition) ¬_¬ {
     none ^
       (one held one_positive) truncate_to_¬_¬ {
@@ -98,23 +98,21 @@ show let converge
           let c ^ p.from s
           let wide
             ^ (two_positive positive_to_nonnegative) as
-              (>{‥, c, list~empty} solve (one + one)
-                ((v₀ + one) + ((v₀ + (one -)) -)) reflect)
-          yield {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} halving (c + (one -))
+              (>{‥, c, ∅} solve (one + one) >{+-, v₀ + one, v₀, one} =1)
+          yield {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} halving (c +- one)
             (c + one) wide (s join) {
-              c′, _ ^ s convergent_near (c + (one -)) (c + one) held none c′
+              c′, _ ^ s convergent_near (c +- one) (c + one) held none c′
             } {
               gone ^
                 ((p.from +_commute gone.from) rewrite @ℕ @(p.from + gone.from)
-                  @(gone.from + p.from) @{n ^ (n s) ≬ (c + (one -)) (c + one)}
+                  @(gone.from + p.from) @{n ^ (n s) ≬ (c +- one) (c + one)}
                   (((gone.from p.law) project₁ $ as
-                    (>{‥, (p.from + gone.from) s, c, list~empty} solve
-                      (one + (v₀ + (v₁ -))) (v₀ + ((v₁ + (one -)) -)) reflect))
-                    ⸴
+                    (>{‥, (p.from + gone.from) s, c, ∅} solve (one + (v₀ +- v₁))
+                      (v₀ +- (v₁ +- one)) =1)) ⸴
                     ((gone.from p.law) project₀ $ as
-                      (>{‥, (p.from + gone.from) s, c, list~empty} solve
-                        (one + ((v₀ + (v₁ -)) -)) ((v₁ + one) + (v₀ -))
-                        reflect)))) (p.from gone.law)
+                      (>{‥, (p.from + gone.from) s, c, ∅} solve
+                        (one +- (v₀ +- v₁)) ((v₁ + one) +- v₀) =1))))
+                  (p.from gone.law)
             }
         )
       }

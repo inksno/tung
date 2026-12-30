@@ -13,15 +13,15 @@ show let back: [@A, @B: *; A ≃ B; B; A] ^ {_ equivalent g _ _ _ ^ g}
 
 ## every type is equivalent to itself by the identity, whose fibre over `b`
 ## is contracted to `b` along its own path.
-show let ≃_reflect: [@B: *; B ≃ B] ^ {a ^ a} equivalent {b ^ b} constant {
-  b, a, p ^ p
-} {b, a, p ^ p meet}
+show let ≃1: [@B: *; B ≃ B] ^ {a ^ a} equivalent {b ^ b} ≡1 {b, a, p ^ p} {
+  b, a, p ^ p meet
+}
 
 ## univalence: the path of types that is `A` glued along `e` at zero and
 ## `B` at one.
 show let ≃_to_≡: [@A, @B: *; e: A ≃ B; A ≡ B] ^ {i ^ {
   i = 0 ^ e,
-  i = 1 ^ ≃_reflect
+  i = 1 ^ ≃1
 } glue B}
 
 ## transport along the path of an equivalence is its function. the steps
@@ -134,15 +134,33 @@ let invert_square
 show let invert_to_≃
   : [@A, @B: *; f: [A; B]; g: [B; A]; f_g: [b: B; ((b g) f) ≡ b];
     g_f: [a: A; ((a f) g) ≡ a]; A ≃ B]
-  ^ f equivalent g {b ^ (b f_g) symmetry} {
-    b, a, p ^ f invert_middle g g_f b (b g) ((b f_g) symmetry) a p _ 1
+  ^ f equivalent g {b ^ (b f_g) ≡/} {
+    b, a, p ^ f invert_middle g g_f b (b g) ((b f_g) ≡/) a p _ 1
   } {b, a, p ^ {i ^ {j ^ {k ^ {
-    i = 0 ^ k ((j ((b f_g) symmetry)) f_g),
+    i = 0 ^ k ((j ((b f_g) ≡/)) f_g),
     i = 1 ^ k ((j p) f_g),
     j = 0 ^ k (b f_g),
-    j = 1 ^
-      k (((f invert_middle g g_f b (b g) ((b f_g) symmetry) a p i 1) f) f_g)
-  }} compose 0 1 ((f invert_square g g_f b (b g) ((b f_g) symmetry) a p i j) f)}}}
+    j = 1 ^ k (((f invert_middle g g_f b (b g) ((b f_g) ≡/) a p i 1) f) f_g)
+  }} compose 0 1 ((f invert_square g g_f b (b g) ((b f_g) ≡/) a p i j) f)}}}
+
+## going back along an equivalence and forth again changeth nothing.
+let back_forth: [@A, @B: *; e: A ≃ B; b: B; ((b (e back)) (e forth)) ≡ b]
+  ^ match e { _ equivalent _ c _ _ ^ (b c) ≡/ }
+
+## going forth along an equivalence and back again changeth nothing.
+let forth_back: [@A, @B: *; e: A ≃ B; a: A; ((a (e forth)) (e back)) ≡ a]
+  ^ match e { f equivalent _ _ d _ ^ (a f) d a ((a f) ≡1) }
+
+## an equivalence turned round.
+show let ≃/: [@A, @B: *; e: A ≃ B; B ≃ A]
+  ^ (e back) invert_to_≃ (e forth) (e forth_back) (e back_forth)
+
+## an equivalence after another.
+show let ≃·: [@A, @B, @C: *; e: A ≃ B; d: B ≃ C; A ≃ C] ^ {
+  a ^ (a (e forth)) (d forth)
+} invert_to_≃ {c ^ (c (d back)) (e back)} {
+  c ^ (((c (d back)) (e back_forth)) ≡¨ (d forth)) ≡· (c (d back_forth))
+} {a ^ (((a (e forth)) (d forth_back)) ≡¨ (e back)) ≡· (a (e forth_back))}
 
 ## a path of types is an equivalence by coercion along it, whose function is
 ## transport. it is the inverse of `≃_to_≡` on both sides, by
@@ -151,13 +169,11 @@ show let ≡_to_≃: [@A, @B: *; p: A ≡ B; A ≃ B] ^ p coerce_≃ 0 1
 
 ## the path of the identity equivalence is the path that standeth still: a
 ## glue type whose third case holdeth at the end.
-show let ≃_reflect_≃_to_≡: [@A: *; (≃_reflect ≃_to_≡) ≡ (A constant)] ^ {
-  j ^ {i ^ {
-    i = 0 ^ ≃_reflect,
-    i = 1 ^ ≃_reflect,
-    j = 1 ^ ≃_reflect
-  } glue A}
-}
+show let ≃1_≃_to_≡: [@A: *; (≃1 ≃_to_≡) ≡ (A ≡1)] ^ {j ^ {i ^ {
+  i = 0 ^ ≃1,
+  i = 1 ^ ≃1,
+  j = 1 ^ ≃1
+} glue A}}
 
 ## an equivalence made a path and back is itself, since transport along the
 ## path is its function.
@@ -166,12 +182,11 @@ show let ≃_to_≡_to_≃: [@A, @B: *; e: A ≃ B; ((e ≃_to_≡) ≡_to_≃) 
 
 ## a path of types made an equivalence and back is itself: by induction it
 ## is the path that standeth still, whose equivalence is joined to
-## `≃_reflect`.
+## `≃1`.
 show let ≡_to_≃_to_≡: [@A, @B: *; p: A ≡ B; ((p ≡_to_≃) ≃_to_≡) ≡ p]
   ^ p induction {C, r ^ ((r ≡_to_≃) ≃_to_≡) ≡ r}
-    ((≃_to_≡ leibnitz
-      (((A constant) ≡_to_≃) forth_to_≡ ≃_reflect {i ^ {_ ^ A} coerce i 1 _}))
-      transit ≃_reflect_≃_to_≡)
+    (((((A ≡1) ≡_to_≃) forth_to_≡ ≃1 {i ^ {_ ^ A} coerce i 1}) ≡¨ ≃_to_≡) ≡·
+      ≃1_≃_to_≡)
 
 ## univalence: the equivalences between two types are the paths between
 ## them. the paths lie in the universe above the types, which `≃` joineth

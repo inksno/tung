@@ -46,10 +46,9 @@ show let bag: [A: *; @: A order_total_decidable; *] ^ A _bag keys_sorted
 ## put `a` among the entries: count it once more, or give it a new entry in
 ## its place.
 let put_entry: [@: A order_total_decidable; (A ∧ ℕ) list; A; (A ∧ ℕ) list] ^ {
-  list~empty,       a ^ (a ⸴ 0) ‥ list~empty,
+  list~∅,           a ^ (a ⸴ 0) ‥ list~∅,
   (b ⸴ k) ‥ entry…, a ^
-    (a ⊑ b) if
-      ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
+    (a ⊑ b) if ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…})
       ((b ⸴ k) ‥ (entry… put_entry a))
 }
 
@@ -57,8 +56,8 @@ let ¨_if
   : [@A, @B: *; c: 𝟚; l₀, l₁: A list; f: [A; B];
     ((c if l₀ l₁) ¨ f) = (c if (l₀ ¨ f) (l₁ ¨ f))]
   ^ match c {
-    yea ^ reflect,
-    nay ^ reflect
+    yea ^ =1,
+    nay ^ =1
   }
 
 ## putting into the entries putteth into their values.
@@ -66,33 +65,31 @@ let put_keys
   : [@: A order_total_decidable; entry…: (A ∧ ℕ) list; a: A;
     ((entry… put_entry a) ¨ project₀) = ((entry… ¨ project₀) set_list~put a)]
   ^ match entry… {
-    list~empty         ^ reflect,
-    (b ⸴ k) ‥ leftover ^ >{transit,
+    list~∅             ^ =1,
+    (b ⸴ k) ‥ leftover ^ >{=·,
       (a ⊑ b) ¨_if
-        ((b ⊑ a) if ((b ⸴ (k next)) ‥ leftover)
-          ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover))) ((b ⸴ k) ‥ (leftover put_entry a))
-        project₀,
-      ((a ⊑ b) if _ (b ‥ ((leftover put_entry a) ¨ project₀))) leibnitz
-        ((b ⊑ a) ¨_if ((b ⸴ (k next)) ‥ leftover)
-          ((a ⸴ 0) ‥ ((b ⸴ k) ‥ leftover)) project₀),
-      {
+        ((b ⊑ a) if ((b ⸴ (k next)) ‥ leftover) >{‥, a ⸴ 0, b ⸴ k, leftover})
+        ((b ⸴ k) ‥ (leftover put_entry a)) project₀,
+      ((b ⊑ a) ¨_if ((b ⸴ (k next)) ‥ leftover) >{‥, a ⸴ 0, b ⸴ k, leftover}
+        project₀) =¨ ((a ⊑ b) if _ (b ‥ ((leftover put_entry a) ¨ project₀))),
+      (leftover put_keys a) =¨ {
         c ^
           (a ⊑ b) if
             ((b ⊑ a) if (b ‥ (leftover ¨ project₀))
               (a ‥ (b ‥ (leftover ¨ project₀)))) (b ‥ c)
-      } leibnitz (leftover put_keys a)
+      }
     }
   }
 
 ## the bag holding nothing.
-let empty: [@: A order_total_decidable; A bag] ^ list~empty counted only
+let ∅: [@: A order_total_decidable; A bag] ^ list~∅ counted only
 
 ## put `a` once more into the bag.
 show let put
   : [@: A order_total_decidable; entry… counted held: A bag; a: A; A bag]
   ^ (entry… put_entry a) counted
     (((entry… put_entry a) keys_sorted) holdeth_from
-      (((entry… put_keys a) symmetry) rewrite @(A list) @((entry… ¨ project₀)
+      (((entry… put_keys a) =/) rewrite @(A list) @((entry… ¨ project₀)
         set_list~put a) @((entry… put_entry a) ¨ project₀) @{
           l ^ (l sorted) = yea
         }
@@ -103,77 +100,70 @@ let put_below
   : [@: A order_total_decidable; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
     below: (a ⊑ b) = yea;
     (((b ⸴ k) ‥ entry…) put_entry a) =
-      ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))]
-  ^ (_ if ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
-    ((b ⸴ k) ‥ (entry… put_entry a))) leibnitz below
+      ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…})]
+  ^ below =¨
+    (_ if ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…})
+      ((b ⸴ k) ‥ (entry… put_entry a)))
 
 let put_equal
   : [@: A order_total_decidable; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
     below: (a ⊑ b) = yea; above: (b ⊑ a) = yea;
     (((b ⸴ k) ‥ entry…) put_entry a) = ((b ⸴ (k next)) ‥ entry…)]
-  ^ (b put_below k entry… a below) transit
-    ((_ if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))) leibnitz
-      above)
+  ^ (b put_below k entry… a below) =·
+    (above =¨ (_ if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…}))
 
 let put_before
   : [@: A order_total_decidable; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
     below: (a ⊑ b) = yea; above: (b ⊑ a) = nay;
-    (((b ⸴ k) ‥ entry…) put_entry a) = ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))]
-  ^ (b put_below k entry… a below) transit
-    ((_ if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…))) leibnitz
-      above)
+    (((b ⸴ k) ‥ entry…) put_entry a) = >{‥, a ⸴ 0, b ⸴ k, entry…}]
+  ^ (b put_below k entry… a below) =·
+    (above =¨ (_ if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…}))
 
 let put_after
   : [@: A order_total_decidable; b: A; k: ℕ; entry…: (A ∧ ℕ) list; a: A;
     below: (a ⊑ b) = nay;
     (((b ⸴ k) ‥ entry…) put_entry a) = ((b ⸴ k) ‥ (entry… put_entry a))]
-  ^ (_ if ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) ((a ⸴ 0) ‥ ((b ⸴ k) ‥ entry…)))
-    ((b ⸴ k) ‥ (entry… put_entry a))) leibnitz below
+  ^ below =¨
+    (_ if ((b ⊑ a) if ((b ⸴ (k next)) ‥ entry…) >{‥, a ⸴ 0, b ⸴ k, entry…})
+      ((b ⸴ k) ‥ (entry… put_entry a)))
 
 ## what lieth above a value lieth above everything at most it.
 let ⊑_nay_transit
   : [@: A order_total_decidable; a, b, c: A; below: (b ⊑ a) = yea;
     above: (c ⊑ a) = nay; (c ⊑ b) = nay]
   ^ (c ⊑ b) inspect @𝟚 @(_ = nay) {
-    yea, held ^ match ((c ⊑_yea_transit b a held below)
-      symmetry) transit above {},
-    nay, _ ^ reflect
+    yea, held ^ match ((held ⊑· below) =/) =· above {},
+    nay, _    ^ =1
   }
 
 ## putting `a` and then a greater `c` is putting `c` and then `a`.
 let put_entry_below
   : [@: A order_total_decidable; entry…: (A ∧ ℕ) list; a, c: A;
     below: (a ⊑ c) = yea; above: (c ⊑ a) = nay;
-    ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)]
+    <{put_entry, entry…, a, c} = <{put_entry, entry…, c, a}]
   ^ match entry… {
-    list~empty ^
-      (a put_after 0 list~empty c above) transit
-        ((c put_before 0 list~empty a below above) symmetry),
+    list~∅ ^
+      (a put_after 0 list~∅ c above) =·/ (c put_before 0 list~∅ a below above),
     (b ⸴ k) ‥ leftover ^ (
       let entries ^ (b ⸴ k) ‥ leftover
-      let goal: *
-        ^ ((entries put_entry a) put_entry c) =
-          ((entries put_entry c) put_entry a)
+      let goal: * ^ <{put_entry, entries, a, c} = <{put_entry, entries, c, a}
       yield (a ⊑ b) inspect @𝟚 @{_ ^ goal} {
         yea, a_below ^ (b ⊑ a) inspect @𝟚 @{_ ^ goal} {
           yea, b_below ^ (
             let c_above ^ a ⊑_nay_transit b c b_below above
-            yield >{transit,
-              (_ put_entry c) leibnitz
-                (b put_equal k leftover a a_below b_below),
+            yield >{=·,
+              (b put_equal k leftover a a_below b_below) =¨ (_ put_entry c),
               b put_after (k next) leftover c c_above,
-              (b put_equal k (leftover put_entry c) a a_below b_below) symmetry,
-              (_ put_entry a) leibnitz
-                ((b put_after k leftover c c_above) symmetry)
+              (b put_equal k (leftover put_entry c) a a_below b_below) =/,
+              ((b put_after k leftover c c_above) =/) =¨ (_ put_entry a)
             }
           ),
           nay, b_above ^ (
             let fore
               : ((entries put_entry a) put_entry c) =
                 ((a ⸴ 0) ‥ (entries put_entry c))
-              ^ ((_ put_entry c) leibnitz
-                (b put_before k leftover a a_below b_above)) transit
-                (a put_after 0 entries c above)
+              ^ ((b put_before k leftover a a_below b_above) =¨ (_ put_entry c))
+                =· (a put_after 0 entries c above)
             let hind
               : ((a ⸴ 0) ‥ (entries put_entry c)) =
                 ((entries put_entry c) put_entry a)
@@ -189,34 +179,32 @@ let put_entry_below
                         ((entries put_entry c) put_entry a)
                   } {
                     yea, c_equal ^
-                      ((b put_equal k leftover c c_below c_equal) symmetry)
-                        rewrite @ @ @ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
-                        ((b put_before (k next) leftover a a_below b_above)
-                          symmetry),
+                      ((b put_equal k leftover c c_below c_equal) =/) rewrite @
+                        @ @ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
+                        ((b put_before (k next) leftover a a_below b_above) =/),
                     nay, c_before ^
-                      ((b put_before k leftover c c_below c_before) symmetry)
-                        rewrite @ @ @ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
-                        ((c put_before 0 entries a below above) symmetry)
+                      ((b put_before k leftover c c_below c_before) =/) rewrite
+                        @ @ @ @{l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)}
+                        ((c put_before 0 entries a below above) =/)
                   },
                 nay, c_after ^
-                  ((b put_after k leftover c c_after) symmetry) rewrite @ @ @ @{
+                  ((b put_after k leftover c c_after) =/) rewrite @ @ @ @{
                     l ^ ((a ⸴ 0) ‥ l) = (l put_entry a)
                   }
                     ((b put_before k (leftover put_entry c) a a_below b_above)
-                      symmetry)
+                      =/)
               }
-            yield fore transit hind
+            yield fore =· hind
           )
         },
         nay, a_after ^ (
           let c_after ^ a ⊑_nay_transit b c (a ⊑_flip b a_after) above
-          yield >{transit,
-            (_ put_entry c) leibnitz (b put_after k leftover a a_after),
+          yield >{=·,
+            (b put_after k leftover a a_after) =¨ (_ put_entry c),
             b put_after k (leftover put_entry a) c c_after,
-            ((b ⸴ k) ‥) leibnitz (leftover put_entry_below a c below above),
-            (b put_after k (leftover put_entry c) a a_after) symmetry,
-            (_ put_entry a) leibnitz
-              ((b put_after k leftover c c_after) symmetry)
+            (leftover put_entry_below a c below above) =¨ ((b ⸴ k) ‥),
+            (b put_after k (leftover put_entry c) a a_after) =/,
+            ((b put_after k leftover c c_after) =/) =¨ (_ put_entry a)
           }
         )
       }
@@ -225,10 +213,9 @@ let put_entry_below
 
 let put_entry_commute
   : [@: A order_total_decidable; entry…: (A ∧ ℕ) list; a, c: A;
-    ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)]
+    <{put_entry, entry…, a, c} = <{put_entry, entry…, c, a}]
   ^ (
-    let goal: *
-      ^ ((entry… put_entry a) put_entry c) = ((entry… put_entry c) put_entry a)
+    let goal: * ^ <{put_entry, entry…, a, c} = <{put_entry, entry…, c, a}
     yield (a ⊑ c) inspect @𝟚 @{_ ^ goal} {
       yea, below ^ (c ⊑ a) inspect @𝟚 @{_ ^ goal} {
         yea, above ^
@@ -236,11 +223,10 @@ let put_entry_commute
             d ^
               ((entry… put_entry a) put_entry d) =
                 ((entry… put_entry d) put_entry a)
-          } reflect,
+          } =1,
         nay, above ^ entry… put_entry_below a c below above
       },
-      nay, above ^
-        (entry… put_entry_below c a (a ⊑_flip c above) above) symmetry
+      nay, above ^ (entry… put_entry_below c a (a ⊑_flip c above) above) =/
     }
   )
 
@@ -250,7 +236,7 @@ let counted_=
     @fore: (l₀ keys_sorted) holdeth; @hind: (l₁ keys_sorted) holdeth;
     (l₀ counted @A @keys_sorted fore) = (l₁ counted @A @keys_sorted hind)]
   ^ match equal {
-    reflect ^ (l₀ counted) leibnitz ((l₀ keys_sorted) holdeth_unique fore hind)
+    =1 ^ ((l₀ keys_sorted) holdeth_unique fore hind) =¨ (l₀ counted)
   }
 
 ## the order in which two values are put into a bag is unseen.
@@ -260,10 +246,10 @@ show let put_put
   ^ match b { entry… counted _ ^ (entry… put_entry_commute a c) counted_= }
 
 ## a bag holding `a` once.
-show let singleton: [@: A order_total_decidable; a: A; A bag] ^ empty put a
+show let singleton: [@: A order_total_decidable; a: A; A bag] ^ ∅ put a
 
 let from_list: [@: A order_total_decidable; A list; A bag] ^ {
-  list~empty       ^ empty,
+  list~∅           ^ ∅,
   first ‥ leftover ^ (leftover from_list) put first
 }
 
@@ -286,7 +272,7 @@ bizen: [@: A order_total_decidable; (A bag) hath_∋ A] {
 }
 
 let total: [@A: *; (A ∧ ℕ) list; ℕ] ^ {
-  list~empty   ^ 0,
+  list~∅       ^ 0,
   (_ ⸴ k) ‥ a… ^ (k next) + (a… total)
 }
 
@@ -298,10 +284,10 @@ bizen: [@: A order_total_decidable; (A bag) hath_cardinality] {
 let entries_equal_computed
   : [@: A order_total_decidable; (A ∧ ℕ) list; (A ∧ ℕ) list; 𝟚]
   ^ {
-    list~empty,   list~empty   ^ yea,
+    list~∅,       list~∅       ^ yea,
     (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^
-      ((a set_list~equal_computed b) if (k ≍ m) nay) if
-        (a… entries_equal_computed b…) nay,
+      ((a equal_computed b) if (k ≍ m) nay) if (a… entries_equal_computed b…)
+        nay,
     _, _ ^ nay
   }
 
@@ -316,22 +302,24 @@ let entries_equal_=
   : [@: A order_total_decidable; l₀, l₁: (A ∧ ℕ) list;
     equal: (l₀ entries_equal_computed l₁) = yea; l₀ = l₁]
   ^ match l₀, l₁ {
-    list~empty,   list~empty   ^ reflect,
-    list~empty,   _ ‥ _        ^ match equal {},
-    _ ‥ _,        list~empty   ^ match equal {},
+    list~∅,       list~∅       ^ =1,
+    list~∅,       _ ‥ _        ^ match equal {},
+    _ ‥ _,        list~∅       ^ match equal {},
     (a ⸴ k) ‥ a…, (b ⸴ m) ‥ b… ^ (
-      let heads ^ (a set_list~equal_computed b) if (k ≍ m) nay
+      let heads ^ (a equal_computed b) if (k ≍ m) nay
       let first: heads = yea
         ^ heads yea_if_fore (a… entries_equal_computed b…) equal
-      yield >{transit,
-        ((a ⸴ k) ‥ _) leibnitz
-          (a… entries_equal_= b…
-            (heads yea_if_hind (a… entries_equal_computed b…) equal)),
-        {n ^ (a ⸴ n) ‥ b…} leibnitz
-          (k ≍_= m ((a set_list~equal_computed b) yea_if_hind (k ≍ m) first)),
-        {c ^ (c ⸴ m) ‥ b…} leibnitz
-          (a equal_computed_to_= b
-            ((a set_list~equal_computed b) yea_if_fore (k ≍ m) first))
+      yield >{=·,
+        (a… entries_equal_= b…
+          (heads yea_if_hind (a… entries_equal_computed b…) equal)) =¨
+          ((a ⸴ k) ‥),
+        (k ≍_= m ((a equal_computed b) yea_if_hind (k ≍ m) first)) =¨ {
+          n ^ (a ⸴ n) ‥ b…
+        },
+        (a equal_computed_to_= b
+          ((a equal_computed b) yea_if_fore (k ≍ m) first)) =¨ {
+            c ^ (c ⸴ m) ‥ b…
+          }
       }
     )
   }
@@ -340,12 +328,12 @@ let entries_equal_reflect
   : [@: A order_total_decidable; l: (A ∧ ℕ) list;
     (l entries_equal_computed l) = yea]
   ^ match l {
-    list~empty   ^ reflect,
+    list~∅       ^ =1,
     (a ⸴ k) ‥ a… ^
-      ((a set_list~equal_computed a) if (k ≍ k) nay) both_yea
+      ((a equal_computed a) if (k ≍ k) nay) both_yea
         (a… entries_equal_computed a…)
-        ((a set_list~equal_computed a) both_yea (k ≍ k)
-          ((a ⊑ a) both_yea (a ⊑ a) (a ⊑_reflect) (a ⊑_reflect)) (k ≍_reflect))
+        ((a equal_computed a) both_yea (k ≍ k)
+          ((a ⊑ a) both_yea (a ⊑ a) (a ⊑1) (a ⊑1)) (k ≍1))
         (a… entries_equal_reflect)
   }
 
@@ -353,7 +341,7 @@ bizen: [@: A order_total_decidable; (A bag) ≍_to_=] {
   a ≍_= b equal ^ match a, b {
     l₀ counted _, l₁ counted _ ^ (l₀ entries_equal_= l₁ equal) counted_=
   },
-  a ≍_reflect ^ match a { l counted _ ^ l entries_equal_reflect }
+  a ≍1 ^ match a { l counted _ ^ l entries_equal_reflect }
 }
 
 let entries: [@: A order_total_decidable; l counted _: A bag; (A ∧ ℕ) list] ^ l
@@ -382,9 +370,9 @@ bizen: [@: A order_total_decidable; (A bag) order] {
   a ≤ b                ^ [c: A; (a count c) ≤ (b count c)],
   a ≤_is_proposition b ^ {c ^ (a count c) ≤_is_proposition (b count c)}
     function_is_proposition,
-  a ≤_reflect           ^ {c ^ (a count c) ≤_reflect},
-  a ≤_transit b d ab bd ^ {
-    c ^ (a count c) ≤_transit (b count c) (d count c) (c ab) (c bd)
+  a ≤1              ^ {c ^ (a count c) ≤1},
+  ≤· @a @b @d ab bd ^ {
+    c ^ (c ab) ≤· @ @ @(a count c) @(b count c) @(d count c) (c bd)
   },
   a ≤_= b ab ba ^ a extend b {c ^ (a count c) ≤_= (b count c) (c ab) (c ba)}
 }
@@ -404,11 +392,8 @@ bizen: [@: A order_total_decidable; (A bag) ⊑_to_≤] {
 }
 
 bizen: [@: A order_total_decidable; (A bag) order_decidable] {
-  a ⊑_reflect     ^ a ≤_⊑ a (a ≤_reflect),
-  a ⊑_transit b c ^
-    (a ⊑ b) ⊑_yea_chain (b ⊑ c) (a ⊑ c) {
-      first, hind ^ a ≤_⊑ c (a ≤_transit b c (a ⊑_≤ b first) (b ⊑_≤ c hind))
-    },
+  a ⊑1                ^ a ≤_⊑ a (a ≤1),
+  ⊑· @a @b @c ab bc   ^ a ≤_⊑ c ((a ⊑_≤ b ab) ≤· @ @ @a @b @c (b ⊑_≤ c bc)),
   a ⊑_= b below above ^ a ≤_= b (a ⊑_≤ b below) (b ⊑_≤ a above)
 }
 
@@ -440,13 +425,13 @@ show let count_⊓
   : [@: A order_total_decidable; a, b: A bag; c: A;
     ((a meet b) count c) = ((a count c) ⊓ (b count c))]
   ^ ((a entries) keys) tabulate_count {d ^ (a count d) ⊓ (b count d)} c {
-    absent ^ (_ ⊓ (b count c)) leibnitz (a absent_count c absent)
+    absent ^ (a absent_count c absent) =¨ (_ ⊓ (b count c))
   }
 
 let nay_fore: [p, q: 𝟚; none: (p ⊔ q) = nay; p = nay] ^ match p, q {
   yea, yea;
   yea, nay ^ match none {},
-  nay, _   ^ reflect
+  nay, _   ^ =1
 }
 
 ## `a ⊔ b` holdeth a value as often as the one that holdeth it more often.
@@ -460,17 +445,16 @@ show let count_⊔
       c {
         absent ^ (
           let none: ((l₀ containeth c) ⊔ (l₁ containeth c)) = nay
-            ^ ((l₀ join_contain l₁ c (a entries_sorted) (b entries_sorted))
-              symmetry) transit absent
+            ^ (l₀ join_contain l₁ c (a entries_sorted) (b entries_sorted)) =/·
+              absent
           let fore
             ^ a absent_count c
               ((l₀ containeth c) nay_fore (l₁ containeth c) none)
           let hind
             ^ b absent_count c
               ((l₁ containeth c) nay_fore (l₀ containeth c)
-                (((l₁ containeth c) ⊔_commute (l₀ containeth c)) transit none))
-          yield ((_ ⊔ (b count c)) leibnitz fore) transit
-            ((0 ⊔ _) leibnitz hind)
+                (((l₁ containeth c) ⊔_commute (l₀ containeth c)) =· none))
+          yield (fore =¨ (_ ⊔ (b count c))) =· (hind =¨ (0 ⊔))
         )
       }
   )
@@ -479,17 +463,17 @@ bizen: [@: A order_total_decidable; (A bag) semilattice_lower] {
   ⊓            ^ meet,
   a ⊓_≤_fore b ^ {
     c ^
-      ((a count_⊓ b c) symmetry) rewrite @ℕ @ @ @(_ ≤ (a count c))
+      ((a count_⊓ b c) =/) rewrite @ℕ @ @ @(_ ≤ (a count c))
         ((a count c) ⊓_≤_fore (b count c))
   },
   a ⊓_≤_hind b ^ {
     c ^
-      ((a count_⊓ b c) symmetry) rewrite @ℕ @ @ @(_ ≤ (b count c))
+      ((a count_⊓ b c) =/) rewrite @ℕ @ @ @(_ ≤ (b count c))
         ((a count c) ⊓_≤_hind (b count c))
   },
   a ≤_⊓ b c ab ac ^ {
     d ^
-      ((b count_⊓ c d) symmetry) rewrite @ℕ @ @ @((a count d) ≤ _)
+      ((b count_⊓ c d) =/) rewrite @ℕ @ @ @((a count d) ≤)
         ((a count d) ≤_⊓ (b count d) (c count d) (d ab) (d ac))
   }
 }
@@ -498,17 +482,17 @@ bizen: [@: A order_total_decidable; (A bag) semilattice_upper] {
   ⊔            ^ join,
   a ≤_⊔_fore b ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @ @ @((a count c) ≤ _)
+      ((a count_⊔ b c) =/) rewrite @ℕ @ @ @((a count c) ≤)
         ((a count c) ≤_⊔_fore (b count c))
   },
   a ≤_⊔_hind b ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @ @ @((b count c) ≤ _)
+      ((a count_⊔ b c) =/) rewrite @ℕ @ @ @((b count c) ≤)
         ((a count c) ≤_⊔_hind (b count c))
   },
   a ⊔_≤ b d ad bd ^ {
     c ^
-      ((a count_⊔ b c) symmetry) rewrite @ℕ @ @ @(_ ≤ (d count c))
+      ((a count_⊔ b c) =/) rewrite @ℕ @ @ @(_ ≤ (d count c))
         ((a count c) ⊔_≤ (b count c) (d count c) (c ad) (c bd))
   }
 }
@@ -520,19 +504,19 @@ bizen: [@: A order_total_decidable; (A bag) lattice] {}
 bizen: [@: A order_total_decidable; (A bag) lattice_distributive] {
   a ⊓_⊔ b c ^
     (a meet (b join c)) extend ((a meet b) join (a meet c)) {
-      d ^ >{transit,
+      d ^ >{=·,
         a count_⊓ (b join c) d,
-        ((a count d) hath_meet~⊓ _) leibnitz (b count_⊔ c d),
+        (b count_⊔ c d) =¨ ((a count d) ⊓),
         (a count d) ⊓_⊔ (b count d) (c count d),
-        (((a count d) ⊓ (b count d)) ⊔ _) leibnitz ((a count_⊓ c d) symmetry),
-        (_ ⊔ ((a meet c) count d)) leibnitz ((a count_⊓ b d) symmetry),
-        ((a meet b) count_⊔ (a meet c) d) symmetry
+        ((a count_⊓ c d) =/) =¨ (((a count d) ⊓ (b count d)) ⊔),
+        ((a count_⊓ b d) =/) =¨ (_ ⊔ ((a meet c) count d)),
+        ((a meet b) count_⊔ (a meet c) d) =/
       }
     }
 }
 
 bizen: [@: A order_total_decidable; (A bag) semilattice_upper_bounded] {
-  ⟂     ^ empty,
+  ⟂     ^ ∅,
   a ⟂_≤ ^ {b ^ (a count b) ⟂_≤}
 }
 
@@ -543,12 +527,12 @@ let repeat_string: [s: string; ℕ; string] ^ {
 
 ## each entry after the first, as `, a` once for each time it is held.
 let rest_string: [@: A hath_to string; (A ∧ ℕ) list; string] ^ {
-  list~empty   ^ '',
+  list~∅       ^ '',
   (a ⸴ k) ‥ a… ^ ((a to @string) repeat_string (k next)) · (a… rest_string)
 }
 
 let entries_string: [@: A hath_to string; (A ∧ ℕ) list; string] ^ {
-  list~empty   ^ '',
+  list~∅       ^ '',
   (a ⸴ k) ‥ a… ^
     ((a to @string) · ((a to @string) repeat_string k)) · (a… rest_string)
 }

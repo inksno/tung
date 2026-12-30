@@ -22,9 +22,9 @@ let no_path: value
   ^ 'a_path_constructor_is_applied_beyond_its_paths' value_broken
 
 # the faces where two points are equal, which is one or none.
-let faces_equal: [a, b: point; face list] ^ match ((a ⸴ b) ‥ empty) solve {
-  f some ^ f ‥ empty,
-  none   ^ empty
+let faces_equal: [a, b: point; face list] ^ match ((a ⸴ b) ‥ ∅) solve {
+  f some ^ f ‥ ∅,
+  none   ^ ∅
 }
 
 let values: [l: inputs; value list] ^ l ¨ project₁
@@ -35,19 +35,19 @@ let family_at: [e: engine; family: closure; p: point; applied option]
 let parameters_at: [e: engine; family: closure; p: point; inputs]
   ^ match e family_at family p {
     a some ^ a.parameters,
-    none   ^ empty
+    none   ^ ∅
   }
 
 show let indices_at: [e: engine; family: closure; p: point; inputs]
   ^ match e family_at family p {
     a some ^ a.indices,
-    none   ^ empty
+    none   ^ ∅
   }
 
 let levels_at: [e: engine; family: closure; p: point; level list]
   ^ match e family_at family p {
     a some ^ a.levels,
-    none   ^ empty
+    none   ^ ∅
   }
 
 # a line's family at other indices.
@@ -68,7 +68,7 @@ let field_type
 # the types of a telescope, and what it endeth in.
 let telescope: [t: term; term list] ^ match t {
   _ term_pi a b ^ a ‥ (b telescope),
-  _             ^ empty
+  _             ^ ∅
 }
 
 let telescope_end: [t: term; term] ^ match t {
@@ -88,11 +88,11 @@ show let compose_along
 # the first fields of a motion, at a point.
 let moved: [e: engine; m: motion; count: ℕ; p: point; value list] ^ match m {
   _ motion_of _ types fields from way ^
-    ((types zip fields) take count) gather₁ empty {
+    ((types zip fields) take count) gather₁ ∅ {
       so_far, t ⸴ a ^ (
         let i ^ so_far cardinality
         let line ^ i line_field_type m
-        let own: [l: cases list; cases] ^ (l at i) fallback empty
+        let own: [l: cases list; cases] ^ (l at i) fallback ∅
         yield so_far · ((match way {
           mover_coerced    ^ line e.coerce from p a,
           l mover_composed ^ e compose_along line from p (l own) a,
@@ -100,7 +100,7 @@ let moved: [e: engine; m: motion; count: ℕ; p: point; value list] ^ match m {
             yea ^ e compose_along line from p (l own) a,
             nay ^ (e line_at line p) e.compose from p (l own) a
           }
-        }) ‥ empty)
+        }) ‥ ∅)
       )
     }
 }
@@ -124,9 +124,9 @@ let moved_type: [e: engine; i: ℕ; m: motion; p: point; value] ^ match m {
 # the types of a family's indices, each scoped over the parameters and the
 # indices before it.
 let index_types: [g: scene; a: applied; term list]
-  ^ match g.definitions tree~lookup a.name {
+  ^ match g.definitions lookup a.name {
     d some ^ (d.annotation telescope) drop (a.parameters cardinality),
-    none   ^ empty
+    none   ^ ∅
   }
 
 # a family's indices composed from one point to another in their telescope,
@@ -162,7 +162,7 @@ let rebuilt
 show let constructor_result
   : [e: engine; n: ℕ; levels: level list; parameters: inputs;
     fields: value list; value]
-  ^ match e.scene.definitions tree~lookup n {
+  ^ match e.scene.definitions lookup n {
     d some ^ e field_type levels parameters fields (d.annotation telescope_end),
     none   ^ 'missing_constructor' value_broken
   }
@@ -172,7 +172,7 @@ let field_types: [l: core~field list; term list] ^ l ¨ {_ field_of _ t ^ t}
 # the types of a constructor's fields.
 let types_of: [g: scene; n: ℕ; term list] ^ match g constructor_fields n {
   (_ ⸴ l) some ^ l field_types,
-  none         ^ empty
+  none         ^ ∅
 }
 
 # a value of a family as its constructor and fields, when it is one applied in
@@ -180,7 +180,7 @@ let types_of: [g: scene; n: ℕ; term list] ^ match g constructor_fields n {
 let constructed: [g: scene; family: ℕ; v: value; (ℕ ∧ inputs) option]
   ^ match g constructor_form v {
     (n head_global _) value_stuck
-      l ^ match l doing_inputs empty, g constructor_fields n {
+      l ^ match l doing_inputs ∅, g constructor_fields n {
         given some, (owner ⸴ fields) some ^ (
           let count ^ match g metadata_of owner {
             m some ^ m.parameters,
@@ -240,7 +240,7 @@ let own_indices: [e: engine; m: pushed; p: point; inputs] ^ match m {
   _ pushed_of _ _ _ _ points ^ match e.scene as_applied ((e path_type_at
     ((e built_at m p) project₁) points) e.force) {
       a some ^ a.indices,
-      none   ^ empty
+      none   ^ ∅
     }
 }
 
@@ -259,13 +259,13 @@ let carried_square
 
 let is_indexed: [e: engine; family: closure; p: point; 𝟚]
   ^ match e indices_at family p {
-    empty ^ nay,
-    _     ^ yea
+    ∅ ^ nay,
+    _ ^ yea
   }
 
 # a value with an interval variable replaced by a point.
 let value_at: [e: engine; k: ℤ; v: value; p: point; value]
-  ^ v e.replace ((k ⸴ p) ‥ empty)
+  ^ v e.replace ((k ⸴ p) ‥ ∅)
 
 # a constructor's boundary where its point at a place is an end. in a family
 # with indices it lieth at the constructor's own, so it is carried from there.
@@ -299,7 +299,7 @@ let replaced_closure: [e: engine; c: closure; r: face; closure] ^ match c {
 
 let glued_cases_at
   : [e: engine; l: glued_case list; replaced: face; glued_case list]
-  ^ l gather₀ empty {f glued_case_of a v, rest ^ match f face_at replaced {
+  ^ l gather₀ ∅ {f glued_case_of a v, rest ^ match f face_at replaced {
     g some ^
       (g glued_case_of (a e.replace replaced) (v e.replace replaced)) ‥ rest,
     none ^ rest
@@ -327,7 +327,7 @@ let filled
   ^ match c {
     f glued_case_of a _ ^
       (a e.replace f) e.compose from to
-        (sides gather₀ empty {g ⸴ c, rest ^ match g face_at f {
+        (sides gather₀ ∅ {g ⸴ c, rest ^ match g face_at f {
           h some ^ (h ⸴ (f line_replaced c)) ‥ rest,
           none   ^ rest
         }}) (base e.replace f)
@@ -346,14 +346,13 @@ show let eliminated
   : [e: engine; m: elimination; indices: inputs; v: value; value]
   ^ match m {
     n elimination_of levels before p _ ^
-      e apply_head (n head_global levels)
-        (before · (indices · ((p ⸴ v) ‥ empty)))
+      e apply_head (n head_global levels) (before · (indices · ((p ⸴ v) ‥ ∅)))
   }
 
 let motive_at: [e: engine; m: elimination; indices: inputs; v: value; value]
   ^ match m {
     _ elimination_of _ _ _ motive ^
-      e apply_all motive (indices · ((explicit ⸴ v) ‥ empty))
+      e apply_all motive (indices · ((explicit ⸴ v) ‥ ∅))
   }
 
 # a value of a type that endeth in the family under paths, eliminated at each
@@ -405,7 +404,7 @@ let composed_path
     (e path_at base p left right)
 
 let index_at: [e: engine; i: ℕ; family: closure; p: point; value]
-  ^ (((e indices_at family p) at i) map project₁) fallback no_family
+  ^ (((e indices_at family p) at i) ¨ project₁) fallback no_family
 
 let glued_side
   : [e: engine; k: ℤ; c: glued_case; from: point; a: value; p: point; value]
@@ -497,15 +496,15 @@ show let open_line: [e: engine; c: closure; a: value; value] ^ match c {
   p line_composed_product b from to sides base ^
     (e closure_at b a) e.compose from to
       (sides ¨ {f ⸴ c ^ f ⸴ (p line_applied a c)}) (base e.apply p a),
-  _ ^ a with_point (e open_point c _)
+  _ ^ a with_point (e open_point c)
 }
 
 # whether a family without parameters or indices, or a host type.
-let is_closed: [g: scene; n: ℕ; 𝟚] ^ match g.definitions tree~lookup n {
+let is_closed: [g: scene; n: ℕ; 𝟚] ^ match g.definitions lookup n {
   d some ^ match d.annotation, d.content {
     _ term_sort, m body_family ^ (m.parameters ≍ 0) if (match m.indices {
-      empty ^ yea,
-      _     ^ nay
+      ∅ ^ yea,
+      _ ^ nay
     }) nay,
     _ term_sort, _ body_host _ ^ yea,
     _,           _             ^ nay
@@ -523,7 +522,7 @@ let path_points: [l: doing list; after: point list; (point list) ∧ (doing list
 
 ## the points that a path constructor is at, in order, and the constructor.
 show let points_of: [h: value~head; l: doing list; (point list) ∧ value]
-  ^ match l path_points empty { points ⸴ rest ^ points ⸴ (h value_stuck rest) }
+  ^ match l path_points ∅ { points ⸴ rest ^ points ⸴ (h value_stuck rest) }
 
 # coercion along a line of a family with parameters.
 let coerce_family
@@ -531,29 +530,29 @@ let coerce_family
     value]
   ^ match e.scene constructed a.name v {
     (n ⸴ fields) some ^ (
-      let m ^ family pushed_of from to n fields empty
+      let m ^ family pushed_of from to n fields ∅
       let built ^ (e built_at m to) project₀
       yield match a.indices {
-        empty ^ built,
-        _     ^ (m line_carriage) formal_coerce to from built
+        ∅ ^ built,
+        _ ^ (m line_carriage) formal_coerce to from built
       }
     ),
     none ^ match v {
-      (_ head_compose start end sides base) value_stuck empty ^
+      (_ head_compose start end sides base) value_stuck ∅ ^
         (e line_at family to) e.compose start end
           (sides ¨ {f ⸴ c ^ f ⸴ (family line_coerced from to c)})
           (family e.coerce from to base),
-      (inner head_carry start end b) value_stuck empty ^
+      (inner head_carry start end b) value_stuck ∅ ^
         (family line_square_end inner from to end) formal_coerce start end
           ((family line_square_start inner from start end) e.coerce from to b),
       h value_stuck l ^ match h points_of l {
-        empty ⸴ _     ^ stuck,
+        ∅ ⸴ _         ^ stuck,
         points ⸴ core ^ match e.scene constructed a.name core {
           none              ^ stuck,
           (n ⸴ fields) some ^ (
             let m ^ family pushed_of from to n fields points
             let sides
-              ^ (((points cardinality) count_up_to) zip points) gather₀ empty {
+              ^ (((points cardinality) count_up_to) zip points) gather₀ ∅ {
                 i ⸴ p, rest ^
                   ((p faces_equal point_zero) ¨
                     (_ ⸴ (m line_boundary i point_zero))) ·
@@ -565,8 +564,8 @@ let coerce_family
             }
             yield (e line_at family to) e.compose to from sides
               (match a.indices {
-                empty ^ start,
-                _     ^ (m line_carriage) formal_coerce to from start
+                ∅ ^ start,
+                _ ^ (m line_carriage) formal_coerce to from start
               })
           )
         }
@@ -582,7 +581,7 @@ show let coerce: [e: engine; family: closure; from, to: point; v: value; value]
   ^ match from same_point to {
     yea ^ v,
     nay ^ (
-      let stuck ^ (family head_coerce from to v) value_stuck empty
+      let stuck ^ (family head_coerce from to v) value_stuck ∅
       yield match family e.probed {
         _ value_sort   ^ v,
         value_interval ^ v,
@@ -593,13 +592,13 @@ show let coerce: [e: engine; family: closure; from, to: point; v: value; value]
           (family line_coerced_path from to v) value_path_lambda,
         _ value_glue _                       ^ family e.coerce_glue from to v,
         (n head_global levels) value_stuck l ^ match l, e.scene is_closed n {
-          empty, yea ^ v,
-          _, _ ^ match e.scene as_applied ((n head_global levels) value_stuck
+          ∅, yea ^ v,
+          _, _   ^ match e.scene as_applied ((n head_global levels) value_stuck
             l) {
               none   ^ stuck,
               a some ^ match a.parameters, a.indices {
-                empty, _ ‥ _ ^ family formal_coerce from to v,
-                _, _ ^ e coerce_family family a from to (v e.force) stuck
+                ∅, _ ‥ _ ^ family formal_coerce from to v,
+                _, _     ^ e coerce_family family a from to (v e.force) stuck
               }
             }
         },
@@ -611,7 +610,7 @@ show let coerce: [e: engine; family: closure; from, to: point; v: value; value]
 
 # a case of a repeated face is redundant, as its sides agree there.
 let without_repeated: [l: cases; cases]
-  ^ (l gather₁ (empty @(face ∧ closure)) {
+  ^ (l gather₁ (∅ @(face ∧ closure)) {
     so_far, f ⸴ c ^ match (so_far find {g ⸴ _ ^ g same_face f}) {
       _ some ^ so_far,
       none   ^ (f ⸴ c) ‥ so_far
@@ -626,11 +625,11 @@ let compose_universe
     let equivalence: [c: closure; value]
       ^ match e.scene known_number 'known_coerce_≃' {
         n some ^
-          (empty e.glued (n term_global (l ‥ empty))) e.apply_glued >{‥,
+          (∅ e.glued (n term_global (l ‥ ∅))) e.apply_glued >{‥,
             explicit ⸴ (explicit value_lambda value_interval c),
             explicit ⸴ (to point_value),
             explicit ⸴ (from point_value),
-            empty
+            ∅
           },
         none ^ 'known_coerce_≃_is_missing' value_broken
       }
@@ -674,7 +673,7 @@ show let compose
       let ty ^ ty e.force
       let stuck
         ^ (ty head_compose from to (written without_repeated) base) value_stuck
-          empty
+          ∅
       yield match ty {
         p value_pi a b ^
           p value_lambda a (p line_composed_product b from to sides base),
@@ -690,7 +689,7 @@ show let compose
             none            ^ stuck,
             (n ⸴ info) some ^ (
               let count ^ (info cardinality) count_up_to
-              let fields ^ count ¨ (base e.field _)
+              let fields ^ count ¨ (base e.field)
               let own ^ count ¨ {i ^ sides ¨ {f ⸴ c ^ f ⸴ (i line_field c)}}
               let new
                 ^ e moved_all
@@ -720,7 +719,7 @@ let extend_fibre
         explicit ⸴ over,
         explicit ⸴ point,
         explicit ⸴ path,
-        empty
+        ∅
       }
     let point_sides
       ^ partials ¨ {
@@ -753,8 +752,8 @@ show let coerce_glue
             f glued_case_of a g ^
               f ⸴ (k line_glued_side (f glued_case_of a g) from v)
           })
-          (e unglue (e value_at k b from)
-            (e glued_cases_at l ((k ⸴ from) ‥ empty)) v)
+          (e unglue (e value_at k b from) (e glued_cases_at l ((k ⸴ from) ‥ ∅))
+            v)
       let base ^ e value_at k b to
       # where the coerced value is known, and that value.
       let known: (face ∧ value) list
@@ -764,11 +763,11 @@ show let coerce_glue
         }) · ((from faces_equal to) ¨ (_ ⸴ v))
       # each case's value, and the side that taketh the base there.
       let fibres: ((glued_case ∧ value) ∧ (face ∧ closure)) list
-        ^ (e glued_cases_at l ((k ⸴ to) ‥ empty)) ¨ {
+        ^ (e glued_cases_at l ((k ⸴ to) ‥ ∅)) ¨ {
           f glued_case_of a g ^ (
             let over ^ composed e.replace f
             let g′ ^ g e.replace f
-            let partials ^ known gather₀ empty {h ⸴ v, rest ^ match f meet h {
+            let partials ^ known gather₀ ∅ {h ⸴ v, rest ^ match f meet h {
               i some ^
                 (i ⸴
                   ((v e.replace i) ⸴
@@ -794,11 +793,11 @@ show let coerce_glue
 ## a value with interval variables replaced by points, computed again where a
 ## replaced variable unblocketh it.
 show let replace: [e: engine; v: value; r: face; value] ^ match r {
-  empty ^ v,
-  _     ^ (
+  ∅ ^ v,
+  _ ^ (
     let go: [v: value; value] ^ v e.replace r
     let cases_at: [l: cases; cases]
-      ^ l gather₀ empty {f ⸴ c, rest ^ match f face_at r {
+      ^ l gather₀ ∅ {f ⸴ c, rest ^ match f face_at r {
         g some ^ (g ⸴ (e replaced_closure c r)) ‥ rest,
         none   ^ rest
       }}
@@ -813,7 +812,7 @@ show let replace: [e: engine; v: value; r: face; value] ^ match r {
       b value_glue l ^ (b go) glue_type (e glued_cases_at l r),
       b value_glue_in l a ^
         (b go) glue_value
-          (l gather₀ empty {
+          (l gather₀ ∅ {
             (f glued_case_of ty g) ⸴ side, rest ^ match f face_at r {
               h some ^ ((h glued_case_of (ty go) (g go)) ⸴ (side go)) ‥ rest,
               none   ^ rest
@@ -821,7 +820,7 @@ show let replace: [e: engine; v: value; r: face; value] ^ match r {
           }) (a go),
       h value_stuck l ^ l gather₀ (match h {
         k head_local            ^ ((k point_variable) point_at r) point_value,
-        n head_global levels    ^ (n head_global levels) value_stuck empty,
+        n head_global levels    ^ (n head_global levels) value_stuck ∅,
         c head_coerce from to a ^
           (e replaced_closure c r) e.coerce (from point_at r) (to point_at r)
             (a go),

@@ -59,22 +59,22 @@ let integers: ℤ list
   ^ (3 to_integer) ‥
     ((+3 sum -5) ‥
       ((+3 less +5) ‥
-        ((-3 product -5) ‥ ((-1 opposite) ‥ ((+0 opposite) ‥ empty)))))
+        ((-3 product -5) ‥ ((-1 opposite) ‥ ((+0 opposite) ‥ ∅)))))
 
 let divisions: (ℤ ∧ ℤ) list
   ^ (+7 split_integer +2) ‥
     ((-7 split_integer +2) ‥
       ((+7 split_integer -2) ‥
-        ((-7 split_integer -2) ‥ ((-7 split_integer +0) ‥ empty))))
+        ((-7 split_integer -2) ‥ ((-7 split_integer +0) ‥ ∅))))
 
 let compared: 𝟚 list
   ^ (+2 equal_integer +2) ‥
     ((-2 equal_integer +2) ‥
-      ((-3 at_most_integer -2) ‥ ((+0 at_most_integer -1) ‥ empty)))
+      ((-3 at_most_integer -2) ‥ ((+0 at_most_integer -1) ‥ ∅)))
 
-let spelled: string list ^ (+12 spell) ‥ ((-12 spell) ‥ ((+0 spell) ‥ empty))
+let spelled: string list ^ (+12 spell) ‥ ((-12 spell) ‥ ((+0 spell) ‥ ∅))
 
-let back: (ℕ option) list ^ (+4 to_natural) ‥ ((-4 to_natural) ‥ empty)
+let back: (ℕ option) list ^ (+4 to_natural) ‥ ((-4 to_natural) ‥ ∅)
 
 let code: [unicode; ℕ] ^ {c ^ c to @ℕ}
 
@@ -98,29 +98,29 @@ let at_most_unicode: [unicode; unicode; 𝟚] ^ ⊑
 
 let number: [ℕ; string] ^ {n ^ n to @string}
 
-let codes: ℕ list ^ (`a code) ‥ ((`𝟚 code) ‥ empty)
+let codes: ℕ list ^ (`a code) ‥ ((`𝟚 code) ‥ ∅)
 
 let characters: (unicode option) list
-  ^ (120794 character) ‥ ((55296 character) ‥ ((1114112 character) ‥ empty))
+  ^ (120794 character) ‥ ((55296 character) ‥ ((1114112 character) ‥ ∅))
 
 let beheaded: ((unicode ∧ string) option) list
-  ^ ('tung' behead) ‥ (('' behead) ‥ empty)
+  ^ ('tung' behead) ‥ (('' behead) ‥ ∅)
 
 let respelled: string ∧ ((unicode list) ∧ string)
-  ^ (('añ𝟚' letters) join_letters) ⸴ (('ab' letters) ⸴ (empty join_letters))
+  ^ (('añ𝟚' letters) join_letters) ⸴ (('ab' letters) ⸴ (∅ join_letters))
 
-let letters_open: [c: unicode; string] ^ (`a ‥ (c ‥ empty)) join_letters
+let letters_open: [c: unicode; string] ^ (`a ‥ (c ‥ ∅)) join_letters
 
 let strings: string ∧ (𝟚 list)
   ^ ('tu' join 'ng') ⸴
     (('a' equal_string 'a') ‥
       (('ab' at_most_string 'b') ‥
         (('b' at_most_string 'ab') ‥
-          (('' at_most_string '') ‥ (('a' at_most_string '') ‥ empty)))))
+          (('' at_most_string '') ‥ (('a' at_most_string '') ‥ ∅)))))
 
 let letters_compared: 𝟚 list
   ^ (`a equal_unicode `b) ‥
-    ((`a at_most_unicode `b) ‥ ((`b at_most_unicode `a) ‥ empty))
+    ((`a at_most_unicode `b) ‥ ((`b at_most_unicode `a) ‥ ∅))
 
 let numbers: string ^ (0 number) join (120 number)
 
@@ -162,13 +162,12 @@ let of_only: [u: 𝟙; ℕ] ^ match u { only ^ 4 }
 type rose: * { rose_of: [rose list; rose] }
 
 let height: [rose; ℕ] ^ {
-  empty rose_of   ^ 1,
+  ∅ rose_of       ^ 1,
   (a ‥ _) rose_of ^ (a height) next
 }
 
 let heights: [r: rose; ℕ ∧ ℕ]
-  ^ (((empty rose_of) ‥ empty) rose_of $ height) ⸴
-    ((r ‥ empty) rose_of $ height)
+  ^ (((∅ rose_of) ‥ ∅) rose_of $ height) ⸴ ((r ‥ ∅) rose_of $ height)
 
 type even: * {
   even_zero: even,
@@ -186,17 +185,17 @@ let halves: [e: even; ℕ ∧ ℕ]
   ^ (((even_zero odd_next) even_next) half) ⸴ (((e odd_next) even_next) half)
 
 type row: [A: *; ℕ; *] {
-  row_empty: A row 0,
-  row_put  : [@n: ℕ; A; A row n; A row (n next)]
+  row_∅  : A row 0,
+  row_put: [@n: ℕ; A; A row n; A row (n next)]
 }
 
 let row_list: [@A: *; @n: ℕ; A row n; A list] ^ {
-  row_empty      ^ empty,
+  row_∅          ^ ∅,
   a row_put rest ^ a ‥ (rest row_list)
 }
 
 let rows: [r: ℕ row 1; (ℕ list) ∧ (ℕ list)]
-  ^ ((1 row_put (2 row_put row_empty)) row_list) ⸴ (r row_list)
+  ^ ((1 row_put (2 row_put row_∅)) row_list) ⸴ (r row_list)
 
 let along
   : [@A: *; f: [A; A]; a, b: A; p: {_ ^ A} path a b; {_ ^ A} path (a f) (b f)]

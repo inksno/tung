@@ -5,13 +5,15 @@ bring equal.tung
 bring finite/one.tung
 bring type/multiplicative.tung
 
+have carrier group_+
+
 # subgroups of an additive group, as an ideal of a ring is one. their cosets and
 # quotients are those of `subgroup.tung` and `group_quotient.tung`, read through
 # `multiplicative`.
 
 ## a subgroup: a part `p` that holdeth `zero` and is closed under sums and
 ## negation.
-show bundle is_subgroup: [@: carrier group_+; p: [carrier; *]; *] {
+show bundle is_subgroup: [p: [carrier; *]; *] {
   zero_in: (zero @carrier) p,
   +_in   : [a, b: carrier; a p; b p; (a + b) p],
   -_in   : [a: carrier; a p; (a -) p]
@@ -19,7 +21,7 @@ show bundle is_subgroup: [@: carrier group_+; p: [carrier; *]; *] {
 
 ## it is a subgroup of the group that `multiplicative` maketh.
 show let to_multiplicative
-  : [@: carrier group_+; @p: [carrier; *]; held: p is_subgroup;
+  : [@p: [carrier; *]; held: p is_subgroup;
     {a: carrier multiplicative ^ (a unmake) p} subgroup~is_subgroup]
   ^ comatch {
     one_in ^ held.zero_in,
@@ -29,20 +31,21 @@ show let to_multiplicative
   }
 
 ## the whole group is a subgroup.
-show let whole_is_subgroup: [@: carrier group_+; {_: carrier ^ 𝟙} is_subgroup]
-  ^ comatch { zero_in ^ only, _ +_in _ _ _ ^ only, _ -_in _ ^ only }
+show let whole_is_subgroup: [{_: carrier ^ 𝟙} is_subgroup] ^ comatch {
+  zero_in      ^ only,
+  _ +_in _ _ _ ^ only,
+  _ -_in _     ^ only
+}
 
 ## `zero` alone is a subgroup.
-show let zero_is_subgroup
-  : [@: carrier group_+; {a: carrier ^ a = zero} is_subgroup]
-  ^ comatch {
-    zero_in            ^ reflect,
-    a +_in b in_a in_b ^ (+ leibnitz_both in_a in_b) transit (zero zero_+),
-    _ -_in in_a        ^ (- leibnitz in_a) transit zero_-
-  }
+show let zero_is_subgroup: [{a: carrier ^ a = zero} is_subgroup] ^ comatch {
+  zero_in            ^ =1,
+  a +_in b in_a in_b ^ (in_a =¨_both in_b +) =· (zero zero_+),
+  _ -_in in_a        ^ (in_a =¨ -) =· zero_-
+}
 
 ## the kernel of a homomorphism is a subgroup.
 show let kernel_is_subgroup
   : [@: domain group_+; @: codomain group_+; f: domain homomorphism codomain;
-    (f group_homomorphism_add~kernel) is_subgroup]
+    (f kernel) is_subgroup]
   ^ comatch { zero_in ^ f zero_main, +_in ^ f kernel_+, -_in ^ f kernel_- }

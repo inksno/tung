@@ -14,7 +14,7 @@ show let diagonal: [@A, @B: *; f: [A; A; B]; g: [B; B]; A; B] ^ {
 show let lawvere
   : [@A, @B: *; f: [A; A; B]; g: [B; B]; a: A; hit: (a f) = (f diagonal g);
     ((a (a f)) g) = (a (a f))]
-  ^ ({h ^ a h} leibnitz hit) symmetry
+  ^ (hit =¨ {h ^ a h}) =/
 
 ## no boolean is its own complement.
 show let ∁_≠: [b: 𝟚; (b ∁) ≠ b] ^ match b {

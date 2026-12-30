@@ -7,7 +7,7 @@
 
 # 0. modules
 # `bring` importeth a file. its names are usable bare, or qualified by the
-# file's last name, as `list~empty`; a word after the path chooseth another
+# file's last name, as `list~∅`; a word after the path chooseth another
 # qualifier. a `tung.yaml` file nameth the libraries a project useth, and
 # `often.tung` bringeth the common names.
 bring collection/list.tung
@@ -79,9 +79,9 @@ let add_three ^ {a: ℤ ^ (a + +3: ℤ)}
 # `@A: *` is an implicit input: `*` is the type of types. a call leaveth A to
 # inference, or giveth it after `@`; a bare `@` leaveth one to inference. names
 # joined by `,` share one type, so `@A, @B: *` is `@A: *; @B: *`.
-let constant: [@A, @B: *; a: A; _: B; A] ^ a
+let ≡1: [@A, @B: *; a: A; _: B; A] ^ a
 
-let hello: string ^ 'hello' constant @string @ +1
+let hello: string ^ 'hello' ≡1 @string @ +1
 
 # an input may itself be a function for every type.
 let both: [f: [@A: *; A; A]; ℤ ∧ string] ^ (+1 f) ⸴ ('one' f)
@@ -167,14 +167,14 @@ type odd: * { even_next: [even; odd] }
 type tree: * { node: [tree list; tree] }
 
 let height: [tree; ℕ] ^ {
-  list~empty node ^ 1,
-  (a ‥ _) node    ^ (a height) next
+  ∅ node       ^ 1,
+  (a ‥ _) node ^ (a height) next
 }
 
 # `*` hath a larger `*` as its type, and levels are inferred. `* @u` writeth
 # a level where it must be said, and `raise` lifteth a type higher, so types
 # of two levels share one list.
-let types: (* @1) list ^ >{‥, *, 𝟚 raise, list~empty}
+let types: (* @1) list ^ >{‥, *, 𝟚 raise, ∅}
 
 # 9. bundles
 # `bundle` declareth a type by its fields, read with `.`. as `match` taketh a
@@ -197,7 +197,7 @@ bundle tagged: [A: *; *] {
   equal: value = copy
 }
 
-let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, equal ^ reflect }
+let entry: ℤ tagged ^ comatch { value ^ +4, copy ^ +2 + +2, equal ^ =1 }
 
 # a bundle may name parents after `*`. their fields become its own, and the
 # parent itself is a field that beareth its name.
@@ -210,13 +210,13 @@ let grown: smith ^ comatch { wight ^ older, craft ^ worker.craft }
 let worker_eld: ℕ ^ worker.wight.eld + grown.eld
 
 # 10. collections
-# `‥` putteth a value before a list. `list~empty` is qualified, since
-# vectors have an `empty` too.
-let numbers: ℕ list ^ >{‥, 1, 2, 3, list~empty}
+# `‥` putteth a value before a list. `list~∅` is qualified, since
+# vectors have an `∅` too.
+let numbers: ℕ list ^ >{‥, 1, 2, 3, ∅}
 
 let found: ℕ option ^ numbers ¨ (2 ·) $ find (4 ⊑)
 
-let ages: string hashmap~table ℕ ^ ⟂ hashmap~put 'tung' 1
+let ages: string table ℕ ^ ⟂ hashmap~put 'tung' 1
 
 # 11. classes and bizens
 # a class nameth operations that many types may have, and laws they keep: a
@@ -231,8 +231,8 @@ class hath_mirror: [A: *; *] {
 bizen: 𝟚 hath_mirror {
   mirror        ^ ∁,
   mirror_mirror ^ {
-    yea ^ reflect,
-    nay ^ reflect
+    yea ^ =1,
+    nay ^ =1
   }
 }
 
@@ -244,8 +244,8 @@ bizen: [@A: *; @: A hath_mirror; (A option) hath_mirror] {
     none   ^ none
   },
   mirror_mirror ^ {
-    a some ^ some equal~leibnitz (a mirror_mirror),
-    none   ^ reflect
+    a some ^ (a mirror_mirror) =¨ some,
+    none   ^ =1
   }
 }
 
@@ -256,7 +256,7 @@ let mirror_twice: [@A: *; @_: A hath_mirror; a: A; A] ^ a mirror $ mirror
 
 let unmoved: 𝟚 hath_mirror ^ comatch {
   mirror        ^ {a ^ a},
-  mirror_mirror ^ {_ ^ reflect}
+  mirror_mirror ^ {_ ^ =1}
 }
 
 let equal: 𝟚 ^ yea mirror_twice @ @unmoved
@@ -270,6 +270,14 @@ bizen: 𝟚 hath_face { face ^ yea }
 
 let other_face: [@: A hath_face; A] ^ face mirror
 
+# `have` giveth an input to every later declaration that nameth it, so that a
+# file need not repeat it.
+have A hath_mirror
+
+let mirrored_pair: [a: A; A ∧ A] ^ a ⸴ (a mirror)
+
+let same_twice: [a: A; ((a mirror) mirror) = a] ^ a mirror_mirror
+
 # `bizen fallback:` serveth when nothing else fitteth, and `B: * out` marketh a
 # class input that search findeth from the others.
 
@@ -279,25 +287,25 @@ let other_face: [@: A hath_face; A] ^ face mirror
 # bindeth the names nothing else bindeth, as `object` in
 # `@: object semigroupoid`, so `@*` nameth the category on functions, whose
 # objects are types.
-let thrice: [@: object semigroupoid; @a: object; f: a → a; a → a] ^ f ▽ (f ▽ f)
+let thrice: [@: object semigroupoid; @a: object; f: a → a; a → a]
+  ^ f →· (f →· f)
 
 let add_six: [ℤ; ℤ] ^ add_two thrice @*
 
 # 12. proofs
-# `a = b` is the type of proofs that a and b are the same. `reflect` proveth
+# `a = b` is the type of proofs that a and b are the same. `=1` proveth
 # what computing both sides showeth.
-let two_and_two: (+2 + +2) = +4 ^ reflect
+let two_and_two: (+2 + +2) = +4 ^ =1
 
 # a proof for every natural recurreth: the call on `m` proveth the smaller
-# case, and `leibnitz` applieth `next` to both sides. it is qualified, since
-# `homotopy/path.tung` showeth a `leibnitz` for paths.
+# case, and `=¨` applieth `next` to both sides.
 let zero_+: [n: ℕ; (0 + n) = n] ^ match n {
-  0      ^ reflect,
-  m next ^ next equal~leibnitz (m zero_+)
+  0      ^ =1,
+  m next ^ (m zero_+) =¨ next
 }
 
-# matching a proof on `reflect` maketh its two sides one.
-let turned: [@A: *; @a, @b: A; a = b; b = a] ^ {reflect ^ reflect}
+# matching a proof on `=1` maketh its two sides one.
+let turned: [@A: *; @a, @b: A; a = b; b = a] ^ {=1 ^ =1}
 
 # `a ≠ b` saith that `a = b` cannot hold. no constructor maketh `yea = nay`,
 # so the function needeth no rows.
@@ -305,7 +313,7 @@ let yea_not_nay: yea ≠ nay ^ {}
 
 # a value of a bundle or of a type with one constructor is built of its fields,
 # so a pair taken apart and put back is the same pair.
-let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ reflect
+let swap_swap: [@A, @B: *; p: A ∧ B; ((p swap) swap) = p] ^ =1
 
 # `sorry` standeth in for any value or proof not yet written, and
 # `axiom name: type` assumeth one. `--check` showeth what each `sorry` must

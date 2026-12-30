@@ -11,43 +11,42 @@ bring equal.tung
 bring homotopy/truncate.tung
 bring oid/semigroupoid.tung
 
+have R continuum
+
 # the chain rule: the hind function erreth by a share of the fore's rise,
 # and its slope multiplieth the fore's error.
 
 ## the error of a function after another: `g` erreth by a share of the rise of
 ## `f`, and its slope `n` multiplieth the error of `f`.
 let chain
-  : [@: R continuum; u, p, m, y, z, n, t, e, s: R; i: m size; j: n size;
+  : [u, p, m, y, z, n, t, e, s: R; i: m size; j: n size;
     d: ((one + i.main) + j.main) share e; near: t within s;
-    fore: ((u + (p -)) + ((m · t) -)) within ((d.main) · s);
-    hind: ((y + (z -)) + ((n · (u + (p -))) -)) within
-      ((d.main) · ((one + i.main) · s));
-    ((y + (z -)) + (((n · m) · t) -)) within (e · s)]
-  ^ ((one + i.main) + j.main) within_share e s ((y + (z -)) + (((n · m) · t) -))
-    d (near within_nonnegative)
+    fore: <{+-, u, p, m · t} within ((d.main) · s);
+    hind: <{+-, y, z, n · (u +- p)} within ((d.main) · ((one + i.main) · s));
+    <{+-, y, z, (n · m) · t} within (e · s)]
+  ^ ((one + i.main) + j.main) within_share e s <{+-, y, z, (n · m) · t} d
+    (near within_nonnegative)
     ((hind within_+ (j.law within_· fore)) within_as
-      (>{‥, u, p, m, y, z, n, t, list~empty} solve
-        (((v₃ + (v₄ -)) + ((v₅ · (v₀ + (v₁ -))) -)) +
-          (v₅ · ((v₀ + (v₁ -)) + ((v₂ · v₆) -))))
-        ((v₃ + (v₄ -)) + (((v₅ · v₂) · v₆) -)) reflect)
-      (>{‥, i.main, j.main, d.main, s, list~empty} solve
+      (>{‥, u, p, m, y, z, n, t, ∅} solve
+        (<{+-, v₃, v₄, v₅ · (v₀ +- v₁)} + (v₅ · <{+-, v₀, v₁, v₂ · v₆}))
+        ((v₃ +- v₄) +- ((v₅ · v₂) · v₆)) =1)
+      (>{‥, i.main, j.main, d.main, s, ∅} solve
         ((v₂ · ((one + v₀) · v₃)) + (v₁ · (v₂ · v₃)))
-        ((((one + v₀) + v₁) · v₂) · v₃) reflect))
+        ((((one + v₀) + v₁) · v₂) · v₃) =1))
 
 ## the radius about `c` within which `f` riseth by at most `o`.
 let inner
-  : [@: R continuum; k, o, s: R; more: k positive; k_from: k nonnegative;
+  : [k, o, s: R; more: k positive; k_from: k nonnegative;
     small: s ≤ (o · (k reciprocate more)); (k · s) ≤ o]
-  ^ (k scale_≤ s (o · (k reciprocate more)) k_from small) as >{transit,
-    >{‥, k, s, o, k reciprocate more, list~empty} solve
-      ((v₀ · (v₂ · v₃)) + ((v₀ · v₁) -)) ((v₂ · (v₀ · v₃)) + ((v₀ · v₁) -))
-      reflect,
-    {w ^ (o · w) + ((k · s) -)} leibnitz (k ·_reciprocate more),
-    (_ + ((k · s) -)) leibnitz (o monoid_multiply~·_one)
+  ^ (k scale_≤ s (o · (k reciprocate more)) k_from small) as >{=·,
+    >{‥, k, s, o, k reciprocate more, ∅} solve ((v₀ · (v₂ · v₃)) +- (v₀ · v₁))
+      ((v₂ · (v₀ · v₃)) +- (v₀ · v₁)) =1,
+    (k ·_reciprocate more) =¨ {w ^ (o · w) +- (k · s)},
+    (o ·_one) =¨ (_ +- (k · s))
   }
 
-let local_▽
-  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
+let local_→·
+  : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
     d: ((one + i.main) + j.main) share e; r: (g₀ local f₀ a b c d.main) radius;
     q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) positive;
@@ -57,23 +56,20 @@ let local_▽
     main                        ^ l.main,
     main_positive               ^ l.main_positive,
     x law inside_x s small near ^ (
-      let fore
-        : (((x f₀) + ((c f₀) -)) + (((c g₀) · (x + (c -))) -)) within
-          ((d.main) · s)
-        ^ x r.law inside_x s (small ≤_transit l.main_≤_fore) near
+      let fore: <{+-, x f₀, c f₀, (c g₀) · (x +- c)} within ((d.main) · s)
+        ^ x r.law inside_x s (small ≤· l.main_≤_fore) near
       yield (x f₀) chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
-        (x + (c -)) e s i j d near fore
+        (x +- c) e s i j d near fore
         ((x f₀) q.law (x into inside_x) ((one + i.main) · s)
           ((one + i.main) inner q.main s more
-            (i.main one_more i.main_nonnegative)
-            (small ≤_transit l.main_≤_hind))
-          ((x f₀) rise_within (c f₀) (c g₀) (x + (c -)) i.main d.main s
+            (i.main one_more i.main_nonnegative) (small ≤· l.main_≤_hind))
+          ((x f₀) rise_within (c f₀) (c g₀) (x +- c) i.main d.main s
             d.main_at_one near i.law fore))
     )
   }
 
-let open_▽
-  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
+let open_→·
+  : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
     d: ((one + i.main) + j.main) share e;
     fore: ((g₀ local f₀ a b c d.main) radius) truncate;
@@ -83,19 +79,19 @@ let open_▽
   ^ (
     let more: (one + i.main) positive
       ^ one positive_+ i.main one_positive i.main_nonnegative
-    yield {
+    yield fore map₂ hind {
       r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a′ b′ (c f₀) d.main)
         radius ^
-        g₀ local_▽ f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
+        g₀ local_→· f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
           (r.main lesser~make (q.main · ((one + i.main) reciprocate more))
             r.main_positive
             (q.main positive_· ((one + i.main) reciprocate more) q.main_positive
               ((one + i.main) reciprocal_positive more)))
-    } map₂ fore hind
+    }
   )
 
 let shared
-  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
+  : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
     hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c ≬ a b; e_positive: e positive;
     i: (c g₀) size; j: ((c f₀) g₁) size;
@@ -106,7 +102,7 @@ let shared
       : [d: ((one + i.main) + j.main) share e;
         (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
           truncate]
-      ^ g₀ open_▽ f₀ g₁ f₁ a b a′ b′ c e into i j d
+      ^ g₀ open_→· f₀ g₁ f₁ a b a′ b′ c e into i j d
         (c fore held d.main d.main_positive)
         ((c f₀) hind (c into held) d.main d.main_positive)
     yield
@@ -118,8 +114,8 @@ let shared
 ## the chain rule: a function after another hath the derivatives multiplied,
 ## the hind's taken where the fore leadeth. `f₀` must keep within the
 ## interval on which `f₁` hath its derivative.
-show let ∂_▽
-  : [@: R continuum; g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
+show let ∂_→·
+  : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
     hind: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
   ^ {

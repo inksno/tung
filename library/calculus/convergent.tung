@@ -8,17 +8,18 @@ bring logic/classical.tung
 bring logic/or.tung
 bring number/natural.tung
 
+have R continuum
+
 # sequences with a limit. a sequence hath one at most, so by excluded middle
 # the limit is a function of the sequence.
 
 ## a limit and that it is one.
-show bundle convergent: [@: R continuum; f: [ℕ; R]; *] {
+show bundle convergent: [f: [ℕ; R]; *] {
   main: R,
   law : f given_limit main
 }
 
-show let convergent_is_proposition
-  : [@: R continuum; s: [ℕ; R]; (s convergent) is_proposition]
+show let convergent_is_proposition: [s: [ℕ; R]; (s convergent) is_proposition]
   ^ {
     g, h ^ (
       let equal ^ (s limit_unique g.main h.main g.law h.law) =_to_≡
@@ -37,18 +38,16 @@ show let convergent_is_proposition
   }
 
 ## the limit of a sequence, or `zero` where it hath none.
-let main_or_zero
-  : [@: R continuum; @s: [ℕ; R]; (s convergent) ∨ ((s convergent) ¬); R]
-  ^ {
-    held inject₀ ^ held.main,
-    _ inject₁    ^ zero
-  }
+let main_or_zero: [@s: [ℕ; R]; (s convergent) ∨ ((s convergent) ¬); R] ^ {
+  held inject₀ ^ held.main,
+  _ inject₁    ^ zero
+}
 
-show let limit_of: [@: R continuum; s: [ℕ; R]; R]
+show let limit_of: [s: [ℕ; R]; R]
   ^ (s convergent_is_proposition) ∨_¬ $ main_or_zero
 
 let main_or_zero_is_limit
-  : [@: R continuum; @s: [ℕ; R]; held: s convergent;
+  : [@s: [ℕ; R]; held: s convergent;
     either_way: (s convergent) ∨ ((s convergent) ¬);
     s given_limit (either_way main_or_zero)]
   ^ match either_way {
@@ -57,5 +56,5 @@ let main_or_zero_is_limit
   }
 
 show let limit_of_is_limit
-  : [@: R continuum; s: [ℕ; R]; held: s convergent; s given_limit (s limit_of)]
+  : [s: [ℕ; R]; held: s convergent; s given_limit (s limit_of)]
   ^ held main_or_zero_is_limit ((s convergent_is_proposition) ∨_¬)

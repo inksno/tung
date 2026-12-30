@@ -18,6 +18,8 @@ bring oid/category/concrete/category_module.tung
 bring oid/category/concrete/set.tung
 bring oid/category/universal.tung
 
+have R module M
+
 # a basis is a universal morphism from the set of its places to the functor
 # that leaveth a module's set: a function from the places extendeth to one
 # linear map.
@@ -29,44 +31,42 @@ show let combine_standard_at
     (v combine (n standard i)) = (i v)]
   ^ match i {
     natural_below~zero @m ^
-      (+ leibnitz_both ((natural_below~zero v) (one_∘ @R))
+      (((natural_below~zero v) (one_∘ @R)) =¨_both
         ((m Σ_agree {j ^ (hath_zero~zero @R) ∘ ((j natural_below~next) v)} {
           _ ^ hath_zero~zero
-        } {j ^ ((j natural_below~next) v) (zero_∘ @R)}) transit (m Σ_zero)))
-        transit ((natural_below~zero v) +_zero),
+        } {j ^ ((j natural_below~next) v) (zero_∘ @R)}) =· (m Σ_zero)) +) =·
+        ((natural_below~zero v) +_zero),
     j natural_below~next ^
-      (+ leibnitz_both ((natural_below~zero v) (zero_∘ @R))
-        ({k ^ (k natural_below~next) v} combine_standard_at j)) transit
+      (((natural_below~zero v) (zero_∘ @R)) =¨_both
+        ({k ^ (k natural_below~next) v} combine_standard_at j) +) =·
         (((j natural_below~next) v) zero_+)
   }
 
 ## the weights of each value over a basis of a set.
 let weigh
-  : [@: R module M; M_is_set: M is_set; @n: ℕ; v: [n natural_below; M];
-    held: (is_basis @R v); m: M; (combine @R v) fibre m]
-  ^ (M_is_set fibre_is_proposition (combine @R v)
-    (v independent_unique (held project₀)) m) truncate~out {p ^ p}
-    (m (held project₁))
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+    m: M; (combine @R v) fibre m]
+  ^ (m (held project₁)) truncate~out
+    (M_is_set fibre_is_proposition (combine @R v)
+      (v independent_unique (held project₀)) m) {p ^ p}
 
 let weights
-  : [@: R module M; M_is_set: M is_set; @n: ℕ; v: [n natural_below; M];
-    held: (is_basis @R v); m: M; n natural_below; R]
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+    m: M; n natural_below; R]
   ^ (M_is_set (weigh @R) v held m).preimage
 
 let combine_weights
-  : [@: R module M; M_is_set: M is_set; @n: ℕ; v: [n natural_below; M];
-    held: (is_basis @R v); m: M;
-    (v combine (M_is_set (weights @R) v held m)) = m]
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+    m: M; (v combine (M_is_set (weights @R) v held m)) = m]
   ^ (M_is_set (weigh @R) v held m).reach
 
 ## weights that combine to `m` are its weights.
 let weights_unique
-  : [@: R module M; M_is_set: M is_set; @n: ℕ; v: [n natural_below; M];
-    held: (is_basis @R v); m: M; k: [n natural_below; R];
-    equal: (v combine k) = m; (M_is_set (weights @R) v held m) = k]
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+    m: M; k: [n natural_below; R]; equal: (v combine k) = m;
+    (M_is_set (weights @R) v held m) = k]
   ^ v independent_unique (held project₀) (M_is_set (weights @R) v held m) k
-    ((M_is_set (combine_weights @R) v held m) equal~transit
-      (equal equal~symmetry))
+    ((M_is_set (combine_weights @R) v held m) =·/ equal)
 
 ## the linear map that sendeth each value of the basis `v` as `g` saith.
 show let extend
@@ -83,17 +83,13 @@ show let extend
       a +_main b ^ (
         let sum: [n natural_below; R] ^ {i ^ (i (a w)) + (i (b w))}
         let joined: (v combine sum) = (a + b)
-          ^ (v combine_+ (a w) (b w)) equal~transit
-            (+ equal~leibnitz_both (a reach) (b reach))
+          ^ (v combine_+ (a w) (b w)) =· ((a reach) =¨_both (b reach) +)
         let same: ((a + b) w) = sum ^ (a + b) unique sum joined
-        yield ((combine @R g) equal~leibnitz same) equal~transit
-          (g combine_+ (a w) (b w))
+        yield (same =¨ (combine @R g)) =· (g combine_+ (a w) (b w))
       ),
       r ∘_main a ^
-        ((combine @R g) equal~leibnitz
-          ((r ∘ a) unique {i ^ r · (i (a w))}
-            ((v combine_∘ r (a w)) equal~transit
-              ((r ∘) equal~leibnitz (a reach))))) equal~transit
+        (((r ∘ a) unique {i ^ r · (i (a w))}
+          ((v combine_∘ r (a w)) =· ((a reach) =¨ (r ∘)))) =¨ (combine @R g)) =·
           (g combine_∘ r (a w))
     }
   )
@@ -104,9 +100,8 @@ show let extend_member
     v: [n natural_below; domain]; held: (is_basis @R v);
     g: [n natural_below; codomain]; i: n natural_below;
     ((i v) (domain_is_set (extend @R) v held g).main) = (i g)]
-  ^ ((combine @R g) equal~leibnitz
-    (domain_is_set (weights_unique @R) v held (i v) (n standard i)
-      (v combine_standard_at i))) equal~transit (g combine_standard_at i)
+  ^ ((domain_is_set (weights_unique @R) v held (i v) (n standard i)
+    (v combine_standard_at i)) =¨ (combine @R g)) =· (g combine_standard_at i)
 
 ## only one linear map sendeth the values of `v` so.
 show let extend_unique
@@ -119,16 +114,14 @@ show let extend_unique
     (m f.main) = (m (domain_is_set (extend @R) v held g).main)]
   ^ codomain_is_set (span_agree @R) f (domain_is_set (extend @R) v held g) v
     (held project₁) {
-      i ^
-        (i agree) equal~transit
-          ((domain_is_set (extend_member @R) v held g i) equal~symmetry)
+      i ^ (i agree) =·/ (domain_is_set (extend_member @R) v held g i)
     } m
 
 let below_is_set: [@n: ℕ; (n natural_below) is_set] ^ {
   i: n natural_below, j: n natural_below ^ (i to @ℕ) = (j to @ℕ)
 } relation_to_set {_, _ ^ ≍_to_=_is_set =_is_proposition} {
   i, j, equal ^ (i to_injective j equal) =_to_≡
-} {i, j, p ^ {k: n natural_below ^ k to @ℕ} equal~leibnitz (p ≡_to_=)}
+} {i, j, p ^ (p ≡_to_=) =¨ {k: n natural_below ^ k to @ℕ}}
 
 ## the set of the places of a family of `n` values.
 show let places: [n: ℕ; set~object] ^ comatch {
@@ -167,7 +160,6 @@ show let basis_to_universal
         ((M.carrier_is_set
           (extend_unique @R @(M.carrier) @(N.carrier) @(M.structure)
             @(N.structure)) N.carrier_is_set v held g f {
-              i ^ {h: [n natural_below; N.carrier] ^ i h} equal~leibnitz
-                factoring
+              i ^ factoring =¨ {h: [n natural_below; N.carrier] ^ i h}
             }) equal~extend)
   }

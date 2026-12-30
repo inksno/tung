@@ -4,8 +4,8 @@ bring logic/and.tung
 bring oid/category/bifunctor.tung
 bring oid/category/monoidal.tung
 
-show →, ▽, ▽_▽, identity, identity_▽, ▽_identity, map, identity_map, ▽_map, ⊗_⊗,
-  unit_⊗, ⊗_unit, ⊗_⊗_⇛, unit_⊗_⇛, ⊗_unit_⇛, pentagon, triangle
+show →, →·, →·_→·, →1, →1_→·, →·_→1, map, →1_map, →·_map, ⊗_⊗, unit_⊗, ⊗_unit,
+  ⊗_⊗_⇛, unit_⊗_⇛, ⊗_unit_⇛, pentagon, triangle
 
 ## a closed monoidal category: `b ⇨ c` holdeth the morphisms from `b` to `c`,
 ## so a morphism from `a ⊗ b` to `c` is exactly one from `a` to `b ⇨ c`, its
@@ -16,9 +16,9 @@ show class closed: [object: *; ⊗: [object; object; object]; unit: object;
     apply      : [@b, @c: object; ((b ⇨ c) ⊗ b) → c],
     curry      : [@a, @b, @c: object; f: (a ⊗ b) → c; a → (b ⇨ c)],
     curry_apply: [@a, @b, @c: object; f: (a ⊗ b) → c;
-      (((f curry) bimap (identity @object @ @b)) ▽ apply) = f],
+      (((f curry) bimap (→1 @object @ @b)) →· apply) = f],
     curry_unique: [@a, @b, @c: object; f: (a ⊗ b) → c; g: a → (b ⇨ c);
-      agree: ((g bimap (identity @object @ @b)) ▽ apply) = f; g = (f curry)]
+      agree: ((g bimap (→1 @object @ @b)) →· apply) = f; g = (f curry)]
   }
 
 ## functions are closed: a function from a pair is a function that returneth
@@ -26,7 +26,6 @@ show class closed: [object: *; ⊗: [object; object; object]; unit: object;
 bizen: * closed ∧ 𝟙 (→ @*) {
   (f ⸴ b) apply          ^ b f,
   f curry a b            ^ (a ⸴ b) f,
-  _ curry_apply          ^ reflect,
-  f curry_unique g agree ^ {a ^ {b ^ {e ^ (a ⸴ b) e} leibnitz agree} extend}
-    extend
+  _ curry_apply          ^ =1,
+  f curry_unique g agree ^ {a ^ {b ^ agree =¨ {e ^ (a ⸴ b) e}} extend} extend
 }

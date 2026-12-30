@@ -2,6 +2,8 @@ bring combinator.tung
 bring equal.tung
 bring oid/semigroupoid.tung
 
+have F monad_bind
+
 # a monad given by `unit` and `bind`. three laws of these two yield every
 # member of `functor`, `applicative`, and `monad`, so an effect or a program
 # that is bound rather than flattened proveth only the three.
@@ -19,81 +21,71 @@ show class monad_bind: [F: [*; *]; *] {
 ## binding to a function is binding to any function that agreeth with it at
 ## every outcome.
 show let bind_equal
-  : [@: F monad_bind; @A, @B: *; m: A F; @f, @g: [A; B F];
-    pointwise: [a: A; (a f) = (a g)]; (m bind f) = (m bind g)]
-  ^ (m bind) leibnitz (pointwise extend)
+  : [@A, @B: *; m: A F; @f, @g: [A; B F]; pointwise: [a: A; (a f) = (a g)];
+    (m bind f) = (m bind g)]
+  ^ (pointwise extend) =¨ (m bind)
 
-show let map: [@: F monad_bind; @A, @B: *; m: A F; f: [A; B]; B F]
-  ^ m bind {a ^ (a f) unit}
+show let ¨: [@A, @B: *; m: A F; f: [A; B]; B F] ^ m bind {a ^ (a f) unit}
 
-show let flat: [@: F monad_bind; @A: *; m: (A F) F; A F] ^ m bind {a ^ a}
+show let flat: [@A: *; m: (A F) F; A F] ^ m bind {a ^ a}
 
-show let apply: [@: F monad_bind; @A, @B: *; m: A F; f…: [A; B] F; B F]
-  ^ f… bind (m map)
+show let apply: [@A, @B: *; m: A F; f…: [A; B] F; B F] ^ f… bind (m ¨)
 
-show let map_map
-  : [@: F monad_bind; @A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
-    <{map, m, f, g} = (m map (f ▽ g))]
-  ^ (m bind_bind {a ^ (a f) unit} {b ^ (b g) unit}) transit
+show let ¨_¨
+  : [@A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
+    <{¨, m, f, g} = (m ¨ (f →· g))]
+  ^ (m bind_bind {a ^ (a f) unit} {b ^ (b g) unit}) =·
     (m bind_equal {a ^ (a f) unit_bind {b ^ (b g) unit}})
 
-show let unit_map
-  : [@: F monad_bind; @A, @B: *; a: A; f: [A; B];
-    ((a unit) map f) = ((a f) unit)]
+show let unit_¨
+  : [@: F monad_bind; @A, @B: *; a: A; f: [A; B]; ((a unit) ¨ f) = ((a f) unit)]
   ^ a unit_bind {b ^ (b f) unit}
 
 show let apply_unit
-  : [@: F monad_bind; @A, @B: *; m: A F; f: [A; B];
-    (m apply (f unit)) = (m map f)]
-  ^ f unit_bind (m map)
+  : [@A, @B: *; m: A F; f: [A; B]; (m apply (f unit)) = (m ¨ f)]
+  ^ f unit_bind (m ¨)
 
-show let apply_identity_unit
-  : [@: F monad_bind; @A: *; m: A F; (m apply ({a: A ^ a} unit)) = m]
-  ^ (m apply_unit {a ^ a}) transit (m bind_unit)
+show let apply_→1_unit: [@A: *; m: A F; (m apply ({a: A ^ a} unit)) = m]
+  ^ (m apply_unit {a ^ a}) =· (m bind_unit)
 
 show let unit_apply_unit
   : [@: F monad_bind; @A, @B: *; a: A; f: [A; B];
     ((a unit) apply (f unit)) = ((a f) unit)]
-  ^ ((a unit) apply_unit f) transit (a unit_map f)
+  ^ ((a unit) apply_unit f) =· (a unit_¨ f)
 
 show let apply_apply
-  : [@: F monad_bind; @A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
-    <{apply, m, f unit, g unit} = (m apply (f ▽ g $ unit))]
-  ^ >{transit,
+  : [@A, @B, @C: *; m: A F; f: [A; B]; g: [B; C];
+    <{apply, m, f unit, g unit} = (m apply (f →· g $ unit))]
+  ^ >{=·,
     (m apply (f unit)) apply_unit g,
-    (_ map g) leibnitz (m apply_unit f),
-    m map_map f g,
-    (m apply_unit (f ▽ g)) symmetry
+    (m apply_unit f) =¨ (_ ¨ g),
+    m ¨_¨ f g,
+    (m apply_unit (f →· g)) =/
   }
 
 show let unit_apply
-  : [@: F monad_bind; @A, @B: *; a: A; f…: [A; B] F;
-    ((a unit) apply f…) = (f… map (a ▶))]
-  ^ f… bind_equal (a unit_map)
+  : [@A, @B: *; a: A; f…: [A; B] F; ((a unit) apply f…) = (f… ¨ (a ▶))]
+  ^ f… bind_equal (a unit_¨)
 
 ## mapping and then flattening is binding.
-show let map_flat
-  : [@: F monad_bind; @A, @B: *; m: A F; f: [A; B F];
-    ((m map f) flat) = (m bind f)]
-  ^ (m bind_bind {a ^ (a f) unit} {b ^ b}) transit
+show let ¨_flat: [@A, @B: *; m: A F; f: [A; B F]; ((m ¨ f) flat) = (m bind f)]
+  ^ (m bind_bind {a ^ (a f) unit} {b ^ b}) =·
     (m bind_equal {a ^ (a f) unit_bind {b ^ b}})
 
-show let unit_map_flat
-  : [@: F monad_bind; @A, @B: *; a: A; f: [A; B F];
-    (((a unit) map f) flat) = (a f)]
-  ^ ((a unit) map_flat f) transit (a unit_bind f)
+show let unit_¨_flat
+  : [@A, @B: *; a: A; f: [A; B F]; (((a unit) ¨ f) flat) = (a f)]
+  ^ ((a unit) ¨_flat f) =· (a unit_bind f)
 
-show let map_unit_flat
-  : [@: F monad_bind; @A: *; m: A F; ((m map unit) flat) = m]
-  ^ (m map_flat unit) transit (m bind_unit)
+show let ¨_unit_flat: [@A: *; m: A F; ((m ¨ unit) flat) = m]
+  ^ (m ¨_flat unit) =· (m bind_unit)
 
-show let map_flat_map_flat
-  : [@: F monad_bind; @A, @B, @C: *; m: A F; f: [A; B F]; g: [B; C F];
-    ((((m map f) flat) map g) flat) = ((m map {a ^ ((a f) map g) flat}) flat)]
-  ^ >{transit,
-    ((m map f) flat) map_flat g,
-    (_ bind g) leibnitz (m map_flat f),
+show let ¨_flat_¨_flat
+  : [@A, @B, @C: *; m: A F; f: [A; B F]; g: [B; C F];
+    ((((m ¨ f) flat) ¨ g) flat) = ((m ¨ {a ^ ((a f) ¨ g) flat}) flat)]
+  ^ >{=·,
+    ((m ¨ f) flat) ¨_flat g,
+    (m ¨_flat f) =¨ (_ bind g),
     m bind_bind f g,
-    m bind_equal {a ^ ((a f) map_flat g) symmetry},
-    (m map_flat {a ^ ((a f) map g) flat}) symmetry
+    m bind_equal {a ^ ((a f) ¨_flat g) =/},
+    (m ¨_flat {a ^ ((a f) ¨ g) flat}) =/
   }

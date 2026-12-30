@@ -27,7 +27,7 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `coerce`                    | compiler                                  | `A coerce r s a` carrieth `a` along the type line `A` from `r` to `s`.                         |
 | `coerce_≃`                  | compiler                                  | `A coerce_≃ r s` is coercion from `r` to `s`, as an equivalence.                               |
 | `comatch`                   | syntax                                    | build a bundle's or a class's value by a row per field: `comatch { name ^ value }`.            |
-| `coefficients`              | `number/ring_polynomial.tung`             | a polynomial written out, the constant first, as `+1 ‥ (+2 ‥ empty)`.                          |
+| `coefficients`              | `number/ring_polynomial.tung`             | a polynomial written out, the constant first, as `+1 ‥ (+2 ‥ ∅)`.                              |
 | `combination`               | `algebra/combination.tung`                | a value that is a multiple of one value and a multiple of another together.                    |
 | `compare`                   | `order/order_total_decidable.tung`        | compare two values: `fore`, `mid`, or `aft`.                                                   |
 | `complement`                | `order/complement.tung`                   | a bounded lattice whose every value hath a complement `∁`.                                     |
@@ -37,7 +37,6 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `effect`                    | compiler                                  | the type of an action the runner performeth: `A effect` yieldeth an `A`.                       |
 | `eigenvector`               | `algebra/linear/eigenvalue.tung`          | a column other than zero that a matrix only scaleth.                                           |
 | `elementary`                | `class/elementary.tung`                   | a type with `exponent`, `logarithm`, `sine`, and `cosine`.                                     |
-| `empty`                     | `collection/list.tung`                    | the empty list.                                                                                |
 | `englue`                    | compiler                                  | build a value of a glue type from its base and sides.                                          |
 | `equivalent`                | compiler                                  | build an equivalence `A ≃ B` from a function and proofs that its fibres are contractible.      |
 | `euclidean`                 | `algebra/euclidean.tung`                  | a ring with euclidean division `%`.                                                            |
@@ -51,11 +50,12 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `fore`                      | `finite/three.tung`                       | `compare`'s outcome when the first value is below the second.                                  |
 | `foreign`                   | syntax                                    | bind a let to the host function that a string key nameth.                                      |
 | `fork`                      | `_foreign.tung`                           | start an effect as a task.                                                                     |
-| `functor`                   | `class/functor.tung`                      | a type maker whose values `map` changeth.                                                      |
+| `functor`                   | `class/functor.tung`                      | a type maker whose values `¨` changeth.                                                        |
 | `fundamental`               | `algebra/linear/rank.tung`                | bases of the four subspaces of a matrix, whose image and rows share one rank.                  |
 | `given_limit`               | `calculus/limit.tung`                     | `f given_limit l`: the values of the sequence `f` come as near to `l` as one asketh, and stay. |
 | `glue`                      | compiler                                  | a type glued from equivalences on faces. it giveth univalence.                                 |
 | `divisor_common_greatest`   | `number/natural_division.tung`            | the greatest number that divideth two numbers.                                                 |
+| `have`                      | syntax                                    | share an input with every later declaration that nameth it, as `have R ring`.                  |
 | `hath_%`                    | `algebra/hath_divide_remainder.tung`      | a type with `%`.                                                                               |
 | `hath_+`                    | `algebra/hath_add.tung`                   | a type with `+`.                                                                               |
 | `hath_-`                    | `algebra/hath_negate.tung`                | a type with negation `-`.                                                                      |
@@ -91,9 +91,8 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `let`                       | syntax                                    | declare a value, a function, or a type.                                                        |
 | `lift₂`                     | `class/functor/applicative.tung`          | apply a function of two inputs inside an applicative.                                          |
 | `lift₃`                     | `class/functor/applicative.tung`          | apply a function of three inputs inside an applicative.                                        |
-| `list`                      | `collection/list.tung`                    | a finite list: `empty`, or `a ‥ rest`.                                                         |
+| `list`                      | `collection/list.tung`                    | a finite list: `∅`, or `a ‥ rest`.                                                             |
 | `logarithm`                 | `class/elementary.tung`                   | the natural logarithm.                                                                         |
-| `map`                       | `class/functor.tung`                      | `l map f` changeth each value inside `l` by `f`.                                               |
 | `match`                     | syntax                                    | match values against pattern rows.                                                             |
 | `matrix`                    | `algebra/linear/matrix.tung`              | `R matrix m n` hath `m` rows and `n` columns of values of `R`.                                 |
 | `mean`                      | `calculus/mean.tung`                      | a point within an interval where the derivative is the slope between the ends.                 |
@@ -125,7 +124,6 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `read`                      | `_foreign.tung`                           | read a line of input, or none once input endeth.                                               |
 | `reciprocate`               | `algebra/linear/reciprocal.tung`          | the reciprocal of a square matrix whose determinant hath a reciprocal.                         |
 | `recur`                     | syntax                                    | name the eliminator of a type.                                                                 |
-| `reflect`                   | `equal.tung`                              | the proof that a value equaleth itself.                                                        |
 | `ring`                      | `algebra/ring.tung`                       | a semiring with negation.                                                                      |
 | `ring_division`             | `algebra/ring_division.tung`              | a ring in which every value but `zero` hath a reciprocal.                                      |
 | `semilattice_lower`         | `order/semilattice_lower.tung`            | a partial order whose every two values have a greatest lower bound `⊓`.                        |
@@ -166,11 +164,13 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `+`                         | `algebra/hath_add.tung`                   | add.                                                                                           |
 | `-`                         | `algebra/hath_negate.tung`                | negate: `a -`.                                                                                 |
 | `-+`                        | `algebra/hath_negate.tung`                | `a -+ b` is `b` less `a`.                                                                      |
+| `+-`                        | `algebra/hath_negate.tung`                | `a +- b` is `a` less `b`.                                                                      |
+| `·/`                        | `algebra/hath_reciprocate.tung`           | `a ·/ b` is `a` times the reciprocal of `b`.                                                   |
 | `/`                         | `algebra/hath_reciprocate.tung`           | the reciprocal: `a /`.                                                                         |
 | `/·`                        | `algebra/hath_reciprocate.tung`           | `a /· b` is `b` divided by `a`.                                                                |
 | `<`                         | `number/natural.tung`, `number/real.tung` | the proposition that one number is below another.                                              |
 | `=`                         | `equal.tung`                              | `a = b` is the type of proofs that `a` and `b` are equal.                                      |
-| `¨`                         | `collection/list.tung`                    | `l ¨ f` is `f` of each value of the list `l`.                                                  |
+| `¨`                         | `class/functor.tung`                      | `l ¨ f` changeth each value inside `l` by `f`.                                                 |
 | `¬`                         | `equal.tung`                              | `A ¬` holdeth when `A` cannot.                                                                 |
 | `·`                         | `algebra/hath_multiply.tung`              | multiply, or combine, as lists and strings join.                                               |
 | `×`                         | `oid/category/limit/product.tung`         | the product of two objects of a category.                                                      |
@@ -181,6 +181,8 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `ℤ`                         | compiler                                  | an integer of any size, as `+42` or `-7`.                                                      |
 | `↑`                         | `algebra/power.tung`                      | `n ↑ a` is `a` to the power of `n`, so `10 ↑ 2` is `1024`.                                     |
 | `→`                         | `oid/semigroupoid.tung`                   | `A → B` is the function type `[A; B]`, and in any category the morphisms from `A` to `B`.      |
+| `→1`                        | `oid/category.tung`                       | the morphism that changeth nothing.                                                            |
+| `→·`                        | `oid/semigroupoid.tung`                   | one morphism after another: `a (f →· g)` is `(a f) g`.                                         |
 | `↠`                         | `relation/surjection.tung`                | a surjection: a function with a proof that it is surjective.                                   |
 | `↣`                         | `relation/injection.tung`                 | an injection: a function with a proof that it is injective.                                    |
 | `⇨`                         | `order/heyting.tung`                      | `a ⇨ b` is the greatest value whose `⊓` with `a` is at most `b`.                               |
@@ -188,13 +190,22 @@ that file or of `often.tung`, which re-publisheth most of them.
 | `∋`                         | `class/hath_contain.tung`                 | `c ∋ a` is whether `c` holdeth `a`.                                                            |
 | `∏`                         | `finite/natural_below_product.tung`       | the product of a family over the numbers below a bound.                                        |
 | `∣`                         | `number/natural_division.tung`            | `a ∣ b` holdeth when `a` divideth `b`.                                                         |
+| `∅`                         | `collection/list.tung`                    | the list with nothing in it.                                                                   |
 | `∧`                         | `logic/and.tung`                          | the pair type. its values are `a ⸴ b`.                                                         |
 | `∨`                         | `logic/or.tung`                           | the sum type: `inject₀` or `inject₁`.                                                          |
 | `∸`                         | `number/natural.tung`                     | subtraction of naturals that stoppeth at zero.                                                 |
 | `≃`                         | compiler                                  | `A ≃ B` is an equivalence between two types.                                                   |
 | `≍`                         | `class/hath_equal_computed.tung`          | boolean equality.                                                                              |
+| `=1`                        | `equal.tung`                              | the proof that a value equaleth itself.                                                        |
+| `=/`                        | `equal.tung`                              | turn an equality round: `p =/` proveth `b = a` when `p` proveth `a = b`.                       |
+| `=·`                        | `equal.tung`                              | join two equalities: `p =· q` proveth `a = c` from `a = b` and `b = c`.                        |
+| `=·/`                       | `equal.tung`                              | `p =·/ q` joineth `p` to `q` turned round.                                                     |
+| `=/·`                       | `equal.tung`                              | `p =/· q` joineth `p` turned round to `q`.                                                     |
+| `=¨`                        | `equal.tung`                              | put an equality through a function: `p =¨ f` proveth `(a f) = (b f)` when `p` proveth `a = b`. |
 | `≠`                         | `equal.tung`                              | `a ≠ b` holdeth when `a = b` cannot.                                                           |
 | `≤`                         | `order/preorder.tung`                     | the proposition that one value is at most another.                                             |
+| `≤1`                        | `order/preorder.tung`                     | the proof that a value is at most itself.                                                      |
+| `≤·`                        | `order/preorder.tung`                     | join two such proofs: `p ≤· q` proveth `a ≤ c` from `a ≤ b` and `b ≤ c`.                       |
 | `≬`                         | `calculus/derivative.tung`                | `c ≬ a b` holdeth when `c` lieth from `a` to `b`.                                              |
 | `≭`                         | `class/hath_equal_computed.tung`          | boolean inequality.                                                                            |
 | `⊏`                         | `order/hath_order_computed.tung`          | boolean strictly below.                                                                        |

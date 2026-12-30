@@ -14,42 +14,40 @@ bring logic/and.tung
 bring logic/classical.tung
 bring logic/or.tung
 
+have R continuum
+
 # rolle's theorem. where a function is greatest within an interval its
 # derivative is zero, for a slope either way would lead to a greater value.
 # where its ends are equal it is greatest or least within, or is constant.
 
 ## a point after `a` and before `b`.
-show let ≬_tight: [@: R continuum; c, a, b: R; *]
-  ^ ((c + (a -)) positive) ∧ ((b + (c -)) positive)
+show let ≬_tight: [c, a, b: R; *] ^ ((c +- a) positive) ∧ ((b +- c) positive)
 
 # a value of the interval at distance `h` from `c` in a direction where the
 # slope `m` riseth by `s · h`.
-bundle toward: [@: R continuum; a, b, c, m, s, h: R; *] {
+bundle toward: [a, b, c, m, s, h: R; *] {
   main   : R,
   main_in: main ≬ a b,
-  near   : (main + (c -)) within h,
-  rise   : (m · (main + (c -))) = (s · h)
+  near   : (main +- c) within h,
+  rise   : (m · (main +- c)) = (s · h)
 }
 
 let too_high
-  : [@: R continuum; d, p, s, h: R; s_positive: s positive;
-    h_positive: h positive; rise: p = (s · h);
-    close: (d + (p -)) within ((s · half) · h); most: (d -) nonnegative; 𝟘]
-  ^ (((close project₁) add most) as
-    (({w ^ (((s · half) · h) + (d + (w -))) + (d -)} leibnitz rise)
-      transit >{transit,
-        >{‥, s, h, half @R, d, list~empty} solve
-          ((((v₀ · v₂) · v₁) + (v₃ + ((v₀ · v₁) -))) + (v₃ -))
-          (((v₀ · v₁) · v₂) + ((v₀ · v₁) -)) reflect,
-        (((s · h) · half) + _) leibnitz
-          (- leibnitz (((s · h) halves) symmetry)),
-        >{‥, (s · h) · half, list~empty} solve (v₀ + ((v₀ + v₀) -)) (v₀ -)
-          reflect
-      })) ((s positive_· h s_positive h_positive) half_positive)
+  : [d, p, s, h: R; s_positive: s positive; h_positive: h positive;
+    rise: p = (s · h); close: (d +- p) within ((s · half) · h);
+    most: (d -) nonnegative; 𝟘]
+  ^ (((close project₁) add most) as >{=·,
+    rise =¨ {w ^ (((s · half) · h) + (d +- w)) +- d},
+    >{‥, s, h, half @R, d, ∅} solve
+      ((((v₀ · v₂) · v₁) + (v₃ +- (v₀ · v₁))) +- v₃)
+      (((v₀ · v₁) · v₂) +- (v₀ · v₁)) =1,
+    <{=¨, ((s · h) halves) =/, -, ((s · h) · half) +},
+    >{‥, (s · h) · half, ∅} solve (v₀ +- (v₀ + v₀)) (v₀ -) =1
+  }) ((s positive_· h s_positive h_positive) half_positive)
 
 # no value beside a greatest one is higher, so no direction riseth.
 let no_rise
-  : [@: R continuum; g, f: [R; R]; a, b, c: R; law: g ∂ f a b; c_in: c ≬ a b;
+  : [g, f: [R; R]; a, b, c: R; law: g ∂ f a b; c_in: c ≬ a b;
     most: [x: R; x ≬ a b; (x f) ≤ (c f)]; s: R; s_positive: s positive; room: R;
     room_positive: room positive;
     go: [h: R; h positive; h ≤ room; a toward b c (c g) s h]; 𝟘]
@@ -58,38 +56,33 @@ let no_rise
       let l ^ r.main lesser~make room r.main_positive room_positive
       let h ^ l.main
       let t ^ h go l.main_positive l.main_≤_hind
-      yield ((t.main f) + ((c f) -)) too_high ((c g) · (t.main + (c -))) s h
+      yield ((t.main f) +- (c f)) too_high ((c g) · (t.main +- c)) s h
         s_positive l.main_positive t.rise
         ((t.main) r.law t.main_in h l.main_≤_fore t.near)
         (((t.main) most t.main_in) as
-          (>{‥, t.main f, c f, list~empty} solve (v₁ + (v₀ -)) ((v₀ + (v₁ -)) -)
-            reflect))
+          (>{‥, t.main f, c f, ∅} solve (v₁ +- v₀) ((v₀ +- v₁) -) =1))
     )
   }
 
-let ≬_split
-  : [@: R continuum; c, a, b: R; c_in: c ≬ a b;
-    (c ≬_tight a b) ∨ ((c = a) ∨ (c = b))]
-  ^ match ((c + (a -)) -) decide {
+let ≬_split: [c, a, b: R; c_in: c ≬ a b; >{∨, c ≬_tight a b, c = a, c = b}]
+  ^ match ((c +- a) -) decide {
     fore inject₀ ^
       ((c equal_from a
-        (fore as
-          (>{‥, c, a, list~empty} solve ((v₀ + (v₁ -)) -) (v₁ + (v₀ -))
-            reflect)) (c_in project₀)) inject₀) inject₁,
-    after inject₁ ^ match ((b + (c -)) -) decide {
+        (fore as (>{‥, c, a, ∅} solve ((v₀ +- v₁) -) (v₁ +- v₀) =1))
+        (c_in project₀)) inject₀) inject₁,
+    after inject₁ ^ match ((b +- c) -) decide {
       hind inject₀ ^
         ((c equal_from b (c_in project₁)
-          (hind as
-            (>{‥, b, c, list~empty} solve ((v₀ + (v₁ -)) -) (v₁ + (v₀ -))
-              reflect))) inject₁) inject₁,
+          (hind as (>{‥, b, c, ∅} solve ((v₀ +- v₁) -) (v₁ +- v₀) =1))) inject₁)
+          inject₁,
       before inject₁ ^ (after ⸴ before) inject₀
     }
   }
 
 # where a value within is greatest the derivative is zero.
 let level
-  : [@: R continuum; g, f: [R; R]; a, b, c: R; law: g ∂ f a b;
-    tight: c ≬_tight a b; most: [x: R; x ≬ a b; (x f) ≤ (c f)]; (c g) = zero]
+  : [g, f: [R; R]; a, b, c: R; law: g ∂ f a b; tight: c ≬_tight a b;
+    most: [x: R; x ≬ a b; (x f) ≤ (c f)]; (c g) = zero]
   ^ (
     let after ^ (tight project₀) positive_to_nonnegative
     let before ^ (tight project₁) positive_to_nonnegative
@@ -97,50 +90,46 @@ let level
     let falling: ((c g) -) nonnegative ^ match ((c g) -) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
-        (g no_rise f a b c law c_in most (c g) no (b + (c -)) (tight project₁) {
+        (g no_rise f a b c law c_in most (c g) no (b +- c) (tight project₁) {
           h, h_positive, short ^ comatch {
             main    ^ c + h,
             main_in ^
               ((after add (h_positive positive_to_nonnegative)) as
-                (>{‥, c, a, h, list~empty} solve ((v₀ + (v₁ -)) + v₂)
-                  ((v₀ + v₂) + (v₁ -)) reflect)) ⸴
+                (>{‥, c, a, h, ∅} solve ((v₀ +- v₁) + v₂) ((v₀ + v₂) +- v₁) =1))
+                ⸴
                 (short as
-                  (>{‥, b, c, h, list~empty} solve ((v₀ + (v₁ -)) + (v₂ -))
-                    (v₀ + ((v₁ + v₂) -)) reflect)),
+                  (>{‥, b, c, h, ∅} solve ((v₀ +- v₁) +- v₂) (v₀ +- (v₁ + v₂))
+                    =1)),
             near ^
-              ((h ≤_reflect) ⸴
+              ((h ≤1) ⸴
                 ((h_positive positive_to_nonnegative) add
                   (h_positive positive_to_nonnegative))) within_as
-                (>{‥, c, h, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -)) reflect)
-                reflect,
-            rise ^
-              ((c g) ·) leibnitz
-                (>{‥, c, h, list~empty} solve ((v₀ + v₁) + (v₀ -)) v₁ reflect)
+                (>{‥, c, h, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1) =1,
+            rise ^ (>{‥, c, h, ∅} solve ((v₀ + v₁) +- v₀) v₁ =1) =¨ ((c g) ·)
           }
         }) initial
     }
     let rising: (c g) nonnegative ^ match (c g) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
-        (g no_rise f a b c law c_in most ((c g) -) (no ¬_nonnegative)
-          (c + (a -)) (tight project₀) {
+        (g no_rise f a b c law c_in most ((c g) -) (no ¬_nonnegative) (c +- a)
+          (tight project₀) {
             h, h_positive, short ^ comatch {
-              main    ^ c + (h -),
+              main    ^ c +- h,
               main_in ^
                 (short as
-                  (>{‥, c, a, h, list~empty} solve ((v₀ + (v₁ -)) + (v₂ -))
-                    ((v₀ + (v₂ -)) + (v₁ -)) reflect)) ⸴
+                  (>{‥, c, a, h, ∅} solve ((v₀ +- v₁) +- v₂) ((v₀ +- v₂) +- v₁)
+                    =1)) ⸴
                   ((before add (h_positive positive_to_nonnegative)) as
-                    (>{‥, b, c, h, list~empty} solve ((v₀ + (v₁ -)) + v₂)
-                      (v₀ + ((v₁ + (v₂ -)) -)) reflect)),
+                    (>{‥, b, c, h, ∅} solve ((v₀ +- v₁) + v₂) (v₀ +- (v₁ +- v₂))
+                      =1)),
               near ^
-                (((h ≤_reflect) ⸴
+                (((h ≤1) ⸴
                   ((h_positive positive_to_nonnegative) add
                     (h_positive positive_to_nonnegative))) within_-) within_as
-                  (>{‥, c, h, list~empty} solve (v₁ -) ((v₀ + (v₁ -)) + (v₀ -))
-                    reflect) reflect,
-              rise ^ >{‥, c g, c, h, list~empty} solve
-                (v₀ · ((v₁ + (v₂ -)) + (v₁ -))) ((v₀ -) · v₂) reflect
+                  (>{‥, c, h, ∅} solve (v₁ -) ((v₀ +- v₁) +- v₀) =1) =1,
+              rise ^ >{‥, c g, c, h, ∅} solve (v₀ · ((v₁ +- v₂) +- v₁))
+                ((v₀ -) · v₂) =1
             }
           }) initial
     }
@@ -148,40 +137,38 @@ let level
   )
 
 ## a point strictly within, where the derivative is zero.
-show bundle flat: [@: R continuum; g: [R; R]; a, b: R; *] {
+show bundle flat: [g: [R; R]; a, b: R; *] {
   main      : R,
   main_in   : main ≬_tight a b,
   main_level: (main g) = zero
 }
 
 let middle
-  : [@: R continuum; a, b: R; gap: (b + (a -)) positive;
-    (a + ((b + (a -)) · half)) ≬_tight a b]
+  : [a, b: R; gap: (b +- a) positive; (a + ((b +- a) · half)) ≬_tight a b]
   ^ (
-    let h ^ (b + (a -)) · half
+    let h ^ (b +- a) · half
     yield
       ((gap half_positive) positive_as
-        (>{‥, a, h, list~empty} solve v₁ ((v₀ + v₁) + (v₀ -)) reflect)) ⸴
-      ((gap half_positive) positive_as >{transit,
-        >{‥, h, list~empty} solve v₀ ((v₀ + v₀) + (v₀ -)) reflect,
-        (_ + (h -)) leibnitz ((b + (a -)) halves),
-        >{‥, a, b, h, list~empty} solve ((v₁ + (v₀ -)) + (v₂ -))
-          (v₁ + ((v₀ + v₂) -)) reflect
+        (>{‥, a, h, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)) ⸴
+      ((gap half_positive) positive_as >{=·,
+        >{‥, h, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1,
+        ((b +- a) halves) =¨ (_ +- h),
+        >{‥, a, b, h, ∅} solve ((v₁ +- v₀) +- v₂) (v₁ +- (v₀ + v₂)) =1
       })
   )
 
 let end_equal
-  : [@: R continuum; f: [R; R]; a, b, c: R; ends: (a f) = (b f);
-    (c = a) ∨ (c = b); (c f) = (a f)]
+  : [f: [R; R]; a, b, c: R; ends: (a f) = (b f); (c = a) ∨ (c = b);
+    (c f) = (a f)]
   ^ {
-    at_a inject₀ ^ f leibnitz at_a,
-    at_b inject₁ ^ (f leibnitz at_b) transit (ends symmetry)
+    at_a inject₀ ^ at_a =¨ f,
+    at_b inject₁ ^ (at_b =¨ f) =·/ ends
   }
 
 ## rolle's theorem: a function with equal ends is level somewhere within.
 show let rolle
-  : [@: R continuum; g, f: [R; R]; a, b: R; gap: (b + (a -)) positive;
-    law: g ∂ f a b; ends: (a f) = (b f); (g flat a b) truncate]
+  : [g, f: [R; R]; a, b: R; gap: (b +- a) positive; law: g ∂ f a b;
+    ends: (a f) = (b f); (g flat a b) truncate]
   ^ (
     let order: a ≤ b ^ gap positive_to_nonnegative
     let under: [R; R] ^ {x ^ (x f) -}
@@ -206,17 +193,15 @@ show let rolle
                       (comatch {
                         main       ^ low.main,
                         main_in    ^ within_low,
-                        main_level ^ >{transit,
-                          >{‥, low.main g, list~empty} solve v₀ ((v₀ -) -)
-                            reflect,
-                          - leibnitz
-                            ({x ^ (x g) -} level under a b low.main under_law
-                              within_low low.main_most),
+                        main_level ^ >{=·,
+                          >{‥, low.main g, ∅} solve v₀ ((v₀ -) -) =1,
+                          ({x ^ (x g) -} level under a b low.main under_law
+                            within_low low.main_most) =¨ -,
                           zero_-
                         }
                       }) none,
                     low_end inject₁ ^ (
-                      let m ^ a + ((b + (a -)) · half)
+                      let m ^ a + ((b +- a) · half)
                       let m_in ^ a middle b gap
                       yield
                         (comatch {
@@ -226,19 +211,16 @@ show let rolle
                             g level f a b m law m_in {
                               x, x_in ^
                                 ((x high.main_most x_in) as
-                                  ((_ + ((x f) -)) leibnitz
-                                    (f end_equal a b high.main ends high_end)))
-                                  ≤_transit
+                                  ((f end_equal a b high.main ends high_end) =¨
+                                    (_ +- (x f)))) ≤·
                                   ((m low.main_most
                                     (((m_in project₀) positive_to_nonnegative) ⸴
                                       ((m_in project₁)
                                         positive_to_nonnegative))) as
-                                    (({w ^ (w -) + (((m f) -) -)} leibnitz
-                                      (f end_equal a b low.main ends low_end))
-                                      transit
-                                      (>{‥, a f, m f, list~empty} solve
-                                        ((v₀ -) + ((v₁ -) -)) (v₁ + (v₀ -))
-                                        reflect)))
+                                    (((f end_equal a b low.main ends low_end)
+                                      =¨ {w ^ (w -) +- ((m f) -)}) =·
+                                      (>{‥, a f, m f, ∅} solve
+                                        ((v₀ -) +- (v₁ -)) (v₁ +- v₀) =1)))
                             }
                         }) none
                     )

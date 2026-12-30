@@ -15,18 +15,20 @@ bring logic/classical.tung
 bring logic/or.tung
 bring order/lattice_complete.tung
 
+have R continuum
+
 # the interval from `a` to `b` is compact, by heine and borel: that finitely
 # many of the open parts cover the values from `u` to `v` joineth over
 # neighbouring intervals, and near each point one part is enough, so
 # `halving.tung` giveth the whole.
 
 # the values of the interval that lie from `u` to `v`.
-let from_to: [@: R continuum; a, b, u, v: R; (a interval b) member; truth] ^ {
+let from_to: [a, b, u, v: R; (a interval b) member; truth] ^ {
   x ^ (x.main) (u interval v)
 }
 
 let subcover_near
-  : [@: R continuum; a, b: R; @I: *; f: [I; (a interval b) member; truth];
+  : [a, b: R; @I: *; f: [I; (a interval b) member; truth];
     each_open: [i: I; (i f) ((a interval b) topology_part).open];
     covered: ⊤ lattice_complete~≤ (f ⨆); c: R; c_in: c ≬ a b;
     {u, v ^ f subcover (a from_to b u v)} near a b c]
@@ -58,9 +60,9 @@ let subcover_near
   }
 
 show let interval_compact
-  : [@: R continuum; a, b: R;
+  : [a, b: R;
     compact_in @((a interval b) member) @((a interval b) topology_part)]
-  ^ {@I: *, f, each_open, covered ^ match (b + (a -)) decide {
+  ^ {@I: *, f, each_open, covered ^ match (b +- a) decide {
     order inject₀ ^ {
       none ^ {u, v ^ f subcover (a from_to b u v)} halving a b order {
         u, v, w, p, q ^
@@ -83,6 +85,6 @@ show let interval_compact
         size        ^ 0,
         i choice    ^ match i {},
         x covered _ ^
-          (((x.held project₀) bound~≤_transit (x.held project₁)) no) initial
+          (((x.held project₀) bound~≤· (x.held project₁)) no) initial
       }) inside
   }}

@@ -1,22 +1,22 @@
 bring equal.tung
 bring oid/semigroupoid.tung
 
-show →, ▽, ▽_▽
+show →, →·, →·_→·
 
 show class category: [object: *; *] object semigroupoid {
-  identity  : [@a: object; a → a],
-  identity_▽: [@a, @b: object; f: a → b; (identity ▽ f) = f],
-  ▽_identity: [@a, @b: object; f: a → b; (f ▽ identity) = f]
+  →1   : [@a: object; a → a],
+  →1_→·: [@a, @b: object; f: a → b; (→1 →· f) = f],
+  →·_→1: [@a, @b: object; f: a → b; (f →· →1) = f]
 }
 
 bizen fallback: * category {
-  a identity   ^ a,
-  _ identity_▽ ^ reflect,
-  _ ▽_identity ^ reflect
+  a →1    ^ a,
+  _ →1_→· ^ =1,
+  _ →·_→1 ^ =1
 }
 
 ## the identity morphism is unique.
-show let identity_unique
+show let →1_unique
   : [@: object category; @a: object; i: a → a;
-    p: [@b: object; f: a → b; (i ▽ f) = f]; i = identity]
-  ^ ((i ▽_identity) symmetry) transit (identity p)
+    p: [@b: object; f: a → b; (i →· f) = f]; i = →1]
+  ^ (i →·_→1) =/· (→1 p)

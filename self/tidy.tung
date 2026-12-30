@@ -23,12 +23,12 @@ bring tree.tung
 bring type/option.tung
 
 let is_empty: [@A: *; A list; 𝟚] ^ {
-  empty ^ yea,
-  _     ^ nay
+  ∅ ^ yea,
+  _ ^ nay
 }
 
 let parted_end: [@A: *; l: A list; ((A list) ∧ A) option] ^ match l reverse {
-  empty      ^ none,
+  ∅          ^ none,
   a ‥ before ^ ((before reverse) ⸴ a) some
 }
 
@@ -57,16 +57,16 @@ let line_feeds: [l: piece list; ℕ]
 # was written since the last.
 let comments: [l: piece list; string list] ^ (
   let go: [l, between: piece list; first: 𝟚; string list] ^ match l {
-    empty    ^ empty,
+    ∅        ^ ∅,
     p ‥ rest ^
       (p is_comment) if
         (
           let written ^ (((p.text) to @(unicode list)) trim_end) to @string
-          let others ^ written ‥ (rest go empty nay)
+          let others ^ written ‥ (rest go ∅ nay)
           yield ((first ∁) ⊓ (1 ⊏ (between line_feeds))) if ('' ‥ others) others
         ) (rest go (p ‥ between) first)
   }
-  yield l go empty yea
+  yield l go ∅ yea
 )
 
 let text_of
@@ -80,7 +80,7 @@ let text_of
       t lexeme ^ t some,
       _        ^ none
     }
-  }, leading ^ leading comments, trailing ^ (trailing comments) head, before ^ empty, after ^ empty }
+  }, leading ^ leading comments, trailing ^ (trailing comments) head, before ^ ∅, after ^ ∅ }
 
 # how a brace is written: that of a type's constructors, a bundle's fields, or a
 # class's or bizen's members is a declaration's body, and one after a `match` or
@@ -128,11 +128,9 @@ let retagged: [before, after: tag list; x: leaf_text; leaf_text] ^ comatch {
   after    ^ x.after · after
 }
 
-let tag_start: [t: term; term]
-  ^ t change_first ((row_start ‥ empty) retagged empty)
+let tag_start: [t: term; term] ^ t change_first ((row_start ‥ ∅) retagged ∅)
 
-let tag_after: [t: term; g: tag; term]
-  ^ t change_last (empty retagged (g ‥ empty))
+let tag_after: [t: term; g: tag; term] ^ t change_last (∅ retagged (g ‥ ∅))
 
 let is_sign: [x: leaf_text; s: string; 𝟚] ^ match x.token {
   (u sign) some ^ u ≍ s,
@@ -163,7 +161,7 @@ let atom_in: [t: term; l: string list; 𝟚] ^ match t {
 
 # terms parted at the first of a sign, with the sign's text.
 let part_at
-  : [l: term list; s: string; ((term list) ∧ (leaf_text ∧ (term list))) option]
+  : [l: term list; s: string; >{∧, term list, leaf_text, term list} option]
   ^ (
     let parted ^ l part_while {t: term ^ (t atom_is s) ∁}
     yield match parted project₁ {
@@ -174,12 +172,12 @@ let part_at
 
 # rows
 let tag_last: [l: term list; g: tag; term list] ^ match l parted_end {
-  none              ^ empty,
-  (before ⸴ t) some ^ before · ((t tag_after g) ‥ empty)
+  none              ^ ∅,
+  (before ⸴ t) some ^ before · ((t tag_after g) ‥ ∅)
 }
 
 let tag_first: [l: term list; term list] ^ match l {
-  empty    ^ empty,
+  ∅        ^ ∅,
   t ‥ rest ^ (t tag_start) ‥ rest
 }
 
@@ -193,8 +191,8 @@ let tag_row: [l: term list; term list] ^ (
     none              ^ l,
     (before ⸴ t) some ^
       ((t atom_is ';') ⊓ ((before is_empty) ∁)) if
-        ((((before tag_last alternative_end) tag_columns) tag_first) ·
-          (t ‥ empty)) l
+        ((((before tag_last alternative_end) tag_columns) tag_first) · (t ‥ ∅))
+        l
   }
   yield match l part_at '^' {
     none                      ^ of_alternative,
@@ -215,12 +213,12 @@ let tag_member: [l: term list; term list] ^ match l {
 
 # a row's `;` endeth one alternative and beginneth the next.
 let alternatives: [l, so_far: term list; (term list) list] ^ match l {
-  empty ^ match so_far {
-    empty ^ empty,
-    _     ^ (so_far reverse) ‥ empty
+  ∅ ^ match so_far {
+    ∅ ^ ∅,
+    _ ^ (so_far reverse) ‥ ∅
   },
   t ‥ rest ^
-    (t atom_is ';') if (((t ‥ so_far) reverse) ‥ (rest alternatives empty))
+    (t atom_is ';') if (((t ‥ so_far) reverse) ‥ (rest alternatives ∅))
       (rest alternatives (t ‥ so_far))
 }
 
@@ -252,9 +250,9 @@ let term_doc: [t: term; at: place; doc] ^ match t {
 # there is no space inside a name such as `x.field` or `@A`, within brackets, or
 # before a mark that endeth what it followeth.
 let glued: [a, b: leaf_text; 𝟚] ^ <{⊔,
-  a is_sign_in >{‥, '(', '[', '{', '@', '.', empty},
+  a is_sign_in >{‥, '(', '[', '{', '@', '.', ∅},
   a is_brace,
-  b is_sign_in >{‥, ')', ']', '}', ',', ';', ':', '.', empty}
+  b is_sign_in >{‥, ')', ']', '}', ',', ';', ':', '.', ∅}
 }
 
 # the terms of one item: each space may break, filling lines, except after `:`
@@ -272,7 +270,7 @@ let sequence_doc: [l: term list; doc] ^ (
     _        ^ nay
   }
   let go: [l: term list; earlier: leaf_text option; at: place; doc] ^ match l {
-    empty    ^ nothing,
+    ∅        ^ nothing,
     t ‥ rest ^ (
       let d ^ t term_doc at
       let b ^ t first_text
@@ -282,7 +280,7 @@ let sequence_doc: [l: term list; doc] ^ (
           (a glued b) if d
             (<{⊔,
               (at is_ordinary) ∁,
-              a is_sign_in >{‥, ':', '$', empty},
+              a is_sign_in >{‥, ':', '$', ∅},
               b opens_brace
             } if (gap beside d) ((2 indented (line beside d)) grouped))
       }) beside (rest go ((t last_text) some) (t place_after at))
@@ -296,9 +294,9 @@ let sequence_doc: [l: term list; doc] ^ (
 let opens_block: [l: term list; 𝟚] ^ match l {
   t ‥ _ ^ match t {
     x bracket _ holds _ ^ (x opens_brace) ⊔ holds,
-    x atom              ^ x is_sign_in >{‥, 'match', 'comatch', empty}
+    x atom              ^ x is_sign_in >{‥, 'match', 'comatch', ∅}
   },
-  empty ^ nay
+  ∅ ^ nay
 }
 
 let annotation_doc: [x: leaf_text; l: term list; doc] ^ >{beside,
@@ -313,7 +311,7 @@ let annotation_doc: [x: leaf_text; l: term list; doc] ^ >{beside,
 # outside the group, so the binding need fit only up to the block's opening.
 # without `^`, the annotation stayeth beside the name and wrappeth.
 let binding_doc: [l: term list; doc option] ^ (
-  let binders ^ >{‥, 'let', 'fast', 'axiom', empty}
+  let binders ^ >{‥, 'let', 'fast', 'axiom', ∅}
   let parted ^ l part_while (_ atom_in ('show' ‥ binders))
   let keywords ^ parted project₀
   let with_body: [named: doc; x: leaf_text; right: term list; doc]
@@ -329,7 +327,7 @@ let binding_doc: [l: term list; doc option] ^ (
           (right is_empty) if nothing (gap beside (right sequence_doc))
         })) grouped)
   let of_name: [name: term; rest: term list; doc] ^ (
-    let head ^ (keywords · (name ‥ empty)) sequence_doc
+    let head ^ (keywords · (name ‥ ∅)) sequence_doc
     let named: [x: leaf_text; l: term list; doc]
       ^ (head beside (2 indented (line_soft beside (x annotation_doc l))))
         grouped
@@ -349,7 +347,7 @@ let binding_doc: [l: term list; doc option] ^ (
     name ‥ rest ^
       ((keywords find (_ atom_in binders)) is_some) if
         ((name of_name rest) some) none,
-    empty ^ none
+    ∅ ^ none
   }
 )
 
@@ -369,14 +367,14 @@ let arrow_doc: [l: term list; doc] ^ match l part_at '^' {
 
 # the comments before an item stand at the item's own indentation.
 let hoisted: [l: term list; doc ∧ (term list)] ^ match l {
-  empty    ^ nothing ⸴ empty,
+  ∅        ^ nothing ⸴ ∅,
   t ‥ rest ^
     (((t first_text).leading) comment_docs) ⸴
       ((t change_first {
         x ^ comatch leaf_text {
           text     ^ x.text,
           token    ^ x.token,
-          leading  ^ empty,
+          leading  ^ ∅,
           trailing ^ x.trailing,
           before   ^ x.before,
           after    ^ x.after
@@ -418,10 +416,10 @@ let bracket_doc
     body_comatch ^ yea,
     _            ^ nay
   } let all: (doc list) ^ (is_declared if ((k.items) ¨ tag_member) (k.items)) ¨ item_doc let several ^ 1 ⊏ ((k.items) cardinality) let after_first: [each_one: [doc; doc]; doc] ^ match all {
-    empty    ^ nothing,
+    ∅        ^ nothing,
     d ‥ rest ^ d beside ((rest ¨ each_one) docs)
   } let block: [padded, forced: 𝟚; doc] ^ (let edge ^ padded if line line_soft let body ^ >{beside, opening, 2 indented (edge beside ((line beside) after_first)), edge, closing} yield (forced if (body broken) (body grouped)) from_line) yield match all {
-    empty    ^ opening beside closing,
+    ∅        ^ opening beside closing,
     d ‥ rest ^
       (x is_sign '[') if >{beside,
         opening,
@@ -469,23 +467,23 @@ let contents_of: [l: branch list; contents] ^ (
   # each marked branch, with the separators after it.
   let groups: [l: branch list; now: (branch list) option; (branch list) list]
     ^ match l {
-      empty ^ match now {
-        none   ^ empty,
-        k some ^ (k reverse) ‥ empty
+      ∅ ^ match now {
+        none   ^ ∅,
+        k some ^ (k reverse) ‥ ∅
       },
       b ‥ rest ^ match now {
-        none   ^ rest groups ((b ‥ empty) some),
+        none   ^ rest groups ((b ‥ ∅) some),
         k some ^
-          (b is_marked) if ((k reverse) ‥ (rest groups ((b ‥ empty) some)))
+          (b is_marked) if ((k reverse) ‥ (rest groups ((b ‥ ∅) some)))
             (rest groups ((b ‥ k) some))
       }
     }
   let terms_in: [l: branch list; term list] ^ (l ¨ {b: branch ^ b.terms}) flat
   let expanded: [l: branch list; (term list) list] ^ match l {
-    empty ^ empty,
+    ∅     ^ ∅,
     b ‥ _ ^
-      (b is_region region_row) if (((l terms_in) alternatives empty) ¨ tag_row)
-        ((l terms_in) ‥ empty)
+      (b is_region region_row) if (((l terms_in) alternatives ∅) ¨ tag_row)
+        ((l terms_in) ‥ ∅)
   }
   let holds: [r: region; 𝟚] ^ (l find (_ is_region r)) is_some
   yield ((l find is_marked) is_some) if
@@ -494,15 +492,15 @@ let contents_of: [l: branch list; contents] ^ (
       holds_declared ^ region_declaration holds,
       holds_rows     ^ region_row holds
     }) (comatch { items ^ match l {
-      empty ^ empty,
-      _     ^ (l terms_in) ‥ empty
+      ∅ ^ ∅,
+      _ ^ (l terms_in) ‥ ∅
     }, holds_declared ^ nay, holds_rows ^ nay })
 )
 
 let tree_branch: [t: tree; branch] ^ {
   before, p, after ^ comatch {
     region ^ none,
-    terms  ^ ((before text_of p after) atom) ‥ empty
+    terms  ^ ((before text_of p after) atom) ‥ ∅
   }
 } tree_fold {
   r, l: branch list ^ (
@@ -512,15 +510,14 @@ let tree_branch: [t: tree; branch] ^ {
     }
     yield match r {
       region_bracket ^ match l {
-        empty    ^ plain,
+        ∅        ^ plain,
         a ‥ rest ^ match rest parted_end, (a.terms) {
-          (inner ⸴ z) some, (x atom) ‥ empty ^ match z.terms {
-            (y atom) ‥ empty ^ (
+          (inner ⸴ z) some, (x atom) ‥ ∅ ^ match z.terms {
+            (y atom) ‥ ∅ ^ (
               let k ^ inner contents_of
               yield comatch branch {
                 region ^ region_bracket some,
-                terms  ^
-                  (x bracket y (k.holds_declared) (x bracket_doc k)) ‥ empty
+                terms  ^ (x bracket y (k.holds_declared) (x bracket_doc k)) ‥ ∅
               }
             ),
             _ ^ plain
@@ -540,18 +537,18 @@ let tree_branch: [t: tree; branch] ^ {
 # line is never split.
 let header_doc: [l: term list; doc] ^ (
   let clauses: [l, so_far: term list; (term list) list] ^ match l {
-    empty    ^ (so_far reverse) ‥ empty,
+    ∅        ^ (so_far reverse) ‥ ∅,
     t ‥ rest ^
-      (t atom_is ',') if (((t ‥ so_far) reverse) ‥ (rest clauses empty))
+      (t atom_is ',') if (((t ‥ so_far) reverse) ‥ (rest clauses ∅))
         (rest clauses (t ‥ so_far))
   }
   yield match l part_at ':' {
     none                        ^ l sequence_doc,
     (before ⸴ (x ⸴ after)) some ^ match after {
       signature ‥ (t ‥ rest) ^
-        ((before find (_ atom_in >{‥, 'class', 'bundle', empty})) is_some) if
-          (((before · ((x atom) ‥ (signature ‥ empty))) sequence_doc) beside
-            ((((t ‥ rest) clauses empty) ¨ {
+        ((before find (_ atom_in >{‥, 'class', 'bundle', ∅})) is_some) if
+          (((before · ((x atom) ‥ (signature ‥ ∅))) sequence_doc) beside
+            ((((t ‥ rest) clauses ∅) ¨ {
               parent ^ (2 indented (line beside (parent sequence_doc))) grouped
             }) docs)) (l sequence_doc),
       _ ^ l sequence_doc
@@ -562,7 +559,7 @@ let header_doc: [l: term list; doc] ^ (
 let declaration_doc: [l: term list; doc] ^ match l hoisted {
   comments ⸴ inner ^ (
     let is_family: [t: term; 𝟚]
-      ^ t atom_in >{‥, 'type', 'bundle', 'class', 'bizen', empty}
+      ^ t atom_in >{‥, 'type', 'bundle', 'class', 'bizen', ∅}
     let declares: 𝟚 ^ match inner {
       a ‥ (b ‥ _) ^ (a is_family) ⊔ ((a atom_is 'show') ⊓ (b is_family)),
       _           ^ nay
@@ -582,23 +579,32 @@ let declaration_doc: [l: term list; doc] ^ match l hoisted {
   )
 }
 
+# whether two neighbouring declarations stand without a blank line between
+# them: two brings, or two `have`s.
+let is_joined: [before, d: term list; 𝟚] ^ match before, d {
+  t ‥ _, u ‥ _ ^
+    ((t atom_is 'bring') ⊓ (u atom_is 'bring')) ⊔
+      ((t atom_is 'have') ⊓ (u atom_is 'have')),
+  _, _ ^ nay
+}
+
 let is_bring: [l: term list; 𝟚] ^ match l {
   t ‥ _ ^ t atom_is 'bring',
-  empty ^ nay
+  ∅     ^ nay
 }
 
 let codes_precede: [a, b: unicode list; 𝟚] ^ match a {
-  empty  ^ yea,
+  ∅      ^ yea,
   c ‥ a′ ^ match b {
-    empty  ^ nay,
+    ∅      ^ nay,
     d ‥ b′ ^ (c ≍ d) if (a′ codes_precede b′) (c ⊑ d)
   }
 }
 
 let texts_precede: [a, b: string list; 𝟚] ^ match a {
-  empty  ^ yea,
+  ∅      ^ yea,
   s ‥ a′ ^ match b {
-    empty  ^ nay,
+    ∅      ^ nay,
     t ‥ b′ ^
       (s ≍ t) if (a′ texts_precede b′)
         ((s to @(unicode list)) codes_precede (t to @(unicode list)))
@@ -612,35 +618,35 @@ let by_path: [l: (term list) list; (term list) list] ^ (
 
 # consecutive brings, gathered in `now`, are sorted by path.
 let brings_sorted: [l, now: (term list) list; (term list) list] ^ match l {
-  empty    ^ (now reverse) by_path,
+  ∅        ^ (now reverse) by_path,
   d ‥ rest ^
     (d is_bring) if (rest brings_sorted (d ‥ now))
-      (((now reverse) by_path) · (d ‥ (rest brings_sorted empty)))
+      (((now reverse) by_path) · (d ‥ (rest brings_sorted ∅)))
 }
 
-# one blank line between declarations, and none between brings.
+# one blank line between declarations, and none between brings or `have`s.
 let declarations_laid
-  : [l: (term list) list; after_bring: 𝟚 option; (laid list) list]
+  : [l: (term list) list; before: (term list) option; (laid list) list]
   ^ match l {
-    empty    ^ empty,
-    d ‥ rest ^ >{·, match after_bring {
-      none     ^ empty,
-      yes some ^ (yes ⊓ (d is_bring)) if empty (empty ‥ empty)
-    }, (d declaration_doc) lines_laid, rest declarations_laid ((d is_bring) some)}
+    ∅        ^ ∅,
+    d ‥ rest ^ >{·, match before {
+      none   ^ ∅,
+      b some ^ (b is_joined d) if ∅ (∅ ‥ ∅)
+    }, (d declaration_doc) lines_laid, rest declarations_laid (d some)}
   }
 
 let laid_text: [l: tree list; string] ^ (let found ^ (l ¨ {t: tree ^ match t {
-  region_declaration node _ _ ^ ((t tree_branch).terms) ‥ empty,
-  _                           ^ empty
+  region_declaration node _ _ ^ ((t tree_branch).terms) ‥ ∅,
+  _                           ^ ∅
 }}) flat let closing ^ (l ¨ {t: tree ^ match t {
   leading leaf none _ ^ leading comments,
-  _                   ^ empty
-}}) flat let lines ^ (found brings_sorted empty) declarations_laid none yield (lines · ((closing is_empty) if empty ((lines is_empty) if ((closing comment_docs) lines_laid) (empty ‥ ((closing comment_docs) lines_laid))))) lines_text)
+  _                   ^ ∅
+}}) flat let lines ^ (found brings_sorted ∅) declarations_laid none yield (lines · ((closing is_empty) if ∅ ((lines is_empty) if ((closing comment_docs) lines_laid) (∅ ‥ ((closing comment_docs) lines_laid))))) lines_text)
 
 # the texts of a source's tokens, in order.
 let token_texts: [l: piece list; string list] ^ (l ¨ {p: piece ^ match p.kind {
-  _ lexeme ^ (p.text) ‥ empty,
-  _        ^ empty
+  _ lexeme ^ (p.text) ‥ ∅,
+  _        ^ ∅
 }}) flat
 
 let is_text_before: [a, b: string; 𝟚]
@@ -650,19 +656,18 @@ let is_text_before: [a, b: string; 𝟚]
 # its words.
 let comment_words: [l: piece list; string list] ^ (
   let word_done: [now: unicode list; string list]
-    ^ (now is_empty) if empty (((now reverse) to @string) ‥ empty)
+    ^ (now is_empty) if ∅ (((now reverse) to @string) ‥ ∅)
   let split: [l, now: unicode list; string list] ^ match l {
-    empty    ^ now word_done,
+    ∅        ^ now word_done,
     c ‥ rest ^
-      (c is_space) if ((now word_done) · (rest split empty))
-        (rest split (c ‥ now))
+      (c is_space) if ((now word_done) · (rest split ∅)) (rest split (c ‥ now))
   }
   yield
     (l ¨ {
       p: piece ^
         (p is_comment) if
-          ((((p.text to @(unicode list)) part_while (_ ≍ `#)) project₁) split
-            empty) empty
+          ((((p.text to @(unicode list)) part_while (_ ≍ `#)) project₁) split ∅)
+          ∅
     }) flat
 )
 
@@ -695,5 +700,5 @@ let main: 𝟙 effect
     content inject₁ ^ ((match content tidied {
       message inject₀ ^ >{·, 'tidy error: ', message, '\10;'},
       s inject₁       ^ s
-    }) often~write) often~then ('\0;' write_line)
+    }) often~write) then ('\0;' write_line)
   }}}

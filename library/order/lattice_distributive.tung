@@ -8,8 +8,8 @@ bring order/order_total_decidable.tung
 bring order/semilattice_lower.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓,
-  ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊓, ⊓_≤_fore, ⊓_≤_hind, ≤_⊓, ⊔, ≤_⊔_fore,
+  ≤_⊔_hind, ⊔_≤
 
 ## a lattice whose meet and join distribute over each other.
 show class lattice_distributive: [carrier: *; *] carrier lattice {
@@ -24,26 +24,24 @@ bizen: [@: codomain lattice_distributive; @domain: *;
 bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_≤;
   carrier lattice_distributive] { a ⊓_⊔ b c ^ (b ⊑ c) inspect {
     yea, k₀ ^ (a ⊑ b) inspect {
-      yea, k₁ ^ <{transit,
-        a ⊓_yea c (a ⊑_yea_transit b c k₁ k₀),
-        (a ⊓_yea a (a ⊑_reflect)) symmetry,
-        {d ^ (a ⊑ d) if d a} leibnitz
-          ((a ⊓_yea c (a ⊑_yea_transit b c k₁ k₀)) symmetry)
+      yea, k₁ ^ <{=·,
+        a ⊓_yea c (k₁ ⊑· k₀),
+        (a ⊓_yea a (a ⊑1)) =/,
+        ((a ⊓_yea c (k₁ ⊑· k₀)) =/) =¨ {d ^ (a ⊑ d) if d a}
       },
       nay, k₁ ^ (a ⊑ c) inspect {
-        yea, _ ^ (b ⊔_yea a (a ⊑_flip b k₁)) symmetry,
-        nay, _ ^ (b ⊔_yea c k₀) symmetry
+        yea, _ ^ (b ⊔_yea a (a ⊑_flip b k₁)) =/,
+        nay, _ ^ (b ⊔_yea c k₀) =/
       }
     },
     nay, k₀ ^ (a ⊑ b) inspect {
       yea, _ ^ (a ⊑ c) inspect {
-        yea, _  ^ (a ⊓_yea a (a ⊑_reflect)) symmetry,
-        nay, k₂ ^ (a ⊔_nay c k₂) symmetry
+        yea, _  ^ (a ⊓_yea a (a ⊑1)) =/,
+        nay, k₂ ^ (a ⊔_nay c k₂) =/
       },
       nay, k₁ ^ (a ⊑ c) inspect {
-        yea, k₂ ^ match (k₀ symmetry) transit (b ⊑_yea_transit a c
-          (a ⊑_flip b k₁) k₂) {},
-        nay, _ ^ (b ⊔_nay c k₀) symmetry
+        yea, k₂ ^ match (k₀ =/) =· ((a ⊑_flip b k₁) ⊑· k₂) {},
+        nay, _  ^ (b ⊔_nay c k₀) =/
       }
     }
   } }
@@ -52,16 +50,15 @@ bizen: [@: carrier order_total_decidable; @: carrier order; @: carrier ⊑_to_�
 show let ⊔_⊓
   : [@: carrier lattice_distributive; a, b, c: carrier;
     (a ⊔ (b ⊓ c)) = ((a ⊔ b) ⊓ (a ⊔ c))]
-  ^ >{transit,
-    (_ ⊔ (b ⊓ c)) leibnitz ((a ⊔_⊓_swallow c) symmetry),
+  ^ >{=·,
+    ((a ⊔_⊓_swallow c) =/) =¨ (_ ⊔ (b ⊓ c)),
     a ⊔_⊔ (a ⊓ c) (b ⊓ c),
-    (a ⊔ _) leibnitz >{transit,
-      (_ ⊔ (b ⊓ c)) leibnitz (a ⊓_commute c),
-      ((c ⊓ a) ⊔ _) leibnitz (b ⊓_commute c),
-      (c ⊓_⊔ a b) symmetry,
+    >{=·,
+      (a ⊓_commute c) =¨ (_ ⊔ (b ⊓ c)),
+      (b ⊓_commute c) =¨ ((c ⊓ a) ⊔),
+      (c ⊓_⊔ a b) =/,
       c ⊓_commute (a ⊔ b)
-    },
-    (_ ⊔ ((a ⊔ b) ⊓ c)) leibnitz
-      ((((a ⊔ b) ⊓_commute a) transit (a ⊓_⊔_swallow b)) symmetry),
-    ((a ⊔ b) ⊓_⊔ a c) symmetry
+    } =¨ (a ⊔),
+    ((((a ⊔ b) ⊓_commute a) =· (a ⊓_⊔_swallow b)) =/) =¨ (_ ⊔ ((a ⊔ b) ⊓ c)),
+    ((a ⊔ b) ⊓_⊔ a c) =/
   }

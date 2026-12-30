@@ -28,13 +28,13 @@ show let pullback
 ## square.
 show let square
   : [@: object category; @a₀, @a₁, @a₂, @b: object; @f: a₀ → a₂; @g: a₁ → a₂;
-    h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g); (f diagram g) cone]
+    h₀: b → a₀; h₁: b → a₁; agree: (h₀ →· f) = (h₁ →· g); (f diagram g) cone]
   ^ {
     yea ^ h₀,
     nay ^ h₁
-  } cone_make {_ ^ h₀ ▽ f} {@a, @_, _ ^ match a {
-    yea ^ reflect,
-    nay ^ agree symmetry
+  } cone_make {_ ^ h₀ →· f} {@a, @_, _ ^ match a {
+    yea ^ =1,
+    nay ^ agree =/
   }}
 
 ## a pullback built from its projections `project₀` and `project₁`, which
@@ -43,31 +43,31 @@ show let square
 show let make
   : [@: object category; @a₀, @a₁, @a₂: object; @f: a₀ → a₂; @g: a₁ → a₂;
     apex: object; project₀: apex → a₀; project₁: apex → a₁;
-    agree: (project₀ ▽ f) = (project₁ ▽ g);
-    factor: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
+    agree: (project₀ →· f) = (project₁ →· g);
+    factor: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ →· f) = (h₁ →· g);
       b → apex];
-    factor_▽₀: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
-      ((h₀ factor h₁ agree) ▽ project₀) = h₀];
-    factor_▽₁: [@b: object; h₀: b → a₀; h₁: b → a₁; agree: (h₀ ▽ f) = (h₁ ▽ g);
-      ((h₀ factor h₁ agree) ▽ project₁) = h₁];
+    factor_→·₀: [@b: object; h₀: b → a₀; h₁: b → a₁;
+      agree: (h₀ →· f) = (h₁ →· g); ((h₀ factor h₁ agree) →· project₀) = h₀];
+    factor_→·₁: [@b: object; h₀: b → a₀; h₁: b → a₁;
+      agree: (h₀ →· f) = (h₁ →· g); ((h₀ factor h₁ agree) →· project₁) = h₁];
     factor_unique: [@b: object; k₀, k₁: b → apex;
-      agree₀: (k₀ ▽ project₀) = (k₁ ▽ project₀);
-      agree₁: (k₀ ▽ project₁) = (k₁ ▽ project₁); k₀ = k₁]; f pullback g]
+      agree₀: (k₀ →· project₀) = (k₁ →· project₀);
+      agree₁: (k₀ →· project₁) = (k₁ →· project₁); k₀ = k₁]; f pullback g]
   ^ (
     let agreement
       : [d: (f diagram g) cone;
-        ((d.project @(yea source)) ▽ f) = ((d.project @(nay source)) ▽ g)]
-      ^ (only (d.natural @(yea source) @(only target))) transit
-        ((only (d.natural @(nay source) @(only target))) symmetry)
+        ((d.project @(yea source)) →· f) = ((d.project @(nay source)) →· g)]
+      ^ (only (d.natural @(yea source) @(only target))) =·/
+        (only (d.natural @(nay source) @(only target)))
     yield (project₀ square project₁ agree) shape~make {_ ^ yea} {_ ^ only} {
       d ^
         (d.project @(yea source)) factor (d.project @(nay source)) (d agreement)
     } {
       d, yea ^
-        (d.project @(yea source)) factor_▽₀ (d.project @(nay source))
+        (d.project @(yea source)) factor_→·₀ (d.project @(nay source))
           (d agreement),
       d, nay ^
-        (d.project @(yea source)) factor_▽₁ (d.project @(nay source))
+        (d.project @(yea source)) factor_→·₁ (d.project @(nay source))
           (d agreement)
     } {@_, k₀, k₁, agree ^ k₀ factor_unique k₁ (yea agree) (nay agree)}
   )

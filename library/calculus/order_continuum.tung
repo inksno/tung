@@ -7,9 +7,9 @@ bring order/preorder.tung
 ## `ℝ quotient ≈` hath an `order` of its own, which useth no classical
 ## law.
 show let to_order: [@: R continuum; R order] ^ comatch {
-  a ≤ b                 ^ (b + (a -)) nonnegative,
-  a ≤_is_proposition b  ^ (b + (a -)) nonnegative_is_proposition,
-  ≤_reflect             ^ bound~≤_reflect,
-  _ ≤_transit _ _ ab bc ^ ab bound~≤_transit bc,
-  ≤_=                   ^ equal_from
+  a ≤ b                ^ (b +- a) nonnegative,
+  a ≤_is_proposition b ^ (b +- a) nonnegative_is_proposition,
+  ≤1                   ^ bound~≤1,
+  ab ≤· bc             ^ ab bound~≤· bc,
+  ≤_=                  ^ equal_from
 }

@@ -142,7 +142,7 @@ solveDeterminedInstances environment names = E.repeatProgress do
 -- annotation made try local requirements and then fallback bizens, so
 -- `f mono` for a function `f` nameth the category on functions while the
 -- body is checked. a class with a fallback goeth before the others: in
--- `(f ▽ g) continuous` the category of `▽` telleth the type whose topology is
+-- `(f →· g) continuous` the category of `→·` telleth the type whose topology is
 -- sought, where the only local topology would be a guess. goals that waited before the annotation wait on for the
 -- enclosing declaration.
 settleAnnotation :: K.Environment -> Names -> Elaboration a -> Elaboration a

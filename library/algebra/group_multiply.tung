@@ -2,7 +2,9 @@ bring algebra/hath_reciprocate.tung
 bring algebra/monoid_multiply.tung
 bring equal.tung
 
-show ·, ·_·, one, one_·, ·_one, /, /·
+show ·, ·_·, one, one_·, ·_one, /, /·, ·/
+
+have carrier group_·
 
 ## multiplicative group.
 show class group_·: [carrier: *; *] carrier monoid_·, carrier hath_/ {
@@ -11,105 +13,91 @@ show class group_·: [carrier: *; *] carrier monoid_·, carrier hath_/ {
 
 ## an inverse on the hind side is one on the fore side too, since the inverse
 ## hath an inverse itself.
-show let /_·: [@: carrier group_·; a: carrier; ((a /) · a) = one] ^ >{transit,
-  (((a /) · a) ·_one) symmetry,
-  (((a /) · a) ·) leibnitz (((a /) ·_/) symmetry),
+show let /_·: [a: carrier; ((a /) · a) = one] ^ >{=·,
+  (((a /) · a) ·_one) =/,
+  (((a /) ·_/) =/) =¨ (((a /) · a) ·),
   (a /) ·_· a ((a /) · ((a /) /)),
-  ((a /) ·) leibnitz ((a ·_· (a /) ((a /) /)) symmetry),
-  {b ^ (a /) · (b · ((a /) /))} leibnitz (a ·_/),
-  ((a /) ·) leibnitz (((a /) /) one_·),
+  ((a ·_· (a /) ((a /) /)) =/) =¨ ((a /) ·),
+  (a ·_/) =¨ {b ^ >{·, a /, b, (a /) /}},
+  (((a /) /) one_·) =¨ ((a /) ·),
   (a /) ·_/
 }
 
 ## a value that leaveth every value alone is `one`.
-show let one_unique
-  : [@: carrier group_·; e: carrier; leaving: [a: carrier; (e · a) = a];
-    e = one]
-  ^ ((e ·_one) symmetry) transit (one leaving)
+show let one_unique: [e: carrier; leaving: [a: carrier; (e · a) = a]; e = one]
+  ^ (e ·_one) =/· (one leaving)
 
 ## a fore factor that undoeth `a` is its inverse.
-show let /_unique
-  : [@: carrier group_·; a, b: carrier; undoing: (b · a) = one; b = (a /)]
-  ^ >{transit,
-    (b ·_one) symmetry,
-    (b ·) leibnitz ((a ·_/) symmetry),
-    (b ·_· a (a /)) symmetry,
-    (_ · (a /)) leibnitz undoing,
-    (a /) one_·
-  }
+show let /_unique: [a, b: carrier; undoing: (b · a) = one; b = (a /)] ^ >{=·,
+  (b ·_one) =/,
+  ((a ·_/) =/) =¨ (b ·),
+  (b ·_· a (a /)) =/,
+  undoing =¨ (_ · (a /)),
+  (a /) one_·
+}
 
 ## the same products with one fore factor have the same hind factors.
-show let ·_cancel
-  : [@: carrier group_·; a, b, c: carrier; equal: (a · b) = (a · c); b = c]
-  ^ >{transit,
-    (b one_·) symmetry,
-    (_ · b) leibnitz ((a /_·) symmetry),
-    (a /) ·_· a b,
-    ((a /) · _) leibnitz equal,
-    ((a /) ·_· a c) symmetry,
-    (_ · c) leibnitz (a /_·),
-    c one_·
-  }
+show let ·_cancel: [a, b, c: carrier; equal: (a · b) = (a · c); b = c] ^ >{=·,
+  (b one_·) =/,
+  ((a /_·) =/) =¨ (_ · b),
+  (a /) ·_· a b,
+  equal =¨ ((a /) ·),
+  ((a /) ·_· a c) =/,
+  (a /_·) =¨ (_ · c),
+  c one_·
+}
 
 ## the same products with one hind factor have the same fore factors.
-show let cancel_·
-  : [@: carrier group_·; a, b, c: carrier; equal: (b · a) = (c · a); b = c]
-  ^ >{transit,
-    (b ·_one) symmetry,
-    (b ·) leibnitz ((a ·_/) symmetry),
-    (b ·_· a (a /)) symmetry,
-    (_ · (a /)) leibnitz equal,
-    c ·_· a (a /),
-    (c ·) leibnitz (a ·_/),
-    c ·_one
-  }
+show let cancel_·: [a, b, c: carrier; equal: (b · a) = (c · a); b = c] ^ >{=·,
+  (b ·_one) =/,
+  ((a ·_/) =/) =¨ (b ·),
+  (b ·_· a (a /)) =/,
+  equal =¨ (_ · (a /)),
+  c ·_· a (a /),
+  (a ·_/) =¨ (c ·),
+  c ·_one
+}
 
 ## the inverse of an inverse is the value.
-show let /_/: [@: carrier group_·; a: carrier; ((a /) /) = a]
-  ^ ((a /) /_unique a (a ·_/)) symmetry
+show let /_/: [a: carrier; ((a /) /) = a] ^ ((a /) /_unique a (a ·_/)) =/
 
 ## `one` is its own inverse.
 show let one_/: [@: carrier group_·; (one /) = one]
-  ^ (one /_unique one (one one_·)) symmetry
+  ^ (one /_unique one (one one_·)) =/
 
 ## the inverse of a product is the product of the inverses, turned around.
-show let /_over_·
-  : [@: carrier group_·; a, b: carrier; ((a · b) /) = ((b /) · (a /))]
-  ^ ((a · b) /_unique ((b /) · (a /)) >{transit,
+show let /_over_·: [a, b: carrier; ((a · b) /) = ((b /) · (a /))]
+  ^ ((a · b) /_unique ((b /) · (a /)) >{=·,
     (b /) ·_· (a /) (a · b),
-    ((b /) · _) leibnitz (((a /) ·_· a b) symmetry),
-    {c ^ (b /) · (c · b)} leibnitz (a /_·),
-    ((b /) · _) leibnitz (b one_·),
+    (((a /) ·_· a b) =/) =¨ ((b /) ·),
+    (a /_·) =¨ {c ^ (b /) · (c · b)},
+    (b one_·) =¨ ((b /) ·),
     b /_·
-  }) symmetry
+  }) =/
 
 ## a value over itself is `one`.
-show let /·_cancel: [@: carrier group_·; a: carrier; (a /· a) = one] ^ a /_·
+show let /·_cancel: [a: carrier; (a /· a) = one] ^ a /_·
 
 ## a ratio of `one` joineth its two values.
-show let /·_one
-  : [@: carrier group_·; a, b: carrier; at_one: (a /· b) = one; a = b]
-  ^ (
-    let undone: (a /) = (b /) ^ b /_unique (a /) at_one
-    yield >{transit, (a /_/) symmetry, / leibnitz undone, b /_/}
-  )
+show let /·_one: [a, b: carrier; at_one: (a /· b) = one; a = b] ^ (
+  let undone: (a /) = (b /) ^ b /_unique (a /) at_one
+  yield >{=·, (a /_/) =/, undone =¨ /, b /_/}
+)
 
 ## reciprocating a ratio swappeth its sides.
-show let /·_/: [@: carrier group_·; a, b: carrier; ((a /· b) /) = (b /· a)]
-  ^ ((a /) /_over_· b) transit (((b /) · _) leibnitz (a /_/))
+show let /·_/: [a, b: carrier; ((a /· b) /) = (b /· a)]
+  ^ ((a /) /_over_· b) =· ((a /_/) =¨ ((b /) ·))
 
 ## two consecutive ratios multiply to the outer ratio.
-show let /·_transit
-  : [@: carrier group_·; a, b, c: carrier; ((a /· b) · (b /· c)) = (a /· c)]
-  ^ >{transit,
+show let /·_transit: [a, b, c: carrier; ((a /· b) · (b /· c)) = (a /· c)]
+  ^ >{=·,
     (a /) ·_· b ((b /) · c),
-    ((a /) ·) leibnitz >{transit,
-      (b ·_· (b /) c) symmetry,
-      (_ · c) leibnitz (b ·_/),
-      c one_·
-    }
+    >{=·, (b ·_· (b /) c) =/, (b ·_/) =¨ (_ · c), c one_·} =¨ ((a /) ·)
   }
 
 ## dividing the fore factor from a product leaveth the hind.
-show let /·_·_hind: [@: carrier group_·; a, b: carrier; (a /· (a · b)) = b]
-  ^ >{transit, ((a /) ·_· a b) symmetry, (_ · b) leibnitz (a /_·), b one_·}
+show let /·_·_hind: [a, b: carrier; (a /· (a · b)) = b] ^ >{=·,
+  ((a /) ·_· a b) =/,
+  (a /_·) =¨ (_ · b),
+  b one_·
+}

@@ -34,6 +34,7 @@ import Tung.Source.Dictionary (Member (..), membersOf)
 import Tung.Source.Environment
 import Tung.Source.Error (CompileFailure (..), FailureKind (..))
 import Tung.Source.Error qualified as Error
+import Tung.Source.Have (shareInputs)
 import Tung.Source.Instance (sameInstance)
 import Tung.Source.Parse (SourceSnapshot (..))
 import Tung.Source.Syntax
@@ -93,7 +94,8 @@ importEdges declarations = [(span, importPath) | (span, ImportDeclaration {impor
 compileModule :: CheckDeclarations -> ModuleId -> [(Maybe SourceSpan, Declaration)] -> Map.Map String SourceProgram -> Either CompileFailure SourceProgram
 compileModule check owner declarations compiled = do
   initial <- moduleEnvironment declarations compiled
-  batches <- orderDeclarations initial declarations
+  sharing <- first (\(span, message) -> CompileFailure CheckFailure Nothing span message []) (shareInputs (globalNames initial) declarations)
+  batches <- orderDeclarations initial sharing
   let insert program batch = Error.compilationFailure CheckFailure (check owner program batch)
   internProgram (globals (sourceEnvironment initial)) <$> foldM insert initial batches
 
@@ -104,7 +106,8 @@ recoverModule :: (ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)]
 recoverModule check owner declarations compiled = do
   let available = [entry | entry@(_, declaration) <- declarations, case declaration of ImportDeclaration {importPath} -> Map.member importPath compiled; _ -> True]
   initial <- either (const Nothing) Just (moduleEnvironment available compiled)
-  groups <- either (const Nothing) Just (declarationGroups initial available)
+  sharing <- either (const Nothing) Just (shareInputs (globalNames initial) available)
+  groups <- either (const Nothing) Just (declarationGroups initial sharing)
   let step (program, chunks, rejected) DeclarationGroup {..} =
         case groupFailure of
           Nothing

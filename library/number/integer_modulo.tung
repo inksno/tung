@@ -20,6 +20,8 @@ bring number/natural.tung
 bring number/natural_division.tung
 bring order/order_decidable.tung
 
+have carrier ring_commutative
+
 # the integers modulo a number `n`, a commutative ring by
 # `algebra/ring_modulo.tung`, and a field when `n` is prime. a reciprocal is
 # found by bézout's identity, and is lifted to the quotient since a value hath
@@ -29,60 +31,50 @@ bring order/order_decidable.tung
 show let ℤ_modulo: [n: ℕ; *] ^ (n nonnegative) modulo
 
 ## a reciprocal of `s`, where that of zero is zero.
-bundle reciprocal: [@: carrier ring_commutative; s: carrier; *] {
+bundle reciprocal: [s: carrier; *] {
   main: carrier,
   law : ((s = zero) ∧ (main = zero)) ∨ ((main · s) = one)
 }
 
 ## if zero hath a reciprocal in the plain sense, it is zero.
-let unit_zero
-  : [@: carrier ring_commutative; s, b: carrier; zero_s: s = zero;
-    law: (b · s) = one; b = zero]
-  ^ >{equal~transit,
-    (b ·_one) equal~symmetry,
-    (b ·) equal~leibnitz (law equal~symmetry),
-    {c ^ b · (b · c)} equal~leibnitz zero_s,
-    (b ·) equal~leibnitz (b ·_zero),
+let unit_zero: [s, b: carrier; zero_s: s = zero; law: (b · s) = one; b = zero]
+  ^ >{=·,
+    (b ·_one) =/,
+    (law =/) =¨ (b ·),
+    zero_s =¨ {c ^ b · (b · c)},
+    (b ·_zero) =¨ (b ·),
     b ·_zero
   }
 
 ## equal values have one reciprocal.
 let unique
-  : [@: carrier ring_commutative; s, t: carrier; equal: s = t; a: s reciprocal;
-    b: t reciprocal; a.main = b.main]
+  : [s, t: carrier; equal: s = t; a: s reciprocal; b: t reciprocal;
+    a.main = b.main]
   ^ match a.law, b.law {
-    (_ ⸴ zero_a) inject₀, (_ ⸴ zero_b) inject₀ ^
-      zero_a equal~transit (zero_b equal~symmetry),
-    (zero_s ⸴ zero_a) inject₀, law inject₁ ^
-      zero_a equal~transit
-        ((t unit_zero (b.main) ((equal equal~symmetry) equal~transit zero_s)
-          law) equal~symmetry),
+    (_ ⸴ zero_a) inject₀,      (_ ⸴ zero_b) inject₀ ^ zero_a =·/ zero_b,
+    (zero_s ⸴ zero_a) inject₀, law inject₁          ^
+      zero_a =·/ (t unit_zero (b.main) (equal =/· zero_s) law),
     law inject₁, (zero_t ⸴ zero_b) inject₀ ^
-      (s unit_zero (a.main) (equal equal~transit zero_t) law) equal~transit
-        (zero_b equal~symmetry),
-    law inject₁, law′ inject₁ ^ >{equal~transit,
-      (a.main ·_one) equal~symmetry,
-      (a.main ·) equal~leibnitz (law′ equal~symmetry),
-      {c ^ a.main · (b.main · c)} equal~leibnitz (equal equal~symmetry),
-      >{‥, a.main, b.main, s, list~empty} solve (v₀ · (v₁ · v₂))
-        (v₁ · (v₀ · v₂)) equal~reflect,
-      (b.main ·) equal~leibnitz law,
+      (s unit_zero (a.main) (equal =· zero_t) law) =·/ zero_b,
+    law inject₁, law′ inject₁ ^ >{=·,
+      (a.main ·_one) =/,
+      (law′ =/) =¨ (a.main ·),
+      (equal =/) =¨ {c ^ a.main · (b.main · c)},
+      >{‥, a.main, b.main, s, ∅} solve (v₀ · (v₁ · v₂)) (v₁ · (v₀ · v₂)) =1,
+      law =¨ (b.main ·),
       b.main ·_one
     }
   }
 
 ## a value congruent to zero hath the reciprocal zero.
 let from_zero
-  : [@: carrier ring_commutative; n, a: carrier; r: n congruent a zero;
+  : [n, a: carrier; r: n congruent a zero;
     (a quotient~inside) reciprocal @(n modulo)]
-  ^ comatch {
-    main ^ zero,
-    law  ^ ((n congruent_to_= a zero r) ⸴ equal~reflect) inject₀
-  }
+  ^ comatch { main ^ zero, law ^ ((n congruent_to_= a zero r) ⸴ =1) inject₀ }
 
 ## a value with a reciprocal up to congruence hath one in the quotient.
 let from_unit
-  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent (b · a) one;
+  : [n, a, b: carrier; r: n congruent (b · a) one;
     (a quotient~inside) reciprocal @(n modulo)]
   ^ comatch {
     main ^ b quotient~inside,
@@ -91,15 +83,15 @@ let from_unit
 
 let divided
   : [p, m, k: ℕ; law: (p · k) = m; (p nonnegative) congruent (m nonnegative) +0]
-  ^ ((k natural~·_commute p) equal~transit law) rewrite @ℕ @(k · p) @m @{
+  ^ ((k natural~·_commute p) =· law) rewrite @ℕ @(k · p) @m @{
     c ^ (p nonnegative) congruent (c nonnegative) +0
   } ((p nonnegative) multiple (k nonnegative))
 
 ## a value coprime to `n` hath a reciprocal modulo `n`.
 let from_coprime
-  : [@: carrier ring_commutative; n, a: carrier; coprime: a combination n one;
+  : [n, a: carrier; coprime: a combination n one;
     (a quotient~inside) reciprocal @(n modulo)]
-  ^ n from_unit a coprime.fore (a combination~fore_reciprocal n coprime)
+  ^ n from_unit a coprime.fore (a fore_reciprocal n coprime)
 
 ## each natural hath a reciprocal modulo a prime: zero where the prime divideth
 ## it, and otherwise the factor bézout's identity giveth. `either` taketh the
@@ -118,24 +110,23 @@ let natural
   }
 
 ## the reciprocal of a negated value is the negated reciprocal.
-let -_reciprocal
-  : [@: carrier ring_commutative; s: carrier; b: s reciprocal; (s -) reciprocal]
-  ^ comatch { main ^ b.main -, law ^ match b.law {
+let -_reciprocal: [s: carrier; b: s reciprocal; (s -) reciprocal] ^ comatch {
+  main ^ b.main -,
+  law  ^ match b.law {
     (zero_s ⸴ zero_b) inject₀ ^
-      (((- equal~leibnitz zero_s) equal~transit zero_-) ⸴
-        ((- equal~leibnitz zero_b) equal~transit zero_-)) inject₀,
-    law inject₁ ^ ((b.main -_·_- s) equal~transit law) inject₁
-  } }
+      (((zero_s =¨ -) =· zero_-) ⸴ ((zero_b =¨ -) =· zero_-)) inject₀,
+    law inject₁ ^ ((b.main -_·_- s) =· law) inject₁
+  }
+}
 
-## it is moved along `reflect`, since comparing the two values within the
+## it is moved along `=1`, since comparing the two values within the
 ## bundle's type is slow to check.
 let -_inside
-  : [@: carrier ring_commutative; n, a: carrier;
-    b: (a quotient~inside) reciprocal @(n modulo);
+  : [n, a: carrier; b: (a quotient~inside) reciprocal @(n modulo);
     ((a -) quotient~inside) reciprocal @(n modulo)]
-  ^ equal~reflect rewrite @(n modulo) @((a quotient~inside) -) @((a -)
-    quotient~inside) @{q ^ q reciprocal @(n modulo)}
-    ((a quotient~inside) -_reciprocal @(n modulo) b)
+  ^ =1 rewrite @(n modulo) @((a quotient~inside) -) @((a -) quotient~inside) @{
+    q ^ q reciprocal @(n modulo)
+  } ((a quotient~inside) -_reciprocal @(n modulo) b)
 
 let integer
   : [p: ℕ; primality: p prime; a: ℤ;
@@ -149,10 +140,9 @@ let integer
 
 ## reciprocals of the values brought inside, lifted to the quotient.
 let lift
-  : [@: carrier ring_commutative; n: carrier;
-    each: [a: carrier; (a quotient~inside) reciprocal @(n modulo)]; n modulo;
-    n modulo]
-  ^ quotient~squash quotient~out {a ^ (a each).main} {
+  : [n: carrier; each: [a: carrier; (a quotient~inside) reciprocal @(n modulo)];
+    n modulo; n modulo]
+  ^ _ quotient~out quotient~squash {a ^ (a each).main} {
     a, b, r ^
       ((a quotient~inside) unique @(n modulo) (b quotient~inside)
         (n congruent_to_= a b r) (a each) (b each)) =_to_≡
@@ -172,42 +162,37 @@ let multiple_one
   ^ match k {
     m nonnegative ^
       1 <_self
-        (2 ⊑_yea_transit p 1 above
+        (above ⊑·
           (p ∣_⊑ 0
             (comatch {
               factor ^ m,
-              ·_=    ^
-                (p natural~·_commute m) equal~transit
-                  ((magnitude equal~leibnitz equal) equal~symmetry)
+              ·_=    ^ (p natural~·_commute m) =·/ (equal =¨ magnitude)
             }))),
     j next_negative ^ match p {
       0      ^ match above {},
-      _ next ^ match ({c ^ c ≍ +1} equal~leibnitz equal) {}
+      _ next ^ match (equal =¨ {c ^ c ≍ +1}) {}
     }
   }
 
 ## one is not zero modulo a number above one.
 let one_≠_zero: [p: ℕ; above: 1 < p; (one @(p ℤ_modulo)) ≠ zero] ^ {
-  equal ^ {b: 𝟘, _ ^ b initial} truncate~out {
-    r: (p nonnegative) congruent +1 +0 ^
-      p multiple_one above r.factor r.difference
-  } ((p nonnegative) =_exact +1 +0 equal)
+  equal ^
+    ((p nonnegative) =_exact +1 +0 equal) truncate~out {b: 𝟘, _ ^ b initial} {
+      r: (p nonnegative) congruent +1 +0 ^
+        p multiple_one above r.factor r.difference
+    }
 }
 
-let plain
-  : [@: carrier ring_commutative; s: carrier; a: s reciprocal;
-    nonzero: s ≠ zero; (a.main · s) = one]
+let plain: [s: carrier; a: s reciprocal; nonzero: s ≠ zero; (a.main · s) = one]
   ^ match a.law {
     (zero_s ⸴ _) inject₀ ^ (zero_s nonzero) initial,
     law inject₁          ^ law
   }
 
-let of_zero
-  : [@: carrier ring_commutative; a: (zero @carrier) reciprocal; a.main = zero]
-  ^ match a.law {
-    (_ ⸴ zero_a) inject₀ ^ zero_a,
-    law inject₁          ^ zero unit_zero (a.main) equal~reflect law
-  }
+let of_zero: [a: (zero @carrier) reciprocal; a.main = zero] ^ match a.law {
+  (_ ⸴ zero_a) inject₀ ^ zero_a,
+  law inject₁          ^ zero unit_zero (a.main) =1 law
+}
 
 let reciprocate_zero
   : [p: ℕ; primality: p prime; (zero (p modulo_reciprocate primality)) = zero]
@@ -216,11 +201,11 @@ let reciprocate_zero
 let reciprocate_·
   : [p: ℕ; primality: p prime; s: p ℤ_modulo; nonzero: s ≠ zero;
     ((s (p modulo_reciprocate primality)) · s) = one]
-  ^ {_ ^ {_ ^ quotient~squash =_is_proposition} function_is_proposition}
-  quotient~induction @ @ @{
+  ^ s induction @ @ @{
     q ^ [nonzero: q ≠ zero; ((q (p modulo_reciprocate primality)) · q) = one]
-  } {a ^ (a quotient~inside) plain @(p ℤ_modulo) (p integer primality a)} s
-  nonzero
+  } {_ ^ {_ ^ quotient~squash =_is_proposition} function_is_proposition} {
+    a ^ (a quotient~inside) plain @(p ℤ_modulo) (p integer primality a)
+  } nonzero
 
 ## the integers modulo a prime are a field. a proof that a number is prime is
 ## no class, so this is a value to hand over, not a bizen that search findeth.
@@ -229,6 +214,6 @@ show let field_prime: [p: ℕ; primality: p prime; (p ℤ_modulo) field] ^ comat
   one_≠_zero    ^ p one_≠_zero (primality project₀),
   zero_/        ^ p reciprocate_zero primality,
   s ·_/ nonzero ^
-    (s ring_commutative~·_commute (s (p modulo_reciprocate primality)))
-      equal~transit (p reciprocate_· primality s nonzero)
+    (s ring_commutative~·_commute (s (p modulo_reciprocate primality))) =·
+      (p reciprocate_· primality s nonzero)
 }

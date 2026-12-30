@@ -539,7 +539,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
   -- its input type, then filleth the hole that stood for it. one whose input
   -- they left unknown, as a constructor's morphism in a category the result
   -- nameth, waiteth for the result to meet the goal.
-  waits <- mapM (\entry@(expression, domain, _, _) -> (,entry) <$> unknownCaseInput expression domain) early
+  waits <- mapM (\entry@(expression, domain, _, _) -> (,entry) <$> unknownInput expression domain) early
   forM_ [entry | (False, entry) <- waits] checkDeferred
   let afterGoal = [entry | (True, entry) <- waits] ++ late
   unless (null afterGoal) do
@@ -612,7 +612,10 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       -- on `* _dual` once `@(* _dual)` is written; it waiteth only on one
       -- that is still open.
       when (readsInputs expression && not afterGoal) (solveDeterminedInstances environment names)
-      waiting <- if afterGoal then pure True else unknownCaseInput expression domain
+      waiting <-
+        if afterGoal
+          then pure True
+          else (||) <$> unknownInput expression domain <*> (if passesCases expression then E.mentionsHole context domain else pure False)
       if waiting
         then do
           (term, value) <- E.newMeta context domain
@@ -628,7 +631,7 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
     -- a case function cannot split an input whose type is still a hole, nor
     -- read inputs from a type that is one or waiteth on one, as the morphisms
     -- `a → b` of a category whose dictionary the result nameth.
-    unknownCaseInput expression domain = case expression of
+    unknownInput expression domain = case expression of
       Comatch Nothing _ -> isJust . E.metaSpine <$> E.force domain
       _ | yieldsComatch expression -> E.mentionsHole context domain
       Cases _ ->
@@ -652,6 +655,13 @@ applyTo environment names scope@Scope {scopeContext = context} goal function fun
       Cases rows -> any (yieldsComatch . rowBody) rows
       Match _ rows -> any (yieldsComatch . rowBody) rows
       Block _ body -> yieldsComatch body
+      _ -> False
+    -- a case function given to a function, as in `{ … } extend`, hath its
+    -- input's type from that application's own type, so it waiteth for the later
+    -- arguments, but not for the goal, which may hold larger terms. one deeper
+    -- down is that inner application's to wait for.
+    passesCases = \case
+      Application _ arguments -> or [True | Argument {argumentExpression = Cases _} <- arguments]
       _ -> False
     -- a lambda is checked in place when an input's type is only a hole,
     -- which its body may fix. one whose own type, or an unannotated input's
@@ -774,11 +784,15 @@ checkExpression environment names scope expression folded = E.force folded >>= c
           unless (plicity == binderPlicity) (E.failure "implicit and explicit lambda arguments do not match")
           -- a binder's domain is an annotation; its normal form would unfold
           -- every definition in a slot's type.
-          domainTerm <- quoteFolded scope domain
-          forM_ binderAnnotation \annotation -> do
-            (_, actual) <- inferAnnotation environment names scope annotation
-            E.unify (scopeContext scope) actual domain
-          (current, resultType) <- bindDomain scope binderName domain codomain
+          -- a written type is the binder's own: the goal's may equal it only
+          -- once a waiting requirement is found, as a category's morphisms.
+          written <- case binderAnnotation of
+            Nothing -> pure domain
+            Just annotation -> do
+              (_, actual) <- inferAnnotation environment names scope annotation
+              actual <$ E.unify (scopeContext scope) actual domain
+          domainTerm <- quoteFolded scope written
+          (current, resultType) <- bindDomain scope binderName written codomain
           bodyTerm <- checkExpression environment names current (Lambda remaining body) resultType
           pure (Core.Lambda plicity domainTerm bodyTerm)
         -- a lambda against a path type is a path; its body at each end must

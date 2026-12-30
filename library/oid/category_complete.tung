@@ -2,7 +2,7 @@ bring oid/category.tung
 bring oid/category/functor.tung
 bring oid/category/limit.tung
 
-show →, ▽, ▽_▽, category~identity, identity_▽, ▽_identity
+show →, →·, →·_→·, →1, →1_→·, →·_→1
 
 ## a complete category: every diagram `F` of a small shape hath a limit. how big
 ## a shape may be is a universe level of the class, and it cannot be every

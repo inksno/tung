@@ -32,7 +32,7 @@ shadowingTests =
 
 elaborationTests :: [Test]
 elaborationTests =
-  [ rejectContaining "identity requireth an explicit import" "unknown name '='" (compileSource sourceModule "let proof:0 = 0 ^ reflect"),
+  [ rejectContaining "identity requireth an explicit import" "unknown name '='" (compileSource sourceModule "let proof:0 = 0 ^ =1"),
     expectEq "definitions retain their source identities" (Right [SymbolId sourceModule "alias", SymbolId sourceModule "identity"]) $ do
       program <- compileSource sourceModule (aliasSource ++ identitySource)
       pure (map fst (sourceDefinitions program)),
@@ -88,7 +88,7 @@ implicitInferenceTests =
 delayedComputationTests :: [Test]
 delayedComputationTests =
   [ accepts "conversion resumeth after a dictionary is selected" $
-      compile "class provided:[A:*; *] { get:A } bizen:ℤ provided { get ^ +2 } let proof:(get @ℤ) = +2 ^ reflect",
+      compile "class provided:[A:*; *] { get:A } bizen:ℤ provided { get ^ +2 } let proof:(get @ℤ) = +2 ^ =1",
     accepts "a solution typed by an unselected dictionary waiteth for instance search" $
       compile
         """
@@ -96,12 +96,12 @@ delayedComputationTests =
         let hath_≍:[@A:*; a:A; A] ^ a
         class mapping:[F:[*; *]; *] { over:[@A:*; @B:*; A F; [A; B]; B F] }
         bizen:box mapping { (a boxed) over f ^ (a f) boxed }
-        let proof:[@A:*; b:A box; (b over hath_≍) = b] ^ match b {a boxed ^ reflect}
+        let proof:[@A:*; b:A box; (b over hath_≍) = b] ^ match b {a boxed ^ =1}
         """,
-    normalisesTo "same eliminator results do not equate their delayed inputs" (compile (choices ++ "let answer ^ reflect accept right_evidence left_evidence")) "answer" "right",
-    normalisesTo "native computation resumeth after its input is inferred" (compile (arithmetic "+3" ++ "let answer ^ reflect accept two")) "answer" "+2",
+    normalisesTo "same eliminator results do not equate their delayed inputs" (compile (choices ++ "let answer ^ =1 accept right_evidence left_evidence")) "answer" "right",
+    normalisesTo "native computation resumeth after its input is inferred" (compile (arithmetic "+3" ++ "let answer ^ =1 accept two")) "answer" "+2",
     rejectContaining "a postponed computed equation must still hold" "cannot unify" $
-      compile (arithmetic "+4" ++ "let answer ^ reflect accept two")
+      compile (arithmetic "+4" ++ "let answer ^ =1 accept two")
   ]
   where
     choices =
@@ -152,10 +152,10 @@ inspectTests library =
           """
           let choice:[b:two;*] ^ match b {yea ^ ℕ, nay ^ string}
           let dependent:[b:two;b choice] ^ b inspect {yea,known ^ 0, nay,known ^ 'x'}
-          let retained:[b:two;b = b] ^ (b flip) inspect @two @{_ ^ b = b} {yea,known ^ reflect, nay,known ^ reflect}
+          let retained:[b:two;b = b] ^ (b flip) inspect @two @{_ ^ b = b} {yea,known ^ =1, nay,known ^ =1}
           """
       )
-      [("yea dependent", "0"), ("nay dependent", "'x'"), ("yea retained", "(reflect:yea = yea)")]
+      [("yea dependent", "0"), ("nay dependent", "'x'"), ("yea retained", "(=1:yea = yea)")]
   ]
   where
     compile source = compileWith library "inspect.tung" ("bring equal.tung type two:* {yea:two, nay:two} let flip:[b:two;two] ^ match b {yea ^ nay, nay ^ yea} " ++ source)
@@ -163,7 +163,7 @@ inspectTests library =
 proofAuditTests :: [Test]
 proofAuditTests =
   [ expectEq "a proved private declaration ignoreth unrelated assumptions" (Right ("proved", "0 equal~= 0", [], Right ())) do
-      program <- compile "axiom unused:ℕ let unfinished:ℕ ^ sorry let proved:0 = 0 ^ reflect"
+      program <- compile "axiom unused:ℕ let unfinished:ℕ ^ sorry let proved:0 = 0 ^ =1"
       audited <- auditProof program "proved"
       pure (auditName audited, auditType audited, auditDependencies audited, verifyProof program True (Just []) audited),
     expectEq "dictionary proofs retain their axiom and obey an exact policy" (Right ([(SymbolId sourceModule "assumed", AxiomDependency)], [Right (), Right (), Left "axiom is not allowed: assumed"])) do
@@ -171,10 +171,10 @@ proofAuditTests =
       audited <- auditProof program "proved"
       pure (dependencies audited, [verifyProof program True policy audited | policy <- [Nothing, Just ["assumed"], Just []]]),
     rejectContaining "an axiom policy rejecteth an unknown name" "unknown name 'missing'" do
-      program <- compile "let proved:0 = 0 ^ reflect"
+      program <- compile "let proved:0 = 0 ^ =1"
       auditProof program "proved" >>= verifyProof program True (Just ["missing"]),
     rejectContaining "an axiom policy rejecteth a name that is no axiom" "is not an axiom" do
-      program <- compile "let proved:0 = 0 ^ reflect"
+      program <- compile "let proved:0 = 0 ^ =1"
       auditProof program "proved" >>= verifyProof program True (Just ["proved"]),
     expectEq "a sorry only in an assumption's type preventeth strict certification" (Right (expectedTypeDependencies, [Left "unfinished proof: sorry", Right ()])) do
       program <- compile "axiom unfinished:(sorry:*)"
@@ -185,10 +185,10 @@ proofAuditTests =
       audited <- auditProof program "selected"
       pure (dependencies audited, verifyProof program True Nothing audited),
     expectEq "an inductive field retaineth its private type assumption" (Right [(SymbolId sourceModule "hidden", AxiomDependency)]) do
-      program <- compile "axiom hidden:* type box:* { pack:[hidden;box] } let proved:[x:box;x = x] ^ reflect"
+      program <- compile "axiom hidden:* type box:* { pack:[hidden;box] } let proved:[x:box;x = x] ^ =1"
       dependencies <$> auditProof program "proved",
     expectEq "native computation in a proof type retaineth its trusted operation" (Right [(SymbolId sourceModule "add", HostDependency "add_natural")]) do
-      program <- compile "let add:[ℕ;ℕ;ℕ] ^ 'add_natural' foreign let proved:(0 add 0) = 0 ^ reflect"
+      program <- compile "let add:[ℕ;ℕ;ℕ] ^ 'add_natural' foreign let proved:(0 add 0) = 0 ^ =1"
       dependencies <$> auditProof program "proved",
     expectEq "a reduced named type alias retaineth its source assumption" (Right [(SymbolId sourceModule "hidden", AxiomDependency)]) do
       program <-
@@ -258,7 +258,7 @@ recoveryTests =
         """
         let broken:ℕ ^ 'wrong'
         let count:[ℕ;ℕ] ^ {0 ^ 0, n next ^ n count}
-        let slow:(1000000000000 count) = 0 ^ reflect
+        let slow:(1000000000000 count) = 0 ^ =1
         """,
     expectEq "a final yield retaineth its goal beside a declaration error" [("ℕ", [])] $
       goals "let broken:ℕ ^ 'wrong' yield (sorry:ℕ)",
@@ -282,7 +282,7 @@ recoveryTests =
       let before:[@A:*;x:A;A] ^ sorry
       let broken:ℕ ^ 'wrong'
       let after:[t:string;string] ^ sorry
-      let proved:0 = 0 ^ reflect
+      let proved:0 = 0 ^ =1
       """
     parseFailure =
       """
@@ -320,10 +320,10 @@ rejectionTests =
     expectEq "a signature nameth each free universe level" (Right ["* @(v + 1)", "[* @v; * @w; * @v]", "* @(v + 1)", "[* @v; * @(w + 1)]"]) $
       compile "let u: * ^ * let pair: [*; *; *] ^ {a, b ^ a} type wrap: [*] { wrap_of: [A: *; wrap] } let higher: [*; *] ^ {_ ^ [A: *; A]}"
         >>= \program -> traverse (typeOfName program) ["u", "pair", "wrap", "higher"],
-    accepts "reflect proveth an equation that holdeth by computation" $
-      compile "let one: ℕ ^ 1 let checked: one = 1 ^ reflect",
-    rejectContaining "reflect cannot prove unequal values" "cannot unify 1 with 2" $
-      compile "let wrong: 1 = 2 ^ reflect",
+    accepts "=1 proveth an equation that holdeth by computation" $
+      compile "let one: ℕ ^ 1 let checked: one = 1 ^ =1",
+    rejectContaining "=1 cannot prove unequal values" "cannot unify 1 with 2" $
+      compile "let wrong: 1 = 2 ^ =1",
     expectEq "goals keep definitions folded unless they reach a constructor or variable" (Right ["(b app c) = (b app c)", "(first cons (leftover app (b app c))) = (first cons ((leftover app b) app c))"]) $
       map holeGoal . reverse . sourceHoles
         <$> compile
@@ -340,7 +340,7 @@ rejectionTests =
           let endo:[A:*; *] ^ [A; A]
           let add:[a:ℕ; b:ℕ; ℕ] ^ match b { 0 ^ a, b′ next ^ (a add b′) next }
           let twice:[n:ℕ; ℕ] ^ n add n
-          let doubled:[n:ℕ; (n twice) = (n add n)] ^ reflect
+          let doubled:[n:ℕ; (n twice) = (n add n)] ^ =1
           let step: ℕ endo ^ {n ^ n twice}
           """
       traverse (typeOfName program) ["doubled", "step"],
@@ -361,7 +361,7 @@ rejectionTests =
           """
           let add:[a:ℕ; b:ℕ; ℕ] ^ match b { 0 ^ a, b′ next ^ (a add b′) next }
           let twice:[n:ℕ; ℕ] ^ n add n
-          let given:[n:ℕ; f:[m:ℕ; (m twice) = (m twice); ℕ]; ℕ] ^ n f reflect
+          let given:[n:ℕ; f:[m:ℕ; (m twice) = (m twice); ℕ]; ℕ] ^ n f =1
           let kept:[n:ℕ; ℕ] ^ n given { 0, _ ^ 0, m next, _ ^ m }
           """
       pure (length [() | (symbol, result) <- sourceDefinitions program, symbolName symbol == "kept", Global name _ <- subterms (inferredTerm result), symbolName name == "recur ℕ"]),
@@ -382,7 +382,7 @@ rejectionTests =
         let add:[a:ℕ; b:ℕ; ℕ] ^ match b { 0 ^ a, b′ next ^ (a add b′) next }
         let twice:[n:ℕ; ℕ] ^ n add n
         let proof_of:[@m:ℕ; e:(m twice) = (m twice); ℕ] ^ m
-        let chosen:[b:ℕ; e:(b twice) = (b twice); (e proof_of) = b] ^ reflect
+        let chosen:[b:ℕ; e:(b twice) = (b twice); (e proof_of) = b] ^ =1
         """,
     -- the goal fixeth `r` before the input is checked; from the input,
     -- abstracting `?r a a` in `a = a` would give `{_, b ^ b = b}`, which the
@@ -392,7 +392,7 @@ rejectionTests =
         """
         type kept: [A: *; r: [A; A; *]; *] { keep: [A kept r] }
         let make: [@A: *; @r: [A; A; *]; x: A; p: [a: A; a r a]; A kept r] ^ keep
-        let reflexive: [a: ℕ; a = a] ^ reflect
+        let reflexive: [a: ℕ; a = a] ^ =1
         let made: ℕ kept {a, b ^ a = b} ^ 0 make {a ^ a reflexive}
         """,
     -- each unfolding of `grow` copieth the pair its inputs already failed
@@ -402,12 +402,12 @@ rejectionTests =
        in compile
             ( "type tree: * { leaf: tree, node: [l: tree; r: tree; tree] }\n"
                 ++ "let grow: [t: tree; tree] ^ t node t\n"
-                ++ ("let same: [a: tree; b: tree; " ++ grown "a" ++ " = " ++ grown "b" ++ "] ^ reflect")
+                ++ ("let same: [a: tree; b: tree; " ++ grown "a" ++ " = " ++ grown "b" ++ "] ^ =1")
             ),
     accepts "an eta-expanded local index is matched as the local" $
-      compile "let use:[f:[ℕ; ℕ]; g:[ℕ; ℕ]; e:{n ^ n f} = {n ^ n g}; f = g] ^ match e { reflect ^ reflect }",
+      compile "let use:[f:[ℕ; ℕ]; g:[ℕ; ℕ]; e:{n ^ n f} = {n ^ n g}; f = g] ^ match e { =1 ^ =1 }",
     rejectContaining "a lambda that is no eta-expanded local is no index variable" "each index of an indexed family" $
-      compile "let use:[f:[ℕ; ℕ]; g:[ℕ; ℕ]; e:{n ^ n f} = {n ^ (n g) next}; f = g] ^ match e { reflect ^ reflect }",
+      compile "let use:[f:[ℕ; ℕ]; g:[ℕ; ℕ]; e:{n ^ n f} = {n ^ (n g) next}; f = g] ^ match e { =1 ^ =1 }",
     expectEq "goals show fields, chained fields, and calls through fields" (Right ["p.age = p.age", "h.child.age = h.child.age", "(x f).age = (x f).age", "(x h.run y) = (x h.run y)"]) $
       map holeGoal . reverse . sourceHoles
         <$> compile
@@ -440,9 +440,9 @@ rejectionTests =
       map (\Hole {holeGoal, holeContext} -> (holeGoal, holeContext)) . sourceHoles
         <$> compile "type box:[A:*; *] {boxed:[A; A box]} let unbox:[@A:*; b:A box; A] ^ match b { a boxed ^ sorry }",
     expectEq "matching a proof rewriteth its index" (Right "[@A: * @u; @a, @b: A; a equal~= b; b equal~= a]") $
-      compile "let symmetry: [@A: *; @x: A; @y: A; p: x = y; y = x] ^ match p { reflect ^ reflect }" >>= (`typeOfName` "symmetry"),
+      compile "let symmetry: [@A: *; @x: A; @y: A; p: x = y; y = x] ^ match p { =1 ^ =1 }" >>= (`typeOfName` "symmetry"),
     expectEq "a constructor slot after implicit slots matcheth its input" (Right "[@A: * @u; @a, @b: A; a equal~= b; b equal~= a]") $
-      compile "let symmetry: [@A: *; @x: A; @y: A; reflect: x = y; y = x] ^ reflect" >>= (`typeOfName` "symmetry")
+      compile "let symmetry: [@A: *; @x: A; @y: A; =1: x = y; y = x] ^ =1" >>= (`typeOfName` "symmetry")
   ]
 
 identitySource, implicitIdentitySource, aliasSource :: String

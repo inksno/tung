@@ -39,7 +39,7 @@ lexCases =
 
 lexErrors :: [(String, String, String)]
 lexErrors =
-  [ ("path-qualified namespace", "unexpected 't'\nexpecting end of input", "type/list~empty"),
+  [ ("path-qualified namespace", "unexpected 't'\nexpecting end of input", "type/list~∅"),
     ("unterminated string", "unexpected end of input\nexpecting ''' or '\\'", "'no"),
     ("unknown string escape", "unexpected 'q'\nexpecting ''', '\\', 'n', 'r', 't', or digit", "'\\q'"),
     ("empty unicode escape", "unexpected ';'\nexpecting ''', '\\', 'n', 'r', 't', or digit", "`\\;"),
@@ -81,6 +81,7 @@ keywordToken = \case
   "comatch" -> TComatch
   "sorry" -> TSorry
   "axiom" -> TAxiom
+  "have" -> THave
   "recur" -> TRecur
   name -> error ("missing keyword token in test: " ++ name)
 

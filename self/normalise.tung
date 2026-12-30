@@ -50,7 +50,7 @@ let equations_of: [e: engine; env: value list; t: term; (point ∧ point) list]
     a term_equal b rest ^
       (((env e.glued a) as_point) ⸴ ((env e.glued b) as_point)) ‥
         (e equations_of env rest),
-    _ ^ empty
+    _ ^ ∅
   }
 
 # the face whose equations are the first of a list, or nothing where they cannot
@@ -64,7 +64,7 @@ let sides_of: [e: engine; env: value list; t: term; cases] ^ match t {
     f some ^ (f ⸴ (env closure_of a)) ‥ (e sides_of env rest),
     none   ^ e sides_of env rest
   },
-  _ ^ empty
+  _ ^ ∅
 }
 
 # a glue type's cases, without those whose faces cannot hold, each with its
@@ -78,17 +78,16 @@ let glued_cases_of
           (e glued_cases_of env rest),
       none ^ e glued_cases_of env rest
     },
-    _ ^ empty
+    _ ^ ∅
   }
 
 let glued: [e: engine; env: value list; t: term; value] ^ (
   let folded: [n: ℕ; levels: level list; t: term; value] ^ (
     let levels ^ levels ¨ normalise
-    yield n value_folded levels empty
-      ((empty e.glued (t with_levels levels)) e.force)
+    yield n value_folded levels ∅ ((∅ e.glued (t with_levels levels)) e.force)
   )
   let between: [a, b: term; use: [point; point; value]; value]
-    ^ (env e.glued a) with_point {p ^ (env e.glued b) with_point (p use _)}
+    ^ (env e.glued a) with_point {p ^ (env e.glued b) with_point (p use)}
   yield match t {
     n term_local ^ (env at n) fallback ('unbound_local_index' value_broken),
     n term_global levels ^ match e.scene content_of n {
@@ -97,14 +96,14 @@ let glued: [e: engine; env: value list; t: term; value] ^ (
       (_ body_target t) some    ^ n folded levels t,
       _                         ^ match n ≍ e.scene.zero {
         yea ^ (0 written_natural) value_written,
-        nay ^ (n head_global (levels ¨ normalise)) value_stuck empty
+        nay ^ (n head_global (levels ¨ normalise)) value_stuck ∅
       }
     },
     l term_sort       ^ (l normalise) value_sort,
     p term_pi a b     ^ p value_pi (env e.glued a) (env closure_of b),
     p term_lambda a b ^
       p value_lambda ((env e.glued a) e.force) (env closure_of b),
-    p term_apply f a ^ match f term_spine ((p ⸴ a) ‥ empty) {
+    p term_apply f a ^ match f term_spine ((p ⸴ a) ‥ ∅) {
       f ⸴ l ^
         (env e.glued f) e.apply_glued
           (l ¨ {h: plicity ∧ term ^ (h project₀) ⸴ (env e.glued (h project₁))})
@@ -153,7 +152,7 @@ let force: [e: engine; v: value; value] ^ match v {
 }
 
 let apply_glued: [e: engine; f: value; l: inputs; value] ^ match l {
-  empty          ^ f,
+  ∅              ^ f,
   (p ⸴ a) ‥ rest ^ match f {
     n value_folded levels before v ^
       n value_folded levels (before · l)
@@ -179,14 +178,14 @@ let given_natural: [n: ℕ; given] ^ (n written_natural) given_written
 
 let given_integer: [z: ℤ; given] ^ (z integer_written) given_written
 
-let given_truth: [b: 𝟚; given] ^ (b if 'known_yea' 'known_nay') given_made empty
+let given_truth: [b: 𝟚; given] ^ (b if 'known_yea' 'known_nay') given_made ∅
 
 let given_option: [a: given option; given] ^ match a {
-  none   ^ 'known_none' given_made empty,
-  a some ^ 'known_some' given_made (a ‥ empty)
+  none   ^ 'known_none' given_made ∅,
+  a some ^ 'known_some' given_made (a ‥ ∅)
 }
 
-let given_pair: [a, b: given; given] ^ 'known_pair' given_made (a ‥ (b ‥ empty))
+let given_pair: [a, b: given; given] ^ 'known_pair' given_made (a ‥ (b ‥ ∅))
 
 let same_written: [a, b: written; 𝟚] ^ match a, b {
   m written_natural,       n written_natural       ^ m ≍ n,
@@ -201,8 +200,8 @@ let same_written: [a, b: written; 𝟚] ^ match a, b {
 let codes_equal: [a, b: ℕ list; 𝟚] ^ a ≍ b
 
 let codes_at_most: [a, b: ℕ list; 𝟚] ^ match a, b {
-  empty,    _        ^ yea,
-  _ ‥ _,    empty    ^ nay,
+  ∅,        _        ^ yea,
+  _ ‥ _,    ∅        ^ nay,
   m ‥ rest, n ‥ more ^ match m ≍ n {
     yea ^ rest codes_at_most more,
     nay ^ m ⊏ n
@@ -227,7 +226,7 @@ let on_naturals: [key: string; m, n: ℕ; given option] ^ match key {
 
 let on_integers: [key: string; a, b: ℤ; given option] ^ match key {
   'add_integer'              ^ ((a + b) given_integer) some,
-  'subtract_integer'         ^ ((a + (b -)) given_integer) some,
+  'subtract_integer'         ^ ((a +- b) given_integer) some,
   'multiply_integer'         ^ ((a · b) given_integer) some,
   'equal_integer'            ^ ((a ≍ b) given_truth) some,
   'at_most_integer'          ^ ((a ⊑ b) given_truth) some,
@@ -262,7 +261,7 @@ let on_one: [key: string; a: written; given option] ^ match key, a {
   'natural_to_string', n written_natural ^
     ((((n to @string) text_codes) written_text) given_written) some,
   'natural_to_unicode', n written_natural ^
-    (((n to @(unicode option)) map {
+    (((n to @(unicode option)) ¨ {
       _: unicode ^ (n written_unicode) given_written
     }) given_option) some,
   'unicode_to_natural', n written_unicode     ^ (n given_natural) some,
@@ -270,16 +269,16 @@ let on_one: [key: string; a: written; given option] ^ match key, a {
     (((n given_natural) some) given_option) some,
   'integer_to_natural', _ written_next_negative ^ (none given_option) some,
   'behead_string',      l written_text          ^ ((match l {
-    empty    ^ none,
+    ∅        ^ none,
     c ‥ rest ^
       (((c written_unicode) given_written) given_pair
         ((rest written_text) given_written)) some
   }) given_option) some,
   'string_to_list', l written_text ^
-    (l gather₀ ('known_empty' given_made empty) {
+    (l gather₀ ('known_empty' given_made ∅) {
       c, rest ^
         'known_cons' given_made
-          (((c written_unicode) given_written) ‥ (rest ‥ empty))
+          (((c written_unicode) given_written) ‥ (rest ‥ ∅))
     }) some,
   _, _ ^ match a as_integer {
     z some ^ match key {
@@ -298,13 +297,13 @@ let codes: [e: engine; v: value; (ℕ list) option] ^ match v e.force {
     (_ done_apply rest) ‥ ((_ done_apply c) ‥ _) ^ match c e.force {
       (c written_unicode) value_written ^ match (e.scene known_number
         'known_cons') {
-          cons some ^ (n ≍ cons) if ((rest e.codes) map (c ‥ _)) none,
+          cons some ^ (n ≍ cons) if ((rest e.codes) ¨ (c ‥)) none,
           none      ^ none
         },
       _ ^ none
     },
     _ ^ match e.scene known_number 'known_empty' {
-      nought some ^ (n ≍ nought) if (empty some) none,
+      nought some ^ (n ≍ nought) if (∅ some) none,
       none        ^ none
     }
   },
@@ -317,11 +316,11 @@ let as_written: [v: value; written option] ^ match v {
 }
 
 let compute: [e: engine; key: string; l: inputs; given option] ^ match l {
-  (_ ⸴ a) ‥ empty ^ match key {
-    'list_to_string' ^ (a e.codes) map {l ^ (l written_text) given_written},
-    _                ^ ((a e.force) as_written) bind (key on_one _)
+  (_ ⸴ a) ‥ ∅ ^ match key {
+    'list_to_string' ^ (a e.codes) ¨ {l ^ (l written_text) given_written},
+    _                ^ ((a e.force) as_written) bind (key on_one)
   },
-  (_ ⸴ a) ‥ ((_ ⸴ b) ‥ empty) ^ match (a e.force) as_written, (b
+  (_ ⸴ a) ‥ ((_ ⸴ b) ‥ ∅) ^ match (a e.force) as_written, (b
     e.force) as_written {
       a some, b some ^ key on_two a b,
       _,      _      ^ none
@@ -342,7 +341,7 @@ let domain_of: [e: engine; ty: value; plicity ∧ value] ^ match ty e.force {
 
 let encode_fields: [e: engine; l: given list; ty: value; so_far: inputs; inputs]
   ^ match l {
-    empty    ^ so_far reverse,
+    ∅        ^ so_far reverse,
     a ‥ rest ^ (
       let p ^ e domain_of ty
       let v ^ (p project₁) e.encode a
@@ -356,14 +355,14 @@ let encode: [e: engine; ty: value; a: given; value] ^ match a {
   w given_written     ^ w value_written,
   w given_made fields ^ match ty e.force, e.scene known_number w {
     (_ head_global levels) value_stuck l, n
-      some ^ match l doing_inputs empty, e.scene.definitions tree~lookup n {
+      some ^ match l doing_inputs ∅, e.scene.definitions lookup n {
         l some, d some ^ (
           let parameters ^ l ¨ {h: plicity ∧ value ^ implicit ⸴ (h project₁)}
-          let start ^ empty e.glued (d.annotation with_levels levels)
+          let start ^ ∅ e.glued (d.annotation with_levels levels)
           let ty
             ^ parameters gather₁ start {ty, h ^ e product_at ty (h project₁)}
           yield (n head_global levels) value_stuck
-            ((parameters · (e encode_fields fields ty empty)) put_inputs empty)
+            ((parameters · (e encode_fields fields ty ∅)) put_inputs ∅)
         ),
         _, _ ^ 'invalid_checked_host_result_family' value_broken
       },
@@ -377,10 +376,10 @@ let pi_count: [t: term; ℕ] ^ match t {
 }
 
 let place: [@A: *; l: A list; p: [A; 𝟚]; ℕ option] ^ match l {
-  empty    ^ none,
+  ∅        ^ none,
   a ‥ rest ^ match a p {
     yea ^ 0 some,
-    nay ^ (rest place p) map next
+    nay ^ (rest place p) ¨ next
   }
 }
 
@@ -397,7 +396,7 @@ let rule_place: [g: scene; family: ℕ; m: metadata; n: ℕ; ℕ option]
 # whether a stuck value may be read as its fields. a constructor of another
 # family is no value of this one.
 let unblocked: [g: scene; h: value~head; l: doing list; 𝟚] ^ match l {
-  empty ^ match h {
+  ∅ ^ match h {
     n head_global _ ^ match g content_of n {
       (_ body_constructor _) some ^ nay,
       _                           ^ yea
@@ -410,8 +409,8 @@ let unblocked: [g: scene; h: value~head; l: doing list; 𝟚] ^ match l {
 }
 
 let method_count: [g: scene; m: metadata; ℕ] ^ match m.families {
-  _ ‥ empty ^ m.constructors cardinality,
-  _         ^ m.families gather₁ 0 {n, f ^ match g metadata_of f {
+  _ ‥ ∅ ^ m.constructors cardinality,
+  _     ^ m.families gather₁ 0 {n, f ^ match g metadata_of f {
     k some ^ n + (k.constructors cardinality),
     none   ^ n
   }}
@@ -420,7 +419,7 @@ let method_count: [g: scene; m: metadata; ℕ] ^ match m.families {
 # a global applied to inputs, as its name, levels, and inputs.
 let as_global: [v: value; (ℕ ∧ ((level list) ∧ inputs)) option] ^ match v {
   (n head_global levels) value_stuck l ^
-    (l doing_inputs empty) map {l ^ n ⸴ (levels ⸴ l)},
+    (l doing_inputs ∅) ¨ {l ^ n ⸴ (levels ⸴ l)},
   _ ^ none
 }
 
@@ -439,8 +438,8 @@ let eliminate_constructor
           (e lifted elimination indices (e line_at line point_one) right)
     }
     yield match points {
-      empty ^ fields rule_at,
-      _     ^
+      ∅ ^ fields rule_at,
+      _ ^
         (e apply_points ends (fields rule_at)
           (e constructor_result n levels (given take count) fields) points)
           project₀
@@ -454,13 +453,13 @@ let eliminate_formal
   : [e: engine; elimination: elimination; indices: inputs; v: value;
     value option]
   ^ match v {
-    (ty head_compose from to sides base) value_stuck empty ^
+    (ty head_compose from to sides base) value_stuck ∅ ^
       (e compose_along
         (elimination line_motive_composed indices ty from sides base) from to
         (sides ¨ {
           f ⸴ c ^ f ⸴ (elimination line_eliminated indices (f line_replaced c))
         }) (e eliminated elimination indices base)) some,
-    (line head_carry from to b) value_stuck empty ^
+    (line head_carry from to b) value_stuck ∅ ^
       ((elimination line_motive_carried line from b) e.coerce from to
         (e eliminated elimination (e indices_at line from) b)) some,
     _ ^ none
@@ -473,7 +472,7 @@ let eliminate_fields
     value option]
   ^ match v {
     h value_stuck l ^ match m eta_count, m.rules, e.scene unblocked h l {
-      n some, rule ‥ empty, yea ^
+      n some, rule ‥ ∅, yea ^
         (rule rule_of ((n count_up_to) ¨ (v e.field _))) some,
       _, _, _ ^ none
     },
@@ -497,7 +496,7 @@ let eliminate
           (rule with_levels levels)
       let motive
         ^ ((l at (m.parameters + ((m.families place (_ ≍ family)) fallback 0)))
-          map project₁) fallback ('missing_motive' value_broken)
+          ¨ project₁) fallback ('missing_motive' value_broken)
       yield
         ((l at major) bind {
           p ⸴ a ^ (
@@ -506,26 +505,25 @@ let eliminate
             let made: [v: value; points: point list; value option]
               ^ (v as_global) bind {
                 n ⸴ (levels ⸴ given) ^
-                  ((e.scene rule_place family m n) bind (m.rules at _)) map {
+                  ((e.scene rule_place family m n) bind (m.rules at)) ¨ {
                     rule ^
                       e eliminate_constructor m.constructor_parameters
                         elimination indices (rule rule_of) points n levels given
                   }
               }
-            yield ((match v {
+            yield <{or_try, (match v {
               h value_stuck done ^ match h points_of done {
                 points ⸴ core ^ core made points
               },
               _ ^ none
-            }) or_try (e eliminate_formal elimination indices v)) or_try
-              (e eliminate_fields m rule_of v)
+            }), e eliminate_formal elimination indices v, e eliminate_fields m rule_of v}
           )
-        }) map (e apply_all _ (l drop (major next)))
+        }) ¨ (e apply_all _ (l drop (major next)))
     )
   }
 
 let literal_case: [e: engine; l: inputs; value option] ^ match l {
-  _ ‥ (_ ‥ ((_ ⸴ a) ‥ ((_ ⸴ b) ‥ ((_ ⸴ yes) ‥ ((_ ⸴ no) ‥ empty))))) ^ match (a
+  _ ‥ (_ ‥ ((_ ⸴ a) ‥ ((_ ⸴ b) ‥ ((_ ⸴ yes) ‥ ((_ ⸴ no) ‥ ∅))))) ^ match (a
     e.force) as_written, (b e.force) as_written {
       a some, b some ^ ((a same_written b) if yes no) some,
       _,      _      ^ none
@@ -535,7 +533,7 @@ let literal_case: [e: engine; l: inputs; value option] ^ match l {
 
 # a head on its inputs, where a rule applieth.
 let computed: [e: engine; n: ℕ; levels: level list; l: inputs; value option]
-  ^ match e.scene.definitions tree~lookup n {
+  ^ match e.scene.definitions lookup n {
     none   ^ none,
     d some ^ match d.content {
       family body_eliminator ^ e eliminate n family levels l,
@@ -545,7 +543,7 @@ let computed: [e: engine; n: ℕ; levels: level list; l: inputs; value option]
           nay ^ none,
           yea ^ match e compute key l {
             a some ^ (
-              let start ^ empty e.glued (d.annotation with_levels levels)
+              let start ^ ∅ e.glued (d.annotation with_levels levels)
               let ty
                 ^ l gather₁ start {
                   ty: value, h: plicity ∧ value ^ e product_at ty (h project₁)
@@ -553,14 +551,14 @@ let computed: [e: engine; n: ℕ; levels: level list; l: inputs; value option]
               yield (ty e.encode a) some
             ),
             none ^
-              model map {
-                k: ℕ ^ (empty e.glued (k term_global levels)) e.apply_glued l
+              model ¨ {
+                k: ℕ ^ (∅ e.glued (k term_global levels)) e.apply_glued l
               }
           }
         }
       },
       _ body_constructor _ ^ match l {
-        (_ ⸴ a) ‥ empty ^ match a e.force {
+        (_ ⸴ a) ‥ ∅ ^ match a e.force {
           (k written_natural) value_written ^ match n ≍ e.scene.next {
             yea ^ (((k next) written_natural) value_written) some,
             nay ^ match n ≍ e.scene.nonnegative {
@@ -580,7 +578,7 @@ let computed: [e: engine; n: ℕ; levels: level list; l: inputs; value option]
 
 # a stuck value with its last input, which a rule may take apart.
 let reduce: [e: engine; h: value~head; l: doing list; value] ^ match h {
-  n head_global levels ^ match l doing_inputs empty {
+  n head_global levels ^ match l doing_inputs ∅ {
     given some ^ (e computed n levels given) fallback (h value_stuck l),
     none       ^ h value_stuck l
   },
@@ -598,11 +596,11 @@ let apply: [e: engine; f: value; p: plicity; a: value; value]
 let field: [e: engine; v: value; n: ℕ; value] ^ match v e.force {
   h value_stuck l ^ (
     let stuck ^ h value_stuck ((n done_field) ‥ l)
-    yield match h, l doing_inputs empty {
+    yield match h, l doing_inputs ∅ {
       k head_global _, given some ^ match e.scene content_of k {
         (owner body_constructor _) some ^ match e.scene metadata_of owner {
           m some ^
-            ((given at (m.parameters + n)) map project₁) fallback
+            ((given at (m.parameters + n)) ¨ project₁) fallback
               ('field_of_an_unsaturated_constructor' value_broken),
           none ^ stuck
         },
@@ -748,11 +746,11 @@ let engine_of: [g: scene; count, probe: ℕ; engine] ^ match count {
 ## the normal form of a closed term, where calls nest no deeper than a count.
 show let normal_term: [c: core; t: term; count: ℕ; term] ^ (
   let e ^ (c scene_of) engine_of count 0
-  yield (empty e.glued t) e.quote 0
+  yield (∅ e.glued t) e.quote 0
 )
 
 let write_line_of: [l: string list; 𝟙 effect] ^ match l {
-  empty    ^ '' write_line,
+  ∅        ^ '' write_line,
   w ‥ rest ^ >{then,
     w often~write,
     rest each {w ^ (' ' · w) often~write},
@@ -763,10 +761,9 @@ let write_line_of: [l: string list; 𝟙 effect] ^ match l {
 let write_normal: [c: core; count: ℕ; 𝟙 effect] ^ (
   let e ^ (c scene_of) engine_of count 0
   let line: [kind: string; n: ℕ; t: term; 𝟙 effect]
-    ^ (kind ‥
-      ((n to @string) ‥ (((empty e.glued t) e.quote 0) term_words empty)))
+    ^ (kind ‥ ((n to @string) ‥ (((∅ e.glued t) e.quote 0) term_words ∅)))
       write_line_of
-  yield (c.roots reverse) each {n ^ match c.definitions tree~lookup n {
+  yield (c.roots reverse) each {n ^ match c.definitions lookup n {
     none   ^ only unit,
     d some ^ ('type' line n d.annotation) then (match d.content {
       t body_transparent ^ 'value' line n t,

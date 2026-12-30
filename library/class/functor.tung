@@ -6,28 +6,28 @@ bring oid/category/functor.tung category_functor
 bring oid/semigroupoid.tung
 
 show class functor: [F: [*; *]; *] {
-  map         : [@A, @B: *; A F; [A; B]; B F],
-  identity_map: [@A: *; af: A F; (af map category~identity) = af],
-  map_map     : [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
-    <{map, af, f, g} = (af map (f ▽ g))]
+  ¨   : [@A, @B: *; A F; [A; B]; B F],
+  ¨_→1: [@A: *; af: A F; (af ¨ →1) = af],
+  ¨_¨ : [@A, @B, @C: *; af: A F; f: [A; B]; g: [B; C];
+    <{¨, af, f, g} = (af ¨ (f →· g))]
 }
 
 ## a function from `R` mappeth its outcome: `(R →)` is the reader. a function
 ## type is no application, so search cannot find `F` from one: write
-## `map @(R →)`.
+## `¨ @(R →)`.
 bizen: [@R: *; (R →) functor] {
-  a map f r      ^ (r a) f,
-  _ identity_map ^ reflect,
-  _ map_map _ _  ^ reflect
+  a ¨ f r   ^ (r a) f,
+  _ ¨_→1    ^ =1,
+  _ ¨_¨ _ _ ^ =1
 }
 
 ## a functor on types is a functor of the category of functions, so the
 ## category laws reach every functor.
 show let to_⇒: [F: [*; *]; @: F functor; * ⇒ *] ^ comatch {
-  object             ^ F,
-  f map af           ^ af map f,
-  identity_map @A    ^ {af: A F ^ af identity_map} extend,
-  f ▽_map @A @B @C g ^ {af: A F ^ (af map_map f g) symmetry} extend
+  object              ^ F,
+  f map af            ^ af ¨ f,
+  →1_map @A           ^ {af: A F ^ af ¨_→1} extend,
+  f →·_map @A @B @C g ^ {af: A F ^ (af ¨_¨ f g) =/} extend
 }
 
-show let void: [@: F functor; @A: *; af: A F; 𝟙 F] ^ af map (only constant)
+show let void: [@: F functor; @A: *; af: A F; 𝟙 F] ^ af ¨ (only constant)

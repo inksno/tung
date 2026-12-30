@@ -15,30 +15,33 @@ bring homotopy/quotient.tung
 ## the cosets of a normal subgroup are a group.
 show let group
   : [@: carrier group_·; @p: [carrier; *]; held: p is_subgroup;
-    p_normal: p normal; (carrier quotient (p subgroup~in_coset)) group_·]
+    p_normal: p normal; (carrier quotient (p in_coset)) group_·]
   ^ (
-    let cosets: * ^ carrier quotient (p subgroup~in_coset)
+    let cosets: * ^ carrier quotient (p in_coset)
     let product: [cosets; cosets; cosets]
-      ^ · map₂ (p coset_· p_normal) (p ·_coset)
-    let invert: [cosets; cosets] ^ / map (p coset_/ held p_normal)
+      ^ _ map₂ _ · (p coset_· p_normal) (p ·_coset)
+    let invert: [cosets; cosets] ^ _ map / (p coset_/ held p_normal)
     let none: cosets ^ (one @carrier) inside
     yield comatch {
       ·   ^ product,
-      ·_· ^ {a, b, c ^ (a product b) product c} induction_=₃ @carrier @(p
-        subgroup~in_coset) {a, b, c ^ a product (b product c)} {
-          a, b, c ^ inside equal~leibnitz (a ·_· b c)
-        },
+      ·_· ^
+        _ induction_=₃ @carrier @(p in_coset) _ _ {
+          a, b, c ^ (a product b) product c
+        } {a, b, c ^ a product (b product c)} {a, b, c ^ (a ·_· b c) =¨ inside},
       one   ^ none,
       one_· ^
-        (none product) induction_= @carrier @(p subgroup~in_coset) {a ^ a} {
-          a ^ inside equal~leibnitz (a one_·)
+        _ induction_= @carrier @(p in_coset) (none product) {a ^ a} {
+          a ^ (a one_·) =¨ inside
         },
-      ·_one ^ {a ^ a product none} induction_= @carrier @(p subgroup~in_coset) {
-        a ^ a
-      } {a ^ inside equal~leibnitz (a ·_one)},
+      ·_one ^
+        _ induction_= @carrier @(p in_coset) {a ^ a product none} {a ^ a} {
+          a ^ (a ·_one) =¨ inside
+        },
       /   ^ invert,
-      ·_/ ^ {a ^ a product (a invert)} induction_= @carrier @(p
-        subgroup~in_coset) {_ ^ none} {a ^ inside equal~leibnitz (a ·_/)}
+      ·_/ ^
+        _ induction_= @carrier @(p in_coset) {a ^ a product (a invert)} {
+          _ ^ none
+        } {a ^ (a ·_/) =¨ inside}
     }
   )
 
@@ -58,10 +61,9 @@ let make
 show let project
   : [@: carrier group_·; @p: [carrier; *]; held: p is_subgroup;
     p_normal: p normal;
-    between @carrier @(carrier quotient (p subgroup~in_coset)) @ @(held group
-      p_normal)]
-  ^ make @carrier @(carrier quotient (p subgroup~in_coset)) @ @(held group
-    p_normal) inside {_, _ ^ equal~reflect}
+    between @carrier @(carrier quotient (p in_coset)) @ @(held group p_normal)]
+  ^ make @carrier @(carrier quotient (p in_coset)) @ @(held group p_normal)
+    inside {_, _ ^ =1}
 
 ## the first isomorphism theorem: when the codomain is a set, `f` leaveth the
 ## quotient by the kernel's cosets (`induced`), sending a coset to the image
@@ -71,15 +73,13 @@ show let induced
   : [@: domain group_·; @: codomain group_·; codomain_is_set: codomain is_set;
     f: domain homomorphism codomain; domain quotient ((f kernel) in_coset);
     codomain]
-  ^ codomain_is_set quotient~out f.main {
-    a, b, r ^ (f kernel_fibre a b r) =_to_≡
-  }
+  ^ _ out codomain_is_set f.main {a, b, r ^ (f kernel_fibre a b r) =_to_≡}
 
 show let induced_injective
   : [@: domain group_·; @: codomain group_·; codomain_is_set: codomain is_set;
     f: domain homomorphism codomain;
     s, t: domain quotient ((f kernel) in_coset);
     (s (codomain_is_set induced f)) = (t (codomain_is_set induced f)); s = t]
-  ^ codomain_is_set quotient~out_injective f.main {
+  ^ codomain_is_set out_injective f.main {
     a, b, r ^ (f kernel_fibre a b r) =_to_≡
   } (f fibre_kernel) s t

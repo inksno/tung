@@ -29,7 +29,7 @@ show let same_point: [point; point; 𝟚] ^ {
 }
 
 show let same_face: [face; face; 𝟚] ^ {
-  empty,       empty       ^ yea,
+  ∅,           ∅           ^ yea,
   (k ⸴ p) ‥ f, (n ⸴ q) ‥ g ^
     (k ≍ n) if ((p same_point q) if (f same_face g) nay) nay,
   _, _ ^ nay
@@ -50,13 +50,13 @@ show let point_at: [p: point; f: face; point] ^ match p {
 }
 
 let put: [f: face; k: ℤ; p: point; face] ^ match f {
-  empty          ^ (k ⸴ p) ‥ empty,
+  ∅              ^ (k ⸴ p) ‥ ∅,
   (n ⸴ q) ‥ rest ^ (k ⊏ n) if ((k ⸴ p) ‥ f) ((n ⸴ q) ‥ (rest put k p))
 }
 
 # the class of a variable joined to that of a lesser point.
 let join: [f: face; k: ℤ; p: point; face]
-  ^ (f ¨ {n ⸴ q ^ n ⸴ (q point_at ((k ⸴ p) ‥ empty))}) put k p
+  ^ (f ¨ {n ⸴ q ^ n ⸴ (q point_at ((k ⸴ p) ‥ ∅))}) put k p
 
 let equate: [f: face; a, b: point; face option] ^ (
   let a ^ a point_at f
@@ -73,7 +73,7 @@ let equate: [f: face; a, b: point; face option] ^ (
 ## the face where equations hold, or nothing where they cannot, as where zero
 ## is one.
 show let solve: [l: (point ∧ point) list; face option]
-  ^ l gather₁ (empty some) {f, a ⸴ b ^ f bind (_ equate a b)}
+  ^ l gather₁ (∅ some) {f, a ⸴ b ^ f bind (_ equate a b)}
 
 let equations: [f: face; (point ∧ point) list]
   ^ f ¨ {k ⸴ p ^ (k point_variable) ⸴ p}

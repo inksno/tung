@@ -20,250 +20,227 @@ bring homotopy/truncate.tung
 bring number/natural.tung
 bring relation/equivalence.tung
 
+have carrier ring_commutative
+
 # a commutative ring modulo a value `n`: values whose difference is a multiple
 # of `n` are joined. the relation keepeth sums, products, and negation, so
 # they are lifted to the quotient, and each ring law is the ring's own law
 # brought inside.
 
 ## `a` and `b` differ by a multiple of `n`.
-show bundle congruent: [@: carrier ring_commutative; n, a, b: carrier; *] {
+show bundle congruent: [n, a, b: carrier; *] {
   factor    : carrier,
-  difference: (a + (b -)) = (factor · n)
+  difference: (a +- b) = (factor · n)
 }
 
 show let =_to_congruent
-  : [@: carrier ring_commutative; n: carrier; @a, @b: carrier; equal: a = b;
-    n congruent a b]
+  : [n: carrier; @a, @b: carrier; equal: a = b; n congruent a b]
   ^ comatch {
     factor     ^ zero,
     difference ^
-      ((_ + (b -)) equal~leibnitz equal) equal~transit
-        (>{‥, b, n, list~empty} solve (v₀ + (v₀ -)) (zero · v₁) equal~reflect)
+      (equal =¨ (_ +- b)) =· (>{‥, b, n, ∅} solve (v₀ + (v₀ -)) (zero · v₁) =1)
   }
 
 ## a multiple of `n` is congruent to zero.
-show let multiple
-  : [@: carrier ring_commutative; n, k: carrier; n congruent (k · n) zero]
-  ^ comatch {
-    factor     ^ k,
-    difference ^ >{‥, k, n, list~empty} solve ((v₀ · v₁) + (zero -)) (v₀ · v₁)
-      equal~reflect
-  }
+show let multiple: [n, k: carrier; n congruent (k · n) zero] ^ comatch {
+  factor     ^ k,
+  difference ^ >{‥, k, n, ∅} solve ((v₀ · v₁) +- zero) (v₀ · v₁) =1
+}
 
 show let congruent_symmetry
-  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b;
-    n congruent b a]
+  : [n, a, b: carrier; r: n congruent a b; n congruent b a]
   ^ comatch {
     factor     ^ r.factor -,
-    difference ^ >{equal~transit,
-      >{‥, a, b, list~empty} solve (v₁ + (v₀ -)) ((v₀ + (v₁ -)) -)
-        equal~reflect,
-      - equal~leibnitz r.difference,
-      >{‥, r.factor, n, list~empty} solve ((v₀ · v₁) -) ((v₀ -) · v₁)
-        equal~reflect
+    difference ^ >{=·,
+      >{‥, a, b, ∅} solve (v₁ +- v₀) ((v₀ +- v₁) -) =1,
+      r.difference =¨ -,
+      >{‥, r.factor, n, ∅} solve ((v₀ · v₁) -) ((v₀ -) · v₁) =1
     }
   }
 
 show let congruent_transit
-  : [@: carrier ring_commutative; n, a, b, c: carrier; r: n congruent a b;
-    s: n congruent b c; n congruent a c]
+  : [n, a, b, c: carrier; r: n congruent a b; s: n congruent b c;
+    n congruent a c]
   ^ comatch {
     factor     ^ (r.factor) + (s.factor),
-    difference ^ >{equal~transit,
-      >{‥, a, b, c, list~empty} solve (v₀ + (v₂ -))
-        ((v₀ + (v₁ -)) + (v₁ + (v₂ -))) equal~reflect,
-      + equal~leibnitz_both r.difference s.difference,
-      >{‥, r.factor, s.factor, n, list~empty} solve ((v₀ · v₂) + (v₁ · v₂))
-        ((v₀ + v₁) · v₂) equal~reflect
+    difference ^ >{=·,
+      >{‥, a, b, c, ∅} solve (v₀ +- v₂) ((v₀ +- v₁) + (v₁ +- v₂)) =1,
+      r.difference =¨_both s.difference +,
+      >{‥, r.factor, s.factor, n, ∅} solve ((v₀ · v₂) + (v₁ · v₂))
+        ((v₀ + v₁) · v₂) =1
     }
   }
 
-show let congruent_is_equivalence
-  : [@: carrier ring_commutative; n: carrier; (n congruent) is_equivalence]
+show let congruent_is_equivalence: [n: carrier; (n congruent) is_equivalence]
   ^ comatch {
-    _ reflect ^ n =_to_congruent equal~reflect,
-    symmetry  ^ n congruent_symmetry,
-    transit   ^ n congruent_transit
+    _ ∼1            ^ n =_to_congruent =1,
+    r ∼/ @a @b      ^ n congruent_symmetry a b r,
+    ∼· @a @b @c r s ^ n congruent_transit a b c r s
   }
 
 show let congruent_+
-  : [@: carrier ring_commutative; n, a, b, c, d: carrier; r: n congruent a b;
-    s: n congruent c d; n congruent (a + c) (b + d)]
+  : [n, a, b, c, d: carrier; r: n congruent a b; s: n congruent c d;
+    n congruent (a + c) (b + d)]
   ^ comatch {
     factor     ^ (r.factor) + (s.factor),
-    difference ^ >{equal~transit,
-      >{‥, a, b, c, d, list~empty} solve ((v₀ + v₂) + ((v₁ + v₃) -))
-        ((v₀ + (v₁ -)) + (v₂ + (v₃ -))) equal~reflect,
-      + equal~leibnitz_both r.difference s.difference,
-      >{‥, r.factor, s.factor, n, list~empty} solve ((v₀ · v₂) + (v₁ · v₂))
-        ((v₀ + v₁) · v₂) equal~reflect
+    difference ^ >{=·,
+      >{‥, a, b, c, d, ∅} solve ((v₀ + v₂) +- (v₁ + v₃))
+        ((v₀ +- v₁) + (v₂ +- v₃)) =1,
+      r.difference =¨_both s.difference +,
+      >{‥, r.factor, s.factor, n, ∅} solve ((v₀ · v₂) + (v₁ · v₂))
+        ((v₀ + v₁) · v₂) =1
     }
   }
 
 show let congruent_·
-  : [@: carrier ring_commutative; n, a, b, c, d: carrier; r: n congruent a b;
-    s: n congruent c d; n congruent (a · c) (b · d)]
+  : [n, a, b, c, d: carrier; r: n congruent a b; s: n congruent c d;
+    n congruent (a · c) (b · d)]
   ^ comatch {
     factor     ^ ((r.factor) · c) + (b · (s.factor)),
-    difference ^ >{equal~transit,
-      >{‥, a, b, c, d, list~empty} solve ((v₀ · v₂) + ((v₁ · v₃) -))
-        (((v₀ + (v₁ -)) · v₂) + (v₁ · (v₂ + (v₃ -)))) equal~reflect,
-      {e, h ^ (e · c) + (b · h)} equal~leibnitz_both r.difference s.difference,
-      >{‥, r.factor, c, b, s.factor, n, list~empty} solve
-        (((v₀ · v₄) · v₁) + (v₂ · (v₃ · v₄))) (((v₀ · v₁) + (v₂ · v₃)) · v₄)
-        equal~reflect
+    difference ^ >{=·,
+      >{‥, a, b, c, d, ∅} solve ((v₀ · v₂) +- (v₁ · v₃))
+        (((v₀ +- v₁) · v₂) + (v₁ · (v₂ +- v₃))) =1,
+      r.difference =¨_both s.difference {e, h ^ (e · c) + (b · h)},
+      >{‥, r.factor, c, b, s.factor, n, ∅} solve
+        (((v₀ · v₄) · v₁) + (v₂ · (v₃ · v₄))) (((v₀ · v₁) + (v₂ · v₃)) · v₄) =1
     }
   }
 
 ## equal powers of congruent values are congruent.
 show let congruent_↑
-  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b; m: ℕ;
-    n congruent (m ↑ a) (m ↑ b)]
+  : [n, a, b: carrier; r: n congruent a b; m: ℕ; n congruent (m ↑ a) (m ↑ b)]
   ^ match m {
-    0      ^ n =_to_congruent equal~reflect,
+    0      ^ n =_to_congruent =1,
     k next ^ n congruent_· a b (k ↑ a) (k ↑ b) r (n congruent_↑ a b r k)
   }
 
 show let congruent_-
-  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b;
-    n congruent (a -) (b -)]
+  : [n, a, b: carrier; r: n congruent a b; n congruent (a -) (b -)]
   ^ comatch {
     factor     ^ r.factor -,
-    difference ^ >{equal~transit,
-      >{‥, a, b, list~empty} solve ((v₀ -) + ((v₁ -) -)) ((v₀ + (v₁ -)) -)
-        equal~reflect,
-      - equal~leibnitz r.difference,
-      >{‥, r.factor, n, list~empty} solve ((v₀ · v₁) -) ((v₀ -) · v₁)
-        equal~reflect
+    difference ^ >{=·,
+      >{‥, a, b, ∅} solve ((v₀ -) +- (v₁ -)) ((v₀ +- v₁) -) =1,
+      r.difference =¨ -,
+      >{‥, r.factor, n, ∅} solve ((v₀ · v₁) -) ((v₀ -) · v₁) =1
     }
   }
 
 ## the ring's values, joined where they are congruent.
-show let modulo: [@: carrier ring_commutative; n: carrier; *]
-  ^ carrier quotient (n congruent)
+show let modulo: [n: carrier; *] ^ carrier quotient (n congruent)
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) hath_+] {
-    + ^
-      + quotient~map₂ {
-        a, a′, b, r ^ n congruent_+ a a′ b b r (n =_to_congruent equal~reflect)
-      } {
-        a, b, b′, r ^ n congruent_+ a a b b′ (n =_to_congruent equal~reflect) r
-      }
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) hath_+] {
+  + ^
+    _ quotient~map₂ _ + {
+      a, a′, b, r ^ n congruent_+ a a′ b b r (n =_to_congruent =1)
+    } {a, b, b′, r ^ n congruent_+ a a b b′ (n =_to_congruent =1) r}
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) hath_·] {
-    · ^
-      · quotient~map₂ {
-        a, a′, b, r ^ n congruent_· a a′ b b r (n =_to_congruent equal~reflect)
-      } {
-        a, b, b′, r ^ n congruent_· a a b b′ (n =_to_congruent equal~reflect) r
-      }
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) hath_·] {
+  · ^
+    _ quotient~map₂ _ · {
+      a, a′, b, r ^ n congruent_· a a′ b b r (n =_to_congruent =1)
+    } {a, b, b′, r ^ n congruent_· a a b b′ (n =_to_congruent =1) r}
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) hath_-] { - ^ - map (n congruent_-) }
+bizen: [@n: carrier; (carrier quotient (n congruent)) hath_-] {
+  - ^ _ map - (n congruent_-)
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) hath_zero] {
-    zero ^ (zero @carrier) quotient~inside
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) hath_zero] {
+  zero ^ (zero @carrier) quotient~inside
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) hath_one] {
-    one ^ (one @carrier) quotient~inside
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) hath_one] {
+  one ^ (one @carrier) quotient~inside
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) semigroup_+] {
-    s +_+ t u ^ {a, b, c ^ (a + b) + c} induction_=₃ @carrier @(n congruent) {
+bizen: [@n: carrier; (carrier quotient (n congruent)) semigroup_+] {
+  s +_+ t u ^
+    s induction_=₃ @carrier @(n congruent) t u {a, b, c ^ (a + b) + c} {
       a, b, c ^ a + (b + c)
-    } {a, b, c ^ quotient~inside equal~leibnitz (a +_+ b c)} s t u
-  }
+    } {a, b, c ^ (a +_+ b c) =¨ quotient~inside}
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) monoid_+] {
-    s zero_+ ^
-      (zero +) induction_= @carrier @(n congruent) {a ^ a} {
-        a ^ quotient~inside equal~leibnitz (a zero_+)
-      } s,
-    s +_zero ^
-      (_ + zero) induction_= @carrier @(n congruent) {a ^ a} {
-        a ^ quotient~inside equal~leibnitz (a +_zero)
-      } s
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) monoid_+] {
+  s zero_+ ^
+    s induction_= @carrier @(n congruent) (zero +) {a ^ a} {
+      a ^ (a zero_+) =¨ quotient~inside
+    },
+  s +_zero ^
+    s induction_= @carrier @(n congruent) (_ + zero) {a ^ a} {
+      a ^ (a +_zero) =¨ quotient~inside
+    }
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) semigroup_·] {
-    s ·_· t u ^ {a, b, c ^ (a · b) · c} induction_=₃ @carrier @(n congruent) {
+bizen: [@n: carrier; (carrier quotient (n congruent)) semigroup_·] {
+  s ·_· t u ^
+    s induction_=₃ @carrier @(n congruent) t u {a, b, c ^ (a · b) · c} {
       a, b, c ^ a · (b · c)
-    } {a, b, c ^ quotient~inside equal~leibnitz (a ·_· b c)} s t u
-  }
+    } {a, b, c ^ (a ·_· b c) =¨ quotient~inside}
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) monoid_·] {
-    s one_· ^
-      (one ·) induction_= @carrier @(n congruent) {a ^ a} {
-        a ^ quotient~inside equal~leibnitz (a one_·)
-      } s,
-    s ·_one ^
-      (_ · one) induction_= @carrier @(n congruent) {a ^ a} {
-        a ^ quotient~inside equal~leibnitz (a ·_one)
-      } s
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) monoid_·] {
+  s one_· ^
+    s induction_= @carrier @(n congruent) (one ·) {a ^ a} {
+      a ^ (a one_·) =¨ quotient~inside
+    },
+  s ·_one ^
+    s induction_= @carrier @(n congruent) (_ · one) {a ^ a} {
+      a ^ (a ·_one) =¨ quotient~inside
+    }
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) semiring] {
-    s +_commute t ^
-      + induction_=₂ @carrier @(n congruent) {a, b ^ b + a} {
-        a, b ^ quotient~inside equal~leibnitz (a +_commute b)
-      } s t,
-    s ·_+ t u ^ {a, b, c ^ a · (b + c)} induction_=₃ @carrier @(n congruent) {
+bizen: [@n: carrier; (carrier quotient (n congruent)) semiring] {
+  s +_commute t ^
+    s induction_=₂ @carrier @(n congruent) t + {a, b ^ b + a} {
+      a, b ^ (a +_commute b) =¨ quotient~inside
+    },
+  s ·_+ t u ^
+    s induction_=₃ @carrier @(n congruent) t u {a, b, c ^ a · (b + c)} {
       a, b, c ^ (a · b) + (a · c)
-    } {a, b, c ^ quotient~inside equal~leibnitz (a ·_+ b c)} s t u,
-    s +_· t u ^ {a, b, c ^ (a + b) · c} induction_=₃ @carrier @(n congruent) {
+    } {a, b, c ^ (a ·_+ b c) =¨ quotient~inside},
+  s +_· t u ^
+    s induction_=₃ @carrier @(n congruent) t u {a, b, c ^ (a + b) · c} {
       a, b, c ^ (a · c) + (b · c)
-    } {a, b, c ^ quotient~inside equal~leibnitz (a +_· b c)} s t u,
-    s zero_· ^
-      (zero ·) induction_= @carrier @(n congruent) {_ ^ zero} {
-        a ^ quotient~inside equal~leibnitz (a zero_·)
-      } s,
-    s ·_zero ^
-      (_ · zero) induction_= @carrier @(n congruent) {_ ^ zero} {
-        a ^ quotient~inside equal~leibnitz (a ·_zero)
-      } s
-  }
+    } {a, b, c ^ (a +_· b c) =¨ quotient~inside},
+  s zero_· ^
+    s induction_= @carrier @(n congruent) (zero ·) {_ ^ zero} {
+      a ^ (a zero_·) =¨ quotient~inside
+    },
+  s ·_zero ^
+    s induction_= @carrier @(n congruent) (_ · zero) {_ ^ zero} {
+      a ^ (a ·_zero) =¨ quotient~inside
+    }
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) group_+] {
-    s +_- ^ {a ^ a + (a -)} induction_= @carrier @(n congruent) {_ ^ zero} {
-      a ^ quotient~inside equal~leibnitz (a +_-)
-    } s
-  }
+bizen: [@n: carrier; (carrier quotient (n congruent)) group_+] {
+  s +_- ^
+    s induction_= @carrier @(n congruent) {a ^ a + (a -)} {_ ^ zero} {
+      a ^ (a +_-) =¨ quotient~inside
+    }
+}
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) ring] {}
+bizen: [@n: carrier; (carrier quotient (n congruent)) ring] {}
 
 let ·_commute
-  : [@: carrier ring_commutative; @n: carrier;
-    s, t: carrier quotient (n congruent); (s · t) = (t · s)]
-  ^ · induction_=₂ @carrier @(n congruent) {a, b ^ b · a} {
-    a, b ^ quotient~inside equal~leibnitz (a ring_commutative~·_commute b)
-  } s t
+  : [@n: carrier; s, t: carrier quotient (n congruent); (s · t) = (t · s)]
+  ^ s induction_=₂ @carrier @(n congruent) t · {a, b ^ b · a} {
+    a, b ^ (a ring_commutative~·_commute b) =¨ quotient~inside
+  }
 
-bizen: [@: carrier ring_commutative; @n: carrier;
-  (carrier quotient (n congruent)) ring_commutative] { ·_commute ^ ·_commute }
+bizen: [@n: carrier; (carrier quotient (n congruent)) ring_commutative] {
+  ·_commute ^ ·_commute
+}
 
 ## congruent values are equal modulo `n`.
 show let congruent_to_=
-  : [@: carrier ring_commutative; n, a, b: carrier; r: n congruent a b;
+  : [n, a, b: carrier; r: n congruent a b;
     (a quotient~inside) = @(n modulo) (b quotient~inside)]
   ^ a relate_= b r
 
 ## values equal modulo `n` are congruent.
 show let =_exact
-  : [@: carrier ring_commutative; n, a, b: carrier;
+  : [n, a, b: carrier;
     equal: (a quotient~inside) = @(n modulo) (b quotient~inside);
     (n congruent a b) truncate]
   ^ (n congruent_is_equivalence) exact a b equal

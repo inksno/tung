@@ -31,60 +31,59 @@ let pair_is_set
   }
 
 ## the set of the pairs of two sets.
-show let ⊗: [a, b: set~object; set~object] ^ comatch {
+show let ⊗: [a, b: object; object] ^ comatch {
   carrier        ^ a.carrier ∧ b.carrier,
   carrier_is_set ^ a.carrier_is_set pair_is_set b.carrier_is_set
 }
 
 ## the set of one value.
-show let unit: set~object ^ comatch {
-  carrier        ^ unit_type~𝟙,
+show let unit: object ^ comatch {
+  carrier        ^ 𝟙,
   carrier_is_set ^ 𝟙_is_proposition proposition_is_set
 }
 
 ## the set of the functions between two sets.
-show let ⇨: [a, b: set~object; set~object] ^ comatch {
+show let ⇨: [a, b: object; object] ^ comatch {
   carrier        ^ [a.carrier; b.carrier],
   carrier_is_set ^ b.carrier_is_set function_is_set
 }
 
-bizen: set~object bifunctor set~object set~object ⊗ {
+bizen: object bifunctor object object ⊗ {
   (f ⸴ g) map (a ⸴ b) ^ (a f) ⸴ (b g),
-  identity_map        ^ reflect,
-  _ ▽_map _           ^ reflect
+  →1_map              ^ =1,
+  _ →·_map _          ^ =1
 }
 
-bizen: set~object monoidal ⊗ unit {
+bizen: object monoidal ⊗ unit {
   ⊗_⊗ ^ comatch {
     ((a ⸴ b) ⸴ c) forth ^ a ⸴ (b ⸴ c),
     (a ⸴ (b ⸴ c)) back  ^ (a ⸴ b) ⸴ c,
-    forth_back          ^ reflect,
-    back_forth          ^ reflect
+    forth_back          ^ =1,
+    back_forth          ^ =1
   },
   unit_⊗ ^ comatch {
     (_ ⸴ a) forth ^ a,
     back          ^ only ⸴,
-    forth_back    ^ reflect,
-    back_forth    ^ reflect
+    forth_back    ^ =1,
+    back_forth    ^ =1
   },
   ⊗_unit ^ comatch {
     (a ⸴ _) forth ^ a,
     a back        ^ a ⸴ only,
-    forth_back    ^ reflect,
-    back_forth    ^ reflect
+    forth_back    ^ =1,
+    back_forth    ^ =1
   },
-  _ ⊗_⊗_⇛ _ _ ^ reflect,
-  _ unit_⊗_⇛  ^ reflect,
-  _ ⊗_unit_⇛  ^ reflect,
-  pentagon    ^ reflect,
-  triangle    ^ reflect
+  _ ⊗_⊗_⇛ _ _ ^ =1,
+  _ unit_⊗_⇛  ^ =1,
+  _ ⊗_unit_⇛  ^ =1,
+  pentagon    ^ =1,
+  triangle    ^ =1
 }
 
-bizen: set~object closed ⊗ unit ⇨ {
+bizen: object closed ⊗ unit ⇨ {
   (f ⸴ b) apply          ^ b f,
   f curry a b            ^ (a ⸴ b) f,
-  _ curry_apply          ^ reflect,
-  f curry_unique g agree ^ {
-    a ^ {b ^ {e ^ (a ⸴ b) e} leibnitz agree} equal~extend
-  } equal~extend
+  _ curry_apply          ^ =1,
+  f curry_unique g agree ^ {a ^ {b ^ agree =¨ {e ^ (a ⸴ b) e}} equal~extend}
+    equal~extend
 }

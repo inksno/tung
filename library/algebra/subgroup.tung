@@ -5,37 +5,42 @@ bring finite/one.tung
 bring homotopy/fibre.tung
 bring relation/equivalence.tung
 
+have carrier group_·
+have domain group_·
+have codomain group_·
+
 # subgroups of a group, whose `·` need not commute, and their cosets.
 
 ## a subgroup: a part `p` that holdeth `one` and is closed under products
 ## and inverses.
-show bundle is_subgroup: [@: carrier group_·; p: [carrier; *]; *] {
+show bundle is_subgroup: [p: [carrier; *]; *] {
   one_in: (one @carrier) p,
   ·_in  : [a, b: carrier; a p; b p; (a · b) p],
   /_in  : [a: carrier; a p; (a /) p]
 }
 
 ## a part is normal when it is closed under turning by any value.
-show let normal: [@: carrier group_·; p: [carrier; *]; *]
+show let normal: [p: [carrier; *]; *]
   ^ [a, b: carrier; held: a p; <{·, b, a, b /} p]
 
 ## the whole group is a subgroup.
-show let whole_is_subgroup: [@: carrier group_·; {_: carrier ^ 𝟙} is_subgroup]
-  ^ comatch { one_in ^ only, _ ·_in _ _ _ ^ only, _ /_in _ ^ only }
+show let whole_is_subgroup: [{_: carrier ^ 𝟙} is_subgroup] ^ comatch {
+  one_in       ^ only,
+  _ ·_in _ _ _ ^ only,
+  _ /_in _     ^ only
+}
 
 ## `one` alone is a subgroup.
-show let one_is_subgroup
-  : [@: carrier group_·; {a: carrier ^ a = one} is_subgroup]
-  ^ comatch {
-    one_in             ^ reflect,
-    a ·_in b in_a in_b ^ (· leibnitz_both in_a in_b) transit (one one_·),
-    _ /_in in_a        ^ (/ leibnitz in_a) transit one_/
-  }
+show let one_is_subgroup: [{a: carrier ^ a = one} is_subgroup] ^ comatch {
+  one_in             ^ =1,
+  a ·_in b in_a in_b ^ (in_a =¨_both in_b ·) =· (one one_·),
+  _ /_in in_a        ^ (in_a =¨ /) =· one_/
+}
 
 ## what lieth in every one of a family of subgroups is a subgroup.
 show let every_is_subgroup
-  : [@: carrier group_·; @I: *; p: [I; carrier; *];
-    each: [i: I; (i p) is_subgroup]; {a ^ [i: I; i p a]} is_subgroup]
+  : [@I: *; p: [I; carrier; *]; each: [i: I; (i p) is_subgroup];
+    {a ^ [i: I; i p a]} is_subgroup]
   ^ comatch {
     one_in             ^ {i ^ (i each).one_in},
     a ·_in b in_a in_b ^ {i ^ a (i each).·_in b (i in_a) (i in_b)},
@@ -44,89 +49,81 @@ show let every_is_subgroup
 
 ## the kernel of a homomorphism is a subgroup.
 show let kernel_is_subgroup
-  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
-    (f group_homomorphism~kernel) is_subgroup]
+  : [f: domain homomorphism codomain; (f group_homomorphism~kernel) is_subgroup]
   ^ comatch { one_in ^ f kernel_one, ·_in ^ f kernel_·, /_in ^ f kernel_/ }
 
 ## the kernel is normal.
 show let kernel_normal
-  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
-    (f group_homomorphism~kernel) normal]
+  : [f: domain homomorphism codomain; (f group_homomorphism~kernel) normal]
   ^ f kernel_conjugate
 
 ## the image of a homomorphism is a subgroup.
 show let image_is_subgroup
-  : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
-    (f.main reacheth) is_subgroup]
+  : [f: domain homomorphism codomain; (f.main reacheth) is_subgroup]
   ^ comatch { one_in ^ f reach_one, ·_in ^ f reach_·, /_in ^ f reach_/ }
 
 ## in a group that commuteth every part is normal.
 show let commute_normal
-  : [@: carrier group_·; commute: [a, b: carrier; (a · b) = (b · a)];
-    p: [carrier; *]; p normal]
+  : [commute: [a, b: carrier; (a · b) = (b · a)]; p: [carrier; *]; p normal]
   ^ {
     a, b, held ^
-      (>{transit,
-        (_ · (b /)) leibnitz (b commute a),
+      (>{=·,
+        (b commute a) =¨ (_ ·/ b),
         a ·_· b (b /),
-        (a ·) leibnitz (b ·_/),
+        (b ·_/) =¨ (a ·),
         a ·_one
-      } symmetry) rewrite @carrier @a @<{·, b, a, b /} @p held
+      } =/) rewrite @carrier @a @<{·, b, a, b /} @p held
   }
 
 ## `a` and `b` lie in one coset of `p`: `b` is `a` and something in `p`.
-show let in_coset: [@: carrier group_·; p: [carrier; *]; a, b: carrier; *]
-  ^ (a /· b) p
+show let in_coset: [p: [carrier; *]; a, b: carrier; *] ^ (a /· b) p
 
 ## lying in one coset of a subgroup is an equivalence, so the cosets part the
 ## group.
 show let coset_is_equivalence
-  : [@: carrier group_·; @p: [carrier; *]; held: p is_subgroup;
-    (p in_coset) is_equivalence]
+  : [@p: [carrier; *]; held: p is_subgroup; (p in_coset) is_equivalence]
   ^ comatch {
-    a reflect ^
-      ((a /·_cancel) symmetry) rewrite @carrier @one @(a /· a) @p held.one_in,
-    a symmetry b in_p ^
+    a ∼1 ^ ((a /·_cancel) =/) rewrite @carrier @one @(a /· a) @p held.one_in,
+    in_p ∼/ @a @b ^
       (a /·_/ b) rewrite @carrier @((a /· b) /) @(b /· a) @p
         ((a /· b) held./_in in_p),
-    a transit b c ab bc ^
+    ∼· @a @b @c ab bc ^
       (a /·_transit b c) rewrite @carrier @((a /· b) · (b /· c)) @(a /· c) @p
         ((a /· b) held.·_in (b /· c) ab bc)
   }
 
 ## the same fore factor keepeth cosets.
 show let ·_coset
-  : [@: carrier group_·; p: [carrier; *]; a, b, c: carrier; r: p in_coset b c;
+  : [p: [carrier; *]; a, b, c: carrier; r: p in_coset b c;
     p in_coset (a · b) (a · c)]
-  ^ (>{transit,
-    (_ · (a · c)) leibnitz (a /_over_· b),
+  ^ (>{=·,
+    (a /_over_· b) =¨ (_ · (a · c)),
     (b /) ·_· (a /) (a · c),
-    ((b /) ·) leibnitz (a /·_·_hind c)
-  } symmetry) rewrite @carrier @(b /· c) @((a · b) /· (a · c)) @p r
+    (a /·_·_hind c) =¨ ((b /) ·)
+  } =/) rewrite @carrier @(b /· c) @((a · b) /· (a · c)) @p r
 
 ## the same hind factor keepeth the cosets of a normal part.
 show let coset_·
-  : [@: carrier group_·; p: [carrier; *]; p_normal: p normal; a, b, c: carrier;
-    r: p in_coset a b; p in_coset (a · c) (b · c)]
-  ^ >{transit,
-    (((c /) · (a /· b)) ·) leibnitz (c /_/),
-    (_ · c) leibnitz (((c /) ·_· (a /) b) symmetry),
-    ((c /) · (a /)) ·_· b c,
-    (_ · (b · c)) leibnitz ((a /_over_· c) symmetry)
+  : [p: [carrier; *]; p_normal: p normal; a, b, c: carrier; r: p in_coset a b;
+    p in_coset (a · c) (b · c)]
+  ^ >{=·,
+    (c /_/) =¨ (((c /) · (a /· b)) ·),
+    (((c /) ·_· (a /) b) =/) =¨ (_ · c),
+    ((c /) ·/ a) ·_· b c,
+    ((a /_over_· c) =/) =¨ (_ · (b · c))
   } rewrite @carrier @<{·, c /, a /· b, (c /) /} @((a · c) /· (b · c)) @p
   ((a /· b) p_normal (c /) r)
 
 ## inverses keep the cosets of a normal subgroup.
 show let coset_/
-  : [@: carrier group_·; p: [carrier; *]; held: p is_subgroup;
-    p_normal: p normal; a, b: carrier; r: p in_coset a b;
-    p in_coset (a /) (b /)]
-  ^ >{transit,
-    {c ^ (a · c) · (a /)} leibnitz (a /·_/ b),
-    (_ · (a /)) leibnitz ((a ·_· (b /) a) symmetry),
-    (a · (b /)) ·_· a (a /),
-    ((a · (b /)) ·) leibnitz (a ·_/),
-    (a · (b /)) ·_one,
-    (_ · (b /)) leibnitz ((a /_/) symmetry)
+  : [p: [carrier; *]; held: p is_subgroup; p_normal: p normal; a, b: carrier;
+    r: p in_coset a b; p in_coset (a /) (b /)]
+  ^ >{=·,
+    (a /·_/ b) =¨ {c ^ (a · c) ·/ a},
+    ((a ·_· (b /) a) =/) =¨ (_ ·/ a),
+    (a ·/ b) ·_· a (a /),
+    (a ·_/) =¨ ((a ·/ b) ·),
+    (a ·/ b) ·_one,
+    ((a /_/) =/) =¨ (_ ·/ b)
   } rewrite @carrier @<{·, a, (a /· b) /, a /} @((a /) /· (b /)) @p
   (((a /· b) /) p_normal a ((a /· b) held./_in r))

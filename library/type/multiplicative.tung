@@ -14,17 +14,17 @@ show let unmake: [@A: *; a make: A multiplicative; A] ^ a
 show let unmake_⤖: [@A: *; (A multiplicative) ⤖ A] ^ comatch {
   forth               ^ unmake,
   back                ^ make,
-  (_ make) forth_back ^ reflect,
-  _ back_forth        ^ reflect
+  (_ make) forth_back ^ =1,
+  _ back_forth        ^ =1
 }
 
 bizen: [@: A semigroup_+; (A multiplicative) semigroup_·] {
   (a make) · (b make)            ^ (a + b) make,
-  (a make) ·_· (b make) (c make) ^ make leibnitz (a +_+ b c)
+  (a make) ·_· (b make) (c make) ^ (a +_+ b c) =¨ make
 }
 
 bizen: [@: A monoid_+; (A multiplicative) monoid_·] {
   one            ^ zero make,
-  (a make) one_· ^ make leibnitz (a zero_+),
-  (a make) ·_one ^ make leibnitz (a +_zero)
+  (a make) one_· ^ (a zero_+) =¨ make,
+  (a make) ·_one ^ (a +_zero) =¨ make
 }

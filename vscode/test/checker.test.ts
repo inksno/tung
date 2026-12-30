@@ -36,7 +36,7 @@ test("proof requests distinguish inherited and empty axiom policies", () => {
 });
 test("proof checking reporteth the selected closure and its policy verdict", async () => {
   const model = {
-    text: "type =:[@A:*; x:A; A;*] { reflect:x = @A x }\ntype one:* { only:one }\nlet proved:only = only ^ reflect\nlet unfinished:one ^ sorry\naxiom assumed:only = only\nlet dependent:only = only ^ assumed",
+    text: "type =:[@A:*; x:A; A;*] { =1:x = @A x }\ntype one:* { only:one }\nlet proved:only = only ^ =1\nlet unfinished:one ^ sorry\naxiom assumed:only = only\nlet dependent:only = only ^ assumed",
   };
   const proved = await compiler.proof(model, [], "proved", 0, []).result;
   assert.equal(proved.kind, "proof");

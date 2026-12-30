@@ -201,8 +201,11 @@ sortBrings = \case
     bringKey = map pieceText . concatMap nodePieces
 
 bringing :: [Node] -> Bool
-bringing = \case
-  node : _ -> atomIn [TImport] node
+bringing = startsWith TImport
+
+startsWith :: Token -> [Node] -> Bool
+startsWith token = \case
+  node : _ -> atomIn [token] node
   _ -> False
 
 nodePieces :: Node -> [Piece]
@@ -210,14 +213,14 @@ nodePieces = \case
   Atom piece -> [piece]
   Bracket open Inside {insideItems} close -> open : concatMap (concatMap nodePieces) insideItems ++ [close]
 
--- one blank line between declarations, none between `bring`s.
+-- one blank line between declarations, none between `bring`s or `have`s.
 renderDeclarations :: [[Node]] -> [String] -> [Out]
 renderDeclarations declarations closing =
-  let rendered = [(bringing declaration, layout (declarationDoc declaration)) | declaration <- declarations]
+  let rendered = [(filter (`startsWith` declaration) [TImport, THave], layout (declarationDoc declaration)) | declaration <- declarations]
       joined = concat (zipWith separator (Nothing : map (Just . fst) rendered) rendered)
-      separator previous (isBring, text) = case previous of
+      separator previous (kind, text) = case previous of
         Nothing -> text
-        Just wasBring -> map Out (if wasBring && isBring then "\n" else "\n\n") ++ text
+        Just before -> map Out (if before == kind && not (null kind) then "\n" else "\n\n") ++ text
       ending = if null closing then [] else map Out (if null rendered then "" else "\n\n") ++ layout (commentsDoc closing)
    in joined ++ ending
 

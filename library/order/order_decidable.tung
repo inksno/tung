@@ -7,98 +7,66 @@ bring order/hath_order_computed.tung
 bring order/order.tung
 bring order/preorder.tung
 
-show ≍, ≭, ≍_=, ≍_reflect, ⊑, ⊏
+show ≍, ≭, ≍_=, ≍1, ⊑, ⊏
 
 ## a boolean order `⊑` with the laws of a partial order. it standeth apart from
 ## the proposition `≤` of `order`; `⊑_to_≤` saith that the two agree. its `≍` is
 ## the one that `≍_to_=` bindeth to `=`, so a type with a lax `≍` hath none.
 show class order_decidable: [A: *; *] A hath_⊑, A ≍_to_= {
-  ⊑_reflect: [a: A; (a ⊑ a) = yea],
-  ⊑_transit: [a, b, c: A; >{⊑, a ⊑ b, b ⊑ c, a, c} = yea],
-  ⊑_=      : [a, b: A; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
+  ⊑1 : [a: A; (a ⊑ a) = yea],
+  ⊑· : [@a, @b, @c: A; ab: (a ⊑ b) = yea; bc: (b ⊑ c) = yea; (a ⊑ c) = yea],
+  ⊑_=: [a, b: A; below: (a ⊑ b) = yea; above: (b ⊑ a) = yea; a = b]
 }
-
-## transitivity for comparisons known to hold.
-show let ⊑_yea_transit
-  : [@: A order_decidable; a, b, c: A; k₀: (a ⊑ b) = yea; k₁: (b ⊑ c) = yea;
-    (a ⊑ c) = yea]
-  ^ (_ ⊑ (a ⊑ c)) yea_transport k₁
-    ({d ^ >{⊑, d, b ⊑ c, a ⊑ c}} yea_transport k₀ (a ⊑_transit b c))
-
-## the shape of a boolean law of two premises, shown by a proof from both.
-show let ⊑_yea_chain
-  : [p, q, r: 𝟚; prove: [p = yea; q = yea; r = yea]; >{⊑, p, q, r} = yea]
-  ^ match p, q {
-    yea, yea ^ reflect prove reflect,
-    yea, nay;
-    nay, _   ^ reflect
-  }
 
 ## a decided order giveth a partial order, where `a` is at most `b` when `a ⊑ b`
 ## is `yea`. it is no bizen, since a type's own `≤` would then have a rival.
 show let to_order: [@: A order_decidable; A order] ^ comatch {
   a ≤ b                ^ (a ⊑ b) = yea,
   _ ≤_is_proposition _ ^ ≍_to_=_is_set =_is_proposition,
-  ≤_reflect            ^ ⊑_reflect,
-  ≤_transit            ^ ⊑_yea_transit,
+  ≤1                   ^ ⊑1,
+  ≤·                   ^ ⊑·,
   ≤_=                  ^ ⊑_=
 }
 
 bizen: 𝟚 order_decidable {
-  ⊑_reflect ^ {
+  ⊑1 ^ {
     yea;
-    nay ^ reflect
+    nay ^ =1
   },
-  ⊑_transit ^ {
-    yea, nay, _;
-    yea, yea, yea;
-    yea, yea, nay;
-    nay, yea, yea;
-    nay, yea, nay;
-    nay, nay, yea;
-    nay, nay, nay ^ reflect
+  ⊑· @a @b @c ab bc ^ match a, b {
+    nay, _   ^ =1,
+    yea, yea ^ bc,
+    yea, nay ^ match ab {}
   },
   a ⊑_= b below above ^ match a, b, below, above {
     yea, yea, _, _;
-    nay, nay, _, _ ^ reflect,
+    nay, nay, _, _ ^ =1,
     yea, nay, k, _ ^ match k {},
     nay, yea, _, k ^ match k {}
   }
 }
 
 bizen: 𝟛 order_decidable {
-  ⊑_reflect ^ {
+  ⊑1 ^ {
     fore;
     mid;
-    aft  ^ reflect
+    aft  ^ =1
   },
-  ⊑_transit ^ {
-    mid,  fore, _;
-    aft,  fore, _;
-    aft,  mid,  _;
-    fore, fore, fore;
-    fore, fore, mid;
-    fore, fore, aft;
-    fore, mid,  fore;
-    fore, mid,  mid;
-    fore, mid,  aft;
-    fore, aft,  fore;
-    fore, aft,  mid;
-    fore, aft,  aft;
-    mid,  mid,  fore;
-    mid,  mid,  mid;
-    mid,  mid,  aft;
-    mid,  aft,  fore;
-    mid,  aft,  mid;
-    mid,  aft,  aft;
-    aft,  aft,  fore;
-    aft,  aft,  mid;
-    aft,  aft,  aft  ^ reflect
+  ⊑· @a @b @c ab bc ^ match a, b, c {
+    fore, _,    _    ^ =1,
+    mid,  fore, _    ^ match ab {},
+    mid,  _,    mid;
+    mid,  _,    aft  ^ =1,
+    mid,  mid,  fore ^ match bc {},
+    mid,  aft,  fore ^ match bc {},
+    aft,  fore, _    ^ match ab {},
+    aft,  mid,  _    ^ match ab {},
+    aft,  aft,  _    ^ bc
   },
   a ⊑_= b below above ^ match a, b, below, above {
     fore, fore, _, _;
     mid,  mid,  _, _;
-    aft,  aft,  _, _ ^ reflect,
+    aft,  aft,  _, _ ^ =1,
     fore, mid,  _, k ^ match k {},
     fore, aft,  _, k ^ match k {},
     mid,  fore, k, _ ^ match k {},

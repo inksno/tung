@@ -6,7 +6,7 @@ bring finite/zero.tung
 bring homotopy/truth.tung
 bring order/preorder.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit
+show ≤, ≤_is_proposition, ≤1, ≤·
 
 ## a partial order: a preorder whose values at most each other are equal. its
 ## `≤` need not be decidable. where a program decideth it, by a boolean `⊑`,
@@ -23,11 +23,11 @@ bizen: [@: codomain order; @domain: *; [domain; codomain] order] {
 
 ## truth values are ordered by implication.
 bizen: truth order {
-  a ≤ b                 ^ [a.main; b.main],
-  _ ≤_is_proposition b  ^ {_ ^ b.main_is_proposition} function_is_proposition,
-  _ ≤_reflect           ^ {held ^ held},
-  _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
-  a ≤_= b ab ba         ^ (a truth~extend b ab ba) ≡_to_=
+  a ≤ b                ^ [a.main; b.main],
+  _ ≤_is_proposition b ^ {_ ^ b.main_is_proposition} function_is_proposition,
+  _ ≤1                 ^ {held ^ held},
+  ab ≤· bc             ^ {held ^ (held ab) bc},
+  a ≤_= b ab ba        ^ (a truth~extend b ab ba) ≡_to_=
 }
 
 ## `nay` is at most both values, and `yea` at most `yea`.
@@ -35,13 +35,13 @@ bizen: 𝟚 order {
   a ≤ b                ^ [a = yea; b = yea],
   _ ≤_is_proposition _ ^ {_ ^ ≍_to_=_is_set =_is_proposition}
     function_is_proposition,
-  _ ≤_reflect           ^ {held ^ held},
-  _ ≤_transit _ _ ab bc ^ {held ^ (held ab) bc},
-  a ≤_= b ab ba         ^ match a, b {
+  _ ≤1          ^ {held ^ held},
+  ab ≤· bc      ^ {held ^ (held ab) bc},
+  a ≤_= b ab ba ^ match a, b {
     yea, yea;
-    nay, nay ^ reflect,
-    yea, nay ^ match reflect ab {},
-    nay, yea ^ match reflect ba {}
+    nay, nay ^ =1,
+    yea, nay ^ match =1 ab {},
+    nay, yea ^ match =1 ba {}
   }
 }
 
@@ -64,12 +64,12 @@ bizen: 𝟛 order {
     aft,  fore ^ 𝟘_is_proposition,
     aft,  mid  ^ 𝟘_is_proposition
   },
-  ≤_reflect ^ {
+  ≤1 ^ {
     fore;
     mid;
     aft  ^ only
   },
-  a ≤_transit b c ab bc ^ match a, b, c, ab, bc {
+  ≤· @a @b @c ab bc ^ match a, b, c, ab, bc {
     fore, _,    _,    _, _ ^ only,
     mid,  mid,  mid,  _, _ ^ only,
     mid,  _,    aft,  _, _ ^ only,
@@ -86,7 +86,7 @@ bizen: 𝟛 order {
   a ≤_= b ab ba ^ match a, b, ab, ba {
     fore, fore, _, _;
     mid,  mid,  _, _;
-    aft,  aft,  _, _ ^ reflect,
+    aft,  aft,  _, _ ^ =1,
     fore, mid,  _, k ^ match k {},
     fore, aft,  _, k ^ match k {},
     mid,  fore, k, _ ^ match k {},

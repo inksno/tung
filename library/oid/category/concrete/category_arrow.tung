@@ -33,28 +33,26 @@ bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
         main  ^ i p,
         along ^
           i
-            ({j ^ (u.morphism ▽ ((j p) F.map)) = v.morphism}
+            ({j ^ (u.morphism →· ((j p) F.map)) = v.morphism}
               proposition_path_over {_ ^ →_is_set =_is_proposition} f.along
               g.along)
       }
     },
     f compose @u @v @w g ^ comatch {
-      main  ^ f.main ▽ g.main,
-      along ^ >{equal~transit,
-        (u.morphism ▽ _) equal~leibnitz (f.main F.▽_map g.main),
-        (u.morphism ▽_▽ (f.main F.map) (g.main F.map)) equal~symmetry,
-        (_ ▽ (g.main F.map)) equal~leibnitz f.along,
+      main  ^ f.main →· g.main,
+      along ^ >{=·,
+        (f.main F.→·_map g.main) =¨ (u.morphism →·),
+        (u.morphism →·_→· (f.main F.map) (g.main F.map)) =/,
+        f.along =¨ (_ →· (g.main F.map)),
         g.along
       }
     },
     itself @u ^ comatch {
-      main  ^ category~identity,
-      along ^
-        ((u.morphism ▽ _) equal~leibnitz F.identity_map) equal~transit
-          (u.morphism ▽_identity)
+      main  ^ →1,
+      along ^ (F.→1_map =¨ (u.morphism →·)) =· (u.morphism →·_→1)
     },
-    _ forget_▽ _    ^ equal~reflect,
-    forget_identity ^ equal~reflect
+    _ forget_→· _ ^ =1,
+    forget_→1     ^ =1
   }
 
 ## the arrow of a universal morphism.
@@ -88,14 +86,12 @@ show let initial_to_universal
       morphism ^ g
     }
     yield comatch {
-      object                      ^ (l initial~apex).object,
-      morphism                    ^ (l initial~apex).morphism,
+      object                      ^ (l apex).object,
+      morphism                    ^ (l apex).morphism,
       g factor                    ^ (l initial~factor (g to)).main,
       g factor_through            ^ (l initial~factor (g to)).along,
-      g factor_unique f factoring ^ {
-        e: (l initial~apex) between (g to) ^ e.main
-      } equal~leibnitz
-        (l initial~factor_unique (g to)
-          (comatch { main ^ f, along ^ factoring }) (l initial~factor (g to)))
+      g factor_unique f factoring ^
+        (l factor_unique (g to) (comatch { main ^ f, along ^ factoring })
+          (l initial~factor (g to))) =¨ {e: (l apex) between (g to) ^ e.main}
     }
   )

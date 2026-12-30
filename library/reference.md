@@ -37,7 +37,7 @@ meanings is shown by neither.
   quotients, truncations, fibres, truth values, and the circle.
   `homotopy/circle.tung` proveth that the loops of the circle are `ℤ`: `winding`
   counteth the turns of a loop by transport in a family of types that goeth up by
-  one along `loop`, and `winding_transit` that joining loops addeth them. a
+  one along `loop`, and `winding_≡·` that joining loops addeth them. a
   composition with no sides is formal, so `winding` of a loop at hand is proved by
   `around_winding` and doth not reduce to a literal.
 - `calculus/` holdeth derivatives and integrals.
@@ -103,7 +103,7 @@ meanings is shown by neither.
   speaketh of one `⊑`.
 - `a ≤ b` on `ℕ` is that some number added to `a` giveth `b`, not a definition by
   steps, which would unfold large literals. for these write
-  `a ⊑_≤ b reflect`.
+  `a ⊑_≤ b =1`.
 - `order` is a `preorder` with antisymmetry, `≤_=`. a semilattice is an `order`
   and a presemilattice, whose laws say only that `a ⊓ b` is the greatest lower
   bound, or `a ⊔ b` the least upper. the equations, as `⊓_swallow`, `⊓_commute`,
@@ -155,7 +155,7 @@ meanings is shown by neither.
   lattice modules' names, as `real_sequence~⊓_commute`. a float hath neither.
 - `⟂` and `⊤` are likewise members of the lawless `hath_⟂` and `hath_⊤`, the
   parents of the bounded semilattices. `table` and `tree`, which are no lattice,
-  have `⟂` for the empty one, so no `empty` is shown beside it. `list` and
+  have `⟂` for the empty one, so no `∅` is shown beside it. `list` and
   `option` have constructors for theirs.
 - a complete lattice, `lattice_complete`, is a `lattice_bounded` with the bounds
   of whole families. `f ⨆` and `f ⨅` are the least upper and the greatest lower
@@ -180,6 +180,8 @@ meanings is shown by neither.
 - `algebra/continuum.tung` is the class of an archimedean, complete
   ordered field, whose order is the predicate `nonnegative` and whose
   completeness is `place`, the value that digits in base two write.
+  `a ≤ b` is that `b +- a` is `nonnegative`, and statements use it where they
+  can; the class's own fields, which come before it, do not.
   `ℝ quotient ≈` is one through `number/continuum_real.tung`, which needeth
   `peirce`. `number/polynomial/root.tung` proveth the fundamental theorem of
   algebra over any such field by argand's argument, and stateth it for the
@@ -234,7 +236,7 @@ meanings is shown by neither.
   `bijective`, and the type `⤖` of a function each way. the types of functions
   with their proofs are `↣` in `injection.tung` and `↠` in `surjection.tung`:
   a statement about any such function taketh `domain ↣ codomain`, and the
-  predicate is for a function already at hand, as a functor's `map`. a
+  predicate is for a function already at hand, as a functor's `¨`. a
   surjective function is told by `reacheth`, which is truncated, so a bijective
   one hath a function back only into a set. a bijection is an equivalence by `⤖_to_≃`. the injective functions are
   the `monic` morphisms of the category of functions.
@@ -467,7 +469,7 @@ meanings is shown by neither.
 - `category_univalent` is the class of a `category_set` whose isomorphic objects
   are equal: what the hott book calleth a category, as `category_set` is its
   precategory and `category` a wild category. it asketh for a path of every
-  isomorphism, `≅_to_≡`, and that the path carrieth `identity` back to the
+  isomorphism, `≅_to_≡`, and that the path carrieth `→1` back to the
   isomorphism, `≅_to_≡_≅`. that the path of an equality's isomorphism is the
   equality followeth, so `≡_to_≅_to_≡` is proved outside the class, and
   `univalence` maketh the equivalence. `limit_unique` maketh the apexes of two
@@ -475,19 +477,18 @@ meanings is shown by neither.
   the category of sets is univalent, and so is the dual of a univalent
   category. `*` is not, being no `category_set`, and a kleisli category may have
   isomorphic objects that differ. groups, rings, and modules have no bizen yet.
-- composition is vertical, `▽`, or horizontal, `▷`. morphisms of a category
-  compose with `semigroupoid`'s `▽`, and `△` composeth them from the other
+- composition is `·` after the arrow it composeth. morphisms of a category
+  compose with `semigroupoid`'s `→·`, and `△` composeth them from the other
   side. functions are the morphisms of the category `*`, so `A → B` is `[A; B]`
-  and they compose with `▽` too; `combinator.tung` hath neither arrow nor
-  composition of its own. `(_ → R)` is the functions into `R`. where `→` or `▽`
-  standeth alone, `@(*)` nameth the category. functors compose with `▷`, and natural
-  transformations with `▽` along one pair of categories and with `▷` across
-  two. where a module seeth two of these, each use is qualified, as
-  `semigroupoid~▽` and `functor~▷`.
+  and they compose with `→·` too; `combinator.tung` hath neither arrow nor
+  composition of its own. `(_ → R)` is the functions into `R`. where `→` or `→·`
+  standeth alone, `@(*)` nameth the category. functors compose with `⇒·`, and natural
+  transformations with `⇛·` along one pair of categories, vertically, and with
+  `∙` across two, horizontally.
 - a functor is a value, as a homomorphism is: `F: A ⇒ B` carrieth
   `F.object`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,
-  as `F ▷ G` and `F dual_⇒`. a natural transformation is a value too:
+  as `F ⇒· G` and `F dual_⇒`. a natural transformation is a value too:
   `s: F ⇛ G` carrieth `a s.main` and `f s.natural`,
   and a structure whose parts are natural, as an adjunction's
   unit or a monad's `unit`, holdeth them as such values. two with the same
@@ -501,7 +502,7 @@ meanings is shown by neither.
   `≅_unmap`, which take a morphism back, need a codomain that is a
   `category_set`. `functor` and `class/functor/` (`contravariant.tung`,
   `bifunctor.tung`, and `profunctor.tung`) are the cases on types, with
-  value-first `map`, `contramap`, `bimap`, and `dimap` that search findeth;
+  value-first `¨`, `contramap`, `bimap`, and `dimap` that search findeth;
   `F to_⇒`, `F contravariant~to_⇒`, the `bifunctor` bizen, and
   `⇸ to_bifunctor` give the general concepts on types and their dual.
 - universal morphisms, cones, and limits are values: `u: b universal F`
@@ -536,7 +537,7 @@ equaliser g`, and `f pullback g`. `terminal`'s shape is the empty category of
   `f epic` on the left. each is its own module, as a class module owneth one
   class. the category is a requirement that `f`'s type useth, so it is a
   parameter of the class, which search findeth from `f`'s objects; bizens
-  give `identity` and composites, and each module's `split`
+  give `→1` and composites, and each module's `split`
   buildeth the dictionary of a morphism with a retraction or a section. both
   name their law `cancel` and their builder `split`, qualified where both are
   seen.
@@ -576,9 +577,14 @@ a letter for each.
   no binary form.
 - binary forms are named for what they do, left to right: `b -+ a` negateth
   `b` then addeth `a`, so it is `a` less `b`, and `b /· a` reciprocateth `b` then
-  multiplieth by `a`. both are plain functions beside their classes, `-+` in
-  `hath_negate.tung` and `/·` in `hath_reciprocate.tung`, so no type defineth
-  them, and `-+_+` and `/·_·` unfold them by `reflect`. `group_add.tung` and
+  multiplieth by `a`. `a +- b` addeth `b` negated, `a + (b -)`, and `a ·/ b`
+  multiplieth by `b`'s reciprocal, `a · (b /)`; where `·` commuteth not, these
+  differ from the first two. all four are plain functions beside their classes,
+  `-+` and `+-` in `hath_negate.tung` and `/·` and `·/` in
+  `hath_reciprocate.tung`, so no type defineth them, and `-+_+` and `/·_·` unfold
+  the first of each by `=1`. `p =·/ q` and `p =/· q` are the same forms for
+  equalities, and `p ≡·/ q` and `p ≡/· q` for paths. write them for the longer forms, save where a law is
+  about the unary inverse itself, as `+_-` and `·_/`. `group_add.tung` and
   `group_multiply.tung` prove `-+_cancel` and `/·_cancel`. `ℕ` hath no negation, so its subtraction that
   stoppeth at zero is `∸`.
 - numbers multiply with `·`, and lists, strings, sets, `option`, `unempty`,
@@ -586,8 +592,8 @@ a letter for each.
   foldeth a collection in the multiplicative family and `…+` in the additive family. boolean
   conjunction is `𝟚 lower` and disjunction `𝟚 upper`. the `first` wrapper of
   `A option` keepeth the first value that is not `none`, `reverse` swappeth
-  the operands of any `semigroup_·`, `monoid_·`, or `group_·`, `last` is
-  `(A first) reverse`, and `multiplicative` turneth `+`, `zero`, and `-` into
+  the operands of any `semigroup_·`, `monoid_·`, or `group_·`, so that
+  `(A first) reverse` keepeth the last, and `multiplicative` turneth `+`, `zero`, and `-` into
   `·`, `one`, and `/`. each wrapper is a type rather than a second operation on
   `monoid_·`.
 - `semiring` requireth `monoid_+` and `monoid_·`. `ring` requireth `semiring`
@@ -605,10 +611,11 @@ a letter for each.
 
 ## naming and style
 
-- `l ¨ f` of `collection/list.tung` is `f` of each value of a list. it is the
-  `map` of `list`, so a program over lists alone, and the laws of
-  `list_theorem.tung`, as `¨_¨` and `¨_flat`, write `¨`; `map` is for any other
-  functor and for a law over every one.
+- `af ¨ f` of `class/functor.tung` is `f` of each value in `af`, for a list, an
+  option, an effect, or any other `functor`, with the laws `¨_→1` and `¨_¨`.
+  `map` is the word where no value is put through: `F.map` of a functor of
+  categories giveth a morphism for a morphism, and `quotient~map` a function
+  between quotients.
 - `c ≬ a b` of `calculus/derivative.tung` saith that `c` lieth from `a` to `b`,
   the ends among them, and `≬_tight` of `rolle.tung` that it is neither end.
 - a class that nameth one member and stateth no law is `hath_x`, after that
@@ -660,6 +667,10 @@ a letter for each.
   inputs, as `@B: *` in `to: [@B: *; @: A hath_to B; …]`, or when the
   requirement nameth it only inside a larger argument, as `@F: [*; *]`
   before `(F coyoneda) functor`.
+- a requirement that three or more headers of a file begin with is shared by
+  `have` after the brings, as `have R continuum`, in the order the headers would
+  write it. it is left written where another header of the file nameth the
+  same input but must not take it.
 - a bracket leaveth out a requirement that another of its requirements
   inheriteth: `hilbert` nameth `R banach M, R hath_inner M`, not also `R normed M`, and
   `[@: F monad; …]`, not also `@: F functor`. each written one is a dictionary
@@ -684,16 +695,16 @@ or a declaration applying a chosen bizen's law.
 - a class stateth no law that followeth from its other laws and its parents. the
   class's module proveth it instead, as a shown theorem, so no bizen giveth it:
   `-_+` in `group_add.tung`, `/_·` in `group_multiply.tung` and
-  `ring_division.tung`, `invert_▽` in `groupoid.tung`, and `⟂_open` in
+  `ring_division.tung`, `→/_→·` in `groupoid.tung`, and `⟂_open` in
   `topology.tung`.
 - an associativity law equateth the form nested to the left with the form
   nested to the right, in that order:
-  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⊓_⊓`, `▽_▽`, `⊗_⊗`, and
+  `((a + b) + c) = (a + (b + c))`, as `+_+`, `·_·`, `⊓_⊓`, `→·_→·`, `⊗_⊗`, and
   `bind_bind` do.
-- the library hath two equalities. `=` in `equal.tung` computeth on `reflect`;
+- the library hath two equalities. `=` in `equal.tung` computeth on `=1`;
   paths in `homotopy/path.tung` give function extensionality and univalence, and
   `equal.tung` reacheth extensionality for `=` through them. a proof that
-  coerceth along `=` doth not compute to `reflect`.
+  coerceth along `=` doth not compute to `=1`.
 - list, non-empty list, sum, option, and table mapping laws, finite boolean
   arithmetic, and finite bounds reduce by cases or induction; generic min/max
   idempotence holdeth for either comparison result.

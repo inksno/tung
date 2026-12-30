@@ -8,8 +8,12 @@ show class hath_/: [carrier: *; *] { /: [carrier; carrier] }
 show let /·: [@: carrier hath_·; @: carrier hath_/; a, b: carrier; carrier]
   ^ (a /) · b
 
+## `a ·/ b` multiplieth `a` by the reciprocal of `b`.
+show let ·/: [@: carrier hath_·; @: carrier hath_/; a, b: carrier; carrier]
+  ^ a · (b /)
+
 ## `/·` unfoldeth to the reciprocal and `·`.
 show let /·_·
   : [@: carrier hath_·; @: carrier hath_/; a, b: carrier;
     (a /· b) = ((a /) · b)]
-  ^ reflect
+  ^ =1

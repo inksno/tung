@@ -31,31 +31,31 @@ show let swap: [@A, @B: *; a ⸴ b: A ∧ B; B ∧ A] ^ b ⸴ a
 
 bizen: ∧ bifunctor {
   (a ⸴ b) bimap f g           ^ (a f) ⸴ (b g),
-  (_ ⸴ _) bimap_identity      ^ reflect,
-  (_ ⸴ _) bimap_bimap _ _ _ _ ^ reflect
+  (_ ⸴ _) bimap_→1            ^ =1,
+  (_ ⸴ _) bimap_bimap _ _ _ _ ^ =1
 }
 
 bizen: [@A: *; (A ∧) functor] {
-  thing map f          ^ thing bimap identity f,
-  (_ ⸴ _) identity_map ^ reflect,
-  (_ ⸴ _) map_map _ _  ^ reflect
+  thing ¨ f       ^ thing bimap →1 f,
+  (_ ⸴ _) ¨_→1    ^ =1,
+  (_ ⸴ _) ¨_¨ _ _ ^ =1
 }
 
 bizen: [@: A monoid_·; (A ∧) applicative] {
-  b unit                      ^ one ⸴ b,
-  (a₀ ⸴ b) apply (a₁ ⸴ f)     ^ (a₀ · a₁) ⸴ (b f),
-  (a ⸴ b) apply_identity_unit ^ (_ ⸴ b) leibnitz (a ·_one),
-  a unit_apply_unit f         ^ (_ ⸴ (a f)) leibnitz (one ·_one),
-  (a ⸴ b) apply_apply f g     ^ (_ ⸴ (b f $ g)) leibnitz ((a · one) ·_one),
-  a unit_apply (b ⸴ f)        ^ (_ ⸴ (a f)) leibnitz (b one_·)
+  b unit                  ^ one ⸴ b,
+  (a₀ ⸴ b) apply (a₁ ⸴ f) ^ (a₀ · a₁) ⸴ (b f),
+  (a ⸴ b) apply_→1_unit   ^ (a ·_one) =¨ (_ ⸴ b),
+  a unit_apply_unit f     ^ (one ·_one) =¨ (_ ⸴ (a f)),
+  (a ⸴ b) apply_apply f g ^ ((a · one) ·_one) =¨ (_ ⸴ (b f $ g)),
+  a unit_apply (b ⸴ f)    ^ (b one_·) =¨ (_ ⸴ (a f))
 }
 
 bizen: [@: A monoid_·; (A ∧) monad] {
   (a ⸴ (b ⸴ c)) flat    ^ (a · b) ⸴ c,
-  a unit_bind f         ^ (a f) inspect {c ⸴ b, _ ^ (_ ⸴ b) leibnitz (c one_·)},
-  (a ⸴ b) map_unit_flat ^ (_ ⸴ b) leibnitz (a ·_one),
+  a unit_bind f         ^ (a f) inspect {c ⸴ b, _ ^ (c one_·) =¨ (_ ⸴ b)},
+  (a ⸴ b) ¨_unit_flat   ^ (a ·_one) =¨ (_ ⸴ b),
   (a ⸴ b) bind_bind f g ^ match b f {
-    c ⸴ d ^ match d g { e ⸴ h ^ (_ ⸴ h) leibnitz (a ·_· c e) }
+    c ⸴ d ^ match d g { e ⸴ h ^ (a ·_· c e) =¨ (_ ⸴ h) }
   }
 }
 
@@ -64,7 +64,7 @@ bizen: [@A: *; (A ∧) catamorphism] {
   (_ ⸴ a) gather₁ b f ^ b f a
 }
 
-bizen: [@A: *; (A ∧) hath_traverse] { (a ⸴ b) traverse f ^ (b f) map (a ⸴) }
+bizen: [@A: *; (A ∧) hath_traverse] { (a ⸴ b) traverse f ^ (b f) ¨ (a ⸴) }
 
 ## pairs are ordered at both sides.
 bizen: [@: A preorder; @: B preorder; (A ∧ B) preorder] {
@@ -72,15 +72,13 @@ bizen: [@: A preorder; @: B preorder; (A ∧ B) preorder] {
   p ≤_is_proposition q ^
     ((p project₀) ≤_is_proposition (q project₀)) ∧_is_proposition
       ((p project₁) ≤_is_proposition (q project₁)),
-  p ≤_reflect ^ ((p project₀) ≤_reflect) ⸴ ((p project₁) ≤_reflect),
-  p ≤_transit q r (pq₀ ⸴ pq₁) (qr₀ ⸴ qr₁) ^
-    ((p project₀) ≤_transit (q project₀) (r project₀) pq₀ qr₀) ⸴
-      ((p project₁) ≤_transit (q project₁) (r project₁) pq₁ qr₁)
+  p ≤1                       ^ ((p project₀) ≤1) ⸴ ((p project₁) ≤1),
+  (pq₀ ⸴ pq₁) ≤· (qr₀ ⸴ qr₁) ^ (pq₀ ≤· qr₀) ⸴ (pq₁ ≤· qr₁)
 }
 
 bizen: [@: A order; @: B order; (A ∧ B) order] {
   (a₀ ⸴ b₀) ≤_= (a₁ ⸴ b₁) (ab₀ ⸴ ab₁) (ba₀ ⸴ ba₁) ^
-    (_ ⸴ _) leibnitz_both (a₀ ≤_= a₁ ab₀ ba₀) (b₀ ≤_= b₁ ab₁ ba₁)
+    (a₀ ≤_= a₁ ab₀ ba₀) =¨_both (b₀ ≤_= b₁ ab₁ ba₁) ⸴
 }
 
 bizen: [@: A presemilattice_lower; @: B presemilattice_lower;
@@ -123,8 +121,7 @@ bizen: [@: A lattice; @: B lattice; (A ∧ B) lattice] {}
 
 bizen: [@: A lattice_distributive; @: B lattice_distributive;
   (A ∧ B) lattice_distributive] {
-    (a₀ ⸴ b₀) ⊓_⊔ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^
-      (_ ⸴ _) leibnitz_both (a₀ ⊓_⊔ a₁ a₂) (b₀ ⊓_⊔ b₁ b₂)
+    (a₀ ⸴ b₀) ⊓_⊔ (a₁ ⸴ b₁) (a₂ ⸴ b₂) ^ (a₀ ⊓_⊔ a₁ a₂) =¨_both (b₀ ⊓_⊔ b₁ b₂) ⸴
   }
 
 show let uncurry: [@A, @B, @C: *; a ⸴ b: A ∧ B; f: [A; B; C]; C] ^ a f b
@@ -140,10 +137,9 @@ bizen: [@: A hath_≍; @: B hath_≍; (A ∧ B) hath_≍] {
 
 bizen: [@: A ≍_to_=; @: B ≍_to_=; (A ∧ B) ≍_to_=] {
   (a ⸴ b) ≍_= (c ⸴ d) held ^
-    ((_ ⸴ b) leibnitz (a ≍_= c ((a ≍ c) yea_if_fore (b ≍ d) held))) transit
-      ((c ⸴) leibnitz (b ≍_= d ((a ≍ c) yea_if_hind (b ≍ d) held))),
-  (a ⸴ b) ≍_reflect ^
-    (_ if (b ≍ b) nay) yea_transport ((a ≍_reflect) symmetry) (b ≍_reflect)
+    ((a ≍_= c ((a ≍ c) yea_if_fore (b ≍ d) held)) =¨ (_ ⸴ b)) =·
+      ((b ≍_= d ((a ≍ c) yea_if_hind (b ≍ d) held)) =¨ (c ⸴)),
+  (a ⸴ b) ≍1 ^ (((a ≍1) =/) =¨ (_ if (b ≍ b) nay)) =/· (b ≍1)
 }
 
 ## two propositions together are a proposition.

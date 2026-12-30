@@ -8,8 +8,8 @@ bring logic/and.tung
 bring often.tung
 
 type row: [A: *; ℕ; *] {
-  row_empty: A row 0,
-  row_put  : [@n: ℕ; A; A row n; A row (n next)]
+  row_∅  : A row 0,
+  row_put: [@n: ℕ; A; A row n; A row (n next)]
 }
 
 type circle: * {
@@ -70,13 +70,12 @@ let moved_path
   ^ {i ^ (i a) ≡ @(i p) (i a)} transport q
 
 let moved_square: [@A: *; @a, @b: A; p: a ≡ b; (p ≡ p) ∧ ((b ≡ b) ∧ (a ≡ a))]
-  ^ ({_ ^ p ≡ p} transport (p constant)) ⸴
-    (({i ^ (i p) ≡ (i p)} transport (a constant)) ⸴
-      ({i ^ (i p) ≡ (i p)} coerce 1 0 (b constant)))
+  ^ ({_ ^ p ≡ p} transport (p ≡1)) ⸴
+    (({i ^ (i p) ≡ (i p)} transport (a ≡1)) ⸴
+      ({i ^ (i p) ≡ (i p)} coerce 1 0 (b ≡1)))
 
 let moved_list: [@A, @B: *; p: A ≡ B; a: A; l: A list; (B list) ∧ (B list)]
-  ^ ({i ^ (i p) list} transport (a ‥ (a ‥ empty))) ⸴
-    ({i ^ (i p) list} transport l)
+  ^ ({i ^ (i p) list} transport (a ‥ (a ‥ ∅))) ⸴ ({i ^ (i p) list} transport l)
 
 let moved_pair
   : [@A, @B: *; p: A ≡ B; P: [i: 𝕀; i p; *]; a: A; b: 0 P a; B both (1 P)]
@@ -87,30 +86,29 @@ let moved_pair_open
   ^ ({i ^ (i p) both (i P)} transport a).former
 
 let row_size: [@A: *; @n: ℕ; A row n; ℕ] ^ {
-  row_empty   ^ 0,
+  row_∅       ^ 0,
   _ row_put r ^ (r row_size) next
 }
 
 let moved_row: [@A, @B: *; p: A ≡ B; @m: ℕ; q: 1 ≡ m; a: A; (B row m) ∧ ℕ]
-  ^ ({i ^ (i p) row (i q)} transport (a row_put row_empty)) ⸴
-    (({i ^ (i p) row (i q)} transport (a row_put row_empty)) row_size)
+  ^ ({i ^ (i p) row (i q)} transport (a row_put row_∅)) ⸴
+    (({i ^ (i p) row (i q)} transport (a row_put row_∅)) row_size)
 
 let moved_row_between
   : [@A, @B: *; p: A ≡ B; @m: ℕ; q: 0 ≡ m; i: 𝕀; (i p) row (i q)]
-  ^ {i ^ (i p) row (i q)} coerce 0 i row_empty
+  ^ {i ^ (i p) row (i q)} coerce 0 i row_∅
 
 # a formal coercion is carried through a square of indices.
 let moved_twice: [@A, @B: *; p: A ≡ B; @m: ℕ; q: 0 ≡ m; (B row m) ∧ ℕ] ^ (
   let r: B row m ^ {i ^ (i p) row m} transport
-    ({k ^ A row (k q)} transport row_empty)
+    ({k ^ A row (k q)} transport row_∅)
   yield r ⸴ (r row_size)
 )
 
-let equal_size: [@A: *; @a, @b: A; a = b; ℕ] ^ {reflect ^ 3}
+let equal_size: [@A: *; @a, @b: A; a = b; ℕ] ^ {=1 ^ 3}
 
 let moved_equality: [@A: *; @a, @b: A; p: a ≡ b; (a = b) ∧ ℕ]
-  ^ ({i ^ a = (i p)} transport reflect) ⸴
-    (({i ^ a = (i p)} transport reflect) equal_size)
+  ^ ({i ^ a = (i p)} transport =1) ⸴ (({i ^ a = (i p)} transport =1) equal_size)
 
 let joined: [@A: *; @a, @b, @c: A; p: a ≡ b; q: b ≡ c; a ≡ c] ^ {i ^ {j ^ {
   i = 0 ^ a,
@@ -143,18 +141,18 @@ let composed_plain: [@A: *; a, b: A; p: a ≡ a; j: 𝕀; A ∧ A] ^ {
 } compose 0 1 (a ⸴ b)
 
 let is_empty: [@A: *; l: A list; 𝟚] ^ match l {
-  empty ^ yea,
+  ∅     ^ yea,
   _ ‥ _ ^ nay
 }
 
 let composed_list: [@A, @B: *; p: A ≡ B; a: A; j: 𝕀; (A list) ∧ (𝟚 ∧ (B list))]
   ^ (
-    let l: A list ^ {_ ^ {j = 0 ^ a ‥ empty}} compose 0 1 (a ‥ empty)
+    let l: A list ^ {_ ^ {j = 0 ^ a ‥ ∅}} compose 0 1 (a ‥ ∅)
     yield l ⸴ ((l is_empty) ⸴ ({i ^ (i p) list} transport l))
   )
 
 let composed_row: [@A: *; j: 𝕀; ℕ]
-  ^ ({_ ^ {j = 0 ^ row_empty @A}} compose 0 1 (row_empty @A)) row_size
+  ^ ({_ ^ {j = 0 ^ row_∅ @A}} compose 0 1 (row_∅ @A)) row_size
 
 # a composition in a universe is a glue type.
 let composed_type: [@A, @B, @C: *; p: A ≡ B; q: B ≡ C; i: 𝕀; a: A; * ∧ C]
@@ -259,10 +257,10 @@ let forth_and_back: [p: 𝟚 ≡ 𝟚; b: 𝟚; 𝟚 ∧ 𝟚]
   ^ (b ((p coerce_≃ 0 1) forth)) ⸴ (b ((p coerce_≃ 0 1) back))
 
 let by_identity: 𝟚 ∧ 𝟚
-  ^ ((≃_reflect ≃_to_≡) transport yea) ⸴
-    (((≃_reflect ≃_to_≡) joined (≃_reflect ≃_to_≡)) transport nay)
+  ^ ((≃1 ≃_to_≡) transport yea) ⸴
+    (((≃1 ≃_to_≡) joined (≃1 ≃_to_≡)) transport nay)
 
 let restricted: [@A, @B: *; p: A ≡ B; r, s: 𝕀; a: r p; (s p) list] ^ (
-  let moved: (s p) list ^ {i ^ (i p) list} coerce r s (a ‥ empty)
-  yield {_ ^ {s = r ^ a ‥ empty}} compose 0 1 moved
+  let moved: (s p) list ^ {i ^ (i p) list} coerce r s (a ‥ ∅)
+  yield {_ ^ {s = r ^ a ‥ ∅}} compose 0 1 moved
 )

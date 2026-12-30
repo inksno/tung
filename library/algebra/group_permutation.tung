@@ -7,9 +7,11 @@ bring oid/category/concrete/set.tung
 bring oid/category/isomorphism.tung
 bring relation/function.tung
 
+have carrier group_·
+
 # cayley's theorem: every group is one of permutations. the permutations of a
 # set are its automorphisms in the category of sets.
-let set_of: [@A: *; A_is_set: A is_set; set~object] ^ comatch {
+let set_of: [@A: *; A_is_set: A is_set; object] ^ comatch {
   carrier        ^ A,
   carrier_is_set ^ A_is_set
 }
@@ -24,22 +26,13 @@ show let permutation_group
 
 ## multiplying by `a` on the right, a permutation of a group.
 show let shift
-  : [@: carrier group_·; carrier_is_set: carrier is_set; a: carrier;
-    carrier_is_set permutation]
+  : [carrier_is_set: carrier is_set; a: carrier; carrier_is_set permutation]
   ^ (carrier_is_set set_of) ⤖_to_≅ (carrier_is_set set_of)
     (comatch {
       b forth      ^ b · a,
-      b back       ^ b · (a /),
-      b forth_back ^ >{equal~transit,
-        b ·_· a (a /),
-        (b ·) equal~leibnitz (a ·_/),
-        b ·_one
-      },
-      b back_forth ^ >{equal~transit,
-        b ·_· (a /) a,
-        (b ·) equal~leibnitz (a /_·),
-        b ·_one
-      }
+      b back       ^ b ·/ a,
+      b forth_back ^ >{=·, b ·_· a (a /), (a ·_/) =¨ (b ·), b ·_one},
+      b back_forth ^ >{=·, b ·_· (a /) a, (a /_·) =¨ (b ·), b ·_one}
     })
 
 # the group of the permutations is not found by search, so it is a named input.
@@ -49,25 +42,24 @@ let into
 
 ## multiplying by a product is multiplying by the one, then by the other.
 show let shift_homomorphism
-  : [@: carrier group_·; carrier_is_set: carrier is_set;
+  : [carrier_is_set: carrier is_set;
     into @carrier @(carrier_is_set permutation) @ @(carrier_is_set
       permutation_group)]
   ^ comatch {
     main       ^ carrier_is_set shift,
     a ·_main b ^
       ((a · b) (carrier_is_set shift)) ≅_agree
-        ((a (carrier_is_set shift)) ≅_transit (b (carrier_is_set shift)))
-        ({c ^ (c ·_· a b) equal~symmetry} equal~extend)
+        ((a (carrier_is_set shift)) ≅· (b (carrier_is_set shift)))
+        ({c ^ (c ·_· a b) =/} extend)
   }
 
 ## different values shift differently, so no two are one permutation.
 show let shift_injective
-  : [@: carrier group_·; carrier_is_set: carrier is_set;
-    (carrier_is_set shift) injective]
+  : [carrier_is_set: carrier is_set; (carrier_is_set shift) injective]
   ^ {
-    a, b, equal ^ >{equal~transit,
-      (a one_·) equal~symmetry,
-      {e: carrier_is_set permutation ^ one e.forth} equal~leibnitz equal,
+    a, b, equal ^ >{=·,
+      (a one_·) =/,
+      equal =¨ {e: carrier_is_set permutation ^ one e.forth},
       b one_·
     }
   }

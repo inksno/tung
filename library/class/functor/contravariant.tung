@@ -8,25 +8,25 @@ bring oid/semigroupoid.tung
 ## contramappeth an `A F` into a `B F`.
 show class contravariant: [F: [*; *]; *] {
   contramap          : [@A, @B: *; A F; [B; A]; B F],
-  contramap_identity : [@A: *; a: A F; (a contramap category~identity) = a],
+  contramap_→1       : [@A: *; a: A F; (a contramap →1) = a],
   contramap_contramap: [@A, @B, @C: *; a: A F; f: [B; A]; g: [C; B];
-    <{contramap, a, f, g} = (a contramap (g ▽ f))]
+    <{contramap, a, f, g} = (a contramap (g →· f))]
 }
 
 ## a function into `R` contramappeth its input: `(_ → R)` taketh `A` to
 ## `[A; R]`.
 bizen: [@R: *; (_ → R) contravariant] {
   a contramap f b           ^ (b f) a,
-  _ contramap_identity      ^ reflect,
-  _ contramap_contramap _ _ ^ reflect
+  _ contramap_→1            ^ =1,
+  _ contramap_contramap _ _ ^ =1
 }
 
 ## a contravariant functor on types is a functor from the dual of functions to
 ## functions, so the category laws reach every contravariant functor.
 show let to_⇒: [F: [*; *]; @: F contravariant; (* dual) ⇒ *] ^ comatch {
-  A object           ^ (A unmake) F,
-  f map a            ^ a contramap f,
-  identity_map @A    ^ {a: (A unmake) F ^ a contramap_identity} extend,
-  f ▽_map @A @B @C g ^ {a: (A unmake) F ^ (a contramap_contramap f g) symmetry}
+  A object            ^ (A unmake) F,
+  f map a             ^ a contramap f,
+  →1_map @A           ^ {a: (A unmake) F ^ a contramap_→1} extend,
+  f →·_map @A @B @C g ^ {a: (A unmake) F ^ (a contramap_contramap f g) =/}
     extend
 }

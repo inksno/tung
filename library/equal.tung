@@ -1,9 +1,9 @@
 bring finite/zero.tung
 bring homotopy/path.tung
 
-# the equality type `=`, whose only constructor is `reflect`.
-# matching on `reflect` replaceth one side of an equation with the other.
-show type =: [@A: *; a: A; A; *] { reflect: a = @A a }
+# the equality type `=`, whose only constructor is `=1`.
+# matching on `=1` replaceth one side of an equation with the other.
+show type =: [@A: *; a: A; A; *] { =1: a = @A a }
 
 ## `A ¬` holdeth when `A` cannot: a proof of it turneth any `A` into the empty
 ## type.
@@ -12,29 +12,33 @@ show let ¬: [A: *; *] ^ [A; 𝟘]
 ## `a ≠ b` holdeth when `a = b` cannot.
 show let ≠: [@A: *; a, b: A; *] ^ (a = b) ¬
 
-## equality is kept by applying a function.
-show let leibnitz
-  : [@A, @B: *; @a, @b: A; f: [A; B]; reflect: a = b; (a f) = (b f)]
-  ^ reflect
+## put an equality through a function: both sides are given to it. the equality
+## cometh first, as a list doth in `l ¨ f`.
+show let =¨: [@A, @B: *; @a, @b: A; =1: a = b; f: [A; B]; (a f) = (b f)] ^ =1
 
 ## reverse an equality proof.
-show let symmetry: [@A: *; @a, @b: A; reflect: a = b; b = a] ^ reflect
+show let =/: [@A: *; @a, @b: A; =1: a = b; b = a] ^ =1
 
 ## join two equality proofs.
-show let transit: [@A: *; @a, @b, @c: A; reflect: a = b; q: b = c; a = c] ^ q
+show let =·: [@A: *; @a, @b, @c: A; =1: a = b; q: b = c; a = c] ^ q
 
-## equality is kept by applying a function of two inputs.
-show let leibnitz_both
-  : [@A, @B, @C: *; @a, @a′: A; @b, @b′: B; f: [A; B; C]; p: a = a′; q: b = b′;
+## join an equality to another turned round.
+show let =·/: [@A: *; @a, @b, @c: A; p: a = b; q: c = b; a = c] ^ p =· (q =/)
+
+## join an equality turned round to another.
+show let =/·: [@A: *; @a, @b, @c: A; p: b = a; q: b = c; a = c] ^ (p =/) =· q
+
+## put two equalities through a function of two inputs.
+show let =¨_both
+  : [@A, @B, @C: *; @a, @a′: A; @b, @b′: B; p: a = a′; q: b = b′; f: [A; B; C];
     (a f b) = (a′ f b′)]
-  ^ ((_ f b) leibnitz p) transit ((a′ f) leibnitz q)
+  ^ (p =¨ (_ f b)) =· (q =¨ (a′ f))
 
 ## a predicate of one side holdeth for the other. the predicate is found by
 ## abstracting each occurrence of `b` in the expected type, or without one,
 ## each occurrence of `a` in the type of the other input.
 show let rewrite
-  : [@A: *; @a, @b: A; @predicate: [A; *]; reflect: a = b; a predicate;
-    b predicate]
+  : [@A: *; @a, @b: A; @predicate: [A; *]; =1: a = b; a predicate; b predicate]
   ^ {c ^ c}
 
 ## a computed value with the proof of what it is, so that a case function can
@@ -44,29 +48,28 @@ show let rewrite
 show let inspect
   : [@A: *; @predicate: [A; *]; a: A; f: [b: A; a = b; b predicate];
     a predicate]
-  ^ a f reflect
+  ^ a f =1
 
-## an equality is a path: matching on `reflect` leaveth the path that
+## an equality is a path: matching on `=1` leaveth the path that
 ## standeth still.
-show let =_to_≡: [@A: *; @a, @b: A; reflect: a = b; a ≡ b] ^ a path~constant
+show let =_to_≡: [@A: *; @a, @b: A; =1: a = b; a ≡ b] ^ a ≡1
 
-## a path is an equality: `reflect` is coerced along the path.
+## a path is an equality: `=1` is coerced along the path.
 show let ≡_to_=: [@A: *; @a, @b: A; p: a ≡ b; a = b] ^ {i ^ a = (i p)} coerce 0
-  1 reflect
+  1 =1
 
-## an equality made a path and back is itself. on `reflect` the coercion
-## along the line that standeth still is `reflect` only up to the path that
+## an equality made a path and back is itself. on `=1` the coercion
+## along the line that standeth still is `=1` only up to the path that
 ## coerceth from each point to the end.
-show let =_to_≡_to_=
-  : [@A: *; @a, @b: A; reflect: a = b; ((reflect =_to_≡) ≡_to_=) = reflect]
-  ^ ({_ ^ a = a} coerce _ 1 reflect) ≡_to_=
+show let =_to_≡_to_=: [@A: *; @a, @b: A; =1: a = b; ((=1 =_to_≡) ≡_to_=) = =1]
+  ^ ({_ ^ a = a} coerce _ 1 =1) ≡_to_=
 
 ## function extensionality: a function that agreeth with another at every
 ## input is the same as it, also when its outcome type dependeth on the input.
 ## each equality becometh a path, a path of functions is a path at each
 ## input, and the path becometh an equality again. the proof coerceth along
 ## `=`, which stayeth stuck, so a proof built with it doth not compute to
-## `reflect`.
+## `=1`.
 show let extend
   : [@A: *; @B: [A; *]; @f, @g: [a: A; a B]; h: [a: A; (a f) = (a g)]; f = g]
   ^ ({a ^ (a h) =_to_≡} path~extend) ≡_to_=

@@ -25,34 +25,34 @@ bizen: [@: A semigroup_·; (A option) semigroup_·] {
     a some, b some ^ a · b $ some
   },
   ·_· ^ {
-    none,   _,      _      ^ reflect,
-    _ some, none,   _      ^ reflect,
-    _ some, _ some, none   ^ reflect,
-    a some, b some, c some ^ some leibnitz (a ·_· b c)
+    none,   _,      _      ^ =1,
+    _ some, none,   _      ^ =1,
+    _ some, _ some, none   ^ =1,
+    a some, b some, c some ^ (a ·_· b c) =¨ some
   }
 }
 
 bizen: [@: A semigroup_·; (A option) monoid_·] {
   one     ^ none,
-  _ one_· ^ reflect,
+  _ one_· ^ =1,
   ·_one   ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+    none   ^ =1,
+    _ some ^ =1
   }
 }
 
 bizen: option functor {
-  map ^ {
+  ¨ ^ {
     none,   _ ^ none,
     a some, f ^ a f $ some
   },
-  identity_map ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+  ¨_→1 ^ {
+    none   ^ =1,
+    _ some ^ =1
   },
-  map_map ^ {
-    none,   _, _ ^ reflect,
-    _ some, _, _ ^ reflect
+  ¨_¨ ^ {
+    none,   _, _ ^ =1,
+    _ some, _, _ ^ =1
   }
 }
 
@@ -62,18 +62,18 @@ bizen: option applicative {
     a some, f some ^ a f $ some,
     _,      _      ^ none
   },
-  apply_identity_unit ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+  apply_→1_unit ^ {
+    none   ^ =1,
+    _ some ^ =1
   },
-  a unit_apply_unit f ^ reflect,
+  a unit_apply_unit f ^ =1,
   apply_apply         ^ {
-    none,   _, _ ^ reflect,
-    _ some, _, _ ^ reflect
+    none,   _, _ ^ =1,
+    _ some, _, _ ^ =1
   },
   unit_apply ^ {
-    _, none   ^ reflect,
-    _, _ some ^ reflect
+    _, none   ^ =1,
+    _, _ some ^ =1
   }
 }
 
@@ -82,14 +82,14 @@ bizen: option monad {
     none   ^ none,
     a some ^ a
   },
-  a unit_bind f ^ reflect,
-  map_unit_flat ^ {
-    none   ^ reflect,
-    _ some ^ reflect
+  a unit_bind f ^ =1,
+  ¨_unit_flat   ^ {
+    none   ^ =1,
+    _ some ^ =1
   },
   bind_bind ^ {
     none,   _, _;
-    _ some, _, _ ^ reflect
+    _ some, _, _ ^ =1
   }
 }
 
@@ -111,7 +111,7 @@ bizen: option catamorphism {
 
 bizen: option hath_traverse { traverse ^ {
   none,   _ ^ none unit,
-  a some, f ^ (a f) map some
+  a some, f ^ (a f) ¨ some
 } }
 
 ## extract an option with a fallback value.
@@ -147,13 +147,13 @@ bizen: [@: A hath_≍; (A option) hath_≍] { ≍ ^ {
 
 bizen: [@: A ≍_to_=; (A option) ≍_to_=] {
   ≍_= ^ {
-    none,   none,   _     ^ reflect,
-    a some, b some, equal ^ some leibnitz (a ≍_= b equal),
+    none,   none,   _     ^ =1,
+    a some, b some, equal ^ (a ≍_= b equal) =¨ some,
     none,   _ some, equal ^ match equal {},
     _ some, none,   equal ^ match equal {}
   },
-  ≍_reflect ^ {
-    none   ^ reflect,
-    a some ^ a ≍_reflect
+  ≍1 ^ {
+    none   ^ =1,
+    a some ^ a ≍1
   }
 }

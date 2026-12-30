@@ -33,7 +33,7 @@ bizen: truth semilattice_upper {
   },
   _ ≤_⊔_fore _      ^ {held ^ (held inject₀) inside},
   _ ≤_⊔_hind _      ^ {held ^ (held inject₁) inside},
-  _ ⊔_≤ _ c a_c b_c ^ c.main_is_proposition out (_ either a_c b_c)
+  _ ⊔_≤ _ c a_c b_c ^ _ out c.main_is_proposition (_ either a_c b_c)
 }
 
 bizen: truth prelattice {}

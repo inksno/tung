@@ -11,20 +11,19 @@ show type core: [object: *; *] { make: [object; object core] }
 show let unmake: [@object: *; a make: object core; object] ^ a
 
 bizen: [@: object category_set; (object core) semigroupoid] {
-  a → b     ^ (a unmake) ≅ (b unmake),
-  i ▽ j     ^ i ≅_transit j,
-  i ▽_▽ j k ^
-    ((i ≅_transit j) ≅_transit k) ≅_agree (i ≅_transit (j ≅_transit k))
-      (i.forth ▽_▽ @object j.forth k.forth)
+  a → b       ^ (a unmake) ≅ (b unmake),
+  i →· j      ^ i ≅· j,
+  i →·_→· j k ^ <{≅·, i, j, k} ≅_agree >{≅·, i, j, k}
+    (i.forth →·_→· @object j.forth k.forth)
 }
 
 bizen: [@: object category_set; (object core) category] {
-  identity     ^ ≅_reflect,
-  i identity_▽ ^ (≅_reflect ≅_transit i) ≅_agree i (i.forth identity_▽ @object),
-  i ▽_identity ^ (i ≅_transit ≅_reflect) ≅_agree i (i.forth ▽_identity @object)
+  →1      ^ ≅1,
+  i →1_→· ^ (≅1 ≅· i) ≅_agree i (i.forth →1_→· @object),
+  i →·_→1 ^ (i ≅· ≅1) ≅_agree i (i.forth →·_→1 @object)
 }
 
 bizen: [@: object category_set; (object core) groupoid] {
-  i invert   ^ i ≅_symmetry,
-  i ▽_invert ^ (i ≅_transit (i ≅_symmetry)) ≅_agree ≅_reflect i.forth_back
+  i →/    ^ i ≅/,
+  i →·_→/ ^ (i ≅· (i ≅/)) ≅_agree ≅1 i.forth_back
 }

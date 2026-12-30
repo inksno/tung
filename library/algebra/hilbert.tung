@@ -3,9 +3,9 @@ bring algebra/hath_inner.tung
 bring equal.tung
 
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
-  +_·, zero_·, ·_zero, -, -+, /, /·, one_≠_zero, zero_/, ·_/, /_·, ·_commute, ≍,
-  ≭, ≍_=, ≍_reflect, ⊑, ⊏, ⊑_reflect, ⊑_transit, ⊑_=, ⊑_total, ‖, +_-, -_+, ∘,
-  ∘_+, +_∘, ·_∘, one_∘, ‖_nonnegative, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖, limit,
+  +_·, zero_·, ·_zero, -, -+, +-, /, /·, ·/, one_≠_zero, zero_/, ·_/, /_·,
+  ·_commute, ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·, ⊑_=, ⊑_total, ‖, +_-, -_+, ∘, ∘_+,
+  +_∘, ·_∘, one_∘, ‖_nonnegative, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖, limit,
   limit_converge, inner, inner_commute, +_inner, ∘_inner, inner_nonnegative,
   inner_zero
 

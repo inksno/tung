@@ -43,7 +43,7 @@ show let subcover_either
       ^ comatch {
         index ^ i both.forth,
         held  ^
-          ((i both.forth_back) symmetry) rewrite @((fore.size natural_below) ∨
+          ((i both.forth_back) =/) rewrite @((fore.size natural_below) ∨
             (hind.size natural_below)) @i @((i both.forth) both.back) @{
               j ^ (a ((j pick) f)).main
             } held
@@ -51,18 +51,18 @@ show let subcover_either
     yield comatch {
       size           ^ fore.size + hind.size,
       k choice       ^ (k both.back) pick,
-      a covered held ^ squash out {
+      a covered held ^ (a split held) out squash {
         a_p inject₀ ^
-          squash out {
+          (a fore.covered a_p) out squash {
             s: {k ^ (k fore.choice) f} holding a ^
               (a from (s.index inject₀) s.held) inside
-          } (a fore.covered a_p),
+          },
         a_q inject₁ ^
-          squash out {
+          (a hind.covered a_q) out squash {
             s: {k ^ (k hind.choice) f} holding a ^
               (a from (s.index inject₁) s.held) inside
-          } (a hind.covered a_q)
-      } (a split held)
+          }
+      }
     }
   )
 
@@ -88,24 +88,23 @@ let choose
         i, a ^ (a natural_below~next) (i f)
       }
       let whole
-        : [first: f holding natural_below~zero;
-          others: [a: m natural_below; after holding a];
+        : [first: f holding zero; others: [a: m natural_below; after holding a];
           a: (m natural~next) natural_below; f holding a]
         ^ match a {
-          natural_below~zero    ^ first,
+          zero                  ^ first,
           a′ natural_below~next ^ comatch {
             index ^ (a′ others).index,
             held  ^ (a′ others).held
           }
         }
-      yield whole map₂ (natural_below~zero covered only)
+      yield (zero covered only) map₂
         (m choose after {
           a, _ ^
-            squash out {
+            ((a natural_below~next) covered only) out squash {
               s: f holding (a natural_below~next) ^
                 (comatch { index ^ s.index, held ^ s.held }) inside
-            } ((a natural_below~next) covered only)
-        })
+            }
+        }) whole
     )
   }
 
@@ -113,14 +112,14 @@ show let natural_below_compact
   : [n: ℕ; @: (n natural_below) topology; (n natural_below) compact]
   ^ {
     f, _, covered ^
-      squash out {
+      (n choose f covered) out squash {
         each ^
           (comatch {
             size        ^ n,
             a choice    ^ (a each).index,
             a covered _ ^ (comatch { index ^ a, held ^ (a each).held }) inside
           }) inside
-      } (n choose f covered)
+      }
   }
 
 ## a continuous function that reacheth every value carrieth compactness over.
@@ -133,9 +132,9 @@ show let image_compact
       let carry
         : [chosen: back subcover ⊤; b: B;
           ({k ^ (k chosen.choice) g} holding b) truncate]
-        ^ squash out {
+        ^ (b onto) out squash {
           r: f fibre b ^
-            squash out {
+            ((r.preimage) chosen.covered only) out squash {
               s: {k ^ (k chosen.choice) back} holding r.preimage ^
                 (comatch {
                   index ^ s.index,
@@ -144,22 +143,22 @@ show let image_compact
                       c ^ (c (((s.index) chosen.choice) g)).main
                     } s.held
                 }) inside
-            } ((r.preimage) chosen.covered only)
-        } (b onto)
-      yield squash out {
-        chosen: back subcover ⊤ ^
-          (comatch {
-            size        ^ chosen.size,
-            choice      ^ chosen.choice,
-            b covered _ ^ chosen carry b
-          }) inside
-      }
+            }
+        }
+      yield
         (back whole {i ^ (i g) f_continuous (i each_open)} {
           a, _ ^
-            squash out {
+            ((a f) covered only) out squash {
               s: g holding (a f) ^
                 (comatch { index ^ s.index, held ^ s.held }) inside
-            } ((a f) covered only)
-        })
+            }
+        }) out squash {
+          chosen: back subcover ⊤ ^
+            (comatch {
+              size        ^ chosen.size,
+              choice      ^ chosen.choice,
+              b covered _ ^ chosen carry b
+            }) inside
+        }
     )
   }

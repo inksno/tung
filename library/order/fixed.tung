@@ -45,18 +45,14 @@ let least_fixed_≤
   : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     ((f least) f) ≤ (f least)]
   ^ {a: f closed ^ a.main} ≤_⨅ ((f least) f) {
-    a ^
-      ((f least) f) ≤_transit (a.main f) a.main
-        ((f least) keep a.main (f least_≤ a.main a.main_≤)) a.main_≤
+    a ^ ((f least) keep a.main (f least_≤ a.main a.main_≤)) ≤· a.main_≤
   }
 
 let ≤_greatest_fixed
   : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     (f greatest) ≤ ((f greatest) f)]
   ^ {a: f coclosed ^ a.main} ⨆_≤ ((f greatest) f) {
-    a ^
-      a.main ≤_transit (a.main f) ((f greatest) f) a.≤_main
-        (a.main keep (f greatest) (f ≤_greatest a.main a.≤_main))
+    a ^ a.≤_main ≤· (a.main keep (f greatest) (f ≤_greatest a.main a.≤_main))
   }
 
 ## a monotone function hath a least fixed point.
@@ -80,10 +76,9 @@ show let greatest_fixed
 show let least_≤_fixed
   : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     fixed: (a f) = a; (f least) ≤ a]
-  ^ f least_≤ a (fixed rewrite @carrier @(a f) @a @((a f) ≤) ((a f) ≤_reflect))
+  ^ f least_≤ a (fixed rewrite @carrier @(a f) @a @((a f) ≤) ((a f) ≤1))
 
 show let fixed_≤_greatest
   : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     fixed: (a f) = a; a ≤ (f greatest)]
-  ^ f ≤_greatest a
-    (fixed rewrite @carrier @(a f) @a @(_ ≤ (a f)) ((a f) ≤_reflect))
+  ^ f ≤_greatest a (fixed rewrite @carrier @(a f) @a @(_ ≤ (a f)) ((a f) ≤1))

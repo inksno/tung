@@ -222,7 +222,7 @@ show bundle engine: * {
 }
 
 let find_known: [l: (string ∧ ℕ) list; w: string; ℕ option]
-  ^ (l find {p ^ (p project₀) ≍ w}) map project₁
+  ^ (l find {p ^ (p project₀) ≍ w}) ¨ project₁
 
 ## the number that a `known_…` line giveth a name.
 show let known_number: [g: scene; w: string; ℕ option] ^ g.known find_known w
@@ -243,7 +243,7 @@ show let scene_of: [c: core; scene] ^ (
 )
 
 show let content_of: [g: scene; n: ℕ; body option]
-  ^ (g.definitions tree~lookup n) map {d: definition ^ d.content}
+  ^ (g.definitions lookup n) ¨ {d: definition ^ d.content}
 
 show let metadata_of: [g: scene; n: ℕ; metadata option] ^ match g content_of n {
   (m body_family) some   ^ m some,
@@ -252,7 +252,7 @@ show let metadata_of: [g: scene; n: ℕ; metadata option] ^ match g content_of n
 }
 
 ## a local by its level.
-show let local: [k: ℤ; value] ^ (k head_local) value_stuck empty
+show let local: [k: ℤ; value] ^ (k head_local) value_stuck ∅
 
 show let point_value: [p: point; value] ^ match p {
   point_zero       ^ value_zero,
@@ -262,22 +262,22 @@ show let point_value: [p: point; value] ^ match p {
 
 ## what a value of the interval giveth as a point.
 show let with_point: [v: value; use: [point; value]; value] ^ match v {
-  value_zero ^ point_zero use,
-  value_one ^ point_one use,
-  (k head_local) value_stuck empty ^ (k point_variable) use,
-  _ ^ 'an_interval_value_is_required' value_broken
+  value_zero                   ^ point_zero use,
+  value_one                    ^ point_one use,
+  (k head_local) value_stuck ∅ ^ (k point_variable) use,
+  _                            ^ 'an_interval_value_is_required' value_broken
 }
 
 ## a value of the interval as a point, where another value is zero.
 show let as_point: [v: value; point] ^ match v {
-  value_one                        ^ point_one,
-  (k head_local) value_stuck empty ^ k point_variable,
-  _                                ^ point_zero
+  value_one                    ^ point_one,
+  (k head_local) value_stuck ∅ ^ k point_variable,
+  _                            ^ point_zero
 }
 
 ## the inputs of a value to which nothing else was done, in order.
 show let doing_inputs: [l: doing list; after: inputs; inputs option] ^ match l {
-  empty                   ^ after some,
+  ∅                       ^ after some,
   (p done_apply a) ‥ rest ^ rest doing_inputs ((p ⸴ a) ‥ after),
   _                       ^ none
 }
@@ -297,7 +297,7 @@ show let apply_all: [e: engine; f: value; l: inputs; value]
 
 ## a head on its inputs, reduced once.
 show let apply_head: [e: engine; h: head; l: inputs; value]
-  ^ match l put_inputs empty {
+  ^ match l put_inputs ∅ {
     (p done_apply a) ‥ rest ^ (h value_stuck rest) e.apply p a,
     l                       ^ h value_stuck l
   }
@@ -316,11 +316,11 @@ show let path_at: [e: engine; path: value; p: point; left, right: value; value]
 
 ## a formal coercion, which from a point to itself is its value.
 show let formal_coerce: [line: closure; from, to: point; a: value; value]
-  ^ (from same_point to) if a ((line head_carry from to a) value_stuck empty)
+  ^ (from same_point to) if a ((line head_carry from to a) value_stuck ∅)
 
 let holds: [face; 𝟚] ^ {
-  empty ^ yea,
-  _     ^ nay
+  ∅ ^ yea,
+  _ ^ nay
 }
 
 ## a glue type, which is its case's type where that case's face holdeth.
@@ -342,20 +342,20 @@ show let glue_value
 
 ## the equivalence of a glue type's case whose face holdeth.
 show let glue_equivalence: [l: glued_case list; value option]
-  ^ (l find {f glued_case_of _ _ ^ f holds}) map {_ glued_case_of _ v ^ v}
+  ^ (l find {f glued_case_of _ _ ^ f holds}) ¨ {_ glued_case_of _ v ^ v}
 
 ## the side of a case whose face holdeth.
 show let side_that_holds: [l: cases; closure option]
-  ^ (l find {f ⸴ _ ^ f holds}) map project₁
+  ^ (l find {f ⸴ _ ^ f holds}) ¨ project₁
 
 ## a value of 'zero' or another number as its outer constructor.
 show let constructor_form: [g: scene; v: value; value] ^ (
-  let made: [n: ℕ; l: doing list; value] ^ (n head_global empty) value_stuck l
+  let made: [n: ℕ; l: doing list; value] ^ (n head_global ∅) value_stuck l
   let one: [n, k: ℕ; value]
-    ^ n made ((explicit done_apply ((k written_natural) value_written)) ‥ empty)
+    ^ n made ((explicit done_apply ((k written_natural) value_written)) ‥ ∅)
   yield match v {
     (n written_natural) value_written ^ match n {
-      0      ^ g.zero made empty,
+      0      ^ g.zero made ∅,
       k next ^ g.next one k
     },
     (n written_nonnegative) value_written   ^ g.nonnegative one n,
@@ -375,7 +375,7 @@ show bundle applied: * {
 ## a type as a family applied in full.
 show let as_applied: [g: scene; v: value; applied option] ^ match v {
   (n head_global levels) value_stuck
-    l ^ match g content_of n, l doing_inputs empty {
+    l ^ match g content_of n, l doing_inputs ∅ {
       (m body_family) some, given some ^
         ((given cardinality) ≍ (m.parameters + (m.indices cardinality))) if
           ((comatch {
@@ -392,7 +392,7 @@ show let as_applied: [g: scene; v: value; applied option] ^ match v {
 ## a family's type at its parameters and indices.
 show let family_type: [a: applied; indices: inputs; value]
   ^ (a.name head_global a.levels) value_stuck
-    ((a.parameters · indices) put_inputs empty)
+    ((a.parameters · indices) put_inputs ∅)
 
 ## a constructor's family, and its fields.
 show let constructor_fields: [g: scene; n: ℕ; (ℕ ∧ (core~field list)) option]
@@ -413,7 +413,7 @@ let is_recursive: [f: core~field; 𝟚] ^ match f { _ field_of r _ ^ r is_some }
 ## index, and no recursive field.
 show let eta_count: [m: metadata; ℕ option]
   ^ match m.families, m.indices, m.constructors {
-    _ ‥ empty, empty, (_ ⸴ fields) ‥ empty ^ match fields find is_recursive {
+    _ ‥ ∅, ∅, (_ ⸴ fields) ‥ ∅ ^ match fields find is_recursive {
       none ^ (fields cardinality) some,
       _    ^ none
     },
@@ -422,6 +422,6 @@ show let eta_count: [m: metadata; ℕ option]
 
 ## the numbers below `n`, in order.
 show let count_up_to: [n: ℕ; ℕ list] ^ match n {
-  0      ^ empty,
-  k next ^ (k count_up_to) · (k ‥ empty)
+  0      ^ ∅,
+  k next ^ (k count_up_to) · (k ‥ ∅)
 }

@@ -22,6 +22,8 @@ bring logic/or.tung
 bring number/natural.tung
 bring order/order_decidable.tung
 
+have R module M
+
 # rank, dimension, and the fundamental theorem of linear algebra, over columns
 # of a field where being `zero` is decided.
 #
@@ -47,7 +49,7 @@ let extend_none: [@A: *; f, g: [0 natural_below; A]; f = g] ^ {i ^ match i {}}
 let agree_at
   : [@A: *; @n: ℕ; @f, @g: [n natural_below; A]; equal: f = g;
     i: n natural_below; (i f) = (i g)]
-  ^ {h: [n natural_below; A] ^ i h} leibnitz equal
+  ^ equal =¨ {h: [n natural_below; A] ^ i h}
 
 let none_or
   : [@: R ring; @n: ℕ; a: R column (n natural~next);
@@ -65,12 +67,11 @@ let zero_decide
   ^ match n {
     0              ^ (v extend_none hath_zero~zero) inject₀,
     m natural~next ^ match (natural_below~zero v) decide {
-      other inject₁ ^ {
-        equal ^ ({f ^ natural_below~zero f} leibnitz equal) other
-      } inject₁,
+      other inject₁ ^ {equal ^ (equal =¨ {f ^ natural_below~zero f}) other}
+        inject₁,
       head inject₀ ^ match decide zero_decide m (v tail) {
         rest inject₀  ^ (v none_or head rest) inject₀,
-        other inject₁ ^ {equal ^ (tail leibnitz equal) other} inject₁
+        other inject₁ ^ {equal ^ (equal =¨ tail) other} inject₁
       }
     }
   }
@@ -93,9 +94,9 @@ bundle along: [R: *; l: ℕ; @: R ring_division; c: R column (l natural~next);
 let scaled_zero
   : [@: R ring; @n: ℕ; t: R; b, w: R column n; none: b = hath_zero~zero;
     ((t ∘ b) + w) = w]
-  ^ >{transit,
-    {e: R column n ^ (t ∘ e) + w} leibnitz none,
-    (_ + w) leibnitz (t ∘_zero),
+  ^ >{=·,
+    none =¨ {e: R column n ^ (t ∘ e) + w},
+    (t ∘_zero) =¨ (_ + w),
     w zero_+
   }
 
@@ -106,33 +107,33 @@ let along_head
   ^ (
     let a₀ ^ natural_below~zero a
     yield comatch {
-      b share    ^ (natural_below~zero b) · (a₀ /),
+      b share    ^ (natural_below~zero b) ·/ a₀,
       b rest     ^ b tail,
       w back     ^ hath_zero~zero prepend w,
       _ back_+ _ ^ {
-        natural_below~zero   ^ (hath_zero~zero zero_+) symmetry,
-        i natural_below~next ^ reflect agree_at i
+        natural_below~zero   ^ (hath_zero~zero zero_+) =/,
+        i natural_below~next ^ =1 agree_at i
       } equal~extend,
       t ∘_back _ ^ {
-        natural_below~zero   ^ (t ·_zero) symmetry,
-        i natural_below~next ^ reflect agree_at i
+        natural_below~zero   ^ (t ·_zero) =/,
+        i natural_below~next ^ =1 agree_at i
       } equal~extend,
-      t share_back _ ^ >{transit,
-        (_ · (a₀ /)) leibnitz ((t · a₀) +_zero),
+      t share_back _ ^ >{=·,
+        ((t · a₀) +_zero) =¨ (_ ·/ a₀),
         t ·_· a₀ (a₀ /),
-        (t ·) leibnitz (a₀ ·_/ head),
+        (a₀ ·_/ head) =¨ (t ·),
         t ·_one
       },
       t rest_back w ^ t scaled_zero (a tail) w none,
       b whole       ^ {
-        natural_below~zero ^ >{transit,
-          (((natural_below~zero b) · (a₀ /)) · a₀) +_zero,
+        natural_below~zero ^ >{=·,
+          (((natural_below~zero b) ·/ a₀) · a₀) +_zero,
           (natural_below~zero b) ·_· (a₀ /) a₀,
-          ((natural_below~zero b) ·) leibnitz (a₀ /_· head),
+          (a₀ /_· head) =¨ ((natural_below~zero b) ·),
           (natural_below~zero b) ·_one
         },
         i natural_below~next ^
-          (((natural_below~zero b) · (a₀ /)) scaled_zero (a tail) (b tail) none)
+          (((natural_below~zero b) ·/ a₀) scaled_zero (a tail) (b tail) none)
             agree_at i
       } equal~extend
     }
@@ -150,19 +151,19 @@ let along_next
           ((c tail) D.rest),
       w back     ^ (natural_below~zero w) prepend ((w tail) D.back),
       w back_+ a ^ {
-        natural_below~zero   ^ reflect,
+        natural_below~zero   ^ =1,
         i natural_below~next ^ ((w tail) D.back_+ (a tail)) agree_at i
       } equal~extend,
       t ∘_back w ^ {
-        natural_below~zero   ^ reflect,
+        natural_below~zero   ^ =1,
         i natural_below~next ^ (t D.∘_back (w tail)) agree_at i
       } equal~extend,
       t share_back w ^ t D.share_back (w tail),
       t rest_back w  ^ {
         natural_below~zero ^
-          ({s ^ ((s · b₀) -) + ((t · b₀) + (natural_below~zero w))} leibnitz
-            (t D.share_back (w tail))) transit
-            ((t · b₀) -_+_+ (natural_below~zero w)),
+          ((t D.share_back (w tail)) =¨ {
+            s ^ ((s · b₀) -) + ((t · b₀) + (natural_below~zero w))
+          }) =· ((t · b₀) -_+_+ (natural_below~zero w)),
         i natural_below~next ^ (t D.rest_back (w tail)) agree_at i
       } equal~extend,
       c whole ^ {
@@ -206,36 +207,33 @@ bundle split: [R: *; n, r, k: ℕ; @: R ring_division; *] {
 }
 
 let scaled_+
-  : [@: R module M; s, t: R; a, b, c: M;
-    (((s + t) ∘ c) + (a + b)) = (((s ∘ c) + a) + ((t ∘ c) + b))]
-  ^ ((_ + (a + b)) leibnitz (s +_∘ t c)) transit
+  : [s, t: R; a, b, c: M;
+    (((s + t) ∘ c) + (a + b)) = >{+, (s ∘ c) + a, t ∘ c, b}]
+  ^ ((s +_∘ t c) =¨ (_ + (a + b))) =·
     ((s ∘ c) semigroup_add~+_trade (t ∘ c) a b
       ((t ∘ c) (+_commute_module @R) a))
 
 let scaled_∘
-  : [@: R module M; t, s: R; a, b: M;
-    (((t · s) ∘ b) + (t ∘ a)) = (t ∘ ((s ∘ b) + a))]
-  ^ ((_ + (t ∘ a)) leibnitz (t ·_∘ s b)) transit ((t ∘_+ (s ∘ b) a) symmetry)
+  : [t, s: R; a, b: M; (((t · s) ∘ b) + (t ∘ a)) = (t ∘ ((s ∘ b) + a))]
+  ^ ((t ·_∘ s b) =¨ (_ + (t ∘ a))) =·/ (t ∘_+ (s ∘ b) a)
 
 let less_+
-  : [@: R module M; s, t: R; a, b, c: M;
-    ((((s + t) ∘ c) -) + (a + b)) = ((((s ∘ c) -) + a) + (((t ∘ c) -) + b))]
-  ^ >{transit,
-    {e ^ (e -) + (a + b)} leibnitz (s +_∘ t c),
-    (_ + (a + b)) leibnitz
-      (((s ∘ c) -_over_+ (t ∘ c)) transit
-        (((t ∘ c) -) (+_commute_module @R) ((s ∘ c) -))),
+  : [s, t: R; a, b, c: M;
+    ((((s + t) ∘ c) -) + (a + b)) = >{+, ((s ∘ c) -) + a, (t ∘ c) -, b}]
+  ^ >{=·,
+    (s +_∘ t c) =¨ {e ^ (e -) + (a + b)},
+    (((s ∘ c) -_over_+ (t ∘ c)) =·
+      (((t ∘ c) -) (+_commute_module @R) ((s ∘ c) -))) =¨ (_ + (a + b)),
     ((s ∘ c) -) semigroup_add~+_trade ((t ∘ c) -) a b
       (((t ∘ c) -) (+_commute_module @R) a)
   }
 
 let less_∘
-  : [@: R module M; t, s: R; a, b: M;
-    ((((t · s) ∘ b) -) + (t ∘ a)) = (t ∘ (((s ∘ b) -) + a))]
-  ^ >{transit,
-    {e ^ (e -) + (t ∘ a)} leibnitz (t ·_∘ s b),
-    (_ + (t ∘ a)) leibnitz ((t ∘_- (s ∘ b)) symmetry),
-    (t ∘_+ ((s ∘ b) -) a) symmetry
+  : [t, s: R; a, b: M; ((((t · s) ∘ b) -) + (t ∘ a)) = (t ∘ (((s ∘ b) -) + a))]
+  ^ >{=·,
+    (t ·_∘ s b) =¨ {e ^ (e -) + (t ∘ a)},
+    ((t ∘_- (s ∘ b)) =/) =¨ (_ + (t ∘ a)),
+    (t ∘_+ ((s ∘ b) -) a) =/
   }
 
 ## one value more, whose column is already reached at `a`.
@@ -249,37 +247,35 @@ let split_hind
       (natural_below~zero w) prepend
         (((((natural_below~zero w) ∘ a) -) + u) D.join (w tail)),
     u join_+ w u′ w′ ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^
-        (((_ D.join ((w tail) + (w′ tail))) leibnitz
-          ((natural_below~zero w) (less_+ @R) (natural_below~zero w′) u u′ a))
-          transit
+        ((((natural_below~zero w) (less_+ @R) (natural_below~zero w′) u u′ a) =¨
+          (_ D.join ((w tail) + (w′ tail)))) =·
           (((((natural_below~zero w) ∘ a) -) + u) D.join_+ (w tail)
             ((((natural_below~zero w′) ∘ a) -) + u′) (w′ tail))) agree_at i
     } equal~extend,
     t ∘_join u w ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^
-        (((_ D.join (t ∘ (w tail))) leibnitz
-          (t (less_∘ @R) (natural_below~zero w) u a)) transit
+        (((t (less_∘ @R) (natural_below~zero w) u a) =¨
+          (_ D.join (t ∘ (w tail)))) =·
           (t D.∘_join ((((natural_below~zero w) ∘ a) -) + u) (w tail))) agree_at
           i
     } equal~extend,
     u fore_join w ^
-      ((((natural_below~zero w) ∘ a) +) leibnitz
-        (((((natural_below~zero w) ∘ a) -) + u) D.fore_join (w tail))) transit
+      ((((((natural_below~zero w) ∘ a) -) + u) D.fore_join (w tail)) =¨
+        (((natural_below~zero w) ∘ a) +)) =·
         (((natural_below~zero w) ∘ a) +_-_+ u),
     u hind_join w ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^
         (((((natural_below~zero w) ∘ a) -) + u) D.hind_join (w tail)) agree_at i
     } equal~extend,
     b whole ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^
-        (((_ D.join ((b tail) D.hind)) leibnitz
-          (((natural_below~zero b) ∘ a) -_+_+ ((b tail) D.fore))) transit
-          ((b tail) D.whole)) agree_at i
+        (((((natural_below~zero b) ∘ a) -_+_+ ((b tail) D.fore)) =¨
+          (_ D.join ((b tail) D.hind))) =· ((b tail) D.whole)) agree_at i
     } equal~extend
   }
 
@@ -292,20 +288,20 @@ let split_fore
     a hind           ^ (a tail) D.hind,
     u join w         ^ (natural_below~zero u) prepend ((u tail) D.join w),
     u join_+ w u′ w′ ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^ ((u tail) D.join_+ w (u′ tail) w′) agree_at i
     } equal~extend,
     t ∘_join u w ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^ (t D.∘_join (u tail) w) agree_at i
     } equal~extend,
     u fore_join w ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^ ((u tail) D.fore_join w) agree_at i
     } equal~extend,
     u hind_join w ^ (u tail) D.hind_join w,
     a whole       ^ {
-      natural_below~zero   ^ reflect,
+      natural_below~zero   ^ =1,
       i natural_below~next ^ ((a tail) D.whole) agree_at i
     } equal~extend
   }
@@ -325,58 +321,54 @@ let split_move
       (((natural_below~zero u) ∘ a) + (u tail)) E.join
         (((natural_below~zero u) ∘ b) + (w A.back)),
     u join_+ w u′ w′ ^
-      (E.join leibnitz_both
-        ((natural_below~zero u) (scaled_+ @R) (natural_below~zero u′) (u tail)
-          (u′ tail) a)
-        ((((((natural_below~zero u) + (natural_below~zero u′)) ∘ b) + _)
-          leibnitz (w A.back_+ w′)) transit
+      (((natural_below~zero u) (scaled_+ @R) (natural_below~zero u′) (u tail)
+        (u′ tail) a) =¨_both
+        (((w A.back_+ w′) =¨
+          ((((natural_below~zero u) + (natural_below~zero u′)) ∘ b) +)) =·
           ((natural_below~zero u) (scaled_+ @R) (natural_below~zero u′)
-            (w A.back) (w′ A.back) b))) transit
+            (w A.back) (w′ A.back) b)) E.join) =·
         ((((natural_below~zero u) ∘ a) + (u tail)) E.join_+
           (((natural_below~zero u) ∘ b) + (w A.back))
           (((natural_below~zero u′) ∘ a) + (u′ tail))
           (((natural_below~zero u′) ∘ b) + (w′ A.back))),
     t ∘_join u w ^
-      (E.join leibnitz_both (t (scaled_∘ @R) (natural_below~zero u) (u tail) a)
-        (((((t · (natural_below~zero u)) ∘ b) + _) leibnitz (t A.∘_back w))
-          transit (t (scaled_∘ @R) (natural_below~zero u) (w A.back) b)))
-        transit
+      ((t (scaled_∘ @R) (natural_below~zero u) (u tail) a) =¨_both
+        (((t A.∘_back w) =¨ (((t · (natural_below~zero u)) ∘ b) +)) =·
+          (t (scaled_∘ @R) (natural_below~zero u) (w A.back) b)) E.join) =·
         (t E.∘_join (((natural_below~zero u) ∘ a) + (u tail))
           (((natural_below~zero u) ∘ b) + (w A.back))),
     u fore_join w ^ (
       let share
-        ^ (A.share leibnitz
-          ((((natural_below~zero u) ∘ a) + (u tail)) E.hind_join
-            (((natural_below~zero u) ∘ b) + (w A.back)))) transit
+        ^ (((((natural_below~zero u) ∘ a) + (u tail)) E.hind_join
+          (((natural_below~zero u) ∘ b) + (w A.back))) =¨ A.share) =·
           ((natural_below~zero u) A.share_back w)
       yield {
         natural_below~zero   ^ share,
         i natural_below~next ^
-          ((+ leibnitz_both ({s: R ^ (s ∘ a) -} leibnitz share)
+          (((share =¨ {s: R ^ (s ∘ a) -}) =¨_both
             ((((natural_below~zero u) ∘ a) + (u tail)) E.fore_join
-              (((natural_below~zero u) ∘ b) + (w A.back)))) transit
+              (((natural_below~zero u) ∘ b) + (w A.back))) +) =·
             (((natural_below~zero u) ∘ a) -_+_+ (u tail))) agree_at i
       } equal~extend
     ),
     u hind_join w ^
-      (A.rest leibnitz
-        ((((natural_below~zero u) ∘ a) + (u tail)) E.hind_join
-          (((natural_below~zero u) ∘ b) + (w A.back)))) transit
+      (((((natural_below~zero u) ∘ a) + (u tail)) E.hind_join
+        (((natural_below~zero u) ∘ b) + (w A.back))) =¨ A.rest) =·
         ((natural_below~zero u) A.rest_back w),
     v whole ^
-      (E.join leibnitz_both ((((v E.hind) A.share) ∘ a) +_-_+ (v E.fore))
-        ((v E.hind) A.whole)) transit (v E.whole)
+      (((((v E.hind) A.share) ∘ a) +_-_+ (v E.fore)) =¨_both
+        ((v E.hind) A.whole) E.join) =· (v E.whole)
   }
 
 let split_none: [@: R ring_division; n: ℕ; R split n 0 n] ^ comatch {
   _ fore         ^ hath_zero~zero,
   a hind         ^ a,
   _ join w       ^ w,
-  _ join_+ _ _ _ ^ reflect,
-  _ ∘_join _ _   ^ reflect,
+  _ join_+ _ _ _ ^ =1,
+  _ ∘_join _ _   ^ =1,
   u fore_join _  ^ hath_zero~zero extend_none u,
-  _ hind_join _  ^ reflect,
-  _ whole        ^ reflect
+  _ hind_join _  ^ =1,
+  _ whole        ^ =1
 }
 
 ## a family of `n` columns brought to a plain form: with the weights and the
@@ -400,18 +392,17 @@ let step
     p: R column r;
     ((t ∘ a) + (p E.join hath_zero~zero)) =
       (((t ∘ (a E.fore)) + p) E.join ((t ∘ (a E.hind)) + hath_zero~zero))]
-  ^ >{transit,
-    (_ + (p E.join hath_zero~zero)) leibnitz
-      (((t ∘) leibnitz ((a E.whole) symmetry)) transit
-        ((t E.∘_join (a E.fore) (a E.hind)) symmetry)),
-    ((t ∘ (a E.fore)) E.join_+ (t ∘ (a E.hind)) p hath_zero~zero) symmetry
+  ^ >{=·,
+    ((((a E.whole) =/) =¨ (t ∘)) =·/ (t E.∘_join (a E.fore) (a E.hind))) =¨
+      (_ + (p E.join hath_zero~zero)),
+    ((t ∘ (a E.fore)) E.join_+ (t ∘ (a E.hind)) p hath_zero~zero) =/
   }
 
 let back_zero
   : [@: R ring_division; @l: ℕ; @a: R column (l natural~next); A: R along l a;
     (hath_zero~zero A.back) = hath_zero~zero]
-  ^ >{transit,
-    A.back leibnitz ((hath_zero~zero (∘_zero @R @(R column l))) symmetry),
+  ^ >{=·,
+    ((hath_zero~zero (∘_zero @R @(R column l))) =/) =¨ A.back,
     hath_zero~zero A.∘_back hath_zero~zero,
     (hath_zero~zero A.back) zero_∘
   }
@@ -438,16 +429,14 @@ let reduce_new
         leftover ^ l′,
         domain   ^ D split_fore,
         codomain ^ E split_move (a E.fore) (a E.hind) A,
-        b reduce ^ >{transit,
-          (((natural_below~zero b) ∘ a) +) leibnitz ((b tail) reduce),
+        b reduce ^ >{=·,
+          ((b tail) reduce) =¨ (((natural_below~zero b) ∘ a) +),
           E step a (natural_below~zero b) ((b tail) D.fore),
-          ((((natural_below~zero b) ∘ (a E.fore)) + ((b tail) D.fore)) E.join)
-            leibnitz
-            ((((natural_below~zero b) ∘ (a E.hind)) +) leibnitz
-              ((A back_zero) symmetry))
+          (((A back_zero) =/) =¨ (((natural_below~zero b) ∘ (a E.hind)) +)) =¨
+            ((((natural_below~zero b) ∘ (a E.fore)) + ((b tail) D.fore)) E.join)
         },
-        rank_null     ^ (r next_+ k) transit (natural~next leibnitz rank_null),
-        rank_leftover ^ (r next_+ l′) transit rank_leftover
+        rank_null     ^ (r next_+ k) =· (rank_null =¨ natural~next),
+        rank_leftover ^ (r next_+ l′) =· rank_leftover
       }
     )
   }
@@ -466,15 +455,15 @@ let reduce_next
         leftover ^ I.leftover,
         domain   ^ I.domain split_hind (a I.codomain.fore),
         codomain ^ I.codomain,
-        b reduce ^ >{transit,
-          (((natural_below~zero b) ∘ a) +) leibnitz ((b tail) I.reduce),
+        b reduce ^ >{=·,
+          ((b tail) I.reduce) =¨ (((natural_below~zero b) ∘ a) +),
           I.codomain step a (natural_below~zero b) ((b tail) I.domain.fore),
-          ((((natural_below~zero b) ∘ (a I.codomain.fore)) +
-            ((b tail) I.domain.fore)) I.codomain.join) leibnitz
-            ((natural_below~zero b) scaled_zero (a I.codomain.hind)
-              hath_zero~zero none)
+          ((natural_below~zero b) scaled_zero (a I.codomain.hind) hath_zero~zero
+            none) =¨
+            ((((natural_below~zero b) ∘ (a I.codomain.fore)) +
+              ((b tail) I.domain.fore)) I.codomain.join)
         },
-        rank_null     ^ natural~next leibnitz I.rank_null,
+        rank_null     ^ I.rank_null =¨ natural~next,
         rank_leftover ^ I.rank_leftover
       },
       other inject₁ ^
@@ -496,9 +485,9 @@ let reduce
       leftover      ^ m,
       domain        ^ 0 split_none,
       codomain      ^ m split_none,
-      _ reduce      ^ reflect,
-      rank_null     ^ reflect,
-      rank_leftover ^ m monoid_add~zero_+
+      _ reduce      ^ =1,
+      rank_null     ^ =1,
+      rank_leftover ^ m zero_+
     },
     k natural~next ^ decide reduce_next m k v (decide reduce m k (v tail))
   }
@@ -506,9 +495,9 @@ let reduce
 let join_zero
   : [@: R ring_division; @n, @r, @k: ℕ; D: R split n r k;
     (hath_zero~zero D.join hath_zero~zero) = hath_zero~zero]
-  ^ >{transit,
-    D.join leibnitz_both ((hath_zero~zero (∘_zero @R @(R column r))) symmetry)
-      ((hath_zero~zero (∘_zero @R @(R column k))) symmetry),
+  ^ >{=·,
+    ((hath_zero~zero (∘_zero @R @(R column r))) =/) =¨_both
+      ((hath_zero~zero (∘_zero @R @(R column k))) =/) D.join,
     hath_zero~zero D.∘_join hath_zero~zero hath_zero~zero,
     (hath_zero~zero D.join hath_zero~zero) zero_∘
   }
@@ -519,11 +508,11 @@ let embed_fore
   ^ comatch {
     u main      ^ u D.join hath_zero~zero,
     u +_main u′ ^
-      (((u + u′) D.join) leibnitz ((hath_zero~zero zero_+) symmetry)) transit
+      (((hath_zero~zero zero_+) =/) =¨ ((u + u′) D.join)) =·
         (u D.join_+ hath_zero~zero u′ hath_zero~zero),
     t ∘_main u ^
-      (((t ∘ u) D.join) leibnitz ((t (∘_zero @R @(R column k))) symmetry))
-        transit (t D.∘_join u hath_zero~zero)
+      (((t (∘_zero @R @(R column k))) =/) =¨ ((t ∘ u) D.join)) =·
+        (t D.∘_join u hath_zero~zero)
   }
 
 let embed_hind
@@ -532,11 +521,11 @@ let embed_hind
   ^ comatch {
     w main      ^ hath_zero~zero D.join w,
     w +_main w′ ^
-      ((_ D.join (w + w′)) leibnitz ((hath_zero~zero zero_+) symmetry)) transit
+      (((hath_zero~zero zero_+) =/) =¨ (_ D.join (w + w′))) =·
         (hath_zero~zero D.join_+ w hath_zero~zero w′),
     t ∘_main w ^
-      ((_ D.join (t ∘ w)) leibnitz ((t (∘_zero @R @(R column r))) symmetry))
-        transit (t D.∘_join hath_zero~zero w)
+      (((t (∘_zero @R @(R column r))) =/) =¨ (_ D.join (t ∘ w))) =·
+        (t D.∘_join hath_zero~zero w)
   }
 
 ## where a linear map sendeth the standard basis.
@@ -548,19 +537,16 @@ let sent
 let combine_sent
   : [@: R ring; @k, @n: ℕ; f: R homomorphism (R column k) (R column n);
     a: R column k; ((f sent) combine a) = (a f.main)]
-  ^ ((f combine_main (k standard) a) symmetry) transit
-    (f.main leibnitz (k combine_standard a))
+  ^ (f combine_main (k standard) a) =/· ((k combine_standard a) =¨ f.main)
 
 let sent_independent
   : [@: R ring; @k, @n: ℕ; f: R homomorphism (R column k) (R column n);
     g: [R column n; R column k]; undo: [a: R column k; ((a f.main) g) = a];
     (f sent) independent]
   ^ {
-    a, none, i ^ >{transit,
-      (a undo) symmetry,
-      g leibnitz
-        (((f combine_sent a) symmetry) transit
-          (none transit ((f zero_main) symmetry))),
+    a, none, i ^ >{=·,
+      (a undo) =/,
+      ((f combine_sent a) =/· (none =·/ (f zero_main))) =¨ g,
       hath_zero~zero undo
     } agree_at i
   }
@@ -572,28 +558,27 @@ let kernel_basis
     R basis_subspace {b: R column n ^ (v combine b) = hath_zero~zero} I.null]
   ^ comatch {
     member      ^ (I.domain embed_hind) sent,
-    i member_in ^ >{transit,
+    i member_in ^ >{=·,
       ((I.domain embed_hind) sent i) I.reduce,
-      (_ I.codomain.join hath_zero~zero) leibnitz
-        (hath_zero~zero I.domain.fore_join (i (I.null standard))),
+      (hath_zero~zero I.domain.fore_join (i (I.null standard))) =¨
+        (_ I.codomain.join hath_zero~zero),
       I.codomain join_zero
     },
     member_independent ^
       (I.domain embed_hind) sent_independent I.domain.hind
-        (hath_zero~zero I.domain.hind_join _),
+        (hath_zero~zero I.domain.hind_join),
     b reach held ^ comatch {
       preimage ^ b I.domain.hind,
       reach    ^ (
-        let none: (b I.domain.fore) = hath_zero~zero ^ >{transit,
-          ((b I.domain.fore) I.codomain.fore_join hath_zero~zero) symmetry,
-          I.codomain.fore leibnitz
-            (((b I.reduce) symmetry) transit
-              (held transit ((I.codomain join_zero) symmetry))),
+        let none: (b I.domain.fore) = hath_zero~zero ^ >{=·,
+          ((b I.domain.fore) I.codomain.fore_join hath_zero~zero) =/,
+          ((b I.reduce) =/· (held =·/ (I.codomain join_zero))) =¨
+            I.codomain.fore,
           hath_zero~zero I.codomain.fore_join hath_zero~zero
         }
-        yield >{transit,
+        yield >{=·,
           (I.domain embed_hind) combine_sent (b I.domain.hind),
-          (_ I.domain.join (b I.domain.hind)) leibnitz (none symmetry),
+          (none =/) =¨ (_ I.domain.join (b I.domain.hind)),
           b I.domain.whole
         }
       )
@@ -609,18 +594,18 @@ let image_basis
     i member_in ^ comatch {
       preimage ^ (i (I.rank standard)) I.domain.join hath_zero~zero,
       reach    ^
-        (((i (I.rank standard)) I.domain.join hath_zero~zero) I.reduce) transit
-          ((_ I.codomain.join hath_zero~zero) leibnitz
-            ((i (I.rank standard)) I.domain.fore_join hath_zero~zero))
+        (((i (I.rank standard)) I.domain.join hath_zero~zero) I.reduce) =·
+          (((i (I.rank standard)) I.domain.fore_join hath_zero~zero) =¨
+            (_ I.codomain.join hath_zero~zero))
     },
     member_independent ^
       (I.codomain embed_fore) sent_independent I.codomain.fore
         (_ I.codomain.fore_join hath_zero~zero),
     _ reach p ^ comatch {
       preimage ^ p.preimage I.domain.fore,
-      reach    ^ >{transit,
+      reach    ^ >{=·,
         (I.codomain embed_fore) combine_sent (p.preimage I.domain.fore),
-        (p.preimage I.reduce) symmetry,
+        (p.preimage I.reduce) =/,
         p.reach
       }
     }
@@ -632,17 +617,17 @@ let basis_none
     b: R basis_subspace part k;
     only: [c: R column n; held: c part; c = hath_zero~zero]; k = 0]
   ^ match k {
-    0               ^ reflect,
+    0               ^ =1,
     k′ natural~next ^ (
       let first: (k′ natural~next) natural_below ^ natural_below~zero
       let weights ^ first ((k′ natural~next) standard)
-      let none: (b.member combine weights) = hath_zero~zero ^ >{transit,
+      let none: (b.member combine weights) = hath_zero~zero ^ >{=·,
         (k′ natural~next) Σ_agree {i ^ (i weights) ∘ (i b.member)} {
           _ ^ hath_zero~zero
         } {
           i ^
-            (((i weights) ∘) leibnitz ((i b.member) only (i b.member_in)))
-              transit ((i weights) (∘_zero @R @(R column n)))
+            (((i b.member) only (i b.member_in)) =¨ ((i weights) ∘)) =·
+              ((i weights) (∘_zero @R @(R column n)))
         },
         (k′ natural~next) Σ_zero
       }
@@ -660,10 +645,10 @@ let kernel_zero_⊑
   ^ (
     let I ^ decide reduce n m c
     let full: I.rank = m
-      ^ (((I.rank +) leibnitz (I.null basis_none (I kernel_basis) only))
-        symmetry) transit I.rank_null
-    yield (_ ⊑ n) yea_transport full
-      ((I.rank ⊑) yea_transport I.rank_leftover (I.rank ⊑_+_fore I.leftover))
+      ^ ((I.null basis_none (I kernel_basis) only) =¨ (I.rank +)) =/·
+        I.rank_null
+    yield (full =¨ (_ ⊑ n)) =/·
+      ((I.rank_leftover =¨ (I.rank ⊑)) =/· (I.rank ⊑_+_fore I.leftover))
   )
 
 let combining
@@ -686,10 +671,10 @@ show let independent_⊑
   ^ decide kernel_zero_⊑ m n {j ^ (j each).preimage} {
     b, none ^ {
       i ^
-        b held >{transit,
-          (_ combine b) leibnitz ({j ^ (j each).reach symmetry} equal~extend),
-          ((v combining) combine_main {j ^ (j each).preimage} b) symmetry,
-          (v combine) leibnitz none,
+        b held >{=·,
+          ({j ^ (j each).reach =/} equal~extend) =¨ (_ combine b),
+          ((v combining) combine_main {j ^ (j each).preimage} b) =/,
+          none =¨ (v combine),
           (v combining) zero_main
         } i
     } equal~extend
@@ -716,12 +701,12 @@ let columns: [@R: *; @m, @n: ℕ; A: R matrix m n; j: n natural_below; R column 
 ## a matrix acteth on weights by combining its columns.
 let act_combine
   : [@: R field; @m, @n: ℕ; A: R matrix m n; k: R column n;
-    (A act k) = ((A columns) combine k)]
+    (k act A) = ((A columns) combine k)]
   ^ {
     i ^
       (n Σ_agree {j ^ (i A.at j) · (j k)} {j ^ (j k) · (i A.at j)} {
         j ^ (i A.at j) field~·_commute (j k)
-      }) transit ((n Σ_at m {j, l ^ (j k) · (l A.at j)} i) symmetry)
+      }) =·/ (n Σ_at m {j, l ^ (j k) · (l A.at j)} i)
   } equal~extend
 
 ## one column of the standard basis picketh one value of a family.
@@ -730,7 +715,7 @@ let pick
     (v combine (j (n standard))) = (j v)]
   ^ {
     i ^
-      (n Σ_at m {k, l ^ (j kronecker k) · (k v l)} i) transit
+      (n Σ_at m {k, l ^ (j kronecker k) · (k v l)} i) =·
         (n Σ_kronecker j (_ v i))
   } equal~extend
 
@@ -752,10 +737,10 @@ let factor
   ^ A matrix~extend ((A factor_fore I) multiply (A factor_hind I)) {
     i, j ^ (
       let weights ^ (j (n standard)) I.domain.fore
-      yield >{transit,
-        (((A columns) pick j) symmetry) agree_at i,
+      yield >{=·,
+        (((A columns) pick j) =/) agree_at i,
         ((j (n standard)) I.reduce) agree_at i,
-        (((I.codomain embed_fore) combine_sent weights) symmetry) agree_at i,
+        (((I.codomain embed_fore) combine_sent weights) =/) agree_at i,
         I.rank Σ_at m {p, l ^ (p weights) · (p (I image_basis).member l)} i,
         I.rank Σ_agree {p ^ (p weights) · (p (I image_basis).member i)} {
           p ^ (p (I image_basis).member i) · (p weights)
@@ -774,19 +759,18 @@ let rank_transpose
     let C ^ A factor_fore I
     let F ^ A factor_hind I
     let split: (A transpose) = ((F transpose) multiply (C transpose))
-      ^ (transpose leibnitz (A factor I)) transit (C transpose_multiply F)
+      ^ ((A factor I) =¨ transpose) =· (C transpose_multiply F)
     let b ^ J image_basis
     yield decide independent_⊑ ((F transpose) columns) b.member
       b.member_independent {
         p ^ (
           let q ^ p b.member_in
           yield comatch {
-            preimage ^ (C transpose) act q.preimage,
-            reach    ^ >{transit,
-              ((F transpose) act_combine ((C transpose) act q.preimage))
-                symmetry,
-              ((F transpose) multiply_act (C transpose) q.preimage) symmetry,
-              (_ act q.preimage) leibnitz (split symmetry),
+            preimage ^ q.preimage act (C transpose),
+            reach    ^ >{=·,
+              ((F transpose) act_combine (q.preimage act (C transpose))) =/,
+              ((F transpose) multiply_act (C transpose) q.preimage) =/,
+              (split =/) =¨ (q.preimage act _),
               (A transpose) act_combine q.preimage,
               q.reach
             }
@@ -803,11 +787,11 @@ show bundle subspaces: [R: *; @m, @n: ℕ; @: R field; A: R matrix m n; *] {
   rank: ℕ,
   null: ℕ,
   null_transpose: ℕ,
-  image: R basis_subspace ((A act) fibre) rank,
-  row: R basis_subspace (((A transpose) act) fibre) rank,
-  kernel: R basis_subspace {k: R column n ^ (A act k) = hath_zero~zero} null,
+  image: R basis_subspace ((_ act A) fibre) rank,
+  row: R basis_subspace ((_ act (A transpose)) fibre) rank,
+  kernel: R basis_subspace {k: R column n ^ (k act A) = hath_zero~zero} null,
   kernel_transpose: R basis_subspace {
-    k: R column m ^ ((A transpose) act k) = hath_zero~zero
+    k: R column m ^ (k act (A transpose)) = hath_zero~zero
   } null_transpose,
   rank_+_null          : (rank + null) = n,
   rank_+_null_transpose: (rank + null_transpose) = m
@@ -815,24 +799,24 @@ show bundle subspaces: [R: *; @m, @n: ℕ; @: R field; A: R matrix m n; *] {
 
 let act_image
   : [@: R field; @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
-    R basis_subspace ((A act) fibre) I.rank]
+    R basis_subspace ((_ act A) fibre) I.rank]
   ^ {
     _, p ^ comatch {
       preimage ^ p.preimage,
-      reach    ^ (A act_combine p.preimage) transit p.reach
+      reach    ^ (A act_combine p.preimage) =· p.reach
     }
-  } basis_subspace~carry {
+  } carry {
     _, p ^ comatch {
       preimage ^ p.preimage,
-      reach    ^ ((A act_combine p.preimage) symmetry) transit p.reach
+      reach    ^ (A act_combine p.preimage) =/· p.reach
     }
   } (I image_basis)
 
 let act_kernel
   : [@: R field; @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
-    R basis_subspace {k: R column n ^ (A act k) = hath_zero~zero} I.null]
-  ^ {k, none ^ (A act_combine k) transit none} basis_subspace~carry {
-    k, none ^ ((A act_combine k) symmetry) transit none
+    R basis_subspace {k: R column n ^ (k act A) = hath_zero~zero} I.null]
+  ^ {k, none ^ (A act_combine k) =· none} carry {
+    k, none ^ (A act_combine k) =/· none
   } (I kernel_basis)
 
 let rank_equal
@@ -843,12 +827,12 @@ let rank_equal
     (decide rank_transpose (A transpose) J I)
 
 let recount
-  : [@: R ring; @l, @m, @n: ℕ; @part: [R column l; *]; reflect: m = n;
+  : [@: R ring; @l, @m, @n: ℕ; @part: [R column l; *]; =1: m = n;
     b: R basis_subspace part m; R basis_subspace part n]
   ^ b
 
 let count_transport
-  : [@k, @l, @m, @n: ℕ; reflect: k = l; whole: (k + m) = n; (l + m) = n]
+  : [@k, @l, @m, @n: ℕ; =1: k = l; whole: (k + m) = n; (l + m) = n]
   ^ whole
 
 let assemble
@@ -886,35 +870,35 @@ show let dot: [@: R ring; @n: ℕ; a, b: [n natural_below; R]; R]
 ## a matrix moveth over a dot as its transpose.
 show let act_dot
   : [@: R field; @m, @n: ℕ; A: R matrix m n; k: [n natural_below; R];
-    b: [m natural_below; R]; ((A act k) dot b) = (k dot ((A transpose) act b))]
-  ^ >{transit,
+    b: [m natural_below; R]; ((k act A) dot b) = (k dot (b act (A transpose)))]
+  ^ >{=·,
     m Σ_agree {i ^ (n Σ {j ^ (i A.at j) · (j k)}) · (i b)} {
-      i ^ n Σ {j ^ ((i A.at j) · (j k)) · (i b)}
+      i ^ n Σ {j ^ <{·, i A.at j, j k, i b}}
     } {i ^ n Σ_· {j ^ (i A.at j) · (j k)} (i b)},
-    semiring~+_commute Σ_swap m n {i, j ^ ((i A.at j) · (j k)) · (i b)},
-    n Σ_agree {j ^ m Σ {i ^ ((i A.at j) · (j k)) · (i b)}} {
+    +_commute Σ_swap m n {i, j ^ <{·, i A.at j, j k, i b}},
+    n Σ_agree {j ^ m Σ {i ^ <{·, i A.at j, j k, i b}}} {
       j ^ (j k) · (m Σ {i ^ (i A.at j) · (i b)})
     } {
       j ^
-        (m Σ_agree {i ^ ((i A.at j) · (j k)) · (i b)} {
-          i ^ (j k) · ((i A.at j) · (i b))
+        (m Σ_agree {i ^ <{·, i A.at j, j k, i b}} {
+          i ^ >{·, j k, i A.at j, i b}
         } {
           i ^
-            ((_ · (i b)) leibnitz ((i A.at j) field~·_commute (j k))) transit
+            (((i A.at j) field~·_commute (j k)) =¨ (_ · (i b))) =·
               ((j k) ·_· (i A.at j) (i b))
-        }) transit (((j k) ·_Σ m {i ^ (i A.at j) · (i b)}) symmetry)
+        }) =·/ ((j k) ·_Σ m {i ^ (i A.at j) · (i b)})
     }
   }
 
 ## the image is orthogonal to the kernel of the transpose.
 show let image_orthogonal
   : [@: R field; @m, @n: ℕ; A: R matrix m n; b: [m natural_below; R];
-    reached: (A act) fibre b; a: [m natural_below; R];
-    none: ((A transpose) act a) = hath_zero~zero; (b dot a) = hath_zero~zero]
-  ^ >{transit,
-    (_ dot a) leibnitz (reached.reach symmetry),
+    reached: (_ act A) fibre b; a: [m natural_below; R];
+    none: (a act (A transpose)) = hath_zero~zero; (b dot a) = hath_zero~zero]
+  ^ >{=·,
+    (reached.reach =/) =¨ (_ dot a),
     A act_dot reached.preimage a,
-    (reached.preimage dot) leibnitz none,
+    none =¨ (reached.preimage dot),
     n Σ_agree {i ^ (i reached.preimage) · hath_zero~zero} {_ ^ hath_zero~zero} {
       i ^ (i reached.preimage) ·_zero
     },
@@ -926,16 +910,14 @@ let hind_linear
     R homomorphism (R column n) (R column k)]
   ^ comatch {
     main       ^ D.hind,
-    a +_main b ^ >{transit,
-      D.hind leibnitz
-        ((+ leibnitz_both ((a D.whole) symmetry) ((b D.whole) symmetry)) transit
-          (((a D.fore) D.join_+ (a D.hind) (b D.fore) (b D.hind)) symmetry)),
+    a +_main b ^ >{=·,
+      ((((a D.whole) =/) =¨_both ((b D.whole) =/) +) =·/
+        ((a D.fore) D.join_+ (a D.hind) (b D.fore) (b D.hind))) =¨ D.hind,
       ((a D.fore) + (b D.fore)) D.hind_join ((a D.hind) + (b D.hind))
     },
-    t ∘_main a ^ >{transit,
-      D.hind leibnitz
-        (((t ∘) leibnitz ((a D.whole) symmetry)) transit
-          ((t D.∘_join (a D.fore) (a D.hind)) symmetry)),
+    t ∘_main a ^ >{=·,
+      ((((a D.whole) =/) =¨ (t ∘)) =·/ (t D.∘_join (a D.fore) (a D.hind))) =¨
+        D.hind,
       (t ∘ (a D.fore)) D.hind_join (t ∘ (a D.hind))
     }
   }
@@ -950,8 +932,8 @@ let against
 let dot_against
   : [@: R ring; @m, @k: ℕ; f: R homomorphism (R column m) (R column k);
     a: R column m; i: k natural_below; (a dot (f against i)) = (i (a f.main))]
-  ^ >{transit,
-    (m Σ_at k {j, l ^ (j a) · (l (j (f sent)))} i) symmetry,
+  ^ >{=·,
+    (m Σ_at k {j, l ^ (j a) · (l (j (f sent)))} i) =/,
     (f combine_sent a) agree_at i
   }
 
@@ -959,38 +941,35 @@ let orthogonal_reduced
   : [@: R field; @m, @n: ℕ; A: R matrix m n; I: R reduced (A columns);
     b: [m natural_below; R];
     orthogonal: [a: [m natural_below; R];
-      none: ((A transpose) act a) = hath_zero~zero; (b dot a) = hath_zero~zero];
-    (A act) fibre b]
+      none: (a act (A transpose)) = hath_zero~zero; (b dot a) = hath_zero~zero];
+    (_ act A) fibre b]
   ^ (
     let f ^ I.codomain hind_linear
     let none
       : [i: I.leftover natural_below;
-        ((A transpose) act (f against i)) = hath_zero~zero]
+        ((f against i) act (A transpose)) = hath_zero~zero]
       ^ {
-        j ^ >{transit,
+        j ^ >{=·,
           f dot_against (j (A columns)) i,
-          (I.codomain.hind leibnitz
-            ((((A columns) pick j) symmetry) transit
-              ((j (n standard)) I.reduce))) agree_at i,
+          ((((A columns) pick j) =/· ((j (n standard)) I.reduce)) =¨
+            I.codomain.hind) agree_at i,
           (((j (n standard)) I.domain.fore) I.codomain.hind_join hath_zero~zero)
             agree_at i
         }
       } equal~extend
     let empty: (b I.codomain.hind) = hath_zero~zero ^ {
-      i ^
-        ((f dot_against b i) symmetry) transit
-          ((f against i) orthogonal (i none))
+      i ^ (f dot_against b i) =/· ((f against i) orthogonal (i none))
     } equal~extend
     yield comatch {
       preimage ^ (b I.codomain.fore) I.domain.join hath_zero~zero,
       reach    ^ (
         let k ^ (b I.codomain.fore) I.domain.join hath_zero~zero
-        yield >{transit,
+        yield >{=·,
           A act_combine k,
           k I.reduce,
-          (_ I.codomain.join hath_zero~zero) leibnitz
-            ((b I.codomain.fore) I.domain.fore_join hath_zero~zero),
-          ((b I.codomain.fore) I.codomain.join) leibnitz (empty symmetry),
+          ((b I.codomain.fore) I.domain.fore_join hath_zero~zero) =¨
+            (_ I.codomain.join hath_zero~zero),
+          (empty =/) =¨ ((b I.codomain.fore) I.codomain.join),
           b I.codomain.whole
         }
       )
@@ -998,12 +977,12 @@ let orthogonal_reduced
   )
 
 ## a column orthogonal to the whole kernel of the transpose is in the image, so
-## `A act k = b` is solved exactly when no such column standeth against `b`.
+## `k act A = b` is solved exactly when no such column standeth against `b`.
 ## with `A transpose` for `A`, the rows are what is orthogonal to the kernel.
 show let orthogonal_in_image
   : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
     @m, @n: ℕ; A: R matrix m n; b: [m natural_below; R];
     orthogonal: [c: [m natural_below; R];
-      none: ((A transpose) act c) = hath_zero~zero; (b dot c) = hath_zero~zero];
-    (A act) fibre b]
+      none: (c act (A transpose)) = hath_zero~zero; (b dot c) = hath_zero~zero];
+    (_ act A) fibre b]
   ^ A orthogonal_reduced (decide reduce m n (A columns)) b orthogonal

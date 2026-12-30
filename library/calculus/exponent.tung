@@ -14,59 +14,52 @@ bring logic/and.tung
 bring number/natural.tung
 bring oid/semigroupoid.tung
 
+have R continuum
+
 # the exponent, the power series with every coefficient one. it is its own
 # derivative, and the laws of powers follow, since what they compare hath the
 # derivative zero.
-let ones: [@: R continuum; ℕ; R] ^ {_ ^ one}
+let ones: [ℕ; R] ^ {_ ^ one}
 
-let ones_small: [@: R continuum; (ones @R) small] ^ {_ ^ one_within}
+let ones_small: [(ones @R) small] ^ {_ ^ one_within}
 
 ## the exponent of `x`.
-show let exponent: [@: R continuum; x: R; R] ^ ones power x
+show let exponent: [x: R; R] ^ ones power x
 
-show let exponent_zero: [@: R continuum; ((zero @R) exponent) = one]
+show let exponent_zero: [((zero @R) exponent) = one]
   ^ ones power_zero ones_small
 
 ## the exponent is its own derivative.
-show let ∂_exponent: [@: R continuum; a, b: R; (exponent @R) ∂ exponent a b]
+show let ∂_exponent: [a, b: R; (exponent @R) ∂ exponent a b]
   ^ ones ∂_power ones_small a b
 
 let shifted
-  : [@: R continuum; c, a, b: R;
+  : [c, a, b: R;
     {x ^ ((x + c) exponent) · (one + zero)} ∂ {x ^ (x + c) exponent} a b]
-  ^ {_ ^ one + zero} ∂_▽ (_ + c) exponent exponent a b (a + c) (b + c) {
+  ^ {_ ^ one + zero} ∂_→· (_ + c) exponent exponent a b (a + c) (b + c) {
     x, x_in ^
       ((x_in project₀) as
-        (>{‥, a, x, c, list~empty} solve (v₁ + (v₀ -))
-          ((v₁ + v₂) + ((v₀ + v₂) -)) reflect)) ⸴
+        (>{‥, a, x, c, ∅} solve (v₁ +- v₀) ((v₁ + v₂) +- (v₀ + v₂)) =1)) ⸴
         ((x_in project₁) as
-          (>{‥, x, b, c, list~empty} solve (v₁ + (v₀ -))
-            ((v₁ + v₂) + ((v₀ + v₂) -)) reflect))
-  }
-  ({_ ^ one} ∂_+ {x ^ x} {_ ^ zero} {_ ^ c} a b (a ∂_identity b)
-    (c ∂_constant a b)) ((a + c) ∂_exponent (b + c))
+          (>{‥, x, b, c, ∅} solve (v₁ +- v₀) ((v₁ + v₂) +- (v₀ + v₂)) =1))
+  } ({_ ^ one} ∂_+ {x ^ x} {_ ^ zero} {_ ^ c} a b (a ∂_→1 b) (c ∂_constant a b))
+  ((a + c) ∂_exponent (b + c))
 
 let mirrored
-  : [@: R continuum; a, b: R;
-    {x ^ ((x -) exponent) · (one -)} ∂ {x ^ (x -) exponent} a b]
-  ^ {_ ^ one -} ∂_▽ - exponent exponent a b (b -) (a -) {
+  : [a, b: R; {x ^ ((x -) exponent) · (one -)} ∂ {x ^ (x -) exponent} a b]
+  ^ {_ ^ one -} ∂_→· - exponent exponent a b (b -) (a -) {
     x, x_in ^
       ((x_in project₁) as
-        (>{‥, x, b, list~empty} solve (v₁ + (v₀ -)) ((v₀ -) + ((v₁ -) -))
-          reflect)) ⸴
+        (>{‥, x, b, ∅} solve (v₁ +- v₀) ((v₀ -) +- (v₁ -)) =1)) ⸴
         ((x_in project₀) as
-          (>{‥, a, x, list~empty} solve (v₁ + (v₀ -)) ((v₀ -) + ((v₁ -) -))
-            reflect))
-  } ({_ ^ one} ∂_- {x ^ x} a b (a ∂_identity b)) ((b -) ∂_exponent (a -))
+          (>{‥, a, x, ∅} solve (v₁ +- v₀) ((v₀ -) +- (v₁ -)) =1))
+  } ({_ ^ one} ∂_- {x ^ x} a b (a ∂_→1 b)) ((b -) ∂_exponent (a -))
 
-let constant
-  : [@: R continuum; c, x: R;
-    (((x + c) exponent) · ((x -) exponent)) = (c exponent)]
-  ^ >{transit,
+let constant: [c, x: R; (((x + c) exponent) · ((x -) exponent)) = (c exponent)]
+  ^ >{=·,
     {
-      y ^
-        ((((y + c) exponent) · (one + zero)) · ((y -) exponent)) +
-          (((y + c) exponent) · (((y -) exponent) · (one -)))
+      y ^ <{·, (y + c) exponent, one + zero, (y -) exponent} +
+        (((y + c) exponent) · (((y -) exponent) · (one -)))
     } constant_everywhere {y ^ ((y + c) exponent) · ((y -) exponent)} {
       a, b ^ {y ^ ((y + c) exponent) · (one + zero)} ∂_· {
         y ^ (y + c) exponent
@@ -74,32 +67,29 @@ let constant
         (c shifted a b) (a mirrored b)
     } {
       y ^
-        (>{‥, (y + c) exponent, (y -) exponent, list~empty} solve
-          (((v₀ · (one + zero)) · v₁) + (v₀ · (v₁ · (one -)))) (zero · v₀)
-          reflect) transit (((y + c) exponent) zero_·)
+        (>{‥, (y + c) exponent, (y -) exponent, ∅} solve
+          (((v₀ · (one + zero)) · v₁) + (v₀ · (v₁ · (one -)))) (zero · v₀) =1)
+          =· (((y + c) exponent) zero_·)
     } x zero,
-    {p, q ^ (p exponent) · (q exponent)} leibnitz_both (c zero_+) zero_-,
-    ((c exponent) ·) leibnitz exponent_zero,
+    (c zero_+) =¨_both zero_- {p, q ^ (p exponent) · (q exponent)},
+    exponent_zero =¨ ((c exponent) ·),
     (c exponent) ·_one
   }
 
 ## the exponent of a value and that of its negation multiply to one.
-show let exponent_·_-
-  : [@: R continuum; x: R; ((x exponent) · ((x -) exponent)) = one]
-  ^ >{transit,
-    {w ^ (w exponent) · ((x -) exponent)} leibnitz ((x +_zero) symmetry),
-    zero constant x,
-    exponent_zero
-  }
+show let exponent_·_-: [x: R; ((x exponent) · ((x -) exponent)) = one] ^ >{=·,
+  ((x +_zero) =/) =¨ {w ^ (w exponent) · ((x -) exponent)},
+  zero constant x,
+  exponent_zero
+}
 
 ## the exponent of a sum is the product of the exponents.
 show let exponent_+
-  : [@: R continuum; x, y: R;
-    ((x + y) exponent) = ((x exponent) · (y exponent))]
-  ^ >{transit,
-    (((x + y) exponent) ·_one) symmetry,
-    (((x + y) exponent) ·) leibnitz ((x exponent_·_-) symmetry),
-    >{‥, (x + y) exponent, x exponent, (x -) exponent, list~empty} solve
-      (v₀ · (v₁ · v₂)) (v₁ · (v₀ · v₂)) reflect,
-    ((x exponent) ·) leibnitz (y constant x)
+  : [x, y: R; ((x + y) exponent) = ((x exponent) · (y exponent))]
+  ^ >{=·,
+    (((x + y) exponent) ·_one) =/,
+    ((x exponent_·_-) =/) =¨ (((x + y) exponent) ·),
+    >{‥, (x + y) exponent, x exponent, (x -) exponent, ∅} solve (v₀ · (v₁ · v₂))
+      (v₁ · (v₀ · v₂)) =1,
+    (y constant x) =¨ ((x exponent) ·)
   }

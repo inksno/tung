@@ -50,7 +50,7 @@ show let width: [c: unicode; ℕ] ^ ((c code) ⊑ 65535) if 1 2
 
 # how many leading characters have a property.
 let count_while: [l: unicode list; p: [unicode; 𝟚]; ℕ] ^ match l {
-  empty    ^ 0,
+  ∅        ^ 0,
   c ‥ rest ^ match c p {
     yea ^ (rest count_while p) next,
     nay ^ 0
@@ -59,7 +59,7 @@ let count_while: [l: unicode list; p: [unicode; 𝟚]; ℕ] ^ match l {
 
 # the value of leading decimal digits, after the digits before them.
 let decimal_value: [l: unicode list; so_far: ℕ; ℕ] ^ match l {
-  empty    ^ so_far,
+  ∅        ^ so_far,
   c ‥ rest ^ match c is_digit {
     yea ^ rest decimal_value ((so_far · 10) + ((c code) ∸ 48)),
     nay ^ so_far
@@ -93,7 +93,7 @@ let text_body
   : [l: unicode list; place: text_place; written: ℕ list; length: ℕ;
     ((ℕ list) ∧ ℕ) option]
   ^ match l {
-    empty    ^ none,
+    ∅        ^ none,
     c ‥ rest ^ match place {
       plain ^ match c ≍ `' {
         yea ^ (written ⸴ (length next)) some,
@@ -123,10 +123,10 @@ let text_body
 
 # a unicode literal after its backquote: its code point and length.
 let unicode_body: [l: unicode list; (ℕ ∧ ℕ) option] ^ match l {
-  empty    ^ none,
+  ∅        ^ none,
   c ‥ rest ^ match c ≍ `\\ {
     yea ^ match rest {
-      empty ^ none,
+      ∅     ^ none,
       e ‥ _ ^ match e is_digit {
         yea ^ (
           let digits ^ rest count_while is_digit
@@ -135,7 +135,7 @@ let unicode_body: [l: unicode list; (ℕ ∧ ℕ) option] ^ match l {
             semi ‥ _ ^
               ((semi ≍ `;) ⊓ (value is_scalar)) if ((value ⸴ (digits + 2)) some)
                 none,
-            empty ^ none
+            ∅ ^ none
           }
         ),
         nay ^ match (e code) simple_escape {
@@ -151,7 +151,7 @@ let unicode_body: [l: unicode list; (ℕ ∧ ℕ) option] ^ match l {
 # a block comment's length after its `/*`, through its `*/`. none when it
 # is not closed.
 let comment_rest: [l: unicode list; starred: 𝟚; length: ℕ; ℕ option] ^ match l {
-  empty    ^ none,
+  ∅        ^ none,
   c ‥ rest ^ match starred ⊓ (c ≍ `/) {
     yea ^ (length next) some,
     nay ^ rest comment_rest (c ≍ `*) (length next)
@@ -163,8 +163,8 @@ let comment_rest: [l: unicode list; starred: 𝟚; length: ℕ; ℕ option] ^ ma
 let qualified_well: [name: unicode list; 𝟚] ^ (
   let namespace ^ name count_while {c ^ (c ≍ `~) ∁}
   yield match name drop namespace {
-    empty      ^ yea,
-    _ ‥ empty  ^ namespace ≍ 0,
+    ∅          ^ yea,
+    _ ‥ ∅      ^ namespace ≍ 0,
     _ ‥ member ^ <{⊓, (namespace ≍ 0) ∁, (member has `~) ∁, (name has `/) ∁}
   }
 )
@@ -209,8 +209,9 @@ let keywords: string list ^ >{‥,
   'comatch',
   'sorry',
   'axiom',
+  'have',
   'recur',
-  empty
+  ∅
 }
 
 let is_keyword: [name: string; 𝟚] ^ (keywords find (_ ≍ name)) is_some
@@ -220,7 +221,7 @@ let named: [name: string; token]
 
 # code points, each after a space.
 show let codes: [l: ℕ list; string] ^ match l {
-  empty    ^ '',
+  ∅        ^ '',
   n ‥ rest ^ (' ' · (n to @string)) · (rest codes)
 }
 
@@ -251,14 +252,14 @@ let float_length: [l: unicode list; ℕ option] ^ (
       yield <{⊓, dot ≍ `., (whole ≍ 0) ∁, (part ≍ 0) ∁} if
         ((whole + (part next)) some) none
     ),
-    empty ^ none
+    ∅ ^ none
   }
 )
 
 # whether an `@` before the list toucheth nothing, and so skippeth an input: its
 # sign is `@ `, and that of one that toucheth its input is `@`.
 let is_apart: [l: unicode list; 𝟚] ^ match l {
-  empty ^ yea,
+  ∅     ^ yea,
   c ‥ _ ^ (c is_space) ⊔ ((')]},;#$^' to @(unicode list)) has c)
 }
 
@@ -296,16 +297,16 @@ let lex: [c: unicode; rest: unicode list; (token ∧ ℕ) option] ^ (
             none              ^ none
           },
           nay ^ match c ≍ `' {
-            yea ^ match rest text_body plain empty 0 {
+            yea ^ match rest text_body plain ∅ 0 {
               (written ⸴ length) some ^
                 ((((written reverse) text) constant) ⸴ (length next)) some,
               none ^ none
             },
             nay ^ match ((c ≍ `<) ⊔ (c ≍ `>)) ⊓ (match rest {
               d ‥ _ ^ d ≍ `{,
-              empty ^ nay
+              ∅     ^ nay
             }) {
-              yea ^ ((((c ‥ empty) to @string) brace) ⸴ 2) some,
+              yea ^ ((((c ‥ ∅) to @string) brace) ⸴ 2) some,
               nay ^ match (name_length ≍ 0) ∁ {
                 yea ^
                   (name qualified_well) if
@@ -313,7 +314,7 @@ let lex: [c: unicode; rest: unicode list; (token ∧ ℕ) option] ^ (
                 nay ^
                   alone if
                     ((((((c ≍ `@) ⊓ (rest is_apart)) if '@ '
-                      ((c ‥ empty) to @string)) sign) ⸴ 1) some) none
+                      ((c ‥ ∅) to @string)) sign) ⸴ 1) some) none
               }
             }
           }
@@ -340,7 +341,7 @@ let measure: [c: unicode; rest: unicode list; kind ∧ ℕ] ^ match c is_space {
     yea ^ (nay comment) ⸴ ((rest count_while is_line) next),
     nay ^ match (c ≍ `/) ⊓ (match rest {
       d ‥ _ ^ d ≍ `*,
-      empty ^ nay
+      ∅     ^ nay
     }) {
       yea ^ match (rest drop 1) comment_rest nay 0 {
         n some ^ (nay comment) ⸴ (n + 2),
@@ -379,7 +380,7 @@ bundle place: * {
 let walk
   : [l: unicode list; position: ℕ; now: place; done: piece list; piece list]
   ^ match l {
-    empty    ^ done,
+    ∅        ^ done,
     c ‥ rest ^ (
       let fresh ^ now.left ≍ 0
       let measured ^ c measure rest
@@ -387,7 +388,7 @@ let walk
         _ comment ^ (now.after_token ⊓ now.same_line) comment,
         other     ^ other
       }) now.kind
-      let passed ^ c ‥ (fresh if empty now.passed)
+      let passed ^ c ‥ (fresh if ∅ now.passed)
       let begun ^ fresh if position now.start
       let remaining ^ (fresh if (measured project₁) now.left) ∸ 1
       let ended ^ position + (c width)
@@ -410,7 +411,7 @@ let walk
         } let is_blank ^ match placed {
           space ^ yea,
           _     ^ nay
-        } yield rest walk ended (comatch { left ^ 0, passed ^ empty, kind ^ space, start ^ ended, newline ^ nay, after_token ^ (now.after_token ⊔ is_token), same_line ^ is_token ⊔ <{⊓, is_blank, now.same_line, fed ∁} }) ((comatch { span ^ comatch { start ^ begun, stop ^ ended }, kind ^ placed, text ^ (passed reverse) to @string }) ‥ done))
+        } yield rest walk ended (comatch { left ^ 0, passed ^ ∅, kind ^ space, start ^ ended, newline ^ nay, after_token ^ (now.after_token ⊔ is_token), same_line ^ is_token ⊔ <{⊓, is_blank, now.same_line, fed ∁} }) ((comatch { span ^ comatch { start ^ begun, stop ^ ended }, kind ^ placed, text ^ (passed reverse) to @string }) ‥ done))
       }
     )
   }
@@ -420,20 +421,20 @@ show let pieces: [source: string; piece list]
   ^ ((source to @(unicode list)) walk 0
     (comatch {
       left        ^ 0,
-      passed      ^ empty,
+      passed      ^ ∅,
       kind        ^ space,
       start       ^ 0,
       newline     ^ nay,
       after_token ^ nay,
       same_line   ^ nay
-    }) empty) reverse
+    }) ∅) reverse
 
 ## lines joined, each with its line feed. it goeth through one list of
 ## characters, since joining strings one by one would copy the first again and
 ## again.
 show let join_lines: [lines: string list; string] ^ (
   let flatten: [lines: string list; unicode list] ^ match lines {
-    empty         ^ empty,
+    ∅             ^ ∅,
     line ‥ others ^ (line to @(unicode list)) · (`\10; ‥ (others flatten))
   }
   yield (lines flatten) to @string
@@ -458,5 +459,5 @@ let main: 𝟙 effect
   ^ arguments bind {paths ^ paths each {path ^ path file~read $ bind {
     message inject₀ ^ ('error: ' · message) write_line,
     content inject₁ ^
-      (((content pieces) ¨ line) · ('' ‥ empty)) join_lines $ often~write
+      (((content pieces) ¨ line) · ('' ‥ ∅)) join_lines $ often~write
   }}}

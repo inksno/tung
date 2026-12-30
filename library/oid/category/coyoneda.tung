@@ -11,29 +11,26 @@ show type coyoneda: [@: object semigroupoid; F: [object; *]; a: object; *] {
 
 ## a coyoneda's functor: mapping composeth the waiting morphism.
 show let to_⇒: [@: object category; F: [object; *]; object ⇒ *] ^ comatch {
-  object          ^ F coyoneda,
-  g map           ^ {v make f ^ v make (f semigroupoid~▽ g)},
-  identity_map @a ^ {
-    c: F coyoneda a ^ match c { v make f ^ (v make) leibnitz (f ▽_identity) }
-  } extend,
-  f ▽_map @a @b @c g ^ {
-    d: F coyoneda a ^ match d {
-      v make e ^ (v make) leibnitz ((e ▽_▽ f g) symmetry)
-    }
+  object    ^ F coyoneda,
+  g map     ^ {v make f ^ v make (f →· g)},
+  →1_map @a ^ {c: F coyoneda a ^ match c { v make f ^ (f →·_→1) =¨ (v make) }}
+    extend,
+  f →·_map @a @b @c g ^ {
+    d: F coyoneda a ^ match d { v make e ^ ((e →·_→· f g) =/) =¨ (v make) }
   } extend
 }
 
 ## on types, a coyoneda is a `functor` whether or not `F` is one.
 bizen: [@F: [*; *]; (F coyoneda) functor] {
-  (v make f) map g        ^ v make (f semigroupoid~▽ g),
-  (_ make _) identity_map ^ reflect,
-  (_ make _) map_map _ _  ^ reflect
+  (v make f) ¨ g     ^ v make (f →· g),
+  (_ make _) ¨_→1    ^ =1,
+  (_ make _) ¨_¨ _ _ ^ =1
 }
 
 ## a value with nothing yet to map.
 show let lift
   : [@: object category; @F: [object; *]; @a: object; v: a F; F coyoneda a]
-  ^ v make category~identity
+  ^ v make →1
 
 ## map the hidden value by the waiting morphism.
 show let unlift
@@ -49,4 +46,4 @@ show let unlift
 show let unlift_lift
   : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
     ((v lift) unlift) = v]
-  ^ {e ^ v e} leibnitz (F.identity_map @a)
+  ^ (F.→1_map @a) =¨ {e ^ v e}

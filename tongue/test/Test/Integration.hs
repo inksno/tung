@@ -69,7 +69,7 @@ fileRoundTrip imports = do
       source =
         "bring often.tung bring effect/file.tung bring collection/list.tung yield >{then, "
           ++ (file ++ " file~write 'hello', ")
-          ++ ("(' ' ‥ ('world' ‥ empty)) each { part ^ " ++ file ++ " file~append part $ void }, ")
+          ++ ("(' ' ‥ ('world' ‥ ∅)) each { part ^ " ++ file ++ " file~append part $ void }, ")
           ++ (file ++ " file~read}")
   removeIfPresent path
   evalOkWith "file round trip" source imports "eval ok: ('hello world' inject₁)" `finally` removeIfPresent path
@@ -86,7 +86,7 @@ webServerRoundTrip imports = do
         bring web/request.tung
         bring web/server.tung
 
-        let route:[incoming: request; response effect] ^ unix_time map { _ ^
+        let route:[incoming: request; response effect] ^ unix_time ¨ { _ ^
           match (incoming.method ≍ 'POST') ⊓ (incoming.target ≍ '/echo') {
             yea ^ match (incoming.headers table~lookup 'Host') {
               host option~some ^ match host ≍ 'localhost' {

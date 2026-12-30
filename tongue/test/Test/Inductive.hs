@@ -20,8 +20,8 @@ tests =
         ( naturalSource
             ++ listSource
             ++ """
-               let lower:nat list ^ zero cons @nat (empty @nat)
-               let higher:* list ^ * cons @* (empty @*)
+               let lower:nat list ^ zero cons @nat (∅ @nat)
+               let higher:* list ^ * cons @* (∅ @*)
 
                """
         )
@@ -83,9 +83,9 @@ mutualTests example =
         parameterisedResults <-
           traverse
             (uncurry (sameNormalIn parameterised))
-            [ ("(+7 node {_ ^ empty}) probe", "1"),
-              ("(* node @* {_ ^ empty}) probe", "1"),
-              ("((+7 node {_ ^ empty}) link ((+8 node {_ ^ empty}) link empty)) length", "2")
+            [ ("(+7 node {_ ^ ∅}) probe", "1"),
+              ("(* node @* {_ ^ ∅}) probe", "1"),
+              ("((+7 node {_ ^ ∅}) link ((+8 node {_ ^ ∅}) link ∅)) length", "2")
             ]
         indexed <- compile indexedSource
         indexedResult <- sameNormalIn indexed "1 depth (0 to_one (0 to_two initial))" "2"
@@ -112,14 +112,14 @@ mutualTests example =
     parameterisedSource =
       """
       type branch:[A:*; *] { node:[value:A; children:[ℕ; A forest]; A branch] }
-      type forest:[A:*; *] { empty:A forest, link:[first:A branch; leftover:A forest; A forest] }
+      type forest:[A:*; *] { ∅:A forest, link:[first:A branch; leftover:A forest; A forest] }
       let probe:[@A:*; A branch; ℕ] ^
         {_:A branch ^ ℕ} recur branch @A {_:A forest ^ ℕ}
           {value:A ^ {children:[ℕ; A forest] ^ {below:[ℕ; ℕ] ^ (0 below) next}}}
           0
           {first:A branch ^ {first_below:ℕ ^ {leftover:A forest ^ {leftover_below:ℕ ^ first_below}}}}
       let length:[@A:*; A forest; ℕ] ^ {
-        empty ^ 0,
+        ∅ ^ 0,
         _ link leftover ^ (leftover length) next
       }
 
@@ -140,7 +140,7 @@ mutualTests example =
 
 nestedTests :: String -> [Test]
 nestedTests example =
-  [ normalisesAll "nested induction, patterns, and automatic descendants compute" (compile example) [("leaf count", "1"), ("fork count", "3"), ("fork first", "leaf"), ("fork children", "leaf ‥ @rose (leaf ‥ @rose (empty @rose))"), ("leaf height", "1"), ("fork height", "2")],
+  [ normalisesAll "nested induction, patterns, and automatic descendants compute" (compile example) [("leaf count", "1"), ("fork count", "3"), ("fork first", "leaf"), ("fork children", "leaf ‥ @rose (leaf ‥ @rose (∅ @rose))"), ("leaf height", "1"), ("fork height", "2")],
     evalOkWith "the runner executes the same nested induction rules" (example ++ "\nyield fork count") Map.empty "eval ok: 3",
     evalOkWith "the runner followeth children through ordinary containers" (example ++ "\nyield fork height") Map.empty "eval ok: 2",
     accepts "nested mutual root declarations retain ordinary list fields" $
@@ -151,10 +151,10 @@ nestedTests example =
     normalisesAll
       "distinct nested specialisations sharing constructor identities compute"
       (compile (listSource ++ layered))
-      [ ("((empty @(tree list)) node) count", "1"),
-        ("(((((empty @(tree list)) node) cons @tree (empty @tree)) cons @(tree list) (empty @(tree list))) node) count", "2"),
-        ("((empty @(tree list)) node) depth", "1"),
-        ("(((((empty @(tree list)) node) cons @tree (empty @tree)) cons @(tree list) (empty @(tree list))) node) depth", "2")
+      [ ("((∅ @(tree list)) node) count", "1"),
+        ("(((((∅ @(tree list)) node) cons @tree (∅ @tree)) cons @(tree list) (∅ @(tree list))) node) count", "2"),
+        ("((∅ @(tree list)) node) depth", "1"),
+        ("(((((∅ @(tree list)) node) cons @tree (∅ @tree)) cons @(tree list) (∅ @(tree list))) node) depth", "2")
       ],
     normalisesAll
       "shared parameters and higher universes survive nested restoration and recursion"
@@ -163,11 +163,11 @@ nestedTests example =
               ++ """
                  type tree:[A:*; *] { tip:[A; A tree], node:[(A tree) list; A tree] }
                  let leaf:* tree ^ * tip @*
-                 let sample:* tree ^ (leaf cons @(* tree) (empty @(* tree))) node @*
+                 let sample:* tree ^ (leaf cons @(* tree) (∅ @(* tree))) node @*
                  let keep:[@A:*; A tree; A tree] ^ {x ^ x}
                  let depth:[@A:*; A tree; ℕ] ^ {
                    _ tip ^ 0,
-                   empty node ^ 1,
+                   ∅ node ^ 1,
                    (first cons _) node ^ (first depth) next
                  }
                  """
@@ -186,14 +186,14 @@ nestedTests example =
        ]
     ++ [ rejectContaining label "direct child of the matched input" (compile (example ++ source))
        | (label, source) <-
-           [ ("nested evidence cannot justify the whole input", "let bad:[v:rose;ℕ] ^ match v { empty node ^ 0, (_ ‥ _) node ^ v bad }"),
-             ("nested evidence cannot justify the reconstructed root", "let bad:[rose;ℕ] ^ { empty node ^ 0, (x ‥ leftover) node ^ ((x ‥ @rose leftover) node) bad }"),
-             ("nested evidence cannot justify an unrelated input", "let bad:[v:rose;other:rose;ℕ] ^ match v { empty node ^ 0, (_ ‥ _) node ^ other bad other }"),
+           [ ("nested evidence cannot justify the whole input", "let bad:[v:rose;ℕ] ^ match v { ∅ node ^ 0, (_ ‥ _) node ^ v bad }"),
+             ("nested evidence cannot justify the reconstructed root", "let bad:[rose;ℕ] ^ { ∅ node ^ 0, (x ‥ leftover) node ^ ((x ‥ @rose leftover) node) bad }"),
+             ("nested evidence cannot justify an unrelated input", "let bad:[v:rose;other:rose;ℕ] ^ match v { ∅ node ^ 0, (_ ‥ _) node ^ other bad other }"),
              ( "a generic list helper cannot inherit outer descendant evidence",
                """
                let bad:[rose;ℕ] ^ { xs node ^
                  (let sum:[rose list;ℕ] ^ {
-                   empty ^ 0,
+                   ∅ ^ 0,
                    first ‥ leftover ^ (first bad) add (leftover sum)
                  } yield xs sum)
                }
@@ -216,8 +216,8 @@ nestedTests example =
       """
       type tree:* { node:[(tree list) list; tree] }
       let depth:[tree;ℕ] ^ {
-        empty node ^ 1,
-        (empty cons _) node ^ 1,
+        ∅ node ^ 1,
+        (∅ cons _) node ^ 1,
         ((first cons _) cons _) node ^ (first depth) next
       }
       let count:[tree; ℕ] ^
@@ -235,7 +235,7 @@ nestedTests example =
 
 naturalSource, listSource, vectorSource, vectorProofSource, identitySource, transportSource, vectorHead :: String
 naturalSource = "type nat:* { zero: nat, next:[n:nat; nat] } "
-listSource = "type list:[A:*; *] { empty: A list, cons:[head:A; tail:A list; A list] } "
+listSource = "type list:[A:*; *] { ∅: A list, cons:[head:A; tail:A list; A list] } "
 vectorSource = "type vec:[A:*; [nat; *]] { nil:A vec zero, cons:[n:nat; head:A; tail:A vec n; A vec (n next)] } "
 vectorProofSource = "type vec_proof:[A:*; [nat; *]] { nil:A vec_proof zero, cons:[n:nat; tail:A vec_proof n; proof:(n hath_≍ @nat n); A vec_proof (n next)] } "
 identitySource = "type hath_≍:[@A:*; x:A; [A; *]] { refl:(x hath_≍ @A x) } "

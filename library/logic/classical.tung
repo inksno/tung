@@ -42,17 +42,17 @@ show let ¬_¬_to_truncate: [@A: *; (A ¬) ¬; A truncate] ^ {
 }
 
 show let truncate_to_¬_¬: [@A: *; t: A truncate; (A ¬) ¬]
-  ^ ¬_is_proposition truncate~out {a ^ {f ^ a f}} t
+  ^ t truncate~out ¬_is_proposition {a ^ {f ^ a f}}
 
 ## a proposition and its negation are never both, so their sum is itself a
 ## proposition.
 let ∨_¬_is_proposition
   : [@A: *; A_is_proposition: A is_proposition; (A ∨ (A ¬)) is_proposition]
   ^ {
-    a inject₀, b inject₀ ^ inject₀ path~leibnitz (a A_is_proposition b),
+    a inject₀, b inject₀ ^ (a A_is_proposition b) ≡¨ inject₀,
     a inject₀, f inject₁ ^ (a f) initial,
     f inject₁, a inject₀ ^ (a f) initial,
-    f inject₁, g inject₁ ^ inject₁ path~leibnitz (f ¬_is_proposition g)
+    f inject₁, g inject₁ ^ (f ¬_is_proposition g) ≡¨ inject₁
   }
 
 ## excluded middle: a proposition holdeth or its negation doth.
@@ -122,8 +122,8 @@ show let =_decide: [@A: *; A_is_set: A is_set; a, b: A; (a = b) ∨ (a ≠ b)]
   ^ ((A_is_set =_is_proposition): (a = b) is_proposition) ∨_¬
 
 let ∁_∁: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
-  yea ^ yea constant,
-  nay ^ nay constant
+  yea ^ yea ≡1,
+  nay ^ nay ≡1
 }
 
 let ∁_≃: 𝟚 ≃ 𝟚 ^ ∁ invert_to_≃ ∁ ∁_∁ ∁_∁
@@ -138,8 +138,6 @@ show let ¬_¬_type_¬: [f: [A: *; (A ¬) ¬; A]; 𝟘] ^ (
     proposition_path_over {_ ^ ¬_is_proposition} held held
   let chosen: flip path (𝟚 f held) (𝟚 f held) ^ {i ^ (i flip) f (i over)}
   let equal: ((𝟚 f held) ∁) ≡ (𝟚 f held)
-    ^ ((∁_≃ ≃_to_≡_transport (𝟚 f held)) path~symmetry) path~transit {
-      i ^ flip coerce i 1 (i chosen)
-    }
+    ^ (∁_≃ ≃_to_≡_transport (𝟚 f held)) ≡/· {i ^ flip coerce i 1 (i chosen)}
   yield (equal ≡_to_=) ((𝟚 f held) ∁_≠)
 )

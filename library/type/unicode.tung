@@ -40,26 +40,26 @@ bizen: unicode hath_≍ { ≍ ^ equal_computed }
 bizen: unicode hath_⊑ { ⊑ ^ at_most_computed }
 
 ## scalars with one code point are one scalar.
-let to_injective: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ {
+let to_injective: [a, b: unicode; equal: (a to @ℕ) = (b to @ℕ); a = b] ^ >{=·,
+  (a natural_unicode) =/,
+  equal =¨ (to @(unicode option)),
+  b natural_unicode
+} =¨ {
   none   ^ a,
   m some ^ m
-} leibnitz >{transit,
-  (a natural_unicode) symmetry,
-  (to @(unicode option)) leibnitz equal,
-  b natural_unicode
 }
 
 bizen: unicode ≍_to_= {
   a ≍_= b equal ^
     a to_injective b ((a unicode_to_natural) ≍_= (b unicode_to_natural) equal),
-  a ≍_reflect ^ (a unicode_to_natural) ≍_reflect
+  a ≍1 ^ (a unicode_to_natural) ≍1
 }
 
 bizen: unicode order_decidable {
-  a ⊑_reflect     ^ (a unicode_to_natural) ⊑_reflect,
-  a ⊑_transit b c ^
-    (a unicode_to_natural) ⊑_transit (b unicode_to_natural)
-      (c unicode_to_natural),
+  a ⊑1              ^ (a unicode_to_natural) ⊑1,
+  ⊑· @a @b @c ab bc ^
+    ab ⊑· @ @ @(a unicode_to_natural) @(b unicode_to_natural) @(c
+      unicode_to_natural) bc,
   a ⊑_= b below above ^
     a to_injective b
       ((a unicode_to_natural) ⊑_= (b unicode_to_natural) below above)
@@ -73,11 +73,9 @@ bizen: unicode order {
   a ≤ b                ^ (a unicode_to_natural) ≤ (b unicode_to_natural),
   a ≤_is_proposition b ^
     (a unicode_to_natural) ≤_is_proposition (b unicode_to_natural),
-  a ≤_reflect           ^ (a unicode_to_natural) ≤_reflect,
-  a ≤_transit b c ab bc ^
-    (a unicode_to_natural) ≤_transit (b unicode_to_natural)
-      (c unicode_to_natural) ab bc,
-  a ≤_= b ab ba ^
+  a ≤1              ^ (a unicode_to_natural) ≤1,
+  ≤· @a @b @c ab bc ^ ab ≤· bc,
+  a ≤_= b ab ba     ^
     a to_injective b ((a unicode_to_natural) ≤_= (b unicode_to_natural) ab ba)
 }
 

@@ -20,11 +20,11 @@ show class monoid_·: [carrier: *; *] carrier semigroup_·, carrier hath_one {
 bizen: 𝟚 monoid_· {
   one_· ^ {
     nay;
-    yea ^ reflect
+    yea ^ =1
   },
   ·_one ^ {
     nay;
-    yea ^ reflect
+    yea ^ =1
   }
 }
 
@@ -36,12 +36,12 @@ bizen: [@: codomain monoid_·; @domain: *; [domain; codomain] monoid_·] {
 
 bizen: [@: carrier semilattice_lower_bounded; (carrier lower) monoid_·] {
   one                  ^ ⊤ lower~make,
-  (a lower~make) one_· ^ lower~make leibnitz (a ⊤_⊓),
-  (a lower~make) ·_one ^ lower~make leibnitz ((a ⊓_commute ⊤) transit (a ⊤_⊓))
+  (a lower~make) one_· ^ (a ⊤_⊓) =¨ lower~make,
+  (a lower~make) ·_one ^ ((a ⊓_commute ⊤) =· (a ⊤_⊓)) =¨ lower~make
 }
 
 bizen: [@: carrier semilattice_upper_bounded; (carrier upper) monoid_·] {
   one                  ^ ⟂ upper~make,
-  (a upper~make) one_· ^ upper~make leibnitz (a ⟂_⊔),
-  (a upper~make) ·_one ^ upper~make leibnitz ((a ⊔_commute ⟂) transit (a ⟂_⊔))
+  (a upper~make) one_· ^ (a ⟂_⊔) =¨ upper~make,
+  (a upper~make) ·_one ^ ((a ⊔_commute ⟂) =· (a ⟂_⊔)) =¨ upper~make
 }

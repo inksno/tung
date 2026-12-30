@@ -13,16 +13,16 @@ bizen: [@A: *; (A first) semigroup_·] {
     c some ^ (c some) make
   },
   (a make) ·_· _ _ ^ match a {
-    none   ^ reflect,
-    _ some ^ reflect
+    none   ^ =1,
+    _ some ^ =1
   }
 }
 
 bizen: [@A: *; (A first) monoid_·] {
   one            ^ none make,
-  _ one_·        ^ reflect,
+  _ one_·        ^ =1,
   (a make) ·_one ^ match a {
-    none   ^ reflect,
-    _ some ^ reflect
+    none   ^ =1,
+    _ some ^ =1
   }
 }

@@ -12,15 +12,15 @@ show let unmake: [@object: *; a make: object dual; object] ^ a
 
 ## the dual semigroupoid: every morphism turned around.
 bizen: [@: object semigroupoid; (object dual) semigroupoid] {
-  a → b     ^ (b unmake) → (a unmake),
-  f ▽ g     ^ g ▽ f,
-  f ▽_▽ g h ^ (h ▽_▽ g f) symmetry
+  a → b       ^ (b unmake) → (a unmake),
+  f →· g      ^ g →· f,
+  f →·_→· g h ^ (h →·_→· g f) =/
 }
 
 bizen: [@: object category; (object dual) category] {
-  identity     ^ category~identity @object,
-  f identity_▽ ^ f ▽_identity @object,
-  f ▽_identity ^ f category~identity_▽ @object
+  →1      ^ →1 @object,
+  f →1_→· ^ f →·_→1 @object,
+  f →·_→1 ^ f category~→1_→· @object
 }
 
 bizen: [@: object category_set; (object dual) category_set] {
@@ -28,17 +28,17 @@ bizen: [@: object category_set; (object dual) category_set] {
 }
 
 bizen: [@: object groupoid; (object dual) groupoid] {
-  f invert   ^ f invert @object,
-  f ▽_invert ^ f invert_▽ @object
+  f →/    ^ f →/ @object,
+  f →·_→/ ^ f →/_→· @object
 }
 
 ## a functor is a functor between the duals of its categories.
 show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B dual)]
   ^ comatch {
-    a object        ^ ((a unmake) f.object) make,
-    h map           ^ h f.map,
-    identity_map @a ^ f.identity_map @(a unmake),
-    h₀ ▽_map h₁     ^ h₁ f.▽_map h₀
+    a object     ^ ((a unmake) f.object) make,
+    h map        ^ h f.map,
+    →1_map @a    ^ f.→1_map @(a unmake),
+    h₀ →·_map h₁ ^ h₁ f.→·_map h₀
   }
 
 ## an isomorphism of the dual is an isomorphism of `object`, its morphisms

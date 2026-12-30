@@ -13,7 +13,7 @@
 module Tung.Token
   ( utf16Width,
     utf16Length,
-    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt),
+    Token (TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, THave, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt),
     closingBracket,
     isClosingBracket,
     isKeywordToken,
@@ -100,6 +100,7 @@ data TokenKind
   | KTComatch
   | KTSorry
   | KTAxiom
+  | KTHave
   | KTRecur
   | KTBraceKeyword String
   | KTLParen
@@ -142,7 +143,7 @@ pattern TFloat value <- Token _ (KTFloat value) where TFloat value = Token Nothi
 pattern TUnicode :: Char -> Token
 pattern TUnicode value <- Token _ (KTUnicode value) where TUnicode value = Token Nothing (KTUnicode value)
 
-pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt :: Token
+pattern TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, THave, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt :: Token
 pattern TLet <- Token _ KTLet where TLet = Token Nothing KTLet
 pattern TFix <- Token _ KTFix where TFix = Token Nothing KTFix
 pattern TExport <- Token _ KTExport where TExport = Token Nothing KTExport
@@ -157,6 +158,7 @@ pattern TMatch <- Token _ KTMatch where TMatch = Token Nothing KTMatch
 pattern TComatch <- Token _ KTComatch where TComatch = Token Nothing KTComatch
 pattern TSorry <- Token _ KTSorry where TSorry = Token Nothing KTSorry
 pattern TAxiom <- Token _ KTAxiom where TAxiom = Token Nothing KTAxiom
+pattern THave <- Token _ KTHave where THave = Token Nothing KTHave
 pattern TRecur <- Token _ KTRecur where TRecur = Token Nothing KTRecur
 pattern TLParen <- Token _ KTLParen where TLParen = Token Nothing KTLParen
 pattern TRParen <- Token _ KTRParen where TRParen = Token Nothing KTRParen
@@ -174,7 +176,7 @@ pattern TSkip <- Token _ KTSkip where TSkip = Token Nothing KTSkip
 pattern TDollar <- Token _ KTDollar where TDollar = Token Nothing KTDollar
 pattern TAt <- Token _ KTAt where TAt = Token Nothing KTAt
 
-{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt #-}
+{-# COMPLETE TIdent, TNatural, TInteger, TFloat, TUnicode, TText, TBraceKeyword, TLet, TFix, TExport, TImport, TType, TYield, TForeign, TClass, TRecord, TInstance, TMatch, TComatch, TSorry, TAxiom, THave, TRecur, TLParen, TRParen, TLBracket, TRBracket, TLBrace, TRBrace, TColon, TComma, TSemicolon, TDot, TMapsTo, TKindStar, TSkip, TDollar, TAt #-}
 
 -- the token that closeth an opening bracket; a brace keyword openeth a brace.
 closingBracket :: Token -> Maybe Token
@@ -497,6 +499,7 @@ keywordTokens =
     ("comatch", TComatch),
     ("sorry", TSorry),
     ("axiom", TAxiom),
+    ("have", THave),
     ("recur", TRecur)
   ]
 

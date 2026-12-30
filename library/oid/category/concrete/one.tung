@@ -5,13 +5,13 @@ bring oid/semigroupoid.tung
 
 ## the singleton category.
 bizen: 𝟙 semigroupoid {
-  _ → _     ^ 𝟙,
-  _ ▽ _     ^ only,
-  _ ▽_▽ _ _ ^ reflect
+  _ → _       ^ 𝟙,
+  _ →· _      ^ only,
+  _ →·_→· _ _ ^ =1
 }
 
 bizen: 𝟙 category {
-  identity     ^ only,
-  f identity_▽ ^ match f { only ^ reflect },
-  f ▽_identity ^ match f { only ^ reflect }
+  →1      ^ only,
+  f →1_→· ^ match f { only ^ =1 },
+  f →·_→1 ^ match f { only ^ =1 }
 }

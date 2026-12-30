@@ -10,76 +10,56 @@ bring number/complex.tung
 ## complex numbers over a commutative ring are a commutative ring.
 bizen: [@: carrier ring_commutative; (carrier complex) ring_commutative] {
   (a +i b) +_+ (c +i d) (e +i f) ^
-    +i leibnitz_both
-      (>{‥, a, c, e, list~empty} solve ((v₀ + v₁) + v₂) (v₀ + (v₁ + v₂))
-        reflect)
-      (>{‥, b, d, f, list~empty} solve ((v₀ + v₁) + v₂) (v₀ + (v₁ + v₂))
-        reflect),
+    (>{‥, a, c, e, ∅} solve ((v₀ + v₁) + v₂) (v₀ + (v₁ + v₂)) =1) =¨_both
+      (>{‥, b, d, f, ∅} solve ((v₀ + v₁) + v₂) (v₀ + (v₁ + v₂)) =1) +i,
   (a +i b) zero_+ ^
-    +i leibnitz_both (>{‥, a, list~empty} solve (zero + v₀) v₀ reflect)
-      (>{‥, b, list~empty} solve (zero + v₀) v₀ reflect),
+    (>{‥, a, ∅} solve (zero + v₀) v₀ =1) =¨_both
+      (>{‥, b, ∅} solve (zero + v₀) v₀ =1) +i,
   (a +i b) +_zero ^
-    +i leibnitz_both (>{‥, a, list~empty} solve (v₀ + zero) v₀ reflect)
-      (>{‥, b, list~empty} solve (v₀ + zero) v₀ reflect),
+    (>{‥, a, ∅} solve (v₀ + zero) v₀ =1) =¨_both
+      (>{‥, b, ∅} solve (v₀ + zero) v₀ =1) +i,
   (a +i b) ·_· (c +i d) (e +i f) ^
-    +i leibnitz_both
-      (>{‥, a, b, c, d, e, f, list~empty} solve
-        (((((v₀ · v₃) + (v₁ · v₂)) · v₅) -) +
-          ((((v₁ · v₃) -) + (v₀ · v₂)) · v₄))
-        (((v₁ · ((v₂ · v₅) + (v₃ · v₄))) -) +
-          (v₀ · (((v₃ · v₅) -) + (v₂ · v₄)))) reflect)
-      (>{‥, a, b, c, d, e, f, list~empty} solve
+    (>{‥, a, b, c, d, e, f, ∅} solve
+      (((((v₀ · v₃) + (v₁ · v₂)) · v₅) -) + ((((v₁ · v₃) -) + (v₀ · v₂)) · v₄))
+      (((v₁ · ((v₂ · v₅) + (v₃ · v₄))) -) + (v₀ · (((v₃ · v₅) -) + (v₂ · v₄))))
+      =1) =¨_both
+      (>{‥, a, b, c, d, e, f, ∅} solve
         (((((v₁ · v₃) -) + (v₀ · v₂)) · v₅) + (((v₀ · v₃) + (v₁ · v₂)) · v₄))
         ((v₀ · ((v₂ · v₅) + (v₃ · v₄))) + (v₁ · (((v₃ · v₅) -) + (v₂ · v₄))))
-        reflect),
+        =1) +i,
   (a +i b) one_· ^
-    +i leibnitz_both
-      (>{‥, a, b, list~empty} solve (((zero · v₁) -) + (one · v₀)) v₀ reflect)
-      (>{‥, a, b, list~empty} solve ((one · v₁) + (zero · v₀)) v₁ reflect),
+    (>{‥, a, b, ∅} solve (((zero · v₁) -) + (one · v₀)) v₀ =1) =¨_both
+      (>{‥, a, b, ∅} solve ((one · v₁) + (zero · v₀)) v₁ =1) +i,
   (a +i b) ·_one ^
-    +i leibnitz_both
-      (>{‥, a, b, list~empty} solve (((v₁ · zero) -) + (v₀ · one)) v₀ reflect)
-      (>{‥, a, b, list~empty} solve ((v₀ · zero) + (v₁ · one)) v₁ reflect),
+    (>{‥, a, b, ∅} solve (((v₁ · zero) -) + (v₀ · one)) v₀ =1) =¨_both
+      (>{‥, a, b, ∅} solve ((v₀ · zero) + (v₁ · one)) v₁ =1) +i,
   (a +i b) +_commute (c +i d) ^
-    +i leibnitz_both (>{‥, a, c, list~empty} solve (v₀ + v₁) (v₁ + v₀) reflect)
-      (>{‥, b, d, list~empty} solve (v₀ + v₁) (v₁ + v₀) reflect),
+    (>{‥, a, c, ∅} solve (v₀ + v₁) (v₁ + v₀) =1) =¨_both
+      (>{‥, b, d, ∅} solve (v₀ + v₁) (v₁ + v₀) =1) +i,
   (a +i b) ·_+ (c +i d) (e +i f) ^
-    +i leibnitz_both
-      (>{‥, a, b, c, d, e, f, list~empty} solve
-        (((v₁ · (v₃ + v₅)) -) + (v₀ · (v₂ + v₄)))
-        ((((v₁ · v₃) -) + (v₀ · v₂)) + (((v₁ · v₅) -) + (v₀ · v₄))) reflect)
-      (>{‥, a, b, c, d, e, f, list~empty} solve
-        ((v₀ · (v₃ + v₅)) + (v₁ · (v₂ + v₄)))
-        (((v₀ · v₃) + (v₁ · v₂)) + ((v₀ · v₅) + (v₁ · v₄))) reflect),
+    (>{‥, a, b, c, d, e, f, ∅} solve (((v₁ · (v₃ + v₅)) -) + (v₀ · (v₂ + v₄)))
+      ((((v₁ · v₃) -) + (v₀ · v₂)) + (((v₁ · v₅) -) + (v₀ · v₄))) =1) =¨_both
+      (>{‥, a, b, c, d, e, f, ∅} solve ((v₀ · (v₃ + v₅)) + (v₁ · (v₂ + v₄)))
+        (((v₀ · v₃) + (v₁ · v₂)) + ((v₀ · v₅) + (v₁ · v₄))) =1) +i,
   (a +i b) +_· (c +i d) (e +i f) ^
-    +i leibnitz_both
-      (>{‥, a, b, c, d, e, f, list~empty} solve
-        ((((v₁ + v₃) · v₅) -) + ((v₀ + v₂) · v₄))
-        ((((v₁ · v₅) -) + (v₀ · v₄)) + (((v₃ · v₅) -) + (v₂ · v₄))) reflect)
-      (>{‥, a, b, c, d, e, f, list~empty} solve
-        (((v₀ + v₂) · v₅) + ((v₁ + v₃) · v₄))
-        (((v₀ · v₅) + (v₁ · v₄)) + ((v₂ · v₅) + (v₃ · v₄))) reflect),
+    (>{‥, a, b, c, d, e, f, ∅} solve ((((v₁ + v₃) · v₅) -) + ((v₀ + v₂) · v₄))
+      ((((v₁ · v₅) -) + (v₀ · v₄)) + (((v₃ · v₅) -) + (v₂ · v₄))) =1) =¨_both
+      (>{‥, a, b, c, d, e, f, ∅} solve (((v₀ + v₂) · v₅) + ((v₁ + v₃) · v₄))
+        (((v₀ · v₅) + (v₁ · v₄)) + ((v₂ · v₅) + (v₃ · v₄))) =1) +i,
   (a +i b) zero_· ^
-    +i leibnitz_both
-      (>{‥, a, b, list~empty} solve (((zero · v₁) -) + (zero · v₀)) nothing
-        reflect)
-      (>{‥, a, b, list~empty} solve ((zero · v₁) + (zero · v₀)) nothing
-        reflect),
+    (>{‥, a, b, ∅} solve (((zero · v₁) -) + (zero · v₀)) nothing =1) =¨_both
+      (>{‥, a, b, ∅} solve ((zero · v₁) + (zero · v₀)) nothing =1) +i,
   (a +i b) ·_zero ^
-    +i leibnitz_both
-      (>{‥, a, b, list~empty} solve (((v₁ · zero) -) + (v₀ · zero)) nothing
-        reflect)
-      (>{‥, a, b, list~empty} solve ((v₀ · zero) + (v₁ · zero)) nothing
-        reflect),
+    (>{‥, a, b, ∅} solve (((v₁ · zero) -) + (v₀ · zero)) nothing =1) =¨_both
+      (>{‥, a, b, ∅} solve ((v₀ · zero) + (v₁ · zero)) nothing =1) +i,
   (a +i b) +_- ^
-    +i leibnitz_both (>{‥, a, list~empty} solve (v₀ + (v₀ -)) nothing reflect)
-      (>{‥, b, list~empty} solve (v₀ + (v₀ -)) nothing reflect),
+    (>{‥, a, ∅} solve (v₀ + (v₀ -)) nothing =1) =¨_both
+      (>{‥, b, ∅} solve (v₀ + (v₀ -)) nothing =1) +i,
   (a +i b) ·_commute (c +i d) ^
-    +i leibnitz_both
-      (>{‥, a, b, c, d, list~empty} solve (((v₁ · v₃) -) + (v₀ · v₂))
-        (((v₃ · v₁) -) + (v₂ · v₀)) reflect)
-      (>{‥, a, b, c, d, list~empty} solve ((v₀ · v₃) + (v₁ · v₂))
-        ((v₂ · v₁) + (v₃ · v₀)) reflect)
+    (>{‥, a, b, c, d, ∅} solve (((v₁ · v₃) -) + (v₀ · v₂))
+      (((v₃ · v₁) -) + (v₂ · v₀)) =1) =¨_both
+      (>{‥, a, b, c, d, ∅} solve ((v₀ · v₃) + (v₁ · v₂)) ((v₂ · v₁) + (v₃ · v₀))
+        =1) +i
 }
 
 # `z ‖` is the square of the absolute value, `a · a + b · b`, so no square root
@@ -89,10 +69,10 @@ bizen: [@: carrier ring_commutative; (carrier complex) ring_commutative] {
 show let ‖_·
   : [@: R ring_commutative; z, w: R complex; ((z · w) ‖) = ((z ‖) · (w ‖))]
   ^ match z, w {
-    a +i b, c +i d ^ >{‥, a, b, c, d, list~empty} solve
+    a +i b, c +i d ^ >{‥, a, b, c, d, ∅} solve
       (((((v₁ · v₃) -) + (v₀ · v₂)) · (((v₁ · v₃) -) + (v₀ · v₂))) +
         (((v₀ · v₃) + (v₁ · v₂)) · ((v₀ · v₃) + (v₁ · v₂))))
-      (((v₀ · v₀) + (v₁ · v₁)) · ((v₂ · v₂) + (v₃ · v₃))) reflect
+      (((v₀ · v₀) + (v₁ · v₁)) · ((v₂ · v₂) + (v₃ · v₃))) =1
   }
 
 show let ‖_nonnegative: [@: R continuum; z: R complex; (z ‖) nonnegative]
@@ -107,17 +87,16 @@ show let ‖_zero
   : [@: R continuum; z: R complex; held: ((z ‖) -) nonnegative; z = zero]
   ^ match z {
     a +i b ^
-      +i leibnitz_both
-        (a square_zero
-          (((((a · a) + (b · b)) -) +_nonnegative (b · b) held
-            (b square_nonnegative)) as
-            (>{‥, a, b, list~empty} solve
-              ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₁ · v₁)) ((v₀ · v₀) -) reflect)))
+      (a square_zero
+        (((((a · a) + (b · b)) -) +_nonnegative (b · b) held
+          (b square_nonnegative)) as
+          (>{‥, a, b, ∅} solve ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₁ · v₁))
+            ((v₀ · v₀) -) =1))) =¨_both
         (b square_zero
           (((((a · a) + (b · b)) -) +_nonnegative (a · a) held
             (a square_nonnegative)) as
-            (>{‥, a, b, list~empty} solve
-              ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₀ · v₀)) ((v₁ · v₁) -) reflect)))
+            (>{‥, a, b, ∅} solve ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₀ · v₀))
+              ((v₁ · v₁) -) =1))) +i
   }
 
 ## a complex number that is not `zero` hath a positive norm.
@@ -131,38 +110,37 @@ show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)
     no inject₁  ^ {
       equal ^
         ((zero_nonnegative @R) as
-          ((>{‥, zero, list~empty} solve nothing
-            (((zero · zero) + (zero · zero)) -) reflect) transit
-            ({w ^ (w ‖) -} leibnitz (equal symmetry)))) no
+          ((>{‥, zero, ∅} solve nothing (((zero · zero) + (zero · zero)) -) =1)
+            =· ((equal =/) =¨ {w ^ (w ‖) -}))) no
     } inject₁
   }
 
 ## the norm of a sum is at most twice the sum of the norms.
 show let ‖_+
   : [@: R continuum; z, w: R complex;
-    ((((z ‖) + (z ‖)) + ((w ‖) + (w ‖))) + (((z + w) ‖) -)) nonnegative]
+    ((z + w) ‖) ≤ >{+, (z ‖) + (z ‖), w ‖, w ‖}]
   ^ match z, w {
     a +i b, c +i d ^
-      (((a + (c -)) +i (b + (d -))) ‖_nonnegative) as
-        (>{‥, a, b, c, d, list~empty} solve
-          (((v₀ + (v₂ -)) · (v₀ + (v₂ -))) + ((v₁ + (v₃ -)) · (v₁ + (v₃ -))))
-          (((((v₀ · v₀) + (v₁ · v₁)) + ((v₀ · v₀) + (v₁ · v₁))) +
-            (((v₂ · v₂) + (v₃ · v₃)) + ((v₂ · v₂) + (v₃ · v₃)))) +
-            ((((v₀ + v₂) · (v₀ + v₂)) + ((v₁ + v₃) · (v₁ + v₃))) -)) reflect)
+      (((a +- c) +i (b +- d)) ‖_nonnegative) as
+        (>{‥, a, b, c, d, ∅} solve
+          (((v₀ +- v₂) · (v₀ +- v₂)) + ((v₁ +- v₃) · (v₁ +- v₃)))
+          ((>{+, (v₀ · v₀) + (v₁ · v₁), v₀ · v₀, v₁ · v₁} +
+            (((v₂ · v₂) + (v₃ · v₃)) + ((v₂ · v₂) + (v₃ · v₃)))) +-
+            (((v₀ + v₂) · (v₀ + v₂)) + ((v₁ + v₃) · (v₁ + v₃)))) =1)
   }
 
 ## a sum's norm is great where one part's is and the other's is not.
 show let ‖_+_lower
   : [@: R continuum; z, w: R complex;
-    (((((z + w) ‖) + ((z + w) ‖)) + ((z ‖) + (z ‖))) + ((w ‖) -)) nonnegative]
+    (w ‖) ≤ >{+, ((z + w) ‖) + ((z + w) ‖), z ‖, z ‖}]
   ^ match z, w {
     a +i b, c +i d ^
       ((((a + a) + c) +i ((b + b) + d)) ‖_nonnegative) as
-        (>{‥, a, b, c, d, list~empty} solve
+        (>{‥, a, b, c, d, ∅} solve
           ((((v₀ + v₀) + v₂) · ((v₀ + v₀) + v₂)) +
             (((v₁ + v₁) + v₃) · ((v₁ + v₁) + v₃)))
           ((((((v₀ + v₂) · (v₀ + v₂)) + ((v₁ + v₃) · (v₁ + v₃))) +
             (((v₀ + v₂) · (v₀ + v₂)) + ((v₁ + v₃) · (v₁ + v₃)))) +
-            (((v₀ · v₀) + (v₁ · v₁)) + ((v₀ · v₀) + (v₁ · v₁)))) +
-            (((v₂ · v₂) + (v₃ · v₃)) -)) reflect)
+            (((v₀ · v₀) + (v₁ · v₁)) + ((v₀ · v₀) + (v₁ · v₁)))) +-
+            ((v₂ · v₂) + (v₃ · v₃))) =1)
   }

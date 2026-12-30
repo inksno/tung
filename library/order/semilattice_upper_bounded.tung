@@ -5,8 +5,7 @@ bring finite/two.tung
 bring order/hath_bottom.tung
 bring order/semilattice_upper.tung
 
-show ≤, ≤_is_proposition, ≤_reflect, ≤_transit, ≤_=, ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤,
-  ⟂
+show ≤, ≤_is_proposition, ≤1, ≤·, ≤_=, ⊔, ≤_⊔_fore, ≤_⊔_hind, ⊔_≤, ⟂
 
 ## an upper semilattice with a least value.
 show class semilattice_upper_bounded: [carrier: *; *] carrier semilattice_upper,
@@ -29,4 +28,4 @@ bizen: 𝟛 semilattice_upper_bounded {
 }
 
 show let ⟂_⊔: [@: carrier semilattice_upper_bounded; a: carrier; (⟂ ⊔ a) = a]
-  ^ (⟂ ⊔ a) ≤_= a (⟂ ⊔_≤ a a (a ⟂_≤) (a ≤_reflect)) (⟂ ≤_⊔_hind a)
+  ^ (⟂ ⊔ a) ≤_= a (⟂ ⊔_≤ a a (a ⟂_≤) (a ≤1)) (⟂ ≤_⊔_hind a)
