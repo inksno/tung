@@ -184,8 +184,8 @@ buildWithNested allowNested environment@(K.Environment globals) declarations@(fi
     -- the signature nameth no family of the group, so its domains stay folded:
     -- `bundle reciprocal: [s: ℝ quotient ≈; *]` would otherwise unfold `≈`
     -- into the whole computation of real equivalence.
-    normal <- lift (N.normaliseSignature globals inductiveType)
-    let (binders, result) = termTelescope normal
+    let normal = N.normaliseSignature globals inductiveType
+        (binders, result) = termTelescope normal
         (parameters, indices) = splitAt inductiveParameters binders
     unless (length parameters == inductiveParameters) (K.failure "inductive parameter count exceedeth family signature")
     target <- case result of
@@ -309,8 +309,7 @@ specialiseNested globals peers families@(first : _) = do
               -- check the original signature before any parameter is specialised:
               -- an erased or phantom container parameter must not hide ill typing.
               lift (K.checkType current K.emptyContext annotation)
-              normal <- lift (lift (N.normalise current 0 annotation))
-              rewritten <- rewrite 0 normal
+              rewritten <- rewrite 0 (N.normalise current 0 annotation)
               pure (Map.insert name (Definition (inductiveUniverses declaration) (inductiveConstraints declaration) annotation (DataConstructor owner index)) current, (name, rewritten))
           )
           globals
@@ -374,8 +373,7 @@ specialiseNested globals peers families@(first : _) = do
         let temporary = SymbolId owner ("#nested_constructor_" ++ root ++ "_" ++ show (length existing) ++ "_" ++ show index)
             applied = applyArguments (Global original universeArguments) [(Implicit, argument) | (_, argument) <- args]
         fieldType <- lift (K.inferTerm globals context applied)
-        annotation <- lift (lift (N.quote globals parameterCount fieldType))
-        pure (temporary, original, wrap Lambda applied, wrap Pi annotation)
+        pure (temporary, original, wrap Lambda applied, wrap Pi (N.quote globals parameterCount fieldType))
       let temporary = declaration {inductiveName = label, inductiveEliminator = inductionSymbol label, inductiveType = kind, inductiveConstructors = [(name, annotation) | (name, _, _, annotation) <- constructors]}
       modify (++ [NestedTarget temporary carrier (inductiveParameterCount info) [(name, original, body) | (name, original, body, _) <- constructors]])
     close position = do
@@ -472,12 +470,12 @@ checkRules globals members@((first, firstRecursor) : _) = do
         EliminationTarget _ _ -> do
           let visibility = map fst (take parameters (fst (termTelescope (definitionType definition))))
               application = applyArguments (Global family levels) (zip visibility (map snd shared))
-          carrier <- K.evaluate opaque fieldContext application >>= lift . N.quote opaque depth
+          carrier <- N.quote opaque depth <$> K.evaluate opaque fieldContext application
           case termSpine carrier of
             (Global _ actualLevels, arguments) -> pure (applyArguments (Global constructor actualLevels) ([(Implicit, argument) | (_, argument) <- arguments] ++ values))
             _ -> K.failure "invalid nested target carrier"
         _ -> pure (applyArguments (Global constructor levels) (shared ++ values))
-      resultType <- K.inferTerm opaque fieldContext value >>= lift . N.quote opaque depth
+      resultType <- N.quote opaque depth <$> K.inferTerm opaque fieldContext value
       case resultType of
         -- a path constructor's rule is a path over the motive along it,
         -- between the recursor at its ends, at each point of an end that
@@ -529,8 +527,8 @@ sharedParameters globals left right = do
 checkConstructor :: Globals -> Map.Map SymbolId Family -> Family -> (SymbolId, Term) -> K.Typing Constructor
 checkConstructor globals peers family@Family {familyDeclaration = InductiveDeclaration {..}, familyParameters = parameters, familySort = targetLevel} (name, annotation) = do
   K.checkType globals K.emptyContext annotation
-  normal <- lift (constructorShape globals (Map.keys peers) annotation)
-  let (binders, result) = termTelescope normal
+  let normal = constructorShape globals (Map.keys peers) annotation
+      (binders, result) = termTelescope normal
       (inherited, fields) = splitAt inductiveParameters binders
   unless (length inherited == inductiveParameters) (K.failure "constructor is missing uniform parameters")
   parameterContext <-
@@ -589,15 +587,11 @@ checkConstructor globals peers family@Family {familyDeclaration = InductiveDecla
 -- field that nameth a group family are normalised, since positivity readeth
 -- their structure. a folded field hideth no family, for every definition it
 -- nameth was checked before the group.
-constructorShape :: Globals -> [SymbolId] -> Term -> Either String Term
-constructorShape globals families annotation = do
-  let normaliser = N.closed globals
-  signature <- N.evaluateGlued normaliser [] annotation >>= N.quoteSignatureWith normaliser 0
-  let go depth (Pi plicity domain codomain)
-        | not (containsFamilies families domain) = Pi plicity domain <$> go (depth + 1) codomain
-        | otherwise = Pi plicity <$> N.normalise globals depth domain <*> go (depth + 1) codomain
-      go depth result = N.normalise globals depth result
-  go 0 signature
+constructorShape :: Globals -> [SymbolId] -> Term -> Term
+constructorShape globals families = go 0 . N.normaliseSignature globals
+  where
+    go depth (Pi plicity domain codomain) = Pi plicity (if containsFamilies families domain then N.normalise globals depth domain else domain) (go (depth + 1) codomain)
+    go depth result = N.normalise globals depth result
 
 -- a family occurrence is a saturated application of the family, never inside
 -- its own parameters or indices.

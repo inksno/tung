@@ -391,7 +391,7 @@ declareInductives owner program@SourceProgram {..} parents declarations = inCont
     fromString (K.validate programEnvironment signature)
     -- folded, as the core keepeth it: a parameter `s: ℝ quotient ≈` would
     -- otherwise unfold into real equivalence only to count the indices.
-    normal <- fromString (N.normaliseSignature (globals programEnvironment) (K.inferredTerm signature))
+    let normal = N.normaliseSignature (globals programEnvironment) (K.inferredTerm signature)
     let info = InductiveInfo families (length uniform) (length uniform) (drop (length uniform) (map fst (fst (termTelescope normal)))) [] []
         definition = Definition (K.inferredUniverses signature) (K.inferredConstraints signature) (K.inferredTerm signature) (TypeConstructor info)
     pure ((span, name, constructors, family, uniform, signature, definition), references)

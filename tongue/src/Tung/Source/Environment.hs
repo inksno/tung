@@ -44,10 +44,12 @@ module Tung.Source.Environment
     sourceGlobal,
     globals,
     internProgram,
+    settled,
     internNames,
   )
 where
 
+import Control.DeepSeq (rnf)
 import Control.Monad (foldM, forM_)
 import Control.Monad.Trans.State.Strict (evalStateT)
 import Data.Functor.Identity (Identity (..))
@@ -115,6 +117,14 @@ internProgram imported program@SourceProgram {..} =
       Definition {definitionUniverses, definitionConstraints, definitionType, definitionBody}
         | Just term <- sourceBody definitionBody -> K.Inferred definitionUniverses definitionConstraints term definitionType
       _ -> error "recorded source definition hath no body"
+
+-- a checked module as those that bring it see it, which is what its interface
+-- keepeth. its own definitions are fully computed here, since one left for
+-- later would hold all that elaboration made.
+settled :: ModuleId -> SourceProgram -> SourceProgram
+settled owner program@SourceProgram {..} =
+  rnf (Map.elems (Map.filterWithKey (\symbol _ -> symbolModule symbol == owner) (globals programEnvironment))) `seq`
+    program {checkedDefinitions = [], globalNames = programExports, localNames = Set.empty, programHoles = [], programNames = [], programLevels = Map.empty}
 
 -- the supplied interner preserveth identity and therefore map ordering.
 -- visible names retain their spelling; only resolved identities are shared.
@@ -416,9 +426,9 @@ renderTermInWith shown definitions = \context names term -> shown names (walk (J
          in fromMaybe (Field index receiver) do
               current <- context
               ty <- typed (K.inferTerm definitions current value)
-              N.VConstant family levels arguments <- either (const Nothing) Just (N.forceWith (N.closed definitions) ty)
+              N.VConstant family levels arguments <- Just (N.forceWith (N.closed definitions) ty)
               accessor <- Map.lookup (family, index) accessors
-              arguments' <- traverse (either (const Nothing) Just . N.quoteFoldedWith (N.closed definitions) (K.contextDepth current) . snd) arguments
+              let arguments' = map (N.quoteFoldedWith (N.closed definitions) (K.contextDepth current) . snd) arguments
               pure (Apply Explicit (foldl (Apply Implicit) (Global accessor levels) arguments') receiver)
       term -> runIdentity (mapChildren (\_ -> Identity . walk context) term)
     -- the context is forced only at a projection, so ordinary display doth

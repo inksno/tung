@@ -34,7 +34,7 @@ import System.Environment (lookupEnv)
 import System.FilePath (takeBaseName, takeExtension, (</>))
 import System.IO.Unsafe (unsafeInterleaveIO, unsafePerformIO)
 import Tung (readLibraryImports)
-import Tung.Core (Inferred, ModuleId)
+import Tung.Core (Inferred, ModuleId (..))
 import Tung.Source (CompileFailure (..), SourceProgram, SourceSnapshot, cacheKeys, compileImports, compileSnapshot, loadInterfaces, saveInterfaces, snapshotImportPaths, sourceSnapshot)
 
 compileSource :: ModuleId -> String -> Either String SourceProgram
@@ -134,11 +134,13 @@ atOnce limit actions = do
   setNumCapabilities before
   mapM (either (throwIO :: SomeException -> IO a) pure) results
 
--- one library module checked from its source, its imports taken as given.
+-- one library module checked from its source, its imports taken as given. it
+-- is the root here, since an import keepeth only what others may see.
 checkStandardModule :: Map.Map String SourceProgram -> String -> Either String SourceProgram
 checkStandardModule imports path =
   let (_, snapshots, _, _) = standard
-   in maybe (Left ("library module was not loaded: " ++ path)) Right . Map.lookup path =<< first failureText (compileImports imports snapshots [path])
+      check snapshot = fst <$> first failureText (compileSnapshot imports (SourceModule path) snapshot snapshots)
+   in maybe (Left ("library module was not loaded: " ++ path)) check (Map.lookup path snapshots)
 
 -- every process beginneth with the interfaces an earlier run saved. they are
 -- read when first needed, so a group without the library waiteth for none.

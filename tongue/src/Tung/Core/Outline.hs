@@ -156,7 +156,7 @@ outlineNormal environment owner =
     ]
   where
     reached@Reached {..} = reach environment owner
-    line part name term = [unwords (part : symbolNumber reached name : either (("broken" :) . pure) (termWords reached) (N.normalise reachedGlobals 0 term))]
+    line part name term = [unwords (part : symbolNumber reached name : termWords reached (N.normalise reachedGlobals 0 term))]
 
 symbolNumber :: Reached -> SymbolId -> String
 symbolNumber Reached {reachedNumbers} name = maybe "unknown" show (Map.lookup name reachedNumbers)

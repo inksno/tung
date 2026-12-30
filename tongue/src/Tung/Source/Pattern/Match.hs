@@ -669,9 +669,9 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
             level : rest ->
               E.force ty >>= \case
                 N.VPath family left right -> do
-                  term <- quote here value
-                  left' <- quote here left
-                  right' <- quote here right
+                  term <- quoteFolded here value
+                  left' <- quoteFolded here left
+                  right' <- quoteFolded here right
                   applied <- eval here (PathApply term (localTerm here level) left' right')
                   next <- E.instantiate family (N.VNeutral (N.NLocal level))
                   atPoints here applied next rest
@@ -694,7 +694,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               constructedType <-
                 if null indexLevels
                   then pure columnTy
-                  else quote here constructed >>= inferCore here
+                  else quoteFolded here constructed >>= inferCore here
               -- each index input named in scope seeth the constructor's index.
               refinedIndices <- case unified of
                 Nothing
@@ -707,7 +707,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               -- a later index's type may itself depend on an earlier index.
               -- infer the refined value's type rather than retain its old domain.
               refinements <- forM [(name, value) | (indexLevel, value) <- refinedIndices, Just name <- [scopeNames scope !! (depth scope - indexLevel - 1)]] \(name, value) ->
-                (name,value,) <$> (inferCore here =<< quote here value)
+                (name,value,) <$> (inferCore here =<< quoteFolded here value)
               rows' <- map (\row -> row {matchBindings = matchBindings row ++ refinements}) <$> traverse (expandConstructorRow index fields constructed constructedType) selectedRows
               fieldColumns <- forM fieldLevels \fieldLevel -> do
                 known <- constructorView environment (columnValue here fieldLevel)
@@ -748,7 +748,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                           let children = [(childTarget, field) | ((_, _, Just childTarget), field) <- zip specialised fieldLevels]
                           E.force ty >>= \case
                             N.VPi Explicit domain codomain -> do
-                              recordTerm <- quote inner domain
+                              recordTerm <- quoteFolded inner domain
                               let recordLevel = depth inner
                                   below = [0 | evidenceProper]
                                   known =
@@ -787,7 +787,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                 -- along a path.
                 unless (null generalised && isNothing (recursive >>= \(_, memo, _) -> memo)) (E.failure "a match on a type with path constructors cannot carry records of its descendants")
                 points <- pathRowPoints
-                builtType <- quote current built >>= inferCore current
+                builtType <- quoteFolded current built >>= inferCore current
                 bindPoints current branchType points \here levels goal -> do
                   value <- atPoints here built builtType levels
                   proceed here goal value (map stripPoints selected)

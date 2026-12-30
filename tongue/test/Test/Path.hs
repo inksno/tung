@@ -14,7 +14,70 @@ import Tung.Source (SourceProgram, sourceDefinitions, sourceEnvironment)
 group :: IO [Test]
 group = do
   library <- loadLibrary ["homotopy/path.tung", "number/natural.tung", "homotopy/equivalent.tung"]
-  pure (acceptedTests ++ transportTests ++ familyTests ++ compositionTests ++ glueTests library ++ higherTests ++ libraryTests library ++ rejectedTests)
+  pure (acceptedTests ++ transportTests ++ familyTests ++ compositionTests ++ glueTests library ++ higherTests ++ libraryTests library ++ rejectedTests ++ [univalentRun])
+
+-- the runner matcheth on what univalence carrieth, a constructor or an
+-- equation, recurseth on it, and applieth it as a function.
+univalentRun :: Test
+univalentRun =
+  evaluateSource source Map.empty
+    >>= expectEq "a program computeth through univalence" "eval ok: 'nay yea yea nay nay nay nay yea nay yea nay nay '"
+  where
+    source =
+      """
+      bring collection/list.tung
+      bring homotopy/equivalent.tung
+      bring homotopy/path.tung
+      bring equal.tung
+      bring logic/and.tung
+      bring number/natural.tung
+      bring often.tung
+      bring type/option.tung
+
+      let twice: [b: 𝟚; ((b ∁) ∁) ≡ b] ^ match b {
+        yea ^ {_ ^ yea},
+        nay ^ {_ ^ nay}
+      }
+
+      let flip: 𝟚 ≡ 𝟚 ^ (∁ invert_to_≃ ∁ twice twice) ≃_to_≡
+
+      let as_text: [𝟚; string] ^ {yea ^ 'yea ', nay ^ 'nay '}
+
+      let texts: [𝟚 list; string] ^ {
+        ∅      ^ '',
+        a ‥ a… ^ (a as_text) · (a… texts)
+      }
+
+      # a list whose elements move along the path, matched and recursed on.
+      let moved: 𝟚 list ^ {i ^ (i flip) list} transport (yea ‥ (nay ‥ (nay ‥ ∅)))
+
+      # a function moved along it, given to map.
+      let moved_function: [𝟚; 𝟚] ^ {i ^ [i flip; 𝟚]} transport {a ^ a}
+
+      # an equation of types, got from the path, matched on.
+      let cast: [@A, @B: *; p: A = B; a: A; B] ^ match p { =1 ^ a }
+
+      let flip_=: 𝟚 = 𝟚 ^ flip ≡_to_=
+
+      let optional: [𝟚 option; string] ^ {a some ^ a as_text, none ^ 'none '}
+
+      let pairs: [𝟚 ∧ 𝟚; string] ^ {a ⸴ b ^ (a as_text) · (b as_text)}
+
+      let counted: [n: ℕ; b: 𝟚; 𝟚] ^ match n {
+        0      ^ b,
+        m next ^ m counted (flip transport b)
+      }
+
+      yield >{·,
+        moved texts,
+        (yea moved_function) as_text,
+        (flip_= cast yea) as_text,
+        ({i ^ (i flip) option} transport (yea some)) optional,
+        ({i ^ (i flip) ∧ (i flip)} transport (yea ⸴ nay)) pairs,
+        (7 counted yea) as_text,
+        ((moved ¨ moved_function) texts)
+      }
+      """
 
 -- `homotopy/path.tung`'s lemmas compute.
 libraryTests :: Library -> [Test]

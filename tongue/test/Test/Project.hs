@@ -21,6 +21,7 @@ group =
       preparedProject,
       localImportPaths,
       moduleRootImport,
+      rootModule,
       localShadowsModuleRoot,
       ambiguousModuleRoots,
       missingImport,
@@ -77,6 +78,14 @@ moduleRootImport = withDirectory \root -> do
   writeProject root [("project/main.tung", "bring shared.tung"), ("modules/shared.tung", source)]
   result <- loadProjectFile [root </> "modules"] (root </> "project/main.tung")
   expectEq "loadeth an import from a module root" (Right (Just source)) (Map.lookup "shared.tung" . projectImports <$> result)
+
+-- a root that others may bring is checked under the path they bring it by, so
+-- its interface serveth them too.
+rootModule :: Test
+rootModule = withDirectory \root -> do
+  writeProject root [("project/main.tung", "bring deep/shared.tung"), ("modules/deep/shared.tung", "show let shared ^ +7")]
+  roots <- traverse (loadProjectFile [root </> "modules"] . (root </>)) ["modules/deep/shared.tung", "project/main.tung"]
+  expectEq "a root file in a module root is known by its bring path" (Right [Just ("deep" </> "shared.tung"), Nothing]) (map projectModule <$> sequence roots)
 
 localShadowsModuleRoot :: Test
 localShadowsModuleRoot = withDirectory \root -> do

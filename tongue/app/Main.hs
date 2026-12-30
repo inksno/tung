@@ -79,9 +79,10 @@ withProject base load failed action =
       load roots >>= \case
         Left message -> projectFailure message
         Right project@Project {projectPath, projectModule, projectSource, projectImports, projectImportPaths, projectSnapshot, projectImportSnapshots} -> do
-          -- imports reuse checked interfaces; newly checked ones are saved.
+          -- imports reuse checked interfaces; newly checked ones are saved, as
+          -- is that of a root that others may bring.
           directory <- cacheDirectory projectPath
-          keys <- (`Source.cacheKeys` projectImportSnapshots) <$> Source.compilerBuild
+          keys <- (`Source.cacheKeys` maybe id (`Map.insert` projectSnapshot) projectModule projectImportSnapshots) <$> Source.compilerBuild
           (available, imported) <- Source.compileImportsCached (Just directory) keys Map.empty projectImportSnapshots (Source.snapshotImportPaths projectSnapshot)
           let owner = SourceModule (fromMaybe projectPath projectModule)
               failure known problem = failed project (failureDiagnostic projectSource projectImports problem) (Source.recoverSnapshotHoles known owner projectSnapshot projectImportSnapshots)
@@ -92,7 +93,11 @@ withProject base load failed action =
               -- universe constraints, which no source spelleth.
               changed <- Source.recordUniverses directory reached
               mapM_ (\(path, name) -> hPutStrLn stderr ("note: " ++ Map.findWithDefault path path projectImportPaths ++ ": the inferred universe constraints of shown '" ++ name ++ "' changed, and modules that bring it depend on them")) changed
-              either (failure reached) (action . fst) (Source.compileSnapshot reached owner projectSnapshot projectImportSnapshots)
+              case Source.compileSnapshot reached owner projectSnapshot projectImportSnapshots of
+                Left problem -> failure reached problem
+                Right (program, _) -> do
+                  mapM_ (\path -> Source.saveInterfaces directory keys (Map.singleton path program)) projectModule
+                  action program
 
 -- a file's failure is reported in the file that raised it.
 withProgram :: FilePath -> (Source.SourceProgram -> IO ()) -> IO ()

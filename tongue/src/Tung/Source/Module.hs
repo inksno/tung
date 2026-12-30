@@ -5,7 +5,10 @@
 -- dependencies are computed once per declaration, source spans travel with
 -- declarations, and cached environments merge only after shared definitions
 -- agree. a definition that reached both sides through one import is one object
--- and is not walked. strongly connected declarations are grouped: all-type
+-- and is not walked. imported modules are checked side by side, each beginning
+-- when those it bringeth are done, and are taken in the order of the brings,
+-- so the outcome and the first failure are the same on any number of cores.
+-- strongly connected declarations are grouped: all-type
 -- components are checked atomically, other cycles rejected, and
 -- `Tung.Core.Inductive` owneth the joint and nested certificates.
 module Tung.Source.Module
@@ -22,9 +25,11 @@ import Data.Bifunctor (first)
 import Data.Foldable (fold)
 import Data.Graph (SCC (..), flattenSCC, stronglyConnComp)
 import Data.List (intercalate, nub, sortOn)
+import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
-import Data.Maybe (isJust, isNothing, listToMaybe, mapMaybe)
+import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
+import GHC.Conc (par)
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
 import Tung.Core.Syntax (Definition (..), Plicity (..), Term (..))
@@ -62,8 +67,10 @@ compileImports :: CheckDeclarations -> Map.Map String SourceProgram -> Map.Map S
 compileImports check compiled modules = compileImportsAt check compiled modules . map (Nothing,)
 
 compileImportsAt :: CheckDeclarations -> Map.Map String SourceProgram -> Map.Map String SourceSnapshot -> [(Maybe SourceSpan, String)] -> Either CompileFailure (Map.Map String SourceProgram)
-compileImportsAt check compiled modules = foldM (compileImport []) compiled
+compileImportsAt check compiled modules edges = foldM (compileImport []) compiled edges
   where
+    -- the results are taken in the order of the brings, so the first failure
+    -- is the same however many modules are checked at once.
     compileImport stack done (span, path)
       | Map.member path done = pure done
       | path `elem` stack = refuse span ("bring cycle: " ++ intercalate " -> " (reverse (path : stack)))
@@ -74,11 +81,25 @@ compileImportsAt check compiled modules = foldM (compileImport []) compiled
           inModule path do
             (declarations, _) <- parsed imported
             done' <- foldM (compileImport (path : stack)) done (importEdges declarations)
-            program <- compileModule check (SourceModule path) declarations done'
+            program <- fromMaybe (refuse span "a bring was not scheduled") (Map.lookup path scheduled)
             pure (Map.insert path program done')
     -- the innermost existing module keepeth its path; outer modules extend the
     -- message without changing the owner or source span.
     inModule path = first (\failure -> failure {failurePath = failurePath failure <|> Just path, failureText = "in bring '" ++ path ++ "': " ++ failureText failure})
+    -- each reached module's check, begun beside the others as soon as a core
+    -- is free: one that needeth another's result waiteth for it alone. a
+    -- module that a cycle or an absent source hindereth is left out.
+    scheduled = foldl' schedule (Map.map pure compiled) (stronglyConnComp [((path, declarations), path, map snd (importEdges declarations)) | (path, declarations) <- Map.toList (foldl' reach Map.empty (map snd edges))])
+    schedule known = \case
+      AcyclicSCC (path, declarations)
+        | Just imports <- traverse (\(_, imported) -> (imported,) <$> Map.lookup imported known) (importEdges declarations) ->
+            let program = traverse (\(imported, result) -> (imported,) <$> result) imports >>= fmap (settled (SourceModule path)) . compileModule check (SourceModule path) declarations . Map.fromList
+             in program `par` Lazy.insert path program known
+      _ -> known
+    reach seen path
+      | Map.member path compiled || Map.member path seen = seen
+      | Just (Right (declarations, _)) <- parsed <$> Map.lookup path modules = foldl' reach (Map.insert path declarations seen) (map snd (importEdges declarations))
+      | otherwise = seen
 
 -- a check failure at an import or declaration of the module being compiled.
 refuse :: Maybe SourceSpan -> String -> Either CompileFailure a

@@ -113,7 +113,7 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
   let rows = aliasedRows clauses
       explicitInputs = clauseExplicit clauses
       scope = clauseScope
-  loops <- isJust . effectInputs <$> quote scope clauseResult
+  loops <- isEffectful scope clauseResult
   candidates <- structuralInputs environment clauses
   let -- candidate checking useth the same local bindings and induction evidence
       -- as expression checking. failed trials cannot influence later choices.
@@ -150,6 +150,10 @@ elaborateRecursive checker@ExpressionChecker {checkerEnvironment = environment} 
         E.unify (scopeContext scope) appliedType clauseResult
         wrapInputs clauseInputs applied
   firstSuccess (recursionFailure loops ("'" ++ name ++ "' needs a structurally decreasing input")) (compile <$> [False, True] <*> candidates)
+
+-- whether a type endeth in an effect after its inputs.
+isEffectful :: Scope -> N.Value -> Elaboration Bool
+isEffectful scope ty = isJust <$> E.normalised \normal -> effectInputs normal (depth scope) ty
 
 -- the first attempt that checketh, or the first one's failure.
 firstSuccess :: Elaboration a -> [Elaboration a] -> Elaboration a
@@ -267,7 +271,7 @@ elaborateMutual :: ExpressionChecker -> [MutualLet] -> Elaboration [Term]
 elaborateMutual checker@ExpressionChecker {checkerEnvironment = environment} lets = do
   gathered <- forM lets \given@MutualLet {..} -> maybe id E.located mutualSpan do
     clauses@Clauses {..} <- gatherClauses checker emptyScope mutualType mutualBody
-    loops <- isJust . effectInputs <$> quote clauseScope clauseResult
+    loops <- isEffectful clauseScope clauseResult
     candidates <- structuralInputs environment clauses
     let plain = filter (all (\case IndexVariable _ -> True; IndexConstructor _ _ -> False) . snd) candidates
     when (null candidates) (recursionFailure loops ("'" ++ symbolName mutualSymbol ++ "' needs a structurally decreasing input"))
@@ -352,7 +356,7 @@ elaborateMutual checker@ExpressionChecker {checkerEnvironment = environment} let
         expected <- across (source, theirs) (scope, fixed) (contextType source outer)
         E.unify (scopeContext scope) (contextType scope mine) expected
       (_, motives) <- joint root members scope fixed
-      loops <- isJust . effectInputs <$> quote scope clauseResult
+      loops <- isEffectful scope clauseResult
       let recordLevel = depth scope
           evidence = Evidence memberTarget recordLevel [] False
           value = columnValue scope structural
@@ -423,8 +427,8 @@ elaborateMutual checker@ExpressionChecker {checkerEnvironment = environment} let
           let split = structureSplit memberStructure
           parameters <- traverse (across (clauseScope memberClauses, structureFixed memberStructure) (current, fixed)) (splitParameters split)
           let built = constructorValue constructor (splitLevels split) parameters [(plicity, columnValue current level) | (plicity, level) <- fieldLevels]
-          builtTerm <- quote current built
-          indices <- inferCore current builtTerm >>= familyOf environment >>= maybe (E.failure "invalid mutual method") (traverse (quote current) . splitIndices)
+          builtTerm <- quoteFolded current built
+          indices <- inferCore current builtTerm >>= familyOf environment >>= maybe (E.failure "invalid mutual method") (traverse (quoteFolded current) . splitIndices)
           let leaves = zip [leaf | IndexVariable leaf <- structureIndices memberStructure] indices
           quantify current resultType (structureQuantified memberStructure) \inner bound -> do
             let shift = shiftTerm (depth inner - depth current)
@@ -516,7 +520,7 @@ memoisedMotives environment scope Split {splitInfo, splitParameters, splitElimin
         _ -> do
           value <- eval current field
           let (plicities, motives) = fromMaybe ([], []) (lookup target results)
-          now <- traverse (\motive -> applyIndexedMotive current plicities motive value >>= quote current) motives
+          now <- traverse (\motive -> applyIndexedMotive current plicities motive value >>= quoteFolded current) motives
           pairType current hypothesis =<< resultsType current now
 
 -- the families and containers a joint eliminator descendeth through, in the

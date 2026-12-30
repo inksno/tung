@@ -265,7 +265,7 @@ unifiedMotive environment scope level Split {..} levels parameterTerms indexPatt
                 then do
                   let replace old = maybe (columnValue current old) (N.VNeutral . N.NLocal) (lookup old rebound)
                       context = K.Context (map replace (reverse [0 .. depth current - 1])) (K.contextTypes (scopeContext current))
-                  substitution' <- traverse (\(leaf, value) -> (leaf,) <$> (E.evaluate context =<< quote current value)) substitution
+                  substitution' <- traverse (\(leaf, value) -> (leaf,) <$> (E.evaluate context =<< quoteFolded current value)) substitution
                   unify reverted entered (zip fieldLevels subpatterns ++ [(fromMaybe old (lookup old rebound), pattern) | (old, pattern) <- rest]) substitution' result'
                 else trivial reverted entered result'
     rebind current ty [] rebound continue = continue current ty rebound

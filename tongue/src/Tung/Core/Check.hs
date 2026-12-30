@@ -54,6 +54,7 @@ module Tung.Core.Check
   )
 where
 
+import Control.Applicative ((<|>))
 import Control.Monad (forM, forM_, unless, when, zipWithM_)
 import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
@@ -103,7 +104,7 @@ contextDepth = length . contextTypes
 
 infer :: Environment -> Term -> Either String Inferred
 infer environment@(Environment globals) term =
-  judgement environment term [] (inferTerm globals emptyContext term >>= lift . N.quote globals 0)
+  judgement environment term [] (N.quote globals 0 <$> inferTerm globals emptyContext term)
 
 check :: Environment -> Term -> Term -> Either String Inferred
 check environment@(Environment globals) term annotation =
@@ -145,8 +146,8 @@ requireNew globals name = when (Map.member name globals) (Left "duplicate defini
 validateTypeAnnotation :: Environment -> String -> Inferred -> Either String ()
 validateTypeAnnotation environment@(Environment globals) message signature@Inferred {..} = do
   validate environment signature
-  N.normalise globals 0 inferredType >>= \case
-    Sort _ -> pure ()
+  case N.evaluate globals [] inferredType of
+    N.VSort _ -> pure ()
     _ -> Left message
 
 insertChecked :: Globals -> SymbolId -> Inferred -> Environment
@@ -176,7 +177,7 @@ openObligations assumptions obligations = [obligation | obligation <- nubOrd obl
 -- unchecked evaluation is private: a caller cannot normalise omega or an
 -- arbitrary cyclic environment by bypassing the kernel.
 normalise :: Environment -> Term -> Either String Term
-normalise environment@(Environment globals) term = infer environment term >>= N.normalise globals 0 . inferredTerm
+normalise environment@(Environment globals) term = N.normalise globals 0 . inferredTerm <$> infer environment term
 
 universeNormalise :: Level -> Level
 universeNormalise = U.normaliseLevel
@@ -203,7 +204,7 @@ oblige constraint = do
     maybe (failure "inconsistent universe constraints") put (U.constrain constraint current)
 
 evaluate :: Globals -> Context -> Term -> Typing N.Value
-evaluate globals Context {contextValues} = lift . N.evaluate globals contextValues
+evaluate globals Context {contextValues} = pure . N.evaluate globals contextValues
 
 bind :: Context -> N.Value -> Context
 bind Context {..} ty =
@@ -244,16 +245,16 @@ kernelChecking globals =
     { failCheck = failure,
       liftCheck = lift,
       evaluateCheck = evaluate globals,
-      argumentCheck = \Context {contextValues} -> lift . N.evaluateGlued (N.closed globals) contextValues,
+      argumentCheck = \Context {contextValues} -> pure . N.evaluateGlued (N.closed globals) contextValues,
       -- a closure is evaluated again where it is used, so an inferred
       -- codomain keepeth its definitions folded, as in elaboration.
-      quoteCheck = \depth -> lift . N.quoteFoldedWith (N.closed globals) depth,
-      instantiateCheck = \closure -> lift . N.instantiate globals closure,
+      quoteCheck = \depth -> pure . N.quoteFoldedWith (N.closed globals) depth,
+      instantiateCheck = \closure -> pure . N.instantiate globals closure,
       -- kernel values are forced at their head but for a pi type's domain,
       -- which stayeth folded and so reacheth a rule as a field's type.
       forceCheck = \case
-        value@N.VGlued {} -> lift (N.forceWith (N.closed globals) value)
-        value@N.VGluedField {} -> lift (N.forceWith (N.closed globals) value)
+        value@N.VGlued {} -> pure (N.forceWith (N.closed globals) value)
+        value@N.VGluedField {} -> pure (N.forceWith (N.closed globals) value)
         value -> pure value,
       convertCheck = convert globals,
       constrainCheck = oblige,
@@ -287,7 +288,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     bodyType <- inferTermWith operations (bind context domainValue) body
     notInterval operations bodyType
     codomain <- quoteCheck (length contextTypes + 1) bodyType
-    pure (N.VPi plicity domainValue (N.Closure contextValues codomain))
+    pure (N.VPi plicity domainValue (N.closure contextValues codomain))
   Apply plicity function argument -> do
     functionType <- inferTermWith operations context function >>= forceCheck
     case functionType of
@@ -346,7 +347,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   -- family at its end.
   Path family left right -> do
     level <- checkTypeWith operations (bindInterval context) family
-    checkEndsWith operations context (N.Closure contextValues family) left right
+    checkEndsWith operations context (N.closure contextValues family) left right
     pure (N.VSort level)
   -- a path lambda's type is its body's type over the interval, between the
   -- body at zero and at one.
@@ -356,7 +357,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     family <- quoteCheck (length contextTypes + 1) bodyType
     left <- argumentCheck (atPoint context I.Zero) body
     right <- argumentCheck (atPoint context I.One) body
-    pure (N.VPath (N.Closure contextValues family) left right)
+    pure (N.VPath (N.closure contextValues family) left right)
   PathApply path at left right ->
     inferTermWith operations context path >>= forceCheck >>= \case
       N.VPath family zeroEnd oneEnd -> do
@@ -368,7 +369,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   -- coercion taketh a value of the line at one point to the line at another.
   Coerce family from to value -> do
     checkTypeWith operations (bindInterval context) family
-    let closure = N.Closure contextValues family
+    let closure = N.closure contextValues family
     pointWith operations context from >>= instantiateCheck closure . N.intervalValue >>= checkValueWith operations context value
     pointWith operations context to >>= instantiateCheck closure . N.intervalValue
   -- a formal coercion is typed as a coercion, along a line of an indexed
@@ -383,7 +384,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
                 | length arguments == inductiveParameterCount + length indices -> pure (Just (name, map snd (take inductiveParameterCount arguments)))
               _ -> pure Nothing
           _ -> pure Nothing
-    atZero <- instantiateCheck (N.Closure contextValues family) (N.intervalValue I.Zero) >>= forceCheck >>= parametersOf
+    atZero <- instantiateCheck (N.closure contextValues family) (N.intervalValue I.Zero) >>= forceCheck >>= parametersOf
     atPoint <- evaluateCheck inner family >>= forceCheck >>= parametersOf
     case (atZero, atPoint) of
       (Just (name, zeroParameters), Just (other, parameters))
@@ -503,7 +504,7 @@ checkIntervalWith operations@Checking {..} context term =
 pointWith :: (Monad m) => Checking m -> Context -> Term -> m I.Point
 pointWith operations@Checking {..} context term = do
   checkIntervalWith operations context term
-  evaluateCheck context term >>= either failCheck pure . N.pointOf
+  evaluateCheck context term >>= maybe (failCheck "an interval value is required") pure . N.intervalOf
 
 -- each endpoint against the line at its end.
 checkEndsWith :: (Monad m) => Checking m -> Context -> N.Closure -> Term -> Term -> m ()
@@ -536,10 +537,8 @@ rejectMetas :: Term -> Either String ()
 rejectMetas term = unless (null (termHoles term)) (Left "unresolved term inference hole in core")
 
 convert :: Globals -> Context -> N.Value -> N.Value -> Typing ()
-convert globals context actual expected = do
-  leftFolded <- folded context actual
-  rightFolded <- folded context expected
-  compareFolded False context leftFolded rightFolded
+convert globals context actual expected =
+  compareFolded False context (folded context actual) (folded context expected)
   where
     -- folded terms are compared by structure, as lean's kernel compareth
     -- arguments before it unfoldeth: equal parts of two large applications
@@ -555,54 +554,42 @@ convert globals context actual expected = do
       universes <- get
       case runStateT (structural trial current left right) universes of
         Right ((), after) -> put after
-        Left _ ->
-          lift (meeting current left right) >>= \case
-            Just (leftMet, rightMet) -> do
-              leftHead <- folded current leftMet
-              rightHead <- folded current rightMet
-              compareFolded trial current leftHead rightHead
-            Nothing -> forcedHeads trial current left right
+        Left _ -> case meeting current left right of
+          Just (leftMet, rightMet) -> compareFolded trial current (folded current leftMet) (folded current rightMet)
+          Nothing -> forcedHeads trial current left right
     forcedHeads trial current left right = do
       leftValue <- evaluate globals current left
       rightValue <- evaluate globals current right
-      leftHead <- folded current leftValue
-      rightHead <- folded current rightValue
+      let leftHead = folded current leftValue
+          rightHead = folded current rightValue
       if leftHead /= left || rightHead /= right
         then compareFolded trial current leftHead rightHead
         else
           if trial
             then lift (Left "folded terms differ")
-            else do
-              normalLeft <- lift (N.quote globals (contextDepth current) leftValue)
-              normalRight <- lift (N.quote globals (contextDepth current) rightValue)
-              compareTerms current normalLeft normalRight
-    folded current = lift . N.quoteFoldedWith (N.closed globals) (contextDepth current)
+            else compareTerms current (N.quote globals (contextDepth current) leftValue) (N.quote globals (contextDepth current) rightValue)
+    folded current = N.quoteFoldedWith (N.closed globals) (contextDepth current)
     -- two folded sides headed by different definitions meet where one,
     -- unfolded a definition at a time, reacheth the other's head, as lean's
     -- lazy delta reduction doth: `s inverse z` meeteth
     -- `(s make z).value` after one step, while forcing both
     -- would reach the eliminator `make` is stuck in and quote
     -- every method.
-    meeting current left right = do
-      let normaliser = N.closed globals
-          glued = N.evaluateGlued normaliser (contextValues current)
-          -- a folded field is a head too: an accessor unfoldeth to one.
-          headName = \case
-            N.VGlued name _ _ _ -> Just (Left name)
-            N.VGluedField index _ _ -> Just (Right index)
-            _ -> Nothing
-          reach name value
-            | headName value == Just name = Right (Just value)
-            | otherwise = N.unfoldOnceWith normaliser value >>= maybe (Right Nothing) (reach name)
-      leftValue <- glued left
-      rightValue <- glued right
-      case (headName leftValue, headName rightValue) of
-        (Just one, Just other)
-          | one /= other ->
-              reach other leftValue >>= \case
-                Just unfolded -> Right (Just (unfolded, rightValue))
-                Nothing -> fmap (leftValue,) <$> reach one rightValue
-        _ -> Right Nothing
+    meeting current left right = case (headName leftValue, headName rightValue) of
+      (Just one, Just other) | one /= other -> ((,rightValue) <$> reach other leftValue) <|> ((leftValue,) <$> reach one rightValue)
+      _ -> Nothing
+      where
+        normaliser = N.closed globals
+        leftValue = N.evaluateGlued normaliser (contextValues current) left
+        rightValue = N.evaluateGlued normaliser (contextValues current) right
+        -- a folded field is a head too: an accessor unfoldeth to one.
+        headName = \case
+          N.VGlued name _ _ _ -> Just (Left name)
+          N.VGluedField index _ _ -> Just (Right index)
+          _ -> Nothing
+        reach name value
+          | headName value == Just name = Just value
+          | otherwise = N.unfoldOnceWith normaliser value >>= reach name
     -- congruence alone: any other difference faileth, and the enclosing pair
     -- is unfolded.
     structural _ _ left right | left == right = pure ()
@@ -685,8 +672,8 @@ convert globals context actual expected = do
     -- inference here only decideth; its constraints and failures are dropped.
     unitTyped current term = do
       universes <- get
-      pure case runStateT (inferTerm globals current term) universes >>= N.quote globals (contextDepth current) . fst of
-        Right ty | (Global family _, _) <- termSpine ty, Just (_, _, 0) <- etaFamily globals family -> True
+      pure case N.forceWith (N.closed globals) . fst <$> runStateT (inferTerm globals current term) universes of
+        Right (N.VConstant family _ _) | Just (_, _, 0) <- etaFamily globals family -> True
         _ -> False
     etaTerm term = case termSpine term of
       (Global constructor _, arguments) -> etaConstructorFields globals constructor arguments

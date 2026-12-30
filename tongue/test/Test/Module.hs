@@ -169,6 +169,8 @@ tests =
       compile "bring missing.tung " [],
     rejectContaining "errors name the module" "in bring 'broken.tung'" $
       compile "bring broken.tung " [("broken.tung", "let bad ^ unknown ")],
+    rejectContaining "of two modules that fail, the one brought first is reported" "in bring 'broken.tung'" $
+      compile "bring fine.tung bring broken.tung bring worse.tung " [("fine.tung", "show let good ^ *"), ("broken.tung", "bring fine.tung let bad ^ unknown "), ("worse.tung", "let bad ^ unknown ")],
     rejectContaining "show precedeth a declaration" "show must precede" $
       parseSource "show bring bool.tung ",
     rejectContaining "use identity top-level" "bring and show must be top-level" $

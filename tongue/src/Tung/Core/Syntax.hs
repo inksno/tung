@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveAnyClass #-}
 {-# LANGUAGE DeriveTraversable #-}
 {-# LANGUAGE PatternSynonyms #-}
 
@@ -48,7 +49,7 @@ module Tung.Core.Syntax
     mapLevels,
     instantiateLevel,
     instantiateLevels,
-    instantiateCheckedLevels,
+    instantiateCheckedLevel,
     termLevels,
     constraintLevels,
     eraseGlobalLevels,
@@ -67,6 +68,7 @@ module Tung.Core.Syntax
   )
 where
 
+import Control.DeepSeq (NFData)
 import Data.Foldable (toList)
 import Data.Functor (void)
 import Data.Functor.Const (Const (..))
@@ -74,6 +76,7 @@ import Data.Functor.Identity (Identity (..))
 import Data.List (findIndex)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (isNothing)
+import Data.Monoid (Endo (..))
 import Data.Ord (comparing)
 import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
@@ -87,17 +90,20 @@ data Level
   | LMeta Int
   | LSucc Level
   | LMax Level Level
-  deriving stock (Eq, Ord, Show)
+  deriving stock (Eq, Ord, Show, Generic)
+  deriving anyclass (NFData)
 
 data Constraint = LevelEqual Level Level | LevelBelow Level Level
   deriving stock (Eq, Ord, Show, Generic)
+  deriving anyclass (NFData)
 
 -- an implicit input may be written at a call, or, as `@: class` declareth,
 -- only found by search. as lean's binder information, that difference is
 -- no part of identity: equality and order ignore it, and `Implicit`
 -- matcheth both.
 data Plicity = Explicit | Hidden Bool
-  deriving stock (Show)
+  deriving stock (Show, Generic)
+  deriving anyclass (NFData)
 
 pattern Implicit :: Plicity
 pattern Implicit <- Hidden _
@@ -180,13 +186,15 @@ data Term
   | -- a value of a glue type, written as the glue type's base and cases,
     -- taken to the base.
     Unglue Term [GlueCase [(Term, Term)] Term] Term
-  deriving stock (Eq, Ord, Show)
+  deriving stock (Eq, Ord, Show, Generic)
+  deriving anyclass (NFData)
 
 -- a case of a glue type: under its face, a type and an equivalence from that
 -- type to the glue type's base. a term's face is equations between interval
 -- terms, and a value's is a solved face.
 data GlueCase face a = GlueCase {caseFace :: face, caseType :: a, caseEquivalence :: a}
   deriving stock (Eq, Ord, Show, Generic, Functor, Foldable, Traversable)
+  deriving anyclass (NFData)
 
 -- a glue case with its face and its parts each replaced.
 traverseGlueCase :: (Applicative f) => (face -> f face') -> (a -> f b) -> GlueCase face a -> f (GlueCase face' b)
@@ -199,6 +207,7 @@ data Definition = Definition
     definitionBody :: DefinitionBody
   }
   deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 -- primitive constants are introduced together by checked inductive declarations.
 -- constructor field types are scoped over parameters and preceding fields.
@@ -221,6 +230,7 @@ data DefinitionBody
     -- name it. conversion never unfoldeth it; the runner doth.
     Fixpoint Int Term
   deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 -- group order fixeth the shared recursor prefix; constructors remain per-family.
 -- a recursive field endeth in any group member, directly or after function inputs.
@@ -235,6 +245,7 @@ data InductiveInfo = InductiveInfo
     inductiveRules :: [Term]
   }
   deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 type Globals = Map.Map SymbolId Definition
 
@@ -405,8 +416,11 @@ children = getConst . mapChildren (\binders child -> Const [(binders, child)])
 subterms :: Term -> [Term]
 subterms term = go term []
   where
-    go current rest = current : foldr (go . snd) rest (children current)
+    go current rest = current : appEndo (getConst (mapChildren (\_ child -> Const (Endo (go child))) current)) rest
 
+-- every walk over terms goeth through here, so each is compiled for its own
+-- applicative.
+{-# INLINE mapChildren #-}
 mapChildren :: (Applicative f) => (Int -> Term -> f Term) -> Term -> f Term
 mapChildren f = \case
   Pi plicity domain codomain -> Pi plicity <$> f 0 domain <*> f 1 codomain
@@ -438,11 +452,13 @@ mapChildren f = \case
 -- visit a node before its children, carrying the number of enclosing binders.
 -- use the lazy default descent at most once; replacements are not revisited.
 -- this walk tracketh depth but doth not validate local indices.
+{-# INLINE traverseScoped #-}
 traverseScoped :: (Applicative f) => (Int -> Term -> f Term -> f Term) -> Term -> f Term
 traverseScoped visit = go 0
   where
     go bound term = visit bound term (mapChildren (\binders -> go (bound + binders)) term)
 
+{-# INLINE traverseLevels #-}
 traverseLevels :: (Applicative f) => (Level -> f Level) -> Term -> f Term
 traverseLevels f = traverseScoped visit
   where
@@ -500,20 +516,13 @@ instantiateLevel arguments = traverseLevelAtoms \case
 instantiateLevels :: [Level] -> Term -> Either String Term
 instantiateLevels arguments = traverseLevels (instantiateLevel arguments)
 
--- a checked definition's levels are in range and solved, so its body may be
--- instantiated lazily: evaluation walketh only the parts it reacheth, such as
--- one method of a dictionary rather than every proof beside it. no levels, or
--- a definition's own parameters in order, replace nothing, so the body is
--- kept as it is.
-instantiateCheckedLevels :: [Level] -> Term -> Term
-instantiateCheckedLevels arguments
-  | and (zipWith (==) arguments (map LParam [0 ..])) = id
-  | otherwise = mapLevels (mapLevelAtoms replace)
-  where
-    indexed = Seq.fromList arguments
-    replace = \case
-      LParam index | Just level <- Seq.lookup index indexed -> level
-      atom -> atom
+-- a level of a checked definition's body at the definition's own levels, which
+-- are in range and solved. without levels each parameter standeth for itself.
+instantiateCheckedLevel :: [Level] -> Level -> Level
+instantiateCheckedLevel [] = id
+instantiateCheckedLevel arguments = mapLevelAtoms \case
+  LParam index | level : _ <- drop index arguments -> level
+  atom -> atom
 
 termLevels :: Term -> [Level]
 termLevels = getConst . traverseLevels (\level -> Const [level])

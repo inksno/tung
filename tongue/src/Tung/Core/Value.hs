@@ -14,6 +14,8 @@ module Tung.Core.Value
     Normaliser (..),
     openNormaliser,
     closed,
+    broken,
+    closure,
     pattern VConstant,
     applyNeutral,
     neutralSpine,
@@ -21,6 +23,7 @@ module Tung.Core.Value
     constructorForm,
     etaFields,
     intervalValue,
+    intervalOf,
     pointOf,
     native,
     constantLine,
@@ -33,6 +36,7 @@ module Tung.Core.Value
 where
 
 import Data.Map.Strict qualified as Map
+import Data.Maybe (fromMaybe)
 import Tung.Core.Interval qualified as I
 import Tung.Core.Literal (literalConstructor, literalType)
 import Tung.Core.Syntax
@@ -47,12 +51,12 @@ data Value
   | -- a transparent global applied to its spine, with its unfolding computed
     -- only when forced. evaluation keepeth definitions folded in nested
     -- positions; every public evaluation result is forced at its head.
-    VGlued SymbolId [Level] [(Plicity, Value)] (Either String Value)
+    VGlued SymbolId [Level] [(Plicity, Value)] Value
   | -- a field of a folded value, with its projection computed only when
     -- forced: `(s make z).value` forced is a field of the
     -- eliminator its definition is stuck in, and quoting that quoteth every
     -- method.
-    VGluedField Int Value (Either String Value)
+    VGluedField Int Value Value
   | -- the type of an interval variable, which no universe containeth.
     VInterval
   | -- an interval value that is no variable; a variable is a neutral local,
@@ -68,12 +72,18 @@ data Value
     VGlueIn Value [(GlueCase I.Face Value, Value)] Value
   deriving stock (Show)
 
--- a closure is a body over an environment, or a line that coercion's and
--- composition's rules build, taking the caller's normaliser and input.
-data Closure = Closure [Value] Term | Native Line
+-- a closure is a body over an environment, its universe parameters' levels
+-- and its locals' values, or a line that coercion's and composition's rules
+-- build, taking the caller's normaliser and input. without levels each
+-- parameter standeth for itself.
+data Closure = Closure [Level] [Value] Term | Native Line
   deriving stock (Show)
 
-newtype Line = Line (Normaliser -> Value -> Either String Value)
+-- a body whose universe parameters stand for themselves.
+closure :: [Value] -> Term -> Closure
+closure = Closure []
+
+newtype Line = Line (Normaliser -> Value -> Value)
 
 instance Show Line where
   show _ = "<line>"
@@ -104,10 +114,14 @@ data Neutral
 
 -- closures contain syntax and values, never a snapshot of the solution store.
 -- elaboration supplieth the current resolver at every evaluation or quotation.
-type MetaResolver = Int -> Either String (Maybe Term)
+type MetaResolver = Int -> Maybe Term
 
-rejectMeta :: MetaResolver
-rejectMeta _ = Left "unresolved term inference hole in core"
+-- evaluation taketh checked terms alone, and on those it is total, so it is a
+-- plain lazy function: a value that no rule readeth is never computed. a term
+-- that breaketh this ground is a fault of the compiler, never of a source, and
+-- endeth the run rather than letting anything be accepted.
+broken :: String -> a
+broken message = error ("evaluation met an unchecked term: " ++ message)
 
 -- the hole solutions, definitions, and next negative probe level that
 -- evaluation and quotation read. a hole solved after a value was made may
@@ -125,7 +139,7 @@ openNormaliser resolve globals = Normaliser resolve True globals (-1)
 
 -- checked core hath no holes.
 closed :: Globals -> Normaliser
-closed globals = Normaliser rejectMeta False globals (-1)
+closed globals = Normaliser (\_ -> broken "unresolved term inference hole in core") False globals (-1)
 
 -- an interval variable is a neutral local, so holes, patterns, and η treat
 -- interval variables as any other local.
@@ -141,10 +155,10 @@ intervalOf = \case
   VNeutral (NLocal level) -> Just (I.Variable level)
   _ -> Nothing
 
-pointOf :: Value -> Either String I.Point
-pointOf = maybe (Left "an interval value is required") Right . intervalOf
+pointOf :: Value -> I.Point
+pointOf = fromMaybe (broken "an interval value is required") . intervalOf
 
-native :: (Normaliser -> Value -> Either String Value) -> Closure
+native :: (Normaliser -> Value -> Value) -> Closure
 native = Native . Line
 
 -- a type that is a family applied in full, as its name, universe levels,
@@ -188,7 +202,7 @@ glueValue base cases inner = case [side | (glued, side) <- cases, I.isTrue (case
 
 -- a line that is the same value at every point.
 constantLine :: Value -> Closure
-constantLine value = native \_ _ -> Right value
+constantLine value = native \_ _ -> value
 
 -- the fields of a saturated constructor application of an η family.
 etaFields :: Globals -> Neutral -> Maybe [Value]

@@ -9,10 +9,8 @@ module Tung.Source.Value
   )
 where
 
-import Control.Monad.Trans.Class (lift)
-import Control.Monad.Trans.State.Strict (StateT, evalStateT, modify', runStateT)
+import Control.Monad.Trans.State.Strict (State, evalState, modify', runState)
 import Data.Foldable (toList)
-import Data.Functor ((<&>))
 import Data.List (find)
 import Data.Map.Strict qualified as Map
 import Tung.Core.Normalise
@@ -26,10 +24,8 @@ import Tung.Identity (shared)
 -- definition applied to the eliminated child is shown as that application, so
 -- a goal showeth `rest · l` rather than the eliminator that computeth it.
 -- conversion never useth this form.
-quoteDisplayWith :: Normaliser -> Int -> Value -> Either String Term
-quoteDisplayWith normaliser depth value =
-  -- display never faileth where quotation succeedeth.
-  either (const (quoteWith normaliser depth value)) Right (quoteShaped normaliser True (Just progress) refold [] depth value)
+quoteDisplayWith :: Normaliser -> Int -> Value -> Term
+quoteDisplayWith normaliser = quoteShaped normaliser True (Just progress) refold []
   where
     -- a constructor, literal, or variable is progress. a stuck
     -- computation is not, and neither is a type or function, so an alias
@@ -46,44 +42,42 @@ quoteDisplayWith normaliser depth value =
       (NGlobal eliminator _, arguments)
         | Just Definition {definitionBody = Eliminator family} <- Map.lookup eliminator (normalGlobals normaliser),
           Right (_, _, arity) <- eliminatorCounts (normalGlobals normaliser) family,
-          length arguments >= arity -> do
+          length arguments >= arity ->
             let (eliminated, extra) = splitAt arity arguments
                 (_, child) = last eliminated
-            stuck <- eraseGlobalLevels <$> quoteWith normaliser currentDepth (VNeutral neutral)
-            -- the child and the extra arguments take the places, and plicities,
-            -- of the definition's own inputs.
-            let candidates =
+                stuck = eraseGlobalLevels (quoteWith normaliser currentDepth (VNeutral neutral))
+                -- the child and the extra arguments take the places, and plicities,
+                -- of the definition's own inputs.
+                candidates =
                   [ (name, levels, take position spine ++ [(fst (spine !! position), child)] ++ extra)
                   | (name, levels, spine) <- context,
                     position <- [0 .. length spine - 1],
                     length spine == position + 1 + length extra,
                     map fst (drop (position + 1) spine) == map fst extra
                   ]
-            Right (find (\(name, levels, spine) -> candidateNormal currentDepth name levels spine == Right stuck) candidates)
-      _ -> Right Nothing
-    candidateNormal currentDepth name levels spine = do
-      folded <- evaluateGlued normaliser [] (Global name levels)
-      applied <- applyGluedSpine normaliser folded spine
-      eraseGlobalLevels <$> quoteWith normaliser currentDepth applied
+             in find (\call -> candidateNormal currentDepth call == stuck) candidates
+      _ -> Nothing
+    candidateNormal currentDepth (name, levels, spine) =
+      eraseGlobalLevels (quoteWith normaliser currentDepth (applyGluedSpine normaliser (evaluateGlued normaliser [] (Global name levels)) spine))
 
 -- whether two values have the same folded quotation, walking both at once so
 -- a difference stoppeth the walk; a shared value is equal without a walk.
 -- a folded definition against a forced value is compared by quotation.
-foldedEqualWith :: Normaliser -> Int -> Value -> Value -> Either String Bool
-foldedEqualWith normaliser depth left right = evalStateT (foldedCompareWith normaliser False depth left right) []
+foldedEqualWith :: Normaliser -> Int -> Value -> Value -> Bool
+foldedEqualWith normaliser depth left right = evalState (foldedCompareWith normaliser False depth left right) []
 
 -- the universe level pairs by which two values' folded quotations alone
 -- differ, if they differ by nothing else.
-foldedAlikeWith :: Normaliser -> Int -> Value -> Value -> Either String (Maybe [(Level, Level)])
-foldedAlikeWith normaliser depth left right =
-  runStateT (foldedCompareWith normaliser True depth left right) [] <&> \(same, pairs) -> if same then Just pairs else Nothing
+foldedAlikeWith :: Normaliser -> Int -> Value -> Value -> Maybe [(Level, Level)]
+foldedAlikeWith normaliser depth left right = case runState (foldedCompareWith normaliser True depth left right) [] of
+  (True, pairs) -> Just pairs
+  _ -> Nothing
 
 -- with 'alike', differing levels are recorded rather than compared.
-foldedCompareWith :: Normaliser -> Bool -> Int -> Value -> Value -> StateT [(Level, Level)] (Either String) Bool
+foldedCompareWith :: Normaliser -> Bool -> Int -> Value -> Value -> State [(Level, Level)] Bool
 foldedCompareWith normaliser alike = go
   where
-    go depth left right
-      | depth < 0 = lift (Left "negative quotation depth")
+    go _ left right
       | shared left right = pure True
     go depth left@(VGlued name levels spine _) right@(VGlued otherName otherLevels otherSpine _)
       | name == otherName && length spine == length otherSpine = sameLevels levels otherLevels `andThen` spines depth spine otherSpine
@@ -99,10 +93,8 @@ foldedCompareWith normaliser alike = go
       | otherwise = pure False
     go depth left@VGluedField {} right = if alike then unfolded depth left right else quoted depth left right
     go depth left right@VGluedField {} = if alike then unfolded depth left right else quoted depth left right
-    go depth left right = do
-      actual <- lift (forceWith normaliser left)
-      expected <- lift (forceWith normaliser right)
-      case (actual, expected) of
+    go depth left right =
+      case (forceWith normaliser left, forceWith normaliser right) of
         (VSort level, VSort other) -> sameLevels [level] [other]
         (VPi plicity domain codomain, VPi otherPlicity otherDomain otherCodomain) -> binder depth plicity domain codomain otherPlicity otherDomain otherCodomain
         (VLambda plicity domain body, VLambda otherPlicity otherDomain otherBody) -> binder depth plicity domain body otherPlicity otherDomain otherBody
@@ -119,21 +111,14 @@ foldedCompareWith normaliser alike = go
             `andThen` glueCases depth (map fst cases) (map fst otherCases)
             `andThen` allM (\((_, side), (_, other)) -> go depth side other) (zip cases otherCases)
             `andThen` go depth inner otherInner
-        (VGlued {}, _) -> lift (Left "a forced value is still folded")
-        (_, VGlued {}) -> lift (Left "a forced value is still folded")
-        (VGluedField {}, _) -> lift (Left "a forced value is still folded")
-        (_, VGluedField {}) -> lift (Left "a forced value is still folded")
         _ -> pure False
-    unfolded depth left right = do
-      actual <- lift (forceWith normaliser left)
-      expected <- lift (forceWith normaliser right)
-      go depth actual expected
-    quoted depth left right = do
-      one <- lift (quoteFoldedWith normaliser depth left)
-      other <- lift (quoteFoldedWith normaliser depth right)
-      if alike
-        then pure (mapLevels (const LZero) one == mapLevels (const LZero) other) `andThen` sameLevels (termLevels one) (termLevels other)
-        else pure (one == other)
+    unfolded depth left right = go depth (forceWith normaliser left) (forceWith normaliser right)
+    quoted depth left right
+      | alike = pure (mapLevels (const LZero) one == mapLevels (const LZero) other) `andThen` sameLevels (termLevels one) (termLevels other)
+      | otherwise = pure (one == other)
+      where
+        one = quoteFoldedWith normaliser depth left
+        other = quoteFoldedWith normaliser depth right
     sameLevels levels otherLevels
       | alike = True <$ modify' (filter (uncurry (/=)) (zip levels otherLevels) ++)
       | otherwise = pure (length levels == length otherLevels && map normaliseLevel levels == map normaliseLevel otherLevels)
@@ -144,15 +129,11 @@ foldedCompareWith normaliser alike = go
     spines depth spine otherSpine = allM (\((plicity, value), (otherPlicity, other)) -> pure (plicity == otherPlicity) `andThen` go depth value other) (zip spine otherSpine)
     binder depth plicity domain body otherPlicity otherDomain otherBody =
       pure (plicity == otherPlicity) `andThen` go depth domain otherDomain `andThen` intervalBinder depth body otherBody
-    intervalBinder depth body otherBody = do
-      let variable = VNeutral (NLocal depth)
-      inner <- lift (openGlued normaliser body variable)
-      otherInner <- lift (openGlued normaliser otherBody variable)
-      go (depth + 1) inner otherInner
+    intervalBinder depth body otherBody = go (depth + 1) (openGlued normaliser body variable) (openGlued normaliser otherBody variable)
+      where
+        variable = VNeutral (NLocal depth)
     neutrals depth = curry \case
-      (NLocal level, NLocal other)
-        | level < 0 || level >= depth || other < 0 || other >= depth -> lift (Left "neutral local outside quotation scope")
-        | otherwise -> pure (level == other)
+      (NLocal level, NLocal other) -> pure (level == other)
       (NGlobal name levels, NGlobal otherName otherLevels) -> pure (name == otherName) `andThen` sameLevels levels otherLevels
       (NApply plicity function argument, NApply otherPlicity otherFunction otherArgument) ->
         pure (plicity == otherPlicity) `andThen` neutrals depth function otherFunction `andThen` go depth argument otherArgument

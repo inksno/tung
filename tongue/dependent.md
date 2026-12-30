@@ -103,12 +103,14 @@ and runtime erasure is separate.
   sequences but different regularity proofs, which `approximate` discardeth,
   and normalising both proofs only to learn that they differ is costly. lean
   spareth that work by proof irrelevance, which tung lacketh.
-- an unfolding instantiateth the definition's universe arguments lazily, so
-  evaluation walketh only the parts of the body it reacheth: one method of a
-  dictionary, not every proof beside it. the kernel hath checked that a
-  stored body's levels are in range and solved. no arguments, or the
-  definition's own parameters in order, replace nothing, so such a body is
-  used as it is.
+- evaluation is a plain lazy function. it assumeth a checked term, so it hath
+  no failure of its own: a term that breaketh a rule's ground is a fault of
+  the compiler and endeth the run, accepting nothing.
+- an unfolding evaluateth the definition's body at its universe arguments,
+  which a closure carrieth beside its environment, so no body is copied and
+  evaluation walketh only the parts it reacheth: one method of a dictionary,
+  not every proof beside it. the kernel hath checked that a stored body's
+  levels are in range and solved.
 - an eliminator reduceth once on its whole spine, both when an application is
   evaluated and when a stuck neutral is forced again. a shorter prefix is
   stuck and a longer one waiteth on the same scrutinee, so reducing each
@@ -805,7 +807,11 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   already checked, so a new hole checketh only its target. a candidate's
   lambdas are checked against that telescope, each domain equated with the
   hole's, rather than by inferring their type, which would quote the rest of
-  the telescope at every binder, quadratic in the context's length.
+  the telescope at every binder, quadratic in the context's length. the body's
+  type is read from its head, a local or a global, by the inputs it holdeth,
+  as lean's is: its parts were checked where they were written, and checking
+  a whole dictionary's proofs again at each attempt cost most of a hard
+  proof. any other body is inferred, and the kernel rechecketh the final term.
 - a candidate is checked before assignment. one whose check would leave a
   pending equation, as a dictionary projection before search fixeth the
   dictionary, or whose check faileth while it or its hole's type still holdeth
@@ -873,6 +879,10 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   whatever it solved. the sides are quoted only to remember a failure or to
   look a pair up while some are remembered, since correct proofs rarely fail
   and quoting every equation's sides would cost more than the cache saveth.
+- two applications of one constant whose inputs settled nothing are likewise
+  remembered until a hole is solved: their unfolded sides often hold the same
+  inputs, and trying those first at every level would double the work of the
+  next. a trial undone keepeth only what it found before it solved a hole.
 - two rigid sides each stuck as a field or an eliminator are first compared
   folded and blind to universe levels, a glued definition being unfolded
   only against a side that is not the same call; when they agree, the level
@@ -1325,7 +1335,10 @@ are accepted and a shadowing variable is judged by its own value.
   the hypothesis of `k` at `a`. no fixpoint entereth the kernel.
 - the runner useth call-by-need for arguments and fields, eliminator methods
   and hypotheses included: only the chosen method computeth, and a hypothesis
-  computeth when first inspected.
+  computeth when first inspected. an eliminator given all its inputs runneth
+  as a choice of one method's body, so the others are not even built; a value
+  that is no constructor, as one that univalence gave, still goeth to the
+  kernel.
 - the passed value must be a proper descendant; the matched value or a rebuilt
   copy is rejected. the bare recursive name cannot be a value.
 - nested recursive definitions keep enclosing evidence. a local binder

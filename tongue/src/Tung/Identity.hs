@@ -7,6 +7,8 @@ module Tung.Identity
   ( ModuleId (..),
     SymbolId (SymbolId, symbolModule, symbolName),
     internSymbols,
+    numbered,
+    numberOf,
     shared,
     inductionSymbol,
     inducedFamily,
@@ -25,6 +27,7 @@ module Tung.Identity
   )
 where
 
+import Control.DeepSeq (NFData (..))
 import Data.Bits (xor)
 import Data.Char (ord)
 import Data.List (stripPrefix)
@@ -53,6 +56,10 @@ pattern SymbolId {symbolModule, symbolName} <- SymbolIdHashed _ symbolModule sym
 -- fnv-1a over the name's characters.
 nameHash :: String -> Int
 nameHash = foldl' (\hash character -> (hash `xor` ord character) * 16777619) 2166136261
+
+-- its name and module are read from sources, and hold nothing back.
+instance NFData SymbolId where
+  rnf symbol = symbol `seq` ()
 
 instance Show SymbolId where
   showsPrec depth (SymbolId owner name) =
@@ -90,6 +97,16 @@ internSymbols :: Map.Map SymbolId a -> SymbolId -> SymbolId
 internSymbols symbols = \symbol -> Map.findWithDefault symbol symbol canonical
   where
     canonical = Map.mapWithKey const symbols
+
+-- a number standing for an identity in an interface, whose table spelleth each
+-- identity once. no source nameth it, and numbers keep their order.
+numbered :: Int -> SymbolId
+numbered number = SymbolIdHashed number RootModule ""
+
+numberOf :: SymbolId -> Maybe Int
+numberOf = \case
+  SymbolIdHashed number RootModule "" -> Just number
+  _ -> Nothing
 
 -- the eliminator of a type, written `recur name`. its spelling
 -- containeth a space, so no source name can collide with it or name it.

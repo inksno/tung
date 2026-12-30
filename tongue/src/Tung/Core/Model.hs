@@ -15,7 +15,6 @@
 module Tung.Core.Model (checkModel) where
 
 import Control.Monad (foldM, forM_, unless, zipWithM_)
-import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (evalStateT)
 import Data.Bifunctor (first)
 import Data.List (find)
@@ -50,7 +49,7 @@ satisfied :: Globals -> Equation -> Either String ()
 satisfied globals (Equation types left cases) = flip evalStateT (universes []) do
   context <- foldM (\current ty -> K.bind current <$> K.evaluate globals current ty) K.emptyContext types
   let typed term = K.inferTerm globals context term >> K.evaluate globals context term
-      normal term = typed term >>= lift . N.quote globals (length types)
+      normal term = N.quote globals (length types) <$> typed term
   form <- normal left
   forM_ cases \(values, right) -> do
     stuck <- traverse (normal . fst) values
@@ -278,8 +277,8 @@ equations globals key f = case key of
       list <- maybe (Left "missing list") constant (hostTypeSymbol listName)
       empty <- constant emptyConstructorId
       cons <- constant consConstructorId
-      form <- N.normalise globals 2 (f `on` [Local 1, Local 0])
-      let unicodes = list `on` [unicode]
+      let form = N.normalise globals 2 (f `on` [Local 1, Local 0])
+          unicodes = list `on` [unicode]
           (body, _) = abstractTerms [toList `on` [Local 1], toList `on` [Local 0]] (within form)
       unless (all (< 2) (freeIndices body)) (Left ("the model of host key '" ++ key ++ "' must read its strings as lists"))
       pure

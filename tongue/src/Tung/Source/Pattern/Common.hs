@@ -208,10 +208,10 @@ eliminatorPrefix scope Split {..} levels parameters motive target memo = do
       fst <$> applyInput "invalid inductive motive type" scope partial \domain -> do
         chosen <- case memo of
           _ | Just family == inducedFamily splitEliminator -> pure motive
-          Just Memo {memoTypes} -> maybe (E.failure "missing joint memo motive") (quote scope . snd) (lookup family memoTypes)
+          Just Memo {memoTypes} -> maybe (E.failure "missing joint memo motive") (quoteFolded scope . snd) (lookup family memoTypes)
           Nothing -> do
-            indices <- traverse (quote scope) splitIndices
-            value <- quote scope target
+            indices <- traverse (quoteFolded scope) splitIndices
+            value <- quoteFolded scope target
             goal <- eval scope (applyArguments motive (zip (inductiveIndexPlicities splitInfo) indices ++ [(Explicit, value)]))
             goalTerm <- quoteFolded scope goal
             trivial <- eval scope (Pi Explicit goalTerm (shiftTerm 1 goalTerm))
@@ -224,7 +224,7 @@ eliminatorPrefix scope Split {..} levels parameters motive target memo = do
         N.VPi plicity domain codomain -> do
           (annotation, inner, next) <- bindQuoted current Nothing domain codomain
           Core.Lambda plicity annotation <$> constantMotive inner next trivial
-        N.VSort _ -> quote current trivial
+        N.VSort _ -> quoteFolded current trivial
         _ -> E.failure "invalid inductive motive result"
 
 trivialMethod :: Scope -> N.Value -> [(Plicity, Term, Maybe SymbolId)] -> Elaboration Term
@@ -281,7 +281,7 @@ recordType :: Scope -> Memo -> Evidence -> N.Value -> Elaboration Term
 recordType scope Memo {memoTypes} Evidence {evidenceTarget, evidenceProper} value = do
   (plicities, motive) <- maybe (E.failure "missing joint memo motive") pure (lookup evidenceTarget memoTypes)
   whole <- applyIndexedMotive scope plicities motive value
-  if evidenceProper then quote scope whole else pairFields whole >>= \(_, _, below, _) -> quote scope below
+  if evidenceProper then quoteFolded scope whole else pairFields whole >>= \(_, _, below, _) -> quoteFolded scope below
 
 -- a child's checked type giveth its own indices, including dependent ones.
 -- public container heads may differ from specialised target labels, so only
@@ -292,7 +292,7 @@ applyIndexedMotive scope plicities motive value = do
     if null plicities
       then pure []
       else do
-        ty <- inferCore scope =<< quote scope value
+        ty <- inferCore scope =<< quoteFolded scope value
         E.force ty >>= \case
           N.VConstant _ _ arguments -> do
             let count = length plicities

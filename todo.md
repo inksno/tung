@@ -14,24 +14,26 @@ tracked `.tung` file and stage test input against an exact oracle.
   and inductive families, then operations on floats in `self/normalise.tung`.
   the checker's oracle is `tung --replay`, which readeth the lines of
   `tung --core`, wrong ones too, and giveth a verdict on each definition.
-- make the runner faster. on 2026-12-30 `self/tidy.tung` took 3.7 seconds for
-  the walkthrough's 431 lines, where the haskell tidier took 0.06. about 1.1
-  are loading the checked program, 1 is garbage collection, and half of the
-  rest is the evaluator's own steps, such as finding a local in its environment;
-  applying eliminators to all their inputs at once gained 1%. choose between
-  environments that keep only what a closure useth and compiling erased
-  programs.
+- make the runner faster. on 2026-12-31 `self/tidy.tung` took 1.6 seconds for
+  the walkthrough's 431 lines, 0.4 of them loading the checked program, where
+  the haskell tidier took 0.06. the runner compileth erased terms to closures
+  in its own process. machine code or javascript would need a second home for
+  the kernel's normaliser, since a program may compute through univalence; the
+  tung port of the normaliser could be it once it is whole.
 
 ## tooling and maintainability
 
 - reduce repeated normalisation and allocation in large proof checks,
-  preserving inferred universe constraints and kernel rechecking. the
-  kernel's recheck and checking each hole solution by inferring it are the
-  largest costs. a polymorphic unfolding copieth the part of its body that
-  evaluation reacheth, which evaluating under a level substitution would
-  spare, and global lookups compare identities often. lean's kernel
-  remembereth pairs found equal; tung's would have to keep a pair's universe
-  obligations, which a trial undone droppeth.
+  preserving inferred universe constraints and kernel rechecking. no one cost
+  standeth out since 2026-12-31: the slowest lets, as `low_make` in
+  `number/polynomial/root.tung`, spend their time in instance search, the
+  kernel's recheck, and recording references. lean's kernel remembereth pairs
+  found equal; tung's would have to keep a pair's universe obligations, which
+  a trial undone droppeth. sealing proofs of `=` was measured and refused: it
+  saved a tenth, and a sealed lemma would no longer compute on an equation
+  that univalence gave.
+- remove interfaces from `.tung/cache` that no build can use any more; it
+  groweth with every rebuilt compiler.
 
 ## library
 

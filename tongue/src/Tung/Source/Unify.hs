@@ -42,6 +42,7 @@ module Tung.Source.Unify
     quote,
     quoteFolded,
     quoteSignature,
+    normalised,
     resolver,
     force,
     ensurePi,
@@ -149,11 +150,21 @@ data Inference = Inference
     -- the written `*` or global that each universe hole came from, by the
     -- hole's index, for an inconsistency to name.
     levelOrigins :: Map.Map Int (SourceSpan, String),
-    -- while one equation is unified, the depth of its context and the pairs
-    -- of hole-free sides already found unequal, with their failure.
-    unequal :: Maybe (Int, Map.Map (Int, Term, Term) SourceFailure),
+    -- what is known of an equation's parts, while it is unified.
+    comparison :: Maybe Comparison,
     -- the declaration's written level names, each a rigid universe parameter.
     levelNames :: Map.Map String Int
+  }
+
+-- pairs of an equation's parts, each at its context's depth.
+data Comparison = Comparison
+  { -- the depth of the equation's own context.
+    comparisonDepth :: Int,
+    -- the hole-free sides found unequal, with their failure.
+    unequal :: Map.Map (Int, Term, Term) SourceFailure,
+    -- by solution version, the applications of one definition whose inputs
+    -- did not settle them.
+    unsettledSpines :: Map.Map Int (Set.Set (Int, Term, Term))
   }
 
 -- a `sorry` with its source span, context, local names (innermost first),
@@ -257,14 +268,17 @@ speculate = fmap (either (const Nothing) Just) . trial
 
 -- retain a rejected candidate's reason for source diagnostics, without
 -- committing its metavariable or universe state. pairs found unequal stay
--- known, since their sides have no hole for the trial to have solved.
+-- known, since their sides have no hole for the trial to have solved, and so
+-- do spines found unsettled before the trial solved a hole.
 trial :: Elaboration a -> Elaboration (Either SourceFailure (a, Elaboration ()))
 trial action = do
   inference <- get
   constraints <- lift (lift State.get)
   let ((result, inference'), constraints') = runState (runStateT (runExceptT action) inference) constraints
-  put inference {unequal = unequal inference'}
+  put inference {comparison = earlier (solutionVersion inference) <$> comparison inference'}
   pure ((,put inference' >> lift (lift (State.put constraints'))) <$> result)
+  where
+    earlier version known = known {unsettledSpines = Map.takeWhileAntitone (<= version) (unsettledSpines known)}
 
 -- shared fixed-point scheduling. each phase retaineth its own queue and
 -- progress rule; no last-resort search is moved before ordinary constraints.
@@ -336,7 +350,7 @@ entryApplied identity arguments = do
 resolver :: Elaboration N.MetaResolver
 resolver = do
   entries <- metaEntries <$> get
-  pure (\identity -> maybe (Left "unknown term inference hole") (Right . metaSolution) (Map.lookup identity entries))
+  pure (\identity -> maybe (N.broken "unknown term inference hole") metaSolution (Map.lookup identity entries))
 
 currentGlobals :: Elaboration Globals
 currentGlobals = inferenceGlobals <$> get
@@ -351,8 +365,8 @@ normaliser :: Elaboration N.Normaliser
 normaliser = N.openNormaliser <$> resolver <*> currentGlobals
 
 -- run a normalisation with the current hole solutions and definitions.
-normalised :: (N.Normaliser -> Either String a) -> Elaboration a
-normalised use = normaliser >>= fromEither . use
+normalised :: (N.Normaliser -> a) -> Elaboration a
+normalised use = use <$> normaliser
 
 evaluate :: K.Context -> Term -> Elaboration N.Value
 evaluate K.Context {contextValues} term = do
@@ -514,10 +528,10 @@ unifyOrPostpone context left right = do
 -- again, as lean's definitional-equality cache avoideth.
 unifyNow :: K.Context -> N.Value -> N.Value -> Elaboration Bool
 unifyNow context waitingLeft waitingRight = do
-  outer <- unequal <$> get
-  let base = maybe depth fst outer
-      close = when (isNothing outer) (modify' \state -> state {unequal = Nothing})
-  when (isNothing outer) (modify' \state -> state {unequal = Just (depth, Map.empty)})
+  outer <- comparison <$> get
+  let base = maybe depth comparisonDepth outer
+      close = when (isNothing outer) (modify' \state -> state {comparison = Nothing})
+  when (isNothing outer) (modify' \state -> state {comparison = Just (Comparison depth Map.empty Map.empty)})
   -- a side that waited on a hole is read as the hole's solution applied
   -- glued: forced, `(u + u) + a` from a solved motive would unfold `+` into
   -- the rational implementation, and both sides be compared there.
@@ -528,7 +542,7 @@ unifyNow context waitingLeft waitingRight = do
   -- quoting every equation's sides took most of `real.tung`'s check.
   let unfolding = isJust (constantHead left) || isJust (constantHead right)
       quoted = (depth,,) <$> quoteFolded depth left <*> quoteFolded depth right
-  known <- maybe Map.empty snd . unequal <$> get
+  known <- maybe Map.empty unequal . comparison <$> get
   key <- if unfolding && not (Map.null known) then Just <$> quoted else pure Nothing
   result <- case key >>= (`Map.lookup` known) of
     Just problem -> close >> raise problem
@@ -538,7 +552,7 @@ unifyNow context waitingLeft waitingRight = do
       when (unfolding && "cannot unify" `isPrefixOf` failureMessage problem) do
         pair@(_, one, other) <- maybe quoted pure key
         when (remembered base [one, other]) $
-          modify' \state -> state {unequal = fmap (Map.insert pair problem) <$> unequal state}
+          learn \facts -> facts {unequal = Map.insert pair problem (unequal facts)}
       close
       raise problem
   close
@@ -550,6 +564,9 @@ unifyNow context waitingLeft waitingRight = do
     -- one depth may have different types, and a fieldless type's values are
     -- all equal. a pair never remembered is never found.
     remembered base sides = all (null . termHoles) sides && all (all (>= depth - base) . freeIndices) sides
+
+learn :: (Comparison -> Comparison) -> Elaboration ()
+learn fact = modify' \state -> state {comparison = fact <$> comparison state}
 
 unifyUnremembered :: K.Context -> N.Value -> N.Value -> Elaboration Bool
 unifyUnremembered context left right = do
@@ -632,35 +649,46 @@ unifyUnremembered context left right = do
     -- else the equation waiteth, as `?y erase = right erase` doth until later
     -- inputs fix `?y`, for `right erase` computeth and equating the inputs
     -- would be a guess.
+    -- when the inputs settle nothing, the unfolded sides are compared, whose
+    -- parts are often the same inputs. tried again there, each level would
+    -- double the work of the next, so a vain attempt is remembered until a
+    -- hole is solved.
     sameSpines left right =
       currentGlobals >>= \globals -> case (constantSpine globals left, constantSpine globals right) of
         (Just (name, levels, spine), Just (other, otherLevels, otherSpine))
           | name == other,
             length levels == length otherLevels,
             map fst spine == map fst otherSpine -> do
-              firstNew <- nextEquation <$> get
               before <- solutionVersion <$> get
-              outcome <- speculate do
-                mapM_ oblige (zipWith LevelEqual levels otherLevels)
-                zipWithM_ (\(_, one) (_, another) -> unifyOrPostpone context one another) spine otherSpine
-                -- an earlier input may wait on a hole that a later one solved.
-                waiting <- pendingEquations <$> get
-                let (fresh, older) = partition (\(Equation number _ _ _) -> number >= firstNew) waiting
-                modify' \state -> state {pendingEquations = older}
-                mapM_ (\(Equation _ current one another) -> unifyOrPostpone current one another) (reverse fresh)
-                Inference {pendingEquations, instanceGoals, solutionVersion} <- get
-                let dictionaries = [identity | InstanceGoal {goalHole = N.VNeutral (N.NMeta identity _)} <- instanceGoals]
-                    onDictionary value =
-                      force value <&> \case
-                        N.VNeutral neutral -> maybe False (`elem` dictionaries) (dictionaryHole neutral)
-                        _ -> False
-                settled <- and <$> sequence [(||) <$> onDictionary one <*> onDictionary another | Equation number _ one another <- pendingEquations, number >= firstNew]
-                pure (settled, solutionVersion /= before)
-              case outcome of
-                Just ((True, solved), keep) -> do
-                  guess <- if solved then guessing globals left right else pure False
-                  if guess then pure False else True <$ keep
-                _ -> pure False
+              tried <- maybe Set.empty (Map.findWithDefault Set.empty before . unsettledSpines) . comparison <$> get
+              let pair = (K.contextDepth context,,) <$> quoteFolded (K.contextDepth context) left <*> quoteFolded (K.contextDepth context) right
+                  vain = pair >>= \sides -> False <$ learn \facts -> facts {unsettledSpines = Map.insertWith Set.union before (Set.singleton sides) (unsettledSpines facts)}
+              known <- if Set.null tried then pure False else (`Set.member` tried) <$> pair
+              if known
+                then pure False
+                else do
+                  firstNew <- nextEquation <$> get
+                  outcome <- speculate do
+                    mapM_ oblige (zipWith LevelEqual levels otherLevels)
+                    zipWithM_ (\(_, one) (_, another) -> unifyOrPostpone context one another) spine otherSpine
+                    -- an earlier input may wait on a hole that a later one solved.
+                    waiting <- pendingEquations <$> get
+                    let (fresh, older) = partition (\(Equation number _ _ _) -> number >= firstNew) waiting
+                    modify' \state -> state {pendingEquations = older}
+                    mapM_ (\(Equation _ current one another) -> unifyOrPostpone current one another) (reverse fresh)
+                    Inference {pendingEquations, instanceGoals, solutionVersion} <- get
+                    let dictionaries = [identity | InstanceGoal {goalHole = N.VNeutral (N.NMeta identity _)} <- instanceGoals]
+                        onDictionary value =
+                          force value <&> \case
+                            N.VNeutral neutral -> maybe False (`elem` dictionaries) (dictionaryHole neutral)
+                            _ -> False
+                    settled <- and <$> sequence [(||) <$> onDictionary one <*> onDictionary another | Equation number _ one another <- pendingEquations, number >= firstNew]
+                    pure (settled, solutionVersion /= before)
+                  case outcome of
+                    Just ((True, solved), keep) -> do
+                      guess <- if solved then guessing globals left right else pure False
+                      if guess then vain else True <$ keep
+                    _ -> vain
         _ -> pure False
     -- only an attempt that solved a hole can have guessed.
     guessing globals left right =
@@ -998,7 +1026,7 @@ spineType context value = do
   headType <- case headed of
     Just (Left (name, levels), spine)
       | Just Definition {definitionType} <- Map.lookup name globals ->
-          either (const (pure Nothing)) (fmap (Just . (,spine)) . evaluateGlued K.emptyContext) (instantiateLevels levels definitionType)
+          Just . (,spine) <$> normalised \normal -> N.gluedAt normal levels [] definitionType
     Just (Right level, spine) -> pure (Just (K.contextTypes context !! (depth - level - 1), spine))
     _ -> pure Nothing
   case headType of
@@ -1308,7 +1336,8 @@ checkSolution context candidate expected = case candidate of
   _ -> inferred
   where
     inferred = do
-      actual <- infer context candidate
+      read' <- evaluateGlued context candidate >>= spineType context
+      actual <- maybe (infer context candidate) pure read'
       unify context actual expected
 
 -- a hole is solved once, and not while its solution is being checked.
@@ -1391,9 +1420,9 @@ retry = do
   unless (retryingEquations || not (Set.null checkingSolutions) || retriedVersion == solutionVersion) do
     -- a waiting equation hath its own context, whose locals the current
     -- equation's remembered pairs do not name.
-    modify' (\state -> state {retryingEquations = True, unequal = Nothing})
+    modify' (\state -> state {retryingEquations = True, comparison = Nothing})
     loop
-    modify' (\state -> state {retryingEquations = False, unequal})
+    modify' (\state -> state {retryingEquations = False, comparison})
   where
     loop = repeatProgress do
       Inference {pendingEquations, solutionVersion = before} <- get

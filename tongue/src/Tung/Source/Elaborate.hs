@@ -124,7 +124,7 @@ renderHole base render E.HoleSite {..} = do
       outer count = K.Context (drop count (K.contextValues holeContext)) (drop count (K.contextTypes holeContext))
       shown count value =
         let current = outer count
-         in either (const "?") (render current (drop count names)) (V.quoteDisplayWith (N.openNormaliser resolve base) (depthNow - count) value)
+         in render current (drop count names) (V.quoteDisplayWith (N.openNormaliser resolve base) (depthNow - count) value)
       goal = shown 0 holeGoal
       context = [(name, shown (position + 1) (K.contextTypes holeContext !! position)) | (position, name) <- zip [0 ..] holeNames]
   pure (Hole holeSpan goal [(name, ty) | (Just name, ty) <- reverse context, take 1 name /= "#"])

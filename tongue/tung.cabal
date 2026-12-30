@@ -112,8 +112,9 @@ executable tung
   other-modules: Paths_tung
   autogen-modules: Paths_tung
   hs-source-dirs: app
-  -- a larger allocation area halveth collection time while checking.
-  ghc-options: -with-rtsopts=-A64m
+  -- a larger allocation area halveth collection time while checking, and
+  -- modules are checked on up to four cores.
+  ghc-options: -threaded "-with-rtsopts=-A64m -maxN4"
   default-language: Haskell2010
   build-depends:
       base >=4.20 && <5

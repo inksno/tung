@@ -11,9 +11,10 @@
 -- an interface holdeth only the module's own definitions, exports, resolved
 -- checking references, and written level names, which display alone useth.
 -- loading interneth identities across decoded interfaces and primitives, then
--- rebuildeth each environment from its imports' interfaces, sharing them. the
--- format still storeth module and name: sharing is an optimisation, never the
--- meaning of equality.
+-- rebuildeth each environment from its imports' interfaces, sharing them. a
+-- file spelleth each identity's module and name once, in a table, and nameth it
+-- by its place there: sharing is an optimisation, never the meaning of
+-- equality.
 --
 -- terms, levels, and plicities have written binary encodings with one tag byte
 -- per constructor; other types derive theirs generically. generic decoding
@@ -46,15 +47,16 @@ where
 import Control.Exception (SomeException, evaluate, try)
 import Control.Monad (guard, join, unless, void)
 import Data.Binary (Binary (..), decodeFileOrFail, encodeFile, getWord8, putWord8)
-import Data.Binary.Get (ByteOffset)
+import Data.Binary.Get (ByteOffset, Get)
 import Data.Bits (xor)
 import Data.Char (ord)
 import Data.Either (fromRight)
+import Data.IntMap.Strict qualified as IntMap
 import Data.List (sort)
 import Data.Map.Lazy qualified as Lazy
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
-import Data.Word (Word64, Word8)
+import Data.Word (Word32, Word64, Word8)
 import Numeric (showHex)
 import System.Directory (createDirectoryIfMissing, doesFileExist, getModificationTime, renameFile)
 import System.Environment (getExecutablePath)
@@ -62,7 +64,7 @@ import System.FilePath ((<.>), (</>))
 import Tung.Core.Check (Environment (..), Inferred (..))
 import Tung.Core.Host qualified as H
 import Tung.Core.Syntax
-import Tung.Identity (ModuleId (..), SymbolId (..), internSymbols)
+import Tung.Identity (ModuleId (..), SymbolId (..), internSymbols, numberOf, numbered)
 import Tung.Source.Environment
 import Tung.Source.Parse (SourceSnapshot (..))
 import Tung.Source.Syntax (Declaration (..))
@@ -180,10 +182,17 @@ instance Binary Term where
       21 -> Carry <$> get <*> get <*> get <*> get
       _ -> fail "invalid term"
 
--- the hash is rebuilt from the name when an identity is read.
+-- an identity in the table is written by its number there, and any other in
+-- full: its hash is rebuilt from the name when it is read.
 instance Binary SymbolId where
-  put (SymbolId owner name) = put owner >> put name
-  get = SymbolId <$> get <*> get
+  put symbol@(SymbolId owner name) = case numberOf symbol of
+    Just number -> putWord8 0 >> put (fromIntegral number :: Word32)
+    Nothing -> putWord8 1 >> put owner >> put name
+  get =
+    getWord8 >>= \case
+      0 -> numbered . fromIntegral <$> (get :: Get Word32)
+      1 -> SymbolId <$> get <*> get
+      _ -> fail "invalid identity"
 
 -- fnv-1a over the characters; Word64 overflow keepeth the hash modulo 2^64.
 fingerprint :: String -> String
@@ -214,16 +223,42 @@ interfacePath directory key = directory </> key <.> "interface"
 -- each own definition's written level names travel for display.
 data Interface = Interface (Map.Map SymbolId Definition) Names (Map.Map SymbolId (Set.Set SymbolId)) (Map.Map SymbolId [String])
 
+-- a file spelleth its identities once, in order, and nameth them by number
+-- everywhere else: reading names took most of a cached load.
+data Written = Written [SymbolId] Interface
+
+written :: Interface -> Written
+written interface@(Interface own exports references _) = Written (Set.toAscList symbols) (mapInterface number interface)
+  where
+    symbols = Set.unions (Map.keysSet own : Set.fromList (concatMap definitionReferences (Map.elems own)) : Map.keysSet (nameClasses exports) : Map.elems references)
+    numbers = Map.fromDistinctAscList (zip (Set.toAscList symbols) (map numbered [0 ..]))
+    number symbol = Map.findWithDefault symbol symbol numbers
+
+-- what each number in a file with these identities standeth for.
+spelling :: [SymbolId] -> SymbolId -> SymbolId
+spelling symbols = \symbol -> maybe symbol (\number -> IntMap.findWithDefault symbol number table) (numberOf symbol)
+  where
+    table = IntMap.fromDistinctAscList (zip [0 ..] symbols)
+
+-- a renaming that keepeth the identities' order.
+mapInterface :: (SymbolId -> SymbolId) -> Interface -> Interface
+mapInterface rename (Interface own exports references levelNames) =
+  Interface
+    (Map.mapKeysMonotonic rename (Map.map (mapDefinitionSymbols rename) own))
+    (internNames rename exports)
+    (Map.mapKeysMonotonic rename (Map.map (Set.mapMonotonic rename) references))
+    (Map.mapKeysMonotonic rename levelNames)
+
 -- source references must survive type computation. keys and decoding both
 -- reject an interface without that provenance.
 interfaceVersion :: Word8
-interfaceVersion = 15
+interfaceVersion = 16
 
-instance Binary Interface where
-  put (Interface own exports references levelNames) = put interfaceVersion >> put own >> put exports >> put references >> put levelNames
+instance Binary Written where
+  put (Written symbols (Interface own exports references levelNames)) = put interfaceVersion >> put symbols >> put own >> put exports >> put references >> put levelNames
   get = do
     version <- get
-    if version == interfaceVersion then Interface <$> get <*> get <*> get <*> get else fail "unsupported interface format"
+    if version == interfaceVersion then Written <$> get <*> (Interface <$> get <*> get <*> get <*> get) else fail "unsupported interface format"
 
 -- every module whose interface, and whose imports' interfaces, are on disk.
 -- an unreadable file is ignored.
@@ -233,8 +268,8 @@ loadInterfaces directory modules keys = do
   -- binary decoding doth not preserve pointers. seed one pool from all keys
   -- before walking bodies, so self references and imported identities share
   -- the same keys without traversing rebuilt transitive environments.
-  let intern = internSymbols (Map.unions (H.primitiveDefinitions : [own | Interface own _ _ _ <- Map.elems read']))
-      interfaces = Map.map (\(Interface own exports references levelNames) -> Interface (Map.mapKeysMonotonic intern (Map.map (mapDefinitionSymbols intern) own)) (internNames intern exports) (Map.mapKeysMonotonic intern (Map.map (Set.mapMonotonic intern) references)) (Map.mapKeysMonotonic intern levelNames)) read'
+  let intern = internSymbols (Map.unions (H.primitiveDefinitions : [Map.mapKeysMonotonic (spelling symbols) own | Written symbols (Interface own _ _ _) <- Map.elems read']))
+      interfaces = Map.map (\(Written symbols interface) -> mapInterface (spelling (map intern symbols)) interface) read'
       -- a lazy map, so each environment shareth its imports' environments.
       programs = Lazy.mapWithKey (rebuild programs) interfaces
   pure (Map.mapMaybe id programs)
@@ -242,7 +277,7 @@ loadInterfaces directory modules keys = do
     load (path, key) = do
       let file = interfacePath directory key
       present <- doesFileExist file
-      if not present then pure [] else fromRight [] <$> (try (readInterface path file) :: IO (Either SomeException [(String, Interface)]))
+      if not present then pure [] else fromRight [] <$> (try (readInterface path file) :: IO (Either SomeException [(String, Written)]))
     readInterface path file =
       decodeFileOrFail file >>= \case
         Left _ -> pure []
@@ -274,7 +309,7 @@ saveInterfaces directory keys programs = do
           levelNames = Map.restrictKeys (programLevelNames program) (Map.keysSet own)
       present <- doesFileExist file
       unless present $
-        void (try (encodeFile temporary (Interface own (programExports program) references levelNames) >> renameFile temporary file) :: IO (Either SomeException ()))
+        void (try (encodeFile temporary (written (Interface own (programExports program) references levelNames)) >> renameFile temporary file) :: IO (Either SomeException ()))
 
 -- the universe parameters and inferred constraints of each name a module
 -- showeth. a shown name's constraints are part of what its importers were

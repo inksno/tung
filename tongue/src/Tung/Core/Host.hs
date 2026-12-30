@@ -233,7 +233,7 @@ defineHost environment@(K.Environment globals) name key model signature@K.Inferr
   when (any (isHost key . definitionBody) (Map.elems globals)) (Left ("host key '" ++ key ++ "' is already bound"))
   K.validateTypeAnnotation environment "host annotation is not a type" signature
   -- validation checked the annotation; raw normalisation is now safe.
-  ty <- N.normalise globals 0 inferredTerm
+  let ty = N.normalise globals 0 inferredTerm
   unless (matches hostSignature ty) (Left ("host key '" ++ key ++ "' requireth a different type"))
   validateHostData globals hostSignature
   forM_ model \symbol -> do
@@ -243,8 +243,7 @@ defineHost environment@(K.Environment globals) name key model signature@K.Inferr
       Transparent _ -> pure ()
       _ -> Left "a model must be a let definition"
     unless (definitionUniverses == inferredUniverses) (Left "a model must have the binding's universe parameters")
-    modelType <- N.normalise globals 0 definitionType
-    unless (modelType == ty) (Left "a model must have the binding's type")
+    unless (N.normalise globals 0 definitionType == ty) (Left "a model must have the binding's type")
     checkModel globals key symbol
   pure (K.Environment (Map.insert name (Definition inferredUniverses inferredConstraints ty (Host key model)) globals))
   where
@@ -274,12 +273,11 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
           TypeConstructor info -> pure info
           _ -> invalid
         let actualConstructors = map fst (inductiveConstructorInfo info)
-        normal <- N.normalise globals 0 definitionType
         unless
           ( inductiveParameterCount info == length hostDataParameters
               && null (inductiveIndexPlicities info)
               && sort actualConstructors == sort (map fst hostDataConstructors)
-              && parameterKinds (length hostDataParameters) normal
+              && parameterKinds (length hostDataParameters) (N.normalise globals 0 definitionType)
           )
           invalid
         forM_ hostDataConstructors \(constructor, signature) -> do
@@ -288,8 +286,7 @@ validateHostData globals HostSignature {..} = void (types Set.empty (hostArgumen
           case definitionBody of
             DataConstructor owner position | owner == symbol && position == index -> pure ()
             _ -> invalid
-          normal <- N.normalise globals 0 definitionType
-          unless (matches signature normal) invalid
+          unless (matches signature (N.normalise globals 0 definitionType)) invalid
         types (Set.insert name seen) (concatMap (\(_, HostSignature {..}) -> hostArguments ++ [hostResult]) hostDataConstructors)
     parameterKinds 0 (Sort _) = True
     parameterKinds count (Pi Explicit (Sort _) result) | count > 0 = parameterKinds (count - 1) result
@@ -305,21 +302,22 @@ defineFixpoint (K.Environment globals) name result@K.Inferred {..} = do
   -- validation readeth no arity; the inputs are counted once the type is checked.
   let environment arity = K.Environment (Map.insert name (Definition inferredUniverses inferredConstraints inferredType (Fixpoint arity inferredTerm)) globals)
   K.validate (environment 0) result
-  arity <- N.normalise globals 0 inferredType >>= maybe (Left "a fast declaration's type must end in an effect") Right . effectInputs
+  arity <- maybe (Left "a fast declaration's type must end in an effect") Right (effectInputs (N.closed globals) 0 (N.evaluate globals [] inferredType))
   pure (environment arity)
 
--- the inputs of a normal type before the effect it endeth in.
-effectInputs :: Term -> Maybe Int
-effectInputs = \case
-  Pi _ _ codomain -> (+ 1) <$> effectInputs codomain
-  Apply Explicit (Global symbol _) _ | symbol == SymbolId PrimitiveModule "effect" -> Just 0
+-- the inputs of a type at a depth before the effect it endeth in. only the
+-- heads of its outcomes are evaluated: a normal form would open every
+-- definition and proof that the type nameth.
+effectInputs :: N.Normaliser -> Int -> N.Value -> Maybe Int
+effectInputs normaliser depth ty = case N.forceWith normaliser ty of
+  N.VPi _ _ codomain -> (+ 1) <$> effectInputs normaliser (depth + 1) (N.instantiateWith normaliser codomain (N.VNeutral (N.NLocal depth)))
+  N.VConstant symbol _ _ | symbol == SymbolId PrimitiveModule "effect" -> Just 0
   _ -> Nothing
 
 -- main must be an effect of the library unit type.
 matchMain :: Globals -> Term -> Either String ()
-matchMain globals ty = do
-  normal <- N.normalise globals 0 ty
-  unless (matches (HostSignature [] [] (HostApp "effect" [HostCon oneName])) normal) (Left "main requireth a unit effect type")
+matchMain globals ty =
+  unless (matches (HostSignature [] [] (HostApp "effect" [HostCon oneName])) (N.normalise globals 0 ty)) (Left "main requireth a unit effect type")
 
 -- a normal type matcheth a signature when its implicit type inputs, explicit
 -- inputs, and result agree. data types match by declaration; universe levels

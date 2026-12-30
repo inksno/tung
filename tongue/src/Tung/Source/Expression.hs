@@ -200,7 +200,7 @@ inferExpression environment names scope@Scope {scopeContext = context, scopeName
     let current = extend scope binderName domainValue
     (bodyTerm, bodyType) <- inferExpression environment names current (Lambda remaining body)
     codomain <- quoteFolded current bodyType
-    pure (Core.Lambda binderPlicity domain bodyTerm, N.VPi binderPlicity domainValue (N.Closure (K.contextValues context) codomain))
+    pure (Core.Lambda binderPlicity domain bodyTerm, N.VPi binderPlicity domainValue (N.closure (K.contextValues context) codomain))
   Application function arguments
     | Just lambda <- placeholderLambda function arguments -> inferExpression environment names scope lambda
   Application function@(Name name) (Argument Explicit sides : arguments)

@@ -210,4 +210,4 @@ normaliseSourceExpression :: SourceProgram -> String -> Either String Term
 normaliseSourceExpression program@SourceProgram {..} source = do
   result <- inferSourceExpression program source
   -- source inference rechecketh the generalised term before raw NBE can see it.
-  N.normalise (globals programEnvironment) 0 (K.inferredTerm result)
+  pure (N.normalise (globals programEnvironment) 0 (K.inferredTerm result))

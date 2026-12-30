@@ -29,17 +29,17 @@ import Data.Maybe (listToMaybe)
 import Data.Text qualified as Text
 import Data.Text.IO qualified as Text
 import System.Directory (canonicalizePath, doesFileExist, makeAbsolute)
-import System.FilePath (normalise, takeDirectory, (</>))
+import System.FilePath (isRelative, makeRelative, normalise, takeDirectory, (</>))
 import System.IO.Error (tryIOError)
-import Tung.Primitive (naturalSource)
 import Tung.Source (SourceSnapshot, snapshotImportPaths, snapshotText, sourceSnapshot)
 
 -- a root source and every source it reacheth, keyed by `bring` path, with the
 -- file each `bring` path resolved to.
 data Project = Project
   { projectPath :: FilePath,
-    -- the `bring` path of a root that is the library's own file of `ℕ`, whose
-    -- type must be the one that literals have.
+    -- the `bring` path of a root that lieth in a module root. it is checked
+    -- as the module that others bring, so its interface serveth them, and the
+    -- library's own file of `ℕ` declareth the type that literals have.
     projectModule :: Maybe FilePath,
     projectSource :: String,
     projectImports :: Map.Map String String,
@@ -84,10 +84,11 @@ loadEditorProject roots texts owner source = runExceptT do
 loadProjectSourceM :: Loading -> FilePath -> String -> ExceptT String IO Project
 loadProjectSourceM loading owner source = do
   absoluteRoots <- traverse absoluteRoot (loadingRoots loading)
+  canonicalOwner : canonicalRoots <- traverse (\path -> liftIOError "resolve" path (canonicalizePath path)) (owner : absoluteRoots)
   let snapshot = sourceSnapshot source
   loaded <- execStateT (discover loading {loadingRoots = absoluteRoots} owner (takeDirectory owner) snapshot) Map.empty
   let snapshots = snd <$> loaded
-      foretold = [naturalSource | root <- absoluteRoots, normalise (root </> naturalSource) == normalise owner]
+      foretold = [path | root <- canonicalRoots, let path = makeRelative root canonicalOwner, isRelative path]
   pure (Project owner (listToMaybe foretold) source (Map.map snapshotText snapshots) (fst <$> loaded) snapshot snapshots)
 
 discover :: Loading -> FilePath -> FilePath -> SourceSnapshot -> Loader ()
