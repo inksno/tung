@@ -41,6 +41,7 @@ jobs:
           - { check: editor, target: editor-test, os: ubuntu-latest }
           - { check: tidy, target: tidy-check, os: ubuntu-latest }
           - { check: prose, target: prose-test, os: ubuntu-latest }
+          - { check: version, target: version-check, os: ubuntu-latest }
           - { check: formula, target: formula-check, os: ubuntu-latest }
 
     steps:
@@ -82,7 +83,7 @@ jobs:
           printf 'index-state: hackage.haskell.org %s\n' "$HACKAGE_INDEX_STATE" > tongue/cabal.project.local
 
       - name: set up node
-        if: matrix.check == 'editor' || matrix.check == 'prose' || matrix.check == 'byspel' || matrix.check == 'self'
+        if: matrix.check == 'editor' || matrix.check == 'prose' || matrix.check == 'version' || matrix.check == 'byspel' || matrix.check == 'self'
         uses: actions/setup-node@v6
         with:
           node-version: 26.4.0

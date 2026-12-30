@@ -22,29 +22,50 @@ command, the VS Code extension. the root `package.json` declareth `vscode/` as
 an npm workspace, and `make` coordinateth its scripts with the haskell build
 and formula check.
 
-| command                 | purpose                                                               |
-| ----------------------- | --------------------------------------------------------------------- |
-| `make build`            | buildeth the compiler and editor                                      |
-| `make test`             | runneth compiler, byspel, port, prose, editor, and formula checks     |
-| `make check`            | runneth `make test`, `make tidy-check`, and `git diff --check`        |
-| `make tidy-check`       | checketh ormolu and canonical tung tidying without changing files     |
-| `make compiler-test`    | testeth parsing, typing, evaluation, library modules, and integration |
-| `make byspel-test`      | runneth the deterministic byspels and checketh their results          |
-| `make self-test`        | compareth each tung port of a compiler stage with its haskell oracle  |
-| `make editor-test`      | runneth the VS Code extension tests                                   |
-| `make compiler-install` | installeth the runner in `~/.local/bin` by default                    |
-| `make benchmark`        | runneth repeatable compiler and evaluator workloads                   |
+| command                 | purpose                                                                    |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `make build`            | buildeth the compiler and editor                                           |
+| `make test`             | runneth compiler, byspel, port, prose, version, editor, and formula checks |
+| `make check`            | runneth `make test`, `make tidy-check`, and `git diff --check`             |
+| `make tidy-check`       | checketh ormolu and canonical tung tidying without changing files          |
+| `make compiler-test`    | testeth parsing, typing, evaluation, library modules, and integration      |
+| `make byspel-test`      | runneth the deterministic byspels and checketh their results               |
+| `make self-test`        | compareth each tung port of a compiler stage with its haskell oracle       |
+| `make editor-test`      | runneth the VS Code extension tests                                        |
+| `make version-check`    | checketh that every file nameth the version of `tung.cabal`                |
+| `make compiler-install` | installeth the runner in `~/.local/bin` by default                         |
+| `make benchmark`        | runneth repeatable compiler and evaluator workloads                        |
 
 the `tung-vscode` workspace hath `npm test` (`TUNG_EXECUTABLE` nameth another
 compiler), `npm run update:metadata` and `npm run check:metadata` for the
 generated language names, `npm run package`, `npm run install:extension`, and
 `npm run setup`, which testeth and installeth. ci runneth the compiler, byspel,
-port, editor, prose, and formula checks as separate jobs on pushes and pull
+port, editor, prose, version, and formula checks as separate jobs on pushes and pull
 requests, and the compiler and byspel checks on windows too, whose jobs run
 the makefile in git's bash with line endings kept; the homebrew workflow also testeth formula installation. ci
 solveth haskell dependencies at the hackage index state that
 `HACKAGE_INDEX_STATE` in `.github/workflows/test.yml` nameth, written to an
 ignored `tongue/cabal.project.local`; a local build useth its own index.
+
+## release
+
+mise installeth the runner from the assets of a github release, which
+`.github/workflows/release.yml` buildeth, and homebrew buildeth it from the
+release's tag. a version hath three parts, as `0.2.0`, and is the same
+everywhere. to publish one:
+
+1. set it as `version` in `tung.cabal`, `vscode/package.json`, and
+   `package-lock.json`, and as `tag` in `Formula/tung.rb`.
+2. write what changed under a heading `## 0.2.0` at the top of
+   [`changelog.md`](../changelog.md), which becometh the release's notes.
+3. run `make version-check`, which refuseth a file that nameth another version.
+4. commit, and push the commit and a tag that is the version, without a `v`.
+
+the tag must equal the version in `tung.cabal`. a run of the workflow by hand
+buildeth and checketh every platform's package without publishing. an asset is
+named `tung-<version>-<platform>.tar.gz`, by which mise chooseth it, holdeth the
+runner and its licences at the top, and is signed by a github attestation, which
+mise checketh.
 
 ## repository layout
 

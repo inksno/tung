@@ -1,0 +1,158 @@
+name: release
+
+# a tag that is the version of `tongue/tung.cabal`, as `0.2.0`, publisheth the
+# runner of each platform; a run by hand only buildeth them. mise chooseth an
+# asset by the operating system and processor in its name.
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    # a runner needeth at least the system it was built on, so each is built
+    # on the oldest image.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x64, os: ubuntu-22.04 }
+          - { platform: linux-arm64, os: ubuntu-22.04-arm }
+          - { platform: macos-x64, os: macos-15-intel }
+          - { platform: macos-arm64, os: macos-15 }
+          - { platform: windows-x64, os: windows-2022 }
+
+    steps:
+      - name: keep line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
+      - name: check out source
+        uses: actions/checkout@v6
+
+      - name: check that every file nameth one version
+        run: node --test tool/version.test.mjs
+
+      - name: read the version
+        run: |
+          version=$(sed -n 's/^version: *//p' tongue/tung.cabal)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "tag $GITHUB_REF_NAME is not $version, the version of tongue/tung.cabal"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # `test.yml` explaineth this step.
+      - name: use xcode's toolchain
+        if: runner.os == 'macOS'
+        run: |
+          developer=/Applications/Xcode.app/Contents/Developer
+          echo "DEVELOPER_DIR=$developer" >> "$GITHUB_ENV"
+          sdk=$(DEVELOPER_DIR=$developer xcrun --sdk macosx --show-sdk-path)
+          sudo ln -sfn "$sdk" /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+
+      - name: set up make
+        if: runner.os == 'Windows'
+        run: choco install make --no-progress -y
+
+      - name: set up haskell
+        uses: haskell-actions/setup@v2
+        with:
+          ghc-version: 9.12.4
+          cabal-version: 3.16.1.0
+
+      # a release is built from the dependencies that were tested.
+      - name: pin the hackage index
+        run: |
+          index=$(sed -n 's/.*HACKAGE_INDEX_STATE: "\(.*\)"/\1/p' .github/workflows/test.yml)
+          printf 'index-state: hackage.haskell.org %s\n' "${index:?}" > tongue/cabal.project.local
+
+      # a directory that hath only the static gmp is searched before the system's,
+      # so the runner needeth no library beside glibc. the dependencies keep the
+      # shared one, and tung's own library is not built shared, since the static
+      # gmp cannot be put in a shared library.
+      - name: link gmp statically
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgmp-dev
+          mkdir "$RUNNER_TEMP/gmp"
+          cp /usr/lib/*-linux-gnu/libgmp.a "$RUNNER_TEMP/gmp"
+          cat >> tongue/cabal.project.local <<END
+          package tung
+            shared: False
+            executable-dynamic: False
+            extra-lib-dirs: $RUNNER_TEMP/gmp
+          END
+
+      - name: build the runner
+        working-directory: tongue
+        run: cabal install exe:tung --install-method=copy --installdir=../package
+
+      - name: check the runner
+        run: make runner-check BIN_DIR="$PWD/package"
+
+      - name: check linked libraries
+        if: runner.os == 'Linux'
+        run: |
+          ldd package/tung
+          ! ldd package/tung | grep -vE 'linux-vdso|ld-linux|lib(c|m|dl|rt|util|pthread)\.so'
+
+      # macos's tar would otherwise add `._` files for extended attributes.
+      - name: pack the runner
+        env:
+          COPYFILE_DISABLE: 1
+        run: |
+          cp COPYING COPYING.LESSER package
+          cd package
+          tar -czf "../tung-$VERSION-${{ matrix.platform }}.tar.gz" *
+
+      - name: keep the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}
+          path: tung-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+
+    steps:
+      - name: check out source
+        uses: actions/checkout@v6
+
+      - name: gather packages
+        uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+
+      # mise checketh this signature when it installeth a package.
+      - name: sign the packages
+        uses: actions/attest@v4
+        with:
+          subject-path: tung-*.tar.gz
+
+      - name: publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # the notes are the changelog's newest part, without its heading.
+        run: |
+          awk '/^## / { part += 1; next } part == 1' changelog.md > notes.md
+          gh release create "$GITHUB_REF_NAME" tung-*.tar.gz --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

@@ -2,13 +2,13 @@
 -- byspel is checked as `tung --check` checketh it.
 module Test.Integration (group) where
 
-import Control.Concurrent (forkFinally, killThread, threadDelay)
+import Control.Concurrent (forkFinally, forkIO, killThread, threadDelay)
 import Control.Concurrent.MVar (MVar, newEmptyMVar, putMVar, tryReadMVar)
 import Control.Exception (IOException, SomeException, bracket, finally, try)
 import Control.Monad (filterM, when)
 import Data.ByteString qualified as ByteString
 import Data.ByteString.Char8 qualified as Char8
-import Data.List (sort)
+import Data.List (isInfixOf, sort)
 import Data.Map.Strict qualified as Map
 import Network.Socket qualified as Socket
 import Network.Socket.ByteString qualified as SocketBytes
@@ -107,7 +107,9 @@ webServerRoundTrip imports = do
   completed <- newEmptyMVar
   server <- forkFinally (runMainSource source imports) (putMVar completed)
   -- type checking and evaluator startup share this budget with the round trip.
-  response <- Timeout.timeout 30000000 (requestEventually completed port) `finally` killThread server
+  -- on windows a thread waiting for a connection heareth no exception, and
+  -- `killThread` would wait for it without end, so nobody waiteth for that.
+  response <- Timeout.timeout 30000000 (requestEventually completed port) `finally` forkIO (killThread server)
   pure case response of
     Nothing -> Just "web server round trip timed out"
     Just (Left message) -> Just message
@@ -129,12 +131,16 @@ requestEventually completed port =
   tryIOException (requestOnce port) >>= \case
     Right response -> pure (Right response)
     Left exception
-      | isDoesNotExistError exception ->
+      | refused exception ->
           tryReadMVar completed >>= \case
             Just (Left failure) -> pure (Left ("web server crashed before accepting a connection: " ++ show failure))
             Just (Right result) -> pure (Left ("web server exited before accepting a connection: " ++ result))
             Nothing -> threadDelay 20000 >> requestEventually completed port
       | otherwise -> pure (Left ("web server request failed: " ++ show exception))
+
+-- a port that nobody heareth yet. windows giveth this error no class of its own.
+refused :: IOException -> Bool
+refused exception = isDoesNotExistError exception || "WSAECONNREFUSED" `isInfixOf` show exception
 
 requestOnce :: Integer -> IO ByteString.ByteString
 requestOnce port = withSocket \connection -> do

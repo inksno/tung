@@ -30,15 +30,16 @@ module Test.Harness
   )
 where
 
-import Control.Concurrent (forkIO, newEmptyMVar, newMVar, putMVar, takeMVar, withMVar)
+import Control.Concurrent (forkIO, killThread, newEmptyMVar, newMVar, putMVar, takeMVar, threadDelay, withMVar)
 import Control.Concurrent.QSem (newQSem, signalQSem, waitQSem)
-import Control.Exception (bracket, bracket_)
+import Control.Exception (bracket, bracket_, evaluate)
 import Control.Monad (foldM, forM, when)
 import Data.Functor (void, (<&>))
 import Data.List (elemIndex, intercalate, isInfixOf, isPrefixOf, sortOn)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe)
 import Data.Time.Clock.POSIX (getPOSIXTime)
+import Foreign.C.Types (CInt (..))
 import GHC.Conc (getNumProcessors)
 import System.Directory (createDirectory, getTemporaryDirectory, removePathForcibly)
 import System.Environment qualified as Environment
@@ -70,7 +71,7 @@ runGroups groups = do
     Nothing -> runTogether (map fst groups)
     Just names -> case selectGroups groups names of
       Left message -> putStrLn message >> exitFailure
-      Right [single] -> go progress 0 [] [single]
+      Right [single] -> runGroup progress single
       Right several -> runTogether (map fst several)
   where
     runTogether chosen = do
@@ -95,23 +96,35 @@ runGroups groups = do
       case [failure | failure@(ExitFailure _) <- statuses] of
         failure : _ -> exitWith failure
         [] -> pure ()
-    go _ count failures [] =
-      if null failures
-        then putStrLn ("ok (" ++ show count ++ " tests)")
-        else mapM_ putStrLn (reverse failures) >> exitFailure
-    go progress count failures ((name, action) : rest) = do
-      tests <- action
+    runGroup progress (name, action) = do
+      tests <- watched (name ++ "'s loading") action
       when progress (putStrLn ("running " ++ name) >> hFlush stdout)
-      found <- foldM (runTest progress name) failures (zip [1 :: Int ..] tests)
-      let nextCount = count + length tests
-      nextCount `seq` go progress nextCount found rest
+      failures <- foldM (runTest progress name) [] (zip [1 :: Int ..] tests)
+      if null failures
+        then putStrLn ("ok " ++ name ++ " (" ++ show (length tests) ++ " tests)")
+        else mapM_ putStrLn (reverse failures) >> exitFailure
     runTest progress name failures (index, test) = do
       when progress (putStrLn (name ++ "/" ++ show index) >> hFlush stdout)
-      result <- test
+      result <- watched (name ++ "/" ++ show index) (test >>= evaluate)
       -- force each outcome before the next test, releasing successful checks.
       pure $! case result of
         Nothing -> failures
         Just failure -> (name ++ "/" ++ failure) : failures
+
+-- a step that never endeth is named and endeth its group's process, rather than
+-- outlasting ci's own limit without a word. c's `_exit` stoppeth the process
+-- even while its main thread is in a foreign call, which no exception doth.
+watched :: String -> IO a -> IO a
+watched label action = bracket (forkIO guard) killThread (const action)
+  where
+    guard = do
+      threadDelay (minutes * 60 * 1000000)
+      putStrLn (label ++ " outlasteth " ++ show minutes ++ " minutes")
+      hFlush stdout
+      endProcess 1
+    minutes = 20 :: Int
+
+foreign import ccall unsafe "_exit" endProcess :: CInt -> IO ()
 
 -- groups that take longest start first, so parallel runs finish together.
 slowGroups :: [String]
