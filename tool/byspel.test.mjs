@@ -135,6 +135,17 @@ test("word_count readeth its file and counteth repeated words", async (context) 
   });
 });
 
+test("the command telleth the version of its cabal file", async () => {
+  const version = /^version: *(\S+)$/m.exec(
+    fs.readFileSync(path.join(root, "tongue", "tung.cabal"), "utf8"),
+  )[1];
+  assert.deepEqual(await run(["--version"]), {
+    output: `tung ${version}\n`,
+    error: "",
+    status: 0,
+  });
+});
+
 test("checking listeth shown declarations that assume sorry", async () => {
   const source =
     "show let assumed:ℤ ^ sorry\nshow let built:ℤ ^ assumed\nlet hidden:ℤ ^ sorry\nshow let proved:ℤ ^ +1";

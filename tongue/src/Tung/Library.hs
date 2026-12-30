@@ -181,12 +181,13 @@ findManifestStep owner = lift (ownerDirectory owner) >>= search
         Nothing | parent /= directory -> search parent
         found -> pure found
 
--- a file's directory, or the owner itself when it is a directory.
+-- the owner itself when it is a directory, and else the one it lieth in. an
+-- owner need not exist: standard input is checked as `<stdin>.tung`.
 ownerDirectory :: FilePath -> IO FilePath
 ownerDirectory owner = do
   absolute <- makeAbsolute owner
-  file <- doesFileExist absolute
-  pure (if file then takeDirectory absolute else absolute)
+  directory <- doesDirectoryExist absolute
+  pure (if directory then absolute else takeDirectory absolute)
 
 manifestAt :: FilePath -> Step (Maybe FilePath)
 manifestAt directory = lift do

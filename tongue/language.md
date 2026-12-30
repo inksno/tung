@@ -97,7 +97,7 @@ compared as written. `TUNG_PATH` is outside conflict checking, but duplicate
 import paths stay ambiguous.
 
 the standard library is an ordinary library in [`library/`](../library/). an external
-project may pin `https://github.com/svartaz/tung.git` at a published hash with
+project may pin `https://github.com/inksno/tung.git` at a published hash with
 `subdir: library`.
 
 ## names, comments, and literals
@@ -1054,6 +1054,8 @@ schemas; the [library guide](../library/reference.md) owneth library
 contracts.
 
 ## command line
+
+`tung --version` printeth `tung` and the version, and `tung --help` the commands.
 
 ### running
 

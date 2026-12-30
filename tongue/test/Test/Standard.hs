@@ -7,7 +7,7 @@ import Data.List (intercalate, isPrefixOf, isSuffixOf, nub, sort)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
-import System.FilePath (takeBaseName, takeDirectory)
+import System.FilePath (normalise, takeBaseName, takeDirectory)
 import Test.Harness (Test, expectEq, filesWithExtension, typeErrWith, typeOkWith)
 import Test.Harness qualified as Harness
 import Test.QuickCheck qualified as QuickCheck
@@ -1435,8 +1435,9 @@ registryCase registeredFiles = case lookup "often.tung" [(name, path) | (path, n
   Nothing -> pure (pure (Just "the declared library lacks often.tung"))
   Just groundPath -> do
     files <- filesWithExtension ".tung" (takeDirectory groundPath)
-    let registered = sort (nub (map fst registeredFiles))
-        actual = sort files
+    -- windows writeth one path with either separator.
+    let registered = sort (nub (map (normalise . fst) registeredFiles))
+        actual = sort (map normalise files)
     pure . pure $
       if registered == actual
         then Nothing

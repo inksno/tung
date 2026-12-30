@@ -10,9 +10,17 @@ tung is a functional programming language with
 
 ## install
 
+with [mise](https://mise.jdx.dev), on linux, macos, or windows:
+
 ```sh
-brew tap svartaz/tung https://github.com/svartaz/tung.git
-brew install svartaz/tung/tung
+mise use --global github:inksno/tung
+```
+
+or with homebrew:
+
+```sh
+brew tap inksno/tung https://github.com/inksno/tung.git
+brew install inksno/tung/tung
 ```
 
 to build from a clone instead, run `make compiler-install`. it installeth the
@@ -28,6 +36,7 @@ place.
 | `tung --no-sorry --check file.tung`    | also faileth when a proof assumeth `sorry`     |
 | `tung --name name file.tung`           | printeth a name's type and its assumptions     |
 | `tung --tidy file.tung [more.tung...]` | tidieth files in place                         |
+| `tung --version`                       | printeth the version                           |
 
 `--no-sorry` before any command turneth reachable `sorry` into failure. to
 check a proof, add `--no-sorry` and, to refuse axioms, `--no-axiom`. the
@@ -60,6 +69,7 @@ dependencies:
 - tung useth dependent types. the [design](tongue/dependent.md)
   explaineth its rules.
 
+the [changelog](changelog.md) telleth what is new in each release.
 contributors and agents start at [`AGENTS.md`](AGENTS.md).
 
 ## licence

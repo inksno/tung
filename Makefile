@@ -21,7 +21,7 @@ EXE := $(if $(filter Windows_NT,$(OS)),.exe,)
 
 .PHONY: all setup build test check benchmark install \
 	compiler-build compiler-test compiler-install runner-check prose-test byspel-test self-test tidy-check \
-	editor-deps editor-build editor-test language-metadata extension-package extension-install formula-check
+	editor-deps editor-build editor-test language-metadata extension-package extension-install formula-check version-check
 
 all: build
 
@@ -30,7 +30,7 @@ setup: test install
 
 build: compiler-build editor-build
 
-test: prose-test formula-check compiler-test byspel-test self-test editor-test
+test: prose-test version-check formula-check compiler-test byspel-test self-test editor-test
 
 check: test tidy-check
 	@printf 'checking whitespace in the working tree\n'
@@ -66,6 +66,10 @@ compiler-test:
 prose-test:
 	@printf 'checking repository prose\n'
 	@$(NODE) --test tool/prose.test.mjs
+
+version-check:
+	@printf 'checking that every file nameth one version\n'
+	@$(NODE) --test tool/version.test.mjs
 
 byspel-test: compiler-build
 	@printf 'checking and running byspels\n'

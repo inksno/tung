@@ -14,6 +14,7 @@ per audience; other documents link to it.
 | [`byspel/walkthrough.tung`](byspel/walkthrough.tung) | people   | a checked tour of every language feature                |
 | [`book/keyword.md`](book/keyword.md)                 | people   | keywords, primitives, and common library names          |
 | [`vscode/readme.md`](vscode/readme.md)               | people   | editor setup and features                               |
+| [`changelog.md`](changelog.md)                       | people   | what changed in each release                            |
 | [`AGENTS.md`](AGENTS.md)                             | agents   | workflow, writing rules, and test gates                 |
 | [`naming.md`](naming.md)                             | agents   | word choice and the words that differ from common terms |
 | [`tongue/language.md`](tongue/language.md)           | agents   | what a program author writeth and observeth             |
@@ -117,13 +118,15 @@ before handoff:
 - run `make byspel-test` after runner or checker changes;
 - run `make self-test` after lexer, parser, tidier, or `self/` changes;
 - run `make prose-test` after prose changes;
+- run `make version-check` after changing the version or the changelog;
 - run `git diff --check`;
 - report every check that could not run.
 
 `make check` runneth every check above.
 
 `TUNG_TEST_GROUP="parse type"` selecteth compiler groups; the names are listed in
-`tongue/test/Main.hs`. `TUNG_TEST_PROGRESS=1` printeth each case number. the
+`tongue/test/Main.hs`. `TUNG_TEST_PROGRESS=1` printeth each case number, and a
+case that lasteth 20 minutes endeth its group and is named. the
 first run after a compiler change checketh the whole library, which taketh
 minutes; it is saved, so later runs check only edited modules and what
 bringeth them. run narrow groups while iterating, and the whole round once

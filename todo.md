@@ -5,6 +5,20 @@ planned work in priority order. current behaviour belongeth to the
 [dependent.md](tongue/dependent.md), and workflow to
 [development.md](tongue/development.md).
 
+## language
+
+- allow functions that call each other to recur over mutual types. mutual
+  types are accepted, but `size` of a tree and `sizes` of its forest, each a
+  `match` that calleth the other, are refused as a declaration cycle, so such a
+  pair must be written by one `recur` with a motive for each family. lower the
+  group to that recursor; cycles that do not descend stay errors.
+- choose a syntax that copieth a bundle's value with some fields changed.
+  `comatch` must now write every field, those that stay the same included.
+- choose whether a class member may have a default. `effect`, `fallible`,
+  `hade`, and `freer` each write the same `functor`, `applicative`, and `monad`
+  bizens from their `monad_bind` by hand. a default must be checked as a
+  written member is, and must not make two dictionaries of one class differ.
+
 ## self-hosting
 
 the haskell stage stayeth authoritative until its tung port matcheth every
@@ -14,6 +28,10 @@ tracked `.tung` file and stage test input against an exact oracle.
   and inductive families, then operations on floats in `self/normalise.tung`.
   the checker's oracle is `tung --replay`, which readeth the lines of
   `tung --core`, wrong ones too, and giveth a verdict on each definition.
+- make the runner faster. on 2026-12-30 `self/tidy.tung` took 5.3 seconds for
+  the walkthrough's 431 lines, and 1.5 for a file of 33, where the haskell
+  tidier took 0.06 for the walkthrough. profile it on the ports, then choose
+  between a better evaluator and compiling erased programs.
 
 ## tooling and maintainability
 
@@ -26,22 +44,11 @@ tracked `.tung` file and stage test input against an exact oracle.
   remembereth pairs found equal; tung's would have to keep a pair's universe
   obligations, which a trial undone droppeth.
 
-## release
+## library
 
-- make ci pass; it hath failed on every push since 2026-12-17. the windows
-  compiler job outlasteth its limit of two hours, where ubuntu needeth ten
-  minutes, though the windows byspel job passeth; the port job hath not run
-  since `self/` was committed. the editor and tidy checks still run only on
-  ubuntu.
-- build and test runner and extension artefacts from a clean checkout. check
-  that the installed runner resolveth a git-pinned library through `tung.yaml`
-  and that the packaged extension connecteth to the installed compiler.
-- mend the homebrew job, whose checkout cannot read the tree of the commit that
-  `Formula/tung.rb` nameth, though github hath that commit. then pin the
-  formula to the published monorepo and test the installed formula with an
-  external library pin.
-- define a release-version policy shared by `tongue/` and `vscode/`. then add
-  changelogs and signed runner artefacts.
+- prove what [the library guide](library/reference.md) saith is not proved:
+  the sine and cosine of a sum, that the sine cometh round again, and that
+  `transpose` keepeth the determinant.
 
 ## modules and packages
 
@@ -54,12 +61,17 @@ tracked `.tung` file and stage test input against an exact oracle.
 
 ## deferred gates
 
-- a free inductive `effect`, whose laws would follow by induction, needeth
-  coinduction while `fast` existeth, since an unbounded self-call could build
-  an ill-founded inductive effect. until then the three effect axioms stay.
+- add coinductive types to the kernel only if programs with effects are to be
+  proved about. try them first in the library: a stream as `[ℕ; A]`, and an
+  infinite tree as the limit of its finite parts, with the three effect laws
+  proved for a small effect type of that kind. only if those proofs suffer
+  because unfolding is a path and doth not compute is a kernel rule worth its
+  productivity check. a free inductive `effect` is no way round it while `fast`
+  existeth, since an unbounded self-call could build an ill-founded one; until
+  then the three effect axioms stay.
 - add a packed immutable array only if benchmarks show a material bottleneck in
   list-backed algorithms or host boundaries. design the representation and host
   abi first.
-- replace a haskell stage by its tung port only when the pipeline hath
-  bootstrap, direct-core oracle, and reproducibility tests strong enough to
-  compare the new stage.
+- replace a haskell stage by its tung port only when the port is fast enough
+  for daily use and the pipeline hath bootstrap, direct-core oracle, and
+  reproducibility tests strong enough to compare the new stage.

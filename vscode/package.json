@@ -2,12 +2,12 @@
   "name": "tung-vscode",
   "displayName": "tung",
   "description": "language support for tung source files",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "tung",
   "license": "LGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/svartaz/tung.git",
+    "url": "https://github.com/inksno/tung.git",
     "directory": "vscode"
   },
   "main": "./bundle/client/extension.js",

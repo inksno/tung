@@ -9,7 +9,9 @@ import Control.Monad (unless)
 import Data.List (isPrefixOf)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, listToMaybe)
+import Data.Version (showVersion)
 import GHC.IO.Encoding (setLocaleEncoding, utf8)
+import Paths_tung (version)
 import System.Directory (getCurrentDirectory)
 import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitFailure, exitWith)
@@ -46,6 +48,7 @@ main = do
     ["--levels", path] -> readFile path >>= putStr . unlines . outlineLevels
     ["--tidy-stdin"] -> getContents >>= either (\message -> putStrLn ("tidy error: " ++ message) >> exitFailure) putStr . formatSource
     "--tidy" : paths | not (null paths) -> mapM formatFile paths >>= \results -> unless (and results) exitFailure
+    ["--version"] -> putStrLn ("tung " ++ showVersion version)
     ["--help"] -> putStr usage
     path : programArgs
       | not ("-" `isPrefixOf` path) -> runFile strict path programArgs
@@ -226,6 +229,7 @@ usage =
          tung --levels <file>
          tung --language-metadata
          tung --library-paths [project-path]
+         tung --version
 
   --recheck buildeth each definition that a checked file reacheth again, through
   the kernel alone, trusting neither the elaborator nor cached interfaces.

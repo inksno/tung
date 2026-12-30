@@ -11,12 +11,12 @@ import System.FilePath (takeDirectory, takeFileName, (</>))
 import System.Process (readProcessWithExitCode)
 import Test.Harness (Test, expect, expectEq, withDirectory)
 import Test.Support (rejectAll)
-import Tung (loadProjectFile, projectImports, proofAxiomPolicy, resolveLibraryRoots)
+import Tung (cacheDirectory, loadProjectFile, projectImports, proofAxiomPolicy, resolveLibraryRoots)
 
 group :: IO [Test]
 group =
   pure $
-    [pinnedCheckout, gitSubdirectory, distinctGitSubdirectories, conflictingGitSubdirectoryNames, escapedGitSubdirectory, localPathDependency, transitivePathDependency, sharedTransitivePin, conflictingTransitivePins, conflictingAliasedPins, conflictingRepositoryNames, conflictingLibrarySources, conflictingPathNames, conflictingPathAndGitSources, invalidPathSource, transitiveCheckout, proofPolicyForms, proofPolicyNearestProject]
+    [pinnedCheckout, gitSubdirectory, distinctGitSubdirectories, conflictingGitSubdirectoryNames, escapedGitSubdirectory, localPathDependency, transitivePathDependency, sharedTransitivePin, conflictingTransitivePins, conflictingAliasedPins, conflictingRepositoryNames, conflictingLibrarySources, conflictingPathNames, conflictingPathAndGitSources, invalidPathSource, transitiveCheckout, proofPolicyForms, proofPolicyNearestProject, cachePlace]
       ++ [ rejectManifest label yaml fragments
          | (label, yaml, fragments) <-
              [ ("rejecteth a moving git revision", yamlManifest [("sample", "../source", "main")], []),
@@ -72,6 +72,13 @@ proofPolicyNearestProject = withDirectory \root -> do
     "only the nearest project manifest governeth its proof policy"
     (Right (Just ["trusted"]), Right [expectedRoot], Right Nothing)
     (selected, roots, absent)
+
+-- a source that is no file, as standard input, hath its cache beside it too.
+cachePlace :: Test
+cachePlace = withDirectory \root -> do
+  writeFile (root </> "main.tung") ""
+  places <- traverse cacheDirectory [root, root </> "main.tung", root </> "<stdin>.tung"]
+  expectEq "the cache lieth in the source's directory" (replicate 3 (root </> ".tung" </> "cache")) places
 
 invalidProofPolicy :: String -> String -> Test
 invalidProofPolicy policy fragment = withDirectory \root -> do

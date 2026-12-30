@@ -1,6 +1,6 @@
 cabal-version: 3.0
 name: tung
-version: 0.1.0.0
+version: 0.2.0
 synopsis: Compiler and runner for tung, a dependently typed functional language
 description:
   tung is a functional language with dependent types, inductive families,
@@ -9,10 +9,10 @@ description:
 category: Language, Compiler
 license: LGPL-3.0-or-later
 license-files: COPYING, COPYING.LESSER
-author: svartaz
-maintainer: svartaz
-homepage: https://github.com/svartaz/tung
-bug-reports: https://github.com/svartaz/tung/issues
+author: inksno
+maintainer: inksno
+homepage: https://github.com/inksno/tung
+bug-reports: https://github.com/inksno/tung/issues
 build-type: Simple
 
 common warnings
@@ -109,6 +109,8 @@ library
 executable tung
   import: warnings
   main-is: Main.hs
+  other-modules: Paths_tung
+  autogen-modules: Paths_tung
   hs-source-dirs: app
   -- a larger allocation area halveth collection time while checking.
   ghc-options: -with-rtsopts=-A64m
@@ -195,5 +197,5 @@ test-suite tung-test
 
 source-repository head
   type: git
-  location: https://github.com/svartaz/tung.git
+  location: https://github.com/inksno/tung.git
   subdir: tongue
