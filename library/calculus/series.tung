@@ -46,7 +46,7 @@ let tail
       (((from t) + (from t)) +- (((from + n) t) + ((from + n) t)))]
   ^ match n {
     0 ^
-      (zero within_centre zero_nonnegative) within_as ((from Σ f) +_- $ =/)
+      (zero within_centre zero_0≤) within_as ((from Σ f) +_- $ =/)
         (((from t) + (from t)) +_- $ =/),
     m next ^ (
       let k ^ from + m
@@ -61,9 +61,9 @@ let tail
     )
   }
 
-let two_nonnegative: [n: ℕ; (n (power_two @R)) nonnegative] ^ match n {
-  0      ^ one_nonnegative,
-  m next ^ (m two_nonnegative) add (m two_nonnegative)
+let two_0≤: [n: ℕ; (n (power_two @R)) 0≤] ^ match n {
+  0      ^ one_0≤,
+  m next ^ (m two_0≤) add (m two_0≤)
 }
 
 let term_halving
@@ -77,7 +77,7 @@ let term_halving
       let k ^ held.from + m
       yield
         (((m (power_two @R)) scale_≤ (((k next) t) + ((k next) t)) (k t)
-          (m two_nonnegative) (m held.law)) ≤· (t term_halving held m)) as
+          (m two_0≤) (m held.law)) ≤· (t term_halving held m)) as
         (>{‥, m power_two, (k next) t, held.from t, ∅} solve
           (v₂ +- (v₀ · (v₁ + v₁))) (v₂ +- ((v₀ + v₀) · v₁)) =1)
     )
@@ -85,8 +85,7 @@ let term_halving
 
 # the values go below each positive bound.
 let below
-  : [t: [ℕ; R]; held: t halving_down; t_nonnegative: [n: ℕ; (n t) nonnegative];
-    e: R; positive: e positive;
+  : [t: [ℕ; R]; held: t halving_down; t_0≤: [n: ℕ; (n t) 0≤]; e: R; 0<: e 0<;
     ({n: ℕ ^ (((held.from + n) t) + ((held.from + n) t)) ≤ e} found) truncate]
   ^ {
     none ^
@@ -98,31 +97,34 @@ let below
               (({i ^ (((held.from + i) t) + ((held.from + i) t)) ≤ e} find n
                 yes) none) initial,
             no inject₁ ^
-              ((e +- ((m t) + (m t))) -_nonnegative no) as
+              ((e +- ((m t) + (m t))) -_0≤ no) as
                 (>{‥, e, m t, ∅} solve ((v₀ +- (v₁ + v₁)) -) ((v₁ + v₁) +- v₀)
                   =1)
           }
           let small ^ t term_halving held n
           yield
-            (<{add, small, small, (n two_nonnegative) multiply above} add
-              ((n power_two_times) multiply (positive positive_to_nonnegative)))
-            as >{=·,
-              >{‥, held.from t, n power_two, m t, e, n times one, ∅} solve
-                (<{+, v₀ +- (v₁ · v₂), v₀ +- (v₁ · v₂), v₁ · ((v₂ + v₂) +- v₃)}
-                  + ((v₁ +- v₄) · v₃)) ((v₀ + v₀) +- (v₄ · v₃)) =1,
-              (((n times_one e) =/) =¨ -) =¨ (((held.from t) + (held.from t)) +)
-            }
+            (<{add, small, small, (n two_0≤) multiply above} add
+              ((n power_two_times) multiply (0< 0<_to_0≤))) as >{=·,
+                >{‥, held.from t, n power_two, m t, e, n times one, ∅} solve
+                  (<{+,
+                    v₀ +- (v₁ · v₂),
+                    v₀ +- (v₁ · v₂),
+                    v₁ · ((v₂ + v₂) +- v₃)
+                  } + ((v₁ +- v₄) · v₃)) ((v₀ + v₀) +- (v₄ · v₃)) =1,
+                (((n times_one e) =/) =¨ -) =¨
+                  (((held.from t) + (held.from t)) +)
+              }
         )
-      }) positive
+      }) 0<
   } ¬_¬_to_truncate
 
 ## the sums of the first values of `f` settle, where `f` lieth within such a
 ## sequence.
 show let series_cauchy
-  : [t, f: [ℕ; R]; held: t halving_down;
-    t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
-    e: R; positive: e positive; ((_ Σ f) cauchy e) truncate]
-  ^ (t below held t_nonnegative e positive) out squash {
+  : [t, f: [ℕ; R]; held: t halving_down; t_0≤: [n: ℕ; (n t) 0≤];
+    each: [n: ℕ; (n f) within (n t)]; e: R; 0<: e 0<;
+    ((_ Σ f) cauchy e) truncate]
+  ^ (t below held t_0≤ e 0<) out squash {
     place: {n: ℕ ^ (((held.from + n) t) + ((held.from + n) t)) ≤ e} found ^
       (comatch {
         from  ^ held.from + place.main,
@@ -136,7 +138,7 @@ show let series_cauchy
                     i ^ (((i next) t) + ((i next) t)) ≤ (i t)
                   } ((place.main + m) held.law)
             } each n) within_wide
-              (((k + n) t_nonnegative) add ((k + n) t_nonnegative) $ as
+              (((k + n) t_0≤) add ((k + n) t_0≤) $ as
                 (>{‥, k t, (k + n) t, ∅} solve (v₁ + v₁)
                   ((v₀ + v₀) +- ((v₀ + v₀) +- (v₁ + v₁))) =1))) within_wide
             place.law
@@ -148,8 +150,7 @@ show let series_cauchy
 show let sum: [f: [ℕ; R]; R] ^ (_ Σ f) limit_of
 
 show let sum_is_limit
-  : [t, f: [ℕ; R]; held: t halving_down;
-    t_nonnegative: [n: ℕ; (n t) nonnegative]; each: [n: ℕ; (n f) within (n t)];
-    (_ Σ f) given_limit (f sum)]
+  : [t, f: [ℕ; R]; held: t halving_down; t_0≤: [n: ℕ; (n t) 0≤];
+    each: [n: ℕ; (n f) within (n t)]; (_ Σ f) given_limit (f sum)]
   ^ (_ Σ f) limit_of_is_limit
-    ((_ Σ f) converge (t series_cauchy f held t_nonnegative each))
+    ((_ Σ f) converge (t series_cauchy f held t_0≤ each))

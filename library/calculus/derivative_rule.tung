@@ -17,21 +17,18 @@ have R continuum
 
 ## `w` is `zero`, so it lieth within any share.
 let zero_within
-  : [e, s, w: R; e_positive: e positive; s_nonnegative: s nonnegative;
-    none: w = zero; w within (e · s)]
+  : [e, s, w: R; e_0<: e 0<; s_0≤: s 0≤; none: w = zero; w within (e · s)]
   ^ (none =/) rewrite @R @zero @w @(_ within (e · s))
-    ((e · s) within_centre
-      ((e_positive positive_to_nonnegative) multiply s_nonnegative))
+    ((e · s) within_centre ((e_0< 0<_to_0≤) multiply s_0≤))
 
 ## a function that keepeth one value hath the derivative `zero`.
 show let ∂_constant: [k, a, b: R; {_: R ^ zero} ∂ {_ ^ k} a b] ^ {
-  c, _, e, e_positive ^
+  c, _, e, e_0< ^
     (comatch {
       main             ^ one,
-      main_positive    ^ one_positive,
+      main_0<          ^ one_0<,
       x law _ s _ near ^
-        e zero_within s ((k + (k -)) +- (zero · (x +- c))) e_positive
-          (near within_nonnegative)
+        e zero_within s ((k + (k -)) +- (zero · (x +- c))) e_0< (near within_0≤)
           (>{‥, k, x, c, ∅} solve ((v₀ + (v₀ -)) +- (zero · (v₁ +- v₂))) nothing
             =1)
     }) inside
@@ -39,13 +36,12 @@ show let ∂_constant: [k, a, b: R; {_: R ^ zero} ∂ {_ ^ k} a b] ^ {
 
 ## the identity hath the derivative `one`.
 show let ∂_→1: [a, b: R; {_: R ^ one} ∂ {x ^ x} a b] ^ {
-  c, _, e, e_positive ^
+  c, _, e, e_0< ^
     (comatch {
       main             ^ one,
-      main_positive    ^ one_positive,
+      main_0<          ^ one_0<,
       x law _ s _ near ^
-        e zero_within s <{+-, x, c, one · (x +- c)} e_positive
-          (near within_nonnegative)
+        e zero_within s <{+-, x, c, one · (x +- c)} e_0< (near within_0≤)
           (>{‥, x, c, ∅} solve <{+-, v₀, v₁, one · (v₀ +- v₁)} nothing =1)
     }) inside
 }
@@ -67,14 +63,14 @@ show let ∂_+
   : [g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b; hind: g₁ ∂ f₁ a b;
     {x ^ (x g₀) + (x g₁)} ∂ {x ^ (x f₀) + (x f₁)} a b]
   ^ {
-    c, held, e, e_positive ^
-      (c fore held (e · half) (e_positive half_positive)) map₂
-        (c hind held (e · half) (e_positive half_positive)) {
+    c, held, e, e_0< ^
+      (c fore held (e · half) (e_0< half_0<)) map₂
+        (c hind held (e · half) (e_0< half_0<)) {
           r, q ^ (
-            let d ^ r.main lesser~make q.main r.main_positive q.main_positive
+            let d ^ r.main lesser~make q.main r.main_0< q.main_0<
             yield comatch {
               main                        ^ d.main,
-              main_positive               ^ d.main_positive,
+              main_0<                     ^ d.main_0<,
               x law inside_x s small near ^
                 (x f₀) sum_within (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x +- c) e
                   s (x r.law inside_x s (small ≤· d.main_≤_fore) near)
@@ -95,12 +91,12 @@ let negate_within
 show let ∂_-
   : [g, f: [R; R]; a, b: R; held: g ∂ f a b; {x ^ (x g) -} ∂ {x ^ (x f) -} a b]
   ^ {
-    c, inside_c, e, e_positive ^
-      (c held inside_c e e_positive) out squash {
+    c, inside_c, e, e_0< ^
+      (c held inside_c e e_0<) out squash {
         r ^
           (comatch {
             main                        ^ r.main,
-            main_positive               ^ r.main_positive,
+            main_0<                     ^ r.main_0<,
             x law inside_x s small near ^
               (x f) negate_within (c f) (c g) (x +- c) (e · s)
                 (x r.law inside_x s small near)
@@ -116,27 +112,25 @@ let continuous_radius
     {h ^ [x: R; x ≬ a b; (x +- c) within h; ((x f) +- (c f)) within e]} radius]
   ^ comatch {
     main                ^ l.main,
-    main_positive       ^ l.main_positive,
+    main_0<             ^ l.main_0<,
     x law inside_x near ^
       ((x f) rise_within (c f) (c g) (x +- c) k.main one l.main (one ≤1) near
         k.law (x r.law inside_x l.main l.main_≤_fore near)) within_wide
-        (((one + k.main) scale_≤ l.main d.main
-          (k.main one_more k.main_nonnegative) l.main_≤_hind) ≤· d.law)
+        (((one + k.main) scale_≤ l.main d.main (k.main one_more k.main_0≤)
+          l.main_≤_hind) ≤· d.law)
   }
 
 ## a function with a derivative is continuous.
 show let ∂_continuous
   : [g, f: [R; R]; a, b: R; held: g ∂ f a b; f continuous a b]
   ^ {
-    c, inside_c, e, e_positive ^ (
+    c, inside_c, e, e_0< ^ (
       let k ^ (c g) size~make
-      let d
-        ^ (one + k.main) share~make e (k.main one_more k.main_nonnegative)
-          e_positive
-      yield (c held inside_c one one_positive) out squash {
+      let d ^ (one + k.main) share~make e (k.main one_more k.main_0≤) e_0<
+      yield (c held inside_c one one_0<) out squash {
         r ^
           (g continuous_radius f a b c e k d r
-            (r.main lesser~make d.main r.main_positive d.main_positive)) inside
+            (r.main lesser~make d.main r.main_0< d.main_0<)) inside
       }
     )
   }

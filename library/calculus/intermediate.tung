@@ -25,20 +25,19 @@ show bundle reached: [f: [R; R]; a, b, w: R; *] {
 }
 
 # that `f` is below `w` at `v` if it is so at `u`.
-let below: [f: [R; R]; w, u, v: R; *]
-  ^ [low: (w +- (u f)) positive; (w +- (v f)) positive]
+let below: [f: [R; R]; w, u, v: R; *] ^ [low: (w +- (u f)) 0<; (w +- (v f)) 0<]
 
 # where `f` is above `w` at `c` it is so near `c`.
 let above
   : [f: [R; R]; a, b, w: R; law: f continuous a b; c: R; c_in: c ≬ a b;
-    gap: ((c f) +- w) positive; (f below w) near a b c]
+    gap: ((c f) +- w) 0<; (f below w) near a b c]
   ^ {
     no ^
       (c law c_in ((c f) +- w) gap) truncate_to_¬_¬ {
         r ^
           (comatch {
             main                       ^ r.main,
-            main_positive              ^ r.main_positive,
+            main_0<                    ^ r.main_0<,
             u law v about low high way ^ {
               under ^
                 ((((u r.law (low ⸴ <{≤·, about project₀, about project₁, high})
@@ -55,22 +54,22 @@ let above
 # where `f` is below `w` at `c` it is so near `c`.
 let below_near
   : [f: [R; R]; a, b, w: R; law: f continuous a b; c: R; c_in: c ≬ a b;
-    gap: (w +- (c f)) positive; (f below w) near a b c]
+    gap: (w +- (c f)) 0<; (f below w) near a b c]
   ^ {
     no ^ (
       let e ^ (w +- (c f)) · half
-      yield (c law c_in e (gap half_positive)) truncate_to_¬_¬ {
+      yield (c law c_in e (gap half_0<)) truncate_to_¬_¬ {
         r ^
           (comatch {
             main                       ^ r.main,
-            main_positive              ^ r.main_positive,
+            main_0<                    ^ r.main_0<,
             u law v about low high way ^ {
               _ ^
-                (e positive_+ >{+-, e, v f, c f} (gap half_positive)
+                (e 0<_+ >{+-, e, v f, c f} (gap half_0<)
                   ((v r.law (>{≤·, low, about project₀, about project₁} ⸴ high)
                     (c within_interval v r.main u v about
                       (((about project₀) ≤· (about project₁)) ⸴ (v ≤1)) way))
-                    project₀)) positive_as >{=·,
+                    project₀)) 0<_as >{=·,
                       >{‥, e, v f, c f, ∅} solve (v₀ + (v₀ +- (v₁ +- v₂)))
                         ((v₀ + v₀) + (v₂ +- v₁)) =1,
                       ((w +- (c f)) halves) =¨ (_ + ((c f) +- (v f))),
@@ -90,17 +89,16 @@ show let intermediate
     high: w ≤ (b f); (f reached a b w) truncate]
   ^ {
     none: (f reached a b w) ¬ ^ (
-      let gap: [c: R; c_in: c ≬ a b; under: (c f) ≤ w; (w +- (c f)) positive]
-        ^ {
-          over ^
-            (comatch {
-              main    ^ c,
-              main_in ^ c_in,
-              main_=  ^
-                (c f) equal_from w under
-                  (over as (>{‥, c f, w, ∅} solve ((v₁ +- v₀) -) (v₀ +- v₁) =1))
-            }) none
-        }
+      let gap: [c: R; c_in: c ≬ a b; under: (c f) ≤ w; (w +- (c f)) 0<] ^ {
+        over ^
+          (comatch {
+            main    ^ c,
+            main_in ^ c_in,
+            main_=  ^
+              (c f) equal_from w under
+                (over as (>{‥, c f, w, ∅} solve ((v₁ +- v₀) -) (v₀ +- v₁) =1))
+          }) none
+      }
       let start: a ≬ a b ^ (a ≤1) ⸴ order
       let end: b ≬ a b ^ order ⸴ (b ≤1)
       yield (f below w) halving a b order {_, _, _, p, q ^ {s ^ (s p) q}} {
@@ -115,7 +113,7 @@ show let intermediate
             },
           no inject₁ ^
             f below_near a b w law c c_in
-              ((no ¬_nonnegative) positive_as
+              ((no ¬_0≤) 0<_as
                 (>{‥, c f, w, ∅} solve ((v₀ +- v₁) -) (v₁ +- v₀) =1))
         }
       } {

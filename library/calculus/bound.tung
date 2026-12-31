@@ -20,8 +20,7 @@ show let within_as
   ^ match equal, bound { =1, =1 ^ held }
 
 ## a value equal to a positive one is positive.
-show let positive_as: [@a, @b: R; held: a positive; =1: a = b; b positive]
-  ^ held
+show let 0<_as: [@a, @b: R; held: a 0<; =1: a = b; b 0<] ^ held
 
 show let within_+
   : [@a, @b, @d, @e: R; a within d; b within e; (a + b) within (d + e)]
@@ -45,7 +44,7 @@ show let ≤·: [@a, @b, @c: R; a ≤ b; b ≤ c; a ≤ c] ^ {
       (>{‥, a, b, c, ∅} solve ((v₁ +- v₀) + (v₂ +- v₁)) (v₂ +- v₀) =1)
 }
 
-show let ≤1: [a: R; a ≤ a] ^ (zero_nonnegative @R) as ((a +_-) =/)
+show let ≤1: [a: R; a ≤ a] ^ (zero_0≤ @R) as ((a +_-) =/)
 
 show let within_wide: [@a, @d, @e: R; a within d; d ≤ e; a within e] ^ {
   p ⸴ q, r ^
@@ -54,8 +53,7 @@ show let within_wide: [@a, @d, @e: R; a within d; d ≤ e; a within e] ^ {
         (>{‥, a, d, e, ∅} solve ((v₁ + v₀) + (v₂ +- v₁)) (v₂ + v₀) =1))
 }
 
-show let within_scale
-  : [@a, @e, @s: R; a within e; s nonnegative; (s · a) within (s · e)]
+show let within_scale: [@a, @e, @s: R; a within e; s 0≤; (s · a) within (s · e)]
   ^ {
     p ⸴ q, r ^
       ((r multiply p) as
@@ -80,26 +78,23 @@ show let equal_from: [a, b: R; low: a ≤ b; high: b ≤ a; a = b] ^ >{=·,
   >{‥, b, ∅} solve (v₀ +- zero) v₀ =1
 }
 
-show let reciprocal_positive
-  : [a: R; held: a positive; (a reciprocate held) positive]
-  ^ {
-    no ^
-      (((held positive_to_nonnegative) multiply no) as
-        ((>{‥, a, a reciprocate held, ∅} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) =1)
-          =· ((a ·_reciprocate held) =¨ -))) one_positive
-  }
+show let reciprocal_0<: [a: R; held: a 0<; (a reciprocate held) 0<] ^ {
+  no ^
+    (((held 0<_to_0≤) multiply no) as
+      ((>{‥, a, a reciprocate held, ∅} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) =1) =·
+        ((a ·_reciprocate held) =¨ -))) one_0<
+}
 
-show let two_positive: [((one @R) + one) positive]
-  ^ one positive_+ one one_positive one_nonnegative
+show let two_0<: [((one @R) + one) 0<] ^ one 0<_+ one one_0< one_0≤
 
-show let half: [R] ^ (one + one) reciprocate two_positive
+show let half: [R] ^ (one + one) reciprocate two_0<
 
 show let half_+_half: [((half @R) + half) = one]
   ^ (>{‥, half @R, ∅} solve (v₀ + v₀) ((one + one) · v₀) =1) =·
-    ((one + one) ·_reciprocate two_positive)
+    ((one + one) ·_reciprocate two_0<)
 
-show let half_positive: [@e: R; e positive; (e · half) positive]
-  ^ e positive_· half _ ((one + one) reciprocal_positive two_positive)
+show let half_0<: [@e: R; e 0<; (e · half) 0<]
+  ^ e 0<_· half _ ((one + one) reciprocal_0< two_0<)
 
 show let halves: [e: R; ((e · half) + (e · half)) = e] ^ >{=·,
   >{‥, e, half @R, ∅} solve ((v₀ · v₁) + (v₀ · v₁)) (v₀ · (v₁ + v₁)) =1,
@@ -108,48 +103,43 @@ show let halves: [e: R; ((e · half) + (e · half)) = e] ^ >{=·,
 }
 
 ## a value is nonnegative when it cometh as near to being so as is asked.
-show let nonnegative_close
-  : [a, k: R; k_nonnegative: k nonnegative;
-    each: [e: R; e positive; (a + (e · k)) nonnegative]; a nonnegative]
+show let 0≤_close
+  : [a, k: R; k_0≤: k 0≤; each: [e: R; e 0<; (a + (e · k)) 0≤]; a 0≤]
   ^ match a decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
       let two ^ (one @R) + one
-      let more: (two + k) positive ^ two positive_+ k two_positive k_nonnegative
+      let more: (two + k) 0< ^ two 0<_+ k two_0< k_0≤
       let i ^ (two + k) reciprocate more
       let e ^ (a -) · i
-      let e_positive: e positive
-        ^ (a -) positive_· i (no ¬_nonnegative)
-          ((two + k) reciprocal_positive more)
+      let e_0<: e 0< ^ (a -) 0<_· i (no ¬_0≤) ((two + k) reciprocal_0< more)
       yield
-        ((((more positive_to_nonnegative) multiply (e each e_positive)) add
-          (a -_nonnegative no)) as >{=·,
-            >{‥, a, k, i, ∅} solve
-              ((((one + one) + v₁) · (v₀ + (((v₀ -) · v₂) · v₁))) +- v₀)
-              (((((one + one) + v₁) · v₀) +
-                ((((one + one) + v₁) · v₂) · ((v₀ -) · v₁))) +- v₀) =1,
-            ((two + k) ·_reciprocate more) =¨ {
-              w ^ (((two + k) · a) + (w · ((a -) · k))) +- a
-            },
-            >{‥, a, k, ∅} solve
-              (((((one + one) + v₁) · v₀) + (one · ((v₀ -) · v₁))) +- v₀) v₀ =1
-          }) no
+        ((((more 0<_to_0≤) multiply (e each e_0<)) add (a -_0≤ no)) as >{=·,
+          >{‥, a, k, i, ∅} solve
+            ((((one + one) + v₁) · (v₀ + (((v₀ -) · v₂) · v₁))) +- v₀)
+            (((((one + one) + v₁) · v₀) +
+              ((((one + one) + v₁) · v₂) · ((v₀ -) · v₁))) +- v₀) =1,
+          ((two + k) ·_reciprocate more) =¨ {
+            w ^ (((two + k) · a) + (w · ((a -) · k))) +- a
+          },
+          >{‥, a, k, ∅} solve
+            (((((one + one) + v₁) · v₀) + (one · ((v₀ -) · v₁))) +- v₀) v₀ =1
+        }) no
     ) initial
   }
 
-show let scale_≤
-  : [e, a, b: R; e_nonnegative: e nonnegative; held: a ≤ b; (e · a) ≤ (e · b)]
-  ^ (e_nonnegative multiply held) as
+show let scale_≤: [e, a, b: R; e_0≤: e 0≤; held: a ≤ b; (e · a) ≤ (e · b)]
+  ^ (e_0≤ multiply held) as
     (>{‥, e, a, b, ∅} solve (v₀ · (v₂ +- v₁)) ((v₀ · v₂) +- (v₀ · v₁)) =1)
 
 ## a bound is nonnegative.
-show let within_nonnegative: [@a, @e: R; a within e; e nonnegative] ^ {
+show let within_0≤: [@a, @e: R; a within e; e 0≤] ^ {
   p ⸴ q ^
     e halve
       ((p add q) as (>{‥, a, e, ∅} solve ((v₁ +- v₀) + (v₁ + v₀)) (v₁ + v₁) =1))
 }
 
-show let within_centre: [e: R; held: e nonnegative; zero within e]
+show let within_centre: [e: R; held: e 0≤; zero within e]
   ^ (held as (>{‥, e, ∅} solve v₀ (v₀ +- zero) =1)) ⸴
     (held as (>{‥, e, ∅} solve v₀ (v₀ + zero) =1))
 
@@ -177,11 +167,10 @@ show let rise_within
     slope: m within k; held: <{+-, u, p, m · t} within (e · s);
     (u +- p) within ((one + k) · s)]
   ^ ((held within_wide
-    ((s scale_≤ e one (near within_nonnegative) small) as
+    ((s scale_≤ e one (near within_0≤) small) as
       (>{‥, s, e, ∅} solve ((v₀ · one) +- (v₀ · v₁)) ((one · v₀) +- (v₁ · v₀))
         =1))) within_+ (slope within_· near)) within_as
     (>{‥, u, p, m, t, ∅} solve (<{+-, v₀, v₁, v₂ · v₃} + (v₂ · v₃)) (v₀ +- v₁)
       =1) (>{‥, s, k, ∅} solve ((one · v₀) + (v₁ · v₀)) ((one + v₁) · v₀) =1)
 
-show let one_more: [k: R; held: k nonnegative; (one + k) nonnegative]
-  ^ one_nonnegative add held
+show let one_more: [k: R; held: k 0≤; (one + k) 0≤] ^ one_0≤ add held

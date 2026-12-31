@@ -21,6 +21,6 @@ show class hath_inner: [R: * out; M: *; *] R field, R order_total_decidable,
     inner_commute: [a, b: M; (a inner b) = (b inner a)],
     +_inner: [a, b, c: M; ((a + b) inner c) = ((a inner c) + (b inner c))],
     ∘_inner: [r: R; a, b: M; ((r ∘ a) inner b) = (r · (a inner b))],
-    inner_nonnegative: [a: M; (zero ⊑ (a inner a)) = yea],
+    inner_0≤: [a: M; (zero ⊑ (a inner a)) = yea],
     inner_zero: [a: M; at_zero: (a inner a) = zero; a = zero]
   }

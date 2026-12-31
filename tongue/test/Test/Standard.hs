@@ -415,10 +415,10 @@ numberCases library =
     factored source = compileWith library "arithmetic_test.tung" (counting ++ "bring class/hath_to.tung bring collection/bag.tung bring collection/list.tung bring logic/and.tung bring number/arithmetic.tung bring class/functor/catamorphism.tung " ++ source)
     factorings =
       """
-      let whole: [n: ℕ; positive: 0 < n; ((n factors) …·) = n] ^ n factors_…· positive
+      let whole: [n: ℕ; 0<: 0 < n; ((n factors) …·) = n] ^ n factors_…· 0<
       let ordered: [b: ℕ bag; ((b bag~put 2) bag~put 3) = ((b bag~put 3) bag~put 2)] ^ b put_put 2 3
-      let other: [n: ℕ; positive: 0 < n; l: ℕ list; l_are_prime: l are_prime; equal: (l …·) = n; (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))] ^
-        l (((n fundamental_theorem positive) project₁) project₁) l_are_prime equal
+      let other: [n: ℕ; 0<: 0 < n; l: ℕ list; l_are_prime: l are_prime; equal: (l …·) = n; (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))] ^
+        l (((n fundamental_theorem 0<) project₁) project₁) l_are_prime equal
       """
     counting =
       """
@@ -924,12 +924,12 @@ lawCases library =
         """
         let by_zero: (+7 % +0) = (+0 ⸴ +7) ^ +7 %_zero
         let rebuilt ^ -7 %_·_+ +0
-        let kept ^ -7 %_nonnegative -2 {k ^ match k {}}
+        let kept ^ -7 %_0≤ -2 {k ^ match k {}}
         """,
     rejectContaining "dividing by zero keepeth the dividend" "cannot unify" $
       euclideanTest "let bad: (+7 % +0) = (+0 ⸴ +0) ^ +7 %_zero",
     rejectContaining "the remainder's bounds need a nonzero divisor" "not exhaustive" $
-      euclideanTest "let bad ^ -7 %_nonnegative +0 {k ^ match k {}}",
+      euclideanTest "let bad ^ -7 %_0≤ +0 {k ^ match k {}}",
     -- `⊑`'s inputs are unified while its dictionary waiteth on the carrier,
     -- which only its type input fixeth; instance search then filleth it.
     accepts "a law over a member is unified while the member's dictionary waiteth" $
@@ -1576,9 +1576,9 @@ calculusCases library =
          rejectContaining "the derivative of the cosine is not the sine" "unify" $
            series "let bad: [@: R continuum; a, b: R; {x: R ^ x sine} ∂ cosine a b] ^ a ∂_cosine b",
          accepts "the exponent hath a mean value" $
-           series "let steep: [@: R continuum; a, b: R; gap: (b + (a -)) positive; ((exponent @R) mean exponent a b) truncate] ^ (exponent @R) mean~make (exponent @R) a b gap (a ∂_exponent b)",
+           series "let steep: [@: R continuum; a, b: R; gap: (b + (a -)) 0<; ((exponent @R) mean exponent a b) truncate] ^ (exponent @R) mean~make (exponent @R) a b gap (a ∂_exponent b)",
          rejectContaining "a mean value needeth its ends in order" "unify" $
-           series "let bad: [@: R continuum; a, b: R; gap: (a + (b -)) positive; ((exponent @R) mean exponent a b) truncate] ^ (exponent @R) mean~make (exponent @R) a b gap (a ∂_exponent b)",
+           series "let bad: [@: R continuum; a, b: R; gap: (a + (b -)) 0<; ((exponent @R) mean exponent a b) truncate] ^ (exponent @R) mean~make (exponent @R) a b gap (a ∂_exponent b)",
          rejectContaining "a greatest value needeth an interval that is not empty" "unify" $
            shaped "let bad: [f: [line; line]; a, b: line; order: b continuum~≤ a; law: f continuous a b; (f greatest a b) truncate] ^ f extreme~make a b order law",
          rejectContaining "a function taketh not each value above its own" "unify" $

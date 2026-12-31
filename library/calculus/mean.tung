@@ -46,7 +46,7 @@ let slope
 
 ## the mean value theorem.
 show let make
-  : [g, f: [R; R]; a, b: R; gap: (b +- a) positive; law: g ∂ f a b;
+  : [g, f: [R; R]; a, b: R; gap: (b +- a) 0<; law: g ∂ f a b;
     (g mean f a b) truncate]
   ^ (
     let l ^ b +- a

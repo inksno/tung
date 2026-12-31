@@ -78,9 +78,9 @@ meanings is shown by neither.
   `bag`, which is how "but for their order" is said. it resteth on `euclid` of
   `natural_division.tung`, the prime case of gauss's lemma `coprime_∣`, and on
   `put_put` of `collection/bag.tung`.
-- a bound in `ℚ` is proved with `nonnegative` of `number/rational_bound.tung`:
-  write what each known bound leaveth spare with `⊑_nonnegative`, add them with
-  `nonnegative_+`, and let `nonnegative_⊑` take the sum with an identity that
+- a bound in `ℚ` is proved with `0≤` of `number/rational_bound.tung`:
+  write what each known bound leaveth spare with `⊑_0≤`, add them with
+  `0≤_+`, and let `0≤_⊑` take the sum with an identity that
   `solve` of `algebra/ring_solve.tung` proveth. state that identity in a lemma
   over variable rationals, never over the approximations of a real: the checker
   would else compute them. `number/real.tung` doth so for its order, inverse,
@@ -178,9 +178,9 @@ meanings is shown by neither.
   a space. the cover given and the finite one are truncated: that of an interval
   is found by excluded middle, which chooseth no parts.
 - `algebra/continuum.tung` is the class of an archimedean, complete
-  ordered field, whose order is the predicate `nonnegative` and whose
+  ordered field, whose order is the predicate `0≤` and whose
   completeness is `place`, the value that digits in base two write.
-  `a ≤ b` is that `b +- a` is `nonnegative`, and statements use it where they
+  `a ≤ b` is that `b +- a` is `0≤`, and statements use it where they
   can; the class's own fields, which come before it, do not.
   `ℝ quotient ≈` is one through `number/continuum_real.tung`, which needeth
   `peirce`. `number/polynomial/root.tung` proveth the fundamental theorem of
@@ -285,7 +285,7 @@ meanings is shown by neither.
 - `order/preimage.tung` hath the preimage of a subset and what it keepeth, for
   `galois.tung` and `class/topology.tung` alike.
 - `number/rational_bound.tung` proveth a bound on rationals from others by what
-  each leaveth spare, which is `nonnegative`. it is apart from `rational.tung`,
+  each leaveth spare, which is `0≤`. it is apart from `rational.tung`,
   where `nonnegative` is the constructor of `ℤ`.
 - `algebra/module.tung` proveth that a module's `+` commuteth, as
   `+_commute_module`: `+_commute`, which it showeth again, is the ring's.

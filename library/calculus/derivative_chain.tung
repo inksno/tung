@@ -25,7 +25,7 @@ let chain
     hind: <{+-, y, z, n · (u +- p)} within ((d.main) · ((one + i.main) · s));
     <{+-, y, z, (n · m) · t} within (e · s)]
   ^ ((one + i.main) + j.main) within_share e s <{+-, y, z, (n · m) · t} d
-    (near within_nonnegative)
+    (near within_0≤)
     ((hind within_+ (j.law within_· fore)) within_as
       (>{‥, u, p, m, y, z, n, t, ∅} solve
         (<{+-, v₃, v₄, v₅ · (v₀ +- v₁)} + (v₅ · <{+-, v₀, v₁, v₂ · v₆}))
@@ -36,7 +36,7 @@ let chain
 
 ## the radius about `c` within which `f` riseth by at most `o`.
 let inner
-  : [k, o, s: R; more: k positive; k_from: k nonnegative;
+  : [k, o, s: R; more: k 0<; k_from: k 0≤;
     small: s ≤ (o · (k reciprocate more)); (k · s) ≤ o]
   ^ (k scale_≤ s (o · (k reciprocate more)) k_from small) as >{=·,
     >{‥, k, s, o, k reciprocate more, ∅} solve ((v₀ · (v₂ · v₃)) +- (v₀ · v₁))
@@ -49,20 +49,20 @@ let local_→·
   : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′, c, e: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; i: (c g₀) size; j: ((c f₀) g₁) size;
     d: ((one + i.main) + j.main) share e; r: (g₀ local f₀ a b c d.main) radius;
-    q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) positive;
+    q: (g₁ local f₁ a′ b′ (c f₀) d.main) radius; more: (one + i.main) 0<;
     l: r.main lesser (q.main · ((one + i.main) reciprocate more));
     ({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius]
   ^ comatch {
     main                        ^ l.main,
-    main_positive               ^ l.main_positive,
+    main_0<                     ^ l.main_0<,
     x law inside_x s small near ^ (
       let fore: <{+-, x f₀, c f₀, (c g₀) · (x +- c)} within ((d.main) · s)
         ^ x r.law inside_x s (small ≤· l.main_≤_fore) near
       yield (x f₀) chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
         (x +- c) e s i j d near fore
         ((x f₀) q.law (x into inside_x) ((one + i.main) · s)
-          ((one + i.main) inner q.main s more
-            (i.main one_more i.main_nonnegative) (small ≤· l.main_≤_hind))
+          ((one + i.main) inner q.main s more (i.main one_more i.main_0≤)
+            (small ≤· l.main_≤_hind))
           ((x f₀) rise_within (c f₀) (c g₀) (x +- c) i.main d.main s
             d.main_at_one near i.law fore))
     )
@@ -77,24 +77,23 @@ let open_→·
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
       truncate]
   ^ (
-    let more: (one + i.main) positive
-      ^ one positive_+ i.main one_positive i.main_nonnegative
+    let more: (one + i.main) 0< ^ one 0<_+ i.main one_0< i.main_0≤
     yield fore map₂ hind {
       r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a′ b′ (c f₀) d.main)
         radius ^
         g₀ local_→· f₀ g₁ f₁ a b a′ b′ c e into i j d r q more
           (r.main lesser~make (q.main · ((one + i.main) reciprocate more))
-            r.main_positive
-            (q.main positive_· ((one + i.main) reciprocate more) q.main_positive
-              ((one + i.main) reciprocal_positive more)))
+            r.main_0<
+            (q.main 0<_· ((one + i.main) reciprocate more) q.main_0<
+              ((one + i.main) reciprocal_0< more)))
     }
   )
 
 let shared
   : [g₀, f₀, g₁, f₁: [R; R]; a, b, a′, b′: R;
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
-    hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c ≬ a b; e_positive: e positive;
-    i: (c g₀) size; j: ((c f₀) g₁) size;
+    hind: g₁ ∂ f₁ a′ b′; c, e: R; held: c ≬ a b; e_0<: e 0<; i: (c g₀) size;
+    j: ((c f₀) g₁) size;
     (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
       truncate]
   ^ (
@@ -103,12 +102,11 @@ let shared
         (({x ^ ((x f₀) g₁) · (x g₀)} local {x ^ (x f₀) f₁} a b c e) radius)
           truncate]
       ^ g₀ open_→· f₀ g₁ f₁ a b a′ b′ c e into i j d
-        (c fore held d.main d.main_positive)
-        ((c f₀) hind (c into held) d.main d.main_positive)
+        (c fore held d.main d.main_0<)
+        ((c f₀) hind (c into held) d.main d.main_0<)
     yield
       (((one + i.main) + j.main) share~make e
-        ((i.main one_more i.main_nonnegative) add j.main_nonnegative)
-        e_positive) use
+        ((i.main one_more i.main_0≤) add j.main_0≤) e_0<) use
   )
 
 ## the chain rule: a function after another hath the derivatives multiplied,
@@ -119,7 +117,7 @@ show let ∂_→·
     into: [x: R; x ≬ a b; (x f₀) ≬ a′ b′]; fore: g₀ ∂ f₀ a b;
     hind: g₁ ∂ f₁ a′ b′; {x ^ ((x f₀) g₁) · (x g₀)} ∂ {x ^ (x f₀) f₁} a b]
   ^ {
-    c, held, e, e_positive ^
-      g₀ shared f₀ g₁ f₁ a b a′ b′ into fore hind c e held e_positive
+    c, held, e, e_0< ^
+      g₀ shared f₀ g₁ f₁ a b a′ b′ into fore hind c e held e_0<
         ((c g₀) size~make) (((c f₀) g₁) size~make)
   }

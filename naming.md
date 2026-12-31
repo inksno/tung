@@ -23,7 +23,7 @@ order or the role instead:
 - two things that stand as a pair are `fore` and `hind`: the operands or sides
   of a law, as `⊓_≤_fore`, two hypotheses of one shape, or a bundle's
   two halves. a law's name spells the expression in
-  term order, as `zero_+_≈` and `+_zero_≈` or `·_⊑_nonnegative` and `nonnegative_·_⊑`.
+  term order, as `zero_+_≈` and `+_zero_≈` or `·_⊑_0≤` and `0≤_·_⊑`.
 - a search tree's children are `low` and `high`, by their keys.
 - of two maps between two places, one goeth `forth` and the other `back`,
   as an equivalence's or an isomorphism's `forth` and `back`.
@@ -71,12 +71,15 @@ beateth the table.
   proof argument, a field, or a theorem: `main_is_proposition`,
   `kernel_is_subgroup`. of a list the word is `are_`, as `l are_prime`.
 - a name writeth the symbol its statement useth and not its word, as
-  `Σ_nonnegative`, `within_+`, `¬_nonnegative`, and `one_≠_zero`. the word
+  `Σ_0≤`, `within_+`, `¬_0≤`, and `one_≠_zero`. the word
   is for a function that hath it for its name, as `multiply_adjugate`.
+- that a value is at least `zero` is `a 0≤`, and that it is above it is `a 0<`,
+  alone and as a term: `0<_to_0≤`, `main_0<`. a name may begin with digits, so
+  `0≤` is one name; the constructor of `ℤ` stayeth `nonnegative`.
 - an adjective followeth what it qualifieth, in a noun as in a theorem:
   `divisor_least`, `kernel_normal`, `image_compact`. `is_` may stand between
   where the name is else unclear. it cometh first only where it is no qualifier:
-  in the statement's own term order, as `positive_+`; as the concept whose law
+  in the statement's own term order, as `0<_+`; as the concept whose law
   it is, as `independent_unique`; and in a conversion, as `hausdorff_to_frechet`.
 - a private name taketh no mark of being private or a proof: the missing `show`
   and its type say so. where its name would be one the file already hath or
@@ -139,7 +142,7 @@ one concept taketh one word across the library:
 - `reciprocate` is the verb, for a function that giveth a value and for the laws
   that write it, as `·_reciprocate`. `reciprocal` is the adjective, for a
   proposition and for what is said of the value, as `s reciprocal`,
-  `fore_reciprocal`, and `reciprocal_nonnegative`.
+  `fore_reciprocal`, and `reciprocal_0≤`.
 - a law that taketh `(a f) = (b f)` to `a = b` is `f_injective`, as
   `next_injective`, whether or not it is stated by `injective`. for an operation
   of two sides it is `_cancel`, as `+_cancel`. `inject` only putteth a value in,
@@ -166,7 +169,7 @@ one concept taketh one word across the library:
 - what is left by division is the `remainder`; `leftover` is what is left of a
   list or of anything else.
 - a sequence whose values draw together is `cauchy`.
-- a proof about one part of a bundle nameth that part first, as `main_positive`,
+- a proof about one part of a bundle nameth that part first, as `main_0<`,
   `main_injective`, or `remainder_bounded`.
 - a module of one bundle calleth what buildeth it `make`, read `size~make`.
   so doth a file that maketh only one thing, whatever else is in it, read
@@ -211,7 +214,7 @@ polynomial.
 - a bundle of one value and laws about it calleth the value `main` where the
   bundle's name saith what the value is, and a law that nameth the value useth
   that name too: a homomorphism hath `main` and `+_main`, a `radius` `main` and
-  `main_positive`. where the name saith it not, the value hath a name of its
+  `main_0<`. where the name saith it not, the value hath a name of its
   own, as the `radius` of `far` and the `preimage` of `fibre`; so doth each of
   several values, as a functor's `object` and `map`.
 - a name with a meaning beateth a letter: `width`, `count`, `seen`.

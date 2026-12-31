@@ -102,7 +102,9 @@ project may pin `https://github.com/inksno/tung.git` at a published hash with
 
 ## names, comments, and literals
 
-most non-space, non-reserved characters may occur in names. punctuation:
+most non-space, non-reserved characters may occur in names. a name may begin
+with digits but not be digits alone: `0≤` is one name, and `0 ≤` is the number
+and then the name `≤`. punctuation:
 
 | spelling | meaning                             |
 | -------- | ----------------------------------- |

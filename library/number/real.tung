@@ -64,7 +64,7 @@ let shift_‖
   : [a, b, e: ℚ; ab: (a ⊑ (b + e)) = yea; ba: (b ⊑ (a + e)) = yea;
     (((a -+ b) ‖) ⊑ e) = yea]
   ^ (a -+ b) ⊑_‖ e
-    ((e -) nonnegative_⊑ (a -+ b) (ab ⊑_nonnegative)
+    ((e -) 0≤_⊑ (a -+ b) (ab ⊑_0≤)
       (>{‥, a, b, e, ∅} solve ((v₀ -) + (v₁ + v₂)) (((v₂ -) -) + ((v₀ -) + v₁))
         =1)) (a ⊑_+_shift b e ba)
 
@@ -136,8 +136,8 @@ let near_·
   ^ comatch {
     bound ^
       (((p -+_· q r) =¨ ‖) =· ((p -+ q) ‖_· r)) =_⊑
-        ((((p -+ q) ‖) ·_⊑_·_nonnegative ((c to @ℚ) · u) (r ‖) (d to @ℚ)
-          pq.bound bounded ((p -+ q) ‖_nonnegative) (0 to_⊑ d =1)) ⊑_equal
+        ((((p -+ q) ‖) ·_⊑_·_0≤ ((c to @ℚ) · u) (r ‖) (d to @ℚ) pq.bound bounded
+          ((p -+ q) ‖_0≤) (0 to_⊑ d =1)) ⊑_equal
           ((>{‥, c to @ℚ, d to @ℚ, u, ∅} solve ((v₀ · v₂) · v₁) ((v₀ · v₁) · v₂)
             =1) =· ((c rational~to_· d) =¨ (_ · u))))
   }
@@ -180,9 +180,8 @@ let ⊑_by_eighth
 ## a bound may be loosened by `n modulus n`.
 let loosen
   : [@a, @b: ℚ; n: ℕ; below: (a ⊑ b) = yea; (a ⊑ (b + (n modulus n))) = yea]
-  ^ a nonnegative_⊑ (b + (n modulus n))
-    ((below ⊑_nonnegative) nonnegative_+
-      ((n unit_nonnegative) nonnegative_+ (n unit_nonnegative)))
+  ^ a 0≤_⊑ (b + (n modulus n))
+    ((below ⊑_0≤) 0≤_+ ((n unit_0≤) 0≤_+ (n unit_0≤)))
     (>{‥, a, b, n unit, ∅} solve <{+, v₀ -, v₁, v₂ + v₂}
       ((v₀ -) + (v₁ + (v₂ + v₂))) =1)
 
@@ -218,14 +217,13 @@ let approximate_⊑
 # the lemmas that add bounds are stated of any rationals, since the solver would
 # otherwise unfold the approximations.
 let ≤_transit_at
-  : [@a_n, @a_m, @b_m, @c_m, @c_n, @u, @v: ℚ; v_nonnegative: v nonnegative;
+  : [@a_n, @a_m, @b_m, @c_m, @c_n, @u, @v: ℚ; v_0≤: v 0≤;
     aa: (a_n ⊑ (a_m + (u + v))) = yea; ab: (a_m ⊑ (b_m + (v + v))) = yea;
     bc: (b_m ⊑ (c_m + (v + v))) = yea; cc: (c_m ⊑ (c_n + (v + u))) = yea;
     (a_n ⊑ >{+, c_n + (u + u), (v + v) + (v + v), v + v, v, v}) = yea]
-  ^ a_n nonnegative_⊑ >{+, c_n + (u + u), (v + v) + (v + v), v + v, v, v}
-    ((((aa ⊑_nonnegative) nonnegative_+ (ab ⊑_nonnegative)) nonnegative_+
-      ((bc ⊑_nonnegative) nonnegative_+ (cc ⊑_nonnegative))) nonnegative_+
-      (v_nonnegative nonnegative_+ v_nonnegative))
+  ^ a_n 0≤_⊑ >{+, c_n + (u + u), (v + v) + (v + v), v + v, v, v}
+    ((((aa ⊑_0≤) 0≤_+ (ab ⊑_0≤)) 0≤_+ ((bc ⊑_0≤) 0≤_+ (cc ⊑_0≤))) 0≤_+
+      (v_0≤ 0≤_+ v_0≤))
     (>{‥, a_n, a_m, b_m, c_m, c_n, u, v, ∅} solve
       ((>{+, >{+, v₀ -, v₁, v₅, v₆}, v₁ -, v₂, v₆, v₆} +
         (>{+, v₂ -, v₃, v₆, v₆} + >{+, v₃ -, v₄, v₆, v₅})) + (v₆ + v₆))
@@ -246,8 +244,8 @@ bizen: ℝ preorder {
       (a approximate n) ⊑_by_eighth ((c approximate n) + (n modulus n)) {
         k ^ (
           let m ^ k eighth_step
-          yield (m unit_nonnegative) ≤_transit_at (a approximate_⊑ n m) (m ab)
-            (m bc) (c approximate_⊑ m n)
+          yield (m unit_0≤) ≤_transit_at (a approximate_⊑ n m) (m ab) (m bc)
+            (c approximate_⊑ m n)
         )
       }
   }
@@ -328,10 +326,9 @@ let linear
     near₀: (g₀ ⊑ (u + v)) = yea; near₁: (g₁ ⊑ (c · v)) = yea;
     near₂: (g₂ ⊑ (v + u)) = yea; scale: ((c + (one + one)) · v) = w;
     (g ⊑ ((u + u) + w)) = yea]
-  ^ g nonnegative_⊑ ((u + u) + w)
-    ((((tri ⊑_nonnegative) nonnegative_+ (near₀ ⊑_nonnegative)) nonnegative_+
-      ((near₁ ⊑_nonnegative) nonnegative_+ (near₂ ⊑_nonnegative))) nonnegative_+
-      (scale =_nonnegative))
+  ^ g 0≤_⊑ ((u + u) + w)
+    ((((tri ⊑_0≤) 0≤_+ (near₀ ⊑_0≤)) 0≤_+ ((near₁ ⊑_0≤) 0≤_+ (near₂ ⊑_0≤))) 0≤_+
+      (scale =_0≤))
     (>{‥, g, g₀, g₁, g₂, u, v, w, c, ∅} solve
       ((>{+, >{+, v₀ -, v₁ + v₂, v₃}, v₁ -, v₄, v₅} +
         (((v₂ -) + (v₇ · v₅)) + ((v₃ -) + (v₅ + v₄)))) +
@@ -396,8 +393,7 @@ show let to_≈_injective: [p, q: ℚ; held: (p to @ℝ) ≈ (q to @ℝ); p = q]
 let later_⊑
   : [@g, @u, @v: ℚ; near: (g ⊑ (u + v)) = yea; later: (u ⊑ v) = yea;
     (g ⊑ (v + v)) = yea]
-  ^ g nonnegative_⊑ (v + v)
-    ((near ⊑_nonnegative) nonnegative_+ (later ⊑_nonnegative))
+  ^ g 0≤_⊑ (v + v) ((near ⊑_0≤) 0≤_+ (later ⊑_0≤))
     (>{‥, g, u, v, ∅} solve <{+, v₀ -, v₁ + v₂, (v₁ -) + v₂}
       ((v₀ -) + (v₂ + v₂)) =1)
 
@@ -453,7 +449,7 @@ let ·_commute_≈: [a, b: ℝ; (a · b) ≈ (b · a)]
   ^ (a · b) =_to_≈ (b · a) (a real_sequence~·_commute b)
 
 let -_⊑: [a, b, e: ℚ; ab: (a ⊑ (b + e)) = yea; ((b -) ⊑ ((a -) + e)) = yea]
-  ^ (b -) nonnegative_⊑ ((a -) + e) (ab ⊑_nonnegative)
+  ^ (b -) 0≤_⊑ ((a -) + e) (ab ⊑_0≤)
     (>{‥, a, b, e, ∅} solve ((v₀ -) + (v₁ + v₂)) (((v₁ -) -) + ((v₀ -) + v₂))
       =1)
 
@@ -470,9 +466,8 @@ let +_≤_at
   : [@a, @b, @c, @d, @u, @v: ℚ; ab: (a ⊑ (b + (v + v))) = yea;
     cd: (c ⊑ (d + (v + v))) = yea; half: (v + v) = u;
     ((a + c) ⊑ ((b + d) + (u + u))) = yea]
-  ^ (a + c) nonnegative_⊑ ((b + d) + (u + u))
-    (((ab ⊑_nonnegative) nonnegative_+ (cd ⊑_nonnegative)) nonnegative_+
-      ((half =_nonnegative) nonnegative_+ (half =_nonnegative)))
+  ^ (a + c) 0≤_⊑ ((b + d) + (u + u))
+    (((ab ⊑_0≤) 0≤_+ (cd ⊑_0≤)) 0≤_+ ((half =_0≤) 0≤_+ (half =_0≤)))
     (>{‥, a, b, c, d, u, v, ∅} solve
       (>{+, >{+, v₀ -, v₁, v₅, v₅}, v₂ -, v₃, v₅, v₅} +
         ((((v₅ + v₅) -) + v₄) + (((v₅ + v₅) -) + v₄)))
@@ -610,8 +605,7 @@ let scale_unit_one: [k: ℕ; (((k next) to @ℚ) · (k unit)) = one] ^ >{=·,
 let above_unit_nonzero: [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea; q ≠ zero] ^ {
   q_zero ^ (
     let u_le_zero: ((k unit) ⊑ zero) = yea ^ (q_zero =¨ ((k unit) ⊑)) =/· above
-    let u_zero: (k unit) = zero
-      ^ (k unit) ⊑_= zero u_le_zero (k unit_nonnegative)
+    let u_zero: (k unit) = zero ^ (k unit) ⊑_= zero u_le_zero (k unit_0≤)
     let one_zero: (one @ℚ) = zero
       ^ (k scale_unit_one) =/·
         ((u_zero =¨ (((k next) to @ℚ) ·)) =· (((k next) to @ℚ) semiring~·_zero))
@@ -622,7 +616,7 @@ let above_unit_nonzero: [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea; q ≠ ze
 let gap_¬
   : [@a, @b, @u: ℚ; gap: (((u + u) + u) ⊑ ((a -) + b)) = yea;
     ba: (b ⊑ (a + (u + u))) = yea; (u ⊑ zero) = yea]
-  ^ u nonnegative_⊑ zero ((gap ⊑_nonnegative) nonnegative_+ (ba ⊑_nonnegative))
+  ^ u 0≤_⊑ zero ((gap ⊑_0≤) 0≤_+ (ba ⊑_0≤))
     (>{‥, a, b, u, ∅} solve
       ((((v₂ + v₂) + v₂ $ -) + ((v₀ -) + v₁)) + >{+, v₁ -, v₀, v₂, v₂})
       ((v₂ -) + nothing) =1)
@@ -642,9 +636,8 @@ let gap_later
     aa: (a_m ⊑ (a_k + (v + u))) = yea; bb: (b_k ⊑ (b_m + (u + v))) = yea;
     eight: >{+, (v + v) + (v + v), v + v, v, v} = u;
     (<{+, v, v, v, (v + v) + v} ⊑ ((a_m -) + b_m)) = yea]
-  ^ <{+, v, v, v, (v + v) + v} nonnegative_⊑ ((a_m -) + b_m)
-  (((gap ⊑_nonnegative) nonnegative_+ (aa ⊑_nonnegative)) nonnegative_+
-    ((bb ⊑_nonnegative) nonnegative_+ (eight =_nonnegative)))
+  ^ <{+, v, v, v, (v + v) + v} 0≤_⊑ ((a_m -) + b_m)
+  (((gap ⊑_0≤) 0≤_+ (aa ⊑_0≤)) 0≤_+ ((bb ⊑_0≤) 0≤_+ (eight =_0≤)))
   (>{‥, a_k, b_k, a_m, b_m, u, v, ∅} solve
     (>{+, ((v₄ + v₄) + v₄ $ -) + ((v₀ -) + v₁), v₂ -, v₀, v₅, v₄} +
       (>{+, v₁ -, v₃, v₄, v₅} +
@@ -669,8 +662,7 @@ let gap_approximate
 let split
   : [@a, @b, @c, @w: ℚ; whole: ((w + w) ⊑ ((a -) + c)) = yea;
     fore: (((a -) + b) ⊑ w) = yea; (w ⊑ ((b -) + c)) = yea]
-  ^ w nonnegative_⊑ ((b -) + c)
-    ((whole ⊑_nonnegative) nonnegative_+ (fore ⊑_nonnegative))
+  ^ w 0≤_⊑ ((b -) + c) ((whole ⊑_0≤) 0≤_+ (fore ⊑_0≤))
     (>{‥, a, b, c, w, ∅} solve
       (((v₃ + v₃ $ -) + ((v₀ -) + v₂)) + (((v₀ -) + v₁ $ -) + v₃))
       ((v₃ -) + ((v₁ -) + v₂)) =1)
@@ -705,15 +697,13 @@ show let ≤·<: [@a, @b, @c: ℝ; ab: a ≤ b; bc: b < c; a < c]
   }
 
 let ¬_<
-  : [@a_n, @a_m, @b_m, @b_n, @u, @v: ℚ; v_nonnegative: v nonnegative;
+  : [@a_n, @a_m, @b_m, @b_n, @u, @v: ℚ; v_0≤: v 0≤;
     aa: (a_n ⊑ (a_m + (u + v))) = yea;
     ba: (((b_m -) + a_m) ⊑ ((v + v) + v)) = yea;
     bb: (b_m ⊑ (b_n + (v + u))) = yea;
     (a_n ⊑ >{+, b_n + (u + u), (v + v) + (v + v), v + v, v, v}) = yea]
-  ^ a_n nonnegative_⊑ >{+, b_n + (u + u), (v + v) + (v + v), v + v, v, v}
-    (>{nonnegative_+, aa ⊑_nonnegative, ba ⊑_nonnegative, bb ⊑_nonnegative}
-      nonnegative_+
-      (v_nonnegative nonnegative_+ (v_nonnegative nonnegative_+ v_nonnegative)))
+  ^ a_n 0≤_⊑ >{+, b_n + (u + u), (v + v) + (v + v), v + v, v, v}
+    (>{0≤_+, aa ⊑_0≤, ba ⊑_0≤, bb ⊑_0≤} 0≤_+ (v_0≤ 0≤_+ (v_0≤ 0≤_+ v_0≤)))
     (>{‥, a_n, a_m, b_m, b_n, u, v, ∅} solve
       ((>{+, v₀ -, v₁, v₄, v₅} +
         ((((v₂ -) + v₁ $ -) + ((v₅ + v₅) + v₅)) + >{+, v₂ -, v₃, v₅, v₄})) +
@@ -735,7 +725,7 @@ show let ¬_<_≤: [a, b: ℝ; not_ba: (b < a) ¬; a ≤ b] ^ {
         } {
           yea, gap     ^ ((comatch { step ^ m, gap ^ gap }) not_ba) initial,
           nay, not_gap ^
-            (m unit_nonnegative) ¬_< (a approximate_⊑ n m)
+            (m unit_0≤) ¬_< (a approximate_⊑ n m)
               ((m margin_three) ⊑_flip b_a not_gap) (b approximate_⊑ m n)
         }
       )
@@ -743,13 +733,12 @@ show let ¬_<_≤: [a, b: ℝ; not_ba: (b < a) ¬; a ≤ b] ^ {
 }
 
 let <_≤_at
-  : [@a_n, @a_k, @b_k, @b_n, @u, @v: ℚ; v_nonnegative: v nonnegative;
+  : [@a_n, @a_k, @b_k, @b_n, @u, @v: ℚ; v_0≤: v 0≤;
     aa: (a_n ⊑ (a_k + (u + v))) = yea;
     gap: (((v + v) + v) ⊑ ((a_k -) + b_k)) = yea;
     bb: (b_k ⊑ (b_n + (v + u))) = yea; (a_n ⊑ (b_n + (u + u))) = yea]
-  ^ a_n nonnegative_⊑ (b_n + (u + u))
-    (((aa ⊑_nonnegative) nonnegative_+ (gap ⊑_nonnegative)) nonnegative_+
-      ((bb ⊑_nonnegative) nonnegative_+ v_nonnegative))
+  ^ a_n 0≤_⊑ (b_n + (u + u))
+    (((aa ⊑_0≤) 0≤_+ (gap ⊑_0≤)) 0≤_+ ((bb ⊑_0≤) 0≤_+ v_0≤))
     (>{‥, a_n, a_k, b_k, b_n, u, v, ∅} solve
       (>{+, >{+, v₀ -, v₁, v₄, v₅}, ((v₅ + v₅) + v₅ $ -), v₁ -, v₂} +
         (>{+, v₂ -, v₃, v₅, v₄} + v₅)) >{+, v₀ -, v₃, v₄, v₄} =1)
@@ -757,7 +746,7 @@ let <_≤_at
 ## tight order `a < b` implieth weak order `a ≤ b`.
 show let <_≤: [a, b: ℝ; ab: a < b; a ≤ b] ^ {
   n ^
-    (ab.step unit_nonnegative) <_≤_at (a approximate_⊑ n ab.step) ab.gap
+    (ab.step unit_0≤) <_≤_at (a approximate_⊑ n ab.step) ab.gap
       (b approximate_⊑ ab.step n)
 }
 
@@ -769,17 +758,14 @@ show let ≈_<_≈: [a, a′, b, b′: ℝ; aa′: a ≈ a′; bb′: b ≈ b′
   ^ (a ≈_≤_hind a′ aa′) ≤·< (ab <·≤ (b ≈_≤_fore b′ bb′))
 
 let gap_+
-  : [@a_k, @b_k, @a_i, @b_i, @u, @v, @w: ℚ; c: ℚ; v_nonnegative: v nonnegative;
+  : [@a_k, @b_k, @a_i, @b_i, @u, @v, @w: ℚ; c: ℚ; v_0≤: v 0≤;
     gap: (((u + u) + u) ⊑ ((a_k -) + b_k)) = yea;
     aa: (a_i ⊑ (a_k + (w + u))) = yea; bb: (b_k ⊑ (b_i + (u + w))) = yea;
     eight: >{+, (v + v) + (v + v), v + v, v, v} = u; half: (w + w) = v;
     (((v + v) + v) ⊑ (((a_i + c) -) + (b_i + c))) = yea]
-  ^ ((v + v) + v) nonnegative_⊑ (((a_i + c) -) + (b_i + c))
-    ((((gap ⊑_nonnegative) nonnegative_+ (aa ⊑_nonnegative)) nonnegative_+
-      ((bb ⊑_nonnegative) nonnegative_+ (eight =_nonnegative))) nonnegative_+
-      ((half =_nonnegative) nonnegative_+
-        ((v_nonnegative nonnegative_+ v_nonnegative) nonnegative_+
-          (v_nonnegative nonnegative_+ v_nonnegative))))
+  ^ ((v + v) + v) 0≤_⊑ (((a_i + c) -) + (b_i + c))
+    ((((gap ⊑_0≤) 0≤_+ (aa ⊑_0≤)) 0≤_+ ((bb ⊑_0≤) 0≤_+ (eight =_0≤))) 0≤_+
+      ((half =_0≤) 0≤_+ ((v_0≤ 0≤_+ v_0≤) 0≤_+ (v_0≤ 0≤_+ v_0≤))))
     (>{‥, a_k, b_k, a_i, b_i, u, v, w, c, ∅} solve
       ((>{+, ((v₄ + v₄) + v₄ $ -) + ((v₀ -) + v₁), v₂ -, v₀, v₆, v₄} +
         (>{+, v₁ -, v₃, v₄, v₆} +
@@ -795,7 +781,7 @@ show let +_<: [a, b, c: ℝ; ab: a < b; (a + c) < (b + c)] ^ (
   yield comatch {
     step ^ m,
     gap  ^
-      (c approximate i) gap_+ (m unit_nonnegative) ab.gap (a approximate_⊑ i k)
+      (c approximate i) gap_+ (m unit_0≤) ab.gap (a approximate_⊑ i k)
         (b approximate_⊑ k i) (k eighth_unit) (m unit_double)
   }
 )
@@ -846,22 +832,19 @@ show let one_apart_zero: (one @ℝ) apart zero ^ zero_<_one inject₁
 let tail
   : [@a_k, @a_m, @u, @v: ℚ; gap: (((u + u) + u) ⊑ ((zero -) + a_k)) = yea;
     aa: (a_k ⊑ (a_m + (u + v))) = yea; later: (v ⊑ u) = yea; (u ⊑ a_m) = yea]
-  ^ u nonnegative_⊑ a_m
-    (((gap ⊑_nonnegative) nonnegative_+ (aa ⊑_nonnegative)) nonnegative_+
-      (later ⊑_nonnegative))
+  ^ u 0≤_⊑ a_m (((gap ⊑_0≤) 0≤_+ (aa ⊑_0≤)) 0≤_+ (later ⊑_0≤))
     (>{‥, a_k, a_m, u, v, ∅} solve
       (>{+, ((v₂ + v₂) + v₂ $ -) + ((nothing -) + v₀), v₀ -, v₁, v₂, v₃} +
         ((v₃ -) + v₂)) ((v₂ -) + v₁) =1)
 
 ## a real tightly above `zero` stayeth above a reciprocal step.
 let zero_<_tail
-  : [a: ℝ; a_positive: zero < a; m: ℕ; later: (a_positive.step ⊑ m) = yea;
-    ((a_positive.step unit) ⊑ (a approximate m)) = yea]
-  ^ a_positive.gap tail (a approximate_⊑ a_positive.step m)
-    (a_positive.step unit_⊑ m later)
+  : [a: ℝ; a_0<: zero < a; m: ℕ; later: (a_0<.step ⊑ m) = yea;
+    ((a_0<.step unit) ⊑ (a approximate m)) = yea]
+  ^ a_0<.gap tail (a approximate_⊑ a_0<.step m) (a_0<.step unit_⊑ m later)
 
 ## a nonnegative rational hath a nonnegative reciprocal; `zero`'s is `zero`.
-let /_nonnegative: [q: ℚ; q_nonnegative: (zero ⊑ q) = yea; (zero ⊑ (q /)) = yea]
+let /_0≤: [q: ℚ; q_0≤: (zero ⊑ q) = yea; (zero ⊑ (q /)) = yea]
   ^ (q ≍ zero) inspect @𝟚 @{_ ^ (zero ⊑ (q /)) = yea} {
     yea, held ^
       (((q ≍_= zero held) =/) =¨ {r ^ zero ⊑ (r /)}) =/·
@@ -876,27 +859,27 @@ let /_nonnegative: [q: ℚ; q_nonnegative: (zero ⊑ q) = yea; (zero ⊑ (q /)) 
         let one_⊑_zero: ((one @ℚ) ⊑ zero) = yea
           ^ ((q /_· nonzero) =¨ (_ ⊑ zero)) =/·
             (((q semiring~zero_·) =¨ (((q /) · q) ⊑)) =/·
-              ((q /) ·_⊑_nonnegative zero q r_⊑_zero q_nonnegative))
+              ((q /) ·_⊑_0≤ zero q r_⊑_zero q_0≤))
         yield match one_⊑_zero {}
       )
     }
   }
 
-let above_unit_/_nonnegative
+let above_unit_/_0≤
   : [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea; (zero ⊑ (q /)) = yea]
-  ^ q /_nonnegative ((k unit_nonnegative) ⊑· above)
+  ^ q /_0≤ ((k unit_0≤) ⊑· above)
 
 let above_unit_/
   : [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea; ((q /) ⊑ ((k next) to @ℚ)) = yea]
   ^ (
     let nonzero ^ k above_unit_nonzero q above
-    let r_nonnegative ^ k above_unit_/_nonnegative q above
+    let r_0≤ ^ k above_unit_/_0≤ q above
     let c ^ (k next) to @ℚ
     let one_⊑_cq: (one ⊑ (c · q)) = yea
       ^ ((k scale_unit_one) =¨ (_ ⊑ (c · q))) =/·
-        ((k unit) nonnegative_·_⊑ q c above (0 to_⊑ (k next) =1))
+        ((k unit) 0≤_·_⊑ q c above (0 to_⊑ (k next) =1))
     let scaled: ((one ·/ q) ⊑ ((c · q) ·/ q)) = yea
-      ^ one ·_⊑_nonnegative (c · q) (q /) one_⊑_cq r_nonnegative
+      ^ one ·_⊑_0≤ (c · q) (q /) one_⊑_cq r_0≤
     let cancel_q: (((c · q) ·/ q) = c) ^ >{=·,
       c ·_· q (q /),
       (q ·_/ nonzero) =¨ (c ·),
@@ -909,7 +892,7 @@ let above_unit_/
 let /_‖
   : [k: ℕ; q: ℚ; above: ((k unit) ⊑ q) = yea;
     (((q /) ‖) ⊑ ((k next) to @ℚ)) = yea]
-  ^ ((((k above_unit_/_nonnegative q above) =¨ (_ if (q /) ((q /) -))) =/) =¨
+  ^ ((((k above_unit_/_0≤ q above) =¨ (_ if (q /) ((q /) -))) =/) =¨
     (_ ⊑ ((k next) to @ℚ))) =/· (k above_unit_/ q above)
 
 let /_-+_‖
@@ -943,26 +926,26 @@ let /_-+_‖
     }
   )
 
-let reciprocate_positive_at: [a: ℝ; a_positive: zero < a; n: ℕ; ℚ]
-  ^ (a approximate <{·_step, a_positive.step, a_positive.step, n}) /
+let reciprocate_0<_at: [a: ℝ; a_0<: zero < a; n: ℕ; ℚ]
+  ^ (a approximate <{·_step, a_0<.step, a_0<.step, n}) /
 
 ## the approximations that the reciprocal is taken of are all above one step.
 let sampled
-  : [a: ℝ; a_positive: zero < a; n: ℕ;
-    ((a_positive.step unit) ⊑
-      (a approximate <{·_step, a_positive.step, a_positive.step, n})) = yea]
+  : [a: ℝ; a_0<: zero < a; n: ℕ;
+    ((a_0<.step unit) ⊑ (a approximate <{·_step, a_0<.step, a_0<.step, n})) =
+      yea]
   ^ (
-    let k ^ a_positive.step
+    let k ^ a_0<.step
     let s ^ k ·_step k
-    yield a zero_<_tail a_positive (s ·_step n)
+    yield a zero_<_tail a_0< (s ·_step n)
       ((k ⊑_·_step_fore k) ⊑· (s ⊑_·_step_fore n))
   )
 
-let reciprocate_positive_regular
-  : [a: ℝ; a_positive: zero < a; (a reciprocate_positive_at a_positive) regular]
+let reciprocate_0<_regular
+  : [a: ℝ; a_0<: zero < a; (a reciprocate_0<_at a_0<) regular]
   ^ {
     m, n ^ (
-      let k ^ a_positive.step
+      let k ^ a_0<.step
       let s ^ k ·_step k
       let i ^ s ·_step m
       let j ^ s ·_step n
@@ -970,19 +953,19 @@ let reciprocate_positive_regular
       let a_j ^ a approximate j
       let r_i ^ a_i /
       let r_j ^ a_j /
-      let i_above ^ a sampled a_positive m
-      let j_above ^ a sampled a_positive n
+      let i_above ^ a sampled a_0< m
+      let j_above ^ a sampled a_0< n
       let c_k ^ (k next) to @ℚ
       let product_bound: (((r_i ‖) · (r_j ‖)) ⊑ ((s next) to @ℚ)) = yea
-        ^ ((r_i ‖) ·_⊑_·_nonnegative c_k (r_j ‖) c_k (k /_‖ a_i i_above)
-          (k /_‖ a_j j_above) (r_i ‖_nonnegative) (0 to_⊑ (k next) =1)) ⊑_equal
+        ^ ((r_i ‖) ·_⊑_·_0≤ c_k (r_j ‖) c_k (k /_‖ a_i i_above)
+          (k /_‖ a_j j_above) (r_i ‖_0≤) (0 to_⊑ (k next) =1)) ⊑_equal
           ((k next) rational~to_· (k next))
       yield
         (a_i /_-+_‖ a_j (k above_unit_nonzero a_i i_above)
           (k above_unit_nonzero a_j j_above)) =_⊑
-        ((((a_i -+ a_j) ‖) ·_⊑_·_nonnegative (i modulus j) ((r_i ‖) · (r_j ‖))
+        ((((a_i -+ a_j) ‖) ·_⊑_·_0≤ (i modulus j) ((r_i ‖) · (r_j ‖))
           ((s next) to @ℚ) (a approximate_regular i j) product_bound
-          ((a_i -+ a_j) ‖_nonnegative) (0 to_⊑ (s next) =1)) ⊑_equal >{=·,
+          ((a_i -+ a_j) ‖_0≤) (0 to_⊑ (s next) =1)) ⊑_equal >{=·,
             (i modulus j) field~·_commute ((s next) to @ℚ),
             ((s next) to @ℚ) ·_+ (i unit) (j unit),
             (s unit_scale m) =¨_both (s unit_scale n) +
@@ -991,21 +974,19 @@ let reciprocate_positive_regular
   }
 
 ## constructive reciprocal of a tightly positive real (`zero < a`).
-show let reciprocate_positive: [a: ℝ; a_positive: zero < a; ℝ]
-  ^ (a reciprocate_positive_at a_positive) from_sequence
-    (a reciprocate_positive_regular a_positive)
+show let reciprocate_0<: [a: ℝ; a_0<: zero < a; ℝ]
+  ^ (a reciprocate_0<_at a_0<) from_sequence (a reciprocate_0<_regular a_0<)
 
-let ·_reciprocate_positive_≈
-  : [a: ℝ; a_positive: zero < a;
-    (a · (a reciprocate_positive a_positive)) ≈ one]
+let ·_reciprocate_0<_≈
+  : [a: ℝ; a_0<: zero < a; (a · (a reciprocate_0< a_0<)) ≈ one]
   ^ {
     m ^ (
-      let k ^ a_positive.step
+      let k ^ a_0<.step
       let s ^ k ·_step k
       let i ^ s ·_step m
       let a_i ^ a approximate i
-      let above_k ^ a sampled a_positive m
-      yield (a approximate_· (a reciprocate_positive a_positive) m) near_transit
+      let above_k ^ a sampled a_0< m
+      yield (a approximate_· (a reciprocate_0< a_0<) m) near_transit
         (((a_i /) near_· (k /_‖ a_i above_k)
           ((a near_later m i (s ⊑_·_step_hind m)) near_symmetry)) near_transit
           ((a_i ·_/ (k above_unit_nonzero a_i above_k)) near_=))
@@ -1023,8 +1004,8 @@ show let <_zero_-: [a: ℝ; a_negative: a < zero; zero < (a -)] ^ comatch {
 
 ## constructive reciprocal of a real apart from `zero`.
 show let reciprocate: [a: ℝ; a apart zero; ℝ] ^ {
-  below inject₀ ^ ((a -) reciprocate_positive (a <_zero_- below)) -,
-  above inject₁ ^ a reciprocate_positive above
+  below inject₀ ^ ((a -) reciprocate_0< (a <_zero_- below)) -,
+  above inject₁ ^ a reciprocate_0< above
 }
 
 ## constructive division by a real apart from `zero`.
@@ -1049,10 +1030,10 @@ show let ·_reciprocate_≈
   ^ match apart_zero {
     below inject₀ ^ (
       let turned ^ a <_zero_- below
-      let r ^ (a -) reciprocate_positive turned
-      yield (a -_·_-_≈ r) ≈· ((a -) ·_reciprocate_positive_≈ turned)
+      let r ^ (a -) reciprocate_0< turned
+      yield (a -_·_-_≈ r) ≈· ((a -) ·_reciprocate_0<_≈ turned)
     ),
-    above inject₁ ^ a ·_reciprocate_positive_≈ above
+    above inject₁ ^ a ·_reciprocate_0<_≈ above
   }
 
 ## a real's reciprocal times the real is `one` up to `≈` for any real apart from
@@ -1091,19 +1072,15 @@ let limit_at: [s: [ℕ; ℝ]; n: ℕ; ℚ]
 ## three steps, each bounded by the units at its ends, stay within four of the
 ## outer units.
 let limit_regular_+
-  : [@g, @g₀, @g₁, @g₂, @u, @v, @w, @a: ℚ; u_nonnegative: u nonnegative;
-    v_nonnegative: v nonnegative; w_nonnegative: w nonnegative;
+  : [@g, @g₀, @g₁, @g₂, @u, @v, @w, @a: ℚ; u_0≤: u 0≤; v_0≤: v 0≤; w_0≤: w 0≤;
     tri: (g ⊑ ((g₀ + g₁) + g₂)) = yea; first: (g₀ ⊑ (u + a)) = yea;
     middle: (g₁ ⊑ ((u + v) + (w + w))) = yea; last: (g₂ ⊑ (a + v)) = yea;
     w_half: (a + a) = w; u_fourth: ((w + w) + (w + w)) = u;
     (g ⊑ >{+, (u + u) + (u + u), v + v, v, v}) = yea]
-  ^ g nonnegative_⊑ >{+, (u + u) + (u + u), v + v, v, v}
-    (((((tri ⊑_nonnegative) nonnegative_+ (first ⊑_nonnegative)) nonnegative_+
-      ((middle ⊑_nonnegative) nonnegative_+ (last ⊑_nonnegative))) nonnegative_+
-      ((w_half =_nonnegative) nonnegative_+ (u_fourth =_nonnegative)))
-      nonnegative_+
-      ((u_nonnegative nonnegative_+ w_nonnegative) nonnegative_+
-        (v_nonnegative nonnegative_+ v_nonnegative)))
+  ^ g 0≤_⊑ >{+, (u + u) + (u + u), v + v, v, v}
+    (((((tri ⊑_0≤) 0≤_+ (first ⊑_0≤)) 0≤_+ ((middle ⊑_0≤) 0≤_+ (last ⊑_0≤)))
+      0≤_+ ((w_half =_0≤) 0≤_+ (u_fourth =_0≤))) 0≤_+
+      ((u_0≤ 0≤_+ w_0≤) 0≤_+ (v_0≤ 0≤_+ v_0≤)))
     (>{‥, g, g₀, g₁, g₂, u, v, w, a, ∅} solve <{+,
       >{+, >{+, v₀ -, v₁ + v₂, v₃}, v₁ -, v₄, v₇},
       >{+, >{+, v₂ -, v₄ + v₅, v₆, v₆}, v₃ -, v₇, v₅},
@@ -1120,8 +1097,7 @@ let limit_regular: [s: [ℕ; ℝ]; held: s cauchy; (s limit_at) regular] ^ {
     let a ^ m′ s
     let b ^ n′ s
     yield
-      ((m′ unit_nonnegative) limit_regular_+ (n′ unit_nonnegative)
-        (p unit_nonnegative)
+      ((m′ unit_0≤) limit_regular_+ (n′ unit_0≤) (p unit_0≤)
         ((a approximate m′) -+_‖_3 (a approximate q) (b approximate q)
           (b approximate n′)) (a approximate_regular m′ q) (p (m′ held n′))
         (b approximate_regular q n′) (p unit_double) (m′ fourth_unit)) ⊑_equal
@@ -1135,23 +1111,16 @@ show let limit: [s: [ℕ; ℝ]; held: s cauchy; ℝ]
 
 ## a term within `e` of the limit's own term, at the samples taken.
 let limit_converge_at
-  : [@g, @g₀, @g₁, @g₂, @e, @u, @v, @w, @b, @c: ℚ; u_nonnegative: u nonnegative;
-    v_nonnegative: v nonnegative; w_nonnegative: w nonnegative;
-    tri: (g ⊑ ((g₀ + g₁) + g₂)) = yea; first: (g₀ ⊑ (c + b)) = yea;
+  : [@g, @g₀, @g₁, @g₂, @e, @u, @v, @w, @b, @c: ℚ; u_0≤: u 0≤; v_0≤: v 0≤;
+    w_0≤: w 0≤; tri: (g ⊑ ((g₀ + g₁) + g₂)) = yea; first: (g₀ ⊑ (c + b)) = yea;
     middle: (g₁ ⊑ ((e + v) + (w + w))) = yea; last: (g₂ ⊑ (b + v)) = yea;
     w_half: (b + b) = w; c_half: (c + c) = u; v_fourth: ((v + v) + (v + v)) = c;
     (g ⊑ >{+, e + (u + u), (w + w) + (w + w), w + w, w, w}) = yea]
-  ^ g nonnegative_⊑ >{+, e + (u + u), (w + w) + (w + w), w + w, w, w}
-    (((((tri ⊑_nonnegative) nonnegative_+ (first ⊑_nonnegative)) nonnegative_+
-      ((middle ⊑_nonnegative) nonnegative_+ (last ⊑_nonnegative))) nonnegative_+
-      ((w_half =_nonnegative) nonnegative_+
-        ((c_half =_nonnegative) nonnegative_+ (v_fourth =_nonnegative))))
-      nonnegative_+
-      (>{nonnegative_+, u_nonnegative, v_nonnegative, v_nonnegative}
-        nonnegative_+
-        (w_nonnegative nonnegative_+
-          ((w_nonnegative nonnegative_+ w_nonnegative) nonnegative_+
-            (w_nonnegative nonnegative_+ w_nonnegative)))))
+  ^ g 0≤_⊑ >{+, e + (u + u), (w + w) + (w + w), w + w, w, w}
+    (((((tri ⊑_0≤) 0≤_+ (first ⊑_0≤)) 0≤_+ ((middle ⊑_0≤) 0≤_+ (last ⊑_0≤)))
+      0≤_+ ((w_half =_0≤) 0≤_+ ((c_half =_0≤) 0≤_+ (v_fourth =_0≤)))) 0≤_+
+      (>{0≤_+, u_0≤, v_0≤, v_0≤} 0≤_+
+        (w_0≤ 0≤_+ ((w_0≤ 0≤_+ w_0≤) 0≤_+ (w_0≤ 0≤_+ w_0≤)))))
     (>{‥, g, g₀, g₁, g₂, e, u, v, w, b, c, ∅} solve
       (((>{+, >{+, v₀ -, v₁ + v₂, v₃}, v₁ -, v₉, v₈} +
         (>{+, v₂ -, v₄ + v₆, v₇, v₇} + ((v₃ -) + (v₈ + v₆)))) +
@@ -1177,8 +1146,7 @@ show let limit_converge
           r ^ (
             let p ^ r eighth_step
             let q ^ p double_step
-            yield (k unit_nonnegative) limit_converge_at (j′ unit_nonnegative)
-              (p unit_nonnegative)
+            yield (k unit_0≤) limit_converge_at (j′ unit_0≤) (p unit_0≤)
               ((a approximate j) -+_‖_3 (a approximate q) (b approximate q)
                 (b approximate j′)) (a approximate_regular j q) (p (n held j′))
               (b approximate_regular q j′) (p unit_double) (k unit_double)

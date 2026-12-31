@@ -42,62 +42,61 @@ let join
 
 # a value that is no limit of a settling sequence is left for good.
 let convergent_near
-  : [s: [ℕ; R]; a, b: R; held: [e: R; e positive; (s cauchy e) truncate];
+  : [s: [ℕ; R]; a, b: R; held: [e: R; e 0<; (s cauchy e) truncate];
     none: (s convergent) ¬; c: R;
     {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} near a b c]
   ^ {
     no ^
       (comatch {
-        main           ^ c,
-        e law positive ^ {
+        main     ^ c,
+        e law 0< ^ {
           never ^
-            (((e · half) · half) held ((positive half_positive) half_positive))
-              truncate_to_¬_¬ {
-                p ^
-                  (comatch {
-                    main                          ^ e · half,
-                    main_positive                 ^ positive half_positive,
-                    u law v c_in u_low v_high way ^ comatch {
-                      from  ^ p.from,
-                      n law ^ {
-                        x_in ^
-                          (comatch {
-                            from  ^ p.from,
-                            m law ^ <{within_+,
-                              m p.law,
-                              (n p.law) within_-,
-                              c within_interval ((p.from + n) s) (e · half) u v
-                                c_in x_in way
-                            } within_as
-                              (>{‥,
-                                (p.from + m) s,
-                                p.from s,
-                                (p.from + n) s,
-                                c,
-                                ∅
-                              } solve (>{+-, v₀ +- v₁, v₂, v₁} + (v₂ +- v₃))
-                                (v₀ +- v₃) =1)
-                              (((e · half) halves) =¨ (_ + (e · half)) $ =·
-                                (e halves))
-                          }) never
-                      }
+            (((e · half) · half) held ((0< half_0<) half_0<)) truncate_to_¬_¬ {
+              p ^
+                (comatch {
+                  main                          ^ e · half,
+                  main_0<                       ^ 0< half_0<,
+                  u law v c_in u_low v_high way ^ comatch {
+                    from  ^ p.from,
+                    n law ^ {
+                      x_in ^
+                        (comatch {
+                          from  ^ p.from,
+                          m law ^ <{within_+,
+                            m p.law,
+                            (n p.law) within_-,
+                            c within_interval ((p.from + n) s) (e · half) u v
+                              c_in x_in way
+                          } within_as
+                            (>{‥,
+                              (p.from + m) s,
+                              p.from s,
+                              (p.from + n) s,
+                              c,
+                              ∅
+                            } solve (>{+-, v₀ +- v₁, v₂, v₁} + (v₂ +- v₃))
+                              (v₀ +- v₃) =1)
+                            (((e · half) halves) =¨ (_ + (e · half)) $ =·
+                              (e halves))
+                        }) never
                     }
-                  }) no
-              }
+                  }
+                }) no
+            }
         } ¬_¬_to_truncate
       }) none
   }
 
 ## a sequence that settleth within each positive bound hath a limit.
 show let converge
-  : [s: [ℕ; R]; held: [e: R; e positive; (s cauchy e) truncate]; s convergent]
+  : [s: [ℕ; R]; held: [e: R; e 0<; (s cauchy e) truncate]; s convergent]
   ^ (s convergent_is_proposition) ¬_¬ {
     none ^
-      (one held one_positive) truncate_to_¬_¬ {
+      (one held one_0<) truncate_to_¬_¬ {
         p ^ (
           let c ^ p.from s
           let wide
-            ^ (two_positive positive_to_nonnegative) as
+            ^ (two_0< 0<_to_0≤) as
               (>{‥, c, ∅} solve (one + one) >{+-, v₀ + one, v₀, one} =1)
           yield {u, v ^ {n ^ ((n s) ≬ u v) ¬} eventually} halving (c +- one)
             (c + one) wide (s join) {

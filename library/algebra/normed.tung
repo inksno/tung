@@ -17,18 +17,18 @@ show ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·, ⊑_=, ⊑_total, ‖, +, +_+
 ## and sendeth a sum to at most the sum of the norms.
 show class normed: [R: * out; M: *; *] R ring, R order_total_decidable,
   R hath_‖ R, R module M, M hath_‖ R {
-    ‖_nonnegative: [a: M; (zero ⊑ (a ‖)) = yea],
-    zero_‖       : ((zero @M) ‖) = zero,
-    ‖_zero       : [a: M; at_zero: (a ‖) = zero; a = zero],
-    -_‖          : [a: M; ((a -) ‖) = (a ‖)],
-    ∘_‖          : [r: R; a: M; ((r ∘ a) ‖) = ((r ‖) · (a ‖))],
-    +_‖          : [a, b: M; (((a + b) ‖) ⊑ ((a ‖) + (b ‖))) = yea]
+    ‖_0≤  : [a: M; (zero ⊑ (a ‖)) = yea],
+    zero_‖: ((zero @M) ‖) = zero,
+    ‖_zero: [a: M; at_zero: (a ‖) = zero; a = zero],
+    -_‖   : [a: M; ((a -) ‖) = (a ‖)],
+    ∘_‖   : [r: R; a: M; ((r ∘ a) ‖) = ((r ‖) · (a ‖))],
+    +_‖   : [a, b: M; (((a + b) ‖) ⊑ ((a ‖) + (b ‖))) = yea]
   }
 
 ## every normed module is a metric space under the norm of a difference.
 bizen: [@: R normed M; M hath_distance R] {
   a distance b              ^ (a -+ b) ‖,
-  a distance_nonnegative b  ^ (a -+ b) ‖_nonnegative,
+  a distance_0≤ b           ^ (a -+ b) ‖_0≤,
   a distance_self           ^ ((a -+_cancel) =¨ ‖) =· zero_‖,
   a distance_zero b at_zero ^ a -+_zero b ((a -+ b) ‖_zero at_zero),
   a distance_commute b      ^ ((a -+ b) -_‖) =/· ((a -+_- b) =¨ ‖),

@@ -11,43 +11,40 @@ have R continuum
 
 ## a share of `e` that is at most `one` and, `k` times over, at most `e`.
 show bundle share: [k, e: R; *] {
-  main         : R,
-  main_positive: main positive,
-  main_at_one  : main ≤ one,
-  law          : (k · main) ≤ e
+  main       : R,
+  main_0<    : main 0<,
+  main_at_one: main ≤ one,
+  law        : (k · main) ≤ e
 }
 
-show let make
-  : [k, e: R; k_nonnegative: k nonnegative; e_positive: e positive; k share e]
-  ^ (
-    let more: (one + k) positive ^ one positive_+ k one_positive k_nonnegative
-    let i ^ (one + k) reciprocate more
-    let d
-      ^ (e · i) lesser~make one
-        (e positive_· i e_positive ((one + k) reciprocal_positive more))
-        one_positive
-    yield comatch {
-      main          ^ d.main,
-      main_positive ^ d.main_positive,
-      main_at_one   ^ d.main_≤_hind,
-      law           ^
-        (((d.main_positive) positive_to_nonnegative) add
-          ((one + k) scale_≤ d.main (e · i) (more positive_to_nonnegative)
-            d.main_≤_fore)) as >{=·,
-              >{‥, d.main, k, e, i, ∅} solve
-                (v₀ + (((one + v₁) · (v₂ · v₃)) +- ((one + v₁) · v₀)))
-                ((v₂ · ((one + v₁) · v₃)) +- (v₁ · v₀)) =1,
-              ((one + k) ·_reciprocate more) =¨ {w ^ (e · w) +- (k · d.main)},
-              (e ·_one) =¨ (_ +- (k · d.main))
-            }
-    }
-  )
+show let make: [k, e: R; k_0≤: k 0≤; e_0<: e 0<; k share e] ^ (
+  let more: (one + k) 0< ^ one 0<_+ k one_0< k_0≤
+  let i ^ (one + k) reciprocate more
+  let d
+    ^ (e · i) lesser~make one (e 0<_· i e_0< ((one + k) reciprocal_0< more))
+      one_0<
+  yield comatch {
+    main        ^ d.main,
+    main_0<     ^ d.main_0<,
+    main_at_one ^ d.main_≤_hind,
+    law         ^
+      (((d.main_0<) 0<_to_0≤) add
+        ((one + k) scale_≤ d.main (e · i) (more 0<_to_0≤) d.main_≤_fore))
+        as >{=·,
+          >{‥, d.main, k, e, i, ∅} solve
+            (v₀ + (((one + v₁) · (v₂ · v₃)) +- ((one + v₁) · v₀)))
+            ((v₂ · ((one + v₁) · v₃)) +- (v₁ · v₀)) =1,
+          ((one + k) ·_reciprocate more) =¨ {w ^ (e · w) +- (k · d.main)},
+          (e ·_one) =¨ (_ +- (k · d.main))
+        }
+  }
+)
 
 ## a value within `k` shares over `s` lieth within `e` over `s`.
 show let within_share
-  : [k, e, s, w: R; d: k share e; s_nonnegative: s nonnegative;
-    held: w within ((k · d.main) · s); w within (e · s)]
+  : [k, e, s, w: R; d: k share e; s_0≤: s 0≤; held: w within ((k · d.main) · s);
+    w within (e · s)]
   ^ held within_wide
-    ((s scale_≤ (k · d.main) e s_nonnegative d.law) as
+    ((s scale_≤ (k · d.main) e s_0≤ d.law) as
       (>{‥, s, e, k, d.main, ∅} solve ((v₀ · v₁) +- (v₀ · (v₂ · v₃)))
         ((v₁ · v₀) +- ((v₂ · v₃) · v₀)) =1))

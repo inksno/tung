@@ -4,26 +4,24 @@ bring logic/or.tung
 
 ## the lesser of two positive values.
 show bundle lesser: [@: R continuum; a, b: R; *] {
-  main         : R,
-  main_positive: main positive,
-  main_≤_fore  : main ≤ a,
-  main_≤_hind  : main ≤ b
+  main       : R,
+  main_0<    : main 0<,
+  main_≤_fore: main ≤ a,
+  main_≤_hind: main ≤ b
 }
 
-show let make
-  : [@: R continuum; a, b: R; a_positive: a positive; b_positive: b positive;
-    a lesser b]
+show let make: [@: R continuum; a, b: R; a_0<: a 0<; b_0<: b 0<; a lesser b]
   ^ match a ≤_either b {
     held inject₀ ^ comatch {
-      main          ^ a,
-      main_positive ^ a_positive,
-      main_≤_fore   ^ a ≤1,
-      main_≤_hind   ^ held
+      main        ^ a,
+      main_0<     ^ a_0<,
+      main_≤_fore ^ a ≤1,
+      main_≤_hind ^ held
     },
     held inject₁ ^ comatch {
-      main          ^ b,
-      main_positive ^ b_positive,
-      main_≤_fore   ^ held,
-      main_≤_hind   ^ b ≤1
+      main        ^ b,
+      main_0<     ^ b_0<,
+      main_≤_fore ^ held,
+      main_≤_hind ^ b ≤1
     }
   }

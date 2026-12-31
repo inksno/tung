@@ -82,8 +82,7 @@ let constant_regular: [q: ℚ; {_: ℕ ^ q} regular] ^ {
   m, n ^ (
     let zero_modulus: (zero ⊑ (m modulus n)) = yea
       ^ (((zero @ℚ) +_zero) =¨ (_ ⊑ (m modulus n))) =/·
-        (zero +_⊑_+ (m unit) zero (n unit) (m unit_nonnegative)
-          (n unit_nonnegative))
+        (zero +_⊑_+ (m unit) zero (n unit) (m unit_0≤) (n unit_0≤))
     yield (((q -+_cancel) =/) =¨ {r ^ (r ‖) ⊑ (m modulus n)}) =/· zero_modulus
   )
 }
@@ -233,7 +232,7 @@ let ·_regular
       let b_i ^ b approximate i
       let b_j ^ b approximate j
       let c_bound ^ (h next) to @ℚ
-      let c_nonnegative: (zero ⊑ c_bound) = yea ^ 0 to_⊑ (h next) =1
+      let c_0≤: (zero ⊑ c_bound) = yea ^ 0 to_⊑ (h next) =1
       let bi_le: ((b_i ‖) ⊑ c_bound) = yea
         ^ (b approximate_⊑_cap i) ⊑·
           ((b cap) to_⊑ (h next) ((a cap_step) ⊑_⊔_hind (b cap_step)))
@@ -257,17 +256,15 @@ let ·_regular
         : ((((a_i -+ a_j) ‖) · (b_i ‖)) ⊑ (c_bound · (i modulus j))) = yea
         ^ (((i modulus j) field~·_commute c_bound) =¨
           ((((a_i -+ a_j) ‖) · (b_i ‖)) ⊑)) =/·
-          (((a_i -+ a_j) ‖) ·_⊑_·_nonnegative (i modulus j) (b_i ‖) c_bound
-            (a approximate_regular i j) bi_le ((a_i -+ a_j) ‖_nonnegative)
-            c_nonnegative)
-      let modulus_nonnegative: (zero ⊑ (i modulus j)) = yea
+          (((a_i -+ a_j) ‖) ·_⊑_·_0≤ (i modulus j) (b_i ‖) c_bound
+            (a approximate_regular i j) bi_le ((a_i -+ a_j) ‖_0≤) c_0≤)
+      let modulus_0≤: (zero ⊑ (i modulus j)) = yea
         ^ (((zero @ℚ) +_zero) =¨ (_ ⊑ (i modulus j))) =/·
-          (zero +_⊑_+ (i unit) zero (j unit) (i unit_nonnegative)
-            (j unit_nonnegative))
+          (zero +_⊑_+ (i unit) zero (j unit) (i unit_0≤) (j unit_0≤))
       let hind_term
         : (((a_j ‖) · ((b_i -+ b_j) ‖)) ⊑ (c_bound · (i modulus j))) = yea
-        ^ (a_j ‖) ·_⊑_·_nonnegative c_bound ((b_i -+ b_j) ‖) (i modulus j) aj_le
-          (b approximate_regular i j) (a_j ‖_nonnegative) modulus_nonnegative
+        ^ (a_j ‖) ·_⊑_·_0≤ c_bound ((b_i -+ b_j) ‖) (i modulus j) aj_le
+          (b approximate_regular i j) (a_j ‖_0≤) modulus_0≤
       let collapse
         : ((c_bound · (i modulus j)) + (c_bound · (i modulus j))) =
           (m modulus n)

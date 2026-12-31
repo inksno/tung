@@ -21,6 +21,7 @@ lexCases =
     ("unsigned digits are a natural", "123456789012345678901234567890", [TNatural 123456789012345678901234567890]),
     ("minus signs a float", "-1.25", [TFloat (-1.25)]),
     ("a spaced plus remaineth a name", "+ 1", [TIdent "+", TNatural 1]),
+    ("digits that touch a name character begin a name", "0≤ 0<_+ r.0≤ 0 ≤", [TIdent "0≤", TIdent "0<_+", TIdent "r", TDot, TIdent "0≤", TNatural 0, TIdent "≤"]),
     ("double minus remaineth a name", "--1", [TIdent "--1"]),
     ("backslash is an ordinary name", "\\\\", [TIdent "\\\\"]),
     ("association openers stay one token", "<{ >{", [TBraceKeyword "<", TBraceKeyword ">"]),

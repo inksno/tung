@@ -33,11 +33,11 @@ let meet
     hind: P near g c; P near (f ⊓ g) c]
   ^ fore map₂ hind {
     r, s ^ (
-      let l ^ r.main lesser~make s.main r.main_positive s.main_positive
+      let l ^ r.main lesser~make s.main r.main_0< s.main_0<
       yield comatch {
-        main          ^ l.main,
-        main_positive ^ l.main_positive,
-        x law close   ^
+        main        ^ l.main,
+        main_0<     ^ l.main_0<,
+        x law close ^
           (x r.law (close within_wide l.main_≤_fore)) ⸴
             (x s.law (close within_wide l.main_≤_hind))
       }
@@ -48,9 +48,7 @@ let meet
 show let topology_part: [P: [R; truth]; (P member) topology] ^ comatch {
   g open ^ [c: P member; (c g).main; P near g c],
   ⊤_open ^ {
-    _, _ ^
-      (comatch { main ^ one, main_positive ^ one_positive, _ law _ ^ only })
-        inside
+    _, _ ^ (comatch { main ^ one, main_0< ^ one_0<, _ law _ ^ only }) inside
   },
   f ⊓_open g f_open g_open ^ {
     c, held ^ P meet f g c (c f_open (held project₀)) (c g_open (held project₁))
@@ -66,9 +64,9 @@ show let topology_part: [P: [R; truth]; (P member) topology] ^ comatch {
                   (x (s.index f)).main]
             } radius ^
               (comatch {
-                main          ^ r.main,
-                main_positive ^ r.main_positive,
-                x law close   ^
+                main        ^ r.main,
+                main_0<     ^ r.main_0<,
+                x law close ^
                   (comatch { index ^ s.index, held ^ x r.law close }) inside
               }) inside
           }
@@ -77,8 +75,7 @@ show let topology_part: [P: [R; truth]; (P member) topology] ^ comatch {
 }
 
 let ≬_is_proposition: [a, b, c: R; (c ≬ a b) is_proposition]
-  ^ ((c +- a) nonnegative_is_proposition) ∧_is_proposition
-    ((b +- c) nonnegative_is_proposition)
+  ^ ((c +- a) 0≤_is_proposition) ∧_is_proposition ((b +- c) 0≤_is_proposition)
 
 ## the values from `a` to `b`.
 show let interval: [a, b: R; R; truth] ^ {
@@ -88,34 +85,33 @@ show let interval: [a, b: R; R; truth] ^ {
 ## the whole line, as a part of itself.
 show let line: [R; truth] ^ ⊤
 
-let positive_is_proposition: [a: R; (a positive) is_proposition] ^ {
-  _ ^ 𝟘_is_proposition
-} function_is_proposition
+let 0<_is_proposition: [a: R; (a 0<) is_proposition] ^ {_ ^ 𝟘_is_proposition}
+  function_is_proposition
 
-let positive_truth: [a: R; truth] ^ comatch {
-  main                ^ a positive,
-  main_is_proposition ^ a positive_is_proposition
+let 0<_truth: [a: R; truth] ^ comatch {
+  main                ^ a 0<,
+  main_is_proposition ^ a 0<_is_proposition
 }
 
 ## the values of `P` above `m`, and those below it, are open.
 show let above: [P: [R; truth]; m: R; P member; truth] ^ {
-  x ^ ((x.main) +- m) positive_truth
+  x ^ ((x.main) +- m) 0<_truth
 }
 
 show let below: [P: [R; truth]; m: R; P member; truth] ^ {
-  x ^ (m +- x.main) positive_truth
+  x ^ (m +- x.main) 0<_truth
 }
 
 show let above_open: [P: [R; truth]; m: R; (P above m) (P topology_part).open]
   ^ {
     c, gap ^
       (comatch {
-        main          ^ ((c.main) +- m) · half,
-        main_positive ^ gap half_positive,
-        x law close   ^
-          ((((c.main) +- m) · half) positive_+
-            ((((c.main) +- m) · half) + ((x.main) +- c.main))
-            (gap half_positive) (close project₁)) positive_as >{=·,
+        main        ^ ((c.main) +- m) · half,
+        main_0<     ^ gap half_0<,
+        x law close ^
+          ((((c.main) +- m) · half) 0<_+
+            ((((c.main) +- m) · half) + ((x.main) +- c.main)) (gap half_0<)
+            (close project₁)) 0<_as >{=·,
               >{‥, ((c.main) +- m) · half, x.main, c.main, ∅} solve
                 (v₀ + (v₀ + (v₁ +- v₂))) ((v₀ + v₀) + (v₁ +- v₂)) =1,
               (((c.main) +- m) halves) =¨ (_ + ((x.main) +- c.main)),
@@ -129,12 +125,12 @@ show let below_open: [P: [R; truth]; m: R; (P below m) (P topology_part).open]
   ^ {
     c, gap ^
       (comatch {
-        main          ^ (m +- c.main) · half,
-        main_positive ^ gap half_positive,
-        x law close   ^
-          (((m +- c.main) · half) positive_+
-            (((m +- c.main) · half) +- ((x.main) +- c.main)) (gap half_positive)
-            (close project₀)) positive_as >{=·,
+        main        ^ (m +- c.main) · half,
+        main_0<     ^ gap half_0<,
+        x law close ^
+          (((m +- c.main) · half) 0<_+
+            (((m +- c.main) · half) +- ((x.main) +- c.main)) (gap half_0<)
+            (close project₀)) 0<_as >{=·,
               >{‥, (m +- c.main) · half, x.main, c.main, ∅} solve
                 (v₀ + (v₀ +- (v₁ +- v₂))) ((v₀ + v₀) + (v₂ +- v₁)) =1,
               ((m +- c.main) halves) =¨ (_ + ((c.main) +- x.main)),
@@ -170,12 +166,12 @@ show let continuous_to_open
             ((x (f on a b)) g).main]
       } radius
       let carry: [e: near_image; near_c truncate]
-        ^ (c.main law c.held e.main e.main_positive) out squash {
+        ^ (c.main law c.held e.main e.main_0<) out squash {
           r ^
             (comatch {
-              main          ^ r.main,
-              main_positive ^ r.main_positive,
-              x law close   ^ (x (f on a b)) e.law ((x.main) r.law x.held close)
+              main        ^ r.main,
+              main_0<     ^ r.main_0<,
+              x law close ^ (x (f on a b)) e.law ((x.main) r.law x.held close)
             }) inside
         }
       yield (image g_open held) out squash carry
@@ -188,7 +184,7 @@ show let open_to_continuous
       topology_part) @(line topology_part) (f on a b);
     f derivative~continuous a b]
   ^ {
-    c, c_in, e, e_positive ^ (
+    c, c_in, e, e_0< ^ (
       let y ^ c f
       let low ^ line above (y +- e)
       let high ^ line below (y + e)
@@ -203,26 +199,25 @@ show let open_to_continuous
       } radius
       yield
         (ball law ball_open (comatch { main ^ c, held ^ c_in })
-          ((e_positive positive_as
-            (>{‥, y, e, ∅} solve v₁ (v₀ +- (v₀ +- v₁)) =1)) ⸴
-            (e_positive positive_as
-              (>{‥, y, e, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)))) out squash {
-                r: near_c ^
-                  (comatch {
-                    main             ^ r.main,
-                    main_positive    ^ r.main_positive,
-                    x law x_in close ^ (
-                      let held ^ (comatch { main ^ x, held ^ x_in }) r.law close
-                      yield
-                        (((held project₁) positive_to_nonnegative) as
-                          (>{‥, x f, y, e, ∅} solve ((v₁ + v₂) +- v₀)
-                            (v₂ +- (v₀ +- v₁)) =1)) ⸴
-                        (((held project₀) positive_to_nonnegative) as
-                          (>{‥, x f, y, e, ∅} solve (v₀ +- (v₁ +- v₂))
-                            (v₂ + (v₀ +- v₁)) =1))
-                    )
-                  }) inside
-              }
+          ((e_0< 0<_as (>{‥, y, e, ∅} solve v₁ (v₀ +- (v₀ +- v₁)) =1)) ⸴
+            (e_0< 0<_as (>{‥, y, e, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)))) out
+        squash {
+          r: near_c ^
+            (comatch {
+              main             ^ r.main,
+              main_0<          ^ r.main_0<,
+              x law x_in close ^ (
+                let held ^ (comatch { main ^ x, held ^ x_in }) r.law close
+                yield
+                  (((held project₁) 0<_to_0≤) as
+                    (>{‥, x f, y, e, ∅} solve ((v₁ + v₂) +- v₀)
+                      (v₂ +- (v₀ +- v₁)) =1)) ⸴
+                  (((held project₀) 0<_to_0≤) as
+                    (>{‥, x f, y, e, ∅} solve (v₀ +- (v₁ +- v₂))
+                      (v₂ + (v₀ +- v₁)) =1))
+              )
+            }) inside
+        }
     )
   }
 
@@ -250,26 +245,26 @@ let under
     yes inject₀ ^ yes,
     no inject₁  ^ (
       let gap ^ (a.main) +- b.main
-      let gap_positive: gap positive
-        ^ (no ¬_nonnegative) positive_as
+      let gap_0<: gap 0<
+        ^ (no ¬_0≤) 0<_as
           (>{‥, a.main, b.main, ∅} solve ((v₁ +- v₀) -) (v₀ +- v₁) =1)
       let m ^ (b.main) + (gap · half)
       let shared
         ^ (P above m) near (P below m) (P above_open m) (P below_open m)
-          ((gap_positive half_positive) positive_as >{=·,
+          ((gap_0< half_0<) 0<_as >{=·,
             >{‥, gap · half, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1,
             (gap halves) =¨ (_ +- (gap · half)),
             >{‥, a.main, b.main, gap · half, ∅} solve ((v₀ +- v₁) +- v₂)
               (v₀ +- (v₁ + v₂)) =1
           })
-          ((gap_positive half_positive) positive_as
+          ((gap_0< half_0<) 0<_as
             (>{‥, b.main, gap · half, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1))
       let x ^ shared.main.main
       yield
-        (((zero_nonnegative @R) as
+        (((zero_0≤ @R) as
           (>{‥, x, m, ∅} solve zero (((v₀ +- v₁) + (v₁ +- v₀)) -) =1))
-          ((x +- m) positive_+ (m +- x) (shared.held project₀)
-            ((shared.held project₁) positive_to_nonnegative))) initial
+          ((x +- m) 0<_+ (m +- x) (shared.held project₀)
+            ((shared.held project₁) 0<_to_0≤))) initial
     )
   }
 

@@ -18,18 +18,18 @@ have R continuum
 # `n !`: from some number on each is at most half the one before, their sums
 # stay below a ceiling, and each lieth from its line at another value within the
 # square of the distance times the term two places lower.
-let count_positive: [n: ℕ; ((n next) times (one @R)) positive]
-  ^ (one positive_+ (n times one) one_positive (n times_nonnegative))
-    positive_as (one +_commute (n times one))
+let count_0<: [n: ℕ; ((n next) times (one @R)) 0<]
+  ^ (one 0<_+ (n times one) one_0< (n times_0≤)) 0<_as
+    (one +_commute (n times one))
 
 ## one over `n next`.
-let fraction: [n: ℕ; R] ^ ((n next) times one) reciprocate (n count_positive)
+let fraction: [n: ℕ; R] ^ ((n next) times one) reciprocate (n count_0<)
 
 let fraction_scale: [n: ℕ; (((n next) times one) · (n (fraction @R))) = one]
-  ^ ((n next) times one) ·_reciprocate (n count_positive)
+  ^ ((n next) times one) ·_reciprocate (n count_0<)
 
-let fraction_nonnegative: [n: ℕ; (n (fraction @R)) nonnegative]
-  ^ ((n next) times one) reciprocal_nonnegative (n count_positive)
+let fraction_0≤: [n: ℕ; (n (fraction @R)) 0≤]
+  ^ ((n next) times one) reciprocal_0≤ (n count_0<)
 
 ## `x` to the power of `n`, over `n !`.
 show let term: [x: R; ℕ; R] ^ {
@@ -46,24 +46,19 @@ let term_scale
     (x · (x term n)) ·_one
   }
 
-show let term_nonnegative
-  : [r: R; held: r nonnegative; n: ℕ; (r term n) nonnegative]
-  ^ match n {
-    0      ^ one_nonnegative,
-    m next ^
-      (r term_nonnegative held m) multiply
-        (held multiply (m fraction_nonnegative))
-  }
+show let term_0≤: [r: R; held: r 0≤; n: ℕ; (r term n) 0≤] ^ match n {
+  0      ^ one_0≤,
+  m next ^ (r term_0≤ held m) multiply (held multiply (m fraction_0≤))
+}
 
 let product_within
-  : [t, s, x, r, q: R; first: t within s; held: x within r;
-    q_nonnegative: q nonnegative; (t · (x · q)) within (s · (r · q))]
+  : [t, s, x, r, q: R; first: t within s; held: x within r; q_0≤: q 0≤;
+    (t · (x · q)) within (s · (r · q))]
   ^ first within_·
-    ((held within_scale q_nonnegative) within_as (q continuum~·_commute x)
+    ((held within_scale q_0≤) within_as (q continuum~·_commute x)
       (q continuum~·_commute r))
 
-show let one_within: [(one @R) within one]
-  ^ (one ≤1) ⸴ (one_nonnegative add one_nonnegative)
+show let one_within: [(one @R) within one] ^ (one ≤1) ⸴ (one_0≤ add one_0≤)
 
 show let term_within
   : [x, r: R; held: x within r; n: ℕ; (x term n) within (r term n)]
@@ -71,22 +66,21 @@ show let term_within
     0      ^ one_within,
     m next ^
       (x term m) product_within (r term m) x r (m fraction)
-        (x term_within r held m) held (m fraction_nonnegative)
+        (x term_within r held m) held (m fraction_0≤)
   }
 
 let times_more: [n, m: ℕ; (n times (one @R)) ≤ ((n + m) times one)] ^ match m {
   0      ^ (n times one) ≤1,
   k next ^
-    ((n times_more k) add one_nonnegative) as
+    ((n times_more k) add one_0≤) as
       (>{‥, n times one, (n + k) times one, ∅} solve ((v₁ +- v₀) + one)
         ((v₁ + one) +- v₀) =1)
 }
 
 let twice
-  : [t, r, q, c: R; t_nonnegative: t nonnegative; q_nonnegative: q nonnegative;
-    whole: (c · q) = one; enough: (r + r) ≤ c;
-    ((t · (r · q)) + (t · (r · q))) ≤ t]
-  ^ >{multiply, t_nonnegative, q_nonnegative, enough} as >{=·,
+  : [t, r, q, c: R; t_0≤: t 0≤; q_0≤: q 0≤; whole: (c · q) = one;
+    enough: (r + r) ≤ c; ((t · (r · q)) + (t · (r · q))) ≤ t]
+  ^ >{multiply, t_0≤, q_0≤, enough} as >{=·,
     >{‥, t, q, r, c, ∅} solve (v₀ · (v₁ · (v₃ +- (v₂ + v₂))))
       ((v₀ · (v₃ · v₁)) +- ((v₀ · (v₂ · v₁)) + (v₀ · (v₂ · v₁)))) =1,
     whole =¨ {w ^ (t · w) +- ((t · (r · q)) + (t · (r · q)))},
@@ -94,13 +88,12 @@ let twice
   }
 
 let down
-  : [r: R; r_nonnegative: r nonnegative; from: ℕ;
-    enough: (r + r) ≤ (from times one); n: ℕ;
+  : [r: R; r_0≤: r 0≤; from: ℕ; enough: (r + r) ≤ (from times one); n: ℕ;
     ((r term ((from + n) next)) + (r term ((from + n) next))) ≤
       (r term (from + n))]
   ^ (r term (from + n)) twice r ((from + n) fraction)
-    (((from + n) next) times one) (r term_nonnegative r_nonnegative (from + n))
-    ((from + n) fraction_nonnegative) ((from + n) fraction_scale)
+    (((from + n) next) times one) (r term_0≤ r_0≤ (from + n))
+    ((from + n) fraction_0≤) ((from + n) fraction_scale)
     (enough ≤· (from times_more (n next)))
 
 # a number that is at least a value.
@@ -113,13 +106,12 @@ let above_found: [r: R; (r above) truncate] ^ {
   none ^ (one archimedean r {n ^ match ((n times one) +- r) decide {
     yes inject₀ ^ (comatch { main ^ n, law ^ yes } none) initial,
     no inject₁  ^
-      (((n times one) +- r) -_nonnegative no) as
+      (((n times one) +- r) -_0≤ no) as
         (>{‥, n times one, r, ∅} solve ((v₀ +- v₁) -) (v₁ +- v₀) =1)
-  }}) one_positive
+  }}) one_0<
 } ¬_¬_to_truncate
 
-show let term_down
-  : [r: R; held: r nonnegative; ((r term) halving_down) truncate]
+show let term_down: [r: R; held: r 0≤; ((r term) halving_down) truncate]
   ^ ((r + r) above_found) out squash {
     p: (r + r) above ^
       (comatch { from ^ p.main, n law ^ r down held p.main p.law n }) inside
@@ -153,11 +145,10 @@ let line_equal
   }
 
 let line_bound
-  : [r, h, q, k, m, m₀: R; h_nonnegative: h nonnegative;
-    q_nonnegative: q nonnegative; m_nonnegative: m nonnegative;
+  : [r, h, q, k, m, m₀: R; h_0≤: h 0≤; q_0≤: q 0≤; m_0≤: m 0≤;
     whole: (((k + one) + one) · q) = one; lower: (r · m₀) = (k · m);
     (q · ((r · (h · m₀)) + (h · m))) ≤ (h · m)]
-  ^ <{multiply, h_nonnegative, m_nonnegative, q_nonnegative} as >{=·,
+  ^ <{multiply, h_0≤, m_0≤, q_0≤} as >{=·,
     >{‥, h, m, q, k, ∅} solve ((v₀ · v₁) · v₂)
       (>{·, v₀ · v₁, (v₃ + one) + one, v₂} +-
         (v₂ · ((v₀ · (v₃ · v₁)) + (v₀ · v₁)))) =1,
@@ -170,10 +161,9 @@ let line_bound
   }
 
 let line_step
-  : [x, y, r, a, b, a₀, q, k, m, m₀: R; y_in: y within r;
-    q_nonnegative: q nonnegative; whole: (((k + one) + one) · q) = one;
-    lower: ((k + one) · a) = (x · a₀); lower_bound: (r · m₀) = (k · m);
-    a₀_in: a₀ within m;
+  : [x, y, r, a, b, a₀, q, k, m, m₀: R; y_in: y within r; q_0≤: q 0≤;
+    whole: (((k + one) + one) · q) = one; lower: ((k + one) · a) = (x · a₀);
+    lower_bound: (r · m₀) = (k · m); a₀_in: a₀ within m;
     held: <{+-, b, a, (y +- x) · a₀} within <{·, y +- x, y +- x, m₀};
     <{+-, b · (y · q), a · (x · q), (y +- x) · a} within
       (((y +- x) · (y +- x)) · m)]
@@ -181,11 +171,10 @@ let line_step
     let d ^ y +- x
     let h ^ d · d
     yield
-      ((((y_in within_· held) within_+
-        (a₀_in within_scale (d square_nonnegative))) within_scale q_nonnegative)
-        within_wide
-        (r line_bound h q k m m₀ (d square_nonnegative) q_nonnegative
-          (a₀_in within_nonnegative) whole lower_bound)) within_as
+      ((((y_in within_· held) within_+ (a₀_in within_scale (d square_0≤)))
+        within_scale q_0≤) within_wide
+        (r line_bound h q k m m₀ (d square_0≤) q_0≤ (a₀_in within_0≤) whole
+          lower_bound)) within_as
       ((x line_equal y a b a₀ q (k + one) whole lower) =/) =1
   )
 
@@ -193,7 +182,7 @@ let line_first_within
   : [x, y, q: R; whole: ((zero + one) · q) = one;
     <{+-, one · (y · q), one · (x · q), (y +- x) · one} within
       (((y +- x) · (y +- x)) · zero)]
-  ^ (zero within_centre zero_nonnegative) within_as >{=·,
+  ^ (zero within_centre zero_0≤) within_as >{=·,
     >{‥, x, y, ∅} solve zero (((v₁ +- v₀) · one) +- ((v₁ +- v₀) · one)) =1,
     (whole =/) =¨ {w ^ ((y +- x) · w) +- ((y +- x) · one)},
     >{‥, x, y, q, ∅} solve
@@ -216,15 +205,15 @@ show let term_line
   ^ match n {
     0 ^
       x line_step y r (x term 1) (y term 1) one (1 fraction) zero one zero y_in
-        (1 fraction_nonnegative) (1 fraction_scale) (x term_scale 0)
+        (1 fraction_0≤) (1 fraction_scale) (x term_scale 0)
         (>{‥, r, ∅} solve (v₀ · zero) (zero · one) =1) one_within
         (x line_first_within y (0 fraction) (0 fraction_scale)),
     m next ^ (
       let k ^ m next
       yield x line_step y r (x term (k next)) (y term (k next)) (x term k)
         ((k next) fraction) (k times one) (r term k) (r term m) y_in
-        ((k next) fraction_nonnegative) ((k next) fraction_scale)
-        (x term_scale k) ((r term_scale m) =/) (x term_within r x_in k)
+        ((k next) fraction_0≤) ((k next) fraction_scale) (x term_scale k)
+        ((r term_scale m) =/) (x term_within r x_in k)
         (x term_line y r x_in y_in m)
     )
   }

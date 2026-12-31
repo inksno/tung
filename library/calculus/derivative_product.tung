@@ -20,13 +20,10 @@ have R continuum
 ## of the slopes, `h` and `k` of the values.
 let ·_size: [i, j, h, k: R; R] ^ (((one + i) · (one + j)) + k) + h
 
-let ·_size_nonnegative
-  : [i, j, h, k: R; i nonnegative; j nonnegative; h nonnegative; k nonnegative;
-    (i ·_size j h k) nonnegative]
-  ^ {
-    i_from, j_from, h_from, k_from ^
-      (((i one_more i_from) multiply (j one_more j_from)) add k_from) add h_from
-  }
+let ·_size_0≤: [i, j, h, k: R; i 0≤; j 0≤; h 0≤; k 0≤; (i ·_size j h k) 0≤] ^ {
+  i_from, j_from, h_from, k_from ^
+    (((i one_more i_from) multiply (j one_more j_from)) add k_from) add h_from
+}
 
 ## the error of a product: the rises multiplied, and each error multiplied by
 ## the other value.
@@ -44,17 +41,15 @@ let product_within
         (v rise_within q n t j.main d.main s d.main_at_one near j.law hind))
         within_wide
         ((<{·, one + i.main, one + j.main, s} scale_≤ s d.main
-          (((i.main one_more i.main_nonnegative) multiply
-            (j.main one_more j.main_nonnegative)) multiply
-            (near within_nonnegative)) small) as
+          (((i.main one_more i.main_0≤) multiply (j.main one_more j.main_0≤))
+            multiply (near within_0≤)) small) as
           (>{‥, i.main, j.main, s, d.main, ∅} solve
             (<{·, one + v₀, one + v₁, v₂, v₃} +-
               (<{·, one + v₀, one + v₁, v₂} · v₂))
             (<{·, one + v₀, one + v₁, v₂, v₃} +-
               (((one + v₀) · v₂) · ((one + v₁) · v₂))) =1))
     yield ((i.main) ·_size j.main h.main k.main) within_share e s
-      (((u · v) +- (p · q)) +- (((m · q) + (p · n)) · t)) d
-      (near within_nonnegative)
+      (((u · v) +- (p · q)) +- (((m · q) + (p · n)) · t)) d (near within_0≤)
       (<{within_+, rises, k.law within_· fore, h.law within_· hind} within_as
         (>{‥, u, p, m, v, q, n, t, ∅} solve
           ((((v₀ +- v₁) · (v₃ +- v₄)) + (v₄ · <{+-, v₀, v₁, v₂ · v₆})) +
@@ -76,7 +71,7 @@ let local_·
       c e) radius]
   ^ comatch {
     main                        ^ w.main,
-    main_positive               ^ w.main_positive,
+    main_0<                     ^ w.main_0<,
     x law inside_x s small near ^
       (x f₀) product_within (c f₀) (c g₀) (x f₁) (c f₁) (c g₁) (x +- c) e s i j
         h k d (small ≤· w.main_≤_hind) near
@@ -95,16 +90,16 @@ let open_·
   ^ fore map₂ hind {
     r: (g₀ local f₀ a b c d.main) radius, q: (g₁ local f₁ a b c d.main)
       radius ^ (
-        let l ^ r.main lesser~make q.main r.main_positive q.main_positive
+        let l ^ r.main lesser~make q.main r.main_0< q.main_0<
         yield g₀ local_· f₀ g₁ f₁ a b c e i j h k d r q l
-          (l.main lesser~make d.main l.main_positive d.main_positive)
+          (l.main lesser~make d.main l.main_0< d.main_0<)
       )
   }
 
 let shared
   : [g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b; hind: g₁ ∂ f₁ a b;
-    c, e: R; held: c ≬ a b; e_positive: e positive; i: (c g₀) size;
-    j: (c g₁) size; h: (c f₀) size; k: (c f₁) size;
+    c, e: R; held: c ≬ a b; e_0<: e 0<; i: (c g₀) size; j: (c g₁) size;
+    h: (c f₀) size; k: (c f₁) size;
     (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a
       b c e) radius) truncate]
   ^ (
@@ -113,14 +108,12 @@ let shared
         (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {
           x ^ (x f₀) · (x f₁)
         } a b c e) radius) truncate]
-      ^ g₀ open_· f₀ g₁ f₁ a b c e i j h k d
-        (c fore held d.main d.main_positive)
-        (c hind held d.main d.main_positive)
+      ^ g₀ open_· f₀ g₁ f₁ a b c e i j h k d (c fore held d.main d.main_0<)
+        (c hind held d.main d.main_0<)
     yield
       (((i.main) ·_size j.main h.main k.main) share~make e
-        ((i.main) ·_size_nonnegative j.main h.main k.main i.main_nonnegative
-          j.main_nonnegative h.main_nonnegative k.main_nonnegative) e_positive)
-      use
+        ((i.main) ·_size_0≤ j.main h.main k.main i.main_0≤ j.main_0≤ h.main_0≤
+          k.main_0≤) e_0<) use
   )
 
 ## a product hath the derivative of each factor times the other, together.
@@ -128,8 +121,8 @@ show let ∂_·
   : [g₀, f₀, g₁, f₁: [R; R]; a, b: R; fore: g₀ ∂ f₀ a b; hind: g₁ ∂ f₁ a b;
     {x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} ∂ {x ^ (x f₀) · (x f₁)} a b]
   ^ {
-    c, held, e, e_positive ^
-      g₀ shared f₀ g₁ f₁ a b fore hind c e held e_positive ((c g₀) size~make)
+    c, held, e, e_0< ^
+      g₀ shared f₀ g₁ f₁ a b fore hind c e held e_0< ((c g₀) size~make)
         ((c g₁) size~make) ((c f₀) size~make) ((c f₁) size~make)
   }
 

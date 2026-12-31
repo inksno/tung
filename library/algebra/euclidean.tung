@@ -21,7 +21,7 @@ show class euclidean: [carrier: *; *] carrier ring, carrier hath_%,
       (match dividend % divisor {
         quotient ⸴ remainder ^ (quotient · divisor) + remainder
       }) = dividend],
-    %_nonnegative: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
+    %_0≤: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
       (match dividend % divisor { _ ⸴ remainder ^ zero ⊑ remainder }) = yea],
     %_bounded: [dividend, divisor: carrier; nonzero: divisor ≠ zero;
       (match dividend % divisor {

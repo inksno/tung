@@ -287,10 +287,8 @@ let lex: [c: unicode; rest: unicode list; (token ∧ ℕ) option] ^ (
         let length ^ (c ≍ `-) if (n next) n
         yield (((((l take length) to @string) decimal) constant) ⸴ length) some
       ),
-      none ^ match c is_digit {
-        yea ^
-          ((((l decimal_value 0) natural) constant) ⸴ (l count_while is_digit))
-            some,
+      none ^ match (c is_digit) ⊓ (name_length ≍ (digits next)) {
+        yea ^ ((((l decimal_value 0) natural) constant) ⸴ name_length) some,
         nay ^ match c ≍ `` {
           yea ^ match rest unicode_body {
             (n ⸴ length) some ^ (((n character) constant) ⸴ (length next)) some,

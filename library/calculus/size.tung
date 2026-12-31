@@ -7,20 +7,20 @@ bring logic/or.tung
 
 ## some bound that `a` lieth within, its size.
 show bundle size: [@: R continuum; a: R; *] {
-  main            : R,
-  main_nonnegative: main nonnegative,
-  law             : a within main
+  main   : R,
+  main_0≤: main 0≤,
+  law    : a within main
 }
 
 show let make: [@: R continuum; a: R; a size] ^ match a continuum~either {
   held inject₀ ^ comatch {
-    main             ^ a,
-    main_nonnegative ^ held,
-    law              ^ (a ≤1) ⸴ (held add held)
+    main    ^ a,
+    main_0≤ ^ held,
+    law     ^ (a ≤1) ⸴ (held add held)
   },
   held inject₁ ^ comatch {
-    main             ^ a -,
-    main_nonnegative ^ held,
-    law              ^ (held add held) ⸴ ((zero_nonnegative @R) as ((a -_+) =/))
+    main    ^ a -,
+    main_0≤ ^ held,
+    law     ^ (held add held) ⸴ ((zero_0≤ @R) as ((a -_+) =/))
   }
 }

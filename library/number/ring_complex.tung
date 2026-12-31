@@ -75,41 +75,35 @@ show let ‖_·
       (((v₀ · v₀) + (v₁ · v₁)) · ((v₂ · v₂) + (v₃ · v₃))) =1
   }
 
-show let ‖_nonnegative: [@: R continuum; z: R complex; (z ‖) nonnegative]
-  ^ match z {
-    a +i b ^
-      (a · a) +_nonnegative (b · b) (a square_nonnegative)
-        (b square_nonnegative)
-  }
+show let ‖_0≤: [@: R continuum; z: R complex; (z ‖) 0≤] ^ match z {
+  a +i b ^ (a · a) +_0≤ (b · b) (a square_0≤) (b square_0≤)
+}
 
 ## a complex number of norm `zero` or less is `zero`.
-show let ‖_zero
-  : [@: R continuum; z: R complex; held: ((z ‖) -) nonnegative; z = zero]
+show let ‖_zero: [@: R continuum; z: R complex; held: ((z ‖) -) 0≤; z = zero]
   ^ match z {
     a +i b ^
       (a square_zero
-        (((((a · a) + (b · b)) -) +_nonnegative (b · b) held
-          (b square_nonnegative)) as
+        (((((a · a) + (b · b)) -) +_0≤ (b · b) held (b square_0≤)) as
           (>{‥, a, b, ∅} solve ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₁ · v₁))
             ((v₀ · v₀) -) =1))) =¨_both
         (b square_zero
-          (((((a · a) + (b · b)) -) +_nonnegative (a · a) held
-            (a square_nonnegative)) as
+          (((((a · a) + (b · b)) -) +_0≤ (a · a) held (a square_0≤)) as
             (>{‥, a, b, ∅} solve ((((v₀ · v₀) + (v₁ · v₁)) -) + (v₀ · v₀))
               ((v₁ · v₁) -) =1))) +i
   }
 
 ## a complex number that is not `zero` hath a positive norm.
-show let ‖_positive
-  : [@: R continuum; z: R complex; nonzero: z ≠ zero; (z ‖) positive]
-  ^ {held ^ (z ‖_zero held) nonzero}
+show let ‖_0<: [@: R continuum; z: R complex; nonzero: z ≠ zero; (z ‖) 0<] ^ {
+  held ^ (z ‖_zero held) nonzero
+}
 
 show let zero_decide: [@: R continuum; z: R complex; (z = zero) ∨ (z ≠ zero)]
   ^ match ((z ‖) -) decide {
     yes inject₀ ^ (z ‖_zero yes) inject₀,
     no inject₁  ^ {
       equal ^
-        ((zero_nonnegative @R) as
+        ((zero_0≤ @R) as
           ((>{‥, zero, ∅} solve nothing (((zero · zero) + (zero · zero)) -) =1)
             =· ((equal =/) =¨ {w ^ (w ‖) -}))) no
     } inject₁
@@ -121,7 +115,7 @@ show let ‖_+
     ((z + w) ‖) ≤ >{+, (z ‖) + (z ‖), w ‖, w ‖}]
   ^ match z, w {
     a +i b, c +i d ^
-      (((a +- c) +i (b +- d)) ‖_nonnegative) as
+      (((a +- c) +i (b +- d)) ‖_0≤) as
         (>{‥, a, b, c, d, ∅} solve
           (((v₀ +- v₂) · (v₀ +- v₂)) + ((v₁ +- v₃) · (v₁ +- v₃)))
           ((>{+, (v₀ · v₀) + (v₁ · v₁), v₀ · v₀, v₁ · v₁} +
@@ -135,7 +129,7 @@ show let ‖_+_lower
     (w ‖) ≤ >{+, ((z + w) ‖) + ((z + w) ‖), z ‖, z ‖}]
   ^ match z, w {
     a +i b, c +i d ^
-      ((((a + a) + c) +i ((b + b) + d)) ‖_nonnegative) as
+      ((((a + a) + c) +i ((b + b) + d)) ‖_0≤) as
         (>{‥, a, b, c, d, ∅} solve
           ((((v₀ + v₀) + v₂) · ((v₀ + v₀) + v₂)) +
             (((v₁ + v₁) + v₃) · ((v₁ + v₁) + v₃)))

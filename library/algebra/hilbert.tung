@@ -5,9 +5,8 @@ bring equal.tung
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
   +_·, zero_·, ·_zero, -, -+, +-, /, /·, ·/, one_≠_zero, zero_/, ·_/, /_·,
   ·_commute, ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·, ⊑_=, ⊑_total, ‖, +_-, -_+, ∘, ∘_+,
-  +_∘, ·_∘, one_∘, ‖_nonnegative, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖, limit,
-  limit_converge, inner, inner_commute, +_inner, ∘_inner, inner_nonnegative,
-  inner_zero
+  +_∘, ·_∘, one_∘, ‖_0≤, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖, limit, limit_converge,
+  inner, inner_commute, +_inner, ∘_inner, inner_0≤, inner_zero
 
 ## hilbert space.
 show class hilbert: [R: * out; M: *; *] R banach M, R hath_inner M {

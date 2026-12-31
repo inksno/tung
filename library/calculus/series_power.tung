@@ -44,12 +44,12 @@ show let power_is_limit
   ^ (
     let r ^ x size~make
     yield {
-      e, positive ^
-        ((r.main) term_down r.main_nonnegative) out squash {
+      e, 0< ^
+        ((r.main) term_down r.main_0≤) out squash {
           down: ((r.main) term) halving_down ^
             ((r.main) term) sum_is_limit (u value x) down
-              ((r.main) term_nonnegative r.main_nonnegative)
-              (u value_within u_small x r.main r.law) e positive
+              ((r.main) term_0≤ r.main_0≤)
+              (u value_within u_small x r.main r.law) e 0<
         }
     }
   )
@@ -144,8 +144,8 @@ let power_line
           ((d -) · ((u lower) power x))) ((d · d) · c.main) whole {
             n ^
               ((u Σ_line u_small x y r x_in y_in n) within_wide
-                ((d · d) scale_≤ (n Σ (r term)) c.main (d square_nonnegative)
-                  (n c.law))) within_as
+                ((d · d) scale_≤ (n Σ (r term)) c.main (d square_0≤) (n c.law)))
+                within_as
                 (>{‥, n far, n near, d, n slope, ∅} solve
                   ((v₀ +- v₁) +- (v₂ · v₃)) <{+, v₀, (one -) · v₁, (v₂ -) · v₃}
                   =1) =1
@@ -157,17 +157,15 @@ let power_line
 # with a ceiling `c` and a share `d` of `e` over it, the series is as near its
 # line as a derivative asketh.
 let share_within
-  : [c, d, e, s, t: R; @w: R; c_nonnegative: c nonnegative; small: (c · d) ≤ e;
-    short: s ≤ d; near: t within s; held: w within ((t · t) · c);
-    w within (e · s)]
+  : [c, d, e, s, t: R; @w: R; c_0≤: c 0≤; small: (c · d) ≤ e; short: s ≤ d;
+    near: t within s; held: w within ((t · t) · c); w within (e · s)]
   ^ (
-    let s_nonnegative ^ near within_nonnegative
+    let s_0≤ ^ near within_0≤
     yield held within_wide
-      (((c_nonnegative multiply ((near within_· near) project₀)) as
+      (((c_0≤ multiply ((near within_· near) project₀)) as
         (>{‥, c, s, t, ∅} solve (v₀ · ((v₁ · v₁) +- (v₂ · v₂)))
           (((v₁ · v₁) · v₀) +- ((v₂ · v₂) · v₀)) =1)) ≤·
-        ((s_nonnegative multiply ((c scale_≤ s d c_nonnegative short) ≤· small))
-          as
+        ((s_0≤ multiply ((c scale_≤ s d c_0≤ short) ≤· small)) as
           (>{‥, c, s, e, ∅} solve (v₁ · (v₂ +- (v₀ · v₁)))
             ((v₂ · v₁) +- ((v₁ · v₁) · v₀)) =1)))
   )
@@ -176,43 +174,42 @@ let share_within
 let interval
   : [a, b, x: R; p: a size; q: b size; x_in: x ≬ a b;
     x within (p.main + q.main)]
-  ^ (<{add, x_in project₁, (q.law) project₀, p.main_nonnegative} as
+  ^ (<{add, x_in project₁, (q.law) project₀, p.main_0≤} as
     (>{‥, a, b, x, p.main, q.main, ∅} solve (((v₁ +- v₂) + (v₄ +- v₁)) + v₃)
       ((v₃ + v₄) +- v₂) =1)) ⸴
-    (<{add, x_in project₀, (p.law) project₁, q.main_nonnegative} as
+    (<{add, x_in project₀, (p.law) project₁, q.main_0≤} as
       (>{‥, a, b, x, p.main, q.main, ∅} solve (((v₂ +- v₀) + (v₃ + v₀)) + v₄)
         ((v₃ + v₄) + v₂) =1))
 
 let square_local
-  : [g, f: [R; R]; a, b, c, x, e: R; c_nonnegative: c nonnegative;
+  : [g, f: [R; R]; a, b, c, x, e: R; c_0≤: c 0≤;
     held: [y: R; y_in: y ≬ a b;
       <{+-, y f, x f, (x g) · (y +- x)} within <{·, y +- x, y +- x, c}];
     d: c share e; (g local f a b x e) radius]
   ^ comatch {
     main                    ^ d.main,
-    main_positive           ^ d.main_positive,
+    main_0<                 ^ d.main_0<,
     y law y_in s short near ^
-      c share_within d.main e s (y +- x) c_nonnegative d.law short near
-        (y held y_in)
+      c share_within d.main e s (y +- x) c_0≤ d.law short near (y held y_in)
   }
 
 # a function that lieth from its line within `c` times the square of the
 # distance hath the line's slope as its derivative.
 let square
-  : [g, f: [R; R]; a, b, c: R; c_nonnegative: c nonnegative;
+  : [g, f: [R; R]; a, b, c: R; c_0≤: c 0≤;
     held: [x, y: R; x_in: x ≬ a b; y_in: y ≬ a b;
       <{+-, y f, x f, (x g) · (y +- x)} within <{·, y +- x, y +- x, c}];
     g ∂ f a b]
   ^ {
-    x, x_in, e, e_positive ^
-      (g square_local f a b c x e c_nonnegative (x held _ x_in)
-        (c share~make e c_nonnegative e_positive)) inside
+    x, x_in, e, e_0< ^
+      (g square_local f a b c x e c_0≤ (x held _ x_in)
+        (c share~make e c_0≤ e_0<)) inside
   }
 
 let power_∂
   : [u: [ℕ; R]; u_small: u small; a, b: R; p: a size; q: b size;
     c: (p.main + q.main) ceiling; ((u lower) power) ∂ (u power) a b]
-  ^ ((u lower) power) square (u power) a b c.main c.main_nonnegative {
+  ^ ((u lower) power) square (u power) a b c.main c.main_0≤ {
     x, y, x_in, y_in ^
       u power_line u_small x y (p.main + q.main) (a interval b x p q x_in)
         (a interval b y p q y_in) c
@@ -225,12 +222,11 @@ show let ∂_power
     let p ^ a size~make
     let q ^ b size~make
     yield {
-      x, x_in, e, e_positive ^
-        ((p.main + q.main) ceiling~make
-          (p.main_nonnegative add q.main_nonnegative)) out squash {
-            c: (p.main + q.main) ceiling ^
-              u power_∂ u_small a b p q c x x_in e e_positive
-          }
+      x, x_in, e, e_0< ^
+        ((p.main + q.main) ceiling~make (p.main_0≤ add q.main_0≤)) out squash {
+          c: (p.main + q.main) ceiling ^
+            u power_∂ u_small a b p q c x x_in e e_0<
+        }
     }
   )
 
@@ -252,11 +248,11 @@ show let power_zero: [u: [ℕ; R]; u_small: u small; (u power zero) = (0 u)] ^ (
   yield sums limit_unique (u power zero) (0 u)
     ((_ Σ (u value zero)) limit_next (u power zero)
       (u power_is_limit u_small zero)) {
-        e, e_positive ^
+        e, e_0< ^
           (comatch {
             from  ^ 0,
             n law ^
-              (e within_centre (e_positive positive_to_nonnegative)) within_as
+              (e within_centre (e_0< 0<_to_0≤)) within_as
                 (((0 u) +_- $ =/) =· (((u zero_Σ (0 + n)) =/) =¨ (_ +- (0 u))))
                 =1
           }) inside

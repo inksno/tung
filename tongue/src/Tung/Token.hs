@@ -385,10 +385,11 @@ integerParser = do
   M.notFollowedBy (C.char '.' *> C.digitChar)
   pure (sign value)
 
+-- unsigned digits that touch a name character begin a name: `0≤`, `0<_+`.
 naturalParser :: Lexer Natural
 naturalParser = do
   value <- L.decimal
-  M.notFollowedBy (C.char '.' *> C.digitChar)
+  M.notFollowedBy (M.satisfy isNameChar)
   pure value
 
 floatParser :: Lexer Double

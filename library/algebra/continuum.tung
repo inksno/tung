@@ -51,122 +51,108 @@ show let whole: [digits: [ℕ; 𝟚]; ℕ; carrier] ^ {
 
 ## a field with a total order that is archimedean and complete, as the real
 ## line of classical logic is. the order is given by the values that are
-## `nonnegative`, so `a` is at most `b` when `b + (a -)` is. each sequence of
+## `0≤`, so `a` is at most `b` when `b + (a -)` is. each sequence of
 ## digits in base two writeth a value of the unit interval, its `place`: `n`
 ## doublings of it lie between the whole number of the first `n` digits and the
 ## next.
 show class continuum: [carrier: *; *] carrier ring_commutative {
-  nonnegative               : [carrier; *],
-  nonnegative_is_proposition: [a: carrier; (a nonnegative) is_proposition],
-  +_nonnegative             : [a, b: carrier; a nonnegative; b nonnegative;
-    (a + b) nonnegative],
-  ·_nonnegative: [a, b: carrier; a nonnegative; b nonnegative;
-    (a · b) nonnegative],
-  decide       : [a: carrier; (a nonnegative) ∨ ((a nonnegative) ¬)],
-  -_nonnegative: [a: carrier; no: (a nonnegative) ¬; (a -) nonnegative],
-  both         : [a: carrier; a nonnegative; (a -) nonnegative; a = zero],
-  one_positive : (((one @carrier) -) nonnegative) ¬,
-  reciprocate  : [a: carrier; positive: ((a -) nonnegative) ¬; carrier],
-  ·_reciprocate: [a: carrier; positive: ((a -) nonnegative) ¬;
-    (a · (a reciprocate positive)) = one],
-  archimedean: [a, b: carrier; each: [n: ℕ; (b +- (n times a)) nonnegative];
-    (a -) nonnegative],
-  place     : [digits: [ℕ; 𝟚]; carrier],
+  0≤: [carrier; *],
+  0≤_is_proposition: [a: carrier; (a 0≤) is_proposition],
+  +_0≤: [a, b: carrier; a 0≤; b 0≤; (a + b) 0≤],
+  ·_0≤: [a, b: carrier; a 0≤; b 0≤; (a · b) 0≤],
+  decide: [a: carrier; (a 0≤) ∨ ((a 0≤) ¬)],
+  -_0≤: [a: carrier; no: (a 0≤) ¬; (a -) 0≤],
+  both: [a: carrier; a 0≤; (a -) 0≤; a = zero],
+  one_0<: (((one @carrier) -) 0≤) ¬,
+  reciprocate: [a: carrier; 0<: ((a -) 0≤) ¬; carrier],
+  ·_reciprocate: [a: carrier; 0<: ((a -) 0≤) ¬; (a · (a reciprocate 0<)) = one],
+  archimedean: [a, b: carrier; each: [n: ℕ; (b +- (n times a)) 0≤]; (a -) 0≤],
+  place: [digits: [ℕ; 𝟚]; carrier],
   place_from: [digits: [ℕ; 𝟚]; n: ℕ;
-    (((n power_two) · (digits place)) +- (digits whole n)) nonnegative],
+    (((n power_two) · (digits place)) +- (digits whole n)) 0≤],
   place_to: [digits: [ℕ; 𝟚]; n: ℕ;
-    (((digits whole n) + one) +- ((n power_two) · (digits place))) nonnegative]
+    (((digits whole n) + one) +- ((n power_two) · (digits place))) 0≤]
 }
 
 ## `a` is at most `b`.
-show let ≤: [@: carrier continuum; a, b: carrier; *] ^ (b +- a) nonnegative
+show let ≤: [@: carrier continuum; a, b: carrier; *] ^ (b +- a) 0≤
 
 ## a value is positive when its negation is not nonnegative.
-show let positive: [@: carrier continuum; a: carrier; *] ^ ((a -) nonnegative) ¬
+show let 0<: [@: carrier continuum; a: carrier; *] ^ ((a -) 0≤) ¬
 
 ## a value equal to a nonnegative one is nonnegative.
 show let as
-  : [@: carrier continuum; @a, @b: carrier; held: a nonnegative; =1: a = b;
-    b nonnegative]
+  : [@: carrier continuum; @a, @b: carrier; held: a 0≤; =1: a = b; b 0≤]
   ^ held
 
 ## the sum and the product of nonnegative values are nonnegative.
-show let add
-  : [@: carrier continuum; @a, @b: carrier; a nonnegative; b nonnegative;
-    (a + b) nonnegative]
-  ^ a +_nonnegative b
+show let add: [@: carrier continuum; @a, @b: carrier; a 0≤; b 0≤; (a + b) 0≤]
+  ^ a +_0≤ b
 
 show let multiply
-  : [@: carrier continuum; @a, @b: carrier; a nonnegative; b nonnegative;
-    (a · b) nonnegative]
-  ^ a ·_nonnegative b
+  : [@: carrier continuum; @a, @b: carrier; a 0≤; b 0≤; (a · b) 0≤]
+  ^ a ·_0≤ b
 
 ## a value or its negation is nonnegative.
-show let either
-  : [@: carrier continuum; a: carrier; (a nonnegative) ∨ ((a -) nonnegative)]
+show let either: [@: carrier continuum; a: carrier; (a 0≤) ∨ ((a -) 0≤)]
   ^ match a decide {
     yes inject₀ ^ yes inject₀,
-    no inject₁  ^ (a -_nonnegative no) inject₁
+    no inject₁  ^ (a -_0≤ no) inject₁
   }
 
-show let square_nonnegative
-  : [@: carrier continuum; a: carrier; (a · a) nonnegative]
+show let square_0≤: [@: carrier continuum; a: carrier; (a · a) 0≤]
   ^ match a either {
-    held inject₀ ^ a ·_nonnegative a held held,
+    held inject₀ ^ a ·_0≤ a held held,
     held inject₁ ^
-      ((a -) ·_nonnegative (a -) held held) as
+      ((a -) ·_0≤ (a -) held held) as
         (>{‥, a, ∅} solve ((v₀ -) · (v₀ -)) (v₀ · v₀) =1)
   }
 
-show let one_nonnegative: [@: carrier continuum; (one @carrier) nonnegative]
-  ^ (one square_nonnegative) as (one one_·)
+show let one_0≤: [@: carrier continuum; (one @carrier) 0≤]
+  ^ (one square_0≤) as (one one_·)
 
-show let zero_nonnegative: [@: carrier continuum; (zero @carrier) nonnegative]
-  ^ (zero square_nonnegative) as (zero ·_zero)
+show let zero_0≤: [@: carrier continuum; (zero @carrier) 0≤]
+  ^ (zero square_0≤) as (zero ·_zero)
 
 ## a positive value is nonnegative.
-show let positive_to_nonnegative
-  : [@: carrier continuum; @a: carrier; a positive; a nonnegative]
-  ^ {held ^ match a either {
+show let 0<_to_0≤: [@: carrier continuum; @a: carrier; a 0<; a 0≤] ^ {
+  held ^ match a either {
     yes inject₀ ^ yes,
     no inject₁  ^ (no held) initial
-  }}
+  }
+}
 
 ## a value that is not nonnegative hath a positive negation.
-show let ¬_nonnegative
-  : [@: carrier continuum; @a: carrier; (a nonnegative) ¬; (a -) positive]
-  ^ {no, held ^ (held as (>{‥, a, ∅} solve ((v₀ -) -) v₀ =1)) no}
+show let ¬_0≤: [@: carrier continuum; @a: carrier; (a 0≤) ¬; (a -) 0<] ^ {
+  no, held ^ (held as (>{‥, a, ∅} solve ((v₀ -) -) v₀ =1)) no
+}
 
-show let positive_+
-  : [@: carrier continuum; a, b: carrier; fore: a positive; hind: b nonnegative;
-    (a + b) positive]
+show let 0<_+
+  : [@: carrier continuum; a, b: carrier; fore: a 0<; hind: b 0≤; (a + b) 0<]
   ^ {
     held ^
-      ((((a + b) -) +_nonnegative b held hind) as
+      ((((a + b) -) +_0≤ b held hind) as
         (>{‥, a, b, ∅} solve (((v₀ + v₁) -) + v₁) (v₀ -) =1)) fore
   }
 
 ## the reciprocal of a positive value is nonnegative.
-show let reciprocal_nonnegative
-  : [@: carrier continuum; a: carrier; held: a positive;
-    (a reciprocate held) nonnegative]
+show let reciprocal_0≤
+  : [@: carrier continuum; a: carrier; held: a 0<; (a reciprocate held) 0≤]
   ^ match (a reciprocate held) either {
     yes inject₀ ^ yes,
     no inject₁  ^
-      (((a ·_nonnegative ((a reciprocate held) -) (held positive_to_nonnegative)
-        no) as
+      (((a ·_0≤ ((a reciprocate held) -) (held 0<_to_0≤) no) as
         ((>{‥, a, a reciprocate held, ∅} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) =1)
-          =· ((a ·_reciprocate held) =¨ -))) one_positive) initial
+          =· ((a ·_reciprocate held) =¨ -))) one_0<) initial
   }
 
 ## the product of positive values is positive.
-show let positive_·
-  : [@: carrier continuum; a, b: carrier; fore: a positive; hind: b positive;
-    (a · b) positive]
+show let 0<_·
+  : [@: carrier continuum; a, b: carrier; fore: a 0<; hind: b 0<; (a · b) 0<]
   ^ {
     held ^
-      (((a reciprocate fore) ·_nonnegative ((a · b) -)
-        (a reciprocal_nonnegative fore) held) as >{=·,
+      (((a reciprocate fore) ·_0≤ ((a · b) -) (a reciprocal_0≤ fore) held)
+        as >{=·,
           >{‥, a, b, a reciprocate fore, ∅} solve (v₂ · ((v₀ · v₁) -))
             (((v₀ · v₂) · v₁) -) =1,
           (a ·_reciprocate fore) =¨ {c ^ (c · b) -},
@@ -176,16 +162,15 @@ show let positive_·
 
 ## a value whose square is `zero` or less is at most `zero`.
 let square_nonpositive
-  : [@: carrier continuum; a: carrier; held: ((a · a) -) nonnegative;
-    (a -) nonnegative]
+  : [@: carrier continuum; a: carrier; held: ((a · a) -) 0≤; (a -) 0≤]
   ^ match (a -) decide {
     yes inject₀ ^ yes,
-    no inject₁  ^ (held (a positive_· a no no)) initial
+    no inject₁  ^ (held (a 0<_· a no no)) initial
   }
 
 ## a value whose square is `zero` or less is `zero`.
 show let square_zero
-  : [@: carrier continuum; a: carrier; held: ((a · a) -) nonnegative; a = zero]
+  : [@: carrier continuum; a: carrier; held: ((a · a) -) 0≤; a = zero]
   ^ a both
     (((a -) square_nonpositive
       (held as (>{‥, a, ∅} solve ((v₀ · v₀) -) (((v₀ -) · (v₀ -)) -) =1))) as
@@ -198,41 +183,36 @@ show let zero_decide
     yes inject₀ ^ match (a -) decide {
       also inject₀ ^ (a both yes also) inject₀,
       no inject₁   ^ {
-        equal ^
-          ((zero_nonnegative @carrier) as (zero_- =/· ((equal =/) =¨ -))) no
+        equal ^ ((zero_0≤ @carrier) as (zero_- =/· ((equal =/) =¨ -))) no
       } inject₁
     },
-    no inject₁ ^ {equal ^ ((zero_nonnegative @carrier) as (equal =/)) no}
-      inject₁
+    no inject₁ ^ {equal ^ ((zero_0≤ @carrier) as (equal =/)) no} inject₁
   }
 
 ## a value whose double is nonnegative is itself nonnegative.
-show let halve
-  : [@: carrier continuum; a: carrier; held: (a + a) nonnegative; a nonnegative]
+show let halve: [@: carrier continuum; a: carrier; held: (a + a) 0≤; a 0≤]
   ^ match a decide {
     yes inject₀ ^ yes,
     no inject₁  ^
       ((held as (>{‥, a, ∅} solve (v₀ + v₀) (((v₀ -) +- v₀) -) =1))
-        ((a -) positive_+ (a -) (no ¬_nonnegative) (a -_nonnegative no)))
-        initial
+        ((a -) 0<_+ (a -) (no ¬_0≤) (a -_0≤ no))) initial
   }
 
 ## a multiple of `one` is nonnegative.
-show let times_nonnegative
-  : [@: carrier continuum; n: ℕ; (n times (one @carrier)) nonnegative]
+show let times_0≤: [@: carrier continuum; n: ℕ; (n times (one @carrier)) 0≤]
   ^ match n {
-    0      ^ zero_nonnegative,
-    m next ^ (m times_nonnegative) add one_nonnegative
+    0      ^ zero_0≤,
+    m next ^ (m times_0≤) add one_0≤
   }
 
 ## a power of two is at least `one`.
 show let power_two_one
   : [@: carrier continuum; n: ℕ; one ≤ (n (power_two @carrier))]
   ^ match n {
-    0      ^ zero_nonnegative as (((one @carrier) +_-) =/),
+    0      ^ zero_0≤ as (((one @carrier) +_-) =/),
     m next ^ (
       let above: one ≤ (m (power_two @carrier)) ^ m power_two_one
-      yield ((above add above) add one_nonnegative) as
+      yield ((above add above) add one_0≤) as
         (>{‥, m power_two, ∅} solve <{+, v₀ +- one, v₀ +- one, one}
           ((v₀ + v₀) +- one) =1)
     )
@@ -242,9 +222,7 @@ show let power_two_one
 show let power_two_times
   : [@: carrier continuum; n: ℕ; (n times one) ≤ (n (power_two @carrier))]
   ^ match n {
-    0 ^
-      (one_nonnegative @carrier) as
-        (>{‥, (one @carrier), ∅} solve v₀ (v₀ +- zero) =1),
+    0 ^ (one_0≤ @carrier) as (>{‥, (one @carrier), ∅} solve v₀ (v₀ +- zero) =1),
     m next ^ (
       let above: one ≤ (m (power_two @carrier)) ^ m power_two_one
       let more: (m times one) ≤ (m (power_two @carrier)) ^ m power_two_times

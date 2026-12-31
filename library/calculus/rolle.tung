@@ -21,7 +21,7 @@ have R continuum
 # where its ends are equal it is greatest or least within, or is constant.
 
 ## a point after `a` and before `b`.
-show let ≬_tight: [c, a, b: R; *] ^ ((c +- a) positive) ∧ ((b +- c) positive)
+show let ≬_tight: [c, a, b: R; *] ^ ((c +- a) 0<) ∧ ((b +- c) 0<)
 
 # a value of the interval at distance `h` from `c` in a direction where the
 # slope `m` riseth by `s · h`.
@@ -33,9 +33,8 @@ bundle toward: [a, b, c, m, s, h: R; *] {
 }
 
 let too_high
-  : [d, p, s, h: R; s_positive: s positive; h_positive: h positive;
-    rise: p = (s · h); close: (d +- p) within ((s · half) · h);
-    most: (d -) nonnegative; 𝟘]
+  : [d, p, s, h: R; s_0<: s 0<; h_0<: h 0<; rise: p = (s · h);
+    close: (d +- p) within ((s · half) · h); most: (d -) 0≤; 𝟘]
   ^ (((close project₁) add most) as >{=·,
     rise =¨ {w ^ (((s · half) · h) + (d +- w)) +- d},
     >{‥, s, h, half @R, d, ∅} solve
@@ -43,22 +42,20 @@ let too_high
       (((v₀ · v₁) · v₂) +- (v₀ · v₁)) =1,
     <{=¨, ((s · h) halves) =/, -, ((s · h) · half) +},
     >{‥, (s · h) · half, ∅} solve (v₀ +- (v₀ + v₀)) (v₀ -) =1
-  }) ((s positive_· h s_positive h_positive) half_positive)
+  }) ((s 0<_· h s_0< h_0<) half_0<)
 
 # no value beside a greatest one is higher, so no direction riseth.
 let no_rise
   : [g, f: [R; R]; a, b, c: R; law: g ∂ f a b; c_in: c ≬ a b;
-    most: [x: R; x ≬ a b; (x f) ≤ (c f)]; s: R; s_positive: s positive; room: R;
-    room_positive: room positive;
-    go: [h: R; h positive; h ≤ room; a toward b c (c g) s h]; 𝟘]
-  ^ (c law c_in (s · half) (s_positive half_positive)) truncate_to_¬_¬ {
+    most: [x: R; x ≬ a b; (x f) ≤ (c f)]; s: R; s_0<: s 0<; room: R;
+    room_0<: room 0<; go: [h: R; h 0<; h ≤ room; a toward b c (c g) s h]; 𝟘]
+  ^ (c law c_in (s · half) (s_0< half_0<)) truncate_to_¬_¬ {
     r ^ (
-      let l ^ r.main lesser~make room r.main_positive room_positive
+      let l ^ r.main lesser~make room r.main_0< room_0<
       let h ^ l.main
-      let t ^ h go l.main_positive l.main_≤_hind
-      yield ((t.main f) +- (c f)) too_high ((c g) · (t.main +- c)) s h
-        s_positive l.main_positive t.rise
-        ((t.main) r.law t.main_in h l.main_≤_fore t.near)
+      let t ^ h go l.main_0< l.main_≤_hind
+      yield ((t.main f) +- (c f)) too_high ((c g) · (t.main +- c)) s h s_0<
+        l.main_0< t.rise ((t.main) r.law t.main_in h l.main_≤_fore t.near)
         (((t.main) most t.main_in) as
           (>{‥, t.main f, c f, ∅} solve (v₁ +- v₀) ((v₀ +- v₁) -) =1))
     )
@@ -84,50 +81,47 @@ let level
   : [g, f: [R; R]; a, b, c: R; law: g ∂ f a b; tight: c ≬_tight a b;
     most: [x: R; x ≬ a b; (x f) ≤ (c f)]; (c g) = zero]
   ^ (
-    let after ^ (tight project₀) positive_to_nonnegative
-    let before ^ (tight project₁) positive_to_nonnegative
+    let after ^ (tight project₀) 0<_to_0≤
+    let before ^ (tight project₁) 0<_to_0≤
     let c_in: c ≬ a b ^ after ⸴ before
-    let falling: ((c g) -) nonnegative ^ match ((c g) -) decide {
+    let falling: ((c g) -) 0≤ ^ match ((c g) -) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
         (g no_rise f a b c law c_in most (c g) no (b +- c) (tight project₁) {
-          h, h_positive, short ^ comatch {
+          h, h_0<, short ^ comatch {
             main    ^ c + h,
             main_in ^
-              ((after add (h_positive positive_to_nonnegative)) as
+              ((after add (h_0< 0<_to_0≤)) as
                 (>{‥, c, a, h, ∅} solve ((v₀ +- v₁) + v₂) ((v₀ + v₂) +- v₁) =1))
                 ⸴
                 (short as
                   (>{‥, b, c, h, ∅} solve ((v₀ +- v₁) +- v₂) (v₀ +- (v₁ + v₂))
                     =1)),
             near ^
-              ((h ≤1) ⸴
-                ((h_positive positive_to_nonnegative) add
-                  (h_positive positive_to_nonnegative))) within_as
+              ((h ≤1) ⸴ ((h_0< 0<_to_0≤) add (h_0< 0<_to_0≤))) within_as
                 (>{‥, c, h, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1) =1,
             rise ^ (>{‥, c, h, ∅} solve ((v₀ + v₁) +- v₀) v₁ =1) =¨ ((c g) ·)
           }
         }) initial
     }
-    let rising: (c g) nonnegative ^ match (c g) decide {
+    let rising: (c g) 0≤ ^ match (c g) decide {
       yes inject₀ ^ yes,
       no inject₁  ^
-        (g no_rise f a b c law c_in most ((c g) -) (no ¬_nonnegative) (c +- a)
+        (g no_rise f a b c law c_in most ((c g) -) (no ¬_0≤) (c +- a)
           (tight project₀) {
-            h, h_positive, short ^ comatch {
+            h, h_0<, short ^ comatch {
               main    ^ c +- h,
               main_in ^
                 (short as
                   (>{‥, c, a, h, ∅} solve ((v₀ +- v₁) +- v₂) ((v₀ +- v₂) +- v₁)
                     =1)) ⸴
-                  ((before add (h_positive positive_to_nonnegative)) as
+                  ((before add (h_0< 0<_to_0≤)) as
                     (>{‥, b, c, h, ∅} solve ((v₀ +- v₁) + v₂) (v₀ +- (v₁ +- v₂))
                       =1)),
               near ^
-                (((h ≤1) ⸴
-                  ((h_positive positive_to_nonnegative) add
-                    (h_positive positive_to_nonnegative))) within_-) within_as
-                  (>{‥, c, h, ∅} solve (v₁ -) ((v₀ +- v₁) +- v₀) =1) =1,
+                (((h ≤1) ⸴ ((h_0< 0<_to_0≤) add (h_0< 0<_to_0≤))) within_-)
+                  within_as (>{‥, c, h, ∅} solve (v₁ -) ((v₀ +- v₁) +- v₀) =1)
+                  =1,
               rise ^ >{‥, c g, c, h, ∅} solve (v₀ · ((v₁ +- v₂) +- v₁))
                 ((v₀ -) · v₂) =1
             }
@@ -143,19 +137,15 @@ show bundle flat: [g: [R; R]; a, b: R; *] {
   main_level: (main g) = zero
 }
 
-let middle
-  : [a, b: R; gap: (b +- a) positive; (a + ((b +- a) · half)) ≬_tight a b]
-  ^ (
-    let h ^ (b +- a) · half
-    yield
-      ((gap half_positive) positive_as
-        (>{‥, a, h, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)) ⸴
-      ((gap half_positive) positive_as >{=·,
-        >{‥, h, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1,
-        ((b +- a) halves) =¨ (_ +- h),
-        >{‥, a, b, h, ∅} solve ((v₁ +- v₀) +- v₂) (v₁ +- (v₀ + v₂)) =1
-      })
-  )
+let middle: [a, b: R; gap: (b +- a) 0<; (a + ((b +- a) · half)) ≬_tight a b] ^ (
+  let h ^ (b +- a) · half
+  yield ((gap half_0<) 0<_as (>{‥, a, h, ∅} solve v₁ ((v₀ + v₁) +- v₀) =1)) ⸴
+    ((gap half_0<) 0<_as >{=·,
+      >{‥, h, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1,
+      ((b +- a) halves) =¨ (_ +- h),
+      >{‥, a, b, h, ∅} solve ((v₁ +- v₀) +- v₂) (v₁ +- (v₀ + v₂)) =1
+    })
+)
 
 let end_equal
   : [f: [R; R]; a, b, c: R; ends: (a f) = (b f); (c = a) ∨ (c = b);
@@ -167,10 +157,10 @@ let end_equal
 
 ## rolle's theorem: a function with equal ends is level somewhere within.
 show let rolle
-  : [g, f: [R; R]; a, b: R; gap: (b +- a) positive; law: g ∂ f a b;
+  : [g, f: [R; R]; a, b: R; gap: (b +- a) 0<; law: g ∂ f a b;
     ends: (a f) = (b f); (g flat a b) truncate]
   ^ (
-    let order: a ≤ b ^ gap positive_to_nonnegative
+    let order: a ≤ b ^ gap 0<_to_0≤
     let under: [R; R] ^ {x ^ (x f) -}
     let under_law: {x ^ (x g) -} ∂ under a b ^ g ∂_- f a b law
     yield {
@@ -214,9 +204,8 @@ show let rolle
                                   ((f end_equal a b high.main ends high_end) =¨
                                     (_ +- (x f)))) ≤·
                                   ((m low.main_most
-                                    (((m_in project₀) positive_to_nonnegative) ⸴
-                                      ((m_in project₁)
-                                        positive_to_nonnegative))) as
+                                    (((m_in project₀) 0<_to_0≤) ⸴
+                                      ((m_in project₁) 0<_to_0≤))) as
                                     (((f end_equal a b low.main ends low_end)
                                       =¨ {w ^ (w -) +- ((m f) -)}) =·
                                       (>{‥, a f, m f, ∅} solve

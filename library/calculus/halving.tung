@@ -76,12 +76,10 @@ let power_two_·
     }
   }
 
-let ↑_nonnegative
-  : [n: ℕ; c: R; c_nonnegative: c nonnegative; (n ↑ c) nonnegative]
-  ^ match n {
-    0      ^ one_nonnegative,
-    m next ^ c_nonnegative multiply (m ↑_nonnegative c c_nonnegative)
-  }
+let ↑_0≤: [n: ℕ; c: R; c_0≤: c 0≤; (n ↑ c) 0≤] ^ match n {
+  0      ^ one_0≤,
+  m next ^ c_0≤ multiply (m ↑_0≤ c c_0≤)
+}
 
 ## the half in which `P` faileth, if it faileth in the first.
 let pick: [P: [R; R; *]; c, a, b: R; n: ℕ; m: R; 𝟚] ^ match (¬_is_proposition
@@ -134,30 +132,27 @@ let whole_chosen
     m next ^ (choose whole_chosen m) =¨ (_ double (m choose (choose chosen m)))
   }
 
-let digit_nonnegative: [d: 𝟚; (d (digit @R)) nonnegative] ^ match d {
-  yea ^ zero_nonnegative,
-  nay ^ one_nonnegative
+let digit_0≤: [d: 𝟚; (d (digit @R)) 0≤] ^ match d {
+  yea ^ zero_0≤,
+  nay ^ one_0≤
 }
 
 let digit_≤: [d: 𝟚; (d (digit @R)) ≤ one] ^ match d {
-  yea ^ one_nonnegative as (>{‥, (one @R), ∅} solve one (one +- zero) =1),
+  yea ^ one_0≤ as (>{‥, (one @R), ∅} solve one (one +- zero) =1),
   nay ^ one ≤1
 }
 
-let chosen_nonnegative: [choose: [ℕ; R; 𝟚]; n: ℕ; (choose chosen n) nonnegative]
-  ^ match n {
-    0      ^ zero_nonnegative,
-    m next ^
-      ((choose chosen_nonnegative m) add (choose chosen_nonnegative m)) add
-        ((m choose (choose chosen m)) digit_nonnegative)
-  }
+let chosen_0≤: [choose: [ℕ; R; 𝟚]; n: ℕ; (choose chosen n) 0≤] ^ match n {
+  0      ^ zero_0≤,
+  m next ^
+    ((choose chosen_0≤ m) add (choose chosen_0≤ m)) add
+      ((m choose (choose chosen m)) digit_0≤)
+}
 
 let chosen_≤
   : [choose: [ℕ; R; 𝟚]; n: ℕ; ((choose chosen n) + one) ≤ (n power_two)]
   ^ match n {
-    0 ^
-      (zero_nonnegative @R) as
-        (>{‥, (one @R), ∅} solve zero (one +- (zero + one)) =1),
+    0 ^ (zero_0≤ @R) as (>{‥, (one @R), ∅} solve zero (one +- (zero + one)) =1),
     m next ^
       (((choose chosen_≤ m) add (choose chosen_≤ m)) add
         ((m choose (choose chosen m)) digit_≤)) as
@@ -171,10 +166,9 @@ let chosen_≤
   }
 
 let scale
-  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_nonnegative: l nonnegative;
-    h_nonnegative: h nonnegative; held: q ≤ (t · p);
-    (a + (l · (q · h))) ≤ (a + (l · p))]
-  ^ >{multiply, l_nonnegative, h_nonnegative, held} as >{=·,
+  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_0≤: l 0≤; h_0≤: h 0≤;
+    held: q ≤ (t · p); (a + (l · (q · h))) ≤ (a + (l · p))]
+  ^ >{multiply, l_0≤, h_0≤, held} as >{=·,
     >{‥, l, h, t, p, q, ∅} solve (v₀ · (v₁ · ((v₂ · v₃) +- v₄)))
       (v₀ · (((v₂ · v₁) · v₃) +- (v₄ · v₁))) =1,
     equal =¨ {w ^ l · ((w · p) +- (q · h))},
@@ -183,10 +177,9 @@ let scale
   }
 
 let scale_from
-  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_nonnegative: l nonnegative;
-    h_nonnegative: h nonnegative; held: (t · p) ≤ q;
-    (a + (l · p)) ≤ (a + (l · (q · h)))]
-  ^ >{multiply, l_nonnegative, h_nonnegative, held} as >{=·,
+  : [a, l, h, t, p, q: R; equal: (t · h) = one; l_0≤: l 0≤; h_0≤: h 0≤;
+    held: (t · p) ≤ q; (a + (l · p)) ≤ (a + (l · (q · h)))]
+  ^ >{multiply, l_0≤, h_0≤, held} as >{=·,
     >{‥, l, h, t, p, q, ∅} solve (v₀ · (v₁ · (v₄ +- (v₂ · v₃))))
       (v₀ · ((v₄ · v₁) +- ((v₂ · v₁) · v₃))) =1,
     equal =¨ {w ^ l · ((q · h) +- (w · p))},
@@ -199,14 +192,14 @@ show let near: [P: [R; R; *]; a, b, c: R; *]
   ^ (({d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; u P v]} radius) ¬) ¬
 
 let end: [a, b: R; (a + ((b +- a) · one)) ≤ b]
-  ^ (zero_nonnegative @R) as
+  ^ (zero_0≤ @R) as
     (>{‥, a, b, ∅} solve zero (v₁ +- (v₀ + ((v₁ +- v₀) · one))) =1)
 
 let archimedean
-  : [l, d, t, h: R; n: ℕ; equal: (t · h) = one; t_nonnegative: t nonnegative;
-    more: (n times one) ≤ t; d_nonnegative: d nonnegative;
-    far: ((d +- (l · h)) -) nonnegative; (n times d) ≤ l]
-  ^ ((t_nonnegative multiply far) add (more multiply d_nonnegative)) as >{=·,
+  : [l, d, t, h: R; n: ℕ; equal: (t · h) = one; t_0≤: t 0≤;
+    more: (n times one) ≤ t; d_0≤: d 0≤; far: ((d +- (l · h)) -) 0≤;
+    (n times d) ≤ l]
+  ^ ((t_0≤ multiply far) add (more multiply d_0≤)) as >{=·,
     >{‥, l, d, t, h, n times one, ∅} solve
       ((v₂ · ((v₁ +- (v₀ · v₃)) -)) + ((v₂ +- v₄) · v₁))
       (((v₂ · v₃) · v₀) +- (v₄ · v₁)) =1,
@@ -226,34 +219,33 @@ let inside
         (v₁ +- (v₀ + ((v₁ +- v₀) · v₂))) =1))
 
 let width_halving
-  : [P: [R; R; *]; c: R; split: (c + c) = one; c_nonnegative: c nonnegative;
-    a, b: R; order: a ≤ b; choose: [ℕ; R; 𝟚];
+  : [P: [R; R; *]; c: R; split: (c + c) = one; c_0≤: c 0≤; a, b: R;
+    order: a ≤ b; choose: [ℕ; R; 𝟚];
     bad: [n: ℕ; (P part c a b n (choose chosen n)) ¬]; x: R;
     from: [n: ℕ; (choose chosen n) ≤ ((n power_two) · x)];
     to: [n: ℕ; ((n power_two) · x) ≤ ((choose chosen n) + one)];
     r: ({
       d ^
         [u, v: R; (a + ((b +- a) · x)) ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; u P v]
-    } radius); n: ℕ; <{+-, b, a, n times r.main} nonnegative]
+    } radius); n: ℕ; <{+-, b, a, n times r.main} 0≤]
   ^ (
     let l ^ b +- a
     let h ^ n ↑ c
     let m ^ choose chosen n
     let equal: ((n power_two) · h) = one ^ c power_two_· split n
-    let h_nonnegative: h nonnegative ^ n ↑_nonnegative c c_nonnegative
-    let t_nonnegative: (n (power_two @R)) nonnegative
-      ^ ((n power_two_one) add one_nonnegative) as
+    let h_0≤: h 0≤ ^ n ↑_0≤ c c_0≤
+    let t_0≤: (n (power_two @R)) 0≤
+      ^ ((n power_two_one) add one_0≤) as
         (>{‥, n (power_two @R), ∅} solve ((v₀ +- one) + one) v₀ =1)
     yield match (r.main +- (l · h)) decide {
       yes inject₀ ^
         (((a + (l · (m · h))) r.law (a + (l · ((m + one) · h)))
-          ((a scale l h (n power_two) x m equal order h_nonnegative (n from)) ⸴
-            (a scale_from l h (n power_two) x (m + one) equal order
-              h_nonnegative (n to)))
-          ((order multiply
-            ((choose chosen_nonnegative n) multiply h_nonnegative)) as
+          ((a scale l h (n power_two) x m equal order h_0≤ (n from)) ⸴
+            (a scale_from l h (n power_two) x (m + one) equal order h_0≤
+              (n to)))
+          ((order multiply ((choose chosen_0≤ n) multiply h_0≤)) as
             (>{‥, a, l · (m · h), ∅} solve v₁ ((v₀ + v₁) +- v₀) =1))
-          ((a scale l h (n power_two) one (m + one) equal order h_nonnegative
+          ((a scale l h (n power_two) one (m + one) equal order h_0≤
             ((choose chosen_≤ n) as
               (>{‥, n (power_two @R), m + one, ∅} solve (v₀ +- v₁)
                 ((v₀ · one) +- v₁) =1))) ≤· (a end b))
@@ -262,16 +254,15 @@ let width_halving
               ((v₀ + (v₁ · ((v₂ + one) · v₃))) +- (v₀ + (v₁ · (v₂ · v₃)))) =1)
               =¨ {w ^ r.main +- w}))) (n bad)) initial,
       no inject₁ ^
-        l archimedean r.main (n power_two) h n equal t_nonnegative
-          (n power_two_times) (r.main_positive positive_to_nonnegative)
-          ((r.main +- (l · h)) -_nonnegative no)
+        l archimedean r.main (n power_two) h n equal t_0≤ (n power_two_times)
+          (r.main_0< 0<_to_0≤) ((r.main +- (l · h)) -_0≤ no)
     }
   )
 
 ## the halving with its half `c` given, so that no proof unfoldeth it.
 let close_in
-  : [P: [R; R; *]; c: R; split: (c + c) = one; c_nonnegative: c nonnegative;
-    a, b: R; order: a ≤ b; join: [u, v, w: R; u P v; v P w; u P w];
+  : [P: [R; R; *]; c: R; split: (c + c) = one; c_0≤: c 0≤; a, b: R;
+    order: a ≤ b; join: [u, v, w: R; u P v; v P w; u P w];
     each: [d: R; d ≬ a b; P near a b d]; choose: [ℕ; R; 𝟚];
     bad: [n: ℕ; (P part c a b n (choose chosen n)) ¬]; 𝟘]
   ^ (
@@ -285,8 +276,8 @@ let close_in
     yield (a + ((b +- a) · x)) each (a inside b x order (0 from) (0 to)) {
       r ^
         (r.main continuum~archimedean (b +- a)
-          (P width_halving c split c_nonnegative a b order choose bad x from to
-            r)) r.main_positive
+          (P width_halving c split c_0≤ a b order choose bad x from to r))
+          r.main_0<
     }
   )
 
@@ -299,9 +290,8 @@ show let halving
     each: [c: R; c ≬ a b; P near a b c]; ((a P b) ¬) ¬]
   ^ {
     no ^
-      P close_in half half_+_half
-        ((one + one) reciprocal_nonnegative two_positive) a b order join each
-        (P pick half a b) {
+      P close_in half half_+_half ((one + one) reciprocal_0≤ two_0<) a b order
+        join each (P pick half a b) {
           n, held ^
             held
               (P chosen_bad half a b (P pick half a b)

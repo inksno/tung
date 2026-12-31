@@ -10,22 +10,22 @@ have R continuum
 # it lieth within.
 
 ## `a` lieth from the negation of `e` to `e`.
-show let within: [a, e: R; *] ^ (a ≤ e) ∧ ((e + a) nonnegative)
+show let within: [a, e: R; *] ^ (a ≤ e) ∧ ((e + a) 0≤)
 
 ## `c` lieth from `a` to `b`.
 show let ≬: [c, a, b: R; *] ^ (a ≤ c) ∧ (c ≤ b)
 
 ## a positive value of which `P` holdeth.
 show bundle radius: [P: [R; *]; *] {
-  main         : R,
-  main_positive: main positive,
-  law          : main P
+  main   : R,
+  main_0<: main 0<,
+  law    : main P
 }
 
 ## `f` is continuous at each point `c` of the interval `[a, b]`: near `c` its
 ## value is near `c f`.
 show let continuous: [f: [R; R]; a, b: R; *]
-  ^ [c: R; c ≬ a b; e: R; e positive;
+  ^ [c: R; c ≬ a b; e: R; e 0<;
     ({d ^ [x: R; x ≬ a b; (x +- c) within d; ((x f) +- (c f)) within e]} radius)
       truncate]
 
@@ -40,4 +40,4 @@ show let local: [g, f: [R; R]; a, b, c, e, d: R; *]
 ## `c`, `f` differeth from the line through its value there whose slope is `c g`
 ## by as small a share of the distance as is asked.
 show let ∂: [g, f: [R; R]; a, b: R; *]
-  ^ [c: R; c ≬ a b; e: R; e positive; ((g local f a b c e) radius) truncate]
+  ^ [c: R; c ≬ a b; e: R; e 0<; ((g local f a b c e) radius) truncate]

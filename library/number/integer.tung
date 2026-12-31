@@ -419,7 +419,7 @@ let rebuilt: [dividend, divisor: ℤ; p: ℤ ∧ ℤ; *]
   ^ (match p { quotient ⸴ remainder ^ (quotient · divisor) + remainder }) =
     dividend
 
-let remainder_nonnegative: [p: ℤ ∧ ℤ; *]
+let remainder_0≤: [p: ℤ ∧ ℤ; *]
   ^ (match p { _ ⸴ remainder ^ zero ⊑ remainder }) = yea
 
 let bounded: [divisor: ℤ; p: ℤ ∧ ℤ; *]
@@ -515,11 +515,11 @@ let ⊏_turned
     c ^ ((a nonnegative) ⊏ (c nonnegative)) = yea
   } (a ⊏_next b below)
 
-let kept_nonnegative
+let kept_0≤
   : [f: [ℕ ∧ ℕ; ℤ ∧ ℤ];
     kept: [q, r: ℕ;
       (match (q ⸴ r) f { _ ⸴ remainder ^ zero ⊑ remainder }) = yea]; p: ℕ ∧ ℕ;
-    (p f) remainder_nonnegative]
+    (p f) remainder_0≤]
   ^ match p { q ⸴ r ^ q kept r }
 
 let bounded_above_above
@@ -551,16 +551,16 @@ bizen: ℤ euclidean {
       m rebuilt_below_above n (m % (n next)) =1,
     m next_negative, n next_negative ^ m rebuilt_below_below n (m % (n next)) =1
   },
-  dividend %_nonnegative divisor nonzero ^ match dividend, divisor, nonzero {
+  dividend %_0≤ divisor nonzero ^ match dividend, divisor, nonzero {
     _,             0 nonnegative,        k ^ match =1 k {},
     m nonnegative, (n next) nonnegative, _ ^
-      above_above kept_nonnegative {_, _ ^ =1} (m % (n next)),
+      above_above kept_0≤ {_, _ ^ =1} (m % (n next)),
     m nonnegative, n next_negative, _ ^
-      above_below kept_nonnegative {_, _ ^ =1} (m % (n next)),
+      above_below kept_0≤ {_, _ ^ =1} (m % (n next)),
     m next_negative, (n next) nonnegative, _ ^
-      (n below_above) kept_nonnegative {_, _ ^ =1} (m % (n next)),
+      (n below_above) kept_0≤ {_, _ ^ =1} (m % (n next)),
     m next_negative, n next_negative, _ ^
-      (n below_below) kept_nonnegative {_, _ ^ =1} (m % (n next))
+      (n below_below) kept_0≤ {_, _ ^ =1} (m % (n next))
   },
   dividend %_bounded divisor nonzero ^ match dividend, divisor, nonzero {
     _,             0 nonnegative,        k ^ match =1 k {},

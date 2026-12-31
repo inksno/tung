@@ -60,10 +60,10 @@ let loop
   }
 
 let within_zero: [a, e, w: R; equal: a = zero; a within (e · (w + (w -)))]
-  ^ ((zero_nonnegative @R) as
+  ^ ((zero_0≤ @R) as
     ((>{‥, e, w, ∅} solve nothing ((v₀ · (v₁ + (v₁ -))) +- zero) =1) =·
       ((equal =/) =¨ {x ^ (e · (w + (w -))) +- x}))) ⸴
-    ((zero_nonnegative @R) as
+    ((zero_0≤ @R) as
       ((>{‥, e, w, ∅} solve nothing ((v₀ · (v₁ + (v₁ -))) + zero) =1) =·
         ((equal =/) =¨ ((e · (w + (w -))) +))))
 
@@ -89,12 +89,12 @@ let steady: [f: [R; R]; a, b, d, e: R; *]
 let steady_scale
   : [f: [R; R]; a, b, d, e: R; law: f steady a b (d + d) e; s, t, v: R;
     s_in: s ≬ a b; t_in: t ≬ a b; v_s: (v +- s) within d;
-    v_t: (v +- t) within d; m: R; m_nonnegative: m nonnegative;
+    v_t: (v +- t) within d; m: R; m_0≤: m 0≤;
     (m · ((s f) +- (t f))) within (m · e)]
   ^ (s law t s_in t_in
     ((v_t within_+ (v_s within_-)) within_as
       (>{‥, s, t, v, ∅} solve >{+-, v₂ +- v₁, v₂, v₀} (v₀ +- v₁) =1) =1))
-    within_scale m_nonnegative
+    within_scale m_0≤
 
 let first
   : [f: [R; R]; a, b, d, e: R; law: f steady a b (d + d) e; s, u: R; @w: R;
@@ -212,7 +212,7 @@ let fine_make
         c each c_in {
           r ^ comatch {
             main                       ^ r.main,
-            main_positive              ^ r.main_positive,
+            main_0<                    ^ r.main_0<,
             u law v about low high way ^
               u step c v ((about project₀) ≤· (about project₁))
                 (u r.law v about low high way) (v stop)
@@ -222,12 +222,11 @@ let fine_make
   }
 
 let mesh_make
-  : [a, b, d: R; order: a ≤ b; d_positive: d positive;
-    (((d mesh) division a b) ¬) ¬]
+  : [a, b, d: R; order: a ≤ b; d_0<: d 0<; (((d mesh) division a b) ¬) ¬]
   ^ (d mesh) fine_make a b order {
     _, _, no ^ comatch {
       main                  ^ d,
-      main_positive         ^ d_positive,
+      main_0<               ^ d_0<,
       _ law _ about _ _ way ^ about ⸴ way
     } no
   }
@@ -290,10 +289,10 @@ let level_join
   : [f: [R; R]; a, b, e, u, v, w: R; p: f level a b e u v; q: f level a b e v w;
     f level a b e u w]
   ^ (
-    let l ^ p.main lesser~make q.main p.main_positive q.main_positive
+    let l ^ p.main lesser~make q.main p.main_0< q.main_0<
     yield comatch {
       main                          ^ l.main,
-      main_positive                 ^ l.main_positive,
+      main_0<                       ^ l.main_0<,
       x law y about x_in y_in close ^ match x ≤_either v {
         before inject₀ ^
           x p.law y ((about project₀) ⸴ before) x_in y_in
@@ -305,8 +304,8 @@ let level_join
     }
   )
 
-let half_≤: [d: R; d_positive: d positive; (d · half) ≤ d]
-  ^ ((d_positive half_positive) positive_to_nonnegative) as
+let half_≤: [d: R; d_0<: d 0<; (d · half) ≤ d]
+  ^ ((d_0< half_0<) 0<_to_0≤) as
     ((>{‥, d · half, ∅} solve v₀ ((v₀ + v₀) +- v₀) =1) =·
       ((d halves) =¨ (_ +- (d · half))))
 
@@ -319,10 +318,10 @@ let level_near
       radius]
   ^ comatch {
     main                    ^ r.main · half,
-    main_positive           ^ r.main_positive half_positive,
+    main_0<                 ^ r.main_0< half_0<,
     u law v about _ _ short ^ comatch {
       main                         ^ r.main · half,
-      main_positive                ^ r.main_positive half_positive,
+      main_0<                      ^ r.main_0< half_0<,
       x law y x_uv x_in y_in close ^ (
         let near_x: (x +- c) within (r.main · half)
           ^ c within_interval x (r.main · half) u v about x_uv short
@@ -331,7 +330,7 @@ let level_near
             ((close within_+ near_x) within_as
               (>{‥, x, y, c, ∅} solve ((v₁ +- v₀) + (v₀ +- v₂)) (v₁ +- v₂) =1)
               (r.main halves))) within_+
-            ((x r.law x_in (near_x within_wide (r.main half_≤ r.main_positive)))
+            ((x r.law x_in (near_x within_wide (r.main half_≤ r.main_0<)))
               within_-)) within_as
           (>{‥, x f, y f, c f, ∅} solve >{+-, v₁ +- v₂, v₀, v₂} (v₁ +- v₀) =1)
           (e halves)
@@ -341,21 +340,21 @@ let level_near
 
 ## a function that is continuous at each point is steady over the whole.
 let steady_make
-  : [f: [R; R]; a, b, e: R; order: a ≤ b; law: f continuous a b;
-    e_positive: e positive; (((f steady a b _ e) radius) ¬) ¬]
+  : [f: [R; R]; a, b, e: R; order: a ≤ b; law: f continuous a b; e_0<: e 0<;
+    (((f steady a b _ e) radius) ¬) ¬]
   ^ {
     no ^
       (f level a b e) halving a b order (f level_join a b e) {
         c, c_in ^ {
           none ^
-            (c law c_in (e · half) (e_positive half_positive)) truncate_to_¬_¬ {
+            (c law c_in (e · half) (e_0< half_0<)) truncate_to_¬_¬ {
               r ^ (f level_near a b e c c_in r) none
             }
         }
       } {
         r ^ comatch {
           main                    ^ r.main,
-          main_positive           ^ r.main_positive,
+          main_0<                 ^ r.main_0<,
           s law t s_in t_in close ^ t r.law s t_in t_in s_in close
         } no
       }
@@ -367,26 +366,26 @@ let total_near: [f: [R; R]; a, b, e, d: R; *]
   ^ [p, q: (d mesh) division a b; ((p total f) +- (q total f)) within e]
 
 let total_near_make
-  : [f: [R; R]; a, b, e: R; order: a ≤ b; law: f continuous a b;
-    e_positive: e positive; (((f total_near a b e) radius) ¬) ¬]
+  : [f: [R; R]; a, b, e: R; order: a ≤ b; law: f continuous a b; e_0<: e 0<;
+    (((f total_near a b e) radius) ¬) ¬]
   ^ {
     no ^ (
       let l ^ b +- a
-      let more: (one + l) positive ^ one positive_+ l one_positive order
+      let more: (one + l) 0< ^ one 0<_+ l one_0< order
       let i ^ (one + l) reciprocate more
-      let i_positive: i positive ^ (one + l) reciprocal_positive more
-      let small: (e · i) positive ^ e positive_· i e_positive i_positive
+      let i_0<: i 0< ^ (one + l) reciprocal_0< more
+      let small: (e · i) 0< ^ e 0<_· i e_0< i_0<
       let share: ((e · i) · l) ≤ e
-        ^ (small positive_to_nonnegative) as
+        ^ (small 0<_to_0≤) as
           ((>{‥, e, i, l, ∅} solve (v₀ · v₁)
             ((v₀ · ((one + v₂) · v₁)) +- ((v₀ · v₁) · v₂)) =1) =·
             ((((one + l) ·_reciprocate more) =¨ {w ^ (e · w) +- ((e · i) · l)})
               =· ((e ·_one) =¨ (_ +- ((e · i) · l)))))
       yield f steady_make a b (e · i) order law small {
         r ^ comatch {
-          main          ^ r.main · half,
-          main_positive ^ r.main_positive half_positive,
-          p law q       ^
+          main    ^ r.main · half,
+          main_0< ^ r.main_0< half_0<,
+          p law q ^
             (f mesh_steady a b (r.main · half) (e · i) {
               s, t, s_in, t_in, close ^
                 s r.law t s_in t_in (close within_as =1 (r.main halves))
@@ -399,24 +398,23 @@ let total_near_make
 ## `c` is the integral of `f` from `a` to `b`: the sums of `f` over divisions
 ## fine enough lie as near to it as is asked.
 show let is_area: [c: R; f: [R; R]; a, b: R; *]
-  ^ [e: R; e positive;
+  ^ [e: R; e 0<;
     ({d ^ [p: (d mesh) division a b; ((p total f) +- c) within e]} radius)
       truncate]
 
-let nonnegative_open: [a: R; f: ((a nonnegative) ¬) ¬; a nonnegative]
-  ^ match a decide {
-    yes inject₀ ^ yes,
-    no inject₁  ^ (no f) initial
-  }
+let 0≤_open: [a: R; f: ((a 0≤) ¬) ¬; a 0≤] ^ match a decide {
+  yes inject₀ ^ yes,
+  no inject₁  ^ (no f) initial
+}
 
 let within_close
-  : [a, e, k: R; k_nonnegative: k nonnegative;
-    each: [h: R; h positive; ((a within (e + (h · k))) ¬) ¬]; a within e]
-  ^ ((e +- a) nonnegative_close k k_nonnegative {
-    h, h_positive ^
-      ((e +- a) + (h · k)) nonnegative_open {
+  : [a, e, k: R; k_0≤: k 0≤; each: [h: R; h 0<; ((a within (e + (h · k))) ¬) ¬];
+    a within e]
+  ^ ((e +- a) 0≤_close k k_0≤ {
+    h, h_0< ^
+      ((e +- a) + (h · k)) 0≤_open {
         no ^
-          h each h_positive {
+          h each h_0< {
             held ^
               ((held project₀) as
                 (>{‥, a, e, h · k, ∅} solve ((v₁ + v₂) +- v₀) ((v₁ +- v₀) + v₂)
@@ -424,11 +422,11 @@ let within_close
           }
       }
   }) ⸴
-    ((e + a) nonnegative_close k k_nonnegative {
-      h, h_positive ^
-        ((e + a) + (h · k)) nonnegative_open {
+    ((e + a) 0≤_close k k_0≤ {
+      h, h_0< ^
+        ((e + a) + (h · k)) 0≤_open {
           no ^
-            h each h_positive {
+            h each h_0< {
               held ^
                 ((held project₁) as
                   (>{‥, a, e, h · k, ∅} solve ((v₁ + v₂) + v₀) ((v₁ + v₀) + v₂)
@@ -438,14 +436,14 @@ let within_close
     })
 
 let equal_close
-  : [a, b, k: R; k_nonnegative: k nonnegative;
-    each: [h: R; h positive; (((a +- b) within (h · k)) ¬) ¬]; a = b]
+  : [a, b, k: R; k_0≤: k 0≤;
+    each: [h: R; h 0<; (((a +- b) within (h · k)) ¬) ¬]; a = b]
   ^ (
     let near: (a +- b) within zero
-      ^ (a +- b) within_close zero k k_nonnegative {
-        h, h_positive ^ {
+      ^ (a +- b) within_close zero k k_0≤ {
+        h, h_0< ^ {
           no ^
-            h each h_positive {
+            h each h_0< {
               held ^
                 (held within_as =1 (>{‥, h · k, ∅} solve v₀ (zero + v₀) =1)) no
             }
@@ -462,16 +460,15 @@ let equal_close
 show let area_unique
   : [f: [R; R]; a, b, c, d: R; order: a ≤ b; fore: c is_area f a b;
     hind: d is_area f a b; c = d]
-  ^ c equal_close d (one + one) (two_positive positive_to_nonnegative) {
-    h, h_positive ^ {
+  ^ c equal_close d (one + one) (two_0< 0<_to_0≤) {
+    h, h_0< ^ {
       no ^
-        (h fore h_positive) truncate_to_¬_¬ {
+        (h fore h_0<) truncate_to_¬_¬ {
           r ^
-            (h hind h_positive) truncate_to_¬_¬ {
+            (h hind h_0<) truncate_to_¬_¬ {
               q ^ (
-                let l
-                  ^ r.main lesser~make q.main r.main_positive q.main_positive
-                yield a mesh_make b l.main order l.main_positive {
+                let l ^ r.main lesser~make q.main r.main_0< q.main_0<
+                yield a mesh_make b l.main order l.main_0< {
                   p ^ (
                     let near_c: ((p total f) +- c) within h
                       ^ ((p finer l.main_≤_fore) r.law) within_as
@@ -503,12 +500,11 @@ let avoid_join
   : [f: [R; R]; a, b, u, v, w: R; fore: f avoideth a b u v;
     hind: f avoideth a b v w; f avoideth a b u w]
   ^ (
-    let l
-      ^ fore.main lesser~make hind.main fore.main_positive hind.main_positive
+    let l ^ fore.main lesser~make hind.main fore.main_0< hind.main_0<
     yield comatch {
-      main          ^ l.main,
-      main_positive ^ l.main_positive,
-      p law about   ^ match (p total f) ≤_either v {
+      main        ^ l.main,
+      main_0<     ^ l.main_0<,
+      p law about ^ match (p total f) ≤_either v {
         before inject₀ ^
           (((about project₀) ⸴ before) ≬_as
             ((p finer_total l.main_≤_fore f) =/))
@@ -522,7 +518,7 @@ let avoid_join
 
 ## the sums avoid each short interval about a value that they do not near.
 let avoid_near
-  : [f: [R; R]; a, b, e, c: R; e_positive: e positive;
+  : [f: [R; R]; a, b, e, c: R; e_0<: e 0<;
     r: (f total_near a b (e · half)) radius;
     none: ({d ^ [p: (d mesh) division a b; ((p total f) +- c) within e]} radius)
       ¬; low, high: R;
@@ -532,14 +528,14 @@ let avoid_near
     } radius]
   ^ comatch {
     main                 ^ e · half,
-    main_positive        ^ e_positive half_positive,
+    main_0<              ^ e_0< half_0<,
     u law v c_in _ _ way ^ comatch {
-      main          ^ r.main,
-      main_positive ^ r.main_positive,
-      p law about   ^ comatch {
-        main          ^ r.main,
-        main_positive ^ r.main_positive,
-        q law         ^
+      main        ^ r.main,
+      main_0<     ^ r.main_0<,
+      p law about ^ comatch {
+        main    ^ r.main,
+        main_0< ^ r.main_0<,
+        q law   ^
           ((q r.law p) within_+
             (c within_interval (p total f) (e · half) u v c_in about way))
             within_as
@@ -566,36 +562,34 @@ let measured_make
     ((f measured a b) ¬) ¬]
   ^ {
     no ^
-      f total_near_make a b one order law one_positive {
+      f total_near_make a b one order law one_0< {
         r ^
-          a mesh_make b r.main order r.main_positive {
+          a mesh_make b r.main order r.main_0< {
             p ^ (
               let s ^ p total f
               yield (f avoideth a b) halving (s +- one) (s + one)
-                ((two_positive positive_to_nonnegative) as
+                ((two_0< 0<_to_0≤) as
                   (>{‥, s, ∅} solve (one + one) ((v₀ + one) +- (v₀ +- one)) =1))
                 (f avoid_join a b) {
                   c, _ ^ {
                     none ^
                       (comatch {
-                        value            ^ c,
-                        e law e_positive ^ {
+                        value      ^ c,
+                        e law e_0< ^ {
                           far ^
                             f total_near_make a b (e · half) order law
-                              (e_positive half_positive) {
+                              (e_0< half_0<) {
                                 q ^
-                                  (f avoid_near a b e c e_positive q far
-                                    (s +- one) (s + one)) none
+                                  (f avoid_near a b e c e_0< q far (s +- one)
+                                    (s + one)) none
                               }
                         } ¬_¬_to_truncate
                       }) no
                   }
                 } {
                   far ^ (
-                    let l
-                      ^ r.main lesser~make far.main r.main_positive
-                        far.main_positive
-                    yield a mesh_make b l.main order l.main_positive {
+                    let l ^ r.main lesser~make far.main r.main_0< far.main_0<
+                    yield a mesh_make b l.main order l.main_0< {
                       q ^ (
                         let near_s: ((q total f) +- s) within one
                           ^ ((q finer l.main_≤_fore) r.law p) within_as
@@ -615,14 +609,14 @@ let measured_make
 
 ## that `f` hath an integral from `a` to `b`, which cometh no later.
 bundle integrable: [f: [R; R]; a, b: R; *] f measured a b {
-  order: ((a +- b) positive) ¬
+  order: ((a +- b) 0<) ¬
 }
 
-let order_open: [a, b: R; held: ((a +- b) positive) ¬; a ≤ b]
-  ^ (((a +- b) -) nonnegative_open held) as
+let order_open: [a, b: R; held: ((a +- b) 0<) ¬; a ≤ b]
+  ^ (((a +- b) -) 0≤_open held) as
     (>{‥, a, b, ∅} solve ((v₀ +- v₁) -) (v₁ +- v₀) =1)
 
-let order_make: [a, b: R; held: a ≤ b; ((a +- b) positive) ¬] ^ {
+let order_make: [a, b: R; held: a ≤ b; ((a +- b) 0<) ¬] ^ {
   no ^ (held as (>{‥, a, b, ∅} solve (v₁ +- v₀) ((v₀ +- v₁) -) =1)) no
 }
 
@@ -691,12 +685,12 @@ let continuous_narrow
   : [f: [R; R]; a, b, u, v: R; low: a ≤ u; high: v ≤ b; law: f continuous a b;
     f continuous u v]
   ^ {
-    c, c_in, e, e_positive ^
-      (c law ((low ≤· (c_in project₀)) ⸴ ((c_in project₁) ≤· high)) e
-        e_positive) out squash {
+    c, c_in, e, e_0< ^
+      (c law ((low ≤· (c_in project₀)) ⸴ ((c_in project₁) ≤· high)) e e_0<) out
+        squash {
           r ^ comatch {
             main             ^ r.main,
-            main_positive    ^ r.main_positive,
+            main_0<          ^ r.main_0<,
             x law x_in close ^
               x r.law ((low ≤· (x_in project₀)) ⸴ ((x_in project₁) ≤· high))
                 close
@@ -735,18 +729,17 @@ let area_slope
     each: [t: R; t ≬ p q; ((t f) +- m) within e];
     <{+-, d, c, m · (q +- p)} within (e · (q +- p))]
   ^ <{+-, d, c, m · (q +- p)} within_close (e · (q +- p)) (one + one)
-  (two_positive positive_to_nonnegative) {
-    h, h_positive ^ {
+  (two_0< 0<_to_0≤) {
+    h, h_0< ^ {
       no ^
-        (h fore h_positive) truncate_to_¬_¬ {
+        (h fore h_0<) truncate_to_¬_¬ {
           r ^
-            (h hind h_positive) truncate_to_¬_¬ {
+            (h hind h_0<) truncate_to_¬_¬ {
               r′ ^ (
-                let l
-                  ^ r.main lesser~make r′.main r.main_positive r′.main_positive
-                yield a mesh_make p l.main low l.main_positive {
+                let l ^ r.main lesser~make r′.main r.main_0< r′.main_0<
+                yield a mesh_make p l.main low l.main_0< {
                   g ^
-                    p mesh_make q l.main order l.main_positive {
+                    p mesh_make q l.main order l.main_0< {
                       g′ ^ (
                         let near_c: ((g total f) +- c) within h
                           ^ ((g finer l.main_≤_fore) r.law) within_as
@@ -779,11 +772,11 @@ show let area_∂
   : [f, g: [R; R]; a, b: R; law: f continuous a b;
     whole: [x: R; x ≬ a b; (x g) is_area f a x]; f ∂ g a b]
   ^ {
-    c, c_in, e, e_positive ^
-      (c law c_in e e_positive) out squash {
+    c, c_in, e, e_0< ^
+      (c law c_in e e_0<) out squash {
         r ^ comatch {
           main                    ^ r.main,
-          main_positive           ^ r.main_positive,
+          main_0<                 ^ r.main_0<,
           x law x_in s near close ^ (
             let steep
               : [y: R; y ≬ a b; y ≬ (c +- s) (c + s); ((y f) +- (c f)) within e]
@@ -797,12 +790,11 @@ show let area_∂
                         (>{‥, y, c, s, ∅} solve (v₀ +- (v₁ +- v₂))
                           (v₂ + (v₀ +- v₁)) =1))) within_wide near)
               }
-            let e_nonnegative: e nonnegative
-              ^ e_positive positive_to_nonnegative
+            let e_0≤: e 0≤ ^ e_0< 0<_to_0≤
             let around: x ≬ (c +- s) (c + s) ^ x within_≬ c s close
             let centre: c ≬ (c +- s) (c + s)
               ^ c within_≬ c s
-                ((s within_centre (close within_nonnegative)) within_as
+                ((s within_centre (close within_0≤)) within_as
                   (>{‥, c, ∅} solve nothing (v₀ + (v₀ -)) =1) =1)
             yield match c ≤_either x {
               before inject₀ ^
@@ -814,8 +806,7 @@ show let area_∂
                           ((about project₁) ≤· (x_in project₁)))
                         (((centre project₀) ≤· (about project₀)) ⸴
                           ((about project₁) ≤· (around project₁)))
-                  }) within_wide
-                  (e scale_≤ (x +- c) s e_nonnegative (close project₀)),
+                  }) within_wide (e scale_≤ (x +- c) s e_0≤ (close project₀)),
               after inject₁ ^
                 (((f area_slope a x c (x g) (c g) (c f) e (x_in project₀) after
                   (x whole x_in) (c whole c_in) {
@@ -829,7 +820,7 @@ show let area_∂
                   (>{‥, x, c, x g, c g, c f, ∅} solve
                     (<{+-, v₃, v₂, v₄ · (v₁ +- v₀)} -)
                     ((v₂ +- v₃) +- (v₄ · (v₀ +- v₁))) =1) =1) within_wide
-                  (e scale_≤ (c +- x) s e_nonnegative
+                  (e scale_≤ (c +- x) s e_0≤
                     ((close project₁) as
                       (>{‥, x, c, s, ∅} solve (v₂ + (v₀ +- v₁))
                         (v₂ +- (v₁ +- v₀)) =1)))
@@ -854,7 +845,7 @@ let straight: [f, g: [R; R]; d, h, t, u, v: R; *]
   ^ (t (d mesh) u v) ∧ (<{+-, v f, u f, (t g) · (v +- u)} within (h · (v +- u)))
 
 let straight_near
-  : [f, g: [R; R]; a, b, c, d, h: R; d_positive: d positive;
+  : [f, g: [R; R]; a, b, c, d, h: R; d_0<: d 0<;
     r: ({
       k ^
         [x: R; x ≬ a b; s: R; s ≤ k; (x +- c) within s;
@@ -865,10 +856,10 @@ let straight_near
         [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ k; c (f straight g d h) u v]
     } radius]
   ^ (
-    let l ^ r.main lesser~make d r.main_positive d_positive
+    let l ^ r.main lesser~make d r.main_0< d_0<
     yield comatch {
       main                        ^ l.main,
-      main_positive               ^ l.main_positive,
+      main_0<                     ^ l.main_0<,
       u law v c_in low high short ^ (
         let u_c ^ c_in project₀
         let c_v ^ c_in project₁
@@ -889,7 +880,7 @@ let straight_near
             (((u_c add u_c) as
               (>{‥, c, u, ∅} solve ((v₀ +- v₁) + (v₀ +- v₁))
                 ((v₀ +- v₁) +- (v₁ +- v₀)) =1)) ⸴
-              ((zero_nonnegative @R) as
+              ((zero_0≤ @R) as
                 (>{‥, c, u, ∅} solve nothing ((v₀ +- v₁) + (v₁ +- v₀)) =1)))
         yield (c_in ⸴ (short ≤· l.main_≤_hind)) ⸴
           ((to_v within_+ (to_u within_-)) within_as
@@ -924,43 +915,40 @@ let straight_total
 show let ∂_area
   : [f, g: [R; R]; a, b, c: R; order: a ≤ b; law: g ∂ f a b;
     held: c is_area g a b; c = ((b f) +- (a f))]
-  ^ c equal_close ((b f) +- (a f)) (one + (b +- a))
-    (one_nonnegative add order) {
-      h, h_positive ^ {
-        no ^
-          (h held h_positive) truncate_to_¬_¬ {
-            r ^
-              (f straight g r.main h) fine_make a b order {
-                m, m_in ^ {
-                  none ^
-                    (m law m_in h h_positive) truncate_to_¬_¬ {
-                      q ^
-                        (f straight_near g a b m r.main h r.main_positive q)
-                          none
-                    }
-                }
-              } {
-                p ^ (
-                  let short
-                    : [t, u, v: R; a ≤ u; u ≤ v; v ≤ b;
-                      t (f straight g r.main h) u v; t (r.main mesh) u v]
-                    ^ {_, _, _, kept ^ kept project₀}
-                  let near: ((p total g) +- c) within h
-                    ^ ((a retag short (a ≤1) p) r.law) within_as
-                      ((a retag_total short g (a ≤1) p) =¨ (_ +- c)) =1
-                  yield
-                    (((near within_+ (f straight_total g r.main h p)) within_-)
-                      within_as
-                      (>{‥, p total g, c, b f, a f, ∅} solve
-                        (((v₀ +- v₁) + ((v₂ +- v₃) +- v₀)) -) (v₁ +- (v₂ +- v₃))
-                        =1)
-                      (>{‥, h, a, b, ∅} solve (v₀ + (v₀ · (v₂ +- v₁)))
-                        (v₀ · (one + (v₂ +- v₁))) =1)) no
-                )
+  ^ c equal_close ((b f) +- (a f)) (one + (b +- a)) (one_0≤ add order) {
+    h, h_0< ^ {
+      no ^
+        (h held h_0<) truncate_to_¬_¬ {
+          r ^
+            (f straight g r.main h) fine_make a b order {
+              m, m_in ^ {
+                none ^
+                  (m law m_in h h_0<) truncate_to_¬_¬ {
+                    q ^ (f straight_near g a b m r.main h r.main_0< q) none
+                  }
               }
-          }
-      }
+            } {
+              p ^ (
+                let short
+                  : [t, u, v: R; a ≤ u; u ≤ v; v ≤ b;
+                    t (f straight g r.main h) u v; t (r.main mesh) u v]
+                  ^ {_, _, _, kept ^ kept project₀}
+                let near: ((p total g) +- c) within h
+                  ^ ((a retag short (a ≤1) p) r.law) within_as
+                    ((a retag_total short g (a ≤1) p) =¨ (_ +- c)) =1
+                yield
+                  (((near within_+ (f straight_total g r.main h p)) within_-)
+                    within_as
+                    (>{‥, p total g, c, b f, a f, ∅} solve
+                      (((v₀ +- v₁) + ((v₂ +- v₃) +- v₀)) -) (v₁ +- (v₂ +- v₃))
+                      =1)
+                    (>{‥, h, a, b, ∅} solve (v₀ + (v₀ · (v₂ +- v₁)))
+                      (v₀ · (one + (v₂ +- v₁))) =1)) no
+              )
+            }
+        }
     }
+  }
 
 ## the fundamental theorem of calculus, second part: the integral of a
 ## continuous derivative of `f` is the rise of `f`.

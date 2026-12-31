@@ -15,44 +15,39 @@ have R continuum
 
 ## a value that the sums of the terms of `r` stay below.
 show bundle ceiling: [r: R; *] {
-  main            : R,
-  main_nonnegative: main nonnegative,
-  law             : [n: ℕ; (n Σ (r term)) ≤ main]
+  main   : R,
+  main_0≤: main 0≤,
+  law    : [n: ℕ; (n Σ (r term)) ≤ main]
 }
 
-let Σ_nonnegative: [r: R; held: r nonnegative; n: ℕ; (n Σ (r term)) nonnegative]
-  ^ match n {
-    0      ^ zero_nonnegative,
-    m next ^ (r Σ_nonnegative held m) add (r term_nonnegative held m)
-  }
+let Σ_0≤: [r: R; held: r 0≤; n: ℕ; (n Σ (r term)) 0≤] ^ match n {
+  0      ^ zero_0≤,
+  m next ^ (r Σ_0≤ held m) add (r term_0≤ held m)
+}
 
-let Σ_more
-  : [r: R; held: r nonnegative; n, m: ℕ; (n Σ (r term)) ≤ ((n + m) Σ (r term))]
+let Σ_more: [r: R; held: r 0≤; n, m: ℕ; (n Σ (r term)) ≤ ((n + m) Σ (r term))]
   ^ match m {
     0      ^ (n Σ (r term)) ≤1,
     k next ^
-      ((r Σ_more held n k) add (r term_nonnegative held (n + k))) as
+      ((r Σ_more held n k) add (r term_0≤ held (n + k))) as
         (>{‥, n Σ (r term), (n + k) Σ (r term), r term (n + k), ∅} solve
           ((v₁ +- v₀) + v₂) ((v₁ + v₂) +- v₀) =1)
   }
 
-show let make: [r: R; held: r nonnegative; (r ceiling) truncate]
+show let make: [r: R; held: r 0≤; (r ceiling) truncate]
   ^ (r term_down held) out squash {
     down: (r term) halving_down ^
-      ((r term) series_cauchy (r term) down (r term_nonnegative held) {
-        n ^
-          ((r term n) ≤1) ⸴
-            ((r term_nonnegative held n) add (r term_nonnegative held n))
-      } one one_positive) out squash {
+      ((r term) series_cauchy (r term) down (r term_0≤ held) {
+        n ^ ((r term n) ≤1) ⸴ ((r term_0≤ held n) add (r term_0≤ held n))
+      } one one_0<) out squash {
         p: (_ Σ (r term)) cauchy one ^
           (comatch {
-            main             ^ (p.from Σ (r term)) + one,
-            main_nonnegative ^
-              (r Σ_nonnegative held p.from) add one_nonnegative,
-            n law ^
+            main    ^ (p.from Σ (r term)) + one,
+            main_0≤ ^ (r Σ_0≤ held p.from) add one_0≤,
+            n law   ^
               (r Σ_more held n p.from) ≤·
                 (((p.from +_commute n) rewrite @ℕ @(p.from + n) @(n + p.from) @{
-                  i ^ >{+-, one, i Σ (r term), p.from Σ (r term)} nonnegative
+                  i ^ >{+-, one, i Σ (r term), p.from Σ (r term)} 0≤
                 } ((n p.law) project₀)) as
                   (>{‥, (n + p.from) Σ (r term), p.from Σ (r term), ∅} solve
                     (one +- (v₀ +- v₁)) ((v₁ + one) +- v₀) =1))

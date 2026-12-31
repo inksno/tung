@@ -110,6 +110,12 @@ test("textmate leaveth name roles to the compiler", async () => {
     );
   }
 });
+test("textmate taketh digits that touch a name character for a name", async () => {
+  const loaded = await loadGrammar();
+  const source = "let 0<_to_0≤:[a:A; a 0<; a 0≤] ^ proof.0<";
+  for (const { scopes } of loaded.tokenizeLine(source, textmate.INITIAL).tokens)
+    assert(!scopes.some((scope) => scope.startsWith("constant.numeric")));
+});
 test("special openers remain paired in language configuration", () => {
   for (const opener of ["{", "<{", ">{"]) {
     assert(

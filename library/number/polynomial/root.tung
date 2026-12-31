@@ -31,7 +31,7 @@ have R continuum
 # otherwise some short step would make it less.
 
 ## a value from `zero` to `one`.
-let unit_interval: [a: R; *] ^ (a nonnegative) ∧ (a ≤ one)
+let unit_interval: [a: R; *] ^ (a 0≤) ∧ (a ≤ one)
 
 ## two values differ by at most the `n`th halving of `one`.
 let near: [n: ℕ; a, b: R; *] ^ >{·,
@@ -60,7 +60,7 @@ let cell_next
         (>{‥, n power_two, a, x, ∅} solve
           (((v₀ · v₂) +- v₁) + ((v₀ · v₂) +- v₁))
           (((v₀ + v₀) · v₂) +- ((v₁ + v₁) + zero)) =1)) ⸴
-        ((((((n next) power_two) · x) +- ((a + a) + one)) -_nonnegative no) as
+        ((((((n next) power_two) · x) +- ((a + a) + one)) -_0≤ no) as
           (>{‥, n power_two, a, x, ∅} solve
             ((((v₀ + v₀) · v₂) +- ((v₁ + v₁) + one)) -)
             (<{+, v₁, v₁, zero, one} +- ((v₀ + v₀) · v₂)) =1))) inject₀
@@ -254,7 +254,7 @@ let whole_parts
 
 let start_good: [f: [R; R; R]; f good (0 square zero zero)] ^ {
   l ^
-    (zero_nonnegative as (((l.fore f l.hind) +_-) =/))
+    (zero_0≤ as (((l.fore f l.hind) +_-) =/))
       (l.fore l.refute l.hind
         ((l.fore zero_cell l.fore_unit) ⸴ (l.hind zero_cell l.hind_unit)))
 }
@@ -296,8 +296,7 @@ let fall_times
     let above: one ≤ (n (power_two @R)) ^ n power_two_one
     let more: (n times one) ≤ (n (power_two @R)) ^ n power_two_times
     yield <{as,
-      bound add
-        (((above add one_nonnegative) multiply low) add (more multiply fall)),
+      bound add (((above add one_0≤) multiply low) add (more multiply fall)),
       >{‥, n power_two, n times one, p, v, w, limit, ∅} solve
         ((v₅ +- (v₀ · (v₂ +- v₄))) +
           ((((v₀ +- one) + one) · (v₃ +- v₄)) + ((v₀ +- v₁) · (v₂ +- v₃))))
@@ -341,8 +340,7 @@ let course_least
         yes inject₀ ^ yes,
         no inject₁  ^ (
           let fall
-            ^ (((a f b) +- ((c.fore place) f (c.hind place))) -_nonnegative no)
-              as
+            ^ (((a f b) +- ((c.fore place) f (c.hind place))) -_0≤ no) as
               (>{‥, a f b, (c.fore place) f (c.hind place), ∅} solve
                 ((v₀ +- v₁) -) (v₁ +- v₀) =1)
           yield
@@ -373,17 +371,17 @@ let least_make: [f: [R; R; R]; each: [a, b: R; f slow a b]; f least] ^ (
 
 ## a bound on the norm of `f` where the norm is at most `reach`.
 bundle bounded: [f: [R complex; R complex]; reach: R; *] {
-  limit            : R,
-  limit_nonnegative: limit nonnegative,
-  bound            : [h: R complex; near: (h ‖) ≤ reach; ((h f) ‖) ≤ limit]
+  limit   : R,
+  limit_0≤: limit 0≤,
+  bound   : [h: R complex; near: (h ‖) ≤ reach; ((h f) ‖) ≤ limit]
 }
 
 let grow_bounded
-  : [c, h, v: R complex; k, r: R; r_nonnegative: r nonnegative; near: (h ‖) ≤ r;
-    held: (v ‖) ≤ k; ((c + (h · v)) ‖) ≤ >{+, (c ‖) + (c ‖), r · k, r · k}]
+  : [c, h, v: R complex; k, r: R; r_0≤: r 0≤; near: (h ‖) ≤ r; held: (v ‖) ≤ k;
+    ((c + (h · v)) ‖) ≤ >{+, (c ‖) + (c ‖), r · k, r · k}]
   ^ (
     let part: (((h · v) ‖) ≤ (r · k))
-      ^ ((r_nonnegative multiply held) add (near multiply (v ‖_nonnegative))) as
+      ^ ((r_0≤ multiply held) add (near multiply (v ‖_0≤))) as
         ((>{‥, k, r, v ‖, h ‖, ∅} solve ((v₁ · (v₀ +- v₂)) + ((v₁ +- v₃) · v₂))
           ((v₁ · v₀) +- (v₃ · v₂)) =1) =·
           (((h ‖_· v) =/) =¨ {w ^ (r · k) +- w}))
@@ -399,44 +397,41 @@ let grow_bounded
 
 ## the value of a polynomial is bounded within any reach.
 let value_within
-  : [l: (R complex) list; a: R complex; r: R; r_nonnegative: r nonnegative;
+  : [l: (R complex) list; a: R complex; r: R; r_0≤: r 0≤;
     (l value a _) bounded r]
   ^ match l {
     ∅ ^ comatch {
-      limit             ^ a ‖,
-      limit_nonnegative ^ a ‖_nonnegative,
-      _ bound _         ^ (zero_nonnegative @R) as (((a ‖) +_-) =/)
+      limit     ^ a ‖,
+      limit_0≤  ^ a ‖_0≤,
+      _ bound _ ^ (zero_0≤ @R) as (((a ‖) +_-) =/)
     },
     c ‥ m ^ (
-      let k ^ m value_within a r r_nonnegative
+      let k ^ m value_within a r r_0≤
       yield comatch {
-        limit             ^ ((c ‖) + (c ‖)) + ((r · k.limit) + (r · k.limit)),
-        limit_nonnegative ^
-          ((c ‖_nonnegative) add (c ‖_nonnegative)) add
-            ((r_nonnegative multiply k.limit_nonnegative) add
-              (r_nonnegative multiply k.limit_nonnegative)),
+        limit    ^ ((c ‖) + (c ‖)) + ((r · k.limit) + (r · k.limit)),
+        limit_0≤ ^
+          ((c ‖_0≤) add (c ‖_0≤)) add
+            ((r_0≤ multiply k.limit_0≤) add (r_0≤ multiply k.limit_0≤)),
         h bound near ^
-          c grow_bounded h (m value a h) k.limit r r_nonnegative near
-            (h k.bound near)
+          c grow_bounded h (m value a h) k.limit r r_0≤ near (h k.bound near)
       }
     )
   }
 
 ## the norm of `f` is at least `least` where `z ‖` is at least `radius`.
 bundle far: [f: [R complex; R complex]; least: R; *] {
-  radius            : R,
-  radius_nonnegative: radius nonnegative,
-  grow              : [z: R complex; beyond: radius ≤ (z ‖); least ≤ ((z f) ‖)]
+  radius   : R,
+  radius_0≤: radius 0≤,
+  grow     : [z: R complex; beyond: radius ≤ (z ‖); least ≤ ((z f) ‖)]
 }
 
 let grow_beyond
-  : [c, z, v: R complex; r, b, m, t: R; r_nonnegative: r nonnegative;
-    b_nonnegative: b nonnegative; made: (m · b) = >{+, t + t, c ‖, c ‖};
-    beyond: (r + b) ≤ (z ‖); held: m ≤ (v ‖); t ≤ ((c + (z · v)) ‖)]
+  : [c, z, v: R complex; r, b, m, t: R; r_0≤: r 0≤; b_0≤: b 0≤;
+    made: (m · b) = >{+, t + t, c ‖, c ‖}; beyond: (r + b) ≤ (z ‖);
+    held: m ≤ (v ‖); t ≤ ((c + (z · v)) ‖)]
   ^ (
     let part: ((m · b) ≤ ((z · v) ‖))
-      ^ (((beyond add r_nonnegative) multiply (v ‖_nonnegative)) add
-        (b_nonnegative multiply held)) as
+      ^ (((beyond add r_0≤) multiply (v ‖_0≤)) add (b_0≤ multiply held)) as
         ((>{‥, z ‖, v ‖, r, b, m, ∅} solve
           ((((v₀ +- (v₂ + v₃)) + v₂) · v₁) + (v₃ · (v₁ +- v₄)))
           ((v₀ · v₁) +- (v₄ · v₃)) =1) =· (((z ‖_· v) =/) =¨ (_ +- (m · b))))
@@ -450,28 +445,24 @@ let grow_beyond
 ## `c + z · f` is at least `t` far away, where what `z` multiplieth is somewhere
 ## at least a positive value.
 let grow_step
-  : [c: R complex; f: [R complex; R complex]; m, t: R; m_positive: m positive;
-    t_nonnegative: t nonnegative; g: f far m; {z ^ c + (z · (z f))} far t]
+  : [c: R complex; f: [R complex; R complex]; m, t: R; m_0<: m 0<; t_0≤: t 0≤;
+    g: f far m; {z ^ c + (z · (z f))} far t]
   ^ (
     let total ^ >{+, t + t, c ‖, c ‖}
-    let b ^ (m reciprocate m_positive) · total
-    let total_nonnegative: total nonnegative
-      ^ (t_nonnegative add t_nonnegative) add
-        ((c ‖_nonnegative) add (c ‖_nonnegative))
-    let b_nonnegative: b nonnegative
-      ^ (m reciprocal_nonnegative m_positive) multiply total_nonnegative
+    let b ^ (m reciprocate m_0<) · total
+    let total_0≤: total 0≤ ^ (t_0≤ add t_0≤) add ((c ‖_0≤) add (c ‖_0≤))
+    let b_0≤: b 0≤ ^ (m reciprocal_0≤ m_0<) multiply total_0≤
     let made: (m · b) = total
-      ^ ((>{‥, m, m reciprocate m_positive, total, ∅} solve (v₀ · (v₁ · v₂))
-        ((v₀ · v₁) · v₂) =1) =· ((m ·_reciprocate m_positive) =¨ (_ · total)))
-        =· (>{‥, total, ∅} solve (one · v₀) v₀ =1)
+      ^ ((>{‥, m, m reciprocate m_0<, total, ∅} solve (v₀ · (v₁ · v₂))
+        ((v₀ · v₁) · v₂) =1) =· ((m ·_reciprocate m_0<) =¨ (_ · total))) =·
+        (>{‥, total, ∅} solve (one · v₀) v₀ =1)
     yield comatch {
-      radius             ^ g.radius + b,
-      radius_nonnegative ^ g.radius_nonnegative add b_nonnegative,
-      z grow beyond      ^
-        c grow_beyond z (z f) g.radius b m t g.radius_nonnegative b_nonnegative
-          made beyond
+      radius        ^ g.radius + b,
+      radius_0≤     ^ g.radius_0≤ add b_0≤,
+      z grow beyond ^
+        c grow_beyond z (z f) g.radius b m t g.radius_0≤ b_0≤ made beyond
           (z g.grow
-            ((beyond add b_nonnegative) as
+            ((beyond add b_0≤) as
               (>{‥, z ‖, g.radius, b, ∅} solve ((v₀ +- (v₁ + v₂)) + v₂)
                 (v₀ +- v₁) =1)))
     }
@@ -481,18 +472,18 @@ let grow_step
 ## is far away at least any value.
 let value_beyond
   : [c: R complex; l: (R complex) list; a: R complex; nonzero: a ≠ zero; t: R;
-    t_nonnegative: t nonnegative; ((c ‥ l) value a _) far t]
+    t_0≤: t 0≤; ((c ‥ l) value a _) far t]
   ^ match l {
     ∅ ^
-      c grow_step {_ ^ a} (a ‖) t (a ‖_positive nonzero) t_nonnegative
+      c grow_step {_ ^ a} (a ‖) t (a ‖_0< nonzero) t_0≤
         (comatch {
-          radius             ^ zero,
-          radius_nonnegative ^ zero_nonnegative,
-          _ grow _           ^ (zero_nonnegative @R) as (((a ‖) +_-) =/)
+          radius    ^ zero,
+          radius_0≤ ^ zero_0≤,
+          _ grow _  ^ (zero_0≤ @R) as (((a ‖) +_-) =/)
         }),
     d ‥ m ^
-      c grow_step ((d ‥ m) value a _) one t one_positive t_nonnegative
-        (d value_beyond m a nonzero one one_nonnegative)
+      c grow_step ((d ‥ m) value a _) one t one_0< t_0≤
+        (d value_beyond m a nonzero one one_0≤)
   }
 
 ## the point of the square of half width `s` that `x` and `y` of the unit
@@ -512,8 +503,8 @@ let distance
     y_near: >{·, m · (y +- y′), m, y +- y′} ≤ one;
     ((m · m) · (((s point x′ y′) +- (s point x y)) ‖)) ≤
       (((s + s) · (s + s)) + ((s + s) · (s + s)))]
-  ^ ((((s + s) square_nonnegative) multiply x_near) add
-    (((s + s) square_nonnegative) multiply y_near)) as
+  ^ ((((s + s) square_0≤) multiply x_near) add
+    (((s + s) square_0≤) multiply y_near)) as
     ((>{‥, s + s, x +- x′, y +- y′, m, ∅} solve
       (((v₀ · v₀) · (one +- ((v₃ · v₁) · (v₃ · v₁)))) +
         ((v₀ · v₀) · (one +- ((v₃ · v₂) · (v₃ · v₂)))))
@@ -528,13 +519,12 @@ let distance
 ## a change of `c` by `w`, with `m · m · (w ‖)` at most `e`, lesseneth its norm
 ## by at most `(c ‖) + e` over `m`.
 let change
-  : [c, w: R complex; m, e: R; m_nonnegative: m nonnegative;
-    held: ((m · m) · (w ‖)) ≤ e; (m · ((c ‖) +- ((c + w) ‖))) ≤ ((c ‖) + e)]
+  : [c, w: R complex; m, e: R; m_0≤: m 0≤; held: ((m · m) · (w ‖)) ≤ e;
+    (m · ((c ‖) +- ((c + w) ‖))) ≤ ((c ‖) + e)]
   ^ match c, w {
     a +i b, f +i h ^
-      ((((a + (m · f)) square_nonnegative) add
-        ((b + (m · h)) square_nonnegative)) add
-        ((m_nonnegative multiply ((f +i h) ‖_nonnegative)) add held)) as
+      ((((a + (m · f)) square_0≤) add ((b + (m · h)) square_0≤)) add
+        ((m_0≤ multiply ((f +i h) ‖_0≤)) add held)) as
         (>{‥, a, b, f, h, m, e, ∅} solve
           ((((v₀ + (v₄ · v₂)) · (v₀ + (v₄ · v₂))) +
             ((v₁ + (v₄ · v₃)) · (v₁ + (v₄ · v₃)))) +
@@ -554,33 +544,30 @@ let value_on_square
     let z ^ s point x y
     let e ^ c polynomial~make l a z
     let r ^ ((s + s) · (s + s)) + ((s + s) · (s + s))
-    let r_nonnegative: r nonnegative
-      ^ ((s + s) square_nonnegative) add ((s + s) square_nonnegative)
-    let k ^ e.rest value_within a r r_nonnegative
+    let r_0≤: r 0≤ ^ ((s + s) square_0≤) add ((s + s) square_0≤)
+    let k ^ e.rest value_within a r r_0≤
     let base: e.base = ((c ‥ l) value a z) ^ e expansion_base
     yield comatch {
       limit                       ^ (((c ‥ l) value a z) ‖) + (r · k.limit),
       n bound x′ y′ x_near y_near ^ (
         let m ^ n (power_two @R)
         let above: one ≤ m ^ n power_two_one
-        let m_nonnegative: m nonnegative
-          ^ (above add one_nonnegative) as
-            (>{‥, m, ∅} solve ((v₀ +- one) + one) v₀ =1)
+        let m_0≤: m 0≤
+          ^ (above add one_0≤) as (>{‥, m, ∅} solve ((v₀ +- one) + one) v₀ =1)
         let h ^ (s point x′ y′) +- z
         let far_near: ((m · m) · (h ‖)) ≤ r
           ^ s distance x y x′ y′ m x_near y_near
         let near: (h ‖) ≤ r
           ^ (far_near add
-            (>{add, above multiply above, above, above} multiply
-              (h ‖_nonnegative))) as
+            (>{add, above multiply above, above, above} multiply (h ‖_0≤))) as
             (>{‥, r, m, h ‖, ∅} solve
               ((v₀ +- ((v₁ · v₁) · v₂)) +
                 (>{+, (v₁ +- one) · (v₁ +- one), v₁ +- one, v₁ +- one} · v₂))
               (v₀ +- v₂) =1)
         let q ^ e.rest value a h
         let part: ((m · m) · ((h · q) ‖)) ≤ (r · k.limit)
-          ^ ((r_nonnegative multiply (h k.bound near)) add
-            (far_near multiply (q ‖_nonnegative))) as
+          ^ ((r_0≤ multiply (h k.bound near)) add (far_near multiply (q ‖_0≤)))
+            as
             ((>{‥, r, k.limit, m, h ‖, q ‖, ∅} solve
               ((v₀ · (v₁ +- v₄)) + ((v₀ +- ((v₂ · v₂) · v₃)) · v₄))
               ((v₀ · v₁) +- ((v₂ · v₂) · (v₃ · v₄))) =1) =·
@@ -589,7 +576,7 @@ let value_on_square
           ^ (h e.law) =·
             ((>{‥, z, s point x′ y′, ∅} solve (v₀ + (v₁ +- v₀)) v₁ =1) =¨
               ((c ‥ l) value a _))
-        yield (e.base change (h · q) m (r · k.limit) m_nonnegative part) as
+        yield (e.base change (h · q) m (r · k.limit) m_0≤ part) as
           ((base =¨ {
             b ^
               ((b ‖) + (r · k.limit)) +- (m · ((b ‖) +- ((e.base + (h · q)) ‖)))
@@ -613,14 +600,12 @@ bundle low: [f: [R complex; R complex]; *] {
 }
 
 let square_beyond
-  : [a, b, r: R; r_nonnegative: r nonnegative; held: (r + one) ≤ a;
-    r ≤ ((a · a) + (b · b))]
+  : [a, b, r: R; r_0≤: r 0≤; held: (r + one) ≤ a; r ≤ ((a · a) + (b · b))]
   ^ (
-    let s_nonnegative: (r + one) nonnegative ^ r_nonnegative add one_nonnegative
+    let s_0≤: (r + one) 0≤ ^ r_0≤ add one_0≤
     yield
-      (((held multiply (held add (s_nonnegative add s_nonnegative))) add
-        ((r_nonnegative multiply r_nonnegative) add s_nonnegative)) add
-        (b square_nonnegative)) as
+      (((held multiply (held add (s_0≤ add s_0≤))) add
+        ((r_0≤ multiply r_0≤) add s_0≤)) add (b square_0≤)) as
       (>{‥, a, b, r, ∅} solve <{+,
         (v₀ +- (v₂ + one)) · >{+, v₀ +- (v₂ + one), v₂ + one, v₂, one},
         (v₂ · v₂) + (v₂ + one),
@@ -628,33 +613,29 @@ let square_beyond
       } (((v₀ · v₀) + (v₁ · v₁)) +- v₂) =1)
   )
 
-let twice: [s: R; s positive; (s + s) positive] ^ {
-  held ^ s positive_+ s held (held positive_to_nonnegative)
-}
+let twice: [s: R; s 0<; (s + s) 0<] ^ {held ^ s 0<_+ s held (held 0<_to_0≤)}
 
 ## the unit interval's name for `a`.
-let name: [s: R; s_positive: s positive; a: R; R]
-  ^ (a + s) · ((s + s) reciprocate (s twice s_positive))
+let name: [s: R; s_0<: s 0<; a: R; R]
+  ^ (a + s) · ((s + s) reciprocate (s twice s_0<))
 
 let name_unit_interval
-  : [s: R; s_positive: s positive; a: R; above: (a + s) nonnegative;
-    under: a ≤ s; (s name s_positive a) unit_interval]
+  : [s: R; s_0<: s 0<; a: R; above: (a + s) 0≤; under: a ≤ s;
+    (s name s_0< a) unit_interval]
   ^ (
-    let d ^ s twice s_positive
-    let i_nonnegative ^ (s + s) reciprocal_nonnegative d
-    yield (above multiply i_nonnegative) ⸴
-      ((under multiply i_nonnegative) as
+    let d ^ s twice s_0<
+    let i_0≤ ^ (s + s) reciprocal_0≤ d
+    yield (above multiply i_0≤) ⸴
+      ((under multiply i_0≤) as
         ((>{‥, s, a, (s + s) reciprocate d, ∅} solve ((v₀ +- v₁) · v₂)
           (((v₀ + v₀) · v₂) +- ((v₁ + v₀) · v₂)) =1) =·
           (((s + s) ·_reciprocate d) =¨
             (_ +- ((a + s) · ((s + s) reciprocate d))))))
   )
 
-let name_back
-  : [s: R; s_positive: s positive; a: R;
-    (((s + s) · (s name s_positive a)) +- s) = a]
+let name_back: [s: R; s_0<: s 0<; a: R; (((s + s) · (s name s_0< a)) +- s) = a]
   ^ (
-    let d ^ s twice s_positive
+    let d ^ s twice s_0<
     yield
       (>{‥, s, a, (s + s) reciprocate d, ∅} solve
         (>{·, v₀ + v₀, v₁ + v₀, v₂} +- v₀) (<{·, v₀ + v₀, v₂, v₁ + v₀} +- v₀)
@@ -664,31 +645,30 @@ let name_back
   )
 
 let inside
-  : [f: [R complex; R complex]; s: R; s_positive: s positive;
-    m: {x, y ^ ((s point x y) f) ‖} least; a, b: R;
-    a_above: (a + s) nonnegative; a_under: a ≤ s; b_above: (b + s) nonnegative;
-    b_under: b ≤ s; (((s point m.fore m.hind) f) ‖) ≤ (((a +i b) f) ‖)]
-  ^ ((s name s_positive a) m.law (s name s_positive b)
-    (s name_unit_interval s_positive a a_above a_under)
-    (s name_unit_interval s_positive b b_above b_under)) as
-    (((s name_back s_positive a) =¨_both (s name_back s_positive b) +i) =¨ {
+  : [f: [R complex; R complex]; s: R; s_0<: s 0<;
+    m: {x, y ^ ((s point x y) f) ‖} least; a, b: R; a_above: (a + s) 0≤;
+    a_under: a ≤ s; b_above: (b + s) 0≤; b_under: b ≤ s;
+    (((s point m.fore m.hind) f) ‖) ≤ (((a +i b) f) ‖)]
+  ^ ((s name s_0< a) m.law (s name s_0< b)
+    (s name_unit_interval s_0< a a_above a_under)
+    (s name_unit_interval s_0< b b_above b_under)) as
+    (((s name_back s_0< a) =¨_both (s name_back s_0< b) +i) =¨ {
       z ^ ((z f) ‖) +- (((s point m.fore m.hind) f) ‖)
     })
 
 let all
   : [f: [R complex; R complex]; g: f far ((zero f) ‖);
-    s_positive: (g.radius + one) positive;
+    s_0<: (g.radius + one) 0<;
     m: {x, y ^ (((g.radius + one) point x y) f) ‖} least; a, b: R;
     ((((g.radius + one) point m.fore m.hind) f) ‖) ≤ (((a +i b) f) ‖)]
   ^ (
     let s ^ g.radius + one
-    let s_nonnegative: s nonnegative ^ g.radius_nonnegative add one_nonnegative
+    let s_0≤: s 0≤ ^ g.radius_0≤ add one_0≤
     let centre: (((s point m.fore m.hind) f) ‖) ≤ ((zero f) ‖) ^ (
-      let above: ((zero @R) + s) nonnegative
-        ^ s_nonnegative as (>{‥, s, ∅} solve v₀ (zero + v₀) =1)
-      let under: (zero @R) ≤ s
-        ^ s_nonnegative as (>{‥, s, ∅} solve v₀ (v₀ +- zero) =1)
-      yield f inside s s_positive m zero zero above under above under
+      let above: ((zero @R) + s) 0≤
+        ^ s_0≤ as (>{‥, s, ∅} solve v₀ (zero + v₀) =1)
+      let under: (zero @R) ≤ s ^ s_0≤ as (>{‥, s, ∅} solve v₀ (v₀ +- zero) =1)
+      yield f inside s s_0< m zero zero above under above under
     )
     let outside
       : [far_off: g.radius ≤ ((a · a) + (b · b));
@@ -697,30 +677,30 @@ let all
         (>{‥, ((a +i b) f) ‖, (zero f) ‖, ((s point m.fore m.hind) f) ‖, ∅}
           solve ((v₀ +- v₁) + (v₁ +- v₂)) (v₀ +- v₂) =1)
     let r ^ g.radius
-    let turned: [t: R; no: ((t + s) nonnegative) ¬; (r + one) ≤ (t -)]
-      ^ ((t + s) -_nonnegative no) as
+    let turned: [t: R; no: ((t + s) 0≤) ¬; (r + one) ≤ (t -)]
+      ^ ((t + s) -_0≤ no) as
         (>{‥, t, r, ∅} solve ((v₀ + (v₁ + one)) -) ((v₀ -) +- (v₁ + one)) =1)
     let turned_back: [t: R; no: (t ≤ s) ¬; (r + one) ≤ t]
-      ^ ((s +- t) -_nonnegative no) as
+      ^ ((s +- t) -_0≤ no) as
         (>{‥, t, r, ∅} solve (((v₁ + one) +- v₀) -) (v₀ +- (v₁ + one)) =1)
     yield match (a + s) decide, (s +- a) decide, (b + s) decide, (s +-
       b) decide {
         no inject₁, _, _, _ ^
-          (((a -) square_beyond b r g.radius_nonnegative (a turned no)) as
+          (((a -) square_beyond b r g.radius_0≤ (a turned no)) as
             (>{‥, a, b, r, ∅} solve ((((v₀ -) · (v₀ -)) + (v₁ · v₁)) +- v₂)
               (((v₀ · v₀) + (v₁ · v₁)) +- v₂) =1)) outside,
         yes inject₀, no inject₁, _, _ ^
-          (a square_beyond b r g.radius_nonnegative (a turned_back no)) outside,
+          (a square_beyond b r g.radius_0≤ (a turned_back no)) outside,
         yes inject₀, also inject₀, no inject₁, _ ^
-          (((b -) square_beyond a r g.radius_nonnegative (b turned no)) as
+          (((b -) square_beyond a r g.radius_0≤ (b turned no)) as
             (>{‥, a, b, r, ∅} solve ((((v₁ -) · (v₁ -)) + (v₀ · v₀)) +- v₂)
               (((v₀ · v₀) + (v₁ · v₁)) +- v₂) =1)) outside,
         yes inject₀, also inject₀, more inject₀, no inject₁ ^
-          ((b square_beyond a r g.radius_nonnegative (b turned_back no)) as
+          ((b square_beyond a r g.radius_0≤ (b turned_back no)) as
             (>{‥, a, b, r, ∅} solve (((v₁ · v₁) + (v₀ · v₀)) +- v₂)
               (((v₀ · v₀) + (v₁ · v₁)) +- v₂) =1)) outside,
         p inject₀, q inject₀, u inject₀, v inject₀ ^
-          f inside s s_positive m a b p q u v
+          f inside s s_0< m a b p q u v
       }
   )
 
@@ -732,19 +712,18 @@ let low_make
   ^ (
     let f: [R complex; R complex] ^ (c ‥ l) value a _
     let g: f far ((zero f) ‖)
-      ^ c value_beyond l a nonzero ((zero f) ‖) ((zero f) ‖_nonnegative)
+      ^ c value_beyond l a nonzero ((zero f) ‖) ((zero f) ‖_0≤)
     let s ^ g.radius + one
-    let s_positive: s positive ^ {
+    let s_0<: s 0< ^ {
       held ^
-        ((held add g.radius_nonnegative) as
-          (>{‥, g.radius, ∅} solve (((v₀ + one) -) + v₀) (one -) =1))
-          one_positive
+        ((held add g.radius_0≤) as
+          (>{‥, g.radius, ∅} solve (((v₀ + one) -) + v₀) (one -) =1)) one_0<
     }
     let m: {x, y ^ ((s point x y) f) ‖} least ^ {x, y ^ ((s point x y) f) ‖}
       least_make (c value_on_square l a s)
     yield comatch {
       place ^ s point m.fore m.hind,
-      z law ^ match z { a +i b ^ f all g s_positive m a b }
+      z law ^ match z { a +i b ^ f all g s_0< m a b }
     }
   )
 
@@ -772,10 +751,10 @@ let lowest_make
       lead_nonzero ^ nonzero,
       rest         ^ {_ ^ zero},
       rest_bounded ^ comatch {
-        limit             ^ zero,
-        limit_nonnegative ^ zero_nonnegative,
-        _ bound _         ^
-          zero_nonnegative as
+        limit     ^ zero,
+        limit_0≤  ^ zero_0≤,
+        _ bound _ ^
+          zero_0≤ as
             (>{‥, (zero @R), ∅} solve nothing
               (zero +- ((zero · zero) + (zero · zero))) =1)
       },
@@ -806,7 +785,7 @@ let lowest_make
         lead         ^ c,
         lead_nonzero ^ other,
         rest         ^ m value a,
-        rest_bounded ^ m value_within a one one_nonnegative,
+        rest_bounded ^ m value_within a one one_0≤,
         h law        ^ >{‥, c, h, m value a h, ∅} solve (v₀ + (v₁ · v₂))
           (one · (v₀ + (v₁ · v₂))) =1
       }
@@ -819,14 +798,12 @@ let lowest_make
 ## a value whose every product with an `n`th power hath a nonnegative real part
 ## is `zero`.
 let able: [@: R continuum; n: ℕ; *]
-  ^ [c: R complex; each: [w: R complex; ((c · (n ↑ w)) real) nonnegative];
-    c = zero]
+  ^ [c: R complex; each: [w: R complex; ((c · (n ↑ w)) real) 0≤]; c = zero]
 
 let four
-  : [c: R complex; hind: ((c · one) real) nonnegative;
-    fore: ((c · (one -)) real) nonnegative;
-    above: ((c · complex~unit) real) nonnegative;
-    under: ((c · (complex~unit -)) real) nonnegative; c = zero]
+  : [c: R complex; hind: ((c · one) real) 0≤; fore: ((c · (one -)) real) 0≤;
+    above: ((c · complex~unit) real) 0≤;
+    under: ((c · (complex~unit -)) real) 0≤; c = zero]
   ^ match c {
     a +i b ^
       (a both
@@ -842,8 +819,8 @@ let four
   }
 
 let probe
-  : [c: R complex; n: ℕ; each: [w: R complex; ((c · (n ↑ w)) real) nonnegative];
-    w, z: R complex; equal: (n ↑ w) = z; ((c · z) real) nonnegative]
+  : [c: R complex; n: ℕ; each: [w: R complex; ((c · (n ↑ w)) real) 0≤];
+    w, z: R complex; equal: (n ↑ w) = z; ((c · z) real) 0≤]
   ^ (w each) as (equal =¨ {z ^ (c · z) real})
 
 let unit_square: [((complex~unit @R) · complex~unit) = (one -)]
@@ -1011,65 +988,56 @@ let able_every
 
 ## a value that a positive value multiplieth to a nonnegative one is
 ## nonnegative.
-let cancel
-  : [t: R; @a: R; t_positive: t positive; held: (t · a) nonnegative;
-    a nonnegative]
-  ^ ((t reciprocal_nonnegative t_positive) multiply held) as
-    ((>{‥, t, t reciprocate t_positive, a, ∅} solve (v₁ · (v₀ · v₂))
-      ((v₀ · v₁) · v₂) =1) =·
-      (((t ·_reciprocate t_positive) =¨ (_ · a)) =·
+let cancel: [t: R; @a: R; t_0<: t 0<; held: (t · a) 0≤; a 0≤]
+  ^ ((t reciprocal_0≤ t_0<) multiply held) as
+    ((>{‥, t, t reciprocate t_0<, a, ∅} solve (v₁ · (v₀ · v₂)) ((v₀ · v₁) · v₂)
+      =1) =·
+      (((t ·_reciprocate t_0<) =¨ (_ · a)) =·
         (>{‥, a, ∅} solve (one · v₀) v₀ =1)))
 
 ## `a` is nonnegative when every short step `s` bringeth its double within
 ## `s · k` of being so.
-let short_nonnegative
-  : [a, k, m: R; k_nonnegative: k nonnegative; m_large: one ≤ m;
-    each: [s: R; s positive; (s · m) ≤ one; ((a + a) + (s · k)) nonnegative];
-    a nonnegative]
+let short_0≤
+  : [a, k, m: R; k_0≤: k 0≤; m_large: one ≤ m;
+    each: [s: R; s 0<; (s · m) ≤ one; ((a + a) + (s · k)) 0≤]; a 0≤]
   ^ match a decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
-      let d_positive: ((a -) positive) ^ no ¬_nonnegative
-      let i ^ (a -) reciprocate d_positive
-      let rest: (k · i) nonnegative
-        ^ k_nonnegative multiply ((a -) reciprocal_nonnegative d_positive)
+      let d_0<: ((a -) 0<) ^ no ¬_0≤
+      let i ^ (a -) reciprocate d_0<
+      let rest: (k · i) 0≤ ^ k_0≤ multiply ((a -) reciprocal_0≤ d_0<)
       let n ^ m + (k · i)
-      let n_positive: n positive ^ {
+      let n_0<: n 0< ^ {
         held ^
           (((held add m_large) add rest) as
             (>{‥, m, k, i, ∅} solve
               ((((v₀ + (v₁ · v₂)) -) + (v₀ +- one)) + (v₁ · v₂)) (one -) =1))
-            one_positive
+            one_0<
       }
-      let s ^ n reciprocate n_positive
-      let s_nonnegative: s nonnegative ^ n reciprocal_nonnegative n_positive
-      let s_positive: s positive ^ {
+      let s ^ n reciprocate n_0<
+      let s_0≤: s 0≤ ^ n reciprocal_0≤ n_0<
+      let s_0<: s 0< ^ {
         held ^
-          (((n_positive positive_to_nonnegative) multiply held) as
+          (((n_0< 0<_to_0≤) multiply held) as
             ((>{‥, n, s, ∅} solve (v₀ · (v₁ -)) ((v₀ · v₁) -) =1) =·
-              ((n ·_reciprocate n_positive) =¨ -))) one_positive
+              ((n ·_reciprocate n_0<) =¨ -))) one_0<
       }
       let near: (s · m) ≤ one
-        ^ (s_nonnegative multiply rest) as
+        ^ (s_0≤ multiply rest) as
           ((>{‥, s, m, k, i, ∅} solve (v₀ · (v₂ · v₃))
             (((v₁ + (v₂ · v₃)) · v₀) +- (v₀ · v₁)) =1) =·
-            ((n ·_reciprocate n_positive) =¨ (_ +- (s · m))))
+            ((n ·_reciprocate n_0<) =¨ (_ +- (s · m))))
       let fall: (s · k) ≤ (a -)
-        ^ (((a -_nonnegative no) multiply s_nonnegative) multiply
-          (m_large add one_nonnegative)) as >{=·,
-            >{‥, a, s, m, k, i, ∅} solve (((v₀ -) · v₁) · ((v₂ +- one) + one))
-              (>{·, v₀ -, v₂ + (v₃ · v₄), v₁} +- <{·, v₀ -, v₄, v₁ · v₃}) =1,
-            (n ·_reciprocate n_positive) =¨ {
-              w ^ ((a -) · w) +- <{·, a -, i, s · k}
-            },
-            ((a -) ·_reciprocate d_positive) =¨ {
-              w ^ ((a -) · one) +- (w · (s · k))
-            },
-            >{‥, a, s · k, ∅} solve (((v₀ -) · one) +- (one · v₁))
-              ((v₀ -) +- v₁) =1
-          }
+        ^ (((a -_0≤ no) multiply s_0≤) multiply (m_large add one_0≤)) as >{=·,
+          >{‥, a, s, m, k, i, ∅} solve (((v₀ -) · v₁) · ((v₂ +- one) + one))
+            (>{·, v₀ -, v₂ + (v₃ · v₄), v₁} +- <{·, v₀ -, v₄, v₁ · v₃}) =1,
+          (n ·_reciprocate n_0<) =¨ {w ^ ((a -) · w) +- <{·, a -, i, s · k}},
+          ((a -) ·_reciprocate d_0<) =¨ {w ^ ((a -) · one) +- (w · (s · k))},
+          >{‥, a, s · k, ∅} solve (((v₀ -) · one) +- (one · v₁)) ((v₀ -) +- v₁)
+            =1
+        }
       yield
-        (((s each s_positive near) add fall) as
+        (((s each s_0< near) add fall) as
           (>{‥, a, s · k, ∅} solve <{+, v₀, v₀, v₁, (v₀ -) +- v₁} v₀ =1)) no
     ) initial
   }
@@ -1125,27 +1093,25 @@ let scale: [s: R; v: R complex; (((s +i zero) · v) ‖) = ((s · s) · (v ‖))
 ## where the step `t` times `g + s · v` doth not lessen the norm of `c`, `c`
 ## and `g` lean apart by at most `s` times a bound.
 let descent
-  : [c, g, v: R complex; s, t, e: R; t_positive: t positive;
-    s_nonnegative: s nonnegative; s_small: s ≤ one; t_small: t ≤ s;
-    bound: (v ‖) ≤ e;
+  : [c, g, v: R complex; s, t, e: R; t_0<: t 0<; s_0≤: s 0≤; s_small: s ≤ one;
+    t_small: t ≤ s; bound: (v ‖) ≤ e;
     held: (c ‖) ≤ ((c + ((t +i zero) · (g + ((s +i zero) · v)))) ‖);
     (((((c conjugate) · g) real) + (((c conjugate) · g) real)) +
-      (s · >{+, (c ‖) + e, (g ‖) + (g ‖), e, e})) nonnegative]
+      (s · >{+, (c ‖) + e, (g ‖) + (g ‖), e, e})) 0≤]
   ^ (
     let x ^ ((c conjugate) · g) real
     let w ^ ((c conjugate) · v) real
     let u ^ (g + ((s +i zero) · v)) ‖
-    let main: <{+, x, x, s · (w + w), t · u} nonnegative
-      ^ t cancel t_positive (held as (c lean g v s t))
-    let first: (w + w) ≤ ((c ‖) + (v ‖))
-      ^ ((c +- v) ‖_nonnegative) as ((c apart v) =/)
+    let main: <{+, x, x, s · (w + w), t · u} 0≤
+      ^ t cancel t_0< (held as (c lean g v s t))
+    let first: (w + w) ≤ ((c ‖) + (v ‖)) ^ ((c +- v) ‖_0≤) as ((c apart v) =/)
     let second: u ≤ >{+, (g ‖) + (g ‖), (s · s) · (v ‖), (s · s) · (v ‖)}
       ^ (g ‖_+ ((s +i zero) · v)) as
         ((s scale v) =¨ {n ^ <{+, g ‖, g ‖, n + n} +- u})
-    let short: ((one +- (s · s)) · (v ‖)) nonnegative
-      ^ ((s_small add (s_nonnegative multiply s_small)) as
+    let short: ((one +- (s · s)) · (v ‖)) 0≤
+      ^ ((s_small add (s_0≤ multiply s_small)) as
         (>{‥, s, ∅} solve ((one +- v₀) + (v₀ · (one +- v₀))) (one +- (v₀ · v₀))
-          =1)) multiply (v ‖_nonnegative)
+          =1)) multiply (v ‖_0≤)
     let third: u ≤ <{+, g ‖, g ‖, e + e}
       ^ ((second add (bound add bound)) add (short add short)) as
         (>{‥, g ‖, e, u, v ‖, s, ∅} solve
@@ -1155,9 +1121,9 @@ let descent
           (((v₀ + v₀) + (v₁ + v₁)) +- v₂) =1)
     yield
       (main add
-        ((s_nonnegative multiply (first add bound)) add
-          ((t_small multiply ((g + ((s +i zero) · v)) ‖_nonnegative)) add
-            (s_nonnegative multiply third)))) as
+        ((s_0≤ multiply (first add bound)) add
+          ((t_small multiply ((g + ((s +i zero) · v)) ‖_0≤)) add
+            (s_0≤ multiply third)))) as
       (>{‥, x, w, u, s, t, e, c ‖, v ‖, g ‖, ∅} solve
         (<{+, v₀, v₀, v₃ · (v₁ + v₁), v₄ · v₂} +
           ((v₃ · (((v₆ + v₇) +- (v₁ + v₁)) + (v₅ +- v₇))) +
@@ -1176,15 +1142,13 @@ let ↑_real: [n: ℕ; s: R; (n ↑ (s +i zero)) = ((n ↑ s) +i zero)] ^ match 
 
 ## the powers of a short step are positive and shorter.
 let ↑_short
-  : [n: ℕ; s: R; s_positive: s positive; s_small: s ≤ one;
-    ((n ↑ s) positive) ∧ ((n ↑ s) ≤ one)]
+  : [n: ℕ; s: R; s_0<: s 0<; s_small: s ≤ one; ((n ↑ s) 0<) ∧ ((n ↑ s) ≤ one)]
   ^ match n {
-    0      ^ one_positive ⸴ (zero_nonnegative as (((one @R) +_-) =/)),
-    m next ^ match m ↑_short s s_positive s_small {
-      p_positive ⸴ p_small ^
-        (s positive_· (m ↑ s) s_positive p_positive) ⸴
-          ((s_small add ((s_positive positive_to_nonnegative) multiply p_small))
-            as
+    0      ^ one_0< ⸴ (zero_0≤ as (((one @R) +_-) =/)),
+    m next ^ match m ↑_short s s_0< s_small {
+      p_0< ⸴ p_small ^
+        (s 0<_· (m ↑ s) s_0< p_0<) ⸴
+          ((s_small add ((s_0< 0<_to_0≤) multiply p_small)) as
             (>{‥, s, m ↑ s, ∅} solve ((one +- v₀) + (v₀ · (one +- v₁)))
               (one +- (v₀ · v₁)) =1))
     }
@@ -1210,47 +1174,40 @@ let turn
   : [c, b: R complex; n: ℕ; r: [R complex; R complex]; r_bounded: r bounded one;
     least: [h: R complex;
       (c ‖) ≤ ((c + (((n next) ↑ h) · (b + (h · (h r))))) ‖)]; w: R complex;
-    (>{·, c conjugate, (n next) ↑ w, b} real) nonnegative]
+    (>{·, c conjugate, (n next) ↑ w, b} real) 0≤]
   ^ (
     let g ^ ((n next) ↑ w) · b
     let e ^ ((((n next) ↑ w) · w) ‖) · r_bounded.limit
-    let e_nonnegative: e nonnegative
-      ^ ((((n next) ↑ w) · w) ‖_nonnegative) multiply
-        r_bounded.limit_nonnegative
-    yield (((c conjugate) · g) real) short_nonnegative
+    let e_0≤: e 0≤ ^ ((((n next) ↑ w) · w) ‖_0≤) multiply r_bounded.limit_0≤
+    yield (((c conjugate) · g) real) short_0≤
       (((c ‖) + e) + <{+, g ‖, g ‖, e + e}) (one + (w ‖))
-      (((c ‖_nonnegative) add e_nonnegative) add
-        (((g ‖_nonnegative) add (g ‖_nonnegative)) add
-          (e_nonnegative add e_nonnegative)))
-      ((w ‖_nonnegative) as (>{‥, w ‖, ∅} solve v₀ ((one + v₀) +- one) =1)) {
-        s, s_positive, near ^ (
-          let s_nonnegative: s nonnegative ^ s_positive positive_to_nonnegative
-          let part: (s · (w ‖)) nonnegative
-            ^ s_nonnegative multiply (w ‖_nonnegative)
+      (((c ‖_0≤) add e_0≤) add (((g ‖_0≤) add (g ‖_0≤)) add (e_0≤ add e_0≤)))
+      ((w ‖_0≤) as (>{‥, w ‖, ∅} solve v₀ ((one + v₀) +- one) =1)) {
+        s, s_0<, near ^ (
+          let s_0≤: s 0≤ ^ s_0< 0<_to_0≤
+          let part: (s · (w ‖)) 0≤ ^ s_0≤ multiply (w ‖_0≤)
           let s_small: s ≤ one
             ^ (near add part) as
               (>{‥, s, w ‖, ∅} solve ((one +- (v₀ · (one + v₁))) + (v₀ · v₁))
                 (one +- v₀) =1)
           let h ^ (s +i zero) · w
           let h_near: (h ‖) ≤ one
-            ^ (((s_nonnegative multiply near) add
-              (s_small add (s_nonnegative multiply s_nonnegative))) as
+            ^ (((s_0≤ multiply near) add (s_small add (s_0≤ multiply s_0≤))) as
               (>{‥, s, w ‖, ∅} solve
                 ((v₀ · (one +- (v₀ · (one + v₁)))) + ((one +- v₀) + (v₀ · v₀)))
                 (one +- ((v₀ · v₀) · v₁)) =1)) as (((s scale w) =/) =¨ (one +-))
           let v ^ <{·, (n next) ↑ w, w, h r}
           let v_bound: (v ‖) ≤ e
-            ^ (((((n next) ↑ w) · w) ‖_nonnegative) multiply
-              (h r_bounded.bound h_near)) as
+            ^ (((((n next) ↑ w) · w) ‖_0≤) multiply (h r_bounded.bound h_near))
+              as
               ((>{‥, (((n next) ↑ w) · w) ‖, r_bounded.limit, (h r) ‖, ∅} solve
                 (v₀ · (v₁ +- v₂)) ((v₀ · v₁) +- (v₀ · v₂)) =1) =·
                 ((((((n next) ↑ w) · w) ‖_· (h r)) =/) =¨ (e +-)))
-          yield match n ↑_short s s_positive s_small {
-            p_positive ⸴ p_small ^
-              c descent g v s ((n next) ↑ s) e
-                (s positive_· (n ↑ s) s_positive p_positive) s_nonnegative
+          yield match n ↑_short s s_0< s_small {
+            p_0< ⸴ p_small ^
+              c descent g v s ((n next) ↑ s) e (s 0<_· (n ↑ s) s_0< p_0<) s_0≤
                 s_small
-                ((s_nonnegative multiply p_small) as
+                ((s_0≤ multiply p_small) as
                   (>{‥, s, n ↑ s, ∅} solve (v₀ · (one +- v₁)) (v₀ +- (v₀ · v₁))
                     =1)) v_bound
                 ((h least) as ((c shape b w (h r) s n) =¨ {x ^ (x ‖) +- (c ‖)}))
@@ -1287,9 +1244,8 @@ let descent_zero
               (>{‥, (zero @R), ∅} solve ((zero · zero) + (zero · zero)) nothing
                 =1)))
       yield
-        (((zero_nonnegative @R) as (zero_- =/· ((size =/) =¨ -)))
-          ((c ‖) positive_· (b ‖) (c ‖_positive nonzero)
-            (b ‖_positive b_nonzero))) initial
+        (((zero_0≤ @R) as (zero_- =/· ((size =/) =¨ -)))
+          ((c ‖) 0<_· (b ‖) (c ‖_0< nonzero) (b ‖_0< b_nonzero))) initial
     )
   }
 
@@ -1369,7 +1325,7 @@ let value_root
 let one_≠_zero: [(one @(R complex)) ≠ zero] ^ {
   equal ^ (
     let held: (one @R) = zero ^ equal =¨ real
-    yield ((zero_nonnegative @R) as (zero_- =/· ((held =/) =¨ -))) one_positive
+    yield ((zero_0≤ @R) as (zero_- =/· ((held =/) =¨ -))) one_0<
   )
 }
 

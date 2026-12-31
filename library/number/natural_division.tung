@@ -299,8 +299,8 @@ let ∣_⊑_≭: [a, b: ℕ; held: a ∣ b; apart: (b ≍ 0) = nay; (a ⊑ b) = 
   }
 
 ## a number above zero is not zero.
-let ≭_zero: [a: ℕ; positive: 0 < a; (a ≍ 0) = nay] ^ match a {
-  0      ^ match positive {},
+let ≭_zero: [a: ℕ; 0<: 0 < a; (a ≍ 0) = nay] ^ match a {
+  0      ^ match 0< {},
   _ next ^ =1
 }
 
@@ -417,19 +417,17 @@ let !_above: [n: ℕ; 0 < (n !)] ^ match n {
 }
 
 ## every number from `1` up to `n` divideth `n !`.
-show let ∣_!: [k, n: ℕ; positive: 0 < k; below: (k ⊑ n) = yea; k ∣ (n !)]
-  ^ match n {
-    0      ^ (0 <_self (positive ⊑· below)) initial,
-    m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
-      yea, equal ^
-        ((k ≍_= (m next) equal) =/) rewrite @ℕ @(m next) @k @(_ ∣
-          ((m !) · (m next)))
-          ((m next) ∣_= ((m next) ·_commute (m !))
-            ((m next) ∣_· (m next) (m !) ((m next) ∣1))),
-      nay, apart ^
-        k ∣_· (m !) (m next) (k ∣_! m positive (k ⊑_≭ (m next) below apart))
-    }
+show let ∣_!: [k, n: ℕ; 0<: 0 < k; below: (k ⊑ n) = yea; k ∣ (n !)] ^ match n {
+  0      ^ (0 <_self (0< ⊑· below)) initial,
+  m next ^ (k ≍ (m next)) inspect @𝟚 @{_ ^ k ∣ ((m next) !)} {
+    yea, equal ^
+      ((k ≍_= (m next) equal) =/) rewrite @ℕ @(m next) @k @(_ ∣
+        ((m !) · (m next)))
+        ((m next) ∣_= ((m next) ·_commute (m !))
+          ((m next) ∣_· (m next) (m !) ((m next) ∣1))),
+    nay, apart ^ k ∣_· (m !) (m next) (k ∣_! m 0< (k ⊑_≭ (m next) below apart))
   }
+}
 
 ## a prime above `n`: the least divisor of `n ! + 1`, which no number from `1`
 ## up to `n` divideth.
@@ -482,10 +480,9 @@ show let euclid
 
 ## a prime `p` divideth `p choose k` for each `k` above zero and below `p`.
 show let ∣_choose
-  : [p, k: ℕ; primality: p prime; positive: 0 < k; below: k < p;
-    p ∣ (p choose k)]
+  : [p, k: ℕ; primality: p prime; 0<: 0 < k; below: k < p; p ∣ (p choose k)]
   ^ match p, k {
-    _,      0      ^ match positive {},
+    _,      0      ^ match 0< {},
     0,      _ next ^ match below {},
     q next, j next ^ match (q next) euclid ((q next) choose (j next)) (j
       next) primality ((q next) ∣_=

@@ -13,11 +13,11 @@ show +, +_+, zero, zero_+, +_zero, ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·,
 ## whose order is not decidable, cannot measure here.
 show class hath_distance: [A: *; B: * out; *] B monoid_+,
   B order_total_decidable {
-    distance            : [A; A; B],
-    distance_nonnegative: [a, b: A; (zero ⊑ (a distance b)) = yea],
-    distance_self       : [a: A; (a distance a) = zero],
-    distance_zero       : [a, b: A; at_zero: (a distance b) = zero; a = b],
-    distance_commute    : [a, b: A; (a distance b) = (b distance a)],
-    distance_triangle   : [a, b, c: A;
+    distance         : [A; A; B],
+    distance_0≤      : [a, b: A; (zero ⊑ (a distance b)) = yea],
+    distance_self    : [a: A; (a distance a) = zero],
+    distance_zero    : [a, b: A; at_zero: (a distance b) = zero; a = b],
+    distance_commute : [a, b: A; (a distance b) = (b distance a)],
+    distance_triangle: [a, b, c: A;
       ((a distance c) ⊑ ((a distance b) + (b distance c))) = yea]
   }

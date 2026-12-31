@@ -16,7 +16,7 @@ have R continuum
 # the sine and the cosine, the power series whose coefficients go round through
 # zero, one, zero, and minus one, the cosine beginning a place later. each is
 # the derivative of the other, but for a sign.
-let zero_within: [(zero @R) within one] ^ one within_centre one_nonnegative
+let zero_within: [(zero @R) within one] ^ one within_centre one_0≤
 
 ## the coefficients of the sine from its `n`th on, two places at a time.
 let round: [even, odd: R; ℕ; R] ^ {

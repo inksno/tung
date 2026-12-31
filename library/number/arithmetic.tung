@@ -56,10 +56,9 @@ show let factors_are_prime: [n: ℕ; (n factors) are_prime]
 
 ## a factor beside one above `1` is below the product.
 let factor_<
-  : [p, k, n: ℕ; above: 1 < p; positive: 0 < n; made: (p · k) = n;
-    (0 < k) ∧ (k < n)]
+  : [p, k, n: ℕ; above: 1 < p; 0<: 0 < n; made: (p · k) = n; (0 < k) ∧ (k < n)]
   ^ match k {
-    0       ^ match made { =1 ^ match positive {} },
+    0       ^ match made { =1 ^ match 0< {} },
     k′ next ^ match p {
       0       ^ match above {},
       p′ next ^ match p′ {
@@ -75,27 +74,26 @@ let factor_<
   }
 
 let collect_…·
-  : [f, n: ℕ; fits: (n ⊑ f) = yea; positive: 0 < n; ((f collect n) …·) = n]
+  : [f, n: ℕ; fits: (n ⊑ f) = yea; 0<: 0 < n; ((f collect n) …·) = n]
   ^ match f {
-    0       ^ (0 <_self (positive ⊑· fits)) initial,
+    0       ^ (0 <_self (0< ⊑· fits)) initial,
     f′ next ^
       (2 ⊑ n) inspect @𝟚 @{
         c ^ ((c if ((n divisor_least) ‥ (f′ collect (n cofactor))) ∅) …·) = n
       } {
         yea, above ^ match (n divisor_least) factor_< (n cofactor) n ((n
-          divisor_least_prime above) project₀) positive (n
-          divisor_least_∣).·_= {
-            cofactor_positive ⸴ smaller ^
-              ((f′ collect_…· (n cofactor) (smaller ⊑· fits) cofactor_positive)
-                =¨ ((n divisor_least) ·)) =· (n divisor_least_∣).·_=
+          divisor_least_prime above) project₀) 0< (n divisor_least_∣).·_= {
+            cofactor_0< ⸴ smaller ^
+              ((f′ collect_…· (n cofactor) (smaller ⊑· fits) cofactor_0<) =¨
+                ((n divisor_least) ·)) =· (n divisor_least_∣).·_=
           },
-        nay, small ^ 1 ⊑_= n positive (1 <_nay n small)
+        nay, small ^ 1 ⊑_= n 0< (1 <_nay n small)
       }
   }
 
 ## the factors of a number above zero multiply to it.
-show let factors_…·: [n: ℕ; positive: 0 < n; ((n factors) …·) = n]
-  ^ n collect_…· n (n ⊑1) positive
+show let factors_…·: [n: ℕ; 0<: 0 < n; ((n factors) …·) = n]
+  ^ n collect_…· n (n ⊑1) 0<
 
 ## no prime divideth `1`.
 let one_prime: [p: ℕ; primality: p prime; held: p ∣ 1; 𝟘]
@@ -186,13 +184,13 @@ show let unique
 ## its `factors`, which are primes, and any primes with that product are the
 ## same ones, each as often.
 show let fundamental_theorem
-  : [n: ℕ; positive: 0 < n;
+  : [n: ℕ; 0<: 0 < n;
     ((n factors) are_prime) ∧
       ((((n factors) …·) = n) ∧
         [l: ℕ list; l are_prime; (l …·) = n;
           (l to @(ℕ bag)) = ((n factors) to @(ℕ bag))])]
   ^ (
-    let whole ^ n factors_…· positive
+    let whole ^ n factors_…· 0<
     yield (n factors_are_prime) ⸴
       (whole ⸴ {
         l, l_are_prime, equal ^

@@ -41,7 +41,7 @@ let subcover_near
             r ^
               (comatch {
                 main                       ^ r.main,
-                main_positive              ^ r.main_positive,
+                main_0<                    ^ r.main_0<,
                 u law v about low high way ^ comatch {
                   size            ^ 1,
                   _ choice        ^ s.index,

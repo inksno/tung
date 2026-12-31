@@ -9,7 +9,7 @@ bring number/natural.tung
 show +, +_+, zero, zero_+, +_zero, ·, ·_·, one, one_·, ·_one, +_commute, ·_+,
   +_·, zero_·, ·_zero, -, -+, +-, /, /·, ·/, one_≠_zero, zero_/, ·_/, /_·,
   field~·_commute, ≍, ≭, ≍_=, ≍1, ⊑, ⊏, ⊑1, ⊑·, ⊑_=, ⊑_total, ‖, +_-, -_+, ∘,
-  ∘_+, +_∘, ·_∘, one_∘, ‖_nonnegative, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖
+  ∘_+, +_∘, ·_∘, one_∘, ‖_0≤, zero_‖, ‖_zero, -_‖, ∘_‖, +_‖
 
 # a number counted out in `carrier`: `one` added to `zero` that many times.
 let from_ℕ: [@: carrier semiring; ℕ; carrier] ^ {
