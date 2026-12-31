@@ -32,7 +32,7 @@ bizen: [@: B category_set; @F: A ⟶ B; (F cone) concrete B] {
             (g.keep @a))
     }
   },
-  f compose @c @d @e g ^ comatch {
+  f compose @_ @_ @e g ^ comatch {
     main    ^ f.main →· g.main,
     keep @a ^ >{=·,
       f.main →·_→· g.main (e.project @a),
@@ -69,9 +69,9 @@ show let terminal_to_limit
     c factor_→· @a             ^ (l terminal~factor c).keep @a,
     g factor_unique @b h agree ^ (
       let c: F cone ^ comatch {
-        apex              ^ b,
-        project @a        ^ h →· (l.apex.project @a),
-        f natural @a₀ @a₁ ^
+        apex             ^ b,
+        project @a       ^ h →· (l.apex.project @a),
+        f natural @a₀ @_ ^
           (h →·_→· (l.apex.project @a₀) (f F.map)) =·
             ((f l.apex.natural) =¨ (h →·))
       }

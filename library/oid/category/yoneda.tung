@@ -23,7 +23,7 @@ show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
 show let hom_⟶: [@: object category; a: object; object ⟶ *] ^ comatch {
   main       ^ a →,
   g map      ^ _ →· g,
-  →1_map @b  ^ →·_→1 extend,
+  →1_map @_  ^ →·_→1 extend,
   g →·_map h ^ {f ^ (f →·_→· g h) =/} extend
 }
 
@@ -39,7 +39,7 @@ show let lift_⟹
   : [@: object category; @F: object ⟶ *; @a: object; v: a F.main; (a hom_⟶) ⟹ F]
   ^ comatch {
     b main f        ^ f (v lift),
-    g natural @b @c ^ {f ^ (f F.→·_map g) =¨ {e ^ v e}} extend
+    g natural @_ @_ ^ {f ^ (f F.→·_map g) =¨ {e ^ v e}} extend
   }
 
 ## the value that a transformation determineth: its image of `→1`.

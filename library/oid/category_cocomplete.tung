@@ -29,9 +29,9 @@ let turned_cone
   : [@: shape category; @: object category; @F: shape ⟶ (object dual);
     c: F cone; ((F turned) dual_⟶) cone]
   ^ comatch {
-    apex              ^ c.apex,
-    project @a        ^ c.project @((a unmake) unmake),
-    f natural @a₀ @a₁ ^ f c.natural
+    apex            ^ c.apex,
+    project @a      ^ c.project @((a unmake) unmake),
+    f natural @_ @_ ^ f c.natural
   }
 
 ## the dual of a cocomplete category is complete, so a coproduct, a coequaliser,
@@ -41,9 +41,9 @@ bizen: [@: object category_cocomplete; (object dual) category_complete] {
     let l ^ (F turned) hath_colimit
     yield comatch {
       cone ^ comatch {
-        apex              ^ l.apex,
-        project @a        ^ l.project @((a dual~make) dual~make),
-        f natural @a₀ @a₁ ^ f l.natural
+        apex            ^ l.apex,
+        project @a      ^ l.project @((a dual~make) dual~make),
+        f natural @_ @_ ^ f l.natural
       },
       c factor ^ (c turned_cone) l.factor,
       c factor_→· @a ^ (c turned_cone) l.factor_→· @((a dual~make) dual~make),

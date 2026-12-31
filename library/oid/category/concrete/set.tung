@@ -89,8 +89,8 @@ bizen: object category_complete {
     },
     c factor ^ {
       v: c.apex.carrier ^ comatch {
-        a point           ^ v (c.project @a),
-        f natural @a₀ @a₁ ^
+        a point          ^ v (c.project @a),
+        f natural @_ @a₁ ^
           (f c.natural) =¨ {h: [c.apex.carrier; (a₁ F.main).carrier] ^ v h}
       }
     },

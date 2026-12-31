@@ -1,0 +1,294 @@
+bring equal.tung
+bring oid/bicategory.tung
+bring oid/category.tung category
+bring oid/category/concrete/category_functor.tung
+bring oid/category/functor.tung functor
+bring oid/category/natural.tung natural
+bring oid/category_set.tung
+
+# the bicategory of categories, the functors between them, and the natural
+# transformations between those. functors compose associatively only up to
+# their proofs of the laws, so the 2-morphisms that reassociate are `→1` at
+# each object.
+
+## a category whose morphisms form sets: a natural transformation is then
+## known by its components.
+show bundle object: * {
+  carrier  : *,
+  structure: carrier category_set
+}
+
+# a category in a field is not found by search, so what needeth one taketh it
+# as a named input here, and the bicategory passeth the field.
+let between: [@A, @B: *; @_: A category_set; @_: B category_set; *] ^ A ⟶ B
+
+let after
+  : [@A, @B, @C: *; @_: A category_set; @_: B category_set; @_: C category_set;
+    F: A ⟶ B; G: B ⟶ C; A ⟶ C]
+  ^ F functor~⟶· G
+
+let itself: [@A: *; @_: A category_set; A ⟶ A] ^ functor~⟶1
+
+let across: [@A, @B: *; @_: A category_set; @_: B category_set; F, G: A ⟶ B; *]
+  ^ F natural~⟹ G
+
+let still
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B; F natural~⟹ F]
+  ^ F natural~⟹1
+
+let down
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F, @G, @H: A ⟶ B;
+    s: F natural~⟹ G; t: G natural~⟹ H; F natural~⟹ H]
+  ^ s natural~▮ t
+
+let down_still
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F, @G: A ⟶ B;
+    s: F natural~⟹ G; (s natural~▮ (G natural~⟹1)) = s]
+  ^ {a ^ (a s.main) category~→·_→1} category_functor~extend
+
+let still_down
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F, @G: A ⟶ B;
+    s: F natural~⟹ G; ((F natural~⟹1) natural~▮ s) = s]
+  ^ {a ^ (a s.main) category~→1_→·} category_functor~extend
+
+let down_down
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F, @G, @H, @I: A ⟶ B;
+    s: F natural~⟹ G; t: G natural~⟹ H; u: H natural~⟹ I;
+    ((s natural~▮ t) natural~▮ u) = (s natural~▮ (t natural~▮ u))]
+  ^ {a ^ (a s.main) category~→·_→· (a t.main) (a u.main)}
+  category_functor~extend
+
+let beside
+  : [@A, @B, @C: *; @_: A category_set; @_: B category_set; @_: C category_set;
+    @F₀, @F₁: A ⟶ B; @G₀, @G₁: B ⟶ C; s: F₀ natural~⟹ F₁; t: G₀ natural~⟹ G₁;
+    (F₀ functor~⟶· G₀) natural~⟹ (F₁ functor~⟶· G₁)]
+  ^ s natural~▬ t
+
+# the unit laws, whose morphism the goal telleth.
+let hind_unit
+  : [@: A category_set; @a, @b: A; @f: a category~→ b;
+    (f category~→· category~→1) = f]
+  ^ f category~→·_→1
+
+let fore_unit
+  : [@: A category_set; @a, @b: A; @f: a category~→ b;
+    (category~→1 category~→· f) = f]
+  ^ f category~→1_→·
+
+# a functor taketh `→1` to `→1`, whatever `→1` followeth.
+let still_map
+  : [@: A category_set; @: B category_set; G: A ⟶ B; a: A;
+    (((category~→1 @A @ @a) G.map) category~→· category~→1) = category~→1]
+  ^ hind_unit =· (G.→1_map @a)
+
+let still_beside_still
+  : [@A, @B, @C: *; @_: A category_set; @_: B category_set; @_: C category_set;
+    @F: A ⟶ B; @G: B ⟶ C;
+    ((F natural~⟹1) natural~▬ (G natural~⟹1)) = ((F functor~⟶· G) natural~⟹1)]
+  ^ {a ^ G still_map (a F.main)} category_functor~extend
+
+let beside_down
+  : [@A, @B, @C: *; @_: A category_set; @_: B category_set; @_: C category_set;
+    @F₀, @F₁, @F₂: A ⟶ B; @G₀, @G₁, @G₂: B ⟶ C; s₀: F₀ natural~⟹ F₁;
+    s₁: F₁ natural~⟹ F₂; t₀: G₀ natural~⟹ G₁; t₁: G₁ natural~⟹ G₂;
+    ((s₀ natural~▮ s₁) natural~▬ (t₀ natural~▮ t₁)) =
+      ((s₀ natural~▬ t₀) natural~▮ (s₁ natural~▬ t₁))]
+  ^ {a ^ s₀ natural~▮_▬_▮ s₁ t₀ t₁} category_functor~extend
+
+# functors that agree on objects and on morphisms by computation, and differ
+# only in the proofs of their laws, have `→1` at each object between them.
+let gather
+  : [@A, @B, @C, @D: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; F: A ⟶ B; G: B ⟶ C; H: C ⟶ D;
+    ((F functor~⟶· G) functor~⟶· H) natural~⟹ (F functor~⟶· (G functor~⟶· H))]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let scatter
+  : [@A, @B, @C, @D: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; F: A ⟶ B; G: B ⟶ C; H: C ⟶ D;
+    (F functor~⟶· (G functor~⟶· H)) natural~⟹ ((F functor~⟶· G) functor~⟶· H)]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let gather_scatter
+  : [@A, @B, @C, @D: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; F: A ⟶ B; G: B ⟶ C; H: C ⟶ D;
+    ((F gather G H) natural~▮ (F scatter G H)) =
+      (((F functor~⟶· G) functor~⟶· H) natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let scatter_gather
+  : [@A, @B, @C, @D: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; F: A ⟶ B; G: B ⟶ C; H: C ⟶ D;
+    ((F scatter G H) natural~▮ (F gather G H)) =
+      ((F functor~⟶· (G functor~⟶· H)) natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let drop_fore
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    (functor~⟶1 functor~⟶· F) natural~⟹ F]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let add_fore
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    F natural~⟹ (functor~⟶1 functor~⟶· F)]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let drop_fore_add_fore
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    ((F drop_fore) natural~▮ (F add_fore)) =
+      ((functor~⟶1 functor~⟶· F) natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let add_fore_drop_fore
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    ((F add_fore) natural~▮ (F drop_fore)) = (F natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let drop_hind
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    (F functor~⟶· functor~⟶1) natural~⟹ F]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let add_hind
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    F natural~⟹ (F functor~⟶· functor~⟶1)]
+  ^ comatch { a main ^ category~→1, f natural @_ @_ ^ hind_unit =·/ fore_unit }
+
+let drop_hind_add_hind
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    ((F drop_hind) natural~▮ (F add_hind)) =
+      ((F functor~⟶· functor~⟶1) natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let add_hind_drop_hind
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B;
+    ((F add_hind) natural~▮ (F drop_hind)) = (F natural~⟹1)]
+  ^ {a ^ fore_unit} category_functor~extend
+
+let gather_⟹
+  : [@A, @B, @C, @D: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; @F₀, @F₁: A ⟶ B; @G₀, @G₁: B ⟶ C;
+    @H₀, @H₁: C ⟶ D; s: F₀ natural~⟹ F₁; t: G₀ natural~⟹ G₁; u: H₀ natural~⟹ H₁;
+    (((s natural~▬ t) natural~▬ u) natural~▮ (F₁ gather G₁ H₁)) =
+      ((F₀ gather G₀ H₀) natural~▮ (s natural~▬ (t natural~▬ u)))]
+  ^ {
+    a ^ (
+      let p ^ (a s.main) G₀.map
+      let q ^ (a F₁.main) t.main
+      let r ^ ((a F₁.main) G₁.main) u.main
+      yield >{=·,
+        hind_unit,
+        (p H₀.→·_map q) =¨ (_ category~→· r),
+        (p H₀.map) category~→·_→· (q H₀.map) r,
+        fore_unit =/
+      }
+    )
+  } category_functor~extend
+
+let drop_fore_⟹
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F₀, @F₁: A ⟶ B;
+    s: F₀ natural~⟹ F₁;
+    ((((functor~⟶1 @A) natural~⟹1) natural~▬ s) natural~▮ (F₁ drop_fore)) =
+      ((F₀ drop_fore) natural~▮ s)]
+  ^ {a ^ hind_unit =· (F₀.→1_map =¨ (_ category~→· (a s.main)))}
+  category_functor~extend
+
+let drop_hind_⟹
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F₀, @F₁: A ⟶ B;
+    s: F₀ natural~⟹ F₁;
+    ((s natural~▬ ((functor~⟶1 @B) natural~⟹1)) natural~▮ (F₁ drop_hind)) =
+      ((F₀ drop_hind) natural~▮ s)]
+  ^ {a ^ >{=·, hind_unit, hind_unit, fore_unit =/}} category_functor~extend
+
+let gather_pentagon
+  : [@A, @B, @C, @D, @E: *; @_: A category_set; @_: B category_set;
+    @_: C category_set; @_: D category_set; @_: E category_set; F: A ⟶ B;
+    G: B ⟶ C; H: C ⟶ D; I: D ⟶ E;
+    (((F functor~⟶· G) gather H I) natural~▮ (F gather G (H functor~⟶· I))) =
+      (((F gather G H) natural~▬ (I natural~⟹1)) natural~▮
+        ((F gather (G functor~⟶· H) I) natural~▮
+          ((F natural~⟹1) natural~▬ (G gather H I))))]
+  ^ {
+    a ^ (
+      let K ^ G functor~⟶· (H functor~⟶· I)
+      let here ^ ((a F.main) G.main) H.main
+      let x ^ I still_map here
+      let y ^ K still_map (a F.main)
+      yield >{=·,
+        y =¨ {
+          e ^
+            (((category~→1 @D @ @here) I.map) category~→· category~→1)
+              category~→· (category~→1 category~→· e)
+        },
+        x =¨ (_ category~→· (category~→1 category~→· category~→1)),
+        fore_unit
+      } =/
+    )
+  } category_functor~extend
+
+let gather_triangle
+  : [@A, @B, @C: *; @_: A category_set; @_: B category_set; @_: C category_set;
+    F: A ⟶ B; G: B ⟶ C;
+    ((F gather (functor~⟶1 @B) G) natural~▮
+      ((F natural~⟹1) natural~▬ (G drop_fore))) =
+      ((F drop_hind) natural~▬ (G natural~⟹1))]
+  ^ {a ^ >{=·, fore_unit, G still_map (a F.main), (G still_map (a F.main)) =/}}
+  category_functor~extend
+
+bizen: object bicategory {
+  a → b      ^ between @a.carrier @b.carrier @a.structure @b.structure,
+  →1 @a      ^ itself @a.carrier @a.structure,
+  ○ @a @b @c ^
+    after @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure,
+  ⇒ @a @b    ^ across @a.carrier @b.carrier @a.structure @b.structure,
+  ⇒1 @a @b   ^ still @a.carrier @b.carrier @a.structure @b.structure,
+  ▮ @a @b    ^ down @a.carrier @b.carrier @a.structure @b.structure,
+  ⇒1_▮ @a @b ^ still_down @a.carrier @b.carrier @a.structure @b.structure,
+  ▮_⇒1 @a @b ^ down_still @a.carrier @b.carrier @a.structure @b.structure,
+  ▮_▮ @a @b  ^ down_down @a.carrier @b.carrier @a.structure @b.structure,
+  ▬ @a @b @c ^
+    beside @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure,
+  ⇒1_▬_⇒1 @a @b @c ^
+    still_beside_still @a.carrier @b.carrier @c.carrier @a.structure
+      @b.structure @c.structure,
+  ▮_▬_▮ @a @b @c ^
+    beside_down @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure,
+  ○_○ @a @b @c @d ^
+    gather @a.carrier @b.carrier @c.carrier @d.carrier @a.structure @b.structure
+      @c.structure @d.structure,
+  ○_○_back @a @b @c @d ^
+    scatter @a.carrier @b.carrier @c.carrier @d.carrier @a.structure
+      @b.structure @c.structure @d.structure,
+  ○_○_forth_back @a @b @c @d ^
+    gather_scatter @a.carrier @b.carrier @c.carrier @d.carrier @a.structure
+      @b.structure @c.structure @d.structure,
+  ○_○_back_forth @a @b @c @d ^
+    scatter_gather @a.carrier @b.carrier @c.carrier @d.carrier @a.structure
+      @b.structure @c.structure @d.structure,
+  ○_○_⇒ @a @b @c @d ^
+    gather_⟹ @a.carrier @b.carrier @c.carrier @d.carrier @a.structure
+      @b.structure @c.structure @d.structure,
+  →1_○ @a @b ^ drop_fore @a.carrier @b.carrier @a.structure @b.structure,
+  →1_○_back @a @b ^ add_fore @a.carrier @b.carrier @a.structure @b.structure,
+  →1_○_forth_back @a @b ^
+    drop_fore_add_fore @a.carrier @b.carrier @a.structure @b.structure,
+  →1_○_back_forth @a @b ^
+    add_fore_drop_fore @a.carrier @b.carrier @a.structure @b.structure,
+  →1_○_⇒ @a @b ^ drop_fore_⟹ @a.carrier @b.carrier @a.structure @b.structure,
+  ○_→1 @a @b ^ drop_hind @a.carrier @b.carrier @a.structure @b.structure,
+  ○_→1_back @a @b ^ add_hind @a.carrier @b.carrier @a.structure @b.structure,
+  ○_→1_forth_back @a @b ^
+    drop_hind_add_hind @a.carrier @b.carrier @a.structure @b.structure,
+  ○_→1_back_forth @a @b ^
+    add_hind_drop_hind @a.carrier @b.carrier @a.structure @b.structure,
+  ○_→1_⇒ @a @b ^ drop_hind_⟹ @a.carrier @b.carrier @a.structure @b.structure,
+  pentagon @a @b @c @d @e ^
+    gather_pentagon @a.carrier @b.carrier @c.carrier @d.carrier @e.carrier
+      @a.structure @b.structure @c.structure @d.structure @e.structure,
+  triangle @a @b @c ^
+    gather_triangle @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure
+}

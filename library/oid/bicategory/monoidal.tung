@@ -1,0 +1,46 @@
+bring logic/and.tung
+bring oid/bicategory.tung
+bring oid/category.tung category
+bring oid/category/bifunctor.tung
+bring oid/category/monoidal.tung monoidal
+
+# a monoidal category is a bicategory with one object, as a monoid is a
+# category with one.
+
+## the one object of the bicategory whose morphisms are the objects of a
+## monoidal category, composed by `⊗`, and whose 2-morphisms are its morphisms.
+show type deoidify: [@object: *; ⊗: [object; object; object]; unit: object; *] {
+  only: ⊗ deoidify unit
+}
+
+bizen: [@: object monoidal~monoidal ⊗ unit; (⊗ deoidify unit) bicategory] {
+  _ → _                ^ object,
+  →1                   ^ unit,
+  a ○ b                ^ a ⊗ b,
+  a ⇒ b                ^ a category~→ b,
+  _ ⇒1                 ^ category~→1,
+  f ▮ g                ^ f category~→· g,
+  f ⇒1_▮               ^ f category~→1_→·,
+  f ▮_⇒1               ^ f category~→·_→1,
+  f ▮_▮ g h            ^ f category~→·_→· g h,
+  f ▬ g                ^ f bimap g,
+  ⇒1_▬_⇒1              ^ monoidal~→1_map,
+  f₀ ▮_▬_▮ f₁ g₀ g₁    ^ (f₀ ⸴ g₀) monoidal~→·_map (f₁ ⸴ g₁),
+  a ○_○ b c            ^ (monoidal~⊗_⊗ @object @ @ @ @a @b @c).forth,
+  a ○_○_back b c       ^ (monoidal~⊗_⊗ @object @ @ @ @a @b @c).back,
+  a ○_○_forth_back b c ^ (monoidal~⊗_⊗ @object @ @ @ @a @b @c).forth_back,
+  a ○_○_back_forth b c ^ (monoidal~⊗_⊗ @object @ @ @ @a @b @c).back_forth,
+  f ○_○_⇒ g h          ^ f monoidal~⊗_⊗_⟹ g h,
+  a →1_○               ^ (monoidal~unit_⊗ @object @ @ @ @a).forth,
+  a →1_○_back          ^ (monoidal~unit_⊗ @object @ @ @ @a).back,
+  a →1_○_forth_back    ^ (monoidal~unit_⊗ @object @ @ @ @a).forth_back,
+  a →1_○_back_forth    ^ (monoidal~unit_⊗ @object @ @ @ @a).back_forth,
+  f →1_○_⇒             ^ f monoidal~unit_⊗_⟹,
+  a ○_→1               ^ (monoidal~⊗_unit @object @ @ @ @a).forth,
+  a ○_→1_back          ^ (monoidal~⊗_unit @object @ @ @ @a).back,
+  a ○_→1_forth_back    ^ (monoidal~⊗_unit @object @ @ @ @a).forth_back,
+  a ○_→1_back_forth    ^ (monoidal~⊗_unit @object @ @ @ @a).back_forth,
+  f ○_→1_⇒             ^ f monoidal~⊗_unit_⟹,
+  _ pentagon _ _ _     ^ monoidal~pentagon,
+  _ triangle _         ^ monoidal~triangle
+}

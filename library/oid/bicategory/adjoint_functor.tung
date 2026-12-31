@@ -1,0 +1,109 @@
+bring equal.tung
+bring oid/bicategory.tung bicategory
+bring oid/bicategory/adjoint.tung
+bring oid/bicategory/functor.tung functor_bicategory
+bring oid/category.tung
+bring oid/category/adjoint.tung category_adjoint
+bring oid/category/concrete/category_functor.tung category_functor
+bring oid/category/functor.tung
+bring oid/category/natural.tung
+bring oid/category_set.tung
+
+# an adjunction of functors is one in the bicategory of functors: the
+# 2-morphisms that reassociate are `→1` at each object, and fall away.
+
+# categories in fields are named inputs here, as in `functor.tung`.
+let plain
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B; G: B ⟶ A; *]
+  ^ F category_adjoint~⊣ G
+
+# what the two triangle laws of the bicategory are at an object, shortened.
+let short₀
+  : [@: A category_set; @a, @b, @c: A; x: a category~→ b; m: b category~→ b;
+    y: b category~→ c; e: m = category~→1;
+    (category~→1 category~→·
+      ((x category~→· category~→1) category~→·
+        (category~→1 category~→· ((m category~→· y) category~→· category~→1))))
+      = (x category~→· y)]
+  ^ >{=·,
+    ((x category~→· category~→1) category~→·
+      (category~→1 category~→· ((m category~→· y) category~→· category~→1)))
+      category~→1_→·,
+    (x category~→·_→1) =¨
+      (_ category~→·
+        (category~→1 category~→· ((m category~→· y) category~→· category~→1))),
+    (((m category~→· y) category~→· category~→1) category~→1_→·) =¨
+      (x category~→·),
+    ((m category~→· y) category~→·_→1) =¨ (x category~→·),
+    (e =¨ (_ category~→· y)) =¨ (x category~→·),
+    (y category~→1_→·) =¨ (x category~→·)
+  }
+
+let short₁
+  : [@: A category_set; @a, @b, @c: A; x: a category~→ b; y: b category~→ c;
+    (category~→1 category~→·
+      ((category~→1 category~→· x) category~→·
+        (category~→1 category~→·
+          ((y category~→· category~→1) category~→· category~→1)))) =
+      (x category~→· y)]
+  ^ >{=·,
+    ((category~→1 category~→· x) category~→·
+      (category~→1 category~→·
+        ((y category~→· category~→1) category~→· category~→1))) category~→1_→·,
+    (x category~→1_→·) =¨
+      (_ category~→·
+        (category~→1 category~→·
+          ((y category~→· category~→1) category~→· category~→1))),
+    (((y category~→· category~→1) category~→· category~→1) category~→1_→·) =¨
+      (x category~→·),
+    ((y category~→· category~→1) category~→·_→1) =¨ (x category~→·),
+    (y category~→·_→1) =¨ (x category~→·)
+  }
+
+let at₀
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B; G: B ⟶ A;
+    adjoint: F category_adjoint~⊣ G; a: A;
+    (category~→1 category~→·
+      ((((a adjoint.unit.main) F.map) category~→· category~→1) category~→·
+        (category~→1 category~→·
+          ((((category~→1 @B @ @(a F.main)) (G ⟶· F).map) category~→·
+            ((a F.main) adjoint.counit.main)) category~→· category~→1)))) =
+      category~→1]
+  ^ (((a adjoint.unit.main) F.map) short₀
+    ((category~→1 @B @ @(a F.main)) (G ⟶· F).map)
+    ((a F.main) adjoint.counit.main) ((G ⟶· F).→1_map @(a F.main))) =·
+    (adjoint.triangle₀ @a)
+
+let at₁
+  : [@A, @B: *; @_: A category_set; @_: B category_set; F: A ⟶ B; G: B ⟶ A;
+    adjoint: F category_adjoint~⊣ G; b: B;
+    (category~→1 category~→·
+      ((category~→1 category~→· ((b G.main) adjoint.unit.main)) category~→·
+        (category~→1 category~→·
+          ((((b adjoint.counit.main) G.map) category~→· category~→1) category~→·
+            category~→1)))) = category~→1]
+  ^ (((b G.main) adjoint.unit.main) short₁ ((b adjoint.counit.main) G.map)) =·
+    (adjoint.triangle₁ @b)
+
+let join
+  : [@A, @B: *; @_: A category_set; @_: B category_set; @F, @G: A ⟶ B;
+    @s, @t: F ⟹ G; same: [a: A; (a s.main) = (a t.main)]; s = t]
+  ^ same category_functor~extend
+
+## an adjunction of functors between categories whose morphisms form sets, in
+## the bicategory of those categories.
+show let to_⊣
+  : [@A, @B: functor_bicategory~object; F: A bicategory~→ B;
+    G: B bicategory~→ A;
+    adjoint: plain @A.carrier @B.carrier @A.structure @B.structure F G;
+    F adjoint~⊣ @functor_bicategory~object @A @B G]
+  ^ comatch {
+    unit      ^ adjoint.unit,
+    counit    ^ adjoint.counit,
+    triangle₀ ^
+      join @A.carrier @B.carrier @A.structure @B.structure
+        (at₀ @A.carrier @B.carrier @A.structure @B.structure F G adjoint),
+    triangle₁ ^
+      join @B.carrier @A.carrier @B.structure @A.structure
+        (at₁ @A.carrier @B.carrier @A.structure @B.structure F G adjoint)
+  }

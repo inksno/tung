@@ -48,11 +48,11 @@ show let group
 # the group of cosets is not found by search, so a homomorphism into it taketh
 # it as a named input.
 let between
-  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·; *]
+  : [@domain, @codomain: *; @_: domain group_·; @_: codomain group_·; *]
   ^ domain homomorphism codomain
 
 let make
-  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·;
+  : [@domain, @codomain: *; @_: domain group_·; @_: codomain group_·;
     f: [domain; codomain]; keep: [a, b: domain; ((a · b) f) = ((a f) · (b f))];
     domain homomorphism codomain]
   ^ comatch { main ^ f, ·_main ^ keep }

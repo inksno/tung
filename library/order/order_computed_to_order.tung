@@ -8,7 +8,7 @@ bring order/order.tung
 ## the boolean `⊑` and the proposition `≤` of one type agree, so `⊑` decideth
 ## `≤`. both are requirements and not parents, so the class is of the very `⊑`
 ## and `≤` that every other law of the type speaketh of.
-show class ⊑_to_≤: [A: *; @_: A hath_⊑; @_: A order; *] {
+show class ⊑_to_≤: [A: *; @: A hath_⊑; @: A order; *] {
   ⊑_≤: [a, b: A; below: (a ⊑ b) = yea; a ≤ b],
   ≤_⊑: [a, b: A; below: a ≤ b; (a ⊑ b) = yea]
 }

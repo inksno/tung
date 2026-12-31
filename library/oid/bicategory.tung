@@ -1,0 +1,77 @@
+bring equal.tung
+bring oid/category.tung category
+
+## a bicategory, or non-strict 2-category: objects, morphisms between them,
+## and 2-morphisms `⇒` between those. 2-morphisms compose one after another by
+## `▮`, and beside each other by `▬`. the laws that `category` stateth as
+## equalities of morphisms are invertible 2-morphisms here, with `○` for `→·`
+## in their names, each with its `_back`; the 2-morphisms, whose identity is
+## `⇒1`, alone obey equalities.
+show class bicategory: [object: *; *] {
+  → : [object; object; *],
+  →1: [@a: object; a → a],
+  ○ : [@a, @b, @c: object; a → b; b → c; a → c],
+  # the morphisms from `a` to `b` and their 2-morphisms are a category.
+  ⇒   : [@a, @b: object; a → b; a → b; *],
+  ⇒1  : [@a, @b: object; f: a → b; f ⇒ f],
+  ▮   : [@a, @b: object; @f, @g, @h: a → b; f ⇒ g; g ⇒ h; f ⇒ h],
+  ⇒1_▮: [@a, @b: object; @f, @g: a → b; s: f ⇒ g; ((f ⇒1) ▮ s) = s],
+  ▮_⇒1: [@a, @b: object; @f, @g: a → b; s: f ⇒ g; (s ▮ (g ⇒1)) = s],
+  ▮_▮ : [@a, @b: object; @f, @g, @h, @i: a → b; s: f ⇒ g; t: g ⇒ h; u: h ⇒ i;
+    ((s ▮ t) ▮ u) = (s ▮ (t ▮ u))],
+  # composition is a functor of both morphisms.
+  ▬: [@a, @b, @c: object; @f₀, @f₁: a → b; @g₀, @g₁: b → c; f₀ ⇒ f₁; g₀ ⇒ g₁;
+    (f₀ ○ g₀) ⇒ (f₁ ○ g₁)],
+  ⇒1_▬_⇒1: [@a, @b, @c: object; @f: a → b; @g: b → c;
+    ((f ⇒1) ▬ (g ⇒1)) = ((f ○ g) ⇒1)],
+  ▮_▬_▮: [@a, @b, @c: object; @f₀, @f₁, @f₂: a → b; @g₀, @g₁, @g₂: b → c;
+    s₀: f₀ ⇒ f₁; s₁: f₁ ⇒ f₂; t₀: g₀ ⇒ g₁; t₁: g₁ ⇒ g₂;
+    ((s₀ ▮ s₁) ▬ (t₀ ▮ t₁)) = ((s₀ ▬ t₀) ▮ (s₁ ▬ t₁))],
+  # composition is associative up to an invertible 2-morphism.
+  ○_○: [@a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d;
+    ((f ○ g) ○ h) ⇒ (f ○ (g ○ h))],
+  ○_○_back: [@a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d;
+    (f ○ (g ○ h)) ⇒ ((f ○ g) ○ h)],
+  ○_○_forth_back: [@a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d;
+    ((f ○_○ g h) ▮ (f ○_○_back g h)) = (((f ○ g) ○ h) ⇒1)],
+  ○_○_back_forth: [@a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d;
+    ((f ○_○_back g h) ▮ (f ○_○ g h)) = ((f ○ (g ○ h)) ⇒1)],
+  ○_○_⇒: [@a, @b, @c, @d: object; @f₀, @f₁: a → b; @g₀, @g₁: b → c;
+    @h₀, @h₁: c → d; s: f₀ ⇒ f₁; t: g₀ ⇒ g₁; u: h₀ ⇒ h₁;
+    (((s ▬ t) ▬ u) ▮ (f₁ ○_○ g₁ h₁)) = ((f₀ ○_○ g₀ h₀) ▮ (s ▬ (t ▬ u)))],
+  # so is `→1` a unit on either side.
+  →1_○           : [@a, @b: object; f: a → b; (→1 ○ f) ⇒ f],
+  →1_○_back      : [@a, @b: object; f: a → b; f ⇒ (→1 ○ f)],
+  →1_○_forth_back: [@a, @b: object; f: a → b;
+    ((f →1_○) ▮ (f →1_○_back)) = ((→1 ○ f) ⇒1)],
+  →1_○_back_forth: [@a, @b: object; f: a → b;
+    ((f →1_○_back) ▮ (f →1_○)) = (f ⇒1)],
+  →1_○_⇒: [@a, @b: object; @f₀, @f₁: a → b; s: f₀ ⇒ f₁;
+    (((→1 ⇒1) ▬ s) ▮ (f₁ →1_○)) = ((f₀ →1_○) ▮ s)],
+  ○_→1           : [@a, @b: object; f: a → b; (f ○ →1) ⇒ f],
+  ○_→1_back      : [@a, @b: object; f: a → b; f ⇒ (f ○ →1)],
+  ○_→1_forth_back: [@a, @b: object; f: a → b;
+    ((f ○_→1) ▮ (f ○_→1_back)) = ((f ○ →1) ⇒1)],
+  ○_→1_back_forth: [@a, @b: object; f: a → b;
+    ((f ○_→1_back) ▮ (f ○_→1)) = (f ⇒1)],
+  ○_→1_⇒: [@a, @b: object; @f₀, @f₁: a → b; s: f₀ ⇒ f₁;
+    ((s ▬ (→1 ⇒1)) ▮ (f₁ ○_→1)) = ((f₀ ○_→1) ▮ s)],
+  # the two ways to reassociate four morphisms agree, and the two ways to drop
+  # `→1` between two.
+  pentagon: [@a, @b, @c, @d, @e: object; f: a → b; g: b → c; h: c → d; i: d → e;
+    (((f ○ g) ○_○ h i) ▮ (f ○_○ g (h ○ i))) =
+      (((f ○_○ g h) ▬ (i ⇒1)) ▮ ((f ○_○ (g ○ h) i) ▮ ((f ⇒1) ▬ (g ○_○ h i))))],
+  triangle: [@a, @b, @c: object; f: a → b; g: b → c;
+    ((f ○_○ →1 g) ▮ ((f ⇒1) ▬ (g →1_○))) = ((f ○_→1) ▬ (g ⇒1))]
+}
+
+## the category of the morphisms from `a` to `b` and their 2-morphisms.
+show let hom: [@: object bicategory; a, b: object; (a → b) category~category]
+  ^ comatch {
+    →     ^ ⇒,
+    →·    ^ ▮,
+    →·_→· ^ ▮_▮,
+    →1 @f ^ f ⇒1,
+    →1_→· ^ ⇒1_▮,
+    →·_→1 ^ ▮_⇒1
+  }

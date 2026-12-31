@@ -62,7 +62,7 @@ let subcover_near
 show let interval_compact
   : [a, b: R;
     compact_in @((a interval b) member) @((a interval b) topology_part)]
-  ^ {@I: *, f, each_open, covered ^ match (b +- a) decide {
+  ^ {@_: *, f, each_open, covered ^ match (b +- a) decide {
     order inject₀ ^ {
       none ^ {u, v ^ f subcover (a from_to b u v)} halving a b order {
         u, v, w, p, q ^

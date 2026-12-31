@@ -30,7 +30,7 @@ show let make
     },
     c factor               ^ factor @c.apex,
     _ factor_→· @c         ^ match c {},
-    g factor_unique @b h _ ^ (g factor_unique) =·/ (h factor_unique)
+    g factor_unique @_ h _ ^ (g factor_unique) =·/ (h factor_unique)
   }
 
 ## the one morphism from `b` to the apex of a terminal object.

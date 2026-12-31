@@ -15,12 +15,11 @@ show bundle object: * set~object { structure: carrier ring }
 
 # a ring in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
-let between
-  : [@domain, @codomain: *; @fore: domain ring; @hind: codomain ring; *]
+let between: [@domain, @codomain: *; @_: domain ring; @_: codomain ring; *]
   ^ domain homomorphism codomain
 
 let homomorphism_extend
-  : [@domain, @codomain: *; @fore: domain ring; @hind: codomain ring;
+  : [@domain, @codomain: *; @_: domain ring; @_: codomain ring;
     B_is_set: codomain is_set; f, g: domain homomorphism codomain;
     equal: f.main ≡ g.main; f ≡ g]
   ^ {
@@ -38,26 +37,25 @@ let homomorphism_extend
   }
 
 let after
-  : [@domain, @middle, @codomain: *; @first: domain ring; @second: middle ring;
-    @third: codomain ring; f: domain homomorphism middle;
+  : [@domain, @middle, @codomain: *; @_: domain ring; @_: middle ring;
+    @_: codomain ring; f: domain homomorphism middle;
     g: middle homomorphism codomain; domain homomorphism codomain]
   ^ f ring_homomorphism~compose g
 
-let itself: [@domain: *; @first: domain ring; domain homomorphism domain]
+let itself: [@domain: *; @_: domain ring; domain homomorphism domain]
   ^ ring_homomorphism~identity
 
 bizen: object concrete set~object {
   a forget     ^ a.object,
-  a morphism b ^
-    between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
+  a morphism b ^ between @a.carrier @b.carrier @a.structure @b.structure,
   f forget_map ^ f.main,
   agree @a @b  ^
-    b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
-      @(a.structure) @(b.structure),
+    b.carrier_is_set homomorphism_extend @a.carrier @b.carrier @a.structure
+      @b.structure,
   compose @a @b @c ^
-    after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
-      @(c.structure),
-  itself @a     ^ itself @(a.carrier) @(a.structure),
+    after @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure,
+  itself @a     ^ itself @a.carrier @a.structure,
   _ forget_→· _ ^ =1,
   forget_→1     ^ =1
 }

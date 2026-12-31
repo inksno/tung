@@ -17,8 +17,8 @@ show bundle ⟹: [F, G: A ⟶ B; *] {
 
 ## the identity natural transformation.
 show let ⟹1: [F: A ⟶ B; F ⟹ F] ^ comatch {
-  a main            ^ →1,
-  f natural @a₀ @a₁ ^ ((f F.map) →·_→1) =·/ ((f F.map) →1_→·)
+  a main          ^ →1,
+  f natural @_ @_ ^ ((f F.map) →·_→1) =·/ ((f F.map) →1_→·)
 }
 
 ## vertical composition.
@@ -26,12 +26,12 @@ show let ⟹1: [F: A ⟶ B; F ⟹ F] ^ comatch {
 # │       │ │ │
 # │       │ s │
 # │       ╽ ╽ │
-# A ──G─╼ B   s⟹·t
+# A ──G─╼ B   s▮t
 # │       ╿ │ │
 # │       │ t │
 # │       │ ╽ ╽
 # ╰───H───╯
-show let ⟹·: [@F, @G, @H: A ⟶ B; s: F ⟹ G; t: G ⟹ H; F ⟹ H] ^ comatch {
+show let ▮: [@F, @G, @H: A ⟶ B; s: F ⟹ G; t: G ⟹ H; F ⟹ H] ^ comatch {
   a main            ^ (a s.main) →· (a t.main),
   f natural @a₀ @a₁ ^ >{=·,
     ((f F.map) →·_→· (a₁ s.main) (a₁ t.main)) =/,
@@ -46,7 +46,7 @@ show let ⟹·: [@F, @G, @H: A ⟶ B; s: F ⟹ G; t: G ⟹ H; F ⟹ H] ^ comatch
 # ╭───F₀──╮           ╭─F₀⟶·G─╮
 # │       │           │       │
 # │   │   ╽           │   │   ╽
-# A   s   B ──G─╼ C   A  s∙G  C
+# A   s   B ──G─╼ C   A  s▬G  C
 # │   ╽   ╿           │   ╽   ╿
 # │       │           │       │
 # ╰───F₁──╯           ╰─F₁⟶·G─╯
@@ -64,26 +64,26 @@ show let whisker: [@F₀, @F₁: A ⟶ B; s: F₀ ⟹ F₁; G: B ⟶ C; (F₀ �
 #         ╭───G₀──╮   ╭─F⟶·G₀─╮
 #         │       │   │   │   │
 #         ╽   │   ╽   │   │   ╽
-# A ──F─╼ B   t   C   A  F∙t  C
+# A ──F─╼ B   t   C   A  F▬t  C
 #         │   ╽   ╿   │   │   ╿
 #         │       │   │       │
 #         ╰───G₁──╯   ╰─F⟶·G₁─╯
 show let cowhisker
   : [F: A ⟶ B; @G₀, @G₁: B ⟶ C; t: G₀ ⟹ G₁; (F ⟶· G₀) ⟹ (F ⟶· G₁)]
   ^ comatch {
-    a main            ^ (a F.main) t.main,
-    f natural @a₀ @a₁ ^ (f F.map) t.natural
+    a main          ^ (a F.main) t.main,
+    f natural @_ @_ ^ (f F.map) t.natural
   }
 
 ## horizontal composition.
 # ╭───F₀──╮ ╭───G₀──╮   ╭─F₀⟶·G₀╮
 # │       │ │       │   │       │
 # │   │   ╽ │   │   ╽   │   │   ╽
-# A   s    B    t   C   A  s∙t  C
+# A   s    B    t   C   A  s▬t  C
 # │   ╽   ╿ │   ╽   ╿   │   │   ╿
 # │       │ │       │   │       │
 # ╰───F₁──╯ ╰───G₁──╯   ╰─F₁⟶·G₁╯
-show let ∙
+show let ▬
   : [@F₀, @F₁: A ⟶ B; @G₀, @G₁: B ⟶ C; s: F₀ ⟹ F₁; t: G₀ ⟹ G₁;
     (F₀ ⟶· G₀) ⟹ (F₁ ⟶· G₁)]
   ^ comatch {
@@ -104,10 +104,10 @@ show let ∙
   }
 
 ## the interchange law.
-show let ⟹·_∙_⟹·
+show let ▮_▬_▮
   : [@F₀, @F₁, @F₂: A ⟶ B; @G₀, @G₁, @G₂: B ⟶ C; s₀: F₀ ⟹ F₁; s₁: F₁ ⟹ F₂;
     t₀: G₀ ⟹ G₁; t₁: G₁ ⟹ G₂; @a: A;
-    (a ((s₀ ⟹· s₁) ∙ (t₀ ⟹· t₁)).main) = (a ((s₀ ∙ t₀) ⟹· (s₁ ∙ t₁)).main)]
+    (a ((s₀ ▮ s₁) ▬ (t₀ ▮ t₁)).main) = (a ((s₀ ▬ t₀) ▮ (s₁ ▬ t₁)).main)]
   ^ (
     let a_s₀_G₀ ^ (a s₀.main) G₀.map
     let a_s₁_G₀ ^ (a s₁.main) G₀.map

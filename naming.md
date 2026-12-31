@@ -106,11 +106,14 @@ one concept taketh one word across the library:
   `=·`, and `=/` are the proofs of `=`; `≡1`, `≡·`, and `≡/` the paths; `≤1`
   and `≤·`, `⊑1` and `⊑·`, `≈1`, `≈·`, and `≈/`, `<·`, `∣1` and `∣·`, `⤖·`, and
   `≅/` the same of other relations; `→1`, `→·`, and `→/` the morphisms of a
-  category or groupoid, `⟶1` and `⟶·` functors, and `⟹1` and `⟹·` natural
-  transformations. the values that the proofs join are implicit, as in
-  `p ≤· q`. a lemma about them writeth the sign, as `≡·_≡1` and `→/_→·`. where
-  `·` joineth two different relations it standeth between them: `ab <·≤ bc`
-  proveth `a < c` of `a < b` and `b ≤ c`.
+  category or groupoid, `⟶1` and `⟶·` functors, and `⟹1` and `⇒1` the
+  identities of natural transformations and of the 2-morphisms of a bicategory.
+  these two compose in two ways, so each way hath its own sign and no `·`: `▮`
+  vertically and `▬` horizontally. the morphisms of a bicategory compose by `○`,
+  not `→·`, since they associate only up to a 2-morphism. the values that the
+  proofs join are implicit, as in `p ≤· q`. a lemma about them writeth the sign,
+  as `≡·_≡1` and `→/_→·`. where `·` joineth two different relations it standeth
+  between them: `ab <·≤ bc` proveth `a < c` of `a < b` and `b ≤ c`.
 - a relation that a word spelleth hath the words, `_reflect`, `_transit`, and
   `_symmetry`, as `near_transit`, and so doth a law that is no such operation,
   as `-+_transit`, an equation between differences. a private proof that

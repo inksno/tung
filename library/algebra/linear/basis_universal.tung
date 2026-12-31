@@ -70,10 +70,10 @@ let weights_unique
 
 ## the linear map that sendeth each value of the basis `v` as `g` saith.
 show let extend
-  : [@R, @domain, @codomain: *; @fore: R module domain;
-    @hind: R module codomain; domain_is_set: domain is_set; @n: ℕ;
-    v: [n natural_below; domain]; held: (is_basis @R v);
-    g: [n natural_below; codomain]; R homomorphism domain codomain]
+  : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
+    domain_is_set: domain is_set; @n: ℕ; v: [n natural_below; domain];
+    held: (is_basis @R v); g: [n natural_below; codomain];
+    R homomorphism domain codomain]
   ^ (
     let w ^ domain_is_set (weights @R) v held
     let reach ^ domain_is_set (combine_weights @R) v held
@@ -95,21 +95,19 @@ show let extend
   )
 
 show let extend_member
-  : [@R, @domain, @codomain: *; @fore: R module domain;
-    @hind: R module codomain; domain_is_set: domain is_set; @n: ℕ;
-    v: [n natural_below; domain]; held: (is_basis @R v);
-    g: [n natural_below; codomain]; i: n natural_below;
+  : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
+    domain_is_set: domain is_set; @n: ℕ; v: [n natural_below; domain];
+    held: (is_basis @R v); g: [n natural_below; codomain]; i: n natural_below;
     ((i v) (domain_is_set (extend @R) v held g).main) = (i g)]
   ^ ((domain_is_set (weights_unique @R) v held (i v) (n standard i)
     (v combine_standard_at i)) =¨ (combine @R g)) =· (g combine_standard_at i)
 
 ## only one linear map sendeth the values of `v` so.
 show let extend_unique
-  : [@R, @domain, @codomain: *; @fore: R module domain;
-    @hind: R module codomain; domain_is_set: domain is_set;
-    codomain_is_set: codomain is_set; @n: ℕ; v: [n natural_below; domain];
-    held: (is_basis @R v); g: [n natural_below; codomain];
-    f: R homomorphism domain codomain;
+  : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
+    domain_is_set: domain is_set; codomain_is_set: codomain is_set; @n: ℕ;
+    v: [n natural_below; domain]; held: (is_basis @R v);
+    g: [n natural_below; codomain]; f: R homomorphism domain codomain;
     agree: [i: n natural_below; ((i v) f.main) = (i g)]; m: domain;
     (m f.main) = (m (domain_is_set (extend @R) v held g).main)]
   ^ codomain_is_set (span_agree @R) f (domain_is_set (extend @R) v held g) v
@@ -130,8 +128,7 @@ show let places: [n: ℕ; set~object] ^ comatch {
 }
 
 # a module in a field is not found by search, so it is a named input.
-let basis_of
-  : [@R, @M: *; @structure: R module M; @n: ℕ; v: [n natural_below; M]; *]
+let basis_of: [@R, @M: *; @_: R module M; @n: ℕ; v: [n natural_below; M]; *]
   ^ is_basis @R v
 
 ## a basis of `M` is a universal morphism from its places to the functor that
@@ -139,27 +136,25 @@ let basis_of
 show let basis_to_universal
   : [@: R ring; M: R category_module~object; @n: ℕ;
     v: [n natural_below; M.carrier];
-    held: v (basis_of @R @(M.carrier) @(M.structure));
+    held: v (basis_of @R @M.carrier @M.structure);
     (n places) universal (forget_⟶ @(R category_module~object) @set~object)]
   ^ comatch {
     object      ^ M,
     morphism    ^ v,
     factor @N g ^
       M.carrier_is_set
-        (extend @R @(M.carrier) @(N.carrier) @(M.structure) @(N.structure)) v
-        held g,
+        (extend @R @M.carrier @N.carrier @M.structure @N.structure) v held g,
     factor_through @N g ^
       (M.carrier_is_set
-        (extend_member @R @(M.carrier) @(N.carrier) @(M.structure)
-          @(N.structure)) v held g) equal~extend,
+        (extend_member @R @M.carrier @N.carrier @M.structure @N.structure) v
+        held g) equal~extend,
     factor_unique @N g f factoring ^
       f (forget_injective @(R category_module~object))
         (M.carrier_is_set
-          (extend @R @(M.carrier) @(N.carrier) @(M.structure) @(N.structure)) v
-          held g)
+          (extend @R @M.carrier @N.carrier @M.structure @N.structure) v held g)
         ((M.carrier_is_set
-          (extend_unique @R @(M.carrier) @(N.carrier) @(M.structure)
-            @(N.structure)) N.carrier_is_set v held g f {
-              i ^ factoring =¨ {h: [n natural_below; N.carrier] ^ i h}
-            }) equal~extend)
+          (extend_unique @R @M.carrier @N.carrier @M.structure @N.structure)
+          N.carrier_is_set v held g f {
+            i ^ factoring =¨ {h: [n natural_below; N.carrier] ^ i h}
+          }) equal~extend)
   }

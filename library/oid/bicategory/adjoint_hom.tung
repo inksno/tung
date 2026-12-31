@@ -1,0 +1,51 @@
+bring equal.tung
+bring oid/bicategory.tung bicategory
+bring oid/bicategory/adjoint.tung adjoint
+bring oid/bicategory/coherence.tung
+bring oid/category.tung category
+bring oid/category/adjoint.tung category_adjoint
+bring oid/category/functor.tung functor
+
+have object bicategory~bicategory
+
+# a category that `hom` maketh is not found by search, so what needeth one
+# taketh it as a named input.
+let between: [@A, @B: *; @_: A category~category; @_: B category~category; *]
+  ^ A functor~⟶ B
+
+let pair
+  : [@A, @B: *; @A_category: A category~category;
+    @B_category: B category~category; F: between @A @B @A_category @B_category;
+    G: between @B @A @B_category @A_category; *]
+  ^ F category_adjoint~⊣ G
+
+## composing with `f` is a functor of the morphisms from `x`.
+show let after
+  : [@a, @b: object; f: a bicategory~→ b; x: object;
+    between @(x bicategory~→ a) @(x bicategory~→ b) @(x hom a) @(x hom b)]
+  ^ comatch {
+    h main     ^ h ○ f,
+    s map      ^ s ▬ (f ⇒1),
+    →1_map     ^ ⇒1_▬_⇒1,
+    s →·_map t ^ (s hind_▮ t f) =/
+  }
+
+## an adjunction `f ⊣ g` in any bicategory maketh composing with `f` and with
+## `g` adjoint functors, between the morphisms from `x` to `a` and those to `b`.
+## so all that `oid/category/adjoint.tung` proveth holdeth of them: the
+## transposes `♭` and `♯` take `(h ○ f) ⇒ k` to `h ⇒ (k ○ g)` and back, and
+## composing with `g` keepeth limits.
+show let hom_⊣
+  : [@a, @b: object; @f: a bicategory~→ b; @g: b bicategory~→ a;
+    adjoint: f adjoint~⊣ g; x: object;
+    pair @(x bicategory~→ a) @(x bicategory~→ b) @(x hom a) @(x hom b)
+      (f after x) (g after x)]
+  ^ comatch {
+    unit   ^ comatch { h main ^ adjoint lift h, s natural ^ adjoint lift_⇒ s },
+    counit ^ comatch {
+      k main    ^ adjoint lower k,
+      s natural ^ adjoint lower_⇒ s
+    },
+    triangle₀ @h ^ adjoint lift_lower h,
+    triangle₁ @k ^ adjoint lower_lift k
+  }

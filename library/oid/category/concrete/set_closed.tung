@@ -48,7 +48,7 @@ show let ⇨: [a, b: object; object] ^ comatch {
   carrier_is_set ^ b.carrier_is_set function_is_set
 }
 
-bizen: object bifunctor object object ⊗ {
+bizen: ⊗ bifunctor {
   (f ⸴ g) map (a ⸴ b) ^ (a f) ⸴ (b g),
   →1_map              ^ =1,
   _ →·_map _          ^ =1

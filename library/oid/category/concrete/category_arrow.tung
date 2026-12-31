@@ -38,7 +38,7 @@ bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B;
               g.along)
       }
     },
-    f compose @u @v @w g ^ comatch {
+    f compose @u @_ @_ g ^ comatch {
       main  ^ f.main →· g.main,
       along ^ >{=·,
         (f.main F.→·_map g.main) =¨ (u.morphism →·),

@@ -1,0 +1,155 @@
+bring equal.tung
+bring oid/bicategory.tung
+bring oid/bicategory/coherence.tung
+
+have object bicategory
+
+## an adjunction between the morphisms `f` and `g`. in the bicategory of
+## functors it is an adjunction of functors, and in that of a monoidal category
+## the two are objects dual to each other.
+show bundle ⊣: [@a, @b: object; f: a → b; g: b → a; *] {
+  unit     : →1 ⇒ (f ○ g),
+  counit   : (g ○ f) ⇒ →1,
+  triangle₀: ((f →1_○_back) ▮
+    ((unit ▬ (f ⇒1)) ▮ ((f ○_○ g f) ▮ (((f ⇒1) ▬ counit) ▮ (f ○_→1))))) =
+    (f ⇒1),
+  triangle₁: ((g ○_→1_back) ▮
+    (((g ⇒1) ▬ unit) ▮ ((g ○_○_back f g) ▮ ((counit ▬ (g ⇒1)) ▮ (g →1_○))))) =
+    (g ⇒1)
+}
+
+## the unit beside `h`: composing with `f`, then `g`, is reached from `h`.
+show let lift
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object; h: x → a;
+    h ⇒ ((h ○ f) ○ g)]
+  ^ (h ○_→1_back) ▮ (((h ⇒1) ▬ adjoint.unit) ▮ (h ○_○_back f g))
+
+## the counit beside `k`: composing with `g`, then `f`, leadeth back to `k`.
+show let lower
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object; k: x → b;
+    ((k ○ g) ○ f) ⇒ k]
+  ^ (k ○_○ g f) ▮ (((k ⇒1) ▬ adjoint.counit) ▮ (k ○_→1))
+
+## both are natural.
+show let lift_⇒
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object;
+    @h₀, @h₁: x → a; s: h₀ ⇒ h₁;
+    (s ▮ (adjoint lift h₁)) = ((adjoint lift h₀) ▮ ((s ▬ (f ⇒1)) ▬ (g ⇒1)))]
+  ^ (
+    let last ^ h₁ ○_○_back f g
+    let unit ^ (h₀ ⇒1) ▬ adjoint.unit
+    yield >{=·,
+      ((s ○_→1_back_⇒) =/) swap (((h₁ ⇒1) ▬ adjoint.unit) ▮ last),
+      ((s cross adjoint.unit) swap last) =¨ ((h₀ ○_→1_back) ▮),
+      ((⇒1_▬_⇒1 =/) =¨ (s ▬)) =¨ {e ^ (h₀ ○_→1_back) ▮ (unit ▮ (e ▮ last))},
+      ((s ○_○_back_⇒ (f ⇒1) (g ⇒1)) =/) =¨ {e ^ (h₀ ○_→1_back) ▮ (unit ▮ e)},
+      (h₀ ○_→1_back) ▮_gather unit (h₀ ○_○_back f g) ((s ▬ (f ⇒1)) ▬ (g ⇒1))
+    }
+  )
+
+show let lower_⇒
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object;
+    @k₀, @k₁: x → b; s: k₀ ⇒ k₁;
+    (((s ▬ (g ⇒1)) ▬ (f ⇒1)) ▮ (adjoint lower k₁)) = ((adjoint lower k₀) ▮ s)]
+  ^ (
+    let counit₁ ^ (k₁ ⇒1) ▬ adjoint.counit
+    let counit₀ ^ (k₀ ⇒1) ▬ adjoint.counit
+    yield >{=·,
+      (s ○_○_⇒ (g ⇒1) (f ⇒1)) swap (counit₁ ▮ (k₁ ○_→1)),
+      (⇒1_▬_⇒1 =¨ (s ▬)) =¨ {e ^ (k₀ ○_○ g f) ▮ (e ▮ (counit₁ ▮ (k₁ ○_→1)))},
+      ((s cross adjoint.counit) swap (k₁ ○_→1)) =¨ ((k₀ ○_○ g f) ▮),
+      (s ○_→1_⇒) =¨ {e ^ (k₀ ○_○ g f) ▮ (counit₀ ▮ e)},
+      (k₀ ○_○ g f) ▮_gather counit₀ (k₀ ○_→1) s
+    }
+  )
+
+## the triangle laws beside `h` and `k`.
+show let lift_lower
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object; h: x → a;
+    (((adjoint lift h) ▬ (f ⇒1)) ▮ (adjoint lower (h ○ f))) = ((h ○ f) ⇒1)]
+  ^ (
+    let unit ^ adjoint.unit
+    let counit ^ adjoint.counit
+    let p₀ ^ (h ○_→1_back) ▬ (f ⇒1)
+    let p₁ ^ ((h ⇒1) ▬ unit) ▬ (f ⇒1)
+    let end ^ (h ○ f) ○_→1
+    let q₀ ^ (h ⇒1) ▬ (unit ▬ (f ⇒1))
+    let q₁ ^ (h ⇒1) ▬ (f ○_○ g f)
+    yield >{=·,
+      (h ○_→1_back) hind_spread ((h ⇒1) ▬ unit) (h ○_○_back f g) f
+        (adjoint lower (h ○ f)),
+      ((h pentagon_hind f g f) swap ((((h ○ f) ⇒1) ▬ counit) ▮ end)) =¨ {
+        e ^ p₀ ▮ (p₁ ▮ e)
+      },
+      (q₁ ▮_▮ (h ○_○_back f (g ○ f)) ((((h ○ f) ⇒1) ▬ counit) ▮ end)) =¨ {
+        e ^ p₀ ▮ (p₁ ▮ ((h ○_○ (f ○ g) f) ▮ e))
+      },
+      ((⇒1_▬_⇒1 =/) =¨ (_ ▬ counit)) =¨ {
+        e ^
+          p₀ ▮
+            (p₁ ▮
+              ((h ○_○ (f ○ g) f) ▮ (q₁ ▮ ((h ○_○_back f (g ○ f)) ▮ (e ▮ end)))))
+      },
+      (((h ⇒1) ○_○_back_⇒ (f ⇒1) counit) swap end) =¨ {
+        e ^ p₀ ▮ (p₁ ▮ ((h ○_○ (f ○ g) f) ▮ (q₁ ▮ e)))
+      },
+      (h triangle_hind_back f) =¨ {
+        e ^
+          p₀ ▮
+            (p₁ ▮
+              ((h ○_○ (f ○ g) f) ▮ (q₁ ▮ (((h ⇒1) ▬ ((f ⇒1) ▬ counit)) ▮ e))))
+      },
+      (((h ⇒1) ○_○_⇒ unit (f ⇒1)) swap
+        (q₁ ▮ (((h ⇒1) ▬ ((f ⇒1) ▬ counit)) ▮ ((h ⇒1) ▬ (f ○_→1))))) =¨ (p₀ ▮),
+      (h triangle_unit f) onward
+        (q₀ ▮ (q₁ ▮ (((h ⇒1) ▬ ((f ⇒1) ▬ counit)) ▮ ((h ⇒1) ▬ (f ○_→1))))),
+      h fore_collapse (f →1_○_back) (unit ▬ (f ⇒1)) (f ○_○ g f)
+        ((f ⇒1) ▬ counit) (f ○_→1),
+      adjoint.triangle₀ =¨ ((h ⇒1) ▬),
+      ⇒1_▬_⇒1
+    }
+  )
+
+show let lower_lift
+  : [@a, @b: object; @f: a → b; @g: b → a; adjoint: f ⊣ g; @x: object; k: x → b;
+    ((adjoint lift (k ○ g)) ▮ ((adjoint lower k) ▬ (g ⇒1))) = ((k ○ g) ⇒1)]
+  ^ (
+    let unit ^ adjoint.unit
+    let counit ^ adjoint.counit
+    let start ^ (k ○ g) ○_→1_back
+    let p₀ ^ ((k ○ g) ⇒1) ▬ unit
+    let p₁ ^ (k ○ g) ○_○_back f g
+    let r₀ ^ (k ○_○ g f) ▬ (g ⇒1)
+    let r₁ ^ ((k ⇒1) ▬ counit) ▬ (g ⇒1)
+    let r₂ ^ (k ○_→1) ▬ (g ⇒1)
+    let q₀ ^ (k ⇒1) ▬ ((g ⇒1) ▬ unit)
+    let q₁ ^ (k ⇒1) ▬ (g ○_○_back f g)
+    let q₂ ^ (k ⇒1) ▬ (counit ▬ (g ⇒1))
+    let q₃ ^ (k ⇒1) ▬ (g →1_○)
+    yield >{=·,
+      (start ▮_gather p₀ p₁ ((adjoint lower k) ▬ (g ⇒1))) =/,
+      ((((k ○_○ g f) hind_▮ (((k ⇒1) ▬ counit) ▮ (k ○_→1)) g) =/) =·
+        (((((k ⇒1) ▬ counit) hind_▮ (k ○_→1) g) =/) =¨ (r₀ ▮))) =¨ {
+          e ^ start ▮ (p₀ ▮ (p₁ ▮ e))
+        },
+      ((k pentagon_fore g f g) swap (r₁ ▮ r₂)) =¨ {e ^ start ▮ (p₀ ▮ e)},
+      (q₁ ▮_▮ (k ○_○_back (g ○ f) g) (r₁ ▮ r₂)) =¨ {
+        e ^ start ▮ (p₀ ▮ ((k ○_○ g (f ○ g)) ▮ e))
+      },
+      (((k ⇒1) ○_○_back_⇒ counit (g ⇒1)) swap r₂) =¨ {
+        e ^ start ▮ (p₀ ▮ ((k ○_○ g (f ○ g)) ▮ (q₁ ▮ e)))
+      },
+      (k triangle_back g) =¨ {
+        e ^ start ▮ (p₀ ▮ ((k ○_○ g (f ○ g)) ▮ (q₁ ▮ (q₂ ▮ e))))
+      },
+      ((⇒1_▬_⇒1 =/) =¨ (_ ▬ unit)) =¨ {
+        e ^ start ▮ (e ▮ ((k ○_○ g (f ○ g)) ▮ (q₁ ▮ (q₂ ▮ q₃))))
+      },
+      (((k ⇒1) ○_○_⇒ (g ⇒1) unit) swap (q₁ ▮ (q₂ ▮ q₃))) =¨ (start ▮),
+      (k triangle_hind_unit g) onward (q₀ ▮ (q₁ ▮ (q₂ ▮ q₃))),
+      k fore_collapse (g ○_→1_back) ((g ⇒1) ▬ unit) (g ○_○_back f g)
+        (counit ▬ (g ⇒1)) (g →1_○),
+      adjoint.triangle₁ =¨ ((k ⇒1) ▬),
+      ⇒1_▬_⇒1
+    }
+  )

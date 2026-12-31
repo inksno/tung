@@ -1,0 +1,310 @@
+bring equal.tung
+bring oid/bicategory.tung
+
+have object bicategory
+
+# equations between 2-morphisms that hold in every bicategory, and the steps
+# that prove more of them.
+
+# composites of 2-morphisms are kept bracketed as `p ▮ (q ▮ (r ▮ …))`, so a step
+# rewriteth the first one or two and leaveth the rest.
+
+## an equation used at the head of a longer composite: two become one.
+show let onward
+  : [@a, @b: object; @f, @g, @h, @i: a → b; @p: f ⇒ g; @q: g ⇒ h; @r: f ⇒ h;
+    e: (p ▮ q) = r; k: h ⇒ i; (p ▮ (q ▮ k)) = (r ▮ k)]
+  ^ ((p ▮_▮ q k) =/) =· (e =¨ (_ ▮ k))
+
+## an equation used at the head of a longer composite: two become two.
+show let swap
+  : [@a, @b: object; @f, @g, @g′, @h, @i: a → b; @p: f ⇒ g; @q: g ⇒ h;
+    @r: f ⇒ g′; @s: g′ ⇒ h; e: (p ▮ q) = (r ▮ s); k: h ⇒ i;
+    (p ▮ (q ▮ k)) = (r ▮ (s ▮ k))]
+  ^ (e onward k) =· (r ▮_▮ s k)
+
+## a 2-morphism that `p′` undoeth is cancelled before others.
+show let fore_cancel
+  : [@a, @b: object; @f, @g, @h: a → b; @p: f ⇒ g; @p′: g ⇒ f;
+    undo: (p′ ▮ p) = (g ⇒1); @q, @r: g ⇒ h; same: (p ▮ q) = (p ▮ r); q = r]
+  ^ >{=·,
+    (q ⇒1_▮) =/,
+    (undo onward q) =/,
+    same =¨ (p′ ▮),
+    undo onward r,
+    r ⇒1_▮
+  }
+
+## a 2-morphism that `p′` undoeth is cancelled after others.
+show let hind_cancel
+  : [@a, @b: object; @f, @g, @h: a → b; @p: g ⇒ h; @p′: h ⇒ g;
+    undo: (p ▮ p′) = (g ⇒1); @q, @r: f ⇒ g; same: (q ▮ p) = (r ▮ p); q = r]
+  ^ >{=·,
+    (q ▮_⇒1) =/,
+    (undo =/) =¨ (q ▮),
+    (q ▮_▮ p p′) =/,
+    same =¨ (_ ▮ p′),
+    r ▮_▮ p p′,
+    undo =¨ (r ▮),
+    r ▮_⇒1
+  }
+
+## composing with the morphism `i` keepeth `▮`, on either side.
+show let hind_▮
+  : [@a, @b, @c: object; @f, @g, @h: a → b; s: f ⇒ g; t: g ⇒ h; i: b → c;
+    ((s ▬ (i ⇒1)) ▮ (t ▬ (i ⇒1))) = ((s ▮ t) ▬ (i ⇒1))]
+  ^ ((s ▮_▬_▮ t (i ⇒1) (i ⇒1)) =/) =· (((i ⇒1) ⇒1_▮) =¨ ((s ▮ t) ▬))
+
+show let fore_▮
+  : [@a, @b, @c: object; @f, @g, @h: b → c; i: a → b; s: f ⇒ g; t: g ⇒ h;
+    (((i ⇒1) ▬ s) ▮ ((i ⇒1) ▬ t)) = ((i ⇒1) ▬ (s ▮ t))]
+  ^ (((i ⇒1) ▮_▬_▮ (i ⇒1) s t) =/) =· (((i ⇒1) ⇒1_▮) =¨ (_ ▬ (s ▮ t)))
+
+## three bracketed together out of four in a row.
+show let ▮_gather
+  : [@a, @b: object; @f, @g, @h, @i, @j: a → b; p: f ⇒ g; q: g ⇒ h; r: h ⇒ i;
+    k: i ⇒ j; (p ▮ (q ▮ (r ▮ k))) = ((p ▮ (q ▮ r)) ▮ k)]
+  ^ (((q ▮_▮ r k) =/) =¨ (p ▮)) =· ((p ▮_▮ (q ▮ r) k) =/)
+
+## composing with the identity morphism telleth 2-morphisms apart.
+show let fore_same
+  : [@a, @b: object; @f, @g: a → b; s, t: f ⇒ g;
+    same: ((→1 ⇒1) ▬ s) = ((→1 ⇒1) ▬ t); s = t]
+  ^ (f →1_○_back_forth) fore_cancel >{=·,
+    (s →1_○_⇒) =/,
+    same =¨ (_ ▮ (g →1_○)),
+    t →1_○_⇒
+  }
+
+show let hind_same
+  : [@a, @b: object; @f, @g: a → b; s, t: f ⇒ g;
+    same: (s ▬ (→1 ⇒1)) = (t ▬ (→1 ⇒1)); s = t]
+  ^ (f ○_→1_back_forth) fore_cancel >{=·,
+    (s ○_→1_⇒) =/,
+    same =¨ (_ ▮ (g ○_→1)),
+    t ○_→1_⇒
+  }
+
+## 2-morphisms that undo each other do so beside a morphism.
+show let hind_undo
+  : [@a, @b, @c: object; @f, @g: a → b; @s: f ⇒ g; @t: g ⇒ f;
+    undo: (s ▮ t) = (f ⇒1); i: b → c;
+    ((s ▬ (i ⇒1)) ▮ (t ▬ (i ⇒1))) = ((f ○ i) ⇒1)]
+  ^ >{=·, s hind_▮ t i, undo =¨ (_ ▬ (i ⇒1)), ⇒1_▬_⇒1}
+
+## the triangle with the identity morphism first, where the class's own hath it
+## between the two: it followeth from the class's laws (kelly), so no instance
+## need prove it.
+show let triangle_fore
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    ((→1 ○_○ f g) ▮ ((f ○ g) →1_○)) = ((f →1_○) ▬ (g ⇒1))]
+  ^ (
+    let i: a → a ^ →1
+    let α ^ i ○_○ f g
+    let fore ^ (i ○_○ i f) ▬ (g ⇒1)
+    let middle ^ i ○_○ (i ○ f) g
+    let apart ^ (i ○ i) ○_○ f g
+    let lose ^ (i ⇒1) ▬ ((f ○ g) →1_○)
+    yield (α ▮ ((f ○ g) →1_○)) fore_same ((f →1_○) ▬ (g ⇒1))
+      ((i ○_○_back_forth (i ○ f) g) fore_cancel
+        (((i ○_○_back_forth i f) hind_undo g) fore_cancel >{=·,
+          ((i fore_▮ α ((f ○ g) →1_○)) =/) =¨ {e ^ fore ▮ (middle ▮ e)},
+          fore ▮_gather middle ((i ⇒1) ▬ α) lose,
+          ((i pentagon i f g) =/) =¨ (_ ▮ lose),
+          apart ▮_▮ (i ○_○ i (f ○ g)) lose,
+          (i triangle (f ○ g)) =¨ (apart ▮),
+          (⇒1_▬_⇒1 =/) =¨ {e ^ apart ▮ ((i ○_→1) ▬ e)},
+          ((i ○_→1) ○_○_⇒ (f ⇒1) (g ⇒1)) =/,
+          (((i triangle f) =/) =¨ (_ ▬ (g ⇒1))) =¨ (_ ▮ α),
+          (((i ○_○ i f) hind_▮ ((i ⇒1) ▬ (f →1_○)) g) =/) =¨ (_ ▮ α),
+          fore ▮_▮ (((i ⇒1) ▬ (f →1_○)) ▬ (g ⇒1)) α,
+          ((i ⇒1) ○_○_⇒ (f →1_○) (g ⇒1)) =¨ (fore ▮)
+        }))
+  )
+
+## the triangle with the identity morphism last.
+show let triangle_hind
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    ((f ○_○ g →1) ▮ ((f ⇒1) ▬ (g ○_→1))) = ((f ○ g) ○_→1)]
+  ^ (
+    let i: c → c ^ →1
+    let α ^ f ○_○ g i
+    let hind ^ α ▬ (i ⇒1)
+    let middle ^ f ○_○ (g ○ i) i
+    let apart ^ (f ○ g) ○_○ i i
+    let lose ^ (f ⇒1) ▬ ((g ⇒1) ▬ (i →1_○))
+    yield (α ▮ ((f ⇒1) ▬ (g ○_→1))) hind_same ((f ○ g) ○_→1)
+      ((f ○_○_forth_back g i) hind_cancel >{=·,
+        ((α hind_▮ ((f ⇒1) ▬ (g ○_→1)) i) =/) =¨ (_ ▮ α),
+        hind ▮_▮ (((f ⇒1) ▬ (g ○_→1)) ▬ (i ⇒1)) α,
+        ((f ⇒1) ○_○_⇒ (g ○_→1) (i ⇒1)) =¨ (hind ▮),
+        (((g triangle i) =/) =¨ ((f ⇒1) ▬)) =¨ {e ^ hind ▮ (middle ▮ e)},
+        ((f fore_▮ (g ○_○ i i) ((g ⇒1) ▬ (i →1_○))) =/) =¨ {
+          e ^ hind ▮ (middle ▮ e)
+        },
+        hind ▮_gather middle ((f ⇒1) ▬ (g ○_○ i i)) lose,
+        ((f pentagon g i i) =/) =¨ (_ ▮ lose),
+        apart ▮_▮ (f ○_○ g (i ○ i)) lose,
+        (((f ⇒1) ○_○_⇒ (g ⇒1) (i →1_○)) =/) =¨ (apart ▮),
+        (⇒1_▬_⇒1 =¨ (_ ▬ (i →1_○))) =¨ {e ^ apart ▮ (e ▮ α)},
+        (apart ▮_▮ (((f ○ g) ⇒1) ▬ (i →1_○)) α) =/,
+        ((f ○ g) triangle i) =¨ (_ ▮ α)
+      })
+  )
+
+show let fore_undo
+  : [@a, @b, @c: object; @f, @g: b → c; @s: f ⇒ g; @t: g ⇒ f;
+    undo: (s ▮ t) = (f ⇒1); i: a → b;
+    (((i ⇒1) ▬ s) ▮ ((i ⇒1) ▬ t)) = ((i ○ f) ⇒1)]
+  ^ >{=·, i fore_▮ s t, undo =¨ ((i ⇒1) ▬), ⇒1_▬_⇒1}
+
+## 2-morphisms beside each other may be done in either order.
+show let cross
+  : [@a, @b, @c: object; @f₀, @f₁: a → b; @g₀, @g₁: b → c; s: f₀ ⇒ f₁;
+    t: g₀ ⇒ g₁;
+    ((s ▬ (g₀ ⇒1)) ▮ ((f₁ ⇒1) ▬ t)) = (((f₀ ⇒1) ▬ t) ▮ (s ▬ (g₁ ⇒1)))]
+  ^ >{=·,
+    (s ▮_▬_▮ (f₁ ⇒1) (g₀ ⇒1) t) =/,
+    (s ▮_⇒1) =¨ (_ ▬ ((g₀ ⇒1) ▮ t)),
+    (t ⇒1_▮) =¨ (s ▬),
+    ((t ▮_⇒1) =/) =¨ (s ▬),
+    ((s ⇒1_▮) =/) =¨ (_ ▬ (t ▮ (g₁ ⇒1))),
+    (f₀ ⇒1) ▮_▬_▮ s t (g₁ ⇒1)
+  }
+
+## a square between invertible 2-morphisms, turned round.
+show let turn
+  : [@a, @b: object; @f₀, @f₁, @g₀, @g₁: a → b; @q₀: f₀ ⇒ g₀; @q₀′: g₀ ⇒ f₀;
+    @q₁: f₁ ⇒ g₁; @q₁′: g₁ ⇒ f₁; u: f₀ ⇒ f₁; v: g₀ ⇒ g₁; e: (u ▮ q₁) = (q₀ ▮ v);
+    undo₀: (q₀′ ▮ q₀) = (g₀ ⇒1); undo₁: (q₁ ▮ q₁′) = (f₁ ⇒1);
+    (q₀′ ▮ u) = (v ▮ q₁′)]
+  ^ >{=·,
+    ((u ▮_⇒1) =/) =¨ (q₀′ ▮),
+    ((undo₁ =/) =¨ (u ▮)) =¨ (q₀′ ▮),
+    (e swap q₁′) =¨ (q₀′ ▮),
+    undo₀ onward (v ▮ q₁′),
+    (v ▮ q₁′) ⇒1_▮
+  }
+
+## a composite beside a morphism, spread out before `k`.
+show let hind_spread
+  : [@a, @b, @c: object; @f, @g, @h, @i: a → b; @j: a → c; p: f ⇒ g; q: g ⇒ h;
+    r: h ⇒ i; l: b → c; k: (i ○ l) ⇒ j;
+    (((p ▮ (q ▮ r)) ▬ (l ⇒1)) ▮ k) =
+      ((p ▬ (l ⇒1)) ▮ ((q ▬ (l ⇒1)) ▮ ((r ▬ (l ⇒1)) ▮ k)))]
+  ^ >{=·,
+    ((p hind_▮ (q ▮ r) l) =/) =¨ (_ ▮ k),
+    (((q hind_▮ r l) =/) =¨ ((p ▬ (l ⇒1)) ▮)) =¨ (_ ▮ k),
+    ((p ▬ (l ⇒1)) ▮_gather (q ▬ (l ⇒1)) (r ▬ (l ⇒1)) k) =/
+  }
+
+## five 2-morphisms beside one morphism, gathered.
+show let fore_collapse
+  : [@a, @b, @c: object; @f, @g, @h, @i, @j, @k: b → c; l: a → b; p: f ⇒ g;
+    q: g ⇒ h; r: h ⇒ i; s: i ⇒ j; t: j ⇒ k;
+    (((l ⇒1) ▬ p) ▮
+      (((l ⇒1) ▬ q) ▮ (((l ⇒1) ▬ r) ▮ (((l ⇒1) ▬ s) ▮ ((l ⇒1) ▬ t))))) =
+      ((l ⇒1) ▬ (p ▮ (q ▮ (r ▮ (s ▮ t)))))]
+  ^ >{=·,
+    (l fore_▮ s t) =¨ {e ^ ((l ⇒1) ▬ p) ▮ (((l ⇒1) ▬ q) ▮ (((l ⇒1) ▬ r) ▮ e))},
+    (l fore_▮ r (s ▮ t)) =¨ {e ^ ((l ⇒1) ▬ p) ▮ (((l ⇒1) ▬ q) ▮ e)},
+    (l fore_▮ q (r ▮ (s ▮ t))) =¨ (((l ⇒1) ▬ p) ▮),
+    l fore_▮ p (q ▮ (r ▮ (s ▮ t)))
+  }
+
+## the laws turned round are natural too.
+show let ○_→1_back_⇒
+  : [@a, @b: object; @f₀, @f₁: a → b; s: f₀ ⇒ f₁;
+    ((f₀ ○_→1_back) ▮ (s ▬ (→1 ⇒1))) = (s ▮ (f₁ ○_→1_back))]
+  ^ (s ▬ (→1 ⇒1)) turn s (s ○_→1_⇒) (f₀ ○_→1_back_forth) (f₁ ○_→1_forth_back)
+
+show let ○_○_back_⇒
+  : [@a, @b, @c, @d: object; @f₀, @f₁: a → b; @g₀, @g₁: b → c; @h₀, @h₁: c → d;
+    s: f₀ ⇒ f₁; t: g₀ ⇒ g₁; u: h₀ ⇒ h₁;
+    ((f₀ ○_○_back g₀ h₀) ▮ ((s ▬ t) ▬ u)) =
+      ((s ▬ (t ▬ u)) ▮ (f₁ ○_○_back g₁ h₁))]
+  ^ ((s ▬ t) ▬ u) turn (s ▬ (t ▬ u)) (s ○_○_⇒ t u) (f₀ ○_○_back_forth g₀ h₀)
+    (f₁ ○_○_forth_back g₁ h₁)
+
+## the triangles, solved for a 2-morphism turned round.
+show let triangle_unit
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    (((f ○_→1_back) ▬ (g ⇒1)) ▮ (f ○_○ →1 g)) = ((f ⇒1) ▬ (g →1_○_back))]
+  ^ ((g →1_○_forth_back) fore_undo f) hind_cancel >{=·,
+    ((f ○_→1_back) ▬ (g ⇒1)) ▮_▮ (f ○_○ →1 g) ((f ⇒1) ▬ (g →1_○)),
+    (f triangle g) =¨ (((f ○_→1_back) ▬ (g ⇒1)) ▮),
+    (f ○_→1_back_forth) hind_undo g,
+    ((g →1_○_back_forth) fore_undo f) =/
+  }
+
+show let triangle_hind_unit
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    (((f ○ g) ○_→1_back) ▮ (f ○_○ g →1)) = ((f ⇒1) ▬ (g ○_→1_back))]
+  ^ ((g ○_→1_forth_back) fore_undo f) hind_cancel >{=·,
+    ((f ○ g) ○_→1_back) ▮_▮ (f ○_○ g →1) ((f ⇒1) ▬ (g ○_→1)),
+    (f triangle_hind g) =¨ (((f ○ g) ○_→1_back) ▮),
+    (f ○ g) ○_→1_back_forth,
+    ((g ○_→1_back_forth) fore_undo f) =/
+  }
+
+show let triangle_back
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    ((f ○_○_back →1 g) ▮ ((f ○_→1) ▬ (g ⇒1))) = ((f ⇒1) ▬ (g →1_○))]
+  ^ (((f triangle g) =/) =¨ ((f ○_○_back →1 g) ▮)) =·
+    (((f ○_○_back_forth →1 g) onward ((f ⇒1) ▬ (g →1_○))) =·
+      (((f ⇒1) ▬ (g →1_○)) ⇒1_▮))
+
+show let triangle_hind_back
+  : [@a, @b, @c: object; f: a → b; g: b → c;
+    ((f ○_○_back g →1) ▮ ((f ○ g) ○_→1)) = ((f ⇒1) ▬ (g ○_→1))]
+  ^ (((f triangle_hind g) =/) =¨ ((f ○_○_back g →1) ▮)) =·
+    (((f ○_○_back_forth g →1) onward ((f ⇒1) ▬ (g ○_→1))) =·
+      (((f ⇒1) ▬ (g ○_→1)) ⇒1_▮))
+
+## the pentagon, solved for a 2-morphism turned round.
+show let pentagon_hind
+  : [@a, @b, @c, @d, @e: object; f: a → b; g: b → c; h: c → d; i: d → e;
+    (((f ○_○_back g h) ▬ (i ⇒1)) ▮ ((f ○ g) ○_○ h i)) =
+      ((f ○_○ (g ○ h) i) ▮ (((f ⇒1) ▬ (g ○_○ h i)) ▮ (f ○_○_back g (h ○ i))))]
+  ^ (
+    let hind ^ (f ○_○_back g h) ▬ (i ⇒1)
+    let p ^ f ○_○ (g ○ h) i
+    let q ^ (f ⇒1) ▬ (g ○_○ h i)
+    let last ^ f ○_○ g (h ○ i)
+    yield (f ○_○_forth_back g (h ○ i)) hind_cancel >{=·,
+      hind ▮_▮ ((f ○ g) ○_○ h i) last,
+      (f pentagon g h i) =¨ (hind ▮),
+      ((f ○_○_back_forth g h) hind_undo i) onward (p ▮ q),
+      (p ▮ q) ⇒1_▮,
+      ((q ▮_⇒1) =/) =¨ (p ▮),
+      ((f ○_○_back_forth g (h ○ i)) =/) =¨ {e ^ p ▮ (q ▮ e)},
+      p ▮_gather q (f ○_○_back g (h ○ i)) last
+    }
+  )
+
+show let pentagon_fore
+  : [@a, @b, @c, @d, @e: object; f: a → b; g: b → c; h: c → d; i: d → e;
+    (((f ○ g) ○_○_back h i) ▮ ((f ○_○ g h) ▬ (i ⇒1))) =
+      ((f ○_○ g (h ○ i)) ▮
+        (((f ⇒1) ▬ (g ○_○_back h i)) ▮ (f ○_○_back (g ○ h) i)))]
+  ^ (
+    let hind ^ (f ○_○ g h) ▬ (i ⇒1)
+    let apart ^ (f ○ g) ○_○ h i
+    let last ^ f ○_○ g (h ○ i)
+    let p ^ f ○_○ (g ○ h) i
+    let q ^ (f ⇒1) ▬ (g ○_○ h i)
+    let p′ ^ f ○_○_back (g ○ h) i
+    let q′ ^ (f ⇒1) ▬ (g ○_○_back h i)
+    yield ((f ○ g) ○_○_back_forth h i) fore_cancel >{=·,
+      ((f ○ g) ○_○_forth_back h i) onward hind,
+      hind ⇒1_▮,
+      (hind ▮_⇒1) =/,
+      ((f ○_○_forth_back (g ○ h) i) =/) =¨ (hind ▮),
+      (((p′ ⇒1_▮) =/) =¨ (p ▮)) =¨ (hind ▮),
+      ((((g ○_○_forth_back h i) fore_undo f) onward p′) =/) =¨ {
+        e ^ hind ▮ (p ▮ e)
+      },
+      hind ▮_gather p q (q′ ▮ p′),
+      ((f pentagon g h i) =/) =¨ (_ ▮ (q′ ▮ p′)),
+      apart ▮_▮ last (q′ ▮ p′)
+    }
+  )

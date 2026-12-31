@@ -9,47 +9,46 @@ bring order/monotone.tung
 # `lattice_complete_classical.tung` giveth.
 
 # a value that `f` taketh no higher.
-bundle closed: [@_: carrier lattice_complete; f: [carrier; carrier]; *] {
+bundle closed: [@: carrier lattice_complete; f: [carrier; carrier]; *] {
   main  : carrier,
   main_≤: (main f) ≤ main
 }
 
 # a value that `f` taketh no lower.
-bundle coclosed: [@_: carrier lattice_complete; f: [carrier; carrier]; *] {
+bundle coclosed: [@: carrier lattice_complete; f: [carrier; carrier]; *] {
   main  : carrier,
   ≤_main: main ≤ (main f)
 }
 
 ## the meet of every value that `f` taketh no higher.
-show let least: [@_: carrier lattice_complete; f: [carrier; carrier]; carrier]
+show let least: [@: carrier lattice_complete; f: [carrier; carrier]; carrier]
   ^ {a: f closed ^ a.main} ⨅
 
 ## the join of every value that `f` taketh no lower.
-show let greatest
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; carrier]
+show let greatest: [@: carrier lattice_complete; f: [carrier; carrier]; carrier]
   ^ {a: f coclosed ^ a.main} ⨆
 
 ## induction: a value that `f` taketh no higher is at least the least.
 show let least_≤
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     below: (a f) ≤ a; (f least) ≤ a]
   ^ {a: f closed ^ a.main} ⨅_≤ (comatch { main ^ a, main_≤ ^ below })
 
 ## coinduction: a value that `f` taketh no lower is at most the greatest.
 show let ≤_greatest
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     above: a ≤ (a f); a ≤ (f greatest)]
   ^ {a: f coclosed ^ a.main} ≤_⨆ (comatch { main ^ a, ≤_main ^ above })
 
 let least_fixed_≤
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     ((f least) f) ≤ (f least)]
   ^ {a: f closed ^ a.main} ≤_⨅ ((f least) f) {
     a ^ ((f least) keep a.main (f least_≤ a.main a.main_≤)) ≤· a.main_≤
   }
 
 let ≤_greatest_fixed
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     (f greatest) ≤ ((f greatest) f)]
   ^ {a: f coclosed ^ a.main} ⨆_≤ ((f greatest) f) {
     a ^ a.≤_main ≤· (a.main keep (f greatest) (f ≤_greatest a.main a.≤_main))
@@ -57,7 +56,7 @@ let ≤_greatest_fixed
 
 ## a monotone function hath a least fixed point.
 show let least_fixed
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     ((f least) f) = (f least)]
   ^ ((f least) f) ≤_= (f least) (f least_fixed_≤ keep)
     (f least_≤ ((f least) f)
@@ -65,7 +64,7 @@ show let least_fixed
 
 ## a monotone function hath a greatest fixed point.
 show let greatest_fixed
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; keep: f monotone;
     ((f greatest) f) = (f greatest)]
   ^ ((f greatest) f) ≤_= (f greatest)
     (f ≤_greatest ((f greatest) f)
@@ -74,11 +73,11 @@ show let greatest_fixed
 
 ## every fixed point lieth between the least and the greatest.
 show let least_≤_fixed
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     fixed: (a f) = a; (f least) ≤ a]
   ^ f least_≤ a (fixed rewrite @carrier @(a f) @a @((a f) ≤) ((a f) ≤1))
 
 show let fixed_≤_greatest
-  : [@_: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
+  : [@: carrier lattice_complete; f: [carrier; carrier]; a: carrier;
     fixed: (a f) = a; a ≤ (f greatest)]
   ^ f ≤_greatest a (fixed rewrite @carrier @(a f) @a @(_ ≤ (a f)) ((a f) ≤1))

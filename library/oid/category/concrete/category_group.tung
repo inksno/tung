@@ -15,11 +15,11 @@ show bundle object: * set~object { structure: carrier group_· }
 # a group in a field is not found by search, so what needeth one taketh it as
 # a named input here, and the category passeth the field.
 let between
-  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·; *]
+  : [@domain, @codomain: *; @_: domain group_·; @_: codomain group_·; *]
   ^ domain homomorphism codomain
 
 let homomorphism_extend
-  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·;
+  : [@domain, @codomain: *; @_: domain group_·; @_: codomain group_·;
     B_is_set: codomain is_set; f, g: domain homomorphism codomain;
     equal: f.main ≡ g.main; f ≡ g]
   ^ {
@@ -33,27 +33,25 @@ let homomorphism_extend
   }
 
 let after
-  : [@domain, @middle, @codomain: *; @first: domain group_·;
-    @second: middle group_·; @third: codomain group_·;
-    f: domain homomorphism middle; g: middle homomorphism codomain;
-    domain homomorphism codomain]
+  : [@domain, @middle, @codomain: *; @_: domain group_·; @_: middle group_·;
+    @_: codomain group_·; f: domain homomorphism middle;
+    g: middle homomorphism codomain; domain homomorphism codomain]
   ^ f group_homomorphism~compose g
 
-let itself: [@domain: *; @first: domain group_·; domain homomorphism domain]
+let itself: [@domain: *; @_: domain group_·; domain homomorphism domain]
   ^ group_homomorphism~identity
 
 bizen: object concrete set~object {
   a forget     ^ a.object,
-  a morphism b ^
-    between @(a.carrier) @(b.carrier) @(a.structure) @(b.structure),
+  a morphism b ^ between @a.carrier @b.carrier @a.structure @b.structure,
   f forget_map ^ f.main,
   agree @a @b  ^
-    b.carrier_is_set homomorphism_extend @(a.carrier) @(b.carrier)
-      @(a.structure) @(b.structure),
+    b.carrier_is_set homomorphism_extend @a.carrier @b.carrier @a.structure
+      @b.structure,
   compose @a @b @c ^
-    after @(a.carrier) @(b.carrier) @(c.carrier) @(a.structure) @(b.structure)
-      @(c.structure),
-  itself @a     ^ itself @(a.carrier) @(a.structure),
+    after @a.carrier @b.carrier @c.carrier @a.structure @b.structure
+      @c.structure,
+  itself @a     ^ itself @a.carrier @a.structure,
   _ forget_→· _ ^ =1,
   forget_→1     ^ =1
 }

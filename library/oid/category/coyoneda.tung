@@ -15,7 +15,7 @@ show let to_⟶: [@: object category; F: [object; *]; object ⟶ *] ^ comatch {
   g map     ^ {v make f ^ v make (f →· g)},
   →1_map @a ^ {c: F coyoneda a ^ match c { v make f ^ (f →·_→1) =¨ (v make) }}
     extend,
-  f →·_map @a @b @c g ^ {
+  f →·_map @a @_ @_ g ^ {
     d: F coyoneda a ^ match d { v make e ^ ((e →·_→· f g) =/) =¨ (v make) }
   } extend
 }

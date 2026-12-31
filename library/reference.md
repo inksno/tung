@@ -477,14 +477,44 @@ meanings is shown by neither.
   the category of sets is univalent, and so is the dual of a univalent
   category. `*` is not, being no `category_set`, and a kleisli category may have
   isomorphic objects that differ. groups, rings, and modules have no bizen yet.
+- `oid/bicategory.tung` holdeth the class `bicategory`, a non-strict 2-category:
+  it addeth 2-morphisms `⇒` between morphisms, with the identity `⇒1`, and with
+  `▮` along one pair of objects and `▬` across two. its morphisms have the
+  identity `→1` and compose by `○`, and `○_○`, `→1_○`, and `○_→1` are invertible
+  2-morphisms, where `category`'s `→·_→·`, `→1_→·`, and `→·_→1` are equalities;
+  only 2-morphisms obey equalities. there is no strict class: a strict one would
+  ask that two composites of morphisms be equal, and every later law of
+  2-morphisms would have to be carried along that equality. composites of
+  functors differ in their
+  proofs of the laws, so they do not reassociate by computation. the 2-morphisms
+  are members of the class, not a category in a field, since a category in a
+  field is not found by search; `hom` giveth that category of the morphisms from
+  `a` to `b`. `bicategory/functor.tung` holdeth the bicategory of the categories
+  whose morphisms form sets, functors, and natural transformations, and
+  `bicategory/monoidal.tung` that of one object, `⊗ deoidify unit`, whose
+  morphisms are the objects of a monoidal category.
+- `bicategory/coherence.tung` holdeth the equations of 2-morphisms that every
+  bicategory hath, as the triangles with `→1` first and last, and the steps that
+  prove more; a monoidal category hath them through `⊗ deoidify unit`.
+  `bicategory/adjoint.tung` holdeth the adjunction `f ⊣ g` of any bicategory, and
+  `hom_⊣` of `adjoint_hom.tung` maketh of it an ordinary `⊣` between the
+  morphisms from `x` to `a` and those to `b`. so a theorem of adjunctions is
+  proved once, for categories, in `oid/category/adjoint.tung`, and a bicategory
+  hath it through `hom_⊣`. `to_⊣` of `adjoint_functor.tung` goeth from functors to
+  the bicategory. `⊣`, `monad`, and `equivalent` of `oid/category/` are not stated
+  by the bicategory of functors, since they serve `*` too, which is no
+  `category_set`, and their proofs at each object need no reassociating.
+- a dual theorem of adjunctions is proved by `dual_⊣`, which turneth an
+  adjunction round: so are `⊣_comonad`, `keep_colimit`, and
+  `counit_couniversal`.
 - composition is `·` after the arrow it composeth. morphisms of a category
   compose with `semigroupoid`'s `→·`, and `△` composeth them from the other
   side. functions are the morphisms of the category `*`, so `A → B` is `[A; B]`
   and they compose with `→·` too; `combinator.tung` hath neither arrow nor
   composition of its own. `(_ → R)` is the functions into `R`. where `→` or `→·`
   standeth alone, `@(*)` nameth the category. functors compose with `⟶·`, and natural
-  transformations with `⟹·` along one pair of categories, vertically, and with
-  `∙` across two, horizontally.
+  transformations with `▮` along one pair of categories, vertically, and with
+  `▬` across two, horizontally.
 - a functor is a value, as a homomorphism is: `F: A ⟶ B` carrieth
   `F.main`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,

@@ -44,7 +44,7 @@ show let ⟹_is_set: [F, G: A ⟶ B; (F ⟹ G) is_set] ^ {
 
 bizen: [(A ⟶ B) semigroupoid] {
   →           ^ ⟹,
-  →·          ^ ⟹·,
+  →·          ^ ▮,
   s →·_→· t u ^ {a ^ (a s.main) →·_→· (a t.main) (a u.main)} extend
 }
 

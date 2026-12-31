@@ -362,7 +362,7 @@ let ·_one: [l: carrier coefficients; (l · one) agreeth l] ^ {
 }
 
 ## the polynomials over a commutative ring.
-show let polynomial: [carrier: *; @given: carrier ring_commutative; *]
+show let polynomial: [carrier: *; @: carrier ring_commutative; *]
   ^ (carrier coefficients) quotient agreeth
 
 bizen: [((carrier coefficients) quotient agreeth) hath_+] {

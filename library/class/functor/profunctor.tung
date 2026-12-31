@@ -31,7 +31,7 @@ bizen: (→ @*) profunctor {
 ## first input is a dual type, unwrapped, so it is a value, not a bizen.
 show let to_bifunctor
   : [⇸: [*; *; *]; @: ⇸ profunctor;
-    (* dual) bifunctor * * {A, B ^ (A unmake) ⇸ B}]
+    {A: * dual, B: * ^ (A unmake) ⇸ B} bifunctor]
   ^ comatch {
     f map ^ {thing ^ thing dimap (f project₀) (f project₁)},
     →1_map @A @B ^ {thing: (A unmake) ⇸ B ^ thing →1_dimap} extend,

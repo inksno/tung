@@ -867,7 +867,7 @@ let able_odd: [n: ℕ; ((n double) next) (able @R)] ^ {
           (((n ↑_one) =¨ ((one -) ·)) =·
             (>{‥, (one @(R complex)), ∅} solve ((one -) · one) (one -) =1)))
     let first: (k ↑ i) = (i · (n ↑ (one -))) ^ n odd_↑ i (one -) unit_square
-    let second: (k ↑ (i -)) = ((i -) · (n ↑ (one -)))
+    let other: (k ↑ (i -)) = ((i -) · (n ↑ (one -)))
       ^ n odd_↑ (i -) (one -) below
     yield match n (sign @R) {
       equal inject₀ ^
@@ -876,13 +876,13 @@ let able_odd: [n: ℕ; ((n double) next) (able @R)] ^ {
             (first =·
               ((equal =¨ (i ·)) =· (>{‥, i, ∅} solve (v₀ · one) v₀ =1))))
           (c probe k each (i -) (i -)
-            (second =·
+            (other =·
               ((equal =¨ ((i -) ·)) =·
                 (>{‥, i, ∅} solve ((v₀ -) · one) (v₀ -) =1)))),
       equal inject₁ ^
         c four hind fore
           (c probe k each (i -) i
-            (second =·
+            (other =·
               ((equal =¨ ((i -) ·)) =·
                 (>{‥, i, ∅} solve ((v₀ -) · (one -)) v₀ =1))))
           (c probe k each i (i -)
@@ -1104,16 +1104,16 @@ let descent
     let u ^ (g + ((s +i zero) · v)) ‖
     let main: <{+, x, x, s · (w + w), t · u} 0≤
       ^ t cancel t_0< (held as (c lean g v s t))
-    let first: (w + w) ≤ ((c ‖) + (v ‖)) ^ ((c +- v) ‖_0≤) as ((c apart v) =/)
-    let second: u ≤ >{+, (g ‖) + (g ‖), (s · s) · (v ‖), (s · s) · (v ‖)}
+    let w_≤: (w + w) ≤ ((c ‖) + (v ‖)) ^ ((c +- v) ‖_0≤) as ((c apart v) =/)
+    let u_≤: u ≤ >{+, (g ‖) + (g ‖), (s · s) · (v ‖), (s · s) · (v ‖)}
       ^ (g ‖_+ ((s +i zero) · v)) as
         ((s scale v) =¨ {n ^ <{+, g ‖, g ‖, n + n} +- u})
     let short: ((one +- (s · s)) · (v ‖)) 0≤
       ^ ((s_small add (s_0≤ multiply s_small)) as
         (>{‥, s, ∅} solve ((one +- v₀) + (v₀ · (one +- v₀))) (one +- (v₀ · v₀))
           =1)) multiply (v ‖_0≤)
-    let third: u ≤ <{+, g ‖, g ‖, e + e}
-      ^ ((second add (bound add bound)) add (short add short)) as
+    let u_≤_e: u ≤ <{+, g ‖, g ‖, e + e}
+      ^ ((u_≤ add (bound add bound)) add (short add short)) as
         (>{‥, g ‖, e, u, v ‖, s, ∅} solve
           (((>{+, v₀ + v₀, (v₄ · v₄) · v₃, (v₄ · v₄) · v₃} +- v₂) +
             ((v₁ +- v₃) + (v₁ +- v₃))) +
@@ -1121,9 +1121,9 @@ let descent
           (((v₀ + v₀) + (v₁ + v₁)) +- v₂) =1)
     yield
       (main add
-        ((s_0≤ multiply (first add bound)) add
+        ((s_0≤ multiply (w_≤ add bound)) add
           ((t_small multiply ((g + ((s +i zero) · v)) ‖_0≤)) add
-            (s_0≤ multiply third)))) as
+            (s_0≤ multiply u_≤_e)))) as
       (>{‥, x, w, u, s, t, e, c ‖, v ‖, g ‖, ∅} solve
         (<{+, v₀, v₀, v₃ · (v₁ + v₁), v₄ · v₂} +
           ((v₃ · (((v₆ + v₇) +- (v₁ + v₁)) + (v₅ +- v₇))) +

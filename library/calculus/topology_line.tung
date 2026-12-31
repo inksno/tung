@@ -141,7 +141,7 @@ show let below_open: [P: [R; truth]; m: R; (P below m) (P topology_part).open]
   }
 
 show let continuous_in
-  : [@A, @B: *; @fore: A topology; @hind: B topology; f: [A; B]; *]
+  : [@A, @B: *; @_: A topology; @_: B topology; f: [A; B]; *]
   ^ f topology~continuous
 
 ## a function of the line, on the interval from `a` to `b`.
@@ -222,9 +222,9 @@ show let open_to_continuous
   }
 
 ## that a topology that is given is compact, and that it is hausdorff.
-show let compact_in: [@A: *; @given: A topology; *] ^ A compact
+show let compact_in: [@A: *; @_: A topology; *] ^ A compact
 
-show let hausdorff_in: [@A: *; @given: A topology; *] ^ A hausdorff
+show let hausdorff_in: [@A: *; @_: A topology; *] ^ A hausdorff
 
 let make: [@A: *; P: [A; truth]; a: A; held: (a P).main; P member] ^ comatch {
   main ^ a,

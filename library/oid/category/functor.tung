@@ -25,6 +25,6 @@ show let ⟶·
 show let ⟶1: [@: A category; A ⟶ A] ^ comatch {
   a main       ^ a,
   h map        ^ h,
-  →1_map @a    ^ =1,
+  →1_map @_    ^ =1,
   h₀ →·_map h₁ ^ =1
 }

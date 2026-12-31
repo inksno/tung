@@ -1,6 +1,9 @@
 bring equal.tung
 bring oid/category.tung
+bring oid/category/colimit.tung colimit
 bring oid/category/cone.tung
+bring oid/category/couniversal.tung couniversal
+bring oid/category/dual.tung
 bring oid/category/functor.tung
 bring oid/category/limit.tung
 bring oid/category/natural.tung
@@ -89,9 +92,9 @@ show let ♯_→·
 ## mapping by `G` keepeth a cone over the diagram `D`.
 let keep_cone: [@: C category; @G: B ⟶ A; @D: C ⟶ B; s: D cone; (D ⟶· G) cone]
   ^ comatch {
-    apex              ^ (s.apex G.main),
-    project @c        ^ (s.project @c) G.map,
-    f natural @c₀ @c₁ ^
+    apex             ^ (s.apex G.main),
+    project @c       ^ (s.project @c) G.map,
+    f natural @c₀ @_ ^
       ((s.project @c₀) G.→·_map (f D.map)) =/· ((f s.natural) =¨ G.map)
   }
 
@@ -101,9 +104,9 @@ show let keep_limit
     (D ⟶· G) limit]
   ^ (
     let lower: [s: (D ⟶· G) cone; D cone] ^ comatch {
-      apex              ^ (s.apex F.main),
-      project @c        ^ (s.project @c) ♭ @adjoint,
-      f natural @c₀ @c₁ ^
+      apex             ^ (s.apex F.main),
+      project @c       ^ (s.project @c) ♭ @adjoint,
+      f natural @c₀ @_ ^
         (adjoint ♭_→· (s.project @c₀) (f D.map)) =/·
           ((f s.natural) =¨ (_ ♭ @adjoint))
     }
@@ -115,7 +118,7 @@ show let keep_limit
         ((s lower) l.factor_→· @c) =¨ (_ ♯ @adjoint),
         adjoint ♭_♯ (s.project @c)
       },
-      g factor_unique @m h agree ^ >{=·,
+      g factor_unique @_ h agree ^ >{=·,
         (adjoint ♭_♯ g) =/,
         ((g ♭ @adjoint) l.factor_unique (h ♭ @adjoint) {
           @c ^ >{=·,
@@ -137,8 +140,35 @@ show let unit_universal
   ^ comatch {
     object                         ^ (a F.main),
     morphism                       ^ (a adjoint.unit.main),
-    f factor @b                    ^ f ♭ @adjoint,
-    f factor_through @b            ^ adjoint ♭_♯ f,
-    f factor_unique @b g factoring ^
+    f factor @_                    ^ f ♭ @adjoint,
+    f factor_through @_            ^ adjoint ♭_♯ f,
+    f factor_unique @_ g factoring ^
       (adjoint ♯_♭ g) =/· (factoring =¨ (_ ♭ @adjoint))
   }
+
+## an adjunction turned round is an adjunction between the duals, whose unit is
+## the counit. so each theorem above hath a dual, proved by this alone.
+show let dual_⊣: [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; (G dual_⟶) ⊣ (F dual_⟶)]
+  ^ comatch {
+    unit ^ comatch {
+      b main          ^ (b unmake) adjoint.counit.main,
+      f natural @_ @_ ^ (f adjoint.counit.natural) =/
+    },
+    counit ^ comatch {
+      a main          ^ (a unmake) adjoint.unit.main,
+      f natural @_ @_ ^ (f adjoint.unit.natural) =/
+    },
+    triangle₀ @b ^ adjoint.triangle₁ @(b unmake),
+    triangle₁ @a ^ adjoint.triangle₀ @(a unmake)
+  }
+
+## the fore functor of an adjunction keepeth colimits.
+show let keep_colimit
+  : [@: C category; @F: A ⟶ B; @G: B ⟶ A; @D: C ⟶ A; adjoint: F ⊣ G;
+    l: D colimit~colimit; (D ⟶· F) colimit~colimit]
+  ^ (adjoint dual_⊣) keep_limit l
+
+## each counit is a universal morphism from the fore functor to `b`.
+show let counit_couniversal
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @b: B; b couniversal~couniversal F]
+  ^ (adjoint dual_⊣) unit_universal

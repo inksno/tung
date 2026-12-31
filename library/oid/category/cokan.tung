@@ -11,6 +11,6 @@ show let cokan
     @extension: b ⟶ c; unit: h ⟹ (f ⟶· extension); *]
   ^ (f dual_⟶) kan (h dual_⟶)
     (comatch (((f dual_⟶) ⟶· (extension dual_⟶)) ⟹ (h dual_⟶)) {
-      o main            ^ (o unmake) unit.main,
-      m natural @o₀ @o₁ ^ (m unit.natural) =/
+      o main          ^ (o unmake) unit.main,
+      m natural @_ @_ ^ (m unit.natural) =/
     })

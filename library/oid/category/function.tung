@@ -25,7 +25,7 @@ show let ∧_⊣_→: [@R: *; ((R ∧) to_⟶) ⊣ ((R →) to_⟶)] ^ comatch {
   unit   ^ comatch { _ main a ^ _ ⸴ a, f natural @A @B ^ =1 },
   counit ^ comatch {
     _ main (r ⸴ f)  ^ r f,
-    f natural @A @B ^ {p: R ∧ (R → A) ^ match p { _ ⸴ _ ^ =1 }} extend
+    f natural @A @_ ^ {p: R ∧ (R → A) ^ match p { _ ⸴ _ ^ =1 }} extend
   },
   triangle₀ @A ^ {p: R ∧ A ^ match p { _ ⸴ _ ^ =1 }} extend,
   triangle₁ @B ^ {f: R → B ^ =1} extend
@@ -74,7 +74,7 @@ show let ∨_coproduct: [@A, @B: *; A coproduct B]
 show let to_monad: [@: F monad~monad; (F to_⟶) category_monad~monad] ^ comatch {
   unit ^ comatch {
     A main          ^ {a: A ^ a unit},
-    f natural @A @B ^ {
+    f natural @A @_ ^ {
       a: A ^ >{=·,
         (a unit_bind {b ^ (b f) unit}) =/,
         (((a unit) ¨_¨ f unit) =/) =¨ flat,
@@ -84,7 +84,7 @@ show let to_monad: [@: F monad~monad; (F to_⟶) category_monad~monad] ^ comatch
   },
   flat ^ comatch {
     A main          ^ {m: (A F) F ^ m flat},
-    f natural @A @B ^ {
+    f natural @A @_ ^ {
       m: (A F) F ^ >{=·,
         ((({b: A F ^ ((b ¨_¨ f unit) =¨ flat) =/· ((b ¨ f) ¨_unit_flat)} extend)
           =/) =¨ (m ¨)) =¨ flat,

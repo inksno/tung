@@ -5,8 +5,8 @@ bring oid/category.tung
 bring oid/category/product.tung
 
 ## bifunctor.
-show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
-  @_: C category; F: [A; B; C]; *] {
+show class bifunctor: [@: A category; @: B category; @: C category;
+  F: [A; B; C]; *] {
     map: [@a₀, @a₁: A; @b₀, @b₁: B; (a₀ ⸴ b₀) → (a₁ ⸴ b₁);
       (a₀ F b₀) → (a₁ F b₁)],
     →1_map: [@a: A; @b: B; ((→1 @(A ∧ B) @ @(a ⸴ b)) map) = →1],
@@ -16,13 +16,13 @@ show class bifunctor: [A, B, C: *; @_: A category; @_: B category;
 
 ## `f` beside `g`: their pair, mapped.
 show let bimap
-  : [@: A category; @: B category; @: C category; @: A bifunctor B C F;
-    @a₀, @a₁: A; @b₀, @b₁: B; f: a₀ → a₁; g: b₀ → b₁; (a₀ F b₀) → (a₁ F b₁)]
+  : [@: A category; @: B category; @: C category; @: F bifunctor; @a₀, @a₁: A;
+    @b₀, @b₁: B; f: a₀ → a₁; g: b₀ → b₁; (a₀ F b₀) → (a₁ F b₁)]
   ^ (f ⸴ g) map
 
 ## a bifunctor on types is a bifunctor of the category of functions, so the
 ## category laws reach every bifunctor.
-bizen: [@: F functor_bifunctor~bifunctor; * bifunctor * * F] {
+bizen: [@: F functor_bifunctor~bifunctor; F bifunctor] {
   (f ⸴ g) map thing ^ thing functor_bifunctor~bimap f g,
   →1_map @A @B ^ {thing: A F B ^ thing bimap_→1} extend,
   (f₀ ⸴ g₀) →·_map @A₀ @_ @_ @B₀ (f₁ ⸴ g₁) ^ {

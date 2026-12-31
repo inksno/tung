@@ -128,4 +128,4 @@ show let make
       (c factor_→· (b near)) =¨ (_ →· ((b reach) across)),
       (b reach) (c.natural @((b near) source) @(b target))
     }
-  }, g factor_unique @b h agree ^ g factor_unique h {a ^ agree @(a source)} }
+  }, g factor_unique @_ h agree ^ g factor_unique h {a ^ agree @(a source)} }

@@ -36,8 +36,7 @@ show let shift
     })
 
 # the group of the permutations is not found by search, so it is a named input.
-let into
-  : [@domain, @codomain: *; @fore: domain group_·; @hind: codomain group_·; *]
+let into: [@domain, @codomain: *; @_: domain group_·; @_: codomain group_·; *]
   ^ domain homomorphism codomain
 
 ## multiplying by a product is multiplying by the one, then by the other.

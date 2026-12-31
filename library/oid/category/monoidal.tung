@@ -13,7 +13,7 @@ show →, →·, →·_→·, →1, →1_→·, →·_→1, map, →1_map, →·
 ## to reassociate four objects, the pentagon, and to drop `unit` between two,
 ## the triangle, agree.
 show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
-  object category, object bifunctor object object ⊗ {
+  object category, ⊗ bifunctor {
     ⊗_⊗   : [@a, @b, @c: object; ((a ⊗ b) ⊗ c) ≅ (a ⊗ (b ⊗ c))],
     unit_⊗: [@a: object; (unit ⊗ a) ≅ a],
     ⊗_unit: [@a: object; (a ⊗ unit) ≅ a],

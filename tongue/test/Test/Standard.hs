@@ -660,6 +660,36 @@ concreteCases library =
            functors "let bad: [@F, @G: 𝟙 ⟶ *; s: F → G; (s →· →1) = s] ^ s →·_→1",
          axiomFreeIn library "the category of functors useth no axiom" "oid/category/concrete/category_functor.tung" ["extend", "⟹_is_set", "≅_extend"]
        ]
+    ++ [ accepts "a bicategory's laws serve functors, and reassociate pairs by computation" $
+           bicategories
+             """
+             let unchanged: [@: object bicategory; @a, @b, @c: object; @f: a → b; g: b → c; @h: a → c; s: (f ○ g) ⇒ h; (((f ⇒1) ▬ (g ⇒1)) ▮ s) = s] ^ (⇒1_▬_⇒1 =¨ (_ ▮ s)) =· (s ⇒1_▮)
+             let functors: [@A, @B, @C, @D: functor~object; F: A → B; G: B → C; H: C → D;] ^ F ○_○ @functor~object @ @A @B @C @D G H
+             let here: ∧ deoidify unit~𝟙 ^ monoidal~only
+             let pairs: (((0 ⸴ 1) ⸴ 2) (○_○ @(∧ deoidify unit~𝟙) @ @here @here @here @here ℕ ℕ ℕ)) = (0 ⸴ (1 ⸴ 2)) ^ =1
+             """,
+         rejectContaining "morphisms of a bicategory do not reassociate by an equality" "cannot unify" $
+           bicategories "let bad: [@: object bicategory; @a, @b, @c, @d: object; f: a → b; g: b → c; h: c → d; ((f ○ g) ○ h) = (f ○ (g ○ h))] ^ =1",
+         accepts "an adjunction of any bicategory hath the transposes and the monad of ordinary ones" $
+           adjoints
+             """
+             let across: [@: object bicategory; @a, @b, @x: object; @f: a → b; @g: b → a; adjoint: f adjoint~⊣ g; h: x → a; k: x → b; s: (h ○ f) ⇒ k; h ⇒ (k ○ g)] ^ s category_adjoint~♯ @(adjoint hom_⊣ x)
+             let repeated: [@: object bicategory; @a, @b: object; @f: a → b; @g: b → a; adjoint: f adjoint~⊣ g; x: object;] ^ (adjoint hom_⊣ x) ⊣_monad
+             """,
+         accepts "a monoidal category hath the triangle with its unit first" $
+           bringing library ["equal", "oid/bicategory/coherence", "oid/bicategory/monoidal", "oid/category", "oid/category/bifunctor"] ("bring oid/category/monoidal.tung category_monoidal\n" ++ units),
+         accepts "the fore functor of an adjunction keepeth colimits, and its counits are couniversal" $
+           bringing
+             library
+             ["oid/category", "oid/category/adjoint", "oid/category/colimit", "oid/category/couniversal", "oid/category/functor"]
+             """
+             let kept: [@: A category; @: B category; @: C category; @F: A ⟶ B; @G: B ⟶ A; @D: C ⟶ A; adjoint: F ⊣ G; l: D colimit; (D ⟶· F) colimit] ^ adjoint keep_colimit l
+             let counit: [@: A category; @: B category; @F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @b: B; b couniversal F] ^ adjoint counit_couniversal
+             """,
+         axiomFreeIn library "adjunctions of a bicategory use no axiom" "oid/bicategory/adjoint_hom.tung" ["hom_⊣"],
+         axiomFreeIn library "adjunctions of functors are adjunctions of their bicategory without an axiom" "oid/bicategory/adjoint_functor.tung" ["to_⊣"],
+         axiomFree "the bicategories of functors and of a monoidal category use no axiom" (bicategories "let functors: [a, b: functor~object;] ^ a hom b\nlet pairs: [a, b: ∧ deoidify unit~𝟙;] ^ a hom b") ["functors", "pairs"]
+       ]
     ++ [ accepts "a complete category hath products, equalisers, pullbacks, and a terminal object" $
            complete
              """
@@ -769,6 +799,15 @@ concreteCases library =
     cocomplete = bringing library ["equal", "oid/category", "oid/category_complete", "oid/category_cocomplete", "oid/category/dual", "oid/category/functor", "oid/category/closed", "oid/category/bifunctor", "oid/category/colimit", "oid/category/limit", "oid/category/limit/coproduct", "oid/category/limit/initial", "oid/category/limit/product", "oid/category/limit/terminal", "oid/category/concrete/set", "oid/category/concrete/set_closed"]
     structured = bringing library ["equal", "homotopy/quotient", "algebra/hath_multiply", "algebra/hath_one", "algebra/monoid_multiply", "algebra/group_multiply", "algebra/hath_reciprocate", "algebra/group_automorphism", "algebra/group_permutation", "algebra/monoid_endomorphism", "algebra/ring", "algebra/linear/basis", "algebra/linear/basis_universal", "finite/natural_below", "oid/category", "oid/category_set", "oid/category_complete", "oid/category/functor", "oid/category/limit", "oid/category/limit/initial", "oid/category/limit/terminal", "oid/category/limit/product", "oid/category/isomorphism", "oid/category/universal", "oid/category/concrete", "oid/category/concrete/set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_arrow"]
     complete = bringing library ["equal", "oid/category", "oid/category_complete", "oid/category/functor", "oid/category/limit", "oid/category/limit/equaliser", "oid/category/limit/product", "oid/category/limit/pullback", "oid/category/limit/terminal", "oid/category/concrete/one"] . ("bring finite/one.tung unit " ++)
+    adjoints = bringing library ["oid/bicategory", "oid/bicategory/adjoint", "oid/bicategory/adjoint_hom", "oid/category/monad"] . ("bring oid/category/adjoint.tung category_adjoint\n" ++)
+    units =
+      """
+      let here: [@object: *; @⊗: [object; object; object]; @unit: object; ⊗ deoidify unit] ^ monoidal~only
+      let units: [@object: *; @⊗: [object; object; object]; @unit: object; @: object category_monoidal~monoidal ⊗ unit; a, b: object;
+        ((category_monoidal~⊗_⊗ @object @ @ @ @unit @a @b).forth →· (category_monoidal~unit_⊗ @object @ @ @ @(a ⊗ b)).forth) = ((category_monoidal~unit_⊗ @object @ @ @ @a).forth bimap (→1 @object @ @b))]
+        ^ a triangle_fore @(⊗ deoidify unit) @here @here @here b
+      """
+    bicategories = bringing library ["equal", "logic/and", "number/natural", "oid/bicategory", "oid/bicategory/monoidal"] . ("bring finite/one.tung unit\nbring oid/bicategory/functor.tung functor\n" ++)
     functors = bringing library ["equal", "oid/category", "oid/category_set", "oid/semigroupoid", "oid/category/functor", "oid/category/natural", "oid/category/isomorphism", "oid/category/concrete/one", "oid/category/concrete/category_functor", "oid/category/concrete/category_group", "oid/category/concrete/category_ring"] . ("bring finite/one.tung unit " ++)
     concrete = bringing library ["algebra/ring", "homotopy/path", "homotopy/truth", "equal", "oid/category", "oid/category_set", "oid/category/concrete/category_group", "oid/category/concrete/category_module", "oid/category/concrete/category_ring", "oid/category/isomorphism", "oid/category/monic", "oid/semigroupoid"]
 
@@ -1073,7 +1112,7 @@ categoryCases library =
             f →·_map @A @B @C g ^ {c: A box ^ match c { a wrap ^ =1 }} extend
           }
         let same: box_⟶ ⟹ box_⟶ ^ box_⟶ ⟹1
-        let twice: box_⟶ ⟹ box_⟶ ^ same ⟹· same
+        let twice: box_⟶ ⟹ box_⟶ ^ same ▮ same
         """,
     rejectContaining "a map that swappeth sides keepeth no identity" "cannot unify" $
       functorTest
@@ -1252,7 +1291,7 @@ categoryCases library =
         bifunctorPaths
         """
         type flag: [A: *; B: *; *] { flag_of: [𝟚; A flag B] }
-        bizen: * category_bifunctor~bifunctor * * flag {
+        bizen: flag category_bifunctor~bifunctor {
           _ map c ^ match c { yea flag_of ^ nay flag_of, nay flag_of ^ yea flag_of },
           →1_map @A @B ^ {c: A flag B ^ match c { _ flag_of ^ =1 }} extend,
           _ →·_map @A₀ @_ @_ @B₀ _ ^ {c: A₀ flag B₀ ^ match c { _ flag_of ^ =1 }} extend
@@ -1275,7 +1314,7 @@ categoryCases library =
         let mapped: (+2 ({n: ℤ ^ +2 ⊑ n} ({n: ℤ ^ n + +1} (predicate_⟶.map @(ℤ dual~make) @(ℤ dual~make))))) = yea ^ =1
         let yoneda_back: (({n: ℤ ^ +2 ⊑ n} (lift @ @predicate_⟶ @(ℤ dual~make))) unlift) = {n: ℤ ^ +2 ⊑ n}
           ^ {n: ℤ ^ +2 ⊑ n} (unlift_lift @ @predicate_⟶ @(ℤ dual~make))
-        let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @(* dual) @* @* @{A, B ^ (A unmake) → B} @((→ @(*)) profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ =1
+        let bimapped: (+2 ({n: ℤ ^ n + +4} (({n: ℤ ^ n + +1} ⸴ {n: ℤ ^ n · +3}) (category_bifunctor~map @{A, B ^ (A unmake) → B} @((→ @(*)) profunctor~to_bifunctor) @(ℤ dual~make) @(ℤ dual~make) @ℤ @ℤ)))) = +21 ^ =1
         """,
     accepts "couniversal and its unique witness dual universal morphisms" $
       categoryTest
