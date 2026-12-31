@@ -29,9 +29,9 @@ let ·_size_0≤: [i, j, h, k: R; i 0≤; j 0≤; h 0≤; k 0≤; (i ·_size j h
 ## the other value.
 let product_within
   : [u, p, m, v, q, n, t, e, s: R; i: m size; j: n size; h: p size; k: q size;
-    d: ((i.main) ·_size j.main h.main k.main) share e; small: s ≤ d.main;
-    near: t within s; fore: <{+-, u, p, m · t} within ((d.main) · s);
-    hind: <{+-, v, q, n · t} within ((d.main) · s);
+    d: (i.main ·_size j.main h.main k.main) share e; small: s ≤ d.main;
+    near: t within s; fore: <{+-, u, p, m · t} within (d.main · s);
+    hind: <{+-, v, q, n · t} within (d.main · s);
     (((u · v) +- (p · q)) +- (((m · q) + (p · n)) · t)) within (e · s)]
   ^ (
     let rises
@@ -48,7 +48,7 @@ let product_within
               (<{·, one + v₀, one + v₁, v₂} · v₂))
             (<{·, one + v₀, one + v₁, v₂, v₃} +-
               (((one + v₀) · v₂) · ((one + v₁) · v₂))) =1))
-    yield ((i.main) ·_size j.main h.main k.main) within_share e s
+    yield (i.main ·_size j.main h.main k.main) within_share e s
       (((u · v) +- (p · q)) +- (((m · q) + (p · n)) · t)) d (near within_0≤)
       (<{within_+, rises, k.law within_· fore, h.law within_· hind} within_as
         (>{‥, u, p, m, v, q, n, t, ∅} solve
@@ -64,7 +64,7 @@ let product_within
 let local_·
   : [g₀, f₀, g₁, f₁: [R; R]; a, b, c, e: R; i: (c g₀) size; j: (c g₁) size;
     h: (c f₀) size; k: (c f₁) size;
-    d: ((i.main) ·_size j.main h.main k.main) share e;
+    d: (i.main ·_size j.main h.main k.main) share e;
     r: (g₀ local f₀ a b c d.main) radius; q: (g₁ local f₁ a b c d.main) radius;
     l: r.main lesser q.main; w: l.main lesser d.main;
     ({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a b
@@ -82,7 +82,7 @@ let local_·
 let open_·
   : [g₀, f₀, g₁, f₁: [R; R]; a, b, c, e: R; i: (c g₀) size; j: (c g₁) size;
     h: (c f₀) size; k: (c f₁) size;
-    d: ((i.main) ·_size j.main h.main k.main) share e;
+    d: (i.main ·_size j.main h.main k.main) share e;
     fore: ((g₀ local f₀ a b c d.main) radius) truncate;
     hind: ((g₁ local f₁ a b c d.main) radius) truncate;
     (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {x ^ (x f₀) · (x f₁)} a
@@ -104,15 +104,15 @@ let shared
       b c e) radius) truncate]
   ^ (
     let use
-      : [d: ((i.main) ·_size j.main h.main k.main) share e;
+      : [d: (i.main ·_size j.main h.main k.main) share e;
         (({x ^ ((x g₀) · (x f₁)) + ((x f₀) · (x g₁))} local {
           x ^ (x f₀) · (x f₁)
         } a b c e) radius) truncate]
       ^ g₀ open_· f₀ g₁ f₁ a b c e i j h k d (c fore held d.main d.main_0<)
         (c hind held d.main d.main_0<)
     yield
-      (((i.main) ·_size j.main h.main k.main) share~make e
-        ((i.main) ·_size_0≤ j.main h.main k.main i.main_0≤ j.main_0≤ h.main_0≤
+      ((i.main ·_size j.main h.main k.main) share~make e
+        (i.main ·_size_0≤ j.main h.main k.main i.main_0≤ j.main_0≤ h.main_0≤
           k.main_0≤) e_0<) use
   )
 

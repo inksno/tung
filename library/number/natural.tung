@@ -426,7 +426,7 @@ let ⊑_≤: [a, b: ℕ; below: (a ⊑ b) = yea; a at_most b] ^ comatch {
 }
 
 let ≤_⊑: [a, b: ℕ; below: a at_most b; (a ⊑ b) = yea]
-  ^ ((below.reach) =¨ (a ⊑)) =/· (a ⊑_+_fore (below.preimage))
+  ^ (below.reach =¨ (a ⊑)) =/· (a ⊑_+_fore below.preimage)
 
 bizen: ℕ order {
   ≤                    ^ at_most,

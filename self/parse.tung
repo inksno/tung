@@ -73,7 +73,7 @@ let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
     ^ match l {
       ∅                 ^ ∅,
       (t ⸴ span) ‥ rest ^ (
-        let ahead ^ starts drop_below (span.start)
+        let ahead ^ starts drop_below span.start
         yield
           (comatch {
             token    ^ t,
@@ -84,7 +84,7 @@ let cursors: [l: piece list; starts: ℕ list; cursor list] ^ (
               n ‥ _ ^ n ≍ span.start,
               ∅     ^ nay
             }
-          }) ‥ (rest place (span.stop) final ahead)
+          }) ‥ (rest place span.stop final ahead)
       )
     }
   let found ^ l lexemes
@@ -187,7 +187,7 @@ let fail_at
   : [@A: *; @l: cursor list; at: cursor list; message: string; A parsed l]
   ^ (comatch { span ^ match at {
     ∅     ^ none,
-    c ‥ _ ^ (c.span) some
+    c ‥ _ ^ c.span some
   }, message ^ message }) failed ∅
 
 let fail: [@A: *; message: string; A parser] ^ {l, _ ^ l fail_at message}
@@ -291,10 +291,10 @@ let as_node: [@A: *; p: A parser; region: region; A parser]
   }
 
 let with_scopes: [@A: *; p: A parser; A parser]
-  ^ p revised {_, s, marks ^ marks scoped (s.stop)}
+  ^ p revised {_, s, marks ^ marks scoped s.stop}
 
 let without_scopes: [@A: *; p: A parser; A parser]
-  ^ p revised {_, s, marks ^ marks unscoped (s.stop)}
+  ^ p revised {_, s, marks ^ marks unscoped s.stop}
 
 # a role for a name; `_` hath none.
 let name_mark
@@ -307,7 +307,7 @@ let mark_first
   : [from: cursor list; role_name: string; modifiers: string list; 𝟙 parser]
   ^ match from {
     c ‥ _ ^ match c.token {
-      w word ^ (w name_mark (c.span) role_name modifiers) emit,
+      w word ^ (w name_mark c.span role_name modifiers) emit,
       _      ^ only succeed
     },
     ∅ ^ only succeed
@@ -503,7 +503,7 @@ let name_spans: [l: cursor list; names: string list; stop: ℕ; span list]
     c ‥ rest ^
       (c.span.start ⊏ stop) if
         (let others ^ rest name_spans names stop yield match c.token {
-          w word ^ (names ∋ w) if ((c.span) ‥ others) others,
+          w word ^ (names ∋ w) if (c.span ‥ others) others,
           _      ^ others
         }) ∅
   }
@@ -512,7 +512,7 @@ let name_spans: [l: cursor list; names: string list; stop: ℕ; span list]
 let with_locals: [@A: *; p: A parser; names_of: [A; string list]; A parser]
   ^ place then {from ^ p revised {a, s, marks ^ match a names_of {
     ∅     ^ marks,
-    names ^ marks ¨ ((from name_spans names (s.stop)) as_local)
+    names ^ marks ¨ ((from name_spans names s.stop) as_local)
   }}}
 
 # a single value standeth alone. otherwise the second is the function, except
@@ -768,7 +768,7 @@ let plain_binders: [items: (binder ∨ expression) list; (binder list) option]
         wildcard   ^ (explicit bound none none) some,
         _          ^ none
       }
-    } yield match first, (rest plain_binders) {
+    } yield match first, rest plain_binders {
       b some, l some ^ (b ‥ l) some,
       _,      _      ^ none
     })
@@ -979,7 +979,7 @@ let let_annotation: (expression ∧ (slot list)) parser
               _      ^ nay
             }
             yield (from distinct ((written ¨ slot_name) flat)) then {
-              _ ^ match open_end, written, (written reverse) {
+              _ ^ match open_end, written, written reverse {
                 yea, _ ‥ _, _ ^
                   (((written ¨ slot_parameter) product inferred) ⸴ written)
                     succeed,
@@ -1468,10 +1468,10 @@ let name_span: [l: cursor list; span option] ^ match l {
     'show' sign ^ yea,
     _           ^ nay
   } yield match rest {
-    ∅     ^ (c.span) some,
+    ∅     ^ c.span some,
     d ‥ _ ^ is_show if (rest name_span) (match d.token {
-      _ word ^ (d.span) some,
-      _      ^ (c.span) some
+      _ word ^ d.span some,
+      _      ^ c.span some
     })
   })
 }
@@ -1505,10 +1505,10 @@ let misplaced: [declaration; string option] ^ {
 let block_after: expression parser
   ^ (place then {
     from ^
-      declarations then {found ^ match ((found ¨ {_ ⸴ d ^ match d misplaced {
+      declarations then {found ^ match (found ¨ {_ ⸴ d ^ match d misplaced {
         none      ^ ∅,
         what some ^ what ‥ ∅
-      }}) flat) {
+      }}) flat {
         what ‥ _ ^ from fail_from (what · ' must be top-level'),
         ∅        ^
           (('yield' expect 'expected \'yield\' after local bindings'
@@ -1687,7 +1687,7 @@ let at_once: [@A: *; l: cursor list; p: A parser; A parsed l] ^ (
 # a declaration's keyword that beginneth a line.
 let is_head: [c: cursor; 𝟚] ^ match c.token {
   s sign ^
-    (c.leads) ⊓
+    c.leads ⊓
       (>{‥,
         'let',
         'fast',
@@ -1821,7 +1821,7 @@ let refused: [l: piece list; (string list) option] ^ (
     p some, _      ^ ('unlexed' ‥ (p.span span_words)) some,
     _,      p some ^
       ((comatch {
-        span    ^ (p.span) some,
+        span    ^ p.span some,
         message ^
           'a universe\'s level is written as an implicit argument, as `* @1`, or left to inference, as `*`'
       }) failure_words) some,

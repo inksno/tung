@@ -61,5 +61,5 @@ bizen: truth heyting {
     main_is_proposition ^ {_ ^ b.main_is_proposition} function_is_proposition
   },
   _ ⊓_≤_⇨ _ _ below ^ {held, given ^ (held ⸴ given) below},
-  _ ⇨_≤_⊓ _ _ below ^ {(held ⸴ given) ^ held below given}
+  _ ⇨_≤_⊓ _ _ below ^ {held ⸴ given ^ held below given}
 }

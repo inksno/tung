@@ -112,7 +112,7 @@ let first
         (p loop f order) =¨ {x ^ (((s f) · (v + (v -))) + x) +- zero},
         >{‥, s f, v, ∅} solve (((v₀ · (v₁ + (v₁ -))) + zero) +- zero) nothing =1
       },
-    v step t x way kept r ^ match held, kept, (x ≤_either u) {
+    v step t x way kept r ^ match held, kept, x ≤_either u {
       s_in ⸴ (v_s ⸴ u_s), t_in ⸴ (v_t ⸴ x_t), before inject₀ ^
         ((f steady_scale a b d e law s t v s_in t_in v_s v_t (x +- v) way)
           within_+
@@ -311,9 +311,9 @@ let half_≤: [d: R; d_0<: d 0<; (d · half) ≤ d]
 
 let level_near
   : [f: [R; R]; a, b, e, c: R; c_in: c ≬ a b;
-    r: ({
+    r: {
       d ^ [x: R; x ≬ a b; (x +- c) within d; ((x f) +- (c f)) within (e · half)]
-    } radius);
+    } radius;
     {d ^ [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; f level a b e u v]}
       radius]
   ^ comatch {
@@ -846,11 +846,11 @@ let straight: [f, g: [R; R]; d, h, t, u, v: R; *]
 
 let straight_near
   : [f, g: [R; R]; a, b, c, d, h: R; d_0<: d 0<;
-    r: ({
+    r: {
       k ^
         [x: R; x ≬ a b; s: R; s ≤ k; (x +- c) within s;
           <{+-, x f, c f, (c g) · (x +- c)} within (h · s)]
-    } radius);
+    } radius;
     {
       k ^
         [u, v: R; c ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ k; c (f straight g d h) u v]

@@ -138,7 +138,7 @@ let digit_0≤: [d: 𝟚; (d (digit @R)) 0≤] ^ match d {
 }
 
 let digit_≤: [d: 𝟚; (d (digit @R)) ≤ one] ^ match d {
-  yea ^ one_0≤ as (>{‥, (one @R), ∅} solve one (one +- zero) =1),
+  yea ^ one_0≤ as (>{‥, one @R, ∅} solve one (one +- zero) =1),
   nay ^ one ≤1
 }
 
@@ -152,7 +152,7 @@ let chosen_0≤: [choose: [ℕ; R; 𝟚]; n: ℕ; (choose chosen n) 0≤] ^ matc
 let chosen_≤
   : [choose: [ℕ; R; 𝟚]; n: ℕ; ((choose chosen n) + one) ≤ (n power_two)]
   ^ match n {
-    0 ^ (zero_0≤ @R) as (>{‥, (one @R), ∅} solve zero (one +- (zero + one)) =1),
+    0 ^ (zero_0≤ @R) as (>{‥, one @R, ∅} solve zero (one +- (zero + one)) =1),
     m next ^
       (((choose chosen_≤ m) add (choose chosen_≤ m)) add
         ((m choose (choose chosen m)) digit_≤)) as
@@ -224,10 +224,10 @@ let width_halving
     bad: [n: ℕ; (P part c a b n (choose chosen n)) ¬]; x: R;
     from: [n: ℕ; (choose chosen n) ≤ ((n power_two) · x)];
     to: [n: ℕ; ((n power_two) · x) ≤ ((choose chosen n) + one)];
-    r: ({
+    r: {
       d ^
         [u, v: R; (a + ((b +- a) · x)) ≬ u v; a ≤ u; v ≤ b; (v +- u) ≤ d; u P v]
-    } radius); n: ℕ; <{+-, b, a, n times r.main} 0≤]
+    } radius; n: ℕ; <{+-, b, a, n times r.main} 0≤]
   ^ (
     let l ^ b +- a
     let h ^ n ↑ c

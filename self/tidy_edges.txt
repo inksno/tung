@@ -32,3 +32,7 @@ let f: [(f a): A; (g b): A; @C: *; @D: *; [B; C]] ^ {(a) ^ ((a b)), (b) ^ ({x ^ 
 let a ^ <{f, (a), (b c), {d ^ d g}}↵let b ^ 'a long text that runneth on' f 'a long text that runneth on' g 'and on'
 let a ^ f @(x) @ (x) @ @({b ^ b g}) @{b ^ b g} @ {b ^ b g} (b f @ ) @↵let b ^ (a @↵)
 bring a.tung↵have   R ring↵↵have @A,@B:*↵let a: R ^ zero↵have (R) field # note↵↵# note↵have S ring
+let a ^ f (b.c) @(d.e.f) ((g).h) (1).i @ (b.c) @(b.c d)↵let b ^ ((c d)).e (f.g: A) (h.i j) ((c d).e) ({a ^ a f b}).c↵let c ^ a (b/* kept */.c)↵
+let a: (A b) ^ (c f) $ g $ (h i) $ (j)↵let b ^ (c $ f @d)↵let c ^ {(a b) ^ (match d {}), (x: (A b)) ^ c}↵let d ^ match (a f), (b $ g) { c, _ ^ (recur A) }↵let e ^ comatch (A b) {(c d) ^ (let f ^ g yield (f h))}↵bizen: (A b) {c ^ d}↵
+let a ^ match b, (f {x ^ x g x} h), c { _, _, _ ^ d }↵let b ^ comatch (A $ c) {d ^ e}↵class c: [A: *; *] A d, ({x ^ x} e A), (A $ f), (A f) {g: A}↵bundle d: (A e) {f: A}↵let e: ([x: A; B]) ^ f↵let g: ([A; B]) ^ f↵
+let a ^ match (match b { c ^ d }) (e f) { c ^ (d: E) }↵let b ^ f (match b { c ^ d }) (recur T) {a ^ m t a} $ g↵let c ^ match ({b ^ m t b}), (a.b), (h {b ^ m t b}) { _, _, _ ^ (comatch { d ^ (e) }) }↵axiom d: (A b)↵yield (match a { b ^ {c ^ m t c} $ f })↵

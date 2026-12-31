@@ -20,7 +20,7 @@ show let make
     flat_flat: [@a: object;
       ((a flat.main) →· ((a F.main) flat.main)) =
         ((a flat.main) →· ((a flat.main) F.map))]; F comonad]
-  ^ comatch ((F dual_⟶) monad) {
+  ^ comatch (F dual_⟶) monad {
     unit ^ comatch {
       a main          ^ (a unmake) unit.main,
       f natural @_ @_ ^ (f unit.natural) =/

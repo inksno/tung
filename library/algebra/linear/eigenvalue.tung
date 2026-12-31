@@ -166,7 +166,7 @@ let determinant_singular
   : [@: R field; decide: [a: R; (a = hath_zero~zero) ∨ (a ≠ hath_zero~zero)];
     @n: ℕ; A: R matrix n n; none: (A determinant) = hath_zero~zero;
     s: R subspaces A; A singular]
-  ^ (A kernel_singular (s.null) s.kernel) either {
+  ^ (A kernel_singular s.null s.kernel) either {
     bare ^ (none (decide determinant_nonzero A s bare)) initial
   } {v ^ v}
 
@@ -220,7 +220,7 @@ show let characteristic_zero
       main_nonzero ^ v.main_nonzero,
       law          ^ {
         i ^ >{=·,
-          A shifted_act value (v.main) i,
+          A shifted_act value v.main i,
           v.law =¨ {c: [n natural_below; R] ^ (value · (i v.main)) +- (i c)},
           (value · (i v.main)) +_-
         }
@@ -239,7 +239,7 @@ let shifted_eigenvector
           ^ v.law =¨ {c: [n natural_below; R] ^ i c}
         let less: ((i (v.main act A)) -+ (value · (i v.main))) = hath_zero~zero
           ^ ((((i (v.main act A)) -) +_commute (value · (i v.main))) =·/
-            (A shifted_act value (v.main) i)) =· none
+            (A shifted_act value v.main i)) =· none
         yield (i (v.main act A)) -+_zero (value · (i v.main)) less
       )
     } equal~extend

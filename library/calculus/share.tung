@@ -28,7 +28,7 @@ show let make: [k, e: R; k_0≤: k 0≤; e_0<: e 0<; k share e] ^ (
     main_0<     ^ d.main_0<,
     main_at_one ^ d.main_≤_hind,
     law         ^
-      (((d.main_0<) 0<_to_0≤) add
+      ((d.main_0< 0<_to_0≤) add
         ((one + k) scale_≤ d.main (e · i) (more 0<_to_0≤) d.main_≤_fore))
         as >{=·,
           >{‥, d.main, k, e, i, ∅} solve

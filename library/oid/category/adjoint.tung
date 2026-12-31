@@ -92,7 +92,7 @@ show let ♯_→·
 ## mapping by `G` keepeth a cone over the diagram `D`.
 let keep_cone: [@: C category; @G: B ⟶ A; @D: C ⟶ B; s: D cone; (D ⟶· G) cone]
   ^ comatch {
-    apex             ^ (s.apex G.main),
+    apex             ^ s.apex G.main,
     project @c       ^ (s.project @c) G.map,
     f natural @c₀ @_ ^
       ((s.project @c₀) G.→·_map (f D.map)) =/· ((f s.natural) =¨ G.map)
@@ -104,7 +104,7 @@ show let keep_limit
     (D ⟶· G) limit]
   ^ (
     let lower: [s: (D ⟶· G) cone; D cone] ^ comatch {
-      apex             ^ (s.apex F.main),
+      apex             ^ s.apex F.main,
       project @c       ^ (s.project @c) ♭ @adjoint,
       f natural @c₀ @_ ^
         (adjoint ♭_→· (s.project @c₀) (f D.map)) =/·
@@ -138,8 +138,8 @@ show let keep_limit
 show let unit_universal
   : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; a universal G]
   ^ comatch {
-    object                         ^ (a F.main),
-    morphism                       ^ (a adjoint.unit.main),
+    object                         ^ a F.main,
+    morphism                       ^ a adjoint.unit.main,
     f factor @_                    ^ f ♭ @adjoint,
     f factor_through @_            ^ adjoint ♭_♯ f,
     f factor_unique @_ g factoring ^

@@ -408,7 +408,7 @@ let walk
         } let is_blank ^ match placed {
           space ^ yea,
           _     ^ nay
-        } yield rest walk ended (comatch { left ^ 0, passed ^ ∅, kind ^ space, start ^ ended, newline ^ nay, after_token ^ (now.after_token ⊔ is_token), same_line ^ is_token ⊔ <{⊓, is_blank, now.same_line, fed ∁} }) ((comatch { span ^ comatch { start ^ begun, stop ^ ended }, kind ^ placed, text ^ (passed reverse) to @string }) ‥ done))
+        } yield rest walk ended (comatch { left ^ 0, passed ^ ∅, kind ^ space, start ^ ended, newline ^ nay, after_token ^ now.after_token ⊔ is_token, same_line ^ is_token ⊔ <{⊓, is_blank, now.same_line, fed ∁} }) ((comatch { span ^ comatch { start ^ begun, stop ^ ended }, kind ^ placed, text ^ (passed reverse) to @string }) ‥ done))
       }
     )
   }

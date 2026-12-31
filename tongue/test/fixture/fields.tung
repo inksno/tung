@@ -12,7 +12,7 @@ bundle wight: * {
 let someone: wight ^ comatch { name ^ 'tung', eld ^ +1 }
 
 ## a new value is built from the fields of the old.
-let older: wight ^ comatch { name ^ someone.name, eld ^ (someone.eld + +1) }
+let older: wight ^ comatch { name ^ someone.name, eld ^ someone.eld + +1 }
 
 ## parameters stay implicit in each accessor.
 bundle duo: [A: *; *] {

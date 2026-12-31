@@ -222,7 +222,7 @@ show let power_two_one
 show let power_two_times
   : [@: carrier continuum; n: ℕ; (n times one) ≤ (n (power_two @carrier))]
   ^ match n {
-    0 ^ (one_0≤ @carrier) as (>{‥, (one @carrier), ∅} solve v₀ (v₀ +- zero) =1),
+    0 ^ (one_0≤ @carrier) as (>{‥, one @carrier, ∅} solve v₀ (v₀ +- zero) =1),
     m next ^ (
       let above: one ≤ (m (power_two @carrier)) ^ m power_two_one
       let more: (m times one) ≤ (m (power_two @carrier)) ^ m power_two_times

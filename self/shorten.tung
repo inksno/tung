@@ -50,7 +50,7 @@ type bit: * {
   bracketed: [held; bit list; content; held; bit]
 }
 
-let held_pieces: [h: held; piece list] ^ h.before · ((h.own) ‥ h.after)
+let held_pieces: [h: held; piece list] ^ h.before · (h.own ‥ h.after)
 
 let bit_pieces: [bit; piece list] ^ {
   h lone                 ^ h held_pieces,
@@ -58,12 +58,8 @@ let bit_pieces: [bit; piece list] ^ {
 }
 
 let bit_tokens: [bit; token list] ^ {
-  h lone                 ^ (h.token) singly,
-  o bracketed _ inside c ^ >{·,
-    (o.token) singly,
-    inside.tokens,
-    (c.token) singly
-  }
+  h lone                 ^ h.token singly,
+  o bracketed _ inside c ^ >{·, o.token singly, inside.tokens, c.token singly}
 }
 
 let all_pieces: [l: bit list; piece list] ^ (l ¨ bit_pieces) flat
@@ -141,31 +137,44 @@ let is_literal_or_name: [t: token; 𝟚] ^ match t {
 }
 
 let is_atom: [bit; 𝟚] ^ {
-  h lone            ^ (h.token) is_literal_or_name,
+  h lone            ^ h.token is_literal_or_name,
   _ bracketed _ _ _ ^ yea
 }
 
 let is_lone_sign: [b: bit; s: string; 𝟚] ^ match b {
-  h lone ^ (h.token) is_sign s,
+  h lone ^ h.token is_sign s,
   _      ^ nay
 }
 
 # whether the inside of a bracket holdeth no comment.
 let is_inside_bare: [o: held; inside: content; c: held; 𝟚] ^ <{⊓,
-  (o.after) are_bare,
-  (inside.pieces) are_bare,
-  (c.before) are_bare
+  o.after are_bare,
+  inside.pieces are_bare,
+  c.before are_bare
 }
 
-# what standeth beside a bit: the tokens next to it, and whether the next brace
-# holdeth the rows of a `match`, a `comatch`, or a `bizen`.
+# what standeth beside a bit: the tokens next to it, and the keyword whose head
+# the next brace would end, as a `match`'s, so that it holdeth rows or members.
 bundle beside_bit: * {
   previous: token option,
   next_one: token option,
-  waits   : 𝟚
+  head    : token option
 }
 
-let starts_whole: string list ^ >{‥, 'yield', '(', '[', '{', ',', '^', ';', ∅}
+let heads: string list ^ >{‥, 'match', 'comatch', 'bizen', 'class', 'bundle', ∅}
+
+let starts_whole: string list ^ >{‥,
+  'yield',
+  '(',
+  '[',
+  '{',
+  ',',
+  '^',
+  ';',
+  'match',
+  'comatch',
+  ∅
+}
 
 let ends_whole: string list ^ >{‥,
   ')',
@@ -173,6 +182,8 @@ let ends_whole: string list ^ >{‥,
   '}',
   ',',
   ';',
+  '^',
+  '$',
   'let',
   'fast',
   'show',
@@ -194,14 +205,22 @@ let lead: [at: beside_bit; piece list] ^ match at.previous {
   t some ^ (t is_sign '@') if ∅ (blank singly)
 }
 
-# whether what standeth there is a whole expression.
-let is_whole: [at: beside_bit; 𝟚] ^ (match at.previous {
+let is_sign_some: [t: token option; l: string list; 𝟚] ^ match t {
   none   ^ nay,
-  t some ^ t is_sign_in starts_whole
-}) ⊓ (match at.next_one {
-  none   ^ yea,
-  t some ^ t is_sign_in ends_whole
-})
+  t some ^ t is_sign_in l
+}
+
+# whether what standeth there is a whole expression. what followeth the `:` of a
+# class or a bundle is one term, and a brace endeth only a head.
+let is_whole: [at: beside_bit; 𝟚] ^ <{⊔,
+  at.previous is_sign_some starts_whole,
+  (at.previous is_sign_some (':' singly)) ⊓
+    ((at.head is_sign_some >{‥, 'class', 'bundle', ∅}) ∁)
+} ⊓ <{⊔,
+  (at.next_one is_some) ∁,
+  at.next_one is_sign_some ends_whole,
+  (at.next_one is_sign_some ('{' singly)) ⊓ (at.head is_some)
+}
 
 # a lone name, or `''`, which is none.
 let name_of: [bit; string] ^ {
@@ -279,7 +298,7 @@ let made_sign: [s: string; held] ^ comatch {
 let lambda_short
   : [o: held; l: bit list; inside: content; c: held; at: beside_bit;
     (bit list) option]
-  ^ (at.waits ⊔ ((o is_inside_bare inside c) ∁)) if none
+  ^ ((at.head is_some) ⊔ ((o is_inside_bare inside c) ∁)) if none
     ((l without_expansion) ¨ {kept ^ (let written: bit list ^ match kept {
       ∅        ^ ∅,
       k ‥ rest ^ (k spaced (at lead)) ‥ (rest ¨ (_ spaced (blank singly)))
@@ -295,24 +314,74 @@ let is_rest: [o: held; l: bit list; inside: content; c: held; at: beside_bit; �
     t some ^ t is_sign ']'
   }, (l is_empty) ∁, o is_inside_bare inside c, ((l find {b: bit ^ (b is_lone_sign ':') ⊔ (b is_lone_sign '@')}) is_some) ∁}
 
-# parentheses are redundant where the parse cannot change: around one atom,
-# unless a `:` or `.` followeth, and around a run of atoms that is a whole
-# expression. a lambda in a match's head would be read as its rows.
+let are_projections: [l: bit list; 𝟚] ^ match l {
+  ∅                ^ yea,
+  dot ‥ (w ‥ rest) ^ <{⊓,
+    dot is_lone_sign '.',
+    ((w name_of) ≍ '') ∁,
+    rest are_projections
+  },
+  _ ^ nay
+}
+
+# a name, literal, or bracketed group, with its projections.
+let is_one_term: [l: bit list; 𝟚] ^ match l {
+  ∅        ^ nay,
+  b ‥ rest ^ (b is_atom) ⊓ (rest are_projections)
+}
+
+# what may stand in an expression outside its brackets. a `:` or a declaration
+# needeth the parentheses; a comma is a `match` head's.
+let in_expression: [b: bit; 𝟚] ^ (b is_atom) ⊔ (match b {
+  h lone ^
+    h.token is_sign_in >{‥,
+      '.',
+      ',',
+      '@',
+      '@ ',
+      '$',
+      'match',
+      'comatch',
+      'recur',
+      ∅
+    },
+  _ ^ nay
+})
+
+let holds_sign: [l: bit list; s: string; 𝟚]
+  ^ (l find {b: bit ^ b is_lone_sign s}) is_some
+
+# whether a head would take a part of the list for its own: it endeth at its
+# first brace, and only a `match`'s taketh a `$`.
+let is_misread: [l: bit list; head: token option; 𝟚]
+  ^ (head is_some) ⊓ <{⊔,
+    (l find {b: bit ^ (b first_token) is_sign '{'}) is_some,
+    ((head is_sign_some ('match' singly)) ∁) ⊓ (l holds_sign '$')
+  }
+
+# whether the list is a let's annotation of named slots, which would bind them.
+let binds_slots: [l: bit list; at: beside_bit; 𝟚] ^ match l {
+  (o bracketed k _ _) ‥ ∅ ^ <{⊓,
+    at.previous is_sign_some (':' singly),
+    at.next_one is_sign_some ('^' singly),
+    o.token is_sign '[',
+    k holds_sign ':'
+  },
+  _ ^ nay
+}
+
+# parentheses are redundant where the parse cannot change: around one term,
+# unless a `:` followeth, and around a whole expression.
 let is_redundant
   : [o: held; l: bit list; inside: content; c: held; at: beside_bit; 𝟚]
   ^ <{⊓,
     o is_inside_bare inside c,
-    ((l find {b: bit ^ (b is_atom) ∁}) is_some) ∁,
-    match l {
-      ∅     ^ nay,
-      b ‥ ∅ ^ <{⊓,
-        (at.waits ⊓ ((b first_token) is_sign '{')) ∁,
-        match at.next_one {
-          none   ^ yea,
-          t some ^ (t is_sign_in >{‥, ':', '.', ∅}) ∁
-        }
-      },
-      b ‥ _ ^ ((at.waits ⊓ ((b first_token) is_sign '{')) ∁) ⊓ (at is_whole)
+    (l is_misread at.head) ∁,
+    (l binds_slots at) ∁,
+    ((l is_one_term) ⊓ ((at.next_one is_sign_some (':' singly)) ∁)) ⊔ <{⊓,
+      (l is_empty) ∁,
+      ((l find {b: bit ^ (b in_expression) ∁}) is_some) ∁,
+      at is_whole
     }
   }
 
@@ -333,33 +402,31 @@ let bit_short: [b: bit; at: beside_bit; bit list] ^ match b {
       # a bracket alone in parentheses standeth where they stood.
       let bare_bits ^ o spliced l c (at lead) yield match bare_bits {
         (p bracketed k within d) ‥ ∅ ^
-          ((p.token) is_sign '[') if (p bracket_short k within d at) bare_bits,
+          (p.token is_sign '[') if (p bracket_short k within d at) bare_bits,
         _ ^ bare_bits
       }) (b singly),
     _ ^ b singly
   }
 }
 
-# whether the brace after a bit holdeth rows.
-let waits_after: [b: bit; waits: 𝟚; 𝟚] ^ match b {
+# the keyword whose head goeth on after a bit.
+let head_after: [b: bit; head: token option; token option] ^ match b {
   h lone ^
-    ((h.token) is_sign_in >{‥, 'match', 'comatch', 'bizen', ∅}) if yea
-      (((h.token) is_sign_in >{‥, '^', ';', ∅}) if nay waits),
-  o bracketed _ _ _ ^ ((o.token) is_sign '{') if nay waits
+    (h.token is_sign_in heads) if (h.token some)
+      ((h.token is_sign_in >{‥, '^', ';', ∅}) if none head),
+  o bracketed _ _ _ ^ (o.token is_sign '{') if none head
 }
 
 # the bits of one bracket, or of the source, each in its shorter form.
-let all_short
-  : [l: bit list; previous: token option; waits: 𝟚; ending: token option;
-    bit list]
+let all_short: [l: bit list; previous, head, ending: token option; bit list]
   ^ match l {
     ∅        ^ ∅,
     b ‥ rest ^
       (b bit_short (comatch { previous ^ previous, next_one ^ match rest {
         ∅     ^ ending,
         d ‥ _ ^ (d first_token) some
-      }, waits ^ waits })) ·
-        (rest all_short ((b final_token) some) (b waits_after waits) ending)
+      }, head ^ head })) ·
+        (rest all_short ((b final_token) some) (b head_after head) ending)
   }
 
 # slots
@@ -417,7 +484,7 @@ let slot_names: [l: bit list; ((string list) ∧ naming) option] ^ (
   let is_pattern: [p: bit list; 𝟚] ^ <{⊓,
     2 ⊑ ((p all_tokens) cardinality),
     ((p find {b: bit ^ match b {
-      h lone ^ (h.token) is_sign_in >{‥, '@', ':', ';', ∅},
+      h lone ^ h.token is_sign_in >{‥, '@', ':', ';', ∅},
       _      ^ nay
     }}) is_some) ∁
   }
@@ -450,16 +517,16 @@ let is_slot_bare: [l: bit list; ending: held; leading: 𝟚; 𝟚] ^ (
   let without_lead: piece list ^ match l {
     ∅        ^ ∅,
     b ‥ rest ^ (match b {
-      h lone                 ^ (h.own) ‥ h.after,
+      h lone                 ^ h.own ‥ h.after,
       o bracketed _ inside c ^ >{·,
-        (o.own) ‥ o.after,
+        o.own ‥ o.after,
         inside.pieces,
         c held_pieces
       }
     }) · (rest all_pieces)
   }
   yield ((leading if (l all_pieces) without_lead) are_bare) ⊓
-    ((ending.before) are_bare)
+    (ending.before are_bare)
 )
 
 # two slots as one, `[a: A; b: A]` as `[a, b: A]`, where both name inputs of one
@@ -467,18 +534,18 @@ let is_slot_bare: [l: bit list; ending: held; leading: 𝟚; 𝟚] ^ (
 let joined
   : [l₀: bit list; separator: held; l₁: bit list; ending: held;
     (bit list) option]
-  ^ match l₀ slot_of, (l₁ slot_of) {
-    a some, b some ^ match (a.written) slot_names, ((b.written) slot_names) {
+  ^ match l₀ slot_of, l₁ slot_of {
+    a some, b some ^ match a.written slot_names, b.written slot_names {
       (names₀ ⸴ n₀) some, (names₁ ⸴ n₁) some ^ (
-        let types ^ (b.type_of) all_tokens
+        let types ^ b.type_of all_tokens
         yield <{⊓,
           n₀ same_naming n₁,
           l₀ is_slot_bare separator nay,
-          (separator.after) are_bare,
+          separator.after are_bare,
           l₁ is_slot_bare ending yea,
-          (((a.type_of) all_tokens) ¨ token_text) ≍ (types ¨ token_text),
+          ((a.type_of all_tokens) ¨ token_text) ≍ (types ¨ token_text),
           (((names₀ · names₁) find {w ^ (types words_in) ∋ w}) is_some) ∁,
-          (((b.type_of) find (_ is_lone_sign ':')) is_some) ∁
+          ((b.type_of find (_ is_lone_sign ':')) is_some) ∁
         } if
           (>{·,
             a.written,
@@ -539,15 +606,15 @@ let short_tree: [t: tree; (bit list) ∧ (piece list)] ^ {
 } tree_fold {
   _, l ^ (
     let bits: bit list ^ (l ¨ project₀) flat
-    yield (match bits, (bits last) {
+    yield (match bits, bits last {
       (o lone) ‥ rest, (c lone) some ^ (
         let within: bit list ^ rest take ((rest cardinality) ∸ 1)
         let short: [k: bit list; bit list]
-          ^ k all_short ((o.token) some) nay ((c.token) some)
+          ^ k all_short (o.token some) none (c.token some)
         let made_short ^ within short
         yield
           (o bracket_of
-            (((o.token) is_sign '[') if ((made_short slots_joined c) short)
+            ((o.token is_sign '[') if ((made_short slots_joined c) short)
               made_short) c) singly
       ),
       _, _ ^ bits
@@ -557,7 +624,7 @@ let short_tree: [t: tree; (bit list) ∧ (piece list)] ^ {
 
 let made_short: [l: piece list; piece list] ^ (
   let short ^ (l trees ∅) ¨ short_tree
-  let bits ^ ((short ¨ project₀) flat) all_short none nay none
+  let bits ^ ((short ¨ project₀) flat) all_short none none none
   yield (bits all_pieces) · ((short ¨ project₁) flat)
 )
 
@@ -573,7 +640,7 @@ let brings_single: [l: tree list; piece list] ^ (
   # the texts of a bring's tokens, or none.
   let key: [p: piece list; string list] ^ (
     let written: string list ^ (p ¨ {q: piece ^ match q.kind {
-      _ lexeme ^ (q.text) singly,
+      _ lexeme ^ q.text singly,
       _        ^ ∅
     }}) flat
     yield match written {

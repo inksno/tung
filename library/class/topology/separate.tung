@@ -27,7 +27,7 @@ show let to_hausdorff
         unequal ^ (
           let parts ^ a apart b unequal
           let shared
-            ^ (parts.fore) near (parts.hind) parts.fore_open parts.hind_open
+            ^ parts.fore near parts.hind parts.fore_open parts.hind_open
               parts.fore_held parts.hind_held
           yield shared.main parts.disjoint shared.held
         )

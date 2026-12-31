@@ -25,7 +25,7 @@ have R continuum
 
 ## that near `c` everything of `P` is in `g`.
 let near: [P: [R; truth]; g: [P member; truth]; c: P member; *]
-  ^ ({d ^ [x: P member; ((x.main) +- c.main) within d; (x g).main]} radius)
+  ^ ({d ^ [x: P member; (x.main +- c.main) within d; (x g).main]} radius)
     truncate
 
 let meet
@@ -60,8 +60,7 @@ show let topology_part: [P: [R; truth]; (P member) topology] ^ comatch {
           (c (s.index each) s.held) out squash {
             r: {
               d ^
-                [x: P member; ((x.main) +- c.main) within d;
-                  (x (s.index f)).main]
+                [x: P member; (x.main +- c.main) within d; (x (s.index f)).main]
             } radius ^
               (comatch {
                 main        ^ r.main,
@@ -95,7 +94,7 @@ let 0<_truth: [a: R; truth] ^ comatch {
 
 ## the values of `P` above `m`, and those below it, are open.
 show let above: [P: [R; truth]; m: R; P member; truth] ^ {
-  x ^ ((x.main) +- m) 0<_truth
+  x ^ (x.main +- m) 0<_truth
 }
 
 show let below: [P: [R; truth]; m: R; P member; truth] ^ {
@@ -106,15 +105,15 @@ show let above_open: [P: [R; truth]; m: R; (P above m) (P topology_part).open]
   ^ {
     c, gap ^
       (comatch {
-        main        ^ ((c.main) +- m) · half,
+        main        ^ (c.main +- m) · half,
         main_0<     ^ gap half_0<,
         x law close ^
-          ((((c.main) +- m) · half) 0<_+
-            ((((c.main) +- m) · half) + ((x.main) +- c.main)) (gap half_0<)
+          (((c.main +- m) · half) 0<_+
+            (((c.main +- m) · half) + (x.main +- c.main)) (gap half_0<)
             (close project₁)) 0<_as >{=·,
-              >{‥, ((c.main) +- m) · half, x.main, c.main, ∅} solve
+              >{‥, (c.main +- m) · half, x.main, c.main, ∅} solve
                 (v₀ + (v₀ + (v₁ +- v₂))) ((v₀ + v₀) + (v₁ +- v₂)) =1,
-              (((c.main) +- m) halves) =¨ (_ + ((x.main) +- c.main)),
+              ((c.main +- m) halves) =¨ (_ + (x.main +- c.main)),
               >{‥, m, x.main, c.main, ∅} solve ((v₂ +- v₀) + (v₁ +- v₂))
                 (v₁ +- v₀) =1
             }
@@ -129,11 +128,11 @@ show let below_open: [P: [R; truth]; m: R; (P below m) (P topology_part).open]
         main_0<     ^ gap half_0<,
         x law close ^
           (((m +- c.main) · half) 0<_+
-            (((m +- c.main) · half) +- ((x.main) +- c.main)) (gap half_0<)
+            (((m +- c.main) · half) +- (x.main +- c.main)) (gap half_0<)
             (close project₀)) 0<_as >{=·,
               >{‥, (m +- c.main) · half, x.main, c.main, ∅} solve
                 (v₀ + (v₀ +- (v₁ +- v₂))) ((v₀ + v₀) + (v₂ +- v₁)) =1,
-              ((m +- c.main) halves) =¨ (_ + ((c.main) +- x.main)),
+              ((m +- c.main) halves) =¨ (_ + (c.main +- x.main)),
               >{‥, m, x.main, c.main, ∅} solve ((v₀ +- v₂) + (v₂ +- v₁))
                 (v₀ +- v₁) =1
             }
@@ -146,7 +145,7 @@ show let continuous_in
 
 ## a function of the line, on the interval from `a` to `b`.
 let on: [f: [R; R]; a, b: R; (a interval b) member; line member] ^ {
-  x ^ comatch { main ^ (x.main) f, held ^ only }
+  x ^ comatch { main ^ x.main f, held ^ only }
 }
 
 ## continuity by bounds is continuity by open parts.
@@ -158,11 +157,11 @@ show let continuous_to_open
     g, g_open, c, held ^ (
       let image ^ c (f on a b)
       let near_image: * ^ {
-        d ^ [y: line member; ((y.main) +- image.main) within d; (y g).main]
+        d ^ [y: line member; (y.main +- image.main) within d; (y g).main]
       } radius
       let near_c: * ^ {
         d ^
-          [x: (a interval b) member; ((x.main) +- c.main) within d;
+          [x: (a interval b) member; (x.main +- c.main) within d;
             ((x (f on a b)) g).main]
       } radius
       let carry: [e: near_image; near_c truncate]
@@ -171,7 +170,7 @@ show let continuous_to_open
             (comatch {
               main        ^ r.main,
               main_0<     ^ r.main_0<,
-              x law close ^ (x (f on a b)) e.law ((x.main) r.law x.held close)
+              x law close ^ (x (f on a b)) e.law (x.main r.law x.held close)
             }) inside
         }
       yield (image g_open held) out squash carry
@@ -194,7 +193,7 @@ show let open_to_continuous
           (line below_open (y + e))
       let near_c: * ^ {
         d ^
-          [x: (a interval b) member; ((x.main) +- c) within d;
+          [x: (a interval b) member; (x.main +- c) within d;
             ((x (f on a b)) ball).main]
       } radius
       yield
@@ -240,15 +239,15 @@ let under
   : [P: [R; truth]; a, b: P member;
     near: [f, g: [P member; truth]; f (P topology_part).open;
       g (P topology_part).open; (a f).main; (b g).main; (f ⊓ g) member];
-    (a.main) continuum~≤ (b.main)]
-  ^ match ((b.main) +- a.main) decide {
+    a.main continuum~≤ b.main]
+  ^ match (b.main +- a.main) decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
-      let gap ^ (a.main) +- b.main
+      let gap ^ a.main +- b.main
       let gap_0<: gap 0<
         ^ (no ¬_0≤) 0<_as
           (>{‥, a.main, b.main, ∅} solve ((v₁ +- v₀) -) (v₀ +- v₁) =1)
-      let m ^ (b.main) + (gap · half)
+      let m ^ b.main + (gap · half)
       let shared
         ^ (P above m) near (P below m) (P above_open m) (P below_open m)
           ((gap_0< half_0<) 0<_as >{=·,
@@ -273,8 +272,8 @@ show let topology_part_hausdorff
   : [P: [R; truth]; hausdorff_in @(P member) @(P topology_part)]
   ^ {
     a, b, near ^
-      (a.main) member_extend (b.main)
-        ((a.main) equal_from (b.main) (P under a b near)
+      a.main member_extend b.main
+        (a.main equal_from b.main (P under a b near)
           (P under b a {
             f, g, f_open, g_open, b_f, a_g ^ (
               let shared ^ g near f g_open f_open a_g b_f

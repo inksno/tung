@@ -17,12 +17,14 @@
 --   match on a constructor checketh only when it is its type's sole, nullary
 --   one, where `f` agreeth with the match on every input.
 -- - redundant parentheses are dropped where the parse cannot change: around
---   one atom (a name, literal, `*`, `sorry`, or bracketed group), unless
---   `@(…)` writeth an implicit argument or a `:` or `.` followeth, or a
---   braced group standeth in the head of a `match`; and around
---   a run of atoms that is a whole expression, as a let's body, a row's, or an
---   item. a pair holding `:`, `$`, a keyword, a projection, or a comment is
---   kept.
+--   one term (a name, literal, `*`, `sorry`, or bracketed group, with its
+--   projections, as `(a.b)`), unless a `:` followeth; and around a whole
+--   expression, as a let's body or annotation, a row's side, an item, a
+--   `match`'s scrutinee, or what a `$` followeth. a pair is kept that holdeth
+--   a comment, a `:` or declarations of its own, a brace that the head of a
+--   `match`, `comatch`, `bizen`, `class`, or `bundle` would take for its rows,
+--   a `$` in such a head but a `match`'s, or a let's annotation whose slots
+--   would then bind in the body.
 -- - a product whose last item is a product of bare slots is that product's
 --   rest: `[a: A; [B; C]]` becometh `[a: A; B; C]`, and `[[ℕ; *]]` becometh
 --   `[ℕ; *]`. an inner slot that is named or implicit keepeth the brackets: in
@@ -45,7 +47,7 @@ import Control.Applicative ((<|>))
 import Control.Monad (guard)
 import Data.Bifunctor (bimap)
 import Data.List (mapAccumL, nub)
-import Data.Maybe (isJust, listToMaybe, maybeToList)
+import Data.Maybe (isJust, isNothing, listToMaybe, maybeToList)
 import Tung.Concrete (Leaf (..), NodeKind (..), Tree (..), treePieces, treeText)
 import Tung.Source.Parse (sourceTree)
 import Tung.Token hiding (Piece (..), PieceKind (..), Placement (..), pieceToken)
@@ -98,7 +100,7 @@ shortenBrings source = case sourceTree source of
 shortenEta :: String -> String
 shortenEta = rewritePieces \before -> \case
   opening@T.Piece {T.pieceKind = T.Lexeme TLBrace} : rest
-    | not (awaitsRows before),
+    | isNothing (rowsHead before),
       (inside, T.Piece {T.pieceKind = T.Lexeme TRBrace} : after) <- break closing rest,
       all spaceOrLexeme inside,
       Just kept <- reduced [(token, T.pieceText piece) | piece@T.Piece {T.pieceKind = T.Lexeme token} <- inside] ->
@@ -145,32 +147,39 @@ shortenEta = rewritePieces \before -> \case
       TIdent name : TComma : rest -> (name :) <$> names rest
       _ -> Nothing
 
--- parentheses are redundant where the parse cannot change: around one atom,
--- a name, literal, or bracketed group, unless a `:` or `.` followeth, so an
--- implicit argument is written `@{…}` or `@[…]`; and around a run of atoms
--- that is a whole expression. a comment inside keepeth them, and each becometh a space,
--- so no tokens join.
+-- parentheses are redundant where the parse cannot change: around one term, a
+-- name, literal, or bracketed group with its projections, unless a `:`
+-- followeth; and around a whole expression. a comment inside keepeth them, and
+-- each becometh a space, so no tokens join.
 shortenParens :: String -> String
 shortenParens = rewritePieces \before -> \case
   opening@T.Piece {T.pieceKind = T.Lexeme TLParen} : rest
     | (inside, closer@T.Piece {T.pieceKind = T.Lexeme TRParen} : after) <- matching rest,
       all spaceOrLexeme inside,
-      Just items <- atoms (concatMap lexemes inside),
-      -- a lambda that endeth a `match` head would be read as its rows.
-      not (awaitsRows before && take 1 items == [TLBrace]),
-      redundant before after items ->
+      let tokens = nested pure (concatMap lexemes inside),
+      let items = [token | (0, token) <- tokens],
+      let next = listToMaybe (concatMap lexemes after),
+      not (misread (rowsHead before) items),
+      not (listToMaybe before == Just TColon && next == Just TMapsTo && bindsSlots items tokens),
+      (oneTerm items && next /= Just TColon) || (all expressionToken items && not (null items) && wholeExpression before after) ->
         Just (leading before opening : inside ++ blanked closer : after)
   _ -> Nothing
   where
-    redundant before after = \case
-      [_] -> listToMaybe (concatMap lexemes after) `notElem` [Just TColon, Just TDot]
-      _ : _ : _ -> wholeExpression before after
+    oneTerm = \case
+      item : projections -> (literalOrName item || opener item) && projected projections
       [] -> False
-    -- the top-level items of a run, each an atom or a bracketed group. a
-    -- stray closer is a top-level token that is neither.
-    atoms tokens =
-      let top = [token | (0, token) <- nested pure tokens]
-       in top <$ guard (all (\token -> literalOrName token || opener token) top && length (filter opener tokens) == length (filter closer tokens))
+    projected = \case
+      TDot : TIdent _ : rest -> projected rest
+      rest -> null rest
+    -- a head endeth at its first brace, and only a `match`'s taketh a `$`.
+    misread rowsOf items = case rowsOf of
+      Nothing -> False
+      Just keyword -> TLBrace `elem` items || (keyword /= TMatch && TDollar `elem` items)
+    -- a let's annotation that is a bracket of named slots bindeth them.
+    bindsSlots items tokens = items == [TLBracket] && (1, TColon) `elem` tokens
+    -- what may stand in an expression outside its brackets. a `:` or a
+    -- declaration needeth the parentheses; a comma is a `match` head's.
+    expressionToken token = literalOrName token || opener token || token `elem` [TDot, TComma, TAt, TSkip, TDollar, TMatch, TComatch, TRecur]
 
 -- a product whose last item is a product of bare slots is that product's
 -- rest: `[a: A; [B; C]]` is `[a: A; B; C]`, and `[[ℕ; *]]` is `[ℕ; *]`. an
@@ -269,17 +278,18 @@ enclosing = go (0 :: Int)
         | opener token -> go (depth - 1) earlier
         | otherwise -> go depth earlier
 
--- whether the next brace holdeth rows, not a function: it endeth the head of
--- a `match`, a `comatch`, or a `bizen` that no brace hath ended yet. a closed
--- bracket in the head is passed over whole.
-awaitsRows :: [Token] -> Bool
-awaitsRows = \case
-  [] -> False
+-- the keyword whose head the next brace endeth, so that it holdeth rows or
+-- members and is no function: a `match`, `comatch`, `bizen`, `class`, or
+-- `bundle` that no brace hath ended yet. a closed bracket in the head is passed
+-- over whole.
+rowsHead :: [Token] -> Maybe Token
+rowsHead = \case
+  [] -> Nothing
   token : earlier
-    | token `elem` [TMatch, TComatch, TInstance] -> True
-    | closer token -> let (opening, outside) = enclosing earlier in opening /= Just TLBrace && awaitsRows outside
-    | opener token || token `elem` [TMapsTo, TSemicolon] -> False
-    | otherwise -> awaitsRows earlier
+    | token `elem` [TMatch, TComatch, TInstance, TClass, TRecord] -> Just token
+    | closer token -> let (opening, outside) = enclosing earlier in if opening == Just TLBrace then Nothing else rowsHead outside
+    | opener token || token `elem` [TMapsTo, TSemicolon] -> Nothing
+    | otherwise -> rowsHead earlier
 
 -- a bracket that is dropped becometh a space, so no tokens join.
 -- a dropped opening leaveth no space after `@`, for `@ x` would be a skip.
@@ -303,17 +313,20 @@ opener, closer :: Token -> Bool
 opener = isJust . closingBracket
 closer = isClosingBracket
 
--- a whole expression followeth one of these, or `yield`, and precedeth a
--- closing bracket, a separator, the next declaration, or the end.
-expressionStarts :: [Token]
-expressionStarts = [TLParen, TLBracket, TLBrace, TComma, TMapsTo, TSemicolon]
-
+-- a whole expression followeth an opening, a separator, `:`, `^`, `yield`, or
+-- the keyword of a head, and precedeth a closing bracket, a separator, `^`,
+-- `$`, the brace that endeth its head, the next declaration, or the end. what
+-- followeth the `:` of a class or bundle is one term, its signature.
 wholeExpression :: [Token] -> [T.Piece] -> Bool
-wholeExpression before after =
-  maybe False (`elem` (TYield : expressionStarts)) (listToMaybe before)
-    && maybe True (`elem` ends) (listToMaybe (concatMap lexemes after))
+wholeExpression before after = maybe False begins (listToMaybe before) && maybe True ends (listToMaybe (concatMap lexemes after))
   where
-    ends = [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TLet, TFix, TExport, TType, TRecord, TClass, TInstance, TAxiom, THave, TImport, TYield]
+    rowsOf = rowsHead before
+    begins = \case
+      TColon -> rowsOf `notElem` [Just TClass, Just TRecord]
+      token -> token `elem` [TLParen, TLBracket, TLBrace, TComma, TMapsTo, TSemicolon, TYield, TMatch, TComatch]
+    ends = \case
+      TLBrace -> isJust rowsOf
+      token -> token `elem` [TRParen, TRBracket, TRBrace, TComma, TSemicolon, TMapsTo, TDollar, TLet, TFix, TExport, TType, TRecord, TClass, TInstance, TAxiom, THave, TImport, TYield]
 
 lexemes :: T.Piece -> [Token]
 lexemes = maybeToList . T.pieceToken

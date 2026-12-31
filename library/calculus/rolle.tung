@@ -55,8 +55,8 @@ let no_rise
       let h ^ l.main
       let t ^ h go l.main_0< l.main_≤_hind
       yield ((t.main f) +- (c f)) too_high ((c g) · (t.main +- c)) s h s_0<
-        l.main_0< t.rise ((t.main) r.law t.main_in h l.main_≤_fore t.near)
-        (((t.main) most t.main_in) as
+        l.main_0< t.rise (t.main r.law t.main_in h l.main_≤_fore t.near)
+        ((t.main most t.main_in) as
           (>{‥, t.main f, c f, ∅} solve (v₁ +- v₀) ((v₀ +- v₁) -) =1))
     )
   }
@@ -169,53 +169,52 @@ show let rolle
           high ^
             (under extreme~make a b order
               ({x ^ (x g) -} ∂_continuous under a b under_law))
-              truncate_to_¬_¬ {
-                low ^ match (high.main) ≬_split a b high.main_in {
-                  within_high inject₀ ^
+              truncate_to_¬_¬ {low ^ match high.main ≬_split a b high.main_in {
+                within_high inject₀ ^
+                  (comatch {
+                    main       ^ high.main,
+                    main_in    ^ within_high,
+                    main_level ^
+                      g level f a b high.main law within_high high.main_most
+                  }) none,
+                high_end inject₁ ^ match low.main ≬_split a b low.main_in {
+                  within_low inject₀ ^
                     (comatch {
-                      main       ^ high.main,
-                      main_in    ^ within_high,
-                      main_level ^
-                        g level f a b high.main law within_high high.main_most
+                      main       ^ low.main,
+                      main_in    ^ within_low,
+                      main_level ^ >{=·,
+                        >{‥, low.main g, ∅} solve v₀ ((v₀ -) -) =1,
+                        ({x ^ (x g) -} level under a b low.main under_law
+                          within_low low.main_most) =¨ -,
+                        zero_-
+                      }
                     }) none,
-                  high_end inject₁ ^ match (low.main) ≬_split a b low.main_in {
-                    within_low inject₀ ^
+                  low_end inject₁ ^ (
+                    let m ^ a + ((b +- a) · half)
+                    let m_in ^ a middle b gap
+                    yield
                       (comatch {
-                        main       ^ low.main,
-                        main_in    ^ within_low,
-                        main_level ^ >{=·,
-                          >{‥, low.main g, ∅} solve v₀ ((v₀ -) -) =1,
-                          ({x ^ (x g) -} level under a b low.main under_law
-                            within_low low.main_most) =¨ -,
-                          zero_-
-                        }
-                      }) none,
-                    low_end inject₁ ^ (
-                      let m ^ a + ((b +- a) · half)
-                      let m_in ^ a middle b gap
-                      yield
-                        (comatch {
-                          main       ^ m,
-                          main_in    ^ m_in,
-                          main_level ^
-                            g level f a b m law m_in {
-                              x, x_in ^
-                                ((x high.main_most x_in) as
-                                  ((f end_equal a b high.main ends high_end) =¨
-                                    (_ +- (x f)))) ≤·
-                                  ((m low.main_most
-                                    (((m_in project₀) 0<_to_0≤) ⸴
-                                      ((m_in project₁) 0<_to_0≤))) as
-                                    (((f end_equal a b low.main ends low_end)
-                                      =¨ {w ^ (w -) +- ((m f) -)}) =·
-                                      (>{‥, a f, m f, ∅} solve
-                                        ((v₀ -) +- (v₁ -)) (v₁ +- v₀) =1)))
-                            }
-                        }) none
-                    )
-                  }
+                        main       ^ m,
+                        main_in    ^ m_in,
+                        main_level ^
+                          g level f a b m law m_in {
+                            x, x_in ^
+                              ((x high.main_most x_in) as
+                                ((f end_equal a b high.main ends high_end) =¨
+                                  (_ +- (x f)))) ≤·
+                                ((m low.main_most
+                                  (((m_in project₀) 0<_to_0≤) ⸴
+                                    ((m_in project₁) 0<_to_0≤))) as
+                                  (((f end_equal a b low.main ends low_end) =¨ {
+                                    w ^ (w -) +- ((m f) -)
+                                  }) =·
+                                    (>{‥, a f, m f, ∅} solve ((v₀ -) +- (v₁ -))
+                                      (v₁ +- v₀) =1)))
+                          }
+                      }) none
+                  )
                 }
-              }
+              }}
         }
     } ¬_¬_to_truncate
   )

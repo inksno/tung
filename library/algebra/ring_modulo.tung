@@ -62,7 +62,7 @@ show let congruent_transit
   : [n, a, b, c: carrier; r: n congruent a b; s: n congruent b c;
     n congruent a c]
   ^ comatch {
-    factor     ^ (r.factor) + (s.factor),
+    factor     ^ r.factor + s.factor,
     difference ^ >{=·,
       >{‥, a, b, c, ∅} solve (v₀ +- v₂) ((v₀ +- v₁) + (v₁ +- v₂)) =1,
       r.difference =¨_both s.difference +,
@@ -82,7 +82,7 @@ show let congruent_+
   : [n, a, b, c, d: carrier; r: n congruent a b; s: n congruent c d;
     n congruent (a + c) (b + d)]
   ^ comatch {
-    factor     ^ (r.factor) + (s.factor),
+    factor     ^ r.factor + s.factor,
     difference ^ >{=·,
       >{‥, a, b, c, d, ∅} solve ((v₀ + v₂) +- (v₁ + v₃))
         ((v₀ +- v₁) + (v₂ +- v₃)) =1,
@@ -96,7 +96,7 @@ show let congruent_·
   : [n, a, b, c, d: carrier; r: n congruent a b; s: n congruent c d;
     n congruent (a · c) (b · d)]
   ^ comatch {
-    factor     ^ ((r.factor) · c) + (b · (s.factor)),
+    factor     ^ (r.factor · c) + (b · s.factor),
     difference ^ >{=·,
       >{‥, a, b, c, d, ∅} solve ((v₀ · v₂) +- (v₁ · v₃))
         (((v₀ +- v₁) · v₂) + (v₁ · (v₂ +- v₃))) =1,

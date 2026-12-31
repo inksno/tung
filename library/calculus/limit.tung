@@ -90,7 +90,7 @@ let scale
 
 let limit_scale_open
   : [k: R; f: [ℕ; R]; l: R; held: f given_limit l; z: k size; e: R;
-    d: (z.main) share e;
+    d: z.main share e;
     ({n ^ ((k · (n f)) +- (k · l)) within e} eventually) truncate]
   ^ (d.main held d.main_0<) out squash {
     p: {n ^ ((n f) +- l) within d.main} eventually ^
@@ -107,8 +107,7 @@ show let limit_scale
   ^ {
     e, e_0< ^ (
       let z ^ k size~make
-      yield k limit_scale_open f l held z e
-        ((z.main) share~make e z.main_0≤ e_0<)
+      yield k limit_scale_open f l held z e (z.main share~make e z.main_0≤ e_0<)
     )
   }
 

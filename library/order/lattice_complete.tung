@@ -45,7 +45,7 @@ bizen: truth lattice_complete {
   f ⨆ ^ comatch { main ^ (f some_held) truncate, main_is_proposition ^ squash },
   f ≤_⨆ i ^ {held ^ (comatch { index ^ i, held ^ held }) inside},
   f ⨆_≤ a each ^
-    _ out (a.main_is_proposition) {
+    _ out a.main_is_proposition {
       some: f some_held ^ some.held (some.index each)
     },
   f ⨅ @I ^ comatch {

@@ -150,7 +150,7 @@ let little_ℕ
 show let little
   : [p: ℕ; primality: p prime; a: ℤ; (p nonnegative) congruent (p ↑ a) a]
   ^ match p {
-    0      ^ match (primality project₀) {},
+    0      ^ match primality project₀ {},
     q next ^ q little_ℕ primality a
   }
 
@@ -182,7 +182,7 @@ show let little_coprime
   : [p: ℕ; primality: p prime; a: ℤ; coprime: a combination (p nonnegative) one;
     (p nonnegative) congruent ((p ∸ 1) ↑ a) one]
   ^ match p {
-    0      ^ match (primality project₀) {},
+    0      ^ match primality project₀ {},
     q next ^
       ((q next) nonnegative) cancel coprime.fore a (q ↑ a)
         (a fore_reciprocal ((q next) nonnegative) coprime)

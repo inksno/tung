@@ -275,7 +275,7 @@ let remainder_is_value
 show let remainder_value
   : [l: carrier coefficients; a: carrier;
     l agreeth
-      ((((l divide ((a -) ‥ ∅)).quotient) · (a linear)) + ((l value a) ‥ ∅))]
+      (((l divide ((a -) ‥ ∅)).quotient · (a linear)) + ((l value a) ‥ ∅))]
   ^ (
     let by ^ l divide ((a -) ‥ ∅)
     yield l remainder_is_value by.quotient a by.remainder by.remainder_bounded
@@ -285,9 +285,9 @@ show let remainder_value
 ## a root is a factor: where `l` is zero at `a`, `x + (a -)` divideth it.
 show let factor
   : [l: carrier coefficients; a: carrier; root: (l value a) = zero;
-    l agreeth (((l divide ((a -) ‥ ∅)).quotient) · (a linear))]
+    l agreeth ((l divide ((a -) ‥ ∅)).quotient · (a linear))]
   ^ (
-    let p ^ ((l divide ((a -) ‥ ∅)).quotient) · (a linear)
+    let p ^ (l divide ((a -) ‥ ∅)).quotient · (a linear)
     yield {
       n ^ >{=·,
         l remainder_value a n,
@@ -306,9 +306,8 @@ show let factor
 show let factor_=
   : [l: carrier coefficients; a: carrier; root: (l value a) = zero;
     (l inside) = @(carrier polynomial)
-      ((((l divide ((a -) ‥ ∅)).quotient) inside) · ((a linear) inside))]
-  ^ l relate_= (((l divide ((a -) ‥ ∅)).quotient) · (a linear))
-    (l factor a root)
+      (((l divide ((a -) ‥ ∅)).quotient inside) · ((a linear) inside))]
+  ^ l relate_= ((l divide ((a -) ‥ ∅)).quotient · (a linear)) (l factor a root)
 
 ## and a factor hath its root.
 show let factor_root

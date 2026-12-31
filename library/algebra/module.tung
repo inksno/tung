@@ -32,7 +32,7 @@ bizen: [@: carrier ring; carrier module carrier] {
 ## the zero scalar sendeth every value to `zero`: `b + b = b` forceth
 ## `b = zero` by cancelling.
 show let zero_∘: [a: M; ((zero @R) ∘ a) = zero] ^ (
-  let doubled: ((((zero @R) ∘ a) + ((zero @R) ∘ a)) = ((zero @R) ∘ a))
+  let doubled: (((zero @R) ∘ a) + ((zero @R) ∘ a)) = ((zero @R) ∘ a)
     ^ (+_∘ @R @M zero zero a) =/· ((zero_+ @R zero) =¨ (_ ∘ a))
   yield ((zero @R) ∘ a) +_cancel ((zero @R) ∘ a) zero
     (doubled =·/ (zero_+ @M ((zero @R) ∘ a)))
@@ -40,7 +40,7 @@ show let zero_∘: [a: M; ((zero @R) ∘ a) = zero] ^ (
 
 ## every scalar sendeth `zero` to `zero`.
 show let ∘_zero: [r: R; (r ∘ (zero @M)) = zero] ^ (
-  let doubled: (((r ∘ (zero @M)) + (r ∘ (zero @M))) = (r ∘ (zero @M)))
+  let doubled: ((r ∘ (zero @M)) + (r ∘ (zero @M))) = (r ∘ (zero @M))
     ^ (∘_+ @R @M r zero zero) =/· ((zero_+ @M zero) =¨ (r ∘))
   yield (r ∘ (zero @M)) +_cancel (r ∘ (zero @M)) zero
     (doubled =·/ (zero_+ @M (r ∘ (zero @M))))

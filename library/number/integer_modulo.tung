@@ -53,9 +53,9 @@ let unique
   ^ match a.law, b.law {
     (_ ⸴ zero_a) inject₀,      (_ ⸴ zero_b) inject₀ ^ zero_a =·/ zero_b,
     (zero_s ⸴ zero_a) inject₀, law inject₁          ^
-      zero_a =·/ (t unit_zero (b.main) (equal =/· zero_s) law),
+      zero_a =·/ (t unit_zero b.main (equal =/· zero_s) law),
     law inject₁, (zero_t ⸴ zero_b) inject₀ ^
-      (s unit_zero (a.main) (equal =· zero_t) law) =·/ zero_b,
+      (s unit_zero a.main (equal =· zero_t) law) =·/ zero_b,
     law inject₁, law′ inject₁ ^ >{=·,
       (a.main ·_one) =/,
       (law′ =/) =¨ (a.main ·),
@@ -191,7 +191,7 @@ let plain: [s: carrier; a: s reciprocal; nonzero: s ≠ zero; (a.main · s) = on
 
 let of_zero: [a: (zero @carrier) reciprocal; a.main = zero] ^ match a.law {
   (_ ⸴ zero_a) inject₀ ^ zero_a,
-  law inject₁          ^ zero unit_zero (a.main) =1 law
+  law inject₁          ^ zero unit_zero a.main =1 law
 }
 
 let reciprocate_zero

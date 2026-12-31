@@ -44,25 +44,25 @@ show let combine_standard_at
 
 ## the weights of each value over a basis of a set.
 let weigh
-  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: is_basis @R v;
     m: M; (combine @R v) fibre m]
   ^ (m (held project₁)) truncate~out
     (M_is_set fibre_is_proposition (combine @R v)
       (v independent_unique (held project₀)) m) {p ^ p}
 
 let weights
-  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: is_basis @R v;
     m: M; n natural_below; R]
   ^ (M_is_set (weigh @R) v held m).preimage
 
 let combine_weights
-  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: is_basis @R v;
     m: M; (v combine (M_is_set (weights @R) v held m)) = m]
   ^ (M_is_set (weigh @R) v held m).reach
 
 ## weights that combine to `m` are its weights.
 let weights_unique
-  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: (is_basis @R v);
+  : [M_is_set: M is_set; @n: ℕ; v: [n natural_below; M]; held: is_basis @R v;
     m: M; k: [n natural_below; R]; equal: (v combine k) = m;
     (M_is_set (weights @R) v held m) = k]
   ^ v independent_unique (held project₀) (M_is_set (weights @R) v held m) k
@@ -72,7 +72,7 @@ let weights_unique
 show let extend
   : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
     domain_is_set: domain is_set; @n: ℕ; v: [n natural_below; domain];
-    held: (is_basis @R v); g: [n natural_below; codomain];
+    held: is_basis @R v; g: [n natural_below; codomain];
     R homomorphism domain codomain]
   ^ (
     let w ^ domain_is_set (weights @R) v held
@@ -97,7 +97,7 @@ show let extend
 show let extend_member
   : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
     domain_is_set: domain is_set; @n: ℕ; v: [n natural_below; domain];
-    held: (is_basis @R v); g: [n natural_below; codomain]; i: n natural_below;
+    held: is_basis @R v; g: [n natural_below; codomain]; i: n natural_below;
     ((i v) (domain_is_set (extend @R) v held g).main) = (i g)]
   ^ ((domain_is_set (weights_unique @R) v held (i v) (n standard i)
     (v combine_standard_at i)) =¨ (combine @R g)) =· (g combine_standard_at i)
@@ -106,7 +106,7 @@ show let extend_member
 show let extend_unique
   : [@R, @domain, @codomain: *; @_: R module domain; @_: R module codomain;
     domain_is_set: domain is_set; codomain_is_set: codomain is_set; @n: ℕ;
-    v: [n natural_below; domain]; held: (is_basis @R v);
+    v: [n natural_below; domain]; held: is_basis @R v;
     g: [n natural_below; codomain]; f: R homomorphism domain codomain;
     agree: [i: n natural_below; ((i v) f.main) = (i g)]; m: domain;
     (m f.main) = (m (domain_is_set (extend @R) v held g).main)]

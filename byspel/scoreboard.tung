@@ -42,8 +42,8 @@ let points_for: [own, other: ℤ; ℤ] ^ match own compare other {
 
 let add_points: [s: standing; points: ℤ; standing] ^ comatch {
   team   ^ s.team,
-  played ^ (s.played + +1),
-  points ^ (s.points + points)
+  played ^ s.played + +1,
+  points ^ s.points + points
 }
 
 let add_outcome: [standing; string ∨ game; standing] ^ {

@@ -96,7 +96,7 @@ show let reach_·
     p ^
       t ¨ {
         q ^ comatch {
-          preimage ^ (p.preimage · q.preimage),
+          preimage ^ p.preimage · q.preimage,
           reach    ^ >{=·,
             p.preimage f.·_main q.preimage,
             p.reach =¨ (_ · (q.preimage f.main)),
@@ -112,7 +112,7 @@ show let reach_/
     f.main reacheth (b /)]
   ^ s ¨ {
     p ^ comatch {
-      preimage ^ (p.preimage /),
+      preimage ^ p.preimage /,
       reach    ^ (f /_main p.preimage) =· (p.reach =¨ /)
     }
   }

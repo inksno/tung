@@ -279,7 +279,7 @@ show let pigeonhole
       f,
       B_finite ⤖_to_↣
     }
-    yield n natural_below~pigeonhole (whole.main) (whole.main_injective)
+    yield n natural_below~pigeonhole whole.main whole.main_injective
   )
 
 ## a number that is not at most `n` is above it.
@@ -310,7 +310,7 @@ show let finite_decide
     let place: [A; ℕ] ^ {c ^ (c A_finite.forth) to}
     yield ((a place) ≍ (b place)) inspect @𝟚 @{_ ^ (a = b) ∨ ((a = b) ¬)} {
       yea, equal ^
-        (a ((A_finite ⤖_to_↣).main_injective) b
+        (a (A_finite ⤖_to_↣).main_injective b
           ((a A_finite.forth) to_injective (b A_finite.forth)
             ((a place) ≍_= (b place) equal))) inject₀,
       nay, apart ^ {

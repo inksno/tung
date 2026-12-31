@@ -60,8 +60,8 @@ show let ≅_map
   : [@: A category; @: B category; F: A ⟶ B; @a₀, @a₁: A; i: a₀ ≅ a₁;
     (a₀ F.main) ≅ (a₁ F.main)]
   ^ comatch {
-    forth      ^ (i.forth F.map),
-    back       ^ (i.back F.map),
+    forth      ^ i.forth F.map,
+    back       ^ i.back F.map,
     forth_back ^ >{=·,
       (i.forth F.→·_map i.back) =/,
       i.forth_back =¨ F.map,
@@ -98,7 +98,7 @@ show let ≅_agree
     (i.back →·_→1) =/,
     (j.forth_back =/) =¨ (i.back →·),
     (i.back →·_→· j.forth j.back) =/,
-    <{=¨, forth_= =/, (i.back →·), (_ →· j.back)},
+    <{=¨, forth_= =/, i.back →·, _ →· j.back},
     i.back_forth =¨ (_ →· j.back),
     j.back →1_→·
   } i.forth_back i.back_forth j.forth_back j.back_forth

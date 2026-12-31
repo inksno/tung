@@ -62,7 +62,7 @@ show let kernel_∘
 ## a linear map that sendeth only `zero` to `zero` is injective.
 show let kernel_injective
   : [f: R homomorphism domain codomain; only: [a: domain; f kernel a; a = zero];
-    (f.main) injective]
+    f.main injective]
   ^ {
     a, b, equal ^ (
       let apart: (a +- b) = zero

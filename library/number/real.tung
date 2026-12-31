@@ -740,7 +740,7 @@ let <_≤_at
   ^ a_n 0≤_⊑ (b_n + (u + u))
     (((aa ⊑_0≤) 0≤_+ (gap ⊑_0≤)) 0≤_+ ((bb ⊑_0≤) 0≤_+ v_0≤))
     (>{‥, a_n, a_k, b_k, b_n, u, v, ∅} solve
-      (>{+, >{+, v₀ -, v₁, v₄, v₅}, ((v₅ + v₅) + v₅ $ -), v₁ -, v₂} +
+      (>{+, >{+, v₀ -, v₁, v₄, v₅}, (v₅ + v₅) + v₅ $ -, v₁ -, v₂} +
         (>{+, v₂ -, v₃, v₅, v₄} + v₅)) >{+, v₀ -, v₃, v₄, v₄} =1)
 
 ## tight order `a < b` implieth weak order `a ≤ b`.
@@ -880,7 +880,7 @@ let above_unit_/
         ((k unit) 0≤_·_⊑ q c above (0 to_⊑ (k next) =1))
     let scaled: ((one ·/ q) ⊑ ((c · q) ·/ q)) = yea
       ^ one ·_⊑_0≤ (c · q) (q /) one_⊑_cq r_0≤
-    let cancel_q: (((c · q) ·/ q) = c) ^ >{=·,
+    let cancel_q: ((c · q) ·/ q) = c ^ >{=·,
       c ·_· q (q /),
       (q ·_/ nonzero) =¨ (c ·),
       c ·_one
@@ -913,7 +913,7 @@ let /_-+_‖
       (p ·_/ nz_p) =¨ (_ · r_q),
       r_q one_·
     }
-    let difference_=: ((r_p -+ r_q) = ((q -+ p) · r_product)) ^ >{=·,
+    let difference_=: (r_p -+ r_q) = ((q -+ p) · r_product) ^ >{=·,
       (q_cancel =/) =¨ (_ -+ r_q),
       (p_cancel =/) =¨ ((q · r_product) -+),
       q -+_· p r_product

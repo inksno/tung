@@ -247,7 +247,7 @@ let along_glue_between: [@A, @B: *; e: A ≃ B; a: A; i: 𝕀; i (e ≃_to_≡)]
 # a case that holdeth along the whole line, and a line of bases.
 let along_constant_case
   : [@A, @B, @C: *; e: A ≃ B; p: B ≡ C; f: [k: 𝕀; A ≃ (k p)]; j: 𝕀;
-    b: ({j = 0 ^ 0 f} glue B); {j = 0 ^ 1 f} glue C]
+    b: {j = 0 ^ 0 f} glue B; {j = 0 ^ 1 f} glue C]
   ^ {k ^ {j = 0 ^ k f} glue (k p)} transport b
 
 let composed_glue: [@A, @B: *; e: A ≃ B; i, j: 𝕀; g: i (e ≃_to_≡); i (e ≃_to_≡)]

@@ -68,7 +68,7 @@ let two_0≤: [n: ℕ; (n (power_two @R)) 0≤] ^ match n {
 
 let term_halving
   : [t: [ℕ; R]; held: t halving_down; n: ℕ;
-    ((n power_two) · ((held.from + n) t)) ≤ ((held.from) t)]
+    ((n power_two) · ((held.from + n) t)) ≤ (held.from t)]
   ^ match n {
     0 ^
       ((held.from t) ≤1) as

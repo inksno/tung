@@ -380,7 +380,7 @@ let grow_bounded
   : [c, h, v: R complex; k, r: R; r_0≤: r 0≤; near: (h ‖) ≤ r; held: (v ‖) ≤ k;
     ((c + (h · v)) ‖) ≤ >{+, (c ‖) + (c ‖), r · k, r · k}]
   ^ (
-    let part: (((h · v) ‖) ≤ (r · k))
+    let part: ((h · v) ‖) ≤ (r · k)
       ^ ((r_0≤ multiply held) add (near multiply (v ‖_0≤))) as
         ((>{‥, k, r, v ‖, h ‖, ∅} solve ((v₁ · (v₀ +- v₂)) + ((v₁ +- v₃) · v₂))
           ((v₁ · v₀) +- (v₃ · v₂)) =1) =·
@@ -430,7 +430,7 @@ let grow_beyond
     made: (m · b) = >{+, t + t, c ‖, c ‖}; beyond: (r + b) ≤ (z ‖);
     held: m ≤ (v ‖); t ≤ ((c + (z · v)) ‖)]
   ^ (
-    let part: ((m · b) ≤ ((z · v) ‖))
+    let part: (m · b) ≤ ((z · v) ‖)
       ^ (((beyond add r_0≤) multiply (v ‖_0≤)) add (b_0≤ multiply held)) as
         ((>{‥, z ‖, v ‖, r, b, m, ∅} solve
           ((((v₀ +- (v₂ + v₃)) + v₂) · v₁) + (v₃ · (v₁ +- v₄)))
@@ -572,7 +572,7 @@ let value_on_square
               ((v₀ · (v₁ +- v₄)) + ((v₀ +- ((v₂ · v₂) · v₃)) · v₄))
               ((v₀ · v₁) +- ((v₂ · v₂) · (v₃ · v₄))) =1) =·
               (((h ‖_· q) =/) =¨ {w ^ (r · k.limit) +- ((m · m) · w)}))
-        let there: ((e.base + (h · q)) = ((c ‥ l) value a (s point x′ y′)))
+        let there: (e.base + (h · q)) = ((c ‥ l) value a (s point x′ y′))
           ^ (h e.law) =·
             ((>{‥, z, s point x′ y′, ∅} solve (v₀ + (v₁ +- v₀)) v₁ =1) =¨
               ((c ‥ l) value a _))
@@ -755,7 +755,7 @@ let lowest_make
         limit_0≤  ^ zero_0≤,
         _ bound _ ^
           zero_0≤ as
-            (>{‥, (zero @R), ∅} solve nothing
+            (>{‥, zero @R, ∅} solve nothing
               (zero +- ((zero · zero) + (zero · zero))) =1)
       },
       h law ^ >{‥, a, h, ∅} solve v₀ (one · (v₀ + (v₁ · zero))) =1
@@ -824,9 +824,8 @@ let probe
   ^ (w each) as (equal =¨ {z ^ (c · z) real})
 
 let unit_square: [((complex~unit @R) · complex~unit) = (one -)]
-  ^ (>{‥, (one @R), ∅} solve (((one · one) -) + (zero · zero)) (one -) =1)
-    =¨_both (>{‥, (one @R), ∅} solve ((zero · one) + (one · zero)) (zero -) =1)
-    +i
+  ^ (>{‥, one @R, ∅} solve (((one · one) -) + (zero · zero)) (one -) =1) =¨_both
+    (>{‥, one @R, ∅} solve ((zero · one) + (one · zero)) (zero -) =1) +i
 
 ## a power of the negation of `one` is `one` or that negation.
 let sign
@@ -838,11 +837,10 @@ let sign
     m next ^ match m sign {
       equal inject₀ ^
         ((equal =¨ ((one -) ·)) =·
-          (>{‥, (one @(R complex)), ∅} solve ((one -) · one) (one -) =1))
-          inject₁,
+          (>{‥, one @(R complex), ∅} solve ((one -) · one) (one -) =1)) inject₁,
       equal inject₁ ^
         ((equal =¨ ((one -) ·)) =·
-          (>{‥, (one @(R complex)), ∅} solve ((one -) · (one -)) single =1))
+          (>{‥, one @(R complex), ∅} solve ((one -) · (one -)) single =1))
           inject₀
     }
   }
@@ -863,9 +861,9 @@ let able_odd: [n: ℕ; ((n double) next) (able @R)] ^ {
     let fore
       ^ c probe k each (one -) (one -)
         ((n odd_↑ ((one @(R complex)) -) one
-          (>{‥, (one @(R complex)), ∅} solve ((one -) · (one -)) single =1)) =·
+          (>{‥, one @(R complex), ∅} solve ((one -) · (one -)) single =1)) =·
           (((n ↑_one) =¨ ((one -) ·)) =·
-            (>{‥, (one @(R complex)), ∅} solve ((one -) · one) (one -) =1)))
+            (>{‥, one @(R complex), ∅} solve ((one -) · one) (one -) =1)))
     let first: (k ↑ i) = (i · (n ↑ (one -))) ^ n odd_↑ i (one -) unit_square
     let other: (k ↑ (i -)) = ((i -) · (n ↑ (one -)))
       ^ n odd_↑ (i -) (one -) below
@@ -1003,7 +1001,7 @@ let short_0≤
   ^ match a decide {
     yes inject₀ ^ yes,
     no inject₁  ^ (
-      let d_0<: ((a -) 0<) ^ no ¬_0≤
+      let d_0<: (a -) 0< ^ no ¬_0≤
       let i ^ (a -) reciprocate d_0<
       let rest: (k · i) 0≤ ^ k_0≤ multiply ((a -) reciprocal_0≤ d_0<)
       let n ^ m + (k · i)
@@ -1223,7 +1221,7 @@ let conjugate_‖: [c: R complex; ((c conjugate) ‖) = (c ‖)] ^ match c {
 
 ## a value whose norm no step lesseneth is `zero`.
 let descent_zero
-  : [c, b: R complex; b_nonzero: b ≠ zero; n: ℕ; held: ((n next) (able @R));
+  : [c, b: R complex; b_nonzero: b ≠ zero; n: ℕ; held: (n next) (able @R);
     r: [R complex; R complex]; r_bounded: r bounded one;
     least: [h: R complex;
       (c ‖) ≤ ((c + (((n next) ↑ h) · (b + (h · (h r))))) ‖)]; c = zero]
@@ -1241,7 +1239,7 @@ let descent_zero
         ^ ((c conjugate_‖) =¨ (_ · (b ‖))) =/·
           (((c conjugate) ‖_· b) =/·
             ((equal =¨ ‖) =·
-              (>{‥, (zero @R), ∅} solve ((zero · zero) + (zero · zero)) nothing
+              (>{‥, zero @R, ∅} solve ((zero · zero) + (zero · zero)) nothing
                 =1)))
       yield
         (((zero_0≤ @R) as (zero_- =/· ((size =/) =¨ -)))
@@ -1273,7 +1271,7 @@ let least_zero
   : [c: R complex; l: (R complex) list; a, z: R complex;
     least: [w: R complex; (((c ‥ l) value a z) ‖) ≤ (((c ‥ l) value a w) ‖)];
     e: c expansion l a z; k: (e.rest value a _) lowest (e.rest cardinality);
-    held: ((k.order next) (able @R)); ((c ‥ l) value a z) = zero]
+    held: (k.order next) (able @R); ((c ‥ l) value a z) = zero]
   ^ (e expansion_base) =/·
     (e.base descent_zero k.lead k.lead_nonzero k.order held k.rest
       k.rest_bounded {

@@ -179,8 +179,8 @@ let moved: [at: position; column: ℕ; position] ^ comatch {
 let line_from: [at: position; indent: ℕ; after: following; laid list] ^ (
   let next_line ^ comatch position { pending ^ indent some, _ ^ at }
   yield match at.pending {
-    none   ^ line_end ‥ (next_line (after.lay)),
-    _ some ^ next_line (after.lay)
+    none   ^ line_end ‥ (next_line after.lay),
+    _ some ^ next_line after.lay
   }
 )
 
@@ -205,12 +205,11 @@ let keep_lines: [l: (unicode list) list; laid list] ^ match l {
 
 let lay: [d: doc; indent: ℕ; flat: 𝟚; after: following; at: position; laid list]
   ^ match d {
-    nothing ^ at (after.lay),
+    nothing ^ at after.lay,
     s words ^ (
       let size ^ s width_of
-      yield (size ≍ 0) if (at (after.lay))
-        ((at awaited) ·
-          ((s kept) ‥ ((at moved ((at here) + size)) (after.lay))))
+      yield (size ≍ 0) if (at after.lay)
+        ((at awaited) · ((s kept) ‥ ((at moved ((at here) + size)) after.lay)))
     ),
     s remark ^ (
       let rows ^ (s width_of) wrap (limit ∸ (at here)) (s chars)
@@ -227,40 +226,36 @@ let lay: [d: doc; indent: ℕ; flat: 𝟚; after: following; at: position; laid 
           _ ^ (r one) · (line_end ‥ (((at here) blanks) ‥ (rest all)))
         }
       }
-      yield >{·,
-        at awaited,
-        rows all,
-        (at moved ((at here) + final)) (after.lay)
-      }
+      yield >{·, at awaited, rows all, (at moved ((at here) + final)) after.lay}
     ),
     # a space beginneth no line.
     gap ^ match at.pending {
-      none   ^ (1 blanks) ‥ ((at moved ((at.column) next)) (after.lay)),
-      _ some ^ at (after.lay)
+      none   ^ (1 blanks) ‥ ((at moved (at.column next)) after.lay),
+      _ some ^ at after.lay
     },
     line ^ flat if (match at.pending {
       none ^
         (1 blanks) ‥
           ((comatch {
-            column  ^ (at.column) next,
+            column  ^ at.column next,
             pending ^ none,
             line_at ^ at.line_at
-          }) (after.lay)),
-      _ some ^ at (after.lay)
+          }) after.lay),
+      _ some ^ at after.lay
     }) (at line_from indent after),
-    line_soft    ^ flat if (at (after.lay)) (at line_from indent after),
+    line_soft    ^ flat if (at after.lay) (at line_from indent after),
     line_hard    ^ at line_from indent after,
     n indented e ^ e lay (indent + n) flat after at,
     e grouped    ^
-      (flat ⊔ ((at here) within_limit (e fit indent yea (after.fits)))) if
+      (flat ⊔ ((at here) within_limit (e fit indent yea after.fits))) if
         (e lay indent yea after at) (e lay indent nay after at),
     e broken    ^ e lay indent nay after at,
     e from_line ^ e lay (at line_here) flat after at,
-    t tagged    ^ (t tag_here) ‥ (at (after.lay)),
+    t tagged    ^ (t tag_here) ‥ (at after.lay),
     a beside b  ^
       a lay indent flat
         (comatch {
-          fits ^ b fit indent flat (after.fits),
+          fits ^ b fit indent flat after.fits,
           lay  ^ b lay indent flat after
         }) at
   }
@@ -387,7 +382,7 @@ let alike: [a, b: row_laid; 𝟚] ^ (
   yield <{⊓,
     a.indent ≍ b.indent,
     (a is_member) ≍ (b is_member),
-    ((a.columns) cardinality) ≍ ((b.columns) cardinality)
+    (a.columns cardinality) ≍ (b.columns cardinality)
   }
 )
 
@@ -413,13 +408,13 @@ let row_line: [r: row_laid; widths: ℕ list; string] ^ (
       _ ^ >{·, s, ',', ((width ∸ (s width_of)) next) spaces, others padded}
     }
   }
-  yield ((r.indent) spaces) · (((r.columns) zip widths) padded)
+  yield (r.indent spaces) · ((r.columns zip widths) padded)
 )
 
 # rows alike that stand together, the last first, each with its line as laid:
 # their columns are padded unless one would then pass the limit.
 let aligned: [l: (row_laid ∧ string) list; string list] ^ (
-  let measured ^ l ¨ {r ⸴ _ ^ (r.columns) ¨ width_of}
+  let measured ^ l ¨ {r ⸴ _ ^ r.columns ¨ width_of}
   let widths ^ match measured {
     ∅          ^ ∅,
     a ‥ others ^ others gather₁ a wider

@@ -91,7 +91,7 @@ cases =
 
       let a: ℤ duo ^ comatch { first ^ +1, other ^ +2 }
 
-      let b ^ comatch box { value ^ (a.first f) }
+      let b ^ comatch box { value ^ a.first f }
 
       let long_name: ℤ duo ^ comatch {
         first      ^ a.first long_function a.other,
@@ -117,7 +117,7 @@ cases =
 
       let b ^ g x h f x y [q r; c]
 
-      let c ^ g (m tweak) @[A; B] @{a ^ a} @A @(ℕ list) (p).left (x: ℕ) ((a b) c)
+      let c ^ g (m tweak) @[A; B] @{a ^ a} @A @(ℕ list) p.left (x: ℕ) ((a b) c)
 
       let d ^ f
 
@@ -125,6 +125,52 @@ cases =
         b)
 
       yield a b
+
+      """
+    ),
+    ( "a term with its projections needeth no parentheses, but an application before one doth",
+      "let a ^ f (b.c) @(d.e.f) ((g).h) (1).i\nlet b ^ ((c d)).e (f.g: A) (h.i j)\n",
+      """
+      let a ^ f b.c @d.e.f g.h 1.i
+
+      let b ^ (c d).e (f.g: A) (h.i j)
+
+      """
+    ),
+    ( "a whole expression needeth no parentheses, whatever it holdeth",
+      "let a: (A b) ^ (c f) $ g $ (h i) $ (j)\nlet b ^ (c $ f @d)\nlet c ^ {(a b) ^ (match d {}), (x: (A b)) ^ c}\nlet d ^ match (a f), (b $ g) { c, _ ^ (recur A) }\nlet e ^ comatch (A b) {(c d) ^ (let f ^ g yield (f h))}\nbizen: (A b) {c ^ d}\n",
+      """
+      let a: A b ^ c f $ g $ (h i) $ j
+
+      let b ^ c $ f @d
+
+      let c ^ {
+        a b      ^ match d {},
+        (x: A b) ^ c
+      }
+
+      let d ^ match a f, b $ g { c, _ ^ recur A }
+
+      let e ^ comatch A b { c d ^ (let f ^ g yield f h) }
+
+      bizen: A b { c ^ d }
+
+      """
+    ),
+    ( "a head's parentheses stay around a brace, a `$` that it taketh not, and a signature, as do those around a let's named slots",
+      "let a ^ match b, (f {x ^ x g x} h), c { _, _, _ ^ d }\nlet b ^ comatch (A $ c) {d ^ e}\nclass c: [A: *; *] A d, ({x ^ x} e A), (A $ f), (A f) {g: A}\nbundle d: (A e) {f: A}\nlet e: ([x: A; B]) ^ f\nlet g: ([A; B]) ^ f\n",
+      """
+      let a ^ match b, (f {x ^ x g x} h), c { _, _, _ ^ d }
+
+      let b ^ comatch (A $ c) { d ^ e }
+
+      class c: [A: *; *] A d, ({x ^ x} e A), (A $ f), A f { g: A }
+
+      bundle d: (A e) { f: A }
+
+      let e: ([x: A; B]) ^ f
+
+      let g: [A; B] ^ f
 
       """
     ),

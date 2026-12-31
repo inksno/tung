@@ -45,11 +45,11 @@ show let power_is_limit
     let r ^ x size~make
     yield {
       e, 0< ^
-        ((r.main) term_down r.main_0≤) out squash {
-          down: ((r.main) term) halving_down ^
-            ((r.main) term) sum_is_limit (u value x) down
-              ((r.main) term_0≤ r.main_0≤)
-              (u value_within u_small x r.main r.law) e 0<
+        (r.main term_down r.main_0≤) out squash {
+          down: (r.main term) halving_down ^
+            (r.main term) sum_is_limit (u value x) down
+              (r.main term_0≤ r.main_0≤) (u value_within u_small x r.main r.law)
+              e 0<
         }
     }
   )
@@ -174,10 +174,10 @@ let share_within
 let interval
   : [a, b, x: R; p: a size; q: b size; x_in: x ≬ a b;
     x within (p.main + q.main)]
-  ^ (<{add, x_in project₁, (q.law) project₀, p.main_0≤} as
+  ^ (<{add, x_in project₁, q.law project₀, p.main_0≤} as
     (>{‥, a, b, x, p.main, q.main, ∅} solve (((v₁ +- v₂) + (v₄ +- v₁)) + v₃)
       ((v₃ + v₄) +- v₂) =1)) ⸴
-    (<{add, x_in project₀, (p.law) project₁, q.main_0≤} as
+    (<{add, x_in project₀, p.law project₁, q.main_0≤} as
       (>{‥, a, b, x, p.main, q.main, ∅} solve (((v₂ +- v₀) + (v₃ + v₀)) + v₄)
         ((v₃ + v₄) + v₂) =1))
 

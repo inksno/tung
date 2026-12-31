@@ -24,7 +24,7 @@ have R continuum
 
 # the values of the interval that lie from `u` to `v`.
 let from_to: [a, b, u, v: R; (a interval b) member; truth] ^ {
-  x ^ (x.main) (u interval v)
+  x ^ x.main (u interval v)
 }
 
 let subcover_near
@@ -37,7 +37,7 @@ let subcover_near
       let point: (a interval b) member ^ comatch { main ^ c, held ^ c_in }
       yield (point covered only) truncate_to_¬_¬ {
         s: {i ^ point (i f)} some_held ^
-          (point ((s.index) each_open) s.held) truncate_to_¬_¬ {
+          (point (s.index each_open) s.held) truncate_to_¬_¬ {
             r ^
               (comatch {
                 main                       ^ r.main,
@@ -67,7 +67,7 @@ show let interval_compact
       none ^ {u, v ^ f subcover (a from_to b u v)} halving a b order {
         u, v, w, p, q ^
           f subcover_either (a from_to b u v) (a from_to b v w)
-            (a from_to b u w) {x, x_in ^ match (x.main) ≤_either v {
+            (a from_to b u w) {x, x_in ^ match x.main ≤_either v {
               before inject₀ ^ ((x_in project₀) ⸴ before) inject₀ $ inside,
               after inject₁  ^ (after ⸴ (x_in project₁)) inject₁ $ inside
             }} p q

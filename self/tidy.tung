@@ -61,7 +61,7 @@ let comments: [l: piece list; string list] ^ (
     p ‥ rest ^
       (p is_comment) if
         (
-          let written ^ (((p.text) to @(unicode list)) trim_end) to @string
+          let written ^ ((p.text to @(unicode list)) trim_end) to @string
           let others ^ written ‥ (rest go ∅ nay)
           yield ((first ∁) ⊓ (1 ⊏ (between line_feeds))) if ('' ‥ others) others
         ) (rest go (p ‥ between) first)
@@ -225,9 +225,9 @@ let comment_docs: [l: string list; doc]
 
 let text_doc: [x: leaf_text; doc] ^ >{beside,
   x.leading comment_docs,
-  ((x.before) ¨ tagged) docs,
+  (x.before ¨ tagged) docs,
   x.text words,
-  ((x.after) ¨ tagged) docs,
+  (x.after ¨ tagged) docs,
   match x.trailing {
     none ^ nothing,
     # a line's comment is never wrapped, since its next line would belong to
@@ -366,7 +366,7 @@ let arrow_doc: [l: term list; doc] ^ match l part_at '^' {
 let hoisted: [l: term list; doc ∧ (term list)] ^ match l {
   ∅        ^ nothing ⸴ ∅,
   t ‥ rest ^
-    (((t first_text).leading) comment_docs) ⸴
+    ((t first_text).leading comment_docs) ⸴
       ((t change_first {x ^ comatch leaf_text { leading ^ ∅, _ ^ x }}) ‥ rest)
 }
 
@@ -403,7 +403,7 @@ let bracket_doc
   } let is_comatch: 𝟚 ^ match at {
     body_comatch ^ yea,
     _            ^ nay
-  } let all: (doc list) ^ (is_declared if ((k.items) ¨ tag_member) (k.items)) ¨ item_doc let several ^ 1 ⊏ ((k.items) cardinality) let after_first: [each_one: [doc; doc]; doc] ^ match all {
+  } let all: doc list ^ (is_declared if (k.items ¨ tag_member) k.items) ¨ item_doc let several ^ 1 ⊏ (k.items cardinality) let after_first: [each_one: [doc; doc]; doc] ^ match all {
     ∅        ^ nothing,
     d ‥ rest ^ d beside ((rest ¨ each_one) docs)
   } let block: [padded, forced: 𝟚; doc] ^ (let edge ^ padded if line line_soft let body ^ >{beside, opening, 2 indented (edge beside ((line beside) after_first)), edge, closing} yield (forced if (body broken) (body grouped)) from_line) yield match all {
@@ -415,9 +415,9 @@ let bracket_doc
         closing
       }
         ((x is_sign '(') if
-          ((k.holds_declared) if (nay block nay) >{beside,
+          (k.holds_declared if (nay block nay) >{beside,
             opening,
-            ((k.items) flat) item_doc,
+            (k.items flat) item_doc,
             closing
           })
           ((x is_brace) if
@@ -429,7 +429,7 @@ let bracket_doc
               closing
             } grouped) from_line)
             (is_padded block
-              (several ⊓ (is_declared ⊔ ((k.holds_rows) ⊓ (is_comatch ∁)))))))
+              (several ⊓ (is_declared ⊔ (k.holds_rows ⊓ (is_comatch ∁)))))))
   })
 
 # what a tree giveth to the one about it: which region it is, and its terms.
@@ -499,13 +499,13 @@ let tree_branch: [t: tree; branch] ^ {
     yield match r {
       region_bracket ^ match l {
         ∅        ^ plain,
-        a ‥ rest ^ match rest parted_end, (a.terms) {
+        a ‥ rest ^ match rest parted_end, a.terms {
           (inner ⸴ z) some, (x atom) ‥ ∅ ^ match z.terms {
             (y atom) ‥ ∅ ^ (
               let k ^ inner contents_of
               yield comatch branch {
                 region ^ region_bracket some,
-                terms  ^ (x bracket y (k.holds_declared) (x bracket_doc k)) ‥ ∅
+                terms  ^ (x bracket y k.holds_declared (x bracket_doc k)) ‥ ∅
               }
             ),
             _ ^ plain
@@ -552,7 +552,7 @@ let declaration_doc: [l: term list; doc] ^ match l hoisted {
       a ‥ (b ‥ _) ^ (a is_family) ⊔ ((a atom_is 'show') ⊓ (b is_family)),
       _           ^ nay
     }
-    yield comments beside (match declares, (inner parted_end) {
+    yield comments beside (match declares, inner parted_end {
       yea, (before ⸴ t) some ^ match t {
         x bracket _ _ _ ^
           (x opens_brace) if >{beside,
@@ -624,7 +624,7 @@ let declarations_laid
   }
 
 let laid_text: [l: tree list; string] ^ (let found ^ (l ¨ {t: tree ^ match t {
-  region_declaration node _ _ ^ ((t tree_branch).terms) ‥ ∅,
+  region_declaration node _ _ ^ (t tree_branch).terms ‥ ∅,
   _                           ^ ∅
 }}) flat let closing ^ (l ¨ {t: tree ^ match t {
   leading leaf none _ ^ leading comments,
@@ -633,7 +633,7 @@ let laid_text: [l: tree list; string] ^ (let found ^ (l ¨ {t: tree ^ match t {
 
 # the texts of a source's tokens, in order.
 let token_texts: [l: piece list; string list] ^ (l ¨ {p: piece ^ match p.kind {
-  _ lexeme ^ (p.text) ‥ ∅,
+  _ lexeme ^ p.text ‥ ∅,
   _        ^ ∅
 }}) flat
 
@@ -668,9 +668,9 @@ show let tidied: [source: string; string ∨ string] ^ (
   yield match first.refusal {
     message some ^ message inject₀,
     none         ^ (
-      let short ^ (first.trees) short_text
+      let short ^ first.trees short_text
       let again: reading ^ (short ≍ source) if first (short read_source)
-      let text ^ (again.trees) laid_text
+      let text ^ again.trees laid_text
       let after ^ text pieces
       yield
         (((again.pieces token_texts) agree (after token_texts)) ⊓

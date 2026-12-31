@@ -58,7 +58,7 @@ let gap: [o: halves @carrier; ℕ; carrier] ^ {
   m next ^ (o gap m) · o.half
 }
 
-let gap_0≤: [o: halves @carrier; n: ℕ; ((o gap n) o.0≤)] ^ match n {
+let gap_0≤: [o: halves @carrier; n: ℕ; (o gap n) o.0≤] ^ match n {
   0      ^ o.one_0≤,
   m next ^ (o gap_0≤ m) o.multiply o.half_0≤
 }
@@ -110,20 +110,18 @@ let part_scale
     }
   }
 
-let digit_0≤: [o: halves @carrier; d: 𝟚; ((d digit) o.0≤)] ^ match d {
+let digit_0≤: [o: halves @carrier; d: 𝟚; (d digit) o.0≤] ^ match d {
   yea ^ o.zero_0≤,
   nay ^ o.one_0≤
 }
 
-let digit_under: [o: halves @carrier; d: 𝟚; ((one +- (d digit)) o.0≤)]
-  ^ match d {
-    yea ^
-      o halves_as o.one_0≤
-        (>{‥, (one @carrier), ∅} solve single (one +- zero) =1),
-    nay ^
-      o halves_as o.zero_0≤
-        (>{‥, (one @carrier), ∅} solve nothing (one + (one -)) =1)
-  }
+let digit_under: [o: halves @carrier; d: 𝟚; (one +- (d digit)) o.0≤] ^ match d {
+  yea ^
+    o halves_as o.one_0≤ (>{‥, one @carrier, ∅} solve single (one +- zero) =1),
+  nay ^
+    o halves_as o.zero_0≤
+      (>{‥, one @carrier, ∅} solve nothing (one + (one -)) =1)
+}
 
 let later
   : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
@@ -174,7 +172,7 @@ let later
 
 let part_near_decided
   : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ; m: 𝟚; equal: (n ⊑ k) = m;
-    ((((o part digits k) + (o gap k)) +- (o part digits n)) o.0≤)]
+    (((o part digits k) + (o gap k)) +- (o part digits n)) o.0≤]
   ^ match m {
     yea ^ (
       let j ^ k ∸ n
@@ -209,7 +207,7 @@ let part_near_decided
 ## each part is at most `1 / 2ᵏ` over the `k`th.
 let part_near
   : [o: halves @carrier; digits: [ℕ; 𝟚]; n, k: ℕ;
-    ((((o part digits k) + (o gap k)) +- (o part digits n)) o.0≤)]
+    (((o part digits k) + (o gap k)) +- (o part digits n)) o.0≤]
   ^ o part_near_decided digits n k (n ⊑ k) =1
 
 let power_0≤
@@ -218,7 +216,7 @@ let power_0≤
   ^ match n {
     0 ^
       (o halves_as o.zero_0≤
-        (>{‥, (one @carrier), ∅} solve nothing (one +- (zero + one)) =1)) ⸴
+        (>{‥, one @carrier, ∅} solve nothing (one +- (zero + one)) =1)) ⸴
         o.zero_0≤,
     m next ^ match o power_0≤ m {
       more ⸴ large ^
@@ -232,7 +230,7 @@ let power_0≤
 ## the `n`th gap is at most the reciprocal `u` of `n next`.
 let gap_unit
   : [o: halves @carrier; n: ℕ; u: carrier; u_0≤: u o.0≤;
-    made: (((n next) times one) · u) = one; ((u +- (o gap n)) o.0≤)]
+    made: (((n next) times one) · u) = one; (u +- (o gap n)) o.0≤]
   ^ o halves_as
     ((u_0≤ o.multiply (o gap_0≤ n)) o.multiply ((o power_0≤ n) project₀)) >{=·,
       >{‥, u, o gap n, n power_two, (n next) times one, ∅} solve
@@ -243,7 +241,7 @@ let gap_unit
     }
 
 ## a power of two is at least `zero`.
-let two_0≤: [o: halves @carrier; n: ℕ; ((n power_two) o.0≤)] ^ match n {
+let two_0≤: [o: halves @carrier; n: ℕ; (n power_two) o.0≤] ^ match n {
   0      ^ o.one_0≤,
   m next ^ (o two_0≤ m) o.add (o two_0≤ m)
 }
@@ -496,9 +494,9 @@ let count_kept
     ((n times (one @ℚ)) f) = (n times (one @(ℝ quotient ≈)))]
   ^ f times_kept zero_kept one_kept +_kept n
 
-let zero_embed: (((zero @ℚ) embed) = (zero @(ℝ quotient ≈))) ^ =1
+let zero_embed: ((zero @ℚ) embed) = (zero @(ℝ quotient ≈)) ^ =1
 
-let one_embed: (((one @ℚ) embed) = (one @(ℝ quotient ≈))) ^ =1
+let one_embed: ((one @ℚ) embed) = (one @(ℝ quotient ≈)) ^ =1
 
 let count_embed
   : [n: ℕ; ((n times (one @ℚ)) embed) = (n times (one @(ℝ quotient ≈)))]

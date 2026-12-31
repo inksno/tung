@@ -134,13 +134,13 @@ show let image_compact
           ({k ^ (k chosen.choice) g} holding b) truncate]
         ^ (b onto) out squash {
           r: f fibre b ^
-            ((r.preimage) chosen.covered only) out squash {
+            (r.preimage chosen.covered only) out squash {
               s: {k ^ (k chosen.choice) back} holding r.preimage ^
                 (comatch {
                   index ^ s.index,
                   held  ^
-                    r.reach rewrite @B @((r.preimage) f) @b @{
-                      c ^ (c (((s.index) chosen.choice) g)).main
+                    r.reach rewrite @B @(r.preimage f) @b @{
+                      c ^ (c ((s.index chosen.choice) g)).main
                     } s.held
                 }) inside
             }

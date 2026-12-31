@@ -53,7 +53,7 @@ show let →·_surjective
       (c hind) truncate~out truncate~squash {
         q: g fibre c ^
           (q.preimage fore) truncate~out truncate~squash {
-            p: f fibre (q.preimage) ^
+            p: f fibre q.preimage ^
               (comatch {
                 preimage ^ p.preimage,
                 reach    ^ (p.reach =¨ g) =· q.reach
@@ -124,7 +124,7 @@ show let ⤖·
 
 ## either side of a bijection is bijective.
 show let forth_bijective
-  : [@domain, @codomain: *; e: domain ⤖ codomain; (e.forth) bijective]
+  : [@domain, @codomain: *; e: domain ⤖ codomain; e.forth bijective]
   ^ (e.forth undone_injective e.back e.forth_back) ⸴
     (e.forth undone_surjective e.back e.back_forth)
 

@@ -156,7 +156,7 @@ let unique_taken
       (a… to @(ℕ bag)) = (l₁ to @(ℕ bag))];
     ((a ‥ a…) to @(ℕ bag)) = (l to @(ℕ bag))]
   ^ (let rest_equal: (a… …·) = (t.rest …·) ^ match a {
-    0       ^ match (a_prime project₀) {},
+    0       ^ match a_prime project₀ {},
     a′ next ^ a′ cancel_· (a… …·) (t.rest …·) (equal =·/ t.…·_=)
   } yield ((t.rest again t.rest_are_prime rest_equal) =¨ (_ put a)) =· t.bag_=)
 

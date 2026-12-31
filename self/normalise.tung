@@ -295,8 +295,8 @@ let on_one: [key: string; a: written; given option] ^ match key, a {
 let codes: [e: engine; v: value; (ℕ list) option] ^ match v e.force {
   (n head_global _) value_stuck l ^ match l {
     (_ done_apply rest) ‥ ((_ done_apply c) ‥ _) ^ match c e.force {
-      (c written_unicode) value_written ^ match (e.scene known_number
-        'known_cons') {
+      (c written_unicode)
+        value_written ^ match e.scene known_number 'known_cons' {
           cons some ^ (n ≍ cons) if ((rest e.codes) ¨ (c ‥)) none,
           none      ^ none
         },
@@ -511,12 +511,12 @@ let eliminate
                         elimination indices (rule rule_of) points n levels given
                   }
               }
-            yield <{or_try, (match v {
+            yield <{or_try, match v {
               h value_stuck done ^ match h points_of done {
                 points ⸴ core ^ core made points
               },
               _ ^ none
-            }), e eliminate_formal elimination indices v, e eliminate_fields m rule_of v}
+            }, e eliminate_formal elimination indices v, e eliminate_fields m rule_of v}
           )
         }) ¨ (e apply_all _ (l drop (major next)))
     )

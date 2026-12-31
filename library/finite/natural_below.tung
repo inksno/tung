@@ -96,7 +96,7 @@ let pigeonhole_ℕ
     inject: [i, j: ℕ; i < (n natural~next); j < (n natural~next); (i f) = (j f);
       i = j]; 𝟘]
   ^ match n {
-    0              ^ match (0 into =1) {},
+    0              ^ match 0 into =1 {},
     m natural~next ^ (
       let t ^ m natural~next
       let up: [i: ℕ; held: i < t; i < (t natural~next)] ^ held <· (t <_next)

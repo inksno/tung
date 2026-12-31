@@ -150,7 +150,7 @@ let brackets: [l: tree list; at: standing; tree list] ^ match l {
             (at project₀)) ⸴ (at project₁),
         _, s sign ^
           (s is_closing) if
-            ((at project₀) close (at project₁) ∅ t s (p.span.stop)) plain,
+            ((at project₀) close (at project₁) ∅ t s p.span.stop) plain,
         _, _ ^ plain
       },
       _ ^ plain
@@ -199,7 +199,7 @@ let first_covering
     (covering ∧ (ℕ ∧ (covering list))) option]
   ^ match marks {
     ∅        ^ none,
-    m ‥ rest ^ (m.span.start ≍ start) if (match l covered_count (m.span.stop) {
+    m ‥ rest ^ (m.span.start ≍ start) if (match l covered_count m.span.stop {
       n some ^ (m ⸴ (n ⸴ rest)) some,
       none   ^ rest first_covering start l
     }) none
@@ -222,7 +222,7 @@ let nest: [bound: ℕ; marks: covering list; l: tree list; tree list]
                 let from
                   ^ (marks part_while {m: covering ^ m.span.start ⊏ s.start})
                     project₁
-                yield match from first_covering (s.start) l {
+                yield match from first_covering s.start l {
                   (m ⸴ (n ⸴ others)) some ^ (
                     let parted
                       ^ others part_while {
@@ -235,8 +235,8 @@ let nest: [bound: ℕ; marks: covering list; l: tree list; tree list]
                           (o.span.stop ⊑ m.span.stop) ⊓
                             ((m precede o) ⊓ ((o precede m) ∁))
                       }
-                    yield (m.region node (m.span) (fewer nest inner (l take n)))
-                      ‥ (rest lay (parted project₁) (n ∸ 1))
+                    yield (m.region node m.span (fewer nest inner (l take n))) ‥
+                      (rest lay (parted project₁) (n ∸ 1))
                   ),
                   none ^ (
                     let parted

@@ -45,4 +45,4 @@ let by_cardinality: [n: ℤ; *] ^ match n ⊑ +0 {
   nay ^ ℤ
 }
 
-let five: (+1 by_cardinality) ^ +2 + +3
+let five: +1 by_cardinality ^ +2 + +3

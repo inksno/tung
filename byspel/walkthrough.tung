@@ -196,7 +196,7 @@ bundle wight: * {
 
 let someone: wight ^ comatch { name ^ 'tung', eld ^ 1 }
 
-let older: wight ^ comatch { eld ^ (someone.eld + 1), _ ^ someone }
+let older: wight ^ comatch { eld ^ someone.eld + 1, _ ^ someone }
 
 # a bundle may take inputs, and a field's type may name an earlier field.
 bundle tagged: [A: *; *] {

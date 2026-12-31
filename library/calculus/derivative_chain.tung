@@ -21,8 +21,8 @@ have R continuum
 let chain
   : [u, p, m, y, z, n, t, e, s: R; i: m size; j: n size;
     d: ((one + i.main) + j.main) share e; near: t within s;
-    fore: <{+-, u, p, m · t} within ((d.main) · s);
-    hind: <{+-, y, z, n · (u +- p)} within ((d.main) · ((one + i.main) · s));
+    fore: <{+-, u, p, m · t} within (d.main · s);
+    hind: <{+-, y, z, n · (u +- p)} within (d.main · ((one + i.main) · s));
     <{+-, y, z, (n · m) · t} within (e · s)]
   ^ ((one + i.main) + j.main) within_share e s <{+-, y, z, (n · m) · t} d
     (near within_0≤)
@@ -56,7 +56,7 @@ let local_→·
     main                        ^ l.main,
     main_0<                     ^ l.main_0<,
     x law inside_x s small near ^ (
-      let fore: <{+-, x f₀, c f₀, (c g₀) · (x +- c)} within ((d.main) · s)
+      let fore: <{+-, x f₀, c f₀, (c g₀) · (x +- c)} within (d.main · s)
         ^ x r.law inside_x s (small ≤· l.main_≤_fore) near
       yield (x f₀) chain (c f₀) (c g₀) ((x f₀) f₁) ((c f₀) f₁) ((c f₀) g₁)
         (x +- c) e s i j d near fore

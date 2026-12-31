@@ -392,7 +392,7 @@ show let cross_=
         (b at_most a (equal =/))) next_injective
     yield a reduced_identity b
       ((a numerator) ℤ_·_cancel (b numerator) (a denominator_ℤ)
-        ((a representeth_self).0<)
+        (a representeth_self).0<
         (<{=¨, step_=, {k ^ (k next) to @ℤ}, (a numerator) ·} =· equal)) step_=
   )
 
@@ -570,7 +570,7 @@ let representeth_-
   : [@a: ℚ; @u, @e: ℤ; held: a representeth u e; (a -) representeth (u -) e]
   ^ (
     let raw: (a -) representeth ((a numerator) -) (a denominator_ℤ)
-      ^ ((a numerator) -) ratio_representeth ((a representeth_self).0<)
+      ^ ((a numerator) -) ratio_representeth (a representeth_self).0<
     yield raw refit held.0< >{=·,
       (a numerator) -_· e,
       held.cross =¨ -,

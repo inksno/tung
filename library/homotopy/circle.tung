@@ -173,5 +173,5 @@ show let winding_≡·
       ((q winding) carry_around (p winding)))
 
 ## the loop is not the one that standeth still.
-show let loop_apart: [still: loop ≡ (base ≡1); 𝟘] ^ match (((+1 around_winding)
-  ≡/· ((((loop ≡1_≡·) ≡· still) ≡¨ winding) ≡· (+0 around_winding))) ≡_to_=) {}
+show let loop_apart: [still: loop ≡ (base ≡1); 𝟘] ^ match ((+1 around_winding)
+  ≡/· ((((loop ≡1_≡·) ≡· still) ≡¨ winding) ≡· (+0 around_winding))) ≡_to_= {}

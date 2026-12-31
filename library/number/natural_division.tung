@@ -24,7 +24,7 @@ show let ∣_zero: [a: ℕ; a ∣ 0] ^ comatch { factor ^ 0, ·_= ^ =1 }
 
 ## divisibility goeth through.
 show let ∣·: [@a, @b, @c: ℕ; fore: a ∣ b; hind: b ∣ c; a ∣ c] ^ comatch {
-  factor ^ (fore.factor · hind.factor),
+  factor ^ fore.factor · hind.factor,
   ·_=    ^ >{=·,
     (a ·_· fore.factor hind.factor) =/,
     fore.·_= =¨ (_ · hind.factor),
@@ -34,7 +34,7 @@ show let ∣·: [@a, @b, @c: ℕ; fore: a ∣ b; hind: b ∣ c; a ∣ c] ^ comat
 
 ## a divisor of two numbers divideth their sum.
 show let ∣_+: [a, b, c: ℕ; fore: a ∣ b; hind: a ∣ c; a ∣ (b + c)] ^ comatch {
-  factor ^ (fore.factor + hind.factor),
+  factor ^ fore.factor + hind.factor,
   ·_=    ^ >{=·,
     a ·_+ fore.factor hind.factor,
     fore.·_= =¨ (_ + (a · hind.factor)),
@@ -44,7 +44,7 @@ show let ∣_+: [a, b, c: ℕ; fore: a ∣ b; hind: a ∣ c; a ∣ (b + c)] ^ co
 
 ## a divisor of a number divideth what it is multiplied by.
 show let ∣_·: [a, b, c: ℕ; first: a ∣ b; a ∣ (b · c)] ^ comatch {
-  factor ^ (first.factor · c),
+  factor ^ first.factor · c,
   ·_=    ^ (a ·_· first.factor c) =/· (first.·_= =¨ (_ · c))
 }
 
@@ -68,7 +68,7 @@ let ·_∸: [a, m, n: ℕ; (a · (m ∸ n)) = ((a · m) ∸ (a · n))] ^ match m
 ## a divisor of a number and of a sum with it divideth the other summand.
 show let ∣_cancel: [a, b, c: ℕ; first: a ∣ b; both: a ∣ (b + c); a ∣ c]
   ^ comatch {
-    factor ^ (both.factor ∸ first.factor),
+    factor ^ both.factor ∸ first.factor,
     ·_=    ^ >{=·,
       a ·_∸ both.factor first.factor,
       both.·_= =¨ (_ ∸ (a · first.factor)),
