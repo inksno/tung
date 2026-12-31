@@ -21,7 +21,7 @@ import Data.Map.Strict qualified as Map
 import Data.Maybe (isJust, isNothing, mapMaybe, maybeToList)
 import Data.Set qualified as Set
 import Tung.Core.Syntax (Plicity (..))
-import Tung.Identity (SymbolId (..), lastQualifiedSegment)
+import Tung.Identity (SymbolId (..))
 import Tung.Source.Environment
 import Tung.Source.Syntax
 import Tung.Token (SourceSpan)

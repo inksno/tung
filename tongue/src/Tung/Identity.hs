@@ -41,21 +41,28 @@ import System.FilePath (stripExtension, takeFileName)
 data ModuleId = RootModule | SourceModule FilePath | PrimitiveModule
   deriving stock (Eq, Ord, Show, Generic)
 
--- an identity carrieth a hash of its name, computed once when it is built.
--- global lookups compare identities constantly; equal hashes are rare, so
--- most comparisons never walk the name or the long module path.
+-- an identity carrieth a hash of its name and module, computed once when it
+-- is built. global lookups compare identities constantly; equal hashes are
+-- rare, so most comparisons never walk the name or the long module path. the
+-- module belongeth to the hash, since each module hath a `#instance_0`.
 data SymbolId = SymbolIdHashed !Int ModuleId String
 
 pattern SymbolId :: ModuleId -> String -> SymbolId
 pattern SymbolId {symbolModule, symbolName} <- SymbolIdHashed _ symbolModule symbolName
   where
-    SymbolId owner name = SymbolIdHashed (nameHash name) owner name
+    SymbolId owner name = SymbolIdHashed (identityHash owner name) owner name
 
 {-# COMPLETE SymbolId #-}
 
--- fnv-1a over the name's characters.
-nameHash :: String -> Int
-nameHash = foldl' (\hash character -> (hash `xor` ord character) * 16777619) 2166136261
+-- fnv-1a over the characters of the name, then of the module.
+identityHash :: ModuleId -> String -> Int
+identityHash owner name = case owner of
+  RootModule -> hashed
+  SourceModule path -> foldl' step hashed path
+  PrimitiveModule -> step hashed '\0'
+  where
+    hashed = foldl' step 2166136261 name
+    step hash character = (hash `xor` ord character) * 16777619
 
 -- its name and module are read from sources, and hold nothing back.
 instance NFData SymbolId where

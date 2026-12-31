@@ -48,6 +48,7 @@ module Tung.Primitive
     findForeignBinding,
     HostValue (..),
     hostConstructor,
+    hostConstructorIds,
     pureOperation,
     naturalSource,
     naturalId,
@@ -336,6 +337,11 @@ hostConstructor = \case
   HostList [] -> Just (emptyConstructorId, [])
   HostList (first : rest) -> Just (consConstructorId, [first, HostList rest])
   _ -> Nothing
+
+-- the constructors that the host buildeth. loaded definitions share these very
+-- identities, so choosing a case by one compareth no name.
+hostConstructorIds :: [SymbolId]
+hostConstructorIds = [onlyConstructorId, yeaConstructorId, nayConstructorId, emptyConstructorId, consConstructorId, noneConstructorId, someConstructorId, productConstructorId, leftConstructorId, rightConstructorId]
 
 -- the total pure operations of the catalogue. a partial result is an option:
 -- division by zero, a negative natural, a non-scalar code point, an infinite

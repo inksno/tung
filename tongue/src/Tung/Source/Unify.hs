@@ -53,6 +53,8 @@ module Tung.Source.Unify
     zonk,
     unsolved,
     mentionsHole,
+    findInstance,
+    recordInstance,
     infer,
     typeOf,
     operations,
@@ -154,8 +156,16 @@ data Inference = Inference
     -- what is known of an equation's parts, while it is unified.
     comparison :: Maybe Comparison,
     -- the declaration's written level names, each a rigid universe parameter.
-    levelNames :: Map.Map String Int
+    levelNames :: Map.Map String Int,
+    -- the dictionaries that instance search found for goals without holes.
+    foundInstances :: Map.Map InstanceKey Term
   }
+
+-- a goal without holes and the requirements in its context, each with its
+-- place, all without the universe levels of globals. locals are counted from
+-- the outermost, so that a goal is known again beneath more binders. the
+-- places keep a remembered dictionary from naming a local that is not there.
+type InstanceKey = (Term, [(Int, Term)])
 
 -- pairs of an equation's parts, each at its context's depth.
 data Comparison = Comparison
@@ -194,7 +204,7 @@ runElaboration display globals action =
   let ((result, _), constraints) = runState (runStateT (runExceptT action) initial) (U.universes [])
    in (,U.universeConstraints constraints) <$> result
   where
-    initial = Inference display globals 0 0 0 Map.empty [] Set.empty 0 0 Map.empty False [] Set.empty [] Set.empty [] Map.empty Nothing Map.empty
+    initial = Inference display globals 0 0 0 Map.empty [] Set.empty 0 0 Map.empty False [] Set.empty [] Set.empty [] Map.empty Nothing Map.empty Map.empty
 
 -- recover a diagnostic within the same inference state, without producing a
 -- checked term. callers may render the goals already encountered.
@@ -235,6 +245,12 @@ recordReferences term = modify' (\state -> state {checkedReferences = Set.union 
 addInstanceGoal :: InstanceGoal -> Elaboration ()
 addInstanceGoal goal = modify' (\state -> state {instanceGoals = goal : instanceGoals state})
 
+findInstance :: InstanceKey -> Elaboration (Maybe Term)
+findInstance key = Map.lookup key . foundInstances <$> get
+
+recordInstance :: InstanceKey -> Term -> Elaboration ()
+recordInstance key term = modify' (\state -> state {foundInstances = Map.insert key term (foundInstances state)})
+
 -- the unsolved holes in a new instance goal's type are carriers.
 markCarriers :: K.Context -> N.Value -> Elaboration ()
 markCarriers context ty = do
@@ -270,13 +286,14 @@ speculate = fmap (either (const Nothing) Just) . trial
 -- retain a rejected candidate's reason for source diagnostics, without
 -- committing its metavariable or universe state. pairs found unequal stay
 -- known, since their sides have no hole for the trial to have solved, and so
--- do spines found unsettled before the trial solved a hole.
+-- do spines found unsettled before the trial solved a hole and dictionaries
+-- found, which hold no hole either.
 trial :: Elaboration a -> Elaboration (Either SourceFailure (a, Elaboration ()))
 trial action = do
   inference <- get
   constraints <- lift (lift State.get)
   let ((result, inference'), constraints') = runState (runStateT (runExceptT action) inference) constraints
-  put inference {comparison = earlier (solutionVersion inference) <$> comparison inference'}
+  put inference {comparison = earlier (solutionVersion inference) <$> comparison inference', foundInstances = foundInstances inference'}
   pure ((,put inference' >> lift (lift (State.put constraints'))) <$> result)
   where
     earlier version known = known {unsettledSpines = Map.takeWhileAntitone (<= version) (unsettledSpines known)}

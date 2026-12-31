@@ -37,6 +37,8 @@ module Tung.Source
     Report (..),
     Unused (..),
     unusedIn,
+    Build (..),
+    Key,
     cacheKeys,
     compilerBuild,
     loadInterfaces,
@@ -94,7 +96,7 @@ import Tung.Core.Normalise qualified as N
 import Tung.Core.Syntax hiding (Lambda, Literal)
 import Tung.Identity (ModuleId (..), SymbolId (..))
 import Tung.Primitive (syntaxBuiltInNames)
-import Tung.Source.Cache (cacheKeys, compilerBuild, loadInterfaces, recordUniverses, saveInterfaces)
+import Tung.Source.Cache (Build (..), Key, cacheKeys, compilerBuild, loadInterfaces, recordUniverses, saveInterfaces)
 import Tung.Source.Declaration (insertDeclarations, recoverDeclarations)
 import Tung.Source.Elaborate (elaborateHolesReport)
 import Tung.Source.Environment
@@ -130,7 +132,7 @@ compileImports = Modules.compileImports insertDeclarations
 -- directory under their keys, and what remaineth is checked and saved there.
 -- the modules available before checking come back beside the outcome, so a
 -- failure can still recover goals from them.
-compileImportsCached :: Maybe FilePath -> Map.Map String String -> Map.Map String SourceProgram -> Map.Map String SourceSnapshot -> [String] -> IO (Map.Map String SourceProgram, Either CompileFailure (Map.Map String SourceProgram))
+compileImportsCached :: Maybe FilePath -> Map.Map String Key -> Map.Map String SourceProgram -> Map.Map String SourceSnapshot -> [String] -> IO (Map.Map String SourceProgram, Either CompileFailure (Map.Map String SourceProgram))
 compileImportsCached directory keys known modules paths = do
   loaded <- maybe (pure Map.empty) (\cache -> loadInterfaces cache modules (Map.difference keys known)) directory
   let available = Map.union known loaded

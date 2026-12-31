@@ -14,6 +14,7 @@ where
 
 import Control.Monad (filterM, foldM, forM_, when)
 import Data.Functor ((<&>))
+import Data.Functor.Identity (runIdentity)
 import Data.List (partition)
 import Data.Map.Strict qualified as Map
 import Data.Maybe (catMaybes, isJust, isNothing, maybeToList)
@@ -250,11 +251,44 @@ searchInstanceAmong restriction environment names mode ancestors context goal = 
   -- the goal is keyed folded: its normal form may unfold a relation in it,
   -- as `ℝ quotient ≈`, into rational arithmetic on variables, which is huge.
   -- a repetition that only the normal forms show is stopped by the depth.
-  current <- E.quoteFolded (K.contextDepth context) goal
+  current <- E.quoteFolded depth goal
   -- global universe instantiations do not distinguish repeated goals;
   -- sort arguments remain significant to the kernel's constraints.
   let key = eraseGlobalLevels current
   when (key `elem` ancestors) (E.failure "cyclic instance search")
+  requirements <- filterM (fmap isJust . classFamily names . snd) (zip [depth - 1, depth - 2 ..] (K.contextTypes context)) >>= traverse (traverse (E.quoteFolded depth))
+  let search = searchNew restriction environment names mode ancestors context goal current
+      remembered = (outward key, map (fmap (outward . eraseGlobalLevels)) requirements)
+  if isJust restriction || localOnly mode || any (not . null . termHoles) (current : map snd requirements)
+    then search
+    else
+      E.findInstance remembered >>= maybe (pure Nothing) (E.attempt . again) >>= \case
+        Just term -> pure term
+        Nothing -> do
+          term <- search
+          found <- eraseGlobalLevels <$> (E.evaluateGlued context term >>= E.quoteFolded depth)
+          term <$ when (null (termHoles found) && null (termLevels found)) (E.recordInstance remembered (outward found))
+  where
+    depth = K.contextDepth context
+    -- a dictionary found before is given fresh levels and checked against
+    -- the goal; one that doth not fit is sought anew.
+    again found = do
+      term <- traverseScoped fresh (outward found)
+      ty <- E.infer context term
+      term <$ E.unify context ty goal
+    fresh _ (Global name _) _ = Global name <$> E.freshUniverses name
+    fresh _ _ descend = descend
+    -- free locals counted from the outermost instead of the innermost, or
+    -- back again.
+    outward =
+      runIdentity . traverseScoped \bound term descend -> case term of
+        Local index | index >= bound -> pure (Local (bound + depth - 1 - (index - bound)))
+        _ -> descend
+
+-- a search that no remembered dictionary answereth.
+searchNew :: Maybe [SymbolId] -> K.Environment -> Names -> SearchMode -> [Term] -> K.Context -> N.Value -> Term -> Elaboration Term
+searchNew restriction environment names mode ancestors context goal current = do
+  let key = eraseGlobalLevels current
   family <- classFamily names goal >>= maybe (E.failure "instance goal is not a class") pure
   -- a goal with an unknown input taketh a local only when one alone fitteth:
   -- the first of two categories would fix the input at random.

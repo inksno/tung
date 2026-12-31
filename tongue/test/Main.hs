@@ -8,8 +8,8 @@
 --   checketh what else it needeth, and saveth that.
 --   their keys hash the compiler library's sources rather than the test
 --   executable, so a later run reuseth every interface whose module and
---   library are unchanged, and removeth the rest. a module whose private names
---   a test readeth is checked again from source.
+--   library are unchanged, and overwriteth the rest. a module whose private
+--   names a test readeth is checked again from source.
 -- - a run of several groups starteth one process per processor, slowest groups
 --   first. each process hath a bounded heap, so a runaway case faileth with a
 --   heap overflow instead of exhausting the machine.

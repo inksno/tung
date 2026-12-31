@@ -480,7 +480,10 @@ raiseLevel :: Integer -> Level -> Level
 raiseLevel count level = foldr (const LSucc) level [1 .. count]
 
 mapLevelAtoms :: (Level -> Level) -> Level -> Level
-mapLevelAtoms f = runIdentity . traverseLevelAtoms (Identity . f)
+mapLevelAtoms f = \case
+  LSucc level -> LSucc (mapLevelAtoms f level)
+  LMax left right -> LMax (mapLevelAtoms f left) (mapLevelAtoms f right)
+  atom -> f atom
 
 -- the zero, parameters, and holes that a level is built from.
 levelAtoms :: Level -> Set.Set Level

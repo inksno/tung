@@ -247,6 +247,8 @@ checkDeclaration owner program declaration = withLevels [declaration] program \p
 checkNamed :: ModuleId -> SourceProgram -> Declaration -> Checking SourceProgram
 checkNamed owner program = \case
   ImportDeclaration {} -> pure program
+  -- `Tung.Source.Have` hath written its slots into the later headers.
+  HaveDeclaration {} -> pure program
   declaration@ClassDeclaration {} -> insertClass owner program declaration
   declaration@InstanceDeclaration {} -> insertInstance owner program declaration
   ShownDeclaration declaration -> exportIntroduced program <$> checkNamed owner program declaration

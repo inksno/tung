@@ -4,7 +4,7 @@ module Test.Project (group) where
 import Control.Exception (evaluate)
 import Control.Monad ((>=>))
 import Data.Map.Strict qualified as Map
-import System.Directory (canonicalizePath, createDirectoryIfMissing, createFileLink)
+import System.Directory (canonicalizePath, createDirectoryIfMissing, createFileLink, listDirectory)
 import System.FilePath (takeDirectory, (</>))
 import System.Mem.StableName (makeStableName)
 import Test.Compile (bringNatural, compileProject, compileProjectWith, naturalModule)
@@ -12,7 +12,7 @@ import Test.Harness (Test, expectEq, withDirectory)
 import Test.Support (equalitySource, rejectContaining)
 import Tung (ModuleId (..), Project (..), loadEditorProject, loadProjectFile)
 import Tung.Core (HostLiteral (..), SymbolId (..), Term (Global, Literal))
-import Tung.Source (DependencyKind (..), ProofDependency (..), auditDependencies, auditProof, cacheKeys, compileImports, loadInterfaces, normaliseSourceExpression, recordUniverses, saveInterfaces, sourceEnvironment, sourceExports, sourceGlobal, sourceSnapshot, typeOfName, verifyProof)
+import Tung.Source (Build (..), DependencyKind (..), ProofDependency (..), auditDependencies, auditProof, cacheKeys, compileImports, loadInterfaces, normaliseSourceExpression, recordUniverses, saveInterfaces, sourceEnvironment, sourceExports, sourceGlobal, sourceSnapshot, typeOfName, verifyProof)
 
 group :: IO [Test]
 group =
@@ -31,7 +31,8 @@ group =
       interfaceRoundTrip,
       universeRecord,
       interfaceProofAudit,
-      interfaceKeys
+      interfaceKeys,
+      interfaceFiles
     ]
 
 nestedImports :: Test
@@ -183,7 +184,7 @@ universeRecord = withDirectory \root -> do
 interfaceRoundTrip :: Test
 interfaceRoundTrip = withDirectory \root -> do
   let modules = Map.map sourceSnapshot (Map.map bringNatural (Map.fromList sources) `Map.union` naturalModule)
-      keys = cacheKeys "build" modules
+      keys = cacheKeys (Build "tung" "build") modules
   case compileImports Map.empty modules ["a.tung"] of
     Left failure -> pure (Just (show failure))
     Right compiled -> do
@@ -264,7 +265,7 @@ interfaceRoundTrip = withDirectory \root -> do
 interfaceProofAudit :: Test
 interfaceProofAudit = withDirectory \root -> do
   let modules = Map.map sourceSnapshot (Map.map bringNatural (Map.fromList sources) `Map.union` naturalModule)
-      keys = cacheKeys "proof-audit" modules
+      keys = cacheKeys (Build "tung" "proof-audit") modules
   case compileImports Map.empty modules ["a.tung"] of
     Left failure -> pure (Just (show failure))
     Right compiled -> do
@@ -317,9 +318,23 @@ interfaceKeys =
     [ changed (Map.insert "b.tung" "show let b ^ +2"),
       changed (Map.insert "a.tung" "bring b.tung show let a ^ b let c ^ a"),
       key "other" base /= key "build" base,
-      Map.notMember "a.tung" (cacheKeys "build" (Map.map sourceSnapshot (Map.delete "b.tung" base)))
+      Map.notMember "a.tung" (cacheKeys (Build "tung" "build") (Map.map sourceSnapshot (Map.delete "b.tung" base)))
     ]
   where
     base = Map.fromList [("a.tung", "bring b.tung show let a ^ b"), ("b.tung", "show let b ^ +1")]
-    key build sources = Map.lookup "a.tung" (cacheKeys build (Map.map sourceSnapshot sources))
+    key build sources = Map.lookup "a.tung" (cacheKeys (Build "tung" build) (Map.map sourceSnapshot sources))
     changed edit = key "build" (edit base) /= key "build" base
+
+-- an edited module, or a rebuilt compiler, overwriteth the module's file, and
+-- another compiler hath its own.
+interfaceFiles :: Test
+interfaceFiles = withDirectory \root -> do
+  let save build text = do
+        let modules = Map.singleton "a.tung" (sourceSnapshot text)
+            keys = cacheKeys build modules
+        mapM_ (saveInterfaces root keys) (compileImports Map.empty modules ["a.tung"])
+        pure (Map.keys <$> loadInterfaces root modules keys)
+  loads <- sequence [save (Build "tung" "0") "show let a ^ +1", save (Build "tung" "0") "show let a ^ +2", save (Build "tung" "1") "show let a ^ +2", save (Build "other" "0") "show let a ^ +2"]
+  loaded <- sequence loads
+  files <- listDirectory root
+  expectEq "each compiler keepeth one interface of a module" ([[], [], ["a.tung"], ["a.tung"]], 2) (loaded, length files)

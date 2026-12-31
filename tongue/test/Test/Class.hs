@@ -49,6 +49,23 @@ tests example =
       )
       "answer"
       "'ok' box_value",
+    -- a declaration remembereth the dictionaries it found; the second and
+    -- third contexts have the requirement elsewhere, or for another type.
+    normalisesTo
+      "a found dictionary serveth only a goal whose requirements stand alike"
+      ( extended
+          """
+          let same:[@A, @B:*; @: A hath_≍; @: B hath_≍; a: A; b: B; 𝟚] ^ (
+            let far:[n: 𝟚; @C:*; m: 𝟚; @: C hath_≍; c: C; 𝟚] ^ c ≍ c
+            let near:[n: 𝟚; @C:*; @: C hath_≍; c: C; 𝟚] ^ c ≍ c
+            let other:[n: 𝟚; @C:*; c: C; @: C hath_≍; 𝟚] ^ c ≍ c
+            yield (yea far yea a) near (yea other b)
+          )
+          let answer:𝟚 ^ yea same (yea some)
+          """
+      )
+      "answer"
+      "yea",
     rejectContaining "a bizen needeth every member" "the bizen lacketh member 'two'" $
       extended (pair ++ "bizen:𝟚 pair { one ^ yea } "),
     rejectContaining "a bizen cannot add members" "hath no member 'three'" $

@@ -505,15 +505,16 @@ runtimeMachine globals = machine
     host key = case findForeignBinding key of
       Nothing -> RFailure ("unknown host key '" ++ key ++ "'")
       Just binding'@HostBinding {hostSignature = HostSignature {hostVariables}} ->
-        function (length hostVariables + Primitive.hostArity binding') \inputs ->
-          let arguments = drop (length hostVariables) inputs
-           in case (pureOperation key, key, arguments) of
-                (Just (_, operation), _, _) -> either RFailure id do
-                  values <- traverse settled arguments
-                  maybe (Left ("invalid runtime host call '" ++ key ++ "'")) (pure . fromHostValue) (traverse toHostValue values >>= operation)
-                (_, "effect_unit", [value]) -> REffect (DPure value)
-                (_, "effect_bind", [action, continuation]) -> REffect (DBind action continuation)
-                _ -> REffect (DHost key arguments)
+        -- the operation is chosen once, not at each call.
+        let run = case pureOperation key of
+              Just (_, operation) -> \arguments -> either RFailure id do
+                values <- traverse settled arguments
+                maybe (Left ("invalid runtime host call '" ++ key ++ "'")) (pure . fromHostValue) (traverse toHostValue values >>= operation)
+              Nothing -> \arguments -> REffect case (key, arguments) of
+                ("effect_unit", [value]) -> DPure value
+                ("effect_bind", [action, continuation]) -> DBind action continuation
+                _ -> DHost key arguments
+         in function (length hostVariables + Primitive.hostArity binding') (run . drop (length hostVariables))
 
 -- a literal as the constructor that eliminators take it for.
 literalView :: Runtime -> Runtime

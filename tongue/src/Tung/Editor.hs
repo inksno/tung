@@ -132,8 +132,8 @@ data CompilationReport = CompilationReport
 -- file also loadeth and saveth interfaces in that project's disk cache. the
 -- last root result is kept for a repeated request.
 data SessionCache = SessionCache
-  { cacheBuild :: String,
-    cacheState :: MVar (Map.Map String Source.SourceProgram, Maybe ((String, Map.Map String String), CompilationReport)),
+  { cacheBuild :: Source.Build,
+    cacheState :: MVar (Map.Map Source.Key Source.SourceProgram, Maybe ((String, Map.Map String String), CompilationReport)),
     -- module roots by manifest and its text, so a pinned checkout is
     -- verified again only after its manifest changeth.
     cacheRoots :: MVar (Map.Map (Maybe FilePath, Maybe ByteString.ByteString) [FilePath])

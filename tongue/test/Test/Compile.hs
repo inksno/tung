@@ -29,13 +29,13 @@ import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe)
 import Data.Set qualified as Set
 import GHC.Conc (getNumProcessors)
-import System.Directory (createDirectoryIfMissing, doesDirectoryExist, listDirectory, removeFile)
+import System.Directory (createDirectoryIfMissing, doesDirectoryExist, listDirectory)
 import System.Environment (lookupEnv)
-import System.FilePath (takeBaseName, takeExtension, (</>))
+import System.FilePath (takeExtension, (</>))
 import System.IO.Unsafe (unsafeInterleaveIO, unsafePerformIO)
 import Tung (readLibraryImports)
 import Tung.Core (Inferred, ModuleId (..))
-import Tung.Source (CompileFailure (..), SourceProgram, SourceSnapshot, cacheKeys, compileImports, compileSnapshot, loadInterfaces, saveInterfaces, snapshotImportPaths, sourceSnapshot)
+import Tung.Source (Build (..), CompileFailure (..), Key, SourceProgram, SourceSnapshot, cacheKeys, compileImports, compileSnapshot, loadInterfaces, saveInterfaces, snapshotImportPaths, sourceSnapshot)
 
 compileSource :: ModuleId -> String -> Either String SourceProgram
 compileSource owner source = compileProject owner source Map.empty
@@ -145,7 +145,7 @@ checkStandardModule imports path =
 -- every process beginneth with the interfaces an earlier run saved. they are
 -- read when first needed, so a group without the library waiteth for none.
 {-# NOINLINE standard #-}
-standard :: (Map.Map String String, Map.Map String SourceSnapshot, Map.Map String String, IORef (Map.Map String SourceProgram))
+standard :: (Map.Map String String, Map.Map String SourceSnapshot, Map.Map String Key, IORef (Map.Map String SourceProgram))
 standard = unsafePerformIO do
   sources <- readLibraryImports "." >>= either fail pure
   mapM_ (evaluate . length) (Map.elems sources)
@@ -160,22 +160,19 @@ interfaceDirectory = "dist-newstyle/test-interfaces"
 
 -- the parent test process checketh the library once and saveth its interfaces
 -- in a directory it nameth to its group processes. interfaces an earlier run
--- saved for the same sources are reused, and stale ones removed. a module that
--- faileth is not saved, so each group checketh and reporteth it again.
+-- saved for the same sources are reused. a module that faileth is not saved,
+-- so each group checketh and reporteth it again.
 shareStandard :: IO (String, FilePath)
 shareStandard = do
-  let directory = interfaceDirectory
-      (_, snapshots, keys, _) = standard
+  let (_, snapshots, _, _) = standard
   _ <- loadStandard (Map.keys snapshots)
-  createDirectoryIfMissing True directory
-  stale <- filter ((`notElem` Map.elems keys) . takeBaseName) <$> listDirectory directory
-  mapM_ (removeFile . (directory </>)) stale
-  pure (sharedVariable, directory)
+  createDirectoryIfMissing True interfaceDirectory
+  pure (sharedVariable, interfaceDirectory)
 
 -- checking dependeth only on the compiler library's sources, so interfaces
 -- outlive a rebuild that changed only the tests.
-libraryBuild :: IO String
-libraryBuild = show . foldl' (\hash character -> (hash `xor` ord character) * 16777619) (2166136261 :: Int) . concat <$> (traverse readFile . sort =<< filesWithExtension ".hs" "src")
+libraryBuild :: IO Build
+libraryBuild = Build "test" . show . foldl' (\hash character -> (hash `xor` ord character) * 16777619) (2166136261 :: Int) . concat <$> (traverse readFile . sort =<< filesWithExtension ".hs" "src")
 
 filesWithExtension :: String -> FilePath -> IO [FilePath]
 filesWithExtension extension directory = do

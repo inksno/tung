@@ -887,6 +887,10 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   whatever it solved. the sides are quoted only to remember a failure or to
   look a pair up while some are remembered, since correct proofs rarely fail
   and quoting every equation's sides would cost more than the cache saveth.
+- pairs found equal are not remembered, though lean's kernel doth so: tung's
+  would have to keep a pair's universe obligations, which a trial undone
+  droppeth. nor are proofs of `=` sealed: measured, it saved a tenth, and a
+  sealed lemma would no longer compute on an equation that univalence gave.
 - two applications of one constant whose inputs settled nothing are likewise
   remembered until a hole is solved: their unfolded sides often hold the same
   inputs, and trying those first at every level would double the work of the
@@ -1640,6 +1644,15 @@ syntax; [`classes.tung`](test/fixture/classes.tung) showeth these rules.
   other may each register one; bring order never chooseth between them.
   failure reporteth the goal, local requirements, and a rejected candidate's
   reason when known.
+- a declaration remembereth the dictionary that it found for each goal without
+  holes, since its applications ask for the same few again and again. the goal
+  is known again by its folded term and by the class requirements of its
+  context, each with its place, whatever plain binders were added; universe
+  levels are left out of both. a remembered dictionary is given fresh levels,
+  inferred, and unified with the goal, so it is trusted for nothing, and one
+  that doth not fit is sought anew. it holdeth no hole, so a failed trial
+  forgetteth none. a fallback search and a search among local requirements
+  alone neither read nor add any.
 - a found dictionary, for a goal or a candidate's requirement, is evaluated
   folded, so its hole is solved with the bizen's application, such as
   `#instance S F d`, not with the bizen's record. glued evaluation likewise

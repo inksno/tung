@@ -37,8 +37,14 @@ data Atom = Zero | Parameter Int | Meta Int
 data Edge = Edge Atom Atom Integer
   deriving stock (Eq, Ord)
 
+-- a level without `LMax` is already normal, as most levels are.
 normaliseLevel :: Level -> Level
-normaliseLevel = atomsLevel . levelAtoms
+normaliseLevel level = if plain level then level else atomsLevel (levelAtoms level)
+  where
+    plain = \case
+      LMax _ _ -> False
+      LSucc inner -> plain inner
+      _ -> True
 
 atomsLevel :: Map.Map Atom Integer -> Level
 atomsLevel = foldl1 LMax . map rebuild . Map.toAscList

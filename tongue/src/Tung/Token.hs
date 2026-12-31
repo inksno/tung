@@ -42,7 +42,7 @@ where
 import Control.Applicative (many, some)
 import Control.Monad (void)
 import Data.Bifunctor (first)
-import Data.Char (chr, isDigit, isSpace, ord)
+import Data.Char (chr, isAsciiLower, isDigit, isSpace, ord)
 import Data.Either (fromRight)
 import Data.List (mapAccumL)
 import Data.List.NonEmpty qualified as NE
@@ -445,7 +445,7 @@ unicodeScalar value
 
 nameParser :: Lexer Token
 nameParser = do
-  name <- some (M.satisfy isNameChar)
+  name <- M.takeWhile1P Nothing isNameChar
   if not (validNameQualification name)
     then fail "'~' must separate one slash-free namespace and member"
     else pure (keywordOrIdent name)
@@ -505,7 +505,7 @@ keywordTokens =
   ]
 
 isNameChar :: Char -> Bool
-isNameChar c = not (isSpace c) && c `notElem` specialNameChars
+isNameChar c = isAsciiLower c || not (isSpace c) && c `notElem` specialNameChars
 
 specialNameChars :: [Char]
 specialNameChars = "#()[]{}:,;$`'@^."
