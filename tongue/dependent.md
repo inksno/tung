@@ -626,9 +626,17 @@ of consistency or subject reduction.
 
 `compileSnapshot`, `compileImports`, `inferSourceExpression`, and
 `normaliseSourceExpression` are the library api. annotations and bodies share
-one expression parser and lexical namespace, and every completed definition
-and expression is rechecked by the kernel before insertion or public
-normalisation.
+one expression parser and lexical namespace, and the kernel rechecketh every
+completed definition and expression. a let's or bizen's recheck runneth beside
+the elaboration of what followeth it, but no module, nor one that bringeth it,
+is given out, saved, or run before the kernel hath accepted each of its
+definitions. the first refusal in source order is the one told. an expression
+is rechecked before public normalisation.
+
+elaboration readeth the type of a term that it built from checked parts,
+without checking those parts again, as lean's `inferType` doth. it checketh a
+built term in full only where that solveth something, as the universes of an
+eliminator applied to its parameters.
 
 ### names and scheduling
 

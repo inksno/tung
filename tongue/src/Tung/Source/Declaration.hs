@@ -1,3 +1,5 @@
+{-# LANGUAGE RankNTypes #-}
+
 -- | top-level declarations: lets, host bindings, types, classes, and bizens.
 --
 -- types lower to inductive families, and classes to one-constructor dictionary
@@ -25,7 +27,7 @@ where
 
 import Control.Monad (foldM, forM_, unless, when)
 import Control.Monad.Trans.Except (ExceptT (..), except, mapExceptT, runExceptT)
-import Control.Monad.Trans.Writer.Strict (Writer, runWriter, writer)
+import Control.Monad.Trans.Writer.Strict (Writer, mapWriter, runWriter, writer)
 import Data.Bifunctor (first)
 import Data.Containers.ListUtils (nubOrd)
 import Data.Functor.Identity (Identity (..))
@@ -34,6 +36,7 @@ import Data.Map.Strict qualified as Map
 import Data.Maybe (fromMaybe, isJust, isNothing, listToMaybe, mapMaybe)
 import Data.Set qualified as Set
 import Data.Traversable (for, mapAccumM)
+import GHC.Conc (par)
 import Tung.Core.Check qualified as K
 import Tung.Core.Host qualified as H
 import Tung.Core.Inductive qualified as I
@@ -59,18 +62,34 @@ type Elaboration = E.Elaboration
 
 -- a dependency component is inserted atomically. shown flags belong to each
 -- declaration, even though every family in a mutual component is checked together.
-insertDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Either SourceFailure SourceProgram
-insertDeclarations owner program declarations = fst (recoverDeclarations owner program declarations)
+-- the kernel's verdicts on the inserted definitions come beside the program,
+-- which its caller must not hand on before each is good.
+insertDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> (Either SourceFailure SourceProgram, [Error.Verdict])
+insertDeclarations owner program declarations = verdicts <$> checkedDeclarations owner program declarations
 
 -- goals are diagnostics, not partial definitions. a failed declaration group
 -- leaveth its caller's environment untouched while retaining its checked goals.
 -- a checked group keepeth the names its declarations resolved.
 recoverDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> (Either SourceFailure SourceProgram, Report)
 recoverDeclarations owner program declarations =
-  let (result, report) = runWriter (runExceptT (checkDeclarations owner program declarations))
-   in ((\checked -> checked {programNames = reportNames report ++ programNames checked}) <$> result, report)
+  let (result, Found {report, verdicts}) = checkedDeclarations owner program declarations
+   in (sequence_ verdicts *> result, report)
 
-type Checking = ExceptT SourceFailure (Writer Report)
+checkedDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> (Either SourceFailure SourceProgram, Found)
+checkedDeclarations owner program declarations =
+  let (result, found) = runWriter (runExceptT (checkDeclarations owner program declarations))
+   in ((\checked -> checked {programNames = reportNames (report found) ++ programNames checked}) <$> result, found)
+
+-- what checking telleth beside its result.
+data Found = Found {report :: Report, verdicts :: [Error.Verdict]}
+
+instance Semigroup Found where
+  Found report verdicts <> Found report' verdicts' = Found (report <> report') (verdicts <> verdicts')
+
+instance Monoid Found where
+  mempty = Found mempty []
+
+type Checking = ExceptT SourceFailure (Writer Found)
 
 fromSource :: Either SourceFailure a -> Checking a
 fromSource = except
@@ -82,19 +101,33 @@ failure :: String -> Checking a
 failure = fromSource . Error.failure
 
 inContext :: String -> Checking a -> Checking a
-inContext prefix = mapExceptT (fmap (Error.inContext prefix))
+inContext prefix = within (Error.inContext prefix)
 
 atSpan :: SourceSpan -> Checking a -> Checking a
-atSpan span = mapExceptT (fmap (Error.atSpan span))
+atSpan span = within (Error.atSpan span)
+
+-- a verdict that faileth later is told in the context of its declaration.
+within :: (forall b. Either SourceFailure b -> Either SourceFailure b) -> Checking a -> Checking a
+within told = mapExceptT (mapWriter \(result, found) -> (told result, found {verdicts = map told (verdicts found)}))
+
+-- a definition elaboration made joineth the environment at once, and the
+-- kernel checketh it beside the declarations after it.
+defineBeside :: K.Environment -> SymbolId -> K.Inferred -> Checking K.Environment
+defineBeside environment identity result = do
+  (defined, verdict) <- fromString (K.defineApart environment identity result)
+  verdict `par` ExceptT (writer (Right defined, mempty {verdicts = [Error.fromString verdict]}))
+
+reported :: (a, Report) -> (a, Found)
+reported = fmap \report -> mempty {report}
 
 elaborateHoles :: SourceProgram -> Elaboration (Term, N.Value) -> Checking (K.Inferred, [Hole], Set.Set SymbolId)
-elaborateHoles program = ExceptT . writer . Elaborate.elaborateHolesReport program
+elaborateHoles program = ExceptT . writer . reported . Elaborate.elaborateHolesReport program
 
 elaborateDependencies :: SourceProgram -> Elaboration (Term, N.Value) -> Checking (K.Inferred, Set.Set SymbolId)
 elaborateDependencies program action = (\(result, _, references) -> (result, references)) <$> elaborateHoles program action
 
 runWithHoles :: SourceProgram -> Globals -> Elaboration a -> Checking (a, [Constraint])
-runWithHoles program base = ExceptT . writer . Elaborate.runWithHoles program base
+runWithHoles program base = ExceptT . writer . reported . Elaborate.runWithHoles program base
 
 checkDeclarations :: ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Checking SourceProgram
 checkDeclarations _ program [] = pure program
@@ -128,7 +161,7 @@ insertMutual owner program@SourceProgram {programEnvironment, globalNames, local
   parts <- maybe (failure "invalid mutual lets") pure (components (length lets) result)
   let define current@SourceProgram {programEnvironment = checked} (name, inferred) = do
         let identity = SymbolId owner name
-        environment <- fromString (K.defineInferred checked identity inferred)
+        environment <- defineBeside checked identity inferred
         pure (introduce name identity environment references (recorded identity inferred [] current))
   defined <- foldM define program (zip names parts)
   pure (exportNames (Set.fromList [name | (_, (name, _, _), True) <- lets]) defined {programHoles = reverse holes ++ programHoles defined})
@@ -224,7 +257,7 @@ checkNamed owner program = \case
   Declaration {..} -> constant "let" owner program declarationName \identity -> do
     let SourceProgram {..} = program
     (result, holes, references) <- elaborateHoles program (inferDefinition programEnvironment globalNames emptyScope declarationName declarationAnnotation declarationBody)
-    environment <- fromString (K.defineInferred programEnvironment identity result)
+    environment <- defineBeside programEnvironment identity result
     pure (introduce declarationName identity environment references (recorded identity result holes program))
   HostDeclaration {..} -> constant "let" owner program hostName \identity -> do
     let SourceProgram {..} = program
@@ -684,7 +717,7 @@ insertInstance owner program@SourceProgram {..} InstanceDeclaration {..} = inCon
     term <- lowerDictionary program emptyScope expected (writtenNames instanceType) rows
     pure (term, expected)
   family <- resultClass (K.inferredType result)
-  environment <- fromString (K.defineInferred programEnvironment identity result)
+  environment <- defineBeside programEnvironment identity result
   -- two bizens with one pattern would make selection incoherent.
   let existing = maybe [] classInstances (Map.lookup family classes)
   when (any (sameInstance environment identity) existing) (failure "a bizen with the same type already exists")

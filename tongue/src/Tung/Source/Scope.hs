@@ -27,6 +27,7 @@ module Tung.Source.Scope
     eval,
     evalArgument,
     inferCore,
+    typeCore,
     requireUniverse,
   )
 where
@@ -193,6 +194,10 @@ evalArgument Scope {scopeContext} = E.evaluateGlued scopeContext
 
 inferCore :: Scope -> Term -> Elaboration N.Value
 inferCore Scope {scopeContext} = E.infer scopeContext
+
+-- the type of a term that elaboration built of checked parts.
+typeCore :: Scope -> Term -> Elaboration N.Value
+typeCore Scope {scopeContext} = E.typeOf scopeContext
 
 requireUniverse :: Scope -> N.Value -> Elaboration Level
 requireUniverse Scope {scopeContext} value =

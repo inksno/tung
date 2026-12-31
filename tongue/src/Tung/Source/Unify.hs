@@ -54,6 +54,7 @@ module Tung.Source.Unify
     unsolved,
     mentionsHole,
     infer,
+    typeOf,
     operations,
     attempt,
     located,
@@ -369,16 +370,18 @@ normalised :: (N.Normaliser -> a) -> Elaboration a
 normalised use = use <$> normaliser
 
 evaluate :: K.Context -> Term -> Elaboration N.Value
-evaluate K.Context {contextValues} term = do
-  recordReferences term
-  normalised \normal -> N.evaluateWith normal contextValues term
+evaluate context term = recordReferences term >> evaluateRecorded context term
+
+evaluateRecorded :: K.Context -> Term -> Elaboration N.Value
+evaluateRecorded K.Context {contextValues} term = normalised \normal -> N.evaluateWith normal contextValues term
 
 -- a value whose definitions stay folded until forced, for an argument that
 -- only instantiateth a codomain.
 evaluateGlued :: K.Context -> Term -> Elaboration N.Value
-evaluateGlued K.Context {contextValues} term = do
-  recordReferences term
-  normalised \normal -> N.evaluateGlued normal contextValues term
+evaluateGlued context term = recordReferences term >> evaluateGluedRecorded context term
+
+evaluateGluedRecorded :: K.Context -> Term -> Elaboration N.Value
+evaluateGluedRecorded K.Context {contextValues} term = normalised \normal -> N.evaluateGlued normal contextValues term
 
 instantiate :: N.Closure -> N.Value -> Elaboration N.Value
 instantiate closure argument = normalised \normal -> N.instantiateWith normal closure argument
@@ -405,13 +408,15 @@ foldedEqual depth left right = normalised \normal -> V.foldedEqualWith normal de
 force :: N.Value -> Elaboration N.Value
 force value = normalised (`N.forceWith` value)
 
+-- a term's references are recorded once, before it is walked.
 operations :: K.Checking Elaboration
 operations =
   K.Checking
-    { K.failCheck = failure,
+    { K.trustCheck = False,
+      K.failCheck = failure,
       K.liftCheck = fromEither,
-      K.evaluateCheck = evaluate,
-      K.argumentCheck = evaluateGlued,
+      K.evaluateCheck = evaluateRecorded,
+      K.argumentCheck = evaluateGluedRecorded,
       -- an inferred codomain keepeth its definitions folded.
       K.quoteCheck = quoteFolded,
       K.instantiateCheck = instantiate,
@@ -424,6 +429,12 @@ operations =
 
 infer :: K.Context -> Term -> Elaboration N.Value
 infer context term = recordReferences term >> K.inferTermWith operations context term
+
+-- a built term's type, read without checking its parts again. the kernel
+-- checketh the finished definition. a term whose universes are still to be
+-- solved from its parts, as an eliminator's prefix, needeth 'infer'.
+typeOf :: K.Context -> Term -> Elaboration N.Value
+typeOf context term = recordReferences term >> K.inferTermWith operations {K.trustCheck = True} context term
 
 -- definitions are already substituted in semantic contexts. only distinct
 -- rigid levels are captured, so aliases neither duplicate nor invent binders.

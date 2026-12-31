@@ -362,7 +362,7 @@ checkMatch checker@ExpressionChecker {checkerEnvironment = environment, checkerN
             Just abstracted -> E.speculate (abstraction (extend current Nothing ty) abstracted) >>= traverse (uncurry (<$))
       where
         abstraction inner abstracted = do
-          requireUniverse inner =<< inferCore inner abstracted
+          requireUniverse inner =<< typeCore inner abstracted
           reinstated <- eval (define current Nothing value ty) abstracted
           E.unify (scopeContext current) reinstated goal
           eval inner abstracted
@@ -470,7 +470,7 @@ compileMatch checker@ExpressionChecker {checkerEnvironment = environment} scope 
     bindKnown current [] fields continue = continue current (reverse fields)
     bindKnown current (value : rest) fields continue = do
       term <- quoteFolded current value
-      ty <- inferCore current term
+      ty <- typeCore current term
       annotation <- quoteFolded current ty
       let level = depth current
       known <- constructorView environment value
@@ -508,7 +508,7 @@ splitLiteral checker scope columns rows expected index literal = do
       literalTy = N.VNeutral (N.NGlobal (literalType literal) [])
       value = columnValue scope level
   E.unify (scopeContext scope) ty literalTy
-  kind <- inferCore scope =<< quoteFolded scope expected
+  kind <- typeCore scope =<< quoteFolded scope expected
   resultLevel <- requireUniverse scope kind
   -- an accepting row's names bind the column; the column becometh a wildcard.
   let accept row@MatchRow {..} = case unnamed (matchPatterns !! index) of
@@ -597,21 +597,20 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
       indexTargets = case unified of
         Just _ -> zip (inductiveIndexPlicities splitInfo) (map (,Nothing) splitIndices)
         Nothing -> zip (inductiveIndexPlicities splitInfo) (map column indexLevels)
-      targets = indexTargets ++ [(Explicit, column level)] ++ [(Explicit, column dependent) | dependent <- dependents]
-  (target, targetType) <-
-    foldM
-      (\partial (plicity, (value, written)) -> applyValue "invalid eliminator target type" plicity partial (maybe (quote scope value) pure written) value)
-      (applied, appliedType)
-      targets
+      supply = foldM \partial (plicity, (value, written)) -> applyValue "invalid eliminator target type" plicity partial (maybe (quote scope value) pure written) value
+  atIndices@(_, valueType) <- supply (applied, appliedType) indexTargets
+  -- the eliminator's fresh universes are those of the matched value's type,
+  -- even one that no parameter fixeth.
+  E.force valueType >>= \case
+    N.VPi _ domain _ -> E.unify (scopeContext scope) domain ty
+    _ -> E.failure "invalid eliminator target type"
+  (target, targetType) <- supply atIndices ((Explicit, column level) : [(Explicit, column dependent) | dependent <- dependents])
   (term, resultType) <-
     foldM
       (\partial (_, _, record) -> fst <$> applyInput "invalid generalised motive" scope partial \_ -> pure (record, ()))
       (target, targetType)
       generalised
   when (isNothing recursive) (E.unify (scopeContext scope) resultType expected)
-  -- the complete application relateth motive and method universes to the
-  -- family's parameters, including the reverted record telescope.
-  _ <- inferCore scope term
   pure (term, used)
   where
     constructorMethod unified generalised dependents indexLevels columnTy Split {..} constructor fields methodType = do
@@ -694,7 +693,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               constructedType <-
                 if null indexLevels
                   then pure columnTy
-                  else quoteFolded here constructed >>= inferCore here
+                  else quoteFolded here constructed >>= typeCore here
               -- each index input named in scope seeth the constructor's index.
               refinedIndices <- case unified of
                 Nothing
@@ -707,7 +706,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
               -- a later index's type may itself depend on an earlier index.
               -- infer the refined value's type rather than retain its old domain.
               refinements <- forM [(name, value) | (indexLevel, value) <- refinedIndices, Just name <- [scopeNames scope !! (depth scope - indexLevel - 1)]] \(name, value) ->
-                (name,value,) <$> (inferCore here =<< quoteFolded here value)
+                (name,value,) <$> (typeCore here =<< quoteFolded here value)
               rows' <- map (\row -> row {matchBindings = matchBindings row ++ refinements}) <$> traverse (expandConstructorRow index fields constructed constructedType) selectedRows
               fieldColumns <- forM fieldLevels \fieldLevel -> do
                 known <- constructorView environment (columnValue here fieldLevel)
@@ -787,7 +786,7 @@ splitColumn checker@ExpressionChecker {checkerEnvironment = environment} scope c
                 -- along a path.
                 unless (null generalised && isNothing (recursive >>= \(_, memo, _) -> memo)) (E.failure "a match on a type with path constructors cannot carry records of its descendants")
                 points <- pathRowPoints
-                builtType <- quoteFolded current built >>= inferCore current
+                builtType <- quoteFolded current built >>= typeCore current
                 bindPoints current branchType points \here levels goal -> do
                   value <- atPoints here built builtType levels
                   proceed here goal value (map stripPoints selected)
@@ -885,7 +884,7 @@ refineAliases outer current replacements continue = bindAliases current aliases
         else do
           refined <- refineValue entered replacements value
           term <- quoteFolded entered refined
-          ty <- inferCore entered term
+          ty <- typeCore entered term
           annotation <- quoteFolded entered ty
           first (Let annotation term) <$> bindAliases (define entered (Just name) refined ty) rest
 

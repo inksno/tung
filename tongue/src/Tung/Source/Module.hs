@@ -45,9 +45,10 @@ import Tung.Source.Parse (SourceSnapshot (..))
 import Tung.Source.Syntax
 import Tung.Token (SourceFailure, SourceSpan)
 
--- the only connection to elaboration. a successful declaration group returneth an
--- updated, kernel-checked module; import loading cannot bypass that check.
-type CheckDeclarations = ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> Either SourceFailure SourceProgram
+-- the only connection to elaboration. a successful declaration group returneth
+-- an updated module, and beside it the kernel's verdict on each definition;
+-- `compileModule` requireth every one, and import loading cannot bypass it.
+type CheckDeclarations = ModuleId -> SourceProgram -> [(Maybe SourceSpan, Declaration)] -> (Either SourceFailure SourceProgram, [Error.Verdict])
 
 parsed :: SourceSnapshot -> Either CompileFailure ([(Maybe SourceSpan, Declaration)], Maybe Expression)
 parsed = Error.compilationFailure ParseFailure . snapshotProgram
@@ -58,7 +59,7 @@ compileProject :: CheckDeclarations -> Map.Map String SourceProgram -> ModuleId 
 compileProject check compiled owner source modules = do
   (declarations, yielded) <- parsed source
   done <- compileImportsAt check compiled modules (importEdges declarations)
-  program <- compileModule check owner declarations done
+  program <- compileModule check owner declarations done >>= good
   pure (program, yielded)
 
 -- precompiled modules are authoritative and are never reloaded. every other
@@ -81,19 +82,20 @@ compileImportsAt check compiled modules edges = foldM (compileImport []) compile
           inModule path do
             (declarations, _) <- parsed imported
             done' <- foldM (compileImport (path : stack)) done (importEdges declarations)
-            program <- fromMaybe (refuse span "a bring was not scheduled") (Map.lookup path scheduled)
+            program <- fromMaybe (refuse span "a bring was not scheduled") (Map.lookup path scheduled) >>= good
             pure (Map.insert path program done')
     -- the innermost existing module keepeth its path; outer modules extend the
     -- message without changing the owner or source span.
     inModule path = first (\failure -> failure {failurePath = failurePath failure <|> Just path, failureText = "in bring '" ++ path ++ "': " ++ failureText failure})
     -- each reached module's check, begun beside the others as soon as a core
-    -- is free: one that needeth another's result waiteth for it alone. a
+    -- is free: one that needeth another's result waiteth for it alone, and not
+    -- for the kernel's verdict on it, which `compileImport` requireth. a
     -- module that a cycle or an absent source hindereth is left out.
-    scheduled = foldl' schedule (Map.map pure compiled) (stronglyConnComp [((path, declarations), path, map snd (importEdges declarations)) | (path, declarations) <- Map.toList (foldl' reach Map.empty (map snd edges))])
+    scheduled = foldl' schedule (Map.map (pure . (,pure ())) compiled) (stronglyConnComp [((path, declarations), path, map snd (importEdges declarations)) | (path, declarations) <- Map.toList (foldl' reach Map.empty (map snd edges))])
     schedule known = \case
       AcyclicSCC (path, declarations)
         | Just imports <- traverse (\(_, imported) -> (imported,) <$> Map.lookup imported known) (importEdges declarations) ->
-            let program = traverse (\(imported, result) -> (imported,) <$> result) imports >>= fmap (settled (SourceModule path)) . compileModule check (SourceModule path) declarations . Map.fromList
+            let program = traverse (\(imported, result) -> (imported,) . fst <$> result) imports >>= fmap (first (settled (SourceModule path))) . compileModule check (SourceModule path) declarations . Map.fromList
              in program `par` Lazy.insert path program known
       _ -> known
     reach seen path
@@ -112,13 +114,24 @@ bring span path = maybe (refuse span ("missing bring '" ++ path ++ "'")) Right .
 importEdges :: [(Maybe SourceSpan, Declaration)] -> [(Maybe SourceSpan, String)]
 importEdges declarations = [(span, importPath) | (span, ImportDeclaration {importPath}) <- declarations]
 
-compileModule :: CheckDeclarations -> ModuleId -> [(Maybe SourceSpan, Declaration)] -> Map.Map String SourceProgram -> Either CompileFailure SourceProgram
+-- a module and apart from it the kernel's verdict on its definitions, which
+-- `good` requireth. a declaration is elaborated without waiting for the
+-- verdict on those before it, and the first failure in order is told.
+compileModule :: CheckDeclarations -> ModuleId -> [(Maybe SourceSpan, Declaration)] -> Map.Map String SourceProgram -> Either CompileFailure (SourceProgram, Either CompileFailure ())
 compileModule check owner declarations compiled = do
   initial <- moduleEnvironment declarations compiled
   sharing <- first (\(span, message) -> CompileFailure CheckFailure Nothing span message []) (shareInputs (globalNames initial) declarations)
   batches <- orderDeclarations initial sharing
-  let insert program batch = Error.compilationFailure CheckFailure (check owner program batch)
-  internProgram (globals (sourceEnvironment initial)) <$> foldM insert initial batches
+  let insert (program, verdict) batch =
+        let (result, verdicts) = check owner program batch
+            verdict' = verdict *> Error.compilationFailure CheckFailure (sequence_ verdicts)
+         in case Error.compilationFailure CheckFailure result of
+              Left failure -> verdict' *> Left failure
+              Right next -> Right (next, verdict')
+  first (internProgram (globals (sourceEnvironment initial))) <$> foldM insert (initial, pure ()) batches
+
+good :: (a, Either e ()) -> Either e a
+good (result, verdict) = result <$ verdict
 
 -- a diagnostic pass useth only fully checked imports and declaration groups.
 -- rejected groups and every group depending on them are skipped atomically.

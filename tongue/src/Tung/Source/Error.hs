@@ -9,6 +9,7 @@ module Tung.Source.Error
     fromString,
     toString,
     failure,
+    Verdict,
     inContext,
     atSpan,
     compilationFailure,
@@ -42,6 +43,9 @@ toString = first Token.failureMessage
 
 failure :: String -> Either Token.SourceFailure a
 failure = Left . Token.sourceFailure Nothing
+
+-- the kernel's answer on one definition.
+type Verdict = Either Token.SourceFailure ()
 
 inContext :: String -> Either Token.SourceFailure a -> Either Token.SourceFailure a
 inContext prefix = first (\failure -> failure {Token.failureMessage = prefix ++ Token.failureMessage failure})

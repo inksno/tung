@@ -41,6 +41,7 @@ module Tung.Core.Check
     generaliseKeeping,
     assume,
     defineInferred,
+    defineApart,
     requireNew,
     validateTypeAnnotation,
     openObligations,
@@ -55,7 +56,7 @@ module Tung.Core.Check
 where
 
 import Control.Applicative ((<|>))
-import Control.Monad (forM, forM_, unless, when, zipWithM_)
+import Control.Monad (forM, forM_, unless, void, when, zipWithM_)
 import Control.Monad.Trans.Class (lift)
 import Control.Monad.Trans.State.Strict (StateT, get, put, runStateT)
 import Data.Containers.ListUtils (nubOrd)
@@ -134,10 +135,17 @@ assume environment@(Environment globals) name signature@Inferred {..} = do
   pure (Environment (Map.insert name (Definition inferredUniverses inferredConstraints inferredTerm Assumption) globals))
 
 defineInferred :: Environment -> SymbolId -> Inferred -> Either String Environment
-defineInferred environment@(Environment globals) name result = do
+defineInferred environment name result = do
+  (defined, verdict) <- defineApart environment name result
+  defined <$ verdict
+
+-- the environment with a definition, and apart from it the kernel's verdict,
+-- which may be computed beside later work. a caller must require the verdict
+-- before it handeth the environment on.
+defineApart :: Environment -> SymbolId -> Inferred -> Either String (Environment, Either String ())
+defineApart environment@(Environment globals) name result = do
   requireNew globals name
-  validate environment result
-  pure (insertChecked globals name result)
+  pure (insertChecked globals name result, validate environment result)
 
 -- each identity is defined once.
 requireNew :: Globals -> SymbolId -> Either String ()
@@ -224,7 +232,11 @@ inferTerm globals = inferTermWith (kernelChecking globals)
 -- inference rules are shared with typed metavariable checking. the kernel useth
 -- fixed conversion and rejecteth holes; elaboration may only solve typed holes.
 data Checking m = Checking
-  { failCheck :: forall a. String -> m a,
+  { -- whether the elaborator built the term, so that its type is only read: an
+    -- argument, a let's value, a lambda's domain, and a path's ends are taken
+    -- as they are. the kernel trusteth nothing.
+    trustCheck :: Bool,
+    failCheck :: forall a. String -> m a,
     liftCheck :: forall a. Either String a -> m a,
     evaluateCheck :: Context -> Term -> m N.Value,
     -- an argument's value only instantiateth a codomain, so its definitions
@@ -242,7 +254,8 @@ data Checking m = Checking
 kernelChecking :: Globals -> Checking Typing
 kernelChecking globals =
   Checking
-    { failCheck = failure,
+    { trustCheck = False,
+      failCheck = failure,
       liftCheck = lift,
       evaluateCheck = evaluate globals,
       argumentCheck = \Context {contextValues} -> pure . N.evaluateGlued (N.closed globals) contextValues,
@@ -283,7 +296,7 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     codomainLevel <- checkTypeWith operations (bind context domainValue) codomain
     pure (N.VSort (U.normaliseLevel (LMax domainLevel codomainLevel)))
   Lambda plicity domain body -> do
-    checkDomainWith operations context domain
+    unless trustCheck (void (checkDomainWith operations context domain))
     domainValue <- evaluateCheck context domain
     bodyType <- inferTermWith operations (bind context domainValue) body
     notInterval operations bodyType
@@ -294,14 +307,16 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
     case functionType of
       N.VPi expected domain codomain -> do
         unless (plicity == expected) (failCheck "implicit and explicit arguments do not match")
-        argumentType <- inferTermWith operations context argument
-        convertCheck context argumentType domain
+        unless trustCheck do
+          argumentType <- inferTermWith operations context argument
+          convertCheck context argumentType domain
         argumentValue <- argumentCheck context argument
         instantiateCheck codomain argumentValue
       _ -> failCheck "application requireth a function"
   Let annotation value body -> do
-    checkTypeWith operations context annotation
-    checkTermWith operations context value annotation
+    unless trustCheck do
+      void (checkTypeWith operations context annotation)
+      checkTermWith operations context value annotation
     valueType <- evaluateCheck context annotation
     valueValue <- evaluateCheck context value
     inferTermWith operations (Context (valueValue : contextValues) (valueType : contextTypes)) body
@@ -361,9 +376,10 @@ inferTermWith operations@Checking {..} context@Context {..} = \case
   PathApply path at left right ->
     inferTermWith operations context path >>= forceCheck >>= \case
       N.VPath family zeroEnd oneEnd -> do
-        checkIntervalWith operations context at
-        checkEndsWith operations context family left right
-        forM_ [(left, zeroEnd), (right, oneEnd)] \(term, end) -> argumentCheck context term >>= \value -> convertCheck context value end
+        unless trustCheck do
+          checkIntervalWith operations context at
+          checkEndsWith operations context family left right
+          forM_ [(left, zeroEnd), (right, oneEnd)] \(term, end) -> argumentCheck context term >>= \value -> convertCheck context value end
         argumentCheck context at >>= instantiateCheck family
       _ -> failCheck "path application requireth a path"
   -- coercion taketh a value of the line at one point to the line at another.

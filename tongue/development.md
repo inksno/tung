@@ -190,6 +190,10 @@ saith. the paths that cross modules:
   [checker document](dependent.md) owneth their algorithms.
 - checking references: `Source.Unify` collecteth them, and the header of
   `Source.Proof` traceth them to the audit.
+- verdicts: `Check.defineApart` giveth a definition's environment and, apart
+  from it, the kernel's verdict. `Source.Declaration` starteth the verdict on
+  a free core and carrieth it in its declaration's context, and
+  `Source.Module` requireth each before it returneth a module.
 - recovery: `Token.lexPieces`, `Parse.recover`, and `Concrete` keep broken
   source readable; `Unify.recover`, `Declaration.recoverDeclarations`, and
   `Source.recoverSnapshotHoles` show goals after a failure.

@@ -26,8 +26,8 @@ tracked `.tung` file and stage test input against an exact oracle.
 - reduce repeated normalisation and allocation in large proof checks,
   preserving inferred universe constraints and kernel rechecking. no one cost
   standeth out since 2026-12-31: the slowest lets, as `low_make` in
-  `number/polynomial/root.tung`, spend their time in instance search, the
-  kernel's recheck, and recording references. lean's kernel remembereth pairs
+  `number/polynomial/root.tung`, spend their time in instance search and
+  unification. lean's kernel remembereth pairs
   found equal; tung's would have to keep a pair's universe obligations, which
   a trial undone droppeth. sealing proofs of `=` was measured and refused: it
   saved a tenth, and a sealed lemma would no longer compute on an equation

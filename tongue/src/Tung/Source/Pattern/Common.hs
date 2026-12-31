@@ -216,7 +216,7 @@ eliminatorPrefix scope Split {..} levels parameters motive target memo = do
             goalTerm <- quoteFolded scope goal
             trivial <- eval scope (Pi Explicit goalTerm (shiftTerm 1 goalTerm))
             constantMotive scope domain trivial
-        inferred <- inferCore scope chosen
+        inferred <- typeCore scope chosen
         E.unify (scopeContext scope) inferred domain
         pure (chosen, ())
     constantMotive current ty trivial =
@@ -241,8 +241,8 @@ trivialMethod current ty (field : rest) = do
 -- `#pair` at the universes of its two component types.
 pairType :: Scope -> Term -> Term -> Elaboration Term
 pairType current first second = do
-  firstLevel <- inferCore current first >>= requireUniverse current
-  secondLevel <- inferCore current second >>= requireUniverse current
+  firstLevel <- typeCore current first >>= requireUniverse current
+  secondLevel <- typeCore current second >>= requireUniverse current
   pure (Apply Explicit (Apply Explicit (Global H.pairSymbol [firstLevel, secondLevel]) first) second)
 
 -- the universe levels and component types of a `#pair` type.
@@ -292,7 +292,7 @@ applyIndexedMotive scope plicities motive value = do
     if null plicities
       then pure []
       else do
-        ty <- inferCore scope =<< quoteFolded scope value
+        ty <- typeCore scope =<< quoteFolded scope value
         E.force ty >>= \case
           N.VConstant _ _ arguments -> do
             let count = length plicities

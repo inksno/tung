@@ -200,7 +200,7 @@ indexBindings environment = bindings
 unifiedMotive :: K.Environment -> Scope -> Int -> Split -> [Level] -> [Term] -> [IndexPattern] -> [Int] -> N.Value -> Elaboration Term
 unifiedMotive environment scope level Split {..} levels parameterTerms indexPatterns dependents expected = do
   reverted <- revert scope dependents =<< quoteFolded scope expected
-  goalLevel <- requireUniverse scope =<< inferCore scope reverted
+  goalLevel <- requireUniverse scope =<< typeCore scope reverted
   motiveType <- inductiveMotiveType scope Split {..} levels parameterTerms
   bindIndices reverted goalLevel scope motiveType (inductiveIndexPlicities splitInfo) []
   where
