@@ -8,20 +8,20 @@ bring oid/semigroupoid.tung
 
 # the yoneda lemma for a functor `F` from any category to the category of
 # functions: a natural transformation from the morphisms out of `a` to `F` is
-# determined by one value of `a F.object`, its image of `→1`, and every
+# determined by one value of `a F.main`, its image of `→1`, and every
 # such value giveth one. on types the category is that of functions and
-# every `F functor` giveth the functor `F to_⇒`, so `option yoneda ℤ` is
-# the components of the transformations to `option to_⇒`.
+# every `F functor` giveth the functor `F to_⟶`, so `option yoneda ℤ` is
+# the components of the transformations to `option to_⟶`.
 
 ## a transformation from each morphism out of `a` to `F`: the components of a
-## natural transformation from `a hom_⇒`, without their naturality.
+## natural transformation from `a hom_⟶`, without their naturality.
 show let yoneda: [@: object semigroupoid; F: [object; *]; a: object; *]
   ^ [@b: object; a → b; b F]
 
 ## the morphisms from `a`: a functor to the category of functions taking each
 ## object `b` to `a → b` and each morphism to composing with it.
-show let hom_⇒: [@: object category; a: object; object ⇒ *] ^ comatch {
-  object     ^ a →,
+show let hom_⟶: [@: object category; a: object; object ⟶ *] ^ comatch {
+  main       ^ a →,
   g map      ^ _ →· g,
   →1_map @b  ^ →·_→1 extend,
   g →·_map h ^ {f ^ (f →·_→· g h) =/} extend
@@ -29,15 +29,14 @@ show let hom_⇒: [@: object category; a: object; object ⇒ *] ^ comatch {
 
 ## the transformation that a value giveth: map it by each morphism.
 show let lift
-  : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
-    F.object yoneda a]
+  : [@: object category; @F: object ⟶ *; @a: object; v: a F.main;
+    F.main yoneda a]
   ^ {@b, f ^ v (f F.map)}
 
 ## the transformation that a value giveth is natural: composing a morphism
 ## with its input agreeth with mapping its outcome.
-show let lift_⇛
-  : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
-    (a hom_⇒) ⇛ F]
+show let lift_⟹
+  : [@: object category; @F: object ⟶ *; @a: object; v: a F.main; (a hom_⟶) ⟹ F]
   ^ comatch {
     b main f        ^ f (v lift),
     g natural @b @c ^ {f ^ (f F.→·_map g) =¨ {e ^ v e}} extend
@@ -50,15 +49,15 @@ show let unlift
 
 ## lifting a value and taking it back giveth the value.
 show let unlift_lift
-  : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
+  : [@: object category; @F: object ⟶ *; @a: object; v: a F.main;
     ((v lift) unlift) = v]
   ^ (F.→1_map @a) =¨ {e ^ v e}
 
 ## a natural transformation's components are the lift of its own value,
 ## its component at `a` applied to `→1`.
 show let lift_unlift
-  : [@: object category; @F: object ⇒ *; @a: object; n: (a hom_⇒) ⇛ F;
-    ((→1 (a n.main)) lift) = @(F.object yoneda a) {@b ^ b n.main}]
+  : [@: object category; @F: object ⟶ *; @a: object; n: (a hom_⟶) ⟹ F;
+    ((→1 (a n.main)) lift) = @(F.main yoneda a) {@b ^ b n.main}]
   ^ {
     @b ^ {
       f ^
@@ -66,16 +65,16 @@ show let lift_unlift
     } extend
   } extend_implicit
 
-## a representation of `F`: an object `a` and a value `v` of `a F.object`, given
-## as a morphism from `𝟙`, such that each value of `b F.object` is `v` mapped by
+## a representation of `F`: an object `a` and a value `v` of `a F.main`, given
+## as a morphism from `𝟙`, such that each value of `b F.main` is `v` mapped by
 ## exactly one morphism from `a`. it is a universal morphism from `𝟙` to `F`, so
 ## two objects that represent `F` are isomorphic by `unique`.
-show let representation: [@: object category; F: object ⇒ *; *] ^ 𝟙 universal F
+show let representation: [@: object category; F: object ⟶ *; *] ^ 𝟙 universal F
 
 ## the morphisms from `a` are represented by `a` and `→1`: each morphism
 ## from `a` is `→1` followed by itself.
-show let hom_⇒_representation
-  : [@: object category; @a: object; (a hom_⇒) representation]
+show let hom_⟶_representation
+  : [@: object category; @a: object; (a hom_⟶) representation]
   ^ comatch {
     object                      ^ a,
     _ morphism                  ^ →1,

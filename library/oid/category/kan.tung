@@ -17,14 +17,14 @@ bring oid/semigroupoid.tung
 # │          ╽           │
 # │                      │
 # └──────────h───────────┘
-show bundle kan: [@: a category; @: b category; @: c category; f: a ⇒ b;
-  h: a ⇒ c; @extension: b ⇒ c; unit: (f ⇒· extension) ⇛ h; *] {
-    factor   : [@g: b ⇒ c; s: (f ⇒· g) ⇛ h; g ⇛ extension],
-    factor_→·: [@g: b ⇒ c; s: (f ⇒· g) ⇛ h; @o: a;
-      (((o f.object) (s factor).main) →· (o unit.main)) = (o s.main)],
-    factor_unique: [@g: b ⇒ c; s, t: g ⇛ extension;
+show bundle kan: [@: a category; @: b category; @: c category; f: a ⟶ b;
+  h: a ⟶ c; @extension: b ⟶ c; unit: (f ⟶· extension) ⟹ h; *] {
+    factor   : [@g: b ⟶ c; s: (f ⟶· g) ⟹ h; g ⟹ extension],
+    factor_→·: [@g: b ⟶ c; s: (f ⟶· g) ⟹ h; @o: a;
+      (((o f.main) (s factor).main) →· (o unit.main)) = (o s.main)],
+    factor_unique: [@g: b ⟶ c; s, t: g ⟹ extension;
       agree: [@o: a;
-        (((o f.object) s.main) →· (o unit.main)) =
-          (((o f.object) t.main) →· (o unit.main))];
-      s.main = @[o: b; (o g.object) → (o extension.object)] t.main]
+        (((o f.main) s.main) →· (o unit.main)) =
+          (((o f.main) t.main) →· (o unit.main))];
+      s.main = @[o: b; (o g.main) → (o extension.main)] t.main]
   }

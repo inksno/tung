@@ -23,8 +23,8 @@ bizen: [@R: *; (R →) functor] {
 
 ## a functor on types is a functor of the category of functions, so the
 ## category laws reach every functor.
-show let to_⇒: [F: [*; *]; @: F functor; * ⇒ *] ^ comatch {
-  object              ^ F,
+show let to_⟶: [F: [*; *]; @: F functor; * ⟶ *] ^ comatch {
+  main                ^ F,
   f map af            ^ af ¨ f,
   →1_map @A           ^ {af: A F ^ af ¨_→1} extend,
   f →·_map @A @B @C g ^ {af: A F ^ (af ¨_¨ f g) =/} extend

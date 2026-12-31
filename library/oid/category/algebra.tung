@@ -4,19 +4,19 @@ bring oid/category/functor.tung
 bring oid/category/isomorphism.tung
 
 ## initial algebra.
-show bundle initial: [@: object category; F: object ⇒ object; @m: object;
-  f: (m F.object) → m; *] {
-    gather   : [@n: object; g: (n F.object) → n; m → n],
-    gather_→·: [@n: object; g: (n F.object) → n;
+show bundle initial: [@: object category; F: object ⟶ object; @m: object;
+  f: (m F.main) → m; *] {
+    gather   : [@n: object; g: (n F.main) → n; m → n],
+    gather_→·: [@n: object; g: (n F.main) → n;
       (f →· (g gather)) = (((g gather) F.map) →· g)],
-    gather_unique: [@n: object; g: (n F.object) → n; h: m → n;
+    gather_unique: [@n: object; g: (n F.main) → n; h: m → n;
       agree: (f →· h) = ((h F.map) →· g); h = (g gather)]
   }
 
 ## lambek's lemma.
 show let lambek
-  : [@: object category; @F: object ⇒ object; @m: object; @f: (m F.object) → m;
-    initiality: F initial f; (m F.object) ≅ m]
+  : [@: object category; @F: object ⟶ object; @m: object; @f: (m F.main) → m;
+    initiality: F initial f; (m F.main) ≅ m]
   ^ (
     let h ^ (f F.map) initiality.gather
     let h_f: (h →· f) = →1

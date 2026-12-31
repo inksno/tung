@@ -11,18 +11,18 @@ bring oid/category_set.tung
 # initial algebra is its initial object.
 
 ## an object with a morphism `act` to it from its image.
-show bundle algebra: [@: A category; F: A ⇒ A; *] {
+show bundle algebra: [@: A category; F: A ⟶ A; *] {
   object: A,
-  act   : (object F.object) → object
+  act   : (object F.main) → object
 }
 
 ## a morphism of objects that keepeth `act`.
-bundle between: [@: A category; @F: A ⇒ A; m, n: F algebra; *] {
+bundle between: [@: A category; @F: A ⟶ A; m, n: F algebra; *] {
   main: m.object → n.object,
   keep: (m.act →· main) = ((main F.map) →· n.act)
 }
 
-bizen: [@: A category_set; @F: A ⇒ A; (F algebra) concrete A] {
+bizen: [@: A category_set; @F: A ⟶ A; (F algebra) concrete A] {
   m forget          ^ m.object,
   morphism          ^ between,
   f forget_map      ^ f.main,
@@ -58,11 +58,11 @@ bizen: [@: A category_set; @F: A ⇒ A; (F algebra) concrete A] {
   forget_→1     ^ =1
 }
 
-let start: [@: A category_set; @F: A ⇒ A; @m: A; f: (m F.object) → m; F algebra]
+let start: [@: A category_set; @F: A ⟶ A; @m: A; f: (m F.main) → m; F algebra]
   ^ comatch { object ^ m, act ^ f }
 
 let factor
-  : [@: A category_set; @F: A ⇒ A; @m: A; @f: (m F.object) → m;
+  : [@: A category_set; @F: A ⟶ A; @m: A; @f: (m F.main) → m;
     initiality: F algebra~initial f; n: F algebra; (f start) between n]
   ^ comatch {
     main ^ n.act initiality.gather,
@@ -71,7 +71,7 @@ let factor
 
 ## an initial algebra is an initial object of the algebras.
 show let algebra_to_initial
-  : [@: A category_set; @F: A ⇒ A; @m: A; @f: (m F.object) → m;
+  : [@: A category_set; @F: A ⟶ A; @m: A; @f: (m F.main) → m;
     initiality: F algebra~initial f; (F algebra) category_initial~initial]
   ^ (f start) category_initial~make (initiality factor) {
     @n, h ^
@@ -81,7 +81,7 @@ show let algebra_to_initial
 
 ## an initial object of the algebras is an initial algebra.
 show let initial_to_algebra
-  : [@: A category_set; @F: A ⇒ A; l: (F algebra) category_initial~initial;
+  : [@: A category_set; @F: A ⟶ A; l: (F algebra) category_initial~initial;
     F algebra~initial (l apex).act]
   ^ comatch {
     g gather                ^ (l category_initial~factor (g start)).main,

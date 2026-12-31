@@ -6,8 +6,8 @@ bring oid/category/functor.tung
 bring oid/category/limit.tung
 
 ## the empty diagram in the category on `object`.
-show let diagram: [@: object category; 𝟘 ⇒ object] ^ comatch {
-  a object  ^ match a {},
+show let diagram: [@: object category; 𝟘 ⟶ object] ^ comatch {
+  a main    ^ match a {},
   map @a    ^ match a {},
   →1_map @a ^ match a {},
   →·_map @a ^ match a {}

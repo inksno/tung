@@ -60,8 +60,8 @@ bizen: [@A, @B: *; @edge: [A; B; *]; (edge shape) category] {
 show let diagram
   : [@: object category; @A, @B: *; @edge: [A; B; *]; from: [A; object];
     onto: [B; object]; across: [@a: A; @b: B; a edge b; (a from) → (b onto)];
-    (edge shape) ⇒ object]
-  ^ comatch { s object ^ match s {
+    (edge shape) ⟶ object]
+  ^ comatch { s main ^ match s {
     a source ^ a from,
     b target ^ b onto
   }, f map @s @t ^ match s, t {

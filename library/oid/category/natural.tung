@@ -9,14 +9,14 @@ have B category
 have C category
 
 ## natural transformation.
-show bundle ⇛: [F, G: A ⇒ B; *] {
-  main   : [a: A; (a F.object) → (a G.object)],
+show bundle ⟹: [F, G: A ⟶ B; *] {
+  main   : [a: A; (a F.main) → (a G.main)],
   natural: [@a₀, @a₁: A; f: a₀ → a₁;
     ((f F.map) →· (a₁ main)) = ((a₀ main) →· (f G.map))]
 }
 
 ## the identity natural transformation.
-show let ⇛1: [F: A ⇒ B; F ⇛ F] ^ comatch {
+show let ⟹1: [F: A ⟶ B; F ⟹ F] ^ comatch {
   a main            ^ →1,
   f natural @a₀ @a₁ ^ ((f F.map) →·_→1) =·/ ((f F.map) →1_→·)
 }
@@ -26,12 +26,12 @@ show let ⇛1: [F: A ⇒ B; F ⇛ F] ^ comatch {
 # │       │ │ │
 # │       │ s │
 # │       ╽ ╽ │
-# A ──G─╼ B   s⇛·t
+# A ──G─╼ B   s⟹·t
 # │       ╿ │ │
 # │       │ t │
 # │       │ ╽ ╽
 # ╰───H───╯
-show let ⇛·: [@F, @G, @H: A ⇒ B; s: F ⇛ G; t: G ⇛ H; F ⇛ H] ^ comatch {
+show let ⟹·: [@F, @G, @H: A ⟶ B; s: F ⟹ G; t: G ⟹ H; F ⟹ H] ^ comatch {
   a main            ^ (a s.main) →· (a t.main),
   f natural @a₀ @a₁ ^ >{=·,
     ((f F.map) →·_→· (a₁ s.main) (a₁ t.main)) =/,
@@ -43,14 +43,14 @@ show let ⇛·: [@F, @G, @H: A ⇒ B; s: F ⇛ G; t: G ⇛ H; F ⇛ H] ^ comatch
 }
 
 ## whiskering of a natural transformation and a functor.
-# ╭───F₀──╮           ╭─F₀⇒·G─╮
+# ╭───F₀──╮           ╭─F₀⟶·G─╮
 # │       │           │       │
 # │   │   ╽           │   │   ╽
 # A   s   B ──G─╼ C   A  s∙G  C
 # │   ╽   ╿           │   ╽   ╿
 # │       │           │       │
-# ╰───F₁──╯           ╰─F₁⇒·G─╯
-show let whisker: [@F₀, @F₁: A ⇒ B; s: F₀ ⇛ F₁; G: B ⇒ C; (F₀ ⇒· G) ⇛ (F₁ ⇒· G)]
+# ╰───F₁──╯           ╰─F₁⟶·G─╯
+show let whisker: [@F₀, @F₁: A ⟶ B; s: F₀ ⟹ F₁; G: B ⟶ C; (F₀ ⟶· G) ⟹ (F₁ ⟶· G)]
   ^ comatch {
     a main            ^ (a s.main) G.map,
     f natural @a₀ @a₁ ^ >{=·,
@@ -61,77 +61,76 @@ show let whisker: [@F₀, @F₁: A ⇒ B; s: F₀ ⇛ F₁; G: B ⇒ C; (F₀ �
   }
 
 ## whiskering of a functor and a natural transformation.
-#         ╭───G₀──╮   ╭─F⇒·G₀─╮
+#         ╭───G₀──╮   ╭─F⟶·G₀─╮
 #         │       │   │   │   │
 #         ╽   │   ╽   │   │   ╽
 # A ──F─╼ B   t   C   A  F∙t  C
 #         │   ╽   ╿   │   │   ╿
 #         │       │   │       │
-#         ╰───G₁──╯   ╰─F⇒·G₁─╯
+#         ╰───G₁──╯   ╰─F⟶·G₁─╯
 show let cowhisker
-  : [F: A ⇒ B; @G₀, @G₁: B ⇒ C; t: G₀ ⇛ G₁; (F ⇒· G₀) ⇛ (F ⇒· G₁)]
+  : [F: A ⟶ B; @G₀, @G₁: B ⟶ C; t: G₀ ⟹ G₁; (F ⟶· G₀) ⟹ (F ⟶· G₁)]
   ^ comatch {
-    a main            ^ (a F.object) t.main,
+    a main            ^ (a F.main) t.main,
     f natural @a₀ @a₁ ^ (f F.map) t.natural
   }
 
 ## horizontal composition.
-# ╭───F₀──╮ ╭───G₀──╮   ╭─F₀⇒·G₀╮
+# ╭───F₀──╮ ╭───G₀──╮   ╭─F₀⟶·G₀╮
 # │       │ │       │   │       │
 # │   │   ╽ │   │   ╽   │   │   ╽
 # A   s    B    t   C   A  s∙t  C
 # │   ╽   ╿ │   ╽   ╿   │   │   ╿
 # │       │ │       │   │       │
-# ╰───F₁──╯ ╰───G₁──╯   ╰─F₁⇒·G₁╯
+# ╰───F₁──╯ ╰───G₁──╯   ╰─F₁⟶·G₁╯
 show let ∙
-  : [@F₀, @F₁: A ⇒ B; @G₀, @G₁: B ⇒ C; s: F₀ ⇛ F₁; t: G₀ ⇛ G₁;
-    (F₀ ⇒· G₀) ⇛ (F₁ ⇒· G₁)]
+  : [@F₀, @F₁: A ⟶ B; @G₀, @G₁: B ⟶ C; s: F₀ ⟹ F₁; t: G₀ ⟹ G₁;
+    (F₀ ⟶· G₀) ⟹ (F₁ ⟶· G₁)]
   ^ comatch {
-    a main            ^ ((a s.main) G₀.map) →· ((a F₁.object) t.main),
+    a main            ^ ((a s.main) G₀.map) →· ((a F₁.main) t.main),
     f natural @a₀ @a₁ ^ (
       let across ^ (f F₀.map) G₀.map
       let down ^ (a₁ s.main) G₀.map
       let up ^ (a₀ s.main) G₀.map
       let along ^ (f F₁.map) G₀.map
       yield >{=·,
-        (across →·_→· down ((a₁ F₁.object) t.main)) =/,
-        (f (s whisker G₀).natural) =¨ (_ →· ((a₁ F₁.object) t.main)),
-        up →·_→· along ((a₁ F₁.object) t.main),
+        (across →·_→· down ((a₁ F₁.main) t.main)) =/,
+        (f (s whisker G₀).natural) =¨ (_ →· ((a₁ F₁.main) t.main)),
+        up →·_→· along ((a₁ F₁.main) t.main),
         ((f F₁.map) t.natural) =¨ (up →·),
-        (up →·_→· ((a₀ F₁.object) t.main) ((f F₁.map) G₁.map)) =/
+        (up →·_→· ((a₀ F₁.main) t.main) ((f F₁.map) G₁.map)) =/
       }
     )
   }
 
 ## the interchange law.
-show let ⇛·_∙_⇛·
-  : [@F₀, @F₁, @F₂: A ⇒ B; @G₀, @G₁, @G₂: B ⇒ C; s₀: F₀ ⇛ F₁; s₁: F₁ ⇛ F₂;
-    t₀: G₀ ⇛ G₁; t₁: G₁ ⇛ G₂; @a: A;
-    (a ((s₀ ⇛· s₁) ∙ (t₀ ⇛· t₁)).main) = (a ((s₀ ∙ t₀) ⇛· (s₁ ∙ t₁)).main)]
+show let ⟹·_∙_⟹·
+  : [@F₀, @F₁, @F₂: A ⟶ B; @G₀, @G₁, @G₂: B ⟶ C; s₀: F₀ ⟹ F₁; s₁: F₁ ⟹ F₂;
+    t₀: G₀ ⟹ G₁; t₁: G₁ ⟹ G₂; @a: A;
+    (a ((s₀ ⟹· s₁) ∙ (t₀ ⟹· t₁)).main) = (a ((s₀ ∙ t₀) ⟹· (s₁ ∙ t₁)).main)]
   ^ (
     let a_s₀_G₀ ^ (a s₀.main) G₀.map
     let a_s₁_G₀ ^ (a s₁.main) G₀.map
-    let a_F₂_t₀ ^ (a F₂.object) t₀.main
-    let a_F₂_t₁ ^ (a F₂.object) t₁.main
+    let a_F₂_t₀ ^ (a F₂.main) t₀.main
+    let a_F₂_t₁ ^ (a F₂.main) t₁.main
     yield >{=·,
       ((a s₀.main) G₀.→·_map (a s₁.main)) =¨ (_ →· (a_F₂_t₀ →· a_F₂_t₁)),
       a_s₀_G₀ →·_→· a_s₁_G₀ (a_F₂_t₀ →· a_F₂_t₁),
       ((a_s₁_G₀ →·_→· a_F₂_t₀ a_F₂_t₁) =/) =¨ (a_s₀_G₀ →·),
       ((a s₁.main) t₀.natural) =¨ {e ^ >{→·, a_s₀_G₀, e, a_F₂_t₁}},
-      (((a F₁.object) t₀.main) →·_→· ((a s₁.main) G₁.map) a_F₂_t₁) =¨
+      (((a F₁.main) t₀.main) →·_→· ((a s₁.main) G₁.map) a_F₂_t₁) =¨
         (a_s₀_G₀ →·),
-      (a_s₀_G₀ →·_→· ((a F₁.object) t₀.main) (((a s₁.main) G₁.map) →· a_F₂_t₁))
-        =/
+      (a_s₀_G₀ →·_→· ((a F₁.main) t₀.main) (((a s₁.main) G₁.map) →· a_F₂_t₁)) =/
     }
   )
 
 ## a family of isomorphisms whose forth morphisms are natural is a natural
 ## isomorphism: its back morphisms are natural too, each following its forth
 ## morphism's naturality square backwards.
-show let back_⇛
-  : [@F, @G: A ⇒ B; i: [@a: A; (a F.object) ≅ (a G.object)];
-    forth_⇛: [@a₀, @a₁: A; f: a₀ → a₁;
-      ((f F.map) →· (i @a₁).forth) = ((i @a₀).forth →· (f G.map))]; G ⇛ F]
+show let back_⟹
+  : [@F, @G: A ⟶ B; i: [@a: A; (a F.main) ≅ (a G.main)];
+    forth_⟹: [@a₀, @a₁: A; f: a₀ → a₁;
+      ((f F.map) →· (i @a₁).forth) = ((i @a₀).forth →· (f G.map))]; G ⟹ F]
   ^ comatch {
     a main            ^ (i @a).back,
     f natural @a₀ @a₁ ^ (
@@ -146,7 +145,7 @@ show let back_⇛
         ((i @a₀).back_forth =/) =¨ (_ →· (down →· t′)),
         s′ →·_→· s (down →· t′),
         ((s →·_→· down t′) =/) =¨ (s′ →·),
-        <{=¨, (f forth_⇛) =/, _ →· t′, s′ →·},
+        <{=¨, (f forth_⟹) =/, _ →· t′, s′ →·},
         (up →·_→· t t′) =¨ (s′ →·),
         ((i @a₁).forth_back =¨ (up →·)) =¨ (s′ →·),
         (up →·_→1) =¨ (s′ →·)

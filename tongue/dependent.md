@@ -762,7 +762,7 @@ eliminator applied to its parameters.
   `{(a ⸴ b) ⸴ c ^ a ⸴ (b ⸴ c)}`, given for a morphism `a → b` of a
   category whose dictionary is still a hole, learneth from the goal's objects
   that it is a function, and `{f ^ only f}` in `yoneda.tung`'s
-  `hom_⇒_representation` applieth such a morphism. a lambda whose input's type
+  `hom_⟶_representation` applieth such a morphism. a lambda whose input's type
   is only a hole is checked in place, since its body may fix the hole, so one
   whose body matcheth inside a larger expression needeth a binder annotation. a
   written binder type is unified with the goal's and is then the input's type,
@@ -935,9 +935,9 @@ substituted; occurs and scope checks reject cyclic or escaping solutions.
   a hole whose type equaleth the stuck value's local's, which is equated
   first, as two bundles' fields of one index need not agree. so `f →· g` with two categories in scope taketh
   its category from `f`'s morphisms, and a component of type
-  `(a F.object) → (a G.object)` fixeth the functors it nameth. it is a guess as lean's is: against
-  `((b G.object) F.object) → b`, `(a ?F.object) → a` taketh `F` where
-  `G ⇒· F` was meant, so such a call writeth the composite.
+  `(a F.main) → (a G.main)` fixeth the functors it nameth. it is a guess as lean's is: against
+  `((b G.main) F.main) → b`, `(a ?F.main) → a` taketh `F` where
+  `G ⟶· F` was meant, so such a call writeth the composite.
 - a one-field wrapper's projection of a hole is not inverted: `?x unmake = ℤ`
   waiteth, so the dual objects behind a function, as `@(ℤ dual~make)`, are
   written.

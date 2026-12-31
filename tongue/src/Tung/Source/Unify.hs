@@ -871,9 +871,9 @@ unifyForced context left right = do
     -- `sameSpines`, which no unfolding decideth. the types are equated first,
     -- as two bundles' fields of one index need not agree. so `f →· g` with two
     -- categories in scope fixeth its dictionary by `f`'s morphism type, and a
-    -- family `[@a: A; (a F.object) → (a G.object)]` fixeth the functors it
-    -- nameth. it is a guess as lean's is: `(a ?F.object) → a` against
-    -- `((b G.object) F.object) → b` taketh `F`, where `G ⇒· F` was meant.
+    -- family `[@a: A; (a F.main) → (a G.main)]` fixeth the functors it
+    -- nameth. it is a guess as lean's is: `(a ?F.main) → a` against
+    -- `((b G.main) F.main) → b` taketh `F`, where `G ⟶· F` was meant.
     fieldOfHole one other = do
       goals <- instanceGoals <$> get
       let dictionaries = [identity | InstanceGoal {goalHole = N.VNeutral (N.NMeta identity _)} <- goals]

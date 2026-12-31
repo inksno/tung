@@ -13,12 +13,12 @@ have A category
 # the category of the cones over a diagram `F`. a limit is its terminal object.
 
 ## a morphism of apexes that keepeth every projection.
-show bundle between: [@: B category; @F: A ⇒ B; c, d: F cone; *] {
+show bundle between: [@: B category; @F: A ⟶ B; c, d: F cone; *] {
   main: c.apex → d.apex,
   keep: [@a: A; (main →· (d.project @a)) = (c.project @a)]
 }
 
-bizen: [@: B category_set; @F: A ⇒ B; (F cone) concrete B] {
+bizen: [@: B category_set; @F: A ⟶ B; (F cone) concrete B] {
   c forget          ^ c.apex,
   morphism          ^ between,
   f forget_map      ^ f.main,
@@ -46,12 +46,12 @@ bizen: [@: B category_set; @F: A ⇒ B; (F cone) concrete B] {
 }
 
 let factor
-  : [@: B category_set; @F: A ⇒ B; l: F limit; c: F cone; c between l.cone]
+  : [@: B category_set; @F: A ⟶ B; l: F limit; c: F cone; c between l.cone]
   ^ comatch { main ^ c l.factor, keep @a ^ c l.factor_→· @a }
 
 ## a limit is a terminal object of the cones.
 show let limit_to_terminal
-  : [@: B category_set; @F: A ⇒ B; l: F limit; (F cone) terminal]
+  : [@: B category_set; @F: A ⟶ B; l: F limit; (F cone) terminal]
   ^ l.cone terminal~make {@c ^ l factor c} {
     @c, f ^
       f (forget_injective @(F cone)) (l factor c)
@@ -62,7 +62,7 @@ show let limit_to_terminal
 
 ## a terminal object of the cones is a limit.
 show let terminal_to_limit
-  : [@: B category_set; @F: A ⇒ B; l: (F cone) terminal; F limit]
+  : [@: B category_set; @F: A ⟶ B; l: (F cone) terminal; F limit]
   ^ comatch {
     cone                       ^ l.apex,
     c factor                   ^ (l terminal~factor c).main,

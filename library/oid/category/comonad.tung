@@ -7,7 +7,7 @@ bring oid/category/monad.tung
 bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
-show let comonad: [@: object category; F: object ⇒ object; *] ^ (F dual_⇒) monad
+show let comonad: [@: object category; F: object ⟶ object; *] ^ (F dual_⟶) monad
 
 ## a comonad from its natural transformations: `unit` taketh `F` of each
 ## object back, `flat` taketh `F` once to `F` twice, `unit` undoeth `flat`
@@ -15,13 +15,13 @@ show let comonad: [@: object category; F: object ⇒ object; *] ^ (F dual_⇒) m
 ## components are a monad's on the dual as they are, natural with each
 ## square turned round.
 show let make
-  : [@: object category; @F: object ⇒ object; unit: F ⇛ ⇒1; flat: F ⇛ (F ⇒· F);
-    flat_unit: [@a: object; ((a flat.main) →· ((a F.object) unit.main)) = →1];
+  : [@: object category; @F: object ⟶ object; unit: F ⟹ ⟶1; flat: F ⟹ (F ⟶· F);
+    flat_unit: [@a: object; ((a flat.main) →· ((a F.main) unit.main)) = →1];
     flat_unit_map: [@a: object; ((a flat.main) →· ((a unit.main) F.map)) = →1];
     flat_flat: [@a: object;
-      ((a flat.main) →· ((a F.object) flat.main)) =
+      ((a flat.main) →· ((a F.main) flat.main)) =
         ((a flat.main) →· ((a flat.main) F.map))]; F comonad]
-  ^ comatch ((F dual_⇒) monad) {
+  ^ comatch ((F dual_⟶) monad) {
     unit ^ comatch {
       a main            ^ (a unmake) unit.main,
       f natural @a₀ @a₁ ^ (f unit.natural) =/
@@ -37,32 +37,31 @@ show let make
 
 ## an adjunction induceth a comonad.
 show let ⊣_comonad
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
-    (G ⇒· F) comonad]
-  ^ adjoint.counit (make @ @(G ⇒· F))
+  : [@: A category; @: B category; @F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G;
+    (G ⟶· F) comonad]
+  ^ adjoint.counit (make @ @(G ⟶· F))
     (comatch {
-      b main            ^ ((b G.object) adjoint.unit.main) F.map,
+      b main            ^ ((b G.main) adjoint.unit.main) F.map,
       f natural @b₀ @b₁ ^ (
         let g ^ f G.map
         yield >{=·,
-          (g F.→·_map ((b₁ G.object) adjoint.unit.main)) =/,
+          (g F.→·_map ((b₁ G.main) adjoint.unit.main)) =/,
           (g adjoint.unit.natural) =¨ F.map,
-          ((b₀ G.object) adjoint.unit.main) F.→·_map ((g F.map) G.map)
+          ((b₀ G.main) adjoint.unit.main) F.→·_map ((g F.map) G.map)
         }
       )
-    }) {@b ^ adjoint.triangle₀ @(b G.object)} {
+    }) {@b ^ adjoint.triangle₀ @(b G.main)} {
       @b ^ >{=·,
-        (((b G.object) adjoint.unit.main) F.→·_map
+        (((b G.main) adjoint.unit.main) F.→·_map
           ((b adjoint.counit.main) G.map)) =/,
         (adjoint.triangle₁ @b) =¨ F.map,
-        F.→1_map @(b G.object)
+        F.→1_map @(b G.main)
       }
     } {
       @b ^ (
-        let u ^ (b G.object) adjoint.unit.main
+        let u ^ (b G.main) adjoint.unit.main
         yield >{=·,
-          (u F.→·_map ((((b G.object) F.object) G.object) adjoint.unit.main))
-            =/,
+          (u F.→·_map ((((b G.main) F.main) G.main) adjoint.unit.main)) =/,
           (u adjoint.unit.natural) =¨ F.map,
           u F.→·_map ((u F.map) G.map)
         }

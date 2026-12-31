@@ -140,7 +140,7 @@ show let basis_to_universal
   : [@: R ring; M: R category_module~object; @n: ℕ;
     v: [n natural_below; M.carrier];
     held: v (basis_of @R @(M.carrier) @(M.structure));
-    (n places) universal (forget_⇒ @(R category_module~object) @set~object)]
+    (n places) universal (forget_⟶ @(R category_module~object) @set~object)]
   ^ comatch {
     object      ^ M,
     morphism    ^ v,

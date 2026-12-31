@@ -266,7 +266,7 @@ meanings is shown by neither.
   in `oid/category/concrete/deoidify.tung`, is the category or groupoid of a
   `monoid_·` or `group_·`. it is
   no `category_set`, since search findeth no proof that a carrier is a set.
-  `homomorphism_to_⇒` and `⇒_to_homomorphism` say that the homomorphisms of
+  `homomorphism_to_⟶` and `⟶_to_homomorphism` say that the homomorphisms of
   groups are the functors. the other way, `endomorphism` of
   `algebra/monoid_endomorphism.tung` and `algebra/group_endomorphism.tung` is the
   monoid or group of the morphisms `a → a`. `object core`, in
@@ -433,7 +433,7 @@ meanings is shown by neither.
   leaveth, and that a morphism is known by its `forget_map`. its module proveth
   the category laws and `morphism_is_set` from those of `base`, holdeth the
   bizens of `semigroupoid`, `category`, and `category_set` for every `concrete`,
-  and hath the functor `forget_⇒` to `base`, which is faithful. a new category
+  and hath the functor `forget_⟶` to `base`, which is faithful. a new category
   of things with structure giveth a bizen of `concrete` alone.
   `category_arrow.tung`, the morphisms from an object to the images of a
   functor, `category_cone.tung`, the cones over a diagram, and
@@ -442,7 +442,7 @@ meanings is shown by neither.
   algebra are an initial arrow, a terminal cone, and an initial object of the
   algebras, and the other way round. `universal`, `limit`, and `algebra~initial`
   keep their own definitions, since those serve `*` too, which is no
-  `category_set`. `category_functor.tung` holdeth the category on `A ⇒ B`, whose
+  `category_set`. `category_functor.tung` holdeth the category on `A ⟶ B`, whose
   morphisms are the natural transformations. it needeth `B` to be a
   `category_set`: naturality then hath one proof, so its `extend` maketh natural
   transformations with equal components equal, which the category laws rest on.
@@ -482,14 +482,14 @@ meanings is shown by neither.
   side. functions are the morphisms of the category `*`, so `A → B` is `[A; B]`
   and they compose with `→·` too; `combinator.tung` hath neither arrow nor
   composition of its own. `(_ → R)` is the functions into `R`. where `→` or `→·`
-  standeth alone, `@(*)` nameth the category. functors compose with `⇒·`, and natural
-  transformations with `⇛·` along one pair of categories, vertically, and with
+  standeth alone, `@(*)` nameth the category. functors compose with `⟶·`, and natural
+  transformations with `⟹·` along one pair of categories, vertically, and with
   `∙` across two, horizontally.
-- a functor is a value, as a homomorphism is: `F: A ⇒ B` carrieth
-  `F.object`, `F.map`, and their laws, built by `comatch`, so two functors
+- a functor is a value, as a homomorphism is: `F: A ⟶ B` carrieth
+  `F.main`, `F.map`, and their laws, built by `comatch`, so two functors
   between the same categories are told apart and composites are written,
-  as `F ⇒· G` and `F dual_⇒`. a natural transformation is a value too:
-  `s: F ⇛ G` carrieth `a s.main` and `f s.natural`,
+  as `F ⟶· G` and `F dual_⟶`. a natural transformation is a value too:
+  `s: F ⟹ G` carrieth `a s.main` and `f s.natural`,
   and a structure whose parts are natural, as an adjunction's
   unit or a monad's `unit`, holdeth them as such values. two with the same
   components may differ in their proofs unless the codomain is a
@@ -503,11 +503,11 @@ meanings is shown by neither.
   `category_set`. `functor` and `class/functor/` (`contravariant.tung`,
   `bifunctor.tung`, and `profunctor.tung`) are the cases on types, with
   value-first `¨`, `contramap`, `bimap`, and `dimap` that search findeth;
-  `F to_⇒`, `F contravariant~to_⇒`, the `bifunctor` bizen, and
+  `F to_⟶`, `F contravariant~to_⟶`, the `bifunctor` bizen, and
   `⇸ to_bifunctor` give the general concepts on types and their dual.
 - universal morphisms, cones, and limits are values: `u: b universal F`
   carrieth `u.object`, `u.morphism` from `b` into its image, and `factor`;
-  `c: F cone` over a diagram `F: A ⇒ B` carrieth `c.apex`, `c.project`, and
+  `c: F cone` over a diagram `F: A ⟶ B` carrieth `c.apex`, `c.project`, and
   `c.natural`, and `l: F limit` carrieth its own cone `l.cone` and `factor`,
   which taketh another cone. two values of one such type are told
   apart and compared by `unique`. a dual is the same structure over the duals
@@ -546,10 +546,10 @@ equaliser g`, and `f pullback g`. `terminal`'s shape is the empty category of
   the first an alias, as `category_monad~monad`. `category/function.tung`
   holdeth the category of functions' instances, among them `to_monad`, the
   monad of functions that a class `monad` giveth. `category/yoneda.tung` is
-  the yoneda lemma for a functor `F: object ⇒ *`: `lift_⇛` giveth the natural
-  transformation from `a hom_⇒` of a value; on types `F to_⇒` giveth it a
+  the yoneda lemma for a functor `F: object ⟶ *`: `lift_⟹` giveth the natural
+  transformation from `a hom_⟶` of a value; on types `F to_⟶` giveth it a
   functor. `category/coyoneda.tung` is the coyoneda lemma, whose
-  `F coyoneda~to_⇒` is a functor for any `F`.
+  `F coyoneda~to_⟶` is a functor for any `F`.
 - a monad given by `unit` and `bind` is a bizen of `monad_bind`, whose three
   laws are all it proveth. its other bizens are `{ _ ^ monad_bind~to_applicative }`,
   whose functor is within, and `{ _ ^ monad_bind~to_monad }`, as `effect`,
@@ -628,11 +628,11 @@ a letter for each.
   its structure, as `monoid_+` or `order_total_decidable`.
 - declared names follow [`AGENTS.md`](../AGENTS.md#writing-rules). module paths
   keep ascii spellings: `+`, `-`, `/`, `·`, `÷`, `%`, `⌊`, `⌈`, `≤`, `⊑`, `⊓`, `⊔`, `⟂`,
-  `⊤`, `=`, `≍`, `∋`, `⇒`, and `‖` are `add`, `negate`, `reciprocate`,
+  `⊤`, `=`, `≍`, `∋`, `⟶`, and `‖` are `add`, `negate`, `reciprocate`,
   `multiply`, `divide`, `divide_remainder`, `floor`, `ceiling`, `order`, `order_computed`, `meet`,
   `join`, `bottom`, `top`, `equal`, `equal_computed`, `contain`, `functor`, and
   `norm`, so `hath_+` liveth in `hath_add.tung`, `≍_to_=` in
-  `equal_computed_to_equal.tung`, `⇒` in `category/functor.tung`, and `hath_‖`
+  `equal_computed_to_equal.tung`, `⟶` in `category/functor.tung`, and `hath_‖`
   in `hath_norm.tung`.
 - `computed` nameth a boolean operation, which need obey no law, beside the
   proposition of the bare name. `decidable` nameth a class of a boolean relation

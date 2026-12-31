@@ -10,8 +10,8 @@ show type coyoneda: [@: object semigroupoid; F: [object; *]; a: object; *] {
 }
 
 ## a coyoneda's functor: mapping composeth the waiting morphism.
-show let to_⇒: [@: object category; F: [object; *]; object ⇒ *] ^ comatch {
-  object    ^ F coyoneda,
+show let to_⟶: [@: object category; F: [object; *]; object ⟶ *] ^ comatch {
+  main      ^ F coyoneda,
   g map     ^ {v make f ^ v make (f →· g)},
   →1_map @a ^ {c: F coyoneda a ^ match c { v make f ^ (f →·_→1) =¨ (v make) }}
     extend,
@@ -34,16 +34,16 @@ show let lift
 
 ## map the hidden value by the waiting morphism.
 show let unlift
-  : [@: object category; @F: object ⇒ *; @a: object;
-    v make f: F.object coyoneda a; a F.object]
+  : [@: object category; @F: object ⟶ *; @a: object;
+    v make f: F.main coyoneda a; a F.main]
   ^ v (f F.map)
 
 ## lifting a value and taking it back giveth the value. the other way holdeth
 ## only after `unlift`: `v make f` and the lift of `v` mapped by `f` are
 ## different values with one meaning. a set quotient would identify them,
 ## but a value leaveth a quotient only for a set, so `unlift` would then
-## need `a F.object` to be one.
+## need `a F.main` to be one.
 show let unlift_lift
-  : [@: object category; @F: object ⇒ *; @a: object; v: a F.object;
+  : [@: object category; @F: object ⟶ *; @a: object; v: a F.main;
     ((v lift) unlift) = v]
   ^ (F.→1_map @a) =¨ {e ^ v e}

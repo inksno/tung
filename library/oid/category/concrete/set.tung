@@ -40,14 +40,14 @@ bizen: object category_set { →_is_set @_ @b ^ b.carrier_is_set function_is_set
 
 ## a value of every set of a diagram, each sent to the next by the diagram's
 ## functions.
-bundle family: [@: shape category; F: shape ⇒ object; *] {
-  point  : [a: shape; (a F.object).carrier],
+bundle family: [@: shape category; F: shape ⟶ object; *] {
+  point  : [a: shape; (a F.main).carrier],
   natural: [@a₀, @a₁: shape; f: a₀ → a₁; ((a₀ point) (f F.map)) = (a₁ point)]
 }
 
 ## families with the same values are one family.
 let family_≡
-  : [@: shape category; @F: shape ⇒ object; p, q: F family;
+  : [@: shape category; @F: shape ⟶ object; p, q: F family;
     equal: p.point ≡ q.point; p ≡ q]
   ^ {
     i ^ comatch {
@@ -56,12 +56,12 @@ let family_≡
         i
           ({j ^ ((a₀ (j equal)) (f F.map)) = (a₁ (j equal))}
             proposition_path_over {
-              _ ^ (a₁ F.object).carrier_is_set =_is_proposition
+              _ ^ (a₁ F.main).carrier_is_set =_is_proposition
             } (f p.natural) (f q.natural))
     }
   }
 
-let family_is_set: [@: shape category; F: shape ⇒ object; (F family) is_set] ^ {
+let family_is_set: [@: shape category; F: shape ⟶ object; (F family) is_set] ^ {
   p: F family, q: F family ^ p.point ≡ q.point
 } relation_to_set {
   p, q, u, v ^ {
@@ -70,9 +70,9 @@ let family_is_set: [@: shape category; F: shape ⇒ object; (F family) is_set] ^
         a ^
           i
             (j
-              ((a p.point) (a F.object).carrier_is_set (a q.point) {
-                k ^ a (k u)
-              } {k ^ a (k v)}))
+              ((a p.point) (a F.main).carrier_is_set (a q.point) {k ^ a (k u)} {
+                k ^ a (k v)
+              }))
       }
     }
   }
@@ -91,7 +91,7 @@ bizen: object category_complete {
       v: c.apex.carrier ^ comatch {
         a point           ^ v (c.project @a),
         f natural @a₀ @a₁ ^
-          (f c.natural) =¨ {h: [c.apex.carrier; (a₁ F.object).carrier] ^ v h}
+          (f c.natural) =¨ {h: [c.apex.carrier; (a₁ F.main).carrier] ^ v h}
       }
     },
     _ factor_→· @_          ^ =1,
@@ -119,29 +119,29 @@ show let ≅_to_⤖: [a, b: object; i: a ≅ b; a.carrier ⤖ b.carrier] ^ comat
 }
 
 ## a value of one set of a diagram, with its place.
-bundle member: [@: shape category; F: shape ⇒ object; *] {
+bundle member: [@: shape category; F: shape ⟶ object; *] {
   place: shape,
-  value: (place F.object).carrier
+  value: (place F.main).carrier
 }
 
 ## a member goeth to another along a function of the diagram.
-bundle reaching: [@: shape category; @F: shape ⇒ object; p, q: F member; *] {
+bundle reaching: [@: shape category; @F: shape ⟶ object; p, q: F member; *] {
   along: p.place → q.place,
   sent : (p.value (along F.map)) = q.value
 }
 
 ## the members of a diagram, joined where one goeth to the other.
-let joined: [@: shape category; F: shape ⇒ object; object] ^ comatch {
+let joined: [@: shape category; F: shape ⟶ object; object] ^ comatch {
   carrier        ^ (F member) quotient reaching,
   carrier_is_set ^ squash
 }
 
 let at
-  : [@: shape category; @F: shape ⇒ object; a: shape; v: (a F.object).carrier;
+  : [@: shape category; @F: shape ⟶ object; a: shape; v: (a F.main).carrier;
     F member]
   ^ comatch { place ^ a, value ^ v }
 
-let joined_cone: [@: shape category; F: shape ⇒ object; (F dual_⇒) cone]
+let joined_cone: [@: shape category; F: shape ⟶ object; (F dual_⟶) cone]
   ^ comatch {
     apex              ^ (F joined) dual~make,
     project @a        ^ {v ^ ((a unmake) at v) inside},
@@ -164,8 +164,7 @@ bizen: object category_cocomplete {
         m, n, r ^
           ((((r.along c.natural @(n.place dual~make) @(m.place dual~make)) =/)
             =¨ {
-              e: [(m.place F.object).carrier; (c.apex unmake).carrier] ^
-                m.value e
+              e: [(m.place F.main).carrier; (c.apex unmake).carrier] ^ m.value e
             }) =· (r.sent =¨ (c.project @(n.place dual~make)))) =_to_≡
       },
     _ factor_→· @_             ^ =1,
@@ -174,7 +173,7 @@ bizen: object category_cocomplete {
         q quotient~induction {_ ^ (b unmake).carrier_is_set =_is_proposition} {
           m: F member ^
             (agree @(m.place dual~make)) =¨ {
-              e: [(m.place F.object).carrier; (b unmake).carrier] ^ m.value e
+              e: [(m.place F.main).carrier; (b unmake).carrier] ^ m.value e
             }
         }
     } equal~extend

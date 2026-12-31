@@ -102,8 +102,8 @@ bizen: [@: object concrete base; object category_set] {
 }
 
 ## the functor that leaveth the structure.
-show let forget_⇒: [@: object concrete base; object ⇒ base] ^ comatch {
-  object ^ forget,
+show let forget_⟶: [@: object concrete base; object ⟶ base] ^ comatch {
+  main   ^ forget,
   map    ^ forget_map,
   →1_map ^ forget_→1,
   →·_map ^ forget_→·
@@ -111,5 +111,5 @@ show let forget_⇒: [@: object concrete base; object ⇒ base] ^ comatch {
 
 ## no morphism is lost when the structure is left.
 show let forget_faithful
-  : [@: object concrete base; (forget_⇒ @object @base) faithful]
+  : [@: object concrete base; (forget_⟶ @object @base) faithful]
   ^ {@_, @_ ^ forget_injective}

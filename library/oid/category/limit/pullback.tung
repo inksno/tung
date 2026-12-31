@@ -11,7 +11,7 @@ bring oid/category/limit/shape.tung
 ## and `nay`, with an edge from each to the one target.
 show let diagram
   : [@: object category; @a₀, @a₁, @a₂: object; f: a₀ → a₂; g: a₁ → a₂;
-    ({_: 𝟚, _: 𝟙 ^ 𝟙} shape) ⇒ object]
+    ({_: 𝟚, _: 𝟙 ^ 𝟙} shape) ⟶ object]
   ^ {
     yea ^ a₀,
     nay ^ a₁

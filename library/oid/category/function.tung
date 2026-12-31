@@ -21,7 +21,7 @@ bring oid/category/monad.tung category_monad
 ## unit pairth a value with each `R`, and the counit applieth a function to
 ## the `R` beside it, so the transposes curry and uncurry over the pair's
 ## first part, where `closed`'s `curry` is over the second.
-show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ^ comatch {
+show let ∧_⊣_→: [@R: *; ((R ∧) to_⟶) ⊣ ((R →) to_⟶)] ^ comatch {
   unit   ^ comatch { _ main a ^ _ ⸴ a, f natural @A @B ^ =1 },
   counit ^ comatch {
     _ main (r ⸴ f)  ^ r f,
@@ -35,8 +35,8 @@ show let ∧_⊣_→: [@R: *; ((R ∧) to_⇒) ⊣ ((R →) to_⇒)] ^ comatch {
 ## diagram of types giveth a limit of the diagram followed by `(R →)`, whose
 ## apex is the functions from `R` to its apex.
 show let →_keep_limit
-  : [@R: *; @: object category; @D: object ⇒ *; l: D limit;
-    (D ⇒· ((R →) to_⇒)) limit]
+  : [@R: *; @: object category; @D: object ⟶ *; l: D limit;
+    (D ⟶· ((R →) to_⟶)) limit]
   ^ ∧_⊣_→ keep_limit l
 
 ## `𝟙` is terminal among types: every type hath one function to it.
@@ -71,7 +71,7 @@ show let ∨_coproduct: [@A, @B: *; A coproduct B]
 
 ## a monad on types, of the class `monad`, is a monad of the category of
 ## functions: its `unit` and `flat` are natural by its laws.
-show let to_monad: [@: F monad~monad; (F to_⇒) category_monad~monad] ^ comatch {
+show let to_monad: [@: F monad~monad; (F to_⟶) category_monad~monad] ^ comatch {
   unit ^ comatch {
     A main          ^ {a: A ^ a unit},
     f natural @A @B ^ {

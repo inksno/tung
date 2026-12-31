@@ -11,19 +11,19 @@ bring oid/category_set.tung
 # functor `F`. a universal morphism is its initial object.
 
 ## a morphism from `b` to the image of `object`.
-show bundle arrow: [@: A category; @: B category; b: B; F: A ⇒ B; *] {
+show bundle arrow: [@: A category; @: B category; b: B; F: A ⟶ B; *] {
   object  : A,
-  morphism: b → (object F.object)
+  morphism: b → (object F.main)
 }
 
 ## a morphism of `A` through which one arrow goeth to another.
-bundle between: [@: A category; @: B category; @b: B; @F: A ⇒ B;
+bundle between: [@: A category; @: B category; @b: B; @F: A ⟶ B;
   u, v: b arrow F; *] {
     main : u.object → v.object,
     along: u.morphism through main v.morphism
   }
 
-bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
+bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B;
   (b arrow F) concrete A] {
     u forget          ^ u.object,
     morphism          ^ between,
@@ -57,18 +57,18 @@ bizen: [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
 
 ## the arrow of a universal morphism.
 let start
-  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B; u: b universal F;
     b arrow F]
   ^ comatch { object ^ u.object, morphism ^ u.morphism }
 
 let factor
-  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B; u: b universal F;
     v: b arrow F; (u start) between v]
   ^ comatch { main ^ v.morphism u.factor, along ^ v.morphism u.factor_through }
 
 ## a universal morphism is an initial object of the arrows.
 show let universal_to_initial
-  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B; u: b universal F;
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B; u: b universal F;
     (b arrow F) initial]
   ^ (u start) initial~make (u factor) {
     @v, f ^
@@ -78,10 +78,10 @@ show let universal_to_initial
 
 ## an initial object of the arrows is a universal morphism.
 show let initial_to_universal
-  : [@: A category_set; @: B category_set; @b: B; @F: A ⇒ B;
+  : [@: A category_set; @: B category_set; @b: B; @F: A ⟶ B;
     l: (b arrow F) initial; b universal F]
   ^ (
-    let to: [@a: A; g: b → (a F.object); b arrow F] ^ comatch {
+    let to: [@a: A; g: b → (a F.main); b arrow F] ^ comatch {
       object   ^ a,
       morphism ^ g
     }

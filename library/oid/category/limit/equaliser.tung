@@ -11,7 +11,7 @@ bring oid/category/limit/shape.tung
 ## with an edge `yea` that goeth to `f` and an edge `nay` that goeth to `g`.
 show let diagram
   : [@: object category; @a₀, @a₁: object; f, g: a₀ → a₁;
-    ({_: 𝟙, _: 𝟙 ^ 𝟚} shape) ⇒ object]
+    ({_: 𝟙, _: 𝟙 ^ 𝟚} shape) ⟶ object]
   ^ {_ ^ a₀} shape~diagram {_ ^ a₁} {@_, @_, e ^ e if f g}
 
 ## an equaliser of the parallel morphisms `f` and `g`: a limit of their

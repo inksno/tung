@@ -33,9 +33,9 @@ bizen: [@: object groupoid; (object dual) groupoid] {
 }
 
 ## a functor is a functor between the duals of its categories.
-show let dual_⇒: [@: A category; @: B category; f: A ⇒ B; (A dual) ⇒ (B dual)]
+show let dual_⟶: [@: A category; @: B category; f: A ⟶ B; (A dual) ⟶ (B dual)]
   ^ comatch {
-    a object     ^ ((a unmake) f.object) make,
+    a main       ^ ((a unmake) f.main) make,
     h map        ^ h f.map,
     →1_map @a    ^ f.→1_map @(a unmake),
     h₀ →·_map h₁ ^ h₁ f.→·_map h₀

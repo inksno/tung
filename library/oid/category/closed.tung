@@ -5,7 +5,7 @@ bring oid/category/bifunctor.tung
 bring oid/category/monoidal.tung
 
 show →, →·, →·_→·, →1, →1_→·, →·_→1, map, →1_map, →·_map, ⊗_⊗, unit_⊗, ⊗_unit,
-  ⊗_⊗_⇛, unit_⊗_⇛, ⊗_unit_⇛, pentagon, triangle
+  ⊗_⊗_⟹, unit_⊗_⟹, ⊗_unit_⟹, pentagon, triangle
 
 ## a closed monoidal category: `b ⇨ c` holdeth the morphisms from `b` to `c`,
 ## so a morphism from `a ⊗ b` to `c` is exactly one from `a` to `b ⇨ c`, its

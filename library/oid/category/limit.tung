@@ -9,7 +9,7 @@ have B category
 
 ## a limit of the diagram `F`: a cone through which every cone factoreth by
 ## exactly one morphism.
-show bundle limit: [F: A ⇒ B; *] F cone {
+show bundle limit: [F: A ⟶ B; *] F cone {
   factor: [c: F cone; c.apex → apex],
   factor_→·: [c: F cone; @a: A; ((c factor) →· (project @a)) = (c.project @a)],
   factor_unique: [@b: B; g, h: b → apex;
@@ -18,12 +18,12 @@ show bundle limit: [F: A ⇒ B; *] F cone {
 
 ## a morphism through which the limit factoreth itself is `→1`.
 show let factor_self
-  : [@F: A ⇒ B; l: F limit; g: l.apex → l.apex;
+  : [@F: A ⟶ B; l: F limit; g: l.apex → l.apex;
     agree: [@a: A; (g →· (l.project @a)) = (l.project @a)]; g = →1]
   ^ g l.factor_unique →1 {@a ^ (agree @a) =·/ ((l.project @a) →1_→·)}
 
 ## two limits of one diagram have isomorphic apexes.
-show let unique: [@F: A ⇒ B; l₀, l₁: F limit; l₀.apex ≅ l₁.apex] ^ (
+show let unique: [@F: A ⟶ B; l₀, l₁: F limit; l₀.apex ≅ l₁.apex] ^ (
   let forth ^ l₀.cone l₁.factor
   let back ^ l₁.cone l₀.factor
   yield comatch {

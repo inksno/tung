@@ -5,45 +5,44 @@ bring oid/category/functor.tung
 bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
-show bundle monad: [@: object category; F: object ⇒ object; *] {
-  unit         : ⇒1 ⇛ F,
-  flat         : (F ⇒· F) ⇛ F,
-  unit_flat    : [@a: object; (((a F.object) unit.main) →· (a flat.main)) = →1],
+show bundle monad: [@: object category; F: object ⟶ object; *] {
+  unit         : ⟶1 ⟹ F,
+  flat         : (F ⟶· F) ⟹ F,
+  unit_flat    : [@a: object; (((a F.main) unit.main) →· (a flat.main)) = →1],
   map_unit_flat: [@a: object; (((a unit.main) F.map) →· (a flat.main)) = →1],
   flat_flat    : [@a: object;
-    (((a F.object) flat.main) →· (a flat.main)) =
+    (((a F.main) flat.main) →· (a flat.main)) =
       (((a flat.main) F.map) →· (a flat.main))]
 }
 
 ## an adjunction induceth a monad.
 show let ⊣_monad
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G;
-    (F ⇒· G) monad]
+  : [@: A category; @: B category; @F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G;
+    (F ⟶· G) monad]
   ^ comatch {
     unit ^ adjoint.unit,
     flat ^ comatch {
-      a main            ^ ((a F.object) adjoint.counit.main) G.map,
+      a main            ^ ((a F.main) adjoint.counit.main) G.map,
       f natural @a₀ @a₁ ^ (
         let g ^ f F.map
         yield >{=·,
-          (((g G.map) F.map) G.→·_map ((a₁ F.object) adjoint.counit.main)) =/,
+          (((g G.map) F.map) G.→·_map ((a₁ F.main) adjoint.counit.main)) =/,
           (g adjoint.counit.natural) =¨ G.map,
-          ((a₀ F.object) adjoint.counit.main) G.→·_map g
+          ((a₀ F.main) adjoint.counit.main) G.→·_map g
         }
       )
     },
-    unit_flat @a     ^ adjoint.triangle₁ @(a F.object),
+    unit_flat @a     ^ adjoint.triangle₁ @(a F.main),
     map_unit_flat @a ^ >{=·,
-      (((a adjoint.unit.main) F.map) G.→·_map
-        ((a F.object) adjoint.counit.main)) =/,
+      (((a adjoint.unit.main) F.map) G.→·_map ((a F.main) adjoint.counit.main))
+        =/,
       (adjoint.triangle₀ @a) =¨ G.map,
-      G.→1_map @(a F.object)
+      G.→1_map @(a F.main)
     },
     flat_flat @a ^ (
-      let e ^ (a F.object) adjoint.counit.main
+      let e ^ (a F.main) adjoint.counit.main
       yield >{=·,
-        (((((a F.object) G.object) F.object) adjoint.counit.main) G.→·_map e)
-          =/,
+        (((((a F.main) G.main) F.main) adjoint.counit.main) G.→·_map e) =/,
         ((e adjoint.counit.natural) =/) =¨ G.map,
         ((e G.map) F.map) G.→·_map e
       }

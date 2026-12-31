@@ -7,29 +7,29 @@ bring oid/semigroupoid.tung
 ## an object of the kleisli category of the monad `m`: an object of its
 ## category, wrapped, since that hath morphisms already. a morphism from `a`
 ## to `b` is one from `a unmake` to the image of `b unmake`.
-show type kleisli: [@: object category; @F: object ⇒ object; m: F monad; *] {
+show type kleisli: [@: object category; @F: object ⟶ object; m: F monad; *] {
   make: [object; m kleisli]
 }
 
 ## the object that is wrapped.
 show let unmake
-  : [@: object category; @F: object ⇒ object; @m: F monad; a make: m kleisli;
+  : [@: object category; @F: object ⟶ object; @m: F monad; a make: m kleisli;
     object]
   ^ a
 
 let after
-  : [@: object category; @F: object ⇒ object; m: F monad; @a, @b, @c: object;
-    f: a → (b F.object); g: b → (c F.object); a → (c F.object)]
+  : [@: object category; @F: object ⟶ object; m: F monad; @a, @b, @c: object;
+    f: a → (b F.main); g: b → (c F.main); a → (c F.main)]
   ^ <{→·, f, g F.map, c m.flat.main}
 
 let after_after
-  : [@: object category; @F: object ⇒ object; m: F monad;
-    @a, @b, @c, @d: object; f: a → (b F.object); g: b → (c F.object);
-    h: c → (d F.object); (m after (m after f g) h) = (m after f (m after g h))]
+  : [@: object category; @F: object ⟶ object; m: F monad;
+    @a, @b, @c, @d: object; f: a → (b F.main); g: b → (c F.main);
+    h: c → (d F.main); (m after (m after f g) h) = (m after f (m after g h))]
   ^ (
     let flat_c ^ c m.flat.main
     let flat_d ^ d m.flat.main
-    let flat_F ^ (d F.object) m.flat.main
+    let flat_F ^ (d F.main) m.flat.main
     let F_g ^ g F.map
     let F_h ^ h F.map
     let F_F_h ^ F_h F.map
@@ -56,18 +56,18 @@ let after_after
   )
 
 let unit_after
-  : [@: object category; @F: object ⇒ object; m: F monad; @a, @b: object;
-    f: a → (b F.object); (m after (a m.unit.main) f) = f]
+  : [@: object category; @F: object ⟶ object; m: F monad; @a, @b: object;
+    f: a → (b F.main); (m after (a m.unit.main) f) = f]
   ^ >{=·,
     ((f m.unit.natural) =/) =¨ (_ →· (b m.flat.main)),
-    f →·_→· ((b F.object) m.unit.main) (b m.flat.main),
+    f →·_→· ((b F.main) m.unit.main) (b m.flat.main),
     (m.unit_flat @b) =¨ (f →·),
     f →·_→1
   }
 
 let after_unit
-  : [@: object category; @F: object ⇒ object; m: F monad; @a, @b: object;
-    f: a → (b F.object); (m after f (b m.unit.main)) = f]
+  : [@: object category; @F: object ⟶ object; m: F monad; @a, @b: object;
+    f: a → (b F.main); (m after f (b m.unit.main)) = f]
   ^ >{=·,
     f →·_→· ((b m.unit.main) F.map) (b m.flat.main),
     (m.map_unit_flat @b) =¨ (f →·),
@@ -76,15 +76,15 @@ let after_unit
 
 ## a morphism goeth into the image of an object, so one after another goeth
 ## into an image of an image, which `flat` maketh one image.
-bizen: [@: object category; @F: object ⇒ object; @m: F monad;
+bizen: [@: object category; @F: object ⟶ object; @m: F monad;
   (m kleisli) semigroupoid] {
-    a → b       ^ (a unmake) → ((b unmake) F.object),
+    a → b       ^ (a unmake) → ((b unmake) F.main),
     f →· g      ^ m after f g,
     f →·_→· g h ^ m after_after f g h
   }
 
 ## `unit` is the identity morphism.
-bizen: [@: object category; @F: object ⇒ object; @m: F monad;
+bizen: [@: object category; @F: object ⟶ object; @m: F monad;
   (m kleisli) category] {
     →1 @a   ^ (a unmake) m.unit.main,
     f →1_→· ^ m unit_after f,

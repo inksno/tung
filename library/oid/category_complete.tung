@@ -9,5 +9,5 @@ show →, →·, →·_→·, →1, →1_→·, →·_→1
 ## level: a category with a limit of every diagram as big as itself is little
 ## more than an order.
 show class category_complete: [object: *; *] object category {
-  hath_limit: [@shape: *; @: shape category; F: shape ⇒ object; F limit]
+  hath_limit: [@shape: *; @: shape category; F: shape ⟶ object; F limit]
 }

@@ -7,10 +7,10 @@ bring oid/category/natural.tung
 
 ## a left kan extension of `h` along `f`.
 show let cokan
-  : [@: a category; @: b category; @: c category; f: a ⇒ b; h: a ⇒ c;
-    @extension: b ⇒ c; unit: h ⇛ (f ⇒· extension); *]
-  ^ (f dual_⇒) kan (h dual_⇒)
-    (comatch (((f dual_⇒) ⇒· (extension dual_⇒)) ⇛ (h dual_⇒)) {
+  : [@: a category; @: b category; @: c category; f: a ⟶ b; h: a ⟶ c;
+    @extension: b ⟶ c; unit: h ⟹ (f ⟶· extension); *]
+  ^ (f dual_⟶) kan (h dual_⟶)
+    (comatch (((f dual_⟶) ⟶· (extension dual_⟶)) ⟹ (h dual_⟶)) {
       o main            ^ (o unmake) unit.main,
       m natural @o₀ @o₁ ^ (m unit.natural) =/
     })

@@ -17,14 +17,14 @@ show class monoidal: [object: *; ⊗: [object; object; object]; unit: object; *]
     ⊗_⊗   : [@a, @b, @c: object; ((a ⊗ b) ⊗ c) ≅ (a ⊗ (b ⊗ c))],
     unit_⊗: [@a: object; (unit ⊗ a) ≅ a],
     ⊗_unit: [@a: object; (a ⊗ unit) ≅ a],
-    ⊗_⊗_⇛ : [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ → b₀; f₁: a₁ → b₁;
+    ⊗_⊗_⟹ : [@a₀, @a₁, @a₂, @b₀, @b₁, @b₂: object; f₀: a₀ → b₀; f₁: a₁ → b₁;
       f₂: a₂ → b₂;
       (<{bimap, f₀, f₁, f₂} →· (⊗_⊗ @b₀ @b₁ @b₂).forth) =
         ((⊗_⊗ @a₀ @a₁ @a₂).forth →· >{bimap, f₀, f₁, f₂})],
-    unit_⊗_⇛: [@a, @b: object; f: a → b;
+    unit_⊗_⟹: [@a, @b: object; f: a → b;
       (((→1 @object @ @unit) bimap f) →· (unit_⊗ @b).forth) =
         ((unit_⊗ @a).forth →· f)],
-    ⊗_unit_⇛: [@a, @b: object; f: a → b;
+    ⊗_unit_⟹: [@a, @b: object; f: a → b;
       ((f bimap (→1 @object @ @unit)) →· (⊗_unit @b).forth) =
         ((⊗_unit @a).forth →· f)],
     pentagon: [@a, @b, @c, @d: object;
@@ -58,9 +58,9 @@ bizen: * monoidal ∧ 𝟙 {
     forth_back    ^ =1,
     back_forth    ^ =1
   },
-  _ ⊗_⊗_⇛ _ _ ^ =1,
-  _ unit_⊗_⇛  ^ =1,
-  _ ⊗_unit_⇛  ^ =1,
+  _ ⊗_⊗_⟹ _ _ ^ =1,
+  _ unit_⊗_⟹  ^ =1,
+  _ ⊗_unit_⟹  ^ =1,
   pentagon    ^ =1,
   triangle    ^ =1
 }

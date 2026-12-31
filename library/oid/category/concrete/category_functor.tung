@@ -17,7 +17,7 @@ have B category_set
 # proof and a natural transformation is known by its components.
 
 ## a path between their components joineth two natural transformations.
-let extend_main: [@F, @G: A ⇒ B; s, t: F ⇛ G; equal: s.main ≡ t.main; s ≡ t] ^ {
+let extend_main: [@F, @G: A ⟶ B; s, t: F ⟹ G; equal: s.main ≡ t.main; s ≡ t] ^ {
   i ^ comatch {
     a main            ^ a (i equal),
     f natural @a₀ @a₁ ^
@@ -30,41 +30,41 @@ let extend_main: [@F, @G: A ⇒ B; s, t: F ⇛ G; equal: s.main ≡ t.main; s �
 
 ## natural transformations with equal components are equal.
 show let extend
-  : [@F, @G: A ⇒ B; @s, @t: F ⇛ G; h: [a: A; (a s.main) = (a t.main)]; s = t]
+  : [@F, @G: A ⟶ B; @s, @t: F ⟹ G; h: [a: A; (a s.main) = (a t.main)]; s = t]
   ^ (s extend_main t ({a ^ (a h) =_to_≡} path~extend)) ≡_to_=
 
 ## the natural transformations from `F` to `G` form a set.
-show let ⇛_is_set: [F, G: A ⇒ B; (F ⇛ G) is_set] ^ {
-  s, t: F ⇛ G ^ [a: A; (a s.main) ≡ (a t.main)]
+show let ⟹_is_set: [F, G: A ⟶ B; (F ⟹ G) is_set] ^ {
+  s, t: F ⟹ G ^ [a: A; (a s.main) ≡ (a t.main)]
 } relation_to_set {
   s, t ^ {a ^ (a s.main) →_is_set (a t.main)} function_is_proposition
 } {s, t, h ^ s extend_main t (h path~extend)} {
   s, t, p ^ {a ^ {i ^ a (i p).main}}
 }
 
-bizen: [(A ⇒ B) semigroupoid] {
-  →           ^ ⇛,
-  →·          ^ ⇛·,
+bizen: [(A ⟶ B) semigroupoid] {
+  →           ^ ⟹,
+  →·          ^ ⟹·,
   s →·_→· t u ^ {a ^ (a s.main) →·_→· (a t.main) (a u.main)} extend
 }
 
-bizen: [(A ⇒ B) category] {
-  →1 @F   ^ F ⇛1,
+bizen: [(A ⟶ B) category] {
+  →1 @F   ^ F ⟹1,
   s →1_→· ^ {a ^ (a s.main) →1_→·} extend,
   s →·_→1 ^ {a ^ (a s.main) →·_→1} extend
 }
 
-bizen: [(A ⇒ B) category_set] { →_is_set @F @G ^ F ⇛_is_set G }
+bizen: [(A ⟶ B) category_set] { →_is_set @F @G ^ F ⟹_is_set G }
 
 ## isomorphisms between the objects that two functors reach, whose forth
 ## morphisms are natural, make the functors isomorphic.
 show let ≅_extend
-  : [@F, @G: A ⇒ B; i: [@a: A; (a F.object) ≅ (a G.object)];
-    forth_⇛: [@a₀, @a₁: A; f: a₀ → a₁;
+  : [@F, @G: A ⟶ B; i: [@a: A; (a F.main) ≅ (a G.main)];
+    forth_⟹: [@a₀, @a₁: A; f: a₀ → a₁;
       ((f F.map) →· (i @a₁).forth) = ((i @a₀).forth →· (f G.map))]; F ≅ G]
   ^ comatch {
-    forth      ^ comatch { a main ^ (i @a).forth, f natural ^ f forth_⇛ },
-    back       ^ i back_⇛ forth_⇛,
+    forth      ^ comatch { a main ^ (i @a).forth, f natural ^ f forth_⟹ },
+    back       ^ i back_⟹ forth_⟹,
     forth_back ^ {a ^ (i @a).forth_back} extend,
     back_forth ^ {a ^ (i @a).back_forth} extend
   }

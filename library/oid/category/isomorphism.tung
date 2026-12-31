@@ -57,8 +57,8 @@ show let ≅·: [@: object category; @a, @b, @c: object; i: a ≅ b; j: b ≅ c;
 
 ## a functor taketh an isomorphism to an isomorphism.
 show let ≅_map
-  : [@: A category; @: B category; F: A ⇒ B; @a₀, @a₁: A; i: a₀ ≅ a₁;
-    (a₀ F.object) ≅ (a₁ F.object)]
+  : [@: A category; @: B category; F: A ⟶ B; @a₀, @a₁: A; i: a₀ ≅ a₁;
+    (a₀ F.main) ≅ (a₁ F.main)]
   ^ comatch {
     forth      ^ (i.forth F.map),
     back       ^ (i.back F.map),

@@ -56,7 +56,7 @@ show let univalence
 
 ## two limits of one diagram have equal apexes.
 show let limit_unique
-  : [@: A category; @: B category_univalent; @F: A ⇒ B; l₀, l₁: F limit;
+  : [@: A category; @: B category_univalent; @F: A ⟶ B; l₀, l₁: F limit;
     l₀.apex ≡ l₁.apex]
   ^ (l₀ unique l₁) ≅_to_≡
 

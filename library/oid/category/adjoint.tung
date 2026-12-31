@@ -11,28 +11,27 @@ have A category
 have B category
 
 ## adjunction.
-show bundle ⊣: [F: A ⇒ B; G: B ⇒ A; *] {
-  unit     : ⇒1 ⇛ (F ⇒· G),
-  counit   : (G ⇒· F) ⇛ ⇒1,
-  triangle₀: [@a: A;
-    (((a unit.main) F.map) →· ((a F.object) counit.main)) = →1],
-  triangle₁: [@b: B; (((b G.object) unit.main) →· ((b counit.main) G.map)) = →1]
+show bundle ⊣: [F: A ⟶ B; G: B ⟶ A; *] {
+  unit     : ⟶1 ⟹ (F ⟶· G),
+  counit   : (G ⟶· F) ⟹ ⟶1,
+  triangle₀: [@a: A; (((a unit.main) F.map) →· ((a F.main) counit.main)) = →1],
+  triangle₁: [@b: B; (((b G.main) unit.main) →· ((b counit.main) G.map)) = →1]
 }
 
 ## left transposition.
 show let ♭
-  : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
-    @adjoint: F ⊣ G; @: a: A; @: b: B; f: a → (b G.object); (a F.object) → b]
+  : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⟶ B; @: G: B ⟶ A;
+    @adjoint: F ⊣ G; @: a: A; @: b: B; f: a → (b G.main); (a F.main) → b]
   ^ (f F.map) →· (b adjoint.counit.main)
 
 ## right transposition.
 show let ♯
-  : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⇒ B; @: G: B ⇒ A;
-    @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.object) → b; a → (b G.object)]
+  : [@: A: *; @: B: *; @: A category; @: B category; @: F: A ⟶ B; @: G: B ⟶ A;
+    @adjoint: F ⊣ G; @: a: A; @: b: B; g: (a F.main) → b; a → (b G.main)]
   ^ (a adjoint.unit.main) →· (g G.map)
 
 show let ♯_♭
-  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b: B; g: (a F.object) → b;
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; @b: B; g: (a F.main) → b;
     ((g ♯ @adjoint) ♭ @adjoint) = g]
   ^ (
     let up ^ (a adjoint.unit.main) F.map
@@ -42,14 +41,14 @@ show let ♯_♭
         (_ →· (b adjoint.counit.main)),
       up →·_→· back (b adjoint.counit.main),
       (g adjoint.counit.natural) =¨ (up →·),
-      (up →·_→· ((a F.object) adjoint.counit.main) g) =/,
+      (up →·_→· ((a F.main) adjoint.counit.main) g) =/,
       (adjoint.triangle₀ @a) =¨ (_ →· g),
       g →1_→·
     }
   )
 
 show let ♭_♯
-  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b: B; f: a → (b G.object);
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; @b: B; f: a → (b G.main);
     ((f ♭ @adjoint) ♯ @adjoint) = f]
   ^ (
     let across ^ (f F.map) G.map
@@ -59,15 +58,15 @@ show let ♭_♯
         ((a adjoint.unit.main) →·),
       ((a adjoint.unit.main) →·_→· across down) =/,
       ((f adjoint.unit.natural) =/) =¨ (_ →· down),
-      f →·_→· ((b G.object) adjoint.unit.main) down,
+      f →·_→· ((b G.main) adjoint.unit.main) down,
       (adjoint.triangle₁ @b) =¨ (f →·),
       f →·_→1
     }
   )
 
 show let ♭_→·
-  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
-    f: a → (b₀ G.object); k: b₀ → b₁;
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
+    f: a → (b₀ G.main); k: b₀ → b₁;
     ((f →· (k G.map)) ♭ @adjoint) = ((f ♭ @adjoint) →· k)]
   ^ (
     let across ^ f F.map
@@ -81,16 +80,16 @@ show let ♭_→·
   )
 
 show let ♯_→·
-  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
-    g: (a F.object) → b₀; k: b₀ → b₁;
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; @b₀, @b₁: B;
+    g: (a F.main) → b₀; k: b₀ → b₁;
     ((g →· k) ♯ @adjoint) = ((g ♯ @adjoint) →· (k G.map))]
   ^ ((g G.→·_map k) =¨ ((a adjoint.unit.main) →·)) =·/
     ((a adjoint.unit.main) →·_→· (g G.map) (k G.map))
 
 ## mapping by `G` keepeth a cone over the diagram `D`.
-let keep_cone: [@: C category; @G: B ⇒ A; @D: C ⇒ B; s: D cone; (D ⇒· G) cone]
+let keep_cone: [@: C category; @G: B ⟶ A; @D: C ⟶ B; s: D cone; (D ⟶· G) cone]
   ^ comatch {
-    apex              ^ (s.apex G.object),
+    apex              ^ (s.apex G.main),
     project @c        ^ (s.project @c) G.map,
     f natural @c₀ @c₁ ^
       ((s.project @c₀) G.→·_map (f D.map)) =/· ((f s.natural) =¨ G.map)
@@ -98,11 +97,11 @@ let keep_cone: [@: C category; @G: B ⇒ A; @D: C ⇒ B; s: D cone; (D ⇒· G) 
 
 ## right adjoints keep limits.
 show let keep_limit
-  : [@: C category; @F: A ⇒ B; @G: B ⇒ A; @D: C ⇒ B; adjoint: F ⊣ G; l: D limit;
-    (D ⇒· G) limit]
+  : [@: C category; @F: A ⟶ B; @G: B ⟶ A; @D: C ⟶ B; adjoint: F ⊣ G; l: D limit;
+    (D ⟶· G) limit]
   ^ (
-    let lower: [s: (D ⇒· G) cone; D cone] ^ comatch {
-      apex              ^ (s.apex F.object),
+    let lower: [s: (D ⟶· G) cone; D cone] ^ comatch {
+      apex              ^ (s.apex F.main),
       project @c        ^ (s.project @c) ♭ @adjoint,
       f natural @c₀ @c₁ ^
         (adjoint ♭_→· (s.project @c₀) (f D.map)) =/·
@@ -134,9 +133,9 @@ show let keep_limit
 ## morphism `f` into an object of `G` factoreth through it by its transpose, and
 ## by nothing else.
 show let unit_universal
-  : [@F: A ⇒ B; @G: B ⇒ A; adjoint: F ⊣ G; @a: A; a universal G]
+  : [@F: A ⟶ B; @G: B ⟶ A; adjoint: F ⊣ G; @a: A; a universal G]
   ^ comatch {
-    object                         ^ (a F.object),
+    object                         ^ (a F.main),
     morphism                       ^ (a adjoint.unit.main),
     f factor @b                    ^ f ♭ @adjoint,
     f factor_through @b            ^ adjoint ♭_♯ f,

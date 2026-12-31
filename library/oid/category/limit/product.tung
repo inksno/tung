@@ -10,7 +10,7 @@ bring oid/category/limit/shape.tung
 ## the diagram of the two objects `a₀` and `a₁`: two sources, `yea` and `nay`,
 ## and no edge.
 show let diagram
-  : [@: object category; a₀, a₁: object; ({_: 𝟚, _: 𝟘 ^ 𝟘} shape) ⇒ object]
+  : [@: object category; a₀, a₁: object; ({_: 𝟚, _: 𝟘 ^ 𝟘} shape) ⟶ object]
   ^ {
     yea ^ a₀,
     nay ^ a₁

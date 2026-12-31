@@ -32,20 +32,20 @@ bizen: [@: carrier group_·; (carrier deoidify) groupoid] {
 }
 
 ## a homomorphism of groups is a functor between their categories.
-show let homomorphism_to_⇒
+show let homomorphism_to_⟶
   : [@: domain group_·; @: codomain group_·; f: domain homomorphism codomain;
-    (domain deoidify) ⇒ (codomain deoidify)]
+    (domain deoidify) ⟶ (codomain deoidify)]
   ^ comatch {
-    _ object   ^ only,
+    _ main     ^ only,
     a map      ^ a f.main,
     →1_map     ^ f one_main,
     a →·_map b ^ a f.·_main b
   }
 
 ## a functor between the categories of two groups is a homomorphism.
-show let ⇒_to_homomorphism
+show let ⟶_to_homomorphism
   : [@: domain group_·; @: codomain group_·;
-    F: (domain deoidify) ⇒ (codomain deoidify); domain homomorphism codomain]
+    F: (domain deoidify) ⟶ (codomain deoidify); domain homomorphism codomain]
   ^ comatch {
     a main     ^ a (F.map @only @only),
     a ·_main b ^ a F.→·_map @only @only @only b

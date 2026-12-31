@@ -2,28 +2,28 @@ bring equal.tung
 bring oid/category.tung
 
 ## functor.
-show bundle ⇒: [A, B: *; @: A category; @: B category; *] {
-  object: [A; B],
-  map   : [@a₀, @a₁: A; a₀ → a₁; (a₀ object) → (a₁ object)],
+show bundle ⟶: [A, B: *; @: A category; @: B category; *] {
+  main  : [A; B],
+  map   : [@a₀, @a₁: A; a₀ → a₁; (a₀ main) → (a₁ main)],
   →1_map: [@a: A; ((→1 @A @ @a) map) = →1],
   →·_map: [@a₀, @a₁, @a₂: A; f₀: a₀ → a₁; f₁: a₁ → a₂;
     ((f₀ →· f₁) map) = ((f₀ map) →· (f₁ map))]
 }
 
 ## functor composition.
-show let ⇒·
-  : [@: A category; @: B category; @: C category; f: A ⇒ B; g: B ⇒ C; A ⇒ C]
+show let ⟶·
+  : [@: A category; @: B category; @: C category; f: A ⟶ B; g: B ⟶ C; A ⟶ C]
   ^ comatch {
-    a object     ^ (a f.object) g.object,
+    a main       ^ (a f.main) g.main,
     h map        ^ (h f.map) g.map,
-    →1_map @a    ^ ((f.→1_map @a) =¨ g.map) =· (g.→1_map @(a f.object)),
+    →1_map @a    ^ ((f.→1_map @a) =¨ g.map) =· (g.→1_map @(a f.main)),
     h₀ →·_map h₁ ^
       ((h₀ f.→·_map h₁) =¨ g.map) =· ((h₀ f.map) g.→·_map (h₁ f.map))
   }
 
 ## the identity functor.
-show let ⇒1: [@: A category; A ⇒ A] ^ comatch {
-  a object     ^ a,
+show let ⟶1: [@: A category; A ⟶ A] ^ comatch {
+  a main       ^ a,
   h map        ^ h,
   →1_map @a    ^ =1,
   h₀ →·_map h₁ ^ =1

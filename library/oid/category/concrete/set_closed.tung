@@ -73,9 +73,9 @@ bizen: object monoidal ⊗ unit {
     forth_back    ^ =1,
     back_forth    ^ =1
   },
-  _ ⊗_⊗_⇛ _ _ ^ =1,
-  _ unit_⊗_⇛  ^ =1,
-  _ ⊗_unit_⇛  ^ =1,
+  _ ⊗_⊗_⟹ _ _ ^ =1,
+  _ unit_⊗_⟹  ^ =1,
+  _ ⊗_unit_⟹  ^ =1,
   pentagon    ^ =1,
   triangle    ^ =1
 }

@@ -11,23 +11,23 @@ show →, →·, →·_→·, →1, →1_→·, →·_→1
 ## big a shape may be is a universe level of the class, as in
 ## `category_complete`.
 show class category_cocomplete: [object: *; *] object category {
-  hath_colimit: [@shape: *; @: shape category; F: shape ⇒ object; F colimit]
+  hath_colimit: [@shape: *; @: shape category; F: shape ⟶ object; F colimit]
 }
 
 # a diagram in the dual, turned around.
 let turned
-  : [@: shape category; @: object category; F: shape ⇒ (object dual);
-    (shape dual) ⇒ object]
+  : [@: shape category; @: object category; F: shape ⟶ (object dual);
+    (shape dual) ⟶ object]
   ^ comatch {
-    a object   ^ ((a unmake) F.object) unmake,
+    a main     ^ ((a unmake) F.main) unmake,
     f map      ^ f F.map,
     →1_map @a  ^ F.→1_map @(a unmake),
     f →·_map g ^ g F.→·_map f
   }
 
 let turned_cone
-  : [@: shape category; @: object category; @F: shape ⇒ (object dual);
-    c: F cone; ((F turned) dual_⇒) cone]
+  : [@: shape category; @: object category; @F: shape ⟶ (object dual);
+    c: F cone; ((F turned) dual_⟶) cone]
   ^ comatch {
     apex              ^ c.apex,
     project @a        ^ c.project @((a unmake) unmake),

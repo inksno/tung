@@ -6,23 +6,23 @@ bring oid/category/natural.tung
 bring oid/semigroupoid.tung
 
 ## equivalence of categories.
-show bundle equivalent: [@: A category; @: B category; F: A ⇒ B; G: B ⇒ A; *] {
-  unit  : [@a: A; a ≅ ((a F.object) G.object)],
-  counit: [@b: B; ((b G.object) F.object) ≅ b],
-  unit_⇛: [@a₀, @a₁: A; f: a₀ → a₁;
+show bundle equivalent: [@: A category; @: B category; F: A ⟶ B; G: B ⟶ A; *] {
+  unit  : [@a: A; a ≅ ((a F.main) G.main)],
+  counit: [@b: B; ((b G.main) F.main) ≅ b],
+  unit_⟹: [@a₀, @a₁: A; f: a₀ → a₁;
     (f →· (unit @a₁).forth) = ((unit @a₀).forth →· ((f F.map) G.map))],
-  counit_⇛: [@b₀, @b₁: B; f: b₀ → b₁;
+  counit_⟹: [@b₀, @b₁: B; f: b₀ → b₁;
     (((f G.map) F.map) →· (counit @b₁).forth) = ((counit @b₀).forth →· f)]
 }
 
 ## an equivalence turned around: the counit's isomorphisms turned around are
-## the unit, and the unit's the counit, natural by `back_⇛`.
+## the unit, and the unit's the counit, natural by `back_⟹`.
 show let invert
-  : [@: A category; @: B category; @F: A ⇒ B; @G: B ⇒ A; e: F equivalent G;
+  : [@: A category; @: B category; @F: A ⟶ B; @G: B ⟶ A; e: F equivalent G;
     G equivalent F]
   ^ comatch {
     unit @b   ^ (e.counit @b) ≅/,
     counit @a ^ (e.unit @a) ≅/,
-    unit_⇛    ^ (back_⇛ @ @ @(G ⇒· F) @⇒1 e.counit e.counit_⇛).natural,
-    counit_⇛  ^ (back_⇛ @ @ @⇒1 @(F ⇒· G) e.unit e.unit_⇛).natural
+    unit_⟹    ^ (back_⟹ @ @ @(G ⟶· F) @⟶1 e.counit e.counit_⟹).natural,
+    counit_⟹  ^ (back_⟹ @ @ @⟶1 @(F ⟶· G) e.unit e.unit_⟹).natural
   }

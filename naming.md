@@ -106,7 +106,7 @@ one concept taketh one word across the library:
   `=·`, and `=/` are the proofs of `=`; `≡1`, `≡·`, and `≡/` the paths; `≤1`
   and `≤·`, `⊑1` and `⊑·`, `≈1`, `≈·`, and `≈/`, `<·`, `∣1` and `∣·`, `⤖·`, and
   `≅/` the same of other relations; `→1`, `→·`, and `→/` the morphisms of a
-  category or groupoid, `⇒1` and `⇒·` functors, and `⇛1` and `⇛·` natural
+  category or groupoid, `⟶1` and `⟶·` functors, and `⟹1` and `⟹·` natural
   transformations. the values that the proofs join are implicit, as in
   `p ≤· q`. a lemma about them writeth the sign, as `≡·_≡1` and `→/_→·`. where
   `·` joineth two different relations it standeth between them: `ab <·≤ bc`
@@ -216,7 +216,8 @@ polynomial.
   that name too: a homomorphism hath `main` and `+_main`, a `radius` `main` and
   `main_0<`. where the name saith it not, the value hath a name of its
   own, as the `radius` of `far` and the `preimage` of `fibre`; so doth each of
-  several values, as a functor's `object` and `map`.
+  several values, as a cone's `apex` and `project`. a functor's function on
+  objects is its `main`, beside `map` on morphisms.
 - a name with a meaning beateth a letter: `width`, `count`, `seen`.
 
 ## words that differ from the common term

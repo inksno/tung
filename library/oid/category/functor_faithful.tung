@@ -15,35 +15,35 @@ have B category
 # every object, nor a faithful one keep different objects apart.
 
 ## `F` sendeth different morphisms between two objects to different morphisms.
-show let faithful: [F: A ⇒ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) injective]
+show let faithful: [F: A ⟶ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) injective]
 
 ## `F` reacheth every morphism between the images of two objects.
-show let full: [F: A ⇒ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) surjective]
+show let full: [F: A ⟶ B; *] ^ [@a₀, @a₁: A; (F.map @a₀ @a₁) surjective]
 
 ## `F` reacheth every morphism between the images of two objects, each from one
 ## morphism.
-show bundle full_faithful: [F: A ⇒ B; *] {
+show bundle full_faithful: [F: A ⟶ B; *] {
   full    : F full,
   faithful: F faithful
 }
 
-show let ⇒1_faithful: [(⇒1 @A) faithful] ^ {@_, @_ ^ →1_injective}
+show let ⟶1_faithful: [(⟶1 @A) faithful] ^ {@_, @_ ^ →1_injective}
 
-show let ⇒1_full: [(⇒1 @A) full] ^ {@_, @_ ^ →1_surjective}
+show let ⟶1_full: [(⟶1 @A) full] ^ {@_, @_ ^ →1_surjective}
 
-show let ⇒·_faithful
-  : [@: C category; F: A ⇒ B; G: B ⇒ C; fore: F faithful; hind: G faithful;
-    (F ⇒· G) faithful]
+show let ⟶·_faithful
+  : [@: C category; F: A ⟶ B; G: B ⟶ C; fore: F faithful; hind: G faithful;
+    (F ⟶· G) faithful]
   ^ {@_, @_ ^ F.map →·_injective G.map fore hind}
 
-show let ⇒·_full
-  : [@: C category; F: A ⇒ B; G: B ⇒ C; fore: F full; hind: G full;
-    (F ⇒· G) full]
+show let ⟶·_full
+  : [@: C category; F: A ⟶ B; G: B ⟶ C; fore: F full; hind: G full;
+    (F ⟶· G) full]
   ^ {@_, @_ ^ F.map →·_surjective G.map fore hind}
 
 ## a morphism is monic when a faithful functor's image of it is.
 show let monic_unmap
-  : [F: A ⇒ B; held: F faithful; @a₀, @a₁: A; f: a₀ → a₁; @: (f F.map) monic;
+  : [F: A ⟶ B; held: F faithful; @a₀, @a₁: A; f: a₀ → a₁; @: (f F.map) monic;
     f monic]
   ^ comatch {
     h₀ cancel h₁ agree ^
@@ -59,15 +59,15 @@ show let monic_unmap
 ## those between their images, one to one. the morphisms of its codomain must
 ## form a set, since fullness alone telleth not which morphism is reached.
 show let map_⤖
-  : [@: B category_set; F: A ⇒ B; held: F full_faithful; @a₀, @a₁: A;
-    (a₀ → a₁) ⤖ ((a₀ F.object) → (a₁ F.object))]
+  : [@: B category_set; F: A ⟶ B; held: F full_faithful; @a₀, @a₁: A;
+    (a₀ → a₁) ⤖ ((a₀ F.main) → (a₁ F.main))]
   ^ →_is_set bijective_to_⤖ (F.map @a₀ @a₁)
     ((held.faithful @a₀ @a₁) ⸴ (held.full @a₀ @a₁))
 
 ## objects are isomorphic when a full and faithful functor's images of them are.
 show let ≅_unmap
-  : [@: B category_set; F: A ⇒ B; held: F full_faithful; @a₀, @a₁: A;
-    i: (a₀ F.object) ≅ (a₁ F.object); a₀ ≅ a₁]
+  : [@: B category_set; F: A ⟶ B; held: F full_faithful; @a₀, @a₁: A;
+    i: (a₀ F.main) ≅ (a₁ F.main); a₀ ≅ a₁]
   ^ (
     let there ^ F map_⤖ held @ @ @a₀ @a₁
     let again ^ F map_⤖ held @ @ @a₁ @a₀
